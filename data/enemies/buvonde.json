@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "buvonde",
+  "name": "Buvonde",
+  "description": "Elle boit tout ce qui ondule. Quand elle est pleine, elle rend.",
+  "family": "turret",
+  "animation": "animations/buvonde.json",
+  "size": [
+    24,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 170,
+  "attackRange": 120,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "trop_plein",
+      "name": "Trop-plein",
+      "type": "slam",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.75,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 110,
+      "knockback": 190
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": -1
+  },
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "lacs"
+}

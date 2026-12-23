@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_lacs.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "bulle_fond": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "larme_blanche": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "bulle_berceuse": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "perle_caverne": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "embrun_pale": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "lait_de_lune": {"row": 5, "count": 4, "fps": 14, "loop": true}
+  }
+}

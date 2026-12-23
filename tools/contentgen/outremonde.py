@@ -29,6 +29,15 @@ pincee_d_etincelles (tenaillon), le creuset-bouclier (creusard), bascule_de_font
 (roulebande), flaque_de_scorie (coulaile), le vol d'un pouvoir (croquepalan), demoulage (lingotiere, qui fait des
 lingotins) ; et le trait qui rebondit du gardien (trait_de_scorie).
 
+Cinquième région, « Les Lacs du dessous » (`"outremonde": "lacs"`) : huit créatures et leur gardien, Le Léviathan pâle
+(RIGS « leviathan_pale »), leurs tirs (bulle_fond, larme_blanche, bulle_berceuse, perle_caverne, embrun_pale,
+lait_de_lune) de animations/outremonde_projectiles_lacs.json. Les mécaniques propres à la région : la fausse orbe
+(perlaguet), l'abri entre deux bulles (souffleau, repris par le gardien : lait_de_lune, et retourné : souffle_du_fond), le
+souffle gardé par un autre (tufarque, dont le totem est un souffleau), les quatre lames (tirecoque), la pâleur qui laisse
+passer les coups (affleurine, reprise par le gardien), la meute étourdie quand sa meneuse tombe (bercelame) et l'Onde qui
+soigne (buvonde). La meute, `packId` « lacs » : perlaguet, souffleau, tirecoque et affleurine, eux seuls. Aucune bête de la
+meute n'est posée endormie dans un monde où vit une bercelame : sa mort la réveillerait (docs/OUTREMONDE.md).
+
 Les gardiens gardent trois phases : à huit, ce serait un giga-boss (game/content/BossStories.h).
 Run from the repository root:  python3 tools/contentgen/outremonde.py
 """
@@ -45,6 +54,7 @@ AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la c
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
 FULGURITE, SALT, SAND = "#08f0e2", "#e8f6ee", "#ffd69a"  # le cœur de verre, le sel pâle, le sable
 SLAG, SLAG_HOT, SLAG_WHITE = "#a6ff1f", "#d4ff4a", "#f2ffd0"  # la scorie de verre, de plus en plus chaude
+CORAL, CORAL_PALE, CORAL_WHITE = "#ff9a8c", "#ffb3a6", "#ffcfc6"  # le cœur corail, de plus en plus pâle
 
 
 def energy(chance):
@@ -82,6 +92,10 @@ GEYSER = dict(projectile="jet_sable", projectileRadius=6, warningEffect="shockwa
 
 # Ceux de la Forge noyée.
 PLUIE = dict(warningEffect="eruption_warning_fire", hitEffect="fire_burst")
+
+# Ceux des Lacs du dessous.
+BULLES = dict(projectile="bulle_fond", gravity=4, warningEffect="eruption_warning_spore", eruptionEffect="splash_water",
+              hitEffect="splash_water")
 
 
 # ====================================================================== les racines suspendues
@@ -650,9 +664,156 @@ def fondeur():
     return d
 
 
+# ====================================================================== les lacs du dessous
+def lacs():
+    perlaguet = enemy(
+        "perlaguet", "Perlaguet",
+        "Il attend sous l'eau noire, brillant comme une orbe tombée. Sauf que celle-ci se referme.",
+        "ground", [14, 12], 3,
+        [_atk("claquement_d_ecrin", "Claquement d'écrin", "melee", 1, 20, 0.45, 0.16, 0.6, 1.6, *CLASSIC, knockback=150,
+              sound="sounds/shell_shatter.wav")],
+        speed=44, chase=1.2, knockback=0, detect=90, attack_range=20, lose=170, preferred=60, score=100,
+        drops=[energy(1.0)], light=CORAL, radius=18)
+    perlaguet["disguise"] = {"as": "energy_orb", "revealRange": 64, "anim": "reveal"}
+    # Deux bulles, un nombre pair exprès : l'abri au milieu est la réponse. wave 0.5 : une seule Onde à travers le
+    # tufarque ne coupe pas son souffle de loin.
+    souffleau = enemy(
+        "souffleau", "Souffleau",
+        "Il descend de la surface avec une seule bulle d'air sur le dos, et la partage à contrecœur.",
+        "ground", [14, 16], 2,
+        [_atk("chapelet_d_air", "Chapelet d'air", "eruption", 1, 110, 0.5, 0.3, 0.5, 2.8, *CLASSIC, projectileSpeed=45,
+              count=2, spread=60, lead=0, projectileRadius=5, knockback=120, **BULLES, **SPIT)],
+        reaction="keepDistance", speed=44, chase=1.0, contact=0, knockback=0, detect=150, attack_range=110, lose=230,
+        preferred=90, mult={"wave": 0.5}, score=100, drops=[energy(0.25)], light=CORAL, radius=20)
+    # Une porte : elle ne quitte jamais sa place. offset négatif : le souffleau naît derrière elle.
+    tufarque = enemy(
+        "tufarque", "Tufarque",
+        "Il retient son souffle depuis cent ans. Ce n'est pas lui qui respire : c'est le petit, derrière.",
+        "heavy", [40, 36], 7,
+        [_atk("rideau_de_tuf", "Tombée de rideau", "melee", 2, 54, 0.8, 0.2, 0.9, 1.8, *CLASSIC, knockback=240,
+              sound="sounds/golem_slam.wav")],
+        movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=170, attack_range=54, lose=250,
+        preferred=0, score=240, drops=[energy(0.4)], light=CORAL, radius=30)
+    tufarque["totem"] = {"id": "souffleau", "offset": [-84, 0], "stun": 2.6, "beamColor": CORAL}
+    # recover 1.1 : la charge finie dans un mur, le moteur la fait durer 1,8 fois plus ; c'est la leçon du mur.
+    tirecoque = enemy(
+        "tirecoque", "Tirecoque",
+        "Sa coque a poussé d'un seul côté. Elle s'écaille à chaque coup, petit ou grand.",
+        "heavy", [34, 24], 2,
+        [_atk("halage", "Halage", "charge", 1, 66, 0.75, 1.2, 1.1, 1.1, *CLASSIC, lungeSpeed=220, knockback=230,
+              sound="sounds/story_stone.wav")],
+        speed=30, chase=1.1, knockback=0.9, detect=160, attack_range=66, lose=240, preferred=60, score=210,
+        drops=[energy(0.35)], light=CORAL, radius=24)
+    tirecoque["armorPlates"] = {"plates": 4, "plateHp": 1, "weakBack": False}
+    affleurine = enemy(
+        "affleurine", "Affleurine",
+        "Elle affleure, puis elle n'est plus tout à fait là. Attends qu'elle revienne.",
+        "ground", [26, 18], 6,
+        [_atk("frolement_bleme", "Frôlement blême", "melee", 1, 34, 0.6, 0.2, 0.6, 1.6, *CLASSIC, knockback=170, slow=0.6,
+              slowDuration=1.0, sound="sounds/slime_split.wav")],
+        speed=48, chase=1.2, knockback=0.8, detect=170, attack_range=34, lose=250, preferred=60, score=200,
+        drops=[energy(0.35)], light=CORAL, radius=22)
+    affleurine["phase"] = {"phaseSeconds": 2.2, "cycleSeconds": 4.4, "telegraph": 0.6}
+    bercelame = enemy(
+        "bercelame", "Bercelame",
+        "Elle bat la mesure de sa troupe. Quand elle s'arrête, sa troupe s'arrête avec elle, un instant.",
+        "flying", [24, 14], 3,
+        [_atk("bulle_berceuse", "Bulle berceuse", "projectile", 1, 150, 0.8, 0.2, 0.6, 3.6, *CLASSIC,
+              projectile="bulle_berceuse", projectileSpeed=48, gravity=0, count=1, spread=0, lead=0, homing=0.6,
+              homingTime=1.5, origin=[0, 4], projectileRadius=6, slow=0.55, slowDuration=1.4, knockback=100,
+              hitEffect="ice_burst", sound="sounds/enemy_shoot.wav")],
+        flying=True, movement="fly", reaction="keepDistance", speed=56, chase=1.0, knockback=0.3, detect=190,
+        attack_range=150, lose=260, preferred=100, score=190, drops=[energy(0.3)], light=CORAL, radius=26)
+    bercelame["packLeader"] = {"packId": "lacs", "effect": "stun", "seconds": 2.5}
+    buvonde = enemy(
+        "buvonde", "Buvonde",
+        "Elle boit tout ce qui ondule. Quand elle est pleine, elle rend.",
+        "turret", [24, 24], 6,
+        [_atk("trop_plein", "Trop-plein", "slam", 1, 120, 0.75, 0.3, 0.6, 2.4, *CLASSIC, projectileSpeed=110,
+              knockback=190)],
+        movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=170, attack_range=120, lose=250,
+        preferred=0, mult={"wave": -1}, score=220, drops=[energy(0.4)], light=CORAL, radius=26)
+    for d in (perlaguet, souffleau, tirecoque, affleurine):
+        d["packId"] = "lacs"
+    return [
+        perlaguet,
+        # Le souffleau avant le tufarque : il est son totem.
+        souffleau, tufarque, tirecoque, affleurine, bercelame,
+        # origin : le ventre, pas la pointe dessinée ([8, 19]) : partir plus bas changerait la chute des larmes.
+        enemy("larmiere", "Larmière",
+              "Une voûte s'est décrochée et n'a jamais fini de tomber. Elle égrène ses larmes sur ce qui s'arrête.",
+              "flying", [20, 24], 3,
+              [_atk("egrenage", "Égrenage", "arc", 1, 60, 0.5, 0.4, 0.7, 2.6, *CLASSIC, projectile="larme_blanche",
+                    projectileSpeed=260, gravity=240, count=1, spread=0, lead=0, bursts=5, burstInterval=0.08,
+                    origin=[0, -2], projectileRadius=4, knockback=110, hitEffect="splash_water",
+                    sound="sounds/story_tick.wav")],
+              flying=True, movement="fly", reaction="keepDistance", speed=60, chase=1.0, knockback=0.3, detect=190,
+              attack_range=60, lose=260, preferred=45, score=190, drops=[energy(0.3)], light=CORAL, radius=24),
+        buvonde,
+    ]
+
+
+# ====================================================================== le gardien des lacs
+def leviathan_pale():
+    # stagger 0 : la file est centrée sur Nova. Cinq bulles, dont une sur elle : un pas ; quatre gouttes, aucune sur elle :
+    # ne pas bouger. attack_range 140 fixe sa place d'arrêt (98 px) : minRange 110 des perles et range 110 des embruns en
+    # dépendent.
+    attacks = [
+        _atk("lame_de_fond", "Lame de fond", "slam", 2, 140, 0.8, 0.3, 0.7, 3.0, "telegraph_lame", "lame",
+             projectileSpeed=150, knockback=250),
+        _atk("souffle_du_fond", "Souffle du fond", "eruption", 1, 640, 0.8, 0.3, 0.5, 2.9, "telegraph_souffle", "souffle",
+             projectileSpeed=80, count=5, spread=56, stagger=0, lead=0.5, projectileRadius=6, knockback=140,
+             sound="sounds/inhale.wav", **BULLES),
+        _atk("perles_de_caverne", "Perles de caverne", "arc", 1, 640, 0.75, 0.3, 0.5, 2.5, "telegraph_crete", "crete",
+             minRange=110, projectile="perle_caverne", projectileSpeed=200, gravity=500, count=3, spread=66, lead=0.7,
+             projectileRadius=6, origin=[14, -96], knockback=150, hitEffect="rock_shatter",
+             sound="sounds/shell_shatter.wav"),
+        # Gravité négative : les embruns rasent le sol, puis se relèvent.
+        _atk("embruns_pales", "Embruns pâles", "spread", 1, 110, 0.75, 0.35, 0.55, 2.8, "telegraph_embruns", "embruns",
+             weight=2.0, projectile="embrun_pale", projectileSpeed=170, gravity=-200, count=2, spread=10, bursts=2,
+             burstInterval=0.3, lead=0, projectileRadius=5, origin=[40, -12], knockback=140, hitEffect="ice_burst",
+             sound="sounds/ice_shatter.wav"),
+        _atk("lait_de_lune", "Lait de lune", "rain", 1, 660, 0.8, 0.3, 0.5, 3.4, "telegraph_lait", "lait",
+             projectile="lait_de_lune", projectileSpeed=60, gravity=120, count=4, spread=64, stagger=0, rainHeight=70,
+             lead=0.6, projectileRadius=5, slow=0.6, slowDuration=1.4, knockback=100, warningEffect="shockwave_dust",
+             hitEffect="splash_water", sound="sounds/slime_split.wav"),
+        _atk("verglas_de_fond", "Verglas de fond", "frost_floor", 0, 900, 0.8, 0.3, 0.4, 8.0, "telegraph_verglas",
+             "verglas", grip=0.35, duration=2.5, sound="sounds/freeze.wav"),
+    ]
+    d = enemy("leviathan_pale", "Le Léviathan pâle",
+              "Personne ne l'a jamais vu entier. On a vu l'eau se lever, et un cœur battre dedans.",
+              "miniboss", [74, 80], 100, attacks, movement="guard", speed=42, chase=1.25, contact=2, knockback=1,
+              detect=360, attack_range=140, lose=2000, preferred=150, mult={"charge_shot": 1.2, "impulse": 1.2},
+              score=7000, drops=[health(1.0), energy(1.0)], light=CORAL, radius=110,
+              sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    # Comme l'affleurine : par moments ce n'est plus que de l'eau, les coups le traversent et il ne blesse plus au contact.
+    d["phase"] = {"phaseSeconds": 1.6, "cycleSeconds": 10, "telegraph": 0.8}
+    d["boss"] = {"title": "LE LÉVIATHAN PÂLE, CELUI QU'ON DEVINE SOUS LES LACS", "barColor": CORAL, "enrageTime": 75,
+                 "phases": [
+        phase("La nappe immobile", 1.0, ["lame_de_fond", "souffle_du_fond", "perles_de_caverne", "embruns_pales"],
+              lightColor=CORAL),
+        phase("Le lait des grottes", 0.66, ["lame_de_fond", "souffle_du_fond", "perles_de_caverne", "lait_de_lune"], 1.1,
+              0.8, "Le lait des grottes se met à tomber : reste entre les gouttes !", telegraph=1.1,
+              lightColor=CORAL_PALE),
+        phase("Le gel du fond", 0.33,
+              ["lame_de_fond", "souffle_du_fond", "perles_de_caverne", "embruns_pales", "lait_de_lune",
+               "verglas_de_fond"], 1.2, 0.6,
+              "Le sol se couvre de verglas : le Léviathan pâle frappe deux coups de suite ! Décide tôt, "
+              "bouge peu.", combo=2, telegraph=1.2, lightColor=CORAL_WHITE),
+    ]}
+    # Le cœur bat bas, au front de la vague : l'épée l'atteint de 51 à 58 px de son centre. Le pied est un blindage.
+    normal = {"role": "normal", "damage": 1}
+    d["parts"] = {"profile": "rig", "roles": {
+        "cœur": {"role": "weak", "damage": 2}, "corps": dict(normal), "crête": dict(normal), "draperies": dict(normal),
+        "pied": {"role": "armour", "damage": 0.5}}}
+    d["partsFromVersion"] = 17
+    return d
+
+
 def main():
     for region, natives in (("racines", racines() + [aieule_racine()]), ("conduits", conduits() + [ver_conduits()]),
-                            ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()])):
+                            ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
+                            ("lacs", lacs() + [leviathan_pale()])):
         for d in natives:
             d["outremonde"] = region
             with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:

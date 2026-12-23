@@ -288,6 +288,9 @@
   "animations/outremonde_projectiles_forge.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_lacs.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_projectiles_sables.json": {
    "game/gameplay/Projectile.h": 1
   },

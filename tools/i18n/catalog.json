@@ -4648,6 +4648,12 @@
    ]
   },
   {
+   "fr": "Affleurine",
+   "where": [
+    "data/enemies/affleurine.json"
+   ]
+  },
+  {
    "fr": "Affronté {0} fois, pas encore vaincu",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -9938,6 +9944,12 @@
    ]
   },
   {
+   "fr": "Aucun collier dans ton sac",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Aucun combat",
    "where": [
     "ui/screens/RaidResultsScene.cpp"
@@ -13938,6 +13950,12 @@
    ]
   },
   {
+   "fr": "Bercelame",
+   "where": [
+    "data/enemies/bercelame.json"
+   ]
+  },
+  {
    "fr": "Berges calcinées",
    "where": [
     "data/levels/pyralis_02.json"
@@ -16069,6 +16087,12 @@
    ]
   },
   {
+   "fr": "Bulle berceuse",
+   "where": [
+    "data/enemies/bercelame.json"
+   ]
+  },
+  {
    "fr": "Bulle des abysses",
    "where": [
     "data/enemies/dragonnet_abysse.json"
@@ -16136,6 +16160,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Buvonde",
+   "where": [
+    "data/enemies/buvonde.json"
    ]
   },
   {
@@ -20873,6 +20903,12 @@
    ]
   },
   {
+   "fr": "Chapelet d'air",
+   "where": [
+    "data/enemies/souffleau.json"
+   ]
+  },
+  {
    "fr": "Chaque action est inscrite au Journal et le joueur reçoit une notification « Sécurité ».",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -23157,6 +23193,12 @@
    "fr": "clan|Voir",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Claquement d'écrin",
+   "where": [
+    "data/enemies/perlaguet.json"
    ]
   },
   {
@@ -38486,6 +38528,12 @@
    ]
   },
   {
+   "fr": "Elle affleure, puis elle n'est plus tout à fait là. Attends qu'elle revienne.",
+   "where": [
+    "data/enemies/affleurine.json"
+   ]
+  },
+  {
    "fr": "Elle attend quelque part dans ce monde.",
    "where": [
     "ui/screens/OutremondePouvoirs.cpp"
@@ -38495,6 +38543,18 @@
    "fr": "elle avait changé entre-temps",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Elle bat la mesure de sa troupe. Quand elle s'arrête, sa troupe s'arrête avec elle, un instant.",
+   "where": [
+    "data/enemies/bercelame.json"
+   ]
+  },
+  {
+   "fr": "Elle boit tout ce qui ondule. Quand elle est pleine, elle rend.",
+   "where": [
+    "data/enemies/buvonde.json"
    ]
   },
   {
@@ -38700,6 +38760,12 @@
    "fr": "Emballage · 11 au choix",
    "where": [
     "ui/screens/AdminGifts.cpp"
+   ]
+  },
+  {
+   "fr": "Embruns pâles",
+   "where": [
+    "data/enemies/leviathan_pale.json"
    ]
   },
   {
@@ -46951,6 +47017,12 @@
    ]
   },
   {
+   "fr": "Frôlement blême",
+   "where": [
+    "data/enemies/affleurine.json"
+   ]
+  },
+  {
    "fr": "Fuient",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
@@ -50853,6 +50925,12 @@
    ]
   },
   {
+   "fr": "Halage",
+   "where": [
+    "data/enemies/tirecoque.json"
+   ]
+  },
+  {
    "fr": "halo",
    "where": [
     "data/enemies/singularis.json",
@@ -52518,6 +52596,12 @@
    ]
   },
   {
+   "fr": "Il attend sous l'eau noire, brillant comme une orbe tombée. Sauf que celle-ci se referme.",
+   "where": [
+    "data/enemies/perlaguet.json"
+   ]
+  },
+  {
    "fr": "il avait changé entre-temps",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -52533,6 +52617,12 @@
    "fr": "Il crache son encre !",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Il descend de la surface avec une seule bulle d'air sur le dos, et la partage à contrecœur.",
+   "where": [
+    "data/enemies/souffleau.json"
    ]
   },
   {
@@ -52699,12 +52789,6 @@
    ]
   },
   {
-   "fr": "Il manque quelque chose",
-   "where": [
-    "ui/screens/OutremondeBase.cpp"
-   ]
-  },
-  {
    "fr": "Il n'a pas d'attaque.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -52840,6 +52924,12 @@
    "fr": "Il retient sa dernière seconde : tenez bon !",
    "where": [
     "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "Il retient son souffle depuis cent ans. Ce n'est pas lui qui respire : c'est le petit, derrière.",
+   "where": [
+    "data/enemies/tufarque.json"
    ]
   },
   {
@@ -60442,6 +60532,12 @@
    ]
   },
   {
+   "fr": "La nappe immobile",
+   "where": [
+    "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
    "fr": "La niche du fondeur !",
    "where": [
     "data/levels/pyralis_03.json"
@@ -61755,6 +61851,12 @@
    ]
   },
   {
+   "fr": "Lait de lune",
+   "where": [
+    "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
    "fr": "Laiton de l'Échappement",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -61784,6 +61886,12 @@
    "fr": "Lame d'énergie",
    "where": [
     "game/gameplay/Damage.cpp"
+   ]
+  },
+  {
+   "fr": "Lame de fond",
+   "where": [
+    "data/enemies/leviathan_pale.json"
    ]
   },
   {
@@ -62084,6 +62192,12 @@
    "where": [
     "data/levels/aethra_02.json",
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Larmière",
+   "where": [
+    "data/enemies/larmiere.json"
    ]
   },
   {
@@ -64220,6 +64334,12 @@
    ]
   },
   {
+   "fr": "Le gel du fond",
+   "where": [
+    "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
    "fr": "Le genou du titan, tenu par deux rotules à briser ensemble, à 3 s près : le groupe se partage ; des puits de gravité y écrasent tout.",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_4.json"
@@ -64871,6 +64991,18 @@
    ]
   },
   {
+   "fr": "Le lait des grottes",
+   "where": [
+    "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
+   "fr": "Le lait des grottes se met à tomber : reste entre les gouttes !",
+   "where": [
+    "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
    "fr": "Le lecteur de replays et le montage « Regarder » (reculer / avancer : le segment d'avant, le suivant). À la manette, le bouton des infos maintenu + haut pose un point de mesure. Les flèches, Entrée, Échap et les onglets (points précédent / suivant) restent ceux des menus.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -64957,7 +65089,14 @@
   {
    "fr": "Le Léviathan pâle",
    "where": [
+    "data/enemies/leviathan_pale.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "LE LÉVIATHAN PÂLE, CELUI QU'ON DEVINE SOUS LES LACS",
+   "where": [
+    "data/enemies/leviathan_pale.json"
    ]
   },
   {
@@ -67024,6 +67163,12 @@
    "fr": "Le sol jaillit sur des points marqués avant l'éruption : quittez les marques.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Le sol se couvre de verglas : le Léviathan pâle frappe deux coups de suite ! Décide tôt, bouge peu.",
+   "where": [
+    "data/enemies/leviathan_pale.json"
    ]
   },
   {
@@ -69508,6 +69653,12 @@
    "fr": "Les jours de jeu sont gardés un par un sur 13 mois au lieu de 12, pour que la rétrospective de l'année, lue en janvier, voie encore l'année écoulée en entier.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Lacs du dessous",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -83192,6 +83343,12 @@
    ]
   },
   {
+   "fr": "Outremonde › Lacs du dessous",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Racines suspendues",
    "where": [
     "ui/widgets/FolderList.cpp"
@@ -87519,9 +87676,21 @@
    ]
   },
   {
+   "fr": "Perlaguet",
+   "where": [
+    "data/enemies/perlaguet.json"
+   ]
+  },
+  {
    "fr": "Perle de basalte",
    "where": [
     "data/levels/aethra_03.json"
+   ]
+  },
+  {
+   "fr": "Perles de caverne",
+   "where": [
+    "data/enemies/leviathan_pale.json"
    ]
   },
   {
@@ -87614,6 +87783,12 @@
    "where": [
     "server/site/classements.js",
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Personne ne l'a jamais vu entier. On a vu l'eau se lever, et un cœur battre dedans.",
+   "where": [
+    "data/enemies/leviathan_pale.json"
    ]
   },
   {
@@ -91828,12 +92003,6 @@
    "fr": "Pour toute l'équipe : chacun redit « Prêt » après un changement.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
-   ]
-  },
-  {
-   "fr": "Pour un compagnon : à la niche de la base, il prend ensuite le rôle d'un autre de tes compagnons, autant de fois que tu veux.",
-   "where": [
-    "data/outremonde/objets.json"
    ]
   },
   {
@@ -105310,6 +105479,12 @@
    ]
   },
   {
+   "fr": "Sa coque a poussé d'un seul côté. Elle s'écaille à chaque coup, petit ou grand.",
+   "where": [
+    "data/enemies/tirecoque.json"
+   ]
+  },
+  {
    "fr": "Sa course à la vérification est ouverte.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
@@ -110890,6 +111065,12 @@
    ]
   },
   {
+   "fr": "Souffle du fond",
+   "where": [
+    "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
    "fr": "Souffle glacial",
    "where": [
     "data/enemies/astrarque.json",
@@ -110906,6 +111087,12 @@
    "where": [
     "data/enemies/pyrrhax.json",
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Souffleau",
+   "where": [
+    "data/enemies/souffleau.json"
    ]
   },
   {
@@ -117542,6 +117729,12 @@
    ]
   },
   {
+   "fr": "Tirecoque",
+   "where": [
+    "data/enemies/tirecoque.json"
+   ]
+  },
+  {
    "fr": "Tirs",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -118026,6 +118219,12 @@
    "fr": "tombé : {0} · {1}",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
+   ]
+  },
+  {
+   "fr": "Tombée de rideau",
+   "where": [
+    "data/enemies/tufarque.json"
    ]
   },
   {
@@ -120376,6 +120575,12 @@
    ]
   },
   {
+   "fr": "Trop-plein",
+   "where": [
+    "data/enemies/buvonde.json"
+   ]
+  },
+  {
    "fr": "Trophée de boss",
    "where": [
     "data/outremonde/objets.json"
@@ -120708,6 +120913,12 @@
    "fr": "Tueur de titans",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Tufarque",
+   "where": [
+    "data/enemies/tufarque.json"
    ]
   },
   {
@@ -124744,6 +124955,12 @@
    ]
   },
   {
+   "fr": "Une voûte s'est décrochée et n'a jamais fini de tomber. Elle égrène ses larmes sur ce qui s'arrête.",
+   "where": [
+    "data/enemies/larmiere.json"
+   ]
+  },
+  {
    "fr": "Une wyverne sauvage ! Affaiblissez-la, puis Interagir pour la monter. En vol, Saut tenu bat des ailes, Bas pique ; elle plane et reprend son souffle.",
    "where": [
     "data/levels/drakonys_03.json",
@@ -126438,6 +126655,12 @@
    "fr": "Ver géant qui disparaît sous terre et resurgit près de sa proie. Variante de Pyralis forgée dans la lave : plus résistante et plus rapide.",
    "where": [
     "data/enemies/lava_burrower.json"
+   ]
+  },
+  {
+   "fr": "Verglas de fond",
+   "where": [
+    "data/enemies/leviathan_pale.json"
    ]
   },
   {
@@ -140020,6 +140243,12 @@
    ]
   },
   {
+   "fr": "À la niche, un compagnon prend le rôle d'un autre, à volonté.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "À la perte d'une vie, on se relève sur place avec 1 cœur. Une seule à la fois.",
    "where": [
     "data/outremonde/objets.json"
@@ -142635,6 +142864,12 @@
    "fr": "Égouttée",
    "where": [
     "data/enemies/fondeur.json"
+   ]
+  },
+  {
+   "fr": "Égrenage",
+   "where": [
+    "data/enemies/larmiere.json"
    ]
   },
   {

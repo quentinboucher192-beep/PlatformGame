@@ -336,7 +336,7 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
     atteint. Ces deux contrôles sont généreux : un refus est sûr pour les mécaniques qu'ils connaissent, « atteint » ne prouve
     rien (la preuve, c'est `outremonde_preuve.py`).
 
-## Le bestiaire (2.192 : les Racines suspendues ; 2.193 : les Conduits ; 2.194 : les Sables creux ; 2.197 : la Forge noyée)
+## Le bestiaire (2.192 : les Racines suspendues ; 2.193 : les Conduits ; 2.194 : les Sables creux ; 2.197 : la Forge noyée ; 2.199 : les Lacs du dessous)
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
@@ -378,7 +378,8 @@ créatures rencontrées depuis la dernière ouverture passent de l'ombre à la c
 Détail de l'écran, des données et des tests : [OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md).
 
 * **Rencontrer** : la créature est éveillée, à l'écran, dans la salle où est Nova (`GameScene::noteCreaturesMet`) ;
-  un gardien endormi dans son antre ne compte pas. C'est un constat d'affichage : ni ordre, ni simulation.
+  un gardien endormi dans son antre ne compte pas, ni une créature encore déguisée (le Perlaguet, tant qu'il passe pour
+  une orbe). C'est un constat d'affichage : ni ordre, ni simulation.
 * **La liste** sort des définitions (`outremonde::bestiaire`) : les créatures du jeu dont le champ `outremonde`
   nomme une région du monde construit. Rien n'est à faire pour une région nouvelle : le test « outremonde bestiaire
   3 » refuse une créature listée que le monde ne pose ni n'invoque nulle part (son ombre ne se lèverait jamais).
@@ -407,7 +408,8 @@ Le bestiaire de la deuxième région est livré avant ses salles : ses créature
   sur leur propre planche (`assets/animations/outremonde_projectiles_conduits.json`).
 * Une région de plus = une planche de tirs de plus, jamais une planche redessinée : une ligne dans
   `kMoreProjectiles` (`game/gameplay/Projectile.h`, lues dans l'ordre), et son dossier dans
-  `ui/widgets/FolderList.cpp` (`enemyFolderOrder` : Boss, Racines, Conduits, Sables creux, Forge noyée).
+  `ui/widgets/FolderList.cpp` (`enemyFolderOrder` : Boss, Racines, Conduits, Sables creux, Forge noyée,
+  Lacs du dessous).
 * Le Ver se touche partie par partie (cœur = point faible ×2, anneaux = blindage ×0,5, tête dangereuse pendant le
   coup de tarière) : `python3 tools/assetgen/hitparts.py --only ver_conduits --rig-labels` après tout changement de
   sa planche.
@@ -532,6 +534,86 @@ Le Fondeur porte deux creusets au bout d'un joug qui a poussé dans ses épaules
   sol libre de chaque côté et 100 px de plafond ; Roulebande à 48 px au moins de toute cloison mince (son aura traverse
   les murs) et à 80 px d'une fosse de lave ; Gueusard une fois au moins à 40 à 60 px d'une fosse (il y bascule) ;
   Croquepalan après la première tablette de pouvoir ; dans l'antre du Fondeur, des perchoirs de 144 px de haut au plus.
+
+### Les Lacs du dessous (2.199)
+
+Le bestiaire de la cinquième région est livré avant ses salles, comme les trois précédents : ses créatures sont dans les
+éditeurs (dossier « Outremonde › Lacs du dessous »), pas encore dans le monde. Elles portent `"outremonde": "lacs"`. Ce
+sont des bêtes pâles des eaux sans jour, moitié chair laiteuse, moitié calcaire.
+
+> **Deux règles à ne pas manquer le jour où la région a ses salles** (rien dans le moteur ne les garde) :
+>
+> 1. **aucune créature de la meute des Lacs (Perlaguet, Souffleau, Tirecoque, Affleurine) n'est posée endormie dans un
+>    monde qui contient une Bercelame.** Sa mort étourdit toute la meute du monde, sans regarder la distance ni le
+>    sommeil (`EnemyMechanics::onKilled`) : elle réveillerait des bêtes endormies plusieurs salles plus loin ;
+> 2. **aucune salle à Buvonde avant celle qui donne l'Onde énergétique** : tout ce qu'elle apprend, c'est à ne pas s'en
+>    servir.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Perlaguet | sol, déguisé en orbe d'énergie | il s'ouvre quand Nova est à 64 px : s'arrêter, ou le frapper dès qu'il se montre |
+| Souffleau | sol, garde ses distances | deux bulles montent à 30 px de chaque côté de Nova : ne pas bouger ; son corps ne blesse pas |
+| Tufarque | porte vivante, fixe | rien ne l'entame tant que respire le Souffleau relié derrière lui : sauter par-dessus, tuer le petit, puis frapper le gros, étourdi 2,6 s |
+| Tirecoque | sol, patrouille | quatre plaques, un coup en casse une, petit ou gros : sauter sa charge, puis frapper vite et souvent |
+| Affleurine | sol, patrouille | elle devient eau 2,2 s sur 4,4 s, et les coups la traversent : attendre qu'elle reprenne corps, en reculant (pâle, elle frappe encore) |
+| Bercelame | vol, cheffe de la meute | sa mort étourdit la meute 2,5 s : la garder pour l'instant où l'on est débordé |
+| Larmière | vol | cinq larmes de suite, chacune là où est Nova : marcher dans un seul sens, sans s'arrêter ni se retourner |
+| Buvonde | vasque fixe | l'Onde énergétique la soigne : l'épée, de près, et sauter la vague qu'elle verse |
+| **Le Léviathan pâle** | gardien (`leviathan_pale`) | 100 points de vie, trois phases, six attaques ; jamais un giga-boss |
+
+Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **La nappe immobile** : Lame de fond, Souffle du fond, Perles de caverne, Embruns pâles ;
+2. **Le lait des grottes** : Lame de fond, Souffle du fond, Perles de caverne, Lait de lune ;
+3. **Le gel du fond** : les six attaques, par enchaînements de deux.
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Lame de fond | il se dresse et retombe : le sol sous lui, et une vague de chaque côté | un saut sur place ; tout près, reculer d'abord |
+| Souffle du fond | cinq bulles montent ensemble, une là où Nova va, deux de chaque côté | un seul pas de côté, puis ne plus bouger |
+| Perles de caverne | trois perles en cloche, une là où Nova va, une de chaque côté | changer d'allure ; dos au mur, un pas vers lui après le lancer |
+| Embruns pâles | deux paires d'embruns filent au ras du sol, puis montent | reculer ; dos au mur, un double saut |
+| Lait de lune | quatre gouttes tombent ensemble autour de Nova, aucune sur elle ; elles engourdissent | ne pas bouger |
+| Verglas de fond | le sol gèle 2,5 s, sans blesser | décider tôt et bouger peu, ou sauter (en l'air, le givre ne compte pas) |
+
+Toutes les 10 s il pâlit, après 0,8 s de tremblement : pendant 1,6 s les coups le traversent et Nova peut passer au
+travers, mais ses attaques continuent.
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` écrit leurs définitions,
+  `tools/assetgen/characters/outremonde_<id>.py` les planches. Les six tirs (`bulle_fond`, `larme_blanche`,
+  `bulle_berceuse`, `perle_caverne`, `embrun_pale`, `lait_de_lune`) sortent de
+  `tools/assetgen/outremonde_projectiles_lacs.py`, sur leur propre planche
+  (`assets/animations/outremonde_projectiles_lacs.json`), dessinés tournés vers la droite : le jeu les tourne selon leur
+  vitesse. `bulle_fond` sert au Souffleau et au Léviathan, `larme_blanche` à la Larmière, `bulle_berceuse` à la
+  Bercelame, les trois autres au Léviathan.
+* Les quatre signes de la région : deux matières qui se touchent sans se mêler (chair laiteuse gris mauve, calcaire
+  rongé) ; aucun œil, mais trois pores (quatre pour Le Léviathan pâle, aucun sur le Perlaguet) ; la lumière qui vient du
+  dessus ; une veine sombre du cœur à la crête (non visible sur le Perlaguet et la Larmière). Le cœur corail gonfle puis
+  blanchit et la crête de branchies se dresse pendant toute annonce ; le cœur s'éteint à la mort. Dans les salles des
+  Lacs, ce corail reste réservé aux cœurs : ni autre rouge, ni rose.
+* Le Léviathan pâle se touche partie par partie (cœur = point faible ×2, pied = blindage ×0,5 ; corps, crête et draperies
+  ×1) : `python3 tools/assetgen/hitparts.py --only leviathan_pale --rig-labels` après tout changement de sa planche. Le
+  cœur se prend d'un petit saut sur place, à 52 à 58 px de son centre ; au plus près (51 à 54 px, le contact commence à
+  50), un coup debout l'atteint aussi, de justesse.
+* Trois réglages du Léviathan pâle vont ensemble : `attackRange` 140 (il s'arrête à 0,7 fois cette portée, soit 98 px),
+  `minRange` 110 des Perles et `range` 110 des Embruns. Le nombre pair de gouttes du Lait de lune (4) et impair de bulles
+  du Souffle (5) est voulu : c'est lui qui fait « ne pas bouger » ou « un pas de côté ».
+* Perlaguet, Tufarque, Tirecoque, Affleurine, Bercelame et Buvonde sont les premières créatures du jeu à employer le
+  déguisement (`disguise`), le lien qui protège (`totem`), les plaques (`armorPlates`), l'intangibilité (`phase`), la
+  cheffe de meute (`packLeader`) et le soin par un pouvoir (`damageMultipliers`, `wave` à -1), jusqu'ici offerts aux seuls
+  éditeurs (aucune règle de simulation ne change).
+* À placer avec soin, en plus des deux règles du haut :
+  * `souffleau.json` s'écrit avant `tufarque.json` (qui l'appelle) ;
+  * Perlaguet jamais sur le premier chemin d'une salle ; toujours une vraie orbe visible dans la même salle, et lui à
+    l'écart ; jamais là où Nova peut passer à moins de 72 px de lui derrière un mur, un sol ou un plafond (il se
+    découvre sans la voir) ;
+  * Tufarque tourné vers la seule entrée, 130 px de sol plat libre derrière lui, 100 px de plafond libre ;
+  * Tirecoque avec 190 px de sol plat ou un mur plein de chaque côté, sur un banc de 480 px au moins ;
+  * Larmière à 80 px au moins d'un mur ou d'un cul-de-sac ;
+  * Bercelame avec deux ou trois bêtes de la meute, et 60 px de vide au moins sous elle. L'étourdissement arrête aussi
+    l'horloge de l'Affleurine : étourdie pâle, elle reste intouchable les 2,5 s, puis finit sa pâleur ; étourdie pleine,
+    elle reste touchable tout ce temps. Ne pas faire reposer une salle à Bercelame sur la seule Affleurine ;
+  * l'antre du Léviathan pâle : 56 cases sur 18, au sec, des perchoirs de 144 px de haut au plus.
 
 ## Vies et objets (étape 2)
 
@@ -1380,6 +1462,9 @@ en vie) — aucune règle ne les en empêche, un compagnon qui frappe aide vraim
 | 60 PV | 2 min 36 | 1 min 24 | ≈ 4 min 40 | ≈ 1 min 20 |
 | 70 PV | 3 min 02 | 1 min 38 | ≈ 5 min 25 | ≈ 1 min 35 |
 | 80 PV | 3 min 28 | 1 min 52 | ≈ 6 min 10 | ≈ 1 min 45 |
+
+Braise, Drakko et Ombre ne visent pas une créature encore déguisée (le Perlaguet des Lacs) : ils la dénonceraient avant
+que Nova l'approche. Une fois découverte, ils agissent comme contre les autres.
 
 Limite de Pépite : un éclat en vue dans une fissure droite de la salle où se tient Nova vient à elle (les recoins de
 Mini, salles à part, gardent les leurs).

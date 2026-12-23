@@ -760,6 +760,9 @@ TEST_CASE("outremonde antichambre: seen or not — kept by the progression, merg
     CHECK(back.outremondeCards == 9);
     back.fromJson(Json{{"outremondeTutorial", "finished"}});
     CHECK(back.outremondeCards == 0);
+    back.fromJson(Json{{"outremondeCards", nullptr}});  // a damaged key is ignored, like its neighbours
+    CHECK(back.outremondeCards == 0);
+    CHECK(mergeProgressJson(Json{{"outremondeCards", "9"}}, Json{{"outremondeCards", 7}}).value("outremondeCards", 0) == 7);
     CHECK(mergeProgressJson(Json{{"outremondeCards", 7}}, Json{{"outremondeCards", 9}}).value("outremondeCards", 0) == 9);
     CHECK(mergeProgressJson(Json{{"outremondeCards", 9}}, Json::object()).value("outremondeCards", 0) == 9);
 }
@@ -961,6 +964,7 @@ TEST_CASE("outremonde antichambre: up to date (2.199) — no treat at the trial'
         app.runFrames(20);
         CHECK(vu("Fiole de soin"));
         CHECK(!vu("Friandise"));
+        CHECK(!vu("Les cartes ?"));  // no Cartographe stands in the trial
         app.popScene();
         app.runFrames(4);
         CHECK(app.topScene() == t.game);
@@ -987,8 +991,14 @@ TEST_CASE("outremonde antichambre: up to date (2.199) — no treat at the trial'
             app.runFrames(90);
             return v;
         };
+        g.settings.gameplay.focusMode = true;  // no message drawn: it is kept for later, never used up unseen
         GameScene* vraie = visite();
         if (!vraie) return;
+        app.runFrames(600);
+        CHECK(!vu(nouveau));
+        CHECK(g.progression.outremondeCards == 0);
+        g.settings.gameplay.focusMode = false;
+        for (int i = 0; i < 900 && !vu(nouveau) && app.topScene() == vraie; ++i) app.runFrames(1);  // after the region's name
         CHECK(vu(nouveau));
         CHECK(g.progression.outremondeCards == cartes);
         {

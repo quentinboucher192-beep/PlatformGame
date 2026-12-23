@@ -271,6 +271,119 @@ A death of the Forge laid piece by piece (`shatter`), for every beast but the ma
         img = over(img, finish(chill(alone)))                       # so do pieces of different drawings: one `shatter` each, laid with `over`
         return img if steam is None else vapour(img, (20, 26), steam, P.steam)
 
+A creature of the Lacs du dessous, complete (gills, two pockets, tuf and ebb; copy it, change the drawing):
+
+    \"\"\"Outremonde, les Lacs du dessous: the Caillot (52x32, box 22x14), a slack drop of flesh under a hood of tuf. Its marks (P, T, E, px) are those of the style sheets.\"\"\"
+    from outremonde_common import *  # noqa: F401,F403
+
+    P = PAL["lacs"]
+
+
+    class CPose(Pose):
+        DEFAULTS = dict(dx=0, dy=0, b=0.0, flat=0.0, reach=0.0, nose=0.0, lift=0.0, glow=0.0, up=0.0, sway=0.0, drop=0.0, hit=None, crack=False, dead=False)
+
+
+    class Caillot:
+        ID = "caillot"
+        REGION = "lacs"          # the background of its contact sheet
+        W, H = 52, 32            # wide enough for the pose that reaches the farthest: 1 pixel stays empty at the left, the right and the top, outline included
+        BOX = (13, 18, 35, 32)
+        BODY = [(9, 31), (7, 25), (9, 17), (14, 12), (21, 10), (28, 13), (32, 19), (38, 20), (42, 25), (42, 31)]   # the P of its flesh, as the sheet gives it
+        HOOD = [(18, 13), (21, 8), (28, 8), (34, 13), (36, 20), (33, 21), (28, 17), (22, 17)]                      # the P of its tuf
+        HALVES = [([(18, 14), (21, 9), (27, 9), (26, 18), (22, 18)], (25, 28), -1.4),                              # the same, broken: each half, where its middle lies in the end
+                  ([(28, 9), (34, 14), (36, 21), (33, 22), (28, 18)], (38, 28), -0.95)]                              # and how far it has turned
+        CREST = [([(13, 15), (9, 20), (8, 27)], [(12, 16), (7, 11), (8, 4)]),                                      # its two gills, lying on the rump then erect:
+                 ([(14, 19), (12, 25)], [(11, 19), (6, 19), (4, 14)])]                                             # always both, on the same side
+        HEART = 18, 19                                                                                             # the top left pixel of its big pocket
+
+        def flesh(self, cv, p):  # b: the breath, flat: how far it sinks, reach and nose: its front stretched, raised, up: the gills, glow: the heart
+            y = round(0.6 * p.flat - p.b)
+            front = lambda pts: [(a + p.reach * max(0, a - 28) / 14, c - p.nose * max(0, a - 28) / 14 * (c < 30)) for a, c in pts]  # noqa: E731
+            flesh(cv, front(sag(self.BODY, p.flat - p.b)), P.flesh)
+            gills(cv, [[[(a, c + y) for a, c in line] for line in plume] for plume in self.CREST], p.up, P.gill, sway=p.sway)
+            thread(cv, [(18, 21 + y), (15, 22 + y), (12, 17 + y)], P.vein)                                          # THE VEIN, heart to crest, before the heart
+            pouches(cv, (self.HEART[0], self.HEART[1] + y), 6, P.coral, pulse=p.glow, crack=p.crack)
+            pores(cv, front([(36, 22), (39, 24), (37, 26)]), P.flesh)
+
+        def hood(self, cv, p):  # the limestone, ON the flesh; lift: it rises like a brim
+            y, at = round(0.8 * p.flat - p.b), (20, 14)
+            tuf(cv, turned(self.HOOD, at, -p.lift, 0, y), P.tuf, folds=[turned([(26, 10), (30, 13), (33, 19)], at, -p.lift, 0, y)])
+            if p.drop:                                                                                             # a drop forms at its point, and falls
+                tear(cv, turned([(35, 21)], at, -p.lift, 0, y)[0], p.drop, P.water, fall=7)
+
+        def rubble(self, t):     # its tuf stands a moment on the flesh that empties, then lies down in two whole pieces: DRAWN again at each frame, turned
+            cv, u = TCanvas(self.W, self.H), smooth((t - 0.25) / 0.6)
+            for pts, to, ang in self.HALVES:
+                c = [sum(q[k] for q in pts) / len(pts) for k in (0, 1)]
+                tuf(cv, turned(pts, c, ang * u, (to[0] - c[0]) * u, (to[1] - c[1]) * u * u), P.tuf)
+            return finish(drain(cv))
+
+        def draw(self, p, bare=False):
+            cv = TCanvas(self.W, self.H, offset=(p.dx, p.dy))
+            self.flesh(cv, p)
+            if not bare:
+                self.hood(cv, p)
+            if p.hit is not None:                                                                                  # the frame of the blow, then what splashes
+                burst(cv, (40, 27), 3, P.flare, tone=1) if p.hit == 0 else spray(cv, (37, 31), 9, 7, p.hit, P.bare(P.tuf), n=4)
+            return finish(drain(cv) if p.dead else cv)
+
+        def clips(self):
+            F = lambda bare=False, **kw: self.draw(CPose(**kw), bare)  # noqa: E731
+            tele = [dict(up=(0.5, 0.8, 1, 1)[i], glow=(0.5, 0.5, 0.75, 1)[i], b=2 * windup(i, 4), lift=0.4 * windup(i, 4), nose=5 * windup(i, 4), reach=-2 * windup(i, 4),
+                         dx=tremble(i, 4, 1)) for i in range(4)]
+            dead = dict(dead=True, glow=-1.0, flat=1.0)
+            return [
+                clip("idle", [F(b=(0, 1, 1, 0)[i], nose=(0, 0, 2, 1)[i], glow=(0, 0.5, 0, 0)[i], sway=(0, -1, 0, 1)[i], up=(0, 0.05, 0.12, 0.05)[i],
+                                drop=(0.3, 0.5, 0.75, 1)[i]) for i in range(4)], fps=6),
+                clip("walk", [F(reach=(3, 1, -2, 3, 1, -2)[i], nose=(0, 1, 2, 0, 1, 2)[i], b=(-1, 0, 1, -1, 0, 1)[i], sway=sway(i, 6, -0.2), up=0.08) for i in range(6)],
+                     fps=10, events=[(0, "footstep"), (3, "footstep")]),
+                clip("telegraph", [F(**kw) for kw in tele], durations=holds(4)),
+                clip("attack", [F(flat=(4, 5, 3, 1)[i], reach=(3, 2, 1, 0)[i], lift=(-0.2, -0.1, 0.1, 0)[i], up=(0.9, 0.7, 0.5, 0.3)[i], hit=i / 4, glow=(1, 0.5, 0, 0)[i])
+                                for i in range(4)], durations=[0.05, 0.05, 0.06, 0.08], events=[(0, "hit")]),
+                clip("hurt", [flash(F(dx=-1)), weep(F(dx=1, up=0.5, glow=-0.5), (32, 14), 0.5, P.water)], fps=12, loop=False),
+                clip("death", [flash(F()), weep(F(crack=True), (20, 24), 0.4, P.water, run=4), F(**dead)] +         # blanched, cracked, the heart out ...
+                     [over(f, self.rubble((i + 1) / 4)) for i, f in enumerate(ebb_death(F(True, **dead), 4, P.tuf))], fps=10, loop=False),   # ... then it empties
+            ]
+
+
+    emit(Caillot, __name__)
+
+A guardian of the Lacs (in its class; every point is one of its sheet's): ONE function moves the lip and all the lip carries, and its death stands its ribs up over the skin that empties:
+
+        def lip(self, pts, p):     # down: how far the lip comes down (34 in its blow, below 0 it rises), back: how far the wave leans back; its foot never moves
+            at = [(min(1, max(0, (x - 88) / 60)), min(1, max(0, (76 - y) / 40))) for x, y in pts]                  # how much of the lip, how high
+            return [(x - p.back * b, y + p.down * a ** 1.5 * b) for (x, y), (a, b) in zip(pts, at)]
+
+        def draw(self, p, skin=False):  # skin: its flesh alone, dead, 4 pixels lower: `ebb` takes its lowest row for the ground
+            cv, w = TCanvas(self.W, self.H, offset=(p.dx, 4 if skin else 0)), lambda pts: self.lip(pts, p)
+            flesh(cv, w(self.REAR), P.flesh, shade=1, seed=1)
+            flesh(cv, w(self.MID), P.flesh, seed=2)
+            for pts in self.DRAPES:                                                                                # BEHIND the lip and in its shade: folds. Lit, in front, they are the teeth of a jaw
+                flesh(cv, w(swung(pts, p.lag)), P.flesh, shade=1, soft=0.5, lit=0, glint=0)
+            flesh(cv, w(self.FRONT), P.flesh, seed=3, soft=0.7, dark=w(self.HOLLOW))                               # soft=0.7: the lip is cut clean; round, it is a snout
+            tuf(cv, [(x, y + 1) for x, y in w(self.BAND)], P.tuf, lit=0.45, pits=0)                                # the calcite, last, over their roots: it must show
+            for pts in self.RIBS if not skin else ():
+                thread(cv, w(pts), P.tuf, 2, w=2)
+            thread(cv, w(self.VEIN), P.vein, w=2)
+            gills(cv, [(w(a), w(b)) for a, b in self.CREST], p.up, P.gill, w=((2, 4),), tones=(2, 1), teeth=0)
+            almond(cv, *oval(93, 75, 109, 104)[:1], oval(93, 75, 109, 104)[1:3], P.coral, self.BARS, P.flesh, pulse=p.glow)
+            pores(cv, [(x, round(y)) for x, y in w(self.PORES)], P.flesh)
+            if not skin:
+                gours(cv, (64.5, self.H), 114, 14, P.tuf, water=P.water, fill=p.fill)                              # fill: 0 but in the telegraph of the spray
+            return finish(drain(cv) if skin else cv, 2)
+
+        def bones(self, fell):     # its ribs, standing, then down one after the other, the front one first: `fell` 0 .. 5
+            cv = TCanvas(self.W, self.H)
+            for i, pts in enumerate(self.RIBS):
+                foot, k = (pts[0][0], self.H - 2), smooth(fell - (4 - i))
+                rib = [(foot[0] + 0.55 * (x - foot[0]), foot[1] + 0.55 * (y - pts[0][1])) for x, y in pts]
+                tuf(cv, turned(ribbon(rib, 3), foot, k * (PI / 2 - 0.25 - 0.02 * i)), P.tuf, bite=0, pits=0, glint=0)
+            return finish(drain(cv))
+
+        def end(self, p):          # the five last frames of its death
+            skin = ebb_death(self.draw(p, True), 5, P.tuf, pearls=5)
+            return [skin[0]] + [over(f, self.bones(k)) for f, k in zip(skin[1:], (0, 0, 2.6, 5))]
+
 The kit (coordinates are frame pixels, x right, y down, light from the top left; draw back to front):
 
 * Palettes: `P = PAL["racines"]`, five tones each, nothing but the colours of the region's style sheet: `P.bark`
@@ -288,6 +401,10 @@ The kit (coordinates are frame pixels, x right, y down, light from the top left;
   moist), `P.hide` (soft, warm leather), `P.glass` (edge a9e4ff = tone 1, back 16283e = tone 3), `P.hole` (the inside of a
   mouth); the lights `P.pilot` (the heart: ffffff dff2ff 6fc4ff 2f6dff, then 16283e out), `P.steam` (dfe8ff = tone 1,
   a7b4dc = tone 2; tone 0, white, is for the heart: leave it), `P.eye` (a9e4ff). `P.far`, `P.bare`, `P.solid` as above.
+* The palette of the Lacs du dessous, `P = PAL["lacs"]` (tone 0 lightest: for reflections of 1 pixel ALONE, 1 the light, 2 the base, 3 the shade; the sheets write them the other way round). Matters:
+  `P.flesh` (soft flesh: a89ca0 9a8d96 857984 574c5b 2f2836), `P.tuf` (limestone: a49d8f 969085 77726a 4b4742 292826), `P.nacre` (cave pearls: a39fab 9690a2 837f95 5b586f 38364a), `P.gill` (b04a5c 8a3247
+  5e1f33 3a1422: the crest and NOTHING else is dark red), `P.vein` (7d3145). Without outline: `P.water` (87a0a9 627f8c 3b5766 203543 101d28: lines, drops, rings, never a surface). Lights: `P.coral` (THE HEART and nothing
+  else: ffffff ffe6df ff9a8c 6b1f2a 2c1f26), `P.flare` (shots, stars of a blow: tone 0 ffffff, 1 ffe6df). Outline 080a10. Nothing bright blue, nothing crystal, no eye; no surface above L* 60: the heart stays the lightest point.
 * Canvas: `TCanvas(W, H, rot=, center=, offset=, scale=)` and its `tellipse/tdisc/tcapsule/tchain/tpoly/tline`
   (raster.py, signatures below); `cv.part()` before each piece of your own (the inner contour between pieces); `finish(cv)` renders.
 * Pieces: `blob` (one volume), `layers` (plates of bark, each over the last), `root_pts` + `root` (a tapered root that
@@ -434,11 +551,51 @@ The kit (coordinates are frame pixels, x right, y down, light from the top left;
   the heat in front of a blow: `tline` in P.flare, tone 1; lines of speed: 2 or 3 `tline` in P.bare(P.blue), tone 0, 4 to 6 pixels, behind, their y in .5 (the middle of a row); the arc of a sweep, the frame of the blow in
   tone 0, the next in 1: `cv.part(line=False)`, `cv.tchain(bezier((108, 120), (130, 126), (158, 125), (174, 114), 12), [1.5] * 12, P.flare, flat=T[0])`; a halo of light round a cage, D pixels across:
   `wheel(cv, c, D / 2, 2, P.flare, tone=0)` (fff2d0), then tone=1 (ff9a3a), with `core(..., halo=False)` on those frames: the green ring lies there.
+* Pieces of the Lacs du dessous. The marks of the style sheets go in AS THEY ARE: their points are PIXELS, `P 9,31 7,25 ...` is flesh(cv, [(9, 31), (7, 25), ...], P.flesh), an E is [oval(x0, y0, x1, y1)]; do not
+  copy their lit and shaded polygons (the pieces shade themselves; `light=`, `dark=` when a sheet needs one of its own: the hollow of a brow), nor their reflections:
+    oval(x0, y0, x1, y1): an E of a style sheet (its first and last PIXELS) as `flesh`, `tuf` and `blob` want it: [oval(...), ...]; its first two numbers are the centre and the radii of a `pearl`, an `almond`
+    turned(pts, c, ang, dx=0.0, dy=0.0): a piece turned round its hinge: a valve that opens, a curtain that swings up, a blade that falls (its folds and its holes with it)
+    swung(pts, dx, dy=0.0): a piece that hangs, its low end moved, the rest in proportion: a drapery that lags, a drop that stretches
+    sag(pts, d, foot=None, wide=0.5): a soft volume settled by `d` pixels, its foot still, its flanks out (below 0: it swells: the breath)
+    glints(cv, mask, m, tone=0): THE LIGHT FROM ABOVE on what a piece returned: 1 pixel, two or three uneven pieces, always at the same places (`flesh` and `tuf` lay it themselves)
+    thread(cv, pts, m, tone=2, w=1.0, clip=None, decal=True): the T1, T2 of a style sheet: THE VEIN (P.vein, before the heart), a lit ridge, a fold, a rib seen through the skin; decal=False: it hangs in the void (a filament, a thread of water)
+    flesh(cv, shape, m, shade=0, seed=1, soft=2.0, lit=0.28, under=0.26, glint=1, light=None, dark=None, holes=()): SOFT FLESH: a P of the sheet or `oval`s; its clear band, its shade, the light that comes out under it -> its mask
+    tuf(cv, shape, m, shade=0, seed=1, bite=1.0, lit=0.2, under=0.2, pits=1.0, glint=1, light=None, dark=None, holes=(), folds=(), soft=0.7): GNAWED LIMESTONE: a shell, a crust, a hat, a curtain (`holes`, `folds`), a blade (bite=0); laid ON the flesh; turned, its notches and its cups turn with it, its light stays above -> its mask
+    growth(cv, mask, c, m, radii, tone=3): its growth lines, arcs round its hinge `c`, on what `tuf` returned
+    pores(cv, pts, m, tone=4): INSTEAD OF EYES: three px in a broken line (four for the guardian); it stops the build when two neighbours fall on the same row of pixels: add to them the same ROUNDED y as to the body
+    gills(cv, plumes, up, m, w=(2, 1), tones=(1, 2), out=None, sway=0.0, teeth=3.0): THE CREST: a (lying, erect) pair of T per plume; `up` 0 at rest, 0.5, 1 in every telegraph; a guardian's eight: w=((2, 4),), tones=(2, 1), teeth=0 -> their tips
+    pouches(cv, at, r, m, side=1, pulse=0.0, crack=False): THE HEART, a bean of two pockets; `at`: the top left pixel of the big one, `r`: its width; pulse 0, 0.5 swollen, 0.75 hot, 1 the blow, -0.5 dull, -1 out -> its mask
+    almond(cv, c, r, m, ribs, rib_m, pulse=0.0, crack=False, w=2.0): the guardian's heart, a standing almond behind three ribs of flesh (never without them), the same pulse -> its mask
+    pearl(cv, c, r, m, dull=False, split=False, turn=0.0): a cave pearl: a gleam, growth lines that roll with `turn`; `r`=1: those a death leaves -> its mask
+    strand(cv, a, ln, m, bead_m, r=2.0, sway=0.0, shade=0): a stiff thread from the pixel `a` and its pearl (`r`=0: none) -> the middle of the pearl
+    airhole(cv, pts, m, fill=0.0, line=True): a window of VOID through the flesh and the water that holds it; `fill`: it fills with pale water; right after the flesh -> its mask
+    basin(cv, pts, m, water, level=1.0, ang=0.0, shade=0, seed=1, bite=1.0): a bowl and its water: level 0 empty, 1 full, 1 + k: swollen by k pixels over its brim; `ang`: it tips, its water at the low end alone (level 1 to 2, a `trickle` from there) -> (its mask, the two ends of its brim)
+    gours(cv, c, w, h, m, steps=3, water=None, fill=0.0, seed=1, shade=0): the little steps of a foot that grew on the ground (`c`: the middle of its bottom line), water in them only where a telegraph asks for it (`fill` 0 at rest) -> their mask
+    tear(cv, a, t, m, r=1.0, fall=8.0): a drop that forms, hangs, lets go and falls: `t` = i / n; of flesh (P.flesh, `r` 2 to 5): the milk that swells
+    bubble(cv, c, r, m, pop=0.0, tone=0, gleam=None): a ring of 1 pixel, void inside, `pop` 0..1: it bursts; a shot: P.solid(P.water), gleam=P.flare -> the mask of its inside
+    tidemark(cv, c, w, m, h=4.0, seed=1): the ring of limestone on the ground (`ebb` lays it by itself)
+    drain(cv): the canvas once the water has gone, LAST, just before `finish`: every frame of a death from the 2nd: light tones one down, vein and gills grey, heart out
+    weep(img, c, t, m, n=3, fall=10.0, wide=6.0, run=0.0, seed=1): a finished frame and its falling drops: the 2nd frame of a hurt; `run`: water that runs from the cracked heart
+    pale(img, k, m=None, ghost=0.4): a finished frame gone to water by `k`: its colours, then its body (an Affleurine that sinks away)
+    ebb(img, t, m, seed=1, shell=None, pearls=3, thick=2.0, wide=0.2, drop=0.0, ring=None, lie=None): one frame of the death: the flesh empties into a wet skin, then a ring and pearls; `shell`: the tuf alone, which breaks and lies down, turned by `lie` (None: 1.3 if it is higher than wide, else 0.2: a hat lies as it is); a flyer: `drop`
+    ebb_death(img, n, m, seed=1, **kw): THE DEATH, `n` frames, the contract of `spore_death`; `img`: the flesh drained
+  The order: back pieces (shade=1), gills that hang behind, `flesh`, `airhole`, gills laid on it, `tuf`, `thread` (the vein), `pouches`, `pores`, then what falls. All of it on ONE beat: y = round(...) of the breath added to every piece.
+  A telegraph: glow (0.5, 0.5, 0.75, 1), `up` (0.5, 0.8, 1, 1), dx=tremble(i, n, 1); the engine lays a red-pink glow over it: what must be read is the silhouette, so move something big.
+  A hurt: [flash(F(dx=-1)), weep(F(dx=1, up=0.5, glow=-0.5), c, 0.5, P.water)].  A death: flash(F()), weep(F(crack=True), c, 0.4, P.water, run=4), F(dead: `finish(drain(cv))`), then `ebb_death` of the flesh alone, `shell=` the
+  tuf alone, for a trial; better, and always when a sheet says where each piece lies (blades, halves of a curtain): your own tuf over the emptied flesh, drawn again at each frame through `turned` (`rubble` above): a finished frame that is
+  turned (`shell=`) makes an x1 and an x4 less alike (70 to 85 %; `shatter`: 90 and more). Never an explosion, a shard, an empty frame.
+  Without a piece of their own: the shell of a Perlaguet: tuf(cv, turned(V, hinge, -PI * 15 / 180), P.tuf), growth(...), pearl between the two valves; the curtain of a Tufarque: `tuf` with holes= and folds=, all through the same `turned`; the blades
+  of a Tirecoque: tuf(..., bite=0), shade=1 one out of two; the two rings of a Larmière's neck: `thread(cv, ring, P.tuf, 1)`, then the same line 1 pixel lower `thread(cv, below, P.flesh, 3)`: without this shade they do not show; the wave of an Affleurine: flesh(..., soft=0.7) for its rags, `sag`, then `pale`; the fan of a Bercelame: flesh(..., soft=0.7), `thread` in P.flesh tone 3; the hat of a Larmière: `tuf`, its neck drawn
+  before; the shaft of a Buvonde: `tuf`, its holes `pores` in P.tuf, two by two; an overflow: basin(level=2), `trickle(cv, (x + 0.5, y), ln, i / n, P.water)` from the end of its brim, `spray` in P.bare(P.tuf); a sheaf edged with ffe6df: spray(cv, c, w, h, 0, P.lined(P.flesh, "#ffe6df")) (P.water for a Buvonde), then t = 0.3, 0.6 in P.bare(P.flesh);
+  a hollow star of nacre, 9 pixels: burst(cv, c, 4.5, P.bare(P.nacre), hollow=0.6); a false orb of 9x9 without outline: cv.part(), cv.tellipse((27.5, 22.5), 4.5, 4.5, P.flare, flat=T[1]), then P.bare(P.nacre), flat=T[0];
+  the px of a sheet: cv.tpx((x, y), P.flare, T[1]); a jet of milk: thread(cv, [(x, 0), (x, y)], P.bare(P.flesh), 0, w=4, decal=False), then w=2; needles: thread(cv, [(x, y), (x + 1, y - 3)], P.flesh, 0, decal=False);
+  a guardian: its lip, its draperies, its band, its ribs, its death: the example above. Set it in x1, run its x4 last and in the background: 1.5 to 3 seconds a frame.
+  The frame: 1 empty pixel at the left, the right and the top, outline included, in every pose: the build says which frame touches an edge (only an effect that crosses the frame on purpose may).
   A mask serves `stain`, `lichen`, `clip=`.  Drawn by hand, when no piece fits: `cv.tellipse(c, rx, ry, m, ang=)`,
   `cv.tcapsule(p0, p1, r0, r1, m)`, `cv.tchain(points, radii, m)` (a LIST of radii, one per point), `cv.tpoly(points, m)`
   (`bevel=`, `base=`), `cv.tline(p0, p1, m, inten)` (1 pixel: a stitch, a crack, a line of air), all but the last taking
   `flat=T[k]`, `decal=True` (only over what is drawn), `clip=mask`.
-* On the pixel: `eye`, `heart`, `gauge`, `fulgurite`, `core`, `bead`, `lens` and a small `bell` place themselves on whole pixels at every scale, the other
+* On the pixel: `eye`, `heart`, `gauge`, `fulgurite`, `core`, `pouches`, `almond`, `pearl`, `pores`, `bubble`, `bead`, `lens` and a small `bell` place themselves on whole pixels at every scale, the other
   pieces do not: on the small frames round `dx` and `dy` (`round(...)`) or they slide by a pixel against each other.
 * Animation: `breath(i, n)` 0..1..0, `sway(i, n)` -1..1, `windup(i, n)` 0 -> 1 (telegraph), `strike(i, n, hit)`
   -1 -> +1 at the hit -> 0 (attack), `blink(i, n)`, `gait(step, phase)` (a foot), `holds(n)` (durations), `flash`
@@ -452,7 +609,7 @@ The kit (coordinates are frame pixels, x right, y down, light from the top left;
 * Sheet: `clip(name, frames, fps= | durations=, events=[(frame, name)])`; `idle`, `hurt` and `death` are required,
   the usual set is idle 4-6, walk (ground) or move (flying) 6, telegraph 3-6, attack 4-5, hurt 2, death 6-8.
   Loops: idle, walk, move, run, fly, swim, climb and special do, the other names do not, unless told: `special` that plays once (Coulaile): loop=False; `rage` that
-  goes round (Lingotin): loop=True.
+  goes round (Lingotin), `attack` and `recover` of a Tirecoque, `dizzy` of a Tufarque: loop=True.
   Events: `footstep` (played by the game), `hit` or `fire` on the frame of the blow, `impact`, `sfx:<sound>`.
 * Hit parts (a guardian): `cv.tag = "tête"` before the pieces of each part, `cv.tag = None` before what is an effect (steam,
   dust, sparks); see outremonde_aieule_racine.py.  Its entry in RIGS of tools/assetgen/hitparts.py lists the same names, the
@@ -466,14 +623,18 @@ The kit (coordinates are frame pixels, x right, y down, light from the top left;
   sheets it checks): 5 rows of 4 frames, 64x80, in the order of the sheets: goutte_fonte: `droplet(cv, (10, 8), 4, P.solid(P.flare), stretch=, low=P.ember)`; etincelle_fer: `burst(cv, (8, 8), 6, P.solid(P.flare), turn=, n=2)`
   or the `tpoly` of its sheet; larme_scorie: `droplet(cv, (11, 8), 3.4, P.slag, tail=1.8)`, LYING, its belly to the right; creuset_plein: `crucible(cv, (8, 4), 11, 9, P.iron, fill=1, heat=0, pits=0)` on a
   TCanvas(W, H, rot=TAU * i / 4, center=(8, 8)); limaille: `filings(cv, (8, 8), 4, P.solid(P.flare), turn=i / 12, link=P.ember)`.
+  For the Lacs copy outremonde_projectiles_forge.py to outremonde_projectiles_lacs.py (P = PAL["lacs"], NAME, CLIPS, `region`, and "outremonde_projectiles_forge" added to the sheets it checks): 6 rows, 64x96, in the order
+  of the sheets. A shot keeps its clear edge or its white gleam, and an outline: `bubble(cv, (8, 8), 5, P.solid(P.water), gleam=P.flare)`, its inside seen through: `over(fade(inside, 0.6), ring)`, two canvases; `tear` or `droplet` in
+  P.flesh; `pearl(cv, (8, 8), 4, P.nacre, turn=i / 4)`; `spray` in P.bare(P.tuf); a star: `burst(cv, c, r, P.flare, tone=1)`, hollow=0.6 on the next frame.
 
 For the x4 to be the same drawing: draw on the canvas only.  Never effects.py, boss_a_common.shake / motes / ring,
 drakonys_common.motes, raster.put / shift / paste with pixel numbers, `img[y, x]`, nor a random draw per pixel.
 Deterministic: no random without a fixed seed.
 
-    python3 tools/assetgen/characters/outremonde_common.py     the self-check (builds the four examples in memory)
+    python3 tools/assetgen/characters/outremonde_common.py     the self-check (builds the five examples in memory)
 """
 import argparse
+import copy
 import math
 import os
 import re
@@ -505,8 +666,8 @@ BG = hex_rgba("#07110f")  # the background of the Outremonde: what every creatur
 TH = [0.84, 0.64, 0.44, 0.24]         # the thresholds of every material here: a lit ball shows mostly tones 0 to 2
 TH_METAL = [0.91, 0.73, 0.5, 0.28]    # the metals: a short bright glint, a wide middle, an early shade
 T = (0.92, 0.74, 0.54, 0.34, 0.12)    # `flat=T[k]`: exactly tone k of any material here
-LIGHTS = ("sap", "sap_green", "spore", "eye", "pilot", "steam", "fulgur", "dust", "brine", "flare", "acid", "ember")  # emissive: never darkened by an inner contour
-RIMMED = ("eye", "acid", "ember")  # the lights that keep the outline: they lie on the silhouette's edge
+LIGHTS = ("sap", "sap_green", "spore", "eye", "pilot", "steam", "fulgur", "dust", "brine", "flare", "acid", "ember", "coral", "water")  # emissive: never darkened by an inner contour
+RIMMED = ("eye", "acid", "ember", "coral")  # the lights that keep the outline: they lie on the silhouette's edge
 METALS = ("copper", "iron", "steel", "verdigris", "rust")
 
 REGIONS = {
@@ -572,13 +733,28 @@ REGIONS = {
         steam=["#cfc6b0", "#cfc6b0", "#aca18c", "#857b6a", "#5e564a"],
         flare=["#fff2d0", "#ff9a3a", "#ff7a3a", "#c2481c", "#5a1a0c"],
         eye=["#d8b45c", "#d8b45c", "#955851", "#45222a", "#0e0b0d"]),
+    # Les Lacs du dessous: blind, discoloured beasts of a water without light, soft flesh and the limestone the drops laid on it. The style sheet's ramps,
+    # light to dark, under the lowest ceiling of the bestiary: no surface above L* 60 (61 for the nacre), tone 0 for reflections of 1 pixel alone (the
+    # self-check measures it). `gill` is the crest and nothing else, `water` lines and drops, `coral` the heart alone, `flare` the shots and the one frame of a flash.
+    "lacs": dict(
+        flesh=["#a89ca0", "#9a8d96", "#857984", "#574c5b", "#2f2836"],
+        tuf=["#a49d8f", "#969085", "#77726a", "#4b4742", "#292826"],
+        nacre=["#a39fab", "#9690a2", "#837f95", "#5b586f", "#38364a"],
+        water=["#87a0a9", "#627f8c", "#3b5766", "#203543", "#101d28"],
+        gill=["#b04a5c", "#8a3247", "#5e1f33", "#3a1422", "#3a1422"],
+        vein=["#7d3145", "#7d3145", "#7d3145", "#7d3145", "#7d3145"],
+        coral=["#ffffff", "#ffe6df", "#ff9a8c", "#6b1f2a", "#2c1f26"],
+        rim=["#2a2430", "#2a2430", "#2a2430", "#2a2430", "#2a2430"],
+        flare=["#ffffff", "#ffe6df", "#ff9a8c", "#6b1f2a", "#2c1f26"]),
 }
-LINES = {"conduits": hex_rgba("#0d0f22"), "sables": hex_rgba("#1a0d16"), "forge": hex_rgba("#0e0b0d")}  # a region's outline, when it is not the game's
+LINES = {"conduits": hex_rgba("#0d0f22"), "sables": hex_rgba("#1a0d16"), "forge": hex_rgba("#0e0b0d"),
+         "lacs": hex_rgba("#080a10")}  # a region's outline, when it is not the game's
 BACKDROPS = {  # the contact sheets, by region (a class's REGION): the two backgrounds, the marks, the text
     "racines": (BG, (11, 26, 23, 255), (38, 74, 62, 255), (200, 226, 212, 255)),
     "conduits": (hex_rgba("#14162e"), hex_rgba("#22264a"), hex_rgba("#4a5378"), hex_rgba("#b4bce6")),
     "sables": (hex_rgba("#3a2230"), hex_rgba("#6b3a22"), hex_rgba("#9a6a48"), hex_rgba("#eaa85e")),
-    "forge": (hex_rgba("#120c0d"), hex_rgba("#3a1612"), hex_rgba("#6e3a3d"), hex_rgba("#cfc6b0"))}
+    "forge": (hex_rgba("#120c0d"), hex_rgba("#3a1612"), hex_rgba("#6e3a3d"), hex_rgba("#cfc6b0")),
+    "lacs": (hex_rgba("#0c1424"), hex_rgba("#13263a"), hex_rgba("#3b5766"), hex_rgba("#969085"))}
 
 DARK = mat("om_dark", ["#2b1d1a", "#0b0f1e"], th=[0.5])  # pupils, closed eyes, a mouth: flat=T[0] / T[4] picks one
 
@@ -630,6 +806,15 @@ class Pal:
         r = m.ramp
         ramp = [r[1], r[2], r[2], r[3], r[4]] if kind is None else [hex_rgba({"acid": "#232b17", "eye": "#121417"}.get(kind, "#23282e"))] * 5
         return self._twin(m, "cold", lambda: raster.Mat(ramp, outline=m.outline, emissive=kind == "acid", thresholds=m.thresholds, name=m.name + "_cold"))
+
+    def drained(self, m):
+        """`m` once the water has gone (`drain`): its light tones one step down; the vein and the gills grey, the heart out; the water as it was."""
+        kind = next((k for k in ("gill", "vein", "coral", "rim", "water") if m.name.startswith("om_%s_%s" % (self.key, k))), None)
+        if kind == "water":
+            return m
+        r = m.ramp
+        ramp = [r[1], r[2], r[2], r[3], r[4]] if kind is None else [hex_rgba("#574c5b" if kind in ("gill", "vein") else "#2c1f26")] * 5
+        return self._twin(m, "drained", lambda: raster.Mat(ramp, outline=m.outline, emissive=kind in ("coral", "rim"), thresholds=m.thresholds, name=m.name + "_drained"))
 
 
 PAL = {k: Pal(k) for k in REGIONS}
@@ -2796,10 +2981,588 @@ def burst(cv, c, r, m, turn=0.0, hollow=0.0, n=4, tone=0):
     return mask
 
 
+# ------------------------------------------------------------------ pieces of the Lacs du dessous (blind flesh, tuf the water laid on it, lit from above)
+def oval(x0, y0, x1, y1):
+    """The E of the style sheets, the ellipse that fills the pixels `x0`..`x1` by `y0`..`y1`, as the kit wants it: (centre, rx, ry, 0.0), for `flesh`, `tuf`, `blob`;
+    its first two members are the `c` and the `r` of `pearl`."""
+    return ((x0 + x1 + 1) / 2.0, (y0 + y1 + 1) / 2.0), (x1 - x0 + 1) / 2.0, (y1 - y0 + 1) / 2.0, 0.0
+
+
+def turned(pts, c, ang, dx=0.0, dy=0.0):
+    """The points of a piece turned by `ang` round `c` (the hinge, the foot, the thread that carries it), then moved: a valve that opens, a curtain that
+    swings up, a blade that falls. Turn with it all it carries (its folds, its holes)."""
+    at = frame((c[0] + dx, c[1] + dy), ang)
+    return [at(x - c[0], y - c[1]) for x, y in pts]
+
+
+def swung(pts, dx, dy=0.0):
+    """The points of a piece that hangs from its highest one, its low end moved by `dx`, `dy` pixels, the rest in proportion: a drapery that lags, a drop of flesh that
+    stretches, a hem that reaches out."""
+    top, low = min(p[1] for p in pts), max(p[1] for p in pts)
+    k = [((y - top) / max(1e-6, low - top)) ** 1.3 for _, y in pts]
+    return [(x + dx * t, y + dy * t) for (x, y), t in zip(pts, k)]
+
+
+def sag(pts, d, foot=None, wide=0.5):
+    """The points of a soft volume whose top has come down by `d` pixels (it settles, it empties; below 0 it swells: -1 on the breath of an idle), its foot (`foot`, its lowest
+    point by default) still, its flanks pushed out by `wide` * d low down. Never flatter than 2 pixels."""
+    top, foot = min(p[1] for p in pts), max(p[1] for p in pts) if foot is None else foot
+    cx, half = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2.0, max(1.0, (max(p[0] for p in pts) - min(p[0] for p in pts)) / 2.0)
+    d = min(d, foot - top - 2)
+    out = []
+    for x, y in pts:
+        k = max(0.0, (foot - y) / max(1e-6, foot - top))
+        out.append((x + wide * d * (x - cx) / half * (1 - 0.7 * k), y + d * (0.3 * k + 0.7 * k * k)))
+    return out
+
+
+def _rounded(pts, r):
+    """A polygon whose corners are cut in a curve, `r` pixels each side at most: a volume without an edge."""
+    if r <= 0:
+        return list(pts)
+    out = []
+    for i, p in enumerate(pts):
+        ends = []
+        for q in (pts[i - 1], pts[(i + 1) % len(pts)]):
+            d = math.hypot(q[0] - p[0], q[1] - p[1]) or 1.0
+            ends.append(lerp2(p, q, min(r, 0.4 * d) / d))
+        out += [ends[0], lerp2(lerp2(*ends, 0.5), p, 0.5), ends[1]]
+    return out
+
+
+def _window(cv, q, g):
+    """The slices of the canvas that hold the canvas points `q`, `g` pixels around them."""
+    H, W = cv.mat.shape
+    x0, x1 = (min(max(int((f(p[0] for p in q) + d) * cv.R), 0), W) for f, d in ((min, -g), (max, g + 1)))
+    y0, y1 = (min(max(int((f(p[1] for p in q) + d) * cv.R), 0), H) for f, d in ((min, -g), (max, g + 1)))
+    return slice(y0, y1), slice(x0, x1)
+
+
+def _near(cv, pts, g):
+    """The canvas `cv` seen through the window of the sheet points `pts`, `g` pixels around them, and that window: what is drawn on it is drawn on `cv`, computed there alone (a guardian's x4 frame has a million samples)."""
+    box, eye_ = _window(cv, [cv.T(p) for p in pts], cv._r(g)), copy.copy(cv)
+    for k in ("mat", "inten", "pid", "px", "py") + (("tagmap",) if cv.tagmap is not None else ()):
+        setattr(eye_, k, getattr(cv, k)[box])
+    return eye_, box
+
+
+def _by(cv, box, a, b):
+    """How far each sample of `box` is from the segment `a`-`b` (canvas points)."""
+    x, y, dx, dy = cv.px[box] - a[0], cv.py[box] - a[1], b[0] - a[0], b[1] - a[1]
+    t = np.clip((x * dx + y * dy) / max(1e-6, dx * dx + dy * dy), 0, 1)
+    return np.hypot(x - t * dx, y - t * dy)
+
+
+def _cells(cv, pts, grow=0.5):
+    """The mask of a polygon of the style sheets, whose points are PIXELS: it goes through their middles and takes them whole (`grow`), so nothing of it is thinner than a pixel."""
+    q, g = [cv.T((x + 0.5, y + 0.5)) for x, y in pts], cv._r(grow)
+    out, box = np.zeros(cv.mat.shape, bool), _window(cv, q, g + 1)
+    px, py = cv.px[box], cv.py[box]
+    inside = np.zeros(px.shape, bool)
+    for a, b in zip(q, q[1:] + q[:1]):
+        if a[1] != b[1]:
+            inside ^= ((a[1] > py) != (b[1] > py)) & (px < a[0] + (py - a[1]) * (b[0] - a[0]) / (b[1] - a[1]))
+        edge = _window(cv, (a, b), g + 1)
+        if grow > 0:
+            out[edge] |= _by(cv, edge, a, b) <= g + 1e-3
+    out[box] |= inside
+    return out
+
+
+def _wet(cv, shape, soft, holes):
+    """The outline (sheet points) of each volume of `shape`, a polygon or `oval`s, and the mask of them all without `holes`."""
+    rims = [_rounded(shape, soft)] if len(shape[0]) == 2 else \
+        [[(x - 0.5, y - 0.5) for x, y in arc(c, max(0.1, rx - 0.5), 0.0, TAU, 24, max(0.1, ry - 0.5))[:-1]] if not a else
+         [(x - 0.5, y - 0.5) for x, y in (frame(c, a)(math.cos(TAU * i / 24) * (rx - 0.5), math.sin(TAU * i / 24) * (ry - 0.5)) for i in range(24))] for c, rx, ry, a in shape]
+    mask = np.zeros(cv.mat.shape, bool)
+    for r in rims:
+        mask |= _cells(cv, r)
+    for h in holes:
+        mask &= ~_cells(cv, h)
+    return rims, mask
+
+
+def _crop(mask):
+    ys, xs = np.nonzero(mask.any(1))[0], np.nonzero(mask.any(0))[0]
+    return slice(ys[0], ys[-1] + 1), slice(xs[0], xs[-1] + 1)
+
+
+def _runs(mask, R):
+    """How many frame pixels of `mask` lie above each sample in its column, up to the first void, and below it."""
+    rows, h = np.arange(mask.shape[0])[:, None], mask.shape[0]
+    up = rows - np.maximum.accumulate(np.where(mask, -1, rows), 0)
+    down = np.minimum.accumulate(np.where(mask, h, rows)[::-1], 0)[::-1] - rows
+    return (up - 0.5) / R, (down - 0.5) / R
+
+
+def glints(cv, mask, m, tone=0):
+    """THE LIGHT FROM ABOVE, broken by the surface of the water, laid on `mask` (what any piece returned): 1 pixel of the matter's lightest tone along the top of its upper half,
+    in two uneven pieces, three from 24 pixels of width, always at the same places of the piece: they move with it and never flicker. `flesh` and `tuf` call it."""
+    if not mask.any():
+        return mask
+    box = _crop(mask)
+    x0, y0, w = _px(box[1].start / cv.R), box[0].start / cv.R, _px((box[1].stop - box[1].start) / cv.R)
+    h = (box[0].stop - box[0].start) / cv.R
+    ny = _face(cv, mask)[1]
+    first = np.cumsum(mask, 0) <= cv.R  # the first pixel of each column
+    on, off = np.zeros(mask.shape, bool), np.zeros(mask.shape, bool)
+    for a, b in ((0.2, 0.47), (0.58, 0.68), (0.8, 0.84))[:3 if w >= 24 else 2]:
+        a = x0 + _px(a * w)
+        b = max(a + 1, x0 + _px(b * w))
+        on |= (cv.px >= a) & (cv.px < b)
+        off |= (cv.px >= a - 1) & (cv.px < b + 1)
+    top = mask & first & (ny < -0.35) & (cv.py < y0 + max(2.0, 0.5 * h))
+    if w >= 7:  # what breaks it: a dip on each side of a piece, the two clearest tones alone would melt together
+        _lay(cv, top & off & ~on, tone + 2, m, decal=True)
+        if h >= 7:
+            _lay(cv, mask & _moved(top & on, 0, 1, cv) & ~first, tone + 2, m, decal=True)  # and a line of shade under it: it floats on the skin
+    return _lay(cv, top & on, tone, m, decal=True)
+
+
+def thread(cv, pts, m, tone=2, w=1.0, clip=None, decal=True):
+    """The T of the style sheets: a line `w` pixels thick through the PIXELS `pts`, in `tone`: a lit ridge, a fold, a growth line, a rib seen through the skin, a trail of water; THE VEIN: `thread(cv, [heart, ..., crest], P.vein)`,
+    before the heart. `decal`=False: a piece of its own, with its outline (a filament that hangs); `clip`: what a piece returned."""
+    o = 0.5 if _px(w) % 2 else 0.0
+    q = [(x + o, y + o) for x, y in pts]
+    cv.part(line=not decal)
+    for a, b in zip(q[:-1], q[1:]) if len(q) > 1 else ((q[0], q[0]),):
+        if cv.R == 1 and w <= 1 and clip is None:
+            cv.tline(a, b, m, inten=T[tone], decal=decal)
+        elif cv.R == 1 and w <= 1:
+            raster.Canvas.line(_Clipped(cv, clip), cv.T(a), cv.T(b), m, T[tone], decal)
+        else:
+            near, box = _near(cv, (a, b), w)
+            near.tcapsule(a, b, w / 2 if w < 2 or cv.R > 1 else w / 2 - 0.05, None, m, flat=T[tone], decal=decal, clip=None if clip is None else clip[box])
+
+
+class _Clipped:
+    """The one-pixel line of a canvas (x1), kept on a mask."""
+
+    def __init__(self, cv, clip):
+        self.cv, self.clip, self.R = cv, clip, cv.R
+
+    def px_set(self, x, y, *a):
+        if 0 <= x < self.cv.w and 0 <= y < self.cv.h and self.clip[y, x]:
+            self.cv.px_set(x, y, *a)
+
+
+def flesh(cv, shape, m, shade=0, seed=1, soft=2.0, lit=0.28, under=0.26, glint=1, light=None, dark=None, holes=()):
+    """THE SIGN, its soft half: a slack volume without an edge that light goes through: a clear band `lit` of its height under everything that faces up, its lower `under` in the
+    shade, and under that shade one row clearer again, where the light comes out. `shape`: the P of a style sheet as it is (its points are PIXELS, taken whole), or `oval`s;
+    `soft`: how many pixels its corners are rounded by (0.5: rags, points). `light`, `dark`: polygons of the sheet for these two zones instead (() : none). `shade`: tones darker, but
+    for its clear band (a fold behind: 1); `glint`: its reflections, 1 at the kit's places, 0 none, or the T of the sheet [[(x, y), ...], ...]; `holes`: polygons left empty.
+    Swell or empty it with `sag`. Returns its mask."""
+    _, mask = _wet(cv, shape, soft, holes)
+    if cv.R == 1 and soft >= 1.5:  # x1: a pixel alone that sticks out of a blunt corner comes and goes as the piece swings
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # full there, five in a row (blunt: a true point is kept), empty on its three other sides
+            flat = np.logical_and.reduce([_moved(mask, dx + k * dy, dy + k * dx, cv) for k in (-2, -1, 0, 1, 2)])
+            mask = mask & ~(flat & ~_moved(mask, -dx, -dy, cv) & ~_moved(mask, dy, dx, cv) & ~_moved(mask, -dy, -dx, cv))
+    return _tint(cv, mask, m, shade, seed, lit, under, glint, light, dark, 0)
+
+
+def _tint(cv, mask, m, shade, seed, lit, under, glint, light, dark, crust):
+    """The bands of `flesh` (crust 0: waves) and of `tuf` (1: small scallops, as it dripped)."""
+    if not mask.any():
+        return mask
+    box = _crop(mask)
+    up, down = _runs(mask[box], cv.R)
+    h, run = up.shape[0] / cv.R, up + down
+    u = cv.px[box] - _px(box[1].start / cv.R)
+    wave = np.abs(np.sin(PI * u / 4.6 + seed)) * 1.7 - 1.0 if crust else 0.9 * np.sin(0.27 * u + 1.7 * seed) + 0.15 * np.sin(0.8 * u + seed)
+    wave = wave * min(1.0, h / 14.0)
+    tone = np.full(up.shape, 2)
+    if dark is None and under:
+        side = 0.55 + 0.9 * u / max(1.0, up.shape[1] / cv.R)  # deeper away from the light: the volume turns
+        low = down < np.minimum(max(1.0, min(under * h, 9.0)), 0.4 * run) * side + 0.8 * wave
+        tone[low] = 3
+        if not crust and h >= 9:
+            tone[low & (down < 1) & (run >= 7)] = 2  # the light that went through it
+    tone = np.clip(tone + shade, 0, 4)
+    if light is None and lit:
+        tone[up < np.maximum(1.0, np.minimum(max(1.0, min(lit * h, 9.0)), 0.42 * run) + wave)] = 1 + (shade > 1)
+    cv.part()
+    whole = np.zeros(mask.shape, np.float32)
+    whole[box] = np.array(T, np.float32)[tone]
+    cv.put(mask, whole, m)
+    for zone, k in ((dark, 3), (light, 1)):
+        for pts in [zone] if zone and len(zone[0]) == 2 and not hasattr(zone[0][0], "__len__") else zone or ():
+            _lay(cv, _cells(cv, _rounded(pts, 1.0)) & mask, k, m, decal=True)
+    if hasattr(glint, "__len__"):
+        for pts in glint:
+            thread(cv, pts, m, 0, clip=mask)
+    elif glint:
+        glints(cv, mask, m)
+    return mask
+
+
+def tuf(cv, shape, m, shade=0, seed=1, bite=1.0, lit=0.2, under=0.2, pits=1.0, glint=1, light=None, dark=None, holes=(), folds=(), soft=0.7):
+    """THE SIGN, its hard half: limestone the water laid down drop by drop and gnawed since: a shell, a crust, a vault's hat, a curtain, a blade, a bowl. Never a straight edge of more than 9 pixels without a
+    notch (`bite`: their size, 1 pixel; 0: none, the blades of a Tirecoque alone), always at the same places of the piece, `seed` moves them; small burst cups (`pits`), a clear band that
+    dripped in scallops. `shape`, `light`, `dark`, `shade`, `glint`, `holes` (the gaps of a curtain: the void shows): as `flesh`; `folds`: lines [(x, y), ...] that run down it, each a dark groove and
+    its clear lip. Lay it ON the flesh: the notches show the flesh, the frontier is sharp. Returns its mask."""
+    rims, mask = _wet(cv, shape, soft, holes)
+    if not mask.any():
+        return mask
+    size, r = mask.shape, cv._r(0.95 * bite)
+
+    def on(q):
+        i, j = int(q[1] * cv.R), int(q[0] * cv.R)
+        return 0 <= i < size[0] and 0 <= j < size[1] and mask[i, j]
+    cups = []
+    areas = [sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(rim, rim[1:] + rim[:1])) / 2.0 for rim in rims]
+    for rim, flat in zip(rims, areas) if bite else ():
+        go = 2.5 + seed % 3
+        for i, (a, b) in enumerate(zip(rim, rim[1:] + rim[:1])):
+            ln = math.hypot(b[0] - a[0], b[1] - a[1])
+            while go < ln:
+                x, y = lerp2(a, b, go / ln)
+                k = (0.5 if flat > 0 else -0.5) / ln
+                nx, ny = (b[1] - a[1]) * k, -(b[0] - a[0]) * k  # half a pixel out: the true edge
+                q = cv.T((x + 0.5 + nx, y + 0.5 + ny))
+                if not on(cv.T((x + 0.5 + 3 * nx, y + 0.5 + 3 * ny))) and on(cv.T((x + 0.5 - 5 * nx, y + 0.5 - 5 * ny))):  # on the outside, and not through a thin piece
+                    cups.append((q, r * (1.0, 0.75, 1.25)[len(cups) % 3]))
+                go += (5, 8, 6, 9, 7)[(len(cups) + seed) % 5]
+            go -= ln
+    for q, k in cups:
+        box = _window(cv, [q], k + 1)
+        mask[box] &= np.hypot(cv.px[box] - q[0], cv.py[box] - q[1]) > k
+    _tint(cv, mask, m, shade, seed, lit, under, 0, light, dark, 1)
+    pts, area = [p for rim in rims for p in rim], sum(abs(a) for a in areas)
+    inner = mask & _moved(mask, 2, 0, cv) & _moved(mask, -2, 0, cv) & _moved(mask, 0, 2, cv) & _moved(mask, 0, -2, cv)
+    rng, at_ = np.random.default_rng(seed), []
+    for i, (u, v, *way) in enumerate(rng.random((int(pits * area / 35) if area >= 20 else 0, 5))):  # placed from its own corners: they turn with it
+        u, v = (u, v) if u + v <= 1 else (1 - u, 1 - v)
+        a, b, c = (pts[int(k * len(pts))] for k in way)
+        q = tuple(a[k] + u * (b[k] - a[k]) + v * (c[k] - a[k]) + 0.5 for k in (0, 1))
+        if any(math.hypot(q[0] - p[0], q[1] - p[1]) < 4.5 for p in at_):
+            continue
+        at_.append(q)
+        q = _snap(cv.T(q), 1)
+        at = min(max(int(q[1] * cv.R), 0), size[0] - 1), min(max(int(q[0] * cv.R), 0), size[1] - 1)
+        if inner[at]:
+            here = int(m.quantise(cv.inten[at]))
+            if i % 2 == 0:  # its lower lip in the light
+                _pit(cv, (q[0], q[1] + 1), 0.56, m, max(1, here - 1), mask)
+            _pit(cv, q, 0.56, m, min(4, here + 1 + (i % 2 == 0 and here < 3)), mask)
+    for pts in folds:
+        thread(cv, [(x + 1, y) for x, y in pts], m, 1 + shade, clip=mask)
+        thread(cv, pts, m, 3 + (shade > 0), clip=mask)
+    if hasattr(glint, "__len__"):
+        for pts in glint:
+            thread(cv, pts, m, 0, clip=mask)
+    elif glint:
+        glints(cv, mask, m)
+    return mask
+
+
+def growth(cv, mask, c, m, radii, tone=3):
+    """Growth lines: arcs of 1 pixel around `c` (the hinge of a valve, the root of a blade), `radii` pixels away, on `mask` alone (what the piece returned)."""
+    q = cv.T(c)
+    cv.part(line=False)
+    d = np.hypot(cv.px - q[0], cv.py - q[1])
+    for r in radii:
+        _lay(cv, mask & (np.abs(d - cv._r(r)) < 0.5), tone, m, decal=True)
+
+
+def pores(cv, pts, m, tone=4):
+    """INSTEAD OF EYES: three dots of 1 pixel in a broken line (four for the guardian), the px of the style sheet, never two neighbours on the same row (once moved, turned and rounded: it stops the build), no white, no gleam, and never close to the
+    heart. This region has NO eye: neither `eye` nor `bead` here. `m`: P.flesh (P.tuf on a bowl)."""
+    rows = [math.floor(cv.T((x + 0.5, y + 0.5))[1]) for x, y in pts]
+    if len(pts) < 5 and any(a == b for a, b in zip(rows, rows[1:])):
+        fail("pores %s: two neighbours fall on the same row of pixels %s and look like eyes: move them with the same ROUNDED y as the body" % (pts, rows))
+    cv.part(line=False)
+    for x, y in pts:
+        _dot(cv, cv.T((x + 0.5, y + 0.5)), 0.5, m, tone, decal=True)
+
+
+def _even(pts, n=8):
+    """`n` + 1 points evenly along a line of points."""
+    ls = np.cumsum([0.0] + [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts[:-1], pts[1:])])
+    return [(float(np.interp(s, ls, [p[0] for p in pts])), float(np.interp(s, ls, [p[1] for p in pts]))) for s in np.linspace(0, ls[-1], n + 1)]
+
+
+def gills(cv, plumes, up, m, w=(2, 1), tones=(1, 2), out=None, sway=0.0, teeth=3.0):
+    """THE CREST of this region: its gills, two soft plumes always together, on ONE side of the beast, of unequal lengths. `plumes`: one (lying, erect) per plume, the T of the style sheet as they
+    are (two or three points each, not always as many); `up`: 0 lying and slack along the body (never hanging in the void behind it), 0.5 half way, 1 erect and full of blood, thicker, a tone clearer:
+    in EVERY telegraph, reached before its last frame. `w`, `tones`: one per plume, taken in turn (a pair (lying, erect) for one that thickens; the guardian's eight, flat along its edge: w=((2, 4),), tones=(2, 1), teeth=0); a tooth of 1 pixel every `teeth` on the outer side,
+    found from the drawing (behind, then above; `out` 1 or -1: the right or the left of the way to the tip); `sway`: pixels the tips drift. `m`: P.gill. Before or after the body, as the sheet says. Returns the tips."""
+    tips = []
+    full = max(0.0, min(1.0, 2 * up - 1))
+    for i, (lie, stand) in enumerate(plumes):
+        pts = [lerp2(a, b, up) for a, b in zip(_even(lie), _even(stand))]
+        for _ in range(2):  # no angle in a soft stem
+            pts = [pts[0]] + [lerp2(b, lerp2(a, c, 0.5), 0.5) for a, b, c in zip(pts, pts[1:], pts[2:])] + [pts[-1]]
+        n = len(pts) - 1
+        thick = w[i % len(w)]
+        thick = _px(thick[0] + (thick[1] - thick[0]) * up) if hasattr(thick, "__len__") else thick
+        tone = max(0, tones[i % len(tones)] - (up >= 0.75))
+        o = 0.5 if _px(thick) % 2 else 0.0
+        pts = [(x + o + sway * (j / n) ** 2, y + o) for j, (x, y) in enumerate(pts)]
+        ln = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts[:-1], pts[1:]))
+        dx, dy = pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]
+        side = out or (1 if dy + 0.3 * dx > 0 else -1)  # its normal (-dy, dx) or (dy, -dx) that looks behind, then up
+        cv.part()
+        if cv.R == 1 and thick <= 1:
+            for a, b in zip(pts[:-1], pts[1:]):
+                cv.tline(a, b, m, inten=T[tone])
+        else:
+            r = thick / 2.0 - (0.05 if cv.R == 1 else 0.0)
+            _near(cv, pts, thick + 1)[0].tchain(pts, [r * (1 + 0.15 * full * (cv.R > 1)) * (1 - 0.35 * (j / n) ** 2) if thick > 1 else 0.5 for j in range(n + 1)], m, flat=T[tone])
+        for s in np.arange(2.0, ln - 0.4, teeth) if teeth else ():  # the teeth, longer once full
+            k = min(n - 1, int(s / ln * n))
+            a, b = pts[k], pts[k + 1]
+            d = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+            p = lerp2(a, b, s / ln * n - k)
+            nx, ny = -side * (b[1] - a[1]) / d, side * (b[0] - a[0]) / d
+            tip = thick / 2.0 + 0.5 + 0.6 * full * (cv.R > 1)
+            if cv.R == 1:
+                _dot(cv, cv.T((p[0] + nx * tip, p[1] + ny * tip)), 0.5, m, tone)
+            else:
+                _near(cv, (p,), tip + 2)[0].tcapsule(p, (p[0] + nx * tip + 0.5 * (b[0] - a[0]) / d, p[1] + ny * tip + 0.5 * (b[1] - a[1]) / d), 0.55, 0.32, m, flat=T[tone])
+        tips.append(pts[-1])
+    return tips
+
+
+def _cross(cv, q, hx, hy, m, clip):
+    for s in (-1, 1):
+        cv.capsule((q[0] - hx, q[1] - s * hy), (q[0] + hx, q[1] + s * hy), 0.5, 0.5, m, flat=T[0], decal=True, clip=clip)
+
+
+def pouches(cv, at, r, m, side=1, pulse=0.0, crack=False):
+    """THE HEART of a creature of the Lacs, always its lightest pixels: a BEAN of coral, a big pocket and, low on one side, a small one that sticks out of it, as a true heart seen through the skin; never a disc, and its dark rim does NOT go round it
+    (a clear disc ringed with dark is an eye): it is the same shape 1 pixel behind and below. The contract of `heart`, `gauge`, `fulgurite`, `core` (never those here): `m` is P.coral; `at`: the top left PIXEL of the big pocket (the E "cœur, grande poche" of the
+    style sheet), `r` its size: its width in whole pixels, 5 to 8 (it is one pixel less high), or (width, height); the small one in front of it (`side`=1) or behind (-1). Pixel-true and never tilted. `pulse`: 0 at rest (ff9a8c, its wide clear middle), 0.5 SWOLLEN (1 pixel more on every
+    side, the colours of rest), 0.75 HOT (as big, all ffe6df), 1 the BLOW (as big, all white): there, and only there, a rim 2a2430 all around; -0.5 dull (no clear middle), -1 out (2c1f26, from frame 2 of the death). `crack`: a white cross (frame 1 of the death).
+    Draw the vein first: it ends under it. Returns its mask, its rim included."""
+    lv, (w, h) = _charge(pulse), r if hasattr(r, "__len__") else (r, r - 1)
+    s = 4 if w > 7 else 3  # the small pocket
+    q = cv.T((at[0] + w / 2.0, at[1] + h / 2.0))
+    x, y = _snap(q, w)[0] - w / 2.0, _snap(q, h)[1] - h / 2.0  # the corner of the big pocket on the canvas, then of the small one
+    a, b = (x + w - s + 1 if side > 0 else x - 1), y + h - s + 1
+
+    def oval_(x0, y0, wd, ht, g, dx=0, dy=0):
+        rx, ry = wd / 2.0 + g, ht / 2.0 + g
+        return ((cv.px - x0 - wd / 2.0 - dx) / rx) ** 2 + ((cv.py - y0 - ht / 2.0 - dy) / ry) ** 2 <= (1.06 if cv.R == 1 else 1.0)
+
+    def bean(g, dx=0, dy=0):
+        return oval_(x, y, w, h, g, dx, dy) | oval_(a, b, s, s, g, dx, dy)
+    grow = 1 if lv >= 2 else 0
+    body = bean(grow)
+    full = body | (bean(grow + 1) if lv >= 3 else bean(grow, -1, 1))
+    cv.part(line=False)
+    if lv == -2:
+        return _lay(cv, full, 4, m)
+    _lay(cv, full, 0 if lv >= 3 else 3, PAL["lacs"].rim if lv >= 3 else m)
+    _lay(cv, body, {-1: 2, 0: 2, 1: 2, 2: 2, 3: 1, 4: 0}[lv], m)
+    if 0 <= lv < 3 and not crack:  # its clear middle, against its top edge
+        top = 1 if w == 7 else 0
+        _lay(cv, oval_(x + 1, y + top, w - 2, h - 1 - top, grow) & body, 1, m)
+    if crack:
+        _cross(cv, (x + 0.5 * w + 0.15 * w * side, y + 0.5 * h + 0.15 * w), 0.4 * w + 0.5, 0.4 * w + 0.5, m, body)
+    return full
+
+
+def almond(cv, c, r, m, ribs, rib_m, pulse=0.0, crack=False, w=2.0):
+    """THE HEART of the guardian: a standing almond of coral behind bars of flesh, the contract of `pouches`. `c`, `r`: its middle and (rx, ry), its dark rim included: the first two members of `oval` of the sheet's rim; `ribs`:
+    the T of its three ribs, laid over it at every pulse (they are what keeps it from being an eye: never without them), `w` pixels thick, in `rib_m` (P.flesh) tone 3. Pixel-true. Returns its mask."""
+    lv, (rx, ry) = _charge(pulse), r
+    q = cv.T(c)
+    q = _snap(q, _px(2 * rx))[0], _snap(q, _px(2 * ry))[1]
+    if lv >= 2:
+        rx, ry = rx + 1, ry + 1
+
+    def win(g):
+        v = np.abs(cv.py - q[1]) / (ry + g)
+        return (np.abs(cv.px - q[0]) <= (rx + g) * np.sqrt(np.clip(1 - v ** 1.8, 0, 1))) & (v < 1)
+    cv.part(line=False)
+    full = win(0)
+    _lay(cv, full, 4 if lv == -2 else 0 if lv >= 3 else 3, PAL["lacs"].rim if lv >= 3 else m)
+    if lv > -2:
+        _lay(cv, win(-1), {-1: 2, 0: 2, 1: 2, 2: 2, 3: 1, 4: 0}[lv], m)
+        if 0 <= lv < 3 and not crack:
+            v = (cv.py - q[1]) / ry
+            _lay(cv, win(-0.45 * rx) & (cv.px < q[0] + (0.3 - 0.12 * np.cos(5 * v)) * rx), 1, m)
+        if crack:
+            _cross(cv, q, 0.45 * rx, 0.5 * ry, m, full)
+    for pts in ribs:
+        cv.part(line=False)
+        o = 0.5 if _px(w) % 2 else 0.0
+        cv.tchain([(x + o, y + o) for x, y in pts], [w / 2 - 0.05 * (cv.R == 1)] * len(pts), rib_m, flat=T[3])
+    return full
+
+
+def pearl(cv, c, r, m, dull=False, split=False, turn=0.0):
+    """A cave pearl (`m`: P.nacre): `r` one number or (rx, ry), its upper half clearer, a broken gleam on top, two growth lines, off centre, against its rear edge, that roll with `turn` (turns). `r`=1: the 2x2 pearls
+    of a death. `dull`: the light has left it; `split`: cracked. Never a pupil, never the heart ON it: beside it. Returns its mask."""
+    rx, ry = r if hasattr(r, "__len__") else (r, r)
+    dx, dy = max(1, _px(2 * cv._r(rx))), max(1, _px(2 * cv._r(ry)))
+    q = cv.T(c)
+    q = _snap(q, dx)[0], _snap(q, dy)[1]
+    cv.part()
+    mask = cv.ellipse(q, dx / 2.0, dy / 2.0, m, flat=T[3 if dull else 2])
+    if min(dx, dy) < 5:
+        if not dull:
+            _lay(cv, mask & (cv.py < q[1]), 1, m, decal=True)
+        return mask
+    x, y = (cv.px - q[0]) / (dx / 2.0), (cv.py - q[1]) / (dy / 2.0)
+    if not dull:
+        _lay(cv, mask & (y < 0.12 + 0.12 * np.sin(3 * x)) & (np.hypot(x, y) < 0.86), 1, m, decal=True)
+        for a, b in ((-0.42, 0.12), (0.34, 0.5)):
+            _lay(cv, mask & (np.abs(cv.py - math.floor(q[1] - 0.29 * dy) - 0.5) < 0.5) & (cv.px >= _px(q[0] + a * dx / 2)) & (cv.px < max(_px(q[0] + b * dx / 2), _px(q[0] + a * dx / 2) + 1)), 0, m, decal=True)
+    s, t = math.sin(TAU * turn), math.cos(TAU * turn)
+    u, v = x * t + y * s, -x * s + y * t
+    for off in (0.0, 0.55)[:1 if min(dx, dy) < 9 else 2]:  # its growth lines, off centre, against its rear edge: a ring in the middle is a pupil, a line under the gleam a smile
+        d = np.hypot(u - off, v)
+        for lit in (True, False):
+            _lay(cv, mask & (np.abs(d - 0.7) * min(dx, dy) / 2 < 0.5) & (u < off) & (v < 0.12) & (u < off - 0.12) & ((y < 0.12 + 0.12 * np.sin(3 * x)) == lit), 4 if dull else 2 if lit else 3, m, decal=True)
+    if split:
+        cv.part(line=False)
+        for a, b in (((0.05, -1.0), (-0.18, -0.35)), ((-0.18, -0.35), (0.16, 0.2)), ((0.16, 0.2), (-0.05, 1.0))):
+            cv.capsule((q[0] + a[0] * dx / 2, q[1] + a[1] * dy / 2), (q[0] + b[0] * dx / 2, q[1] + b[1] * dy / 2), 0.5, 0.5, m, flat=T[4], decal=True, clip=mask)
+    return mask
+
+
+def strand(cv, a, ln, m, bead_m, r=2.0, sway=0.0, shade=0):
+    """A stiff thread that hangs from the PIXEL `a`, `ln` pixels long, a `pearl` of `bead_m` (P.nacre) at its end (`r`=0: none, a filament), swung by `sway` pixels (its pearl lags: sway(i, n, -0.15)).
+    Threads of one beast: never two of the same length. Returns the middle of the pearl."""
+    pts = [(a[0] + sway * (k / 4.0) ** 1.5, a[1] + ln * k / 4.0) for k in range(5)]
+    thread(cv, pts, m, 2 + shade, decal=False)
+    end = pts[-1][0] + 0.5, pts[-1][1] + r
+    if r:
+        pearl(cv, end, r, bead_m)
+    return end
+
+
+def airhole(cv, pts, m, fill=0.0, line=True):
+    """The air a beast carries: a window of VOID through what is drawn (`pts`: the EFFACE of the style sheet, a long curved slit: round, it would be an eye; under 4 pixels high the outline fills it), and the water that holds it (`m`: P.water): a gleam under its upper edge, a dark wall at its lower one (`line`). `fill` 0..1: it fills with pale water from below (a telegraph). Draw it right after the flesh."""
+    hole = _cells(cv, _rounded(pts, 1.0))
+    if not hole.any():
+        return hole
+    cv.erase(hole)
+    wall = PAL["lacs"].solid(m)
+    y0, y1 = ((f(np.nonzero(hole.any(1))[0]) + d) / cv.R for f, d in ((min, 0), (max, 1)))
+    x0, x1 = ((f(np.nonzero(hole.any(0))[0]) + d) / cv.R for f, d in ((min, 0), (max, 1)))
+    cv.part(line=False)
+    if fill > 0:
+        top = _px(y1 - fill * (y1 - y0))
+        _lay(cv, hole & (cv.py > top), np.where(cv.py < y0 + 0.75 * (y1 - y0), 0, 1), wall)
+    elif line:
+        ny = _face(cv, hole)[1]
+        ring = hole & ~(_moved(hole, 0, 1, cv) & _moved(hole, 0, -1, cv) & _moved(hole, 1, 0, cv) & _moved(hole, -1, 0, cv))
+        _lay(cv, ring & (ny < -0.3) & (cv.px < x0 + 0.72 * (x1 - x0)), 0, wall)
+        _lay(cv, ring & (ny > 0.3) & (cv.px > x0 + 0.3 * (x1 - x0)), 1, wall)
+    return hole
+
+
+def basin(cv, pts, m, water, level=1.0, ang=0.0, shade=0, seed=1, bite=1.0):
+    """A bowl of tuf (`pts`: the polygon of the style sheet, its brim level) and what it holds: `level` 0 empty (its dark bottom shows), 1 a line of water below its lip (in between: it spreads), more: it swells over the brim by `level` - 1 pixels, pale, and
+    about to spill. `ang`: it tips over round the middle of its brim (> 0: forward), its water gathers at the low end of its brim, never a slanting slab: `level` 1 to 2, and a `trickle` from that end. Empty the lower one, fill the next: `level` = windup(i, n). Returns (its mask, the two ends of its brim: where a `trickle` or a `tear` of P.water leaves)."""
+    y = min(p[1] for p in pts)
+    xs = [p[0] for p in pts if p[1] <= y + 1]
+    a, b, c = min(xs), max(xs), ((min(xs) + max(xs)) / 2.0, y)
+    W, tipped = PAL["lacs"].solid(water), abs(ang) > 0.08
+    mask = tuf(cv, turned(pts, c, ang), m, shade=shade, seed=seed, bite=bite, glint=0, pits=0.7)
+    if level > 1 and not tipped:
+        k = level - 1
+        cv.part(line=False)
+        _lay(cv, _cells(cv, turned([(a + 2, y), (a + 3 + k, y - k), (b - 3 - k, y - k), (b - 2, y)], c, ang)), 0, W)
+    o = 1 if level <= 1 else 0
+    cut = 0.5 * (b - a - 4) * (1 - level) if 0 < level < 1 else 0  # it spreads as it fills
+    low = 0.6 * (b - a) if tipped else 0.0  # what it leaves dry, up there
+    line = turned([(a + 2 + max(cut, low * (ang > 0)), y + o), (b - 2 - max(cut, low * (ang < 0)), y + o)], c, ang)
+    if level < 1:  # its bottom shows
+        thread(cv, turned([(a + 2, y + o), (b - 2, y + o)], c, ang), m, 3, clip=mask)
+    if level > 0:
+        thread(cv, line, W, 1 if level <= 1 else 0, clip=mask)
+    if level <= 1:  # its lip, in the light, broken
+        for u, v in ((0.0, 0.22), (0.3, 0.62), (0.72, 1.0)):
+            thread(cv, turned([(_px(a + (b - a) * u), y), (_px(a + (b - a) * v), y)], c, ang), m, 1 if shade < 2 else 2, clip=mask)
+    ends = turned([(a, y), (b, y)], c, ang)
+    return mask, (ends[0], ends[1])
+
+
+def gours(cv, c, w, h, m, steps=3, water=None, fill=0.0, seed=1, shade=0):
+    """The little steps water builds: `steps` rims of tuf one before the other on the ground, `c` the middle of their foot (a line of the frame: its bottom), `w` wide, `h` high, each in long uneven scallops, lit on its edge, one line of shade under it: the foot of the guardian, a crust
+    that grew where a beast stands. `fill` 0 at rest, up to 1: water (`water`: P.water) rises in them, in the telegraph that asks for it and nowhere else. Returns the mask of all of it."""
+    whole, foot = np.zeros(cv.mat.shape, bool), cv.T(c)
+    rng = np.random.default_rng(seed)
+    for k in reversed(range(steps)):  # the highest one first, behind
+        top, low, half = (foot[1] - _px(h * (k + 1.0) / steps), foot[1] - _px(h * k / float(steps)), w / 2.0 * (1 - 0.13 * k))
+        u = cv.px - _px(foot[0] + (0.03 * w if k % 2 else 0.0))
+        cups = np.cumsum(rng.integers(11, 18, max(1, int(2 * half / 11)))) - half - 5  # long uneven scallops: even and short, the steps are a striped carpet
+        near = np.min([np.abs(u - _px(p)) for p in cups], 0)  # how far from the notch between two of them
+        end = np.clip((half - np.abs(u)) / max(1.5, 0.9 * (low - top)), 0, 1)  # its shores come down
+        d = cv.py - (top + 1.2 * np.clip(1.6 - near, 0, 1) + (1 - end ** 0.6) * (low - top) * (k + 0.9))
+        mask = (np.abs(u) <= half) & (d >= 0) & (cv.py <= foot[1])
+        cv.part(line=k == steps - 1)
+        _lay(cv, mask, np.where(cv.py > low - 1, np.where(d < 1, 2, 4), np.minimum(4, np.where(d < 0.45 * (low - top), 1, 2) + shade * (d >= 1))), m)  # one line of shade, whole, under each
+        if water is not None and fill > 0:
+            _lay(cv, mask & (d >= 1) & (d < 1 + max(1.0, fill * 1.5)) & (cv.py <= low - 1) & (np.abs(u) < half - 3) & (near > 2.5), 0 if fill >= 0.6 else 1, water, decal=True)
+        elif k == steps - 1:
+            glints(cv, mask, m)
+        whole |= mask
+    return whole
+
+
+def tear(cv, a, t, m, r=1.0, fall=8.0):
+    """A drop that forms under the PIXEL `a`, swells, hangs by a neck, lets go and falls `fall` pixels: `t` 0..1 (it hangs until 0.55, gone after 1), a loop of an idle (t = i / n) or the milk that swells under a belly (0.5 held, `r` growing). `m`: P.water,
+    P.solid(P.water) or P.flesh for a heavy one with its outline."""
+    if t <= 0.05 or t > 1:
+        return
+    x, y = a[0] + 0.5, a[1] + 1.0
+    k = min(1.0, t / 0.45)
+    drop = 0.0 if t < 0.55 else fall * ((t - 0.55) / 0.45) ** 1.6
+    rr = max(0.5, r * (0.4 + 0.6 * k))
+    c = (x, y + rr * (0.4 + 0.8 * k) + drop)
+    cv.part(line=m.outline is not None)
+    if t < 0.55:
+        cv.tcapsule((x, y - 0.5), c, 0.5, rr * 0.6 if rr > 1 else 0.5, m, flat=T[1])
+    elif rr > 1:
+        cv.tcapsule((x, c[1] - 1.8 * rr), c, 0.4, rr * 0.7, m, flat=T[1])
+    if r >= 2:
+        q = _snap(cv.T(c), _px(2 * rr))
+        mask = cv.disc(q, _px(2 * rr) / 2.0, m, flat=T[1])
+        _lay(cv, mask & (cv.py < q[1] - 0.45 * rr) & (cv.px < q[0]), 0, m, decal=True)
+    else:
+        _dot(cv, cv.T(c), rr, m, 0)
+
+
+def bubble(cv, c, r, m, pop=0.0, tone=0, gleam=None):
+    """A bubble of air: a ring of 1 pixel, `r` one number or (rx, ry), empty inside, its gleam at the top left (`gleam`: a material, P.flare for a shot). `pop` 0..1: it opens and flies to pieces. `m`: P.water, P.solid(P.water) on a shot. Returns the mask of its inside."""
+    rx, ry = r if hasattr(r, "__len__") else (r, r)
+    q = cv.T(c)
+    q = _snap(q, _px(2 * rx))[0], _snap(q, _px(2 * ry))[1]
+    rx, ry = rx + 1.5 * pop, ry + 1.5 * pop
+    x, y = cv.px - q[0], cv.py - q[1]
+    out = (x / rx) ** 2 + (y / ry) ** 2 <= 1
+    inn = (x / max(0.1, rx - 1)) ** 2 + (y / max(0.1, ry - 1)) ** 2 <= 1
+    ring = out & ~inn
+    if pop > 0:
+        ring &= np.sin(5 * np.arctan2(y, x) + 1.0) > 2 * pop - 1
+    cv.part(line=False)
+    _lay(cv, ring, np.where(y > 0.45 * ry, min(4, tone + 1), tone), m)
+    if not pop and min(rx, ry) >= 3:
+        for d in ((-0.42, -0.36), (-0.12, -0.5)):
+            _dot(cv, (q[0] + d[0] * rx, q[1] + d[1] * ry), 0.5, gleam or m, 0)
+    return inn
+
+
+def tidemark(cv, c, w, m, h=4.0, seed=1):
+    """What the water leaves on the ground once it has gone: a ring of tuf 1 pixel thick, a flat ellipse `w` wide, `h` high standing on `c` (the middle of its foot), gnawed in two or three places, its near edge clearer.
+    Under every death (`ebb` lays it). `m`: P.tuf, P.bare(P.tuf)."""
+    q, a, b = cv.T(c), cv._r(_px(w)) / 2.0 + 0.4 * (cv.R > 1), cv._r(h) / 2.0  # finer, its ends are points: a little longer
+    x, y = cv.px - _snap(q, _px(w))[0], cv.py - (_px(q[1]) - b)
+    whole = (x / a) ** 2 + np.abs(y / b) ** 3 <= 1
+    ring = whole & ~(_moved(whole, 1, 0, cv) & _moved(whole, -1, 0, cv) & _moved(whole, 0, 1, cv) & _moved(whole, 0, -1, cv))
+    u = ((np.floor(x) + 0.5) / a * 5.0 + 0.37 * seed + 0.9 * (y > 0)) % 3.0  # its gaps, on whole pixels
+    cv.part(line=False)
+    return _lay(cv, ring & ~((u > 1.2) & (u < 1.2 + 9.0 / a) & (np.abs(x) < 0.8 * a)), np.where(y > 0, 1, 2), m)
+
+
 def _ink(img):
     """Where the finished frame `img` shows its outline, and that colour (in label mode: the outline's label)."""
     best = None
-    for col in [(0, raster.LABEL_G, raster.LABEL_B)] if LABELS.on else [LINES["conduits"][:3], OUTLINE[:3], LINES["sables"][:3], LINES["forge"][:3]]:
+    for col in [(0, raster.LABEL_G, raster.LABEL_B)] if LABELS.on else [LINES["conduits"][:3], OUTLINE[:3], LINES["sables"][:3], LINES["forge"][:3], LINES["lacs"][:3]]:
         sel = (img[..., :3] == np.array(col, np.uint8)).all(-1) & (img[..., 3] > 0)
         if best is None or sel.sum() > best[0].sum():
             best = (sel, col)
@@ -2870,7 +3633,7 @@ def flash(img, amount=0.6, color=(255, 255, 255)):
     if LABELS.on:  # hitparts.py reads the parts in the colours: only the shape may change
         return img.copy()
     rgb = img[..., :3].astype(np.float32)
-    line = next((LINES[k][:3] for k in ("sables", "forge") if LINES[k][:3] == _ink(img)[1]), OUTLINE[:3])
+    line = next((LINES[k][:3] for k in ("sables", "forge", "lacs") if LINES[k][:3] == _ink(img)[1]), OUTLINE[:3])
     k = amount * np.clip(np.abs(rgb - np.array(line, np.float32)).max(-1) / 48.0, 0, 1) * (img[..., 3] > 0)
     k = k[..., None]
     out = img.copy()
@@ -3305,6 +4068,133 @@ def quench_death(img, n, m, seed=1, **kw):
     return [quench(img, (k + 1) / n, m, seed, **kw) for k in range(n)]
 
 
+def drain(cv):
+    """The water has gone, on the canvas: `finish(drain(cv))` draws the frame dead: every light tone one step down, the vein and the gills grey (574c5b), the heart out (2c1f26). For every frame from the 2nd of a death, `shatter`
+    included: call it LAST, just before `finish`. Returns `cv`."""
+    cv.mats = [PAL["lacs"].drained(m) for m in cv.mats]
+    return cv
+
+
+def weep(img, c, t, m, n=3, fall=10.0, wide=6.0, run=0.0, seed=1):
+    """The finished frame `img` with `n` drops of water (`m`: P.water) of 1 pixel that fall from around `c`, over `wide` pixels, by `fall` pixels: `t` 0..1. The hurt of the region: [flash(F(dx=-1)), weep(F(dx=1, up=0.5), c, 0.4, P.water)];
+    a guardian that shakes itself (n=5); `run`: a thread that many pixels long that runs down from `c` (the heart that cracks, a hinge)."""
+    s = Canvas.SCALE
+    cv = TCanvas(img.shape[1] // s, img.shape[0] // s)
+    cv.part(line=False)
+    if run:
+        cv.tcapsule(c, (c[0], c[1] + run), 0.5, 0.5, m, flat=T[0]) if s > 1 else cv.tline(c, (c[0], c[1] + run), m, T[0])
+    for k, x in enumerate(np.random.default_rng(seed).random(n)):
+        u = min(1.0, t * (0.75 + 0.5 * x))
+        _dot(cv, (c[0] + wide * ((k + 0.5) / n - 0.5) * (1 + 0.4 * t), min(cv.h - 1.0, c[1] + run + fall * u * u + 2.0 * (k % 2))), 0.5, m, 0)
+    return over(img, finish(cv))
+
+
+def pale(img, k, m=None, ghost=0.4):
+    """The finished frame `img` gone to water by `k` (0 itself .. 1): its colours slide to those of the water (`m`: P.water), light for light, and it lets the background through down to `ghost` of its opacity, its clear edges last: a beast that is almost no
+    longer there. (In the game the phase of an Affleurine or of the guardian already draws them at 30 %: this is for the frames of a sheet.)"""
+    if LABELS.on or k <= 0:
+        return img.copy()
+    ramp = np.array([c[:3] for c in (m or PAL["lacs"].water).ramp], np.float32)
+    rgb = img[..., :3].astype(np.float32)
+    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32) / 255.0
+    at = np.clip((0.68 - lum) / 0.62, 0, 1) * 4
+    low = np.minimum(at.astype(int), 3)
+    wet = ramp[low] + (ramp[low + 1] - ramp[low]) * (at - low)[..., None]
+    out = img.copy()
+    out[..., :3] = np.clip(rgb + (wet - rgb) * k + 0.5, 0, 255)
+    keep = 1 - k * (1 - np.clip(ghost + 0.8 * np.clip(lum - 0.55, 0, 1), 0, 1))
+    out[..., 3] = np.round(img[..., 3] * keep)
+    return out
+
+
+def ebb(img, t, m, seed=1, shell=None, pearls=3, thick=2.0, wide=0.2, drop=0.0, ring=None, lie=None):
+    """The death of the region, « the water goes », one frame: at `t` (0..1) the finished frame `img` (the beast drained: `finish(drain(cv))`) has EMPTIED: its flesh comes down like a wet sheet, the highest parts first, spreads by `wide` of its width and ends as a skin
+    `thick` pixels thick on the ground (its lowest row); under it a ring of limestone (`m`: P.tuf; `ring`: its width, 0 none), before it one to five `pearls` of 2 pixels. `shell`: the finished frame of the tuf alone (same canvas, same place), which stays up a moment then breaks
+    clean and lies down in whole pieces (`quench`, turned by `lie` radians: by default 1.3 for a shell higher than wide, 0.2 for a wide one, a hat, that lies down as it is); where a sheet says where each piece lies, your own `shatter` over an `ebb` of the flesh alone. A flyer: `drop`, how far below its foot the
+    ground is: it falls while it empties, and leaves no ring. Never a blast, never a shard of ice, never an empty frame."""
+    s, sub = Canvas.SCALE, 1 if Canvas.SCALE == 1 else 2
+    H, W = img.shape[0] // s, img.shape[1] // s
+    box = _bounds(img)
+    if box is None:
+        return img.copy()
+    x0, x1, y0, y1 = box
+    ink, cx, room = _ink(img)[1], (x0 + x1) / 2.0, min(x0, W - x1) - 1
+    solid = downsample(img, s)[..., 3] >= 128  # measured on the x1 at every scale
+    cols = np.where(solid.any(0), y1 - np.argmax(solid, 0), 0).astype(float)  # how high each column stands
+    cols = np.convolve(np.pad(cols, 1, mode="edge"), (0.25, 0.5, 0.25), "valid") * (cols > 0)
+    h, half = float(y1 - y0), (x1 - x0) / 2.0
+    k = smooth(t * 1.15)
+    stretch = 1 + max(0.0, min(wide, room / half if room > 0 else 0.0)) * k
+    gy, gx = np.mgrid[0:H * s * sub, 0:W * s * sub]
+    gx, gy = (gx + 0.5) / (s * sub), (gy + 0.5) / (s * sub)
+    ground = min(float(H), y1 + drop * min(1.0, t * 1.2) ** 2)
+    ground = float(_px(ground))
+    sx = cx + (gx - cx) / stretch
+    tall = np.interp(sx, np.arange(W) + 0.5, cols, 0, 0)
+    fast = np.clip(t * (0.75 + 0.75 * tall / h) * 1.15, 0, 1)
+    fast = fast * fast * (3 - 2 * fast)
+    lump = 0.9 * np.sin(0.45 * (gx - cx) + seed) + 0.6 * np.sin(1.1 * (gx - cx) + 2 * seed)
+    skin = (thick + 2 + np.maximum(0, lump)) * np.clip((half * stretch - np.abs(gx - cx)) / 2.5, 0, 1) ** 0.5  # its outline included
+    if drop:  # what hung in the air lands as a fold, its middle up
+        skin = skin + 1.5 * np.clip(1 - np.abs(gx - cx) / half, 0, 1)
+    now = np.where(tall > 0, tall * (1 - fast) + np.minimum(tall, skin) * fast, 0)
+    v = (ground - gy) / np.maximum(now, 1e-3) * tall  # the height in the drawing of what is seen here
+    u, w = np.floor(sx * s).astype(int), np.floor((y1 - v) * s).astype(int)
+    dark = np.abs(img[..., :3].astype(int) - np.array(ink)).max(-1) < 14
+    src, empty = img.copy(), (img[..., 3] < 128) | (dark & (not LABELS.on))
+    for _ in range(2 * s):  # the outline and the voids take the colour of what is beside them: a new outline comes at the end
+        for dy, dx in ((-1, 0), (1, 0), (0, 1), (0, -1)):
+            near = raster._shifted((~empty).astype(np.uint8), dy, dx) > 0
+            take = empty & near
+            src[take] = raster._shifted(src, dy, dx)[take]
+            empty = empty & ~take
+    here = (gy < ground) & (v <= tall) & (now > 0) & (u >= 0) & (u < W * s) & (w >= 0) & (w < H * s)
+    full = _under(img, np.where(img[..., 3] > 0, 255, 0).astype(np.uint8), ink)[..., 3] > 0
+    here &= full[np.clip(w, 0, H * s - 1), np.clip(u, 0, W * s - 1)] | (fast > 0.55) & (now < 14)  # a void stays open while the beast is tall
+    out = np.zeros(gx.shape + (4,), np.uint8)
+    out[here] = src[np.clip(w, 0, H * s - 1), np.clip(u, 0, W * s - 1)][here]
+    F = PAL["lacs"].flesh
+    out[here & (out[..., 3] == 0)] = (0, raster.LABEL_G, raster.LABEL_B, 255) if LABELS.on else F.ramp[3]  # the void under an overhang: the skin that comes down hides it
+    if not LABELS.on:
+        flat, up, down = here & ((fast > 0.8) | (now < 7) & (fast > 0.3)), (now - (ground - gy)), ground - gy  # the last pixels: a clean wet skin, no crumbs of the drawing
+        tone = np.where(up < 2, 2, np.where((down < 1) & (now > 3.5), 2, 3))
+        out[flat] = np.array([c for c in F.ramp], np.uint8)[tone][flat]
+    out[..., 3] = np.where(here, 255, 0)
+    r = s * sub
+    lone = ~here
+    rim = here & ((raster._disc_max(lone.astype(np.uint8), r) > 0) if r > 1 else (_beside(lone)))
+    out[rim, :3] = ink
+    out = downsample(out, sub)
+    cv = TCanvas(W, H)
+    size = ring if ring is not None else 0 if drop else min(W - 2, 2 * half + 2)
+    if size and t >= 0.45:
+        tidemark(cv, (min(max(cx, size / 2 + 1), W - size / 2 - 1), ground), max(8.0, size), PAL["lacs"].bare(m), seed=seed)
+    out = finish(cv) if size and t >= 1 else over(finish(cv), out)  # at the very end the ring alone, its pearls, the tuf that lies there
+    if shell is not None:
+        sx0, sx1, sy0, sy1 = _bounds(shell)
+        high = ground - sy1  # it held on the flesh: it falls to the ground
+        lie = lie if lie is not None else 1.3 if sy1 - sy0 > sx1 - sx0 else 0.2
+        out = over(out, shell if t <= 0.25 else quench(shell, min(1.0, (t - 0.25) / 0.6), m, seed=seed, drop=high, tilt=lie, steam=False, spread=min(3.0, max(0.0, room))))
+    cv = TCanvas(W, H)
+    for a in (0.2, 0.36, 0.76, 0.52, 0.9)[:_px(pearls * smooth((t - 0.5) / 0.5))]:  # one after the other; two together, then the others: never a pair face to face, it would make two eyes
+        pearl(cv, (min(max(_px(cx + (a - 0.5) * 1.6 * half), 3), W - 3), ground - 2), 1.0, PAL["lacs"].nacre)
+    return over(out, finish(cv))
+
+
+def _beside(lone):
+    """The samples that touch `lone` by a side, the frame's edges not counted."""
+    near = np.zeros(lone.shape, bool)
+    for dy, dx in ((-1, 0), (1, 0), (0, 1), (0, -1)):
+        near |= raster._shifted(lone.astype(np.uint8), dy, dx) > 0
+    return near
+
+
+def ebb_death(img, n, m, seed=1, **kw):
+    """The end of a death clip in the Lacs: `n` frames in which the frame `img` (the creature drained: `finish(drain(cv))`) empties like a wet sheet and leaves a ring of limestone and a few pearls. The contract of `spore_death`; `shell=`: its
+    tuf alone."""
+    return [ebb(img, (k + 1) / n, m, seed, **kw) for k in range(n)]
+
+
 # ------------------------------------------------------------------ the sheet of a creature
 LOOPS = {"idle", "walk", "move", "run", "fly", "swim", "climb", "special"}  # the clips that loop unless told
 EVENTS = ("footstep", "hit", "fire", "impact")  # and "sfx:<sound>" (docs/ASSET_SPEC.md section 2)
@@ -3390,6 +4280,11 @@ def contact(img, sh, box, k, path):
     return path
 
 
+def _touched(img):
+    """The edges of the frame that a finished frame touches, its foot apart."""
+    return [side for side, line in (("left", img[:, 0, 3]), ("right", img[:, -1, 3]), ("top", img[0, :, 3])) if line.any()]
+
+
 def _likeness(a, b, k):
     """How much the xK frame `b`, brought back to x1, covers the same pixels as the x1 frame `a` (0..1)."""
     a, b = a[..., 3], downsample(b, k)[..., 3]
@@ -3413,6 +4308,11 @@ def build(ids=None, scale=1, out=None, assets=None, contact_to=None):
     for eid in ids or sorted(REGISTRY):
         cls = REGISTRY[eid]
         sh = make(cls)
+        if sh.region == "lacs":  # the regions already delivered did not ask for it
+            for name, frames, _ in sh.rows:
+                for i, f in enumerate(frames):
+                    for side in _touched(f):
+                        print("outremonde: WARNING %s: %s frame %d touches the %s edge: 1 empty pixel is asked (but for an effect that goes to the edge on purpose)" % (eid, name, i, side))
         if scale == 1:
             root_dir, sheet_mod.ASSETS = sheet_mod.ASSETS, os.path.abspath(assets) if assets else sheet_mod.ASSETS
             try:  # Sheet.save: what hitparts.py captures in label mode
@@ -3505,20 +4405,24 @@ __all__ = [
     "stilt", "ammonite", "amber_drop", "lens", "shell_fan", "maw", "trickle", "spray", "geyser",
     "underglow", "casting", "ribbon", "bar", "branch", "comb", "core", "cage", "roller", "bail", "crucible", "funnel", "chain", "hang_pts", "hook", "belt",
     "mould", "foam", "runnel", "fins", "yoke", "visor", "mantle", "pour", "droplet", "filings", "burst",
+    "oval", "turned", "swung", "sag", "glints", "thread", "flesh", "tuf", "growth", "pores", "gills", "pouches", "almond", "pearl", "strand", "airhole",
+    "basin", "gours", "tear", "bubble", "tidemark",
     "breath", "sway", "windup", "strike", "blink", "gait", "holds", "flash", "fade", "over", "shift", "dissolve", "spore_death",
     "tremble", "ripple", "fall_apart", "steam_death", "crumble", "sand_death", "burrow", "mirage", "chill", "vapour", "shatter", "quench", "quench_death",
+    "drain", "weep", "pale", "ebb", "ebb_death",
     "clip", "emit", "make", "build", "cli", "contact", "fail", "REGISTRY", "LIKENESS",
 ]
 
 
-if __name__ == "__main__":  # the self-check: the four examples of the docstring, built in memory at x1 and x2
+if __name__ == "__main__":  # the self-check: the five examples of the docstring, built in memory at x1 and x2
     import outremonde_common as om  # the module the examples import (not this __main__ copy)
     worst = 1.0
     for mark, end, eid, cols, rows, fw, fh, pivot in (
             ("complete (copy it, change the drawing):\n", "\nA creature of the Conduits, complete", "pousse", 7, 6, 24, 24, [12, 24]),
             ("death; copy it, change the drawing):\n", "\nA creature of the Sables Creux, complete", "coudard", 7, 6, 32, 24, [16, 24]),
             ("crest, heart and death; copy it, change the drawing):\n", "\nA creature of the Forge noyée, complete", "dunard", 7, 7, 32, 24, [16, 24]),
-            ("crest, core and quench; copy it, change the drawing):\n", "\nA death of the Forge laid", "louchet", 7, 6, 40, 26, [20, 26])):
+            ("crest, core and quench; copy it, change the drawing):\n", "\nA death of the Forge laid", "louchet", 7, 6, 40, 26, [20, 26]),
+            ("two pockets, tuf and ebb; copy it, change the drawing):\n", "\nA guardian of the Lacs (", "caillot", 7, 6, 52, 32, [24, 32])):
         src = __doc__.split(mark)[1].split(end)[0]
         exec(compile("\n".join(ln[4:] for ln in src.split("\n")), "<the docstring's example>", "exec"), {"__name__": "example"})
         one = om.make(om.REGISTRY[eid])
@@ -3702,7 +4606,7 @@ if __name__ == "__main__":  # the self-check: the four examples of the docstring
     assert (beam[..., :3] == np.array(G.iron.ramp[0][:3])).all(-1).sum() > 40, "a yoke without its clear edge"
     ring = frame_of(32, 32, (0, 0), lambda cv: wheel(cv, (16, 16), 11, 2, G.flare, tone=0))
     assert len(np.unique(ring[ring[..., 3] > 0][:, :3], axis=0)) == 1, "a halo in two colours"
-    src = __doc__.split("two frames: other places, then these):\n")[1].split("\nThe kit (")[0]  # the example of `shatter`
+    src = __doc__.split("two frames: other places, then these):\n")[1].split("\nA creature of the Lacs")[0]  # the example of `shatter`
     ns = dict(vars(om), P=G)
     exec("class Tongs:\n" + src, ns)
     pose = om.REGISTRY["louchet"].draw.__globals__["LPose"](glow=-1.0, heat=1.0)
@@ -3714,10 +4618,108 @@ if __name__ == "__main__":  # the self-check: the four examples of the docstring
     assert not any(ones[0][k][..., 3].any() for k in ((slice(None), 0), (slice(None), -1), 0)), "the example of `shatter` is cut by its frame"
     worst = min([worst] + [om._likeness(a, b, 4) for a, b in zip(ones, fours)])
     assert worst >= om.LIKENESS, ("shatter", worst)
+    L = PAL["lacs"]
+    for k, top in (("flesh", 60.05), ("tuf", 60.05), ("nacre", 61.05), ("water", 60.05)):  # the ceiling of the Lacs: tone 1 is the clearest SURFACE
+        assert lightness(getattr(L, k).ramp[1]) < top and lightness(L.coral.ramp[2]) > lightness(getattr(L, k).ramp[0]) + 5, ("the ceiling of the Lacs", k)
+    for w in (5, 6, 7, 8):  # its heart: the sizes of the sheets, a bean, one drawing wherever it is moved to, ringed only when it blows
+        for side in (1, -1):
+            for pulse, more, body in ((-1, 0, None), (-0.5, 0, 2), (0, 0, 2), (0.5, 1, 2), (0.75, 1, 1), (1, 1, 0)):
+                seen = set()
+                for off in ((0, 0), (0.25, 0), (0.75, 0.5), (0, 0.75)):
+                    cv = TCanvas(32, 32, offset=off)
+                    mask = pouches(cv, (12, 12), w, L.coral, side=side, pulse=pulse)
+                    ys, xs = np.nonzero(mask)
+                    hot = pulse >= 0.75
+                    wide = w + 1 + 2 * more + (2 if hot else 1)
+                    assert (xs.max() - xs.min() + 1, ys.max() - ys.min() + 1) == (wide, w + 2 * more + (2 if hot else 1)), ("pouches", w, side, pulse, xs.max() - xs.min() + 1, ys.max() - ys.min() + 1)
+                    img = finish(cv)
+                    assert body is None or (img[..., :3] == np.array(L.coral.ramp[body][:3])).all(-1).any(), ("pouches", pulse)
+                    if pulse == 0:
+                        light = (img[..., :3] == np.array(L.coral.ramp[1][:3])).all(-1).sum() / float((mask & ~(img[..., :3] == np.array(L.coral.ramp[3][:3])).all(-1)).sum())
+                        assert 0.25 <= light <= 0.65 and not has(img[:ys.min() + 1], "#6b1f2a")[0], ("the clear middle, the rim", w, light)
+                    seen.add(img[ys.min():ys.max() + 1, xs.min():xs.max() + 1].tobytes())
+                assert len(seen) == 1, ("pouches", w, side, pulse, len(seen))
+    for shape in ([(4, 28), (4, 12), (12, 5), (34, 5), (44, 14), (44, 28)], [oval(6, 6, 41, 27)]):  # flesh and tuf: tone 0 in reflections alone; two or three of them, the same wherever the beast is
+        for piece, m in ((flesh, L.flesh), (tuf, L.tuf)):
+            seen = set()
+            for dy in (0, 1):
+                img = frame_of(50, 34, (0, dy), lambda cv: piece(cv, shape, m))
+                clear = (img[..., :3] == np.array(m.ramp[0][:3])).all(-1) & (img[..., 3] > 0)
+                runs = np.diff(np.pad(clear.any(0).astype(int), 1))
+                assert clear.any() and clear.sum(0).max() == 1 and 2 <= (runs == 1).sum() <= 5 and clear.sum() < 0.03 * (img[..., 3] > 0).sum(), (piece.__name__, clear.sum())
+                seen.add(np.roll(clear, -dy, 0).tobytes())
+            assert len(seen) == 1, (piece.__name__, "its reflections flicker")
+    wall = frame_of(60, 20, (0, 0), lambda cv: tuf(cv, [(4, 15), (4, 5), (55, 5), (55, 15)], L.tuf, soft=0))
+    edge = np.nonzero((wall[4, 5:55, :3] != np.array(L.line[:3])).any(-1) | (wall[4, 5:55, 3] == 0) | (wall[5, 5:55, :3] == np.array(L.line[:3])).all(-1))[0]
+    assert len(edge) and max(np.diff(np.concatenate([[0], edge, [50]]))) <= 12, ("a straight edge of tuf over 12 pixels", edge)
+    plumes = [([(18, 20), (12, 26), (10, 33)], [(18, 19), (12, 12), (14, 4)]), ([(20, 24), (15, 30)], [(18, 23), (9, 20), (6, 12)])]
+    tall = [frame_of(30, 40, (0, 0), lambda cv: gills(cv, plumes, u, L.gill)) for u in (0, 0.5, 1)]
+    assert [np.nonzero(f[..., 3].any(1))[0][0] for f in tall] == sorted((np.nonzero(f[..., 3].any(1))[0][0] for f in tall), reverse=True), "gills that do not stand up"
+    assert has(tall[0], "#b04a5c", "#8a3247", "#5e1f33") == [False, True, True] and has(tall[2], "#b04a5c", "#8a3247") == [True, True], "the tones of the gills"
+
+    def bladder(drop):  # flesh, a window of void, a shell: the death at two scales, on the ground or falling, never an empty frame, never cut
+        def part(only):
+            cv = TCanvas(48, 44, offset=(0, 0 if drop else 14))
+            if only != "tuf":
+                flesh(cv, [(12, 29), (10, 20), (16, 11), (28, 9), (36, 16), (37, 29)], L.flesh)
+                airhole(cv, [(16, 20), (17, 16), (21, 15), (24, 18), (22, 22), (18, 23)], L.water)
+                pouches(cv, (26, 19), 5, L.coral, pulse=-1)
+            if only != "flesh":
+                tuf(cv, [(17, 11), (21, 5), (32, 6), (38, 14), (28, 13)], L.tuf)
+            return finish(drain(cv))
+        whole = part(None)
+        return [whole, weep(whole, (22, 12), 0.5, L.water), pale(whole, 0.6)] + ebb_death(part("flesh"), 4, L.tuf, shell=part("tuf"), drop=drop) + ebb_death(part("flesh"), 3, L.tuf, drop=drop)
+    for drop in (0, 8):
+        ones = bladder(drop)
+        Canvas.SCALE, Canvas.SS = 4, 2
+        fours = bladder(drop)
+        Canvas.SCALE, Canvas.SS = 1, 1
+        assert not has(ones[0], "#ff9a8c", "#7d3145", "#8a3247", "#a89ca0", "#a49d8f")[0], "a drained beast still glows"
+        assert (ones[0][33 if not drop else 19, 18:21, 3] == 0).any(), "a bubble without its void"
+        for k, (a, b) in enumerate(zip(ones, fours)):
+            assert a[..., 3].any() and not any(e.any() for e in (a[:, 0, 3], a[:, -1, 3], a[0, :, 3])), ("ebb", drop, k)
+            like = om._likeness(a, b, 4)
+            assert like >= (om.LIKENESS if k not in (4, 5, 6) else 0.7), ("ebb", drop, k, like)  # a finished shell turned by `shell=`: ragged
+        for end in (ones[6], ones[9]):  # what is left: the ring, the pearls, on the ground
+            assert np.nonzero(end[..., 3].any(1))[0].max() == np.nonzero(ones[0][..., 3].any(1))[0].max() + drop, ("ebb", drop, "not on the ground")
+
+    def arch(cv):  # an overhang and what hangs from it: its void never comes out black
+        flesh(cv, [(6, 43), (8, 14), (20, 5), (42, 6), (42, 14), (26, 16), (20, 43)], L.flesh)
+        thread(cv, [(38, 15), (38, 24)], L.flesh, 1, decal=False)
+        drain(cv)
+    for k in (1, 2):
+        Canvas.SCALE, Canvas.SS = k, k
+        bent = frame_of(48, 44, (0, 0), arch)
+        for i, f in enumerate(ebb_death(bent, 8, L.tuf)):
+            assert not ((f[..., 3] > 0) & (f[..., :3] == 0).all(-1)).any(), ("ebb: a void painted black", k, i)
+    Canvas.SCALE, Canvas.SS = 1, 1
+    assert not any(om._touched(f) for _, frames, _ in om.make(om.REGISTRY["caillot"]).rows for f in frames) and om._touched(shift(bladder(0)[0], 20, 0)) == ["right"], "the margins"
+    for pts, good in (([(10, 12.0), (13, 12.3), (16, 14)], False), ([(10, 12.0), (13, 13.3), (16, 11)], True)):
+        try:
+            pores(TCanvas(30, 30), pts, L.flesh)
+            assert good, "pores on one row of pixels"
+        except SystemExit:
+            assert not good, pts
+    drop_ = flesh(TCanvas(32, 24), [(13, 7), (21, 7), (21, 9), (24, 14), (22, 18), (18, 20), (13, 18), (11, 14), (14, 10)], L.flesh)
+    assert 1 not in drop_.sum(0) and 1 not in drop_.sum(1), "a spur on soft flesh"
+    src = __doc__.split("over the skin that empties:\n")[1].split("\nThe kit (")[0]  # the example of the guardian
+    ns = dict(vars(om), P=L)
+    exec("class Wave:\n" + src, ns)
+    wave_ = ns["Wave"]()
+    vars(wave_).update(
+        W=160, H=128, REAR=[(11, 122), (12, 84), (17, 50), (23, 41), (47, 38), (48, 122)], MID=[(30, 122), (37, 72), (50, 32), (57, 23), (86, 19), (86, 122)],
+        FRONT=[(62, 122), (70, 64), (87, 20), (105, 8), (148, 9), (147, 19), (129, 21), (114, 35), (108, 76), (120, 121)], HOLLOW=[(98, 121), (95, 76), (111, 27), (146, 18), (129, 21), (114, 35), (108, 76), (120, 121)],
+        DRAPES=[[(112, 34), (121, 27), (121, 38), (117, 46), (112, 40)], [(139, 22), (147, 21), (145, 35), (141, 35)]], BAND=[(113, 32), (129, 20), (147, 19), (146, 23), (130, 24), (112, 38)],
+        RIBS=[[(22 + 14 * i, 116), (26 + 14 * i, 60), (32 + 14 * i, 44)] for i in range(5)], VEIN=[(94, 88), (64, 80), (24, 46)], CREST=[([(29, 41), (20, 46)], [(28, 39), (18, 46)])],
+        BARS=[[(91, 83), (101, 81), (110, 84)], [(91, 91), (101, 89), (110, 92)], [(92, 99), (101, 97), (110, 100)]], PORES=[(66, 36), (72, 33), (79, 38), (84, 42)])
+    rest, blow = (Pose(dx=0, down=d, back=0, lag=0, up=g, glow=g, fill=g) for d, g in ((0, 0.0), (34, 1.0)))
+    ends = np.nonzero(wave_.draw(rest)[:, 140, 3])[0][0], np.nonzero(wave_.draw(blow)[:, 140, 3])[0][0]
+    assert 20 <= ends[1] - ends[0] <= 34, ("the lip of the guardian", ends)
+    assert all(f[-1, :, 3].any() for f in wave_.end(rest)), "the death of the guardian hangs in the air"
     import inspect
     told = re.findall(r"^    ([a-z_0-9]+)(\(.*?\)): ", __doc__.split("* Pieces of the Conduits")[1], re.M)
-    assert len(told) == 28 + 27 + 38, len(told)
+    assert len(told) == 28 + 27 + 38 + 26, len(told)
     for name, sig in told:  # the table of signatures says what the kit does
         exec("def _f%s: pass" % sig)
         assert inspect.signature(_f) == inspect.signature(globals()[name]), (name, sig)  # noqa: F821
-    print("outremonde_common: ok (the four examples build, x2 is the x1 made finer: %d %% at worst)" % (100 * worst))
+    print("outremonde_common: ok (the five examples build, x2 is the x1 made finer: %d %% at worst)" % (100 * worst))

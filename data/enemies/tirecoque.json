@@ -1,0 +1,83 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tirecoque",
+  "name": "Tirecoque",
+  "description": "Sa coque a poussé d'un seul côté. Elle s'écaille à chaque coup, petit ou grand.",
+  "family": "heavy",
+  "animation": "animations/tirecoque.json",
+  "size": [
+    34,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": false,
+  "knockbackResist": 0.9,
+  "detectionRange": 160,
+  "attackRange": 66,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "halage",
+      "name": "Halage",
+      "type": "charge",
+      "damage": 1,
+      "range": 66,
+      "telegraph": 0.75,
+      "active": 1.2,
+      "recover": 1.1,
+      "cooldown": 1.1,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 220,
+      "knockback": 230,
+      "sound": "sounds/story_stone.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "armorPlates": {
+    "plates": 4,
+    "plateHp": 1,
+    "weakBack": false
+  },
+  "packId": "lacs",
+  "outremonde": "lacs"
+}

@@ -36,7 +36,7 @@ Vec2 toward(Vec2 from, Vec2 to, float step) {
     return l <= step || l <= 0.0f ? to : from + d * (step / l);
 }
 
-bool awake(const Enemy& e) { return e.alive() && !e.dormant() && !e.intangible(); }
+bool awake(const Enemy& e) { return e.alive() && !e.dormant() && !e.intangible() && !e.disguised(); }  // a mimic: once it has shown itself
 
 /// What a companion's rays go through: beside a Mini the cracks she slips into (it is drawn at her size and goes with her).
 uint32_t passes(const GameWorld& w) { return w.player().forme() == Forme::Mini ? ColliderTag::MiniPass : 0u; }
