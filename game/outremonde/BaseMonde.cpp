@@ -26,6 +26,8 @@ const char* invite(Usage u) {
         case Usage::Fontaine: return "Boire";
         case Usage::Lit: return "Dormir";
         case Usage::Vitrine: return "Regarder";
+        case Usage::Etabli: return "Fabriquer";
+        case Usage::Serre: return "Regarder";  // (what it does now: Base::inviteSerre)
         default: return "";
     }
 }
@@ -151,7 +153,7 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
             best = d;
             cible_ = static_cast<int>(i);
             box = at;
-            prompt_ = m->usage == Usage::Lit && b->etat.dort ? "Se lever" : invite(m->usage);
+            prompt_ = m->usage == Usage::Lit && b->etat.dort ? "Se lever" : m->usage == Usage::Serre ? b->inviteSerre() : invite(m->usage);
         }
     }
     if (cible_ < 0) {
@@ -180,6 +182,9 @@ void MainEntity::interact(GameWorld& w) {
             w.playSound("sounds/ui_confirm.wav", box.center(), 0.6f, 0.8f);
             w.emit(id(), kBaseCoffre);
         }
+    } else if (m && m->usage == Usage::Etabli) {
+        w.playSound("sounds/ui_confirm.wav", box.center(), 0.6f, 0.9f);
+        w.emit(id(), kBaseEtabli);
     } else {
         b->utiliser(w, cible_);
     }

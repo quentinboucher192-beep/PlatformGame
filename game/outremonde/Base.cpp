@@ -60,6 +60,7 @@ Json EtatBase::toJson() const {
     j["lie"] = lie.toJson();
     if (dort) j["lit"] = true;
     if (vue) j["vu"] = true;
+    if (!graines.empty()) j["serre"] = graines;
     if (!trophees.empty()) j["trophees"] = trophees;
     return j;
 }
@@ -127,12 +128,18 @@ EtatBase EtatBase::fromJson(const Json& j) {
                 e.trophees.push_back(k.get<std::string>());
     // The keys of a later version, kept too (small ones: a file changed by hand does not grow the save).
     for (auto it = j.begin(); it != j.end(); ++it) {
-        static const char* const known[] = {"version", "niveau", "meubles", "lie", "lit", "trophees", "vu"};
+        static const char* const known[] = {"version", "niveau", "meubles", "lie", "lit", "trophees", "vu", "serre"};
         if (std::any_of(std::begin(known), std::end(known), [&](const char* k) { return it.key() == k; })) continue;
         if (it.key().size() > 32 || e.autres.size() >= 16 || it.value().dump().size() > kInconnuOctets) continue;
         e.autres[it.key()] = it.value();
     }
     if (const Json seen = jfield(j, "vu"); seen.is_boolean()) e.vue = seen.get<bool>();
+    // The seeds, only in a greenhouse that is there.
+    const bool serre = std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Serre; });
+    if (const Json g = jfield(j, "serre"); serre && g.is_array())
+        for (const Json& n : g)
+            if (n.is_number_integer() && e.graines.size() < static_cast<size_t>(kSerreGraines))
+                e.graines.push_back(static_cast<int>(std::clamp<int64_t>(n.get<int64_t>(), 0, kSerrePas)));
     // Asleep only in a bed that is there.
     const Json bed = jfield(j, "lit");
     e.dort = bed.is_boolean() && bed.get<bool>() && std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Lit; });
@@ -348,12 +355,16 @@ bool Base::ranger(GameWorld& w, int x, int y) {
         dire(w, "Vide d'abord ce coffre.");
         return false;
     }
-    if (partie_.etat.sac.place(partie_.catalogue(), p.id, 1) < 1) {
+    // (the greenhouse leaves with its seeds: they go back into the bag with it, what they had grown is lost)
+    const bool serre = meuble(p.id)->usage == Usage::Serre && !etat.graines.empty();
+    Conteneur essai = partie_.etat.sac;
+    if (essai.ajouter(partie_.catalogue(), p.id, 1) != 0 || (serre && essai.ajouter(partie_.catalogue(), "graine", static_cast<int>(etat.graines.size())) != 0)) {
         dire(w, "Le sac est plein.");
         return false;
     }
     fermer();
-    partie_.etat.sac.ajouter(partie_.catalogue(), p.id, 1);
+    partie_.etat.sac = std::move(essai);
+    if (serre) etat.graines.clear();
     const std::string name = o->name;
     etat.meubles.erase(etat.meubles.begin() + i);
     tasser();
@@ -411,6 +422,7 @@ void Base::ordre(GameWorld& w, Commande k) {
         case OrdreBase::Coffre: ouvrir(w, k.a); return;
         case OrdreBase::Vendre: vendre(w, k.a, k.b); return;
         case OrdreBase::Agrandir: agrandir(w, k.a); return;
+        case OrdreBase::Fabriquer: fabriquer(w, k.a); return;
         default: return;  // an order of a later version: nothing
     }
 }
@@ -488,6 +500,7 @@ int Base::recompenser(GameWorld& w, const std::set<std::string>& taken, bool aga
 }
 
 void Base::retenter(GameWorld& w) {
+    pousser();  // (the step's own call: the greenhouse grows by the simulation's time)
     if (attendus_.empty()) return;
     const std::set<std::string> beaten = attendus_;  // (recompenser() fills the set again with who still waits)
     recompenser(w, beaten, true);
@@ -542,6 +555,7 @@ bool Base::utiliser(GameWorld& w, int piece) {
                          : std::format("Ta vitrine expose les trophées de {} gardiens vaincus.", n), true);
         return true;
     }
+    if (m->usage == Usage::Serre) return serre(w);
     if (m->usage == Usage::Lit) {
         // Asleep: she comes back here until she gets up (or puts the bed away); the balises change nothing to it.
         etat.dort = !etat.dort;

@@ -59,8 +59,9 @@ enum class OrdreBase : uint8_t {
     Bouger = 18,  // a: one of its cells (row * 16 + column), b: column, c: row asked
     Coffre = 19,  // a: a cell of the chest to open (row * 16 + column), 255: close it (Partie::coffreOuvert)
     Vendre = 20,  // a: bag slot (255: every treasure of the bag), b: how many of its pile (0: all of it); at the Brocante
+    Fabriquer = 21,  // a: the recipe (its place in recettes()); in front of the workbench
     Agrandir = 23,  // a: bag slot holding a plan of the base: the plot grows by one size
-    // 21 Fabriquer · 22 Téléporter · 24-31: kept
+    // 22 Téléporter · 24-31: kept
 };
 constexpr Commande poser(int slot, int x, int y) {
     return {static_cast<Ordre>(OrdreBase::Poser), static_cast<uint8_t>(slot), static_cast<uint8_t>(x), static_cast<uint8_t>(y), false};
@@ -73,7 +74,22 @@ constexpr Commande coffre(int x, int y) { return {static_cast<Ordre>(OrdreBase::
 constexpr Commande vendre(int slot, int n = 0) { return {static_cast<Ordre>(OrdreBase::Vendre), static_cast<uint8_t>(slot), static_cast<uint8_t>(n), 0, false}; }
 constexpr Commande vendreTout() { return vendre(255); }
 constexpr Commande agrandir(int slot) { return {static_cast<Ordre>(OrdreBase::Agrandir), static_cast<uint8_t>(slot), 0, 0, false}; }
+constexpr Commande fabriquer(int recette) { return {static_cast<Ordre>(OrdreBase::Fabriquer), static_cast<uint8_t>(recette), 0, 0, false}; }
 constexpr Commande fermerCoffre() { return {static_cast<Ordre>(OrdreBase::Coffre), 255, 0, 0, false}; }
+
+/// What the workbench makes: one `produit` for shards and materials of the bag. A recipe is « open » when its product
+/// and every material work in this version (Objet::pret): the others are shown closed, with what they wait for.
+struct Recette {
+    const char* produit;
+    int eclats;
+    std::vector<std::pair<const char*, int>> besoins;
+};
+const std::vector<Recette>& recettes();
+
+/// The greenhouse: a life seed gives a vial every `kSerrePas` steps of the simulation played in the Otherworld (20
+/// minutes of play — never the computer's clock), one waiting at most a seed, `kSerreGraines` seeds at most.
+inline constexpr int kSerreGraines = 3;
+inline constexpr int kSerrePas = 20 * 60 * 120;
 
 /// A piece put down: its lower left cell (rows counted from the ground: 0 stands on it).
 struct Pose {
@@ -88,6 +104,7 @@ struct EtatBase {
     Conteneur lie{kLieCases};
     std::vector<std::string> trophees;  // the guardians whose reward was given (their kind: « aieule_racine »), in order
     bool dort = false;  // she sleeps in her bed: she comes back there, until she gets up or puts it away
+    std::vector<int> graines;  // the seeds planted in the greenhouse: the steps each has grown (kSerrePas: a vial waits)
     bool vue = false;   // she walked on her plot once: what it is for was said (Base::accueillir), never again
     /// What a later version wrote and this one does not know — pieces of unknown id (with what their chest holds) and
     /// keys — and the known pieces that found no room: kept as read and written back, never shown nor used. Bounded:
@@ -184,6 +201,23 @@ public:
     static bool auSol(const Meuble& m);
     /// Why a piece may not rest at this row ("": it may): what is used on another piece, a second bed.
     std::string refus(const Meuble& m, int rang, int sauf) const;
+    // ------------------------------------------------------------------------- the workbench (BaseAtelier.cpp)
+    /// The first piece of that use on the plot (-1: none), and whether Nova stands at it.
+    int piece(Usage u) const;
+    bool devant(const GameWorld& w, Usage u) const;
+    /// The recipe's product and every material work in this version.
+    bool recetteOuverte(const Recette& r) const;
+    /// Why this recipe cannot be made now ("": it can): closed, materials or shards missing, no room in the bag,
+    /// a second bed. What the screen greys its button by, and what the order answers.
+    std::string recetteRefus(int recette) const;
+    // ------------------------------------------------------------------------------------------- the greenhouse
+    /// The seeds whose vial waits.
+    int mures() const;
+    /// What « Interagir » does at the greenhouse now: « Cueillir », « Planter » or « Regarder ».
+    const char* inviteSerre() const;
+    /// Each step of the visit (Partie::apresPas): the seeds grow while the greenhouse stands on the plot.
+    void pousser();
+
     /// The last notice of the base, and how many there were (the screens over the world show it themselves).
     const std::string& avis() const { return avis_; }
     int avisCompte() const { return avisCompte_; }
@@ -195,6 +229,8 @@ private:
     bool ouvrir(GameWorld& w, int cell);
     bool vendre(GameWorld& w, int slot, int n);
     bool agrandir(GameWorld& w, int slot);
+    bool fabriquer(GameWorld& w, int recette);
+    bool serre(GameWorld& w);
     void fermer();
     /// Every piece left hanging falls (after one was taken away or moved).
     void tasser();

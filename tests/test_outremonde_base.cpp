@@ -2028,3 +2028,236 @@ TEST_CASE("outremonde base: the sentence of the first steps on the screen — ov
         e.mesurer(all, (std::string("Premier passage, ") + lang).c_str());
     }
 }
+
+// ------------------------------------------------------------------- the workbench, the materials, the greenhouse
+
+namespace {
+/// The game's catalogue with these objects working (their sources are not in the delivered world yet: in the game's
+/// own catalogue they wait, and nothing of the workbench nor of the greenhouse can be reached).
+Catalogue avec(std::initializer_list<const char*> prets) {
+    Json j = Json::parse(FileUtil::readText(Paths::dataDir() / "outremonde" / "objets.json").value_or("{}"), nullptr, false);
+    for (Json& o : j["objets"])
+        for (const char* id : prets)
+            if (jstr(o, "id") == id) o["pret"] = true;
+    return Catalogue::fromJson(j);
+}
+const std::initializer_list<const char*> kAtelier = {"etabli", "bois", "tapis", "serre", "graine"};
+}  // namespace
+
+TEST_CASE("outremonde base: the workbench — only what the delivered materials make is open; made at the workbench only, by an order, everything checked again") {
+    if (world().objects.empty()) return;
+    const Catalogue cat = avec(kAtelier);
+    Visite v(nullptr, cat);
+    Base& b = *v.b;
+    Partie& p = *v.p;
+    const std::vector<outremonde::Recette>& all = outremonde::recettes();
+    auto rang = [&](const char* produit) {
+        for (size_t i = 0; i < all.size(); ++i)
+            if (std::string(all[i].produit) == produit) return static_cast<int>(i);
+        return -1;
+    };
+    // Every recipe: its product and its materials are objects of the catalogue, the product goes in the bag.
+    for (const outremonde::Recette& r : all) {
+        CHECK(cat.objet(r.produit) != nullptr);
+        CHECK(cat.objet(r.produit)->pile > 0);
+        CHECK(!r.besoins.empty());
+        CHECK(r.besoins.size() + (r.eclats > 0 ? 1 : 0) <= 3u);  // the screen's three lines
+        for (const auto& [id, n] : r.besoins) CHECK((cat.objet(id) != nullptr && n > 0 && n <= cat.objet(id)->pile));
+    }
+    // Open: what driftwood alone makes; closed: what waits for a region to come. Two at least can be made.
+    CHECK(b.recetteOuverte(all[static_cast<size_t>(rang("tapis"))]));
+    CHECK(b.recetteOuverte(all[static_cast<size_t>(rang("cbois"))]));
+    CHECK(!b.recetteOuverte(all[static_cast<size_t>(rang("cfer"))]));
+    CHECK(!b.recetteOuverte(all[static_cast<size_t>(rang("poche"))]));
+    CHECK(!b.recetteOuverte(all[static_cast<size_t>(rang("ccristal"))]));
+    // What it makes costs less than its shop, never nothing.
+    CHECK(all[static_cast<size_t>(rang("cbois"))].eclats < cat.objet("cbois")->prix);
+
+    // No workbench: nothing is made, whatever the bag holds.
+    CHECK(p.donner(*v.w, "bois", 12) == 0);
+    p.etat.bourse = 20;
+    v.sur(2);
+    v.order(outremonde::fabriquer(rang("tapis")));
+    CHECK(p.etat.sac.compte("tapis") == 0);
+    CHECK(p.etat.sac.compte("bois") == 12);
+    // The workbench put down; away from it: nothing.
+    v.order(outremonde::poser(v.slot("etabli"), 2, 0));
+    CHECK(v.piece("etabli") != nullptr);
+    v.sur(7);
+    CHECK(!b.devant(*v.w, outremonde::Usage::Etabli));
+    v.order(outremonde::fabriquer(rang("tapis")));
+    CHECK(p.etat.sac.compte("tapis") == 0);
+    // At it: the hand says « Fabriquer » and asks for its screen; the order makes the rug.
+    v.sur(2);
+    CHECK(b.devant(*v.w, outremonde::Usage::Etabli));
+    std::vector<std::string> seen;
+    v.w->eventObserver = [&](const std::string&, const std::string& trig) { seen.push_back(trig); };
+    v.press(Action::Interact);
+    CHECK(std::count(seen.begin(), seen.end(), std::string(outremonde::kBaseEtabli)) == 1);
+    CHECK(b.recetteRefus(rang("tapis")).empty());
+    (void)p.prendModifie();
+    v.order(outremonde::fabriquer(rang("tapis")));
+    CHECK(p.etat.sac.compte("tapis") == 1);
+    CHECK(p.etat.sac.compte("bois") == 9);
+    CHECK(p.etat.bourse == 20);
+    CHECK(p.prendModifie());
+    CHECK(b.avis() == "Tapis : fabriqué.");
+    // The wooden chest: wood and shards.
+    v.order(outremonde::fabriquer(rang("cbois")));
+    CHECK(p.etat.sac.compte("cbois") == 1);
+    CHECK(p.etat.sac.compte("bois") == 3);
+    CHECK(p.etat.bourse == 0);
+    // Shards missing, then wood missing: refused, nothing leaves the bag.
+    CHECK(p.donner(*v.w, "bois", 3) == 0);
+    v.order(outremonde::fabriquer(rang("cbois")));
+    CHECK(p.etat.sac.compte("cbois") == 1);
+    CHECK(p.etat.sac.compte("bois") == 6);
+    CHECK(b.avis() == "Il te manque des éclats.");
+    p.etat.bourse = 500;
+    CHECK(p.etat.sac.retirer("bois", 4));
+    v.order(outremonde::fabriquer(rang("tapis")));
+    CHECK(p.etat.sac.compte("tapis") == 1);
+    CHECK(b.avis() == "Il te manque des matériaux.");
+    // A closed recipe, even with its materials forced into the bag; a recipe that does not exist.
+    for (outremonde::Pile& c : p.etat.sac.cases)
+        if (c.vide()) {
+            c = outremonde::Pile{"pierre", 20};
+            break;
+        }
+    CHECK(p.donner(*v.w, "bois", 8) == 0);
+    v.order(outremonde::fabriquer(rang("cfer")));
+    CHECK(p.etat.sac.compte("cfer") == 0);
+    CHECK(p.etat.sac.compte("pierre") == 20);
+    CHECK(b.avis() == "Cette recette attend une région pas encore ouverte.");
+    v.order(outremonde::fabriquer(200));
+    CHECK(b.avis() == "Recette inconnue.");
+    // A full bag (no rug in it to stack on): the wood leaves three of its pile, its slot stays — no room, nothing taken.
+    CHECK(p.etat.sac.retirer("tapis", p.etat.sac.compte("tapis")));
+    for (outremonde::Pile& c : p.etat.sac.cases)
+        if (c.vide()) c = outremonde::Pile{"clebronze", 1};
+    const int wood = p.etat.sac.compte("bois");
+    CHECK(wood > 3);
+    v.order(outremonde::fabriquer(rang("tapis")));
+    CHECK(p.etat.sac.compte("bois") == wood);
+    CHECK(p.etat.sac.compte("tapis") == 0);
+    CHECK(b.avis() == "Fais de la place dans ton sac.");
+    // … but when the last wood leaves its slot, the rug takes it.
+    CHECK(p.etat.sac.retirer("bois", wood - 3));
+    for (outremonde::Pile& c : p.etat.sac.cases)
+        if (c.vide()) c = outremonde::Pile{"clebronze", 1};
+    v.order(outremonde::fabriquer(rang("tapis")));
+    CHECK(p.etat.sac.compte("bois") == 0);
+    CHECK(p.etat.sac.compte("tapis") == 1);
+
+    // The game's own catalogue, today: the wood is found nowhere yet — the workbench is not sold, nothing is open.
+    {
+        Visite jeu;
+        if (!Catalogue::jeu().objet("bois")->pret) {
+            CHECK(!Catalogue::jeu().objet("etabli")->pret);
+            for (const outremonde::Recette& r : all) CHECK(!jeu.b->recetteOuverte(r));
+        }
+    }
+}
+
+TEST_CASE("outremonde base: the greenhouse — a seed planted gives a vial every 20 minutes of play, three seeds, one vial waiting each; kept in the save") {
+    if (world().objects.empty()) return;
+    const Catalogue cat = avec(kAtelier);
+    CHECK(outremonde::kSerrePas == 20 * 60 * 120);  // steps of the simulation: never the computer's clock
+    Json saved;
+    {
+        Visite v(nullptr, cat);
+        Base& b = *v.b;
+        Partie& p = *v.p;
+        v.sur(1);
+        v.order(outremonde::poser(v.slot("serre"), 0, 0));
+        CHECK(v.piece("serre") != nullptr);
+        v.sur(1);
+        CHECK(std::string(b.inviteSerre()) == "Regarder");
+        v.press(Action::Interact);
+        CHECK(b.avis() == "Ta serre est vide : plante-y une graine de vie.");
+        // Four seeds in the bag: three are planted, one a press; the fourth stays.
+        CHECK(p.donner(*v.w, "graine", 4) == 0);
+        for (int i = 0; i < 3; ++i) {
+            CHECK(std::string(b.inviteSerre()) == "Planter");
+            v.press(Action::Interact);
+            v.step(2);
+        }
+        CHECK(b.etat.graines.size() == 3u);
+        CHECK(p.etat.sac.compte("graine") == 1);
+        CHECK(std::string(b.inviteSerre()) == "Regarder");
+        v.press(Action::Interact);
+        CHECK(b.avis() == "Tes graines poussent : une fiole dans 20 minutes de jeu.");
+        CHECK(p.etat.sac.compte("graine") == 1);
+        // They grow by the steps played, one a step each.
+        const std::vector<int> before = b.etat.graines;
+        v.step(50);
+        for (size_t i = 0; i < 3; ++i) CHECK(b.etat.graines[i] == before[i] + 50);
+        // Close to ripe (the 144 000 steps are not played here): two ripen, the third does not; ripe, it waits.
+        b.etat.graines = {outremonde::kSerrePas - 3, 500, outremonde::kSerrePas - 1};
+        (void)p.prendModifie();
+        v.step(1);
+        CHECK(b.mures() == 1);
+        CHECK(p.prendModifie());  // a vial waits: written at once
+        v.step(10);
+        CHECK(b.mures() == 2);
+        CHECK(b.etat.graines[0] == outremonde::kSerrePas);
+        CHECK(b.etat.graines[2] == outremonde::kSerrePas);  // one vial waiting at most
+        CHECK(b.etat.graines[1] == 511);
+        saved = b.etat.toJson();
+        CHECK(jfield(saved, "serre") == Json(std::vector<int>{outremonde::kSerrePas, 511, outremonde::kSerrePas}));
+        // Picked: two vials, the seeds stay and start again.
+        const int fioles = p.etat.sac.compte("fiole");
+        CHECK(std::string(b.inviteSerre()) == "Cueillir");
+        v.press(Action::Interact);
+        CHECK(p.etat.sac.compte("fiole") == fioles + 2);
+        CHECK(b.avis() == "La serre te donne 2 fioles de soin.");
+        CHECK(b.mures() == 0);
+        CHECK(b.etat.graines.size() == 3u);
+        CHECK(b.etat.graines[0] < 10);
+        // A full bag: the vial waits, nothing is lost.
+        b.etat.graines[0] = outremonde::kSerrePas;
+        CHECK(p.etat.sac.retirer("fiole", p.etat.sac.compte("fiole")));
+        for (outremonde::Pile& c : p.etat.sac.cases)
+            if (c.vide()) c = outremonde::Pile{"clebronze", 1};
+        v.press(Action::Interact);
+        CHECK(b.mures() == 1);
+        CHECK(b.avis() == "Fais de la place dans ton sac : une fiole t'attend dans la serre.");
+        // Put away with its seeds: no room for them — refused; room made: the greenhouse and its three seeds come back.
+        v.order(outremonde::ranger(0, 0));
+        CHECK(v.piece("serre") != nullptr);
+        int freed = 0;
+        for (outremonde::Pile& c : p.etat.sac.cases)
+            if (c.id == "clebronze" && freed < 1) c = outremonde::Pile{}, ++freed;
+        v.order(outremonde::ranger(0, 0));
+        // (one slot freed: the greenhouse takes it, and the three seeds join the one of the bag — a pile holds them)
+        CHECK(v.piece("serre") == nullptr);
+        CHECK(p.etat.sac.compte("graine") == 4);
+        CHECK(b.etat.graines.empty());
+    }
+    // Read again: the seeds as they were; without the greenhouse on the plot, none; hostile values bounded.
+    {
+        const EtatBase e = EtatBase::fromJson(saved);
+        CHECK(e.graines == std::vector<int>({outremonde::kSerrePas, 511, outremonde::kSerrePas}));
+        CHECK(EtatBase::fromJson(e.toJson()) == e);
+        Json none = saved;
+        none["meubles"] = Json::array();
+        CHECK(EtatBase::fromJson(none).graines.empty());
+        Json bad = saved;
+        bad["serre"] = Json::array({-5, 999999999, "x", 3, 4, 5, 6});
+        CHECK(EtatBase::fromJson(bad).graines == std::vector<int>({0, outremonde::kSerrePas, 3}));
+        bad["serre"] = "x";
+        CHECK(EtatBase::fromJson(bad).graines.empty());
+    }
+    // The greenhouse in the bag: nothing grows (a seed never ripens away from it).
+    {
+        Visite v(saved, cat);
+        CHECK(v.b->etat.graines.size() == 3u);
+        v.sur(1);
+        v.b->etat.graines = {10, 20, 30};
+        v.order(outremonde::ranger(0, 0));
+        CHECK(v.piece("serre") == nullptr);
+        CHECK(v.b->etat.graines.empty());
+        CHECK(v.p->etat.sac.compte("graine") == 3);
+        CHECK(v.p->etat.sac.compte("serre") == 1);
+    }
+}

@@ -19,6 +19,7 @@ inline constexpr const char* kBaseMain = "om_base_main";
 /// The events the hand emits (source: its object): the scene opens the screen (ui/screens/OutremondeBase.h).
 inline constexpr const char* kBaseAmenager = "base_amenager";
 inline constexpr const char* kBaseCoffre = "base_coffre";
+inline constexpr const char* kBaseEtabli = "base_etabli";
 
 /// The furniture's sheet (tools/assetgen/outremonde_base.py): one row a clip, 8 frames of 72 x 48, each piece drawn
 /// from the lower left corner of its frame.
