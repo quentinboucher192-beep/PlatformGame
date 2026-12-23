@@ -1273,7 +1273,8 @@ plateformes, la gravité, les petites planètes, les courants ni les marées : u
 39. Tant que le levier de la preuve reste à chrono, aucune attente n'est trouvée, quelle que soit la façon d'ouvrir.
     Levier simple, « Tenir bon » se prouve jusqu'à vingt secondes, en un palier comme en trois : chaque événement différé
     allume un `circuit` (`need=1`, `params.by`) qui vise sa grille. Les trois grilles en enfilade sont aussi le compte
-    que le joueur voit. (L'ouverture directe d'une porte par l'événement n'a pas été réessayée avec un levier simple.)
+    que le joueur voit. Elles s'ouvrent de l'alcôve vers l'arène : dans l'autre sens, le sas ouvert serait un abri dès le premier
+    tiers du compte. (L'ouverture directe d'une porte par l'événement n'a pas été réessayée avec un levier simple.)
 40. Rien n'annule un événement en attente (`EventSystem.cpp`, la file `pending_`) : pas de compte qu'on rallonge ni qu'on
     arrête (« Encore un peu », « Le poste de garde »).
 41. Une `pressure_plate` ne sent que Nova, ses échos, une caisse poussée ou portée : jamais une créature. Une alarme
@@ -1282,6 +1283,13 @@ plateformes, la gravité, les petites planètes, les courants ni les marées : u
     réveiller, l'enfermer éveillée (une cage dont le plancher est une grille couchée de deux tuiles : la lame en
     traverse une). Une créature `boss` est aujourd'hui le gardien d'une région (nom gardé, test des antres) : un champion
     se pose sans `boss` tant que le test ne les distingue pas.
+43. La lame passe une paroi d'une tuile (22 px devant Nova) : une cage a des parois de **deux** tuiles, sans prise. Une
+    garde tuée avant l'alarme allumerait son circuit trop tôt : il ne se rejoue pas, et la grille ne rouvrirait plus.
+44. Ce qu'on met dans `retirer` disparaît **au prochain chargement**, quelle que soit la façon dont la salle fut réussie :
+    ne pas y mettre la porte d'un second trésor que la fin ne donne pas.
+45. Un `solid` sans collision se dessine arrondi à la tuile, dans la matière du sol : il se lit comme une marche. Pour
+    marquer un endroit sans rien y poser, un `decor`.
+46. L'action `break` fait tomber une dalle **sur-le-champ** (`delay` ne vaut que sous le pas) : l'ordre doit se lire.
 
 ### Ce que les énigmes ont appris
 

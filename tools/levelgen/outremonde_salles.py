@@ -3032,18 +3032,19 @@ def tenir_bon_salle(K, R, large, haut, duree, paliers=3):
     E.eclats = [o["id"] for o in L.data["objects"][n:]]
     L.light(sum(alc) / 2, A - 2, "#ffd98a", 50, 0.1)
     E.levier = L.timed_lever(E.u(1) + 0.5, A, "", duration=duree)  # son compte s'entend ; les portes suivent par événement
-    L.event(E.levier, "activate", [{"type": "close", "target": E.grille}], once=False)
+    L.event(E.levier, "activate", [{"type": "close", "target": E.grille}], once=True)
     # (tout par des retards, rien par « deactivate » : le solveur suit les retards, pas le minuteur du levier)
-    E.apres = lambda t, actions: L.event(E.levier, "activate", actions, once=False, delay=t)
+    E.apres = lambda t, actions: L.event(E.levier, "activate", actions, once=True, delay=t)
     E.fin = lambda actions: E.apres(duree, actions)
     # Chaque grille est la cible d'un circuit, qu'un retard allume : le solveur ne tient pour ouvrable qu'une porte visée
     # par un circuit ou un levier (une porte ouverte par un événement seul est un mur pour lui).
     E.circuits = [L.circuit(E.x0 + 4 + 6 * k, top - 4, [porte], need=1) for k, porte in enumerate(E.portes)]
-    for k, c in enumerate(E.circuits, 1):
+    # De l'alcôve vers l'arène : la grille du côté de l'arène s'ouvre la dernière, le sas n'est jamais un abri.
+    for k, c in enumerate(reversed(E.circuits), 1):
         E.apres(duree * k / paliers, [{"type": "open", "target": c, "params": {"by": E.levier}}])
     E.fin([{"type": "open", "target": E.grille}])
     L.light(E.u(1) + 0.5, A - 3, "#7cf0a8", 50, 0.1)
-    L.sign(E.u(3) + 0.5, A, "Ce levier ferme la salle. Trois grilles gardent l'alcôve : elles s'ouvrent l'une après l'autre, si tu tiens bon.")
+    L.sign(E.u(3) + 0.5, A, "Ce levier ferme la salle. Trois grilles gardent l'alcôve : elles s'ouvrent l'une après l'autre, la plus proche de toi en dernier.")
     K.reussie(R, E.levier, "deactivate", retirer=[E.grille, *E.portes, *E.circuits], changer={E.levier: {"used": True, "oneShot": True}})
     return E
 
@@ -3069,7 +3070,7 @@ def tenir_bon(K, R, v):
 
 def tenir_bon_chagrin(K, R):
     """1. La peau de chagrin : vingt secondes. Le magma couvre le sol dès le levier ; cinq dalles au-dessus, qui tombent
-    une à une : il n'en reste qu'une à la fin, et une volante pour gêner."""
+    une à une, du levier vers le fond : il n'en reste qu'une à la fin, et une volante pour gêner."""
     L = K.L
     E = tenir_bon_salle(K, R, 30, 9, 20.0)
     A = E.A
@@ -3077,12 +3078,11 @@ def tenir_bon_chagrin(K, R):
                   {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 1.0, "fall": 0.6, "bounce": True})
     dalles = [L.obj("crumble_platform", [min(E.u(3 + 4 * i, 6 + 4 * i)) * T, (A - 3 - i % 2) * T, 3 * T, T], "gameplay",
                     {"delay": 1.0, "respawn": 0.0, "onEvent": True}) for i in range(5)]
-    L.event(E.levier, "activate", [{"type": "warn", "target": magma, "params": {"seconds": 1.5}},
-                                   {"type": "hint", "params": {"text": "Tiens bon vingt secondes : le sol brûle, les dalles tombent.", "duration": 4.0}}], once=False)
-    L.event(E.levier, "activate", [{"type": "enable", "target": magma}], once=False, delay=1.5)
-    ordre = random.sample(dalles, 5)
+    L.event(E.levier, "activate", [{"type": "hint", "params": {"text": "Tiens bon vingt secondes : le sol va brûler, et les dalles tombent une à une, en partant du levier.", "duration": 4.0}}], once=True)
+    L.event(E.levier, "activate", [{"type": "enable", "target": magma}], once=True, delay=1.5)
+    ordre = dalles  # du levier vers le fond : un ordre qu'on lit, la dernière reste
     for k, d in enumerate(ordre[:4]):
-        L.event(E.levier, "activate", [{"type": "break", "target": d}], once=False, delay=5.0 + 3.5 * k)
+        L.event(E.levier, "activate", [{"type": "break", "target": d}], once=True, delay=5.0 + 3.5 * k)
     E.fin([{"type": "disable", "target": magma}])
     volantes = [L.enemy(K.enemy_kind(R.id, flying=True), E.u(8 + 8 * i) + 0.5, A - 6, patrol_tiles=3, dormant=True)
                 for i in range(2 if K.depth[R.id] > 7 else 1)]
@@ -3100,18 +3100,19 @@ def tenir_bon_rayons(K, R):
     cote = min(E.ar) if E.s < 0 else max(E.ar)  # les émetteurs au mur du fond de l'arène, tournés vers l'entrée
     sens = 180 if E.s > 0 else 0
     # D'un mur à l'autre : le levier n'est pas un abri. Chaque rayon s'allume éteint (sa phase commence après son temps
-    # allumé) et prévient ; celui du bas et celui du haut alternent : au sol, puis sur une branche.
+    # allumé) et prévient ; celui du bas et celui du haut alternent : sur une branche, puis au sol. Celui du haut passe
+    # une demi-tuile au-dessus des branches : s'y accroupir n'y change rien.
     bas = L.laser(cote - (0.5 if E.s > 0 else -0.5), A - 0.5, n - 0.5, rotation=sens, on=1.6, off=2.4, warn=0.8, phase=1.6, active=False)
-    haut = L.laser(cote - (0.5 if E.s > 0 else -0.5), A - 3.2, n - 0.5, rotation=sens, on=1.6, off=2.4, warn=0.8, phase=2.6, active=False)
+    haut = L.laser(cote - (0.5 if E.s > 0 else -0.5), A - 2.5, n - 0.5, rotation=sens, on=1.6, off=2.4, warn=0.8, phase=2.6, active=False)
     branches = [E.u(5, 8), E.u(11, 14), E.u(17, 20)]
     for a, b in branches:
         L.oneway(a, b, A - 2, K.BRANCH)
     pluie = [L.laser((a + b) / 2, E.top + 0.5, E.A - E.top - 2.6, rotation=90, on=1.2, off=2.8, warn=0.8, phase=1.2 + 0.8 * i, active=False)
              for i, (a, b) in enumerate(branches)]
     L.event(E.levier, "activate", [{"type": "close", "target": bas},
-                                   {"type": "hint", "params": {"text": "Tiens bon seize secondes : les rayons s'allument l'un après l'autre.", "duration": 4.0}}], once=False)
+                                   {"type": "hint", "params": {"text": "Tiens bon seize secondes : les rayons s'allument l'un après l'autre.", "duration": 4.0}}], once=True)
     for k, r in enumerate([haut, *random.sample(pluie, 3)]):
-        L.event(E.levier, "activate", [{"type": "close", "target": r}], once=False, delay=3.0 + 3.0 * k)
+        L.event(E.levier, "activate", [{"type": "close", "target": r}], once=True, delay=3.0 + 3.0 * k)
     E.fin([{"type": "open", "target": ",".join([bas, haut, *pluie])}])
     tenir_bon_preuves(K, R, E)
 
@@ -3150,8 +3151,8 @@ def pas_un_bruit_couloir(K, R, gardes=2, etage=False):
     for i in range(gardes):
         u = w - 5 - 5 * i  # la cage : 3 colonnes de u à u + 3 sous le plafond, une paroi de chaque côté
         c0, c1 = m(u, u + 3)
-        for p in ((u - 1, u), (u + 3, u + 4)):
-            L.solid(m(*p)[0], F - h, m(*p)[1], F - 7, K.ROCK)
+        for p in ((u - 2, u), (u + 3, u + 5)):  # deux tuiles et sans prise : la lame n'y passe pas, on ne s'y accroche pas
+            K.objet(L.solid(m(*p)[0], F - h, m(*p)[1], F - 7, K.ROCK))["props"]["grip"] = False
         E.troupe.append(L.enemy(random.choice(("bogue", "souchard") if K.depth[R.id] > 7 else ("bogue", "radicelle")),
                                 (c0 + c1) / 2, F - 9, patrol_tiles=1))
         # Le plancher de la cage : une grille couchée, deux tuiles d'épaisseur (la lame en traverse une), que la première
@@ -3175,17 +3176,17 @@ def pas_un_bruit_dalle(K, E, u):
 
 
 def pas_un_bruit_muette(K, E, u):
-    """Une dalle endormie : une pierre moussue de la taille d'une dalle, sans prise ni poids ; une lueur verte la montre."""
+    """Une dalle endormie : plus de dalle du tout, des fleurs ont poussé à sa place ; une lueur verte la montre."""
     x0, x1 = E.m(u, u + 2)
-    K.L.solid(x0, E.F - 0.5, x1, E.F, "root", collision=False)
+    K.L.decor("glow_flowers", (x0 + x1) / 2, E.F, "bg_decor")
     K.L.light((x0 + x1) / 2, E.F - 1, "#7cf0a8", 26, 0.05)
 
 
-def pas_un_bruit_fin(K, R, E, en_plus=()):
+def pas_un_bruit_fin(K, R, E, retirer=None):
     """La fin gardée et les preuves : le trésor sans un bruit depuis chaque passage (la garde ôtée : une dalle enfoncée
     fermerait la grille pour de bon), le retour, et l'alarme sonnée (la garde tombée, vaincue dans une arène de preuve)."""
     L, F = K.L, E.F
-    K.reussie(R, E.butin, "collected", retirer=[E.grille, E.circuit, E.cloche, *E.trappes, *E.troupe, *E.dalles, *en_plus])
+    K.reussie(R, E.butin, "collected", retirer=retirer or [E.grille, E.circuit, E.cloche, *E.trappes, *E.troupe, *E.dalles])
     P = list(K.passages(R))
     muets = [(e, {"type": "decor"}) for e in E.troupe]
     for p in P:
@@ -3208,7 +3209,7 @@ def pas_un_bruit(K, R, v):
 
 
 def pas_un_bruit_endormies(K, R):
-    """5. Les dalles endormies : le sol en est couvert. Celles où la mousse a poussé ne sonnent plus : on saute de l'une à
+    """5. Les dalles endormies : le sol en est couvert. Là où des fleurs ont poussé, plus rien ne sonne : on saute de l'une à
     l'autre. La première, seule sur le seuil, le montre sans risque."""
     L = K.L
     E = pas_un_bruit_couloir(K, R)
@@ -3222,7 +3223,7 @@ def pas_un_bruit_endormies(K, R):
             vives -= 1
         u += 2
     pas_un_bruit_muette(K, E, E.w - 2)  # le seuil : rien de vif autour d'elle
-    L.sign(E.xd + 2.5 * E.s, E.F, "Marche sur la mousse : ces dalles-là dorment. Les autres sonnent, ferment la grille et lâchent la garde.")
+    L.sign(E.xd + 2.5 * E.s, E.F, "Pose le pied où les fleurs ont poussé : là, plus rien ne sonne. Une dalle enfoncée ferme la grille et lâche la garde.")
     K.calme(R, E.xd + 0.5 * E.s - 2, E.F - 4, E.xd + 4.5 * E.s + 2, E.F)
     pas_un_bruit_fin(K, R, E)
 
@@ -3260,7 +3261,8 @@ def pas_un_bruit_alarme(K, R):
     L.light(sum(E.m(0, 4)) / 2, F - 6.5, "#ffd98a", 40, 0.1)
     L.sign(E.xd + 2.5 * E.s, E.F, "Trois dalles gardent le trésor du bas. Celui du haut ne s'ouvre qu'à qui a vaincu la garde : à toi de choisir.")
     K.calme(R, E.xd + 0.5 * E.s - 2, E.F - 4, E.xd + 4.5 * E.s + 2, E.F)
-    pas_un_bruit_fin(K, R, E, en_plus=[porte])
+    # Le trésor du bas pris, seule sa grille s'en va : la garde, les dalles et l'alcôve du haut restent à gagner.
+    pas_un_bruit_fin(K, R, E, retirer=[E.grille])
     K.preuve(R, "la garde vaincue : l'alcôve du haut", (E.m(10), F), eclats[0],
              remplace=[(porte, {"props": {"open": True}}), *[(e, {"type": "decor"}) for e in E.troupe], *[(d, {"type": "decor"}) for d in E.dalles]])
     K.sans(R, E.troupe, eclats)
@@ -3308,6 +3310,7 @@ def meute_fin(K, R, E, cible, autres, butin, quoi):
     """L'arène (sa seule vague : la cible), la fin gardée, les preuves."""
     L = K.L
     zone = L.combat(min(E.u(2), E.u(E.n)), E.top, max(E.u(2), E.u(E.n)), R.F, doors="%s,%s" % (E.grille, E.porte), waves=cible, lock=False)
+    K.objet(zone)["props"]["announce"] = False  # « Éliminez tous les ennemis » mentirait : un seul compte
     K.reussie(R, zone, "cleared", retirer=[zone, E.grille, E.porte, *autres])
     P = list(K.passages(R))
     for p in P:
@@ -3339,7 +3342,7 @@ def meute(K, R, v):
     L.shards_line(E.alc[0] + 0.7, A - 1.0, E.alc[1] - 0.7, A - 1.0, 3)
     eclats = [o["id"] for o in L.data["objects"][n:]]
     L.light(sum(E.alc) / 2, A - 2, "#ffd98a", 50, 0.1)
-    L.sign(E.u(1) + 0.5, A, "La meute garde le sol, son chef la corniche du fond. Lui seul tient la salle fermée.")
+    L.sign(E.u(1) + 0.5, A, "Plus loin, une meute tient le sol et son chef la corniche du fond. Lui tombé, tout s'ouvre.")
     zone = meute_fin(K, R, E, chef, troupe, eclats[0], "le chef")
     K.sans(R, [zone], eclats)
     K.tiers(R, top_limit=R.F - 18)
@@ -3360,7 +3363,7 @@ def champion(K, R, v):
     x = sum(E.alc) / 2
     L.light(x, A - 1.5, "#cfe8ff", 70, 0.1)
     cle = L.obj("om_objet", [x * T - 8, A * T - 28, 16, 16], props={"objet": "cleargent", "n": 1})
-    L.sign(E.u(1) + 0.5, A, "Une seule bête t'attend ici, mais pas n'importe laquelle. Regarde comment elle se garde avant de frapper.")
+    L.sign(E.u(1) + 0.5, A, "Une seule bête garde cette salle. Elle tombée, la clé d'argent est à toi.")
     zone = meute_fin(K, R, E, bete, [], cle, "le champion")
     K.sans(R, [zone], [cle])
     K.tiers(R, top_limit=R.F - 18)
