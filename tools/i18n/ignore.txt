@@ -745,3 +745,4 @@ case
 socle
 conduits
 sables
+boussole

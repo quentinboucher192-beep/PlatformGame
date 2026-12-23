@@ -24356,6 +24356,10 @@
     "La Forge d'Ardoise": "The Slate Forge",
     "Le Cartographe": "The Cartographer",
     "Les balises portables ? À la Forge d'Ardoise, à droite, après le Cartographe.": "Portable beacons? At the Slate Forge, to the right, past the Cartographer.",
-    "Les cartes ? Va voir le Cartographe, à droite de mon étal.": "Maps? Go and see the Cartographer, to the right of my stall."
+    "Les cartes ? Va voir le Cartographe, à droite de mon étal.": "Maps? Go and see the Cartographer, to the right of my stall.",
+    "Aucune salle cachée à trouver dans cette région : la boussole reste dans le sac.": "No hidden room left to find in this region: the compass stays in the bag.",
+    "Boussole des secrets : pendant 10 minutes, elle vibre près d'une salle cachée.": "Compass of secrets: for 10 minutes, it stirs near a hidden room.",
+    "La boussole des secrets s'est arrêtée.": "The compass of secrets has stopped.",
+    "La boussole des secrets vibre déjà.": "The compass of secrets is already stirring."
   }
 }

@@ -305,6 +305,7 @@ TEST_CASE("outremonde écrans: 99 lives and a bag of 48 slots — the HUD and th
                     if (free != p.etat.sac.cases.end()) *free = outremonde::Pile{id, 1 + k};
                 }
             p.etat.rapide = "bombe";
+            p.etat.boussole = outremonde::kBoussolePas;  // a Boussole des secrets at work: one group more in the HUD, at its widest (« 10:00 »)
             p.bonusCases(0);  // the lent slots taken back, full: six slots « en trop »
             v.app.runFrames(3);
             CHECK(p.etat.sac.taille() > p.etat.sac.accueil());
@@ -337,6 +338,7 @@ TEST_CASE("outremonde écrans: 99 lives and a bag of 48 slots — the HUD and th
             v.app.runFrames(1);
             const Texts hud = texts;
             CHECK(std::any_of(hud.begin(), hud.end(), [](const auto& t) { return t.first.find("99") != std::string::npos; }));
+            CHECK(std::any_of(hud.begin(), hud.end(), [](const auto& t) { return t.first == "10:00" || t.first == "9:59"; }));  // the compass, what it has left
             CHECK(faults(hud, "HUD") == 0);
             // The « Sac » tab: what the pause writes (the game under it is told first, the same texts at the same places).
             v.app.pushScene(std::make_unique<PauseScene>(*v.g, *v.game));

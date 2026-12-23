@@ -11611,6 +11611,12 @@
    ]
   },
   {
+   "fr": "Aucune salle cachée à trouver dans cette région : la boussole reste dans le sac.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Aucune section ne correspond.",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -14975,6 +14981,12 @@
    "fr": "Boussole des secrets",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Boussole des secrets : pendant 10 minutes, elle vibre près d'une salle cachée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -58049,6 +58061,18 @@
    "fr": "La boucle s'emballe : ses échos relancent leurs ondes de choc !",
    "where": [
     "data/enemies/forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "La boussole des secrets s'est arrêtée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "La boussole des secrets vibre déjà.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {

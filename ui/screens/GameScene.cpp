@@ -2961,6 +2961,7 @@ void GameScene::outremondeStart() {
     pl.bonusHealth = omHearts_;
     pl.health = pl.maxHealth();
     world_->outremonde = omPartie_;
+    omPartie_->visitees = &omSave_.visited;  // read only: the Boussole des secrets leaves the rooms entered aside
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
     if (opt_.outremondeEssai && !opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 6.0f);  // « il reprend du début »
     if (opt_.level) omPartie_->reprendreVif(*world_, *opt_.level, omSave_.visited, omSave_.taken);  // the vif: what was explored before it existed

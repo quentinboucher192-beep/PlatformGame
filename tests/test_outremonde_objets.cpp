@@ -1507,3 +1507,119 @@ TEST_CASE("outremonde objets: the treasures to sell — the three work, are wort
     CHECK(v.p->etat.sac.compte("statuette") == 2);
     CHECK(v.p->etat.sac.compte("piece") == 3);
 }
+
+TEST_CASE("outremonde objets: a Boussole des secrets — ten minutes of the world, it stirs near a hidden room never entered, kept in the bag where none is left") {
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    const Objet* compass = cat.objet("boussole");
+    CHECK(compass && compass->pret && compass->usage == "boussole" && compass->prix > 0);
+    const outremonde::Boutique* maps = cat.boutique("cartographe");
+    CHECK(maps && std::find(maps->articles.begin(), maps->articles.end(), "boussole") != maps->articles.end());
+    CHECK(outremonde::kBoussolePas == 10 * 60 * kSimHz);
+    const outremonde::Layout layout = outremonde::Layout::of(level);
+    // A hidden room, and somewhere to stand in its region (something lying on a floor of another of its rooms).
+    const outremonde::Room* hidden = nullptr;
+    const LevelObject* stand = nullptr;
+    std::set<std::string> allHidden;
+    for (const outremonde::Room& r : layout.rooms)
+        if (r.kind == "cachee") allHidden.insert(r.id);
+    CHECK(allHidden.size() >= 2);
+    for (const outremonde::Room& r : layout.rooms) {
+        if (r.kind != "cachee" || stand) continue;
+        for (const LevelObject& o : level.objects) {
+            if (o.type != outremonde::kCoffre && o.type != outremonde::kObjet && o.type != "checkpoint") continue;
+            const int room = layout.roomAt(o.rect.center());
+            if (room < 0 || layout.rooms[static_cast<size_t>(room)].region != r.region || layout.rooms[static_cast<size_t>(room)].kind == "cachee") continue;
+            hidden = &r;
+            stand = &o;
+            break;
+        }
+    }
+    CHECK(hidden && stand);
+    if (!hidden || !stand) return;
+    auto said = [](const Visite& v, const std::string& text) {
+        return std::any_of(v.w->messages().begin(), v.w->messages().end(), [&](const WorldMessage& m) { return m.text == text; });
+    };
+    {
+        Visite v;
+        Partie& p = *v.p;
+        std::set<std::string> visited;
+        p.visitees = &visited;
+        CHECK(p.boussoleSignal(*v.w) == 0.0f);  // none at work
+        CHECK(p.donner(*v.w, "boussole", 2) == 0);
+        v.settle(feet(*stand));
+        const int slot = static_cast<int>(std::find_if(p.etat.sac.cases.begin(), p.etat.sac.cases.end(), [](const Pile& c) { return c.id == "boussole"; }) - p.etat.sac.cases.begin());
+        v.order(Commande::utiliser(outremonde::kSac, slot));
+        CHECK(p.etat.sac.compte("boussole") == 1);
+        CHECK(p.etat.boussole == outremonde::kBoussolePas);  // an order of the pause simulates nothing: it costs no time
+        v.order(Commande::utiliser(outremonde::kSac, slot));  // one at a time
+        CHECK(said(v, "La boussole des secrets vibre déjà."));
+        CHECK(p.etat.sac.compte("boussole") == 1);
+        // It runs down with the steps of the world.
+        v.step(kSimHz);
+        CHECK(p.etat.boussole == outremonde::kBoussolePas - kSimHz);
+        // The signal: full at the hidden room's wall, weaker farther, none out of reach, none once the room was entered.
+        const Vec2 wall{hidden->rect.x - 8.0f, hidden->rect.center().y};
+        v.w->startAt(wall);
+        const float close = p.boussoleSignal(*v.w);
+        CHECK(close > 0.9f);
+        v.w->startAt(wall - Vec2{outremonde::kBoussolePortee * 0.5f, 0.0f});
+        const float mid = p.boussoleSignal(*v.w);
+        // (another hidden room may be nearer there: never weaker than this one's half)
+        CHECK(mid >= 0.4f);
+        CHECK(mid < close);
+        visited = allHidden;
+        CHECK(p.boussoleSignal(*v.w) == 0.0f);
+        visited.clear();
+        visited.insert(hidden->id);
+        v.w->startAt(wall);
+        CHECK(p.boussoleSignal(*v.w) < close);
+        visited.clear();
+        v.w->startAt({hidden->rect.center().x, hidden->rect.center().y});  // inside it: found
+        {
+            std::set<std::string> others = allHidden;
+            others.erase(hidden->id);
+            visited = others;
+            CHECK(p.boussoleSignal(*v.w) == 0.0f);
+            visited.clear();
+        }
+        // Its last steps: it says it stopped, and stirs no more.
+        v.settle(feet(*stand));
+        p.etat.boussole = 2;
+        v.step(1);
+        CHECK(p.etat.boussole == 1);
+        CHECK(!said(v, "La boussole des secrets s'est arrêtée."));
+        v.step(1);
+        CHECK(p.etat.boussole == 0);
+        CHECK(said(v, "La boussole des secrets s'est arrêtée."));
+        CHECK(p.boussoleSignal(*v.w) == 0.0f);
+        v.step(5);
+        CHECK(p.etat.boussole == 0);
+        // No hidden room left to find in this region: refused, kept in the bag.
+        for (const outremonde::Room& r : layout.rooms)
+            if (r.kind == "cachee" && r.region == hidden->region) visited.insert(r.id);
+        v.order(Commande::utiliser(outremonde::kSac, slot));
+        CHECK(said(v, "Aucune salle cachée à trouver dans cette région : la boussole reste dans le sac."));
+        CHECK(p.etat.sac.compte("boussole") == 1);
+        CHECK(p.etat.boussole == 0);
+        // Without a scene to say which rooms were entered, none was.
+        p.visitees = nullptr;
+        v.order(Commande::utiliser(outremonde::kSac, slot));
+        CHECK(p.etat.sac.compte("boussole") == 0);
+        CHECK(p.etat.boussole == outremonde::kBoussolePas);
+    }
+    // Kept by the save, in steps; a hostile value is bounded.
+    outremonde::Etat e;
+    e.boussole = 4321;
+    CHECK(outremonde::Etat::fromJson(e.toJson(), 0).boussole == 4321);
+    Json j = e.toJson();
+    j["boussole"] = -5;
+    CHECK(outremonde::Etat::fromJson(j, 0).boussole == 0);
+    j["boussole"] = 99999999999.0;
+    CHECK(outremonde::Etat::fromJson(j, 0).boussole <= outremonde::kBoussolePas);
+    j["boussole"] = "tout le temps";
+    CHECK(outremonde::Etat::fromJson(j, 0).boussole == 0);
+    j.erase("boussole");
+    CHECK(outremonde::Etat::fromJson(j, 0).boussole == 0);
+}

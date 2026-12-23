@@ -501,7 +501,7 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   colonnes 114 et 121 du Seuil, jamais déplacés une fois livrés ; images : `tools/assetgen/outremonde_boutiques.py`) :
   le Cartographe, une chouette à lunettes, vend la Carte de région ; la Forge d'Ardoise, un golem d'ardoise à
   l'enclume, vend la Balise portable. Même entité `om_marchand` et même écran d'achat que Lumen ; les objets qui ne
-  marchent pas encore (Boussole, Lanterne, Charme, Batterie) n'y sont pas montrés. La carte et la balise ne sont plus
+  marchent pas encore (Lanterne, Charme, Batterie) n'y sont pas montrés ; le Cartographe vend aussi la Boussole des secrets. La carte et la balise ne sont plus
   vendues à l'Épicerie : tant que Nova n'a jamais ouvert la boutique qui les vend, l'écran de Lumen le dit en une
   ligne (`renvois` de la boutique dans `data/outremonde/objets.json`, `Partie::renvoi`), d'abord pour le Cartographe,
   puis pour la Forge. Les boutiques ouvertes sont gardées dans la sauvegarde (`Etat::boutiques`, 16 noms au plus) ;
@@ -538,7 +538,8 @@ marchent pas encore.
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
 | pas encore | Corde (prévue à l'Épicerie) | — à faire |
-| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| oui | Boussole des secrets : 10 minutes de jeu comptées en pas de simulation (`kBoussolePas`, gardées dans la sauvegarde, `Etat::boussole`) ; tant qu'elle marche, son icône en haut de l'écran, avec le temps qui reste, s'agite d'autant plus fort qu'une salle cachée jamais visitée est proche (`Partie::boussoleSignal`, portée `kBoussolePortee` = 960 pixels du monde, toutes régions) ; refusée et gardée dans le sac quand la région où se tient Nova n'a plus de salle cachée à trouver, ou quand une boussole marche déjà ; elle dit quand elle s'arrête | le Cartographe (80) ; les coffres en fer des salles à venir |
+| pas encore | Graine de vie, Lanterne, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
 | oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
 | oui | Trésors à revendre : Pièce d'épave (40), Gemme brute (80), Statuette ancienne (150) | les coffres des salles à venir (tables BOIS, FER et CRISTAL de `tools/levelgen/outremonde_om_objets.py` ; aucun coffre livré n'en tient, `LIVRES` ne change pas) ; la Brocante les rachète à leur prix |

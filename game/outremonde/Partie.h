@@ -59,6 +59,7 @@ struct Etat {
     bool auSeuil = false;  // the next arrival is at the Seuil, whatever the last balise (a stone of return)
     std::vector<std::string> cartes;  // the regions whose map was read: their rooms show on the pause map (not the hidden ones)
     std::vector<std::string> boutiques;  // the shops she opened once (their ids): a keeper stops sending her there
+    int boussole = 0;                    // a Boussole des secrets at work: the steps of the simulation it has left (kBoussolePas at first)
     bool camp = false;                // a portable balise is set: the next arrival is there, once
     float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
@@ -76,6 +77,9 @@ public:
     using Ordonne = std::function<void(GameWorld&, Commande)>;
 
     Etat etat;
+    /// The rooms she entered, the scene's own (Save::visited), read only: what the Boussole des secrets leaves aside.
+    /// Null (a world without a scene): none.
+    const std::set<std::string>* visitees = nullptr;
 
     explicit Partie(const Catalogue& c = Catalogue::jeu()) : cat_(c) {}
     const Catalogue& catalogue() const { return cat_; }
@@ -124,6 +128,9 @@ public:
     bool aLaBoutique(const GameWorld& w, int boutique) const;
     /// She opens this shop (Interagir at its keeper): kept, so that no other keeper sends her there any more.
     void entrer(GameWorld& w, int boutique);
+    /// The Boussole des secrets at work: how near the nearest hidden room she never entered is, 0 (none within
+    /// kBoussolePortee, or no compass at work) to 1 (at its wall). The room she stands in is found.
+    float boussoleSignal(const GameWorld& w) const;
     /// What the keeper of this shop says of a shop she never opened ("" when none: all opened, or none to name).
     std::string renvoi(int boutique) const;
     /// A bag left on the ground was taken back: what fits returns to the bag. True when nothing of it is left.
@@ -183,6 +190,8 @@ private:
     bool acheter(GameWorld& w, int boutique, int article);
     /// A region's map shows something: the region holds more than one room that is not hidden.
     bool aMontrer(const std::string& region) const;
+    /// A hidden room she never entered (nor stands in, at `at`); `region` "": of any region.
+    bool cacheeATrouver(const Room& r, Vec2 at, const std::string& region) const;
     void dire(GameWorld& w, const std::string& text, float duration = 2.6f);
     /// The answer to an order given many times on a screen that stops the world: the messages do not age there, so it
     /// takes the place of the answer before.
