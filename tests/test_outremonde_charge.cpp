@@ -629,5 +629,17 @@ TEST_CASE("outremonde grand monde: the map of a save is kept cell by cell when t
     ExploredMap none;
     none.reset(level->bounds);
     CHECK(!none.place(s.map, s.mapCols + 1, s.mapRows, Vec2{}, level->bounds.pos()));
+    std::vector<uint8_t> cut = s.map;
+    cut.pop_back();  // a byte short
+    CHECK(!none.place(cut, s.mapCols, s.mapRows, Vec2{}, level->bounds.pos()));
+    CHECK(!none.place({}, 0, 0, Vec2{}, level->bounds.pos()));  // a save with no map
     CHECK(none.empty());
+    // A cell written 2 (« known from a map read », 2.193 and 2.194) is a cell seen, never « known only ».
+    std::vector<uint8_t> two = s.map;
+    for (uint8_t& v : two) v = v ? 2 : 0;
+    ExploredMap read;
+    read.reset(level->bounds);
+    CHECK(read.place(two, s.mapCols, s.mapRows, Vec2{}, level->bounds.pos()));
+    CHECK(read.seen == before.seen);
+    CHECK(!read.anyKnownOnly());
 }
