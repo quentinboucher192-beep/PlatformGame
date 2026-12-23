@@ -870,11 +870,27 @@ def typer(R):
     d["objects"], d["events"] = world
 
 
+def reserver(release):
+    """The rooms of a release kept plain, whatever the catalogue offers: the chests and the keys of a release are drawn among
+    its plain rooms only (outremonde_om_objets.tirer), and a catalogue rich enough would leave none. From four rooms on, one
+    in five and never fewer than two (a chest and the key that opens it), spread along the way in, among the dead ends when
+    there are two; never a balise (a halte) nor a group of cells (kept for the types that ask for one). Only this release's rooms count: a later one changes nothing."""
+    neuves = sorted((r for r in rooms if age[r] == release), key=lambda r: (depth[r], r))
+    libres = [r for r in neuves if r not in balises and r not in hidden and rooms[r].cases == (1, 1)]
+    bouts = [r for r in libres if not children.get(r)]  # a chest is found at the end of a way; a room others hang on is the types'
+    libres = bouts if len(bouts) >= 2 else libres
+    n = 0 if len(neuves) < 4 else min(len(libres), max(2, len(neuves) // 5))
+    return [libres[(2 * i + 1) * len(libres) // (2 * n)] for i in range(n)]
+
+
 # Release by release: the draws of one never depend on the next.
+reservees = {}
 for release in range(1, max(age.values()) + 1):
     pousser(release)
+    reservees[release] = reserver(release)
     for rid in sorted((r for r in rooms if age[r] == release), key=lambda r: (depth[r], r)):
-        typer(rooms[rid])
+        if rid not in reservees[release]:
+            typer(rooms[rid])
 murs()
 
 # The ids released are in the players' saves. A door or a hole added lays its room out again: it keeps as many shards, and
@@ -1085,6 +1101,9 @@ if proofs:
     with open(proofs, "w", encoding="utf-8") as f:
         json.dump({"salles": {m["id"]: {"type": m["type"], "variante": m["variante"], **renamed(K.preuves(rooms[m["id"]]))}
                               for m in meta_rooms if "type" in m}}, f, ensure_ascii=False, indent=1)
+for release, rs in sorted(reservees.items()):
+    if rs:
+        print("release %d: %d rooms kept plain for its chests and keys: %s" % (release, len(rs), ", ".join(rs)))
 if displaced:  # meant after a door or a hole added; a released room's draws changed by mistake show here too
     print("shards with a released name at another place: %s" % ", ".join("%s %d" % e for e in sorted(displaced.items())))
 print("rooms %d (hidden %d, sanctuaries 2, crystal walls %d, ledges %d, hearts %d), balises %d, deepest %d" % (

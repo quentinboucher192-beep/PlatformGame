@@ -490,7 +490,9 @@ perdus, changes, _, dessus, _ = juger(d, om(monde(d1)), gele(d1), ref_types, mon
 neuves = [r for r, f in nouvelles.items() if (f["type"], f["variante"]) in (("essai_coeur_cache", 1), *(("porte_qui_se_referme", v) for v in (2, 3, 4, 5)))]
 print("%d salles de plus (livraison 2), avec un type et quatre variantes de plus : %d typées, dont %d de ces nouveautés (%s) ; livraison 1 : %d salles typées, changées %s, perdus %d" % (
     len(autour), len(nouvelles), len(neuves), ", ".join("%s %d" % (nouvelles[r]["type"], nouvelles[r]["variante"]) for r in neuves), len(gelees), changes, len(perdus)))
-if perdus or changes or dessus or sorted(gelees) != sorted(ref_types) or {nouvelles[r]["type"] for r in neuves} != {"essai_coeur_cache", "porte_qui_se_referme"}:
+if perdus or changes or dessus or sorted(gelees) != sorted(ref_types) or "essai_coeur_cache" not in {nouvelles[r]["type"] for r in neuves}:
+    # Le type nouveau doit sortir ; les variantes 2 à 5 de la porte sont dites, pas exigées : leur tirage dépend des vrais
+    # types inscrits et des salles gardées ordinaires pour les coffres (outremonde.reserver).
     echecs.append("types, livraison 2")
 connus = {o["id"] for o in m["objects"]}
 fins = [i for r in nouvelles.values() if "reussie" in r for i in [r["reussie"]["source"], *r["reussie"]["objets"]]]
@@ -503,6 +505,23 @@ cites = [i for f in preuves.values() for q in f["preuves"] for i in q["etapes"] 
 print("--preuves : %d salles, %d noms cités, inconnus : %s" % (len(preuves), len(cites), sorted(set(cites) - connus)))
 if set(cites) - connus or not cites or sorted(preuves) != sorted([*nouvelles, *ref_types]):
     echecs.append("preuves")
+
+# Un catalogue assez riche pour tout typer : la livraison garde quand même des salles ordinaires, ses coffres et ses clés.
+d = bac("tout_type")
+for i in range(12):
+    type_d_essai(d, "essai_partout%d" % i, (1,), "K.L.shard(R.X0 + %d.5, R.F - 10.5)\nK.fiche(R, recompense=%r)" % (24 + i, "eclats"),
+                 comme=("mur_qui_ment", "butin_piege", "porte_qui_se_referme", "salle_piege")[i % 4])
+poser_grille(d, g1, livree=True)
+code, s = lancer(d)
+gardees = re.search(r"release 1: (\d+) rooms kept plain for its chests and keys: (.*)", s)
+ordinaires = {r["id"] for r in monde(d)["metadata"]["outremonde"]["rooms"] if r["kind"] == "salle" and "type" not in r} if not code else set()
+tire = re.search(r"for LIVRES in .*?:\n1: (.*?\]\},)\n", s, re.S)
+fautes = re.search(r"; (\d+) salles ordinaires faute", s)
+print("douze types de plus : %s salles gardées ordinaires (%s), toutes ordinaires : %s ; %s autres faute de type ; coffres et clés tirés : %s" % (
+    gardees[1] if gardees else "AUCUNE", gardees[2] if gardees else "", bool(gardees) and set(gardees[2].split(", ")) <= ordinaires,
+    fautes[1] if fautes else "?", bool(tire) and "'coffres': [(" in tire[1] and "'cles': [(" in tire[1]))
+if code or not gardees or int(gardees[1]) < 2 or not set(gardees[2].split(", ")) <= ordinaires or not tire or "'coffres': [(" not in tire[1] or "'cles': [(" not in tire[1]:
+    echecs.append("salles gardées aux coffres")
 
 SALIT = """K.L.solid(R.X0 + 30, R.F - 5, R.X0 + 40, R.F, K.ROCK)
 K.L.event(K.L.trigger(R.X0, R.Y0, R.X0 + 3, R.F), "enter", [])
