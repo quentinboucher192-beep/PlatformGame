@@ -81,8 +81,20 @@
    "name": "Cornevent"
   },
   {
+   "id": "coulaile",
+   "name": "Coulaile"
+  },
+  {
+   "id": "creusard",
+   "name": "Creusard"
+  },
+  {
    "id": "crissel",
    "name": "Crissel"
+  },
+  {
+   "id": "croquepalan",
+   "name": "Croquepalan"
   },
   {
    "id": "crucible_heart",
@@ -289,6 +301,10 @@
    "name": "Feu follet ardent"
   },
   {
+   "id": "fondeur",
+   "name": "Le Fondeur"
+  },
+  {
    "id": "forge_bomber",
    "name": "Bombardier de forge"
   },
@@ -393,6 +409,10 @@
    "name": "Grenaillon"
   },
   {
+   "id": "gueusard",
+   "name": "Gueusard"
+  },
+  {
    "id": "heartbreaker",
    "name": "Heartbreaker"
   },
@@ -471,6 +491,14 @@
   {
    "id": "lichevent",
    "name": "Lichévent"
+  },
+  {
+   "id": "lingotiere",
+   "name": "Lingotière"
+  },
+  {
+   "id": "lingotin",
+   "name": "Lingotin"
   },
   {
    "id": "lumignon",
@@ -577,6 +605,10 @@
    "name": "Rivetin"
   },
   {
+   "id": "roulebande",
+   "name": "Roulebande"
+  },
+  {
    "id": "samarelle",
    "name": "Samarelle"
   },
@@ -631,6 +663,10 @@
   {
    "id": "stalker",
    "name": "Traqueur"
+  },
+  {
+   "id": "tenaillon",
+   "name": "Tenaillon"
   },
   {
    "id": "thornwarden",

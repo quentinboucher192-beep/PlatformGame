@@ -13399,6 +13399,12 @@
    ]
   },
   {
+   "fr": "Bascule de fonte",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Basculer",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -15852,6 +15858,12 @@
    "fr": "Bébé dragon",
    "where": [
     "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Bélier de bande",
+   "where": [
+    "data/enemies/roulebande.json"
    ]
   },
   {
@@ -27648,6 +27660,12 @@
    ]
   },
   {
+   "fr": "Coulaile",
+   "where": [
+    "data/enemies/coulaile.json"
+   ]
+  },
+  {
    "fr": "Couleur",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -27888,9 +27906,21 @@
    ]
   },
   {
+   "fr": "Coup de balancier",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Coup de bâton",
    "where": [
     "data/enemies/pelerin.json"
+   ]
+  },
+  {
+   "fr": "Coup de chaud",
+   "where": [
+    "data/enemies/lingotin.json"
    ]
   },
   {
@@ -28935,6 +28965,12 @@
    ]
   },
   {
+   "fr": "Creusard",
+   "where": [
+    "data/enemies/creusard.json"
+   ]
+  },
+  {
    "fr": "Creuse la terre meuble et le sable : ouvre les salles enterrées.",
    "where": [
     "game/outremonde/Formes.cpp"
@@ -28956,6 +28992,12 @@
    "fr": "creusets",
    "where": [
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "Creusets renversés",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -29083,6 +29125,12 @@
    ]
   },
   {
+   "fr": "Croc de levage",
+   "where": [
+    "data/enemies/croquepalan.json"
+   ]
+  },
+  {
    "fr": "Crochets",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -29129,6 +29177,12 @@
    "fr": "Croix haut",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Croquepalan",
+   "where": [
+    "data/enemies/croquepalan.json"
    ]
   },
   {
@@ -31935,6 +31989,12 @@
    "where": [
     "server/site/status.js",
     "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "Dernière coulée",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -36791,6 +36851,12 @@
    "fr": "Démiurge",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Démoulage",
+   "where": [
+    "data/enemies/lingotiere.json"
    ]
   },
   {
@@ -44687,6 +44753,12 @@
    ]
   },
   {
+   "fr": "Flaque de scorie",
+   "where": [
+    "data/enemies/coulaile.json"
+   ]
+  },
+  {
    "fr": "Flash",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -49510,6 +49582,12 @@
    ]
   },
   {
+   "fr": "Gueusard",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Guide : votre PB (non)",
    "where": [
     "ui/screens/AdminTas.cpp"
@@ -51614,9 +51692,21 @@
    ]
   },
   {
+   "fr": "Il porte la dernière coulée depuis que la forge s'est noyée, et le joug a fini par pousser dans ses épaules.",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Il pourra être restauré depuis la Corbeille.",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Il pousse un creuset plus grand que lui et le tourne toujours vers toi. Rien ne le perce de face, pas même un tir chargé ou une Impulsion : saute par-dessus, mais bas.",
+   "where": [
+    "data/enemies/creusard.json"
    ]
   },
   {
@@ -62671,7 +62761,26 @@
   {
    "fr": "Le Fondeur",
    "where": [
+    "data/enemies/fondeur.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Fondeur renverse ses scories : le trait rebondit, les creusets laissent une flaque !",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
+   "fr": "Le Fondeur vide tout ce qu'il portait : glisse-toi entre les gouttes !",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
+   "fr": "LE FONDEUR, SOUS LE JOUG DE LA FORGE NOYÉE",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -63401,6 +63510,18 @@
    "fr": "Le joueur sort de la zone",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Le joug se fend",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
+   "fr": "Le joug se fend : le Fondeur frappe coup sur coup !",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -66179,6 +66300,12 @@
    ]
   },
   {
+   "fr": "Le vieux joug",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Le voile et les miroirs",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -68887,6 +69014,12 @@
    ]
   },
   {
+   "fr": "Les scories montent",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Les secousses du Forgeron-fourneau ne font trembler que l'écran des joueurs concernés.",
    "where": [
     "data/news/changelog.json"
@@ -70072,6 +70205,18 @@
    "fr": "Lingot du Forgeron",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Lingotin",
+   "where": [
+    "data/enemies/lingotin.json"
+   ]
+  },
+  {
+   "fr": "Lingotière",
+   "where": [
+    "data/enemies/lingotiere.json"
    ]
   },
   {
@@ -81443,6 +81588,12 @@
    ]
   },
   {
+   "fr": "Outremonde › Forge noyée",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Racines suspendues",
    "where": [
     "ui/widgets/FolderList.cpp"
@@ -86462,6 +86613,12 @@
    "fr": "Pincement",
    "where": [
     "data/enemies/radicelle.json"
+   ]
+  },
+  {
+   "fr": "Pincée d'étincelles",
+   "where": [
+    "data/enemies/tenaillon.json"
    ]
   },
   {
@@ -100408,6 +100565,12 @@
    ]
   },
   {
+   "fr": "Roulebande",
+   "where": [
+    "data/enemies/roulebande.json"
+   ]
+  },
+  {
    "fr": "Roumanie",
    "where": [
     "data/online/countries.json",
@@ -113067,6 +113230,12 @@
    ]
   },
   {
+   "fr": "Tenaillon",
+   "where": [
+    "data/enemies/tenaillon.json"
+   ]
+  },
+  {
    "fr": "Tendon glacé",
    "where": [
     "data/raids/asterion/bras_gauche/branch.json"
@@ -117076,6 +117245,12 @@
    ]
   },
   {
+   "fr": "Trait de scorie",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Trait lumineux",
    "where": [
     "game/gameplay/BeamRenderer.cpp"
@@ -119011,6 +119186,12 @@
    ]
   },
   {
+   "fr": "Un bloc de fonte sur un seul tendon replié. Il bascule du côté où ton élan t'emporte : à toi de choisir lequel.",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Un bloc détaché du corps du Monolithe, animé par ses runes. Il frappe le sol en s'approchant.",
    "where": [
     "data/enemies/eclat_de_roche.json"
@@ -119787,6 +119968,12 @@
    ]
   },
   {
+   "fr": "Un lingot à peine démoulé, tiède et trottinant. Un coup le met en rage : finis ce que tu commences.",
+   "where": [
+    "data/enemies/lingotin.json"
+   ]
+  },
+  {
    "fr": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
    "where": [
     "data/enemies/grenaillon.json"
@@ -119832,6 +120019,12 @@
    "fr": "Un mot de 2 à 24 lettres ou chiffres, sans espace ni accent étranger.",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Un moule vivant, pris dans sa croûte. Tant qu'elle bat, elle démoule un Lingotin après l'autre.",
+   "where": [
+    "data/enemies/lingotiere.json"
    ]
   },
   {
@@ -119977,6 +120170,12 @@
    "fr": "Un ossuaire oublié dans l'épaisseur du crâne. Une relique y repose.",
    "where": [
     "data/raids/asterion/crane/zone_5.json"
+   ]
+  },
+  {
+   "fr": "Un palan sauvage au bout de sa chaîne cassée. S'il te touche, il repart avec un de tes pouvoirs.",
+   "where": [
+    "data/enemies/croquepalan.json"
    ]
   },
   {
@@ -120382,6 +120581,12 @@
    "fr": "UN SYSTÈME À EXPLORER",
    "where": [
     "data/trailer/trailer.json"
+   ]
+  },
+  {
+   "fr": "Un tapis roulant qui a pris vie : autour de lui, le sol lui-même te repousse. Cours, et ne lâche pas.",
+   "where": [
+    "data/enemies/roulebande.json"
    ]
   },
   {
@@ -121456,6 +121661,12 @@
    ]
   },
   {
+   "fr": "Une paire de tenailles qui marche sur ses branches. Ses étincelles retombent toujours aux mêmes endroits.",
+   "where": [
+    "data/enemies/tenaillon.json"
+   ]
+  },
+  {
    "fr": "Une par région, au bout d'une énigme",
    "where": [
     "data/outremonde/objets.json"
@@ -121550,6 +121761,12 @@
    "fr": "Une plaque de plus te suit : {0} / 3.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Une poche de coulée volante : elle se pose où tu étais, puis verse sa scorie du côté où tu t'es sauvée.",
+   "where": [
+    "data/enemies/coulaile.json"
    ]
   },
   {
@@ -122141,14 +122358,6 @@
    ]
   },
   {
-   "fr": "up",
-   "where": [
-    "editors/level_editor/LevelEditorViewport.cpp",
-    "game/gameplay/entities/Mechanics5.cpp",
-    "game/levels/ObjectTypes.cpp"
-   ]
-  },
-  {
    "fr": "Urbaniste",
    "where": [
     "data/achievements/achievements.json"
@@ -122516,6 +122725,12 @@
    "fr": "Vagues d'ennemis",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues de fonte",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {
@@ -124305,6 +124520,12 @@
    "fr": "Versions nommées (« Bêta 1 »…) : définitives, vérifiées par leur empreinte SHA-256, téléchargeables comme niveau indépendant ; les membres sont prévenus.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Versée",
+   "where": [
+    "data/enemies/creusard.json"
    ]
   },
   {
@@ -138546,6 +138767,12 @@
    ]
   },
   {
+   "fr": "Éclats du joug",
+   "where": [
+    "data/enemies/fondeur.json"
+   ]
+  },
+  {
    "fr": "Éclats du phylactère",
    "where": [
     "data/enemies/liche.json"
@@ -139493,6 +139720,12 @@
    "fr": "égalité",
    "where": [
     "ui/screens/GhostRun.cpp"
+   ]
+  },
+  {
+   "fr": "Égouttée",
+   "where": [
+    "data/enemies/fondeur.json"
    ]
   },
   {

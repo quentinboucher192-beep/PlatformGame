@@ -2068,6 +2068,23 @@
     "telegraph",
     "walk"
    ],
+   "animations/coulaile.json": [
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "roar",
+    "special",
+    "telegraph"
+   ],
+   "animations/creusard.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/crissel.json": [
     "attack",
     "death",
@@ -2075,6 +2092,14 @@
     "idle",
     "telegraph",
     "walk"
+   ],
+   "animations/croquepalan.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
    ],
    "animations/cryo_bomber.json": [
     "attack",
@@ -2303,6 +2328,24 @@
     "teleport_in",
     "teleport_out"
    ],
+   "animations/fondeur.json": [
+    "balancier",
+    "death",
+    "egouttee",
+    "hurt",
+    "idle",
+    "roar",
+    "secousse",
+    "telegraph_balancier",
+    "telegraph_creusets",
+    "telegraph_eclats",
+    "telegraph_egouttee",
+    "telegraph_trait",
+    "telegraph_vagues",
+    "trait",
+    "vagues",
+    "walk"
+   ],
    "animations/forge_bomber.json": [
     "attack",
     "death",
@@ -2529,6 +2572,14 @@
     "telegraph_ruade",
     "walk"
    ],
+   "animations/gueusard.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/heartbreaker.json": [
     "attack",
     "death",
@@ -2694,6 +2745,22 @@
     "hurt",
     "idle",
     "telegraph"
+   ],
+   "animations/lingotiere.json": [
+    "death",
+    "hurt",
+    "idle",
+    "summon",
+    "telegraph"
+   ],
+   "animations/lingotin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "rage",
+    "telegraph",
+    "walk"
    ],
    "animations/lumignon.json": [
     "attack",
@@ -2968,6 +3035,14 @@
     "telegraph",
     "walk"
    ],
+   "animations/roulebande.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/samarelle.json": [
     "attack",
     "death",
@@ -3096,6 +3171,14 @@
     "recover",
     "run",
     "telegraph"
+   ],
+   "animations/tenaillon.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
    ],
    "animations/thornwarden.json": [
     "barrage",
@@ -3468,20 +3551,25 @@
    "charge_shot",
    "colonne",
    "comet",
+   "creuset_plein",
    "drone_bolt",
    "ecrou",
    "ember",
    "energy_disc",
+   "etincelle_fer",
    "feather",
    "filet_sable",
    "fireball",
    "frost_orb",
    "goutte",
+   "goutte_fonte",
    "grapple_hook",
    "grenade",
    "ice_shard",
    "jarre",
    "jet_sable",
+   "larme_scorie",
+   "limaille",
    "magma_glob",
    "meteor",
    "mine",
