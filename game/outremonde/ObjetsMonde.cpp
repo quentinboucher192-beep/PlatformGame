@@ -1,5 +1,6 @@
 #include "game/outremonde/ObjetsMonde.h"
 
+#include <algorithm>
 #include <format>
 
 #include "engine/core/DetMath.h"
@@ -80,7 +81,24 @@ void CoffreEntity::fixedUpdate(GameWorld&, float dt) {
     if (ouvert_ && sprite_.anim.current() == sorte_ + "_ouvre" && sprite_.anim.finished()) sprite_.anim.play(sorte_ + "_ouvert", true);
 }
 
-std::string sansCle(const std::string& sorte) {
+std::string sansCle(const std::string& sorte, const Partie* partie) {
+    // Her keys lie in the bag she dropped with her last life: the world holds one key a chest, so « look elsewhere »
+    // would be false. Said with the region where the bag waits.
+    if (partie) {
+        // The bag holding the chest's own key first; else one holding a skeleton key. What is named is what lies there.
+        for (const std::string& wanted : {Partie::cle(sorte), std::string("passe")}) {
+            for (const Chute& c : partie->etat.chutes) {
+                const bool held = std::any_of(c.piles.begin(), c.piles.end(), [&](const Pile& p) { return !p.vide() && p.id == wanted; });
+                if (!held) continue;
+                const Objet* o = partie->catalogue().objet(wanted);
+                const std::string name = o ? o->name : wanted;
+                const std::string where = partie->regionDe({c.x, c.y - 8.0f});
+                const char* chest = sorte == "fer" ? "Coffre en fer" : sorte == "cristal" ? "Coffre en cristal" : "Coffre en bois";
+                if (where.empty()) return std::format("{} : ta clé ({}) est dans ton sac tombé. Va le reprendre.", chest, name);
+                return std::format("{} : ta clé ({}) est dans ton sac tombé — {}. Va le reprendre.", chest, name, where);
+            }
+        }
+    }
     if (sorte == "fer") return "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.";
     if (sorte == "cristal") return "Coffre en cristal : il faut une Clé de cristal. Des coffres en fer en gardent.";
     return "Coffre en bois : il faut une Clé de bronze. Il y en a par terre, dans d'autres salles.";
@@ -94,7 +112,7 @@ void CoffreEntity::interact(GameWorld& w) {
     const Objet* key = cat.objet(Partie::cle(sorte_));
     if (p->etat.sac.compte(Partie::cle(sorte_)) + p->etat.sac.compte("passe") <= 0) {
         // Which key, and where it is found in the world as delivered (tools/levelgen/outremonde_om_objets.py, LIVRES).
-        w.hint(sansCle(sorte_), 5.5f);
+        w.hint(sansCle(sorte_, p), 5.5f);
         w.playSound("sounds/ui_back.wav", box.center(), 0.5f);
         return;
     }

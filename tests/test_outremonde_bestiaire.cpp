@@ -1,0 +1,957 @@
+// L'Outremonde, its bestiary (docs/OUTREMONDE_BESTIAIRE.md): the creatures met kept in the save, the list region by region,
+// each shadow that can be lifted, a meeting in the real game loop (headless), and the tab « Bestiaire » of the pause at the
+// keyboard, the pad and the mouse, measured at three window sizes in French and in English.
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "engine/core/Application.h"
+#include "engine/core/FileUtil.h"
+#include "engine/core/I18n.h"
+#include "engine/rendering/Renderer.h"
+#include "engine/rendering/Text.h"
+#include "game/GameServices.h"
+#include "game/content/ContentDatabase.h"
+#include "game/enemies/Enemy.h"
+#include "game/enemies/EnemyDefinition.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
+#include "tests/TestFramework.h"
+#include "ui/screens/GameScene.h"
+#include "ui/screens/Navigation.h"
+#include "ui/screens/OutremondeScreens.h"
+#include "ui/screens/PauseMenu.h"
+#include "ui/screens/PauseScene.h"
+#include "ui/widgets/CosmicStyle.h"
+#include "ui/widgets/CosmicStyle2.h"
+#include "ui/widgets/UIContext.h"
+
+using namespace cosmic;
+using outremonde::Fiche;
+using outremonde::Layout;
+using outremonde::Save;
+
+namespace {
+constexpr const char* kGardienne = "gardien_1888_4448";  // the guardian of the Racines, as the saves name her
+
+ContentDatabase& content() {
+    static ContentDatabase c;
+    static bool loaded = false;
+    if (!loaded) {
+        c.reload();
+        loaded = true;
+    }
+    return c;
+}
+
+LevelData monde() {
+    std::string err;
+    auto level = outremonde::loadLevel(&err);
+    if (!level) std::printf("  Outremonde illisible : %s\n", err.c_str());
+    CHECK(level.has_value());
+    return level ? *level : LevelData{};
+}
+
+int compte(const std::vector<Fiche>& l, bool gardiens, bool vuesSeulement = false) {
+    return static_cast<int>(std::count_if(l.begin(), l.end(), [&](const Fiche& f) { return f.def->isBoss == gardiens && (!vuesSeulement || f.vue); }));
+}
+
+struct Dessin {
+    std::string text;
+    Rect box, clip;
+    uint64_t index = 0;  // TextRenderer::drawCount() once drawn
+};
+
+/// What a text's letters cover: its box without the font's line spacing above and below.
+Rect encre(const Rect& r) { return {r.x + 0.5f, r.y + r.h * 0.12f, std::max(0.0f, r.w - 1.0f), r.h * 0.76f}; }
+bool dedans(const Rect& r, const Rect& box, float tol = 0.75f) {
+    return r.x >= box.x - tol && r.y >= box.y - tol && r.right() <= box.right() + tol && r.bottom() <= box.bottom() + tol;
+}
+bool contact(const Rect& a, const Rect& b) {
+    return !a.empty() && !b.empty() && a.x < b.right() - 0.5f && b.x < a.right() - 0.5f && a.y < b.bottom() - 0.5f && b.y < a.bottom() - 0.5f;
+}
+
+/// A visit in the real game loop, from `depart` (the save before it), in a window of that size.
+struct Visite {
+    Application app;
+    std::unique_ptr<GameServices> g;
+    GameScene* game = nullptr;
+    std::vector<Dessin> dessins;  // the texts drawn since it was last cleared
+
+    explicit Visite(int width = 1280, int height = 720, const Save* depart = nullptr, const char* langueDe = "fr") {
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+        oublier();
+        if (depart) CHECK(depart->write());
+        AppConfig cfg;
+        cfg.headless = true;
+        cfg.width = width;
+        cfg.height = height;
+        cfg.vsync = false;
+        app.init(cfg);
+        app.headlessDt = 1.0f / 30.0f;
+        g = std::make_unique<GameServices>(app);
+        g->loadAll();
+        app.onSceneRender = [this](bool covered) { g->ui.sceneInput = !covered; };
+        langue(langueDe);
+        TextRenderer& t = app.text();
+        t.setListener([this, &t](std::string_view s, const Rect& box, const Rect& clip) {
+            if (dessins.size() > 20000) dessins.clear();
+            dessins.push_back({std::string(s), box, clip, t.drawCount()});
+        });
+        entrer();
+    }
+    ~Visite() {
+        sortir();
+        app.text().setListener(nullptr);
+        app.onSceneRender = nullptr;
+        langue("fr");
+        g.reset();
+        app.shutdown();
+        oublier();
+    }
+    static void oublier() {
+        std::error_code ec;
+        std::filesystem::remove(Save::file(), ec);
+    }
+    void langue(const char* code) {
+        g->settings.language = code;
+        g->applySettings();
+    }
+    void entrer() {
+        std::unique_ptr<Scene> scene = makeOutremonde(*g);
+        game = static_cast<GameScene*>(scene.get());
+        CHECK(game != nullptr);
+        if (scene) app.pushScene(std::move(scene));
+        app.runFrames(20);
+    }
+    void sortir() {
+        while (app.topScene()) {
+            app.popScene();
+            app.runFrames(2);
+        }
+        game = nullptr;
+    }
+    GameWorld& w() { return *game->world(); }
+    UIContext& ui() { return g->ui; }
+    const std::set<std::string>& vues() { return game->outremondeSaveData().vues; }
+
+    void press(SDL_Scancode sc, SDL_Keycode k) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_KEY_DOWN;
+        e.key.scancode = sc;
+        e.key.key = k;
+        e.key.down = true;
+        SDL_PushEvent(&e);
+        e.type = SDL_EVENT_KEY_UP;
+        e.key.down = false;
+        SDL_PushEvent(&e);
+        app.runFrames(3);
+    }
+    void bouton(SDL_GamepadButton b) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+        e.gbutton.button = static_cast<Uint8>(b);
+        e.gbutton.down = true;
+        SDL_PushEvent(&e);
+        e.type = SDL_EVENT_GAMEPAD_BUTTON_UP;
+        e.gbutton.down = false;
+        SDL_PushEvent(&e);
+        app.runFrames(3);
+    }
+    void souris(Vec2 at) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_MOUSE_MOTION;
+        e.motion.x = at.x;
+        e.motion.y = at.y;
+        e.motion.xrel = 1.0f;
+        SDL_PushEvent(&e);
+        app.runFrames(3);
+    }
+    /// ↓ until that stop of the pause has the focus.
+    bool descendre(const std::string& id) {
+        for (int i = 0; i < 140 && !g->ui.focused("pause/" + id); ++i) press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        return g->ui.focused("pause/" + id);
+    }
+    /// ← to the first case of the row that has the focus (the column is kept from a row to the next).
+    void debutDeRangee() {
+        for (int i = 0; i < 12; ++i) press(SDL_SCANCODE_LEFT, SDLK_LEFT);
+    }
+    /// The texts of one frame.
+    std::vector<Dessin> image() {
+        dessins.clear();
+        app.runFrames(1);
+        return dessins;
+    }
+    bool ecrit(const std::string& fr) {
+        const std::string t = i18n::tr(fr);
+        for (const Dessin& d : image())
+            if (d.text == t) return true;
+        return false;
+    }
+    /// Every word of one frame, a sentence cut into lines read whole.
+    std::string lu() {
+        std::string all;
+        for (const Dessin& d : image()) all += d.text + " ";
+        return all;
+    }
+    PauseScene* pause = nullptr;
+    /// The pause, on its tab « Bestiaire » (its rank read in PauseScene::tabs()); false when it has none.
+    bool ouvrirBestiaire() {
+        auto scene = std::make_unique<PauseScene>(*g, *game);
+        pause = scene.get();
+        app.pushScene(std::move(scene));
+        app.runFrames(5);
+        const std::vector<std::string> tabs = pause->tabs();
+        const auto it = std::find(tabs.begin(), tabs.end(), std::string(kOutremondeBestiaireTab));
+        if (it == tabs.end()) return false;
+        const int rang = static_cast<int>(it - tabs.begin());
+        for (int i = 0; i < 8 && PauseMenu::drawnLast()->tab() != rang; ++i) press(SDL_SCANCODE_E, SDLK_E);
+        CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == rang);
+        app.runFrames(2);
+        return true;
+    }
+    void fermerPause() {
+        if (app.topScene() != game) app.popScene();
+        app.runFrames(3);
+        pause = nullptr;
+    }
+    /// An enemy of this definition placed in the world as built (null: none).
+    const LevelObject* pose(const std::string& def, bool boss = false) {
+        for (const LevelObject& o : w().level().objects)
+            if (o.type == "enemy" && o.propStr("enemy") == def && o.prop<bool>("boss", false) == boss) return &o;
+        return nullptr;
+    }
+    Enemy* ennemi(const std::string& objet) {
+        for (const auto& e : w().enemies())
+            if (e->objectId() == objet) return e.get();
+        return nullptr;
+    }
+};
+
+/// The texts of a frame of the tab: none out of its zone, none over another, no tab's label cut.
+void verifierImage(Visite& v, const char* quand) {
+    const OutremondeBestiaireVue& b = v.pause->bestiaire();
+    CHECK(!b.grille.empty());
+    CHECK(!b.fiche.empty());
+    CHECK(!contact(b.grille, b.fiche));
+    const std::vector<Dessin> image = v.image();
+    const auto [de, a] = v.pause->menu().textRange();  // the pause's own texts: the game under it has its messages
+    std::vector<Dessin> grille, fiche;
+    for (const Dessin& d : image) {
+        if (d.text.empty() || d.box.empty() || d.index <= de || d.index > a) continue;
+        if (std::abs(d.clip.x - b.grille.x) < 1.0f && std::abs(d.clip.y - b.grille.y) < 1.0f && std::abs(d.clip.w - b.grille.w) < 1.0f &&
+            std::abs(d.clip.h - b.grille.h) < 1.0f) {  // drawn in the grid's scroll
+            if (d.box.intersects(d.clip)) grille.push_back(d);  // whole: a name must not leave its case under the clip
+        } else if (contact(encre(d.box), b.fiche)) {
+            fiche.push_back(d);
+        }
+    }
+    CHECK(!fiche.empty());
+    auto dire = [&](const char* quoi, const Dessin& a, const Dessin* c = nullptr) {
+        std::printf("  bestiaire (%s, %dx%d) : %s : « %s »%s%s%s\n", quand, static_cast<int>(v.ui().screenW()), static_cast<int>(v.ui().screenH()), quoi, a.text.c_str(),
+                    c ? " et « " : "", c ? c->text.c_str() : "", c ? " »" : "");
+    };
+    for (const std::vector<Dessin>* zone : {&grille, &fiche}) {
+        const Rect& in = zone == &grille ? b.grille : b.fiche;
+        for (size_t i = 0; i < zone->size(); ++i) {
+            const Dessin& a = (*zone)[i];
+            bool ok = dedans(zone == &grille ? a.box.intersection(a.clip) : encre(a.box), in);
+            if (zone == &grille) {
+                // Whole in its case or band; a region's line touches none and keeps to the grid's width.
+                bool dansUne = false, touche = false;
+                for (const Rect& c : b.cases) {
+                    dansUne = dansUne || dedans(encre(a.box), c);
+                    touche = touche || contact(encre(a.box), c);
+                }
+                ok = ok && (dansUne || (!touche && a.box.x >= in.x - 0.75f && a.box.right() <= in.right() + 0.75f));
+            }
+            if (!ok) dire("hors de sa zone", a);
+            CHECK(ok);
+            for (size_t j = i + 1; j < zone->size(); ++j) {
+                const bool touche = contact(encre(a.box), encre((*zone)[j].box));
+                if (touche) dire("se recouvrent", a, &(*zone)[j]);
+                CHECK(!touche);
+            }
+        }
+    }
+    // The tabs: each label whole (capitals), none shortened.
+    for (const std::string& tab : v.pause->tabs()) {
+        const std::string label = cstyle::upper(i18n::tr(tab));
+        const bool la = std::any_of(image.begin(), image.end(), [&](const Dessin& d) { return d.text == label; });
+        if (!la) std::printf("  bestiaire (%s) : onglet « %s » tronqué ou absent\n", quand, label.c_str());
+        CHECK(la);
+    }
+}
+
+/// Every card pointed at with the keys, one after the other; the texts checked at each.
+int parcourir(Visite& v, const char* quand) {
+    const OutremondeBestiaireVue& b = v.pause->bestiaire();
+    int vus = 0;
+    std::set<int> faits;
+    for (int r = 0; r < 60; ++r) {
+        if (!v.ui().navigable("pause/best" + std::to_string(r))) break;
+        CHECK(v.descendre("best" + std::to_string(r)));
+        v.debutDeRangee();
+        for (int c = 0; c < 12; ++c) {
+            if (!faits.insert(b.choisi).second) break;
+            verifierImage(v, quand);
+            ++vus;
+            v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+        }
+    }
+    return vus;
+}
+
+/// A small screen of test: the pause's frame around a bestiary given as it is (a hundred cards).
+struct Ecran : Scene {
+    GameServices& g;
+    PauseMenu menu;
+    OutremondeBestiaireVue vue;
+    float t = 0.0f, garde = 0.0f;
+    explicit Ecran(GameServices& services) : g(services) {}
+    void onEnter() override {
+        g.ui.pushId("pause");
+        menu.open(g.ui, 0.0f);
+        g.ui.popId();
+    }
+    void update(float dt) override { t += dt; }
+    void render(float) override {
+        UIContext& ui = g.ui;
+        const float dt = g.app.frameTime() / 1000.0f;
+        ui.begin(g.app, dt);
+        PauseMenu::Spec spec;
+        spec.header.chip = "Outremonde";
+        spec.tabs = {kOutremondeBestiaireTab};
+        ui.pushId("pause");
+        menu.begin(ui, g.app.input(), spec, t, dt, cstyle::Motion::from(g.settings.graphics.particleQuality, g.settings.graphics.screenShake));
+        menu.resume("L'exploration reprend où elle s'est arrêtée");
+        menu.quit("Retour à la carte", "", "Tout ce qui a été trouvé est gardé");
+        if (garde > 0.0f) menu.reserveRows(0, garde);  // room kept for something else: none left for a row
+        drawOutremondeBestiaire(g, menu, vue);
+        menu.end();
+        ui.popId();
+        ui.end();
+    }
+};
+}  // namespace
+
+// 1 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 1: the creatures met come back as written; absent, damaged or hostile, what can be read") {
+    Save s;
+    s.vues = {"radicelle", "akene", "aieule_racine"};
+    const Json j = Json::parse(s.toJson().dump());  // through the text of a file
+    CHECK(j["version"] == 1);                         // a key more, the same version: an older game keeps it (Save::extra)
+    CHECK(j["vues"].is_array());
+    CHECK(Save::fromJson(j).vues == s.vues);
+    Json vieux = j;
+    vieux.erase("vues");
+    CHECK(Save::fromJson(vieux).vues.empty());  // a save of before: nothing guessed
+    Json abime = j;
+    abime["vues"] = Json::array({"radicelle", 7, nullptr, std::string(65, 'a'), "", Json::object(), "akene"});
+    CHECK(Save::fromJson(abime).vues == std::set<std::string>({"radicelle", "akene"}));
+    abime["vues"] = "radicelle";
+    CHECK(Save::fromJson(abime).vues.empty());
+    // A later version's file: read, shown, never written over.
+    Json futur = j;
+    futur["version"] = 2;
+    const Save f = Save::fromJson(futur);
+    CHECK(f.newer);
+    CHECK(f.vues == s.vues);
+    // What a later step keeps beside it goes back as it is.
+    Json plus = j;
+    plus["plus_tard"] = Json{{"a", 1}};
+    CHECK(Save::fromJson(plus).toJson()["plus_tard"] == plus["plus_tard"]);
+}
+
+// 2 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 2: the list — every creature of the regions built, the guardians last; a beaten guardian was met") {
+    const LevelData level = monde();
+    const Layout lay = Layout::of(level);
+    Save s;
+    const std::vector<Fiche> neuf = outremonde::bestiaire(content(), level, s);
+    // What is expected: the game's own definitions whose region is built, nothing else.
+    std::set<std::string> attendus, listes;
+    for (const EnemyDefinition* d : content().enemies())
+        if (d->builtin && !d->outremonde.empty() && lay.region(d->outremonde)) attendus.insert(d->id);
+    for (const Fiche& f : neuf) {
+        CHECK(f.def != nullptr);
+        CHECK(listes.insert(f.def->id).second);  // once each
+        CHECK(f.def->builtin);
+        CHECK(f.def->outremonde == f.region.id);
+        CHECK(!f.vue);  // a new game: every one a shadow
+        CHECK(!f.vaincu);
+    }
+    CHECK(listes == attendus);
+    // The Racines as delivered: eight creatures, then their guardian.
+    std::vector<const Fiche*> racines;
+    for (const Fiche& f : neuf)
+        if (f.region.id == "racines") racines.push_back(&f);
+    CHECK(racines.size() == 9);
+    if (racines.size() == 9) {
+        for (size_t i = 0; i < 8; ++i) CHECK(!racines[i]->def->isBoss);
+        CHECK(racines[8]->def->isBoss);
+        CHECK(racines[8]->def->id == "aieule_racine");
+        CHECK(racines[0]->region.name == "Les Racines suspendues");
+    }
+    // Region by region, in the world's order; in each, the guardians last.
+    for (size_t i = 1; i < neuf.size(); ++i) {
+        const bool meme = neuf[i - 1].region.id == neuf[i].region.id;
+        if (meme) CHECK(!(neuf[i - 1].def->isBoss && !neuf[i].def->isBoss));
+        else
+            for (size_t k = i + 1; k < neuf.size(); ++k) CHECK(neuf[k].region.id != neuf[i - 1].region.id);
+    }
+    // Met: by its definition's id. Unknown ids, a creature of the campaign, an object's id: nothing changes.
+    s.vues = {"radicelle", "glowmite", "inconnue", kGardienne, ""};
+    int vues = 0;
+    for (const Fiche& f : outremonde::bestiaire(content(), level, s)) {
+        CHECK(f.vue == (f.def->id == "radicelle"));
+        CHECK(!f.vaincu);
+        vues += f.vue ? 1 : 0;
+    }
+    CHECK(vues == 1);
+    CHECK(outremonde::bestiaire(content(), level, s).size() == neuf.size());
+    // The guardian taken (a save of before the bestiary too: 2.191 named her so): met and beaten, without « vues ».
+    Save battue;
+    battue.taken = {kGardienne};
+    for (const Fiche& f : outremonde::bestiaire(content(), level, battue)) {
+        CHECK(f.vue == (f.def->id == "aieule_racine"));
+        CHECK(f.vaincu == (f.def->id == "aieule_racine"));
+    }
+    // An object taken that is no guardian reveals nothing, even named like a creature.
+    Save autre;
+    for (const LevelObject& o : level.objects)
+        if (o.type == "enemy" && !o.prop<bool>("boss", false)) autre.taken.insert(o.id);
+    autre.taken.insert("radicelle");
+    CHECK(compte(outremonde::bestiaire(content(), level, autre), false, true) == 0);
+    CHECK(compte(outremonde::bestiaire(content(), level, autre), true, true) == 0);
+    // A level without regions (any level of the campaign), or whose only region has no creature: an empty list, no tab.
+    CHECK(outremonde::bestiaire(content(), LevelData{}, s).empty());
+    LevelData essai;
+    essai.metadata = Json{{"outremonde", {{"regions", Json::array({{{"id", "antichambre"}, {"name", "L'Antichambre"}, {"color", "#ffffff"}}})}}}};
+    CHECK(outremonde::bestiaire(content(), essai, s).empty());
+    essai.metadata = Json{{"outremonde", {{"regions", Json::array({{{"id", ""}, {"name", ""}}})}}}};  // nor the campaign's (no region: "")
+    CHECK(outremonde::bestiaire(content(), essai, s).empty());
+}
+
+// 3 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 3: every shadow can be lifted — each creature listed is placed in the world, or called by one that is") {
+    const LevelData level = monde();
+    std::set<std::string> la;
+    std::vector<std::string> file;
+    for (const LevelObject& o : level.objects)
+        if (o.type == "enemy" && la.insert(o.propStr("enemy")).second) file.push_back(o.propStr("enemy"));
+    while (!file.empty()) {  // what the creatures placed call, and what those call
+        const EnemyDefinition* d = content().enemy(file.back());
+        file.pop_back();
+        if (!d) continue;
+        auto ajoute = [&](const std::string& id) {
+            if (!id.empty() && la.insert(id).second) file.push_back(id);
+        };
+        for (const AttackDef& a : d->attacks)
+            if (a.type == AttackType::Summon) ajoute(a.summonId);
+        if (d->deathSpawnCount > 0) ajoute(d->deathSpawnId);
+    }
+    const std::vector<Fiche> liste = outremonde::bestiaire(content(), level, Save{});
+    CHECK(!liste.empty());
+    for (const Fiche& f : liste) {
+        if (!la.contains(f.def->id)) std::printf("  bestiaire : « %s » (%s) ne se rencontre nulle part : son ombre ne se lèverait jamais\n", f.def->name.c_str(), f.def->id.c_str());
+        CHECK(la.contains(f.def->id));
+        // What the card shows comes from the definition: nothing invented here.
+        CHECK(!f.def->name.empty());
+        CHECK(!f.def->animation.empty());
+    }
+}
+
+// 4 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 4: a meeting in the real game loop — awake, on screen, in Nova's room; written at once, told once, kept") {
+    Visite v(960, 540);
+    CHECK(v.game && v.game->world() && v.game->inOutremonde());
+    CHECK(v.w().training());  // nothing of it counts elsewhere
+    CHECK(v.vues().empty());
+    const std::set<std::string> galerie = v.g->collection.met;
+    const size_t fiches = v.game->outremondeBestiaire().size();
+    CHECK(fiches >= 9);
+    CHECK(v.game->outremondePrendreNeuves().empty());
+
+    // A creature in the camera's view but not in Nova's room is not met; the same one in her room is. The camera keeps to
+    // the room she is in, so the rule shows where a room is smaller than the view: a nook dug at a room's edge.
+    const Layout lay = Layout::of(v.w().level());
+    bool essaye = false;
+    for (const outremonde::Room& coin : lay.rooms) {
+        if (!coin.id.starts_with("recoin_") || essaye) continue;
+        const Rect salle = coin.rect;
+        const Vec2 pieds{salle.center().x, salle.bottom() - 2.0f};
+        auto tenir = [&] {  // held there (only the rule is tried, not the way in)
+            v.w().player().teleportTo(pieds);
+            v.w().player().vel = {};
+        };
+        for (int i = 0; i < 60; ++i) {  // the camera settles
+            tenir();
+            v.app.runFrames(1);
+        }
+        if (!v.vues().empty() || !v.w().player().alive() || lay.roomAt(v.w().player().box.center()) < 0) continue;
+        if (lay.rooms[static_cast<size_t>(lay.roomAt(v.w().player().box.center()))].id != coin.id) continue;
+        const Rect champ = v.w().camera().visibleArea(v.app.renderer().width(), v.app.renderer().height());
+        const Vec2 dehors{salle.center().x, salle.y - 70.0f};  // above the nook, in the room it was dug from
+        if (!champ.contains(dehors)) continue;
+        essaye = true;
+        Enemy* e = v.w().spawnEnemy(std::string("radicelle"), dehors, false, "essai");
+        CHECK(e != nullptr);
+        if (!e) break;
+        for (int i = 0; i < 24; ++i) {  // held there: two checks of the gallery at least
+            tenir();
+            e->box.x = dehors.x - e->box.w * 0.5f;
+            e->box.y = dehors.y - e->box.h * 0.5f;
+            e->vel = {};
+            CHECK(champ.intersects(e->box));
+            CHECK(!salle.intersects(e->box));
+            v.app.runFrames(1);
+        }
+        CHECK(e->alive());
+        CHECK(!e->dormant());
+        CHECK(v.vues().empty());
+        CHECK(Save::load().vues.empty());
+        for (int i = 0; i < 24; ++i) {
+            tenir();
+            e->box.x = pieds.x + 30.0f;
+            e->box.y = pieds.y - e->box.h - 4.0f;
+            e->vel = {};
+            v.app.runFrames(1);
+        }
+        CHECK(v.vues() == std::set<std::string>({"radicelle"}));
+    }
+    CHECK(essaye);
+    CHECK(Save::load().vues == std::set<std::string>({"radicelle"}));  // in the file, at once
+    CHECK(v.g->collection.met == galerie);                             // not the campaign's gallery
+    CHECK(v.game->outremondePrendreNeuves() == std::set<std::string>({"radicelle"}));
+    CHECK(v.game->outremondePrendreNeuves().empty());  // told once
+    // Met again: nothing new, nothing written again.
+    v.app.runFrames(30);
+    CHECK(v.game->outremondePrendreNeuves().empty());
+    CHECK(v.game->outremondeBestiaire().size() == fiches);
+
+    // The guardian: asleep in her lair, she does not count; her fight opened, she does.
+    const LevelObject* g = v.pose("aieule_racine", true);
+    CHECK(g != nullptr);
+    if (g) {
+        CHECK(g->id == kGardienne);
+        Enemy* e = v.ennemi(g->id);
+        CHECK(e != nullptr);
+        if (e) {
+            CHECK(e->dormant());
+            // Asleep, on screen, in the room where Nova is: not met. Nova is held in a nook (never in the fight's zone,
+            // which would wake her) and the sleeper is held beside her: only the rule is tried.
+            const outremonde::Room* coin = nullptr;
+            for (const outremonde::Room& r : lay.rooms)
+                if (r.id.starts_with("recoin_") && !coin) coin = &r;
+            CHECK(coin != nullptr);
+            if (!coin) return;
+            const Rect chez = e->box;
+            const Vec2 pieds{coin->rect.center().x, coin->rect.bottom() - 2.0f};
+            int endormie = 0;
+            for (int i = 0; i < 90; ++i) {
+                v.w().player().teleportTo(pieds);
+                v.w().player().vel = {};
+                e->box.x = pieds.x + 20.0f;
+                e->box.y = pieds.y - e->box.h;
+                v.app.runFrames(1);
+                const Rect champ = v.w().camera().visibleArea(v.app.renderer().width(), v.app.renderer().height());
+                if (i >= 60 && e->dormant() && champ.intersects(e->box) && coin->rect.intersects(e->box) &&
+                    lay.roomAt(v.w().player().box.center()) >= 0 && lay.rooms[static_cast<size_t>(lay.roomAt(v.w().player().box.center()))].id == coin->id)
+                    ++endormie;
+            }
+            CHECK(endormie >= 24);  // three checks of the gallery at least, the camera settled
+            CHECK(e->dormant());
+            CHECK(!v.vues().contains("aieule_racine"));
+            CHECK(!Save::load().vues.contains("aieule_racine"));
+            // Her fight opens: awake, still there, she is noted.
+            e->wake(v.w());
+            for (int i = 0; i < 20 && !v.vues().contains("aieule_racine"); ++i) {
+                v.w().player().teleportTo(pieds);
+                e->box.x = pieds.x + 20.0f;
+                e->box.y = pieds.y - e->box.h;
+                v.app.runFrames(1);
+            }
+            (void)chez;
+            CHECK(v.vues().contains("aieule_racine"));
+            CHECK(Save::load().vues.contains("aieule_racine"));
+            for (const Fiche& f : v.game->outremondeBestiaire())
+                if (f.def->id == "aieule_racine") CHECK(f.vue && !f.vaincu);
+        }
+    }
+    // Kept at the next visit; nothing is « new » there (memory only).
+    v.sortir();
+    v.entrer();
+    CHECK(v.game != nullptr);
+    CHECK(v.vues().contains("radicelle"));
+    CHECK(v.vues().contains("aieule_racine"));
+    CHECK(v.game->outremondePrendreNeuves().empty());
+    CHECK(v.g->collection.met == galerie);
+}
+
+// 5 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 4 bis: a save of before the bestiary — the creatures of the rooms already entered are known, none told as new") {
+    // What 2.191 to 2.194 wrote: rooms entered, no « vues ». The room of this world that holds the fewest kinds of creatures.
+    const LevelData level = monde();
+    const Layout lay = Layout::of(level);
+    std::map<std::string, std::set<std::string>> parSalle;  // room -> the creatures placed there (never a guardian)
+    std::set<std::string> toutes;
+    for (const LevelObject& o : level.objects) {
+        if (o.type != "enemy" || o.prop<bool>("boss", false)) continue;
+        const EnemyDefinition* d = content().enemy(o.propStr("enemy"));
+        const int room = lay.roomAt(o.rect.center());
+        if (!d || d->outremonde.empty() || room < 0) continue;
+        parSalle[lay.rooms[static_cast<size_t>(room)].id].insert(d->id);
+        toutes.insert(d->id);
+    }
+    CHECK(parSalle.size() >= 3);
+    if (parSalle.empty()) return;
+    const auto salle = std::min_element(parSalle.begin(), parSalle.end(), [](const auto& a, const auto& b) { return a.second.size() < b.second.size(); });
+    const std::set<std::string> attendues = salle->second;
+    CHECK(!attendues.empty());
+    CHECK(attendues.size() < toutes.size());  // some creature lives only elsewhere: it stays a shadow
+
+    Save vieux;
+    vieux.visited = {salle->first};
+    Json fichier = vieux.toJson();
+    fichier.erase("vues");
+    Visite v(960, 540);
+    v.sortir();
+    CHECK(FileUtil::saveJson(Save::file(), fichier));
+    v.entrer();
+    CHECK(v.game != nullptr);
+    if (!v.game) return;
+    CHECK(v.vues() == attendues);
+    CHECK(v.game->outremondePrendreNeuves().empty());  // known already: no « nouvelle créature »
+    int connues = 0;
+    for (const Fiche& f : v.game->outremondeBestiaire()) {
+        if (f.def->isBoss) continue;
+        CHECK(f.vue == attendues.contains(f.def->id));
+        connues += f.vue ? 1 : 0;
+    }
+    CHECK(connues == static_cast<int>(attendues.size()));
+
+    // The same rooms in a save of this version (the key is there, empty): nothing is guessed.
+    v.sortir();
+    CHECK(vieux.write());
+    v.entrer();
+    CHECK(v.game != nullptr);
+    if (v.game) CHECK(v.vues().empty());
+}
+
+TEST_CASE("outremonde bestiaire 5: a shadow tells nothing — no name, description nor attack before the meeting; then all of it, and the guardian's fight") {
+    const EnemyDefinition* rad = content().enemy("radicelle");
+    const EnemyDefinition* aieule = content().enemy("aieule_racine");
+    CHECK(rad && aieule);
+    if (!rad || !aieule) return;
+    // What a shadow must not tell: its name, its description, the attacks that are its own (the guardian shares some names
+    // with her creatures: « Pluie de samares »).
+    auto connu = [](const std::string& lu, const EnemyDefinition& d, const std::vector<Fiche>& toutes) {
+        bool attaque = false;
+        for (const AttackDef& a : d.attacks) {
+            bool partagee = false;
+            for (const Fiche& o : toutes)
+                if (o.vue && o.def != &d)
+                    for (const AttackDef& b : o.def->attacks) partagee = partagee || b.name == a.name;
+            attaque = attaque || (!partagee && lu.find(a.name) != std::string::npos);
+        }
+        return lu.find(d.name) != std::string::npos || attaque || lu.find(d.description.substr(0, 24)) != std::string::npos;
+    };
+    {
+        Visite v;  // a new game: shadows only
+        CHECK(v.ouvrirBestiaire());
+        for (int r = 0; r < 4 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
+            CHECK(v.descendre("best" + std::to_string(r)));
+            v.debutDeRangee();
+            for (int c = 0; c < 6; ++c) {
+                const std::string lu = v.lu();
+                for (const Fiche& f : v.pause->bestiaire().fiches) CHECK(!connu(lu, *f.def, v.pause->bestiaire().fiches));
+                CHECK(lu.find("Points de vie") == std::string::npos);
+                CHECK(lu.find("Attaques") == std::string::npos);
+                const bool gardien = v.pause->bestiaire().fiches[static_cast<size_t>(v.pause->bestiaire().choisi)].def->isBoss;
+                CHECK(lu.find(gardien ? "Pas encore rencontré." : "Pas encore rencontrée.") != std::string::npos);
+                v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+            }
+        }
+        CHECK(v.ecrit("0/8"));
+        CHECK(v.ecrit("créatures"));
+        CHECK(v.ecrit("0/1"));
+        CHECK(v.ecrit("gardien"));  // one guardian: singular
+        CHECK(v.ecrit("Gardien"));
+        CHECK(v.ecrit("Les Racines suspendues"));
+        CHECK(v.ecrit("0/9"));
+    }
+    {
+        Save s;
+        s.vues = {"radicelle", "aieule_racine"};
+        Visite v(1280, 720, &s);
+        CHECK(v.ouvrirBestiaire());
+        // The first known creature is described as the tab opens.
+        const OutremondeBestiaireVue& b = v.pause->bestiaire();
+        CHECK(b.fiches[static_cast<size_t>(b.choisi)].vue);
+        CHECK(v.ecrit("1/8"));
+        CHECK(v.ecrit("1/1"));
+        CHECK(v.ecrit("2/9"));
+        bool radicelle = false, gardienne = false;
+        for (int r = 0; r < 4 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
+            CHECK(v.descendre("best" + std::to_string(r)));
+            v.debutDeRangee();
+            for (int c = 0; c < 6; ++c) {
+                const std::string lu = v.lu();
+                const Fiche& f = b.fiches[static_cast<size_t>(b.choisi)];
+                for (const Fiche& o : b.fiches)
+                    if (!o.vue) CHECK(!connu(lu, *o.def, b.fiches));
+                if (f.def == nullptr) continue;
+                if (f.def->id == "radicelle") {
+                    radicelle = true;
+                    CHECK(lu.find(rad->description.substr(0, 24)) != std::string::npos);
+                    CHECK(lu.find("Points de vie") != std::string::npos);
+                    CHECK(lu.find("Attaques") != std::string::npos);
+                    CHECK(lu.find(rad->attacks.front().name) != std::string::npos);
+                    CHECK(lu.find("Pas encore vaincu.") == std::string::npos || lu.find(aieule->name) != std::string::npos);
+                }
+                if (f.def->id == "aieule_racine") {
+                    gardienne = true;
+                    CHECK(lu.find(aieule->name) != std::string::npos);
+                    CHECK(lu.find("Pas encore vaincu.") != std::string::npos);
+                    CHECK(lu.find(aieule->attacks.front().name) != std::string::npos);
+                    CHECK(lu.find("Vaincu ") == std::string::npos);
+                }
+                v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+            }
+        }
+        CHECK(radicelle);
+        CHECK(gardienne);
+    }
+    {
+        Save s;  // beaten on an earlier visit (a save of before the bestiary: no « vues »)
+        s.taken = {kGardienne};
+        Visite v(1280, 720, &s);
+        CHECK(v.ouvrirBestiaire());
+        const std::string lu = v.lu();  // the only one known: described as the tab opens
+        CHECK(lu.find(aieule->name) != std::string::npos);
+        CHECK(lu.find("Vaincu") != std::string::npos);
+        CHECK(lu.find("Pas encore vaincu.") == std::string::npos);
+        CHECK(lu.find("Pas encore rencontré.") == std::string::npos);
+        CHECK(v.ecrit("1/1"));
+        CHECK(v.ecrit("0/8"));
+    }
+}
+
+// 6 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 6: at the keyboard, the pad and the mouse — the rows, the card pointed at; « Sac » keeps its rank; no list, no tab") {
+    {
+        Save s;
+        s.vues = {"radicelle", "akene", "phyllie"};
+        Visite v(1280, 720, &s);
+        CHECK(v.ouvrirBestiaire());
+        const std::vector<std::string> tabs = v.pause->tabs();
+        CHECK(tabs.size() >= 5);
+        CHECK(tabs[1] == "Carte");
+        CHECK(tabs[2] == kOutremondeSacTab);
+        CHECK(tabs.back() == "Réglages");
+        CHECK(tabs[tabs.size() - 2] == kOutremondeBestiaireTab);
+        const OutremondeBestiaireVue& b = v.pause->bestiaire();
+        // ↓ to the first row, → changes the card, ↓ goes to the next row, in the same column.
+        CHECK(v.descendre("best0"));
+        const int a = b.choisi;
+        CHECK(a == b.col);
+        v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+        CHECK(b.choisi == a + 1);
+        v.press(SDL_SCANCODE_LEFT, SDLK_LEFT);
+        v.press(SDL_SCANCODE_LEFT, SDLK_LEFT);  // bounded to the row
+        CHECK(b.choisi == 0);
+        CHECK(v.ui().focused("pause/best0"));
+        v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+        v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        CHECK(v.ui().focused("pause/best1"));
+        CHECK(b.choisi > 1);
+        CHECK(b.col == 1);
+        // The pad: the cross goes the same way.
+        v.bouton(SDL_GAMEPAD_BUTTON_DPAD_UP);
+        CHECK(v.ui().focused("pause/best0"));
+        CHECK(b.choisi == 1);
+        v.bouton(SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+        CHECK(b.choisi == 2);
+        // Entrée and A have nothing to do there: nothing changes, nothing closes.
+        v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
+        v.bouton(SDL_GAMEPAD_BUTTON_SOUTH);
+        CHECK(v.app.topScene() == v.pause);
+        CHECK(b.choisi == 2);
+        // The mouse: the case under it is described; the card stays when it leaves the grid.
+        Rect r0, r1;
+        CHECK(v.ui().navigableRect("pause/best0", r0));
+        CHECK(v.ui().navigableRect("pause/best1", r1));
+        v.souris({r0.x + 8.0f, r0.bottom() - 30.0f});
+        CHECK(b.choisi == 0);
+        v.souris({r1.x + 8.0f, r1.bottom() - 30.0f});
+        const int survol = b.choisi;
+        CHECK(survol > 2);
+        v.souris({b.fiche.center().x, b.fiche.center().y});
+        CHECK(b.choisi == survol);
+        v.souris({2.0f, 2.0f});
+        CHECK(b.choisi == survol);
+        // The guardian's band is a row of its own, the last of the region.
+        int rows = 0;
+        while (v.ui().navigable("pause/best" + std::to_string(rows))) ++rows;
+        CHECK(rows >= 3);
+        // Échap resumes.
+        v.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+        v.app.runFrames(3);
+        CHECK(v.app.topScene() == v.game);
+    }
+    {
+        // The creatures met since the tab was last opened show their colours there: the first of them is described; once.
+        Visite v;
+        // … a creature of the campaign beside it is not this world's: never noted here (nor in the campaign's gallery).
+        const std::set<std::string> galerie = v.g->collection.met;
+        Enemy* e = v.w().spawnEnemy(std::string("phyllie"), v.w().player().box.center() + Vec2{50.0f, -20.0f}, false, "essai");
+        Enemy* autre = v.w().spawnEnemy(std::string("glowmite"), v.w().player().box.center() + Vec2{-50.0f, -20.0f}, false, "essai2");
+        CHECK(e != nullptr);
+        CHECK(autre != nullptr);
+        v.app.runFrames(12);
+        CHECK(v.vues() == std::set<std::string>({"phyllie"}));
+        CHECK(v.g->collection.met == galerie);
+        CHECK(v.ouvrirBestiaire());
+        const OutremondeBestiaireVue& b = v.pause->bestiaire();
+        CHECK(b.neuves == std::set<std::string>({"phyllie"}));
+        CHECK(b.fiches[static_cast<size_t>(b.choisi)].def->id == "phyllie");
+        CHECK(b.depuis >= 0.0f);
+        CHECK(v.ecrit("Phyllie"));  // its name at once: nothing waits for the colours
+        // The keys reach the grid on its row: the new creature stays described, not the first of the list.
+        auto dansLaGrille = [&] { return v.ui().focused("pause/best0") || v.ui().focused("pause/best1") || v.ui().focused("pause/best2"); };
+        for (int i = 0; i < 8 && !dansLaGrille(); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);  // through the actions, then the tab
+        v.app.runFrames(2);
+        CHECK(v.ui().focused("pause/best1"));
+        CHECK(b.fiches[static_cast<size_t>(b.choisi)].def->id == "phyllie");
+        v.fermerPause();
+        CHECK(v.ouvrirBestiaire());
+        CHECK(v.pause->bestiaire().neuves.empty());
+        CHECK(v.pause->bestiaire().fiches[static_cast<size_t>(v.pause->bestiaire().choisi)].def->id == "phyllie");  // the first known
+    }
+    {
+        // Outside L'Outremonde: no list, no tab, nothing that tells of this world.
+        Visite v;
+        v.sortir();
+        std::unique_ptr<Scene> scene = makeGameScene(*v.g, "aethra_01", PlayOptions{});
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        CHECK(game != nullptr);
+        if (game) {
+            v.app.pushScene(std::move(scene));
+            v.app.runFrames(20);
+            CHECK(game->outremondeBestiaire().empty());
+            CHECK(game->outremondePrendreNeuves().empty());
+            PauseScene p(*v.g, *game);
+            for (const std::string& t : p.tabs()) CHECK(t != kOutremondeBestiaireTab);
+        }
+    }
+}
+
+// 7 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 7: the tab measured — shadows, then all known, each card; three window sizes, French and English") {
+    Save connu;
+    for (const Fiche& f : outremonde::bestiaire(content(), monde(), Save{})) connu.vues.insert(f.def->id);
+    Save battu = connu;
+    battu.taken = {kGardienne};
+    constexpr std::pair<int, int> kTailles[] = {{960, 540}, {1280, 720}, {1920, 1080}};
+    for (const auto& [w, h] : kTailles)
+        for (const char* langue : {"fr", "en"}) {
+            const std::string ou = std::string(langue) + " " + std::to_string(w) + "x" + std::to_string(h);
+            {
+                Visite v(w, h, nullptr, langue);
+                CHECK(v.ouvrirBestiaire());
+                CHECK(parcourir(v, (ou + ", ombres").c_str()) == static_cast<int>(v.pause->bestiaire().fiches.size()));
+            }
+            {
+                Visite v(w, h, &connu, langue);
+                CHECK(v.ouvrirBestiaire());
+                CHECK(parcourir(v, (ou + ", connues").c_str()) == static_cast<int>(v.pause->bestiaire().fiches.size()));
+            }
+            {
+                Visite v(w, h, &battu, langue);
+                CHECK(v.ouvrirBestiaire());
+                int dernier = 0;
+                while (v.ui().navigable("pause/best" + std::to_string(dernier + 1))) ++dernier;
+                CHECK(v.descendre("best" + std::to_string(dernier)));
+                verifierImage(v, (ou + ", vaincue").c_str());
+                CHECK(v.ecrit("Vaincu"));
+            }
+        }
+}
+
+TEST_CASE("outremonde bestiaire 7 bis: a hundred cards — the last row reached with the keys, in view; a window too low draws its chips alone") {
+    Visite v(960, 540);
+    const std::vector<Fiche> vrai = v.game->outremondeBestiaire();
+    CHECK(!vrai.empty());
+    if (vrai.empty()) return;
+    auto ecran = std::make_unique<Ecran>(*v.g);
+    Ecran* e = ecran.get();
+    for (int i = 0; i < 100; ++i) {
+        Fiche f = vrai[static_cast<size_t>(i) % vrai.size()];
+        f.region.id = "r" + std::to_string(i / 20);  // five regions of twenty
+        f.vue = i % 3 != 0;
+        e->vue.fiches.push_back(f);
+    }
+    v.app.pushScene(std::move(ecran));
+    v.app.runFrames(5);
+    int dernier = 0;
+    while (v.ui().navigable("pause/best" + std::to_string(dernier + 1))) ++dernier;
+    CHECK(dernier >= 20);
+    CHECK(v.descendre("best" + std::to_string(dernier)));
+    v.app.runFrames(3);
+    Rect r;
+    CHECK(v.ui().navigableRect("pause/best" + std::to_string(dernier), r));
+    CHECK(dedans(r, e->vue.grille, 1.0f));  // the scroll followed the focus
+    CHECK(e->vue.choisi >= 99 - 12);
+    // Back to the first row: its region's title in view with it.
+    for (int i = 0; i < 140 && !v.ui().focused("pause/best0"); ++i) v.press(SDL_SCANCODE_UP, SDLK_UP);
+    CHECK(v.ui().focused("pause/best0"));
+    v.app.runFrames(3);
+    CHECK(v.ui().navigableRect("pause/best0", r));
+    CHECK(dedans(r, e->vue.grille, 1.0f));
+    // The wheel over the grid (on its bar's lane: no case under the mouse) scrolls it; the card pointed at stays.
+    const int choisi = e->vue.choisi;
+    v.souris({e->vue.grille.right() - 3.0f, e->vue.grille.center().y});
+    CHECK(e->vue.choisi == choisi);
+    const float avant = r.y;
+    {
+        SDL_Event w{};
+        w.type = SDL_EVENT_MOUSE_WHEEL;
+        w.wheel.y = -2.0f;
+        w.wheel.mouse_x = e->vue.grille.right() - 3.0f;
+        w.wheel.mouse_y = e->vue.grille.center().y;
+        SDL_PushEvent(&w);
+        v.app.runFrames(3);
+    }
+    CHECK(v.ui().navigableRect("pause/best0", r));
+    CHECK(r.y < avant - 20.0f);
+    CHECK(e->vue.choisi == choisi);
+    // The card stays when the mouse goes over it.
+    v.souris(e->vue.fiche.center());
+    CHECK(e->vue.choisi == choisi);
+    // A tab with no room for a row: its chips alone, nothing begun (the new creatures wait for a drawing).
+    e->vue = OutremondeBestiaireVue{};
+    e->vue.fiches = vrai;
+    e->garde = e->menu.layout().content.h;
+    v.app.runFrames(3);
+    CHECK(e->vue.grille.empty());
+    CHECK(e->vue.fiche.empty());
+    CHECK(e->vue.depuis < 0.0f);
+    CHECK(!v.ui().navigable("pause/best0"));
+    e->garde = 0.0f;
+    v.app.runFrames(3);
+    CHECK(!e->vue.grille.empty());
+    CHECK(e->vue.depuis >= 0.0f);
+}

@@ -4,8 +4,10 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
@@ -13,10 +15,12 @@
 #include <vector>
 
 #include "engine/core/Application.h"
+#include "engine/core/I18n.h"
 #include "engine/rendering/Text.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Commande.h"
+#include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
 #include "tests/TestFramework.h"
@@ -208,6 +212,10 @@ TEST_CASE("outremonde écrans: the maps of every region read — each ordinary r
     const MapPicture& picture = v.game->mapPicture();
     for (int i = 0; i < 300 && !(picture.complete && picture.waited >= 5); ++i) v.app.runFrames(5);
     CHECK(picture.complete && picture.waited >= 5);  // kept
+    CHECK(!map.anyKnownOnly());
+    CHECK(!drawn("Vue sur une carte"));  // nothing known from a map yet: no such line in the legend
+    const auto seenCells = [&] { return std::count_if(map.seen.begin(), map.seen.end(), [](uint8_t c) { return c != 0; }); };
+    const auto before = seenCells();
     v.game->outremondeOrder(outremonde::Commande::utiliser(outremonde::kSac, 0).pack());
     CHECK(p.etat.cartes.size() == layout.regions.size());
     CHECK(map.seenBox() == box);
@@ -231,6 +239,39 @@ TEST_CASE("outremonde écrans: the maps of every region read — each ordinary r
     CHECK(inside > 0);
     CHECK(leaked == 0);
 
+    // The rooms she has not been to are known from the map only: under a veil on the map, with their line in the legend;
+    // the room she stands in and the ones she saw are not; a room she then enters is hers; the save keeps what she saw.
+    CHECK(map.anyKnownOnly());
+    CHECK(drawn("Vue sur une carte"));
+    CHECK(seenCells() > before);
+    const auto cellOf = [&](Vec2 at) {
+        return std::pair<int, int>{static_cast<int>(std::floor((at.x - map.bounds.x) / map.cell)), static_cast<int>(std::floor((at.y - map.bounds.y) / map.cell))};
+    };
+    // (A room of the world's edge, seen before the map was read: still hers.)
+    const auto edge = std::find_if(layout.rooms.begin(), layout.rooms.end(), [&](const outremonde::Room& r) { return r.kind != "cachee" && r.rect.x == whole.x; });
+    CHECK(edge != layout.rooms.end());
+    if (edge != layout.rooms.end()) {
+        const auto c = cellOf(edge->rect.center());
+        CHECK(map.at(c.first, c.second) && !map.knownOnly(c.first, c.second));
+    }
+    const std::vector<uint8_t> hers = map.seenOnly();
+    CHECK(std::count(hers.begin(), hers.end(), uint8_t{1}) == before);
+    CHECK(std::none_of(hers.begin(), hers.end(), [](uint8_t c) { return c > 1; }));
+    const auto away = std::find_if(layout.rooms.begin(), layout.rooms.end(), [&](const outremonde::Room& r) {
+        const auto c = cellOf(r.rect.center());
+        return r.kind != "cachee" && map.knownOnly(c.first, c.second);
+    });
+    CHECK(away != layout.rooms.end());
+    if (away != layout.rooms.end()) {
+        const auto c = cellOf(away->rect.center());
+        const_cast<ExploredMap&>(map).markKnown(away->rect);  // a map read again: nothing changes
+        CHECK(map.knownOnly(c.first, c.second));
+        const_cast<ExploredMap&>(map).mark(away->rect);       // she goes there
+        CHECK(map.at(c.first, c.second) && !map.knownOnly(c.first, c.second));
+        const_cast<ExploredMap&>(map).markKnown(away->rect);  // and it stays hers
+        CHECK(!map.knownOnly(c.first, c.second));
+    }
+
     // A portable beacon set: « Recommencer » says it goes there, and only once.
     p.etat.camp = true;
     v.dessines.clear();
@@ -238,12 +279,168 @@ TEST_CASE("outremonde écrans: the maps of every region read — each ordinary r
     CHECK(drawn("À la balise portable") && !drawn("À la dernière balise"));
 }
 
-// The shop with every ware it lists (11 at L'Épicerie, the ones not sold yet shown too for this measure), in French and
-// in English, at 1280 x 720 and 1920 x 1080: every row on the screen, no row over another, no text over another nor
-// out of the screen; ↓ reaches every ware and « Fermer ».
-TEST_CASE("outremonde écrans: the shop holds all its wares — rows and texts measured, none over another, in both languages") {
+// 99 lives, the fullest purse, a bag of 48 slots with six lent slots taken back full: the HUD in game, then the « Sac »
+// tab of the pause (its line « Armure » included), in French and in English, at 1280 x 720 and 960 x 540 — no text
+// over another, none out of the screen.
+TEST_CASE("outremonde écrans: 99 lives and a bag of 48 slots — the HUD and the « Sac » tab, no text over another, both languages, two sizes") {
+    using Texts = std::vector<std::pair<std::string, Rect>>;
     for (const char* lang : {"fr", "en"}) {
-        for (const int height : {720, 1080}) {
+        for (const int height : {720, 540}) {
+            Visite v(height * 16 / 9, height);
+            CHECK(v.game && v.game->world() && v.game->outremondePartie());
+            if (!v.game || !v.game->outremondePartie()) return;
+            v.g->settings.language = lang;
+            v.g->applySettings();
+            outremonde::Partie& p = *v.game->outremondePartie();
+            p.etat.vies = outremonde::kViesMax;
+            p.etat.bourse = outremonde::kBourseMax;
+            p.etat.capacite = outremonde::kSacMax - outremonde::kPocheCases;
+            p.bonusCases(outremonde::kPocheCases);
+            v.app.runFrames(3);
+            CHECK(p.capaciteSac() == outremonde::kSacMax);
+            for (const char* id : {"fiole", "gfiole", "bombe", "fgivre", "retour", "carte", "balise", "etoile"})
+                for (int k = 0; k < 6; ++k) {
+                    const auto free = std::find_if(p.etat.sac.cases.begin(), p.etat.sac.cases.end(), [](const outremonde::Pile& c) { return c.vide(); });
+                    if (free != p.etat.sac.cases.end()) *free = outremonde::Pile{id, 1 + k};
+                }
+            p.etat.rapide = "bombe";
+            p.bonusCases(0);  // the lent slots taken back, full: six slots « en trop »
+            v.app.runFrames(3);
+            CHECK(p.etat.sac.taille() > p.etat.sac.accueil());
+            UIContext& ui = v.g->ui;
+            const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
+            Texts texts;
+            v.app.text().setListener([&](std::string_view s, const Rect& box, const Rect&) { texts.emplace_back(std::string(s), box); });
+            auto faults = [&](const Texts& mine, const char* what) {
+                int n = 0;
+                for (size_t i = 0; i < mine.size(); ++i) {
+                    const Rect& a = mine[i].second;
+                    if (a.w <= 0.0f) continue;
+                    if (!(a.x >= -0.5f && a.y >= -0.5f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f)) {
+                        std::printf("  hors de l'écran (%s, %s, %d) : %s\n", what, lang, height, mine[i].first.c_str());
+                        ++n;
+                    }
+                    for (size_t j = i + 1; j < mine.size(); ++j) {
+                        const Rect& b = mine[j].second;
+                        if (b.w <= 0.0f || (mine[i].first == mine[j].first && std::abs(a.x - b.x) < 3.0f && std::abs(a.y - b.y) < 3.0f)) continue;  // drawn twice
+                        if (a.expanded(-1.0f).intersects(b.expanded(-1.0f))) {
+                            std::printf("  se chevauchent (%s, %s, %d) : « %s » et « %s »\n", what, lang, height, mine[i].first.c_str(), mine[j].first.c_str());
+                            ++n;
+                        }
+                    }
+                }
+                return n;
+            };
+            // The HUD in game.
+            texts.clear();
+            v.app.runFrames(1);
+            const Texts hud = texts;
+            CHECK(std::any_of(hud.begin(), hud.end(), [](const auto& t) { return t.first.find("99") != std::string::npos; }));
+            CHECK(faults(hud, "HUD") == 0);
+            // The « Sac » tab: what the pause writes (the game under it is told first, the same texts at the same places).
+            v.app.pushScene(std::make_unique<PauseScene>(*v.g, *v.game));
+            v.app.runFrames(5);
+            v.press(SDL_SCANCODE_E, SDLK_E);
+            v.press(SDL_SCANCODE_E, SDLK_E);
+            CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 2);
+            for (const char* focus : {"sac0", "sacuse"}) {
+                if (std::string(focus) == "sac0") CHECK(v.descendre("sac0"));
+                else v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);  // an object picked up: its buttons, its card
+                v.app.runFrames(2);
+                texts.clear();
+                v.app.runFrames(1);
+                Texts mine;
+                for (const auto& t : texts)
+                    if (std::none_of(hud.begin(), hud.end(), [&](const auto& h) { return h.first == t.first && std::abs(h.second.x - t.second.x) < 1.0f && std::abs(h.second.y - t.second.y) < 1.0f; }))
+                        mine.push_back(t);
+                CHECK(mine.size() >= 10);
+                CHECK(faults(mine, focus) == 0);
+            }
+            v.app.text().setListener(nullptr);
+        }
+    }
+}
+
+// A portable balise for real, in the game's own loop: set at the stall of the Seuil, a life lost brings Nova back there —
+// once; the life lost after that one brings her back to the last balise.
+TEST_CASE("outremonde écrans: a portable balise — a life lost brings her back where it was set, once; the next one to the last balise") {
+    Visite v;
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    if (!v.game || !v.game->world() || !v.game->outremondePartie()) return;
+    auto scene = [&] { return dynamic_cast<GameScene*>(v.app.topScene()); };
+    const auto& objects = v.game->world()->level().objects;
+    const auto stall = std::find_if(objects.begin(), objects.end(), [](const LevelObject& o) { return o.type == outremonde::kMarchand; });
+    CHECK(stall != objects.end());
+    if (stall == objects.end()) return;
+    const Vec2 home = v.game->world()->player().feet();  // where a visit starts: the Seuil's balise
+    const Vec2 place{stall->rect.center().x, stall->rect.bottom()};
+    CHECK(std::abs(place.x - home.x) > 96.0f);
+    v.game->world()->startAt(place);
+    for (int i = 0; i < 40 && !v.game->world()->player().grounded(); ++i) v.app.runFrames(3);
+    CHECK(v.game->world()->player().grounded());
+    outremonde::Partie& p = *v.game->outremondePartie();
+    CHECK(p.etat.sac.ajouter(p.catalogue(), "balise", 1) == 0);
+    v.game->outremondeOrder(outremonde::Commande::utiliser(outremonde::kSac, 0).pack());
+    CHECK(p.etat.camp);
+    CHECK(p.etat.sac.compte("balise") == 0);
+    const Vec2 camp{p.etat.campX, p.etat.campY};
+    CHECK(std::abs(camp.x - place.x) < 24.0f);
+    const int lives = p.etat.vies;
+    CHECK(lives >= 3);
+    // She walks away, and falls: `expected` lives, the visit made again.
+    auto lose = [&](int expected) {
+        GameScene* g = scene();
+        if (!g || !g->world()) return false;
+        g->world()->startAt(home);
+        v.app.runFrames(10);
+        g->world()->player().kill(*g->world());
+        for (int i = 0; i < 120; ++i) {
+            v.app.runFrames(10);
+            GameScene* now = scene();
+            if (now && now->world() && now->outremondePartie() && now->outremondePartie()->etat.vies == expected && now->world()->player().alive() &&
+                !now->outremondeLeaving())
+                break;
+        }
+        v.app.runFrames(40);
+        GameScene* now = scene();
+        return now && now->world() && now->outremondePartie() && now->outremondePartie()->etat.vies == expected && now->world()->player().alive();
+    };
+    CHECK(lose(lives - 1));
+    if (GameScene* g = scene(); g && g->world() && g->outremondePartie()) {
+        const Vec2 at = g->world()->player().feet();
+        CHECK(std::abs(at.x - camp.x) < 24.0f);
+        CHECK(std::abs(at.y - camp.y) < 48.0f);
+        CHECK(!g->outremondePartie()->etat.camp);  // used up
+        CHECK(!outremonde::Etat::fromJson(outremonde::Save::load().objets, 0).camp);
+    }
+    CHECK(lose(lives - 2));
+    if (GameScene* g = scene(); g && g->world()) {
+        const Vec2 at = g->world()->player().feet();
+        CHECK(std::abs(at.x - camp.x) > 48.0f);  // not there again
+        CHECK(std::abs(at.x - home.x) < 48.0f);  // the last balise
+    }
+}
+
+// The shop: as sold (one column, at 960 x 540, 1280 x 720 and 1920 x 1080), then filled by the test until two columns
+// are needed, then until rows of one line are (960 x 540 and 1280 x 720), in French and in English: every row on the
+// screen, no row over another, no text over another nor out of the screen; the keyboard reaches every ware and « Fermer ».
+TEST_CASE("outremonde écrans: the shop holds all its wares — one column, two, then short rows; none over another, in both languages") {
+    // The shop as sold (one column), then filled until two columns are needed (16 wares), then until two columns of
+    // whole rows are not enough (24 wares: rows of one line). The catalogue is the game's: given back as it was.
+    struct Fill {
+        std::vector<std::string>& articles;
+        std::vector<std::string> kept;
+        explicit Fill(std::vector<std::string>& a) : articles(a), kept(a) {}
+        ~Fill() { articles = kept; }
+    };
+    struct Cas {
+        int height, wares;  // wares 0: the shop as it is
+    };
+    const Cas cas[] = {{540, 0}, {720, 0}, {1080, 0}, {540, 16}, {720, 16}, {540, 24}, {720, 24}};
+    for (const char* lang : {"fr", "en"}) {
+        std::map<int, float> wholeRow;  // by height of window
+        for (const Cas& c : cas) {
+            const int height = c.height;
             Visite v(height * 16 / 9, height);
             CHECK(v.game && v.game->world() && v.game->outremondePartie());
             if (!v.game || !v.game->outremondePartie()) return;
@@ -252,21 +449,47 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — rows and texts m
             outremonde::Partie& p = *v.game->outremondePartie();
             p.etat.bourse = outremonde::kBourseMax;
             const outremonde::Boutique& shop = p.catalogue().boutiques()[0];
+            Fill fill(const_cast<std::vector<std::string>&>(shop.articles));
             CHECK(shop.articles.size() >= 11);
-            int sold = 0;
-            for (const std::string& a : shop.articles) {
-                const outremonde::Objet* o = p.catalogue().objet(a);
-                CHECK(o != nullptr);
-                if (o && o->pret && o->prix > 0) ++sold;
+            auto soldOf = [&] {
+                int n = 0;
+                for (const std::string& a : shop.articles)
+                    if (const outremonde::Objet* o = p.catalogue().objet(a); o && o->pret && o->prix > 0) ++n;
+                return n;
+            };
+            const int natural = soldOf();
+            CHECK(natural >= 9);
+            for (size_t k = 0; c.wares > 0 && soldOf() < c.wares && k < 200; ++k) {
+                const std::string again = fill.kept[k % fill.kept.size()];
+                if (const outremonde::Objet* o = p.catalogue().objet(again); o && o->pret && o->prix > 0) fill.articles.push_back(again);
+            }
+            const int sold = soldOf();
+            if (c.wares > 0) CHECK(sold == c.wares);
+            for (const std::string& a : fill.kept) {
+                CHECK(p.catalogue().objet(a) != nullptr);
                 p.etat.sac.ajouter(p.catalogue(), a, 99);  // « ×n » at its widest beside each
             }
-            CHECK(sold >= 9);
             std::vector<std::pair<std::string, Rect>> texts;
             v.app.text().setListener([&](std::string_view s, const Rect& box, const Rect&) { texts.emplace_back(std::string(s), box); });
             v.app.pushScene(makeOutremondeBoutique(*v.g, *v.game, 0));
-            v.app.runFrames(20);
+            v.app.runFrames(8);  // its opening (0.2 s at 30 images a second), no more: the world is drawn again under it
             texts.clear();
             v.app.runFrames(1);
+            // The game waits under the shop, dimmed and covered by its panel: what it writes (its HUD, a room's name)
+            // is told first, before the shop's own purse (the first thing the shop writes) — not the shop's texts.
+            {
+                const std::string purse = i18n::tr(outremonde::nombre(p.etat.bourse));  // as written in this language (« 999,999 »)
+                size_t last = texts.size();
+                for (size_t i = 0; i < texts.size(); ++i)
+                    if (texts[i].first == purse) last = i;
+                if (last >= texts.size()) {
+                    std::printf("  bourse « %s » absente (%s, %d, %d), %zu textes :", purse.c_str(), lang, height, c.wares, texts.size());
+                    for (const auto& t : texts) std::printf(" [%s]", t.first.c_str());
+                    std::printf("\n");
+                }
+                CHECK(last < texts.size());
+                if (last < texts.size()) texts.erase(texts.begin(), texts.begin() + static_cast<std::ptrdiff_t>(last));
+            }
             UIContext& ui = v.g->ui;
             const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
             std::vector<Rect> rows;
@@ -274,6 +497,20 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — rows and texts m
                 Rect r;
                 CHECK(ui.navigableRect("omshop/a" + std::to_string(i), r));
                 rows.push_back(r);
+            }
+            // The layout each case is there for is the one drawn.
+            std::set<int> columns;
+            for (const Rect& r : rows) columns.insert(static_cast<int>(std::lround(r.x)));
+            if (columns.size() != (c.wares == 0 ? 1u : 2u)) std::printf("  colonnes (%s, %d, %d) : %zu\n", lang, height, c.wares, columns.size());
+            CHECK(columns.size() == (c.wares == 0 ? 1u : 2u));
+            // Short rows (the name alone) when two columns of whole rows do not fit: lower than the whole rows of the
+            // case before, at the same size of window.
+            if (!rows.empty() && c.wares == 16) wholeRow[height] = rows.front().h;
+            if (!rows.empty() && c.wares == 24) {
+                CHECK(wholeRow.contains(height));
+                if (wholeRow.contains(height) && !(rows.front().h < wholeRow[height] - 1.0f))
+                    std::printf("  lignes (%s, %d) : %.1f, entières %.1f\n", lang, height, rows.front().h, wholeRow[height]);
+                if (wholeRow.contains(height)) CHECK(rows.front().h < wholeRow[height] - 1.0f);
             }
             Rect close;
             CHECK(ui.navigableRect("omshop/close", close));
@@ -285,34 +522,47 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — rows and texts m
             // The texts of the shop (the game behind is dimmed: its HUD texts are told too, above the panel).
             const float top = rows.empty() ? 0.0f : rows.front().y;
             std::vector<std::pair<std::string, Rect>> mine;
-            // The game is drawn first, the shop over it: the shop's rows begin at the first text inside its first row (a
-            // HUD text of the game, hidden under the panel, may stand at the height of a row once the shop is tall).
-            size_t first = 0;
-            while (!rows.empty() && first < texts.size() && !rows.front().expanded(1.0f).containsRect(texts[first].second)) ++first;
-            for (size_t i = first; i < texts.size(); ++i)
-                if (texts[i].second.y >= top - 1.0f && texts[i].second.w > 0.0f) mine.push_back(texts[i]);
-            CHECK(mine.size() >= static_cast<size_t>(2 * sold));
+            for (const auto& t : texts)
+                if (t.second.y >= top - 1.0f && t.second.w > 0.0f) mine.push_back(t);
+            CHECK(mine.size() >= static_cast<size_t>((c.wares == 24 ? 1 : 2) * sold));
             for (size_t i = 0; i < mine.size(); ++i) {
                 const Rect& a = mine[i].second;
                 if (!(a.x >= -0.5f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f))
-                    std::printf("  hors de l'écran (%s, %d) : %s\n", lang, height, mine[i].first.c_str());
+                    std::printf("  hors de l'écran (%s, %d, %d) : %s\n", lang, height, c.wares, mine[i].first.c_str());
                 CHECK(a.x >= -0.5f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f);
                 for (size_t j = i + 1; j < mine.size(); ++j) {
                     const bool over = a.expanded(-1.0f).intersects(mine[j].second.expanded(-1.0f));
-                    if (over) std::printf("  se chevauchent (%s, %d) : « %s » et « %s »\n", lang, height, mine[i].first.c_str(), mine[j].first.c_str());
+                    if (over) std::printf("  se chevauchent (%s, %d, %d) : « %s » et « %s »\n", lang, height, c.wares, mine[i].first.c_str(), mine[j].first.c_str());
                     CHECK(!over);
                 }
             }
-            // The keyboard: ↓ goes through every ware, then « Fermer ».
-            std::set<std::string> reached;
-            for (int i = 0; i < 3 * sold + 6; ++i) {
-                for (int k = 0; k < sold; ++k)
-                    if (ui.focused("omshop/a" + std::to_string(k))) reached.insert("a" + std::to_string(k));
-                if (ui.focused("omshop/close")) reached.insert("close");
-                v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+            // The keyboard, once for each layout (French, the smallest window): ↓ down the first column to « Fermer »,
+            // back up, → to the second column, ↓ again — every ware is reached.
+            if (std::string(lang) == "fr" && height == 540) {
+                std::set<std::string> reached;
+                auto sweep = [&](SDL_Scancode sc, SDL_Keycode key, int times) {
+                    for (int i = 0; i <= times; ++i) {
+                        for (int k = 0; k < sold; ++k)
+                            if (ui.focused("omshop/a" + std::to_string(k))) reached.insert("a" + std::to_string(k));
+                        if (ui.focused("omshop/close")) reached.insert("close");
+                        if (i < times) v.press(sc, key);
+                    }
+                };
+                const int column = (sold + static_cast<int>(columns.size()) - 1) / std::max<int>(1, static_cast<int>(columns.size()));
+                sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, column + 1);
+                if (columns.size() > 1) {
+                    sweep(SDL_SCANCODE_UP, SDLK_UP, column + 1);
+                    sweep(SDL_SCANCODE_RIGHT, SDLK_RIGHT, 1);
+                    sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, column + 1);
+                }
+                if (reached.size() != static_cast<size_t>(sold) + 1) std::printf("  clavier (%s, %d, %d) : %zu sur %d\n", lang, height, c.wares, reached.size(), sold + 1);
+                CHECK(reached.size() == static_cast<size_t>(sold) + 1);
             }
-            CHECK(reached.size() == static_cast<size_t>(sold) + 1);
             v.app.text().setListener(nullptr);
+            while (v.app.topScene() != v.game) {
+                v.app.popScene();
+                v.app.runFrames(2);
+            }
         }
     }
 }

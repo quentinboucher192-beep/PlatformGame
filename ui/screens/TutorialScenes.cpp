@@ -8,6 +8,7 @@
 #include "engine/core/Log.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
+#include "game/outremonde/Outremonde.h"
 #include "game/powers/PowerKeys.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/MenuBackground.h"
@@ -150,8 +151,9 @@ float tutorialKeyRowWidth(UIContext& ui, const tutorial::KeyRow& row, const Powe
     }
     for (size_t i = 0; i < row.actions.size(); ++i) {
         if (i > 0) {
-            const float sw = ui.text().measure("/", FontFace::Body, labelPx).x;
-            if (draw) ui.label("/", {x + ui.s(6), at.y}, labelPx / ui.scale(), kInkDim, Align::Left, FontFace::Body, VAlign::Middle);
+            const char* sep = row.ensemble ? "+" : "/";  // pressed together, or either one
+            const float sw = ui.text().measure(sep, FontFace::Body, labelPx).x;
+            if (draw) ui.label(sep, {x + ui.s(6), at.y}, labelPx / ui.scale(), kInkDim, Align::Left, FontFace::Body, VAlign::Middle);
             x += sw + ui.s(12);
         }
         x += draw ? Glyphs::drawAction(ui, row.actions[i], {x, at.y}, glyphH) : Glyphs::measureAction(ui, row.actions[i], glyphH);
@@ -261,7 +263,7 @@ public:
         g_.uiSound("ui_confirm", 0.5f);
         ResourceManager& res = g_.app.resources();
         nova_.load(res, "animations/nova.json", "idle");
-        other_.load(res, kOtherSprite(), "idle");
+        if (const char* other = kOtherSprite(); *other) other_.load(res, other, "idle");
         shard_.load(res, "animations/shard.json", "spin");
         g_.ui.setFocus("tcard/ok");
     }
@@ -283,6 +285,8 @@ private:
             case tutorial::Preview::Attack: return "animations/gloop.json";
             case tutorial::Preview::Lantern: return "animations/checkpoint.json";
             case tutorial::Preview::Boss: return "animations/mycelia.json";
+            case tutorial::Preview::Bourse: return "animations/outremonde_epicerie.json";
+            case tutorial::Preview::Annonce: return "animations/marcotte.json";
             default: return "";
         }
     }
@@ -293,6 +297,19 @@ private:
         g_.app.popScene();
     }
     void drawPreview(const Rect& P);
+    /// A frame of a generated sheet, `h` pixels tall, centred on `c`, at `time` of its clip (`once`: it stays on its last).
+    void drawSheet(const char* anim, const char* clip, Vec2 c, float h, float time = 0.0f, bool once = false) {
+        std::shared_ptr<Texture> tex;
+        Rect src;
+        if (once) {
+            const AnimationSetPtr set = g_tutorialRes ? g_tutorialRes->animation(anim) : nullptr;
+            const AnimationClip* cl = set ? set->clip(clip) : nullptr;
+            time = cl ? std::clamp(time, 0.0f, std::max(0.0f, cl->totalDuration() - 0.001f)) : 0.0f;
+        }
+        if (h <= 0.0f || !sheetFrame(anim, clip, false, tex, src, time) || src.h <= 0.0f) return;
+        const float w = src.w * h / src.h;
+        g_.ui.r().drawTexture(*tex, &src, {c.x - w * 0.5f, c.y - h * 0.5f, w, h}, Color::white(), BlendMode::Alpha);
+    }
 
     GameServices& g_;
     GameScene& game_;
@@ -312,7 +329,7 @@ void TutorialCardScene::drawPreview(const Rect& P) {
     const float groundH = P.h * 0.18f, gy = P.bottom() - groundH;
     const auto pv = card_->preview;
     if (pv == tutorial::Preview::Bubble) r.fillRect({P.x, gy + groundH * 0.3f, P.w, groundH}, Color{154, 215, 255, 255});
-    else {
+    else if (pv != tutorial::Preview::Sac) {  // the bag is no place
         r.fillRect({P.x, gy, P.w, groundH}, kGrass);
         r.fillRect({P.x, gy, P.w, std::max(2.0f, groundH * 0.18f)}, Color{168, 240, 168, 255});
     }
@@ -423,6 +440,82 @@ void TutorialCardScene::drawPreview(const Rect& P) {
             const float h = jp > 0.0f && jp < 1.0f ? std::sin(jp * kPi) * P.h * 0.4f : 0.0f;
             nova_.play(h > 0.0f ? (jp < 0.5f ? "jump" : "fall") : "idle");
             nova_.draw(r, {P.x + P.w * 0.26f, gy - h}, k);
+            break;
+        }
+        case tutorial::Preview::Salles: {
+            // Three rooms side by side: each one lights up as Nova enters it.
+            const float f = std::fmod(t / 3.6f, 1.0f);
+            const float x = P.x + P.w * (0.06f + 0.88f * f);
+            const float rw = P.w * 0.28f, rh = P.h * 0.52f;
+            for (int i = 0; i < 3; ++i) {
+                const Rect room{P.x + P.w * (0.04f + 0.32f * static_cast<float>(i)), gy - rh, rw, rh};
+                const bool lit = x >= room.x;
+                r.fillRoundedRect(room, ui.s(6), lit ? Color{143, 232, 160, 110} : Color{30, 24, 60, 150});
+                r.drawRoundedRect(room, ui.s(6), lit ? kMint : Color{150, 130, 200, 255}, std::max(1.5f, ui.s(2)));
+            }
+            nova_.play("run");
+            nova_.draw(r, {x, gy}, k);
+            break;
+        }
+        case tutorial::Preview::Bourse: {
+            // Shards picked up on the way, then Lumen greets at her stall.
+            const float f = std::fmod(t / 3.6f, 1.0f);
+            const float nx = P.x + P.w * (0.06f + 0.5f * std::min(1.0f, f / 0.6f));
+            for (int i = 0; i < 3; ++i) {
+                const float sx = P.x + P.w * (0.18f + 0.13f * static_cast<float>(i));
+                if (nx < sx) shard_.draw(r, {sx, gy - P.h * 0.3f + ui.s(4) * std::sin(t * 2 + static_cast<float>(i))}, k * 1.4f);
+            }
+            other_.play(f > 0.6f ? "salut" : "idle");
+            other_.draw(r, {P.x + P.w * 0.8f, gy}, k * 0.7f);
+            nova_.play(f < 0.6f ? "run" : "idle");
+            nova_.draw(r, {nx, gy}, k);
+            break;
+        }
+        case tutorial::Preview::Coffre: {
+            // The bronze key comes down to its wooden chest, which opens.
+            const float cyc = std::fmod(t, 3.4f);
+            const float ch = P.h * 0.44f;
+            const Vec2 chest{P.x + P.w * 0.6f, gy - ch * 0.5f};
+            const char* sheet = "animations/outremonde_coffre.json";
+            if (cyc < 1.2f) {
+                const float u = applyEase(Ease::OutCubic, cyc / 1.2f);
+                const Vec2 from{P.x + P.w * 0.22f, P.y + P.h * 0.26f};
+                drawSheet(sheet, "bois_ferme", chest, ch);
+                drawSheet("animations/outremonde_objets.json", "clebronze", from + (chest - from) * u, P.h * 0.32f, t);
+            } else {
+                r.drawGlow({chest.x, chest.y - ch * 0.3f}, ch * 0.9f, kGold.withAlphaF(0.45f));
+                drawSheet(sheet, "bois_ouvre", chest, ch, cyc - 1.2f, true);
+            }
+            break;
+        }
+        case tutorial::Preview::Sac: {
+            // Four slots of the bag: the frost vial goes to the quick one (the gold ring).
+            const float side = P.h * 0.38f, gap = side * 0.18f;
+            const float x0 = P.center().x - (4.0f * side + 3.0f * gap) * 0.5f, y0 = P.center().y - side * 0.5f;
+            auto slot = [&](int i) { return Rect{x0 + static_cast<float>(i) * (side + gap), y0, side, side}; };
+            for (int i = 0; i < 4; ++i) {
+                r.fillRoundedRect(slot(i), ui.s(6), Color{30, 24, 60, 170});
+                r.drawRoundedRect(slot(i), ui.s(6), i == 3 ? kGold : Color{150, 130, 200, 255}, std::max(1.5f, ui.s(i == 3 ? 3.0f : 2.0f)));
+            }
+            const float cyc = std::fmod(t, 3.0f);
+            const float u = applyEase(Ease::OutCubic, std::clamp((cyc - 0.7f) / 0.9f, 0.0f, 1.0f));
+            drawSheet("animations/outremonde_objets.json", "fiole", slot(1).center(), side * 0.8f, t);
+            if (u >= 1.0f) r.drawGlow(slot(3).center(), side * 0.8f, kGold.withAlphaF(0.4f));
+            drawSheet("animations/outremonde_objets.json", "fgivre", slot(0).center() + (slot(3).center() - slot(0).center()) * u, side * 0.8f, t);
+            break;
+        }
+        case tutorial::Preview::Annonce: {
+            // The Marcotte's heart swells and whitens, then it strikes: Nova jumps at that moment.
+            const float cyc = std::fmod(t, 2.6f);
+            const bool warn = cyc > 1.0f && cyc < 1.9f, strike = cyc >= 1.9f && cyc < 2.3f;
+            other_.play(warn ? "telegraph" : strike ? "attack" : "idle");
+            const Vec2 feet{P.x + P.w * 0.7f, gy};
+            if (warn) r.drawGlow({feet.x, feet.y - P.h * 0.16f}, P.h * (0.24f + 0.06f * std::sin(t * 12.0f)), Color{255, 255, 255, 150});
+            other_.draw(r, feet, k * 1.3f, true);
+            const float jp = std::clamp((cyc - 1.6f) / 0.7f, 0.0f, 1.0f);
+            const float h = jp > 0.0f && jp < 1.0f ? std::sin(jp * kPi) * P.h * 0.4f : 0.0f;
+            nova_.play(h > 0.0f ? (jp < 0.5f ? "jump" : "fall") : "idle");
+            nova_.draw(r, {P.x + P.w * 0.28f, gy - h}, k);
             break;
         }
     }
@@ -583,7 +676,9 @@ TutorialEndLayout layoutTutorialEnd(UIContext& ui, bool replay) {
     return L;
 }
 
-TutorialWelcomeLayout layoutTutorialWelcome(UIContext& ui, bool confirm) {
+Accueil accueilOutremonde() { return outremonde::Save::load().visited.empty() ? Accueil::Outremonde : Accueil::OutremondeReprise; }
+
+TutorialWelcomeLayout layoutTutorialWelcome(UIContext& ui, bool confirm, Accueil a) {
     TutorialWelcomeLayout L;
     const float W = ui.screenW(), H = ui.screenH();
     const float pad = ui.s(44), panelW = std::min(W - ui.s(60), ui.s(1000)), inner = panelW - 2 * pad;
@@ -595,6 +690,13 @@ TutorialWelcomeLayout layoutTutorialWelcome(UIContext& ui, bool confirm) {
                        "pour découvrir le jeu. Rien n'y est compté, et il ne se joue qu'une fois.";
     L.startText = confirm ? "Non, je le fais" : "Commencer le didacticiel";
     L.skipText = confirm ? "Oui, passer" : "Passer le didacticiel";
+    if (a != Accueil::Envol) {  // the Outremonde's: nothing to confirm, its second button is no farewell
+        L.title = "L'Outremonde s'ouvre";
+        L.text = "Derrière le portail, les règles changent : des vies, un sac, des coffres, et aucune ligne d'arrivée. Je te propose de les "
+                 "essayer d'abord, en quatre minutes environ. Rien n'y touche à ta partie, et tu pourras le refaire depuis la pause.";
+        L.startText = "Commencer le didacticiel";
+        L.skipText = a == Accueil::OutremondeReprise ? "Reprendre ma partie" : "Aller au Seuil";
+    }
     const float room = inner - bip - ui.s(24);
     L.titlePx = ui.s(ui.fitFont(L.title, FontFace::Title, std::max(48.0f, 19.0f / ui.scale()), room, 0.5f));
     L.textPx = px(ui, 23, 13.0f);
@@ -718,10 +820,15 @@ private:
 
 class TutorialWelcomeScene : public Scene {
 public:
-    explicit TutorialWelcomeScene(GameServices& g) : g_(g) {}
+    explicit TutorialWelcomeScene(GameServices& g, bool outremonde = false) : g_(g), outremonde_(outremonde) {}
     void onEnter() override {
         bg_.init(g_);
-        g_.playMusic("music/menu_theme.ogg");
+        if (outremonde_) {
+            // A player who already has a game there is offered the trial once too: « Reprendre ma partie » in one press.
+            accueil_ = accueilOutremonde();
+        } else {
+            g_.playMusic("music/menu_theme.ogg");
+        }
         g_.ui.setFocus("twel/start");
     }
     void update(float dt) override {
@@ -733,7 +840,7 @@ public:
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
         bg_.render(g_, 0.45f);
         Renderer& r = ui.r();
-        const TutorialWelcomeLayout L = layoutTutorialWelcome(ui, confirm_);
+        const TutorialWelcomeLayout L = layoutTutorialWelcome(ui, confirm_, accueil_);
         r.fillRoundedRect(L.panel.expanded(ui.s(4)), ui.s(34), confirm_ ? kGold : kPink);
         r.fillRoundedRect(L.panel, ui.s(30), kCream);
         drawBip(r, L.bip.center(), L.bip.w * 0.72f, t_);
@@ -751,7 +858,15 @@ public:
         const bool pa = softButton(ui, "start", ra, a, btnPx, true, ready);
         const bool pb = softButton(ui, "skip", rb, b, btnPx, false, ready, confirm_);
         ui.popId();
-        if (!leaving_ && ready) {
+        if (!leaving_ && ready && outremonde_) {
+            if (pa) startOutremonde();
+            else if (pb) toSeuil();
+            else if (ui.backPressed()) {  // nothing is decided: the welcome will come back
+                leaving_ = true;
+                g_.uiSound("ui_back", 0.5f);
+                g_.app.switchScene(makePlanetMap(g_), 0.4f);
+            }
+        } else if (!leaving_ && ready) {
             if (pa && !confirm_) {
                 start();
             } else if (pa && confirm_) {
@@ -790,7 +905,23 @@ private:
         g_.app.switchScene(makeMainMenu(g_), 0.5f);
     }
 
+    void startOutremonde() {
+        leaving_ = true;
+        g_.uiSound("ui_confirm", 0.6f);
+        if (auto run = makeOutremondeEssai(g_)) g_.app.switchScene(std::move(run), 0.6f);
+        else toSeuil();  // unreadable: never in the way of the Outremonde
+    }
+    void toSeuil() {
+        leaving_ = true;
+        g_.progression.outremondeTutorial = Progression::furthestTutorial(g_.progression.outremondeTutorial, "skipped");
+        g_.progression.save();
+        g_.uiSound("ui_confirm", 0.6f);
+        g_.app.switchScene(makeSeuil(g_), 0.5f);
+    }
+
     GameServices& g_;
+    bool outremonde_ = false;
+    Accueil accueil_ = Accueil::Envol;
     MenuBackground bg_;
     float t_ = 0.0f;
     bool confirm_ = false;
@@ -801,7 +932,7 @@ private:
 
 std::unique_ptr<Scene> makeTutorialEnd(GameServices& g, bool replay) { return std::make_unique<TutorialEndScene>(g, replay); }
 
-std::unique_ptr<Scene> makeTutorialWelcome(GameServices& g) { return std::make_unique<TutorialWelcomeScene>(g); }
+std::unique_ptr<Scene> makeTutorialWelcome(GameServices& g, bool outremonde) { return std::make_unique<TutorialWelcomeScene>(g, outremonde); }
 
 std::unique_ptr<Scene> makeTutorialRun(GameServices& g) {
     std::string error;

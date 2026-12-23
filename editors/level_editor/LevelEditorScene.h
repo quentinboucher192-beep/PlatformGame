@@ -76,7 +76,20 @@ private:
     // ---- document
     /// Reads the level into the shown tab (false, nothing changed, when it cannot be read).
     bool openLevel(const std::string& id);
-    void newLevel(const std::string& id, const std::string& name);
+    /// false (nothing changed, `newError_` or a message says why): the id typed is taken, or eight tabs are open.
+    bool newLevel(const std::string& id, const std::string& name);
+    /// `base`, or « base_2 »… : the id of no level and of no open tab (`number`: 1, 2…).
+    std::string freeLevelId(const std::string& base, int* number = nullptr, int closingDoc = -1, bool skipAutosave = false) const;
+    /// The empty level of an editor opened without one (written only once saved), under a free id.
+    void newUntitled(int closingDoc = -1);  // closingDoc: a tab being closed, whose id is free again
+    /// Keyboard and gamepad: the library's chosen item placed at the centre of the view (at its default size), selected.
+    void placeAtViewCentre();
+    // Entrée or the gamepad's A, on a row of the library: the object is placed at once. Not Espace (it pans the view,
+    // and a row clicked earlier keeps the focus), not a click (the next click in the view places it).
+    bool placeKeyPressed() const;
+    /// The object `hit` added to the link being chosen (`pickTarget_`) of the selected object; the choice ends.
+    bool linkPicked(const std::string& hit);
+    bool keyUsed_ = false;  // this frame's Échap / B was the view's (a choice given up): no shortcut reads it again
     void loadDocument(const LevelData& level, bool builtinSource);
     bool save();
     void autosave();
@@ -286,6 +299,27 @@ public:
     Vec2 screenOfForTest(Vec2 world) const { return cam_.view(viewport_).toScreen(world); }
     void trashForTest(const std::string& id) { trashLevel(id); }
     void restoreForTest(const std::string& file) { restoreFromTrash(file); }
+    /// Tests (first use): the new-level dialog's « Créer » with that id and name; its error; the library's item chosen
+    /// then placed as Entrée / A on its row does; the library's search.
+    bool createForTest(const std::string& id, const std::string& name) { return newLevel(id, name); }
+    const std::string& newErrorForTest() const { return newError_; }
+    bool newDialogOpen() const { return modal_ == Modal::New; }
+    void placeForTest(const std::string& type);
+    void searchLibraryForTest(const std::string& text, int category) {
+        librarySearch_ = text;
+        libraryCategory_ = category;
+    }
+    /// The keys of the library's rows listed by the last frame (« p:<type>:<label> », « e:<enemy> », « d:<decor> »).
+    const std::vector<std::string>& libraryRowsForTest() const { return libraryRows_; }
+    Vec2 viewCentreForTest() const { return cam_.center; }
+    void pickForTest(const std::string& key) { pickTarget_ = key; }
+    bool pickingForTest() const { return !pickTarget_.empty(); }
+    bool menuOpenForTest() const { return shell_.menuBar.isOpen(); }
+    size_t historySizeForTest() const { return history_.size(); }
+    bool placingForTest() const { return tool_ == Tool::Place; }
+    void closeNowForTest(int index) { closeDocNow(index); }
+    void novaForTest() { placeNova_ = true; }
+    Rect viewportForTest() const { return viewport_; }
 
 public:
     /// Tests: the objects removed when the level was opened (empty: none), and that notice open.
@@ -475,6 +509,7 @@ private:
     int resizeHandle_ = -1;
     std::map<int, TexturePtr> libIcons_;  // 2.189: palette entry → its picture drawn by the game (null: none could be)
     std::set<int> libIconsWanted_;
+    std::set<std::string> dragSelection_;  // what was selected before an Alt+drag copied it
     bool dragCopied_ = false;  // 2.189: Alt+drag: the selection was copied at the first step, the copies move
     std::vector<std::pair<Vec2, Vec2>> guides_;  // 2.189: the alignment guides of the move (world segments)
     bool handleHover_ = false;  // 2.188: the mouse over an orange handle of the selection (the bar's hint)
@@ -493,6 +528,7 @@ private:
     std::set<std::string> explorerOpen_;  // expanded layers ("type:<type>" when grouped by type)
     int explorerGroup_ = 0;               // 0 by layer, 1 by type
     std::set<std::string> favorites_;     // library items marked as favorites (editor/favorites.json)
+    std::vector<std::string> libraryRows_;  // tests: the items listed by the last frame
     std::string revealedItem_;            // the library item whose folder was opened when it was chosen (ui/widgets/FolderList.h)
     std::unique_ptr<LiveSession> live_;
     std::string liveProject_, liveRole_;
@@ -537,7 +573,8 @@ private:
     int selectedEvent_ = 0;
     int cinematicTab_ = 0;
     int selectedStep_ = 0;
-    std::string newId_, newName_;
+    std::string newId_, newName_, newError_;
+    bool newFocus_ = false;  // the dialog just opened: its name field is typed in at once
     std::string message_;
     bool messageError_ = false;
     float messageTimer_ = 0.0f;
