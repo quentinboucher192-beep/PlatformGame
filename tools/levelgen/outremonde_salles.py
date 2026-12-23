@@ -18,7 +18,8 @@ from levelkit import ROOT, T
 with open(os.path.join(ROOT, "docs", "media", "outremonde_salles.json"), encoding="utf-8") as f:
     CATALOGUE = json.load(f)
 FICHES = {t["id"]: t for t in CATALOGUE["types"]}
-REGIONS = {"racines": "Les Racines suspendues"}  # la région du générateur : son nom au catalogue
+REGIONS = {"racines": "Les Racines suspendues",  # les régions du générateur : leur nom au catalogue
+           "conduits": "Les Conduits"}         # pas encore bâtie : ses types sont inscrits, aucune salle ne les tire
 REGIONS = {r: next(c for c in CATALOGUE["regions"] if c["nom"] == nom) for r, nom in REGIONS.items()}
 PREVUS = {r: set(c["types_courants"] + c["types_rares"]) for r, c in REGIONS.items()}
 FREQUENCE = {"courant": 30, "régulier": 20, "rare": 10, "unique": 0}  # le poids au tirage, et le plus de salles par région
@@ -2973,3 +2974,183 @@ def pas_mesure(K, R, v):
     K.preuve(R, "la traversée, du quai au trésor", depart, quai)
     for p in K.passages(R):
         K.preuve(R, "le quai depuis " + p, p, depart)
+
+
+# --------------------------------------------------------------------------------------------------
+# LES CONDUITS (région pas encore bâtie). Les variantes écrites ci-dessous portent la livraison ETEINT : aucune salle ne
+# les tire avant que la livraison des Conduits y mette son numéro. Prouvées dans un monde d'essai seulement.
+ETEINT = 999
+
+
+# --------------------------------------------------------------------------------------------------
+# Le dédale des tuyaux : quatre compartiments fermés, deux étages contre un mur, reliés par des tuyaux et par rien d'autre.
+# Dehors (0) et les compartiments (1 à 4) sont les nœuds d'un graphe, chaque paire de tuyaux un lien, à double sens :
+# le tuyau par lequel on arrive ramène toujours d'où l'on vient.
+_DEDALE_TUYAUX_METAL = "ancient_metal"   # le tuyau de fond dessiné ; la région y mettra son matériau
+
+
+def _dedale_tuyaux_salle(K, R, dehors=2):
+    """Le bloc bâti, sans tuyau : rend E, avec E.cols, E.x, E.s (comme _mur_qui_ment_bloc), E.sol[n] la ligne du sol du
+    nœud n, E.places[n] les colonnes (depuis le mur) où poser ses tuyaux, de celle du milieu aux autres pour le dehors."""
+    L, F = K.L, R.F
+    larg = 22 + 3 * dehors + 3
+    cols, x, s = _mur_qui_ment_bloc(K, R, larg, 14)
+    E = collections.namedtuple("Dedale", "cols x s sol places larg")(cols, x, s, {0: F, 1: F, 2: F, 3: F - 7, 4: F - 7}, {}, larg)
+
+    def roc(a, b, y0, y1):
+        K.objet(L.solid(*cols(a, b)[:1], y0, cols(a, b)[1], y1, K.ROCK))["props"]["grip"] = False
+    roc(0, 20, F - 14, F - 13)      # le toit
+    roc(0, 19, F - 7, F - 6)        # la dalle entre les deux étages
+    roc(9, 10, F - 13, F)           # la cloison
+    roc(18, 20, F - 13, F)          # la façade, sans prise : on n'entre que par les tuyaux
+    for n, u in ((1, 10), (2, 1), (3, 10), (4, 1)):
+        E.places[n] = random.sample([u, u + 3, u + 6], 3)
+        L.light(x(u + 4), E.sol[n] - 4.5, "#8fd0ff", 60, 0.06)
+    E.places[0] = random.sample([22 + 3 * i for i in range(dehors)], dehors)
+    return E
+
+
+def _dedale_tuyaux_lien(K, E, a, b, places):
+    """Une paire de tuyaux entre les nœuds a et b, chacun à la première place encore libre de son nœud. Rend
+    {a: (id, x de la bouche, ligne de la bouche), b: …}."""
+    ua, ub = places[a].pop(0), places[b].pop(0)
+    ya, yb = E.sol[a] - 2, E.sol[b] - 2
+    # (pas L.pipes : il nomme ses tuyaux d'après un compteur qu'il n'avance pas, deux appels de suite donnent les mêmes noms)
+    ia = K.L.obj("pipe", [E.cols(ua, ua + 2)[0] * T, ya * T, 2 * T, 2 * T], props={"link": ""})
+    ib = K.L.obj("pipe", [E.cols(ub, ub + 2)[0] * T, yb * T, 2 * T, 2 * T], props={"link": ia})
+    K.objet(ia)["props"]["link"] = ib
+    return {a: (ia, E.x(ua + 1), ya, ua), b: (ib, E.x(ub + 1), yb, ub)}
+
+
+def _dedale_tuyaux_arbre(dehors, profondeur):
+    """Un arbre tiré sur les nœuds 0 à 4 : `dehors` tuyaux au nœud 0, trois au plus ailleurs, et un compartiment au bout
+    d'une branche, à `profondeur` tuyaux du dehors : celui du trésor. Rend (liens, trésor, chemin du dehors au trésor)."""
+    for _ in range(2000):
+        ordre = random.sample(range(1, 5), 4)
+        pere = {n: random.choice([0] + ordre[:i]) for i, n in enumerate(ordre)}
+        degre = collections.Counter(list(pere.values()) + list(pere))
+        if degre[0] != dehors or max(degre[n] for n in ordre) > 3:
+            continue
+
+        def chemin(n):
+            return [0] if n == 0 else chemin(pere[n]) + [n]
+        bouts = [n for n in ordre if degre[n] == 1 and len(chemin(n)) - 1 == profondeur]
+        if bouts:
+            t = random.choice(bouts)
+            return sorted((min(p, n), max(p, n)) for n, p in pere.items()), t, chemin(t)
+    raise Impossible("pas de dédale à tirer")
+
+
+def _dedale_tuyaux_trace(K, E, bouts, rangs):
+    """Le trajet d'une paire de tuyaux, dessiné sur le mur du fond : il monte de chaque bouche jusqu'à sa ligne, et file
+    de l'une à l'autre. `rangs` : les lignes encore libres, une par trajet, pour que deux trajets ne se confondent jamais."""
+    L = K.L
+    (_, xa, ya, _), (_, xb, yb, _) = bouts
+    y = rangs.pop(0)
+
+    def trait(x0, y0, x1, y1):
+        L.solid(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), _DEDALE_TUYAUX_METAL, deco=False, layer="bg_decor", collision=False)
+    for xm, ym in ((xa, ya), (xb, yb)):
+        trait(xm - 0.5, min(y, ym), xm + 0.5, max(y + 1, ym))
+    trait(min(xa, xb) - 0.5, y, max(xa, xb) + 0.5, y + 1)
+
+
+def _dedale_tuyaux_tresor(K, R, E, n, gain, cote):
+    """Le trésor du compartiment n, à la place `cote` (une colonne libre de E.places), et la fin de la salle à côté."""
+    u = cote + 1
+    tresor = _portes_en_bascule_tresor(K, E.x(u), E.sol[n], gain, "cleargent" if gain == "cle" else "gfiole")
+    v = u + 1.5 if cote % 9 == 1 else u - 2.5       # du côté où Nova arrive
+    xa, xb = sorted((E.x(v), E.x(v + 1)))
+    fin = K.L.trigger(xa, E.sol[n] - 4, xb, E.sol[n])
+    K.L.light(E.x(u), E.sol[n] - 2, "#ffd98a", 70, 0.1)
+    return tresor, fin
+
+
+def _dedale_tuyaux_grille(K, E, n, u):
+    """Une grille qui coupe le compartiment n en deux, à u tuiles du mur. Rend son identifiant."""
+    return K.L.door(E.cols(u, u + 1)[0], E.sol[n] - 6, 6)
+
+
+@type_de_salle(depuis=(ETEINT, 0, ETEINT, ETEINT, ETEINT), tension=1)
+def dedale_tuyaux(K, R, v):
+    L = K.L
+    gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+    K.fiche(R, recompense=gain)
+    E = _dedale_tuyaux_salle(K, R, dehors=4 if v == 4 else 2)
+    places = {n: list(p) for n, p in E.places.items()}
+    retirer, remplace, etapes = [], [], []
+    if v == 4:
+        # L'écheveau : quatre bouches dehors, une par compartiment, et le trajet de chacune dessiné au mur du fond.
+        liens, t = [(0, n) for n in range(1, 5)], random.randint(1, 4)
+        chemins = [[0, t]]
+    elif v == 1:
+        # Tuyaux muets : deux bouches dehors, rien n'est écrit ; le trésor est à trois tuyaux, au bout d'une branche.
+        liens, t, chemin = _dedale_tuyaux_arbre(2, 3)
+        chemins = [chemin]
+    else:
+        # Quatre rôles tirés sur les quatre compartiments. a : où l'on arrive d'abord ; b : le détour ; t : le trésor.
+        a, b, t, d = random.sample(range(1, 5), 4)
+        u = {n: min(E.places[n]) for n in range(1, 5)}          # la première colonne de chaque compartiment
+        cote = {n: random.sample([u[n], u[n] + 6], 2) for n in range(1, 5)}
+        if v == 3:
+            # Le tuyau condamné : dans a, une grille barre le tuyau du trésor ; son levier est dans b, par l'autre bouche.
+            liens = [(0, a), (0, b), (a, t), (b, d)]
+            places[a], places[b] = cote[a], cote[b]
+            grille = _dedale_tuyaux_grille(K, E, a, u[a] + 4)
+            levier = L.lever(E.x(u[b] + 4.5), E.sol[b], grille)
+            L.light(E.x(u[b] + 4.5), E.sol[b] - 3, "#ffd98a", 55, 0.08)
+            chemins = [[0, b], [b, 0, a, t]]
+            etapes = [(levier, E.x(u[b] + 4.5), E.sol[b])]
+            retirer, remplace = [grille], [(grille, {"props": {"open": True}})]
+        else:
+            # Le tuyau tourniquet : la paire marquée (dehors-a) bascule à chaque passage la grille du trésor, ouverte au
+            # départ. Par le plus court (dehors, a, t) elle est fermée ; par le détour (dehors, b, a, t) elle est restée ouverte.
+            liens = [(0, a), (0, b), (a, b), (a, t), (b, d)]
+            places[t] = cote[t]
+            grille = L.door(E.cols(u[t] + 4, u[t] + 5)[0], E.sol[t] - 6, 6, open_=True)
+            chemins = [[0, b, a, t]]
+            retirer = [grille]
+    liens = [(min(l), max(l)) for l in liens]
+    libre = places[t][-1]                           # le trésor prend la dernière place de son compartiment
+    tuyaux = {l: _dedale_tuyaux_lien(K, E, *l, places) for l in liens}
+    if v == 4:
+        # Chaque trajet file à l'étage de son compartiment : aucun trait ne descend à travers un autre compartiment
+        # (le générateur refuse d'ailleurs un trésor sous un trait).
+        rangs = {0: random.sample([R.F - 5, R.F - 4], 2), 1: random.sample([R.F - 12, R.F - 11], 2)}
+        for l in liens:
+            _dedale_tuyaux_trace(K, E, list(tuyaux[l].values()), rangs[l[1] > 2])
+    if v == 5:
+        for i, xm, ym, _ in tuyaux[0, a].values():
+            L.event(i, "activate", [{"type": "toggle", "target": grille}], once=False)
+            L.light(xm, ym - 1.5, "#ff9a4a", 45, 0.25)
+    tresor, fin = _dedale_tuyaux_tresor(K, R, E, t, gain, libre)
+    K.reussie(R, fin, "enter", retirer=retirer)
+    L.sign(E.x(E.larg - 1.5), R.F, _DEDALE_TUYAUX_TEXTES[v])
+
+    def bouche(m, n):
+        return tuyaux[min(m, n), max(m, n)][m][1:3]
+    for p in K.passages(R):
+        K.preuve(R, "jusqu'à la première bouche depuis " + p, p, bouche(0, chemins[0][1]))
+    for k, chemin in enumerate(chemins):            # de bouche en bouche : debout sur l'une, le solveur entre et ressort
+        dernier = k == len(chemins) - 1
+        for i in range(1, len(chemin)):
+            if i < len(chemin) - 1:
+                but, quoi = bouche(chemin[i], chemin[i + 1]), "la bouche suivante"
+            elif dernier:
+                but, quoi = tresor[0], "le trésor"
+            else:
+                but, quoi = etapes[k][1:], "le levier"
+            K.preuve(R, "trajet %d, tuyau %d : %s" % (k + 1, i, quoi), bouche(chemin[i - 1], chemin[i]), but,
+                     remplace=remplace if k else ())
+    K.sans(R, [bt[0] for bt in tuyaux[min(chemins[-1][-2:]), max(chemins[-1][-2:])].values()], tresor)
+    if v == 3:
+        K.sans(R, [levier], tresor)
+    K.tiers(R, top_limit=R.F - 16)
+
+
+_DEDALE_TUYAUX_TEXTES = {
+    1: "Des tuyaux tous pareils, et rien d'écrit. Entre, regarde où tu sors, retiens-le : le tuyau d'où tu sors te ramène toujours.",
+    3: "Une grille barre le tuyau du trésor. Son levier est dans un autre compartiment : trouve par où l'on y va.",
+    4: "Chaque tuyau est dessiné sur le mur du fond. Suis le bon des yeux avant d'entrer : un seul mène au trésor.",
+    5: "Les tuyaux à la lueur orange font basculer la grille du trésor à chaque passage. Compte tes passages, ou trouve un chemin qui les évite.",
+}

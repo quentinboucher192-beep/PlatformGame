@@ -24248,6 +24248,10 @@
     "La Forge noyée": "The Drowned Forge",
     "Région pas encore ouverte.": "Region not open yet.",
     "Pas encore ouverte": "Not open yet",
-    "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».": "Your base: buy furniture at The Flea Market, just to the right, then put it down here with “Furnish”."
+    "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».": "Your base: buy furniture at The Flea Market, just to the right, then put it down here with “Furnish”.",
+    "Des tuyaux tous pareils, et rien d'écrit. Entre, regarde où tu sors, retiens-le : le tuyau d'où tu sors te ramène toujours.": "Pipes all alike, and nothing written. Go in, see where you come out, remember it: the pipe you come out of always takes you back.",
+    "Une grille barre le tuyau du trésor. Son levier est dans un autre compartiment : trouve par où l'on y va.": "A gate bars the treasure's pipe. Its lever is in another compartment: find the way there.",
+    "Chaque tuyau est dessiné sur le mur du fond. Suis le bon des yeux avant d'entrer : un seul mène au trésor.": "Every pipe is drawn on the back wall. Follow the right one with your eyes before going in: only one leads to the treasure.",
+    "Les tuyaux à la lueur orange font basculer la grille du trésor à chaque passage. Compte tes passages, ou trouve un chemin qui les évite.": "The pipes with the orange glow flip the treasure's gate every time you pass. Count your passes, or find a way around them."
   }
 }
