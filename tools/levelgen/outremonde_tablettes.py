@@ -17,7 +17,14 @@ Ce que « --check » prouve :
   3. toutes les régions s'ouvrent (aucun cercle : une région qui demande ce qu'elle seule donne) ;
   4. les tablettes déjà livrées sont à leur place d'aujourd'hui (lues dans data/outremonde/outremonde.json, jamais écrit) ;
   5. un pouvoir de combat neuf attend avant chaque gardien, sauf les exceptions déclarées (SANS_COMBAT_NEUF) ;
-  6. chaque tablette a sa leçon (« L'épreuve du pouvoir ») : un geste à apprendre, écrit ici, et son tracé s'il existe.
+  6. chaque tablette a sa leçon (« L'épreuve du pouvoir ») : un geste à apprendre, écrit ici, et son tracé s'il existe ;
+  7. un pouvoir qui dépend d'un autre (DEPEND : la Ruée aérienne « avec le Dash ») n'est jamais trouvé avant lui ;
+  8. une tablette qui ouvre une région est au milieu ou au fond d'une région que TOUT joueur traverse — jamais dans une
+     branche facultative (FACULTATIVES, recalculées : les régions dont le Cœur ne dépend pas) ;
+  9. le Cœur ne donne rien, n'a pas de tablette, et ne demande aucun pouvoir.
+
+Changer le plan (par exemple quatre ou trois tablettes aux Racines) : seuls TABLETTES et, s'il le faut, SANS_COMBAT_NEUF
+changent ; un pouvoir retiré du plan n'est simplement plus placé (« une fois au plus »).
 """
 
 import json
@@ -58,6 +65,13 @@ FORMES = ("mini", "foreuse", "boule", "geante", "poisson", "ressort", "ombre", "
 ATTAQUE = ("wave", "charge_shot", "boomerang", "boomerang_charge", "plasma_bomb", "ground_pound", "frost_nova", "impulse")
 DEFENSE = ("shield", "time_slow", "decoy")
 COMBAT = ATTAQUE + DEFENSE
+
+# Un pouvoir passif qui ne sert qu'avec un autre : jamais trouvé avant lui.
+DEPEND = {"air_dash": "dash"}
+
+# Les branches : les régions dont aucune autre ne dépend pour atteindre le Cœur (leur gardien laisse un plan, pas une
+# forme). Aucune tablette qui ouvre une région ne s'y trouve. « --check » recalcule cette liste.
+FACULTATIVES = ("galeries", "ciel")
 
 # Les gardiens que Nova affronte sans pouvoir de combat neuf dans leur région : onze pouvoirs de combat pour onze
 # gardiens (hors Cœur), dont trois aux Racines — la plainte du joueur porte sur le premier gardien. Le Cœur : tout y est déjà.
@@ -187,6 +201,25 @@ def ordre_d_ouverture():
     return ouvertes, reste
 
 
+def necessaires(region, vu=None):
+    """Les régions que TOUT joueur traverse pour entrer dans `region` : celle qui donne la forme ou la clé demandée,
+    celle où attend le pouvoir demandé, et les leurs."""
+    vu = set() if vu is None else vu
+    besoin = REGIONS[region]["besoin"]
+    sources = []
+    if besoin[0] == "forme":
+        sources = [r for r, i in REGIONS.items() if i["donne"] == ("forme", besoin[1])]
+    elif besoin[0] == "pouvoir":
+        sources = [r for r, liste in TABLETTES.items() if any(t["pouvoir"] == besoin[1] for t in liste)]
+    elif besoin[0] == "tout":
+        sources = [r for r, i in REGIONS.items() if i["donne"] and (i["donne"][0] == "forme" or i["donne"] == ("cle", "coeur"))]
+    for r in sources:
+        if r not in vu and r != region:
+            vu.add(r)
+            necessaires(r, vu)
+    return vu
+
+
 def pouvoirs_du_jeu():
     dossier = os.path.join(RACINE, "data", "powers")
     ids = []
@@ -297,6 +330,35 @@ def verifier():
     premiere = next((t for r in ordre for t in TABLETTES[r]), None)
     if not premiere or premiere["pouvoir"] not in ATTAQUE or not premiere["obligatoire"]:
         defauts.append("la première tablette du monde n'est pas une attaque sur le chemin obligé")
+    # 7. Un pouvoir qui dépend d'un autre n'est jamais trouvé avant lui.
+    rang = {t["pouvoir"]: (ordre.index(r), i) for r in ordre for i, t in enumerate(TABLETTES[r])}
+    for p, de in DEPEND.items():
+        if p not in jeu or de not in jeu:
+            defauts.append(f"DEPEND nomme « {p} » ou « {de} », qui n'est pas un pouvoir du jeu")
+        elif p in rang and (de not in rang or rang[de] > rang[p]):
+            defauts.append(f"« {p} » dépend de « {de} » et se trouve avant lui")
+    # 8. Les branches, et les tablettes qui ouvrent une région.
+    if "coeur" in REGIONS:
+        branches = sorted(r for r in REGIONS if r not in necessaires("coeur") and r not in ("seuil", "coeur"))
+        if branches != sorted(FACULTATIVES):
+            defauts.append(f"FACULTATIVES dit {sorted(FACULTATIVES)} ; le calcul donne {branches}")
+    for r, info in REGIONS.items():
+        if info["besoin"][0] != "pouvoir" or info["besoin"][1] not in vus:
+            continue
+        ou = vus[info["besoin"][1]]
+        t = next(t for t in TABLETTES[ou] if t["pouvoir"] == info["besoin"][1])
+        if ou in FACULTATIVES:
+            defauts.append(f"« {t['pouvoir']} » ouvre {info['nom']} depuis une branche facultative ({REGIONS[ou]['nom']})")
+        if t["bande"] not in ("milieu", "fond"):
+            defauts.append(f"« {t['pouvoir']} » ouvre {info['nom']} : sa tablette doit être au milieu ou au fond de {REGIONS[ou]['nom']}")
+    # 9. Le Cœur : rien à donner, rien à trouver, aucun pouvoir demandé.
+    coeur = REGIONS.get("coeur")
+    if not coeur or coeur["besoin"] != ("tout",) or coeur["donne"] is not None or TABLETTES.get("coeur"):
+        defauts.append("le Cœur doit demander les huit formes et la clé, ne rien donner et n'avoir aucune tablette")
+    if len([r for r, i in REGIONS.items() if i["donne"] == ("cle", "coeur")]) != 1:
+        defauts.append("la clé du Cœur doit être donnée par un gardien, un seul")
+    if sorted(i["donne"][1] for i in REGIONS.values() if i["donne"] and i["donne"][0] == "forme") != sorted(FORMES):
+        defauts.append("les huit formes doivent être données chacune par un gardien, une fois")
     return defauts
 
 

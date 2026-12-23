@@ -83,9 +83,19 @@ Le Seuil et le Cœur n'ont pas de tablette : le Seuil est la base, et tout est t
   (`SANS_COMBAT_NEUF`) : le Ciel des épaves et les Cavernes de cristal. Le jeu a onze pouvoirs de combat (huit d'attaque, plus Bouclier,
   Ralenti temporel et Leurre) pour onze gardiens hors Cœur ; en donner trois aux Racines — la plainte du joueur porte sur le premier
   gardien — en laisse huit pour dix.
+  Ce qui compense là-bas, sans rien déplacer pour le masquer : au Ciel des épaves, Nova arrive avec la forme Hélicoptère géant
+  toute neuve (qui n'attaque pas : le combat se fait à pied, avec les dix pouvoirs de combat déjà trouvés) et la Balise de rappel ;
+  aux Cavernes de cristal, avec la forme Ombre et la Téléportation courte ; dans les deux, ses compagnons et leurs rôles. Aucun
+  pouvoir de COMBAT neuf, donc : c'est une limite du plan, pas une ruse.
+- **Les dépendances et les branches.** La Ruée aérienne (« avec le Dash ») n'est jamais trouvée avant le Dash (`DEPEND`). Une
+  tablette qui ouvre une région est au milieu ou au fond d'une région que tout joueur traverse, jamais dans une branche : les
+  Galeries de poussière et le Ciel des épaves sont les deux branches (`FACULTATIVES`, recalculées : les régions dont le Cœur ne
+  dépend pas). Le Cœur ne donne rien, n'a pas de tablette et ne demande aucun pouvoir : les huit formes et la clé, chacune donnée
+  par un gardien, une fois.
 - **Les trois tablettes livrées** restent dans leurs salles d'aujourd'hui (`r2_1`, `r3_4`, `r-2_3`), lues dans `outremonde.json`.
 
-**Les Racines à ~240 salles : deux tablettes de plus**, donc cinq — une toutes les ~48 salles. Le **Tir chargé** au milieu (une
+**Les Racines à ~240 salles : deux tablettes de plus**, donc cinq — une toutes les ~48 salles (**décidé par le joueur** le
+23 décembre 2026 : « 5 tablettes » ; quatre ou trois n'auraient changé que le dictionnaire `TABLETTES`, le `--check` les accepte). Le **Tir chargé** au milieu (une
 seconde attaque, sans touche nouvelle : on maintient Attaque) et le **Bouclier** au fond, dernière halte avant l'Aïeule-Racine.
 
 **Le rythme, dit honnêtement** : 19 pouvoirs pour ~4 200 salles font une tablette toutes les ~220 salles. « Pas 150 salles sans rien de
