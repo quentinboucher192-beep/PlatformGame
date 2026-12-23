@@ -37,6 +37,7 @@
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/OutremondeBase.h"
+#include "ui/screens/OutremondeNiche.h"
 #include "ui/screens/OutremondeCoffre.h"
 #include "ui/screens/OutremondeFilm.h"
 #include "ui/screens/OutremondeScreens.h"
@@ -2370,7 +2371,7 @@ void GameScene::render(float alpha) {
     if (ghostRun_.active()) ghostRun_.drawWorld(r, view, world_->player().anim.set(), world_->bodiesAlpha(alpha));
     session_.drawWorld(r, view, world_->player().anim.set());  // 2.91: the StartPos, the measure gates
     trail_.draw(r, trailLook_, true);
-    if (showCompanion() && omCompanions_.active())  // L'Outremonde: where its role takes it, with its effects
+    if (opt_.outremonde && (omCompanions_.active() || !showCompanion()))  // L'Outremonde: where its role takes it, with its effects; those asleep at the niche
         omCompanions_.drawWorld(r, g_.app.resources(), *world_, view, alpha, g_.companion, companion_.mood());
     else if (showCompanion()) companion_.draw(r, view, companionPose(g_.companion));  // 2.160: over the world, under the HUD
     eventAmbiance_.render(r, view);  // 2.165
@@ -3007,7 +3008,8 @@ void GameScene::outremondeStart() {
         outremondeFormes(false);  // a guardian beaten before her form existed: owned from now on, and told below
         pl.setFormes(*world_, omSave_.formes.owned, omSave_.formes.current);
     }
-    omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_);  // étape 5: the companion at work
+    omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_,
+                        opt_.outremondeEssai ? OutremondeCompanions::Kind::Trial : OutremondeCompanions::Kind::Visit);  // étape 5: the companion at work
 }
 
 void GameScene::outremondeMaps() {
@@ -3043,6 +3045,8 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
         if (const LevelObject* o = level_.findObject(source)) omShop_ = outremonde::Catalogue::jeu().rangBoutique(o->propStr("boutique"));
     } else if (trigger == outremonde::kButinCoffre) {
         omChest_ = source;  // its opening, shown over the world (ui/screens/OutremondeCoffre.h)
+    } else if (trigger == outremonde::kBaseNiche) {
+        omNiche_ = true;  // étape 5: Nova calls at the niche of her plot
     } else if (outremondeBaseEvenement(trigger)) {
         omBase_ = trigger;  // étape 4: the plot laid out, a chest of the base opened
     }
@@ -3100,6 +3104,8 @@ void GameScene::outremondeUpdate(float dt) {
     omShop_ = -1;
     if (!omBase_.empty() && !ended_ && !omAgain_ && !g_.app.stackChangePending()) g_.app.pushScene(makeOutremondeBase(g_, *this, omBase_));
     omBase_.clear();
+    if (omNiche_ && !ended_ && !omAgain_ && !g_.app.stackChangePending()) g_.app.pushScene(makeOutremondeNiche(g_, *this));
+    omNiche_ = false;
     if (const LevelObject* o = omChest_.empty() ? nullptr : level_.findObject(omChest_); o && !ended_ && !omAgain_ && !g_.app.stackChangePending())
         g_.app.pushScene(makeOutremondeCoffre(g_, *this, o->propStr("sorte", "bois"), outremonde::butin(*o)));
     omChest_.clear();

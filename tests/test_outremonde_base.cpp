@@ -607,7 +607,8 @@ TEST_CASE("outremonde base: the world as built — the plot on solid ground at t
         const outremonde::Objet* o = cat.objet(m.id);
         CHECK(o != nullptr);
         if (!o) continue;
-        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine || m.usage == Usage::Vitrine || m.usage == Usage::Statue;
+        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine || m.usage == Usage::Vitrine || m.usage == Usage::Statue ||
+                          m.usage == Usage::Niche;  // étape 5: its screen (tests/test_outremonde_compagnons_niche.cpp)
         if (o->pret && !done) std::printf("  %s est en vente sans rien faire encore\n", m.id);
         CHECK((!o->pret || done));
     }

@@ -587,6 +587,10 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
         dire(w, non);
         return false;
     }
+    if (const std::string non = autreRefus ? autreRefus(w, *o) : std::string(); !non.empty()) {
+        dire(w, non);  // another step's object that would be of no use (étape 5: the niche, the collar, the whistle)
+        return false;
+    }
     if (o->usage == "carte") {
         // Nor a map with no region left to read it in.
         const auto left = std::count_if(salles_.regions.begin(), salles_.regions.end(), [&](const Region& r) {

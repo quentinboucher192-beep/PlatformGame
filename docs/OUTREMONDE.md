@@ -528,7 +528,8 @@ marchent pas encore.
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
 | pas encore | Corde (prévue à l'Épicerie) | — à faire |
-| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
+| pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme | étapes 3 à 6 |
+| oui | Collier de rôle (300, un par compagnon, pour toujours), Sifflet de rappel (220) : voir « La niche, le collier et le sifflet » (étape 5). Refusés à l'achat quand ils ne serviraient pas (un seul compagnon éclos, sifflet ou collier déjà en poche, tous les compagnons équipés) | la Brocante |
 | oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
 | oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
 | pas encore | Matériaux (5), les 7 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, serre, téléporteur) et les nouvelles salles |
@@ -564,7 +565,7 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Vendre (base) | 20 | a : case du sac (255 : tous les trésors du sac), b : combien de la pile (0 : toute la pile) ; devant la Brocante |
 | Agrandir (base) | 23 | a : case du sac qui porte un plan de la base : le terrain passe à la taille suivante |
 | la base | 21, 22, 24 à 31 | réservés à l'étape 4 (fabriquer, téléporter…) |
-| les compagnons | 32 à 47 | libres pour l'étape 5 |
+| les compagnons | 32 à 47 | 32 « Emmener », 33 « Rôle », 34 « Collier » (`game/outremonde/Niche.h`) ; 35 à 47 libres |
 | Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
 | Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
 | Verser un vif | 50 | — |
@@ -984,7 +985,8 @@ trappe, les vend.
 | Tapis | 2 × 1 | décor | pas encore (établi) |
 | Lit (2 × 1), Fontaine (2 × 2) | | réapparition à la base, tous les cœurs | à la Brocante |
 | Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens vaincus, décor | vitrine : à la Brocante ; statue : un gardien vaincu |
-| Établi (2 × 1), Serre (3 × 2), Téléporteur (2 × 2), Niche (2 × 1) | | fabrication, graines, balises, compagnons | pas encore |
+| Niche des compagnons (2 × 1) | | Interagir (« Appeler ») : change de compagnon, donne un rôle par un collier (étape 5) ; les compagnons éclos qui ne suivent pas Nova y dorment | à la Brocante (120) ; une seule |
+| Établi (2 × 1), Serre (3 × 2), Téléporteur (2 × 2) | | fabrication, graines, balises | pas encore |
 
 ### Dans le code
 
@@ -1192,11 +1194,54 @@ réponse (« Le rôle de … n'a pas de niveau : garde la friandise pour un autr
 `Partie::repondre` : plusieurs friandises mangées à la suite depuis la pause laissent un seul message. Le badge et la
 pause montrent le niveau.
 
+### La niche, le collier et le sifflet (2.199)
+
+Trois objets de la Brocante, chacun avec son effet (`game/outremonde/Niche.h/.cpp`) :
+
+| Objet | Prix | Ce qu'il fait | Refusé |
+|---|---|---|---|
+| Niche des compagnons (meuble 2 × 1) | 120 | Posée sur le terrain, Interagir devant elle (« Appeler ») ouvre son écran : les compagnons éclos, leur rôle, leur niveau, qui suit Nova. « Emmener » fait venir un autre compagnon à la place de celui qui suit, tout de suite | à l'achat : une seule niche (posée, au sac ou dans un coffre) |
+| Collier de rôle | 300 | Un collier par compagnon, pour toujours (choix du joueur, 23 décembre). À la niche, « Mettre le collier » le pose sur le compagnon qui suit Nova (il quitte le sac). Ce compagnon prend ensuite, à la niche, le rôle d'un autre de ses compagnons éclos (« Apprendre son rôle ») ou reprend le sien (« Reprendre son rôle »), autant de fois qu'elle veut, sans rien payer ; il garde son propre niveau. Le collier se voit : sur le compagnon en jeu, dans la niche et dans la liste | à l'achat : un seul compagnon éclos, un collier déjà en poche (un seul d'avance), ou tous les compagnons à rôle déjà équipés ; à la pose : loin de la niche, compagnon déjà équipé, Mirage (pas encore de rôle à lui) ; au changement de rôle : pas de collier porté, rôle déjà porté, rôle qu'aucun compagnon éclos n'a, rôle qui ne s'apprend pas (Porteuse : ses cases tiennent au sac d'Ondine ; Copieur) |
+| Sifflet de rappel | 220 | « Utiliser » depuis le sac, n'importe où : le compagnon éclos suivant (dans l'ordre des rôles) remplace celui qui suit Nova. Jamais consommé | à l'achat : un seul compagnon éclos, ou un sifflet déjà en poche ; à l'usage : personne d'autre à appeler (une phrase le dit, le sifflet reste) |
+
+* **Par les entrées.** « Emmener » et le collier sont deux ordres de la plage des compagnons (`OrdreCompagnon` :
+  32 `Emmener`, a = rang de l'espèce dans `roles()` ; 33 `Role`, a = rang du rôle ; 34 `Collier`), le sifflet passe par
+  « Utiliser » (`Partie::autreUsage`). Le monde revérifie tout (niche posée et Nova devant, compagnon éclos, collier
+  au sac) : l'écran seul ne change rien. Les compagnons éclos et leurs niveaux sont des conditions de départ de la
+  visite (`CompanionRoles::kennel`), comme le compagnon emmené.
+* **Pas de soin ni de parade gagnés en alternant.** Un compagnon qui arrive (niche, sifflet) ou qui change de rôle
+  attend un tour entier de son rôle avant d'agir, la parade de Frimas et le leurre d'Ombre compris
+  (`CompanionRoles::swap`, `reworn`).
+* **Un seul compagnon « emmené ».** Après un échange, le profil suit (`Companion::takeAlong`, écrit dans son
+  fichier) : le même compagnon dans les menus, la campagne et l'Outremonde. Un compagnon laissé à la maison peut
+  être emmené depuis la niche.
+* **Ondine** peut porter un collier et apprendre un rôle ; si elle quitte Nova (ou change de rôle), ce que tenaient
+  ses 6 cases reste dans le sac et ses cases reviennent avec elle (testé). Son rôle de Porteuse n'est appris par
+  personne. **Mirage** attend le second nid : pas de collier pour lui.
+* **Le sifflet** dit qui arrive et son rôle (« Mousse te rejoint : Soigneur. ») ; il est permis pendant un combat de
+  gardien, le tour d'attente entier suffit comme garde-fou.
+* **Friandises** : elles vont au compagnon qui suit Nova, quel que soit le rôle qu'il porte ; un compagnon qui porte
+  le rôle de Porteuse n'en mange pas (ce rôle n'a pas de niveau).
+* **À l'écran.** Les compagnons qui restent dorment dans la niche (animés, affichage seul) : quatre au plus, ou
+  trois et une pastille « +N », sans sortir de ses 2 × 1 cases ; le sifflet, l'arrivée, le collier posé et le
+  collier porté ont leurs images (`assets/sprites/companions/outremonde_niche.png`, générée par
+  `tools/assetgen/outremonde_niche.py` ; `--check`, et `--scale 4 --out DOSSIER` pour une planche ×4 hors du dépôt).
+  Le badge et la pause nomment le compagnon présent et le rôle qu'il porte.
+* **Achat refusé** : `Partie::autreRefus` (posé par la scène) demande à `refusAchat` ; la phrase est dite, les éclats
+  restent.
+
 ### Sauvegarde : la clé `companions`
 
 ```json
-"companions": {"treats": {"sylvanox": 6, "glacior": 2}}
+"companions": {"treats": {"sylvanox": 6, "glacior": 2}, "colliers": ["lumi"], "roles": {"lumi": "healer"}}
 ```
+
+`colliers` (2.199) : les espèces qui portent un collier. `roles` (2.199) : le rôle que joue en ce moment un
+compagnon à collier (identifiant du rôle : `RoleInfo::id`) ; sans entrée, il joue le sien. Clés absentes
+(sauvegarde plus ancienne, ou aucun collier) : chacun a son propre rôle, et rien n'est écrit. À la lecture sont
+ignorés : un collier sur une espèce inconnue ou sur Mirage ; un rôle sans collier, inconnu, qui ne s'apprend pas,
+ou le propre rôle de l'espèce. À l'écriture, les espèces inconnues de cette version restent telles quelles dans les
+deux clés, comme pour `treats`.
 
 Les friandises mangées par chaque compagnon, par identifiant d'espèce (`Companion::allSpecies`). Une clé absente
 (sauvegarde plus ancienne) : aucun compagnon nourri. Une espèce inconnue, un nombre négatif ou pas entier sont
@@ -1211,7 +1256,11 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 | `game/outremonde/Compagnons.h/.cpp` | Les rôles (`roles`), leurs réglages par niveau (`tuningOf`), la clé de sauvegarde, les règles (`CompanionRoles`) |
 | `ui/screens/OutremondeCompagnons.h/.cpp` | Le compagnon au travail, ses effets, son badge |
 | `tools/assetgen/outremonde_compagnons.py` | La planche des effets et des icônes (`assets/sprites/companions/outremonde_roles.png`) ; `--check`, et `--scale 4 --out DOSSIER` pour une planche ×4 hors du dépôt. Les icônes des rôles sont animées (10 images, un reflet, le bord qui respire) |
-| `tests/test_outremonde_compagnons_ecrans.cpp` | Le badge, les textes anglais et le pas des rôles dans la vraie scène |
+| `game/outremonde/Niche.h/.cpp` | La niche, le collier, le sifflet : les ordres 32 et 33, `emmener`, `siffler`, `apprendre`, `refusAchat` |
+| `ui/screens/OutremondeNiche.h/.cpp` | L'écran de la niche (clavier, manette, souris ; une ligne choisie par appui, puis son bouton) |
+| `tools/assetgen/outremonde_niche.py` | La planche de la niche (sommeil, sifflet, arrivée, collier) |
+| `tests/test_outremonde_compagnons_niche.cpp` | Achat, pose, effet, refus, sauvegarde et reprise des trois objets |
+| `tests/test_outremonde_compagnons_ecrans.cpp` | Le badge, les textes anglais et le pas des rôles dans la vraie scène ; l'écran de la niche à 960 × 540 et 1280 × 720, en français et en anglais (`COSMIC_NICHE_SHOTS=DOSSIER` en garde des captures) |
 | `tests/test_outremonde_compagnons.cpp` | `./build/bin/cosmic_tests "outremonde compagnons"` |
 
 ### Ce qui attend d'autres étapes
@@ -1231,8 +1280,8 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
   elles, ne sont pas touchées.
 * Ondine et un retour à la 2.192.0 : une sauvegarde qui tient des objets dans les cases prêtées (24 à 29), rouverte
   par la 2.192.0, les perd (elle ne lit pas « tenues » ; la 2.193.0 et les suivantes, si).
-* La base a ses coffres, son lit, sa fontaine, sa vitrine et son décor (pas encore d'établi, de serre, de
-  téléporteur ni de niche) ; l'Épicerie ne vend pas encore la corde. Les objets qui ne marchent pas encore ne se
+* La base a ses coffres, son lit, sa fontaine, sa vitrine et son décor (pas encore d'établi, de serre ni de
+  téléporteur) ; l'Épicerie ne vend pas encore la corde. Les objets qui ne marchent pas encore ne se
   trouvent nulle part (tableau « Les objets »).
 * La revente attend les premiers trésors (elle s'allume avec leur `pret`) ; « Jeter » est prévu dans le modèle, pas exposé ; le coffre lié marche mais ne se trouve nulle part.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en

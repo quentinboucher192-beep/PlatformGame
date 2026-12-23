@@ -128,6 +128,9 @@ public:
     /// « Utiliser » for an object whose use belongs to another step (étape 5: « friandise »): true when it was used (one
     /// leaves the pile); `avis` is told to the player either way. Never set: such an object is not used.
     std::function<bool(GameWorld&, const Objet&, std::string& avis)> autreUsage;
+    /// Why another step's object must not be sold to her now ("": it may) — étape 5: a second niche, a whistle with
+    /// nobody to call. Asked by acheter(), which says it and keeps the shards.
+    std::function<std::string(GameWorld&, const Objet&)> autreRefus;
     /// The chest open in front of Nova (étape 4), none in this step.
     Conteneur* coffreOuvert = nullptr;
     /// Étape 4 (game/outremonde/Base.h): the plot of the Seuil and its furniture; its orders are 16 to 31.

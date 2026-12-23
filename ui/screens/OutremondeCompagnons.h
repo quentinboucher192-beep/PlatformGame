@@ -10,6 +10,7 @@
 
 #include "engine/core/Math.h"
 #include "game/outremonde/Compagnons.h"
+#include "game/outremonde/Niche.h"
 #include "ui/widgets/CompanionView.h"
 
 namespace cosmic {
@@ -29,7 +30,35 @@ struct Save;
 class OutremondeCompanions {
 public:
     /// A visit begins: `c` follows Nova there when `shown` (hatched, taken along), with its role's level from `save`.
-    void start(GameWorld& w, const Companion& c, bool shown, outremonde::Save& save);
+    /// What kind of visit starts: the real one (a companion called at the niche is written to the profile's file), the
+    /// trial of the antechamber (no companion there: no niche, no whistle, no role), a test's (as the real one, no file).
+    enum class Kind { Visit, Trial, Test };
+    void start(GameWorld& w, Companion& c, bool shown, outremonde::Save& save, Kind kind = Kind::Test);
+
+    // ------------------------------------------------------------------ the niche, the collar, the whistle (Niche.h)
+    /// One of the player's hatched companions, as the niche's screen lists them.
+    struct Resident {
+        std::string species, name;
+        outremonde::Role role = outremonde::Role::None;  // the one it plays (its collar's, else its own)
+        outremonde::Role own = outremonde::Role::None;
+        int level = 1;
+        bool along = false;
+        bool collar = false;  // it wears its collar (it may change role at the niche)
+        CompanionPose pose;  // its stage and colours, as its own screen shows it
+    };
+    const std::vector<Resident>& residents() const { return residents_; }
+    /// The last answer of an order of the niche and how many there were (the screen shows the new ones).
+    const std::string& answer() const { return answer_; }
+    bool answerGood() const { return answerGood_; }
+    int answers() const { return answers_; }
+    /// What an order would answer (French, already made for the screen: i18n::keep).
+    std::string answerText(outremonde::Appel a, const std::string& name) const;
+    /// The collar a companion wears, drawn over it: `centre` and `size` its body's (screen pixels). The niche's list too.
+    void drawCollar(Renderer& r, ResourceManager& res, Vec2 centre, float size, float alpha = 1.0f) const;
+    /// « name · role · niveau N » of one of them (made for the screen: i18n::keep).
+    std::string residentLine(const Resident& o) const;
+    /// The name of one of her companions, as its player wrote it.
+    std::string nameOf(const std::string& species) const;
     bool active() const { return roles_.active(); }
     /// One fixed step, right after the world's.
     void step(GameWorld& w, const outremonde::Layout& layout, const outremonde::Save& save);
@@ -60,7 +89,22 @@ public:
     static std::string stateText(const outremonde::Worker& k, int lent = -1);
 
 private:
+    void order(GameWorld& w, outremonde::Save& save, outremonde::Commande k);
+    bool whistle(GameWorld& w, outremonde::Save& save, std::string& avis);
+    /// The companion along is not the profile's any more (an order called another): the profile follows, the list too.
+    void sync(GameWorld& w);
+    void guard(GameWorld& w);
+    void list(const outremonde::Save& save);
+
     outremonde::CompanionRoles roles_;
+    Companion* profile_ = nullptr;
+    const outremonde::Save* save_ = nullptr;
+    bool persist_ = false;
+    std::vector<Resident> residents_;
+    std::string answer_;
+    bool answerGood_ = false;
+    int answers_ = 0;
+    float arrived_ = -100.0f, whistled_ = -100.0f, collared_ = -100.0f;  // when (t_): their effects
     std::string name_;  // the first one's, as the player named it
     std::string species_;
     float t_ = 0.0f;

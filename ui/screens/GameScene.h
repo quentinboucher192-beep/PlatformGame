@@ -325,6 +325,7 @@ private:
     std::shared_ptr<outremonde::Partie> omPartie_;
     int omShop_ = -1;
     std::string omChest_;  // the chest of the world just opened: its opening is shown (ui/screens/OutremondeCoffre.h), "" none
+    bool omNiche_ = false;  // étape 5: the niche's screen asked by the world (ui/screens/OutremondeNiche.h)
     std::string omBase_;  // étape 4: the screen of the base asked by the world (ui/screens/OutremondeBase.h), "" none
     bool omAgain_ = false;
     void outremondeFollow(bool top = true);

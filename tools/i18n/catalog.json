@@ -1001,6 +1001,12 @@
    ]
   },
   {
+   "fr": "1 collier dans ton sac",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "1 commentaire",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -6465,6 +6471,12 @@
    ]
   },
   {
+   "fr": "Appeler",
+   "where": [
+    "game/outremonde/BaseMonde.cpp"
+   ]
+  },
+  {
    "fr": "Appelle des renforts",
    "where": [
     "ui/screens/BossStatsScene.cpp"
@@ -6534,6 +6546,12 @@
    ]
   },
   {
+   "fr": "Apprendre son rôle",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "APPRENTISSAGES",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -6567,6 +6585,12 @@
    "fr": "Approche-toi d'une balise allumée pour toucher à ton armure.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Approche-toi de la niche de ta base.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -9849,6 +9873,24 @@
    ]
   },
   {
+   "fr": "Aucun compagnon ne t'accompagne : appelle-en un d'abord.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun compagnon à appeler : fais d'abord éclore un œuf.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun compagnon éclos : fais d'abord éclore un œuf.",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Aucun compte n'est lié à cet ordinateur : le premier compte créé ou connecté ici le sera, et ne pourra plus servir ailleurs.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -9876,6 +9918,12 @@
    "fr": "Aucun créateur trouvé.",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Aucun de tes compagnons éclos n'a ce rôle à lui apprendre.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -12571,6 +12619,12 @@
    "fr": "avec Saut : battements plus forts",
    "where": [
     "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "Avec toi",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
    ]
   },
   {
@@ -17570,6 +17624,12 @@
    ]
   },
   {
+   "fr": "Ce compagnon n'est pas encore éclos.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "Ce compagnon ne s'obtient que pendant un événement « Œuf mystère » de Cosmic Online : terminer un niveau de la campagne (partie vérifiée, avec un compte).",
    "where": [
     "ui/screens/CompanionScene.cpp"
@@ -18779,6 +18839,12 @@
    "fr": "Ce replay vient d'une autre version du niveau : il ne peut pas être rejoué ici.",
    "where": [
     "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce rôle ne s'apprend pas avec un collier.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -20240,12 +20306,6 @@
    "fr": "Change le réglage « {0} » du niveau",
    "where": [
     "server/site/editor.js"
-   ]
-  },
-  {
-   "fr": "Change le rôle d'un compagnon (à la niche de la base).",
-   "where": [
-    "data/outremonde/objets.json"
    ]
   },
   {
@@ -21755,6 +21815,12 @@
    "fr": "Choisis le début et la fin.",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Choisis un compagnon : emmène-le, ou donne son rôle à celui qui te suit s'il porte un collier.",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
    ]
   },
   {
@@ -23484,6 +23550,7 @@
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeBase.cpp",
+    "ui/screens/OutremondeNiche.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
@@ -38152,6 +38219,12 @@
    ]
   },
   {
+   "fr": "Emmener",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "emplacement sans valeur : {0}",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -43332,6 +43405,7 @@
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeBase.cpp",
+    "ui/screens/OutremondeNiche.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -51976,6 +52050,12 @@
    "fr": "Il se révèle hors du temps : il prend la loi du cinquième monde réparé.",
    "where": [
     "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "Il te faut un Collier de rôle : la Brocante en vend.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -61818,6 +61898,12 @@
    ]
   },
   {
+   "fr": "Le collier apprend à un compagnon le rôle d'un autre : fais-en d'abord éclore un deuxième.",
+   "where": [
+    "game/outremonde/Niche.cpp"
+   ]
+  },
+  {
    "fr": "LE COLOSSE DE GIVRE",
    "where": [
     "data/raids/entree_colosse_givre.json"
@@ -65820,6 +65906,12 @@
    "fr": "Le Seuil de l'étoile. Huit pouvoirs, vous en gardez quatre : celui que vous laissez reste ici.",
    "where": [
     "data/levels/noyau_02.json"
+   ]
+  },
+  {
+   "fr": "Le sifflet appelle un autre de tes compagnons : fais-en d'abord éclore un deuxième.",
+   "where": [
+    "game/outremonde/Niche.cpp"
    ]
   },
   {
@@ -73437,6 +73529,12 @@
    ]
   },
   {
+   "fr": "Mettre le collier",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Mettre le niveau à la corbeille ?",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
@@ -76689,7 +76787,8 @@
   {
    "fr": "Niche des compagnons",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "ui/screens/OutremondeNiche.cpp"
    ]
   },
   {
@@ -86135,6 +86234,12 @@
    ]
   },
   {
+   "fr": "Personne à la niche",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Persévérance",
    "where": [
     "data/achievements/achievements.json"
@@ -90246,6 +90351,12 @@
    "fr": "Pour toute l'équipe : chacun redit « Prêt » après un changement.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pour un compagnon : à la niche de la base, il prend ensuite le rôle d'un autre de tes compagnons, autant de fois que tu veux.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -99007,6 +99118,12 @@
    ]
   },
   {
+   "fr": "Reprendre son rôle",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Reprise automatique dans {0} s.",
    "where": [
     "server/site/assets.js",
@@ -105431,6 +105548,12 @@
    "fr": "se regroupe à {0}",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Se repose",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
    ]
   },
   {
@@ -116899,6 +117022,12 @@
    ]
   },
   {
+   "fr": "Tous tes compagnons portent déjà leur collier.",
+   "where": [
+    "game/outremonde/Niche.cpp"
+   ]
+  },
+  {
    "fr": "Tous tes emplacements sont pris : retire d'abord un pouvoir.",
    "where": [
     "game/outremonde/Partie.cpp",
@@ -118547,9 +118676,27 @@
    ]
   },
   {
+   "fr": "Tu as déjà ton sifflet : il ne s'use pas.",
+   "where": [
+    "game/outremonde/Niche.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà un collier : mets-le à un compagnon, à la niche de ta base.",
+   "where": [
+    "game/outremonde/Niche.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà un lit : un seul se pose sur ton terrain.",
    "where": [
     "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà une niche : une seule se pose sur ton terrain.",
+   "where": [
+    "game/outremonde/Niche.cpp"
    ]
   },
   {
@@ -118598,6 +118745,12 @@
    "fr": "Tu n'as plus rien que la Brocante achète.",
    "where": [
     "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Tu n'as qu'un compagnon : ton sifflet n'appelle personne d'autre.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -130660,6 +130813,12 @@
    ]
   },
   {
+   "fr": "{0} a déjà ce rôle.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} a envoyé la révision {1}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -131381,6 +131540,12 @@
    ]
   },
   {
+   "fr": "{0} colliers dans ton sac",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "{0} colonne depuis les deux murs",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -131788,6 +131953,12 @@
    ]
   },
   {
+   "fr": "{0} devient {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} dont {1} jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -132178,6 +132349,12 @@
   },
   {
    "fr": "{0} est déjà au niveau {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "{0} est déjà avec toi.",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
    ]
@@ -133445,6 +133622,12 @@
    ]
   },
   {
+   "fr": "{0} n'a pas encore de rôle à changer : garde le collier pour un autre.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} n'aura plus accès à l'écran Administration. Il doit toujours rester au moins un admin.",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -133502,6 +133685,12 @@
    "fr": "{0} ne joue plus.",
    "where": [
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} ne porte pas de collier : la Brocante en vend.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -133989,6 +134178,18 @@
    ]
   },
   {
+   "fr": "{0} porte déjà son collier.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "{0} porte son collier : choisis-lui un rôle quand tu veux.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} possible",
    "where": [
     "ui/screens/SobMontageScene.cpp"
@@ -134269,6 +134470,12 @@
    "fr": "{0} replays · {1} sur {2} Mo",
    "where": [
     "ui/screens/DownloadedReplaysUi.cpp"
+   ]
+  },
+  {
+   "fr": "{0} reprend son rôle : {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -134827,6 +135034,18 @@
    "fr": "{0} tableaux de contributions",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} te rejoint : {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "{0} te rejoint.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {

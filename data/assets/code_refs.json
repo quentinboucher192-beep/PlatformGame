@@ -254,6 +254,9 @@
   "animations/outremonde_meubles.json": {
    "game/outremonde/BaseMonde.h": 1
   },
+  "animations/outremonde_niche.json": {
+   "ui/screens/OutremondeCompagnons.cpp": 1
+  },
   "animations/outremonde_objets.json": {
    "game/outremonde/ObjetsMonde.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 3
@@ -923,6 +926,7 @@
   "sounds/story_glow.wav": {
    "game/gameplay/entities/ClockworkNature.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
+   "ui/screens/OutremondeCompagnons.cpp": 2,
    "ui/screens/OutremondeScreens.cpp": 1
   },
   "sounds/story_gong.wav": {
@@ -1026,6 +1030,7 @@
    "ui/screens/CoopLobbyScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 2,
    "ui/screens/OutremondeBase.cpp": 6,
+   "ui/screens/OutremondeNiche.cpp": 1,
    "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 3,
@@ -1060,6 +1065,8 @@
    "ui/screens/OnlineRankingScene.cpp": 2,
    "ui/screens/OutremondeBase.cpp": 5,
    "ui/screens/OutremondeCoffre.cpp": 1,
+   "ui/screens/OutremondeCompagnons.cpp": 2,
+   "ui/screens/OutremondeNiche.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 5,
    "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PauseScene.cpp": 1,

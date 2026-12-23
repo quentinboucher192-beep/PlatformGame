@@ -745,3 +745,6 @@ case
 socle
 conduits
 sables
+arrive
+collier
+sifflet

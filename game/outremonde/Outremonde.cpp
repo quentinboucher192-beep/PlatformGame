@@ -128,6 +128,21 @@ Json Save::toJson() const {
         for (const RoleInfo& r : roles()) t.erase(r.species);
         t.update(mine);
         c["treats"] = std::move(t);
+        // The collars' roles (étape 5, the niche), the same way: the kinds this version knows are written again.
+        Json l = jfield(c, "roles");
+        if (!l.is_object()) l = Json::object();
+        for (const RoleInfo& r : roles()) l.erase(r.species);
+        if (const Json worn = jfield(companions.toJson(), "roles"); worn.is_object()) l.update(worn);
+        if (l.empty()) c.erase("roles");
+        else c["roles"] = std::move(l);
+        // … and who wears a collar: the kinds of a later version first, as read, then this version's.
+        Json worn = Json::array();
+        if (const Json was = jfield(c, "colliers"); was.is_array())
+            for (const Json& e : was)
+                if (!e.is_string() || !roleOf(e.get<std::string>())) worn.push_back(e);
+        for (const std::string& id : companions.collars) worn.push_back(id);
+        if (worn.empty()) c.erase("colliers");
+        else c["colliers"] = std::move(worn);
         j["companions"] = std::move(c);
     }
     if (objets.is_object()) j["objets"] = objets;
