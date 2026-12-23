@@ -937,6 +937,89 @@ TEST_CASE("outremonde objets: a chest without its key names the key and says whe
     CHECK(inIron.contains("clecristal"));
 }
 
+TEST_CASE("outremonde objets: her key in the bag she dropped — the chest says so and names the bag's region, not « look elsewhere »") {
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const outremonde::Layout layout = outremonde::Layout::of(level);
+    const std::pair<const char*, const char*> kinds[] = {{"bois", "Coffre en bois"}, {"fer", "Coffre en fer"}, {"cristal", "Coffre en cristal"}};
+    for (const auto& [kind, chestName] : kinds) {
+        const LevelObject* chest = firstOf(level, outremonde::kCoffre, "sorte", kind);
+        CHECK(chest != nullptr);
+        if (!chest) continue;
+        Visite v;
+        Partie& p = *v.p;
+        const Objet* key = p.catalogue().objet(Partie::cle(kind));
+        CHECK(key != nullptr);
+        if (!key) continue;
+        // The bag lies at a balise of the Racines: its region is named.
+        const auto at = std::find_if(level.objects.begin(), level.objects.end(), [&](const LevelObject& o) {
+            const int room = o.type == "checkpoint" ? layout.roomAt(o.rect.center()) : -1;
+            return room >= 0 && layout.rooms[static_cast<size_t>(room)].region == "racines";
+        });
+        CHECK(at != level.objects.end());
+        if (at == level.objects.end()) return;
+        const auto region = std::find_if(layout.regions.begin(), layout.regions.end(), [](const outremonde::Region& r) { return r.id == "racines"; });
+        CHECK(region != layout.regions.end());
+        if (region == layout.regions.end()) return;
+        CHECK(p.regionDe(at->rect.center()) == region->name);
+        CHECK(p.regionDe({-5000.0f, -5000.0f}).empty());
+        // A dropped bag without the key changes nothing.
+        outremonde::Chute bag;
+        bag.x = at->rect.center().x;
+        bag.y = at->rect.bottom();
+        bag.piles = {Pile{"fiole", 2}};
+        p.etat.chutes.push_back(bag);
+        CHECK(outremonde::sansCle(kind, &p) == outremonde::sansCle(kind));
+        // With the key, or with a skeleton key: the bag and its region, and no key to look for elsewhere.
+        for (const std::string held : {Partie::cle(kind), std::string("passe")}) {
+            p.etat.chutes.back().piles = {Pile{"fiole", 2}, Pile{held, 1}};
+            const std::string said = outremonde::sansCle(kind, &p);
+            CHECK(said != outremonde::sansCle(kind));
+            CHECK(said.starts_with(chestName));
+            CHECK(said.find("sac tombé") != std::string::npos);
+            CHECK(said.find(key->name) != std::string::npos);
+            CHECK(said.find(region->name) != std::string::npos);
+            CHECK(said.find("par terre") == std::string::npos);
+            CHECK(said.find("en gardent") == std::string::npos);
+            CHECK(said.size() <= 120);
+        }
+        // In the world: Nova at the chest, her bag empty, is told that.
+        const std::string said = outremonde::sansCle(kind, &p);
+        v.settle({chest->rect.center().x, chest->rect.bottom()});
+        v.step(1, Visite::press(Action::Interact));
+        const auto& msgs = v.w->messages();
+        CHECK(std::any_of(msgs.begin(), msgs.end(), [&](const WorldMessage& m) { return m.style == WorldMessage::Style::Hint && m.text == said && m.duration >= 4.5f; }));
+        // The bag taken back (no bag left): the usual words again.
+        p.etat.chutes.clear();
+        CHECK(outremonde::sansCle(kind, &p) == outremonde::sansCle(kind));
+    }
+}
+
+TEST_CASE("outremonde objets: the 48 slots can be bought — four pockets cost less than half the shards the world holds") {
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    const Objet* pocket = cat.objet("poche");
+    CHECK(pocket != nullptr);
+    if (!pocket) return;
+    int shards = 0;
+    for (const LevelObject& o : level.objects) {
+        if (o.type == "shard") ++shards;  // one shard of the purse each
+        if (o.type == outremonde::kCoffre)
+            for (const Pile& pile : outremonde::butin(o))
+                if (pile.id == "eclat") shards += pile.n;
+    }
+    CHECK(shards >= 600);
+    const int pockets = (outremonde::kSacMax - outremonde::kSacCases) / outremonde::kPocheCases;
+    CHECK(pockets == 4);
+    CHECK(pocket->pret);
+    CHECK(pocket->prix > 0);
+    CHECK(pockets * pocket->prix * 2 <= shards);
+    // And what its card says is what it does.
+    CHECK(pocket->description.find(std::to_string(outremonde::kPocheCases)) != std::string::npos);
+    CHECK(pocket->description.find(std::to_string(outremonde::kSacMax)) != std::string::npos);
+}
+
 TEST_CASE("outremonde objets: the world as built — chests, their keys, the shop; only what works is found or sold") {
     const LevelData& level = world();
     if (level.objects.empty()) return;
@@ -1117,7 +1200,7 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
     {
         const int poche = static_cast<int>(std::find(ep.articles.begin(), ep.articles.end(), "poche") - ep.articles.begin());
         CHECK(poche < static_cast<int>(ep.articles.size()));
-        CHECK(cat.objet("poche")->prix == 500);
+        CHECK(cat.objet("poche")->prix == 75);
         CHECK(cat.objet("carte")->prix == 200);
         CHECK(cat.objet("balise")->prix == 150);
         p.etat.sac = Conteneur(outremonde::kSacCases);
@@ -1125,17 +1208,17 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
         p.etat.bourse = 5000;
         v.order(Commande::acheter(0, poche));
         CHECK(p.etat.sac.compte("poche") == 1);
-        CHECK(p.etat.bourse == 4500);
+        CHECK(p.etat.bourse == 5000 - cat.objet("poche")->prix);
         v.order(Commande::acheter(0, poche));  // a second one could never be used
         CHECK(p.avis() == "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
         CHECK(p.etat.sac.compte("poche") == 1);
-        CHECK(p.etat.bourse == 4500);
+        CHECK(p.etat.bourse == 5000 - cat.objet("poche")->prix);
         p.etat.sac = Conteneur(outremonde::kSacMax);
         p.etat.capacite = outremonde::kSacMax;
         v.order(Commande::acheter(0, poche));
         CHECK(p.avis() == "Le sac a déjà toutes ses cases.");
         CHECK(p.etat.sac.videEntier());
-        CHECK(p.etat.bourse == 4500);
+        CHECK(p.etat.bourse == 5000 - cat.objet("poche")->prix);
         p.etat.capacite = outremonde::kSacCases;
         p.etat.bourse = 100000;
     }

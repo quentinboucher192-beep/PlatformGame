@@ -394,7 +394,7 @@ void PauseScene::drawMapTab() {
     // words together), the map in the rest.
     struct Entry {
         Color c;
-        int shape;  // 0 dot, 1 square, 2 diamond, 3 flag, 4 ring, 5 triangle, 6 chest, 7 key
+        int shape;  // 0 dot, 1 square, 2 diamond, 3 flag, 4 ring, 5 triangle, 6 chest, 7 key, 8 known from a map
         const char* text;
     };
     std::vector<Entry> entries = {{ui.theme().accent, 4, "Vous"},
@@ -408,6 +408,8 @@ void PauseScene::drawMapTab() {
         entries.push_back({mapKeyColor("clebronze"), 6, "Coffre fermé"});
         entries.push_back({mapKeyColor("clebronze"), 7, "Clé"});
     }
+    // A region's map read: its rooms she has not been to yet are paler.
+    if (game_.outremondePartie() && game_.explored().anyKnownOnly()) entries.push_back({Color{150, 160, 180, 255}, 8, "Vue sur une carte"});
     const float lfs = readable(ui, 16.5f);
     const float lineH = std::max(27.0f * u, ui.text().measure("0", FontFace::Body, ui.s(lfs)).y + 6.0f * u), marker = 16.0f * u;
     std::vector<std::pair<float, float>> pos;
@@ -436,7 +438,12 @@ void PauseScene::drawMapTab() {
             r.fillTriangle({m.x, m.y - s * 1.6f}, {m.x + s * 1.6f, m.y}, {m.x - s * 1.6f, m.y}, e.c);
             r.fillTriangle({m.x - s * 1.6f, m.y}, {m.x + s * 1.6f, m.y}, {m.x, m.y + s * 1.6f}, e.c);
         } else if (e.shape == 5) r.fillTriangle({m.x - s * 1.6f, m.y - s * 1.3f}, {m.x + s * 1.6f, m.y - s * 1.3f}, {m.x, m.y + s * 1.6f}, e.c);
-        else if (e.shape == 6) drawMapChest(r, m, marker * 0.22f, e.c);
+        else if (e.shape == 8) {  // a piece of map under its veil, framed
+            const Rect q{m.x - s * 1.4f, m.y - s * 1.4f, s * 2.8f, s * 2.8f};
+            r.fillRect(q, e.c);
+            r.fillRect(q, kMapKnownVeil);
+            r.drawRect(q, e.c, 1.0f);
+        } else if (e.shape == 6) drawMapChest(r, m, marker * 0.22f, e.c);
         else if (e.shape == 7) drawMapKey(r, m, marker * 0.22f, e.c);
         else r.fillRect({m.x - s, m.y - s * 1.5f, s * 2, s * 3}, e.c);
         ui.label(e.text, {area.x + pos[i].first + marker + 8.0f * u, m.y}, lfs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);

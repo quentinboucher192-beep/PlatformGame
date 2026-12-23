@@ -23907,6 +23907,9 @@
     "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall.",
     "Des projectiles qui laissent un nuage brûlant là où ils éclatent.": "Projectiles that leave a burning cloud where they burst.",
     "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
-    "Nuage {0} s": "Cloud {0} s"
+    "Nuage {0} s": "Cloud {0} s",
+    "Vue sur une carte": "Seen on a map",
+    "{0} : ta clé ({1}) est dans ton sac tombé — {2}. Va le reprendre.": "{0}: your key ({1}) is in your dropped bag — {2}. Go and take it back.",
+    "{0} : ta clé ({1}) est dans ton sac tombé. Va le reprendre.": "{0}: your key ({1}) is in your dropped bag. Go and take it back."
   }
 }

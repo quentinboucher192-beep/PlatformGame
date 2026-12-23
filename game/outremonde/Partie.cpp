@@ -314,6 +314,14 @@ bool tientNova(const GameWorld& w, const Player& p, float dx = 0.0f) {
 }
 }  // namespace
 
+std::string Partie::regionDe(Vec2 at) const {
+    const int room = salles_.roomAt(at);
+    if (room < 0) return {};
+    const std::string& id = salles_.rooms[static_cast<size_t>(room)].region;
+    const auto it = std::find_if(salles_.regions.begin(), salles_.regions.end(), [&](const Region& r) { return r.id == id; });
+    return it != salles_.regions.end() ? it->name : std::string();
+}
+
 bool Partie::aMontrer(const std::string& region) const {
     return std::count_if(salles_.rooms.begin(), salles_.rooms.end(), [&](const Room& r) { return r.region == region && r.kind != "cachee"; }) > 1;
 }

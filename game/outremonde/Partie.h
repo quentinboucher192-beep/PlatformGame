@@ -92,6 +92,8 @@ public:
     int bonusCases() const { return bonus_; }
     /// Etat::capacite and the bonus, kSacMax at most.
     int capaciteSac() const;
+    /// The name of the region holding this point of the world (empty outside every room).
+    std::string regionDe(Vec2 at) const;
     int versVie() const { return static_cast<int>(etat.ramasses % kEclatsParVie); }
     Suite suite() const { return suite_; }
     /// True once after anything of `etat` changed (the scene writes the save).
