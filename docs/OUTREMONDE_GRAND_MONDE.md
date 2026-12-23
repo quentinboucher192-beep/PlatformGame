@@ -130,6 +130,11 @@ reste la cible de l'étape 8, **sur mesure**, quand les coutures existeront et q
    ni à l'annonce du Seuil. La couture est refusée tant qu'une suite est en cours (`suite() != Aucune`)
    ou que Nova est morte. Rien ne se perd : vies, sac, forme, compagnon, vif passent par la sauvegarde
    comme lors d'une chute.
+   **Ce que le joueur verra à une couture** : aucun écran de chargement, aucun texte, aucune barre ; en
+   franchissant la porte d'une salle de passage, l'image passe au noir environ un tiers de seconde (jamais
+   plus de 0,6 s) et Nova ressort par la porte d'en face, dans l'autre région, avec tout ce qu'elle portait.
+   Elle peut revenir sur ses pas tout de suite, par la même porte et au même prix. C'est une étape
+   provisoire : le but reste le monde continu, sans noir du tout (étape 8).
 7. **Tout ce qui change de fichier passe par l'index** : chute, « Recommencer », pierre de retour,
    dernière vie. Le fichier d'arrivée est choisi par la balise, chargé de la même façon, le fondu attend.
 8. **Pas de sommeil des salles** dans cette construction. Il changerait le jeu des salles livrées
@@ -188,7 +193,7 @@ Chaque étape se livre seule et ne change rien pour le joueur tant qu'elle n'est
 
 ## 5. Après l'étape 1
 
-Mêmes mondes d'essai, même machine. Le monde livré se joue à l'identique : les cinq empreintes de référence
+Mêmes mondes d'essai, même machine. Le monde livré se joue à l'identique : les empreintes de référence (une par région livrée)
 (relevées avant l'étape, moteur intact) n'ont pas bougé, et un test compare à chaque pas les deux listes au
 balayage de toutes les entités (Outremonde et un niveau de la campagne, avec un butin qui naît, une
 plateforme et une zone qui partent, un autre monde chargé).

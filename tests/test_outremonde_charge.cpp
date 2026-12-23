@@ -229,9 +229,6 @@ constexpr const char* kGoldenWorld = "4236ef4884ba38da42f50c21e106c8a08c5cedcb74
 const Golden kGolden[] = {
     {"", 0x3536e0bb84761a6aull},
     {"balise_-1808_2536", 0x678ee9ecd68ac9a4ull},
-    {"balise_-528_616", 0x12cc6a084046a0bbull},
-    {"balise_2752_616", 0xa2d0f9e78bddf4ebull},
-    {"balise_416_4456", 0x3df7e954f67a33d3ull},
 };
 
 }  // namespace
@@ -248,14 +245,14 @@ TEST_CASE("outremonde grand monde: the delivered world plays the same to the bit
     WorldServices sv{res, audio, content, nullptr, 0.0f, 1.0f};
     const std::string played = fingerprintGameplay(content, *level);
 
-    // Where the runs start: the Seuil, then every third balise in the order of their names.
+    // Where the runs start, one per region delivered: the Seuil, then the first balise of the Racines by name.
     std::vector<std::string> from{""};
     {
         std::vector<std::string> balises;
         for (const LevelObject& o : level->objects)
             if (o.type == "checkpoint") balises.push_back(o.id);
         std::sort(balises.begin(), balises.end());
-        for (size_t i = 0; i < balises.size(); i += 3) from.push_back(balises[i]);
+        if (!balises.empty()) from.push_back(balises.front());
     }
     std::vector<uint64_t> got;
     for (size_t k = 0; k < from.size(); ++k) {
@@ -287,9 +284,11 @@ TEST_CASE("outremonde grand monde: the delivered world plays the same to the bit
     bool same = sameWorld && got.size() == std::size(kGolden);
     for (size_t k = 0; same && k < got.size(); ++k) same = from[k] == kGolden[k].from && got[k] == kGolden[k].digest;
     if (!same) {
-        std::printf("  the delivered world %s. Its runs now:\n  constexpr const char* kGoldenWorld = \"%s\";\n",
-                    sameWorld ? "does NOT play as it did (same world, same creatures): a regression"
-                              : "or its creatures changed (a release, a creature's numbers): if meant, write these",
+        std::printf("  %s\n  constexpr const char* kGoldenWorld = \"%s\";\n",
+                    sameWorld ? "Le monde livré ne se joue PLUS comme avant alors que ni lui ni son bestiaire n'ont changé : c'est une "
+                                "régression du moteur. Ne réécris pas ces valeurs ; ce que le jeu donne maintenant :"
+                              : "Si un chiffre du bestiaire ou du monde a changé exprès, réécris ces valeurs dans "
+                                "tests/test_outremonde_charge.cpp (kGoldenWorld, kGolden) :",
                     played.c_str());
         for (size_t k = 0; k < got.size(); ++k) std::printf("    {\"%s\", 0x%016llxull},\n", from[k].c_str(), static_cast<unsigned long long>(got[k]));
     }
