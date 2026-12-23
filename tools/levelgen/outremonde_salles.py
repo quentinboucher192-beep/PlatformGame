@@ -3055,11 +3055,12 @@ def _dedale_tuyaux_trace(K, E, bouts, rangs):
     trait(min(xa, xb) - 0.5, y, max(xa, xb) + 0.5, y + 1)
 
 
-def _dedale_tuyaux_tresor(K, R, E, n, gain, cote):
-    """Le trésor du compartiment n, à la place `cote` (une colonne libre de E.places), et la fin de la salle à côté."""
+def _dedale_tuyaux_tresor(K, R, E, n, gain, cote, arrivee):
+    """Le trésor du compartiment n, à la place `cote` (une colonne libre de E.places), et la fin de la salle juste avant,
+    du côté du tuyau par lequel Nova arrive (sa colonne : `arrivee`)."""
     u = cote + 1
     tresor = _portes_en_bascule_tresor(K, E.x(u), E.sol[n], gain, "cleargent" if gain == "cle" else "gfiole")
-    v = u + 1.5 if cote % 9 == 1 else u - 2.5       # du côté où Nova arrive
+    v = u + 1.5 if arrivee > cote else u - 2.5
     xa, xb = sorted((E.x(v), E.x(v + 1)))
     fin = K.L.trigger(xa, E.sol[n] - 4, xb, E.sol[n])
     K.L.light(E.x(u), E.sol[n] - 2, "#ffd98a", 70, 0.1)
@@ -3116,14 +3117,14 @@ def dedale_tuyaux(K, R, v):
     if v == 4:
         # Chaque trajet file à l'étage de son compartiment : aucun trait ne descend à travers un autre compartiment
         # (le générateur refuse d'ailleurs un trésor sous un trait).
-        rangs = {0: random.sample([R.F - 5, R.F - 4], 2), 1: random.sample([R.F - 12, R.F - 11], 2)}
+        rangs = {0: random.sample([R.F - 5, R.F - 3], 2), 1: random.sample([R.F - 12, R.F - 10], 2)}   # jamais deux traits collés
         for l in liens:
             _dedale_tuyaux_trace(K, E, list(tuyaux[l].values()), rangs[l[1] > 2])
     if v == 5:
         for i, xm, ym, _ in tuyaux[0, a].values():
             L.event(i, "activate", [{"type": "toggle", "target": grille}], once=False)
-            L.light(xm, ym - 1.5, "#ff9a4a", 45, 0.25)
-    tresor, fin = _dedale_tuyaux_tresor(K, R, E, t, gain, libre)
+            L.light(xm, ym - 1.5, "#c08bff", 45, 0.25)       # violet : une grille fermée luit déjà orange
+    tresor, fin = _dedale_tuyaux_tresor(K, R, E, t, gain, libre, tuyaux[min(chemins[-1][-2:]), max(chemins[-1][-2:])][t][3])
     K.reussie(R, fin, "enter", retirer=retirer)
     L.sign(E.x(E.larg - 1.5), R.F, _DEDALE_TUYAUX_TEXTES[v])
 
@@ -3152,7 +3153,7 @@ _DEDALE_TUYAUX_TEXTES = {
     1: "Des tuyaux tous pareils, et rien d'écrit. Entre, regarde où tu sors, retiens-le : le tuyau d'où tu sors te ramène toujours.",
     3: "Une grille barre le tuyau du trésor. Son levier est dans un autre compartiment : trouve par où l'on y va.",
     4: "Chaque tuyau est dessiné sur le mur du fond. Suis le bon des yeux avant d'entrer : un seul mène au trésor.",
-    5: "Les tuyaux à la lueur orange font basculer la grille du trésor à chaque passage. Compte tes passages, ou trouve un chemin qui les évite.",
+    5: "Les tuyaux à la lueur violette font basculer la grille du trésor à chaque passage. Compte tes passages, ou trouve un chemin qui les évite.",
 }
 
 
@@ -3163,7 +3164,7 @@ _DEDALE_TUYAUX_TEXTES = {
 _LONGUE_MECHE_RAYON = 32
 _LONGUE_MECHE_TEXTES = {
     1: "Allume la première bombe et recule : chacune allume la suivante. Suis les murs qui tombent sans les devancer, puis cours, la porte du fond ne reste pas ouverte.",
-    3: "Trois fissures, trois bombes : touche une bombe et écarte-toi. Une seule chambre garde quelque chose, et sa lueur passe à travers la pierre.",
+    3: "Trois fissures, trois bombes : touche une bombe et écarte-toi. Une seule chambre garde quelque chose : regarde bien avant d'allumer.",
 }
 
 
@@ -3200,7 +3201,7 @@ def longue_meche(K, R, v):
             roc(0, 8, y - 5, y - 4)
             murs.append(fissure(cols, 6, y - 4, y))
             if k:
-                L.oneway(*cols(8, 15), y, K.BRANCH)
+                L.oneway(*cols(9, 15), y, K.BRANCH)     # pas à fleur du seuil : une branche qui touche un roc de même hauteur laisse glisser dedans
             bombes.append(_longue_meche_bombe(K, x(9.5), y, 2.0))
         y = F - 5 * bon
         tresor = tresor_en(x(2.5), y)
@@ -3284,8 +3285,9 @@ def lueurs_perdues(K, R, v):
         # suivantes : elles deviennent des planchers, et luisent.
         marches = [L.obj("door", [cols(u, u + 5)[0] * T, (F - 3 * (i + 1)) * T, 5 * T, T], props={"open": True}, rotation=90)
                    for i, u in enumerate(us)]
-        lots = [marches[0:2], marches[2:4], marches[4:5]]
-        places = [(x(22), F), (x(us[1] + 2.5), F - 6), (x(us[3] + 2.5), F - 12)]
+        # Le dernier levier est à 9 tuiles sous la corniche : sans ses deux marches, un double saut n'y monte pas.
+        lots = [marches[0:1], marches[1:3], marches[3:5]]
+        places = [(x(22), F), (x(us[0] + 2.5), F - 3), (x(us[2] + 2.5), F - 9)]
         leviers = [L.lever(px, py, ",".join(lot)) for (px, py), lot in zip(places, lots)]
         fermee = {"props": {"open": False}}
         K.reussie(R, fin, "enter", changer={**dict.fromkeys(marches, {"open": False}),
@@ -3316,7 +3318,7 @@ def lueurs_perdues(K, R, v):
 # ni noyade dans le moteur : on nage sans limite. Le levier est AU FOND de la cuve et sert autant qu'on veut : dedans,
 # eau basse, on le tire et l'eau porte jusqu'au bord ; eau haute, on sort à la nage. On n'y reste jamais enfermé.
 _EAU_A_REGLER_TEXTES = {
-    1: "Le trésor est tout en haut du puits, et rien n'y donne prise. Saute dans la cuve, tire le levier du fond, entre dans le puits par en bas : l'eau te portera.",
+    1: "Le trésor est tout en haut du puits, et rien n'y donne prise. Saute dans la cuve, tire le levier du fond, entre dans le puits par en bas et nage vers le haut.",
 }
 
 
