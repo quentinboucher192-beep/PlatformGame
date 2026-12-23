@@ -330,21 +330,35 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 22 97
             ++battues;
         }
     }
-    CHECK(battues == 54);
+    // The figures of each world released, by its number of rooms: a release adds its line (the test prints them). A world
+    // of another size (a trial, a release being made) is held to what holds in every world.
+    struct Compte { int battues, points, vifs; };
+    const std::map<int, Compte> livres{{65, {54, 22970, 39}}};
+    int creatures = 0;
+    for (const LevelObject& o : world().objects)
+        if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;
+    CHECK(battues == creatures);  // none outside every room
+    const auto livre = livres.find(n);
+    const int total = livre != livres.end() ? livre->second.points : static_cast<int>(v.vif().points) + 5000;
+    if (livre == livres.end())
+        std::printf("  monde de %d salles, pas encore livré : %d créatures battues, %d points avec le gardien\n", n, battues, total);
+    else
+        CHECK(battues == livre->second.battues);
+    CHECK(total >= 100 * (n - 1) + 5000 + battues);  // every room but the Seuil, the guardian, something for each creature
     CHECK(v.vif().especes.size() == 8);
-    CHECK(v.vif().points == 22970 - 5000);
+    CHECK(v.vif().points == total - 5000);
     CHECK(!gardien.empty());
     Enemy* g = placee(gardien);
     CHECK(g != nullptr);
     g->kill(*v.w);
-    CHECK(v.vif().points == 22970);
-    CHECK(v.vif().reserve() == 39);
+    CHECK(v.vif().points == total);
+    CHECK(v.vif().reserve() == (livre != livres.end() ? livre->second.vifs : gagnes(total)));
     CHECK(v.vif().especes.size() == 8);  // a guardian is no species: no first-time bonus, no weariness
     CHECK(v.vif().payes.contains(gardien));
     CHECK(v.vif().payes.size() == static_cast<size_t>(n));  // every room but the Seuil, and it (65 as released)
     // Another of the same object (a visit made again after a cut): never paid twice.
     v.w->spawnEnemy(std::string("aieule_racine"), v.nova().feet(), false, gardien)->kill(*v.w);
-    CHECK(v.vif().points == 22970);
+    CHECK(v.vif().points == total);
 }
 
 // 4 ------------------------------------------------------------------------------------------------ R2, R8, R9
