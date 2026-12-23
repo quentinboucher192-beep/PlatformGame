@@ -112611,6 +112611,18 @@
    ]
   },
   {
+   "fr": "Ta base : achète des meubles à La Brocante, juste à gauche, puis pose-les ici avec « Aménager ».",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Ta base : achète des meubles à La Brocante, puis pose-les ici avec « Aménager ».",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
