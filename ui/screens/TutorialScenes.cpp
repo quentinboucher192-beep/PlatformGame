@@ -297,6 +297,7 @@ private:
         g_.app.popScene();
     }
     void drawPreview(const Rect& P);
+    static constexpr const char* kCartes = "ui/outremonde_cartes.json";  // tools/assetgen/outremonde_cartes.py
     /// A frame of a generated sheet, `h` pixels tall, centred on `c`, at `time` of its clip (`once`: it stays on its last).
     void drawSheet(const char* anim, const char* clip, Vec2 c, float h, float time = 0.0f, bool once = false) {
         std::shared_ptr<Texture> tex;
@@ -446,12 +447,10 @@ void TutorialCardScene::drawPreview(const Rect& P) {
             // Three rooms side by side: each one lights up as Nova enters it.
             const float f = std::fmod(t / 3.6f, 1.0f);
             const float x = P.x + P.w * (0.06f + 0.88f * f);
-            const float rw = P.w * 0.28f, rh = P.h * 0.52f;
+            const float rh = std::min(P.w * 0.28f, P.h * 0.52f), rw = rh;  // a square frame of the sheet
             for (int i = 0; i < 3; ++i) {
                 const Rect room{P.x + P.w * (0.04f + 0.32f * static_cast<float>(i)), gy - rh, rw, rh};
-                const bool lit = x >= room.x;
-                r.fillRoundedRect(room, ui.s(6), lit ? Color{143, 232, 160, 110} : Color{30, 24, 60, 150});
-                r.drawRoundedRect(room, ui.s(6), lit ? kMint : Color{150, 130, 200, 255}, std::max(1.5f, ui.s(2)));
+                drawSheet(kCartes, x >= room.x ? "salle_allumee" : "salle_eteinte", room.center(), rh, t);
             }
             nova_.play("run");
             nova_.draw(r, {x, gy}, k);
@@ -494,8 +493,7 @@ void TutorialCardScene::drawPreview(const Rect& P) {
             const float x0 = P.center().x - (4.0f * side + 3.0f * gap) * 0.5f, y0 = P.center().y - side * 0.5f;
             auto slot = [&](int i) { return Rect{x0 + static_cast<float>(i) * (side + gap), y0, side, side}; };
             for (int i = 0; i < 4; ++i) {
-                r.fillRoundedRect(slot(i), ui.s(6), Color{30, 24, 60, 170});
-                r.drawRoundedRect(slot(i), ui.s(6), i == 3 ? kGold : Color{150, 130, 200, 255}, std::max(1.5f, ui.s(i == 3 ? 3.0f : 2.0f)));
+                drawSheet(kCartes, i == 3 ? "case_or" : "case", slot(i).center(), side, t + 0.3f * static_cast<float>(i));
             }
             const float cyc = std::fmod(t, 3.0f);
             const float u = applyEase(Ease::OutCubic, std::clamp((cyc - 0.7f) / 0.9f, 0.0f, 1.0f));

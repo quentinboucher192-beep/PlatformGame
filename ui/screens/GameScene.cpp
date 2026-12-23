@@ -1365,9 +1365,12 @@ void GameScene::restart() {
         o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
         o.outremonde = true;
         o.outremondeNeuves = omNeuves_;  // the bestiary: still to be shown in the pause of the visit made again
-        if (opt_.outremondeEssai)  // the doors before the balise close again: back to it only, else the trial starts afresh
-            o.outremondeEssai = std::make_shared<const outremonde::Save>(
-                omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Balise && !omSave_.balise.empty() ? omSave_ : outremonde::Save::essai());
+        if (opt_.outremondeEssai) {  // the doors before the balise close again: back to it only, else the trial starts afresh
+            const bool balise = omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Balise && !omSave_.balise.empty();
+            o.outremondeEssai = std::make_shared<const outremonde::Save>(balise ? omSave_ : outremonde::Save::essai());
+            // The last life lost or a stone of return: where the real game goes to the Seuil, the trial starts over — said.
+            if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Retour || omPartie_->suite() == outremonde::Partie::Suite::Seuil)) o.trainingNote = "Ici, c'est un essai : il reprend du début.";
+        }
         g_.app.replaceTop(makeGameScene(g_, level_.id, std::move(o)), 0.3f);
         return;
     }
@@ -2944,6 +2947,7 @@ void GameScene::outremondeStart() {
     pl.health = pl.maxHealth();
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
+    if (opt_.outremondeEssai && !opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 6.0f);  // « il reprend du début »
     if (opt_.level) omPartie_->reprendreVif(*world_, *opt_.level, omSave_.visited, omSave_.taken);  // the vif: what was explored before it existed
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
     if (opt_.spawn)
