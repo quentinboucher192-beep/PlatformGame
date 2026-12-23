@@ -1050,6 +1050,8 @@ La maquette validée est gardée telle quelle dans [media/outremonde_maquette.ht
 régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), les boss (`BB`), les boutiques
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
 
+**Le grand monde** (4 200 salles, 13 régions : mesures du niveau unique, chargement par région, carte, étapes) : [OUTREMONDE_GRAND_MONDE.md](OUTREMONDE_GRAND_MONDE.md)
+
 **Les types de salles** (catalogue validé par le joueur le 22 décembre 2026, avec ses choix par défaut) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
 décrit 47 types — chacun une chose à faire, pas un décor —, leurs cinq variantes (235 en tout, depuis que le joueur
 vise 500 heures et environ 4 200 salles), les 17 règles contre la répétition, le tableau régions × types, le nombre de
