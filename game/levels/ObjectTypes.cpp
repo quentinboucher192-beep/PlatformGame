@@ -87,11 +87,13 @@ PropDef pEnum(const char* key, const char* label, const char* def, std::vector<s
 
 const std::vector<std::string> kMaterials = {"ruin_stone", "ancient_metal", "crystal",     "root",
                                              "basalt",     "obsidian",      "forge_metal", "glacier_ice",
-                                             "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock"};
+                                             "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock",
+                                             "conduit_iron", "hollow_sandstone", "drowned_slag"};
 const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal ancien", "Cristal",
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
-                                                  "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse"};
+                                                  "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse",
+                                                  "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée"};
 const std::vector<std::string> kPowers = {"dash",         "wave",        "shield",  "impulse", "teleport",
                                           "glide",        "ground_pound", "charge_shot", "grapple", "triple_jump",
                                           "time_slow",    "magnet",      "air_dash", "plasma_bomb",
@@ -286,9 +288,10 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultLayer = "terrain";
         t.props = {pEnum("style", "Style", "ruin_bridge",
                          {"ruin_bridge", "tech_ledge", "root_branch", "basalt_ledge", "chain_grate", "ice_ledge",
-                          "snow_bridge"},
+                          "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
-                          "Grille suspendue", "Corniche de glace", "Pont enneigé"})};
+                          "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
+                          "Grille de foyer"})};
         t.assets = {"textures/tiles/platforms.json", "textures/tiles/platforms.png"};
         t.help = "On peut sauter au travers par dessous et descendre avec Bas + Saut.";
         add(t);
@@ -1183,6 +1186,9 @@ std::vector<PaletteEntry> buildPalette() {
     add("Glace (glissante)", "solid", {{"material", "glacier_ice"}});
     add("Roche enneigée", "solid", {{"material", "snow_rock"}});
     add("Métal givré", "solid", {{"material", "frost_metal"}});
+    add("Fer des Conduits", "solid", {{"material", "conduit_iron"}});
+    add("Grès creux", "solid", {{"material", "hollow_sandstone"}});
+    add("Briques de la Forge noyée", "solid", {{"material", "drowned_slag"}});
     add("Pont en ruine", "oneway", {{"style", "ruin_bridge"}});
     add("Corniche technologique", "oneway", {{"style", "tech_ledge"}});
     add("Branche", "oneway", {{"style", "root_branch"}});
@@ -1190,6 +1196,9 @@ std::vector<PaletteEntry> buildPalette() {
     add("Grille suspendue", "oneway", {{"style", "chain_grate"}});
     add("Corniche de glace", "oneway", {{"style", "ice_ledge"}});
     add("Pont enneigé", "oneway", {{"style", "snow_bridge"}});
+    add("Tuyau des Conduits", "oneway", {{"style", "conduit_pipe"}});
+    add("Corniche de sable", "oneway", {{"style", "sand_shelf"}});
+    add("Grille de foyer", "oneway", {{"style", "forge_grate"}});
     add("Plateforme mobile", "moving_platform");
     add("Bulle porteuse", "bubble");
     add("Plateforme fragile", "crumble_platform");

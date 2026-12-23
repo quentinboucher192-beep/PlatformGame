@@ -34,7 +34,12 @@ inline constexpr const char* kAntichambreId = "outremonde_antichambre";  // its 
 struct Region {
     std::string id, name;
     Color color;
+    /// Its own backdrop (docs/OUTREMONDE.md, « Le décor d'une région »), each optional — absent: the level's own
+    /// (« background », « backgroundColor », « ambientLight » of metadata.outremonde.regions[]). Display only.
+    std::vector<ParallaxLayerDef> background;
+    std::optional<Color> backgroundColor, ambientLight;
 };
+inline constexpr size_t kMaxRegionPlanes = 16;  // of a region's backdrop: the rest of a longer list is dropped
 
 struct Room {
     std::string id, region;
