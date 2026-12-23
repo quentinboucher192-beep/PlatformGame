@@ -95,7 +95,7 @@ void LevelEditorScene::openObjectMenu(Vec2 at, Vec2 w, bool keyboard) {
                 const std::string key = pd.key;
                 picks.push_back(shell::command("pick" + key, std::format("Choisir dans la vue : {0}", pd.label), "", [this, key] {
                     pickTarget_ = key;
-                    flash("Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler");
+                    flash("Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler");
                 }, editable));
             }
         for (const auto& other : level_.objects) {

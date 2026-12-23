@@ -21884,14 +21884,9 @@
    ]
   },
   {
-   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
-   "where": [
-    "editors/level_editor/LevelEditorObjectMenu.cpp"
-   ]
-  },
-  {
    "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler",
    "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -23821,7 +23816,8 @@
    "fr": "Coffre en bois",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23834,7 +23830,8 @@
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23847,7 +23844,8 @@
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -26643,6 +26641,7 @@
     "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
+    "ui/screens/OutremondeCoffre.cpp",
     "ui/screens/RaidEndScene.cpp"
    ]
   },
@@ -67977,8 +67976,16 @@
    ]
   },
   {
+   "fr": "Les flèches déplacent la vue · Échap : désélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Les flèches déplacent la vue · Échap : les rendre aux panneaux",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
@@ -139155,7 +139162,8 @@
    "where": [
     "data/enemies/aurorax.json",
     "data/enemies/echo_aurorax.json",
-    "server/site/communaute.js"
+    "server/site/communaute.js",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {

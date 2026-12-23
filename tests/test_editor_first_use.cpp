@@ -461,13 +461,25 @@ void firstUse(int width, int height, Language lang) {
             CHECK(scene->statusHelpForTest().rfind("Clic, Entrée ou A : tester d'ici", 0) == 0);
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
             app.runFrames(2);
-            CHECK(scene->statusHelpForTest().rfind("Clic, Entrée ou A", 0) != 0 && scene->viewKeysForTest());
+            // (The test given up: the keys are back where they were — the panels —, not left stuck to the view.)
+            CHECK(scene->statusHelpForTest().rfind("Clic, Entrée ou A", 0) != 0 && !scene->viewKeysForTest());
+            // A link being chosen while the view has the keys: the arrows reach its row in Structure all the same.
+            motion(scene->viewportForTest().center(), false);
+            app.runFrames(2);
+            CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
             scene->pickForTest("a.target");
             app.runFrames(2);
             CHECK(scene->statusHelpForTest().rfind("Clic, ou sa ligne dans Structure", 0) == 0);
+            right();
+            right();
+            CHECK(g.ui.hasFocus());
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
             app.runFrames(2);
             CHECK(!scene->pickingForTest());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // (the button reached with the keys given up: the view has them)
+            app.runFrames(2);
+            CHECK(scene->viewKeysForTest() && !g.ui.hasFocus());
+            CHECK(scene->statusHelpForTest().rfind("Les flèches déplacent la vue", 0) == 0);  // the status bar says so
 
             // ---- A level just created (the explorer may hold the keyboard on its row): Échap hands the arrows to the view.
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
@@ -493,6 +505,7 @@ void firstUse(int width, int height, Language lang) {
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
             app.runFrames(2);
             CHECK(scene->shownSelection().size() == 1 && !g.ui.hasFocus() && scene->viewKeysForTest());
+            CHECK(scene->messageForTest() == "Les flèches déplacent la vue · Échap : désélectionner");  // what the next one does
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
             app.runFrames(2);
             CHECK(scene->shownSelection().empty());
@@ -510,11 +523,14 @@ void firstUse(int width, int height, Language lang) {
             motion(over, false);
             app.runFrames(2);
             CHECK(scene->explorerKeysForTest() && g.ui.hasFocus());
+            key(SDL_SCANCODE_D, SDLK_D);  // ZQSD still move the view while the explorer holds the arrows
+            app.runFrames(2);
+            CHECK(scene->viewPansForTest());
             button(over, true);
             app.runFrames(1);
             button(over, false);
             app.runFrames(2);
-            CHECK(!scene->explorerKeysForTest());
+            CHECK(!scene->explorerKeysForTest() && scene->viewKeysForTest());  // (a click without a move gives the view the keys)
         }
         app.popScene();
     }
