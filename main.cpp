@@ -953,7 +953,7 @@ int main(int argc, char** argv) {
         app.pushScene(makeGameScene(game, level, opt));
     } else if (has("--tutorial") || has("--tutorial-welcome")) {
         // 2.64: the tutorial of the first launch at once, or its welcome (checks, captures).
-        std::unique_ptr<Scene> run = has("--tutorial") ? makeTutorialRun(game) : makeTutorialWelcome(game);
+        std::unique_ptr<Scene> run = has("--tutorial") ? makeTutorialRun(game) : makeTutorialWelcome(game, has("--outremonde-didacticiel"));  // with it: the Otherworld's welcome
         app.pushScene(run ? std::move(run) : makeMainMenu(game));
     } else if (has("--outremonde-didacticiel")) {
         // L'Antichambre at once, the Outremonde's entrance tutorial (checks, captures): nothing of it is saved.
