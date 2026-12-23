@@ -178,6 +178,10 @@ public:
     // Keys of the powers (2.31): each power keeps its own key in the level (the level's, the
     // player's, the suggestion); the slot keys of the input follow the powers carried.
     const LevelData& level() const { return level_; }
+    /// The level the keys of the powers are resolved on, for the game and for « Touches de ce niveau » alike. In the
+    /// Outremonde: the world as built — every tablet, found or not, in the world's order — without start powers
+    /// (level() has the player's choice there, and no longer the tablets found).
+    LevelData powerKeyLevel() const;
     const PowerKeyMap& powerKeys() const override { return powerKeys_; }
     /// Powers given besides the level's own (boss training): « Touches de ce niveau » lists them too.
     const std::vector<std::string>& powerKeyExtra() const { return powerKeyExtra_; }
