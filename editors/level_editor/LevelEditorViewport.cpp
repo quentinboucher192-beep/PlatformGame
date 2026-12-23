@@ -227,26 +227,13 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     // A click in the view: no widget of a panel keeps the focus (its keys — D, the arrows, Espace — are the view's alone).
     if (inside && (in.mousePressed(SDL_BUTTON_LEFT) || (!ui.editingText() && (in.mousePressed(SDL_BUTTON_RIGHT) || in.mousePressed(SDL_BUTTON_MIDDLE)))))
         ui.clearFocus();  // (only a LEFT press ends a text being typed)
-    // The keys go where the keyboard is: the mouse moved over the view, a hover left behind on a panel holds nothing.
-    if (inside && ui.usingPointer() && in.mouseMovedThisFrame() && !ui.editingText()) {
-        ui.clearFocus();
-        viewKeys_ = true;
-    }
-    // A button reached with the keyboard or the gamepad keeps the arrows and ZQSD (they go from button to button):
-    // the view stays still, where both moved at once before.
-    const bool widgetKeys = ui.hasFocus() && !ui.usingPointer();
-    const bool padNav = in.padPressed(Action::MenuUp) || in.padPressed(Action::MenuDown) || in.padPressed(Action::MenuLeft) || in.padPressed(Action::MenuRight);
-    if (padNav) viewKeys_ = false;  // the cross and the left stick go to the panels (the right stick moves the view)
     if (!ui.editingText()) {
         // The gamepad: the right stick moves the view (the left one goes from button to button), the triggers zoom.
         const float dt = g_.app.frameTime() / 1000.0f;
         cam_.center += in.rightStick() * (600.0f / cam_.zoom * dt);
         if (const float z = in.rightTrigger() - in.leftTrigger(); std::abs(z) > 0.2f) cam_.zoomAt(vp, vp.center(), std::pow(2.2f, z * dt));
     }
-    viewPans_ = !ui.editingText() && !in.ctrl() && !in.alt() && !widgetKeys;  // Alt + arrows moves the selection, not the view too
-    if (viewPans_) {
-        // The view has the keys (the mouse over it, or Échap): they move it, and take no button of a panel.
-        if (viewKeys_ && !ui.hasFocus()) ui.consumeNavigation(true, true);
+    if (!ui.editingText() && !in.ctrl() && !in.alt()) {  // Alt + arrows moves the selection, not the view too
         float speed = 600.0f / cam_.zoom * (g_.app.frameTime() / 1000.0f) * (in.shift() ? 2.5f : 1.0f);
         // The arrows (and the stick) are the file explorer's while it is focused: they move in its tree.
         const bool arrows = !explorer_.ownsKeys();
@@ -636,14 +623,8 @@ void LevelEditorScene::handleShortcuts() {
     if (in.keyPressed(SDL_SCANCODE_ESCAPE) || padBack) {
         if (pickWave_ >= 0) pickWave_ = -1;  // 2.162.1: the wave's enemies chosen (the arena stays selected)
         else if (tool_ == Tool::Place) tool_ = Tool::Select;
-        else if (!selection_.empty()) selection_.clear();
-        else if (padBack) shell_.menuBar.openMenu(0, true);
-        else if (!explorer_.ownsKeys()) {
-            // Nothing left to give up: Échap hands the arrows to the view, or back to the panels.
-            viewKeys_ = ui.hasFocus() || !viewKeys_;
-            ui.clearFocus();
-            flash(viewKeys_ ? "Les flèches déplacent la vue · Échap : les rendre aux panneaux" : "Les flèches vont de bouton en bouton · Échap : les rendre à la vue");
-        }
+        else if (!selection_.empty() || !padBack) selection_.clear();
+        else shell_.menuBar.openMenu(0, true);
     }
     // 2.93: the player's keys (Paramètres › Contrôles › « Éditeur de niveaux », docs/CONTROLES.md); a key
     // the system repeats while held repeats its shortcut, as before. Maj with them stays fixed.

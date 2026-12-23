@@ -2,13 +2,13 @@
 
 # L'Outremonde : catalogue des types de salles
 
-**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Il a ensuite choisi de viser 500 heures : le catalogue passe de trois à cinq variantes par type ; les deux dernières de chaque fiche, (d) et (e), sont nouvelles et n'ont pas encore été relues par lui. Deux types sont écrits dans le générateur (`halte`, `porte_qui_se_referme`) ; aucune salle livrée n'en vient encore. Pour en écrire un autre : section 9.
+**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Il a ensuite choisi de viser 500 heures : le catalogue passe de trois à cinq variantes par type ; les deux dernières de chaque fiche, (d) et (e), sont nouvelles et n'ont pas encore été relues par lui. Dix-neuf types sont écrits dans le générateur (les fonctions `@type_de_salle` de `tools/levelgen/outremonde_salles.py` : `halte`, `porte_qui_se_referme`, `portes_en_bascule`, `mur_qui_ment`, `code_des_cristaux`, `caisse_porteuse`, `tresor_sous_verre`, `butin_piege`, `salle_piege`, `arene_changeante`, `constellation`, `trois_grilles`, `epreuve_du_pouvoir`, `passage_retour`, `sol_interdit`, `danger_aux_trousses`, `grand_puits`, `voyage_suspendu`, `pas_mesure`) ; `convoi` est écrit à part et n'est pas livré ; aucune salle livrée n'en vient encore. Pour en écrire un autre : section 9.
 
 47 types, 235 variantes, 8 familles. **35 types se construisent avec le moteur d'aujourd'hui**, sans rien y ajouter, au moins pour leurs premières variantes ; 5 attendent des créatures ou un petit réglage, 7 attendent les formes, la base ou les compagnons.
 
 Un type est **une chose à faire**, pas un décor : la région donne le décor, les créatures et la mécanique ; le type donne le but et le geste. Aujourd'hui les cinq modèles de salle ordinaire font presque tous faire la même chose : monter des branches et prendre des éclats.
 
-**Source** : fusion des 59 types des quatre propositions, avec les deux inventaires. Les objets cités sont comparés au registre `EntityFactory.cpp`. Fiches écrites en lisant le code : durées et difficultés sont des visées, seuls les deux types écrits sont passés au solveur (section 8).
+**Source** : fusion des 59 types des quatre propositions, avec les deux inventaires. Les objets cités sont comparés au registre `EntityFactory.cpp`. Fiches écrites en lisant le code : durées et difficultés sont des visées, seuls les types écrits sont passés au solveur (section 8).
 
 ## 1. Vue d'ensemble
 
@@ -899,7 +899,7 @@ Les lignes « Décidé » sont le choix du joueur ; les autres sont retenues tan
 
 ## 8. Ce qui n'est pas vérifié
 
-- Aucun joueur n'a essayé une salle typée : confort, difficulté, durées, lisibilité. Le solveur, lui, a traversé et réussi les deux types écrits, dans des mondes d'essai (section 9, « Prouver une salle »).
+- Aucun joueur n'a essayé une salle typée : confort, difficulté, durées, lisibilité. Le solveur, lui, a traversé les types écrits dans des mondes d'essai (section 9, « Prouver une salle ») ; les preuves des types Parcours n'ont pas été rejouées depuis leur dernière fusion.
 - Le nombre de mécaniques compatibles par type (3, 2, 1) est une hypothèse ; la faisabilité des règles sur un vrai plan de 430 salles aussi : aucun placement n'a été lancé, les distances viennent d'un petit graphe de 59 salles.
 - L'ordre imposé (« L'ordre des cloches ») vient d'un assemblage de circuits lu dans le code, jamais monté.
 - Les 94 nouvelles variantes ont été relues une fois par deux contradicteurs (la joueuse, le moteur) ; 25 ont été refusées et réécrites, puis relues par deux autres : 13 ont encore changé de texte, puis ont été relus une fois par un contrôleur, qui n'a rien joué ; il a fait retoucher quelques mots de deux d'entre eux, « Le duel sur la pointe des pieds » et « Où l'eau s'arrête ». Les portées citées (saut lancé, ricochet, fil attrapé en vol) sont à mesurer.

@@ -26,6 +26,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles.json",           // L'Outremonde, les Racines suspendues
     "animations/outremonde_projectiles_conduits.json",  // ... les Conduits
     "animations/outremonde_projectiles_sables.json",    // ... les Sables creux
+    "animations/outremonde_projectiles_forge.json",     // ... la Forge noyée
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
 std::vector<std::shared_ptr<AnimationSet>> moreProjectileSheets(ResourceManager& res);

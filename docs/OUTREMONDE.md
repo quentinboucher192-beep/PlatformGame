@@ -266,7 +266,7 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
     atteint. Ces deux contrôles sont généreux : un refus est sûr pour les mécaniques qu'ils connaissent, « atteint » ne prouve
     rien (la preuve, c'est `outremonde_preuve.py`).
 
-## Le bestiaire (2.192 : les Racines suspendues ; 2.193 : les Conduits ; 2.194 : les Sables creux)
+## Le bestiaire (2.192 : les Racines suspendues ; 2.193 : les Conduits ; 2.194 : les Sables creux ; 2.197 : la Forge noyée)
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
@@ -337,7 +337,7 @@ Le bestiaire de la deuxième région est livré avant ses salles : ses créature
   sur leur propre planche (`assets/animations/outremonde_projectiles_conduits.json`).
 * Une région de plus = une planche de tirs de plus, jamais une planche redessinée : une ligne dans
   `kMoreProjectiles` (`game/gameplay/Projectile.h`, lues dans l'ordre), et son dossier dans
-  `ui/widgets/FolderList.cpp` (`enemyFolderOrder` : Boss, Racines, Conduits, Sables creux).
+  `ui/widgets/FolderList.cpp` (`enemyFolderOrder` : Boss, Racines, Conduits, Sables creux, Forge noyée).
 * Le Ver se touche partie par partie (cœur = point faible ×2, anneaux = blindage ×0,5, tête dangereuse pendant le
   coup de tarière) : `python3 tools/assetgen/hitparts.py --only ver_conduits --rig-labels` après tout changement de
   sa planche.
@@ -387,7 +387,7 @@ La Reine ne marche pas, sa robe glisse. Ses trois phases (seuils 100, 66 et 33 %
 | Jarres de poussière | trois jarres, trois nuages qui restent | se loger entre deux marques |
 | Voûte percée | si Nova est loin (15 cases au moins) : six filets de sable tombent de la voûte, l'un après l'autre | s'arrêter entre deux marques, sans sauter |
 
-* Mêmes outils que pour les deux autres régions : `tools/contentgen/outremonde.py` écrit les vingt-sept définitions,
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` écrit leurs définitions,
   `tools/assetgen/characters/outremonde_<id>.py` les planches. Les sept tirs (`note_sel`, `motte_lourde`, `jet_sable`,
   `bouffee`, `petale_gypse`, `jarre`, `filet_sable`) sortent de `tools/assetgen/outremonde_projectiles_sables.py`, sur
   leur propre planche (`assets/animations/outremonde_projectiles_sables.json`), dessinés couchés, tête à droite : le
@@ -402,6 +402,66 @@ La Reine ne marche pas, sa robe glisse. Ses trois phases (seuils 100, 66 et 33 %
 * À placer avec soin, le jour où la région a ses salles : Voilesel dans une salle d'au moins 24 cases de large (ses
   doubles naissent à 170 px de chaque côté), Bêchon et Portejarre à 4 cases au moins d'un mur mince (le terrier ne
   regarde pas les murs), aucun Enlisard au bord d'un trou (son bond non plus).
+
+### La Forge noyée (2.197)
+
+Le bestiaire de la quatrième région est livré avant ses salles, comme ceux des Conduits et des Sables : ses créatures
+sont dans les éditeurs (dossier « Outremonde › Forge noyée »), pas encore dans le monde. Elles portent
+`"outremonde": "forge"`. Ce sont des outils de fonderie qui ont pris vie dans la lave.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Lingotin | sol, patrouille | le premier coup le met en rage : le finir d'affilée, ou ne pas le toucher |
+| Tenaillon | sol, garde ses distances | ses étincelles retombent toujours aux mêmes distances : l'abri est juste devant lui, à longueur de bras |
+| Creusard | sol, garde sa place puis suit | son creuset pare tout de face et tourne vers Nova : un saut bas par-dessus lui, deux ou trois coups dans le dos |
+| Gueusard | sol, patrouille | il bascule du côté où l'élan de Nova l'emporte : reculer d'un pas, ou le feinter |
+| Roulebande | sol, patrouille | le sol repousse autour de lui : entrer en courant, frapper, se laisser porter dehors avant le bélier |
+| Coulaile | vol | elle se pose là où Nova était, puis verse vers elle une nappe brûlante : quitter la marque, puis sauter par-dessus elle |
+| Croquepalan | vol | son piqué emporte un pouvoir pendant 8 s : s'écarter de la ligne une fois figée ; le tuer rend le pouvoir |
+| Lingotière | moule fixe | elle démoule des Lingotins, deux au plus à la fois : casser le moule d'abord, de l'autre côté |
+| **Le Fondeur** | gardien (`fondeur`) | 90 points de vie, trois phases, sept attaques ; jamais un giga-boss |
+
+Le Fondeur porte deux creusets au bout d'un joug qui a poussé dans ses épaules. Ses trois phases (seuils 100, 66 et
+33 % de sa vie) :
+
+1. **Le vieux joug** : Coup de balancier, Vagues de fonte, Éclats du joug, Égouttée ;
+2. **Les scories montent** : Coup de balancier, Égouttée, Trait de scorie, Creusets renversés ;
+3. **Le joug se fend** : les six attaques des deux premières phases, par enchaînements de deux.
+
+À bout de vie, il ne tombe pas tout de suite : il rugit et lance sa septième attaque, Dernière coulée (`finalAttacks`).
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Coup de balancier | son creuset avant part au bout de sa chaîne, au ras du sol | reculer dès l'annonce ; aucun saut simple ne la passe |
+| Vagues de fonte | deux coulées de trois gouttes en cloche, chacune là où est Nova quand elle part | courir sans s'arrêter |
+| Éclats du joug | trois paires d'étincelles, juste au-dessus et juste au-dessous de Nova | ne pas bouger : de près, fuir est puni aussi |
+| Égouttée | onze larmes de scorie tombent l'une après l'autre, de lui vers Nova et au-delà | courir devant la file ; dos au mur, se tenir entre deux marques |
+| Trait de scorie | un trait qui rebondit deux fois, son trajet montré une seconde avant | sortir du dessin d'un pas |
+| Creusets renversés | deux creusets, l'un après l'autre, là où est Nova ; chacun laisse une flaque qui brûle | courir dans un seul sens, sans demi-tour |
+| Dernière coulée | son dernier souffle : sept grosses gouttes tombent d'un coup | se glisser entre deux marques |
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` écrit leurs définitions,
+  `tools/assetgen/characters/outremonde_<id>.py` les planches. Les cinq tirs (`goutte_fonte`, `etincelle_fer`,
+  `larme_scorie`, `creuset_plein`, `limaille`) sortent de `tools/assetgen/outremonde_projectiles_forge.py`, sur leur
+  propre planche (`assets/animations/outremonde_projectiles_forge.json`), dessinés tournés vers la droite : le jeu les
+  tourne selon leur vitesse. `limaille` est au Tenaillon, les quatre autres au Fondeur.
+* Les quatre signes de la région, sur chaque créature : un vide dans la silhouette (anneau, anse, crochet, mâchoires
+  ouvertes), la lumière qui vient du dessous, une crête d'acier bleui de deux lames (quatre pour Le Fondeur) toujours
+  du même côté et dressée pendant toute annonce, un cœur vert acide qui gonfle puis blanchit, et s'éteint à la mort.
+  Dans les salles de la Forge, ce vert reste réservé aux cœurs et aux nappes de scorie : ni poison ni acide verts.
+* Le Fondeur se touche partie par partie (cœur = point faible ×2, creusets = blindage ×0,5 ; corps, tête, joug,
+  manteau, bras et chaînes ×1) : `python3 tools/assetgen/hitparts.py --only fondeur --rig-labels` après tout
+  changement de sa planche. Le cœur se prend de face, d'un petit saut sous le creuset avant.
+* Ses `attackRange` (140) et l'écart des marques de l'Égouttée (`spread` 50) vont ensemble : il s'arrête à 0,7 fois
+  cette portée, ce qui laisse à Nova, dos au mur, la place d'éviter le balancier et de tenir entre deux larmes.
+* Lingotin, Creusard, Roulebande et Croquepalan sont les premières créatures du jeu à employer la rage au premier
+  coup (`enrage`), le bouclier qui tourne (`frontShield`), l'aura qui repousse (`pullAura` négative) et le vol d'un
+  pouvoir (`stealPower`), jusqu'ici offerts aux seuls éditeurs (aucune règle de simulation ne change).
+* À placer avec soin, le jour où la région a ses salles : `lingotin.json` s'écrit avant `lingotiere.json` (qui
+  l'invoque) ; Creusard sous 90 px de plafond libre au moins et 60 px de sol de chaque côté ; Lingotière avec 64 px de
+  sol libre de chaque côté et 100 px de plafond ; Roulebande à 48 px au moins de toute cloison mince (son aura traverse
+  les murs) et à 80 px d'une fosse de lave ; Gueusard une fois au moins à 40 à 60 px d'une fosse (il y bascule) ;
+  Croquepalan après la première tablette de pouvoir ; dans l'antre du Fondeur, des perchoirs de 144 px de haut au plus.
 
 ## Vies et objets (étape 2)
 
@@ -870,7 +930,9 @@ trappe, les vend.
   par un plan de la base, donné par chaque gardien vaincu). Ses dalles et sa borne montrent
   jusqu'où il va.
 * **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
-  dessous. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
+  dessous. À la **borne** (le bout droit du terrain), c'est toujours « Aménager », même devant un meuble : un sol
+  rempli de meubles utiles (fontaine, lit, vitrine, deux coffres : les 8 cases du départ) garde ainsi son entrée. **Haut tenu**, sans meuble devant Nova, la main s'efface : Haut + Interagir reste
+  l'objet rapide, sur le terrain comme ailleurs (Haut doit être tenu un pas avant Interagir). On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
   occupée vise le premier rang libre au-dessus) ; deux meubles ne se chevauchent jamais, aucun ne sort du terrain
   (« Pas la place ici. »). Seul le **décor** (lampe, plante, tapis, statue…) s'empile : ce qui s'utilise (coffre,
   lit, fontaine, vitrine, établi…) se pose **au sol**, où Nova l'atteint (« Ce meuble se pose au sol, pas sur un
@@ -891,7 +953,8 @@ trappe, les vend.
   « ramassés »). Aujourd'hui aucun trésor ne se trouve encore : le bouton ne paraît donc pas.
 * **Les gardiens** : un gardien vaincu donne, une seule fois, une **statue**, un **plan de la base** et son
   **trophée** — aussi à qui l'avait vaincu avant cette version (lecture de `taken` au début de la visite). Sac
-  plein : la récompense attend la visite suivante, rien n'est donné à moitié. Le plan, dans l'écran « Ta base » :
+  plein : rien n'est donné à moitié, la récompense attend et arrive dès que deux cases sont libres (retentée à
+  chaque pas, `Base::retenter` — cases prêtées par un compagnon comprises). Le plan, dans l'écran « Ta base » :
   « Agrandir le terrain » (ordre 23), jusqu'à 16 × 7. La **vitrine** (à la Brocante) montre le trophée dès qu'il
   y en a un ; Interagir devant elle (« Regarder ») dit combien elle en expose.
 * **La fontaine** : Interagir devant elle (« Boire ») remet tous les cœurs. **Le lit** : Interagir devant lui
@@ -978,7 +1041,7 @@ vise 500 heures et environ 4 200 salles), les 17 règles contre la répétition,
 salles de chaque région et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Aucune salle du
-catalogue n'est encore dans le jeu (deux types, `halte` et `porte_qui_se_referme`, sont écrits et prouvés) : le monde livré n'a
+catalogue n'est encore dans le jeu (dix-neuf types sont écrits dans le générateur, voir l'état en tête du catalogue) : le monde livré n'a
 que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles quelles, les types arrivent par des salles nouvelles.
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)

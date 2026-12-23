@@ -153,8 +153,10 @@ public:
     bool aVendre() const;
     /// The guardians beaten (`taken`: what the save keeps as taken for good) give, once each, a statue and a plan of
     /// the base, and their trophy to the display case — also to who beat them before this version. A full bag: the
-    /// reward waits for the next call (the visit's start, a guardian beaten). Returns how many were given now.
-    int recompenser(GameWorld& w, const std::set<std::string>& taken);
+    /// reward waits, and retenter() gives it as soon as two slots are free. Returns how many were given now.
+    int recompenser(GameWorld& w, const std::set<std::string>& taken, bool again = false);
+    /// Each step (Partie::apresPas): a reward the full bag refused is tried again, without saying again that it waits.
+    void retenter(GameWorld& w);
     /// The guardians of this world: the id of their object, their kind.
     const std::vector<std::pair<std::string, std::string>>& gardiens() const { return gardiens_; }
     /// The bag slot of a plan of the base (-1: none, or the plot is at its largest).
@@ -187,6 +189,7 @@ private:
     Partie& partie_;
     Rect terrain_{};
     std::vector<std::pair<std::string, std::string>> gardiens_;
+    std::set<std::string> attendus_;  // the guardians (their object's id) whose reward waits for room in the bag
     bool placee_ = false;
     int ouvert_ = -1;
     std::string avis_;

@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "gueusard",
+  "name": "Gueusard",
+  "description": "Un bloc de fonte sur un seul tendon replié. Il bascule du côté où ton élan t'emporte : à toi de choisir lequel.",
+  "family": "heavy",
+  "animation": "animations/gueusard.json",
+  "size": [
+    32,
+    34
+  ],
+  "scale": 1.0,
+  "hp": 8,
+  "contactDamage": 2,
+  "speed": 16,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.9,
+  "detectionRange": 150,
+  "attackRange": 56,
+  "loseRange": 230,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bascule_de_fonte",
+      "name": "Bascule de fonte",
+      "type": "lunge",
+      "damage": 2,
+      "range": 60,
+      "telegraph": 0.75,
+      "active": 0.45,
+      "recover": 0.9,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 120,
+      "lead": 1.0,
+      "knockback": 240,
+      "sound": "sounds/story_stone.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#a6ff1f",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}
