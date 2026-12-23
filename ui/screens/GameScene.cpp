@@ -1365,6 +1365,7 @@ void GameScene::restart() {
         PlayOptions o;
         o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
         o.outremonde = true;
+        o.outremondeNeuves = omNeuves_;  // the bestiary: still to be shown in the pause of the visit made again
         if (opt_.outremondeEssai) {  // the doors before the balise close again: back to it only, else the trial starts afresh
             const bool balise = omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Balise && !omSave_.balise.empty();
             o.outremondeEssai = std::make_shared<const outremonde::Save>(balise ? omSave_ : outremonde::Save::essai());
@@ -2925,6 +2926,9 @@ void GameScene::outremondePrepare() {
             if (d && !d->outremonde.empty() && room >= 0 && omSave_.visited.contains(omLayout_.rooms[static_cast<size_t>(room)].id))
                 omSave_.vues.insert(d->id);
         }
+    for (const std::string& id : opt_.outremondeNeuves)  // met in the visit before this one, not yet shown
+        if (omSave_.vues.contains(id)) omNeuves_.insert(id);
+    opt_.outremondeNeuves.clear();
     const outremonde::Start st = outremonde::apply(level_, omSave_);
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
@@ -2957,6 +2961,25 @@ void GameScene::outremondeStart() {
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
         explored_.seen = omSave_.map;
         for (uint8_t& v : explored_.seen) v = v ? 1 : 0;
+        // 2.193 and 2.194 wrote the rooms of a region's map read as seen: the ones she never entered are known from
+        // the map only (told again by outremondeMaps below, under their veil). What she entered stays hers, whole.
+        if (omPartie_ && !omPartie_->etat.cartes.empty()) {
+            const std::vector<std::string>& read = omPartie_->etat.cartes;
+            const std::vector<uint8_t> kept = explored_.seen;
+            const auto cells = [&](const Rect& area, const auto& each) {
+                const int c0 = std::max(0, static_cast<int>(std::floor((area.x - explored_.bounds.x) / explored_.cell)));
+                const int r0 = std::max(0, static_cast<int>(std::floor((area.y - explored_.bounds.y) / explored_.cell)));
+                const int c1 = std::min(explored_.cols, static_cast<int>(std::ceil((area.right() - explored_.bounds.x) / explored_.cell)));
+                const int r1 = std::min(explored_.rows, static_cast<int>(std::ceil((area.bottom() - explored_.bounds.y) / explored_.cell)));
+                for (int row = r0; row < r1; ++row)
+                    for (int c = c0; c < c1; ++c) each(static_cast<size_t>(row * explored_.cols + c));
+            };
+            for (const outremonde::Room& r : omLayout_.rooms)
+                if (r.kind != "cachee" && !omSave_.visited.contains(r.id) && std::find(read.begin(), read.end(), r.region) != read.end())
+                    cells(r.rect, [&](size_t k) { explored_.seen[k] = 0; });
+            for (const outremonde::Room& r : omLayout_.rooms)  // a cell shared with a room she entered: as it was
+                if (omSave_.visited.contains(r.id)) cells(r.rect, [&](size_t k) { explored_.seen[k] = kept[k]; });
+        }
     } else {
         // The world grew since this save (another grid): the rooms entered, whole.
         for (const outremonde::Room& r : omLayout_.rooms)
