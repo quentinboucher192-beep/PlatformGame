@@ -12,7 +12,8 @@ TMPDIR=<à toi> python3 tools/levelgen/outremonde_preuve.py tout <arbre> --preuv
 python3 tools/levelgen/outremonde_carte.py <dossier>/data/outremonde/outremonde.json <image.png>
 ```
 
-La commande dit « le monde mesuré, à l'octet » ou « PAS le monde mesuré ». Dans le second cas le catalogue ou le générateur a
+La commande dit « le monde mesuré » (salles, mécanismes, événements ; le butin des coffres et le décor peuvent changer sans
+rien ôter aux preuves) ou « PAS le monde mesuré ». Dans le second cas le catalogue ou le générateur a
 changé : les preuves et les chiffres ci-dessous ne valent plus, et une autre grille peut être meilleure (`cherche`).
 
 ## Les deux grilles
@@ -83,8 +84,8 @@ mécanismes par zone, les tests du serveur.
 * Deux tablettes de plus aux Racines (Tir chargé au milieu, Bouclier au fond, sur un chemin qu'on ne peut pas manquer avant
   l'antre) et `K.lecon(R)` : le pouvoir de la tablette ancêtre la plus proche, à 6 passages au plus, sinon `None`.
 * Bois flotté (~40 ramassages, et dans ~15 coffres), un plan de serre, 6 à 8 graines : seulement quand ces objets sont prêts.
-* Deux marchands au Seuil (une ligne d'appel à côté de celle de la base), trois trésors de plus dans les coffres, la ligne du
-  gardien pour les salles « champion » : écrits par leurs sessions, à fusionner **avant** de figer.
+* Déjà fusionnés : les deux marchands du Seuil et les trois trésors des coffres. Reste, si elle n'y est pas, la ligne du gardien pour les
+  salles « champion » : écrite par la session Combat, à fusionner **avant** de figer.
 
 ## Livrer
 

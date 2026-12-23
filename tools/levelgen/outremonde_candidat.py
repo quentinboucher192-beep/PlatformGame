@@ -56,7 +56,8 @@ GRILLES = {
         "..RRRR....RRRR.....aa..",
     ],
 }
-MESURE = {"244": "4898d212cde3769aaf9860cfe9989ac8", "242": "707344dbb00d4d39151761f6dbded2ef"}  # le monde de chaque grille, le jour où il a été mesuré (md5)
+MESURE = {"244": "14433e9da6cb223a7aab55e95f2ef675",
+          "242": "d9a844bcb20cad946c517091e1e0b79a"}  # `empreinte` de chaque grille, le jour où elle a été mesurée
 
 # La forme dont elles viennent : deux ailes, trois racines qui descendent. Première colonne : 6 à l'ouest du bloc livré.
 DESSIN = [
@@ -141,6 +142,17 @@ def types(d):
     return len(salles), collections.Counter(r["type"] for r in salles if r.get("type"))
 
 
+def empreinte(d):
+    """Ce dont les preuves dépendent : salles, événements, objets — sans le butin des coffres, les marchands ni le décor."""
+    m = json.loads(lire(os.path.join(d, MONDE)))
+    objets = []
+    for o in m["objects"]:
+        if o["type"] in ("decor", "light", "emitter", "om_marchand"):
+            continue
+        objets.append(dict(o, props={k: v for k, v in o.get("props", {}).items() if k != "butin"}) if o["type"] == "om_coffre" else o)
+    return hashlib.md5(json.dumps([m["metadata"]["outremonde"], m["events"], objets], sort_keys=True).encode()).hexdigest()
+
+
 def main(argv):
     if len(argv) < 2 or argv[0] not in ("monde", "arbre", "cherche"):
         sys.exit(__doc__)
@@ -172,9 +184,8 @@ def main(argv):
     print("\n".join(l[:400] for l in texte.splitlines() if l.startswith(("rooms", "types", "no way"))))
     if code:
         sys.exit(texte[-600:])
-    with open(os.path.join(d, MONDE), "rb") as f:
-        pareil = hashlib.md5(f.read()).hexdigest() == MESURE[nom]
-    print("%s : %s" % (nom, "le monde mesuré, à l'octet" if pareil else
+    pareil = empreinte(d) == MESURE[nom]
+    print("%s : %s" % (nom, "le monde mesuré (au butin des coffres et au décor près)" if pareil else
                        "PAS le monde mesuré : le catalogue ou le générateur a changé depuis, preuves et mesures sont à refaire"))
 
 
