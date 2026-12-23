@@ -222,13 +222,16 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
 | Créer terrain, liquide, zone | Tracer un rectangle avec l'outil choisi |
 | Déplacer la vue | Clic droit, molette enfoncée, Espace + glisser, ZQSD / WASD / flèches (Maj : plus vite) |
 | Zoom | Molette (Origine : 100 %) |
-| Décaler la sélection | Alt + flèches |
-| Annuler / Rétablir | Ctrl+Z / Ctrl+Y |
+| Décaler la sélection | Alt + flèches (d'un pas de la grille ; la vue ne bouge pas) |
+| Annuler / Rétablir | Ctrl+Z / Ctrl+Y ou Ctrl+Maj+Z (pendant un glisser, Ctrl+Z ou Échap abandonne le geste) |
 | Couper / Copier / Coller / Dupliquer / Tout sélectionner | Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D / Ctrl+A |
-| Supprimer | Suppr (dans l'explorateur : l'élément choisi) |
+| Supprimer | Suppr ou Retour arrière (dans l'explorateur : l'élément choisi) |
+| Arrêter de poser, désélectionner | Échap |
+| Poser sans souris | Entrée (A à la manette) sur un élément de la bibliothèque : posé au centre de la vue (la croix), sélectionné |
+| Manette | Stick gauche ou croix : d'un bouton à l'autre ; A : choisir ; B : annuler, désélectionner, puis menu *Fichier* ; Y : menu de l'élément ; stick droit : déplacer la vue ; gâchettes : zoom ; pendant une saisie, A ou B la termine |
 | Rotation | R / Maj+R (pas de 15°) |
 | Miroir | F |
-| Grille | G |
+| Aimanter à la grille | G |
 | Outils Sélection / Main | V / H |
 | Nouveau niveau / Ouvrir (filtre de l'explorateur) | Ctrl+N / Ctrl+O |
 | Enregistrer / Tout enregistrer | Ctrl+S / Ctrl+Maj+S |

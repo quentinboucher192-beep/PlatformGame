@@ -20,10 +20,17 @@ struct ExploredMap {
     Rect bounds;
     float cell = 64.0f;
     int cols = 0, rows = 0;
-    std::vector<uint8_t> seen;
+    std::vector<uint8_t> seen;  // 0 never seen, 1 seen by the player, 2 known from a map only (L'Outremonde: a region's map read)
 
     void reset(const Rect& levelBounds);
     void mark(const Rect& area);
+    /// Known from a map: shown, darker than what was seen (the cells already seen stay as they are; mark() takes them later).
+    void markKnown(const Rect& area);
+    /// Shown, but never seen by the player.
+    bool knownOnly(int c, int r) const { return c >= 0 && r >= 0 && c < cols && r < rows && seen[static_cast<size_t>(r * cols + c)] == 2; }
+    bool anyKnownOnly() const;
+    /// What the player saw herself (what a save keeps: the maps read are told again from their list).
+    std::vector<uint8_t> seenOnly() const;
     bool at(int c, int r) const { return c >= 0 && r >= 0 && c < cols && r < rows && seen[static_cast<size_t>(r * cols + c)] != 0; }
     bool seenPoint(Vec2 p) const;
     /// At least one seen cell lies under `area`.
@@ -66,6 +73,9 @@ struct MapPicture {
     /// After: `missed`, an image was drawn without its pixels.
     void end(bool missed, size_t pending);
 };
+
+/// The veil over the rooms known from a map only (the map and its legend).
+inline constexpr Color kMapKnownVeil{7, 10, 22, 150};
 
 /// The colour a key (« clebronze »…) and the chests it opens (« bois »…: outremonde::Partie::cle) share on the map;
 /// transparent for an object that is not one of these keys.

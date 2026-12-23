@@ -67,7 +67,12 @@ struct TutorialWelcomeLayout {
     std::string title, text, startText, skipText;
     float titlePx = 0, textPx = 0, buttonPx = 0;
 };
-TutorialWelcomeLayout layoutTutorialWelcome(UIContext& ui, bool confirm);
+/// Which welcome: the first launch's, or the Outremonde's entrance tutorial (docs/OUTREMONDE_ANTICHAMBRE.md; never a
+/// confirmation: its second button goes to the Seuil, or back to the game of a player who already has one).
+enum class Accueil { Envol, Outremonde, OutremondeReprise };
+TutorialWelcomeLayout layoutTutorialWelcome(UIContext& ui, bool confirm, Accueil a = Accueil::Envol);
+/// The Outremonde's welcome for this player: « Reprendre ma partie » once a visit is saved, else « Aller au Seuil ».
+Accueil accueilOutremonde();
 
 std::unique_ptr<Scene> makeTutorialCard(GameServices& g, GameScene& game, const std::string& card);
 std::unique_ptr<Scene> makeTutorialEnd(GameServices& g, bool replay = false);

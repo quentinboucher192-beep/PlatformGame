@@ -23,10 +23,15 @@ void LevelEditorScene::drawProperties(const Rect& r) {
     if (selection_.empty()) {
         ui.label("Propriétés", {x, y}, 24, ui.theme().text, Align::Left, FontFace::Bold);
         y += ui.s(40);
-        ui.labelWrapped("Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez "
-                        "(ou tracez un rectangle) pour le placer.\n\n" +
-                            actionKeyName(g_.app.input().bindings(), Action::EditorHelp) + " : liste des raccourcis.",
-                        {x, y}, w, 19, ui.theme().textDim);
+        // Measured: smaller letters when the panel is short, never past its bottom.
+        const std::string text = "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez "
+                                 "(ou tracez un rectangle) pour le placer.\n\n"
+                                 "Sans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue.\n\n" +
+                                 actionKeyName(g_.app.input().bindings(), Action::EditorHelp) + " : liste des raccourcis.";
+        float size = 19.0f;
+        const float room = r.bottom() - ui.s(8) - y;
+        while (size > 12.0f && ui.text().measureWrapped(text, FontFace::Body, ui.s(size), w).y > room) size -= 1.0f;
+        if (ui.text().measureWrapped(text, FontFace::Body, ui.s(size), w).y <= room) ui.labelWrapped(text, {x, y}, w, size, ui.theme().textDim);
         ui.popId();
         return;
     }

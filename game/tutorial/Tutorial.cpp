@@ -60,10 +60,53 @@ const std::vector<Card>& cards() {
     return v;
 }
 
+const std::vector<Card>& outremondeCards() {
+    static const std::vector<Card> v = {
+        {"om_monde", "Un seul grand monde",
+         "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause "
+         "se dessine à mesure. Ici, c'est un essai : ta vraie partie ne bouge pas.",
+         {{"Voir la carte", {Action::Pause}, {}}},
+         Preview::Salles},
+        {"om_eclats", "Les éclats et Lumen",
+         "Les éclats sont ta monnaie, et 100 ramassés donnent une vie. Il te manque un cœur : remplis ta bourse, puis achète une "
+         "Fiole de soin à Lumen, au bout de la salle. Ton achat ouvrira la porte.",
+         {{"Acheter", {Action::Interact}, {}}},
+         Preview::Bourse},
+        {"om_coffre", "Un coffre, une clé",
+         "Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, "
+         "prends-la et reviens ouvrir. Dans l'Outremonde, la clé est toujours ailleurs.",
+         {{"Sauter", {Action::Jump}, {}}, {"Ouvrir", {Action::Interact}, {}}},
+         Preview::Coffre},
+        {"om_sac", "Ton sac",
+         "Ce que tu portes est dans ton sac : pause, onglet « Sac ». Choisis un objet, puis « Utiliser », ou « Objet rapide » pour "
+         "t'en servir sans quitter le jeu. Un objet utilisé, et la porte de droite s'ouvre.",
+         {{"Ouvrir la pause", {Action::Pause}, {}}, {"Objet rapide", {Action::MoveUp, Action::Interact}, {}, true}},
+         Preview::Sac},
+        {"om_balise", "Balises et vies",
+         "Balise allumée : tes cœurs sont rendus, et tu repartiras d'ici. Plus de cœurs : une vie en moins. Plus de vies : retour "
+         "au Seuil, la moitié de la bourse perdue, et ton sac t'attend où tu es tombée.",
+         {},
+         Preview::Lantern},
+        {"om_creature", "Regarde son cœur",
+         "Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Les pousses de "
+         "la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
+         {{"Sauter", {Action::Jump}, {}}, {"Attaquer", {Action::Attack}, {}}},
+         Preview::Annonce},
+        {"om_pouvoir", "Tes pouvoirs, un par un",
+         "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Choisis ceux que tu portes : pause, onglet « Pouvoirs ». Voici le Dash, "
+         "prêté pour cet essai : fonce dans le mur de cristal !",
+         {{"Dash", {}, "dash"}},
+         Preview::Dash},
+    };
+    return v;
+}
+
 const Card* card(const std::string& id) {
-    const auto& v = cards();
-    auto it = std::find_if(v.begin(), v.end(), [&](const Card& c) { return c.id == id; });
-    return it == v.end() ? nullptr : &*it;
+    for (const auto* v : {&cards(), &outremondeCards()}) {
+        auto it = std::find_if(v->begin(), v->end(), [&](const Card& c) { return c.id == id; });
+        if (it != v->end()) return &*it;
+    }
+    return nullptr;
 }
 
 std::vector<std::string> levelCards(const LevelData& level) {
