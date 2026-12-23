@@ -251,7 +251,7 @@ void verifierImage(Visite& v, const char* quand) {
         if (d.text.empty() || d.box.empty() || d.index <= de || d.index > a) continue;
         if (std::abs(d.clip.x - b.grille.x) < 1.0f && std::abs(d.clip.y - b.grille.y) < 1.0f && std::abs(d.clip.w - b.grille.w) < 1.0f &&
             std::abs(d.clip.h - b.grille.h) < 1.0f) {  // drawn in the grid's scroll
-            if (d.box.intersects(d.clip)) grille.push_back({d.text, d.box.intersection(d.clip), d.clip, d.index});
+            if (d.box.intersects(d.clip)) grille.push_back(d);  // whole: a name must not leave its case under the clip
         } else if (contact(encre(d.box), b.fiche)) {
             fiche.push_back(d);
         }
@@ -265,7 +265,16 @@ void verifierImage(Visite& v, const char* quand) {
         const Rect& in = zone == &grille ? b.grille : b.fiche;
         for (size_t i = 0; i < zone->size(); ++i) {
             const Dessin& a = (*zone)[i];
-            const bool ok = dedans(zone == &grille ? a.box : encre(a.box), in);
+            bool ok = dedans(zone == &grille ? a.box.intersection(a.clip) : encre(a.box), in);
+            if (zone == &grille) {
+                // Whole in its case or band; a region's line touches none and keeps to the grid's width.
+                bool dansUne = false, touche = false;
+                for (const Rect& c : b.cases) {
+                    dansUne = dansUne || dedans(encre(a.box), c);
+                    touche = touche || contact(encre(a.box), c);
+                }
+                ok = ok && (dansUne || (!touche && a.box.x >= in.x - 0.75f && a.box.right() <= in.right() + 0.75f));
+            }
             if (!ok) dire("hors de sa zone", a);
             CHECK(ok);
             for (size_t j = i + 1; j < zone->size(); ++j) {
@@ -308,7 +317,7 @@ struct Ecran : Scene {
     GameServices& g;
     PauseMenu menu;
     OutremondeBestiaireVue vue;
-    float t = 0.0f;
+    float t = 0.0f, garde = 0.0f;
     explicit Ecran(GameServices& services) : g(services) {}
     void onEnter() override {
         g.ui.pushId("pause");
@@ -327,6 +336,7 @@ struct Ecran : Scene {
         menu.begin(ui, g.app.input(), spec, t, dt, cstyle::Motion::from(g.settings.graphics.particleQuality, g.settings.graphics.screenShake));
         menu.resume("L'exploration reprend où elle s'est arrêtée");
         menu.quit("Retour à la carte", "", "Tout ce qui a été trouvé est gardé");
+        if (garde > 0.0f) menu.reserveRows(0, garde);  // room kept for something else: none left for a row
         drawOutremondeBestiaire(g, menu, vue);
         menu.end();
         ui.popId();
@@ -539,21 +549,40 @@ TEST_CASE("outremonde bestiaire 4: a meeting in the real game loop — awake, on
         CHECK(e != nullptr);
         if (e) {
             CHECK(e->dormant());
-            // In view, in her room, still asleep (the world held so: only the rule is tried).
-            const int room = lay.roomAt(e->box.center());
-            CHECK(room >= 0);
-            const Rect salle = lay.rooms[static_cast<size_t>(std::max(0, room))].rect;
-            v.w().player().teleportTo({e->box.center().x - 120.0f, e->box.bottom()});
-            for (int i = 0; i < 30; ++i) {
+            // Asleep, on screen, in the room where Nova is: not met. Nova is held in a nook (never in the fight's zone,
+            // which would wake her) and the sleeper is held beside her: only the rule is tried.
+            const outremonde::Room* coin = nullptr;
+            for (const outremonde::Room& r : lay.rooms)
+                if (r.id.starts_with("recoin_") && !coin) coin = &r;
+            CHECK(coin != nullptr);
+            if (!coin) return;
+            const Rect chez = e->box;
+            const Vec2 pieds{coin->rect.center().x, coin->rect.bottom() - 2.0f};
+            int endormie = 0;
+            for (int i = 0; i < 90; ++i) {
+                v.w().player().teleportTo(pieds);
+                v.w().player().vel = {};
+                e->box.x = pieds.x + 20.0f;
+                e->box.y = pieds.y - e->box.h;
                 v.app.runFrames(1);
-                if (!e->dormant()) break;
-                CHECK(!v.vues().contains("aieule_racine"));
+                const Rect champ = v.w().camera().visibleArea(v.app.renderer().width(), v.app.renderer().height());
+                if (i >= 60 && e->dormant() && champ.intersects(e->box) && coin->rect.intersects(e->box) &&
+                    lay.roomAt(v.w().player().box.center()) >= 0 && lay.rooms[static_cast<size_t>(lay.roomAt(v.w().player().box.center()))].id == coin->id)
+                    ++endormie;
             }
-            (void)salle;
-            // Her fight opens (Nova walks into it, or it is opened here when she had not yet): awake, she is noted.
-            for (int i = 0; i < 200 && e->dormant(); ++i) v.app.runFrames(1);
-            if (e->dormant()) e->wake(v.w());
-            for (int i = 0; i < 20 && !v.vues().contains("aieule_racine"); ++i) v.app.runFrames(1);
+            CHECK(endormie >= 24);  // three checks of the gallery at least, the camera settled
+            CHECK(e->dormant());
+            CHECK(!v.vues().contains("aieule_racine"));
+            CHECK(!Save::load().vues.contains("aieule_racine"));
+            // Her fight opens: awake, still there, she is noted.
+            e->wake(v.w());
+            for (int i = 0; i < 20 && !v.vues().contains("aieule_racine"); ++i) {
+                v.w().player().teleportTo(pieds);
+                e->box.x = pieds.x + 20.0f;
+                e->box.y = pieds.y - e->box.h;
+                v.app.runFrames(1);
+            }
+            (void)chez;
             CHECK(v.vues().contains("aieule_racine"));
             CHECK(Save::load().vues.contains("aieule_racine"));
             for (const Fiche& f : v.game->outremondeBestiaire())
@@ -735,16 +764,27 @@ TEST_CASE("outremonde bestiaire 6: at the keyboard, the pad and the mouse — th
     {
         // The creatures met since the tab was last opened show their colours there: the first of them is described; once.
         Visite v;
+        // … a creature of the campaign beside it is not this world's: never noted here (nor in the campaign's gallery).
+        const std::set<std::string> galerie = v.g->collection.met;
         Enemy* e = v.w().spawnEnemy(std::string("phyllie"), v.w().player().box.center() + Vec2{50.0f, -20.0f}, false, "essai");
+        Enemy* autre = v.w().spawnEnemy(std::string("glowmite"), v.w().player().box.center() + Vec2{-50.0f, -20.0f}, false, "essai2");
         CHECK(e != nullptr);
+        CHECK(autre != nullptr);
         v.app.runFrames(12);
-        CHECK(v.vues().contains("phyllie"));
+        CHECK(v.vues() == std::set<std::string>({"phyllie"}));
+        CHECK(v.g->collection.met == galerie);
         CHECK(v.ouvrirBestiaire());
         const OutremondeBestiaireVue& b = v.pause->bestiaire();
         CHECK(b.neuves == std::set<std::string>({"phyllie"}));
         CHECK(b.fiches[static_cast<size_t>(b.choisi)].def->id == "phyllie");
         CHECK(b.depuis >= 0.0f);
         CHECK(v.ecrit("Phyllie"));  // its name at once: nothing waits for the colours
+        // The keys reach the grid on its row: the new creature stays described, not the first of the list.
+        auto dansLaGrille = [&] { return v.ui().focused("pause/best0") || v.ui().focused("pause/best1") || v.ui().focused("pause/best2"); };
+        for (int i = 0; i < 8 && !dansLaGrille(); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);  // through the actions, then the tab
+        v.app.runFrames(2);
+        CHECK(v.ui().focused("pause/best1"));
+        CHECK(b.fiches[static_cast<size_t>(b.choisi)].def->id == "phyllie");
         v.fermerPause();
         CHECK(v.ouvrirBestiaire());
         CHECK(v.pause->bestiaire().neuves.empty());
@@ -830,8 +870,37 @@ TEST_CASE("outremonde bestiaire 7 bis: a hundred cards — the last row reached 
     v.app.runFrames(3);
     CHECK(v.ui().navigableRect("pause/best0", r));
     CHECK(dedans(r, e->vue.grille, 1.0f));
-    // The wheel scrolls the grid without moving the card pointed at.
+    // The wheel over the grid (on its bar's lane: no case under the mouse) scrolls it; the card pointed at stays.
     const int choisi = e->vue.choisi;
+    v.souris({e->vue.grille.right() - 3.0f, e->vue.grille.center().y});
+    CHECK(e->vue.choisi == choisi);
+    const float avant = r.y;
+    {
+        SDL_Event w{};
+        w.type = SDL_EVENT_MOUSE_WHEEL;
+        w.wheel.y = -2.0f;
+        w.wheel.mouse_x = e->vue.grille.right() - 3.0f;
+        w.wheel.mouse_y = e->vue.grille.center().y;
+        SDL_PushEvent(&w);
+        v.app.runFrames(3);
+    }
+    CHECK(v.ui().navigableRect("pause/best0", r));
+    CHECK(r.y < avant - 20.0f);
+    CHECK(e->vue.choisi == choisi);
+    // The card stays when the mouse goes over it.
     v.souris(e->vue.fiche.center());
     CHECK(e->vue.choisi == choisi);
+    // A tab with no room for a row: its chips alone, nothing begun (the new creatures wait for a drawing).
+    e->vue = OutremondeBestiaireVue{};
+    e->vue.fiches = vrai;
+    e->garde = e->menu.layout().content.h;
+    v.app.runFrames(3);
+    CHECK(e->vue.grille.empty());
+    CHECK(e->vue.fiche.empty());
+    CHECK(e->vue.depuis < 0.0f);
+    CHECK(!v.ui().navigable("pause/best0"));
+    e->garde = 0.0f;
+    v.app.runFrames(3);
+    CHECK(!e->vue.grille.empty());
+    CHECK(e->vue.depuis >= 0.0f);
 }

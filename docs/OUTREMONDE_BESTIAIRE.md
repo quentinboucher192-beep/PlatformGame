@@ -14,6 +14,9 @@
 | `outremondePrendreNeuves()` appelée tant que l'onglet n'est pas dessiné | ses réponses s'ajoutent (`merge`) au lieu de se remplacer | une fenêtre trop basse pour l'onglet aurait perdu les nouvelles à la deuxième image |
 | Fiche d'une ombre de gardien : « Pas encore rencontrée. » | « Pas encore rencontré. », comme dans sa bande | accord avec « Gardien » |
 | Défilement à l'ouverture : non précisé | la rangée de la créature décrite d'abord est amenée dans la vue | le dévoilement se fait sous les yeux du joueur |
+| Cases d'au moins 108 u | au moins 120 u | 108 u donnait cinq colonnes, et des noms coupés à 960x540 ; 120 u donne les quatre colonnes du § 2 |
+| Focus du clavier à l'arrivée dans la grille : non précisé | la première fois, il va à la rangée de la créature décrite (`OutremondeBestiaireVue::arrive`) | sinon la première rangée remplaçait aussitôt la créature nouvelle dans la fiche |
+| Sauvegarde jamais réécrite (`Save::newer`) | `vues` ne vit alors que le temps d'une scène : après une vie perdue, les mêmes créatures se dévoilent de nouveau | accepté : rien n'est écrit sur un fichier d'une version plus récente |
 | ×4 du trophée | `outremonde_objets.py --scale 4 --out DOSSIER` l'écrit avec les autres (1024 x 128) ; à proposer sur le site à la livraison | hors dépôt, comme toute ×4 |
 
 Demande : « faire comme un pokedex avec les ennemis rencontrés et ceux pas rencontrés on verrait que leur ombre pareil avec les boss ici ».

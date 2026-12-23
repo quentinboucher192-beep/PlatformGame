@@ -4,6 +4,7 @@
 #include <cmath>
 #include <format>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "engine/core/Easing.h"
@@ -312,6 +313,7 @@ void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Colo
     const float vieH = lineH, attTitreH = attaques.empty() ? 0.0f : lineH;
     float descH = d.description.empty() ? 0.0f : ui.text().measureWrapped(d.description, FontFace::Body, ui.s(dfs), in.w).y;
     float attH = attaques.empty() ? 0.0f : ui.text().measureWrapped(attaques, FontFace::Body, ui.s(dfs), in.w).y;
+    const float descEntiere = descH, attEntiere = attH;
     bool descLigne = false, attLigne = false;
     auto texte = [&] { return nameH + etatH + descH + (descH > 0.0f ? gap : 0.0f) + vieH + attTitreH + attH; };
     // The drawing keeps 60 units: the attacks on one line, then the description; else no drawing.
@@ -319,7 +321,12 @@ void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Colo
     if (in.h - texte() - gap < imgMin && attH > lineH) attH = lineH, attLigne = true;
     if (in.h - texte() - gap < imgMin && descH > lineH) descH = lineH, descLigne = true;
     float imgH = in.h - texte() - gap;
-    if (imgH < imgMin) imgH = 0.0f;
+    if (imgH < imgMin) {
+        // No drawing at all: the lines shortened for it come back whole where they fit.
+        imgH = 0.0f;
+        if (descLigne && texte() - descH + descEntiere <= in.h) descH = descEntiere, descLigne = false;
+        if (attLigne && texte() - attH + attEntiere <= in.h) attH = attEntiere, attLigne = false;
+    }
     float y = in.y;
     if (imgH > 0.0f) {
         dessinerCreature(g, f, {in.x, y, in.w, imgH}, teinte);
@@ -363,6 +370,7 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
     const std::vector<Fiche>& fiches = v.fiches;
     const float u = menu.layout().unit;
     v.grille = v.fiche = Rect{};
+    v.cases.clear();
     {
         // Met / delivered: what is counted is what this world holds today.
         int cv = 0, ct = 0, gv = 0, gt = 0;
@@ -455,8 +463,15 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
         const Rect rowRect{vueG.x, top + r.y, gw, r.h};
         ui.hotspot(id, rowRect);  // pointing shows the card: nothing to press
         if (ui.focused(id) && !ui.usingPointer()) {
-            if (const int step = menu.choiceStep(id); step != 0 && r.n > 1) {
-                v.col = std::clamp(std::min(v.col, r.n - 1) + step, 0, r.n - 1);
+            // The first time the keys reach the grid (a tab changed from a row, ↓ from the tabs): the row of the creature
+            // described, not the first one — the new creature stays under the player's eyes.
+            if (const int but = rangeeDe(v.choisi); std::exchange(v.arrive, false) && but != static_cast<int>(ri)) {
+                ui.setFocus("best" + std::to_string(but));
+                continue;
+            }
+            const int avant = std::min(v.col, r.n - 1);
+            if (const int nc = std::clamp(avant + menu.choiceStep(id), 0, r.n - 1); nc != avant) {
+                v.col = nc;
                 g.uiSound("ui_move", 0.5f);
             }
             v.choisi = r.first + std::min(v.col, r.n - 1);
@@ -490,6 +505,7 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
             const int i = r.first + c;
             const Fiche& f = fiches[static_cast<size_t>(i)];
             const Rect cr = caseRect(r, c);
+            v.cases.push_back(cr);
             const bool on = i == v.choisi;
             const float rad = 8.0f * u;
             ui.r().fillRoundedRect(cr, rad, f.vue ? kCase : kOmbre);

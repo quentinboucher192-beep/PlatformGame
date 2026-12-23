@@ -40,7 +40,9 @@ struct OutremondeBestiaireVue {
     float depuis = -1.0f;                   // when the tab was first drawn (UIContext::time; -1: not yet)
     int col = 0;                            // the column the keys are on
     int choisi = -1;                        // the creature described (-1: chosen at the first drawing)
+    bool arrive = true;                     // the keys have not reached the grid yet: they land on the row of the creature described
     Rect grille, fiche;                     // where the grid and the card were drawn last (tests; empty: not drawn)
+    std::vector<Rect> cases;                // … and the cases and bands in view, whole (tests)
 };
 inline constexpr const char* kOutremondeBestiaireTab = "Bestiaire";
 inline constexpr const char* kBestiaireSheet = "ui/outremonde_bestiaire.png";  // tools/assetgen/outremonde_objets.py: row 0, the trophy
