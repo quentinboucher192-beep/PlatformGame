@@ -117,6 +117,9 @@ python3 tools/levelgen/outremonde.py
 
 Les sauvegardes désignent les salles et les objets gardés par leur nom : agrandir le monde ne doit en perdre aucun.
 
+La case au-dessus du Seuil (`r0_-1`) ne s'ouvre pas par lui : le terrain de la base et la bouche du passage Mini
+occupent son plafond (un trou demande 19 colonnes libres). Elle s'ouvrira par ses voisines, `r-1_-1` ou `r1_-1`.
+
 1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`, ou une lettre de groupe), au besoin des lignes ou des
    colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
    générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
