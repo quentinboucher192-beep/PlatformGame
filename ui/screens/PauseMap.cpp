@@ -31,6 +31,25 @@ void ExploredMap::mark(const Rect& area) {
         for (int c = c0; c < c1; ++c) seen[static_cast<size_t>(r * cols + c)] = 1;
 }
 
+void ExploredMap::markKnown(const Rect& area) {
+    if (cols == 0) return;
+    const int c0 = std::max(0, static_cast<int>(std::floor((area.x - bounds.x) / cell)));
+    const int r0 = std::max(0, static_cast<int>(std::floor((area.y - bounds.y) / cell)));
+    const int c1 = std::min(cols, static_cast<int>(std::ceil((area.right() - bounds.x) / cell)));
+    const int r1 = std::min(rows, static_cast<int>(std::ceil((area.bottom() - bounds.y) / cell)));
+    for (int r = r0; r < r1; ++r)
+        for (int c = c0; c < c1; ++c)
+            if (uint8_t& v = seen[static_cast<size_t>(r * cols + c)]; v == 0) v = 2;
+}
+
+bool ExploredMap::anyKnownOnly() const { return std::any_of(seen.begin(), seen.end(), [](uint8_t v) { return v == 2; }); }
+
+std::vector<uint8_t> ExploredMap::seenOnly() const {
+    std::vector<uint8_t> out(seen.size());
+    std::transform(seen.begin(), seen.end(), out.begin(), [](uint8_t v) { return static_cast<uint8_t>(v == 1 ? 1 : 0); });
+    return out;
+}
+
 bool ExploredMap::seenPoint(Vec2 p) const {
     return at(static_cast<int>(std::floor((p.x - bounds.x) / cell)), static_cast<int>(std::floor((p.y - bounds.y) / cell)));
 }
@@ -198,6 +217,20 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
                 else r.fillRect(m.expanded(0.5f), fog);
             }
         }
+    // Known from a region's map only (L'Outremonde): shown, under a veil — paler than where she has been.
+    for (int row = r0; row <= r1; ++row) {
+        int c = c0;
+        while (c <= c1) {
+            if (!seen.knownOnly(c, row)) {
+                ++c;
+                continue;
+            }
+            const int start = c;
+            while (c <= c1 && seen.knownOnly(c, row)) ++c;
+            const Rect m = rectToMap({seen.bounds.x + start * seen.cell, seen.bounds.y + row * seen.cell, (c - start) * seen.cell, seen.cell});
+            if (m.w > 0.0f) r.fillRect(m, kMapKnownVeil);
+        }
+    }
     // Outside the level itself: hidden too.
     Rect lv = rectToMap(seen.bounds);
     if (lv.w > 0.0f) {

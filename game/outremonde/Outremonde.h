@@ -18,10 +18,18 @@
 #include "game/outremonde/Formes.h"
 #include "game/outremonde/Vif.h"
 
+namespace cosmic {
+class ContentDatabase;
+struct EnemyDefinition;
+}  // namespace cosmic
+
 namespace cosmic::outremonde {
 
 inline constexpr const char* kLevelFile = "outremonde/outremonde.json";
 inline constexpr const char* kLevelId = "outremonde";
+/// L'Antichambre (docs/OUTREMONDE_ANTICHAMBRE.md): the entrance tutorial's own small world, played on Save::essai().
+inline constexpr const char* kAntichambreFile = "outremonde/antichambre.json";
+inline constexpr const char* kAntichambreId = "outremonde_antichambre";  // its level: an Outremonde visit too
 
 struct Region {
     std::string id, name;
@@ -57,6 +65,7 @@ struct Save {
     std::set<std::string> visited;    // rooms entered
     std::set<std::string> taken;      // objects taken for good (keptOnceTaken), guardians beaten
     std::set<std::string> reussies;   // rooms done for good (Room::finSource, finTrigger)
+    std::set<std::string> vues;       // the bestiary: creatures of this world met (their definitions' ids; key « vues »)
     std::vector<std::string> powers;  // in the order found, never fewer
     /// The powers the player chose to carry (key « equipped », docs/OUTREMONDE_POUVOIRS.md); none: never chosen (a save
     /// of before: the first found are carried). An empty list is a choice: everything put away.
@@ -79,9 +88,21 @@ struct Save {
     static std::filesystem::path file();
     /// A file that is no save at all (cut short, emptied) is kept aside (« .corrupt »), never written over.
     static Save load();
+    /// The entrance tutorial's save: it lives in memory and is never written (`newer`); two hearts of three.
+    static Save essai();
     bool write() const;
     int visitedOf(const Layout& layout, const std::string& kind = {}) const;
 };
+
+/// A creature of the bestiary (docs/OUTREMONDE_BESTIAIRE.md): met (its drawing, its name) or not (its shadow).
+struct Fiche {
+    const EnemyDefinition* def = nullptr;
+    Region region;
+    bool vue = false, vaincu = false;  // vaincu: a guardian beaten
+};
+/// Every creature of the regions of `construit` (the world as built: a beaten guardian is still in it), region by
+/// region, the guardians last. The definitions are the game's own (builtin), loaded once: the pointers stay good.
+std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s);
 
 /// Objects that never come back once taken (shards, crystal hearts, power tablets, relics); enemies and orbs do.
 bool keptOnceTaken(const LevelObject& o);
@@ -95,6 +116,6 @@ struct Start {
 /// The level as the save makes it: what was taken removed (a beaten guardian with its combat zone), what the
 /// rooms done change (Room::fait), the powers chosen (Save::equipes) carried from the start, as many as the level has slots.
 Start apply(LevelData& level, const Save& s);
-std::optional<LevelData> loadLevel(std::string* error = nullptr);
+std::optional<LevelData> loadLevel(std::string* error = nullptr, const char* file = kLevelFile);
 
 }  // namespace cosmic::outremonde

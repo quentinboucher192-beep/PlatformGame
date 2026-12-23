@@ -4,7 +4,9 @@
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
+#include "engine/input/InputManager.h"
 #include "game/GameServices.h"
 #include "game/levels/EventSystem.h"
 #include "game/levels/LevelTimer.h"
@@ -96,6 +98,7 @@ void LevelEditorScene::drawModal() {
     modalRect_ = m;
     ui.panel(m, true, 16);
     ui.pushId("modal");
+    const bool wasEditing = ui.editingText();  // Échap ends the typing of a field, it does not close the dialog too
     Rect c{m.x + ui.s(30), m.y + ui.s(24), m.w - ui.s(60), m.h - ui.s(48)};
     switch (modal_) {
         case Modal::New: modalNew(c); break;
@@ -167,7 +170,10 @@ void LevelEditorScene::drawModal() {
         case Modal::None: break;
     }
     ui.popId();
-    if (ui.backPressed() && modal_ != Modal::None && !ui.editingText() && !ui.input().capturing()) modal_ = Modal::None;
+    // (Retour arrière is a « back » of the menus: here it only erases, a number field focused would close the dialog.)
+    if (ui.backPressed() && !ui.input().keyPressed(SDL_SCANCODE_BACKSPACE) && modal_ != Modal::None && !wasEditing && !ui.editingText() &&
+        !ui.input().capturing())
+        modal_ = Modal::None;
 }
 
 // ======================================================================= new
@@ -177,17 +183,42 @@ void LevelEditorScene::modalNew(const Rect& c) {
     ui.label("Nouveau niveau", {c.x, c.y}, 30, ui.theme().text, Align::Left, FontFace::Bold);
     float y = c.y + ui.s(64);
     FieldRow row{ui, c.x, c.w, ui.s(200), y};
-    ui.textField("nname", row.field("Nom"), newName_, "Mon niveau");
-    ui.textField("nid", row.field("Identifiant"), newId_, "généré depuis le nom");
-    float by = c.bottom() - ui.s(58);
+    InputManager& in = g_.app.input();
+    const bool pad = in.lastDevice() == InputDevice::Gamepad;
+    const bool opened = newFocus_;  // the Entrée that opened the dialog (on « Nouveau niveau ») creates nothing
+    if (newFocus_) {
+        // Just opened: the name is typed at once; a gamepad cannot type, « Créer » is at hand (the level gets a name).
+        newFocus_ = false;
+        if (pad) ui.setFocus("create");
+        else ui.editText("nname");
+    }
+    // Entrée in a field (or with nothing focused) creates, like « Créer ».
+    const bool enter = !opened && (in.keyPressed(SDL_SCANCODE_RETURN) || in.keyPressed(SDL_SCANCODE_KP_ENTER)) &&
+                       (ui.focused("nname") || ui.focused("nid") || !ui.hasFocus());
+    ui.textField("nname", row.field("Nom"), newName_, "Nouveau niveau");
+    ui.textField("nid", row.field("Identifiant"), newId_, "choisi d'après le nom");
+    const float by = c.bottom() - ui.s(58);
+    // Under the fields, above the buttons: what an empty name gives, then why the level was not created. Both wrapped
+    // and measured; smaller letters when the two do not fit the room.
+    {
+        const std::string hint = "Sans nom, le niveau s'appelle « Nouveau niveau » ; le nom se change ensuite dans Niveau › Paramètres du niveau.";
+        const float room = by - ui.s(8) - y;
+        float size = 17.0f;
+        const auto height = [&](float s) {
+            return ui.text().measureWrapped(hint, FontFace::Body, ui.s(s), c.w).y +
+                   (newError_.empty() ? 0.0f : ui.s(6) + ui.text().measureWrapped(newError_, FontFace::Body, ui.s(s), c.w).y);
+        };
+        while (size > 11.0f && height(size) > room) size -= 1.0f;
+        if (height(size) <= room) {
+            float ty = y;
+            ty += ui.labelWrapped(hint, {c.x, ty}, c.w, size, ui.theme().textDim).y + ui.s(6);
+            if (!newError_.empty()) ui.labelWrapped(newError_, {c.x, ty}, c.w, size, ui.theme().danger);
+        }
+    }
     UIContext::ButtonStyle p;
     p.primary = true;
-    p.enabled = !newName_.empty() || !newId_.empty();
-    if (ui.button("create", {c.x, by, ui.s(220), ui.s(56)}, "Créer", p)) {
-        newLevel(newId_, newName_);
-        modal_ = Modal::None;
-    }
-    if (ui.button("cancel", {c.right() - ui.s(170), by, ui.s(170), ui.s(56)}, "Annuler")) modal_ = Modal::None;
+    if ((ui.button("create", {c.x, by, ui.s(220), ui.s(56)}, "Créer", p) || enter) && newLevel(newId_, newName_)) modal_ = Modal::None;
+    if (modal_ == Modal::New && ui.button("cancel", {c.right() - ui.s(170), by, ui.s(170), ui.s(56)}, "Annuler")) modal_ = Modal::None;
 }
 
 // ================================================================== settings
@@ -723,6 +754,9 @@ void LevelEditorScene::modalHelp(const Rect& c) {
         {"Clic gauche : sélectionner / placer · Maj+clic : sélection multiple · glisser dans le vide : rectangle de sélection", {}},
         {"Glisser un objet sélectionné : déplacer (aimanté à la grille) · poignées : redimensionner", {}},
         {"Terrain, liquides, zones : tracez un rectangle pour les créer", {}},
+        {"Sans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue, marqué d'une croix ; X, Y, Largeur et Hauteur se règlent dans ENTITÉ", {}},
+        {"Manette : stick gauche ou croix : d'un bouton à l'autre · A : choisir · B : annuler, puis menu Fichier · Y : menu de l'élément · stick droit : déplacer la vue · gâchettes : zoom", {}},
+        {"Échap pendant un glisser (ou Ctrl+Z) : abandonner le geste · Ctrl+Maj+Z : rétablir · Retour arrière : supprimer", {}},
         {"Clic droit / molette enfoncée / Espace+glisser : déplacer la vue · molette : zoom · {0} : zoom 100 %", {k(Action::EditorZoomReset)}},
         {"{0} / flèches : déplacer la vue (Maj : plus vite) · Alt+flèches : décaler la sélection", {viewKeys}},
         {"Ctrl+Z / Ctrl+Y : annuler / rétablir · Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D : couper, copier, coller, dupliquer · Ctrl+A : tout", {}},
@@ -733,7 +767,7 @@ void LevelEditorScene::modalHelp(const Rect& c) {
         {"Plusieurs objets sélectionnés : tableau sous la vue (calque, groupe, liens) ; aligner et répartir dans ENTITÉ", {}},
         {"Horlogerie : {0} aperçu du cycle · {1} lecture / pause · {2} / {3} : reculer / avancer (Maj : 1 s)",
          {k(Action::EditorCycle), k(Action::EditorCyclePlay), k(Action::EditorCycleBack), k(Action::EditorCycleForward)}},
-        {"Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau · Ctrl+Maj+S : tout enregistrer", {}},
+        {"Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau (Entrée le crée) · Ctrl+Maj+S : tout enregistrer", {}},
         {"Onglets : un niveau chacun (8 au plus) · Ctrl+Tab / Ctrl+Maj+Tab : suivant / précédent · Ctrl+W ou clic molette : fermer", {}},
         {"Explorateur des fichiers (Ctrl+O : filtrer) : double-clic ou Entrée pour ouvrir, clic droit, touche Menu ou Maj+F10 : menu, F2 : renommer, glisser un niveau sur un dossier pour l'y ranger", {}},
         {"Dessous : structure (par calque ou par type, filtre), historique (cliquez pour revenir à une étape), vérifier", {}},

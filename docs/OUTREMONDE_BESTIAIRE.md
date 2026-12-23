@@ -2,8 +2,22 @@
 
 # Conception finale : le bestiaire à ombres de l'Outremonde
 
-> **Conception, pas encore construite.** Ce document décrit ce qui est à faire (le bestiaire à ombres de l'Outremonde) ; `docs/OUTREMONDE.md` décrit ce qui existe. Une fois la fonction livrée, il devient sa description.
+> **Construit** (onglet « Bestiaire » de la pause). Ce document reste la conception telle qu'elle a été jugée ; ce qui
+> a été construit autrement est dit dans « Écarts à la construction », juste dessous. `docs/OUTREMONDE.md` décrit le monde entier.
 
+## Écarts à la construction
+
+| Conception | Construit | Pourquoi |
+|---|---|---|
+| Trophée : 6e rangée d'`assets/ui/outremonde_hud.png`, `IconVaincu = 5` | planche à part `assets/ui/outremonde_bestiaire.png` (256 x 32, une rangée de 8 images), `kBestiaireSheet` ; même générateur (`BESTIAIRE` dans `tools/assetgen/outremonde_objets.py`) | une texture livrée n'est pas modifiée, et l'onglet « Pouvoirs » voulait la même rangée ; `OutremondeHud.h` ne change pas |
+| Tests dans `test_outremonde.cpp` et `test_outremonde_ecrans.cpp` | un fichier : `tests/test_outremonde_bestiaire.cpp` (cas 1 à 7 bis, mêmes numéros qu'au § 7) | plusieurs sessions écrivent dans les deux autres |
+| `outremondePrendreNeuves()` appelée tant que l'onglet n'est pas dessiné | ses réponses s'ajoutent (`merge`) au lieu de se remplacer | une fenêtre trop basse pour l'onglet aurait perdu les nouvelles à la deuxième image |
+| Fiche d'une ombre de gardien : « Pas encore rencontrée. » | « Pas encore rencontré. », comme dans sa bande | accord avec « Gardien » |
+| Défilement à l'ouverture : non précisé | la rangée de la créature décrite d'abord est amenée dans la vue | le dévoilement se fait sous les yeux du joueur |
+| Cases d'au moins 108 u | au moins 120 u | 108 u donnait cinq colonnes, et des noms coupés à 960x540 ; 120 u donne les quatre colonnes du § 2 |
+| Focus du clavier à l'arrivée dans la grille : non précisé | la première fois, il va à la rangée de la créature décrite (`OutremondeBestiaireVue::arrive`) | sinon la première rangée remplaçait aussitôt la créature nouvelle dans la fiche |
+| Sauvegarde jamais réécrite (`Save::newer`) | `vues` ne vit alors que le temps d'une scène : après une vie perdue, les mêmes créatures se dévoilent de nouveau | accepté : rien n'est écrit sur un fichier d'une version plus récente |
+| ×4 du trophée | `outremonde_objets.py --scale 4 --out DOSSIER` l'écrit avec les autres (1024 x 128) ; à proposer sur le site à la livraison | hors dépôt, comme toute ×4 |
 
 Demande : « faire comme un pokedex avec les ennemis rencontrés et ceux pas rencontrés on verrait que leur ombre pareil avec les boss ici ».
 Base : proposition « sobre », corrigée par le jury, avec deux idées de « plaisir ». Arbre 2.192.0 non commis lu tel quel ; **rien compilé, lancé ni

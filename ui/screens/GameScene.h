@@ -4,7 +4,9 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
+#include <utility>
 
 #include "engine/core/Scene.h"
 #include "engine/input/InputScript.h"
@@ -103,8 +105,12 @@ public:
     bool tutorial() const { return opt_.tutorial; }
     /// 2.191: a visit of L'Outremonde (PlayOptions::outremonde): its rooms, its save.
     bool inOutremonde() const { return opt_.outremonde; }
+    /// L'Antichambre, the Outremonde's entrance tutorial: this visit runs on a save that is never written.
+    bool outremondeEssai() const { return opt_.outremondeEssai != nullptr; }
     /// Étape 5: the companion's role, in the pause (nothing outside the Outremonde).
     void outremondePause(PauseMenu& menu) const { omCompanions_.pause(menu); }
+    /// Whether the companion works there (never in L'Antichambre: Bip is the one along, and its save is a trial).
+    bool outremondeCompanionAtWork() const { return omCompanions_.active(); }
     const Hud::Exploration& exploration() const { return hud_.exploration(); }  // the rooms visited, as the HUD counts them
     /// 2.192, étape 2: its rules (lives, purse, bag; null outside L'Outremonde), and an order given from a screen that
     /// stops the world (the pause's bag, a shop): applied at once, through an input of the visit (InputFrame::command).
@@ -112,6 +118,12 @@ public:
     void outremondeOrder(uint32_t command);
     /// The visit is about to be made again (a life lost, a stone of return): a screen over the game closes itself.
     bool outremondeLeaving() const;
+    /// The bestiary of this visit (docs/OUTREMONDE_BESTIAIRE.md): empty outside L'Outremonde. Reads the world as built
+    /// and the save of the visit, never the file (a pause must show this visit's).
+    std::vector<outremonde::Fiche> outremondeBestiaire() const;
+    /// The creatures met since the tab was last drawn (they show their colours there), then none.
+    std::set<std::string> outremondePrendreNeuves() { return std::exchange(omNeuves_, {}); }
+    const outremonde::Save& outremondeSaveData() const { return omSave_; }  // tests
     const Rect& companionBadge() const { return omCompanionBadge_; }  // étape 5: where it was drawn (empty: none)
     const Rect& companionBadgeNova() const { return omBadgeNova_; }   // … and where Nova was on the screen then
     OutremondeCompanions& outremondeCompanions() { return omCompanions_; }
@@ -282,6 +294,8 @@ private:
     // (display only).
     void checkTutorialCard();
     void finishTutorial();
+    /// The Antichambre's exit ring: « finished » written, its film, then the real visit.
+    void finirEssai();
     void drawTutorialWorld(const WorldView& view, float alpha);
     std::string tutorialCard_;
     bool tutorialCardOpen_ = false;
@@ -291,6 +305,7 @@ private:
     // Nova is in (-1: none yet), the region whose name was last shown.
     outremonde::Layout omLayout_;
     outremonde::Save omSave_;
+    std::set<std::string> omNeuves_;  // the bestiary: met since its tab was last opened (memory only)
     int omHearts_ = 0, omShards_ = 0;  // found on earlier visits (outremonde::Start)
     float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
     int omRoom_ = -1;

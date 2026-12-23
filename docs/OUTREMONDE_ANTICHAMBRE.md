@@ -2,7 +2,7 @@
 
 # Conception finale : l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film
 
-> **Conception, pas encore construite.** Ce document décrit ce qui est à faire (l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film) ; `docs/OUTREMONDE.md` décrit ce qui existe. Une fois la fonction livrée, il devient sa description.
+> **Construite.** Ce document est la conception d'origine de l'Antichambre et de son mini film, gardée comme description ; les écarts entre elle et ce qui est livré sont notés à la fin (« Écarts à la livraison »).
 
 
 Base : « bac à sable », corrigée et allégée par le jury. Dépôt lu à 49afb400 + modifications non commises ; rien compilé ni lancé.
@@ -313,3 +313,20 @@ Laissé de côté : objectifs à l'écran, mort forcée, coffres de fer et de cr
 didacticiel dans la liste de l'administration, musique ou voix nouvelles, option de ligne de commande pour le film.
 
 [← Retour à L'Outremonde](OUTREMONDE.md)
+
+## Écarts à la livraison
+
+Ce qui est livré suit la conception ci-dessus, sauf :
+
+- **Film, plan 1** : l'anneau et la poussière du portail tournent grâce à deux fiches d'animation d'une image
+  (`assets/animations/stories/outremonde_anneau.json`, `outremonde_poussiere.json`) posées sur les textures existantes de
+  la carte, inchangées : le moteur des films ne fait tourner que les éléments `sprite`.
+- **Film, plan 3** : scène de 1200×540 (et non 960×540), pour que la caméra ait la place de son travelling.
+- **Film, plan 4** : pas de ciel ; la gardienne n'apparaît qu'à 3,5 s, et les cœurs sont des lueurs blanches posées sur
+  les silhouettes.
+- **Film, plan 5** : le monde s'assombrit quand le titre arrive, sinon ses lettres se perdent dans le vert des salles.
+- **Cartes sans second dessin** : la scène des cartes ne demande plus d'animation au nom vide (une erreur au journal).
+- `--outremonde-film [secondes]` (captures) s'ajoute à `--outremonde-didacticiel`.
+
+À relancer quand le monde grandit : `tools/assetgen/environment/story_outremonde.py`, puis
+`tools/levelgen/outremonde_film.py` (la coupe du film est tirée des salles réelles).

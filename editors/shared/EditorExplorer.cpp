@@ -713,7 +713,8 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
     const bool typed = !filter.empty();
     const Rect field{r.x, r.y, r.w - (typed ? fh + gap : 0.0f), fh};
     if (focusFilter_) {
-        ui.editText("filter");
+        if (focusFilterEdit_) ui.editText("filter");
+        else ui.setFocus("filter");
         focusFilter_ = false;
         keysActive_ = true;
     }
@@ -979,7 +980,7 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
             renameKey_.clear();
         } else if (!editing) {
             const std::string name = trimmed(renameText_);
-            const bool cancel = in.keyPressed(SDL_SCANCODE_ESCAPE);
+            const bool cancel = in.keyPressed(SDL_SCANCODE_ESCAPE) || in.padPressed(Action::MenuBack);  // B gives it up too
             const std::string key = renameKey_;
             renameKey_.clear();
             if (!cancel && !name.empty()) {

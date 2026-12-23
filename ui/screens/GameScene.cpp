@@ -35,6 +35,7 @@
 #include "ui/screens/PauseScene.h"
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Partie.h"
+#include "ui/screens/OutremondeFilm.h"
 #include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PowerChoiceScene.h"
 #include "ui/screens/ResultsScene.h"
@@ -1133,6 +1134,8 @@ void GameScene::checkTutorialCard() {
     while (auto c = world_->takeTutorialCard()) {
         // Automated runs (scripted input) never wait for a card.
         if (script_.active() || !tutorial::card(*c)) continue;
+        // The Antichambre: a life lost makes the level again, each card comes once in a trial.
+        if (opt_.outremondeEssai && !omSave_.taken.insert("carte:" + *c).second) continue;
         tutorialCard_ = *c;
         return;
     }
@@ -1337,6 +1340,14 @@ void GameScene::abandonRaceAttempt() {
     sendRaceAttempt(false, replay.encode());
 }
 
+void GameScene::finirEssai() {
+    ended_ = true;
+    g_.progression.outremondeTutorial = "finished";  // before the film: the game closed during it loses nothing
+    g_.progression.save();
+    // No fade: the film closed and the Seuil set in the same turn, the trial never shows again (an outro skipped has no black).
+    outremondefilm::play(g_, [&g = g_] { g.app.switchScene(makeSeuil(g), 0.0f); });
+}
+
 void GameScene::restart() {
     // 2.60: the challenge changed (an administrator) while it was played: never again its former
     // version; back to « Défis », on its new one.
@@ -1352,7 +1363,10 @@ void GameScene::restart() {
         PlayOptions o;
         o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
         o.outremonde = true;
-        g_.app.replaceTop(makeGameScene(g_, outremonde::kLevelId, std::move(o)), 0.3f);
+        if (opt_.outremondeEssai)  // the doors before the balise close again: back to it only, else the trial starts afresh
+            o.outremondeEssai = std::make_shared<const outremonde::Save>(
+                omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Balise && !omSave_.balise.empty() ? omSave_ : outremonde::Save::essai());
+        g_.app.replaceTop(makeGameScene(g_, level_.id, std::move(o)), 0.3f);
         return;
     }
     endSpectate("quit");
@@ -1402,6 +1416,13 @@ void GameScene::leaveFor(std::unique_ptr<Scene> next) {
 void GameScene::quitToMenu() {
     if (opt_.tutorial) {
         leaveTutorial();
+        return;
+    }
+    if (opt_.outremondeEssai) {
+        // The Antichambre left on the way: skipped (never over « finished »), and on to the real visit.
+        g_.progression.outremondeTutorial = Progression::furthestTutorial(g_.progression.outremondeTutorial, "skipped");
+        g_.progression.save();
+        g_.app.switchScene(makeSeuil(g_), 0.4f);
         return;
     }
     if (opt_.outremonde) {
@@ -1732,6 +1753,10 @@ void GameScene::bossFeedback() {
 }
 
 void GameScene::finishRun(bool completed) {
+    if (completed && opt_.outremondeEssai) {
+        finirEssai();
+        return;
+    }
     if (opt_.outremonde) {
         ended_ = true;  // once: this scene still steps until the fade has put the next one in its place
         restart();  // 2.191: no end to reach nor to lose: back to the last checkpoint
@@ -2013,7 +2038,7 @@ void GameScene::update(float dt) {
     }
     syncPowerKeys();
     world_->update(dt);
-    if (opt_.tutorial) {
+    if (opt_.tutorial || opt_.outremondeEssai) {
         // 2.64: Bip floats a little behind Nova, above her shoulder (display only).
         const Player& pl = world_->player();
         const Vec2 target = pl.center() + Vec2{-pl.facing * 20.0f, -30.0f};
@@ -2270,18 +2295,34 @@ void GameScene::applyCosmetics() {
 }
 
 bool GameScene::showCompanion() const {
-    return world_ && g_.companion.hatched && g_.companion.shown && !opt_.tutorial;  // the tutorial has Bip
+    return world_ && g_.companion.hatched && g_.companion.shown && !opt_.tutorial && !opt_.outremondeEssai;  // the tutorials have Bip
 }
 
 void GameScene::noteCreaturesMet() {
     // A creature enters the gallery once it has been on screen, awake, in a level (never in a
-    // training run).
-    if (world_->training()) return;
+    // training run). L'Outremonde (a training for everything else) has its own bestiary, in its own save: a creature
+    // of this world, awake, on screen, in the room where Nova is.
+    const bool om = opt_.outremonde;
+    if (om ? (omAgain_ || omRoom_ < 0 || omRoom_ >= static_cast<int>(omLayout_.rooms.size())) : world_->training()) return;
     Rect seen = world_->camera().visibleArea(g_.app.renderer().width(), g_.app.renderer().height());
+    if (om) seen = seen.intersection(omLayout_.rooms[static_cast<size_t>(omRoom_)].rect);  // not one glimpsed next door
+    bool neuve = false;
     for (const auto& e : world_->enemies()) {
         if (!e->alive() || e->dormant() || !seen.intersects(e->box)) continue;
-        if (g_.collection.met.insert(e->def().id).second) collectionDirty_ = true;
+        const std::string& id = e->def().id;
+        if (!om) {
+            if (g_.collection.met.insert(id).second) collectionDirty_ = true;
+        } else if (!e->def().outremonde.empty() && omSave_.vues.insert(id).second) {
+            omNeuves_.insert(id);
+            neuve = true;
+        }
     }
+    if (neuve) outremondeSave();  // only at a first meeting
+}
+
+std::vector<outremonde::Fiche> GameScene::outremondeBestiaire() const {
+    if (!opt_.outremonde || !opt_.level) return {};
+    return outremonde::bestiaire(g_.content, *opt_.level, omSave_);
 }
 
 void GameScene::render(float alpha) {
@@ -2309,7 +2350,7 @@ void GameScene::render(float alpha) {
     opt.debug = g_.app.debugOverlay;
     opt.threats = hud_.threatProbe(*world_, g_.settings.gameplay);  // 2.60: the HUD fades over the boss's attacks
     renderer_.render(r, g_.app.resources(), *world_, view, alpha, opt);
-    if (opt_.tutorial) drawTutorialWorld(view, alpha);  // 2.64: Bip, the sleeping creatures' « z »
+    if (opt_.tutorial || opt_.outremondeEssai) drawTutorialWorld(view, alpha);  // 2.64: Bip, the sleeping creatures' « z »
     if (ghostRun_.active()) ghostRun_.drawWorld(r, view, world_->player().anim.set(), world_->bodiesAlpha(alpha));
     session_.drawWorld(r, view, world_->player().anim.set());  // 2.91: the StartPos, the measure gates
     trail_.draw(r, trailLook_, true);
@@ -2859,7 +2900,7 @@ void GameScene::renderDebug() {
 void GameScene::outremondePrepare() {
     // Before the world is built: the level as the save makes it (opt_.level keeps it as built).
     omLayout_ = outremonde::Layout::of(level_);
-    omSave_ = outremonde::Save::load();
+    omSave_ = opt_.outremondeEssai ? *opt_.outremondeEssai : outremonde::Save::load();  // the trial's lives in memory
     const outremonde::Start st = outremonde::apply(level_, omSave_);
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
@@ -2890,6 +2931,7 @@ void GameScene::outremondeStart() {
     explored_.reset(level_.bounds);
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
         explored_.seen = omSave_.map;
+        for (uint8_t& v : explored_.seen) v = v ? 1 : 0;
     } else {
         // The world grew since this save (another grid): the rooms entered, whole.
         for (const outremonde::Room& r : omLayout_.rooms)
@@ -2916,7 +2958,7 @@ void GameScene::outremondeMaps() {
     if (!omPartie_) return;
     for (const outremonde::Room& r : omLayout_.rooms)
         if (r.kind != "cachee" && std::find(omPartie_->etat.cartes.begin(), omPartie_->etat.cartes.end(), r.region) != omPartie_->etat.cartes.end())
-            explored_.mark(r.rect);
+            explored_.markKnown(r.rect);  // paler on the map until she goes there
 }
 
 void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {
@@ -3090,7 +3132,7 @@ void GameScene::outremondeSave() {
         omSave_.formes.current = outremonde::Forme::Nova;
     omSave_.mapCols = explored_.cols;
     omSave_.mapRows = explored_.rows;
-    omSave_.map = explored_.seen;
+    omSave_.map = explored_.seenOnly();  // the rooms of the maps read are told again from Etat::cartes
     if (!omSave_.write()) Log::warn("Outremonde : sauvegarde impossible");
 }
 
@@ -3104,6 +3146,29 @@ std::unique_ptr<Scene> makeOutremonde(GameServices& g, PlayOptions opt) {
     opt.level = std::move(*level);  // as built: the scene applies the save (GameScene::outremondePrepare)
     opt.outremonde = true;
     return makeGameScene(g, outremonde::kLevelId, std::move(opt));
+}
+
+std::unique_ptr<Scene> makeOutremondeEssai(GameServices& g, PlayOptions opt) {
+    std::string error;
+    auto level = outremonde::loadLevel(&error, outremonde::kAntichambreFile);
+    if (!level) {
+        Log::error("Antichambre illisible : {}", error);
+        return nullptr;
+    }
+    opt.level = std::move(*level);
+    opt.outremonde = true;
+    opt.outremondeEssai = std::make_shared<const outremonde::Save>(outremonde::Save::essai());
+    const std::string id = opt.level->id;
+    return makeGameScene(g, id, std::move(opt));
+}
+
+std::unique_ptr<Scene> makeSeuil(GameServices& g) {
+    if (auto s = makeOutremonde(g)) return s;
+    return makePlanetMap(g);
+}
+
+std::unique_ptr<Scene> makeOutremondeEntree(GameServices& g) {
+    return g.progression.outremondeTutorial.empty() ? makeTutorialWelcome(g, true) : makeOutremonde(g);
 }
 
 }  // namespace cosmic
