@@ -97,7 +97,7 @@ void PauseScene::update(float dt) {
     // Automated screenshots: --pause --online-open powerkeys[:…] opens « Touches de ce niveau ».
     if (!keysOpened_ && g_.onlineOpen.rfind("powerkeys", 0) == 0) {
         keysOpened_ = true;
-        g_.app.pushScene(makeLevelPowerKeys(g_, game_.level(), game_.powerKeyExtra(), game_.carriedPowers()));
+        g_.app.pushScene(makeLevelPowerKeys(g_, game_.powerKeyLevel(), game_.powerKeyExtra(), game_.carriedPowers()));
     }
     // … --online-open bestiaire the tab « Bestiaire » of L'Outremonde, where the run has one …
     if (!keysOpened_ && g_.onlineOpen == "bestiaire") {
@@ -552,7 +552,7 @@ void PauseScene::drawSettingsTab() {
     }
     if (keys && menu_.row({"levelkeys", "Touches de ce niveau", "Chaque pouvoir garde sa touche dans ce niveau", "settings", kCyan, "pause.level_keys"})) {
         resumeFocus_ = "pause/levelkeys";
-        g_.app.pushScene(makeLevelPowerKeys(g_, game_.level(), game_.powerKeyExtra(), game_.carriedPowers()));
+        g_.app.pushScene(makeLevelPowerKeys(g_, game_.powerKeyLevel(), game_.powerKeyExtra(), game_.carriedPowers()));
     }
     if (!mounts.empty() && menu_.row({"mountguide", "Guide de la monture", "Ses attaques, ses touches et son déplacement", "achievements", kViolet})) {
         resumeFocus_ = "pause/mountguide";
