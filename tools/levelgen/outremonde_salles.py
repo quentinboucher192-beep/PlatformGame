@@ -775,3 +775,181 @@ def butin_piege_cages(K, R):
         K.preuve(R, "le levier de la cage %d, sans une ronce" % (i + 1), P[0], leviers[i], mode="NO_DAMAGE")
     K.preuve(R, "les quatre cages ouvertes, ressortir", (m(1.5), F), P[0], mode="NO_DEATH",
              remplace=[(t, {"type": "decor"}) for t in trappes])
+
+
+# ------------------------------------------------------------------------------------------------------- La salle-piège
+# Une estrade bordée de parapets, couverte de créatures : trop pour la lame. Le magma seul les blesse (ni pics, ni lasers) :
+# il ne tue pas d'un coup, Nova tombée dedans en ressort. Une lampe par créature tombée, la dernière ouvre le caveau des
+# éclats, creusé dans l'estrade. Tout se retente : les dalles reviennent, les leviers resservent.
+# La variante 4 (la mèche qui court) attend ses deux créatures : elle n'est pas écrite.
+
+def salle_piege_place(K, R, w, h):
+    """Une place libre au sol, w tuiles sur h : sa première colonne, tirée au sort."""
+    xs = [x for x in range(R.X0 + 1, R.x1 - w) if R.free(x, R.F - h, x + w, R.F)]
+    if not xs:
+        raise K.Impossible("pas de place pour l'estrade")
+    return random.choice(xs)
+
+
+def salle_piege_estrade(K, R, gauche, fosse, droite):
+    """L'estrade : une marche, un bloc de `gauche` tuiles, une fosse de `fosse` tuiles (0 : aucune) où dort le magma, un bloc
+    de `droite` tuiles (7 au moins : le caveau est dedans, sa porte au flanc), une marche. Rend un sac de repères."""
+    import types
+    L, F = K.L, R.F
+    w = 2 + gauche + fosse + droite + 2
+    x0 = salle_piege_place(K, R, w, 13)
+    K.fiche(R, recompense="eclats")
+    R.take(x0, F - 13, x0 + w, F)
+    K.calme(R, x0, F - 12, x0 + w, F)
+    E = types.SimpleNamespace(x0=x0, w=w, D=F - 5, g0=x0 + 2, p0=x0 + 2 + gauche, p1=x0 + 2 + gauche + fosse, d1=x0 + w - 2)
+    if random.random() < 0.5:  # le caveau d'un côté ou de l'autre : l'estrade en miroir
+        E.g0, E.p0, E.p1, E.d1 = x0 + 2, x0 + 2 + droite, x0 + 2 + droite + fosse, x0 + w - 2
+        E.miroir = True
+    else:
+        E.miroir = False
+    D = E.D
+    cav = (E.g0, E.p0) if E.miroir else (E.p1, E.d1)  # le bloc du caveau
+    for a, b in ((E.g0, E.p0), (E.p1, E.d1)):
+        if (a, b) != cav:
+            L.solid(a, D, b, F, K.ROCK)
+    # Le bloc du caveau : plein, sauf quatre tuiles sur trois contre son flanc extérieur, fermées par la porte.
+    c0, c1 = (cav[0] + 1, cav[0] + 5) if E.miroir else (cav[1] - 5, cav[1] - 1)
+    xp = cav[0] if E.miroir else cav[1] - 1
+    L.solid(cav[0], D, cav[1], F - 3, K.ROCK)
+    L.solid(c1 if E.miroir else cav[0], F - 3, cav[1] if E.miroir else c0, F, K.ROCK)
+    E.porte = L.door(xp, F - 3, 3)
+    n = len(L.data["objects"])
+    L.shards_line(c0 + 0.75, F - 2.2, c1 - 0.75, F - 2.2, 4)
+    L.shards_line(c0 + 0.75, F - 0.8, c1 - 0.75, F - 0.8, 4)
+    E.eclats = [o["id"] for o in L.data["objects"][n:]]
+    E.fin = L.trigger(c0, F - 3, c1, F)
+    L.light((c0 + c1) / 2, F - 1.5, "#ffd98a", 50, 0.1)
+    for x in (E.g0, E.d1 - 1):  # les parapets : une Bogue lancée s'y arrête, Nova les enjambe
+        L.solid(x, D - 1, x + 1, D, K.ROCK)
+    for x in (x0, x0 + w - 2):  # les marches, au-dessus du seuil du caveau
+        L.oneway(x, x + 2, F - 3, K.BRANCH)
+    if fosse:
+        K.objet(L.obj("damage_zone", [E.p0 * T, (F - 2) * T, fosse * T, 2 * T], "gameplay",
+                      {"style": "magma", "damage": 1, "interval": 0.8, "bounce": True}))  # Nova y rebondit : blessée, jamais prise
+        L.light((E.p0 + E.p1) / 2, F - 2, "#ff7a3a", 70, 0.2)
+    E.sols = [c for a, b in ((E.g0 + 1, E.p0), (E.p1, E.d1 - 1)) for c in range(a + 1, b - 1)]  # où poser une créature
+    return E
+
+
+def salle_piege_meute(K, R, E, n, sortes):
+    """n créatures debout sur l'estrade, réparties, et leurs lampes : chacune tombée en allume une, la dernière ouvre le caveau."""
+    L = K.L
+    pas = len(E.sols) / n
+    troupe = [L.enemy(random.choice(sortes), E.sols[int(i * pas + pas / 2)] + 0.5, E.D, patrol_tiles=2, face_left=random.random() < 0.5)
+              for i in range(n)]
+    circuit = E.circuit = L.circuit(E.x0 + E.w / 2, E.D - 11, E.porte, need=n)
+    for e in troupe:
+        L.event(e, "killed", [{"type": "open", "target": circuit, "params": {"by": e}}])
+    K.reussie(R, E.fin, "enter", retirer=[E.porte, circuit, *troupe])
+    return troupe
+
+
+def salle_piege_preuves(K, R, E, troupe, autres=()):
+    """Le caveau une fois ouvert, depuis chaque passage (les passages entre eux, meute debout, `tout` les joue de lui-même)."""
+    apres = [(E.porte, {"props": {"open": True}})] + [(e, {"type": "decor"}) for e in troupe] + list(autres)
+    for p in K.passages(R):
+        K.preuve(R, "le caveau ouvert depuis " + p, p, E.eclats[0], remplace=apres)
+    K.sans(R, [*troupe], E.eclats)
+
+
+@type_de_salle(depuis=(1, 1, 1, 0, 1), tension=2, combat=True)
+def salle_piege(K, R, v):
+    """Trop de créatures pour la lame : la salle les vainc, Nova sert d'appât."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    {1: salle_piege_trappe, 2: salle_piege_taureau, 3: salle_piege_coulee, 5: salle_piege_pont}[v](K, R)
+    K.tiers(R, top_limit=R.F - 16)
+
+
+def salle_piege_trappe(K, R):
+    """1. La trappe : huit tuiles de plancher au-dessus du magma, un perchoir et son levier juste au-dessus. La meute se
+    masse sous Nova ; on tire quand elle y est. Le plancher revient, le levier ressert."""
+    L, F = K.L, R.F
+    E = salle_piege_estrade(K, R, 7, 8, 9)
+    D, mil = E.D, (E.p0 + E.p1) / 2
+    dalles = [L.obj("crumble_platform", [x * T, D * T, 4 * T, T], "gameplay", {"delay": 0.3, "respawn": 10.0, "onEvent": True})
+              for x in (E.p0, E.p0 + 4)]
+    L.solid(mil - 2, D - 5, mil + 2, D - 4, K.ROCK)  # le perchoir : un double saut depuis le plancher
+    levier = L.lever(mil, D - 5, "", one_shot=False)
+    L.event(levier, "activate", [{"type": "break", "target": ",".join(dalles)}], once=False)
+    L.light(mil, D - 7, "#7cf0a8", 60, 0.1)
+    profond = K.depth[R.id] > 7
+    troupe = salle_piege_meute(K, R, E, 7 if profond else 6, ("bogue", "radicelle", "souchard") if profond else ("bogue", "radicelle"))
+    salle_piege_preuves(K, R, E, troupe)
+    # La meute posée sur la trappe, Nova au perchoir : le levier, l'attente, puis le caveau.
+    K.preuve(R, "la trappe : le levier, puis le caveau", (mil, D - 5), E.eclats[0], etapes=[levier], mode="HUNDRED_PERCENT",
+             remplace=salle_piege_sur(K, troupe, E.p0 + 0.5, E.p1 - 0.5))
+
+
+def salle_piege_sur(K, troupe, x0, x1):
+    """Pour une preuve : la meute posée de x0 à x1 (le solveur ne sait pas appâter ; ce qu'il montre, c'est que le piège tue)."""
+    return [(e, {"rect": [(x0 + (i + 0.5) * (x1 - x0) / len(troupe)) * T - K.objet(e)["rect"][2] / 2, *K.objet(e)["rect"][1:]]})
+            for i, e in enumerate(troupe)]
+
+
+def salle_piege_taureau(K, R):
+    """2. Le taureau : aucun levier, une fosse ouverte entre deux blocs. La Bogue charge sans regarder où elle roule :
+    se montrer de l'autre côté du magma, et s'écarter."""
+    L, F = K.L, R.F
+    E = salle_piege_estrade(K, R, 9, 4, 10)  # quatre tuiles : la Bogue ne charge qu'à 90 px, d'un bord à l'autre
+    L.sign(E.x0 + 1, F, "La Bogue charge droit devant elle, sans regarder où elle roule.")
+    troupe = salle_piege_meute(K, R, E, 5 if K.depth[R.id] > 7 else 4, ("bogue",))
+    salle_piege_preuves(K, R, E, troupe)
+    # Le solveur ne sait pas appâter : il irait attendre devant le caveau, hors de vue. Pour la preuve, deux lampes deviennent
+    # une cage au bord de la fosse (un toit, une grille que le circuit ouvre avec le caveau) et la meute est en face, à portée
+    # de vue : les Bogues chargent, tombent, brûlent, et tout s'ouvre.
+    D = E.D
+    lampes = [L.light(x, D - 6, "#7cf0a8", 40, 0.1) for x in (E.p0 - 2, E.p1 + 2)]
+    xg = E.p0 - 3 if E.miroir else E.p1 + 2
+    cage = [(lampes[0], {"type": "door", "rect": [xg * T, (D - 4) * T, T, 4 * T], "props": {"open": False}}),
+            (lampes[1], {"type": "solid", "layer": "terrain", "rect": [min(xg, E.p0) * T, (D - 5) * T, (abs(xg - (E.p1 if E.miroir else E.p0)) + 1) * T, T],
+                         "props": {"material": K.ROCK}}),
+            (E.circuit, {"props": {"targets": "%s, %s" % (E.porte, lampes[0])}})]
+    en_face = (E.p1 + 0.5, E.p1 + 5) if E.miroir else (E.p0 - 5, E.p0 - 0.5)
+    K.preuve(R, "les Bogues chargent dans la fosse, puis le caveau", (E.p0 - 0.6 if E.miroir else E.p1 + 0.6, D), E.eclats[0],
+             mode="NO_DEATH", remplace=salle_piege_sur(K, troupe, *en_face) + cage)
+
+
+def salle_piege_coulee(K, R):
+    """3. La coulée : pas de fosse. Le levier, au milieu de la meute, appelle le magma sur toute l'estrade pendant dix
+    secondes : il faut être perché, ou dehors, avant qu'il monte."""
+    L, F = K.L, R.F
+    E = salle_piege_estrade(K, R, 10, 0, 13)
+    D, mil = E.D, E.x0 + E.w // 2
+    E.sols = [c for c in E.sols if abs(c + 0.5 - mil) > 2]  # personne sur le levier
+    magma = L.obj("damage_zone", [(E.g0 + 1) * T, (D - 2) * T, (E.d1 - E.g0 - 2) * T, 2 * T], "gameplay",
+                  {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 1.0, "fall": 1.0})
+    L.solid(mil - 2, D - 5, mil + 2, D - 4, K.ROCK)  # le perchoir : un double saut depuis le levier, trois tuiles au-dessus de la coulée
+    levier = L.lever(mil, D, "", one_shot=False)
+    L.event(levier, "activate", [{"type": "warn", "target": magma, "params": {"seconds": 1.5}},
+                                 {"type": "hint", "params": {"text": "Le magma monte : perche-toi !", "duration": 3.0}}], once=False)
+    L.event(levier, "activate", [{"type": "enable", "target": magma}], once=False, delay=1.5)
+    L.event(levier, "activate", [{"type": "disable", "target": magma}], once=False, delay=11.5)
+    L.light(mil, D - 8, "#ff7a3a", 60, 0.2)
+    profond = K.depth[R.id] > 7
+    troupe = salle_piege_meute(K, R, E, 9 if profond else 8, ("bogue", "radicelle", "souchard") if profond else ("bogue", "radicelle"))
+    salle_piege_preuves(K, R, E, troupe, [(magma, {"type": "decor"})])
+    K.preuve(R, "la coulée : le levier, le perchoir, puis le caveau", (mil, D), E.eclats[0], etapes=[levier], mode="HUNDRED_PERCENT")
+
+
+def salle_piege_pont(K, R):
+    """5. Le pont vermoulu : aucun levier, douze tuiles de dalles au-dessus du magma. Elles cèdent peu après le pas de
+    Nova : traverser avec la meute sur les talons, pour qu'elle y soit encore quand elles tombent."""
+    L, F = K.L, R.F
+    E = salle_piege_estrade(K, R, 7, 12, 9)
+    for x in range(E.p0, E.p1, 3):
+        L.crumble(x, E.D, 3, delay=0.45, respawn=4.0)
+    L.sign(E.x0 + 1, F, "Ce pont ne tient qu'un instant sous tes pas. Ne sème pas ceux qui te suivent.")
+    profond = K.depth[R.id] > 7
+    troupe = salle_piege_meute(K, R, E, 7 if profond else 6, ("bogue", "radicelle"))
+    salle_piege_preuves(K, R, E, troupe)
+    # Nova sur la dernière dalle, la meute sur ses talons, sur la même dalle : un pas vers le bloc du caveau, la dalle
+    # cède sous la meute. (L'appât lui-même, le solveur ne sait pas le jouer.)
+    depart = (E.p0 + 0.4, E.D) if E.miroir else (E.p1 - 0.4, E.D)
+    sur = (E.p0 + 1.2, E.p0 + 2.9) if E.miroir else (E.p1 - 2.9, E.p1 - 1.2)
+    K.preuve(R, "la dalle cède sous la meute, puis le caveau", depart, E.eclats[0], mode="NO_DEATH", remplace=salle_piege_sur(K, troupe, *sur))
