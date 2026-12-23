@@ -774,6 +774,11 @@ restent telles quelles, les types arrivent par des salles nouvelles.
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 
+**Trois conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
+[OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs débloqués un par un et changeables depuis la pause ;
+[OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres (créatures et gardiens rencontrés ou non) ;
+[OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md) — l'Antichambre, didacticiel d'entrée, et son mini film.
+
 ### Travailler à plusieurs sur les étapes
 
 Les étapes avancent en même temps, chacune dans son coin, sur la même branche :
