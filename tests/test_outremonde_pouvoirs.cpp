@@ -691,7 +691,7 @@ TEST_CASE("outremonde pouvoirs: the plan of the tablets (tools/levelgen/outremon
     CHECK(std::system(deplacee) == 0);
 }
 
-TEST_CASE("outremonde pouvoirs: nineteen tablets in the world — every power with a key has one of its own on the keyboard; the pad shares past ten, never between two carried") {
+TEST_CASE("outremonde pouvoirs: nineteen tablets in the world — every power with a key has one of its own on the keyboard; past ten the pad's buttons are shared") {
     // The world as the plan fills it: one tablet for each power of the game.
     LevelData l = LevelData::makeEmpty(outremonde::kLevelId, "Test", "sylvanox");
     int avecTouche = 0;

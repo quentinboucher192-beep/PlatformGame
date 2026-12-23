@@ -175,9 +175,11 @@ générateur hors dépôt, douze salles de plus, `OM_FORCE` et `OM_LECON`) ; `--
 - **Les touches**, mesurées par le test « nineteen tablets in the world » : sur les 19 pouvoirs, **12 se déclenchent par une touche à
   eux** (les 7 autres sont passifs ou se font avec Saut, Attaque, Interagir). Au clavier, les 12 ont chacun leur touche, sans
   aucun partage (trente touches de repli, `kKeyFallback` : il en reste). À la manette, il y a dix entrées libres (`kPadFallback`) :
-  avec 12 pouvoirs à touche, chacun garde un bouton mais **des boutons sont partagés entre pouvoirs** — jamais entre deux pouvoirs
-  PORTÉS, puisque Nova en porte quatre au plus. C'est la limite réelle : elle n'ôte rien au joueur, qui peut régler chaque bouton
-  dans « Touches de ce niveau ». Rien à changer pour 19 tablettes.
+  avec 12 pouvoirs à touche, chacun garde un bouton mais **quatre boutons sont demandés par deux pouvoirs** : Lame boomerang et Bouclier, Leurre et
+  Téléportation, Nova de givre et Impulsion, Balise de rappel et Ralenti temporel. Portés ENSEMBLE, ils ne se gênent pas : le jeu
+  donne au second un bouton libre (`applyPowerSlotKeys`, prouvé par `tests/test_level_power_keys.cpp`). La limite réelle : à la
+  manette, le bouton d'un de ces pouvoirs peut donc changer selon ce que Nova porte avec lui et dans quel ordre ; l'écran « Touches
+  de ce niveau » le dit et montre le bouton en cours. Rien à changer pour 19 tablettes.
 
 ## La conception d'origine (2.192.0)
 
