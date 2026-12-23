@@ -118,8 +118,24 @@ public:
     bool reprendre(GameWorld& w, const std::string& chute);
     /// Etat::chutes changed inside the world (a bag dropped): the scene has nothing to rebuild, the object is told.
     Conteneur* conteneur(uint8_t lequel);
+    /// « Utiliser » for an object whose use belongs to another step (étape 5: « friandise »): true when it was used (one
+    /// leaves the pile); `avis` is told to the player either way. Never set: such an object is not used.
+    std::function<bool(GameWorld&, const Objet&, std::string& avis)> autreUsage;
     /// The chest open in front of Nova (étape 4), none in this step.
     Conteneur* coffreOuvert = nullptr;
+
+    // ------------------------------------------------------------------ the powers (docs/OUTREMONDE_POUVOIRS.md)
+    /// The powers: found (in the order found; an order names one by its rank here), chosen by the player to be carried,
+    /// and all those the tablets of this world give. Nova carries the choice from the first moment nothing is gained by
+    /// it (accorder): her feet on the ground, no power put away still in use.
+    std::vector<std::string> trouves, equipes, tablettes;
+    bool trouve(const std::string& id) const;
+    /// A tablet's power is found, and chosen when a slot is free. False: found, every slot taken.
+    bool trouver(GameWorld& w, const std::string& id);
+    /// A choice waits for the ground (the tab says so).
+    bool pouvoirsEnAttente() const { return aAccorder_ && attendu_; }
+    /// demarrer() read what Nova carries: `equipes` is the choice from here (the scene saves it from here only).
+    bool demarree() const { return demarree_; }
 
     // ------------------------------------------------------------------ the vif and the armours (written in Vif.cpp)
     Vif vif;  // what the save keeps of it (Save::vif)
@@ -155,6 +171,11 @@ private:
     /// The answer to an order given many times on a screen that stops the world: the messages do not age there, so it
     /// takes the place of the answer before.
     void repondre(GameWorld& w, const std::string& text);
+    /// The notice for the screens alone: nothing over the world (the tab « Pouvoirs », many answers in one pause).
+    void noter(const std::string& text);
+    void porter(GameWorld& w, int rang, bool oui);
+    /// True: what Nova carries is the choice.
+    bool accorder(GameWorld& w);
     void mort(GameWorld& w);
     void regleCoeurs(GameWorld& w);
     void regleSac();
@@ -178,6 +199,10 @@ private:
     int bonus_ = 0;         // slots lent to the bag (not saved: whoever lends them says so at each visit)
     int boutique_ = -1;
     float boutiqueA_ = -1.0f;  // world time she was last seen there
+    bool demarree_ = false;
+    bool aAccorder_ = false;   // the choice of powers changed: Nova takes it at the first safe moment
+    bool attendu_ = false;     // the player was told to wait: said when it is done
+    std::map<std::string, float> pretA_;  // what is left of the cooldown of a power put away, in seconds
 
     // The vif (Vif.cpp). Its state here is the visit's only, never saved.
     void demarrerVif(GameWorld& w);

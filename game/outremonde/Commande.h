@@ -10,8 +10,8 @@
 //   bits 16-23  a      bits 8-15  b      bits 0-7  c
 //
 // The orders 1 to 15 are the objects' (this file); 16 to 31 are kept for the base (étape 4), 32 to 47 for the
-// companions (étape 5): Partie::surOrdre gives each its handler, with the same three bytes. 48 is kept (a power put on),
-// 49 to 63 are the vif's and its armours' (Vif.h; 53 and up free).
+// companions (étape 5): Partie::surOrdre gives each its handler, with the same three bytes. 48 puts a power on or away
+// (docs/OUTREMONDE_POUVOIRS.md), 49 to 63 are the vif's and its armours' (Vif.h; 53 and up free).
 
 #include <cstdint>
 
@@ -30,7 +30,8 @@ enum class Ordre : uint8_t {
     // 16..31: la base (étape 4) · 32..47: les compagnons (étape 5)
     Base = 16,
     Compagnons = 32,
-    // 48: réservé (équiper un pouvoir) · 49..63: le vif et les armures
+    Pouvoir = 48,     // a: the power's rank in Partie::trouves, b: 1 carried, 0 put away
+    // 49..63: le vif et les armures
     VifForger = 49,   // a: Armure
     VifVerser = 50,   // one vif toward the next plate
     VifReparer = 51,  // every plate whole again
@@ -65,6 +66,9 @@ struct Commande {
     }
     static constexpr Commande rapide(int slot) { return {Ordre::Rapide, static_cast<uint8_t>(slot), 0, 0, false}; }
     static constexpr Commande jeter(uint8_t conteneur, int slot) { return {Ordre::Jeter, conteneur, static_cast<uint8_t>(slot), 0, false}; }
+    static constexpr Commande pouvoir(int rang, bool porter) {
+        return {Ordre::Pouvoir, static_cast<uint8_t>(rang), static_cast<uint8_t>(porter ? 1 : 0), 0, false};
+    }
     static constexpr Commande vif(Ordre o, int a = 0) { return {o, static_cast<uint8_t>(a), 0, 0, false}; }
     /// The same order, applied without a step of the world (given from the pause or a shop).
     constexpr Commande surPlace() const {
