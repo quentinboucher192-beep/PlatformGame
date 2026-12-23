@@ -256,6 +256,35 @@ TEST_CASE("outremonde base: what the save keeps — written and read, a save of 
     CHECK(h.meubles[1].coffre.compte("fiole") == cat.objet("fiole")->pile);
     CHECK(h.meubles[2].id == "lampe");
     CHECK(h.meubles[2].coffre.taille() == 0);
+    // A huge list: no more is read than a plot and its aside can hold (and quickly).
+    {
+        Json huge = Json::object();
+        huge["niveau"] = outremonde::kBaseNiveauMax;
+        huge["meubles"] = Json::array();
+        for (int i = 0; i < 100000; ++i) huge["meubles"].push_back(Json{{"id", "pot"}, {"x", 0}, {"y", 0}});
+        huge["meubles"].push_back(Json{{"id", "lampe"}, {"x", 5}, {"y", 0}});
+        const EtatBase g = EtatBase::fromJson(huge);
+        CHECK(g.meubles.size() + g.inconnus.size() <= EtatBase::kLusMax);
+        CHECK(g.meubles.size() <= static_cast<size_t>(Base::colonnes(g.niveau) * Base::rangs(g.niveau)));
+        CHECK(g.inconnus.size() == EtatBase::kInconnusMax);
+        CHECK(std::none_of(g.meubles.begin(), g.meubles.end(), [](const Pose& q) { return q.id == "lampe"; }));  // past the cap
+    }
+    // Two passes: a piece written on another's cells never takes the place of one rightly written further on, and
+    // the bed she sleeps in keeps its place.
+    {
+        const Json mixed = Json::parse(R"({"niveau":0,"lit":true,"meubles":[{"id":"pot","x":0,"y":0},{"id":"pot","x":0,"y":0},
+            {"id":"lit","x":1,"y":0},{"id":"cbois","x":3,"y":0,"cases":[[0,"fiole",2]]}]})");
+        const EtatBase g = EtatBase::fromJson(mixed);
+        CHECK(g.meubles.size() == 4u);
+        CHECK(g.inconnus.empty());
+        CHECK(g.dort);
+        for (const Pose& q : g.meubles) {
+            if (q.id == "lit") CHECK((q.x == 1 && q.y == 0));
+            if (q.id == "cbois") CHECK((q.x == 3 && q.y == 0 && q.coffre.compte("fiole") == 2));
+        }
+        CHECK(g.meubles[3].id == "pot");  // the covered one, placed last
+        CHECK((g.meubles[3].x != 0 || g.meubles[3].y != 0));
+    }
     for (const char* text : {"[]", "7", "\"base\"", R"({"meubles": {"id": "lit"}})", R"({"niveau": "x", "meubles": [[]], "lie": {}})"})
         CHECK(EtatBase::fromJson(Json::parse(text)).meubles.empty());
     // A piece left hanging by a file changed by hand falls when the base is made.
@@ -1421,6 +1450,39 @@ TEST_CASE("outremonde base: a whole round on its screens — chosen, put down, t
         act("ombase/c0_2");
         act("ombase/c0_4");
         CHECK(b.etat.meubles[0].x == 4);
+        // A piece two cells wide (the bed), taken by one cell: its other cell moves it one column; pressed again on
+        // the cell it was taken by, it stays where it is.
+        {
+            CHECK(p.etat.sac.ajouter(cat, "lit", 1) == 0);
+            int slot = -1;
+            for (int i = 0; i < p.etat.sac.taille(); ++i)
+                if (p.etat.sac.cases[static_cast<size_t>(i)].id == "lit") slot = i;
+            e.game->outremondeOrder(outremonde::poser(slot, 0, 0).pack());
+            e.app.runFrames(3);
+            auto lit = [&]() -> const Pose* {
+                for (const Pose& q : b.etat.meubles)
+                    if (q.id == "lit") return &q;
+                return nullptr;
+            };
+            CHECK(lit() && lit()->x == 0);
+            act("ombase/c0_0");
+            act("ombase/c0_1");
+            CHECK(lit() && lit()->x == 1);
+            act("ombase/c0_1");
+            act("ombase/c0_1");
+            CHECK(lit() && lit()->x == 1);
+            act("ombase/c0_2");  // by its right cell
+            act("ombase/c0_2");
+            CHECK(lit() && lit()->x == 1);
+            act("ombase/c0_2");  // … and the cell pressed becomes its left one: back one column
+            act("ombase/c0_0");
+            CHECK(lit() && lit()->x == 0);
+            e.game->outremondeOrder(outremonde::ranger(0, 0).pack());
+            e.app.runFrames(3);
+            CHECK(lit() == nullptr);
+            CHECK(p.etat.sac.retirer("lit", 1));
+            e.app.runFrames(2);
+        }
         // Taken, put away by its button; then put down again.
         act("ombase/c0_4");
         act("ombase/stow");
