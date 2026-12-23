@@ -362,10 +362,17 @@ def verifier():
     return defauts
 
 
+def traces_prouves():
+    """Les tracés (pouvoir, style) de « L'épreuve du pouvoir » que outremonde_salles.py tient pour prouvés, donc tirés."""
+    import outremonde_salles
+    return set(outremonde_salles.TRACES_PROUVES)
+
+
 def lecons_a_ecrire():
-    """Les pouvoirs dont le tracé de « L'épreuve du pouvoir » reste à écrire, dans l'ordre d'ouverture du monde."""
+    """Les pouvoirs sans tracé prouvé de « L'épreuve du pouvoir » (ni livré, ni dans TRACES_PROUVES), dans l'ordre d'ouverture."""
     ordre, _ = ordre_d_ouverture()
-    return [t["pouvoir"] for r in ordre for t in TABLETTES[r] if not t["trace"]]
+    faits = {p for p, _ in traces_prouves()}
+    return [t["pouvoir"] for r in ordre for t in TABLETTES[r] if not t["trace"] and t["pouvoir"] not in faits]
 
 
 def main(argv):

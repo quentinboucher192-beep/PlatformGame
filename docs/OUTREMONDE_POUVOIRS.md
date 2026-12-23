@@ -102,9 +102,68 @@ seconde attaque, sans touche nouvelle : on maintient Attaque) et le **Bouclier**
 neuf » ne tient donc pas par les seuls pouvoirs : il faut compter les huit formes, les objets et les plans que le générateur pose
 entre deux tablettes. Régions à une seule tablette (~400 salles) : la Forge, les Lacs, la Cité, les Galeries, le Ciel, le Cristal.
 
-**Les leçons** : le type « L'épreuve du pouvoir » (`epreuve_du_pouvoir`, `tools/levelgen/outremonde_salles.py`) n'a qu'un tracé, celui
-du Dash (trois variantes). **Dix-huit tracés manquent**, un par pouvoir, dans l'ordre où le monde s'ouvre : Onde énergétique, Triple saut, Tir chargé, Bouclier, Ruée aérienne, Lame boomerang, Aimant, Frappe sismique, Nova de givre, Ralenti temporel, Boomerang chargé, Impulsion, Planeur, Leurre holographique, Grappin, Bombe plasma, Balise de rappel, Téléportation courte. Le geste de chacun est dans la colonne de droite (`lecon`). L'Aimant et la Ruée
-aérienne sont passifs : leur leçon est un parcours, pas une touche.
+### Les leçons (« L'épreuve du pouvoir »)
+
+Le type `epreuve_du_pouvoir` (`tools/levelgen/outremonde_salles.py`) a cinq variantes, qui sont cinq **styles** de leçon : 1 la leçon,
+2 sans toucher terre, 3 le détournement, 4 le geste retenu, 5 un seul par saut. Un **tracé** est un couple (pouvoir, style),
+écrit dans une fonction `_lecon_<pouvoir>_<style>(K, R)` et inscrit par `@lecon(pouvoir, style)`. Livrés : les styles 1, 2, 3 du Dash.
+
+**L'aiguillage** (une ligne en tête du type) : le pouvoir enseigné est `K.lecon(R)` ; sans `K.lecon`, ou s'il rend `None`, le type
+fait ce qu'il a toujours fait (le Dash, derrière un mur de cristal) — le monde livré se réécrit à l'octet, `outremonde_essai.py`
+« 0 échec ». Un tracé n'est tiré que s'il est dans **`TRACES_PROUVES`** ; un (pouvoir, style) sans tracé prouvé rend
+`K.Impossible("pas de tracé pour ce pouvoir")` et le tirage passe à autre chose.
+
+**`K.lecon(R)`, à fournir par `outremonde.py`** (la session qui agrandit le monde), d'après `outremonde_tablettes.py` :
+1. il rend l'identifiant d'un pouvoir, ou `None` ;
+2. c'est le pouvoir de la tablette la plus proche **en amont** de R sur le chemin depuis le Seuil (dans l'arbre des salles),
+   dans la même région ; à égalité, la plus récente dans l'ordre de `TABLETTES[région]` ;
+3. garantie : Nova a FORCÉMENT ce pouvoir en entrant — la salle de la tablette est un ancêtre de R (tout chemin y passe) ;
+4. `None` au Seuil, sans tablette en amont dans la région, à plus de 6 passages de la tablette, ou si une leçon de ce pouvoir et de
+   ce style est déjà posée ;
+5. absent ou `None`, rien ne change : c'est la règle d'aujourd'hui (Dash par `K.zone`).
+
+**Les tracés écrits** (les quatre des Racines agrandies, style 1) :
+
+| Tracé | La salle | Preuve | Tiré ? |
+|---|---|---|---|
+| Triple saut, 1 | Galerie 25 × 17. Trois murs sans prise pris chacun depuis le sol (un linteau entre deux empêche de partir du sommet d'avant) : 5 tuiles (deux sauts), 8 (trois sauts), 12 (trois sauts et le Dash vers le haut). Demande un mur de cristal devant la salle (le Dash). | Solveur : 16 courses sur 16. Contre-épreuve : le deuxième mur n'est pas trouvé sans pouvoir, le dernier ni avec le Dash seul ni avec le Triple saut seul (60 s chacun ; « pas trouvé » ne prouve pas l'impossible). Limite : le Dash seul passe le deuxième mur. | oui |
+| Bouclier, 1 | Galerie 33 × 8. Trois rideaux de plasma de 2, 3 et 5 tuiles. Levé devant le premier, le Bouclier (2,2 s) tient pour les trois ; tombé entre deux, on l'attend (5 s). | Le jeu : `outremonde lecons`, la marche Bouclier levé prend le trésor sans un dégât ; la même marche sans lui n'avance pas et se brûle. Solveur : accès, passages, trésor rideaux ôtés ; l'accès dit le trésor « HORS D'ATTEINTE » sans le Bouclier et « atteint » avec. | oui |
+| Onde, 1 | Galerie 33 × 8. Une barrière d'énergie au sol, une en fenêtre (on tire en sautant), un récepteur qui ouvre la porte du fond. | Le jeu : même test, 552 pas, trésor pris ; sans tirer, rien ne s'ouvre. Solveur : 8 preuves sur 8. | oui |
+| Tir chargé, 1 | Galerie 32 × 8. Un socle de 4 tuiles met le tir à la hauteur d'une meurtrière d'une tuile ; le récepteur est au fond d'un conduit fermé, 25 tuiles plus loin ; la porte est sous la meurtrière, le trésor sous le conduit. Ce qui distingue vraiment les deux tirs dans le code : la portée (Onde 300 px, Tir chargé 420 px) et le nombre d'ennemis traversés (1 et 3) ; la leçon prend la portée. | Le jeu : pleine charge du socle (et de son bord arrière) → porte ouverte, trésor pris ; charge de 0,5 s → rien ; l'Onde du même endroit → rien. Non joué : l'Onde tirée en l'air contre la meurtrière (21,8 tuiles à franchir pour 20,4 de portée, par le calcul seulement). | **non** : le contrôle d'accès de `outremonde_preuve.py` veut un récepteur atteint à pied et dit le trésor « HORS D'ATTEINTE ». À décider par qui tient cet outil : compter un récepteur touché quand un lieu d'où on le voit, à portée, est atteint. |
+
+**Triple saut, style 5 (un seul par saut) : pas abouti.** Essayé dans l'arbre d'essai, pas dans le dépôt : une seule envolée
+au-dessus de l'acide, deux cascades d'acide basses puis un rebord haut et loin. Le solveur trouve l'envolée à 14 tuiles × 6 de
+haut, mais il la trouve aussi avec le Dash seul (la leçon n'y demande donc pas le Triple saut) ; à 16 × 6 et au-delà il ne trouve
+plus rien en une minute, même avec tout. Il reste à régler la distance. Les variantes 4 et 5 restent donc éteintes.
+
+**Sûreté.** Une leçon ne ferme jamais le chemin : sa galerie est une boîte fermée posée sur le sol, dans la place libre de la
+salle (`R.free`, `R.take`), et la preuve vérifie pour chaque salle bâtie que « les passages se rejoignent sans rien ouvrir »
+(vrai pour les quatre). Le tirage, lui, ne réserve pas ce type aux salles qui ne sont pas un passage obligé : la garantie tient
+à la construction et à ce contrôle, pas au choix de la salle.
+
+**Bâtir une leçon pour l'essayer** : `python3 tools/levelgen/outremonde_lecons_essai.py <pouvoir> <style> <niveau.json>` (copie du
+générateur hors dépôt, douze salles de plus, `OM_FORCE` et `OM_LECON`) ; `--liste` dit les tracés et ceux qui sont tirés.
+
+**Les quinze leçons qui restent** (`--check` : « 15 leçons à écrire »), dans l'ordre où le monde s'ouvre. Le geste vient de
+`data/powers` ; « à lire » : je n'ai pas lu dans le code ce que le monde garantit pour ce pouvoir.
+
+| Pouvoir | Le geste | Plan de salle (tuiles) | Preuve |
+|---|---|---|---|
+| Tir chargé | maintenir Attaque 0,85 s, relâcher | écrit (ci-dessus) | test du jeu fait ; reste l'accès de la preuve |
+| Ruée aérienne | un Dash de plus en l'air (passif) | trou d'acide de 24 à 26 tuiles : plus que saut, double saut et un Dash (plus de 20), moins qu'avec deux | solveur, s'il joue le second Dash (à lire) ; sinon test du jeu |
+| Lame boomerang | lancer, la lame revient | récepteur derrière un coude où le tir droit ne va pas, ou éclats au-dessus de l'acide que la lame rapporte | test du jeu (le récepteur accepte `boomerang` : lu) |
+| Aimant | passif : les éclats proches viennent | couloir bordé d'éclats derrière une vitre d'une tuile ; rayon à lire | test du jeu : éclats pris sans y toucher |
+| Frappe sismique | en l'air, Bas + Attaque | trois sols fissurés (`power_gate` `ground_pound`) l'un sous l'autre, 4 tuiles entre deux | test du jeu ; le mur de pouvoir casse sur `ground_pound` (lu) |
+| Nova de givre | geler un ennemi proche : il devient une plateforme | rebord à 5 tuiles, un ennemi lent dessous ; gelé, il sert de marche | test du jeu ; durée du gel à lire |
+| Ralenti temporel | ralentir ennemis et tirs | couloir de tourelles croisées, impassable sans dégât à vitesse normale | test du jeu : traversée sans dégât ralentie, avec dégâts sinon |
+| Boomerang chargé | maintenir, relâcher : la lame tourne sur le premier ennemi | un ennemi solide garde un levier ; la lame chargée le défait de loin | test du jeu (ceux de `test_boomerang_charge.cpp` donnent le geste) |
+| Impulsion | propulsion verticale, une par saut | roche fissurée au plafond (`power_gate` `impulse`), puis un rebord à 9 tuiles | solveur s'il joue l'Impulsion (à lire) ; le mur casse sur `impulse` (lu) |
+| Planeur | tenir Saut en chute | trois courants ascendants (`updraft`) au-dessus de l'acide, 12 tuiles entre deux | solveur ou test du jeu ; portée du plané à mesurer |
+| Leurre holographique | poser une copie que les ennemis visent | une tourelle garde un couloir ; le leurre posé d'un côté, on passe de l'autre | test du jeu ; ce que visent les tourelles à lire |
+| Grappin | Interagir près d'une ancre | trois ancres (`grapple_point`) au-dessus de l'acide ; c'est aussi le style 4, lâcher plus tôt | test du jeu ; portée de l'ancre à lire |
+| Bombe plasma | lancer une bombe qui rebondit | roche fissurée derrière une marche que seule la bombe, en rebondissant, atteint | test du jeu ; la description dit qu'elle brise la roche comme l'Impulsion (à lire dans le code) |
+| Balise de rappel | poser, puis revenir dans les 5 s | un levier ouvre une porte 4 s, loin d'elle : poser la balise à la porte, tirer le levier, revenir | test du jeu |
+| Téléportation courte | se téléporter dans la direction visée | trois barrières de phase (`power_gate` `teleport`) : au sol, en l'air, vers le haut | test du jeu ; la barrière porte `ColliderTag::Phase` (lu) |
 
 **Le jeu tel qu'il est, vérifié** (tests `outremonde pouvoirs`) :
 - **L'onglet « Pouvoirs »** tient 8, 12 et 19 tablettes à 960×540, en français et en anglais : une rangée de dix cases, puis une
