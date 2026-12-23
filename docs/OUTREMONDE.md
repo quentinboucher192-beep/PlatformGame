@@ -589,25 +589,36 @@ redessinée n'ouvre ni porte ni trou et ne pose rien devant une entrée ou une c
 `outremonde.py --freeze` l'écrit à la sortie qui les livre et inscrit leurs identifiants dans
 `outremonde_kept.txt`. Ne jamais le retoucher à la main.
 
-**Les salles ajoutées ensuite** (les Conduits, les Sables…) auront leurs propres recoins, tirés par
-`outremonde_formes.py` (`_draw_more`) après les passages livrés, qui ne bougent pas :
+**Les salles ajoutées ensuite** peuvent recevoir leurs propres recoins, tirés par `outremonde_formes.py`
+(`_draw_more`) après les passages livrés, qui ne bougent pas :
 
-* les styles suivent la **région** de la salle, à tour de rôle (`STYLES` : fissure, tuyau, fil dans les Racines ;
-  tuyau, terre, fissure, tuyau, fil, terre dans les Conduits) ; six recoins au plus par région et par livraison
-  (`PLAFOND`) ; ni cage (une salle bâtie par un type garde son sol) ni cœur de cristal (le monde a ses dix) ;
+* le lot d'une salle **ne dépend que d'elle** (son identifiant, sa région), jamais de l'ordre ni du nombre des autres
+  salles : si elle tire un recoin (`PART`, la part des salles de sa région), le style par lequel elle commence parmi
+  ceux de sa région (`STYLES`), le mur qu'elle essaie d'abord. Un recoin par salle au plus, derrière le mur à hauteur
+  de son sol, dans la moitié de la case vide qui est de son côté (deux salles de part et d'autre d'une case ne se
+  gênent pas). Seulement les salles ordinaires (`kind` `salle`) ;
+* une région absente de `STYLES` ne reçoit **rien** : c'est le cas des Racines (leurs nouvelles salles n'ont aucun
+  recoin tant que le propriétaire du monde ne le demande pas). Les Conduits : tuyau, terre, fissure, tuyau, fil,
+  terre ; une salle sur deux tire ; six recoins au plus dans la région, ceux déjà livrés comptés (`PLAFOND` : les
+  salles sont prises dans l'ordre de leur propre rang, une salle au-dessus du plafond est dite) ;
 * la **« terre »** est le recoin de la Foreuse : son entrée est de la terre meuble de deux cases de haut à travers le
   mur (Nova et Mini rencontrent un mur), des éclats derrière ; elle n'est posée que si une salle du monde donne la
-  Foreuse (`rooms[].forme`), sinon son tour est sauté ; sa salle cachée dit `acces` `foreuse` ;
+  Foreuse (`rooms[].forme`), sinon la salle passe à son style suivant ; sa salle cachée dit `acces` `foreuse` ;
+* ni cœur de cristal (le monde a ses dix) ni **cage** : les créatures d'une salle bâtie par un type marchent sur
+  tout son sol, une cage n'y trouve pas de place (essayé) ;
 * chaque case prise est **imprimée** (« formes: recoin en rX_Y (style, forme) contre salle ») ; une case que le monde
   veut garder libre va dans `EXCLUES` ;
-* au `--freeze` de leur livraison, ils rejoignent le fichier livré **à la suite** des anciens (`livraisons` y compte
-  les livraisons couvertes) et sont ensuite rejoués comme eux.
+* ce qui se tient devant le mur appartient à la salle : tant qu'elle n'est pas livrée, un meuble qui change peut lui
+  faire perdre ou gagner son recoin. Au `--freeze` de sa livraison, les recoins rejoignent le fichier livré **à la
+  suite** des anciens (`livraisons` y compte les livraisons couvertes : une salle livrée sans recoin n'en reçoit
+  plus), sont ensuite rejoués comme eux, et leur case est gardée comme les six premières.
 
 Ce tirage est **inactif** tant que `outremonde.py` ne passe pas l'âge des salles (`age=age`) à
-`outremonde_formes.lay` : la décision est celle du propriétaire du monde. `python3
+`outremonde_formes.lay` : la décision est celle du propriétaire du monde, à l'ouverture des Conduits. `python3
 tools/levelgen/outremonde_formes_essai.py` l'essaie sur des copies (rien n'est écrit dans le dépôt) : monde
-d'aujourd'hui identique à l'octet, passages livrés inchangés après ajout de salles, styles, plafond, exclusions,
-terre meuble seulement avec la Foreuse, gel puis rejeu identique.
+d'aujourd'hui identique à l'octet, rien pour les Racines avec les réglages du dépôt, passages livrés inchangés, mêmes
+recoins pour une salle quand on retire les autres, plafond, exclusions, terre meuble seulement avec la Foreuse, gel
+puis rejeu identique, case gardée après le gel.
 
 `metadata.outremonde.passages` liste chaque passage (`forme`, `kind`, `mouth` : où Nova se tient devant,
 `dir` : le sens d'entrée, `rect` : ce qui est derrière). La forme donnée par une salle est écrite sur la
