@@ -481,6 +481,7 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
                 if (ui.mouseOver(caseRect(r, c))) {
                     v.choisi = r.first + c;
                     v.col = c;
+                    v.arrive = false;  // the mouse chose: the keys go on from where they are
                 }
     }
     for (const Rangee& r : rangees) {

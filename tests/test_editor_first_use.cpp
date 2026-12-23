@@ -459,3 +459,57 @@ TEST_CASE("level editor, first use (1280 × 720, French): a free id, « Nouveau 
 }
 
 TEST_CASE("level editor, first use (960 × 540, English): the same") { firstUse(960, 540, Language::English); }
+
+// The file of a level is slugify(id), cut at 48 bytes: the number that makes a long name free must stay inside them, or
+// the second level is written over the first. And an id whose autosave was left behind (an untitled level left without
+// saving) is not handed out again: creating saves at once, which would remove that autosave.
+TEST_CASE("level editor, new level: a long name used twice keeps both files, an autosave left behind is not taken") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 1280;
+    cfg.height = 720;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    {
+        GameServices g(app);
+        g.loadAll();
+        i18n::setLanguage(Language::French);
+        app.pushScene(std::make_unique<Blank>());
+        app.pushScene(std::make_unique<LevelEditorScene>(g, ""));
+        app.runFrames(4);
+        auto* scene = dynamic_cast<LevelEditorScene*>(app.topScene());
+        CHECK(scene != nullptr);
+        if (scene) {
+            const std::string name = "La grande traversée des cavernes englouties de Pyralis, partie 1";
+            CHECK(scene->createForTest("", name));
+            const std::string first = scene->shownLevel().id;
+            LevelData built = scene->shownLevel();
+            built.objects.push_back(object("marque", "bomb", {400, 700, 32, 32}));
+            CHECK(g.content.saveUserLevel(built));
+            CHECK(scene->createForTest("", name));
+            const std::string second = scene->shownLevel().id;
+            CHECK(second != first && FileUtil::slugify(second) == second);  // its file is its own
+            g.content.reload();
+            const auto kept = g.content.loadLevel(first);
+            CHECK(kept && kept->findObject("marque") != nullptr);
+            CHECK(g.content.level(second) != nullptr);
+
+            // The next untitled id, with an autosave left behind: skipped, and the autosave stays.
+            std::string next = "nouveau_niveau";
+            for (int n = 2; g.content.level(next) != nullptr || FileUtil::exists(Paths::userLevelsDir() / (next + ".json")); ++n)
+                next = "nouveau_niveau_" + std::to_string(n);
+            const fs::path orphan = Paths::autosaveDir() / (next + ".json");
+            CHECK(FileUtil::saveJson(orphan, built.toJson()));
+            CHECK(scene->createForTest("", ""));
+            CHECK(scene->shownLevel().id != next && scene->shownLevel().id.rfind("nouveau_niveau", 0) == 0);
+            CHECK(FileUtil::exists(orphan));
+            std::error_code ec;
+            fs::remove(orphan, ec);
+        }
+        app.popScene();
+    }
+    SDL_SetModState(SDL_KMOD_NONE);
+    app.shutdown();
+}

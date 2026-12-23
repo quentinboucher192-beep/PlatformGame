@@ -507,11 +507,718 @@ def porte_qui_se_referme(K, R, v):
     K.sans(R, [chrono], tresor + [dedans])
 
 
+# ------------------------------------------------------------------------------------------------ Les portes en bascule
+# Chaque levier OUVRE certaines portes et en FERME d'autres (un événement « open » + « close », jamais « toggle ») : le
+# dernier levier qui touche une porte décide. Tirer les leviers dans le bon ordre réussit donc depuis n'importe quel état
+# des portes (une sauvegarde relue ne garde que les portes ouvertes : aucun état ne bloque). Le contrôle d'accès ne suit
+# pas un levier qui ferme : _portes_en_bascule_etats parcourt tous les états, ici même.
+
+# « Ponts et rayons » (variante 3) n'est pas écrite (0 dans `depuis`) : un rayon ne se prouve pas encore comme une porte.
+
+
+def _portes_en_bascule_etats(n, leviers, cible, enfilade=True):
+    """{(portes, région): (coups, leviers tirés)} : le plus court chemin vers `cible` (un n-uplet : True = ouverte) depuis
+    chaque état des portes et chaque endroit où Nova peut être, ou None si l'un d'eux, atteint de dehors, ne mène plus au but. leviers :
+    [(région, portes ouvertes, portes fermées)]. `enfilade` : les portes se suivent dans une galerie, la région r est
+    derrière les r premières (0 : dehors), et Nova ne passe que les portes ouvertes ; sinon tout se tire de dehors."""
+    def suites(etat, r):
+        if enfilade and r < n and etat[r]:
+            yield (etat, r + 1), None
+        if enfilade and r > 0 and etat[r - 1]:
+            yield (etat, r - 1), None
+        for i, (region, ouvre, ferme) in enumerate(leviers):
+            if region == r:
+                yield (tuple((o or k in ouvre) and k not in ferme for k, o in enumerate(etat)), r), i
+    noeuds = [(tuple(bool(e >> k & 1) for k in range(n)), r) for e in range(2 ** n) for r in range(n + 1 if enfilade else 1)]
+    vers = {a: list(suites(*a)) for a in noeuds}
+    cout = {a: (0, ()) for a in noeuds if a[0] == tuple(cible)}
+    while True:  # peu de nœuds (80 au plus) : on relâche jusqu'à ce que plus rien ne bouge
+        mieux = False
+        for a in noeuds:
+            for b, levier in vers[a]:
+                if b in cout:
+                    c = cout[b][0] + (levier is not None), ((levier,) if levier is not None else ()) + cout[b][1]
+                    if a not in cout or c[0] < cout[a][0]:
+                        cout[a], mieux = c, True
+        if not mieux:
+            break
+    vus = todo = {a for a in noeuds if a[1] == 0}  # Nova part de dehors, dans n'importe quel état des portes
+    while todo:
+        todo = {b for a in todo for b, _ in vers[a]} - vus
+        vus = vus | todo
+    return cout if vus <= cout.keys() else None
+
+
+def _portes_en_bascule_tirage(n, regions, cible, depart_ok, coups, enfilade=True, tous=True):
+    """Des leviers (un par région donnée) et un état de départ : résolu en `coups` (mini, maxi) leviers au moins, jamais
+    en les tirant simplement dans l'ordre où ils sont posés, résoluble depuis tout état sans jamais enfermer Nova."""
+    tout_etat = [tuple(bool(e >> k & 1) for k in range(n)) for e in range(2 ** n)]
+    for _ in range(3000):
+        leviers = []
+        for r in regions:
+            ouvre = set(random.sample(range(n), random.choice((1, 2, 2))))
+            ferme = set(random.sample(sorted(set(range(n)) - ouvre), random.choice((0, 1, 1, 2)))) if len(ouvre) < n else set()
+            leviers.append((r, frozenset(ouvre), frozenset(ferme)))
+        if len({l[1:] for l in leviers}) < len(leviers):
+            continue
+        depart = random.choice(tout_etat)
+        if depart == tuple(cible) or not depart_ok(depart):
+            continue
+        cout = _portes_en_bascule_etats(n, leviers, cible, enfilade)
+        if not cout:  # un état sans issue, ou Nova enfermée
+            continue
+        c, suite = cout[depart, 0]
+        if not coups[0] <= c <= coups[1] or (tous and set(suite) != set(range(len(leviers)))):
+            continue
+
+        def joue(ordre):  # tirer bêtement, de dehors : est-ce résolu à la fin ?
+            etat = depart
+            for i in ordre:
+                etat = tuple((o or k in leviers[i][1]) and k not in leviers[i][2] for k, o in enumerate(etat))
+            return etat == tuple(cible)
+        dehors = [i for i, l in enumerate(leviers) if l[0] == 0]
+        if joue(dehors) or joue(dehors[::-1]):
+            continue
+        return leviers, depart, suite
+    raise Impossible("aucune combinaison de leviers ne convient")
+
+
+def _portes_en_bascule_gain(K, R, choix):
+    """La première récompense de `choix`, tirées dans le désordre, que la règle 13 permet ici."""
+    nom, v = K.essai
+    for g in random.sample(choix, len(choix)):
+        if not K.interdit(R, {"type": nom, "variante": v, "mecanique": "", "recompense": g}):
+            return g
+    return choix[0]  # K.fiche dira pourquoi
+
+
+def _portes_en_bascule_tresor(K, x, yg, gain, objet="cleargent", n=1):
+    """Le trésor posé au sol en (x, yg) : un cœur, des éclats, ou un objet du sac. Rend ses identifiants."""
+    L = K.L
+    if gain == "coeur":
+        return [L.heart(x, yg - 1.5)]
+    if gain == "eclats":
+        avant = len(L.data["objects"])
+        L.shards_line(x - 1.5, yg - 1.5, x + 1.5, yg - 1.5, n)
+        return [o["id"] for o in L.data["objects"][avant:]]
+    return [L.obj("om_objet", [x * T - 8, yg * T - 28, 16, 16], props={"objet": objet, "n": n})]
+
+
+def _portes_en_bascule_leviers(K, R, places, leviers, portes, couleurs=("#ffd98a", "#7fd4ff", "#ff9ad0", "#b7ff8a")):
+    """Pose un levier par place (x, sol) : il ouvre et ferme ses portes par un événement, autant de fois qu'on le tire."""
+    L, out = K.L, []
+    for (x, yg), (_, ouvre, ferme), c in zip(places, leviers, couleurs):
+        lev = L.lever(x, yg, "", one_shot=False)
+        actions = [{"type": "open", "target": ",".join(portes[k] for k in sorted(ouvre))}]
+        if ferme:
+            actions.append({"type": "close", "target": ",".join(portes[k] for k in sorted(ferme))})
+        L.event(lev, "activate", actions, once=False)
+        L.light(x, yg - 3, c, 55, 0.08)
+        K.calme(R, x - 2, yg - 5, x + 2, yg)
+        out.append(lev)
+    return out
+
+
+def _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suite, tresor, via=None):
+    """Le solveur ne raisonne pas, et tire tout levier qu'il frôle : la suite trouvée par _portes_en_bascule_etats est
+    rejouée coup par coup, les portes dans l'état de ce moment-là et les leviers figés ; puis le trésor, l'énigme résolue,
+    depuis chaque passage (`via` : un point par où passer, en deux courses, quand le trésor n'est pas droit devant)."""
+    fige = [(l, {"props": {"used": True, "oneShot": True}}) for l in levs]
+    dans = lambda etat: [(p, {"props": {"open": o}}) for p, o in zip(portes, etat)] + fige
+    for p in K.passages(R):
+        K.preuve(R, "le premier levier depuis " + p, p, levs[suite[0]], remplace=dans(depart))
+    etat = depart
+    for k, i in enumerate(suite):
+        if k:
+            K.preuve(R, "le levier du coup %d, les portes comme elles sont alors" % (k + 1), places[suite[k - 1]], levs[i], remplace=dans(etat))
+        etat = tuple((o or j in leviers[i][1]) and j not in leviers[i][2] for j, o in enumerate(etat))
+    for p in K.passages(R):
+        if via:
+            K.preuve(R, "vers le trésor, depuis " + p, p, via, remplace=dans(etat))
+        else:
+            K.preuve(R, "le trésor, l'énigme résolue, depuis " + p, p, tresor, remplace=dans(etat))
+    if via:
+        K.preuve(R, "le trésor, l'énigme résolue", via, tresor, remplace=dans(etat))
+
+
+@type_de_salle(depuis=(1, 1, 0, 1, 1), tension=1)
+def portes_en_bascule(K, R, v):
+    """Des leviers qui ouvrent certaines portes et en ferment d'autres : trouver dans quel ordre les tirer pour que le
+    chemin du trésor soit ouvert d'un bout à l'autre. 1 : tout sous les yeux ; 2 : un levier enfermé derrière la première
+    porte ; 4 : les leviers en bas, les portes à l'étage ; 5 : des portes couchées, plancher fermées, trou ouvertes."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F = K.L, R.F
+    tire = {"used": True, "oneShot": True}
+    if v == 5:
+        return _portes_en_bascule_couchees(K, R, tire)
+    # Une galerie fermée, quatre portes à la file, le trésor au fond. 1, 2 : au sol, les leviers devant (2 : l'un dans la
+    # première cellule) ; 4 : à l'étage, hors de vue des leviers restés en bas.
+    h, n, palier = 5, 4, 5
+    ecarts = (0, 5, 8, 11) if v == 2 else (0, 3, 6, 9)
+    w = ecarts[-1] + 5
+    if v != 4:
+        yg = F
+        xd, x0, x1, s = K.alcove(R, w=w, h=h, devant=13, haut=h + 3)
+    else:
+        yg = F - 21
+        for cote in random.sample("we", 2):
+            s = 1 if cote == "w" else -1
+            g0 = R.X0 if s > 0 else R.x1 - w - 1
+            devant = (g0 + w + 1, g0 + w + 17) if s > 0 else (g0 - 16, g0)      # le palier, l'escalier, les leviers dessous
+            if R.free(g0, yg - h - 4, g0 + w + 1, yg + 2) and R.free(devant[0], yg - h - 4, devant[1], F):
+                break
+        else:
+            raise K.Impossible("pas de place pour la galerie haute")
+        xd, x0, x1 = (g0 + w, g0, g0 + w) if s > 0 else (g0, g0 + 1, g0 + w + 1)
+    gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+    K.fiche(R, mecanique="sous_plateformes" if v == 4 else "", recompense=gain)
+    xs = [xd - s * e for e in ecarts]                                  # la colonne de chaque porte, de dehors vers le fond
+    devant = lambda d: xd + 1 + d if s > 0 else xd - d                 # à d tuiles devant la galerie
+    bande = lambda a, b: (devant(a), devant(b)) if s > 0 else (devant(b), devant(a))
+    fond = (x0 + xs[-1]) / 2 if s > 0 else (xs[-1] + 1 + x1) / 2
+    if v == 4:
+        R.take(g0, yg - h - 4, g0 + w + 1, yg + 2)
+        R.take(*bande(0, 16)[:1], yg - h - 4, bande(0, 16)[1], F)
+        L.solid(g0, yg - h - 1, g0 + w + 1, yg - h, K.ROCK)                                   # le toit
+        L.solid(min(g0, bande(0, palier)[0]), yg, max(g0 + w + 1, bande(0, palier)[1]), yg + 1, K.ROCK)  # le plancher et son palier
+        for i, y in enumerate((F - 4, F - 7, F - 11, F - 14, F - 18)):                        # l'escalier, sous le palier
+            L.oneway(*(bande(4, 9) if i % 2 else bande(7, 12)), y, K.BRANCH)
+        K.calme(R, g0, yg - h, g0 + w + 1, yg)
+    regions = [0, 0, 1] if v == 2 else [0] * (4 if v == 4 else 3)
+    leviers, depart, suite = _portes_en_bascule_tirage(n, regions, (True,) * n, (lambda d: not d[0]) if v == 2 else (lambda d: not all(d)),
+                                                       {1: (3, 3), 2: (3, 5), 4: (4, 4)}[v])
+    portes = [L.door(x, yg - h, h, open_=o) for x, o in zip(xs, depart)]
+    places = [(devant(2 + 3 * i), F) for i in range(4)] if v == 4 else [(devant(2.5 + 2.5 * i), F) for i in range(3)]
+    if v == 2:
+        places[2] = ((xs[0] + xs[1] + 1) / 2, F)
+    levs = _portes_en_bascule_leviers(K, R, places, leviers, portes)
+    tresor = _portes_en_bascule_tresor(K, fond, yg, gain, "cleargent" if gain == "cle" else "etoile" if v == 4 else "gfiole")
+    fin = L.trigger(xs[-1] - s, yg - h, xs[-1] - s + 1, yg)             # la tuile juste derrière la dernière porte
+    L.light(fond, yg - 3, "#ffd98a", 80, 0.1)
+    L.sign(devant(14.5 if v == 4 else 10.5), F, {
+        1: "Chaque levier ouvre des portes et en ferme d'autres. Trouve dans quel ordre les tirer : le trésor est derrière la dernière.",
+        2: "Un des leviers est enfermé derrière la première porte. Ouvre-la, va le tirer, puis finis dehors, dans le bon ordre.",
+        4: "Les portes sont là-haut, hors de vue. Tire un levier, monte voir ce qui a bougé, et retiens ce que chacun ouvre et ferme."}[v])
+    K.calme(R, *bande(13, 16)[:1], F - 3, bande(13, 16)[1], F) if v == 4 else K.calme(R, *bande(9, 12)[:1], F - 3, bande(9, 12)[1], F)
+    K.reussie(R, fin, "enter", retirer=portes, changer=dict.fromkeys(levs, tire))
+    dehors = [l for l, r in zip(levs, regions) if r == 0]
+    _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suite, tresor[0], via=(devant(2.5), yg) if v == 4 else None)
+    K.sans(R, dehors, tresor + ([levs[2]] if v == 2 else []))
+    K.tiers(R, top_limit=F - 12)
+
+
+def _portes_en_bascule_couchees(K, R, tire):
+    """La variante 5 : une tour à deux étages. Chaque étage a un plancher escamotable (une porte couchée : fermée, on
+    marche dessus) et, cinq tuiles plus haut, une trappe dans une dalle (ouverte, on passe). Dix tuiles sans rien : trop haut
+    même pour le Triple saut, et les parois ne donnent pas prise. Il faut donc planchers FERMÉS et trappes OUVERTES. Limite
+    connue : le Dash visé vers le haut franchit ces dix tuiles (aucune hauteur n'y résiste). Qui l'a se passe des planchers,
+    pas des trappes : l'énigme reste, plus courte, et le tirage laisse toujours une trappe fermée au départ."""
+    L, F, larg, haut = K.L, R.F, 10, 24
+    for cote in random.sample("we", 2):
+        s = 1 if cote == "w" else -1
+        t0 = R.X0 if s > 0 else R.x1 - larg
+        if R.free(*((t0, F - haut - 3, t0 + larg + 13, F) if s > 0 else (t0 - 13, F - haut - 3, t0 + larg, F))):
+            break
+    else:
+        raise K.Impossible("pas de place pour la tour")
+    gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+    K.fiche(R, recompense=gain)
+    R.take(*((t0, F - haut - 3, t0 + larg + 13, F) if s > 0 else (t0 - 13, F - haut - 3, t0 + larg, F)))
+    cols = lambda a, b: (t0 + a, t0 + b) if s > 0 else (t0 + larg - b, t0 + larg - a)   # de a à b tuiles depuis le mur de la salle
+    devant = lambda d: t0 + larg + d if s > 0 else t0 - d
+
+    def mur(a, b, y0, y1):  # sans prise : on ne grimpe pas dans la tour
+        (xa, xb) = cols(a, b)
+        K.objet(L.solid(xa, y0, xb, y1, K.ROCK))["props"]["grip"] = False
+
+    def couchee(a, b, y, ouverte):
+        (xa, xb) = cols(a, b)
+        return L.obj("door", [xa * T, y * T, (xb - xa) * T, T], props={"open": ouverte}, rotation=90)
+    leviers, depart, suite = _portes_en_bascule_tirage(4, [0, 0, 0], (False, True, False, True), lambda d: not (d[1] and d[3]),
+                                                       (3, 3), enfilade=False)
+    mur(0, 1, F - haut, F)
+    mur(9, 10, F - haut, F - 3)                    # l'entrée : trois tuiles au pied de la tour
+    mur(1, 9, F - haut, F - haut + 1)              # le toit
+    portes = []
+    for etage in (0, 1):
+        y = F - 10 * etage
+        portes.append(couchee(1, 5, y - 5, depart[2 * etage]))       # le plancher escamotable
+        portes.append(couchee(1, 4, y - 10, depart[2 * etage + 1]))  # la trappe, dans la dalle
+        mur(4, 9, y - 10, y - 9)
+        L.light(sum(cols(6, 7)) / 2, y - 3, "#7cf0a8", 70, 0.1)
+    levs = _portes_en_bascule_leviers(K, R, [(devant(2.5 + 2.5 * i), F) for i in range(3)], leviers, portes)
+    xt = sum(cols(7, 8)) / 2
+    tresor = _portes_en_bascule_tresor(K, xt, F - 20, gain, "cleargent" if gain == "cle" else "gfiole")
+    fin = L.trigger(*cols(4, 6)[:1], F - 23, cols(4, 6)[1], F - 20)
+    L.light(xt, F - 22, "#ffd98a", 80, 0.1)
+    L.sign(devant(10.5), F, "Ici les portes sont couchées : fermée, une porte est un plancher ; ouverte, c'est un trou. "
+                            "Il te faut des planchers pour monter et des trous pour passer.")
+    K.calme(R, min(devant(9), devant(12)), F - 3, max(devant(9), devant(12)), F)
+    K.calme(R, t0, F - haut, t0 + larg, F)
+    # La salle réussie, les trappes s'en vont et les planchers restent fermés : un trésor laissé se reprend plus tard.
+    K.reussie(R, fin, "enter", retirer=[portes[1], portes[3]],
+              changer={**dict.fromkeys(levs, tire), portes[0]: {"open": False}, portes[2]: {"open": False}})
+    places = [(devant(2.5 + 2.5 * i), F) for i in range(3)]
+    _portes_en_bascule_preuves(K, R, levs, places, leviers, portes, depart, suite, tresor[0], via=(devant(2), F))
+    K.sans(R, levs, tresor)
+    K.tiers(R, top_limit=F - 12)
+
+
+# ---------------------------------------------------------------------------------------------------- Le mur qui ment
+# Une cache dans la pierre : creuse, mais couverte d'un faux mur (dessiné par-dessus tout, il cache ce qu'elle contient et
+# s'efface quand Nova passe derrière). Aucun mécanisme : chaque variante donne un indice différent à regarder.
+
+# « La phrase lue ailleurs » (variante 3) n'est pas écrite (0 dans `depuis`) : trois salles à la fois, le générateur n'en bâtit qu'une.
+_MUR_QUI_MENT_SECRET = "Le mur mentait : une cache dans la pierre !"
+
+
+def _mur_qui_ment_bloc(K, R, larg, haut):
+    """Une place libre de `larg` × `haut` tuiles au sol contre un mur sans porte, réservée. Rend cols(a, b), les colonnes de
+    a à b tuiles depuis ce mur, x(u), l'abscisse à u tuiles du mur, et le sens (1 : le mur est à gauche)."""
+    for cote in random.sample("we", 2):
+        s = 1 if cote == "w" else -1
+        t0 = R.X0 if s > 0 else R.x1 - larg
+        if R.free(t0, R.F - haut, t0 + larg, R.F):
+            R.take(t0, R.F - haut, t0 + larg, R.F)
+            K.calme(R, t0, R.F - haut, t0 + larg, R.F)
+            bord = R.X0 if s > 0 else R.x1
+            return (lambda a, b: (bord + a, bord + b) if s > 0 else (bord - b, bord - a)), (lambda u: bord + s * u), s
+    raise Impossible("pas de place contre un mur")
+
+
+def _mur_qui_ment_cache(K, R, cols, x, a, b, y0, y1, gain, n=6):
+    """La cache, de a à b tuiles du mur et de la ligne y0 à y1 : le faux mur qui la couvre, le message, le trésor au fond
+    (côté mur ; un cœur ou des éclats : le générateur refuse un objet du sac sous un faux mur), la fin de la salle. Rend les identifiants du trésor."""
+    L = K.L
+    xa, xb = cols(a, b)
+    L.fake_wall(xa, y0, xb, y1, K.ROCK)
+    L.secret(xa, y0, xb, y1, _MUR_QUI_MENT_SECRET)
+    tresor = _portes_en_bascule_tresor(K, x(a + 2.5), y1, gain, n=n)
+    fin = L.trigger(*cols(b - 3, b - 2)[:1], y0, cols(b - 3, b - 2)[1], y1)
+    K.reussie(R, fin, "enter")
+    for p in K.passages(R):
+        K.preuve(R, "la cache depuis " + p, p, tresor[0])
+    return tresor
+
+
+def _mur_qui_ment_lampe(K, x, y_plafond, allumee=True):
+    """Une lanterne pendue au plafond d'un couloir."""
+    K.L.decor("lantern_pod", x, y_plafond, "bg_decor")
+    if allumee:
+        K.L.light(x, y_plafond + 1.5, "#ffd98a", 60, 0.1)
+
+
+@type_de_salle(depuis=(1, 1, 0, 1, 1), tension=1)
+def mur_qui_ment(K, R, v):
+    """Une cache derrière un mur qu'on traverse. 1 : la trace (un éclat à moitié pris dans la pierre, une lueur sans
+    source) ; 2 : l'intrus (quatre niches, une seule diffère) ; 4 : le passeur (une créature entre dans la pierre et en
+    ressort) ; 5 : l'étage trop court (deux couloirs aux mêmes lampes, celui du bas s'arrête deux lampes plus tôt)."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F = K.L, R.F
+    if v == 1:
+        # Un bloc de roche contre le mur : rien ne le distingue, sauf un éclat pris à moitié dans sa face et une lueur dedans.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 15, 10)
+        gain = _portes_en_bascule_gain(K, R, ["eclats", "coeur"])
+        K.fiche(R, recompense=gain)
+        xa, xb = cols(0, 11)
+        L.solid(xa, F - 7, xb, F - 6, K.ROCK)                       # le dessus du bloc, vrai
+        _mur_qui_ment_cache(K, R, cols, x, 0, 11, F - 6, F, gain, n=8)
+        L.shard(x(11), F - 1.5)                                    # la trace : à cheval sur la face
+        L.light(x(9.5), F - 3, "#ffd98a", 70, 0.15)                 # la lueur sans source
+    elif v == 2:
+        # Quatre niches l'une sur l'autre dans une grande masse ; derrière le mur du fond de l'une d'elles, la cache.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 24, 24)
+        gain = _portes_en_bascule_gain(K, R, ["coeur", "eclats"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        intrus = random.randrange(4)
+        detail = random.choice(("fleur", "cristal", "lanterne"))
+        for k in range(4):
+            y = F - 5 * k                                           # le sol de la niche k
+            xa, xb = cols(0, 13)
+            L.solid(xa, y - 5, xb, y - 4, K.ROCK)                   # sa dalle du dessus (la dernière : le toit)
+            if k == intrus:
+                L.solid(*cols(0, 1)[:1], y - 4, cols(0, 1)[1], y, K.ROCK)
+                tresor = _mur_qui_ment_cache(K, R, cols, x, 1, 9, y - 4, y, gain, n=6)
+            else:
+                L.solid(*cols(0, 9)[:1], y - 4, cols(0, 9)[1], y, K.ROCK)
+            if k:
+                L.oneway(*cols(13, 17), y, K.BRANCH)                # son balcon
+                L.oneway(*cols(17, 21), y + 2, K.BRANCH)            # et la marche qui y mène
+            # Le même décor dans chacune ; un seul détail change dans l'intruse.
+            autre = k == intrus
+            if not (autre and detail == "lanterne"):
+                _mur_qui_ment_lampe(K, x(11), y - 4)
+            else:
+                L.light(x(11), y - 2.5, "#ffd98a", 60, 0.1)         # la lumière est là, pas la lanterne
+            L.decor("glow_flowers", x(10), y, "bg_decor")
+            L.decor("crystal_cluster" if autre and detail == "cristal" else "glow_flowers", x(12), y, "bg_decor")
+            if autre and detail == "fleur":
+                L.decor("glow_flowers", x(11), y, "bg_decor")
+        L.sign(x(22.5), F, "Quatre niches pareilles, sauf une. Regarde-les bien : le mur du fond de celle-là ment.")
+    elif v == 4:
+        # Une corniche de roche à mi-hauteur ; sa moitié du fond est prise dans une masse. Une créature y fait sa ronde :
+        # elle entre dans la pierre et en ressort.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 24, 18)
+        if R.balise is not None and abs(x(9) - R.balise) < 6 + 18:
+            raise K.Impossible("la bête passerait trop près de la balise")
+        gain = _portes_en_bascule_gain(K, R, ["eclats", "coeur"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        y = F - 10
+        L.solid(*cols(0, 18)[:1], y, cols(0, 18)[1], y + 1, K.ROCK)  # la corniche
+        L.solid(*cols(0, 9)[:1], y - 7, cols(0, 9)[1], y - 6, K.ROCK)  # le dessus de la masse
+        _mur_qui_ment_cache(K, R, cols, x, 0, 9, y - 6, y, gain, n=8)
+        K.foe(R, random.choice(("bogue", "radicelle")), x(9), y, 6)
+        for i, yy in enumerate((F - 4, F - 7)):                     # la montée, au bout de la corniche
+            L.oneway(*(cols(18, 23) if i % 2 else cols(19, 24)), yy, K.BRANCH)
+        L.sign(x(22), F, "Certaines bêtes passent là où la pierre ment. Suis-la des yeux avant de la suivre.")
+    else:
+        # Deux couloirs l'un sur l'autre, des lanternes tous les quatre pas. Celui du bas s'arrête deux lanternes plus tôt.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 36, 13)
+        gain = _portes_en_bascule_gain(K, R, ["coeur", "eclats"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        long = 26
+        L.solid(*cols(0, long)[:1], F - 10, cols(0, long)[1], F - 9, K.ROCK)  # le toit
+        L.solid(*cols(0, long)[:1], F - 5, cols(0, long)[1], F - 4, K.ROCK)   # entre les deux
+        _mur_qui_ment_cache(K, R, cols, x, 0, 9, F - 4, F, gain, n=6)
+        for d in range(3, long, 4):                                           # à d pas de l'entrée
+            _mur_qui_ment_lampe(K, x(long - d), F - 9)
+            _mur_qui_ment_lampe(K, x(long - d), F - 4, allumee=long - d > 9)  # les deux du fond : derrière le mur
+        L.oneway(*cols(long, long + 4), F - 5, K.BRANCH)                      # le balcon du haut, et sa marche
+        L.oneway(*cols(long + 4, long + 8), F - 3, K.BRANCH)
+        for u in (4, 10, 16, 22):
+            L.shard(x(u), F - 6.5)
+        L.sign(x(long + 8.5), F, "Deux couloirs, l'un sur l'autre, les mêmes lanternes au même pas. Alors pourquoi celui du bas est-il plus court ?")
+    K.tiers(R, top_limit=F - 12)
+
+
+# ---------------------------------------------------------------------------------------------------- Le code des cristaux
+# Le décor donne un code, on le recopie. Deux montages, éprouvés dans le jeu :
+# - « ces leviers-là et pas les autres » : les bons leviers sont les entrées d'un circuit ET qui ouvre la première grille,
+#   les mauvais celles d'un circuit OU inversé qui ferme la seconde, ouverte au départ. Un levier se tire et se repousse :
+#   aucun état n'est perdu ;
+# - « dans cet ordre » : la dalle j allume l'entrée j et éteint celles des dalles suivantes ; le circuit j demande sa dalle
+#   et le circuit d'avant (un circuit qui en commande un autre lui donne une entrée sans nom). Fouler 1 remet tout à zéro.
+# Le contrôle d'accès ne suit pas ce qui ferme : la logique se prouve ici (_code_des_cristaux_ordre), le chemin par le solveur.
+
+# « L'indice ailleurs » (variante 3) n'est pas écrite (0 dans `depuis`) : la fresque est dans la salle voisine, deux salles à la fois.
+_CODE_DES_CRISTAUX_FIGE = {"props": {"used": True, "oneShot": True}}
+_CODE_DES_CRISTAUX_FLEURS = ("mushroom_small", "mushroom_cluster", "glow_fern", "glow_flowers", "crystal_cluster")  # 2 tuiles de haut au plus
+
+
+def _code_des_cristaux_ordre(n):
+    """Parcourt tous les états du montage « dans cet ordre » à n dalles : de tout état, fouler 1, 2… n ouvre tout, et parmi
+    les suites de n pas partant de zéro, une seule ouvre tout. Rend le nombre d'états visités."""
+    import itertools
+
+    def allume(e):  # le circuit j est allumé si sa dalle l'est et le circuit d'avant aussi
+        return [all(e[:j + 1]) for j in range(n)]
+
+    def foule(e, j):
+        return tuple(True if i == j else False if i > j else b for i, b in enumerate(e))
+
+    vus, pile = set(), [(False,) * n]
+    while pile:
+        e = pile.pop()
+        if e in vus:
+            continue
+        vus.add(e)
+        f = e
+        for j in range(n):
+            f = foule(f, j)
+            pile.append(foule(e, j))
+        assert all(allume(f)), "le bon ordre n'ouvre pas tout depuis %s" % (e,)
+    gagnantes = 0
+    for suite in itertools.product(range(n), repeat=n):
+        e = (False,) * n
+        for j in suite:
+            e = foule(e, j)
+        gagnantes += all(allume(e))
+    assert gagnantes == 1, "%d suites de %d pas ouvrent tout" % (gagnantes, n)
+    return len(vus)
+
+
+def _code_des_cristaux_chambre(K, R, cols, x, gain, portes, toit):
+    """La chambre du trésor contre le mur : son toit, ses grilles (colonne, ouverte ?), le trésor, la fin de la salle."""
+    L, F = K.L, R.F
+    L.solid(*cols(0, toit)[:1], F - 7, cols(0, toit)[1], F - 6, K.ROCK)
+    grilles = [L.door(cols(u, u + 1)[0], F - 6, 6, open_=ouverte) for u, ouverte in portes]
+    tresor = _portes_en_bascule_tresor(K, x(2), F, gain, "frecep" if gain == "objet" else "clecristal")
+    fin = L.trigger(*cols(3, 4)[:1], F - 6, cols(3, 4)[1], F)
+    K.reussie(R, fin, "enter", retirer=grilles)
+    return grilles, tresor
+
+
+def _code_des_cristaux_leviers(K, R, cols, x, gain, places, bons):
+    """Le montage « ces leviers-là et pas les autres » : la chambre, ses deux grilles, les leviers posés en `places`
+    [(x, sol)], dont `bons` (leurs rangs) font le code. Pose les preuves ; rend les leviers."""
+    L, F = K.L, R.F
+    (ga, gb), tresor = _code_des_cristaux_chambre(K, R, cols, x, gain, [(5, False), (8, True)], 9)
+    et = L.circuit(x(3), F - 10, ga, need=len(bons))
+    ou = L.circuit(x(8), F - 10, gb, need=1)
+    K.objet(ou)["props"]["invert"] = True
+    levs = [L.lever(px, yg, et if i in bons else ou, one_shot=False) for i, (px, yg) in enumerate(places)]
+    for px, yg in places:
+        K.calme(R, px - 1, yg - 3, px + 1, yg)
+    faux = [(l, _CODE_DES_CRISTAUX_FIGE) for i, l in enumerate(levs) if i not in bons]
+    for p in K.passages(R):
+        K.preuve(R, "le trésor, les leviers du code tirés, depuis " + p, p, tresor[0], remplace=faux)
+    K.sans(R, [levs[i] for i in bons], tresor)
+    return levs
+
+
+def _code_des_cristaux_marque(K, px, y, allume):
+    """Une marque de fresque posée en (px, y) : un cristal allumé, ou une pierre terne."""
+    L = K.L
+    if allume:
+        L.decor("crystal_big", px, y, "bg_decor")
+        L.light(px, y - 1.5, "#9ae6ff", 45, 0.14)
+    else:
+        L.decor("rock_small", px, y, "bg_decor")
+
+
+@type_de_salle(depuis=(1, 1, 0, 1, 1), tension=1)
+def code_des_cristaux(K, R, v):
+    """Un code donné par le décor, à recopier. 1 : le miroir (les cristaux d'un côté de l'axe, les leviers de l'autre) ;
+    2 : l'ordre des cloches (quatre dalles à fouler dans l'ordre que disent les fleurs) ; 4 : le faux modèle (deux
+    fresques, celle qui se trompe sur le nombre de leviers ment) ; 5 : la traduction (la fresque est en fleurs, les
+    leviers sont rangés par hauteur, un coin dit quelle fleur vaut quelle hauteur)."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F = K.L, R.F
+    if v == 1:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 34, 11)
+        gain = _portes_en_bascule_gain(K, R, ["objet", "cle"])
+        K.fiche(R, recompense=gain)
+        bons = set(random.sample(range(5), random.choice((2, 3))))
+        us = [12 + 2 * i for i in range(5)]
+        _code_des_cristaux_leviers(K, R, cols, x, gain, [(x(u), F) for u in us], bons)
+        L.decor("ruin_pillar", x(22), F, "bg_decor")                # l'axe du miroir
+        L.light(x(22), F - 3, "#ffd98a", 50, 0.1)
+        for i, u in enumerate(us):
+            _code_des_cristaux_marque(K, x(44 - u), F, i in bons)
+        L.sign(x(10), F, "Le pilier est un miroir. D'un côté les cristaux, de l'autre leurs leviers : tire ceux qui font face à un cristal allumé, et seulement ceux-là.")
+    elif v == 2:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 27, 15)
+        gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        _code_des_cristaux_ordre(4)
+        grilles, tresor = _code_des_cristaux_chambre(K, R, cols, x, gain, [(5, False), (7, False), (9, False), (11, False)], 12)
+        circuits = []
+        for j in reversed(range(4)):                                # du dernier au premier : chacun commande le suivant
+            c = L.circuit(x(3 + 5 * (j % 2)), F - 10 - 2 * (j // 2), [grilles[j]] + circuits[:1], need=1 if j == 0 else 2)
+            circuits.insert(0, c)
+        rangs = random.sample(range(4), 4)                          # le rang de la dalle posée à chaque place
+        dalles = [None] * 4
+        for k, (a, y) in enumerate(((14, F - 4), (22, F - 4), (14, F - 8), (22, F - 8))):
+            L.oneway(*cols(a, a + 4), y, K.BRANCH)
+            loin = k % 2 == 1                                       # la dalle au bout de la corniche, loin de la montée
+            pa = a + 2 if loin else a
+            x0, x1 = cols(pa, pa + 2)
+            dalles[rangs[k]] = L.pressure_plate(x0, y, [], w_tiles=2, world="ruines")
+            for f in range(rangs[k] + 1):                           # autant de fleurs que son rang
+                L.decor("mushroom_small", x((a if loin else a + 2) + 0.4 + 0.45 * f), y, "bg_decor")
+            L.light(x(pa + 1), y - 2, "#9ae6ff", 40, 0.1)
+        for yy in (F - 2, F - 6):                                   # la montée, entre les corniches
+            L.oneway(*cols(19, 21), yy, K.BRANCH)
+        for j, d in enumerate(dalles):
+            L.event(d, "pressed", [{"type": "open", "target": circuits[j], "params": {"by": d}}] + [
+                {"type": "close", "target": circuits[m], "params": {"by": dalles[m]}} for m in range(j + 1, 4)], once=False)
+        L.sign(x(13), F, "Quatre dalles à fouler dans l'ordre : compte les champignons à côté de chacune, un, puis deux, trois, quatre. Une erreur, et les grilles suivantes retombent.")
+        ouvertes = lambda n: [(g, {"props": {"open": True}}) for g in grilles[:n]]
+        for p in K.passages(R):
+            K.preuve(R, "la première dalle depuis " + p, p, dalles[0])
+        for j in range(1, 4):
+            K.preuve(R, "la dalle %d depuis la précédente" % (j + 1), dalles[j - 1], dalles[j], remplace=ouvertes(j))
+        K.preuve(R, "le trésor, les quatre grilles levées", dalles[3], tresor[0], remplace=ouvertes(4))
+        K.sans(R, dalles, tresor)
+    elif v == 4:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 25, 14)
+        gain = _portes_en_bascule_gain(K, R, ["objet", "cle"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        us = [12 + 2 * i for i in range(5)]
+        bons = set(random.sample(range(5), random.choice((2, 3))))
+        vrai = [i in bons for i in range(5)]
+        n_faux = random.choice((4, 6))                              # la menteuse compte un levier de moins, ou de trop
+        while True:
+            faux = [random.random() < 0.5 for _ in range(n_faux)]
+            lus = [faux[:5], faux[-5:]] if n_faux == 6 else [faux + [False], [False] + faux]
+            if 2 <= sum(faux) <= 3 and vrai not in lus:
+                break
+        _code_des_cristaux_leviers(K, R, cols, x, gain, [(x(u), F) for u in us], bons)
+        hautes = random.sample((F - 5, F - 10), 2)                  # l'étagère de la fresque honnête, celle de la menteuse
+        for y in hautes:
+            L.oneway(*cols(11, 22), y, K.BRANCH)
+        for u, a in zip(us, vrai):
+            _code_des_cristaux_marque(K, x(u), hautes[0], a)
+        for i, a in enumerate(faux):
+            _code_des_cristaux_marque(K, x(11.5 + 10.0 * i / (n_faux - 1)), hautes[1], a)
+        L.oneway(*cols(22, 25), F - 3, K.BRANCH)                    # pour monter les voir de près
+        L.oneway(*cols(22, 25), F - 7, K.BRANCH)
+        L.sign(x(10), F, "Deux fresques, deux codes : l'une ment. Compte ses marques, compte les leviers : la menteuse se trompe aussi sur cette salle. Recopie l'autre.")
+    else:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 33, 16)
+        gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        bons = set(random.sample(range(5), random.choice((2, 3))))
+        fleurs = random.sample(_CODE_DES_CRISTAUX_FLEURS, 5)        # la fleur de chaque hauteur
+        places = []
+        for i in range(5):                                          # cinq marches, un levier sur chacune
+            y = F - 2 * (i + 1)
+            L.oneway(*cols(12 + 3 * i, 15 + 3 * i), y, K.BRANCH)
+            places.append((x(13.5 + 3 * i), y))
+            L.oneway(*cols(30, 32), y, K.BRANCH)                    # le coin : la même hauteur, sa fleur
+            L.decor(fleurs[i], x(31), y, "bg_decor")
+        L.light(x(31), F - 6, "#ffd98a", 80, 0.1)
+        _code_des_cristaux_leviers(K, R, cols, x, gain, places, bons)
+        L.oneway(*cols(1, 8), F - 12, K.BRANCH)                     # la fresque, sur son étagère au-dessus de la chambre
+        for n, i in enumerate(random.sample(sorted(bons), len(bons))):
+            L.decor(fleurs[i], x(2.5 + 2 * n), F - 12, "bg_decor")
+        L.light(x(4.5), F - 13.5, "#9ae6ff", 60, 0.14)
+        L.sign(x(10), F, "La fresque, tout en haut au-dessus de la chambre, parle en fleurs. Dans le coin, chaque fleur est posée à sa hauteur : tire les leviers qui sont à la hauteur des fleurs de la fresque, et seulement ceux-là.")
+    K.tiers(R, top_limit=F - 12)
+
+
+# ---------------------------------------------------------------------------------------------------- La caisse porteuse
+# Une caisse se soulève (Interagir), se porte au-dessus de la tête et se lance, à 8 tuiles environ, 5 de haut au plus fort.
+# Une dalle n'ouvre que tant qu'on pèse dessus ; plusieurs dalles sur une même porte passent par un circuit, sinon la
+# première qu'on quitte la referme. Le solveur sait soulever et lancer : les preuves sont de vraies parties.
+
+# « Le contrepoids » (3) attend la balance, jamais livrée ; « La mise qui rapporte » (4) se joue mais ne se prouve pas : le
+# solveur ne tient pas une suite de trois caisses (Interagir prend la plus proche, même quand on en porte une) ; « Le puits
+# qui rend » (5) attend son signe.
+
+
+def _caisse_porteuse_dalle(K, R, cols, a, b, portes=(), circuits=()):
+    """Une dalle de a à b tuiles du mur : elle ouvre `portes` tant qu'on pèse dessus, et compte pour une entrée de `circuits`."""
+    L = K.L
+    x0, x1 = cols(a, b)
+    d = L.pressure_plate(x0, R.F, list(portes), w_tiles=x1 - x0, world="ruines")
+    for c in circuits:
+        L.event(d, "pressed", [{"type": "open", "target": c, "params": {"by": d}}], once=False)
+        L.event(d, "released", [{"type": "close", "target": c, "params": {"by": d}}], once=False)
+    return d
+
+
+def _caisse_porteuse_posee(K, caisse, cols, a):
+    """Pour une preuve : la caisse posée au sol, de a à a + 2 tuiles du mur (elle pèse alors sur ce qui s'y trouve)."""
+    x, y, w, h = K.objet(caisse)["rect"]
+    return (caisse, {"rect": [cols(a, a + 2)[0] * K.T, y, w, h]})
+
+
+@type_de_salle(depuis=(1, 1), tension=1)
+def caisse_porteuse(K, R, v):
+    """Une caisse à poser là où elle sert. 1 : deux dalles, une caisse (tenir la première soi-même et lancer la caisse sur
+    l'autre, par la porte) ; 2 : le bouclier (un rayon mortel rase le sol d'un couloir bas, la caisse lancée devant sa
+    bouche le coupe). Une dalle où la caisse doit tomber est toujours au pied d'un mur qui l'arrête."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T = K.L, R.F, K.T
+
+    def roc(a, b, y0, y1, lisse=False):
+        s = L.solid(*cols(a, b)[:1], y0, cols(a, b)[1], y1, K.ROCK)
+        if lisse:
+            K.objet(s)["props"]["grip"] = False
+        return s
+
+    def porte(u, h=6):
+        return L.door(cols(u, u + 1)[0], F - h, h)
+
+    if v == 1:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 31, 11)
+        gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+        K.fiche(R, recompense=gain)
+        # Toute paroi est DOUBLE : la caisse portée dépasse Nova de 11 px de chaque côté, et lancée tout contre une paroi
+        # d'une tuile elle la traverse (le moteur ignore ce qu'elle chevauche déjà). La seconde épaisseur l'arrête.
+        roc(0, 6, F - 7, F - 6)                                     # le toit de la chambre du trésor
+        roc(20, 31, F - 7, F - 6)                                   # celui de la cellule
+        roc(29, 30, F - 6, F)                                       # son mur du fond,
+        roc(30, 31, F - 6, F)                                       # en deux épaisseurs
+        d_tresor, d_cellule = [porte(4), porte(5)], [porte(20), porte(21)]
+        ou = L.circuit(x(25.5), F - 10, d_cellule, need=1)          # la cellule s'ouvre par l'une OU l'autre dalle
+        p1 = _caisse_porteuse_dalle(K, R, cols, 13, 15, circuits=[ou])
+        p2 = _caisse_porteuse_dalle(K, R, cols, 22, 29, portes=d_tresor, circuits=[ou])
+        caisse = L.carry_block(cols(8, 10)[0], F)
+        tresor = _portes_en_bascule_tresor(K, x(2), F, gain, "cleargent" if gain == "cle" else "gfiole")
+        fin = L.trigger(*cols(3, 4)[:1], F - 6, cols(3, 4)[1], F)
+        K.reussie(R, fin, "enter", retirer=d_tresor)
+        L.sign(x(18), F, "Une dalle n'ouvre que tant qu'on pèse dessus. Tu n'as qu'une caisse pour deux dalles : laquelle tiens-tu toi-même ?")
+        for p in K.passages(R):
+            K.preuve(R, "jusqu'à la caisse depuis " + p, p, (x(11), F))
+        K.preuve(R, "la caisse lancée dans la cellule, le trésor", (x(11), F), tresor[0])
+        K.sans(R, [p1, p2], tresor)
+        K.sans(R, [p1], tresor)                                     # sans la première dalle, pas de seconde
+    else:
+        # Un couloir bas (2 tuiles : on y court, on n'y saute pas) où file un rayon mortel, à hauteur de cheville. L'œil est
+        # dehors, devant la bouche. La caisse lancée contre le linteau retombe devant la bouche et met tout le couloir à
+        # l'ombre ; on passe par-dessus et on descend par le puits, juste derrière.
+        cols, x, s = _mur_qui_ment_bloc(K, R, 32, 8)
+        gain = _portes_en_bascule_gain(K, R, ["eclats", "coeur"])       # pas d'objet du sac : le rayon passe dessus
+        K.fiche(R, recompense=gain, mortelle=True)
+        roc(0, 16, F - 5, F - 2)                                    # la masse au-dessus du couloir
+        roc(19, 20, F - 4, F - 2)                                   # le linteau ; entre les deux, le puits
+        # Deux rayons, à 12 et à 5 px du sol : sous le premier seul, une glissade enchaînée au Dash passerait.
+        rayons = [L.laser(x(22.5), F - h, 24, rotation=180 if s > 0 else 0, on=1.0, off=0.0) for h in (0.75, 0.3)]
+        for r in rayons:
+            K.objet(r)["props"]["damage"] = 99
+        L.light(x(22.5), F - 1, "#ff6a5a", 40, 0.12)
+        caisse = L.carry_block(cols(24, 26)[0], F)                  # à moins de 7 tuiles du linteau : tout lancer le touche
+        tresor = _portes_en_bascule_tresor(K, x(2.5), F, gain, n=8)
+        fin = L.trigger(*cols(5, 6)[:1], F - 2, cols(5, 6)[1], F)
+        K.reussie(R, fin, "enter", retirer=rayons)
+        # Le panneau est loin de l'endroit d'où on lance : à portée, c'est lui qu'Interagir choisirait, pas la caisse portée.
+        L.sign(x(30.5), F, "Ce rayon tue. Lance la caisse contre le mur, devant la bouche du couloir : elle coupe le rayon. Passe par-dessus, puis descends par le puits.")
+        for p in K.passages(R):
+            K.preuve(R, "jusqu'à la caisse depuis " + p, p, (x(27.5), F))
+        K.preuve(R, "la caisse lancée devant la bouche, le fond du puits", (x(27.5), F), (x(17.5), F), mode="NO_DAMAGE")
+        K.preuve(R, "le trésor, la caisse devant la bouche", (x(26), F), tresor[0], mode="NO_DAMAGE",
+                 remplace=[_caisse_porteuse_posee(K, caisse, cols, 20)])
+    K.tiers(R, top_limit=F - 12)
+
+
+# ---------------------------------------------------------------------------------------------------- Le trésor sous verre
+# Un trésor en vue derrière une barrière que seul un pouvoir brise : la réponse n'est pas dans la salle. Les quatre autres
+# variantes du catalogue demandent une autre salle (la clé d'à côté, l'autre entrée, le câble) ou des coffres à clé, que
+# seule la livraison pose.
+
+_TRESOR_SOUS_VERRE_TEXTES = {
+    "dash": "Un mur de cristal garde ce trésor. Il ne cède qu'au Dash : retiens l'endroit, et reviens quand tu l'auras.",
+    "wave": "Cette barrière ne cède qu'à l'Onde énergétique. Retiens l'endroit : tu reviendras quand tu l'auras.",
+}
+
+
+@type_de_salle(depuis=(1,), tension=1)
+def tresor_sous_verre(K, R, v):
+    """La serrure à pouvoir : une niche ouverte sur la salle, le trésor bien en vue, et pour seule paroi une barrière que
+    brise le Dash ou l'Onde. Le tirage change le pouvoir, le côté et le trésor, pas le geste : lire, retenir, revenir."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F = K.L, R.F
+    cols, x, s = _mur_qui_ment_bloc(K, R, 13, 9)
+    gain = _portes_en_bascule_gain(K, R, ["coeur", "objet"])
+    K.fiche(R, recompense=gain)
+    # Derrière un mur de cristal, Nova a déjà le Dash : la réponse serait dans sa poche. Là, seule l'Onde manque encore.
+    pouvoir = "wave" if K.zone(R.id) else random.choice(sorted(_TRESOR_SOUS_VERRE_TEXTES))
+    toit = L.solid(*cols(0, 7)[:1], F - 7, cols(0, 7)[1], F - 5, K.ROCK)
+    K.objet(toit)["props"]["grip"] = False
+    barriere = L.gate(cols(5, 7)[0], F - 5, 2, 5, pouvoir)
+    tresor = _portes_en_bascule_tresor(K, x(2), F, gain, "frecep")
+    L.light(x(2), F - 2.5, "#9ae6ff", 50, 0.16)                      # le trésor se voit de loin
+    fin = L.trigger(*cols(3, 4)[:1], F - 5, cols(3, 4)[1], F)
+    K.reussie(R, fin, "enter", retirer=[barriere])
+    L.sign(x(9.5), F, _TRESOR_SOUS_VERRE_TEXTES[pouvoir])
+    for p in K.passages(R):
+        K.preuve(R, "le trésor, le pouvoir en main, depuis " + p, p, tresor[0], pouvoirs=[pouvoir])
+    K.tiers(R, top_limit=F - 12)
+
+
 # ------------------------------------------------------------------------------------------------------ Le butin piégé
 # Un trésor posé en vue, sans garde ; le prendre déclenche tout. Rien n'est une `combat_zone` : elle partirait dès que Nova
 # y entre. Le trésor envoie lui-même ses événements, et un circuit compte les créatures tombées (une lampe chacune).
 
-BUTIN_PIEGE_OBJETS = [("fiole", 1), ("bombe", 2), ("orbe", 1), ("fiole", 2), ("bombe", 3), ("gfiole", 1)]
+# Une pièce à la fois : un objet qui n'entre qu'à moitié dans le sac resterait en place sans rien déclencher.
+BUTIN_PIEGE_OBJETS = [("fiole", 1), ("bombe", 1), ("orbe", 1), ("gfiole", 1)]
 BUTIN_PIEGE_COFFRES = [[["eclat", 30]], [["fiole", 1], ["eclat", 15]], [["bombe", 2], ["eclat", 10]], [["orbe", 1], ["eclat", 15]]]
 
 
@@ -600,13 +1307,17 @@ def butin_piege_fuite(K, R):
     # La volante s'éveille sous le toit, du côté de la grille pressée : à l'opposé de la fuite, jamais sur le trésor.
     volante = [(x1 - 3.5 if tard == 0 else x0 + 3.5, F - h + 2)] if profond or random.random() < 0.5 else []
     troupe = butin_piege_troupe(K, R, sol, volante)
-    circuit = butin_piege_lampes(K, cx, F - h - 2.5, troupe, grilles)
+    # La grille qui attend passe par un relais : allumé au butin, éteint huit secondes après (elle tombe), rallumé par
+    # la victoire. Vaincue avant les huit secondes, la troupe le garde allumé : rien ne retombe sur une salle gagnée.
+    relais = L.circuit(cx, F - h - 4.5, [grilles[tard]], need=1)
+    circuit = butin_piege_lampes(K, cx, F - h - 2.5, troupe, [grilles[1 - tard], relais])
     L.event(butin, "collected", [
         {"type": "close", "target": grilles[1 - tard]}, {"type": "spawn", "target": ",".join(troupe)},
+        {"type": "open", "target": relais, "params": {"by": butin}},
         {"type": "hint", "params": {"text": ("La grille de gauche reste ouverte huit secondes : file, ou bats-toi.",
                                              "La grille de droite reste ouverte huit secondes : file, ou bats-toi.")[tard], "duration": 5.0}}])
-    L.event(butin, "collected", [{"type": "close", "target": grilles[tard]}], delay=8.0)
-    K.reussie(R, butin, "collected", retirer=[*grilles, circuit, *troupe])
+    L.event(butin, "collected", [{"type": "close", "target": relais, "params": {"by": butin}}], delay=8.0)
+    K.reussie(R, butin, "collected", retirer=[*grilles, circuit, relais, *troupe])
     dehors = (x0 - 1.5, F) if tard == 0 else (x1 + 1.5, F)  # dans la marge gardée libre autour de la chambre
     P = list(K.passages(R))
     fermees = [(g, {"props": {"open": False}}) for g in grilles]
@@ -673,14 +1384,14 @@ def butin_piege_gardien(K, R):
     L.light(m(w / 2), F - h - 3, "#ffd98a", 60, 0.1)
     cle = L.obj("om_objet", [m(w / 2) * T - 8, (F - h - 1) * T - 28, 16, 16], props={"objet": "clebronze", "n": 1})  # sur le toit
     xs = xd + 2.5 * s
-    L.sign(xs, F, "Ce coffre a un gardien : l'ouvrir le réveille, et la grille tombe. Choisis ton moment.")
+    L.sign(xs, F, "Ce coffre est gardé : l'ouvrir réveille sa garde, et la grille tombe. Choisis ton moment.")
     K.calme(R, xs - 2, F - 4, xs + 2, F)
     troupe = [L.enemy("souchard", m(9), F, patrol_tiles=3, dormant=True)]
     if K.depth[R.id] > 7:
         troupe.append(L.enemy(random.choice(("akene", "marcotte")), m(14), F, patrol_tiles=2, dormant=True))
     circuit = butin_piege_lampes(K, m(w / 2), F - h, troupe, [grille])
     L.event(coffre, "collected", [{"type": "close", "target": grille}, {"type": "spawn", "target": ",".join(troupe)},
-                                  {"type": "hint", "params": {"text": "Le gardien du coffre se réveille !", "duration": 3.5}}])
+                                  {"type": "hint", "params": {"text": "La garde du coffre se réveille !", "duration": 3.5}}])
     K.reussie(R, coffre, "collected", retirer=[grille, circuit, *troupe])
     P = list(K.passages(R))
     for p in P:
@@ -879,7 +1590,7 @@ def salle_piege_trappe(K, R):
     D, mil = E.D, (E.p0 + E.p1) / 2
     dalles = [L.obj("crumble_platform", [x * T, D * T, 4 * T, T], "gameplay", {"delay": 0.3, "respawn": 10.0, "onEvent": True})
               for x in (E.p0, E.p0 + 4)]
-    L.solid(mil - 2, D - 5, mil + 2, D - 4, K.ROCK)  # le perchoir : un double saut depuis le plancher
+    L.oneway(mil - 2, mil + 2, D - 5, K.BRANCH)  # le perchoir, une branche : la meute voit Nova au travers et se masse dessous
     levier = L.lever(mil, D - 5, "", one_shot=False)
     L.event(levier, "activate", [{"type": "break", "target": ",".join(dalles)}], once=False)
     L.light(mil, D - 7, "#7cf0a8", 60, 0.1)
@@ -931,8 +1642,7 @@ def salle_piege_coulee(K, R):
                   {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 1.0, "fall": 1.0})
     L.solid(mil - 2, D - 5, mil + 2, D - 4, K.ROCK)  # le perchoir : un double saut depuis le levier, trois tuiles au-dessus de la coulée
     levier = L.lever(mil, D, "", one_shot=False)
-    L.event(levier, "activate", [{"type": "warn", "target": magma, "params": {"seconds": 1.5}},
-                                 {"type": "hint", "params": {"text": "Le magma monte : perche-toi !", "duration": 3.0}}], once=False)
+    L.event(levier, "activate", [{"type": "hint", "params": {"text": "Le magma monte : perche-toi !", "duration": 3.0}}], once=False)
     L.event(levier, "activate", [{"type": "enable", "target": magma}], once=False, delay=1.5)
     L.event(levier, "activate", [{"type": "disable", "target": magma}], once=False, delay=11.5)
     L.light(mil, D - 8, "#ff7a3a", 60, 0.2)
@@ -958,3 +1668,1308 @@ def salle_piege_pont(K, R):
     depart = (E.p0 + 0.4, E.D) if E.miroir else (E.p1 - 0.4, E.D)
     sur = (E.p0 + 1.2, E.p0 + 2.9) if E.miroir else (E.p1 - 2.9, E.p1 - 1.2)
     K.preuve(R, "la dalle cède sous la meute, puis le caveau", depart, E.eclats[0], mode="NO_DEATH", remplace=salle_piege_sur(K, troupe, *sur))
+
+
+# ------------------------------------------------------------------------------------------ L'arène qui se transforme
+# Une salle close posée au sol, hors des passages : on y entre si l'on veut, la grille tombe, et les vagues se suivent.
+# La `combat_zone` ne dit pas qu'une vague est tombée : un circuit compte ses créatures et envoie « open » à ce qui change
+# (dalle friable, gravité, marée) ; pour le magma, qui n'entend pas « open », un bloc fissuré sert de relais (il émet « break »).
+
+def arene_changeante_salle(K, R, large, haut, fosse=None):
+    """Les murs : `large` tuiles dedans (les quatre du fond sont l'alcôve des éclats et sa porte), `haut` de plafond. Avec
+    `fosse` (de a à b tuiles depuis l'entrée), l'arène est surélevée de quatre tuiles et creuse à cet endroit ; une marche
+    mène à sa grille. Rend un sac de repères ; E.u(a, b) : de a à b tuiles depuis l'entrée."""
+    import types
+    L, F, socle = K.L, R.F, 4 if fosse else 0
+    w = large + 2 + (2 if socle else 0)
+    xs = [x for x in range(R.X0 + 1, R.x1 - w) if R.free(x, F - socle - haut - 4, x + w, F)]
+    if not xs:
+        raise K.Impossible("pas de place pour l'arène")
+    xp = random.choice(xs)
+    K.fiche(R, recompense="eclats", ferme=True)
+    R.take(xp, F - socle - haut - 4, xp + w, F)
+    K.calme(R, xp, F - socle - haut - 4, xp + w, F)
+    s = random.choice((1, -1))  # 1 : l'entrée à gauche
+    x0 = xp + 2 if socle and s > 0 else xp
+    x1, A = x0 + large + 2, F - socle
+    top = A - haut
+    xe, xf = (x0, x1 - 1) if s > 0 else (x1 - 1, x0)
+    xa = xf - 4 * s
+    ar = (xe + 1, xa) if s > 0 else (xa + 1, xe)
+    E = types.SimpleNamespace(x0=x0, x1=x1, A=A, top=top, s=s, ar=ar,
+                              u=lambda a, b=None: (ar[0] + a if s > 0 else ar[1] - a) if b is None else ((ar[0] + a, ar[0] + b) if s > 0 else (ar[1] - b, ar[1] - a)))
+    L.solid(x0, top - 1, x1, top, K.ROCK)
+    E.murs = [L.solid(xe, top, xe + 1, A - 4, K.ROCK), L.solid(xa, top, xa + 1, A - 4, K.ROCK)]
+    L.solid(xf, top, xf + 1, A, K.ROCK)
+    E.grille, E.porte = L.door(xe, A - 4, 4, open_=True), L.door(xa, A - 4, 4)
+    if socle:
+        for a, b in (sorted((xe if s > 0 else xe + 1, E.u(fosse[0]))), sorted((E.u(fosse[1]), xf + 1 if s > 0 else xf))):
+            L.solid(a, A, b, F, K.ROCK)
+        L.oneway(*((xp, xp + 2) if s > 0 else (x1, x1 + 2)), F - 2, K.BRANCH)
+    alc = (xa + 1, xf) if s > 0 else (xf + 1, xa)
+    n = len(L.data["objects"])
+    L.shards_line(alc[0] + 0.7, A - 2.6, alc[1] - 0.7, A - 2.6, 3)
+    L.shards_line(alc[0] + 0.7, A - 1.0, alc[1] - 0.7, A - 1.0, 3)
+    E.eclats = [o["id"] for o in L.data["objects"][n:]]
+    L.light(sum(alc) / 2, A - 2, "#ffd98a", 50, 0.1)
+    L.light(xe + 0.5, A - 5.5, "#ff8fb1", 50, 0.15)
+    return E
+
+
+def arene_changeante_troupe(K, R, E, places, dormant):
+    """Une vague : [(u, hauteur au-dessus du sol)] ; au sol si la hauteur est 0 (ou une corniche), volante sinon."""
+    return [K.L.enemy(K.enemy_kind(R.id, flying=bool(h) and not isinstance(h, tuple)), E.u(u) + 0.5, E.A - (h[0] if isinstance(h, tuple) else h),
+                      patrol_tiles=2, dormant=dormant) for u, h in places]
+
+
+def arene_changeante_combat(K, R, E, vagues, changements, apres=()):
+    """L'arène : les vagues, un circuit par vague qui a une suite (il envoie « open » à `changements[k]`), la fin gardée,
+    les preuves. `apres` : ce qui a changé une fois la victoire acquise, pour la preuve de la sortie."""
+    L = K.L
+    zone = L.combat(min(E.u(2), E.u(len(range(*E.ar)))), E.top, max(E.u(2), E.u(len(range(*E.ar)))), R.F,
+                    doors="%s,%s" % (E.grille, E.porte), waves=";".join(",".join(v) for v in vagues), lock=False)
+    circuits = []
+    for k, cibles in enumerate(changements):
+        c = L.circuit(E.x0 + 5 + 7 * k, E.top - 4, cibles, need=len(vagues[k]))
+        circuits.append(c)
+        for e in vagues[k]:
+            L.event(e, "killed", [{"type": "open", "target": c, "params": {"by": e}}])
+    K.reussie(R, zone, "cleared", retirer=[zone, E.grille, E.porte, *circuits])
+    P = list(K.passages(R))
+    for p in P:
+        K.preuve(R, "l'arène depuis %s : les vagues, puis l'alcôve" % p, p, E.eclats[0], mode="NO_DEATH")
+    K.preuve(R, "l'arène vaincue, ressortir", E.eclats[0], P[0],
+             remplace=[(zone, {"type": "decor"}), (E.grille, {"props": {"open": True}}), (E.porte, {"props": {"open": True}}), *apres])
+    K.sans(R, [zone], E.eclats)
+    return zone
+
+
+@type_de_salle(depuis=(1, 1, 1, 0), tension=3, combat=True)
+def arene_changeante(K, R, v):
+    """Deux ou trois vagues dans une salle close dont le sol change après chacune."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    (arene_changeante_sol, arene_changeante_gravite, arene_changeante_magma, arene_changeante_eau)[v - 1](K, R)
+    K.tiers(R, top_limit=R.F - 18)
+
+
+def arene_changeante_sol(K, R):
+    """1. Le sol s'ouvre : la première vague tombée, la dalle du centre cède ; il reste deux bords et une fosse entre eux."""
+    L = K.L
+    E = arene_changeante_salle(K, R, 26, 8, fosse=(7, 15))
+    a, b = sorted((E.u(7), E.u(15)))
+    dalles = [L.obj("crumble_platform", [x * T, E.A * T, 4 * T, T], "gameplay", {"delay": 0.6, "respawn": 0.0, "onEvent": True}) for x in (a, a + 4)]
+    v1 = arene_changeante_troupe(K, R, E, [(5, 0), (11, 0), (17, 0)], True)
+    v2 = arene_changeante_troupe(K, R, E, [(4, 0), (18, 0), (11, 5)], True)
+    arene_changeante_combat(K, R, E, [v1, v2], [dalles], apres=[(d, {"type": "decor"}) for d in dalles])
+
+
+def arene_changeante_gravite(K, R):
+    """2. La gravité bascule : la première vague se bat au sol ; la seconde vole, et Nova la reçoit depuis le plafond."""
+    L = K.L
+    E = arene_changeante_salle(K, R, 26, 7)
+    gravite = L.obj("gravity_zone", [E.ar[0] * T, E.top * T, (E.ar[1] - E.ar[0]) * T, (E.A - E.top) * T], "gameplay", {"active": False})
+    v1 = arene_changeante_troupe(K, R, E, [(6, 0), (12, 0), (18, 0)], True)
+    v2 = arene_changeante_troupe(K, R, E, [(5, 3), (12, 4), (18, 3)], True)
+    zone = arene_changeante_combat(K, R, E, [v1, v2], [[gravite]])
+    L.event(zone, "cleared", [{"type": "close", "target": gravite}])
+
+
+def arene_changeante_magma(K, R):
+    """3. Le magma gagne : trois vagues. Après chacune un bloc du plafond se fend et un tiers du sol brûle : le fond, puis
+    l'entrée ; il reste le milieu, et une branche au-dessus de chaque coulée."""
+    L = K.L
+    E = arene_changeante_salle(K, R, 28, 9)
+    magmas, blocs = [], []
+    for a, b in ((16, 24), (0, 8)):
+        x0, x1 = E.u(a, b)
+        m = L.obj("damage_zone", [x0 * T, (E.A - 1) * T, (x1 - x0) * T, T], "gameplay",
+                  {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 0.8, "fall": 0.8, "bounce": True})
+        bloc = L.cracked_wall(x0 + 3, E.top, E.top + 1, 2)
+        L.event(bloc, "break", [{"type": "hint", "params": {"text": "Le plafond se fend : le magma gagne ce côté !", "duration": 3.0}}])
+        L.event(bloc, "break", [{"type": "enable", "target": m}], delay=1.2)
+        L.oneway(x0 + 2, x1 - 2, E.A - 3, K.BRANCH)
+        magmas.append(m)
+        blocs.append(bloc)
+    v1 = arene_changeante_troupe(K, R, E, [(5, 0), (12, 0), (20, 0)], True)
+    v2 = arene_changeante_troupe(K, R, E, [(11, 0), (6, 5), (16, 6)], True)
+    v3 = arene_changeante_troupe(K, R, E, [(13, 0), (9, 6), (18, 5)], True)
+    zone = arene_changeante_combat(K, R, E, [v1, v2, v3], [[blocs[0]], [blocs[1]]])
+    L.event(zone, "cleared", [{"type": "disable", "target": ",".join(magmas)}])
+
+
+def arene_changeante_eau(K, R):
+    """4. L'eau monte (prouvée, mais le catalogue ne la veut qu'aux Lacs du dessous et au Cœur : `depuis` à 0 jusque-là) : la première vague se bat à pied. Quand elle tombe, l'eau emplit la salle : c'est à la nage qu'on
+    atteint les tireurs, jusque-là hors de portée sur leurs corniches."""
+    L = K.L
+    E = arene_changeante_salle(K, R, 26, 12)
+    # Sans prise au-dedans (les corniches ne se gagnent qu'à la nage) ; le mur d'entrée garde la sienne dehors, pour qui
+    # passe par-dessus la salle : il est doublé d'une paroi lisse.
+    K.objet(E.murs[1])["props"]["grip"] = False
+    K.objet(L.solid(*((E.ar[0], E.top, E.ar[0] + 1) if E.s > 0 else (E.ar[1] - 1, E.top, E.ar[1])), E.A - 4, K.ROCK))["props"]["grip"] = False
+    eau = L.liquid(E.ar[0], E.ar[1], E.A, E.A + 1, "water")  # dans l'épaisseur du sol : on ne la voit qu'une fois montée
+    maree = L.obj("tide", [E.ar[0] * T, (E.A - 1) * T, (E.ar[1] - E.ar[0]) * T, T], "gameplay", {"liquid": eau, "rise": 8 * T, "speed": 40})
+    corniches = [5, 16]
+    for u in corniches:
+        x0, x1 = E.u(u, u + 3)
+        L.solid(x0, E.A - 8, x1, E.A - 7, K.ROCK)
+    v1 = arene_changeante_troupe(K, R, E, [(6, 0), (12, 0), (19, 0)], True)
+    v2 = [L.enemy("akene", sum(E.u(u, u + 3)) / 2, E.A - 8, patrol_tiles=1, dormant=True) for u in corniches]
+    zone = arene_changeante_combat(K, R, E, [v1, v2], [[maree]])
+    L.event(zone, "cleared", [{"type": "close", "target": maree}])
+
+
+# ---------------------------------------------------------------------- défis facultatifs, exploration et repos (Racines)
+
+
+def constellation_loge(K, R, w=10, h=5, devant=4):
+    """Une loge fermée posée au sol, contre un mur ou au milieu de la salle (K.alcove, elle, demande un mur sans porte) : un toit,
+    une paroi au fond, `devant` tuiles réservées devant. La porte reste à poser : L.door(xd, R.F - h, h). Rend, comme K.alcove,
+    (colonne de la porte, x0 et x1 du dedans, sens : 1 si la salle est à droite de la porte, -1 sinon)."""
+    L, F = K.L, R.F
+    places = []
+    for x in range(R.X0, R.x1 - w - 1):
+        for sens in (1, -1):
+            d0, d1 = (x + w + 2, x + w + 2 + devant) if sens > 0 else (x - devant, x)
+            if R.free(x, F - h - 4, x + w + 2, F) and R.free(d0, F - h - 4, d1, F):
+                places.append((x, sens, d0, d1))
+    if not places:
+        raise K.Impossible("pas de place pour la loge")
+    places.sort(key=lambda p: min(p[0] - R.X0, R.x1 - p[0] - w - 2))  # près d'un bord : le milieu de la salle reste au défi
+    x, sens, d0, d1 = random.choice(places[:8])
+    L.solid(x, F - h - 1, x + w + 2, F - h, K.ROCK)  # le toit, porte comprise
+    fond = x if sens > 0 else x + w + 1
+    L.solid(fond, F - h, fond + 1, F, K.ROCK)
+    R.take(x, F - h - 4, x + w + 2, F)
+    R.take(d0, F - h - 4, d1, F)
+    K.calme(R, min(x, d0), F - h - 4, max(x + w + 2, d1), F)
+    return (x + w + 1 if sens > 0 else x), x + 1, x + w + 1, sens
+
+
+def constellation_etoile(K, x, y, cachee=False):
+    """Une étoile : un orbe d'énergie (il revient à chaque visite ; un éclat déjà pris bloquerait la porte pour toujours)."""
+    e = K.L.orb("energy_orb", x, y)
+    if cachee:
+        K.objet(e)["props"]["hidden"] = True
+    return e
+
+
+def constellation_fin(K, R, source, trigger, cachees, retirer=(), changer=None):
+    """La fin de la salle, qui montre aussi ce qu'elle cachait : le jeu refuse un objet caché que la fin ne fait pas paraître."""
+    if cachees:
+        K.L.event(source, trigger, [{"type": "spawn", "target": e} for e in cachees])
+    K.reussie(R, source, trigger, retirer=retirer, changer={**(changer or {}), **{e: {"hidden": False} for e in cachees}})
+
+
+def constellation_tresor(K, R, x0, x1, objet=None, n=1, eclats=10):
+    """Ce que garde la loge : des éclats, ou un objet du sac. Rend les identifiants."""
+    L, F, a = K.L, R.F, len(K.L.data["objects"])
+    if objet:
+        L.obj("om_objet", [(x0 + x1) / 2 * K.T - 8, F * K.T - 28, 16, 16], props={"objet": objet, "n": n})
+    else:
+        L.shards_line(x0 + 1.5, F - 1.5, x1 - 1.5, F - 1.5, eclats)
+    L.light((x0 + x1) / 2, F - 3, "#ffd98a", 90, 0.1)
+    return [o["id"] for o in L.data["objects"][a:] if o["type"] != "light"]
+
+
+def constellation_tige(K, R, n, x=None, loin=()):
+    """Un tronc creux, ouvert en bas : `n` fleurs en quinconce y montent, une étoile au-dessus de chacune sauf la première.
+    Ses parois sont sans prise : on n'y monte que par les fleurs. Sans `x` : rend les colonnes où il tient, à l'écart de `loin`.
+    Avec `x` : le bâtit là et rend [(étoile, où se tenir dessous)]."""
+    L, F, W = K.L, R.F, 10
+    haut = F - 4 * n - 5  # le dessous du toit
+    if x is None:
+        return [x for x in range(R.X0 + 3, R.x1 - W - 3)
+                if R.free(x - 3, haut - 2, x + W + 3, F) and all(abs(x - p) >= W + 12 for p in loin)]
+    R.take(x - 3, haut - 2, x + W + 3, F)
+    K.calme(R, x, haut - 1, x + W, F)
+    L.solid(x, haut - 1, x + W, haut, K.ROCK)
+    for mur in (x, x + W - 1):
+        K.objet(L.solid(mur, haut, mur + 1, F - 7, K.ROCK))["props"]["grip"] = False
+    cote = random.randrange(2)
+    etoiles = []
+    for k in range(n):
+        bx = x + 1 if (k + cote) % 2 == 0 else x + 6
+        y = F - 4 - 4 * k
+        L.bud(bx, y, 3, radius=96, stay=2.5, regrow=2.0)
+        if k:
+            etoiles.append((constellation_etoile(K, bx + 1.5, y - 2), (bx + 1.5, y)))
+    L.light(x + W / 2, F - 9, "#ffb3d9", 110, 0.1)
+    return etoiles
+
+
+@type_de_salle(depuis=(1, 1, 1, 0, 1), tension=1)
+def constellation(K, R, v):
+    """Toucher les étoiles de la salle : chacune allume une lampe au-dessus de la grille d'une loge. 1 : cinq sur huit, à choisir.
+    2 : le fil, chacune fait paraître la suivante. 3 : l'éclosion, sur des fleurs qui s'ouvrent et se referment. 5 : la figure,
+    des lampes placées comme les étoiles, dont une cachée. (4, d'un seul trait : attend la remise à zéro du compte.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, h = K.L, R.F, 5
+    xd, x0, x1, s = constellation_loge(K, R, w=10, h=h)
+    K.fiche(R, recompense="objet" if v in (2, 5) else "eclats")
+    porte = L.door(xd, F - h, h)
+    tresor = constellation_tresor(K, R, x0, x1, *{2: ("gfiole",), 5: ("etoile",)}.get(v, ()), eclats=12 if v == 3 else 10)
+    fin = L.trigger(*((x1 - 2, F - h, x1, F) if s > 0 else (x0, F - h, x0 + 2, F)))  # juste derrière la grille : un om_objet ne se pose pas sous un déclencheur
+    cachees = []  # ce que la salle cache : la fin le montre aussi, pour que rien ne reste caché pour toujours
+    panneau = lambda texte: L.sign(xd + 2.5 * s + 0.5, F, texte)
+    lampes = lambda n: L.circuit(xd + 0.5, F - h - 3, porte, need=n)  # une lampe par étoile demandée, au-dessus de la grille
+    P = list(K.passages(R))
+    ouverte = [(porte, {"props": {"open": True}})]
+    eclats = lambda etoiles: [(e, {"type": "shard"}) for e in etoiles]  # pour le solveur : l'étoile est elle-même l'étape à ramasser
+
+    def compter(etoiles, circuit):
+        for e in etoiles:
+            L.event(e, "collected", [{"type": "activate", "target": circuit, "params": {"by": e}}])
+
+    def lieux(branches, ecart=0):
+        """Où poser une étoile, de la moins chère à la plus chère : (x, y de l'étoile, où se tenir). Le sol, puis les branches."""
+        sol = [(x + 1.5, F - 1.5, (x + 1.5, F)) for x in K.floor_spots(R, 3)]
+        random.shuffle(sol)
+        out = []
+        for l in sol + [((a + b) / 2, y - 2, ((a + b) / 2, y)) for a, b, y in sorted(branches, key=lambda b: (-b[2], b[0]))]:
+            if all(abs(l[0] - o[0]) >= max(ecart, 6) or abs(l[1] - o[1]) >= (6 if ecart else 3) for o in out):
+                out.append(l)
+        return out
+
+    if v == 1:
+        tous = lieux(K.tiers(R))
+        bas, hauts = [l for l in tous if l[1] == F - 1.5][:2], [l for l in tous if l[1] < F - 1.5]
+        if len(bas) < 2 or len(hauts) < 6:
+            raise K.Impossible("pas assez de place pour huit étoiles")
+        choisis = bas + [hauts[round(i * (len(hauts) - 1) / 5)] for i in range(6)]
+        etoiles = [constellation_etoile(K, x, y) for x, y, _ in choisis]
+        compter(etoiles, lampes(5))
+        panneau("Cinq étoiles ouvrent la grille. La salle en compte huit : prends celles qui te coûtent le moins.")
+        for p in P:
+            K.preuve(R, "cinq étoiles puis la loge depuis " + p, p, fin, etapes=etoiles[:5], mode="HUNDRED_PERCENT", remplace=eclats(etoiles[:5]))
+        for e in etoiles[5:]:
+            K.preuve(R, "une étoile chère", P[0], e)
+        K.sans(R, etoiles[:4], tresor + [fin])
+    elif v == 2:
+        tous = lieux(K.tiers(R))
+        if len(tous) < 5:
+            raise K.Impossible("pas assez de place pour le fil")
+        fil = [min(tous, key=lambda l: abs(l[0] - (R.X0 + R.x1) / 2) + 2 * abs(l[1] - (F - 14)))]  # la première : au milieu, bien en vue
+        while len(fil) < 5:  # la suivante : loin de celle qu'on vient de prendre
+            fil.append(max((l for l in tous if l not in fil), key=lambda l: abs(l[0] - fil[-1][0]) + 2 * abs(l[1] - fil[-1][1])))
+        etoiles = [constellation_etoile(K, x, y, cachee=i > 0) for i, (x, y, _) in enumerate(fil)]
+        cachees = etoiles[1:]
+        for a, b in zip(etoiles, etoiles[1:]):
+            L.event(a, "collected", [{"type": "spawn", "target": b}])
+        L.event(etoiles[-1], "collected", [{"type": "open", "target": porte}])
+        panneau("Une étoile en fait paraître une autre. Suis le fil jusqu'au bout : la dernière ouvre la cache.")
+        for p in P:
+            K.preuve(R, "la première étoile depuis " + p, p, etoiles[0])
+        for i in range(4):
+            K.preuve(R, "le fil, de l'étoile %d à la suivante" % (i + 1), fil[i][2], etoiles[i + 1])
+        K.preuve(R, "de la dernière étoile à la cache", fil[4][2], fin, remplace=ouverte)
+        K.sans(R, etoiles[-1:], tresor + [fin])
+    elif v == 3:
+        # Deux troncs creux (quatre fleurs, puis trois), ou un seul, plus haut : cinq étoiles.
+        xs = constellation_tige(K, R, 4)
+        deux = [(a, b) for a in xs for b in constellation_tige(K, R, 3, loin=[a])]
+        if deux:
+            a, b = random.choice(deux)
+            fleurs = constellation_tige(K, R, 4, a) + constellation_tige(K, R, 3, b)
+        elif constellation_tige(K, R, 6):
+            fleurs = constellation_tige(K, R, 6, random.choice(constellation_tige(K, R, 6)))
+        else:
+            raise K.Impossible("pas de place pour un tronc creux")
+        etoiles = [e for e, _ in fleurs]
+        compter(etoiles, lampes(len(etoiles)))
+        panneau("Ces fleurs s'ouvrent quand tu approches, puis se referment. Une étoile attend au-dessus de chacune, sauf la plus basse.")
+        for e in etoiles:
+            K.preuve(R, "une étoile sur sa fleur", P[0], e)
+        for p in P:
+            K.preuve(R, "la loge depuis " + p, p, fin, remplace=ouverte)
+        K.sans(R, etoiles[:1], tresor + [fin])
+        K.tiers(R)
+    else:
+        # Le tableau : au-dessus de la loge, la salle en petit (une tuile pour trois), une lampe par étoile.
+        tw, th = 22, 12
+        tx = max(R.X0, min(R.x1 - tw, round((x0 + x1) / 2 - tw / 2)))
+        ty = F - h - 2 - th
+        if not R.free(tx, ty - 1, tx + tw, F - h - 4):
+            raise K.Impossible("pas de place pour le tableau")
+        R.take(tx, ty - 1, tx + tw, F - h - 4)
+        K.calme(R, tx, ty - 1, tx + tw, F - h - 4)
+        L.solid(tx, ty, tx + tw, ty + th - 2, K.ROCK, deco=False, layer="bg_decor", collision=False)
+        # L'étoile cachée : dans une butte qui n'en est pas une, parmi de vraies.
+        buttes = [x for x in K.floor_spots(R, 9)]
+        if len(buttes) < 1:
+            raise K.Impossible("pas de place pour la butte")
+        bx = random.choice(buttes) + 1
+        R.take(bx - 1, F - 6, bx + 8, F)
+        L.fake_wall(bx, F - 4, bx + 7, F, K.ROCK)
+        vraies = [x for x in K.floor_spots(R, 9) if abs(x + 1 - bx) >= 14]
+        for x in random.sample(vraies, min(1, len(vraies))):
+            L.solid(x + 1, F - 4, x + 8, F, K.ROCK)
+            R.take(x, F - 6, x + 9, F)
+        # Cinq étoiles en vue, loin les unes des autres : deux lampes ne se touchent jamais sur le tableau.
+        cachee = (bx + 3.5, F - 1.5, (bx + 3.5, F))
+        ecart = lambda a, b: abs(a[0] - b[0]) >= 16 or abs(a[1] - b[1]) >= 7
+        tous, choisis = lieux(K.tiers(R)), [cachee]
+        while len(choisis) < 6:
+            libres = [l for l in tous if all(ecart(l, c) for c in choisis)]
+            if not libres:
+                raise K.Impossible("pas assez de place pour la figure (%d lieux, %d choisis)" % (len(tous), len(choisis)))
+            choisis.append(max(libres, key=lambda l: min(abs(l[0] - c[0]) + 2 * abs(l[1] - c[1]) for c in choisis)))
+        choisis = choisis[1:] + [cachee]
+        etoiles = [constellation_etoile(K, x, y) for x, y, _ in choisis]
+        compte = lampes(len(etoiles))
+        compter(etoiles, compte)
+        for e, (x, y, _) in zip(etoiles, choisis):
+            lampe = L.circuit(tx + 2 + (x - R.X0) / (R.x1 - R.X0) * (tw - 4), ty + (y - R.Y0) / (F - R.Y0) * (th - 3.5), "", need=1)
+            L.event(e, "collected", [{"type": "activate", "target": lampe, "params": {"by": e}}])
+        panneau("Les lampes du tableau sont placées comme les étoiles de la salle. Celle qui reste éteinte te dit où chercher.")
+        for p in P:
+            K.preuve(R, "toutes les étoiles puis la loge depuis " + p, p, fin, etapes=etoiles, mode="HUNDRED_PERCENT", remplace=eclats(etoiles))
+        K.sans(R, etoiles[-1:], tresor + [fin])
+    constellation_fin(K, R, fin, "enter", cachees, retirer=[porte])
+    K.calme(R, xd - 3, F - h - 5, xd + 4, F)
+    L.light(xd + 0.5, F - h - 2.2, "#7cf0a8", 70, 0.1)
+
+
+def trois_grilles_voute(K, R, cw=6, h=5, devant=5):
+    """Trois loges en enfilade contre un bord de la salle, une grille devant chacune : on entre par celle de bronze, puis l'argent,
+    puis l'or, tout au fond. Dans chaque loge, un levier rouvre la grille par où l'on est entré : on n'y reste jamais enfermé.
+    Rend (sens, bouche, [bronze, argent, or]) ; chaque loge : {porte, circuit, levier, x0, x1}. Sens 1 : la salle est à droite."""
+    L, F, w = K.L, R.F, 3 * cw + 4
+    places = []
+    for x in range(R.X0, R.x1 - w + 1):
+        for sens in (1, -1):
+            d0, d1 = (x + w, x + w + devant) if sens > 0 else (x - devant, x)
+            if R.free(x, F - h - 4, x + w, F) and R.free(d0, F - h - 4, d1, F):
+                places.append((x, sens, d0, d1))
+    places = [p for p in places if min(p[0] - R.X0, R.x1 - p[0] - w) <= 12 and (p[1] > 0) == (p[0] - R.X0 < R.x1 - p[0] - w)]
+    if not places:
+        raise K.Impossible("pas de place pour les trois loges")
+    x, sens, d0, d1 = random.choice(places)
+    L.solid(x, F - h - 1, x + w, F - h, K.ROCK)
+    fond = x if sens > 0 else x + w - 1
+    L.solid(fond, F - h, fond + 1, F, K.ROCK)
+    R.take(x, F - h - 4, x + w, F)
+    R.take(d0, F - h - 4, d1, F)
+    K.calme(R, min(x, d0), F - h - 4, max(x + w, d1), F)
+    loges = []
+    for i, couleur in enumerate(("#ffd24a", "#cfd8e6", "#d08a4a")):  # de l'or, au fond, au bronze
+        a = fond + sens * (1 + i * (cw + 1)) if sens > 0 else fond - (i + 1) * (cw + 1) + 1
+        xd = a + cw if sens > 0 else a - 1
+        porte = L.door(xd, F - h, h)
+        circuit = L.circuit(xd + 0.5, F - h - 3, porte, need=1)  # le chrono OU le levier du dedans
+        levier = L.lever(xd - 1.5 if sens > 0 else xd + 2.5, F, circuit)
+        L.light(xd + 0.5, F - h - 1.6, couleur, 70, 0.1)
+        loges.insert(0, {"porte": porte, "circuit": circuit, "levier": levier, "x0": a, "x1": a + cw,
+                         "fond": a + 1.5 if sens > 0 else a + cw - 1.5})
+    return sens, (x + w if sens > 0 else x), loges
+
+
+def trois_grilles_gains(K, R, loges):
+    """Bronze : 5 éclats ; argent : deux fioles ; or : une étoile de vie. Rend, par loge, ce qu'elle garde."""
+    L, F, out = K.L, R.F, []
+    for i, g in enumerate(loges):
+        a = len(L.data["objects"])
+        if i == 0:
+            L.shards_line(g["x0"] + 1, F - 1.5, g["x1"] - 1, F - 1.5, 5)
+        else:
+            for dx in ((-1, 1), (0,))[i - 1]:  # un objet par pièce : à plusieurs, il se reprendrait sac plein
+                L.obj("om_objet", [(g["fond"] + dx) * K.T - 8, F * K.T - 28, 16, 16], props={"objet": ("fiole", "etoile")[i - 1], "n": 1})
+        out.append([o["id"] for o in L.data["objects"][a:]])
+    return out
+
+
+def trois_grilles_chrono(K, R, x, y, loges, temps):
+    """Le levier qui ouvre les trois grilles, et les deux qui retombent avant la fin : l'or, puis l'argent (`temps` : bronze,
+    argent, or, en secondes)."""
+    L = K.L
+    chrono = L.timed_lever(x, y, ",".join(g["circuit"] for g in loges), duration=temps[0])
+    for g, t in list(zip(loges, temps))[1:]:
+        L.event(chrono, "activate", [{"type": "close", "target": g["circuit"], "params": {"by": chrono}}], once=False, delay=t)
+    K.calme(R, x - 2, y - 5, x + 2, y)
+    L.light(x, y - 3, "#7cf0a8", 60, 0.1)
+    return chrono
+
+
+def trois_grilles_temps(longueurs, peine=0.0):
+    """Les trois durées, pour des trajets de ces longueurs (bronze, argent, or) en tuiles : Nova court 9,4 tuiles par seconde."""
+    b, a, o = (d / 9.4 + peine for d in longueurs)
+    return [round(2.3 * b + 2, 1), round(1.8 * a + 1.5, 1), round(1.45 * o + 1, 1)]
+
+
+@type_de_salle(depuis=(1, 1, 1), tension=3)
+def trois_grilles(K, R, v):
+    """Un levier ouvre trois grilles en enfilade ; l'or retombe d'abord, puis l'argent, puis le bronze. 1 : la course, des souches
+    à sauter. 2 : la cueillette, cinq lanternes à rallumer avant de courir. 3 : l'aller-retour, le levier est
+    perché au fond et l'on revient par la tyrolienne. (4 attend un cadran ; 5, le témoin, n'est pas encore écrit.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, h = K.L, R.F, 5
+    s, bouche, loges = trois_grilles_voute(K, R, h=h)
+    K.fiche(R, recompense="objet")
+    gains = trois_grilles_gains(K, R, loges)
+    or_ = loges[2]
+    tire = {"used": True, "oneShot": True}
+    cachees = []
+    fonds = [abs(g["fond"] - bouche) for g in loges]  # de la bouche au trésor de chaque loge
+    P = list(K.passages(R))
+
+    def prouver(chrono, depart, temps, etapes=(), etoiles=(), zones=()):  # une étoile se prouve en éclat : paraître au levier, être prise, allumer sa lanterne
+        for i, (g, nom) in enumerate(zip(loges, ("bronze", "argent", "or"))):
+            K.preuve(R, "%s : du levier à la loge" % nom, depart, (g["fond"], F), etapes=[chrono, *etapes], mode="HUNDRED_PERCENT", marge=0.7,
+                     remplace=[(chrono, {"props": {"duration": temps[i]}}), *((e, {"type": "shard"}) for e in etoiles), *((z, {"type": "decor"}) for z in zones)])
+            K.preuve(R, "%s : ressortir" % nom, (g["fond"], F), (bouche + 2 * s, F), etapes=[g["levier"]], mode="HUNDRED_PERCENT")
+        for p in P:
+            K.preuve(R, "le levier depuis " + p, p, chrono)
+        K.sans(R, [chrono], [i for g in gains for i in g] + [g["levier"] for g in loges])
+
+    if v == 1:
+        xs = [x + 2 for x in K.floor_spots(R, 4) if 24 <= s * (x + 2 - bouche) <= 46]
+        if not xs:
+            raise K.Impossible("pas de place pour la course")
+        xl = random.choice(xs)
+        a, b = sorted((xl, bouche))
+        if not R.free(a + 5 if s > 0 else a + 3, F - 8, b - 3 if s > 0 else b - 5, F - 6):
+            raise K.Impossible("la piste est coupée")
+        if not R.free(a + 6, F - 2, b - 6, F):  # (les 5 tuiles devant la bouche et la place du levier sont déjà prises)
+            raise K.Impossible("un trou du sol coupe la piste")
+        R.take(xl - 3, F - 5, xl + 3, F)
+        # Les souches : deux tuiles de haut, à franchir sans casser sa course.
+        souches = []
+        for x in random.sample(range(int(a) + 6, int(b) - 7), int(b - a) - 13):
+            if len(souches) < 3 and R.free(x - 2, F - 5, x + 4, F) and all(abs(x - o) >= 8 for o in souches):
+                souches.append(x)
+                L.solid(x, F - 2, x + 2, F, K.ROCK)
+                R.take(x - 2, F - 5, x + 4, F)
+        if len(souches) < 2:
+            raise K.Impossible("pas de place pour les souches")
+        R.take(a, F - 3, b, F)  # des branches au-dessus de la piste, jamais dedans
+        temps = trois_grilles_temps([abs(xl - bouche) + f for f in fonds], peine=0.35 * len(souches))
+        chrono = trois_grilles_chrono(K, R, xl, F, loges, temps)
+        L.sign(xl - 2.5 * s, F, "Ce levier ouvre trois grilles. Celle d'or retombe la première, puis celle d'argent, puis celle de bronze. "
+                                "Dans chaque loge, un levier te rouvre la sortie.")
+        K.tiers(R, top_limit=F - 12)
+        prouver(chrono, (xl, F), temps)
+    elif v == 2:
+        # La cueillette : cinq lanternes entre le levier et les loges, au sol et en l'air. Le levier les éteint et lance le compte ; on les
+        # rallume toutes en passant, puis la grille. Chaque essai repart de zéro : rien ne reste d'un essai manqué.
+        xs = [x + 2 for x in K.floor_spots(R, 4) if 22 <= s * (x + 2 - bouche) <= 42 and R.X0 + 9 <= x + 2 <= R.x1 - 9]
+        xs = [x for x in xs if R.free(*((bouche + 5, F - 12, x - 3) if s > 0 else (x + 3, F - 12, bouche - 5)), F)]
+        if not xs:
+            raise K.Impossible("pas de place pour la cueillette")
+        xl = random.choice(xs)
+        d = abs(xl - bouche)
+        vers = lambda t: xl - s * t  # à t tuiles du levier, vers les loges
+        R.take(min(xl, bouche), F - 12, max(xl, bouche), F)
+        xa, xe = vers(d * 0.3), vers(d * 0.66)
+        L.oneway(round(xa) - 3, round(xa) + 3, F - 5, K.BRANCH)
+        L.oneway(round(xe) - 3, round(xe) + 3, F - 6, K.BRANCH)
+        places = [(vers(4), F - 1.5), (round(xa), F - 7), (round(xa) - 4 * s, F - 9), (vers(d * 0.48), F - 1.5), (round(xe), F - 8)]
+        temps = trois_grilles_temps([d + f for f in fonds], peine=5.5)
+        chrono = trois_grilles_chrono(K, R, xl, F, loges, temps)
+        compte = L.circuit(xl, F - 7, ",".join(g["circuit"] for g in loges), need=len(places))  # ses lampes : les lanternes allumées
+        K.calme(R, xl - 3, F - 9, xl + 3, F - 5)
+        touches, zones, zero = [], [], []
+        cachees = touches
+        for x, y in places:
+            lampe = L.circuit(x, y, "", need=1)  # elle montre ; c'est le compte qui compte (un circuit ne dit pas son nom à un autre)
+            touche = L.trigger(x - 1, y - 1.5, x + 1, y + 1.5, once=False)
+            allume = [{"type": "activate", "target": "%s,%s" % (lampe, compte), "params": {"by": touche}}]
+            K.calme(R, x - 2, y - 2, x + 2, y + 2)
+            L.event(touche, "enter", allume, once=False)
+            etoile = constellation_etoile(K, x, y, cachee=True)  # au premier essai, une étoile paraît dans chaque lanterne
+            L.event(etoile, "collected", allume)
+            zero += [{"type": "close", "target": "%s,%s" % (lampe, compte), "params": {"by": touche}}, {"type": "spawn", "target": etoile}]
+            touches.append(etoile)
+            zones.append(touche)
+        L.event(chrono, "activate", zero, once=False)
+        for g in loges:  # la grille demande le chrono ET le compte ; le levier du dedans vaut les deux
+            K.objet(g["circuit"])["props"]["need"] = 2
+            L.event(g["levier"], "activate", [{"type": "activate", "target": g["circuit"], "params": {"by": g["levier"] + "+"}}])
+        L.sign(xl + 2.5 * s, F, "Ce levier éteint les cinq lanternes et lance le compte à rebours. Rallume-les toutes en passant dedans, "
+                                "dans l'ordre que tu veux : les grilles s'ouvrent alors, si elles ne sont pas déjà retombées.")
+        K.tiers(R, top_limit=F - 16)
+        # La preuve joue le premier essai, étoile par étoile : sans les zones, qui allumeraient une lanterne à côté de son éclat.
+        prouver(chrono, (xl, F), temps, etapes=touches, etoiles=touches, zones=zones)
+    else:
+        # L'aller-retour : le levier est perché au fond ; on y monte par des branches, on en revient par la tyrolienne.
+        xs = [x for x in range(R.X0 + 2, R.x1 - 9) if 26 <= s * (x + 3.5 - bouche) <= 50 and R.free(x - 2, F - 19, x + 9, F)]
+        if not xs:
+            raise K.Impossible("pas de place pour le perchoir")
+        px = max(xs, key=lambda x: abs(x + 3.5 - bouche))
+        R.take(px - 2, F - 19, px + 9, F)
+        L.oneway(px + 2, px + 7, F - 4, K.BRANCH)
+        L.oneway(px, px + 5, F - 8, K.BRANCH)
+        L.oneway(px, px + 7, F - 12, K.BRANCH)
+        xl = px + 3.5
+        za, zb = (px - 1 if s > 0 else px + 8), bouche + 6 * s
+        ligne = L.zipline(za, F - 15, zb, F - 3)
+        long = ((za - zb) ** 2 + 12 ** 2) ** 0.5
+        vol = long / (260 / K.T) + 1.0  # la tyrolienne file à 260 px/s ; le temps de la saisir
+        temps = [round(m * (vol + (6 + f) / 9.4) + c, 1) for f, m, c in zip(fonds, (2.3, 1.8, 1.45), (2, 1.5, 1))]
+        chrono = trois_grilles_chrono(K, R, xl, F - 12, loges, temps)
+        L.sign(px + 4.5, F, "Le levier est là-haut. Il ouvre trois grilles, à l'autre bout de la salle : celle d'or retombe la première. "
+                            "Pour revenir à temps, saute et attrape la tyrolienne.")
+        K.tiers(R, top_limit=F - 20)
+        mi = K.lieu(R, ((za + zb) / 2, F - 9 + 1.5))  # sous la ligne, à mi-course : les pieds de Nova pendue
+        prouver(chrono, (xl, F - 12), temps, etapes=[mi])
+    constellation_fin(K, R, or_["levier"], "activate", cachees, retirer=[g["porte"] for g in loges], changer={g["levier"]: tire for g in loges})
+
+
+def epreuve_du_pouvoir_galerie(K, R, w, hh, devant=4):
+    """Une galerie fermée posée au sol, collée à un bord de la salle ou plantée plus loin : un toit, un fond, une porte
+    basse pour bouche. Tous ses murs sont sans prise. Décollée du bord, elle reçoit des branches des deux côtés : on la passe
+    par son toit. Rend (sens, bouche, t, mur) ; t(a, b) : les colonnes de a à b tuiles de la bouche vers le fond ;
+    mur(c0, y0, c1, y1) pose un bloc sans prise. Sens 1 : la salle est à droite de la bouche."""
+    L, F = K.L, R.F
+    places = []
+    for sens in (1, -1):
+        for recul in (0, *range(4, R.x1 - R.X0 - w - devant + 1)):  # du bord au fond de la galerie : collée, ou la place de 4 tuiles de branches
+            x = R.X0 + recul if sens > 0 else R.x1 - w - recul
+            d0, d1 = (x + w, x + w + devant) if sens > 0 else (x - devant, x)
+            r0, r1 = (x - min(recul, 4), x) if sens > 0 else (x + w, x + w + min(recul, 4))
+            if R.free(x, F - hh - 4, x + w, F) and R.free(d0, F - hh - 4, d1, F) and (not recul or R.free(r0, F - hh - 4, r1, F)):
+                places.append((x, sens, d0, d1, r0, r1))
+    if not places:
+        raise K.Impossible("pas de place pour la galerie")
+    x, sens, d0, d1, r0, r1 = random.choice(places)
+    bouche = x + w if sens > 0 else x
+
+    def t(a, b):
+        return (bouche - b, bouche - a) if sens > 0 else (bouche + a, bouche + b)
+
+    def mur(c0, y0, c1, y1):
+        K.objet(L.solid(c0, y0, c1, y1, K.ROCK))["props"]["grip"] = False
+    mur(x, F - hh - 1, x + w, F - hh)
+    mur(*(t(w - 1, w)[0], F - hh, t(w - 1, w)[1], F))
+    mur(*(t(0, 1)[0], F - hh, t(0, 1)[1], F - 4))  # la bouche : une porte basse, rien n'entre par le haut
+    R.take(x, F - hh - 4, x + w, F)
+    R.take(d0, F - hh - 4, d1, F)
+    if r1 > r0:
+        R.take(r0, F - hh - 4, r1, F)
+        for k in range(1, (hh + 4) // 4 + 1):
+            if 4 * k < hh + 1:
+                L.oneway(d0, d1, F - 4 * k, K.BRANCH)
+                L.oneway(r0, r1, F - 4 * k, K.BRANCH)
+    K.calme(R, min(x, d0), F - hh - 4, max(x + w, d1), F)
+    return sens, bouche, t, mur
+
+
+@type_de_salle(depuis=(1, 1, 1), tension=2)
+def epreuve_du_pouvoir(K, R, v):
+    """Le Dash, que Nova a forcément derrière un mur de cristal. 1 : la leçon, trois pans de cristal — au sol, en l'air,
+    au plafond. 2 : sans toucher terre, des îlots au-dessus de l'acide, trop loin pour deux sauts. 3 : le détournement, le Dash
+    visé vers le haut sert d'ascenseur. (4 et 5 ne sont pas écrites : voir le rapport.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    if K.zone(R.id) is None:
+        raise K.Impossible("le Dash n'est pas sûr ici : la salle n'est pas derrière un mur de cristal")
+    L, F = K.L, R.F
+    P = list(K.passages(R))
+    if v == 1:
+        w, hh = 41, 8
+        s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+        K.fiche(R, recompense="eclats")
+        milieu = lambda a, b: sum(t(a, b)) / 2
+        # Au sol : un pan dans un mur, on fonce dedans.
+        c0, c1 = t(5, 7)
+        mur(c0, F - hh, c1, F - 4)
+        pans = [L.gate(c0, F - 4, 2, 4, "dash")]
+        # En l'air : une fenêtre de cristal à hauteur de saut.
+        c0, c1 = t(14, 16)
+        mur(c0, F - hh, c1, F - 6)
+        mur(c0, F - 3, c1, F)
+        pans.append(L.gate(c0, F - 6, 2, 3, "dash"))
+        # Au plafond : le trésor est à l'étage, sous une dalle ; le pan est dans la dalle.
+        c0, c1 = t(23, 25)
+        mur(c0, F - hh, c1, F - 3)
+        d0, d1 = t(25, w - 1)
+        p0, p1 = t(27, 30)
+        mur(d0, F - 4, p0, F - 3)
+        mur(p1, F - 4, d1, F - 3)
+        pans.append(L.gate(p0, F - 4, 3, 1, "dash"))
+        f0, f1 = t(30.5, 32.5)
+        fin = L.trigger(f0, F - hh, f1, F - 4)
+        n = len(L.data["objects"])
+        a, b = t(33.5, w - 2)
+        L.shards_line(a, F - 5.5, b, F - 5.5, 6)
+        tresor = [o["id"] for o in L.data["objects"][n:]]
+        L.light(milieu(30, w - 1), F - 6, "#ffd98a", 90, 0.1)
+        for a in (6, 15, 28.5):
+            L.light(milieu(a, a), F - 5, "#39f0d8", 60, 0.1)
+        L.sign(bouche + 2 * s, F, "Trois pans de cristal : un au sol, un en l'air, un au plafond. Le Dash part où tu vises, même vers le haut.")
+        K.reussie(R, fin, "enter", retirer=pans)
+        K.tiers(R)
+        etage = (milieu(33, w - 2), F - 4)
+        K.preuve(R, "le pan du sol", (bouche + 2 * s, F), (milieu(9, 12), F), pouvoirs=["dash"])
+        K.preuve(R, "la fenêtre", (milieu(9, 12), F), (milieu(18, 21), F), pouvoirs=["dash"])
+        K.preuve(R, "le pan du plafond", (milieu(18, 21), F), etage, pouvoirs=["dash"])
+        K.preuve(R, "ressortir", etage, (bouche + 2 * s, F), pouvoirs=["dash"])
+        for p in P:
+            K.preuve(R, "la bouche depuis " + p, p, (bouche + 2 * s, F), pouvoirs=["dash"])
+    elif v == 2:
+        # Mesuré au solveur : sans Dash, Nova passe 13 tuiles (saut, double saut, élan) et pas 15 ; avec lui, plus de 20.
+        trou, ile, hh, n = 17, 3, 10, 2  # (trois trous ne tiennent pas dans une case)
+        w = 4 + n * trou + (n - 1) * ile + 6
+        s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+        K.fiche(R, recompense="objet", mortelle=True)
+        milieu = lambda a, b: sum(t(a, b)) / 2
+        c0, c1 = t(2, 4)
+        L.solid(c0, F - 2, c1, F, K.ROCK)  # le tremplin : on y monte en entrant
+        appuis, a = [(2, 4)], 4
+        for i in range(n):
+            b = a + trou
+            L.liquid(*t(a, b), F - 1, F, "acid")
+            e = (b, b + ile) if i < n - 1 else (b, w - 1)
+            mur(*(t(*e)[0], F - 2, t(*e)[1], F))
+            appuis.append(e)
+            a = e[1]
+        g0, g1 = t(w - 4, w - 2)
+        tresor = [L.obj("om_objet", [(g0 + g1) / 2 * K.T - 8, (F - 2) * K.T - 28, 16, 16], props={"objet": "etoile", "n": 1})]
+        L.light((g0 + g1) / 2, F - 5, "#ffd98a", 90, 0.1)
+        L.sign(bouche + 2 * s, F, "L'acide ne pardonne pas, et les îlots sont trop loin pour deux sauts. Saute, saute encore, puis Dash : "
+                                  "il te revient dès que tu te poses.")
+        K.tiers(R)
+        lieux = [(milieu(*e), F - 2) for e in appuis]
+        for i in range(n):
+            K.preuve(R, "le trou %d" % (i + 1), lieux[i], lieux[i + 1], pouvoirs=["dash"])
+            K.preuve(R, "le trou %d, au retour" % (i + 1), lieux[i + 1], lieux[i], pouvoirs=["dash"])
+        for p in P:
+            K.preuve(R, "le tremplin depuis " + p, p, lieux[0], pouvoirs=["dash"])
+    else:
+        w, hh, haut = 15, 15, 10  # deux sauts montent de 6,4 tuiles, trois de 9,1 : le rebord est plus haut
+        s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+        K.fiche(R, recompense="objet")
+        milieu = lambda a, b: sum(t(a, b)) / 2
+        c0, c1 = t(6, w - 1)
+        mur(c0, F - haut, c1, F)  # le rebord, plus haut que deux sauts
+        g0, g1 = t(w - 5, w - 3)
+        tresor = [L.obj("om_objet", [x * K.T - 8, (F - haut) * K.T - 28, 16, 16], props={"objet": "orbe", "n": 1}) for x in (g0, g1)]
+        L.light((g0 + g1) / 2, F - haut - 3, "#ffd98a", 90, 0.1)
+        L.light(milieu(1, 6), F - haut, "#39f0d8", 70, 0.1)
+        L.sign(bouche + 2 * s, F, "Deux sauts n'y suffisent pas, et ces murs ne se grimpent pas. Le Dash ne va pas que devant toi.")
+        K.tiers(R)
+        rebord = (milieu(7, 10), F - haut)
+        K.preuve(R, "monter au rebord", (milieu(1, 6), F), rebord, pouvoirs=["dash"])
+        K.preuve(R, "redescendre", rebord, (bouche + 2 * s, F), pouvoirs=["dash"])
+        for p in P:
+            K.preuve(R, "le pied du rebord depuis " + p, p, (milieu(1, 6), F), pouvoirs=["dash"])
+
+
+def passage_retour_mur(K, R, dehors=6, dedans=6):
+    """Un mur sans prise coupe la salle du sol jusqu'à 8 tuiles du plafond : on ne le passe que par son sommet. Le dehors est
+    le côté du passage qui mène vers le Seuil ; il a ses branches contre le mur. Rend (colonne du mur, sens du dedans,
+    sommet, passages du dehors, passages du dedans) ; le mur a 2 tuiles, `dehors` et `dedans` tuiles restent réservées de part
+    et d'autre, sur toute la hauteur."""
+    L, F = K.L, R.F
+    pere = K.rooms[K.parent[R.id]]
+    P = K.passages(R)
+    vers = [n for n, (x, y) in P.items() if (n[0] == "O" and pere.x1 == R.x0) or (n[0] == "E" and pere.x0 == R.x1)
+            or (n[0] == "H" and pere.y1 == R.y0 and pere.x0 <= x < pere.x1) or (n[0] == "B" and pere.y0 == R.y1 and pere.x0 <= x < pere.x1)]
+    if not vers:
+        raise K.Impossible("aucun passage vers le Seuil")
+    sommet = R.Y0 + 8
+    places = []
+    for xm in range(R.X0 + 14, R.x1 - 15):
+        cote = lambda n: -1 if P[n][0] < xm else 1
+        so = cote(vers[0])
+        ici, la = [n for n in P if cote(n) == so], [n for n in P if cote(n) != so]
+        g, d = (dehors, dedans) if so < 0 else (dedans, dehors)
+        if la and R.free(xm - g, R.Y0, xm + 2 + d, F):
+            places.append((xm, -so, ici, la, g, d))
+    if not places:
+        raise K.Impossible("pas de place pour le mur, ou rien derrière lui")
+    xm, si, ici, la, g, d = random.choice(places)
+    K.objet(L.solid(xm, sommet, xm + 2, F, K.ROCK))["props"]["grip"] = False
+    R.take(xm - g, R.Y0, xm + 2 + d, F)
+    return xm, si, sommet, ici, la
+
+
+def passage_retour_branches(K, R, xm, sens, sommet):
+    """Des branches en quinconce contre le mur, du sol à son sommet, du côté `sens`. Rend leurs ids."""
+    L, F, ids = K.L, R.F, []
+    for k in range(1, (F - sommet - 1) // 4 + 1):
+        a = 0 if k % 2 else 2
+        x0, x1 = (xm + 2 + a, xm + 6 + a) if sens > 0 else (xm - 4 - a, xm - a)
+        ids.append(L.oneway(x0, x1, F - 4 * k, K.BRANCH))
+    return ids
+
+
+@type_de_salle(depuis=(1, 1), tension=1)
+def passage_retour(K, R, v):
+    """Un grand mur coupe la salle ; à l'aller, on grimpe par-dessus. 1 : le toboggan — au retour, un tremplin renvoie Nova
+    par-dessus le mur d'un seul bond. 2 : la grille — un levier, derrière le mur, ouvre pour de bon le passage du bas.
+    (3, 4 et 5 ne sont pas écrites : voir le rapport.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F = K.L, R.F
+    xm, si, sommet, ici, la = passage_retour_mur(K, R)
+    K.fiche(R, recompense="raccourci")
+    P = K.passages(R)
+    cote = lambda sens, t: xm + 1 + sens * (1 + t)  # à t tuiles du mur, de ce côté
+    dehors, dedans = (cote(-si, 4), F), (cote(si, 4), F)
+    passage_retour_branches(K, R, xm, -si, sommet)
+    if v == 1:
+        # Le tremplin : assez fort pour passer le sommet de 3 tuiles (g = 803 px/s², le saut du jeu).
+        xr = cote(si, 2)
+        ressort = L.bounce(xr, F, power=round((2 * 803 * (F - sommet + 3) * K.T) ** 0.5))
+        K.calme(R, xr - 3, F - 5, xr + 3, F)
+        L.light(xr, F - 3, "#e08aff", 70, 0.1)
+        L.sign(cote(si, 5), F, "Ce tremplin te renvoie par-dessus le mur d'un seul bond. Dans l'autre sens, il faut grimper.")
+        K.reussie(R, ressort, "activate")
+        K.tiers(R)
+        for p in ici:
+            K.preuve(R, "l'aller, par-dessus le mur, depuis " + p, p, dedans)
+        for p in la:
+            K.preuve(R, "le retour par le tremplin depuis " + p, p, dehors, etapes=[ressort], mode="HUNDRED_PERCENT")
+    else:
+        branches = passage_retour_branches(K, R, xm, si, sommet)
+        porte = L.door(xm if si > 0 else xm + 1, F - 4, 4)
+        mur = next(o for o in L.data["objects"][::-1] if o["type"] == "solid")
+        mur["rect"][3] -= 4 * K.T  # le mur s'arrête au linteau ; sous lui, la grille et une tuile de seuil
+        xl = cote(si, 2.5)
+        levier = L.lever(xl, F, porte)
+        K.calme(R, xm - 4, F - 6, xm + 6, F)
+        L.light(xl, F - 3, "#7cf0a8", 60, 0.1)
+        L.sign(cote(-si, 3), F, "Cette grille ne s'ouvre que de l'autre côté. Grimpe par-dessus le mur : ensuite, le passage restera ouvert.")
+        K.reussie(R, levier, "activate", retirer=[porte], changer={levier: {"used": True, "oneShot": True}})
+        K.tiers(R)
+        for p in P:
+            K.preuve(R, "le levier depuis " + p, p, levier)
+        K.preuve(R, "ressortir par la grille", dedans, dehors, etapes=[levier], mode="HUNDRED_PERCENT",
+                 remplace=[(b, {"type": "decor"}) for b in branches])
+
+
+# ============================================================================== Parcours des Racines (2)
+def _parcours_fiche(K, R, recompenses, mecanique="", **quoi):
+    """La fiche, avec la première récompense que les règles permettent ici ; rend celle qui est prise."""
+    refus = None
+    for gain in recompenses:
+        try:
+            K.fiche(R, mecanique, recompense=gain, **quoi)
+            return gain
+        except K.Impossible as e:
+            refus = refus or e
+    raise refus
+
+
+def _parcours_rang(a, b, large, vide):
+    """Des appuis de `large` tuiles répartis de a à b, séparés (et séparés des bords) par un vide proche de `vide` : leurs débuts."""
+    n = max(1, round((b - a - vide) / (large + vide)))
+    g = (b - a - n * large) / (n + 1)
+    return [round(a + g * (k + 1) + large * k) for k in range(n)]
+
+
+def _parcours_bande(K, R, long, y0=None):
+    """Une bande de `long` colonnes contre un mur, libre du sol jusqu'à la ligne y0 (le plafond par défaut). Rend
+    `col(a, b)` : les colonnes de a à b tuiles du mur, et le sens (1 : le mur est à gauche)."""
+    for cote in random.sample("we", 2):
+        s = 1 if cote == "w" else -1
+        a, b = (R.X0, R.X0 + long) if s > 0 else (R.x1 - long, R.x1)
+        if R.free(a, R.Y0 if y0 is None else y0, b, R.F):
+            R.take(a, R.Y0 if y0 is None else y0, b, R.F)
+            return (lambda u0, u1: (R.X0 + u0, R.X0 + u1) if s > 0 else (R.x1 - u1, R.x1 - u0)), s
+    raise K.Impossible("pas de bande libre contre un mur")
+
+
+def _parcours_tresor(K, R, gain, x0, x1, y):
+    """Le trésor d'une niche de x0 à x1, posé sur la ligne y : des éclats, ou une fiole et quelques éclats (aucune zone ne doit
+    toucher la fiole : le générateur le refuse). Rend ses identifiants."""
+    L, n = K.L, len(K.L.data["objects"])
+    if gain == "objet":
+        L.obj("om_objet", [(x0 + x1) / 2 * K.T - 8, y * K.T - 28, 16, 16], props={"objet": "fiole", "n": 1})  # posé : à 12 px d'un sol plein
+        k = 2 if x1 - x0 >= 9 else 1  # une niche étroite : un éclat de chaque côté de la fiole
+        L.shards_line(x0 + 1.5, y - 1.5, (x0 + x1) / 2 - 2, y - 1.5, k) if k > 1 else L.shard(x0 + 1.5, y - 1.5)
+        L.shards_line((x0 + x1) / 2 + 2, y - 1.5, x1 - 1.5, y - 1.5, k) if k > 1 else L.shard(x1 - 1.5, y - 1.5)
+    else:
+        L.shards_line(x0 + 1.5, y - 1.5, x1 - 1.5, y - 1.5, max(2, min(7, int(x1 - x0 - 2))))
+    L.light((x0 + x1) / 2, y - 4, "#ffd98a", 90, 0.1)
+    return [o["id"] for o in L.data["objects"][n:] if o["type"] != "light"]
+
+
+def _parcours_voute(K, R, x0, x1, bas):
+    """Des masses de racines pendues au plafond entre x0 et x1, jusqu'à la ligne `bas` au plus : sans prise, pour le regard seulement."""
+    L, x = K.L, x0 + random.randint(1, 3)
+    while x + 5 <= x1:
+        w = min(random.randint(5, 9), x1 - x)
+        y = bas - random.randint(0, 5)
+        K.objet(L.solid(x, R.Y0, x + w, y, K.ROCK))["props"]["grip"] = False
+        for vx in range(x, x + w, 2):
+            L.decor(random.choice(["hanging_vine_short", "roots", "hanging_vine_long"]), vx + 1, y, "bg_decor", sway=1.5)
+        x += w + random.randint(3, 6)
+
+
+def _parcours_travee(K, R, y0, y1, mini, maxi):
+    """La plus longue suite de colonnes libres entre les lignes y0 et y1, `mini` au moins, ramenée à `maxi` : (a, b)."""
+    libres, a = [], None
+    for x in range(R.X0, R.x1 + 1):
+        if x < R.x1 and R.free(x, y0, x + 1, y1):
+            a = x if a is None else a
+        elif a is not None:
+            libres.append((x - a, a, x))
+            a = None
+    long, a, b = max(libres, default=(0, 0, 0))
+    if long < mini:
+        raise K.Impossible("pas de travée libre assez longue")
+    trop = long - maxi
+    if trop > 0:  # on raccourcit du côté qui ne touche pas un mur de la salle, et de 8 tuiles au moins : pas de recoin étroit
+        trop = max(trop, 8)
+        if long - trop < mini:
+            return a, b
+        if (a == R.X0) != (b == R.x1):
+            a, b = (a, b - trop) if a == R.X0 else (a + trop, b)
+        else:
+            k = random.choice((0, trop))
+            a, b = a + k, b - (trop - k)
+    return a, b
+
+
+@type_de_salle(depuis=(1, 1, 0, 1), tension=2)
+def sol_interdit(K, R, v):
+    """Aller jusqu'à la grille du trésor sans poser le pied par terre : toucher le sol la referme, sans rien coûter.
+    4, la plus simple, écrite en premier (règle 9) : L'aller à pied : le levier est au fond, on y va par le sol en lisant les
+      deux lignes de branches ; une seule revient jusqu'à la grille. 1 Le grand saut mural : des piliers nus, on passe de
+      paroi en paroi. 2 Un appui, une fois : des appuis qui cèdent à l'aller, d'autres, plus haut, pour revenir.
+    (3, Les dos gelés, et 5, Les caisses jetées, ne sont pas écrites.)"""
+    v = {4: 1, 1: 2, 2: 3}[v]  # dans le code ci-dessous : 1 l'aller à pied, 2 le saut mural, 3 les appuis qui cèdent
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T, h = K.L, R.F, K.T, 8
+    for Z in (32, 28) if v == 1 else (32, 28, 24):  # la longueur du sol interdit : la plus grande qui tient
+        try:
+            col, s = _parcours_bande(K, R, Z + (25 if v == 1 else 20))
+            break
+        except K.Impossible:
+            if Z == (28 if v == 1 else 24):
+                raise
+    gain = _parcours_fiche(K, R, ("eclats", "objet"), mecanique="" if v == 2 else "sous_plateformes")
+    lo = lambda u0, u1: col(u0, u1)[0]  # le bord gauche d'un morceau donné par ses distances au mur
+    mur = lambda u0, u1, y0, y1: L.solid(col(u0, u1)[0], y0, col(u0, u1)[1], y1, K.ROCK)
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+
+    def sol(u0, u1):  # la zone qui referme : une demi-tuile au ras du sol
+        a, b = col(u0, u1)
+        z = L.obj("trigger", [a * T, F * T - 8, (b - a) * T, 8], props={"once": False})
+        for x in range(a + 2, b - 1, 5):
+            L.light(x + 0.5, F - 0.4, "#ff5a4a", 34, 0.25)
+        K.calme(R, a, F - 2, b, F)
+        return z
+
+    if v == 1:
+        # Du mur : le socle du levier, le sol interdit, le perchoir, la grille, la cage, puis ses marches et le panneau.
+        ug = Z + 7  # la grille
+        mur(0, 4, F - 2, F)
+        porte = L.door(lo(ug, ug + 1), F - h, h)
+        levier = L.lever(mid(1, 3), F - 2, "", one_shot=False)
+        L.event(levier, "activate", [{"type": "open", "target": porte}], once=False)
+        zone = sol(4, ug)
+        mur(ug, ug + 10, F - h - 1, F - h)  # le toit de la cage
+        mur(ug + 9, ug + 10, F - h, F)      # son dos
+        L.oneway(*col(ug + 10, ug + 13), F - 4, K.BRANCH)                                  # pour passer par-dessus
+        L.oneway(*col(ug - 3, ug), F - 3, K.BRANCH)                                        # le perchoir devant la grille
+        L.sign(mid(ug + 14, ug + 16), F, "Le levier du fond ouvre cette grille. Une fois qu'il est tiré, ne touche plus le sol : "
+                                         "elle se refermerait. Deux lignes de branches reviennent ici ; celle du bas s'arrête en route.")
+        for y in (F - 6, F - 10):  # du socle à la ligne haute, le long du mur
+            L.oneway(*col(0, 3), y, K.BRANCH)
+        # Les deux lignes, trop loin l'une de l'autre pour passer de la basse à la haute : la fausse s'arrête à 19 tuiles
+        # au moins du perchoir.
+        # (Une fausse ligne haute ne tromperait personne : de son bout on se laisse tomber sur l'autre, ou sur le perchoir.)
+        fausse = "basse"
+        for nom, ys in (("basse", (F - 4, F - 5)), ("haute", (F - 12, F - 13))):
+            for u in [6] + _parcours_rang(10, ug - 3, 4, 5.5):
+                if nom == fausse and u > 6 and u + 4 > ug - 22:  # à 19 tuiles au moins du perchoir : un double saut n'y suffit pas
+                    break
+                y = random.choice(ys)
+                L.oneway(*col(u, u + 4), y, K.BRANCH)
+                if u == 6:
+                    K.shards_over(*col(u, u + 4), y - 1.5, 2)
+                    if nom == "haute":
+                        perchee = (mid(u, u + 4), y)  # la première branche du haut
+        dedans, entree = col(ug + 3, ug + 9), col(ug + 1, ug + 3)
+        depart = (mid(1, 3), F - 2)
+    else:
+        # Du mur : la niche, sa grille, le perchoir, le sol interdit, le socle du départ.
+        ug, up = 10, Z + 14  # la grille, le socle
+        mur(0, ug + 1, F - h - 1, F - h)
+        porte = L.door(lo(ug, ug + 1), F - h, h)
+        L.oneway(*col(ug + 1, ug + 4), F - 3, K.BRANCH)
+        zone = sol(ug + 1, up)
+        mur(up, up + 4, F - 2, F)
+        socle = L.trigger(col(up, up + 4)[0], F - 5, col(up, up + 4)[1], F - 2, once=False)
+        L.event(socle, "enter", [{"type": "open", "target": porte}], once=False)
+        L.sign(mid(up + 4, up + 6), F, "Monte sur ce socle : la grille du trésor s'ouvre, là-bas. Elle se referme dès que tu touches le sol : "
+                                       "va jusqu'à elle par les airs. Rien ne te blesse, et le socle la rouvre.")
+        L.light(mid(up, up + 4), F - 4, "#7cf0a8", 60, 0.1)
+        dedans, entree = col(0, ug - 2), col(ug - 2, ug)
+        depart = (mid(up, up + 4), F - 2)
+        if v == 2:
+            # Des piliers nus, tour à tour bas et hauts : du bas on ne gagne le haut que par la paroi.
+            haut = random.random() < 0.5
+            for u in _parcours_rang(ug + 4, up, 2, 6):
+                k = random.randint(11, 13) if haut else random.randint(5, 6)
+                mur(u, u + 2, F - k, F)
+                L.shard(mid(u, u + 2), F - k - 1.5)
+                haut = not haut
+        else:
+            # À l'aller, des appuis qui cèdent ; au retour, ceux du haut, depuis le toit de la niche.
+            for u in _parcours_rang(ug + 4, up, 3, 4):
+                L.crumble(lo(u, u + 3), F - random.randint(3, 6), 3, delay=0.45, respawn=5.0)
+            for u in _parcours_rang(ug + 1, up + 2, 3, 4):
+                y = F - random.randint(11, 13)
+                L.crumble(lo(u, u + 3), y, 3, delay=0.45, respawn=5.0)
+                K.shards_over(*col(u, u + 3), y - 1.5, 2)
+            retour = (mid(u, u + 3), y)
+    L.event(zone, "enter", [{"type": "close", "target": porte}], once=False)
+    tresor = _parcours_tresor(K, R, gain, *dedans, F)
+    fin = L.trigger(entree[0], F - 4, entree[1], F)  # passé la grille : c'est gagné
+    K.calme(R, min(dedans[0], lo(ug, ug + 1)), F - h, max(dedans[1], lo(ug, ug + 1) + 1), F)
+    K.calme(R, depart[0] - 3, F - 6, depart[0] + 3, F)
+    K.calme(R, *((col(ug + 13, ug + 17)[0], F - 4, col(ug + 13, ug + 17)[1], F) if v == 1 else (col(up + 3, up + 7)[0], F - 4, col(up + 3, up + 7)[1], F)))  # le panneau
+    _parcours_voute(K, R, *col(0, Z + (25 if v == 1 else 20)), F - 18)
+    K.tiers(R, top_limit=F - 12)
+    K.reussie(R, fin, "enter", retirer=[porte], changer={levier: {"used": True, "oneShot": True}} if v == 1 else None)
+    acide = [(zone, {"type": "liquid", "props": {"kind": "acid"}})]
+    ouverte = acide + [(porte, {"props": {"open": True}})]
+    if v == 1 and fausse == "basse":  # par le haut, la course est longue : le solveur la trouve en deux fois
+        K.preuve(R, "du levier à la ligne haute, par le mur", depart, perchee, mode="NO_DAMAGE", remplace=ouverte)
+        K.preuve(R, "de la ligne haute au trésor sans toucher le sol", perchee, fin, mode="NO_DAMAGE", remplace=ouverte)
+    else:
+        K.preuve(R, "du départ au trésor sans toucher le sol", depart, fin, mode="NO_DAMAGE", remplace=ouverte)
+    if v == 3:
+        K.preuve(R, "le retour par le haut", (mid(ug - 4, ug), F - h - 1), retour, mode="NO_DAMAGE", remplace=acide)
+    for p in K.passages(R):
+        K.preuve(R, "le départ depuis " + p, p, depart if v > 1 else levier)
+    K.sans(R, [levier if v == 1 else socle], tresor + [fin])
+
+
+@type_de_salle(depuis=(1, 1, 0, 1), tension=3, forme="large")
+def danger_aux_trousses(K, R, v):
+    """Une galerie haute, au-dessus du passage : un mur de ronces s'y met en marche derrière Nova.
+    1 La fourche : on court devant lui, par le sol sûr ou par les appuis riches du dessus.
+    2 Le butin qui pèse : il ne part que lorsqu'on prend le butin au fond ; on ressort par où l'on est venue.
+    4 Se laisser doubler : il va plus vite que Nova ; on se couche dans une fosse, il passe, on repart derrière lui.
+    (3, La montée, et 5, La bande de créatures, ne sont pas écrites.)"""
+    v = {1: 1, 2: 2, 4: 3}[v]  # dans le code ci-dessous, 3 : se laisser doubler
+    L, F, T = K.L, R.F, K.T
+    G = F - 18  # le sol de la galerie
+    a, b = _parcours_travee(K, R, R.Y0, G + 2, 88 if v == 3 else 72, 100)
+    n, s = b - a, random.choice((1, -1))  # sa longueur ; 1 : le mur part de la gauche
+    gain = _parcours_fiche(K, R, ("objet", "eclats") if v == 2 else ("eclats", "objet"))
+    col = lambda u0, u1: (a + u0, a + u1) if s > 0 else (b - u1, b - u0)  # les colonnes de u0 à u1 tuiles du départ du mur
+    lo = lambda u0, u1: col(u0, u1)[0]
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    mur = lambda u0, u1, y0, y1: L.solid(lo(u0, u1), y0, col(u0, u1)[1], y1, K.ROCK)
+    R.take(a, R.Y0, b, G + 4)
+    acces = (n - 9, n - 4) if v == 2 else (4, 9)  # le trou par où l'on monte ; à l'autre bout, celui par où l'on sort
+    trous = sorted({acces, (n - 9, n - 4)})
+    fosses = [31, 57] if v == 3 else []
+    bords = [0] + [u for t in trous + [(f, f + 3) for f in fosses] for u in t] + [n]
+    for u0, u1 in sorted(zip(sorted(bords)[::2], sorted(bords)[1::2])):
+        mur(u0, u1, G, G + 2)
+    for u in (0, n - 3):  # la roche où le mur attend, celle où il s'enfonce
+        K.objet(mur(u, u + 3, R.Y0, G))["props"]["grip"] = False
+    for f in fosses:  # une poche sous le plancher : trois tuiles de fond, le mur passe au-dessus
+        mur(f - 1, f + 4, G + 3, G + 4)
+        mur(f - 1, f, G + 2, G + 3)
+        mur(f + 3, f + 4, G + 2, G + 3)
+        L.light(mid(f, f + 3), G + 1, "#7cf0a8", 50, 0.1)
+    # La montée sous le trou d'accès, du sol de la salle au plancher de la galerie.
+    x0, x1 = col(acces[0] - 2, acces[1] + 2)
+    if not R.free(x0, G + 4, x1, F):
+        raise K.Impossible("pas de place pour monter à la galerie")
+    R.take(x0, G + 4, x1, F)
+    for i, y in enumerate(range(F - 3, G, -3)):
+        L.oneway(*(col(acces[0] - 2, acces[0] + 3) if i % 2 else col(acces[0] + 1, acces[1] + 2)), y, K.BRANCH)
+    L.oneway(*col(*acces), G, K.BRANCH)
+    vitesse = lambda u, delai: round(u * T / delai)  # pour arriver à u tuiles de son départ en `delai` secondes
+    ronces = lambda vit: L.thorn_wall(lo(0, 2), R.Y0, G, s * (n - 2), speed=vit)
+    if v == 1:
+        murs = [ronces(100)]
+        seuil = L.obj("trigger", [lo(12, 13) * T, R.Y0 * T, T, (G - R.Y0) * T], props={"once": False})
+        trappe = L.obj("door", [lo(*acces) * T, G * T, (acces[1] - acces[0]) * T, T], props={"open": True}, rotation=90)
+        L.event(seuil, "enter", [{"type": "activate", "target": murs[0]}, {"type": "close", "target": trappe}], once=False)
+        L.event(seuil, "enter", [{"type": "open", "target": trappe}], once=False, delay=round((n - 2) * T / 100 + 0.5, 1))
+        # Les fourches : en bas on court ; en haut, des appuis dont un sur deux cède, et les éclats.
+        for u in range(16, n - 26, 22):
+            L.oneway(*col(u, u + 3), G - 3, K.BRANCH)
+            L.shard(mid(u + 9, u + 11), G - 1.5)
+            for k, w in enumerate(_parcours_rang(u + 3, u + 21, 4, 2)):
+                y = G - random.randint(5, 6)
+                L.crumble(lo(w, w + 4), y, 4, delay=0.35, respawn=4.0) if k % 2 else L.oneway(*col(w, w + 4), y, K.BRANCH)
+                K.shards_over(*col(w, w + 4), y - 1.5, 2)
+        depart, arrivee = (mid(9, 11), G), (mid(n - 9, n - 4), G + 3)
+        texte = ("Là-haut, un mur de ronces se met en marche dès que tu avances dans la galerie : cours jusqu'au bout. "
+                 "Par le sol, le chemin est sûr ; par les branches, il est riche.")
+    elif v == 2:
+        murs = [ronces(90)]
+        ub = 6
+        mur(ub - 1, ub + 1, G - 1, G)
+        if gain == "objet":
+            butin = L.obj("om_objet", [mid(ub - 1, ub + 1) * T - 8, (G - 1) * T - 28, 16, 16], props={"objet": "fiole", "n": 1})
+        else:
+            L.shards_line(mid(ub - 1, ub + 1), G - 5.5, mid(ub - 1, ub + 1), G - 2.5, 4)
+            butin = L.data["objects"][-1]["id"]
+        L.light(mid(ub - 1, ub + 1), G - 4, "#ffd98a", 80, 0.1)
+        L.event(butin, "collected", [{"type": "activate", "target": murs[0]}], delay=0.6)
+        K.reussie(R, butin, "collected", retirer=murs)
+        # Le chemin, lu à l'aller et refait en courant : des souches à sauter, des épines juste derrière.
+        for k, u in enumerate(_parcours_rang(ub + 4, n - 12, 2, 11)):
+            hh = random.randint(2, 3)
+            mur(u, u + 2, G - hh, G)
+            L.spikes(*col(u + 2, u + 4), G) if k % 2 else L.shard(mid(u, u + 2), G - hh - 1.5)
+        depart, arrivee = (mid(ub + 2, ub + 4), G), (mid(n - 9, n - 4), G + 3)
+        texte = ("Au fond de la galerie, là-haut, le butin réveille un mur de ronces. Regarde bien le chemin à l'aller : "
+                 "tu le referas en courant.")
+    else:
+        # Deux murs, chacun lancé par un seuil qu'il rejoint en 1,2 s, bien plus vite que Nova ne court.
+        murs, seuils = [], (24, 50)
+        for u in seuils:  # si vifs que du premier seuil on ne gagne pas la seconde fosse, ni du second la sortie
+            murs.append(ronces(vitesse(u - 2, 1.2)))
+            z = L.obj("trigger", [lo(u, u + 1) * T, R.Y0 * T, T, (G - R.Y0) * T], props={"once": False})
+            L.event(z, "enter", [{"type": "activate", "target": murs[-1]}], once=False)
+            L.shards_line(lo(u, u + 1) + 2 * s + 0.5, G - 1.5, lo(u, u + 1) + 5 * s + 0.5, G - 1.5, 2)
+        K.shards_over(*col(n - 22, n - 12), G - 1.5, 4)
+        depart, arrivee = (mid(9, 11), G), (mid(n - 9, n - 4), G + 3)
+        texte = ("Là-haut, les ronces vont plus vite que toi : inutile de courir. Descends dans une fosse du plancher, "
+                 "laisse-les passer au-dessus, puis repars derrière elles.")
+    L.sign(mid(acces[0] - 2, acces[0]) if acces[0] > 6 else mid(acces[1], acces[1] + 2), F, texte)
+    K.calme(R, x0 - 3, F - 4, x1 + 3, F)
+    _parcours_voute(K, R, lo(12, n - 4), col(12, n - 4)[1], G - 11)
+    L.emitter(a, G - 8, b, G, "falling_leaves", 0.6)
+    K.tiers(R, top_limit=F - 13)
+    # Les preuves : la course, le mur un peu plus rapide qu'en jeu (0,7 : 30 % de temps en moins).
+    vite = [(m, {"props": {"speed": round(K.objet(m)["props"]["speed"] / 0.7), **({"active": True} if v == 2 else {})}}) for m in murs]
+    if v == 3:
+        # Le solveur ne sait pas attendre au fond d'un trou que le danger passe. Trois tronçons : la course jusqu'à la fosse,
+        # devant le mur ; puis, deux fois, Nova au fond de la fosse et le mur déjà sur elle : il passe au-dessus, elle repart.
+        f1, f2 = ((mid(f, f + 3), G + 3) for f in fosses)
+        def dessus(k):  # le mur k en marche, quatre tuiles avant sa fosse
+            q, u = K.objet(murs[k]), fosses[k] - 4
+            ici = {"rect": [lo(u, u + 2) * T] + q["rect"][1:], "props": {**q["props"], "dx": s * (n - 2 - u) * T, "active": True}}
+            return [(murs[k], ici)] + [x for x in vite if x[0] != murs[k]]
+        K.preuve(R, "jusqu'à la première fosse, devant les ronces", depart, f1, mode="NO_DAMAGE", remplace=vite)
+        K.preuve(R, "le premier mur passe au-dessus, puis la seconde fosse", f1, f2, mode="NO_DAMAGE", remplace=dessus(0))
+        K.preuve(R, "le second mur passe au-dessus, puis la sortie", f2, arrivee, mode="NO_DAMAGE", remplace=dessus(1))
+    else:
+        K.preuve(R, "la course devant les ronces", depart, arrivee, mode="NO_DAMAGE", remplace=vite)
+    for p in K.passages(R):
+        K.preuve(R, "la galerie depuis " + p, p, depart)
+
+
+@type_de_salle(depuis=(0, 1, 1, 1), tension=1, forme="haute")
+def grand_puits(K, R, v):
+    """Un puits du haut en bas de la salle : on y monte par l'échelle, on s'y laisse tomber, on dirige sa chute.
+    2, la plus simple, écrite en premier (règle 9) : Le fil d'éclats : une ligne d'éclats dessine la chute parfaite entre les
+      corniches. 3 Le vent de travers : des courants poussent pendant la chute, il faut viser à côté.
+    4 Le puits sans fond : le portail du bas rend Nova en haut ; on choisit à quel tour viser chaque niche, puis la sortie.
+    (1, De flocon en flocon, et 5, D'une paroi à l'autre, ne sont pas écrites.)"""
+    v = v - 1  # dans le code ci-dessous : 1 le fil d'éclats, 2 le vent de travers, 3 le puits sans fond
+    L, F, T = K.L, R.F, K.T
+    large, paroi = 14, 3
+    a, b = _parcours_travee(K, R, R.Y0, F, large + 2 * paroi + 7, large + 2 * paroi + 7)
+    cote = random.choice((1, -1))  # 1 : l'échelle est à gauche du puits
+    px = a + (2 if cote > 0 else 5)  # le bord gauche du puits, parois comprises : 2 colonnes pour l'échelle, 5 de l'autre côté
+    x0, x1 = px + paroi, px + paroi + large  # son dedans
+    haut, bas = R.Y0 + 7, F - (6 if v == 3 else 5)  # on passe sous le puits
+    gain = _parcours_fiche(K, R, ("eclats",))
+    R.take(a, R.Y0, b, F)
+    murs = [L.solid(px, haut, x0, bas, K.ROCK), L.solid(x1, haut, x1 + paroi, bas, K.ROCK)]
+    for m in murs:
+        K.objet(m)["props"]["grip"] = False  # ni frein ni remontée : dans le puits, on tombe
+    xe = px - 1 if cote > 0 else x1 + paroi  # l'échelle, dehors, du sol au bord du puits
+    L.ladder(xe, haut - 1, F)
+    L.oneway(xe - 1 if cote > 0 else xe, xe + 1 if cote > 0 else xe + 2, haut, K.BRANCH)
+    bord = ((px + 1.5) if cote > 0 else (x1 + 1.5), haut)  # debout sur la paroi, côté échelle
+    L.light((x0 + x1) / 2, haut - 2, "#ffd98a", 110, 0.1)
+    n0 = len(L.data["objects"])
+    # Les corniches, d'un côté ou de l'autre : (ligne, côté, largeur). La chute passe par le vide qu'elles laissent.
+    corniches, y, c = [], haut + random.randint(9, 11), random.choice((1, -1))
+    while y < bas - (30 if v == 3 else 9):
+        corniches.append((y, c, random.randint(4, 5) if v == 3 else random.randint(5, 7)))
+        y, c = y + random.randint(11, 13), (-c if random.random() < 0.8 or v == 2 else c)  # dans le vent, toujours en face
+    vide = lambda c, w: (x0 + w + x1) / 2 if c < 0 else (x0 + x1 - w) / 2  # le milieu du vide en face d'une corniche (c < 0 : elle est à gauche)
+    pose = lambda yy, c, w: (x0, x0 + w) if c < 0 else (x1 - w, x1)
+    if v in (1, 2):
+        for yy, c, w in corniches:
+            K.objet(L.solid(*pose(yy, c, w)[:1], yy, pose(yy, c, w)[1], yy + 1, K.ROCK))["props"]["grip"] = False
+        fil = [((x0 + x1) / 2, haut + 3)] + [(vide(c, w), yy) for yy, c, w in corniches] + [((x0 + x1) / 2, bas + 2)]
+        etages = []  # les éclats de chaque étage de la chute
+        neufs = lambda k: [o["id"] for o in L.data["objects"][k:] if o["type"] == "shard"]
+        if v == 1:
+            for (xa, ya), (xb, yb) in zip(fil, fil[1:]):
+                k = len(L.data["objects"])
+                L.shards_line(xa, ya, xb - (xb - xa) / 4, yb - (yb - ya) / 4, 4)
+                etages.append(neufs(k))
+        else:
+            # Un courant par étage, vers la corniche du dessous : sans rien faire on s'y pose ; les éclats sont dans le vide d'en face.
+            for (xa, ya), (yy, c, w) in zip(fil, corniches):
+                L.current(x0, ya + 1, x1, yy - 1, "left" if c < 0 else "right", speed=70)
+                k = len(L.data["objects"])
+                L.shards_line(vide(c, w), yy - 3, vide(c, w), yy + 1.5, 3)
+                etages.append(neufs(k))
+        L.shards_line(x0 + 3, F - 1.5, x1 - 3, F - 1.5, 3)
+        texte = ("Monte par l'échelle et laisse-toi tomber dans le puits : les éclats dessinent la chute parfaite."
+                 if v == 1 else "Monte par l'échelle et laisse-toi tomber dans le puits. Le vent pousse de côté pendant la chute : vise à côté.")
+        arrivee = ((x0 + x1) / 2, F)
+    else:
+        # Le fond se resserre sur un portail ; son jumeau est en haut du puits. Des niches à éclats sur les parois ; la plus
+        # basse traverse la paroi : c'est la sortie.
+        cx = (x0 + x1) // 2
+        for k in range(1, 5):  # un entonnoir en marches, sans prise
+            for xa, xb in ((x0, cx - 6 + k), (cx + 6 - k, x1)):
+                K.objet(L.solid(xa, bas - 14 + 2 * k, xb, bas - 12 + 2 * k, K.ROCK))["props"]["grip"] = False
+        for xa, xb in ((x0, cx - 1), (cx + 1, x1)):
+            L.solid(xa, bas - 4, xb, bas, K.ROCK)
+        L.solid(px, bas, x1 + paroi, bas + 1, K.ROCK)  # le fond : le portail est posé dessus
+        pa, pb = L.portals(cx, bas, cx, haut + 5)
+        for yy, c, w in corniches:
+            L.oneway(*pose(yy, c, w), yy, K.BRANCH)
+            K.shards_over(*pose(yy, c, w), yy - 1.5, 2)
+        # La sortie : une niche qui traverse la paroi côté opposé à l'échelle, au-dessus de l'entonnoir.
+        ys = bas - 22  # trop haut pour y sauter depuis l'entonnoir
+        K.objet(murs[1 if cote > 0 else 0])["rect"][3] = (ys - 4 - haut) * T  # la paroi s'arrête au-dessus de la sortie
+        xs0, xs1 = (x1, x1 + paroi) if cote > 0 else (px, x0)
+        K.objet(L.solid(xs0, ys, xs1, bas, K.ROCK))["props"]["grip"] = False
+        L.oneway(*((x1 - 4, x1) if cote > 0 else (x0, x0 + 4)), ys, K.BRANCH)
+        L.light((xs0 + xs1) / 2, ys - 2, "#7cf0a8", 70, 0.1)
+        for i, y in enumerate(range(F - 4, ys, -4)):  # dehors, des branches jusqu'à la sortie
+            xb = (xs1, xs1 + 3) if cote > 0 else (xs0 - 3, xs0)
+            L.oneway(*xb, y, K.BRANCH)
+        texte = ("Ce puits n'a pas de fond : le portail d'en bas te rend en haut. À chaque tour, vise une niche ; "
+                 "la plus basse traverse la paroi, c'est la sortie.")
+        arrivee = ((xs0 + xs1) / 2, ys)
+    L.sign((px + 1.5) if cote > 0 else (x1 + 1.5), F, texte)  # sous la paroi, côté échelle
+    K.calme(R, min(xe - 3, px), F - 5, max(xe + 4, x1 + paroi), F)
+    L.emitter(x0, haut, x1, F, "falling_leaves", 0.8)
+    K.tiers(R)
+    K.preuve(R, "la chute, du bord du puits à la sortie", bord, arrivee)
+    if v < 3:
+        # La chute parfaite, étage par étage : d'une corniche (ou du bord), par les éclats, jusqu'au fond.
+        sur = [bord] + [(sum(pose(yy, c, w)) / 2, yy) for yy, c, w in corniches] + [arrivee]
+        for k, ids in enumerate(etages):
+            # (le solveur ne revient pas sur un éclat manqué, et dans le puits on ne remonte pas : il prouve le bout de chaque
+            # ligne, là où elle s'écarte le plus de la chute droite)
+            K.preuve(R, "le bout de la ligne d'éclats de l'étage %d, en tombant" % (k + 1), sur[k], arrivee, etapes=ids[-1:], mode="HUNDRED_PERCENT")
+    pied = (xe + 0.5, F)  # la montée est longue : le solveur la trouve en deux fois
+    K.preuve(R, "l'échelle, du pied au bord du puits", pied, bord)
+    for p in K.passages(R):
+        K.preuve(R, "le pied de l'échelle depuis " + p, p, pied)
+
+
+def _parcours_corniche(K, R, x0, x1, y, large=12, prise=False):
+    """Une corniche à trésor de x0 à x1 sur la ligne y, hors de portée de tout sauf du moyen de la salle. Le contrôle d'accès des
+    tests ne connaît ni les tyroliennes ni les trajets des plateformes : il lui faut un chemin qu'il comprend. C'est un marchepied
+    8 tuiles sous la corniche, relié au sol : le Triple saut y monte (9,1 tuiles), le double saut non (6,4).
+    `prise` : la place autour d'elle est déjà réservée par le type."""
+    L, m = K.L, (x0 + x1) // 2
+    if not prise and not (R.free(m - 3, y + 7, m + 3, R.F) and R.free(x0 - large, y - 8, x1 + large, y + 7)):
+        raise K.Impossible("pas de place pour la corniche du trésor")
+    R.take(m - 3, y + 7, m + 3, R.F)
+    R.take(x0 - large, y - 8, x1 + large, y + 7)  # ni branche ni mur à moins de 12 tuiles : on n'y saute pas
+    L.oneway(x0, x1, y, K.BRANCH)
+    for yy in range(y + 8, R.F - 1, 4):
+        L.oneway(m - 2, m + 2, yy, K.BRANCH)
+    L.light((x0 + x1) / 2, y - 3, "#ffd98a", 90, 0.1)
+
+
+def _parcours_montee(K, R, x0, x1, y, prise=False):
+    """Des branches en quinconce du sol jusqu'à la ligne y, entre x0 et x1 (6 colonnes au moins). `prise` : la place est déjà réservée."""
+    if not prise:
+        if not R.free(x0, y + 1, x1, R.F):
+            raise K.Impossible("pas de place pour monter")
+        R.take(x0, y + 1, x1, R.F)
+    for i, yy in enumerate(range(R.F - 3, y, -3)):
+        K.L.oneway(*((x0, x0 + 4) if i % 2 else (x1 - 4, x1)), yy, K.BRANCH)
+
+
+@type_de_salle(depuis=(1,), tension=2)
+def voyage_suspendu(K, R, v):
+    """Traverser le vide pendue aux câbles : on ne choisit ni la vitesse ni la direction, seulement l'instant où l'on lâche.
+    1 Le réseau de gares : le premier câble passe au-dessus de la grande gare ; de là un second repart dans
+      l'autre sens, sous le premier, et passe au-dessus de la corniche du trésor. Aucun ne s'y arrête : on lâche, ou l'on tombe."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T, W = K.L, R.F, K.T, 56
+    col, s = _parcours_bande(K, R, W, R.F - 30)
+    gain = _parcours_fiche(K, R, ("eclats",), mecanique="lianes")
+    X = lambda u: R.X0 + u if s > 0 else R.x1 - u  # une colonne à u tuiles du mur
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    cable = lambda u0, y0, u1, y1: L.zipline(X(u0), y0, X(u1), y1, speed=220)
+    # Une lanterne pendue sous le câble, à la part t de sa longueur : elle montre la course, et sert d'étape au solveur.
+    pendue = lambda u0, y0, u1, y1, t: L.light(X(u0 + (u1 - u0) * t), y0 + (y1 - y0) * t + 1.7, "#9fe8ff", 46, 0.2)
+    yd = F - 23  # la gare de départ
+    # Le mur du fond, lissé au-dessus de 8 tuiles : on ne gagne ni gare ni corniche en le grimpant.
+    K.objet(L.solid(col(0, 1)[0], F - 30, col(0, 1)[1], F - 8, K.ROCK))["props"]["grip"] = False
+    _parcours_montee(K, R, *col(W - 6, W), yd, prise=True)
+    L.oneway(*col(W - 7, W), yd, K.BRANCH)
+    depart = (mid(W - 5, W - 2), yd)
+    k = random.randint(0, 1)
+    ya = F - 17 + k  # la hauteur du premier câble au-dessus de la grande gare
+    # Aucun câble ne s'arrête au-dessus de son but : il passe au-dessus et finit dans le vide. Il faut lâcher à temps.
+    cable(W - 7.5, yd - 1.5, 3, ya + 2.5)  # au ras du bord de la gare : on la quitte d'un pas, la main sur le câble
+    L.oneway(*col(7, 14), ya + 4, K.BRANCH)                       # la grande gare
+    cable(14.5, ya + 2.5, 44, F - 12.4)
+    # La corniche, sous un toit de racines hérissé de ronces, fermée du côté de la montée : on n'y saute ni de la gare, ni des
+    # branches, ni du toit. Le second câble passe dessous, trois tuiles au-dessus d'elle : sans lâcher, on ne prend rien.
+    K.objet(L.solid(col(28, 47)[0], F - 16, col(28, 47)[1], F - 15, K.ROCK))["props"]["grip"] = False
+    L.spikes(*col(28, 47), F - 16)
+    K.objet(L.solid(col(47, 48)[0], F - 16, col(47, 48)[1], F - 4, K.ROCK))["props"]["grip"] = False
+    _parcours_corniche(K, R, *col(33, 40), F - 8, prise=True)
+    tresor = _parcours_tresor(K, R, gain, *col(33, 40), F - 8)
+    quai = (mid(34, 39), F - 8)
+    etapes, gare = [pendue(W - 7.5, yd - 1.5, 3, ya + 2.5, 0.5)], (mid(8, 13), ya + 4)  # l'étape du solveur, à mi-câble
+    L.light(mid(7, 14), ya, "#9fe8ff", 70, 0.1)
+    texte = ("Quitte la gare d'un pas : ta main saisit le câble. Aucun câble ne s'arrête au bon endroit : saute pour le lâcher, "
+             "d'abord au-dessus de la gare d'en face, puis au-dessus de la corniche du trésor, sous le toit de ronces.")
+    L.sign(mid(W - 9, W - 7), F, texte)
+    K.calme(R, col(W - 10, W - 6)[0], F - 4, col(W - 10, W - 6)[1], F)
+    K.tiers(R, top_limit=F - 10)
+    # Un câble par preuve : le solveur ne les enchaîne pas toujours.
+    K.preuve(R, "le premier câble, jusqu'à la grande gare", depart, gare, etapes=etapes, mode="HUNDRED_PERCENT")
+    K.preuve(R, "le second câble, de la grande gare au trésor", gare, quai)
+    for p in K.passages(R):
+        K.preuve(R, "la gare depuis " + p, p, depart)
+
+
+@type_de_salle(depuis=(1, 1), tension=2)
+def pas_mesure(K, R, v):
+    """Traverser un vide dont les appuis s'allument et s'éteignent en cadence : la difficulté est dans le temps.
+    1 Question et réponse : deux rangs décalés ; ce qui s'éteint en haut s'allume en bas, on avance d'un
+      appui par temps. 2 L'aiguille : une grande aiguille tourne au milieu du vide ; on la traverse quand elle est à plat."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T, W = K.L, R.F, K.T, 56
+    yt = F - (13 if v == 1 else 16)  # l'aiguille plus haut : penchée, son bout bas reste hors de portée du sol
+    col, s = _parcours_bande(K, R, W, R.F - 29)
+    gain = _parcours_fiche(K, R, ("eclats",), mecanique="")
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    _parcours_montee(K, R, *col(W - 6, W), yt, prise=True)
+    L.oneway(*col(W - 7, W), yt, K.BRANCH)
+    # Le mur du fond, lissé au-dessus de 8 tuiles : on ne gagne pas la corniche en le grimpant.
+    K.objet(L.solid(col(0, 1)[0], F - 29, col(0, 1)[1], F - 8, K.ROCK))["props"]["grip"] = False
+    _parcours_corniche(K, R, *col(13, 20), yt, prise=True)
+    _parcours_tresor(K, R, gain, *col(13, 20), yt)
+    depart, quai = (mid(W - 5, W - 2), yt), (mid(14, 19), yt)
+    if v == 1:
+        bas = _parcours_rang(20, W - 7, 4, 3.5)
+        pas = bas[1] - bas[0]
+        temps = random.choice((1.4, 1.6))
+        for i, u in enumerate(bas):
+            L.beat_platform(col(u, u + 4)[0], yt, 4, period=2 * temps, on=temps, offset=0.0)
+            if i:
+                L.beat_platform(col(u - pas / 2, u - pas / 2 + 4)[0], yt - 4, 4, period=2 * temps, on=temps, offset=temps)
+        texte = ("Les appuis du bas et ceux du haut ne sont jamais là ensemble : quand ceux du bas s'éteignent, ceux du haut "
+                 "s'allument. Avance d'un appui à chaque temps.")
+    else:
+        m = 35
+        L.clock_hand(mid(m, m), yt + 0.5, length_tiles=12, back_tiles=12, speed=random.choice((18, 22)), angle=90, max_slope=40,
+                     world="serre")
+        K.objet(L.solid(col(m - 1, m + 1)[0], yt + 1, col(m - 1, m + 1)[1], F, K.ROCK))["props"]["grip"] = False  # on n'y grimpe pas
+        texte = ("La grande aiguille tourne sans s'arrêter. Quand elle est presque à plat, elle fait un pont : "
+                 "traverse à ce moment-là, pas avant.")
+    L.sign(mid(W - 9, W - 7), F, texte)
+    K.calme(R, col(W - 10, W - 6)[0], F - 4, col(W - 10, W - 6)[1], F)
+    K.tiers(R, top_limit=F - 8)
+    K.preuve(R, "la traversée, du quai au trésor", depart, quai)
+    for p in K.passages(R):
+        K.preuve(R, "le quai depuis " + p, p, depart)

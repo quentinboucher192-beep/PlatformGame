@@ -217,7 +217,7 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
                 else r.fillRect(m.expanded(0.5f), fog);
             }
         }
-    // Known from a region's map only (L'Outremonde): shown, under a veil — paler than where she has been.
+    // Known from a region's map only (L'Outremonde): shown, under a dark veil — darker than where she has been.
     for (int row = r0; row <= r1; ++row) {
         int c = c0;
         while (c <= c1) {

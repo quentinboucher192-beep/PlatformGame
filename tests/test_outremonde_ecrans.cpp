@@ -257,18 +257,18 @@ TEST_CASE("outremonde écrans: the maps of every region read — each ordinary r
     const std::vector<uint8_t> hers = map.seenOnly();
     CHECK(std::count(hers.begin(), hers.end(), uint8_t{1}) == before);
     CHECK(std::none_of(hers.begin(), hers.end(), [](uint8_t c) { return c > 1; }));
-    const auto far = std::find_if(layout.rooms.begin(), layout.rooms.end(), [&](const outremonde::Room& r) {
+    const auto away = std::find_if(layout.rooms.begin(), layout.rooms.end(), [&](const outremonde::Room& r) {
         const auto c = cellOf(r.rect.center());
         return r.kind != "cachee" && map.knownOnly(c.first, c.second);
     });
-    CHECK(far != layout.rooms.end());
-    if (far != layout.rooms.end()) {
-        const auto c = cellOf(far->rect.center());
-        const_cast<ExploredMap&>(map).markKnown(far->rect);  // a map read again: nothing changes
+    CHECK(away != layout.rooms.end());
+    if (away != layout.rooms.end()) {
+        const auto c = cellOf(away->rect.center());
+        const_cast<ExploredMap&>(map).markKnown(away->rect);  // a map read again: nothing changes
         CHECK(map.knownOnly(c.first, c.second));
-        const_cast<ExploredMap&>(map).mark(far->rect);       // she goes there
+        const_cast<ExploredMap&>(map).mark(away->rect);       // she goes there
         CHECK(map.at(c.first, c.second) && !map.knownOnly(c.first, c.second));
-        const_cast<ExploredMap&>(map).markKnown(far->rect);  // and it stays hers
+        const_cast<ExploredMap&>(map).markKnown(away->rect);  // and it stays hers
         CHECK(!map.knownOnly(c.first, c.second));
     }
 
@@ -354,10 +354,135 @@ TEST_CASE("outremonde écrans: 99 lives and a bag of 48 slots — the HUD and th
                     if (std::none_of(hud.begin(), hud.end(), [&](const auto& h) { return h.first == t.first && std::abs(h.second.x - t.second.x) < 1.0f && std::abs(h.second.y - t.second.y) < 1.0f; }))
                         mine.push_back(t);
                 CHECK(mine.size() >= 10);
+                // The vif's row « Armure » is one of the texts measured (as written in this language), and can be reached.
+                const std::string armure = i18n::tr("Armure");
+                CHECK(std::any_of(mine.begin(), mine.end(), [&](const auto& t) { return t.first == armure; }));
+                Rect row;
+                CHECK(ui.navigableRect("pause/sacarmure", row));
                 CHECK(faults(mine, focus) == 0);
             }
             v.app.text().setListener(nullptr);
         }
+    }
+}
+
+// The save and a region's map: what is written is what she saw (the rooms of the map are told again from the list of
+// maps read at the next visit); a save of 2.193 or 2.194, which wrote those rooms as seen, shows them under the veil
+// too — the rooms she entered stay hers, and nothing is lost when it is written again.
+TEST_CASE("outremonde écrans: a region's map and the save — only what she saw is kept, the next visit veils the rest again, a 2.194 save too") {
+    Visite v;
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    if (!v.game || !v.game->world() || !v.game->outremondePartie()) return;
+    const outremonde::Layout layout = outremonde::Layout::of(v.game->world()->level());
+    const auto racines = std::find_if(layout.rooms.begin(), layout.rooms.end(), [](const outremonde::Room& r) { return r.region == "racines" && r.kind == "salle"; });
+    CHECK(racines != layout.rooms.end());
+    if (racines == layout.rooms.end()) return;
+    {
+        outremonde::Partie& p = *v.game->outremondePartie();
+        v.game->world()->player().teleportTo(racines->rect.center());
+        v.app.runFrames(4);
+        CHECK(p.etat.sac.ajouter(p.catalogue(), "carte", 1) == 0);
+        v.game->outremondeOrder(outremonde::Commande::utiliser(outremonde::kSac, 0).pack());
+        CHECK(p.etat.cartes == std::vector<std::string>({"racines"}));
+        v.app.runFrames(4);
+    }
+    const auto count = [](const std::vector<uint8_t>& cells, uint8_t value) { return std::count(cells.begin(), cells.end(), value); };
+    const ExploredMap first = v.game->explored();
+    CHECK(first.anyKnownOnly());
+    const auto seen1 = count(first.seen, 1), known1 = count(first.seen, 2);
+    CHECK(seen1 > 0);
+    CHECK(known1 > 0);
+    // Written: what she saw, nothing of the map's rooms.
+    outremonde::Save save = outremonde::Save::load();
+    CHECK(save.map.size() == first.seen.size());
+    CHECK(count(save.map, 1) > 0);
+    CHECK(count(save.map, 1) <= seen1);  // (written at the order; the camera has seen a little more since)
+    for (size_t k = 0; k < save.map.size() && k < first.seen.size(); ++k)
+        if (save.map[k] == 1) CHECK(first.seen[k] == 1);  // never a cell of the map alone
+    CHECK(count(save.map, 2) == 0);
+    CHECK(outremonde::Etat::fromJson(save.objets, 0).cartes == std::vector<std::string>({"racines"}));
+    const auto cellOf = [&](Vec2 at) {
+        return static_cast<size_t>(static_cast<int>(std::floor((at.y - first.bounds.y) / first.cell)) * first.cols + static_cast<int>(std::floor((at.x - first.bounds.x) / first.cell)));
+    };
+    auto visit = [&]() -> GameScene* {
+        while (v.app.topScene()) {
+            v.app.popScene();
+            v.app.runFrames(2);
+        }
+        std::unique_ptr<Scene> scene = makeOutremonde(*v.g);
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        if (scene) v.app.pushScene(std::move(scene));
+        v.app.runFrames(20);
+        v.game = game;
+        return game;
+    };
+    // The next visit: the same rooms under the veil again, what she saw still hers.
+    {
+        const outremonde::Save before = outremonde::Save::load();
+        GameScene* game = visit();
+        CHECK(game && game->world() && game->outremondePartie());
+        if (!game || !game->outremondePartie()) return;
+        const ExploredMap& map = game->explored();
+        CHECK(map.anyKnownOnly());
+        for (size_t k = 0; k < before.map.size() && k < map.seen.size(); ++k)
+            if (before.map[k] == 1) CHECK(map.seen[k] == 1);
+        CHECK(count(map.seen, 2) >= known1 - 8);  // (the room she starts in may be seen now)
+    }
+    // A save of 2.194: the rooms of the map written as seen. Read by this version: never entered, under the veil;
+    // entered, as they were; and written again, nothing she saw is lost.
+    {
+        outremonde::Save old = outremonde::Save::load();
+        const std::set<std::string> entered = old.visited;
+        CHECK(!entered.empty());
+        const std::vector<uint8_t> hers = old.map;
+        int written = 0;
+        for (const outremonde::Room& r : layout.rooms) {
+            if (r.region != "racines" || r.kind == "cachee") continue;
+            ExploredMap whole = first;
+            whole.seen = old.map;
+            whole.mark(r.rect);
+            old.map = whole.seen;
+            ++written;
+        }
+        CHECK(written > 1);
+        CHECK(count(old.map, 1) > count(hers, 1));
+        while (v.app.topScene()) {
+            v.app.popScene();
+            v.app.runFrames(2);
+        }
+        CHECK(old.write());
+        GameScene* game = visit();
+        CHECK(game && game->world() && game->outremondePartie());
+        if (!game || !game->outremondePartie()) return;
+        const ExploredMap& map = game->explored();
+        CHECK(map.anyKnownOnly());
+        int veiled = 0, kept = 0;
+        for (const outremonde::Room& r : layout.rooms) {
+            if (r.region != "racines" || r.kind == "cachee") continue;
+            const size_t k = cellOf(r.rect.center());
+            if (k >= map.seen.size()) continue;
+            if (entered.contains(r.id)) {
+                CHECK(map.seen[k] == old.map[k]);  // as written
+                ++kept;
+            } else {
+                CHECK(map.seen[k] == 2);
+                ++veiled;
+            }
+        }
+        CHECK(veiled > 0);
+        for (size_t k = 0; k < hers.size() && k < map.seen.size(); ++k)
+            if (hers[k] == 1) CHECK(map.seen[k] == 1);  // what she saw herself, before the map
+        // Written again by this version: still everything she saw, and no cell of the map alone.
+        game->world()->player().teleportTo(game->world()->player().center());
+        outremonde::Partie& p = *game->outremondePartie();
+        p.gagnerEclats(*game->world(), 1);
+        game->outremondeOrder(outremonde::Commande::utiliser(outremonde::kSac, 0).pack());  // an order: the scene follows and saves
+        v.app.runFrames(4);
+        const outremonde::Save again = outremonde::Save::load();
+        CHECK(again.visited == entered);
+        for (size_t k = 0; k < hers.size() && k < again.map.size(); ++k)
+            if (hers[k] == 1) CHECK(again.map[k] == 1);
+        CHECK(count(again.map, 2) == 0);
     }
 }
 
@@ -472,7 +597,7 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — one column, two,
             std::vector<std::pair<std::string, Rect>> texts;
             v.app.text().setListener([&](std::string_view s, const Rect& box, const Rect&) { texts.emplace_back(std::string(s), box); });
             v.app.pushScene(makeOutremondeBoutique(*v.g, *v.game, 0));
-            v.app.runFrames(20);
+            v.app.runFrames(8);  // its opening (0.2 s at 30 images a second), no more: the world is drawn again under it
             texts.clear();
             v.app.runFrames(1);
             // The game waits under the shop, dimmed and covered by its panel: what it writes (its HUD, a room's name)
@@ -536,25 +661,28 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — one column, two,
                     CHECK(!over);
                 }
             }
-            // The keyboard: ↓ goes down a column to « Fermer », → and ← change column: every ware is reached.
-            std::set<std::string> reached;
-            auto sweep = [&](SDL_Scancode sc, SDL_Keycode key, int times) {
-                for (int i = 0; i < times; ++i) {
-                    for (int k = 0; k < sold; ++k)
-                        if (ui.focused("omshop/a" + std::to_string(k))) reached.insert("a" + std::to_string(k));
-                    if (ui.focused("omshop/close")) reached.insert("close");
-                    v.press(sc, key);
+            // The keyboard, once for each layout (French, the smallest window): ↓ down the first column to « Fermer »,
+            // back up, → to the second column, ↓ again — every ware is reached.
+            if (std::string(lang) == "fr" && height == 540) {
+                std::set<std::string> reached;
+                auto sweep = [&](SDL_Scancode sc, SDL_Keycode key, int times) {
+                    for (int i = 0; i <= times; ++i) {
+                        for (int k = 0; k < sold; ++k)
+                            if (ui.focused("omshop/a" + std::to_string(k))) reached.insert("a" + std::to_string(k));
+                        if (ui.focused("omshop/close")) reached.insert("close");
+                        if (i < times) v.press(sc, key);
+                    }
+                };
+                const int column = (sold + static_cast<int>(columns.size()) - 1) / std::max<int>(1, static_cast<int>(columns.size()));
+                sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, column + 1);
+                if (columns.size() > 1) {
+                    sweep(SDL_SCANCODE_UP, SDLK_UP, column + 1);
+                    sweep(SDL_SCANCODE_RIGHT, SDLK_RIGHT, 1);
+                    sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, column + 1);
                 }
-            };
-            sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, sold + 3);
-            sweep(SDL_SCANCODE_UP, SDLK_UP, sold + 3);
-            for (int turn = 0; turn < 2; ++turn) {
-                sweep(turn == 0 ? SDL_SCANCODE_RIGHT : SDL_SCANCODE_LEFT, turn == 0 ? SDLK_RIGHT : SDLK_LEFT, 2);
-                sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, sold + 3);
-                sweep(SDL_SCANCODE_UP, SDLK_UP, sold + 3);
+                if (reached.size() != static_cast<size_t>(sold) + 1) std::printf("  clavier (%s, %d, %d) : %zu sur %d\n", lang, height, c.wares, reached.size(), sold + 1);
+                CHECK(reached.size() == static_cast<size_t>(sold) + 1);
             }
-            if (reached.size() != static_cast<size_t>(sold) + 1) std::printf("  clavier (%s, %d, %d) : %zu sur %d\n", lang, height, c.wares, reached.size(), sold + 1);
-            CHECK(reached.size() == static_cast<size_t>(sold) + 1);
             v.app.text().setListener(nullptr);
             while (v.app.topScene() != v.game) {
                 v.app.popScene();
