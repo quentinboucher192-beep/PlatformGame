@@ -547,9 +547,10 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   contenait s'affiche. **Son ouverture** (`ui/screens/OutremondeCoffre.cpp`) est celle des cadeaux, avec le coffre
   lui-même : il tremble de plus en plus fort, la lumière de sa sorte (ambre, argent, cyan) filtre sous le couvercle,
   il s'ouvre dans une gerbe d'étoiles et ses objets en sortent un à un, chacun avec son nom et son nombre, puis
-  « Continuer ». Une touche, un clic ou Retour abrège l'attente, jamais le contenu. Ce n'est qu'un affichage : le
+  « Continuer ». Valider, Interagir (la touche qui a ouvert le coffre : E, Y à la manette), Retour ou un clic
+  abrègent l'attente, jamais le contenu, puis ferment l'écran. Le coffre de la salle, lui, passe aussitôt à « ouvert », sans son ni gerbe à lui : l'écran a les siens. Ce n'est qu'un affichage : le
   monde a déjà tout donné (`CoffreEntity::interact`, puis l'événement `om_butin` que la scène de jeu écoute) et attend
-  dessous ; les secousses suivent le réglage « Tremblements de l'écran ». Le monde en
+  dessous ; les secousses suivent le réglage « Tremblements de l'écran ». **Ouvrir un coffre met Nova à l'abri** : rien ne la blesse au pas de l'ouverture ni pendant les 2 secondes de jeu qui suivent (`kCoffreAbri`, `Player::setInvulnerable`), le temps de reprendre la main après l'écran ; un coffre resté fermé n'abrite pas. Le monde en
   pose 14, chacun avec sa clé ailleurs (par terre, ou dans un coffre d'une sorte plus simple).
 * **L'Épicerie de Lumen**, au Seuil : Interagir devant Lumen ouvre l'écran d'achat (le monde attend dessous).
   Une colonne tant que chaque article garde sa ligne entière (nom et effet) ; au-delà, deux colonnes dans un
@@ -1076,7 +1077,9 @@ trappe, les vend.
   tels quels et réécrits — 64 meubles, 16 clés, 16 Ko chacun au plus —, jamais montrés ni utilisés ; les meubles
   inconnus sont écrits **avant** les autres. Un meuble connu écrit sur les cases d'un autre n'est pas perdu : il va à
   la première place libre (du sol vers le haut) ; s'il n'y en a aucune, il est gardé de côté avec les inconnus, écrit
-  en dernier, et revient sur le terrain dès qu'une place se libère. Un second lit est gardé de côté de la même façon.
+  en dernier, et revient à la visite suivante (à la lecture de la sauvegarde), dès qu'une place est libre. Les
+  meubles dont les cases sont libres sont lus d'abord, les recouverts ensuite : un meuble déplacé ne prend jamais la
+  place d'un meuble bien écrit. Seules les 512 premières entrées de « meubles » sont lues. Un second lit est gardé de côté de la même façon.
 
 `./build/bin/cosmic_tests "outremonde base"` : la table des meubles et leurs images, les cases et la gravité, la
 sauvegarde (relue, ancienne, hostile), les ordres portés par les entrées (refusés loin du terrain), les coffres et le
@@ -1101,6 +1104,8 @@ La maquette validée est gardée telle quelle dans [media/outremonde_maquette.ht
 (source de la page, sans ses images) : c'est la référence des étapes 2 à 6 — les 54 objets (`IT`), les
 régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), les boss (`BB`), les boutiques
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
+
+**Le grand monde** (4 200 salles, 13 régions : mesures du niveau unique, chargement par région, carte, étapes) : [OUTREMONDE_GRAND_MONDE.md](OUTREMONDE_GRAND_MONDE.md)
 
 **Les types de salles** (catalogue validé par le joueur le 22 décembre 2026, avec ses choix par défaut) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
 décrit 47 types — chacun une chose à faire, pas un décor —, leurs cinq variantes (235 en tout, depuis que le joueur
