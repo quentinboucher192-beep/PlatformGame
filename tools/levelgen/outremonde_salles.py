@@ -230,6 +230,11 @@ class K:
             return random.Random("outremonde 2191 type " + " ".join(map(str, (R.id, *quoi)))).random()
         L, liv = self.L, self.age[R.id]
         choix = {n: [v for v, d in enumerate(t.depuis, 1) if 0 < d <= liv] for n, t in TYPES.items() if n in PREVUS[self.region(R.id)]}
+        force = {n.strip(): [int(v) for v in vs.split(",") if v.strip()] for n, _, vs in
+                 (e.partition(":") for e in os.environ.get("OM_FORCE", "").split(";") if e.strip())}
+        if force:  # essais seulement, OM_FORCE="type:1,2;autre" : le tirage ne connaît que ces types (et ces variantes)
+            choix = {n: [v for v in vs if not force.get(n) or v in force[n]] for n, vs in choix.items()
+                     if n in force or n == "halte" and R.id in self.balises}
         poids = {n: FREQUENCE[FICHES[n]["frequence"]] for n, vs in choix.items() if vs}
         if R.id in self.balises:
             noms = [n for n in poids if n == "halte"]
