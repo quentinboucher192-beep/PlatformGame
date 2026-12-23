@@ -81,7 +81,6 @@ void CoffreEntity::init(GameWorld& w) {
 
 void CoffreEntity::fixedUpdate(GameWorld&, float dt) {
     sprite_.anim.update(dt);
-    if (ouvert_ && sprite_.anim.current() == sorte_ + "_ouvre" && sprite_.anim.finished()) sprite_.anim.play(sorte_ + "_ouvert", true);
 }
 
 std::string sansCle(const std::string& sorte, const Partie* partie) {
@@ -129,9 +128,9 @@ void CoffreEntity::interact(GameWorld& w) {
     if (!p->ouvrir(w, sorte_)) return;
     ouvert_ = true;
     w.player().setInvulnerable(kCoffreAbri);  // never hurt while she opens it, nor as she comes back from its opening
-    sprite_.anim.play(sorte_ + "_ouvre", true);
-    w.playSound("sounds/collect_relic.wav", box.center(), 0.8f, 1.1f);
-    w.particles().emit("collect_relic", box.center(), 1.0f);
+    // Open at once, without the world's own sound or burst: its opening is shown over the world, which waits under it
+    // (ui/screens/OutremondeCoffre.cpp has the shaking, the burst and the sounds).
+    sprite_.anim.play(sorte_ + "_ouvert", true);
     std::string list;
     for (const Pile& pile : loot) {
         p->donner(w, pile.id, pile.n);
