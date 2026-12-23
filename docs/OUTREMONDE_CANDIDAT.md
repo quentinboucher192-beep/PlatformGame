@@ -27,7 +27,8 @@ changé : les preuves et les chiffres ci-dessous ne valent plus, et une autre gr
 | Preuves au solveur | faites (ci-dessous) | **aucune** |
 
 La 242 tient la demande « chaque type au moins deux fois », la 244 non. Forme commune : 23 × 13 cases, deux ailes et trois
-racines qui descendent ; image de la 244 : `docs/media/outremonde_candidat_240.png`.
+racines qui descendent ; images : `docs/media/outremonde_candidat_240.png` (la 244) et
+`docs/media/outremonde_candidat_242.png`.
 
 Mesures de la 244 : 14 840 objets (refus à 45 000), fichier 3,5 Mo, générateur 1,6 s, 48 balises, toute salle à 3 passages au
 plus d'une balise, aucun couloir sans embranchement de plus de 6 passages, 24 salles de combat, 14 cœurs, `origine` = [-6912, 0].
@@ -61,6 +62,13 @@ plus d'une balise, aucun couloir sans embranchement de plus de 6 passages, 24 sa
 
 Pas mesurés : le pas de simulation et le chargement de ce candidat (`COSMIC_OM_BANC`, `tests/test_outremonde_charge.cpp`), les
 mécanismes par zone, les tests du serveur.
+
+## L'essai du générateur
+
+`outremonde_essai.py`, après la fusion de la 2.198.0 : **2 échecs**, « types, livraison 2 » et « fins de salle » (il était à 0
+avant). Les deux attendent que le type d'essai `essai_coeur_cache` soit tiré ; il ne l'est plus depuis que des types ont rejoint
+le catalogue (l'essai imprime « 0 de ces nouveautés », et rien de livré n'y change ni ne s'y perd). À régler dans l'essai avant de
+figer : tirer ce type à coup sûr (`OM_FORCE`), sans retirer l'exigence.
 
 ## À savoir avant de figer
 
