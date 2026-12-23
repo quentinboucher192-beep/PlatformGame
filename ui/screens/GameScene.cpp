@@ -3152,10 +3152,12 @@ void GameScene::outremondeVifAvis() {
 void GameScene::outremondeKeysAvis() {
     // The wheel's key and button are its own in the Outremonde (PowerKeys: the command wins): a power the player had
     // set on one of them has none here — said at each arrival, with where to give it another.
-    if (!world_) return;
+    // Only a power she has found (the others have no key to speak of yet), and for the device being played.
+    if (!world_ || !omPartie_) return;
     const std::string form = actionLabel(Action::Form);
+    const bool pad = g_.app.input().lastDevice() == InputDevice::Gamepad;
     for (const ResolvedPowerKey& k : powerKeys_.powers) {
-        if (k.keyCommand != form && k.padCommand != form) continue;
+        if (!omPartie_->trouve(k.power) || (pad ? k.padCommand : k.keyCommand) != form) continue;
         const PowerDefinition* def = g_.content.power(k.power);
         world_->hint(std::format("{} : sa touche est celle de la roue des formes. Pause › Touches de ce niveau pour lui en donner une autre.",
                                  def ? def->name : k.power),

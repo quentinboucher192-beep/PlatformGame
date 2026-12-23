@@ -913,6 +913,7 @@ TEST_CASE("formes: the mouse's frames (FormesHud) — taken once the simulation 
     }());
     CHECK(p.formes().point == mini);
     hud.setHover(static_cast<int>(Forme::Nova));
+    hud.mouseMoved();  // (the mouse went there: its pointer counts again after the direction)
     steps(2, key);
     CHECK(p.formes().point == 0);
     step(keyUp);
@@ -1088,7 +1089,12 @@ TEST_CASE("formes: a direction held wins over the pointer left on a disc; the ke
     CHECK(p.formes().point == mini);
     steps(3, toForeuse);
     CHECK(p.formes().point == foreuse);
-    steps(2, key);  // the direction let go: the pointer's disc again
+    steps(2, key);  // the direction let go (a step before the key, say): the pointer left on Mini says nothing
+    CHECK(p.formes().point == foreuse);
+    steps(30, key);  // (the wheel's own grace over: nothing pointed — still not the pointer's disc)
+    CHECK(p.formes().point == 0);
+    hud.mouseMoved();  // … until the mouse moves again: its disc
+    steps(2, key);
     CHECK(p.formes().point == mini);
     // The pointer rests on the centre (Nova): Mini can still be taken with a direction.
     hud.setHover(static_cast<int>(Forme::Nova));
@@ -1508,6 +1514,7 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
                         // Each text fits its width (the name and the title on one line; the others wrapped to it).
                         ok = ok && g.ui.text().measure(FormesHud::nameOf(static_cast<Forme>(i), owned), FontFace::Bold, g.ui.s(l.nameFont)).x <= l.name.w + 0.5f;
                         ok = ok && g.ui.text().measure("FORMES DE NOVA", FontFace::Bold, g.ui.s(l.titleFont)).x <= l.title.w + 0.5f;
+                        ok = ok && g.ui.s(l.titleFont) >= 11.5f - 0.01f && g.ui.s(l.nameFont) >= 11.5f - 0.01f;  // (960×540: the title asks for more than its 20)
                         if (!ok) std::printf("  roue mal placée : %dx%d, forme %d, %s\n", static_cast<int>(size.x), static_cast<int>(size.y), i, owned ? "gagnée" : "à gagner");
                         CHECK(ok);
                     }
@@ -1924,16 +1931,25 @@ TEST_CASE("formes: in the game — Mini won during a visit: kept at once, told a
             CHECK(kept.formes.annonce == mini);
             // « VAINCU » on screen: the form's title waits for its end.
             bool beaten = false;
-            for (int i = 0; i < 90; ++i) {
+            for (int i = 0; i < 150; ++i) {
                 app.runFrames(1);
                 beaten = beaten || titleOn(*w, "VAINCU");
                 early = early || titleOn(*w, "Forme Mini");
             }
             CHECK(beaten);
             CHECK(!early);
+            CHECK(titleOn(*w, "VAINCU"));  // (still on: she falls in its last second)
             CHECK(game->formesHud().badge().w > 0.0f);  // (the badge is there at once)
-            // She falls before that end: the visit is made again, the title was never shown.
+            // She falls before that end — late enough for « VAINCU » to end during her fall, while the world is still
+            // being played: the title is not shown to a Nova who is falling, the visit is made again, and the save
+            // still has it to tell.
             p.kill(*w);
+            for (int i = 0; i < 2000 && app.topScene() == game; ++i) {
+                if (game->world()) early = early || titleOn(*game->world(), "Forme Mini");
+                app.runFrames(1);
+            }
+            CHECK(!early);
+            CHECK(Save::load().formes.annonce == mini);
         }
         game = next(game);
         CHECK(game != nullptr);
@@ -1960,7 +1976,7 @@ TEST_CASE("formes: in the game — Mini won during a visit: kept at once, told a
             CHECK(!two);
             CHECK(Save::load().formes.annonce == 0);
             CHECK(Save::load().formes.owned == mini);
-            app.runFrames(700);  // its title over
+            for (int i = 0; i < 1200 && titleOn(*w, "Forme Mini"); ++i) app.runFrames(1);  // its title over
             CHECK(!titleOn(*w, "Forme Mini"));
 
             // An enemy she met, now out of view below on the left (where the badge stands): its arrow is drawn, clear of
@@ -2055,15 +2071,23 @@ TEST_CASE("formes: in the game — Mini won during a visit: kept at once, told a
             if (!power.empty()) {
                 const SDL_Scancode form = g.settings.input.keys[static_cast<int>(Action::Form)].front();
                 g.powerKeyOverrides.setKey(outremonde::kLevelId, power, form);
-                std::unique_ptr<Scene> with = makeOutremonde(g);
-                CHECK(with != nullptr);
-                if (with) {
+                // … only of a power she has found (the save holds it): one still to find has no key to speak of.
+                for (const bool found : {false, true}) {
+                    if (found) {
+                        Save s = Save::load();
+                        s.powers.push_back(power);
+                        CHECK(s.write());
+                        app.runFrames(3);
+                    }
+                    std::unique_ptr<Scene> with = makeOutremonde(g);
+                    CHECK(with != nullptr);
+                    if (!with) continue;
                     GameScene* told = static_cast<GameScene*>(with.get());
                     app.pushScene(std::move(with));
                     app.runFrames(5);
                     CHECK(told->world() != nullptr);
                     if (told->world()) {
-                        CHECK(keysNotice(*told->world()));
+                        CHECK(keysNotice(*told->world()) == found);
                         const ResolvedPowerKey* k = told->powerKeys().find(power);
                         CHECK(k && k->key == SDL_SCANCODE_UNKNOWN && k->keyCommand == actionLabel(Action::Form));
                     }
