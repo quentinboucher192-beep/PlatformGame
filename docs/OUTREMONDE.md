@@ -12,11 +12,25 @@ Le portail de la carte des planètes s'ouvre avec **30 reliques secrètes** (`Pr
 On y entre à la souris (clic sur le portail) ou avec « onglet suivant » (E au clavier, RB à la manette).
 Un administrateur peut l'essayer sans les reliques (« essai administrateur »).
 
+**La première fois**, Bip propose **l'Antichambre**, le didacticiel d'entrée : six salles pour essayer les règles
+de l'Outremonde (les salles et la carte, les éclats et Lumen, un coffre et sa clé, le sac, les balises et les vies,
+une Marcotte, le Dash prêté), puis un mini film devant le Seuil. Sa sauvegarde vit en mémoire : rien de ce qui s'y
+passe n'est écrit dans `outremonde.json`. On peut le passer (« Aller au Seuil », ou « Passer le didacticiel » dans
+la pause) ; il n'est proposé qu'une fois (`Progression::outremondeTutorial` : `skipped` ou `finished`, gardé au plus
+avancé à la fusion des sauvegardes) et se refait depuis la pause de l'Outremonde, onglet « Partie », « Refaire le
+didacticiel ». Tout est décrit dans [OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md).
+Dans l'Antichambre, le compagnon n'a **pas de rôle** : c'est Bip qui accompagne Nova, rien n'attaque, ne pare, ne soigne
+ni ne prête de cases à sa place, sa ligne n'est pas dans la pause, et une friandise n'y est pas mangée. Pendant le film,
+rien de lui n'agit ni ne s'affiche.
+
 Pour le lancer directement (essais, captures) :
 
 ```bash
 SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --headless --user-dir /tmp/essai --outremonde --frames 240 --shot 230:/tmp/essai/salle.png
 ```
+
+`--outremonde-didacticiel` lance l'Antichambre de la même façon (avec `--pause` ou `--pause-after N` pour sa pause).
+`--outremonde-film [secondes]` montre son film par-dessus le menu, à l'instant demandé.
 
 ## Ce que contient le monde
 
@@ -52,6 +66,10 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 * La **carte** de la pause ne montre que ce qui a déjà été vu, et les salles des régions dont la Carte de région
   a été lue ; une salle cachée reste invisible tant qu'on n'y est pas entré (la caméra reste dans la salle où se
   trouve Nova ; marquer une salle ne découvre plus la bande de sa voisine de droite ni de celle du dessous).
+  Les salles connues seulement par une carte sont **plus pâles** (un voile, `kMapKnownVeil`) et ont leur ligne dans
+  la légende (« Vue sur une carte ») : `ExploredMap::seen` vaut 1 pour ce que Nova a vu, 2 pour ce qu'une carte
+  montre (`markKnown`, qui ne touche pas au vu ; `mark` prend la case dès qu'elle y passe). La sauvegarde ne garde
+  que le vu (`seenOnly`) : les salles des cartes sont redites à chaque visite depuis la clé `cartes`.
 
 ## Comment c'est fait
 
@@ -184,6 +202,9 @@ pouvoir, balise) et en quittant :
   `"reussie": {"source": "<objet>", "trigger": "<événement>", "objets": {"<objet>": null | {propriétés}}}`. Quand `source` émet
   `trigger`, la salle entre dans `reussies` et le fichier est écrit aussitôt (`GameScene::outremondeEvent`). À la visite
   suivante, `apply` retire les objets à `null` et pose les propriétés des autres ; un nom inconnu est ignoré.
+* `vues` : les **créatures rencontrées** (onglet « Bestiaire » de la pause), par l'identifiant de leur définition.
+  Absente d'une sauvegarde plus ancienne, elle vaut une liste vide : tout est en ombre, sauf les gardiens battus
+  (lus dans `taken`) ; `version` reste 1. Écrite à la première rencontre seulement.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
 * Un fichier qui n'est plus une sauvegarde (coupé, vide) est mis de côté sous le nom `outremonde.json.corrupt`,
   jamais écrasé ; Nova repart alors du Seuil.
@@ -269,6 +290,22 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   attaque le cœur gonfle et blanchit (la crête se dresse aussi, sauf avant le saut de la gardienne, où elle se
   couche) ; à la mort le cœur s'éteint.
 * La gardienne ne s'appelle pas « la Mère-Racine » : c'est le surnom de Mycélia, gardienne d'une planète.
+
+### L'onglet « Bestiaire » de la pause
+
+Dans la pause de l'Outremonde, juste avant « Réglages » : région par région, les créatures **rencontrées** en couleur
+(dessin animé, nom) et les autres en **ombre noire** sur un halo de la couleur de la région, sans nom ; le gardien
+dans une bande large à bord doré. À droite, la fiche de la case visée : description, points de vie, attaques — rien
+de cela pour une ombre. Un gardien rencontré porte « Pas encore vaincu. », battu « Vaincu » et un trophée. Les
+créatures rencontrées depuis la dernière ouverture passent de l'ombre à la couleur sous les yeux du joueur.
+Détail de l'écran, des données et des tests : [OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md).
+
+* **Rencontrer** : la créature est éveillée, à l'écran, dans la salle où est Nova (`GameScene::noteCreaturesMet`) ;
+  un gardien endormi dans son antre ne compte pas. C'est un constat d'affichage : ni ordre, ni simulation.
+* **La liste** sort des définitions (`outremonde::bestiaire`) : les créatures du jeu dont le champ `outremonde`
+  nomme une région du monde construit. Rien n'est à faire pour une région nouvelle : le test « outremonde bestiaire
+  3 » refuse une créature listée que le monde ne pose ni n'invoque nulle part (son ombre ne se lèverait jamais).
+* Hors de l'Outremonde, ou dans un monde sans créature (liste vide), l'onglet n'existe pas.
 
 ### Les Conduits (2.193)
 
@@ -388,6 +425,10 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   contenait s'affiche. Le monde en
   pose 14, chacun avec sa clé ailleurs (par terre, ou dans un coffre d'une sorte plus simple).
 * **L'Épicerie de Lumen**, au Seuil : Interagir devant Lumen ouvre l'écran d'achat (le monde attend dessous).
+  Une colonne tant que chaque article garde sa ligne entière (nom et effet) ; au-delà, deux colonnes dans un
+  panneau plus large ; et si deux colonnes ne suffisent pas, des lignes d'une seule ligne (le nom). L'Épicerie tient
+  en une colonne ; le test remplit la boutique (16 puis 24 articles) pour mesurer les deux autres dispositions, en
+  français et en anglais, à 960 × 540 et 1280 × 720.
 * **En haut de l'écran** : les vies, la barre vers la prochaine vie (« 37/100 »), la bourse, l'objet rapide. Le
   bloc reste entier à l'écran, où que le joueur l'ait placé dans l'éditeur de HUD.
 
@@ -409,8 +450,8 @@ marchent pas encore.
 | oui | Fiole de soin, Grande fiole, Étoile de vie, Bombe, Fiole de givre | Épicerie, coffres |
 | oui | Pierre de retour | Épicerie, coffres de cristal |
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
-| oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) |
-| oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
+| oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) ; si la clé est dans le sac tombé, il dit cela et nomme la région du sac (`Partie::regionDe`) |
+| oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (75 : quatre poches coûtent moins de la moitié des éclats du monde, un test le vérifie) |
 | oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, sur un sol qui bouge (plateforme mobile, ennemi gelé) et là où seule une forme tient — fissure, tuyau, fil : Nova y reviendrait sous sa propre forme, dans la roche) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
@@ -890,8 +931,8 @@ que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles 
 **Les pouvoirs à choisir** (construits, 2.194.0) : [OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs trouvés un par un
 et changeables depuis la pause, onglet « Pouvoirs ».
 
-**Deux conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
-[OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres (créatures et gardiens rencontrés ou non) ;
+**Deux demandes du joueur construites en 2.195.0**, chacune avec sa page :
+[OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres, onglet « Bestiaire » de la pause (créatures et gardiens rencontrés ou non) ;
 [OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md) — l'Antichambre, didacticiel d'entrée, et son mini film.
 
 ### Travailler à plusieurs sur les étapes

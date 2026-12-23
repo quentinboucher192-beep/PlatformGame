@@ -89,7 +89,7 @@ L = Level("outremonde", "L'Outremonde", W, H)
 d = L.data
 L.planet("sylvanox")
 d["description"] = ("Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. "
-                    "Le but : visiter le plus de choses possible. Rien de ce qui est trouvé ne se perd.")
+                    "Le but : visiter le plus de choses possible.")
 d["difficulty"] = 3
 d["bossMusic"] = "music/mycelia_boss.ogg"
 d["ambientLight"] = "#8a90b8"
@@ -786,8 +786,8 @@ def room_seuil(R):
     x = min((v for v in range(R.X0 + 10, R.x1 - 30) if R.free(v, R.F - 8, v + 24, R.F)), key=lambda v: abs(v + 12 - cx))
     L.start(x + 6, R.F)
     L.checkpoint(x + 12, R.F, "Balise du Seuil")
-    L.sign(x + 18, R.F, "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; "
-                        "rien de ce que tu trouves ne se perd.")
+    L.sign(x + 18, R.F, "L'Outremonde : chaque salle visitée compte, et la carte (pause) garde tout ce que tu as vu. "
+                        "Les balises gardent ton chemin.")
     L.sign(x + 1, R.F, "Les Racines suspendues commencent ici. Les murs de cristal cèdent au Dash, caché dans un sanctuaire.")
     L.sign(x - 4, R.F, "Bas + Saut pour descendre d'une plateforme traversable.")
     R.take(x - 6, R.F - 9, x + 26, R.F)

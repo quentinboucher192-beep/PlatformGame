@@ -59,8 +59,10 @@ def bac(nom, source=WT):
     return d
 
 
-def lancer(d, *options):
-    r = subprocess.run([sys.executable, d + "/tools/levelgen/outremonde.py", *options], capture_output=True, text=True)
+def lancer(d, *options, force=None):
+    """`force` : les seuls types du tirage (OM_FORCE du générateur), pour un cas qui ne doit pas dépendre des vrais types inscrits."""
+    env = {**os.environ, "OM_FORCE": force} if force else {k: v for k, v in os.environ.items() if k != "OM_FORCE"}
+    r = subprocess.run([sys.executable, d + "/tools/levelgen/outremonde.py", *options], capture_output=True, text=True, env=env)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -292,17 +294,22 @@ possibles = serie("Une salle de plus (livraison 1)", "1_", WT, g0, ref_om, ref_n
 GROUPES = {(12, 3): "a", (12, 4): "a", (10, 1): "b", (11, 1): "b", (1, -1): "c", (2, -1): "c", (1, 0): "c", (2, 0): "c"}
 
 
-def type_d_essai(d, nom, depuis, corps, forme=None):
+def type_d_essai(d, nom, depuis, corps, forme=None, comme="mur_qui_ment", premiere=1):
+    """Un type pour l'essai seul, sous un nom que personne n'écrira (« essai_… ») : il emprunte la fiche du type `comme` et
+    se déclare prévu partout, dans le bac seulement ; `premiere` : sa variante la plus simple (règle 9)."""
+    assert nom.startswith("essai_"), nom
     p = d + "/tools/levelgen/outremonde_salles.py"
-    ecrire(p, lire(p) + "\n\n@type_de_salle(depuis=%r, tension=1, forme=%r)\ndef %s(K, R, v):\n    %s\n" % (depuis, forme, nom, corps.replace("\n", "\n    ")))
+    ecrire(p, lire(p) + "\n\nFICHES[%r] = dict(FICHES[%r], id=%r)\nPREMIERE[%r] = %d\nfor _p in PREVUS.values():\n    _p.add(%r)\n\n\n"
+           "@type_de_salle(depuis=%r, tension=1, forme=%r)\ndef %s(K, R, v):\n    %s\n"
+           % (nom, comme, nom, nom, premiere, nom, depuis, forme, nom, corps.replace("\n", "\n    ")))
 
 
 ECLAT = "K.L.shard(R.X0 + 30.5, R.F - 10.5)\nK.fiche(R, recompense='eclats')\n"
 PASSAGES = "for p in K.passages(R):\n    K.preuve(R, 'depuis ' + p, p, (30, 20))\n"
 print("\n== %d salles et 3 groupes d'un coup (livraison 1), livrés, puis une salle de plus (livraison 2)" % len(set(possibles) - set(GROUPES)))
 d1 = bac("livraison1")
-type_d_essai(d1, "grand_puits", (0, 1), "assert R.cases[1] >= 2\n" + ECLAT + PASSAGES, "haute")
-type_d_essai(d1, "voyage_suspendu", (1,), "assert R.cases[0] >= 2\nK.L.shard(R.x1 - 30.5, R.F - 10.5)\nK.fiche(R, recompense='eclats')\n" + PASSAGES, "large")
+type_d_essai(d1, "essai_puits", (0, 1), "assert R.cases[1] >= 2\n" + ECLAT + PASSAGES, "haute", comme="grand_puits", premiere=2)
+type_d_essai(d1, "essai_voyage", (1,), "assert R.cases[0] >= 2\nK.L.shard(R.x1 - 30.5, R.F - 10.5)\nK.fiche(R, recompense='eclats')\n" + PASSAGES, "large", comme="voyage_suspendu")
 g1 = avec(g0, {**dict.fromkeys(possibles, "R"), **GROUPES})
 poser_grille(d1, g1, livree=True)
 code, s = lancer(d1, "--freeze")
@@ -424,8 +431,8 @@ t2 = t.replace("@type_de_salle(depuis=(1,), tension=2)\ndef porte_qui", "@type_d
 assert t2 != t
 ecrire(p, t2)  # ses cinq variantes et un type de plus, pour la livraison 2
 # Son cœur caché est montré par la fin de la salle : la fin le nomme, et il change de nom comme tout ce qui est gardé.
-type_d_essai(d, "butin_piege", (2,), "c, t = K.L.heart(R.X0 + 30.5, R.F - 10.5), K.L.trigger(R.X0 + 20, R.F - 3, R.X0 + 23, R.F)\nK.objet(c)['props']['hidden'] = True\n"
-             "K.L.event(t, 'enter', [{'type': 'spawn', 'target': c}])\nK.reussie(R, t, 'enter', changer={c: {'hidden': False}})\nK.fiche(R, recompense='coeur')")
+type_d_essai(d, "essai_coeur_cache", (2,), "c, t = K.L.heart(R.X0 + 30.5, R.F - 10.5), K.L.trigger(R.X0 + 20, R.F - 3, R.X0 + 23, R.F)\nK.objet(c)['props']['hidden'] = True\n"
+             "K.L.event(t, 'enter', [{'type': 'spawn', 'target': c}])\nK.reussie(R, t, 'enter', changer={c: {'hidden': False}})\nK.fiche(R, recompense='coeur')", comme="butin_piege")
 autour = [c for c in voisines(g1) if nom(g1, c) not in RESERVEES]
 while True:
     poser_grille(d, avec(g1, autour))
@@ -439,10 +446,10 @@ m = monde(d)
 nouvelles = {r["id"]: r for r in m["metadata"]["outremonde"]["rooms"] if "type" in r and r["id"] not in ref_types}
 gelees = [r["id"] for r in m["metadata"]["outremonde"]["rooms"] if r["id"] not in nouvelles and "type" in r]
 perdus, changes, _, dessus, _ = juger(d, om(monde(d1)), gele(d1), ref_types, monde(d1))
-neuves = [r for r, f in nouvelles.items() if (f["type"], f["variante"]) in (("butin_piege", 1), *(("porte_qui_se_referme", v) for v in (2, 3, 4, 5)))]
+neuves = [r for r, f in nouvelles.items() if (f["type"], f["variante"]) in (("essai_coeur_cache", 1), *(("porte_qui_se_referme", v) for v in (2, 3, 4, 5)))]
 print("%d salles de plus (livraison 2), avec un type et quatre variantes de plus : %d typées, dont %d de ces nouveautés (%s) ; livraison 1 : %d salles typées, changées %s, perdus %d" % (
     len(autour), len(nouvelles), len(neuves), ", ".join("%s %d" % (nouvelles[r]["type"], nouvelles[r]["variante"]) for r in neuves), len(gelees), changes, len(perdus)))
-if perdus or changes or dessus or sorted(gelees) != sorted(ref_types) or {nouvelles[r]["type"] for r in neuves} != {"butin_piege", "porte_qui_se_referme"}:
+if perdus or changes or dessus or sorted(gelees) != sorted(ref_types) or {nouvelles[r]["type"] for r in neuves} != {"essai_coeur_cache", "porte_qui_se_referme"}:
     echecs.append("types, livraison 2")
 connus = {o["id"] for o in m["objects"]}
 fins = [i for r in nouvelles.values() if "reussie" in r for i in [r["reussie"]["source"], *r["reussie"]["objets"]]]
@@ -465,11 +472,11 @@ K.calme(R, R.X0, R.Y0, R.x1, R.F)
 random.random()
 raise K.Impossible("essai")"""
 d = bac("types_impossible", d1)
-type_d_essai(d, "mur_qui_ment", (1,), SALIT)
+type_d_essai(d, "essai_faute", (1,), SALIT)
 code, s = lancer(d)
 pareil = not code and lire(d + "/data/outremonde/outremonde.json") == lire(d1 + "/data/outremonde/outremonde.json")
-print("un type qui écrit puis renonce : essayé %s, monde identique à l'octet : %s" % ("mur_qui_ment, écarté : essai" in s, pareil))
-if not pareil or "mur_qui_ment, écarté : essai" not in s:
+print("un type qui écrit puis renonce : essayé %s, monde identique à l'octet : %s" % ("essai_faute, écarté : essai" in s, pareil))
+if not pareil or "essai_faute, écarté : essai" not in s:
     echecs.append("type impossible")
 
 NICHE = ECLAT + "xd, x0, x1, s = K.alcove(R)\nporte = K.L.door(xd, R.F - 8, 8)\n"
@@ -487,18 +494,18 @@ for quoi, corps, dit in (
         ("fin mal liée", NICHE + "l = K.L.lever(xd + 5 * s, R.F, porte)\nK.reussie(R, porte, 'open', changer={porte: {'open': True}, l: {'used': True, 'oneShot': False}})", "la fin attend")):
     d = bac("faute_" + re.sub(r"\W", "_", quoi))
     poser_grille(d, g1)  # la livraison 1 avant qu'elle ne soit livrée : on y écrit encore des types
-    type_d_essai(d, "mur_qui_ment", (1,), corps)
-    code, s = lancer(d)
+    type_d_essai(d, "essai_faute", (1,), corps)
+    code, s = lancer(d, force="essai_faute;halte")  # lui seul : la faute ne dépend pas des vrais types
     ecrit = os.path.exists(d + "/data/outremonde/outremonde.json")
     print("%s : code %d, écrit %s : %s" % (quoi, code, ecrit, next((l.strip() for l in s.splitlines() if dit in l), s.strip()[-300:])))
     if not code or ecrit or dit not in s:
         echecs.append(quoi)
 
 # Le registre : une à cinq variantes, la plus simple écrite d'abord (règle 9 du catalogue).
-for quoi, nom_, depuis, bon in (("une", "mur_qui_ment", (1,), True), ("cinq", "mur_qui_ment", (1, 1, 2, 2, 3), True), ("la 5 seule", "pas_un_bruit", (0, 0, 0, 0, 1), True),
-                                ("six", "mur_qui_ment", (1,) * 6, False), ("aucune", "mur_qui_ment", (0,), False), ("sans la plus simple", "sol_interdit", (1, 1), False)):
+for quoi, nom_, depuis, premiere_, bon in (("une", "essai_faute", (1,), 1, True), ("cinq", "essai_faute", (1, 1, 2, 2, 3), 1, True), ("la 5 seule", "essai_muet", (0, 0, 0, 0, 1), 5, True),
+                                ("six", "essai_faute", (1,) * 6, 1, False), ("aucune", "essai_faute", (0,), 1, False), ("sans la plus simple", "essai_sol", (1, 1), 4, False)):
     d = bac("registre_" + quoi.replace(" ", "_"))
-    type_d_essai(d, nom_, depuis, "pass")
+    type_d_essai(d, nom_, depuis, "pass", premiere=premiere_)
     code, s = lancer(d)
     print("registre, variantes écrites : %s, %s %s : %s" % (quoi, nom_, depuis, "accepté" if not code else "refusé, " + s.strip().splitlines()[-1]))
     if bool(code) == bon or code and nom_ not in s.splitlines()[-1]:
@@ -529,7 +536,7 @@ for c, taille in (((12, 3), (1, 2)), ((10, 1), (2, 1)), ((1, -1), (2, 2))):
         s["id"], s.get("type", "sans type"), s["rect"][2] // T, s["rect"][3] // T, len(colonnes), len(lignes), camera))
     if s["rect"][2:] != [taille[0] * CW * T, taille[1] * CH * T] or not colonnes or not lignes or not camera:
         echecs.append("groupe " + s["id"])
-if not {"grand_puits", "voyage_suspendu"} & {trouve(d1, nom(g0, c))[1].get("type") for c in ((12, 3), (10, 1), (1, -1))}:
+if not {"essai_puits", "essai_voyage"} & {trouve(d1, nom(g0, c))[1].get("type") for c in ((12, 3), (10, 1), (1, -1))}:
     echecs.append("aucun groupe typé")
 # Un groupe livré, une porte à l'est de sa case du bas, puis une salle qui ne touche que celle du haut : une porte à
 # mi-hauteur, un appui devant, et la porte d'avant change de numéro (E0 devient E1), dans les preuves aussi.

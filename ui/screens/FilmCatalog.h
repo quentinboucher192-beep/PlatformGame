@@ -21,9 +21,9 @@ class UIContext;
 struct FilmEntry {
     std::string id;      // « story:<boss> », « asterion_film », « asterion_victoire », « asterion_balancier », « asterion_tour »,
                          // « horloger_innomme_revelation », « …_apparition », « …_victoire », « …_generique » (2.134), « trailer », « tutorial »,
-                         // « entree_<gigaboss> » (titan 20 / Horloger 4: an arena's entry film)
+                         // « entree_<gigaboss> » (titan 20 / Horloger 4: an arena's entry film), « outremonde_seuil » (the Otherworld's)
     std::string title;   // French (translated when drawn)
-    std::string kind;    // « Histoire de giga-boss », « Film d'Asterion », « Film de l'Horloger », « Film d'arène », « Bande-annonce », « Didacticiel »
+    std::string kind;    // « Histoire de giga-boss », « Film d'Asterion », « Film de l'Horloger », « Film d'arène », « Film de l'Outremonde », « Bande-annonce », « Didacticiel »
     std::string where;   // where the players see it
     float seconds = 0.0f;   // its length (the tutorial: 0, it is played)
     std::string thumb;      // its thumbnail (assets/…); empty: Bip, drawn (the tutorial)

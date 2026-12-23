@@ -177,6 +177,7 @@
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/HorlogerDome.h"
 #include "ui/screens/HorlogerFilm.h"
+#include "ui/screens/OutremondeFilm.h"
 #include "game/raid/Horloger.h"
 #include "game/raid/RaidBranch.h"
 #include "ui/screens/CosmeticFx.h"
@@ -952,7 +953,14 @@ int main(int argc, char** argv) {
         app.pushScene(makeGameScene(game, level, opt));
     } else if (has("--tutorial") || has("--tutorial-welcome")) {
         // 2.64: the tutorial of the first launch at once, or its welcome (checks, captures).
-        std::unique_ptr<Scene> run = has("--tutorial") ? makeTutorialRun(game) : makeTutorialWelcome(game);
+        std::unique_ptr<Scene> run = has("--tutorial") ? makeTutorialRun(game) : makeTutorialWelcome(game, has("--outremonde-didacticiel"));  // with it: the Otherworld's welcome
+        app.pushScene(run ? std::move(run) : makeMainMenu(game));
+    } else if (has("--outremonde-didacticiel")) {
+        // L'Antichambre at once, the Outremonde's entrance tutorial (checks, captures): nothing of it is saved.
+        PlayOptions opt;
+        opt.openPause = has("--pause") || has("--pause-after");
+        opt.pauseAfter = static_cast<float>(std::atof(value("--pause-after").c_str()));
+        std::unique_ptr<Scene> run = makeOutremondeEssai(game, opt);
         app.pushScene(run ? std::move(run) : makeMainMenu(game));
     } else if (has("--outremonde")) {
         // 2.191: L'Outremonde at once, from its save (checks, captures).
@@ -1081,6 +1089,15 @@ int main(int argc, char** argv) {
                                                  at.empty() ? -1.0f : std::max(0.0f, static_cast<float>(std::atof(at.c_str())))))
             app.pushScene(std::move(film));
         else Log::error("Film de transition illisible");
+    } else if (has("--outremonde-film")) {
+        // --outremonde-film [<seconds>] (screenshots): the Otherworld's film (ui/screens/OutremondeFilm) over the main menu.
+        const std::string at = value("--outremonde-film");
+        app.pushScene(makeMainMenu(game));
+        FilmPlay play;
+        play.startAt = at.empty() ? -1.0f : std::max(0.0f, static_cast<float>(std::atof(at.c_str())));
+        auto film = outremondefilm::film();
+        if (auto s = film ? makeFilmPlay(game, film, std::move(play)) : nullptr) app.pushScene(std::move(s));
+        else Log::error("Film de l'Outremonde illisible");
     } else if (std::string hf = value("--horloger-film"); !hf.empty()) {
         // 2.134, --horloger-film <revelation|apparition|victoire|generique>[:<seconds>] (screenshots): a film of raid 2's end
         // (ui/screens/HorlogerFilm) over the main menu.

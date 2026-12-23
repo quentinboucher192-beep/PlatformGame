@@ -3,7 +3,7 @@
  "formatVersion": 1,
  "id": "outremonde",
  "name": "L'Outremonde",
- "description": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible. Rien de ce qui est trouvé ne se perd.",
+ "description": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible.",
  "planet": "sylvanox",
  "author": "Cosmic Studio",
  "version": "1.0",
@@ -3311,7 +3311,7 @@
     24.0
    ],
    "props": {
-    "text": "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; rien de ce que tu trouves ne se perd.",
+    "text": "L'Outremonde : chaque salle visitée compte, et la carte (pause) garde tout ce que tu as vu. Les balises gardent ton chemin.",
     "auto": true
    }
   },

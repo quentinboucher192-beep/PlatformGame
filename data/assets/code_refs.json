@@ -199,6 +199,9 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
   },
+  "animations/marcotte.json": {
+   "ui/screens/TutorialScenes.cpp": 1
+  },
   "animations/mycelia.json": {
    "ui/screens/TutorialScenes.cpp": 1
   },
@@ -235,7 +238,8 @@
    "game/outremonde/ObjetsMonde.cpp": 1
   },
   "animations/outremonde_coffre.json": {
-   "game/outremonde/ObjetsMonde.cpp": 1
+   "game/outremonde/ObjetsMonde.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_compagnons.json": {
    "ui/screens/OutremondeCompagnons.cpp": 1
@@ -244,13 +248,15 @@
    "game/outremonde/ObjetsMonde.cpp": 1
   },
   "animations/outremonde_epicerie.json": {
-   "game/outremonde/ObjetsMonde.cpp": 1
+   "game/outremonde/ObjetsMonde.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_meubles.json": {
    "game/outremonde/BaseMonde.h": 1
   },
   "animations/outremonde_objets.json": {
-   "game/outremonde/ObjetsMonde.cpp": 1
+   "game/outremonde/ObjetsMonde.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 3
   },
   "animations/outremonde_projectiles.json": {
    "game/gameplay/Projectile.h": 1
@@ -913,7 +919,8 @@
   },
   "sounds/story_glow.wav": {
    "game/gameplay/entities/ClockworkNature.cpp": 1,
-   "game/outremonde/Compagnons.cpp": 1
+   "game/outremonde/Compagnons.cpp": 1,
+   "ui/screens/OutremondeScreens.cpp": 1
   },
   "sounds/story_gong.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 1,
@@ -1016,7 +1023,7 @@
    "ui/screens/OutremondeBase.cpp": 6,
    "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 1,
-   "ui/screens/TutorialScenes.cpp": 2,
+   "ui/screens/TutorialScenes.cpp": 3,
    "ui/screens/YearReviewScene.cpp": 1,
    "ui/widgets/CosmicFrame.cpp": 1,
    "ui/widgets/UIContext.cpp": 1
@@ -1053,12 +1060,12 @@
    "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 1,
    "ui/screens/SettingsScene.cpp": 3,
-   "ui/screens/TutorialScenes.cpp": 4,
+   "ui/screens/TutorialScenes.cpp": 6,
    "ui/widgets/UIContext.cpp": 1
   },
   "sounds/ui_error.wav": {
    "editors/enemy_editor/EnemyEditorScene.cpp": 1,
-   "editors/level_editor/LevelEditorScene.cpp": 1,
+   "editors/level_editor/LevelEditorScene.cpp": 2,
    "game/outremonde/Formes.cpp": 2,
    "ui/screens/AchievementsScene.cpp": 2,
    "ui/screens/BossStatsScene.cpp": 2,
@@ -1069,6 +1076,7 @@
    "ui/screens/DownloadedReplaysUi.cpp": 1,
    "ui/screens/GhostSetupScene.cpp": 1,
    "ui/screens/GiftsScene.cpp": 1,
+   "ui/screens/PauseScene.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 4
   },
   "sounds/ui_move.wav": {
@@ -1081,7 +1089,7 @@
    "ui/screens/OnlineRankingScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 1,
    "ui/screens/OutremondePouvoirs.cpp": 1,
-   "ui/screens/OutremondeScreens.cpp": 2,
+   "ui/screens/OutremondeScreens.cpp": 3,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 2,
@@ -1506,6 +1514,9 @@
   "ui/films/horloger_innomme_victoire.png": {
    "ui/screens/FilmCatalog.cpp": 1
   },
+  "ui/films/outremonde_seuil.png": {
+   "ui/screens/FilmCatalog.cpp": 1
+  },
   "ui/films/trailer.png": {
    "ui/screens/FilmCatalog.cpp": 1
   },
@@ -1577,6 +1588,9 @@
   },
   "ui/menu_icons.png": {
    "ui/widgets/CosmicStyle.cpp": 1
+  },
+  "ui/outremonde_bestiaire.png": {
+   "ui/screens/OutremondeScreens.h": 1
   },
   "ui/outremonde_hud.png": {
    "ui/screens/OutremondeHud.h": 1

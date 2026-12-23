@@ -576,6 +576,19 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
             }
     }
 
+    // The Otherworld's film (data/outremonde/film_seuil.json, ui/screens/OutremondeFilm; docs/OUTREMONDE_ANTICHAMBRE.md § 4):
+    // its scenes' files, its sounds, its music (its thumbnail is named by ui/screens/FilmCatalog).
+    if (auto film = story::loadFilm(dataDir / "outremonde" / "film_seuil.json", nullptr)) {
+        uses.add(film->music, AssetUseKind::Story, "outremonde", "L'Outremonde", false);
+        for (const StoryShot& shot : film->shots)
+            if (shot.stage) {
+                for (const StoryElement& el : shot.stage->elements)
+                    if (el.kind == StoryElementKind::Layer || el.kind == StoryElementKind::Sprite)
+                        uses.add(el.source, AssetUseKind::Story, "outremonde", "L'Outremonde", false);
+                for (const StorySfx& fx : shot.stage->sounds) uses.add(fx.sound, AssetUseKind::Story, "outremonde", "L'Outremonde", false);
+            }
+    }
+
     // 2.83: the raid catalogue (data/raids, game/raid/RaidCatalog): each raid's icon and poster (ADMINISTRATION › Raids).
     for (const raid::CatalogEntry& e : raid::loadCatalog(dataDir / "raids"))
         for (const raid::CatalogArt* a : {&e.icon, &e.poster})
@@ -793,6 +806,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
             const size_t us = boss.rfind('_');
             if (us != std::string::npos && us + 1 < boss.size() && std::isdigit(static_cast<unsigned char>(boss[us + 1]))) boss.resize(us);
             if (const size_t sub = p.find('/', 8); sub != std::string::npos) boss = p.substr(8, sub - 8);
+            if (boss == "outremonde") return {{"stories", "Histoires", 7}, {"stories/outremonde", "L'Outremonde", 0}};  // its film's drawings
             auto d = natives.find(boss);
             return {{"stories", "Histoires", 7}, {"stories/" + boss, d != natives.end() ? d->second->name : boss, 0}};
         }
