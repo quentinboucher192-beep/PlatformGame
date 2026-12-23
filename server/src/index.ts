@@ -728,12 +728,16 @@ function match(method: string, path: string): { route: Route; params: Record<str
     for (const r of routes) {
         const m = r.pattern.exec(path);
         if (!m) continue;
+        const params: Record<string, string> = {};
+        try {
+            r.keys.forEach((k, i) => {
+                params[k] = decodeURIComponent(m[i + 1] ?? "");
+            });
+        } catch {
+            continue; // a malformed escape (« % ») names nothing: not found, never a crash
+        }
         pathMatched = true;
         if (r.method !== method && !(method === "HEAD" && r.method === "GET")) continue;
-        const params: Record<string, string> = {};
-        r.keys.forEach((k, i) => {
-            params[k] = decodeURIComponent(m[i + 1] ?? "");
-        });
         return { route: r, params };
     }
     return pathMatched ? "method" : null;

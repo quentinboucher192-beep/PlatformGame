@@ -14,15 +14,18 @@ export const CHEST_KINDS = { bois: N_("Coffre en bois"), fer: N_("Coffre en fer"
 /** Text folded for a search: lower case, without accents (dom.js fold, without the DOM). */
 export const omFold = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
 
-/** The address of a thing of the wiki. A room: in the full view of its region. */
-export function omHref(type, id, region = "") {
+/** What has an encyclopedia page of its own (« fiche »): #/wiki/outremonde/fiche/<type>/<id>. A guardian is a creature. */
+export const FICHE_TYPES = ["creature", "objet", "boutique", "pouvoir", "forme", "region", "salle"];
+
+/** The address of a thing of the wiki: its own page; an armour or a companion: its line of the forms' page. */
+export function omHref(type, id) {
     const e = encodeURIComponent;
-    if (type === "salle") return `#/wiki/outremonde/tout/${e(region)}?salle=${e(id)}`;
-    if (type === "region") return `#/wiki/outremonde/tout/${e(id)}`;
-    // The forms' page holds the armours and the companions too: their lines say which they are.
-    const line = type === "armure" || type === "compagnon" ? `${type}-${id}` : id;
-    return `#/wiki/outremonde/${OM_SECTIONS[type] ?? ""}?voir=${e(line)}`;
+    if (type === "armure" || type === "compagnon") return `#/wiki/outremonde/formes?voir=${e(`${type}-${id}`)}`;
+    return `#/wiki/outremonde/fiche/${type === "gardien" ? "creature" : type}/${e(id)}`;
 }
+/** A room in « Tout afficher » (the whole region written in the page), a line of a list. */
+export const omEverythingHref = (room) => `#/wiki/outremonde/tout/${encodeURIComponent(room.region)}?salle=${encodeURIComponent(room.id)}`;
+export const omMapHref = (room) => `#/wiki/outremonde/carte?salle=${encodeURIComponent(room.id)}`;
 
 /** Maps of the catalogue by id. `rooms`: the rooms of the regions loaded. */
 export function omMaps(index, rooms = []) {
@@ -35,9 +38,16 @@ export function omMaps(index, rooms = []) {
 
 /** True when an address of the wiki leads to something the catalogue holds. */
 export function omResolve(href, maps) {
-    const m = /^#\/wiki\/outremonde(?:\/([^/?]+))?(?:\/([^/?]+))?(?:\?(.*))?$/.exec(href);
+    const m = /^#\/wiki\/outremonde(?:\/([^/?]+))?(?:\/([^/?]+))?(?:\/([^/?]+))?(?:\?(.*))?$/.exec(href);
     if (!m) return false;
-    const [, section = "", arg = "", qs = ""] = m;
+    const [, section = "", arg = "", arg2 = "", qs = ""] = m;
+    if (section === "fiche") {
+        const what = decodeURIComponent(arg2);
+        // A page for everything the catalogue holds — a region not open yet has one too (its bestiary is in the game).
+        return FICHE_TYPES.includes(arg) && !!what && maps[arg].has(what);
+    }
+    if (arg2) return false;
+    if (section === "debloquer") return !arg;
     const params = new URLSearchParams(qs);
     const id = decodeURIComponent(arg);
     if (section === "") return true;
@@ -136,6 +146,63 @@ export function omSearch(index, rooms, query, tr = (s) => s) {
             ...r.mechanics.map((m) => both(m, "name")),
         ].join(" ");
         if (hitAs("salle", text)) out.push({ type: "salle", id: r.id, region: r.region, rooms: [r.id] });
+    }
+    return out;
+}
+
+// ------------------------------------------------------------------ the pages (« fiches »)
+
+/**
+ * The box at the foot of a page: everything of the same sort, in groups — the creatures by region (guardians apart),
+ * the objects by category, the rooms of the same region. Each group: {title, title_en, items: [{type, id}]}.
+ */
+export function omNavbox(type, id, index, rooms = []) {
+    const items = (list, t = type, key = "id") => list.map((x) => ({ type: t, id: x[key] }));
+    if (type === "creature")
+        return [
+            ...index.regions.map((g) => ({ title: g.name, title_en: g.name_en, items: items(index.creatures.filter((c) => c.region === g.id && !c.guardian)) })),
+            { title: "Gardiens", items: items(index.creatures.filter((c) => c.guardian)) },
+        ].filter((g) => g.items.length);
+    if (type === "objet") return index.categories.map((c) => ({ title: c.name, title_en: c.name_en, items: items(index.objects.filter((o) => o.category === c.name)) })).filter((g) => g.items.length);
+    if (type === "boutique") return [{ title: "Boutiques", items: items(index.shops) }];
+    if (type === "pouvoir") return [{ title: "Pouvoirs", items: items(index.powers) }];
+    if (type === "forme") return [{ title: "Formes de Nova", items: items(index.forms) }];
+    if (type === "region") return [{ title: "Régions", items: items(index.regions) }];
+    if (type === "salle") {
+        const region = rooms.find((r) => r.id === id)?.region;
+        const g = index.regions.find((x) => x.id === region);
+        return g ? [{ title: g.name, title_en: g.name_en, items: items(rooms.filter((r) => r.region === region)) }] : [];
+    }
+    return [];
+}
+
+/**
+ * « Où tout débloquer »: everything a player can get or open, each with every way the WORLD gives it — computed from
+ * the catalogue, never from a hand-written text. Each line: {group, type, id, ways: [{how, room?, creature?, shop?,
+ * price?, kind?, n?, form?}]}; `ways` empty: nowhere in the world for now (said so, never hidden).
+ */
+export function omUnlocks(index, rooms) {
+    const out = [];
+    const room = new Map(rooms.map((r) => [r.id, r]));
+    for (const f of index.forms) {
+        if (!f.ready) continue; // not playable yet: the forms' own page says so, nothing to unlock
+        const ways = f.given_in.map((id) => ({ how: "gardien", room: id, creature: room.get(id)?.guardian ?? f.guardian }));
+        out.push({ group: "formes", type: "forme", id: f.id, ways: f.id === "nova" ? [{ how: "depart" }] : ways });
+    }
+    for (const p of index.powers) out.push({ group: "pouvoirs", type: "pouvoir", id: p.id, ways: [...(p.start ? [{ how: "depart" }] : []), ...p.tablets.map((id) => ({ how: "tablette", room: id }))] });
+    for (const o of index.objects)
+        out.push({
+            group: "objets", type: "objet", id: o.id,
+            ways: [
+                ...o.shops.map((s) => ({ how: "boutique", shop: s.id, price: s.price })),
+                ...o.chests.map((c) => ({ how: "coffre", room: c.room, kind: c.kind, n: c.n })),
+                ...o.rooms.map((r) => ({ how: "pose", room: r.room, n: r.n })),
+                ...o.guardians.map((id) => ({ how: "gardien", room: id, creature: room.get(id)?.guardian ?? null })),
+            ],
+        });
+    for (const r of rooms) {
+        if (r.hearts) out.push({ group: "coeurs", type: "salle", id: r.id, ways: [{ how: r.guardian ? "gardien" : "pose", room: r.id, creature: r.guardian, n: r.hearts }] });
+        if (r.access) out.push({ group: "salles", type: "salle", id: r.id, ways: [{ how: "forme", form: r.access }] });
     }
     return out;
 }
