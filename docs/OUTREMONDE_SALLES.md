@@ -1183,6 +1183,43 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 14. Une course : 9,4 tuiles par seconde. Double saut : 6,4 tuiles. Un trou sans aide : 10 tuiles au plus.
 15. Tout texte lisible par le joueur a son anglais dans `data/i18n/en.json`.
 
+### Ce que les défis ont appris
+
+Écrit par la session des défis facultatifs (`constellation`, `trois_grilles`, `epreuve_du_pouvoir`, `passage_retour`, `etal`).
+
+1. **Ce qui est caché doit être montré par la fin de la salle.** Un objet `hidden` demande un événement dont la source et le
+   déclencheur sont ceux de `K.reussie`, avec une action `spawn` sur lui, et `changer={id: {"hidden": False}}`. Sinon le jeu
+   refuse le monde (« objet caché que rien ne montre »). `outremonde_preuve.py tout` ne le voit pas : lancer aussi
+   `cosmic_tests "the world as built"` dans l'arbre d'essai.
+2. **Compter N choses distinctes.** Un circuit compte ses entrées par leur nom (`params.by`). Un circuit qui agit sur un autre
+   circuit n'envoie pas de nom : toutes ses entrées n'en font qu'une. Chaque source vise donc le compteur elle-même, avec son `by`.
+3. **Le compte d'un circuit ne se remet pas à zéro.** `reset` n'est pas une action d'événement, et une étoile prise ne revient
+   pas dans la visite. C'est ce qui manque à `constellation` 4 (d'un seul trait) : une action qui vide le compte d'un circuit et
+   fait reparaître ce qui a été ramassé.
+4. `L.trigger` ne joue qu'une fois par défaut : `once=False` pour une zone qui doit resservir.
+5. Un `om_objet` se pose à l'unité (`n: 1`, plusieurs objets côte à côte) : avec `n` plus grand, un sac presque plein le duplique.
+   Son identifiant est renommé `objet_…` par le générateur ; il ne se pose pas sous un déclencheur.
+6. **« Impossible sans tel pouvoir » ne se déclare pas.** `K.sans` et `acces` jouent avec tous les pouvoirs du monde. On le
+   vérifie à la main : `salle` puis `prouve` sans `--pouvoirs`. « Pas trouvé » n'est pas une preuve : garder de la marge dans
+   les mesures.
+7. Mesures prises au solveur : deux sauts sans Dash passent 13 tuiles de vide, pas 15 ; saut, saut, Dash en passe plus de 20 ;
+   trois sauts montent de 9 tuiles. Un mur `grip: False` empêche aussi le saut mural.
+8. **Les étapes d'une preuve.** Le solveur tient pour franchie une étape placée derrière le départ. Une zone qui déclenche la
+   même chose qu'un éclat de preuve fausse la course : la remplacer par un décor (`remplace`). `marge` raccourcit les
+   `duration`, pas les `delay` des événements.
+9. Des créatures à battre hors d'une embuscade se prouvent en remplaçant leur compteur par une `combat_zone` (`remplace`), en
+   mode `NO_DEATH`.
+10. Un levier à minuterie ne se tire pas pendant que sa minuterie court ; il se retire ensuite. Tout ce qu'il a ouvert doit donc
+    supporter un second essai sans rien donner deux fois.
+11. Une récompense derrière une grille qui retombe demande une sortie de l'intérieur (un levier dans la loge).
+12. **Traduction.** Un mot en minuscules d'un panneau qui est aussi une clé JSON lue par le C++ (« boutique », « prix ») fait
+    entrer cette clé dans le catalogue comme un texte à traduire : `extract.py --check` signale alors deux manques. Reformuler.
+13. **L'arbre d'essai.** Avec une grille agrandie, le test de `outremonde_kept.txt` échoue toujours : c'est attendu. Un monde
+    qui contient un `etal` échoue aussi sur « outremonde objets: the world as built » tant que ce test veut un seul marchand,
+    au Seuil.
+14. Quand assez de types tiennent pour typer toutes les salles d'une livraison, aucun coffre ni clé n'est tiré, et
+    `outremonde_essai.py` s'arrête faute de ligne « for LIVRES » : c'est un défaut du générateur, pas du type.
+
 ---
 
 [← Retour à L'Outremonde](OUTREMONDE.md)
