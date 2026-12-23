@@ -58445,6 +58445,12 @@
    ]
   },
   {
+   "fr": "La carte de cette région n'a pas pu être chargée : {0}.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "La carte des planètes",
    "where": [
     "data/music/tracks.json"
@@ -86120,6 +86126,12 @@
    ]
   },
   {
+   "fr": "Passage étroit",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Passage étroit (cadre en pointillés)",
    "where": [
     "server/site/outremonde.js"
@@ -102926,6 +102938,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
+    "server/site/outremonde.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminTasMemory.cpp",
@@ -129322,6 +129335,12 @@
    "fr": "Vue d'ensemble : joueurs, activité récente, événements, sauvegardes et cet ordinateur. Chaque carte ouvre sa section.",
    "where": [
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Vue de loin, un point : {0}",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {

@@ -472,8 +472,19 @@ function sample(art, key, cols = 1) {
 }
 
 async function pageMap(ctx) {
-    const [{ createMap }, art] = await Promise.all([import("./outremonde-carte.js"), import("./outremonde-art.js")]);
+    const [{ createMap, PLAN_DOTS }, art] = await Promise.all([import("./outremonde-carte.js"), import("./outremonde-art.js")]);
     const panel = h("div", { class: "om-panel", "aria-live": "polite" });
+    // A region whose map did not come: said aloud, with a way to ask again — never an endless « Chargement… ».
+    const trouble = h("div", { class: "om-trouble", role: "alert" });
+    const failedRegions = new Set();
+    const sayTrouble = () =>
+        fill(
+            trouble,
+            failedRegions.size
+                ? h("p", { class: "om-p" }, t("La carte de cette région n'a pas pu être chargée : {0}.", [...failedRegions].map((id) => loc(ctx.maps.region.get(id))).join(", ")), " ",
+                      h("button", { type: "button", class: "btn sm", onclick: () => (failedRegions.clear(), sayTrouble(), map.retry()) }, t("Réessayer")))
+                : null,
+        );
     const mapData = new Map();
     const map = createMap({
         index: ctx.index,
@@ -484,6 +495,7 @@ async function pageMap(ctx) {
             if (!mapData.has(id)) mapData.set(id, await ctx.ui.get(`/web/wiki/outremonde/regions/${encodeURIComponent(id)}/carte`));
             return { map: mapData.get(id), rooms: ctx.rooms.filter((r) => r.region === id) };
         },
+        onError: (id) => (failedRegions.add(id), sayTrouble()),
         onPick: (thing, room, byHand) => {
             // The address follows the room chosen: it can be shared, and « back » leaves the map as it was found.
             if (byHand) history.replaceState(null, "", room ? mapHref(room) : "#/wiki/outremonde/carte");
@@ -511,7 +523,7 @@ async function pageMap(ctx) {
                           things.length
                               ? [
                                     h("p", { class: "hint" }, t("Montrer sur la carte :")),
-                                    h("div", { class: "om-things" }, things.map((o) => h("button", { type: "button", class: o === thing ? "btn sm on" : "btn sm", onclick: () => (map.show(o, room), describe(o, room, true)) }, thingName(ctx, o)))),
+                                    h("div", { class: "om-things" }, things.map((o) => h("button", { type: "button", class: o === thing ? "btn sm on" : "btn sm", onclick: () => (map.show(o, room), describe(o, room, true), map.el.scrollIntoView({ block: "nearest" })) }, thingName(ctx, o)))),
                                 ]
                               : null,
                           h("p", {}, h("a", { href: omHref("salle", room.id) }, t("La fiche de cette salle"))),
@@ -528,6 +540,8 @@ async function pageMap(ctx) {
     // On a narrow screen the whole world is a thin strip: the map opens on the Seuil, where a visit starts.
     const first = asked ?? (window.innerWidth < 700 ? ctx.rooms.find((r) => r.kind === "seuil") : null);
     if (first) map.open({ id: first.id, region: first.region });
+    // A shared « ?salle= » or « Voir sur la carte »: the page arrives ON the map, not above it (a phone shows little else).
+    if (asked) requestAnimationFrame(() => map.el.scrollIntoView({ block: "start" }));
     const check = ([key, text]) => h("label", { class: "om-check" }, h("input", { type: "checkbox", checked: map.shown(key), onchange: (e) => map.setShown(key, e.target.checked) }), " ", t(text));
     const marks = h("select", { class: "om-select", onchange: (e) => map.setMark(e.target.value) }, MARKS.filter(([k]) => !k || MAP_MARKS[k]).map(([k, text]) => h("option", { value: k }, t(text))));
     const legend = [
@@ -544,6 +558,10 @@ async function pageMap(ctx) {
         [sample(art, "rebond"), typeName(ctx, "bounce_pad")],
         [sample(art, "plateforme"), typeName(ctx, "moving_platform")],
         [h("span", { class: "om-swatch objet" }), t("Objet posé")],
+        // Seen from afar the map is a plan: one dot per thing, in these colours.
+        ...[["boss", t("Gardien")], ["om_coffre", t("Coffre")], ["checkpoint", t("Balise")], ["om_marchand", t("Marchand")], ["power_unlock", typeName(ctx, "power_unlock")], ["power_gate", typeName(ctx, "power_gate")],
+            ["heart_container", typeName(ctx, "heart_container")], ["om_objet", t("Objet posé")], ["passage", t("Passage étroit")]]
+            .filter(([k]) => /^#[0-9a-f]{6}$/i.test(PLAN_DOTS[k] ?? "")).map(([k, name]) => [h("span", { class: "om-dot", style: `background:${PLAN_DOTS[k]}` }), t("Vue de loin, un point : {0}", name)]),
         [h("span", { class: "om-swatch passage" }), t("Passage étroit (cadre en pointillés)")],
         [h("span", { class: "om-swatch cachee" }), t("Salle cachée (bord en pointillés)")],
         [h("span", { class: "om-swatch base" }), t("Terrain de ta base")],
@@ -563,6 +581,7 @@ async function pageMap(ctx) {
             h("label", { class: "om-check" }, t("Mettre en évidence :"), " ", marks),
             LAYERS.map(check),
         ),
+        trouble,
         h("div", { class: "om-carte" }, map.el, panel),
         h("details", { class: "om-legend" }, h("summary", {}, t("Légende")), h("ul", { class: "om-legend-list" }, legend.map(([pic, text]) => h("li", {}, h("span", { class: "om-leg" }, pic), h("span", {}, text))))),
     ];
