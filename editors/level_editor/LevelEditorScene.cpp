@@ -295,11 +295,11 @@ bool LevelEditorScene::newLevel(const std::string& id, const std::string& givenN
     newError_.clear();
     if (id.empty() && name.empty()) {
         int n = 1;
-        sid = freeLevelId("nouveau_niveau", &n);
+        sid = freeLevelId("nouveau_niveau", &n, -1, true);  // nor the autosave of an untitled level never saved
         name = i18n::tr("Nouveau niveau") + (n > 1 ? " " + std::to_string(n) : std::string());  // « New level » in English
     } else if (id.empty()) {
         sid = FileUtil::slugify(name);
-        sid = freeLevelId(sid.empty() ? std::string("niveau") : sid);
+        sid = freeLevelId(sid.empty() ? std::string("niveau") : sid, nullptr, -1, true);
     } else {
         sid = FileUtil::slugify(id);
         if (sid.empty() || g_.content.levelIdExists(sid) || docOf(sid) >= 0) {
@@ -517,9 +517,7 @@ void LevelEditorScene::buildLibraryIcons() {
 
 void LevelEditorScene::duplicateForEditing() {
     std::string base = FileUtil::slugify(level_.id + "_copie");
-    std::string nid = base;
-    int n = 2;
-    while (g_.content.levelIdExists(nid)) nid = base + std::to_string(n++);
+    const std::string nid = freeLevelId(base);
     std::string from = level_.id;
     level_.id = nid;
     level_.name += " (copie)";

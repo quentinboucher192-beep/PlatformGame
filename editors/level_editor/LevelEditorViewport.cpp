@@ -157,6 +157,8 @@ bool LevelEditorScene::placement(Vec2 world, float grid, PaletteEntry& entry, Re
 
 bool LevelEditorScene::placeKeyPressed() const {
     const InputManager& in = g_.app.input();
+    // Not the Entrée that answers « Placez Nova » or belongs to a link being chosen (the view used it).
+    if (keyUsed_ || placeNova_ || !pickTarget_.empty()) return false;
     return in.keyPressed(SDL_SCANCODE_RETURN) || in.keyPressed(SDL_SCANCODE_KP_ENTER) || in.padPressed(Action::MenuConfirm);
 }
 
@@ -223,7 +225,8 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     }
     keyUsed_ = false;
     // A click in the view: no widget of a panel keeps the focus (its keys — D, the arrows, Espace — are the view's alone).
-    if (inside && (in.mousePressed(SDL_BUTTON_LEFT) || in.mousePressed(SDL_BUTTON_RIGHT) || in.mousePressed(SDL_BUTTON_MIDDLE))) ui.clearFocus();
+    if (inside && (in.mousePressed(SDL_BUTTON_LEFT) || (!ui.editingText() && (in.mousePressed(SDL_BUTTON_RIGHT) || in.mousePressed(SDL_BUTTON_MIDDLE)))))
+        ui.clearFocus();  // (only a LEFT press ends a text being typed)
     if (!ui.editingText()) {
         // The gamepad: the right stick moves the view (the left one goes from button to button), the triggers zoom.
         const float dt = g_.app.frameTime() / 1000.0f;
@@ -269,12 +272,15 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     const bool clicked = rightClick_ && in.mouseReleased(SDL_BUTTON_RIGHT);
     if (in.mouseReleased(SDL_BUTTON_RIGHT)) rightClick_ = false;
     const bool keyMenu = !clicked && shell_.contextKeyPressed() && !explorer_.ownsKeys() && !ui.hasFocus() && drag_ == Drag::None && pickTarget_.empty();
-    if ((clicked && inside) || keyMenu) {
+    if ((clicked && inside && pickTarget_.empty()) || keyMenu) {  // a link being chosen: no menu takes it away
         Vec2 at = mouse, w = world;
         if (clicked) {
             const std::string hit = objectAt(world);
             if (!hit.empty() && !selection_.count(hit)) selection_ = {hit};
-            if (hit.empty()) selection_.clear();  // on nothing: the menu is the place's, not that of an object elsewhere
+            // On nothing: the menu is the place's, not that of an object elsewhere — but a moving platform keeps its
+            // « Ajouter un arrêt ici », which is asked on the empty spot of the new stop.
+            const LevelObject* sel = selection_.size() == 1 ? primary() : nullptr;
+            if (hit.empty() && !(sel && sel->type == "moving_platform" && !sel->prop<bool>("orbit", false))) selection_.clear();
         } else {
             if (LevelObject* p = primary()) w = p->rect.center();
             else w = cam_.center;
@@ -554,6 +560,13 @@ void LevelEditorScene::handleShortcuts() {
     if (ui.editingText() || keyUsed_) return;
     // A gesture of the mouse under way (a move, a size, a handle): Échap or Ctrl+Z gives it up — the level as it was
     // before it, the history untouched (the gesture is written only when the button is let go).
+    // An item dragged out of the library: given up too, nothing is placed.
+    if (libDrag_ && (in.keyPressed(SDL_SCANCODE_ESCAPE) || (in.ctrl() && in.shortcutPressed(SDLK_Z)))) {
+        libDrag_ = false;
+        tool_ = Tool::Select;
+        flash("Geste annulé");
+        return;
+    }
     // (A shape being traced or a zone being selected is given up the same way: nothing is created, nothing selected.)
     if (drag_ != Drag::None && drag_ != Drag::Pan && (in.keyPressed(SDL_SCANCODE_ESCAPE) || (in.ctrl() && in.shortcutPressed(SDLK_Z)))) {
         if (auto l = LevelData::fromJson(history_.current())) level_ = *l;

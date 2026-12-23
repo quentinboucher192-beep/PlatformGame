@@ -2964,7 +2964,7 @@ void GameScene::outremondeMaps() {
     if (!omPartie_) return;
     for (const outremonde::Room& r : omLayout_.rooms)
         if (r.kind != "cachee" && std::find(omPartie_->etat.cartes.begin(), omPartie_->etat.cartes.end(), r.region) != omPartie_->etat.cartes.end())
-            explored_.markKnown(r.rect);  // paler on the map until she goes there
+            explored_.markKnown(r.rect);  // darker on the map until she goes there
 }
 
 void GameScene::outremondeEvent(const std::string& source, const std::string& trigger) {

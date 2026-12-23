@@ -81178,7 +81178,7 @@
    ]
   },
   {
-   "fr": "Outremonde : carte de la pause — les salles connues seulement par une Carte de région sont plus pâles, avec leur ligne dans la légende, jusqu'à ce que Nova y entre.",
+   "fr": "Outremonde : carte de la pause — les salles connues seulement par une Carte de région sont plus sombres, avec leur ligne dans la légende, jusqu'à ce que Nova y entre.",
    "where": [
     "data/news/changelog.json"
    ]

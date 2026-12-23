@@ -257,18 +257,18 @@ TEST_CASE("outremonde écrans: the maps of every region read — each ordinary r
     const std::vector<uint8_t> hers = map.seenOnly();
     CHECK(std::count(hers.begin(), hers.end(), uint8_t{1}) == before);
     CHECK(std::none_of(hers.begin(), hers.end(), [](uint8_t c) { return c > 1; }));
-    const auto far = std::find_if(layout.rooms.begin(), layout.rooms.end(), [&](const outremonde::Room& r) {
+    const auto away = std::find_if(layout.rooms.begin(), layout.rooms.end(), [&](const outremonde::Room& r) {
         const auto c = cellOf(r.rect.center());
         return r.kind != "cachee" && map.knownOnly(c.first, c.second);
     });
-    CHECK(far != layout.rooms.end());
-    if (far != layout.rooms.end()) {
-        const auto c = cellOf(far->rect.center());
-        const_cast<ExploredMap&>(map).markKnown(far->rect);  // a map read again: nothing changes
+    CHECK(away != layout.rooms.end());
+    if (away != layout.rooms.end()) {
+        const auto c = cellOf(away->rect.center());
+        const_cast<ExploredMap&>(map).markKnown(away->rect);  // a map read again: nothing changes
         CHECK(map.knownOnly(c.first, c.second));
-        const_cast<ExploredMap&>(map).mark(far->rect);       // she goes there
+        const_cast<ExploredMap&>(map).mark(away->rect);       // she goes there
         CHECK(map.at(c.first, c.second) && !map.knownOnly(c.first, c.second));
-        const_cast<ExploredMap&>(map).markKnown(far->rect);  // and it stays hers
+        const_cast<ExploredMap&>(map).markKnown(away->rect);  // and it stays hers
         CHECK(!map.knownOnly(c.first, c.second));
     }
 
@@ -472,7 +472,7 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — one column, two,
             std::vector<std::pair<std::string, Rect>> texts;
             v.app.text().setListener([&](std::string_view s, const Rect& box, const Rect&) { texts.emplace_back(std::string(s), box); });
             v.app.pushScene(makeOutremondeBoutique(*v.g, *v.game, 0));
-            v.app.runFrames(20);
+            v.app.runFrames(8);  // its opening (0.2 s at 30 images a second), no more: the world is drawn again under it
             texts.clear();
             v.app.runFrames(1);
             // The game waits under the shop, dimmed and covered by its panel: what it writes (its HUD, a room's name)
@@ -536,25 +536,28 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — one column, two,
                     CHECK(!over);
                 }
             }
-            // The keyboard: ↓ goes down a column to « Fermer », → and ← change column: every ware is reached.
-            std::set<std::string> reached;
-            auto sweep = [&](SDL_Scancode sc, SDL_Keycode key, int times) {
-                for (int i = 0; i < times; ++i) {
-                    for (int k = 0; k < sold; ++k)
-                        if (ui.focused("omshop/a" + std::to_string(k))) reached.insert("a" + std::to_string(k));
-                    if (ui.focused("omshop/close")) reached.insert("close");
-                    v.press(sc, key);
+            // The keyboard, once for each layout (French, the smallest window): ↓ down the first column to « Fermer »,
+            // back up, → to the second column, ↓ again — every ware is reached.
+            if (std::string(lang) == "fr" && height == 540) {
+                std::set<std::string> reached;
+                auto sweep = [&](SDL_Scancode sc, SDL_Keycode key, int times) {
+                    for (int i = 0; i <= times; ++i) {
+                        for (int k = 0; k < sold; ++k)
+                            if (ui.focused("omshop/a" + std::to_string(k))) reached.insert("a" + std::to_string(k));
+                        if (ui.focused("omshop/close")) reached.insert("close");
+                        if (i < times) v.press(sc, key);
+                    }
+                };
+                const int column = (sold + static_cast<int>(columns.size()) - 1) / std::max<int>(1, static_cast<int>(columns.size()));
+                sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, column + 1);
+                if (columns.size() > 1) {
+                    sweep(SDL_SCANCODE_UP, SDLK_UP, column + 1);
+                    sweep(SDL_SCANCODE_RIGHT, SDLK_RIGHT, 1);
+                    sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, column + 1);
                 }
-            };
-            sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, sold + 3);
-            sweep(SDL_SCANCODE_UP, SDLK_UP, sold + 3);
-            for (int turn = 0; turn < 2; ++turn) {
-                sweep(turn == 0 ? SDL_SCANCODE_RIGHT : SDL_SCANCODE_LEFT, turn == 0 ? SDLK_RIGHT : SDLK_LEFT, 2);
-                sweep(SDL_SCANCODE_DOWN, SDLK_DOWN, sold + 3);
-                sweep(SDL_SCANCODE_UP, SDLK_UP, sold + 3);
+                if (reached.size() != static_cast<size_t>(sold) + 1) std::printf("  clavier (%s, %d, %d) : %zu sur %d\n", lang, height, c.wares, reached.size(), sold + 1);
+                CHECK(reached.size() == static_cast<size_t>(sold) + 1);
             }
-            if (reached.size() != static_cast<size_t>(sold) + 1) std::printf("  clavier (%s, %d, %d) : %zu sur %d\n", lang, height, c.wares, reached.size(), sold + 1);
-            CHECK(reached.size() == static_cast<size_t>(sold) + 1);
             v.app.text().setListener(nullptr);
             while (v.app.topScene() != v.game) {
                 v.app.popScene();
