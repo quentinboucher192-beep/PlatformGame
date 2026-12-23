@@ -29,6 +29,7 @@
 #include "tests/TestFramework.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/PauseMap.h"
 
 using namespace cosmic;
 using outremonde::Layout;
@@ -580,7 +581,8 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
             if (type == "heart_container") hearts += std::max(1, o->prop<int>("hearts", 1));
         }
         // The file, as the game reads it: every room counted, everything taken gone and counted, Nova back at her balise.
-        const Save s = Save::fromJson(jfield(*file, "save"));
+        Save s = Save::fromJson(jfield(*file, "save"));
+        s.poser(outremonde::origineOf(level));  // as GameScene::outremondePrepare: the places kept, into this file's frame
         CHECK(!s.newer);
         CHECK(s.visitedOf(lay) == static_cast<int>(roomsThen.size()));
         LevelData visit = level;
@@ -606,8 +608,8 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         CHECK(st.spawn.has_value());
         if (balise && st.spawn) CHECK(std::abs(st.spawn->x - balise->rect.center().x) < 0.5f && std::abs(st.spawn->y - balise->rect.bottom()) < 0.5f);
         // The portable balise and the bag dropped are pixels of the world: the same room as then, the same place from the Seuil
-        // (the world never shifts under them: it grows to the east and to the south only, until the file names them otherwise),
-        // room for Nova and a floor under her feet.
+        // (the world grows on any side: « origine » says where the file's corner sits, and Save::poser follows it), room for
+        // Nova and a floor under her feet.
         const outremonde::Etat etat = outremonde::Etat::fromJson(s.objets, st.shards);
         CHECK(etat.camp);
         CHECK(etat.chutes.size() == 1);
@@ -629,6 +631,40 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         };
         if (etat.camp) stands("camp", {etat.campX, etat.campY});
         if (!etat.chutes.empty()) stands("sac", {etat.chutes[0].x, etat.chutes[0].y});
+        // The map seen, laid in this world as GameScene does: every cell of then, at its place in the world, and no other.
+        const Vec2 corner = level.bounds.pos() + s.repere;
+        auto laid = [&](const Save& k) {
+            ExploredMap m;
+            m.reset(level.bounds);
+            if (!m.place(k.map, k.mapCols, k.mapRows, Vec2{static_cast<float>(k.mapX), static_cast<float>(k.mapY)}, corner)) fault("la carte vue ne tient pas dans ce monde");
+            return m;
+        };
+        const ExploredMap seen = laid(s);
+        const int dc = static_cast<int>(std::lround((static_cast<float>(s.mapX) - corner.x) / seen.cell)), dr = static_cast<int>(std::lround((static_cast<float>(s.mapY) - corner.y) / seen.cell));
+        int wrong = 0;
+        for (int row = 0; row < seen.rows; ++row)
+            for (int c = 0; c < seen.cols; ++c) {
+                const int oc = c - dc, orow = row - dr;
+                const bool then_ = oc >= 0 && orow >= 0 && oc < s.mapCols && orow < s.mapRows && s.map[static_cast<size_t>(orow * s.mapCols + oc)] != 0;
+                wrong += then_ != (seen.seen[static_cast<size_t>(row * seen.cols + c)] == 1);
+            }
+        CHECK(wrong == 0);
+        // Written again from this world and read back: the same places of the world, to the pixel and to the cell.
+        Save again = s;
+        again.mapCols = seen.cols;
+        again.mapRows = seen.rows;
+        again.map = seen.seenOnly();
+        again.mapX = static_cast<int>(std::lround(corner.x));
+        again.mapY = static_cast<int>(std::lround(corner.y));
+        const Json written = again.toJson();
+        const Json was = jfield(jfield(*file, "save"), "objets"), now = jfield(written, "objets");
+        CHECK(jfield(now, "camp") == jfield(was, "camp"));
+        CHECK(jfield(now, "chutes") == jfield(was, "chutes"));
+        Save back = Save::fromJson(written);
+        back.poser(outremonde::origineOf(level));
+        CHECK(laid(back).seen == seen.seen);
+        CHECK(back.visited == s.visited);
+        CHECK(back.taken == s.taken);
         CHECK(faults == 0);
     }
     CHECK(witnesses >= 3);  // tests/data/outremonde_temoin_2.191.0.json, 2.192.0 (from the history), 2.194.0

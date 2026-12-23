@@ -43,6 +43,8 @@ def temoin(monde):
     pieds = lambda o: [o["rect"][0] + o["rect"][2] / 2, o["rect"][1] + o["rect"][3]]
     camp, sac = pieds(balises[-1]), pieds(min(balises, key=lambda o: o["rect"][0]))
     camp[0] += 48  # à trois tuiles de la balise, sur le même sol
+    # Le jeu enregistre ces places dans le repère du monde (fichier + « origine »), et le coin de la carte s'il n'est pas 0, 0.
+    ox, oy = om.get("origine", [0, 0])
     bx, by, bw, bh = (monde["bounds"][k] for k in ("x", "y", "w", "h")) if isinstance(monde["bounds"], dict) else monde["bounds"]
     colonnes, lignes = -(-int(bw) // CELLULE), -(-int(bh) // CELLULE)
     save = {
@@ -54,9 +56,11 @@ def temoin(monde):
         "reussies": sorted(r["id"] for r in om["rooms"] if "reussie" in r),
         "map": {"columns": colonnes, "rows": lignes, "runs": [0, colonnes * lignes]},
         "objets": {"version": 1, "vies": 3, "bourse": 120, "ramasses": 665, "coeurs": 0, "sante": 3, "cases": 8, "sac": [[0, "fiole", 1]],
-                   "chutes": [{"x": sac[0], "y": sac[1], "piles": [["fiole", 2]]}],
-                   "camp": {"x": camp[0], "y": camp[1]}},
+                   "chutes": [{"x": sac[0] + ox, "y": sac[1] + oy, "piles": [["fiole", 2]]}],
+                   "camp": {"x": camp[0] + ox, "y": camp[1] + oy}},
     }
+    if bx + ox or by + oy:
+        save["map"]["origine"] = [int(bx + ox), int(by + oy)]
     return {"save": save,
             "monde": {"seuil": [sx, sy], "bornes": [bx, by, bw, bh],
                       "salles": {i: [x - sx, y - sy, w, h] for i, (x, y, w, h) in sorted(salles.items())},
