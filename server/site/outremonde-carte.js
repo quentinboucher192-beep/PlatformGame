@@ -209,6 +209,7 @@ export function createMap({ index, art, load, label, loc, onPick }) {
             return tiled("plateforme", r, 16, true);
         }
         if (o.t === "om_objet") {
+            if (standing("objet/" + o.id, r)) return true; // the object's own picture
             g.fillStyle = PLAN.om_objet;
             g.strokeStyle = "#0b1022";
             g.lineWidth = 1;
