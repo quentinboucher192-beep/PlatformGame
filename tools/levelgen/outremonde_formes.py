@@ -18,6 +18,19 @@ metadata.outremonde.passages lists each passage: {"forme", "kind", "mouth": [x, 
 in front of it), "dir": -1 / 1 (the way in), "rect": [x, y, w, h] (pixels: what is behind)}. The tests walk a Mini from
 each mouth and check that everything kept in the rect is taken (tests/test_outremonde_formes.cpp).
 
+For the Foreuse form (once a room of the world gives it: metadata rooms[].forme « foreuse »):
+
+* « terre » — a recoin whose way in is soft earth, two tiles high, through the room's wall: Nova and Mini meet a wall,
+  the Foreuse digs it. Shards wait in the chamber behind.
+
+The rooms added after the delivered passages (`age`, outremonde.py's) may get passages of their own, drawn here
+(_draw_more). What a room gets depends on that room alone — its name and its region — never on the order or the number
+of the other rooms: the world grows by lots, and nothing drawn for a room may move when rooms are laid around it. A
+region that is not in STYLES gets none (the Racines' new rooms: none). PLAFOND is the most recoins a region ever holds;
+no recoin in a cell of EXCLUES. Each cell taken is printed. `outremonde.py --freeze` adds them to the delivered file
+at their release; from then on they are made again as they were and their cell is kept. No cage for these rooms: the
+creatures of a room built by a type walk its whole floor, a cage finds no place there (tried).
+
 Its random choices are its own (a generator per place, seeded by the place's name): the rooms' layouts never depend
 on them.
 """
@@ -30,6 +43,11 @@ import sys
 from levelkit import T
 
 ROCK, STONE = "root", "ruin_stone"
+# For the rooms added to the world, by region (a region that is not in STYLES: nothing is drawn for its rooms).
+STYLES = {"conduits": ("tuyau", "terre", "fissure", "tuyau", "fil", "terre")}  # a room starts at a kind of its own draw
+PART = {"conduits": 0.5}         # the share of a region's rooms that draw a recoin
+PLAFOND = {"conduits": 6}        # the most recoins the region ever holds, the delivered ones counted
+EXCLUES = set()                  # cells "rX_Y" (from the Seuil's first one) the world keeps free of a recoin
 QUIET = ("solid", "decor", "light", "emitter", "camera_zone", "secret_area", "combat_zone")  # never in a passage's way
 
 
@@ -120,9 +138,9 @@ def carve(L, grid, x0, y0, x1, y1):
     grid.fill(grid.solid, x0, y0, x1, y1, 0)
 
 
-def _passage(kind, mouth_x, floor, way, rect):
+def _passage(kind, mouth_x, floor, way, rect, forme="mini"):
     x0, y0, x1, y1 = rect
-    return {"forme": "mini", "kind": kind, "mouth": [mouth_x * T, floor * T], "dir": way,
+    return {"forme": forme, "kind": kind, "mouth": [mouth_x * T, floor * T], "dir": way,
             "rect": [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T]}
 
 
@@ -132,7 +150,8 @@ def recoin(L, grid, R, side, style, heart, rng):
     F = R.F
     way = -1 if side == "w" else 1               # the way in, seen from the room
     face = R.X0 if side == "w" else R.x1         # the wall's face on the room: [face - 2, face) or [face, face + 2)
-    plen = rng.choice((3, 4, 5)) if style == "fissure" else rng.choice((7, 8, 9))  # rock crossed behind the wall
+    earth = style == "terre"                     # the Foreuse's: the way in is soft earth, two tiles high
+    plen = rng.choice((3, 4, 5)) if style in ("fissure", "terre") else rng.choice((7, 8, 9))  # rock crossed behind the wall
     cw, ch = (12, 5) if style == "fil" else (rng.choice((8, 9, 10)), rng.choice((4, 5)))
     depth = 2 + plen + cw                        # tiles from the room's face to the chamber's far wall
 
@@ -156,9 +175,12 @@ def recoin(L, grid, R, side, style, heart, rng):
 
     px0, px1 = span(0, 2 + plen)
     cx0, cx1 = span(2 + plen, depth)
-    carve(L, grid, px0, F - 1, px1, F)
+    carve(L, grid, px0, F - (2 if earth else 1), px1, F)
     carve(L, grid, cx0, F - ch, cx1, F)
-    L.obj("crevice", [px0 * T, (F - 1) * T, (px1 - px0) * T, T], "gameplay", {"style": "tuyau" if style == "tuyau" else "fissure"})
+    if earth:
+        L.obj("soft_earth", [px0 * T, (F - 2) * T, (px1 - px0) * T, 2 * T], "gameplay")
+    else:
+        L.obj("crevice", [px0 * T, (F - 1) * T, (px1 - px0) * T, T], "gameplay", {"style": "tuyau" if style == "tuyau" else "fissure"})
     near, far = (cx1, cx0) if side == "w" else (cx0, cx1)  # the chamber's ends: by the passage, at the back
 
     def at(d):
@@ -184,13 +206,13 @@ def recoin(L, grid, R, side, style, heart, rng):
             L.heart(at(cw - 1.5), F - 0.5)
         L.decor("crystal_cluster", at(cw - 1), F, "bg_decor")
         L.light((cx0 + cx1) / 2, F - 2, "#c58cff", 90, 0.2)
-    L.secret(cx0, F - ch, cx1, F, "Un recoin que seule Mini atteint !")
+    L.secret(cx0, F - ch, cx1, F, "Un recoin que seule la Foreuse atteint !" if earth else "Un recoin que seule Mini atteint !")
     # Its room on the map: the chamber, its passage and their rock, up to the wall of the room in front (that wall is
     # the room's own on its west side, the rock's on its east side).
     # Its floor is the ceiling of the cell under it, which may be a room: not its own.
     room = (cx0 - 1, F - ch - 1, face - 2, F) if side == "w" else (face, F - ch - 1, cx1 + 1, F)
     behind = (min(cx0, px0), F - ch - 1, max(cx1, px1), F + 1)
-    return room, _passage(style, face - way * 1.5, F, way, behind)
+    return room, _passage(style, face - way * 1.5, F, way, behind, "foreuse" if earth else "mini")
 
 
 def cage(L, grid, R, rng, pipe=False):
@@ -226,11 +248,12 @@ def cage(L, grid, R, rng, pipe=False):
     return _passage("cage", (x - 2.5) if west else (x + 9.5), F, way, (x + 1, F - 2, x + 6, F))
 
 
-def lay(L, rooms, room_of, meta_rooms, cell, seuil):
+def lay(L, rooms, room_of, meta_rooms, cell, seuil, age=None):
     """The passages of the world. Those released are in outremonde_formes_livres.txt and are made again exactly as they
     were (the same carvings, the same objects, the same hidden rooms): the saves name what is behind them, and a world
     that grows must not move them. Without that file they are drawn (_draw); `outremonde.py --freeze` writes it at the
-    release that delivers them. Passages for later rooms: another draw, added to the file at their own release."""
+    release that delivers them. Passages for later rooms (`age`: room -> the release it came with, as outremonde.py
+    counts them; None: none is drawn): another draw (_draw_more), added to the file at their own release."""
     for m in meta_rooms:
         if m["id"] == "antre":
             m["forme"] = "mini"  # what its guardian gives
@@ -268,7 +291,33 @@ def lay(L, rooms, room_of, meta_rooms, cell, seuil):
             L.obj(o["type"], o["rect"], o["layer"], o.get("props"), o.get("rotation", 0), o.get("flipX", False), o.get("z", 0))
         meta_rooms.extend(copy.deepcopy(livres["rooms"]))
         print("formes: %d passages delivered (outremonde_formes_livres.txt)" % len(livres["passages"]))
-        return copy.deepcopy(livres["passages"])
+        passages = copy.deepcopy(livres["passages"])
+        # The rooms that came with a release the file does not hold yet: their own passages, after the delivered ones.
+        covered = livres.get("livraisons", 1)
+        new = {r for r, a in (age or {}).items() if a >= covered and r in rooms}
+        if not new:
+            return passages
+        held = {}  # the recoins each region holds already
+        for r in livres["rooms"]:
+            held[r.get("region")] = held.get(r.get("region"), 0) + 1
+        del _carves[:], _pieces[:]
+        before = {id(o) for o in L.data["objects"]}
+        known = len(meta_rooms)
+        more = _draw_more(L, Grid(L, W, H), rooms, room_of, meta_rooms, cell, seuil, new, held)
+        if "--freeze" in sys.argv:
+            # Their release: what was drawn joins the delivered file, after what it holds, and the file covers these
+            # rooms from now on (a room delivered without a passage never gets one later).
+            made = [{k: v for k, v in o.items() if k != "id"} for o in L.data["objects"] if id(o) not in before and id(o) not in _pieces]
+            added = shift(copy.deepcopy({"carves": _carves, "objects": made, "rooms": meta_rooms[known:], "passages": more}), -1)
+            livres = shift(livres, -1)
+            for k in ("carves", "objects", "rooms", "passages"):
+                livres[k] = livres[k] + added[k]
+            livres["livraisons"] = max(age.values()) + 1
+            with open(LIVRES, "w", encoding="utf-8") as f:
+                json.dump(livres, f, ensure_ascii=False, indent=1)
+                f.write("\n")
+            print("formes: %d passages added to outremonde_formes_livres.txt (delivered)" % len(more))
+        return passages + more
     del _carves[:], _pieces[:]
     before = {id(o) for o in L.data["objects"]}
     known = len(meta_rooms)
@@ -280,6 +329,66 @@ def lay(L, rooms, room_of, meta_rooms, cell, seuil):
                       f, ensure_ascii=False, indent=1)
             f.write("\n")
         print("formes: written to outremonde_formes_livres.txt (delivered)")
+    return passages
+
+
+def _own(rid):
+    """A room's own draw, from its name alone: its rank for a recoin, and the generator that goes on."""
+    rng = random.Random("outremonde formes ajout " + rid)
+    return rng.random(), rng
+
+
+def _draw_more(L, grid, rooms, room_of, meta_rooms, cell, seuil, new, held):
+    """Recoins for the rooms `new` (ids), on a world whose delivered passages are laid. `held`: the recoins each region
+    holds already ({region: n}).
+
+    A room's lot is its own (_own): whether it draws a recoin (PART), the kind it starts at among its region's (STYLES;
+    « terre » only once a room of the world gives the Foreuse), the wall it tries first. One recoin per room at most,
+    behind the wall at its floor, in the half of the empty cell on its side (two rooms across one cell never meet); no
+    crystal heart (the world has its ten). The cap takes the rooms by their own rank, never by their place: a room
+    over the cap is told. Only plain rooms (« salle »). What stands in the room before its wall is the room's: a room
+    whose furniture changes before its release may lose or gain its recoin; once delivered, nothing moves."""
+    CW, CH = cell
+    region = {m["id"]: m.get("region") for m in meta_rooms}
+    plain = {m["id"] for m in meta_rooms if m["kind"] == "salle"}
+    foreuse = any(m.get("forme") == "foreuse" for m in meta_rooms)
+    can = sorted(rid for rid in new if rid in plain and region.get(rid) in STYLES)
+    passages = []
+    for rank, rid in sorted((_own(rid)[0], rid) for rid in can):
+        reg = region[rid]
+        if rank >= PART.get(reg, 0):
+            continue
+        if held.get(reg, 0) >= PLAFOND.get(reg, 0):
+            print("formes: aucun recoin pour %s (le plafond de la région « %s » est atteint)" % (rid, reg))
+            continue
+        R = rooms[rid]
+        rng = _own(rid)[1]
+        k0 = rng.randrange(len(STYLES[reg]))
+        kinds = list(dict.fromkeys(s for s in STYLES[reg][k0:] + STYLES[reg][:k0] if foreuse or s != "terre"))
+        row = (R.F - 1) // CH  # the cells beside its floor
+        sides = [("w", (R.x0 // CW - 1, row), R.x0), ("e", (R.x1 // CW, row), R.x1)]
+        if rng.random() < 0.5:
+            sides.reverse()
+        for side, n, edge in sides:
+            name = "r%d_%d" % (n[0] - seuil[0], n[1] - seuil[1])
+            if edge % CW or n in room_of or not (0 <= n[0] < grid.W // CW) or name in EXCLUES:
+                continue
+            done = None
+            for style in kinds:  # its own first kind, else the next one the rock allows
+                done = recoin(L, grid, R, side, style, False, random.Random("outremonde formes recoin %s %s" % (rid, side)))
+                if done:
+                    break
+            if not done:
+                continue
+            held[reg] = held.get(reg, 0) + 1
+            (x0, y0, x1, y1), p = done
+            passages.append(p)
+            meta_rooms.append({"id": "recoin_%d_%d" % (x0 - seuil[0] * CW, y0 - seuil[1] * CH),
+                               "rect": [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T],
+                               "region": reg, "kind": "cachee", "acces": p["forme"]})
+            print("formes: recoin en %s (%s, %s) contre %s" % (name, style, p["forme"], rid))
+            break
+    print("formes: %d passages for the %d rooms added since" % (len(passages), len(new)))
     return passages
 
 

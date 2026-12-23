@@ -1592,6 +1592,9 @@
   "ui/outremonde_bestiaire.png": {
    "ui/screens/OutremondeScreens.h": 1
   },
+  "ui/outremonde_cartes.json": {
+   "ui/screens/TutorialScenes.cpp": 1
+  },
   "ui/outremonde_hud.png": {
    "ui/screens/OutremondeHud.h": 1
   },

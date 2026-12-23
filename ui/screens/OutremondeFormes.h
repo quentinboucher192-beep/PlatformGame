@@ -41,6 +41,14 @@ public:
     /// Where the badge was drawn (empty: not drawn).
     const Rect& badge() const { return badge_; }
     bool wheelShown() const { return wheelShown_; }
+    /// The sizes of its small texts (the last line, the badge's second) and of its running texts, in the interface's
+    /// units: never under 11.5 px on screen, whatever the window.
+    static float petit(const UIContext& ui);
+    static float courant(const UIContext& ui);
+    /// The parchment's texture as loaded by the last loadSheets (tests: the one of the Application that plays).
+    static const Texture* scrollTexture();
+    /// The wheel's parchment as drawn at the last frame (empty: closed).
+    const Rect& panel() const { return panel_; }
     /// The mouse's pointer is to be seen: the wheel is open, or the mouse just moved and a form is owned (the
     /// badge and the wheel are aimed with it; a visit hides it otherwise).
     bool pointerWanted() const { return wheelShown_ || pointer_ > 0.0f; }
@@ -90,6 +98,7 @@ private:
     int hover_ = -1;       // the disc under the pointer at the last frame drawn
     outremonde::Forme aim_ = outremonde::Forme::Nova;  // where the directions pointed at the last step (display)
     Rect badge_;
+    Rect panel_;
     bool wheelShown_ = false;
     float time_ = 0.0f;
     float pointer_ = 0.0f;  // s left of the pointer shown after a move of the mouse

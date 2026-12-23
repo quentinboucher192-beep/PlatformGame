@@ -161,6 +161,10 @@ export async function inspectPackage(data: Uint8Array): Promise<PackageInfo> {
     for (const o of objects) {
         if (typeof o !== "object" || o === null) continue;
         const ob = o as Record<string, unknown>;
+        // The Outremonde's own objects (game/outremonde: declarer, declarerFormes) are in no editor's list: a level
+        // file edited by hand to hold one is refused — an older game would not play it the same way.
+        if (typeof ob.type === "string" && (ob.type === "crevice" || ob.type === "wire" || ob.type === "soft_earth" || ob.type.startsWith("om_")))
+            throw bad("ce niveau contient un objet réservé à l'Outremonde");
         const r = nums(ob.rect, 4);
         if (!r) continue;
         if (ob.type === "player_start" && !spawn) spawn = [r[0]! + r[2]! / 2, r[1]! + r[3]!];

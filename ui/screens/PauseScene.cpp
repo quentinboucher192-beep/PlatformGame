@@ -452,7 +452,7 @@ void PauseScene::drawMapTab() {
         entries.push_back({mapKeyColor("clebronze"), 6, "Coffre fermé"});
         entries.push_back({mapKeyColor("clebronze"), 7, "Clé"});
     }
-    // A region's map read: its rooms she has not been to yet are paler.
+    // A region's map read: its rooms she has not been to yet are darker.
     if (game_.outremondePartie() && game_.explored().anyKnownOnly()) entries.push_back({Color{150, 160, 180, 255}, 8, "Vue sur une carte"});
     const float lfs = readable(ui, 16.5f);
     const float lineH = std::max(27.0f * u, ui.text().measure("0", FontFace::Body, ui.s(lfs)).y + 6.0f * u), marker = 16.0f * u;
