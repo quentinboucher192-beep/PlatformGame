@@ -14407,6 +14407,7 @@
     "server/site/communaute.js",
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminTasMap.cpp",
+    "ui/screens/GameScene.cpp",
     "ui/screens/RaidBranchScene.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
