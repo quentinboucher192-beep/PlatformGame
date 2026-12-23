@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -16,6 +17,7 @@
 #include <vector>
 
 #include "engine/core/Application.h"
+#include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/rendering/Text.h"
@@ -600,6 +602,55 @@ TEST_CASE("outremonde bestiaire 4: a meeting in the real game loop — awake, on
 }
 
 // 5 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 4 bis: a save of before the bestiary — the creatures of the rooms already entered are known, none told as new") {
+    // What 2.191 to 2.194 wrote: rooms entered, no « vues ». The room of this world that holds the fewest kinds of creatures.
+    const LevelData level = monde();
+    const Layout lay = Layout::of(level);
+    std::map<std::string, std::set<std::string>> parSalle;  // room -> the creatures placed there (never a guardian)
+    std::set<std::string> toutes;
+    for (const LevelObject& o : level.objects) {
+        if (o.type != "enemy" || o.prop<bool>("boss", false)) continue;
+        const EnemyDefinition* d = content().enemy(o.propStr("enemy"));
+        const int room = lay.roomAt(o.rect.center());
+        if (!d || d->outremonde.empty() || room < 0) continue;
+        parSalle[lay.rooms[static_cast<size_t>(room)].id].insert(d->id);
+        toutes.insert(d->id);
+    }
+    CHECK(parSalle.size() >= 3);
+    if (parSalle.empty()) return;
+    const auto salle = std::min_element(parSalle.begin(), parSalle.end(), [](const auto& a, const auto& b) { return a.second.size() < b.second.size(); });
+    const std::set<std::string> attendues = salle->second;
+    CHECK(!attendues.empty());
+    CHECK(attendues.size() < toutes.size());  // some creature lives only elsewhere: it stays a shadow
+
+    Save vieux;
+    vieux.visited = {salle->first};
+    Json fichier = vieux.toJson();
+    fichier.erase("vues");
+    Visite v(960, 540);
+    v.sortir();
+    CHECK(FileUtil::saveJson(Save::file(), fichier));
+    v.entrer();
+    CHECK(v.game != nullptr);
+    if (!v.game) return;
+    CHECK(v.vues() == attendues);
+    CHECK(v.game->outremondePrendreNeuves().empty());  // known already: no « nouvelle créature »
+    int connues = 0;
+    for (const Fiche& f : v.game->outremondeBestiaire()) {
+        if (f.def->isBoss) continue;
+        CHECK(f.vue == attendues.contains(f.def->id));
+        connues += f.vue ? 1 : 0;
+    }
+    CHECK(connues == static_cast<int>(attendues.size()));
+
+    // The same rooms in a save of this version (the key is there, empty): nothing is guessed.
+    v.sortir();
+    CHECK(vieux.write());
+    v.entrer();
+    CHECK(v.game != nullptr);
+    if (v.game) CHECK(v.vues().empty());
+}
+
 TEST_CASE("outremonde bestiaire 5: a shadow tells nothing — no name, description nor attack before the meeting; then all of it, and the guardian's fight") {
     const EnemyDefinition* rad = content().enemy("radicelle");
     const EnemyDefinition* aieule = content().enemy("aieule_racine");
