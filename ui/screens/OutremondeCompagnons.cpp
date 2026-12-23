@@ -84,7 +84,11 @@ bool OutremondeCompanions::feed(outremonde::Save& save, std::string& avis) {
     const Worker* k = roles_.active() ? &roles_.workers().front() : nullptr;
     const outremonde::RoleInfo* own = species_.empty() ? nullptr : outremonde::roleOf(species_);
     // A role still waiting (the Mirage) has no level to gain, nor the one a level changes nothing to (the « Porteuse »).
-    if (!k || k->role == Role::None || k->role == Role::Porteuse || !own || !own->inService) {
+    if (k && own && own->inService && k->role == Role::Porteuse) {
+        avis = std::format("Le rôle de {} n'a pas de niveau : garde la friandise pour un autre compagnon.", name_);
+        return false;
+    }
+    if (!k || k->role == Role::None || !own || !own->inService) {
         avis = "Aucun compagnon ne peut la manger ici.";
         return false;
     }
@@ -118,7 +122,7 @@ void OutremondeCompanions::update(GameWorld& w, float dt) {
         if (std::find(told_.begin(), told_.end(), key) != told_.end()) continue;
         told_.push_back(key);
         const std::string who = k.species == roles_.workers().front().species ? name_ : std::string(Companion::speciesOf(k.species).defaultName);
-        w.hint(k.sense == Worker::Sense::HiddenRoom ? std::format("{} flaire une salle cachée tout près.", who)
+        w.hint(k.sense == Worker::Sense::HiddenRoom ? std::format("{} flaire une salle cachée dans les environs.", who)
                                                     : std::format("{} a repéré un mur à briser.", who),
                4.0f);
     }
@@ -205,7 +209,7 @@ std::string OutremondeCompanions::stateText(const Worker& k) {
     switch (k.role) {
         case Role::Chercheuse: return k.pulled > 0 ? "Attire les éclats" : "Actif";
         case Role::Eclaireur:
-            if (k.senseLeft > 0.0f) return k.sense == Worker::Sense::HiddenRoom ? "Salle cachée proche" : "Mur à briser proche";
+            if (k.senseLeft > 0.0f) return k.sense == Worker::Sense::HiddenRoom ? "Salle cachée dans les environs" : "Mur à briser dans les environs";
             return "À l'affût";
         case Role::Porteuse: return std::format("+{} cases au sac", static_cast<int>(k.tune.power));
         case Role::Lourd:

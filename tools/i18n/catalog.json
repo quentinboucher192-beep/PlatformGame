@@ -20802,7 +20802,7 @@
    ]
   },
   {
-   "fr": "Charge les ennemis, casse les blocs fragiles.",
+   "fr": "Charge les ennemis.",
    "where": [
     "game/outremonde/Compagnons.cpp"
    ]
@@ -65107,6 +65107,12 @@
    ]
   },
   {
+   "fr": "Le rôle de {0} n'a pas de niveau : garde la friandise pour un autre compagnon.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "Le sablier brisé",
    "where": [
     "data/enemies/colosse_givre.json",
@@ -75190,7 +75196,7 @@
    ]
   },
   {
-   "fr": "Mur à briser proche",
+   "fr": "Mur à briser dans les environs",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
    ]
@@ -103204,7 +103210,7 @@
    ]
   },
   {
-   "fr": "Salle cachée proche",
+   "fr": "Salle cachée dans les environs",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
    ]
@@ -106628,7 +106634,7 @@
    ]
   },
   {
-   "fr": "Signale les salles cachées proches et les murs à briser.",
+   "fr": "Signale les salles cachées des environs et les murs à briser.",
    "where": [
     "game/outremonde/Compagnons.cpp"
    ]
@@ -131319,7 +131325,7 @@
    ]
   },
   {
-   "fr": "{0} flaire une salle cachée tout près.",
+   "fr": "{0} flaire une salle cachée dans les environs.",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
    ]

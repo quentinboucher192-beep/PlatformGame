@@ -834,7 +834,7 @@ Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compag
 
 | Compagnon | Rôle | Ce qu'il fait aujourd'hui | Niveau 1 → 10 |
 |---|---|---|---|
-| Lumi | Éclaireur | signale la salle cachée pas encore visitée ou le mur à briser le plus proche (anneaux sur place, flèche près de lui, un message la première fois) | toutes les 8 s → 4 s, à 700 px → 1 300 px |
+| Lumi | Éclaireur | signale une salle cachée des environs pas encore visitée, sinon le mur à briser le plus proche (anneaux sur place, flèche près de lui, un message la première fois) ; une salle cachée à portée passe avant un mur, même plus proche ; il ne signale pas les six recoins de Mini (salles cachées sans mur secret) | toutes les 8 s → 4 s, à 700 px → 1 300 px |
 | Mousse | Soigneur | rend 1 cœur ; cœurs pleins, il garde son soin pour le prochain coup reçu | toutes les 60 s → 40 s |
 | Braise | Attaquant | crache une braise (1 dégât) sur l'ennemi le plus proche qu'aucun mur ne cache | toutes les 2,6 s → 1,4 s, à 260 px → 320 px |
 | Frimas | Gardien | pare un coup d'ennemi (corps, attaque, tir), même mortel ; jamais un piège | toutes les 20 s → 12 s |
@@ -848,7 +848,9 @@ Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compag
 
 * Les rôles font partie du déroulement d'une visite : ils avancent au pas fixe de 120 Hz, juste après le pas du
   monde (`GameScene` : `stepWorld`, puis `OutremondeCompanions::step`), ne lisent que le monde et leur propre état,
-  et s'arrêtent quand le monde attend (un pouvoir à choisir). La même visite avec les mêmes entrées se déroule
+  et s'arrêtent quand l'horloge du monde s'arrête (un pouvoir à choisir). Pendant la courte pause d'un impact
+  (`GameWorld::hitStop`, 8 pas), l'horloge du monde avance : les compagnons continuent d'agir (braises, charge,
+  attentes), alors que le leurre du monde, lui, attend. La même visite avec les mêmes entrées se déroule
   pareil (`CompanionRoles::digest`, vérifié par un test).
 * Rien n'existe hors de l'Outremonde : la campagne, la coopération, les raids, leurs replays et leurs empreintes ne
   voient jamais un rôle. Le seul point commun est `GameWorld::blowGuard`, demandé par `Player::hurt` pour un coup qui
@@ -859,12 +861,20 @@ Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compag
   monde (`GameWorld::setDecoy`) ; la charge de Drakko frappe comme une Impulsion et une Frappe sismique
   (`powerHit`), ce qui casse la roche et les sols fissurés (`power_gate` « impulse » et « ground_pound ») — jamais
   les murs de cristal, qui restent au Dash.
+* Le compagnon ne se tient jamais dans la roche : son point de repos, derrière l'épaule de Nova, est ramené devant
+  le premier solide rencontré depuis elle (dos au mur, plafond bas), et il voit et agit depuis elle s'il s'y trouve
+  quand même un instant. À côté de Mini, ses rayons (vue, braises, charge) traversent les fissures qu'elle emprunte.
+* Ombre garde son leurre quand un mur ne laisse pas de place derrière la créature (le leurre se briserait sur elle).
+* Une charge de Drakko arrivée sur une créature intouchable un instant (Nova vient de la frapper) insiste tant que
+  la charge dure ; l'impact (secousse, son) ne se joue que si un coup a porté ou si quelque chose a cédé.
 * Une visite ne s'ouvre jamais sur un soin : Mousse attend son premier tour. La parade et le leurre sont prêts à
   l'arrivée.
 
 ### Niveaux de rôle et friandises
 
-Un rôle a 10 niveaux. Chaque **friandise stellaire** mangée compte pour un ; passer du niveau n au niveau n + 1
+Un rôle a 10 niveaux. **Aujourd'hui le monde livré contient 665 éclats, soit 44 friandises : le niveau 7 au plus**
+(le niveau 10 demande 90 friandises, 1 350 éclats) ; le prix est gardé, le monde va grandir. Aucun texte du jeu ne
+promet le niveau 10 aujourd'hui (« 40 s au niveau max » décrit le rôle). Chaque **friandise stellaire** mangée compte pour un ; passer du niveau n au niveau n + 1
 en demande 2 n (2, 4, 6… : 90 en tout pour le niveau 10). `CompanionsSave::feed` nourrit un compagnon (jamais plus
 que le dernier niveau n'en demande).
 
@@ -873,7 +883,9 @@ le canal des commandes (`Ordre::Utiliser`, donc par les entrées) : `Partie::uti
 connaît pas à `Partie::autreUsage`, que `OutremondeCompanions::start` renseigne (`OutremondeCompanions::feed`). Le
 compagnon qui suit Nova la mange ; son niveau monte aussitôt dans les règles (`CompanionRoles::setLevel`, sa copie
 suit) et la sauvegarde est écrite. Elle reste dans le sac, avec un avis, quand personne ne peut la manger : pas de
-compagnon emmené, un compagnon sans niveau à gagner (Ondine, dont le rôle n'en a pas ; Mirage, pas encore en service), un rôle déjà au niveau 10. Le badge et la
+compagnon emmené, un compagnon sans niveau à gagner (Ondine, dont le rôle n'en a pas ; Mirage, pas encore en service), un rôle déjà au niveau 10. Ondine a sa propre
+réponse (« Le rôle de … n'a pas de niveau : garde la friandise pour un autre compagnon. »). L'avis passe par
+`Partie::repondre` : plusieurs friandises mangées à la suite depuis la pause laissent un seul message. Le badge et la
 pause montrent le niveau.
 
 ### Sauvegarde : la clé `companions`
@@ -885,6 +897,8 @@ pause montrent le niveau.
 Les friandises mangées par chaque compagnon, par identifiant d'espèce (`Companion::allSpecies`). Une clé absente
 (sauvegarde plus ancienne) : aucun compagnon nourri. Une espèce inconnue, un nombre négatif ou pas entier sont
 ignorés ; un nombre trop grand est ramené à 90.
+À l'écriture, la clé repart de ce qui a été lu : une sous-clé ou une espèce écrite par une version plus récente
+reste telle quelle ; seuls les comptes des espèces connues de cette version sont remplacés.
 
 ### Fichiers
 
@@ -910,6 +924,8 @@ ignorés ; un nombre trop grand est ramené à 90.
 * Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
   « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
   elles, ne sont pas touchées.
+* Ondine et un retour à la 2.192.0 : une sauvegarde qui tient des objets dans les cases prêtées (24 à 29), rouverte
+  par la 2.192.0, les perd (elle ne lit pas « tenues » ; la 2.193.0 et les suivantes, si).
 * Pas encore de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde. Les
   objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
 * Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.

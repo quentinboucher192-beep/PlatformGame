@@ -22,6 +22,7 @@ constexpr float kEmberSpeed = 420.0f;
 constexpr float kChargeSpeed = 560.0f;
 constexpr float kChargeSeconds = 0.75f;
 constexpr float kPullSpeed = 260.0f;
+constexpr float kWallGap = 5.0f;      // pixels a companion keeps from the rock behind Nova
 constexpr float kLureAway = 140.0f;   // how far past the enemy the lure stands
 constexpr float kParryGrace = 0.8f;   // seconds nothing reaches Nova after a parry
 constexpr float kSenseSeconds = 3.0f;
@@ -37,14 +38,25 @@ Vec2 toward(Vec2 from, Vec2 to, float step) {
 
 bool awake(const Enemy& e) { return e.alive() && !e.dormant() && !e.intangible(); }
 
+/// What a companion's rays go through: beside a Mini the cracks she slips into (it is drawn at her size and goes with her).
+uint32_t passes(const GameWorld& w) { return w.player().forme() == Forme::Mini ? ColliderTag::MiniPass : 0u; }
+
+/// Where a companion sees and acts from: its place, or Nova's when the rock holds it (a corner cut while it catches up).
+Vec2 eye(const GameWorld& w, Vec2 at) {
+    MoveOptions o;
+    o.ignoreTags = passes(w);
+    return w.physics().overlapsSolid(Rect::fromCenter(at, {2.0f, 2.0f}), o) ? w.player().center() : at;
+}
+
 /// The enemy nearest to `from` within `reach` that nothing solid hides (null: none).
 Enemy* nearestEnemy(GameWorld& w, Vec2 from, float reach) {
+    from = eye(w, from);
     Enemy* best = nullptr;
     float bestD = reach;
     for (auto& e : w.enemies()) {
         if (!awake(*e)) continue;
         const float d = len(e->center() - from);
-        if (d < bestD && w.physics().lineOfSight(from, e->center())) {
+        if (d < bestD && !w.physics().raycast(from, e->center(), false, passes(w))) {
             best = e.get();
             bestD = d;
         }
@@ -77,13 +89,13 @@ void fold(uint64_t& h, float f) {
 
 const std::vector<RoleInfo>& roles() {
     static const std::vector<RoleInfo> list = {
-        {"lumi", Role::Eclaireur, "scout", "Éclaireur", "Signale les salles cachées proches et les murs à briser.", true},
+        {"lumi", Role::Eclaireur, "scout", "Éclaireur", "Signale les salles cachées des environs et les murs à briser.", true},
         {"sylvanox", Role::Soigneur, "healer", "Soigneur", "Rend 1 cœur toutes les 60 s (40 s au niveau max).", true},
         {"pyralis", Role::Attaquant, "striker", "Attaquant", "Crache des braises sur l'ennemi le plus proche.", true},
         {"glacior", Role::Gardien, "guardian", "Gardien", "Pare un coup toutes les 20 s (12 s au niveau max).", true},
         {"aethra", Role::Porteuse, "carrier", "Porteuse", "+6 cases au sac tant qu'elle suit Nova.", true},
         {"noyau", Role::Chercheuse, "seeker", "Chercheuse", "Attire les éclats proches.", true},
-        {"drakonys", Role::Lourd, "heavy", "Attaquant lourd", "Charge les ennemis, casse les blocs fragiles.", true},
+        {"drakonys", Role::Lourd, "heavy", "Attaquant lourd", "Charge les ennemis.", true},
         {"confins", Role::Leurre, "lure", "Leurre", "Attire les ennemis loin de Nova quelques secondes.", true},
         {"mirage", Role::Copieur, "mimic", "Copieur", "Prend le rôle de l'autre compagnon, à moitié de sa force.", false},
     };
@@ -231,11 +243,16 @@ int CompanionRoles::bagBonus() const {
     return n;
 }
 
-void CompanionRoles::follow(Worker& k, int index, const Player& p) {
+void CompanionRoles::follow(Worker& k, int index, const Player& p, const GameWorld& w) {
     // Behind her shoulder (the second one a little higher and further back); a far jump (a respawn): there at once.
     const float h = p.box.h;
     const Vec2 c = p.center();
-    const Vec2 spot{c.x - p.facing * h * (0.75f + 0.55f * static_cast<float>(index)), c.y - h * (0.85f + 0.3f * static_cast<float>(index))};
+    Vec2 spot{c.x - p.facing * h * (0.75f + 0.55f * static_cast<float>(index)), c.y - h * (0.85f + 0.3f * static_cast<float>(index))};
+    // Never in the rock: her back to a wall or under a low ceiling, it stays before the first solid met from her.
+    if (const auto hit = w.physics().raycast(c, spot, false, passes(w))) {
+        const float l = std::max(1.0f, len(spot - c));
+        spot = c + (spot - c) * std::max(0.0f, *hit - kWallGap / l);
+    }
     if (len(spot - k.pos) > h * 12.0f) {
         k.pos = spot;
         k.prev = spot;
@@ -271,10 +288,10 @@ void CompanionRoles::spit(Worker& k, GameWorld& w) {
     if (k.cooldown > 0.0f) return;
     const Enemy* e = nearestEnemy(w, k.pos, k.tune.reach);
     if (!e) return;
-    const Vec2 d = e->center() - k.pos;
+    const Vec2 d = e->center() - eye(w, k.pos);
     const float l = std::max(1.0f, len(d));
     Ember m;
-    m.pos = m.prev = k.pos;
+    m.pos = m.prev = eye(w, k.pos);
     m.vel = d * (kEmberSpeed / l);
     m.life = k.tune.reach / kEmberSpeed + 0.15f;
     m.damage = k.tune.power;
@@ -290,7 +307,7 @@ void CompanionRoles::stepEmbers(GameWorld& w, float dt) {
         m.life -= dt;
         Vec2 next = m.pos + m.vel * dt;
         bool gone = m.life <= 0.0f;
-        if (const auto hit = w.physics().raycast(m.pos, next)) {
+        if (const auto hit = w.physics().raycast(m.pos, next, false, passes(w))) {
             next = m.pos + (next - m.pos) * *hit;
             gone = true;
         }
@@ -315,6 +332,7 @@ void CompanionRoles::stepEmbers(GameWorld& w, float dt) {
 void CompanionRoles::charge(Worker& k, GameWorld& w, float dt) {
     if (k.act == Worker::Act::Follow) {
         if (k.cooldown > 0.0f) return;
+        k.pos = eye(w, k.pos);
         if (const Enemy* e = nearestEnemy(w, k.pos, k.tune.reach)) {
             k.targetEnemy = e->uid();
             k.target = e->center();
@@ -349,7 +367,7 @@ void CompanionRoles::charge(Worker& k, GameWorld& w, float dt) {
     bool done = k.actLeft <= 0.0f || (k.targetEnemy && !(e && awake(*e)));
     Vec2 next = toward(k.pos, k.target, kChargeSpeed * dt);
     bool wall = false;
-    if (const auto hit = w.physics().raycast(k.pos, next)) {
+    if (const auto hit = w.physics().raycast(k.pos, next, false, passes(w))) {
         next = k.pos + (next - k.pos) * *hit;
         wall = true;
     }
@@ -367,12 +385,16 @@ void CompanionRoles::charge(Worker& k, GameWorld& w, float dt) {
         const int hits = w.damageEnemies(blow, dmg);
         // The cracked rock and the cracked floors give way under it, as under the powers that break them.
         const bool broke = w.powerHit("impulse", blow) | w.powerHit("ground_pound", blow);
-        if (hits > 0 || broke || reached) {
+        if (hits > 0 || broke) {
             did(k, k.pos);
             w.shakeAt(blow, 0.22f);
             w.playSound("sounds/pound_impact.wav", k.pos, 0.7f, 1.2f);
+            done = true;
+        } else if (wall && !reached) {
+            done = true;  // the rock stopped it short of what it charged
         }
-        done = true;
+        // On its target and nothing gave (a creature no blow reaches for an instant, just struck by Nova): it keeps at
+        // it while its charge lasts, without the noise of a blow.
     }
     if (done) {
         k.act = Worker::Act::Follow;
@@ -400,6 +422,8 @@ void CompanionRoles::lure(Worker& k, GameWorld& w, float dt) {
     const Vec2 from = e->center();
     Vec2 at{from.x + side * kLureAway, from.y};
     if (const auto hit = w.physics().raycast(from, at)) at.x = from.x + side * std::max(0.0f, kLureAway * *hit - 18.0f);
+    // No room past it (a wall right behind): the lure would stand on the creature and break at once. It keeps it.
+    if (Rect::fromCenter(at, p.config().size).intersects(e->box.expanded(10.0f))) return;
     k.target = at;
     k.act = Worker::Act::Lure;
     k.actLeft = k.tune.lasting;
@@ -424,20 +448,28 @@ void CompanionRoles::findSpots(GameWorld& w, const Layout& layout) {
         if (e->type() == "power_gate") spots_.push_back({e->box.center(), Worker::Sense::Wall, {}, e->id()});
 }
 
-void CompanionRoles::scout(Worker& k, GameWorld& w, const std::set<std::string>& visited) {
+void CompanionRoles::scout(Worker& k, GameWorld& w, const Layout& layout, const std::set<std::string>& visited) {
     if (k.senseLeft > 0.0f || k.cooldown > 0.0f) return;
     const Vec2 c = w.player().center();
+    // The room she stands in, read at this step (`visited` is written once an image, by the scene).
+    const int here = layout.roomAt(c);
+    const std::string* in = here >= 0 ? &layout.rooms[static_cast<size_t>(here)].id : nullptr;
+    // A hidden room in reach comes before a wall to break, however near the wall (one she cannot break yet would hide
+    // the room turn after turn); among the same kind, the nearest.
     const Spot* best = nullptr;
     float bestD = k.tune.reach;
     for (const Spot& s : spots_) {
         const float d = len(s.at - c);
-        if (d >= bestD) continue;
-        if (s.kind == Worker::Sense::HiddenRoom) {
-            if (visited.contains(s.room)) continue;  // found already
+        if (d >= k.tune.reach) continue;
+        const bool room = s.kind == Worker::Sense::HiddenRoom;
+        if (room) {
+            if (visited.contains(s.room) || (in && *in == s.room)) continue;  // found already
         } else {
             const LevelEntity* e = w.entity(s.entity);
             if (!e || !standing(w, *e)) continue;  // broken already
         }
+        const bool bestRoom = best && best->kind == Worker::Sense::HiddenRoom;
+        if (best && (bestRoom != room ? bestRoom : d >= bestD)) continue;
         best = &s;
         bestD = d;
     }
@@ -491,7 +523,7 @@ void CompanionRoles::step(GameWorld& w, const Layout& layout, const std::set<std
         }
         k.prev = k.pos;
         k.sinceAct += dt;
-        if (k.act == Worker::Act::Follow) follow(k, index, p);
+        if (k.act == Worker::Act::Follow) follow(k, index, p, w);
         ++index;
         if (first) k.prev = k.pos;
         if (k.senseLeft > 0.0f) k.senseLeft -= dt;
@@ -510,7 +542,7 @@ void CompanionRoles::step(GameWorld& w, const Layout& layout, const std::set<std
             case Role::Attaquant: spit(k, w); break;
             case Role::Lourd: charge(k, w, dt); break;
             case Role::Leurre: lure(k, w, dt); break;
-            case Role::Eclaireur: scout(k, w, visited); break;
+            case Role::Eclaireur: scout(k, w, layout, visited); break;
             case Role::Chercheuse: seek(k, w, layout); break;
             case Role::Gardien:   // asked by the blows themselves (guard)
             case Role::Porteuse:  // read by the bag (bagBonus)

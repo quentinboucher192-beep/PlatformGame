@@ -23956,6 +23956,12 @@
     "Outremonde : le compagnon y prend un rôle — Lumi signale les salles cachées et les murs à briser, Mousse rend un cœur, Braise crache des braises, Frimas pare un coup, Ondine prête 6 cases au sac, Pépite attire les éclats, Drakko charge les ennemis, Ombre les attire au loin ; un badge en bas de l'écran dit ce qu'il fait et quand il est prêt": "Otherworld: the companion now has a role there — Lumi points out hidden rooms and breakable walls, Mousse gives a heart back, Braise spits embers, Frimas parries a blow, Ondine lends 6 bag slots, Pépite draws shards, Drakko charges enemies, Ombre lures them away; a badge at the bottom of the screen shows what it is doing and when it is ready",
     "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort": "Otherworld: stellar treats from the Grocery raise the level of the companion's role (10 levels) — more often, farther, stronger",
     "Outremonde : les pouvoirs se choisissent à tout moment — pause, onglet « Pouvoirs » : quatre sont portés, un appui équipe ou retire ; chaque pouvoir garde sa touche et sa recharge": "Otherworld: powers can be chosen at any time — pause menu, \"Powers\" tab: four are carried, one press equips or removes; each power keeps its key and its cooldown",
-    "Outremonde : un pouvoir trouvé l'est pour toujours, même avec quatre pouvoirs déjà portés — la tablette ne demande plus lequel remplacer, et l'onglet montre aussi les tablettes encore endormies": "Otherworld: a power found is kept for good, even with four powers already carried — the tablet no longer asks which one to replace, and the tab also shows the tablets still asleep"
+    "Outremonde : un pouvoir trouvé l'est pour toujours, même avec quatre pouvoirs déjà portés — la tablette ne demande plus lequel remplacer, et l'onglet montre aussi les tablettes encore endormies": "Otherworld: a power found is kept for good, even with four powers already carried — the tablet no longer asks which one to replace, and the tab also shows the tablets still asleep",
+    "Charge les ennemis.": "Charges the enemies.",
+    "Signale les salles cachées des environs et les murs à briser.": "Points out the hidden rooms around and the walls to break.",
+    "Salle cachée dans les environs": "Hidden room around",
+    "Mur à briser dans les environs": "Wall to break around",
+    "Le rôle de {0} n'a pas de niveau : garde la friandise pour un autre compagnon.": "{0}'s role has no level: keep the treat for another companion.",
+    "{0} flaire une salle cachée dans les environs.": "{0} senses a hidden room somewhere around."
   }
 }
