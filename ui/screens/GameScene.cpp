@@ -2907,6 +2907,16 @@ void GameScene::outremondePrepare() {
     // Before the world is built: the level as the save makes it (opt_.level keeps it as built).
     omLayout_ = outremonde::Layout::of(level_);
     omSave_ = opt_.outremondeEssai ? *opt_.outremondeEssai : outremonde::Save::load();  // the trial's lives in memory
+    // A save of before the bestiary (2.191 to 2.194: no « vues »): the creatures of the rooms already entered are known,
+    // not shadows of what was fought there. Once: the save written next holds the key. Nothing is told as new.
+    if (!opt_.outremondeEssai && omSave_.extra.is_object() && !omSave_.extra.contains("vues"))
+        for (const LevelObject& o : level_.objects) {
+            if (o.type != "enemy" || o.prop<bool>("boss", false)) continue;  // a guardian: known once beaten (bestiaire())
+            const int room = omLayout_.roomAt(o.rect.center());
+            const EnemyDefinition* d = g_.content.enemy(o.propStr("enemy"));
+            if (d && !d->outremonde.empty() && room >= 0 && omSave_.visited.contains(omLayout_.rooms[static_cast<size_t>(room)].id))
+                omSave_.vues.insert(d->id);
+        }
     const outremonde::Start st = outremonde::apply(level_, omSave_);
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
