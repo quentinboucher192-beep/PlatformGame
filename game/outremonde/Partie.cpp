@@ -44,6 +44,7 @@ Json Etat::toJson() const {
     if (auSeuil) j["au_seuil"] = true;
     if (!cartes.empty()) j["cartes"] = cartes;
     if (camp) j["camp"] = {{"x", campX}, {"y", campY}};
+    if (!voyage.empty()) j["voyage"] = voyage;
     return j;
 }
 
@@ -102,6 +103,7 @@ Etat Etat::fromJson(const Json& j, int shards) {
             e.camp = std::isfinite(e.campX) && std::isfinite(e.campY) && std::abs(e.campX) <= 1.0e7f && std::abs(e.campY) <= 1.0e7f;
         }
     }
+    if (const Json v = jfield(j, "voyage"); v.is_string() && !v.get<std::string>().empty() && v.get<std::string>().size() <= 64) e.voyage = v.get<std::string>();
     return e;
 }
 
@@ -269,11 +271,16 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     pretes_.clear();
     demarrerVif(w);
     regleSac();
-    if (etat.camp && !etat.auSeuil) {
-        // The portable balise brought her back (GameScene::outremondePrepare): it is used up.
+    if (etat.camp && !etat.auSeuil && etat.voyage.empty()) {
+        // The portable balise brought her back (GameScene::outremondePrepare): it is used up. Not by a travel between
+        // balises, which comes first: it stays set.
         etat.camp = false;
         modifie_ = true;
         if (etat.annonce != 1) w.hint("Balise portable : te revoici où tu l'avais posée.", 4.0f);
+    }
+    if (!etat.voyage.empty()) {  // arrived (GameScene::outremondePrepare took the mark as checked by arrivee())
+        etat.voyage.clear();
+        modifie_ = true;
     }
     if (etat.annonce == 1) {
         w.hint(etat.vies > 1 ? std::format("Plus de cœurs : une vie en moins. Il t'en reste {}.", etat.vies)
@@ -655,6 +662,7 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
         case Ordre::VifVerser:
         case Ordre::VifReparer:
         case Ordre::VifPorter: ordreVif(w, k); return;
+        case Ordre::Voyager: ordreVoyage(w, k); return;  // before the base's handler: 22 is among its numbers
         default:
             if (auto it = autres_.find(static_cast<uint8_t>(k.ordre)); it != autres_.end() && it->second) it->second(w, k);
             return;

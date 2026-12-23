@@ -59,6 +59,9 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
   Depuis l'étape 2, une vie perdue rend tous les cœurs ; « Recommencer » et quitter puis revenir n'en rendent
   aucun (la balise d'arrivée est déjà allumée ; les autres soignent encore, une fois par visite).
 * **Quitter** (« Retour à la carte ») : rien n'est perdu, aucune confirmation n'est demandée.
+* **Voyager de balise en balise** : une fois un gardien battu, depuis une balise allumée ou depuis Le Seuil, la
+  « Grande carte » de la pause emmène Nova à une balise déjà touchée, sans rien dépenser
+  ([Voyager loin](#voyager-loin--la--grande-carte-)). Les balises touchées sont gardées pour toujours.
 * Il n'y a ni chronomètre, ni médaille, ni classement : l'écran affiche le nombre de **salles visitées** et le
   nom de la région.
 * Rien de ce monde n'est compté ailleurs : ni record, ni succès, ni statistiques (le temps passé ici n'est
@@ -633,7 +636,9 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Coffre (base) | 19 | a : une case du coffre à ouvrir (rang × 16 + colonne), 255 : le fermer |
 | Vendre (base) | 20 | a : case du sac (255 : tous les trésors du sac), b : combien de la pile (0 : toute la pile) ; devant la Brocante |
 | Agrandir (base) | 23 | a : case du sac qui porte un plan de la base : le terrain passe à la taille suivante |
-| la base | 21, 22, 24 à 31 | réservés à l'étape 4 (fabriquer, téléporter…) |
+| Voyager | 22 | b × 256 + c : le rang de la balise dans le réseau du monde (65 535 : Le Seuil) ; a : zéro |
+| Fabriquer (base) | 21 | a : la recette (sa place dans `recettes()`) ; devant l'établi |
+| la base | 24 à 31 | réservés |
 | les compagnons | 32 à 47 | 32 « Emmener », 33 « Rôle », 34 « Collier » (`game/outremonde/Niche.h`) ; 35 à 47 libres |
 | Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
 | Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
@@ -652,7 +657,7 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : 
 * L'interface n'applique jamais rien elle-même : elle appelle `GameScene::outremondeOrder(commande)`, qui joue
   un pas immobile portant l'ordre. Le monde revérifie tout (objet présent, bourse suffisante, Nova devant la
   boutique, place dans le sac) : un ordre impossible ne fait rien.
-* Si l'ordre renvoie Nova ailleurs (pierre de retour), l'écran qui l'a donné se ferme
+* Si l'ordre renvoie Nova ailleurs (pierre de retour, voyage de balise en balise), l'écran qui l'a donné se ferme
   (`GameScene::outremondeLeaving`) et la visite repart de la sauvegarde.
 
 ### Dans le code
@@ -695,7 +700,9 @@ sauvegarde les garde telles quelles (`tenues`).
 * `ramasses` : tous les éclats ramassés depuis le début (une vie tous les 100) ; `bourse` : ce qui reste à
   dépenser ; `coeurs` : cœurs faits de fragments ; `sante` : cœurs pleins à la dernière image (0 : tous).
 * `sac` : `[case, objet, nombre]` des cases occupées ; `chutes` : les sacs laissés par terre (8 au plus).
-* `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour).
+* `annonce` et `au_seuil` n'existent que le temps d'une relance (vie perdue, pierre de retour, voyage vers Le Seuil) ;
+  `voyage` aussi : le nom (1 à 64 caractères) de la balise où la prochaine visite arrive, écrit par l'ordre 22 et
+  effacé à l'arrivée ([Voyager loin](#voyager-loin--la--grande-carte-)).
 * `cases` : les cases propres au sac (24, +6 par poche, 48 au plus) ; `tenues` : les cases gardées en plus (prêtées, ou
   encore pleines après un bonus repris), absente quand il n'y en a pas ; `cartes` : les régions dont la carte a été lue (32 au plus) ;
   `camp` : `{x, y}`, les pieds de Nova là où une balise portable est posée (absente : aucune).
@@ -1145,6 +1152,107 @@ sauvegarde (relue, ancienne, hostile), les ordres portés par les entrées (refu
 coffre lié, le monde construit (terrain sur un sol plein, Brocante), « la main » et la vraie boucle du jeu d'une
 visite à la suivante.
 
+## Voyager loin : la « Grande carte »
+
+Premier des trois outils du cahier des charges [OUTREMONDE_VOYAGE.md](OUTREMONDE_VOYAGE.md) (les épingles et la route
+viendront après ; rien ne les annonce encore). La mesure de la relance qui l'a précédé est dans
+[PERFORMANCE.md](PERFORMANCE.md) (« La relance d'une visite de L'Outremonde, monde par monde »).
+
+**Pour le joueur.** Dans la pause, onglet **Carte**, une ligne **Grande carte** s'ouvre sous la carte (pas dans
+l'essai de l'Antichambre). Elle dit « Voyager : bats un gardien », puis, le premier gardien battu, « Voyager de balise
+en balise » (« Voyager : fermé pendant cette visite » quand la sauvegarde vient d'une version plus récente du jeu :
+rien n'y est écrit, l'onglet dit « fermé »). L'écran montre un rectangle par salle visitée, de la couleur de sa région (le contour seul pour une salle
+connue par une carte lue ; une salle cachée jamais visitée n'est ni dessinée, ni comptée), et cinq signes : un
+drapeau plein (une balise où l'on peut voyager), un drapeau creux (touchée, dans une région encore fermée), un drapeau
+gris barré (vue, jamais touchée), une maison (Le Seuil), un anneau (Nova).
+
+| | Clavier | Manette | Souris |
+|---|---|---|---|
+| Viser une balise | flèches (elles sautent de balise en balise) | croix, stick | clic sur une salle (ne voyage jamais) |
+| Région suivante / précédente | Tab / Maj + Tab | Y / X | ‹ › du panneau |
+| Voyager | Entrée | A | le bouton « Voyager » |
+| Déplacer la vue | — | — | glisser, molette (Maj : de côté) |
+| Fermer | Échap | B | « Fermer » |
+
+À l'ouverture, le trajet utile est déjà visé : Le Seuil quand Nova est à une balise ; au Seuil, la dernière balise où
+elle s'est tenue et où elle peut aller. Un voyage refusé dit pourquoi sous le bouton et répond par le son d'erreur :
+le bouton n'est jamais muet.
+
+**Les règles** (`game/outremonde/Voyage.cpp`, une seule fonction pour l'écran et pour le moteur :
+`Partie::refusVoyage`).
+
+* **Gagner** : rien n'est écrit « débloqué ». Une région s'ouvre quand tous les boss d'une de ses salles
+  `kind: "gardien"` sont dans `taken` ; la région du Seuil s'ouvre avec n'importe quel antre vaincu. Un boss hors d'un
+  antre n'ouvre rien ; une région sans antre reste fermée (« Le gardien de cette région n'est pas encore là. »).
+* **Destinations** : une balise touchée d'une région ouverte ; Le Seuil ; et, depuis Le Seuil seulement, la dernière
+  balise de chaque région encore fermée (« dernière » : la dernière où Nova s'est tenue — touchée, quittée par un
+  voyage, ou rejointe par un voyage). La balise du Seuil et la balise portable ne sont ni départ ni destination.
+* **Départ** : à moins de 48 px d'une balise **allumée**, ou n'importe où dans la salle du Seuil.
+* **Refus**, le premier qui s'applique, chacun avec sa phrase : rien n'est enregistré pendant cette visite (sauvegarde
+  d'une version plus récente, essai de l'Antichambre) ; aucun gardien battu ; balise jamais touchée ; région fermée ;
+  dernière balise d'une région fermée visée d'ailleurs que du Seuil ; « Tu y es déjà. » ; un gardien, un boss ou une
+  embuscade engagés, ou la salle d'un antre ; ni balise allumée ni Seuil. Nova tombée, départ déjà demandé, rang hors
+  du réseau : rien, sans message.
+* **Combat ordinaire : pas de refus.** Seuls un gardien ou un boss engagé et une embuscade empêchent de partir ;
+  ailleurs, atteindre la balise suffit. C'est voulu : le générateur ne place aucune créature à portée d'une balise.
+* **Coût** : aucun. Le son `teleport_out.wav`, le fondu de la relance ; le titre de la région sert de message d'arrivée.
+* **Ce qu'un voyage change** : exactement ce que change une Pierre de retour. Les ennemis, les orbes et les salles non
+  réussies reviennent ; les cœurs, la forme, le vif, les armures, le sac, la bourse, les vies restent tels quels ; la
+  balise d'arrivée est rallumée **sans soigner** et devient le point de retour après une chute (un voyage vers Le
+  Seuil ne le change pas). La balise portable posée **reste posée**, le lit occupé n'est pas quitté : le voyage passe
+  avant eux.
+* **Rentrer au Seuil soigne** : à l'arrivée les cœurs sont ceux du départ, mais la balise du Seuil, éteinte à chaque
+  retour, les rend tous quelques pas plus loin, comme après une Pierre de retour. Voulu, et neuf, puisque le voyage est
+  gratuit : rentrer à sa base soigne.
+* **Rien ne se contourne** : le moteur vérifie à l'ordre (`Partie::refusVoyage`) et à l'arrivée (`Partie::arrivee`,
+  comme si Nova partait du Seuil) : une marque `voyage` écrite à la main vers une balise non permise, inconnue ou
+  jamais touchée est effacée, et l'arrivée est l'arrivée ordinaire. Limite honnête : qui écrit un gardien dans `taken`
+  obtient sa région, comme pour tout le reste de ce fichier local, sans classement.
+* **L'annonce** : un titre de 5 s, « Ta carte s'enrichit », sous-titre « Pause › Carte : voyager (Les Racines
+  suspendues) », une fois par région, jamais sur « VAINCU » ni sur un autre titre (`GameScene::outremondeCarteNews`,
+  après `outremondeFormeNews`). Une partie déjà avancée reçoit tout en un seul titre à sa première visite. Rien dans
+  l'essai, ni quand rien ne peut être écrit.
+
+**Par les entrées.** Le voyage est l'ordre 22 du [canal des commandes](#le-canal-des-commandes), joué dans un pas
+immobile (`GameScene::outremondeOrder`) : l'écran ne déplace jamais Nova lui-même. L'ordre écrit la marque
+(`objets.voyage`, ou `au_seuil`), la visite est sauvegardée puis refaite (`Partie::Suite::Retour`, le chemin de la
+Pierre de retour). Le jeu coupé entre l'ordre et la relance : la visite suivante arrive à destination.
+`kSimulationVersion` et les empreintes ne bougent pas : hors de l'Outremonde, `command` vaut zéro.
+
+**La sauvegarde** (`version` reste 1 ; les deux clés sont au premier niveau du fichier, gardées telles quelles par
+les versions 2.191 à 2.197, qui ne les lisent pas) :
+
+```json
+"balises": ["balise_2752_616", "balise_1712_1896"],
+"annonces": ["voyage:racines"]
+```
+
+* `balises` : les noms des balises du réseau que Nova a touchées, la dernière où elle s'est tenue à la fin (textes de
+  1 à 64 caractères, 4 096 au plus, un nom écrit deux fois garde sa dernière place). Un nom que le monde ne connaît
+  plus est gardé à sa place et n'est jamais proposé. **Clé absente** (sauvegarde des 2.191 à 2.197) : une fois, les
+  balises des salles déjà visitées comptent comme touchées, `checkpoint` en fin de liste ; la clé est écrite à la
+  sauvegarde suivante, même vide.
+* `annonces` : ce qui a déjà été annoncé (`voyage:<région>`), pour ne pas le redire.
+* Le réseau lui-même n'est pas gardé : il est relu du monde tel qu'il est bâti (`Partie::lireReseau` : les balises
+  hors de la salle du Seuil, dans l'ordre du fichier ; 11 dans le monde livré, plus celle du Seuil).
+
+**Dans le code.** `game/outremonde/Voyage.cpp` (réseau, règles, ordre, arrivée), `Commande.h` (`Ordre::Voyager`),
+`Partie.h` (`Etat::voyage`, `Relais`, `Antre`), `Vif.cpp` (`balisePres`, la balise notée quand elle est touchée),
+`Outremonde.h/.cpp` (`Save::balises`, `annonces`) ; `ui/screens/OutremondeCarte.h/.cpp` (l'écran : tout y est mesuré,
+rien n'y est placé à l'œil ; `outremonde::carte::cibleSuivante`, le saut des flèches, est une fonction pure),
+`GameScene` (`outremondeCarteLigne`, `outremondeCarteNews`, l'arrivée dans `outremondePrepare`), `PauseScene` (la
+ligne).
+
+Captures : `--outremonde --pause --online-open carte` ouvre la pause sur l'onglet « Carte », `--online-open grandecarte`
+la « Grande carte » par-dessus.
+
+`./build/bin/cosmic_tests "voyage |grande carte"` (`tests/test_outremonde_voyage.cpp`) : « voyage 1 » à « 10 » (ancienne
+sauvegarde et fichier hostile, région par région, chaque refus, revenir d'où l'on part, deux régions entamées, mêmes
+entrées même visite, arrivée avec lit et balise portable, fichier modifié et jeu coupé, le monde livré, les annonces
+et leur anglais) et « grande carte 1 » à « 5 » (la ligne de la pause, clavier / manette / souris, le placement en
+français et en anglais à 960 × 540, 1280 × 720 et 1920 × 1080 avec les 65 salles visées au clic, toute cible atteinte
+aux flèches, rien de caché).
+
 ## Le plan en six étapes
 
 | Étape | Contenu |
@@ -1406,6 +1514,9 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 * Une entrée de `LIVRES` retouchée à la main (sorte, butin) n'est pas détectée : comme `DELIVERED`, ne jamais la
   modifier.
 * Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
+* La « Grande carte » n'a qu'un outil, le voyage : ni épingles ni route pour l'instant, une seule échelle, pas de
+  zoom ni de touche directe. Un voyage refait le monde en entier, comme une chute : imperceptible aujourd'hui, trop
+  long dans un monde bien plus grand tant que la relance n'est pas accélérée ([PERFORMANCE.md](PERFORMANCE.md)).
 * Le vif : deux armures seulement ; ni agrafes, ni trempes, ni teintes, ni échange contre des éclats pour l'instant.
 * Le vif : l'effet durable posé par une créature ordinaire pendant un combat de gardien est attribué au gardien (la
   Rancune marquerait donc le gardien) ; aucune créature des Racines n'en pose.

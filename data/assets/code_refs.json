@@ -1010,6 +1010,9 @@
    "game/powers/Powers.cpp": 1,
    "game/powers/PowersNew.cpp": 1
   },
+  "sounds/teleport_out.wav": {
+   "game/outremonde/Voyage.cpp": 1
+  },
   "sounds/thorn_wall.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
    "game/gameplay/entities/ClockworkNature.cpp": 1,
@@ -1042,6 +1045,7 @@
    "ui/screens/CoopLobbyScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 2,
    "ui/screens/OutremondeBase.cpp": 7,
+   "ui/screens/OutremondeCarte.cpp": 1,
    "ui/screens/OutremondeNiche.cpp": 1,
    "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 1,
@@ -1077,6 +1081,7 @@
    "ui/screens/NotificationsScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 2,
    "ui/screens/OutremondeBase.cpp": 5,
+   "ui/screens/OutremondeCarte.cpp": 1,
    "ui/screens/OutremondeCoffre.cpp": 1,
    "ui/screens/OutremondeCompagnons.cpp": 2,
    "ui/screens/OutremondeNiche.cpp": 1,
@@ -1102,6 +1107,7 @@
    "ui/screens/DownloadedReplaysUi.cpp": 1,
    "ui/screens/GhostSetupScene.cpp": 1,
    "ui/screens/GiftsScene.cpp": 1,
+   "ui/screens/OutremondeCarte.cpp": 2,
    "ui/screens/PauseScene.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 4
   },
@@ -1114,6 +1120,7 @@
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 1,
+   "ui/screens/OutremondeCarte.cpp": 3,
    "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 4,
    "ui/screens/PauseMenu.cpp": 6,

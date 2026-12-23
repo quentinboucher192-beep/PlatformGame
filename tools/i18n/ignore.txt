@@ -748,6 +748,7 @@ sables
 arrive
 collier
 sifflet
+annonces
 anneau
 goutte
 grains

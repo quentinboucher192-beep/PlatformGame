@@ -38,7 +38,7 @@ vie, pierre de retour, ou vie perdue sans balise -> l'essai repart à neuf, depu
 
 ## 2. Les leçons
 
-Marcher, sauter et frapper ne sont pas enseignés (le portail demande 30 reliques). Textes FR de 173 à 202 caractères, EN de 163 à 201
+Marcher, sauter et frapper ne sont pas enseignés (le portail demande 30 reliques). Textes FR de 186 à 234 caractères, EN de 181 à 233
 (la plus longue carte actuelle : 250). Une carte = `tutorial::Card` ; elle s'ouvre par un événement du niveau et arrête le jeu.
 
 | N° / id | Ouverte par | Ce que le joueur fait | Réussite, vérifiée par le jeu |
@@ -57,7 +57,7 @@ Touches (glyphes réellement réglés) : 1 « Voir la carte » {Pause} · 2 « A
 
 | N° | FR | EN |
 |---|---|---|
-| 1 | **Un seul grand monde** — Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause se dessine à mesure. Ici, c'est un essai : ta vraie partie ne bouge pas. | **One big world** — No timer, no finish line: one single world, made of rooms. Go where you like, come back when you like; the map in the pause menu draws itself as you go. This is a trial: your real game does not change. |
+| 1 | **Un seul grand monde** — Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause se dessine à mesure, et gagne des outils quand tu explores. Ici, c'est un essai : ta vraie partie ne bouge pas. | **One big world** — No timer, no finish line: one single world, made of rooms. Go where you like, come back when you like; the map in the pause menu draws itself as you go, and gains tools as you explore. This is a trial: your real game does not change. |
 | 2 | **Les éclats et Lumen** — Les éclats sont ta monnaie, et 100 ramassés donnent une vie. Il te manque un cœur : remplis ta bourse, puis achète une Fiole de soin à Lumen, au bout de la salle. Ton achat ouvrira la porte. | **Shards and Lumen** — Shards are your money, and 100 picked up give a life. You are missing a heart: fill your purse, then buy a Healing vial from Lumen, at the end of the room. Your purchase will open the door. |
 | 3 | **Un coffre, une clé** — Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, prends-la et reviens ouvrir. Dans l'Outremonde, la clé est toujours ailleurs. | **A chest, a key** — A wooden chest needs a bronze key. Its key shines up there, on the ledge: climb the branches, take it and come back to open the chest. In the Otherworld, the key is always somewhere else. |
 | 4 | **Ton sac** — Ce que tu portes est dans ton sac : pause, onglet « Sac ». Choisis un objet, puis « Utiliser », ou « Objet rapide » pour t'en servir sans quitter le jeu. Un objet utilisé, et la porte de droite s'ouvre. | **Your bag** — What you carry is in your bag: pause, "Bag" tab. Pick an object, then "Use", or "Quick object" to use it without leaving the action. Use one object, and the door on the right opens. |

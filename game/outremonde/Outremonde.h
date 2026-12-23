@@ -82,6 +82,13 @@ struct Save {
     /// of before: the first found are carried). An empty list is a choice: everything put away.
     std::optional<std::vector<std::string>> equipes;
     std::string balise;               // the last checkpoint touched ("": the level's start)
+    /// Voyager (docs/OUTREMONDE_VOYAGE.md, key « balises »): the names of the balises touched, the last one Nova stood at
+    /// at the end. `balisesLues`: the key was in the file (absent: a save of 2.191 to 2.197, Partie::lireReseau counts the
+    /// balises of the rooms entered, once); the key is written from then on, empty too. A name the world no longer knows is
+    /// kept and never offered.
+    std::vector<std::string> balises;
+    bool balisesLues = false;
+    std::set<std::string> annonces;   // what the large map gained and was told once (key « annonces »: « voyage:racines »)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
     /// The world pixel of the map's first cell (key « map.origine », absent: 0, 0 — every save before the grand monde).
