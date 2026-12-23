@@ -4,14 +4,15 @@
 Run from the repository root:  python3 tools/assetgen/environment/generate.py
 Optional args: names of steps to run (tiles platforms backgrounds bg_pyralis bg_glacior decor
 decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet
-drakonys_planet stories raids raid_film decor_horloger decor_asterion),
+drakonys_planet stories raids raid_film decor_horloger decor_asterion outremonde_conduits outremonde_sables
+outremonde_forge),
 --review to also write upscaled review sheets to /tmp/claude-0/assetreview/environment/,
 --no-validate to skip the contract checker.
 
 Produces (paths relative to assets/):
   textures/tiles/{ruin_stone,ancient_metal,crystal,root}.png/.json            (tiles)
   textures/tiles/{basalt,obsidian,forge_metal,glacier_ice,snow_rock,frost_metal}.png/.json
-  textures/tiles/platforms.png/.json (7 styles)                               (platforms)
+  textures/tiles/platforms.png/.json (11 styles; L'Outremonde's three rows are drawn by its regions' scripts)  (platforms)
   backgrounds/sylvanox/{sky,far,mid,near,abyss,fg_vines}.png                  (backgrounds)
   backgrounds/pyralis/{sky,far,mid,near,abyss,fg_embers}.png                  (bg_pyralis)
   backgrounds/glacior/{sky,far,mid,near,abyss,fg_icicles}.png                 (bg_glacior)
@@ -31,6 +32,10 @@ Produces (paths relative to assets/):
   ui/raids/asterion.png/.json (the titan of the clan raids in layers, its states and hit masks)  (raids)
   sprites/decor/horloger_decor.png/.json (raid 2's arenas and vestiaires)    (decor_horloger)
   sprites/decor/asterion_decor.png/.json (the props of Asterion's arenas and vestiaires, 2.140)  (decor_asterion)
+  textures/tiles/conduit_iron.png/.json, backgrounds/outremonde_conduits/{sky,far,mid,abyss,near,fg_vapeur}.png  (outremonde_conduits)
+  textures/tiles/hollow_sandstone.png/.json, backgrounds/outremonde_sables/{sky,far,mid,abyss,near,fg_dust}.png  (outremonde_sables)
+  textures/tiles/drowned_slag.png/.json, backgrounds/outremonde_forge/{sky,far,mid,abyss,near}.png              (outremonde_forge)
+    (L'Outremonde's regions 2 to 4; each script also runs alone, with --scale 4 --out DIR and --check)
 All generators are deterministic (fixed seeds).
 """
 import os
@@ -65,6 +70,9 @@ MODULES = {
     "raid_film": ("story_asterion", "generate"),  # 2.68: Asterion's film (after the titan's sprite)
     "decor_horloger": ("decor_horloger", "generate"),  # raid 2's arenas and vestiaires (HORLOGER_REVISION 3)
     "decor_asterion": ("decor_asterion", "generate"),  # 2.140: the props of Asterion's arenas and vestiaires
+    "outremonde_conduits": ("outremonde_conduits", "generate"),  # L'Outremonde, Les Conduits: tiles and backdrop
+    "outremonde_sables": ("outremonde_sables", "generate"),      # Les Sables creux
+    "outremonde_forge": ("outremonde_forge", "generate"),        # La Forge noyée
 }
 
 
@@ -76,7 +84,8 @@ def load_step(name):
 
 ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor", "decor_pyralis",
          "decor_glacior", "decor_confins", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
-         "confins_planet", "drakonys_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion"]
+         "confins_planet", "drakonys_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion",
+         "outremonde_conduits", "outremonde_sables", "outremonde_forge"]
 
 
 def main(argv):

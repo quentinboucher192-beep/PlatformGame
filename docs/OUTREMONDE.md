@@ -187,6 +187,73 @@ nouvelles), et chaque coffre a sa clé dans la même livraison. Aucun nouveau fr
 monde font un cœur. Une salle redessinée garde ces places libres, comme celles des cages et des entrées des
 passages de Mini, et un trou ajouté s'ouvre à côté ; si une place livrée ne peut plus exister, le générateur s'arrête et la nomme.
 
+### Le décor d'une région
+
+L'Outremonde est un seul niveau, avec un seul fond. Une région peut déclarer le sien dans
+`metadata.outremonde.regions[]`, par trois champs **facultatifs** :
+
+```json
+{ "id": "forge", "name": "La Forge noyée", "color": "#ff5f3d",
+  "background": [ { "texture": "backgrounds/outremonde_forge/sky.png", "factor": [0, 0], "fill": true }, … ],
+  "backgroundColor": "#0c0708",
+  "ambientLight": "#dac8c2" }
+```
+
+* `background` : les plans, écrits comme ceux d'un niveau (docs/LEVEL_FORMAT.md) ; 16 au plus. `backgroundColor` : la
+  couleur derrière eux. `ambientLight` : la lumière de la région. Un champ absent garde celui du niveau : Le Seuil et
+  Les Racines suspendues ne déclarent rien et ne changent pas d'un pixel.
+* Le jeu montre le décor de la région de la salle où se trouve Nova (`GameRenderer::showRegion`, appelé à chaque image
+  d'après `Layout::roomAt`), avec un fondu de 0,6 s du temps montré du monde au passage d'une région à l'autre, sans
+  fondu à l'arrivée. Entre deux salles, la dernière région reste. La carte de la pause montre la même région. Les
+  images des plans sont chargées et empaquetées avec le niveau (`AssetCatalog`, `DependencyCollector`).
+* Les plans qui déclarent `scroll` (px/s) dérivent avec le **temps montré du monde** (`GameWorld::shownTime`), jamais
+  avec l'horloge de l'ordinateur : une partie rejouée donne la même image, et la pause les arrête. Avant cette
+  version le jeu leur donnait toujours 0 : ils ne bougeaient pas.
+* Rien de cela ne fait partie de la simulation.
+
+**La référence verticale des plans.** Un plan se déplace de (hauteur de la caméra − référence) × `factor[1]`. Après
+la construction du rendu, la référence est le milieu du niveau entier (l'éditeur, les aperçus) ; **en jeu, dans
+l'Outremonde, `GameScene::outremondeUpdate` la replace à chaque image sur le milieu de la salle où est Nova**
+(`setParallaxReference`, en glissant d'une salle à l'autre). L'image est donc la même dans toutes les salles, tout en
+haut comme tout en bas du monde, et un facteur vertical non nul est permis. Il est borné par la salle : dans une salle de
+640 px vue sur 270 px, la caméra s'écarte d'au plus 185 px du milieu, et un plan de 360 px sans `fillAbove` /
+`fillBelow` ne peut glisser que de 45 px avant de montrer son bord — donc `factor[1]` ≤ 0,24 sans décalage, moins avec
+un `offset`. Les Conduits et la Forge noyée utilisent 0,05 à 0,2, avec `fillAbove` et `fillBelow` sur leur plan proche ;
+les Sables creux gardent 0 partout (dessinés ainsi). Un plan de premier plan à `factor[1]` = 1 (la vapeur des Conduits,
+comme les lianes des Racines) est posé dans le monde : son `offset` de −330 le met sous le plafond d'une salle de 640 px.
+
+La règle, en une ligne : **référence = milieu de la salle où est Nova ; déplacement d'un plan ≤ (hauteur de la salle −
+hauteur de la vue) / 2 × `factor[1]`**. Pour une salle : (640 − 270) / 2 = 185 px, soit 9 px à 0,05, 22 px à 0,12 et
+37 px à 0,2, sous les 45 px de marge. Pour la plus petite salle du monde livré, un recoin caché de 80 px (les autres
+font 96 px) : (80 − 270) / 2 est négatif, la salle ne borne rien ; la caméra cadre alors Nova dans le recoin et la
+cellule de 640 px où il est creusé, et le déplacement reste sous les 185 px de cette cellule. Ce sont donc les salles
+de 640 px qu'il faut prévoir ; toutes les salles du monde livré font 640 px de haut ou sont un tel recoin.
+
+**L'éditeur, les aperçus, la pause.** Le canevas de l'éditeur de niveaux garde une image fixe du fond du niveau (plans
+au temps 0, aucune région suivie), comme avant ; un monde construit sans être joué (aperçus, vignettes) est au temps 0.
+Le temps montré n'avance que par les pas joués : la pause, la carte et les écrans de la base ne le font ni avancer ni
+reculer, le fond reprend où il en était.
+
+**Où sont rangés les décors.** `tools/levelgen/outremonde_decors.py` tient, par identifiant de région, le matériau
+des murs, le style des plateformes et les trois champs ci-dessus. Quand une région s'ouvre, le générateur du monde
+l'importe : `DECORS["forge"]["material"]` et `["platform"]` pour ses salles (à la place de `ROCK`, `BRANCH`), et
+`**region_fields("forge")` dans son entrée de `regions`. Les murs secrets de la région reçoivent le même
+`"material"` (l'entrée de la palette est en `ruin_stone`). `python3 tools/levelgen/outremonde_decors.py --check`
+vérifie que les textures existent, que matériaux et styles sont déclarés dans le jeu et qu'aucun plan ne montre son
+bord dans une salle. Les images viennent de `tools/assetgen/environment/outremonde_<région>.py` (docs/ASSET_SPEC.md,
+§ 25). Essais : `tests/test_outremonde_decors.cpp`.
+
+| Région | Matériau | Plateforme | Ce qui bouge dans le fond |
+|---|---|---|---|
+| Les Conduits (`conduits`) | `conduit_iron` | `conduit_pipe` | deux bancs de vapeur (5 et 8 px/s) |
+| Les Sables creux (`sables`) | `hollow_sandstone` | `sand_shelf` | la poussière, derrière et devant (4 et 14 px/s) |
+| La Forge noyée (`forge`) | `drowned_slag` | `forge_grate` | la houle de lave (5 px/s) |
+
+Pour les salles : `"decorTop": false` sur le sol des passages d'une case (les décors du dessus n'y encombrent pas la
+vue) ; des murs d'au moins deux cases près d'un angle rentrant (les coudes intérieurs ne se posent que sur une case
+entourée de quatre pleines). Les tuiles et les plateformes ne s'animent pas : ce qui bouge dans une salle vient des
+émetteurs de particules (`emitter`) et des décors animés.
+
 ### La sauvegarde
 
 Un fichier `outremonde.json` dans le dossier du joueur, écrit à chaque découverte (nouvelle salle, objet pris,
