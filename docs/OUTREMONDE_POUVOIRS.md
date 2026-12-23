@@ -14,6 +14,12 @@
 - **Sauvegarde** : `GameScene::outremondeSave` n'écrit `equipped` qu'une fois la visite démarrée (`Partie::demarree()`), pour qu'une
   écriture faite avant ne note jamais « rien de porté » ; une clé `equipped` qui n'est pas une liste est lue comme « jamais choisi ».
 - **Onglet** : tant qu'un changement attend le sol, la ligne du bas le redit sous chaque case (`Partie::pouvoirsEnAttente()`).
+- **Règles, après relecture contradictoire** : un pouvoir retiré puis remis avant le sol n'attend rien (Nova porte déjà le choix, dans
+  son ordre) ; la recharge d'un pouvoir retiré est gardée en secondes restantes et ne descend pas pendant que Nova est morte ou
+  réapparaît (elle descend encore pendant un arrêt sur image, quelques dixièmes de seconde au plus) ; à dos de monture, un pouvoir
+  « actif » ne retient pas le changement ; un pouvoir donné par le monde lui-même (événement, essai qui le prête) est adopté comme
+  trouvé et choisi pour la visite ; l'indice du mur ne parle pas quand le Dash est déjà choisi et attend le sol ; une clé `equipped`
+  d'une version plus récente garde les pouvoirs que ce monde ne donne pas.
 - **Tablettes du monde** : trois aujourd'hui (Onde énergétique, Dash, Triple saut), plus deux comme à l'écriture de la conception.
 
 

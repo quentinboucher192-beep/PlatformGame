@@ -14,6 +14,7 @@
 
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
+#include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/rendering/Text.h"
 #include "game/GameServices.h"
@@ -416,5 +417,42 @@ TEST_CASE("outremonde pouvoirs écrans: the tab measured — 0, 1, 4, 5 and ever
     v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
     CHECK(v.lit("Sleeping tablet"));
     CHECK(v.lit("It is waiting in a sanctuary of this world."));
+    v.fermer();
+    // … every power, every answer: nothing left in French (the audit of --i18n-audit, docs/I18N.md).
+    v.p().trouves = tous;
+    v.p().equipes.assign(tous.begin(), tous.begin() + 4);
+    v.ouvrir();
+    CHECK(v.descendre("pouv0"));
+    i18n::startAudit();
+    v.entree();  // « Removed: … »
+    v.entree();  // « Equipped: … »
+    for (int c = 1; c < static_cast<int>(tous.size()); ++c) {
+        if (c % kOutremondePouvoirsCols == 0) {
+            v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+            for (int k = 0; k < kOutremondePouvoirsCols; ++k) v.press(SDL_SCANCODE_LEFT, SDLK_LEFT);
+        } else {
+            v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+        }
+    }
+    v.entree();  // a fifth: refused
+    CHECK(v.lit("All your slots are taken: remove a power first."));
+    v.fermer();
+    // In the air, the change waits: said under the grid.
+    v.w().player().teleportTo(v.w().player().feet() + Vec2{0.0f, -120.0f});
+    v.app.runFrames(1);
+    const bool enLair = !v.w().player().grounded();
+    if (!enLair) std::printf("  Nova n'a pas quitté le sol : la ligne d'attente n'est pas lue\n");
+    CHECK(enLair);
+    v.ouvrir();
+    CHECK(v.descendre("pouv0"));
+    if (enLair) {
+        v.entree();
+        CHECK(v.p().pouvoirsEnAttente());
+        CHECK(v.lit("It will be done as soon as possible: feet on the ground, no power in use."));
+    }
+    const std::vector<i18n::AuditFinding> restes = i18n::auditFindings();
+    i18n::stopAudit();
+    for (const i18n::AuditFinding& f : restes) std::printf("  resté en français (%s) : « %s » → « %s » %s\n", f.reason.c_str(), f.text.c_str(), f.shown.c_str(), f.part.c_str());
+    CHECK(restes.empty());
     v.fermer();
 }
