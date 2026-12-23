@@ -118,9 +118,13 @@ FormesSave FormesSave::fromJson(const Json& j) {
 }
 
 Forme formeOfRoom(const Json& metadata, const std::string& roomId) {
-    const Json rooms = jfield(jfield(metadata, "outremonde"), "rooms");
-    if (!rooms.is_array() || roomId.empty()) return Forme::Count;
-    for (const Json& r : rooms)
+    // Read in place (grand monde, step 1): copying the rooms at each call was 70 % of the loading of a large world.
+    if (roomId.empty() || !metadata.is_object()) return Forme::Count;
+    const auto om = metadata.find("outremonde");
+    if (om == metadata.end() || !om->is_object()) return Forme::Count;
+    const auto rooms = om->find("rooms");
+    if (rooms == om->end() || !rooms->is_array()) return Forme::Count;
+    for (const Json& r : *rooms)
         if (r.is_object() && jstr(r, "id") == roomId) {
             const Forme f = formeFromId(jstr(r, "forme"));
             return f != Forme::Count && f != Forme::Nova && formeInfo(f).ready ? f : Forme::Count;
