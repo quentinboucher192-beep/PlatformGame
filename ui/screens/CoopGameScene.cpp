@@ -765,6 +765,9 @@ public:
                 choiceSent_[static_cast<size_t>(i)] = 1;
             }
         if (choiceOpen_ || ended_ || paused_ || unplug_.paused() || catching_ || g_.app.topScene() != this) return;
+        // Leaving (its fade, the pause just closed): the window would open over the next screen, holding a game destroyed or
+        // kept aside. The offer stays in the world, for the player's return.
+        if (g_.app.stackChangePending()) return;
         for (int i = 0; i < n; ++i) {
             if (!setup_.local(i) || scripted(i) || !world_->powerOfferFor(i)) continue;
             if (pendingChoices_[static_cast<size_t>(i)] != 0 || choiceSent_[static_cast<size_t>(i)]) continue;

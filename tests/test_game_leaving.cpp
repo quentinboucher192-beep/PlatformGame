@@ -5,20 +5,31 @@
 // updates: a screen asked for then waits for the end of the fade (Application::applyPending), so it would open over the
 // next screen, holding a GameScene already destroyed.
 // The restart itself is asked once: a second one during that fade would wait the same way, then replace the new attempt.
+// The same for a team's game and a raid: the power's choice of this computer's player (their world goes on under it).
 
 #include <SDL3/SDL.h>
 
+#include <chrono>
 #include <cstdio>
+#include <deque>
 #include <memory>
+#include <string>
+#include <thread>
+#include <vector>
 
 #include "engine/core/Application.h"
 #include "game/GameServices.h"
+#include "game/coop/CoopProtocol.h"
+#include "game/coop/CoopTransport.h"
+#include "game/coop/NetCoopLink.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/online/DailyChallenges.h"
 #include "tests/TestFramework.h"
+#include "ui/screens/CoopGameScene.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/PowerChoiceScene.h"
 
 using namespace cosmic;
 
@@ -160,6 +171,130 @@ PlayOptions training() {
     o.training = true;
     return o;
 }
+
+/// A team's game or a raid being played (headless), alone on the stack: its scene and what the power's choice asks of it.
+struct TeamRun {
+    Application app;
+    std::unique_ptr<GameServices> g;
+    Scene* scene = nullptr;
+    PowerChoiceHost* host = nullptr;
+
+    TeamRun() {
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+        AppConfig cfg;
+        cfg.headless = true;
+        cfg.width = 1280;
+        cfg.height = 720;
+        cfg.vsync = false;
+        if (!app.init(cfg)) return;
+        g = std::make_unique<GameServices>(app);
+        g->loadAll();
+        app.onSceneRender = [this](bool covered) { g->ui.sceneInput = !covered; };
+        g->progression.tutorial = "finished";
+        g->settings.gameplay.attractTrailer = false;
+        g->applySettings();
+    }
+    ~TeamRun() {
+        if (g) {
+            g->keptGame.reset();  // a network game kept for its return: before the services it uses
+            g->online.shutdown();
+        }
+        app.shutdown();
+        app.onSceneRender = nullptr;
+    }
+    void show(std::unique_ptr<Scene> s) {
+        scene = s.get();
+        host = dynamic_cast<PowerChoiceHost*>(scene);
+        app.pushScene(std::move(s));
+        app.runFrames(40);
+        CHECK(app.topScene() == scene && app.sceneCount() == 1);
+        CHECK(host != nullptr && host->world() != nullptr);
+    }
+    /// A tablet touched by player 1, this computer's, with every slot taken.
+    void offer() {
+        GameWorld& w = *host->world();
+        {
+            GameWorld::PlayerScope p(w, 0);
+            w.offerPower("o205", "shield", -1);
+        }
+        CHECK(w.powerOfferFor(0) != nullptr);
+    }
+    /// It opens the window over a game that stays; answered, the game alone again.
+    void offeredAndAnswered() {
+        offer();
+        app.runFrames(3);
+        CHECK(app.sceneCount() == 2);
+        CHECK(dynamic_cast<PowerChoiceScene*>(app.topScene()) != nullptr);
+        host->answerPowerOffer(InputFrame::kChoiceLeave);
+        app.popScene();
+        host->world()->resolvePowerOffer(0, InputFrame::kChoiceLeave);  // (the step that brings it: none from a silent relay)
+        app.runFrames(3);
+        CHECK(app.topScene() == scene && app.sceneCount() == 1);
+    }
+    /// A row of the pause chosen: the game is leaving (its fade), and still updates meanwhile.
+    void choose(const char* row) {
+        g->ui.setFocus(row);
+        app.runFrames(2);
+        key(SDL_SCANCODE_RETURN, SDLK_RETURN);
+        app.runFrames(3);
+        CHECK(app.topScene() == scene);  // fading out
+        CHECK(app.stackChangePending());
+    }
+    /// The fade over: the next screen is alone on the stack, and nothing was ever opened over it.
+    void left() {
+        for (int i = 0; i < 90; ++i) {
+            app.runFrames(1);
+            CHECK(app.sceneCount() == 1);
+            CHECK(dynamic_cast<PowerChoiceScene*>(app.topScene()) == nullptr);
+        }
+        CHECK(app.topScene() != scene);
+        CHECK(!app.stackChangePending());
+    }
+};
+
+CoopSetup duo(CoopSetup::Mode mode) {
+    CoopSetup setup;
+    setup.mode = mode;
+    setup.levelId = "sylvanox_01";
+    const bool online = mode == CoopSetup::Mode::Online;
+    setup.localSeat = online ? 0 : -1;
+    if (online) setup.roomId = "00000000-0000-4000-8000-000000000001";
+    for (int i = 0; i < 2; ++i) {
+        CoopSeat s;
+        s.name = i == 0 ? "Lyra" : "Kael";
+        s.device = i == 0 ? CoopSeat::Device::Keyboard : CoopSeat::Device::Remote;
+        s.color = coopColor(i);
+        setup.seats.push_back(s);
+    }
+    return setup;
+}
+
+/// The relay of a team's game that seats this player, starts the game and gives no step: the game waits, kept for its
+/// return when it is left (kFeatureResume).
+class SilentRelay : public CoopTransport {
+public:
+    bool connect(std::string&) override { return true; }
+    bool send(const std::vector<uint8_t>&) override { return true; }
+    bool receive(std::deque<std::vector<uint8_t>>& out, int waitMs) override {
+        if (!given_) {
+            coopnet::GoInfo go;
+            go.players = 2;
+            go.level = "sylvanox_01";
+            go.hash = std::string(64, 'a');
+            go.attempt = "00000000-0000-4000-8000-000000000002";
+            out.push_back(coopnet::welcome(0, coopnet::kFeatureResume));
+            out.push_back(coopnet::go(go));
+        } else {
+            std::this_thread::sleep_for(std::chrono::milliseconds(waitMs));
+        }
+        given_ = true;
+        return true;
+    }
+    void close() override {}
+
+private:
+    bool given_ = false;
+};
 
 /// The exit reached and its film skipped: the level is completed at the next step.
 void complete(GameWorld& w) {
@@ -315,4 +450,66 @@ TEST_CASE("game leaving: a training's banner starts the next attempt once, not a
     CHECK(r.app.sceneCount() == 1);
     CHECK(dynamic_cast<GameScene*>(r.app.topScene()) != nullptr);
     CHECK(!r.app.stackChangePending());
+}
+
+TEST_CASE("game leaving: a team's power choice (network) opens over a game, never over one that is leaving") {
+    TeamRun r;
+    auto link = std::make_unique<NetCoopLink>(std::make_unique<SilentRelay>(), "Lyra");
+    link->start();
+    for (int i = 0; i < 600 && !link->go(); ++i) {
+        link->update(1.0f / 120.0f);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    CHECK(link->go().has_value() && link->resumeSupported());
+    r.show(makeCoopGame(*r.g, duo(CoopSetup::Mode::Online), std::move(link)));
+    r.offeredAndAnswered();
+    // The pause stops nobody online: Nova, carried on, touches the tablet under it. The window waits for the pause.
+    key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    r.app.runFrames(4);
+    CHECK(r.g->ui.navigable("coop/pause/quit"));
+    r.offer();
+    r.app.runFrames(3);
+    CHECK(r.app.sceneCount() == 1);
+    // « Quitter la partie » closes the pause and keeps the game for its return: no window over the lobby.
+    r.choose("coop/pause/quit");
+    r.left();
+    CHECK(coopLobbyView(*r.app.topScene()).has_value());
+    // The game kept still has the offer, for the player's return.
+    CHECK(r.g->keptGame.get() == r.scene);
+    CHECK(r.host->world()->powerOfferFor(0) != nullptr);
+}
+
+TEST_CASE("game leaving: a team's power choice (one PC) opens over a game, never over one that is leaving") {
+    TeamRun r;
+    r.show(makeCoopGame(*r.g, duo(CoopSetup::Mode::SamePc), std::make_unique<LocalCoopLink>(2)));
+    r.offeredAndAnswered();
+    key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    r.app.runFrames(4);
+    CHECK(r.g->ui.navigable("coop/pause/restart"));
+    r.choose("coop/pause/restart");
+    // The pause closed during the fade: the team plays on until its end, and touches a tablet.
+    key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    r.app.runFrames(2);
+    CHECK(r.app.topScene() == r.scene);
+    r.offer();
+    r.left();
+}
+
+TEST_CASE("game leaving: a raid's power choice opens over the raid, never over one that is leaving") {
+    TeamRun r;
+    RaidTestSetup t;
+    t.branch = "bras_droit";
+    t.zone = 3;
+    t.players = 2;
+    t.capture = true;
+    r.show(makeRaidTest(*r.g, t));
+    r.offeredAndAnswered();
+    // The raid over (its time, the server's word): its end screen in place of it, as RaidGameScene::showEnd asks for it. The
+    // group plays on during the fade. (Asked from here: a raid of an event needs its server.)
+    r.app.switchScene(makeRaidEnd(*r.g, RaidEndInfo{}), 0.3f);
+    r.app.runFrames(3);
+    CHECK(r.app.topScene() == r.scene);  // fading out
+    CHECK(r.app.stackChangePending());
+    r.offer();
+    r.left();
 }

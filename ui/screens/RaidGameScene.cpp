@@ -1979,8 +1979,10 @@ public:
             pendingChoice_ = 0;  // 2.95: never kept for a later offer
             choiceSent_ = false;
         }
+        // Not once this scene is leaving (the raid's end, « Quitter »: it plays on during the fade): the window would hold a
+        // raid destroyed.
         if (w.powerOfferFor(local_) && pendingChoice_ == 0 && !choiceSent_ && !paused_ && !ended_ && !offerAnsweredByAi() &&
-            g_.app.topScene() == this && !(test_ && !scripts_.empty() && scripts_[0].active()))
+            g_.app.topScene() == this && !g_.app.stackChangePending() && !(test_ && !scripts_.empty() && scripts_[0].active()))
             g_.app.pushScene(std::make_unique<PowerChoiceScene>(g_, *this));
         // 2.75.5: the raid's menu, opened and closed by the player (its key, the HUD's button), as the pause:
         // the game goes on, this player's inputs are neutral while it is open; Échap or B close it.
