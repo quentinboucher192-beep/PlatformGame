@@ -3404,7 +3404,8 @@
   {
    "fr": "Acheter",
    "where": [
-    "game/outremonde/ObjetsMonde.h"
+    "game/outremonde/ObjetsMonde.h",
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -5071,6 +5072,12 @@
    "fr": "Aller au début",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Aller au Seuil",
+   "where": [
+    "ui/screens/TutorialScenes.cpp"
    ]
   },
   {
@@ -9385,6 +9392,12 @@
    ]
   },
   {
+   "fr": "Au Seuil, Lumen garde une lampe allumée. Au loin, des coffres attendent leur clé.",
+   "where": [
+    "data/outremonde/film_seuil.json"
+   ]
+  },
+  {
    "fr": "au sol",
    "where": [
     "game/tas/TasMemoryFile.cpp",
@@ -13108,6 +13121,18 @@
    ]
   },
   {
+   "fr": "Balise allumée : tes cœurs sont rendus, et tu repartiras d'ici. Plus de cœurs : une vie en moins. Plus de vies : retour au Seuil, la moitié de la bourse perdue, et ton sac t'attend où tu es tombée.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Balise de l'Antichambre",
+   "where": [
+    "data/outremonde/antichambre.json"
+   ]
+  },
+  {
    "fr": "Balise de rappel",
    "where": [
     "data/powers/recall.json",
@@ -13136,6 +13161,12 @@
    "fr": "Balise portable posée : ton prochain retour se fera ici, une seule fois.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Balises et vies",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -18439,6 +18470,12 @@
    ]
   },
   {
+   "fr": "Ce que tu portes est dans ton sac : pause, onglet « Sac ». Choisis un objet, puis « Utiliser », ou « Objet rapide » pour t'en servir sans quitter le jeu. Un objet utilisé, et la porte de droite s'ouvre.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Ce que verront les joueurs",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -23657,7 +23694,8 @@
   {
    "fr": "Coffre en bois",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -23669,7 +23707,8 @@
   {
    "fr": "Coffre en cristal",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -23681,7 +23720,8 @@
   {
    "fr": "Coffre en fer",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -30670,6 +30710,12 @@
    ]
   },
   {
+   "fr": "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal !",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Dans la corbeille",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
@@ -30862,6 +30908,7 @@
     "game/gameplay/Damage.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/player/Player.cpp",
+    "game/tutorial/Tutorial.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },
@@ -31059,6 +31106,12 @@
    "fr": "de jeu sur {0} jours",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "De l'autre côté du portail, il n'y a pas de ligne d'arrivée.",
+   "where": [
+    "data/outremonde/film_seuil.json"
    ]
   },
   {
@@ -32064,6 +32117,12 @@
    "fr": "dernières tentatives",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Derrière le portail, les règles changent : des vies, un sac, des coffres, et aucune ligne d'arrivée. Je te propose de les essayer d'abord, en quatre minutes environ. Rien n'y touche à ta partie, et tu pourras le refaire depuis la pause.",
+   "where": [
+    "ui/screens/TutorialScenes.cpp"
    ]
   },
   {
@@ -35203,6 +35262,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
@@ -35344,6 +35404,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
@@ -37540,7 +37601,7 @@
    ]
   },
   {
-   "fr": "Elle attend dans un sanctuaire de ce monde.",
+   "fr": "Elle attend quelque part dans ce monde.",
    "where": [
     "ui/screens/OutremondePouvoirs.cpp"
    ]
@@ -41837,6 +41898,12 @@
    ]
   },
   {
+   "fr": "Et tout au fond, quelque chose garde les racines.",
+   "where": [
+    "data/outremonde/film_seuil.json"
+   ]
+  },
+  {
    "fr": "et {0}",
    "where": [
     "game/raid/DreadfangRoutine.cpp",
@@ -44174,6 +44241,12 @@
    ]
   },
   {
+   "fr": "Film de l'Outremonde",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Films",
    "where": [
     "ui/screens/AdminNav.cpp",
@@ -46230,6 +46303,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
@@ -50823,6 +50897,12 @@
    ]
   },
   {
+   "fr": "Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Les pousses de la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Ici, de votre clan",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
@@ -55319,6 +55399,12 @@
    ]
   },
   {
+   "fr": "L'Antichambre",
+   "where": [
+    "data/outremonde/antichambre.json"
+   ]
+  },
+  {
    "fr": "L'antre de Heartbreaker, une cage thoracique contre le cœur du titan, assez grande pour huit joueurs : quatre plaques à briser ensemble, des battements en rythme, des côtes à écarter des deux côtés à la fois.",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
@@ -56872,17 +56958,19 @@
   {
    "fr": "L'OUTREMONDE",
    "where": [
+    "data/outremonde/film_seuil.json",
     "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
    "fr": "L'Outremonde",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "game/content/AssetCatalog.cpp"
    ]
   },
   {
-   "fr": "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; rien de ce que tu trouves ne se perd.",
+   "fr": "L'Outremonde : chaque salle visitée compte, et la carte (pause) garde tout ce que tu as vu. Les balises gardent ton chemin.",
    "where": [
     "data/outremonde/outremonde.json"
    ]
@@ -56909,6 +56997,12 @@
    "fr": "L'Outremonde : les Racines suspendues ont leur propre bestiaire — huit créatures inédites (Radicelle, Bogue, Souchard, Marcotte, Akène, Samarelle, Phyllie, Lumignon), chacune avec son attaque et ses animations, et quatre tirs inédits",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde s'ouvre",
+   "where": [
+    "ui/screens/TutorialScenes.cpp"
    ]
   },
   {
@@ -59402,6 +59496,12 @@
    "fr": "la porte B{0}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "La porte s'ouvre.",
+   "where": [
+    "data/outremonde/antichambre.json"
    ]
   },
   {
@@ -62123,6 +62223,12 @@
    ]
   },
   {
+   "fr": "Le Dash, prêté pour cet essai : fonce, même en l'air, et brise les murs de cristal.",
+   "where": [
+    "data/outremonde/antichambre.json"
+   ]
+  },
+  {
    "fr": "Le dernier gardien des Anciens n'a jamais quitté son trône de glace.",
    "where": [
     "data/levels/glacior_03.json"
@@ -62175,6 +62281,12 @@
    "fr": "Le diaphragme est à nous ! Estomac en haut, nid des parasites en bas.",
    "where": [
     "data/raids/asterion/abdomen/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Le didacticiel d'entrée de l'Outremonde : six salles pour essayer ses règles avec Bip. Rien de ce qui s'y passe ne touche à la vraie partie.",
+   "where": [
+    "data/outremonde/antichambre.json"
    ]
   },
   {
@@ -63621,7 +63733,7 @@
    ]
   },
   {
-   "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible. Rien de ce qui est trouvé ne se perd.",
+   "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible.",
    "where": [
     "data/outremonde/outremonde.json"
    ]
@@ -69165,9 +69277,21 @@
    ]
   },
   {
+   "fr": "Les éclats et Lumen",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Les éclats s'arrêtèrent en plein vol. La poussière, la lumière : tout se figea.",
    "where": [
     "data/raids/asterion_balancier.json"
+   ]
+  },
+  {
+   "fr": "Les éclats sont ta monnaie, et 100 ramassés donnent une vie. Il te manque un cœur : remplis ta bourse, puis achète une Fiole de soin à Lumen, au bout de la salle. Ton achat ouvrira la porte.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -76153,6 +76277,12 @@
    ]
   },
   {
+   "fr": "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause se dessine à mesure. Ici, c'est un essai : ta vraie partie ne bouge pas.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "ni dégât",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -79462,6 +79592,7 @@
   {
    "fr": "Objet rapide",
    "where": [
+    "game/tutorial/Tutorial.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -81116,7 +81247,7 @@
    ]
   },
   {
-   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort",
+   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon — il agit plus souvent, plus loin ou plus fort selon son rôle ; les éclats du monde d'aujourd'hui mènent jusqu'au niveau 7 sur 10, et Ondine, qui porte, n'a pas de niveau",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81173,6 +81304,12 @@
    "fr": "Outremonde : une nouvelle gardienne au fond des Racines, L'Aïeule-Racine — trois phases, sept attaques, jamais un giga-boss",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : à la fin du didacticiel d'entrée, devant le Seuil",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
    ]
   },
   {
@@ -81462,7 +81599,8 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/level_editor/LevelEditorFiles.cpp",
-    "game/outremonde/ObjetsMonde.h"
+    "game/outremonde/ObjetsMonde.h",
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -81543,6 +81681,12 @@
    "fr": "Ouvrir la modération",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir la pause",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -95747,9 +95891,21 @@
    ]
   },
   {
+   "fr": "Refaire le didacticiel",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Refaire un record",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Refaisable depuis la pause",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -96225,6 +96381,12 @@
    "fr": "Regard traqueur",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Regarde son cœur",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -97643,6 +97805,12 @@
    ]
   },
   {
+   "fr": "Repart du début",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Repartir d'une lanterne",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -98282,6 +98450,12 @@
    "fr": "Reprendre le diaphragme : vaincre sa garde",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
+   ]
+  },
+  {
+   "fr": "Reprendre ma partie",
+   "where": [
+    "ui/screens/TutorialScenes.cpp"
    ]
   },
   {
@@ -111268,6 +111442,18 @@
    ]
   },
   {
+   "fr": "Ta partie est gardée : tu la reprendras à ta balise portable",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ta partie est gardée : tu la reprendras à ta dernière balise",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ta plaque revient.",
    "where": [
     "game/outremonde/Vif.cpp"
@@ -113719,6 +113905,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
@@ -115326,6 +115513,7 @@
   {
    "fr": "Ton sac",
    "where": [
+    "game/tutorial/Tutorial.cpp",
     "ui/screens/PauseScene.cpp"
    ]
   },
@@ -118786,6 +118974,18 @@
    ]
   },
   {
+   "fr": "Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, prends-la et reviens ouvrir. Dans l'Outremonde, la clé est toujours ailleurs.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Un coffre, une clé",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Un col de glace vive entre deux pics : pentes glissantes, ponts qui cèdent, couloir des vents. Un drake grimpeur escalade les parois ; Givrelle, la dragonne de glace, attend au sommet.",
    "where": [
     "data/levels/drakonys_02.json"
@@ -119782,6 +119982,12 @@
    ]
   },
   {
+   "fr": "Un pouvoir à la fois",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Un projet est un niveau que plusieurs joueurs construisent ensemble. Chacun a un rôle : les lecteurs le consultent, les testeurs y jouent, les éditeurs le modifient, les administrateurs gèrent les membres et les invitations. Le serveur vérifie chaque rôle ; chaque envoi crée une nouvelle révision, et une copie faite d'après une révision ancienne n'écrase jamais la plus récente.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -119956,6 +120162,18 @@
    "fr": "Un seul exemple à la fois : cliquez ici, ou sélectionnez cette attaque, pour voir le sien.",
    "where": [
     "ui/widgets/BossSheetWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "Un seul grand monde",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Un seul monde, des salles à perte de vue. Va où tu veux, reviens quand tu veux.",
+   "where": [
+    "data/outremonde/film_seuil.json"
    ]
   },
   {
@@ -122054,6 +122272,12 @@
    "fr": "va chercher {0}",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Va partout. Rien ne presse.",
+   "where": [
+    "data/outremonde/film_seuil.json"
    ]
   },
   {
@@ -125041,6 +125265,12 @@
    ]
   },
   {
+   "fr": "Voir la carte",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Voir la Collection",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -127070,6 +127300,12 @@
    "fr": "Vue du niveau : flèches pour déplacer, Suppr pour supprimer, + et - pour zoomer",
    "where": [
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Vue sur une carte",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -129274,6 +129510,18 @@
    "fr": "{0} : scène « {1} » absente de {2}",
    "where": [
     "game/content/BossStories.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : ta clé ({1}) est dans ton sac tombé — {2}. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : ta clé ({1}) est dans ton sac tombé. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {

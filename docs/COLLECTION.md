@@ -177,6 +177,8 @@ comme musique du menu. Le volume est celui de la musique (Paramètres → Audio)
   Asterion » une fois débloqués (pour qui a pris part à un événement où le Cœur est tombé, puis pour tous quand l'issue
   « Asterion est tombé » est officielle ; [RAIDS.md §31](RAIDS.md#31--après-asterion---le-film-du-monde-daprès-regardé-ensemble-281)).
   Un film verrouillé dit comment le débloquer. Les histoires des giga-boss restent dans *Gardiens* (« Revoir l'histoire »).
+  Le film de l'Outremonde, « L'OUTREMONDE », s'y ajoute une fois son didacticiel d'entrée terminé ; avant, il n'est pas
+  listé du tout, pour ne rien dire du portail ([OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md)).
 
 ## Succès de la Collection (2.24)
 

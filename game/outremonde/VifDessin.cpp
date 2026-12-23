@@ -38,12 +38,14 @@ void dessinerMarque(const GameWorld& w, RenderContext& ctx) {
     const Vec2 c = lerpv(e->prevBox.center(), e->box.center(), ctx.alpha) - Vec2{0.0f, e->box.h * 0.5f + 20.0f};
     dessiner(ctx, Armure::Rancune, "effet" + std::to_string(static_cast<int>(std::max(0.0f, ctx.time) * kIconFps) % kIconFrames), c);
     const float reste = std::clamp(p.marqueReste() * 120.0f / static_cast<float>(kMarquePas), 0.0f, 1.0f);
-    AttackFx(ctx).arcRing(c, 15.0f, -kTour * 0.25f - kTour * 0.5f * reste, kTour * reste, {255, 96, 84, 255});
+    AttackFx fx(ctx);
+    fx.arcRing(c, 15.0f, -kTour * 0.25f - kTour * 0.5f * reste, kTour * reste, {255, 96, 84, 255});
     if (!e->def().isBoss) return;
+    // One spark a blow, lit once it is counted (the sheet's sparks, as a bomb's fuse light: never a bare rectangle).
     for (int i = 0; i < kGardienCoups; ++i) {
         const Vec2 at = c + Vec2{(static_cast<float>(i) - static_cast<float>(kGardienCoups - 1) * 0.5f) * 5.0f, -21.0f};
-        ctx.r.fillWorldRect(Rect::fromCenter(at, {4.0f, 4.0f}), {20, 10, 18, 220});
-        ctx.r.fillWorldRect(Rect::fromCenter(at, {2.0f, 2.0f}), i < p.marqueCoups() ? Color{255, 96, 84, 255} : Color{96, 78, 92, 255});
+        const bool fait = i < p.marqueCoups();
+        fx.soft(AttackFx::Soft::Spark, fait ? 0 : 2, at, {7.0f, 7.0f}, fait ? Color{255, 96, 84, 255} : Color{150, 124, 142, 150});
     }
 }
 

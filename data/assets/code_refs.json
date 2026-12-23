@@ -199,6 +199,9 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
   },
+  "animations/marcotte.json": {
+   "ui/screens/TutorialScenes.cpp": 1
+  },
   "animations/mycelia.json": {
    "ui/screens/TutorialScenes.cpp": 1
   },
@@ -232,7 +235,8 @@
    "ui/screens/TutorialScenes.cpp": 4
   },
   "animations/outremonde_coffre.json": {
-   "game/outremonde/ObjetsMonde.cpp": 1
+   "game/outremonde/ObjetsMonde.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_compagnons.json": {
    "ui/screens/OutremondeCompagnons.cpp": 1
@@ -241,10 +245,12 @@
    "game/outremonde/ObjetsMonde.cpp": 1
   },
   "animations/outremonde_epicerie.json": {
-   "game/outremonde/ObjetsMonde.cpp": 1
+   "game/outremonde/ObjetsMonde.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 1
   },
   "animations/outremonde_objets.json": {
-   "game/outremonde/ObjetsMonde.cpp": 1
+   "game/outremonde/ObjetsMonde.cpp": 1,
+   "ui/screens/TutorialScenes.cpp": 3
   },
   "animations/outremonde_projectiles.json": {
    "game/gameplay/Projectile.h": 1
@@ -1009,7 +1015,7 @@
    "ui/screens/OutremondeArmure.cpp": 2,
    "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 1,
-   "ui/screens/TutorialScenes.cpp": 2,
+   "ui/screens/TutorialScenes.cpp": 3,
    "ui/screens/YearReviewScene.cpp": 1,
    "ui/widgets/CosmicFrame.cpp": 1,
    "ui/widgets/UIContext.cpp": 1
@@ -1043,7 +1049,7 @@
    "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 1,
    "ui/screens/SettingsScene.cpp": 3,
-   "ui/screens/TutorialScenes.cpp": 4,
+   "ui/screens/TutorialScenes.cpp": 6,
    "ui/widgets/UIContext.cpp": 1
   },
   "sounds/ui_error.wav": {
@@ -1059,6 +1065,7 @@
    "ui/screens/DownloadedReplaysUi.cpp": 1,
    "ui/screens/GhostSetupScene.cpp": 1,
    "ui/screens/GiftsScene.cpp": 1,
+   "ui/screens/PauseScene.cpp": 1,
    "ui/screens/PlanetMapScene.cpp": 4
   },
   "sounds/ui_move.wav": {
@@ -1491,6 +1498,9 @@
    "ui/screens/FilmCatalog.cpp": 1
   },
   "ui/films/horloger_innomme_victoire.png": {
+   "ui/screens/FilmCatalog.cpp": 1
+  },
+  "ui/films/outremonde_seuil.png": {
    "ui/screens/FilmCatalog.cpp": 1
   },
   "ui/films/trailer.png": {
