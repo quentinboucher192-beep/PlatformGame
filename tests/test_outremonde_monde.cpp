@@ -143,4 +143,21 @@ TEST_CASE("outremonde monde: a damaged or hostile index is refused whole, and th
     CHECK(alone.fichiers.size() == 1);
     CHECK(alone.fichiers[0].fichier == outremonde::kLevelFile);
     CHECK(alone.fichiers[0].origine == Vec2{});
+    // The index absent, cut short or hostile on the disk: the game reads the world of one file, and that file opens.
+    const std::filesystem::path dir = Paths::userDir() / "monde_essai";
+    std::filesystem::create_directories(dir);
+    const std::filesystem::path file = dir / "monde.json";
+    std::filesystem::remove(file);
+    auto alike = [&](const outremonde::Monde& m) { return m.fichiers.size() == 1 && m.fichiers[0].fichier == outremonde::kLevelFile && m.regions.empty(); };
+    CHECK(alike(outremonde::Monde::lire(file)));
+    for (const std::string text : {std::string("{\"format\": \"cosmic-outremonde-monde\", \"version\": 1, \"fichiers\": ["), std::string("[]"), std::string(),
+                                   std::string("{\"format\":\"cosmic-outremonde-monde\",\"version\":1,\"fichiers\":[{\"id\":\"x\",\"fichier\":\"../save.json\"}],\"regions\":[]}")}) {
+        CHECK(FileUtil::writeTextAtomic(file, text));
+        CHECK(alike(outremonde::Monde::lire(file)));
+    }
+    CHECK(FileUtil::writeTextAtomic(file, good.dump()));
+    CHECK(outremonde::Monde::lire(file).regions.size() == 2);  // and a sound one is read from there
+    std::filesystem::remove_all(dir);
+    std::string err;
+    CHECK(outremonde::loadLevel(&err, alone.fichiers[0].fichier.c_str()).has_value());
 }

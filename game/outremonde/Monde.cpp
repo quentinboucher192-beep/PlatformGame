@@ -111,8 +111,9 @@ std::optional<Monde> Monde::fromJson(const Json& j, std::string* error) {
     return m;
 }
 
-Monde Monde::lire() {
-    const auto file = Paths::dataDir() / kMondeFile;
+Monde Monde::lire() { return lire(Paths::dataDir() / kMondeFile); }
+
+Monde Monde::lire(const std::filesystem::path& file) {
     const auto j = FileUtil::loadJsonIfExists(file);
     std::string why = "fichier introuvable";
     if (j) {

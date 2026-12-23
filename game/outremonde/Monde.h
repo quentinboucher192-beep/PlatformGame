@@ -43,6 +43,8 @@ struct Monde {
     static std::optional<Monde> fromJson(const Json& j, std::string* error = nullptr);
     /// The index of this game's data; none or unreadable: `seul()` (said in the log), the game stays playable.
     static Monde lire();
+    /// The same, of this file (the tests).
+    static Monde lire(const std::filesystem::path& file);
 
     const Fichier* fichier(const std::string& id) const;
     /// The file holding this region (null: none).
