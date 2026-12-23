@@ -240,6 +240,14 @@ void LevelEditorScene::drawToolbar(const Rect& r, const std::vector<shell::Menu>
         pubR = {right - pw, y, pw, h};
         right = pubR.x - ui.s(8);
     }
+    // « Enregistrer » at hand (lit while the level holds changes); a campaign revision has « Publier… », a live project
+    // is saved by its room.
+    Rect saveR;
+    if (!campaignMode_ && !live_) {
+        const float sw = width("Enregistrer", 28);
+        saveR = {right - sw, y, sw, h};
+        right = saveR.x - ui.s(8);
+    }
     // The light tools after the menus: Annuler, Rétablir · Sélection, Main.
     struct QuickTool {
         const char* id;
@@ -282,6 +290,12 @@ void LevelEditorScene::drawToolbar(const Rect& r, const std::vector<shell::Menu>
         UIContext::ButtonStyle p = st;
         p.primary = true;
         if (ui.button("publish", pubR, "Publier…", p)) openPublish();
+    }
+    if (saveR.w > 0.0f) {
+        UIContext::ButtonStyle b = st;
+        b.enabled = !readOnly_ && dirty_;
+        b.selected = b.enabled;
+        if (ui.button("save", saveR, "Enregistrer", b)) save();
     }
     {
         UIContext::ButtonStyle p = st;
@@ -329,8 +343,8 @@ void LevelEditorScene::drawStatus(const Rect& r) {
                            : drag_ == Drag::Move    ? (dragCopied_ ? "Relâchez pour poser la copie" : "Relâchez pour déposer · Alt : copier")
                            : drag_ == Drag::Stop || drag_ == Drag::Radius || drag_ == Drag::Tip ? "Relâchez pour régler · Ctrl+Z : annuler"
                            : handleHover_           ? "Glisser la poignée : régler à la souris"
-                           : tool_ == Tool::Place && !pad && !keys ? (band ? "Glisser : tracer sa taille · Échap : arrêter de poser"
-                                                            : "Clic : poser · Échap : arrêter de poser")
+                           : tool_ == Tool::Place && !pad && !keys ? (band ? "Glisser : tracer sa taille · Échap ou bouton Sélection : arrêter de poser"
+                                                            : "Clic : poser · Échap ou bouton Sélection : arrêter de poser")
                            : pad                    ? "A : choisir, ou poser au centre de la vue · Y : menu · B : annuler · Stick droit : vue · Gâchettes : zoom"
                            : keys                   ? "Entrée sur un élément de la bibliothèque : le poser au centre de la vue · F10 : menus"
                            : tool_ == Tool::Pan     ? "Glisser : déplacer la vue · Molette : zoom"

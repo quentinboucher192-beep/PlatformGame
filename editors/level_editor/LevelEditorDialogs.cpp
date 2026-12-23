@@ -185,6 +185,7 @@ void LevelEditorScene::modalNew(const Rect& c) {
     FieldRow row{ui, c.x, c.w, ui.s(200), y};
     InputManager& in = g_.app.input();
     const bool pad = in.lastDevice() == InputDevice::Gamepad;
+    const bool opened = newFocus_;  // the Entrée that opened the dialog (on « Nouveau niveau ») creates nothing
     if (newFocus_) {
         // Just opened: the name is typed at once; a gamepad cannot type, « Créer » is at hand (the level gets a name).
         newFocus_ = false;
@@ -192,7 +193,7 @@ void LevelEditorScene::modalNew(const Rect& c) {
         else ui.editText("nname");
     }
     // Entrée in a field (or with nothing focused) creates, like « Créer ».
-    const bool enter = (in.keyPressed(SDL_SCANCODE_RETURN) || in.keyPressed(SDL_SCANCODE_KP_ENTER)) &&
+    const bool enter = !opened && (in.keyPressed(SDL_SCANCODE_RETURN) || in.keyPressed(SDL_SCANCODE_KP_ENTER)) &&
                        (ui.focused("nname") || ui.focused("nid") || !ui.hasFocus());
     ui.textField("nname", row.field("Nom"), newName_, "Nouveau niveau");
     ui.textField("nid", row.field("Identifiant"), newId_, "choisi d'après le nom");

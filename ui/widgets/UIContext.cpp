@@ -71,7 +71,9 @@ void UIContext::begin(Application& app, float dt) {
     // out: a gamepad alone stayed locked in it). That press does nothing else: the field is not entered again, the
     // dialog behind is not closed.
     padLeftEdit_ = false;
-    if (editing_ != 0 && app.frameIndex() != editStartFrame_ && (in.padPressed(Action::MenuConfirm) || in.padPressed(Action::MenuBack))) {
+    padLeavesText_ = padLeavesTextAsked_;
+    padLeavesTextAsked_ = false;
+    if (padLeavesText_ && editing_ != 0 && app.frameIndex() != editStartFrame_ && (in.padPressed(Action::MenuConfirm) || in.padPressed(Action::MenuBack))) {
         stopEditing();
         padLeftEdit_ = true;
     }

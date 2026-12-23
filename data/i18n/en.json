@@ -23927,6 +23927,8 @@
     "Échap pendant un glisser (ou Ctrl+Z) : abandonner le geste · Ctrl+Maj+Z : rétablir · Retour arrière : supprimer": "Esc during a drag (or Ctrl+Z): give up the gesture · Ctrl+Shift+Z: redo · Backspace: delete",
     "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.": "Select an object in the view, or choose an item in the library then click (or draw a rectangle) to place it.",
     "Sans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue.": "Without a mouse: Enter (A on a gamepad) on a library item places it at the centre of the view.",
-    "{0} : liste des raccourcis.": "{0}: list of shortcuts."
+    "{0} : liste des raccourcis.": "{0}: list of shortcuts.",
+    "Clic : poser · Échap ou bouton Sélection : arrêter de poser": "Click: place · Esc or the Selection button: stop placing",
+    "Glisser : tracer sa taille · Échap ou bouton Sélection : arrêter de poser": "Drag: draw its size · Esc or the Selection button: stop placing"
   }
 }

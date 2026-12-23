@@ -22987,7 +22987,7 @@
    ]
   },
   {
-   "fr": "Clic : poser · Échap : arrêter de poser",
+   "fr": "Clic : poser · Échap ou bouton Sélection : arrêter de poser",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]
@@ -47892,7 +47892,7 @@
    ]
   },
   {
-   "fr": "Glisser : tracer sa taille · Échap : arrêter de poser",
+   "fr": "Glisser : tracer sa taille · Échap ou bouton Sélection : arrêter de poser",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]
@@ -78159,13 +78159,6 @@
    "fr": "NOUVEAU NIVEAU OUVERT",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
-   ]
-  },
-  {
-   "fr": "Nouveau niveau {0}",
-   "where": [
-    "editors/level_editor/LevelEditorFiles.cpp",
-    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {

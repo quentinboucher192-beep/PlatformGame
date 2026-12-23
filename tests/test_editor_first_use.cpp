@@ -206,8 +206,12 @@ void firstUse(int width, int height, Language lang) {
                 if (pal[i].type == "checkpoint") palette = static_cast<int>(i);
             CHECK(palette >= 0);
             const int checkpoints = count(level(), "checkpoint");
-            key(SDL_SCANCODE_F13, SDLK_F13);  // a key: the pointer is no longer what is used
+            // (Espace on that row places nothing: it is the key that pans the view, and a row clicked keeps the focus.)
+            g.ui.setFocus("right/p" + std::to_string(palette));
             app.runFrames(1);
+            key(SDL_SCANCODE_SPACE, SDLK_SPACE);
+            app.runFrames(3);
+            CHECK(count(level(), "checkpoint") == checkpoints && scene->placingForTest());
             g.ui.setFocus("right/p" + std::to_string(palette));
             app.runFrames(1);
             key(SDL_SCANCODE_RETURN, SDLK_RETURN);
@@ -246,7 +250,6 @@ void firstUse(int width, int height, Language lang) {
             CHECK(!scene->menuOpenForTest());
 
             // ---- A link being chosen: Échap gives it up alone, the object stays selected.
-            key(SDL_SCANCODE_F13, SDLK_F13);
             scene->selectForTest("a");
             scene->pickForTest("targets");
             app.runFrames(2);
@@ -290,6 +293,7 @@ void firstUse(int width, int height, Language lang) {
             scene->selectForTest("b");
             app.runFrames(2);
             const float bx = obj("b")->rect.x;
+            const size_t steps = scene->historySizeForTest();
             const Vec2 from = scene->screenOfForTest(obj("b")->rect.center()), to = from + Vec2{120, 0};
             motion(from, false);
             app.runFrames(1);
@@ -304,6 +308,83 @@ void firstUse(int width, int height, Language lang) {
             button(to, false);
             app.runFrames(2);
             CHECK(obj("b") && obj("b")->rect.x == bx && scene->shownSelection().count("b") == 1);
+            CHECK(scene->historySizeForTest() == steps);
+
+            // ---- A click that does not move: the object is selected, not moved — even with an edge 3 px from a neighbour's,
+            // where the alignment guides would stick it (it was moved, and the level marked as changed).
+            scene->moveForTest({"a"}, {obj("b")->rect.x + 3.0f - obj("a")->rect.x, obj("b")->rect.y - 200.0f - obj("a")->rect.y});  // alone up there
+            scene->selectForTest("a");
+            app.runFrames(2);
+            const float ax = obj("a")->rect.x;
+            const size_t stepsBefore = scene->historySizeForTest();
+            const Vec2 on = scene->screenOfForTest(obj("a")->rect.center());
+            motion(on, false);
+            app.runFrames(1);
+            button(on, true);
+            app.runFrames(3);
+            button(on, false);
+            app.runFrames(2);
+            CHECK(obj("a") && obj("a")->rect.x == ax && scene->historySizeForTest() == stepsBefore && scene->shownSelection().count("a") == 1);
+
+            // ---- Ctrl+V with the mouse over the view pastes under it, even after a key (Échap) was the last thing used.
+            scene->selectForTest("a");
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_LCTRL);
+            key(SDL_SCANCODE_C, SDLK_C);
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_NONE);
+            const Vec2 middle = scene->viewCentreForTest();
+            const Vec2 under = scene->screenOfForTest(middle + Vec2{96, 0});
+            CHECK(scene->viewportForTest().contains(under));
+            motion(under, false);
+            app.runFrames(2);
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_LCTRL);
+            key(SDL_SCANCODE_V, SDLK_V);
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_NONE);
+            if (const LevelObject* c = scene->shownSelection().size() == 1 ? obj(*scene->shownSelection().begin()) : nullptr)
+                CHECK(c->rect.center().x > middle.x + 48.0f);
+            else
+                CHECK(false);
+
+            // ---- « Placez Nova » (Tester d'ici) keeps Échap for itself, not the other keys: Ctrl+S still saves.
+            CHECK(scene->shownDirty());
+            scene->novaForTest();
+            app.runFrames(1);
+            SDL_SetModState(SDL_KMOD_LCTRL);
+            key(SDL_SCANCODE_S, SDLK_S);
+            app.runFrames(2);
+            SDL_SetModState(SDL_KMOD_NONE);
+            CHECK(!scene->shownDirty());
+            key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(2);
+
+            // ---- Entrée on « Nouveau niveau » (the explorer's button) opens the dialog; it creates nothing by itself.
+            {
+                const int tabs = scene->tabCount();
+                const std::string shown = level().id;
+                g.ui.setFocus("files/newlevel");
+                app.runFrames(1);
+                key(SDL_SCANCODE_RETURN, SDLK_RETURN);
+                app.runFrames(3);
+                CHECK(scene->newDialogOpen() && scene->tabCount() == tabs && level().id == shown);
+                key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+                app.runFrames(2);
+                CHECK(!scene->newDialogOpen());
+            }
+
+            // ---- The last tab closed: an untitled level in its place; closed again, the same id (the tab being closed
+            // no longer holds it: « Nouveau niveau 2 » did not become « 3 », then « 2 » again).
+            while (scene->tabCount() > 1) scene->closeNowForTest(scene->tabCount() - 1);
+            scene->closeNowForTest(0);
+            app.runFrames(2);
+            const std::string lastId = level().id;
+            CHECK(lastId.rfind("nouveau_niveau", 0) == 0 && scene->tabCount() == 1);
+            scene->closeNowForTest(0);
+            app.runFrames(2);
+            CHECK(level().id == lastId);
         }
         app.popScene();
     }

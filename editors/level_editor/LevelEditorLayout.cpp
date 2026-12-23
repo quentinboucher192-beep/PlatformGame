@@ -512,6 +512,8 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
         ry += rh + gap;
         // Off screen: only its stops (keyboard and gamepad reach every row, the list follows them), nothing drawn.
         const bool visible = !(row.bottom() < list.y || row.y > list.bottom());
+        // The mouse on this row: only where the list shows it (its rectangle goes on under the panel below).
+        const bool mouseOnRow = visible && ui.acceptsInput() && list.contains(g_.app.input().mousePos());
         const float starW = ui.s(34);
         Rect main{row.x, row.y, row.w - starW - ui.s(4), row.h};
         if (it.kind == 0) {
@@ -523,13 +525,13 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeEnemy_.clear();
                 placeDecor_.clear();
                 tool_ = Tool::Place;
-                if (!ui.usingPointer()) placeAtViewCentre();  // Entrée / A: no click will come to place it
+                if (placeKeyPressed()) placeAtViewCentre();  // Entrée / A: no click will come to place it
             }
             // 2.183: its card (what it is, an example in the campaign): a right click, or the Menu key on the row.
-            if (ui.inputEnabled && ((g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
+            if (ui.inputEnabled && ((mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
                                     (shell_.contextKeyPressed() && ui.focused("p" + std::to_string(it.palette)))))
                 openLibInfo(it.palette, {});
-            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+            if (mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
                 paletteIndex_ = it.palette;
                 placeEnemy_.clear();
                 placeDecor_.clear();
@@ -548,12 +550,12 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeEnemy_ = e->id;
                 placeDecor_.clear();
                 tool_ = Tool::Place;
-                if (!ui.usingPointer()) placeAtViewCentre();
+                if (placeKeyPressed()) placeAtViewCentre();
             }
-            if (ui.inputEnabled && ((g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
+            if (ui.inputEnabled && ((mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_RIGHT) && main.contains(g_.app.input().mousePos())) ||
                                     (shell_.contextKeyPressed() && ui.focused("e" + e->id))))
                 openLibInfo(-1, e->id);
-            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+            if (mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
                 placeEnemy_ = e->id;
                 placeDecor_.clear();
                 tool_ = Tool::Place;
@@ -576,9 +578,9 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
                 placeDecor_ = it.decor;
                 placeEnemy_.clear();
                 tool_ = Tool::Place;
-                if (!ui.usingPointer()) placeAtViewCentre();
+                if (placeKeyPressed()) placeAtViewCentre();
             }
-            if (g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
+            if (mouseOnRow && g_.app.input().mousePressed(SDL_BUTTON_LEFT) && main.contains(g_.app.input().mousePos())) {  // 2.181: dragged out
                 placeDecor_ = it.decor;
                 placeEnemy_.clear();
                 tool_ = Tool::Place;
@@ -698,7 +700,7 @@ void LevelEditorScene::drawCanvasHeader(const Rect& r) {
             const ObjectTypeInfo* t = ObjectTypes::find(o->type);
             crumb = "Niveau";
             if (const LevelLayer* l = level_.findLayer(o->layer)) crumb += "  ›  " + l->name;
-            crumb += "  ›  " + (t ? t->name : o->type) + " · " + o->id;
+            crumb += "  ›  " + (t ? i18n::tr(t->name) : o->type) + " · " + o->id;
         }
     } else if (selection_.size() > 1) {
         crumb += "  ›  " + std::to_string(selection_.size()) + " objets sélectionnés";

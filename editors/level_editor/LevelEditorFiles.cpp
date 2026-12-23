@@ -272,7 +272,7 @@ void LevelEditorScene::closeDocNow(int index) {
         mountRoot_.clear();
         assetRoot_.clear();
         readOnlySource_.clear();
-        newUntitled();
+        newUntitled(0);
         focusExplorer();
         return;
     }
@@ -358,19 +358,23 @@ void LevelEditorScene::focusExplorer() {
     explorer_.focusFilter(g_.app.input().lastDevice() != InputDevice::Gamepad);
 }
 
-std::string LevelEditorScene::freeLevelId(const std::string& base, int* number) const {
+std::string LevelEditorScene::freeLevelId(const std::string& base, int* number, int closingDoc) const {
     std::string id = base;
     int n = 1;
-    while (g_.content.levelIdExists(id) || docOf(id) >= 0) id = base + "_" + std::to_string(++n);
+    const auto open = [&](const std::string& s) {
+        const int d = docOf(s);
+        return d >= 0 && d != closingDoc;
+    };
+    while (g_.content.levelIdExists(id) || open(id)) id = base + "_" + std::to_string(++n);
     if (number) *number = n;
     return id;
 }
 
-void LevelEditorScene::newUntitled() {
+void LevelEditorScene::newUntitled(int closingDoc) {
     // Never the id of a level that exists (saving it would replace that level's file without a word).
     int n = 1;
-    const std::string id = freeLevelId("nouveau_niveau", &n);
-    loadDocument(LevelData::makeEmpty(id, n > 1 ? "Nouveau niveau " + std::to_string(n) : std::string("Nouveau niveau"), "sylvanox"), false);
+    const std::string id = freeLevelId("nouveau_niveau", &n, closingDoc);
+    loadDocument(LevelData::makeEmpty(id, i18n::tr("Nouveau niveau") + (n > 1 ? " " + std::to_string(n) : std::string()), "sylvanox"), false);
     lastSaved_.clear();
     explorerOpen_ = {activeLayer_};
     // The changes of a level left without saving are in its autosave: offered again.

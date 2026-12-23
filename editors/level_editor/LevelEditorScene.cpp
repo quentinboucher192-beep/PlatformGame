@@ -8,6 +8,7 @@
 #include <cmath>
 #include <format>
 
+#include "engine/core/I18n.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Perf.h"
@@ -295,7 +296,7 @@ bool LevelEditorScene::newLevel(const std::string& id, const std::string& givenN
     if (id.empty() && name.empty()) {
         int n = 1;
         sid = freeLevelId("nouveau_niveau", &n);
-        name = n > 1 ? "Nouveau niveau " + std::to_string(n) : std::string("Nouveau niveau");
+        name = i18n::tr("Nouveau niveau") + (n > 1 ? " " + std::to_string(n) : std::string());  // « New level » in English
     } else if (id.empty()) {
         sid = FileUtil::slugify(name);
         sid = freeLevelId(sid.empty() ? std::string("niveau") : sid);
@@ -879,6 +880,7 @@ void LevelEditorScene::update(float dt) {
 void LevelEditorScene::render(float alpha) {
     UIContext& ui = g_.ui;
     ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+    ui.padLeavesText();  // A or B of a gamepad ends a text field here (UIContext::begin, the next frame)
     Renderer& r = ui.r();
     float W = ui.screenW(), H = ui.screenH();
     r.fillRect({0, 0, W, H}, {8, 10, 20, 255});

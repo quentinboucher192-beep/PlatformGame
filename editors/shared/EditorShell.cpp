@@ -484,7 +484,7 @@ TabsGeometry tabsGeometry(UIContext& ui, const Rect& r, const std::vector<DocTab
     std::vector<float> widths(n);
     float total = 0.0f;
     for (size_t i = 0; i < n; ++i) {
-        const float natural = pad + (tabs[i].dirty ? dotW : 0.0f) + textW(ui, tabs[i].title, FontFace::Bold, g.size, tabs[i].verbatim) + ui.s(8) + closeW + ui.s(4);
+        const float natural = pad + (tabs[i].dirty ? dotW : 0.0f) + textW(ui, tabs[i].title, FontFace::Bold, g.size, tabs[i].verbatim) + ui.s(8) + closeW + ui.s(4) + 2.0f;  // (2 px: a name that just fits is never cut by the rounding of its measure)
         widths[i] = std::clamp(natural, minW, maxW);
         total += widths[i] + (i ? gap : 0.0f);
     }

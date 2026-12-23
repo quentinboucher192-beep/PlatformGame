@@ -155,6 +155,11 @@ bool LevelEditorScene::placement(Vec2 world, float grid, PaletteEntry& entry, Re
     return true;
 }
 
+bool LevelEditorScene::placeKeyPressed() const {
+    const InputManager& in = g_.app.input();
+    return in.keyPressed(SDL_SCANCODE_RETURN) || in.keyPressed(SDL_SCANCODE_KP_ENTER) || in.padPressed(Action::MenuConfirm);
+}
+
 void LevelEditorScene::placeAtViewCentre() {
     if (readOnly_) {
         flash("Lecture seule : « Dupliquer pour modifier » d'abord", true);
@@ -240,14 +245,17 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     if (placeNova_) {
         if (!ui.usingPointer()) novaFeet_ = groundBelow(cam_.center);
         else if (inside) novaFeet_ = groundBelow(world);
-        if ((inside && in.mousePressed(SDL_BUTTON_LEFT)) || (!ui.editingText() && in.menuPressed(Action::MenuConfirm))) {
+        // Échap, Retour arrière, B, Entrée, A: the test's alone (the selection stays); the other keys (Ctrl+S, F1…) go on.
+        const bool confirm = !ui.editingText() && in.menuPressed(Action::MenuConfirm);
+        const bool back = ui.backPressed();
+        if ((inside && in.mousePressed(SDL_BUTTON_LEFT)) || confirm) {
             placeNova_ = false;
             testFrom(novaFeet_);
-        } else if (ui.backPressed() || (inside && in.mousePressed(SDL_BUTTON_RIGHT))) {
+        } else if (back || (inside && in.mousePressed(SDL_BUTTON_RIGHT))) {
             placeNova_ = false;
             flash("Test annulé");
         }
-        keyUsed_ = true;  // Échap, Retour arrière, B: the test's alone (the selection stays)
+        keyUsed_ = confirm || back;
         return;
     }
 
@@ -266,6 +274,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
         if (clicked) {
             const std::string hit = objectAt(world);
             if (!hit.empty() && !selection_.count(hit)) selection_ = {hit};
+            if (hit.empty()) selection_.clear();  // on nothing: the menu is the place's, not that of an object elsewhere
         } else {
             if (LevelObject* p = primary()) w = p->rect.center();
             else w = cam_.center;
@@ -290,12 +299,12 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     // ---- object picking for ObjectRef properties
     if (!pickTarget_.empty()) {
         // Échap or B gives up the choice alone: the object being set stays selected.
-        if (ui.backPressed() && !in.keyPressed(SDL_SCANCODE_BACKSPACE)) {
+        keyUsed_ = ui.backPressed();  // Échap, Retour arrière, B: the choice's alone; Ctrl+S, F1… go on
+        if (keyUsed_ && !in.keyPressed(SDL_SCANCODE_BACKSPACE)) {
             pickTarget_.clear();
             flash("Choix annulé");
         }
         if (inside && in.mousePressed(SDL_BUTTON_LEFT)) linkPicked(objectAt(world));
-        keyUsed_ = true;
         return;
     }
 
@@ -372,7 +381,9 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     }
 
     // ---- dragging
-    if (drag_ == Drag::Move && in.mouseDown(SDL_BUTTON_LEFT)) {
+    // A click that does not leave its place moves nothing (the guides would stick the object to a neighbour).
+    const bool still = dragAccum_.lengthSq() == 0 && !dragCopied_ && (mouse - dragStartScreen_).lengthSq() < ui.s(4) * ui.s(4);
+    if (drag_ == Drag::Move && in.mouseDown(SDL_BUTTON_LEFT) && !still) {
         Vec2 total = world - dragStartWorld_;
         LevelObject* ref = level_.findObject(*selection_.begin());
         float sg = ref ? snapFor(*ref) : grid;
@@ -382,6 +393,7 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
             std::vector<LevelObject> objs;
             for (const auto& o : level_.objects)
                 if (selection_.count(o.id) && layerEditable(o.layer)) objs.push_back(o);
+            dragSelection_ = selection_;  // given back when the gesture is given up
             addCopies(std::move(objs), {});
             dragCopied_ = true;
         }
@@ -542,9 +554,10 @@ void LevelEditorScene::handleShortcuts() {
     if (ui.editingText() || keyUsed_) return;
     // A gesture of the mouse under way (a move, a size, a handle): Échap or Ctrl+Z gives it up — the level as it was
     // before it, the history untouched (the gesture is written only when the button is let go).
-    if ((drag_ == Drag::Move || drag_ == Drag::Resize || drag_ == Drag::Stop || drag_ == Drag::Radius || drag_ == Drag::Tip) &&
-        (in.keyPressed(SDL_SCANCODE_ESCAPE) || (in.ctrl() && in.shortcutPressed(SDLK_Z)))) {
+    // (A shape being traced or a zone being selected is given up the same way: nothing is created, nothing selected.)
+    if (drag_ != Drag::None && drag_ != Drag::Pan && (in.keyPressed(SDL_SCANCODE_ESCAPE) || (in.ctrl() && in.shortcutPressed(SDLK_Z)))) {
         if (auto l = LevelData::fromJson(history_.current())) level_ = *l;
+        if (dragCopied_) selection_ = dragSelection_;  // Alt+glisser: the copies are gone, the objects copied are selected again
         for (auto it = selection_.begin(); it != selection_.end();) it = level_.findObject(*it) ? std::next(it) : selection_.erase(it);
         drag_ = Drag::None;
         dragCopied_ = false;
@@ -579,7 +592,7 @@ void LevelEditorScene::handleShortcuts() {
         if (in.shortcutPressed(SDLK_C)) copySelection();
         // Under the mouse when it is over the view, else at the view's centre (never out of sight, under a panel).
         if (in.shortcutPressed(SDLK_V))
-            paste(ui.usingPointer() && viewport_.contains(in.mousePos()) ? cam_.view(viewport_).toWorld(in.mousePos()) : cam_.center);
+            paste(viewport_.contains(in.mousePos()) ? cam_.view(viewport_).toWorld(in.mousePos()) : cam_.center);
         if (in.shortcutPressed(SDLK_D)) duplicateSelection();
         if (in.shortcutPressed(SDLK_G)) groupSelection(!in.shift());
         if (in.shortcutPressed(SDLK_A)) {

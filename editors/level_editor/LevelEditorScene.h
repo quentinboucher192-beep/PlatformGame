@@ -79,11 +79,14 @@ private:
     /// false (nothing changed, `newError_` or a message says why): the id typed is taken, or eight tabs are open.
     bool newLevel(const std::string& id, const std::string& name);
     /// `base`, or « base_2 »… : the id of no level and of no open tab (`number`: 1, 2…).
-    std::string freeLevelId(const std::string& base, int* number = nullptr) const;
+    std::string freeLevelId(const std::string& base, int* number = nullptr, int closingDoc = -1) const;
     /// The empty level of an editor opened without one (written only once saved), under a free id.
-    void newUntitled();
+    void newUntitled(int closingDoc = -1);  // closingDoc: a tab being closed, whose id is free again
     /// Keyboard and gamepad: the library's chosen item placed at the centre of the view (at its default size), selected.
     void placeAtViewCentre();
+    // Entrée or the gamepad's A, on a row of the library: the object is placed at once. Not Espace (it pans the view,
+    // and a row clicked earlier keeps the focus), not a click (the next click in the view places it).
+    bool placeKeyPressed() const;
     /// The object `hit` added to the link being chosen (`pickTarget_`) of the selected object; the choice ends.
     bool linkPicked(const std::string& hit);
     bool keyUsed_ = false;  // this frame's Échap / B was the view's (a choice given up): no shortcut reads it again
@@ -312,6 +315,11 @@ public:
     void pickForTest(const std::string& key) { pickTarget_ = key; }
     bool pickingForTest() const { return !pickTarget_.empty(); }
     bool menuOpenForTest() const { return shell_.menuBar.isOpen(); }
+    size_t historySizeForTest() const { return history_.size(); }
+    bool placingForTest() const { return tool_ == Tool::Place; }
+    void closeNowForTest(int index) { closeDocNow(index); }
+    void novaForTest() { placeNova_ = true; }
+    Rect viewportForTest() const { return viewport_; }
 
 public:
     /// Tests: the objects removed when the level was opened (empty: none), and that notice open.
@@ -501,6 +509,7 @@ private:
     int resizeHandle_ = -1;
     std::map<int, TexturePtr> libIcons_;  // 2.189: palette entry → its picture drawn by the game (null: none could be)
     std::set<int> libIconsWanted_;
+    std::set<std::string> dragSelection_;  // what was selected before an Alt+drag copied it
     bool dragCopied_ = false;  // 2.189: Alt+drag: the selection was copied at the first step, the copies move
     std::vector<std::pair<Vec2, Vec2>> guides_;  // 2.189: the alignment guides of the move (world segments)
     bool handleHover_ = false;  // 2.188: the mouse over an orange handle of the selection (the bar's hint)
