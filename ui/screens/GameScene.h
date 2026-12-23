@@ -161,6 +161,8 @@ public:
     /// 2.113: the pause's « Parcours »: where each checkpoint lies along the route (0..1, in order), how many were
     /// passed, where Nova is. False while the route is computed or when the level has none.
     bool pauseRoute(std::vector<float>& checkpoints, int& passed, float& at) const;
+    /// The level's route was asked for (being drawn up, or there): never in the Outremonde.
+    bool routeAsked() const { return trackFuture_.valid() || routeTrack_.valid(); }
     /// 2.113: what the pause shows of a section training, real data only: its segment's ends (French: « Départ »,
     /// « Arrivée », the checkpoints' labels), this attempt's number this session, the range's best (-1: none yet).
     struct TrainingPauseInfo {

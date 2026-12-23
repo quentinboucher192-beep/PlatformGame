@@ -1,6 +1,8 @@
 #include "game/outremonde/Outremonde.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
@@ -102,6 +104,44 @@ int Layout::count(const std::string& kind) const {
     return static_cast<int>(std::count_if(rooms.begin(), rooms.end(), [&](const Room& r) { return kind.empty() || r.kind == kind; }));
 }
 
+namespace {
+
+/// The places kept in pixels by `objets` (Etat: « chutes », « camp »), moved by (dx, dy). In double, as the file holds
+/// them: a place moved there and back is the same number, to the bit.
+Json objetsMoved(Json objets, double dx, double dy) {
+    if ((dx == 0.0 && dy == 0.0) || !objets.is_object()) return objets;
+    auto move = [&](Json& at) {
+        if (!at.is_object()) return;
+        const auto x = at.find("x"), y = at.find("y");
+        if (x == at.end() || y == at.end() || !x->is_number() || !y->is_number()) return;
+        *x = x->get<double>() + dx;
+        *y = y->get<double>() + dy;
+    };
+    if (const auto drops = objets.find("chutes"); drops != objets.end() && drops->is_array())
+        for (Json& d : *drops) move(d);
+    if (const auto camp = objets.find("camp"); camp != objets.end()) move(*camp);
+    return objets;
+}
+
+}  // namespace
+
+Vec2 origineOf(const LevelData& level) {
+    if (!level.metadata.is_object()) return {};
+    const auto om = level.metadata.find("outremonde");
+    if (om == level.metadata.end() || !om->is_object()) return {};
+    const auto o = om->find("origine");
+    if (o == om->end() || !o->is_array() || o->size() != 2 || !(*o)[0].is_number() || !(*o)[1].is_number()) return {};
+    const double x = (*o)[0].get<double>(), y = (*o)[1].get<double>();
+    if (!std::isfinite(x) || !std::isfinite(y) || std::abs(x) > 1.0e7 || std::abs(y) > 1.0e7 || x != std::floor(x) || y != std::floor(y)) return {};
+    return {static_cast<float>(x), static_cast<float>(y)};
+}
+
+void Save::poser(Vec2 origine) {
+    // world = file + origine: from the frame they are in to the file's.
+    objets = objetsMoved(std::move(objets), static_cast<double>(repere.x) - origine.x, static_cast<double>(repere.y) - origine.y);
+    repere = origine;
+}
+
 Json Save::toJson() const {
     Json j = extra.is_object() ? extra : Json::object();  // what a later step keeps here (lives, bag...) is not this version's to drop
     j.update(Json{{"format", "cosmic.outremonde"}, {"version", kVersion}, {"visited", visited}, {"taken", taken},
@@ -120,6 +160,7 @@ Json Save::toJson() const {
     }
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
+    if (mapX != 0 || mapY != 0) j["map"]["origine"] = {mapX, mapY};  // absent at 0, 0: the file of before, to the byte
     {  // the companions: over what was read (the sub-keys and the kinds of a later version stay)
         Json c = jfield(j, "companions");
         if (!c.is_object()) c = Json::object();
@@ -135,7 +176,7 @@ Json Save::toJson() const {
     // again without them. « balises » only once read or counted (its presence says the count of an older save is done).
     if (balisesLues) j["balises"] = balises;
     if (!annonces.empty() || j.contains("annonces")) j["annonces"] = annonces;
-    if (objets.is_object()) j["objets"] = objets;
+    if (objets.is_object()) j["objets"] = objetsMoved(objets, repere.x, repere.y);  // in the world's frame
     if (equipes) j["equipped"] = *equipes;
     else j.erase("equipped");  // never chosen (what was read there was no list)
     if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
@@ -202,6 +243,13 @@ Save Save::fromJson(const Json& j) {
             s.mapCols = cols;
             s.mapRows = rows;
             s.map = std::move(cells);
+            if (const Json o = jfield(m, "origine"); o.is_array() && o.size() == 2 && o[0].is_number_integer() && o[1].is_number_integer()) {
+                const long long x = o[0].get<long long>(), y = o[1].get<long long>();
+                if (std::llabs(x) <= 10000000 && std::llabs(y) <= 10000000) {
+                    s.mapX = static_cast<int>(x);
+                    s.mapY = static_cast<int>(y);
+                }
+            }
         }
     }
     return s;

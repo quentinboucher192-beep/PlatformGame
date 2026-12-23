@@ -256,6 +256,35 @@ TEST_CASE("outremonde base: what the save keeps — written and read, a save of 
     CHECK(h.meubles[1].coffre.compte("fiole") == cat.objet("fiole")->pile);
     CHECK(h.meubles[2].id == "lampe");
     CHECK(h.meubles[2].coffre.taille() == 0);
+    // A huge list: no more is read than a plot and its aside can hold (and quickly).
+    {
+        Json huge = Json::object();
+        huge["niveau"] = outremonde::kBaseNiveauMax;
+        huge["meubles"] = Json::array();
+        for (int i = 0; i < 100000; ++i) huge["meubles"].push_back(Json{{"id", "pot"}, {"x", 0}, {"y", 0}});
+        huge["meubles"].push_back(Json{{"id", "lampe"}, {"x", 5}, {"y", 0}});
+        const EtatBase g = EtatBase::fromJson(huge);
+        CHECK(g.meubles.size() + g.inconnus.size() <= EtatBase::kLusMax);
+        CHECK(g.meubles.size() <= static_cast<size_t>(Base::colonnes(g.niveau) * Base::rangs(g.niveau)));
+        CHECK(g.inconnus.size() == EtatBase::kInconnusMax);
+        CHECK(std::none_of(g.meubles.begin(), g.meubles.end(), [](const Pose& q) { return q.id == "lampe"; }));  // past the cap
+    }
+    // Two passes: a piece written on another's cells never takes the place of one rightly written further on, and
+    // the bed she sleeps in keeps its place.
+    {
+        const Json mixed = Json::parse(R"({"niveau":0,"lit":true,"meubles":[{"id":"pot","x":0,"y":0},{"id":"pot","x":0,"y":0},
+            {"id":"lit","x":1,"y":0},{"id":"cbois","x":3,"y":0,"cases":[[0,"fiole",2]]}]})");
+        const EtatBase g = EtatBase::fromJson(mixed);
+        CHECK(g.meubles.size() == 4u);
+        CHECK(g.inconnus.empty());
+        CHECK(g.dort);
+        for (const Pose& q : g.meubles) {
+            if (q.id == "lit") CHECK((q.x == 1 && q.y == 0));
+            if (q.id == "cbois") CHECK((q.x == 3 && q.y == 0 && q.coffre.compte("fiole") == 2));
+        }
+        CHECK(g.meubles[3].id == "pot");  // the covered one, placed last
+        CHECK((g.meubles[3].x != 0 || g.meubles[3].y != 0));
+    }
     for (const char* text : {"[]", "7", "\"base\"", R"({"meubles": {"id": "lit"}})", R"({"niveau": "x", "meubles": [[]], "lie": {}})"})
         CHECK(EtatBase::fromJson(Json::parse(text)).meubles.empty());
     // A piece left hanging by a file changed by hand falls when the base is made.
@@ -1421,6 +1450,39 @@ TEST_CASE("outremonde base: a whole round on its screens — chosen, put down, t
         act("ombase/c0_2");
         act("ombase/c0_4");
         CHECK(b.etat.meubles[0].x == 4);
+        // A piece two cells wide (the bed), taken by one cell: its other cell moves it one column; pressed again on
+        // the cell it was taken by, it stays where it is.
+        {
+            CHECK(p.etat.sac.ajouter(cat, "lit", 1) == 0);
+            int slot = -1;
+            for (int i = 0; i < p.etat.sac.taille(); ++i)
+                if (p.etat.sac.cases[static_cast<size_t>(i)].id == "lit") slot = i;
+            e.game->outremondeOrder(outremonde::poser(slot, 0, 0).pack());
+            e.app.runFrames(3);
+            auto lit = [&]() -> const Pose* {
+                for (const Pose& q : b.etat.meubles)
+                    if (q.id == "lit") return &q;
+                return nullptr;
+            };
+            CHECK(lit() && lit()->x == 0);
+            act("ombase/c0_0");
+            act("ombase/c0_1");
+            CHECK(lit() && lit()->x == 1);
+            act("ombase/c0_1");
+            act("ombase/c0_1");
+            CHECK(lit() && lit()->x == 1);
+            act("ombase/c0_2");  // by its right cell
+            act("ombase/c0_2");
+            CHECK(lit() && lit()->x == 1);
+            act("ombase/c0_2");  // … and the cell pressed becomes its left one: back one column
+            act("ombase/c0_0");
+            CHECK(lit() && lit()->x == 0);
+            e.game->outremondeOrder(outremonde::ranger(0, 0).pack());
+            e.app.runFrames(3);
+            CHECK(lit() == nullptr);
+            CHECK(p.etat.sac.retirer("lit", 1));
+            e.app.runFrames(2);
+        }
         // Taken, put away by its button; then put down again.
         act("ombase/c0_4");
         act("ombase/stow");
@@ -1888,5 +1950,81 @@ TEST_CASE("outremonde base: a known piece written on another's cells is not lost
             CHECK(p.etat.sac.compte("poche") == 0);
             CHECK(p.avis() == "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.");
         }
+    }
+}
+
+TEST_CASE("outremonde base: the first steps on the plot say what it is for — once, kept in the save, not on a plot already furnished") {
+    if (world().objects.empty()) return;
+    const std::string mot = "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».";
+    auto dit = [&](Visite& v) {
+        for (const auto& m : v.w->messages())
+            if (m.text == mot) return true;
+        return false;
+    };
+    Json saved;
+    {
+        Visite v;
+        v.step(30);  // at the level's start, far from the plot: nothing yet
+        CHECK(!v.b->etat.vue);
+        CHECK(!dit(v));
+        (void)v.p->prendModifie();
+        v.sur();
+        CHECK(v.b->etat.vue);
+        CHECK(dit(v));
+        CHECK(v.p->prendModifie());  // written at once
+        saved = v.b->etat.toJson();
+        CHECK(jfield(saved, "vu") == Json(true));
+        CHECK(v.b->accueil() == mot);  // the stall stands on the right of the plot in the world as built: read, not assumed
+        // Through the save's file, as any version since 2.191 keeps the key « base »: read, written, read — still there.
+        Save file;
+        file.extra["base"] = saved;
+        CHECK(jfield(jfield(Save::fromJson(Save::fromJson(file.toJson()).toJson()).extra, "base"), "vu") == Json(true));
+        v.press(Action::Interact);  // « Ta base » opens: the sentence leaves, it would show under the screen
+        CHECK(!dit(v));
+    }
+    {
+        Visite v(saved);  // the next visit: said already
+        CHECK(v.b->etat.vue);
+        v.sur();
+        CHECK(!dit(v));
+    }
+    {
+        // A save of before the sentence, the plot furnished: she knows — marked seen without a word.
+        Visite v(Json::parse(R"({"niveau":0,"meubles":[{"id":"pot","x":1,"y":0}]})"));
+        CHECK(!v.b->etat.vue);
+        v.sur();
+        CHECK(v.b->etat.vue);
+        CHECK(!dit(v));
+    }
+}
+
+TEST_CASE("outremonde base: the sentence of the first steps on the screen — over nothing, with the balise's notice and the prompt « Aménager »; 960 × 540, both languages") {
+    if (world().objects.empty()) return;
+    for (const char* lang : {"fr", "en"}) {
+        Ecrans e(960, 540, lang);
+        CHECK(e.game && e.game->world() && e.game->outremondePartie() && e.game->outremondePartie()->base);
+        if (!e.game || !e.game->outremondePartie() || !e.game->outremondePartie()->base) return;
+        Base& b = e.b();
+        GameWorld& w = *e.game->world();
+        // The balise closest to the plot touched (its notice shows), then straight onto the plot.
+        const LevelObject* balise = nullptr;
+        for (const LevelObject& o : w.level().objects)
+            if (o.type == "checkpoint" && (!balise || std::abs(o.rect.center().x - b.terrainEntier().center().x) < std::abs(balise->rect.center().x - b.terrainEntier().center().x)))
+                balise = &o;
+        CHECK(balise != nullptr);
+        if (balise) {
+            w.startAt({balise->rect.center().x, balise->rect.bottom()});
+            e.app.runFrames(4);
+        }
+        const Rect c = b.caseRect(5, 0);
+        w.startAt({c.center().x, c.bottom()});
+        e.app.runFrames(12);
+        CHECK(b.etat.vue);
+        const bool shown = std::any_of(w.messages().begin(), w.messages().end(), [&](const WorldMessage& m) { return m.text == b.accueil(); });
+        CHECK(shown);
+        const std::vector<Ecrans::Texte> all = e.maintenant();
+        const std::string mot = std::string(lang) == "fr" ? "Brocante" : "Flea Market";
+        CHECK(std::any_of(all.begin(), all.end(), [&](const Ecrans::Texte& t) { return t.first.find(mot) != std::string::npos; }));
+        e.mesurer(all, (std::string("Premier passage, ") + lang).c_str());
     }
 }

@@ -1,4 +1,5 @@
 #include "game/outremonde/Base.h"
+#include "game/outremonde/ObjetsMonde.h"
 
 #include <algorithm>
 #include <format>
@@ -49,7 +50,8 @@ Json EtatBase::toJson() const {
         if (p.coffre.taille() > 0) e["cases"] = p.coffre.toJson();
         list.push_back(std::move(e));
     }
-    for (const Json& m : inconnus)  // … and the known ones that found no room: last, they come back when there is some
+    for (const Json& m : inconnus)  // … and the known ones that found no room: last — read again at the next visit, they
+                                    // come back if a place is free then (nothing else looks at them)
         if (meuble(jstr(m, "id"))) list.push_back(m);
     Json j = autres.is_object() ? autres : Json::object();  // … and its keys
     j["version"] = 1;
@@ -57,6 +59,7 @@ Json EtatBase::toJson() const {
     j["meubles"] = std::move(list);
     j["lie"] = lie.toJson();
     if (dort) j["lit"] = true;
+    if (vue) j["vu"] = true;
     if (!trophees.empty()) j["trophees"] = trophees;
     return j;
 }
@@ -68,57 +71,68 @@ EtatBase EtatBase::fromJson(const Json& j) {
     if (const Json n = jfield(j, "niveau"); n.is_number_integer()) e.niveau = static_cast<int>(std::clamp<int64_t>(n.get<int64_t>(), 0, kBaseNiveauMax));
     e.lie = Conteneur::fromJson(cat, jfield(j, "lie"), kLieCases);
     const int cols = Base::colonnes(e.niveau), rows = Base::rangs(e.niveau);
-    if (const Json list = jfield(j, "meubles"); list.is_array())
+    if (const Json list = jfield(j, "meubles"); list.is_array()) {
+        auto aside = [&](const Json& m) {
+            if (e.inconnus.size() < kInconnusMax && m.dump().size() <= kInconnuOctets) e.inconnus.push_back(m);
+        };
+        auto over = [&](const Meuble& def, int ax, int ay) {
+            return std::any_of(e.meubles.begin(), e.meubles.end(), [&](const Pose& o) { return touche(o, *meuble(o.id), ax, ay, def.w, def.h); });
+        };
+        auto bed = [&] { return std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& o) { return meuble(o.id)->usage == Usage::Lit; }); };
+        auto put = [&](const Json& m, const Meuble& def, int px, int py) {
+            Pose p{def.id, px, py, Conteneur(0)};
+            if (def.cases > 0) p.coffre = Conteneur::fromJson(cat, jfield(m, "cases"), def.cases);
+            e.meubles.push_back(std::move(p));
+        };
+        // First every piece whose cells are free, as written; then only those written on another's cells (a later
+        // version's piece stood there unseen, this one put something on it): nothing is lost — the first free place
+        // from the ground up, else kept aside and written back. So a piece moved never takes the place of one that
+        // was rightly written further in the list.
+        std::vector<std::pair<const Json*, const Meuble*>> covered;
+        size_t read = 0;
         for (const Json& m : list) {
+            if (++read > kLusMax) break;  // (a file changed by hand: no more is read than a plot and its aside can hold)
             const Json x = jfield(m, "x"), y = jfield(m, "y");
             const Meuble* def = m.is_object() ? meuble(jstr(m, "id")) : nullptr;
             // A piece this version does not know (a later version's): kept as read and written back, with what it holds.
-            if (!def && m.is_object() && jfield(m, "id").is_string() && !jstr(m, "id").empty() && jstr(m, "id").size() <= 32 && e.inconnus.size() < kInconnusMax &&
-                m.dump().size() <= kInconnuOctets) {
-                e.inconnus.push_back(m);
+            if (!def && m.is_object() && jfield(m, "id").is_string() && !jstr(m, "id").empty() && jstr(m, "id").size() <= 32) {
+                aside(m);
                 continue;
             }
             if (!def || !cat.objet(def->id) || !x.is_number_integer() || !y.is_number_integer()) continue;
-            int64_t px = x.get<int64_t>(), py = y.get<int64_t>();
+            const int64_t px = x.get<int64_t>(), py = y.get<int64_t>();
             if (px < 0 || py < 0 || px > cols - def->w || py > rows - def->h) continue;
-            auto over = [&](int64_t ax, int64_t ay) {
-                return std::any_of(e.meubles.begin(), e.meubles.end(), [&](const Pose& o) {
-                    return touche(o, *meuble(o.id), static_cast<int>(ax), static_cast<int>(ay), def->w, def->h);
-                });
-            };
-            // One bed only stands on a plot: a second one (a file changed by hand, a later version's rule) is kept aside.
-            const bool lit2 = def->usage == Usage::Lit && std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& o) { return meuble(o.id)->usage == Usage::Lit; });
-            if (lit2) {
-                if (e.inconnus.size() < kInconnusMax && m.dump().size() <= kInconnuOctets) e.inconnus.push_back(m);
+            if (over(*def, static_cast<int>(px), static_cast<int>(py))) {
+                covered.emplace_back(&m, def);
                 continue;
             }
-            if (over(px, py)) {
-                // On another piece's cells (a later version's piece stood there unseen, this one put something on it):
-                // nothing is lost — the first free place from the ground up, else kept aside and written back.
-                bool placed = false;
-                for (int64_t ay = 0; ay <= rows - def->h && !placed; ++ay)
-                    for (int64_t ax = 0; ax <= cols - def->w && !placed; ++ax)
-                        if (!over(ax, ay)) px = ax, py = ay, placed = true;
-                if (!placed) {
-                    if (e.inconnus.size() < kInconnusMax && m.dump().size() <= kInconnuOctets) e.inconnus.push_back(m);
-                    continue;
-                }
-            }
-            Pose p{def->id, static_cast<int>(px), static_cast<int>(py), Conteneur(0)};
-            if (def->cases > 0) p.coffre = Conteneur::fromJson(cat, jfield(m, "cases"), def->cases);
-            e.meubles.push_back(std::move(p));
+            // One bed only stands on a plot: a second one (a file changed by hand, a later version's rule) is kept aside.
+            if (def->usage == Usage::Lit && bed()) aside(m);
+            else put(m, *def, static_cast<int>(px), static_cast<int>(py));
         }
+        for (const auto& [m, def] : covered) {
+            bool placed = false;
+            for (int ay = 0; ay <= rows - def->h && !placed; ++ay)
+                for (int ax = 0; ax <= cols - def->w && !placed; ++ax)
+                    if (!over(*def, ax, ay) && !(def->usage == Usage::Lit && bed())) {
+                        put(*m, *def, ax, ay);
+                        placed = true;
+                    }
+            if (!placed) aside(*m);
+        }
+    }
     if (const Json t = jfield(j, "trophees"); t.is_array())
         for (const Json& k : t)
             if (k.is_string() && k.get<std::string>().size() <= 64 && e.trophees.size() < 64 && std::find(e.trophees.begin(), e.trophees.end(), k.get<std::string>()) == e.trophees.end())
                 e.trophees.push_back(k.get<std::string>());
     // The keys of a later version, kept too (small ones: a file changed by hand does not grow the save).
     for (auto it = j.begin(); it != j.end(); ++it) {
-        static const char* const known[] = {"version", "niveau", "meubles", "lie", "lit", "trophees"};
+        static const char* const known[] = {"version", "niveau", "meubles", "lie", "lit", "trophees", "vu"};
         if (std::any_of(std::begin(known), std::end(known), [&](const char* k) { return it.key() == k; })) continue;
         if (it.key().size() > 32 || e.autres.size() >= 16 || it.value().dump().size() > kInconnuOctets) continue;
         e.autres[it.key()] = it.value();
     }
+    if (const Json seen = jfield(j, "vu"); seen.is_boolean()) e.vue = seen.get<bool>();
     // Asleep only in a bed that is there.
     const Json bed = jfield(j, "lit");
     e.dort = bed.is_boolean() && bed.get<bool>() && std::any_of(e.meubles.begin(), e.meubles.end(), [](const Pose& p) { return meuble(p.id)->usage == Usage::Lit; });
@@ -205,6 +219,10 @@ std::shared_ptr<Base> Base::creer(Partie& p, const Json& cle, const LevelData& l
             b->placee_ = true;
             break;
         }
+    // The Brocante's stall: on which side of the plot it really stands (the sentence of the first steps says it).
+    for (const LevelObject& o : level.objects)
+        if (o.type == kMarchand && o.propStr("boutique") == "brocante" && b->placee_)
+            b->coteBrocante_ = o.rect.center().x >= b->terrain_.center().x ? 1 : -1;
     // The guardians, from the level as built (the save's one no longer holds those beaten).
     for (const LevelObject& o : (construit ? *construit : level).objects)
         if (o.type == "enemy" && jget<bool>(o.props, "boss", false) && !o.propStr("enemy").empty()) b->gardiens_.emplace_back(o.id, o.propStr("enemy"));
@@ -244,6 +262,24 @@ Rect Base::rect(const Pose& p) const {
 
 bool Base::surPlace(const GameWorld& w) const {
     return placee_ && w.player().alive() && terrain().expanded(kAutour).intersects(w.player().box);
+}
+
+const char* Base::accueil() const {
+    return coteBrocante_ > 0   ? "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager »."
+           : coteBrocante_ < 0 ? "Ta base : achète des meubles à La Brocante, juste à gauche, puis pose-les ici avec « Aménager »."
+                               : "Ta base : achète des meubles à La Brocante, puis pose-les ici avec « Aménager ».";
+}
+
+void Base::taire(GameWorld& w) {
+    std::erase_if(w.messages(), [this](const WorldMessage& m) { return m.text == accueil(); });
+}
+
+void Base::accueillir(GameWorld& w) {
+    if (etat.vue) return;
+    etat.vue = true;
+    partie_.marquer();
+    // (a plot already furnished — a save of before this sentence — needs no telling)
+    if (etat.meubles.empty()) w.hint(accueil(), 8.0f);
 }
 
 void Base::dire(GameWorld& w, const std::string& text, bool bulle) {

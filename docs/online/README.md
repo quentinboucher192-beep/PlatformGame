@@ -20,6 +20,7 @@ Le jeu reste entièrement jouable sans compte et sans Internet.
 | [REPLAY_FORMAT.md](REPLAY_FORMAT.md) | Format binaire des replays (CPRP / CPRZ) et déterminisme du moteur |
 | [PRIVACY.md](PRIVACY.md) | Données personnelles, localisation, RGPD |
 | [SITE.md](SITE.md) | Site de gestion (compte admin, ouvert depuis le jeu) : assets du jeu, Journal, état du serveur ; textures remplacées en ligne (2.149) ; clés API, avis, outil `cosmic-assets` (2.150) ; connexion, sécurité, paquet d'assets à publier |
+| [WIKI_OUTREMONDE.md](WIKI_OUTREMONDE.md) | Wiki de l'Outremonde du site communautaire : d'où vient chaque donnée, comment il se régénère à chaque livraison, routes, poids, ce que les tests garantissent |
 | [API_KEYS.md](API_KEYS.md) | Clés API du site de gestion (2.150) : droits, refus, Journal ; avis sous un asset ; fiche pour une IA d'images ; l'outil `cosmic-assets` ; contrat HTTP d'une tâche planifiée |
 | [EVENTS.md](EVENTS.md) | Événements en direct (2.165) : Pluie d'étoiles, Week-end bonus, Fête saisonnière programmés depuis le site de gestion ; contrat `GET /events` du jeu, défis ×N et cosmétique des fêtes décidés par le serveur |
 | [BACKUP.md](BACKUP.md) | Sauvegarde complète et restauration (compte admin) : copies, fichier chiffré `.cpbk`, import, restauration manuelle |

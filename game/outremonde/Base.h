@@ -88,12 +88,14 @@ struct EtatBase {
     Conteneur lie{kLieCases};
     std::vector<std::string> trophees;  // the guardians whose reward was given (their kind: « aieule_racine »), in order
     bool dort = false;  // she sleeps in her bed: she comes back there, until she gets up or puts it away
+    bool vue = false;   // she walked on her plot once: what it is for was said (Base::accueillir), never again
     /// What a later version wrote and this one does not know — pieces of unknown id (with what their chest holds) and
     /// keys — and the known pieces that found no room: kept as read and written back, never shown nor used. Bounded:
     /// a file changed by hand does not grow.
     std::vector<Json> inconnus;
     Json autres = Json::object();
     static constexpr size_t kInconnusMax = 64, kInconnuOctets = 16384;
+    static constexpr size_t kLusMax = 512;  // entries of « meubles » read: 16 × 7 cells and the 64 kept aside, with room to spare
 
     Json toJson() const;
     /// A damaged or hostile key gives what can be read of it: a piece out of the plot is dropped (what its chest held
@@ -137,6 +139,13 @@ public:
     /// Why a shop must not sell her this ("": it may): a bed when she has one — on the plot, in her bag, in a chest or
     /// in a bag she dropped.
     std::string invendable(const std::string& id) const;
+    /// Nova stands on her plot: the first time ever, one sentence says what it is for (an empty plot only), kept in
+    /// the save so that it is said once.
+    void accueillir(GameWorld& w);
+    /// A screen of the base opens: the sentence of the first steps leaves (it would show under the screen).
+    void taire(GameWorld& w);
+    /// The sentence of the first steps, as this level makes it (the side the Brocante really stands on).
+    const char* accueil() const;
     /// How many of an object her chests hold (the linked one too).
     int enCoffres(const std::string& id) const;
     Rect terrain() const;
@@ -194,6 +203,7 @@ private:
     Partie& partie_;
     Rect terrain_{};
     std::vector<std::pair<std::string, std::string>> gardiens_;
+    int coteBrocante_ = 0;  // where the Brocante's stall stands from the plot, read in the level: +1 right, -1 left, 0 none
     std::set<std::string> attendus_;  // the guardians (their object's id) whose reward waits for room in the bag
     bool placee_ = false;
     int ouvert_ = -1;

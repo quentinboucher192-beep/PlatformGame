@@ -12,6 +12,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { namesDictionary, serialize, siteDictionary, siteStrings } from "./site-i18n-lib.mjs";
 import { wikiCatalog } from "./wiki-catalog.mjs";
+import { outremondeCatalog } from "./outremonde-catalog.mjs";
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const siteDir = path.join(here, "../site");
@@ -37,6 +38,22 @@ for (const [name, text] of Object.entries(outputs)) {
     const wiki = JSON.stringify(wikiCatalog(path.join(here, "../../data"), strings)) + "\n";
     const file = path.join(here, "../src/wikiCatalog.generated.json");
     if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== wiki) fs.writeFileSync(file, wiki);
+}
+// The wiki of L'Outremonde, from the same data (outremonde-catalog.mjs): the game's version is the tree's own.
+{
+    const json = (f) => JSON.parse(fs.readFileSync(path.join(here, f), "utf8"));
+    const version = /project\(CosmicPlatformer\s+VERSION\s+([0-9.]+)/.exec(fs.readFileSync(path.join(here, "../../CMakeLists.txt"), "utf8"))?.[1] ?? "";
+    const { index, regions, problems } = outremondeCatalog(path.join(here, "../../data"), strings, json("../src/outremondeRegistre.json"), json("../src/objectTypes.json"), json("../src/enemyFormat.json"), version);
+    const out = JSON.stringify({ index, regions }) + "\n";
+    const file = path.join(here, "../src/wikiOutremonde.generated.json");
+    if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== out) fs.writeFileSync(file, out);
+    for (const k of problems.missing_en) console.error("wiki de l'Outremonde, sans anglais :", JSON.stringify(k));
+    for (const k of problems.unknown_types) console.error("wiki de l'Outremonde, type d'objet ni montré ni écarté (outremonde-catalog.mjs) :", k);
+    for (const k of problems.homeless) console.error("wiki de l'Outremonde, objet hors de toute salle :", k);
+    for (const k of problems.two_guardians) console.error("wiki de l'Outremonde, deux gardiens différents dans la salle :", k);
+    for (const k of problems.forms) console.error("wiki de l'Outremonde, forme donnée par un gardien que le registre ne nomme pas :", k);
+    if (problems.two_guardians.length || problems.forms.length) process.exit(1);
+    if (!version || problems.missing_en.length || problems.unknown_types.length || problems.homeless.length) process.exit(1);
 }
 console.log(`${texts.length} textes du site, ${Object.keys(dict).length} traduits ; ${Object.keys(JSON.parse(outputs["names.en.json"])).length} noms du jeu.`);
 if (missing.length || badSlots.length) process.exit(1);

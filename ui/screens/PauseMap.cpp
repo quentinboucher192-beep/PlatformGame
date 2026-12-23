@@ -20,6 +20,18 @@ void ExploredMap::reset(const Rect& levelBounds) {
     seen.assign(static_cast<size_t>(cols) * static_cast<size_t>(rows), 0);
 }
 
+bool ExploredMap::place(const std::vector<uint8_t>& cells, int cellCols, int cellRows, Vec2 first, Vec2 mine) {
+    if (cols == 0 || cellCols <= 0 || cellRows <= 0 || cells.size() != static_cast<size_t>(cellCols) * static_cast<size_t>(cellRows)) return false;
+    const float dx = (first.x - mine.x) / cell, dy = (first.y - mine.y) / cell;
+    if (dx != std::floor(dx) || dy != std::floor(dy) || std::abs(dx) > 1.0e6f || std::abs(dy) > 1.0e6f) return false;
+    const int dc = static_cast<int>(dx), dr = static_cast<int>(dy);
+    for (int r = std::max(0, -dr); r < cellRows && r + dr < rows; ++r)
+        for (int c = std::max(0, -dc); c < cellCols && c + dc < cols; ++c)
+            if (cells[static_cast<size_t>(r) * static_cast<size_t>(cellCols) + static_cast<size_t>(c)] != 0)
+                seen[static_cast<size_t>(r + dr) * static_cast<size_t>(cols) + static_cast<size_t>(c + dc)] = 1;
+    return true;
+}
+
 void ExploredMap::mark(const Rect& area) {
     if (cols == 0) return;
     int c0 = std::max(0, static_cast<int>(std::floor((area.x - bounds.x) / cell)));
