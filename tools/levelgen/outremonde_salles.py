@@ -794,3 +794,103 @@ def danger_aux_trousses(K, R, v):
         K.preuve(R, "la course devant les ronces", depart, arrivee, mode="NO_DAMAGE", remplace=vite)
     for p in K.passages(R):
         K.preuve(R, "la galerie depuis " + p, p, depart)
+
+
+@type_de_salle(depuis=(1, 1, 1), tension=1, forme="haute")
+def grand_puits(K, R, v):
+    """Un puits du haut en bas de la salle : on y monte par l'échelle, on s'y laisse tomber, on dirige sa chute.
+    1 (b du catalogue) Le fil d'éclats : une ligne d'éclats dessine la chute parfaite entre les corniches.
+    2 (c) Le vent de travers : des courants poussent pendant la chute, il faut viser à côté.
+    3 (d) Le puits sans fond : le portail du bas rend Nova en haut ; on choisit à quel tour viser chaque niche, puis la sortie."""
+    L, F, T = K.L, R.F, K.T
+    large, paroi = 14, 3
+    a, b = _parcours_travee(K, R, R.Y0, F, large + 2 * paroi + 7, large + 2 * paroi + 7)
+    cote = random.choice((1, -1))  # 1 : l'échelle est à gauche du puits
+    px = a + (2 if cote > 0 else 5)  # le bord gauche du puits, parois comprises : 2 colonnes pour l'échelle, 5 de l'autre côté
+    x0, x1 = px + paroi, px + paroi + large  # son dedans
+    haut, bas = R.Y0 + 7, F - (6 if v == 3 else 5)  # on passe sous le puits
+    gain = _parcours_fiche(K, R, ("eclats", "objet") if v == 3 else ("eclats",))
+    R.take(a, R.Y0, b, F)
+    murs = [L.solid(px, haut, x0, bas, K.ROCK), L.solid(x1, haut, x1 + paroi, bas, K.ROCK)]
+    for m in murs:
+        K.objet(m)["props"]["grip"] = False  # ni frein ni remontée : dans le puits, on tombe
+    xe = px - 1 if cote > 0 else x1 + paroi  # l'échelle, dehors, du sol au bord du puits
+    L.ladder(xe, haut - 1, F)
+    L.oneway(xe - 1 if cote > 0 else xe, xe + 1 if cote > 0 else xe + 2, haut, K.BRANCH)
+    bord = ((px + 1.5) if cote > 0 else (x1 + 1.5), haut)  # debout sur la paroi, côté échelle
+    L.light((x0 + x1) / 2, haut - 2, "#ffd98a", 110, 0.1)
+    n0 = len(L.data["objects"])
+    # Les corniches, d'un côté ou de l'autre : (ligne, côté, largeur). La chute passe par le vide qu'elles laissent.
+    corniches, y, c = [], haut + random.randint(9, 11), random.choice((1, -1))
+    while y < bas - (30 if v == 3 else 9):
+        corniches.append((y, c, random.randint(4, 5) if v == 3 else random.randint(5, 7)))
+        y, c = y + random.randint(11, 13), (-c if random.random() < 0.8 or v == 2 else c)  # dans le vent, toujours en face
+    vide = lambda c, w: (x0 + w + x1) / 2 if c < 0 else (x0 + x1 - w) / 2  # le milieu du vide en face d'une corniche (c < 0 : elle est à gauche)
+    pose = lambda yy, c, w: (x0, x0 + w) if c < 0 else (x1 - w, x1)
+    if v in (1, 2):
+        for yy, c, w in corniches:
+            K.objet(L.solid(*pose(yy, c, w)[:1], yy, pose(yy, c, w)[1], yy + 1, K.ROCK))["props"]["grip"] = False
+        fil = [((x0 + x1) / 2, haut + 3)] + [(vide(c, w), yy) for yy, c, w in corniches] + [((x0 + x1) / 2, bas + 2)]
+        etages = []  # les éclats de chaque étage de la chute
+        neufs = lambda k: [o["id"] for o in L.data["objects"][k:] if o["type"] == "shard"]
+        if v == 1:
+            for (xa, ya), (xb, yb) in zip(fil, fil[1:]):
+                k = len(L.data["objects"])
+                L.shards_line(xa, ya, xb - (xb - xa) / 4, yb - (yb - ya) / 4, 4)
+                etages.append(neufs(k))
+        else:
+            # Un courant par étage, vers la corniche du dessous : sans rien faire on s'y pose ; les éclats sont dans le vide d'en face.
+            for (xa, ya), (yy, c, w) in zip(fil, corniches):
+                L.current(x0, ya + 1, x1, yy - 1, "left" if c < 0 else "right", speed=70)
+                k = len(L.data["objects"])
+                L.shards_line(vide(c, w), yy - 3, vide(c, w), yy + 1.5, 3)
+                etages.append(neufs(k))
+        L.shards_line(x0 + 3, F - 1.5, x1 - 3, F - 1.5, 3)
+        texte = ("Monte par l'échelle et laisse-toi tomber dans le puits : les éclats dessinent la chute parfaite."
+                 if v == 1 else "Monte par l'échelle et laisse-toi tomber dans le puits. Le vent pousse de côté pendant la chute : vise à côté.")
+        arrivee = ((x0 + x1) / 2, F)
+    else:
+        # Le fond se resserre sur un portail ; son jumeau est en haut du puits. Des niches à éclats sur les parois ; la plus
+        # basse traverse la paroi : c'est la sortie.
+        cx = (x0 + x1) // 2
+        for k in range(1, 5):  # un entonnoir en marches, sans prise
+            for xa, xb in ((x0, cx - 6 + k), (cx + 6 - k, x1)):
+                K.objet(L.solid(xa, bas - 14 + 2 * k, xb, bas - 12 + 2 * k, K.ROCK))["props"]["grip"] = False
+        for xa, xb in ((x0, cx - 1), (cx + 1, x1)):
+            L.solid(xa, bas - 4, xb, bas, K.ROCK)
+        L.solid(px, bas, x1 + paroi, bas + 1, K.ROCK)  # le fond : le portail est posé dessus
+        pa, pb = L.portals(cx, bas, cx, haut + 5)
+        for yy, c, w in corniches:
+            L.oneway(*pose(yy, c, w), yy, K.BRANCH)
+            K.shards_over(*pose(yy, c, w), yy - 1.5, 2)
+        # La sortie : une niche qui traverse la paroi côté opposé à l'échelle, au-dessus de l'entonnoir.
+        ys = bas - 22  # trop haut pour y sauter depuis l'entonnoir
+        K.objet(murs[1 if cote > 0 else 0])["rect"][3] = (ys - 4 - haut) * T  # la paroi s'arrête au-dessus de la sortie
+        xs0, xs1 = (x1, x1 + paroi) if cote > 0 else (px, x0)
+        K.objet(L.solid(xs0, ys, xs1, bas, K.ROCK))["props"]["grip"] = False
+        L.oneway(*((x1 - 4, x1) if cote > 0 else (x0, x0 + 4)), ys, K.BRANCH)
+        L.light((xs0 + xs1) / 2, ys - 2, "#7cf0a8", 70, 0.1)
+        if gain == "objet":
+            L.obj("om_objet", [(xs0 + xs1) / 2 * T - 8, ys * T - 28, 16, 16], props={"objet": "fiole", "n": 1})
+        for i, y in enumerate(range(F - 4, ys, -4)):  # dehors, des branches jusqu'à la sortie
+            xb = (xs1, xs1 + 3) if cote > 0 else (xs0 - 3, xs0)
+            L.oneway(*xb, y, K.BRANCH)
+        texte = ("Ce puits n'a pas de fond : le portail d'en bas te rend en haut. À chaque tour, vise une niche ; "
+                 "la plus basse traverse la paroi, c'est la sortie.")
+        arrivee = ((xs0 + xs1) / 2, ys)
+    L.sign(xe + (-2 if cote > 0 else 3), F, texte)
+    K.calme(R, min(xe - 3, px), F - 5, max(xe + 4, x1 + paroi), F)
+    L.emitter(x0, haut, x1, F, "falling_leaves", 0.8)
+    K.tiers(R)
+    K.preuve(R, "la chute, du bord du puits à la sortie", bord, arrivee)
+    if v < 3:
+        # La chute parfaite, étage par étage : d'une corniche (ou du bord), par les éclats, jusqu'au fond.
+        sur = [bord] + [(sum(pose(yy, c, w)) / 2, yy) for yy, c, w in corniches] + [arrivee]
+        for k, ids in enumerate(etages):
+            # (le solveur ne revient pas sur un éclat manqué, et dans le puits on ne remonte pas : il prouve le bout de chaque
+            # ligne, là où elle s'écarte le plus de la chute droite)
+            K.preuve(R, "le bout de la ligne d'éclats de l'étage %d, en tombant" % (k + 1), sur[k], arrivee, etapes=ids[-1:], mode="HUNDRED_PERCENT")
+    pied = (xe + 0.5, F)  # la montée est longue : le solveur la trouve en deux fois
+    K.preuve(R, "l'échelle, du pied au bord du puits", pied, bord)
+    for p in K.passages(R):
+        K.preuve(R, "le pied de l'échelle depuis " + p, p, pied)
