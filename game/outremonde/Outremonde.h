@@ -99,9 +99,11 @@ struct Fiche {
     const EnemyDefinition* def = nullptr;
     Region region;
     bool vue = false, vaincu = false;  // vaincu: a guardian beaten
+    bool ouverte = true;               // its region is in the world as built: false, a shadow that cannot be lifted yet
 };
-/// Every creature of the regions of `construit` (the world as built: a beaten guardian is still in it), region by
-/// region, the guardians last. The definitions are the game's own (builtin), loaded once: the pointers stay good.
+/// Every creature of L'Outremonde: the regions of `construit` first (the world as built: a beaten guardian is still in
+/// it), then the regions whose creatures are in the game before their rooms (`ouverte` false: shadows, their region
+/// named), in the order of the world; region by region, the guardians last. A level with no region of this world: none. The definitions are the game's own (builtin), loaded once: the pointers stay good.
 std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s);
 
 /// Objects that never come back once taken (shards, crystal hearts, power tablets, relics); enemies and orbs do.

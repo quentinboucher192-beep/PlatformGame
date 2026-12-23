@@ -24237,6 +24237,10 @@
     "Messages en jeu : un message plus large que l'écran est rapetissé, puis mis sur plusieurs lignes, au lieu de dépasser des bords.": "In-game messages: a message wider than the screen is made smaller, then put on several lines, instead of running past the edges.",
     "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler": "Choose the object to link: a click in the view, or its row in Structure · Esc or B: cancel",
     "Placez Nova : clic, Entrée ou A pour tester d'ici · Échap ou B pour annuler": "Place Nova: click, Enter or A to test from here · Esc or B to cancel",
-    "Windows réserve ce nom : changez l'identifiant, ou laissez-le vide pour qu'il soit choisi.": "Windows keeps this name for itself: change the id, or leave it empty to have one chosen."
+    "Windows réserve ce nom : changez l'identifiant, ou laissez-le vide pour qu'il soit choisi.": "Windows keeps this name for itself: change the id, or leave it empty to have one chosen.",
+    "Les Conduits": "The Conduits",
+    "Les Sables creux": "The Hollow Sands",
+    "La Forge noyée": "The Drowned Forge",
+    "Région pas encore ouverte.": "Region not open yet."
   }
 }

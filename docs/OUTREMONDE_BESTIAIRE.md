@@ -18,6 +18,7 @@
 | Focus du clavier à l'arrivée dans la grille : non précisé | la première fois, il va à la rangée de la créature décrite (`OutremondeBestiaireVue::arrive`) | sinon la première rangée remplaçait aussitôt la créature nouvelle dans la fiche |
 | Sauvegarde jamais réécrite (`Save::newer`) | `vues` ne vit alors que le temps d'une scène : après une vie perdue, les mêmes créatures se dévoilent de nouveau | accepté : rien n'est écrit sur un fichier d'une version plus récente |
 | `omNeuves_` perdu quand la scène est refaite (vie perdue, « Recommencer », pierre de retour) | passé à la visite refaite (`PlayOptions::outremondeNeuves`) ; perdu seulement en quittant le monde | rencontrer une créature et mourir contre elle est le cas courant : le dévoilement attend la prochaine pause |
+| Régions à venir invisibles tant que leurs salles ne sont pas livrées | tout le monde est listé : après les régions construites, celles dont les créatures sont déjà dans le jeu (Conduits, Sables creux, Forge noyée), en ombres, nom de la région affiché, couleur de son gardien ; leur fiche dit « Région pas encore ouverte. » (`Fiche::ouverte`) | demande du joueur : « voir toutes les entités que je dois trouver dans tout le monde » ; l'ombre dit honnêtement qu'il n'y a rien à y chercher aujourd'hui |
 | ×4 du trophée | `outremonde_objets.py --scale 4 --out DOSSIER` l'écrit avec les autres (1024 x 128) ; à proposer sur le site à la livraison | hors dépôt, comme toute ×4 |
 
 Demande : « faire comme un pokedex avec les ennemis rencontrés et ceux pas rencontrés on verrait que leur ombre pareil avec les boss ici ».
@@ -150,7 +151,7 @@ Leur nom est écrit tout de suite : rien n'attend l'animation.
 - **Écriture** : seulement à une première rencontre (`insert(…).second`), par `outremondeSave()`.
 - **Essai de l'Antichambre** : `Save::newer` empêche l'écriture, rien à prévoir, pas même `outremondeEssai()`. Sa seule région est `antichambre`, qui n'a pas de
   native : liste vide, **onglet absent** pendant l'essai. Sa Marcotte n'est pas révélée dans la vraie partie.
-- **Régions à venir** : les fichiers des Conduits livrés avant leurs salles restent invisibles ; la région ajoutée au générateur apparaît seule.
+- **Régions à venir** : listées après les régions construites, en ombres (`Fiche::ouverte` faux, « Région pas encore ouverte. ») ; un id de ces régions écrit à la main dans `vues` ne lève rien. La région ajoutée au générateur passe d'elle-même en tête, ouverte. Une région livrée sans son nom dans `bestiaire()` fait échouer le test 2.
 - Rencontrer est un constat d'affichage, pas un choix : ni ordre `InputFrame`, ni `kSimulationVersion`, ni `kRankingGeneration`. `setTraining(true)` ne bouge pas ; rien
   n'entre dans `collection.met`, les statistiques ou les succès.
 

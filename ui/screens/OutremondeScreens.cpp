@@ -273,7 +273,11 @@ struct Rangee {
     float y = 0.0f, h = 0.0f;  // from the top of the content, its title included
 };
 
-const char* pasRencontre(const Fiche& f) { return f.def->isBoss ? "Pas encore rencontré." : "Pas encore rencontrée."; }
+/// What a shadow tells: a region whose rooms are not in the world yet says so (nothing to look for there today).
+const char* pasRencontre(const Fiche& f) {
+    if (!f.ouverte) return "Région pas encore ouverte.";
+    return f.def->isBoss ? "Pas encore rencontré." : "Pas encore rencontrée.";
+}
 
 /// The creature in `box`: its colours, or its shadow on a halo of the region's colour.
 void dessinerCreature(GameServices& g, const Fiche& f, const Rect& box, Color teinte) {

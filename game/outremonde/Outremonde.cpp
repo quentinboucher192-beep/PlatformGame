@@ -247,7 +247,7 @@ std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& co
         if (o.type == "enemy" && o.prop<bool>("boss", false) && s.taken.contains(o.id)) battus.insert(o.propStr("enemy"));
     const auto tous = content.enemies();  // by name, the guardians last already
     std::vector<Fiche> out;
-    // The definitions are walked, never `vues`: an id unknown, of the campaign or of a region not built changes nothing.
+    // The definitions are walked, never `vues`: an id unknown or of the campaign changes nothing.
     for (const Region& r : Layout::of(construit).regions) {
         if (r.id.empty()) continue;
         for (const EnemyDefinition* d : tous)
@@ -255,6 +255,19 @@ std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& co
                 const bool b = d->isBoss && battus.contains(d->id);
                 out.push_back({d, r, b || s.vues.contains(d->id), b});
             }
+    }
+    if (out.empty()) return out;  // not this world (the campaign, the trial of L'Antichambre): no list
+    // The whole world: the regions whose creatures are in the game before their rooms, in the order of the world. Their
+    // names are the world's (docs/media/outremonde_salles.json), their colour their guardian's; nothing there was met.
+    static constexpr std::pair<const char*, const char*> kAVenir[] = {
+        {"racines", "Les Racines suspendues"}, {"conduits", "Les Conduits"}, {"sables", "Les Sables creux"}, {"forge", "La Forge noyée"}};
+    for (const auto& [id, nom] : kAVenir) {
+        if (std::any_of(out.begin(), out.end(), [&](const Fiche& f) { return f.region.id == id; })) continue;
+        Region r{id, nom, Color::white()};
+        for (const EnemyDefinition* d : tous)
+            if (d->builtin && d->isBoss && d->outremonde == r.id) r.color = Color::fromHex(d->barColor, Color::white());
+        for (const EnemyDefinition* d : tous)
+            if (d->builtin && d->outremonde == r.id) out.push_back({d, r, false, false, false});
     }
     return out;
 }
