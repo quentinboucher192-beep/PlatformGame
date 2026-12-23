@@ -673,7 +673,7 @@ public:
             const float nameW = stateX - (row.x + rowH + ui.s(12)) - ui.s(12);
             outremondeLigne(ui, o ? o->name : std::string(r.produit), {row.x + rowH + ui.s(12), row.center().y}, nfs, nameW, open ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
             const std::string no = b->recetteRefus(i);
-            const char* state = !open ? "Région pas encore ouverte" : no.empty() ? "Prêt à fabriquer" : "Il manque quelque chose";
+            const std::string state = !open ? "Région pas encore ouverte" : no.empty() ? "Prêt à fabriquer" : no;
             outremondeLigne(ui, state, {stateX, row.center().y}, dfs, row.right() - stateX - ui.s(10), !open ? ui.theme().warm : no.empty() ? ui.theme().success : ui.theme().textDim);
         }
         y += n * rowH + (n - 1) * rg + gap;

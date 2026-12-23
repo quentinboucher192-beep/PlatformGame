@@ -52707,12 +52707,6 @@
    ]
   },
   {
-   "fr": "Il manque quelque chose",
-   "where": [
-    "ui/screens/OutremondeBase.cpp"
-   ]
-  },
-  {
    "fr": "Il n'a pas d'attaque.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"

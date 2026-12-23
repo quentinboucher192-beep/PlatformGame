@@ -127,10 +127,11 @@ void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time,
     if (m.boussole > 0.0f)
         if (const Objet* b = p.catalogue().objet("boussole")) {
             const float proche = p.boussoleSignal(w);
-            const float shake = proche > 0.0f ? std::sin(time * (18.0f + 30.0f * proche)) * S(1.0f + 3.0f * proche) : 0.0f;
+            // Fixed paces: a pace that followed the distance would jump at each step (the time only grows).
+            const float shake = proche > 0.0f ? std::sin(time * 30.0f) * S(1.0f + 3.0f * proche) : 0.0f;
             const Vec2 c{x + S(kIcon) * 0.5f + shake, cy};
             if (proche > 0.0f) ui.r().drawGlow(c, S(kIcon) * (0.7f + 0.5f * proche), Color{57, 240, 216, 255}.withAlphaF(0.25f + 0.45f * proche));
-            outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*b, proche > 0.0f ? time * (1.0f + 2.0f * proche) : 0.0f),
+            outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*b, proche > 0.0f ? time * 2.0f : 0.0f),
                               {c.x - S(kIcon) * 0.5f, cy - S(kIcon) * 0.5f, S(kIcon), S(kIcon)});
             const int left = (p.etat.boussole + kSimHz - 1) / kSimHz;  // seconds, the one begun counts
             text(std::format("{}:{:02}", left / 60, left % 60), x + S(kIcon) + S(4), proche > 0.0f ? Color{57, 240, 216, 255} : ui.theme().textDim);
