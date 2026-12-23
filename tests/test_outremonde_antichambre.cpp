@@ -3,6 +3,7 @@
 // balise comes back to it, anything else starts the trial afresh; each door opens to its gesture only; a script of
 // inputs finishes the level without a teleport; the portal offers it once; its cards and welcomes never overlap.
 
+#include <cctype>
 #include <SDL3/SDL.h>
 
 #include <algorithm>
@@ -448,7 +449,7 @@ void vieDunEssai(bool avecSauvegarde) {
             lue.load();
             CHECK(lue.outremondeTutorial == "skipped");
         }
-        // Done again (the pause's row), finished: « finished » written before the film, then the real visit.
+        // Done again (as the pause's row starts it; the row itself is pressed in « its pause »), finished: « finished » written before the film, then the real visit.
         t.commencer();  // the real visit left: it saved its own game, as it does
         const std::optional<std::string> reference = octets();
         t.poser("ac_anneau", 1);
@@ -828,6 +829,96 @@ TEST_CASE("outremonde antichambre: the portal offers it once — the welcome, it
     std::filesystem::remove(Save::file(), ec);
 }
 
+TEST_CASE("outremonde antichambre: its pause — QUITTER in two presses skips it, « Refaire le didacticiel » starts it again; a trial that starts over says so") {
+    std::error_code ec;
+    FileUtil::flushWrites();
+    std::filesystem::remove(Save::file(), ec);
+    jeu([&](Application& app, GameServices& g) {
+        g.settings.language = "fr";
+        g.applySettings();
+        std::set<std::string> dessines;
+        app.text().setListener([&](std::string_view s, const Rect&, const Rect&) { dessines.insert(std::string(s)); });
+        auto pause = [&](GameScene* game, const char* id) {
+            pressKey(app, SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            app.runFrames(30);
+            CHECK(app.topScene() != game);
+            for (int i = 0; i < 30 && !g.ui.focused(std::string("pause/") + id); ++i) pressKey(app, SDL_SCANCODE_DOWN, SDLK_DOWN);
+            CHECK(g.ui.focused(std::string("pause/") + id));
+        };
+        // Whether a text drawn starts so, whatever its case (a plate's label is in capitals, its help may be wrapped).
+        auto vu = [&](std::string debut) {
+            auto maj = [](std::string v) {
+                for (char& c : v) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+                return v;
+            };
+            debut = maj(debut);
+            for (const std::string& d : dessines)
+                if (maj(d).rfind(debut, 0) == 0) return true;
+            return false;
+        };
+        Partie2 t{app, g};
+        t.commencer();
+        // QUITTER: its label and its help, then armed by a first press (nothing decided), done by the second.
+        dessines.clear();
+        pause(t.game, "quit");
+        app.runFrames(4);
+        CHECK(vu("Passer le didacticiel"));
+        CHECK(vu("Refaisable depuis la"));
+        CHECK(vu("Repart du d"));  // « Recommencer »
+        CHECK(!vu("Refaire le"));  // the real visit's row only
+        pressKey(app, SDL_SCANCODE_RETURN, SDLK_RETURN);
+        dessines.clear();
+        app.runFrames(4);
+        CHECK(vu("Confirmer : passer"));
+        CHECK(g.progression.outremondeTutorial.empty());
+        CHECK(app.sceneCount() == 2);
+        pressKey(app, SDL_SCANCODE_RETURN, SDLK_RETURN);
+        CHECK(g.progression.outremondeTutorial == "skipped");
+        for (int i = 0; i < 200 && (app.topScene() == t.game || app.sceneCount() != 1); ++i) app.runFrames(2);
+        app.runFrames(60);
+        GameScene* vraie = dynamic_cast<GameScene*>(app.topScene());
+        CHECK(vraie && vraie->inOutremonde() && !vraie->outremondeEssai());
+        if (!vraie) return;
+        // The real visit's pause: « Refaire le didacticiel », pressed — the trial again, the game kept as it was.
+        dessines.clear();
+        pause(vraie, "omessai");
+        app.runFrames(4);
+        CHECK(vu("Refaire le didacticiel"));
+        CHECK(vu("Ta partie est gard"));
+        Scene* const saPause = app.topScene();
+        pressKey(app, SDL_SCANCODE_RETURN, SDLK_RETURN);
+        for (int i = 0; i < 300 && (app.topScene() == vraie || app.topScene() == saPause); ++i) app.runFrames(2);
+        app.runFrames(30);
+        if (app.sceneCount() == 2) {  // the trial's first card, already
+            app.popScene();
+            app.runFrames(2);
+        }
+        GameScene* encore = dynamic_cast<GameScene*>(app.topScene());
+        CHECK(encore && encore->outremondeEssai());
+        if (!encore) return;
+        CHECK(g.progression.outremondeTutorial == "skipped");
+        const std::optional<std::string> gardee = octets();  // the real game, as the visit saved it when it was left
+        CHECK(gardee.has_value());
+        t.game = encore;
+        t.jouer(90);
+        // A stone of return: the trial starts over, and says so on arrival (not after a life lost at a balise, nor at its start).
+        const char* mot = "Ici, c'est un essai : il reprend du début.";
+        dessines.clear();
+        t.jouer(30);
+        CHECK(dessines.count(mot) == 0);
+        CHECK(t.p().donner(t.w(), "retour", 1) == 0);
+        t.game->outremondeOrder(Commande::utiliser(outremonde::kSac, caseDe(t.p(), "retour")).pack());
+        t.relance();
+        dessines.clear();
+        t.jouer(120);
+        CHECK(dessines.count(mot) == 1);
+        t.neuf();
+        CHECK(octets() == gardee);  // nothing of all this written in the player's game
+        app.text().setListener(nullptr);
+    });
+    std::filesystem::remove(Save::file(), ec);
+}
+
 TEST_CASE("outremonde antichambre: its seven cards and its two welcomes never overlap nor overflow, at three sizes, in French and in English") {
     jeu([&](Application& app, GameServices& g) {
         std::unique_ptr<Scene> s = makeOutremondeEssai(g);
@@ -963,7 +1054,19 @@ TEST_CASE("outremonde antichambre: its film — read from its files, in English 
         std::printf("  (python3 + numpy + Pillow absents : vérification du film de l'Outremonde sautée)\n");
         return;
     }
-    CHECK(std::system("python3 tools/levelgen/outremonde_film.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0);
+    // The pictures first (the world's rooms drawn in coupe.png and seve.png), then the film that places them: a world
+    // that grew fails here, and BOTH are to be run again, in this order.
+    const bool pictures = std::system("python3 tools/assetgen/environment/story_outremonde.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0;
+    const bool film = std::system("python3 tools/levelgen/outremonde_film.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0;
+    if (!pictures || !film)
+        std::printf("  le film de l'Outremonde ne suit plus le monde (images %s, film %s) : relancer, dans cet ordre,\n"
+                    "    python3 tools/assetgen/environment/story_outremonde.py\n    python3 tools/levelgen/outremonde_film.py\n"
+                    "  puis tools/assets/asset_versions.py et code_refs.py\n",
+                    pictures ? "à jour" : "DIFFÉRENTES", film ? "à jour" : "DIFFÉRENT");
+    CHECK(pictures);
+    CHECK(film);
+    // The cards' sheet (rooms, slots of the bag) is its generator's too.
+    CHECK(std::system("python3 tools/assetgen/outremonde_cartes.py --check > " COSMIC_NULL_DEVICE " 2>&1") == 0);
 }
 
 TEST_CASE("outremonde antichambre: the companion has no role there — none at work, no blow guarded, its row not in the pause; at work in the real visit") {

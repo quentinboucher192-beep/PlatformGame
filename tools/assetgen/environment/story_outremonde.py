@@ -635,6 +635,26 @@ def build():
     return files
 
 
+def check():
+    """Whether assets/ holds this generator's pictures (the rooms of the world as they are now); writes nothing."""
+    S.chars_path()
+    import numpy as np
+    wd = world()
+    want = {f"stories/{BOSS}/coupe.png": ("RGB", coupe(wd))}
+    for sh in sheets(wd).values():
+        want[sh.texture] = ("RGBA", sh.image())
+    same = True
+    for rel, (mode, px) in want.items():
+        try:
+            with Image.open(os.path.join(S.ASSETS, rel)) as was:
+                ok = np.array_equal(np.asarray(was.convert(mode)), np.asarray(px))
+        except OSError:
+            ok = False
+        print("  %s: %s" % (rel, "up to date" if ok else "DIFFERS from its generator"))
+        same = same and ok
+    return same
+
+
 def build_fine(out, k=4, ss=2):
     """The ×K versions under `out` (never in assets/): the pictures alone, their frames are the ×1's."""
     S.chars_path()
@@ -685,7 +705,10 @@ def main():
     ap.add_argument("--out", help="where a ×K version goes: OUT/stories/outremonde/<name>.png (never under assets/)")
     ap.add_argument("--ss", type=int, choices=(1, 2), default=2, help="samples a side of a ×K pixel (2: smoother edges)")
     ap.add_argument("--review", help="writes a contact sheet there and nothing else")
+    ap.add_argument("--check", action="store_true", help="compare with the files of assets/, write nothing")
     a = ap.parse_args()
+    if a.check:
+        sys.exit(0 if check() else 1)
     if a.review:
         print(review(a.review))
         return
