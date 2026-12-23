@@ -2902,6 +2902,9 @@ void GameScene::outremondePrepare() {
     // Before the world is built: the level as the save makes it (opt_.level keeps it as built).
     omLayout_ = outremonde::Layout::of(level_);
     omSave_ = opt_.outremondeEssai ? *opt_.outremondeEssai : outremonde::Save::load();  // the trial's lives in memory
+    // A real visit on a save of before the bestiary: the creatures of the rooms visited are known (not « new »: no
+    // unveiling). Written with the next thing found; found again the same way until then.
+    if (!opt_.outremondeEssai && opt_.level) outremonde::reprendreVues(omSave_, g_.content, *opt_.level);
     const outremonde::Start st = outremonde::apply(level_, omSave_);
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;

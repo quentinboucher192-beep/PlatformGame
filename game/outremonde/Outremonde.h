@@ -104,6 +104,11 @@ struct Fiche {
 /// region, the guardians last. The definitions are the game's own (builtin), loaded once: the pointers stay good.
 std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s);
 
+/// A save of before the bestiary (2.191 to 2.194: no key « vues »): the creatures placed in the rooms already visited
+/// were met (not the guardians: `taken` tells of them). Nothing for a save that has the key, even empty, nor for a new
+/// game. True when something was added.
+bool reprendreVues(Save& s, const ContentDatabase& content, const LevelData& construit);
+
 /// Objects that never come back once taken (shards, crystal hearts, power tablets, relics); enemies and orbs do.
 bool keptOnceTaken(const LevelObject& o);
 struct Start {
