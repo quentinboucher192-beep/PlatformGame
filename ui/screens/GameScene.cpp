@@ -35,6 +35,7 @@
 #include "ui/screens/PauseScene.h"
 #include "game/outremonde/Base.h"
 #include "game/outremonde/ObjetsMonde.h"
+#include "game/outremonde/Monde.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/OutremondeBase.h"
 #include "ui/screens/OutremondeCoffre.h"
@@ -3244,7 +3245,11 @@ void GameScene::outremondeSave() {
 
 std::unique_ptr<Scene> makeOutremonde(GameServices& g, PlayOptions opt) {
     std::string error;
-    auto level = outremonde::loadLevel(&error);
+    // Grand monde, step 4: the file comes from the world's index (one file today: the first, where a game starts).
+    const outremonde::Monde monde = outremonde::Monde::lire();
+    const std::string& file = monde.fichiers.front().fichier;
+    auto level = outremonde::loadLevel(&error, file.c_str());
+    if (!level && file != outremonde::kLevelFile) level = outremonde::loadLevel(&error);  // an index naming a file that is not there
     if (!level) {
         Log::error("Outremonde illisible : {}", error);
         return nullptr;
