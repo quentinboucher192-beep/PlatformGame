@@ -351,6 +351,7 @@ void LevelEditorScene::drawStatus(const Rect& r) {
                            : tool_ == Tool::Pan     ? "Glisser : déplacer la vue · Molette : zoom"
                            : !hovered_.empty()      ? "Clic : choisir · Glisser : déplacer · Suppr : effacer"
                                                     : "Glisser : sélectionner une zone · Clic droit : déplacer la vue · Molette : zoom";
+        statusHelp_ = help;
         left.push_back({help, ui.theme().accent});
     }
     // Problems found by the checks: a click shows them.

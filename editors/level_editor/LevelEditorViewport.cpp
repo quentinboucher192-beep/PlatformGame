@@ -227,13 +227,39 @@ void LevelEditorScene::handleViewport(const Rect& vp) {
     // A click in the view: no widget of a panel keeps the focus (its keys — D, the arrows, Espace — are the view's alone).
     if (inside && (in.mousePressed(SDL_BUTTON_LEFT) || (!ui.editingText() && (in.mousePressed(SDL_BUTTON_RIGHT) || in.mousePressed(SDL_BUTTON_MIDDLE)))))
         ui.clearFocus();  // (only a LEFT press ends a text being typed)
+    // The keys go where the keyboard is: the mouse moved over the view, a hover left behind on a panel holds nothing.
+    // (Not while the file explorer holds the keyboard: its row stays shown chosen, Suppr and F2 stay its own — a
+    // click in the view takes them.)
+    if (inside && ui.usingPointer() && in.mouseMovedThisFrame() && !ui.editingText() && !explorer_.ownsKeys()) {
+        ui.clearFocus();
+        viewKeys_ = true;
+    }
+    // Nova being placed without the mouse: the arrows move the view (she stands at its centre), no button takes them,
+    // and Entrée or A, which starts the test, presses none.
+    if (placeNova_ && !ui.usingPointer() && !ui.editingText()) {
+        ui.clearFocus();
+        viewKeys_ = true;
+    }
+    // A button reached with the keyboard or the gamepad keeps the arrows and ZQSD (they go from button to button):
+    // the view stays still, where both moved at once before.
+    const bool widgetKeys = ui.hasFocus() && !ui.usingPointer();
+    const bool padNav = in.padPressed(Action::MenuUp) || in.padPressed(Action::MenuDown) || in.padPressed(Action::MenuLeft) || in.padPressed(Action::MenuRight);
+    if (padNav && !placeNova_) viewKeys_ = false;  // the cross and the left stick go to the panels (the right stick moves the view)
+    // Was the focus reached with the keys (not left by a hover of the mouse)? Échap then gives it up first.
+    const bool nav = in.menuPressed(Action::MenuUp) || in.menuPressed(Action::MenuDown) || in.menuPressed(Action::MenuLeft) || in.menuPressed(Action::MenuRight);
+    if (nav && !(viewKeys_ && !ui.hasFocus())) keyFocus_ = true;
+    else if (!ui.hasFocus() || (ui.usingPointer() && in.mouseMovedThisFrame())) keyFocus_ = false;
+    // The view has the keys (the mouse over it, or Échap): they take no button of a panel — nor does a shortcut whose
+    // key is also an arrow of the menus (Alt + arrow, Ctrl+S, Ctrl+D, Ctrl+Z on an AZERTY keyboard…).
+    if (viewKeys_ && !ui.hasFocus() && !ui.editingText()) ui.consumeNavigation(true, true);
     if (!ui.editingText()) {
         // The gamepad: the right stick moves the view (the left one goes from button to button), the triggers zoom.
         const float dt = g_.app.frameTime() / 1000.0f;
         cam_.center += in.rightStick() * (600.0f / cam_.zoom * dt);
         if (const float z = in.rightTrigger() - in.leftTrigger(); std::abs(z) > 0.2f) cam_.zoomAt(vp, vp.center(), std::pow(2.2f, z * dt));
     }
-    if (!ui.editingText() && !in.ctrl() && !in.alt()) {  // Alt + arrows moves the selection, not the view too
+    viewPans_ = !ui.editingText() && !in.ctrl() && !in.alt() && !widgetKeys;  // Alt + arrows moves the selection, not the view too
+    if (viewPans_) {
         float speed = 600.0f / cam_.zoom * (g_.app.frameTime() / 1000.0f) * (in.shift() ? 2.5f : 1.0f);
         // The arrows (and the stick) are the file explorer's while it is focused: they move in its tree.
         const bool arrows = !explorer_.ownsKeys();
@@ -623,8 +649,22 @@ void LevelEditorScene::handleShortcuts() {
     if (in.keyPressed(SDL_SCANCODE_ESCAPE) || padBack) {
         if (pickWave_ >= 0) pickWave_ = -1;  // 2.162.1: the wave's enemies chosen (the arena stays selected)
         else if (tool_ == Tool::Place) tool_ = Tool::Select;
-        else if (!selection_.empty() || !padBack) selection_.clear();
-        else shell_.menuBar.openMenu(0, true);
+        else if (!padBack && keyFocus_ && ui.hasFocus()) {
+            // A button reached with the keys (an item of the library just placed with Entrée…): Échap hands the arrows
+            // back to the view first, the selection kept; the next one deselects.
+            viewKeys_ = true;
+            keyFocus_ = false;
+            ui.clearFocus();
+            flash("Les flèches déplacent la vue · Échap : les rendre aux panneaux");
+        } else if (!selection_.empty()) selection_.clear();
+        else if (padBack) shell_.menuBar.openMenu(0, true);
+        else {
+            // Nothing left to give up: Échap hands the arrows to the view (the explorer's row let go too), or back to
+            // the panels.
+            viewKeys_ = ui.hasFocus() || !viewKeys_;
+            ui.clearFocus();
+            flash(viewKeys_ ? "Les flèches déplacent la vue · Échap : les rendre aux panneaux" : "Les flèches vont de bouton en bouton · Échap : les rendre à la vue");
+        }
     }
     // 2.93: the player's keys (Paramètres › Contrôles › « Éditeur de niveaux », docs/CONTROLES.md); a key
     // the system repeats while held repeats its shortcut, as before. Maj with them stays fixed.

@@ -758,7 +758,7 @@ void LevelEditorScene::modalHelp(const Rect& c) {
         {"Manette : stick gauche ou croix : d'un bouton à l'autre · A : choisir · B : annuler, puis menu Fichier · Y : menu de l'élément · stick droit : déplacer la vue · gâchettes : zoom", {}},
         {"Échap pendant un glisser (ou Ctrl+Z) : abandonner le geste · Ctrl+Maj+Z : rétablir · Retour arrière : supprimer", {}},
         {"Clic droit / molette enfoncée / Espace+glisser : déplacer la vue · molette : zoom · {0} : zoom 100 %", {k(Action::EditorZoomReset)}},
-        {"{0} / flèches : déplacer la vue (Maj : plus vite) · Alt+flèches : décaler la sélection", {viewKeys}},
+        {"{0} / flèches : déplacer la vue (Maj : plus vite) ; sur un bouton, elles vont de bouton en bouton (Échap les rend à la vue) · Alt+flèches : décaler la sélection", {viewKeys}},
         {"Ctrl+Z / Ctrl+Y : annuler / rétablir · Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D : couper, copier, coller, dupliquer · Ctrl+A : tout", {}},
         {"Suppr : supprimer · {0} (Maj : sens inverse) : rotation · {1} : miroir · {2} : aimanter à la grille · {3} : sélection · {4} : main",
          {k(Action::EditorRotate), k(Action::EditorFlip), k(Action::EditorSnap), k(Action::EditorSelect), k(Action::EditorPan)}},
