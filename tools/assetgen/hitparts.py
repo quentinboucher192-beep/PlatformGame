@@ -85,6 +85,7 @@ RIGS = {
     'ver_conduits': ('outremonde_ver_conduits:ver_conduits', ['corps', 'cœur', 'tête', 'queue', 'cheminées', 'anneaux']),
     'reine_sables': ('outremonde_reine_sables:reine_sables', ['corps', 'cœur', 'tête', 'robe', 'lames', 'pétales']),
     'fondeur': ('outremonde_fondeur:fondeur', ['corps', 'cœur', 'tête', 'joug', 'manteau', 'bras', 'creusets', 'chaînes']),
+    'leviathan_pale': ('outremonde_leviathan_pale:leviathan_pale', ['corps', 'cœur', 'crête', 'draperies', 'pied']),
 }
 
 

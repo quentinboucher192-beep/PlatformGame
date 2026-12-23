@@ -1,0 +1,25 @@
+{
+  "texture": "sprites/enemies/leviathan_pale.png",
+  "frameWidth": 160,
+  "frameHeight": 128,
+  "pivot": [76, 128],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 8, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph_lame": {"row": 2, "count": 6, "durations": [0.13, 0.13, 0.13, 0.13, 0.13, 0.15], "loop": false},
+    "lame": {"row": 3, "count": 6, "durations": [0.05, 0.05, 0.05, 0.05, 0.05, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_souffle": {"row": 4, "count": 6, "durations": [0.13, 0.13, 0.13, 0.13, 0.13, 0.15], "loop": false},
+    "souffle": {"row": 5, "count": 6, "durations": [0.05, 0.05, 0.05, 0.05, 0.05, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_crete": {"row": 6, "count": 6, "durations": [0.12, 0.12, 0.12, 0.12, 0.12, 0.15], "loop": false},
+    "crete": {"row": 7, "count": 6, "durations": [0.05, 0.05, 0.05, 0.05, 0.05, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_embruns": {"row": 8, "count": 6, "durations": [0.12, 0.12, 0.12, 0.12, 0.12, 0.15], "loop": false},
+    "embruns": {"row": 9, "count": 6, "durations": [0.06, 0.06, 0.06, 0.06, 0.06, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_lait": {"row": 10, "count": 6, "durations": [0.13, 0.13, 0.13, 0.13, 0.13, 0.15], "loop": false},
+    "lait": {"row": 11, "count": 6, "durations": [0.05, 0.05, 0.05, 0.05, 0.05, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_verglas": {"row": 12, "count": 6, "durations": [0.13, 0.13, 0.13, 0.13, 0.13, 0.15], "loop": false},
+    "verglas": {"row": 13, "count": 6, "durations": [0.05, 0.05, 0.05, 0.05, 0.05, 0.05], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "roar": {"row": 14, "count": 8, "fps": 5, "loop": false, "events": [{"frame": 2, "name": "sfx:boss_roar"}]},
+    "hurt": {"row": 15, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 16, "count": 8, "durations": [0.11, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11, 0.13], "loop": false}
+  }
+}

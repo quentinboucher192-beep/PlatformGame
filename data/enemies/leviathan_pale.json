@@ -1,0 +1,298 @@
+{
+  "format": "cosmic.enemy",
+  "id": "leviathan_pale",
+  "name": "Le Léviathan pâle",
+  "description": "Personne ne l'a jamais vu entier. On a vu l'eau se lever, et un cœur battre dedans.",
+  "family": "miniboss",
+  "animation": "animations/leviathan_pale.json",
+  "size": [
+    74,
+    80
+  ],
+  "scale": 1.0,
+  "hp": 100,
+  "contactDamage": 2,
+  "speed": 42,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 140,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "lame_de_fond",
+      "name": "Lame de fond",
+      "type": "slam",
+      "damage": 2,
+      "range": 140,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_lame",
+      "attackAnim": "lame",
+      "projectileSpeed": 150,
+      "knockback": 250
+    },
+    {
+      "id": "souffle_du_fond",
+      "name": "Souffle du fond",
+      "type": "eruption",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.9,
+      "telegraphAnim": "telegraph_souffle",
+      "attackAnim": "souffle",
+      "projectileSpeed": 80,
+      "count": 5,
+      "spread": 56,
+      "stagger": 0,
+      "lead": 0.5,
+      "projectileRadius": 6,
+      "knockback": 140,
+      "sound": "sounds/inhale.wav",
+      "projectile": "bulle_fond",
+      "gravity": 4,
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "splash_water",
+      "hitEffect": "splash_water"
+    },
+    {
+      "id": "perles_de_caverne",
+      "name": "Perles de caverne",
+      "type": "arc",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.75,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.5,
+      "telegraphAnim": "telegraph_crete",
+      "attackAnim": "crete",
+      "minRange": 110,
+      "projectile": "perle_caverne",
+      "projectileSpeed": 200,
+      "gravity": 500,
+      "count": 3,
+      "spread": 66,
+      "lead": 0.7,
+      "projectileRadius": 6,
+      "origin": [
+        14,
+        -96
+      ],
+      "knockback": 150,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/shell_shatter.wav"
+    },
+    {
+      "id": "embruns_pales",
+      "name": "Embruns pâles",
+      "type": "spread",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.75,
+      "active": 0.35,
+      "recover": 0.55,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_embruns",
+      "attackAnim": "embruns",
+      "weight": 2.0,
+      "projectile": "embrun_pale",
+      "projectileSpeed": 170,
+      "gravity": -200,
+      "count": 2,
+      "spread": 10,
+      "bursts": 2,
+      "burstInterval": 0.3,
+      "lead": 0,
+      "projectileRadius": 5,
+      "origin": [
+        40,
+        -12
+      ],
+      "knockback": 140,
+      "hitEffect": "ice_burst",
+      "sound": "sounds/ice_shatter.wav"
+    },
+    {
+      "id": "lait_de_lune",
+      "name": "Lait de lune",
+      "type": "rain",
+      "damage": 1,
+      "range": 660,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_lait",
+      "attackAnim": "lait",
+      "projectile": "lait_de_lune",
+      "projectileSpeed": 60,
+      "gravity": 120,
+      "count": 4,
+      "spread": 64,
+      "stagger": 0,
+      "rainHeight": 70,
+      "lead": 0.6,
+      "projectileRadius": 5,
+      "slow": 0.6,
+      "slowDuration": 1.4,
+      "knockback": 100,
+      "warningEffect": "shockwave_dust",
+      "hitEffect": "splash_water",
+      "sound": "sounds/slime_split.wav"
+    },
+    {
+      "id": "verglas_de_fond",
+      "name": "Verglas de fond",
+      "type": "frost_floor",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 8.0,
+      "telegraphAnim": "telegraph_verglas",
+      "attackAnim": "verglas",
+      "grip": 0.35,
+      "duration": 2.5,
+      "sound": "sounds/freeze.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 7000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "phase": {
+    "phaseSeconds": 1.6,
+    "cycleSeconds": 10,
+    "telegraph": 0.8
+  },
+  "boss": {
+    "title": "LE LÉVIATHAN PÂLE, CELUI QU'ON DEVINE SOUS LES LACS",
+    "barColor": "#ff9a8c",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "La nappe immobile",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "lame_de_fond",
+          "souffle_du_fond",
+          "perles_de_caverne",
+          "embruns_pales"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ff9a8c"
+      },
+      {
+        "name": "Le lait des grottes",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "lame_de_fond",
+          "souffle_du_fond",
+          "perles_de_caverne",
+          "lait_de_lune"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.8,
+        "combo": 1,
+        "telegraphMultiplier": 1.1,
+        "enterText": "Le lait des grottes se met à tomber : reste entre les gouttes !",
+        "lightColor": "#ffb3a6"
+      },
+      {
+        "name": "Le gel du fond",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "lame_de_fond",
+          "souffle_du_fond",
+          "perles_de_caverne",
+          "embruns_pales",
+          "lait_de_lune",
+          "verglas_de_fond"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.6,
+        "combo": 2,
+        "telegraphMultiplier": 1.2,
+        "enterText": "Le sol se couvre de verglas : le Léviathan pâle frappe deux coups de suite ! Décide tôt, bouge peu.",
+        "lightColor": "#ffcfc6"
+      }
+    ]
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "cœur": {
+        "role": "weak",
+        "damage": 2
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "crête": {
+        "role": "normal",
+        "damage": 1
+      },
+      "draperies": {
+        "role": "normal",
+        "damage": 1
+      },
+      "pied": {
+        "role": "armour",
+        "damage": 0.5
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "outremonde": "lacs"
+}

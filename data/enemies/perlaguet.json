@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "perlaguet",
+  "name": "Perlaguet",
+  "description": "Il attend sous l'eau noire, brillant comme une orbe tombée. Sauf que celle-ci se referme.",
+  "family": "ground",
+  "animation": "animations/perlaguet.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 90,
+  "attackRange": 20,
+  "loseRange": 170,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "claquement_d_ecrin",
+      "name": "Claquement d'écrin",
+      "type": "melee",
+      "damage": 1,
+      "range": 20,
+      "telegraph": 0.45,
+      "active": 0.16,
+      "recover": 0.6,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "sound": "sounds/shell_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 100,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "disguise": {
+    "as": "energy_orb",
+    "revealRange": 64,
+    "anim": "reveal"
+  },
+  "packId": "lacs",
+  "outremonde": "lacs"
+}

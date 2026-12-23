@@ -691,7 +691,7 @@
     "combat_zone",
     "solid"
    ],
-   "a_construire": "petit : trois rôles de créature par région (chef, nid, jumeaux) ; le moteur sait déjà les jouer, aucune créature livrée ne s'en sert ; variante « Le fil du totem » : petit — une créature protégée et son totem, un rôle de plus ; variante « Le chef colérique » : petit — un signe visible qui annonce la colère de sa bande",
+   "a_construire": "petit : trois rôles de créature par région (chef, nid, jumeaux) ; le moteur sait déjà les jouer : aux Lacs du dessous, la Bercelame est cheffe de meute et le Tufarque est protégé par un totem, les autres rôles restent à dessiner ; variante « Le fil du totem » : petit — une créature protégée et son totem, un rôle de plus ; variante « Le chef colérique » : petit — un signe visible qui annonce la colère de sa bande",
    "variantes": [
     "Le chef en retrait : passer par-dessus la mêlée pour l'atteindre.",
     "Le nid : une source fait naître des créatures sans fin ; les combattre ne sert à rien, il faut la détruire.",
@@ -2395,7 +2395,7 @@
     ]
    },
    {
-    "quoi": "Des créatures à rôle, région par région : chef, nid, jumeaux, craintive, champion, ombre. Le moteur sait jouer 14 mécaniques d'ennemis qu'aucune créature livrée n'emploie ; il manque les données et les dessins, déjà prévus dans le bestiaire.",
+    "quoi": "Des créatures à rôle, région par région : chef, nid, jumeaux, craintive, champion, ombre. Le moteur sait jouer des mécaniques d'ennemis que peu de créatures livrées emploient (la Forge noyée et les Lacs du dessous ont commencé) ; il manque les données et les dessins, déjà prévus dans le bestiaire.",
     "taille": "petit",
     "debloque": [
      "meute",

@@ -1,0 +1,85 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tufarque",
+  "name": "Tufarque",
+  "description": "Il retient son souffle depuis cent ans. Ce n'est pas lui qui respire : c'est le petit, derrière.",
+  "family": "heavy",
+  "animation": "animations/tufarque.json",
+  "size": [
+    40,
+    36
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 170,
+  "attackRange": 54,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "rideau_de_tuf",
+      "name": "Tombée de rideau",
+      "type": "melee",
+      "damage": 2,
+      "range": 54,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.9,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "sound": "sounds/golem_slam.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 240,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "totem": {
+    "id": "souffleau",
+    "offset": [
+      -84,
+      0
+    ],
+    "stun": 2.6,
+    "beamColor": "#ff9a8c"
+  },
+  "outremonde": "lacs"
+}

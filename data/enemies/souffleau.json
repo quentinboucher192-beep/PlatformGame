@@ -1,0 +1,89 @@
+{
+  "format": "cosmic.enemy",
+  "id": "souffleau",
+  "name": "Souffleau",
+  "description": "Il descend de la surface avec une seule bulle d'air sur le dos, et la partage à contrecœur.",
+  "family": "ground",
+  "animation": "animations/souffleau.json",
+  "size": [
+    14,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 0,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 150,
+  "attackRange": 110,
+  "loseRange": 230,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "chapelet_d_air",
+      "name": "Chapelet d'air",
+      "type": "eruption",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 45,
+      "count": 2,
+      "spread": 60,
+      "lead": 0,
+      "projectileRadius": 5,
+      "knockback": 120,
+      "projectile": "bulle_fond",
+      "gravity": 4,
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "splash_water",
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 0.5
+  },
+  "rewards": {
+    "score": 100,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "packId": "lacs",
+  "outremonde": "lacs"
+}

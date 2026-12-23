@@ -201,13 +201,14 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     CHECK(order.front() == "Créature terrestre" && order.at(families) == "Boss");
     CHECK(std::vector<std::string>(order.begin() + static_cast<std::ptrdiff_t>(families) + 1, order.end()) ==
           (std::vector<std::string>{"Outremonde › Racines suspendues", "Outremonde › Conduits", "Outremonde › Sables creux",
-                                    "Outremonde › Forge noyée"}));
-    CHECK(show(folders::arrange({{"Outremonde › Forge noyée", "Lingotin", 0}, {"Outremonde › Sables creux", "Crissel", 1},
-                                 {"Outremonde › Conduits", "Fuitard", 2}, {"Outremonde › Racines suspendues", "Bogue", 3},
-                                 {"Boss", "Pyrrhax", 4}},
+                                    "Outremonde › Forge noyée", "Outremonde › Lacs du dessous"}));
+    CHECK(show(folders::arrange({{"Outremonde › Lacs du dessous", "Souffleau", 0}, {"Outremonde › Forge noyée", "Lingotin", 1},
+                                 {"Outremonde › Sables creux", "Crissel", 2}, {"Outremonde › Conduits", "Fuitard", 3},
+                                 {"Outremonde › Racines suspendues", "Bogue", 4}, {"Boss", "Pyrrhax", 5}},
                                 order, nullptr, false)) ==
-          (std::vector<std::string>{"[Boss 1]", "4", "[Outremonde › Racines suspendues 1]", "3", "[Outremonde › Conduits 1]", "2",
-                                    "[Outremonde › Sables creux 1]", "1", "[Outremonde › Forge noyée 1]", "0"}));
+          (std::vector<std::string>{"[Boss 1]", "5", "[Outremonde › Racines suspendues 1]", "4", "[Outremonde › Conduits 1]", "3",
+                                    "[Outremonde › Sables creux 1]", "2", "[Outremonde › Forge noyée 1]", "1",
+                                    "[Outremonde › Lacs du dessous 1]", "0"}));
     // A native of L'Outremonde, its guardian too: its region's folder.
     d.outremonde = "racines";
     CHECK(folders::enemyFolder(d) == "Outremonde › Racines suspendues");
@@ -228,6 +229,11 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     CHECK(folders::enemyFolder(d) == "Outremonde › Forge noyée");
     d.isBoss = true;
     CHECK(folders::enemyFolder(d) == "Outremonde › Forge noyée");
+    CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
+    d.outremonde = "lacs";
+    CHECK(folders::enemyFolder(d) == "Outremonde › Lacs du dessous");
+    d.isBoss = false;
+    CHECK(folders::enemyFolder(d) == "Outremonde › Lacs du dessous");
     CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
     d.outremonde = "region_sans_nom";
     CHECK(folders::enemyFolder(d) == "Outremonde");

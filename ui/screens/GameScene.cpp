@@ -2324,7 +2324,7 @@ void GameScene::noteCreaturesMet() {
     if (om) seen = seen.intersection(omLayout_.rooms[static_cast<size_t>(omRoom_)].rect);  // not one glimpsed next door
     bool neuve = false;
     for (const auto& e : world_->enemies()) {
-        if (!e->alive() || e->dormant() || !seen.intersects(e->box)) continue;
+        if (!e->alive() || e->dormant() || e->disguised() || !seen.intersects(e->box)) continue;  // a mimic: once it has shown itself
         const std::string& id = e->def().id;
         if (!om) {
             if (g_.collection.met.insert(id).second) collectionDirty_ = true;
