@@ -19,6 +19,9 @@ passe n'est écrit dans `outremonde.json`. On peut le passer (« Aller au Seuil 
 la pause) ; il n'est proposé qu'une fois (`Progression::outremondeTutorial` : `skipped` ou `finished`, gardé au plus
 avancé à la fusion des sauvegardes) et se refait depuis la pause de l'Outremonde, onglet « Partie », « Refaire le
 didacticiel ». Tout est décrit dans [OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md).
+Dans l'Antichambre, le compagnon n'a **pas de rôle** : c'est Bip qui accompagne Nova, rien n'attaque, ne pare, ne soigne
+ni ne prête de cases à sa place, sa ligne n'est pas dans la pause, et une friandise n'y est pas mangée. Pendant le film,
+rien de lui n'agit ni ne s'affiche.
 
 Pour le lancer directement (essais, captures) :
 
