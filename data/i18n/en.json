@@ -23908,6 +23908,8 @@
     "Des projectiles qui laissent un nuage brûlant là où ils éclatent.": "Projectiles that leave a burning cloud where they burst.",
     "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
     "Nuage {0} s": "Cloud {0} s",
+    "ce niveau contient un objet réservé à l'Outremonde": "this level contains an object reserved for the Otherworld",
+    "{0} : sa touche est celle de la roue des formes. Pause › Touches de ce niveau pour lui en donner une autre.": "{0}: its key is the form wheel's. Pause › Keys of this level to give it another.",
     "A : choisir, ou poser au centre de la vue · Y : menu · B : annuler · Stick droit : vue · Gâchettes : zoom": "A: choose, or place at the centre of the view · Y: menu · B: cancel · Right stick: view · Triggers: zoom",
     "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau (Entrée le crée) · Ctrl+Maj+S : tout enregistrer": "Menu bar: F10 or Alt (arrows, Enter, Esc) · Ctrl+Shift+P: command palette · Ctrl+N: new level (Enter creates it) · Ctrl+Shift+S: save all",
     "Cet identifiant est déjà pris : changez-le, ou laissez-le vide pour qu'il soit choisi.": "This identifier is already taken: change it, or leave it empty to have one chosen.",

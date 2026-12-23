@@ -571,7 +571,8 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
   Une direction vers une forme pas encore gagnée ne pointe rien : la roue écrit « Forme inconnue ».
   À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue (le centre : Nova) ;
   cliquer ailleurs (papyrus compris), ou recliquer la pastille, referme la roue sans rien changer. Touche tenue, la forme
-  sous le pointeur est celle que prend le relâchement. Le pointeur de la souris, caché pendant une visite, se
+  sous le pointeur est celle que prend le relâchement — sauf si une direction est tenue : le clavier et la manette
+  l'emportent sur un pointeur resté posé sur un disque (ou sur le centre). Le pointeur de la souris, caché pendant une visite, se
   montre roue ouverte et 2,5 s après un mouvement de souris dès qu'une forme est possédée.
 * La roue et la pastille n'apparaissent qu'une fois la première forme gagnée.
 * La roue est un **papyrus de l'Outremonde** déroulé entre deux rouleaux à cristaux : fibres tissées, bords
@@ -580,21 +581,28 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
   générées par `tools/assetgen/environment/outremonde_parchemin_art.py` (pièces répétées à un zoom entier).
 * Tant que la roue est ouverte, Nova ne fait rien d'autre (le monde, lui, continue).
 * Pas la place de changer ici (Mini dans une fissure ne peut pas redevenir Nova) : la roue refuse, un son le dit.
-  Même refus (pastille secouée, son) quand la roue ne peut pas s'ouvrir : en selle, pendant un coup, un dash.
+  Même refus (pastille secouée, son) quand la roue ne s'ouvrira pas : en selle (touche ou clic), et pour un clic sur
+  la pastille pendant un coup ou un dash. La touche tenue pendant un coup ou un dash n'est pas un refus : la roue
+  s'ouvre dès qu'elle le peut, sans son.
 * Après une vie perdue, Nova revient à la balise (ou au Seuil) sous sa propre forme, et la sauvegarde le dit.
   La Plume du phénix la relève là où **Nova elle-même** tenait debout en dernier — jamais dans un tuyau ni sur
   un fil ; faute d'un tel sol, elle garde la forme dans laquelle elle est tombée.
 * Une pause, ou tout écran ouvert par-dessus une roue ouverte, la referme sur la forme en cours — la fenêtre qui perd
   le focus et la manette débranchée comprises (la roue est fermée avant les pas joués d'ici la pause). Roue ouverte,
   les messages du niveau et l'invite d'interaction ne sont pas dessinés (le papyrus passerait dessus), et la bannière
-  d'une invitation attend.
+  d'une invitation attend que la roue soit refermée (jamais sur le papyrus).
 * En « Mode concentré » et pendant un film, la pastille n'est pas dessinée (la roue s'ouvre toujours à la touche).
   Roue ouverte, ni les flèches (gardien, ennemis hors champ) ni les noms des pouvoirs ne sont dessinés ; ils
-  évitent la pastille, comme la bannière d'une invitation.
+  évitent la pastille, comme la bannière d'une invitation. La pastille, elle, ne bouge pas pour une flèche qui
+  passe près d'elle (c'est la flèche qui s'écarte).
+* Aucun texte de la pastille ni de la roue sous 11,5 px à l'écran, quelle que soit la fenêtre (`FormesHud::petit`,
+  `FormesHud::courant`) : à 1280×720 les lignes sont agrandies, la pastille et le papyrus avec elles.
 * L'objet rapide (Haut + Interagir) ne part pas roue ouverte.
 * Une forme gagnée s'annonce par un titre, jamais par-dessus un autre (« VAINCU », le nom d'une région) : il
   attend sa fin. Un gardien déjà vaincu avant que sa forme existe : annoncée à l'arrivée (l'annonce attend que les messages
-  soient affichés ; elle est perdue si la visite s'arrête avant).
+  soient affichés). Ce qui reste à annoncer est dans la sauvegarde (`formes.annonce`, liste facultative, effacée quand
+  le titre est montré) : une vie perdue pendant « VAINCU », ou le jeu quitté avant le titre, et la visite suivante
+  l'annonce.
 * **Le changement se voit** (0,42 s, affichage seul, la simulation change de forme d'un coup) : la forme quittée
   se ramasse en boule de lumière, la nouvelle s'en déplie en dépassant un peu sa taille avant de s'y poser.
 * **Une forme garde les pouvoirs et les montures de Nova.** Seule la Géante ne monte aucune créature
@@ -628,6 +636,37 @@ redessinée n'ouvre ni porte ni trou et ne pose rien devant une entrée ou une c
 `outremonde.py --freeze` l'écrit à la sortie qui les livre et inscrit leurs identifiants dans
 `outremonde_kept.txt`. Ne jamais le retoucher à la main.
 
+**Les salles ajoutées ensuite** peuvent recevoir leurs propres recoins, tirés par `outremonde_formes.py`
+(`_draw_more`) après les passages livrés, qui ne bougent pas :
+
+* le lot d'une salle **ne dépend que d'elle** (son identifiant, sa région), jamais de l'ordre ni du nombre des autres
+  salles : si elle tire un recoin (`PART`, la part des salles de sa région), le style par lequel elle commence parmi
+  ceux de sa région (`STYLES`), le mur qu'elle essaie d'abord. Un recoin par salle au plus, derrière le mur à hauteur
+  de son sol, dans la moitié de la case vide qui est de son côté (deux salles de part et d'autre d'une case ne se
+  gênent pas). Seulement les salles ordinaires (`kind` `salle`) ;
+* une région absente de `STYLES` ne reçoit **rien** : c'est le cas des Racines (leurs nouvelles salles n'ont aucun
+  recoin tant que le propriétaire du monde ne le demande pas). Les Conduits : tuyau, terre, fissure, tuyau, fil,
+  terre ; une salle sur deux tire ; six recoins au plus dans la région, ceux déjà livrés comptés (`PLAFOND` : les
+  salles sont prises dans l'ordre de leur propre rang, une salle au-dessus du plafond est dite) ;
+* la **« terre »** est le recoin de la Foreuse : son entrée est de la terre meuble de deux cases de haut à travers le
+  mur (Nova et Mini rencontrent un mur), des éclats derrière ; elle n'est posée que si une salle du monde donne la
+  Foreuse (`rooms[].forme`), sinon la salle passe à son style suivant ; sa salle cachée dit `acces` `foreuse` ;
+* ni cœur de cristal (le monde a ses dix) ni **cage** : les créatures d'une salle bâtie par un type marchent sur
+  tout son sol, une cage n'y trouve pas de place (essayé) ;
+* chaque case prise est **imprimée** (« formes: recoin en rX_Y (style, forme) contre salle ») ; une case que le monde
+  veut garder libre va dans `EXCLUES` ;
+* ce qui se tient devant le mur appartient à la salle : tant qu'elle n'est pas livrée, un meuble qui change peut lui
+  faire perdre ou gagner son recoin. Au `--freeze` de sa livraison, les recoins rejoignent le fichier livré **à la
+  suite** des anciens (`livraisons` y compte les livraisons couvertes : une salle livrée sans recoin n'en reçoit
+  plus), sont ensuite rejoués comme eux, et leur case est gardée comme les six premières.
+
+Ce tirage est **inactif** tant que `outremonde.py` ne passe pas l'âge des salles (`age=age`) à
+`outremonde_formes.lay` : la décision est celle du propriétaire du monde, à l'ouverture des Conduits. `python3
+tools/levelgen/outremonde_formes_essai.py` l'essaie sur des copies (rien n'est écrit dans le dépôt) : monde
+d'aujourd'hui identique à l'octet, rien pour les Racines avec les réglages du dépôt, passages livrés inchangés, mêmes
+recoins pour une salle quand on retire les autres, plafond, exclusions, terre meuble seulement avec la Foreuse, gel
+puis rejeu identique, case gardée après le gel.
+
 `metadata.outremonde.passages` liste chaque passage (`forme`, `kind`, `mouth` : où Nova se tient devant,
 `dir` : le sens d'entrée, `rect` : ce qui est derrière). La forme donnée par une salle est écrite sur la
 **salle** (`rooms[].forme`), jamais sur l'identifiant du gardien : remplacer la créature ne change rien.
@@ -636,7 +675,9 @@ redessinée n'ouvre ni porte ni trou et ne pose rien devant une entrée ou une c
 
 Déclarés par `outremonde::declarerFormes` à côté de ceux de l'étape 2 (`EntityFactory`), **absents** de la palette,
 de `ObjectTypes` et de `server/src/objectTypes.json` : aucun niveau de joueur ne peut en contenir, et un jeu de mêmes
-règles qui ne les connaît pas ne rencontre jamais un monde différent. Dans un niveau ordinaire, où Nova n'a aucune
+règles qui ne les connaît pas ne rencontre jamais un monde différent. Le serveur refuse un niveau de la communauté dont
+le fichier, édité à la main, en contient un (`crevice`, `wire`, `soft_earth` ou un type `om_*` :
+`server/src/community.ts`, « ce niveau contient un objet réservé à l'Outremonde »). Dans un niveau ordinaire, où Nova n'a aucune
 forme, ce seraient un mur, rien du tout et un bloc plein. Le détecteur de chemins (`LevelAnalyzer`) compte la fissure
 et la terre meuble comme des murs et ignore le fil : il mesure les chemins de Nova elle-même. Un `crevice` plus haut
 que large se dessine debout ; `soft_earth` se découpe en cases de 16 px.
@@ -668,6 +709,8 @@ lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis
   enregistrée (pas de classement) ; le jour où elle le serait, le masque de `ReplayData` devra s'élargir.
 * Les touches des pouvoirs : dans l'Outremonde, « Roue des formes » compte parmi les commandes réservées
   (`powerKeyScope`) — un pouvoir réglé sur sa touche n'en a pas, et l'écran des touches dit « la commande l'emporte ».
+  À chaque arrivée, un message nomme ce pouvoir et renvoie à « Pause › Touches de ce niveau »
+  (`GameScene::outremondeKeysAvis`) ; les touches que le jeu propose ne tombent jamais sur celles de la roue.
 * Un cœur de cristal pris au-delà des dix (les deux derrière les tuyaux, une fois les sept autres pris) donne
   une vie, avec son message (`Partie::regleCoeurs`, comme quatre fragments).
 * Une sauvegarde ne possède que les formes qu'une salle du monde donne (`formesOffered`) : « foreuse » écrit à la
