@@ -1,0 +1,84 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lingotin",
+  "name": "Lingotin",
+  "description": "Un lingot à peine démoulé, tiède et trottinant. Un coup le met en rage : finis ce que tu commences.",
+  "family": "ground",
+  "animation": "animations/lingotin.json",
+  "size": [
+    20,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 32,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 120,
+  "attackRange": 22,
+  "loseRange": 200,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_chaud",
+      "name": "Coup de chaud",
+      "type": "melee",
+      "damage": 1,
+      "range": 22,
+      "telegraph": 0.5,
+      "active": 0.16,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "sound": "sounds/fireball.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 90,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#a6ff1f",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "enrage": {
+    "hpRatio": 0.67,
+    "speedMultiplier": 1.9,
+    "cooldownMultiplier": 0.3,
+    "damageMultiplier": 1.0,
+    "tint": "#ffcaa8",
+    "anim": "rage"
+  },
+  "outremonde": "forge"
+}
