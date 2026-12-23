@@ -2272,8 +2272,9 @@ TRACES_PROUVES = {
     ("triple_jump", 1),
     # Par le jeu lui-même (tests/test_outremonde_lecons.cpp : la salle bâtie par ce type, le geste rejoué pas à pas, le trésor
     # pris ; et sans le geste, rien ne s'ouvre). Le solveur prouve le reste : accès, passages, trésor une fois tout ouvert.
-    ("shield", 1),
     ("wave", 1),
+    # ("shield", 1) : joué et réussi par le même test, mais hors tirage tant qu'aucune tablette du Bouclier n'est dans le monde —
+    # d'ici là, la preuve dit son trésor « HORS D'ATTEINTE » (elle ne donne que les pouvoirs que le monde donne).
     # ("charge_shot", 1) : joué et réussi par le même test, mais hors tirage — le contrôle d'accès de outremonde_preuve.py veut
     # qu'un récepteur soit atteint à pied, et celui-ci ne se touche que de loin (« HORS D'ATTEINTE » pour le trésor).
 }

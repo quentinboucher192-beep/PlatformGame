@@ -127,7 +127,7 @@ fait ce qu'il a toujours fait (le Dash, derrière un mur de cristal) — le mond
 | Tracé | La salle | Preuve | Tiré ? |
 |---|---|---|---|
 | Triple saut, 1 | Galerie 25 × 17. Trois murs sans prise pris chacun depuis le sol (un linteau entre deux empêche de partir du sommet d'avant) : 5 tuiles (deux sauts), 8 (trois sauts), 12 (trois sauts et le Dash vers le haut). Demande un mur de cristal devant la salle (le Dash). | Solveur : 16 courses sur 16. Contre-épreuve : le deuxième mur n'est pas trouvé sans pouvoir, le dernier ni avec le Dash seul ni avec le Triple saut seul (60 s chacun ; « pas trouvé » ne prouve pas l'impossible). Limite : le Dash seul passe le deuxième mur. | oui |
-| Bouclier, 1 | Galerie 33 × 8. Trois rideaux de plasma de 2, 3 et 5 tuiles. Levé devant le premier, le Bouclier (2,2 s) tient pour les trois ; tombé entre deux, on l'attend (5 s). | Le jeu : `outremonde lecons`, la marche Bouclier levé prend le trésor sans un dégât ; la même marche sans lui n'avance pas et se brûle. Solveur : accès, passages, trésor rideaux ôtés ; l'accès dit le trésor « HORS D'ATTEINTE » sans le Bouclier et « atteint » avec. | oui |
+| Bouclier, 1 | Galerie 33 × 8. Trois rideaux de plasma de 2, 3 et 5 tuiles. Levé devant le premier, le Bouclier (2,2 s) tient pour les trois ; tombé entre deux, on l'attend (5 s). | Le jeu : `outremonde lecons`, la marche Bouclier levé prend le trésor sans un dégât ; la même marche sans lui n'avance pas et se brûle. Solveur : accès, passages, trésor rideaux ôtés ; l'accès dit le trésor « HORS D'ATTEINTE » sans le Bouclier et « atteint » avec. | **non** : elle attend que la tablette du Bouclier soit dans le monde ; ajouter alors `("shield", 1)` à `TRACES_PROUVES` après une preuve « tout » verte. |
 | Onde, 1 | Galerie 33 × 8. Une barrière d'énergie au sol, une en fenêtre (on tire en sautant), un récepteur qui ouvre la porte du fond. | Le jeu : même test, 552 pas, trésor pris ; sans tirer, rien ne s'ouvre. Solveur : 8 preuves sur 8. | oui |
 | Tir chargé, 1 | Galerie 32 × 8. Un socle de 4 tuiles met le tir à la hauteur d'une meurtrière d'une tuile ; le récepteur est au fond d'un conduit fermé, 25 tuiles plus loin ; la porte est sous la meurtrière, le trésor sous le conduit. Ce qui distingue vraiment les deux tirs dans le code : la portée (Onde 300 px, Tir chargé 420 px) et le nombre d'ennemis traversés (1 et 3) ; la leçon prend la portée. | Le jeu : pleine charge du socle (et de son bord arrière) → porte ouverte, trésor pris ; charge de 0,5 s → rien ; l'Onde du même endroit → rien. Non joué : l'Onde tirée en l'air contre la meurtrière (21,8 tuiles à franchir pour 20,4 de portée, par le calcul seulement). | **non** : le contrôle d'accès de `outremonde_preuve.py` veut un récepteur atteint à pied et dit le trésor « HORS D'ATTEINTE ». À décider par qui tient cet outil : compter un récepteur touché quand un lieu d'où on le voit, à portée, est atteint. |
 
@@ -144,12 +144,13 @@ salle (`R.free`, `R.take`), et la preuve vérifie pour chaque salle bâtie que �
 **Bâtir une leçon pour l'essayer** : `python3 tools/levelgen/outremonde_lecons_essai.py <pouvoir> <style> <niveau.json>` (copie du
 générateur hors dépôt, douze salles de plus, `OM_FORCE` et `OM_LECON`) ; `--liste` dit les tracés et ceux qui sont tirés.
 
-**Les quinze leçons qui restent** (`--check` : « 15 leçons à écrire »), dans l'ordre où le monde s'ouvre. Le geste vient de
+**Les seize leçons qui restent** (`--check` : « 16 leçons à écrire »), dans l'ordre où le monde s'ouvre. Le geste vient de
 `data/powers` ; « à lire » : je n'ai pas lu dans le code ce que le monde garantit pour ce pouvoir.
 
 | Pouvoir | Le geste | Plan de salle (tuiles) | Preuve |
 |---|---|---|---|
 | Tir chargé | maintenir Attaque 0,85 s, relâcher | écrit (ci-dessus) | test du jeu fait ; reste l'accès de la preuve |
+| Bouclier | lever le Bouclier devant le rideau, traverser | écrit (ci-dessus) | test du jeu fait ; reste la preuve avec sa tablette dans le monde |
 | Ruée aérienne | un Dash de plus en l'air (passif) | trou d'acide de 24 à 26 tuiles : plus que saut, double saut et un Dash (plus de 20), moins qu'avec deux | solveur, s'il joue le second Dash (à lire) ; sinon test du jeu |
 | Lame boomerang | lancer, la lame revient | récepteur derrière un coude où le tir droit ne va pas, ou éclats au-dessus de l'acide que la lame rapporte | test du jeu (le récepteur accepte `boomerang` : lu) |
 | Aimant | passif : les éclats proches viennent | couloir bordé d'éclats derrière une vitre d'une tuile ; rayon à lire | test du jeu : éclats pris sans y toucher |
