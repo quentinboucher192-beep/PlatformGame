@@ -1164,6 +1164,19 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 `TMPDIR=$S SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy $S/essai/bin/cosmic_tests "outremonde|formes"` (`arbre` copie aussi
 `cosmic_tests` ; `TMPDIR` : deux suites lancées ensemble effaceraient sinon le même dossier d'utilisateur).
 
+**Juger sa salle dans un monde agrandi.** Dans l'arbre d'essai, agrandir `GRID` (à l'est ou au sud seulement, tant que le repère
+du Seuil n'est pas livré : au nord ou à l'ouest, le camp et les sacs des sauvegardes glisseraient), relancer le générateur de
+l'arbre, puis `cosmic_tests "outremonde: |formes|vif "` depuis `<arbre>/bin`. La référence, mesurée avec une case ajoutée et
+des haltes seules : tout est vert sauf `outremonde_kept.txt lists exactly…` (les noms ne sont figés qu'à la livraison). Avec
+un filtre plus large (`outremonde|formes|vif |pause m`), cinq autres tests sont rouges dans un arbre même avec le monde livré,
+parce qu'ils lisent des fichiers que l'arbre n'a pas : `antichambre: its film` et quatre `pause menu …`. Tout autre rouge
+vient de la salle ajoutée. « vif 3 » imprime les nombres d'un monde pas encore livré au lieu de les exiger. Le contrôle
+d'accès des tests connaît les porteurs d'après leurs données (`withCarriers`, `tests/test_outremonde.cpp`) : tyrolienne et
+bulle à sens unique, du départ à l'arrivée ; trajet droit ou en orbite d'une plateforme mobile ; plateforme au rythme ;
+aiguille d'horloge ; balancier ; tir d'un canon jusqu'à la première roche. Il ne connaît pas encore `path` et `loop` des
+plateformes, la gravité, les petites planètes, les courants ni les marées : un trésor gardé atteint seulement par eux reste
+« hors d'atteinte ». Un magma qui ne monte pas est refusé par « vif 19 ».
+
 ### Les pièges
 
 1. `L.oneway(x0, x1, y)` mais `L.moving(x, y, largeur, …)`, `L.crumble(x, y, largeur)` ; `L.liquid(x0, x1, y0, y1)`.
