@@ -155,7 +155,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
     const powerOf = (id) => {
         if (!powers.has(id) && fs.existsSync(path.join(dataDir, "powers", id + ".json"))) {
             const p = read("powers", id + ".json");
-            powers.set(id, { id, ...named(p), energy: p.energyCost ?? 0, cooldown: p.cooldown ?? 0, tablets: [], gates: [], start: world.startPowers.includes(id) });
+            powers.set(id, { id, ...named(p), icon: p.icon ?? 0, energy: p.energyCost ?? 0, cooldown: p.cooldown ?? 0, tablets: [], gates: [], start: world.startPowers.includes(id) });
         }
         return powers.get(id) ?? null;
     };
@@ -182,7 +182,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         return best;
     };
     const maps = new Map(world.regions.map((g) => [g.id, { id: g.id, materials: [], solids: [], styles: [], plats: [], sprites: [], decor: [], lights: [], things: [] }]));
-    const art = { materials: new Set(), platforms: new Set(), decor: new Set(), creatures: new Set(), chests: new Set(), shops: new Set(), powers: new Set() };
+    const art = { materials: new Set(), platforms: new Set(), decor: new Set(), creatures: new Set(), chests: new Set(), shops: new Set(), powers: new Set(), objects: new Set() };
     const mapTypes = new Set();
     const slot = (list, v) => (list.includes(v) ? list.indexOf(v) : list.push(v) - 1);
     const ints = (rect) => rect.map((v) => Math.round(v));
@@ -232,6 +232,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
             mapTypes.add(o.type);
             if (o.type === "enemy") art.creatures.add(p.enemy);
             if (o.type === "om_coffre") art.chests.add(thing.kind);
+            if (o.type === "om_objet") art.objects.add(p.objet);
             if (o.type === "om_marchand") art.shops.add(p.boutique);
             if (o.type === "power_unlock") art.powers.add(p.power);
         }
@@ -393,7 +394,11 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         // The editor's names of what a room's page counts (objectTypes.json).
         types: Object.fromEntries([...new Set([...SHOWN_TYPES, ...mapTypes])].filter((id) => typeName.has(id)).map((id) => [id, { name: typeName.get(id), name_en: en(typeName.get(id)) }])),
         // The pictures the map needs (tools/site/outremonde_art.py cuts them from the game's sheets).
-        art: { ...Object.fromEntries(Object.entries(art).map(([k, v]) => [k, [...v].sort()])), decor: { [world.planet]: [...art.decor].sort() } },
+        art: {
+            ...Object.fromEntries(Object.entries(art).map(([k, v]) => [k, [...v].sort()])), decor: { [world.planet]: [...art.decor].sort() },
+            // … and those of the pages (« fiches »): every creature, every object in the game, every power, the forms one can play.
+            fiches: { creatures: [...creatures.keys()].sort(), objects: [...objects.keys()].sort(), powers: Object.fromEntries([...powers.values()].map((p) => [p.id, p.icon])), forms: (registre.formes ?? []).filter((f) => f.ready).map((f) => f.id), shops: [...shops.keys()].sort() },
+        },
         chests: (registre.coffres ?? []).map((c) => ({ kind: c.sorte, key: c.key })),
         powers: [...powers.values()],
         forms,

@@ -1,11 +1,14 @@
 #include "ui/screens/OutremondeHud.h"
 
 #include <algorithm>
+#include <cmath>
+#include <format>
 #include <string>
 
 #include "engine/core/Application.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/InputFrame.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/OutremondeVifHud.h"
 #include "ui/widgets/UIContext.h"
@@ -19,7 +22,7 @@ constexpr float kGap = 20.0f;    // between two groups
 constexpr float kBar = 76.0f;
 
 struct Mise {
-    float vies = 0, eclats = 0, bourse = 0, rapide = 0;  // widths of the groups (0: absent)
+    float vies = 0, eclats = 0, bourse = 0, rapide = 0, boussole = 0;  // widths of the groups (0: absent)
     float total = 0;
 };
 
@@ -40,7 +43,8 @@ Mise mesurer(UIContext& ui, const Partie& p, float k) {
     m.eclats = S(kIcon) + S(4) + S(kBar) + S(8) + W("88/100");
     m.bourse = S(kIcon) + S(4) + W(nombre(std::stoi(eights(std::max(3, digitsOf(p.etat.bourse))))));
     if (!p.etat.rapide.empty()) m.rapide = S(kIcon) + S(4) + W("×88");
-    m.total = m.vies + S(kGap) + m.eclats + S(kGap) + m.bourse + (m.rapide > 0 ? S(kGap) + m.rapide : 0.0f);
+    if (p.etat.boussole > 0) m.boussole = S(kIcon) + S(4) + W("88:88");  // a Boussole des secrets at work: what it has left
+    m.total = m.vies + S(kGap) + m.eclats + S(kGap) + m.bourse + (m.rapide > 0 ? S(kGap) + m.rapide : 0.0f) + (m.boussole > 0 ? S(kGap) + m.boussole : 0.0f);
     return m;
 }
 
@@ -117,6 +121,19 @@ void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time,
             const int n = p.etat.sac.compte(q->id);
             outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*q, time), {x, cy - S(kIcon) * 0.5f, S(kIcon), S(kIcon)}, n > 0 ? Color::white() : Color{255, 255, 255, 90});
             text("×" + std::to_string(std::min(n, 99)), x + S(kIcon) + S(4), n > 0 ? ui.theme().text : ui.theme().textDim);
+        }
+    if (m.rapide > 0.0f) x += m.rapide + S(kGap);
+    // The Boussole des secrets at work: its icon stirs the nearer a hidden room is, with the minutes it has left.
+    if (m.boussole > 0.0f)
+        if (const Objet* b = p.catalogue().objet("boussole")) {
+            const float proche = p.boussoleSignal(w);
+            const float shake = proche > 0.0f ? std::sin(time * (18.0f + 30.0f * proche)) * S(1.0f + 3.0f * proche) : 0.0f;
+            const Vec2 c{x + S(kIcon) * 0.5f + shake, cy};
+            if (proche > 0.0f) ui.r().drawGlow(c, S(kIcon) * (0.7f + 0.5f * proche), Color{57, 240, 216, 255}.withAlphaF(0.25f + 0.45f * proche));
+            outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*b, proche > 0.0f ? time * (1.0f + 2.0f * proche) : 0.0f),
+                              {c.x - S(kIcon) * 0.5f, cy - S(kIcon) * 0.5f, S(kIcon), S(kIcon)});
+            const int left = (p.etat.boussole + kSimHz - 1) / kSimHz;  // seconds, the one begun counts
+            text(std::format("{}:{:02}", left / 60, left % 60), x + S(kIcon) + S(4), proche > 0.0f ? Color{57, 240, 216, 255} : ui.theme().textDim);
         }
     vifDessiner(ui, w, vifPlace(ui, w, blocZone(ui, p, o, k), k, evite), time);
 }

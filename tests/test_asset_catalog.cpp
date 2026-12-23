@@ -262,6 +262,9 @@ TEST_CASE("asset catalogue: every file of assets/ is catalogued once, in one fol
     CHECK(keyOf("animations/kraken_p8.json") == "bosses/confins/kraken");  // an animation goes with its sheet
     CHECK(keyOf("sprites/enemies/golem.png").rfind("enemies/", 0) == 0);
     CHECK(keyOf("backgrounds/pyralis/sky.png") == "scenery/pyralis");
+    // L'Outremonde's regions: one folder for the three backdrops; their tiles with the other materials.
+    for (const char* region : {"conduits", "sables", "forge"}) CHECK(keyOf(std::string("backgrounds/outremonde_") + region + "/sky.png") == "scenery/outremonde");
+    CHECK(keyOf("textures/tiles/drowned_slag.png") == "scenery/tiles");
     CHECK(keyOf("sprites/decor/glacior_decor.png") == "scenery/glacior");
     CHECK(keyOf("stories/titan_3.png") == "stories/titan");
     CHECK(keyOf("music/pyralis_level.ogg") == "music/pyralis");

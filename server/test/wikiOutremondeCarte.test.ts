@@ -174,6 +174,21 @@ describe("carte du wiki de l'Outremonde", () => {
         expect(kept({ t: "shard" })).toEqual([]);
     });
 
+    it("gives each sort of dot of the plan a colour of its own, says a failed load and never asks again by itself", () => {
+        const code = Object.values(import.meta.glob("../site/outremonde-carte.js", { query: "?raw", import: "default", eager: true }) as Record<string, string>)[0]!;
+        const plan = /const PLAN = \{([^}]*)\}/.exec(code)![1]!;
+        const colours = [...plan.matchAll(/"(#[0-9a-f]{6})"/gi)].map((m) => m[1]!.toLowerCase());
+        colours.push(/const PLAN_BOSS = "(#[0-9a-f]{6})"/i.exec(code)![1]!.toLowerCase());
+        expect(colours.length).toBeGreaterThanOrEqual(9);
+        // No two alike, nor nearly alike (the distance of two colours, channel by channel).
+        const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+        for (let i = 0; i < colours.length; i++)
+            for (let j = i + 1; j < colours.length; j++) expect(Math.hypot(...rgb(colours[i]!).map((v, k) => v - rgb(colours[j]!)[k]!)), `${colours[i]} ${colours[j]}`).toBeGreaterThan(60);
+        expect(code).toContain("onError(id)");
+        expect(code).not.toMatch(/setTimeout|setInterval/);
+        expect(code).toContain("!canvas.isConnected");
+    });
+
     it("chooses the tiles of the ground as the game does", () => {
         // engine/core/Random.h hash2, computed by the game's own formula on 64-bit integers.
         const hash2 = (x: number, y: number, seed: number) => {

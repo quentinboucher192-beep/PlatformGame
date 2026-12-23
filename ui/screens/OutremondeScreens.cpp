@@ -266,10 +266,11 @@ using outremonde::Fiche;
 
 constexpr Color kOmbre{46, 60, 98, 255};  // under a shadow: black on kCase would not be seen
 
-/// A row of the grid: creatures side by side, or a guardian's wide band; the first of a region carries its title.
+/// A row of the grid: creatures side by side (the other bosses too, in golden cases), or a guardian's wide band; the
+/// first of a region carries its title.
 struct Rangee {
     int first = 0, n = 0;
-    bool titre = false, gardien = false;
+    bool titre = false, gardien = false;  // gardien: the wide band
     float y = 0.0f, h = 0.0f;  // from the top of the content, its title included
 };
 
@@ -277,6 +278,18 @@ struct Rangee {
 const char* pasRencontre(const Fiche& f) {
     if (!f.ouverte) return "Région pas encore ouverte.";
     return f.def->isBoss ? "Pas encore rencontré." : "Pas encore rencontrée.";
+}
+
+/// What a card is, when it is more than a creature: the kind of a boss, an elder form (nullptr: nothing to tell).
+const char* genreNom(const Fiche& f) {
+    switch (f.genre) {
+        case Fiche::Genre::Gardien: return "Gardien";
+        case Fiche::Genre::Champion: return "Champion";
+        case Fiche::Genre::Errant: return "Errant";
+        case Fiche::Genre::Cache: return "Boss caché";
+        case Fiche::Genre::Creature: break;
+    }
+    return f.ainee ? "Forme aînée" : nullptr;
 }
 
 /// The creature in `box`: its colours, or its shadow on a halo of the region's colour.
@@ -307,12 +320,15 @@ void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Colo
     const float nfs = readable(ui, 24.0f), dfs = readable(ui, 16.5f);
     const float nameH = lineHeight(ui, FontFace::Bold, nfs) + 4.0f * u, lineH = lineHeight(ui, FontFace::Body, dfs) + 3.0f * u, gap = 6.0f * u;
     if (in.w < 40.0f * u || in.h < lineH) return;
-    if (!f.vue) {  // its large shadow and one line: nothing else is told
-        const Rect img{in.x, in.y, in.w, in.h - lineH - gap};
+    const char* genre = genreNom(f);
+    if (!f.vue) {  // its large shadow, what it is (a boss, an elder form) and one line: nothing else is told
+        const bool dit = genre && in.h >= 2.0f * lineH;
+        const Rect img{in.x, in.y, in.w, in.h - lineH - (dit ? lineH : 0.0f) - gap};
         if (img.h >= 30.0f * u) {
             ui.r().fillRoundedRect(img, 8.0f * u, kOmbre);
             dessinerCreature(g, f, img.expanded(-6.0f * u), teinte);
         }
+        if (dit) ligne(ui, genre, {in.center().x, in.bottom() - lineH * 1.5f}, dfs, in.w, f.def->isBoss ? kOr : th.textDim, FontFace::Body, Align::Center);
         ligne(ui, pasRencontre(f), {in.center().x, in.bottom() - lineH * 0.5f}, dfs, in.w, th.textDim, FontFace::Body, Align::Center);
         return;
     }
@@ -324,13 +340,13 @@ void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Colo
     }
     attaques = i18n::keep(std::move(attaques));
     const std::string vie = std::format("{:g}", d.hp);
-    const float etatH = d.isBoss ? lineH : 0.0f;
+    const float etatH = d.isBoss ? lineH : 0.0f, genreH = genre ? lineH : 0.0f;
     const float vieH = lineH, attTitreH = attaques.empty() ? 0.0f : lineH;
     float descH = d.description.empty() ? 0.0f : ui.text().measureWrapped(d.description, FontFace::Body, ui.s(dfs), in.w).y;
     float attH = attaques.empty() ? 0.0f : ui.text().measureWrapped(attaques, FontFace::Body, ui.s(dfs), in.w).y;
     const float descEntiere = descH, attEntiere = attH;
     bool descLigne = false, attLigne = false;
-    auto texte = [&] { return nameH + etatH + descH + (descH > 0.0f ? gap : 0.0f) + vieH + attTitreH + attH; };
+    auto texte = [&] { return nameH + genreH + etatH + descH + (descH > 0.0f ? gap : 0.0f) + vieH + attTitreH + attH; };
     // The drawing keeps 60 units: the attacks on one line, then the description; else no drawing.
     const float imgMin = 60.0f * u;
     if (in.h - texte() - gap < imgMin && attH > lineH) attH = lineH, attLigne = true;
@@ -352,6 +368,10 @@ void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Colo
     if (place(nameH)) {
         ligne(ui, d.name, {in.x, y + nameH * 0.5f}, nfs, in.w, th.text, FontFace::Bold);
         y += nameH;
+    }
+    if (place(genreH)) {
+        ligne(ui, genre, {in.x, y + lineH * 0.5f}, dfs, in.w, d.isBoss ? kOr : th.textDim);
+        y += genreH;
     }
     if (place(etatH)) {
         if (f.vaincu) dessinerVaincu(ui, {in.x, y + lineH * 0.5f}, lineH - 3.0f * u, dfs, in.w);
@@ -388,19 +408,98 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
     v.cases.clear();
     {
         // Met / delivered: what is counted is what this world holds today.
-        int cv = 0, ct = 0, gv = 0, gt = 0;
+        // The bosses by kind while one line holds them all (measured), else one count for them.
+        constexpr int kGenres = 5;
+        int vus[kGenres] = {}, tous[kGenres] = {};
         for (const Fiche& f : fiches) {
-            (f.def->isBoss ? gt : ct) += 1;
-            if (f.vue) (f.def->isBoss ? gv : cv) += 1;
+            ++tous[static_cast<int>(f.genre)];
+            vus[static_cast<int>(f.genre)] += f.vue ? 1 : 0;
         }
+        auto compte = [&](Fiche::Genre ge) { return std::to_string(vus[static_cast<int>(ge)]) + "/" + std::to_string(tous[static_cast<int>(ge)]); };
+        auto plusieurs = [&](Fiche::Genre ge) { return tous[static_cast<int>(ge)] > 1; };
         std::vector<PauseMenu::Chip> chips;
-        if (ct > 0) chips.push_back({7, Color::white(), std::to_string(cv) + "/" + std::to_string(ct), ct > 1 ? "créatures" : "créature"});
-        if (gt > 0) chips.push_back({8, kOr, std::to_string(gv) + "/" + std::to_string(gt), gt > 1 ? "gardiens" : "gardien"});
+        if (tous[0] > 0) chips.push_back({7, Color::white(), compte(Fiche::Genre::Creature), plusieurs(Fiche::Genre::Creature) ? "créatures" : "créature"});
+        const std::vector<PauseMenu::Chip> creatures = chips;
+        int genres = 0, bv = 0, bt = 0;
+        auto boss = [&](Fiche::Genre ge, const char* un, const char* des) {
+            if (tous[static_cast<int>(ge)] == 0) return;
+            chips.push_back({8, kOr, compte(ge), plusieurs(ge) ? des : un});
+            ++genres;
+            bv += vus[static_cast<int>(ge)];
+            bt += tous[static_cast<int>(ge)];
+        };
+        boss(Fiche::Genre::Gardien, "gardien", "gardiens");
+        boss(Fiche::Genre::Champion, "champion", "champions");
+        boss(Fiche::Genre::Errant, "errant", "errants");
+        boss(Fiche::Genre::Cache, "boss caché", "boss cachés");
+        if (genres > 1 && menu.chipLines(chips) > 1) {
+            chips = creatures;
+            chips.push_back({8, kOr, std::to_string(bv) + "/" + std::to_string(bt), "\x1F" "plusieurs|boss"});
+        }
         menu.chips(chips);
     }
-    const Rect area = menu.take(menu.room());
+    Rect area = menu.take(menu.room());
     const int n = static_cast<int>(fiches.size());
     if (area.empty() || n == 0) return;
+    const float cfs = readable(ui, 15.0f);
+    // The regions, each where it starts in the list.
+    struct Zone {
+        int first = 0, vues = 0, total = 0;
+    };
+    std::vector<Zone> zones;
+    for (int i = 0; i < n; ++i) {
+        const Fiche& f = fiches[static_cast<size_t>(i)];
+        if (i == 0 || fiches[static_cast<size_t>(i - 1)].region.id != f.region.id) zones.push_back({i, 0, 0});
+        ++zones.back().total;
+        zones.back().vues += f.vue ? 1 : 0;
+    }
+    auto zoneDe = [&](int i) {
+        int z = 0;
+        for (size_t k = 0; k < zones.size(); ++k)
+            if (zones[k].first <= i) z = static_cast<int>(k);
+        return z;
+    };
+    // Their chips above the grid (several regions, and the room for them): a click goes to the region. Their names
+    // while one line holds them all, else their counts, else their colours alone — measured, never cut.
+    int saut = -1;  // the region asked this frame (a chip clicked, a page)
+    const float bandeH = lineHeight(ui, FontFace::Body, cfs) + 8.0f * u, bandeGap = 6.0f * u;
+    v.pastilles.clear();
+    v.regions = Rect{};
+    if (zones.size() > 1 && area.h >= bandeH + bandeGap + 160.0f * u) {
+        const Rect bande{area.x, area.y, area.w, bandeH};
+        area.y += bandeH + bandeGap;
+        area.h -= bandeH + bandeGap;
+        const float pip = 8.0f * u, padX = 7.0f * u, entre = 5.0f * u, pg = 5.0f * u;
+        std::vector<std::string> textes(zones.size());
+        auto largeur = [&] {
+            float w = 0.0f;
+            for (const std::string& t : textes) w += padX + pip + (t.empty() ? 0.0f : entre + width(ui, t, FontFace::Body, cfs)) + padX + pg;
+            return w - pg;
+        };
+        for (size_t k = 0; k < zones.size(); ++k) textes[k] = i18n::keep(i18n::tr(fiches[static_cast<size_t>(zones[k].first)].region.name));
+        if (largeur() > bande.w)
+            for (size_t k = 0; k < zones.size(); ++k) textes[k] = i18n::keep(std::to_string(zones[k].vues) + "/" + std::to_string(zones[k].total));
+        if (largeur() > bande.w)
+            for (std::string& t : textes) t.clear();
+        if (largeur() <= bande.w) {
+            v.regions = bande;
+            const int ici = zoneDe(std::clamp(v.choisi, 0, n - 1));
+            float x = bande.x;
+            for (size_t k = 0; k < zones.size(); ++k) {
+                const Fiche& tete = fiches[static_cast<size_t>(zones[k].first)];
+                const float tw = textes[k].empty() ? 0.0f : width(ui, textes[k], FontFace::Body, cfs);
+                const Rect r{x, bande.y, padX + pip + (tw > 0.0f ? entre + tw : 0.0f) + padX, bande.h};
+                const bool on = static_cast<int>(k) == ici, sur = ui.usingPointer() && ui.mouseOver(r);
+                ui.r().fillRoundedRect(r, r.h * 0.5f, on ? kCase : Color{20, 30, 58, 180});
+                ui.r().drawRoundedRect(r, r.h * 0.5f, on ? kCyan : sur ? th.text : kBord, std::max(1.0f, (on ? 1.5f : 1.0f) * u));
+                ui.r().fillRoundedRect({r.x + padX, r.center().y - pip * 0.5f, pip, pip}, pip * 0.5f, tete.region.color);
+                if (tw > 0.0f) ui.label(textes[k], {r.x + padX + pip + entre, r.center().y}, cfs, on ? th.text : th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
+                if (ui.mouseClick("bestreg" + std::to_string(k), r)) saut = static_cast<int>(k);
+                v.pastilles.push_back(r);
+                x += r.w + pg;
+            }
+        }
+    }
 
     // The card at the right (40 %), the grid in the rest; 14 units kept for the grid's bar.
     const float cg = 6.0f * u, bar = 14.0f * u;
@@ -408,7 +507,7 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
     const Rect vueG{area.x, area.y, area.w - ficheW - 12.0f * u, area.h};
     const Rect panneau{area.right() - ficheW, area.y, ficheW, area.h};
     const float gw = vueG.w - bar;
-    const float tfs = readable(ui, 18.0f), cfs = readable(ui, 15.0f), bfs = readable(ui, 19.0f);
+    const float tfs = readable(ui, 18.0f), bfs = readable(ui, 19.0f);
     const float titreH = lineHeight(ui, FontFace::Bold, tfs) + 8.0f * u;
     const float nomH = lineHeight(ui, FontFace::Body, cfs) + 6.0f * u;
     const float caseH = 96.0f * u + nomH;
@@ -423,11 +522,14 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
     for (int i = 0; i < n; ++i) {
         const Fiche& f = fiches[static_cast<size_t>(i)];
         const bool region = i == 0 || fiches[static_cast<size_t>(i - 1)].region.id != f.region.id;
-        if (region || f.def->isBoss || rangees.back().gardien || rangees.back().n >= cols) {
+        // A guardian has the band, alone; the other bosses start a row of their own cases, golden.
+        const bool bande = f.genre == Fiche::Genre::Gardien;
+        const bool bossApres = f.def->isBoss && !fiches[static_cast<size_t>(std::max(0, i - 1))].def->isBoss;
+        if (region || bande || bossApres || rangees.back().gardien || rangees.back().n >= cols) {
             Rangee r;
             r.first = i;
             r.titre = region;
-            r.gardien = f.def->isBoss;
+            r.gardien = bande;
             r.y = contenu;
             r.h = (region ? titreH : 0.0f) + caseH;
             contenu += r.h + cg;
@@ -458,6 +560,21 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
         if (neuve >= 0) g.uiSound("story_glow", 0.6f);
     }
     v.choisi = std::clamp(v.choisi, 0, n - 1);
+    // From region to region: Page préc. / Page suiv., the pad's triggers (PauseMenu::pageStep), a chip clicked. The
+    // focus goes to the region's first case, its title at the top of the grid.
+    if (const int pas = menu.pageStep(); pas != 0 && saut < 0) {
+        const int vers = zoneDe(v.choisi) + pas;
+        if (vers >= 0 && vers < static_cast<int>(zones.size())) saut = vers;
+    }
+    if (saut >= 0) {
+        v.choisi = zones[static_cast<size_t>(saut)].first;
+        v.col = 0;
+        v.arrive = false;
+        const int ri = rangeeDe(v.choisi);
+        ui.setFocus("best" + std::to_string(ri));
+        ui.setScroll("best", std::clamp(rangees[static_cast<size_t>(ri)].y, 0.0f, std::max(0.0f, contenu - vueG.h)));
+        g.uiSound("ui_move", 0.5f);
+    }
     // From shadow to colours, under the player's eyes (0.6 s); the names are written at once.
     const float k = std::clamp((ui.time() - v.depuis) / 0.6f, 0.0f, 1.0f);
     auto teinte = [&](const Fiche& f) { return v.neuves.contains(f.def->id) ? Color::lerp(Color{0, 0, 0, 255}, Color::white(), k) : Color::white(); };
@@ -528,11 +645,19 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
             const bool on = i == v.choisi;
             const float rad = 8.0f * u;
             ui.r().fillRoundedRect(cr, rad, f.vue ? kCase : kOmbre);
-            ui.r().drawRoundedRect(cr, rad, on ? kCyan : r.gardien ? kOr : kBord, std::max(1.0f, (on ? 2.5f : r.gardien ? 2.0f : 1.0f) * u));
+            const bool dore = f.def->isBoss;  // the band, a champion's case
+            ui.r().drawRoundedRect(cr, rad, on ? kCyan : dore ? kOr : kBord, std::max(1.0f, (on ? 2.5f : dore ? 2.0f : 1.0f) * u));
             if (!r.gardien) {
                 dessinerCreature(g, f, Rect{cr.x, cr.y, cr.w, 96.0f * u}.expanded(-6.0f * u), teinte(f));
                 // The band of the name is kept, even empty: a shadow tells no name.
                 if (f.vue) ligne(ui, f.def->name, {cr.center().x, cr.bottom() - nomH * 0.5f - 2.0f * u}, cfs, cr.w - 8.0f * u, th.text, FontFace::Body, Align::Center);
+                if (f.ainee) {  // an elder form: said on its case, in a corner of the drawing (a shadow's too)
+                    const float room = cr.w - 16.0f * u, afs = ui.fitFont("Aînée", FontFace::Bold, readable(ui, 13.0f), room, 0.8f);
+                    const float aw = std::min(room, width(ui, i18n::keep(i18n::tr("Aînée")), FontFace::Bold, afs)), ah = lineHeight(ui, FontFace::Bold, afs) + 2.0f * u;
+                    const Rect pr{cr.x + 4.0f * u, cr.y + 4.0f * u, aw + 8.0f * u, ah};
+                    ui.r().fillRoundedRect(pr, ah * 0.5f, Color{10, 16, 34, 220});
+                    ligne(ui, "Aînée", {pr.x + 4.0f * u, pr.center().y}, afs, aw, f.region.color, FontFace::Bold);
+                }
                 continue;
             }
             // The guardian's band: its drawing on 40 %, then « Gardien », its name once met, where the fight stands.
@@ -590,7 +715,8 @@ public:
         };
         std::vector<Ware> wares;
         for (int i = 0; i < static_cast<int>(shop->articles.size()); ++i)
-            if (const Objet* o = cat.objet(shop->articles[static_cast<size_t>(i)]); o && o->pret && o->prix > 0) wares.push_back({i, o});
+            if (const Objet* o = cat.objet(shop->articles[static_cast<size_t>(i)]); o && o->pret && o->prix > 0 && !(game_.outremondeEssai() && o->id == "friandise"))
+                wares.push_back({i, o});  // (the trial has no companion to feed)
         const int n = static_cast<int>(wares.size());
 
         const float k = std::min(1.0f, t_ / 0.2f);
@@ -678,7 +804,9 @@ public:
         if (n == 0) ligne(ui, "Rien à vendre pour l'instant.", {x0, y + noticeH * 0.5f}, dfs, x1 - x0, ui.theme().textDim);
         y += ui.s(10);
         // The last answer of the shop (a purchase, a refusal), then « Fermer ».
+        // … or, before any, where what this keeper used to sell is sold now (a shop she never opened).
         if (p->avisCompte() != avis_) ligne(ui, p->avis(), {x0, y + noticeH * 0.5f}, dfs, x1 - x0, bought_ ? ui.theme().success : ui.theme().warm);
+        else if (const std::string ailleurs = p->renvoi(boutique_); !ailleurs.empty()) ligne(ui, ailleurs, {x0, y + noticeH * 0.5f}, dfs, x1 - x0, kOr);
         y += noticeH;
         const float bw = std::min(x1 - x0, ui.s(260));
         const bool shut = bouton(ui, "close", {x1 - bw, y, bw, btnH}, "Fermer", true, bfs) && t_ > 0.15f;

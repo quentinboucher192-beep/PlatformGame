@@ -127,6 +127,7 @@ prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais r
 | `attackRange` | nombre | `28` | 0 à 5000 | distance à laquelle il attaque |
 | `attacks` | liste | `[]` | 48 au plus | ses attaques (voir *Attaques*) |
 | `boss` | objet | — | *boss* | présent = c'est un boss (voir *Boss*) |
+| `bossKind` | texte | `""` | 0 à 40 car. | affichage seul : le genre d'un boss dans le bestiaire de l'Outremonde — `gardien` (aussi quand le champ manque), `champion`, `errant`, `cache`. Lu par aucune règle du jeu ; n'entre pas dans les empreintes ; une copie faite dans l'éditeur ne le garde pas |
 | `bounce` | objet | — | *bounce* | réglages du rebond (avec `"movement": "bounce"`, § 2.3) |
 | `chaseSpeedMultiplier` | nombre | `1.6` | 0,1 à 5 | × vitesse pendant une poursuite |
 | `contactDamage` | nombre | `1` | 0 à 50 | dégâts infligés au contact de Nova |
@@ -136,6 +137,7 @@ prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais r
 | `detectionRange` | nombre | `140` | 0 à 5000 | distance à laquelle il repère Nova |
 | `disguise` | objet | — | *disguise* | mimique : déguisée en objet jusqu'à ce que Nova approche (§ 2.3) |
 | `egg` | objet | — | *egg* | l'œuf : à sa première mort, il éclot en sa rage s'il n'est pas brisé à temps (§ 2.3) |
+| `elderOf` | texte | `""` | 0 à 40 car. | affichage seul : forme aînée de cette espèce (son `id`), rangée juste après elle dans le bestiaire de l'Outremonde. Lu par aucune règle du jeu ; n'entre pas dans les empreintes ; une copie faite dans l'éditeur ne le garde pas |
 | `enrage` | objet | — | *enrage* | rage au seuil de PV, une fois (§ 2.3) |
 | `family` | liste | `ground` | `family` | famille (liste plus bas) : icône et classement |
 | `fleeHealthRatio` | nombre | `0` | 0 à 1 | fuit sous cette part de ses PV (0 = jamais) |

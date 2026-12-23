@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """L'Antichambre, the pictures of two of Bip's cards: assets/ui/outremonde_cartes.png and its clips
-(assets/ui/outremonde_cartes.json), 8 frames of 32 x 32 a row, all drawn here, animated (loops), with no randomness:
+(assets/animations/outremonde_cartes.json), 8 frames of 32 x 32 a row, all drawn here, animated (loops), with no randomness:
 
 * 0 salle_eteinte: a room not visited yet, a dark frame where a mote drifts;
 * 1 salle_allumee: a room visited, its frame and its air lit in green, breathing;
@@ -11,12 +11,14 @@ Drawn pixel by pixel (rounded frames, a light going round them); an xK version h
 
     python3 tools/assetgen/outremonde_cartes.py [--check | --scale 4 --out DIR]
 """
+import json
 import math
+import os
 import sys
 
 from PIL import Image
 
-from outremonde_armures import deliver, options
+from outremonde_armures import ASSETS, deliver, options
 
 CELL, FRAMES = 32, 8
 TAU = 2 * math.pi
@@ -121,13 +123,39 @@ def case_or(f):
 
 ROWS = (("salle_eteinte", salle_eteinte), ("salle_allumee", salle_allumee), ("case", case), ("case_or", case_or))
 
-DATA = {
-    "texture": "ui/outremonde_cartes.png",
-    "frameWidth": CELL,
-    "frameHeight": CELL,
-    "pivot": [CELL // 2, CELL // 2],
-    "clips": {name: {"row": r, "count": FRAMES, "fps": 8, "loop": True} for r, (name, _) in enumerate(ROWS)},
+def clips(names):
+    return {name: {"row": r, "count": FRAMES, "fps": 8, "loop": True} for r, name in enumerate(names)}
+
+
+# The animation files (assets/animations/): this sheet's, and one over the EXISTING sheet of the vif (outremonde_vif.py,
+# read by its rows in the game) so that the card « Le vif et les armures » plays its drop, its ring and a plate.
+FILES = {
+    "animations/outremonde_cartes.json": {"texture": "ui/outremonde_cartes.png", "frameWidth": CELL, "frameHeight": CELL,
+                                          "pivot": [CELL // 2, CELL // 2], "clips": clips([name for name, _ in ROWS])},
+    "animations/outremonde_cartes_vif.json": {"texture": "ui/outremonde_vif.png", "frameWidth": 32, "frameHeight": 32, "pivot": [16, 16],
+                                              "clips": clips(["grains", "goutte", "anneau", "ramure", "rancune"])},
 }
+
+
+def files(a):
+    """Writes the animation files, or with --check says whether they are these ones (an xK version has none)."""
+    same = True
+    for rel, data in FILES.items():
+        path = os.path.join(ASSETS, *rel.split("/"))
+        if a.check:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    ok = json.load(f) == data
+            except (OSError, ValueError):
+                ok = False
+            print("  %s: %s" % (rel, "up to date" if ok else "DIFFERS from its generator"))
+            same = same and ok
+        elif a.scale == 1:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(data, f, indent=1)
+                f.write("\n")
+            print("  %s" % path)
+    return same
 
 
 def build(scale=1):
@@ -140,7 +168,8 @@ def build(scale=1):
 
 def main():
     a = options("L'Antichambre: the rooms and the bag's slots of Bip's cards.")
-    return 0 if deliver(build(a.scale), "ui/outremonde_cartes.png", a, DATA) else 1
+    sheet = deliver(build(a.scale), "ui/outremonde_cartes.png", a)
+    return 0 if files(a) and sheet else 1
 
 
 if __name__ == "__main__":

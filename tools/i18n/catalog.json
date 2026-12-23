@@ -9,6 +9,12 @@
    ]
   },
   {
+   "fr": " dans son antre :",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": " s'y glisse.",
    "where": [
     "server/site/outremonde.js"
@@ -1028,6 +1034,12 @@
    "fr": "1 colis de {0} cadeaux",
    "where": [
     "ui/screens/AdminGifts.cpp"
+   ]
+  },
+  {
+   "fr": "1 collier dans ton sac",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
    ]
   },
   {
@@ -5333,12 +5345,6 @@
    ]
   },
   {
-   "fr": "amenée par ",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "ami",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -6507,6 +6513,12 @@
    ]
   },
   {
+   "fr": "Appeler",
+   "where": [
+    "game/outremonde/BaseMonde.cpp"
+   ]
+  },
+  {
    "fr": "Appelle",
    "where": [
     "server/site/outremonde.js"
@@ -6582,6 +6594,12 @@
    ]
   },
   {
+   "fr": "Apprendre son rôle",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "APPRENTISSAGES",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -6615,6 +6633,19 @@
    "fr": "Approche-toi d'une balise allumée pour toucher à ton armure.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Approche-toi d'une balise allumée, ou va au Seuil.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "Approche-toi de la niche de ta base.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -6771,6 +6802,12 @@
    "fr": "après {0} s",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "après {0} s de combat",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -7527,6 +7564,12 @@
   },
   {
    "fr": "Article",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Articles",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -9481,6 +9524,12 @@
    ]
   },
   {
+   "fr": "Au Seuil et au-delà",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Au Seuil, Lumen garde une lampe allumée. Au loin, des coffres attendent leur clé.",
    "where": [
     "data/outremonde/film_seuil.json"
@@ -9919,6 +9968,24 @@
    ]
   },
   {
+   "fr": "Aucun compagnon ne t'accompagne : appelle-en un d'abord.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun compagnon à appeler : fais d'abord éclore un œuf.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun compagnon éclos : fais d'abord éclore un œuf.",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Aucun compte n'est lié à cet ordinateur : le premier compte créé ou connecté ici le sera, et ne pourra plus servir ailleurs.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -9946,6 +10013,12 @@
    "fr": "Aucun créateur trouvé.",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Aucun de tes compagnons éclos n'a ce rôle à lui apprendre.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -11114,6 +11187,12 @@
    ]
   },
   {
+   "fr": "Aucune balise dans cette salle.",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "aucune branche du titan",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -11618,6 +11697,12 @@
    ]
   },
   {
+   "fr": "Aucune salle cachée à trouver dans cette région : la boussole reste dans le sac.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Aucune section ne correspond.",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -11663,6 +11748,12 @@
    "fr": "Aucune suggestion : tous les succès accessibles sont obtenus.",
    "where": [
     "ui/screens/AchievementsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune tablette du monde ne le donne pour l'instant.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -11886,6 +11977,12 @@
    "fr": "Auréole du Pèlerin",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Aussi : ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -12650,6 +12747,12 @@
    ]
   },
   {
+   "fr": "Avec toi",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Avec un compte",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -12822,6 +12925,12 @@
    "fr": "A{0}→B{1}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Aînée",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -13213,7 +13322,8 @@
    "fr": "Balise",
    "where": [
     "data/outremonde/outremonde.json",
-    "server/site/outremonde.js"
+    "server/site/outremonde.js",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -13223,7 +13333,7 @@
    ]
   },
   {
-   "fr": "Balise allumée : tes cœurs sont rendus, et tu repartiras d'ici. Plus de cœurs : une vie en moins. Plus de vies : retour au Seuil, la moitié de la bourse perdue, et ton sac t'attend où tu es tombée.",
+   "fr": "Balise allumée : tes cœurs sont rendus, et tu repartiras d'ici. Plus de cœurs : une vie en moins. Plus de vies : retour au Seuil, la moitié de la bourse perdue, et ton sac t'attend où tu es tombée. Ici, l'essai reprend du début.",
    "where": [
     "game/tutorial/Tutorial.cpp"
    ]
@@ -13564,6 +13674,26 @@
    ]
   },
   {
+   "fr": "Bats le gardien de cette région pour y voyager.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "bats un gardien",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "Bats un premier gardien pour voyager.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Battement d'ailes",
    "where": [
     "data/enemies/phenix.json"
@@ -13810,6 +13940,7 @@
   {
    "fr": "Bestiaire",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/CollectionScene.cpp",
     "ui/screens/OutremondeScreens.h"
    ]
@@ -14528,6 +14659,7 @@
     "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/outremonde/Vif.cpp",
+    "game/outremonde/Voyage.cpp",
     "game/progression/NewsCenter.cpp",
     "game/race/Race.cpp",
     "game/raid/Horloger.cpp",
@@ -14619,9 +14751,27 @@
    ]
   },
   {
+   "fr": "Boss caché",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "boss caché",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Boss cachés",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "boss cachés",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -14991,6 +15141,12 @@
    ]
   },
   {
+   "fr": "Boussole des secrets : pendant 10 minutes, elle vibre près d'une salle cachée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Bout de la chaîne",
    "where": [
     "data/levels/pyralis_03.json"
@@ -14999,7 +15155,8 @@
   {
    "fr": "Boutique",
    "where": [
-    "server/site/outremonde-data.js"
+    "server/site/outremonde-data.js",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -15425,6 +15582,12 @@
    ]
   },
   {
+   "fr": "Briques de la Forge noyée",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "brise la griffe qui le cloue",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -15710,6 +15873,12 @@
   },
   {
    "fr": "Brocante",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Brocante, Racines suspendues",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -16092,6 +16261,12 @@
    "where": [
     "game/online/AccountMigration.cpp",
     "server/src/accountMigration.ts"
+   ]
+  },
+  {
+   "fr": "C'est Nova elle-même.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -17512,6 +17687,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/TasHistoryScene.cpp",
@@ -17706,6 +17882,12 @@
    "fr": "Ce commentaire ne vous appartient pas.",
    "where": [
     "server/src/workshop.ts"
+   ]
+  },
+  {
+   "fr": "Ce compagnon n'est pas encore éclos.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -18547,6 +18729,12 @@
    ]
   },
   {
+   "fr": "Ce qu'elle contient",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ce qu'elle fait",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -18659,6 +18847,18 @@
    "fr": "Ce que dit le jeu",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Ce que donne sa défaite",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Ce que je forge tient bon : pose-le où tu veux, il t'attendra.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -18942,6 +19142,12 @@
    "fr": "Ce replay vient d'une autre version du niveau : il ne peut pas être rejoué ici.",
    "where": [
     "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce rôle ne s'apprend pas avec un collier.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -19413,6 +19619,12 @@
    ]
   },
   {
+   "fr": "Ces salles ont un obstacle que ce pouvoir ouvre :",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ces valeurs ne changent pas : la nouvelle version change d'autres réglages (comportement, apparence…), non détaillés ici.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -19872,6 +20084,12 @@
    ]
   },
   {
+   "fr": "Cette forme n'est pas encore jouable : aucun gardien du monde ne la donne.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Cette histoire ne se lit pas dans ce jeu.",
    "where": [
     "ui/screens/AdminAssets.cpp"
@@ -19930,6 +20148,12 @@
    "fr": "cette page : {0}",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Cette page du wiki de l'Outremonde n'existe pas.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -20030,6 +20254,12 @@
    ]
   },
   {
+   "fr": "Cette recette attend une région pas encore ouverte.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Cette roche fissurée cédera sous une Impulsion.",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
@@ -20054,10 +20284,22 @@
    ]
   },
   {
+   "fr": "Cette région de l'Outremonde n'est pas encore ouverte.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Cette région de l'Outremonde n'existe pas.",
    "where": [
     "server/site/outremonde.js",
     "server/src/wiki.ts"
+   ]
+  },
+  {
+   "fr": "Cette région n'est pas encore ouverte : son bestiaire est dans le jeu, ses salles non.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -20383,9 +20625,27 @@
    ]
   },
   {
+   "fr": "Champion",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "champion",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Champion des défis",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "champions",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -20434,12 +20694,6 @@
    "fr": "Change le réglage « {0} » du niveau",
    "where": [
     "server/site/editor.js"
-   ]
-  },
-  {
-   "fr": "Change le rôle d'un compagnon (à la niche de la base).",
-   "where": [
-    "data/outremonde/objets.json"
    ]
   },
   {
@@ -21935,6 +22189,12 @@
    ]
   },
   {
+   "fr": "Choisis ce que tu fabriques avec les matériaux de ton sac.",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Choisis ce que tu vends. Les éclats vont dans ta bourse.",
    "where": [
     "ui/screens/OutremondeBase.cpp"
@@ -21950,6 +22210,12 @@
    "fr": "Choisis le début et la fin.",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Choisis un compagnon : emmène-le, ou donne son rôle à celui qui te suit s'il porte un collier.",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
    ]
   },
   {
@@ -23685,6 +23951,7 @@
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeBase.cpp",
+    "ui/screens/OutremondeNiche.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
@@ -24010,6 +24277,7 @@
   {
    "fr": "Coffre",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/OutremondeBase.cpp"
    ]
   },
@@ -24088,6 +24356,12 @@
    "fr": "coffres",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Coffres des Racines suspendues",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -24890,6 +25164,12 @@
    ]
   },
   {
+   "fr": "Comment l'obtenir",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Comment l'éviter",
    "where": [
     "ui/widgets/BossSheetWidgets.cpp"
@@ -24899,6 +25179,12 @@
    "fr": "Comment s'y prendre : {0}",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Comment y entrer",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -27450,6 +27736,12 @@
    ]
   },
   {
+   "fr": "Corniche de sable",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Corniche technologique",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -29755,6 +30047,12 @@
    ]
   },
   {
+   "fr": "Créature rencontrée : elle est dans ton bestiaire (pause, onglet « Bestiaire »).",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Créature terrestre",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -29776,8 +30074,13 @@
    "fr": "créatures",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
-    "server/site/outremonde.js",
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "créatures au bestiaire",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -30194,6 +30497,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Cueillir",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -30696,6 +31005,12 @@
    ]
   },
   {
+   "fr": "D'une balise allumée à une autre, sans rien dépenser.",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "d'une plateforme à l'autre",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -31093,6 +31408,12 @@
    ]
   },
   {
+   "fr": "Dans aucune salle pour l'instant.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Dans Cloudflare : Workers & Pages › le Worker de ce serveur › Settings › Variables and Secrets › Add : type « Secret », nom ANTHROPIC_API_KEY, valeur : une clé de la Claude Console (« sk-ant-api… »). Ne la colle jamais dans une discussion.",
    "where": [
     "server/site/atelier.js"
@@ -31135,7 +31456,7 @@
    ]
   },
   {
-   "fr": "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Choisis ceux que tu portes : pause, onglet « Pouvoirs ». Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal !",
+   "fr": "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Choisis ceux que tu portes, quatre au plus : pause, onglet « Pouvoirs ». Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal !",
    "where": [
     "game/tutorial/Tutorial.cpp"
    ]
@@ -31219,6 +31540,12 @@
    ]
   },
   {
+   "fr": "Dans les coffres",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Dans les entrailles de la montre, mille horloges s'étaient arrêtées à la même seconde. Sur l'établi, des plans : Asterion, dessiné en balancier.",
    "where": [
     "data/raids/asterion_balancier.json",
@@ -31284,6 +31611,12 @@
    "fr": "dans une nouvelle création · {0}",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "dans une salle : ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -32324,6 +32657,12 @@
    ]
   },
   {
+   "fr": "Dernière balise touchée",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Dernière copie : {0} ({1}, {2}). Envoyée après les parties, au plus toutes les 10 minutes.",
    "where": [
     "ui/screens/OnlineComputer.cpp"
@@ -32557,7 +32896,13 @@
    ]
   },
   {
-   "fr": "Derrière le portail, les règles changent : des vies, un sac, des coffres, et aucune ligne d'arrivée. Je te propose de les essayer d'abord, en quatre minutes environ. Rien n'y touche à ta partie, et tu pourras le refaire depuis la pause.",
+   "fr": "Derrière l'anneau, le Seuil : l'Épicerie, la Brocante et ta base à meubler. Ton compagnon t'y aide, ton bestiaire se remplit à chaque rencontre, et tout au fond une gardienne garde une forme nouvelle pour toi.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Derrière le portail, les règles changent : des vies, un sac, des coffres, et aucune ligne d'arrivée. Je te propose de les essayer d'abord, en trois minutes environ. Rien n'y touche à ta partie, et tu pourras le refaire depuis la pause.",
    "where": [
     "ui/screens/TutorialScenes.cpp"
    ]
@@ -34179,6 +34524,12 @@
    ]
   },
   {
+   "fr": "Donné par un gardien vaincu",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "donné par {0} défi",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -34843,6 +35194,12 @@
    ]
   },
   {
+   "fr": "Du nouveau dans l'Antichambre : pause, « Refaire le didacticiel ».",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Du nouveau dans votre clan {0}",
    "where": [
     "server/src/notifications.ts"
@@ -35306,6 +35663,12 @@
    ]
   },
   {
+   "fr": "Dès l'arrivée",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "dès l'arrivée",
    "where": [
     "server/site/outremonde.js"
@@ -35359,6 +35722,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "dès ton arrivée dans l'Outremonde",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -37001,6 +37370,7 @@
   {
    "fr": "Dégâts reçus",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/BossTrainingScene.cpp"
    ]
   },
@@ -38444,6 +38814,12 @@
    ]
   },
   {
+   "fr": "Emmener",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "emplacement sans valeur : {0}",
    "where": [
     "game/raid/RaidSheets.cpp"
@@ -38452,6 +38828,7 @@
   {
    "fr": "Emplacements",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/ChallengesScene.cpp"
    ]
@@ -38781,6 +39158,18 @@
    "fr": "En boucle",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "En boutique",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "En bref",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -39167,6 +39556,12 @@
    ]
   },
   {
+   "fr": "En haut de l'écran, la goutte et sa barre : c'est le vif. Chaque salle nouvelle et chaque créature vaincue la remplissent. Avec 4 vifs, forge une armure près d'une balise allumée : pause, onglet « Sac ». Une plaque encaisse un coup à la place d'un cœur.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "En haut de la Montée, derrière la montre, une ombre ouvre les yeux.",
    "where": [
     "data/raids/entree_innomme.json"
@@ -39516,6 +39911,12 @@
    "fr": "En raid, les noms, les bulles et les titres ne passent plus jamais sous le HUD ni les uns sur les autres.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "en renfort de ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -41759,6 +42160,18 @@
    ]
   },
   {
+   "fr": "Errant",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "errant",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Erreur : {0}",
    "where": [
     "engine/core/ReportExtras.cpp"
@@ -43048,9 +43461,16 @@
    ]
   },
   {
-   "fr": "Fabrique meubles, coffres et poches avec les matériaux.",
+   "fr": "Fabrique des meubles, des coffres et des poches avec les matériaux de ton sac.",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Fabriquer",
+   "where": [
+    "game/outremonde/BaseMonde.cpp",
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -43264,6 +43684,18 @@
    ]
   },
   {
+   "fr": "Fais de la place dans ton sac : une fiole t'attend dans la serre.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Fais de la place dans ton sac.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Fais-le éclore : ton compagnon suivra Nova dans chaque niveau et grandira avec toi.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -43289,7 +43721,7 @@
    ]
   },
   {
-   "fr": "Fait pousser les graines de vie.",
+   "fr": "Fait pousser trois graines de vie : chacune donne une fiole de soin toutes les 20 minutes de jeu, pendant que tu explores.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -43594,6 +44026,12 @@
    ]
   },
   {
+   "fr": "Fer des Conduits",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ferme ses cibles au lieu de les ouvrir",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -43637,6 +44075,8 @@
     "ui/screens/OnlineThreadScene.cpp",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeBase.cpp",
+    "ui/screens/OutremondeCarte.cpp",
+    "ui/screens/OutremondeNiche.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -43748,6 +44188,7 @@
    "fr": "fermé",
    "where": [
     "ui/screens/HorlogerDome.cpp",
+    "ui/screens/OutremondeCarte.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -45872,6 +46313,12 @@
    ]
   },
   {
+   "fr": "Forme aînée",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Forme de l'emblème",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -47288,7 +47735,6 @@
   {
    "fr": "gardiens",
    "where": [
-    "server/site/outremonde.js",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -47296,6 +47742,12 @@
    "fr": "Gardiens : pièges, cages, puits et murs animés (ils poussent, s'ouvrent, fondent).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "gardiens au bestiaire",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -48898,6 +49350,12 @@
    ]
   },
   {
+   "fr": "Graine plantée : une fiole de soin dans 20 minutes de jeu.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Grand fond",
    "where": [
     "data/enemies/dragon_abysse.json",
@@ -48932,6 +49390,13 @@
    "fr": "Grande aspiration",
    "where": [
     "data/enemies/avaloir.json"
+   ]
+  },
+  {
+   "fr": "Grande carte",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -49271,6 +49736,12 @@
   },
   {
    "fr": "Grille au sol",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Grille de foyer",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -49978,6 +50449,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Grès creux",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -51237,6 +51714,12 @@
    ]
   },
   {
+   "fr": "Hou ! Des cartes dessinées à la plume, et de quoi ne jamais te perdre.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "hp : de 1 à 10 000 000",
    "where": [
     "server/src/enemyRevisions.ts"
@@ -51479,7 +51962,7 @@
    ]
   },
   {
-   "fr": "Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Les pousses de la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
+   "fr": "Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Leur contact, lui, blesse sans prévenir. Les pousses de la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
    "where": [
     "game/tutorial/Tutorial.cpp"
    ]
@@ -52140,6 +52623,12 @@
    ]
   },
   {
+   "fr": "Il manque quelque chose",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "Il n'a pas d'attaque.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
@@ -52329,6 +52818,24 @@
    "fr": "Il se révèle hors du temps : il prend la loi du cinquième monde réparé.",
    "where": [
     "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "Il te faut un Collier de rôle : la Brocante en vend.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Il te manque des matériaux.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Il te manque des éclats.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -54892,6 +55399,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Jouable",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -57803,6 +58316,12 @@
    ]
   },
   {
+   "fr": "L'établi",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "l'étage {0}",
    "where": [
     "game/raid/DreadfangRoutine.cpp"
@@ -58132,6 +58651,18 @@
    ]
   },
   {
+   "fr": "La boussole des secrets s'est arrêtée.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "La boussole des secrets vibre déjà.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "la branche (une avance gardée, la suite entraînée)",
    "where": [
     "game/tas/TasCurve.cpp"
@@ -58288,6 +58819,12 @@
    "fr": "La carte d'Asterion n'est pas valide : {0}",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "La carte de cette région n'a pas pu être chargée : {0}.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -58855,6 +59392,12 @@
    ]
   },
   {
+   "fr": "La fiche de cette salle",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "La fiche de chaque Gigaboss : son sprite dans chacune de ses trois phases, sa difficulté de 1 à 10 étoiles, ses phases avec leurs attaques et leurs mécanismes, et chaque attaque ou mécanisme qui se déplie avec un exemple animé (ses attaques jouées par le moteur du jeu, ses mécanismes dessinés avec les sprites du combat) et la façon de l'éviter.",
    "where": [
     "data/news/changelog.json"
@@ -58970,6 +59513,12 @@
    "fr": "La fontaine te rend tous tes cœurs.",
    "where": [
     "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "La Forge d'Ardoise",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -60190,6 +60739,12 @@
    ]
   },
   {
+   "fr": "La première salle de l'Outremonde : celle où le portail te dépose.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "La presse",
    "where": [
     "data/levels/pyralis_03.json"
@@ -60718,6 +61273,18 @@
    ]
   },
   {
+   "fr": "La serre te donne une fiole de soin.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "La serre te donne {0} fioles de soin.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "LA SITUATION",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -60988,6 +61555,12 @@
    "fr": "La vie la plus basse des groupes dans son antre (chacun combat le sien).",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "La voir",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -61964,6 +62537,12 @@
    ]
   },
   {
+   "fr": "Le Cartographe",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Le catalogue",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -62192,6 +62771,12 @@
    "fr": "Le colis n'a pas pu être ouvert.",
    "where": [
     "ui/screens/GiftsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le collier apprend à un compagnon le rôle d'un autre : fais-en d'abord éclore un deuxième.",
+   "where": [
+    "game/outremonde/Niche.cpp"
    ]
   },
   {
@@ -63435,6 +64020,19 @@
    "fr": "Le gabarit PNG (le contour de l'image), les couleurs de l'original et les règles à suivre, à joindre à ton prompt.",
    "where": [
     "server/site/avis.js"
+   ]
+  },
+  {
+   "fr": "le gardien",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Le gardien de cette région n'est pas encore là.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -65974,6 +66572,7 @@
   {
    "fr": "Le sac a déjà toutes ses cases.",
    "where": [
+    "game/outremonde/BaseAtelier.cpp",
     "game/outremonde/Partie.cpp"
    ]
   },
@@ -66202,13 +66801,20 @@
    "fr": "Le Seuil",
    "where": [
     "data/levels/noyau_02.json",
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
    "fr": "Le Seuil de l'étoile. Huit pouvoirs, vous en gardez quatre : celui que vous laissez reste ici.",
    "where": [
     "data/levels/noyau_02.json"
+   ]
+  },
+  {
+   "fr": "Le sifflet appelle un autre de tes compagnons : fais-en d'abord éclore un deuxième.",
+   "where": [
+    "game/outremonde/Niche.cpp"
    ]
   },
   {
@@ -66338,6 +66944,12 @@
    "fr": "Le sternum, cuirassé de deux plaques à briser ensemble, à 3 s près : le groupe se partage ; le cœur pulse sous le métal et des barrières le défendent.",
    "where": [
     "data/raids/asterion/torse/zone_4.json"
+   ]
+  },
+  {
+   "fr": "Le tableau de ses salles",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -66866,6 +67478,12 @@
    "fr": "Le vieux joug",
    "where": [
     "data/enemies/fondeur.json"
+   ]
+  },
+  {
+   "fr": "Le vif et les armures",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -67677,6 +68295,12 @@
    ]
   },
   {
+   "fr": "Les balises portables ? À la Forge d'Ardoise, à droite, après le Cartographe.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Les boss : chaque gardien, ses échos, l'Astrarque et Singularis.",
    "where": [
     "data/achievements/achievements.json"
@@ -67728,6 +68352,12 @@
    "fr": "Les bulles porteuses",
    "where": [
     "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Les cartes ? Va voir le Cartographe, à droite de mon étal.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -70872,6 +71502,12 @@
    ]
   },
   {
+   "fr": "Lire sa fiche",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Lisez la règle annoncée au gel : quittez l'encre et les sceaux, écartez-vous des éclats avant la reprise.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -73874,6 +74510,12 @@
    ]
   },
   {
+   "fr": "Mettre le collier",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Mettre le niveau à la corbeille ?",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
@@ -75393,6 +76035,12 @@
    "fr": "monte au-dessus du liquide",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Monte un compagnon",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -77015,6 +77663,12 @@
    ]
   },
   {
+   "fr": "ne se vend pas",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "ne tient pas jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -77112,7 +77766,7 @@
    ]
   },
   {
-   "fr": "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause se dessine à mesure. Ici, c'est un essai : ta vraie partie ne bouge pas.",
+   "fr": "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause se dessine à mesure, et gagne des outils quand tu explores. Ici, c'est un essai : ta vraie partie ne bouge pas.",
    "where": [
     "game/tutorial/Tutorial.cpp"
    ]
@@ -77139,7 +77793,8 @@
   {
    "fr": "Niche des compagnons",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "ui/screens/OutremondeNiche.cpp"
    ]
   },
   {
@@ -78520,6 +79175,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/levels/ObjectTypes.cpp",
+    "server/site/outremonde.js",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -78625,6 +79281,7 @@
    "fr": "non",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "server/site/outremonde.js",
     "ui/screens/GameScene.cpp"
    ]
   },
@@ -79775,6 +80432,12 @@
    ]
   },
   {
+   "fr": "Nova l'a dès son arrivée dans l'Outremonde.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Nova la ramasse en la touchant ; elle ouvre la porte à clé de la même couleur.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -79965,6 +80628,12 @@
   },
   {
    "fr": "nulle part dans le monde pour l'instant",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Nulle part dans le monde pour l'instant.",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -82376,6 +83045,7 @@
    "where": [
     "game/outremonde/ObjetsMonde.cpp",
     "game/raid/Horloger.cpp",
+    "ui/screens/OutremondeCarte.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -82562,6 +83232,12 @@
     "ui/screens/AdminSiteLink.cpp",
     "ui/screens/DownloadedReplaysUi.cpp",
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvre",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -82944,6 +83620,12 @@
    ]
   },
   {
+   "fr": "Où tout débloquer",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Où vont les images",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -83061,6 +83743,18 @@
    ]
   },
   {
+   "fr": "Page préc.",
+   "where": [
+    "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Page suiv.",
+   "where": [
+    "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
    "fr": "Page suspendue",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -83088,6 +83782,12 @@
   },
   {
    "fr": "Pages de l'Outremonde",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Pages de la même sorte",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -84668,6 +85368,13 @@
    ]
   },
   {
+   "fr": "Pas en plein combat, ni dans l'antre d'un gardien.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -84983,6 +85690,12 @@
    "fr": "Pas encore ouverte",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "pas encore ouverte",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -85916,6 +86629,12 @@
    ]
   },
   {
+   "fr": "Passage étroit",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Passage étroit (cadre en pointillés)",
    "where": [
     "server/site/outremonde.js"
@@ -85968,6 +86687,12 @@
    "fr": "Passages difficiles : où vous tombez dans chaque niveau, sur son vrai relief, et vos 5 passages les plus difficiles (niveaux et phases de boss) avec l'entraînement qui va avec.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Passages qu'elle seule prend",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -86217,6 +86942,12 @@
    "fr": "Pause · P",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Pause › Carte : {0}",
+   "where": [
+    "game/outremonde/Voyage.cpp"
    ]
   },
   {
@@ -86741,6 +87472,12 @@
    ]
   },
   {
+   "fr": "Personne à la niche",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Persévérance",
    "where": [
     "data/achievements/achievements.json"
@@ -86804,6 +87541,18 @@
    "fr": "peu",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Peut attaquer",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Peut sauter",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -87122,6 +87871,12 @@
    "fr": "Phases de la boucle (moyenne par image)",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Phases du combat",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -87831,6 +88586,12 @@
    ]
   },
   {
+   "fr": "Placées dans le monde",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Placés",
    "where": [
     "server/site/communaute.js"
@@ -87875,12 +88636,6 @@
   },
   {
    "fr": "Plan (Ciel des épaves)",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
-   "fr": "Plan (Racines suspendues)",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -88118,6 +88873,12 @@
    "fr": "Plante en pot",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Planter",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -89312,6 +90073,12 @@
    "fr": "plusieurs vies utilisées ({0})",
    "where": [
     "server/src/coopRace.ts"
+   ]
+  },
+  {
+   "fr": "plusieurs|boss",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -90635,6 +91402,18 @@
    ]
   },
   {
+   "fr": "posé dans la salle",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Posé dans une salle",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "posée le {0} depuis ce menu · {1} essai depuis",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
@@ -90787,7 +91566,7 @@
    ]
   },
   {
-   "fr": "Pour fabriquer les meubles et les cordes.",
+   "fr": "Pour fabriquer des meubles et des coffres à l'établi.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -90874,6 +91653,12 @@
    "fr": "Pour toute l'équipe : chacun redit « Prêt » après un changement.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pour un compagnon : à la niche de la base, il prend ensuite le rôle d'un autre de tes compagnons, autant de fois que tu veux.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -91465,6 +92250,12 @@
    "fr": "prend son pouvoir : {0}",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "prends la forme ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -92783,6 +93574,12 @@
    "fr": "Prêt · annuler",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Prêt à fabriquer",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -94251,6 +95048,12 @@
    ]
   },
   {
+   "fr": "Quoi",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "R",
    "where": [
     "engine/input/InputTypes.cpp",
@@ -94441,18 +95244,6 @@
    ]
   },
   {
-   "fr": "Racines suspendues, Jardins",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
-   "fr": "Racines, Lacs",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
    "fr": "Radicelle",
    "where": [
     "data/enemies/radicelle.json"
@@ -94549,7 +95340,8 @@
   {
    "fr": "Rage",
    "where": [
-    "game/enemies/Enemy.cpp"
+    "game/enemies/Enemy.cpp",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -96224,10 +97016,17 @@
    ]
   },
   {
+   "fr": "Recette inconnue.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Recharge",
    "where": [
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
+    "server/site/outremonde.js",
     "ui/screens/MountGuideScene.cpp"
    ]
   },
@@ -97606,6 +98405,7 @@
   {
    "fr": "Regarder",
    "where": [
+    "game/outremonde/BaseAtelier.cpp",
     "game/outremonde/BaseMonde.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/ChainTrainingScene.cpp",
@@ -99669,6 +100469,12 @@
    ]
   },
   {
+   "fr": "Reprendre son rôle",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Reprise automatique dans {0} s.",
    "where": [
     "server/site/assets.js",
@@ -101007,6 +101813,13 @@
    "fr": "Rien n'est encore inscrit au Journal.",
    "where": [
     "ui/screens/AdminDashboard.cpp"
+   ]
+  },
+  {
+   "fr": "Rien n'est enregistré pendant cette visite : le voyage est fermé.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -102666,6 +103479,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
     "editors/level_editor/LevelEditorCampaign.cpp",
+    "server/site/outremonde.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminModeration.cpp",
     "ui/screens/AdminTasMemory.cpp",
@@ -102760,6 +103574,12 @@
    ]
   },
   {
+   "fr": "Région pas encore ouverte",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "région pas encore ouverte",
    "where": [
     "server/site/outremonde.js"
@@ -102772,9 +103592,16 @@
    ]
   },
   {
+   "fr": "Région suivante",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Régions",
    "where": [
-    "server/site/outremonde.js"
+    "server/site/outremonde.js",
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -103358,6 +104185,12 @@
    ]
   },
   {
+   "fr": "Réseau allumé",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Réseau indisponible",
    "where": [
     "game/online/OnlineTypes.cpp"
@@ -103397,6 +104230,12 @@
    "fr": "RÉSEAU · Liaison rétablie : retour dans l'instance",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Réseau éteint",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -104470,6 +105309,12 @@
    ]
   },
   {
+   "fr": "Sa région n'est pas encore ouverte : aucune salle ne l'abrite pour l'instant.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Sa révision en ligne est celle du jeu : ouvre son fichier depuis le dossier du jeu (data/levels).",
    "where": [
     "server/src/siteEditor.ts"
@@ -104804,6 +105649,18 @@
    ]
   },
   {
+   "fr": "Salles où elle seule entre",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Salles où seule une forme entre",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Salles qui le demandent",
    "where": [
     "server/site/outremonde.js"
@@ -104818,7 +105675,8 @@
   {
    "fr": "Salles visitées : {0} / {1}",
    "where": [
-    "ui/screens/GameScene.cpp"
+    "ui/screens/GameScene.cpp",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -106183,6 +107041,12 @@
    "fr": "se regroupe à {0}",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Se repose",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
    ]
   },
   {
@@ -108897,6 +109761,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Sommaire",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -112844,6 +113714,12 @@
    ]
   },
   {
+   "fr": "Ta carte s'enrichit",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
@@ -112895,6 +113771,12 @@
    "fr": "Ta rétrospective t'attend : temps de jeu, records, boss…",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ta serre est vide : plante-y une graine de vie.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
    ]
   },
   {
@@ -113237,6 +114119,7 @@
    "fr": "Taille",
    "where": [
     "server/site/assets.js",
+    "server/site/outremonde.js",
     "server/site/status.js",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminBackups.cpp",
@@ -115545,6 +116428,18 @@
    ]
   },
   {
+   "fr": "Tes graines poussent : une fiole dans moins d'une minute de jeu.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Tes graines poussent : une fiole dans {0} minutes de jeu.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "Tes plaques sont déjà entières.",
    "where": [
     "game/outremonde/Vif.cpp"
@@ -117706,6 +118601,12 @@
    ]
   },
   {
+   "fr": "Tous tes compagnons portent déjà leur collier.",
+   "where": [
+    "game/outremonde/Niche.cpp"
+   ]
+  },
+  {
    "fr": "Tous tes emplacements sont pris : retire d'abord un pouvoir.",
    "where": [
     "game/outremonde/Partie.cpp",
@@ -117754,6 +118655,12 @@
    "fr": "Tout annuler",
    "where": [
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Tout ce que tu peux obtenir ou ouvrir dans l'Outremonde, avec chaque endroit où le monde le donne. Ces listes sont calculées à partir du monde du jeu, à chaque livraison.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -118026,6 +118933,12 @@
    ]
   },
   {
+   "fr": "Toute la région dans une page",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Toute la région, salle par salle, écrite dans la page : cherche un mot avec la recherche de ton navigateur (Ctrl+F).",
    "where": [
     "server/site/outremonde.js"
@@ -118112,6 +119025,12 @@
    "fr": "Toutes les images",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "toutes les pages",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -119367,9 +120286,27 @@
    ]
   },
   {
+   "fr": "Tu as déjà ton sifflet : il ne s'use pas.",
+   "where": [
+    "game/outremonde/Niche.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà un collier : mets-le à un compagnon, à la niche de ta base.",
+   "where": [
+    "game/outremonde/Niche.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà un lit : un seul se pose sur ton terrain.",
    "where": [
     "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà une niche : une seule se pose sur ton terrain.",
+   "where": [
+    "game/outremonde/Niche.cpp"
    ]
   },
   {
@@ -119415,9 +120352,22 @@
    ]
   },
   {
+   "fr": "Tu n'as pas encore touché cette balise.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Tu n'as plus rien que la Brocante achète.",
    "where": [
     "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "Tu n'as qu'un compagnon : ton sifflet n'appelle personne d'autre.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -119473,6 +120423,13 @@
    "fr": "Tu reviendras à ta dernière balise.",
    "where": [
     "game/outremonde/Base.cpp"
+   ]
+  },
+  {
+   "fr": "Tu y es déjà.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -119560,6 +120517,12 @@
   },
   {
    "fr": "Tuyau au plafond",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tuyau des Conduits",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -120553,7 +121516,7 @@
    ]
   },
   {
-   "fr": "Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, prends-la et reviens ouvrir. Dans l'Outremonde, la clé est toujours ailleurs.",
+   "fr": "Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, prends-la et reviens ouvrir : aucun coup ne te touche pendant que tu l'ouvres. Dans l'Outremonde, la clé est souvent loin du coffre : bronze pour le bois, argent pour le fer, cristal pour le cristal.",
    "where": [
     "game/tutorial/Tutorial.cpp"
    ]
@@ -123080,6 +124043,18 @@
    ]
   },
   {
+   "fr": "Une région de l'Outremonde qui n'est pas encore ouverte.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Une région ouverte de l'Outremonde.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Une réserve cachée dans le plafond du hall !",
    "where": [
     "data/levels/pyralis_04.json"
@@ -123144,6 +124119,12 @@
    "fr": "Une salle dans le toit du couloir !",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Une salle de cette région : {0}.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -123884,6 +124865,12 @@
    "fr": "Utilisés par :",
    "where": [
     "ui/screens/AdminAssets.cpp"
+   ]
+  },
+  {
+   "fr": "Utilité",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -124800,6 +125787,18 @@
    ]
   },
   {
+   "fr": "Vaincs ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "vaincs ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "VAINCU",
    "where": [
     "game/gameplay/GameWorld.cpp"
@@ -125299,6 +126298,13 @@
    "fr": "Verrouillées {0} min avant le début.",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Vers cette balise, on ne part que du Seuil.",
+   "where": [
+    "game/outremonde/Voyage.cpp",
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -126412,6 +127418,12 @@
    ]
   },
   {
+   "fr": "Viser",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
    "fr": "Visibilité du calque",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
@@ -126904,6 +127916,12 @@
    ]
   },
   {
+   "fr": "Voir aussi",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Voir cette révision dans la comparaison",
    "where": [
     "server/site/avis.js"
@@ -127161,6 +128179,12 @@
    "fr": "volants",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Vole",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -128876,6 +129900,38 @@
    ]
   },
   {
+   "fr": "Voyager",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "voyager ({0})",
+   "where": [
+    "game/outremonde/Voyage.cpp"
+   ]
+  },
+  {
+   "fr": "Voyager : bats un gardien",
+   "where": [
+    "ui/screens/GameScene.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "Voyager : fermé pendant cette visite",
+   "where": [
+    "ui/screens/GameScene.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "Voyager de balise en balise",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Voyager en bulle",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -128977,6 +130033,12 @@
    "fr": "Vue d'ensemble : joueurs, activité récente, événements, sauvegardes et cet ordinateur. Chaque carte ouvre sa section.",
    "where": [
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Vue de loin, un point : {0}",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -130888,6 +131950,12 @@
    ]
   },
   {
+   "fr": "{0} : fabriqué.",
+   "where": [
+    "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
    "fr": "{0} : fichier des scènes absent",
    "where": [
     "game/content/BossStories.cpp"
@@ -131377,6 +132445,12 @@
    ]
   },
   {
+   "fr": "{0} : {1} (tu en as {2})",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
    "fr": "{0} : {1} / {2} inscrits",
    "where": [
     "ui/screens/ClanRaids.cpp"
@@ -131434,6 +132508,12 @@
    "fr": "{0} : {1} {1|case dessinée|cases dessinées}",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "{0} : {1} — viendra de : {2}",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -131518,6 +132598,12 @@
    "fr": "{0} a donné à {1} le rôle {2}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} a déjà ce rôle.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -132242,6 +133328,12 @@
    ]
   },
   {
+   "fr": "{0} colliers dans ton sac",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "{0} colonne depuis les deux murs",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -132649,6 +133741,12 @@
    ]
   },
   {
+   "fr": "{0} devient {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} dont {1} jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -133039,6 +134137,12 @@
   },
   {
    "fr": "{0} est déjà au niveau {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "{0} est déjà avec toi.",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
    ]
@@ -134306,6 +135410,12 @@
    ]
   },
   {
+   "fr": "{0} n'a pas encore de rôle à changer : garde le collier pour un autre.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} n'aura plus accès à l'écran Administration. Il doit toujours rester au moins un admin.",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -134363,6 +135473,12 @@
    "fr": "{0} ne joue plus.",
    "where": [
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} ne porte pas de collier : la Brocante en vend.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -134856,6 +135972,18 @@
    ]
   },
   {
+   "fr": "{0} porte déjà son collier.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "{0} porte son collier : choisis-lui un rôle quand tu veux.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} possible",
    "where": [
     "ui/screens/SobMontageScene.cpp"
@@ -135139,6 +136267,12 @@
    ]
   },
   {
+   "fr": "{0} reprend son rôle : {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "{0} repris",
    "where": [
     "game/online/RaidRecap.cpp"
@@ -135348,7 +136482,8 @@
    "where": [
     "data/raids/asterion_sheets.json",
     "data/raids/horloger_sheets.json",
-    "server/site/assets.js"
+    "server/site/assets.js",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -135694,6 +136829,18 @@
    "fr": "{0} tableaux de contributions",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "{0} te rejoint : {1}.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "{0} te rejoint.",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
    ]
   },
   {
@@ -136675,6 +137822,12 @@
    ]
   },
   {
+   "fr": "{0} · wiki de l'Outremonde",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "{0} · y {1}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -136943,6 +138096,12 @@
    "fr": "{0} × {1} cases",
    "where": [
     "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "{0} × {1} pixels",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -138752,7 +139911,7 @@
    ]
   },
   {
-   "fr": "À planter dans la serre de la base : donne une fiole par jour de jeu.",
+   "fr": "À planter dans la serre de la base : une fiole de soin toutes les 20 minutes de jeu.",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -138833,6 +139992,18 @@
   },
   {
    "fr": "À sa découverte",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "À sa défaite",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "À sa défaite apparaît : ",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -140120,6 +141291,12 @@
     "game/achievements/AchievementSuggestions.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Éclats : {0} (tu en as {1})",
+   "where": [
+    "ui/screens/OutremondeBase.cpp"
    ]
   },
   {
@@ -141682,6 +142859,12 @@
    "fr": "Établi",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Étal",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {

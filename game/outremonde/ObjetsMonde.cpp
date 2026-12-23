@@ -238,6 +238,8 @@ void MarchandEntity::init(GameWorld& w) {
     sprite_.load(w.resources(),
                  shop == "epicerie"   ? "animations/outremonde_epicerie.json"
                  : shop == "brocante" ? "animations/outremonde_brocante.json"  // étape 4 (tools/assetgen/outremonde_base.py)
+                 : shop == "cartographe" ? "animations/outremonde_cartographe.json"  // tools/assetgen/outremonde_boutiques.py
+                 : shop == "ardoise" ? "animations/outremonde_ardoise.json"
                                       : "animations/outremonde_" + shop + ".json",
                  "idle");
 }
@@ -253,7 +255,7 @@ void MarchandEntity::fixedUpdate(GameWorld& w, float dt) {
 
 void MarchandEntity::interact(GameWorld& w) {
     if (!w.outremonde || boutique_ < 0) return;
-    w.outremonde->pres(w, boutique_);
+    w.outremonde->entrer(w, boutique_);
     w.emit(id(), kOuvrirBoutique);
 }
 

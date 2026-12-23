@@ -526,6 +526,11 @@ struct EnemyDefinition {
     /// the campaign: no official place nor echo, never in the gallery, the boss statistics, the training nor the
     /// news. Unlike a raid's, it stays in the editors and the administration (« Outremonde › <its region> »).
     std::string outremonde;
+    /// Display only, read by the bestiary of L'Outremonde and by nothing else (no rule of the game, no fingerprint):
+    /// the kind of a boss — « gardien » (also when absent), « champion », « errant », « cache » — and, for an elder
+    /// form, the id of its species (filed right after it). A copy made in the editors keeps neither.
+    std::string bossKind;
+    std::string elderOf;
 
     // Runtime bookkeeping
     std::string sourcePath;

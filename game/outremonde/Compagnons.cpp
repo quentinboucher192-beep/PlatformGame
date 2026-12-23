@@ -153,12 +153,39 @@ Json CompanionsSave::toJson() const {
     Json t = Json::object();
     for (const auto& [id, n] : treats)
         if (n > 0) t[id] = n;
-    return Json{{"treats", std::move(t)}};
+    Json j{{"treats", std::move(t)}};
+    if (!collars.empty()) j["colliers"] = collars;
+    if (!learned.empty()) j["roles"] = learned;
+    return j;
+}
+
+bool collarTeaches(const RoleInfo& r) { return r.inService && r.role != Role::Porteuse && r.role != Role::Copieur; }
+
+Role CompanionsSave::worn(const std::string& species) const {
+    const RoleInfo* own = roleOf(species);
+    if (!own) return Role::None;
+    if (const auto it = learned.find(species); it != learned.end() && collars.count(species))
+        for (const RoleInfo& r : roles())
+            if (it->second == r.id && collarTeaches(r)) return r.role;
+    return own->role;
 }
 
 CompanionsSave CompanionsSave::fromJson(const Json& j) {
     CompanionsSave s;
     const Json t = j.is_object() ? jfield(j, "treats") : Json();
+    // The collars: a kind the game knows whose own role is in service; then the role each plays — one in service,
+    // not its own, not the bag's (collarTeaches), and only with a collar on.
+    if (const Json c = j.is_object() ? jfield(j, "colliers") : Json(); c.is_array())
+        for (const Json& e : c)
+            if (const RoleInfo* own = e.is_string() ? roleOf(e.get<std::string>()) : nullptr; own && own->inService) s.collars.insert(own->species);
+    if (const Json l = j.is_object() ? jfield(j, "roles") : Json(); l.is_object())
+        for (auto it = l.begin(); it != l.end(); ++it) {
+            const RoleInfo* own = roleOf(it.key());
+            if (!own || !it.value().is_string() || !s.collars.count(it.key())) continue;
+            const std::string id = it.value().get<std::string>();
+            for (const RoleInfo& r : roles())
+                if (id == r.id && collarTeaches(r) && r.role != own->role) s.learned[it.key()] = id;
+        }
     if (!t.is_object()) return s;
     for (auto it = t.begin(); it != t.end(); ++it) {
         if (!roleOf(it.key()) || !it.value().is_number_integer()) continue;  // a kind the game knows, a whole count
@@ -193,15 +220,39 @@ Tuning tuningOf(Role r, int level, float strength) {
 void CompanionRoles::setLevel(const std::string& species, int level) {
     level = std::clamp(level, 1, kMaxRoleLevel);
     const RoleInfo* fed = roleOf(species);
-    if (!fed || fed->role == Role::Copieur) return;  // a copy has the level of what it copies
+    if (!fed) return;
     for (Worker& k : workers_) {
         const RoleInfo* self = roleOf(k.species);
-        const bool copy = self && self->role == Role::Copieur && k.role == fed->role;
-        if (k.species != species && !copy) continue;
+        // A copy (a Mirage without a collar: half its strength) has the level of what it copies, never its own.
+        const bool copy = self && self->role == Role::Copieur && k.strength < 1.0f;
+        if (copy ? (k.species == species || k.role != fed->role) : k.species != species) continue;
         k.level = level;
         k.tune = tuningOf(k.role, k.level, k.strength);
         k.cooldown = std::min(k.cooldown, k.tune.period);  // a shorter turn never waits longer than itself
     }
+}
+
+Worker CompanionRoles::make(const RoleInfo& self, int level, const RoleInfo* other, int otherLevel) const {
+    Worker k;
+    k.species = self.species;
+    k.level = std::clamp(level, 1, kMaxRoleLevel);
+    k.role = self.role;
+    if (const auto it = worn_.find(self.species); it != worn_.end() && it->second != self.role) {
+        k.role = it->second;  // its collar's role, at its own level and its whole strength (a Mirage too)
+    } else if (self.role == Role::Copieur) {
+        // The copy: the other's role, at the other's level, at half its strength; alone, it copies nothing.
+        k.role = other && other->role != Role::Copieur ? other->role : Role::None;
+        k.level = std::clamp(otherLevel, 1, kMaxRoleLevel);
+        k.strength = 0.5f;
+        if (other && !other->inService && other->role != Role::Porteuse) k.role = Role::None;
+    } else if (!self.inService && self.role != Role::Porteuse) {
+        k.role = Role::None;
+    }
+    k.tune = tuningOf(k.role, k.level, k.strength);
+    // What is ready on arrival: the parry and the lure. The others wait their first turn (a visit never opens on a
+    // heart given back: Nova arrives with all of hers).
+    k.cooldown = k.role == Role::Gardien || k.role == Role::Leurre ? 0.0f : k.role == Role::Soigneur ? k.tune.period : std::min(k.tune.period, 1.5f);
+    return k;
 }
 
 void CompanionRoles::start(const std::string& first, int firstLevel, const std::string& second, int secondLevel) {
@@ -210,28 +261,49 @@ void CompanionRoles::start(const std::string& first, int firstLevel, const std::
     const RoleInfo* a = roleOf(first);
     const RoleInfo* b = second.empty() || second == first ? nullptr : roleOf(second);
     if (!a) return;
-    auto worker = [](const RoleInfo& self, int level, const RoleInfo* other, int otherLevel) {
-        Worker k;
-        k.species = self.species;
-        k.level = std::clamp(level, 1, kMaxRoleLevel);
-        k.role = self.role;
-        if (self.role == Role::Copieur) {
-            // The copy: the other's role, at the other's level, at half its strength; alone, it copies nothing.
-            k.role = other && other->role != Role::Copieur ? other->role : Role::None;
-            k.level = std::clamp(otherLevel, 1, kMaxRoleLevel);
-            k.strength = 0.5f;
-            if (other && !other->inService && other->role != Role::Porteuse) k.role = Role::None;
-        } else if (!self.inService && self.role != Role::Porteuse) {
-            k.role = Role::None;
-        }
-        k.tune = tuningOf(k.role, k.level, k.strength);
-        // What is ready on arrival: the parry and the lure. The others wait their first turn (a visit never opens on a
-        // heart given back: Nova arrives with all of hers).
-        k.cooldown = k.role == Role::Gardien || k.role == Role::Leurre ? 0.0f : k.role == Role::Soigneur ? k.tune.period : std::min(k.tune.period, 1.5f);
-        return k;
-    };
-    workers_.push_back(worker(*a, firstLevel, b, secondLevel));
-    if (b) workers_.push_back(worker(*b, secondLevel, a, firstLevel));
+    workers_.push_back(make(*a, firstLevel, b, secondLevel));
+    if (b) workers_.push_back(make(*b, secondLevel, a, firstLevel));
+}
+
+void CompanionRoles::wear(const CompanionsSave& save) {
+    worn_.clear();
+    for (const auto& [species, id] : save.learned)
+        if (const RoleInfo* own = roleOf(species); own && save.worn(species) != own->role) worn_[species] = save.worn(species);
+}
+
+bool CompanionRoles::swap(GameWorld& w, const std::string& species, int level) {
+    const RoleInfo* a = roleOf(species);
+    if (!a || (!workers_.empty() && workers_.front().species == species)) return false;
+    const RoleInfo* b = workers_.size() > 1 ? roleOf(workers_[1].species) : nullptr;
+    const int levelB = workers_.size() > 1 ? workers_[1].level : 1;
+    Worker k = make(*a, level, b, levelB);
+    k.pos = k.prev = w.player().center();
+    k.cooldown = k.tune.period;  // a whole turn, the parry and the lure too
+    if (workers_.empty()) {
+        workers_.push_back(k);
+        return true;
+    }
+    workers_.front() = k;
+    if (b && b->role == Role::Copieur) {  // the copy follows what it copies now
+        Worker c = make(*b, levelB, a, level);
+        c.pos = workers_[1].pos;
+        c.prev = workers_[1].prev;
+        c.cooldown = c.tune.period;
+        workers_[1] = c;
+    }
+    return true;
+}
+
+void CompanionRoles::reworn(GameWorld&) {
+    if (workers_.empty()) return;
+    const Worker was = workers_.front();
+    const RoleInfo* a = roleOf(was.species);
+    if (!a) return;
+    Worker k = make(*a, was.level, workers_.size() > 1 ? roleOf(workers_[1].species) : nullptr, workers_.size() > 1 ? workers_[1].level : 1);
+    k.pos = was.pos;
+    k.prev = was.prev;
+    k.cooldown = k.tune.period;
+    workers_.front() = k;
 }
 
 void CompanionRoles::did(Worker& k, Vec2 at) {

@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/companions/outremonde_niche.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "sleep": {"row": 0, "count": 10, "fps": 6.0, "loop": true},
+    "call": {"row": 1, "count": 8, "fps": 14.0, "loop": false},
+    "arrive": {"row": 2, "count": 8, "fps": 16.0, "loop": false},
+    "collar": {"row": 3, "count": 10, "fps": 10.0, "loop": false},
+    "worn": {"row": 4, "count": 10, "fps": 5.0, "loop": true},
+    "more": {"row": 5, "count": 10, "fps": 10.0, "loop": false}
+  }
+}

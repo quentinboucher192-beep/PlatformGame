@@ -19,6 +19,7 @@ constexpr int kVersion = 1;
 constexpr size_t kMaxIds = 200000;
 constexpr size_t kMaxId = 64;
 constexpr int kMaxMapCells = 4 << 20;
+constexpr size_t kMaxBalises = 4096;
 
 bool goodId(const std::string& s) { return !s.empty() && s.size() <= kMaxId; }
 
@@ -38,7 +39,15 @@ Layout Layout::of(const LevelData& level) {
     if (!om.is_object()) return l;
     if (const Json rs = jfield(om, "regions"); rs.is_array())
         for (const Json& r : rs)
-            if (r.is_object()) l.regions.push_back({jstr(r, "id"), jstr(r, "name"), Color::fromHex(jstr(r, "color"), Color::white())});
+            if (r.is_object()) {
+                Region reg{jstr(r, "id"), jstr(r, "name"), Color::fromHex(jstr(r, "color"), Color::white())};
+                if (const Json planes = jfield(r, "background"); planes.is_array())
+                    for (const Json& p : planes)
+                        if (p.is_object() && reg.background.size() < kMaxRegionPlanes) reg.background.push_back(ParallaxLayerDef::fromJson(p));
+                if (r.contains("backgroundColor")) reg.backgroundColor = colorFromJson(r["backgroundColor"], level.backgroundColor);
+                if (r.contains("ambientLight")) reg.ambientLight = colorFromJson(r["ambientLight"], level.ambientLight);
+                l.regions.push_back(std::move(reg));
+            }
     if (const Json rs = jfield(om, "rooms"); rs.is_array())
         for (const Json& r : rs) {
             const Json b = jfield(r, "rect");
@@ -169,8 +178,27 @@ Json Save::toJson() const {
         for (const RoleInfo& r : roles()) t.erase(r.species);
         t.update(mine);
         c["treats"] = std::move(t);
+        // The collars' roles (étape 5, the niche), the same way: the kinds this version knows are written again.
+        Json l = jfield(c, "roles");
+        if (!l.is_object()) l = Json::object();
+        for (const RoleInfo& r : roles()) l.erase(r.species);
+        if (const Json worn = jfield(companions.toJson(), "roles"); worn.is_object()) l.update(worn);
+        if (l.empty()) c.erase("roles");
+        else c["roles"] = std::move(l);
+        // … and who wears a collar: the kinds of a later version first, as read, then this version's.
+        Json worn = Json::array();
+        if (const Json was = jfield(c, "colliers"); was.is_array())
+            for (const Json& e : was)
+                if (!e.is_string() || !roleOf(e.get<std::string>())) worn.push_back(e);
+        for (const std::string& id : companions.collars) worn.push_back(id);
+        if (worn.empty()) c.erase("colliers");
+        else c["colliers"] = std::move(worn);
         j["companions"] = std::move(c);
     }
+    // At the first level of the file, not in « objets »: a 2.197 keeps the keys it does not know there, and writes « objets »
+    // again without them. « balises » only once read or counted (its presence says the count of an older save is done).
+    if (balisesLues) j["balises"] = balises;
+    if (!annonces.empty() || j.contains("annonces")) j["annonces"] = annonces;
     if (objets.is_object()) j["objets"] = objetsMoved(objets, repere.x, repere.y);  // in the world's frame
     if (equipes) j["equipped"] = *equipes;
     else j.erase("equipped");  // never chosen (what was read there was no list)
@@ -202,6 +230,17 @@ Save Save::fromJson(const Json& j) {
     if (const Json a = jfield(j, "powers"); a.is_array()) s.powers = ids(a);
     if (const Json a = jfield(j, "equipped"); a.is_array()) s.equipes = ids(a);
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
+    if (const Json a = jfield(j, "balises"); a.is_array()) {
+        // The order is the meaning (the last one she stood at at the end): a name written twice keeps its last place.
+        s.balisesLues = true;
+        for (const Json& v : a) {
+            if (!v.is_string() || !goodId(v.get<std::string>())) continue;
+            std::erase(s.balises, v.get<std::string>());
+            if (s.balises.size() >= kMaxBalises) s.balises.erase(s.balises.begin());  // the last ones are kept, as Partie::noterBalise
+            s.balises.push_back(v.get<std::string>());
+        }
+    }
+    s.annonces = idSet(j, "annonces");
     s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
     s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3
@@ -288,21 +327,58 @@ int Save::visitedOf(const Layout& layout, const std::string& kind) const {
     return n;
 }
 
+namespace {
+
+Fiche::Genre genreDe(const EnemyDefinition& d) {
+    if (!d.isBoss) return Fiche::Genre::Creature;
+    if (d.bossKind == "champion") return Fiche::Genre::Champion;
+    if (d.bossKind == "errant") return Fiche::Genre::Errant;
+    if (d.bossKind == "cache") return Fiche::Genre::Cache;
+    return Fiche::Genre::Gardien;  // « gardien », absent, or a word not known here
+}
+
+/// The creatures of a region as the bestiary files them, from the game's list (by name): each species then its
+/// elder forms, then the bosses by kind, the guardians last. An elder whose species is not a creature of the region
+/// (a file changed by hand) keeps its place by name.
+std::vector<const EnemyDefinition*> rangDe(const std::vector<const EnemyDefinition*>& tous, const std::string& region) {
+    std::vector<const EnemyDefinition*> creatures, out;
+    for (const EnemyDefinition* d : tous)
+        if (d->builtin && d->outremonde == region && !d->isBoss) creatures.push_back(d);
+    auto espece = [&](const EnemyDefinition* e) {
+        return std::any_of(creatures.begin(), creatures.end(), [&](const EnemyDefinition* c) { return c != e && c->elderOf.empty() && c->id == e->elderOf; });
+    };
+    for (const EnemyDefinition* c : creatures) {
+        if (!c->elderOf.empty() && espece(c)) continue;  // after its species, below
+        out.push_back(c);
+        if (c->elderOf.empty())
+            for (const EnemyDefinition* e : creatures)
+                if (e->elderOf == c->id && e != c) out.push_back(e);
+    }
+    for (Fiche::Genre g : {Fiche::Genre::Champion, Fiche::Genre::Errant, Fiche::Genre::Cache, Fiche::Genre::Gardien})
+        for (const EnemyDefinition* d : tous)
+            if (d->builtin && d->outremonde == region && d->isBoss && genreDe(*d) == g) out.push_back(d);
+    return out;
+}
+
+}  // namespace
+
 std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s) {
+    return bestiaire(content.enemies(), construit, s);  // by name, the guardians last already
+}
+
+std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, const LevelData& construit, const Save& s) {
     // A guardian beaten was met: the save of a version before the bestiary only knows it was taken.
     std::set<std::string> battus;
     for (const LevelObject& o : construit.objects)
         if (o.type == "enemy" && o.prop<bool>("boss", false) && s.taken.contains(o.id)) battus.insert(o.propStr("enemy"));
-    const auto tous = content.enemies();  // by name, the guardians last already
     std::vector<Fiche> out;
     // The definitions are walked, never `vues`: an id unknown or of the campaign changes nothing.
     for (const Region& r : Layout::of(construit).regions) {
         if (r.id.empty()) continue;
-        for (const EnemyDefinition* d : tous)
-            if (d->builtin && d->outremonde == r.id) {
-                const bool b = d->isBoss && battus.contains(d->id);
-                out.push_back({d, r, b || s.vues.contains(d->id), b});
-            }
+        for (const EnemyDefinition* d : rangDe(tous, r.id)) {
+            const bool b = d->isBoss && battus.contains(d->id);
+            out.push_back({d, r, b || s.vues.contains(d->id), b, true, genreDe(*d), !d->elderOf.empty()});
+        }
     }
     if (out.empty()) return out;  // not this world (the campaign, the trial of L'Antichambre): no list
     // The whole world: the regions whose creatures are in the game before their rooms — read in the definitions, never a
@@ -326,9 +402,8 @@ std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& co
         for (const auto& [connue, nom] : kNoms)
             if (id == connue) r.name = nom;
         for (const EnemyDefinition* d : tous)
-            if (d->builtin && d->isBoss && d->outremonde == id) r.color = Color::fromHex(d->barColor, Color::white());
-        for (const EnemyDefinition* d : tous)
-            if (d->builtin && d->outremonde == id) out.push_back({d, r, false, false, false});
+            if (d->builtin && d->outremonde == id && genreDe(*d) == Fiche::Genre::Gardien) r.color = Color::fromHex(d->barColor, Color::white());
+        for (const EnemyDefinition* d : rangDe(tous, id)) out.push_back({d, r, false, false, false, genreDe(*d), !d->elderOf.empty()});
     }
     return out;
 }

@@ -204,7 +204,9 @@ public:
             if (!m) continue;
             const Rect r{gx + q.x * cell, gy + (rows - q.y - m->h) * cell, m->w * cell, m->h * cell};
             const bool held = static_cast<int>(i) == tenu_;
-            meubleImage(ui, outremonde::clipDe(q, false, !b->etat.trophees.empty()), m->w, m->h, r, t_ + static_cast<float>(i) * 0.37f, held ? Color{255, 240, 200, 255} : Color::white());
+            for (const outremonde::ImagePiece& im : outremonde::imagesPiece(*b, i, t_, r))
+                if (auto tex = ui.app().resources().texture(im.atelier ? outremonde::kAtelierSheet : outremonde::kMeublesSheet))
+                    ui.r().drawTexture(*tex, &im.src, im.dst, held ? Color{255, 240, 200, 255} : Color::white());
             if (held) ui.r().drawRoundedRect(r, ui.s(4), kOr, std::max(1.0f, ui.s(2.5f)));
         }
         // Where the piece chosen would come to rest from the cell pointed at.
@@ -593,9 +595,143 @@ private:
     int avis_ = 0;
 };
 
+// ------------------------------------------------------------------------------------------------ the workbench
+
+/// « L'établi » (order 21): the recipes, one a row; the one chosen shows what it takes and what she has; a recipe
+/// whose material no region gives yet is shown closed, with where it will come from, and cannot be asked.
+class EtabliScene : public EcranBase {
+public:
+    using EcranBase::EcranBase;
+    void onEnter() override {
+        g_.ui.setFocus("ometabli/r0");
+        if (Base* b = base()) avis_ = b->avisCompte();
+    }
+
+    void render(float /*alpha*/) override {
+        UIContext& ui = g_.ui;
+        ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        Partie* p = partie();
+        Base* b = base();
+        GameWorld* world = game_.world();
+        if (!p || !b || !world || game_.outremondeLeaving() || !b->devant(*world, outremonde::Usage::Etabli)) {
+            close();
+            ui.end();
+            return;
+        }
+        const Catalogue& cat = p->catalogue();
+        const std::vector<outremonde::Recette>& all = outremonde::recettes();
+        const int n = static_cast<int>(all.size());
+        constexpr int kBesoins = 3;  // lines of « what it takes »: two materials and the shards at most
+
+        const float pad = ui.s(28);
+        const float W = std::min(ui.s(860), ui.screenW() - ui.s(40));
+        const float inner = W - 2.0f * pad;
+        const float tfs = 28.0f, dfs = readable(ui, 17.0f), nfs = readable(ui, 20.0f), bfs = readable(ui, 18.0f);
+        const float titleH = lineHeight(ui, FontFace::Title, tfs) + ui.s(6), lineH = lineHeight(ui, FontFace::Body, dfs) + ui.s(8);
+        const float nameH = lineHeight(ui, FontFace::Bold, nfs) + ui.s(6), btnH = ui.s(46), gap = ui.s(10), rg = ui.s(6);
+        const float fixed = pad + titleH + lineH + gap + /*rows*/ gap + nameH + kBesoins * lineH + lineH + gap + btnH + pad;
+        const float rowH = std::floor(std::min(ui.s(52), (ui.screenH() - ui.s(20) - fixed - (n - 1) * rg) / n));
+        if (rowH < std::max(ui.s(16), lineHeight(ui, FontFace::Bold, nfs))) {
+            close();
+            ui.end();
+            return;
+        }
+        const Rect panel = cadre(ui, W, fixed + n * rowH + (n - 1) * rg);
+        ui.pushId("ometabli");
+        const float x0 = panel.x + pad;
+        float y = panel.y + pad;
+        // The title, the purse on its right.
+        const std::string purse = outremonde::nombre(p->etat.bourse);
+        const float pw = ui.text().measure(purse, FontFace::Bold, ui.s(nfs)).x + ui.s(34);
+        outremondeLigne(ui, "L'établi", {x0, y + titleH * 0.5f}, tfs, inner - pw - ui.s(24), kOr, FontFace::Title);
+        outremonde::icone(ui, outremonde::kHudSheet, outremonde::hudCell(outremonde::IconBourse, 0.0f), {x0 + inner - pw, y + titleH * 0.5f - ui.s(13), ui.s(26), ui.s(26)});
+        {
+            i18n::Verbatim number;
+            ui.label(purse, {x0 + inner, y + titleH * 0.5f}, nfs, kCyan, Align::Right, FontFace::Bold, VAlign::Middle);
+        }
+        y += titleH;
+        outremondeLigne(ui, "Choisis ce que tu fabriques avec les matériaux de ton sac.", {x0, y + lineH * 0.5f}, dfs, inner, ui.theme().textDim);
+        y += lineH + gap;
+        // The recipes: the product's icon, its name, where it stands (ready, something missing, closed).
+        choix_ = std::clamp(choix_, 0, n - 1);
+        bool chosenNow = false;
+        const float stateX = x0 + rowH + ui.s(12) + (inner - rowH - ui.s(12)) * 0.55f;
+        for (int i = 0; i < n; ++i) {
+            const outremonde::Recette& r = all[static_cast<size_t>(i)];
+            const Objet* o = cat.objet(r.produit);
+            const Rect row{x0, y + static_cast<float>(i) * (rowH + rg), inner, rowH};
+            const std::string id = "r" + std::to_string(i);
+            const bool pressed = ui.hotspot(id, row) && ouvert();
+            if (ui.focused(id) || pressed) choix_ = i;
+            chosenNow = chosenNow || pressed;
+            const bool here = choix_ == i;
+            ui.r().fillRoundedRect(row, ui.s(10), (here ? Color{30, 44, 78, 255} : Color{16, 22, 44, 255}).withAlphaF(0.9f));
+            if (ui.focused(id)) ui.r().drawRoundedRect(row, ui.s(10), kOr, std::max(1.0f, ui.s(2.5f)));
+            const bool open = b->recetteOuverte(r);
+            const float ic = rowH - ui.s(8);
+            outremondeCase(ui, cat, Pile{r.produit, 1}, {row.x + ui.s(4), row.y + ui.s(4), ic, ic}, false, false, false, t_);
+            const float nameW = stateX - (row.x + rowH + ui.s(12)) - ui.s(12);
+            outremondeLigne(ui, o ? o->name : std::string(r.produit), {row.x + rowH + ui.s(12), row.center().y}, nfs, nameW, open ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
+            const std::string no = b->recetteRefus(i);
+            const char* state = !open ? "Région pas encore ouverte" : no.empty() ? "Prêt à fabriquer" : "Il manque quelque chose";
+            outremondeLigne(ui, state, {stateX, row.center().y}, dfs, row.right() - stateX - ui.s(10), !open ? ui.theme().warm : no.empty() ? ui.theme().success : ui.theme().textDim);
+        }
+        y += n * rowH + (n - 1) * rg + gap;
+        // The recipe chosen: what it takes and what she has; a material no region gives yet says where it will come from.
+        const outremonde::Recette& r = all[static_cast<size_t>(choix_)];
+        const Objet* made = cat.objet(r.produit);
+        outremondeLigne(ui, made ? made->name : std::string(r.produit), {x0, y + nameH * 0.5f}, nfs, inner, ui.theme().text, FontFace::Bold);
+        y += nameH;
+        int lines = 0;
+        for (const auto& [id, count] : r.besoins) {
+            const Objet* m = cat.objet(id);
+            if (!m || lines >= kBesoins) continue;
+            const int has = p->etat.sac.compte(id);
+            if (!m->pret) outremondeLigne(ui, std::format("{} : {} — viendra de : {}", m->name, count, m->where), {x0, y + lineH * 0.5f}, dfs, inner, ui.theme().warm);
+            else outremondeLigne(ui, std::format("{} : {} (tu en as {})", m->name, count, has), {x0, y + lineH * 0.5f}, dfs, inner, has >= count ? ui.theme().success : ui.theme().textDim);
+            y += lineH;
+            ++lines;
+        }
+        if (r.eclats > 0 && lines < kBesoins) {
+            outremondeLigne(ui, std::format("Éclats : {} (tu en as {})", outremonde::nombre(r.eclats), outremonde::nombre(p->etat.bourse)), {x0, y + lineH * 0.5f}, dfs, inner,
+                            p->etat.bourse >= r.eclats ? ui.theme().success : ui.theme().textDim);
+            y += lineH;
+            ++lines;
+        }
+        y += static_cast<float>(kBesoins - lines) * lineH;
+        // The workbench's last answer, else why this one cannot be made now.
+        const std::string no = b->recetteRefus(choix_);
+        if (b->avisCompte() != avis_ && choix_ == dernier_) outremondeLigne(ui, b->avis(), {x0, y + lineH * 0.5f}, dfs, inner, no.empty() || b->avis() != no ? ui.theme().success : ui.theme().warm);
+        else if (!no.empty()) outremondeLigne(ui, no, {x0, y + lineH * 0.5f}, dfs, inner, ui.theme().warm);
+        y += lineH + gap;
+        const float bw = (inner - gap) / 2.0f;
+        const bool make = outremondeBouton(ui, "make", {x0, y, bw, btnH}, "Fabriquer", no.empty(), bfs) && ouvert();
+        const bool shut = outremondeBouton(ui, "close", {x0 + bw + gap, y, bw, btnH}, "Fermer", true, bfs) && ouvert();
+        ui.popId();
+        if (chosenNow && no.empty()) ui.setFocus("ometabli/make");  // a recipe pressed: the keys go to its button
+        if (make && no.empty()) {
+            order(outremonde::fabriquer(choix_));
+            dernier_ = choix_;
+            if (!b->recetteRefus(choix_).empty()) ui.setFocus("ometabli/r" + std::to_string(choix_));  // the button greys: back on its row
+        }
+        if (shut || (ouvert() && ui.backPressed())) {
+            g_.uiSound("ui_back", 0.6f);
+            close();
+        }
+        ui.end();
+    }
+
+private:
+    int choix_ = 0;
+    int dernier_ = -1;  // the recipe last asked: the workbench's answer is shown under it only
+    int avis_ = 0;
+};
+
 }  // namespace
 
-bool outremondeBaseEvenement(const std::string& trigger) { return trigger == outremonde::kBaseAmenager || trigger == outremonde::kBaseCoffre; }
+bool outremondeBaseEvenement(const std::string& trigger) {
+    return trigger == outremonde::kBaseAmenager || trigger == outremonde::kBaseCoffre || trigger == outremonde::kBaseEtabli;
+}
 
 bool outremondeVenteOuverte(GameScene& game, int boutique) {
     outremonde::Partie* p = game.outremondePartie();
@@ -606,6 +742,7 @@ std::unique_ptr<Scene> makeOutremondeVente(GameServices& g, GameScene& game) { r
 
 std::unique_ptr<Scene> makeOutremondeBase(GameServices& g, GameScene& game, const std::string& trigger) {
     if (trigger == outremonde::kBaseCoffre) return std::make_unique<CoffreScene>(g, game);
+    if (trigger == outremonde::kBaseEtabli) return std::make_unique<EtabliScene>(g, game);
     return std::make_unique<AmenagerScene>(g, game);
 }
 

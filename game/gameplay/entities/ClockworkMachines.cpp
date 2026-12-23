@@ -519,12 +519,10 @@ void PressurePlateEntity::fixedUpdate(GameWorld& w, float dt) {
         }
     }
     // 2.176: a push block left on it holds it down too (2.180: a carry crate set down on it as well).
-    for (const auto& e : w.entities()) {
+    for (const LevelEntity* e : w.weights()) {  // kept with the entities (GameWorld::weights), in their order
         if (down) break;
-        if (dynamic_cast<const PushBlockEntity*>(e.get()) || dynamic_cast<const CarryBlockEntity*>(e.get())) {
-            const Rect& r = e->box;
-            down = r.right() > box.x + 2.0f && r.x < box.right() - 2.0f && r.bottom() >= box.y - 2.0f && r.bottom() <= box.bottom() + 2.0f;
-        }
+        const Rect& r = e->box;
+        down = r.right() > box.x + 2.0f && r.x < box.right() - 2.0f && r.bottom() >= box.y - 2.0f && r.bottom() <= box.bottom() + 2.0f;
     }
     if (!started_) {
         started_ = true;

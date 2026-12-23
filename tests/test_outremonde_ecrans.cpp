@@ -305,6 +305,7 @@ TEST_CASE("outremonde écrans: 99 lives and a bag of 48 slots — the HUD and th
                     if (free != p.etat.sac.cases.end()) *free = outremonde::Pile{id, 1 + k};
                 }
             p.etat.rapide = "bombe";
+            p.etat.boussole = outremonde::kBoussolePas;  // a Boussole des secrets at work: one group more in the HUD, at its widest (« 10:00 »)
             p.bonusCases(0);  // the lent slots taken back, full: six slots « en trop »
             v.app.runFrames(3);
             CHECK(p.etat.sac.taille() > p.etat.sac.accueil());
@@ -337,6 +338,7 @@ TEST_CASE("outremonde écrans: 99 lives and a bag of 48 slots — the HUD and th
             v.app.runFrames(1);
             const Texts hud = texts;
             CHECK(std::any_of(hud.begin(), hud.end(), [](const auto& t) { return t.first.find("99") != std::string::npos; }));
+            CHECK(std::any_of(hud.begin(), hud.end(), [](const auto& t) { return t.first == "10:00" || t.first == "9:59"; }));  // the compass, what it has left
             CHECK(faults(hud, "HUD") == 0);
             // The « Sac » tab: what the pause writes (the game under it is told first, the same texts at the same places).
             v.app.pushScene(std::make_unique<PauseScene>(*v.g, *v.game));
@@ -580,7 +582,7 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — one column, two,
             p.etat.bourse = outremonde::kBourseMax;
             const outremonde::Boutique& shop = p.catalogue().boutiques()[0];
             Fill fill(const_cast<std::vector<std::string>&>(shop.articles));
-            CHECK(shop.articles.size() >= 11);
+            CHECK(shop.articles.size() >= 9);
             auto soldOf = [&] {
                 int n = 0;
                 for (const std::string& a : shop.articles)
@@ -588,7 +590,7 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — one column, two,
                 return n;
             };
             const int natural = soldOf();
-            CHECK(natural >= 9);
+            CHECK(natural >= 8);
             for (size_t k = 0; c.wares > 0 && soldOf() < c.wares && k < 200; ++k) {
                 const std::string again = fill.kept[k % fill.kept.size()];
                 if (const outremonde::Objet* o = p.catalogue().objet(again); o && o->pret && o->prix > 0) fill.articles.push_back(again);
@@ -888,4 +890,55 @@ TEST_CASE("outremonde écrans: a real press at a real chest — its key opens th
     // Open for good: a press there opens nothing again.
     interact();
     CHECK(v.app.topScene() == v.game);
+}
+
+TEST_CASE("outremonde écrans: Lumen says where the maps and the balises are sold now — one line of her shop, measured, until each shop was opened") {
+    for (const char* lang : {"fr", "en"}) {
+        Visite v(960, 540);
+        CHECK(v.game && v.game->world() && v.game->outremondePartie());
+        if (!v.game || !v.game->outremondePartie()) return;
+        v.g->settings.language = lang;
+        v.g->applySettings();
+        outremonde::Partie& p = *v.game->outremondePartie();
+        const outremonde::Catalogue& cat = p.catalogue();
+        const int lumen = cat.rangBoutique("epicerie");
+        CHECK(lumen >= 0);
+        const outremonde::Boutique& shop = cat.boutiques()[static_cast<size_t>(lumen)];
+        CHECK(shop.renvois.size() == 2);
+        UIContext& ui = v.g->ui;
+        const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
+        for (size_t step = 0; step <= shop.renvois.size(); ++step) {
+            if (step > 0) p.entrer(*v.game->world(), cat.rangBoutique(shop.renvois[step - 1].first));
+            std::vector<std::pair<std::string, Rect>> texts;
+            v.app.pushScene(makeOutremondeBoutique(*v.g, *v.game, lumen));
+            v.app.runFrames(8);
+            v.app.text().setListener([&](std::string_view s, const Rect& box, const Rect&) { texts.emplace_back(std::string(s), box); });
+            v.app.runFrames(1);
+            v.app.text().setListener(nullptr);
+            // The shop's own texts: from its purse on (the world under it writes its HUD first).
+            const std::string purse = i18n::tr(outremonde::nombre(p.etat.bourse));
+            size_t first = texts.size();
+            for (size_t i = 0; i < texts.size(); ++i)
+                if (texts[i].first == purse) first = i;
+            CHECK(first < texts.size());
+            if (first >= texts.size()) return;
+            const std::vector<std::pair<std::string, Rect>> mine(texts.begin() + static_cast<std::ptrdiff_t>(first), texts.end());
+            for (size_t k = 0; k < shop.renvois.size(); ++k) {
+                const std::string said = i18n::tr(shop.renvois[k].second);
+                const auto it = std::find_if(mine.begin(), mine.end(), [&](const auto& t) { return t.first == said; });
+                if ((it != mine.end()) != (k == step)) std::printf("  renvoi %zu à l'étape %zu (%s)\n", k, step, lang);
+                CHECK((it != mine.end()) == (k == step));  // whole (not shortened), the first shop not opened yet only
+                if (it == mine.end()) continue;
+                const Rect& a = it->second;
+                CHECK(a.x >= 0.0f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f);
+                for (const auto& t : mine)
+                    if (&t != &*it) CHECK(!a.expanded(-1.0f).intersects(t.second.expanded(-1.0f)));
+            }
+            if (std::string(lang) == "en")
+                for (const auto& t : mine) CHECK(t.first.find("Va voir") == std::string::npos && t.first.find("étals") == std::string::npos);  // said in English
+            v.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+            v.app.runFrames(3);
+            CHECK(v.app.topScene() == v.game);
+        }
+    }
 }

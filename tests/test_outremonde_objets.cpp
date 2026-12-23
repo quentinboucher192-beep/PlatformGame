@@ -21,6 +21,7 @@
 #include "game/gameplay/Entity.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
+#include "game/outremonde/Base.h"
 #include "game/outremonde/Commande.h"
 #include "ui/screens/OutremondeHud.h"
 #include "game/outremonde/Objets.h"
@@ -156,7 +157,7 @@ TEST_CASE("outremonde objets: the catalogue — the 54 objects, their icons, wha
     const outremonde::Boutique* ep = cat.boutique("epicerie");
     CHECK(ep != nullptr);
     if (ep) {
-        CHECK(ep->articles == std::vector<std::string>({"fiole", "gfiole", "etoile", "corde", "bombe", "fgivre", "retour", "carte", "balise", "poche", "friandise"}));
+        CHECK(ep->articles == std::vector<std::string>({"fiole", "gfiole", "etoile", "corde", "bombe", "fgivre", "retour", "poche", "friandise"}));
         int sold = 0;
         for (const std::string& a : ep->articles) {
             const Objet* o = cat.objet(a);
@@ -1086,7 +1087,7 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
             if (room >= 0) CHECK(lay.rooms[static_cast<size_t>(room)].id == "seuil");
         }
     }
-    CHECK(shops == 2);  // the Épicerie, and the Brocante of étape 4 (tests/test_outremonde_base.cpp)
+    CHECK(shops == 4);  // the Épicerie, the Brocante of étape 4 (tests/test_outremonde_base.cpp), the Cartographe, the Forge d'Ardoise
     // No enemy is born on a chest, an object or the shop.
     for (const LevelObject& e : level.objects) {
         if (e.type != "enemy") continue;
@@ -1108,8 +1109,16 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
     for (const outremonde::Boutique& b : cat.boutiques())
         for (const std::string& a : b.articles)
             if (const Objet* o = cat.objet(a); o && o->pret) sold.insert(a);
+    // (étape 4: what the workbench makes of materials that are themselves to be had)
+    std::set<std::string> made;
+    for (const outremonde::Recette& r : outremonde::recettes()) {
+        bool open = true;
+        for (const auto& [id, n] : r.besoins) open = open && cat.objet(id) && cat.objet(id)->pret && (found.contains(id) || sold.contains(id));
+        if (open && sold.contains("etabli")) made.insert(r.produit);
+    }
     for (const Objet& o : cat.objets()) {
-        const bool source = found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep" || o.id == "statue" || o.id == "plan";  // (étape 4: a guardian beaten gives them)
+        const bool source = made.contains(o.id) || found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep" || o.id == "statue" || o.id == "plan" ||  // (étape 4: a guardian beaten gives them)
+                            o.revente > 0;  // the treasures: in the chests of the rooms to come (tables of tools/levelgen/outremonde_om_objets.py), none delivered yet
         if (o.pret && !source) std::printf("  %s marche mais ne se trouve nulle part\n", o.id.c_str());
         CHECK((!o.pret || source));
     }
@@ -1250,30 +1259,40 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
         p.etat.capacite = outremonde::kSacCases;
         p.etat.bourse = 100000;
     }
-    // The map: sold while a region is left to read it in, counting the maps carried.
+    // The map, at the Cartographe's: sold while a region is left to read it in, counting the maps carried.
     {
-        const int carte = static_cast<int>(std::find(ep.articles.begin(), ep.articles.end(), "carte") - ep.articles.begin());
+        const int owl = cat.rangBoutique("cartographe");
+        const LevelObject* stall = firstOf(level, outremonde::kMarchand, "boutique", "cartographe");
+        CHECK(owl > 0);
+        CHECK(stall != nullptr);
+        if (owl < 0 || !stall) return;
+        const outremonde::Boutique& maps = cat.boutiques()[static_cast<size_t>(owl)];
+        const int carte = static_cast<int>(std::find(maps.articles.begin(), maps.articles.end(), "carte") - maps.articles.begin());
+        v.order(Commande::acheter(owl, carte));  // at Lumen's stall, not his: refused
+        CHECK(p.etat.sac.compte("carte") == 0);
+        v.settle(feet(*stall));
         p.etat.sac = Conteneur(outremonde::kSacCases);
         p.etat.cartes.clear();
         for (const outremonde::Region& r : outremonde::Layout::of(v.w->level()).regions)
             if (r.id != "racines") p.etat.cartes.push_back(r.id);  // the Seuil's too: it has nothing to show, it does not count
         p.etat.bourse = 1000;
-        v.order(Commande::acheter(0, carte));
+        v.order(Commande::acheter(owl, carte));
         CHECK(p.etat.sac.compte("carte") == 1);
         CHECK(p.etat.bourse == 800);
-        v.order(Commande::acheter(0, carte));  // the one she carries is for the last region
+        v.order(Commande::acheter(owl, carte));  // the one she carries is for the last region
         CHECK(p.avis() == "Tu as déjà la carte de chaque région à découvrir.");
         CHECK(p.etat.sac.compte("carte") == 1);
         CHECK(p.etat.bourse == 800);
         p.etat.sac = Conteneur(outremonde::kSacCases);
         p.etat.cartes.push_back("racines");
         const int notices = p.avisCompte();
-        v.order(Commande::acheter(0, carte));  // every region read
+        v.order(Commande::acheter(owl, carte));  // every region read
         CHECK(p.avisCompte() == notices + 1);
         CHECK(p.avis() == "Tu as déjà la carte de chaque région à découvrir.");
         CHECK(p.etat.sac.videEntier());
         CHECK(p.etat.bourse == 800);
         p.etat.bourse = 100000;
+        v.settle(feet(*shop));  // back at Lumen's
     }
     // A full bag refuses the purchase and keeps the shards.
     p.etat.sac = Conteneur(outremonde::kSacCases);
@@ -1361,4 +1380,254 @@ TEST_CASE("outremonde objets: lives, purse and bag are kept from a visit to the 
     }
     app.shutdown();
     std::filesystem::remove(Save::file(), ec);
+}
+
+TEST_CASE("outremonde objets: the four shops of the Seuil — the Cartographe sells the maps, the Forge d'Ardoise the balises; Lumen says where until each was opened") {
+    const Catalogue& cat = Catalogue::jeu();
+    const outremonde::Boutique *lumen = cat.boutique("epicerie"), *maps = cat.boutique("cartographe"), *forge = cat.boutique("ardoise");
+    CHECK(lumen && maps && forge && cat.boutique("brocante"));
+    if (!lumen || !maps || !forge) return;
+    // The shops delivered keep their place in the list (an order « Acheter » names a shop by it): the new ones come after.
+    CHECK(cat.rangBoutique("epicerie") == 0);
+    CHECK(cat.rangBoutique("brocante") == 1);
+    auto sells = [&](const outremonde::Boutique& b, const char* id) {
+        const Objet* o = cat.objet(id);
+        return o && o->pret && o->prix > 0 && std::find(b.articles.begin(), b.articles.end(), id) != b.articles.end();
+    };
+    CHECK(sells(*maps, "carte"));
+    CHECK(sells(*forge, "balise"));
+    CHECK(!sells(*lumen, "carte"));
+    CHECK(!sells(*lumen, "balise"));
+    for (const outremonde::Boutique* b : {maps, forge}) {
+        CHECK(!b->name.empty());
+        CHECK(!b->description.empty());  // its greeting, under its name
+    }
+    // What a keeper says of another shop names a shop there is.
+    CHECK(lumen->renvois.size() == 2);
+    for (const outremonde::Boutique& b : cat.boutiques())
+        for (const auto& [shop, text] : b.renvois) {
+            CHECK(cat.boutique(shop) != nullptr);
+            CHECK(!text.empty());
+            CHECK(text.size() <= 90);  // one line of the shop's notice
+        }
+    // In the world: each shop that sells something has its keeper at the Seuil, on the ground, none over another.
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const outremonde::Layout layout = outremonde::Layout::of(level);
+    std::vector<Rect> stalls;
+    for (const outremonde::Boutique& b : cat.boutiques()) {
+        const LevelObject* keeper = firstOf(level, outremonde::kMarchand, "boutique", b.id.c_str());
+        if (!keeper) std::printf("  pas de marchand pour %s\n", b.id.c_str());
+        CHECK(keeper != nullptr);
+        if (!keeper) continue;
+        const int room = layout.roomAt(keeper->rect.center());
+        CHECK(room >= 0);
+        if (room >= 0) CHECK(layout.rooms[static_cast<size_t>(room)].id == "seuil");
+        for (const Rect& other : stalls) CHECK(!other.intersects(keeper->rect));
+        stalls.push_back(keeper->rect);
+    }
+    CHECK(stalls.size() == cat.boutiques().size());
+
+    // Lumen sends her to the Cartographe until she opened his shop, then to the Forge, then says nothing more; the
+    // other keepers send her nowhere.
+    Visite v;
+    Partie& p = *v.p;
+    const int iLumen = cat.rangBoutique("epicerie"), iMaps = cat.rangBoutique("cartographe"), iForge = cat.rangBoutique("ardoise");
+    CHECK(p.renvoi(iLumen) == lumen->renvois[0].second);
+    CHECK(lumen->renvois[0].first == "cartographe");
+    CHECK(p.renvoi(iMaps).empty());
+    CHECK(p.renvoi(-1).empty());
+    CHECK(p.renvoi(99).empty());
+    // A real press at Lumen's stall opens hers, not the others'.
+    const LevelObject* stall = firstOf(level, outremonde::kMarchand, "boutique", "epicerie");
+    CHECK(stall != nullptr);
+    if (!stall) return;
+    std::string opened;
+    v.w->eventObserver = [&](const std::string& src, const std::string& trig) {
+        if (trig == outremonde::kOuvrirBoutique) opened = src;
+    };
+    v.settle(feet(*stall));
+    v.step(1, Visite::press(Action::Interact));
+    CHECK(opened == stall->id);
+    CHECK(p.etat.boutiques == std::vector<std::string>{"epicerie"});
+    CHECK(p.renvoi(iLumen) == lumen->renvois[0].second);
+    // At the Cartographe's: a map is bought there, and Lumen names the Forge now.
+    const LevelObject* owl = firstOf(level, outremonde::kMarchand, "boutique", "cartographe");
+    CHECK(owl != nullptr);
+    if (!owl) return;
+    v.settle(feet(*owl));
+    v.step(1, Visite::press(Action::Interact));
+    CHECK(opened == owl->id);
+    CHECK(p.renvoi(iLumen) == lumen->renvois[1].second);
+    p.etat.bourse = 5000;
+    const int carte = static_cast<int>(std::find(maps->articles.begin(), maps->articles.end(), "carte") - maps->articles.begin());
+    v.order(Commande::acheter(iMaps, carte));
+    CHECK(p.etat.sac.compte("carte") == 1);
+    v.order(Commande::acheter(iForge, 0));  // not at that stall: refused
+    CHECK(p.etat.sac.compte("balise") == 0);
+    p.entrer(*v.w, iForge);
+    CHECK(p.renvoi(iLumen).empty());
+    p.entrer(*v.w, iForge);  // twice: named once
+    CHECK(p.etat.boutiques.size() == 3);
+    p.entrer(*v.w, -1);
+    p.entrer(*v.w, 99);
+    CHECK(p.etat.boutiques.size() == 3);
+
+    // Kept by the save; a hostile key gives what can be read of it.
+    const outremonde::Etat back = outremonde::Etat::fromJson(p.etat.toJson(), 0);
+    CHECK(back.boutiques == p.etat.boutiques);
+    Json bad = p.etat.toJson();
+    bad["boutiques"] = Json::array();
+    for (int i = 0; i < 40; ++i) bad["boutiques"].push_back("b" + std::to_string(i % 30));
+    bad["boutiques"].push_back(12);
+    bad["boutiques"].push_back(std::string(200, 'x'));
+    const outremonde::Etat read = outremonde::Etat::fromJson(bad, 0);
+    CHECK(read.boutiques.size() == outremonde::kBoutiquesMax);
+    CHECK(std::set<std::string>(read.boutiques.begin(), read.boutiques.end()).size() == read.boutiques.size());
+    bad["boutiques"] = "epicerie";
+    CHECK(outremonde::Etat::fromJson(bad, 0).boutiques.empty());
+    // A save from before (no key): no shop opened, Lumen says where the maps went.
+    Json old = p.etat.toJson();
+    old.erase("boutiques");
+    Visite again;
+    again.p->etat = outremonde::Etat::fromJson(old, 0);
+    CHECK(again.p->renvoi(iLumen) == lumen->renvois[0].second);
+}
+
+TEST_CASE("outremonde objets: the treasures to sell — the three work, are worth their price, and wait in the chests of the rooms to come") {
+    const Catalogue& cat = Catalogue::jeu();
+    int n = 0;
+    for (const Objet& o : cat.objets()) {
+        if (o.revente <= 0) continue;
+        ++n;
+        CHECK(o.pret);
+        CHECK(o.pile > 0);
+        CHECK(o.prix == 0);  // never sold by a shop: found only
+        CHECK(o.description.find(std::to_string(o.revente)) != std::string::npos);  // its card says what it is worth
+        for (const outremonde::Boutique& b : cat.boutiques()) CHECK(std::find(b.articles.begin(), b.articles.end(), o.id) == b.articles.end());
+    }
+    CHECK(n == 3);
+    // They get into the bag like any object, pile by pile.
+    Visite v;
+    CHECK(v.p->donner(*v.w, "statuette", 2) == 0);
+    CHECK(v.p->donner(*v.w, "gemme", 1) == 0);
+    CHECK(v.p->donner(*v.w, "piece", 3) == 0);
+    CHECK(v.p->etat.sac.compte("statuette") == 2);
+    CHECK(v.p->etat.sac.compte("piece") == 3);
+}
+
+TEST_CASE("outremonde objets: a Boussole des secrets — ten minutes of the world, it stirs near a hidden room never entered, kept in the bag where none is left") {
+    const LevelData& level = world();
+    if (level.objects.empty()) return;
+    const Catalogue& cat = Catalogue::jeu();
+    const Objet* compass = cat.objet("boussole");
+    CHECK(compass && compass->pret && compass->usage == "boussole" && compass->prix > 0);
+    const outremonde::Boutique* maps = cat.boutique("cartographe");
+    CHECK(maps && std::find(maps->articles.begin(), maps->articles.end(), "boussole") != maps->articles.end());
+    CHECK(outremonde::kBoussolePas == 10 * 60 * kSimHz);
+    const outremonde::Layout layout = outremonde::Layout::of(level);
+    // A hidden room, and somewhere to stand in its region (something lying on a floor of another of its rooms).
+    const outremonde::Room* hidden = nullptr;
+    const LevelObject* stand = nullptr;
+    std::set<std::string> allHidden;
+    for (const outremonde::Room& r : layout.rooms)
+        if (r.kind == "cachee") allHidden.insert(r.id);
+    CHECK(allHidden.size() >= 2);
+    for (const outremonde::Room& r : layout.rooms) {
+        if (r.kind != "cachee" || stand) continue;
+        for (const LevelObject& o : level.objects) {
+            if (o.type != outremonde::kCoffre && o.type != outremonde::kObjet && o.type != "checkpoint") continue;
+            const int room = layout.roomAt(o.rect.center());
+            if (room < 0 || layout.rooms[static_cast<size_t>(room)].region != r.region || layout.rooms[static_cast<size_t>(room)].kind == "cachee") continue;
+            hidden = &r;
+            stand = &o;
+            break;
+        }
+    }
+    CHECK(hidden && stand);
+    if (!hidden || !stand) return;
+    auto said = [](const Visite& v, const std::string& text) {
+        return std::any_of(v.w->messages().begin(), v.w->messages().end(), [&](const WorldMessage& m) { return m.text == text; });
+    };
+    {
+        Visite v;
+        Partie& p = *v.p;
+        std::set<std::string> visited;
+        p.visitees = &visited;
+        CHECK(p.boussoleSignal(*v.w) == 0.0f);  // none at work
+        CHECK(p.donner(*v.w, "boussole", 2) == 0);
+        v.settle(feet(*stand));
+        const int slot = static_cast<int>(std::find_if(p.etat.sac.cases.begin(), p.etat.sac.cases.end(), [](const Pile& c) { return c.id == "boussole"; }) - p.etat.sac.cases.begin());
+        v.order(Commande::utiliser(outremonde::kSac, slot));
+        CHECK(p.etat.sac.compte("boussole") == 1);
+        CHECK(p.etat.boussole == outremonde::kBoussolePas);  // an order of the pause simulates nothing: it costs no time
+        v.order(Commande::utiliser(outremonde::kSac, slot));  // one at a time
+        CHECK(said(v, "La boussole des secrets vibre déjà."));
+        CHECK(p.etat.sac.compte("boussole") == 1);
+        // It runs down with the steps of the world.
+        v.step(kSimHz);
+        CHECK(p.etat.boussole == outremonde::kBoussolePas - kSimHz);
+        // The signal: full at the hidden room's wall, weaker farther, none out of reach, none once the room was entered.
+        const Vec2 wall{hidden->rect.x - 8.0f, hidden->rect.center().y};
+        v.w->startAt(wall);
+        const float close = p.boussoleSignal(*v.w);
+        CHECK(close > 0.9f);
+        v.w->startAt(wall - Vec2{outremonde::kBoussolePortee * 0.5f, 0.0f});
+        const float mid = p.boussoleSignal(*v.w);
+        // (another hidden room may be nearer there: never weaker than this one's half)
+        CHECK(mid >= 0.4f);
+        CHECK(mid < close);
+        visited = allHidden;
+        CHECK(p.boussoleSignal(*v.w) == 0.0f);
+        visited.clear();
+        visited.insert(hidden->id);
+        v.w->startAt(wall);
+        CHECK(p.boussoleSignal(*v.w) < close);
+        visited.clear();
+        v.w->startAt({hidden->rect.center().x, hidden->rect.center().y});  // inside it: found
+        {
+            std::set<std::string> others = allHidden;
+            others.erase(hidden->id);
+            visited = others;
+            CHECK(p.boussoleSignal(*v.w) == 0.0f);
+            visited.clear();
+        }
+        // Its last steps: it says it stopped, and stirs no more.
+        v.settle(feet(*stand));
+        p.etat.boussole = 2;
+        v.step(1);
+        CHECK(p.etat.boussole == 1);
+        CHECK(!said(v, "La boussole des secrets s'est arrêtée."));
+        v.step(1);
+        CHECK(p.etat.boussole == 0);
+        CHECK(said(v, "La boussole des secrets s'est arrêtée."));
+        CHECK(p.boussoleSignal(*v.w) == 0.0f);
+        v.step(5);
+        CHECK(p.etat.boussole == 0);
+        // No hidden room left to find in this region: refused, kept in the bag.
+        for (const outremonde::Room& r : layout.rooms)
+            if (r.kind == "cachee" && r.region == hidden->region) visited.insert(r.id);
+        v.order(Commande::utiliser(outremonde::kSac, slot));
+        CHECK(said(v, "Aucune salle cachée à trouver dans cette région : la boussole reste dans le sac."));
+        CHECK(p.etat.sac.compte("boussole") == 1);
+        CHECK(p.etat.boussole == 0);
+        // Without a scene to say which rooms were entered, none was.
+        p.visitees = nullptr;
+        v.order(Commande::utiliser(outremonde::kSac, slot));
+        CHECK(p.etat.sac.compte("boussole") == 0);
+        CHECK(p.etat.boussole == outremonde::kBoussolePas);
+    }
+    // Kept by the save, in steps; a hostile value is bounded.
+    outremonde::Etat e;
+    e.boussole = 4321;
+    CHECK(outremonde::Etat::fromJson(e.toJson(), 0).boussole == 4321);
+    Json j = e.toJson();
+    j["boussole"] = -5;
+    CHECK(outremonde::Etat::fromJson(j, 0).boussole == 0);
+    j["boussole"] = 99999999999.0;
+    CHECK(outremonde::Etat::fromJson(j, 0).boussole <= outremonde::kBoussolePas);
+    j["boussole"] = "tout le temps";
+    CHECK(outremonde::Etat::fromJson(j, 0).boussole == 0);
+    j.erase("boussole");
+    CHECK(outremonde::Etat::fromJson(j, 0).boussole == 0);
 }

@@ -83,6 +83,29 @@ la région entière écrite dans la page, pour la recherche du navigateur). `?vo
 `?salle=<id>` une salle de « Tout afficher ». `/carte` : la carte (ci-dessous). Code : `server/site/outremonde.js` (affichage) et
 `server/site/outremonde-data.js` (adresses, recherche — sans DOM, testé).
 
+## Les fiches et « Où tout débloquer »
+
+Chaque chose a sa page d'encyclopédie, à son adresse : `#/wiki/outremonde/fiche/<type>/<id>`, `<type>` parmi
+`creature` (gardiens compris), `objet`, `boutique`, `pouvoir`, `forme`, `region`, `salle`. Une page a un titre, un
+encadré de faits sur le côté avec l'image de la chose, un sommaire, des sections avec tableaux, des liens vers tout ce
+qu'elle nomme et, en pied, la boîte de toutes les pages de la même sorte (`omNavbox()` : créatures par région, objets
+par catégorie, salles de la même région). L'habillage est celui du site ; rien n'est repris d'un autre site.
+`omHref()` mène désormais à la fiche (une armure ou un compagnon : à sa ligne de la page des formes) ; les listes
+(`?voir=`), « Tout afficher » (`?salle=`) et la carte gardent leurs adresses.
+
+Une fiche n'écrit que ce que le catalogue contient ; une section sans rien à dire n'est pas écrite ; une région pas
+encore ouverte a sa fiche (son bestiaire est dans le jeu) et dit qu'elle n'a pas de salle ; un objet `pret: false`
+n'a pas de fiche.
+
+`#/wiki/outremonde/debloquer` — « Où tout débloquer » — liste les formes jouables, les pouvoirs, les cœurs de cristal,
+les salles où seule une forme entre et les objets, chacun avec **chaque** façon dont le monde le donne (`omUnlocks()`,
+calculé du catalogue : gardien vaincu et son antre, tablette et sa salle, boutique et prix, coffre et sa salle, posé
+dans une salle) ; ce que le monde ne donne nulle part est dit « nulle part dans le monde pour l'instant ».
+
+Images des fiches : `server/site/outremonde-fiches-art.js`, seconde planche écrite par le même
+`tools/site/outremonde_art.py` (toutes les créatures, tous les objets en jeu, les pouvoirs, les formes jouables, les
+boutiques ; liste : `index.art.fiches`), chargée par les fiches seulement.
+
 ## La carte
 
 `#/wiki/outremonde/carte` montre le monde **sous sa vraie forme**, pas un schéma : le sol est redessiné avec les
@@ -127,6 +150,7 @@ le pointeur, choix des tuiles — sans DOM, testé), `pageMap()` de `outremonde.
 | Carte de la région « Racines suspendues » (257 blocs de sol, 765 branches, 1 466 décors, 595 choses) | 102 Ko | 18 Ko |
 | Planche d'images de la carte (`outremonde-art.js`, 48 images) | 85 Ko | 63 Ko |
 | Code de la carte (`outremonde-carte.js`) | 29 Ko | 9 Ko |
+| Planche d'images des fiches (`outremonde-fiches-art.js`, 72 images) | 147 Ko | 110 Ko |
 | Paquet du Worker entier (`wrangler deploy --dry-run`) | 4 026 Kio | 1 176 Kio |
 
 L'index ne grandit pas avec le nombre de salles (seulement les listes « où » des créatures et des objets) ; une salle
@@ -154,6 +178,11 @@ décor (avec sa matière, son style, son image, son sens) et chaque chose du fic
 fois, à sa place, avec ce que le monde en dit (butin, étal, pouvoir, texte) ; la salle de chaque chose est celle du
 catalogue ; la planche a une image pour tout ce que le monde demande ; `omHash2` donne les nombres du jeu et
 `omTiles` ses tuiles ; la vue, le zoom et le pointeur se comportent comme dit.
+
+`server/test/wikiOutremondeFiches.test.ts` : une fiche, à son adresse, pour chaque créature, objet en jeu, boutique,
+pouvoir, forme, région et salle (et aucune pour un objet pas encore en jeu) ; la boîte de pied contient chaque page de
+la sorte, une fois ; « Où tout débloquer » est recompté depuis le fichier du monde (tablettes, antres, butins, étals
+et prix, objets posés, cœurs, salles à forme) ; une image pour chaque fiche qui en montre une.
 
 `tests/test_outremonde_registre.cpp` (suite du jeu) échoue quand `outremondeRegistre.json` ne correspond plus aux
 tables du jeu.

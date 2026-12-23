@@ -26,6 +26,7 @@
 #include "game/levels/DecorAtlas.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/levels/TerrainRenderer.h"
+#include "game/outremonde/Outremonde.h"
 #include "game/raid/RaidCatalog.h"
 #include "packaging/Package.h"
 
@@ -464,6 +465,8 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
         add(level->bossMusic);
         add(level->ambience);
         for (const auto& l : level->background) add(l.texture);
+        for (const auto& reg : outremonde::Layout::of(*level).regions)  // L'Outremonde: a region's own backdrop
+            for (const auto& l : reg.background) add(l.texture);
         for (const auto& pw : level->startPowers) power(pw);
         std::map<std::string, int> placed;  // enemy id → placements
         for (const LevelObject& o : level->objects) {
@@ -785,6 +788,8 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
         }
         if (under("backgrounds/")) {
             const size_t slash = p.find('/', 12);
+            // L'Outremonde's regions (backgrounds/outremonde_<region>/): one folder for them all.
+            if (p.compare(12, 11, "outremonde_") == 0) return {{"scenery", "Décors et tuiles", 4}, {"scenery/outremonde", "L'Outremonde", 901}};
             return {{"scenery", "Décors et tuiles", 4}, planetSeg("scenery", slash == std::string::npos ? std::string() : p.substr(12, slash - 12))};
         }
         if (under("textures/tiles/")) return {{"scenery", "Décors et tuiles", 4}, {"scenery/tiles", "Tuiles et matériaux", 2000}};
