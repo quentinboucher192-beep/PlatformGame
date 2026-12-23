@@ -43718,6 +43718,7 @@
    "fr": "fermé",
    "where": [
     "ui/screens/HorlogerDome.cpp",
+    "ui/screens/OutremondeCarte.cpp",
     "ui/screens/RaidGameScene.cpp"
    ]
   },
@@ -128773,6 +128774,13 @@
   },
   {
    "fr": "Voyager : bats un gardien",
+   "where": [
+    "ui/screens/GameScene.cpp",
+    "ui/screens/OutremondeCarte.cpp"
+   ]
+  },
+  {
+   "fr": "Voyager : fermé pendant cette visite",
    "where": [
     "ui/screens/GameScene.cpp",
     "ui/screens/OutremondeCarte.cpp"

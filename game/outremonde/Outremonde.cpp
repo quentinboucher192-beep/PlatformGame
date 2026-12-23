@@ -213,7 +213,8 @@ Save Save::fromJson(const Json& j) {
         for (const Json& v : a) {
             if (!v.is_string() || !goodId(v.get<std::string>())) continue;
             std::erase(s.balises, v.get<std::string>());
-            if (s.balises.size() < kMaxBalises) s.balises.push_back(v.get<std::string>());
+            if (s.balises.size() >= kMaxBalises) s.balises.erase(s.balises.begin());  // the last ones are kept, as Partie::noterBalise
+            s.balises.push_back(v.get<std::string>());
         }
     }
     s.annonces = idSet(j, "annonces");

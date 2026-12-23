@@ -199,6 +199,7 @@ public:
     bool touchee(int rang) const;
     const std::string& regionSeuil() const { return regionSeuil_; }
     bool voyageGagne() const;                             // a den beaten, anywhere
+    bool voyageFerme() const;                             // nothing is written during this visit: every travel is refused
     bool regionAntre(const std::string& region) const;    // this region has a den
     bool regionOuverte(const std::string& region) const;  // a den beaten here; the Seuil's region: voyageGagne()
     bool derniereDeSaRegion(int rang) const;              // no name of the same region after it in `balises`

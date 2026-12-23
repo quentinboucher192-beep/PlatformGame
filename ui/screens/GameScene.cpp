@@ -3239,6 +3239,7 @@ void GameScene::outremondeCarteNews() {
 }
 
 std::string GameScene::outremondeCarteLigne() const {
+    if (omPartie_ && omPartie_->voyageFerme()) return "Voyager : fermé pendant cette visite";  // a later version's save
     return omPartie_ && omPartie_->voyageGagne() ? "Voyager de balise en balise" : "Voyager : bats un gardien";
 }
 

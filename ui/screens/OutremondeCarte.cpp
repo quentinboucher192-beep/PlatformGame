@@ -89,6 +89,7 @@ public:
 
     void onEnter() override {
         lire();
+        touches_.reset();
         viserOuverture();
         centre_ = voulu();
     }
@@ -119,8 +120,9 @@ public:
         const float tfs = 30.0f, nfs = readable(ui, 20.0f), sfs = readable(ui, 15.0f), dfs = readable(ui, 16.0f), bfs = readable(ui, 18.0f);
         const float nh = lineHeight(ui, FontFace::Bold, nfs), sh = lineHeight(ui, FontFace::Body, sfs), dh = lineHeight(ui, FontFace::Body, dfs);
         // The head: the title (a quarter of the width at most), then the tab — its name, and under it its state.
-        const bool gagne = p->voyageGagne();
-        const std::string etatOnglet = gagne ? "ouvert" : "bats un gardien";
+        // Won, and usable: a visit where nothing is written (a later version's save) keeps it closed, and says so.
+        const bool gagne = p->voyageGagne() && !p->voyageFerme();
+        const std::string etatOnglet = p->voyageFerme() ? "fermé" : gagne ? "ouvert" : "bats un gardien";
         const float ongletH = nh + sh + ui.s(14);
         const float teteH = std::max(ongletH, lineHeight(ui, FontFace::Title, tfs) + ui.s(6));
         const float titreW = std::min(W * 0.25f, width(ui, "Grande carte", FontFace::Title, tfs));
@@ -138,6 +140,11 @@ public:
             if (!gagne) dessinerCadenas(ui, {o.x + ui.s(18) + ui.s(7), o.y + ui.s(7) + nh * 0.5f}, ui.theme().textDim);
             ligne(ui, "Voyager", {tx, o.y + ui.s(7) + nh * 0.5f}, nfs, room, gagne ? Color::white() : ui.theme().text, FontFace::Bold);
             ligne(ui, etatOnglet, {tx, o.y + ui.s(7) + nh + sh * 0.5f}, sfs, room, gagne ? kCyan : ui.theme().warm);
+            // The only tab, already chosen: a click answers all the same (closed: the sound of an error, the sentence below).
+            if (ui.mouseClick("onglet", o) && t_ > 0.15f) {
+                if (!gagne) refusA_ = t_;
+                g_.uiSound(gagne ? "ui_move" : "ui_error", 0.5f);
+            }
         }
         // The foot: one line of hints.
         const float aideH = std::max(ui.s(30), 11.5f / 0.62f);
@@ -196,8 +203,11 @@ public:
         if (ui.acceptsInput() && t_ > entree) {
             const InputManager& in = ui.input();
             // The arrows jump from target to target; the view follows.
-            const bool gauche = in.menuPressed(Action::MenuLeft), droite = in.menuPressed(Action::MenuRight);
-            const bool montee = in.menuPressed(Action::MenuUp), descente = in.menuPressed(Action::MenuDown);
+            // … on a press of their own: a direction held since the screen opened (the pause's row reached with it) waits
+            // for its release, or the aim chosen on opening would be left before she asked for anything.
+            touches_.update(in);
+            const bool gauche = touches_.pressed(in, Action::MenuLeft), droite = touches_.pressed(in, Action::MenuRight);
+            const bool montee = touches_.pressed(in, Action::MenuUp), descente = touches_.pressed(in, Action::MenuDown);
             ui.consumeNavigation(true, true);
             if (gauche || droite || montee || descente) {
                 using namespace outremonde::carte;
@@ -345,7 +355,7 @@ public:
         // The button: the travel aimed at. Refused, it says why and answers with the sound of an error: never a mute button.
         const bool permis = cible && refus_.empty();
         ui.setFocus("go");  // the only stop: Entrée always acts on the room aimed at
-        const std::string action = gagne ? "Voyager" : "Voyager : bats un gardien";
+        const std::string action = p->voyageFerme() ? "Voyager : fermé pendant cette visite" : gagne ? "Voyager" : "Voyager : bats un gardien";
         const bool presse = ui.hotspot("go", tr.bouton);  // pressed even when refused: it answers
         {
             const Rect& b = tr.bouton;
@@ -486,7 +496,7 @@ private:
             if (b.salle < 0 || static_cast<size_t>(b.salle) >= n || etats_[static_cast<size_t>(b.salle)] != 2) continue;
             const bool touchee = p->touchee(rang);
             if (!touchee && !game_.explored().seenPoint(b.pieds - Vec2{0.0f, 16.0f})) continue;
-            const int etat = !touchee ? 2 : (p->regionOuverte(b.region) || p->derniereDeSaRegion(rang)) && p->voyageGagne() ? 0 : 1;
+            const int etat = !touchee ? 2 : (p->regionOuverte(b.region) || p->derniereDeSaRegion(rang)) && p->voyageGagne() && !p->voyageFerme() ? 0 : 1;
             cibles_.push_back({b.salle, rang, b.pieds, etat});
         }
     }
@@ -643,6 +653,7 @@ private:
     GameServices& g_;
     GameScene& game_;
     float t_ = 0.0f;
+    FreshKeys touches_;
     uint64_t images_ = 0;
     bool closed_ = false;
     // Read on opening.

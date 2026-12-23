@@ -63,7 +63,6 @@ void Partie::lireReseau(const LevelData& bati, const Layout& l, const Save& s, b
     lireGardiens(s.taken);
 
     balises = s.balises;
-    if (balises.size() > kBalisesMax) balises.resize(kBalisesMax);
     if (!s.balisesLues) {
         // A save of 2.191 to 2.197: only its last balise was kept. Once, the balises of the rooms entered count as
         // touched (a little generous and safe: the room was reached on foot), the checkpoint last.
@@ -76,6 +75,8 @@ void Partie::lireReseau(const LevelData& bati, const Layout& l, const Save& s, b
     } else if (rangDe(s.balise) >= 0 && std::find(balises.begin(), balises.end(), s.balise) == balises.end()) {
         balises.push_back(s.balise);  // the game went through a 2.197 meanwhile: the balise it touched there
     }
+    // Bounded once everything is counted: the oldest go, the order of the last ones is what the rules read.
+    if (balises.size() > kBalisesMax) balises.erase(balises.begin(), balises.end() - static_cast<std::ptrdiff_t>(kBalisesMax));
 }
 
 void Partie::lireGardiens(const std::set<std::string>& pris) {
@@ -117,6 +118,8 @@ bool Partie::derniereDeSaRegion(int rang) const {
         return autre >= 0 && reseau_[static_cast<size_t>(autre)].region == r.region;
     });
 }
+
+bool Partie::voyageFerme() const { return sansSauvegarde_; }
 
 std::string Partie::refusDestination(int rang, bool duSeuil) const {
     if (sansSauvegarde_) return "Rien n'est enregistré pendant cette visite : le voyage est fermé.";

@@ -86,7 +86,10 @@ void PauseScene::handleEvent(const SDL_Event& e) {
 }
 
 void PauseScene::onResume() {
-    omLeave_ = omLeave_ || game_.outremondeLeaving();  // a travel asked on the large map: the pause closes with it
+    // A travel asked on the large map: the pause closes with it. Not a departure already under way when it opened (Nova
+    // falling): the pause stays, as it does when any other screen closes over it.
+    omLeave_ = omLeave_ || (omCarte_ && !omPartait_ && game_.outremondeLeaving());
+    omCarte_ = false;
     game_.dropMapPicture();  // the screen closed may have changed the settings, or been told of a reset in its place
     omSac_.avis = -1;        // what the panel « Armure » answered was read there: not again under the bag
     omPouvoirs_.avis = -1;   // … nor under the powers
@@ -114,6 +117,8 @@ void PauseScene::update(float dt) {
         menu_.setTab(1);  // PauseMenu::Spec::mapTab
         if (g_.onlineOpen == "grandecarte" && game_.inOutremonde() && !game_.outremondeEssai() && game_.outremondePartie()) {
             resumeFocus_ = "pause/grandecarte";
+            omCarte_ = true;
+            omPartait_ = game_.outremondeLeaving();
             g_.app.pushScene(makeOutremondeCarte(g_, game_));
         }
     }
@@ -268,6 +273,8 @@ void PauseScene::render(float /*alpha*/) {
         drawMapTab();
         if (carte && menu_.row({"grandecarte", "Grande carte", game_.outremondeCarteLigne(), "campaign", kCyan})) {
             resumeFocus_ = "pause/grandecarte";
+            omCarte_ = true;
+            omPartait_ = game_.outremondeLeaving();
             g_.app.pushScene(makeOutremondeCarte(g_, game_));
         }
     }

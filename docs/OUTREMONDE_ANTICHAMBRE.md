@@ -38,7 +38,7 @@ vie, pierre de retour, ou vie perdue sans balise -> l'essai repart à neuf, depu
 
 ## 2. Les leçons
 
-Marcher, sauter et frapper ne sont pas enseignés (le portail demande 30 reliques). Textes FR de 173 à 202 caractères, EN de 163 à 201
+Marcher, sauter et frapper ne sont pas enseignés (le portail demande 30 reliques). Textes FR de 186 à 234 caractères, EN de 181 à 233
 (la plus longue carte actuelle : 250). Une carte = `tutorial::Card` ; elle s'ouvre par un événement du niveau et arrête le jeu.
 
 | N° / id | Ouverte par | Ce que le joueur fait | Réussite, vérifiée par le jeu |

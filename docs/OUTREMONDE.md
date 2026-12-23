@@ -1045,8 +1045,9 @@ viendront après ; rien ne les annonce encore). La mesure de la relance qui l'a 
 
 **Pour le joueur.** Dans la pause, onglet **Carte**, une ligne **Grande carte** s'ouvre sous la carte (pas dans
 l'essai de l'Antichambre). Elle dit « Voyager : bats un gardien », puis, le premier gardien battu, « Voyager de balise
-en balise ». L'écran montre un rectangle par salle visitée, de la couleur de sa région (le contour seul pour une salle
-connue par une carte lue ; une salle cachée jamais visitée n'est ni dessinée, ni comptée), et trois signes : un
+en balise » (« Voyager : fermé pendant cette visite » quand la sauvegarde vient d'une version plus récente du jeu :
+rien n'y est écrit, l'onglet dit « fermé »). L'écran montre un rectangle par salle visitée, de la couleur de sa région (le contour seul pour une salle
+connue par une carte lue ; une salle cachée jamais visitée n'est ni dessinée, ni comptée), et cinq signes : un
 drapeau plein (une balise où l'on peut voyager), un drapeau creux (touchée, dans une région encore fermée), un drapeau
 gris barré (vue, jamais touchée), une maison (Le Seuil), un anneau (Nova).
 
@@ -1107,7 +1108,7 @@ Pierre de retour). Le jeu coupé entre l'ordre et la relance : la visite suivant
 les versions 2.191 à 2.197, qui ne les lisent pas) :
 
 ```json
-"balises": ["balise_1168_616", "balise_3472_1896"],
+"balises": ["balise_2752_616", "balise_1712_1896"],
 "annonces": ["voyage:racines"]
 ```
 

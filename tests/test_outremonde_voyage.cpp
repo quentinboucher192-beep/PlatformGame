@@ -1258,6 +1258,28 @@ TEST_CASE("grande carte 1 : la ligne de la pause") {
             CHECK(ui.focused("pause/grandecarte"));
             jeu.sortir();
         }
+        {  // A save of a later version: nothing is written, the travel is closed — the row and the screen say so.
+            FileUtil::flushWrites();
+            Json plusTard = avec({"GA"}, {"A1"}).toJson();
+            plusTard["version"] = 99;
+            plusTard["visited"] = {"s", "a1"};
+            plusTard["checkpoint"] = "A1";
+            CHECK(FileUtil::saveJson(Save::file(), plusTard));
+            FileUtil::flushWrites();
+            GameScene* game = jeu.entrer();
+            if (!game) return;
+            CHECK(game->outremondeSaveData().newer);
+            CHECK(game->outremondeCarteLigne() == "Voyager : fermé pendant cette visite");
+            CHECK(jeu.carte());
+            CHECK(!outremonde::carte::trace().gagne);
+            CHECK(outremonde::carte::trace().refus == kSansSauvegarde);
+            CHECK(jeu.dit(jeu.textesCarte(), "fermé") && jeu.dit(jeu.textesCarte(), "Voyager : fermé pendant cette visite"));
+            verifierCarte(jeu, "sauvegarde d'une version plus récente");
+            jeu.appuyer(SDL_SCANCODE_RETURN, SDLK_RETURN);
+            CHECK(jeu.ouverte() && !game->outremondeLeaving());
+            jeu.sortir();
+            oublier();
+        }
         // The trial has no large map: nothing of it in its pause.
         PlayOptions essai;
         essai.outremondeEssai = std::make_shared<const Save>(avec({"GA"}, {"A1"}));

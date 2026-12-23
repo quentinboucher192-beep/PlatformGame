@@ -490,7 +490,24 @@ Ce que la mesure dit :
   dessin et la simulation parcourent encore tout le monde (c'est le sujet du lot « grand monde », pas du voyage).
 * Lire la sauvegarde du réseau des balises (`Partie::lireReseau`, écrit pour le voyage) coûte 18 ms à 4 200 salles.
 
-Rien de cette mesure n'est dans le jeu : les chronomètres posés dans `GameScene` le temps de la mesure ont été retirés.
+**Refaire la mesure.** Rien de cette mesure n'est dans le jeu : les chronomètres posés dans `GameScene` le temps de
+la mesure ont été retirés, et les mondes d'essai ne sont pas dans le dépôt. Deux fichiers de `tools/perf` les refont
+(le second n'est compilé que sur demande) :
+
+```sh
+# 1. Un monde d'essai hors du dépôt (965 salles : 30 s et 14 Mo ; 4 200 salles : 8 min et 61 Mo). La copie du générateur
+#    n'écarte qu'une règle : celle qui refuse une région de plus de 150 salles sans 18 types de salles.
+python3 tools/perf/outremonde_grand_monde.py . /tmp/monde965 965
+# 2. Le banc, compilé dans cosmic_tests, puis lancé depuis le dossier du monde d'essai (il lit ses données : bin/..).
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCOSMIC_EXTRA_TESTS_DIR=$PWD/tools/perf && cmake --build build
+mkdir -p /tmp/monde965/bin && cp build/bin/cosmic_tests /tmp/monde965/bin/
+(cd /tmp/monde965 && SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./bin/cosmic_tests "lot0")
+```
+
+« lot0 relance » entre dans le monde, joue 30 images, relance cinq fois la visite (sauvegarde neuve, puis toutes salles
+visitées) et écrit les actions du moniteur ; « lot0 sauvegarde » écrit et relit cinq fois la sauvegarde d'une partie qui
+a tout visité. Les deux effacent `outremonde.json` du dossier du joueur : ne pas les lancer pendant qu'une autre suite
+tourne, ni sur un dossier où l'on joue.
 
 ## Blocages
 
