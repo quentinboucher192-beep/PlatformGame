@@ -1,0 +1,405 @@
+diff --git a/server/scripts/outremonde-catalog.mjs b/server/scripts/outremonde-catalog.mjs
+index c99646b..788033f 100644
+--- a/server/scripts/outremonde-catalog.mjs
++++ b/server/scripts/outremonde-catalog.mjs
+@@ -95,9 +95,18 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
+     /** The room a point of the world is in: the smallest that holds it (a nook lies inside a larger room's wall). */
+     // … as the game does (Layout::roomAt): a « recoin » goes on under its floor, the depth of its pit (the registry).
+     const pit = (r) => (r.id.startsWith("recoin_") ? (registre.recoinFosse ?? 0) : 0);
++    // Asked for each of the world's objects: the rooms are kept by squares of the grid's own size, a point looks in its own.
++    const squares = new Map();
++    const square = (x, y) => Math.floor(x / world.cell[0]) + "," + Math.floor(y / world.cell[1]);
++    for (const r of world.rooms)
++        for (let x = Math.floor(r.rect[0] / world.cell[0]); x * world.cell[0] < r.rect[0] + r.rect[2]; x++)
++            for (let y = Math.floor(r.rect[1] / world.cell[1]); y * world.cell[1] < r.rect[1] + r.rect[3] + pit(r); y++) {
++                const k = square(x * world.cell[0], y * world.cell[1]);
++                squares.get(k)?.push(r) ?? squares.set(k, [r]);
++            }
+     const roomAt = (x, y) => {
+         let best = null, bestArea = 0;
+-        for (const r of world.rooms) {
++        for (const r of squares.get(square(x, y)) ?? []) {
+             const h = r.rect[3] + pit(r);
+             if (x >= r.rect[0] && x < r.rect[0] + r.rect[2] && y >= r.rect[1] && y < r.rect[1] + h && (!best || r.rect[2] * h < bestArea)) [best, bestArea] = [r, r.rect[2] * h];
+         }
+diff --git a/server/site/outremonde-carte.js b/server/site/outremonde-carte.js
+index e91b50f..9ddc51f 100644
+--- a/server/site/outremonde-carte.js
++++ b/server/site/outremonde-carte.js
+@@ -2,12 +2,12 @@
+ // grounds drawn with the game's own tiles and the game's own rules (omTiles), its branches, its decor, its lights, and
+ // every thing a player meets at its real place, each one clickable. One canvas, redrawn only when something moved,
+ // with only what the view shows; the ground is baked by squares of 512 px, a few per frame, kept while they are near.
+-// A region's map is loaded when the view reaches it. Mouse (drag, wheel, click), touch (drag, pinch, tap) and keyboard
++// A region's map is loaded when the view reaches it; seen from very far, the rooms alone are drawn and nothing is asked. Mouse (drag, wheel, click), touch (drag, pinch, tap) and keyboard
+ // (arrows: walk, + − 0: zoom, Enter: what lies under the cross).
+ 
+ import { h } from "./dom.js";
+ import { t } from "./i18n.js";
+-import { MAP_MARKS, omClampView, omFitView, omRoomAt, omThingAt, omTiles, omZoomAt } from "./outremonde-data.js";
++import { FAR_ROOMS, MAP_MARKS, ROOM_MARKS, omClampView, omFitView, omRoomAt, omThingAt, omThingIn, omTiles, omVisible, omZoomAt } from "./outremonde-data.js";
+ 
+ const TILE = 16, CHUNK = 512, MARGIN = 16; // a baked square of ground, and the room its top decoration needs above it
+ const DETAIL = 0.3; // from this scale on, the world is drawn with its pictures; under it, as a plan
+@@ -23,10 +23,10 @@ const ACCENT = "#39f0d8";
+ const FRAMES = { passage: PLAN.passage, power_gate: PLAN.power_gate, faux_mur: SECRET, door: "#9fb0cc", om_terrain: "#ffd36b" };
+ 
+ /**
+- * The map. `index`: the catalogue's own; `load(id)`: a promise of { map, rooms } for a region; `label(thing)`: its
++ * The map. `index`: the catalogue's own; `rooms`: every room of the world; `load(id)`: a promise of a region's map; `label(thing)`: its
+  * short name (the tip under the pointer); `loc(o)`: a name in the page's language; `onPick(thing|null, room|null)`.
+  */
+-export function createMap({ index, art, load, label, loc, onPick, onError = () => {} }) {
++export function createMap({ index, rooms, art, load, label, loc, onPick, onError = () => {} }) {
+     const canvas = h("canvas", { class: "om-map", tabindex: "0", role: "application", "aria-label": t("Carte de l'Outremonde. Flèches : se déplacer ; + et − : zoomer ; 0 : tout voir ; Entrée : choisir ce qui est sous la croix. Le contenu de la salle choisie est écrit sous la carte.") });
+     const g = canvas.getContext("2d");
+     const atlas = new Image();
+@@ -35,20 +35,23 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+     const open = index.regions.filter((r) => r.open && r.rooms > 0);
+     const worldRect = index.world.bounds[2] > 0 ? index.world.bounds : [0, 0, 1, 1];
+     const colorOf = new Map(index.regions.map((r) => [r.id, r.color || "#8fa3c4"]));
+-    const loaded = new Map(); // region id → { map, rooms, grid }
++    const loaded = new Map(); // region id → { map, grid, box }
+     const asked = new Set();
+     const failed = new Set(); // regions whose map could not be loaded: said by onError, asked again by retry() only
+     const chunks = new Map(); // "cx,cy" → { canvas, used }
+     let view = { scale: 0.05, x: 0, y: 0 }, size = [0, 0], minScale = 0.01;
+     let selected = null, selectedRoom = null, hover = null, mark = "", dirty = false, fitted = false, frame = 0, keyboard = false;
+-    let start = null; // a room to open on, once its region is there
++    let start = null; // a room to open on, once the canvas has a size
+     const show = { creatures: true, tresors: true, eclats: true, decor: true, noms: true };
+ 
+     const toScreen = (x, y) => [(x - view.x) * view.scale, (y - view.y) * view.scale];
+     const toWorld = (px, py) => [view.x + px / view.scale, view.y + py / view.scale];
+     const viewRect = () => [view.x, view.y, size[0] / view.scale, size[1] / view.scale];
+     const touches = (r, v) => r[0] < v[0] + v[2] && v[0] < r[0] + r[2] && r[1] < v[1] + v[3] && v[1] < r[1] + r[3];
+-    const allRooms = () => [...loaded.values()].flatMap((d) => d.rooms);
++    /** Seen from very far: too many rooms in the view to show what they hold. */
++    const far = () => omVisible(rooms, viewRect()).length > FAR_ROOMS;
++    /** The maps loaded that the view touches: the others cost nothing to a frame. */
++    const near = () => [...loaded.values()].filter((d) => touches(d.box, viewRect()));
+     function invalidate() {
+         if (dirty) return;
+         dirty = true;
+@@ -59,7 +62,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+     function need(id) {
+         if (asked.has(id)) return;
+         asked.add(id);
+-        load(id).then(({ map, rooms }) => {
++        load(id).then((map) => {
+             // Its ground on a grid of tiles: the material of each cell, and whether its top is dressed.
+             let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+             for (const s of map.solids) [x0, y0, x1, y1] = [Math.min(x0, Math.floor(s[0] / TILE)), Math.min(y0, Math.floor(s[1] / TILE)), Math.max(x1, Math.ceil((s[0] + s[2]) / TILE)), Math.max(y1, Math.ceil((s[1] + s[3]) / TILE))];
+@@ -72,9 +75,14 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+                         grid.deco[(ty - y0) * grid.w + tx - x0] = s[5];
+                     }
+             }
+-            loaded.set(id, { map, rooms, grid });
++            // What it covers: all its pieces, with the room their pictures and lights take around them.
++            let [bx0, by0, bx1, by1] = [Infinity, Infinity, -Infinity, -Infinity];
++            for (const r of [...map.solids, ...map.plats, ...map.decor, ...map.things.map((o) => o.r), ...map.lights.map((l) => [l[0] - l[2], l[1] - l[2], 2 * l[2], 2 * l[2]])])
++                [bx0, by0, bx1, by1] = [Math.min(bx0, r[0]), Math.min(by0, r[1]), Math.max(bx1, r[0] + r[2]), Math.max(by1, r[1] + r[3])];
++            loaded.set(id, { map, grid, box: [bx0 - 96, by0 - 96, bx1 - bx0 + 192, by1 - by0 + 192] });
+             chunks.clear(); // the ground of a neighbour changes the edges of the squares already baked
+-            if (start) open_(start);
++            // The room chosen before its things were there: its panel can now offer them.
++            if (selectedRoom && map.things.some((o) => omThingIn(o, selectedRoom.id))) onPick(selected, selectedRoom, false);
+             invalidate();
+         }, (e) => {
+             // A failure is SAID (the page offers « Réessayer »); nothing is asked again behind the reader's back.
+@@ -295,7 +303,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+     }
+     /** What the plan (seen from afar) draws of the things: only those answer the pointer there. */
+     const planColor = (o) => (o.t === "enemy" ? (o.boss ? PLAN_BOSS : null) : PLAN[o.t]);
+-    const reachable = () => [...loaded.values()].flatMap((d) => d.map.things).filter((o) => shownThing(o) && (view.scale >= DETAIL || planColor(o)));
++    const reachable = () => (far() ? [] : near().flatMap((d) => d.map.things.filter((o) => shownThing(o) && (view.scale >= DETAIL || planColor(o)))));
+ 
+     function draw() {
+         dirty = false;
+@@ -306,20 +314,20 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+         g.setTransform(ratio, 0, 0, ratio, 0, 0);
+         g.fillStyle = index.world.background || "#07110f";
+         g.fillRect(0, 0, size[0], size[1]);
+-        for (const region of open) if (touches(region.bounds, vr)) need(region.id);
+-        const here = [...loaded.values()];
++        const seen = omVisible(rooms, vr), distant = seen.length > FAR_ROOMS;
++        if (!distant) for (const region of open) if (touches(region.bounds, vr)) need(region.id);
++        const here = distant ? [] : near();
+         // World units from here on: one transform, whole pixels of the game when the scale is a whole number.
+         g.setTransform(ratio * s, 0, 0, ratio * s, -view.x * s * ratio, -view.y * s * ratio);
+         g.imageSmoothingEnabled = s < 1;
+ 
+         // The rooms' own air, a shade lighter than the rock's night: the plan reads at any zoom.
+-        for (const d of here)
+-            for (const room of d.rooms) {
+-                if (!touches(room.rect, vr)) continue;
+-                g.globalAlpha = detail ? 0.1 : 0.2;
+-                g.fillStyle = colorOf.get(room.region);
+-                g.fillRect(...room.rect);
+-            }
++        for (const room of seen) {
++            const lit = distant && mark && ROOM_MARKS[mark](room);
++            g.globalAlpha = lit ? 0.9 : detail ? 0.1 : distant ? 0.35 : 0.2;
++            g.fillStyle = lit ? "#ffd36b" : colorOf.get(room.region);
++            g.fillRect(...room.rect);
++        }
+         g.globalAlpha = 1;
+         if (detail) {
+             if (show.decor) {
+@@ -412,35 +420,34 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+         };
+         // The plates that come last (the pointer's tip, « loading ») keep their place: a room's name they would
+         // cover is not written.
+-        const loading = open.some((r) => touches(r.bounds, vr) && !loaded.has(r.id) && !failed.has(r.id));
++        const loading = !distant && open.some((r) => touches(r.bounds, vr) && !loaded.has(r.id) && !failed.has(r.id));
++        const note = loading ? t("Chargement de la carte…") : distant ? t("Zoome pour voir ce que les salles contiennent.") : "";
+         const hb = hover && box(hover.r, 4);
+-        const taken = [hover && plate(label(hover), hb[0], hb[1] - 26 < 4 ? hb[1] + hb[3] + 6 : hb[1] - 26, "", true), loading && plate(t("Chargement de la carte…"), 8, size[1] - 28, "", true)].filter(Boolean);
+-        for (const d of here)
+-            for (const room of d.rooms) {
+-                if (!touches(room.rect, vr)) continue;
+-                const b = box(room.rect);
+-                g.strokeStyle = colorOf.get(room.region);
+-                g.globalAlpha = room.kind === "cachee" ? 0.75 : 0.35;
+-                g.lineWidth = 1;
+-                g.setLineDash(room.kind === "cachee" ? [6, 5] : []);
+-                g.strokeRect(b[0] + 0.5, b[1] + 0.5, b[2] - 1, b[3] - 1);
+-                g.setLineDash([]);
+-                g.globalAlpha = 1;
+-                if (show.noms && b[2] > 96 && b[3] > 44) {
+-                    g.font = FONT;
+-                    const name = fit(loc(room), b[2] - 20);
+-                    if (name) {
+-                        const w = g.measureText(name).width + 12;
+-                        const x = Math.max(b[0] + 4, Math.min(b[0] + b[2] - w - 4, 4)), y = Math.max(b[1] + 4, Math.min(b[1] + b[3] - 24, 4));
+-                        if (taken.some((q) => touches([x - 2, y - 2, w + 4, 24], q))) continue;
+-                        g.fillStyle = "rgba(7,10,22,.78)";
+-                        g.fillRect(x, y, w, 20);
+-                        g.fillStyle = "#e6eefb";
+-                        g.textBaseline = "middle";
+-                        g.fillText(name, x + 6, y + 10.5);
+-                    }
++        const taken = [hover && plate(label(hover), hb[0], hb[1] - 26 < 4 ? hb[1] + hb[3] + 6 : hb[1] - 26, "", true), note && plate(note, 8, size[1] - 28, "", true)].filter(Boolean);
++        for (const room of seen) {
++            const b = box(room.rect);
++            g.strokeStyle = colorOf.get(room.region);
++            g.globalAlpha = room.kind === "cachee" ? 0.75 : 0.35;
++            g.lineWidth = 1;
++            g.setLineDash(room.kind === "cachee" && !distant ? [6, 5] : []);
++            g.strokeRect(b[0] + 0.5, b[1] + 0.5, b[2] - 1, b[3] - 1);
++            g.setLineDash([]);
++            g.globalAlpha = 1;
++            if (show.noms && b[2] > 96 && b[3] > 44) {
++                g.font = FONT;
++                const name = fit(loc(room), b[2] - 20);
++                if (name) {
++                    const w = g.measureText(name).width + 12;
++                    const x = Math.max(b[0] + 4, Math.min(b[0] + b[2] - w - 4, 4)), y = Math.max(b[1] + 4, Math.min(b[1] + b[3] - 24, 4));
++                    if (taken.some((q) => touches([x - 2, y - 2, w + 4, 24], q))) continue;
++                    g.fillStyle = "rgba(7,10,22,.78)";
++                    g.fillRect(x, y, w, 20);
++                    g.fillStyle = "#e6eefb";
++                    g.textBaseline = "middle";
++                    g.fillText(name, x + 6, y + 10.5);
+                 }
+             }
++        }
+         if (mark && MAP_MARKS[mark]) {
+             g.strokeStyle = "#ffd36b";
+             g.lineWidth = 2.5;
+@@ -482,7 +489,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+             g.lineTo(cx, cy + 10);
+             g.stroke();
+         }
+-        if (loading) plate(t("Chargement de la carte…"), 8, size[1] - 28, "#9fb0cc");
++        if (note) plate(note, 8, size[1] - 28, "#9fb0cc");
+     }
+ 
+     // ---- the view
+@@ -506,9 +513,8 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+         view = omClampView(v, worldRect, size);
+         invalidate();
+     }
+-    // A visitor's own gesture: the room the address asked for no longer takes the view when its region arrives.
+-    const zoom = (factor, px = size[0] / 2, py = size[1] / 2) => ((start = null), set(omZoomAt(view, factor, px, py, minScale, MAX_SCALE)));
+-    const fitAll = () => ((start = null), set(omFitView(worldRect, size, 16)));
++    const zoom = (factor, px = size[0] / 2, py = size[1] / 2) => set(omZoomAt(view, factor, px, py, minScale, MAX_SCALE));
++    const fitAll = () => set(omFitView(worldRect, size, 16));
+     /** The view on a rectangle of the world: all of it, with air around, never closer than the game shows it. */
+     function goTo(rect, most = 1.5) {
+         if (!size[0]) return;
+@@ -516,13 +522,10 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+         const scale = Math.max(minScale, DETAIL * 1.1, Math.min(most, v.scale)); // close enough to see the world itself
+         set({ scale, x: rect[0] + rect[2] / 2 - size[0] / scale / 2, y: rect[1] + rect[3] / 2 - size[1] / scale / 2 });
+     }
+-    /** Opens on a room (the address' own): asks for its region, then shows it. */
+-    function open_(want) {
+-        const d = loaded.get(want.region);
+-        if (!d) return need(want.region);
+-        const room = d.rooms.find((r) => r.id === want.id);
+-        start = null;
+-        if (!room || !size[0]) return void (start = room && !size[0] ? want : null);
++    /** Opens on a room (the address' own): the view goes there at once, its region's map comes after. */
++    function open_(room) {
++        start = size[0] ? null : room;
++        if (start) return;
+         selectedRoom = room;
+         selected = null;
+         goTo(room.rect);
+@@ -530,9 +533,8 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+     }
+     function pick(px, py) {
+         const [x, y] = toWorld(px, py);
+-        start = null;
+         const thing = omThingAt(reachable(), x, y, 7 / view.scale);
+-        const room = (thing?.room && allRooms().find((r) => r.id === thing.room)) || omRoomAt(allRooms(), x, y);
++        const room = (thing?.room && rooms.find((r) => r.id === thing.room)) || omRoomAt(rooms, x, y);
+         selected = thing;
+         selectedRoom = room;
+         invalidate();
+@@ -574,7 +576,6 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+         pointers.set(e.pointerId, now);
+         if (pointers.size === 1) {
+             moved += Math.abs(now[0] - before[0]) + Math.abs(now[1] - before[1]);
+-            if (moved >= 6) start = null;
+             set({ ...view, x: view.x - (now[0] - before[0]) / view.scale, y: view.y - (now[1] - before[1]) / view.scale });
+         } else if (pointers.size === 2) {
+             const [a, b] = [...pointers.values()];
+@@ -606,7 +607,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+         if (e.ctrlKey || e.metaKey || e.altKey) return; // the browser's own keys (Ctrl+F…) are never taken
+         const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+         const step = (e.shiftKey ? 320 : 96) / view.scale;
+-        if (dir) ((start = null), set({ ...view, x: view.x + dir[0] * step, y: view.y + dir[1] * step }));
++        if (dir) set({ ...view, x: view.x + dir[0] * step, y: view.y + dir[1] * step });
+         else if (e.key === "+" || e.key === "=") zoom(1.3);
+         else if (e.key === "-") zoom(1 / 1.3);
+         else if (e.key === "0") fitAll();
+@@ -634,7 +635,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+             else if (room) goTo(room.rect);
+             invalidate();
+         },
+-        open: (want) => ((start = want), open_(want)),
++        open: open_,
+         /** Asks again for the regions that failed. */
+         retry() {
+             for (const id of failed) asked.delete(id);
+@@ -652,6 +653,6 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
+         },
+         shown: (key) => show[key],
+         /** The things of a room, once its region is loaded: a wall or a passage between two rooms is in both. */
+-        thingsOf: (room) => [...loaded.values()].flatMap((d) => d.map.things.filter((o) => (o.rooms ? o.rooms.includes(room.id) : o.room === room.id))),
++        thingsOf: (room) => [...loaded.values()].flatMap((d) => d.map.things.filter((o) => omThingIn(o, room.id))),
+     };
+ }
+diff --git a/server/site/outremonde-data.js b/server/site/outremonde-data.js
+index 2df7f09..be84a32 100644
+--- a/server/site/outremonde-data.js
++++ b/server/site/outremonde-data.js
+@@ -262,6 +262,24 @@ export const MAP_MARKS = {
+     passage: (o) => o.t === "passage",
+     secret: (o) => o.t === "faux_mur",
+ };
++/** The same, asked of a room: seen from very far (FAR_ROOMS), the map loads no thing and lights the rooms that hold one. */
++export const ROOM_MARKS = {
++    coffre: (r) => r.chests.length > 0,
++    objet: (r) => r.items.length > 0,
++    balise: (r) => !!r.beacon,
++    boutique: (r) => r.shops.length > 0,
++    tablette: (r) => r.tablets.length > 0,
++    mur: (r) => r.gates.length > 0,
++    gardien: (r) => !!r.guardian,
++    creature: (r) => r.creatures.length > 0,
++    coeur: (r) => r.hearts > 0,
++    passage: (r) => r.passages.length > 0,
++    secret: (r) => r.secret_walls.length > 0,
++};
++/** More rooms than this in the view: only their rectangles are drawn, and no region's map is asked for. */
++export const FAR_ROOMS = 400;
++/** Whether a thing of the map is told in a room: what stands between two rooms is told in both. */
++export const omThingIn = (o, id) => (o.rooms ? o.rooms.includes(id) : o.room === id);
+ /** The box of the map that hides the things of a highlight: choosing the highlight ticks it again. */
+ export const MARK_LAYER = { gardien: "creatures", creature: "creatures", coffre: "tresors", objet: "tresors", coeur: "tresors" };
+ 
+diff --git a/server/site/outremonde.js b/server/site/outremonde.js
+index ddccde7..4ae2aaf 100644
+--- a/server/site/outremonde.js
++++ b/server/site/outremonde.js
+@@ -514,10 +514,11 @@ async function pageMap(ctx) {
+         );
+     const map = createMap({
+         index: ctx.index,
++        rooms: ctx.rooms,
+         art,
+         loc,
+         label: (o) => thingName(ctx, o),
+-        load: async (id) => ({ map: await data.map(id), rooms: ctx.rooms.filter((r) => r.region === id) }),
++        load: (id) => data.map(id),
+         // The site was updated since the page was made: made again with the new catalogue (the address says where it is).
+         onError: (id, e) => (e?.renewed ? map.el.isConnected && dispatchEvent(new HashChangeEvent("hashchange")) : (failedRegions.set(id, e), sayTrouble())),
+         onPick: (thing, room, byHand) => {
+@@ -562,7 +563,7 @@ async function pageMap(ctx) {
+     const asked = ctx.maps.salle.get(ctx.params.get("salle") ?? "");
+     // On a narrow screen the whole world is a thin strip: the map opens on the Seuil, where a visit starts.
+     const first = asked ?? (window.innerWidth < 700 ? ctx.rooms.find((r) => r.kind === "seuil") : null);
+-    if (first) map.open({ id: first.id, region: first.region });
++    if (first) map.open(first);
+     // A shared « ?salle= » or « Voir sur la carte »: the page arrives ON the map, not above it (a phone shows little else).
+     if (asked) requestAnimationFrame(() => map.el.scrollIntoView({ block: "start" }));
+     const boxes = {};
+diff --git a/tools/site/essais/grand_monde.mjs b/tools/site/essais/grand_monde.mjs
+new file mode 100644
+index 0000000..a9be47e
+--- /dev/null
++++ b/tools/site/essais/grand_monde.mjs
+@@ -0,0 +1,23 @@
++// Monde agrandi fabriqué (hors dépôt) : node grand.mjs <copies> <regions> <nom> <dossier hors du dépôt>
++import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
++const R=path.resolve(import.meta.dirname,"../../.."), S=process.argv[5]; // S : un dossier hors du dépôt
++const { outremondeCatalog } = await import(R+"/server/scripts/outremonde-catalog.mjs");
++const [copies, regions, out]=[+process.argv[2],+process.argv[3],process.argv[4]];
++const w=JSON.parse(fs.readFileSync(R+"/data/outremonde/outremonde.json","utf8")), om=w.metadata.outremonde;
++const W=w.bounds[2], H=w.bounds[3], cols=Math.ceil(Math.sqrt(copies*H/W*1.8)), rows=Math.ceil(copies/cols);
++const rooms=[],passages=[],objects=[]; const list=[om.regions[0]]; const per=Math.ceil(copies/regions);
++for(let i=0;i<regions;i++) list.push(i?{id:"region"+i,name:om.regions[1].name,color:["#6fd58a","#7dc3ff","#ffb36b","#d79bff"][i%4]}:om.regions[1]);
++for(let c=0;c<copies;c++){ const dx=(c%cols)*W, dy=Math.floor(c/cols)*(H+0), s=c?"_c"+c:"", reg=list[1+Math.floor(c/per)].id;
++  const sh=(r)=>[r[0]+dx,r[1]+dy,r[2],r[3]];
++  for(const r of om.rooms) rooms.push({...r,id:c&&r.id.startsWith("recoin_")?r.id+s:r.id+s,kind:c&&r.kind==="seuil"?"salle":r.kind,region:r.region==="seuil"&&!c?"seuil":reg,rect:sh(r.rect),...(c&&r.kind==="gardien"?{}:{})});
++  for(const p of om.passages) passages.push({...p,rect:sh(p.rect),mouth:[p.mouth[0]+dx,p.mouth[1]+dy]});
++  for(const o of w.objects){ if(c&&["player_start","om_terrain","om_marchand"].includes(o.type)) continue; objects.push({...o,id:o.id+s,rect:sh(o.rect)}); } }
++w.bounds=[0,0,W*cols,H*rows]; Object.assign(om,{rooms,passages,regions:list}); w.objects=objects;
++const d=S+"/data_"+out; fs.rmSync(d,{recursive:true,force:true}); fs.mkdirSync(d+"/outremonde",{recursive:true});
++for(const x of ["enemies","powers"]) fs.symlinkSync(R+"/data/"+x,d+"/"+x); fs.copyFileSync(R+"/data/outremonde/objets.json",d+"/outremonde/objets.json");
++fs.writeFileSync(d+"/outremonde/outremonde.json",JSON.stringify(w));
++const j=(f)=>JSON.parse(fs.readFileSync(R+"/server/src/"+f,"utf8")); const strings=JSON.parse(fs.readFileSync(R+"/data/i18n/en.json","utf8")).strings;
++const t=Date.now(); const cat=outremondeCatalog(d,strings,j("outremondeRegistre.json"),j("objectTypes.json"),j("enemyFormat.json"),"2.198.0"); const ms=Date.now()-t;
++const z=(o)=>{const b=Buffer.from(JSON.stringify(o));return `${(b.length/1024).toFixed(0)} Ko, gzip ${(zlib.gzipSync(b).length/1024).toFixed(0)} Ko`};
++console.log(out,rooms.length,"salles",objects.length,"objets ; catalogue",ms,"ms ; index",z(cat.index),"; salles",z(cat.regions),"; cartes",z(cat.maps),"; tout",z(cat)); 
++fs.writeFileSync(S+"/"+out+".json",JSON.stringify({index:cat.index,regions:cat.regions,maps:cat.maps}));
+diff --git a/tools/site/essais/mesure_carte.cjs b/tools/site/essais/mesure_carte.cjs
+new file mode 100644
+index 0000000..0ff2243
+--- /dev/null
++++ b/tools/site/essais/mesure_carte.cjs
+@@ -0,0 +1,22 @@
++// Mesure de la carte sur les mondes de grand_monde.mjs : cd <leur dossier> && node <ce fichier> m260 m4160 (site local sur le port 8799)
++const {chromium}=require('playwright');const B='http://127.0.0.1:8799/site/communaute.html';const fs=require('fs'),zlib=require('zlib');
++(async()=>{const b=await chromium.launch();
++ for(const m of process.argv.slice(2)){const w=JSON.parse(fs.readFileSync(m+'.json'));
++  for(const [nom,url] of [['carte','carte'],['une salle','carte?salle=r3_6']]){
++  const c=await b.newContext({viewport:{width:1280,height:900}});
++  await c.addInitScript(()=>{localStorage.setItem('cosmic-site:lang','fr');const r=requestAnimationFrame.bind(window);window.__f=[];window.requestAnimationFrame=(f)=>r((t)=>{const a=performance.now();f(t);window.__f.push(performance.now()-a)})});
++  const p=await c.newPage();let n=0,o=0,cartes=0;p.on('pageerror',e=>console.log(String(e)));
++  await p.route('**/api/v1/web/wiki/outremonde**',async r=>{const u=r.request().url().split('/wiki/outremonde')[1];const g=u.split('/')[2];const d=u===''?w.index:u.endsWith('/carte')?w.maps[g]:w.regions[g];const s=JSON.stringify({ok:true,data:d});n++;if(u.endsWith('/carte'))cartes++;o+=zlib.gzipSync(s).length;await r.fulfill({contentType:'application/json',body:s})});
++  await p.goto(B+'#/wiki'); await p.waitForTimeout(300); const t=Date.now(); await p.evaluate(h=>{location.hash=h},'#/wiki/outremonde/'+url); await p.waitForSelector('.om-map');const t1=Date.now()-t;
++  await p.waitForLoadState('networkidle');await p.waitForTimeout(500);
++  const st=async(l,f)=>{await p.evaluate(()=>{window.__f=[]});await f();await p.waitForTimeout(400);const q=(await p.evaluate(()=>window.__f)).sort((a,b)=>a-b);return `${l} médiane ${q[q.length>>1]?.toFixed(1)} max ${q.at(-1)?.toFixed(1)} ms (${q.length})`};
++  const box=await p.locator('.om-map').boundingBox();const cx=box.x+box.width/2,cy=box.y+Math.min(box.height,500)/2;await p.mouse.move(cx,cy);
++  const first=(await p.evaluate(()=>window.__f)).reduce((a,b)=>Math.max(a,b),0).toFixed(1);
++  const pan=await st('glisser',async()=>{await p.mouse.down();for(let i=0;i<25;i++){await p.mouse.move(cx-i*6,cy-i*2)}await p.mouse.up()});
++  const far=await st('zoom',async()=>{for(let i=0;i<14;i++){await p.mouse.wheel(0,-150);await p.waitForTimeout(16)}});
++  const move=await st('survol',async()=>{for(let i=0;i<20;i++)await p.mouse.move(cx+i*9,cy+i*3)});
++  await p.locator('button',{hasText:'Tout voir'}).click();const all=await st('tout voir + glisser',async()=>{await p.waitForTimeout(600);await p.mouse.move(cx,cy);await p.mouse.down();for(let i=0;i<20;i++){await p.mouse.move(cx-i*3,cy)}await p.mouse.up()});
++  const heap=await p.evaluate(()=>performance.memory?.usedJSHeapSize/1048576);
++  if(process.env.SHOT)await p.screenshot({path:`${m}-${nom.replace(' ','')}.png`});
++  console.log(`${m} ${nom} : page ${t1} ms, ${n} demandes dont ${cartes} cartes, ${(o/1024).toFixed(0)} Ko gzip, tas ${heap?.toFixed(0)} Mo ; pire dessin à l'ouverture ${first} ms ; ${pan} ; ${far} ; ${move} ; ${all}`);await c.close()}}
++ await b.close()})()
