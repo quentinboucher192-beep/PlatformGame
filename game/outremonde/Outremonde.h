@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "game/levels/LevelData.h"
+#include "game/outremonde/Compagnons.h"
 #include "game/outremonde/Formes.h"
 #include "game/outremonde/Vif.h"
 
@@ -61,6 +62,7 @@ struct Save {
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
+    CompanionsSave companions;        // étape 5 (key « companions »): the treats each companion ate, its role's level
     FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
     Vif vif;                          // the vif, the armours and their plates (key « vif »)
     Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
