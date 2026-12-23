@@ -1428,6 +1428,33 @@ Le solveur prouve ce qu'on lui demande, pas le geste de la salle. Ce qui suit a 
     C++ et juger ses types par la différence. Après `extract.py`, restaurer `tools/i18n/catalog.json` s'il ramène un texte d'autrui.
 12. **Faire relire par un tiers avant de rendre** : la relecture a prouvé dix défauts dans des salles toutes « prouvées ».
 
+**Les Conduits, famille Parcours (écrit, prouvé, éteint).** `contre_courant` (variantes 1, 4, 5) et `piste_elan` (1, 2) sont à la
+fin de `outremonde_salles.py`, inscrits avec `ETEINT` : aucun tirage ne les voit avant que la livraison de la région ne leur
+donne son numéro. Pour les essayer, un arbre d'essai rend `"conduits"` dans `region()` et remplace `ETEINT` par 1.
+
+13. **Le vent (`current`) déplace, il ne donne pas de vitesse** : il s'ajoute à la course (150 px/s), tant que la boîte de Nova
+    touche son rectangle. Un vent de face de 100 se remonte à 50 px/s ; à 150 et plus, on n'avance plus à pied. Il pousse aussi
+    qui se tient immobile : un appui où l'on doit se poser reste hors du rectangle (22 px au-dessus de l'appui), et le trésor
+    aussi. Un vent vers le bas de 120 écrase le saut (12 px au lieu de 58) : quatre rangs deviennent infranchissables.
+14. **`current` ne se commande pas** (aucune action), et **`updraft` ne porte que Nova qui plane** (pouvoir `glide`) : sans ce
+    pouvoir, il ralentit seulement la chute. « Les colonnes d'air » et tout souffle lancé par un levier attendent une ligne de
+    moteur (donner à `current` les actions `open` / `close` / `toggle` d'`updraft`).
+15. **L'accélérateur (`boost_pad`) ne vaut qu'au bord** : au sol, hors de lui, 700 px/s retombent à 150 en 0,3 s ; un tapis
+    (`conveyor`) déplace sans donner de vitesse au saut. Le saut lancé à 700 passe 16 et 17 rangs de vide, le double saut 13 ; avec le Dash
+    (plus de 20) l'accélérateur n'est plus nécessaire : la largeur seule ne tient pas un pouvoir en échec. En l'air, tenir la direction freine (1100) plus que la lâcher (450).
+16. **Prouver que la mécanique compte** : `K.sans` ne sert pas ici (l'analyseur ignore le vent et l'accélérateur). Ôter la
+    mécanique dans le monde d'essai et rejouer la preuve : elle doit échouer (fait : vent sous les auvents, piste sans
+    accélérateur).
+17. **Une salle typée ne reçoit aucune créature** que son type ne pose pas. Les huit créatures des Conduits, posées à la main
+    sur le trajet de `porte_qui_se_referme`, `sol_interdit`, `danger_aux_trousses` et `grand_puits` (6 salles, 48 essais) :
+    46 tiennent ; seule la ligne d'éclats suivie en tombant du grand puits casse (rivetin, girovanne dans le puits), et la
+    montée du pan de la porte coûte un cœur (rivetin, grenaillon). Le solveur ne dit rien de l'injustice ressentie : un type
+    qui veut des créatures les pose lui-même, hors du trajet prouvé. Un tapis (`conveyor`) ne barre que sous un plafond
+    bas : sinon on le saute.
+18. **Mini ne se prouve pas encore** : ni le solveur ni l'analyseur ne connaissent une forme, et `cosmic_tests "formes"` ne
+    sait que marcher tout droit dans un passage à une seule fissure. `dans_la_machine` attend un départ « en Mini » pour le
+    solveur.
+
 #### Les grandes salles et l'étal (second lot des défis)
 
 Trois types écrits et prouvés dans un monde d'essai, tous **éteints** : rien n'entre dans un tirage.

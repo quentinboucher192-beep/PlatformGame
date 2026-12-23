@@ -3363,6 +3363,199 @@ def eau_a_regler(K, R, v):
     K.tiers(R, top_limit=F - 26)
 
 
+# ============================================================================== Parcours des Conduits
+# Écrits et prouvés pour les Conduits, encore éteints (ETEINT) : la livraison de la région leur donnera son numéro.
+def _conduits_lisse(K, x0, y0, x1, y1):
+    """Une paroi sans prise : on ne la grimpe pas, on n'y prend pas appui."""
+    i = K.L.solid(x0, y0, x1, y1, K.ROCK)
+    K.objet(i)["props"]["grip"] = False
+    return i
+
+
+def _conduits_vent(K, x0, y0, x1, y1, vers, force):
+    """Un courant d'air sur ce rectangle, s'il n'est pas vide ; `vers` : left, right, up ou down."""
+    if x1 > x0 and y1 > y0:
+        return K.L.current(x0, y0, x1, y1, vers, force)
+
+
+def _conduits_degage(K, R, x0, y0, x1, y1):
+    """Rien ne doit se trouver là (une branche d'escalier, un appui voisin) : sinon le type renonce ; la place est prise."""
+    x0, x1 = max(x0, R.X0), min(x1, R.x1)
+    if x1 > x0:
+        if not R.free(x0, y0, x1, y1):
+            raise K.Impossible("un appui voisin donnerait le trésor sans le vent")
+        R.take(x0, y0, x1, y1)
+
+
+@type_de_salle(depuis=(ETEINT, 0, 0, ETEINT, ETEINT), tension=2)
+def contre_courant(K, R, v):
+    """Un vent qui fait partie du terrain : on le remonte, on le subit ou on s'en sert, d'abri en abri.
+    1 Le vent de côté : une cheminée à gravir ; à chaque étage le vent change de côté et déporte le saut, qu'il faut viser à
+      côté. 4 Le vent d'en haut : des terrasses trop hautes pour un saut écrasé par le vent ; on prend sa hauteur sous l'auvent
+      le plus proche de la marche, puis on sort dans le vent. 5 Dos au vent : la niche est hors de portée quand on passe dessous ;
+      on remonte le vent jusqu'à l'abri du fond, on se retourne et l'on se jette avec lui.
+    (2, Les colonnes d'air, et 3, Le delta, ne sont pas écrites.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T = K.L, R.F, K.T
+    W, haut = {1: (24, 31), 4: (42, 25), 5: (42, 30)}[v]
+    col, s = _parcours_bande(K, R, W, F - haut)
+    if v != 1:  # au bord de la bande, ni escalier ni branche d'où sauter par-dessus le vent
+        _conduits_degage(K, R, *col(W, W + 6), F - haut, F - 3)
+    gain = _parcours_fiche(K, R, ("eclats", "objet") if v != 5 else ("eclats",), mecanique="")
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    lisse = lambda u0, y0, u1, y1: _conduits_lisse(K, col(u0, u1)[0], y0, col(u0, u1)[1], y1)
+    vers_mur, vers_salle = ("left", "right") if s > 0 else ("right", "left")
+    vent = lambda u0, y0, u1, y1, vers, force: _conduits_vent(K, col(u0, u1)[0], y0, col(u0, u1)[1], y1, vers, force)
+    if v == 1:
+        # La cheminée : close, sans prise, une entrée au pied du côté de la salle. Dedans, un étage tous les cinq rangs.
+        lisse(0, F - 30, 1, F)
+        lisse(17, F - 30, 18, F - 4)
+        lisse(0, F - 31, 18, F - 30)
+        etages = 4
+        yh = F - 5 * etages - 4  # la tablette du trésor
+        while True:  # le vent change de côté à chaque étage ; on vise un rang contre lui, sur place, ou quatre rangs avec lui
+            sens, us, vents = random.choice((-1, 1)), [random.choice((3, 11))], []
+            for k in range(1, etages + 1):
+                sens = -sens
+                vents.append(sens)
+                us.append(us[-1] + sens * (4 if k == etages else random.choice((-1, 0, 4))))  # la tablette : toujours avec le vent
+            if all(1 <= u <= 13 for u in us[:-1]) and 1 <= us[-1] <= 11:
+                break
+        places = []
+        for k in range(1, etages + 1):
+            y, u = F + 1 - 5 * k, us[k - 1]
+            L.oneway(*col(u, u + 4), y, K.BRANCH)
+            places.append((u, y))
+            if k > 1:
+                L.shard(mid(u, u + 4), y - 1.5)
+            vent(1, y - 5, 17, y - 1.5, vers_salle if vents[k - 1] > 0 else vers_mur, 110)  # il ne touche pas qui se tient sur l'étage
+        u = us[-1]
+        lisse(u, yh, u + 6, yh + 1)
+        tresor = _parcours_tresor(K, R, gain, *col(u, u + 6), yh)
+        L.light(mid(2, 16), F - 2, "#9fe8ff", 70, 0.2)
+        depart = (mid(14, 16), F)
+        texte = ("Dans cette cheminée, le vent change de côté à chaque étage et déporte ton saut. "
+                 "Regarde d'où il souffle avant de sauter, et vise à côté.")
+        K.preuve(R, "la cheminée, du pied au trésor", depart, tresor[0])
+        for k in (1, 2):  # une course longue : le solveur la trouve aussi par étages
+            K.preuve(R, "la cheminée, de l'étage %d au trésor" % (k + 1), (mid(places[k][0], places[k][0] + 4), places[k][1]), tresor[0])
+        signe, entree = mid(19, 21), depart
+    elif v == 4:
+        # Trois terrasses sans prise de quatre rangs chacune ; le vent pèse partout, sauf sous les auvents.
+        marches = [31, 21, 11]  # la colonne de chaque marche, en s'éloignant de la salle
+        sols = [F, F - 4, F - 8, F - 12]
+        for k, r in enumerate(marches):
+            lisse(0, sols[k + 1], r, sols[k])
+        abris = []
+        for k, r in enumerate(marches):  # le bon auvent touche presque la marche ; l'autre est trop loin : le vent rabat avant
+            abris += [(r + 1, r + 4, sols[k] - 8), (r + 6, r + 9, sols[k] - 8)]
+        abris.append((3, 9, sols[3] - 6))  # et un dernier, sur le trésor
+        for a, b, y in abris:
+            lisse(a, y, b, y + 1)
+            L.light(mid(a, b), y + 2, "#9fe8ff", 46, 0.2)
+        bornes = [W] + marches + [0]
+        for k in range(4):  # le vent, colonne par colonne : jusqu'au sol, ou jusqu'au toit de l'auvent
+            a, b = bornes[k + 1], bornes[k]
+            coupes = sorted([(x0, x1, y) for x0, x1, y in abris if a <= x0 and x1 <= b])
+            u = a
+            for x0, x1, y in coupes:
+                vent(u, F - 25, x0, sols[k], "down", 120)
+                vent(x0, F - 25, x1, y, "down", 120)
+                u = x1
+            vent(u, F - 25, b, sols[k], "down", 120)
+        tresor = _parcours_tresor(K, R, gain, *col(2, 10), sols[3])
+        depart = (mid(W - 2, W), F)
+        texte = ("Ici le vent tombe d'en haut et écrase tes sauts. Sous un auvent, il ne souffle pas : prends ta hauteur "
+                 "sous celui qui touche presque la marche, puis sors dans le vent.")
+        K.preuve(R, "les trois marches, d'auvent en auvent", depart, tresor[0])
+        signe, entree = mid(W - 2, W), depart
+    else:
+        # Le vent vient du mur. En bas on le remonte, d'abri en abri ; en haut il porte le saut de l'abri du fond à la niche.
+        ya, yn = F - 14, F - 13
+        _parcours_montee(K, R, *col(1, 7), ya, prise=True)
+        L.oneway(*col(1, 8), ya, K.BRANCH)
+        _parcours_corniche(K, R, *col(27, 34), yn, prise=True)
+        tresor = _parcours_tresor(K, R, gain, *col(27, 34), yn)
+        # Dix-neuf rangs de vide : le double saut n'y suffit pas (13 rangs) ; avec le vent, on arrive de haut.
+        vent(8, F - 30, 27, F - 8, vers_salle, 160)
+        coupe = [(18, 21), (35, 38)]  # les abris du bas : un coupe-vent de deux rangs, trois colonnes de calme derrière lui
+        u = 9
+        for a, b in coupe:
+            vent(u, F - 7, a - 1, F, vers_salle, 100)
+            L.solid(col(a - 1, a)[0], F - 2, col(a - 1, a)[1], F, K.ROCK)
+            L.light(mid(a, b), F - 3, "#9fe8ff", 46, 0.2)
+            u = b
+        vent(u, F - 7, W - 4, F, vers_salle, 100)  # l'entrée et le panneau restent au calme
+        depart, abri = (mid(W - 4, W - 2), F), (mid(3, 6), ya)
+        texte = ("Le vent vient du fond. Remonte-le d'abri en abri, grimpe au calme contre le mur, puis retourne-toi : "
+                 "saute dos au vent, il te portera jusqu'à la niche.")
+        K.preuve(R, "remonter le vent jusqu'à l'abri du fond", depart, abri)
+        K.preuve(R, "le saut dos au vent, de l'abri à la niche", abri, tresor[0])
+        signe, entree = mid(W - 2, W), depart
+    L.sign(signe, F, texte)
+    K.calme(R, signe - 2, F - 4, signe + 2, F)
+    K.tiers(R, top_limit=F - (8 if v == 1 else 3))
+    for p in K.passages(R):
+        K.preuve(R, "l'entrée depuis " + p, p, entree)
+
+
+@type_de_salle(depuis=(ETEINT, ETEINT), tension=2)
+def piste_elan(K, R, v):
+    """Prendre son élan sur un accélérateur et le garder jusqu'au grand saut : rien ne poursuit, on court pour aller loin.
+    1 Contre les tapis : deux conduits bas mènent à l'accélérateur, chacun sur un tapis ; l'un porte, l'autre ramène. Puis le saut
+      lancé par-dessus la cuvette. 2 Le tremplin à étages : trois corniches en face ; plus on garde de vitesse en l'air, plus
+      haut on arrive.
+    (3, La descente glissante, 4, La croûte trop mince, et 5, Le ricochet, ne sont pas écrites.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T = K.L, R.F, K.T
+    vide = 16 if v == 1 else 17      # la cuvette : plus large que le double saut (13 rangs) ; le Dash, lui, peut la passer
+    W, yt = vide + (26 if v == 1 else 23), F - 13
+    col, s = _parcours_bande(K, R, W, F - 27)
+    gain = _parcours_fiche(K, R, ("eclats",), mecanique="")
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    bord = 8 + vide                  # le bout de la piste
+    vers_mur = "left" if s > 0 else "right"
+    _conduits_lisse(K, col(0, 1)[0], F - 27, col(0, 1)[1], F)  # le mur d'en face : on n'y grimpe pas
+    L.oneway(*col(bord, W - 6), yt, K.BRANCH)
+    L.boost(*col(bord, bord + 5), yt, vers_mur, 700)
+    _parcours_montee(K, R, *col(W - 6, W), yt - (4 if v == 1 else 0), prise=True)
+    L.oneway(*col(W - 7, W), yt, K.BRANCH)
+    depart = (mid(W - 5, W - 2), yt)
+    if v == 1:
+        # Deux conduits bas de plafond jusqu'à l'accélérateur, chacun sur un tapis qu'on ne peut pas sauter : l'un porte,
+        # l'autre court plus vite que Nova et la ramène à l'entrée.
+        L.oneway(*col(bord + 6, W), yt - 4, K.BRANCH)
+        porte = random.choice((0, 1))
+        for k, y in enumerate((yt, yt - 4)):
+            L.conveyor(*col(bord + 7, W - 7), y, (-1 if s > 0 else 1) * (110 if k == porte else -260))
+            _conduits_lisse(K, col(bord + 7, W - 7)[0], y - 2.5, col(bord + 7, W - 7)[1], y - 1.5)
+        _parcours_corniche(K, R, *col(1, 8), yt, prise=True)
+        tresor = _parcours_tresor(K, R, gain, *col(1, 8), yt)
+        texte = ("Deux conduits mènent à l'accélérateur, chacun sur un tapis : regarde leur sens, l'un te porte, l'autre te ramène. "
+                 "Puis cours sur l'accélérateur et saute au bout de la piste.")
+        K.preuve(R, "le saut lancé par-dessus la cuvette", depart, tresor[0])
+    else:
+        # En face, trois corniches. La basse se prend du sol ; la moyenne demande l'élan ; la haute, l'élan gardé en l'air.
+        L.oneway(*col(1, 8), F - 3, K.BRANCH)
+        L.shards_line(col(1, 8)[0] + 2, F - 4.5, col(1, 8)[1] - 2, F - 4.5, 2)
+        ym, yh = yt + 2, yt - 5
+        L.oneway(*col(1, 8), ym, K.BRANCH)
+        moyenne = [L.shard(mid(2, 4), ym - 1.5), L.shard(mid(6, 8), ym - 1.5)]
+        L.oneway(*col(1, 8), yh, K.BRANCH)
+        tresor = _parcours_tresor(K, R, gain, *col(1, 8), yh)
+        texte = ("Trois corniches en face. Cours sur l'accélérateur et saute au bout : plus tu gardes de vitesse, plus haut "
+                 "tu arrives. En l'air, lâche la direction : la tenir te freine.")
+        K.preuve(R, "le saut lancé jusqu'à la corniche moyenne", depart, moyenne[0])
+        K.preuve(R, "l'élan gardé jusqu'à la corniche haute", depart, tresor[0])
+    L.sign(mid(W - 9, W - 7), F, texte)
+    K.calme(R, col(W - 10, W - 6)[0], F - 4, col(W - 10, W - 6)[1], F)
+    K.tiers(R, top_limit=F - 8)
+    for p in K.passages(R):
+        K.preuve(R, "le départ de la piste depuis " + p, p, depart)
+
+
 # ------------------------------------------------------------------------------ les grandes salles et l'étal (éteints : 99)
 # Rien d'ici n'entre dans un tirage : `grand_repere` et `antre_du_gardien` sont « unique » (poids 0), et `etal` attend sa
 # livraison (ETEINT : la session qui livre le monde y met son numéro).
