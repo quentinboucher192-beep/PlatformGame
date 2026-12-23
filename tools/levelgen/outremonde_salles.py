@@ -897,3 +897,143 @@ def trois_grilles(K, R, v):
         mi = K.lieu(R, ((za + zb) / 2, F - 9 + 1.5))  # sous la ligne, à mi-course : les pieds de Nova pendue
         prouver(chrono, (xl, F - 12), temps, etapes=[mi])
     constellation_fin(K, R, or_["levier"], "activate", cachees, retirer=[g["porte"] for g in loges], changer={g["levier"]: tire for g in loges})
+
+
+def epreuve_du_pouvoir_galerie(K, R, w, hh, devant=4):
+    """Une galerie fermée posée au sol, collée à un bord de la salle ou plantée plus loin : un toit, un fond, une porte
+    basse pour bouche. Tous ses murs sont sans prise. Décollée du bord, elle reçoit des branches des deux côtés : on la passe
+    par son toit. Rend (sens, bouche, t, mur) ; t(a, b) : les colonnes de a à b tuiles de la bouche vers le fond ;
+    mur(c0, y0, c1, y1) pose un bloc sans prise. Sens 1 : la salle est à droite de la bouche."""
+    L, F = K.L, R.F
+    places = []
+    for sens in (1, -1):
+        for recul in (0, *range(4, R.x1 - R.X0 - w - devant + 1)):  # du bord au fond de la galerie : collée, ou la place de 4 tuiles de branches
+            x = R.X0 + recul if sens > 0 else R.x1 - w - recul
+            d0, d1 = (x + w, x + w + devant) if sens > 0 else (x - devant, x)
+            r0, r1 = (x - min(recul, 4), x) if sens > 0 else (x + w, x + w + min(recul, 4))
+            if R.free(x, F - hh - 4, x + w, F) and R.free(d0, F - hh - 4, d1, F) and (not recul or R.free(r0, F - hh - 4, r1, F)):
+                places.append((x, sens, d0, d1, r0, r1))
+    if not places:
+        raise K.Impossible("pas de place pour la galerie")
+    x, sens, d0, d1, r0, r1 = random.choice(places)
+    bouche = x + w if sens > 0 else x
+
+    def t(a, b):
+        return (bouche - b, bouche - a) if sens > 0 else (bouche + a, bouche + b)
+
+    def mur(c0, y0, c1, y1):
+        K.objet(L.solid(c0, y0, c1, y1, K.ROCK))["props"]["grip"] = False
+    mur(x, F - hh - 1, x + w, F - hh)
+    mur(*(t(w - 1, w)[0], F - hh, t(w - 1, w)[1], F))
+    mur(*(t(0, 1)[0], F - hh, t(0, 1)[1], F - 4))  # la bouche : une porte basse, rien n'entre par le haut
+    R.take(x, F - hh - 4, x + w, F)
+    R.take(d0, F - hh - 4, d1, F)
+    if r1 > r0:
+        R.take(r0, F - hh - 4, r1, F)
+        for k in range(1, (hh + 4) // 4 + 1):
+            if 4 * k < hh + 1:
+                L.oneway(d0, d1, F - 4 * k, K.BRANCH)
+                L.oneway(r0, r1, F - 4 * k, K.BRANCH)
+    K.calme(R, min(x, d0), F - hh - 4, max(x + w, d1), F)
+    return sens, bouche, t, mur
+
+
+@type_de_salle(depuis=(1, 1, 1), tension=2)
+def epreuve_du_pouvoir(K, R, v):
+    """Le Dash, que Nova a forcément derrière un mur de cristal. 1 : la leçon, trois pans de cristal — au sol, en l'air,
+    au plafond. 2 : sans toucher terre, des îlots au-dessus de l'acide, trop loin pour deux sauts. 3 : le détournement, le Dash
+    visé vers le haut sert d'ascenseur. (4 et 5 ne sont pas écrites : voir le rapport.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    if K.zone(R.id) is None:
+        raise K.Impossible("le Dash n'est pas sûr ici : la salle n'est pas derrière un mur de cristal")
+    L, F = K.L, R.F
+    P = list(K.passages(R))
+    if v == 1:
+        w, hh = 41, 8
+        s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+        K.fiche(R, recompense="eclats")
+        milieu = lambda a, b: sum(t(a, b)) / 2
+        # Au sol : un pan dans un mur, on fonce dedans.
+        c0, c1 = t(5, 7)
+        mur(c0, F - hh, c1, F - 4)
+        pans = [L.gate(c0, F - 4, 2, 4, "dash")]
+        # En l'air : une fenêtre de cristal à hauteur de saut.
+        c0, c1 = t(14, 16)
+        mur(c0, F - hh, c1, F - 6)
+        mur(c0, F - 3, c1, F)
+        pans.append(L.gate(c0, F - 6, 2, 3, "dash"))
+        # Au plafond : le trésor est à l'étage, sous une dalle ; le pan est dans la dalle.
+        c0, c1 = t(23, 25)
+        mur(c0, F - hh, c1, F - 3)
+        d0, d1 = t(25, w - 1)
+        p0, p1 = t(27, 30)
+        mur(d0, F - 4, p0, F - 3)
+        mur(p1, F - 4, d1, F - 3)
+        pans.append(L.gate(p0, F - 4, 3, 1, "dash"))
+        f0, f1 = t(30.5, 32.5)
+        fin = L.trigger(f0, F - hh, f1, F - 4)
+        n = len(L.data["objects"])
+        a, b = t(33.5, w - 2)
+        L.shards_line(a, F - 5.5, b, F - 5.5, 6)
+        tresor = [o["id"] for o in L.data["objects"][n:]]
+        L.light(milieu(30, w - 1), F - 6, "#ffd98a", 90, 0.1)
+        for a in (6, 15, 28.5):
+            L.light(milieu(a, a), F - 5, "#39f0d8", 60, 0.1)
+        L.sign(bouche + 2 * s, F, "Trois pans de cristal : un au sol, un en l'air, un au plafond. Le Dash part où tu vises, même vers le haut.")
+        K.reussie(R, fin, "enter", retirer=pans)
+        K.tiers(R)
+        etage = (milieu(33, w - 2), F - 4)
+        K.preuve(R, "le pan du sol", (bouche + 2 * s, F), (milieu(9, 12), F), pouvoirs=["dash"])
+        K.preuve(R, "la fenêtre", (milieu(9, 12), F), (milieu(18, 21), F), pouvoirs=["dash"])
+        K.preuve(R, "le pan du plafond", (milieu(18, 21), F), etage, pouvoirs=["dash"])
+        K.preuve(R, "ressortir", etage, (bouche + 2 * s, F), pouvoirs=["dash"])
+        for p in P:
+            K.preuve(R, "la bouche depuis " + p, p, (bouche + 2 * s, F), pouvoirs=["dash"])
+    elif v == 2:
+        # Mesuré au solveur : sans Dash, Nova passe 13 tuiles (saut, double saut, élan) et pas 15 ; avec lui, plus de 20.
+        trou, ile, hh, n = 17, 3, 10, 2  # (trois trous ne tiennent pas dans une case)
+        w = 4 + n * trou + (n - 1) * ile + 6
+        s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+        K.fiche(R, recompense="objet", mortelle=True)
+        milieu = lambda a, b: sum(t(a, b)) / 2
+        c0, c1 = t(2, 4)
+        L.solid(c0, F - 2, c1, F, K.ROCK)  # le tremplin : on y monte en entrant
+        appuis, a = [(2, 4)], 4
+        for i in range(n):
+            b = a + trou
+            L.liquid(*t(a, b), F - 1, F, "acid")
+            e = (b, b + ile) if i < n - 1 else (b, w - 1)
+            mur(*(t(*e)[0], F - 2, t(*e)[1], F))
+            appuis.append(e)
+            a = e[1]
+        g0, g1 = t(w - 4, w - 2)
+        tresor = [L.obj("om_objet", [(g0 + g1) / 2 * K.T - 8, (F - 2) * K.T - 28, 16, 16], props={"objet": "etoile", "n": 1})]
+        L.light((g0 + g1) / 2, F - 5, "#ffd98a", 90, 0.1)
+        L.sign(bouche + 2 * s, F, "L'acide ne pardonne pas, et les îlots sont trop loin pour deux sauts. Saute, saute encore, puis Dash : "
+                                  "il te revient dès que tu te poses.")
+        K.tiers(R)
+        lieux = [(milieu(*e), F - 2) for e in appuis]
+        for i in range(n):
+            K.preuve(R, "le trou %d" % (i + 1), lieux[i], lieux[i + 1], pouvoirs=["dash"])
+            K.preuve(R, "le trou %d, au retour" % (i + 1), lieux[i + 1], lieux[i], pouvoirs=["dash"])
+        for p in P:
+            K.preuve(R, "le tremplin depuis " + p, p, lieux[0], pouvoirs=["dash"])
+    else:
+        w, hh, haut = 15, 15, 10  # deux sauts montent de 6,4 tuiles, trois de 9,1 : le rebord est plus haut
+        s, bouche, t, mur = epreuve_du_pouvoir_galerie(K, R, w, hh)
+        K.fiche(R, recompense="objet")
+        milieu = lambda a, b: sum(t(a, b)) / 2
+        c0, c1 = t(6, w - 1)
+        mur(c0, F - haut, c1, F)  # le rebord, plus haut que deux sauts
+        g0, g1 = t(w - 5, w - 3)
+        tresor = [L.obj("om_objet", [x * K.T - 8, (F - haut) * K.T - 28, 16, 16], props={"objet": "orbe", "n": 1}) for x in (g0, g1)]
+        L.light((g0 + g1) / 2, F - haut - 3, "#ffd98a", 90, 0.1)
+        L.light(milieu(1, 6), F - haut, "#39f0d8", 70, 0.1)
+        L.sign(bouche + 2 * s, F, "Deux sauts n'y suffisent pas, et ces murs ne se grimpent pas. Le Dash ne va pas que devant toi.")
+        K.tiers(R)
+        rebord = (milieu(7, 10), F - haut)
+        K.preuve(R, "monter au rebord", (milieu(1, 6), F), rebord, pouvoirs=["dash"])
+        K.preuve(R, "redescendre", rebord, (bouche + 2 * s, F), pouvoirs=["dash"])
+        for p in P:
+            K.preuve(R, "le pied du rebord depuis " + p, p, (milieu(1, 6), F), pouvoirs=["dash"])
