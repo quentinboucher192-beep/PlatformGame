@@ -21798,7 +21798,12 @@
   {
    "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
    "where": [
-    "editors/level_editor/LevelEditorObjectMenu.cpp",
+    "editors/level_editor/LevelEditorObjectMenu.cpp"
+   ]
+  },
+  {
+   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler",
+   "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -86790,7 +86795,7 @@
    ]
   },
   {
-   "fr": "Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler",
+   "fr": "Placez Nova : clic, Entrée ou A pour tester d'ici · Échap ou B pour annuler",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -127818,6 +127823,12 @@
    "fr": "Windows : un téléchargement coupé par le réseau avant la fin (l'installateur d'une mise à jour, par exemple) est bien signalé comme une erreur, au lieu d'être gardé comme un fichier complet.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Windows réserve ce nom : changez l'identifiant, ou laissez-le vide pour qu'il soit choisi.",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
