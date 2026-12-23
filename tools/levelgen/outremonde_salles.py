@@ -922,6 +922,44 @@ def _parcours_montee(K, R, x0, x1, y, prise=False):
         K.L.oneway(*((x0, x0 + 4) if i % 2 else (x1 - 4, x1)), yy, K.BRANCH)
 
 
+@type_de_salle(depuis=(1,), tension=2, forme="large")
+def convoi(K, R, v):
+    """Des porteurs traversent le vide, du quai de départ à la corniche du trésor, et la salle leur barre la route.
+    1 (b du catalogue) Deux wagons : deux porteurs l'un au-dessus de l'autre ; on saute de l'un à l'autre selon ce qui barre la voie."""
+    L, F, T = K.L, R.F, K.T
+    yt = F - 16  # la voie du haut ; celle du bas est 5 tuiles dessous
+    a, b = _parcours_travee(K, R, R.Y0, yt + 7, 86, 106)
+    s = random.choice((1, -1))  # 1 : le départ est à gauche
+    n = b - a - 13  # la corniche du trésor reste à 13 tuiles du bout de la travée : on ne l'atteint d'aucun mur
+    col = (lambda u0, u1: (a + u0, a + u1)) if s > 0 else (lambda u0, u1: (b - u1, b - u0))
+    lo = lambda u0, u1: col(u0, u1)[0]
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    bloc = lambda u0, u1, y0, y1: K.objet(L.solid(lo(u0, u1), y0, col(u0, u1)[1], y1, K.ROCK))["props"].update(grip=False)
+    gain = _parcours_fiche(K, R, ("eclats",), mecanique="lianes")
+    _parcours_montee(K, R, *col(0, 6), yt)
+    L.oneway(*col(0, 6), yt, K.BRANCH)
+    L.oneway(*col(0, 6), yt + 5, K.BRANCH)
+    R.take(a, R.Y0, b, yt + 7)
+    _parcours_corniche(K, R, *col(n - 7, n), yt, prise=True)
+    D = n - 16  # la course des porteurs, de u = 6 à u = n - 10
+    wagons = [L.moving(lo(6, 9), y, 3, s * D, 0, speed=110, wait=1.0, active=False, oneway=True) for y in (yt, yt + 5)]
+    seuil = L.trigger(col(5, 10)[0], yt - 4, col(5, 10)[1], yt + 5)
+    L.event(seuil, "enter", [{"type": "activate", "target": ",".join(wagons)}])
+    haut = random.random() < 0.5
+    for u in _parcours_rang(12, n - 16, 6, 10):
+        bloc(u, u + 6, *((R.Y0, yt) if haut else (yt + 1, yt + 5)))  # la voie du haut barrée jusqu'au plafond, ou celle du bas
+        haut = not haut
+    L.sign(mid(7, 9), F, "Deux porteurs partent ensemble, l'un au-dessus de l'autre. Quand la voie du haut est barrée, laisse-toi "
+                         "descendre sur celui du bas (Bas + Saut) ; quand c'est celle du bas, remonte d'un saut.")
+    K.calme(R, lo(7, 9) - 2, F - 4, lo(7, 9) + 4, F)
+    _parcours_tresor(K, R, gain, *col(n - 7, n), yt)
+    K.tiers(R, top_limit=F - 8)
+    depart, quai = (mid(2, 4), yt), (mid(n - 6, n - 2), yt)
+    K.preuve(R, "le voyage, du quai au trésor", depart, quai)
+    for p in K.passages(R):
+        K.preuve(R, "le quai depuis " + p, p, depart)
+
+
 @type_de_salle(depuis=(1,), tension=2)
 def voyage_suspendu(K, R, v):
     """Traverser le vide pendue aux câbles : on ne choisit ni la vitesse ni la direction, seulement l'instant où l'on lâche.
