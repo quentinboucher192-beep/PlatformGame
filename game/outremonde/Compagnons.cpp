@@ -64,10 +64,14 @@ Enemy* nearestEnemy(GameWorld& w, Vec2 from, float reach) {
     return best;
 }
 
-bool crackedBlock(const LevelEntity& e) {
+/// Whether the « Lourd » may break what the power `power` breaks: only once Nova has found that power, carried or not —
+/// a wall that asks for a power is a door of the world, a companion does not open it before her.
+bool opens(const GameWorld& w, const std::string& power) { return !w.outremonde || w.outremonde->trouve(power); }
+
+bool crackedBlock(const GameWorld& w, const LevelEntity& e) {
     if (e.type() != "power_gate") return false;
     const std::string power = e.object().propStr("power");
-    return power == "impulse" || power == "ground_pound";
+    return (power == "impulse" || power == "ground_pound") && opens(w, power);
 }
 
 /// A wall a power breaks, still standing (its collider is there).
@@ -272,6 +276,7 @@ void CompanionRoles::heal(Worker& k, GameWorld& w) {
 
 bool CompanionRoles::guard(GameWorld& w, Player& p, const DamageInfo& d) {
     if (d.type == DamageType::Hazard || d.fromPlayer) return false;  // a trap one stands in is not a blow
+    if (w.cinematic().active()) return false;  // a film: no act of a role (step)
     for (Worker& k : workers_) {
         if (k.role != Role::Gardien || k.cooldown > 0.0f) continue;
         k.cooldown = k.tune.period;
@@ -341,7 +346,7 @@ void CompanionRoles::charge(Worker& k, GameWorld& w, float dt) {
             const LevelEntity* best = nullptr;
             float bestD = k.tune.reach;
             for (const auto& en : w.entities()) {
-                if (!crackedBlock(*en) || !standing(w, *en)) continue;
+                if (!crackedBlock(w, *en) || !standing(w, *en)) continue;
                 const Vec2 c = en->box.center();
                 const float d = len(c - k.pos);
                 if (d >= bestD) continue;
@@ -384,7 +389,8 @@ void CompanionRoles::charge(Worker& k, GameWorld& w, float dt) {
         const Rect blow = body.expanded(8.0f);
         const int hits = w.damageEnemies(blow, dmg);
         // The cracked rock and the cracked floors give way under it, as under the powers that break them.
-        const bool broke = w.powerHit("impulse", blow) | w.powerHit("ground_pound", blow);
+        // (Those of a power Nova has not found stand: opens.)
+        const bool broke = (opens(w, "impulse") && w.powerHit("impulse", blow)) | (opens(w, "ground_pound") && w.powerHit("ground_pound", blow));
         if (hits > 0 || broke) {
             did(k, k.pos);
             w.shakeAt(blow, 0.22f);
@@ -517,7 +523,8 @@ void CompanionRoles::step(GameWorld& w, const Layout& layout, const std::set<std
     // The slots a « Porteuse » lends (étape 2: never saved, said again at each visit, here in the simulation).
     if (w.outremonde && w.outremonde->bonusCases() != bagBonus()) w.outremonde->bonusCases(bagBonus());
     Player& p = w.player();
-    const bool playing = w.state() == WorldState::Playing && p.alive();
+    // A film (the world is « Playing » under it): no act of a role — it neither strikes, parries nor heals; it follows.
+    const bool playing = w.state() == WorldState::Playing && p.alive() && !w.cinematic().active();
     int index = 0;
     for (Worker& k : workers_) {
         if (first) {
@@ -531,7 +538,7 @@ void CompanionRoles::step(GameWorld& w, const Layout& layout, const std::set<std
         if (first) k.prev = k.pos;
         if (k.senseLeft > 0.0f) k.senseLeft -= dt;
         if (!playing) {
-            // Nova fell, the visit ends: nothing new begins, what was begun stops.
+            // Nova fell, the visit ends, a film plays: nothing new begins, what was begun stops.
             if (k.act != Worker::Act::Follow) {
                 k.act = Worker::Act::Follow;
                 k.cooldown = k.tune.period;

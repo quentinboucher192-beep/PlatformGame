@@ -260,3 +260,42 @@ TEST_CASE("outremonde compagnons écrans: in English, what a companion says on a
     lumi.hatched = true;
     v.game->outremondeCompanions().start(v.w(), lumi, true, save);
 }
+
+TEST_CASE("outremonde compagnons écrans: the real scene steps the role — the companion follows Nova, and Braise spits at a creature") {
+    Visit v("pyralis", "");
+    if (!v.game || !v.game->world()) return;
+    OutremondeCompanions& oc = v.game->outremondeCompanions();
+    CHECK(oc.active());
+    CHECK(static_cast<bool>(v.w().blowGuard));
+    Player& p = v.w().player();
+    p.setInvulnerable(100000.0f);
+    // Beside a creature of the world, awake or not: an ember leaves within its period.
+    const Enemy* near = nullptr;
+    for (const auto& e : v.w().enemies())
+        if (e->alive() && !e->def().isBoss && (!near || std::abs(e->center().x - p.center().x) < std::abs(near->center().x - p.center().x))) near = e.get();
+    CHECK(near != nullptr);
+    if (!near) return;
+    p.teleportTo({near->box.center().x - 120.0f, near->box.bottom()});
+    v.app.runFrames(30 * 8);
+    const outremonde::Worker& k = oc.roles().workers().front();
+    CHECK(std::abs(k.pos.x - p.center().x) < 260.0f && std::abs(k.pos.y - p.center().y) < 260.0f);  // it came along: stepped by the scene
+    CHECK(k.acts >= 1 || !near->alive());
+}
+
+TEST_CASE("outremonde compagnons écrans: nothing of a role in a level of the campaign, a companion along or not") {
+    Visit v("glacior", "");  // (its visit is left below: only its services are used)
+    while (v.app.topScene()) {
+        v.app.popScene();
+        v.app.runFrames(2);
+    }
+    v.game = nullptr;
+    std::unique_ptr<Scene> scene = makeGameScene(*v.g, "sylvanox_01");
+    GameScene* game = static_cast<GameScene*>(scene.get());
+    v.app.pushScene(std::move(scene));
+    v.app.runFrames(30);
+    CHECK(game->world() != nullptr);
+    if (!game->world()) return;
+    CHECK(!game->outremondeCompanions().active());
+    CHECK(!static_cast<bool>(game->world()->blowGuard));
+    CHECK(game->companionBadge().empty());
+}

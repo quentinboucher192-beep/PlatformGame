@@ -55,13 +55,16 @@ public:
     /// 10 / 22), never larger than itself, and from one to the other while her change shows. Display only.
     static float formScale(const outremonde::FormeState& f);
     /// What the badge says of a companion at work now (French, i18n).
-    static std::string stateText(const outremonde::Worker& k);
+    int lent() const { return lent_; }  // the slots a « Porteuse » really lends, as last read (-1: none read)
+    /// `lent`: the slots the bag really took from a « Porteuse » (-1: not known, those of her role).
+    static std::string stateText(const outremonde::Worker& k, int lent = -1);
 
 private:
     outremonde::CompanionRoles roles_;
     std::string name_;  // the first one's, as the player named it
     std::string species_;
     float t_ = 0.0f;
+    int lent_ = -1;  // the slots a « Porteuse » really lends (the bag has its greatest size)
     float hudFade_ = 1.0f, hudAt_ = 0.0f;  // the badge over Nova: faded as the blocks of the HUD (HudFade)
     int sensed_ = 0;    // the scout's acts already told
     std::vector<std::string> told_;
