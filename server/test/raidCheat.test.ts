@@ -10,7 +10,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { report } from "../src/raidZones";
 import { bodyOf, countingDb, directCtx } from "./d1count";
-import { api, registerPlayer, seedAll, type TestPlayer } from "./helpers";
+import { api, holdClock, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 import { raidGroups } from "./raidGroups";
 
 beforeEach(seedAll);
@@ -225,6 +225,7 @@ describe("raids phase 7: the consensus against cheats", () => {
         // A registered player who does not play in this instance, a stranger: refused.
         const stranger = await registerPlayer("Etranger");
         expect((await send(stranger, inst, {})).status).toBe(403);
+        holdClock(); // the reports count in a fixed 10-minute window: the next one and the flood's are in the same
         await env.DB.prepare("UPDATE raid_instance_members SET left_at = ?2, active = 0 WHERE instance_id = ?1").bind(inst, new Date().toISOString()).run();
         expect((await send(p, inst, {})).status).toBe(403); // its seat was freed
         await env.DB.prepare("UPDATE raid_instance_members SET left_at = NULL, active = 1 WHERE instance_id = ?1").bind(inst).run();

@@ -5,7 +5,7 @@
 
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { api, registerPlayer, seedAll, verifiedRun, type TestPlayer } from "./helpers";
+import { api, holdClock, registerPlayer, seedAll, verifiedRun, type TestPlayer } from "./helpers";
 import { publish } from "./publish";
 
 beforeEach(seedAll);
@@ -250,6 +250,7 @@ describe("ADMINISTRATION › Modération", () => {
         await makeAdmin(admin);
         const rookie = await registerPlayer("Rookie");
         const id = await held(rookie, 50000);
+        holdClock(); // counted in a fixed 5-minute window: the write counted here and the refused one are in the same
         expect((await api("POST", `${V}/admin/moderation/comments/00000000-0000-4000-8000-000000000000`, { token: admin.token, body: { action: "remove" } })).status).toBe(404);
         await env.DB.prepare("UPDATE rate_limits SET count = 60 WHERE bucket LIKE 'admin_write:%'").run();
         const limited = await api("POST", `${V}/admin/moderation/records/${id}/review`, { token: admin.token, body: { decision: "VERIFIED" } });
