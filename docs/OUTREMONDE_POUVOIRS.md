@@ -2,7 +2,25 @@
 
 # Conception finale : les pouvoirs de l'Outremonde
 
-> **Conception, pas encore construite.** Ce document décrit ce qui est à faire (les pouvoirs de l'Outremonde, débloqués un par un et changeables depuis la pause) ; `docs/OUTREMONDE.md` décrit ce qui existe. Une fois la fonction livrée, il devient sa description.
+> **Construite** (règles, sauvegarde, onglet « Pouvoirs », cadre « porté », tests). Ce document est la conception d'origine ; ce qui a été bâti autrement est listé juste dessous.
+
+**Tel que construit — écarts à la conception**
+- **Fichiers** : l'onglet vit dans `ui/screens/OutremondePouvoirs.h/.cpp` (et non dans `OutremondeScreens.cpp`) et ses tests dans
+  `tests/test_outremonde_pouvoirs.cpp` (règles) et `tests/test_outremonde_pouvoirs_ecrans.cpp` (écran), pour que le Bestiaire et le vif,
+  construits en même temps, ne touchent pas les mêmes fichiers.
+- **Dessin** : le cadre « porté » est une planche à lui, `assets/ui/outremonde_pouvoirs.png` (une rangée de 8 images), faite par
+  `tools/assetgen/outremonde_pouvoirs.py` ; `outremonde_hud.png` n'est pas touchée (pas de `HudIcon::IconPorte`). Le cadre est dessiné
+  dans `r.expanded(0.1 w)` : l'anneau tombe juste sur le bord de la case.
+- **Sauvegarde** : `GameScene::outremondeSave` n'écrit `equipped` qu'une fois la visite démarrée (`Partie::demarree()`), pour qu'une
+  écriture faite avant ne note jamais « rien de porté » ; une clé `equipped` qui n'est pas une liste est lue comme « jamais choisi ».
+- **Onglet** : tant qu'un changement attend le sol, la ligne du bas le redit sous chaque case (`Partie::pouvoirsEnAttente()`).
+- **Règles, après relecture contradictoire** : un pouvoir retiré puis remis avant le sol n'attend rien (Nova porte déjà le choix, dans
+  son ordre) ; la recharge d'un pouvoir retiré est gardée en secondes restantes et ne descend pas pendant que Nova est morte ou
+  réapparaît (elle descend encore pendant un arrêt sur image, quelques dixièmes de seconde au plus) ; à dos de monture, un pouvoir
+  « actif » ne retient pas le changement ; un pouvoir donné par le monde lui-même (événement, essai qui le prête) est adopté comme
+  trouvé et choisi pour la visite ; l'indice du mur ne parle pas quand le Dash est déjà choisi et attend le sol ; une clé `equipped`
+  d'une version plus récente garde les pouvoirs que ce monde ne donne pas.
+- **Tablettes du monde** : trois aujourd'hui (Onde énergétique, Dash, Triple saut), plus deux comme à l'écriture de la conception.
 
 
 Arbre 2.192.0 lu tel quel (modifications non commises comprises) ; rien compilé, lancé ni vu à l'écran. Se repérer par NOM : les lignes

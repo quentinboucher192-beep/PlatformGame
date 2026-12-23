@@ -234,6 +234,9 @@
   "animations/outremonde_coffre.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
+  "animations/outremonde_compagnons.json": {
+   "ui/screens/OutremondeCompagnons.cpp": 1
+  },
   "animations/outremonde_couronne.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
@@ -576,6 +579,7 @@
    "game/enemies/GolemAttacks.cpp": 2,
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/gameplay/entities/MechanicEntities.cpp": 1,
+   "game/outremonde/Compagnons.cpp": 1,
    "game/player/PlayerMount.cpp": 1
   },
   "sounds/door_open.wav": {
@@ -629,7 +633,8 @@
    "game/gameplay/entities/PlatformEntities.cpp": 1
   },
   "sounds/fireball.wav": {
-   "game/enemies/DragonAttacks.cpp": 1
+   "game/enemies/DragonAttacks.cpp": 1,
+   "game/outremonde/Compagnons.cpp": 1
   },
   "sounds/footstep_a.wav": {
    "game/player/PlayerActions.cpp": 1
@@ -677,6 +682,7 @@
   "sounds/heart_pickup.wav": {
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
+   "game/outremonde/Compagnons.cpp": 1,
    "game/outremonde/Partie.cpp": 5
   },
   "sounds/ice_floor.wav": {
@@ -687,6 +693,7 @@
    "game/enemies/LicheAttacks.cpp": 1,
    "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/gameplay/entities/Mechanics5.cpp": 1,
+   "game/outremonde/Compagnons.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 4,
    "game/raid/DreadfangRoutine.cpp": 1
   },
@@ -781,6 +788,7 @@
   "sounds/pound_impact.wav": {
    "game/enemies/DragonAttacks.cpp": 1,
    "game/enemies/GolemAttacks.cpp": 1,
+   "game/outremonde/Compagnons.cpp": 1,
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/power_unlock.wav": {
@@ -821,6 +829,7 @@
   "sounds/shadow_step.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
    "game/enemies/LicheAttacks.cpp": 1,
+   "game/outremonde/Compagnons.cpp": 1,
    "game/outremonde/Formes.cpp": 1
   },
   "sounds/shell_shatter.wav": {
@@ -843,6 +852,7 @@
    "game/enemies/EnemyProjectiles.cpp": 2,
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 1,
+   "game/outremonde/Compagnons.cpp": 1,
    "game/player/PlayerActions.cpp": 1,
    "game/powers/PowersCharged.cpp": 2,
    "game/powers/PowersSanctuary.cpp": 1,
@@ -896,7 +906,8 @@
    "game/raid/ColosseRoutine.cpp": 1
   },
   "sounds/story_glow.wav": {
-   "game/gameplay/entities/ClockworkNature.cpp": 1
+   "game/gameplay/entities/ClockworkNature.cpp": 1,
+   "game/outremonde/Compagnons.cpp": 1
   },
   "sounds/story_gong.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 1,
@@ -995,6 +1006,7 @@
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 2,
+   "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 2,
    "ui/screens/YearReviewScene.cpp": 1,
@@ -1057,6 +1069,7 @@
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 1,
+   "ui/screens/OutremondePouvoirs.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 2,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
@@ -1217,7 +1230,8 @@
    "game/levels/ObjectTypes.cpp": 1
   },
   "sprites/objects/power_unlock.png": {
-   "game/levels/ObjectTypes.cpp": 1
+   "game/levels/ObjectTypes.cpp": 1,
+   "ui/screens/OutremondePouvoirs.h": 1
   },
   "sprites/objects/receptor.png": {
    "game/levels/ObjectTypes.cpp": 1
@@ -1555,6 +1569,9 @@
   },
   "ui/outremonde_objets.png": {
    "game/outremonde/Objets.h": 1
+  },
+  "ui/outremonde_pouvoirs.png": {
+   "ui/screens/OutremondePouvoirs.h": 1
   },
   "ui/outremonde_vif.png": {
    "game/outremonde/VifDessin.h": 1

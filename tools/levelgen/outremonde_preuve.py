@@ -97,8 +97,8 @@ def arbre(d, bins):
 def versions(d):
     v = lire(os.path.join(d, "versions.json"))
     if v["jeu"] != v["solveur"]:
-        print("ATTENTION : le solveur joue la simulation %s, le jeu la %s. Ses courses ne valent que pour ce qui n'a pas changé entre les deux\n"
-              "(la 34 ne suit pas les plateformes à « path » ou « loop »). Recompile cosmic_tas, puis refais l'arbre." % (v["solveur"], v["jeu"]))
+        print("ATTENTION : le solveur joue la simulation %s, le jeu la %s. Ses courses ne valent que pour ce qui n'a pas changé entre les deux.\n"
+              "Recompile cosmic_tas, puis refais l'arbre." % (v["solveur"], v["jeu"]))
 
 
 def ouvrir(d):
@@ -141,6 +141,8 @@ class Monde:
         self.d = lire(os.path.join(d, CADRE))
         self.salles = {r["id"]: r for r in self.d["metadata"]["outremonde"]["rooms"]}
         self.objets = {o["id"]: o for o in self.d["objects"]}
+        # Ce que seule une forme atteint (outremonde_formes.py) : Nova n'y entre pas ; cosmic_tests "formes" le prouve.
+        self.formes = [p["rect"] for p in self.d["metadata"]["outremonde"].get("passages", [])]
         self.connus = {f[:-5] for f in os.listdir(os.path.join(d, "data", "powers")) if f.endswith(".json")}  # les pouvoirs du jeu
         self.pouvoirs = sorted({props(o)["power"] for o in self.d["objects"] if o["type"] == "power_unlock"})
 
@@ -150,14 +152,11 @@ class Monde:
         return self.salles[s]
 
     def passages(self, s):
-        """Les trous des quatre murs : {nom: (x, y, w, h)} en px du monde (faux murs et murs de cristal compris)."""
+        """Les trous des quatre murs où Nova passe : {nom: (x, y, w, h)} en px du monde (faux murs et murs de cristal compris)."""
         X, Y, W, H = map(int, self.salle(s)["rect"])
         nx, ny = W // T + 4, H // T + 4  # la salle et deux tuiles autour
         plein = [[False] * nx for _ in range(ny)]
-        for o in self.d["objects"]:
-            if o["type"] != "solid" or props(o).get("collision", True) is False:
-                continue
-            x, y, w, h = o["rect"]
+        for x, y, w, h in [o["rect"] for o in self.d["objects"] if o["type"] == "solid" and props(o).get("collision", True)] + self.formes:
             for j in range(max(0, math.floor((y - Y) / T) + 2), min(ny, math.ceil((y + h - Y) / T) + 2)):
                 for i in range(max(0, math.floor((x - X) / T) + 2), min(nx, math.ceil((x + w - X) / T) + 2)):
                     plein[j][i] = True
@@ -258,6 +257,8 @@ class Monde:
                 if t in ("player_start", "camera_zone", "exit", "decor", "light", "emitter"):
                     continue
                 if not (X <= x + w / 2 <= X + W + 2 * T and Y <= y + h / 2 <= Y + H + 2 * T):
+                    continue
+                if t in GARDES and any(touche(o["rect"], f) for f in self.formes):
                     continue
                 r = [x - ox, y - oy, w, h]
             if t == "om_objet":  # le même id : ses événements « collected » restent
@@ -608,6 +609,8 @@ def prouver_salle(d, monde, s, declare, budget):
     for champ in ("type", "variante"):
         if declare and declare.get(champ) != fiche.get(champ):
             note(False, "fiche", "%s : %s dans les preuves, %s dans le monde (un fichier d'un autre monde ?)" % (champ, declare.get(champ), fiche.get(champ)))
+    if not declare.get("preuves") and fiche.get("recompense", "aucune") != "aucune":
+        note(False, "preuve de la récompense (%s)" % fiche["recompense"], "aucune K.preuve déclarée (ou --preuves oublié)")
     if couples:
         essaie("accès : les passages se rejoignent sans rien ouvrir", passages)
     essaie("accès : tout ce qui est gardé est atteint en ouvrant", gardes)
