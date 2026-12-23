@@ -259,20 +259,6 @@ std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& co
     return out;
 }
 
-bool reprendreVues(Save& s, const ContentDatabase& content, const LevelData& construit) {
-    if (!s.extra.is_object() || s.extra.contains("vues") || s.visited.empty()) return false;
-    const Layout lay = Layout::of(construit);
-    bool ajoute = false;
-    for (const LevelObject& o : construit.objects) {
-        if (o.type != "enemy" || o.prop<bool>("boss", false)) continue;
-        const EnemyDefinition* d = content.enemy(o.propStr("enemy"));
-        if (!d || !d->builtin || d->outremonde.empty()) continue;
-        const int room = lay.roomAt(o.rect.center());
-        if (room >= 0 && s.visited.contains(lay.rooms[static_cast<size_t>(room)].id)) ajoute = s.vues.insert(d->id).second || ajoute;
-    }
-    return ajoute;
-}
-
 bool keptOnceTaken(const LevelObject& o) {
     return o.type == "shard" || o.type == "heart_container" || o.type == "power_unlock" || o.type == "relic" ||
            (o.type == "enemy" && o.prop<bool>("boss", false)) || objetGarde(o);  // étape 2: chests opened, objects taken

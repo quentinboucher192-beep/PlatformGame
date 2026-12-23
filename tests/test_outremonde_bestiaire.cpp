@@ -470,61 +470,6 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the regions bu
     CHECK(outremonde::bestiaire(content(), essai, s).empty());
 }
 
-TEST_CASE("outremonde bestiaire 2 bis: a save of before the bestiary — the creatures of the rooms visited are known, the others shadows") {
-    const LevelData level = monde();
-    const Layout lay = Layout::of(level);
-    // What each room holds, as built.
-    std::string avec, sans;  // a room with creatures; one whose creatures are not all in the first
-    std::set<std::string> dansAvec;
-    auto dans = [&](const std::string& salle) {
-        std::set<std::string> ids;
-        for (const LevelObject& o : level.objects) {
-            if (o.type != "enemy" || o.prop<bool>("boss", false)) continue;
-            const int r = lay.roomAt(o.rect.center());
-            if (r >= 0 && lay.rooms[static_cast<size_t>(r)].id == salle) ids.insert(o.propStr("enemy"));
-        }
-        return ids;
-    };
-    for (const outremonde::Room& r : lay.rooms) {
-        const std::set<std::string> ids = dans(r.id);
-        if (ids.empty()) continue;
-        if (avec.empty()) avec = r.id, dansAvec = ids;
-        else if (sans.empty() && !std::includes(dansAvec.begin(), dansAvec.end(), ids.begin(), ids.end())) sans = r.id;
-    }
-    CHECK(!avec.empty());
-    CHECK(!sans.empty());
-    Json vieux = Json{{"format", "cosmic.outremonde"}, {"version", 1}, {"visited", Json::array({"seuil", avec})}};  // 2.194: no « vues »
-    Save s = Save::fromJson(vieux);
-    CHECK(s.vues.empty());
-    CHECK(outremonde::reprendreVues(s, content(), level));
-    CHECK(s.vues == dansAvec);
-    for (const Fiche& f : outremonde::bestiaire(content(), level, s)) {
-        CHECK(f.vue == dansAvec.contains(f.def->id));  // the rooms not visited keep their shadows, the guardian too
-        CHECK(!f.vaincu);
-    }
-    CHECK(Save::fromJson(Json::parse(s.toJson().dump())).vues == dansAvec);  // written: the key is there from now on
-    CHECK(!outremonde::reprendreVues(s, content(), level));                   // nothing more the second time
-    // The key there, even empty: the bestiary was kept by this version — nothing is added.
-    vieux["vues"] = Json::array();
-    Save tenu = Save::fromJson(vieux);
-    CHECK(!outremonde::reprendreVues(tenu, content(), level));
-    CHECK(tenu.vues.empty());
-    // A new game (no file), a save with no room visited: nothing.
-    Save neuf;
-    CHECK(!outremonde::reprendreVues(neuf, content(), level));
-    CHECK(neuf.vues.empty());
-    Save vide = Save::fromJson(Json{{"format", "cosmic.outremonde"}, {"version", 1}});
-    CHECK(!outremonde::reprendreVues(vide, content(), level));
-    // The guardian's lair visited without the fight won: she stays a shadow (only `taken` tells of her).
-    Json antre = Json{{"format", "cosmic.outremonde"}, {"version", 1}, {"visited", Json::array()}};
-    for (const outremonde::Room& r : lay.rooms) antre["visited"].push_back(r.id);
-    Save tout = Save::fromJson(antre);
-    CHECK(outremonde::reprendreVues(tout, content(), level));
-    for (const Fiche& f : outremonde::bestiaire(content(), level, tout)) CHECK(f.vue == !f.def->isBoss || !f.vue);
-    CHECK(compte(outremonde::bestiaire(content(), level, tout), true, true) == 0);
-    CHECK(compte(outremonde::bestiaire(content(), level, tout), false, true) >= 8);
-}
-
 // 3 ------------------------------------------------------------------------------------------------
 TEST_CASE("outremonde bestiaire 3: every shadow can be lifted — each creature listed is placed in the world, or called by one that is") {
     const LevelData level = monde();

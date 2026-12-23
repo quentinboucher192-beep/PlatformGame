@@ -18,7 +18,6 @@
 | Focus du clavier à l'arrivée dans la grille : non précisé | la première fois, il va à la rangée de la créature décrite (`OutremondeBestiaireVue::arrive`) | sinon la première rangée remplaçait aussitôt la créature nouvelle dans la fiche |
 | Sauvegarde jamais réécrite (`Save::newer`) | `vues` ne vit alors que le temps d'une scène : après une vie perdue, les mêmes créatures se dévoilent de nouveau | accepté : rien n'est écrit sur un fichier d'une version plus récente |
 | `omNeuves_` perdu quand la scène est refaite (vie perdue, « Recommencer », pierre de retour) | passé à la visite refaite (`PlayOptions::outremondeNeuves`) ; perdu seulement en quittant le monde | rencontrer une créature et mourir contre elle est le cas courant : le dévoilement attend la prochaine pause |
-| Sauvegarde d'avant le bestiaire : tout en ombre, sauf les gardiens battus | les créatures posées dans les salles déjà visitées sont connues (`outremonde::reprendreVues`, vraie visite seulement, sans dévoilement) | un joueur de la 2.191 à la 2.194 les a croisées cent fois : « 0/8 créatures » serait faux |
 | ×4 du trophée | `outremonde_objets.py --scale 4 --out DOSSIER` l'écrit avec les autres (1024 x 128) ; à proposer sur le site à la livraison | hors dépôt, comme toute ×4 |
 
 Demande : « faire comme un pokedex avec les ennemis rencontrés et ceux pas rencontrés on verrait que leur ombre pareil avec les boss ici ».

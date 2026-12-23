@@ -203,9 +203,8 @@ pouvoir, balise) et en quittant :
   `trigger`, la salle entre dans `reussies` et le fichier est écrit aussitôt (`GameScene::outremondeEvent`). À la visite
   suivante, `apply` retire les objets à `null` et pose les propriétés des autres ; un nom inconnu est ignoré.
 * `vues` : les **créatures rencontrées** (onglet « Bestiaire » de la pause), par l'identifiant de leur définition.
-  Absente d'une sauvegarde plus ancienne (2.191 à 2.194) : les créatures posées dans les salles déjà visitées sont
-  connues (`outremonde::reprendreVues`), les gardiens battus aussi (lus dans `taken`), le reste en ombre ; `version`
-  reste 1. Écrite à la première rencontre seulement.
+  Absente d'une sauvegarde plus ancienne, elle vaut une liste vide : tout est en ombre, sauf les gardiens battus
+  (lus dans `taken`) ; `version` reste 1. Écrite à la première rencontre seulement.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
 * Un fichier qui n'est plus une sauvegarde (coupé, vide) est mis de côté sous le nom `outremonde.json.corrupt`,
   jamais écrasé ; Nova repart alors du Seuil.
