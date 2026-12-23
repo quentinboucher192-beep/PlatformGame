@@ -881,6 +881,10 @@ TEST_CASE("outremonde écrans: a real press at a real chest — its key opens th
     v.press(SDL_SCANCODE_E, SDLK_E);
     v.app.runFrames(4);
     CHECK(v.app.topScene() == v.game);
+    // The shelter waited with the world under the screen: it runs now that she has the hand again, kCoffreAbri seconds.
+    CHECK(w.player().invulnerable());
+    v.app.runFrames(static_cast<int>(outremonde::kCoffreAbri * 30.0f) + 15);
+    CHECK(!w.player().invulnerable());
     // Open for good: a press there opens nothing again.
     interact();
     CHECK(v.app.topScene() == v.game);
