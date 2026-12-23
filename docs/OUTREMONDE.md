@@ -935,7 +935,7 @@ vise 500 heures et environ 4 200 salles), les 17 règles contre la répétition,
 salles de chaque région et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Aucune salle du
-catalogue n'est encore dans le jeu (deux types, `halte` et `porte_qui_se_referme`, sont écrits et prouvés) : le monde livré n'a
+catalogue n'est encore dans le jeu (dix-neuf types sont écrits dans le générateur, voir l'état en tête du catalogue) : le monde livré n'a
 que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles quelles, les types arrivent par des salles nouvelles.
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)

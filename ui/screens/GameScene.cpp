@@ -3111,6 +3111,7 @@ void GameScene::outremondeOrder(uint32_t command) {
     stepWorld(*world_, frame, kSimDt);
     outremondeFollow(false);
     syncPowerKeys();  // a power put on or away from the pause: the keys on screen follow at once (a still step has no input)
+    omCompanions_.update(*world_, 0.0f);  // a pocket used from the pause: what a « Porteuse » lends is read again before the pause's line
 }
 
 bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
