@@ -1328,7 +1328,7 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
   elles, ne sont pas touchées.
 * Ondine et un retour à la 2.192.0 : une sauvegarde qui tient des objets dans les cases prêtées (24 à 29), rouverte
   par la 2.192.0, les perd (elle ne lit pas « tenues » ; la 2.193.0 et les suivantes, si).
-* La base a ses coffres, son lit, sa fontaine, sa vitrine et son décor et son établi, sa niche (la serre est construite
+* La base a ses coffres, son lit, sa fontaine, sa vitrine, son décor, son établi et sa niche (la serre est construite
   mais éteinte, pas encore de téléporteur) ; l'Épicerie ne vend pas encore la corde. Les objets qui ne marchent pas encore ne se
   trouvent nulle part (tableau « Les objets »).
 * La revente attend les premiers trésors (elle s'allume avec leur `pret`) ; « Jeter » est prévu dans le modèle, pas exposé ; le coffre lié marche mais ne se trouve nulle part.
