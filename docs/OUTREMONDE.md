@@ -1,6 +1,6 @@
 [← Retour à l'accueil (README)](../README.md)
 
-# L'Outremonde (2.191 : le socle ; 2.192 : son bestiaire, les vies et les objets)
+# L'Outremonde (2.191 : le socle ; 2.192 : son bestiaire, les vies et les objets ; 2.193 : les formes)
 
 Le monde caché derrière le **portail** de la carte des planètes. Ce n'est pas un niveau à finir : c'est un
 grand monde fait de **salles**, à explorer librement. Le but est d'en visiter le plus possible ; tout ce qu'on
@@ -18,16 +18,16 @@ Pour le lancer directement (essais, captures) :
 SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --headless --user-dir /tmp/essai --outremonde --frames 240 --shot 230:/tmp/essai/salle.png
 ```
 
-## Ce que contient le socle (étape 1)
+## Ce que contient le monde
 
 | Élément | Aujourd'hui |
 |---|---|
-| Salles | 59 : le Seuil, 48 salles, 7 salles cachées, 2 sanctuaires, l'antre du gardien |
+| Salles | 65 : le Seuil, 48 salles, 7 salles cachées, 2 sanctuaires, l'antre du gardien, et les 6 recoins que seule Mini atteint |
 | Régions | Le Seuil (le point de départ) et Les Racines suspendues |
 | Pouvoirs | Aucun au départ ; l'**Onde énergétique** dans la troisième salle après le Seuil (`r2_1`, 2.193), puis le **Dash** et le **Triple saut**, chacun dans un sanctuaire |
 | Ce qu'ouvrent les pouvoirs | L'Onde n'ouvre rien (elle frappe de loin) ; le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
 | Balises | 12 (une à trois salles au plus de n'importe quelle salle) |
-| Cœurs de cristal | 7 (salles cachées, corniches, antre du gardien) |
+| Cœurs de cristal | 9 (salles cachées, corniches, antre du gardien, et deux recoins de Mini) |
 | Gardien | L'Aïeule-Racine, au fond des Racines |
 
 ## Les règles
@@ -37,7 +37,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 * **Une salle réussie reste réussie** : ses portes restent ouvertes, son embuscade ne recommence pas, son levier reste tiré, et
   sa récompense, si elle a été laissée, est encore là. Cela vaut après une vie perdue, après « Recommencer » et à la visite
   suivante. Une salle finie pendant que Nova tombe ne compte pas, sauf si elle finit par un gardien, qui, vaincu, ne revient
-  pas. Les 59 salles de la première livraison n'ont pas de fin.
+  pas. Les 65 salles déjà livrées n'ont pas de fin.
 * **Ce qui revient à chaque visite** : les ennemis ordinaires et les orbes de soin.
 * Le **cœur de cristal de l'antre** n'apparaît qu'une fois la gardienne vaincue (objet `hidden`, montré par son
   événement `bossDefeated`) ; s'il n'a pas été pris, il est encore là à la visite suivante (`apply`, `game/outremonde/Outremonde.cpp`).
@@ -59,6 +59,8 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 |---|---|
 | `tools/levelgen/outremonde.py` | Le générateur : la grille de salles, les liens, le contenu de chaque salle |
 | `tools/levelgen/outremonde_salles.py` | Les types de salles du catalogue ([OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)) pour les livraisons suivantes : le registre, le tirage, les règles, les types |
+| `tools/levelgen/outremonde_formes.py` | Les passages de Mini, posés après tout le reste (« Les formes de Nova ») |
+| `tools/levelgen/outremonde_essai.py` | L'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger, les salles typées à l'octet près |
 | `tools/levelgen/outremonde_preuve.py` | La preuve qu'une salle se traverse et se réussit, dans un arbre d'essai hors du dépôt ([« Prouver une salle »](OUTREMONDE_SALLES.md)) |
 | `data/outremonde/outremonde.json` | Le monde généré (ne pas l'éditer à la main) ; `metadata.outremonde` liste régions et salles |
 | `game/outremonde/Outremonde.h/.cpp` | Les salles (`Layout`), la sauvegarde (`Save`), le monde tel que la sauvegarde le fait (`apply`) |
@@ -98,7 +100,8 @@ Les sauvegardes désignent les salles et les objets gardés par leur nom : agran
    générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
    l'Épicerie livrés n'ont plus leur place (plus de sol dessous, quelque chose dessus). Il affiche les coffres et les
    clés tirés pour les salles nouvelles. Avant et après : `python3 tools/levelgen/outremonde_essai.py` (il ajoute une
-   salle dans chaque case voisine, sur des copies, et vérifie que rien de livré ne bouge).
+   salle dans chaque case voisine, sur des copies, et vérifie que rien de livré ne bouge ; ce que prouve chaque essai est en
+   tête du fichier).
 2. **À chaque livraison** : copier la grille à la fin de `DELIVERED` (une grille par livraison, jamais modifiée
    ensuite), relancer sans option et copier l'entrée affichée (« release N, for LIVRES ») dans `LIVRES` de
    `tools/levelgen/outremonde_om_objets.py` (jamais modifiée ensuite non plus), puis relancer avec `--freeze`, refusé
@@ -141,21 +144,23 @@ de sol libre pour les replacer si elle est redessinée : le générateur s'arrê
 place libre. Si elle n'en a pas, la salle nouvelle s'accroche ailleurs, ou le générateur s'arrête (« no way into »). Elle ne reçoit pas
 de coffre ni de clé tirés au sort.
 
-**Six cases sont impossibles seules** autour du monde de la 2.191 : `r-6_3`, `r-3_6`, `r-1_7`, `r1_7`, `r2_7` et `r3_7`.
-Elles ne touchent que des salles cachées ou l'antre, qui sont des culs-de-sac : une salle nouvelle ne s'y accroche jamais.
+**Douze des 27 cases voisines sont impossibles seules.** Six sont réservées pour toujours aux recoins de Mini (« Ce que Mini ouvre
+dans le monde ») : aucune salle n'y ira jamais. Les six autres, `r-6_3`, `r-3_6`, `r-1_7`, `r1_7`, `r2_7` et `r3_7`, ne touchent que
+des salles cachées ou l'antre, qui sont des culs-de-sac : une salle nouvelle ne s'y accroche jamais.
 Elles deviennent possibles en ajoutant aussi une voisine reliée au reste (par exemple `r-5_4` et `r-6_4` pour `r-6_3`).
 
-**Les éclats d'une salle redessinée** : une salle livrée sans type qui reçoit une porte ou un trou est redessinée. Elle garde au
-moins autant d'éclats, et tous leurs noms, mais certains (6 à 12 dans les essais d'une salle ajoutée) changent de place
-dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises, gardien,
+**Les éclats d'une salle redessinée** : une salle livrée sans type qui reçoit une porte ou un trou est redessinée. Elle garde tous
+ses noms d'éclats, ceux qui manquent étant rendus au sol (ceux des cages de Mini, posés à part, ne bougent pas), mais certains
+(6 à 12 dans les essais d'une salle ajoutée) changent de place dans la salle : leur nom ne dit plus leur position.
+Le compte du joueur reste juste. Cœurs, tablettes, balises, gardien,
 coffres et clés ne bougent pas.
 
 **Les coffres à clés et leurs clés** : ceux qui sont livrés sont écrits dans `LIVRES` (salle, colonne, sorte, butin) et
 posés tels quels, pour toujours ; l'Épicerie et son panneau aussi (`ETAL`, `PANNEAU`). Seules les salles d'une
 livraison nouvelle en reçoivent d'autres : à peu près une salle sur trois a un coffre (il faut au moins deux salles
 nouvelles), et chaque coffre a sa clé dans la même livraison. Aucun nouveau fragment de réceptacle : les quatre du
-monde font un cœur. Une salle redessinée garde ces places libres, et un trou ajouté s'ouvre à côté ; si une place
-livrée ne peut plus exister, le générateur s'arrête et la nomme.
+monde font un cœur. Une salle redessinée garde ces places libres, comme celles des cages et des entrées des
+passages de Mini, et un trou ajouté s'ouvre à côté ; si une place livrée ne peut plus exister, le générateur s'arrête et la nomme.
 
 ### La sauvegarde
 
@@ -191,6 +196,10 @@ pouvoir, balise) et en quittant :
   ajoute des clés n'a donc pas à monter `version` ; changer la forme d'une clé existante, si.
 * Une tablette notée prise reste dans le monde tant que son pouvoir n'est pas dans `powers` (Nova la reprend et
   la sauvegarde se répare) ; seuls les pouvoirs que donnent les tablettes du monde sont portés.
+* `equipped` : les pouvoirs que le joueur a choisi de **porter** (pause, onglet « Pouvoirs » ; `Save::equipes`), dans l'ordre
+  choisi. Absente (sauvegarde plus ancienne, jamais choisi) : les premiers trouvés sont portés ; une liste vide est un
+  choix (tout retiré). `powers` reste la liste des pouvoirs **trouvés**, jamais raccourcie. `apply` ne fait porter que des
+  pouvoirs trouvés et donnés par les tablettes de ce monde, quatre au plus (`maxPowers`). `version` reste 1.
 * L'écriture passe par le fil d'écriture du jeu (`FileUtil::writeTextAtomicSoon`), jamais dans l'image en cours.
 * Les cœurs de cristal déjà pris sont recomptés d'après la liste `taken` (rien d'autre n'est stocké).
 * La sauvegarde reste sur l'ordinateur ; elle n'est pas encore liée au compte en ligne.
@@ -218,12 +227,13 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
    rien ; une sauvegarde d'avant la 2.193 l'y trouve aussi), et rien de ce qui est gardé n'est hors d'atteinte
    (ce que seule une forme atteint est vérifié à part, voir « Les formes de Nova ») ;
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
-   vivante à la dernière balise, et quitter pendant la chute quitte bien.
+   vivante à la dernière balise, et quitter pendant la chute quitte bien ;
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
-   (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée.
+   (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée ;
 9. une salle réussie le reste : levier inerte et passage libre, porte fermée sinon ;
 10. portes fermées comptées comme des murs, ce qui est atteint ouvre le reste : toutes les balises et tous les passages sont
-    atteints sans rien ouvrir (« une énigme garde un trésor, jamais le passage »), et tout ce qui est gardé finit par l'être ;
+    atteints sans rien ouvrir (« une énigme garde un trésor, jamais le passage »), et tout ce qui est gardé finit par l'être
+    (les passages de Mini à part, comme au point 6) ;
 11. chaque fin de salle peut arriver, ce qu'elle change existe, et, toutes les salles réussies, tout ce qui est gardé reste
     atteint. Ces deux contrôles sont généreux : un refus est sûr pour les mécaniques qu'ils connaissent, « atteint » ne prouve
     rien (la preuve, c'est `outremonde_preuve.py`).
@@ -403,7 +413,8 @@ marchent pas encore.
 | oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
 | oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, sur un sol qui bouge (plateforme mobile, ennemi gelé) et là où seule une forme tient — fissure, tuyau, fil : Nova y reviendrait sous sa propre forme, dans la roche) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
-| pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
+| oui | Friandise stellaire (étape 5 : le compagnon la mange, son rôle monte) | Épicerie |
+| pas encore | Corde (prévue à l'Épicerie) | — à faire |
 | pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
 | pas encore | Matériaux (5), meubles et coffres de la base (15), trésors à revendre (5) | étape 4 (établi, Brocante, vitrine) |
 
@@ -433,7 +444,7 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Jeter | 6 | réservé (non traité) |
 | la base | 16 à 31 | libres pour l'étape 4 |
 | les compagnons | 32 à 47 | libres pour l'étape 5 |
-| — | 48 | réservé (équiper un pouvoir) |
+| Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
 | Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
 | Verser un vif | 50 | — |
 | Réparer les plaques | 51 | — |
@@ -463,8 +474,8 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `game/outremonde/ObjetsMonde.h` | les objets du monde : `om_coffre`, `om_objet`, `om_sac`, `om_marchand` |
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
+| `ui/screens/OutremondePouvoirs.h` | l'onglet « Pouvoirs » de la pause ([OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md)) |
 | `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie (ceux qui sont livrés, écrits dans `LIVRES`, et le tirage des livraisons à venir), posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
-| `tools/levelgen/outremonde_essai.py` | l'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger, les salles typées à l'octet près |
 
 La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
 `GameScene::outremondeSave` efface la balise dès la première sauvegarde, et la visite suivante part du Seuil) ; la relance
@@ -504,6 +515,7 @@ sauvegarde les garde telles quelles (`tenues`).
 ancienne, hostile), les ordres portés par les entrées, cœurs/vies/bourse (100 éclats, vie perdue, dernière vie,
 sac repris, plume du phénix), le monde construit (une clé par coffre, rien qui ne marche pas), coffre et
 boutique en jeu, et la vraie boucle du jeu d'une visite à la suivante.
+
 ## Les formes de Nova (étape 3)
 
 Dans l'Outremonde, Nova change de forme. Une forme, c'est un passage qu'elle ouvre et une limite qu'elle
@@ -570,8 +582,10 @@ Les passages livrés sont **figés** dans `tools/levelgen/outremonde_formes_livr
 cachées) et refaits tels quels à chaque génération : le monde peut grandir sans les déplacer, les sauvegardes
 nomment ce qu'il y a derrière. Les **six cases des recoins sont réservées** (`r4_0`, `r-4_1`, `r-5_2`, `r6_2`,
 `r6_5`, `r4_6`, comptées depuis le Seuil) : une salle posée dans l'une d'elles avalerait le recoin, le générateur
-s'arrête donc (« cell … is kept for the delivered recoin ») et `outremonde_essai.py` compte ce refus comme attendu. Sans ce fichier ils sont tirés ; `outremonde.py --freeze` l'écrit à la sortie qui
-les livre et inscrit leurs identifiants dans `outremonde_kept.txt`. Ne jamais le retoucher à la main.
+s'arrête donc (« cell … is kept for the delivered recoin ») et `outremonde_essai.py` compte ce refus comme attendu. Une salle
+redessinée n'ouvre ni porte ni trou et ne pose rien devant une entrée ou une cage. Sans ce fichier ils sont tirés ;
+`outremonde.py --freeze` l'écrit à la sortie qui les livre et inscrit leurs identifiants dans
+`outremonde_kept.txt`. Ne jamais le retoucher à la main.
 
 `metadata.outremonde.passages` liste chaque passage (`forme`, `kind`, `mouth` : où Nova se tient devant,
 `dir` : le sens d'entrée, `rect` : ce qui est derrière). La forme donnée par une salle est écrite sur la
@@ -769,13 +783,15 @@ vise 500 heures et environ 4 200 salles), les 17 règles contre la répétition,
 salles de chaque région et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
 docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Aucune salle du
-catalogue n'est encore dans le jeu (deux types, `halte` et `porte_qui_se_referme`, sont écrits et prouvés) : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
-restent telles quelles, les types arrivent par des salles nouvelles.
+catalogue n'est encore dans le jeu (deux types, `halte` et `porte_qui_se_referme`, sont écrits et prouvés) : le monde livré n'a
+que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles quelles, les types arrivent par des salles nouvelles.
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 
-**Trois conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
-[OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs débloqués un par un et changeables depuis la pause ;
+**Les pouvoirs à choisir** (construits, 2.194.0) : [OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs trouvés un par un
+et changeables depuis la pause, onglet « Pouvoirs ».
+
+**Deux conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
 [OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres (créatures et gardiens rencontrés ou non) ;
 [OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md) — l'Antichambre, didacticiel d'entrée, et son mini film.
 
@@ -794,6 +810,137 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 - chaque envoi laisse le jeu livrable : une fonction est finie (clavier, manette, souris, traduite,
   testée) ou reste hors de portée du joueur. Les versions ne sont coupées qu'à un seul endroit.
 
+## Étape 5 : les compagnons
+
+Le compagnon qui suit Nova (celui choisi sur l'écran Compagnon, « L'emmener dans les niveaux » coché) prend un
+**rôle** dans l'Outremonde. Il agit vraiment dans le monde ; un badge en bas de l'écran dit son nom, son rôle et où
+il en est (« Prêt », le temps restant, ce qu'il fait), en bas à droite. Quand Nova prend une forme plus petite (la Mini), il est dessiné
+à sa proportion (`OutremondeCompanions::formScale`, affichage seul) et passe avec elle. La pause (onglet « Partie ») rappelle ce rôle et ce qu'il fait
+(`OutremondeCompanions::pause`, appelé par `PauseScene::drawRunTab`).
+
+Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compagnons.cpp`) :
+
+- **Le vif et les armures.** Dans `Player::hurt`, la parade de Frimas vient juste après l'invulnérabilité, avant la
+  monture, la plaque d'armure et les cœurs : un coup paré ne brise aucune plaque et ne marque personne pour La Rancune.
+  Un coup pris par une plaque n'enlève pas de cœur : Mousse garde son soin. Une créature battue par Braise ou Drakko
+  passe par `GameWorld::damageEnemies` (`fromPlayer`) et paie le vif comme une autre.
+- **Le sac.** Ondine prête 6 cases par `Partie::bonusCases`, dans la limite des 48 cases du sac : avec quatre poches,
+  elle n'ajoute rien. Quand elle ne suit plus Nova (autre compagnon, aucun, sauvegarde relue sans elle), les cases
+  prêtées qui contiennent un objet restent (on peut les vider, rien n'y entre) et partent une fois vides : rien ne
+  se perd ni ne se double.
+- **La roue des formes.** Roue ouverte, le badge n'est pas dessiné (comme les messages du niveau) ; il ne l'est pas
+  non plus en mode concentration ni pendant une cinématique. La bannière d'une invitation en ligne l'évite.
+- **La place du badge.** Fixe : le coin bas droit de l'écran, pendant de la pastille « Forme » en bas à gauche
+  (`OutremondeCompanions::placeHud`). Si un bloc du HUD déplacé par le joueur s'y trouve, il glisse vers la gauche le
+  long du bas ; il ne monte jamais dans la bande où Nova se tient. Les barres des boss, les flèches des ennemis et les
+  noms des pouvoirs s'écartent de lui (mêmes listes que la pastille de la forme). Si Nova passe quand même dessous,
+  il s'estompe comme les blocs du HUD (`HudFade`).
+- **Le nom du compagnon** n'est jamais traduit (« Braise » reste « Braise », un nom choisi « Clé » reste « Clé ») :
+  les phrases qui le contiennent sont composées dans la langue en cours puis dessinées telles quelles (`say`).
+- **La carte.** Lumi lit les salles visitées (`Save::visited`) et n'en marque aucune : une salle cachée signalée
+  n'apparaît sur la carte de la pause qu'une fois Nova entrée.
+- **Le retour à une balise.** À plus de douze hauteurs de Nova, le compagnon la rejoint d'un coup.
+
+| Compagnon | Rôle | Ce qu'il fait aujourd'hui | Niveau 1 → 10 |
+|---|---|---|---|
+| Lumi | Éclaireur | signale une salle cachée des environs pas encore visitée, sinon le mur à briser le plus proche (anneaux sur place, flèche près de lui, un message la première fois) ; une salle cachée à portée passe avant un mur, même plus proche ; il ne signale pas les six recoins de Mini (salles cachées sans mur secret) | toutes les 8 s → 4 s, à 700 px → 1 300 px |
+| Mousse | Soigneur | rend 1 cœur ; cœurs pleins, il garde son soin pour le prochain coup reçu | toutes les 60 s → 40 s |
+| Braise | Attaquant | crache une braise (1 dégât) sur l'ennemi le plus proche qu'aucun mur ne cache | toutes les 2,6 s → 1,4 s, à 260 px → 320 px |
+| Frimas | Gardien | pare un coup d'ennemi (corps, attaque, tir), même mortel ; jamais un piège | toutes les 20 s → 12 s |
+| Pépite | Chercheuse | attire vers Nova les éclats de la salle qu'elle voit | à 80 px → 170 px |
+| Drakko | Attaquant lourd | charge l'ennemi le plus proche ; sans ennemi, la roche ou le sol fissurés à portée, qui cèdent | toutes les 9 s → 5 s, 2 → 4 dégâts |
+| Ombre | Leurre | pose un leurre derrière l'ennemi qui approche : les ennemis le visent à la place de Nova | toutes les 24 s → 14 s, pendant 3 s → 5 s |
+| Ondine | Porteuse | Prête 6 cases au sac tant qu'elle suit Nova (`Partie::bonusCases`, redit par la simulation à chaque visite, jamais sauvegardé) ; son rôle n'a pas de niveau, elle ne mange pas de friandise. La bulle d'air attend l'eau | +6 cases |
+| Mirage | Copieur | **en attente** du second compagnon : il suit Nova sans badge | le rôle de l'autre, deux fois moins souvent |
+
+Contre un gardien, seuls (calcul : le gardien en vue et à portée tout du long, sans ses moments intouchables, Nova
+en vie) — aucune règle ne les en empêche, un compagnon qui frappe aide vraiment :
+
+| Gardien | Braise niv. 1 | Braise niv. 10 | Drakko niv. 1 | Drakko niv. 10 |
+|---|---|---|---|---|
+| 60 PV | 2 min 36 | 1 min 24 | ≈ 4 min 40 | ≈ 1 min 20 |
+| 70 PV | 3 min 02 | 1 min 38 | ≈ 5 min 25 | ≈ 1 min 35 |
+| 80 PV | 3 min 28 | 1 min 52 | ≈ 6 min 10 | ≈ 1 min 45 |
+
+Limite de Pépite : un éclat en vue dans une fissure droite de la salle où se tient Nova vient à elle (les recoins de
+Mini, salles à part, gardent les leurs).
+
+### Règles
+
+* Les rôles font partie du déroulement d'une visite : ils avancent au pas fixe de 120 Hz, juste après le pas du
+  monde (`GameScene` : `stepWorld`, puis `OutremondeCompanions::step`), ne lisent que le monde et leur propre état,
+  et s'arrêtent quand l'horloge du monde s'arrête (un pouvoir à choisir). Pendant la courte pause d'un impact
+  (`GameWorld::hitStop`, 8 pas), l'horloge du monde avance : les compagnons continuent d'agir (braises, charge,
+  attentes), alors que le leurre du monde, lui, attend. La même visite avec les mêmes entrées se déroule
+  pareil (`CompanionRoles::digest`, vérifié par un test).
+* Rien n'existe hors de l'Outremonde : la campagne, la coopération, les raids, leurs replays et leurs empreintes ne
+  voient jamais un rôle. Le seul point commun est `GameWorld::blowGuard`, demandé par `Player::hurt` pour un coup qui
+  allait porter ; il est nul partout ailleurs.
+* Le compagnon actif est celui du jeu (`Companion::species`, `shown`) : aucun choix propre à l'Outremonde. Caché
+  (« L'emmener dans les niveaux » décoché) ou pas encore éclos, il n'a pas de rôle.
+* Les braises sont les tirs du rôle lui-même (pas des projectiles du monde) ; le leurre d'Ombre est le leurre du
+  monde (`GameWorld::setDecoy`) ; la charge de Drakko frappe comme une Impulsion et une Frappe sismique
+  (`powerHit`), ce qui casse la roche et les sols fissurés (`power_gate` « impulse » et « ground_pound ») — jamais
+  les murs de cristal, qui restent au Dash.
+* Le compagnon ne se tient jamais dans la roche : son point de repos, derrière l'épaule de Nova, est ramené devant
+  le premier solide rencontré depuis elle (dos au mur, plafond bas), et il voit et agit depuis elle s'il s'y trouve
+  quand même un instant. À côté de Mini, ses rayons (vue, braises, charge) traversent les fissures qu'elle emprunte.
+* Ombre garde son leurre quand un mur ne laisse pas de place derrière la créature (le leurre se briserait sur elle).
+* Une charge de Drakko arrivée sur une créature intouchable un instant (Nova vient de la frapper) insiste tant que
+  la charge dure ; l'impact (secousse, son) ne se joue que si un coup a porté ou si quelque chose a cédé.
+* Une visite ne s'ouvre jamais sur un soin : Mousse attend son premier tour. La parade et le leurre sont prêts à
+  l'arrivée.
+
+### Niveaux de rôle et friandises
+
+Un rôle a 10 niveaux. **Aujourd'hui le monde livré contient 665 éclats, soit 44 friandises : le niveau 7 au plus**
+(le niveau 10 demande 90 friandises, 1 350 éclats) ; le prix est gardé, le monde va grandir. Aucun texte du jeu ne
+promet le niveau 10 aujourd'hui (« 40 s au niveau max » décrit le rôle). Chaque **friandise stellaire** mangée compte pour un ; passer du niveau n au niveau n + 1
+en demande 2 n (2, 4, 6… : 90 en tout pour le niveau 10). `CompanionsSave::feed` nourrit un compagnon (jamais plus
+que le dernier niveau n'en demande).
+
+La friandise est un objet du sac (étape 2, usage `friandise`, vendue 15 éclats à l'Épicerie). « Utiliser » passe par
+le canal des commandes (`Ordre::Utiliser`, donc par les entrées) : `Partie::utiliser` confie les usages qu'elle ne
+connaît pas à `Partie::autreUsage`, que `OutremondeCompanions::start` renseigne (`OutremondeCompanions::feed`). Le
+compagnon qui suit Nova la mange ; son niveau monte aussitôt dans les règles (`CompanionRoles::setLevel`, sa copie
+suit) et la sauvegarde est écrite. Elle reste dans le sac, avec un avis, quand personne ne peut la manger : pas de
+compagnon emmené, un compagnon sans niveau à gagner (Ondine, dont le rôle n'en a pas ; Mirage, pas encore en service), un rôle déjà au niveau 10. Ondine a sa propre
+réponse (« Le rôle de … n'a pas de niveau : garde la friandise pour un autre compagnon. »). L'avis passe par
+`Partie::repondre` : plusieurs friandises mangées à la suite depuis la pause laissent un seul message. Le badge et la
+pause montrent le niveau.
+
+### Sauvegarde : la clé `companions`
+
+```json
+"companions": {"treats": {"sylvanox": 6, "glacior": 2}}
+```
+
+Les friandises mangées par chaque compagnon, par identifiant d'espèce (`Companion::allSpecies`). Une clé absente
+(sauvegarde plus ancienne) : aucun compagnon nourri. Une espèce inconnue, un nombre négatif ou pas entier sont
+ignorés ; un nombre trop grand est ramené à 90.
+À l'écriture, la clé repart de ce qui a été lu : une sous-clé ou une espèce écrite par une version plus récente
+reste telle quelle ; seuls les comptes des espèces connues de cette version sont remplacés.
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `game/outremonde/Compagnons.h/.cpp` | Les rôles (`roles`), leurs réglages par niveau (`tuningOf`), la clé de sauvegarde, les règles (`CompanionRoles`) |
+| `ui/screens/OutremondeCompagnons.h/.cpp` | Le compagnon au travail, ses effets, son badge |
+| `tools/assetgen/outremonde_compagnons.py` | La planche des effets et des icônes (`assets/sprites/companions/outremonde_roles.png`) |
+| `tests/test_outremonde_compagnons.cpp` | `./build/bin/cosmic_tests "outremonde compagnons"` |
+
+### Ce qui attend d'autres étapes
+
+* **Ondine** : la bulle d'air attend l'eau (sa copie par Mirage prêtera 3 cases, avec le second compagnon).
+* **Pépite** : le flair des coffres attend les coffres.
+* **Mirage et le second compagnon** : `CompanionRoles::start(premier, niveau, second, niveau)` sait déjà mener deux
+  compagnons et la copie de Mirage (testé) ; il manque le plan du « Second nid » et le choix du second.
+* Il n'y a pas encore de roche ni de sol fissurés dans le monde généré : Drakko n'y trouve que des ennemis.
+* **Les films** : `CompanionRoles::step` ne teste que `WorldState::Playing`, jamais `cinematic().active()`. Le monde
+  livré n'a aucun film ; quand le film d'entrée de l'Antichambre arrivera, le compagnon ne devra ni frapper, ni
+  parer, ni soigner pendant un film.
+
 ## Limites connues
 
 * Le monde est un seul niveau, chargé en entier.
@@ -801,8 +948,10 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
   « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
   elles, ne sont pas touchées.
-* Pas encore de formes ni de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde ni la
-  friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
+* Ondine et un retour à la 2.192.0 : une sauvegarde qui tient des objets dans les cases prêtées (24 à 29), rouverte
+  par la 2.192.0, les perd (elle ne lit pas « tenues » ; la 2.193.0 et les suivantes, si).
+* Pas encore de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde. Les
+  objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
 * Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
   enregistre pas).
@@ -820,5 +969,6 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Le vif : la barre ne s'affiche pas si le joueur a empilé ses blocs au point de ne lui laisser aucune place ; la
   réserve se lit dans la pause.
 * Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits), les six autres sont à venir.
+* Compagnons : un seul à la fois ; Mirage n'a pas encore de rôle en service ; Ondine n'a pas encore sa bulle d'air.
 
 [← Retour à l'accueil (README)](../README.md)
