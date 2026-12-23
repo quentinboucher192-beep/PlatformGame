@@ -5,7 +5,7 @@
 
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { api, deviceOf, registerPlayer, seedAll, type TestPlayer } from "./helpers";
+import { api, deviceOf, holdClock, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 
 beforeEach(seedAll);
 
@@ -36,7 +36,9 @@ describe("an account bound to one computer", () => {
         const row = await env.DB.prepare("SELECT device_id, device_name FROM players WHERE id = ?1").bind(nova.id).first<{ device_id: string; device_name: string }>();
         expect(row).toEqual({ device_id: deviceOf("Nova").id, device_name: "PC de test" });
         expect((await login(nova)).status).toBe(200);
-        // The right password on another computer: refused, written down, the owner told.
+        // The right password on another computer: refused, written down, the owner told. The refusals count in a
+        // fixed 10-minute window: the clock held from the first one, the six of them never straddle two windows.
+        holdClock();
         const other = await login(nova, OTHER);
         expect(other.status).toBe(403);
         expect(other.body.error.code).toBe("ACCOUNT_BOUND_ELSEWHERE");

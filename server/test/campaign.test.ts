@@ -5,7 +5,7 @@
 
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { api, registerPlayer, seedAll, submission, verifiedRun, type TestPlayer } from "./helpers";
+import { api, holdClock, registerPlayer, seedAll, submission, verifiedRun, type TestPlayer } from "./helpers";
 
 beforeEach(seedAll);
 
@@ -78,6 +78,7 @@ describe("ratings of the official levels", () => {
         const nova = await registerPlayer("Nova");
         await verifiedRun(nova, 60000);
         let last = 0;
+        holdClock(); // counted in a fixed window of an hour: none ends between the 61 ratings
         for (let i = 0; i < 61; ++i) last = (await rate(nova, (i % 5) + 1)).status;
         expect(last).toBe(429);
     });

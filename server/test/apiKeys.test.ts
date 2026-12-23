@@ -6,7 +6,7 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { sha256Hex } from "../src/crypto";
-import { api } from "./helpers";
+import { api, holdClock } from "./helpers";
 import { makePng } from "./png";
 import { NOVA, V, createKey, journal, newAdmin, publishPack, resetSite, site, siteLogin, withKey } from "./siteFixture";
 
@@ -98,6 +98,7 @@ describe("API keys › creation", () => {
 
     it("rate-limits the creations of an account", async () => {
         const cookie = await siteLogin(await newAdmin("KeySpammer"));
+        holdClock(); // counted in a fixed window of an hour: none ends between the 21 creations
         for (let i = 0; i < 20; i++) {
             const { id } = await createKey(cookie, ["read"], `k${i}`);
             expect((await site("POST", "/keys/revoke", cookie, { body: { id } })).status).toBe(200);
@@ -243,6 +244,7 @@ describe("API keys › use", () => {
     it("rate-limits each key's calls and the unknown keys of an address", async () => {
         const cookie = await siteLogin(await newAdmin("KeyBusy"));
         const { key } = await createKey(cookie, ["read"]);
+        holdClock(); // counted in fixed windows (an hour, 15 minutes): none ends between the calls below
         expect((await withKey("GET", "/keys/me", key)).status).toBe(200);
         await env.DB.prepare("UPDATE rate_limits SET count = 1200 WHERE bucket LIKE 'api\\_key:%' ESCAPE '\\'").run();
         expect((await withKey("GET", "/keys/me", key)).status).toBe(429);

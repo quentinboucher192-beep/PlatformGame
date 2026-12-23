@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { api, registerPlayer, seedAll } from "./helpers";
+import { api, holdClock, registerPlayer, seedAll } from "./helpers";
 import { LH2, publish } from "./publish";
 
 beforeEach(seedAll);
@@ -96,7 +96,8 @@ describe("comments and reactions", () => {
         expect(queue.body.data.comments[0].id).toBe(c.id);
         expect((await api("POST", `${V}/admin/comments/${c.id}/moderate`, { headers: admin, body: { action: "restore" } })).status).toBe(200);
         expect((await api("GET", `${V}/community/levels/${id}/comments`)).body.data.comments).toHaveLength(1);
-        // Rate limit: 8 comments per 10 minutes.
+        // Rate limit: 8 comments per 10 minutes (a fixed window: the clock held, none ends between the comments below).
+        holdClock();
         let limited = false;
         for (let i = 0; i < 10 && !limited; ++i)
             limited = (await api("POST", `${V}/community/levels/${id}/comments`, { token: troll.token, body: { body: "message " + i } })).status === 429;

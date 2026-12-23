@@ -1,7 +1,7 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { englishNotes, releasesOfMigrations } from "../scripts/release-notes.mjs";
-import { api, seedAll } from "./helpers";
+import { api, holdClock, seedAll } from "./helpers";
 
 beforeEach(seedAll);
 
@@ -62,6 +62,7 @@ describe("installers", () => {
         expect((await api("GET", "/api/v1/client/download/..%2Fsecret")).status).toBe(404);
         expect((await api("GET", "/api/v1/client/latest?platform=Win$")).status).toBe(400);
         const ip = "203.0.113.77";
+        holdClock(); // counted in a fixed window of an hour: none ends between the 7 downloads
         for (let i = 0; i < 6; ++i) expect((await api("GET", "/api/v1/client/download/2.4.0", { ip })).status).toBe(200);
         expect((await api("GET", "/api/v1/client/download/2.4.0", { ip })).status).toBe(429);
     });
