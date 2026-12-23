@@ -4,6 +4,7 @@
 // « Recommencer » and « Retour au menu » replace the run after a fade (0.3 to 0.4 s) during which it still steps and
 // updates: a screen asked for then waits for the end of the fade (Application::applyPending), so it would open over the
 // next screen, holding a GameScene already destroyed.
+// The restart itself is asked once: a second one during that fade would wait the same way, then replace the new attempt.
 
 #include <SDL3/SDL.h>
 
@@ -78,7 +79,32 @@ struct Run {
         CHECK(app.topScene() != game);
         CHECK(!app.stackChangePending());
     }
+    /// How many times the screen on top was replaced over these frames (a restart replaces the run once).
+    int replaced(int frames) {
+        int n = 0;
+        Scene* top = app.topScene();
+        for (int i = 0; i < frames; ++i) {
+            app.runFrames(1);
+            if (app.topScene() == top) continue;
+            top = app.topScene();
+            ++n;
+        }
+        return n;
+    }
 };
+
+/// A key pressed and released, as SDL tells it.
+void key(SDL_Scancode sc, SDL_Keycode k) {
+    SDL_Event e{};
+    e.type = SDL_EVENT_KEY_DOWN;
+    e.key.scancode = sc;
+    e.key.key = k;
+    e.key.down = true;
+    SDL_PushEvent(&e);
+    e.type = SDL_EVENT_KEY_UP;
+    e.key.down = false;
+    SDL_PushEvent(&e);
+}
 
 /// A gamepad of SDL's own (no hardware): plugged, used (the device in use), unplugged.
 struct VirtualPad {
@@ -125,6 +151,13 @@ PlayOptions practiceChallenge() {
     c.goldMs = 60000;
     PlayOptions o;
     o.challenge = PlayOptions::Challenge{c, true};
+    return o;
+}
+
+/// « Répéter un segment » on the whole level: from its start to its exit.
+PlayOptions training() {
+    PlayOptions o;
+    o.training = true;
     return o;
 }
 
@@ -245,4 +278,41 @@ TEST_CASE("game leaving: a challenge's end opens over a run that ended, never ov
     r.restart();
     complete(*r.game->world());
     r.arrived();
+}
+
+TEST_CASE("game leaving: « Recommencer » replaces a run once, not again while that game is leaving") {
+    Run r(practiceChallenge());
+    CHECK(r.ok);
+    r.play();
+    key(SDL_SCANCODE_R, SDLK_R);  // the quick restart
+    r.app.runFrames(3);
+    CHECK(r.app.topScene() == r.game);  // fading out
+    CHECK(r.app.stackChangePending());
+    // Pressed again during the fade: the new attempt is already on its way (a second one would replace it in turn).
+    key(SDL_SCANCODE_R, SDLK_R);
+    CHECK(r.replaced(150) == 1);
+    CHECK(r.app.sceneCount() == 1);
+    CHECK(dynamic_cast<GameScene*>(r.app.topScene()) != nullptr);
+    CHECK(!r.app.stackChangePending());
+}
+
+TEST_CASE("game leaving: a training's banner starts the next attempt once, not again while that game is leaving") {
+    Run r(training());
+    CHECK(r.ok);
+    r.play();
+    // A fall ends the attempt: its banner for 0.8 s, then the next attempt by itself.
+    r.game->world()->failLevel("Temps écoulé !");
+    r.app.runFrames(40);
+    CHECK(r.app.topScene() == r.game);
+    CHECK(!r.app.stackChangePending());
+    // « Continuer » just before that: the banner's own end falls in the fade, and the key is pressed once more.
+    key(SDL_SCANCODE_RETURN, SDLK_RETURN);
+    r.app.runFrames(3);
+    CHECK(r.app.topScene() == r.game);  // fading out
+    CHECK(r.app.stackChangePending());
+    key(SDL_SCANCODE_RETURN, SDLK_RETURN);
+    CHECK(r.replaced(150) == 1);
+    CHECK(r.app.sceneCount() == 1);
+    CHECK(dynamic_cast<GameScene*>(r.app.topScene()) != nullptr);
+    CHECK(!r.app.stackChangePending());
 }

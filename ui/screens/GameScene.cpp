@@ -2207,8 +2207,9 @@ void GameScene::update(float dt) {
     const bool padRestart = session_.update(in, dt);
     // Quick restart (contre-la-montre, training): « Recommencer », R or View by default (2.93: the
     // player's key and button; in training: the button on its release, held for the marks too).
+    // Once: asked again while this scene is leaving, it would wait for the end of the fade, then replace the new attempt.
     const bool restartAsked = opt_.training ? in.keyPressedFor(Action::Restart) || padRestart : in.menuPressed(Action::Restart);
-    if (!ended_ && restartAsked &&
+    if (!ended_ && !leaving && restartAsked &&
         world_->state() == WorldState::Playing &&
         (level_.timerMode == TimerMode::TimeAttack || opt_.training || opt_.bossTraining || opt_.challenge || world_->practiceRespawn())) {
         restart();
@@ -2217,7 +2218,8 @@ void GameScene::update(float dt) {
     // Training: the segment ends at its checkpoint; the next attempt starts by itself.
     // (2.95: from a StartPos past that checkpoint, lit by the replay played up to it: never the end.)
     if (opt_.training && !ended_ && !opt_.trainingEnd.empty() && !endLitBefore_ && world_->checkpointId() == opt_.trainingEnd) trainingSegmentDone();
-    if (segmentBanner_ > 0.0f) {
+    // (The banner waits once this scene is leaving: its end, or « continuer » again, would restart the new attempt too.)
+    if (segmentBanner_ > 0.0f && !leaving) {
         segmentBanner_ -= dt;
         if (segmentBanner_ <= 0.0f || in.menuPressed(Action::MenuConfirm)) restart();
     }

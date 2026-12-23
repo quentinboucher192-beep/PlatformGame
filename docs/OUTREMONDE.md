@@ -1021,7 +1021,9 @@ trappe, les vend.
   tels quels et réécrits — 64 meubles, 16 clés, 16 Ko chacun au plus —, jamais montrés ni utilisés ; les meubles
   inconnus sont écrits **avant** les autres. Un meuble connu écrit sur les cases d'un autre n'est pas perdu : il va à
   la première place libre (du sol vers le haut) ; s'il n'y en a aucune, il est gardé de côté avec les inconnus, écrit
-  en dernier, et revient sur le terrain dès qu'une place se libère. Un second lit est gardé de côté de la même façon.
+  en dernier, et revient à la visite suivante (à la lecture de la sauvegarde), dès qu'une place est libre. Les
+  meubles dont les cases sont libres sont lus d'abord, les recouverts ensuite : un meuble déplacé ne prend jamais la
+  place d'un meuble bien écrit. Seules les 512 premières entrées de « meubles » sont lues. Un second lit est gardé de côté de la même façon.
 
 `./build/bin/cosmic_tests "outremonde base"` : la table des meubles et leurs images, les cases et la gravité, la
 sauvegarde (relue, ancienne, hostile), les ordres portés par les entrées (refusés loin du terrain), les coffres et le
