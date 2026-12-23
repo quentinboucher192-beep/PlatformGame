@@ -769,6 +769,8 @@ std::string keyName(SDL_Scancode sc) {
         case SDL_SCANCODE_LCTRL: return "Ctrl G";
         case SDL_SCANCODE_RCTRL: return "Ctrl D";
         case SDL_SCANCODE_TAB: return "Tab";
+        case SDL_SCANCODE_PAGEUP: return "Page préc.";
+        case SDL_SCANCODE_PAGEDOWN: return "Page suiv.";
         case SDL_SCANCODE_UP: return "Flèche haut";
         case SDL_SCANCODE_DOWN: return "Flèche bas";
         case SDL_SCANCODE_LEFT: return "Flèche gauche";

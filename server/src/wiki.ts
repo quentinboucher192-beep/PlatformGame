@@ -78,3 +78,10 @@ export async function wikiOutremondeRegion(ctx: Ctx): Promise<Response> {
     if (!Object.hasOwn(outremonde.regions, id)) throw Errors.notFound("WIKI_REGION_NOT_FOUND", "Cette région de l'Outremonde n'existe pas.");
     return json(ctx, (outremonde.regions as Record<string, unknown>)[id], STATIC);
 }
+
+/** The map of one region: its ground, its decor, its lights and everything a player meets there, each at its place. */
+export async function wikiOutremondeCarte(ctx: Ctx): Promise<Response> {
+    const id = ctx.params.id ?? "";
+    if (!Object.hasOwn(outremonde.maps, id)) throw Errors.notFound("WIKI_REGION_NOT_FOUND", "Cette région de l'Outremonde n'existe pas.");
+    return json(ctx, (outremonde.maps as Record<string, unknown>)[id], STATIC);
+}

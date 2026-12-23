@@ -26,6 +26,8 @@ const char* invite(Usage u) {
         case Usage::Fontaine: return "Boire";
         case Usage::Lit: return "Dormir";
         case Usage::Vitrine: return "Regarder";
+        case Usage::Etabli: return "Fabriquer";
+        case Usage::Serre: return "Regarder";  // (what it does now: Base::inviteSerre)
         default: return "";
     }
 }
@@ -51,6 +53,50 @@ int rangImage(const std::string& clip) {
 Rect srcImage(int rang, float time, int w, int h) {
     const int frame = static_cast<int>(std::max(0.0f, time) * kMeubleFps) % kMeubleFrames;
     return {static_cast<float>(frame * kMeubleW), static_cast<float>(rang * kMeubleH) + (kMeubleH - h * kBaseCase), w * kBaseCase, h * kBaseCase};
+}
+
+const std::vector<std::string>& clipsAtelier() {
+    // The rows of the sheet, as tools/assetgen/outremonde_atelier.py writes them.
+    static const std::vector<std::string> clips = {"etabli_travail", "serre_fond", "serre_devant", "plante_1", "plante_2", "plante_3", "plante_mure"};
+    return clips;
+}
+
+int rangAtelier(const std::string& clip) {
+    const auto& all = clipsAtelier();
+    const auto it = std::find(all.begin(), all.end(), clip);
+    return it == all.end() ? -1 : static_cast<int>(it - all.begin());
+}
+
+std::vector<ImagePiece> imagesPiece(const Base& b, size_t piece, float time, const Rect& at, bool travail) {
+    std::vector<ImagePiece> out;
+    if (piece >= b.etat.meubles.size()) return out;
+    const Pose& p = b.etat.meubles[piece];
+    const Meuble* m = meuble(p.id);
+    if (!m) return out;
+    const float phase = time + static_cast<float>(piece) * 0.37f;
+    if (m->usage == Usage::Serre) {
+        // Its glass and its earth, a plant a seed (each 20 pixels further right, cut at the frame's edge), its frame.
+        out.push_back({true, srcImage(rangAtelier("serre_fond"), phase, m->w, m->h), at});
+        const float k = at.w / (m->w * kBaseCase);  // the screen draws it larger than the world
+        for (size_t i = 0; i < b.etat.graines.size() && i < static_cast<size_t>(kSerreGraines); ++i) {
+            const int g = b.etat.graines[i];
+            const char* clip = g >= kSerrePas ? "plante_mure" : g >= kSerrePas / 3 * 2 ? "plante_3" : g >= kSerrePas / 3 ? "plante_2" : "plante_1";
+            const float shift = 20.0f * static_cast<float>(i);
+            Rect src = srcImage(rangAtelier(clip), phase + static_cast<float>(i) * 0.21f, m->w, m->h);
+            src.w -= shift;
+            out.push_back({true, src, {at.x + shift * k, at.y, at.w - shift * k, at.h}});
+        }
+        out.push_back({true, srcImage(rangAtelier("serre_devant"), phase, m->w, m->h), at});
+        return out;
+    }
+    if (m->usage == Usage::Etabli && travail) {
+        // A cell higher than the workbench: the sparks fly above its top.
+        out.push_back({true, srcImage(rangAtelier("etabli_travail"), time, m->w, m->h + 1), {at.x, at.y - at.h / m->h, at.w, at.h + at.h / m->h}});
+        return out;
+    }
+    const int row = rangImage(clipDe(p, b.coffreOuvert() == static_cast<int>(piece), !b.etat.trophees.empty()));
+    if (row >= 0) out.push_back({false, srcImage(row, phase, m->w, m->h), at});
+    return out;
 }
 
 std::string clipDe(const Pose& p, bool ouvert, bool garnie) {
@@ -82,6 +128,7 @@ void appliquerBase(LevelData& level) {
 
 void TerrainEntity::init(GameWorld& w) {
     sheet_ = w.resources().texture(kMeublesSheet);
+    atelier_ = w.resources().texture(kAtelierSheet);
     base_ = baseDe(w);
 }
 
@@ -110,7 +157,8 @@ void TerrainEntity::render(RenderContext& ctx) {
         const Meuble* m = meuble(p.id);
         if (!m) continue;
         const Rect at = b.rect(p);
-        image(clipDe(p, b.coffreOuvert() == static_cast<int>(i), !b.etat.trophees.empty()), at, m->w, m->h, static_cast<float>(i) * 0.37f);
+        for (const ImagePiece& im : imagesPiece(b, i, t, at, m->usage == Usage::Etabli && b.auTravail(t)))
+            if (const TexturePtr& tex = im.atelier ? atelier_ : sheet_) ctx.r.drawWorldTexture(*tex, &im.src, im.dst);
         // What gives light: the lamp, the fountain's crystal, the teleporter's gate, a linked chest's rune.
         if (p.id == "lampe") {
             const float flick = 0.85f + 0.15f * dmath::sin(t * 5.0f + static_cast<float>(i));
@@ -135,6 +183,9 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
     b->veiller(w);
     if (!b->surPlace(w)) return;
     b->accueillir(w);
+    // While the sentence of the first visit is on screen, nothing to interact with: the invitation (« Aménager »)
+    // would be drawn under it. Eight seconds, once in a save, on a plot still empty.
+    if (b->accueilDit()) return;
     const Player& nova = w.player();
     // The piece she stands at that does something (the closest); else the plot itself — and always the plot at its
     // post (its right end): on ground filled with useful pieces, the one place left to lay it out or make it grow.
@@ -151,7 +202,7 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
             best = d;
             cible_ = static_cast<int>(i);
             box = at;
-            prompt_ = m->usage == Usage::Lit && b->etat.dort ? "Se lever" : invite(m->usage);
+            prompt_ = m->usage == Usage::Lit && b->etat.dort ? "Se lever" : m->usage == Usage::Serre ? b->inviteSerre() : invite(m->usage);
         }
     }
     if (cible_ < 0) {
@@ -180,6 +231,9 @@ void MainEntity::interact(GameWorld& w) {
             w.playSound("sounds/ui_confirm.wav", box.center(), 0.6f, 0.8f);
             w.emit(id(), kBaseCoffre);
         }
+    } else if (m && m->usage == Usage::Etabli) {
+        w.playSound("sounds/ui_confirm.wav", box.center(), 0.6f, 0.9f);
+        w.emit(id(), kBaseEtabli);
     } else {
         b->utiliser(w, cible_);
     }

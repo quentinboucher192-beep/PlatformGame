@@ -24,6 +24,9 @@ inline constexpr const char* kCouronne = "om_couronne";
 inline constexpr const char* kOuvrirBoutique = "boutique";
 /// The event a chest emits once opened and emptied into the bag (source: its object): the scene shows its opening.
 inline constexpr const char* kButinCoffre = "om_butin";
+/// Opening a chest shelters Nova: nothing hurts her for this long, in seconds of the world (which waits while the
+/// opening is shown: the shelter runs once she has the hand again).
+inline constexpr float kCoffreAbri = 2.0f;
 
 /// The types above, given to the world's factory (EntityFactory::registry).
 void declarer(std::map<std::string, EntityFactory::Creator>& registry);

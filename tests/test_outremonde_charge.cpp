@@ -23,6 +23,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics6.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
@@ -226,8 +227,9 @@ struct Golden {
 };
 
 /// Fifteen seconds of play from the Seuil and from balises of the world as delivered, every zone awake (the whole
-/// world runs: its creatures, its moving branches, its pickups). What these runs come to, with the game of the 2.194
-/// before anything of the « grand monde » was written. `kGoldenWorld`: the world and the creatures they were played on
+/// world runs: its creatures, its moving branches, its pickups). What these runs come to — first measured with the game of
+/// the 2.194, before anything of the « grand monde » was written, and measured again each time a release changed the
+/// delivered world on purpose (last: the 2.197, the plot of the base and the Brocante at the Seuil). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
 constexpr const char* kGoldenWorld = "78267a47aff36a355670fa61f070a339f3d5247041641c84a9264e4654e68e6c";
@@ -290,8 +292,9 @@ TEST_CASE("outremonde grand monde: the delivered world plays the same to the bit
     for (size_t k = 0; same && k < got.size(); ++k) same = from[k] == kGolden[k].from && got[k] == kGolden[k].digest;
     if (!same) {
         std::printf("  %s\n  constexpr const char* kGoldenWorld = \"%s\";\n",
-                    sameWorld ? "Le monde livré ne se joue PLUS comme avant alors que ni lui ni son bestiaire n'ont changé : c'est une "
-                                "régression du moteur. Ne réécris pas ces valeurs ; ce que le jeu donne maintenant :"
+                    sameWorld ? "Le monde livré ne se joue PLUS comme avant alors que ni lui ni son bestiaire n'ont changé. Si une règle "
+                                "du jeu a changé exprès (kSimulationVersion, réglages de Nova, vif), réécris kGolden ; sinon c'est "
+                                "une régression du moteur : ne réécris rien. Ce que le jeu donne maintenant :"
                               : "Si un chiffre du bestiaire ou du monde a changé exprès, réécris ces valeurs dans "
                                 "tests/test_outremonde_charge.cpp (kGoldenWorld, kGolden) :",
                     played.c_str());
@@ -306,11 +309,13 @@ namespace {
 bool kindsAreTheScan(const GameWorld& w) {
     std::vector<MovingPlatformEntity*> platforms;
     std::vector<CameraZoneEntity*> cameraZones;
+    std::vector<LevelEntity*> weights;
     for (const auto& e : w.entities()) {
+        if (dynamic_cast<PushBlockEntity*>(e.get()) || dynamic_cast<CarryBlockEntity*>(e.get())) weights.push_back(e.get());
         if (auto* mp = dynamic_cast<MovingPlatformEntity*>(e.get())) platforms.push_back(mp);
         if (auto* cz = dynamic_cast<CameraZoneEntity*>(e.get())) cameraZones.push_back(cz);
     }
-    return platforms == w.movingPlatforms() && cameraZones == w.cameraZones();
+    return platforms == w.movingPlatforms() && cameraZones == w.cameraZones() && weights == w.weights();
 }
 
 }  // namespace
@@ -366,6 +371,22 @@ TEST_CASE("outremonde grand monde: the platforms and camera zones kept are the s
         CHECK(w.movingPlatforms().size() == platforms - 1);
         CHECK(w.cameraZones().size() == zones - 1);
     }
+    // The blocks that hold a pressure plate down (GameWorld::weights), in a level that has some.
+    const auto blocks = content.loadLevel("glacior_01");
+    CHECK(blocks.has_value());
+    LevelData visit = *blocks;
+    visit.intro.steps.clear();
+    CHECK(w.load(visit));
+    w.seedGameplay(levelSeed(visit.id));
+    CHECK(!w.weights().empty());
+    bool same = kindsAreTheScan(w);
+    int step = 0;
+    for (const InputFrame& f : playedInputs(0x706c61ull, 600)) {
+        stepWorld(w, f, kDt);
+        if (++step == 300) w.weights().front()->removed = true;
+        same = same && kindsAreTheScan(w);
+    }
+    CHECK(same);
 }
 
 namespace {
@@ -585,7 +606,7 @@ TEST_CASE("outremonde grand monde: no route drawn up in the Outremonde, the camp
     inGame([](GameServices& g) { return makeGameScene(g, "sylvanox_01"); }, [&](Application& app, GameScene& game) {
         CHECK(!game.inOutremonde());
         CHECK(game.routeAsked());
-        for (int i = 0; i < 600 && !game.pauseRoute(checkpoints, passed, at); ++i) {
+        for (int i = 0; i < 6000 && !game.pauseRoute(checkpoints, passed, at); ++i) {  // leaves as soon as the route is there
             app.runFrames(1);
             SDL_Delay(10);
         }
@@ -642,4 +663,146 @@ TEST_CASE("outremonde grand monde: the map of a save is kept cell by cell when t
     CHECK(read.place(two, s.mapCols, s.mapRows, Vec2{}, level->bounds.pos()));
     CHECK(read.seen == before.seen);
     CHECK(!read.anyKnownOnly());
+}
+
+namespace {
+
+/// The Outremonde opened by the real scene on `level` (a file of the test), the player's save being `save`.
+template <class Fn>
+void inWorld(const LevelData& level, const Json& save, Fn fn) {
+    std::filesystem::create_directories(outremonde::Save::file().parent_path());
+    CHECK(FileUtil::writeTextAtomic(outremonde::Save::file(), save.dump()));
+    inGame(
+        [&](GameServices& g) {
+            PlayOptions opt;
+            opt.level = level;
+            opt.outremonde = true;
+            return makeGameScene(g, outremonde::kLevelId, std::move(opt));
+        },
+        fn);
+}
+
+Json savedNow() {
+    const auto text = FileUtil::readText(outremonde::Save::file());
+    CHECK(text.has_value());
+    return text ? Json::parse(*text, nullptr, false) : Json();
+}
+
+/// Cells seen by the scene that `wanted` (laid `dc`, `dr` cells farther) does not hold, and the reverse, away from Nova
+/// (what she sees around her at the start of a visit is hers too).
+int cellsApart(const ExploredMap& got, const ExploredMap& wanted, int dc, int dr, Vec2 nova) {
+    int apart = 0;
+    for (int r = 0; r < got.rows; ++r)
+        for (int c = 0; c < got.cols; ++c) {
+            const Vec2 at{got.bounds.x + (static_cast<float>(c) + 0.5f) * got.cell, got.bounds.y + (static_cast<float>(r) + 0.5f) * got.cell};
+            if (std::abs(at.x - nova.x) < 1400.0f && std::abs(at.y - nova.y) < 900.0f) continue;
+            const int wc = c - dc, wr = r - dr;
+            const bool want = wc >= 0 && wr >= 0 && wc < wanted.cols && wr < wanted.rows && wanted.at(wc, wr) != 0;
+            apart += (got.at(c, r) == 1) != want ? 1 : 0;
+        }
+    return apart;
+}
+
+}  // namespace
+
+// Grand monde, step 2, by the scene itself (GameScene::outremondeStart, outremondeSave): a save of the 2.191 to 2.194
+// opened in a file whose corner is five rooms to the left and two above the world's, then brought back to the delivered
+// file. A wrong sign in the scene's conversion fails here.
+TEST_CASE("outremonde grand monde: the scene opens a save in a file whose corner moved and writes it back in the world's frame (headless game loop)") {
+    std::string err;
+    const auto level = outremonde::loadLevel(&err);
+    CHECK(level.has_value());
+    const Vec2 d{5.0f * 1152.0f, 2.0f * 640.0f};
+    const LevelData grown = grownLeftAndUp(*level, d.x, d.y);
+    const Json old = oldSave(*level);
+    const std::filesystem::path file = outremonde::Save::file();
+    const auto mine = FileUtil::readText(file);  // (the tests' own folder: put back as it was)
+
+    // What the delivered file gives: the map, the bag, the portable balise (where she starts).
+    outremonde::Save here = outremonde::Save::fromJson(old);
+    LevelData a = *level;
+    const outremonde::Start sa = outremonde::apply(a, here);
+    CHECK(sa.spawn.has_value());
+    const outremonde::Etat ea = outremonde::Etat::fromJson(here.objets, 0);
+    ExploredMap wanted;
+    wanted.reset(level->bounds);
+    CHECK(wanted.place(here.map, here.mapCols, here.mapRows, Vec2{}, level->bounds.pos()));
+    const outremonde::Layout lay = outremonde::Layout::of(*level);
+
+    // 1. In the grown file: everything five rooms and two rooms farther from the file's corner.
+    CHECK(ea.camp);
+    int cols = 0, rows = 0;
+    inWorld(grown, old, [&](Application& app, GameScene& game) {
+        CHECK(game.inOutremonde());
+        const Vec2 nova = game.world()->player().feet();
+        CHECK((std::abs(nova.x - (ea.campX + d.x)) < 4.0f && std::abs(nova.y - (ea.campY + d.y)) < 24.0f));  // she starts at her portable balise, used up by it
+        const ExploredMap& got = game.explored();
+        cols = got.cols;
+        rows = got.rows;
+        CHECK(got.cols > wanted.cols);
+        CHECK(cellsApart(got, wanted, static_cast<int>(d.x / got.cell), static_cast<int>(d.y / got.cell), nova) == 0);
+        CHECK(game.outremondePartie() != nullptr);
+        if (const outremonde::Partie* p = game.outremondePartie()) {
+            CHECK(!p->etat.camp);
+            CHECK(p->etat.chutes.size() == 1);
+            if (!p->etat.chutes.empty()) CHECK((std::abs(p->etat.chutes[0].x - (ea.chutes[0].x + d.x)) < 0.01f && p->etat.chutes[0].y == ea.chutes[0].y + d.y));
+        }
+        app.runFrames(5);
+    });
+    // Written in the world's frame: the map says where its first cell is, the camp and the bag are where they were.
+    Json kept = savedNow();
+    CHECK(kept.is_object());
+    CHECK((jfield(jfield(kept, "map"), "origine") == Json::array({-static_cast<int>(d.x), -static_cast<int>(d.y)})));
+    CHECK(jfield(jfield(kept, "map"), "columns").get<int>() == cols);
+    CHECK(jfield(jfield(kept, "map"), "rows").get<int>() == rows);
+    {
+        const outremonde::Etat e = outremonde::Etat::fromJson(jfield(kept, "objets"), 0);
+        CHECK(!e.camp);
+        CHECK(e.chutes.size() == 1);
+        if (!e.chutes.empty()) CHECK((std::abs(e.chutes[0].x - ea.chutes[0].x) < 0.01f && e.chutes[0].y == ea.chutes[0].y));
+    }
+
+    // 2. Brought back to the delivered file (a smaller one: the map is cut to it). A room she entered whose cells the
+    // cut took away is given back whole — here, a room named in `visited` that the map never held.
+    const outremonde::Room& lost = lay.rooms[20];
+    kept["visited"].push_back(lost.id);
+    inWorld(*level, kept, [&](Application& app, GameScene& game) {
+        const Vec2 nova = game.world()->player().feet();
+        if (sa.spawn) CHECK((std::abs(nova.x - sa.spawn->x) < 4.0f && std::abs(nova.y - sa.spawn->y) < 24.0f));  // the balise, now
+        const ExploredMap& got = game.explored();
+        CHECK(got.cols == wanted.cols);
+        ExploredMap with = wanted;
+        with.mark(lost.rect);
+        CHECK(cellsApart(got, with, 0, 0, nova) == 0);
+        const Vec2 c = lost.rect.center();
+        CHECK(got.at(static_cast<int>((c.x - got.bounds.x) / got.cell), static_cast<int>((c.y - got.bounds.y) / got.cell)) == 1);
+        if (const outremonde::Partie* p = game.outremondePartie()) {
+            CHECK(p->etat.chutes.size() == 1);
+            if (!p->etat.chutes.empty()) CHECK((std::abs(p->etat.chutes[0].x - ea.chutes[0].x) < 0.01f && p->etat.chutes[0].y == ea.chutes[0].y));
+        }
+        app.runFrames(5);
+    });
+    CHECK(!jfield(savedNow(), "map").contains("origine"));  // back at the world's corner: the file of before
+
+    // 3. A map that says a place off the cells (a file changed by hand): not laid askew — the rooms entered, whole.
+    Json askew = old;
+    askew["map"]["origine"] = {7, 3};
+    inWorld(*level, askew, [&](Application&, GameScene& game) {
+        const ExploredMap& got = game.explored();
+        ExploredMap whole;
+        whole.reset(level->bounds);
+        whole.mark(lay.rooms[0].rect);
+        whole.mark(lay.rooms[7].rect);
+        CHECK(cellsApart(got, whole, 0, 0, game.world()->player().feet()) == 0);
+    });
+    // And what is no place at all is the world's corner: text, fractions, numbers out of any world, three of them.
+    for (const Json& v : {Json("ouest"), Json::array({0.5, 0}), Json::array({1.0e12, 0}), Json::array({0, -20000000}), Json::array({64, 64, 64}), Json::array({"a", 1}), Json::object()}) {
+        Json j = old;
+        j["map"]["origine"] = v;
+        const outremonde::Save s = outremonde::Save::fromJson(j);
+        CHECK((s.mapX == 0 && s.mapY == 0));
+        CHECK(s.map == here.map);
+    }
+    if (mine) FileUtil::writeTextAtomic(file, *mine);
+    else std::filesystem::remove(file);
 }
