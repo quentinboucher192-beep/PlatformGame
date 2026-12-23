@@ -180,6 +180,8 @@ public:
     }
     /// The explorer has the keyboard (its row has the focus and the last click was in it): Suppr, F2 are its own.
     bool ownsKeys() const { return keysActive_ && focusInside_; }
+    /// The editor's view keeps W/A/S/D (ZQSD) for itself: here they neither walk the tree nor fold it — the arrows do.
+    bool arrowsOnly = false;
 
     // ---- the explorer's own commands, for the editor's context menus
     shell::MenuItem newFolderCommand(const std::string& section, const std::string& parent);

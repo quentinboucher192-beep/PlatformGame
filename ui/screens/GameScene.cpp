@@ -37,6 +37,7 @@
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/OutremondeBase.h"
+#include "ui/screens/OutremondeCoffre.h"
 #include "ui/screens/OutremondeFilm.h"
 #include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PowerChoiceScene.h"
@@ -3042,6 +3043,8 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
         changed = true;
     } else if (trigger == outremonde::kOuvrirBoutique) {
         if (const LevelObject* o = level_.findObject(source)) omShop_ = outremonde::Catalogue::jeu().rangBoutique(o->propStr("boutique"));
+    } else if (trigger == outremonde::kButinCoffre) {
+        omChest_ = source;  // its opening, shown over the world (ui/screens/OutremondeCoffre.h)
     } else if (outremondeBaseEvenement(trigger)) {
         omBase_ = trigger;  // étape 4: the plot laid out, a chest of the base opened
     }
@@ -3099,6 +3102,9 @@ void GameScene::outremondeUpdate(float dt) {
     omShop_ = -1;
     if (!omBase_.empty() && !ended_ && !omAgain_ && !g_.app.stackChangePending()) g_.app.pushScene(makeOutremondeBase(g_, *this, omBase_));
     omBase_.clear();
+    if (const LevelObject* o = omChest_.empty() ? nullptr : level_.findObject(omChest_); o && !ended_ && !omAgain_ && !g_.app.stackChangePending())
+        g_.app.pushScene(makeOutremondeCoffre(g_, *this, o->propStr("sorte", "bois"), outremonde::butin(*o)));
+    omChest_.clear();
 }
 
 void GameScene::outremondeFollow(bool top) {

@@ -134,6 +134,7 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
     if (!b || !b->placee()) return;
     b->veiller(w);
     if (!b->surPlace(w)) return;
+    b->accueillir(w);
     const Player& nova = w.player();
     // The piece she stands at that does something (the closest); else the plot itself — and always the plot at its
     // post (its right end): on ground filled with useful pieces, the one place left to lay it out or make it grow.
@@ -154,6 +155,9 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
         }
     }
     if (cible_ < 0) {
+        // Up held, a quick object chosen and no piece aimed at: the hand gives way, Haut + Interagir is the quick
+        // object's (Partie::apresPas). With none chosen, Interagir still lays the plot out.
+        if (w.outremonde->hautTenu() && !w.outremonde->etat.rapide.empty()) return;
         box = Rect{nova.box.center().x - 8.0f, nova.box.bottom() - 16.0f, 16.0f, 16.0f};
         prompt_ = "Aménager";
     }
@@ -163,6 +167,7 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
 void MainEntity::interact(GameWorld& w) {
     Base* b = baseDe(w);
     if (!b || !active_) return;
+    b->taire(w);
     if (cible_ < 0 || cible_ >= static_cast<int>(b->etat.meubles.size())) {
         w.emit(id(), kBaseAmenager);
         return;

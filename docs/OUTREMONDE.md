@@ -117,6 +117,9 @@ python3 tools/levelgen/outremonde.py
 
 Les sauvegardes désignent les salles et les objets gardés par leur nom : agrandir le monde ne doit en perdre aucun.
 
+La case au-dessus du Seuil (`r0_-1`) ne s'ouvre pas par lui : le terrain de la base et la bouche du passage Mini
+occupent son plafond (un trou demande 19 colonnes libres). Elle s'ouvrira par ses voisines, `r-1_-1` ou `r1_-1`.
+
 1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`, ou une lettre de groupe), au besoin des lignes ou des
    colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
    générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
@@ -486,7 +489,12 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   le jeu répond « Tu n'en as plus. » et une case vide permet de le retirer.
 * **Coffres à clés** : bois (clé de bronze), fer (clé d'argent), cristal (clé de cristal) ; le passe-partout ouvre
   n'importe lequel. Un coffre ne s'ouvre que si son contenu tient dans le sac ; ouvert, il le reste, et ce qu'il
-  contenait s'affiche. Le monde en
+  contenait s'affiche. **Son ouverture** (`ui/screens/OutremondeCoffre.cpp`) est celle des cadeaux, avec le coffre
+  lui-même : il tremble de plus en plus fort, la lumière de sa sorte (ambre, argent, cyan) filtre sous le couvercle,
+  il s'ouvre dans une gerbe d'étoiles et ses objets en sortent un à un, chacun avec son nom et son nombre, puis
+  « Continuer ». Une touche, un clic ou Retour abrège l'attente, jamais le contenu. Ce n'est qu'un affichage : le
+  monde a déjà tout donné (`CoffreEntity::interact`, puis l'événement `om_butin` que la scène de jeu écoute) et attend
+  dessous ; les secousses suivent le réglage « Tremblements de l'écran ». Le monde en
   pose 14, chacun avec sa clé ailleurs (par terre, ou dans un coffre d'une sorte plus simple).
 * **L'Épicerie de Lumen**, au Seuil : Interagir devant Lumen ouvre l'écran d'achat (le monde attend dessous).
   Une colonne tant que chaque article garde sa ligne entière (nom et effet) ; au-delà, deux colonnes dans un
@@ -926,9 +934,13 @@ trappe, les vend.
 * **Le terrain** : une grille de cases de 24 pixels, 8 × 4 au départ, 16 × 7 au plus (cinq tailles ; l'agrandissement
   par un plan de la base, donné par chaque gardien vaincu). Ses dalles et sa borne montrent
   jusqu'où il va.
+* **Premier passage** : la première fois que Nova marche sur son terrain, une phrase dit à quoi il sert (« Ta base :
+  achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ». »). Elle n'est dite qu'une
+  fois (clé `vu` de la base, écrite aussitôt), et jamais sur un terrain déjà meublé.
 * **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
   dessous. À la **borne** (le bout droit du terrain), c'est toujours « Aménager », même devant un meuble : un sol
-  rempli de meubles utiles (fontaine, lit, vitrine, deux coffres : les 8 cases du départ) garde ainsi son entrée. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
+  rempli de meubles utiles (fontaine, lit, vitrine, deux coffres : les 8 cases du départ) garde ainsi son entrée. **Haut tenu**, un objet rapide choisi et sans meuble devant Nova, la main s'efface : Haut + Interagir reste
+  l'objet rapide, sur le terrain comme ailleurs (Haut doit être tenu un pas avant Interagir). On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
   occupée vise le premier rang libre au-dessus) ; deux meubles ne se chevauchent jamais, aucun ne sort du terrain
   (« Pas la place ici. »). Seul le **décor** (lampe, plante, tapis, statue…) s'empile : ce qui s'utilise (coffre,
   lit, fontaine, vitrine, établi…) se pose **au sol**, où Nova l'atteint (« Ce meuble se pose au sol, pas sur un
@@ -941,7 +953,8 @@ trappe, les vend.
   contient quelque chose ne se range pas (« Vide d'abord ce coffre. »). Le **coffre lié** partage un seul contenu de
   12 cases entre tous les coffres liés (il marche, mais ne peut pas encore se trouver).
 * **La Brocante** : Interagir devant l'étal ouvre l'écran d'achat de l'étape 2 (ordre 4). Elle ne montre que ce qui
-  marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la fontaine, la lampe et la plante en pot.
+  marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la vitrine, la fontaine, la lampe et la plante en pot.
+  Un second lit n'est pas vendu (un seul se pose).
 * **La revente** : quand le sac porte un objet que la Brocante rachète (un trésor à `revente`, dès qu'il est
   `pret`), son écran montre « Vendre » : une pile choisie, puis « Vendre un », « Vendre la pile » ou « Tout
   vendre » (ordre 20). Les éclats d'une vente vont dans la bourse sans compter pour une vie (ils ne sont pas
@@ -1003,8 +1016,12 @@ trappe, les vend.
   contenu commun des coffres liés.
 * Clé absente (sauvegarde d'avant l'étape 4) = terrain vide. La clé est lue et réécrite par `Save::extra` : les étapes
   qui ne la connaissent pas la gardent telle quelle.
-* Chaque valeur est vérifiée à la lecture : un meuble inconnu, hors du terrain ou sur un autre est ignoré, un meuble
-  resté en l'air (fichier modifié à la main) retombe.
+* Chaque valeur est vérifiée à la lecture : un meuble hors du terrain est ignoré, un meuble resté en l'air (fichier
+  modifié à la main) retombe. Les meubles et les clés **inconnus** (écrits par une version plus récente) sont gardés
+  tels quels et réécrits — 64 meubles, 16 clés, 16 Ko chacun au plus —, jamais montrés ni utilisés ; les meubles
+  inconnus sont écrits **avant** les autres. Un meuble connu écrit sur les cases d'un autre n'est pas perdu : il va à
+  la première place libre (du sol vers le haut) ; s'il n'y en a aucune, il est gardé de côté avec les inconnus, écrit
+  en dernier, et revient sur le terrain dès qu'une place se libère. Un second lit est gardé de côté de la même façon.
 
 `./build/bin/cosmic_tests "outremonde base"` : la table des meubles et leurs images, les cases et la gravité, la
 sauvegarde (relue, ancienne, hostile), les ordres portés par les entrées (refusés loin du terrain), les coffres et le
@@ -1042,6 +1059,9 @@ catalogue n'est encore dans le jeu (dix-neuf types sont écrits dans le généra
 que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles quelles, les types arrivent par des salles nouvelles.
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
+
+**Voyager loin** (cahier des charges du 23 décembre 2026, pas encore construit) : [OUTREMONDE_VOYAGE.md](OUTREMONDE_VOYAGE.md) — le voyage
+entre balises et la grande carte, les épingles, la route tracée ; chacun se gagne en jouant.
 
 **Les pouvoirs à choisir** (construits, 2.194.0) : [OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs trouvés un par un
 et changeables depuis la pause, onglet « Pouvoirs ».

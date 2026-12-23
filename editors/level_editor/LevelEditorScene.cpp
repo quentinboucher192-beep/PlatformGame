@@ -33,9 +33,10 @@ std::unique_ptr<Scene> makeLevelEditorHelp(GameServices& g, const std::string& l
 }
 
 LevelEditorScene::LevelEditorScene(GameServices& g, std::string levelId) : g_(g), requestedId_(std::move(levelId)) {
+    explorer_.arrowsOnly = true;  // ZQSD move the view: in the explorer the arrows alone walk the tree
     props_.onPickObject = [this](const std::string& key) {
         pickTarget_ = key;
-        flash("Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler");
+        flash("Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler");
     };
 }
 
@@ -302,8 +303,10 @@ bool LevelEditorScene::newLevel(const std::string& id, const std::string& givenN
         sid = freeLevelId(sid.empty() ? std::string("niveau") : sid, nullptr, -1, true);
     } else {
         sid = FileUtil::slugify(id);
-        if (sid.empty() || !Paths::isSafeRelative(sid + ".json") || g_.content.levelIdExists(sid) || docOf(sid) >= 0) {
-            newError_ = "Cet identifiant est déjà pris : changez-le, ou laissez-le vide pour qu'il soit choisi.";
+        const bool reserved = !sid.empty() && !Paths::isSafeRelative(sid + ".json");  // « con », « nul », « com1 »…
+        if (sid.empty() || reserved || g_.content.levelIdExists(sid) || docOf(sid) >= 0) {
+            newError_ = reserved ? "Windows réserve ce nom : changez l'identifiant, ou laissez-le vide pour qu'il soit choisi."
+                                 : "Cet identifiant est déjà pris : changez-le, ou laissez-le vide pour qu'il soit choisi.";
             g_.uiSound("ui_error");
             return false;
         }
@@ -580,7 +583,7 @@ void LevelEditorScene::testPlay(bool fromCamera) {
         // 2.182: Nova is placed first (handleViewport): she follows the cursor on the ground, the click starts the test.
         placeNova_ = true;
         novaFeet_ = groundBelow(cam_.center);
-        flash("Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler");
+        flash("Placez Nova : clic, Entrée ou A pour tester d'ici · Échap ou B pour annuler");
         return;
     }
     autosave();

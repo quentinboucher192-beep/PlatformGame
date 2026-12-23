@@ -1260,14 +1260,28 @@ TEST_CASE("vif 18: a deadly liquid, spikes that kill, a fall out of the world â€
 }
 
 // 19 ----------------------------------------------------------------------------------------------- R27
-TEST_CASE("vif 19: no magma in the world but the rising one (a pool of it would break a plate, as spikes do)") {
-    CHECK(!world().objects.empty());
-    for (const LevelObject& o : world().objects) {
-        if (o.type != "damage_zone") continue;
-        const std::string style = o.propStr("style", "toxic");
-        if (style == "magma" || style == "coulee") std::printf("  %s : magma non montant\n", o.id.c_str());
-        CHECK(style != "magma" && style != "coulee");
+TEST_CASE("vif 19: a pool of magma or of acid burns a heart, never a plate; spikes still break one") {
+    for (const char* style : {"magma", "toxic"}) {
+        Visite v(plan({obj("bain", "damage_zone", {700.0f, 780.0f, 60.0f, 20.0f},
+                           Json::object({{"style", style}, {"damage", 1}, {"interval", 0.8}}))}));
+        enA(v);
+        armer(v.vif(), Armure::Ramure, 3);
+        const int avant = v.nova().health;
+        v.nova().teleportTo({730.0f, 800.0f});
+        for (int i = 0; i < 240 && v.nova().health == avant; ++i) v.step(1);
+        if (v.nova().health != avant - 1) std::printf("  %s : %d cÅ“urs au lieu de %d\n", style, v.nova().health, avant - 1);
+        CHECK(v.nova().health == avant - 1);
+        CHECK(v.vif().entieres == 3);
     }
+    // The other traps keep the rule of every blow: a plate first.
+    Visite v(plan({obj("pics", "spikes", {900.0f, 784.0f, 48.0f, 16.0f})}));
+    enA(v);
+    armer(v.vif(), Armure::Ramure, 3);
+    const int avant = v.nova().health;
+    v.nova().teleportTo({924.0f, 800.0f});
+    for (int i = 0; i < 240 && v.vif().entieres == 3; ++i) v.step(1);
+    CHECK(v.vif().entieres == 2);
+    CHECK(v.nova().health == avant);
 }
 
 // 20 ----------------------------------------------------------------------------------------------- R28, R29, R30

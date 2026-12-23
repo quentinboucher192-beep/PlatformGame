@@ -712,6 +712,7 @@ lie
 lampe
 lit
 meubles
+vu
 niche
 plan
 pot
@@ -742,3 +743,5 @@ slots
 what
 case
 socle
+conduits
+sables

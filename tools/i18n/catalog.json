@@ -17284,6 +17284,7 @@
    "fr": "Case en trop : on peut la vider, rien n'y entre.",
    "where": [
     "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -21883,7 +21884,7 @@
    ]
   },
   {
-   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
+   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler",
    "where": [
     "editors/level_editor/LevelEditorObjectMenu.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
@@ -23815,7 +23816,8 @@
    "fr": "Coffre en bois",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23828,7 +23830,8 @@
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23841,7 +23844,8 @@
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -26637,6 +26641,7 @@
     "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
+    "ui/screens/OutremondeCoffre.cpp",
     "ui/screens/RaidEndScene.cpp"
    ]
   },
@@ -58671,6 +58676,12 @@
    ]
   },
   {
+   "fr": "La Forge noyée",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "La forge à nu",
    "where": [
     "data/enemies/titanus.json",
@@ -67469,6 +67480,12 @@
    ]
   },
   {
+   "fr": "Les Conduits",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Les Confins",
    "where": [
     "data/levels/confins_01.json",
@@ -67971,9 +67988,29 @@
    ]
   },
   {
+   "fr": "Les flèches déplacent la vue · Échap : désélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
+   "fr": "Les flèches déplacent la vue · Échap : les rendre aux panneaux",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Les flèches vers les ennemis et vers les coéquipiers hors écran ne montrent plus ceux qui sont trop loin : une salle d'écart au plus dans l'Outremonde, un écran ailleurs (niveaux, coop, raids) ; la distance se règle dans Paramètres › Jeu, pour les ennemis et pour les joueurs",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les flèches vont de bouton en bouton · Échap : les rendre à la vue",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
@@ -68851,7 +68888,8 @@
   {
    "fr": "Les Racines suspendues",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -69162,6 +69200,12 @@
    "fr": "Les révisions publiées de cette entité.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Les Sables creux",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -81494,6 +81538,7 @@
   {
    "fr": "Outremonde",
    "where": [
+    "game/outremonde/Outremonde.cpp",
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
     "ui/widgets/FolderList.cpp"
@@ -84353,6 +84398,12 @@
    ]
   },
   {
+   "fr": "Pas encore ouverte",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "pas encore passé",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -87124,7 +87175,7 @@
    ]
   },
   {
-   "fr": "Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler",
+   "fr": "Placez Nova : clic, Entrée ou A pour tester d'ici · Échap ou B pour annuler",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -93705,7 +93756,8 @@
   {
    "fr": "racines",
    "where": [
-    "data/enemies/voidworm.json"
+    "data/enemies/voidworm.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -102018,6 +102070,12 @@
    "fr": "référence externe interdite",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Région pas encore ouverte.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -111997,6 +112055,12 @@
    ]
   },
   {
+   "fr": "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
@@ -112004,6 +112068,12 @@
   },
   {
    "fr": "Ta partie est gardée : tu la reprendras à ta balise portable",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ta partie est gardée : tu la reprendras à ta base, dans ton lit",
    "where": [
     "ui/screens/PauseScene.cpp"
    ]
@@ -116059,6 +116129,12 @@
    ]
   },
   {
+   "fr": "Ton lit t'attend dans le sac que tu as laissé.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ton mois",
    "where": [
     "ui/screens/YearReviewScene.cpp"
@@ -118459,9 +118535,21 @@
    ]
   },
   {
+   "fr": "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà lu la carte de cette région.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà un lit : un seul se pose sur ton terrain.",
+   "where": [
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -128384,6 +128472,12 @@
    ]
   },
   {
+   "fr": "Windows réserve ce nom : changez l'identifiant, ou laissez-le vide pour qu'il soit choisi.",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "WinHTTP indisponible",
    "where": [
     "game/online/HttpTransportWinHttp.cpp"
@@ -129526,7 +129620,7 @@
    ]
   },
   {
-   "fr": "{0} / flèches : déplacer la vue (Maj : plus vite) · Alt+flèches : décaler la sélection",
+   "fr": "{0} / flèches : déplacer la vue (Maj : plus vite) ; sur un bouton, elles vont de bouton en bouton (Échap les rend à la vue) · Alt+flèches : décaler la sélection",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
@@ -139107,7 +139201,8 @@
    "where": [
     "data/enemies/aurorax.json",
     "data/enemies/echo_aurorax.json",
-    "server/site/communaute.js"
+    "server/site/communaute.js",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
