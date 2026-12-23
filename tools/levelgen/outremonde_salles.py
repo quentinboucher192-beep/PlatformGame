@@ -712,3 +712,188 @@ def constellation(K, R, v):
     constellation_fin(K, R, fin, "enter", cachees, retirer=[porte])
     K.calme(R, xd - 3, F - h - 5, xd + 4, F)
     L.light(xd + 0.5, F - h - 2.2, "#7cf0a8", 70, 0.1)
+
+
+def trois_grilles_voute(K, R, cw=6, h=5, devant=5):
+    """Trois loges en enfilade contre un bord de la salle, une grille devant chacune : on entre par celle de bronze, puis l'argent,
+    puis l'or, tout au fond. Dans chaque loge, un levier rouvre la grille par où l'on est entré : on n'y reste jamais enfermé.
+    Rend (sens, bouche, [bronze, argent, or]) ; chaque loge : {porte, circuit, levier, x0, x1}. Sens 1 : la salle est à droite."""
+    L, F, w = K.L, R.F, 3 * cw + 4
+    places = []
+    for x in range(R.X0, R.x1 - w + 1):
+        for sens in (1, -1):
+            d0, d1 = (x + w, x + w + devant) if sens > 0 else (x - devant, x)
+            if R.free(x, F - h - 4, x + w, F) and R.free(d0, F - h - 4, d1, F):
+                places.append((x, sens, d0, d1))
+    places = [p for p in places if min(p[0] - R.X0, R.x1 - p[0] - w) <= 12 and (p[1] > 0) == (p[0] - R.X0 < R.x1 - p[0] - w)]
+    if not places:
+        raise K.Impossible("pas de place pour les trois loges")
+    x, sens, d0, d1 = random.choice(places)
+    L.solid(x, F - h - 1, x + w, F - h, K.ROCK)
+    fond = x if sens > 0 else x + w - 1
+    L.solid(fond, F - h, fond + 1, F, K.ROCK)
+    R.take(x, F - h - 4, x + w, F)
+    R.take(d0, F - h - 4, d1, F)
+    K.calme(R, min(x, d0), F - h - 4, max(x + w, d1), F)
+    loges = []
+    for i, couleur in enumerate(("#ffd24a", "#cfd8e6", "#d08a4a")):  # de l'or, au fond, au bronze
+        a = fond + sens * (1 + i * (cw + 1)) if sens > 0 else fond - (i + 1) * (cw + 1) + 1
+        xd = a + cw if sens > 0 else a - 1
+        porte = L.door(xd, F - h, h)
+        circuit = L.circuit(xd + 0.5, F - h - 3, porte, need=1)  # le chrono OU le levier du dedans
+        levier = L.lever(xd - 1.5 if sens > 0 else xd + 2.5, F, circuit)
+        L.light(xd + 0.5, F - h - 1.6, couleur, 70, 0.1)
+        loges.insert(0, {"porte": porte, "circuit": circuit, "levier": levier, "x0": a, "x1": a + cw,
+                         "fond": a + 1.5 if sens > 0 else a + cw - 1.5})
+    return sens, (x + w if sens > 0 else x), loges
+
+
+def trois_grilles_gains(K, R, loges):
+    """Bronze : 5 éclats ; argent : deux fioles ; or : une étoile de vie. Rend, par loge, ce qu'elle garde."""
+    L, F, out = K.L, R.F, []
+    for i, g in enumerate(loges):
+        a = len(L.data["objects"])
+        if i == 0:
+            L.shards_line(g["x0"] + 1, F - 1.5, g["x1"] - 1, F - 1.5, 5)
+        else:
+            for dx in ((-1, 1), (0,))[i - 1]:  # un objet par pièce : à plusieurs, il se reprendrait sac plein
+                L.obj("om_objet", [(g["fond"] + dx) * K.T - 8, F * K.T - 28, 16, 16], props={"objet": ("fiole", "etoile")[i - 1], "n": 1})
+        out.append([o["id"] for o in L.data["objects"][a:]])
+    return out
+
+
+def trois_grilles_chrono(K, R, x, y, loges, temps):
+    """Le levier qui ouvre les trois grilles, et les deux qui retombent avant la fin : l'or, puis l'argent (`temps` : bronze,
+    argent, or, en secondes)."""
+    L = K.L
+    chrono = L.timed_lever(x, y, ",".join(g["circuit"] for g in loges), duration=temps[0])
+    for g, t in list(zip(loges, temps))[1:]:
+        L.event(chrono, "activate", [{"type": "close", "target": g["circuit"], "params": {"by": chrono}}], once=False, delay=t)
+    K.calme(R, x - 2, y - 5, x + 2, y)
+    L.light(x, y - 3, "#7cf0a8", 60, 0.1)
+    return chrono
+
+
+def trois_grilles_temps(longueurs, peine=0.0):
+    """Les trois durées, pour des trajets de ces longueurs (bronze, argent, or) en tuiles : Nova court 9,4 tuiles par seconde."""
+    b, a, o = (d / 9.4 + peine for d in longueurs)
+    return [round(2.3 * b + 2, 1), round(1.8 * a + 1.5, 1), round(1.45 * o + 1, 1)]
+
+
+@type_de_salle(depuis=(1, 1, 1), tension=3)
+def trois_grilles(K, R, v):
+    """Un levier ouvre trois grilles en enfilade ; l'or retombe d'abord, puis l'argent, puis le bronze. 1 : la course, des souches
+    à sauter. 2 : la cueillette, cinq lanternes à rallumer avant de courir. 3 : l'aller-retour, le levier est
+    perché au fond et l'on revient par la tyrolienne. (4 attend un cadran ; 5, le témoin, n'est pas encore écrit.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, h = K.L, R.F, 5
+    s, bouche, loges = trois_grilles_voute(K, R, h=h)
+    K.fiche(R, recompense="objet")
+    gains = trois_grilles_gains(K, R, loges)
+    or_ = loges[2]
+    tire = {"used": True, "oneShot": True}
+    cachees = []
+    fonds = [abs(g["fond"] - bouche) for g in loges]  # de la bouche au trésor de chaque loge
+    P = list(K.passages(R))
+
+    def prouver(chrono, depart, temps, etapes=(), etoiles=(), zones=()):  # une étoile se prouve en éclat : paraître au levier, être prise, allumer sa lanterne
+        for i, (g, nom) in enumerate(zip(loges, ("bronze", "argent", "or"))):
+            K.preuve(R, "%s : du levier à la loge" % nom, depart, (g["fond"], F), etapes=[chrono, *etapes], mode="HUNDRED_PERCENT", marge=0.7,
+                     remplace=[(chrono, {"props": {"duration": temps[i]}}), *((e, {"type": "shard"}) for e in etoiles), *((z, {"type": "decor"}) for z in zones)])
+            K.preuve(R, "%s : ressortir" % nom, (g["fond"], F), (bouche + 2 * s, F), etapes=[g["levier"]], mode="HUNDRED_PERCENT")
+        for p in P:
+            K.preuve(R, "le levier depuis " + p, p, chrono)
+        K.sans(R, [chrono], [i for g in gains for i in g] + [g["levier"] for g in loges])
+
+    if v == 1:
+        xs = [x + 2 for x in K.floor_spots(R, 4) if 24 <= s * (x + 2 - bouche) <= 46]
+        if not xs:
+            raise K.Impossible("pas de place pour la course")
+        xl = random.choice(xs)
+        a, b = sorted((xl, bouche))
+        if not R.free(a + 5 if s > 0 else a + 3, F - 8, b - 3 if s > 0 else b - 5, F - 6):
+            raise K.Impossible("la piste est coupée")
+        if not R.free(a + 6, F - 2, b - 6, F):  # (les 5 tuiles devant la bouche et la place du levier sont déjà prises)
+            raise K.Impossible("un trou du sol coupe la piste")
+        R.take(xl - 3, F - 5, xl + 3, F)
+        # Les souches : deux tuiles de haut, à franchir sans casser sa course.
+        souches = []
+        for x in random.sample(range(int(a) + 6, int(b) - 7), int(b - a) - 13):
+            if len(souches) < 3 and R.free(x - 2, F - 5, x + 4, F) and all(abs(x - o) >= 8 for o in souches):
+                souches.append(x)
+                L.solid(x, F - 2, x + 2, F, K.ROCK)
+                R.take(x - 2, F - 5, x + 4, F)
+        if len(souches) < 2:
+            raise K.Impossible("pas de place pour les souches")
+        R.take(a, F - 3, b, F)  # des branches au-dessus de la piste, jamais dedans
+        temps = trois_grilles_temps([abs(xl - bouche) + f for f in fonds], peine=0.35 * len(souches))
+        chrono = trois_grilles_chrono(K, R, xl, F, loges, temps)
+        L.sign(xl - 2.5 * s, F, "Ce levier ouvre trois grilles. Celle d'or retombe la première, puis celle d'argent, puis celle de bronze. "
+                                "Dans chaque loge, un levier te rouvre la sortie.")
+        K.tiers(R, top_limit=F - 12)
+        prouver(chrono, (xl, F), temps)
+    elif v == 2:
+        # La cueillette : cinq lanternes entre le levier et les loges, au sol et en l'air. Le levier les éteint et lance le compte ; on les
+        # rallume toutes en passant, puis la grille. Chaque essai repart de zéro : rien ne reste d'un essai manqué.
+        xs = [x + 2 for x in K.floor_spots(R, 4) if 22 <= s * (x + 2 - bouche) <= 42 and R.X0 + 9 <= x + 2 <= R.x1 - 9]
+        xs = [x for x in xs if R.free(*((bouche + 5, F - 12, x - 3) if s > 0 else (x + 3, F - 12, bouche - 5)), F)]
+        if not xs:
+            raise K.Impossible("pas de place pour la cueillette")
+        xl = random.choice(xs)
+        d = abs(xl - bouche)
+        vers = lambda t: xl - s * t  # à t tuiles du levier, vers les loges
+        R.take(min(xl, bouche), F - 12, max(xl, bouche), F)
+        xa, xe = vers(d * 0.3), vers(d * 0.66)
+        L.oneway(round(xa) - 3, round(xa) + 3, F - 5, K.BRANCH)
+        L.oneway(round(xe) - 3, round(xe) + 3, F - 6, K.BRANCH)
+        places = [(vers(4), F - 1.5), (round(xa), F - 7), (round(xa) - 4 * s, F - 9), (vers(d * 0.48), F - 1.5), (round(xe), F - 8)]
+        temps = trois_grilles_temps([d + f for f in fonds], peine=5.5)
+        chrono = trois_grilles_chrono(K, R, xl, F, loges, temps)
+        compte = L.circuit(xl, F - 7, ",".join(g["circuit"] for g in loges), need=len(places))  # ses lampes : les lanternes allumées
+        K.calme(R, xl - 3, F - 9, xl + 3, F - 5)
+        touches, zones, zero = [], [], []
+        cachees = touches
+        for x, y in places:
+            lampe = L.circuit(x, y, "", need=1)  # elle montre ; c'est le compte qui compte (un circuit ne dit pas son nom à un autre)
+            touche = L.trigger(x - 1, y - 1.5, x + 1, y + 1.5, once=False)
+            allume = [{"type": "activate", "target": "%s,%s" % (lampe, compte), "params": {"by": touche}}]
+            K.calme(R, x - 2, y - 2, x + 2, y + 2)
+            L.event(touche, "enter", allume, once=False)
+            etoile = constellation_etoile(K, x, y, cachee=True)  # au premier essai, une étoile paraît dans chaque lanterne
+            L.event(etoile, "collected", allume)
+            zero += [{"type": "close", "target": "%s,%s" % (lampe, compte), "params": {"by": touche}}, {"type": "spawn", "target": etoile}]
+            touches.append(etoile)
+            zones.append(touche)
+        L.event(chrono, "activate", zero, once=False)
+        for g in loges:  # la grille demande le chrono ET le compte ; le levier du dedans vaut les deux
+            K.objet(g["circuit"])["props"]["need"] = 2
+            L.event(g["levier"], "activate", [{"type": "activate", "target": g["circuit"], "params": {"by": g["levier"] + "+"}}])
+        L.sign(xl + 2.5 * s, F, "Ce levier éteint les cinq lanternes et lance le compte à rebours. Rallume-les toutes en passant dedans, "
+                                "dans l'ordre que tu veux : les grilles s'ouvrent alors, si elles ne sont pas déjà retombées.")
+        K.tiers(R, top_limit=F - 16)
+        # La preuve joue le premier essai, étoile par étoile : sans les zones, qui allumeraient une lanterne à côté de son éclat.
+        prouver(chrono, (xl, F), temps, etapes=touches, etoiles=touches, zones=zones)
+    else:
+        # L'aller-retour : le levier est perché au fond ; on y monte par des branches, on en revient par la tyrolienne.
+        xs = [x for x in range(R.X0 + 2, R.x1 - 9) if 26 <= s * (x + 3.5 - bouche) <= 50 and R.free(x - 2, F - 19, x + 9, F)]
+        if not xs:
+            raise K.Impossible("pas de place pour le perchoir")
+        px = max(xs, key=lambda x: abs(x + 3.5 - bouche))
+        R.take(px - 2, F - 19, px + 9, F)
+        L.oneway(px + 2, px + 7, F - 4, K.BRANCH)
+        L.oneway(px, px + 5, F - 8, K.BRANCH)
+        L.oneway(px, px + 7, F - 12, K.BRANCH)
+        xl = px + 3.5
+        za, zb = (px - 1 if s > 0 else px + 8), bouche + 6 * s
+        ligne = L.zipline(za, F - 15, zb, F - 3)
+        long = ((za - zb) ** 2 + 12 ** 2) ** 0.5
+        vol = long / (260 / K.T) + 1.0  # la tyrolienne file à 260 px/s ; le temps de la saisir
+        temps = [round(m * (vol + (6 + f) / 9.4) + c, 1) for f, m, c in zip(fonds, (2.3, 1.8, 1.45), (2, 1.5, 1))]
+        chrono = trois_grilles_chrono(K, R, xl, F - 12, loges, temps)
+        L.sign(px + 4.5, F, "Le levier est là-haut. Il ouvre trois grilles, à l'autre bout de la salle : celle d'or retombe la première. "
+                            "Pour revenir à temps, saute et attrape la tyrolienne.")
+        K.tiers(R, top_limit=F - 20)
+        mi = K.lieu(R, ((za + zb) / 2, F - 9 + 1.5))  # sous la ligne, à mi-course : les pieds de Nova pendue
+        prouver(chrono, (xl, F - 12), temps, etapes=[mi])
+    constellation_fin(K, R, or_["levier"], "activate", cachees, retirer=[g["porte"] for g in loges], changer={g["levier"]: tire for g in loges})
