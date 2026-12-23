@@ -23904,6 +23904,9 @@
     "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Sables creux » ; la région des Sables creux elle-même s'ouvrira dans une prochaine version": "Editors: these creatures are filed under \"Otherworld › Hollow Sands\"; the Hollow Sands region itself will open in a later version",
     "Un levier à compte à rebours ne tient sa porte que quelques secondes : repère le chemin avant de le tirer.": "A timed lever holds its door for only a few seconds: find your path before you pull it.",
     "Derrière une porte à compte à rebours, un second levier la garde ouverte.": "Behind a timed door, a second lever keeps it open.",
-    "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall."
+    "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall.",
+    "Des projectiles qui laissent un nuage brûlant là où ils éclatent.": "Projectiles that leave a burning cloud where they burst.",
+    "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
+    "Nuage {0} s": "Cloud {0} s"
   }
 }

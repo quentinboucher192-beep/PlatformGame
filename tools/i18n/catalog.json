@@ -14723,8 +14723,7 @@
   {
    "fr": "Boules de feu",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp",
-    "game/enemies/BossAttackSheet.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -32013,12 +32012,6 @@
    ]
   },
   {
-   "fr": "Des boules de feu qui laissent un nuage brûlant là où elles éclatent.",
-   "where": [
-    "game/enemies/BossAttackSheet.cpp"
-   ]
-  },
-  {
    "fr": "Des braises qui s'élèvent derrière Nova.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -32208,6 +32201,12 @@
    "fr": "Des plumes de nuit bordées d'or entourent le cadre, leurs pointes s'allument comme une aube qui tourne : pour avoir vaincu le Phénix sans être touché.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des projectiles qui laissent un nuage brûlant là où ils éclatent.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {
@@ -59446,12 +59445,6 @@
    ]
   },
   {
-   "fr": "La Reine perce la voûte : tout le désert redescend !",
-   "where": [
-    "data/enemies/reine_sables.json"
-   ]
-  },
-  {
    "fr": "La Reine Sporale répand ses bourgeons !",
    "where": [
     "data/enemies/echo_spore_queen.json",
@@ -60143,6 +60136,12 @@
   },
   {
    "fr": "La voûte s'écoule",
+   "where": [
+    "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !",
    "where": [
     "data/enemies/reine_sables.json"
    ]
@@ -78776,6 +78775,7 @@
   {
    "fr": "Nuage",
    "where": [
+    "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -78799,6 +78799,12 @@
   },
   {
    "fr": "Nuage de feu {0} s",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Nuage {0} s",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
    ]
@@ -117581,6 +117587,7 @@
     "game/enemies/EnemyPackage.cpp",
     "game/levels/CampaignPipeline.cpp",
     "game/levels/LevelData.cpp",
+    "game/online/LevelFingerprint.cpp",
     "game/planets/PlanetData.cpp",
     "ui/screens/AdminAssets.cpp",
     "ui/screens/AdminReports.cpp",
