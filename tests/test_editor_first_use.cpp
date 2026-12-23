@@ -470,9 +470,16 @@ void firstUse(int width, int height, Language lang) {
             scene->pickForTest("a.target");
             app.runFrames(2);
             CHECK(scene->statusHelpForTest().rfind("Clic, ou sa ligne dans Structure", 0) == 0);
+            // The mouse over the view: an arrow still moves it (the target may be out of sight), no button takes it.
+            CHECK(right());
+            CHECK(right());
+            CHECK(!g.ui.hasFocus() && scene->pickingForTest());
+            // The mouse out of the view: the arrows go to the panels (the row in Structure).
+            motion(Vec2{scene->viewportForTest().x + 4.0f, 1.0f}, false);
+            app.runFrames(2);
             right();
             right();
-            CHECK(g.ui.hasFocus());
+            CHECK(g.ui.hasFocus() && scene->pickingForTest());
             key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
             app.runFrames(2);
             CHECK(!scene->pickingForTest());
