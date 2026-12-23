@@ -1507,6 +1507,7 @@ void GameScene::fixedUpdate(float dt) {
     diag::setContext("entities", static_cast<int64_t>(world_->entities().size()));
     noteInputForReports(diagSteps_, 0, frame);
     stepWorld(*world_, frame, kSimDt);
+    if (opt_.outremonde) omCompanions_.step(*world_, omLayout_, omSave_);  // the companion's role: after the world's step
     if (launch_) {
         launch_->afterStep(*world_);
         if (launched && launch_->handedOff()) {
@@ -1550,8 +1551,10 @@ void GameScene::fixedUpdate(float dt) {
     }
     if (!ended_ && opt_.bossTraining) updateBossTraining();
     playTime_ += dt;
-    if (!ended_ && world_->state() == WorldState::Completed) finishRun(true);
-    if (!ended_ && world_->state() == WorldState::Failed) finishRun(false);
+    // Not once this scene is leaving (« Recommencer », « Retour au menu » came first): the results would open over the next
+    // screen, holding a game destroyed. That attempt was left before its end, and onExit counts it so.
+    if (!ended_ && world_->state() == WorldState::Completed && !g_.app.stackChangePending()) finishRun(true);
+    if (!ended_ && world_->state() == WorldState::Failed && !g_.app.stackChangePending()) finishRun(false);
     // 2.191: GameWorld leaves a fallen Nova hidden in a training world. Not while a film hides her, nor once this scene is leaving.
     if (!ended_ && opt_.outremonde && world_->playerHidden() && !world_->cinematic().active() && !g_.app.stackChangePending())
         finishRun(false);
@@ -2296,7 +2299,9 @@ void GameScene::render(float alpha) {
     if (ghostRun_.active()) ghostRun_.drawWorld(r, view, world_->player().anim.set(), world_->bodiesAlpha(alpha));
     session_.drawWorld(r, view, world_->player().anim.set());  // 2.91: the StartPos, the measure gates
     trail_.draw(r, trailLook_, true);
-    if (showCompanion()) companion_.draw(r, view, companionPose(g_.companion));  // 2.160: over the world, under the HUD
+    if (showCompanion() && omCompanions_.active())  // L'Outremonde: where its role takes it, with its effects
+        omCompanions_.drawWorld(r, g_.app.resources(), *world_, view, alpha, g_.companion, companion_.mood());
+    else if (showCompanion()) companion_.draw(r, view, companionPose(g_.companion));  // 2.160: over the world, under the HUD
     eventAmbiance_.render(r, view);  // 2.165
     if (victoryT_ >= 0.0f) drawVictoryFx(r, victoryLook_, victoryAt_, victoryT_, true);
     {
@@ -2398,6 +2403,12 @@ void GameScene::render(float alpha) {
         const bool film = world_->cinematic().active() || world_->state() == WorldState::Intro;
         omFormes_.draw(g_.ui, world_->player(), taken, g_.ui.acceptsInput() && !ended_ && world_->state() == WorldState::Playing && !film,
                        !g_.settings.gameplay.focusMode && !film);
+        omCompanionBadge_ = {};
+        // (Not under an open wheel: its parchment takes the screen, like the level's messages.)
+        if (omCompanions_.active() && !ended_ && !film && !g_.settings.gameplay.focusMode && !omFormes_.wheelShown()) {
+            if (!omFormes_.badge().empty()) taken.push_back(omFormes_.badge());  // étape 5: the companion's badge, clear of the form's
+            omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), taken);
+        }
     }
     // The banner of an online invitation (OnlineToasts, drawn after this scene): where this frame put what matters,
     // and Nova and the boss; none over a cinematic, a story, a tutorial card or the end of the run.
@@ -2412,6 +2423,7 @@ void GameScene::render(float alpha) {
         bannerAvoid_.insert(bannerAvoid_.end(), enemyArrowAreas_.begin(), enemyArrowAreas_.end());
         bannerAvoid_.insert(bannerAvoid_.end(), session_.drawn().begin(), session_.drawn().end());
         if (opt_.outremonde && !omFormes_.badge().empty()) bannerAvoid_.push_back(omFormes_.badge());  // étape 3: the form's badge
+        if (opt_.outremonde && !omCompanionBadge_.empty()) bannerAvoid_.push_back(omCompanionBadge_);  // étape 5: the companion's
         if (bannerShown()) bannerAvoid_.push_back(trainingBannerRect_);
         bannerAvoid_.push_back(Hud::novaOnScreen(*world_, view));
         bannerAvoid_.push_back(Hud::bossOnScreen(*world_, view));
@@ -2873,6 +2885,7 @@ void GameScene::outremondeStart() {
         outremondeFormes(false);  // a guardian beaten before her form existed: owned from now on, and told below
         pl.setFormes(*world_, omSave_.formes.owned, omSave_.formes.current);
     }
+    omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_);  // étape 5: the companion at work
 }
 
 void GameScene::outremondeMaps() {
@@ -2951,6 +2964,7 @@ void GameScene::outremondeUpdate(float dt) {
     ex.total = static_cast<int>(omLayout_.rooms.size());
     ex.shardsBefore = omShards_;
     hud_.setExploration(std::move(ex));
+    omCompanions_.update(*world_, dt);
     outremondeFormeNews();
     outremondeVifAvis();
     outremondeFollow();

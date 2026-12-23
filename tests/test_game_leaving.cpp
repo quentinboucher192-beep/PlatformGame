@@ -1,5 +1,6 @@
 // The screens a run opens over itself with a reference to it — the power's choice, a tutorial card, « MANETTE
-// DÉBRANCHÉE » — in the real game loop (headless): each opens over a run that stays, never over one that is leaving.
+// DÉBRANCHÉE », its results, a challenge's end — in the real game loop (headless): each opens over a run that stays,
+// never over one that is leaving.
 // « Recommencer » and « Retour au menu » replace the run after a fade (0.3 to 0.4 s) during which it still steps and
 // updates: a screen asked for then waits for the end of the fade (Application::applyPending), so it would open over the
 // next screen, holding a GameScene already destroyed.
@@ -13,6 +14,7 @@
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
+#include "game/online/DailyChallenges.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
@@ -28,7 +30,7 @@ struct Run {
     GameScene* game = nullptr;
     bool ok = false;
 
-    Run() {
+    explicit Run(PlayOptions o = {}) {
         SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
         AppConfig cfg;
         cfg.headless = true;
@@ -38,7 +40,7 @@ struct Run {
         if (!app.init(cfg)) return;
         g = std::make_unique<GameServices>(app);
         g->loadAll();
-        std::unique_ptr<Scene> scene = makeGameScene(*g, "sylvanox_01");
+        std::unique_ptr<Scene> scene = makeGameScene(*g, "sylvanox_01", std::move(o));
         game = static_cast<GameScene*>(scene.get());
         app.pushScene(std::move(scene));
         app.runFrames(30);
@@ -49,6 +51,15 @@ struct Run {
         g.reset();
     }
 
+    /// The intro skipped and Nova appeared: the level in play, its clock started.
+    void play() {
+        GameWorld& w = *game->world();
+        for (int i = 0; i < 600 && (w.state() == WorldState::Intro || w.startHeld()); ++i) {
+            if (w.state() == WorldState::Intro) w.cinematic().skip(w);
+            app.runFrames(1);
+        }
+        CHECK(w.state() == WorldState::Playing && !w.startHeld());
+    }
     /// « Recommencer » (the pause's, the quick restart's): the run is replaced after a fade, and still steps meanwhile.
     void restart() {
         game->restart();
@@ -101,6 +112,32 @@ struct VirtualPad {
         id = 0;
     }
 };
+
+/// « S'entraîner » on a challenge of this level: hors classement, nothing of it is kept.
+PlayOptions practiceChallenge() {
+    DailyChallenge c;
+    c.id = "daily-2026-12-10";
+    c.period = c.date = "2026-12-10";
+    c.level.source = "campaign";
+    c.level.levelId = "sylvanox_01";
+    c.level.title = "Sylvanox";
+    c.silverMs = 90000;
+    c.goldMs = 60000;
+    PlayOptions o;
+    o.challenge = PlayOptions::Challenge{c, true};
+    return o;
+}
+
+/// The exit reached and its film skipped: the level is completed at the next step.
+void complete(GameWorld& w) {
+    for (auto& e : w.entities())
+        if (e->type() == "exit") {
+            w.reachExit(*e);
+            break;
+        }
+    CHECK(w.state() == WorldState::Outro);
+    w.cinematic().skip(w);
+}
 
 }  // namespace
 
@@ -172,4 +209,40 @@ TEST_CASE("game leaving: « MANETTE DÉBRANCHÉE » opens over a run, never over
     CHECK(r.app.sceneCount() == 2);
     CHECK(dynamic_cast<GameScene*>(r.app.topScene()) == nullptr);
     CHECK(r.app.input().lostPad() == 0);
+}
+
+TEST_CASE("game leaving: the results open over a run that ended, never over a game that is leaving") {
+    {
+        // « Temps écoulé ! » over a run that stays: its results, over it.
+        Run r;
+        CHECK(r.ok);
+        r.game->world()->failLevel("Temps écoulé !");
+        r.app.runFrames(3);
+        CHECK(r.app.sceneCount() == 2);
+    }
+    // The same during the fade of « Recommencer »: the attempt was left first, no results (they would hold the run replaced).
+    Run r;
+    CHECK(r.ok);
+    r.restart();
+    r.game->world()->failLevel("Temps écoulé !");
+    r.arrived();
+}
+
+TEST_CASE("game leaving: a challenge's end opens over a run that ended, never over a game that is leaving") {
+    {
+        // The exit reached: the challenge's end, over the run that stays.
+        Run r(practiceChallenge());
+        CHECK(r.ok);
+        r.play();
+        complete(*r.game->world());
+        r.app.runFrames(3);
+        CHECK(r.app.sceneCount() == 2);
+    }
+    // Reached during the fade of « Recommencer »: the attempt was left first, no end screen (it would hold the run replaced).
+    Run r(practiceChallenge());
+    CHECK(r.ok);
+    r.play();
+    r.restart();
+    complete(*r.game->world());
+    r.arrived();
 }

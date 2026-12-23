@@ -462,6 +462,11 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         w.playSound("sounds/collect_orb.wav", p.center(), 0.8f, 0.8f);
         w.particles().emit("energy_gain", p.center(), 1.0f);
         dire(w, "Balise portable posée : ton prochain retour se fera ici, une seule fois.", 3.6f);
+    } else if (!u.empty() && autreUsage) {
+        std::string avis;  // another step's object (étape 5: the treat a companion eats)
+        const bool used = autreUsage(w, *o, avis);
+        if (!avis.empty()) repondre(w, avis);  // one answer at a time: used again and again from the pause, they would pile up
+        if (!used) return false;
     } else {
         return false;  // nothing to use (a key, a material, a piece of furniture)
     }

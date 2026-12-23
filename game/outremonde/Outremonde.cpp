@@ -117,6 +117,17 @@ Json Save::toJson() const {
     }
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
+    {  // the companions: over what was read (the sub-keys and the kinds of a later version stay)
+        Json c = jfield(j, "companions");
+        if (!c.is_object()) c = Json::object();
+        Json t = jfield(c, "treats");
+        if (!t.is_object()) t = Json::object();
+        const Json mine = jfield(companions.toJson(), "treats");
+        for (const RoleInfo& r : roles()) t.erase(r.species);
+        t.update(mine);
+        c["treats"] = std::move(t);
+        j["companions"] = std::move(c);
+    }
     if (objets.is_object()) j["objets"] = objets;
     if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
     // The vif: always written, over what was read (the sub-keys of a later version stay).
@@ -141,6 +152,7 @@ Save Save::fromJson(const Json& j) {
                 s.powers.size() < 64)
                 s.powers.push_back(v.get<std::string>());
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
+    s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
     s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3
     s.vif = Vif::fromJson(jfield(j, "vif"));

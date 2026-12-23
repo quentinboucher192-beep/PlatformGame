@@ -604,6 +604,10 @@ public:
     /// tells powerHitObserver whose it is: nothing of the game reads it.
     bool powerHit(const std::string& power, const Rect& area, uint32_t tag = 0);
     bool damagePlayer(const DamageInfo& dmg);
+    /// L'Outremonde only (game/outremonde/Compagnons.h: the companion that parries): asked by Player::hurt for a blow that
+    /// would land; true: the blow is stopped, nothing of it reaches her. Null everywhere else (the default).
+    std::function<bool(Player&, const DamageInfo&)> blowGuard;
+
     /// The creature whose blow or shot is being dealt (HurtScope): its uid, 0 when none is known.
     uint32_t hurtEnemyUid() const;
     void onEnemyKilled(Enemy& e);
