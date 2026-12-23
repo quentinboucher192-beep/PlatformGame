@@ -28,7 +28,12 @@ inline constexpr const char* kSouvenirTitle = "title_premier_envol";
 inline constexpr const char* kBoss = "mycelia_tendre";
 
 /// The small animated picture of a card.
-enum class Preview { Walk, Jump, Bounce, Shards, Attack, Dash, Bubble, Lantern, Boss };
+enum class Preview {
+    Walk, Jump, Bounce, Shards, Attack, Dash, Bubble, Lantern, Boss,
+    // L'Antichambre (the Outremonde's entrance tutorial): rooms lit one after the other, shards then Lumen, a key and its
+    // chest, the bag and its quick object, a creature that announces its attack.
+    Salles, Bourse, Coffre, Sac, Annonce,
+};
 
 /// A key shown on a card: an action with the player's own binding (keyboard or gamepad, the
 /// device in use), or a power with its key in the level being played.
@@ -36,6 +41,7 @@ struct KeyRow {
     std::string label;             // « Marcher », « Sauter »…
     std::vector<Action> actions;   // each drawn with its binding, separated by « / »
     std::string power;             // or this power's key in the level
+    bool ensemble = false;         // the actions are pressed together (« + » between them, not « / »)
 };
 
 struct Card {
@@ -48,6 +54,9 @@ struct Card {
 
 /// Every card of the tutorial, in the order the level shows them.
 const std::vector<Card>& cards();
+/// L'Antichambre's seven cards (docs/OUTREMONDE_ANTICHAMBRE.md), in the order its level shows them.
+const std::vector<Card>& outremondeCards();
+/// A card of either list.
 const Card* card(const std::string& id);
 /// The cards a level asks for (event actions « tutorial »), each once, in the order of its
 /// events: the « 3 / 9 » of a card.

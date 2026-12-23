@@ -710,3 +710,6 @@ effet{0}
 armures
 ramure
 rancune
+achat
+utilise
+fiole

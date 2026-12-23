@@ -199,6 +199,13 @@ Save Save::load() {
     return {};
 }
 
+Save Save::essai() {
+    Save s;
+    s.newer = true;  // write() gives the hand back: nothing of the trial ever reaches the player's file
+    s.objets = Json{{"sante", 2}};
+    return s;
+}
+
 bool Save::write() const {
     if (newer) return true;  // a later version's keys and shapes are not this one's to write over
     // In the game, written by the writing thread (docs/PERFORMANCE.md « Écritures sans à-coup »), never in the frame.
@@ -272,8 +279,8 @@ Start apply(LevelData& level, const Save& s) {
     return st;
 }
 
-std::optional<LevelData> loadLevel(std::string* error) {
-    const auto file = Paths::dataDir() / kLevelFile;
+std::optional<LevelData> loadLevel(std::string* error, const char* name) {
+    const auto file = Paths::dataDir() / name;
     auto j = FileUtil::loadJson(file);
     if (!j) {
         if (error) *error = "fichier introuvable : " + Paths::toUtf8(file);

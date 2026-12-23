@@ -2,7 +2,7 @@
 
 # Conception finale : l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film
 
-> **Conception, pas encore construite.** Ce document décrit ce qui est à faire (l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film) ; `docs/OUTREMONDE.md` décrit ce qui existe. Une fois la fonction livrée, il devient sa description.
+> **Construite.** Ce document est la conception d'origine de l'Antichambre et de son mini film, gardée comme description ; les écarts entre elle et ce qui est livré sont notés à la fin (« Écarts à la livraison »).
 
 
 Base : « bac à sable », corrigée et allégée par le jury. Dépôt lu à 49afb400 + modifications non commises ; rien compilé ni lancé.

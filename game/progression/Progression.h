@@ -59,6 +59,9 @@ public:
     bool tutorialFinished() const { return tutorial == "finished"; }
     /// "finished" > "skipped" > "started" > "" (not seen): the furthest of two (copies, migration).
     static std::string furthestTutorial(const std::string& a, const std::string& b);
+    /// L'Antichambre (docs/OUTREMONDE_ANTICHAMBRE.md), the Outremonde's entrance tutorial: "" not seen yet (the portal offers
+    /// it), "skipped" or "finished" (its film joins the Films). Merged between devices by furthestTutorial.
+    std::string outremondeTutorial;
     /// 2.68: Asterion's film (ui/screens/AsterionFilm) played to its end: its first viewing (which
     /// nothing skips) is not due any more. Written only at its end; never lost by a copy or a
     /// migration (ProgressMerge: either side's).

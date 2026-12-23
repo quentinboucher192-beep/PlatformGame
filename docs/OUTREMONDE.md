@@ -12,11 +12,21 @@ Le portail de la carte des planètes s'ouvre avec **30 reliques secrètes** (`Pr
 On y entre à la souris (clic sur le portail) ou avec « onglet suivant » (E au clavier, RB à la manette).
 Un administrateur peut l'essayer sans les reliques (« essai administrateur »).
 
+**La première fois**, Bip propose **l'Antichambre**, le didacticiel d'entrée : six salles pour essayer les règles
+de l'Outremonde (les salles et la carte, les éclats et Lumen, un coffre et sa clé, le sac, les balises et les vies,
+une Marcotte, le Dash prêté), puis un mini film devant le Seuil. Sa sauvegarde vit en mémoire : rien de ce qui s'y
+passe n'est écrit dans `outremonde.json`. On peut le passer (« Aller au Seuil », ou « Passer le didacticiel » dans
+la pause) ; il n'est proposé qu'une fois (`Progression::outremondeTutorial` : `skipped` ou `finished`, gardé au plus
+avancé à la fusion des sauvegardes) et se refait depuis la pause de l'Outremonde, onglet « Partie », « Refaire le
+didacticiel ». Tout est décrit dans [OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md).
+
 Pour le lancer directement (essais, captures) :
 
 ```bash
 SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --headless --user-dir /tmp/essai --outremonde --frames 240 --shot 230:/tmp/essai/salle.png
 ```
+
+`--outremonde-didacticiel` lance l'Antichambre de la même façon (avec `--pause` ou `--pause-after N` pour sa pause).
 
 ## Ce que contient le socle (étape 1)
 

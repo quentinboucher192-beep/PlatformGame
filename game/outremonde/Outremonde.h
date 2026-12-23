@@ -21,6 +21,8 @@ namespace cosmic::outremonde {
 
 inline constexpr const char* kLevelFile = "outremonde/outremonde.json";
 inline constexpr const char* kLevelId = "outremonde";
+/// L'Antichambre (docs/OUTREMONDE_ANTICHAMBRE.md): the entrance tutorial's own small world, played on Save::essai().
+inline constexpr const char* kAntichambreFile = "outremonde/antichambre.json";
 
 struct Region {
     std::string id, name;
@@ -75,6 +77,8 @@ struct Save {
     static std::filesystem::path file();
     /// A file that is no save at all (cut short, emptied) is kept aside (« .corrupt »), never written over.
     static Save load();
+    /// The entrance tutorial's save: it lives in memory and is never written (`newer`); two hearts of three.
+    static Save essai();
     bool write() const;
     int visitedOf(const Layout& layout, const std::string& kind = {}) const;
 };
@@ -89,6 +93,6 @@ struct Start {
 /// The level as the save makes it: what was taken removed (a beaten guardian with its combat zone), what the
 /// rooms done change (Room::fait), the powers found carried from the start.
 Start apply(LevelData& level, const Save& s);
-std::optional<LevelData> loadLevel(std::string* error = nullptr);
+std::optional<LevelData> loadLevel(std::string* error = nullptr, const char* file = kLevelFile);
 
 }  // namespace cosmic::outremonde

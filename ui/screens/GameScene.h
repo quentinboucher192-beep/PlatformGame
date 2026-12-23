@@ -100,6 +100,8 @@ public:
     bool tutorial() const { return opt_.tutorial; }
     /// 2.191: a visit of L'Outremonde (PlayOptions::outremonde): its rooms, its save.
     bool inOutremonde() const { return opt_.outremonde; }
+    /// L'Antichambre, the Outremonde's entrance tutorial: this visit runs on a save that is never written.
+    bool outremondeEssai() const { return opt_.outremondeEssai != nullptr; }
     const Hud::Exploration& exploration() const { return hud_.exploration(); }  // the rooms visited, as the HUD counts them
     /// 2.192, étape 2: its rules (lives, purse, bag; null outside L'Outremonde), and an order given from a screen that
     /// stops the world (the pause's bag, a shop): applied at once, through an input of the visit (InputFrame::command).
@@ -274,6 +276,8 @@ private:
     // (display only).
     void checkTutorialCard();
     void finishTutorial();
+    /// The Antichambre's exit ring: « finished » written, its film, then the real visit.
+    void finirEssai();
     void drawTutorialWorld(const WorldView& view, float alpha);
     std::string tutorialCard_;
     bool tutorialCardOpen_ = false;

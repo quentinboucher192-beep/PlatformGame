@@ -407,6 +407,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         w.playSound("sounds/collect_shard.wav", 0.8f, 0.7f);
         dire(w, std::format("Poche de sac : le sac a {} cases.", capaciteSac()));
         modifie_ = true;
+        w.emit("sac", "utilise");
         return true;
     } else if (u == "carte") {
         const int room = salles_.roomAt(p.center());
@@ -459,6 +460,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
     }
     if (--pile.n <= 0) pile = {};
     modifie_ = true;
+    w.emit("sac", "utilise");  // the level may answer (the Antichambre's second door)
     return true;
 }
 
@@ -495,6 +497,7 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
     modifie_ = true;
     w.playSound("sounds/collect_shard.wav", 0.7f, 0.8f);
     repondre(w, std::format("{} : dans le sac ({} en tout).", o->name, etat.sac.compte(o->id)));
+    w.emit("sac", "achat");  // the level may answer (the Antichambre's first door)
     return true;
 }
 

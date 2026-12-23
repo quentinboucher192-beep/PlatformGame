@@ -135,7 +135,7 @@ void PauseScene::render(float /*alpha*/) {
     if (training) {
         h.chip = game_.invincible() ? "Entraînement · non classé" : "Entraînement";
         h.chipColor = kAmber;
-    } else if (game_.tutorial()) {
+    } else if (game_.tutorial() || game_.outremondeEssai()) {
         h.chip = "Didacticiel";
     } else if (game_.inOutremonde()) {
         h.chip = "Outremonde";
@@ -176,6 +176,7 @@ void PauseScene::render(float /*alpha*/) {
         const outremonde::Partie* om = game_.outremondePartie();
         const std::string help = game_.sectionTraining() ? "Nouvel essai, depuis le début du segment"
                                  : game_.bossTraining()  ? "Le combat reprend depuis le début"
+                                 : game_.outremondeEssai() ? "Le didacticiel repart du début"
                                  : om && om->etat.camp   ? "À la balise portable posée (elle ne sert qu'une fois)"
                                  : game_.inOutremonde()  ? "À la dernière balise, avec tout ce qui a été trouvé"
                                                          : "Le chrono repart de zéro, au début du niveau";
@@ -197,6 +198,10 @@ void PauseScene::render(float /*alpha*/) {
         } else if (game_.tutorialReplay()) {
             label = "Retour à l'administration";  // 2.81: an administrator's replay (nothing kept)
             consequence = "Rien n'est gardé";
+        } else if (game_.outremondeEssai()) {
+            label = "Passer le didacticiel";  // the Antichambre: on to the real visit
+            armed = "Confirmer : passer le didacticiel";
+            consequence = "L'Outremonde t'attend ; il se refait depuis la pause";
         } else if (game_.inOutremonde()) {
             label = "Retour à la carte";  // 2.191: saved as it goes, nothing to confirm
             consequence = "Tout ce qui a été trouvé est gardé";
@@ -253,6 +258,9 @@ void PauseScene::drawRunTab() {
     // « Succès suivis » (not in a training nor in the Outremonde: they record nothing): its title line and its button keep their room.
     const bool tracked = !game_.inOutremonde() && !game_.sectionTraining() && !game_.bossTraining() && !(world && world->practiceRespawn());
     if (tracked) menu_.reserveRows(0, menu_.sectionHeight() + menu_.layout().blockGap);
+    // L'Outremonde: its entrance tutorial again, from the real visit only (the player's game stays as it is).
+    const bool essai = game_.inOutremonde() && !game_.outremondeEssai();
+    if (essai) menu_.reserveRows(1);
     if (world) {
         const RunStats& s = world->stats();
         std::vector<PauseMenu::Chip> chips;
@@ -270,6 +278,14 @@ void PauseScene::drawRunTab() {
     }
     drawRoute();
     if (tracked) drawTracked();
+    if (essai && menu_.row({"omessai", "Refaire le didacticiel", "Ta partie est gardée : tu la reprendras à ta dernière balise", "achievements", kViolet})) {
+        if (auto again = makeOutremondeEssai(g_)) {
+            g_.app.popScene();
+            game_.leaveFor(std::move(again));
+        } else {
+            g_.uiSound("ui_error");  // unreadable: the visit goes on
+        }
+    }
 }
 
 void PauseScene::drawTracked() {
