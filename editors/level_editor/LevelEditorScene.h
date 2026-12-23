@@ -90,6 +90,10 @@ private:
     /// The object `hit` added to the link being chosen (`pickTarget_`) of the selected object; the choice ends.
     bool linkPicked(const std::string& hit);
     bool keyUsed_ = false;  // this frame's Échap / B was the view's (a choice given up): no shortcut reads it again
+    bool viewPans_ = true;  ///< this frame, the arrows and ZQSD held move the view (no button holds the keyboard)
+    bool keyFocus_ = false;  ///< the focused button was reached with the keys (not left there by a hover of the mouse)
+    const char* statusHelp_ = "";  ///< what the status bar says the keys and the mouse do, this frame
+    bool viewKeys_ = false;  ///< the arrows and ZQSD move the view and take no button (the mouse over it, or Échap)
     void loadDocument(const LevelData& level, bool builtinSource);
     bool save();
     void autosave();
@@ -320,6 +324,11 @@ public:
     void closeNowForTest(int index) { closeDocNow(index); }
     void novaForTest() { placeNova_ = true; }
     Rect viewportForTest() const { return viewport_; }
+    bool viewKeysForTest() const { return viewKeys_; }
+    const std::string& messageForTest() const { return message_; }
+    bool explorerKeysForTest() const { return explorer_.ownsKeys(); }
+    std::string statusHelpForTest() const { return statusHelp_; }
+    bool viewPansForTest() const { return viewPans_; }  // (a key held is read from the system: no test can hold one)
 
 public:
     /// Tests: the objects removed when the level was opened (empty: none), and that notice open.

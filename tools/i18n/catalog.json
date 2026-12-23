@@ -17284,6 +17284,7 @@
    "fr": "Case en trop : on peut la vider, rien n'y entre.",
    "where": [
     "game/outremonde/Partie.cpp",
+    "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -21883,7 +21884,7 @@
    ]
   },
   {
-   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
+   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler",
    "where": [
     "editors/level_editor/LevelEditorObjectMenu.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
@@ -67975,9 +67976,29 @@
    ]
   },
   {
+   "fr": "Les flèches déplacent la vue · Échap : désélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
+   "fr": "Les flèches déplacent la vue · Échap : les rendre aux panneaux",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Les flèches vers les ennemis et vers les coéquipiers hors écran ne montrent plus ceux qui sont trop loin : une salle d'écart au plus dans l'Outremonde, un écran ailleurs (niveaux, coop, raids) ; la distance se règle dans Paramètres › Jeu, pour les ennemis et pour les joueurs",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les flèches vont de bouton en bouton · Échap : les rendre à la vue",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
@@ -87128,7 +87149,7 @@
    ]
   },
   {
-   "fr": "Placez Nova : clic ou Entrée pour tester d'ici · Échap pour annuler",
+   "fr": "Placez Nova : clic, Entrée ou A pour tester d'ici · Échap ou B pour annuler",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
    ]
@@ -112013,6 +112034,12 @@
    ]
   },
   {
+   "fr": "Ta partie est gardée : tu la reprendras à ta base, dans ton lit",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Ta partie est gardée : tu la reprendras à ta dernière balise",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -118463,7 +118490,19 @@
    ]
   },
   {
+   "fr": "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà lu la carte de cette région.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as déjà un lit : un seul se pose sur ton terrain.",
    "where": [
     "game/outremonde/Partie.cpp"
    ]
@@ -128388,6 +128427,12 @@
    ]
   },
   {
+   "fr": "Windows réserve ce nom : changez l'identifiant, ou laissez-le vide pour qu'il soit choisi.",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "WinHTTP indisponible",
    "where": [
     "game/online/HttpTransportWinHttp.cpp"
@@ -129530,7 +129575,7 @@
    ]
   },
   {
-   "fr": "{0} / flèches : déplacer la vue (Maj : plus vite) · Alt+flèches : décaler la sélection",
+   "fr": "{0} / flèches : déplacer la vue (Maj : plus vite) ; sur un bouton, elles vont de bouton en bouton (Échap les rend à la vue) · Alt+flèches : décaler la sélection",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]

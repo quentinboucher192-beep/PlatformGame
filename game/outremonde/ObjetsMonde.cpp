@@ -112,7 +112,6 @@ void CoffreEntity::interact(GameWorld& w) {
     if (!p || ouvert_) return;
     const Catalogue& cat = p->catalogue();
     const std::vector<Pile> loot = butin(obj_);
-    const Objet* key = cat.objet(Partie::cle(sorte_));
     if (p->etat.sac.compte(Partie::cle(sorte_)) + p->etat.sac.compte("passe") <= 0) {
         // Which key, and where it is found in the world as delivered (tools/levelgen/outremonde_om_objets.py, LIVRES).
         w.hint(sansCle(sorte_, p), 5.5f);

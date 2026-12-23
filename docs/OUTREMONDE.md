@@ -117,6 +117,9 @@ python3 tools/levelgen/outremonde.py
 
 Les sauvegardes désignent les salles et les objets gardés par leur nom : agrandir le monde ne doit en perdre aucun.
 
+La case au-dessus du Seuil (`r0_-1`) ne s'ouvre pas par lui : le terrain de la base et la bouche du passage Mini
+occupent son plafond (un trou demande 19 colonnes libres). Elle s'ouvrira par ses voisines, `r-1_-1` ou `r1_-1`.
+
 1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`, ou une lettre de groupe), au besoin des lignes ou des
    colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
    générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
@@ -933,7 +936,8 @@ trappe, les vend.
   jusqu'où il va.
 * **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
   dessous. À la **borne** (le bout droit du terrain), c'est toujours « Aménager », même devant un meuble : un sol
-  rempli de meubles utiles (fontaine, lit, vitrine, deux coffres : les 8 cases du départ) garde ainsi son entrée. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
+  rempli de meubles utiles (fontaine, lit, vitrine, deux coffres : les 8 cases du départ) garde ainsi son entrée. **Haut tenu**, sans meuble devant Nova, la main s'efface : Haut + Interagir reste
+  l'objet rapide, sur le terrain comme ailleurs (Haut doit être tenu un pas avant Interagir). On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble (une case
   occupée vise le premier rang libre au-dessus) ; deux meubles ne se chevauchent jamais, aucun ne sort du terrain
   (« Pas la place ici. »). Seul le **décor** (lampe, plante, tapis, statue…) s'empile : ce qui s'utilise (coffre,
   lit, fontaine, vitrine, établi…) se pose **au sol**, où Nova l'atteint (« Ce meuble se pose au sol, pas sur un
@@ -946,7 +950,8 @@ trappe, les vend.
   contient quelque chose ne se range pas (« Vide d'abord ce coffre. »). Le **coffre lié** partage un seul contenu de
   12 cases entre tous les coffres liés (il marche, mais ne peut pas encore se trouver).
 * **La Brocante** : Interagir devant l'étal ouvre l'écran d'achat de l'étape 2 (ordre 4). Elle ne montre que ce qui
-  marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la fontaine, la lampe et la plante en pot.
+  marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la vitrine, la fontaine, la lampe et la plante en pot.
+  Un second lit n'est pas vendu (un seul se pose).
 * **La revente** : quand le sac porte un objet que la Brocante rachète (un trésor à `revente`, dès qu'il est
   `pret`), son écran montre « Vendre » : une pile choisie, puis « Vendre un », « Vendre la pile » ou « Tout
   vendre » (ordre 20). Les éclats d'une vente vont dans la bourse sans compter pour une vie (ils ne sont pas

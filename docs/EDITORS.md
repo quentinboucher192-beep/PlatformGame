@@ -135,7 +135,7 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
   et la **carte** (M) : tout le niveau en miniature (terrain, dangers, ennemis, boss,
   départ, sortie, points de passage, sélection), le cadre de la vue ; clic ou glisser pour
   s'y rendre.
-* **Panneau droit** – la **BIBLIOTHÈQUE** (catégories, **recherche** sans accents ni majuscules,
+* **Panneau droit** – la **BIBLIOTHÈQUE** (catégories, **recherche** sans accents ni majuscules, dans toutes les catégories à la fois,
   **vignettes** : texture de l'objet, première image de l'animation de l'ennemi, sprite du
   décor ; 2.189 : un objet sans image à lui (brique, blocs à frapper, caisse, canon, circuit, plateformes en
   tuiles…) est dessiné une fois par le moteur du jeu, seul, comme la vue le montre — deux par image, hors du
@@ -220,11 +220,11 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
 | Déplacer une copie | Alt + glisser (l'original reste ; un groupe copié devient un nouveau groupe, comme avec Ctrl+D) |
 | Redimensionner | Poignées de l'objet |
 | Créer terrain, liquide, zone | Tracer un rectangle avec l'outil choisi |
-| Déplacer la vue | Clic droit, molette enfoncée, Espace + glisser, ZQSD / WASD / flèches (Maj : plus vite) |
+| Déplacer la vue | Clic droit, molette enfoncée, Espace + glisser, ZQSD / WASD / flèches (Maj : plus vite). Les flèches vont là où est le clavier : à la vue quand la souris est dessus ; sur un bouton atteint au clavier ou à la croix de la manette elles vont de bouton en bouton, et Échap les rend d'abord à la vue (la sélection reste), puis désélectionne, puis les rend aux panneaux ; pendant « Depuis la vue… » sans souris elles déplacent toujours la vue ; quand l'explorateur tient le clavier, les flèches parcourent son arbre et ZQSD / WASD déplacent toujours la vue |
 | Zoom | Molette (Origine : 100 %) |
 | Décaler la sélection | Alt + flèches (d'un pas de la grille ; la vue ne bouge pas) |
 | Annuler / Rétablir | Ctrl+Z / Ctrl+Y ou Ctrl+Maj+Z (pendant un glisser, Ctrl+Z ou Échap abandonne le geste) |
-| Couper / Copier / Coller / Dupliquer / Tout sélectionner | Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D / Ctrl+A |
+| Couper / Copier / Coller / Dupliquer / Tout sélectionner | Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+D / Ctrl+A (coller : sous la souris quand elle est sur la vue, sinon au centre de la vue) |
 | Supprimer | Suppr ou Retour arrière (dans l'explorateur : l'élément choisi) |
 | Arrêter de poser, désélectionner | Échap |
 | Poser sans souris | Entrée (A à la manette) sur un élément de la bibliothèque : posé au centre de la vue (la croix), sélectionné |
@@ -234,7 +234,7 @@ Les éditeurs se présentent comme un petit logiciel (`editors/shared/EditorShel
 | Aimanter à la grille | G |
 | Outils Sélection / Main | V / H |
 | Nouveau niveau / Ouvrir (filtre de l'explorateur) | Ctrl+N / Ctrl+O |
-| Enregistrer / Tout enregistrer | Ctrl+S / Ctrl+Maj+S |
+| Enregistrer / Tout enregistrer | Ctrl+S (ou le bouton *Enregistrer* de la barre d'outils) / Ctrl+Maj+S |
 | Onglet suivant / précédent / fermer | Ctrl+Tab / Ctrl+Maj+Tab / Ctrl+W (ou clic molette sur l'onglet) |
 | Barre de menus | F10 ou Alt |
 | Menu contextuel (explorateur) | Clic droit, touche Menu, Maj+F10 ; manette : Y |
