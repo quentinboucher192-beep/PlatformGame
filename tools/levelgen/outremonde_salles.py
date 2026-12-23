@@ -1121,3 +1121,65 @@ def passage_retour(K, R, v):
             K.preuve(R, "le levier depuis " + p, p, levier)
         K.preuve(R, "ressortir par la grille", dedans, dehors, etapes=[levier], mode="HUNDRED_PERCENT",
                  remplace=[(b, {"type": "decor"}) for b in branches])
+
+
+@type_de_salle(depuis=(1, 1), tension=0)
+def etal(K, R, v):
+    """Lumen tient boutique loin du Seuil : un `om_marchand` de la boutique « epicerie », qui ne vend que les objets du
+    catalogue. 1 : l'étal fixe, à deux passages au plus d'une balise. 2 : le marchand assiégé — il s'est barricadé, et sa grille
+    se relève quand les créatures qui rôdent devant sont battues. (3, 4 et 5 ne sont pas écrites : voir le rapport.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T = K.L, R.F, K.T
+    P = list(K.passages(R))
+    if v == 1:
+        if not any(n in K.balises for n in K.proches(R.id, 2)):
+            raise K.Impossible("trop loin d'une balise")
+        xs = K.floor_spots(R, 14)
+        if not xs:
+            raise K.Impossible("pas de place pour l'étal")
+        x = random.choice(xs)
+        K.fiche(R, recompense="aucune")
+        R.take(x, F - 7, x + 14, F)
+        L.obj("om_marchand", [(x + 5) * T, F * T - 72, 96, 72], props={"boutique": "epicerie"})
+        L.sign(x + 2, F, "Lumen vend aussi ici : mêmes articles qu'au Seuil, au même tarif. Les éclats sont la monnaie.")
+        K.calme(R, x, F - 7, x + 14, F)
+        for dx in (1, 8, 13):
+            L.light(x + dx, F - 5, "#ffd98a", 110, 0.08)
+        K.tiers(R)
+        for p in P:
+            K.preuve(R, "l'étal depuis " + p, p, (x + 8, F))
+    else:
+        h = 6
+        xd, x0, x1, s = constellation_loge(K, R, w=11, h=h, devant=4)
+        K.fiche(R, recompense="aucune")
+        porte = L.door(xd, F - h, h)
+        xe = x0 + 1 if s > 0 else x0 + 4  # l'étal, au fond : 6 tuiles, loin de la grille
+        L.obj("om_marchand", [xe * T, F * T - 72, 96, 72], props={"boutique": "epicerie"})
+        fin = L.trigger(*((xd - 3, F - h, xd - 1) if s > 0 else (xd + 2, F - h, xd + 4)), F)
+        L.light(xe + 3, F - 4, "#ffd98a", 100, 0.1)
+        # Les assiégeants : deux ou trois créatures du pays, devant la grille.
+        xs = [x + 2 for x in K.floor_spots(R, 4) if 7 <= s * (x + 2 - xd) <= 34]
+        rodeurs = []
+        for x in random.sample(xs, len(xs)):
+            if len(rodeurs) < 3 and all(abs(x - o) >= 8 for o, i in rodeurs):
+                n = len(L.data["objects"])
+                K.foe(R, K.enemy_kind(R.id), x, F, 3)
+                rodeurs += [(x, o["id"]) for o in L.data["objects"][n:] if o["type"] == "enemy"]
+                R.take(x - 4, F - 4, x + 4, F)
+        if len(rodeurs) < 2:
+            raise K.Impossible("pas de place pour les assiégeants")
+        betes = [i for x, i in rodeurs]
+        circuit = L.circuit(xd + 0.5, F - h - 3, porte, need=len(betes))  # ses lampes : les créatures battues
+        for i in betes:
+            L.event(i, "killed", [{"type": "activate", "target": circuit, "params": {"by": i}}])
+        L.sign(xd + 2.5 * s + 0.5, F, "Lumen s'est barricadé. Sa grille se relèvera quand les créatures qui rôdent ici seront battues.")
+        K.reussie(R, fin, "enter", retirer=[porte])
+        K.tiers(R)
+        # La preuve met les rôdeurs dans une arène qui tient la grille : le solveur doit les battre pour entrer.
+        loin = max(abs(x - xd) for x, i in rodeurs) + 5
+        zone = [(xd + 3 if s > 0 else xd - loin) * T, (F - 8) * T, (loin - 3) * T, 8 * T]
+        arene = {"type": "combat_zone", "rect": zone, "props": {"doors": porte, "waves": ",".join(betes), "lockCamera": False, "music": ""}}
+        for p in P:
+            K.preuve(R, "battre les rôdeurs, puis l'étal, depuis " + p, p, fin, mode="NO_DEATH", remplace=[(circuit, arene)])
+        K.sans(R, betes, [fin])
