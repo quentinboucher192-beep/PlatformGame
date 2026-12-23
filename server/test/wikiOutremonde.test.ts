@@ -58,6 +58,12 @@ describe("wiki de l'Outremonde", () => {
         const { index, rooms } = await catalogue();
         expect(rooms.length).toBe(om.rooms.length);
         expect(index.world.rooms).toBe(om.rooms.length);
+        // Named from the Seuil, not from the file's corner (« origine » of the grand monde moves, the names do not).
+        const seuil = om.rooms.find((r: any) => r.kind === "seuil");
+        const under = rooms.find((r) => r.rect[0] === seuil.rect[0] && r.rect[1] === seuil.rect[1] + seuil.rect[3]);
+        expect([under.col, under.row]).toEqual([0, 1]);
+        expect(under.name.endsWith(" 0·1")).toBe(true);
+        expect(index.world.offset).toEqual(om.origine ?? [0, 0]);
         expect(rooms.map((r) => [r.id, r.rect, r.kind, r.region]).sort()).toEqual(om.rooms.map((r: any) => [r.id, r.rect, r.kind, r.region]).sort());
         expect(new Set(rooms.map((r) => r.name)).size).toBe(rooms.length);
         expect(new Set(rooms.map((r) => r.name_en)).size).toBe(rooms.length);

@@ -30,7 +30,10 @@ export function readWorld(dataDir) {
         version: om.version ?? 0,
         revision: level.metadata?.revision ?? 0,
         bounds: level.bounds ?? [0, 0, 0, 0],
-        origin: om.origine ?? [seuil?.rect[0] ?? 0, seuil?.rect[1] ?? 0],
+        // Rooms are named from the Seuil, whatever the file's corner: the names hold when the grid grows west or up.
+        origin: [seuil?.rect[0] ?? 0, seuil?.rect[1] ?? 0],
+        // Grand monde: where the file's corner sits in the world (world = file + origine); 0, 0 before it.
+        offset: om.origine ?? [0, 0],
         cell: common,
         regions: om.regions ?? [],
         rooms,
@@ -375,7 +378,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
 
     const index = {
         game_version: gameVersion,
-        world: { version: world.version, revision: world.revision, background: world.background, bounds: world.bounds, origin: world.origin, cell: world.cell, rooms: rooms.size, passages: world.passages.length },
+        world: { version: world.version, revision: world.revision, background: world.background, bounds: world.bounds, origin: world.origin, offset: world.offset, cell: world.cell, rooms: rooms.size, passages: world.passages.length },
         regions,
         creatures: [...creatures.values()],
         objects: [...objects.values()],

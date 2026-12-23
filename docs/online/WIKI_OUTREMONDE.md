@@ -33,7 +33,7 @@ ouverte » : ses créatures ont leur ligne, aucune salle n'est inventée.
 Les salles n'ont pas de nom dans le jeu, seulement un identifiant (`r3_4`). Le wiki les nomme d'après leur région et
 leur place sur la grille, comptée depuis le Seuil : `<Région sans article> <E|O><colonnes>·<étage>` — `r3_4` est
 « Racines suspendues E3·4 », `r-5_3` « Racines suspendues O5·3 », `r0_1` « Racines suspendues 0·1 » (en anglais
-« Hanging Roots W5·3 »). La place est calculée depuis le rectangle de la salle (`origin`, `cell` de `readWorld()`),
+« Hanging Roots W5·3 »). La place est calculée depuis le rectangle de la salle, comptée depuis le Seuil et non depuis le coin du fichier (`origin`, `cell` de `readWorld()` ; la clé « origine » du grand monde, lue en `offset`, ne change donc aucun nom),
 pas depuis son identifiant. Un **recoin** (salle où seule une forme entre, au bout d'un passage) n'occupe pas une
 case : il porte le nom de la salle d'où l'on y entre — « Racines suspendues E3·0, recoin ».
 
