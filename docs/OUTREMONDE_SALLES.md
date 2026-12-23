@@ -1311,6 +1311,32 @@ Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur
 16. Quand toutes les salles d'une livraison sont typées, les coffres et les clés tirés au sort n'ont plus de salle ordinaire :
     `outremonde_essai.py` s'arrête à l'étape « livraison 1 » (défaut connu du générateur, pas du type).
 
+**Les Conduits (types écrits avant la région, éteints)**
+17. Un type d'une région pas encore bâtie s'inscrit quand même : sa région est dans `REGIONS` (aucune salle ne la porte, donc
+    aucun tirage ne le prend) et ses variantes écrites portent la livraison `ETEINT` (999) au lieu d'un numéro ; un `depuis`
+    tout à 0 est refusé par la règle 9. La livraison de la région remplace `ETEINT` par son numéro. Pour l'essayer : dans
+    l'arbre d'essai seulement, `ETEINT = 1` et `PREVUS["racines"] |= PREVUS["conduits"]`.
+18. **Tuyaux.** Le solveur les prend (debout sur une bouche, il entre et ressort) : une preuve par tuyau, de bouche en bouche.
+    Le contrôle d'accès suit leurs liens : `K.sans` sur la dernière paire marche. Un tuyau envoie `activate` quand on y
+    entre : c'est la dalle d'un « tourniquet ». `L.pipes` et `L.portals` nomment leurs objets d'après un compteur qu'ils
+    n'avancent pas : deux appels de suite donnent les mêmes noms ; créer les tuyaux par `L.obj` et relier `link` à la main.
+19. **Dessiner au mur du fond** : `L.solid(…, layer="bg_decor", collision=False)` trace un trait d'une tuile (le trajet d'un
+    tuyau, d'après les vrais liens). Un `om_objet` sous un tel trait est refusé : garder les traits hors des trésors.
+20. **Bombes.** Rayon mesuré du centre de la bombe au rectangle du mur ; à 32 px, une bombe n'ouvre que le mur qu'elle touche
+    presque (les murs empilés à 5 tuiles restent debout). Elle revient après 4 s et se rallume au toucher. Une bombe en
+    allume une autre par un événement sur son `activate` (envoyé quand elle éclate). Le générateur refuse une bombe
+    enfermée, même allumée par un levier (« hors d'atteinte ») : « À distance » attend que le contrôle d'accès suive
+    levier → bombe → fissure.
+21. **Le noir.** `dark_zone` n'assombrit que si Nova est dedans, et un `om_objet` y est refusé (éclats ou cœur seulement).
+    Aucune `light` ne s'allume ni ne s'éteint. Ce qui luit selon son état : une porte FERMÉE (orange ; couchée, c'est un
+    plancher lumineux qu'un levier fait apparaître), un rayon qui clignote (le loger dans une fente close), un levier
+    (orange, puis turquoise une fois tiré), une bombe allumée.
+22. **L'eau.** Une `tide` montée par un levier se prouve en deux états (`remplace` : `{"up": True}`). Ce que l'eau donne et
+    que rien d'autre ne donne, c'est une montée sans limite : garder le trésor à plus de 14 tuiles du dernier sol, sous un
+    toit, l'entrée du puits en bas — sinon on saute du bord sur la corniche. Le levier au fond de la cuve, réutilisable :
+    aucun état n'enferme. Les parois de la cuve ne retiennent rien : le liquide est une zone, pas un fluide.
+23. La marge 0.7 de l'outil de preuve ne resserre que la durée d'un `timed_lever`, pas le délai d'un événement.
+
 ### Ce que les défis ont appris
 
 Écrit par la session des défis facultatifs (`constellation`, `trois_grilles`, `epreuve_du_pouvoir`, `passage_retour`, `etal`).
