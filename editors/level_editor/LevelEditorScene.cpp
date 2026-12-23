@@ -302,7 +302,7 @@ bool LevelEditorScene::newLevel(const std::string& id, const std::string& givenN
         sid = freeLevelId(sid.empty() ? std::string("niveau") : sid, nullptr, -1, true);
     } else {
         sid = FileUtil::slugify(id);
-        if (sid.empty() || g_.content.levelIdExists(sid) || docOf(sid) >= 0) {
+        if (sid.empty() || !Paths::isSafeRelative(sid + ".json") || g_.content.levelIdExists(sid) || docOf(sid) >= 0) {
             newError_ = "Cet identifiant est déjà pris : changez-le, ou laissez-le vide pour qu'il soit choisi.";
             g_.uiSound("ui_error");
             return false;

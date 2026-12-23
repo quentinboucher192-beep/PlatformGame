@@ -1,0 +1,81 @@
+{
+  "format": "cosmic.enemy",
+  "id": "creusard",
+  "name": "Creusard",
+  "description": "Il pousse un creuset plus grand que lui et le tourne toujours vers toi. Rien ne le perce de face, pas même un tir chargé ou une Impulsion : saute par-dessus, mais bas.",
+  "family": "heavy",
+  "animation": "animations/creusard.json",
+  "size": [
+    30,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 160,
+  "attackRange": 34,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "idle",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "versee",
+      "name": "Versée",
+      "type": "melee",
+      "damage": 2,
+      "range": 34,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.8,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220,
+      "sound": "sounds/slime_split.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#a6ff1f",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "frontShield": {
+    "angle": 150,
+    "turnSpeed": 1.4,
+    "sound": "sounds/shield_block.wav"
+  },
+  "outremonde": "forge"
+}

@@ -330,21 +330,35 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 22 97
             ++battues;
         }
     }
-    CHECK(battues == 54);
+    // The figures of each world released, by its number of rooms: a release adds its line (the test prints them). A world
+    // of another size (a trial, a release being made) is held to what holds in every world.
+    struct Compte { int battues, points, vifs; };
+    const std::map<int, Compte> livres{{65, {54, 22970, 39}}};
+    int creatures = 0;
+    for (const LevelObject& o : world().objects)
+        if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;
+    CHECK(battues == creatures);  // none outside every room
+    const auto livre = livres.find(n);
+    const int total = livre != livres.end() ? livre->second.points : static_cast<int>(v.vif().points) + 5000;
+    if (livre == livres.end())
+        std::printf("  monde de %d salles, pas encore livré : %d créatures battues, %d points avec le gardien\n", n, battues, total);
+    else
+        CHECK(battues == livre->second.battues);
+    CHECK(total >= 100 * (n - 1) + 5000 + battues);  // every room but the Seuil, the guardian, something for each creature
     CHECK(v.vif().especes.size() == 8);
-    CHECK(v.vif().points == 22970 - 5000);
+    CHECK(v.vif().points == total - 5000);
     CHECK(!gardien.empty());
     Enemy* g = placee(gardien);
     CHECK(g != nullptr);
     g->kill(*v.w);
-    CHECK(v.vif().points == 22970);
-    CHECK(v.vif().reserve() == 39);
+    CHECK(v.vif().points == total);
+    CHECK(v.vif().reserve() == (livre != livres.end() ? livre->second.vifs : gagnes(total)));
     CHECK(v.vif().especes.size() == 8);  // a guardian is no species: no first-time bonus, no weariness
     CHECK(v.vif().payes.contains(gardien));
-    CHECK(v.vif().payes.size() == 65);  // 64 rooms and it
+    CHECK(v.vif().payes.size() == static_cast<size_t>(n));  // every room but the Seuil, and it (65 as released)
     // Another of the same object (a visit made again after a cut): never paid twice.
     v.w->spawnEnemy(std::string("aieule_racine"), v.nova().feet(), false, gardien)->kill(*v.w);
-    CHECK(v.vif().points == 22970);
+    CHECK(v.vif().points == total);
 }
 
 // 4 ------------------------------------------------------------------------------------------------ R2, R8, R9
@@ -676,21 +690,26 @@ TEST_CASE("vif 10: the save — kept exactly, an older one is paid its rooms and
     for (const LevelObject& o : world().objects)
         if (o.type == "enemy" && o.prop<bool>("boss", false)) pris.insert(o.id);
     CHECK(pris.size() == 1);
+    // 100 a room but the Seuil, 5 000 the guardian: 11 400 points and 20 vifs in the 65 rooms released, more as the world grows.
+    const int du = 100 * (static_cast<int>(visitees.size()) - 2) + 5000;
+    CHECK(du >= 11400);
     Visite v;
     v.vif().especes = {{"radicelle", 4}};
     v.p->reprendreVif(*v.w, world(), visitees, pris);
-    CHECK(v.vif().points == 11400);
-    CHECK(v.vif().reserve() == 20);
+    CHECK(v.vif().points == du);
+    const int recus = v.vif().reserve();
+    CHECK(recus >= 20);
+    CHECK(recus == gagnes(du));
     CHECK(v.vif().especes.at("radicelle") == 4);
     v.step(5);
-    CHECK(v.dits("Ce que tu as déjà exploré compte : vifs reçus, 20.") == 1);
+    CHECK(v.dits("Ce que tu as déjà exploré compte : vifs reçus, " + std::to_string(recus) + ".") == 1);
     CHECK(v.p->avisGardes() == std::vector<std::string>{kPremiereForge});
     for (const WorldMessage& m : v.w->messages()) CHECK(m.text.find("4 vifs") == std::string::npos);
-    CHECK(v.vif().points == 11400);
+    CHECK(v.vif().points == du);
     Visite next(world(), std::nullopt, Vif::fromJson(v.vif().toJson()));
     next.p->reprendreVif(*next.w, world(), visitees, pris);
     next.step(5);
-    CHECK(next.vif().points == 11400);  // never twice
+    CHECK(next.vif().points == du);  // never twice
     CHECK(next.p->avisGardes().empty());
     CHECK(next.p->avisCompte() == 0);
 

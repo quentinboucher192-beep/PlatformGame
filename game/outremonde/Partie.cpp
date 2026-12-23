@@ -9,6 +9,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Projectile.h"
+#include "game/outremonde/Base.h"
 
 namespace cosmic::outremonde {
 
@@ -567,12 +568,14 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
     return true;
 }
 
+int Partie::possede(const std::string& id) const { return etat.sac.compte(id) + (base ? base->enCoffres(id) : 0); }
+
 bool Partie::acheter(GameWorld& w, int boutique, int article) {
     if (boutique < 0 || boutique >= static_cast<int>(cat_.boutiques().size()) || !aLaBoutique(w, boutique)) return false;
     const Boutique& b = cat_.boutiques()[static_cast<size_t>(boutique)];
     const Objet* o = article >= 0 && article < static_cast<int>(b.articles.size()) ? cat_.objet(b.articles[static_cast<size_t>(article)]) : nullptr;
     if (!o || o->prix <= 0 || !o->pret) return false;
-    if (o->usage == "poche" && etat.capacite + kPocheCases * etat.sac.compte(o->id) >= kSacMax) {
+    if (o->usage == "poche" && etat.capacite + kPocheCases * possede(o->id) >= kSacMax) {
         // A pocket that could never be used is not sold: the shards stay in the purse.
         dire(w, etat.capacite >= kSacMax ? "Le sac a déjà toutes ses cases." : "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
         return false;
@@ -582,7 +585,7 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
         const auto left = std::count_if(salles_.regions.begin(), salles_.regions.end(), [&](const Region& r) {
             return aMontrer(r.id) && std::find(etat.cartes.begin(), etat.cartes.end(), r.id) == etat.cartes.end();
         });
-        if (etat.sac.compte(o->id) >= left) {
+        if (possede(o->id) >= left) {
             dire(w, "Tu as déjà la carte de chaque région à découvrir.");
             return false;
         }
@@ -705,6 +708,7 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     Player& p = w.player();
     regleCoeurs(w);
     if (etat.sac.taille() > capaciteSac() && etat.sac.resserrer()) modifie_ = true;  // a slot « en trop » emptied goes
+    if (base) base->retenter(w);  // a guardian's reward the full bag refused: it comes once two slots are free, lent ones too
     if (p.alive()) convertirFragments(w);  // the ones a bag taken back brought, or a save kept
     if (const int s = w.stats().shards; s != eclatsVus_) {
         gagnerEclats(w, s - eclatsVus_);

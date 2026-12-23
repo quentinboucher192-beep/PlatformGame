@@ -22,6 +22,13 @@ motte_lourde (enlisard, reprise par la gardienne : poignee_de_mottes), sillage_e
 grand_sillage), trait_d_ambre (gouttambre), mirages (voilesel, repris : cour_des_reflets), bouffee_de_poudre (fumerose,
 reprise : jarres_de_poussiere) ; et la portejarre, dont l'urne brisée libère deux Bêchons.
 
+Quatrième région, « La Forge noyée » (`"outremonde": "forge"`) : huit créatures et leur gardien, Le Fondeur (RIGS
+« fondeur »), leurs tirs (goutte_fonte, etincelle_fer, larme_scorie, creuset_plein, limaille) de
+animations/outremonde_projectiles_forge.json. Les mécaniques propres à la région : la rage au premier coup (lingotin),
+pincee_d_etincelles (tenaillon), le creuset-bouclier (creusard), bascule_de_fonte (gueusard), le sol qui repousse
+(roulebande), flaque_de_scorie (coulaile), le vol d'un pouvoir (croquepalan), demoulage (lingotiere, qui fait des
+lingotins) ; et le trait qui rebondit du gardien (trait_de_scorie).
+
 Les gardiens gardent trois phases : à huit, ce serait un giga-boss (game/content/BossStories.h).
 Run from the repository root:  python3 tools/contentgen/outremonde.py
 """
@@ -37,6 +44,7 @@ from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
 FULGURITE, SALT, SAND = "#08f0e2", "#e8f6ee", "#ffd69a"  # le cœur de verre, le sel pâle, le sable
+SLAG, SLAG_HOT, SLAG_WHITE = "#a6ff1f", "#d4ff4a", "#f2ffd0"  # la scorie de verre, de plus en plus chaude
 
 
 def energy(chance):
@@ -71,6 +79,9 @@ MOTTE = dict(projectile="motte_lourde", projectileRadius=5, slow=0.5, hitEffect=
              sound="sounds/slime_split.wav")
 GEYSER = dict(projectile="jet_sable", projectileRadius=6, warningEffect="shockwave_dust", eruptionEffect="burrow_dirt",
               hitEffect="burrow_dirt")
+
+# Ceux de la Forge noyée.
+PLUIE = dict(warningEffect="eruption_warning_fire", hitEffect="fire_burst")
 
 
 # ====================================================================== les racines suspendues
@@ -486,9 +497,162 @@ def reine_sables():
     return d
 
 
+# ====================================================================== la forge noyée
+def forge():
+    # hpRatio 0.67 : le premier coup (2 PV sur 3) suffit à le mettre en rage.
+    lingotin = enemy(
+        "lingotin", "Lingotin",
+        "Un lingot à peine démoulé, tiède et trottinant. Un coup le met en rage : finis ce que tu commences.",
+        "ground", [20, 14], 3,
+        [_atk("coup_de_chaud", "Coup de chaud", "melee", 1, 22, 0.5, 0.16, 0.5, 1.6, *CLASSIC, knockback=150,
+              sound="sounds/fireball.wav")],
+        speed=32, chase=1.3, knockback=0, detect=120, attack_range=22, lose=200, preferred=60, score=90,
+        drops=[energy(0.2)], light=SLAG, radius=18)
+    lingotin["enrage"] = {"hpRatio": 0.67, "speedMultiplier": 1.9, "cooldownMultiplier": 0.3, "damageMultiplier": 1.0,
+                          "tint": "#ffcaa8", "anim": "rage"}
+    # movement idle : le bouclier réécrit son regard à chaque pas et annulerait les demi-tours d'une patrouille.
+    creusard = enemy(
+        "creusard", "Creusard",
+        "Il pousse un creuset plus grand que lui et le tourne toujours vers toi. Rien ne le perce de face, pas même un "
+        "tir chargé ou une Impulsion : saute par-dessus, mais bas.",
+        "heavy", [30, 28], 6,
+        [_atk("versee", "Versée", "melee", 2, 34, 0.6, 0.2, 0.8, 2.4, *CLASSIC, knockback=220,
+              sound="sounds/slime_split.wav")],
+        movement="idle", speed=30, chase=1.0, knockback=0.8, detect=160, attack_range=34, lose=240, preferred=60,
+        score=200, drops=[energy(0.35)], light=SLAG, radius=24)
+    creusard["frontShield"] = {"angle": 150, "turnSpeed": 1.4, "sound": "sounds/shield_block.wav"}
+    # Force négative : l'aura repousse (elle traverse les murs : à poser à l'écart des salles voisines).
+    roulebande = enemy(
+        "roulebande", "Roulebande",
+        "Un tapis roulant qui a pris vie : autour de lui, le sol lui-même te repousse. Cours, et ne lâche pas.",
+        "robot", [40, 26], 6,
+        [_atk("belier_de_bande", "Bélier de bande", "melee", 1, 58, 0.7, 0.2, 0.9, 1.6, *CLASSIC, knockback=320,
+              sound="sounds/story_tock.wav")],
+        speed=18, chase=1.0, knockback=1, detect=170, attack_range=58, lose=250, preferred=60, score=210,
+        drops=[energy(0.35)], light=SLAG, radius=24)
+    roulebande["pullAura"] = {"radius": 80, "strength": -140}
+    croquepalan = enemy(
+        "croquepalan", "Croquepalan",
+        "Un palan sauvage au bout de sa chaîne cassée. S'il te touche, il repart avec un de tes pouvoirs.",
+        "flying", [20, 34], 3,
+        [_atk("croc_de_levage", "Croc de levage", "dive", 1, 96, 0.8, 0.2, 0.5, 3.0, *CLASSIC, lungeSpeed=400, count=1,
+              radius=60, lead=0, knockback=180, sound="sounds/lever.wav")],
+        flying=True, movement="fly", reaction="keepDistance", speed=80, chase=1.0, knockback=0.8, detect=180,
+        attack_range=96, lose=250, preferred=80, score=180, drops=[energy(0.3)], light=SLAG, radius=24)
+    croquepalan["stealPower"] = {"seconds": 8}
+    return [
+        # Le lingotin d'abord : la lingotière l'invoque.
+        lingotin,
+        # lead 0 : l'éventail part toujours à l'horizontale, ses étincelles retombent toujours aux mêmes distances.
+        enemy("tenaillon", "Tenaillon",
+              "Une paire de tenailles qui marche sur ses branches. Ses étincelles retombent toujours aux mêmes "
+              "endroits.",
+              "ground", [16, 28], 3,
+              [_atk("pincee_d_etincelles", "Pincée d'étincelles", "spread", 1, 104, 0.7, 0.75, 0.5, 2.4, *CLASSIC,
+                    projectile="limaille", projectileSpeed=215, gravity=460, count=2, spread=130, lead=0, bursts=3,
+                    burstInterval=0.35, projectileRadius=4, origin=[4, -32], knockback=120, hitEffect="hit_spark",
+                    sound="sounds/story_tick.wav")],
+              reaction="keepDistance", speed=30, chase=1.0, knockback=0, detect=170, attack_range=104, lose=240,
+              preferred=88, score=110, drops=[energy(0.25)], light=SLAG, radius=22),
+        creusard,
+        # lungeSpeed sous 140 : au-delà, la place prévue de Nova ne passe plus derrière lui et la feinte ne marche plus.
+        enemy("gueusard", "Gueusard",
+              "Un bloc de fonte sur un seul tendon replié. Il bascule du côté où ton élan t'emporte : à toi de choisir "
+              "lequel.",
+              "heavy", [32, 34], 8,
+              [_atk("bascule_de_fonte", "Bascule de fonte", "lunge", 2, 60, 0.75, 0.45, 0.9, 2.4, *CLASSIC,
+                    lungeSpeed=120, lead=1.0, knockback=240, sound="sounds/story_stone.wav")],
+              speed=16, chase=1.0, contact=2, knockback=0.9, detect=150, attack_range=56, lose=230, preferred=60,
+              score=230, drops=[energy(0.4)], light=SLAG, radius=26),
+        roulebande,
+        # Son versement : le moteur joue « special » lui-même, et teinte la nappe de la couleur de sa lumière.
+        enemy("coulaile", "Coulaile",
+              "Une poche de coulée volante : elle se pose où tu étais, puis verse sa scorie du côté où tu t'es sauvée.",
+              "flying", [24, 22], 4,
+              [_atk("flaque_de_scorie", "Flaque de scorie", "perch", 1, 150, 0.8, 1.2, 0.5, 3.4, "telegraph", "special",
+                    lungeSpeed=300, lead=0, radius=64, height=18, duration=2.2, knockback=160,
+                    sound="sounds/lava_rise.wav")],
+              flying=True, movement="fly", reaction="keepDistance", speed=60, chase=1.1, knockback=0.8, detect=190,
+              attack_range=150, lose=260, preferred=90, score=190, drops=[energy(0.3)], light=SLAG, radius=26),
+        croquepalan,
+        enemy("lingotiere", "Lingotière",
+              "Un moule vivant, pris dans sa croûte. Tant qu'elle bat, elle démoule un Lingotin après l'autre.",
+              "turret", [36, 44], 7,
+              [_atk("demoulage", "Démoulage", "summon", 0, 170, 0.8, 0.4, 0.7, 4.0, "telegraph", "summon",
+                    summonId="lingotin", summonCount=1, maxSummoned=2, sound="sounds/shell_shatter.wav")],
+              movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=190, attack_range=170,
+              lose=260, preferred=0, score=240, drops=[energy(0.4)], light=SLAG, radius=30),
+    ]
+
+
+# ====================================================================== le gardien de la forge
+def fondeur():
+    # Deux attaques sans clips à elles : les creusets renversés finissent sur « vagues » (il verse aux mêmes instants),
+    # la dernière coulée reprend ceux de l'égouttée. Une cloud_shot fait viser Nova à tous ses éventails : à deux
+    # étincelles, les éclats l'encadrent ; une troisième partirait droit sur elle.
+    egouttee = ("telegraph_egouttee", "egouttee")
+    attacks = [
+        _atk("coup_de_balancier", "Coup de balancier", "melee", 2, 58, 0.85, 0.25, 0.65, 2.6, "telegraph_balancier",
+             "balancier", knockback=300, sound="sounds/golem_slam.wav"),
+        _atk("vagues_de_fonte", "Vagues de fonte", "arc", 1, 700, 0.8, 0.85, 0.55, 3.0, "telegraph_vagues", "vagues",
+             minRange=110, projectile="goutte_fonte", projectileSpeed=210, gravity=560, count=3, spread=90, bursts=2,
+             burstInterval=0.8, lead=0, projectileRadius=5, origin=[56, -82], knockback=130, hitEffect="fire_burst",
+             sound="sounds/spore_spit.wav"),
+        _atk("eclats_du_joug", "Éclats du joug", "spread", 1, 360, 0.75, 0.75, 0.55, 2.8, "telegraph_eclats",
+             "secousse", projectile="etincelle_fer", projectileSpeed=300, gravity=0, count=2, spread=24, bursts=3,
+             burstInterval=0.3, lead=0, projectileRadius=5, origin=[10, -84], knockback=140, hitEffect="hit_spark",
+             sound="sounds/shield_block.wav"),
+        # spread 50 et attack_range 140 vont ensemble : à sa place d'arrêt, la file reste centrée sur Nova.
+        _atk("egouttee", "Égouttée", "rain", 1, 620, 0.85, 2.25, 0.5, 3.2, *egouttee, projectile="larme_scorie",
+             projectileSpeed=200, gravity=900, count=11, spread=50, stagger=0.2, rainHeight=110, lead=0.5,
+             projectileRadius=5, knockback=130, sound="sounds/slime_split.wav", **PLUIE),
+        _atk("trait_de_scorie", "Trait de scorie", "prism", 2, 520, 1.0, 0.6, 0.6, 4.2, "telegraph_trait", "trait",
+             laserLength=420, bounces=2, arms=0, beamTexture="flame", beamWidth=14, color="#ff9a3a", origin=[7, -49],
+             knockback=220, sound="sounds/supernova.wav"),
+        # radius 22 et minRange 130 : plus larges ou plus près, les flaques ferment le coin et n'ont plus de réponse.
+        _atk("creusets_renverses", "Creusets renversés", "cloud_shot", 2, 440, 1.0, 0.85, 0.7, 3.1,
+             "telegraph_creusets", "vagues", minRange=130, projectile="creuset_plein", projectileSpeed=210, gravity=480,
+             count=1, spread=40, bursts=2, burstInterval=0.8, lead=0, radius=22, duration=2.4, projectileRadius=7,
+             origin=[56, -82], knockback=150, hitEffect="fire_burst", sound="sounds/lava_rise.wav"),
+        _atk("derniere_coulee", "Dernière coulée", "rain", 1, 2000, 1.2, 0.6, 0.6, 6.0, *egouttee,
+             projectile="goutte_fonte", projectileSpeed=60, gravity=260, count=7, spread=66, stagger=0, rainHeight=110,
+             lead=0, projectileRadius=6, knockback=160, sound="sounds/lava_rise.wav", **PLUIE),
+    ]
+    d = enemy("fondeur", "Le Fondeur",
+              "Il porte la dernière coulée depuis que la forge s'est noyée, et le joug a fini par pousser dans ses "
+              "épaules.",
+              "miniboss", [72, 84], 90, attacks, movement="guard", speed=44, chase=1.25, contact=2, knockback=1,
+              detect=360, attack_range=140, lose=2000, preferred=150, mult={"charge_shot": 1.2, "impulse": 1.2},
+              score=6500, drops=[health(1.0), energy(1.0)], light=SLAG, radius=110,
+              sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    d["boss"] = {"title": "LE FONDEUR, SOUS LE JOUG DE LA FORGE NOYÉE", "barColor": "#ff5f3d", "enrageTime": 75,
+                 "finalAttacks": ["derniere_coulee"],
+                 "finalText": "Le Fondeur vide tout ce qu'il portait : glisse-toi entre les gouttes !",
+                 "phases": [
+        phase("Le vieux joug", 1.0, ["coup_de_balancier", "vagues_de_fonte", "eclats_du_joug", "egouttee"],
+              lightColor=SLAG),
+        phase("Les scories montent", 0.66,
+              ["coup_de_balancier", "egouttee", "trait_de_scorie", "creusets_renverses"], 1.1, 0.86,
+              "Le Fondeur renverse ses scories : le trait rebondit, les creusets laissent une flaque !",
+              telegraph=1.1, lightColor=SLAG_HOT),
+        phase("Le joug se fend", 0.33,
+              ["coup_de_balancier", "vagues_de_fonte", "eclats_du_joug", "egouttee", "trait_de_scorie",
+               "creusets_renverses"], 1.2, 0.68, "Le joug se fend : le Fondeur frappe coup sur coup !",
+              combo=2, telegraph=1.2, lightColor=SLAG_WHITE),
+    ]}
+    # Le cœur, sous la bosse, se prend de face, d'un petit saut sous le creuset avant ; les creusets sont un blindage.
+    normal = {"role": "normal", "damage": 1}
+    d["parts"] = {"profile": "rig", "roles": {
+        "cœur": {"role": "weak", "damage": 2}, "corps": dict(normal), "tête": dict(normal), "joug": dict(normal),
+        "manteau": dict(normal), "bras": dict(normal), "chaînes": dict(normal),
+        "creusets": {"role": "armour", "damage": 0.5}}}
+    d["partsFromVersion"] = 17
+    return d
+
+
 def main():
     for region, natives in (("racines", racines() + [aieule_racine()]), ("conduits", conduits() + [ver_conduits()]),
-                            ("sables", sables() + [reine_sables()])):
+                            ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()])):
         for d in natives:
             d["outremonde"] = region
             with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:

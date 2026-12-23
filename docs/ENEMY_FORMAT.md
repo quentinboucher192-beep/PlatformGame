@@ -155,7 +155,7 @@ prennent leur défaut. Nombres : finis, dans leur plage (sinon refusé, jamais r
 | `movement` | liste | `patrol` | `movement` | déplacement au repos (liste plus bas) |
 | `name` **(obligatoire)** | texte | — | 1 à 80 car. | nom affiché (éditeurs, bestiaire, barre du boss) |
 | `needsLineOfSight` | booléen | `true` |  | doit la voir pour la repérer |
-| `outremonde` | texte | `""` | 0 à 40 car. | native de l'Outremonde : la clé de sa région (`racines`, `conduits`, `sables`). Hors campagne (ni galerie, ni statistiques, ni nouveautés) ; dossier « Outremonde › sa région » des éditeurs. N'entre pas dans les empreintes des niveaux |
+| `outremonde` | texte | `""` | 0 à 40 car. | native de l'Outremonde : la clé de sa région (`racines`, `conduits`, `sables`, `forge`). Hors campagne (ni galerie, ni statistiques, ni nouveautés) ; dossier « Outremonde › sa région » des éditeurs. N'entre pas dans les empreintes des niveaux |
 | `packId` | texte | `""` | 0 à 40 car. | sa meute (celle d'un `packLeader`, § 2.3) |
 | `packLeader` | objet | — | *packLeader* | chef de meute (§ 2.3) |
 | `phase` | objet | — | *phaseCycle* | intangible par cycles (§ 2.3) |
@@ -1097,10 +1097,11 @@ ondulant), `comet` (une comète et sa traîne bleue), `bubble` (une bulle à cre
 
 D'autres planches, `animations/outremonde_projectiles.json` (Racines suspendues),
 `animations/outremonde_projectiles_conduits.json` (Conduits : `rivet`, `bille`, `tortillon`, `ecrou`, `goutte`,
-`colonne`) puis `animations/outremonde_projectiles_sables.json` (Sables creux : `note_sel`, `motte_lourde`, `jet_sable`,
-`bouffee`, `petale_gypse`, `jarre`, `filet_sable`), portent les clips ajoutés depuis (une planche existante n'est
-jamais redessinée, on en ajoute une) : un nom absent de la première est cherché dans les suivantes, dans cet ordre ; un
-nom présent dans plusieurs reste dessiné par la première qui l'a.
+`colonne`), `animations/outremonde_projectiles_sables.json` (Sables creux : `note_sel`, `motte_lourde`, `jet_sable`,
+`bouffee`, `petale_gypse`, `jarre`, `filet_sable`) puis `animations/outremonde_projectiles_forge.json` (Forge noyée :
+`goutte_fonte`, `etincelle_fer`, `larme_scorie`, `creuset_plein`, `limaille`), portent les clips ajoutés depuis (une
+planche existante n'est jamais redessinée, on en ajoute une) : un nom absent de la première est cherché dans les
+suivantes, dans cet ordre ; un nom présent dans plusieurs reste dessiné par la première qui l'a.
 
 ### 6.2 Textures de rayon (`attacks[].beamTexture`, `animations/beams.json`)
 

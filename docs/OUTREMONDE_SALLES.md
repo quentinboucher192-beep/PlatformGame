@@ -2,13 +2,13 @@
 
 # L'Outremonde : catalogue des types de salles
 
-**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Il a ensuite choisi de viser 500 heures : le catalogue passe de trois à cinq variantes par type ; les deux dernières de chaque fiche, (d) et (e), sont nouvelles et n'ont pas encore été relues par lui. Deux types sont écrits dans le générateur (`halte`, `porte_qui_se_referme`) ; aucune salle livrée n'en vient encore. Pour en écrire un autre : section 9.
+**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Il a ensuite choisi de viser 500 heures : le catalogue passe de trois à cinq variantes par type ; les deux dernières de chaque fiche, (d) et (e), sont nouvelles et n'ont pas encore été relues par lui. Dix-neuf types sont écrits dans le générateur (les fonctions `@type_de_salle` de `tools/levelgen/outremonde_salles.py` : `halte`, `porte_qui_se_referme`, `portes_en_bascule`, `mur_qui_ment`, `code_des_cristaux`, `caisse_porteuse`, `tresor_sous_verre`, `butin_piege`, `salle_piege`, `arene_changeante`, `constellation`, `trois_grilles`, `epreuve_du_pouvoir`, `passage_retour`, `sol_interdit`, `danger_aux_trousses`, `grand_puits`, `voyage_suspendu`, `pas_mesure`) ; `convoi` est écrit à part et n'est pas livré ; aucune salle livrée n'en vient encore. Pour en écrire un autre : section 9.
 
 47 types, 235 variantes, 8 familles. **35 types se construisent avec le moteur d'aujourd'hui**, sans rien y ajouter, au moins pour leurs premières variantes ; 5 attendent des créatures ou un petit réglage, 7 attendent les formes, la base ou les compagnons.
 
 Un type est **une chose à faire**, pas un décor : la région donne le décor, les créatures et la mécanique ; le type donne le but et le geste. Aujourd'hui les cinq modèles de salle ordinaire font presque tous faire la même chose : monter des branches et prendre des éclats.
 
-**Source** : fusion des 59 types des quatre propositions, avec les deux inventaires. Les objets cités sont comparés au registre `EntityFactory.cpp`. Fiches écrites en lisant le code : durées et difficultés sont des visées, seuls les deux types écrits sont passés au solveur (section 8).
+**Source** : fusion des 59 types des quatre propositions, avec les deux inventaires. Les objets cités sont comparés au registre `EntityFactory.cpp`. Fiches écrites en lisant le code : durées et difficultés sont des visées, seuls les types écrits sont passés au solveur (section 8).
 
 ## 1. Vue d'ensemble
 
@@ -827,6 +827,8 @@ Ensuite : Le danger aux trousses, Le grand puits, Le voyage suspendu, Le convoi,
 - **Le contrôle d'accès des tests** ne connaît pas les tyroliennes, canons, pendules, petites planètes, courants, marées, la gravité, ni les trajets de plateformes : un trésor gardé atteint seulement par eux serait déclaré hors d'atteinte. En attendant, poser au bout un accès que le contrôle comprend, ou lui apprendre ces objets (`accessOf`).
 - **Jamais livrés, donc une salle d'essai d'abord** : `thorn_wall`, `pendulum`, `cannon`, `boost_pad`, `current`, `tide`, `gravity_zone`, `mini_planet`, `balance`.
 - **Coffres et clés** livrés sont figés dans `LIVRES` (`tools/levelgen/outremonde_om_objets.py`) : à chaque livraison, y copier l'entrée affichée par le générateur avant `--freeze`. `python3 tools/levelgen/outremonde_essai.py` vérifie qu'une salle ajoutée ne déplace rien.
+- **Une salle livrée ne change que par son passage** (`passe`, `a_blanc`, `tools/levelgen/outremonde.py`) : le générateur pose d'abord chaque salle ordinaire telle qu'elle a été livrée, puis n'ouvre un passage ajouté depuis que là où rien d'elle ne gêne — seuls des branches, des éclats et des orbes peuvent se trouver dans la place du passage, et ils y restent ; l'escalier vient à côté. Aucune créature, aucun éclat ne disparaît ni ne bouge. Si aucune place ne convient, la case est refusée (« no way into … »). L'essai et le test « a save of a version released… » échouent dès qu'une créature ou un éclat livré manque ou a bougé (le témoin de chaque version les liste).
+- **Des salles gardées ordinaires pour les coffres et les clés** (`reserver`, `tools/levelgen/outremonde.py`) : coffres et clés d'une livraison ne sont tirés que dans ses salles ordinaires, et un catalogue assez riche n'en laisserait aucune. Dès quatre salles nouvelles, une livraison en garde donc une sur cinq, jamais moins de deux (un coffre et la clé qui l'ouvre), réparties le long du chemin et prises parmi les salles en bout de chemin quand il y en a deux ; jamais une balise (une halte) ni un groupe de cases. Le générateur les nomme (« release N: … rooms kept plain for its chests and keys »). Une livraison de moins de quatre salles n'a ni coffre ni clé. L'essai inscrit douze types de plus et vérifie qu'il reste ces salles, un coffre et une clé.
 - `targets` n'est pas renommé par le générateur : un levier vise une porte, jamais un objet gardé.
 
 ### b) Les ajouts, du plus rentable au moins rentable
@@ -897,7 +899,7 @@ Les lignes « Décidé » sont le choix du joueur ; les autres sont retenues tan
 
 ## 8. Ce qui n'est pas vérifié
 
-- Aucun joueur n'a essayé une salle typée : confort, difficulté, durées, lisibilité. Le solveur, lui, a traversé et réussi les deux types écrits, dans des mondes d'essai (section 9, « Prouver une salle »).
+- Aucun joueur n'a essayé une salle typée : confort, difficulté, durées, lisibilité. Le solveur, lui, a traversé les types écrits dans des mondes d'essai (section 9, « Prouver une salle ») ; les preuves des types Parcours n'ont pas été rejouées depuis leur dernière fusion.
 - Le nombre de mécaniques compatibles par type (3, 2, 1) est une hypothèse ; la faisabilité des règles sur un vrai plan de 430 salles aussi : aucun placement n'a été lancé, les distances viennent d'un petit graphe de 59 salles.
 - L'ordre imposé (« L'ordre des cloches ») vient d'un assemblage de circuits lu dans le code, jamais monté.
 - Les 94 nouvelles variantes ont été relues une fois par deux contradicteurs (la joueuse, le moteur) ; 25 ont été refusées et réécrites, puis relues par deux autres : 13 ont encore changé de texte, puis ont été relus une fois par un contrôleur, qui n'a rien joué ; il a fait retoucher quelques mots de deux d'entre eux, « Le duel sur la pointe des pieds » et « Où l'eau s'arrête ». Les portées citées (saut lancé, ricochet, fil attrapé en vol) sont à mesurer.
@@ -1162,6 +1164,19 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 `TMPDIR=$S SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy $S/essai/bin/cosmic_tests "outremonde|formes"` (`arbre` copie aussi
 `cosmic_tests` ; `TMPDIR` : deux suites lancées ensemble effaceraient sinon le même dossier d'utilisateur).
 
+**Juger sa salle dans un monde agrandi.** Dans l'arbre d'essai, agrandir `GRID` (à l'est ou au sud seulement, tant que le repère
+du Seuil n'est pas livré : au nord ou à l'ouest, le camp et les sacs des sauvegardes glisseraient), relancer le générateur de
+l'arbre, puis `cosmic_tests "outremonde: |formes|vif "` depuis `<arbre>/bin`. La référence, mesurée avec une case ajoutée et
+des haltes seules : tout est vert sauf `outremonde_kept.txt lists exactly…` (les noms ne sont figés qu'à la livraison). Avec
+un filtre plus large (`outremonde|formes|vif |pause m`), cinq autres tests sont rouges dans un arbre même avec le monde livré,
+parce qu'ils lisent des fichiers que l'arbre n'a pas : `antichambre: its film` et quatre `pause menu …`. Tout autre rouge
+vient de la salle ajoutée. « vif 3 » imprime les nombres d'un monde pas encore livré au lieu de les exiger. Le contrôle
+d'accès des tests connaît les porteurs d'après leurs données (`withCarriers`, `tests/test_outremonde.cpp`) : tyrolienne et
+bulle à sens unique, du départ à l'arrivée ; trajet droit ou en orbite d'une plateforme mobile ; plateforme au rythme ;
+aiguille d'horloge ; balancier ; tir d'un canon jusqu'à la première roche. Il ne connaît pas encore `path` et `loop` des
+plateformes, la gravité, les petites planètes, les courants ni les marées : un trésor gardé atteint seulement par eux reste
+« hors d'atteinte ». Un magma qui ne monte pas est refusé par « vif 19 ».
+
 ### Les pièges
 
 1. `L.oneway(x0, x1, y)` mais `L.moving(x, y, largeur, …)`, `L.crumble(x, y, largeur)` ; `L.liquid(x0, x1, y0, y1)`.
@@ -1232,6 +1247,19 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
     `collected` : un butin qui déclenche quelque chose est d'une seule pièce.
 32. Un événement retardé ne s'annule pas : une grille qui tombe « huit secondes après » retomberait sur une salle déjà
     gagnée. La faire passer par un circuit relais (`need=1`, allumé au début, éteint par le retard, rallumé par la victoire).
+
+33. **Ce qui vainc une créature sans la lame** : le magma (`damage_zone` de style `magma`, `coulee` ou `rising` : 1 dégât
+    par `interval`, sauf dormeuses et gardiens) et les liquides mortels (`liquid` acide ou lave : la marcheuse meurt d'un
+    coup, pas la volante). **Ni les pics, ni les ronces, ni les lasers, ni les bombes posées** ne blessent une créature :
+    un piège à créatures bâti sur des pics ne se gagne jamais.
+34. Un `liquid` acide ou lave **tue Nova d'un coup** (retour à la balise) : la salle est `mortelle`, ce que la règle 9
+    interdit à la première variante d'un type. Le vif ne s'en mêle pas (« vif 18 »).
+35. Le test « vif 19 » refuse aujourd'hui tout `damage_zone` de style `magma` ou `coulee` dans le monde (une mare de magma
+    ressemble à de la lave, que l'armure ignore ; or le magma prendrait une plaque) : seul `rising` passe. La salle-piège
+    (variantes 1, 2, 3, 5) et l'arène qui se transforme (variante 3) en posent : elles restent hors du tirage tant que la
+    règle du vif n'est pas tranchée (piste : l'armure ignore le magma, qui prend un cœur et jamais une plaque).
+36. Un liquide ne s'allume ni ne se retire ; seule une `tide` le fait monter et redescendre. Un magma `rising` monte pour
+    de bon : s'en servir comme d'une mare immobile contournerait la règle du vif.
 
 ### Ce que les énigmes ont appris
 

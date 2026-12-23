@@ -1,4 +1,21 @@
 {
+  "2.197.0": [
+    "L'Outremonde : une base au Seuil. Un terrain où poser des meubles, des coffres pour ranger ses objets, une fontaine qui rend tous les cœurs et un lit où revenir.",
+    "La Brocante, au Seuil, vend les meubles et les coffres de la base.",
+    "L'Aïeule-Racine vaincue donne sa statue, son trophée pour la vitrine et un plan qui agrandit le terrain — aussi à qui l'a vaincue avant cette version.",
+    "L'Outremonde : le bestiaire de la Forge noyée — huit créatures inédites (Lingotin, Tenaillon, Creusard, Gueusard, Roulebande, Coulaile, Croquepalan, Lingotière), chacune avec son attaque et ses animations, et cinq tirs inédits",
+    "Outremonde : le gardien de la Forge noyée, Le Fondeur — trois phases, sept attaques, jamais un giga-boss",
+    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Forge noyée » ; la région de la Forge noyée elle-même s'ouvrira dans une prochaine version",
+    "Outremonde : les icônes des rôles des compagnons sont animées.",
+    "Outremonde : avec un sac déjà au maximum, Ondine le dit — sur son badge, à son arrivée et dans la pause — au lieu d'annoncer 6 cases.",
+    "Outremonde : l'avis « sa touche est celle de la roue des formes » ne parle plus que d'un pouvoir déjà trouvé, et de l'appareil en main (clavier ou manette)",
+    "Roue des formes : après une direction au clavier ou à la manette, le pointeur de la souris resté sur un disque ne reprend la main que s'il bouge de nouveau",
+    "Roue des formes : son titre reste lisible dans une petite fenêtre (960×540)",
+    "Bestiaire de l'Outremonde : après un détour de la souris par un bouton ou un onglet, les touches reviennent sur la créature décrite",
+    "Éditeur de niveaux : la barre d'état rappelle comment tester d'ici ou annuler tant que Nova est à placer.",
+    "Éditeur de niveaux : un niveau nommé « Con », « Nul » ou d'un autre nom réservé par Windows reçoit un identifiant libre.",
+    "Messages en jeu : un message plus large que l'écran est rapetissé, puis mis sur plusieurs lignes, au lieu de dépasser des bords."
+  ],
   "2.196.0": [
     "Outremonde : une forme gagnée est toujours annoncée, même si Nova tombe pendant « VAINCU » ou si le jeu est quitté avant — la visite suivante l'annonce.",
     "Outremonde : la pastille « Forme » ne saute plus quand la flèche d'un ennemi passe près d'elle.",

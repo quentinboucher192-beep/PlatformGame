@@ -18,6 +18,7 @@
 #include "ui/screens/CreatureArt.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/OutremondeOutils.h"
+#include "ui/screens/OutremondeBase.h"
 #include "ui/screens/PauseMenu.h"
 #include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
@@ -57,6 +58,16 @@ void dessinerCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const R
 }
 
 }  // namespace
+
+void outremondeCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const Rect& r, bool choisi, bool tenu, bool rapide, float time) {
+    dessinerCase(ui, cat, pile, r, choisi, tenu, rapide, time);
+}
+void outremondeLigne(UIContext& ui, const std::string& t, Vec2 pos, float size, float room, Color c, FontFace face, Align a) {
+    ligne(ui, t, pos, size, room, c, face, a);
+}
+bool outremondeBouton(UIContext& ui, const std::string& id, const Rect& r, const std::string& text, bool enabled, float size) {
+    return bouton(ui, id, r, text, enabled, size);
+}
 
 // ---------------------------------------------------------------------------------------------- the bag, in the pause
 
@@ -481,9 +492,11 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
                 if (ui.mouseOver(caseRect(r, c))) {
                     v.choisi = r.first + c;
                     v.col = c;
-                    v.arrive = false;  // the mouse chose: the keys go on from where they are
                 }
     }
+    // The mouse on a card: the keys go on from its row. The mouse gone to a tab or an action (the focus with it): the
+    // keys, back to the grid, land again on the row of the creature described.
+    if (ui.usingPointer()) v.arrive = !ui.focused("best" + std::to_string(rangeeDe(v.choisi)));
     for (const Rangee& r : rangees) {
         const Rect rowRect{vueG.x, top + r.y, gw, r.h};
         if (!rowRect.intersects(vueG)) continue;  // out of view: nothing drawn, its sheet not loaded
@@ -664,7 +677,14 @@ public:
         y += noticeH;
         const float bw = std::min(x1 - x0, ui.s(260));
         const bool shut = bouton(ui, "close", {x1 - bw, y, bw, btnH}, "Fermer", true, bfs) && t_ > 0.15f;
+        // Étape 4: what the Brocante buys (ui/screens/OutremondeBase.cpp), when the bag holds some of it.
+        const float sw = std::min(bw, x1 - bw - ui.s(10) - x0);
+        const bool sell = outremondeVenteOuverte(game_, boutique_) && sw > ui.s(80) && bouton(ui, "sell", {x1 - bw - ui.s(10) - sw, y, sw, btnH}, "Vendre", true, bfs) && t_ > 0.15f;
         ui.popId();
+        if (sell && !g_.app.stackChangePending()) {
+            g_.uiSound("ui_confirm", 0.6f);
+            g_.app.pushScene(makeOutremondeVente(g_, game_));
+        }
         if (shut || (t_ > 0.15f && ui.backPressed())) {
             g_.uiSound("ui_back", 0.6f);
             close();
