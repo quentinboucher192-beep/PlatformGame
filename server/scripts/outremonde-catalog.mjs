@@ -8,7 +8,8 @@
 // one region, loaded when needed (web.ts wikiOutremonde).
 import fs from "node:fs";
 import path from "node:path";
-import { HIDDEN_TYPES, SHOWN_TYPES } from "./outremonde-types.mjs";
+import { createHash } from "node:crypto";
+import { GATE_PICTURES, HIDDEN_TYPES, SHOWN_TYPES } from "./outremonde-types.mjs";
 
 /** Shown as a count under the editor's own name of the type (objectTypes.json). */
 
@@ -87,7 +88,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
             id: r.id, name, name_en, region: r.region, kind: r.kind, rect: r.rect, col, row,
             access: r.acces ?? null, // the form it takes to get in
             reward: r.forme ?? null, // the form its guardian gives
-            creatures: [], chests: [], items: [], shops: [], beacon: null, tablets: [], gates: [], passages: [],
+            creatures: [], chests: [], items: [], shops: [], beacon: null, tablets: [], gates: [], passages: [], secret_walls: [],
             shards: 0, hearts: 0, orbs: 0, guardian: null, arena: false, base: false, secret: null, signs: [], mechanics: [],
         });
     }
@@ -103,6 +104,10 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         return best ? rooms.get(best.id) : null;
     };
     const overlaps = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+    /** The rooms a wall stands between: those it touches on its two faces (a standing wall: its sides; a lying one: above and under). */
+    const between = ([x, y, w, h]) => world.rooms.filter((r) => overlaps(r.rect, w > h ? [x, y - 1, w, h + 2] : [x - 1, y, w + 2, h])).map((r) => r.id);
+    /** … told on the map's thing when they are several: each of these rooms offers to show it. */
+    const shared = (ids) => (new Set(ids).size > 1 ? { rooms: [...new Set(ids)] } : {});
 
     // ------------------------------------------------------------ creatures (data/enemies, « outremonde »)
     const creatures = new Map();
@@ -182,7 +187,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         return best;
     };
     const maps = new Map(world.regions.map((g) => [g.id, { id: g.id, materials: [], solids: [], styles: [], plats: [], sprites: [], decor: [], lights: [], things: [] }]));
-    const art = { materials: new Set(), platforms: new Set(), decor: new Set(), creatures: new Set(), chests: new Set(), shops: new Set(), powers: new Set(), objects: new Set() };
+    const art = { materials: new Set(), platforms: new Set(), decor: new Set(), creatures: new Set(), chests: new Set(), shops: new Set(), powers: new Set(), objects: new Set(), gates: new Set() };
     const mapTypes = new Set();
     const slot = (list, v) => (list.includes(v) ? list.indexOf(v) : list.push(v) - 1);
     const ints = (rect) => rect.map((v) => Math.round(v));
@@ -195,7 +200,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         om_marchand: (p) => ({ id: p.boutique }),
         checkpoint: (p) => ({ text: p.label ?? "Balise", text_en: en(p.label ?? "Balise") }),
         power_unlock: (p) => ({ id: p.power, text: p.message ?? "", text_en: en(p.message ?? "") }),
-        power_gate: (p) => ({ id: p.power }),
+        power_gate: (p, o) => ({ id: p.power, ...shared(between(o.rect)) }),
         heart_container: (p) => ({ n: p.hearts ?? 1 }),
         health_orb: (p) => ({ n: p.amount ?? 1 }),
         shard: (p) => ({ n: p.value ?? 0 }),
@@ -215,13 +220,17 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
             const m = p.material ?? "ruin_stone";
             art.materials.add(m);
             map.solids.push([...ints(o.rect), slot(map.materials, m), p.decorTop === false ? 0 : 1]);
+            // A secret wall (« Mur secret (traversable) » of the editor): drawn as rock by the game, walked through.
+            if (p.secret && p.collision === false) map.things.push({ t: "faux_mur", r: ints(o.rect), room: roomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2)?.id ?? null, ...shared(between(o.rect)) });
         } else if (o.type === "oneway") {
             const st = p.style ?? "ruin_bridge";
             art.platforms.add(st);
             map.plats.push([...ints(o.rect), slot(map.styles, st)]);
         } else if (o.type === "decor") {
-            art.decor.add(p.sprite);
-            map.decor.push([...ints(o.rect), slot(map.sprites, p.sprite), Math.round((p.alpha ?? 1) * 100), o.flipX ? 1 : 0, o.layer === "fg_decor" ? 1 : 0]);
+            // A tinted piece has a picture of its own, its tint baked in: « sprite@rrggbb ».
+            const sprite = p.sprite + (/^#(?!ffffff)[0-9a-f]{6}$/i.test(p.tint ?? "") ? "@" + p.tint.slice(1).toLowerCase() : "");
+            art.decor.add(sprite);
+            map.decor.push([...ints(o.rect), slot(map.sprites, sprite), Math.round((p.alpha ?? 1) * 100), o.flipX ? 1 : 0, o.layer === "fg_decor" ? 1 : 0]);
         } else if (o.type === "light") map.lights.push([Math.round(o.rect[0] + o.rect[2] / 2), Math.round(o.rect[1] + o.rect[3] / 2), p.radius ?? 100, p.color ?? "#ffffff"]);
         else if (THING[o.type]) {
             const room = roomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2);
@@ -235,13 +244,14 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
             if (o.type === "om_objet") art.objects.add(p.objet);
             if (o.type === "om_marchand") art.shops.add(p.boutique);
             if (o.type === "power_unlock") art.powers.add(p.power);
+            if (o.type === "power_gate" && GATE_PICTURES.includes(p.power)) art.gates.add(p.power);
         }
     };
     // A narrow passage (a cage, a crack, a pipe, a wire): where it lies, the form that takes it, its mouth.
     for (const p of world.passages) {
         const map = maps.get(regionAt(p.rect));
-        const to = roomAt(p.rect[0] + p.rect[2] / 2, p.rect[1] + p.rect[3] / 2);
-        map?.things.push({ t: "passage", r: ints(p.rect), room: to?.id ?? null, kind: p.kind, form: p.forme, mouth: ints(p.mouth), dir: p.dir });
+        const to = roomAt(p.rect[0] + p.rect[2] / 2, p.rect[1] + p.rect[3] / 2), from = roomAt(p.mouth[0], p.mouth[1] - 1);
+        map?.things.push({ t: "passage", r: ints(p.rect), room: to?.id ?? null, ...shared([to, from].filter(Boolean).map((r) => r.id)), kind: p.kind, form: p.forme, mouth: ints(p.mouth), dir: p.dir });
     }
 
     // ------------------------------------------------------------ what each room holds
@@ -255,6 +265,10 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
     };
     for (const o of world.objects) {
         mapObject(o);
+        if (o.type === "solid" && o.props?.secret && o.props.collision === false) {
+            const ids = between(o.rect);
+            for (const id of ids) rooms.get(id).secret_walls.push(...ids.filter((x) => x !== id));
+        }
         if (HIDDEN_TYPES.includes(o.type)) continue;
         if (!SHOWN_TYPES.includes(o.type)) {
             unknownTypes.add(o.type);
@@ -297,9 +311,9 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         } else if (o.type === "power_gate") {
             // A wall stands between two rooms: it is told in each room it touches.
             const pw = powerOf(p.power);
-            for (const r of world.rooms.filter((r) => overlaps(r.rect, [o.rect[0] - 1, o.rect[1], o.rect[2] + 2, o.rect[3]]))) {
-                bump(rooms.get(r.id).gates, "power", p.power);
-                if (pw && !pw.gates.includes(r.id)) pw.gates.push(r.id);
+            for (const id of between(o.rect)) {
+                bump(rooms.get(id).gates, "power", p.power);
+                if (pw && !pw.gates.includes(id)) pw.gates.push(id);
             }
         } else if (o.type === "heart_container") {
             // A crystal heart IS a heart receptacle lying in the room: the object's « where » says so.
@@ -395,7 +409,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         types: Object.fromEntries([...new Set([...SHOWN_TYPES, ...mapTypes])].filter((id) => typeName.has(id)).map((id) => [id, { name: typeName.get(id), name_en: en(typeName.get(id)) }])),
         // The pictures the map needs (tools/site/outremonde_art.py cuts them from the game's sheets).
         art: {
-            ...Object.fromEntries(Object.entries(art).map(([k, v]) => [k, [...v].sort()])), decor: { [world.planet]: [...art.decor].sort() },
+            ...Object.fromEntries(Object.entries(art).map(([k, v]) => [k, [...v].sort()])),
             // … and those of the pages (« fiches »): every creature, every object in the game, every power, the forms one can play.
             fiches: { creatures: [...creatures.keys()].sort(), objects: [...objects.keys()].sort(), powers: Object.fromEntries([...powers.values()].map((p) => [p.id, p.icon])), forms: (registre.formes ?? []).filter((f) => f.ready).map((f) => f.id), shops: [...shops.keys()].sort() },
         },
@@ -409,5 +423,9 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
     };
     const perRegion = {};
     for (const g of world.regions) perRegion[g.id] = { id: g.id, rooms: [...rooms.values()].filter((r) => r.region === g.id) };
+    // One seal on the three answers (the game's version, the world's revision, the print of all the data): the page
+    // loads them at different moments, and must never draw the map of one delivery over the rooms of another.
+    const seal = `${gameVersion}-${world.revision}-${createHash("sha256").update(JSON.stringify([index, perRegion, [...maps.values()]])).digest("hex").slice(0, 12)}`;
+    for (const part of [index, ...Object.values(perRegion), ...maps.values()]) part.seal = seal;
     return { index, regions: perRegion, maps: Object.fromEntries(maps), problems: { unknown_types: [...unknownTypes].sort(), homeless, two_guardians: twoGuardians, forms: formProblems, missing_en: [...missing].sort() } };
 }

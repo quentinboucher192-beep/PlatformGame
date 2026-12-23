@@ -41,6 +41,11 @@ Un passage étroit est dit dans la salle d'où il part (juste au-dessus de sa bo
 gardien est la créature que le monde pose comme telle (`boss`), et une forme n'est « donnée » que par une salle qui
 la nomme **et** contient un gardien, comme le jeu (`FormesMonde.cpp`).
 
+Un **mur secret** (sol `secret: true, collision: false`, « Mur secret (traversable) » de l'éditeur) est dit dans les
+deux salles qu'il sépare (`secret_walls`) : c'est le « Pour y entrer » d'une salle cachée. Une chose posée entre deux
+salles (mur secret, mur de pouvoir, passage vers un recoin) porte sur la carte les deux salles (`rooms`) : chacune offre
+de la montrer.
+
 ### Les types d'objets
 
 `server/scripts/outremonde-types.mjs` range chaque type d'objet du monde dans une des deux listes : `SHOWN_TYPES`
@@ -52,6 +57,15 @@ Un type qui n'est dans aucune arrête la génération et fait échouer un test.
 `server/scripts/site-i18n.mjs` — que Wrangler lance avant **chaque** `wrangler deploy` et `wrangler dev`, et vitest
 avant chaque suite — appelle `outremonde-catalog.mjs` et écrit `server/src/wikiOutremonde.generated.json` (ignoré par
 git). Chaque déploiement porte donc le contenu de la version qu'il livre ; il n'y a rien d'autre à faire.
+
+**Un seul sceau.** L'index, les salles et la carte d'une région portent le même `seal` (version du jeu, révision du
+monde, empreinte de toutes les données). La page les demande à des moments différents : si un sceau diffère, elle
+redemande tout **une seule fois**, en contournant le cache du navigateur, et se refait ; s'il diffère encore, elle le dit
+(`omLoader()` de `outremonde-data.js`).
+
+**Une image manquante arrête la mise en ligne** : `site-i18n.mjs` compare ce que le monde demande (`index.art`) aux deux
+planches du site (`missingPictures()` de `outremonde-types.mjs`) et sort en erreur en nommant chaque image absente.
+Lancer alors `python3 tools/site/outremonde_art.py`, puis de nouveau `site-i18n.mjs`.
 
 Le format du monde est lu par **une** fonction, `readWorld()` : c'est le seul endroit à changer si le monde passe en
 plusieurs fichiers.
@@ -117,17 +131,20 @@ de la base, point d'arrivée — est posée à sa vraie place et se clique : la 
 l'étal du marchand, la fiche de la créature…) et tout ce que contient sa salle. `?salle=<id>` ouvre la carte sur une
 salle ; l'adresse suit la salle choisie, pour la partager. Les images sont celles du jeu, posées comme le jeu les
 pose (décor d'arrière-plan derrière le sol, décor d'avant-plan devant tout, pivot des créatures au sol de leur boîte,
-mur de cristal pavé depuis le haut, pics alternés) ; seuls le panneau, l'objet posé, les passages, la porte ouverte
-(que le jeu ne dessine pas) et le terrain de la base sont des symboles. Une chose cachée à l'arrivée (le cœur que
+mur de cristal pavé depuis le haut, pics alternés ; un décor teinté a sa propre image, teinte cuite : `sprite@rrggbb`) ;
+seuls les passages, les murs secrets, la porte ouverte (que le jeu ne dessine pas), le terrain de la base et un mur de
+pouvoir sans image (`GATE_PICTURES`) sont des symboles : un cadre en pointillés. La légende le dit, ainsi que ce que la
+carte ne montre pas (ciel, pénombre, particules, animations). Une chose cachée à l'arrivée (le cœur que
 garde l'Aïeule-Racine) est dessinée à demi et dite telle.
 
 * **Se promener** : glisser (souris ou doigt), molette ou pincement pour zoomer, boutons + − « Tout voir » ; au
   clavier, les flèches déplacent la vue (Maj : plus loin), `+` `−` `0` zooment, `Entrée` choisit ce qui est sous la
   croix. Les touches du navigateur (Ctrl+F…) ne sont jamais prises. Sous la carte, la liste « Montrer sur la carte »
-  de la salle choisie donne chaque chose au clavier (sauf les éclats et les orbes, comptés dans la salle).
+  de la salle choisie donne chaque chose au clavier (sauf les éclats, les orbes, les pics et les rebonds, comptés dans la
+  salle) ; les homonymes sont numérotés (« Tablette ancienne 2/5 »).
 * **De loin** (échelle < 0,3) la carte est un plan : la roche dans la couleur de sa matière, les branches en traits,
   ce qui compte en points ; **de près**, le monde lui-même. « Mettre en évidence » entoure tous les coffres, balises,
-  marchands, tablettes, gardiens… à n'importe quel zoom ; cinq cases masquent créatures, trésors, éclats, décor, noms.
+  marchands, tablettes, gardiens… à n'importe quel zoom (choisir recoche la case qui les masquait) ; cinq cases masquent créatures, trésors, éclats, décor, noms.
 * **Images** : `server/site/outremonde-art.js` (généré, versionné) porte UNE planche découpée dans celles du jeu par
   `python3 tools/site/outremonde_art.py` — ce dont le monde a besoin est listé par le catalogue (`index.art`). À
   relancer quand le monde reçoit une matière, un décor, une créature, une boutique ou une tablette de plus : le test

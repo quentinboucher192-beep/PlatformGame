@@ -706,6 +706,12 @@
    ]
   },
   {
+   "fr": ", ou ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "- - - verrouillé",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
@@ -4803,6 +4809,12 @@
    "fr": "Ajout le plus récent",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ajoute {0} {0|cœur|cœurs} à ta vie maximale.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -16260,12 +16272,6 @@
    "where": [
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/PlayerProfileScene.cpp"
-   ]
-  },
-  {
-   "fr": "C'est ici que le portail te dépose.",
-   "where": [
-    "server/site/outremonde.js"
    ]
   },
   {
@@ -38588,6 +38594,18 @@
    ]
   },
   {
+   "fr": "Elle est fermée à ton arrivée.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Elle est ouverte à ton arrivée.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "elle frappe là où vous étiez : bougez",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
@@ -38663,6 +38681,12 @@
    "fr": "Elle trace ses malédictions : gardez vos distances !",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Elle va et vient sur {0} tuiles, le long du trait en pointillés.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -52963,6 +52987,12 @@
    ]
   },
   {
+   "fr": "Il sépare ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Il te faut un Collier de rôle : la Brocante en vend.",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
@@ -60893,7 +60923,7 @@
    ]
   },
   {
-   "fr": "La première salle de l'Outremonde : celle où le portail te dépose.",
+   "fr": "La première salle de l'Outremonde : celle où le portail te dépose la première fois.",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -60988,6 +61018,18 @@
    "fr": "la recherche (faisceau)",
    "where": [
     "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "La recherche de ton navigateur (Ctrl+F) ne lit pas la carte. Pour trouver un mot : ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "la recherche du wiki",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -61229,6 +61271,12 @@
    "fr": "La salle de lecture du Bibliothécaire, assez grande pour huit joueurs : le temps s'y fige et repart, ses pages-lames restent suspendues en marches, ses six bras portent chacun sa règle.",
    "where": [
     "data/raids/essais/bibliothecaire/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La salle demandée, « {0} », n'existe pas dans cette version du monde.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -66093,6 +66141,12 @@
    ]
   },
   {
+   "fr": "Le portail te dépose ici la première fois. Ensuite, tu reviens à ta dernière balise, au lit de ta base si tu y dors, ou à ta balise portable si tu en as posé une.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Le Porteur d'aube",
    "where": [
     "data/stories/phenix.json",
@@ -67133,6 +67187,12 @@
    ]
   },
   {
+   "fr": "Le sol, le décor et les choses sont les images du jeu. Les cadres en pointillés, les points et les traits sont des symboles de la carte. Les lumières ne sont qu'esquissées ; le ciel, la pénombre, les particules et les animations du jeu ne sont pas montrés.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Le soleil est au zénith : sa lumière tombe d'aplomb !",
    "where": [
     "data/enemies/phenix.json"
@@ -67285,6 +67345,12 @@
   },
   {
    "fr": "Le terrain de ta base est ici.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Le terrain de ta base. Le cadre montre sa plus grande taille : il commence plus petit et s'agrandit.",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -67725,6 +67791,12 @@
    "fr": "Le vrai maître, hors du temps : le dernier combat, partagé par tous les groupes.",
    "where": [
     "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le wiki vient d'être mis à jour et la page mélange deux versions : recharge-la dans une minute.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -77008,13 +77080,26 @@
   {
    "fr": "Mur secret",
    "where": [
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "server/site/outremonde-data.js"
    ]
   },
   {
    "fr": "Mur secret (traversable)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Mur secret : on le traverse.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Mur secret, qu'on traverse (cadre en pointillés sur la roche)",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -77051,6 +77136,12 @@
   },
   {
    "fr": "Murs de pouvoir",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Murs secrets",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -81877,6 +81968,12 @@
    "fr": "Ombres",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "on le traverse vers ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -99860,6 +99957,12 @@
    ]
   },
   {
+   "fr": "Rend {0} {0|cœur|cœurs}. Si tes cœurs sont pleins, elle reste là pour plus tard.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Rendu",
    "where": [
     "engine/core/Perf.cpp",
@@ -105310,6 +105413,12 @@
    ]
   },
   {
+   "fr": "S'y piquer coûte {0} {0|cœur|cœurs}.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "s'écarte",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -106619,6 +106728,12 @@
    "fr": "saute",
    "where": [
     "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "Saute dessus : il te lance dans les airs.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -122585,6 +122700,12 @@
    ]
   },
   {
+   "fr": "un mur secret, qu'on traverse depuis ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "un même succès ne peut être affiché qu'une fois",
    "where": [
     "server/src/badges.ts"
@@ -123283,6 +123404,12 @@
    "fr": "Un éclat détaché du Noyau stellaire, qui bat comme un cœur.",
    "where": [
     "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Un éclat pour ta bourse : c'est la monnaie des marchands.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
