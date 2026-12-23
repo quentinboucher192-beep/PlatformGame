@@ -5,7 +5,8 @@
 
 import catalog from "./wikiCatalog.generated.json";
 import objectTypes from "./objectTypes.json";
-import { json, type Ctx } from "./http";
+import outremonde from "./wikiOutremonde.generated.json";
+import { Errors, json, type Ctx } from "./http";
 
 type LevelStats = { level_id: string; players: number; best_ms: number; best_by: string; average_ms: number };
 
@@ -61,4 +62,19 @@ export async function wiki(ctx: Ctx): Promise<Response> {
         },
         { headers: { "cache-control": "public, max-age=300" } },
     );
+}
+
+// The wiki of L'Outremonde (docs/online/WIKI_OUTREMONDE.md), public: everything the hidden world of this version holds
+// (wikiOutremonde.generated.json, scripts/outremonde-catalog.mjs). The index first — regions, creatures, objects, shops,
+// powers, forms — then the rooms of one region at a time: the world grows, the page loads what it shows.
+const STATIC = { headers: { "cache-control": "public, max-age=300" } };
+
+export async function wikiOutremonde(ctx: Ctx): Promise<Response> {
+    return json(ctx, outremonde.index, STATIC);
+}
+
+export async function wikiOutremondeRegion(ctx: Ctx): Promise<Response> {
+    const id = ctx.params.id ?? "";
+    if (!Object.hasOwn(outremonde.regions, id)) throw Errors.notFound("WIKI_REGION_NOT_FOUND", "Cette région de l'Outremonde n'existe pas.");
+    return json(ctx, (outremonde.regions as Record<string, unknown>)[id], STATIC);
 }

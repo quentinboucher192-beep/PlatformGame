@@ -3,6 +3,18 @@
  "comment": "Textes français affichés par le jeu (généré par tools/i18n/extract.py : ne pas éditer).",
  "strings": [
   {
+   "fr": " : ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": " — le vaincre donne la forme ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "# (aucune couleur visible / no visible colour)",
    "where": [
     "server/src/assetTemplate.ts"
@@ -279,6 +291,12 @@
    "where": [
     "engine/core/ReportExtras.cpp",
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "(sa dernière attaque, à la fin du combat)",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -667,6 +685,12 @@
    "fr": "+{0}/s dans l'eau",
    "where": [
     "ui/screens/MountGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": ", depuis ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -5303,6 +5327,12 @@
    ]
   },
   {
+   "fr": "amenée par ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "ami",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -6115,6 +6145,12 @@
    ]
   },
   {
+   "fr": "Antre du gardien",
+   "where": [
+    "server/site/outremonde-data.js"
+   ]
+  },
+  {
    "fr": "Antre IV",
    "where": [
     "data/levels/glacior_04.json",
@@ -6462,6 +6498,12 @@
    "fr": "APPEL À L'AIDE — votre groupe repart",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Appelle",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -7045,6 +7087,7 @@
   {
    "fr": "Armure",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
@@ -7083,6 +7126,12 @@
    "fr": "Armure portée : {0}.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Armures",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -7467,6 +7516,12 @@
    "fr": "Arsenal complet",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Article",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -8586,6 +8641,7 @@
    "where": [
     "engine/input/InputTypes.cpp",
     "game/enemies/EnemyDefinition.h",
+    "server/site/outremonde.js",
     "ui/screens/CreatureArt.cpp",
     "ui/screens/StatisticsScene.cpp",
     "ui/studio/StudioDoc.cpp",
@@ -8709,9 +8765,16 @@
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/OutremondeScreens.cpp",
     "ui/widgets/BossSheetWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "attaques",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -13136,7 +13199,8 @@
   {
    "fr": "Balise",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -13186,6 +13250,18 @@
    "fr": "Balise portable posée : ton prochain retour se fera ici, une seule fois.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Balises",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "balises",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -13432,7 +13508,8 @@
   {
    "fr": "Base",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -14901,6 +14978,24 @@
    ]
   },
   {
+   "fr": "Boutique",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Boutiques",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "boutiques",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Bouton de manette : {0}",
    "where": [
     "editors/level_editor/LevelEditorPowerKeys.cpp"
@@ -16309,6 +16404,12 @@
    "fr": "Cage de menhirs",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Cage de pierre",
+   "where": [
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -18432,9 +18533,27 @@
    ]
   },
   {
+   "fr": "Ce qu'elle ouvre dans le monde",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Ce qu'elle permet",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ce qu'il contient retourne dans le dossier au-dessus. Aucun fichier n'est supprimé.",
    "where": [
     "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Ce qu'il fait",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -18496,6 +18615,12 @@
    "fr": "CE QUE C'EST",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Ce que dit le jeu",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -19208,6 +19333,18 @@
    ]
   },
   {
+   "fr": "Ces objets sont prévus, mais le jeu ne les donne nulle part dans cette version.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Ces pages décrivent le jeu en version {0} (monde de l'Outremonde : révision {1}). Elles sont refaites à partir des données du jeu à chaque livraison.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ces parois hérissées de givre n'offrent aucune prise. Sautez trois fois pour atteindre la corniche !",
    "where": [
     "data/levels/glacior_01.json"
@@ -19776,6 +19913,12 @@
    ]
   },
   {
+   "fr": "Cette partie du wiki dévoile tout l'Outremonde : ses salles cachées, le contenu de ses coffres, ses gardiens. Si tu veux le découvrir par toi-même, n'ouvre pas ces pages.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Cette partie en ligne n'a pas été jouée par cette équipe.",
    "where": [
     "server/src/coopRace.ts",
@@ -19870,6 +20013,12 @@
    "fr": "Cette récompense est déjà dans la liste : changez plutôt sa condition.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Cette région de l'Outremonde n'existe pas.",
+   "where": [
+    "server/src/wiki.ts"
    ]
   },
   {
@@ -23816,7 +23965,8 @@
    "fr": "Coffre en bois",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -23829,7 +23979,8 @@
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -23842,7 +23993,8 @@
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -23873,7 +24025,14 @@
   {
    "fr": "Coffres",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "coffres",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -25006,6 +25165,7 @@
    "fr": "Compagnon",
    "where": [
     "data/achievements/achievements.json",
+    "server/site/outremonde.js",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OutremondeCompagnons.cpp"
    ]
@@ -25020,7 +25180,8 @@
    "fr": "Compagnons",
    "where": [
     "data/outremonde/objets.json",
-    "game/content/AssetCatalog.cpp"
+    "game/content/AssetCatalog.cpp",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -29511,6 +29672,12 @@
    ]
   },
   {
+   "fr": "Créature",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "créature",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
@@ -29530,10 +29697,23 @@
    ]
   },
   {
+   "fr": "Créatures",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "créatures",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
+    "server/site/outremonde.js",
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Créatures placées",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -30828,6 +31008,12 @@
    "fr": "Dans aucun niveau du jeu : pas d'arène",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "dans aucune salle pour l'instant",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -33905,6 +34091,12 @@
    ]
   },
   {
+   "fr": "donné par le gardien vaincu : ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "donné par {0} défi",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -35029,6 +35221,12 @@
    "fr": "dès 100 %",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "dès l'arrivée",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -36531,6 +36729,7 @@
     "game/online/Raids.cpp",
     "game/powers/PowerStats.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/online/ContribBoard.cpp",
     "ui/online/ContribTable.cpp",
     "ui/online/RaidHud.cpp",
@@ -36573,8 +36772,15 @@
    "fr": "Dégâts au contact",
    "where": [
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "dégâts au contact",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -37559,6 +37765,7 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/levels/ObjectTypes.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -39286,6 +39493,12 @@
    "fr": "En réponse à {0} : « {1} »",
    "where": [
     "editors/level_editor/LevelEditorChat.cpp"
+   ]
+  },
+  {
+   "fr": "en service",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -43039,6 +43252,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -44401,6 +44615,7 @@
   {
    "fr": "Fil",
    "where": [
+    "server/site/outremonde-data.js",
     "ui/screens/AdminReports.cpp"
    ]
   },
@@ -44803,6 +45018,12 @@
    "fr": "Fiole de soin : +1 cœur.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Fissure",
+   "where": [
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -45562,6 +45783,18 @@
    ]
   },
   {
+   "fr": "Forme de Nova",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Forme donnée : ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Forme inconnue",
    "where": [
     "ui/screens/OutremondeFormes.cpp"
@@ -45577,6 +45810,18 @@
    "fr": "FORMES DE NOVA",
    "where": [
     "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
+   "fr": "Formes de Nova",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Formes, armures et compagnons",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -46742,6 +46987,7 @@
    "fr": "Gardien",
    "where": [
     "game/outremonde/Compagnons.cpp",
+    "server/site/outremonde.js",
     "ui/screens/CollectionScene.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
@@ -46932,12 +47178,14 @@
    "where": [
     "data/achievements/achievements.json",
     "data/outremonde/objets.json",
+    "server/site/outremonde.js",
     "ui/screens/CollectionScene.cpp"
    ]
   },
   {
    "fr": "gardiens",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -51945,6 +52193,12 @@
    ]
   },
   {
+   "fr": "Il s'enrage après {0} s de combat.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Il savait tous leurs noms. « Tant qu'on se souvient de toi, disait-il, tu n'es jamais tout à fait parti. »",
    "where": [
     "data/stories/liche.json"
@@ -54535,6 +54789,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "jouable",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -58679,6 +58939,12 @@
    ]
   },
   {
+   "fr": "la forme ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "La forêt répond à son appel !",
    "where": [
     "data/enemies/archon_catacombs.json",
@@ -61619,6 +61885,12 @@
    ]
   },
   {
+   "fr": "Le champ de recherche du wiki cherche ici dans tout l'Outremonde : salles, créatures, objets, butins des coffres, boutiques, pouvoirs et formes. « Tout afficher » écrit une région entière dans la page : la recherche de ton navigateur (Ctrl+F) y trouve n'importe quel mot.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Le champignon-mère qui relie toutes les racines de Sylvanox. Elle s'enfonce sous terre et ressurgit là où on ne l'attend pas.",
    "where": [
     "data/enemies/mycelia.json"
@@ -61959,6 +62231,12 @@
    "fr": "Le compagnon qui suit Nova la mange : son rôle monte de niveau.",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Le compagnon qui suit Nova prend un rôle dans l'Outremonde. Chaque friandise stellaire mangée le fait progresser, jusqu'au niveau {0} ({1} friandises en tout).",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -66069,6 +66347,12 @@
    ]
   },
   {
+   "fr": "Le terrain de ta base est ici.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Le test a déjà commencé : rattrapage de la partie ({0} %)",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -67173,6 +67457,12 @@
    "fr": "Les Archives Figées sont réparées : le portail du puits s'ouvre !",
    "where": [
     "data/raids/horloger/archives/branch.json"
+   ]
+  },
+  {
+   "fr": "Les armures se forgent avec des vifs, gagnés en explorant et en battant des créatures : {0} points pour entrer dans une salle nouvelle, {1} pour une espèce battue la première fois ; le premier vif vient à {2} points. La première armure coûte {3} vifs, une autre {4} ; la deuxième plaque {5} vifs, la troisième {6} ; réparer une plaque, {7}.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -68792,6 +69082,12 @@
    ]
   },
   {
+   "fr": "Les pouvoirs que l'Outremonde donne : chacun attend sur une tablette, dans une salle.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Les pouvoirs qui n'utilisent pas la touche de leur emplacement ont un cadre pointillé doré dans le HUD, au choix d'un pouvoir et dans le guide : passifs (aimant, dash aérien) ou utilisés avec un mouvement (planeur, triple saut, frappe au sol, tir chargé, grappin), avec la touche concernée.",
    "where": [
     "data/news/changelog.json"
@@ -69183,6 +69479,12 @@
    "fr": "Les révisions publiées de cette entité.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Les salles n'ont pas de nom dans le jeu : le wiki les nomme d'après leur région et leur place, comptée depuis le Seuil — E ou O et le nombre de salles vers l'est ou l'ouest, puis l'étage en descendant.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -71759,6 +72061,12 @@
    "fr": "Marchand errant, salles cachées",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Marchands",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -75890,6 +76198,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminEnemiesDialogs.cpp"
    ]
   },
@@ -77788,6 +78097,7 @@
     "game/levels/ObjectTypes.cpp",
     "server/site/communaute.js",
     "server/site/keys.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/AdminReports.cpp"
@@ -79484,6 +79794,12 @@
    ]
   },
   {
+   "fr": "nulle part dans le monde pour l'instant",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Numéro de partie invalide (de 0 à {0}).",
    "where": [
     "server/src/backups.ts"
@@ -79907,7 +80223,8 @@
   {
    "fr": "Objet",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -80015,6 +80332,18 @@
    ]
   },
   {
+   "fr": "Objets",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "objets",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Objets basculés (porte, plateforme, laser...)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -80073,6 +80402,12 @@
    "fr": "Objets lâchés",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Objets posés",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -81454,6 +81789,7 @@
    "fr": "oui",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
+    "server/site/outremonde.js",
     "ui/screens/AdminReports.cpp",
     "ui/screens/GameScene.cpp"
    ]
@@ -81515,6 +81851,7 @@
   {
    "fr": "Outremonde",
    "where": [
+    "server/site/communaute.js",
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
     "ui/widgets/FolderList.cpp"
@@ -81886,6 +82223,7 @@
   {
    "fr": "ouverte",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/HorlogerDome.cpp"
    ]
   },
@@ -82295,6 +82633,12 @@
    ]
   },
   {
+   "fr": "Où : ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Où chaque zone se pose dans son image de 32 × 32 : sous les pieds (comme Nova) ou au centre.",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -82362,9 +82706,21 @@
    ]
   },
   {
+   "fr": "Où l'obtenir",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "OÙ LE COMBAT S'ARRÊTE",
    "where": [
     "ui/screens/StatisticsBoss.cpp"
+   ]
+  },
+  {
+   "fr": "Où le trouver",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -82514,6 +82870,12 @@
    "fr": "Pages",
    "where": [
     "ui/screens/PowerGuideScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pages de l'Outremonde",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -82814,6 +83176,12 @@
    "fr": "Par calque",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
+   ]
+  },
+  {
+   "fr": "Par case du sac",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -84197,6 +84565,12 @@
    ]
   },
   {
+   "fr": "pas encore dans le jeu",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Pas encore de candidate · meilleure course vérifiée ici : {0} (le TAS actuel)",
    "where": [
     "ui/screens/AdminTasBest.cpp"
@@ -84331,6 +84705,18 @@
    ]
   },
   {
+   "fr": "Pas encore en jeu",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "pas encore en service",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Pas encore enregistré sur ce PC",
    "where": [
     "ui/studio/Studio.cpp"
@@ -84346,6 +84732,12 @@
    "fr": "Pas encore essayée.",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "pas encore jouable",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -84371,6 +84763,12 @@
    "fr": "Pas encore noté",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "pas encore ouverte : son bestiaire est dans le jeu, ses salles non",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -85347,6 +85745,12 @@
    ]
   },
   {
+   "fr": "Passages étroits",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Passe",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -86197,6 +86601,7 @@
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyDefinition.h",
     "game/enemies/EnemyPackage.cpp",
+    "server/site/outremonde.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/StatisticsBoss.cpp"
@@ -86476,6 +86881,7 @@
    "where": [
     "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
+    "server/site/outremonde.js",
     "ui/screens/AdminReports.cpp",
     "ui/screens/StatisticsBoss.cpp"
    ]
@@ -87184,6 +87590,12 @@
    "fr": "Placée dans l'éditeur du HUD",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Placées",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -89267,10 +89679,17 @@
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/online/EnemyChanges.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
     "ui/screens/MountGuideScene.cpp",
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "points de vie",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -89735,6 +90154,7 @@
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
+    "server/site/outremonde.js",
     "ui/screens/MountGuideScene.cpp"
    ]
   },
@@ -89956,6 +90376,12 @@
    "fr": "Postuler à {0}",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "posé : ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -90231,6 +90657,12 @@
    ]
   },
   {
+   "fr": "Pour y entrer",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "pour {0}",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -90325,6 +90757,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/tas/TasMemoryFile.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
     "ui/screens/NotificationsScene.cpp"
@@ -90511,6 +90944,7 @@
     "saves/HudLayout.cpp",
     "saves/RaidHudLayout.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/ChallengesScene.cpp",
@@ -90962,6 +91396,18 @@
    "fr": "Privé : seuls vos niveaux publiés restent visibles.",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Prix",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Prix en boutique",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -91696,6 +92142,12 @@
    "fr": "Préférences",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation (s)",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -93298,6 +93750,12 @@
    "fr": "Qui est en ligne dans votre clan : dans CLANS › Membres, chaque membre porte la pastille de présence de SOCIAL (en ligne, absent, hors ligne), les membres en ligne passent en tête, et l'en-tête de la liste annonce « X/Y en ligne ».",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Qui la donne",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -95544,7 +96002,8 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp",
-    "server/site/communaute.js"
+    "server/site/communaute.js",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -100207,6 +100666,12 @@
    ]
   },
   {
+   "fr": "Rien dans l'Outremonde ne correspond à « {0} ».",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Rien de choisi : une startpos ou une paire de mesure des listes, ou une nouvelle.",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
@@ -100410,6 +100875,12 @@
    "fr": "Rien à publier",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Rien à ramasser ni à combattre ici.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -102042,6 +102513,24 @@
    ]
   },
   {
+   "fr": "Région",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "région pas encore ouverte",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Régions",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Réglage enregistré : le jeu l'utilise aussi.",
    "where": [
     "server/site/communaute.js"
@@ -103266,6 +103755,7 @@
     "editors/enemy_editor/EnemyEditorParts.cpp",
     "server/site/communaute.js",
     "server/site/journal.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminScene.cpp"
    ]
   },
@@ -103968,6 +104458,19 @@
    ]
   },
   {
+   "fr": "Salle",
+   "where": [
+    "server/site/outremonde-data.js",
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Salle cachée",
+   "where": [
+    "server/site/outremonde-data.js"
+   ]
+  },
+  {
    "fr": "Salle cachée dans les environs",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
@@ -104010,15 +104513,41 @@
    ]
   },
   {
+   "fr": "Salles",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "salles",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "salles : ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
    "fr": "Salles cachées",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "salles cachées",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Salles qui le demandent",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -104202,7 +104731,8 @@
     "data/cosmetics/cosmetics.json",
     "data/levels/glacior_01.json",
     "data/levels/sylvanox_01.json",
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -106423,6 +106953,12 @@
    ]
   },
   {
+   "fr": "Ses limites",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ses lueurs se détachent et tournoient !",
    "where": [
     "data/enemies/kraken.json"
@@ -106895,7 +107431,8 @@
   {
    "fr": "Seuil",
    "where": [
-    "data/levels/aethra_04.json"
+    "data/levels/aethra_04.json",
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -108749,6 +109286,12 @@
    "fr": "sort du secteur inversé",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Sorte",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -116889,6 +117432,12 @@
    ]
   },
   {
+   "fr": "Tout afficher",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Tout annuler",
    "where": [
     "server/site/editor.js"
@@ -117160,6 +117709,12 @@
    "fr": "Toute la fonderie tremble... Le cœur bat encore, là-bas. Allons-y.",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Toute la région, salle par salle, écrite dans la page : cherche un mot avec la recherche de ton navigateur (Ctrl+F).",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -118685,7 +119240,8 @@
   {
    "fr": "Tuyau",
    "where": [
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "server/site/outremonde-data.js"
    ]
   },
   {
@@ -123972,6 +124528,12 @@
    ]
   },
   {
+   "fr": "Vaincue, elle laisse : ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Valable 24 h, une seule fois : jusqu'au {0}.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -125257,6 +125819,7 @@
   {
    "fr": "vide",
    "where": [
+    "server/site/outremonde.js",
     "ui/studio/StudioFrise.cpp"
    ]
   },
@@ -125635,6 +126198,7 @@
     "game/powers/PowerStats.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
@@ -128078,6 +128642,7 @@
   {
    "fr": "Vue d'ensemble",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/AchievementsScene.cpp",
     "ui/screens/StatisticsScene.cpp"
    ]
@@ -129272,6 +129837,12 @@
    "fr": "{0} % de sa vie partagée ôtés · {1}",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "{0} % des points de vie",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -134404,6 +134975,12 @@
    ]
   },
   {
+   "fr": "{0} résultats pour « {1} » dans tout l'Outremonde.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "{0} révision de niveau",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -136134,6 +136711,12 @@
    ]
   },
   {
+   "fr": "{0} éclats",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "{0} élément(s) du cache supprimé(s).",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -137746,6 +138329,12 @@
    ]
   },
   {
+   "fr": "À partir de",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "À partir de la phase 2, {0} pierres ({1} en phase 3) tournent autour de lui à {2} px ; leur sens s'inverse toutes les {3} s. Une pierre blesse ceux qu'elle touche.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -137886,6 +138475,12 @@
    ]
   },
   {
+   "fr": "À sa découverte",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "À sa mort",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -137979,6 +138574,12 @@
    "fr": "À venir",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "À voir",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -139260,6 +139861,12 @@
    ]
   },
   {
+   "fr": "éclats à ramasser",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Éclats, reliques et secrets.",
    "where": [
     "data/achievements/achievements.json"
@@ -140349,6 +140956,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/powers/PowerStats.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde.js",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/PowerGuideScene.cpp"
    ]
@@ -140721,6 +141329,7 @@
   {
    "fr": "État",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/AdminBackups.cpp",
     "ui/screens/AdminReports.cpp",
     "ui/screens/AdminTas.cpp",

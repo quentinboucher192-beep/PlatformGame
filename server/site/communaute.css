@@ -258,3 +258,22 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .wiki-fig b{font-size:22px;color:var(--acc)}
 .wiki-fig span{color:var(--dim);font-size:12px}
 .wiki-boss{margin-left:6px;color:var(--orange);cursor:default}
+/* the wiki of L'Outremonde (outremonde.js) */
+.om-warn{margin:0;padding:10px 14px;border:1px solid var(--orange);border-radius:var(--r);background:var(--panel);overflow-wrap:anywhere}
+.om-nav{display:flex;flex-wrap:wrap;gap:6px}
+.om-nav a.tag{text-decoration:none;color:var(--text);max-width:100%;overflow-wrap:anywhere}
+.om-nav a.tag.on{color:var(--acc)}
+.om-list{margin:0;padding-left:18px}
+.om-table td{min-width:88px;overflow-wrap:break-word}
+.om-table td.n{min-width:0}
+.om-table td:first-child{min-width:150px}
+.om-table td.w{min-width:230px}
+.om-table:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[id^="om-"]{scroll-margin-top:76px}
+.om-stack{display:flex;flex-direction:column;gap:12px}
+.om-stack>p{margin:0}
+.om-facts{display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:6px 14px;margin:0}
+.om-facts dt{color:var(--dim);font-size:12px;overflow-wrap:anywhere}
+.om-facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.om-sel{outline:2px solid var(--acc);outline-offset:-2px}
+@media (max-width:520px){.om-facts{grid-template-columns:1fr}.om-facts dd{margin-bottom:6px}}
