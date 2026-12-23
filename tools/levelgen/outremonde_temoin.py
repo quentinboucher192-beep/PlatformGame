@@ -3,6 +3,7 @@
 fichier outremonde.json, et où cela se trouvait alors.
 
     python3 tools/levelgen/outremonde_temoin.py <version>      (ex. 2.194.0 ; depuis la racine du dépôt)
+    python3 tools/levelgen/outremonde_temoin.py <version> <commit>   (après coup : le monde de ce commit de version)
 
 À lancer UNE fois par livraison, sur le monde livré, AVANT de l'agrandir : écrit tests/data/outremonde_temoin_<version>.json,
 jamais modifié ni refait ensuite (le fichier existe : rien n'est écrit). Le test « outremonde: a save of a version released
@@ -42,6 +43,8 @@ def temoin(monde):
     pieds = lambda o: [o["rect"][0] + o["rect"][2] / 2, o["rect"][1] + o["rect"][3]]
     camp, sac = pieds(balises[-1]), pieds(min(balises, key=lambda o: o["rect"][0]))
     camp[0] += 48  # à trois tuiles de la balise, sur le même sol
+    # Le jeu enregistre ces places dans le repère du monde (fichier + « origine »), et le coin de la carte s'il n'est pas 0, 0.
+    ox, oy = om.get("origine", [0, 0])
     bx, by, bw, bh = (monde["bounds"][k] for k in ("x", "y", "w", "h")) if isinstance(monde["bounds"], dict) else monde["bounds"]
     colonnes, lignes = -(-int(bw) // CELLULE), -(-int(bh) // CELLULE)
     save = {
@@ -53,9 +56,11 @@ def temoin(monde):
         "reussies": sorted(r["id"] for r in om["rooms"] if "reussie" in r),
         "map": {"columns": colonnes, "rows": lignes, "runs": [0, colonnes * lignes]},
         "objets": {"version": 1, "vies": 3, "bourse": 120, "ramasses": 665, "coeurs": 0, "sante": 3, "cases": 8, "sac": [[0, "fiole", 1]],
-                   "chutes": [{"x": sac[0], "y": sac[1], "piles": [["fiole", 2]]}],
-                   "camp": {"x": camp[0], "y": camp[1]}},
+                   "chutes": [{"x": sac[0] + ox, "y": sac[1] + oy, "piles": [["fiole", 2]]}],
+                   "camp": {"x": camp[0] + ox, "y": camp[1] + oy}},
     }
+    if bx + ox or by + oy:
+        save["map"]["origine"] = [int(bx + ox), int(by + oy)]
     return {"save": save,
             "monde": {"seuil": [sx, sy], "bornes": [bx, by, bw, bh],
                       "salles": {i: [x - sx, y - sy, w, h] for i, (x, y, w, h) in sorted(salles.items())},
@@ -68,14 +73,24 @@ def temoin(monde):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     sortie = os.path.join(RACINE, "tests", "data", "outremonde_temoin_%s.json" % sys.argv[1])
     if os.path.exists(sortie):
         sys.exit("%s existe : un témoin ne se refait pas (il dit ce que les joueurs de cette version ont dans leur fichier)." % sortie)
-    with open(os.path.join(RACINE, "data", "outremonde", "outremonde.json"), encoding="utf-8") as f:
-        t = temoin(json.load(f))
+    if len(sys.argv) == 3:  # une version déjà livrée : son monde est dans l'historique
+        import subprocess
+        lu = subprocess.run(["git", "-C", RACINE, "show", sys.argv[2] + ":data/outremonde/outremonde.json"], capture_output=True)
+        if lu.returncode:
+            sys.exit("%s : pas de monde de l'Outremonde dans ce commit. Rien n'est écrit." % sys.argv[2])
+        t = temoin(json.loads(lu.stdout.decode("utf-8")))
+        # Fait après coup : ce que la sauvegarde nomme est sûr ; où se tenaient les choses ne l'est plus (des versions
+        # suivantes ont pu déplacer un gardien, changer les créatures). Le test ne demande alors que les noms et leurs salles.
+        t["histoire"] = sys.argv[2]
+        del t["monde"]["creatures"]
+    else:
+        with open(os.path.join(RACINE, "data", "outremonde", "outremonde.json"), encoding="utf-8") as f:
+            t = temoin(json.load(f))
     with open(sortie, "w", encoding="utf-8") as f:
         json.dump(t, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print("écrit %s : %d salles, %d noms gardés" % (sortie, len(t["monde"]["salles"]), len(t["monde"]["noms"])))
