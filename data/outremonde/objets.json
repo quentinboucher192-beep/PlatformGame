@@ -47,7 +47,7 @@
   {"id": "poche", "name": "Poche de sac", "categorie": "Améliorations", "description": "+6 cases au sac (48 au plus).", "where": "Épicerie", "prix": 500, "pile": 3, "usage": "poche", "pret": true},
   {"id": "batterie", "name": "Batterie de forme", "categorie": "Améliorations", "description": "Les formes durent plus longtemps (rotor de l'hélicoptère, souffle du poisson).", "where": "Forge d'Ardoise, gardiens", "prix": 350, "pile": 1},
   {"id": "plan", "name": "Plan de la base", "categorie": "Améliorations", "description": "Agrandit le terrain de la base ou débloque un meuble.", "where": "Gardiens, boss cachés", "pile": 1, "pret": true},
-  {"id": "friandise", "name": "Friandise stellaire", "categorie": "Compagnons", "description": "Fait gagner de l'expérience au compagnon.", "where": "Épicerie, coffres", "prix": 15, "pile": 50},
+  {"id": "friandise", "name": "Friandise stellaire", "categorie": "Compagnons", "description": "Le compagnon qui suit Nova la mange : son rôle monte de niveau.", "where": "Épicerie, coffres", "prix": 15, "pile": 50, "usage": "friandise", "pret": true},
   {"id": "collier", "name": "Collier de rôle", "categorie": "Compagnons", "description": "Change le rôle d'un compagnon (à la niche de la base).", "where": "Brocante", "prix": 300, "pile": 1},
   {"id": "sifflet", "name": "Sifflet de rappel", "categorie": "Compagnons", "description": "Échange le compagnon actif sans revenir à la base.", "where": "Brocante", "prix": 220, "pile": 1},
   {"id": "bois", "name": "Bois flotté", "categorie": "Matériaux", "description": "Pour fabriquer les meubles et les cordes.", "where": "Racines, Lacs", "pile": 99},

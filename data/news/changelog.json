@@ -5,7 +5,9 @@
     "Outremonde : La Ramure repousse les créatures quand une plaque se brise ; La Rancune marque celle qui a frappé — battue à temps, elle rend la plaque. La lave, les liquides mortels et les chutes ignorent l'armure",
     "L'Outremonde : le bestiaire des Sables creux — huit créatures inédites (Bêchon, Crissel, Portejarre, Enlisard, Sillonnier, Gouttambre, Voilesel, Fumerose), chacune avec son attaque et ses animations, et sept tirs inédits",
     "Outremonde : la gardienne des Sables creux, La Reine des sables — trois phases, huit attaques, jamais un giga-boss",
-    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Sables creux » ; la région des Sables creux elle-même s'ouvrira dans une prochaine version"
+    "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Sables creux » ; la région des Sables creux elle-même s'ouvrira dans une prochaine version",
+    "Outremonde : le compagnon y prend un rôle — Lumi signale les salles cachées et les murs à briser, Mousse rend un cœur, Braise crache des braises, Frimas pare un coup, Ondine prête 6 cases au sac, Pépite attire les éclats, Drakko charge les ennemis, Ombre les attire au loin ; un badge en bas de l'écran dit ce qu'il fait et quand il est prêt",
+    "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort"
   ],
   "2.193.0": [
     "Outremonde : Nova change de forme — battre L'Aïeule-Racine donne Mini, plus de deux fois plus petite : elle se glisse dans les fissures et les tuyaux d'une case et marche sur les fils, mais saute moins haut et perd deux cœurs par coup. Une forme garde les pouvoirs de Nova",

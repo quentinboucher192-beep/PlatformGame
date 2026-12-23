@@ -315,9 +315,20 @@ class Room:
 rooms = {r: Room(r) for r in cells_of}
 
 
+FORM_SHARDS, FORM_PASSAGES = outremonde_formes.livres()
+
+
+def places(R):
+    """The columns [a, b) of a room, from its left edge, that what is delivered stands on: the chests, the keys, the shop, the
+    cages and the mouths of the forms' passages."""
+    x0 = R.x0 - SEUIL[0] * CW
+    return outremonde_om_objets.places(R.id) + [(a - x0, b - x0) for x, y, a, b in FORM_PASSAGES
+                                                if room_of.get((int(x // T) // CW + SEUIL[0], (int(y // T) - 1) // CH + SEUIL[1])) == R.id]
+
+
 def hits(R, x0, x1):
-    """Columns [x0, x1) touch a chest, a key or the shop delivered in this room."""
-    return any(x0 < R.x0 + b and R.x0 + a < x1 for a, b in outremonde_om_objets.places(R.id))
+    """Columns [x0, x1) touch one of these places."""
+    return any(x0 < R.x0 + b and R.x0 + a < x1 for a, b in places(R))
 
 
 # The links: doors in a cell's left wall, holes in a cell's ceiling (hole x shared by both rooms).
@@ -348,7 +359,7 @@ def colonnes(low, born):
     used = [h for h, _ in lo.holes + hi.holes]
     cols = list(range(x0 + 14, x0 + CW - 20))
     xs = [x for x in cols if all(abs(x - u) >= 22 for u in used)] or cols
-    # Added since: beside the chests, the keys and the shop delivered before it, beside all that a type has built.
+    # Added since: beside the places of what was delivered before it, beside all that a type has built.
     for R, way in (lo, "n"), (hi, "s"):
         if age[R.id] < born:
             xs, cols = ([x for x in some if not hits(R, trou(R, x, way)[0], trou(R, x, way)[2])
@@ -494,8 +505,8 @@ def reserve_links(R, late=False):
     with, or (late) of those added since."""
     n, m = R.own
     doors, holes = (R.doors[n:], R.holes[m:]) if late else (R.doors[:n], R.holes[:m])
-    if doors + holes and late:  # laid out again: nothing where the chests, the keys and the shop delivered stand
-        for a, b in outremonde_om_objets.places(R.id):
+    if doors + holes and late:  # laid out again: nothing where what is delivered stands
+        for a, b in places(R):
             R.take(R.x0 + a, R.F - 6, R.x0 + b, R.F)
     for side, sol in doors:
         R.take(*porte(R, side, sol))
@@ -603,7 +614,7 @@ def room_sous_bois(R):
 def room_racines(R):
     """Root masses hanging from the ceiling down to the highest branches, shards under them (a hop from the branch)."""
     made = tiers(R, top_limit=R.F - 16, spacing=4)
-    hung = 0
+    hung, low = 0, R.F - 14  # the feet of the one that flies: under a mass that hangs where it starts
     for x0, x1, y in sorted(made, key=lambda m: (m[2], m[0])):
         w = min(x1 - x0, random.randint(4, 8))
         x = x0 + (x1 - x0 - w) // 2
@@ -614,9 +625,11 @@ def room_racines(R):
                 L.decor(random.choice(["hanging_vine_short", "roots", "hanging_vine_long"]), vx + 1, y - 4, "bg_decor", sway=1.5)
             shards_over(x - 0.5, x + w + 0.5, y - 2.5, 3)
             hung += 1
+            if x - 1 < (R.X0 + R.x1) / 2 < x + w + 1:
+                low = max(low, y - 2)
     for x0, x1, y in made[:2]:
         shards_over(x0, x1, y - 1.5, 2)
-    foe(R, enemy_kind(R.id, flying=True), (R.X0 + R.x1) / 2, R.F - 14, 12)
+    foe(R, enemy_kind(R.id, flying=True), (R.X0 + R.x1) / 2, low, 12)
     spots = floor_spots(R, 10)
     if spots:
         foe(R, enemy_kind(R.id), random.choice(spots) + 5, R.F, 6)
@@ -936,7 +949,8 @@ for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):  # release
             plain_rooms = [a for a in plain_rooms if a not in (room_racines, room_lianes)]
         random.choice(plain_rooms)(R)
     if R.own != (len(R.doors), len(R.holes)) and not R.fiche:
-        owed = sum(t == "shard" and home(i) == rid for i, t in frozen.items()) - sum(o["type"] == "shard" for o in d["objects"][first:])
+        # Those of the forms' cages are laid after (outremonde_formes.lay): not lost, not owed.
+        owed = sum(t == "shard" and i not in FORM_SHARDS and home(i) == rid for i, t in frozen.items()) - sum(o["type"] == "shard" for o in d["objects"][first:])
         rects = [[v / T for v in o["rect"]] for o in d["objects"][first:] if o["type"] not in ("decor", "light", "emitter")]
         clear = [x for x in range(R.X0 + 2, R.x1 - 3, 2) if all(
             x + 2 <= rx or rx + rw <= x or ry + rh <= R.F - 2 or R.F <= ry for rx, ry, rw, rh in rects) and not hits(R, x, x + 2)]

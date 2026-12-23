@@ -1,0 +1,28 @@
+{
+  "texture": "sprites/companions/outremonde_roles.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "pivot": [32, 32],
+  "clips": {
+    "ember": {"row": 0, "count": 6, "fps": 14.0, "loop": true},
+    "ember_burst": {"row": 1, "count": 6, "fps": 16.0, "loop": false},
+    "heal": {"row": 2, "count": 10, "fps": 10.0, "loop": false},
+    "parry": {"row": 3, "count": 8, "fps": 14.0, "loop": false},
+    "guard": {"row": 4, "count": 8, "fps": 8.0, "loop": true},
+    "rush": {"row": 5, "count": 6, "fps": 16.0, "loop": true},
+    "hit": {"row": 6, "count": 6, "fps": 16.0, "loop": false},
+    "decoy": {"row": 7, "count": 8, "fps": 10.0, "loop": true},
+    "signal": {"row": 8, "count": 8, "fps": 10.0, "loop": true},
+    "arrow": {"row": 9, "count": 6, "fps": 9.0, "loop": true},
+    "magnet": {"row": 10, "count": 8, "fps": 10.0, "loop": true},
+    "role_scout": {"row": 11, "count": 1, "start": 0, "fps": 1.0, "loop": true},
+    "role_healer": {"row": 11, "count": 1, "start": 1, "fps": 1.0, "loop": true},
+    "role_striker": {"row": 11, "count": 1, "start": 2, "fps": 1.0, "loop": true},
+    "role_guardian": {"row": 11, "count": 1, "start": 3, "fps": 1.0, "loop": true},
+    "role_carrier": {"row": 11, "count": 1, "start": 4, "fps": 1.0, "loop": true},
+    "role_seeker": {"row": 11, "count": 1, "start": 5, "fps": 1.0, "loop": true},
+    "role_heavy": {"row": 11, "count": 1, "start": 6, "fps": 1.0, "loop": true},
+    "role_lure": {"row": 11, "count": 1, "start": 7, "fps": 1.0, "loop": true},
+    "role_mimic": {"row": 11, "count": 1, "start": 8, "fps": 1.0, "loop": true}
+  }
+}

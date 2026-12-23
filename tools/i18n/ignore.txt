@@ -725,3 +725,13 @@ effet{0}
 armures
 ramure
 rancune
+away
+companion
+embers
+hidden
+lumi
+ready
+role
+screen
+slots
+what

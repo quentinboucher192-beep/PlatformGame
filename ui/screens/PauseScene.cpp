@@ -271,6 +271,7 @@ void PauseScene::drawRunTab() {
         menu_.chips(chips);
     }
     drawRoute();
+    if (game_.inOutremonde()) game_.outremondePause(menu_);  // étape 5: the companion's role
     if (tracked) drawTracked();
 }
 
