@@ -500,3 +500,278 @@ def porte_qui_se_referme(K, R, v):
         K.preuve(R, "course depuis " + p, p, dedans, etapes=[chrono], mode="HUNDRED_PERCENT", marge=0.7,
                  remplace=[(herse, {"props": {"open": True}})])
     K.sans(R, [chrono], tresor + [dedans])
+
+
+# ------------------------------------------------------------------------------------------------------ Le butin piégé
+# Un trésor posé en vue, sans garde ; le prendre déclenche tout. Rien n'est une `combat_zone` : elle partirait dès que Nova
+# y entre. Le trésor envoie lui-même ses événements, et un circuit compte les créatures tombées (une lampe chacune).
+
+BUTIN_PIEGE_OBJETS = [("fiole", 1), ("bombe", 2), ("orbe", 1), ("fiole", 2), ("bombe", 3), ("gfiole", 1)]
+BUTIN_PIEGE_COFFRES = [[["eclat", 30]], [["fiole", 1], ["eclat", 15]], [["bombe", 2], ["eclat", 10]], [["orbe", 1], ["eclat", 15]]]
+
+
+def butin_piege_fiche(K, R, gains, **quoi):
+    """La fiche, avec la première des récompenses que les règles permettent ici ; rend celle qui est retenue."""
+    for gain in random.sample(gains, len(gains)):
+        try:
+            K.fiche(R, recompense=gain, **quoi)
+            return gain
+        except K.Impossible as e:
+            raison = e
+    raise raison
+
+
+def butin_piege_place(K, R, w, h, marge=2):
+    """Une place libre au sol, w tuiles sur h, à `marge` tuiles de tout : sa première colonne, tirée au sort."""
+    xs = [x for x in range(R.X0 + marge, R.x1 - w - marge + 1) if R.free(x - marge, R.F - h, x + w + marge, R.F)]
+    if not xs:
+        raise K.Impossible("pas de place au sol")
+    return random.choice(xs)
+
+
+def butin_piege_tresor(K, x, y, gain):
+    """Le trésor, au milieu de la colonne x, sur du plein dont le dessus est la ligne y (outremonde_om_objets l'exige)."""
+    objet, n = ("clebronze", 1) if gain == "cle" else random.choice(BUTIN_PIEGE_OBJETS)
+    K.L.light(x, y - 1.5, "#ffd98a", 70, 0.1)
+    return K.L.obj("om_objet", [x * T - 8, y * T - 28, 16, 16], props={"objet": objet, "n": n})
+
+
+def butin_piege_troupe(K, R, places, volants=()):
+    """Des créatures endormies (invisibles jusqu'au réveil) : au sol en `places` [(x, y)], en l'air en `volants`."""
+    L = K.L
+    return [L.enemy(K.enemy_kind(R.id), x, y, patrol_tiles=3, dormant=True) for x, y in places] + \
+           [L.enemy(K.enemy_kind(R.id, flying=True), x, y, patrol_tiles=4, dormant=True) for x, y in volants]
+
+
+def butin_piege_eveillee(troupe):
+    """Pour une preuve : la troupe debout dès le départ. Le solveur ne rejoue pas une course où un événement réveille une
+    créature (la course trouvée « ne termine pas la catégorie ») ; éveillée d'avance, elle gêne plus tôt : qui peut le plus."""
+    return [(e, {"props": {"dormant": False}}) for e in troupe]
+
+
+def butin_piege_lampes(K, x, y, troupe, portes):
+    """Le circuit qui rouvre `portes` quand toute la troupe est tombée : une lampe par créature."""
+    L = K.L
+    circuit = L.circuit(x, y, portes, need=len(troupe))
+    for e in troupe:
+        L.event(e, "killed", [{"type": "open", "target": circuit, "params": {"by": e}}])
+    return circuit
+
+
+def butin_piege_arene(K, lampe, x0, y0, x1, y1, portes, troupe):
+    """Pour une preuve : la lampe devient l'arène que le solveur sait combattre (il ne tue rien hors d'une arène)."""
+    return (lampe, {"type": "combat_zone", "layer": "gameplay", "rect": [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T],
+                    "props": {"doors": ",".join(portes), "waves": ",".join(troupe), "lockCamera": False}})
+
+
+@type_de_salle(depuis=(1, 1, 1, 1, 1), tension=3, combat=True)
+def butin_piege(K, R, v):
+    """Prendre le trésor déclenche le piège : on choisit l'instant, donc on regarde la salle avant."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    (butin_piege_fuite, butin_piege_fosse, butin_piege_gardien, butin_piege_barreaux, butin_piege_cages)[v - 1](K, R)
+    K.tiers(R, top_limit=R.F - 14)
+
+
+def butin_piege_fuite(K, R):
+    """1. La fuite : une chambre à deux grilles, le trésor sur un autel suspendu. Les deux tombent quand on le prend, sauf
+    une qui attend huit secondes : filer, ou rester se battre (la troupe tombée, tout se rouvre)."""
+    L, F, w, h = K.L, R.F, 20, 8
+    x0 = butin_piege_place(K, R, w + 2, h + 4)
+    x1, cx = x0 + w + 2, x0 + 1 + w / 2
+    gain = butin_piege_fiche(K, R, ["objet", "cle"], ferme=True)
+    R.take(x0 - 2, F - h - 4, x1 + 2, F)
+    K.calme(R, x0 - 1, F - h - 4, x1 + 1, F)
+    L.solid(x0, F - h - 1, x1, F - h, K.ROCK)
+    for x in (x0, x1 - 1):
+        L.solid(x, F - h, x + 1, F - 4, K.ROCK)
+    grilles = [L.door(x0, F - 4, 4, open_=True), L.door(x1 - 1, F - 4, 4, open_=True)]
+    L.solid(cx - 2, F - 5, cx + 2, F - 4, K.ROCK)  # l'autel : on y monte d'un double saut, les marcheurs passent dessous
+    butin = butin_piege_tresor(K, cx, F - 5, gain)
+    lampe = L.light(cx, F - h + 1, "#ff8fb1", 80, 0.15)
+    profond = K.depth[R.id] > 7
+    sol = random.sample([(x0 + 4, F), (x1 - 4, F), (x0 + 7, F), (x1 - 7, F)], 3 if profond else 2)
+    tard = random.randrange(2)  # la grille qui attend
+    # La volante s'éveille sous le toit, du côté de la grille pressée : à l'opposé de la fuite, jamais sur le trésor.
+    volante = [(x1 - 3.5 if tard == 0 else x0 + 3.5, F - h + 2)] if profond or random.random() < 0.5 else []
+    troupe = butin_piege_troupe(K, R, sol, volante)
+    circuit = butin_piege_lampes(K, cx, F - h - 2.5, troupe, grilles)
+    L.event(butin, "collected", [
+        {"type": "close", "target": grilles[1 - tard]}, {"type": "spawn", "target": ",".join(troupe)},
+        {"type": "hint", "params": {"text": ("La grille de gauche reste ouverte huit secondes : file, ou bats-toi.",
+                                             "La grille de droite reste ouverte huit secondes : file, ou bats-toi.")[tard], "duration": 5.0}}])
+    L.event(butin, "collected", [{"type": "close", "target": grilles[tard]}], delay=8.0)
+    K.reussie(R, butin, "collected", retirer=[*grilles, circuit, *troupe])
+    dehors = (x0 - 1.5, F) if tard == 0 else (x1 + 1.5, F)  # dans la marge gardée libre autour de la chambre
+    P = list(K.passages(R))
+    fermees = [(g, {"props": {"open": False}}) for g in grilles]
+    for i, p in enumerate(P):
+        K.preuve(R, "le butin depuis " + p, p, butin)
+        if len(P) > 1:
+            K.preuve(R, "grilles tombées, par-dessus la chambre, de %s à %s" % (p, P[(i + 1) % len(P)]), p, P[(i + 1) % len(P)], remplace=fermees)
+    # La fuite part du fond de la chambre, côté grille pressée : venue d'un passage, la course toucherait l'arrivée à l'aller.
+    K.preuve(R, "prendre le butin et filer avant la grille", (x1 - 2.5, F) if tard == 0 else (x0 + 2.5, F), dehors,
+             etapes=[butin], mode="HUNDRED_PERCENT", remplace=butin_piege_eveillee(troupe))
+    K.preuve(R, "rester et vaincre la troupe", (cx, F - 5), P[0], mode="NO_DEATH",
+             remplace=[butin_piege_arene(K, lampe, x0 + 1, F - h, x1 - 1, F, grilles, troupe)])
+
+
+def butin_piege_fosse(K, R):
+    """2. Le sol cède : une galerie basse, le trésor au fond. Le prendre fait tomber le plancher : la fosse dessous est
+    habitée, et l'on remonte par l'entrée."""
+    L, F = K.L, R.F
+    trou = 13 if K.zone(R.id) is None else 16  # plus large qu'un saut (10 tuiles), et qu'un saut suivi du Dash (14,3)
+    w, haut = 4 + trou + 2, F - 8              # l'île du trésor, le plancher, le seuil ; la ligne où l'on marche
+    xd, a, b, s = K.alcove(R, w=w, h=11, devant=4)
+    gain = butin_piege_fiche(K, R, ["objet", "cle"])
+
+    def m(u0, u1):  # de u0 à u1 tuiles depuis le mur du fond
+        return (a + u0, a + u1) if s > 0 else (b - u1, b - u0)
+    for u0, u1 in ((0, 4), (4 + trou, w + 1)):  # l'île et le seuil : deux piliers pleins
+        L.solid(m(u0, u1)[0], haut, m(u0, u1)[1], F, K.ROCK)
+    dalles, u = [], 4
+    while u < 4 + trou:
+        l = 4 if (4 + trou - u) % 3 else 3
+        dalles.append(L.crumble(m(u, u + l)[0], haut, l, respawn=0.0))
+        K.objet(dalles[-1])["props"]["onEvent"] = True  # elles ne cèdent qu'au trésor, et restent tombées
+        u += l
+    butin = butin_piege_tresor(K, sum(m(0, 4)) / 2, haut, gain)
+    L.oneway(*m(trou + 1, 4 + trou), F - 6, K.BRANCH)  # pour remonter, du côté du seuil
+    L.oneway(*m(trou - 3, trou + 1), F - 3, K.BRANCH)
+    L.oneway(*((xd + 1, xd + 4) if s > 0 else (xd - 3, xd)), F - 4, K.BRANCH)  # dehors : la marche vers le seuil
+    milieu = lambda t: m(4, 4 + trou)[0] + trou * t
+    troupe = butin_piege_troupe(K, R, [(milieu(0.3), F), (milieu(0.7), F)], [(milieu(0.5), F - 3)] if K.depth[R.id] > 7 else [])
+    L.event(butin, "collected", [{"type": "break", "target": ",".join(dalles)}, {"type": "spawn", "target": ",".join(troupe)},
+                                 {"type": "hint", "params": {"text": "Le sol cède ! La fosse est habitée : remonte par l'entrée.", "duration": 4.0}}])
+    K.reussie(R, butin, "collected", retirer=troupe)
+    P = list(K.passages(R))
+    for p in P:
+        K.preuve(R, "le butin depuis " + p, p, butin)
+    K.preuve(R, "plancher tombé, remonter de la fosse", (sum(m(0, 4)) / 2, haut), P[0], mode="NO_DEATH",
+             remplace=[(d, {"type": "decor"}) for d in dalles] + [(e, {"props": {"dormant": False}}) for e in troupe])
+
+
+def butin_piege_gardien(K, R):
+    """3. Le gardien du coffre : une niche à une seule grille, le coffre au fond, sa clé sur le toit. L'ouvrir réveille son
+    gardien et ferme la grille ; le panneau le dit, on choisit son moment."""
+    L, F, w, h = K.L, R.F, 18, 8
+    xd, a, b, s = K.alcove(R, w=w, h=h, devant=4)
+    K.fiche(R, recompense="coffre", ferme=True)
+
+    def m(u):  # la colonne à u tuiles du mur du fond
+        return a + u if s > 0 else b - u
+    L.solid(xd, F - h, xd + 1, F - 4, K.ROCK)
+    grille = L.door(xd, F - 4, 4, open_=True)
+    L.solid(min(m(0), m(3)), F - 1, max(m(0), m(3)), F, K.ROCK)  # l'estrade du coffre
+    coffre = L.obj("om_coffre", [m(1.5) * T - 16, (F - 1) * T - 32, 32, 32], props={"sorte": "bois", "butin": random.choice(BUTIN_PIEGE_COFFRES)})
+    lampe = L.light(m(1.5), F - 4, "#ffd98a", 80, 0.1)
+    L.light(m(w / 2), F - h - 3, "#ffd98a", 60, 0.1)
+    cle = L.obj("om_objet", [m(w / 2) * T - 8, (F - h - 1) * T - 28, 16, 16], props={"objet": "clebronze", "n": 1})  # sur le toit
+    xs = xd + 2.5 * s
+    L.sign(xs, F, "Ce coffre a un gardien : l'ouvrir le réveille, et la grille tombe. Choisis ton moment.")
+    K.calme(R, xs - 2, F - 4, xs + 2, F)
+    troupe = [L.enemy("souchard", m(9), F, patrol_tiles=3, dormant=True)]
+    if K.depth[R.id] > 7:
+        troupe.append(L.enemy(random.choice(("akene", "marcotte")), m(14), F, patrol_tiles=2, dormant=True))
+    circuit = butin_piege_lampes(K, m(w / 2), F - h, troupe, [grille])
+    L.event(coffre, "collected", [{"type": "close", "target": grille}, {"type": "spawn", "target": ",".join(troupe)},
+                                  {"type": "hint", "params": {"text": "Le gardien du coffre se réveille !", "duration": 3.5}}])
+    K.reussie(R, coffre, "collected", retirer=[grille, circuit, *troupe])
+    P = list(K.passages(R))
+    for p in P:
+        K.preuve(R, "la clé du toit depuis " + p, p, cle)
+        K.preuve(R, "le coffre depuis " + p, p, coffre)
+    K.preuve(R, "le coffre ouvert, vaincre le gardien et ressortir", (m(4), F), P[0], mode="NO_DEATH",
+             remplace=[butin_piege_arene(K, lampe, min(a, b), F - h, max(a, b), F, [grille], troupe)])
+
+
+def butin_piege_barreaux(K, R):
+    """4. Du bon côté des barreaux : un kiosque sous une dalle suspendue. Prendre le trésor fait tomber les grilles autour
+    de Nova (deux d'épaisseur : la lame traverse une grille seule) et réveille la salle ; trois leviers, un par côté."""
+    L, F = K.L, R.F
+    x0 = butin_piege_place(K, R, 23, 11, marge=0)
+    a = x0 + 8  # le dedans : 7 colonnes, de a à a + 7
+    gain = butin_piege_fiche(K, R, ["objet", "cle"], ferme=True)
+    R.take(x0, F - 11, x0 + 23, F)
+    K.calme(R, a - 3, F - 9, a + 10, F)
+    for x in (a - 2, a + 5):  # la dalle, en deux morceaux autour de la trappe
+        L.solid(x, F - 7, x + 4, F - 5, K.ROCK)
+    L.solid(a + 2, F - 1, a + 5, F, K.ROCK)  # le socle : le trésor, et le levier de la trappe juste dessous
+    for x in (x0 + 1, x0 + 19):  # une marche de chaque côté : sorti du mauvais côté, on repasse par-dessus la dalle
+        L.oneway(x, x + 3, F - 4, K.BRANCH)
+    butin = butin_piege_tresor(K, a + 2.5, F - 1, gain)
+    cotes = {"gauche": [L.door(x, F - 5, 5, open_=True) for x in (a - 2, a - 1)],
+             "droite": [L.door(x, F - 5, 5, open_=True) for x in (a + 7, a + 8)],
+             "haut": [L.obj("door", [(a + 2) * T, y * T, 3 * T, T], props={"open": True}, rotation=90) for y in (F - 7, F - 6)]}
+    leviers = {}
+    for cote, x, y in (("gauche", a + 0.75, F), ("droite", a + 6.25, F), ("haut", a + 4.5, F - 1)):
+        # Sans cible : un levier inverse, et tiré trop tôt il fermerait. L'événement ouvre, autant de fois qu'on veut.
+        leviers[cote] = L.lever(x, y, "", one_shot=False)
+        L.event(leviers[cote], "activate", [{"type": "open", "target": ",".join(cotes[cote])}], once=False)
+    grilles = sum(cotes.values(), [])
+    # Une créature par côté, pas davantage : en profondeur elles sont déjà plus dures, et c'est le côté qu'on choisit.
+    troupe = butin_piege_troupe(K, R, [(x0 + 2.5, F), (x0 + 20.5, F)], [(a + 3.5, F - 9)])
+    lampe = L.light(a + 3.5, F - 8.5, "#ff8fb1", 60, 0.15)
+    L.event(butin, "collected", [{"type": "close", "target": ",".join(grilles)}, {"type": "spawn", "target": ",".join(troupe)},
+                                 {"type": "hint", "params": {"text": "Te voilà du bon côté des barreaux. Regarde-les rôder, puis choisis ton levier.", "duration": 5.0}}])
+    K.reussie(R, butin, "collected", retirer=[*grilles, *leviers.values(), *troupe])
+    P = list(K.passages(R))
+    for p in P:
+        K.preuve(R, "le butin depuis " + p, p, butin)
+    # Grilles tombées, la troupe dans une arène (le solveur ne combat que là) : chaque levier, seul, fait sortir de son côté ;
+    # puis, du toit, on rejoint chaque passage malgré la troupe.
+    fermees = [(g, {"props": {"open": False}}) for g in grilles]
+    arene = butin_piege_arene(K, lampe, x0, F - 11, x0 + 23, F, [], troupe)
+    dehors = {"gauche": (a - 3.5, F), "droite": (a + 10.5, F), "haut": (a + 0.5, F - 7)}
+    for cote, levier in leviers.items():
+        K.preuve(R, "sortir par le côté « %s »" % cote, (a + 3.5, F - 1), dehors[cote], etapes=[levier], mode="HUNDRED_PERCENT",
+                 remplace=fermees + [arene] + [(l, {"type": "decor"}) for l in leviers.values() if l != levier])
+    for p in P:
+        K.preuve(R, "du toit du kiosque à %s, la troupe debout" % p, dehors["haut"], p, mode="NO_DEATH", remplace=fermees + [arene])
+
+
+def butin_piege_cages(K, R):
+    """5. Les cages calées : un couloir sous quatre cages habitées, le trésor au bout. Le prendre ouvre leurs trappes :
+    il faudra repasser dessous. Sur le toit, entre les ronces, un levier par cage la cale d'avance."""
+    L, F, w, h = K.L, R.F, 24, 9
+    xd, a, b, s = K.alcove(R, w=w, h=h, devant=4, haut=h + 5)
+    gain = butin_piege_fiche(K, R, ["objet", "cle"])
+
+    def m(u0, u1=None):  # de u0 à u1 tuiles depuis le mur du fond ; un seul nombre : la colonne
+        if u1 is None:
+            return a + u0 if s > 0 else b - u0
+        return (a + u0, a + u1) if s > 0 else (b - u1, b - u0)
+    butin = butin_piege_tresor(K, m(1.5), F, gain)
+    troupe, trappes, leviers = [], [], []
+    for i in range(4):
+        u = 4 + 4 * i  # la cage : 3 colonnes de u à u + 3, une paroi après
+        c0, c1 = m(u, u + 3)
+        L.solid(m(u + 3, u + 4)[0], F - h, m(u + 3, u + 4)[1], F - 4, K.ROCK)
+        if i == 0:
+            L.solid(m(u - 1, u)[0], F - h, m(u - 1, u)[1], F - 4, K.ROCK)
+        troupe.append(L.enemy(random.choice(("bogue", "souchard") if K.depth[R.id] > 7 else ("bogue", "radicelle")),
+                              (c0 + c1) / 2, F - 7, patrol_tiles=1))
+        # Le plancher de la cage : une dalle qui ne cède qu'à l'événement, deux tuiles d'épaisseur (la lame en traverse une).
+        # Pas une porte fermée : le contrôle ne compte pas un butin parmi ce qui ouvre.
+        trappes.append(L.obj("crumble_platform", [c0 * T, (F - 7) * T, 3 * T, 2 * T], "gameplay", {"delay": 0.3, "respawn": 0.0, "onEvent": True}))
+        cale = L.obj("door", [c0 * T, (F - 5) * T, 3 * T, T], props={"open": True}, rotation=90)
+        haut = F - h - 1  # le dessus du toit : deux tuiles sûres pour le levier, des ronces sur le reste
+        leviers.append(L.lever((c0 + c1) / 2, haut, cale))
+        L.spikes(*((c1 - 0.5, c1 + 1.5) if s > 0 else (c0 - 1.5, c0 + 0.5)), haut)
+        L.light((c0 + c1) / 2, haut - 2, "#7cf0a8", 50, 0.1)
+    L.spikes(*m(0, 4.5), F - h - 1)
+    xs = xd + 2.5 * s
+    L.sign(xs, F, "Quatre cages s'ouvriront si tu prends le trésor. Là-haut, chaque levier en cale une : à toi de voir "
+                  "combien de ronces vaut un retour plus calme.")
+    K.calme(R, xs - 2, F - 4, xs + 2, F)
+    K.calme(R, min(a, b) - 1, F - h - 5, max(a, b) + 1, F - h - 1)
+    L.event(butin, "collected", [{"type": "break", "target": ",".join(trappes)},
+                                 {"type": "hint", "params": {"text": "Les cages s'ouvrent !", "duration": 3.0}}])
+    K.reussie(R, butin, "collected", retirer=troupe)
+    P = list(K.passages(R))
+    for p in P:
+        K.preuve(R, "le butin depuis " + p, p, butin)
+    for i in (0, 3):
+        K.preuve(R, "le levier de la cage %d, sans une ronce" % (i + 1), P[0], leviers[i], mode="NO_DAMAGE")
+    K.preuve(R, "les quatre cages ouvertes, ressortir", (m(1.5), F), P[0], mode="NO_DEATH",
+             remplace=[(t, {"type": "decor"}) for t in trappes])
