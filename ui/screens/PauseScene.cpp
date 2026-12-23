@@ -282,8 +282,8 @@ void PauseScene::drawRunTab() {
             chips.push_back({0, Color::white(), std::to_string(std::max(0, lives - s.deaths)) + "/" + std::to_string(lives), "vies"});
         menu_.chips(chips);
     }
-    if (!outremondeEssai()) drawRoute();  // « ni chrono, ni ligne d'arrivée »: no way to a portal in the trial
-    if (game_.inOutremonde() && !outremondeEssai()) game_.outremondePause(menu_);  // étape 5: the companion's role (none in the trial)
+    if (!game_.outremondeEssai()) drawRoute();  // « ni chrono, ni ligne d'arrivée »: no way to a portal in the trial
+    if (game_.inOutremonde() && !game_.outremondeEssai()) game_.outremondePause(menu_);  // étape 5: the companion's role (none in the trial)
     if (tracked) drawTracked();
     const outremonde::Partie* partie = game_.outremondePartie();
     const char* garde = partie && partie->etat.camp ? "Ta partie est gardée : tu la reprendras à ta balise portable"
