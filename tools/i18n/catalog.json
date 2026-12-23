@@ -23215,6 +23215,12 @@
    ]
   },
   {
+   "fr": "Clic, Entrée ou A : tester d'ici · Échap ou B : annuler",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Clic, Entrée ou A sur une ligne : sa fiche à droite · clic sur un pseudo : son profil",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -23227,7 +23233,7 @@
    ]
   },
   {
-   "fr": "Clic, ou sa ligne dans Structure : choisir la cible · Échap : annuler",
+   "fr": "Clic, ou sa ligne dans Structure : choisir la cible · Échap ou B : annuler",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]
