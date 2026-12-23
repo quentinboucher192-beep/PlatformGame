@@ -18099,6 +18099,12 @@
    ]
   },
   {
+   "fr": "ce niveau contient un objet réservé à l'Outremonde",
+   "where": [
+    "server/src/community.ts"
+   ]
+  },
+  {
    "fr": "Ce niveau de la campagne n'est pas dans la même version sur ce PC : mettez le jeu à jour pour jouer ensemble.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -50915,6 +50921,12 @@
    "fr": "ici",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ici, c'est un essai : il reprend du début.",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -129592,6 +129604,12 @@
    "fr": "{0} : replay d'un autre niveau.",
    "where": [
     "ui/screens/GhostRun.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : sa touche est celle de la roue des formes. Pause › Touches de ce niveau pour lui en donner une autre.",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {

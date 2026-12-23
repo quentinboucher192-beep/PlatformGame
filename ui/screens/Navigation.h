@@ -116,6 +116,9 @@ struct PlayOptions {
     /// L'Antichambre (docs/OUTREMONDE_ANTICHAMBRE.md): a visit of the Outremonde on a save that lives in memory only
     /// (Save::essai: never written), in the trial level; null: a real visit, on the player's save.
     std::shared_ptr<const outremonde::Save> outremondeEssai;
+    /// The bestiary: the creatures met and not yet shown in the pause's tab, handed from a visit to the one made again
+    /// (a life lost, « Recommencer », a stone of return): they still show their colours there. Memory only.
+    std::set<std::string> outremondeNeuves;
 };
 
 /// A finished run's segments (results screen → Segments): this run, my best segments, my
