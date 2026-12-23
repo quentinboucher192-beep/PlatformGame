@@ -23,6 +23,7 @@
 #include "engine/core/Paths.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
+#include "game/content/BossStories.h"
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
@@ -913,6 +914,26 @@ TEST_CASE("outremonde antichambre: its seven cards and its two welcomes never ov
 TEST_CASE("outremonde antichambre: its film — read from its files, in English too, listed for the player once the trial is finished") {
     jeu([&](Application&, GameServices& g) {
         CHECK(outremondefilm::film() != nullptr);
+        if (auto f = outremondefilm::film()) {
+            // Every line of it has its English: its title, its four captions, the title and the subtitle in the picture.
+            std::vector<std::string> lignes = {f->title};
+            int legendes = 0;
+            for (const StoryShot& shot : f->shots) {
+                if (!shot.text.empty()) {
+                    lignes.push_back(shot.text);
+                    ++legendes;
+                }
+                for (const StoryTitle& t : shot.titles) {
+                    lignes.push_back(t.text);
+                    lignes.push_back(t.subtitle);
+                }
+            }
+            CHECK(f->shots.size() == 5 && legendes == 4 && lignes.size() == 7);
+            CHECK(std::abs(story::duration(*f) - 31.0f) < 0.01f);
+            i18n::setLanguage(Language::English);
+            for (const std::string& l : lignes) CHECK(!l.empty() && i18n::tr(l) != l);
+            i18n::setLanguage(Language::French);
+        }
         auto listed = [&](bool forPlayer) -> std::optional<FilmEntry> {
             for (const FilmEntry& e : filmCatalog(g, forPlayer))
                 if (e.id == "outremonde_seuil") return e;

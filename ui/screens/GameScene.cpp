@@ -1332,7 +1332,8 @@ void GameScene::finirEssai() {
     ended_ = true;
     g_.progression.outremondeTutorial = "finished";  // before the film: the game closed during it loses nothing
     g_.progression.save();
-    outremondefilm::play(g_, [&g = g_] { g.app.switchScene(makeSeuil(g), 0.6f); });
+    // No fade: the film closed and the Seuil set in the same turn, the trial never shows again (an outro skipped has no black).
+    outremondefilm::play(g_, [&g = g_] { g.app.switchScene(makeSeuil(g), 0.0f); });
 }
 
 void GameScene::restart() {

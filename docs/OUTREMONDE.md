@@ -27,6 +27,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 ```
 
 `--outremonde-didacticiel` lance l'Antichambre de la même façon (avec `--pause` ou `--pause-after N` pour sa pause).
+`--outremonde-film [secondes]` montre son film par-dessus le menu, à l'instant demandé.
 
 ## Ce que contient le socle (étape 1)
 

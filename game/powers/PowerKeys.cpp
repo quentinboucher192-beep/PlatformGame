@@ -129,7 +129,7 @@ void assign(std::vector<ResolvedPowerKey>& rs, std::vector<Claim<T>> claims, Com
 uint32_t powerKeyScope(const LevelData& level) {
     // In the Outremonde its own commands (the wheel of the forms) keep their keys too: a power set on one would
     // never fire once a form is won.
-    return level.id == outremonde::kLevelId ? kScopeRun | kScopeOutremonde : kScopeRun;
+    return level.id == outremonde::kLevelId || level.id == outremonde::kAntichambreId ? kScopeRun | kScopeOutremonde : kScopeRun;
 }
 
 std::string baseCommandOfKey(const InputBindings& base, SDL_Scancode key, uint32_t scope) {

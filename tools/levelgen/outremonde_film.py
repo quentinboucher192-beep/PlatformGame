@@ -254,8 +254,10 @@ def titre():
     vault = (-80.0, -30.0)
     ledge = vault[1] + O.LEDGE_Y * PIX  # the top of the vault's ledge, on the stage
     beacon, nova = vault[0] + 96.0 * PIX, vault[0] + 160.0 * PIX
-    els = [{"id": "coupe", "layer": COUPE, "depth": back, "keys": [K(0.0, pos=(0.0, 0.0), scale=WORLD_SCALE)]},
-           {"id": "seve", "sprite": ST + "seve.json", "depth": back, "keys": [K(0.0, pos=(0.0, 0.0), scale=WORLD_SCALE, clip="bat")]},
+    # The world dims as the title comes over it (0.8 s): lit as in the second shot, its green would drown the letters.
+    dim = lambda **kw: [K(0.0, alpha=1.0, **kw), K(0.5, alpha=1.0), K(1.6, alpha=0.34, ease="out")]
+    els = [{"id": "coupe", "layer": COUPE, "depth": back, "keys": dim(pos=(0.0, 0.0), scale=WORLD_SCALE)},
+           {"id": "seve", "sprite": ST + "seve.json", "depth": back, "keys": dim(pos=(0.0, 0.0), scale=WORLD_SCALE, clip="bat")},
            glow("lueur_seuil", GOLD, 70.0, [K(0.0, pos=at(wd["seuil"]), alpha=0.45)], depth=back, pulse=(0.3, 1.4))]
     for i, room in enumerate(lit_rooms(O, wd, 6)):
         els.append(glow("lueur%d" % (i + 1), GREEN, 52.0, [K(0.0, pos=at(room), alpha=0.28)], depth=back, pulse=(0.4, 1.3, round(0.17 * i, 2))))

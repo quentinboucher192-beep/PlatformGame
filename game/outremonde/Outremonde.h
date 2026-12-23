@@ -23,6 +23,7 @@ inline constexpr const char* kLevelFile = "outremonde/outremonde.json";
 inline constexpr const char* kLevelId = "outremonde";
 /// L'Antichambre (docs/OUTREMONDE_ANTICHAMBRE.md): the entrance tutorial's own small world, played on Save::essai().
 inline constexpr const char* kAntichambreFile = "outremonde/antichambre.json";
+inline constexpr const char* kAntichambreId = "outremonde_antichambre";  // its level: an Outremonde visit too
 
 struct Region {
     std::string id, name;

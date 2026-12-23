@@ -56896,12 +56896,6 @@
    ]
   },
   {
-   "fr": "L'Outremonde t'attend ; il se refait depuis la pause",
-   "where": [
-    "ui/screens/PauseScene.cpp"
-   ]
-  },
-  {
    "fr": "L'usure",
    "where": [
     "data/enemies/pelerin.json",
@@ -62183,12 +62177,6 @@
    "fr": "Le didacticiel ne se rejoue pas. Les pouvoirs restent expliqués dans le Guide des pouvoirs (menu Pause).",
    "where": [
     "ui/screens/TutorialScenes.cpp"
-   ]
-  },
-  {
-   "fr": "Le didacticiel repart du début",
-   "where": [
-    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -95710,6 +95698,12 @@
    ]
   },
   {
+   "fr": "Refaisable depuis la pause",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Reflet : {0}",
    "where": [
     "game/enemies/GuardianAttacks.cpp"
@@ -97597,6 +97591,12 @@
    "fr": "Renvoyé par un coup (parade)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "Repart du début",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -111202,6 +111202,12 @@
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
+   ]
+  },
+  {
+   "fr": "Ta partie est gardée : tu la reprendras à ta balise portable",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {

@@ -177,6 +177,7 @@
 #include "ui/screens/AsterionFilm.h"
 #include "ui/screens/HorlogerDome.h"
 #include "ui/screens/HorlogerFilm.h"
+#include "ui/screens/OutremondeFilm.h"
 #include "game/raid/Horloger.h"
 #include "game/raid/RaidBranch.h"
 #include "ui/screens/CosmeticFx.h"
@@ -1088,6 +1089,15 @@ int main(int argc, char** argv) {
                                                  at.empty() ? -1.0f : std::max(0.0f, static_cast<float>(std::atof(at.c_str())))))
             app.pushScene(std::move(film));
         else Log::error("Film de transition illisible");
+    } else if (has("--outremonde-film")) {
+        // --outremonde-film [<seconds>] (screenshots): the Otherworld's film (ui/screens/OutremondeFilm) over the main menu.
+        const std::string at = value("--outremonde-film");
+        app.pushScene(makeMainMenu(game));
+        FilmPlay play;
+        play.startAt = at.empty() ? -1.0f : std::max(0.0f, static_cast<float>(std::atof(at.c_str())));
+        auto film = outremondefilm::film();
+        if (auto s = film ? makeFilmPlay(game, film, std::move(play)) : nullptr) app.pushScene(std::move(s));
+        else Log::error("Film de l'Outremonde illisible");
     } else if (std::string hf = value("--horloger-film"); !hf.empty()) {
         // 2.134, --horloger-film <revelation|apparition|victoire|generique>[:<seconds>] (screenshots): a film of raid 2's end
         // (ui/screens/HorlogerFilm) over the main menu.

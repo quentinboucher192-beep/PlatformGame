@@ -176,7 +176,7 @@ void PauseScene::render(float /*alpha*/) {
         const outremonde::Partie* om = game_.outremondePartie();
         const std::string help = game_.sectionTraining() ? "Nouvel essai, depuis le début du segment"
                                  : game_.bossTraining()  ? "Le combat reprend depuis le début"
-                                 : game_.outremondeEssai() ? "Le didacticiel repart du début"
+                                 : game_.outremondeEssai() ? "Repart du début"
                                  : om && om->etat.camp   ? "À la balise portable posée (elle ne sert qu'une fois)"
                                  : game_.inOutremonde()  ? "À la dernière balise, avec tout ce qui a été trouvé"
                                                          : "Le chrono repart de zéro, au début du niveau";
@@ -201,7 +201,7 @@ void PauseScene::render(float /*alpha*/) {
         } else if (game_.outremondeEssai()) {
             label = "Passer le didacticiel";  // the Antichambre: on to the real visit
             armed = "Confirmer : passer le didacticiel";
-            consequence = "L'Outremonde t'attend ; il se refait depuis la pause";
+            consequence = "Refaisable depuis la pause";
         } else if (game_.inOutremonde()) {
             label = "Retour à la carte";  // 2.191: saved as it goes, nothing to confirm
             consequence = "Tout ce qui a été trouvé est gardé";
@@ -276,9 +276,12 @@ void PauseScene::drawRunTab() {
             chips.push_back({0, Color::white(), std::to_string(std::max(0, lives - s.deaths)) + "/" + std::to_string(lives), "vies"});
         menu_.chips(chips);
     }
-    drawRoute();
+    if (!outremondeEssai()) drawRoute();  // « ni chrono, ni ligne d'arrivée »: no way to a portal in the trial
     if (tracked) drawTracked();
-    if (essai && menu_.row({"omessai", "Refaire le didacticiel", "Ta partie est gardée : tu la reprendras à ta dernière balise", "achievements", kViolet})) {
+    const outremonde::Partie* partie = game_.outremondePartie();
+    const char* garde = partie && partie->etat.camp ? "Ta partie est gardée : tu la reprendras à ta balise portable"
+                                                    : "Ta partie est gardée : tu la reprendras à ta dernière balise";
+    if (essai && menu_.row({"omessai", "Refaire le didacticiel", garde, "achievements", kViolet})) {
         if (auto again = makeOutremondeEssai(g_)) {
             g_.app.popScene();
             game_.leaveFor(std::move(again));
