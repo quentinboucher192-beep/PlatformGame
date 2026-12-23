@@ -196,6 +196,10 @@ pouvoir, balise) et en quittant :
   ajoute des clés n'a donc pas à monter `version` ; changer la forme d'une clé existante, si.
 * Une tablette notée prise reste dans le monde tant que son pouvoir n'est pas dans `powers` (Nova la reprend et
   la sauvegarde se répare) ; seuls les pouvoirs que donnent les tablettes du monde sont portés.
+* `equipped` : les pouvoirs que le joueur a choisi de **porter** (pause, onglet « Pouvoirs » ; `Save::equipes`), dans l'ordre
+  choisi. Absente (sauvegarde plus ancienne, jamais choisi) : les premiers trouvés sont portés ; une liste vide est un
+  choix (tout retiré). `powers` reste la liste des pouvoirs **trouvés**, jamais raccourcie. `apply` ne fait porter que des
+  pouvoirs trouvés et donnés par les tablettes de ce monde, quatre au plus (`maxPowers`). `version` reste 1.
 * L'écriture passe par le fil d'écriture du jeu (`FileUtil::writeTextAtomicSoon`), jamais dans l'image en cours.
 * Les cœurs de cristal déjà pris sont recomptés d'après la liste `taken` (rien d'autre n'est stocké).
 * La sauvegarde reste sur l'ordinateur ; elle n'est pas encore liée au compte en ligne.
@@ -440,7 +444,7 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Jeter | 6 | réservé (non traité) |
 | la base | 16 à 31 | libres pour l'étape 4 |
 | les compagnons | 32 à 47 | libres pour l'étape 5 |
-| — | 48 | réservé (équiper un pouvoir) |
+| Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
 | Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
 | Verser un vif | 50 | — |
 | Réparer les plaques | 51 | — |
@@ -470,6 +474,7 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, q
 | `game/outremonde/ObjetsMonde.h` | les objets du monde : `om_coffre`, `om_objet`, `om_sac`, `om_marchand` |
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
+| `ui/screens/OutremondePouvoirs.h` | l'onglet « Pouvoirs » de la pause ([OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md)) |
 | `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie (ceux qui sont livrés, écrits dans `LIVRES`, et le tirage des livraisons à venir), posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
 
 La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
