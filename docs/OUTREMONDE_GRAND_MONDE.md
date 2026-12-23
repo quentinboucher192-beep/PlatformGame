@@ -1,0 +1,281 @@
+[← Retour à L'Outremonde](OUTREMONDE.md)
+
+# L'Outremonde : le grand monde (4 200 salles, 13 régions)
+
+Le monde livré (2.191 à 2.194) est **un seul niveau de 65 salles**, lu et simulé en entier à chaque pas.
+Le monde voulu en compte environ **4 200**, en 13 régions reliées à pied. Ce document dit jusqu'où le niveau
+unique tient (mesures), ce qui casse et pourquoi, les trois façons d'y répondre, celle qui est retenue, et
+dans quel ordre la construire. De ce qui est décrit à partir de « La conception retenue », seules les étapes 1 à 3
+sont construites (§ 5).
+
+## 1. Les mesures
+
+**Comment.** Des mondes d'essai de 65, 240, 600, 800 et 1 200 salles, fabriqués **hors du dépôt** par
+`tools/levelgen/outremonde_banc.py` (il copie le générateur dans un dossier d'essai, agrandit la grille autour
+des 65 salles livrées et relance la fabrication ; à 65 salles il redonne le fichier livré **à l'octet**).
+Les salles ajoutées sont des salles ordinaires (sans type du catalogue), avec le bestiaire des Racines.
+Deux instruments :
+
+* le banc `tests/test_outremonde_charge.cpp` (`COSMIC_OM_BANC=<outremonde.json> COSMIC_OM_BANC_OUT=<json>
+  cosmic_tests "outremonde banc"`) : chaque coût mesuré seul, sans affichage ;
+* le jeu entier, sans fenêtre : `SDL_VIDEODRIVER=offscreen CosmicPlatformer --headless --outremonde
+  --frames 600 --perf-report <fichier>`, carte de la pause fermée puis ouverte (`--pause-after`).
+
+Machine : conteneur Linux, 8 cœurs, GCC, version optimisée, machine au repos. Le rendu y est logiciel :
+les temps d'« envoi à la carte graphique » ne valent rien et ne sont pas donnés ; seuls les temps de calcul
+le sont. **Avant l'étape 1** (moteur de la 2.194 tel quel) :
+
+| | 65 (livré) | 240 | 600 | 800 | 1 200 |
+|---|---|---|---|---|---|
+| Fichier | 0,82 Mo | 3,4 Mo | 8,8 Mo | 11,7 Mo | 17,7 Mo |
+| Objets du fichier | 3 450 | 14 410 | 36 601 | 48 794 | 73 572 (**refusé**) |
+| Entités simulées | 2 413 | 10 093 | 25 545 | 34 156 | 51 503 |
+| **Un pas de simulation**, début de visite (moyen / p99 / pire, ms) | 0,11 / 0,22 / 0,38 | 0,81 / 0,96 / 1,0 | **1,8 / 2,9 / 3,4** | 2,3 / 3,6 / 6,2 | 4,5 / 5,6 / 8,7 |
+| Un pas, toutes les zones éveillées (ms) | 0,23 / 0,33 / 0,48 | 0,82 / 1,4 / 1,6 | **3,5 / 4,8 / 8,9** | 4,7 / 6,8 / 7,2 | **9,7 / 11,9 / 21,8** |
+| Simulation par image, dans le jeu (moyenne / pire, ms) | 0,43 / 1,8 | 1,6 / 5,1 | 5,3 / 16,7 | 7,0 / 23,7 | 11,0 / 35,1 |
+| **Chargement du niveau** (bloque l'écran ; refait à chaque chute) | 57 ms | 190 ms | 0,73 s | 1,04 s | 2,43 s |
+| dont lecture du JSON / `LevelData` / `GameWorld::load` (ms) | 11 / 4 / 9 | 45 / 14 / 46 | 157 / 57 / 114 | 157 / 48 / 111 | 319 / 99 / 211 |
+| Mémoire du jeu (maximum) | 200 Mo | 349 Mo | 602 Mo | 734 Mo | 1 011 Mo |
+| dont niveau + JSON / monde simulé | 8 / 7 Mo | 28 / 18 Mo | 72 / 36 Mo | 93 / 48 Mo | 143 / 69 Mo |
+| Rendu « objets du niveau » (4 passes par image, ms l'une) | 0,05 | 0,23 | 0,71 | 0,92 | 1,6 |
+| Carte de la pause : cases à dessiner (le rendu logiciel ne permet pas d'en mesurer le coût) | 15 407 | 54 365 | 119 595 | 154 077 | 227 891 |
+| Sauvegarde, tout ramassé : taille / mise en texte | 22 Ko / 0,4 ms | 91 Ko / 0,7 ms | 232 Ko / 3,4 ms | 309 Ko / 5,9 ms | 469 Ko / 5,6 ms |
+| Écriture du fichier (hors fil principal) | 0,14 ms | 0,13 ms | 0,16 ms | 0,20 ms | 0,17 ms |
+| Générateur | 0,3 s | 0,8 s | 2,5 s | 2,9 s | 7,5 s |
+| Tests du monde (`cosmic_tests "outremonde*"`) | 68 s | 96 s | 226 s | 313 s | non lancés |
+
+### Où ça casse, et pourquoi
+
+Le budget : un pas doit tenir dans 8,33 ms (120 Hz) avec une marge de 4, soit **2,08 ms**.
+
+| Ce qui casse | À combien de salles | Pourquoi |
+|---|---|---|
+| Le pas dépasse 2,08 ms en moyenne | **≈ 450 à 500** au début d'une visite, **≈ 400** tout éveillé | voir le profil |
+| Le pas dépasse 2,08 ms au p99 | **≈ 350** | idem |
+| Le pas dépasse le temps réel (8,33 ms) | **≈ 1 100**, tout éveillé | idem |
+| Le jeu refuse le fichier (« trop d'objets ») | **≈ 815** | `LevelData.cpp` : plus de 50 000 objets, garde contre les fichiers malveillants |
+| Le chargement se voit (plus de 100 ms d'écran figé) | **≈ 120** ; 1 s à 800 | ≈ 1 ms par salle, sur le fil principal, **refait à chaque chute** (`GameScene::restart`) |
+| La mémoire dépasse 500 Mo | **≈ 450** | ≈ 0,68 Mo par salle. Profil du tas à 240 salles (massif, pic 192 Mo) : ≈ 52 Mo pour le **tracé du parcours** (`buildProgressTrack`, une grille de tout le niveau, calculée en tâche de fond pour la barre de progression et le « Parcours » de la pause), ≈ 25 Mo de JSON, le reste réparti (niveau, monde, rendu) |
+| La carte de la pause | ne casse pas le calcul ; elle ne **se lit** plus au-delà d'une région | elle ne défile qu'horizontalement (`PauseScene.cpp`) et tient tout le monde dans un écran |
+| La sauvegarde | ne casse pas avant 1 200 (0,47 Mo, 6 ms) ; à 4 200 : ≈ 1,6 Mo et ≈ 20 ms de mise en texte **sur le fil principal** à chaque ramassage | une ligne par objet pris, un seul fichier |
+| Les tests du monde | ≈ 5 min à 800 (et deux vérifications s'arrêtent tôt : sous-estimé) | plusieurs boucles « chaque salle × chaque salle » (`Layout::roomAt` linéaire, `Layout::around`) |
+
+**Le profil du pas** (callgrind, 600 salles) : `GameWorld::carryBodies` **45 %** et
+`GameWorld::followCamera` **27 %**. Les deux font un `dynamic_cast` sur **toutes** les entités du monde à
+chaque pas (pour trouver les plateformes mobiles ; pour trouver la zone de caméra où est Nova) : 65 % du pas
+est du `dynamic_cast`. Viennent ensuite `updateEnemies` 10 %, `updatePlayerOverlaps` 5 %,
+`CollectibleEntity::fixedUpdate` 5 %. **Le profil du chargement** (800 salles) : ≈ 70 % dans
+`outremonde::formeOfRoom`, qui recopie tout le tableau des salles du fichier à chaque appel, une fois par
+salle.
+
+**Ce que ça dit.** Le monde entier dans un seul niveau est exclu (refus à 815 salles, 2,4 s d'écran figé à
+1 200, 1 Go). Mais les deux gros postes du pas sont des balayages inutiles, pas de la simulation : une
+région de 300 à 430 salles tient dans un seul niveau une fois ces balayages retirés (étape 1, mesures
+à la fin de ce document).
+
+## 2. Trois approches
+
+**A. Une région = un niveau, un fondu aux coutures.** Treize fichiers ; à la couture, on change de niveau par
+le chemin qui sert déjà aux chutes (la scène est reconstruite), sous un fondu.
+**B. Un seul monde continu, par morceaux.** Un fichier par bloc de salles ; le moteur charge et décharge
+les blocs autour de Nova pendant la partie, sans jamais d'écran noir.
+**C. Le mélange.** Un fichier par région, chacun dans son repère, avec sa place dans le monde (`origine`) et
+un index du monde ; le passage est préparé à l'avance pour ne pas se voir ; à l'intérieur d'une région,
+les salles lointaines dorment.
+
+Trois contradicteurs les ont jugées, chacun sous un angle :
+
+| Angle | Classement | Ce qu'il a exigé ou retiré |
+|---|---|---|
+| Le joueur | B > C > A | C n'est acceptable que si la couture est une salle de halte (ni créature ni chrono, une balise de chaque côté), que rien ne se perd au passage, que le fondu dure moins de 0,3 s, qu'on **voit** l'autre région avant d'y passer, et que la carte montre le monde |
+| La simplicité | A renforcée > C > B | retirer le sommeil des salles (inutile après l'étape 1, et il change le jeu des salles livrées), remettre à plus tard le préchargement découpé et l'onglet « Monde » ; faire d'abord les listes, `origine`, le niveau partagé |
+| Sauvegardes et déterminisme | C, sous conditions écrites | les formes, les cœurs et les éclats se **recomptent sur le fichier chargé** : avec deux fichiers, on les perdrait hors de leur région ; la carte d'une région écraserait l'autre ; les sacs tombés et le camp sont en pixels du fichier |
+
+B est ce que le joueur préfère, mais c'est l'approche qui touche le plus le cœur déterministe (la liste des
+entités change en cours de partie, les flux aléatoires des créatures naissent au chargement, l'état d'un
+bloc déchargé doit être rendu à l'identique) : elle n'est pas retenue comme première construction. Elle
+reste la cible de l'étape 8, **sur mesure**, quand les coutures existeront et qu'on saura ce qu'elles coûtent.
+
+## 3. La conception retenue : C, amendée
+
+1. **Un fichier par région**, de 430 salles au plus (4 200 / 13 ≈ 320 en moyenne). Le générateur refuse
+   un fichier de plus de **45 000 objets** (le jeu en refuse 50 000).
+2. **Le fichier livré reste celui des Racines** : `data/outremonde/outremonde.json`, mêmes salles, mêmes
+   identifiants, même graine (2191). Il **grandit sur place**. Les identifiants sont des lieux comptés
+   depuis le Seuil : ils ne bougent pas quand la grille grandit.
+3. **Le repère du Seuil est gelé.** Les sacs tombés (`objets.chutes`) et le camp (`objets.camp`) sont
+   enregistrés en pixels du fichier livré. Chaque fichier porte donc `origine` : la place de son coin
+   dans **le repère du monde, celui du fichier livré de la 2.191** (0, 0 pour lui aujourd'hui). Quand
+   la grille des Racines grandit vers la gauche ou le haut, son `origine` devient négative et **seule la
+   scène** convertit (monde ↔ fichier) en lisant et en écrivant la sauvegarde ; la simulation ne connaît
+   que les pixels du fichier. Une sauvegarde 2.191–2.194 veut donc dire la même chose, sans conversion
+   d'elle-même.
+4. **Un index du monde**, `data/outremonde/monde.json`, écrit par le générateur : pour chaque région son
+   fichier, son `origine`, son contour, et pour chaque salle son identifiant, sa case, ce qu'elle offre
+   qui se compte (forme, cœurs, éclats, balise) ; puis la liste des coutures. **Tout ce qui se compte sur
+   le monde se compte sur l'index et la sauvegarde, jamais sur le fichier chargé** : formes offertes et
+   gagnées (`GameScene.cpp`, `owned &= formesOffered(...)`), cœurs (`Outremonde.cpp`, `Partie.cpp`),
+   éclats, « salles visitées N / total ». C'est une condition : **avant** tout second fichier.
+5. **Les identifiants restent uniques dans le monde.** Les objets non gardés `o<N>` et les événements
+   d'une nouvelle région portent le préfixe de leur région ; le fichier livré garde les siens. Le niveau
+   garde un seul identifiant (`outremonde`) : les flux aléatoires d'une créature viennent de son
+   identifiant d'objet, déjà unique.
+6. **La couture** est une paire de salles de passage (une par région), sans créature ni chrono, une
+   balise de chaque côté, la porte de l'une donnant sur la porte de l'autre ; depuis la salle on voit le
+   décor de l'autre région. Dès que Nova **entre** dans la salle de passage, l'autre région est préparée
+   **hors du fil principal** (lecture du JSON, `LevelData`) ; au seuil de la porte, un fondu de 0,3 s
+   (plafond écrit : 0,6 s) pendant lequel le monde est bâti « au noir », jamais sur une image visible
+   (aujourd'hui la scène d'une chute est bâtie avant le fondu : c'est le gel de 57 ms qu'on voit déjà).
+   L'arrivée par couture est une arrivée à part : elle ne touche ni au camp, ni à la balise portative,
+   ni à l'annonce du Seuil. La couture est refusée tant qu'une suite est en cours (`suite() != Aucune`)
+   ou que Nova est morte. Rien ne se perd : vies, sac, forme, compagnon, vif passent par la sauvegarde
+   comme lors d'une chute.
+   **Ce que le joueur verra à une couture** : aucun écran de chargement, aucun texte, aucune barre ; en
+   franchissant la porte d'une salle de passage, l'image passe au noir environ un tiers de seconde (jamais
+   plus de 0,6 s) et Nova ressort par la porte d'en face, dans l'autre région, avec tout ce qu'elle portait.
+   Elle peut revenir sur ses pas tout de suite, par la même porte et au même prix. C'est une étape
+   provisoire : le but reste le monde continu, sans noir du tout (étape 8).
+7. **Tout ce qui change de fichier passe par l'index** : chute, « Recommencer », pierre de retour,
+   dernière vie. Le fichier d'arrivée est choisi par la balise, chargé de la même façon, le fondu attend.
+8. **Pas de sommeil des salles** dans cette construction. Il changerait le jeu des salles livrées
+   (donc `kSimulationVersion`), et l'étape 1 le rend inutile jusqu'à 430 salles. Les zones entre balises
+   (simulation 22) restent telles quelles.
+9. **La carte.** La carte de la pause reste celle de la région chargée ; elle gagne le défilement
+   vertical et un zoom (clavier, manette, souris). `map` dans la sauvegarde reste **la carte du fichier
+   livré** ; chaque autre région écrit la sienne sous une clé nouvelle (`cartes.<région>`), que les
+   versions d'avant gardent sans la lire (`Save::extra`). Un onglet « Monde » (étape 7) dessine les
+   régions **déjà vues** depuis l'index et la sauvegarde (jamais depuis les entités), avec le compte de
+   chaque région ; les régions jamais vues et les salles cachées n'y figurent pas.
+10. **La sauvegarde** garde `version` 1 et aucune clé ne change de forme. Sa mise en texte quitte le fil
+    principal (l'écriture l'a déjà quitté) : à 4 200 salles elle coûterait ≈ 20 ms.
+11. **Le générateur.** `outremonde.py --region <nom>` : une grille, une graine et une liste de livraisons
+    par région (les Racines gardent `random.seed(2191)` et la formule de graine par salle, donc leurs
+    65 salles ne bougent pas) ; `outremonde_kept.txt` devient une liste par région, celle des Racines
+    restant le fichier actuel. Les preuves de salle (`outremonde_preuve.py`) restent par salle. Les tests
+    du monde tournent par fichier de région, plus des tests de l'index (chaque couture existe des deux
+    côtés, identifiants uniques, comptes de l'index = comptes des fichiers).
+
+### Ce que les conditions des contradicteurs deviennent
+
+| Condition | Où elle est tenue |
+|---|---|
+| Les formes, cœurs, éclats ne se perdent pas hors de leur région | étape 4 (index), **avant** le second fichier |
+| Une carte n'en écrase pas une autre | étape 4 (`cartes.<région>`) |
+| Sacs tombés, camp et carte vue au bon endroit quand la grille grandit | étape 2 (`origine`), construite |
+| La balise portative n'est pas consommée à une couture | étape 5 |
+| Rien ne charge sur une image visible | étape 5 (bâti au noir, lecture hors du fil principal) |
+| La liste des plateformes et des zones de caméra donne le même jeu que le balayage | étape 1, prouvé à chaque pas par un test |
+
+## 4. Les étapes, dans l'ordre
+
+Chaque étape se livre seule et ne change rien pour le joueur tant qu'elle n'est pas finie.
+
+1. **Retirer ce qui est balayé à chaque pas** (fait, voir § 5) : listes des plateformes mobiles et des
+   zones de caméra tenues par `GameWorld` ; `formeOfRoom` sans copie ; le banc ; les **empreintes de
+   référence du monde livré** (`cosmic_tests "outremonde grand monde"`) : le monde livré se joue à
+   l'identique, au bit près, depuis le Seuil et quatre balises.
+2. **Geler le repère** : `origine` dans le fichier, conversion des sacs et du camp par la scène, le
+   générateur refuse tout déplacement du Seuil dans le repère du monde ; test avec une sauvegarde
+   2.191–2.194 relue dans un monde agrandi à gauche et en haut.
+3. **Alléger le niveau unique**, sur mesure (fait pour ce qui était utile, voir § 5) : refus du générateur à
+   45 000 objets. **Les Racines peuvent passer à 240 salles dans leur fichier**, sans aucun mécanisme
+   nouveau : c'est le chemin le plus court vers plus de 200 salles (à 240, après l'étape 1 : pas de
+   0,16 ms, chargement ≈ 0,1 s, 350 Mo). Mesuré et **laissé** : l'index de `Layout::roomAt` (1 µs l'appel
+   à 800 salles), le compteur des salles visitées (0,06 ms à 800 salles), la copie du niveau à chaque chute
+   (3 ms à 240 salles). Le tracé du parcours n'est plus calculé dans l'Outremonde
+   (décidé : la 2.195 y retire déjà la barre de progression ; voir § 5). La mise en texte de la sauvegarde hors du fil principal
+   attend l'étape 6 (0,7 ms à 240 salles ; elle ne pèse qu'avec plusieurs régions).
+4. **L'index du monde** : `monde.json`, `--region`, comptes sur l'index, `cartes.<région>`, préfixes.
+5. **La couture** : salles de passage, lecture hors du fil principal, monde bâti au noir, arrivée par
+   couture ; tests : aller-retour sans rien perdre, refus pendant une suite, replay exact à travers une
+   couture (les entrées d'une partie restent par fichier).
+6. **Les Conduits dans leur fichier** : la première seconde région, avec ce que l'étape 5 a mesuré.
+7. **La carte** : défilement vertical, zoom, onglet « Monde ».
+8. **Sur mesure seulement** : garder en mémoire la région quittée (retour immédiat), supprimer le fondu
+   (deux régions vivantes à la couture), sommeil des salles si une région dépasse le budget.
+
+## 5. Après l'étape 1
+
+Mêmes mondes d'essai, même machine. Le monde livré se joue à l'identique : les empreintes de référence (une par région livrée)
+(relevées avant l'étape, moteur intact) n'ont pas bougé, et un test compare à chaque pas les deux listes au
+balayage de toutes les entités (Outremonde et un niveau de la campagne, avec un butin qui naît, une
+plateforme et une zone qui partent, un autre monde chargé).
+
+| | 65 (livré) | 240 | 600 | 800 |
+|---|---|---|---|---|
+| Un pas, début de visite, avant (moyen / p99, ms) | 0,11 / 0,22 | 0,81 / 0,96 | 1,8 / 2,9 | 2,3 / 3,6 |
+| **après** | **0,04 / 0,12** | **0,16 / 0,28** | **0,61 / 0,93** | **0,84 / 1,2** |
+| Un pas, tout éveillé, avant (ms) | 0,23 / 0,33 | 0,82 / 1,4 | 3,5 / 4,8 | 4,7 / 6,8 |
+| **après** | **0,07 / 0,17** | **0,54 / 0,79** | **1,5 / 2,3** | **2,3 / 3,3** |
+| Simulation par image dans le jeu, avant → après (ms) | 0,43 → 0,27 | 1,6 → 0,85 | 5,3 → 2,5 | 7,0 → 3,5 |
+| Chargement du niveau, avant → après | 57 → ≈ 60 ms | 190 → ≈ 100 ms | 0,73 → ≈ 0,21 s | 1,04 → ≈ 0,3 s |
+| Mémoire du jeu | inchangée | inchangée | inchangée | inchangée |
+
+Lecture : au début d'une visite, une région de 800 salles tient maintenant le budget de 2,08 ms au p99 ;
+toutes zones éveillées (le pire cas, après des heures dans la même région sans la quitter), le budget tient
+en moyenne jusqu'à ≈ 700 salles et au p99 jusqu'à ≈ 500. **La limite de 430 salles par région tient donc
+sans sommeil des salles**, avec de la marge. Le chargement reste trop long pour une image (0,1 s à 240
+salles) : c'est l'objet des étapes 3 et 5. La mémoire n'a pas bougé : étape 3.
+
+### Étape 2, construite : le repère du Seuil est gelé
+
+* **`metadata.outremonde.origine`** (écrite par le générateur, lue par `outremonde::origineOf`) : la place du
+  coin du fichier dans le repère du monde, `monde = fichier + origine`. Le repère du monde est celui du fichier
+  livré en 2.191 (la première case du Seuil est la sixième de la première ligne) : le fichier livré porte
+  donc `[0, 0]`, et c'est la seule chose qui change en lui. Une valeur qui n'est pas un lieu (pas deux
+  entiers finis) se lit `[0, 0]`.
+* **La sauvegarde reste dans le repère du monde.** `Save::poser(origine)` amène dans le repère du fichier
+  les lieux gardés en pixels (`objets.chutes`, `objets.camp`) ; `Save::toJson` les réécrit dans celui du
+  monde. Le calcul se fait en double, comme dans le fichier : à l'origine `[0, 0]` rien n'est touché (une
+  sauvegarde 2.191–2.194 ressort à l'octet) ; ailleurs, un lieu est arrondi une fois au flottant du jeu
+  (moins d'un millième de pixel), puis ne bouge plus d'une visite à l'autre.
+* **La carte vue** est replacée case par case (`ExploredMap::place`) d'après le lieu de sa première case
+  (`map.origine`, absente à `[0, 0]`). Avant, toute grille d'une autre taille, même agrandie vers la droite,
+  faisait perdre la carte fine sans le dire (il ne restait que les salles visitées, entières) ; ce repli
+  ne sert plus qu'à une carte qui n'est pas sur les cases.
+* La balise, ce qui est pris, les salles visitées et réussies sont des identifiants : rien à convertir.
+* **Preuves** (`cosmic_tests "outremonde grand monde"`) : une sauvegarde 2.191–2.194 relue dans le monde
+  livré et réécrite à l'octet ; la même dans un monde agrandi de cinq salles à gauche et deux en haut :
+  balise, sac tombé, balise portative et carte aux mêmes lieux, puis relue dans le monde livré sans dérive.
+  Avec le vrai générateur, hors du dépôt (`outremonde_banc.py`, 240 salles, origine `[-5760, -1280]`) : les
+  65 salles et les 476 objets gardés sont aux mêmes lieux du monde ; à 65 salles le fichier ne diffère du
+  livré que par la clé `origine`. `kSimulationVersion` n'a pas bougé.
+* **Pas construit** : un sac enregistré hors de toute salle (fichier modifié à la main) reste où il est,
+  comme avant ; l'identifiant d'un sac (`sac_x_y`) est encore celui de sa place dans le fichier : à rendre
+  unique dans le monde à l'étape 4.
+
+### Étape 3, construite pour ce que les mesures demandaient
+
+Le générateur refuse d'écrire un fichier de plus de 45 000 objets (« Nothing was written », avec le renvoi à
+ce document) : vérifié hors du dépôt, 800 salles ordinaires refusées (48 794 objets), 700 acceptées (42 743).
+Le banc seul passe outre (`outremonde_banc.py`, sans `--limite`), hors du dépôt. Le reste de l'étape a été
+mesuré et laissé (§ 4, étape 3).
+
+### Le tracé du parcours n'est plus calculé dans l'Outremonde
+
+`buildProgressTrack` (un modèle de tout le niveau, pour la barre de progression et le « Parcours » de la
+pause) n'est plus lancé quand la scène est l'Outremonde : un monde à explorer n'a pas d'arrivée. La pause n'y
+montre donc plus de « Parcours » ; un niveau de la campagne garde le sien, barre comprise (un test le dit
+des deux côtés). Mémoire maximale du jeu, avant → après : **194 → 188 Mo à 65 salles, 351 → 281 Mo à 240
+salles** (≈ 0,3 Mo par salle en moins), et un cœur n'est plus occupé à l'arrivée.
+
+## 6. Ce qui n'est pas vérifié
+
+* **Aucune mesure sous Windows** ni avec une vraie carte graphique : les temps de rendu donnés sont ceux
+  du calcul, pas de l'affichage. Les ordres de grandeur du pas et du chargement devraient tenir ; à
+  confirmer avec `--perf-report` sur l'installateur.
+* Les mondes d'essai n'ont **que des salles ordinaires** des Racines. Les types du catalogue et les
+  bestiaires des autres régions peuvent peser plus par salle (≈ 61 objets par salle ici) : la limite de
+  430 salles par région est à revoir avec de vraies salles typées (le refus à 45 000 objets protège).
+* Que `LevelData::fromJson` puisse tourner **hors du fil principal** n'est pas prouvé (il lit des fichiers
+  de données ; pas de texture, à première lecture). `GameWorld::load`, lui, reste sur le fil principal,
+  sous le fondu : 46 ms à 240 salles, 111 ms à 800 avant l'étape 1.
+* Le fondu de 0,3 s suppose qu'une région de 430 salles se bâtit en moins de 0,3 s une fois `formeOfRoom`
+  corrigé : à mesurer à l'étape 5.
+* Les durées des tests du monde au-delà de 800 salles, et avec des salles typées.
+* Les empreintes de référence du monde livré dépendent aussi des **chiffres du bestiaire** : une session
+  qui change une créature des Racines les fera changer, à dessein (le test le dit et donne les nouvelles
+  valeurs à écrire).
+* L'approche B (monde continu) n'a pas été prototypée.
+
+[← Retour à L'Outremonde](OUTREMONDE.md)

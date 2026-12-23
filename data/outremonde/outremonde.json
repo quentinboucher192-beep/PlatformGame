@@ -57441,6 +57441,10 @@
   "generator": "tools/levelgen/outremonde.py",
   "outremonde": {
    "version": 1,
+   "origine": [
+    0,
+    0
+   ],
    "regions": [
     {
      "id": "seuil",

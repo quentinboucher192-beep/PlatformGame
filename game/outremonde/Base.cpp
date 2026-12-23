@@ -1,4 +1,5 @@
 #include "game/outremonde/Base.h"
+#include "game/outremonde/ObjetsMonde.h"
 
 #include <algorithm>
 #include <format>
@@ -218,6 +219,10 @@ std::shared_ptr<Base> Base::creer(Partie& p, const Json& cle, const LevelData& l
             b->placee_ = true;
             break;
         }
+    // The Brocante's stall: on which side of the plot it really stands (the sentence of the first steps says it).
+    for (const LevelObject& o : level.objects)
+        if (o.type == kMarchand && o.propStr("boutique") == "brocante" && b->placee_)
+            b->coteBrocante_ = o.rect.center().x >= b->terrain_.center().x ? 1 : -1;
     // The guardians, from the level as built (the save's one no longer holds those beaten).
     for (const LevelObject& o : (construit ? *construit : level).objects)
         if (o.type == "enemy" && jget<bool>(o.props, "boss", false) && !o.propStr("enemy").empty()) b->gardiens_.emplace_back(o.id, o.propStr("enemy"));
@@ -259,12 +264,14 @@ bool Base::surPlace(const GameWorld& w) const {
     return placee_ && w.player().alive() && terrain().expanded(kAutour).intersects(w.player().box);
 }
 
-namespace {
-const char* const kAccueil = "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».";
+const char* Base::accueil() const {
+    return coteBrocante_ > 0   ? "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager »."
+           : coteBrocante_ < 0 ? "Ta base : achète des meubles à La Brocante, juste à gauche, puis pose-les ici avec « Aménager »."
+                               : "Ta base : achète des meubles à La Brocante, puis pose-les ici avec « Aménager ».";
 }
 
 void Base::taire(GameWorld& w) {
-    std::erase_if(w.messages(), [](const WorldMessage& m) { return m.text == kAccueil; });
+    std::erase_if(w.messages(), [this](const WorldMessage& m) { return m.text == accueil(); });
 }
 
 void Base::accueillir(GameWorld& w) {
@@ -272,7 +279,7 @@ void Base::accueillir(GameWorld& w) {
     etat.vue = true;
     partie_.marquer();
     // (a plot already furnished — a save of before this sentence — needs no telling)
-    if (etat.meubles.empty()) w.hint(kAccueil, 8.0f);
+    if (etat.meubles.empty()) w.hint(accueil(), 8.0f);
 }
 
 void Base::dire(GameWorld& w, const std::string& text, bool bulle) {
