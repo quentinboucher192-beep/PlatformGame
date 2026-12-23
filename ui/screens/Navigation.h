@@ -22,6 +22,9 @@ struct LiveEvent;
 struct EnemyDefinition;
 struct GameplaySettings;
 struct PreparedStart;
+namespace outremonde {
+struct Save;
+}
 
 class GameServices;
 
@@ -110,6 +113,9 @@ struct PlayOptions {
     /// 2.191: L'Outremonde (`level` holds it as the save makes it, game/outremonde/Outremonde.h; `spawn` its last
     /// checkpoint): a run that counts for nothing in the records, its finds kept in its own save; left, the map.
     bool outremonde = false;
+    /// L'Antichambre (docs/OUTREMONDE_ANTICHAMBRE.md): a visit of the Outremonde on a save that lives in memory only
+    /// (Save::essai: never written), in the trial level; null: a real visit, on the player's save.
+    std::shared_ptr<const outremonde::Save> outremondeEssai;
 };
 
 /// A finished run's segments (results screen → Segments): this run, my best segments, my
@@ -188,12 +194,19 @@ std::unique_ptr<Scene> makeChainTraining(GameServices& g, ChainTrainingRequest r
 std::unique_ptr<Scene> makeSplashScene(GameServices& g);
 /// 2.64: the tutorial of the first launch: its welcome (« Commencer » / « Passer », confirmed),
 /// then the tutorial itself (nullptr from makeTutorialRun when its level cannot be read).
-std::unique_ptr<Scene> makeTutorialWelcome(GameServices& g);
+/// `outremonde`: the welcome of the Outremonde's entrance tutorial (start it, or go to the Seuil; Back: the map).
+std::unique_ptr<Scene> makeTutorialWelcome(GameServices& g, bool outremonde = false);
 std::unique_ptr<Scene> makeTutorialRun(GameServices& g);
 /// 2.81: the tutorial replayed by an administrator (PlayOptions::tutorialReplay): nothing of it is kept.
 std::unique_ptr<Scene> makeTutorialReplay(GameServices& g);
 /// 2.191: L'Outremonde, from the campaign map's portal (nullptr when its level cannot be read).
 std::unique_ptr<Scene> makeOutremonde(GameServices& g, PlayOptions opt = {});
+/// L'Antichambre, the Outremonde's entrance tutorial (nullptr when its level cannot be read): `opt` as makeOutremonde's.
+std::unique_ptr<Scene> makeOutremondeEssai(GameServices& g, PlayOptions opt = {});
+/// From the portal: the tutorial's welcome while Progression::outremondeTutorial is empty, else the Outremonde.
+std::unique_ptr<Scene> makeOutremondeEntree(GameServices& g);
+/// The real visit (the Seuil, or the player's last balise); the planets' map when the world cannot be read.
+std::unique_ptr<Scene> makeSeuil(GameServices& g);
 std::unique_ptr<Scene> makeMainMenu(GameServices& g);
 /// ADMINISTRATION (2.40, admin role only). `open`: "<section>[:<what>]", a section of adminnav::catalog() (none: the one
 /// opened last on this computer, else "dashboard"): "players:<search>[:confirm]", "calendar[:<YYYY-MM>[:<challenge id>

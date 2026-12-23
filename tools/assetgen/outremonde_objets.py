@@ -7,6 +7,8 @@ deterministic (no randomness):
   a clip per object for the ones lying in the world.
 * assets/ui/outremonde_hud.png: the icons of the HUD and of the screens, same cells: a life, the shards toward the
   next life, the purse, the bag, a free slot's mark.
+* assets/ui/outremonde_bestiaire.png: the icons of the bestiary (the pause's tab « Bestiaire »), same cells: the trophy
+  of a guardian beaten.
 * assets/sprites/objects/outremonde_coffre.png + assets/animations/outremonde_coffre.json: the chests of the world (wood, iron,
   crystal): closed (a glint), opening, open; 8 frames of 32 x 32 a row.
 * assets/sprites/objects/outremonde_sac.png + assets/animations/outremonde_sac.json: the bag left on the ground, 8 frames.
@@ -108,6 +110,7 @@ LOOKS = [
 ]
 HUD = [("vie", "life", "#e8eef5", "#f2c36b"), ("eclats", "shard", "#39f0d8", "#0f8f83"), ("bourse", "purse", "#c58d55", "#f2c36b"),
        ("sac", "bag", "#c58d55", "#7a4a1e"), ("libre", "slot", "#6a7396", "#6a7396")]
+BESTIAIRE = [("vaincu", "trophy", "#f2c36b", "#c58d55")]
 
 
 # ------------------------------------------------------------------------------------------- a reader of SVG shapes
@@ -674,6 +677,7 @@ def main():
     save(sheet([icon_frames(shape, c1, c2) for _, shape, c1, c2 in LOOKS]), "ui", "outremonde_objets.png")
     save_anim("outremonde_objets.json", "ui/outremonde_objets.png", CELL, CELL, (16, 16), [(i, r, FRAMES, 8, True) for r, i in enumerate(ids)])
     save(sheet([icon_frames(shape, c1, c2) for _, shape, c1, c2 in HUD]), "ui", "outremonde_hud.png")
+    save(sheet([icon_frames(shape, c1, c2) for _, shape, c1, c2 in BESTIAIRE]), "ui", "outremonde_bestiaire.png")
     chests()
     dropped_bag()
     crown()

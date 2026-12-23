@@ -1,8 +1,8 @@
-[← Retour à L'Outremonde](OUTREMONDE.md)
+[← Retour à L'Outremonde](OUTREMONDE.md) · [Accueil (README)](../README.md)
 
 # Conception finale : l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film
 
-> **Conception, pas encore construite.** Ce document décrit ce qui est à faire (l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film) ; `docs/OUTREMONDE.md` décrit ce qui existe. Une fois la fonction livrée, il devient sa description.
+> **Construite.** Ce document est la conception d'origine de l'Antichambre et de son mini film, gardée comme description ; les écarts entre elle et ce qui est livré sont notés à la fin (« Écarts à la livraison »).
 
 
 Base : « bac à sable », corrigée et allégée par le jury. Dépôt lu à 49afb400 + modifications non commises ; rien compilé ni lancé.
@@ -63,7 +63,7 @@ Touches (glyphes réellement réglés) : 1 « Voir la carte » {Pause} · 2 « A
 | 4 | **Ton sac** — Ce que tu portes est dans ton sac : pause, onglet « Sac ». Choisis un objet, puis « Utiliser », ou « Objet rapide » pour t'en servir sans quitter le jeu. Un objet utilisé, et la porte de droite s'ouvre. | **Your bag** — What you carry is in your bag: pause, "Bag" tab. Pick an object, then "Use", or "Quick object" to use it without leaving the action. Use one object, and the door on the right opens. |
 | 5 | **Balises et vies** — Balise allumée : tes cœurs sont rendus, et tu repartiras d'ici. Plus de cœurs : une vie en moins. Plus de vies : retour au Seuil, la moitié de la bourse perdue, et ton sac t'attend où tu es tombée. | **Beacons and lives** — Beacon lit: your hearts are given back, and you will start again from here. No hearts left: one life less. No lives left: back to the Threshold, half the purse lost, and your bag waits where you fell. |
 | 6 | **Regarde son cœur** — Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Les pousses de la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe. | **Watch its heart** — Here every creature gives a warning: its heart swells and whitens just before the attack. Move at that moment! The Layerling's shoots burst out under your feet: step aside, then strike. |
-| 7 | **Un pouvoir à la fois** — Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal ! | **One power at a time** — In the Otherworld you start without your powers: tablets give them back one by one, for good. Here is the Dash, on loan for this trial: rush into the crystal wall! |
+| 7 | **Tes pouvoirs, un par un** (livré ; « Un pouvoir à la fois » au dessin) — Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal ! | **One power at a time** — In the Otherworld you start without your powers: tablets give them back one by one, for good. Here is the Dash, on loan for this trial: rush into the crystal wall! |
 
 Le texte 4 reste vrai si un objet a déjà servi (la porte est alors ouverte). Le texte 7 ne dit pas comment on change de pouvoir : ce choix
 n'est pas livré. Indication unique des portes A, B, C (action `hint`) : « La porte s'ouvre. » / *The door opens.*
@@ -313,3 +313,22 @@ Laissé de côté : objectifs à l'écran, mort forcée, coffres de fer et de cr
 didacticiel dans la liste de l'administration, musique ou voix nouvelles, option de ligne de commande pour le film.
 
 [← Retour à L'Outremonde](OUTREMONDE.md)
+
+## Écarts à la livraison
+
+Ce qui est livré suit la conception ci-dessus, sauf :
+
+- **Film, plan 1** : l'anneau et la poussière du portail tournent grâce à deux fiches d'animation d'une image
+  (`assets/animations/stories/outremonde_anneau.json`, `outremonde_poussiere.json`) posées sur les textures existantes de
+  la carte, inchangées : le moteur des films ne fait tourner que les éléments `sprite`.
+- **Film, plan 3** : scène de 1200×540 (et non 960×540), pour que la caméra ait la place de son travelling.
+- **Film, plan 4** : pas de ciel ; la gardienne n'apparaît qu'à 3,5 s, et les cœurs sont des lueurs blanches posées sur
+  les silhouettes.
+- **Film, plan 5** : le monde s'assombrit quand le titre arrive, sinon ses lettres se perdent dans le vert des salles.
+- **Cartes sans second dessin** : la scène des cartes ne demande plus d'animation au nom vide (une erreur au journal).
+- `--outremonde-film [secondes]` (captures) s'ajoute à `--outremonde-didacticiel`.
+
+À relancer quand le monde grandit : `tools/assetgen/environment/story_outremonde.py`, puis
+`tools/levelgen/outremonde_film.py` (la coupe du film est tirée des salles réelles).
+
+[← Retour à L'Outremonde](OUTREMONDE.md) · [Accueil (README)](../README.md)
