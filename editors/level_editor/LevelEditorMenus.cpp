@@ -347,6 +347,8 @@ void LevelEditorScene::drawStatus(const Rect& r) {
                            : tool_ == Tool::Place && !pad && !keys ? (band ? "Glisser : tracer sa taille · Échap ou bouton Sélection : arrêter de poser"
                                                             : "Clic : poser · Échap ou bouton Sélection : arrêter de poser")
                            : pad                    ? "A : choisir, ou poser au centre de la vue · Y : menu · B : annuler · Stick droit : vue · Gâchettes : zoom"
+                           : keys && viewKeys_ && !ui.hasFocus()
+                               ? (selection_.empty() ? "Les flèches déplacent la vue · Échap : les rendre aux panneaux" : "Les flèches déplacent la vue · Échap : désélectionner")
                            : keys                   ? "Entrée sur un élément de la bibliothèque : le poser au centre de la vue · F10 : menus"
                            : tool_ == Tool::Pan     ? "Glisser : déplacer la vue · Molette : zoom"
                            : !hovered_.empty()      ? "Clic : choisir · Glisser : déplacer · Suppr : effacer"

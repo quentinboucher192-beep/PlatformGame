@@ -21883,14 +21883,9 @@
    ]
   },
   {
-   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
-   "where": [
-    "editors/level_editor/LevelEditorObjectMenu.cpp"
-   ]
-  },
-  {
    "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler",
    "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp",
     "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
@@ -67976,8 +67971,16 @@
    ]
   },
   {
+   "fr": "Les flèches déplacent la vue · Échap : désélectionner",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Les flèches déplacent la vue · Échap : les rendre aux panneaux",
    "where": [
+    "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
