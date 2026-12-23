@@ -24,7 +24,7 @@ struct ExploredMap {
 
     void reset(const Rect& levelBounds);
     void mark(const Rect& area);
-    /// Known from a map: shown, paler than what was seen (the cells already seen stay as they are; mark() takes them later).
+    /// Known from a map: shown, darker than what was seen (the cells already seen stay as they are; mark() takes them later).
     void markKnown(const Rect& area);
     /// Shown, but never seen by the player.
     bool knownOnly(int c, int r) const { return c >= 0 && r >= 0 && c < cols && r < rows && seen[static_cast<size_t>(r * cols + c)] == 2; }

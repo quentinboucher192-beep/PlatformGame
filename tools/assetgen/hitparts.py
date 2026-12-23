@@ -84,6 +84,7 @@ RIGS = {
     'aieule_racine': ('outremonde_aieule_racine:aieule_racine', ['corps', 'cœur', 'tête', 'bras', 'racines', 'feuilles']),
     'ver_conduits': ('outremonde_ver_conduits:ver_conduits', ['corps', 'cœur', 'tête', 'queue', 'cheminées', 'anneaux']),
     'reine_sables': ('outremonde_reine_sables:reine_sables', ['corps', 'cœur', 'tête', 'robe', 'lames', 'pétales']),
+    'fondeur': ('outremonde_fondeur:fondeur', ['corps', 'cœur', 'tête', 'joug', 'manteau', 'bras', 'creusets', 'chaînes']),
 }
 
 

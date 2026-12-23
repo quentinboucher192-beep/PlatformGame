@@ -17,6 +17,7 @@
 | Cases d'au moins 108 u | au moins 120 u | 108 u donnait cinq colonnes, et des noms coupés à 960x540 ; 120 u donne les quatre colonnes du § 2 |
 | Focus du clavier à l'arrivée dans la grille : non précisé | la première fois, il va à la rangée de la créature décrite (`OutremondeBestiaireVue::arrive`) | sinon la première rangée remplaçait aussitôt la créature nouvelle dans la fiche |
 | Sauvegarde jamais réécrite (`Save::newer`) | `vues` ne vit alors que le temps d'une scène : après une vie perdue, les mêmes créatures se dévoilent de nouveau | accepté : rien n'est écrit sur un fichier d'une version plus récente |
+| `omNeuves_` perdu quand la scène est refaite (vie perdue, « Recommencer », pierre de retour) | passé à la visite refaite (`PlayOptions::outremondeNeuves`) ; perdu seulement en quittant le monde | rencontrer une créature et mourir contre elle est le cas courant : le dévoilement attend la prochaine pause |
 | ×4 du trophée | `outremonde_objets.py --scale 4 --out DOSSIER` l'écrit avec les autres (1024 x 128) ; à proposer sur le site à la livraison | hors dépôt, comme toute ×4 |
 
 Demande : « faire comme un pokedex avec les ennemis rencontrés et ceux pas rencontrés on verrait que leur ombre pareil avec les boss ici ».
@@ -136,7 +137,7 @@ Leur nom est écrit tout de suite : rien n'attend l'animation.
 | `vues` | `outremonde::Save`, `std::set<std::string>`, clé `"vues"` à la racine d'`outremonde.json` | ids de créatures ; lue par `idSet` (64 caractères, 200 000 au plus) |
 | vaincu | rien de neuf | l'objet `enemy` à `boss` vrai du monde **tel que construit** est dans `taken` |
 | liste | rien de neuf | `content.enemies()` : `builtin`, et `outremonde` égal à une région de `Layout::regions` |
-| nouvelles | `GameScene::omNeuves_`, mémoire seule | perdues si la scène est refaite (vie perdue, sortie) avant l'ouverture : une animation de moins, rien d'autre |
+| nouvelles | `GameScene::omNeuves_`, mémoire seule | passées à la visite refaite (`PlayOptions::outremondeNeuves`) ; perdues seulement en quittant le monde avant l'ouverture : une animation de moins, rien d'autre |
 
 - **Version** : `kVersion` reste 1, une clé s'ajoute. Une version plus ancienne la garde (`Save::extra`).
 - **Ancienne sauvegarde** (2.191 à 2.194 : clé absente) : à l'entrée d'une vraie visite, les créatures posées dans les salles déjà visitées sont

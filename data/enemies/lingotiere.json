@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lingotiere",
+  "name": "Lingotière",
+  "description": "Un moule vivant, pris dans sa croûte. Tant qu'elle bat, elle démoule un Lingotin après l'autre.",
+  "family": "turret",
+  "animation": "animations/lingotiere.json",
+  "size": [
+    36,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 190,
+  "attackRange": 170,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "demoulage",
+      "name": "Démoulage",
+      "type": "summon",
+      "damage": 0,
+      "range": 170,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 0.7,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "summon",
+      "summonId": "lingotin",
+      "summonCount": 1,
+      "maxSummoned": 2,
+      "sound": "sounds/shell_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 240,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#a6ff1f",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}

@@ -33,8 +33,10 @@
 #include "ui/screens/BossStoryScene.h"
 #include "ui/screens/DeviceLostUi.h"
 #include "ui/screens/PauseScene.h"
+#include "game/outremonde/Base.h"
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Partie.h"
+#include "ui/screens/OutremondeBase.h"
 #include "ui/screens/OutremondeFilm.h"
 #include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PowerChoiceScene.h"
@@ -161,6 +163,7 @@ void GameScene::onEnter() {
     if (opt_.bossTraining) powerKeyExtra_ = opt_.bossTraining->powers;
     if (opt_.challenge) powerKeyExtra_ = opt_.challenge->challenge.rules.powers;
     refreshPowerKeys();
+    if (opt_.outremonde) outremondeKeysAvis();
     const bool counted = !world_->training();  // a training (or challenge) run records nothing
     // 2.95: an attempt from a StartPos starts once the level version is known (startFromStartPos);
     // 2.117: a launched start too (startLaunched).
@@ -1364,9 +1367,13 @@ void GameScene::restart() {
         PlayOptions o;
         o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
         o.outremonde = true;
-        if (opt_.outremondeEssai)  // the doors before the balise close again: back to it only, else the trial starts afresh
-            o.outremondeEssai = std::make_shared<const outremonde::Save>(
-                omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Balise && !omSave_.balise.empty() ? omSave_ : outremonde::Save::essai());
+        o.outremondeNeuves = omNeuves_;  // the bestiary: still to be shown in the pause of the visit made again
+        if (opt_.outremondeEssai) {  // the doors before the balise close again: back to it only, else the trial starts afresh
+            const bool balise = omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Balise && !omSave_.balise.empty();
+            o.outremondeEssai = std::make_shared<const outremonde::Save>(balise ? omSave_ : outremonde::Save::essai());
+            // The last life lost or a stone of return: where the real game goes to the Seuil, the trial starts over — said.
+            if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Retour || omPartie_->suite() == outremonde::Partie::Suite::Seuil)) o.trainingNote = "Ici, c'est un essai : il reprend du début.";
+        }
         g_.app.replaceTop(makeGameScene(g_, level_.id, std::move(o)), 0.3f);
         return;
     }
@@ -2371,6 +2378,8 @@ void GameScene::render(float alpha) {
         UIContext& ui = g_.ui;
         std::vector<Rect> avoid{bossArrowRect_, trainingRefsRect_, trainingTagRect_};
         avoid.insert(avoid.end(), enemyArrowAreas_.begin(), enemyArrowAreas_.end());
+        omArrowsWas_.assign(enemyArrowAreas_.begin(), enemyArrowAreas_.end());
+        omArrowsWas_.push_back(bossArrowRect_);
         avoid.insert(avoid.end(), session_.drawn().begin(), session_.drawn().end());
         if (ghostRun_.active()) avoid.push_back(ghostRun_.hudRect());
         if (bannerShown()) avoid.push_back(trainingBannerRect_);
@@ -2462,6 +2471,8 @@ void GameScene::render(float alpha) {
         hud_.occupied(taken);
         // (Its own place of the frame before is among them — what the bosses' bars keep off: not in its own way.)
         std::erase_if(taken, [was = omFormes_.badge()](const Rect& r) { return r == was; });
+        // Nor the arrows: they keep off the badge themselves (it would jump aside each time one comes near).
+        std::erase_if(taken, [&](const Rect& r) { return std::find(omArrowsWas_.begin(), omArrowsWas_.end(), r) != omArrowsWas_.end(); });
         const bool film = world_->cinematic().active() || world_->state() == WorldState::Intro;
         omFormes_.draw(g_.ui, world_->player(), taken, g_.ui.acceptsInput() && !ended_ && world_->state() == WorldState::Playing && !film,
                        !g_.settings.gameplay.focusMode && !film);
@@ -2917,6 +2928,9 @@ void GameScene::outremondePrepare() {
             if (d && !d->outremonde.empty() && room >= 0 && omSave_.visited.contains(omLayout_.rooms[static_cast<size_t>(room)].id))
                 omSave_.vues.insert(d->id);
         }
+    for (const std::string& id : opt_.outremondeNeuves)  // met in the visit before this one, not yet shown
+        if (omSave_.vues.contains(id)) omNeuves_.insert(id);
+    opt_.outremondeNeuves.clear();
     const outremonde::Start st = outremonde::apply(level_, omSave_);
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
@@ -2925,6 +2939,8 @@ void GameScene::outremondePrepare() {
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
     omPartie_->vif = omSave_.vif;
+    omPartie_->base = outremonde::Base::creer(*omPartie_, jfield(omSave_.extra, "base"), level_, opt_.level ? &*opt_.level : nullptr);  // étape 4: the plot and its furniture
+    if (const auto bed = omPartie_->base->reveil()) opt_.spawn = bed;  // she sleeps in her bed (a portable balise, below, comes first)
     omPartie_->trouves = st.trouves;
     omPartie_->tablettes = st.tablettes;
     powerKeyExtra_ = st.trouves;  // a power found and not carried keeps its key (« Touches de ce niveau », the tab « Pouvoirs »)
@@ -2940,7 +2956,9 @@ void GameScene::outremondeStart() {
     pl.health = pl.maxHealth();
     world_->outremonde = omPartie_;
     omPartie_->demarrer(*world_, omHearts_);  // étape 2: 3 hearts and the crystal hearts taken, what the arrival tells
+    if (opt_.outremondeEssai && !opt_.trainingNote.empty()) world_->hint(opt_.trainingNote, 6.0f);  // « il reprend du début »
     if (opt_.level) omPartie_->reprendreVif(*world_, *opt_.level, omSave_.visited, omSave_.taken);  // the vif: what was explored before it existed
+    omPartie_->base->recompenser(*world_, omSave_.taken);  // étape 4: what a guardian beaten gives, once
     // The balise she arrives at is lit already: touched as new, it would give every heart back at each return.
     if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
@@ -2948,6 +2966,25 @@ void GameScene::outremondeStart() {
     if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
         explored_.seen = omSave_.map;
         for (uint8_t& v : explored_.seen) v = v ? 1 : 0;
+        // 2.193 and 2.194 wrote the rooms of a region's map read as seen: the ones she never entered are known from
+        // the map only (told again by outremondeMaps below, under their veil). What she entered stays hers, whole.
+        if (omPartie_ && !omPartie_->etat.cartes.empty()) {
+            const std::vector<std::string>& read = omPartie_->etat.cartes;
+            const std::vector<uint8_t> kept = explored_.seen;
+            const auto cells = [&](const Rect& area, const auto& each) {
+                const int c0 = std::max(0, static_cast<int>(std::floor((area.x - explored_.bounds.x) / explored_.cell)));
+                const int r0 = std::max(0, static_cast<int>(std::floor((area.y - explored_.bounds.y) / explored_.cell)));
+                const int c1 = std::min(explored_.cols, static_cast<int>(std::ceil((area.right() - explored_.bounds.x) / explored_.cell)));
+                const int r1 = std::min(explored_.rows, static_cast<int>(std::ceil((area.bottom() - explored_.bounds.y) / explored_.cell)));
+                for (int row = r0; row < r1; ++row)
+                    for (int c = c0; c < c1; ++c) each(static_cast<size_t>(row * explored_.cols + c));
+            };
+            for (const outremonde::Room& r : omLayout_.rooms)
+                if (r.kind != "cachee" && !omSave_.visited.contains(r.id) && std::find(read.begin(), read.end(), r.region) != read.end())
+                    cells(r.rect, [&](size_t k) { explored_.seen[k] = 0; });
+            for (const outremonde::Room& r : omLayout_.rooms)  // a cell shared with a room she entered: as it was
+                if (omSave_.visited.contains(r.id)) cells(r.rect, [&](size_t k) { explored_.seen[k] = kept[k]; });
+        }
     } else {
         // The world grew since this save (another grid): the rooms entered, whole.
         for (const outremonde::Room& r : omLayout_.rooms)
@@ -2963,6 +3000,7 @@ void GameScene::outremondeStart() {
         // A save cannot own a form no room of this world gives (the Foreuse, until its guardian's room exists).
         if (opt_.level) omSave_.formes.owned &= outremonde::formesOffered(*opt_.level);
         if (!(omSave_.formes.owned & outremonde::formeBit(omSave_.formes.current))) omSave_.formes.current = outremonde::Forme::Nova;
+        omSave_.formes.annonce &= omSave_.formes.owned;
         outremondeFormes(false);  // a guardian beaten before her form existed: owned from now on, and told below
         pl.setFormes(*world_, omSave_.formes.owned, omSave_.formes.current);
     }
@@ -2983,6 +3021,7 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
         const LevelObject* o = level_.findObject(source);
         changed = o && outremonde::keptOnceTaken(*o) && omSave_.taken.insert(source).second;
         if (changed && trigger == "bossDefeated") outremondeFormes(true);  // étape 3: a guardian's form
+        if (changed && trigger == "bossDefeated" && omPartie_ && omPartie_->base) omPartie_->base->recompenser(*world_, omSave_.taken);  // étape 4
     } else if (trigger == "forme") {
         // Étape 3: the form she takes is kept (the next visit starts in it).
         const outremonde::Forme f = outremonde::formeFromId(source);
@@ -2999,6 +3038,8 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
         changed = true;
     } else if (trigger == outremonde::kOuvrirBoutique) {
         if (const LevelObject* o = level_.findObject(source)) omShop_ = outremonde::Catalogue::jeu().rangBoutique(o->propStr("boutique"));
+    } else if (outremondeBaseEvenement(trigger)) {
+        omBase_ = trigger;  // étape 4: the plot laid out, a chest of the base opened
     }
     // The end of a room, whatever else this event gave. Not while she falls (a countdown runs out then too), unless it
     // took something for good: a guardian beaten as she dies will not come back to end his room.
@@ -3052,6 +3093,8 @@ void GameScene::outremondeUpdate(float dt) {
     if (omShop_ >= 0 && !ended_ && !omAgain_ && !g_.app.stackChangePending())  // leaving: the shop would hold a game destroyed
         g_.app.pushScene(makeOutremondeBoutique(g_, *this, omShop_));  // the world waits under it
     omShop_ = -1;
+    if (!omBase_.empty() && !ended_ && !omAgain_ && !g_.app.stackChangePending()) g_.app.pushScene(makeOutremondeBase(g_, *this, omBase_));
+    omBase_.clear();
 }
 
 void GameScene::outremondeFollow(bool top) {
@@ -3078,6 +3121,7 @@ void GameScene::outremondeOrder(uint32_t command) {
     stepWorld(*world_, frame, kSimDt);
     outremondeFollow(false);
     syncPowerKeys();  // a power put on or away from the pause: the keys on screen follow at once (a still step has no input)
+    omCompanions_.update(*world_, 0.0f);  // a pocket used from the pause: what a « Porteuse » lends is read again before the pause's line
 }
 
 bool GameScene::outremondeLeaving() const { return omAgain_ || (omPartie_ && omPartie_->suite() != outremonde::Partie::Suite::Aucune); }
@@ -3090,7 +3134,7 @@ void GameScene::outremondeFormes(bool atOnce) {
         const auto f = static_cast<outremonde::Forme>(i);
         if (!(earned & outremonde::formeBit(f)) || (omSave_.formes.owned & outremonde::formeBit(f))) continue;
         omSave_.formes.owned |= outremonde::formeBit(f);
-        omFormeNews_.push_back(f);  // told once no title is on screen (outremondeFormeNews)
+        omSave_.formes.annonce |= outremonde::formeBit(f);  // told once no title is on screen (outremondeFormeNews), kept until then
         won = true;
         if (atOnce && world_) world_->player().grantForme(f);
     }
@@ -3100,8 +3144,9 @@ void GameScene::outremondeFormes(bool atOnce) {
 bool GameScene::outremondeAnnonce() const {
     // One at a time, never over another title (« VAINCU », a region's name, « Plus de vies »): it waits for its end.
     // … nor while the messages are not drawn (« Mode concentré », the wheel of the forms open): it would be used up unseen.
+    // … nor while Nova falls (the world stays « Playing » for the 1.1 s of it): the visit is made again right after, unread.
     if (!world_ || world_->state() != WorldState::Playing || world_->cinematic().active() || omAgain_ || ended_ || !messagesVisible(g_.settings.gameplay) ||
-        world_->player().formes().wheel)
+        world_->player().formes().wheel || !world_->player().alive())
         return false;
     const auto& shown = world_->messages();
     return std::none_of(shown.begin(), shown.end(), [](const WorldMessage& m) {
@@ -3115,10 +3160,32 @@ void GameScene::outremondeVifAvis() {
     omPartie_->avisGardeMontre();
 }
 
+void GameScene::outremondeKeysAvis() {
+    // The wheel's key and button are its own in the Outremonde (PowerKeys: the command wins): a power the player had
+    // set on one of them has none here — said at each arrival, with where to give it another.
+    // Only a power she has found (the others have no key to speak of yet), and for the device being played.
+    if (!world_ || !omPartie_) return;
+    const std::string form = actionLabel(Action::Form);
+    const bool pad = g_.app.input().lastDevice() == InputDevice::Gamepad;
+    for (const ResolvedPowerKey& k : powerKeys_.powers) {
+        if (!omPartie_->trouve(k.power) || (pad ? k.padCommand : k.keyCommand) != form) continue;
+        const PowerDefinition* def = g_.content.power(k.power);
+        world_->hint(std::format("{} : sa touche est celle de la roue des formes. Pause › Touches de ce niveau pour lui en donner une autre.",
+                                 def ? def->name : k.power),
+                     8.0f);
+        return;
+    }
+}
+
 void GameScene::outremondeFormeNews() {
-    if (omFormeNews_.empty() || !outremondeAnnonce()) return;
-    const outremonde::Forme f = omFormeNews_.front();
-    omFormeNews_.erase(omFormeNews_.begin());
+    // What is still to tell lives in the save: a visit made again before the title (a life lost during « VAINCU »,
+    // the game left) tells it at the next one.
+    if (!(omSave_.formes.annonce & omSave_.formes.owned) || !outremondeAnnonce()) return;
+    outremonde::Forme f = outremonde::Forme::Count;
+    for (int i = 1; i < outremonde::kFormes && f == outremonde::Forme::Count; ++i)
+        if (omSave_.formes.annonce & omSave_.formes.owned & outremonde::formeBit(static_cast<outremonde::Forme>(i))) f = static_cast<outremonde::Forme>(i);
+    omSave_.formes.annonce &= static_cast<uint16_t>(~outremonde::formeBit(f));
+    outremondeSave();
     WorldMessage m;
     m.style = WorldMessage::Style::Title;
     m.text = std::format("Forme {}", outremonde::formeInfo(f).name);
@@ -3132,6 +3199,7 @@ void GameScene::outremondeSave() {
     if (omPartie_ && omPartie_->suite() == outremonde::Partie::Suite::Seuil) omSave_.balise.clear();
     if (omPartie_) omSave_.objets = omPartie_->etat.toJson();  // 2.192: lives, purse, bag
     if (omPartie_) omSave_.vif = omPartie_->vif;
+    if (omPartie_ && omPartie_->base) omSave_.extra["base"] = omPartie_->base->etat.toJson();  // étape 4
     if (omPartie_ && omPartie_->demarree()) {
         // The choice; what a later version's world gives and this one does not stays chosen (as `powers` keeps it found).
         // Each keeps the place it had in the list read: that version's order of slots, which bounds the list itself.

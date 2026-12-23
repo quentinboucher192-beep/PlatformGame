@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { api, buildReplay, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 import { LH, LH2, PNG, octet, pkg, publish, zip, levelJson } from "./publish";
+import { inspectPackage } from "../src/community";
 
 beforeEach(seedAll);
 
@@ -56,6 +57,20 @@ describe("community levels", () => {
         const noExit = JSON.parse(levelJson());
         noExit.objects = noExit.objects.filter((o: any) => o.type !== "exit");
         expect((await put(await zip({ ...base, "COSMIC_LEVEL/level.json": JSON.stringify(noExit) }))).body.error.message).toContain("sortie");
+        // The Outremonde's own objects (no editor lists them): a level file edited by hand to hold one is refused,
+        // with or without a rectangle.
+        for (const type of ["crevice", "wire", "soft_earth", "om_coffre", "om_objet", "om_marchand"]) {
+            const own = JSON.parse(levelJson());
+            own.objects.push(type === "wire" ? { id: "o9", type } : { id: "o9", type, rect: [200, 400, 32, 16] });
+            const res = await put(await zip({ ...base, "COSMIC_LEVEL/level.json": JSON.stringify(own) }));
+            expect(res.status).toBe(422);
+            expect(res.body.error.code).toBe("PACKAGE_INVALID");
+            expect(res.body.error.message).toContain("Outremonde");
+            // … at an upload only: reading a package (those already published are read again when an administrator
+            // deletes an entity) goes on working.
+            const read = await inspectPackage(await zip({ ...base, "COSMIC_LEVEL/level.json": JSON.stringify(own) }));
+            expect(read.levelId).toBe(JSON.parse(levelJson()).id);
+        }
         // Stored (not deflated) packages are fine too.
         expect((await put(await zip(base, false))).status).toBe(200);
         // A completion replay played on another version of the level is refused.

@@ -390,6 +390,11 @@ void firstUse(int width, int height, Language lang) {
                 CHECK(g.content.level(one) != nullptr && g.content.level(two) != nullptr);
             }
 
+            // ---- A name that Windows keeps for itself (« Con », « Nul »…): the level gets a file it can have.
+            while (scene->tabCount() > 2) scene->closeNowForTest(scene->tabCount() - 1);
+            CHECK(scene->createForTest("", "Con") && level().id.rfind("con_", 0) == 0 && level().name == "Con");  // (« con_2 », or the next one free)
+            CHECK(!scene->createForTest("nul", "Autre") && !scene->newErrorForTest().empty());
+
             // ---- The last tab closed: an untitled level in its place; closed again, the same id (the tab being closed
             // no longer holds it: « Nouveau niveau 2 » did not become « 3 », then « 2 » again).
             while (scene->tabCount() > 1) scene->closeNowForTest(scene->tabCount() - 1);

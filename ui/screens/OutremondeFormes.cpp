@@ -38,7 +38,10 @@ constexpr Color kInkRed{150, 30, 62, 255};
 
 /// The scroll of the forms (tools/assetgen/environment/outremonde_parchemin_art.py), read once.
 struct Scroll {
-    TexturePtr tex;
+    // Not owned: the resources of the Application that plays and the HUD that draws hold it. A static that owned it
+    // would free it after its renderer (two Applications in one process: the tests).
+    std::weak_ptr<Texture> held;
+    const Texture* tex = nullptr;  // the one of the HUD that is drawing (FormesHud::draw sets it; it holds it)
     std::map<std::string, Rect> frames;
     bool ok() const { return tex && frames.size() >= 14; }
     const Rect& at(const char* name) const {
@@ -74,14 +77,26 @@ void piece(Renderer& r, const Scroll& sc, const char* name, Vec2 c, float size, 
 }
 
 constexpr float kPointerShow = 2.5f;  // as a film's (BossStoryScene)
+
 constexpr int kMouseWait = 120;       // steps: a second
 
 }  // namespace
 
+float FormesHud::petit(const UIContext& ui) { return std::max(13.0f, 11.5f / ui.s(1.0f)); }
+float FormesHud::courant(const UIContext& ui) { return std::max(16.0f, 11.5f / ui.s(1.0f)); }
+const Texture* FormesHud::scrollTexture() { return scroll().held.lock().get(); }
+
+void FormesHud::setSheets(const outremonde::FormeSheets& s) {
+    sheets_ = s;
+    scrollTex_ = scroll().held.lock();
+}
+
 outremonde::FormeSheets FormesHud::loadSheets(ResourceManager& res) {
     outremonde::FormeSheets sheets{};
-    if (Scroll& sc = scroll(); !sc.ok()) {
-        sc.tex = res.texture("sprites/objects/outremonde_parchemin.png");
+    {  // At each visit: the texture is the resources' of the Application that plays (never one of a closed window).
+        Scroll& sc = scroll();
+        sc.held = res.texture("sprites/objects/outremonde_parchemin.png");
+        sc.tex = nullptr;
         sc.frames.clear();
         if (auto j = res.json("sprites/objects/outremonde_parchemin.json"); j && j->contains("frames") && (*j)["frames"].is_object())
             for (auto& [k, v] : (*j)["frames"].items())
@@ -103,6 +118,9 @@ InputFrame FormesHud::frame(InputFrame f, const PlayerInput& in, const Player& p
     const outremonde::FormeState& fs = p.formes();
     const bool open = fs.wheel;
     aim_ = outremonde::wheelPoint(in.move.x, in.move.y);
+    // A direction pointed: the pointer left on a disc says nothing more until the mouse moves again (draw()).
+    if (!open) keysAimed_ = false;
+    else if (aim_ != Forme::Nova) keysAimed_ = true;
     // The direction of a form in this frame; Nova: none, and Form pressed again when another form is still pointed.
     const auto point = [&](Forme to) {
         const Vec2 d = formeInfo(to).dir;
@@ -147,8 +165,10 @@ InputFrame FormesHud::frame(InputFrame f, const PlayerInput& in, const Player& p
         f.held |= bit;
         if (!open) f.pressed |= bit;
     }
-    // The form under the pointer is the one pointed (Form let go, or a click, takes it).
-    if (open && hover_ >= 0 && fs.owns(static_cast<Forme>(hover_))) point(static_cast<Forme>(hover_));
+    // The form under the pointer is the one pointed (Form let go, or a click, takes it) — unless a direction is
+    // held or was the last to point: the keyboard and the gamepad win over a pointer left on a disc (a direction
+    // let go a step before the key would give the hand back to it).
+    if (open && hover_ >= 0 && aim_ == Forme::Nova && !keysAimed_ && fs.owns(static_cast<Forme>(hover_))) point(static_cast<Forme>(hover_));
     return f;
 }
 
@@ -217,24 +237,25 @@ FormesHud::Layout FormesHud::layout(UIContext& ui, Forme shown, bool owned, cons
     const float padX = l.zoom * 20.0f + ui.s(6), roll = l.zoom * 16.0f;
     const float textW = std::min(W - ui.s(16) - padX * 2.0f, std::max(ring * 2.0f + l.cell * 2.6f, ui.s(520)));
     const std::string title = "FORMES DE NOVA";
-    l.titleFont = ui.fitFont(title, FontFace::Bold, 20.0f, textW);
+    l.titleFont = ui.fitFont(title, FontFace::Bold, std::max(20.0f, 11.5f / ui.s(1.0f)), textW);
     const float titleH = ui.text().measure(title, FontFace::Bold, ui.s(l.titleFont)).y;
     const std::string name = nameOf(shown, owned);
     l.nameFont = ui.fitFont(name, FontFace::Bold, 24.0f, textW);
     // The room of the longest text of each line, whatever form is shown: the discs never move with the form
     // under the pointer (what is drawn is what the mouse is tested against).
-    float nameH = 0.0f, opensH = 0.0f, limitH = 0.0f, keysH = ui.text().measureWrapped(keysText, FontFace::Body, ui.s(13), textW).y;
+    const float small = ui.s(petit(ui)), body = ui.s(courant(ui));
+    float nameH = 0.0f, opensH = 0.0f, limitH = 0.0f, keysH = ui.text().measureWrapped(keysText, FontFace::Body, small, textW).y;
     for (int i = 0; i < kFormes; ++i)
         for (const bool own : {true, false}) {
             const Forme f = static_cast<Forme>(i);
             const std::string n = nameOf(f, own);
             nameH = std::max(nameH, ui.text().measure(n, FontFace::Bold, ui.s(ui.fitFont(n, FontFace::Bold, 24.0f, textW))).y);
-            opensH = std::max(opensH, ui.text().measureWrapped(opensOf(f, own), FontFace::Body, ui.s(16), textW).y);
+            opensH = std::max(opensH, ui.text().measureWrapped(opensOf(f, own), FontFace::Body, body, textW).y);
             if (const std::string lim = limitOf(f, own); !lim.empty())
-                limitH = std::max(limitH, ui.text().measureWrapped(lim, FontFace::Body, ui.s(16), textW).y);
+                limitH = std::max(limitH, ui.text().measureWrapped(lim, FontFace::Body, body, textW).y);
         }
     for (const bool byMouse : {true, false})
-        keysH = std::max(keysH, ui.text().measureWrapped(keysOf(ui.input(), byMouse), FontFace::Body, ui.s(13), textW).y);
+        keysH = std::max(keysH, ui.text().measureWrapped(keysOf(ui.input(), byMouse), FontFace::Body, small, textW).y);
     const float gap = ui.s(8), pad = roll + ui.s(8);
     const float wheelH = (ring + l.cell) * 2.0f;
     const float total = pad + titleH + gap + wheelH + gap + nameH + gap + opensH + (limitH > 0.0f ? gap + limitH : 0.0f) + gap + keysH + pad;
@@ -296,7 +317,9 @@ void FormesHud::drawForme(UIContext& ui, Forme f, Vec2 c, float radius, bool own
 
 void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& taken, bool allowed, bool badgeShown) {
     time_ += ui.dt();
+    scroll().tex = scrollTex_.get();  // this HUD's parchment, for what it draws below
     badge_ = {};
+    panel_ = {};
     wheelShown_ = false;
     hover_ = -1;
     const outremonde::FormeState& fs = p.formes();
@@ -315,6 +338,7 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
         if (in.mouseMovedThisFrame() || in.mousePos() != lastMouse_ || in.mousePressed(1)) {
             lastMouse_ = in.mousePos();
             pointer_ = kPointerShow;
+            mouseMoved();  // its pointer counts again
         } else {
             pointer_ = std::max(0.0f, pointer_ - ui.dt());
         }
@@ -327,10 +351,10 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
         const std::string title = std::format("Forme : {}", formeInfo(cur).name);
         const std::string hint = Glyphs::keyAndButton(ui.input(), Action::Form) + " + direction";
         const float disc = ui.s(20), pad = ui.s(8), gap = ui.s(8);
-        const float room = ui.s(220);
-        const float titleFont = ui.fitFont(title, FontFace::Bold, 16.0f, room), hintFont = ui.fitFont(hint, FontFace::Body, 13.0f, room);
+        // Both lines at their size (never under the floor of the small texts): the label is as wide as the longer.
+        const float titleFont = courant(ui), hintFont = petit(ui);
         const Vec2 ts = ui.text().measure(title, FontFace::Bold, ui.s(titleFont)), hs = ui.text().measure(hint, FontFace::Body, ui.s(hintFont));
-        const float textW = std::min(room, std::max(ts.x, hs.x));
+        const float textW = std::max(ts.x, hs.x);
         const float w = pad + disc * 2.0f + gap + textW + pad, h = std::max(disc * 2.0f, ts.y + ui.s(2) + hs.y) + pad * 2.0f;
         // Its place: the first of these that nothing of the HUD touches (bottom left, as the mock-up; then up the left edge).
         const float m = ui.s(20);
@@ -388,11 +412,13 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
     if (allowed && ui.usingPointer())
         for (int i = 0; i < kFormes; ++i)
             if (distance(ui.input().mousePos(), l.at[static_cast<size_t>(i)]) <= l.cell) hoveredForme = i;
-    if (hoveredForme >= 0 && static_cast<Forme>(hoveredForme) != shown) {
+    // (A direction held wins over the pointer: what is shown is what the frames point.)
+    if (hoveredForme >= 0 && aim_ == Forme::Nova && !keysAimed_ && static_cast<Forme>(hoveredForme) != shown) {
         shown = static_cast<Forme>(hoveredForme);
         l = layout(ui, shown, fs.owns(shown), keys);
     }
     hover_ = hoveredForme;
+    panel_ = l.panel;
     const bool shownOwned = fs.owns(shown);
     ui.r().fillRect({0, 0, W, H}, Color{6, 6, 18, 120});
     const Scroll& sc = scroll();
@@ -425,9 +451,9 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
         else ui.r().drawCircle(l.at[static_cast<size_t>(i)], l.cell + ui.s(4), kGold, ui.s(1.6f));
     }
     ui.text().draw(nameOf(shown, shownOwned), {l.name.center().x, l.name.y}, style(ui, l.nameFont, kInk, FontFace::Bold, Align::Center));
-    ui.labelWrapped(opensOf(shown, shownOwned), l.opens.pos(), l.opens.w, 16, shownOwned ? kInkGreen : kInkSoft);
-    if (const std::string lim = limitOf(shown, shownOwned); !lim.empty()) ui.labelWrapped(lim, l.limit.pos(), l.limit.w, 16, kInkRed);
-    ui.labelWrapped(keys, l.keys.pos(), l.keys.w, 13, kInkSoft);
+    ui.labelWrapped(opensOf(shown, shownOwned), l.opens.pos(), l.opens.w, courant(ui), shownOwned ? kInkGreen : kInkSoft);
+    if (const std::string lim = limitOf(shown, shownOwned); !lim.empty()) ui.labelWrapped(lim, l.limit.pos(), l.limit.w, courant(ui), kInkRed);
+    ui.labelWrapped(keys, l.keys.pos(), l.keys.w, petit(ui), kInkSoft);
     if (!allowed || !ui.input().mousePressed(1)) return;
     const Vec2 m = ui.input().mousePos();
     if (hoveredForme >= 0) askForme(p, static_cast<Forme>(hoveredForme));

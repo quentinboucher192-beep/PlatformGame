@@ -2,13 +2,13 @@
 
 # L'Outremonde : catalogue des types de salles
 
-**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Il a ensuite choisi de viser 500 heures : le catalogue passe de trois à cinq variantes par type ; les deux dernières de chaque fiche, (d) et (e), sont nouvelles et n'ont pas encore été relues par lui. Deux types sont écrits dans le générateur (`halte`, `porte_qui_se_referme`) ; aucune salle livrée n'en vient encore. Pour en écrire un autre : section 9.
+**État** : validé par le joueur le 22 décembre 2026. Les choix par défaut de la dernière section sont donc retenus, tant qu'il n'en change pas un. Il a ensuite choisi de viser 500 heures : le catalogue passe de trois à cinq variantes par type ; les deux dernières de chaque fiche, (d) et (e), sont nouvelles et n'ont pas encore été relues par lui. Dix-neuf types sont écrits dans le générateur (les fonctions `@type_de_salle` de `tools/levelgen/outremonde_salles.py` : `halte`, `porte_qui_se_referme`, `portes_en_bascule`, `mur_qui_ment`, `code_des_cristaux`, `caisse_porteuse`, `tresor_sous_verre`, `butin_piege`, `salle_piege`, `arene_changeante`, `constellation`, `trois_grilles`, `epreuve_du_pouvoir`, `passage_retour`, `sol_interdit`, `danger_aux_trousses`, `grand_puits`, `voyage_suspendu`, `pas_mesure`) ; `convoi` est écrit à part et n'est pas livré ; aucune salle livrée n'en vient encore. Pour en écrire un autre : section 9.
 
 47 types, 235 variantes, 8 familles. **35 types se construisent avec le moteur d'aujourd'hui**, sans rien y ajouter, au moins pour leurs premières variantes ; 5 attendent des créatures ou un petit réglage, 7 attendent les formes, la base ou les compagnons.
 
 Un type est **une chose à faire**, pas un décor : la région donne le décor, les créatures et la mécanique ; le type donne le but et le geste. Aujourd'hui les cinq modèles de salle ordinaire font presque tous faire la même chose : monter des branches et prendre des éclats.
 
-**Source** : fusion des 59 types des quatre propositions, avec les deux inventaires. Les objets cités sont comparés au registre `EntityFactory.cpp`. Fiches écrites en lisant le code : durées et difficultés sont des visées, seuls les deux types écrits sont passés au solveur (section 8).
+**Source** : fusion des 59 types des quatre propositions, avec les deux inventaires. Les objets cités sont comparés au registre `EntityFactory.cpp`. Fiches écrites en lisant le code : durées et difficultés sont des visées, seuls les types écrits sont passés au solveur (section 8).
 
 ## 1. Vue d'ensemble
 
@@ -827,6 +827,8 @@ Ensuite : Le danger aux trousses, Le grand puits, Le voyage suspendu, Le convoi,
 - **Le contrôle d'accès des tests** ne connaît pas les tyroliennes, canons, pendules, petites planètes, courants, marées, la gravité, ni les trajets de plateformes : un trésor gardé atteint seulement par eux serait déclaré hors d'atteinte. En attendant, poser au bout un accès que le contrôle comprend, ou lui apprendre ces objets (`accessOf`).
 - **Jamais livrés, donc une salle d'essai d'abord** : `thorn_wall`, `pendulum`, `cannon`, `boost_pad`, `current`, `tide`, `gravity_zone`, `mini_planet`, `balance`.
 - **Coffres et clés** livrés sont figés dans `LIVRES` (`tools/levelgen/outremonde_om_objets.py`) : à chaque livraison, y copier l'entrée affichée par le générateur avant `--freeze`. `python3 tools/levelgen/outremonde_essai.py` vérifie qu'une salle ajoutée ne déplace rien.
+- **Une salle livrée ne change que par son passage** (`passe`, `a_blanc`, `tools/levelgen/outremonde.py`) : le générateur pose d'abord chaque salle ordinaire telle qu'elle a été livrée, puis n'ouvre un passage ajouté depuis que là où rien d'elle ne gêne — seuls des branches, des éclats et des orbes peuvent se trouver dans la place du passage, et ils y restent ; l'escalier vient à côté. Aucune créature, aucun éclat ne disparaît ni ne bouge. Si aucune place ne convient, la case est refusée (« no way into … »). L'essai et le test « a save of a version released… » échouent dès qu'une créature ou un éclat livré manque ou a bougé (le témoin de chaque version les liste).
+- **Des salles gardées ordinaires pour les coffres et les clés** (`reserver`, `tools/levelgen/outremonde.py`) : coffres et clés d'une livraison ne sont tirés que dans ses salles ordinaires, et un catalogue assez riche n'en laisserait aucune. Dès quatre salles nouvelles, une livraison en garde donc une sur cinq, jamais moins de deux (un coffre et la clé qui l'ouvre), réparties le long du chemin et prises parmi les salles en bout de chemin quand il y en a deux ; jamais une balise (une halte) ni un groupe de cases. Le générateur les nomme (« release N: … rooms kept plain for its chests and keys »). Une livraison de moins de quatre salles n'a ni coffre ni clé. L'essai inscrit douze types de plus et vérifie qu'il reste ces salles, un coffre et une clé.
 - `targets` n'est pas renommé par le générateur : un levier vise une porte, jamais un objet gardé.
 
 ### b) Les ajouts, du plus rentable au moins rentable
@@ -897,7 +899,7 @@ Les lignes « Décidé » sont le choix du joueur ; les autres sont retenues tan
 
 ## 8. Ce qui n'est pas vérifié
 
-- Aucun joueur n'a essayé une salle typée : confort, difficulté, durées, lisibilité. Le solveur, lui, a traversé et réussi les deux types écrits, dans des mondes d'essai (section 9, « Prouver une salle »).
+- Aucun joueur n'a essayé une salle typée : confort, difficulté, durées, lisibilité. Le solveur, lui, a traversé les types écrits dans des mondes d'essai (section 9, « Prouver une salle ») ; les preuves des types Parcours n'ont pas été rejouées depuis leur dernière fusion.
 - Le nombre de mécaniques compatibles par type (3, 2, 1) est une hypothèse ; la faisabilité des règles sur un vrai plan de 430 salles aussi : aucun placement n'a été lancé, les distances viennent d'un petit graphe de 59 salles.
 - L'ordre imposé (« L'ordre des cloches ») vient d'un assemblage de circuits lu dans le code, jamais monté.
 - Les 94 nouvelles variantes ont été relues une fois par deux contradicteurs (la joueuse, le moteur) ; 25 ont été refusées et réécrites, puis relues par deux autres : 13 ont encore changé de texte, puis ont été relus une fois par un contrôleur, qui n'a rien joué ; il a fait retoucher quelques mots de deux d'entre eux, « Le duel sur la pointe des pieds » et « Où l'eau s'arrête ». Les portées citées (saut lancé, ricochet, fil attrapé en vol) sont à mesurer.
@@ -1162,6 +1164,19 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 `TMPDIR=$S SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy $S/essai/bin/cosmic_tests "outremonde|formes"` (`arbre` copie aussi
 `cosmic_tests` ; `TMPDIR` : deux suites lancées ensemble effaceraient sinon le même dossier d'utilisateur).
 
+**Juger sa salle dans un monde agrandi.** Dans l'arbre d'essai, agrandir `GRID` (à l'est ou au sud seulement, tant que le repère
+du Seuil n'est pas livré : au nord ou à l'ouest, le camp et les sacs des sauvegardes glisseraient), relancer le générateur de
+l'arbre, puis `cosmic_tests "outremonde: |formes|vif "` depuis `<arbre>/bin`. La référence, mesurée avec une case ajoutée et
+des haltes seules : tout est vert sauf `outremonde_kept.txt lists exactly…` (les noms ne sont figés qu'à la livraison). Avec
+un filtre plus large (`outremonde|formes|vif |pause m`), cinq autres tests sont rouges dans un arbre même avec le monde livré,
+parce qu'ils lisent des fichiers que l'arbre n'a pas : `antichambre: its film` et quatre `pause menu …`. Tout autre rouge
+vient de la salle ajoutée. « vif 3 » imprime les nombres d'un monde pas encore livré au lieu de les exiger. Le contrôle
+d'accès des tests connaît les porteurs d'après leurs données (`withCarriers`, `tests/test_outremonde.cpp`) : tyrolienne et
+bulle à sens unique, du départ à l'arrivée ; trajet droit ou en orbite d'une plateforme mobile ; plateforme au rythme ;
+aiguille d'horloge ; balancier ; tir d'un canon jusqu'à la première roche. Il ne connaît pas encore `path` et `loop` des
+plateformes, la gravité, les petites planètes, les courants ni les marées : un trésor gardé atteint seulement par eux reste
+« hors d'atteinte ». Un magma qui ne monte pas est refusé par « vif 19 ».
+
 ### Les pièges
 
 1. `L.oneway(x0, x1, y)` mais `L.moving(x, y, largeur, …)`, `L.crumble(x, y, largeur)` ; `L.liquid(x0, x1, y0, y1)`.
@@ -1294,6 +1309,87 @@ Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur
     la route ouverte n'y sort jamais.
 16. Quand toutes les salles d'une livraison sont typées, les coffres et les clés tirés au sort n'ont plus de salle ordinaire :
     `outremonde_essai.py` s'arrête à l'étape « livraison 1 » (défaut connu du générateur, pas du type).
+
+### Ce que les défis ont appris
+
+Écrit par la session des défis facultatifs (`constellation`, `trois_grilles`, `epreuve_du_pouvoir`, `passage_retour`, `etal`).
+
+1. **Ce qui est caché doit être montré par la fin de la salle.** Un objet `hidden` demande un événement dont la source et le
+   déclencheur sont ceux de `K.reussie`, avec une action `spawn` sur lui, et `changer={id: {"hidden": False}}`. Sinon le jeu
+   refuse le monde (« objet caché que rien ne montre »). `outremonde_preuve.py tout` ne le voit pas : lancer aussi
+   `cosmic_tests "the world as built"` dans l'arbre d'essai.
+2. **Compter N choses distinctes.** Un circuit compte ses entrées par leur nom (`params.by`). Un circuit qui agit sur un autre
+   circuit n'envoie pas de nom : toutes ses entrées n'en font qu'une. Chaque source vise donc le compteur elle-même, avec son `by`.
+3. **Le compte d'un circuit ne se remet pas à zéro.** `reset` n'est pas une action d'événement, et une étoile prise ne revient
+   pas dans la visite. C'est ce qui manque à `constellation` 4 (d'un seul trait) : une action qui vide le compte d'un circuit et
+   fait reparaître ce qui a été ramassé.
+4. `L.trigger` ne joue qu'une fois par défaut : `once=False` pour une zone qui doit resservir.
+5. Un `om_objet` se pose à l'unité (`n: 1`, plusieurs objets côte à côte) : avec `n` plus grand, un sac presque plein le duplique.
+   Son identifiant est renommé `objet_…` par le générateur ; il ne se pose pas sous un déclencheur.
+6. **« Impossible sans tel pouvoir » ne se déclare pas.** `K.sans` et `acces` jouent avec tous les pouvoirs du monde. On le
+   vérifie à la main : `salle` puis `prouve` sans `--pouvoirs`. « Pas trouvé » n'est pas une preuve : garder de la marge dans
+   les mesures.
+7. Mesures prises au solveur : deux sauts sans Dash passent 13 tuiles de vide, pas 15 ; saut, saut, Dash en passe plus de 20 ;
+   trois sauts montent de 9 tuiles. Un mur `grip: False` empêche aussi le saut mural.
+8. **Les étapes d'une preuve.** Le solveur tient pour franchie une étape placée derrière le départ. Une zone qui déclenche la
+   même chose qu'un éclat de preuve fausse la course : la remplacer par un décor (`remplace`). `marge` raccourcit les
+   `duration`, pas les `delay` des événements.
+9. Des créatures à battre hors d'une embuscade se prouvent en remplaçant leur compteur par une `combat_zone` (`remplace`), en
+   mode `NO_DEATH`.
+10. Un levier à minuterie ne se tire pas pendant que sa minuterie court ; il se retire ensuite. Tout ce qu'il a ouvert doit donc
+    supporter un second essai sans rien donner deux fois.
+11. Une récompense derrière une grille qui retombe demande une sortie de l'intérieur (un levier dans la loge).
+12. **Traduction.** Un mot en minuscules d'un panneau qui est aussi une clé JSON lue par le C++ (« boutique », « prix ») fait
+    entrer cette clé dans le catalogue comme un texte à traduire : `extract.py --check` signale alors deux manques. Reformuler.
+13. **L'arbre d'essai.** Avec une grille agrandie, le test de `outremonde_kept.txt` échoue toujours : c'est attendu. Un monde
+    qui contient un `etal` échoue aussi sur « outremonde objets: the world as built » tant que ce test veut un seul marchand,
+    au Seuil.
+14. Quand assez de types tiennent pour typer toutes les salles d'une livraison, aucun coffre ni clé n'est tiré, et
+    `outremonde_essai.py` s'arrête faute de ligne « for LIVRES » : c'est un défaut du générateur, pas du type.
+
+Écarts aux fiches, acceptés pour l'instant :
+
+- **Récompenses.** `constellation` 2 donne une grande fiole et `constellation` 5 une étoile filante ; `trois_grilles` donne des
+  éclats (bronze), deux fioles (argent) et une étoile filante (or) ; `epreuve_du_pouvoir` 2 donne une étoile filante et la 3
+  deux orbes. Les fiches parlent de clé, de fragment de réceptacle ou de coffre : un coffre veut sa clé dans la même livraison,
+  et clés et fragments sont comptés par le générateur (piège 11).
+- **`passage_retour`** est un raccourci, pas un « retour seulement » : tous les passages d'une salle doivent se joindre sans
+  rien ouvrir.
+- **`etal`** (étal fixe, marchand assiégé) est écrit et prouvé, mais retiré de `outremonde_salles.py` par le commit `bec8af53` :
+  `git revert bec8af53` le remet. Il vend à la boutique « epicerie ». Le changement de test qu'il demande, dans
+  `tests/test_outremonde_objets.cpp`, cas « the world as built — chests, their keys, the shop » : aujourd'hui chaque
+  `om_marchand` doit être dans la salle `seuil` et `CHECK(shops == 1)` ; la règle à écrire est « un marchand au Seuil, plus un
+  par salle dont la fiche dit `type: etal` » — le marchand du Seuil reste unique, tout autre marchand est dans une salle de type
+  `etal`, et chaque salle `etal` en a exactement un.
+
+### Ce que les parcours ont appris
+
+Le solveur prouve ce qu'on lui demande, pas le geste de la salle. Ce qui suit a coûté une salle refaite chacun.
+
+1. **Le solveur ne sait pas attendre** (dans une fosse, sur une souche, sur un quai) et ne quitte pas un porteur pour le rejoindre.
+   Un danger « à laisser passer » se prouve en segments : la course jusqu'à l'abri, puis l'abri jusqu'à la suite avec le danger
+   déjà placé au-dessus (`remplace`). Une salle qui n'existe que par l'attente ne se prouve pas : ne pas l'écrire.
+2. **Il ne revient pas chercher un éclat manqué.** Une ligne d'éclats se prouve par son dernier éclat en étape, l'arrivée au bout ;
+   une longue course, en deux fois par un point de passage.
+3. **Une étape est un nom d'objet** (une lanterne `L.light` suffit). Des coordonnées passent dans `outremonde_preuve.py` mais
+   `outremonde_essai.py` les compte « inconnus ».
+4. **Un éclat est gardé** : le test C++ veut que `LevelAnalyzer` l'atteigne, et il ne connaît ni tyroliennes, ni trajets de
+   plateformes mobiles, ni `beat_platform`, ni aiguilles. La parade : poser le trésor sur une corniche à marchepied (un appui
+   8 tuiles plus bas : le Triple saut y monte, pas le double saut), que la mécanique de la salle sert sans pouvoir.
+5. **`om_objet` et `om_coffre`** reposent à 12 px au-dessus d'un `solid` plein (`y*T - 28`), jamais sur un `oneway` (le générateur
+   s'arrête : « has no floor under it »), et ne touchent aucun autre objet, zones `trigger` comprises.
+6. **Tyrolienne** : départ 1,5 tuile au-dessus du quai et 0,5 au-delà de son bord (on la saisit en quittant le bord), une étape à
+   mi-câble. La cavalière a les pieds 24 px sous le câble : un éclat à moins de 2 tuiles sous lui se prend sans lâcher.
+7. **Porteurs mobiles** : `oneway=True`. Un porteur plein fait traverser Nova (« passe à travers un solide »).
+8. **Les contournements se mesurent en diagonale** : une branche 6 tuiles plus haut à 12 tuiles de côté suffit à un double saut.
+   Doubler de `grip: False` les murs, piliers et toits voisins du trésor, et fermer ce qui le surplombe.
+9. **Un levier sans chrono n'émet que `activate`** ; un mur de ronces arrivé au bout ne repart qu'après une mort (pas d'action de
+   remise à zéro) : ne pas bâtir une salle sur son retour.
+10. **Réserver tout ce qu'on creuse ou pose** (`R.take`, panneau compris) et couvrir chaque panneau et levier d'un `K.calme`,
+    sinon l'essai échoue en « décor sur un levier ou un panneau ».
+11. **Arbre d'essai** : des groupes seulement hors des lignes et colonnes livrées ; garder une référence « halte seule » des tests
+    C++ et juger ses types par la différence. Après `extract.py`, restaurer `tools/i18n/catalog.json` s'il ramène un texte d'autrui.
+12. **Faire relire par un tiers avant de rendre** : la relecture a prouvé dix défauts dans des salles toutes « prouvées ».
 
 ---
 

@@ -571,12 +571,24 @@ export async function uploadPackage(ctx: Ctx): Promise<Response> {
         throw new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Le package doit être envoyé en application/octet-stream.");
     const data = await readLimited(ctx.request, MAX_PACKAGE);
     const info = await inspectPackage(data);
+    const level = await readPackageLevel(data);
+    const placed = Array.isArray(level.objects) ? level.objects : [];
+    // The Outremonde's own objects (game/outremonde: declarer, declarerFormes) are in no editor's list: a level file
+    // edited by hand to hold one is refused — an older game would not play it the same way. Checked here, at an
+    // upload, and not in inspectPackage: that one also reads the packages already published (their rebuild when an
+    // administrator deletes an entity), which it must go on reading.
+    for (const o of placed) {
+        const type = typeof o === "object" && o !== null ? (o as Record<string, unknown>).type : undefined;
+        if (typeof type === "string" && (type === "crevice" || type === "wire" || type === "soft_earth" || type.startsWith("om_"))) {
+            const reserved = "ce niveau contient un objet réservé à l'Outremonde";
+            throw new ApiError(422, "PACKAGE_INVALID", `Package refusé : ${reserved}.`);
+        }
+    }
     // An entity deleted by an administrator is no longer placed in a new version (its older versions keep it).
     const deleted = await deletedEnemies(ctx);
     if (deleted.size) {
-        const level = await readPackageLevel(data);
         const gone = new Set<string>();
-        for (const o of Array.isArray(level.objects) ? level.objects : [])
+        for (const o of placed)
             if (typeof o === "object" && o !== null && (o as Record<string, unknown>).type === "enemy") {
                 const props = (o as Record<string, unknown>).props;
                 const id = typeof props === "object" && props !== null ? (props as Record<string, unknown>).enemy : undefined;

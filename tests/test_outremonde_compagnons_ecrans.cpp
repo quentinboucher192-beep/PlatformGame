@@ -260,3 +260,94 @@ TEST_CASE("outremonde compagnons écrans: in English, what a companion says on a
     lumi.hatched = true;
     v.game->outremondeCompanions().start(v.w(), lumi, true, save);
 }
+
+TEST_CASE("outremonde compagnons écrans: the real scene steps the role — the companion follows Nova, and Braise spits at a creature") {
+    Visit v("pyralis", "");
+    if (!v.game || !v.game->world()) return;
+    OutremondeCompanions& oc = v.game->outremondeCompanions();
+    CHECK(oc.active());
+    CHECK(static_cast<bool>(v.w().blowGuard));
+    Player& p = v.w().player();
+    p.setInvulnerable(100000.0f);
+    // Beside a creature of the world, awake or not: an ember leaves within its period.
+    const Enemy* proche = nullptr;
+    for (const auto& e : v.w().enemies())
+        if (e->alive() && !e->def().isBoss && (!proche || std::abs(e->center().x - p.center().x) < std::abs(proche->center().x - p.center().x))) proche = e.get();
+    CHECK(proche != nullptr);
+    if (!proche) return;
+    p.teleportTo({proche->box.center().x - 120.0f, proche->box.bottom()});
+    v.app.runFrames(30 * 8);
+    const outremonde::Worker& k = oc.roles().workers().front();
+    CHECK(std::abs(k.pos.x - p.center().x) < 260.0f && std::abs(k.pos.y - p.center().y) < 260.0f);  // it came along: stepped by the scene
+    CHECK(k.acts >= 1 || !proche->alive());
+}
+
+TEST_CASE("outremonde compagnons écrans: Ondine and a bag at its greatest — her arrival says so, and the pause's line follows the last pocket at once") {
+    Visit v("aethra", "");
+    if (!v.game || !v.game->world() || !v.w().outremonde) return;
+    OutremondeCompanions& oc = v.game->outremondeCompanions();
+    CHECK(oc.active());
+    outremonde::Partie& partie = *v.w().outremonde;
+    // Three pockets used: she lends her six slots.
+    partie.etat.capacite = outremonde::kSacMax - 6;
+    v.app.runFrames(3);
+    CHECK(oc.lent() == 6);
+    // The last pocket, used from the pause (a still step, no frame of the game): nothing left to lend, known at once.
+    partie.etat.capacite = outremonde::kSacMax;
+    v.game->outremondeOrder(0);
+    CHECK(oc.lent() == 0);
+    // Her arrival with that bag: not the « +6 cases » of her role.
+    static outremonde::Save save;
+    for (const char* code : {"fr", "en"}) {
+        v.language(code);
+        v.w().messages().clear();
+        oc.start(v.w(), v.g->companion, true, save);
+        CHECK(v.w().messages().size() == 1);
+        if (v.w().messages().empty()) continue;
+        const std::string said = v.w().messages().back().text;
+        if (!said.ends_with(i18n::tr("Sac déjà au maximum"))) std::printf("  dit : « %s »\n", said.c_str());
+        CHECK(said.ends_with(i18n::tr("Sac déjà au maximum")));
+        CHECK(said.find("+6") == std::string::npos);
+        CHECK(i18n::tr(said) == said);  // drawn as it stands
+    }
+    CHECK(i18n::tr("Sac déjà au maximum") != "Sac déjà au maximum");  // (English is the language left by the loop)
+}
+
+TEST_CASE("outremonde compagnons écrans: a hint wider than the screen is made smaller, then put on lines — its bubble stays on screen") {
+    Visit v("lumi", "");
+    if (!v.game || !v.game->world()) return;
+    std::string wide;
+    for (int i = 0; i < 16; ++i) wide += "Outremonde et Racines suspendues ";
+    for (const auto& [w, h] : {std::pair{1280, 720}, std::pair{960, 540}}) {
+        v.size(w, h);
+        v.w().messages().clear();
+        v.w().hint(wide, 6.0f);
+        v.app.runFrames(12);
+        const std::vector<Drawn> texts = v.image();
+        CHECK(!v.game->hud().hintRects().empty());
+        for (const Rect& r : v.game->hud().hintRects()) {
+            if (!inside(r, v.screen())) std::printf("  bulle hors de l'écran en %d x %d : %.0f..%.0f sur %.0f\n", w, h, r.x, r.right(), v.g->ui.screenW());
+            CHECK(inside(r, v.screen()));
+        }
+        for (const Drawn& d : texts)
+            if (d.text.starts_with("Outremonde et Racines")) CHECK(inside(d.box, v.screen(), 1.0f));
+    }
+}
+
+TEST_CASE("outremonde compagnons écrans: nothing of a role in a level of the campaign, a companion along or not") {
+    Visit v("glacior", "");  // (its visit is left below: only its services are used)
+    while (v.app.topScene()) {
+        v.app.popScene();
+        v.app.runFrames(2);
+    }
+    v.game = nullptr;
+    std::unique_ptr<Scene> scene = makeGameScene(*v.g, "sylvanox_01");
+    GameScene* game = static_cast<GameScene*>(scene.get());
+    v.app.pushScene(std::move(scene));
+    v.app.runFrames(30);
+    CHECK(game->world() != nullptr);
+    if (!game->world()) return;
+    CHECK(!game->outremondeCompanions().active());
+    CHECK(!static_cast<bool>(game->world()->blowGuard));
+    CHECK(game->companionBadge().empty());
+}
