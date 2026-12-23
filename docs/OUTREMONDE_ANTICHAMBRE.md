@@ -327,8 +327,25 @@ Ce qui est livré suit la conception ci-dessus, sauf :
 - **Film, plan 5** : le monde s'assombrit quand le titre arrive, sinon ses lettres se perdent dans le vert des salles.
 - **Cartes sans second dessin** : la scène des cartes ne demande plus d'animation au nom vide (une erreur au journal).
 - `--outremonde-film [secondes]` (captures) s'ajoute à `--outremonde-didacticiel`.
+- **Pause de l'essai** : sous QUITTER, « Passer le didacticiel » puis « Confirmer : passer le didacticiel », avec l'aide
+  « Refaisable depuis la pause » ; l'aide de « Recommencer » est « Repart du début » ; ni tracé vers un portail ni rôle
+  du compagnon. Dans la vraie visite, la ligne « Refaire le didacticiel » dit « … tu la reprendras à ta balise
+  portable » quand une balise portable est posée, « … à ta dernière balise » sinon.
+- **Passage au Seuil sans fondu** après le film ; pendant que le film se ferme, la partie d'essai peint du noir dessous
+  (une scène de fin passée n'a plus son propre noir).
+- **Manette débranchée pendant l'essai** : « Quitter la partie » ramène à la carte des planètes, rien n'est écrit
+  (l'accueil reviendra) ; seul « Passer le didacticiel » de la pause mène au Seuil.
+- **Carte 7** : « Tes pouvoirs, un par un », qui renvoie à l'onglet « Pouvoirs » de la pause (quatre emplacements depuis
+  la 2.194.0).
+- **Cartes 1 et 4** : les salles et les cases du sac viennent d'une planche animée (`assets/ui/outremonde_cartes.png`,
+  générateur `tools/assetgen/outremonde_cartes.py`), pas de formes tracées par le code.
+- **L'essai qui reprend du début** (dernière vie perdue, pierre de retour) le dit à l'arrivée : « Ici, c'est un essai :
+  il reprend du début. »
+- **Barre de progression** : masquée dans tout l'Outremonde (ce monde n'a pas de ligne d'arrivée).
+- `--tutorial-welcome --outremonde-didacticiel` (captures) : l'accueil de l'Outremonde.
 
 À relancer quand le monde grandit : `tools/assetgen/environment/story_outremonde.py`, puis
-`tools/levelgen/outremonde_film.py` (la coupe du film est tirée des salles réelles).
+`tools/levelgen/outremonde_film.py` (la coupe du film est tirée des salles réelles). Les deux ont `--check` ; le test du film
+(`cosmic_tests "outremonde antichambre"`) les lance et nomme les deux commandes quand le monde a bougé.
 
 [← Retour à L'Outremonde](OUTREMONDE.md) · [Accueil (README)](../README.md)
