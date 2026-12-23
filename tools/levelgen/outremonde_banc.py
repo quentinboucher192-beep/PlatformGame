@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fabrique un monde d'essai de N salles hors du dépôt : outremonde_banc.py <dépôt> <dossier> <N> [--types]
+"""Fabrique un monde d'essai de N salles hors du dépôt : outremonde_banc.py <dépôt> <dossier> <N> [--types] [--limite]
 Sans --types, les salles ajoutées sont toutes ordinaires (typer() ne bâtit rien)."""
 import json, os, re, shutil, subprocess, sys, time
 
@@ -60,7 +60,10 @@ if not TYPES and N > 65:
     assert "if False and K.batir" in s
 open(p, "w", encoding="utf-8").write(s)
 t = time.time()
-r = subprocess.run([sys.executable, p], capture_output=True, text=True)
+env = dict(os.environ)
+if "--limite" not in sys.argv:  # --limite: the generator's own refusal past 45 000 objects is kept
+    env["COSMIC_OM_BANC_SANS_LIMITE"] = "1"
+r = subprocess.run([sys.executable, p], capture_output=True, text=True, env=env)
 dt = time.time() - t
 print(r.stdout[-1500:], r.stderr[-3000:])
 out = os.path.join(D, "data/outremonde/outremonde.json")

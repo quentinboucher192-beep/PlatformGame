@@ -52,6 +52,12 @@ struct Layout {
     int count(const std::string& kind) const;
 };
 
+/// Grand monde, step 2: where this file's corner sits in the world (`metadata.outremonde.origine`, world pixels; none:
+/// 0, 0). The world's frame is the frame of the file delivered in 2.191: what a save keeps as a place in pixels (the
+/// bags left on the ground, the portable balise, the map seen) is kept in it, and stays right when the file grows to
+/// the left or upward. A value that is no place (not two whole finite numbers within the world) reads as 0, 0.
+Vec2 origineOf(const LevelData& level);
+
 /// What the player found, kept between visits.
 struct Save {
     std::set<std::string> visited;    // rooms entered
@@ -64,6 +70,12 @@ struct Save {
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
+    /// The world pixel of the map's first cell (key « map.origine », absent: 0, 0 — every save before the grand monde).
+    int mapX = 0, mapY = 0;
+    /// The frame the places of `objets` are in (bags, portable balise): the world's as read (0, 0); `poser` moves them
+    /// into a file's, where the game plays, and `toJson` writes them back in the world's.
+    Vec2 repere{};
+    void poser(Vec2 origine);
     CompanionsSave companions;        // étape 5 (key « companions »): the treats each companion ate, its role's level
     FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
     Vif vif;                          // the vif, the armours and their plates (key « vif »)

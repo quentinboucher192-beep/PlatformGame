@@ -362,3 +362,173 @@ TEST_CASE("outremonde grand monde: the platforms and camera zones kept are the s
         CHECK(w.cameraZones().size() == zones - 1);
     }
 }
+
+namespace {
+
+/// A save as the versions 2.191 to 2.194 write it: a balise touched, things taken, the map seen (two rooms and a
+/// corridor of cells), a bag left on the ground, a portable balise set. Its places are pixels of the delivered file.
+Json oldSave(const LevelData& delivered) {
+    ExploredMap seen;
+    seen.reset(delivered.bounds);
+    const outremonde::Layout lay = outremonde::Layout::of(delivered);
+    seen.mark(lay.rooms[0].rect);
+    seen.mark(lay.rooms[7].rect);
+    seen.mark(Rect{lay.rooms[7].rect.x - 320.0f, lay.rooms[7].rect.y + 128.0f, 320.0f, 64.0f});
+    outremonde::Save s;
+    s.visited = {lay.rooms[0].id, lay.rooms[7].id};
+    for (const LevelObject& o : delivered.objects) {
+        if (s.balise.empty() && o.type == "checkpoint") s.balise = o.id;
+        if (s.taken.size() < 5 && outremonde::keptOnceTaken(o)) s.taken.insert(o.id);
+    }
+    s.mapCols = seen.cols;
+    s.mapRows = seen.rows;
+    s.map = seen.seen;
+    outremonde::Etat e;
+    const Rect in = lay.rooms[7].rect;
+    e.chutes.push_back({in.x + 301.37f, in.y + 412.0f, {{"fiole", 2}}});
+    e.camp = true;
+    e.campX = in.x + 517.123f;
+    e.campY = in.y + 288.0f;
+    s.objets = e.toJson();
+    return s.toJson();
+}
+
+/// The delivered world as a file that grew by `dx`, `dy` pixels to the left and upward: everything `dx`, `dy` farther
+/// from its corner, the corner that much before the world's.
+LevelData grownLeftAndUp(const LevelData& delivered, float dx, float dy) {
+    LevelData l = delivered;
+    l.bounds.w += dx;
+    l.bounds.h += dy;
+    for (LevelObject& o : l.objects) {
+        o.rect.x += dx;
+        o.rect.y += dy;
+    }
+    Json& om = l.metadata["outremonde"];
+    om["origine"] = {-static_cast<int>(dx), -static_cast<int>(dy)};
+    for (Json& r : om["rooms"]) {
+        r["rect"][0] = r["rect"][0].get<double>() + dx;
+        r["rect"][1] = r["rect"][1].get<double>() + dy;
+    }
+    return l;
+}
+
+}  // namespace
+
+// Grand monde, step 2: the frame of the Seuil is frozen. The delivered file sits at the world's corner (origine 0, 0),
+// and a save of the 2.191 to 2.194 goes through this version without a byte changed.
+TEST_CASE("outremonde grand monde: a save of 2.191-2.194 is read in the delivered world and written back the same, to the byte") {
+    std::string err;
+    const auto level = outremonde::loadLevel(&err);
+    CHECK(level.has_value());
+    CHECK(outremonde::origineOf(*level) == Vec2{});
+    const Json old = oldSave(*level);
+    CHECK(!old["map"].contains("origine"));
+    outremonde::Save s = outremonde::Save::fromJson(old);
+    s.poser(outremonde::origineOf(*level));
+    CHECK(s.toJson().dump() == old.dump());
+    // What a visit does with it, as the scene (GameScene::outremondeStart, outremondeSave): the map laid, then kept.
+    ExploredMap seen;
+    seen.reset(level->bounds);
+    CHECK(seen.place(s.map, s.mapCols, s.mapRows, Vec2{static_cast<float>(s.mapX), static_cast<float>(s.mapY)}, level->bounds.pos() + s.repere));
+    CHECK(seen.seen == s.map);
+    s.objets = outremonde::Etat::fromJson(s.objets, 0).toJson();
+    CHECK(s.toJson().dump() == old.dump());
+    // A file that says nothing, or nonsense, is at the world's corner.
+    LevelData odd = *level;
+    for (const Json& v : {Json("left"), Json::array({1, 2, 3}), Json::array({0.5, 0}), Json::array({1.0e9, 0}), Json::array({"a", "b"})}) {
+        odd.metadata["outremonde"]["origine"] = v;
+        CHECK(outremonde::origineOf(odd) == Vec2{});
+    }
+}
+
+TEST_CASE("outremonde grand monde: in a world grown to the left and upward, the same save lands at the same places") {
+    std::string err;
+    const auto level = outremonde::loadLevel(&err);
+    CHECK(level.has_value());
+    const Vec2 d{5.0f * 1152.0f, 2.0f * 640.0f};  // five rooms to the left, two above (as tools/levelgen/outremonde_banc.py at 240 rooms)
+    const LevelData grown = grownLeftAndUp(*level, d.x, d.y);
+    CHECK((outremonde::origineOf(grown) == Vec2{-d.x, -d.y}));
+    const Json old = oldSave(*level);
+
+    outremonde::Save here = outremonde::Save::fromJson(old), there = outremonde::Save::fromJson(old);
+    here.poser(outremonde::origineOf(*level));
+    there.poser(outremonde::origineOf(grown));
+    LevelData a = *level, b = grown;
+    const outremonde::Start sa = outremonde::apply(a, here), sb = outremonde::apply(b, there);
+    // The balise she comes back to, the bag left on the ground, the portable balise: the same places of the world.
+    CHECK(sa.spawn.has_value());
+    CHECK(sb.spawn.has_value());
+    CHECK(*sb.spawn == *sa.spawn + d);
+    CHECK(sa.hearts == sb.hearts);
+    CHECK(sa.shards == sb.shards);
+    const outremonde::Etat ea = outremonde::Etat::fromJson(here.objets, 0), eb = outremonde::Etat::fromJson(there.objets, 0);
+    CHECK(ea.chutes.size() == 1);
+    CHECK(eb.chutes.size() == 1);
+    CHECK(std::abs(eb.chutes[0].x - (ea.chutes[0].x + d.x)) < 0.01f);
+    CHECK(eb.chutes[0].y == ea.chutes[0].y + d.y);
+    CHECK(eb.camp);
+    CHECK(std::abs(eb.campX - (ea.campX + d.x)) < 0.01f);
+    CHECK(eb.campY == ea.campY + d.y);
+    const LevelObject* bagA = a.findObject(ea.chutes[0].id());
+    const LevelObject* bagB = b.findObject(eb.chutes[0].id());
+    CHECK(bagA != nullptr);
+    CHECK(bagB != nullptr);
+    if (bagA && bagB) CHECK(std::abs(bagB->rect.x - (bagA->rect.x + d.x)) < 0.01f);
+    const outremonde::Layout la = outremonde::Layout::of(a), lb = outremonde::Layout::of(b);
+    CHECK(la.roomAt({ea.campX, ea.campY - 8.0f}) >= 0);
+    CHECK(la.roomAt({ea.campX, ea.campY - 8.0f}) == lb.roomAt({eb.campX, eb.campY - 8.0f}));
+
+    // The map seen: the same cells, five rooms and two rooms farther from the corner.
+    ExploredMap ma, mb;
+    ma.reset(a.bounds);
+    mb.reset(b.bounds);
+    CHECK(ma.place(here.map, here.mapCols, here.mapRows, Vec2{}, a.bounds.pos() + here.repere));
+    CHECK(mb.place(there.map, there.mapCols, there.mapRows, Vec2{}, b.bounds.pos() + there.repere));
+    const int dc = static_cast<int>(d.x / mb.cell), dr = static_cast<int>(d.y / mb.cell);
+    int seenA = 0, seenB = 0;
+    bool same = true;
+    for (int r = 0; r < ma.rows; ++r)
+        for (int c = 0; c < ma.cols; ++c) {
+            seenA += ma.at(c, r);
+            same = same && ma.at(c, r) == mb.at(c + dc, r + dr);
+        }
+    for (int r = 0; r < mb.rows; ++r)
+        for (int c = 0; c < mb.cols; ++c) seenB += mb.at(c, r);
+    CHECK(same);
+    CHECK(seenA > 0);
+    CHECK(seenA == seenB);
+    // A map that is not on the cells (a file changed by hand) is refused, nothing marked: the rooms entered are shown.
+    ExploredMap off;
+    off.reset(b.bounds);
+    CHECK(!off.place(there.map, there.mapCols, there.mapRows, Vec2{7.0f, 0.0f}, b.bounds.pos() + there.repere));
+    CHECK(off.empty());
+
+    // Kept from the grown world (as GameScene::outremondeSave), the save says the same in the world's frame: what was
+    // taken, the balise, the bag and the portable balise where they were; its map tells where its first cell is.
+    there.objets = eb.toJson();
+    there.mapCols = mb.cols;
+    there.mapRows = mb.rows;
+    there.map = mb.seen;
+    there.mapX = static_cast<int>(std::lround(mb.bounds.x + there.repere.x));
+    there.mapY = static_cast<int>(std::lround(mb.bounds.y + there.repere.y));
+    const Json kept = there.toJson();
+    CHECK(kept["visited"] == old["visited"]);
+    CHECK(kept["taken"] == old["taken"]);
+    CHECK(kept["checkpoint"] == old["checkpoint"]);
+    CHECK(kept["version"] == old["version"]);
+    CHECK(kept["map"]["origine"] == Json::array({-static_cast<int>(d.x), -static_cast<int>(d.y)}));
+    CHECK(std::abs(kept["objets"]["chutes"][0]["x"].get<double>() - old["objets"]["chutes"][0]["x"].get<double>()) < 0.01);
+    CHECK(kept["objets"]["chutes"][0]["y"] == old["objets"]["chutes"][0]["y"]);
+    CHECK(std::abs(kept["objets"]["camp"]["x"].get<double>() - old["objets"]["camp"]["x"].get<double>()) < 0.01);
+    // …and read again in the delivered world, it shows the same map, and is kept again without moving (no drift).
+    outremonde::Save again = outremonde::Save::fromJson(kept);
+    again.poser(outremonde::origineOf(*level));
+    ExploredMap mc;
+    mc.reset(a.bounds);
+    CHECK(mc.place(again.map, again.mapCols, again.mapRows, Vec2{static_cast<float>(again.mapX), static_cast<float>(again.mapY)}, a.bounds.pos() + again.repere));
+    CHECK(mc.seen == ma.seen);
+    outremonde::Save twice = outremonde::Save::fromJson(kept);
+    twice.poser(outremonde::origineOf(grown));
+    twice.objets = outremonde::Etat::fromJson(twice.objets, 0).toJson();
+    CHECK(twice.toJson()["objets"] == kept["objets"]);
+}

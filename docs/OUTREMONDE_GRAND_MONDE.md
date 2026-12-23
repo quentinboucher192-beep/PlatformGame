@@ -5,8 +5,8 @@
 Le monde livré (2.191 à 2.194) est **un seul niveau de 65 salles**, lu et simulé en entier à chaque pas.
 Le monde voulu en compte environ **4 200**, en 13 régions reliées à pied. Ce document dit jusqu'où le niveau
 unique tient (mesures), ce qui casse et pourquoi, les trois façons d'y répondre, celle qui est retenue, et
-dans quel ordre la construire. Rien de ce qui est décrit à partir de « La conception retenue » n'est encore
-dans le jeu, sauf l'étape 1.
+dans quel ordre la construire. De ce qui est décrit à partir de « La conception retenue », seules les étapes 1 à 3
+sont construites (§ 5).
 
 ## 1. Les mesures
 
@@ -55,7 +55,7 @@ Le budget : un pas doit tenir dans 8,33 ms (120 Hz) avec une marge de 4, soit **
 | Le pas dépasse le temps réel (8,33 ms) | **≈ 1 100**, tout éveillé | idem |
 | Le jeu refuse le fichier (« trop d'objets ») | **≈ 815** | `LevelData.cpp` : plus de 50 000 objets, garde contre les fichiers malveillants |
 | Le chargement se voit (plus de 100 ms d'écran figé) | **≈ 120** ; 1 s à 800 | ≈ 1 ms par salle, sur le fil principal, **refait à chaque chute** (`GameScene::restart`) |
-| La mémoire dépasse 500 Mo | **≈ 450** | ≈ 0,68 Mo par salle : le niveau est gardé 4 à 5 fois (le JSON, `opt_.level`, sa copie à chaque chute, le monde) |
+| La mémoire dépasse 500 Mo | **≈ 450** | ≈ 0,68 Mo par salle. Profil du tas à 240 salles (massif, pic 192 Mo) : ≈ 52 Mo pour le **tracé du parcours** (`buildProgressTrack`, une grille de tout le niveau, calculée en tâche de fond pour la barre de progression et le « Parcours » de la pause), ≈ 25 Mo de JSON, le reste réparti (niveau, monde, rendu) |
 | La carte de la pause | ne casse pas le calcul ; elle ne **se lit** plus au-delà d'une région | elle ne défile qu'horizontalement (`PauseScene.cpp`) et tient tout le monde dans un écran |
 | La sauvegarde | ne casse pas avant 1 200 (0,47 Mo, 6 ms) ; à 4 200 : ≈ 1,6 Mo et ≈ 20 ms de mise en texte **sur le fil principal** à chaque ramassage | une ligne par objet pris, un seul fichier |
 | Les tests du monde | ≈ 5 min à 800 (et deux vérifications s'arrêtent tôt : sous-estimé) | plusieurs boucles « chaque salle × chaque salle » (`Layout::roomAt` linéaire, `Layout::around`) |
@@ -161,7 +161,7 @@ reste la cible de l'étape 8, **sur mesure**, quand les coutures existeront et q
 |---|---|
 | Les formes, cœurs, éclats ne se perdent pas hors de leur région | étape 4 (index), **avant** le second fichier |
 | Une carte n'en écrase pas une autre | étape 4 (`cartes.<région>`) |
-| Sacs tombés et camp au bon endroit quand la grille grandit | étape 2 (`origine`), **avant** d'agrandir les Racines ; un sac hors de toute salle revient au Seuil |
+| Sacs tombés, camp et carte vue au bon endroit quand la grille grandit | étape 2 (`origine`), construite |
 | La balise portative n'est pas consommée à une couture | étape 5 |
 | Rien ne charge sur une image visible | étape 5 (bâti au noir, lecture hors du fil principal) |
 | La liste des plateformes et des zones de caméra donne le même jeu que le balayage | étape 1, prouvé à chaque pas par un test |
@@ -177,11 +177,15 @@ Chaque étape se livre seule et ne change rien pour le joueur tant qu'elle n'est
 2. **Geler le repère** : `origine` dans le fichier, conversion des sacs et du camp par la scène, le
    générateur refuse tout déplacement du Seuil dans le repère du monde ; test avec une sauvegarde
    2.191–2.194 relue dans un monde agrandi à gauche et en haut.
-3. **Alléger le niveau unique** : un seul `LevelData` partagé (plus de copie à chaque chute), index de
-   `Layout::roomAt` par case, compteur des salles visitées tenu à jour, refus du générateur à 45 000
-   objets, mise en texte de la sauvegarde hors du fil principal. **Les Racines peuvent alors passer à 240
-   salles dans leur fichier**, sans aucun mécanisme nouveau : c'est le chemin le plus court vers plus de
-   200 salles (à 240 : pas de 0,8 ms avant même l'étape 1, 349 Mo, chargement 190 ms).
+3. **Alléger le niveau unique**, sur mesure (fait pour ce qui était utile, voir § 5) : refus du générateur à
+   45 000 objets. **Les Racines peuvent passer à 240 salles dans leur fichier**, sans aucun mécanisme
+   nouveau : c'est le chemin le plus court vers plus de 200 salles (à 240, après l'étape 1 : pas de
+   0,16 ms, chargement ≈ 0,1 s, 350 Mo). Mesuré et **laissé** : l'index de `Layout::roomAt` (1 µs l'appel
+   à 800 salles), le compteur des salles visitées (0,06 ms à 800 salles), la copie du niveau à chaque chute
+   (3 ms à 240 salles). Reste à décider avec le joueur : ne plus calculer le tracé du parcours dans
+   l'Outremonde (≈ 0,2 Mo par salle et un cœur occupé au départ ; mais la barre de progression et le
+   « Parcours » de la pause y disparaîtraient). La mise en texte de la sauvegarde hors du fil principal
+   attend l'étape 6 (0,7 ms à 240 salles ; elle ne pèse qu'avec plusieurs régions).
 4. **L'index du monde** : `monde.json`, `--region`, comptes sur l'index, `cartes.<région>`, préfixes.
 5. **La couture** : salles de passage, lecture hors du fil principal, monde bâti au noir, arrivée par
    couture ; tests : aller-retour sans rien perdre, refus pendant une suite, replay exact à travers une
@@ -213,6 +217,40 @@ toutes zones éveillées (le pire cas, après des heures dans la même région s
 en moyenne jusqu'à ≈ 700 salles et au p99 jusqu'à ≈ 500. **La limite de 430 salles par région tient donc
 sans sommeil des salles**, avec de la marge. Le chargement reste trop long pour une image (0,1 s à 240
 salles) : c'est l'objet des étapes 3 et 5. La mémoire n'a pas bougé : étape 3.
+
+### Étape 2, construite : le repère du Seuil est gelé
+
+* **`metadata.outremonde.origine`** (écrite par le générateur, lue par `outremonde::origineOf`) : la place du
+  coin du fichier dans le repère du monde, `monde = fichier + origine`. Le repère du monde est celui du fichier
+  livré en 2.191 (la première case du Seuil est la sixième de la première ligne) : le fichier livré porte
+  donc `[0, 0]`, et c'est la seule chose qui change en lui. Une valeur qui n'est pas un lieu (pas deux
+  entiers finis) se lit `[0, 0]`.
+* **La sauvegarde reste dans le repère du monde.** `Save::poser(origine)` amène dans le repère du fichier
+  les lieux gardés en pixels (`objets.chutes`, `objets.camp`) ; `Save::toJson` les réécrit dans celui du
+  monde. Le calcul se fait en double, comme dans le fichier : à l'origine `[0, 0]` rien n'est touché (une
+  sauvegarde 2.191–2.194 ressort à l'octet) ; ailleurs, un lieu est arrondi une fois au flottant du jeu
+  (moins d'un millième de pixel), puis ne bouge plus d'une visite à l'autre.
+* **La carte vue** est replacée case par case (`ExploredMap::place`) d'après le lieu de sa première case
+  (`map.origine`, absente à `[0, 0]`). Avant, toute grille d'une autre taille, même agrandie vers la droite,
+  faisait perdre la carte fine sans le dire (il ne restait que les salles visitées, entières) ; ce repli
+  ne sert plus qu'à une carte qui n'est pas sur les cases.
+* La balise, ce qui est pris, les salles visitées et réussies sont des identifiants : rien à convertir.
+* **Preuves** (`cosmic_tests "outremonde grand monde"`) : une sauvegarde 2.191–2.194 relue dans le monde
+  livré et réécrite à l'octet ; la même dans un monde agrandi de cinq salles à gauche et deux en haut :
+  balise, sac tombé, balise portative et carte aux mêmes lieux, puis relue dans le monde livré sans dérive.
+  Avec le vrai générateur, hors du dépôt (`outremonde_banc.py`, 240 salles, origine `[-5760, -1280]`) : les
+  65 salles et les 476 objets gardés sont aux mêmes lieux du monde ; à 65 salles le fichier ne diffère du
+  livré que par la clé `origine`. `kSimulationVersion` n'a pas bougé.
+* **Pas construit** : un sac enregistré hors de toute salle (fichier modifié à la main) reste où il est,
+  comme avant ; l'identifiant d'un sac (`sac_x_y`) est encore celui de sa place dans le fichier : à rendre
+  unique dans le monde à l'étape 4.
+
+### Étape 3, construite pour ce que les mesures demandaient
+
+Le générateur refuse d'écrire un fichier de plus de 45 000 objets (« Nothing was written », avec le renvoi à
+ce document) : vérifié hors du dépôt, 800 salles ordinaires refusées (48 794 objets), 700 acceptées (42 743).
+Le banc seul passe outre (`outremonde_banc.py`, sans `--limite`), hors du dépôt. Le reste de l'étape a été
+mesuré et laissé (§ 4, étape 3).
 
 ## 6. Ce qui n'est pas vérifié
 

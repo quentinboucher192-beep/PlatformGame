@@ -2848,6 +2848,7 @@ void GameScene::outremondePrepare() {
     // Before the world is built: the level as the save makes it (opt_.level keeps it as built).
     omLayout_ = outremonde::Layout::of(level_);
     omSave_ = outremonde::Save::load();
+    omSave_.poser(outremonde::origineOf(level_));  // grand monde, step 2: the places kept, into this file's frame
     const outremonde::Start st = outremonde::apply(level_, omSave_);
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
@@ -2876,9 +2877,10 @@ void GameScene::outremondeStart() {
     if (opt_.spawn)
         if (auto* cp = dynamic_cast<CheckpointEntity*>(world_->entity(omSave_.balise))) cp->restoreKept(*world_, Json{{"on", true}});
     explored_.reset(level_.bounds);
-    if (omSave_.mapCols == explored_.cols && omSave_.mapRows == explored_.rows && omSave_.map.size() == explored_.seen.size()) {
-        explored_.seen = omSave_.map;
-    } else {
+    // The map seen is kept by its place in the world (grand monde, step 2): the same save, the same cells, in a file
+    // that grew or whose corner moved.
+    const Vec2 corner = level_.bounds.pos() + omSave_.repere;
+    if (!explored_.place(omSave_.map, omSave_.mapCols, omSave_.mapRows, Vec2{static_cast<float>(omSave_.mapX), static_cast<float>(omSave_.mapY)}, corner)) {
         // The world grew since this save (another grid): the rooms entered, whole.
         for (const outremonde::Room& r : omLayout_.rooms)
             if (omSave_.visited.contains(r.id)) explored_.mark(r.rect);
@@ -3076,6 +3078,8 @@ void GameScene::outremondeSave() {
     omSave_.mapCols = explored_.cols;
     omSave_.mapRows = explored_.rows;
     omSave_.map = explored_.seen;
+    omSave_.mapX = static_cast<int>(std::lround(explored_.bounds.x + omSave_.repere.x));
+    omSave_.mapY = static_cast<int>(std::lround(explored_.bounds.y + omSave_.repere.y));
     if (!omSave_.write()) Log::warn("Outremonde : sauvegarde impossible");
 }
 
