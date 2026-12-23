@@ -330,7 +330,8 @@ Ce qui est livré suit la conception ci-dessus, sauf :
 - **Pause de l'essai** : sous QUITTER, « Passer le didacticiel » puis « Confirmer : passer le didacticiel », avec l'aide
   « Refaisable depuis la pause » ; l'aide de « Recommencer » est « Repart du début » ; ni tracé vers un portail ni rôle
   du compagnon. Dans la vraie visite, la ligne « Refaire le didacticiel » dit « … tu la reprendras à ta balise
-  portable » quand une balise portable est posée, « … à ta dernière balise » sinon.
+  portable » quand une balise portable est posée, « … à ta base, dans ton lit » quand elle dort dans son lit,
+  « … à ta dernière balise » sinon.
 - **Passage au Seuil sans fondu** après le film ; pendant que le film se ferme, la partie d'essai peint du noir dessous
   (une scène de fin passée n'a plus son propre noir).
 - **Manette débranchée pendant l'essai** : « Quitter la partie » ramène à la carte des planètes, rien n'est écrit

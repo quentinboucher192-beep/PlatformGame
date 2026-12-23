@@ -582,9 +582,9 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
                                                  : "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.");
         return false;
     }
-    if (base && !base->vendable(o->id)) {
+    if (const std::string non = base ? base->invendable(o->id) : std::string(); !non.empty()) {
         // Nor a second bed: one only stands on the plot.
-        dire(w, "Tu as déjà un lit : un seul se pose sur ton terrain.");
+        dire(w, non);
         return false;
     }
     if (o->usage == "carte") {

@@ -11575,6 +11575,12 @@
    ]
   },
   {
+   "fr": "Aucune région de l'Outremonde n'est encore ouverte.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Aucune révision : l'original reste à remplacer",
    "where": [
     "server/site/assets.js"
@@ -20018,6 +20024,7 @@
   {
    "fr": "Cette région de l'Outremonde n'existe pas.",
    "where": [
+    "server/site/outremonde.js",
     "server/src/wiki.ts"
    ]
   },
@@ -23966,7 +23973,8 @@
    "where": [
     "data/outremonde/objets.json",
     "game/outremonde/ObjetsMonde.cpp",
-    "server/site/outremonde-data.js"
+    "server/site/outremonde-data.js",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23980,7 +23988,8 @@
    "where": [
     "data/outremonde/objets.json",
     "game/outremonde/ObjetsMonde.cpp",
-    "server/site/outremonde-data.js"
+    "server/site/outremonde-data.js",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23994,7 +24003,8 @@
    "where": [
     "data/outremonde/objets.json",
     "game/outremonde/ObjetsMonde.cpp",
-    "server/site/outremonde-data.js"
+    "server/site/outremonde-data.js",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -26799,6 +26809,7 @@
     "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
+    "ui/screens/OutremondeCoffre.cpp",
     "ui/screens/RaidEndScene.cpp"
    ]
   },
@@ -41105,6 +41116,12 @@
    ]
   },
   {
+   "fr": "Entre en rage après {0} s de combat.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Entrer dans l'arène",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -52193,12 +52210,6 @@
    ]
   },
   {
-   "fr": "Il s'enrage après {0} s de combat.",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "Il savait tous leurs noms. « Tant qu'on se souvient de toi, disait-il, tu n'es jamais tout à fait parti. »",
    "where": [
     "data/stories/liche.json"
@@ -58929,6 +58940,12 @@
    "fr": "La forge en fusion",
    "where": [
     "data/planets/pyralis.json"
+   ]
+  },
+  {
+   "fr": "La Forge noyée",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -67760,6 +67777,12 @@
    ]
   },
   {
+   "fr": "Les Conduits",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Les Confins",
    "where": [
     "data/levels/confins_01.json",
@@ -69168,7 +69191,8 @@
   {
    "fr": "Les Racines suspendues",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -69479,6 +69503,12 @@
    "fr": "Les révisions publiées de cette entité.",
    "where": [
     "ui/screens/AdminEnemies.cpp"
+   ]
+  },
+  {
+   "fr": "Les Sables creux",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -81851,6 +81881,7 @@
   {
    "fr": "Outremonde",
    "where": [
+    "game/outremonde/Outremonde.cpp",
     "server/site/communaute.js",
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
@@ -84763,6 +84794,12 @@
    "fr": "Pas encore noté",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Pas encore ouverte",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -94184,7 +94221,8 @@
   {
    "fr": "racines",
    "where": [
-    "data/enemies/voidworm.json"
+    "data/enemies/voidworm.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -102522,6 +102560,12 @@
    "fr": "région pas encore ouverte",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Région pas encore ouverte.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -112561,6 +112605,12 @@
    ]
   },
   {
+   "fr": "Ta base : achète des meubles à La Brocante, juste à droite, puis pose-les ici avec « Aménager ».",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
@@ -112667,6 +112717,12 @@
    "where": [
     "ui/screens/StatisticsBoss.cpp",
     "ui/screens/StatisticsScene.h"
+   ]
+  },
+  {
+   "fr": "Tableau : il défile de côté",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -116629,6 +116685,12 @@
    ]
   },
   {
+   "fr": "Ton lit t'attend dans le sac que tu as laissé.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ton mois",
    "where": [
     "ui/screens/YearReviewScene.cpp"
@@ -119055,7 +119117,7 @@
   {
    "fr": "Tu as déjà un lit : un seul se pose sur ton terrain.",
    "where": [
-    "game/outremonde/Partie.cpp"
+    "game/outremonde/Base.cpp"
    ]
   },
   {
@@ -134975,12 +135037,6 @@
    ]
   },
   {
-   "fr": "{0} résultats pour « {1} » dans tout l'Outremonde.",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "{0} révision de niveau",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -135763,6 +135819,12 @@
    "fr": "{0} {0|réponse|réponses}",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "{0} {0|résultat|résultats} pour « {1} » dans tout l'Outremonde.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -137407,6 +137469,12 @@
    "fr": "« Visiter » : pilotez Nova entre les planètes (touches de déplacement, stick gauche, ou un clic pour y voler) ; la mission la plus proche s'affiche avec sa description et sa progression, et Valider la suit.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "« {0} »",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -139753,7 +139821,8 @@
    "where": [
     "data/enemies/aurorax.json",
     "data/enemies/echo_aurorax.json",
-    "server/site/communaute.js"
+    "server/site/communaute.js",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {

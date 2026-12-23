@@ -88,16 +88,18 @@ struct EtatBase {
     Conteneur lie{kLieCases};
     std::vector<std::string> trophees;  // the guardians whose reward was given (their kind: « aieule_racine »), in order
     bool dort = false;  // she sleeps in her bed: she comes back there, until she gets up or puts it away
+    bool vue = false;   // she walked on her plot once: what it is for was said (Base::accueillir), never again
     /// What a later version wrote and this one does not know — pieces of unknown id (with what their chest holds) and
-    /// keys: kept as read and written back, never shown nor used. Bounded: a file changed by hand does not grow.
+    /// keys — and the known pieces that found no room: kept as read and written back, never shown nor used. Bounded:
+    /// a file changed by hand does not grow.
     std::vector<Json> inconnus;
     Json autres = Json::object();
     static constexpr size_t kInconnusMax = 64, kInconnuOctets = 16384;
 
     Json toJson() const;
-    /// A damaged or hostile key gives what can be read of it: a piece out of the plot or over another is dropped (what
-    /// a dropped chest held goes with it: a file changed by hand); a piece of unknown id is kept aside (`inconnus`);
-    /// none: an empty plot.
+    /// A damaged or hostile key gives what can be read of it: a piece out of the plot is dropped (what its chest held
+    /// goes with it: a file changed by hand); one over another moves to the first free place, or is kept aside when
+    /// there is none; a piece of unknown id is kept aside (`inconnus`); none: an empty plot.
     static EtatBase fromJson(const Json& j);
     bool operator==(const EtatBase& o) const { return toJson() == o.toJson(); }
 };
@@ -123,15 +125,24 @@ public:
     int repos(int x, int y, int w, int h, int sauf = -1) const;
     /// The piece holding the cell (-1: none).
     int en(int x, int y) const;
-    /// What `Poser` would do with this bag slot at this cell: the row it would rest at (-1: refused).
-    int essai(int slot, int x, int y) const;
+    /// The row a press on the cell (x, y) asks for: an occupied cell (but by `sauf`) aims at the first free row above.
+    int rangVise(int x, int y, int sauf = -1) const;
+    /// What the order would do with this piece asked at (x, y) — `tenu`: the piece moved (Bouger), -1: one of the bag
+    /// (Poser): the row it ends at, everything fallen (-1: refused). The screen's preview and the orders agree by it.
+    int viser(const Meuble& m, int tenu, int x, int y) const;
 
     // ------------------------------------------------------------------------------------------------- in the world
     bool placee() const { return placee_; }
     /// The plot at its largest and as it is now (world pixels); a piece's place.
     Rect terrainEntier() const { return terrain_; }
-    /// False for what a shop must not sell her: a bed when she has one (on the plot, in her bag or in a chest).
-    bool vendable(const std::string& id) const;
+    /// Why a shop must not sell her this ("": it may): a bed when she has one — on the plot, in her bag, in a chest or
+    /// in a bag she dropped.
+    std::string invendable(const std::string& id) const;
+    /// Nova stands on her plot: the first time ever, one sentence says what it is for (an empty plot only), kept in
+    /// the save so that it is said once.
+    void accueillir(GameWorld& w);
+    /// A screen of the base opens: the sentence of the first steps leaves (it would show under the screen).
+    void taire(GameWorld& w);
     /// How many of an object her chests hold (the linked one too).
     int enCoffres(const std::string& id) const;
     Rect terrain() const;
