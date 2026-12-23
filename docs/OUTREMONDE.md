@@ -486,7 +486,12 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   le jeu répond « Tu n'en as plus. » et une case vide permet de le retirer.
 * **Coffres à clés** : bois (clé de bronze), fer (clé d'argent), cristal (clé de cristal) ; le passe-partout ouvre
   n'importe lequel. Un coffre ne s'ouvre que si son contenu tient dans le sac ; ouvert, il le reste, et ce qu'il
-  contenait s'affiche. Le monde en
+  contenait s'affiche. **Son ouverture** (`ui/screens/OutremondeCoffre.cpp`) est celle des cadeaux, avec le coffre
+  lui-même : il tremble de plus en plus fort, la lumière de sa sorte (ambre, argent, cyan) filtre sous le couvercle,
+  il s'ouvre dans une gerbe d'étoiles et ses objets en sortent un à un, chacun avec son nom et son nombre, puis
+  « Continuer ». Une touche, un clic ou Retour abrège l'attente, jamais le contenu. Ce n'est qu'un affichage : le
+  monde a déjà tout donné (`CoffreEntity::interact`, puis l'événement `om_butin` que la scène de jeu écoute) et attend
+  dessous ; les secousses suivent le réglage « Tremblements de l'écran ». Le monde en
   pose 14, chacun avec sa clé ailleurs (par terre, ou dans un coffre d'une sorte plus simple).
 * **L'Épicerie de Lumen**, au Seuil : Interagir devant Lumen ouvre l'écran d'achat (le monde attend dessous).
   Une colonne tant que chaque article garde sa ligne entière (nom et effet) ; au-delà, deux colonnes dans un

@@ -26,6 +26,7 @@
 #include "tests/TestFramework.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/OutremondeCoffre.h"
 #include "ui/screens/OutremondeHud.h"
 #include "ui/screens/OutremondeScreens.h"
 #include "ui/screens/PauseMenu.h"
@@ -694,4 +695,120 @@ TEST_CASE("outremonde écrans: the shop holds all its wares — one column, two,
             }
         }
     }
+}
+
+TEST_CASE("outremonde écrans: a chest opened — it shakes, bursts, what it held rises; no text over another, a press skips the wait, « Continuer » closes") {
+    for (const char* lang : {"fr", "en"}) {
+        for (const int height : {540, 720}) {
+            Visite v(height * 16 / 9, height);
+            CHECK(v.game && v.game->world() && v.game->outremondePartie());
+            if (!v.game || !v.game->outremondePartie()) return;
+            v.g->settings.language = lang;
+            v.g->applySettings();
+            const outremonde::Catalogue& cat = v.game->outremondePartie()->catalogue();
+            // The objects with the longest names, most first: one, four, then eight side by side.
+            std::vector<const outremonde::Objet*> longest;
+            for (const outremonde::Objet& o : cat.objets()) longest.push_back(&o);
+            std::sort(longest.begin(), longest.end(), [](const outremonde::Objet* a, const outremonde::Objet* b) {
+                return i18n::tr(a->name).size() > i18n::tr(b->name).size();
+            });
+            CHECK(longest.size() >= 8);
+            UIContext& ui = v.g->ui;
+            const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
+            int kindAt = 0;
+            for (const int n : {1, 4, 8}) {
+                const char* kind = kindAt == 0 ? "bois" : kindAt == 1 ? "fer" : "cristal";
+                const char* title = kindAt == 0 ? "Coffre en bois" : kindAt == 1 ? "Coffre en fer" : "Coffre en cristal";
+                ++kindAt;
+                std::vector<outremonde::Pile> loot;
+                for (int i = 0; i < n - 1; ++i) loot.push_back({longest[static_cast<size_t>(i)]->id, i % 2 ? 99 : 1});
+                loot.push_back({"eclat", 250});
+                v.app.pushScene(makeOutremondeCoffre(*v.g, *v.game, kind, loot));
+                v.app.runFrames(4);
+                CHECK(v.app.topScene() != v.game);
+                // The wait: nothing to read yet, no « Continuer ».
+                Rect next;
+                CHECK(!ui.navigableRect("omchest/next", next));
+                const int wait = static_cast<int>(outremondecoffre::kReveal * 30.0f) + 12;
+                if (n == 4) {
+                    v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);  // a press skips the wait…
+                    v.app.runFrames(2);
+                    CHECK(v.app.topScene() != v.game);  // … never the content
+                } else {
+                    v.app.runFrames(wait);
+                }
+                std::vector<std::pair<std::string, Rect>> texts;
+                v.app.text().setListener([&](std::string_view s, const Rect& box, const Rect&) { texts.emplace_back(std::string(s), box); });
+                v.app.runFrames(n == 4 ? 12 : 1);
+                texts.clear();
+                v.app.runFrames(1);
+                v.app.text().setListener(nullptr);
+                CHECK(ui.navigableRect("omchest/next", next));
+                CHECK(ui.focused("omchest/next"));
+                CHECK(next.x >= 0.0f && next.right() <= screen.right() + 0.5f && next.bottom() <= screen.bottom() + 0.5f);
+                // The world waits under it and writes its HUD first: the screen's own texts start at the chest's name.
+                const std::string name = i18n::tr(title);
+                size_t first = texts.size();
+                for (size_t i = 0; i < texts.size(); ++i)
+                    if (texts[i].first == name) first = i;
+                if (first >= texts.size()) std::printf("  nom du coffre absent (%s, %d, %d)\n", lang, height, n);
+                CHECK(first < texts.size());
+                if (first >= texts.size()) continue;
+                std::vector<std::pair<std::string, Rect>> mine(texts.begin() + static_cast<std::ptrdiff_t>(first), texts.end());
+                // The chest's name, a name an object, « × n » for the piles, the shards and their count, « Continuer ».
+                CHECK(mine.size() >= static_cast<size_t>(1 + n + 1 + 1));
+                bool shards = false;
+                for (const auto& t : mine) shards = shards || t.first == i18n::tr("Éclats");
+                CHECK(shards);
+                for (size_t i = 0; i < mine.size(); ++i) {
+                    const Rect& a = mine[i].second;
+                    const bool inside = a.x >= -0.5f && a.y >= -0.5f && a.right() <= screen.right() + 0.5f && a.bottom() <= screen.bottom() + 0.5f;
+                    if (!inside) std::printf("  hors de l'écran (%s, %d, %d) : %s\n", lang, height, n, mine[i].first.c_str());
+                    CHECK(inside);
+                    for (size_t j = i + 1; j < mine.size(); ++j) {
+                        const bool over = a.expanded(-1.0f).intersects(mine[j].second.expanded(-1.0f));
+                        if (over) std::printf("  se chevauchent (%s, %d, %d) : « %s » et « %s »\n", lang, height, n, mine[i].first.c_str(), mine[j].first.c_str());
+                        CHECK(!over);
+                    }
+                }
+                // Where things stand: icons, names, counts, the chest, the button — one under the other, on the screen.
+                const outremondecoffre::Layout L = outremondecoffre::layout(ui, n);
+                CHECK(L.icons.size() == static_cast<size_t>(n));
+                CHECK(L.px > 0.0f);
+                CHECK(L.base.y <= L.button.y);
+                for (size_t i = 0; i < L.icons.size(); ++i) {
+                    CHECK(L.icons[i].x >= 0.0f && L.icons[i].right() <= screen.right() + 0.5f);
+                    CHECK(L.icons[i].y >= L.title.bottom());
+                    CHECK(L.names[i].y >= L.icons[i].bottom() && L.counts[i].y >= L.names[i].bottom() - 0.5f);
+                    CHECK(L.base.y - 32.0f * L.px >= L.counts[i].bottom() - 0.5f);  // the chest stands under the texts
+                    if (i > 0) CHECK(L.names[i].x >= L.names[i - 1].right());
+                }
+                v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);  // « Continuer »
+                v.app.runFrames(3);
+                CHECK(v.app.topScene() == v.game);
+            }
+        }
+    }
+    // The world asks for it: a chest that says it was emptied opens the screen (a real chest of the world, its loot).
+    Visite v;
+    CHECK(v.game && v.game->world());
+    if (!v.game || !v.game->world()) return;
+    const LevelObject* chest = nullptr;
+    for (const LevelObject& o : v.game->world()->level().objects)
+        if (o.type == outremonde::kCoffre && !outremonde::butin(o).empty()) {
+            chest = &o;
+            break;
+        }
+    CHECK(chest != nullptr);
+    if (!chest) return;
+    v.game->world()->emit(chest->id, outremonde::kButinCoffre);
+    v.app.runFrames(6);
+    CHECK(v.app.topScene() != v.game);
+    v.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // skips the wait
+    v.app.runFrames(6);
+    CHECK(v.app.topScene() != v.game);
+    CHECK(v.g->ui.focused("omchest/next"));
+    v.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);  // back closes it
+    v.app.runFrames(3);
+    CHECK(v.app.topScene() == v.game);
 }

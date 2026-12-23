@@ -147,6 +147,7 @@ void CoffreEntity::interact(GameWorld& w) {
     w.message(m);
     if (!list.empty()) w.hint(list, 3.6f);  // the Secret style draws no subtitle
     w.emit(id(), "collected");
+    w.emit(id(), kButinCoffre);
 }
 
 void CoffreEntity::render(RenderContext& ctx) {

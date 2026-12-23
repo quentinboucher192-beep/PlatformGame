@@ -23815,7 +23815,8 @@
    "fr": "Coffre en bois",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23828,7 +23829,8 @@
    "fr": "Coffre en cristal",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -23841,7 +23843,8 @@
    "fr": "Coffre en fer",
    "where": [
     "data/outremonde/objets.json",
-    "game/outremonde/ObjetsMonde.cpp"
+    "game/outremonde/ObjetsMonde.cpp",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
@@ -26637,6 +26640,7 @@
     "ui/screens/EventIntroScene.cpp",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OnlineComputer.cpp",
+    "ui/screens/OutremondeCoffre.cpp",
     "ui/screens/RaidEndScene.cpp"
    ]
   },
@@ -139107,7 +139111,8 @@
    "where": [
     "data/enemies/aurorax.json",
     "data/enemies/echo_aurorax.json",
-    "server/site/communaute.js"
+    "server/site/communaute.js",
+    "ui/screens/OutremondeCoffre.cpp"
    ]
   },
   {
