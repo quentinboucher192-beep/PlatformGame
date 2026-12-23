@@ -41,7 +41,8 @@ export function omResolve(href, maps) {
     const params = new URLSearchParams(qs);
     const id = decodeURIComponent(arg);
     if (section === "") return true;
-    if (section === "tout" || section === "salles") {
+    if (section === "carte" && id) return false; // the map is one page: its room is in ?salle=
+    if (section === "tout" || section === "salles" || section === "carte") {
         if (id && !maps.region.get(id)?.open) return false;
         const room = params.get("salle");
         // A room is shown in its own region, whatever the address names besides.
@@ -118,6 +119,100 @@ export function omSearch(index, rooms, query) {
             ...r.signs.map((s) => both(s, "text")),
         ].join(" ");
         if (hit(text)) out.push({ type: "salle", id: r.id, region: r.region, rooms: [r.id] });
+    }
+    return out;
+}
+
+// ------------------------------------------------------------------ the map (outremonde-carte.js)
+
+/** What « Mettre en évidence » rings on the map: a key → the things of the map it keeps. */
+export const MAP_MARKS = {
+    coffre: (o) => o.t === "om_coffre",
+    objet: (o) => o.t === "om_objet",
+    balise: (o) => o.t === "checkpoint",
+    boutique: (o) => o.t === "om_marchand",
+    tablette: (o) => o.t === "power_unlock",
+    mur: (o) => o.t === "power_gate",
+    gardien: (o) => o.t === "enemy" && !!o.boss,
+    creature: (o) => o.t === "enemy",
+    coeur: (o) => o.t === "heart_container",
+    passage: (o) => o.t === "passage",
+};
+
+const hits = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+
+/** The view that shows the whole of `rect` in a canvas of `size`, with a margin: {scale, x, y} (x, y: the world's point at the top-left corner). */
+export function omFitView(rect, size, margin = 0) {
+    const scale = Math.min((size[0] - 2 * margin) / rect[2], (size[1] - 2 * margin) / rect[3]);
+    return { scale, x: rect[0] - (size[0] / scale - rect[2]) / 2, y: rect[1] - (size[1] / scale - rect[3]) / 2 };
+}
+
+/** `view` zoomed by `factor` around the canvas' point (px, py), which keeps its place in the world. */
+export function omZoomAt(view, factor, px, py, min, max) {
+    const scale = Math.min(max, Math.max(min, view.scale * factor));
+    return { scale, x: view.x + px / view.scale - px / scale, y: view.y + py / view.scale - py / scale };
+}
+
+/** `view` kept over the world: its centre never leaves `rect` (one cannot lose the map). */
+export function omClampView(view, rect, size) {
+    const cx = Math.min(rect[0] + rect[2], Math.max(rect[0], view.x + size[0] / view.scale / 2));
+    const cy = Math.min(rect[1] + rect[3], Math.max(rect[1], view.y + size[1] / view.scale / 2));
+    return { scale: view.scale, x: cx - size[0] / view.scale / 2, y: cy - size[1] / view.scale / 2 };
+}
+
+/** The things (anything with a rectangle `r`, `rect`, or a [x, y, w, h…] array) that touch a rectangle of the world. */
+export const omVisible = (list, viewRect) => list.filter((o) => hits(o.r ?? o.rect ?? o, viewRect));
+
+/** The room at a point of the world: the smallest that holds it (a nook lies inside a larger room's wall). */
+export function omRoomAt(rooms, x, y) {
+    let best = null;
+    for (const r of rooms) if (x >= r.rect[0] && x < r.rect[0] + r.rect[2] && y >= r.rect[1] && y < r.rect[1] + r.rect[3] && (!best || r.rect[2] * r.rect[3] < best.rect[2] * best.rect[3])) best = r;
+    return best;
+}
+
+/**
+ * The thing of the map under a point, within `reach` world pixels (small things are hard to hit): the smallest one,
+ * then the nearest centre — a shard in front of a merchant's stall is still the shard.
+ */
+export function omThingAt(things, x, y, reach = 0) {
+    let best = null, bestKey = [Infinity, Infinity];
+    for (const o of things) {
+        const [ox, oy, w, h] = o.r;
+        if (x < ox - reach || x > ox + w + reach || y < oy - reach || y > oy + h + reach) continue;
+        const key = [w * h, Math.hypot(x - (ox + w / 2), y - (oy + h / 2))];
+        if (key[0] < bestKey[0] || (key[0] === bestKey[0] && key[1] < bestKey[1])) [best, bestKey] = [o, key];
+    }
+    return best;
+}
+
+/** The game's own hash of a tile (engine/core/Random.h hash2): the same variants of the ground as in the game. */
+export function omHash2(x, y, seed = 0) {
+    let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 2246822519)) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+}
+
+/**
+ * The tiles the game draws for the cell (tx, ty) of a ground (game/levels/TerrainRenderer.cpp drawTiles): a list of
+ * [column, row, dy] in the material's sheet. `at(tx, ty)`: the material there (0: none); `deco(tx, ty)`: whether its
+ * top is dressed; `ts`: the sheet's own numbers (TILES of outremonde-art.js).
+ */
+export function omTiles(at, deco, ts, tx, ty) {
+    const m = at(tx, ty);
+    if (!m) return [];
+    const out = [];
+    const mask = (at(tx, ty - 1) === m ? 1 : 0) | (at(tx + 1, ty) === m ? 2 : 0) | (at(tx, ty + 1) === m ? 4 : 0) | (at(tx - 1, ty) === m ? 8 : 0);
+    if (mask === 15) {
+        const h = omHash2(tx, ty, 7);
+        out.push([h % 100 < 70 ? h % 4 : (h >>> 8) % ts.variantCount, ts.variantRow, 0]);
+        if (at(tx - 1, ty - 1) !== m) out.push([0, ts.innerCornerRow, 0]);
+        if (at(tx + 1, ty - 1) !== m) out.push([1, ts.innerCornerRow, 0]);
+        if (at(tx - 1, ty + 1) !== m) out.push([2, ts.innerCornerRow, 0]);
+        if (at(tx + 1, ty + 1) !== m) out.push([3, ts.innerCornerRow, 0]);
+    } else out.push([mask, ts.maskRow, 0]);
+    if (!at(tx, ty - 1) && deco(tx, ty)) {
+        const h = omHash2(tx, ty, 99);
+        if (h % 10 >= 2) out.push([(h >>> 4) % ts.topDecorCount, ts.topDecorRow, ts.topDecorOffsetY]);
     }
     return out;
 }

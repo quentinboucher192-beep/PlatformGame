@@ -36,7 +36,10 @@ export function readWorld(dataDir) {
         rooms,
         passages: om.passages ?? [],
         objects: level.objects ?? [],
+        events: level.events ?? [],
         startPowers: level.startPowers ?? [],
+        planet: level.planet ?? "",
+        background: level.backgroundColor ?? "#000000",
     };
 }
 
@@ -156,6 +159,88 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
     };
     for (const id of world.startPowers) powerOf(id);
 
+    // ------------------------------------------------------------ the map: the world as it is built, region by region
+    // (docs/online/WIKI_OUTREMONDE.md, « La carte »). The ground, the branches, the decor and the lights are what the
+    // page draws; `things` is what a player meets, each at its real place, each with what the page says when clicked.
+    const regionBounds = new Map();
+    for (const r of world.rooms) {
+        const b = regionBounds.get(r.region) ?? [Infinity, Infinity, -Infinity, -Infinity];
+        regionBounds.set(r.region, [Math.min(b[0], r.rect[0]), Math.min(b[1], r.rect[1]), Math.max(b[2], r.rect[0] + r.rect[2]), Math.max(b[3], r.rect[1] + r.rect[3])]);
+    }
+    /** The region a piece of the world is drawn with: its room's, else the nearest region's (the rock between rooms). */
+    const regionAt = (rect) => {
+        const x = rect[0] + rect[2] / 2, y = rect[1] + rect[3] / 2;
+        const room = roomAt(x, y);
+        if (room) return room.region;
+        let best = world.regions[0]?.id ?? "", bestD = Infinity;
+        for (const [id, b] of regionBounds) {
+            const d = Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])) + (b[2] - b[0]) * (b[3] - b[1]) * 1e-12;
+            if (d < bestD) [best, bestD] = [id, d];
+        }
+        return best;
+    };
+    const maps = new Map(world.regions.map((g) => [g.id, { id: g.id, materials: [], solids: [], styles: [], plats: [], sprites: [], decor: [], lights: [], things: [] }]));
+    const art = { materials: new Set(), platforms: new Set(), decor: new Set(), creatures: new Set(), chests: new Set(), shops: new Set(), powers: new Set() };
+    const mapTypes = new Set();
+    const slot = (list, v) => (list.includes(v) ? list.indexOf(v) : list.push(v) - 1);
+    const ints = (rect) => rect.map((v) => Math.round(v));
+    const arenaDoors = new Set(world.objects.filter((o) => o.type === "combat_zone").flatMap((o) => String(o.props?.doors ?? "").split(",").map((x) => x.trim())));
+    const bossSpawns = new Set(world.events.filter((e) => e.trigger === "bossDefeated").flatMap((e) => (e.actions ?? []).filter((a) => a.type === "spawn").map((a) => a.target)));
+    const THING = {
+        enemy: (p) => ({ id: p.enemy, ...(p.boss ? { boss: true } : {}), ...(p.faceLeft ? { left: true } : {}) }),
+        om_coffre: (p) => ({ kind: ["fer", "cristal"].includes(p.sorte) ? p.sorte : "bois", loot: (p.butin ?? []).map(([id, n]) => ({ id, n })) }),
+        om_objet: (p) => ({ id: p.objet, n: p.n ?? 1 }),
+        om_marchand: (p) => ({ id: p.boutique }),
+        checkpoint: (p) => ({ text: p.label ?? "Balise", text_en: en(p.label ?? "Balise") }),
+        power_unlock: (p) => ({ id: p.power, text: p.message ?? "", text_en: en(p.message ?? "") }),
+        power_gate: (p) => ({ id: p.power }),
+        heart_container: (p) => ({ n: p.hearts ?? 1 }),
+        health_orb: (p) => ({ n: p.amount ?? 1 }),
+        shard: (p) => ({ n: p.value ?? 0 }),
+        sign: (p) => ({ text: p.text ?? "", text_en: en(p.text ?? "") }),
+        spikes: (p) => ({ n: p.damage ?? 1 }),
+        bounce_pad: () => ({}),
+        moving_platform: (p) => ({ dx: p.dx ?? 0, dy: p.dy ?? 0 }),
+        door: (p, o) => ({ open: !!p.open, ...(arenaDoors.has(o.id) ? { arena: true } : {}) }),
+        om_terrain: () => ({}),
+        player_start: () => ({}),
+    };
+    const mapObject = (o) => {
+        const map = maps.get(regionAt(o.rect));
+        if (!map) return;
+        const p = o.props ?? {};
+        if (o.type === "solid") {
+            const m = p.material ?? "ruin_stone";
+            art.materials.add(m);
+            map.solids.push([...ints(o.rect), slot(map.materials, m), p.decorTop === false ? 0 : 1]);
+        } else if (o.type === "oneway") {
+            const st = p.style ?? "ruin_bridge";
+            art.platforms.add(st);
+            map.plats.push([...ints(o.rect), slot(map.styles, st)]);
+        } else if (o.type === "decor") {
+            art.decor.add(p.sprite);
+            map.decor.push([...ints(o.rect), slot(map.sprites, p.sprite), Math.round((p.alpha ?? 1) * 100), o.flipX ? 1 : 0, o.layer === "fg_decor" ? 1 : 0]);
+        } else if (o.type === "light") map.lights.push([Math.round(o.rect[0] + o.rect[2] / 2), Math.round(o.rect[1] + o.rect[3] / 2), p.radius ?? 100, p.color ?? "#ffffff"]);
+        else if (THING[o.type]) {
+            const room = roomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2);
+            const thing = { t: o.type, r: ints(o.rect), room: room?.id ?? null, ...THING[o.type](p, o) };
+            // Hidden at first: said so, with what brings it (the world's own events) when it is a guardian's defeat.
+            if (p.hidden) Object.assign(thing, { hidden: true }, bossSpawns.has(o.id) ? { after: "boss" } : {});
+            map.things.push(thing);
+            mapTypes.add(o.type);
+            if (o.type === "enemy") art.creatures.add(p.enemy);
+            if (o.type === "om_coffre") art.chests.add(thing.kind);
+            if (o.type === "om_marchand") art.shops.add(p.boutique);
+            if (o.type === "power_unlock") art.powers.add(p.power);
+        }
+    };
+    // A narrow passage (a cage, a crack, a pipe, a wire): where it lies, the form that takes it, its mouth.
+    for (const p of world.passages) {
+        const map = maps.get(regionAt(p.rect));
+        const to = roomAt(p.rect[0] + p.rect[2] / 2, p.rect[1] + p.rect[3] / 2);
+        map?.things.push({ t: "passage", r: ints(p.rect), room: to?.id ?? null, kind: p.kind, form: p.forme, mouth: ints(p.mouth), dir: p.dir });
+    }
+
     // ------------------------------------------------------------ what each room holds
     const unknownTypes = new Set();
     const twoGuardians = [];
@@ -166,6 +251,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         else list.push({ [key]: id, n, ...extra });
     };
     for (const o of world.objects) {
+        mapObject(o);
         if (HIDDEN_TYPES.includes(o.type)) continue;
         if (!SHOWN_TYPES.includes(o.type)) {
             unknownTypes.add(o.type);
@@ -289,7 +375,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
 
     const index = {
         game_version: gameVersion,
-        world: { version: world.version, revision: world.revision, bounds: world.bounds, origin: world.origin, cell: world.cell, rooms: rooms.size, passages: world.passages.length },
+        world: { version: world.version, revision: world.revision, background: world.background, bounds: world.bounds, origin: world.origin, cell: world.cell, rooms: rooms.size, passages: world.passages.length },
         regions,
         creatures: [...creatures.values()],
         objects: [...objects.values()],
@@ -297,7 +383,9 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         categories: (data.categories ?? []).map((c) => ({ name: c.name, name_en: en(c.name) })),
         shops: [...shops.values()],
         // The editor's names of what a room's page counts (objectTypes.json).
-        types: Object.fromEntries(SHOWN_TYPES.filter((id) => typeName.has(id)).map((id) => [id, { name: typeName.get(id), name_en: en(typeName.get(id)) }])),
+        types: Object.fromEntries([...new Set([...SHOWN_TYPES, ...mapTypes])].filter((id) => typeName.has(id)).map((id) => [id, { name: typeName.get(id), name_en: en(typeName.get(id)) }])),
+        // The pictures the map needs (tools/site/outremonde_art.py cuts them from the game's sheets).
+        art: { ...Object.fromEntries(Object.entries(art).map(([k, v]) => [k, [...v].sort()])), decor: { [world.planet]: [...art.decor].sort() } },
         chests: (registre.coffres ?? []).map((c) => ({ kind: c.sorte, key: c.key })),
         powers: [...powers.values()],
         forms,
@@ -308,5 +396,5 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
     };
     const perRegion = {};
     for (const g of world.regions) perRegion[g.id] = { id: g.id, rooms: [...rooms.values()].filter((r) => r.region === g.id) };
-    return { index, regions: perRegion, problems: { unknown_types: [...unknownTypes].sort(), homeless, two_guardians: twoGuardians, forms: formProblems, missing_en: [...missing].sort() } };
+    return { index, regions: perRegion, maps: Object.fromEntries(maps), problems: { unknown_types: [...unknownTypes].sort(), homeless, two_guardians: twoGuardians, forms: formProblems, missing_en: [...missing].sort() } };
 }

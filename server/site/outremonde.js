@@ -3,12 +3,12 @@
 // a region), made from the game's data of the version delivered. The search goes through everything; « Tout afficher »
 // writes a whole region in the page, so that the browser's own search (Ctrl+F) finds any word of it.
 
-import { h } from "./dom.js";
+import { h, fill } from "./dom.js";
 import { t, N_, num, language } from "./i18n.js";
-import { CHEST_KINDS, PASSAGE_KINDS, ROOM_KINDS, omCreatureType, omHref, omMaps, omSearch } from "./outremonde-data.js";
+import { CHEST_KINDS, MAP_MARKS, PASSAGE_KINDS, ROOM_KINDS, omCreatureType, omHref, omMaps, omSearch } from "./outremonde-data.js";
 
 const SECTIONS = [
-    ["", N_("Vue d'ensemble")], ["salles", N_("Salles")], ["creatures", N_("Créatures")], ["gardiens", N_("Gardiens")], ["objets", N_("Objets")],
+    ["", N_("Vue d'ensemble")], ["carte", N_("Carte")], ["salles", N_("Salles")], ["creatures", N_("Créatures")], ["gardiens", N_("Gardiens")], ["objets", N_("Objets")],
     ["boutiques", N_("Boutiques")], ["pouvoirs", N_("Pouvoirs")], ["formes", N_("Formes, armures et compagnons")], ["tout", N_("Tout afficher")],
 ];
 const RESULT_TYPES = {
@@ -44,9 +44,10 @@ export async function wikiOutremonde(ui, rest, params) {
     const asked = maps.salle.get(params.get("salle") ?? "");
     const region = open.find((g) => g.id === (asked?.region ?? rest[1])) ?? (rest[1] ? null : (open.find((g) => g.rooms > 1) ?? open[0] ?? null));
     const ctx = { ui, index, rooms, maps, params, region };
-    const regional = section === "salles" || section === "tout";
+    const regional = section === "salles" || section === "tout" || section === "carte";
     const body =
         regional && !region ? h("p", { class: "hint" }, rest[1] ? t("Cette région de l'Outremonde n'existe pas.") : t("Aucune région de l'Outremonde n'est encore ouverte."))
+        : section === "carte" ? await pageMap(ctx)
         : section === "salles" ? pageRooms(ctx)
         : section === "creatures" ? pageCreatures(ctx)
         : section === "gardiens" ? pageGuardians(ctx)
@@ -57,7 +58,7 @@ export async function wikiOutremonde(ui, rest, params) {
         : section === "tout" ? pageEverything(ctx)
         : q ? pageSearch(ctx, q)
         : pageOverview(ctx);
-    const target = params.get("voir") ? `om-${section}-${params.get("voir")}` : asked ? (section === "salles" ? `om-salles-${asked.id}` : `om-salle-${asked.id}`) : "";
+    const target = section === "carte" ? "" : params.get("voir") ? `om-${section}-${params.get("voir")}` : asked ? (section === "salles" ? `om-salles-${asked.id}` : `om-salle-${asked.id}`) : "";
     if (target)
         requestAnimationFrame(() => {
             const el = document.getElementById(target);
@@ -404,9 +405,165 @@ function pageEverything(ctx) {
             return h(
                 "section",
                 { class: "box", id: `om-salle-${r.id}` },
-                h("h3", {}, loc(r), r.kind === "seuil" ? null : [" — ", kindOf(r)]),
+                h("h3", {}, loc(r), r.kind === "seuil" ? null : [" — ", kindOf(r)], " ", h("a", { class: "om-onmap", href: mapHref(r) }, t("Voir sur la carte"))),
                 h("div", { class: "in" }, facts.length ? h("dl", { class: "om-facts" }, facts.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])) : h("p", { class: "hint" }, t("Rien à ramasser ni à combattre ici."))),
             );
         }),
+    ];
+}
+
+// ------------------------------------------------------------------ the map
+
+const mapHref = (room) => `#/wiki/outremonde/carte?salle=${encodeURIComponent(room.id)}`;
+const MARKS = [
+    ["", N_("Rien")], ["coffre", N_("Coffres")], ["objet", N_("Objets posés")], ["balise", N_("Balises")], ["boutique", N_("Marchands")], ["tablette", N_("Tablettes de pouvoir")],
+    ["mur", N_("Murs de pouvoir")], ["gardien", N_("Gardiens")], ["creature", N_("Créatures")], ["coeur", N_("Cœurs de cristal")], ["passage", N_("Passages étroits")],
+];
+const LAYERS = [["creatures", N_("Créatures")], ["tresors", N_("Coffres, objets et cœurs")], ["eclats", N_("Éclats et orbes")], ["decor", N_("Décor et lumières")], ["noms", N_("Noms des salles")]];
+
+/** The short name of a thing of the map: what the pointer says over it, the title of its detail. */
+function thingName(ctx, o) {
+    const named = (type, id) => loc(ctx.maps[type]?.get(id)) || id;
+    return o.t === "enemy" ? named("creature", o.id)
+        : o.t === "om_coffre" ? label(CHEST_KINDS, o.kind)
+        : o.t === "om_objet" ? named("objet", o.id)
+        : o.t === "om_marchand" ? named("boutique", o.id)
+        : o.t === "checkpoint" ? (o.text === "Balise" ? t("Balise") : loc(o, "text"))
+        : o.t === "power_unlock" || o.t === "power_gate" ? t("{0} : {1}", typeName(ctx, o.t), named("pouvoir", o.id))
+        : o.t === "passage" ? label(PASSAGE_KINDS, o.kind)
+        : o.t === "om_terrain" ? t("Terrain de ta base")
+        : o.t === "player_start" ? t("Ton arrivée dans l'Outremonde")
+        : typeName(ctx, o.t);
+}
+
+/** What the page says of a thing of the map once chosen. */
+function thingDetail(ctx, o) {
+    const c = o.t === "enemy" ? ctx.maps.creature.get(o.id) : null;
+    const object = o.t === "om_objet" ? ctx.maps.objet.get(o.id) : null;
+    const shop = o.t === "om_marchand" ? ctx.maps.boutique.get(o.id) : null;
+    return o.t === "enemy" ? [link(ctx, "creature", o.id), o.boss ? [" — ", t("gardien de la salle")] : null, c ? [t(" : "), t("{0} points de vie, {1} de dégâts au contact", num(c.hp), num(c.damage)), c.description ? [". ", loc(c, "description")] : null] : null]
+        : o.t === "om_coffre" ? chestText(ctx, o)
+        : o.t === "om_objet" ? [num(o.n), " × ", link(ctx, "objet", o.id), object?.description ? [t(" : "), loc(object, "description")] : null]
+        : o.t === "om_marchand" ? [link(ctx, "boutique", o.id), t(" : "), orDash((shop?.articles ?? []).map((a) => [link(ctx, "objet", a.id), " (", t("{0} éclats", num(a.price)), ")"]))]
+        : o.t === "checkpoint" ? t("Une balise : elle garde ton chemin.")
+        : o.t === "power_unlock" ? [t("Donne le pouvoir "), link(ctx, "pouvoir", o.id), o.text ? [" — ", quote(loc(o, "text"))] : null]
+        : o.t === "power_gate" ? [t("S'ouvre avec le pouvoir "), link(ctx, "pouvoir", o.id), "."]
+        : o.t === "sign" ? quote(loc(o, "text"))
+        : o.t === "passage" ? [t("Passage étroit : seule la forme "), link(ctx, "forme", o.form), t(" s'y glisse.")]
+        : o.t === "om_terrain" ? t("Le terrain de ta base est ici.")
+        : o.t === "player_start" ? t("C'est ici que le portail te dépose.")
+        : o.t === "door" && o.arena ? t("La porte de l'arène du gardien.")
+        : o.hidden ? (o.after === "boss" ? t("Il n'apparaît qu'une fois le gardien de la salle vaincu.") : t("Caché à ton arrivée."))
+        : null;
+}
+
+/** A sample of the legend: a picture of the map's own sheet, at most 28 px. */
+function sample(art, key, cols = 1) {
+    const a = art.ART[key];
+    if (!a) return h("span", { class: "om-swatch" });
+    const w = a[2] / cols, k = Math.min(1, 28 / Math.max(w, a[3]));
+    const c = h("canvas", { width: Math.round(w), height: a[3], class: "om-ico", "aria-hidden": "true" });
+    c.style.width = Math.round(w * k) + "px";
+    c.style.height = Math.round(a[3] * k) + "px";
+    const img = new Image();
+    img.onload = () => c.getContext("2d").drawImage(img, a[0], a[1], w, a[3], 0, 0, w, a[3]);
+    img.src = art.ATLAS;
+    return c;
+}
+
+async function pageMap(ctx) {
+    const [{ createMap }, art] = await Promise.all([import("./outremonde-carte.js"), import("./outremonde-art.js")]);
+    const panel = h("div", { class: "om-panel", "aria-live": "polite" });
+    const mapData = new Map();
+    const map = createMap({
+        index: ctx.index,
+        art,
+        loc,
+        label: (o) => thingName(ctx, o),
+        load: async (id) => {
+            if (!mapData.has(id)) mapData.set(id, await ctx.ui.get(`/web/wiki/outremonde/regions/${encodeURIComponent(id)}/carte`));
+            return { map: mapData.get(id), rooms: ctx.rooms.filter((r) => r.region === id) };
+        },
+        onPick: (thing, room, byHand) => {
+            // The address follows the room chosen: it can be shared, and « back » leaves the map as it was found.
+            if (byHand) history.replaceState(null, "", room ? mapHref(room) : "#/wiki/outremonde/carte");
+            describe(thing, room);
+        },
+    });
+    /** What a room's list offers to show on the map: all but the shards and the orbs (counted above). */
+    const listed = (o) => o.t !== "shard" && o.t !== "health_orb";
+    function describe(thing, room, focus = false) {
+        const detail = thing && thingDetail(ctx, thing);
+        const facts = room ? roomFacts(ctx, room) : [];
+        const things = room ? map.thingsOf(room).filter(listed) : [];
+        fill(
+            panel,
+            thing ? h("section", { class: "box" }, h("h3", {}, thingName(ctx, thing)), h("div", { class: "in" }, detail ? h("p", { class: "om-p" }, detail) : h("p", { class: "om-p hint" }, typeName(ctx, thing.t)))) : null,
+            room
+                ? h(
+                      "section",
+                      { class: "box" },
+                      h("h3", {}, loc(room), room.kind === "seuil" ? null : [" — ", kindOf(room)]),
+                      h(
+                          "div",
+                          { class: "in om-stack" },
+                          facts.length ? h("dl", { class: "om-facts" }, facts.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])) : h("p", { class: "hint" }, t("Rien à ramasser ni à combattre ici.")),
+                          things.length
+                              ? [
+                                    h("p", { class: "hint" }, t("Montrer sur la carte :")),
+                                    h("div", { class: "om-things" }, things.map((o) => h("button", { type: "button", class: o === thing ? "btn sm on" : "btn sm", onclick: () => (map.show(o, room), describe(o, room, true)) }, thingName(ctx, o)))),
+                                ]
+                              : null,
+                          h("p", {}, h("a", { href: omHref("salle", room.id, room.region) }, t("Cette salle dans « Tout afficher »"))),
+                      ),
+                  )
+                : null,
+            !thing && !room ? h("p", { class: "hint" }, t("Clique sur une salle, une créature, un coffre, une balise… pour lire ce que c'est et ce que la salle contient.")) : null,
+        );
+        // The panel was written again: the keyboard stays on the button it pressed.
+        if (focus) panel.querySelectorAll(".om-things button")[things.indexOf(thing)]?.focus();
+    }
+    describe(null, null);
+    const asked = ctx.maps.salle.get(ctx.params.get("salle") ?? "");
+    // On a narrow screen the whole world is a thin strip: the map opens on the Seuil, where a visit starts.
+    const first = asked ?? (window.innerWidth < 700 ? ctx.rooms.find((r) => r.kind === "seuil") : null);
+    if (first) map.open({ id: first.id, region: first.region });
+    const check = ([key, text]) => h("label", { class: "om-check" }, h("input", { type: "checkbox", checked: map.shown(key), onchange: (e) => map.setShown(key, e.target.checked) }), " ", t(text));
+    const marks = h("select", { class: "om-select", onchange: (e) => map.setMark(e.target.value) }, MARKS.filter(([k]) => !k || MAP_MARKS[k]).map(([k, text]) => h("option", { value: k }, t(text))));
+    const legend = [
+        [sample(art, "creature/" + (ctx.index.art.creatures[0] ?? "")), t("Créature (clique pour sa fiche)")],
+        ...ctx.index.art.chests.map((k) => [sample(art, "coffre/" + k), label(CHEST_KINDS, k)]),
+        [sample(art, "boutique/" + (ctx.index.art.shops[0] ?? "")), t("Marchand")],
+        [sample(art, "balise"), t("Balise")],
+        [sample(art, "tablette/" + (ctx.index.art.powers[0] ?? "")), typeName(ctx, "power_unlock")],
+        [sample(art, "mur"), typeName(ctx, "power_gate")],
+        [sample(art, "eclat"), typeName(ctx, "shard")],
+        [sample(art, "orbe"), typeName(ctx, "health_orb")],
+        [sample(art, "coeur"), typeName(ctx, "heart_container")],
+        [sample(art, "pics", 2), typeName(ctx, "spikes")],
+        [sample(art, "rebond"), typeName(ctx, "bounce_pad")],
+        [sample(art, "plateforme"), typeName(ctx, "moving_platform")],
+        [h("span", { class: "om-swatch objet" }), t("Objet posé")],
+        [h("span", { class: "om-swatch passage" }), t("Passage étroit (cadre en pointillés)")],
+        [h("span", { class: "om-swatch cachee" }), t("Salle cachée (bord en pointillés)")],
+        [h("span", { class: "om-swatch base" }), t("Terrain de ta base")],
+    ];
+    return [
+        h("p", { class: "hint" }, t("Le monde tel qu'il est dans le jeu, chaque chose à sa vraie place. Fais glisser pour te promener, zoome à la molette ou en écartant deux doigts, clique sur ce que tu vois. Au clavier : les flèches pour avancer, + et − pour zoomer, 0 pour tout voir, Entrée pour choisir ce qui est sous la croix.")),
+        h(
+            "div",
+            { class: "om-tools" },
+            h(
+                "div",
+                { class: "om-zoom", role: "group", "aria-label": t("Zoom de la carte") },
+                h("button", { type: "button", class: "btn sm", title: t("Zoomer"), "aria-label": t("Zoomer"), onclick: () => map.zoom(1.5) }, "+"),
+                h("button", { type: "button", class: "btn sm", title: t("Dézoomer"), "aria-label": t("Dézoomer"), onclick: () => map.zoom(1 / 1.5) }, "−"),
+                h("button", { type: "button", class: "btn sm", onclick: () => map.fitAll() }, t("Tout voir")),
+            ),
+            h("label", { class: "om-check" }, t("Mettre en évidence :"), " ", marks),
+            LAYERS.map(check),
+        ),
+        h("div", { class: "om-carte" }, map.el, panel),
+        h("details", { class: "om-legend" }, h("summary", {}, t("Légende")), h("ul", { class: "om-legend-list" }, legend.map(([pic, text]) => h("li", {}, h("span", { class: "om-leg" }, pic), h("span", {}, text))))),
     ];
 }

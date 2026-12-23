@@ -9,6 +9,12 @@
    ]
   },
   {
+   "fr": " s'y glisse.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": " — le vaincre donne la forme ",
    "where": [
     "server/site/outremonde.js"
@@ -16044,6 +16050,12 @@
    ]
   },
   {
+   "fr": "C'est ici que le portail te dépose.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "C'est l'heure : {0} commence, rejoignez votre groupe",
    "where": [
     "server/src/notifications.ts"
@@ -16133,6 +16145,12 @@
    "fr": "caché du regard",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Caché à ton arrivée.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -17196,6 +17214,7 @@
    "fr": "Carte",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp",
+    "server/site/outremonde.js",
     "ui/screens/AdminTasMap.cpp",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/PauseScene.cpp",
@@ -17207,6 +17226,12 @@
    "fr": "Carte (M)",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
+   ]
+  },
+  {
+   "fr": "Carte de l'Outremonde. Flèches : se déplacer ; + et − : zoomer ; 0 : tout voir ; Entrée : choisir ce qui est sous la croix. Le contenu de la salle choisie est écrit sous la carte.",
+   "where": [
+    "server/site/outremonde-carte.js"
    ]
   },
   {
@@ -20078,6 +20103,12 @@
    ]
   },
   {
+   "fr": "Cette salle dans « Tout afficher »",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Cette sauvegarde a échoué : elle ne peut pas être téléchargée.",
    "where": [
     "server/src/backups.ts"
@@ -21134,6 +21165,7 @@
   {
    "fr": "Chargement de la carte…",
    "where": [
+    "server/site/outremonde-carte.js",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMap.cpp"
    ]
@@ -23554,6 +23586,12 @@
    ]
   },
   {
+   "fr": "Clique sur une salle, une créature, un coffre, une balise… pour lire ce que c'est et ce que la salle contient.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Clique un essai pour le centrer sur la carte de la section.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -24055,6 +24093,12 @@
    "fr": "Coffres, Cavernes",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Coffres, objets et cœurs",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -29696,6 +29740,12 @@
    ]
   },
   {
+   "fr": "Créature (clique pour sa fiche)",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Créature terrestre",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -30586,6 +30636,12 @@
    "fr": "cœurs",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Cœurs de cristal",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -34023,6 +34079,12 @@
    ]
   },
   {
+   "fr": "Donne le pouvoir ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "donne un avis, avec des captures",
    "where": [
     "server/site/keys.js"
@@ -35910,6 +35972,12 @@
    ]
   },
   {
+   "fr": "Décor et lumières",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Décor.",
    "where": [
     "data/outremonde/objets.json"
@@ -37719,7 +37787,8 @@
   {
    "fr": "Dézoomer",
    "where": [
-    "server/site/editor.js"
+    "server/site/editor.js",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -47064,6 +47133,12 @@
    ]
   },
   {
+   "fr": "gardien de la salle",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Gardien de la Serre d'Avant",
    "where": [
     "data/raids/entree_jardinier.json"
@@ -52057,6 +52132,12 @@
    "fr": "Il n'a pas d'attaque.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
+   ]
+  },
+  {
+   "fr": "Il n'apparaît qu'une fois le gardien de la salle vaincu.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -60062,6 +60143,12 @@
    ]
   },
   {
+   "fr": "La porte de l'arène du gardien.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "La porte s'ouvre.",
    "where": [
     "data/outremonde/antichambre.json"
@@ -64384,6 +64471,12 @@
    "fr": "Le monde qui recommence sans fin la même heure (sa carte vient à la prochaine étape).",
    "where": [
     "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le monde tel qu'il est dans le jeu, chaque chose à sa vraie place. Fais glisser pour te promener, zoome à la molette ou en écartant deux doigts, clique sur ce que tu vois. Au clavier : les flèches pour avancer, + et − pour zoomer, 0 pour tout voir, Entrée pour choisir ce qui est sous la croix.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -71503,6 +71596,12 @@
    ]
   },
   {
+   "fr": "Légende",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Légende du cosmos",
    "where": [
     "data/achievements/achievements.json",
@@ -72073,6 +72172,12 @@
    "fr": "Mar",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Marchand",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -73743,6 +73848,12 @@
    "fr": "Mettez-le à jour dans NIVEAUX EN LIGNE pour regarder {0} y jouer.",
    "where": [
     "ui/screens/RoomSpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mettre en évidence :",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -75425,6 +75536,12 @@
    ]
   },
   {
+   "fr": "Montrer sur la carte :",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Montrer à vos amis que vous êtes en jeu.",
    "where": [
     "server/site/communaute.js"
@@ -76060,6 +76177,12 @@
     "data/levels/aethra_01.json",
     "data/levels/noyau_02.json",
     "data/levels/sylvanox_04.json"
+   ]
+  },
+  {
+   "fr": "Murs de pouvoir",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -78482,6 +78605,12 @@
    ]
   },
   {
+   "fr": "Noms des salles",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "non",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
@@ -80298,6 +80427,12 @@
     "server/src/enemyDeletion.ts",
     "server/src/enemyRevisions.ts",
     "server/src/tas.ts"
+   ]
+  },
+  {
+   "fr": "Objet posé",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -85733,9 +85868,21 @@
    ]
   },
   {
+   "fr": "Passage étroit (cadre en pointillés)",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Passage étroit : glissez (Bas en pleine course) pour vous faufiler.",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Passage étroit : seule la forme ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -100679,6 +100826,12 @@
    ]
   },
   {
+   "fr": "Rien",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Rien d'appris dans ce niveau pour l'instant (les configurations viennent d'autres niveaux).",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -103961,6 +104114,12 @@
    ]
   },
   {
+   "fr": "S'ouvre avec le pouvoir ",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "S'ouvre pour de bon quand Nova la touche avec une clé de sa couleur.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -104512,6 +104671,12 @@
    "fr": "Salle cachée",
    "where": [
     "server/site/outremonde-data.js"
+   ]
+  },
+  {
+   "fr": "Salle cachée (bord en pointillés)",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -112950,6 +113115,12 @@
    ]
   },
   {
+   "fr": "Tablettes de pouvoir",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Tadjikistan",
    "where": [
     "data/online/countries.json",
@@ -115250,6 +115421,12 @@
    ]
   },
   {
+   "fr": "Terrain de ta base",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Terrain solide auto-raccordé (tuiles 16 px).",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -116667,6 +116844,12 @@
    ]
   },
   {
+   "fr": "Ton arrivée dans l'Outremonde",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ton avis",
    "where": [
     "server/site/avis.js"
@@ -117762,7 +117945,8 @@
    "fr": "Tout voir",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
-    "server/site/editor.js"
+    "server/site/editor.js",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -121896,6 +122080,12 @@
    "fr": "Une avance qui ne tient pas jusqu'au bout n'est pas perdue pour autant : une branche la porte, section après section, jusqu'à l'arrivée.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Une balise : elle garde ton chemin.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -126856,6 +127046,12 @@
    ]
   },
   {
+   "fr": "Voir sur la carte",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Vol",
    "where": [
     "game/enemies/EnemyDefinition.cpp",
@@ -129695,6 +129891,12 @@
    ]
   },
   {
+   "fr": "Zoom de la carte",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Zoom {0} %",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp",
@@ -129716,7 +129918,8 @@
   {
    "fr": "Zoomer",
    "where": [
-    "server/site/editor.js"
+    "server/site/editor.js",
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -131109,6 +131312,12 @@
    "fr": "{0} : zone {1} « {2} » inatteignable même tout accompli",
    "where": [
     "server/src/raidWorld.ts"
+   ]
+  },
+  {
+   "fr": "{0} : {1}",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -134582,6 +134791,12 @@
    "fr": "{0} points d'accroche cherchés sur {1} repérés",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "{0} points de vie, {1} de dégâts au contact",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -139911,6 +140126,12 @@
    "fr": "Éclats du phylactère",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Éclats et orbes",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {

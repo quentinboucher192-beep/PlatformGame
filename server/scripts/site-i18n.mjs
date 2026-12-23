@@ -43,8 +43,8 @@ for (const [name, text] of Object.entries(outputs)) {
 {
     const json = (f) => JSON.parse(fs.readFileSync(path.join(here, f), "utf8"));
     const version = /project\(CosmicPlatformer\s+VERSION\s+([0-9.]+)/.exec(fs.readFileSync(path.join(here, "../../CMakeLists.txt"), "utf8"))?.[1] ?? "";
-    const { index, regions, problems } = outremondeCatalog(path.join(here, "../../data"), strings, json("../src/outremondeRegistre.json"), json("../src/objectTypes.json"), json("../src/enemyFormat.json"), version);
-    const out = JSON.stringify({ index, regions }) + "\n";
+    const { index, regions, maps, problems } = outremondeCatalog(path.join(here, "../../data"), strings, json("../src/outremondeRegistre.json"), json("../src/objectTypes.json"), json("../src/enemyFormat.json"), version);
+    const out = JSON.stringify({ index, regions, maps }) + "\n";
     const file = path.join(here, "../src/wikiOutremonde.generated.json");
     if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== out) fs.writeFileSync(file, out);
     for (const k of problems.missing_en) console.error("wiki de l'Outremonde, sans anglais :", JSON.stringify(k));
