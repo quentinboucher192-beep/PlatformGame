@@ -95,6 +95,7 @@ struct EtatBase {
     std::vector<Json> inconnus;
     Json autres = Json::object();
     static constexpr size_t kInconnusMax = 64, kInconnuOctets = 16384;
+    static constexpr size_t kLusMax = 512;  // entries of « meubles » read: 16 × 7 cells and the 64 kept aside, with room to spare
 
     Json toJson() const;
     /// A damaged or hostile key gives what can be read of it: a piece out of the plot is dropped (what its chest held

@@ -33,6 +33,7 @@ std::unique_ptr<Scene> makeLevelEditorHelp(GameServices& g, const std::string& l
 }
 
 LevelEditorScene::LevelEditorScene(GameServices& g, std::string levelId) : g_(g), requestedId_(std::move(levelId)) {
+    explorer_.arrowsOnly = true;  // ZQSD move the view: in the explorer the arrows alone walk the tree
     props_.onPickObject = [this](const std::string& key) {
         pickTarget_ = key;
         flash("Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap ou B : annuler");
