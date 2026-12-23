@@ -537,6 +537,13 @@ def constellation_etoile(K, x, y, cachee=False):
     return e
 
 
+def constellation_fin(K, R, source, trigger, cachees, retirer=(), changer=None):
+    """La fin de la salle, qui montre aussi ce qu'elle cachait : le jeu refuse un objet caché que la fin ne fait pas paraître."""
+    if cachees:
+        K.L.event(source, trigger, [{"type": "spawn", "target": e} for e in cachees])
+    K.reussie(R, source, trigger, retirer=retirer, changer={**(changer or {}), **{e: {"hidden": False} for e in cachees}})
+
+
 def constellation_tresor(K, R, x0, x1, objet=None, n=1, eclats=10):
     """Ce que garde la loge : des éclats, ou un objet du sac. Rend les identifiants."""
     L, F, a = K.L, R.F, len(K.L.data["objects"])
@@ -586,8 +593,8 @@ def constellation(K, R, v):
     K.fiche(R, recompense="objet" if v in (2, 5) else "eclats")
     porte = L.door(xd, F - h, h)
     tresor = constellation_tresor(K, R, x0, x1, *{2: ("gfiole",), 5: ("etoile",)}.get(v, ()), eclats=12 if v == 3 else 10)
-    fin = L.trigger(*((x1 - 2, F - h, x1, F) if s > 0 else (x0, F - h, x0 + 2, F)))  # juste derrière la grille, jamais sur le trésor
-    K.reussie(R, fin, "enter", retirer=[porte])
+    fin = L.trigger(*((x1 - 2, F - h, x1, F) if s > 0 else (x0, F - h, x0 + 2, F)))  # juste derrière la grille : un om_objet ne se pose pas sous un déclencheur
+    cachees = []  # ce que la salle cache : la fin le montre aussi, pour que rien ne reste caché pour toujours
     panneau = lambda texte: L.sign(xd + 2.5 * s + 0.5, F, texte)
     lampes = lambda n: L.circuit(xd + 0.5, F - h - 3, porte, need=n)  # une lampe par étoile demandée, au-dessus de la grille
     P = list(K.passages(R))
@@ -630,6 +637,7 @@ def constellation(K, R, v):
         while len(fil) < 5:  # la suivante : loin de celle qu'on vient de prendre
             fil.append(max((l for l in tous if l not in fil), key=lambda l: abs(l[0] - fil[-1][0]) + 2 * abs(l[1] - fil[-1][1])))
         etoiles = [constellation_etoile(K, x, y, cachee=i > 0) for i, (x, y, _) in enumerate(fil)]
+        cachees = etoiles[1:]
         for a, b in zip(etoiles, etoiles[1:]):
             L.event(a, "collected", [{"type": "spawn", "target": b}])
         L.event(etoiles[-1], "collected", [{"type": "open", "target": porte}])
@@ -653,7 +661,7 @@ def constellation(K, R, v):
             raise K.Impossible("pas de place pour un tronc creux")
         etoiles = [e for e, _ in fleurs]
         compter(etoiles, lampes(len(etoiles)))
-        panneau("Ces fleurs s'ouvrent quand tu approches, puis se referment. Une étoile attend au-dessus de chacune.")
+        panneau("Ces fleurs s'ouvrent quand tu approches, puis se referment. Une étoile attend au-dessus de chacune, sauf la plus basse.")
         for e in etoiles:
             K.preuve(R, "une étoile sur sa fleur", P[0], e)
         for p in P:
@@ -701,5 +709,6 @@ def constellation(K, R, v):
         for p in P:
             K.preuve(R, "toutes les étoiles puis la loge depuis " + p, p, fin, etapes=etoiles, mode="HUNDRED_PERCENT", remplace=eclats(etoiles))
         K.sans(R, etoiles[-1:], tresor + [fin])
+    constellation_fin(K, R, fin, "enter", cachees, retirer=[porte])
     K.calme(R, xd - 3, F - h - 5, xd + 4, F)
     L.light(xd + 0.5, F - h - 2.2, "#7cf0a8", 70, 0.1)
