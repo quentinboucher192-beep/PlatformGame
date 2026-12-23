@@ -1,6 +1,10 @@
 {
  "enemies": [
   {
+   "id": "affleurine",
+   "name": "Affleurine"
+  },
+  {
    "id": "aieule_racine",
    "name": "L'Aïeule-Racine"
   },
@@ -41,6 +45,10 @@
    "name": "Bêchon"
   },
   {
+   "id": "bercelame",
+   "name": "Bercelame"
+  },
+  {
    "id": "bibliothecaire",
    "name": "Le Bibliothécaire"
   },
@@ -59,6 +67,10 @@
   {
    "id": "burrower",
    "name": "Fouisseur"
+  },
+  {
+   "id": "buvonde",
+   "name": "Buvonde"
   },
   {
    "id": "cinder_bloom",
@@ -477,12 +489,20 @@
    "name": "Kraken"
   },
   {
+   "id": "larmiere",
+   "name": "Larmière"
+  },
+  {
    "id": "lava_burrower",
    "name": "Fouisseur de lave"
   },
   {
    "id": "lava_stalker",
    "name": "Traqueur de lave"
+  },
+  {
+   "id": "leviathan_pale",
+   "name": "Le Léviathan pâle"
   },
   {
    "id": "liche",
@@ -551,6 +571,10 @@
   {
    "id": "pelerin_aiguille",
    "name": "Aiguille du Pèlerin"
+  },
+  {
+   "id": "perlaguet",
+   "name": "Perlaguet"
   },
   {
    "id": "phenix",
@@ -649,6 +673,10 @@
    "name": "Souchard"
   },
   {
+   "id": "souffleau",
+   "name": "Souffleau"
+  },
+  {
    "id": "spectre",
    "name": "Spectre de la Liche"
   },
@@ -673,6 +701,10 @@
    "name": "Thornwarden"
   },
   {
+   "id": "tirecoque",
+   "name": "Tirecoque"
+  },
+  {
    "id": "titan",
    "name": "Titan Mécanique"
   },
@@ -691,6 +723,10 @@
   {
    "id": "tricephale",
    "name": "Tricéphale"
+  },
+  {
+   "id": "tufarque",
+   "name": "Tufarque"
   },
   {
    "id": "vanne",

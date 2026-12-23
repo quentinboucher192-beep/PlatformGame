@@ -61721,12 +61721,6 @@
    ]
   },
   {
-   "fr": "lacs",
-   "where": [
-    "game/outremonde/Outremonde.cpp"
-   ]
-  },
-  {
    "fr": "Laisse un œuf qui éclot en sa rage",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
