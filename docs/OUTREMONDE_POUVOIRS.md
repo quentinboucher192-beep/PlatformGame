@@ -42,6 +42,148 @@
 - **Tablettes du monde** : trois aujourd'hui (Onde énergétique, Dash, Triple saut), plus deux comme à l'écriture de la conception.
 
 
+## Le plan des tablettes du monde (pour le monde agrandi, 2.199.0 puis région par région)
+
+Les données, lues par le générateur : `tools/levelgen/outremonde_tablettes.py` (`REGIONS`, `TABLETTES`, `BANDES`) ; ses preuves :
+`python3 tools/levelgen/outremonde_tablettes.py --check`, rejoué par `tests/test_outremonde_pouvoirs.cpp`. Ce plan ne pose aucune salle.
+
+**Les 19 pouvoirs du jeu** (`data/powers`), chacun placé une fois. Profondeur : la part du chemin de l'entrée de la région à l'antre
+de son gardien — début (premier tiers), milieu, fond (dernier tiers). « Chemin obligé » : nul ne peut la manquer.
+
+| Région (pour entrer) | Pouvoir | Profondeur | Pourquoi là | La leçon qui suit (« L'épreuve du pouvoir ») |
+|---|---|---|---|---|
+| Les Racines suspendues (rien) | **Onde énergétique** (`wave`) | début, chemin obligé, avant le gardien — **livrée** (`r2_1`) | La première attaque, dès la troisième salle : Nova ne traverse jamais une région les mains nues. | Toucher de loin : un récepteur derrière une grille, puis un ennemi sur une corniche, puis deux alignés. |
+| Les Racines suspendues (rien) | **Dash** (`dash`) | milieu, chemin obligé — **livrée** (`r3_4`) | Le premier verrou de la région : les murs de cristal ouvrent ses branches. | Foncer dans un pan de cristal : au sol, en l'air, au plafond. *(tracé écrit)* |
+| Les Racines suspendues (rien) | **Triple saut** (`triple_jump`) | milieu — **livrée** (`r-2_3`) | Derrière un mur de cristal : les corniches hautes, donc les cœurs et les reliques. | Trois sauts comptés : une colonne, puis un vide large, puis les deux à la suite. |
+| Les Racines suspendues (rien) | **Tir chargé** (`charge_shot`) | milieu, avant le gardien | Une seconde attaque sans touche nouvelle (maintenir Attaque) avant l'antre. | Charger puis relâcher : percer trois cibles alignées, puis charger pendant un saut. |
+| Les Racines suspendues (rien) | **Bouclier** (`shield`) | fond, avant le gardien | La dernière halte avant l'Aïeule-Racine : tenir sous ses salves, renvoyer ses tirs. | Lever la bulle au bon moment : un tir renvoyé sur son tireur, puis un rideau traversé. |
+| Les Conduits (forme Mini) | **Ruée aérienne** (`air_dash`) | début | La suite du Dash, là où les courants d'air portent : un Dash de plus avant le sol. | Deux Dash sans toucher terre : d'un courant à l'autre au-dessus du vide. |
+| Les Conduits (forme Mini) | **Lame boomerang** (`boomerang`) | fond, avant le gardien | Dans les tuyaux, une lame qui revient frappe ce qui est derrière un coude. | Toucher à l'aller et au retour : deux cibles dos à dos, puis une cible derrière un angle. |
+| Les Sables creux (forme Foreuse) | **Aimant** (`magnet`) | début | Les salles ensevelies sèment leurs éclats dans le sable : l'Aimant les ramène. | Passer près sans s'arrêter : une traînée d'éclats au-dessus d'un sable mouvant. |
+| Les Sables creux (forme Foreuse) | **Frappe sismique** (`ground_pound`) | fond, chemin obligé, avant le gardien | Ouvre la Forge noyée (sols fissurés) et écrase ce qui s'enterre : sur le chemin obligé. | Plonger sur un sol fissuré : une dalle, puis deux empilées, puis un ennemi sous Nova. |
+| La Forge noyée (pouvoir : Frappe sismique) | **Nova de givre** (`frost_nova`) | milieu, avant le gardien | Geler dans la fonderie : un ennemi gelé devient une marche au-dessus de la lave. | Geler puis monter : un ennemi figé sert de plateforme, puis deux en escalier. |
+| Les Lacs du dessous (forme Géante) | **Ralenti temporel** (`time_slow`) | fond, chemin obligé, avant le gardien | Ouvre la Cité des engrenages (portes à chrono) : sur le chemin obligé, avant le Léviathan. | Ralentir pour passer : entre deux tirs, puis sous une herse qui retombe. |
+| La Cité des engrenages (pouvoir : Ralenti temporel) | **Boomerang chargé** (`boomerang_charge`) | milieu, avant le gardien | La mesure de la Cité : charger, relâcher au temps juste. | Tenir puis lâcher : la lame chargée tourne sur la première cible ; la garder sur un rouage. |
+| Les Jardins à l'envers (forme Ressort) | **Impulsion** (`impulse`) | début, avant le gardien | Tête en bas, la propulsion verticale devient un plongeon : elle ouvre les jardins. | Monter d'un coup : briser une roche fissurée au-dessus, repousser un ennemi du bord. |
+| Les Jardins à l'envers (forme Ressort) | **Planeur** (`glide`) | fond, chemin obligé | Ouvre l'Archipel des lunes (grands sauts) : sur le chemin obligé, sous la pluie qui monte. | Tenir Saut en chute : un vide trop large pour trois sauts, puis un couloir de vent. |
+| Les Galeries de poussière (objet : Lanterne) | **Leurre holographique** (`decoy`) | milieu, avant le gardien | Dans le noir, ce qui chasse Nova suit sa copie lumineuse. | Poser le leurre, passer derrière : un guetteur détourné, puis deux tirs croisés. |
+| L'Archipel des lunes (pouvoir : Planeur) | **Grappin** (`grapple`) | début | D'une lune à l'autre : les ancres remplacent le sol. | Viser une ancre : une, puis deux à la suite sans toucher terre. |
+| L'Archipel des lunes (pouvoir : Planeur) | **Bombe plasma** (`plasma_bomb`) | fond, avant le gardien | Une bombe qui rebondit fait le tour d'une petite lune. | Lancer pour le rebond : une roche fissurée derrière un angle, puis une cible de l'autre côté. |
+| Le Ciel des épaves (forme Hélicoptère géant) | **Balise de rappel** (`recall`) | milieu | Dans les hauteurs, poser une balise avant un saut dont on peut tomber. | Poser, tenter, revenir : un interrupteur loin au-dessus du vide, retour avant que la porte se ferme. |
+| Les Cavernes de cristal (forme Ombre) | **Téléportation courte** (`teleport`) | début | Les barrières de plasma et les lasers des prismes : passer au travers. | Traverser une barrière : une, puis une barrière entre deux lasers qui battent. |
+
+Le Seuil et le Cœur n'ont pas de tablette : le Seuil est la base, et tout est trouvé quand le Cœur s'ouvre.
+
+**Ce que le plan garantit** (`--check`) :
+- **Les portes.** La Forge noyée demande la Frappe sismique : sa tablette est au fond des Sables creux, sur le chemin obligé. La Cité
+  des engrenages demande le Ralenti temporel : au fond des Lacs du dessous. L'Archipel des lunes demande le Planeur : au fond des
+  Jardins à l'envers. Ordre d'ouverture calculé : Le Seuil → Les Racines suspendues → Les Conduits → Les Sables creux → La Forge noyée → Les Lacs du dessous → La Cité des engrenages → Les Jardins à l'envers → Les Galeries de poussière → L'Archipel des lunes → Le Ciel des épaves → Les Cavernes de cristal → Le Cœur de l'Outremonde. (La Lanterne des Galeries de
+  poussière est un objet : hors de ce plan, le générateur la pose.)
+- **Un pouvoir de combat neuf avant chaque gardien**, la toute première tablette étant une attaque. Exceptions déclarées
+  (`SANS_COMBAT_NEUF`) : le Ciel des épaves et les Cavernes de cristal. Le jeu a onze pouvoirs de combat (huit d'attaque, plus Bouclier,
+  Ralenti temporel et Leurre) pour onze gardiens hors Cœur ; en donner trois aux Racines — la plainte du joueur porte sur le premier
+  gardien — en laisse huit pour dix.
+  Ce qui compense là-bas, sans rien déplacer pour le masquer : au Ciel des épaves, Nova arrive avec la forme Hélicoptère géant
+  toute neuve (qui n'attaque pas : le combat se fait à pied, avec les dix pouvoirs de combat déjà trouvés) et la Balise de rappel ;
+  aux Cavernes de cristal, avec la forme Ombre et la Téléportation courte ; dans les deux, ses compagnons et leurs rôles. Aucun
+  pouvoir de COMBAT neuf, donc : c'est une limite du plan, pas une ruse.
+- **Les dépendances et les branches.** La Ruée aérienne (« avec le Dash ») n'est jamais trouvée avant le Dash (`DEPEND`). Une
+  tablette qui ouvre une région est au milieu ou au fond d'une région que tout joueur traverse, jamais dans une branche : les
+  Galeries de poussière et le Ciel des épaves sont les deux branches (`FACULTATIVES`, recalculées : les régions dont le Cœur ne
+  dépend pas). Le Cœur ne donne rien, n'a pas de tablette et ne demande aucun pouvoir : les huit formes et la clé, chacune donnée
+  par un gardien, une fois.
+- **Les trois tablettes livrées** restent dans leurs salles d'aujourd'hui (`r2_1`, `r3_4`, `r-2_3`), lues dans `outremonde.json`.
+
+**Les Racines à ~240 salles : deux tablettes de plus**, donc cinq — une toutes les ~48 salles (**décidé par le joueur** le
+23 décembre 2026 : « 5 tablettes » ; quatre ou trois n'auraient changé que le dictionnaire `TABLETTES`, le `--check` les accepte). Le **Tir chargé** au milieu (une
+seconde attaque, sans touche nouvelle : on maintient Attaque) et le **Bouclier** au fond, dernière halte avant l'Aïeule-Racine.
+
+**Le rythme, dit honnêtement** : 19 pouvoirs pour ~4 200 salles font une tablette toutes les ~220 salles. « Pas 150 salles sans rien de
+neuf » ne tient donc pas par les seuls pouvoirs : il faut compter les huit formes, les objets et les plans que le générateur pose
+entre deux tablettes. Régions à une seule tablette (~400 salles) : la Forge, les Lacs, la Cité, les Galeries, le Ciel, le Cristal.
+
+### Les leçons (« L'épreuve du pouvoir »)
+
+Le type `epreuve_du_pouvoir` (`tools/levelgen/outremonde_salles.py`) a cinq variantes, qui sont cinq **styles** de leçon : 1 la leçon,
+2 sans toucher terre, 3 le détournement, 4 le geste retenu, 5 un seul par saut. Un **tracé** est un couple (pouvoir, style),
+écrit dans une fonction `_lecon_<pouvoir>_<style>(K, R)` et inscrit par `@lecon(pouvoir, style)`. Livrés : les styles 1, 2, 3 du Dash.
+
+**L'aiguillage** (une ligne en tête du type) : le pouvoir enseigné est `K.lecon(R)` ; sans `K.lecon`, ou s'il rend `None`, le type
+fait ce qu'il a toujours fait (le Dash, derrière un mur de cristal) — le monde livré se réécrit à l'octet, `outremonde_essai.py`
+« 0 échec ». Un tracé n'est tiré que s'il est dans **`TRACES_PROUVES`** ; un (pouvoir, style) sans tracé prouvé rend
+`K.Impossible("pas de tracé pour ce pouvoir")` et le tirage passe à autre chose.
+
+**`K.lecon(R)`, à fournir par `outremonde.py`** (la session qui agrandit le monde), d'après `outremonde_tablettes.py` :
+1. il rend l'identifiant d'un pouvoir, ou `None` ;
+2. c'est le pouvoir de la tablette la plus proche **en amont** de R sur le chemin depuis le Seuil (dans l'arbre des salles),
+   dans la même région ; à égalité, la plus récente dans l'ordre de `TABLETTES[région]` ;
+3. garantie : Nova a FORCÉMENT ce pouvoir en entrant — la salle de la tablette est un ancêtre de R (tout chemin y passe) ;
+4. `None` au Seuil, sans tablette en amont dans la région, à plus de 6 passages de la tablette, ou si une leçon de ce pouvoir et de
+   ce style est déjà posée ;
+5. absent ou `None`, rien ne change : c'est la règle d'aujourd'hui (Dash par `K.zone`).
+
+**Les tracés écrits** (les quatre des Racines agrandies, style 1) :
+
+| Tracé | La salle | Preuve | Tiré ? |
+|---|---|---|---|
+| Triple saut, 1 | Galerie 25 × 17. Trois murs sans prise pris chacun depuis le sol (un linteau entre deux empêche de partir du sommet d'avant) : 5 tuiles (deux sauts), 8 (trois sauts), 12 (trois sauts et le Dash vers le haut). Demande un mur de cristal devant la salle (le Dash). | Solveur : 16 courses sur 16. Contre-épreuve : le deuxième mur n'est pas trouvé sans pouvoir, le dernier ni avec le Dash seul ni avec le Triple saut seul (60 s chacun ; « pas trouvé » ne prouve pas l'impossible). Limite : le Dash seul passe le deuxième mur. | oui |
+| Bouclier, 1 | Galerie 33 × 8. Trois rideaux de plasma de 2, 3 et 5 tuiles. Levé devant le premier, le Bouclier (2,2 s) tient pour les trois ; tombé entre deux, on l'attend (5 s). | Le jeu : `outremonde lecons`, la marche Bouclier levé prend le trésor sans un dégât ; la même marche sans lui n'avance pas et se brûle. Solveur : accès, passages, trésor rideaux ôtés ; l'accès dit le trésor « HORS D'ATTEINTE » sans le Bouclier et « atteint » avec. | **non** : elle attend que la tablette du Bouclier soit dans le monde ; ajouter alors `("shield", 1)` à `TRACES_PROUVES` après une preuve « tout » verte. |
+| Onde, 1 | Galerie 33 × 8. Une barrière d'énergie au sol, une en fenêtre (on tire en sautant), un récepteur qui ouvre la porte du fond. | Le jeu : même test, 552 pas, trésor pris ; sans tirer, rien ne s'ouvre. Solveur : 8 preuves sur 8. | oui |
+| Tir chargé, 1 | Galerie 32 × 8. Un socle de 4 tuiles met le tir à la hauteur d'une meurtrière d'une tuile ; le récepteur est au fond d'un conduit fermé, 25 tuiles plus loin ; la porte est sous la meurtrière, le trésor sous le conduit. Ce qui distingue vraiment les deux tirs dans le code : la portée (Onde 300 px, Tir chargé 420 px) et le nombre d'ennemis traversés (1 et 3) ; la leçon prend la portée. | Le jeu : pleine charge du socle (et de son bord arrière) → porte ouverte, trésor pris ; charge de 0,5 s → rien ; l'Onde du même endroit → rien. Non joué : l'Onde tirée en l'air contre la meurtrière (21,8 tuiles à franchir pour 20,4 de portée, par le calcul seulement). | **non** : le contrôle d'accès de `outremonde_preuve.py` veut un récepteur atteint à pied et dit le trésor « HORS D'ATTEINTE ». À décider par qui tient cet outil : compter un récepteur touché quand un lieu d'où on le voit, à portée, est atteint. |
+
+**Triple saut, style 5 (un seul par saut) : pas abouti.** Essayé dans l'arbre d'essai, pas dans le dépôt : une seule envolée
+au-dessus de l'acide, deux cascades d'acide basses puis un rebord haut et loin. Le solveur trouve l'envolée à 14 tuiles × 6 de
+haut, mais il la trouve aussi avec le Dash seul (la leçon n'y demande donc pas le Triple saut) ; à 16 × 6 et au-delà il ne trouve
+plus rien en une minute, même avec tout. Il reste à régler la distance. Les variantes 4 et 5 restent donc éteintes.
+
+**Sûreté.** Une leçon ne ferme jamais le chemin : sa galerie est une boîte fermée posée sur le sol, dans la place libre de la
+salle (`R.free`, `R.take`), et la preuve vérifie pour chaque salle bâtie que « les passages se rejoignent sans rien ouvrir »
+(vrai pour les quatre). Le tirage, lui, ne réserve pas ce type aux salles qui ne sont pas un passage obligé : la garantie tient
+à la construction et à ce contrôle, pas au choix de la salle.
+
+**Bâtir une leçon pour l'essayer** : `python3 tools/levelgen/outremonde_lecons_essai.py <pouvoir> <style> <niveau.json>` (copie du
+générateur hors dépôt, douze salles de plus, `OM_FORCE` et `OM_LECON`) ; `--liste` dit les tracés et ceux qui sont tirés.
+
+**Les seize leçons qui restent** (`--check` : « 16 leçons à écrire »), dans l'ordre où le monde s'ouvre. Le geste vient de
+`data/powers` ; « à lire » : je n'ai pas lu dans le code ce que le monde garantit pour ce pouvoir.
+
+| Pouvoir | Le geste | Plan de salle (tuiles) | Preuve |
+|---|---|---|---|
+| Tir chargé | maintenir Attaque 0,85 s, relâcher | écrit (ci-dessus) | test du jeu fait ; reste l'accès de la preuve |
+| Bouclier | lever le Bouclier devant le rideau, traverser | écrit (ci-dessus) | test du jeu fait ; reste la preuve avec sa tablette dans le monde |
+| Ruée aérienne | un Dash de plus en l'air (passif) | trou d'acide de 24 à 26 tuiles : plus que saut, double saut et un Dash (plus de 20), moins qu'avec deux | solveur, s'il joue le second Dash (à lire) ; sinon test du jeu |
+| Lame boomerang | lancer, la lame revient | récepteur derrière un coude où le tir droit ne va pas, ou éclats au-dessus de l'acide que la lame rapporte | test du jeu (le récepteur accepte `boomerang` : lu) |
+| Aimant | passif : les éclats proches viennent | couloir bordé d'éclats derrière une vitre d'une tuile ; rayon à lire | test du jeu : éclats pris sans y toucher |
+| Frappe sismique | en l'air, Bas + Attaque | trois sols fissurés (`power_gate` `ground_pound`) l'un sous l'autre, 4 tuiles entre deux | test du jeu ; le mur de pouvoir casse sur `ground_pound` (lu) |
+| Nova de givre | geler un ennemi proche : il devient une plateforme | rebord à 5 tuiles, un ennemi lent dessous ; gelé, il sert de marche | test du jeu ; durée du gel à lire |
+| Ralenti temporel | ralentir ennemis et tirs | couloir de tourelles croisées, impassable sans dégât à vitesse normale | test du jeu : traversée sans dégât ralentie, avec dégâts sinon |
+| Boomerang chargé | maintenir, relâcher : la lame tourne sur le premier ennemi | un ennemi solide garde un levier ; la lame chargée le défait de loin | test du jeu (ceux de `test_boomerang_charge.cpp` donnent le geste) |
+| Impulsion | propulsion verticale, une par saut | roche fissurée au plafond (`power_gate` `impulse`), puis un rebord à 9 tuiles | solveur s'il joue l'Impulsion (à lire) ; le mur casse sur `impulse` (lu) |
+| Planeur | tenir Saut en chute | trois courants ascendants (`updraft`) au-dessus de l'acide, 12 tuiles entre deux | solveur ou test du jeu ; portée du plané à mesurer |
+| Leurre holographique | poser une copie que les ennemis visent | une tourelle garde un couloir ; le leurre posé d'un côté, on passe de l'autre | test du jeu ; ce que visent les tourelles à lire |
+| Grappin | Interagir près d'une ancre | trois ancres (`grapple_point`) au-dessus de l'acide ; c'est aussi le style 4, lâcher plus tôt | test du jeu ; portée de l'ancre à lire |
+| Bombe plasma | lancer une bombe qui rebondit | roche fissurée derrière une marche que seule la bombe, en rebondissant, atteint | test du jeu ; la description dit qu'elle brise la roche comme l'Impulsion (à lire dans le code) |
+| Balise de rappel | poser, puis revenir dans les 5 s | un levier ouvre une porte 4 s, loin d'elle : poser la balise à la porte, tirer le levier, revenir | test du jeu |
+| Téléportation courte | se téléporter dans la direction visée | trois barrières de phase (`power_gate` `teleport`) : au sol, en l'air, vers le haut | test du jeu ; la barrière porte `ColliderTag::Phase` (lu) |
+
+**Le jeu tel qu'il est, vérifié** (tests `outremonde pouvoirs`) :
+- **L'onglet « Pouvoirs »** tient 8, 12 et 19 tablettes à 960×540, en français et en anglais : une rangée de dix cases, puis une
+  seconde ; chaque case lue, aucun texte sur un autre ni hors de l'onglet. Le total « trouvés / tablettes de ce monde » suit le monde
+  (5/8, 9/12, 16/19 dans le test) et les tablettes pas encore trouvées sont des « tablettes endormies » en fin de grille. Au-delà de
+  vingt tablettes il faudrait une troisième rangée : la grille la dessine (les cases rapetissent), mais ce n'est pas mesuré.
+- **Il n'y a pas de roue des pouvoirs** : le choix se fait dans cette grille (clavier, manette, souris, déjà testés) ; la roue du jeu
+  est celle des formes.
+- **Les touches**, mesurées par le test « nineteen tablets in the world » : sur les 19 pouvoirs, **12 se déclenchent par une touche à
+  eux** (les 7 autres sont passifs ou se font avec Saut, Attaque, Interagir). Au clavier, les 12 ont chacun leur touche, sans
+  aucun partage (trente touches de repli, `kKeyFallback` : il en reste). À la manette, il y a dix entrées libres (`kPadFallback`) :
+  avec 12 pouvoirs à touche, chacun garde un bouton mais **quatre boutons sont demandés par deux pouvoirs** : Lame boomerang et Bouclier, Leurre et
+  Téléportation, Nova de givre et Impulsion, Balise de rappel et Ralenti temporel. Portés ENSEMBLE, ils ne se gênent pas : le jeu
+  donne au second un bouton libre (`applyPowerSlotKeys`, prouvé par `tests/test_level_power_keys.cpp`). La limite réelle : à la
+  manette, le bouton d'un de ces pouvoirs peut donc changer selon ce que Nova porte avec lui et dans quel ordre ; l'écran « Touches
+  de ce niveau » le dit et montre le bouton en cours. Rien à changer pour 19 tablettes.
+
+## La conception d'origine (2.192.0)
+
 Arbre 2.192.0 lu tel quel (modifications non commises comprises) ; rien compilé, lancé ni vu à l'écran. Se repérer par NOM : les lignes
 bougent. Le code « existant » cité a été relu ; les extraits neufs sont à compiler par les lots.
 

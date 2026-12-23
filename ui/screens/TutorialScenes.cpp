@@ -297,7 +297,7 @@ private:
         g_.app.popScene();
     }
     void drawPreview(const Rect& P);
-    static constexpr const char* kCartes = "ui/outremonde_cartes.json";  // tools/assetgen/outremonde_cartes.py
+    static constexpr const char* kCartes = "animations/outremonde_cartes.json";  // tools/assetgen/outremonde_cartes.py
     /// A frame of a generated sheet, `h` pixels tall, centred on `c`, at `time` of its clip (`once`: it stays on its last).
     void drawSheet(const char* anim, const char* clip, Vec2 c, float h, float time = 0.0f, bool once = false) {
         std::shared_ptr<Texture> tex;
@@ -503,6 +503,39 @@ void TutorialCardScene::drawPreview(const Rect& P) {
             drawSheet("animations/outremonde_objets.json", "fgivre", slot(0).center() + (slot(3).center() - slot(0).center()) * u, side * 0.8f, t);
             break;
         }
+        case tutorial::Preview::Vif: {
+            // A room entered, a creature beaten: grains fly to the drop of vif; full, it turns into a plate of armour.
+            const char* vif = "animations/outremonde_cartes_vif.json";
+            const float cyc = std::fmod(t, 4.0f);
+            const float side = P.h * 0.46f;
+            const Vec2 drop{P.x + P.w * 0.5f, P.y + P.h * 0.34f};
+            nova_.play("idle");
+            nova_.draw(r, {P.x + P.w * 0.2f, gy}, k);
+            if (cyc < 2.4f) {
+                for (int i = 0; i < 3; ++i) {
+                    const float u = std::clamp((cyc - 0.5f * static_cast<float>(i)) / 0.9f, 0.0f, 1.0f);
+                    const Vec2 from{P.x + P.w * 0.86f, gy - P.h * 0.12f};
+                    if (u > 0.0f && u < 1.0f) drawSheet(vif, "grains", from + (drop - from) * applyEase(Ease::OutCubic, u), side * 0.7f, t);
+                }
+                drawSheet(vif, "goutte", drop, side, t);
+                if (cyc > 1.9f) drawSheet(vif, "anneau", drop, side, t);
+            } else {
+                r.drawGlow(drop, side * 0.9f, kGold.withAlphaF(0.4f));
+                drawSheet(vif, "ramure", drop, side * 1.15f, t);
+            }
+            break;
+        }
+        case tutorial::Preview::Seuil: {
+            // The Seuil: the Brocante greets, a fountain of the base runs, a companion's role waits over Nova.
+            const float cyc = std::fmod(t, 3.2f);
+            drawSheet("animations/outremonde_meubles.json", "fontaine", {P.x + P.w * 0.16f, gy - P.h * 0.2f}, P.h * 0.4f, t);
+            drawSheet("animations/outremonde_brocante.json", cyc > 1.6f ? "salut" : "idle", {P.x + P.w * 0.76f, gy - P.h * 0.3f}, P.h * 0.6f,
+                      cyc > 1.6f ? cyc - 1.6f : t);
+            nova_.play("idle");
+            nova_.draw(r, {P.x + P.w * 0.42f, gy}, k);
+            drawSheet("animations/outremonde_compagnons.json", "role_scout", {P.x + P.w * 0.42f, gy - P.h * 0.62f + ui.s(3) * std::sin(t * 2.0f)}, P.h * 0.34f, t);
+            break;
+        }
         case tutorial::Preview::Annonce: {
             // The Marcotte's heart swells and whitens, then it strikes: Nova jumps at that moment.
             const float cyc = std::fmod(t, 2.6f);
@@ -692,7 +725,7 @@ TutorialWelcomeLayout layoutTutorialWelcome(UIContext& ui, bool confirm, Accueil
     if (a != Accueil::Envol) {  // the Outremonde's: nothing to confirm, its second button is no farewell
         L.title = "L'Outremonde s'ouvre";
         L.text = "Derrière le portail, les règles changent : des vies, un sac, des coffres, et aucune ligne d'arrivée. Je te propose de les "
-                 "essayer d'abord, en quatre minutes environ. Rien n'y touche à ta partie, et tu pourras le refaire depuis la pause.";
+                 "essayer d'abord, en trois minutes environ. Rien n'y touche à ta partie, et tu pourras le refaire depuis la pause.";
         L.startText = "Commencer le didacticiel";
         L.skipText = a == Accueil::OutremondeReprise ? "Reprendre ma partie" : "Aller au Seuil";
     }

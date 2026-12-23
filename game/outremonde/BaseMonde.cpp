@@ -26,6 +26,7 @@ const char* invite(Usage u) {
         case Usage::Fontaine: return "Boire";
         case Usage::Lit: return "Dormir";
         case Usage::Vitrine: return "Regarder";
+        case Usage::Niche: return "Appeler";  // étape 5: its screen (ui/screens/OutremondeNiche.h)
         case Usage::Etabli: return "Fabriquer";
         case Usage::Serre: return "Regarder";  // (what it does now: Base::inviteSerre)
         default: return "";
@@ -231,6 +232,8 @@ void MainEntity::interact(GameWorld& w) {
             w.playSound("sounds/ui_confirm.wav", box.center(), 0.6f, 0.8f);
             w.emit(id(), kBaseCoffre);
         }
+    } else if (m && m->usage == Usage::Niche) {
+        w.emit(id(), "base_niche");  // étape 5 (game/outremonde/Niche.h: kBaseNiche)
     } else if (m && m->usage == Usage::Etabli) {
         w.playSound("sounds/ui_confirm.wav", box.center(), 0.6f, 0.9f);
         w.emit(id(), kBaseEtabli);

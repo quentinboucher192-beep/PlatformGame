@@ -43,7 +43,10 @@ Json Etat::toJson() const {
     if (annonce) j["annonce"] = annonce;
     if (auSeuil) j["au_seuil"] = true;
     if (!cartes.empty()) j["cartes"] = cartes;
+    if (!boutiques.empty()) j["boutiques"] = boutiques;
+    if (boussole > 0) j["boussole"] = boussole;
     if (camp) j["camp"] = {{"x", campX}, {"y", campY}};
+    if (!voyage.empty()) j["voyage"] = voyage;
     return j;
 }
 
@@ -94,6 +97,12 @@ Etat Etat::fromJson(const Json& j, int shards) {
             if (m.is_string() && e.cartes.size() < kCartesMax && m.get<std::string>().size() <= 64 &&
                 std::find(e.cartes.begin(), e.cartes.end(), m.get<std::string>()) == e.cartes.end())
                 e.cartes.push_back(m.get<std::string>());
+    e.boussole = static_cast<int>(whole("boussole", 0, 0, kBoussolePas));
+    if (const Json shops = jfield(j, "boutiques"); shops.is_array())
+        for (const Json& m : shops)
+            if (m.is_string() && e.boutiques.size() < kBoutiquesMax && m.get<std::string>().size() <= 64 &&
+                std::find(e.boutiques.begin(), e.boutiques.end(), m.get<std::string>()) == e.boutiques.end())
+                e.boutiques.push_back(m.get<std::string>());
     if (const Json camp = jfield(j, "camp"); camp.is_object()) {
         const Json x = jfield(camp, "x"), y = jfield(camp, "y");
         if (x.is_number() && y.is_number()) {
@@ -102,6 +111,7 @@ Etat Etat::fromJson(const Json& j, int shards) {
             e.camp = std::isfinite(e.campX) && std::isfinite(e.campY) && std::abs(e.campX) <= 1.0e7f && std::abs(e.campY) <= 1.0e7f;
         }
     }
+    if (const Json v = jfield(j, "voyage"); v.is_string() && !v.get<std::string>().empty() && v.get<std::string>().size() <= 64) e.voyage = v.get<std::string>();
     return e;
 }
 
@@ -269,11 +279,16 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     pretes_.clear();
     demarrerVif(w);
     regleSac();
-    if (etat.camp && !etat.auSeuil) {
-        // The portable balise brought her back (GameScene::outremondePrepare): it is used up.
+    if (etat.camp && !etat.auSeuil && etat.voyage.empty()) {
+        // The portable balise brought her back (GameScene::outremondePrepare): it is used up. Not by a travel between
+        // balises, which comes first: it stays set.
         etat.camp = false;
         modifie_ = true;
         if (etat.annonce != 1) w.hint("Balise portable : te revoici où tu l'avais posée.", 4.0f);
+    }
+    if (!etat.voyage.empty()) {  // arrived (GameScene::outremondePrepare took the mark as checked by arrivee())
+        etat.voyage.clear();
+        modifie_ = true;
     }
     if (etat.annonce == 1) {
         w.hint(etat.vies > 1 ? std::format("Plus de cœurs : une vie en moins. Il t'en reste {}.", etat.vies)
@@ -359,6 +374,39 @@ bool Partie::ouvrir(GameWorld&, const std::string& sorte) {
 void Partie::pres(GameWorld& w, int boutique) {
     boutique_ = boutique;
     boutiqueA_ = w.time();
+}
+
+void Partie::entrer(GameWorld& w, int boutique) {
+    pres(w, boutique);
+    if (boutique < 0 || boutique >= static_cast<int>(cat_.boutiques().size())) return;
+    const std::string& id = cat_.boutiques()[static_cast<size_t>(boutique)].id;
+    if (etat.boutiques.size() >= kBoutiquesMax || std::find(etat.boutiques.begin(), etat.boutiques.end(), id) != etat.boutiques.end()) return;
+    etat.boutiques.push_back(id);
+    modifie_ = true;
+}
+
+bool Partie::cacheeATrouver(const Room& r, Vec2 at, const std::string& region) const {
+    if (r.kind != "cachee" || (!region.empty() && r.region != region)) return false;
+    return !(visitees && visitees->contains(r.id)) && !r.rect.contains(at);
+}
+
+float Partie::boussoleSignal(const GameWorld& w) const {
+    if (etat.boussole <= 0 || !w.player().alive()) return 0.0f;
+    const Vec2 at = w.player().center();
+    float best = 0.0f;
+    for (const Room& r : salles_.rooms) {
+        if (!cacheeATrouver(r, at, {})) continue;
+        const float dx = std::max({r.rect.x - at.x, 0.0f, at.x - r.rect.right()}), dy = std::max({r.rect.y - at.y, 0.0f, at.y - r.rect.bottom()});
+        best = std::max(best, 1.0f - std::sqrt(dx * dx + dy * dy) / kBoussolePortee);
+    }
+    return std::clamp(best, 0.0f, 1.0f);
+}
+
+std::string Partie::renvoi(int boutique) const {
+    if (boutique < 0 || boutique >= static_cast<int>(cat_.boutiques().size())) return {};
+    for (const auto& [shop, text] : cat_.boutiques()[static_cast<size_t>(boutique)].renvois)
+        if (cat_.boutique(shop) && std::find(etat.boutiques.begin(), etat.boutiques.end(), shop) == etat.boutiques.end()) return text;
+    return {};
 }
 
 bool Partie::aLaBoutique(const GameWorld& w, int boutique) const {
@@ -523,6 +571,21 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
         etat.cartes.push_back(region);
         w.playSound("sounds/collect_shard.wav", 0.8f, 1.1f);
         dire(w, "Carte de région : ses salles sont sur la carte de la pause (pas les cachées).", 3.6f);
+    } else if (u == "boussole") {
+        if (etat.boussole > 0) {
+            dire(w, "La boussole des secrets vibre déjà.");
+            return false;
+        }
+        const int room = salles_.roomAt(p.center());
+        const std::string region = room >= 0 ? salles_.rooms[static_cast<size_t>(room)].region : std::string();
+        // Nothing left to find in this region: it would run for nothing, so it stays in the bag.
+        if (region.empty() || std::none_of(salles_.rooms.begin(), salles_.rooms.end(), [&](const Room& r) { return cacheeATrouver(r, p.center(), region); })) {
+            dire(w, "Aucune salle cachée à trouver dans cette région : la boussole reste dans le sac.", 3.6f);
+            return false;
+        }
+        etat.boussole = kBoussolePas;
+        w.playSound("sounds/collect_orb.wav", p.center(), 0.8f, 1.2f);
+        dire(w, "Boussole des secrets : pendant 10 minutes, elle vibre près d'une salle cachée.", 3.6f);
     } else if (u == "balise") {
         if (!p.grounded()) {
             dire(w, "La balise portable se pose les pieds au sol.");
@@ -585,6 +648,10 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
     if (const std::string non = base ? base->invendable(o->id) : std::string(); !non.empty()) {
         // Nor a second bed: one only stands on the plot.
         dire(w, non);
+        return false;
+    }
+    if (const std::string non = autreRefus ? autreRefus(w, *o) : std::string(); !non.empty()) {
+        dire(w, non);  // another step's object that would be of no use (étape 5: the niche, the collar, the whistle)
         return false;
     }
     if (o->usage == "carte") {
@@ -651,6 +718,7 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
         case Ordre::VifVerser:
         case Ordre::VifReparer:
         case Ordre::VifPorter: ordreVif(w, k); return;
+        case Ordre::Voyager: ordreVoyage(w, k); return;  // before the base's handler: 22 is among its numbers
         default:
             if (auto it = autres_.find(static_cast<uint8_t>(k.ordre)); it != autres_.end() && it->second) it->second(w, k);
             return;
@@ -728,6 +796,11 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     if (p.alive() && suite_ == Suite::Aucune && p.health > 0 && p.health != (etat.sante > 0 ? etat.sante : p.maxHealth())) {
         etat.sante = p.health;
         modifie_ = true;
+    }
+    // The Boussole des secrets runs down with the world's steps; what is left is kept every ten seconds.
+    if (etat.boussole > 0) {
+        if (--etat.boussole == 0) dire(w, "La boussole des secrets s'est arrêtée.");
+        if (etat.boussole % (10 * kSimHz) == 0) modifie_ = true;
     }
     // The life is lost when she falls, not when the fall ends: leaving meanwhile saves nothing of it.
     if (p.state() == PlayerState::Dead && !mourante_ && suite_ == Suite::Aucune) {

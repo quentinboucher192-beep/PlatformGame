@@ -21,6 +21,7 @@
 #include "game/outremonde/Vif.h"
 
 namespace cosmic {
+class CheckpointEntity;
 class Enemy;
 class GameWorld;
 }
@@ -58,7 +59,11 @@ struct Etat {
     int annonce = 0;
     bool auSeuil = false;  // the next arrival is at the Seuil, whatever the last balise (a stone of return)
     std::vector<std::string> cartes;  // the regions whose map was read: their rooms show on the pause map (not the hidden ones)
+    std::vector<std::string> boutiques;  // the shops she opened once (their ids): a keeper stops sending her there
+    int boussole = 0;                    // a Boussole des secrets at work: the steps of the simulation it has left (kBoussolePas at first)
     bool camp = false;                // a portable balise is set: the next arrival is there, once
+    /// The balise the next arrival is at (key « voyage »): there between the order (Ordre::Voyager) and the arrival only.
+    std::string voyage;
     float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
     Json toJson() const;
@@ -68,6 +73,10 @@ struct Etat {
     bool operator==(const Etat& o) const { return toJson() == o.toJson(); }
 };
 
+/// The subtitle of « Ta carte s'enrichit »: « Pause › Carte : voyager (Les Racines suspendues) ». The regions are joined by
+/// a comma, the tools (lots 2 and 3) by « · »: commas everywhere would cut two regions won at once inside the brackets.
+std::string annonceCarte(const std::vector<std::string>& regions);
+
 class Partie {
 public:
     /// What the scene has to do once the step is over (the world of a visit is made again from the save).
@@ -75,6 +84,9 @@ public:
     using Ordonne = std::function<void(GameWorld&, Commande)>;
 
     Etat etat;
+    /// The rooms she entered, the scene's own (Save::visited), read only: what the Boussole des secrets leaves aside.
+    /// Null (a world without a scene): none.
+    const std::set<std::string>* visitees = nullptr;
 
     explicit Partie(const Catalogue& c = Catalogue::jeu()) : cat_(c) {}
     const Catalogue& catalogue() const { return cat_; }
@@ -121,6 +133,13 @@ public:
     /// Nova stands at a shop (its place in the catalogue's list): « Acheter » is accepted there only.
     void pres(GameWorld& w, int boutique);
     bool aLaBoutique(const GameWorld& w, int boutique) const;
+    /// She opens this shop (Interagir at its keeper): kept, so that no other keeper sends her there any more.
+    void entrer(GameWorld& w, int boutique);
+    /// The Boussole des secrets at work: how near the nearest hidden room she never entered is, 0 (none within
+    /// kBoussolePortee, or no compass at work) to 1 (at its wall). The room she stands in is found.
+    float boussoleSignal(const GameWorld& w) const;
+    /// What the keeper of this shop says of a shop she never opened ("" when none: all opened, or none to name).
+    std::string renvoi(int boutique) const;
     /// A bag left on the ground was taken back: what fits returns to the bag. True when nothing of it is left.
     bool reprendre(GameWorld& w, const std::string& chute);
     /// Etat::chutes changed inside the world (a bag dropped): the scene has nothing to rebuild, the object is told.
@@ -128,6 +147,9 @@ public:
     /// « Utiliser » for an object whose use belongs to another step (étape 5: « friandise »): true when it was used (one
     /// leaves the pile); `avis` is told to the player either way. Never set: such an object is not used.
     std::function<bool(GameWorld&, const Objet&, std::string& avis)> autreUsage;
+    /// Why another step's object must not be sold to her now ("": it may) — étape 5: a second niche, a whistle with
+    /// nobody to call. Asked by acheter(), which says it and keeps the shards.
+    std::function<std::string(GameWorld&, const Objet&)> autreRefus;
     /// The chest open in front of Nova (étape 4), none in this step.
     Conteneur* coffreOuvert = nullptr;
     /// Étape 4 (game/outremonde/Base.h): the plot of the Seuil and its furniture; its orders are 16 to 31.
@@ -162,6 +184,52 @@ public:
     /// Why this order would be refused ("": accepted): the order and the panel ask the same function.
     std::string refusVif(const GameWorld& w, Commande k) const;
     bool presBalise(const GameWorld& w) const;
+    /// The lit balise Nova stands near (null: none): what presBalise() asks.
+    const CheckpointEntity* balisePres(const GameWorld& w) const;
+
+    // ------------------------------------------------------------------ the travel between balises (written in Voyage.cpp)
+    // docs/OUTREMONDE_VOYAGE.md. No right is written « unlocked »: each is read again from what the save keeps (the
+    // guardians beaten in `taken`, the balises touched). The order and the screen ask the same function (refusVoyage).
+    struct Relais {  // a balise of the world as built (the Seuil's own is not one: the Seuil is a destination itself)
+        std::string id, region;
+        int salle = -1;
+        Vec2 pieds;
+    };
+    struct Antre {  // a room « gardien » and its guardians: all of them beaten opens its region
+        std::string region;
+        std::vector<std::string> gardiens;
+        bool battu = false;
+    };
+    static constexpr int kVersSeuil = 0xFFFF;
+    /// Save::balises: the names of the balises touched, the last one she stood at at the end.
+    std::vector<std::string> balises;
+    /// The network of the world as built (before the save takes the beaten guardians out), the balises touched; a save of
+    /// 2.191 to 2.197 (no key « balises »): those of the rooms entered, its checkpoint last.
+    void lireReseau(const LevelData& bati, const Layout& l, const Save& s, bool essai = false);
+    void lireGardiens(const std::set<std::string>& pris);
+    const std::vector<Relais>& reseau() const { return reseau_; }
+    const std::vector<Antre>& antres() const { return antres_; }
+    /// The rank of a balise in the network (-1: not one of it).
+    int rangDe(const std::string& id) const;
+    bool touchee(int rang) const;
+    const std::string& regionSeuil() const { return regionSeuil_; }
+    bool voyageGagne() const;                             // a den beaten, anywhere
+    bool voyageFerme() const;                             // nothing is written during this visit: every travel is refused
+    bool regionAntre(const std::string& region) const;    // this region has a den
+    bool regionOuverte(const std::string& region) const;  // a den beaten here; the Seuil's region: voyageGagne()
+    bool derniereDeSaRegion(int rang) const;              // no name of the same region after it in `balises`
+    /// Why this destination is refused whatever Nova does ("": it is not); `duSeuil`: she would leave from the Seuil.
+    std::string refusDestination(int rang, bool duSeuil) const;
+    /// Why the order would be refused now ("": accepted).
+    std::string refusVoyage(const GameWorld& w, int rang) const;
+    /// Nova could leave from where she stands (a lit balise, the Seuil), and is in the Seuil's room.
+    bool auDepart(const GameWorld& w) const;
+    bool dansSeuil(const GameWorld& w) const;
+    /// The mark of a travel (Etat::voyage), checked again: the balise she arrives at, null (and the mark dropped) when
+    /// it is refused — a file changed by hand goes nowhere.
+    const Relais* arrivee();
+    /// She stands at this balise: its name goes last. Not one of the network (the Seuil's, an unknown name): nothing.
+    void noterBalise(const std::string& id);
     /// The plates that would take a blow now, in the form Nova is in.
     int plaquesVisibles(const GameWorld& w) const;
     uint32_t marque() const { return marque_; }
@@ -178,6 +246,8 @@ private:
     bool acheter(GameWorld& w, int boutique, int article);
     /// A region's map shows something: the region holds more than one room that is not hidden.
     bool aMontrer(const std::string& region) const;
+    /// A hidden room she never entered (nor stands in, at `at`); `region` "": of any region.
+    bool cacheeATrouver(const Room& r, Vec2 at, const std::string& region) const;
     void dire(GameWorld& w, const std::string& text, float duration = 2.6f);
     /// The answer to an order given many times on a screen that stops the world: the messages do not age there, so it
     /// takes the place of the answer before.
@@ -222,6 +292,14 @@ private:
     void demarrerVif(GameWorld& w);
     void apresPasVif(GameWorld& w);
     void ordreVif(GameWorld& w, Commande k);
+    void ordreVoyage(GameWorld& w, Commande k);
+    int salleDe(const GameWorld& w) const;
+    std::vector<Relais> reseau_;
+    std::vector<Antre> antres_;
+    std::map<std::string, int> rangs_;       // a balise's name -> its rank in reseau_
+    std::vector<uint8_t> sortes_;            // room by room: 1 the Seuil, 2 a den
+    std::string regionSeuil_;
+    bool sansSauvegarde_ = false;            // Save::newer, the trial: nothing is written during this visit
     void garderAvis(const std::string& text);
     void gagnerPoints(GameWorld& w, int n, int tarif, const Vec2* ou);
     void reposer();

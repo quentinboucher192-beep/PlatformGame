@@ -770,6 +770,11 @@ def check():
     path = os.path.join(ASSETS, f"textures/tiles/{MATERIAL}.json")
     if not os.path.exists(path) or json.load(open(path, encoding="utf-8")) != tiles_json():
         bad.append(f"textures/tiles/{MATERIAL}.json")
+    # Its row of the shared sheet (platforms.py puts it there).
+    row = json.load(open(os.path.join(ASSETS, "textures/tiles/platforms.json"), encoding="utf-8"))["styles"].get("sand_shelf")
+    sheet = np.array(Image.open(os.path.join(ASSETS, "textures/tiles/platforms.png")).convert("RGBA"))
+    if row is None or not np.array_equal(sheet[row * TS:(row + 1) * TS], platform_rows(1)["sand_shelf"]):
+        bad.append("textures/tiles/platforms.png: its sand_shelf (generate.py platforms)")
     return bad
 
 

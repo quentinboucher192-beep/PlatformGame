@@ -1261,6 +1261,40 @@ plateformes, la gravité, les petites planètes, les courants ni les marées : u
 36. Un liquide ne s'allume ni ne se retire ; seule une `tide` le fait monter et redescendre. Un magma `rising` monte pour
     de bon : pour une mare immobile ou une coulée qu'on allume et qu'on retire, c'est le style `magma` (`active`, `enable`,
     `disable`), admis depuis la 2.198.0 (point 35).
+37. **Les types de Combat encore éteints** (`ETEINT`) : `tenir_bon` (1, 3), `pas_un_bruit` (5, 1, 2), `meute` (1),
+    `champion` (1). Les deux derniers ont des créatures remplaçantes (tables `MEUTE_CHEF`, `CHAMPION`) : ne pas les allumer
+    avant leurs vraies créatures.
+38. Le solveur **ne suit pas l'extinction d'un levier à chrono** : une fin portée par son `deactivate` n'est jamais
+    trouvée, même à une seconde. « Tenir bon » garde donc le levier à chrono pour le joueur (le compte s'entend) et fait
+    tout ouvrir par des événements différés partis de son `activate` ; dans la preuve, le levier devient simple.
+    `remplace` **fusionne** les propriétés : pour en ôter une il faut l'écraser (`"duration": 0`), pas l'omettre.
+39. Tant que le levier de la preuve reste à chrono, aucune attente n'est trouvée, quelle que soit la façon d'ouvrir.
+    Levier simple, « Tenir bon » se prouve jusqu'à vingt secondes, en un palier comme en trois : chaque événement différé
+    allume un `circuit` (`need=1`, `params.by`) qui vise sa grille. Les trois grilles en enfilade sont aussi le compte
+    que le joueur voit. Elles s'ouvrent de l'alcôve vers l'arène : dans l'autre sens, le sas ouvert serait un abri dès le premier
+    tiers du compte. (L'ouverture directe d'une porte par l'événement n'a pas été réessayée avec un levier simple.)
+40. Rien n'annule un événement en attente (`EventSystem.cpp`, la file `pending_`) : pas de compte qu'on rallonge ni qu'on
+    arrête (« Encore un peu », « Le poste de garde »).
+41. Une `pressure_plate` ne sent que Nova, ses échos, une caisse poussée ou portée : jamais une créature. Une alarme
+    qui ne doit sonner qu'une fois passe par un `cracked_wall` (« open » le brise, il émet `break` une seule fois).
+42. Une créature `dormant` **n'est pas dessinée** (`EnemyAttacks.cpp`, `render`) : pour une garde qu'on voit avant de la
+    réveiller, l'enfermer éveillée (une cage dont le plancher est une grille couchée de deux tuiles : la lame en
+    traverse une). Une créature `boss` est aujourd'hui le gardien d'une région (nom gardé, test des antres) : un champion
+    se pose sans `boss` tant que le test ne les distingue pas.
+43. La lame passe une paroi d'une tuile (22 px devant Nova) : une cage a des parois de **deux** tuiles, sans prise. Une
+    garde tuée avant l'alarme allumerait son circuit trop tôt : il ne se rejoue pas, et la grille ne rouvrirait plus.
+44. Ce qu'on met dans `retirer` disparaît **au prochain chargement**, quelle que soit la façon dont la salle fut réussie :
+    ne pas y mettre la porte d'un second trésor que la fin ne donne pas.
+45. Un `solid` sans collision se dessine arrondi à la tuile, dans la matière du sol : il se lit comme une marche. Pour
+    marquer un endroit sans rien y poser, un `decor`.
+46. L'action `break` fait tomber une dalle **sur-le-champ** (`delay` ne vaut que sous le pas) : l'ordre doit se lire.
+47. **Aux Conduits** : une créature au sol s'arrête au bord du vide, sauf celle qui saute (`hop` : le rivetin). Aucune ne
+    charge : « Le taureau » (`salle_piege` 2) n'y marche pas (4 salles sur 14 sans preuve avec le fuitard, et son panneau
+    parle de la Bogue) ; sa version est `salle_piege_rivetins`. Les autres variantes de `butin_piege` et `salle_piege`
+    nomment en dur des créatures des Racines : `combat_aux_conduits` les joue avec celles des Conduits (éteint ;
+    `OM_ALLUME="conduits"` pour prouver).
+48. **Un avaloir au plus par salle** : les aspirations s'additionnent (92 px/s chacune au plus près) et Nova court à 150.
+    Une troupe tirée au hasard doit le compter.
 
 ### Ce que les énigmes ont appris
 
@@ -1392,12 +1426,12 @@ Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur
   et clés et fragments sont comptés par le générateur (piège 11).
 - **`passage_retour`** est un raccourci, pas un « retour seulement » : tous les passages d'une salle doivent se joindre sans
   rien ouvrir.
-- **`etal`** (étal fixe, marchand assiégé) est écrit et prouvé, mais retiré de `outremonde_salles.py` par le commit `bec8af53` :
-  `git revert bec8af53` le remet. Il vend à la boutique « epicerie ». Le changement de test qu'il demande, dans
-  `tests/test_outremonde_objets.cpp`, cas « the world as built — chests, their keys, the shop » : aujourd'hui chaque
-  `om_marchand` doit être dans la salle `seuil` et `CHECK(shops == 1)` ; la règle à écrire est « un marchand au Seuil, plus un
-  par salle dont la fiche dit `type: etal` » — le marchand du Seuil reste unique, tout autre marchand est dans une salle de type
-  `etal`, et chaque salle `etal` en a exactement un.
+- **`etal`** (1 l'étal fixe, 2 le marchand assiégé) est écrit et prouvé, mais **éteint** : `depuis=(ETEINT, ETEINT)`. Il vend à la
+  boutique « epicerie ». L'allumer demande deux choses. D'abord le test `tests/test_outremonde_objets.cpp`, cas « the world as
+  built — chests, their keys, the shop » : chaque `om_marchand` doit aujourd'hui être dans la salle `seuil`, et le compte est
+  fixe (`CHECK(shops == 2)`, l'Épicerie et la Brocante) ; la règle à écrire est « ceux du Seuil, plus un par salle dont la fiche
+  dit `type: etal` ». Ensuite `outremonde_essai.py`, dont `om()` nomme un étal par sa boutique (`om_marchand:epicerie`) : deux
+  étals de la même boutique s'y écrasent.
 
 ### Ce que les parcours ont appris
 
@@ -1427,6 +1461,70 @@ Le solveur prouve ce qu'on lui demande, pas le geste de la salle. Ce qui suit a 
 11. **Arbre d'essai** : des groupes seulement hors des lignes et colonnes livrées ; garder une référence « halte seule » des tests
     C++ et juger ses types par la différence. Après `extract.py`, restaurer `tools/i18n/catalog.json` s'il ramène un texte d'autrui.
 12. **Faire relire par un tiers avant de rendre** : la relecture a prouvé dix défauts dans des salles toutes « prouvées ».
+
+**Les Conduits, famille Parcours (écrit, prouvé, éteint).** `contre_courant` (variantes 1, 4, 5) et `piste_elan` (1, 2) sont à la
+fin de `outremonde_salles.py`, inscrits avec `ETEINT` : aucun tirage ne les voit avant que la livraison de la région ne leur
+donne son numéro. Pour les essayer, un arbre d'essai rend `"conduits"` dans `region()` et remplace `ETEINT` par 1.
+
+13. **Le vent (`current`) déplace, il ne donne pas de vitesse** : il s'ajoute à la course (150 px/s), tant que la boîte de Nova
+    touche son rectangle. Un vent de face de 100 se remonte à 50 px/s ; à 150 et plus, on n'avance plus à pied. Il pousse aussi
+    qui se tient immobile : un appui où l'on doit se poser reste hors du rectangle (22 px au-dessus de l'appui), et le trésor
+    aussi. Un vent vers le bas de 120 écrase le saut (12 px au lieu de 58) : quatre rangs deviennent infranchissables.
+14. **`current` ne se commande pas** (aucune action), et **`updraft` ne porte que Nova qui plane** (pouvoir `glide`) : sans ce
+    pouvoir, il ralentit seulement la chute. « Les colonnes d'air » et tout souffle lancé par un levier attendent une ligne de
+    moteur (donner à `current` les actions `open` / `close` / `toggle` d'`updraft`).
+15. **L'accélérateur (`boost_pad`) ne vaut qu'au bord** : au sol, hors de lui, 700 px/s retombent à 150 en 0,3 s ; un tapis
+    (`conveyor`) déplace sans donner de vitesse au saut. Le saut lancé à 700 passe 16 et 17 rangs de vide, le double saut 13 ; avec le Dash
+    (plus de 20) l'accélérateur n'est plus nécessaire : la largeur seule ne tient pas un pouvoir en échec. En l'air, tenir la direction freine (1100) plus que la lâcher (450).
+16. **Prouver que la mécanique compte** : `K.sans` ne sert pas ici (l'analyseur ignore le vent et l'accélérateur). Ôter la
+    mécanique dans le monde d'essai et rejouer la preuve : elle doit échouer (fait : vent sous les auvents, piste sans
+    accélérateur).
+17. **Une salle typée ne reçoit aucune créature** que son type ne pose pas. Les huit créatures des Conduits, posées à la main
+    sur le trajet de `porte_qui_se_referme`, `sol_interdit`, `danger_aux_trousses` et `grand_puits` (6 salles, 48 essais) :
+    46 tiennent ; seule la ligne d'éclats suivie en tombant du grand puits casse (rivetin, girovanne dans le puits), et la
+    montée du pan de la porte coûte un cœur (rivetin, grenaillon). Le solveur ne dit rien de l'injustice ressentie : un type
+    qui veut des créatures les pose lui-même, hors du trajet prouvé. Un tapis (`conveyor`) ne barre que sous un plafond
+    bas : sinon on le saute.
+18. **Mini ne se prouve pas encore** : ni le solveur ni l'analyseur ne connaissent une forme, et `cosmic_tests "formes"` ne
+    sait que marcher tout droit dans un passage à une seule fissure. `dans_la_machine` attend un départ « en Mini » pour le
+    solveur.
+
+#### Les grandes salles et l'étal (second lot des défis)
+
+Trois types écrits et prouvés dans un monde d'essai, tous **éteints** : rien n'entre dans un tirage.
+
+| Type | Variantes écrites | Éteint par | Prouvé (monde d'essai) |
+|---|---|---|---|
+| `grand_repere` | 1, l'arbre creux (Racines), une ou deux cases de large | fréquence « unique » (poids 0), et `depuis=(ETEINT,)` | 13 salles, dont 3 de deux cases |
+| `antre_du_gardien` | 1, l'arène fermée, pour le Ver des conduits | fréquence « unique », `depuis=(ETEINT,)`, et aucune salle des Conduits au générateur | 2 salles |
+| `etal` | 1 et 2 | `depuis=(ETEINT, ETEINT)` | 9 salles par variante |
+
+- **Éteindre.** Le tirage ne garde qu'une variante dont `0 < depuis <= livraison` : `ETEINT` (999) l'écarte de toute livraison, et le
+  registre refuse `0` partout pour un type neuf. La session qui livre remplace `ETEINT` par son numéro.
+- **Prouver un type éteint ou unique.** Dans l'arbre d'essai seulement : lire `ETEINT` comme `1`, donner un poids aux « unique »,
+  puis `OM_FORCE=type:variantes`.
+- **Placer un grand repère (demande à la session qui agrandit le monde).** `grand_repere` demande une salle d'une case, ou de
+  deux cases de large, dont le sol est libre sur 21 colonnes et 33 rangs (43 colonnes pour deux cases) ; les passages peuvent être
+  à l'ouest, à l'est, au plafond ou au sol hors de cette bande. Il faut au générateur : une liste « telle case = tel repère »
+  (comme l'antre a sa lettre `A` dans la grille) qui appelle `TYPES["grand_repere"].batir(K, R, 1)` avant le tirage, un seul par
+  région et par variante, à 8 passages au moins d'un autre repère, et son nom dans la fiche de la salle pour la carte.
+- **L'antre du Ver.** 60 tuiles sur 16, une seule porte (ouest ou est). Le cœur est dans une loge dont la grille est tenue par
+  l'arène : elle ne se lève qu'au gardien vaincu, et c'est ce que la preuve joue (`NO_DEATH`, 35 s de combat, 8 dégâts reçus : le
+  combat est dur). L'inscrire avec `combat=True` changerait la règle 14 pour l'antre livré : il est inscrit sans. La musique est
+  celle de l'antre des Racines, faute d'une musique du Ver.
+- **Placer un antre (demande à la même session).** Le jeu veut chaque gardien dans une salle de sorte « gardien »
+  (`tests/test_outremonde.cpp`, `guardians == lay.count("gardien")`) : bâti par le type dans une salle ordinaire, l'antre du Ver
+  fait échouer ce seul contrôle. Il faut donc que la case de l'antre soit déclarée comme telle par le générateur (la lettre `A`
+  d'aujourd'hui, par région), qui appellera `TYPES["antre_du_gardien"].batir(K, R, 1)` au lieu de `room_antre`, et des salles de
+  région `conduits` dans `region()` (`REGIONS` la connaît déjà).
+- **Les créatures des Conduits.** `halte`, `passage_retour`, `constellation`, `trois_grilles` et `epreuve_du_pouvoir` ne posent
+  aucune créature : rien n'y change. Seul `etal` 2 en pose (`K.enemy_kind`, au sol) : rejoué avec fuitard, rivetin, grenaillon,
+  avaloir, cornevent et lichevent à la place des créatures des Racines, 9 salles, 0 manque, 3 dégâts au plus. Aucune variante
+  nouvelle n'a été nécessaire. Les volantes (girovanne, cymbalune) n'y sont jamais tirées.
+- **Non vérifié.** L'achat et la sauvegarde à un étal hors du Seuil sont joués (test « lives, purse and bag are kept », le
+  premier marchand du monde d'essai étant un étal) : la bourse et le sac sont justes après l'achat. Mais le dernier contrôle de ce
+  test échoue là : après une chute, la fiole achetée n'est plus dans le sac sauvegardé, alors qu'elle y reste au Seuil. La cause
+  n'est pas trouvée. La pause et le sac ouverts devant un étal ne sont pas joués.
 
 ---
 

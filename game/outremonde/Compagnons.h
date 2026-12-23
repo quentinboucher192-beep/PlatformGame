@@ -40,6 +40,9 @@ const std::vector<RoleInfo>& roles();
 /// The role of a kind of companion (null: unknown).
 const RoleInfo* roleOf(const std::string& species);
 const RoleInfo* roleInfo(Role r);
+/// A collar can teach this role to another kind: one in service, but neither the « Porteuse »'s (her slots are her
+/// bag's) nor the copy's.
+bool collarTeaches(const RoleInfo& r);
 
 // ---------------------------------------------------------------------------------------------- levels of a role
 /// A role has levels 1 to 10; each treat (« friandise stellaire ») eaten counts for one, and the level n + 1 asks 2 n more
@@ -52,6 +55,13 @@ int roleLevelOf(int treats);
 /// The key « companions » of the Outremonde's save: the treats each companion ate there.
 struct CompanionsSave {
     std::map<std::string, int> treats;  // CompanionSpecies::id → treats eaten
+    /// The companions that wear a collar (« colliers »: CompanionSpecies::id), theirs for good: only they change role.
+    std::set<std::string> collars;
+    /// The role the one that wears a collar plays now (« roles »: CompanionSpecies::id → RoleInfo::id); none: its own.
+    std::map<std::string, std::string> learned;
+
+    /// The role `species` plays: the one its collar gave it, else its own (None: a kind the game does not know).
+    Role worn(const std::string& species) const;
 
     int level(const std::string& species) const;
     int treatsOf(const std::string& species) const;
@@ -124,9 +134,22 @@ public:
     /// The companions of this visit: `first` follows Nova (its level 1..kMaxRoleLevel), `second` too once the second
     /// nest is found ("" : none). A kind without a role in service follows without acting.
     void start(const std::string& first, int firstLevel, const std::string& second = {}, int secondLevel = 1);
+    /// The roles the collars gave (CompanionsSave::learned, read before start and after each change): kept over start().
+    void wear(const CompanionsSave& save);
+    /// The player's hatched companions, as the visit began (a condition of its start, like the companion along): the
+    /// only ones an order may call. In the order of roles().
+    void kennel(std::vector<std::string> hatched) { hatched_ = std::move(hatched); }
+    const std::vector<std::string>& hatched() const { return hatched_; }
+    bool isHatched(const std::string& species) const { return std::find(hatched_.begin(), hatched_.end(), species) != hatched_.end(); }
+    /// Another companion takes the place of the one along (the niche, the whistle), or comes when none was: it
+    /// arrives beside Nova and waits a whole turn before its first act (no heart nor parry won by changing back and
+    /// forth). False: unknown kind, or the one already along.
+    bool swap(GameWorld& w, const std::string& species, int level);
+    /// The companion along changes role (a collar at the niche, wear() called first): it waits a whole turn.
+    void reworn(GameWorld& w);
     /// `species` ate a treat during the visit: its role works at `level` from now on (its copy too). Its wait is kept.
     void setLevel(const std::string& species, int level);
-    void clear() { workers_.clear(); embers_.clear(); hits_.clear(); spots_.clear(); scouted_ = false; }
+    void clear() { workers_.clear(); embers_.clear(); hits_.clear(); spots_.clear(); scouted_ = false; }  // (the kennel and the collars stay)
     bool active() const { return !workers_.empty(); }
     /// One fixed step, after the world's: only when the world's time moved (a power offer waiting, a held start: nothing).
     /// The world's time goes on during the stop of an impact (GameWorld::hitStop): so do the companions, those 8 steps.
@@ -162,11 +185,14 @@ private:
     void stepEmbers(GameWorld& w, float dt);
     void findSpots(GameWorld& w, const Layout& layout);
     static void did(Worker& k, Vec2 at);
+    Worker make(const RoleInfo& self, int level, const RoleInfo* other, int otherLevel) const;
 
     std::vector<Worker> workers_;
     std::vector<Ember> embers_;
     std::vector<EmberHit> hits_;
     std::vector<Spot> spots_;
+    std::vector<std::string> hatched_;
+    std::map<std::string, Role> worn_;
     bool scouted_ = false;
     float lastTime_ = -1.0f;
 };
