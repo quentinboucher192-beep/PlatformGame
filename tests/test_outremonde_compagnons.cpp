@@ -616,3 +616,117 @@ TEST_CASE("outremonde compagnons: Ondine lends 6 slots of the bag while she foll
         CHECK(partie->capaciteSac() == own);
     }
 }
+
+// ---------------------------------------------------------------- with the vif and its armours (2.194.0)
+
+namespace {
+std::shared_ptr<outremonde::Partie> partieOf(Visit& v, outremonde::Armure a, int plates, const Json* etat = nullptr) {
+    auto partie = std::make_shared<outremonde::Partie>();
+    if (etat) partie->etat = outremonde::Etat::fromJson(*etat, 0);
+    if (plates > 0) {
+        partie->vif.armures = static_cast<uint16_t>(1u << static_cast<int>(a));
+        partie->vif.portee = a;
+        partie->vif.entieres = plates;
+    }
+    v.w.outremonde = partie;
+    partie->demarrer(v.w, 0);
+    return partie;
+}
+}  // namespace
+
+TEST_CASE("outremonde compagnons: a blow parried by Frimas breaks no plate and marks no one for La Rancune") {
+    Visit v(room(), "glacior");
+    auto partie = partieOf(v, outremonde::Armure::Rancune, 1);
+    v.step(240);
+    Player& p = v.w.player();
+    const int full = p.health;
+    CHECK(partie->plaquesVisibles(v.w) == 1);
+    CHECK(v.first().ready());
+    CHECK(!v.w.damagePlayer(blow(p.center() + Vec2{40, 0})));  // parried: nothing of the blow goes further
+    CHECK(partie->vif.entieres == 1);
+    CHECK(partie->marque() == 0);
+    CHECK(p.health == full);
+    CHECK(v.first().acts == 1);
+    // The next one, the parry spent: the plate takes it, not a heart.
+    v.seconds(1.5f);
+    CHECK(v.w.damagePlayer(blow(p.center() + Vec2{40, 0})));
+    CHECK(partie->vif.entieres == 0);
+    CHECK(p.health == full);
+    // Then the hearts.
+    v.seconds(3.0f);  // past the moment nothing reaches her after a blow
+    CHECK(v.w.damagePlayer(blow(p.center() + Vec2{40, 0})));
+    CHECK(p.health == full - 1);
+}
+
+TEST_CASE("outremonde compagnons: a blow taken by a plate is no wound — Mousse keeps its heart") {
+    Visit v(room(), "sylvanox");
+    auto partie = partieOf(v, outremonde::Armure::Ramure, 1);
+    v.seconds(61.0f);  // its heart is ready, and she is whole
+    Player& p = v.w.player();
+    const int full = p.health;
+    CHECK(full == p.maxHealth() && v.first().ready() && v.first().acts == 0);
+    CHECK(v.w.damagePlayer(blow(p.center() + Vec2{40, 0})));
+    CHECK(partie->vif.entieres == 0);
+    CHECK(p.health == full);
+    v.seconds(3.0f);
+    CHECK(v.first().acts == 0 && v.first().ready());  // nothing to heal: kept
+    // A heart lost: given back at once.
+    CHECK(v.w.damagePlayer(blow(p.center() + Vec2{40, 0})));
+    CHECK(p.health == full - 1);
+    v.step(2);
+    CHECK(p.health == full && v.first().acts == 1);
+}
+
+TEST_CASE("outremonde compagnons: Ondine and the pockets — 48 slots at most, and what her slots hold stays when she goes") {
+    {
+        // Four pockets (48 slots): she has nothing more to lend.
+        Visit v(room(), "aethra");
+        Json etat = outremonde::Etat{}.toJson();
+        outremonde::Etat full = outremonde::Etat::fromJson(etat, 0);
+        full.capacite = outremonde::kSacMax;
+        const Json j = full.toJson();
+        auto partie = partieOf(v, outremonde::Armure::Aucune, 0, &j);
+        CHECK(partie->etat.capacite == outremonde::kSacMax);
+        v.step(2);
+        CHECK(partie->bonusCases() == 6);
+        CHECK(partie->capaciteSac() == outremonde::kSacMax);
+        CHECK(partie->etat.sac.taille() == outremonde::kSacMax);
+    }
+    Json kept;
+    {
+        // A key in her last slot, then the save.
+        Visit v(room(), "aethra");
+        auto partie = partieOf(v, outremonde::Armure::Aucune, 0);
+        v.step(2);
+        CHECK(partie->etat.sac.taille() == outremonde::kSacCases + 6);
+        partie->etat.sac.cases[static_cast<size_t>(outremonde::kSacCases + 5)] = {"clebronze", 1};
+        kept = partie->etat.toJson();
+    }
+    for (const char* next : {"sylvanox", ""}) {
+        // Read again with another companion, or none: the slot over stays while it holds the key, nothing is lost nor doubled.
+        Visit v(room(), next);
+        auto partie = partieOf(v, outremonde::Armure::Aucune, 0, &kept);
+        v.step(240);
+        CHECK(partie->bonusCases() == 0);
+        CHECK(partie->capaciteSac() == outremonde::kSacCases);
+        // (The empty ones went; the one that holds the key is kept, the first over.)
+        CHECK(partie->etat.sac.taille() == outremonde::kSacCases + 1);
+        CHECK(partie->etat.sac.accueil() == outremonde::kSacCases);
+        CHECK(partie->etat.sac.compte("clebronze") == 1);
+        CHECK(partie->etat.sac.cases.back().id == "clebronze");
+        // Taken out: the slot over goes.
+        partie->etat.sac.cases.back() = {};
+        InputFrame f;
+        stepWorld(v.w, f, kDt);
+        CHECK(partie->etat.sac.taille() == outremonde::kSacCases);
+    }
+    {
+        // She comes back: her six slots again, the key where it was.
+        Visit v(room(), "aethra");
+        auto partie = partieOf(v, outremonde::Armure::Aucune, 0, &kept);
+        v.step(2);
+        CHECK(partie->capaciteSac() == outremonde::kSacCases + 6);
+        CHECK(partie->etat.sac.taille() == outremonde::kSacCases + 6);
+        CHECK(partie->etat.sac.compte("clebronze") == 1);
+    }
+}

@@ -803,6 +803,22 @@ il en est (« Prêt », le temps restant, ce qu'il fait). Quand Nova prend une f
 à sa proportion (`OutremondeCompanions::formScale`, affichage seul) et passe avec elle. La pause (onglet « Partie ») rappelle ce rôle et ce qu'il fait
 (`OutremondeCompanions::pause`, appelé par `PauseScene::drawRunTab`).
 
+Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compagnons.cpp`) :
+
+- **Le vif et les armures.** Dans `Player::hurt`, la parade de Frimas vient juste après l'invulnérabilité, avant la
+  monture, la plaque d'armure et les cœurs : un coup paré ne brise aucune plaque et ne marque personne pour La Rancune.
+  Un coup pris par une plaque n'enlève pas de cœur : Mousse garde son soin. Une créature battue par Braise ou Drakko
+  passe par `GameWorld::damageEnemies` (`fromPlayer`) et paie le vif comme une autre.
+- **Le sac.** Ondine prête 6 cases par `Partie::bonusCases`, dans la limite des 48 cases du sac : avec quatre poches,
+  elle n'ajoute rien. Quand elle ne suit plus Nova (autre compagnon, aucun, sauvegarde relue sans elle), les cases
+  prêtées qui contiennent un objet restent (on peut les vider, rien n'y entre) et partent une fois vides : rien ne
+  se perd ni ne se double.
+- **La roue des formes.** Roue ouverte, le badge n'est pas dessiné (comme les messages du niveau) ; il ne l'est pas
+  non plus en mode concentration ni pendant une cinématique. La bannière d'une invitation en ligne l'évite.
+- **La carte.** Lumi lit les salles visitées (`Save::visited`) et n'en marque aucune : une salle cachée signalée
+  n'apparaît sur la carte de la pause qu'une fois Nova entrée.
+- **Le retour à une balise.** À plus de douze hauteurs de Nova, le compagnon la rejoint d'un coup.
+
 | Compagnon | Rôle | Ce qu'il fait aujourd'hui | Niveau 1 → 10 |
 |---|---|---|---|
 | Lumi | Éclaireur | signale la salle cachée pas encore visitée ou le mur à briser le plus proche (anneaux sur place, flèche près de lui, un message la première fois) | toutes les 8 s → 4 s, à 700 px → 1 300 px |

@@ -2402,7 +2402,8 @@ void GameScene::render(float alpha) {
         omFormes_.draw(g_.ui, world_->player(), taken, g_.ui.acceptsInput() && !ended_ && world_->state() == WorldState::Playing && !film,
                        !g_.settings.gameplay.focusMode && !film);
         omCompanionBadge_ = {};
-        if (omCompanions_.active() && !ended_ && !film && !g_.settings.gameplay.focusMode) {
+        // (Not under an open wheel: its parchment takes the screen, like the level's messages.)
+        if (omCompanions_.active() && !ended_ && !film && !g_.settings.gameplay.focusMode && !omFormes_.wheelShown()) {
             if (!omFormes_.badge().empty()) taken.push_back(omFormes_.badge());  // étape 5: the companion's badge, clear of the form's
             omCompanionBadge_ = omCompanions_.drawHud(g_.ui, g_.app.resources(), taken);
         }
