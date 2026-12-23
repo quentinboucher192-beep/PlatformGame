@@ -1158,3 +1158,38 @@ def caisse_porteuse(K, R, v):
         K.preuve(R, "le trésor, la caisse devant la bouche", (x(26), F), tresor[0], mode="NO_DAMAGE",
                  remplace=[_caisse_porteuse_posee(K, caisse, cols, 20)])
     K.tiers(R, top_limit=F - 12)
+
+
+# ---------------------------------------------------------------------------------------------------- Le trésor sous verre
+# Un trésor en vue derrière une barrière que seul un pouvoir brise : la réponse n'est pas dans la salle. Les quatre autres
+# variantes du catalogue demandent une autre salle (la clé d'à côté, l'autre entrée, le câble) ou des coffres à clé, que
+# seule la livraison pose.
+
+_TRESOR_SOUS_VERRE_TEXTES = {
+    "dash": "Un mur de cristal garde ce trésor. Il ne cède qu'au Dash : retiens l'endroit, et reviens quand tu l'auras.",
+    "wave": "Cette barrière ne cède qu'à l'Onde énergétique. Retiens l'endroit : tu reviendras quand tu l'auras.",
+}
+
+
+@type_de_salle(depuis=(1,), tension=1)
+def tresor_sous_verre(K, R, v):
+    """La serrure à pouvoir : une niche ouverte sur la salle, le trésor bien en vue, et pour seule paroi une barrière que
+    brise le Dash ou l'Onde. Le tirage change le pouvoir, le côté et le trésor, pas le geste : lire, retenir, revenir."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F = K.L, R.F
+    cols, x, s = _mur_qui_ment_bloc(K, R, 13, 9)
+    gain = _portes_en_bascule_gain(K, R, ["coeur", "objet"])
+    K.fiche(R, recompense=gain)
+    pouvoir = random.choice(sorted(_TRESOR_SOUS_VERRE_TEXTES))
+    toit = L.solid(*cols(0, 7)[:1], F - 7, cols(0, 7)[1], F - 5, K.ROCK)
+    K.objet(toit)["props"]["grip"] = False
+    barriere = L.gate(cols(5, 7)[0], F - 5, 2, 5, pouvoir)
+    tresor = _portes_en_bascule_tresor(K, x(2), F, gain, "frecep")
+    L.light(x(2), F - 2.5, "#9ae6ff", 50, 0.16)                      # le trésor se voit de loin
+    fin = L.trigger(*cols(3, 4)[:1], F - 5, cols(3, 4)[1], F)
+    K.reussie(R, fin, "enter", retirer=[barriere])
+    L.sign(x(9.5), F, _TRESOR_SOUS_VERRE_TEXTES[pouvoir])
+    for p in K.passages(R):
+        K.preuve(R, "le trésor, le pouvoir en main, depuis " + p, p, tresor[0], pouvoirs=[pouvoir])
+    K.tiers(R, top_limit=F - 12)
