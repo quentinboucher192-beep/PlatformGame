@@ -457,7 +457,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
     } else if (!u.empty() && autreUsage) {
         std::string avis;  // another step's object (étape 5: the treat a companion eats)
         const bool used = autreUsage(w, *o, avis);
-        if (!avis.empty()) dire(w, avis);
+        if (!avis.empty()) repondre(w, avis);  // one answer at a time: used again and again from the pause, they would pile up
         if (!used) return false;
     } else {
         return false;  // nothing to use (a key, a material, a piece of furniture)

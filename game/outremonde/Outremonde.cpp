@@ -117,7 +117,17 @@ Json Save::toJson() const {
     }
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
-    j["companions"] = companions.toJson();
+    {  // the companions: over what was read (the sub-keys and the kinds of a later version stay)
+        Json c = jfield(j, "companions");
+        if (!c.is_object()) c = Json::object();
+        Json t = jfield(c, "treats");
+        if (!t.is_object()) t = Json::object();
+        const Json mine = jfield(companions.toJson(), "treats");
+        for (const RoleInfo& r : roles()) t.erase(r.species);
+        t.update(mine);
+        c["treats"] = std::move(t);
+        j["companions"] = std::move(c);
+    }
     if (objets.is_object()) j["objets"] = objets;
     if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
     // The vif: always written, over what was read (the sub-keys of a later version stay).

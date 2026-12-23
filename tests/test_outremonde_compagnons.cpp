@@ -275,9 +275,9 @@ TEST_CASE("outremonde compagnons: Braise spits embers at the nearest enemy it se
     CHECK(v.first().acts >= 1);
     CHECK(!v.w.enemies().front()->alive() || v.w.enemies().front()->hp() < before);
     // Nothing in reach, or a wall in between: no ember.
-    LevelData far = room();
-    far.objects.push_back(obj("e", "enemy", {1200, 368, 32, 32}, Json{{"enemy", "gloop"}, {"patrol", 0}}));
-    Visit w2(far, "pyralis");
+    LevelData away = room();
+    away.objects.push_back(obj("e", "enemy", {1200, 368, 32, 32}, Json{{"enemy", "gloop"}, {"patrol", 0}}));
+    Visit w2(away, "pyralis");
     w2.seconds(6.0f);
     CHECK(w2.first().acts == 0 && w2.roles.embers().empty());
     LevelData walled = room();
@@ -355,9 +355,9 @@ TEST_CASE("outremonde compagnons: Pépite draws the shards of the room to Nova")
     CHECK(v.w.stats().shards == 0);
     v.seconds(2.0f);
     CHECK(v.w.stats().shards == 1);  // the near one came to her
-    LevelEntity* far = v.w.entity("loin");
+    LevelEntity* distant = v.w.entity("loin");
     LevelEntity* behind = v.w.entity("derriere");
-    CHECK(far && std::abs(far->box.center().x - 908.0f) < 1.0f);
+    CHECK(distant && std::abs(distant->box.center().x - 908.0f) < 1.0f);
     CHECK(behind && std::abs(behind->box.center().x - 128.0f) < 1.0f);
     // Without her, the shard stays where it is.
     Visit none(l, "sylvanox");
@@ -376,18 +376,25 @@ TEST_CASE("outremonde compagnons: Lumi senses the hidden rooms not entered yet a
     v.step(3);
     CHECK(v.roles.spots().size() == 2);
     v.seconds(2.0f);
-    // The wall of crystal is nearer than the hidden room's door.
-    CHECK(v.first().sense == Worker::Sense::Wall);
-    CHECK(v.first().senseLeft > 0.0f);
-    CHECK(std::abs(v.first().senseAt.x - 56.0f) < 1.0f);
-    // Once broken, the hidden room; once entered, nothing.
-    v.w.powerHit("dash", {40, 336, 32, 64});
-    v.seconds(12.0f);
+    // The hidden room's door first, though the wall of crystal is nearer: a wall she cannot break yet never hides it.
     CHECK(v.first().sense == Worker::Sense::HiddenRoom);
+    CHECK(v.first().senseLeft > 0.0f);
     CHECK(std::abs(v.first().senseAt.x - 816.0f) < 1.0f);
+    // Once entered, the wall; once broken, nothing.
     v.visited.insert("c");
     v.seconds(12.0f);
+    CHECK(v.first().sense == Worker::Sense::Wall);
+    CHECK(std::abs(v.first().senseAt.x - 56.0f) < 1.0f);
+    v.w.powerHit("dash", {40, 336, 32, 64});
+    v.seconds(12.0f);
     CHECK(v.first().sense == Worker::Sense::Nothing && v.first().senseLeft <= 0.0f);
+    // The hidden room she stands in is found, whatever the scene wrote yet of the rooms visited (once an image).
+    Visit in(l, "lumi");
+    in.w.powerHit("dash", {40, 336, 32, 64});
+    in.w.player().teleportTo({1000.0f, 400.0f});
+    in.seconds(12.0f);
+    CHECK(in.visited.empty());
+    CHECK(in.first().sense == Worker::Sense::Nothing && in.first().acts == 0);
 }
 
 TEST_CASE("outremonde compagnons: a second companion and the Mirage's copy (kept for the second nest)") {
@@ -870,4 +877,97 @@ TEST_CASE("outremonde compagnons: Pépite leaves the shards of a recess Nova has
     CHECK(v.w.stats().shards == 1);
     LevelEntity* kept = v.w.entity("recoin_eclat");
     CHECK(kept && kept->active && std::abs(kept->box.center().x - 98.0f) < 1.0f);
+}
+
+// ---------------------------------------------------------------- what the review of the step asked for
+
+TEST_CASE("outremonde compagnons: her back to a wall, Braise still spits and Drakko still charges") {
+    for (const char* species : {"pyralis", "drakonys"}) {
+        LevelData l = room();
+        l.objects.push_back(obj("mur", "solid", {160, 0, 34, 400}));  // 1 px behind her back (she faces right)
+        l.objects.push_back(obj("e", "enemy", {320, 368, 32, 32}, Json{{"enemy", "gloop"}, {"patrol", 0}}));
+        Visit v(l, species);
+        v.step(60);
+        CHECK(v.w.player().facing > 0.0f);
+        CHECK(v.w.player().box.x - 194.0f < 3.0f);
+        // Never in the rock, and in sight of what stands before her.
+        CHECK(!v.w.physics().overlapsSolid(Rect::fromCenter(v.first().pos, {2.0f, 2.0f})));
+        CHECK(v.w.enemies().size() == 1);
+        if (v.w.enemies().empty()) continue;
+        const uint32_t uid = v.w.enemies().front()->uid();
+        v.seconds(11.0f);
+        CHECK(v.first().acts >= 1);
+        const Enemy* e = v.w.findEnemy(uid);
+        CHECK(!e || !e->alive() || e->hp() < e->maxHp());
+    }
+    // Under a low ceiling too.
+    LevelData low = room();
+    low.objects.push_back(obj("plafond", "solid", {0, 340, 1600, 34}));
+    Visit v(low, "pyralis");
+    v.seconds(2.0f);
+    CHECK(!v.w.physics().overlapsSolid(Rect::fromCenter(v.first().pos, {2.0f, 2.0f})));
+}
+
+TEST_CASE("outremonde compagnons: ten treats eaten in a row from the pause leave one message, and Ondine has her own answer") {
+    using outremonde::Commande;
+    Visit v(room(), "");
+    auto partie = partieOf(v, outremonde::Armure::Aucune, 0);
+    const outremonde::Catalogue& cat = partie->catalogue();
+    CHECK(partie->etat.sac.ajouter(cat, "friandise", 12) == 0);
+    int slot = -1;
+    for (int i = 0; i < partie->etat.sac.taille(); ++i)
+        if (partie->etat.sac.cases[static_cast<size_t>(i)].id == "friandise") slot = i;
+    CHECK(slot >= 0);
+    Save save;
+    Companion c;
+    c.species = "sylvanox";
+    OutremondeCompanions oc;
+    oc.start(v.w, c, true, save);
+    v.step(30);
+    const auto hints = [&] {
+        return std::count_if(v.w.messages().begin(), v.w.messages().end(), [](const WorldMessage& m) { return m.style == WorldMessage::Style::Hint; });
+    };
+    const auto before = hints();
+    // The pause holds the world: the orders are played one after the other, no time between them.
+    for (int i = 0; i < 10; ++i) partie->ordre(v.w, Commande::utiliser(outremonde::kSac, slot).pack());
+    CHECK(save.companions.treatsOf("sylvanox") == 10);
+    CHECK(partie->etat.sac.compte("friandise") == 2);
+    CHECK(hints() - before == 1);
+    // Ondine is there and eats nothing: the answer names her, the treat stays.
+    Save other;
+    c.species = "aethra";
+    oc.start(v.w, c, true, other);
+    v.step(2);
+    partie->ordre(v.w, Commande::utiliser(outremonde::kSac, slot).pack());
+    CHECK(partie->etat.sac.compte("friandise") == 2);
+    CHECK(partie->avis().find("n'a pas de niveau") != std::string::npos);
+    CHECK(partie->avis().find("Aucun compagnon") == std::string::npos);
+    v.w.blowGuard = nullptr;
+    partie->autreUsage = nullptr;
+}
+
+TEST_CASE("outremonde compagnons: the save keeps what a later version wrote under « companions »") {
+    Json j = Save{}.toJson();
+    j["companions"] = {{"treats", {{"sylvanox", 4}, {"lumi", 2}, {"espece_future", 7}}}, {"nids", Json::array({"lumi", "mirage"})}};
+    Save s = Save::fromJson(j);
+    CHECK(s.companions.treatsOf("sylvanox") == 4 && s.companions.treats.size() == 2);
+    s.companions.feed("sylvanox", 1);
+    s.companions.treats.erase("lumi");
+    const Json out = s.toJson();
+    CHECK(out["companions"]["treats"]["sylvanox"] == 5);
+    CHECK(!out["companions"]["treats"].contains("lumi"));            // this version's own count, as it stands
+    CHECK(out["companions"]["treats"]["espece_future"] == 7);        // a kind it does not know: kept
+    CHECK(out["companions"]["nids"] == j["companions"]["nids"]);     // a sub-key it does not know: kept
+    CHECK(Save::fromJson(out).companions == s.companions);
+}
+
+TEST_CASE("outremonde compagnons: Ombre keeps its lure when a wall leaves no room past the creature") {
+    LevelData l = room();
+    l.objects.push_back(obj("mur", "solid", {366, 0, 34, 400}));  // 4 px behind the creature
+    l.objects.push_back(obj("e", "enemy", {330, 368, 32, 32}, Json{{"enemy", "gloop"}, {"patrol", 0}}));
+    Visit v(l, "confins");
+    v.step(8);  // (without the wall its lure is out at the fourth step: « ready on arrival », above)
+    CHECK(v.w.enemies().size() == 1);
+    CHECK(!v.w.decoyActive());
+    CHECK(v.first().acts == 0 && v.first().ready() && v.first().act == Worker::Act::Follow);
 }
