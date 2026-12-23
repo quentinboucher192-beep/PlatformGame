@@ -230,7 +230,7 @@ Save Save::fromJson(const Json& j) {
             s.map = std::move(cells);
             if (const Json o = jfield(m, "origine"); o.is_array() && o.size() == 2 && o[0].is_number_integer() && o[1].is_number_integer()) {
                 const long long x = o[0].get<long long>(), y = o[1].get<long long>();
-                if (std::llabs(x) <= 10000000 && std::llabs(y) <= 10000000) {
+                if (x >= -10000000 && x <= 10000000 && y >= -10000000 && y <= 10000000) {  // no llabs: LLONG_MIN has no absolute value
                     s.mapX = static_cast<int>(x);
                     s.mapY = static_cast<int>(y);
                 }

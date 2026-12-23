@@ -1,4 +1,19 @@
 {
+  "2.198.0": [
+    "Outremonde : l'ouverture d'un coffre s'anime — il tremble, s'ouvre dans une gerbe d'étoiles et ses objets en sortent un à un.",
+    "Outremonde : ouvrir un coffre met Nova à l'abri — aucun coup ne la touche pendant l'ouverture ni dans les deux secondes qui suivent.",
+    "Bestiaire de l'Outremonde : il montre maintenant les créatures et les gardiens de tout le monde — ceux des Conduits, des Sables creux et de la Forge noyée y attendent en ombres, jusqu'à l'ouverture de leur région.",
+    "Outremonde : au premier passage sur le terrain de la base, une phrase dit à quoi il sert.",
+    "Outremonde : la Brocante ne vend plus un second lit impossible à poser ; l'aperçu de pose d'un meuble annonce exactement ce qui se passera ; l'objet rapide (Haut + Interagir) marche aussi sur le terrain de la base ; un lit resté dans un sac perdu n'est plus revendu.",
+    "Outremonde : un bain de magma ou d'acide brûle un cœur, jamais une plaque d'armure — les piques, elles, cassent toujours une plaque.",
+    "Éditeur de niveaux : les flèches ne déplacent plus la vue pendant qu'elles passent d'un bouton à l'autre ; Échap les rend à la vue, puis désélectionne.",
+    "Éditeur de niveaux : « Tester depuis la vue » sans souris — les flèches déplacent toujours la vue, Entrée ou A lance le test sans appuyer sur un bouton.",
+    "Éditeur de niveaux : un identifiant réservé par Windows (« con », « nul »…) est refusé avec sa vraie raison.",
+    "Éditeur de niveaux : pendant le choix d'un lien, les flèches atteignent la ligne de Structure ; « Tester depuis la vue » ne se lance plus avec Espace.",
+    "Outremonde : la pause n'y affiche plus de « Parcours » (ce monde n'a pas d'arrivée) ; le jeu y prend un peu moins de mémoire. En coulisses, le moteur est prêt pour un monde bien plus grand.",
+    "« Recommencer » appuyé deux fois de suite ne recharge plus le niveau deux fois ; l'entraînement ne compte plus deux essais pour un seul.",
+    "Site : le wiki détaille l'Outremonde — salles et leur contenu, créatures, gardiens, objets, boutiques, pouvoirs et formes, avec recherche partout et une vue « Tout afficher »."
+  ],
   "2.197.0": [
     "L'Outremonde : une base au Seuil. Un terrain où poser des meubles, des coffres pour ranger ses objets, une fontaine qui rend tous les cœurs et un lit où revenir.",
     "La Brocante, au Seuil, vend les meubles et les coffres de la base.",
