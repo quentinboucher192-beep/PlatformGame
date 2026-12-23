@@ -1,3 +1,5 @@
+[← Retour à L'Outremonde](OUTREMONDE.md)
+
 # Conception finale : l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film
 
 > **Conception, pas encore construite.** Ce document décrit ce qui est à faire (l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film) ; `docs/OUTREMONDE.md` décrit ce qui existe. Une fois la fonction livrée, il devient sa description.
@@ -309,3 +311,5 @@ Aucune ne bloque ; la valeur par défaut est retenue si le joueur ne dit rien.
 
 Laissé de côté : objectifs à l'écran, mort forcée, coffres de fer et de cristal, tri du sac, salle cachée (elle reste une découverte), reprise au milieu,
 didacticiel dans la liste de l'administration, musique ou voix nouvelles, option de ligne de commande pour le film.
+
+[← Retour à L'Outremonde](OUTREMONDE.md)

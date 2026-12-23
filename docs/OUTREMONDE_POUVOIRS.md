@@ -1,3 +1,5 @@
+[← Retour à L'Outremonde](OUTREMONDE.md)
+
 # Conception finale : les pouvoirs de l'Outremonde
 
 > **Conception, pas encore construite.** Ce document décrit ce qui est à faire (les pouvoirs de l'Outremonde, débloqués un par un et changeables depuis la pause) ; `docs/OUTREMONDE.md` décrit ce qui existe. Une fois la fonction livrée, il devient sa description.
@@ -418,3 +420,5 @@ A, B et C sont disjoints. **Voisins** : le bestiaire touche aussi `PauseScene`, 
 
 **Non vérifié** : rendu et tailles à l'écran, teintes des trois états, largeur des cinq onglets (le test 8 tranche). L'échange n'a d'usage réel qu'au cinquième pouvoir, la troisième
 région de la maquette : d'ici là seuls les tests l'éprouvent.
+
+[← Retour à L'Outremonde](OUTREMONDE.md)

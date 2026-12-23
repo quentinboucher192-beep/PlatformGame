@@ -1,3 +1,5 @@
+[← Retour à L'Outremonde](OUTREMONDE.md)
+
 # Conception finale : le bestiaire à ombres de l'Outremonde
 
 > **Conception, pas encore construite.** Ce document décrit ce qui est à faire (le bestiaire à ombres de l'Outremonde) ; `docs/OUTREMONDE.md` décrit ce qui existe. Une fois la fonction livrée, il devient sa description.
@@ -330,3 +332,5 @@ A, B et C en parallèle ; Final seul, à la fin. Dans `docs/OUTREMONDE.md` : l'o
 
 **Non vérifié** : lisibilité réelle des ombres sur leur halo ; largeur exacte des touches LB / RB ; mémoire quand une centaine de planches (×4 comprises) ont défilé (seules les
 rangées visibles chargent la leur) ; état de la ×4 d'`outremonde_hud.png` sur le site.
+
+[← Retour à L'Outremonde](OUTREMONDE.md)
