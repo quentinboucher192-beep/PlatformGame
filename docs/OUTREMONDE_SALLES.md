@@ -827,6 +827,8 @@ Ensuite : Le danger aux trousses, Le grand puits, Le voyage suspendu, Le convoi,
 - **Le contrôle d'accès des tests** ne connaît pas les tyroliennes, canons, pendules, petites planètes, courants, marées, la gravité, ni les trajets de plateformes : un trésor gardé atteint seulement par eux serait déclaré hors d'atteinte. En attendant, poser au bout un accès que le contrôle comprend, ou lui apprendre ces objets (`accessOf`).
 - **Jamais livrés, donc une salle d'essai d'abord** : `thorn_wall`, `pendulum`, `cannon`, `boost_pad`, `current`, `tide`, `gravity_zone`, `mini_planet`, `balance`.
 - **Coffres et clés** livrés sont figés dans `LIVRES` (`tools/levelgen/outremonde_om_objets.py`) : à chaque livraison, y copier l'entrée affichée par le générateur avant `--freeze`. `python3 tools/levelgen/outremonde_essai.py` vérifie qu'une salle ajoutée ne déplace rien.
+- **Une salle livrée ne change que par son passage** (`passe`, `a_blanc`, `tools/levelgen/outremonde.py`) : le générateur pose d'abord chaque salle ordinaire telle qu'elle a été livrée, puis n'ouvre un passage ajouté depuis que là où rien d'elle ne gêne — seuls des branches, des éclats et des orbes peuvent se trouver dans la place du passage, et ils y restent ; l'escalier vient à côté. Aucune créature, aucun éclat ne disparaît ni ne bouge. Si aucune place ne convient, la case est refusée (« no way into … »). L'essai et le test « a save of a version released… » échouent dès qu'une créature ou un éclat livré manque ou a bougé (le témoin de chaque version les liste).
+- **Des salles gardées ordinaires pour les coffres et les clés** (`reserver`, `tools/levelgen/outremonde.py`) : coffres et clés d'une livraison ne sont tirés que dans ses salles ordinaires, et un catalogue assez riche n'en laisserait aucune. Dès quatre salles nouvelles, une livraison en garde donc une sur cinq, jamais moins de deux (un coffre et la clé qui l'ouvre), réparties le long du chemin et prises parmi les salles en bout de chemin quand il y en a deux ; jamais une balise (une halte) ni un groupe de cases. Le générateur les nomme (« release N: … rooms kept plain for its chests and keys »). Une livraison de moins de quatre salles n'a ni coffre ni clé. L'essai inscrit douze types de plus et vérifie qu'il reste ces salles, un coffre et une clé.
 - `targets` n'est pas renommé par le générateur : un levier vise une porte, jamais un objet gardé.
 
 ### b) Les ajouts, du plus rentable au moins rentable
@@ -1162,6 +1164,19 @@ les tests C++ sur le monde de l'arbre, où seul celui d'`outremonde_kept.txt` é
 `TMPDIR=$S SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy $S/essai/bin/cosmic_tests "outremonde|formes"` (`arbre` copie aussi
 `cosmic_tests` ; `TMPDIR` : deux suites lancées ensemble effaceraient sinon le même dossier d'utilisateur).
 
+**Juger sa salle dans un monde agrandi.** Dans l'arbre d'essai, agrandir `GRID` (à l'est ou au sud seulement, tant que le repère
+du Seuil n'est pas livré : au nord ou à l'ouest, le camp et les sacs des sauvegardes glisseraient), relancer le générateur de
+l'arbre, puis `cosmic_tests "outremonde: |formes|vif "` depuis `<arbre>/bin`. La référence, mesurée avec une case ajoutée et
+des haltes seules : tout est vert sauf `outremonde_kept.txt lists exactly…` (les noms ne sont figés qu'à la livraison). Avec
+un filtre plus large (`outremonde|formes|vif |pause m`), cinq autres tests sont rouges dans un arbre même avec le monde livré,
+parce qu'ils lisent des fichiers que l'arbre n'a pas : `antichambre: its film` et quatre `pause menu …`. Tout autre rouge
+vient de la salle ajoutée. « vif 3 » imprime les nombres d'un monde pas encore livré au lieu de les exiger. Le contrôle
+d'accès des tests connaît les porteurs d'après leurs données (`withCarriers`, `tests/test_outremonde.cpp`) : tyrolienne et
+bulle à sens unique, du départ à l'arrivée ; trajet droit ou en orbite d'une plateforme mobile ; plateforme au rythme ;
+aiguille d'horloge ; balancier ; tir d'un canon jusqu'à la première roche. Il ne connaît pas encore `path` et `loop` des
+plateformes, la gravité, les petites planètes, les courants ni les marées : un trésor gardé atteint seulement par eux reste
+« hors d'atteinte ». Un magma qui ne monte pas est refusé par « vif 19 ».
+
 ### Les pièges
 
 1. `L.oneway(x0, x1, y)` mais `L.moving(x, y, largeur, …)`, `L.crumble(x, y, largeur)` ; `L.liquid(x0, x1, y0, y1)`.
@@ -1333,6 +1348,35 @@ Constats des cinq types d'énigmes (`portes_en_bascule`, `caisse_porteuse`, `mur
   `om_marchand` doit être dans la salle `seuil` et `CHECK(shops == 1)` ; la règle à écrire est « un marchand au Seuil, plus un
   par salle dont la fiche dit `type: etal` » — le marchand du Seuil reste unique, tout autre marchand est dans une salle de type
   `etal`, et chaque salle `etal` en a exactement un.
+
+### Ce que les parcours ont appris
+
+Le solveur prouve ce qu'on lui demande, pas le geste de la salle. Ce qui suit a coûté une salle refaite chacun.
+
+1. **Le solveur ne sait pas attendre** (dans une fosse, sur une souche, sur un quai) et ne quitte pas un porteur pour le rejoindre.
+   Un danger « à laisser passer » se prouve en segments : la course jusqu'à l'abri, puis l'abri jusqu'à la suite avec le danger
+   déjà placé au-dessus (`remplace`). Une salle qui n'existe que par l'attente ne se prouve pas : ne pas l'écrire.
+2. **Il ne revient pas chercher un éclat manqué.** Une ligne d'éclats se prouve par son dernier éclat en étape, l'arrivée au bout ;
+   une longue course, en deux fois par un point de passage.
+3. **Une étape est un nom d'objet** (une lanterne `L.light` suffit). Des coordonnées passent dans `outremonde_preuve.py` mais
+   `outremonde_essai.py` les compte « inconnus ».
+4. **Un éclat est gardé** : le test C++ veut que `LevelAnalyzer` l'atteigne, et il ne connaît ni tyroliennes, ni trajets de
+   plateformes mobiles, ni `beat_platform`, ni aiguilles. La parade : poser le trésor sur une corniche à marchepied (un appui
+   8 tuiles plus bas : le Triple saut y monte, pas le double saut), que la mécanique de la salle sert sans pouvoir.
+5. **`om_objet` et `om_coffre`** reposent à 12 px au-dessus d'un `solid` plein (`y*T - 28`), jamais sur un `oneway` (le générateur
+   s'arrête : « has no floor under it »), et ne touchent aucun autre objet, zones `trigger` comprises.
+6. **Tyrolienne** : départ 1,5 tuile au-dessus du quai et 0,5 au-delà de son bord (on la saisit en quittant le bord), une étape à
+   mi-câble. La cavalière a les pieds 24 px sous le câble : un éclat à moins de 2 tuiles sous lui se prend sans lâcher.
+7. **Porteurs mobiles** : `oneway=True`. Un porteur plein fait traverser Nova (« passe à travers un solide »).
+8. **Les contournements se mesurent en diagonale** : une branche 6 tuiles plus haut à 12 tuiles de côté suffit à un double saut.
+   Doubler de `grip: False` les murs, piliers et toits voisins du trésor, et fermer ce qui le surplombe.
+9. **Un levier sans chrono n'émet que `activate`** ; un mur de ronces arrivé au bout ne repart qu'après une mort (pas d'action de
+   remise à zéro) : ne pas bâtir une salle sur son retour.
+10. **Réserver tout ce qu'on creuse ou pose** (`R.take`, panneau compris) et couvrir chaque panneau et levier d'un `K.calme`,
+    sinon l'essai échoue en « décor sur un levier ou un panneau ».
+11. **Arbre d'essai** : des groupes seulement hors des lignes et colonnes livrées ; garder une référence « halte seule » des tests
+    C++ et juger ses types par la différence. Après `extract.py`, restaurer `tools/i18n/catalog.json` s'il ramène un texte d'autrui.
+12. **Faire relire par un tiers avant de rendre** : la relecture a prouvé dix défauts dans des salles toutes « prouvées ».
 
 ---
 

@@ -978,6 +978,14 @@ Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compag
   se perd ni ne se double.
 - **La roue des formes.** Roue ouverte, le badge n'est pas dessiné (comme les messages du niveau) ; il ne l'est pas
   non plus en mode concentration ni pendant une cinématique. La bannière d'une invitation en ligne l'évite.
+- **Les films.** Pendant un film (`cinematic().active()`, le monde reste « Playing » dessous), aucun rôle n'agit : le
+  compagnon ne frappe pas, ne pare pas (la parade de Frimas est gardée pour après), ne soigne pas ; ce qui était
+  commencé s'arrête, il suit Nova. Tout reprend à la fin du film.
+- **Les murs des pouvoirs.** Un mur qui demande un pouvoir est une porte du monde : Drakko ne brise la roche ou le sol
+  fissurés (« impulse », « ground_pound ») que si Nova a trouvé ce pouvoir ; sinon il ne les vise pas et sa charge
+  sur une créature collée au mur laisse le mur debout.
+- **Ondine et le sac plein.** Le badge et la pause disent ce que le sac a vraiment pris
+  (`capaciteSac()` moins la capacité du sac) : « +6 cases au sac », ou « Sac déjà au maximum » avec quatre poches.
 - **La place du badge.** Fixe : le coin bas droit de l'écran, pendant de la pastille « Forme » en bas à gauche
   (`OutremondeCompanions::placeHud`). Si un bloc du HUD déplacé par le joueur s'y trouve, il glisse vers la gauche le
   long du bas ; il ne monte jamais dans la bande où Nova se tient. Les barres des boss, les flèches des ennemis et les
@@ -996,7 +1004,7 @@ Avec le reste de l'Outremonde (un test par règle, `tests/test_outremonde_compag
 | Braise | Attaquant | crache une braise (1 dégât) sur l'ennemi le plus proche qu'aucun mur ne cache | toutes les 2,6 s → 1,4 s, à 260 px → 320 px |
 | Frimas | Gardien | pare un coup d'ennemi (corps, attaque, tir), même mortel ; jamais un piège | toutes les 20 s → 12 s |
 | Pépite | Chercheuse | attire vers Nova les éclats de la salle qu'elle voit | à 80 px → 170 px |
-| Drakko | Attaquant lourd | charge l'ennemi le plus proche ; sans ennemi, la roche ou le sol fissurés à portée, qui cèdent | toutes les 9 s → 5 s, 2 → 4 dégâts |
+| Drakko | Attaquant lourd | charge l'ennemi le plus proche ; sans ennemi, la roche ou le sol fissurés à portée, qui cèdent — seulement si Nova a déjà trouvé le pouvoir qui les brise (`Partie::trouve`, porté ou non) | toutes les 9 s → 5 s, 2 → 4 dégâts |
 | Ombre | Leurre | pose un leurre derrière l'ennemi qui approche : les ennemis le visent à la place de Nova | toutes les 24 s → 14 s, pendant 3 s → 5 s |
 | Ondine | Porteuse | Prête 6 cases au sac tant qu'elle suit Nova (`Partie::bonusCases`, redit par la simulation à chaque visite, jamais sauvegardé) ; son rôle n'a pas de niveau, elle ne mange pas de friandise. La bulle d'air attend l'eau | +6 cases |
 | Mirage | Copieur | **en attente** du second compagnon : il suit Nova sans badge | le rôle de l'autre, deux fois moins souvent |
@@ -1075,7 +1083,8 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 |---|---|
 | `game/outremonde/Compagnons.h/.cpp` | Les rôles (`roles`), leurs réglages par niveau (`tuningOf`), la clé de sauvegarde, les règles (`CompanionRoles`) |
 | `ui/screens/OutremondeCompagnons.h/.cpp` | Le compagnon au travail, ses effets, son badge |
-| `tools/assetgen/outremonde_compagnons.py` | La planche des effets et des icônes (`assets/sprites/companions/outremonde_roles.png`) |
+| `tools/assetgen/outremonde_compagnons.py` | La planche des effets et des icônes (`assets/sprites/companions/outremonde_roles.png`) ; `--check`, et `--scale 4 --out DOSSIER` pour une planche ×4 hors du dépôt. Les icônes des rôles sont animées (10 images, un reflet, le bord qui respire) |
+| `tests/test_outremonde_compagnons_ecrans.cpp` | Le badge, les textes anglais et le pas des rôles dans la vraie scène |
 | `tests/test_outremonde_compagnons.cpp` | `./build/bin/cosmic_tests "outremonde compagnons"` |
 
 ### Ce qui attend d'autres étapes
@@ -1085,9 +1094,6 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 * **Mirage et le second compagnon** : `CompanionRoles::start(premier, niveau, second, niveau)` sait déjà mener deux
   compagnons et la copie de Mirage (testé) ; il manque le plan du « Second nid » et le choix du second.
 * Il n'y a pas encore de roche ni de sol fissurés dans le monde généré : Drakko n'y trouve que des ennemis.
-* **Les films** : `CompanionRoles::step` ne teste que `WorldState::Playing`, jamais `cinematic().active()`. Le monde
-  livré n'a aucun film ; quand le film d'entrée de l'Antichambre arrivera, le compagnon ne devra ni frapper, ni
-  parer, ni soigner pendant un film.
 
 ## Limites connues
 

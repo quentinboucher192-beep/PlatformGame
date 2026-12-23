@@ -301,6 +301,7 @@ class Room:
         # A room built by a type of the catalogue (outremonde_salles.py): its card, its end, its proofs, where no decor goes.
         self.fiche, self.reussie, self.preuves, self.calmes = None, None, {"preuves": [], "sans": []}, []
         self.objets, self.evenements = [], []  # and what it is made of
+        self.posees = None  # a plain room once laid: (type, box in tiles, patrol in tiles) of all it holds, for the passages added since
 
     def free(self, x0, y0, x1, y1):
         if x0 < self.X0 or x1 > self.x1 or y0 < self.Y0 or y1 > self.F:
@@ -351,6 +352,18 @@ def trou(R, x, way):
     return (x - 6, R.Y0, x + HOLE_W + 7, R.F) if way == "n" else (x - 3, R.F - 6, x + HOLE_W + 3, R.F)
 
 
+def passe(R, zone):
+    """A passage added since may take this zone of a room already there. Built by a type: the zone is free. A plain room
+    laid before (R.posees) changes by its passage only, and nothing of it goes nor moves: the zone holds only what Nova
+    passes through (branches, shards, orbs: they stay, the stair comes beside them). Otherwise the place is refused."""
+    if R.fiche:
+        return R.free(*zone)
+    if R.posees is None:  # of this very release: laid with its passages
+        return True
+    a, b, c, e = zone
+    return not any(x < c and a < x + w and y < e and b < y + h for t, (x, y, w, h), _ in R.posees if t not in ("oneway", "shard", "health_orb"))
+
+
 def colonnes(low, born):
     """The columns a hole in this cell's ceiling may take: (the best ones, all of them)."""
     lo, hi = rooms[room_of[low]], rooms[room_of[(low[0], low[1] - 1)]]
@@ -362,7 +375,7 @@ def colonnes(low, born):
     for R, way in (lo, "n"), (hi, "s"):
         if age[R.id] < born:
             xs, cols = ([x for x in some if not hits(R, trou(R, x, way)[0], trou(R, x, way)[2])
-                         and (not R.fiche or R.free(*trou(R, x, way)))] for some in (xs, cols))
+                         and passe(R, trou(R, x, way))] for some in (xs, cols))
     return xs, cols
 
 
@@ -378,7 +391,7 @@ def possibles(k, born):
         if p[0][1] != p[1][1]:
             return any(colonnes(max(p, key=lambda c: c[1]), born))
         left, right, sol = cotes(p)
-        return all(not R.fiche or R.free(*porte(R, side, sol)) for R, side in ((rooms[room_of[left]], "e"), (rooms[room_of[right]], "w")))
+        return all(age[R.id] >= born or passe(R, porte(R, side, sol)) for R, side in ((rooms[room_of[left]], "e"), (rooms[room_of[right]], "w")))
     return [p for p in pairs[k] if fits(p)]
 
 
@@ -398,6 +411,9 @@ def relier(k):
         for R, side in (rooms[room_of[left]], "e"), (rooms[room_of[right]], "w"):
             if R.fiche:  # already built: the next link sees this one
                 R.take(*porte(R, side, sol))
+            elif R.posees is not None:
+                a, b, c, e = porte(R, side, sol)
+                R.posees.append(("passage", (a, b, c - a, e - b), 0))
             R.doors.append((side, sol))
     else:
         low = ca if ca[1] > cb[1] else cb
@@ -411,6 +427,9 @@ def relier(k):
         for R, way in (lo, "n"), (hi, "s"):
             if R.fiche:  # already built: the next link sees this one
                 R.take(*trou(R, hx, way))
+            elif R.posees is not None:
+                a, b, c, e = trou(R, hx, way)
+                R.posees.append(("passage", (a, b, c - a, e - b), 0))
     for r in k:
         if age[r] == born:
             rooms[r].own = len(rooms[r].doors), len(rooms[r].holes)
@@ -764,7 +783,6 @@ def room_cachee(R, entry):
 
 def room_sanctuaire(R, power, text):
     reserve_links(R)
-    reserve_links(R, late=True)  # before its stone: a hole added under it would be closed
     cx = (R.X0 + R.x1) // 2
     xs = [x for x in range(R.X0 + 8, R.x1 - 16) if R.free(x, R.F - 8, x + 14, R.F)]
     x = min(xs, key=lambda v: abs(v + 7 - cx)) if xs else cx - 7
@@ -796,7 +814,6 @@ def room_seuil(R):
     for i in range(6):
         L.light(R.X0 + 8 + i * (R.x1 - R.X0 - 16) / 5, R.Y0 + 10, "#f2c36b", 170, 0.08)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "falling_leaves", 1.0)
-    reserve_links(R, late=True)  # after the start and its balise: they stay where they were
     made = tiers(R, top_limit=R.F - 16)
     for x0, x1, y in made[-3:]:
         shards_over(x0, x1, y - 1.5, 2)
@@ -870,15 +887,8 @@ def typer(R):
     d["objects"], d["events"] = world
 
 
-# Release by release: the draws of one never depend on the next.
-for release in range(1, max(age.values()) + 1):
-    pousser(release)
-    for rid in sorted((r for r in rooms if age[r] == release), key=lambda r: (depth[r], r)):
-        typer(rooms[rid])
-murs()
-
-# The ids released are in the players' saves. A door or a hole added lays its room out again: it keeps as many shards, and
-# those that moved take the names of those no longer in place (one shard is worth another).
+# The ids released are in the players' saves. A door or a hole added changes its room by the passage only (ouvrir_tard):
+# its creatures and its shards stay where they were.
 kept_file = os.path.join(ROOT, "tools", "levelgen", "outremonde_kept.txt")
 if not os.path.exists(kept_file):  # never an empty list: every id released would be lost without a word
     sys.exit("%s is missing: take it back from git (git checkout -- %s). Nothing was written."
@@ -897,7 +907,18 @@ def home(i):
 meta_rooms = []
 hearts = 0
 corniches = 0
-for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):  # release by release: hearts and corniches count as before
+
+
+def ouvrir_tard(R, first):
+    """The passages added since the room was released, once it is laid as it was: their stairs, and nothing else (passe
+    has refused every place where something of the room would be in the way)."""
+    if R.own != (len(R.doors), len(R.holes)):
+        reserve_links(R, late=True)
+
+
+def batir(rid):
+    """Lays a room: release by release, hearts and corniches count as before."""
+    global hearts, corniches
     R = rooms[rid]
     first = len(d["objects"])
     random.seed("outremonde 2191 " + rid)  # a room laid out again leaves the others as they were (and their saved ids)
@@ -942,11 +963,12 @@ for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):  # release
         if corniches < 7 and depth[rid] > 3 and random.random() < 0.35:
             if corniche(R, "heart" if corniches in (1, 4) else "shards"):
                 corniches += 1
-        reserve_links(R, late=True)  # after its balise and its ledge: they stay, and the ledges count as before
         plain_rooms = ARCHETYPES[max(k for k in ARCHETYPES if k <= age[rid])]
         if R.cases != (1, 1):  # drawn for one cell: a branch would take 83 s to cross, masses 140 tiles long cut the room
             plain_rooms = [a for a in plain_rooms if a not in (room_racines, room_lianes)]
         random.choice(plain_rooms)(R)
+    if not R.fiche:
+        ouvrir_tard(R, first)
     if R.own != (len(R.doors), len(R.holes)) and not R.fiche:
         # Those of the forms' cages are laid after (outremonde_formes.lay): not lost, not owed.
         owed = sum(t == "shard" and i not in FORM_SHARDS and home(i) == rid for i, t in frozen.items()) - sum(o["type"] == "shard" for o in d["objects"][first:])
@@ -960,6 +982,60 @@ for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):  # release
         decorate(R)
     meta_rooms.append({"id": rid, "rect": rect, "region": region(rid), "kind": kind, **(R.fiche or {}),
                        **({"reussie": R.reussie} if R.reussie else {})})
+
+
+blanc = 0, 0
+
+
+def a_blanc(release):
+    """Lays the plain rooms of a release to know what each holds (R.posees), then takes everything back: the passages of
+    the releases after it are cut where nothing of theirs stands (passe). The world itself is laid at the end, the same."""
+    global hearts, corniches, blanc
+    etat = len(d["objects"]), len(d["events"]), L._next, L._ev, random.getstate(), hearts, corniches, len(meta_rooms)
+    hearts, corniches = blanc
+    for rid in sorted((r for r in rooms if age[r] == release), key=lambda r: (depth.get(r, 0), r)):
+        R = rooms[rid]
+        if R.fiche:
+            continue
+        avant, n = copy.deepcopy(R.__dict__), len(d["objects"])
+        batir(rid)
+        posees = [(o["type"], tuple(v / T for v in o["rect"]), o.get("props", {}).get("patrol", 0) / T)
+                  for o in d["objects"][n:] if o["type"] not in ("decor", "light", "emitter")]
+        R.__dict__.update(avant)
+        R.posees = posees
+    blanc = hearts, corniches
+    del d["objects"][etat[0]:], d["events"][etat[1]:], meta_rooms[etat[7]:]
+    L._next, L._ev, hearts, corniches = etat[2], etat[3], etat[5], etat[6]
+    random.setstate(etat[4])
+
+
+def reserver(release):
+    """The rooms of a release kept plain, whatever the catalogue offers: the chests and the keys of a release are drawn among
+    its plain rooms only (outremonde_om_objets.tirer), and a catalogue rich enough would leave none. From four rooms on, one
+    in five and never fewer than two (a chest and the key that opens it), spread along the way in, among the dead ends when
+    there are two; never a balise (a halte) nor a group of cells (kept for the types that ask for one). Only this release's rooms count: a later one changes nothing."""
+    neuves = sorted((r for r in rooms if age[r] == release), key=lambda r: (depth[r], r))
+    libres = [r for r in neuves if r not in balises and r not in hidden and rooms[r].cases == (1, 1)]
+    bouts = [r for r in libres if not children.get(r)]  # a chest is found at the end of a way; a room others hang on is the types'
+    libres = bouts if len(bouts) >= 2 else libres
+    n = 0 if len(neuves) < 4 else min(len(libres), max(2, len(neuves) // 5))
+    return [libres[(2 * i + 1) * len(libres) // (2 * n)] for i in range(n)]
+
+
+# Release by release: the draws of one never depend on the next.
+reservees = {}
+a_blanc(0)
+for release in range(1, max(age.values()) + 1):
+    pousser(release)
+    reservees[release] = reserver(release)
+    for rid in sorted((r for r in rooms if age[r] == release), key=lambda r: (depth[r], r)):
+        if rid not in reservees[release]:
+            typer(rooms[rid])
+    a_blanc(release)
+murs()
+for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):
+    batir(rid)
+
 
 # The camera keeps to the room Nova is in: a hidden room stays hidden until she is in it (after the rooms' own zones:
 # the first zone holding her wins).
@@ -1085,6 +1161,9 @@ if proofs:
     with open(proofs, "w", encoding="utf-8") as f:
         json.dump({"salles": {m["id"]: {"type": m["type"], "variante": m["variante"], **renamed(K.preuves(rooms[m["id"]]))}
                               for m in meta_rooms if "type" in m}}, f, ensure_ascii=False, indent=1)
+for release, rs in sorted(reservees.items()):
+    if rs:
+        print("release %d: %d rooms kept plain for its chests and keys: %s" % (release, len(rs), ", ".join(rs)))
 if displaced:  # meant after a door or a hole added; a released room's draws changed by mistake show here too
     print("shards with a released name at another place: %s" % ", ".join("%s %d" % e for e in sorted(displaced.items())))
 print("rooms %d (hidden %d, sanctuaries 2, crystal walls %d, ledges %d, hearts %d), balises %d, deepest %d" % (

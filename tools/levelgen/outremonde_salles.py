@@ -2438,3 +2438,538 @@ def passage_retour(K, R, v):
             K.preuve(R, "le levier depuis " + p, p, levier)
         K.preuve(R, "ressortir par la grille", dedans, dehors, etapes=[levier], mode="HUNDRED_PERCENT",
                  remplace=[(b, {"type": "decor"}) for b in branches])
+
+
+# ============================================================================== Parcours des Racines (2)
+def _parcours_fiche(K, R, recompenses, mecanique="", **quoi):
+    """La fiche, avec la première récompense que les règles permettent ici ; rend celle qui est prise."""
+    refus = None
+    for gain in recompenses:
+        try:
+            K.fiche(R, mecanique, recompense=gain, **quoi)
+            return gain
+        except K.Impossible as e:
+            refus = refus or e
+    raise refus
+
+
+def _parcours_rang(a, b, large, vide):
+    """Des appuis de `large` tuiles répartis de a à b, séparés (et séparés des bords) par un vide proche de `vide` : leurs débuts."""
+    n = max(1, round((b - a - vide) / (large + vide)))
+    g = (b - a - n * large) / (n + 1)
+    return [round(a + g * (k + 1) + large * k) for k in range(n)]
+
+
+def _parcours_bande(K, R, long, y0=None):
+    """Une bande de `long` colonnes contre un mur, libre du sol jusqu'à la ligne y0 (le plafond par défaut). Rend
+    `col(a, b)` : les colonnes de a à b tuiles du mur, et le sens (1 : le mur est à gauche)."""
+    for cote in random.sample("we", 2):
+        s = 1 if cote == "w" else -1
+        a, b = (R.X0, R.X0 + long) if s > 0 else (R.x1 - long, R.x1)
+        if R.free(a, R.Y0 if y0 is None else y0, b, R.F):
+            R.take(a, R.Y0 if y0 is None else y0, b, R.F)
+            return (lambda u0, u1: (R.X0 + u0, R.X0 + u1) if s > 0 else (R.x1 - u1, R.x1 - u0)), s
+    raise K.Impossible("pas de bande libre contre un mur")
+
+
+def _parcours_tresor(K, R, gain, x0, x1, y):
+    """Le trésor d'une niche de x0 à x1, posé sur la ligne y : des éclats, ou une fiole et quelques éclats (aucune zone ne doit
+    toucher la fiole : le générateur le refuse). Rend ses identifiants."""
+    L, n = K.L, len(K.L.data["objects"])
+    if gain == "objet":
+        L.obj("om_objet", [(x0 + x1) / 2 * K.T - 8, y * K.T - 28, 16, 16], props={"objet": "fiole", "n": 1})  # posé : à 12 px d'un sol plein
+        k = 2 if x1 - x0 >= 9 else 1  # une niche étroite : un éclat de chaque côté de la fiole
+        L.shards_line(x0 + 1.5, y - 1.5, (x0 + x1) / 2 - 2, y - 1.5, k) if k > 1 else L.shard(x0 + 1.5, y - 1.5)
+        L.shards_line((x0 + x1) / 2 + 2, y - 1.5, x1 - 1.5, y - 1.5, k) if k > 1 else L.shard(x1 - 1.5, y - 1.5)
+    else:
+        L.shards_line(x0 + 1.5, y - 1.5, x1 - 1.5, y - 1.5, max(2, min(7, int(x1 - x0 - 2))))
+    L.light((x0 + x1) / 2, y - 4, "#ffd98a", 90, 0.1)
+    return [o["id"] for o in L.data["objects"][n:] if o["type"] != "light"]
+
+
+def _parcours_voute(K, R, x0, x1, bas):
+    """Des masses de racines pendues au plafond entre x0 et x1, jusqu'à la ligne `bas` au plus : sans prise, pour le regard seulement."""
+    L, x = K.L, x0 + random.randint(1, 3)
+    while x + 5 <= x1:
+        w = min(random.randint(5, 9), x1 - x)
+        y = bas - random.randint(0, 5)
+        K.objet(L.solid(x, R.Y0, x + w, y, K.ROCK))["props"]["grip"] = False
+        for vx in range(x, x + w, 2):
+            L.decor(random.choice(["hanging_vine_short", "roots", "hanging_vine_long"]), vx + 1, y, "bg_decor", sway=1.5)
+        x += w + random.randint(3, 6)
+
+
+def _parcours_travee(K, R, y0, y1, mini, maxi):
+    """La plus longue suite de colonnes libres entre les lignes y0 et y1, `mini` au moins, ramenée à `maxi` : (a, b)."""
+    libres, a = [], None
+    for x in range(R.X0, R.x1 + 1):
+        if x < R.x1 and R.free(x, y0, x + 1, y1):
+            a = x if a is None else a
+        elif a is not None:
+            libres.append((x - a, a, x))
+            a = None
+    long, a, b = max(libres, default=(0, 0, 0))
+    if long < mini:
+        raise K.Impossible("pas de travée libre assez longue")
+    trop = long - maxi
+    if trop > 0:  # on raccourcit du côté qui ne touche pas un mur de la salle, et de 8 tuiles au moins : pas de recoin étroit
+        trop = max(trop, 8)
+        if long - trop < mini:
+            return a, b
+        if (a == R.X0) != (b == R.x1):
+            a, b = (a, b - trop) if a == R.X0 else (a + trop, b)
+        else:
+            k = random.choice((0, trop))
+            a, b = a + k, b - (trop - k)
+    return a, b
+
+
+@type_de_salle(depuis=(1, 1, 0, 1), tension=2)
+def sol_interdit(K, R, v):
+    """Aller jusqu'à la grille du trésor sans poser le pied par terre : toucher le sol la referme, sans rien coûter.
+    4, la plus simple, écrite en premier (règle 9) : L'aller à pied : le levier est au fond, on y va par le sol en lisant les
+      deux lignes de branches ; une seule revient jusqu'à la grille. 1 Le grand saut mural : des piliers nus, on passe de
+      paroi en paroi. 2 Un appui, une fois : des appuis qui cèdent à l'aller, d'autres, plus haut, pour revenir.
+    (3, Les dos gelés, et 5, Les caisses jetées, ne sont pas écrites.)"""
+    v = {4: 1, 1: 2, 2: 3}[v]  # dans le code ci-dessous : 1 l'aller à pied, 2 le saut mural, 3 les appuis qui cèdent
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T, h = K.L, R.F, K.T, 8
+    for Z in (32, 28) if v == 1 else (32, 28, 24):  # la longueur du sol interdit : la plus grande qui tient
+        try:
+            col, s = _parcours_bande(K, R, Z + (25 if v == 1 else 20))
+            break
+        except K.Impossible:
+            if Z == (28 if v == 1 else 24):
+                raise
+    gain = _parcours_fiche(K, R, ("eclats", "objet"), mecanique="" if v == 2 else "sous_plateformes")
+    lo = lambda u0, u1: col(u0, u1)[0]  # le bord gauche d'un morceau donné par ses distances au mur
+    mur = lambda u0, u1, y0, y1: L.solid(col(u0, u1)[0], y0, col(u0, u1)[1], y1, K.ROCK)
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+
+    def sol(u0, u1):  # la zone qui referme : une demi-tuile au ras du sol
+        a, b = col(u0, u1)
+        z = L.obj("trigger", [a * T, F * T - 8, (b - a) * T, 8], props={"once": False})
+        for x in range(a + 2, b - 1, 5):
+            L.light(x + 0.5, F - 0.4, "#ff5a4a", 34, 0.25)
+        K.calme(R, a, F - 2, b, F)
+        return z
+
+    if v == 1:
+        # Du mur : le socle du levier, le sol interdit, le perchoir, la grille, la cage, puis ses marches et le panneau.
+        ug = Z + 7  # la grille
+        mur(0, 4, F - 2, F)
+        porte = L.door(lo(ug, ug + 1), F - h, h)
+        levier = L.lever(mid(1, 3), F - 2, "", one_shot=False)
+        L.event(levier, "activate", [{"type": "open", "target": porte}], once=False)
+        zone = sol(4, ug)
+        mur(ug, ug + 10, F - h - 1, F - h)  # le toit de la cage
+        mur(ug + 9, ug + 10, F - h, F)      # son dos
+        L.oneway(*col(ug + 10, ug + 13), F - 4, K.BRANCH)                                  # pour passer par-dessus
+        L.oneway(*col(ug - 3, ug), F - 3, K.BRANCH)                                        # le perchoir devant la grille
+        L.sign(mid(ug + 14, ug + 16), F, "Le levier du fond ouvre cette grille. Une fois qu'il est tiré, ne touche plus le sol : "
+                                         "elle se refermerait. Deux lignes de branches reviennent ici ; celle du bas s'arrête en route.")
+        for y in (F - 6, F - 10):  # du socle à la ligne haute, le long du mur
+            L.oneway(*col(0, 3), y, K.BRANCH)
+        # Les deux lignes, trop loin l'une de l'autre pour passer de la basse à la haute : la fausse s'arrête à 19 tuiles
+        # au moins du perchoir.
+        # (Une fausse ligne haute ne tromperait personne : de son bout on se laisse tomber sur l'autre, ou sur le perchoir.)
+        fausse = "basse"
+        for nom, ys in (("basse", (F - 4, F - 5)), ("haute", (F - 12, F - 13))):
+            for u in [6] + _parcours_rang(10, ug - 3, 4, 5.5):
+                if nom == fausse and u > 6 and u + 4 > ug - 22:  # à 19 tuiles au moins du perchoir : un double saut n'y suffit pas
+                    break
+                y = random.choice(ys)
+                L.oneway(*col(u, u + 4), y, K.BRANCH)
+                if u == 6:
+                    K.shards_over(*col(u, u + 4), y - 1.5, 2)
+                    if nom == "haute":
+                        perchee = (mid(u, u + 4), y)  # la première branche du haut
+        dedans, entree = col(ug + 3, ug + 9), col(ug + 1, ug + 3)
+        depart = (mid(1, 3), F - 2)
+    else:
+        # Du mur : la niche, sa grille, le perchoir, le sol interdit, le socle du départ.
+        ug, up = 10, Z + 14  # la grille, le socle
+        mur(0, ug + 1, F - h - 1, F - h)
+        porte = L.door(lo(ug, ug + 1), F - h, h)
+        L.oneway(*col(ug + 1, ug + 4), F - 3, K.BRANCH)
+        zone = sol(ug + 1, up)
+        mur(up, up + 4, F - 2, F)
+        socle = L.trigger(col(up, up + 4)[0], F - 5, col(up, up + 4)[1], F - 2, once=False)
+        L.event(socle, "enter", [{"type": "open", "target": porte}], once=False)
+        L.sign(mid(up + 4, up + 6), F, "Monte sur ce socle : la grille du trésor s'ouvre, là-bas. Elle se referme dès que tu touches le sol : "
+                                       "va jusqu'à elle par les airs. Rien ne te blesse, et le socle la rouvre.")
+        L.light(mid(up, up + 4), F - 4, "#7cf0a8", 60, 0.1)
+        dedans, entree = col(0, ug - 2), col(ug - 2, ug)
+        depart = (mid(up, up + 4), F - 2)
+        if v == 2:
+            # Des piliers nus, tour à tour bas et hauts : du bas on ne gagne le haut que par la paroi.
+            haut = random.random() < 0.5
+            for u in _parcours_rang(ug + 4, up, 2, 6):
+                k = random.randint(11, 13) if haut else random.randint(5, 6)
+                mur(u, u + 2, F - k, F)
+                L.shard(mid(u, u + 2), F - k - 1.5)
+                haut = not haut
+        else:
+            # À l'aller, des appuis qui cèdent ; au retour, ceux du haut, depuis le toit de la niche.
+            for u in _parcours_rang(ug + 4, up, 3, 4):
+                L.crumble(lo(u, u + 3), F - random.randint(3, 6), 3, delay=0.45, respawn=5.0)
+            for u in _parcours_rang(ug + 1, up + 2, 3, 4):
+                y = F - random.randint(11, 13)
+                L.crumble(lo(u, u + 3), y, 3, delay=0.45, respawn=5.0)
+                K.shards_over(*col(u, u + 3), y - 1.5, 2)
+            retour = (mid(u, u + 3), y)
+    L.event(zone, "enter", [{"type": "close", "target": porte}], once=False)
+    tresor = _parcours_tresor(K, R, gain, *dedans, F)
+    fin = L.trigger(entree[0], F - 4, entree[1], F)  # passé la grille : c'est gagné
+    K.calme(R, min(dedans[0], lo(ug, ug + 1)), F - h, max(dedans[1], lo(ug, ug + 1) + 1), F)
+    K.calme(R, depart[0] - 3, F - 6, depart[0] + 3, F)
+    K.calme(R, *((col(ug + 13, ug + 17)[0], F - 4, col(ug + 13, ug + 17)[1], F) if v == 1 else (col(up + 3, up + 7)[0], F - 4, col(up + 3, up + 7)[1], F)))  # le panneau
+    _parcours_voute(K, R, *col(0, Z + (25 if v == 1 else 20)), F - 18)
+    K.tiers(R, top_limit=F - 12)
+    K.reussie(R, fin, "enter", retirer=[porte], changer={levier: {"used": True, "oneShot": True}} if v == 1 else None)
+    acide = [(zone, {"type": "liquid", "props": {"kind": "acid"}})]
+    ouverte = acide + [(porte, {"props": {"open": True}})]
+    if v == 1 and fausse == "basse":  # par le haut, la course est longue : le solveur la trouve en deux fois
+        K.preuve(R, "du levier à la ligne haute, par le mur", depart, perchee, mode="NO_DAMAGE", remplace=ouverte)
+        K.preuve(R, "de la ligne haute au trésor sans toucher le sol", perchee, fin, mode="NO_DAMAGE", remplace=ouverte)
+    else:
+        K.preuve(R, "du départ au trésor sans toucher le sol", depart, fin, mode="NO_DAMAGE", remplace=ouverte)
+    if v == 3:
+        K.preuve(R, "le retour par le haut", (mid(ug - 4, ug), F - h - 1), retour, mode="NO_DAMAGE", remplace=acide)
+    for p in K.passages(R):
+        K.preuve(R, "le départ depuis " + p, p, depart if v > 1 else levier)
+    K.sans(R, [levier if v == 1 else socle], tresor + [fin])
+
+
+@type_de_salle(depuis=(1, 1, 0, 1), tension=3, forme="large")
+def danger_aux_trousses(K, R, v):
+    """Une galerie haute, au-dessus du passage : un mur de ronces s'y met en marche derrière Nova.
+    1 La fourche : on court devant lui, par le sol sûr ou par les appuis riches du dessus.
+    2 Le butin qui pèse : il ne part que lorsqu'on prend le butin au fond ; on ressort par où l'on est venue.
+    4 Se laisser doubler : il va plus vite que Nova ; on se couche dans une fosse, il passe, on repart derrière lui.
+    (3, La montée, et 5, La bande de créatures, ne sont pas écrites.)"""
+    v = {1: 1, 2: 2, 4: 3}[v]  # dans le code ci-dessous, 3 : se laisser doubler
+    L, F, T = K.L, R.F, K.T
+    G = F - 18  # le sol de la galerie
+    a, b = _parcours_travee(K, R, R.Y0, G + 2, 88 if v == 3 else 72, 100)
+    n, s = b - a, random.choice((1, -1))  # sa longueur ; 1 : le mur part de la gauche
+    gain = _parcours_fiche(K, R, ("objet", "eclats") if v == 2 else ("eclats", "objet"))
+    col = lambda u0, u1: (a + u0, a + u1) if s > 0 else (b - u1, b - u0)  # les colonnes de u0 à u1 tuiles du départ du mur
+    lo = lambda u0, u1: col(u0, u1)[0]
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    mur = lambda u0, u1, y0, y1: L.solid(lo(u0, u1), y0, col(u0, u1)[1], y1, K.ROCK)
+    R.take(a, R.Y0, b, G + 4)
+    acces = (n - 9, n - 4) if v == 2 else (4, 9)  # le trou par où l'on monte ; à l'autre bout, celui par où l'on sort
+    trous = sorted({acces, (n - 9, n - 4)})
+    fosses = [31, 57] if v == 3 else []
+    bords = [0] + [u for t in trous + [(f, f + 3) for f in fosses] for u in t] + [n]
+    for u0, u1 in sorted(zip(sorted(bords)[::2], sorted(bords)[1::2])):
+        mur(u0, u1, G, G + 2)
+    for u in (0, n - 3):  # la roche où le mur attend, celle où il s'enfonce
+        K.objet(mur(u, u + 3, R.Y0, G))["props"]["grip"] = False
+    for f in fosses:  # une poche sous le plancher : trois tuiles de fond, le mur passe au-dessus
+        mur(f - 1, f + 4, G + 3, G + 4)
+        mur(f - 1, f, G + 2, G + 3)
+        mur(f + 3, f + 4, G + 2, G + 3)
+        L.light(mid(f, f + 3), G + 1, "#7cf0a8", 50, 0.1)
+    # La montée sous le trou d'accès, du sol de la salle au plancher de la galerie.
+    x0, x1 = col(acces[0] - 2, acces[1] + 2)
+    if not R.free(x0, G + 4, x1, F):
+        raise K.Impossible("pas de place pour monter à la galerie")
+    R.take(x0, G + 4, x1, F)
+    for i, y in enumerate(range(F - 3, G, -3)):
+        L.oneway(*(col(acces[0] - 2, acces[0] + 3) if i % 2 else col(acces[0] + 1, acces[1] + 2)), y, K.BRANCH)
+    L.oneway(*col(*acces), G, K.BRANCH)
+    vitesse = lambda u, delai: round(u * T / delai)  # pour arriver à u tuiles de son départ en `delai` secondes
+    ronces = lambda vit: L.thorn_wall(lo(0, 2), R.Y0, G, s * (n - 2), speed=vit)
+    if v == 1:
+        murs = [ronces(100)]
+        seuil = L.obj("trigger", [lo(12, 13) * T, R.Y0 * T, T, (G - R.Y0) * T], props={"once": False})
+        trappe = L.obj("door", [lo(*acces) * T, G * T, (acces[1] - acces[0]) * T, T], props={"open": True}, rotation=90)
+        L.event(seuil, "enter", [{"type": "activate", "target": murs[0]}, {"type": "close", "target": trappe}], once=False)
+        L.event(seuil, "enter", [{"type": "open", "target": trappe}], once=False, delay=round((n - 2) * T / 100 + 0.5, 1))
+        # Les fourches : en bas on court ; en haut, des appuis dont un sur deux cède, et les éclats.
+        for u in range(16, n - 26, 22):
+            L.oneway(*col(u, u + 3), G - 3, K.BRANCH)
+            L.shard(mid(u + 9, u + 11), G - 1.5)
+            for k, w in enumerate(_parcours_rang(u + 3, u + 21, 4, 2)):
+                y = G - random.randint(5, 6)
+                L.crumble(lo(w, w + 4), y, 4, delay=0.35, respawn=4.0) if k % 2 else L.oneway(*col(w, w + 4), y, K.BRANCH)
+                K.shards_over(*col(w, w + 4), y - 1.5, 2)
+        depart, arrivee = (mid(9, 11), G), (mid(n - 9, n - 4), G + 3)
+        texte = ("Là-haut, un mur de ronces se met en marche dès que tu avances dans la galerie : cours jusqu'au bout. "
+                 "Par le sol, le chemin est sûr ; par les branches, il est riche.")
+    elif v == 2:
+        murs = [ronces(90)]
+        ub = 6
+        mur(ub - 1, ub + 1, G - 1, G)
+        if gain == "objet":
+            butin = L.obj("om_objet", [mid(ub - 1, ub + 1) * T - 8, (G - 1) * T - 28, 16, 16], props={"objet": "fiole", "n": 1})
+        else:
+            L.shards_line(mid(ub - 1, ub + 1), G - 5.5, mid(ub - 1, ub + 1), G - 2.5, 4)
+            butin = L.data["objects"][-1]["id"]
+        L.light(mid(ub - 1, ub + 1), G - 4, "#ffd98a", 80, 0.1)
+        L.event(butin, "collected", [{"type": "activate", "target": murs[0]}], delay=0.6)
+        K.reussie(R, butin, "collected", retirer=murs)
+        # Le chemin, lu à l'aller et refait en courant : des souches à sauter, des épines juste derrière.
+        for k, u in enumerate(_parcours_rang(ub + 4, n - 12, 2, 11)):
+            hh = random.randint(2, 3)
+            mur(u, u + 2, G - hh, G)
+            L.spikes(*col(u + 2, u + 4), G) if k % 2 else L.shard(mid(u, u + 2), G - hh - 1.5)
+        depart, arrivee = (mid(ub + 2, ub + 4), G), (mid(n - 9, n - 4), G + 3)
+        texte = ("Au fond de la galerie, là-haut, le butin réveille un mur de ronces. Regarde bien le chemin à l'aller : "
+                 "tu le referas en courant.")
+    else:
+        # Deux murs, chacun lancé par un seuil qu'il rejoint en 1,2 s, bien plus vite que Nova ne court.
+        murs, seuils = [], (24, 50)
+        for u in seuils:  # si vifs que du premier seuil on ne gagne pas la seconde fosse, ni du second la sortie
+            murs.append(ronces(vitesse(u - 2, 1.2)))
+            z = L.obj("trigger", [lo(u, u + 1) * T, R.Y0 * T, T, (G - R.Y0) * T], props={"once": False})
+            L.event(z, "enter", [{"type": "activate", "target": murs[-1]}], once=False)
+            L.shards_line(lo(u, u + 1) + 2 * s + 0.5, G - 1.5, lo(u, u + 1) + 5 * s + 0.5, G - 1.5, 2)
+        K.shards_over(*col(n - 22, n - 12), G - 1.5, 4)
+        depart, arrivee = (mid(9, 11), G), (mid(n - 9, n - 4), G + 3)
+        texte = ("Là-haut, les ronces vont plus vite que toi : inutile de courir. Descends dans une fosse du plancher, "
+                 "laisse-les passer au-dessus, puis repars derrière elles.")
+    L.sign(mid(acces[0] - 2, acces[0]) if acces[0] > 6 else mid(acces[1], acces[1] + 2), F, texte)
+    K.calme(R, x0 - 3, F - 4, x1 + 3, F)
+    _parcours_voute(K, R, lo(12, n - 4), col(12, n - 4)[1], G - 11)
+    L.emitter(a, G - 8, b, G, "falling_leaves", 0.6)
+    K.tiers(R, top_limit=F - 13)
+    # Les preuves : la course, le mur un peu plus rapide qu'en jeu (0,7 : 30 % de temps en moins).
+    vite = [(m, {"props": {"speed": round(K.objet(m)["props"]["speed"] / 0.7), **({"active": True} if v == 2 else {})}}) for m in murs]
+    if v == 3:
+        # Le solveur ne sait pas attendre au fond d'un trou que le danger passe. Trois tronçons : la course jusqu'à la fosse,
+        # devant le mur ; puis, deux fois, Nova au fond de la fosse et le mur déjà sur elle : il passe au-dessus, elle repart.
+        f1, f2 = ((mid(f, f + 3), G + 3) for f in fosses)
+        def dessus(k):  # le mur k en marche, quatre tuiles avant sa fosse
+            q, u = K.objet(murs[k]), fosses[k] - 4
+            ici = {"rect": [lo(u, u + 2) * T] + q["rect"][1:], "props": {**q["props"], "dx": s * (n - 2 - u) * T, "active": True}}
+            return [(murs[k], ici)] + [x for x in vite if x[0] != murs[k]]
+        K.preuve(R, "jusqu'à la première fosse, devant les ronces", depart, f1, mode="NO_DAMAGE", remplace=vite)
+        K.preuve(R, "le premier mur passe au-dessus, puis la seconde fosse", f1, f2, mode="NO_DAMAGE", remplace=dessus(0))
+        K.preuve(R, "le second mur passe au-dessus, puis la sortie", f2, arrivee, mode="NO_DAMAGE", remplace=dessus(1))
+    else:
+        K.preuve(R, "la course devant les ronces", depart, arrivee, mode="NO_DAMAGE", remplace=vite)
+    for p in K.passages(R):
+        K.preuve(R, "la galerie depuis " + p, p, depart)
+
+
+@type_de_salle(depuis=(0, 1, 1, 1), tension=1, forme="haute")
+def grand_puits(K, R, v):
+    """Un puits du haut en bas de la salle : on y monte par l'échelle, on s'y laisse tomber, on dirige sa chute.
+    2, la plus simple, écrite en premier (règle 9) : Le fil d'éclats : une ligne d'éclats dessine la chute parfaite entre les
+      corniches. 3 Le vent de travers : des courants poussent pendant la chute, il faut viser à côté.
+    4 Le puits sans fond : le portail du bas rend Nova en haut ; on choisit à quel tour viser chaque niche, puis la sortie.
+    (1, De flocon en flocon, et 5, D'une paroi à l'autre, ne sont pas écrites.)"""
+    v = v - 1  # dans le code ci-dessous : 1 le fil d'éclats, 2 le vent de travers, 3 le puits sans fond
+    L, F, T = K.L, R.F, K.T
+    large, paroi = 14, 3
+    a, b = _parcours_travee(K, R, R.Y0, F, large + 2 * paroi + 7, large + 2 * paroi + 7)
+    cote = random.choice((1, -1))  # 1 : l'échelle est à gauche du puits
+    px = a + (2 if cote > 0 else 5)  # le bord gauche du puits, parois comprises : 2 colonnes pour l'échelle, 5 de l'autre côté
+    x0, x1 = px + paroi, px + paroi + large  # son dedans
+    haut, bas = R.Y0 + 7, F - (6 if v == 3 else 5)  # on passe sous le puits
+    gain = _parcours_fiche(K, R, ("eclats",))
+    R.take(a, R.Y0, b, F)
+    murs = [L.solid(px, haut, x0, bas, K.ROCK), L.solid(x1, haut, x1 + paroi, bas, K.ROCK)]
+    for m in murs:
+        K.objet(m)["props"]["grip"] = False  # ni frein ni remontée : dans le puits, on tombe
+    xe = px - 1 if cote > 0 else x1 + paroi  # l'échelle, dehors, du sol au bord du puits
+    L.ladder(xe, haut - 1, F)
+    L.oneway(xe - 1 if cote > 0 else xe, xe + 1 if cote > 0 else xe + 2, haut, K.BRANCH)
+    bord = ((px + 1.5) if cote > 0 else (x1 + 1.5), haut)  # debout sur la paroi, côté échelle
+    L.light((x0 + x1) / 2, haut - 2, "#ffd98a", 110, 0.1)
+    n0 = len(L.data["objects"])
+    # Les corniches, d'un côté ou de l'autre : (ligne, côté, largeur). La chute passe par le vide qu'elles laissent.
+    corniches, y, c = [], haut + random.randint(9, 11), random.choice((1, -1))
+    while y < bas - (30 if v == 3 else 9):
+        corniches.append((y, c, random.randint(4, 5) if v == 3 else random.randint(5, 7)))
+        y, c = y + random.randint(11, 13), (-c if random.random() < 0.8 or v == 2 else c)  # dans le vent, toujours en face
+    vide = lambda c, w: (x0 + w + x1) / 2 if c < 0 else (x0 + x1 - w) / 2  # le milieu du vide en face d'une corniche (c < 0 : elle est à gauche)
+    pose = lambda yy, c, w: (x0, x0 + w) if c < 0 else (x1 - w, x1)
+    if v in (1, 2):
+        for yy, c, w in corniches:
+            K.objet(L.solid(*pose(yy, c, w)[:1], yy, pose(yy, c, w)[1], yy + 1, K.ROCK))["props"]["grip"] = False
+        fil = [((x0 + x1) / 2, haut + 3)] + [(vide(c, w), yy) for yy, c, w in corniches] + [((x0 + x1) / 2, bas + 2)]
+        etages = []  # les éclats de chaque étage de la chute
+        neufs = lambda k: [o["id"] for o in L.data["objects"][k:] if o["type"] == "shard"]
+        if v == 1:
+            for (xa, ya), (xb, yb) in zip(fil, fil[1:]):
+                k = len(L.data["objects"])
+                L.shards_line(xa, ya, xb - (xb - xa) / 4, yb - (yb - ya) / 4, 4)
+                etages.append(neufs(k))
+        else:
+            # Un courant par étage, vers la corniche du dessous : sans rien faire on s'y pose ; les éclats sont dans le vide d'en face.
+            for (xa, ya), (yy, c, w) in zip(fil, corniches):
+                L.current(x0, ya + 1, x1, yy - 1, "left" if c < 0 else "right", speed=70)
+                k = len(L.data["objects"])
+                L.shards_line(vide(c, w), yy - 3, vide(c, w), yy + 1.5, 3)
+                etages.append(neufs(k))
+        L.shards_line(x0 + 3, F - 1.5, x1 - 3, F - 1.5, 3)
+        texte = ("Monte par l'échelle et laisse-toi tomber dans le puits : les éclats dessinent la chute parfaite."
+                 if v == 1 else "Monte par l'échelle et laisse-toi tomber dans le puits. Le vent pousse de côté pendant la chute : vise à côté.")
+        arrivee = ((x0 + x1) / 2, F)
+    else:
+        # Le fond se resserre sur un portail ; son jumeau est en haut du puits. Des niches à éclats sur les parois ; la plus
+        # basse traverse la paroi : c'est la sortie.
+        cx = (x0 + x1) // 2
+        for k in range(1, 5):  # un entonnoir en marches, sans prise
+            for xa, xb in ((x0, cx - 6 + k), (cx + 6 - k, x1)):
+                K.objet(L.solid(xa, bas - 14 + 2 * k, xb, bas - 12 + 2 * k, K.ROCK))["props"]["grip"] = False
+        for xa, xb in ((x0, cx - 1), (cx + 1, x1)):
+            L.solid(xa, bas - 4, xb, bas, K.ROCK)
+        L.solid(px, bas, x1 + paroi, bas + 1, K.ROCK)  # le fond : le portail est posé dessus
+        pa, pb = L.portals(cx, bas, cx, haut + 5)
+        for yy, c, w in corniches:
+            L.oneway(*pose(yy, c, w), yy, K.BRANCH)
+            K.shards_over(*pose(yy, c, w), yy - 1.5, 2)
+        # La sortie : une niche qui traverse la paroi côté opposé à l'échelle, au-dessus de l'entonnoir.
+        ys = bas - 22  # trop haut pour y sauter depuis l'entonnoir
+        K.objet(murs[1 if cote > 0 else 0])["rect"][3] = (ys - 4 - haut) * T  # la paroi s'arrête au-dessus de la sortie
+        xs0, xs1 = (x1, x1 + paroi) if cote > 0 else (px, x0)
+        K.objet(L.solid(xs0, ys, xs1, bas, K.ROCK))["props"]["grip"] = False
+        L.oneway(*((x1 - 4, x1) if cote > 0 else (x0, x0 + 4)), ys, K.BRANCH)
+        L.light((xs0 + xs1) / 2, ys - 2, "#7cf0a8", 70, 0.1)
+        for i, y in enumerate(range(F - 4, ys, -4)):  # dehors, des branches jusqu'à la sortie
+            xb = (xs1, xs1 + 3) if cote > 0 else (xs0 - 3, xs0)
+            L.oneway(*xb, y, K.BRANCH)
+        texte = ("Ce puits n'a pas de fond : le portail d'en bas te rend en haut. À chaque tour, vise une niche ; "
+                 "la plus basse traverse la paroi, c'est la sortie.")
+        arrivee = ((xs0 + xs1) / 2, ys)
+    L.sign((px + 1.5) if cote > 0 else (x1 + 1.5), F, texte)  # sous la paroi, côté échelle
+    K.calme(R, min(xe - 3, px), F - 5, max(xe + 4, x1 + paroi), F)
+    L.emitter(x0, haut, x1, F, "falling_leaves", 0.8)
+    K.tiers(R)
+    K.preuve(R, "la chute, du bord du puits à la sortie", bord, arrivee)
+    if v < 3:
+        # La chute parfaite, étage par étage : d'une corniche (ou du bord), par les éclats, jusqu'au fond.
+        sur = [bord] + [(sum(pose(yy, c, w)) / 2, yy) for yy, c, w in corniches] + [arrivee]
+        for k, ids in enumerate(etages):
+            # (le solveur ne revient pas sur un éclat manqué, et dans le puits on ne remonte pas : il prouve le bout de chaque
+            # ligne, là où elle s'écarte le plus de la chute droite)
+            K.preuve(R, "le bout de la ligne d'éclats de l'étage %d, en tombant" % (k + 1), sur[k], arrivee, etapes=ids[-1:], mode="HUNDRED_PERCENT")
+    pied = (xe + 0.5, F)  # la montée est longue : le solveur la trouve en deux fois
+    K.preuve(R, "l'échelle, du pied au bord du puits", pied, bord)
+    for p in K.passages(R):
+        K.preuve(R, "le pied de l'échelle depuis " + p, p, pied)
+
+
+def _parcours_corniche(K, R, x0, x1, y, large=12, prise=False):
+    """Une corniche à trésor de x0 à x1 sur la ligne y, hors de portée de tout sauf du moyen de la salle. Le contrôle d'accès des
+    tests ne connaît ni les tyroliennes ni les trajets des plateformes : il lui faut un chemin qu'il comprend. C'est un marchepied
+    8 tuiles sous la corniche, relié au sol : le Triple saut y monte (9,1 tuiles), le double saut non (6,4).
+    `prise` : la place autour d'elle est déjà réservée par le type."""
+    L, m = K.L, (x0 + x1) // 2
+    if not prise and not (R.free(m - 3, y + 7, m + 3, R.F) and R.free(x0 - large, y - 8, x1 + large, y + 7)):
+        raise K.Impossible("pas de place pour la corniche du trésor")
+    R.take(m - 3, y + 7, m + 3, R.F)
+    R.take(x0 - large, y - 8, x1 + large, y + 7)  # ni branche ni mur à moins de 12 tuiles : on n'y saute pas
+    L.oneway(x0, x1, y, K.BRANCH)
+    for yy in range(y + 8, R.F - 1, 4):
+        L.oneway(m - 2, m + 2, yy, K.BRANCH)
+    L.light((x0 + x1) / 2, y - 3, "#ffd98a", 90, 0.1)
+
+
+def _parcours_montee(K, R, x0, x1, y, prise=False):
+    """Des branches en quinconce du sol jusqu'à la ligne y, entre x0 et x1 (6 colonnes au moins). `prise` : la place est déjà réservée."""
+    if not prise:
+        if not R.free(x0, y + 1, x1, R.F):
+            raise K.Impossible("pas de place pour monter")
+        R.take(x0, y + 1, x1, R.F)
+    for i, yy in enumerate(range(R.F - 3, y, -3)):
+        K.L.oneway(*((x0, x0 + 4) if i % 2 else (x1 - 4, x1)), yy, K.BRANCH)
+
+
+@type_de_salle(depuis=(1,), tension=2)
+def voyage_suspendu(K, R, v):
+    """Traverser le vide pendue aux câbles : on ne choisit ni la vitesse ni la direction, seulement l'instant où l'on lâche.
+    1 Le réseau de gares : le premier câble passe au-dessus de la grande gare ; de là un second repart dans
+      l'autre sens, sous le premier, et passe au-dessus de la corniche du trésor. Aucun ne s'y arrête : on lâche, ou l'on tombe."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T, W = K.L, R.F, K.T, 56
+    col, s = _parcours_bande(K, R, W, R.F - 30)
+    gain = _parcours_fiche(K, R, ("eclats",), mecanique="lianes")
+    X = lambda u: R.X0 + u if s > 0 else R.x1 - u  # une colonne à u tuiles du mur
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    cable = lambda u0, y0, u1, y1: L.zipline(X(u0), y0, X(u1), y1, speed=220)
+    # Une lanterne pendue sous le câble, à la part t de sa longueur : elle montre la course, et sert d'étape au solveur.
+    pendue = lambda u0, y0, u1, y1, t: L.light(X(u0 + (u1 - u0) * t), y0 + (y1 - y0) * t + 1.7, "#9fe8ff", 46, 0.2)
+    yd = F - 23  # la gare de départ
+    # Le mur du fond, lissé au-dessus de 8 tuiles : on ne gagne ni gare ni corniche en le grimpant.
+    K.objet(L.solid(col(0, 1)[0], F - 30, col(0, 1)[1], F - 8, K.ROCK))["props"]["grip"] = False
+    _parcours_montee(K, R, *col(W - 6, W), yd, prise=True)
+    L.oneway(*col(W - 7, W), yd, K.BRANCH)
+    depart = (mid(W - 5, W - 2), yd)
+    k = random.randint(0, 1)
+    ya = F - 17 + k  # la hauteur du premier câble au-dessus de la grande gare
+    # Aucun câble ne s'arrête au-dessus de son but : il passe au-dessus et finit dans le vide. Il faut lâcher à temps.
+    cable(W - 7.5, yd - 1.5, 3, ya + 2.5)  # au ras du bord de la gare : on la quitte d'un pas, la main sur le câble
+    L.oneway(*col(7, 14), ya + 4, K.BRANCH)                       # la grande gare
+    cable(14.5, ya + 2.5, 44, F - 12.4)
+    # La corniche, sous un toit de racines hérissé de ronces, fermée du côté de la montée : on n'y saute ni de la gare, ni des
+    # branches, ni du toit. Le second câble passe dessous, trois tuiles au-dessus d'elle : sans lâcher, on ne prend rien.
+    K.objet(L.solid(col(28, 47)[0], F - 16, col(28, 47)[1], F - 15, K.ROCK))["props"]["grip"] = False
+    L.spikes(*col(28, 47), F - 16)
+    K.objet(L.solid(col(47, 48)[0], F - 16, col(47, 48)[1], F - 4, K.ROCK))["props"]["grip"] = False
+    _parcours_corniche(K, R, *col(33, 40), F - 8, prise=True)
+    tresor = _parcours_tresor(K, R, gain, *col(33, 40), F - 8)
+    quai = (mid(34, 39), F - 8)
+    etapes, gare = [pendue(W - 7.5, yd - 1.5, 3, ya + 2.5, 0.5)], (mid(8, 13), ya + 4)  # l'étape du solveur, à mi-câble
+    L.light(mid(7, 14), ya, "#9fe8ff", 70, 0.1)
+    texte = ("Quitte la gare d'un pas : ta main saisit le câble. Aucun câble ne s'arrête au bon endroit : saute pour le lâcher, "
+             "d'abord au-dessus de la gare d'en face, puis au-dessus de la corniche du trésor, sous le toit de ronces.")
+    L.sign(mid(W - 9, W - 7), F, texte)
+    K.calme(R, col(W - 10, W - 6)[0], F - 4, col(W - 10, W - 6)[1], F)
+    K.tiers(R, top_limit=F - 10)
+    # Un câble par preuve : le solveur ne les enchaîne pas toujours.
+    K.preuve(R, "le premier câble, jusqu'à la grande gare", depart, gare, etapes=etapes, mode="HUNDRED_PERCENT")
+    K.preuve(R, "le second câble, de la grande gare au trésor", gare, quai)
+    for p in K.passages(R):
+        K.preuve(R, "la gare depuis " + p, p, depart)
+
+
+@type_de_salle(depuis=(1, 1), tension=2)
+def pas_mesure(K, R, v):
+    """Traverser un vide dont les appuis s'allument et s'éteignent en cadence : la difficulté est dans le temps.
+    1 Question et réponse : deux rangs décalés ; ce qui s'éteint en haut s'allume en bas, on avance d'un
+      appui par temps. 2 L'aiguille : une grande aiguille tourne au milieu du vide ; on la traverse quand elle est à plat."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T, W = K.L, R.F, K.T, 56
+    yt = F - (13 if v == 1 else 16)  # l'aiguille plus haut : penchée, son bout bas reste hors de portée du sol
+    col, s = _parcours_bande(K, R, W, R.F - 29)
+    gain = _parcours_fiche(K, R, ("eclats",), mecanique="")
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    _parcours_montee(K, R, *col(W - 6, W), yt, prise=True)
+    L.oneway(*col(W - 7, W), yt, K.BRANCH)
+    # Le mur du fond, lissé au-dessus de 8 tuiles : on ne gagne pas la corniche en le grimpant.
+    K.objet(L.solid(col(0, 1)[0], F - 29, col(0, 1)[1], F - 8, K.ROCK))["props"]["grip"] = False
+    _parcours_corniche(K, R, *col(13, 20), yt, prise=True)
+    _parcours_tresor(K, R, gain, *col(13, 20), yt)
+    depart, quai = (mid(W - 5, W - 2), yt), (mid(14, 19), yt)
+    if v == 1:
+        bas = _parcours_rang(20, W - 7, 4, 3.5)
+        pas = bas[1] - bas[0]
+        temps = random.choice((1.4, 1.6))
+        for i, u in enumerate(bas):
+            L.beat_platform(col(u, u + 4)[0], yt, 4, period=2 * temps, on=temps, offset=0.0)
+            if i:
+                L.beat_platform(col(u - pas / 2, u - pas / 2 + 4)[0], yt - 4, 4, period=2 * temps, on=temps, offset=temps)
+        texte = ("Les appuis du bas et ceux du haut ne sont jamais là ensemble : quand ceux du bas s'éteignent, ceux du haut "
+                 "s'allument. Avance d'un appui à chaque temps.")
+    else:
+        m = 35
+        L.clock_hand(mid(m, m), yt + 0.5, length_tiles=12, back_tiles=12, speed=random.choice((18, 22)), angle=90, max_slope=40,
+                     world="serre")
+        K.objet(L.solid(col(m - 1, m + 1)[0], yt + 1, col(m - 1, m + 1)[1], F, K.ROCK))["props"]["grip"] = False  # on n'y grimpe pas
+        texte = ("La grande aiguille tourne sans s'arrêter. Quand elle est presque à plat, elle fait un pont : "
+                 "traverse à ce moment-là, pas avant.")
+    L.sign(mid(W - 9, W - 7), F, texte)
+    K.calme(R, col(W - 10, W - 6)[0], F - 4, col(W - 10, W - 6)[1], F)
+    K.tiers(R, top_limit=F - 8)
+    K.preuve(R, "la traversée, du quai au trésor", depart, quai)
+    for p in K.passages(R):
+        K.preuve(R, "le quai depuis " + p, p, depart)
