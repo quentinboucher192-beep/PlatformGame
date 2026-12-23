@@ -323,7 +323,7 @@ void MenuBar::drawDropdown(UIContext& ui, const std::vector<Menu>& menus) {
         }
     }
     const int chosen = dropItems(ui, "shell.drop." + m.id, m.items, g, focusFirst_);
-    bool closeNow = ui.backPressed();
+    bool closeNow = ui.backPressed() && !fresh;  // (the B that just opened it — the level editor, nothing left to cancel — is not its close)
     if (!fresh && in.mousePressed(SDL_BUTTON_LEFT) && !g.box.contains(in.mousePos()) && !bar_.contains(in.mousePos())) closeNow = true;
     if (!fresh && in.mousePressed(SDL_BUTTON_RIGHT) && !g.box.contains(in.mousePos())) closeNow = true;
     if (chosen >= 0) {

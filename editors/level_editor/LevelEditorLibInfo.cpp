@@ -263,7 +263,8 @@ void LevelEditorScene::modalLibInfo(const Rect& c) {
         placeDecor_.clear();
         tool_ = Tool::Place;
         modal_ = Modal::None;
-        flash("Cliquez dans la vue pour le placer");
+        if (!ui.usingPointer()) placeAtViewCentre();  // keyboard, gamepad: no click will come
+        else flash("Cliquez dans la vue pour le placer");
         return;
     }
     const float cw = width("Fermer");

@@ -1892,6 +1892,12 @@
    ]
   },
   {
+   "fr": "A : choisir, ou poser au centre de la vue · Y : menu · B : annuler · Stick droit : vue · Gâchettes : zoom",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "A : outil · gâchettes : images · LB / RB : outils · X / Y : annuler / rétablir",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -13176,7 +13182,7 @@
    ]
   },
   {
-   "fr": "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau · Ctrl+Maj+S : tout enregistrer",
+   "fr": "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau (Entrée le crée) · Ctrl+Maj+S : tout enregistrer",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
@@ -19185,15 +19191,15 @@
    ]
   },
   {
-   "fr": "Cet identifiant est déjà pris par une entité créée en ligne : renommez-la, ou remplacez celle-ci.",
+   "fr": "Cet identifiant est déjà pris : changez-le, ou laissez-le vide pour qu'il soit choisi.",
    "where": [
-    "server/src/enemyRevisions.ts"
+    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
-   "fr": "Cet identifiant existe déjà",
+   "fr": "Cet identifiant est déjà pris par une entité créée en ligne : renommez-la, ou remplacez celle-ci.",
    "where": [
-    "editors/level_editor/LevelEditorScene.cpp"
+    "server/src/enemyRevisions.ts"
    ]
   },
   {
@@ -21444,6 +21450,12 @@
    ]
   },
   {
+   "fr": "choisi d'après le nom",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "CHOISI PAR L'HÔTE",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -21663,6 +21675,13 @@
    ]
   },
   {
+   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp",
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "Choisissez la couleur à remplacer.",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -21867,6 +21886,12 @@
     "game/gameplay/HudTeam.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Choix annulé",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
@@ -22914,12 +22939,6 @@
    ]
   },
   {
-   "fr": "Clic : choisir la cible · Échap : annuler",
-   "where": [
-    "editors/level_editor/LevelEditorMenus.cpp"
-   ]
-  },
-  {
    "fr": "Clic : choisir · Glisser : déplacer · Suppr : effacer",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
@@ -23094,6 +23113,12 @@
    ]
   },
   {
+   "fr": "Clic, ou sa ligne dans Structure : choisir la cible · Échap : annuler",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Client HTTP",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -23194,12 +23219,6 @@
    ]
   },
   {
-   "fr": "Cliquez l'objet à lier · Échap pour annuler",
-   "where": [
-    "editors/level_editor/LevelEditorObjectMenu.cpp"
-   ]
-  },
-  {
    "fr": "Cliquez les ennemis de la nouvelle vague dans le niveau (Échap ou clic droit : fini)",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
@@ -23221,12 +23240,6 @@
    "fr": "Cliquez sur un ennemi (Échap ou clic droit : fini)",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
-   ]
-  },
-  {
-   "fr": "Cliquez sur un objet du niveau pour l'ajouter (Échap pour annuler)",
-   "where": [
-    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
@@ -34323,6 +34336,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorScene.cpp",
     "editors/level_editor/LevelEditorViewport.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/studio/Studio.cpp",
@@ -40668,6 +40682,12 @@
    ]
   },
   {
+   "fr": "Entrée sur un élément de la bibliothèque : le poser au centre de la vue · F10 : menus",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "entrée trop volumineuse",
    "where": [
     "server/src/backupFormat.ts"
@@ -46709,6 +46729,12 @@
    ]
   },
   {
+   "fr": "Geste annulé",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
    "fr": "Gestion",
    "where": [
     "server/site/index.html",
@@ -49496,12 +49522,6 @@
    "fr": "Générique (SDL)",
    "where": [
     "ui/screens/SettingsScene.cpp"
-   ]
-  },
-  {
-   "fr": "généré depuis le nom",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -70957,6 +70977,12 @@
    ]
   },
   {
+   "fr": "Manette : stick gauche ou croix : d'un bouton à l'autre · A : choisir · B : annuler, puis menu Fichier · Y : menu de l'élément · stick droit : déplacer la vue · gâchettes : zoom",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Manette : {0}",
    "where": [
     "ui/screens/MainMenuScene.cpp"
@@ -73923,12 +73949,6 @@
    ]
   },
   {
-   "fr": "Mon niveau",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
    "fr": "Mon niveau choisi comme défi du jour",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -76135,6 +76155,7 @@
   {
    "fr": "niveau",
    "where": [
+    "editors/level_editor/LevelEditorScene.cpp",
     "game/achievements/AchievementSuggestions.cpp",
     "game/ghost/GhostStore.cpp",
     "server/site/editor.js",
@@ -78138,6 +78159,13 @@
    "fr": "NOUVEAU NIVEAU OUVERT",
    "where": [
     "ui/screens/PlanetMapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Nouveau niveau {0}",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp",
+    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
@@ -89145,6 +89173,12 @@
    "fr": "Posé : dégâts reçus {0}",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Posé au centre de la vue : sa place et sa taille se règlent dans ENTITÉ.",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
@@ -103421,6 +103455,12 @@
    ]
   },
   {
+   "fr": "Sans nom, le niveau s'appelle « Nouveau niveau » ; le nom se change ensuite dans Niveau › Paramètres du niveau.",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Sans points de passage",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -103466,6 +103506,12 @@
    "fr": "sans saut",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Sans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue, marqué d'une croix ; X, Y, Largeur et Hauteur se règlent dans ENTITÉ",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -110948,7 +110994,7 @@
    ]
   },
   {
-   "fr": "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.\n\n{0} : liste des raccourcis.",
+   "fr": "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.\n\nSans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue.\n\n{0} : liste des raccourcis.",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
    ]
@@ -121064,6 +121110,12 @@
    "fr": "Une samare vivante qui tournoie sous la voûte et sème un lent rideau de graines ailées.",
    "where": [
     "data/enemies/samarelle.json"
+   ]
+  },
+  {
+   "fr": "Une sauvegarde automatique existe pour ce niveau : Fichier › Restaurer la sauvegarde automatique.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
    ]
   },
   {
@@ -137049,6 +137101,12 @@
    "fr": "Échap / B : retour",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
+   ]
+  },
+  {
+   "fr": "Échap pendant un glisser (ou Ctrl+Z) : abandonner le geste · Ctrl+Maj+Z : rétablir · Retour arrière : supprimer",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {

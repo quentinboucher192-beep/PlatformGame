@@ -713,7 +713,8 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
     const bool typed = !filter.empty();
     const Rect field{r.x, r.y, r.w - (typed ? fh + gap : 0.0f), fh};
     if (focusFilter_) {
-        ui.editText("filter");
+        if (focusFilterEdit_) ui.editText("filter");
+        else ui.setFocus("filter");
         focusFilter_ = false;
         keysActive_ = true;
     }

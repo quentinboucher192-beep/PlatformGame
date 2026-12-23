@@ -23907,6 +23907,26 @@
     "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.": "Touching a beacon restores all hearts, and it is where Nova comes back after a fall.",
     "Des projectiles qui laissent un nuage brûlant là où ils éclatent.": "Projectiles that leave a burning cloud where they burst.",
     "La voûte se fend : si tu t'éloignes, le désert te tombe dessus !": "The vault is cracking: if you move away, the desert falls on you!",
-    "Nuage {0} s": "Cloud {0} s"
+    "Nuage {0} s": "Cloud {0} s",
+    "A : choisir, ou poser au centre de la vue · Y : menu · B : annuler · Stick droit : vue · Gâchettes : zoom": "A: choose, or place at the centre of the view · Y: menu · B: cancel · Right stick: view · Triggers: zoom",
+    "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau (Entrée le crée) · Ctrl+Maj+S : tout enregistrer": "Menu bar: F10 or Alt (arrows, Enter, Esc) · Ctrl+Shift+P: command palette · Ctrl+N: new level (Enter creates it) · Ctrl+Shift+S: save all",
+    "Cet identifiant est déjà pris : changez-le, ou laissez-le vide pour qu'il soit choisi.": "This identifier is already taken: change it, or leave it empty to have one chosen.",
+    "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler": "Choose the object to link: a click in the view, or its row in Structure · Esc: cancel",
+    "Choix annulé": "Choice cancelled",
+    "Clic, ou sa ligne dans Structure : choisir la cible · Échap : annuler": "Click, or its row in Structure: choose the target · Esc: cancel",
+    "Entrée sur un élément de la bibliothèque : le poser au centre de la vue · F10 : menus": "Enter on a library item: place it at the centre of the view · F10: menus",
+    "Geste annulé": "Gesture cancelled",
+    "Manette : stick gauche ou croix : d'un bouton à l'autre · A : choisir · B : annuler, puis menu Fichier · Y : menu de l'élément · stick droit : déplacer la vue · gâchettes : zoom": "Gamepad: left stick or D-pad: from one button to the next · A: choose · B: cancel, then the File menu · Y: the item's menu · right stick: move the view · triggers: zoom",
+    "Nouveau niveau {0}": "New level {0}",
+    "Posé au centre de la vue : sa place et sa taille se règlent dans ENTITÉ.": "Placed at the centre of the view: its position and size are set in ENTITY.",
+    "Sans nom, le niveau s'appelle « Nouveau niveau » ; le nom se change ensuite dans Niveau › Paramètres du niveau.": "Without a name, the level is called “New level”; the name can be changed later in Level › Level settings.",
+    "Sans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue, marqué d'une croix ; X, Y, Largeur et Hauteur se règlent dans ENTITÉ": "Without a mouse: Enter (A on a gamepad) on a library item places it at the centre of the view, marked with a cross; X, Y, Width and Height are set in ENTITY",
+    "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.\n\nSans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue.\n\n{0} : liste des raccourcis.": "Select an object in the view, or choose an item in the library then click (or draw a rectangle) to place it.\n\nWithout a mouse: Enter (A on a gamepad) on a library item places it at the centre of the view.\n\n{0}: list of shortcuts.",
+    "Une sauvegarde automatique existe pour ce niveau : Fichier › Restaurer la sauvegarde automatique.": "An autosave exists for this level: File › Restore the autosave.",
+    "choisi d'après le nom": "chosen from the name",
+    "Échap pendant un glisser (ou Ctrl+Z) : abandonner le geste · Ctrl+Maj+Z : rétablir · Retour arrière : supprimer": "Esc during a drag (or Ctrl+Z): give up the gesture · Ctrl+Shift+Z: redo · Backspace: delete",
+    "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.": "Select an object in the view, or choose an item in the library then click (or draw a rectangle) to place it.",
+    "Sans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue.": "Without a mouse: Enter (A on a gamepad) on a library item places it at the centre of the view.",
+    "{0} : liste des raccourcis.": "{0}: list of shortcuts."
   }
 }

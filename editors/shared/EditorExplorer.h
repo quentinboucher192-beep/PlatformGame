@@ -172,8 +172,12 @@ public:
     void select(const std::string& rowKey) { selected_ = rowKey; }
     /// Shows that item: its section and folders opened, selected, the list scrolled to it.
     void reveal(const std::string& itemId, const std::vector<Item>& items);
-    /// Ctrl+O: the filter box is edited at the next frame.
-    void focusFilter() { focusFilter_ = true; }
+    /// Ctrl+O: the filter box is edited at the next frame (`edit` false, from a gamepad that cannot type: it only takes
+    /// the focus, the tree's rows are one step below).
+    void focusFilter(bool edit = true) {
+        focusFilter_ = true;
+        focusFilterEdit_ = edit;
+    }
     /// The explorer has the keyboard (its row has the focus and the last click was in it): Suppr, F2 are its own.
     bool ownsKeys() const { return keysActive_ && focusInside_; }
 
@@ -209,7 +213,7 @@ private:
     std::map<std::string, bool> startOpen_;  // section → its start state; "f:" + section → its folders'
     std::string renameKey_, renameText_;
     bool renameStart_ = false;
-    bool focusFilter_ = false;
+    bool focusFilter_ = false, focusFilterEdit_ = true;
     bool keysActive_ = false, focusInside_ = false;
     std::string revealKey_;
     // Drag and drop (mouse): the item pressed, then dragged once it moved far enough.
