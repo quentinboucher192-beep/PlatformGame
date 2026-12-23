@@ -100,11 +100,20 @@ struct Fiche {
     Region region;
     bool vue = false, vaincu = false;  // vaincu: a guardian beaten
     bool ouverte = true;               // its region is in the world as built: false, a shadow that cannot be lifted yet
+    /// What it is, for the screen alone (EnemyDefinition::bossKind, elderOf): a guardian has the wide band, the other
+    /// bosses a golden case; an elder form is filed right after its species.
+    enum class Genre { Creature, Champion, Errant, Cache, Gardien };
+    Genre genre = Genre::Creature;
+    bool ainee = false;
 };
 /// Every creature of L'Outremonde: the regions of `construit` first (the world as built: a beaten guardian is still in
 /// it), then the regions whose creatures are in the game before their rooms (`ouverte` false: shadows, their region
-/// named), in the order of the world; region by region, the guardians last. A level with no region of this world: none. The definitions are the game's own (builtin), loaded once: the pointers stay good.
+/// named), in the order of the world; region by region: the creatures by name (an elder
+/// form right after its species), then the champions, the wanderers, the hidden bosses, the guardians last. A level
+/// with no region of this world: none. The definitions are the game's own (builtin), loaded once: the pointers stay good.
 std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s);
+/// The same from a list of definitions (ContentDatabase::enemies(): by name; the tests give theirs).
+std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, const LevelData& construit, const Save& s);
 
 /// Objects that never come back once taken (shards, crystal hearts, power tablets, relics); enemies and orbs do.
 bool keptOnceTaken(const LevelObject& o);

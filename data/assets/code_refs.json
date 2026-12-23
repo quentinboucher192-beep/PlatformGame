@@ -1095,7 +1095,7 @@
    "ui/screens/OnlineRankingScene.cpp": 1,
    "ui/screens/OutremondeArmure.cpp": 1,
    "ui/screens/OutremondePouvoirs.cpp": 1,
-   "ui/screens/OutremondeScreens.cpp": 3,
+   "ui/screens/OutremondeScreens.cpp": 4,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
    "ui/screens/ReplayScene.cpp": 2,

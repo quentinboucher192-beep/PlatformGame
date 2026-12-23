@@ -12749,6 +12749,12 @@
    ]
   },
   {
+   "fr": "Aînée",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "B",
    "where": [
     "engine/input/InputTypes.cpp",
@@ -14523,9 +14529,27 @@
    ]
   },
   {
+   "fr": "Boss caché",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "boss caché",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Boss cachés",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "boss cachés",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -20189,9 +20213,27 @@
    ]
   },
   {
+   "fr": "Champion",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "champion",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Champion des défis",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "champions",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -41455,6 +41497,18 @@
    ]
   },
   {
+   "fr": "Errant",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "errant",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Erreur : {0}",
    "where": [
     "engine/core/ReportExtras.cpp"
@@ -45557,6 +45611,12 @@
    "fr": "Forme : {0}",
    "where": [
     "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
+   "fr": "Forme aînée",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -82515,6 +82575,18 @@
    ]
   },
   {
+   "fr": "Page préc.",
+   "where": [
+    "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Page suiv.",
+   "where": [
+    "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
    "fr": "Page suspendue",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -88698,6 +88770,12 @@
    "fr": "plusieurs vies utilisées ({0})",
    "where": [
     "server/src/coopRace.ts"
+   ]
+  },
+  {
+   "fr": "plusieurs|boss",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -102076,6 +102154,12 @@
    "fr": "Région pas encore ouverte.",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "Régions",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {

@@ -240,21 +240,58 @@ int Save::visitedOf(const Layout& layout, const std::string& kind) const {
     return n;
 }
 
+namespace {
+
+Fiche::Genre genreDe(const EnemyDefinition& d) {
+    if (!d.isBoss) return Fiche::Genre::Creature;
+    if (d.bossKind == "champion") return Fiche::Genre::Champion;
+    if (d.bossKind == "errant") return Fiche::Genre::Errant;
+    if (d.bossKind == "cache") return Fiche::Genre::Cache;
+    return Fiche::Genre::Gardien;  // « gardien », absent, or a word not known here
+}
+
+/// The creatures of a region as the bestiary files them, from the game's list (by name): each species then its
+/// elder forms, then the bosses by kind, the guardians last. An elder whose species is not a creature of the region
+/// (a file changed by hand) keeps its place by name.
+std::vector<const EnemyDefinition*> rangDe(const std::vector<const EnemyDefinition*>& tous, const std::string& region) {
+    std::vector<const EnemyDefinition*> creatures, out;
+    for (const EnemyDefinition* d : tous)
+        if (d->builtin && d->outremonde == region && !d->isBoss) creatures.push_back(d);
+    auto espece = [&](const EnemyDefinition* e) {
+        return std::any_of(creatures.begin(), creatures.end(), [&](const EnemyDefinition* c) { return c != e && c->elderOf.empty() && c->id == e->elderOf; });
+    };
+    for (const EnemyDefinition* c : creatures) {
+        if (!c->elderOf.empty() && espece(c)) continue;  // after its species, below
+        out.push_back(c);
+        if (c->elderOf.empty())
+            for (const EnemyDefinition* e : creatures)
+                if (e->elderOf == c->id && e != c) out.push_back(e);
+    }
+    for (Fiche::Genre g : {Fiche::Genre::Champion, Fiche::Genre::Errant, Fiche::Genre::Cache, Fiche::Genre::Gardien})
+        for (const EnemyDefinition* d : tous)
+            if (d->builtin && d->outremonde == region && d->isBoss && genreDe(*d) == g) out.push_back(d);
+    return out;
+}
+
+}  // namespace
+
 std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s) {
+    return bestiaire(content.enemies(), construit, s);  // by name, the guardians last already
+}
+
+std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, const LevelData& construit, const Save& s) {
     // A guardian beaten was met: the save of a version before the bestiary only knows it was taken.
     std::set<std::string> battus;
     for (const LevelObject& o : construit.objects)
         if (o.type == "enemy" && o.prop<bool>("boss", false) && s.taken.contains(o.id)) battus.insert(o.propStr("enemy"));
-    const auto tous = content.enemies();  // by name, the guardians last already
     std::vector<Fiche> out;
     // The definitions are walked, never `vues`: an id unknown or of the campaign changes nothing.
     for (const Region& r : Layout::of(construit).regions) {
         if (r.id.empty()) continue;
-        for (const EnemyDefinition* d : tous)
-            if (d->builtin && d->outremonde == r.id) {
-                const bool b = d->isBoss && battus.contains(d->id);
-                out.push_back({d, r, b || s.vues.contains(d->id), b});
-            }
+        for (const EnemyDefinition* d : rangDe(tous, r.id)) {
+            const bool b = d->isBoss && battus.contains(d->id);
+            out.push_back({d, r, b || s.vues.contains(d->id), b, true, genreDe(*d), !d->elderOf.empty()});
+        }
     }
     if (out.empty()) return out;  // not this world (the campaign, the trial of L'Antichambre): no list
     // The whole world: the regions whose creatures are in the game before their rooms — read in the definitions, never a
@@ -278,9 +315,8 @@ std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& co
         for (const auto& [connue, nom] : kNoms)
             if (id == connue) r.name = nom;
         for (const EnemyDefinition* d : tous)
-            if (d->builtin && d->isBoss && d->outremonde == id) r.color = Color::fromHex(d->barColor, Color::white());
-        for (const EnemyDefinition* d : tous)
-            if (d->builtin && d->outremonde == id) out.push_back({d, r, false, false, false});
+            if (d->builtin && d->outremonde == id && genreDe(*d) == Fiche::Genre::Gardien) r.color = Color::fromHex(d->barColor, Color::white());
+        for (const EnemyDefinition* d : rangDe(tous, id)) out.push_back({d, r, false, false, false, genreDe(*d), !d->elderOf.empty()});
     }
     return out;
 }
