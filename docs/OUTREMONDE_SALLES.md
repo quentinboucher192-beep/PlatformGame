@@ -1261,6 +1261,27 @@ plateformes, la gravité, les petites planètes, les courants ni les marées : u
 36. Un liquide ne s'allume ni ne se retire ; seule une `tide` le fait monter et redescendre. Un magma `rising` monte pour
     de bon : pour une mare immobile ou une coulée qu'on allume et qu'on retire, c'est le style `magma` (`active`, `enable`,
     `disable`), admis depuis la 2.198.0 (point 35).
+37. **Un type écrit mais pas encore tiré** se décore `@combat_eteint(...)` au lieu de `@type_de_salle(...)` (mêmes
+    réglages) : il n'est pas inscrit, donc dans aucun tirage, ni du monde livré ni d'un candidat. On le prouve dans un
+    monde d'essai avec `OM_ALLUME="type;autre"` (essais seulement). L'allumer : remettre `@type_de_salle`, avec le numéro
+    de la livraison dans `depuis`. Éteints à ce jour : `tenir_bon` (1, 3), `pas_un_bruit` (5, 1, 2), `meute` (1),
+    `champion` (1) ; ces deux derniers avec des créatures remplaçantes (tables `MEUTE_CHEF`, `CHAMPION`).
+38. Le solveur **ne suit pas l'extinction d'un levier à chrono** : une fin portée par son `deactivate` n'est jamais
+    trouvée, même à une seconde. « Tenir bon » garde donc le levier à chrono pour le joueur (le compte s'entend) et fait
+    tout ouvrir par des événements différés partis de son `activate` ; dans la preuve, le levier devient simple.
+    `remplace` **fusionne** les propriétés : pour en ôter une il faut l'écraser (`"duration": 0`), pas l'omettre.
+39. Tant que le levier de la preuve reste à chrono, aucune attente n'est trouvée, quelle que soit la façon d'ouvrir.
+    Levier simple, « Tenir bon » se prouve jusqu'à vingt secondes, en un palier comme en trois : chaque événement différé
+    allume un `circuit` (`need=1`, `params.by`) qui vise sa grille. Les trois grilles en enfilade sont aussi le compte
+    que le joueur voit. (L'ouverture directe d'une porte par l'événement n'a pas été réessayée avec un levier simple.)
+40. Rien n'annule un événement en attente (`EventSystem.cpp`, la file `pending_`) : pas de compte qu'on rallonge ni qu'on
+    arrête (« Encore un peu », « Le poste de garde »).
+41. Une `pressure_plate` ne sent que Nova, ses échos, une caisse poussée ou portée : jamais une créature. Une alarme
+    qui ne doit sonner qu'une fois passe par un `cracked_wall` (« open » le brise, il émet `break` une seule fois).
+42. Une créature `dormant` **n'est pas dessinée** (`EnemyAttacks.cpp`, `render`) : pour une garde qu'on voit avant de la
+    réveiller, l'enfermer éveillée (une cage dont le plancher est une grille couchée de deux tuiles : la lame en
+    traverse une). Une créature `boss` est aujourd'hui le gardien d'une région (nom gardé, test des antres) : un champion
+    se pose sans `boss` tant que le test ne les distingue pas.
 
 ### Ce que les énigmes ont appris
 
