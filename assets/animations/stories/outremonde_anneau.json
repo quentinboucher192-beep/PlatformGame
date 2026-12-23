@@ -1,0 +1,9 @@
+{
+  "texture": "ui/map/portal_ring.png",
+  "frameWidth": 640,
+  "frameHeight": 640,
+  "pivot": [320, 320],
+  "clips": {
+    "idle": {"row": 0, "count": 1, "fps": 1, "loop": true}
+  }
+}

@@ -1904,6 +1904,12 @@
    ]
   },
   {
+   "fr": "A : choisir, ou poser au centre de la vue · Y : menu · B : annuler · Stick droit : vue · Gâchettes : zoom",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "A : outil · gâchettes : images · LB / RB : outils · X / Y : annuler / rétablir",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -3404,7 +3410,8 @@
   {
    "fr": "Acheter",
    "where": [
-    "game/outremonde/ObjetsMonde.h"
+    "game/outremonde/ObjetsMonde.h",
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -5071,6 +5078,12 @@
    "fr": "Aller au début",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Aller au Seuil",
+   "where": [
+    "ui/screens/TutorialScenes.cpp"
    ]
   },
   {
@@ -8684,6 +8697,7 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "server/site/communaute.js",
     "ui/screens/BossStatsScene.cpp",
+    "ui/screens/OutremondeScreens.cpp",
     "ui/widgets/BossSheetWidgets.cpp"
    ]
   },
@@ -9381,6 +9395,12 @@
    "fr": "Au retour du temps",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Au Seuil, Lumen garde une lampe allumée. Au loin, des coffres attendent leur clé.",
+   "where": [
+    "data/outremonde/film_seuil.json"
    ]
   },
   {
@@ -13107,6 +13127,18 @@
    ]
   },
   {
+   "fr": "Balise allumée : tes cœurs sont rendus, et tu repartiras d'ici. Plus de cœurs : une vie en moins. Plus de vies : retour au Seuil, la moitié de la bourse perdue, et ton sac t'attend où tu es tombée.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Balise de l'Antichambre",
+   "where": [
+    "data/outremonde/antichambre.json"
+   ]
+  },
+  {
    "fr": "Balise de rappel",
    "where": [
     "data/powers/recall.json",
@@ -13135,6 +13167,12 @@
    "fr": "Balise portable posée : ton prochain retour se fera ici, une seule fois.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Balises et vies",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -13226,7 +13264,7 @@
    ]
   },
   {
-   "fr": "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau · Ctrl+Maj+S : tout enregistrer",
+   "fr": "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau (Entrée le crée) · Ctrl+Maj+S : tout enregistrer",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
    ]
@@ -13657,7 +13695,8 @@
   {
    "fr": "Bestiaire",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/OutremondeScreens.h"
    ]
   },
   {
@@ -18443,6 +18482,12 @@
    ]
   },
   {
+   "fr": "Ce que tu portes est dans ton sac : pause, onglet « Sac ». Choisis un objet, puis « Utiliser », ou « Objet rapide » pour t'en servir sans quitter le jeu. Un objet utilisé, et la porte de droite s'ouvre.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Ce que verront les joueurs",
    "where": [
     "ui/screens/AdminCalendar.cpp"
@@ -19248,15 +19293,15 @@
    ]
   },
   {
-   "fr": "Cet identifiant est déjà pris par une entité créée en ligne : renommez-la, ou remplacez celle-ci.",
+   "fr": "Cet identifiant est déjà pris : changez-le, ou laissez-le vide pour qu'il soit choisi.",
    "where": [
-    "server/src/enemyRevisions.ts"
+    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
-   "fr": "Cet identifiant existe déjà",
+   "fr": "Cet identifiant est déjà pris par une entité créée en ligne : renommez-la, ou remplacez celle-ci.",
    "where": [
-    "editors/level_editor/LevelEditorScene.cpp"
+    "server/src/enemyRevisions.ts"
    ]
   },
   {
@@ -21525,6 +21570,12 @@
    ]
   },
   {
+   "fr": "choisi d'après le nom",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "CHOISI PAR L'HÔTE",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -21744,6 +21795,13 @@
    ]
   },
   {
+   "fr": "Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler",
+   "where": [
+    "editors/level_editor/LevelEditorObjectMenu.cpp",
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
    "fr": "Choisissez la couleur à remplacer.",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -21948,6 +22006,12 @@
     "game/gameplay/HudTeam.cpp",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Choix annulé",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
@@ -22995,12 +23059,6 @@
    ]
   },
   {
-   "fr": "Clic : choisir la cible · Échap : annuler",
-   "where": [
-    "editors/level_editor/LevelEditorMenus.cpp"
-   ]
-  },
-  {
    "fr": "Clic : choisir · Glisser : déplacer · Suppr : effacer",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
@@ -23049,7 +23107,7 @@
    ]
   },
   {
-   "fr": "Clic : poser · Échap : arrêter de poser",
+   "fr": "Clic : poser · Échap ou bouton Sélection : arrêter de poser",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]
@@ -23175,6 +23233,12 @@
    ]
   },
   {
+   "fr": "Clic, ou sa ligne dans Structure : choisir la cible · Échap : annuler",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "Client HTTP",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -23275,12 +23339,6 @@
    ]
   },
   {
-   "fr": "Cliquez l'objet à lier · Échap pour annuler",
-   "where": [
-    "editors/level_editor/LevelEditorObjectMenu.cpp"
-   ]
-  },
-  {
    "fr": "Cliquez les ennemis de la nouvelle vague dans le niveau (Échap ou clic droit : fini)",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
@@ -23302,12 +23360,6 @@
    "fr": "Cliquez sur un ennemi (Échap ou clic droit : fini)",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
-   ]
-  },
-  {
-   "fr": "Cliquez sur un objet du niveau pour l'ajouter (Échap pour annuler)",
-   "where": [
-    "editors/level_editor/LevelEditorScene.cpp"
    ]
   },
   {
@@ -23661,7 +23713,8 @@
   {
    "fr": "Coffre en bois",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -23673,7 +23726,8 @@
   {
    "fr": "Coffre en cristal",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -23685,7 +23739,8 @@
   {
    "fr": "Coffre en fer",
    "where": [
-    "data/outremonde/objets.json"
+    "data/outremonde/objets.json",
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -29314,7 +29369,8 @@
   {
    "fr": "créature",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -29332,7 +29388,8 @@
   {
    "fr": "créatures",
    "where": [
-    "game/achievements/AchievementSuggestions.cpp"
+    "game/achievements/AchievementSuggestions.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -30672,6 +30729,12 @@
    ]
   },
   {
+   "fr": "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal !",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Dans la corbeille",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
@@ -30864,6 +30927,7 @@
     "game/gameplay/Damage.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/player/Player.cpp",
+    "game/tutorial/Tutorial.cpp",
     "ui/screens/ReplayScene.cpp"
    ]
   },
@@ -31061,6 +31125,12 @@
    "fr": "de jeu sur {0} jours",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "De l'autre côté du portail, il n'y a pas de ligne d'arrivée.",
+   "where": [
+    "data/outremonde/film_seuil.json"
    ]
   },
   {
@@ -32066,6 +32136,12 @@
    "fr": "dernières tentatives",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Derrière le portail, les règles changent : des vies, un sac, des coffres, et aucune ligne d'arrivée. Je te propose de les essayer d'abord, en quatre minutes environ. Rien n'y touche à ta partie, et tu pourras le refaire depuis la pause.",
+   "where": [
+    "ui/screens/TutorialScenes.cpp"
    ]
   },
   {
@@ -34418,6 +34494,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorMenus.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
+    "editors/level_editor/LevelEditorScene.cpp",
     "editors/level_editor/LevelEditorViewport.cpp",
     "ui/screens/AdminEnemies.cpp",
     "ui/studio/Studio.cpp",
@@ -35205,6 +35282,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
@@ -35346,6 +35424,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
@@ -37542,7 +37621,7 @@
    ]
   },
   {
-   "fr": "Elle attend dans un sanctuaire de ce monde.",
+   "fr": "Elle attend quelque part dans ce monde.",
    "where": [
     "ui/screens/OutremondePouvoirs.cpp"
    ]
@@ -40769,6 +40848,12 @@
    ]
   },
   {
+   "fr": "Entrée sur un élément de la bibliothèque : le poser au centre de la vue · F10 : menus",
+   "where": [
+    "editors/level_editor/LevelEditorMenus.cpp"
+   ]
+  },
+  {
    "fr": "entrée trop volumineuse",
    "where": [
     "server/src/backupFormat.ts"
@@ -41836,6 +41921,12 @@
    "fr": "Et Nova reprit la route des étoiles...",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Et tout au fond, quelque chose garde les racines.",
+   "where": [
+    "data/outremonde/film_seuil.json"
    ]
   },
   {
@@ -44176,6 +44267,12 @@
    ]
   },
   {
+   "fr": "Film de l'Outremonde",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
    "fr": "Films",
    "where": [
     "ui/screens/AdminNav.cpp",
@@ -46232,6 +46329,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
@@ -46457,7 +46555,14 @@
    "fr": "Gardien",
    "where": [
     "game/outremonde/Compagnons.cpp",
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "gardien",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -46638,6 +46743,12 @@
    ]
   },
   {
+   "fr": "gardiens",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Gardiens : pièges, cages, puits et murs animés (ils poussent, s'ouvrent, fondent).",
    "where": [
     "data/news/changelog.json"
@@ -46802,6 +46913,12 @@
    "where": [
     "data/enemies/echo_pyrogyre.json",
     "data/enemies/pyrogyre.json"
+   ]
+  },
+  {
+   "fr": "Geste annulé",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
@@ -47962,7 +48079,7 @@
    ]
   },
   {
-   "fr": "Glisser : tracer sa taille · Échap : arrêter de poser",
+   "fr": "Glisser : tracer sa taille · Échap ou bouton Sélection : arrêter de poser",
    "where": [
     "editors/level_editor/LevelEditorMenus.cpp"
    ]
@@ -49595,12 +49712,6 @@
    ]
   },
   {
-   "fr": "généré depuis le nom",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
    "fr": "Géorgie",
    "where": [
     "data/online/countries.json",
@@ -50809,6 +50920,12 @@
    "fr": "ici",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ici, chaque créature prévient : son cœur gonfle et blanchit juste avant l'attaque. Bouge à ce moment-là ! Les pousses de la Marcotte jaillissent sous tes pieds : écarte-toi, puis frappe.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -55308,6 +55425,12 @@
    ]
   },
   {
+   "fr": "L'Antichambre",
+   "where": [
+    "data/outremonde/antichambre.json"
+   ]
+  },
+  {
    "fr": "L'antre de Heartbreaker, une cage thoracique contre le cœur du titan, assez grande pour huit joueurs : quatre plaques à briser ensemble, des battements en rythme, des côtes à écarter des deux côtés à la fois.",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
@@ -56861,17 +56984,19 @@
   {
    "fr": "L'OUTREMONDE",
    "where": [
+    "data/outremonde/film_seuil.json",
     "ui/screens/PlanetMapScene.cpp"
    ]
   },
   {
    "fr": "L'Outremonde",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "game/content/AssetCatalog.cpp"
    ]
   },
   {
-   "fr": "L'Outremonde : chaque salle visitée compte. La carte (pause) garde tout ce que tu as vu ; rien de ce que tu trouves ne se perd.",
+   "fr": "L'Outremonde : chaque salle visitée compte, et la carte (pause) garde tout ce que tu as vu. Les balises gardent ton chemin.",
    "where": [
     "data/outremonde/outremonde.json"
    ]
@@ -56898,6 +57023,12 @@
    "fr": "L'Outremonde : les Racines suspendues ont leur propre bestiaire — huit créatures inédites (Radicelle, Bogue, Souchard, Marcotte, Akène, Samarelle, Phyllie, Lumignon), chacune avec son attaque et ses animations, et quatre tirs inédits",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde s'ouvre",
+   "where": [
+    "ui/screens/TutorialScenes.cpp"
    ]
   },
   {
@@ -59391,6 +59522,12 @@
    "fr": "la porte B{0}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "La porte s'ouvre.",
+   "where": [
+    "data/outremonde/antichambre.json"
    ]
   },
   {
@@ -62112,6 +62249,12 @@
    ]
   },
   {
+   "fr": "Le Dash, prêté pour cet essai : fonce, même en l'air, et brise les murs de cristal.",
+   "where": [
+    "data/outremonde/antichambre.json"
+   ]
+  },
+  {
    "fr": "Le dernier gardien des Anciens n'a jamais quitté son trône de glace.",
    "where": [
     "data/levels/glacior_03.json"
@@ -62164,6 +62307,12 @@
    "fr": "Le diaphragme est à nous ! Estomac en haut, nid des parasites en bas.",
    "where": [
     "data/raids/asterion/abdomen/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Le didacticiel d'entrée de l'Outremonde : six salles pour essayer ses règles avec Bip. Rien de ce qui s'y passe ne touche à la vraie partie.",
+   "where": [
+    "data/outremonde/antichambre.json"
    ]
   },
   {
@@ -63610,7 +63759,7 @@
    ]
   },
   {
-   "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible. Rien de ce qui est trouvé ne se perd.",
+   "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible.",
    "where": [
     "data/outremonde/outremonde.json"
    ]
@@ -69154,9 +69303,21 @@
    ]
   },
   {
+   "fr": "Les éclats et Lumen",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Les éclats s'arrêtèrent en plein vol. La poussière, la lumière : tout se figea.",
    "where": [
     "data/raids/asterion_balancier.json"
+   ]
+  },
+  {
+   "fr": "Les éclats sont ta monnaie, et 100 ramassés donnent une vie. Il te manque un cœur : remplis ta bourse, puis achète une Fiole de soin à Lumen, au bout de la salle. Ton achat ouvrira la porte.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -71074,6 +71235,12 @@
    "fr": "Manette : même bouton que « {0} » ({1})",
    "where": [
     "editors/level_editor/LevelEditorPowerKeys.cpp"
+   ]
+  },
+  {
+   "fr": "Manette : stick gauche ou croix : d'un bouton à l'autre · A : choisir · B : annuler, puis menu Fichier · Y : menu de l'élément · stick droit : déplacer la vue · gâchettes : zoom",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -74043,12 +74210,6 @@
    ]
   },
   {
-   "fr": "Mon niveau",
-   "where": [
-    "editors/level_editor/LevelEditorDialogs.cpp"
-   ]
-  },
-  {
    "fr": "Mon niveau choisi comme défi du jour",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -76142,6 +76303,12 @@
    ]
   },
   {
+   "fr": "Ni chrono, ni ligne d'arrivée : un seul monde, fait de salles. Va où tu veux, reviens quand tu veux ; la carte de la pause se dessine à mesure. Ici, c'est un essai : ta vraie partie ne bouge pas.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "ni dégât",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -76261,6 +76428,7 @@
   {
    "fr": "niveau",
    "where": [
+    "editors/level_editor/LevelEditorScene.cpp",
     "game/achievements/AchievementSuggestions.cpp",
     "game/ghost/GhostStore.cpp",
     "server/site/editor.js",
@@ -79451,6 +79619,7 @@
   {
    "fr": "Objet rapide",
    "where": [
+    "game/tutorial/Tutorial.cpp",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -81015,7 +81184,19 @@
    ]
   },
   {
+   "fr": "Outremonde : carte de la pause — les salles connues seulement par une Carte de région sont plus sombres, avec leur ligne dans la légende, jusqu'à ce que Nova y entre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : chaque créature annonce son attaque — son cœur de sève gonfle et blanchit juste avant le coup",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : coffre fermé — si la clé est dans le sac tombé, il le dit et nomme la région où le sac attend.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81034,6 +81215,12 @@
   },
   {
    "fr": "Outremonde : devant un coffre fermé, le jeu dit quelle clé il faut et où la trouver (bronze : au sol dans d'autres salles ; argent : dans les coffres en bois ; cristal : dans les coffres en fer)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : l'Antichambre, un didacticiel d'entrée — proposé une fois au portail, en quatre minutes environ : salles et carte, éclats et étal de Lumen, coffre et clé, sac, balises et vies, créatures, pouvoirs. Il peut être passé, se refait depuis la pause et ne touche jamais à la vraie partie.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81105,7 +81292,7 @@
    ]
   },
   {
-   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon (10 niveaux) — plus souvent, plus loin, plus fort",
+   "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon — il agit plus souvent, plus loin ou plus fort selon son rôle ; les éclats du monde d'aujourd'hui mènent jusqu'au niveau 7 sur 10, et Ondine, qui porte, n'a pas de niveau",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81118,6 +81305,18 @@
   },
   {
    "fr": "Outremonde : Nova change de forme — battre L'Aïeule-Racine donne Mini, plus de deux fois plus petite : elle se glisse dans les fissures et les tuyaux d'une case et marche sur les fils, mais saute moins haut et perd deux cœurs par coup. Une forme garde les pouvoirs de Nova",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : plus de barre de progression vers un portail — ce monde n'a pas de ligne d'arrivée ; le panneau du Seuil est corrigé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : Poche de sac — 75 éclats au lieu de 500 ; les 48 cases sont à la portée du monde tel qu'il est.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81141,7 +81340,19 @@
    ]
   },
   {
+   "fr": "Outremonde : un bestiaire dans la pause — chaque créature rencontrée y a son dessin animé, son nom et sa fiche ; les autres, gardiens compris, n'y montrent que leur ombre",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : un cœur de cristal trouvé quand Nova en a déjà dix devient une vie",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un mini film, « L'OUTREMONDE » — joué à la fin de l'Antichambre, puis gardé dans Collection > Films.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81162,6 +81373,12 @@
    "fr": "Outremonde : une nouvelle gardienne au fond des Racines, L'Aïeule-Racine — trois phases, sept attaques, jamais un giga-boss",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : à la fin du didacticiel d'entrée, devant le Seuil",
+   "where": [
+    "ui/screens/FilmCatalog.cpp"
    ]
   },
   {
@@ -81451,7 +81668,8 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/level_editor/LevelEditorFiles.cpp",
-    "game/outremonde/ObjetsMonde.h"
+    "game/outremonde/ObjetsMonde.h",
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -81532,6 +81750,12 @@
    "fr": "Ouvrir la modération",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ouvrir la pause",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -83758,9 +83982,16 @@
    ]
   },
   {
+   "fr": "Pas encore rencontré.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Pas encore rencontrée.",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -83808,7 +84039,8 @@
   {
    "fr": "Pas encore vaincu.",
    "where": [
-    "ui/screens/CollectionScene.cpp"
+    "ui/screens/CollectionScene.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -88609,7 +88841,8 @@
     "server/site/communaute.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/BossStatsScene.cpp",
-    "ui/screens/MountGuideScene.cpp"
+    "ui/screens/MountGuideScene.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -89307,6 +89540,12 @@
    "fr": "Posé : dégâts reçus {0}",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Posé au centre de la vue : sa place et sa taille se règlent dans ENTITÉ.",
+   "where": [
+    "editors/level_editor/LevelEditorViewport.cpp"
    ]
   },
   {
@@ -95727,9 +95966,21 @@
    ]
   },
   {
+   "fr": "Refaire le didacticiel",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Refaire un record",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Refaisable depuis la pause",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -96205,6 +96456,12 @@
    "fr": "Regard traqueur",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Regarde son cœur",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -97623,6 +97880,12 @@
    ]
   },
   {
+   "fr": "Repart du début",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Repartir d'une lanterne",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -98262,6 +98525,12 @@
    "fr": "Reprendre le diaphragme : vaincre sa garde",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
+   ]
+  },
+  {
+   "fr": "Reprendre ma partie",
+   "where": [
+    "ui/screens/TutorialScenes.cpp"
    ]
   },
   {
@@ -103622,6 +103891,12 @@
    ]
   },
   {
+   "fr": "Sans nom, le niveau s'appelle « Nouveau niveau » ; le nom se change ensuite dans Niveau › Paramètres du niveau.",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Sans points de passage",
    "where": [
     "ui/screens/ChallengesScene.cpp"
@@ -103667,6 +103942,12 @@
    "fr": "sans saut",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Sans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue, marqué d'une croix ; X, Y, Largeur et Hauteur se règlent dans ENTITÉ",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
    ]
   },
   {
@@ -111162,7 +111443,7 @@
    ]
   },
   {
-   "fr": "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.\n\n{0} : liste des raccourcis.",
+   "fr": "Sélectionnez un objet dans la vue, ou choisissez un élément dans la bibliothèque puis cliquez (ou tracez un rectangle) pour le placer.\n\nSans souris : Entrée (A à la manette) sur un élément de la bibliothèque le pose au centre de la vue.\n\n{0} : liste des raccourcis.",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
    ]
@@ -111245,6 +111526,18 @@
    "fr": "Ta monture s'enfuit !",
    "where": [
     "game/player/PlayerMount.cpp"
+   ]
+  },
+  {
+   "fr": "Ta partie est gardée : tu la reprendras à ta balise portable",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ta partie est gardée : tu la reprendras à ta dernière balise",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -113699,6 +113992,7 @@
     "data/levels/sylvanox_02.json",
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
+    "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
@@ -115306,6 +115600,7 @@
   {
    "fr": "Ton sac",
    "where": [
+    "game/tutorial/Tutorial.cpp",
     "ui/screens/PauseScene.cpp"
    ]
   },
@@ -118766,6 +119061,18 @@
    ]
   },
   {
+   "fr": "Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, prends-la et reviens ouvrir. Dans l'Outremonde, la clé est toujours ailleurs.",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Un coffre, une clé",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Un col de glace vive entre deux pics : pentes glissantes, ponts qui cèdent, couloir des vents. Un drake grimpeur escalade les parois ; Givrelle, la dragonne de glace, attend au sommet.",
    "where": [
     "data/levels/drakonys_02.json"
@@ -119762,6 +120069,12 @@
    ]
   },
   {
+   "fr": "Un pouvoir à la fois",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Un projet est un niveau que plusieurs joueurs construisent ensemble. Chacun a un rôle : les lecteurs le consultent, les testeurs y jouent, les éditeurs le modifient, les administrateurs gèrent les membres et les invitations. Le serveur vérifie chaque rôle ; chaque envoi crée une nouvelle révision, et une copie faite d'après une révision ancienne n'écrase jamais la plus récente.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -119936,6 +120249,18 @@
    "fr": "Un seul exemple à la fois : cliquez ici, ou sélectionnez cette attaque, pour voir le sien.",
    "where": [
     "ui/widgets/BossSheetWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "Un seul grand monde",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Un seul monde, des salles à perte de vue. Va où tu veux, reviens quand tu veux.",
+   "where": [
+    "data/outremonde/film_seuil.json"
    ]
   },
   {
@@ -121312,6 +121637,12 @@
    ]
   },
   {
+   "fr": "Une sauvegarde automatique existe pour ce niveau : Fichier › Restaurer la sauvegarde automatique.",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Une sauvegarde complète du serveur est faite juste avant. Chaque migration est inscrite au Journal et les deux joueurs reçoivent une notification.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -122034,6 +122365,12 @@
    "fr": "va chercher {0}",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Va partout. Rien ne presse.",
+   "where": [
+    "data/outremonde/film_seuil.json"
    ]
   },
   {
@@ -122935,7 +123272,8 @@
    "where": [
     "game/online/RaidRecap.cpp",
     "ui/online/ContribBoard.cpp",
-    "ui/online/ContribTable.cpp"
+    "ui/online/ContribTable.cpp",
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -125020,6 +125358,12 @@
    ]
   },
   {
+   "fr": "Voir la carte",
+   "where": [
+    "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
    "fr": "Voir la Collection",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -127049,6 +127393,12 @@
    "fr": "Vue du niveau : flèches pour déplacer, Suppr pour supprimer, + et - pour zoomer",
    "where": [
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Vue sur une carte",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -129259,6 +129609,18 @@
    "fr": "{0} : scène « {1} » absente de {2}",
    "where": [
     "game/content/BossStories.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : ta clé ({1}) est dans ton sac tombé — {2}. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : ta clé ({1}) est dans ton sac tombé. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -137351,6 +137713,12 @@
    ]
   },
   {
+   "fr": "Échap pendant un glisser (ou Ctrl+Z) : abandonner le geste · Ctrl+Maj+Z : rétablir · Retour arrière : supprimer",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Échappement",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -138866,7 +139234,25 @@
    ]
   },
   {
+   "fr": "Éditeur de niveaux : Entrée ou A sur un élément de la bibliothèque le pose au centre de la vue ; Espace reste réservé au déplacement de la vue.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : Entrée sur « Nouveau niveau » ouvre la fenêtre de création ; elle se valide avec Entrée, même sans nom, et dit pourquoi un identifiant est refusé. Un niveau sans nom ne remplace plus un niveau déjà enregistré.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de niveaux : jusqu'à 8 niveaux ouverts en onglets, chacun avec son historique ; un explorateur (Mes niveaux et vos dossiers, Campagne par planète, Importés, Récents, Corbeille) avec vignettes, fiche du niveau et menu au clic droit ; F2 renomme. Un onglet modifié n'est jamais fermé sans « Enregistrer / Ne pas enregistrer / Annuler ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : la recherche de la bibliothèque lit toutes les catégories ; Ctrl+V colle sous la souris quand elle est sur la vue.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -138878,7 +139264,43 @@
    ]
   },
   {
+   "fr": "Éditeur de niveaux : le nom de l'onglet s'affiche en entier ; B annule un renommage dans l'explorateur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : pendant « Placez Nova » ou le choix d'une cible, Ctrl+S, F1 et les autres raccourcis restent actifs ; un clic droit dans le vide ouvre le menu de l'endroit, plus celui d'un objet sélectionné ailleurs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : un bouton « Enregistrer » dans la barre du haut, actif dès qu'il y a une modification.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de niveaux : un champ de texte en cours de saisie qui disparaissait (un autre objet sélectionné, un panneau fermé) gardait le clavier, et plus aucun bouton ni raccourci ne répondait. Sa saisie s'arrête maintenant avec lui.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : un clic sur un objet le sélectionne sans le déplacer ; un clic dans le panneau « Entité » ne prépare plus la pose d'un objet de la bibliothèque.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : à la manette, A ou B termine une saisie de texte, le stick droit déplace la vue et les gâchettes zooment.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : Échap ou Ctrl+Z pendant un glisser abandonne le geste, Échap aussi un tracé ou une sélection de zone en cours ; le premier clic après une saisie n'est plus perdu.",
    "where": [
     "data/news/changelog.json"
    ]

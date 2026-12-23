@@ -8,6 +8,7 @@
 #include <cmath>
 #include <format>
 
+#include "engine/core/I18n.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Perf.h"
@@ -34,7 +35,7 @@ std::unique_ptr<Scene> makeLevelEditorHelp(GameServices& g, const std::string& l
 LevelEditorScene::LevelEditorScene(GameServices& g, std::string levelId) : g_(g), requestedId_(std::move(levelId)) {
     props_.onPickObject = [this](const std::string& key) {
         pickTarget_ = key;
-        flash("Cliquez sur un objet du niveau pour l'ajouter (Échap pour annuler)");
+        flash("Choisissez l'objet à lier : un clic dans la vue, ou sa ligne dans Structure · Échap : annuler");
     };
 }
 
@@ -76,7 +77,7 @@ void LevelEditorScene::onEnter() {
         }
     } else {
         // No level: an empty one (written only once saved) and the explorer's filter, to find one or start.
-        loadDocument(LevelData::makeEmpty("nouveau_niveau", "Nouveau niveau", "sylvanox"), false);
+        newUntitled();
         focusExplorer();
     }
     loadFavorites();
@@ -287,14 +288,28 @@ bool LevelEditorScene::openLevel(const std::string& id) {
     return true;
 }
 
-void LevelEditorScene::newLevel(const std::string& id, const std::string& name) {
-    std::string sid = FileUtil::slugify(id.empty() ? name : id);
-    if (g_.content.levelIdExists(sid)) {
-        flash("Cet identifiant existe déjà", true);
-        return;
+bool LevelEditorScene::newLevel(const std::string& id, const std::string& givenName) {
+    // No name and no id: « Nouveau niveau » (numbered when taken). An id made from the name is made free (« _2 »…);
+    // one typed by the player and already taken is said in the dialog, which stays open with what was typed.
+    std::string name = givenName, sid;
+    newError_.clear();
+    if (id.empty() && name.empty()) {
+        int n = 1;
+        sid = freeLevelId("nouveau_niveau", &n);
+        name = i18n::tr("Nouveau niveau") + (n > 1 ? " " + std::to_string(n) : std::string());  // « New level » in English
+    } else if (id.empty()) {
+        sid = FileUtil::slugify(name);
+        sid = freeLevelId(sid.empty() ? std::string("niveau") : sid);
+    } else {
+        sid = FileUtil::slugify(id);
+        if (sid.empty() || g_.content.levelIdExists(sid) || docOf(sid) >= 0) {
+            newError_ = "Cet identifiant est déjà pris : changez-le, ou laissez-le vide pour qu'il soit choisi.";
+            g_.uiSound("ui_error");
+            return false;
+        }
     }
     // In the tab shown when it holds no change, else in a new one (8 at most).
-    if (!takeSlot(false)) return;
+    if (!takeSlot(false)) return false;
     if (mounted_) g_.app.resources().popMount();
     mounted_ = false;
     assetRoot_.clear();
@@ -314,6 +329,7 @@ void LevelEditorScene::newLevel(const std::string& id, const std::string& name) 
         revealedFile_ = "mine:" + sid;
     }
     rebuildPreview();
+    return true;
 }
 
 void LevelEditorScene::loadDocument(const LevelData& level, bool builtinSource) {
@@ -676,11 +692,19 @@ void LevelEditorScene::addCopies(std::vector<LevelObject> objs, Vec2 delta) {
 }
 
 void LevelEditorScene::duplicateSelection() {
-    copySelection();
-    if (clipboard_.empty()) return;
-    Rect b = clipboard_.front().rect;
-    for (const auto& o : clipboard_) b = b.united(o.rect);
-    paste(b.pos() + Vec2{32, 0});
+    // The copies beside the originals (what was copied with Ctrl+C stays in the clipboard): one width further when that
+    // is still in sight — Ctrl+D again and again lays a row —, else 32 px aside.
+    std::vector<LevelObject> objs;
+    for (const auto& o : level_.objects)
+        if (selection_.count(o.id) && layerEditable(o.layer)) objs.push_back(o);
+    if (objs.empty() || readOnly_) return;
+    Rect b = objs.front().rect;
+    for (const auto& o : objs) b = b.united(o.rect);
+    const float grid = snapOn_ ? (gridIndex_ == 0 ? 8.0f : gridIndex_ == 1 ? 16.0f : 32.0f) : 1.0f;
+    const float width = std::ceil(b.w / grid) * grid;
+    const bool inSight = viewport_.w > 0.0f && b.right() + width <= cam_.view(viewport_).visibleWorld().right();
+    addCopies(std::move(objs), {inSight ? std::max(grid, width) : 32.0f, 0.0f});
+    if (!selection_.empty()) markChanged("Dupliquer");
 }
 
 void LevelEditorScene::rotateSelection(float degrees) {
@@ -856,6 +880,7 @@ void LevelEditorScene::update(float dt) {
 void LevelEditorScene::render(float alpha) {
     UIContext& ui = g_.ui;
     ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+    ui.padLeavesText();  // A or B of a gamepad ends a text field here (UIContext::begin, the next frame)
     Renderer& r = ui.r();
     float W = ui.screenW(), H = ui.screenH();
     r.fillRect({0, 0, W, H}, {8, 10, 20, 255});
