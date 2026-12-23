@@ -1014,14 +1014,19 @@ def a_blanc(release):
 def reserver(release):
     """The rooms of a release kept plain, whatever the catalogue offers: the chests and the keys of a release are drawn among
     its plain rooms only (outremonde_om_objets.tirer), and a catalogue rich enough would leave none. From four rooms on, one
-    in five and never fewer than two (a chest and the key that opens it), spread along the way in, among the dead ends when
-    there are two; never a balise (a halte) nor a group of cells (kept for the types that ask for one). Only this release's rooms count: a later one changes nothing."""
+    in five and never fewer than two (a chest and the key that opens it), spread along the way in. The crossroads first
+    (three passages or more: the types find little place there, and many ask for a wall without a door), then the dead
+    ends when there are two; never a balise (a halte) nor a group of cells (kept for the types that ask for one). Only
+    this release's rooms count: a later one changes nothing."""
     neuves = sorted((r for r in rooms if age[r] == release), key=lambda r: (depth[r], r))
     libres = [r for r in neuves if r not in balises and r not in hidden and rooms[r].cases == (1, 1)]
-    bouts = [r for r in libres if not children.get(r)]  # a chest is found at the end of a way; a room others hang on is the types'
-    libres = bouts if len(bouts) >= 2 else libres
     n = 0 if len(neuves) < 4 else min(len(libres), max(2, len(neuves) // 5))
-    return [libres[(2 * i + 1) * len(libres) // (2 * n)] for i in range(n)]
+    etales = lambda rs, k: [rs[(2 * i + 1) * len(rs) // (2 * k)] for i in range(k)]
+    carrefours = [r for r in libres if len(way.get(r, ())) >= 3]
+    prises = etales(carrefours, min(n, len(carrefours)))
+    bouts = [r for r in libres if not children.get(r) and r not in prises]  # a chest is found at the end of a way
+    reste = bouts if len(bouts) >= 2 else [r for r in libres if r not in prises]
+    return prises + etales(reste, min(n - len(prises), len(reste)))
 
 
 # Release by release: the draws of one never depend on the next.

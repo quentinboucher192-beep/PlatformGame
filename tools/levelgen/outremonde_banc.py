@@ -79,6 +79,8 @@ dt = time.time() - t
 print(r.stdout[-1500:], r.stderr[-3000:])
 out = os.path.join(D, "data/outremonde/outremonde.json")
 if r.returncode == 0 and os.path.exists(out):
+    # L'index du monde d'essai, tiré de son fichier (étape 4) : celui du dépôt, copié plus haut, parle du monde livré.
+    subprocess.run([sys.executable, os.path.join(D, "tools/levelgen/outremonde_monde.py")], check=True, capture_output=True)
     m = json.load(open(out))
     print(json.dumps({"salles": len(m["metadata"]["outremonde"]["rooms"]), "objets": len(m["objects"]), "evenements": len(m["events"]),
                       "octets": os.path.getsize(out), "generateur_s": round(dt, 1), "grille": "%dx%d" % (len(g[0]), len(g)),

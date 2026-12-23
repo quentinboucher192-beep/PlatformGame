@@ -29,6 +29,7 @@
 #include "tests/TestFramework.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/PauseMap.h"
 
 using namespace cosmic;
 using outremonde::Layout;
@@ -530,7 +531,7 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
     CHECK(seuil != nullptr);
     if (!seuil) return;
     const Vec2 origin = seuil->rect.pos();
-    int witnesses = 0;
+    int witnesses = 0, exact = 0;
     std::error_code ec;
     for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path(COSMIC_SOURCE_DIR) / "tests" / "data", ec)) {
         const std::string name = entry.path().filename().string();
@@ -539,6 +540,11 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         CHECK(file.has_value());
         if (!file) continue;
         ++witnesses;
+        // A witness made afterwards from the history (« histoire »: 2.191, 2.192) says what a save of that version names.
+        // Later versions moved a guardian and changed the creatures, which no save holds: where things stood exactly is
+        // asked of the witnesses made on the day (the world before it grows), not of those.
+        const bool history = file->contains("histoire");
+        exact += !history;
         const Json then = jfield(*file, "monde");
         const Json roomsThen = jfield(then, "salles"), namesThen = jfield(then, "noms");
         int faults = 0;
@@ -570,19 +576,20 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
             }
             const int at = lay.roomAt(o->rect.center());
             if (at < 0 || lay.rooms[static_cast<size_t>(at)].id != jstr(was, "salle")) fault("passé dans une autre salle : " + id);
-            if (!same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
+            if (!history && !same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
             shards += type == "shard";
             if (type == "heart_container") hearts += std::max(1, o->prop<int>("hearts", 1));
         }
         // The file, as the game reads it: every room counted, everything taken gone and counted, Nova back at her balise.
-        const Save s = Save::fromJson(jfield(*file, "save"));
+        Save s = Save::fromJson(jfield(*file, "save"));
+        s.poser(outremonde::origineOf(level));  // as GameScene::outremondePrepare: the places kept, into this file's frame
         CHECK(!s.newer);
         CHECK(s.visitedOf(lay) == static_cast<int>(roomsThen.size()));
         LevelData visit = level;
         const outremonde::Start st = outremonde::apply(visit, s);
         // The creatures of the rooms released: each still there, the same, where it stood.
-        const Json creaturesThen = jfield(then, "creatures");
-        CHECK(creaturesThen.size() > 0);
+        const Json creaturesThen = history ? Json::array() : jfield(then, "creatures");
+        CHECK((history || creaturesThen.size() > 0));
         for (const Json& c : creaturesThen) {
             const Rect was{c[1].get<float>(), c[2].get<float>(), c[3].get<float>(), c[4].get<float>()};
             bool found = false;
@@ -594,15 +601,15 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         CHECK(st.hearts == hearts);
         for (const std::string& id : s.taken)
             if (const LevelObject* o = visit.findObject(id); o && !outremonde::resteVisible(*o) && o->type != "enemy") fault("pris, et pourtant là : " + id);
-        for (const LevelObject& o : level.objects)
-            if (o.type == "power_unlock") CHECK(std::find(visit.startPowers.begin(), visit.startPowers.end(), o.propStr("power")) != visit.startPowers.end());
+        for (const LevelObject& o : level.objects)  // the tablets of that version (one added since is still to be read)
+            if (o.type == "power_unlock" && namesThen.contains(o.id)) CHECK(std::find(visit.startPowers.begin(), visit.startPowers.end(), o.propStr("power")) != visit.startPowers.end());
         const LevelObject* balise = level.findObject(s.balise);
         CHECK(balise != nullptr);
         CHECK(st.spawn.has_value());
         if (balise && st.spawn) CHECK(std::abs(st.spawn->x - balise->rect.center().x) < 0.5f && std::abs(st.spawn->y - balise->rect.bottom()) < 0.5f);
         // The portable balise and the bag dropped are pixels of the world: the same room as then, the same place from the Seuil
-        // (the world never shifts under them: it grows to the east and to the south only, until the file names them otherwise),
-        // room for Nova and a floor under her feet.
+        // (the world grows on any side: « origine » says where the file's corner sits, and Save::poser follows it), room for
+        // Nova and a floor under her feet.
         const outremonde::Etat etat = outremonde::Etat::fromJson(s.objets, st.shards);
         CHECK(etat.camp);
         CHECK(etat.chutes.size() == 1);
@@ -624,9 +631,44 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         };
         if (etat.camp) stands("camp", {etat.campX, etat.campY});
         if (!etat.chutes.empty()) stands("sac", {etat.chutes[0].x, etat.chutes[0].y});
+        // The map seen, laid in this world as GameScene does: every cell of then, at its place in the world, and no other.
+        const Vec2 corner = level.bounds.pos() + s.repere;
+        auto laid = [&](const Save& k) {
+            ExploredMap m;
+            m.reset(level.bounds);
+            if (!m.place(k.map, k.mapCols, k.mapRows, Vec2{static_cast<float>(k.mapX), static_cast<float>(k.mapY)}, corner)) fault("la carte vue ne tient pas dans ce monde");
+            return m;
+        };
+        const ExploredMap seen = laid(s);
+        const int dc = static_cast<int>(std::lround((static_cast<float>(s.mapX) - corner.x) / seen.cell)), dr = static_cast<int>(std::lround((static_cast<float>(s.mapY) - corner.y) / seen.cell));
+        int wrong = 0;
+        for (int row = 0; row < seen.rows; ++row)
+            for (int c = 0; c < seen.cols; ++c) {
+                const int oc = c - dc, orow = row - dr;
+                const bool then_ = oc >= 0 && orow >= 0 && oc < s.mapCols && orow < s.mapRows && s.map[static_cast<size_t>(orow * s.mapCols + oc)] != 0;
+                wrong += then_ != (seen.seen[static_cast<size_t>(row * seen.cols + c)] == 1);
+            }
+        CHECK(wrong == 0);
+        // Written again from this world and read back: the same places of the world, to the pixel and to the cell.
+        Save again = s;
+        again.mapCols = seen.cols;
+        again.mapRows = seen.rows;
+        again.map = seen.seenOnly();
+        again.mapX = static_cast<int>(std::lround(corner.x));
+        again.mapY = static_cast<int>(std::lround(corner.y));
+        const Json written = again.toJson();
+        const Json was = jfield(jfield(*file, "save"), "objets"), now = jfield(written, "objets");
+        CHECK(jfield(now, "camp") == jfield(was, "camp"));
+        CHECK(jfield(now, "chutes") == jfield(was, "chutes"));
+        Save back = Save::fromJson(written);
+        back.poser(outremonde::origineOf(level));
+        CHECK(laid(back).seen == seen.seen);
+        CHECK(back.visited == s.visited);
+        CHECK(back.taken == s.taken);
         CHECK(faults == 0);
     }
-    CHECK(witnesses >= 1);  // tests/data/outremonde_temoin_2.194.0.json
+    CHECK(witnesses >= 3);  // tests/data/outremonde_temoin_2.191.0.json, 2.192.0 (from the history), 2.194.0
+    CHECK(exact >= 1);      // 2.194.0: the world as it stood before it grew
 }
 
 TEST_CASE("outremonde: a visit starts from what was found — taken things gone, powers carried, the last balise") {
