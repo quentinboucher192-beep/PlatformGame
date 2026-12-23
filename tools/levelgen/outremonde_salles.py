@@ -3367,3 +3367,69 @@ def champion(K, R, v):
     zone = meute_fin(K, R, E, bete, [], cle, "le champion")
     K.sans(R, [zone], [cle])
     K.tiers(R, top_limit=R.F - 18)
+
+
+# ------------------------------------------------------------------------------- Les salles de Combat dans les Conduits
+# PRÉPARÉ, pas allumé. butin_piege et salle_piege nomment des créatures des Racines : ce qui suit joue la salle livrée, sans
+# la toucher, avec celles des Conduits. Une seule variante n'y tient plus : « Le taureau » (salle_piege 2). Aucune créature
+# des Conduits ne charge, et au sol toutes s'arrêtent au bord du vide (Enemy.cpp, moveTowards) sauf celles qui sautent :
+# sa version à elle est `salle_piege_rivetins`.
+# Pour ALLUMER : appeler combat_aux_conduits(K, R, type, v) à la place de la salle, dans cette région. Pour PROUVER :
+# OM_ALLUME="conduits" (essais seulement).
+COMBAT_CONDUITS = {"bogue": "fuitard", "radicelle": "rivetin", "souchard": "avaloir", "akene": "grenaillon", "marcotte": "cornevent"}
+
+
+def combat_aux_conduits(K, R, batir, nom, v):
+    """La salle `nom`, variante v, avec les créatures des Conduits. UN avaloir au plus : chaque aspiration s'ajoute aux
+    autres (BossHazards.cpp, addPull : une par créature, 92 px/s au plus près) ; à deux, Nova, qui court à 150, n'en sort plus."""
+    L, pose, avaloirs = K.L, K.L.enemy, []
+
+    def enemy(sorte, *a, **k):
+        sorte = COMBAT_CONDUITS.get(sorte, sorte)
+        if sorte == "avaloir":
+            sorte = "fuitard" if avaloirs else sorte
+            avaloirs.append(sorte)
+        return pose(sorte, *a, **k)
+    L.enemy = enemy
+    try:
+        if (nom, v) == ("salle_piege", 2):
+            if R.cases != (1, 1):
+                raise K.Impossible("pensée pour une case")
+            salle_piege_rivetins(K, R)
+            K.tiers(R, top_limit=R.F - 16)
+        else:
+            batir(K, R, v)
+    finally:
+        del L.enemy  # la pose d'origine, celle de la classe
+
+
+def salle_piege_rivetins(K, R):
+    """2, aux Conduits. Les rivetins : aucun levier, une fosse ouverte entre deux blocs. Un rivetin saute vers Nova sans
+    regarder où il retombe, et ne saute que deux tuiles : se montrer de l'autre côté du magma, et attendre."""
+    L, F = K.L, R.F
+    E = salle_piege_estrade(K, R, 9, 4, 10)
+    for x in (E.g0, E.d1 - 1):  # les parapets, d'une tuile de plus : un rivetin monte d'une tuile et demie
+        L.solid(x, E.D - 2, x + 1, E.D - 1, K.ROCK)
+    L.sign(E.x0 + 1, F, "Un rivetin saute droit vers toi, sans regarder où il retombe.")
+    # Pas à moins de trois tuiles de la fosse : en flânant, ils y tomberaient tout seuls.
+    E.sols = [c for c in E.sols if min(abs(c - E.p0), abs(c + 1 - E.p0), abs(c - E.p1), abs(c + 1 - E.p1)) >= 3]
+    troupe = salle_piege_meute(K, R, E, 5 if K.depth[R.id] > 7 else 4, ("rivetin",))
+    for e in troupe:
+        K.objet(e)["props"]["patrol"] = T
+    salle_piege_preuves(K, R, E, troupe)
+    # La même cage de preuve que « Le taureau » : le solveur ne sait pas appâter.
+    D = E.D
+    lampes = [L.light(x, D - 6, "#7cf0a8", 40, 0.1) for x in (E.p0 - 2, E.p1 + 2)]
+    xg = E.p0 - 3 if E.miroir else E.p1 + 2
+    cage = [(lampes[0], {"type": "door", "rect": [xg * T, (D - 4) * T, T, 4 * T], "props": {"open": False}}),
+            (lampes[1], {"type": "solid", "layer": "terrain", "rect": [min(xg, E.p0) * T, (D - 5) * T, (abs(xg - (E.p1 if E.miroir else E.p0)) + 1) * T, T],
+                         "props": {"material": K.ROCK}}),
+            (E.circuit, {"props": {"targets": "%s, %s" % (E.porte, lampes[0])}})]
+    en_face = (E.p1 + 0.5, E.p1 + 5) if E.miroir else (E.p0 - 5, E.p0 - 0.5)
+    K.preuve(R, "les rivetins sautent dans la fosse, puis le caveau", (E.p0 - 0.6 if E.miroir else E.p1 + 0.6, D), E.eclats[0],
+             mode="NO_DEATH", remplace=salle_piege_sur(K, troupe, *en_face) + cage)
+
+
+if "conduits" in ids(os.environ.get("OM_ALLUME")):  # essais seulement
+    for _nom in ("butin_piege", "salle_piege"):
+        TYPES[_nom] = TYPES[_nom]._replace(batir=lambda K, R, v, _f=TYPES[_nom].batir, _n=_nom: combat_aux_conduits(K, R, _f, _n, v))

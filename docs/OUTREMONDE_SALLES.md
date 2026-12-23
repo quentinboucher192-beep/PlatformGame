@@ -1290,6 +1290,13 @@ plateformes, la gravité, les petites planètes, les courants ni les marées : u
 45. Un `solid` sans collision se dessine arrondi à la tuile, dans la matière du sol : il se lit comme une marche. Pour
     marquer un endroit sans rien y poser, un `decor`.
 46. L'action `break` fait tomber une dalle **sur-le-champ** (`delay` ne vaut que sous le pas) : l'ordre doit se lire.
+47. **Aux Conduits** : une créature au sol s'arrête au bord du vide, sauf celle qui saute (`hop` : le rivetin). Aucune ne
+    charge : « Le taureau » (`salle_piege` 2) n'y marche pas (4 salles sur 14 sans preuve avec le fuitard, et son panneau
+    parle de la Bogue) ; sa version est `salle_piege_rivetins`. Les autres variantes de `butin_piege` et `salle_piege`
+    nomment en dur des créatures des Racines : `combat_aux_conduits` les joue avec celles des Conduits (éteint ;
+    `OM_ALLUME="conduits"` pour prouver).
+48. **Un avaloir au plus par salle** : les aspirations s'additionnent (92 px/s chacune au plus près) et Nova court à 150.
+    Une troupe tirée au hasard doit le compter.
 
 ### Ce que les énigmes ont appris
 
