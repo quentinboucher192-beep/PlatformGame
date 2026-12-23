@@ -358,14 +358,23 @@ void LevelEditorScene::focusExplorer() {
     explorer_.focusFilter(g_.app.input().lastDevice() != InputDevice::Gamepad);
 }
 
-std::string LevelEditorScene::freeLevelId(const std::string& base, int* number, int closingDoc) const {
-    std::string id = base;
-    int n = 1;
-    const auto open = [&](const std::string& s) {
-        const int d = docOf(s);
-        return d >= 0 && d != closingDoc;
+std::string LevelEditorScene::freeLevelId(const std::string& base, int* number, int closingDoc, bool skipAutosave) const {
+    // The file is slugify(id) + « .json », cut at 48 bytes: the number must survive that cut (a long name numbered after
+    // the cut lost its « _2 » and took the file of the first level), and the file itself must not exist.
+    const auto candidate = [&](int k) {
+        const std::string suffix = k > 1 ? "_" + std::to_string(k) : std::string();
+        std::string b = base.substr(0, 48 - std::min<size_t>(suffix.size(), 40));
+        while (!b.empty() && b.back() == '_') b.pop_back();
+        return b + suffix;
     };
-    while (g_.content.levelIdExists(id) || open(id)) id = base + "_" + std::to_string(++n);
+    const auto taken = [&](const std::string& s) {
+        const int d = docOf(s);
+        return FileUtil::slugify(s) != s || g_.content.levelIdExists(s) || (d >= 0 && d != closingDoc) ||
+               FileUtil::exists(Paths::userLevelsDir() / (s + ".json")) || (skipAutosave && FileUtil::exists(Paths::autosaveDir() / (s + ".json")));
+    };
+    int n = 1;
+    std::string id = candidate(n);
+    while (taken(id) && n < 100000) id = candidate(++n);
     if (number) *number = n;
     return id;
 }
@@ -706,8 +715,7 @@ std::string LevelEditorScene::duplicateLevelFile(const std::string& id) {
         return {};
     }
     const std::string base = FileUtil::slugify(id + "_copie");
-    std::string nid = base;
-    for (int n = 2; g_.content.levelIdExists(nid); ++n) nid = base + std::to_string(n);
+    const std::string nid = freeLevelId(base);
     const bool user = e->source == ContentSource::User;
     const std::string package = e->source == ContentSource::Package ? e->packageId : std::string{};
     const fs::path fromThumb = thumbOf(e->path);
@@ -787,9 +795,7 @@ void LevelEditorScene::restoreFromTrash(const std::string& file) {
     if (g_.content.levelIdExists(lvl->id)) {
         // A level took its id meanwhile: restored under a free one.
         const std::string base = FileUtil::slugify(lvl->id + "_restaure");
-        std::string nid = base;
-        for (int n = 2; g_.content.levelIdExists(nid); ++n) nid = base + std::to_string(n);
-        lvl->id = nid;
+        lvl->id = freeLevelId(base);
     }
     if (!g_.content.saveUserLevel(*lvl)) {
         flash("Échec de l'enregistrement", true);

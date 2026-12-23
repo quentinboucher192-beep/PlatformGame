@@ -24058,6 +24058,8 @@
     "Éditeur de niveaux : Échap ou Ctrl+Z pendant un glisser abandonne le geste, Échap aussi un tracé ou une sélection de zone en cours ; le premier clic après une saisie n'est plus perdu.": "Level editor: Esc or Ctrl+Z during a drag gives up the gesture, Esc also a shape being drawn or an area being selected; the first click after a text entry is no longer lost.",
     "Éditeur de niveaux : pendant « Placez Nova » ou le choix d'une cible, Ctrl+S, F1 et les autres raccourcis restent actifs ; un clic droit dans le vide ouvre le menu de l'endroit, plus celui d'un objet sélectionné ailleurs.": "Level editor: while placing Nova or choosing a target, Ctrl+S, F1 and the other shortcuts keep working; a right click on an empty spot opens the menu of that spot, no longer that of an object selected elsewhere.",
     "Éditeur de niveaux : le nom de l'onglet s'affiche en entier ; B annule un renommage dans l'explorateur.": "Level editor: the tab name is shown in full; B cancels a rename in the explorer.",
+    "Tes pouvoirs, un par un": "Your powers, one by one",
+    "Dans l'Outremonde, tu commences sans tes pouvoirs : des tablettes te les rendent un par un, pour de bon. Choisis ceux que tu portes : pause, onglet « Pouvoirs ». Voici le Dash, prêté pour cet essai : fonce dans le mur de cristal !": "In the Otherworld you start without your powers: tablets give them back one by one, for good. Choose the ones you carry: pause, “Powers” tab. Here is the Dash, on loan for this trial: rush into the crystal wall!",
     "Sac déjà au maximum": "Bag already at its largest"
   }
 }
