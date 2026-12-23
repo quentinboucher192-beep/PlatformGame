@@ -731,9 +731,13 @@ function match(method: string, path: string): { route: Route; params: Record<str
         pathMatched = true;
         if (r.method !== method && !(method === "HEAD" && r.method === "GET")) continue;
         const params: Record<string, string> = {};
-        r.keys.forEach((k, i) => {
-            params[k] = decodeURIComponent(m[i + 1] ?? "");
-        });
+        try {
+            r.keys.forEach((k, i) => {
+                params[k] = decodeURIComponent(m[i + 1] ?? "");
+            });
+        } catch {
+            continue; // a malformed escape (« % ») names nothing: not found, never a crash
+        }
         return { route: r, params };
     }
     return pathMatched ? "method" : null;

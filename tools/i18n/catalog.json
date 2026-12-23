@@ -20111,6 +20111,12 @@
    ]
   },
   {
+   "fr": "Cette région de l'Outremonde n'est pas encore ouverte.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Cette région de l'Outremonde n'existe pas.",
    "where": [
     "server/site/outremonde.js",
@@ -29852,8 +29858,13 @@
    "fr": "créatures",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
-    "server/site/outremonde.js",
     "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
+   "fr": "créatures au bestiaire",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -47420,7 +47431,6 @@
   {
    "fr": "gardiens",
    "where": [
-    "server/site/outremonde.js",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -47428,6 +47438,12 @@
    "fr": "Gardiens : pièges, cages, puits et murs animés (ils poussent, s'ouvrent, fondent).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "gardiens au bestiaire",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {

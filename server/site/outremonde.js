@@ -42,7 +42,7 @@ export async function wikiOutremonde(ui, rest, params) {
     const ctx = { ui, index, rooms, maps, params, region };
     const regional = section === "salles" || section === "tout" || section === "carte";
     const body =
-        regional && !region ? h("p", { class: "hint" }, rest[1] ? t("Cette région de l'Outremonde n'existe pas.") : t("Aucune région de l'Outremonde n'est encore ouverte."))
+        regional && !region ? h("p", { class: "hint" }, rest[1] ? (index.regions.some((g) => g.id === rest[1] && !g.open) ? t("Cette région de l'Outremonde n'est pas encore ouverte.") : t("Cette région de l'Outremonde n'existe pas.")) : t("Aucune région de l'Outremonde n'est encore ouverte."))
         : section === "carte" ? await pageMap(ctx)
         : section === "fiche" ? rest.length > 3 ? h("p", { class: "hint" }, t("Cette page du wiki de l'Outremonde n'existe pas.")) : await pageFiche(ctx, rest[1] ?? "", rest[2] ?? "")
         : section === "debloquer" ? (rest.length > 1 ? h("p", { class: "hint" }, t("Cette page du wiki de l'Outremonde n'existe pas.")) : pageUnlocks(ctx))
@@ -151,7 +151,7 @@ function pageOverview(ctx) {
     return [
         ui.wikiFigures([
             [index.world.rooms, t("salles")], [sum("hidden"), t("salles cachées")], [sum("chests"), t("coffres")], [sum("beacons"), t("balises")],
-            [index.creatures.filter((c) => !c.guardian).length, t("créatures")], [index.creatures.filter((c) => c.guardian).length, t("gardiens")],
+            [index.creatures.filter((c) => !c.guardian).length, t("créatures au bestiaire")], [index.creatures.filter((c) => c.guardian).length, t("gardiens au bestiaire")],
             [index.objects.length, t("objets")], [index.shops.length, t("boutiques")], [sum("shards"), t("éclats à ramasser")],
         ]),
         h("p", { class: "hint" }, t("Le champ de recherche du wiki cherche ici dans tout l'Outremonde : salles, créatures, objets, butins des coffres, boutiques, pouvoirs et formes. « Tout afficher » écrit une région entière dans la page : la recherche de ton navigateur (Ctrl+F) y trouve n'importe quel mot.")),
