@@ -103391,6 +103391,12 @@
    ]
   },
   {
+   "fr": "Sac déjà au maximum",
+   "where": [
+    "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
    "fr": "Saccade",
    "where": [
     "engine/core/Perf.cpp"

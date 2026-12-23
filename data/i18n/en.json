@@ -24057,6 +24057,7 @@
     "Éditeur de niveaux : la recherche de la bibliothèque lit toutes les catégories ; Ctrl+V colle sous la souris quand elle est sur la vue.": "Level editor: the library search reads every category; Ctrl+V pastes under the mouse when it is over the view.",
     "Éditeur de niveaux : Échap ou Ctrl+Z pendant un glisser abandonne le geste, Échap aussi un tracé ou une sélection de zone en cours ; le premier clic après une saisie n'est plus perdu.": "Level editor: Esc or Ctrl+Z during a drag gives up the gesture, Esc also a shape being drawn or an area being selected; the first click after a text entry is no longer lost.",
     "Éditeur de niveaux : pendant « Placez Nova » ou le choix d'une cible, Ctrl+S, F1 et les autres raccourcis restent actifs ; un clic droit dans le vide ouvre le menu de l'endroit, plus celui d'un objet sélectionné ailleurs.": "Level editor: while placing Nova or choosing a target, Ctrl+S, F1 and the other shortcuts keep working; a right click on an empty spot opens the menu of that spot, no longer that of an object selected elsewhere.",
-    "Éditeur de niveaux : le nom de l'onglet s'affiche en entier ; B annule un renommage dans l'explorateur.": "Level editor: the tab name is shown in full; B cancels a rename in the explorer."
+    "Éditeur de niveaux : le nom de l'onglet s'affiche en entier ; B annule un renommage dans l'explorateur.": "Level editor: the tab name is shown in full; B cancels a rename in the explorer.",
+    "Sac déjà au maximum": "Bag already at its largest"
   }
 }

@@ -15,14 +15,14 @@
     "signal": {"row": 8, "count": 8, "fps": 10.0, "loop": true},
     "arrow": {"row": 9, "count": 6, "fps": 9.0, "loop": true},
     "magnet": {"row": 10, "count": 8, "fps": 10.0, "loop": true},
-    "role_scout": {"row": 11, "count": 1, "start": 0, "fps": 1.0, "loop": true},
-    "role_healer": {"row": 11, "count": 1, "start": 1, "fps": 1.0, "loop": true},
-    "role_striker": {"row": 11, "count": 1, "start": 2, "fps": 1.0, "loop": true},
-    "role_guardian": {"row": 11, "count": 1, "start": 3, "fps": 1.0, "loop": true},
-    "role_carrier": {"row": 11, "count": 1, "start": 4, "fps": 1.0, "loop": true},
-    "role_seeker": {"row": 11, "count": 1, "start": 5, "fps": 1.0, "loop": true},
-    "role_heavy": {"row": 11, "count": 1, "start": 6, "fps": 1.0, "loop": true},
-    "role_lure": {"row": 11, "count": 1, "start": 7, "fps": 1.0, "loop": true},
-    "role_mimic": {"row": 11, "count": 1, "start": 8, "fps": 1.0, "loop": true}
+    "role_scout": {"row": 11, "count": 10, "fps": 5.0, "loop": true},
+    "role_healer": {"row": 12, "count": 10, "fps": 5.0, "loop": true},
+    "role_striker": {"row": 13, "count": 10, "fps": 5.0, "loop": true},
+    "role_guardian": {"row": 14, "count": 10, "fps": 5.0, "loop": true},
+    "role_carrier": {"row": 15, "count": 10, "fps": 5.0, "loop": true},
+    "role_seeker": {"row": 16, "count": 10, "fps": 5.0, "loop": true},
+    "role_heavy": {"row": 17, "count": 10, "fps": 5.0, "loop": true},
+    "role_lure": {"row": 18, "count": 10, "fps": 5.0, "loop": true},
+    "role_mimic": {"row": 19, "count": 10, "fps": 5.0, "loop": true}
   }
 }
