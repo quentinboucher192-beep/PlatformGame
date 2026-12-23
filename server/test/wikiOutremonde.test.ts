@@ -28,7 +28,13 @@ function gameRoomAt(x: number, y: number): string | null {
     return best?.id ?? null;
 }
 const roomOf = (o: any) => gameRoomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2);
-const inRoom = (type: string, id: string) => ofType(type).filter((o: any) => roomOf(o) === id);
+// The room of each object, worked out once (a grown world has hundreds of rooms and thousands of objects).
+const byRoom = new Map<string, any[]>();
+for (const o of world.objects) {
+    const key = `${o.type} ${roomOf(o)}`;
+    byRoom.get(key)?.push(o) ?? byRoom.set(key, [o]);
+}
+const inRoom = (type: string, id: string): any[] => byRoom.get(`${type} ${id}`) ?? [];
 
 async function catalogue() {
     const index = (await api("GET", "/api/v1/web/wiki/outremonde")).body.data;
@@ -42,12 +48,15 @@ async function catalogue() {
     return { index, rooms };
 }
 
+const pageText = Object.values(import.meta.glob("../site/outremonde.js", { query: "?raw", import: "default", eager: true }) as Record<string, string>)[0]!;
+
 describe("wiki de l'Outremonde", () => {
     it("describes the game's real version and answers 404 for a region that does not exist", async () => {
         const { index } = await catalogue();
         expect(index.game_version).toBe(/project\(CosmicPlatformer\s+VERSION\s+([0-9.]+)/.exec(cmake)![1]);
         expect(index.world.revision).toBe(world.metadata.revision);
-        for (const id of ["nope", "toString", "__proto__", "conduits"]) {
+        expect((await api("GET", "/api/v1/web/wiki/outremonde/regions/%")).status).toBe(404); // a malformed escape: not found, not a crash
+        for (const id of ["nope", "toString", "__proto__", "region_qui_n_existe_pas"]) {
             const res = await api("GET", `/api/v1/web/wiki/outremonde/regions/${id}`);
             expect(res.status, id).toBe(404);
             expect(res.body.error.code).toBe("WIKI_REGION_NOT_FOUND");
@@ -58,6 +67,12 @@ describe("wiki de l'Outremonde", () => {
         const { index, rooms } = await catalogue();
         expect(rooms.length).toBe(om.rooms.length);
         expect(index.world.rooms).toBe(om.rooms.length);
+        // Named from the Seuil, not from the file's corner (« origine » of the grand monde moves, the names do not).
+        const seuil = om.rooms.find((r: any) => r.kind === "seuil");
+        const under = rooms.find((r) => r.rect[0] === seuil.rect[0] && r.rect[1] === seuil.rect[1] + seuil.rect[3]);
+        expect([under.col, under.row]).toEqual([0, 1]);
+        expect(under.name.endsWith(" 0·1")).toBe(true);
+        expect(index.world.offset).toEqual(om.origine ?? [0, 0]);
         expect(rooms.map((r) => [r.id, r.rect, r.kind, r.region]).sort()).toEqual(om.rooms.map((r: any) => [r.id, r.rect, r.kind, r.region]).sort());
         expect(new Set(rooms.map((r) => r.name)).size).toBe(rooms.length);
         expect(new Set(rooms.map((r) => r.name_en)).size).toBe(rooms.length);
@@ -188,7 +203,10 @@ describe("wiki de l'Outremonde", () => {
         // « Where to find it » is computed: the chests and the rooms of an object are the world's.
         for (const o of index.objects) {
             expect(sum(o.chests, (c) => c.n), o.id).toBe(sum(ofType("om_coffre"), (c) => sum((c.props.butin ?? []).filter((l: any) => l[0] === o.id), (l) => l[1])));
-            expect(sum(o.rooms, (r) => r.n), o.id).toBe(sum(ofType("om_objet").filter((x: any) => x.props.objet === o.id), (x) => x.props.n ?? 1));
+            // A crystal heart is a receptacle lying in its room, a shard to pick up is a shard: their « where » counts them.
+            const more = o.id === "recep" ? sum(ofType("heart_container"), (x) => x.props?.hearts ?? 1) : o.id === "eclat" ? ofType("shard").length : 0;
+            expect(sum(o.rooms, (r) => r.n), o.id).toBe(more + sum(ofType("om_objet").filter((x: any) => x.props.objet === o.id), (x) => x.props.n ?? 1));
+            if (more) expect(o.rooms.length, o.id).toBeGreaterThan(0);
             expect(o.shops.map((s: any) => s.id), o.id).toEqual(objets.boutiques.filter((b: any) => b.articles.includes(o.id)).map((b: any) => b.id));
         }
     });
@@ -282,7 +300,7 @@ describe("wiki de l'Outremonde", () => {
         index.companions.forEach((c: any) => check("compagnon", c.species));
         for (const href of ["#/wiki/outremonde/salles/racines?salle=r3_1", "#/wiki/outremonde/tout?salle=r3_1", "#/wiki/outremonde/formes?voir=armure-ramure", "#/wiki/outremonde/formes?voir=compagnon-lumi"]) expect(site.omResolve(href, maps), href).toBe(true);
         // An address of nothing leads nowhere.
-        for (const href of ["#/wiki/outremonde/creatures?voir=nope", "#/wiki/outremonde/tout/conduits", "#/wiki/outremonde/tout/racines?salle=nope", "#/wiki/outremonde/tout/seuil?salle=r3_4", "#/wiki/outremonde/formes?voir=ramure", "#/wiki/ailleurs"]) expect(site.omResolve(href, maps), href).toBe(false);
+        for (const href of ["#/wiki/outremonde/creatures?voir=nope", "#/wiki/outremonde/tout/region_qui_n_existe_pas", "#/wiki/outremonde/tout/racines?salle=nope", "#/wiki/outremonde/tout/seuil?salle=r3_4", "#/wiki/outremonde/formes?voir=ramure", "#/wiki/ailleurs"]) expect(site.omResolve(href, maps), href).toBe(false);
     });
 
     it("searches everything: rooms by what they hold, objects with the rooms to light, without accents, in both languages", async () => {
@@ -302,6 +320,25 @@ describe("wiki de l'Outremonde", () => {
         expect(site.omSearch(index, rooms, "dash").some((r: any) => r.type === "pouvoir" && r.rooms.length > 1)).toBe(true);
         expect(site.omSearch(index, rooms, "mini").some((r: any) => r.type === "forme")).toBe(true);
         expect(site.omSearch(index, rooms, "zzzz")).toEqual([]);
+        // « coeur » typed without its ligature is « cœur »; the words the pages show are found, in both languages.
+        const ids = (q: string, tr?: (s: string) => string) => site.omSearch(index, rooms, q, tr).map((r: any) => `${r.type} ${r.id}`).sort();
+        expect(ids("coeur")).toEqual(ids("cœur"));
+        const withHeart = rooms.filter((r) => r.hearts).map((r) => `salle ${r.id}`);
+        expect(withHeart.length).toBeGreaterThan(0);
+        expect(ids("coeur de cristal")).toEqual(expect.arrayContaining(withHeart));
+        expect(ids("tablette")).toEqual(expect.arrayContaining(rooms.filter((r) => r.tablets.length).map((r) => `salle ${r.id}`)));
+        expect(ids("gardien").filter((x: string) => x.startsWith("gardien ")).length).toBe(index.creatures.filter((c: any) => c.guardian).length);
+        expect(ids("boutique").some((x: string) => x.startsWith("boutique "))).toBe(true);
+        const en: Record<string, string> = { "Cage de pierre": "Stone cage", "Coffre en bois": "Wooden chest", "Antre du gardien": "Guardian's lair" };
+        const tr = (s: string) => en[s] ?? s;
+        expect(ids("stone cage", tr)).toEqual(expect.arrayContaining(rooms.filter((r) => r.passages.some((p: any) => p.kind === "cage")).map((r) => `salle ${r.id}`)));
+        expect(ids("wooden chest", tr)).toEqual(expect.arrayContaining(rooms.filter((r) => r.chests.some((c: any) => c.kind === "bois")).map((r) => `salle ${r.id}`)));
+        expect(ids("guardian's lair", tr)).toContain(`salle ${rooms.find((r) => r.kind === "gardien")!.id}`);
+        expect(rooms.some((r) => r.passages.some((p: any) => p.kind === "cage"))).toBe(true);
+        // A form no guardian of the world gives cannot be had: the pages never call it playable (outremonde.js playable()).
+        for (const f of index.forms) expect(site.omPlayable(f), f.id).toBe(f.ready && (f.id === "nova" || om.rooms.some((r: any) => r.forme === f.id && inRoom("enemy", r.id).some((o: any) => o.props.boss))));
+        expect(site.omPlayable(index.forms.find((f: any) => f.id === "foreuse"))).toBe(false);
+        expect(pageText).not.toMatch(/\.ready \?/); // the pages ask omPlayable, never the registry's flag alone
         expect(site.omSearch(index, rooms, "  ")).toEqual([]);
         // Every result has a page, and the rooms it lights exist.
         for (const r of site.omSearch(index, rooms, "a")) {

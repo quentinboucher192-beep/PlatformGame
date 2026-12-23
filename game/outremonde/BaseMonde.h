@@ -19,6 +19,7 @@ inline constexpr const char* kBaseMain = "om_base_main";
 /// The events the hand emits (source: its object): the scene opens the screen (ui/screens/OutremondeBase.h).
 inline constexpr const char* kBaseAmenager = "base_amenager";
 inline constexpr const char* kBaseCoffre = "base_coffre";
+inline constexpr const char* kBaseEtabli = "base_etabli";
 
 /// The furniture's sheet (tools/assetgen/outremonde_base.py): one row a clip, 8 frames of 72 x 48, each piece drawn
 /// from the lower left corner of its frame.
@@ -35,6 +36,21 @@ Rect srcImage(int rang, float time, int w, int h);
 /// The clip a piece shows (a chest open in front of Nova is open).
 std::string clipDe(const Pose& p, bool ouvert, bool garnie = false);  // `garnie`: a display case holding a trophy
 
+/// The sheet of the workbench at work and of the greenhouse that grows (tools/assetgen/outremonde_atelier.py): the
+/// same frames, a row a clip.
+inline constexpr const char* kAtelierSheet = "sprites/objects/outremonde_atelier.png";
+inline constexpr const char* kAtelierAnim = "animations/outremonde_atelier.json";
+const std::vector<std::string>& clipsAtelier();
+int rangAtelier(const std::string& clip);
+/// What a piece of the plot shows at `at`, back to front: the part of which sheet goes where. A chest open is open,
+/// the workbench strikes while it makes (`travail`), the greenhouse shows each seed as far as it has grown. The world
+/// and the screen « Ta base » draw the plot by it.
+struct ImagePiece {
+    bool atelier;  // of kAtelierSheet (else kMeublesSheet)
+    Rect src, dst;
+};
+std::vector<ImagePiece> imagesPiece(const Base& b, size_t piece, float time, const Rect& at, bool travail = false);
+
 /// The types above, given to the world's factory.
 void declarerBase(std::map<std::string, EntityFactory::Creator>& registry);
 /// The end of apply(): the hand added to a world that has a plot.
@@ -48,7 +64,7 @@ public:
     void render(RenderContext& ctx) override;
 
 private:
-    TexturePtr sheet_;
+    TexturePtr sheet_, atelier_;
     const Base* base_ = nullptr;
     float clock_ = 0.0f;
 };

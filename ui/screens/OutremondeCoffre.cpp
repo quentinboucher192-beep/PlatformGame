@@ -86,12 +86,14 @@ public:
         drawScene(ui, L);
         ui.pushId("omchest");
         bool done = false;
+        const bool interact = ui.acceptsInput() && ui.input().menuPressed(Action::Interact);
         if (revealed_) {
             drawLoot(ui, L);
-            done = bouton(ui, "next", L.button, "Continuer", true, 24.0f) || ui.backPressed();
+            // « Interagir », the press that opened the chest (E, Y of a gamepad), answers too.
+            done = bouton(ui, "next", L.button, "Continuer", true, 24.0f) || ui.backPressed() || (interact && t_ > outremondecoffre::kReveal + 0.15f);
         } else {
             // A press anywhere (confirm, back, a click) skips the wait, never the content.
-            const bool press = ui.hotspot("skip", {0, 0, ui.screenW(), ui.screenH()}) || ui.backPressed();
+            const bool press = ui.hotspot("skip", {0, 0, ui.screenW(), ui.screenH()}) || ui.backPressed() || interact;
             if (press && t_ > 0.15f) t_ = outremondecoffre::kReveal;
         }
         ui.popId();
