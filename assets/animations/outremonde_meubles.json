@@ -1,0 +1,32 @@
+{
+  "texture": "sprites/objects/outremonde_meubles.png",
+  "frameWidth": 72,
+  "frameHeight": 48,
+  "pivot": [0, 48],
+  "clips": {
+    "cbois": {"row": 0, "count": 8, "fps": 8, "loop": true},
+    "cbois_ouvert": {"row": 1, "count": 8, "fps": 8, "loop": true},
+    "cfer": {"row": 2, "count": 8, "fps": 8, "loop": true},
+    "cfer_ouvert": {"row": 3, "count": 8, "fps": 8, "loop": true},
+    "ccristal": {"row": 4, "count": 8, "fps": 8, "loop": true},
+    "ccristal_ouvert": {"row": 5, "count": 8, "fps": 8, "loop": true},
+    "clie": {"row": 6, "count": 8, "fps": 8, "loop": true},
+    "clie_ouvert": {"row": 7, "count": 8, "fps": 8, "loop": true},
+    "lit": {"row": 8, "count": 8, "fps": 8, "loop": true},
+    "etabli": {"row": 9, "count": 8, "fps": 8, "loop": true},
+    "serre": {"row": 10, "count": 8, "fps": 8, "loop": true},
+    "vitrine": {"row": 11, "count": 8, "fps": 8, "loop": true},
+    "telep": {"row": 12, "count": 8, "fps": 8, "loop": true},
+    "fontaine": {"row": 13, "count": 8, "fps": 8, "loop": true},
+    "niche": {"row": 14, "count": 8, "fps": 8, "loop": true},
+    "lampe": {"row": 15, "count": 8, "fps": 8, "loop": true},
+    "pot": {"row": 16, "count": 8, "fps": 8, "loop": true},
+    "tapis": {"row": 17, "count": 8, "fps": 8, "loop": true},
+    "statue": {"row": 18, "count": 8, "fps": 8, "loop": true},
+    "vitrine_trophee": {"row": 19, "count": 8, "fps": 8, "loop": true},
+    "serre_pousse": {"row": 20, "count": 8, "fps": 8, "loop": true},
+    "serre_mure": {"row": 21, "count": 8, "fps": 8, "loop": true},
+    "dalle": {"row": 22, "count": 8, "fps": 8, "loop": true},
+    "borne": {"row": 23, "count": 8, "fps": 8, "loop": true}
+  }
+}

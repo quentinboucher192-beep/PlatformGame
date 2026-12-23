@@ -1,0 +1,159 @@
+#pragma once
+
+// L'Outremonde, étape 4 (docs/OUTREMONDE.md « La base »): the plot of the Seuil and what the player builds on it. A
+// grid of cells (16 x 7 at its largest, as the design's), pieces of furniture taken from the bag and put down — each
+// falls until it rests on the ground or on another one, none overlaps another —, the chests of the base (containers
+// of étape 2) and the linked chest, whose contents every linked chest shares.
+//
+// `EtatBase` is what the save keeps (its key « base », absent in an older save: an empty plot); `Base` holds the rules
+// and is reached from the visit's Partie (Partie::base). Every choice of the player is an order riding on the input
+// of a step (game/outremonde/Commande.h, the orders 16 to 31): the interface alone never changes anything.
+
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "engine/core/Json.h"
+#include "engine/core/Math.h"
+#include "game/outremonde/Commande.h"
+#include "game/outremonde/Objets.h"
+
+namespace cosmic {
+class GameWorld;
+struct LevelData;
+}  // namespace cosmic
+
+namespace cosmic::outremonde {
+
+class Partie;
+
+inline constexpr int kBaseColonnes = 16;   // the plot at its largest, in cells
+inline constexpr int kBaseRangs = 7;
+inline constexpr float kBaseCase = 24.0f;  // a cell, in world pixels
+inline constexpr int kBaseNiveauMax = 4;   // the plot's sizes: 0 (the first) to 4, one more with each plan used
+inline constexpr int kLieCases = 12;       // what the linked chests share
+/// The plot in the world: its object (placed by tools/levelgen/outremonde_om_base.py), whose rect is the plot at its
+/// largest — the ground under its last row.
+inline constexpr const char* kTerrain = "om_terrain";
+
+/// What a piece of furniture is for (the ones of a later step do nothing yet, and are not sold: Objet::pret).
+enum class Usage : uint8_t { Decor, Coffre, CoffreLie, Lit, Fontaine, Etabli, Vitrine, Statue, Serre, Teleporteur, Niche };
+
+struct Meuble {
+    const char* id;  // its object in the catalogue
+    int w, h;        // in cells
+    Usage usage;
+    int cases;       // a chest's slots (0: none)
+};
+/// The furniture of the design (its table FU, and the three it left out: wooden and crystal chests, the rug).
+const std::vector<Meuble>& meubles();
+const Meuble* meuble(const std::string& id);
+
+/// The orders of the base (Ordre::Base…): 16 to 31.
+enum class OrdreBase : uint8_t {
+    Poser = 16,   // a: bag slot holding the piece, b: column, c: row asked (0: the ground); it falls from there
+    Ranger = 17,  // a: column, b: row of one of its cells: back into the bag
+    Bouger = 18,  // a: one of its cells (row * 16 + column), b: column, c: row asked
+    Coffre = 19,  // a: a cell of the chest to open (row * 16 + column), 255: close it (Partie::coffreOuvert)
+    // 20 Vendre · 21 Fabriquer · 22 Téléporter · 23 Agrandir · 24-31: kept
+};
+constexpr Commande poser(int slot, int x, int y) {
+    return {static_cast<Ordre>(OrdreBase::Poser), static_cast<uint8_t>(slot), static_cast<uint8_t>(x), static_cast<uint8_t>(y), false};
+}
+constexpr Commande ranger(int x, int y) { return {static_cast<Ordre>(OrdreBase::Ranger), static_cast<uint8_t>(x), static_cast<uint8_t>(y), 0, false}; }
+constexpr Commande bouger(int deX, int deY, int x, int y) {
+    return {static_cast<Ordre>(OrdreBase::Bouger), static_cast<uint8_t>(deY * 16 + deX), static_cast<uint8_t>(x), static_cast<uint8_t>(y), false};
+}
+constexpr Commande coffre(int x, int y) { return {static_cast<Ordre>(OrdreBase::Coffre), static_cast<uint8_t>(y * 16 + x), 0, 0, false}; }
+constexpr Commande fermerCoffre() { return {static_cast<Ordre>(OrdreBase::Coffre), 255, 0, 0, false}; }
+
+/// A piece put down: its lower left cell (rows counted from the ground: 0 stands on it).
+struct Pose {
+    std::string id;
+    int x = 0, y = 0;
+    Conteneur coffre{0};  // what a chest holds (a linked chest holds nothing itself: EtatBase::lie)
+};
+
+struct EtatBase {
+    int niveau = 0;
+    std::vector<Pose> meubles;
+    Conteneur lie{kLieCases};
+    bool dort = false;  // she slept in her bed: she comes back there (until a balise is touched)
+
+    Json toJson() const;
+    /// A damaged or hostile key gives what can be read of it: an unknown piece, one out of the plot or over another
+    /// is dropped (what a dropped chest held goes with it: a file changed by hand); none: an empty plot.
+    static EtatBase fromJson(const Json& j);
+    bool operator==(const EtatBase& o) const { return toJson() == o.toJson(); }
+};
+
+class Base {
+public:
+    EtatBase etat;
+
+    /// The base of a visit: read from the save's key, its orders given to the Partie (Partie::surOrdre), found by the
+    /// world through Partie::base. `level`: where the plot stands (none there: the orders do nothing).
+    static std::shared_ptr<Base> creer(Partie& p, const Json& cle, const LevelData& level);
+    explicit Base(Partie& p) : partie_(p) {}
+
+    // ------------------------------------------------------------------------------------------- the plot's cells
+    static int colonnes(int niveau);
+    static int rangs(int niveau);
+    int colonnes() const { return colonnes(etat.niveau); }
+    int rangs() const { return rangs(etat.niveau); }
+    /// The cells [x, x + w) x [y, y + h) are in the plot and hold nothing (but the piece `sauf`).
+    bool libre(int x, int y, int w, int h, int sauf = -1) const;
+    /// Where a piece asked at (x, y) comes to rest: it falls until the ground or another piece (-1: no room there).
+    int repos(int x, int y, int w, int h, int sauf = -1) const;
+    /// The piece holding the cell (-1: none).
+    int en(int x, int y) const;
+    /// What `Poser` would do with this bag slot at this cell: the row it would rest at (-1: refused).
+    int essai(int slot, int x, int y) const;
+
+    // ------------------------------------------------------------------------------------------------- in the world
+    bool placee() const { return placee_; }
+    /// The plot at its largest and as it is now (world pixels); a piece's place.
+    Rect terrainEntier() const { return terrain_; }
+    Rect terrain() const;
+    Rect rect(const Pose& p) const;
+    Rect caseRect(int x, int y) const;
+    /// Nova stands on the plot (its largest extent, a little around): the orders of the base are accepted there only.
+    bool surPlace(const GameWorld& w) const;
+    /// The chest open (the piece's index, -1: none): Partie::coffreOuvert points into it.
+    int coffreOuvert() const { return ouvert_; }
+    /// Closes the chest left open once Nova walked away from it (the plot's object calls it at each step).
+    void veiller(GameWorld& w);
+
+    void ordre(GameWorld& w, Commande k);
+    /// « Interagir » at a piece that needs no screen (the plot's hand calls it, in the simulation): the fountain gives
+    /// every heart back, the bed becomes where she comes back. False: this piece does nothing that way.
+    bool utiliser(GameWorld& w, int piece);
+    /// Where a visit starts when she slept in her bed (the feet, in front of it); none: the last balise.
+    std::optional<Vec2> reveil() const;
+    /// A balise was touched: she comes back there again. True when that changed something.
+    bool quitterLit();
+    /// The last notice of the base, and how many there were (the screens over the world show it themselves).
+    const std::string& avis() const { return avis_; }
+    int avisCompte() const { return avisCompte_; }
+
+private:
+    bool poser(GameWorld& w, int slot, int x, int y);
+    bool ranger(GameWorld& w, int x, int y);
+    bool bouger(GameWorld& w, int de, int x, int y);
+    bool ouvrir(GameWorld& w, int cell);
+    void fermer();
+    /// Every piece left hanging falls (after one was taken away or moved).
+    void tasser();
+    void dire(GameWorld& w, const std::string& text);
+
+    Partie& partie_;
+    Rect terrain_{};
+    bool placee_ = false;
+    int ouvert_ = -1;
+    std::string avis_;
+    int avisCompte_ = 0;
+};
+
+}  // namespace cosmic::outremonde
