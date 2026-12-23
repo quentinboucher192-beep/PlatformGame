@@ -878,3 +878,192 @@ def mur_qui_ment(K, R, v):
             L.shard(x(u), F - 6.5)
         L.sign(x(long + 8.5), F, "Deux couloirs, l'un sur l'autre, les mêmes lanternes au même pas. Alors pourquoi celui du bas est-il plus court ?")
     K.tiers(R, top_limit=F - 12)
+
+
+# ---------------------------------------------------------------------------------------------------- Le code des cristaux
+# Le décor donne un code, on le recopie. Deux montages, éprouvés dans le jeu :
+# - « ces leviers-là et pas les autres » : les bons leviers sont les entrées d'un circuit ET qui ouvre la première grille,
+#   les mauvais celles d'un circuit OU inversé qui ferme la seconde, ouverte au départ. Un levier se tire et se repousse :
+#   aucun état n'est perdu ;
+# - « dans cet ordre » : la dalle j allume l'entrée j et éteint celles des dalles suivantes ; le circuit j demande sa dalle
+#   et le circuit d'avant (un circuit qui en commande un autre lui donne une entrée sans nom). Fouler 1 remet tout à zéro.
+# Le contrôle d'accès ne suit pas ce qui ferme : la logique se prouve ici (_code_des_cristaux_ordre), le chemin par le solveur.
+
+_CODE_DES_CRISTAUX_PLUS_TARD = 99  # « L'indice ailleurs » (variante 3) : la fresque est dans la salle voisine, deux salles à la fois
+_CODE_DES_CRISTAUX_FIGE = {"props": {"used": True, "oneShot": True}}
+_CODE_DES_CRISTAUX_FLEURS = ("mushroom_small", "mushroom_tall", "glow_fern", "glow_flowers", "crystal_cluster")
+
+
+def _code_des_cristaux_ordre(n):
+    """Parcourt tous les états du montage « dans cet ordre » à n dalles : de tout état, fouler 1, 2… n ouvre tout, et parmi
+    les suites de n pas partant de zéro, une seule ouvre tout. Rend le nombre d'états visités."""
+    import itertools
+
+    def allume(e):  # le circuit j est allumé si sa dalle l'est et le circuit d'avant aussi
+        return [all(e[:j + 1]) for j in range(n)]
+
+    def foule(e, j):
+        return tuple(True if i == j else False if i > j else b for i, b in enumerate(e))
+
+    vus, pile = set(), [(False,) * n]
+    while pile:
+        e = pile.pop()
+        if e in vus:
+            continue
+        vus.add(e)
+        f = e
+        for j in range(n):
+            f = foule(f, j)
+            pile.append(foule(e, j))
+        assert all(allume(f)), "le bon ordre n'ouvre pas tout depuis %s" % (e,)
+    gagnantes = 0
+    for suite in itertools.product(range(n), repeat=n):
+        e = (False,) * n
+        for j in suite:
+            e = foule(e, j)
+        gagnantes += all(allume(e))
+    assert gagnantes == 1, "%d suites de %d pas ouvrent tout" % (gagnantes, n)
+    return len(vus)
+
+
+def _code_des_cristaux_chambre(K, R, cols, x, gain, portes, toit):
+    """La chambre du trésor contre le mur : son toit, ses grilles (colonne, ouverte ?), le trésor, la fin de la salle."""
+    L, F = K.L, R.F
+    L.solid(*cols(0, toit)[:1], F - 7, cols(0, toit)[1], F - 6, K.ROCK)
+    grilles = [L.door(cols(u, u + 1)[0], F - 6, 6, open_=ouverte) for u, ouverte in portes]
+    tresor = _portes_en_bascule_tresor(K, x(2), F, gain, "frecep" if gain == "objet" else "clecristal")
+    fin = L.trigger(*cols(3, 4)[:1], F - 6, cols(3, 4)[1], F)
+    K.reussie(R, fin, "enter", retirer=grilles)
+    return grilles, tresor
+
+
+def _code_des_cristaux_leviers(K, R, cols, x, gain, places, bons):
+    """Le montage « ces leviers-là et pas les autres » : la chambre, ses deux grilles, les leviers posés en `places`
+    [(x, sol)], dont `bons` (leurs rangs) font le code. Pose les preuves ; rend les leviers."""
+    L, F = K.L, R.F
+    (ga, gb), tresor = _code_des_cristaux_chambre(K, R, cols, x, gain, [(5, False), (8, True)], 9)
+    et = L.circuit(x(3), F - 10, ga, need=len(bons))
+    ou = L.circuit(x(8), F - 10, gb, need=1)
+    K.objet(ou)["props"]["invert"] = True
+    levs = [L.lever(px, yg, et if i in bons else ou, one_shot=False) for i, (px, yg) in enumerate(places)]
+    for px, yg in places:
+        K.calme(R, px - 1, yg - 3, px + 1, yg)
+    faux = [(l, _CODE_DES_CRISTAUX_FIGE) for i, l in enumerate(levs) if i not in bons]
+    for p in K.passages(R):
+        K.preuve(R, "le trésor, les leviers du code tirés, depuis " + p, p, tresor[0], remplace=faux)
+    K.sans(R, [levs[i] for i in bons], tresor)
+    return levs
+
+
+def _code_des_cristaux_marque(K, px, y, allume):
+    """Une marque de fresque posée en (px, y) : un cristal allumé, ou une pierre terne."""
+    L = K.L
+    if allume:
+        L.decor("crystal_big", px, y, "bg_decor")
+        L.light(px, y - 1.5, "#9ae6ff", 45, 0.14)
+    else:
+        L.decor("rock_small", px, y, "bg_decor")
+
+
+@type_de_salle(depuis=(1, 1, _CODE_DES_CRISTAUX_PLUS_TARD, 1, 1), tension=1)
+def code_des_cristaux(K, R, v):
+    """Un code donné par le décor, à recopier. 1 : le miroir (les cristaux d'un côté de l'axe, les leviers de l'autre) ;
+    2 : l'ordre des cloches (quatre dalles à fouler dans l'ordre que disent les fleurs) ; 4 : le faux modèle (deux
+    fresques, celle qui se trompe sur le nombre de leviers ment) ; 5 : la traduction (la fresque est en fleurs, les
+    leviers sont rangés par hauteur, un coin dit quelle fleur vaut quelle hauteur)."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    if v == 3:
+        raise K.Impossible("« L'indice ailleurs » n'est pas écrit")
+    L, F = K.L, R.F
+    if v == 1:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 34, 11)
+        gain = _portes_en_bascule_gain(K, R, ["objet", "cle"])
+        K.fiche(R, recompense=gain)
+        bons = set(random.sample(range(5), random.choice((2, 3))))
+        us = [12 + 2 * i for i in range(5)]
+        _code_des_cristaux_leviers(K, R, cols, x, gain, [(x(u), F) for u in us], bons)
+        L.decor("ruin_pillar", x(22), F, "bg_decor")                # l'axe du miroir
+        L.light(x(22), F - 3, "#ffd98a", 50, 0.1)
+        for i, u in enumerate(us):
+            _code_des_cristaux_marque(K, x(44 - u), F, i in bons)
+        L.sign(x(10.5), F, "Le pilier est un miroir. D'un côté les cristaux, de l'autre leurs leviers : tire ceux qui font face à un cristal allumé, et seulement ceux-là.")
+    elif v == 2:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 27, 15)
+        gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        _code_des_cristaux_ordre(4)
+        grilles, tresor = _code_des_cristaux_chambre(K, R, cols, x, gain, [(5, False), (7, False), (9, False), (11, False)], 12)
+        circuits = []
+        for j in reversed(range(4)):                                # du dernier au premier : chacun commande le suivant
+            c = L.circuit(x(3 + 5 * (j % 2)), F - 10 - 2 * (j // 2), [grilles[j]] + circuits[:1], need=1 if j == 0 else 2)
+            circuits.insert(0, c)
+        rangs = random.sample(range(4), 4)                          # le rang de la dalle posée à chaque place
+        dalles = [None] * 4
+        for k, (a, y) in enumerate(((14, F - 4), (22, F - 4), (14, F - 8), (22, F - 8))):
+            L.oneway(*cols(a, a + 4), y, K.BRANCH)
+            loin = k % 2 == 1                                       # la dalle au bout de la corniche, loin de la montée
+            pa = a + 2 if loin else a
+            x0, x1 = cols(pa, pa + 2)
+            dalles[rangs[k]] = L.pressure_plate(x0, y, [], w_tiles=2, world="ruines")
+            for f in range(rangs[k] + 1):                           # autant de fleurs que son rang
+                L.decor("mushroom_small", x((a if loin else a + 2) + 0.4 + 0.45 * f), y, "bg_decor")
+            L.light(x(pa + 1), y - 2, "#9ae6ff", 40, 0.1)
+        for yy in (F - 2, F - 6):                                   # la montée, entre les corniches
+            L.oneway(*cols(19, 21), yy, K.BRANCH)
+        for j, d in enumerate(dalles):
+            L.event(d, "pressed", [{"type": "open", "target": circuits[j], "params": {"by": d}}] + [
+                {"type": "close", "target": circuits[m], "params": {"by": dalles[m]}} for m in range(j + 1, 4)], once=False)
+        L.sign(x(13), F, "Quatre dalles à fouler dans l'ordre : compte les champignons à côté de chacune, un, puis deux, trois, quatre. Une erreur, et les grilles suivantes retombent.")
+        ouvertes = lambda n: [(g, {"props": {"open": True}}) for g in grilles[:n]]
+        for p in K.passages(R):
+            K.preuve(R, "la première dalle depuis " + p, p, dalles[0])
+        for j in range(1, 4):
+            K.preuve(R, "la dalle %d depuis la précédente" % (j + 1), dalles[j - 1], dalles[j], remplace=ouvertes(j))
+        K.preuve(R, "le trésor, les quatre grilles levées", dalles[3], tresor[0], remplace=ouvertes(4))
+        K.sans(R, dalles, tresor)
+    elif v == 4:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 25, 14)
+        gain = _portes_en_bascule_gain(K, R, ["objet", "cle"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        us = [12 + 2 * i for i in range(5)]
+        bons = set(random.sample(range(5), random.choice((2, 3))))
+        vrai = [i in bons for i in range(5)]
+        n_faux = random.choice((4, 6))                              # la menteuse compte un levier de moins, ou de trop
+        while True:
+            faux = [random.random() < 0.5 for _ in range(n_faux)]
+            lus = [faux[:5], faux[-5:]] if n_faux == 6 else [faux + [False], [False] + faux]
+            if 2 <= sum(faux) <= 3 and vrai not in lus:
+                break
+        _code_des_cristaux_leviers(K, R, cols, x, gain, [(x(u), F) for u in us], bons)
+        hautes = random.sample((F - 5, F - 10), 2)                  # l'étagère de la fresque honnête, celle de la menteuse
+        for y in hautes:
+            L.oneway(*cols(11, 22), y, K.BRANCH)
+        for u, a in zip(us, vrai):
+            _code_des_cristaux_marque(K, x(u), hautes[0], a)
+        for i, a in enumerate(faux):
+            _code_des_cristaux_marque(K, x(11.5 + 10.0 * i / (n_faux - 1)), hautes[1], a)
+        L.oneway(*cols(22, 25), F - 3, K.BRANCH)                    # pour monter les voir de près
+        L.oneway(*cols(22, 25), F - 7, K.BRANCH)
+        L.sign(x(10.5), F, "Deux fresques, deux codes : l'une ment. Compte ses marques, compte les leviers : la menteuse se trompe aussi sur cette salle. Recopie l'autre.")
+    else:
+        cols, x, s = _mur_qui_ment_bloc(K, R, 33, 16)
+        gain = _portes_en_bascule_gain(K, R, ["cle", "objet"])
+        K.fiche(R, mecanique="sous_plateformes", recompense=gain)
+        bons = set(random.sample(range(5), random.choice((2, 3))))
+        fleurs = random.sample(_CODE_DES_CRISTAUX_FLEURS, 5)        # la fleur de chaque hauteur
+        places = []
+        for i in range(5):                                          # cinq marches, un levier sur chacune
+            y = F - 2 * (i + 1)
+            L.oneway(*cols(12 + 3 * i, 15 + 3 * i), y, K.BRANCH)
+            places.append((x(13.5 + 3 * i), y))
+            L.oneway(*cols(30, 32), y, K.BRANCH)                    # le coin : la même hauteur, sa fleur
+            L.decor(fleurs[i], x(31), y, "bg_decor")
+        L.light(x(31), F - 6, "#ffd98a", 80, 0.1)
+        _code_des_cristaux_leviers(K, R, cols, x, gain, places, bons)
+        L.oneway(*cols(1, 8), F - 12, K.BRANCH)                     # la fresque, sur son étagère au-dessus de la chambre
+        for n, i in enumerate(random.sample(sorted(bons), len(bons))):
+            L.decor(fleurs[i], x(2.5 + 2 * n), F - 12, "bg_decor")
+        L.light(x(4.5), F - 13.5, "#9ae6ff", 60, 0.14)
+        L.sign(x(10.5), F, "La fresque, tout en haut au-dessus de la chambre, parle en fleurs. Dans le coin, chaque fleur est posée à sa hauteur : tire les leviers qui sont à la hauteur des fleurs de la fresque, et seulement ceux-là.")
+    K.tiers(R, top_limit=F - 12)
