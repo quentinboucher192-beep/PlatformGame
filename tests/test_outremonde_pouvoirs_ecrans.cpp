@@ -23,6 +23,7 @@
 #include "game/outremonde/Commande.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
+#include "game/powers/PowerKeys.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
@@ -530,4 +531,163 @@ TEST_CASE("outremonde pouvoirs écrans: the tab measured — 0, 1, 4, 5 and ever
     for (const i18n::AuditFinding& f : restes) std::printf("  resté en français (%s) : « %s » → « %s » %s\n", f.reason.c_str(), f.text.c_str(), f.shown.c_str(), f.part.c_str());
     CHECK(restes.empty());
     v.fermer();
+}
+
+TEST_CASE("outremonde pouvoirs écrans: the keys do not follow the choice, the answer stays in its tab, a later version's power keeps its place, the last life keeps the choice") {
+    Visite v;
+    CHECK(v.game && v.game->outremondePartie());
+    if (!v.game || !v.game->outremondePartie()) return;
+    const Ids tabs = v.p().tablettes;  // what this world's tablets give
+    CHECK(tabs.size() >= 2);
+    if (tabs.size() < 2) return;
+    v.quitter();
+    // Two found, chosen the second first; a power of a later version found and chosen too, first of the choice.
+    const std::string demain = "pouvoir_de_demain";
+    {
+        outremonde::Save s;
+        s.powers = {tabs[0], demain, tabs[1]};
+        s.equipes = Ids{demain, tabs[1], tabs[0]};
+        CHECK(s.write());
+        FileUtil::flushWrites();
+    }
+    v.entrer();
+    CHECK(v.game && v.game->outremondePartie());
+    if (!v.game || !v.game->outremondePartie()) return;
+    CHECK(v.portes() == (Ids{tabs[1], tabs[0]}));
+    CHECK(v.p().trouves == (Ids{tabs[0], tabs[1]}));
+    // The keys of every power of this world, whatever is carried and in whatever order.
+    auto touches = [&] {
+        std::vector<std::string> out;
+        for (const std::string& id : tabs) {
+            const ResolvedPowerKey* k = v.game->powerKeys().find(id);
+            out.push_back(k ? id + "=" + std::to_string(static_cast<int>(k->key)) + "/" + std::to_string(static_cast<int>(k->pad.kind)) + ":" + std::to_string(k->pad.code) : id + "=aucune");
+        }
+        return out;
+    };
+    const std::vector<std::string> avant = touches();
+    const std::string nom = v.g->content.power(tabs[1])->name;
+    v.ouvrir();
+    CHECK(v.descendre("pouv0"));
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+    v.entree();
+    CHECK(v.portes() == (Ids{tabs[0]}));
+    CHECK(v.lit("Retiré : " + nom + "."));
+    CHECK(touches() == avant);  // put away: its key is still its own (drawn beside its name)
+    // The answer belongs to this tab: « Sac », one tab back, does not show it.
+    v.press(SDL_SCANCODE_Q, SDLK_Q);
+    CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 2);
+    CHECK(!v.lit("Retiré : " + nom + "."));
+    v.press(SDL_SCANCODE_E, SDLK_E);
+    CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 3);
+    CHECK(v.descendre("pouv0"));
+    v.entree();
+    CHECK(v.portes() == (Ids{tabs[0], tabs[1]}));  // carried again, the other way round
+    CHECK(v.lit("Équipé : " + nom + "."));
+    CHECK(touches() == avant);
+    v.fermer();
+    CHECK(touches() == avant);
+    // The last life lost: the Seuil, with the choice as she made it.
+    v.p().etat.vies = 1;
+    v.w().player().kill(v.w());
+    for (int i = 0; i < 60 && v.app.topScene() == v.game; ++i) v.app.runFrames(5);
+    v.app.runFrames(20);
+    v.game = dynamic_cast<GameScene*>(v.app.topScene());
+    CHECK(v.game && v.game->outremondePartie());
+    if (!v.game || !v.game->outremondePartie()) return;
+    CHECK(v.p().etat.vies == outremonde::kViesDepart);
+    CHECK(v.portes() == (Ids{tabs[0], tabs[1]}));
+    CHECK(v.p().equipes == (Ids{tabs[0], tabs[1]}));
+    CHECK(touches() == avant);
+    // The file: the power of a later version still found, and chosen at the place it had (first).
+    v.quitter();
+    {
+        const outremonde::Save s = outremonde::Save::load();
+        CHECK(s.powers == (Ids{tabs[0], demain, tabs[1]}));
+        CHECK(s.equipes.has_value());
+        if (s.equipes) CHECK(*s.equipes == (Ids{demain, tabs[0], tabs[1]}));
+    }
+}
+
+TEST_CASE("outremonde pouvoirs écrans: two powers that ask for the same key — the same winner whatever is carried, found or not, and « Touches de ce niveau » says what the game does") {
+    Visite v;
+    CHECK(v.game && v.game->outremondePartie());
+    if (!v.game || !v.game->outremondePartie()) return;
+    // The tablets of the Dash and of the Onde énergétique, as the world is built.
+    std::string tabDash, tabOnde;
+    for (const LevelObject& o : v.game->powerKeyLevel().objects) {
+        if (o.type != "power_unlock") continue;
+        if (o.propStr("power", "") == "dash") tabDash = o.id;
+        if (o.propStr("power", "") == "wave") tabOnde = o.id;
+    }
+    CHECK(!tabDash.empty());
+    CHECK(!tabOnde.empty());
+    if (tabDash.empty() || tabOnde.empty()) return;
+    // The player sets both on the same key: one keeps it, the other gets a free one.
+    v.g->powerKeyOverrides.setKey(outremonde::kLevelId, "dash", SDL_SCANCODE_I);
+    v.g->powerKeyOverrides.setKey(outremonde::kLevelId, "wave", SDL_SCANCODE_I);
+    auto touches = [&] {
+        std::string out;
+        for (const char* id : {"dash", "wave"}) {
+            const ResolvedPowerKey* k = v.game->powerKeys().find(id);
+            out += std::string(id) + "=" + (k ? std::to_string(static_cast<int>(k->key)) : std::string("aucune")) + ";";
+        }
+        return out;
+    };
+    // What the screen « Touches de ce niveau » resolves (PauseScene gives it this level and these powers).
+    auto ecran = [&] {
+        const PowerKeyMap m = levelPowerKeys(v.game->powerKeyLevel(), v.g->content, v.g->settings.input, &v.g->powerKeyOverrides, v.game->powerKeyExtra());
+        std::string out;
+        for (const char* id : {"dash", "wave"}) {
+            const ResolvedPowerKey* k = m.find(id);
+            out += std::string(id) + "=" + (k ? std::to_string(static_cast<int>(k->key)) : std::string("aucune")) + ";";
+        }
+        return out;
+    };
+    auto visite = [&](const Ids& trouves, const Ids& choix) {
+        v.quitter();
+        outremonde::Save s;
+        s.powers = trouves;
+        for (const std::string& id : trouves) s.taken.insert(id == "dash" ? tabDash : tabOnde);
+        s.equipes = choix;
+        CHECK(s.write());
+        FileUtil::flushWrites();
+        v.entrer();
+        CHECK(v.game && v.game->outremondePartie());
+        return v.game && v.game->outremondePartie();
+    };
+    // Nothing found yet.
+    v.game->refreshPowerKeys();
+    const std::string rien = touches();
+    {
+        const ResolvedPowerKey* d = v.game->powerKeys().find("dash");
+        const ResolvedPowerKey* o = v.game->powerKeys().find("wave");
+        CHECK(d && o);
+        if (d && o) {
+            CHECK(d->key != o->key);  // the dispute is real, and settled
+            CHECK((d->key == SDL_SCANCODE_I) != (o->key == SDL_SCANCODE_I));
+        }
+    }
+    CHECK(ecran() == rien);
+    // Both found, carried one way then the other; one found only; one carried only: the same keys each time.
+    if (visite({"dash", "wave"}, {"dash", "wave"})) {
+        CHECK(v.portes() == (Ids{"dash", "wave"}));
+        CHECK(touches() == rien);
+        CHECK(ecran() == rien);
+    }
+    if (visite({"dash", "wave"}, {"wave", "dash"})) {
+        CHECK(v.portes() == (Ids{"wave", "dash"}));
+        CHECK(touches() == rien);
+        CHECK(ecran() == rien);
+    }
+    if (visite({"wave", "dash"}, {"wave"})) {
+        CHECK(v.portes() == (Ids{"wave"}));
+        CHECK(touches() == rien);
+        CHECK(ecran() == rien);
+    }
+    if (visite({"wave"}, {"wave"})) {
+        CHECK(touches() == rien);
+        CHECK(ecran() == rien);
+    }
+    v.g->powerKeyOverrides.reset(outremonde::kLevelId, "dash");
+    v.g->powerKeyOverrides.reset(outremonde::kLevelId, "wave");
 }

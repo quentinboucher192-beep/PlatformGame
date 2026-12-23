@@ -758,6 +758,7 @@ L'exécutable est dans `build/bin/`. Installateur Windows : `installer\build_ins
 * [docs/COLLECTION.md](docs/COLLECTION.md) – récompenses de la collection, juke-box et galerie (2.19)
 * [docs/COMPANION.md](docs/COMPANION.md) – le compagnon de Nova : œuf, lumen, bonus du jour et série, cinq stades, couleurs (2.160)
 * [docs/OUTREMONDE.md](docs/OUTREMONDE.md) – L'Outremonde, le monde caché du portail : salles, sauvegarde, carte qui se dévoile, générateur, plan en six étapes (2.191)
+* [docs/OUTREMONDE_ANTICHAMBRE.md](docs/OUTREMONDE_ANTICHAMBRE.md) – l'Antichambre, didacticiel d'entrée de l'Outremonde, et son mini film
 * [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – modules, boucle de jeu, flux de données
 * [docs/LEVEL_FORMAT.md](docs/LEVEL_FORMAT.md) – format JSON des niveaux, objets, événements
 * [docs/CAMPAIGN_ARENAS.md](docs/CAMPAIGN_ARENAS.md) – les arènes des sept giga-boss de la campagne : voûtes, salles des tablettes, décors, révisions (2.135)

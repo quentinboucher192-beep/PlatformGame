@@ -254,7 +254,7 @@ public:
     /// 2.191: L'Outremonde, behind the portal (its relics gathered, or an administrator).
     void enterPortal() {
         if (g_.app.stackChangePending()) return;  // already leaving: a second press during the fade would load it twice
-        auto scene = portalOpen_ ? makeOutremonde(g_) : nullptr;
+        auto scene = portalOpen_ ? makeOutremondeEntree(g_) : nullptr;  // the first time: the welcome of its entrance tutorial
         if (!scene) {
             g_.uiSound("ui_error");
             return;

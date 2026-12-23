@@ -268,7 +268,7 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
             Place p = at(HudElement::Boss);
             drawBlock(ui, id(HudElement::Boss), [&] { drawBoss(ui, w, p.o, p.k); });
         }
-        if (!raidView_ && hudVisible(settings, HudElement::Progress)) {
+        if (!raidView_ && exploration_.total == 0 && hudVisible(settings, HudElement::Progress)) {  // L'Outremonde has no finish line
             Place p = at(HudElement::Progress);
             drawBlock(ui, id(HudElement::Progress), [&] { drawProgress(ui, w, p.o, p.k, p.width); });
         }

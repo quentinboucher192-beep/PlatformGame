@@ -272,10 +272,7 @@ void LevelEditorScene::closeDocNow(int index) {
         mountRoot_.clear();
         assetRoot_.clear();
         readOnlySource_.clear();
-        loadDocument(LevelData::makeEmpty("nouveau_niveau", "Nouveau niveau", "sylvanox"), false);
-        lastSaved_.clear();
-        autosaveAvailable_ = false;
-        explorerOpen_ = {activeLayer_};
+        newUntitled(0);
         focusExplorer();
         return;
     }
@@ -349,12 +346,49 @@ void LevelEditorScene::openNewDialog() {
     modal_ = Modal::New;
     newId_.clear();
     newName_.clear();
+    newError_.clear();
+    newFolderTarget_.clear();  // « Nouveau niveau ici… » sets it after this call
+    newFocus_ = true;          // the name is typed at once (a gamepad: « Créer » at hand)
 }
 
 void LevelEditorScene::focusExplorer() {
     if (!multiDoc()) return;
     if (!layout_.shown("panel.explorer", true)) layout_.setShown("panel.explorer", true);
-    explorer_.focusFilter();
+    // A gamepad cannot type: the filter only takes the focus (edited, it would keep every button for itself).
+    explorer_.focusFilter(g_.app.input().lastDevice() != InputDevice::Gamepad);
+}
+
+std::string LevelEditorScene::freeLevelId(const std::string& base, int* number, int closingDoc, bool skipAutosave) const {
+    // The file is slugify(id) + « .json », cut at 48 bytes: the number must survive that cut (a long name numbered after
+    // the cut lost its « _2 » and took the file of the first level), and the file itself must not exist.
+    const auto candidate = [&](int k) {
+        const std::string suffix = k > 1 ? "_" + std::to_string(k) : std::string();
+        std::string b = base.substr(0, 48 - std::min<size_t>(suffix.size(), 40));
+        while (!b.empty() && b.back() == '_') b.pop_back();
+        return b + suffix;
+    };
+    const auto taken = [&](const std::string& s) {
+        const int d = docOf(s);
+        return FileUtil::slugify(s) != s || g_.content.levelIdExists(s) || (d >= 0 && d != closingDoc) ||
+               FileUtil::exists(Paths::userLevelsDir() / (s + ".json")) || (skipAutosave && FileUtil::exists(Paths::autosaveDir() / (s + ".json")));
+    };
+    int n = 1;
+    std::string id = candidate(n);
+    while (taken(id) && n < 100000) id = candidate(++n);
+    if (number) *number = n;
+    return id;
+}
+
+void LevelEditorScene::newUntitled(int closingDoc) {
+    // Never the id of a level that exists (saving it would replace that level's file without a word).
+    int n = 1;
+    const std::string id = freeLevelId("nouveau_niveau", &n, closingDoc);
+    loadDocument(LevelData::makeEmpty(id, i18n::tr("Nouveau niveau") + (n > 1 ? " " + std::to_string(n) : std::string()), "sylvanox"), false);
+    lastSaved_.clear();
+    explorerOpen_ = {activeLayer_};
+    // The changes of a level left without saving are in its autosave: offered again.
+    autosaveAvailable_ = FileUtil::exists(Paths::autosaveDir() / (FileUtil::slugify(id) + ".json"));
+    if (autosaveAvailable_) flash("Une sauvegarde automatique existe pour ce niveau : Fichier › Restaurer la sauvegarde automatique.");
 }
 
 void LevelEditorScene::cutSelection() {
@@ -681,8 +715,7 @@ std::string LevelEditorScene::duplicateLevelFile(const std::string& id) {
         return {};
     }
     const std::string base = FileUtil::slugify(id + "_copie");
-    std::string nid = base;
-    for (int n = 2; g_.content.levelIdExists(nid); ++n) nid = base + std::to_string(n);
+    const std::string nid = freeLevelId(base);
     const bool user = e->source == ContentSource::User;
     const std::string package = e->source == ContentSource::Package ? e->packageId : std::string{};
     const fs::path fromThumb = thumbOf(e->path);
@@ -762,9 +795,7 @@ void LevelEditorScene::restoreFromTrash(const std::string& file) {
     if (g_.content.levelIdExists(lvl->id)) {
         // A level took its id meanwhile: restored under a free one.
         const std::string base = FileUtil::slugify(lvl->id + "_restaure");
-        std::string nid = base;
-        for (int n = 2; g_.content.levelIdExists(nid); ++n) nid = base + std::to_string(n);
-        lvl->id = nid;
+        lvl->id = freeLevelId(base);
     }
     if (!g_.content.saveUserLevel(*lvl)) {
         flash("Échec de l'enregistrement", true);

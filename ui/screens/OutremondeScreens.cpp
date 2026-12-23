@@ -1,16 +1,21 @@
 #include "ui/screens/OutremondeScreens.h"
 
 #include <algorithm>
+#include <cmath>
+#include <format>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "engine/core/Easing.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
+#include "game/enemies/EnemyDefinition.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Commande.h"
 #include "ui/screens/OutremondeHud.h"
 #include "game/outremonde/Partie.h"
+#include "ui/screens/CreatureArt.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/OutremondeOutils.h"
 #include "ui/screens/PauseMenu.h"
@@ -242,6 +247,297 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
     return close;
 }
 
+// --------------------------------------------------------------------------------------- the bestiary, in the pause
+
+namespace {
+
+using outremonde::Fiche;
+
+constexpr Color kOmbre{46, 60, 98, 255};  // under a shadow: black on kCase would not be seen
+
+/// A row of the grid: creatures side by side, or a guardian's wide band; the first of a region carries its title.
+struct Rangee {
+    int first = 0, n = 0;
+    bool titre = false, gardien = false;
+    float y = 0.0f, h = 0.0f;  // from the top of the content, its title included
+};
+
+const char* pasRencontre(const Fiche& f) { return f.def->isBoss ? "Pas encore rencontré." : "Pas encore rencontrée."; }
+
+/// The creature in `box`: its colours, or its shadow on a halo of the region's colour.
+void dessinerCreature(GameServices& g, const Fiche& f, const Rect& box, Color teinte) {
+    UIContext& ui = g.ui;
+    if (box.w < 4.0f || box.h < 4.0f) return;
+    if (!f.vue) {
+        const float souffle = 0.5f + 0.5f * std::sin(ui.time() * 1.6f);
+        ui.r().drawGlow(box.center(), std::min(box.w, box.h) * 0.62f, f.region.color.withAlphaF(0.28f + 0.16f * souffle));
+    }
+    drawCreature(g, *f.def, box, ui.time(), f.vue ? teinte : Color{0, 0, 0, 255});
+}
+
+/// The trophy of a guardian beaten, then « Vaincu », from `x`; `room` pixels for both.
+void dessinerVaincu(UIContext& ui, Vec2 at, float lineH, float size, float room) {
+    const float is = std::min(lineH, room);
+    outremonde::icone(ui, kBestiaireSheet, static_cast<int>(std::max(0.0f, ui.time()) * outremonde::kIconFps) % outremonde::kIconFrames, {at.x, at.y - is * 0.5f, is, is});
+    ligne(ui, "Vaincu", {at.x + is + lineH * 0.25f, at.y}, size, room - is - lineH * 0.25f, kOr, FontFace::Bold);
+}
+
+/// The card of a creature, in `p`: measured from the bottom up, the drawing takes the rest.
+void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Color teinte) {
+    UIContext& ui = g.ui;
+    const UITheme& th = ui.theme();
+    ui.r().fillRoundedRect(p, 10.0f * u, kCase);
+    ui.r().drawRoundedRect(p, 10.0f * u, f.def->isBoss ? kOr : kBord, std::max(1.0f, 1.5f * u));
+    const Rect in = p.expanded(-12.0f * u);
+    const float nfs = readable(ui, 24.0f), dfs = readable(ui, 16.5f);
+    const float nameH = lineHeight(ui, FontFace::Bold, nfs) + 4.0f * u, lineH = lineHeight(ui, FontFace::Body, dfs) + 3.0f * u, gap = 6.0f * u;
+    if (in.w < 40.0f * u || in.h < lineH) return;
+    if (!f.vue) {  // its large shadow and one line: nothing else is told
+        const Rect img{in.x, in.y, in.w, in.h - lineH - gap};
+        if (img.h >= 30.0f * u) {
+            ui.r().fillRoundedRect(img, 8.0f * u, kOmbre);
+            dessinerCreature(g, f, img.expanded(-6.0f * u), teinte);
+        }
+        ligne(ui, pasRencontre(f), {in.center().x, in.bottom() - lineH * 0.5f}, dfs, in.w, th.textDim, FontFace::Body, Align::Center);
+        return;
+    }
+    const EnemyDefinition& d = *f.def;
+    std::string attaques;
+    for (const AttackDef& a : d.attacks) {
+        if (!attaques.empty()) attaques += " · ";
+        attaques += i18n::tr(a.name);
+    }
+    attaques = i18n::keep(std::move(attaques));
+    const std::string vie = std::format("{:g}", d.hp);
+    const float etatH = d.isBoss ? lineH : 0.0f;
+    const float vieH = lineH, attTitreH = attaques.empty() ? 0.0f : lineH;
+    float descH = d.description.empty() ? 0.0f : ui.text().measureWrapped(d.description, FontFace::Body, ui.s(dfs), in.w).y;
+    float attH = attaques.empty() ? 0.0f : ui.text().measureWrapped(attaques, FontFace::Body, ui.s(dfs), in.w).y;
+    const float descEntiere = descH, attEntiere = attH;
+    bool descLigne = false, attLigne = false;
+    auto texte = [&] { return nameH + etatH + descH + (descH > 0.0f ? gap : 0.0f) + vieH + attTitreH + attH; };
+    // The drawing keeps 60 units: the attacks on one line, then the description; else no drawing.
+    const float imgMin = 60.0f * u;
+    if (in.h - texte() - gap < imgMin && attH > lineH) attH = lineH, attLigne = true;
+    if (in.h - texte() - gap < imgMin && descH > lineH) descH = lineH, descLigne = true;
+    float imgH = in.h - texte() - gap;
+    if (imgH < imgMin) {
+        // No drawing at all: the lines shortened for it come back whole where they fit.
+        imgH = 0.0f;
+        if (descLigne && texte() - descH + descEntiere <= in.h) descH = descEntiere, descLigne = false;
+        if (attLigne && texte() - attH + attEntiere <= in.h) attH = attEntiere, attLigne = false;
+    }
+    float y = in.y;
+    if (imgH > 0.0f) {
+        dessinerCreature(g, f, {in.x, y, in.w, imgH}, teinte);
+        y += imgH + gap;
+    }
+    // One after the other; a line that would leave the card is not written (a window far too small).
+    auto place = [&](float h) { return h > 0.0f && y + h <= in.bottom() + 0.5f; };
+    if (place(nameH)) {
+        ligne(ui, d.name, {in.x, y + nameH * 0.5f}, nfs, in.w, th.text, FontFace::Bold);
+        y += nameH;
+    }
+    if (place(etatH)) {
+        if (f.vaincu) dessinerVaincu(ui, {in.x, y + lineH * 0.5f}, lineH - 3.0f * u, dfs, in.w);
+        else ligne(ui, "Pas encore vaincu.", {in.x, y + lineH * 0.5f}, dfs, in.w, th.warm);
+        y += etatH;
+    }
+    if (place(descH)) {
+        if (descLigne) ligne(ui, d.description, {in.x, y + lineH * 0.5f}, dfs, in.w, th.textDim);
+        else ui.labelWrapped(d.description, {in.x, y}, in.w, dfs, th.textDim);
+        y += descH + gap;
+    }
+    if (place(vieH)) {
+        const float vw = width(ui, vie, FontFace::Bold, dfs);
+        ui.label(vie, {in.right(), y + lineH * 0.5f}, dfs, th.text, Align::Right, FontFace::Bold, VAlign::Middle);
+        ligne(ui, "Points de vie", {in.x, y + lineH * 0.5f}, dfs, in.w - vw - 8.0f * u, th.textDim);
+        y += vieH;
+    }
+    if (place(attTitreH + attH)) {
+        ligne(ui, "Attaques", {in.x, y + lineH * 0.5f}, dfs, in.w, th.textDim);
+        y += attTitreH;
+        if (attLigne) ligne(ui, attaques, {in.x, y + lineH * 0.5f}, dfs, in.w, th.text);
+        else ui.labelWrapped(attaques, {in.x, y}, in.w, dfs, th.text);
+    }
+}
+
+}  // namespace
+
+void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiaireVue& v) {
+    UIContext& ui = g.ui;
+    const UITheme& th = ui.theme();
+    const std::vector<Fiche>& fiches = v.fiches;
+    const float u = menu.layout().unit;
+    v.grille = v.fiche = Rect{};
+    v.cases.clear();
+    {
+        // Met / delivered: what is counted is what this world holds today.
+        int cv = 0, ct = 0, gv = 0, gt = 0;
+        for (const Fiche& f : fiches) {
+            (f.def->isBoss ? gt : ct) += 1;
+            if (f.vue) (f.def->isBoss ? gv : cv) += 1;
+        }
+        std::vector<PauseMenu::Chip> chips;
+        if (ct > 0) chips.push_back({7, Color::white(), std::to_string(cv) + "/" + std::to_string(ct), ct > 1 ? "créatures" : "créature"});
+        if (gt > 0) chips.push_back({8, kOr, std::to_string(gv) + "/" + std::to_string(gt), gt > 1 ? "gardiens" : "gardien"});
+        menu.chips(chips);
+    }
+    const Rect area = menu.take(menu.room());
+    const int n = static_cast<int>(fiches.size());
+    if (area.empty() || n == 0) return;
+
+    // The card at the right (40 %), the grid in the rest; 14 units kept for the grid's bar.
+    const float cg = 6.0f * u, bar = 14.0f * u;
+    const float ficheW = std::floor(area.w * 0.40f);
+    const Rect vueG{area.x, area.y, area.w - ficheW - 12.0f * u, area.h};
+    const Rect panneau{area.right() - ficheW, area.y, ficheW, area.h};
+    const float gw = vueG.w - bar;
+    const float tfs = readable(ui, 18.0f), cfs = readable(ui, 15.0f), bfs = readable(ui, 19.0f);
+    const float titreH = lineHeight(ui, FontFace::Bold, tfs) + 8.0f * u;
+    const float nomH = lineHeight(ui, FontFace::Body, cfs) + 6.0f * u;
+    const float caseH = 96.0f * u + nomH;
+    if (gw < 60.0f * u || area.h < titreH + caseH) return;  // no room for a row: the chips alone, as the bag does
+    // Cases of 120 units at least (the widest name of a creature whole in the smallest window), widened to fill the row.
+    const int cols = std::max(1, static_cast<int>((gw + cg) / (120.0f * u + cg)));
+    const float caseW = (gw - static_cast<float>(cols - 1) * cg) / static_cast<float>(cols);
+
+    // The rows: a region starts one (with its title); a guardian has one of its own.
+    std::vector<Rangee> rangees;
+    float contenu = 0.0f;
+    for (int i = 0; i < n; ++i) {
+        const Fiche& f = fiches[static_cast<size_t>(i)];
+        const bool region = i == 0 || fiches[static_cast<size_t>(i - 1)].region.id != f.region.id;
+        if (region || f.def->isBoss || rangees.back().gardien || rangees.back().n >= cols) {
+            Rangee r;
+            r.first = i;
+            r.titre = region;
+            r.gardien = f.def->isBoss;
+            r.y = contenu;
+            r.h = (region ? titreH : 0.0f) + caseH;
+            contenu += r.h + cg;
+            rangees.push_back(r);
+        }
+        ++rangees.back().n;
+    }
+    contenu -= cg;
+    auto rangeeDe = [&](int i) {
+        for (size_t r = 0; r < rangees.size(); ++r)
+            if (i >= rangees[r].first && i < rangees[r].first + rangees[r].n) return static_cast<int>(r);
+        return 0;
+    };
+
+    if (v.depuis < 0.0f) {
+        // The first drawing: the first new creature, else the first known, else the first shadow; its row in view.
+        v.depuis = ui.time();
+        int neuve = -1, connue = -1;
+        for (int i = n - 1; i >= 0; --i) {
+            const Fiche& f = fiches[static_cast<size_t>(i)];
+            if (f.vue) connue = i;
+            if (f.vue && v.neuves.contains(f.def->id)) neuve = i;
+        }
+        v.choisi = neuve >= 0 ? neuve : connue >= 0 ? connue : 0;
+        const Rangee& r = rangees[static_cast<size_t>(rangeeDe(v.choisi))];
+        v.col = v.choisi - r.first;
+        ui.setScroll("best", std::max(0.0f, r.y + r.h - vueG.h));
+        if (neuve >= 0) g.uiSound("story_glow", 0.6f);
+    }
+    v.choisi = std::clamp(v.choisi, 0, n - 1);
+    // From shadow to colours, under the player's eyes (0.6 s); the names are written at once.
+    const float k = std::clamp((ui.time() - v.depuis) / 0.6f, 0.0f, 1.0f);
+    auto teinte = [&](const Fiche& f) { return v.neuves.contains(f.def->id) ? Color::lerp(Color{0, 0, 0, 255}, Color::white(), k) : Color::white(); };
+
+    v.grille = vueG;
+    v.fiche = panneau;
+    ui.beginScroll("best", vueG, contenu);
+    const float top = vueG.y - ui.scrollOffset();
+    auto caseRect = [&](const Rangee& r, int c) {
+        const float y = top + r.y + (r.titre ? titreH : 0.0f);
+        return r.gardien ? Rect{vueG.x, y, gw, caseH} : Rect{vueG.x + static_cast<float>(c) * (caseW + cg), y, caseW, caseH};
+    };
+    for (size_t ri = 0; ri < rangees.size(); ++ri) {
+        const Rangee& r = rangees[ri];
+        const std::string id = "best" + std::to_string(ri);
+        // Every row is a stop, in view or not: the scroll follows the focus (its title with it).
+        menu.stop(id, true);
+        const Rect rowRect{vueG.x, top + r.y, gw, r.h};
+        ui.hotspot(id, rowRect);  // pointing shows the card: nothing to press
+        if (ui.focused(id) && !ui.usingPointer()) {
+            // The first time the keys reach the grid (a tab changed from a row, ↓ from the tabs): the row of the creature
+            // described, not the first one — the new creature stays under the player's eyes.
+            if (const int but = rangeeDe(v.choisi); std::exchange(v.arrive, false) && but != static_cast<int>(ri)) {
+                ui.setFocus("best" + std::to_string(but));
+                continue;
+            }
+            const int avant = std::min(v.col, r.n - 1);
+            if (const int nc = std::clamp(avant + menu.choiceStep(id), 0, r.n - 1); nc != avant) {
+                v.col = nc;
+                g.uiSound("ui_move", 0.5f);
+            }
+            v.choisi = r.first + std::min(v.col, r.n - 1);
+        }
+        if (ui.usingPointer())  // the last card stays when the mouse leaves the grid
+            for (int c = 0; c < r.n; ++c)
+                if (ui.mouseOver(caseRect(r, c))) {
+                    v.choisi = r.first + c;
+                    v.col = c;
+                }
+    }
+    for (const Rangee& r : rangees) {
+        const Rect rowRect{vueG.x, top + r.y, gw, r.h};
+        if (!rowRect.intersects(vueG)) continue;  // out of view: nothing drawn, its sheet not loaded
+        const Fiche& tete = fiches[static_cast<size_t>(r.first)];
+        if (r.titre) {
+            // The region: its count first (the guardian with it), its name in the rest.
+            int vues = 0, total = 0;
+            for (const Fiche& f : fiches)
+                if (f.region.id == tete.region.id) {
+                    ++total;
+                    vues += f.vue ? 1 : 0;
+                }
+            const std::string compte = std::to_string(vues) + "/" + std::to_string(total);
+            const float cw = width(ui, compte, FontFace::Bold, tfs);
+            const float my = rowRect.y + titreH * 0.5f;
+            ui.label(compte, {vueG.x + gw, my}, tfs, th.textDim, Align::Right, FontFace::Bold, VAlign::Middle);
+            ligne(ui, tete.region.name, {vueG.x, my}, tfs, gw - cw - 10.0f * u, tete.region.color, FontFace::Bold);
+        }
+        for (int c = 0; c < r.n; ++c) {
+            const int i = r.first + c;
+            const Fiche& f = fiches[static_cast<size_t>(i)];
+            const Rect cr = caseRect(r, c);
+            v.cases.push_back(cr);
+            const bool on = i == v.choisi;
+            const float rad = 8.0f * u;
+            ui.r().fillRoundedRect(cr, rad, f.vue ? kCase : kOmbre);
+            ui.r().drawRoundedRect(cr, rad, on ? kCyan : r.gardien ? kOr : kBord, std::max(1.0f, (on ? 2.5f : r.gardien ? 2.0f : 1.0f) * u));
+            if (!r.gardien) {
+                dessinerCreature(g, f, Rect{cr.x, cr.y, cr.w, 96.0f * u}.expanded(-6.0f * u), teinte(f));
+                // The band of the name is kept, even empty: a shadow tells no name.
+                if (f.vue) ligne(ui, f.def->name, {cr.center().x, cr.bottom() - nomH * 0.5f - 2.0f * u}, cfs, cr.w - 8.0f * u, th.text, FontFace::Body, Align::Center);
+                continue;
+            }
+            // The guardian's band: its drawing on 40 %, then « Gardien », its name once met, where the fight stands.
+            const float iw = cr.w * 0.40f;
+            dessinerCreature(g, f, Rect{cr.x, cr.y, iw, cr.h}.expanded(-6.0f * u), teinte(f));
+            const float tx = cr.x + iw + 8.0f * u, tw = cr.right() - 10.0f * u - tx;
+            const float l1 = lineHeight(ui, FontFace::Body, cfs) + 2.0f * u, l2 = lineHeight(ui, FontFace::Bold, bfs) + 2.0f * u;
+            float y = cr.center().y - (l1 + (f.vue ? l2 : 0.0f) + l1) * 0.5f;
+            ligne(ui, "Gardien", {tx, y + l1 * 0.5f}, cfs, tw, kOr);
+            y += l1;
+            if (f.vue) {
+                ligne(ui, f.def->name, {tx, y + l2 * 0.5f}, bfs, tw, th.text, FontFace::Bold);
+                y += l2;
+            }
+            if (!f.vue) ligne(ui, pasRencontre(f), {tx, y + l1 * 0.5f}, cfs, tw, th.textDim);
+            else if (f.vaincu) dessinerVaincu(ui, {tx, y + l1 * 0.5f}, l1 - 2.0f * u, cfs, tw);
+            else ligne(ui, "Pas encore vaincu.", {tx, y + l1 * 0.5f}, cfs, tw, th.warm);
+        }
+    }
+    ui.endScroll();
+    const Fiche& f = fiches[static_cast<size_t>(v.choisi)];
+    dessinerFiche(g, f, panneau, u, teinte(f));
+}
+
 // ------------------------------------------------------------------------------------------------------------ a shop
 
 namespace {
@@ -281,17 +577,20 @@ public:
         const float k = std::min(1.0f, t_ / 0.2f);
         ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
         const float pad = ui.s(32);
-        const float W = std::min(ui.s(900), ui.screenW() - ui.s(40));
         const float tfs = 30.0f, dfs = 17.0f, nfs = 21.0f, bfs = 19.0f;
         const float titleH = lineHeight(ui, FontFace::Title, tfs) + ui.s(6), descH = lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
         const float noticeH = lineHeight(ui, FontFace::Body, dfs) + ui.s(12), btnH = ui.s(48);
         const float fixed = pad + titleH + descH + ui.s(14) + ui.s(10) + noticeH + btnH + pad;
         const float rowGap = ui.s(6);
-        const float rowMin = lineHeight(ui, FontFace::Bold, nfs) + lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
-        // One column while every ware keeps a row of its full height; else two, then three (a shop with many wares).
+        const float rowFull = lineHeight(ui, FontFace::Bold, nfs) + lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
+        // One column while every ware keeps a row of its full height; else two, in a wider panel; and when two are not
+        // enough, rows of one line (the name alone). (tests/test_outremonde_ecrans.cpp fills the shop to reach each.)
         const float room = ui.screenH() - ui.s(20) - fixed;
-        int cols = 1;
-        while (cols < 3 && static_cast<float>((n + cols - 1) / cols) * (rowMin + rowGap) > room) ++cols;
+        const auto fits = [&](int c, float h) { return static_cast<float>((n + c - 1) / c) * (h + rowGap) <= room; };
+        const int cols = fits(1, rowFull) ? 1 : 2;
+        const bool compact = cols == 2 && !fits(2, rowFull);
+        const float rowMin = compact ? lineHeight(ui, FontFace::Bold, nfs) + ui.s(10) : rowFull;
+        const float W = std::min(ui.s(cols == 1 ? 900 : 1180), ui.screenW() - ui.s(40));
         const int rows = std::max(1, (n + cols - 1) / cols);
         const float colGap = ui.s(10);
         const float rowH = std::clamp(room / static_cast<float>(rows) - rowGap, rowMin, std::max(rowMin, ui.s(68)));
@@ -342,9 +641,13 @@ public:
             right -= ownW + ui.s(18);
             const float tx = r.x + ui.s(8) + ic + ui.s(14);
             const float nh = lineHeight(ui, FontFace::Bold, nfs), dh = lineHeight(ui, FontFace::Body, dfs);
-            const float top = r.y + (rowH - nh - dh) * 0.5f;
-            ligne(ui, w.o->name, {tx, top + nh * 0.5f}, nfs, right - tx, ui.theme().text, FontFace::Bold);
-            ligne(ui, w.o->description, {tx, top + nh + dh * 0.5f}, dfs, right - tx, ui.theme().textDim);
+            if (compact) {
+                ligne(ui, w.o->name, {tx, r.center().y}, nfs, right - tx, ui.theme().text, FontFace::Bold);
+            } else {
+                const float top = r.y + (rowH - nh - dh) * 0.5f;
+                ligne(ui, w.o->name, {tx, top + nh * 0.5f}, nfs, right - tx, ui.theme().text, FontFace::Bold);
+                ligne(ui, w.o->description, {tx, top + nh + dh * 0.5f}, dfs, right - tx, ui.theme().textDim);
+            }
             if (pressed) {
                 const int before = p->etat.bourse;
                 game_.outremondeOrder(Commande::acheter(boutique_, w.index).pack());
