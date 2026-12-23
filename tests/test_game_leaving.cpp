@@ -296,6 +296,18 @@ private:
     bool given_ = false;
 };
 
+/// This computer's link to that relay, the game started.
+std::unique_ptr<NetCoopLink> silentLink() {
+    auto link = std::make_unique<NetCoopLink>(std::make_unique<SilentRelay>(), "Lyra");
+    link->start();
+    for (int i = 0; i < 600 && !link->go(); ++i) {
+        link->update(1.0f / 120.0f);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    CHECK(link->go().has_value() && link->resumeSupported());
+    return link;
+}
+
 /// The exit reached and its film skipped: the level is completed at the next step.
 void complete(GameWorld& w) {
     for (auto& e : w.entities())
@@ -454,14 +466,7 @@ TEST_CASE("game leaving: a training's banner starts the next attempt once, not a
 
 TEST_CASE("game leaving: a team's power choice (network) opens over a game, never over one that is leaving") {
     TeamRun r;
-    auto link = std::make_unique<NetCoopLink>(std::make_unique<SilentRelay>(), "Lyra");
-    link->start();
-    for (int i = 0; i < 600 && !link->go(); ++i) {
-        link->update(1.0f / 120.0f);
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    }
-    CHECK(link->go().has_value() && link->resumeSupported());
-    r.show(makeCoopGame(*r.g, duo(CoopSetup::Mode::Online), std::move(link)));
+    r.show(makeCoopGame(*r.g, duo(CoopSetup::Mode::Online), silentLink()));
     r.offeredAndAnswered();
     // The pause stops nobody online: Nova, carried on, touches the tablet under it. The window waits for the pause.
     key(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
@@ -474,9 +479,13 @@ TEST_CASE("game leaving: a team's power choice (network) opens over a game, neve
     r.choose("coop/pause/quit");
     r.left();
     CHECK(coopLobbyView(*r.app.topScene()).has_value());
-    // The game kept still has the offer, for the player's return.
+    // The game kept still has the offer: « Revenir dans la partie », and its window opens over it.
     CHECK(r.g->keptGame.get() == r.scene);
     CHECK(r.host->world()->powerOfferFor(0) != nullptr);
+    r.app.switchScene(resumeCoopGame(*r.g, silentLink()), 0.3f);
+    for (int i = 0; i < 90 && r.app.sceneCount() < 2; ++i) r.app.runFrames(1);
+    CHECK(r.app.sceneCount() == 2);
+    CHECK(dynamic_cast<PowerChoiceScene*>(r.app.topScene()) != nullptr);
 }
 
 TEST_CASE("game leaving: a team's power choice (one PC) opens over a game, never over one that is leaving") {
