@@ -9932,6 +9932,12 @@
    ]
   },
   {
+   "fr": "Aucun collier dans ton sac",
+   "where": [
+    "ui/screens/OutremondeNiche.cpp"
+   ]
+  },
+  {
    "fr": "Aucun combat",
    "where": [
     "ui/screens/RaidResultsScene.cpp"
@@ -91825,12 +91831,6 @@
    ]
   },
   {
-   "fr": "Pour un compagnon : à la niche de la base, il prend ensuite le rôle d'un autre de tes compagnons, autant de fois que tu veux.",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
    "fr": "Pour un groupe de 2 à 8 joueurs. Survolez un chiffre, ou donnez-lui le focus (flèches, croix), pour son détail.",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -139974,6 +139974,12 @@
    "fr": "À la main",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "À la niche, un compagnon prend le rôle d'un autre, à volonté.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
