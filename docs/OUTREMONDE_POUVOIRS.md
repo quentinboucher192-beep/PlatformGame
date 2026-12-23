@@ -113,9 +113,12 @@ aérienne sont passifs : leur leçon est un parcours, pas une touche.
   vingt tablettes il faudrait une troisième rangée : la grille la dessine (les cases rapetissent), mais ce n'est pas mesuré.
 - **Il n'y a pas de roue des pouvoirs** : le choix se fait dans cette grille (clavier, manette, souris, déjà testés) ; la roue du jeu
   est celle des formes.
-- **Les touches** : voir le test « nineteen tablets in the world » — chaque pouvoir à touche garde une touche du clavier à lui
-  (trente touches de repli, `kKeyFallback`) ; la manette a dix entrées libres (`kPadFallback`) : au-delà de dix pouvoirs à touche,
-  les boutons sont partagés entre pouvoirs, jamais entre deux pouvoirs portés (quatre emplacements). C'est la limite réelle.
+- **Les touches**, mesurées par le test « nineteen tablets in the world » : sur les 19 pouvoirs, **12 se déclenchent par une touche à
+  eux** (les 7 autres sont passifs ou se font avec Saut, Attaque, Interagir). Au clavier, les 12 ont chacun leur touche, sans
+  aucun partage (trente touches de repli, `kKeyFallback` : il en reste). À la manette, il y a dix entrées libres (`kPadFallback`) :
+  avec 12 pouvoirs à touche, chacun garde un bouton mais **des boutons sont partagés entre pouvoirs** — jamais entre deux pouvoirs
+  PORTÉS, puisque Nova en porte quatre au plus. C'est la limite réelle : elle n'ôte rien au joueur, qui peut régler chaque bouton
+  dans « Touches de ce niveau ». Rien à changer pour 19 tablettes.
 
 ## La conception d'origine (2.192.0)
 

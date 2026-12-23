@@ -3,6 +3,8 @@
 // nothing is gained by it. The real world holds few tablets: a small level here holds six.
 
 #include <algorithm>
+#include <cstdlib>
+#include <set>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -18,6 +20,7 @@
 #include "game/outremonde/Commande.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
+#include "game/powers/PowerKeys.h"
 #include "game/powers/Powers.h"
 #include "tests/TestFramework.h"
 
@@ -658,4 +661,67 @@ TEST_CASE("outremonde pouvoirs: a power a thief holds — put away and on again,
     v.step(300);
     CHECK(!v.nova().powerStolen("shield"));
     CHECK(v.portes() == (Ids{"dash", "shield"}));
+}
+
+#ifdef _WIN32
+#define COSMIC_OMT_NULL "NUL"
+#else
+#define COSMIC_OMT_NULL "/dev/null"
+#endif
+
+TEST_CASE("outremonde pouvoirs: the plan of the tablets (tools/levelgen/outremonde_tablettes.py --check) holds — every door opens with what its way gives, each power once, the three delivered where they are") {
+    if (std::system("python3 -c \"import json\" > " COSMIC_OMT_NULL " 2>&1") != 0) {
+        std::printf("  (python3 absent : vérification du plan des tablettes sautée)\n");
+        return;
+    }
+    CHECK(std::system("python3 tools/levelgen/outremonde_tablettes.py --check > " COSMIC_OMT_NULL " 2>&1") == 0);
+    // The check is not a formality: a plan whose door asks for what lies behind it is refused, and so is a power
+    // placed twice (the plan's own data, changed in memory).
+    const char* casse =
+        "python3 -c \"import sys; sys.path.insert(0, 'tools/levelgen'); import outremonde_tablettes as t; "
+        "g = t.TABLETTES['sables'].pop(); t.TABLETTES['forge'].append(g); sys.exit(0 if t.verifier() else 1)\" > " COSMIC_OMT_NULL " 2>&1";
+    CHECK(std::system(casse) == 0);
+    const char* deuxFois =
+        "python3 -c \"import sys; sys.path.insert(0, 'tools/levelgen'); import outremonde_tablettes as t; "
+        "t.TABLETTES['ciel'].append(dict(t.TABLETTES['racines'][0], livree=None)); sys.exit(0 if t.verifier() else 1)\" > " COSMIC_OMT_NULL " 2>&1";
+    CHECK(std::system(deuxFois) == 0);
+    const char* deplacee =
+        "python3 -c \"import sys; sys.path.insert(0, 'tools/levelgen'); import outremonde_tablettes as t; "
+        "t.TABLETTES['racines'][1]['livree'] = 'r0_0'; sys.exit(0 if t.verifier() else 1)\" > " COSMIC_OMT_NULL " 2>&1";
+    CHECK(std::system(deplacee) == 0);
+}
+
+TEST_CASE("outremonde pouvoirs: nineteen tablets in the world — every power with a key has one of its own on the keyboard; the pad shares past ten, never between two carried") {
+    // The world as the plan fills it: one tablet for each power of the game.
+    LevelData l = LevelData::makeEmpty(outremonde::kLevelId, "Test", "sylvanox");
+    int avecTouche = 0;
+    for (const PowerDefinition* def : content().powers()) {
+        LevelObject o;
+        o.id = "tablette_" + def->id;
+        o.type = "power_unlock";
+        o.layer = "gameplay";
+        o.rect = {400.0f, 776, 24, 24};
+        o.props = {{"power", def->id}};
+        l.objects.push_back(o);
+        avecTouche += powerUsesKey(*def) ? 1 : 0;
+    }
+    CHECK(content().powers().size() == 19);  // the plan places nineteen: a twentieth power asks for its tablet
+    const PowerKeyMap m = levelPowerKeys(l, content(), InputBindings::defaults(), nullptr);
+    CHECK(static_cast<int>(m.powers.size()) == avecTouche);
+    std::set<int> touches;
+    int sansTouche = 0, sansBouton = 0;
+    for (const ResolvedPowerKey& r : m.powers) {
+        if (r.key == SDL_SCANCODE_UNKNOWN) {
+            ++sansTouche;
+            std::printf("  sans touche au clavier : %s (demandée par la commande « %s »)\n", r.power.c_str(), r.keyCommand.c_str());
+        } else {
+            CHECK(touches.insert(static_cast<int>(r.key)).second);  // never one key for two powers
+        }
+        sansBouton += r.pad.kind == PadBinding::Kind::None ? 1 : 0;
+    }
+    std::printf("  %d pouvoirs à touche sur %zu ; clavier : %d sans touche ; manette : %d sans bouton, boutons partagés : %s\n", avecTouche,
+                content().powers().size(), sansTouche, sansBouton, m.sharedPad ? "oui" : "non");
+    CHECK(sansTouche == 0);
+    CHECK(m.sharedPad == padsShared(static_cast<size_t>(avecTouche)));
+    if (!m.sharedPad) CHECK(sansBouton == 0);
 }
