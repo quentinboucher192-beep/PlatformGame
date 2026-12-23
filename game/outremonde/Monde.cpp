@@ -1,0 +1,172 @@
+#include "game/outremonde/Monde.h"
+
+#include <algorithm>
+#include <cmath>
+#include <set>
+
+#include "engine/core/FileUtil.h"
+#include "engine/core/Log.h"
+#include "engine/core/Paths.h"
+
+namespace cosmic::outremonde {
+
+namespace {
+
+constexpr double kEdge = 1.0e7;  // no world goes that far (as origineOf)
+
+bool plainId(const std::string& s) {
+    return !s.empty() && s.size() <= 32 &&
+           std::all_of(s.begin(), s.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
+}
+
+/// A level file of the Outremonde's own folder, and nothing that climbs out of it.
+bool plainFile(const std::string& s) {
+    const std::string dir = "outremonde/", ext = ".json";
+    if (s.size() <= dir.size() + ext.size() || s.size() > 96 || !s.starts_with(dir) || !s.ends_with(ext) || s == kMondeFile) return false;
+    const std::string name = s.substr(dir.size(), s.size() - dir.size() - ext.size());
+    return std::all_of(name.begin(), name.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
+}
+
+/// `n` whole numbers of the world, read from an array (false: not that).
+bool whole(const Json& a, size_t n, double* out) {
+    if (!a.is_array() || a.size() != n) return false;
+    for (size_t i = 0; i < n; ++i) {
+        if (!a[i].is_number()) return false;
+        const double v = a[i].get<double>();
+        if (!std::isfinite(v) || std::abs(v) > kEdge || v != std::floor(v)) return false;
+        out[i] = v;
+    }
+    return true;
+}
+
+int count(const Json& j, const char* key, int most) {
+    const Json v = jfield(j, key);
+    if (!v.is_number_integer()) return -1;
+    const long long n = v.get<long long>();
+    return n < 0 || n > most ? -1 : static_cast<int>(n);
+}
+
+}  // namespace
+
+Monde Monde::seul() {
+    Monde m;
+    m.fichiers.push_back({"seuil", kLevelFile, {}, {}, {}, 0, 0});
+    return m;
+}
+
+std::optional<Monde> Monde::fromJson(const Json& j, std::string* error) {
+    auto no = [&](const std::string& why) -> std::optional<Monde> {
+        if (error) *error = why;
+        return std::nullopt;
+    };
+    if (!j.is_object() || jstr(j, "format") != "cosmic-outremonde-monde") return no("ce n'est pas un index du monde");
+    if (jfield(j, "version") != Json(1)) return no("index d'une autre version");
+    const Json files = jfield(j, "fichiers"), regions = jfield(j, "regions");
+    if (!files.is_array() || files.empty() || files.size() > 64) return no("aucun fichier, ou trop");
+    if (!regions.is_array() || regions.size() > 256) return no("régions illisibles");
+    Monde m;
+    for (const Json& f : files) {
+        if (!f.is_object()) return no("fichier illisible");
+        Fichier e;
+        const Json id = jfield(f, "id"), file = jfield(f, "fichier"), names = jfield(f, "regions");
+        if (!id.is_string() || !file.is_string()) return no("fichier sans nom");
+        e.id = id.get<std::string>();
+        e.fichier = file.get<std::string>();
+        if (!plainId(e.id) || m.fichier(e.id)) return no("identifiant de fichier refusé : " + e.id);
+        if (!plainFile(e.fichier)) return no("fichier hors du dossier de l'Outremonde : " + e.fichier);
+        double o[2], r[4];
+        if (!whole(jfield(f, "origine"), 2, o) || !whole(jfield(f, "rect"), 4, r) || r[2] <= 0.0 || r[3] <= 0.0) return no("place refusée : " + e.id);
+        e.origine = {static_cast<float>(o[0]), static_cast<float>(o[1])};
+        e.rect = {static_cast<float>(r[0]), static_cast<float>(r[1]), static_cast<float>(r[2]), static_cast<float>(r[3])};
+        if (!names.is_array() || names.empty()) return no("fichier sans région : " + e.id);
+        for (const Json& n : names) {
+            if (!n.is_string() || !plainId(n.get<std::string>())) return no("région refusée dans " + e.id);
+            e.regions.push_back(n.get<std::string>());
+        }
+        e.salles = count(f, "salles", 100000);
+        e.balises = count(f, "balises", 100000);
+        if (e.salles <= 0 || e.balises < 0) return no("comptes refusés : " + e.id);
+        for (const Fichier& other : m.fichiers) {
+            if (other.rect.intersects(e.rect)) return no(e.id + " et " + other.id + " se recouvrent");
+            if (other.fichier == e.fichier) return no("fichier nommé deux fois : " + e.fichier);
+        }
+        m.fichiers.push_back(std::move(e));
+    }
+    std::set<std::string> seen;
+    for (const Json& r : regions) {
+        if (!r.is_object()) return no("région illisible");
+        const Json id = jfield(r, "id"), name = jfield(r, "name"), file = jfield(r, "fichier");
+        if (!id.is_string() || !name.is_string() || !file.is_string()) return no("région sans nom");
+        Lieu l;
+        l.region = {id.get<std::string>(), name.get<std::string>(), Color::fromHex(jstr(r, "color"), Color::white())};
+        if (!plainId(l.region.id) || !seen.insert(l.region.id).second) return no("région refusée : " + l.region.id);
+        const Fichier* in = m.fichier(file.get<std::string>());
+        if (!in || std::find(in->regions.begin(), in->regions.end(), l.region.id) == in->regions.end()) return no("région dans aucun fichier : " + l.region.id);
+        l.fichier = static_cast<int>(in - m.fichiers.data());
+        m.regions.push_back(std::move(l));
+    }
+    for (const Fichier& f : m.fichiers)
+        for (const std::string& id : f.regions)
+            if (!seen.contains(id) || m.fichierDe(id) != &f) return no("région sans fiche, ou dans deux fichiers : " + id);
+    return m;
+}
+
+Monde Monde::lire() { return lire(Paths::dataDir() / kMondeFile); }
+
+Monde Monde::lire(const std::filesystem::path& file) {
+    const auto j = FileUtil::loadJsonIfExists(file);
+    std::string why = "fichier introuvable";
+    if (j) {
+        if (auto m = fromJson(*j, &why)) return std::move(*m);
+    }
+    Log::warn("Outremonde : index du monde illisible ({}) : le monde d'un seul fichier.", why);
+    return seul();
+}
+
+const Monde::Fichier* Monde::fichier(const std::string& id) const {
+    for (const Fichier& f : fichiers)
+        if (f.id == id) return &f;
+    return nullptr;
+}
+
+const Monde::Fichier* Monde::fichierDe(const std::string& region) const {
+    for (const Lieu& l : regions)
+        if (l.region.id == region) return &fichiers[static_cast<size_t>(l.fichier)];
+    return nullptr;
+}
+
+const Monde::Fichier* Monde::fichierA(Vec2 monde) const {
+    for (const Fichier& f : fichiers)
+        if (f.rect.contains(monde)) return &f;
+    return nullptr;
+}
+
+int Monde::salles() const {
+    int n = 0;
+    for (const Fichier& f : fichiers) n += f.salles;
+    return n;
+}
+
+std::string Monde::ecart(const Fichier& f, const LevelData& level) const {
+    const Vec2 o = origineOf(level);
+    if (o != f.origine) return "origine";
+    const Rect in{level.bounds.x + o.x, level.bounds.y + o.y, level.bounds.w, level.bounds.h};
+    if (in.x != f.rect.x || in.y != f.rect.y || in.w != f.rect.w || in.h != f.rect.h) return "rect";
+    const Layout lay = Layout::of(level);
+    if (static_cast<int>(lay.rooms.size()) != f.salles) return "salles";
+    std::vector<std::string> held;  // in the file's own order of regions, those that have a room
+    for (const Region& r : lay.regions)
+        if (std::any_of(lay.rooms.begin(), lay.rooms.end(), [&](const Room& room) { return room.region == r.id; })) held.push_back(r.id);
+    if (held != f.regions) return "regions";
+    for (const Room& room : lay.rooms)
+        if (fichierDe(room.region) != &f) return "salle d'une région d'un autre fichier : " + room.id;
+    for (const Region& r : lay.regions) {
+        const auto known = std::find_if(regions.begin(), regions.end(), [&](const Lieu& l) { return l.region.id == r.id; });
+        if (known != regions.end() && (known->region.name != r.name || known->region.color != r.color)) return "nom ou couleur de " + r.id;
+    }
+    const int balises = static_cast<int>(std::count_if(level.objects.begin(), level.objects.end(), [](const LevelObject& ob) { return ob.type == "checkpoint"; }));
+    if (balises != f.balises) return "balises";
+    return {};
+}
+
+}  // namespace cosmic::outremonde

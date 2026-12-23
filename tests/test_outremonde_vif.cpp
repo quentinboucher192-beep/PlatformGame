@@ -355,6 +355,8 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 22 97
     CHECK(v.vif().reserve() == (livre != livres.end() ? livre->second.vifs : gagnes(total)));
     CHECK(v.vif().especes.size() == 8);  // a guardian is no species: no first-time bonus, no weariness
     CHECK(v.vif().payes.contains(gardien));
+    for (const outremonde::Room& r : salles.rooms)
+        if (r.kind != "seuil" && !v.vif().payes.contains(r.id)) std::printf("  salle jamais payée : %s\n", r.id.c_str());
     CHECK(v.vif().payes.size() == static_cast<size_t>(n));  // every room but the Seuil, and it (65 as released)
     // Another of the same object (a visit made again after a cut): never paid twice.
     v.w->spawnEnemy(std::string("aieule_racine"), v.nova().feet(), false, gardien)->kill(*v.w);
