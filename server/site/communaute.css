@@ -276,6 +276,7 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .om-facts dt{color:var(--dim);font-size:12px;overflow-wrap:anywhere}
 .om-facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .om-sel{outline:2px solid var(--acc);outline-offset:-2px}
+.om-wrap{overflow-wrap:anywhere}
 .om-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .om-zoom{display:flex;gap:6px}
 .om-check{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
@@ -311,7 +312,7 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .om-lead{margin:0;font-size:16px;overflow-wrap:anywhere}
 .om-h{margin:6px 0 0;padding-bottom:4px;font-size:18px;border-bottom:1px solid var(--line2);overflow-wrap:anywhere}
 .om-fiche h4{margin:8px 0 0;font-size:14px;color:var(--dim)}
-.om-fiche section:focus{outline:none}
+.om-fiche section:focus-visible{outline:2px solid var(--line2);outline-offset:4px}
 .om-toc ol.in{margin:0;padding:12px 14px 12px 42px}
 .om-toc{max-width:420px}
 .om-navlinks{display:flex;flex-wrap:wrap;gap:4px 14px}

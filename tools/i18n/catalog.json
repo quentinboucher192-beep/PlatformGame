@@ -5339,12 +5339,6 @@
    ]
   },
   {
-   "fr": "amenée par ",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "ami",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -7105,6 +7099,7 @@
   {
    "fr": "Armure",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeScreens.cpp"
@@ -10122,12 +10117,6 @@
    ]
   },
   {
-   "fr": "Aucun gardien du monde ne la donne pour l'instant.",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "Aucun groupe",
    "where": [
     "ui/online/ContribTable.cpp"
@@ -11915,6 +11904,12 @@
    "fr": "Auréole du Pèlerin",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Aussi : ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -15023,6 +15018,7 @@
   {
    "fr": "Boutique",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },
@@ -18632,12 +18628,6 @@
    ]
   },
   {
-   "fr": "Ce qu'il ouvre",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "Ce qu'il ouvre quand assez d'entrées sont actives",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -19462,7 +19452,7 @@
    ]
   },
   {
-   "fr": "Ces salles ont un obstacle qu'il ouvre :",
+   "fr": "Ces salles ont un obstacle que ce pouvoir ouvre :",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -24407,12 +24397,6 @@
    ]
   },
   {
-   "fr": "colonne {0}, étage {1}",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "Colonne à rebours",
    "where": [
     "data/raids/essais/innomme/zone_1.json",
@@ -24988,6 +24972,12 @@
    ]
   },
   {
+   "fr": "Comment y entrer",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Commentaire",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -25312,6 +25302,7 @@
    "fr": "Compagnon",
    "where": [
     "data/achievements/achievements.json",
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js",
     "ui/screens/MainMenuScene.cpp",
     "ui/screens/OutremondeCompagnons.cpp"
@@ -29822,6 +29813,7 @@
   {
    "fr": "Créature",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },
@@ -31380,6 +31372,12 @@
    "fr": "dans une nouvelle création · {0}",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "dans une salle : ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -38254,12 +38252,6 @@
    ]
   },
   {
-   "fr": "Elle est aussi ",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "elle frappe là où vous étiez : bougez",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
@@ -38573,6 +38565,7 @@
   {
    "fr": "Emplacements",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/ChallengesScene.cpp"
    ]
@@ -39649,6 +39642,12 @@
    "fr": "En raid, les noms, les bulles et les titres ne passent plus jamais sous le HUD ni les uns sur les autres.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "en renfort de ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -46013,6 +46012,7 @@
   {
    "fr": "Forme de Nova",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },
@@ -47215,6 +47215,7 @@
    "fr": "Gardien",
    "where": [
     "game/outremonde/Compagnons.cpp",
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js",
     "ui/screens/CollectionScene.cpp",
     "ui/screens/OutremondeScreens.cpp"
@@ -80593,6 +80594,7 @@
    "fr": "Objet",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },
@@ -82727,6 +82729,12 @@
    ]
   },
   {
+   "fr": "Ouvre",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ouvre la porte du gardien de sa région.",
    "where": [
     "data/outremonde/objets.json"
@@ -83064,12 +83072,6 @@
    ]
   },
   {
-   "fr": "Où il sert",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "Où il vit",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -83089,12 +83091,6 @@
   },
   {
    "fr": "Où l'obtenir",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
-   "fr": "Où la trouver",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -87005,6 +87001,18 @@
    ]
   },
   {
+   "fr": "Peut attaquer",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Peut sauter",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Peut être activé par un événement",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -87897,12 +87905,6 @@
     "data/enemies/drake_coureur.json",
     "data/enemies/titanus.json",
     "game/enemies/EnemyMechanicsJson.cpp"
-   ]
-  },
-  {
-   "fr": "Place",
-   "where": [
-    "server/site/outremonde.js"
    ]
   },
   {
@@ -91217,6 +91219,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/tas/TasMemoryFile.cpp",
     "server/site/communaute.js",
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js",
     "ui/screens/AdminTasMemory.cpp",
     "ui/screens/LevelPowerKeysScene.cpp",
@@ -102996,6 +102999,7 @@
   {
    "fr": "Région",
    "where": [
+    "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
   },
@@ -105711,12 +105715,6 @@
    "fr": "Saut, double saut, puis un troisième élan : visez la corniche.",
    "where": [
     "data/levels/glacior_01.json"
-   ]
-  },
-  {
-   "fr": "Saute",
-   "where": [
-    "server/site/outremonde.js"
    ]
   },
   {
@@ -123442,7 +123440,7 @@
    ]
   },
   {
-   "fr": "Une salle de la région {0}.",
+   "fr": "Une salle de cette région : {0}.",
    "where": [
     "server/site/outremonde.js"
    ]
@@ -124185,6 +124183,12 @@
    "fr": "Utilisés par :",
    "where": [
     "ui/screens/AdminAssets.cpp"
+   ]
+  },
+  {
+   "fr": "Utilité",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -127214,6 +127218,12 @@
     "ui/screens/ChallengesScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/RaceScene.cpp"
+   ]
+  },
+  {
+   "fr": "Voir aussi",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -132832,12 +132842,6 @@
    ]
   },
   {
-   "fr": "{0} de l'Outremonde",
-   "where": [
-    "server/site/outremonde.js"
-   ]
-  },
-  {
    "fr": "{0} de la base",
    "where": [
     "ui/screens/OutremondeBase.cpp"
@@ -137001,6 +137005,12 @@
    ]
   },
   {
+   "fr": "{0} · wiki de l'Outremonde",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "{0} · y {1}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -139165,6 +139175,12 @@
   },
   {
    "fr": "À sa défaite",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "À sa défaite apparaît : ",
    "where": [
     "server/site/outremonde.js"
    ]

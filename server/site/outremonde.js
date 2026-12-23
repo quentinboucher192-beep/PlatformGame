@@ -5,16 +5,12 @@
 
 import { h, fill } from "./dom.js";
 import { t, N_, num, language } from "./i18n.js";
-import { CHEST_KINDS, FICHE_TYPES, MAP_MARKS, PASSAGE_KINDS, ROOM_KINDS, omCreatureType, omEverythingHref, omHref, omMapHref, omMaps, omNavbox, omSearch, omUnlocks } from "./outremonde-data.js";
+import { CHEST_KINDS, FICHE_TYPES, MAP_MARKS, PASSAGE_KINDS, ROOM_KINDS, omCreatureType, omEverythingHref, omHref, omMapHref, omMaps, omNavbox, omPlayable, omSearch, omUnlocks, RESULT_TYPES } from "./outremonde-data.js";
 
 const SECTIONS = [
     ["", N_("Vue d'ensemble")], ["carte", N_("Carte")], ["salles", N_("Salles")], ["creatures", N_("Créatures")], ["gardiens", N_("Gardiens")], ["objets", N_("Objets")],
     ["boutiques", N_("Boutiques")], ["pouvoirs", N_("Pouvoirs")], ["formes", N_("Formes, armures et compagnons")], ["debloquer", N_("Où tout débloquer")], ["tout", N_("Tout afficher")],
 ];
-const RESULT_TYPES = {
-    region: N_("Région"), salle: N_("Salle"), creature: N_("Créature"), gardien: N_("Gardien"), objet: N_("Objet"), boutique: N_("Boutique"),
-    pouvoir: N_("Pouvoir"), forme: N_("Forme de Nova"), armure: N_("Armure"), compagnon: N_("Compagnon"),
-};
 
 let index = null;
 const regionData = new Map(); // region id → its rooms, once loaded
@@ -48,8 +44,8 @@ export async function wikiOutremonde(ui, rest, params) {
     const body =
         regional && !region ? h("p", { class: "hint" }, rest[1] ? t("Cette région de l'Outremonde n'existe pas.") : t("Aucune région de l'Outremonde n'est encore ouverte."))
         : section === "carte" ? await pageMap(ctx)
-        : section === "fiche" ? await pageFiche(ctx, rest[1] ?? "", decodeURIComponent(rest[2] ?? ""))
-        : section === "debloquer" ? pageUnlocks(ctx)
+        : section === "fiche" ? rest.length > 3 ? h("p", { class: "hint" }, t("Cette page du wiki de l'Outremonde n'existe pas.")) : await pageFiche(ctx, rest[1] ?? "", rest[2] ?? "")
+        : section === "debloquer" ? (rest.length > 1 ? h("p", { class: "hint" }, t("Cette page du wiki de l'Outremonde n'existe pas.")) : pageUnlocks(ctx))
         : section === "salles" ? pageRooms(ctx)
         : section === "creatures" ? pageCreatures(ctx)
         : section === "gardiens" ? pageGuardians(ctx)
@@ -174,11 +170,13 @@ function pageOverview(ctx) {
     ];
 }
 
+const playable = omPlayable;
+
 function pageSearch(ctx, q) {
-    const results = omSearch(ctx.index, ctx.rooms, q);
-    if (!results.length) return h("p", { class: "hint" }, t("Rien dans l'Outremonde ne correspond à « {0} ».", q));
+    const results = omSearch(ctx.index, ctx.rooms, q, t);
+    if (!results.length) return h("p", { class: "hint om-wrap" }, t("Rien dans l'Outremonde ne correspond à « {0} ».", q));
     return [
-        h("p", { class: "hint" }, t("{0} {0|résultat|résultats} pour « {1} » dans tout l'Outremonde.", results.length, q)),
+        h("p", { class: "hint om-wrap" }, t("{0} {0|résultat|résultats} pour « {1} » dans tout l'Outremonde.", results.length, q)),
         table(ctx, 
             [[t("Sorte")], [t("Nom")], [t("Salles"), "w"]],
             results.map((r) => [
@@ -224,7 +222,7 @@ function pageRooms(ctx) {
     ];
 }
 
-const calledBy = (ctx, c) => [t("amenée par "), list(c.summoned_by.map((id) => link(ctx, "creature", id)))];
+const calledBy = (ctx, c) => [t("en renfort de "), list(c.summoned_by.map((id) => link(ctx, "creature", id)))];
 const whereCreature = (ctx, c) => (c.rooms.length ? [roomLinks(ctx, c.rooms), c.summoned_by.length ? [" — ", calledBy(ctx, c)] : null] : ctx.maps.region.get(c.region)?.open ? (c.summoned_by.length ? calledBy(ctx, c) : t("dans aucune salle pour l'instant")) : [t("région pas encore ouverte"), c.summoned_by.length ? [" — ", calledBy(ctx, c)] : null]);
 
 function pageCreatures(ctx) {
@@ -245,7 +243,7 @@ function pageCreatures(ctx) {
                             num(c.hp), num(c.damage), num(c.speed),
                             c.attacks.length ? list(c.attacks.map((a) => `${loc(a)} (${loc(a, "type")}, ${num(a.damage)})`)) : "—",
                             num(c.placed),
-                            [whereCreature(ctx, c), c.spawns ? h("div", { class: "hint" }, t("Vaincue, elle laisse : "), link(ctx, "creature", c.spawns.id), times(c.spawns.n)) : null],
+                            [whereCreature(ctx, c), c.spawns ? h("div", { class: "hint" }, t("À sa défaite apparaît : "), link(ctx, "creature", c.spawns.id), times(c.spawns.n)) : null],
                         ]),
                     ),
                 ),
@@ -273,7 +271,7 @@ function pageGuardians(ctx) {
                         "p",
                         {},
                         h("b", {}, t("Où : ")), whereCreature(ctx, c),
-                        form ? [" · ", h("b", {}, t("Forme donnée : ")), link(ctx, "forme", form.id), form.ready ? "" : [" (", t("pas encore jouable"), ")"]] : null,
+                        form ? [" · ", h("b", {}, t("Forme donnée : ")), link(ctx, "forme", form.id), playable(form) ? "" : [" (", t("pas encore jouable"), ")"]] : null,
                         c.enrage ? [" · ", t("Entre en rage après {0} s de combat.", num(c.enrage))] : null,
                     ),
                     table(ctx, 
@@ -293,7 +291,7 @@ function whereObject(ctx, o) {
     const parts = [
         ...o.shops.map((s) => [link(ctx, "boutique", s.id), " (", t("{0} éclats", num(s.price)), ")"]),
         ...o.chests.map((c) => [label(CHEST_KINDS, c.kind), t(" : "), roomLink(ctx, c.room), times(c.n)]),
-        ...o.rooms.map((r) => [t("posé : "), roomLink(ctx, r.room), times(r.n)]),
+        ...o.rooms.map((r) => [t("dans une salle : "), roomLink(ctx, r.room), times(r.n)]),
         ...o.guardians.map((id) => [t("donné par le gardien vaincu : "), roomLink(ctx, id)]),
     ];
     return parts.length ? h("ul", { class: "om-list" }, parts.map((p) => h("li", {}, p))) : t("nulle part dans le monde pour l'instant");
@@ -375,7 +373,7 @@ function pageForms(ctx) {
                         f.passages.length || f.rooms.length
                             ? list([...f.passages.map((p) => [label(PASSAGE_KINDS, p.kind), times(p.n)]), ...(f.rooms.length ? [[t("salles : "), roomLinks(ctx, f.rooms)]] : [])])
                             : "—",
-                        f.ready ? t("jouable") : t("pas encore jouable"),
+                        playable(f) ? t("jouable") : t("pas encore jouable"),
                     ]),
                 ),
             ),
@@ -602,18 +600,22 @@ function ficheOf(ctx, type, id) {
     const sections = [];
     const add = (title, content) => content && sections.push([title, content]);
     const rows = (cols, lines) => (lines.length ? table(ctx, cols, lines) : null);
-    const roomRows = (entries) => rows([[t("Salle")], [t("Région")], [t("Sorte")], [t("Nombre"), 1]], entries.map((e) => {
-        const r = maps.salle.get(e.id ?? e.room ?? e);
-        return [roomLink(ctx, r.id), link(ctx, "region", r.region), kindOf(r), num(e.n ?? 1)];
-    }));
+    // « Nombre » only when the catalogue counts (a list of room ids says where, not how many).
+    const roomRows = (entries) => {
+        const counted = entries.some((e) => typeof e === "object" && e.n !== undefined);
+        return rows([[t("Salle")], [t("Région")], [t("Sorte")], ...(counted ? [[t("Nombre"), 1]] : [])], entries.map((e) => {
+            const r = maps.salle.get(e.id ?? e.room ?? e);
+            return [roomLink(ctx, r.id), link(ctx, "region", r.region), kindOf(r), ...(counted ? [num(e.n ?? 1)] : [])];
+        }));
+    };
     if (type === "creature") {
         const region = maps.region.get(o.region);
         const lair = ctx.rooms.find((r) => r.guardian === o.id);
         const form = index.forms.find((f) => f.guardian === o.id);
         const prizes = index.objects.filter((x) => lair && x.guardians.includes(lair.id));
-        add(t("Où la trouver"), [
+        add(t("Emplacements"), [
             o.rooms.length ? roomRows(o.rooms) : h("p", { class: "om-p" }, region?.open ? t("Dans aucune salle pour l'instant.") : t("Sa région n'est pas encore ouverte : aucune salle ne l'abrite pour l'instant.")),
-            o.summoned_by.length ? h("p", { class: "om-p" }, t("Elle est aussi "), calledBy(ctx, o), ".") : null,
+            o.summoned_by.length ? h("p", { class: "om-p" }, t("Aussi : "), calledBy(ctx, o), ".") : null,
         ]);
         add(t("Attaques"), rows(
             [[t("Attaque")], [t("Sorte")], [t("Dégâts"), 1], [t("Portée"), 1], [t("Préparation (s)"), 1], [t("Recharge (s)"), 1], [t("Appelle")]],
@@ -623,9 +625,12 @@ function ficheOf(ctx, type, id) {
             [[t("Phase")], [t("À partir de"), 1], [t("Attaques"), "w"], [t("Ce que dit le jeu"), "w"]],
             o.phases.map((p) => [h("b", {}, loc(p)), t("{0} % des points de vie", num(Math.round(p.threshold * 100))), list(p.attacks.map((a) => loc(a))), loc(p, "text") ? quote(loc(p, "text")) : "—"]),
         ));
-        if (o.guardian && (form || prizes.length))
+        // Only what the WORLD gives: without a lair nothing is promised (the form's own page says it is not given yet).
+        const given = lair && form?.given_in.includes(lair.id) ? form : null;
+        if (lair && (given || prizes.length || lair.hearts))
             add(t("Ce que donne sa défaite"), h("ul", { class: "om-list" },
-                form ? h("li", {}, t("la forme "), link(ctx, "forme", form.id), form.ready ? "" : [" (", t("pas encore jouable"), ")"]) : null,
+                given ? h("li", {}, t("la forme "), link(ctx, "forme", given.id), omPlayable(given) ? "" : [" (", t("pas encore jouable"), ")"]) : null,
+                lair.hearts ? h("li", {}, typeName(ctx, "heart_container"), times(lair.hearts)) : null,
                 prizes.map((x) => h("li", {}, link(ctx, "objet", x.id))),
             ));
         if (o.spawns) add(t("À sa défaite"), h("p", { class: "om-p" }, t("Vaincue, elle laisse : "), link(ctx, "creature", o.spawns.id), times(o.spawns.n)));
@@ -641,14 +646,15 @@ function ficheOf(ctx, type, id) {
     }
     if (type === "objet") {
         const chestOf = index.chests.filter((c) => c.key === o.id);
-        add(t("Où le trouver"), [
+        add(t("Emplacements"), [
             !o.shops.length && !o.chests.length && !o.rooms.length && !o.guardians.length ? h("p", { class: "om-p" }, t("Nulle part dans le monde pour l'instant.")) : null,
             o.shops.length ? [h("h4", {}, t("En boutique")), rows([[t("Boutique")], [t("Prix"), 1], [t("Salles"), "w"]], o.shops.map((s) => [link(ctx, "boutique", s.id), t("{0} éclats", num(s.price)), orDash((maps.boutique.get(s.id)?.rooms ?? []).map((r) => roomLink(ctx, r)))]))] : null,
             o.chests.length ? [h("h4", {}, t("Dans les coffres")), rows([[t("Salle")], [t("Coffre")], [t("Nombre"), 1]], o.chests.map((c) => [roomLink(ctx, c.room), label(CHEST_KINDS, c.kind), num(c.n)]))] : null,
             o.rooms.length ? [h("h4", {}, t("Posé dans une salle")), roomRows(o.rooms)] : null,
             o.guardians.length ? [h("h4", {}, t("Donné par un gardien vaincu")), roomRows(o.guardians)] : null,
         ]);
-        if (chestOf.length) add(t("Ce qu'il ouvre"), h("p", { class: "om-p" }, list(chestOf.map((c) => label(CHEST_KINDS, c.kind))), "."));
+        if (o.id === "recep" && maps.objet.has("frecep")) add(t("Voir aussi"), h("p", { class: "om-p" }, link(ctx, "objet", "frecep")));
+        if (chestOf.length) add(t("Ouvre"), h("p", { class: "om-p" }, list(chestOf.map((c) => label(CHEST_KINDS, c.kind))), "."));
         return {
             name: loc(o), kind: t("Objet"), picture: "objet/" + o.id, lead: loc(o, "description"),
             facts: [[t("Catégorie"), loc(o, "category")], [t("Prix"), o.shops.length ? t("{0} éclats", num(o.price)) : t("ne se vend pas")], o.pile ? [t("Par case du sac"), num(o.pile)] : null],
@@ -657,21 +663,21 @@ function ficheOf(ctx, type, id) {
     }
     if (type === "boutique") {
         add(t("Étal"), rows([[t("Objet")], [t("Catégorie")], [t("Prix"), 1], [t("Ce qu'il fait"), "w"]], o.articles.map((a) => [link(ctx, "objet", a.id), loc(maps.objet.get(a.id), "category"), t("{0} éclats", num(a.price)), loc(maps.objet.get(a.id), "description")])));
-        add(t("Où la trouver"), o.rooms.length ? roomRows(o.rooms) : h("p", { class: "om-p" }, t("Nulle part dans le monde pour l'instant.")));
+        add(t("Emplacements"), o.rooms.length ? roomRows(o.rooms) : h("p", { class: "om-p" }, t("Nulle part dans le monde pour l'instant.")));
         return { name: loc(o), kind: t("Boutique"), picture: "boutique/" + o.id, lead: loc(o, "description"), facts: [[t("Articles"), num(o.articles.length)], [t("Salles"), orDash(o.rooms.map((r) => roomLink(ctx, r)))]], sections };
     }
     if (type === "pouvoir") {
         add(t("Où l'obtenir"), [o.start ? h("p", { class: "om-p" }, t("Nova l'a dès son arrivée dans l'Outremonde.")) : null, o.tablets.length ? roomRows(o.tablets) : o.start ? null : h("p", { class: "om-p" }, t("Aucune tablette du monde ne le donne pour l'instant."))]);
-        add(t("Où il sert"), o.gates.length ? [h("p", { class: "om-p" }, t("Ces salles ont un obstacle qu'il ouvre :")), roomRows(o.gates)] : null);
+        add(t("Utilité"), o.gates.length ? [h("p", { class: "om-p" }, t("Ces salles ont un obstacle que ce pouvoir ouvre :")), roomRows(o.gates)] : null);
         return { name: loc(o), kind: t("Pouvoir"), picture: "pouvoir/" + o.id, lead: loc(o, "description"), facts: [[t("Énergie"), num(o.energy)], [t("Recharge"), t("{0} s", num(o.cooldown, 2))], [t("Dès l'arrivée"), yesNo(o.start)]], sections };
     }
     if (type === "forme") {
-        add(t("Où l'obtenir"), o.id === "nova" ? h("p", { class: "om-p" }, t("C'est Nova elle-même.")) : o.given_in.length ? [o.guardian ? h("p", { class: "om-p" }, t("Vaincs "), link(ctx, "creature", o.guardian), t(" dans son antre :")) : null, roomRows(o.given_in)] : h("p", { class: "om-p" }, o.ready ? t("Aucun gardien du monde ne la donne pour l'instant.") : t("Cette forme n'est pas encore jouable : aucun gardien du monde ne la donne.")));
+        add(t("Où l'obtenir"), o.id === "nova" ? h("p", { class: "om-p" }, t("C'est Nova elle-même.")) : o.given_in.length ? [o.guardian ? h("p", { class: "om-p" }, t("Vaincs "), link(ctx, "creature", o.guardian), t(" dans son antre :")) : null, roomRows(o.given_in)] : h("p", { class: "om-p" }, t("Cette forme n'est pas encore jouable : aucun gardien du monde ne la donne.")));
         add(t("Salles où elle seule entre"), o.rooms.length ? roomRows(o.rooms) : null);
         add(t("Passages qu'elle seule prend"), o.passages.length ? h("ul", { class: "om-list" }, o.passages.map((p) => h("li", {}, label(PASSAGE_KINDS, p.kind), times(p.n)))) : null);
         return {
             name: loc(o), kind: t("Forme de Nova"), picture: "forme/" + o.id, lead: [loc(o, "opens"), loc(o, "limit") ? [" ", loc(o, "limit")] : null],
-            facts: [[t("Jouable"), yesNo(o.ready)], o.guardian ? [t("Gardien"), link(ctx, "creature", o.guardian)] : o.guardian_name ? [t("Gardien"), loc(o, "guardian_name")] : null, [t("Saute"), yesNo(o.jump)], [t("Attaque"), yesNo(o.attack)], [t("Monte un compagnon"), yesNo(o.mount)], [t("Dégâts reçus"), `× ${num(o.hurt, 2)}`]],
+            facts: [[t("Jouable"), yesNo(omPlayable(o))], o.guardian ? [t("Gardien"), link(ctx, "creature", o.guardian)] : o.guardian_name ? [t("Gardien"), loc(o, "guardian_name")] : null, [t("Peut sauter"), yesNo(o.jump)], [t("Peut attaquer"), yesNo(o.attack)], [t("Monte un compagnon"), yesNo(o.mount)], [t("Dégâts reçus"), `× ${num(o.hurt, 2)}`]],
             sections,
         };
     }
@@ -694,8 +700,8 @@ function ficheOf(ctx, type, id) {
     add(t("Ce qu'elle contient"), facts.length ? h("dl", { class: "om-facts" }, facts.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])) : h("p", { class: "om-p" }, t("Rien à ramasser ni à combattre ici.")));
     add(t("La voir"), h("p", { class: "om-p" }, h("a", { href: mapHref(o) }, t("Voir sur la carte")), " · ", h("a", { href: omEverythingHref(o) }, t("Cette salle dans « Tout afficher »"))));
     return {
-        name: loc(o), kind: kindOf(o), picture: null, color: maps.region.get(o.region)?.color, lead: o.kind === "seuil" ? t("La première salle de l'Outremonde : celle où le portail te dépose.") : t("Une salle de la région {0}.", loc(maps.region.get(o.region))),
-        facts: [[t("Région"), link(ctx, "region", o.region)], [t("Sorte"), kindOf(o)], o.kind === "seuil" ? null : [t("Place"), t("colonne {0}, étage {1}", num(o.col), num(o.row))], [t("Taille"), t("{0} × {1} pixels", num(o.rect[2]), num(o.rect[3]))], o.access ? [t("Pour y entrer"), [t("la forme "), link(ctx, "forme", o.access)]] : null],
+        name: loc(o), kind: kindOf(o), picture: null, color: maps.region.get(o.region)?.color, lead: o.kind === "seuil" ? t("La première salle de l'Outremonde : celle où le portail te dépose.") : t("Une salle de cette région : {0}.", loc(maps.region.get(o.region))),
+        facts: [[t("Région"), link(ctx, "region", o.region)], [t("Sorte"), kindOf(o)], [t("Taille"), t("{0} × {1} pixels", num(o.rect[2]), num(o.rect[3]))]],
         sections,
     };
 }
@@ -716,7 +722,7 @@ async function pageFiche(ctx, type, id) {
     return h(
         "article",
         { class: "om-fiche" },
-        h("header", { class: "om-fiche-head" }, h("h2", {}, f.name), h("p", { class: "hint" }, t("{0} de l'Outremonde", f.kind))),
+        h("header", { class: "om-fiche-head" }, h("h2", {}, f.name), h("p", { class: "hint" }, t("{0} · wiki de l'Outremonde", f.kind))),
         h(
             "aside",
             { class: "om-infobox box", "aria-label": t("En bref") },
@@ -761,13 +767,13 @@ function pageUnlocks(ctx) {
         : w.how === "boutique" ? [link(ctx, "boutique", w.shop), " (", t("{0} éclats", num(w.price)), ")"]
         : w.how === "coffre" ? [label(CHEST_KINDS, w.kind), t(" : "), roomLink(ctx, w.room), times(w.n)]
         : w.how === "pose" ? [t("posé : "), roomLink(ctx, w.room), times(w.n ?? 1)]
-        : [t("prends la forme "), link(ctx, "forme", w.form), w.room ? [t(", depuis "), roomLink(ctx, w.room)] : null];
+        : [t("prends la forme "), link(ctx, "forme", w.form)];
     return [
         h("p", { class: "hint" }, t("Tout ce que tu peux obtenir ou ouvrir dans l'Outremonde, avec chaque endroit où le monde le donne. Ces listes sont calculées à partir du monde du jeu, à chaque livraison.")),
         UNLOCK_GROUPS.map(([key, title]) => {
             const lines = all.filter((u) => u.group === key);
             if (!lines.length) return null;
-            return ctx.ui.box(t(title), table(ctx, [[key === "coeurs" || key === "salles" ? t("Salle") : t("Quoi")], [t("Comment l'obtenir"), "w"]], lines.map((u) => [h("b", {}, link(ctx, u.type, u.id)), u.ways.length ? h("ul", { class: "om-list" }, u.ways.map((w) => h("li", {}, way(w, u)))) : t("nulle part dans le monde pour l'instant")])));
+            return ctx.ui.box(t(title), table(ctx, [[key === "coeurs" || key === "salles" ? t("Salle") : t("Quoi")], [key === "salles" ? t("Comment y entrer") : t("Comment l'obtenir"), "w"]], lines.map((u) => [h("b", {}, link(ctx, u.type, u.id)), u.ways.length ? h("ul", { class: "om-list" }, u.ways.map((w) => h("li", {}, way(w, u)))) : t("nulle part dans le monde pour l'instant")])));
         }),
     ];
 }

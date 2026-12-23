@@ -11,7 +11,6 @@ import path from "node:path";
 import { HIDDEN_TYPES, SHOWN_TYPES } from "./outremonde-types.mjs";
 
 /** Shown as a count under the editor's own name of the type (objectTypes.json). */
-const MECHANIC_TYPES = ["spikes", "bounce_pad", "moving_platform", "door"];
 
 /**
  * The world as the game ships it — the ONE place that knows its files and its keys (the format moves: a larger world
@@ -302,17 +301,23 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
                 bump(rooms.get(r.id).gates, "power", p.power);
                 if (pw && !pw.gates.includes(r.id)) pw.gates.push(r.id);
             }
-        } else if (o.type === "heart_container") room.hearts += p.hearts ?? 1;
+        } else if (o.type === "heart_container") {
+            // A crystal heart IS a heart receptacle lying in the room: the object's « where » says so.
+            room.hearts += p.hearts ?? 1;
+            if (objects.has("recep")) bump(objects.get("recep").rooms, "room", room.id, p.hearts ?? 1);
+        }
         else if (o.type === "health_orb") room.orbs++;
         else if (o.type === "shard") {
             room.shards++;
+            if (objects.has("eclat")) bump(objects.get("eclat").rooms, "room", room.id, 1);
         } else if (o.type === "secret_area") room.secret = { message: p.message ?? "", message_en: en(p.message ?? "") };
         else if (o.type === "combat_zone") room.arena = true;
         else if (o.type === "om_terrain") room.base = true;
         else if (o.type === "sign") room.signs.push({ text: p.text ?? "", text_en: en(p.text ?? "") });
         else if (o.type === "crevice" || o.type === "wire") {
             // The opening or the wire itself: counted with the room's passages below (metadata.outremonde.passages).
-        } else if (MECHANIC_TYPES.includes(o.type)) bump(room.mechanics, "type", o.type, 1, { name: typeName.get(o.type) ?? o.type, name_en: en(typeName.get(o.type) ?? o.type) });
+        } else bump( // every other type the wiki shows is a mechanic of the room: a new one is never silently dropped
+            room.mechanics, "type", o.type, 1, { name: typeName.get(o.type) ?? o.type, name_en: en(typeName.get(o.type) ?? o.type) });
     }
     // A passage is told in the room it starts from (just above its mouth, on the floor) and in the room it leads to
     // (where it lies): the same room for a cage, a room and its nook otherwise.

@@ -96,6 +96,12 @@ describe("fiches du wiki de l'Outremonde", () => {
             const ways = of("formes", r.forme)[0]?.ways ?? [];
             if (boss && registre.formes.find((f: any) => f.id === r.forme)?.ready) expect(ways).toContainEqual({ how: "gardien", room: r.id, creature: boss.props.enemy });
         }
+        // Today's world: the lair of the Roots gives Mini, nothing gives the Drill — said so, and never « playable ».
+        expect(of("formes", "mini")[0].ways).toEqual([{ how: "gardien", room: om.rooms.find((r: any) => r.forme === "mini").id, creature: "aieule_racine" }]);
+        for (const f of index.forms) if (f.ready && f.id !== "nova" && !f.given_in.length) {
+            expect(of("formes", f.id)[0].ways, f.id).toEqual([]);
+            expect(site.omPlayable(f), f.id).toBe(false);
+        }
         expect(of("formes", "nova")[0].ways).toEqual([{ how: "depart" }]);
         // Objects: every ready one, with each shop that sells it (at its price) and each chest that holds it.
         expect(all.filter((u: any) => u.group === "objets").map((u: any) => u.id).sort()).toEqual(objets.objets.filter((o: any) => o.pret).map((o: any) => o.id).sort());
@@ -105,12 +111,20 @@ describe("fiches du wiki de l'Outremonde", () => {
             const o = objets.objets.find((x: any) => x.id === id);
             if (o?.pret && o.prix > 0) expect(of("objets", id)[0].ways).toContainEqual({ how: "boutique", shop: b.id, price: o.prix });
         }
-        for (const o of ofType("om_objet")) expect(of("objets", o.props.objet)[0].ways.some((w: any) => w.how === "pose" && w.room === roomOf(o)), o.id).toBe(true);
+        for (const o of ofType("om_objet")) expect(of("objets", o.props.objet)[0].ways.some((w: any) => w.how === "pose" && w.room === roomOf(o) && w.n >= (o.props.n ?? 1)), o.id).toBe(true);
+        const lairs = om.rooms.filter((r: any) => ofType("enemy").some((o: any) => o.props.boss && roomOf(o) === r.id));
+        for (const id of registre.gardienRecompense) for (const r of lairs) expect(of("objets", id)[0].ways, id).toContainEqual({ how: "gardien", room: r.id, creature: ofType("enemy").find((o: any) => o.props.boss && roomOf(o) === r.id).props.enemy });
+        // The shards and the crystal hearts lying in the rooms are ways to get « eclat » and « recep ».
+        expect(sum(of("objets", "eclat")[0].ways.filter((w: any) => w.how === "pose"), (w: any) => w.n)).toBe(ofType("shard").length);
+        expect(sum(of("objets", "recep")[0].ways.filter((w: any) => w.how === "pose"), (w: any) => w.n)).toBe(sum(ofType("heart_container"), (o: any) => o.props.hearts ?? 1));
         for (const id of registre.gardienRecompense) expect(of("objets", id)[0].ways.filter((w: any) => w.how === "gardien").length).toBe(ofType("enemy").filter((o: any) => o.props.boss).length);
         // Hearts: all of them, room by room; the one a guardian keeps is said so.
         const hearts = all.filter((u: any) => u.group === "coeurs");
         expect(sum(hearts, (u: any) => u.ways[0].n)).toBe(sum(ofType("heart_container"), (o: any) => o.props.hearts ?? 1));
-        for (const o of ofType("heart_container")) expect(hearts.some((u: any) => u.id === roomOf(o)), o.id).toBe(true);
+        for (const o of ofType("heart_container")) {
+            const boss = ofType("enemy").find((e: any) => e.props.boss && roomOf(e) === roomOf(o));
+            expect(hearts.find((u: any) => u.id === roomOf(o)).ways[0], o.id).toMatchObject(boss ? { how: "gardien", creature: boss.props.enemy } : { how: "pose" });
+        }
         // Rooms only a form enters: each with its form.
         expect(all.filter((u: any) => u.group === "salles").map((u: any) => `${u.id} ${u.ways[0].form}`).sort()).toEqual(om.rooms.filter((r: any) => r.acces).map((r: any) => `${r.id} ${r.acces}`).sort());
     });
