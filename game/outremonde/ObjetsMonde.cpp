@@ -85,16 +85,18 @@ std::string sansCle(const std::string& sorte, const Partie* partie) {
     // Her keys lie in the bag she dropped with her last life: the world holds one key a chest, so « look elsewhere »
     // would be false. Said with the region where the bag waits.
     if (partie) {
-        const std::string key = Partie::cle(sorte);
-        for (const Chute& c : partie->etat.chutes) {
-            const bool held = std::any_of(c.piles.begin(), c.piles.end(), [&](const Pile& p) { return !p.vide() && (p.id == key || p.id == "passe"); });
-            if (!held) continue;
-            const Objet* o = partie->catalogue().objet(key);
-            const std::string name = o ? o->name : key;
-            const std::string where = partie->regionDe({c.x, c.y - 8.0f});
-            const char* chest = sorte == "fer" ? "Coffre en fer" : sorte == "cristal" ? "Coffre en cristal" : "Coffre en bois";
-            if (where.empty()) return std::format("{} : ta clé ({}) est dans ton sac tombé. Va le reprendre.", chest, name);
-            return std::format("{} : ta clé ({}) est dans ton sac tombé — {}. Va le reprendre.", chest, name, where);
+        // The bag holding the chest's own key first; else one holding a skeleton key. What is named is what lies there.
+        for (const std::string& wanted : {Partie::cle(sorte), std::string("passe")}) {
+            for (const Chute& c : partie->etat.chutes) {
+                const bool held = std::any_of(c.piles.begin(), c.piles.end(), [&](const Pile& p) { return !p.vide() && p.id == wanted; });
+                if (!held) continue;
+                const Objet* o = partie->catalogue().objet(wanted);
+                const std::string name = o ? o->name : wanted;
+                const std::string where = partie->regionDe({c.x, c.y - 8.0f});
+                const char* chest = sorte == "fer" ? "Coffre en fer" : sorte == "cristal" ? "Coffre en cristal" : "Coffre en bois";
+                if (where.empty()) return std::format("{} : ta clé ({}) est dans ton sac tombé. Va le reprendre.", chest, name);
+                return std::format("{} : ta clé ({}) est dans ton sac tombé — {}. Va le reprendre.", chest, name, where);
+            }
         }
     }
     if (sorte == "fer") return "Coffre en fer : il faut une Clé d'argent. Des coffres en bois en gardent, quelques salles aussi.";

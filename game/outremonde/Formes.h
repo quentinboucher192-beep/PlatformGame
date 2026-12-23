@@ -97,6 +97,9 @@ struct FormeState {
 struct FormesSave {
     uint16_t owned = 0;
     Forme current = Forme::Nova;
+    /// Forms won whose title was not shown yet (optional list « annonce »): told at the next quiet moment, even
+    /// in a later visit.
+    uint16_t annonce = 0;
     Json toJson() const;
     static FormesSave fromJson(const Json& j);
     bool operator==(const FormesSave&) const = default;
