@@ -6,6 +6,7 @@
 // ADMINISTRATION › Rapports (nothing over anything at 1280 × 720 and 1920 × 1080, in French and in English).
 
 #include <SDL3/SDL.h>
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <atomic>

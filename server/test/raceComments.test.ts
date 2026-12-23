@@ -5,7 +5,7 @@
 
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { api, registerPlayer, seedAll, type TestPlayer } from "./helpers";
+import { api, holdClock, registerPlayer, seedAll, type TestPlayer } from "./helpers";
 
 beforeEach(seedAll);
 
@@ -127,6 +127,7 @@ describe("commentaires des tentatives de la course à la vérification", () => {
         const orion = await registerPlayer("Orion");
         const run = await soloAttempt(nova, board);
         const statuses: number[] = [];
+        holdClock(); // counted in a fixed 10-minute window: none ends between the 9 comments
         for (let i = 0; i < 9; ++i) statuses.push((await api("POST", `${V}/races/runs/${run}/comments`, { token: orion.token, body: { body: `Message ${i}` } })).status);
         expect(statuses.slice(0, 8).every((s) => s === 201)).toBe(true);
         expect(statuses[8]).toBe(429);

@@ -5,6 +5,7 @@
 // on the real network thread.
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <chrono>
 #include <condition_variable>
 #include <cstdio>

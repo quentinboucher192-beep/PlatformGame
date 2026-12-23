@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <memory>
@@ -15,6 +16,7 @@
 #include "engine/rendering/Text.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Commande.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
 #include "tests/TestFramework.h"
@@ -160,6 +162,80 @@ TEST_CASE("outremonde écrans: the bag at the keyboard — an object of the firs
     CHECK(p.etat.rapide == "bombe");
     v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
     CHECK(p.etat.rapide.empty());
+}
+
+// The last region's map read from the pause by a player who has already been to the edges of the world: the explored box
+// stays the same, the time too, and the map shown must still be the new one.
+TEST_CASE("outremonde écrans: the maps of every region read — each ordinary room on the pause's map at once, no hidden one") {
+    Visite v;
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    if (!v.game || !v.game->world() || !v.game->outremondePartie()) return;
+    outremonde::Partie& p = *v.game->outremondePartie();
+    const outremonde::Layout layout = outremonde::Layout::of(v.game->world()->level());
+    const ExploredMap& map = v.game->explored();
+    // The last map is read in the Racines: Le Seuil is one room, a map is refused there.
+    const auto racines = std::find_if(layout.rooms.begin(), layout.rooms.end(), [](const outremonde::Room& r) { return r.region == "racines" && r.kind == "salle"; });
+    CHECK(racines != layout.rooms.end());
+    if (racines == layout.rooms.end()) return;
+    v.game->world()->player().teleportTo(racines->rect.center());
+    const int here = layout.roomAt(v.game->world()->player().center());
+    CHECK(here >= 0);
+    if (here < 0) return;
+    for (const outremonde::Region& r : layout.regions)
+        if (r.id != layout.rooms[static_cast<size_t>(here)].region) p.etat.cartes.push_back(r.id);  // told to the game with the last one
+    CHECK(p.etat.sac.ajouter(p.catalogue(), "carte", 1) == 0);
+    CHECK(p.etat.sac.cases[0].id == "carte");
+    Rect whole;
+    for (const outremonde::Room& r : layout.rooms)
+        if (r.kind != "cachee") whole = whole.empty() ? r.rect : whole.united(r.rect);
+    for (const outremonde::Room& r : layout.rooms)
+        if (r.kind != "cachee" && (r.rect.x == whole.x || r.rect.y == whole.y || r.rect.right() == whole.right() || r.rect.bottom() == whole.bottom()))
+            const_cast<ExploredMap&>(map).mark(r.rect);
+    const Rect box = map.seenBox();
+    auto unseen = [&] {
+        return std::count_if(layout.rooms.begin(), layout.rooms.end(), [&](const outremonde::Room& r) { return r.kind != "cachee" && !map.seenPoint(r.rect.center()); });
+    };
+    CHECK(unseen() > 0);
+
+    v.app.pushScene(std::make_unique<PauseScene>(*v.g, *v.game));
+    v.app.runFrames(5);
+    auto drawn = [&](const std::string& start) {
+        return std::any_of(v.dessines.begin(), v.dessines.end(), [&](const std::string& s) { return s.starts_with(start); });
+    };
+    CHECK(drawn("À la dernière balise") && !drawn("À la balise portable"));
+    v.press(SDL_SCANCODE_E, SDLK_E);
+    CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 1);
+    const MapPicture& picture = v.game->mapPicture();
+    for (int i = 0; i < 300 && !(picture.complete && picture.waited >= 5); ++i) v.app.runFrames(5);
+    CHECK(picture.complete && picture.waited >= 5);  // kept
+    v.game->outremondeOrder(outremonde::Commande::utiliser(outremonde::kSac, 0).pack());
+    CHECK(p.etat.cartes.size() == layout.regions.size());
+    CHECK(map.seenBox() == box);
+    v.dessines.clear();
+    v.app.runFrames(2);
+    CHECK(picture.waited <= 2);  // drawn again, with the rooms just revealed
+    CHECK(drawn("Ce que tu as exploré, et les régions dont tu as lu la carte"));
+    CHECK(!drawn("Seulement ce que vous avez"));
+
+    CHECK(unseen() == 0);
+    int inside = 0, leaked = 0;
+    for (const outremonde::Room& r : layout.rooms) {
+        if (r.kind != "cachee") continue;
+        for (int row = 0; row < map.rows; ++row)
+            for (int c = 0; c < map.cols; ++c) {
+                if (!r.rect.containsRect({map.bounds.x + static_cast<float>(c) * map.cell, map.bounds.y + static_cast<float>(row) * map.cell, map.cell, map.cell})) continue;
+                ++inside;
+                if (map.at(c, row)) ++leaked;
+            }
+    }
+    CHECK(inside > 0);
+    CHECK(leaked == 0);
+
+    // A portable beacon set: « Recommencer » says it goes there, and only once.
+    p.etat.camp = true;
+    v.dessines.clear();
+    v.app.runFrames(2);
+    CHECK(drawn("À la balise portable") && !drawn("À la dernière balise"));
 }
 
 // The shop with every ware it lists (11 at L'Épicerie, the ones not sold yet shown too for this measure), in French and

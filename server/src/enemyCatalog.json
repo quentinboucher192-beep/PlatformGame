@@ -33,6 +33,14 @@
    "name": "Aurorax"
   },
   {
+   "id": "avaloir",
+   "name": "Avaloir"
+  },
+  {
+   "id": "bechon",
+   "name": "Bêchon"
+  },
+  {
    "id": "bibliothecaire",
    "name": "Le Bibliothécaire"
   },
@@ -69,6 +77,14 @@
    "name": "Sablier du Colosse"
   },
   {
+   "id": "cornevent",
+   "name": "Cornevent"
+  },
+  {
+   "id": "crissel",
+   "name": "Crissel"
+  },
+  {
    "id": "crucible_heart",
    "name": "Cœur du Creuset"
   },
@@ -83,6 +99,10 @@
   {
    "id": "cryowyrm",
    "name": "Cryowyrm"
+  },
+  {
+   "id": "cymbalune",
+   "name": "Cymbalune"
   },
   {
    "id": "dragon_abysse",
@@ -257,6 +277,10 @@
    "name": "Tisseuse ardente"
   },
   {
+   "id": "enlisard",
+   "name": "Enlisard"
+  },
+  {
    "id": "etincelle",
    "name": "Étincelle du Phénix"
   },
@@ -317,6 +341,18 @@
    "name": "Feu follet gelé"
   },
   {
+   "id": "fuitard",
+   "name": "Fuitard"
+  },
+  {
+   "id": "fumerose",
+   "name": "Fumerose"
+  },
+  {
+   "id": "girovanne",
+   "name": "Girovanne"
+  },
+  {
    "id": "glaciarch",
    "name": "Glaciarque"
   },
@@ -341,12 +377,20 @@
    "name": "Golem des ruines"
   },
   {
+   "id": "gouttambre",
+   "name": "Gouttambre"
+  },
+  {
    "id": "graviton",
    "name": "Graviton"
   },
   {
    "id": "graviton_coeur",
    "name": "Cœur de gravité de Graviton"
+  },
+  {
+   "id": "grenaillon",
+   "name": "Grenaillon"
   },
   {
    "id": "heartbreaker",
@@ -425,6 +469,10 @@
    "name": "Liche"
   },
   {
+   "id": "lichevent",
+   "name": "Lichévent"
+  },
+  {
    "id": "lumignon",
    "name": "Lumignon"
   },
@@ -493,6 +541,10 @@
    "name": "Phyllie"
   },
   {
+   "id": "portejarre",
+   "name": "Portejarre"
+  },
+  {
    "id": "prime_sentinel",
    "name": "Sentinelle Prime"
   },
@@ -517,6 +569,14 @@
    "name": "Radicelle"
   },
   {
+   "id": "reine_sables",
+   "name": "La Reine des sables"
+  },
+  {
+   "id": "rivetin",
+   "name": "Rivetin"
+  },
+  {
    "id": "samarelle",
    "name": "Samarelle"
   },
@@ -527,6 +587,10 @@
   {
    "id": "sentinelle_cadran",
    "name": "La Sentinelle"
+  },
+  {
+   "id": "sillonnier",
+   "name": "Sillonnier"
   },
   {
    "id": "singularis",
@@ -597,6 +661,10 @@
    "name": "Vanne de pression"
   },
   {
+   "id": "ver_conduits",
+   "name": "Le Ver des conduits"
+  },
+  {
    "id": "voidworm",
    "name": "Voidworm"
   },
@@ -607,6 +675,10 @@
   {
    "id": "voidworm_poche",
    "name": "Poche de Voidworm"
+  },
+  {
+   "id": "voilesel",
+   "name": "Voilesel"
   },
   {
    "id": "weaver",

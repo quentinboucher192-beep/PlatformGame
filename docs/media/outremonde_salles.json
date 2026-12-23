@@ -57,13 +57,18 @@
     "crumble_platform",
     "moving_platform",
     "updraft",
-    "trigger"
+    "trigger",
+    "circuit",
+    "receptor",
+    "solid"
    ],
    "a_construire": "rien",
    "variantes": [
     "Préparer la course : la route est coupée, on pose d'abord les raccourcis avec des leviers sans chrono, puis on part.",
     "Le relais : chaque levier à chrono donne accès au suivant ; trois tronçons sans repos.",
-    "Le pont compté : le levier ne lance pas une porte mais une plateforme ou un souffle d'air, pour N secondes."
+    "Le pont compté : le levier ne lance pas une porte mais une plateforme ou un souffle d'air, pour N secondes.",
+    "Acheter du temps : d'autres leviers, un peu à l'écart de la route, rallongent chacun le compte à rebours ; mais le détour en mange aussi, et tous ne valent pas la peine.",
+    "La cible qu'on touche de loin : pas de levier, mais un récepteur qu'un tir réveille à distance ; on cherche d'où tirer, assez dégagé pour que le tir passe, assez près de la porte pour y arriver à temps."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -94,13 +99,18 @@
     "crumble_platform",
     "bubble",
     "solid",
-    "light"
+    "light",
+    "lever",
+    "decor",
+    "carry_block"
    ],
    "a_construire": "rien",
    "variantes": [
     "Le grand saut mural : presque aucune plateforme, seulement des piliers.",
     "Un appui, une fois : les appuis s'effondrent, l'aller et le retour ne passent pas par les mêmes.",
-    "Les dos gelés : on fige des créatures volantes avec une Fiole de givre (objet du sac) et on marche dessus ; les tuer, c'est se priver du chemin."
+    "Les dos gelés : on fige des créatures volantes avec une Fiole de givre (objet du sac) et on marche dessus ; les tuer, c'est se priver du chemin.",
+    "L'aller à pied : la grille du trésor est près de l'entrée, son levier tout au fond ; on y va par le sol, sans rien craindre, en suivant des yeux les deux lignes d'appuis au-dessus de sa tête. Une seule va jusqu'au trésor, et une fois le levier tiré, toucher le sol referme la grille.",
+    "La marche qu'on jette : des caisses attendent sur les corniches ; lancées dans le vide, elles deviennent des îlots où se poser. Il y a moins de caisses que de vides, on choisit lesquels combler."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -130,13 +140,20 @@
     "crumble_platform",
     "spikes",
     "oneway",
-    "checkpoint"
+    "checkpoint",
+    "solid",
+    "enemy",
+    "lever",
+    "circuit",
+    "door"
    ],
    "a_construire": "rien pour la fourche et le butin (mur d'épines, jamais livré : une salle d'essai d'abord) ; petit pour la montée : éteindre la pastille « Lave » du HUD quand la lave est arrêtée",
    "variantes": [
     "La fourche : chemin bas sûr et pauvre, chemin haut risqué et riche ; on décide en courant.",
     "Le butin qui pèse : le mur ne part que lorsqu'on prend l'objet au fond d'un cul-de-sac, et il faut ressortir.",
-    "La montée : le bas devient mortel (lave montante), on lit une paroi vers le haut ; mortelle, balise juste avant."
+    "La montée : le bas devient mortel (lave montante), on lit une paroi vers le haut ; mortelle, balise juste avant.",
+    "Se laisser doubler : le mur va plus vite que Nova, courir ne sert à rien ; on repère la fosse ou la corniche où il passe sans la toucher, puis on continue derrière lui jusqu'au suivant.",
+    "Fermer derrière soi : c'est une bande de créatures qui poursuit ; des leviers au passage font tomber une grille dans son dos pour quelques secondes. S'arrêter pour tirer, ou filer ?"
    ],
    "regions": [
     "Les Racines suspendues",
@@ -168,13 +185,16 @@
     "snowflake",
     "current",
     "ladder",
-    "shard"
+    "shard",
+    "portal"
    ],
    "a_construire": "rien dans une salle de 40 tuiles de haut ; moyen (une fois pour tout le générateur) pour de vrais puits de deux cases : salles hautes",
    "variantes": [
     "De flocon en flocon : descente lente, on change de porteur avant qu'il ne fonde.",
     "Le fil d'éclats : une ligne d'éclats dessine la chute parfaite ; c'est la trajectoire qui rapporte.",
-    "Le vent de travers : un courant pousse pendant la chute, il faut viser à côté."
+    "Le vent de travers : un courant pousse pendant la chute, il faut viser à côté.",
+    "Le puits sans fond : le portail du bas rend Nova en haut, et la chute recommence ; à chaque passage on retient un peu mieux où sont les niches, puis on choisit à quel tour les viser.",
+    "D'une paroi à l'autre : on descend en glissant contre le mur pour freiner, mais les épines passent d'un côté à l'autre ; il faut changer de paroi avant de les atteindre."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -198,13 +218,16 @@
     "cannon",
     "ladder",
     "flash_vine",
-    "bounce_pad"
+    "bounce_pad",
+    "lever"
    ],
    "a_construire": "rien (pendule et canon jamais livrés : une salle d'essai d'abord)",
    "variantes": [
     "Le réseau de gares : plusieurs câbles se croisent, on arrive ailleurs selon l'endroit où l'on lâche.",
     "La forêt de balanciers : on grimpe à la tige, on attend l'élan, on se lance.",
-    "La batterie de canons : chacun tire droit, on choisit dans lequel retomber."
+    "La batterie de canons : chacun tire droit, on choisit dans lequel retomber.",
+    "Le balancier arrêté : des leviers arrêtent et relancent les balanciers depuis le quai ; figé au bon instant, chacun devient une prise fixe au bon endroit du vide.",
+    "La hauteur à dépenser : tous les câbles descendent ; aller au bout rapproche mais fait perdre de la hauteur, et il en faut encore assez pour attraper le dernier. Un seul rebond en rend."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -228,13 +251,18 @@
     "laser",
     "spikes",
     "enemy",
-    "trigger"
+    "trigger",
+    "lever",
+    "circuit",
+    "door"
    ],
    "a_construire": "rien (les trajets à plusieurs arrêts, `path`, n'ont jamais servi dans un niveau livré)",
    "variantes": [
     "Tomber à côté : le porteur passe sous des obstacles ; on le quitte, on court en parallèle, on le rattrape.",
     "Deux wagons : deux trajets croisés, on saute de l'un à l'autre selon ce qui arrive.",
-    "L'ascenseur assiégé : une nacelle étroite monte sous les attaques des créatures ; on défend quelques tuiles."
+    "L'ascenseur assiégé : une nacelle étroite monte sous les attaques des créatures ; on défend quelques tuiles.",
+    "Le wagon à relancer : le porteur s'arrête au bout de quelques secondes ; des leviers au bord de la voie le relancent au passage. On choisit où le laisser mourir : avant le rayon, on attend ; dessous, on subit.",
+    "Deux tours de manège : le porteur tourne en rond sans jamais s'arrêter ; au premier tour on tire au passage les leviers qui éteignent les rayons et ouvrent le quai du second."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -257,13 +285,16 @@
     "conveyor",
     "solid",
     "cannon",
-    "zipline"
+    "zipline",
+    "crumble_platform"
    ],
-   "a_construire": "rien (accélérateur jamais livré : mesurer d'abord la portée du saut lancé) ; plus tard, pentes et loopings pour la forme Boule : moyen",
+   "a_construire": "rien (accélérateur jamais livré : mesurer d'abord la portée du saut lancé) ; plus tard, pentes et loopings pour la forme Boule : moyen ; à mesurer avant la première salle : en l'air, tenir la direction freine l'élan plus que la lâcher, et le Dash va presque aussi loin ; variante « Le ricochet » : petit — au besoin, ne plus freiner ainsi dans l'Outremonde",
    "variantes": [
     "Contre les tapis : certains tapis freinent, on choisit les voies qui portent.",
     "Le tremplin à étages : selon la vitesse gardée, on atteint la corniche basse, moyenne ou haute.",
-    "La descente glissante : aucun accélérateur, l'élan vient des chutes, et il faut savoir s'arrêter."
+    "La descente glissante : aucun accélérateur, l'élan vient des chutes, et il faut savoir s'arrêter.",
+    "La croûte trop mince : des dalles cèdent sous qui marche et ne portent que qui passe lancé ; ralentir, c'est tomber dans la cuvette.",
+    "Le ricochet : une corniche pend au milieu du vide, trop haute pour s'y poser en passant dessous ; en face, seulement un mur nu, trop loin pour un saut ordinaire. Lancée, Nova l'atteint, s'y accroche, monte un peu et repart en arrière vers la corniche."
    ],
    "regions": [
     "Les Conduits",
@@ -288,13 +319,18 @@
     "clock_hand",
     "gear",
     "flash_vine",
-    "time_field"
+    "time_field",
+    "winding_key",
+    "solid",
+    "ladder"
    ],
    "a_construire": "rien ; une seule horloge par salle (les plateformes au rythme suivent celle du niveau, les lasers celle de leur zone)",
    "variantes": [
     "Question et réponse : deux chemins alternés, ce qui s'éteint en haut s'allume en bas.",
     "L'aiguille : on court sur une aiguille qui tourne tant qu'elle n'est pas trop penchée.",
-    "La bulle lente : roues et crans trop rapides, et une bulle de temps à atteindre pour les prendre au ralenti."
+    "La bulle lente : roues et crans trop rapides, et une bulle de temps à atteindre pour les prendre au ralenti.",
+    "Le ressort qui se détend : crans et roues ne tournent qu'après un coup sur leur clé, vite d'abord, puis de plus en plus lentement jusqu'à l'arrêt. Partir tôt dans la cadence rapide, ou attendre la lente et risquer la panne ?",
+    "La descente en cadence : l'appui s'efface sous les pieds de Nova et la lâche ; elle ne choisit pas quand elle tombe, seulement de quel bord, pour trouver dessous celui qui vient de s'allumer."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -318,13 +354,17 @@
     "liquid",
     "slow_zone",
     "spikes",
-    "lever"
+    "lever",
+    "solid",
+    "oneway"
    ],
    "a_construire": "rien pour un vent constant (jamais livré) ; petit pour des rafales : donner à `current` les actions que `updraft` a déjà",
    "variantes": [
     "Le vent de côté : il ne freine pas, il déporte ; chaque saut se vise à côté.",
     "Les colonnes d'air : un levier choisit laquelle souffle ; on monte avec, on passe dessous sans.",
-    "Le delta : trois courants sous l'eau, on change de veine à l'embranchement."
+    "Le delta : trois courants sous l'eau, on change de veine à l'embranchement.",
+    "Le vent d'en haut : il pèse sur la tête et écrase les sauts ; sous les auvents il ne souffle pas. On cherche sous lequel prendre de la hauteur avant de ressortir dans le vent.",
+    "Dos au vent : la niche est hors de portée quand on passe devant ; il faut remonter jusqu'à l'abri d'après, se retourner et se jeter avec le vent, qui porte le saut par-dessus le vide."
    ],
    "regions": [
     "Les Conduits",
@@ -347,13 +387,17 @@
     "lever",
     "solid",
     "spikes",
-    "door"
+    "door",
+    "carry_block",
+    "pressure_plate"
    ],
-   "a_construire": "rien (zone de gravité jamais livrée : une salle d'essai d'abord ; plafond plein obligatoire)",
+   "a_construire": "rien (zone de gravité jamais livrée : une salle d'essai d'abord ; plafond plein obligatoire) ; variante « Ce qui tombe droit » : petit — porter la caisse quand Nova est à l'envers, la lâcher sans élan vers le haut, et pouvoir la remettre en place",
    "variantes": [
     "Les bandes : zones fixes alternées, on change de gravité en plein vol.",
     "Le grand retournement : un levier bascule toute la salle, le même couloir se parcourt deux fois.",
-    "Le levier du plafond : celui qui ouvre la porte du sol n'est atteignable qu'à l'envers."
+    "Le levier du plafond : celui qui ouvre la porte du sol n'est atteignable qu'à l'envers.",
+    "La ligne d'entre-deux : en bas on tombe vers le haut, en haut on tombe vers le bas ; Nova monte et descend autour de la limite et traverse ainsi un vide sans sol ni plafond, entre les épines.",
+    "Ce qui tombe droit : Nova se retourne, la caisse non ; portée au plafond puis lâchée au bon endroit, elle tombe au fond d'une cheminée hérissée de pics, bien trop haute pour qu'on y saute depuis le sol, sur la dalle qui l'attend."
    ],
    "regions": [
     "Les Jardins à l'envers",
@@ -384,7 +428,9 @@
    "variantes": [
     "La chaîne de lunes : la bonne sortie est à un endroit précis de chaque lune.",
     "La ceinture d'épines : on tourne en sautant par-dessus, dans les deux sens.",
-    "La lune cachée : on saute dans le vide en suivant une traînée d'éclats."
+    "La lune cachée : on saute dans le vide en suivant une traînée d'éclats.",
+    "Le satellite : une nacelle tourne autour de la lune, hors de portée de son attraction ; on choisit d'où sauter et quand, pour se poser dessus et se faire conduire à la lune suivante.",
+    "La lune hérissée : impossible de s'y poser, elle est couverte d'épines ; on entre dans son champ, on en longe la courbe en tombant, et on garde son saut en l'air pour ressortir de l'autre côté."
    ],
    "regions": [
     "Les Jardins à l'envers",
@@ -409,13 +455,16 @@
     "enemy",
     "door",
     "circuit",
-    "crumble_platform"
+    "crumble_platform",
+    "lever"
    ],
    "a_construire": "rien",
    "variantes": [
     "La fuite : une porte reste ouverte huit secondes ; filer sans combattre est permis.",
     "Le sol cède : on tombe dans une fosse habitée et il faut remonter.",
-    "Le gardien du coffre : on ouvre avec sa propre clé, en sachant que cela réveille quelque chose."
+    "Le gardien du coffre : on ouvre avec sa propre clé, en sachant que cela réveille quelque chose.",
+    "Du bon côté des barreaux : prendre le trésor fait tomber les grilles autour de Nova, pas autour des créatures ; à l'abri, elle les regarde rôder, puis choisit lequel des trois côtés ouvrir pour sortir.",
+    "Les cages calées : quatre cages s'ouvriront quand on prendra le trésor ; des leviers perchés permettent d'en condamner d'avance, et l'on choisit combien de détours risqués valent un combat plus court."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -450,13 +499,18 @@
     "crumble_platform",
     "damage_zone",
     "moving_platform",
-    "gravity_zone"
+    "gravity_zone",
+    "liquid",
+    "tide",
+    "lever"
    ],
    "a_construire": "rien ; hors des passages obligés tant que la victoire n'est pas gardée",
    "variantes": [
     "Le sol s'ouvre : la dalle du centre disparaît, il reste deux bords.",
     "La gravité bascule : Nova finit le combat depuis le plafond.",
-    "Le magma gagne : à chaque vague, un morceau de sol brûle ; les îlots sûrs rétrécissent."
+    "Le magma gagne : à chaque vague, un morceau de sol brûle ; les îlots sûrs rétrécissent.",
+    "L'eau monte : la première vague se bat à pied ; quand elle tombe, l'eau emplit la salle, et c'est à la nage qu'on atteint les tireurs jusque-là hors de portée sur leurs corniches.",
+    "Le terrain choisi : entre deux vagues, le calme dure tant qu'on veut ; deux leviers, l'un ouvre le sol en son milieu, l'autre lance un pont en hauteur ; on n'en tire qu'un, et il appelle la vague suivante."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -489,11 +543,13 @@
     "liquid",
     "circuit"
    ],
-   "a_construire": "rien (seuls la lave, l'acide et le magma blessent les créatures : ni pics, ni lasers, ni bombes posées)",
+   "a_construire": "rien (seuls la lave, l'acide et le magma blessent les créatures : ni pics, ni lasers, ni bombes posées) ; variante « La mèche qui court » : petit — deux créatures par région, la porteuse de mèche et la carapace (données et dessins), une règle (éteinte elle garde son poste, allumée elle suit Nova) et un levier qui les rappelle",
    "variantes": [
     "La trappe : tirer le levier quand elles sont dessus.",
     "Le taureau : aucun levier ; faire charger la Bogue dans la fosse et s'écarter.",
-    "La coulée : le magma balaie le sol dix secondes, il faut être perché avant."
+    "La coulée : le magma balaie le sol dix secondes, il faut être perché avant.",
+    "La mèche qui court : une seule créature s'allume quand on la frappe ; la carapace des autres arrête la lame comme les tirs, et seul l'éclat d'une voisine les allume : elles courent alors après Nova. On porte ainsi le feu d'un groupe au suivant avant qu'il ne s'éteigne.",
+    "Le pont vermoulu : aucun levier ; les dalles cèdent peu après le pas de Nova, au-dessus du magma ; se laisser serrer de près pour que la meute soit encore dessus quand elles tombent."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -518,13 +574,16 @@
     "circuit",
     "moving_platform",
     "oneway",
-    "carry_block"
+    "carry_block",
+    "decor"
    ],
-   "a_construire": "rien ; petit pour montrer les dormeurs (un ennemi endormi est invisible aujourd'hui : il surgit)",
+   "a_construire": "rien ; petit pour montrer les dormeurs (un ennemi endormi est invisible aujourd'hui : il surgit) ; variante « Les dalles endormies » : petit — une dalle muette ; variante « Le duel sur la pointe des pieds » : petit — une gardienne insensible aux tirs et aux explosions (données), avec un signe qui le montre",
    "variantes": [
     "Le plafond : tout le sol est piégé, on traverse par le haut.",
     "L'alarme utile : on la sonne exprès, car la garde vaincue ouvre une seconde alcôve.",
-    "Le colis : on traverse avec une caisse qui, posée sur une dalle, sonne aussi."
+    "Le colis : on traverse avec une caisse qui, posée sur une dalle, sonne aussi.",
+    "Le duel sur la pointe des pieds : une créature que les tirs n'entament pas garde le seul accès au trésor, au milieu des dalles ; on la bat à la lame, sur deux pas de sol sûr, car un recul ou un saut mal retombé réveille toutes les autres.",
+    "Les dalles endormies : le sol en est couvert, impossible de toutes les éviter ; celles où l'herbe a poussé ne sonnent plus, et la première, seule sur le seuil, le montre sans risque."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -554,11 +613,13 @@
     "crumble_platform",
     "pressure_plate"
    ],
-   "a_construire": "rien",
+   "a_construire": "rien ; variante « Encore un peu » : petit — annuler un événement en attente et afficher le compte du palier suivant",
    "variantes": [
     "La peau de chagrin : les plateformes tombent une à une.",
     "Le poste de garde : rester sur une dalle ; chaque absence referme la grille.",
-    "La pluie de rayons : aucun ennemi, des lasers qui s'allument l'un après l'autre."
+    "La pluie de rayons : aucun ennemi, des lasers qui s'allument l'un après l'autre.",
+    "Encore un peu : à chaque palier tenu, une grille de plus s'ouvre et la salle durcit ; un second levier arrête tout quand on veut, et l'on garde ce qui est déjà ouvert.",
+    "La bête épargnée : une seule créature, et une lampe qui ne brille que tant qu'elle vit ; il faut la laisser debout jusqu'au bout du compte, la frapper à mort oblige à tout relancer."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -588,13 +649,16 @@
     "door",
     "om_objet",
     "om_coffre",
-    "solid"
+    "solid",
+    "oneway"
    ],
-   "a_construire": "petit : une créature-champion par région (données et dessins), rien dans le moteur ; un test à élargir, qui compte aujourd'hui un seul boss par région",
+   "a_construire": "petit : une créature-champion par région (données et dessins), rien dans le moteur ; un test à élargir, qui compte aujourd'hui un seul boss par région ; variante « Le renvoyeur » : petit — une défense qui n'accepte que les tirs renvoyés ; variante « Le repousseur » : petit — tirs et explosions refusés par ses données, avec un signe qui le montre ; pour les autres champions, dire si les tirs portent : Nova tire dès la troisième salle",
    "variantes": [
     "L'écorcé : une armure à casser, passer derrière lui.",
     "La garde de face : tourner plus vite qu'il ne se retourne.",
-    "Le rôdeur : sa ronde traverse deux ou trois salles ; on choisit où l'affronter, ou on passe dans son dos."
+    "Le rôdeur : sa ronde traverse deux ou trois salles ; on choisit où l'affronter, ou on passe dans son dos.",
+    "Le renvoyeur : la lame glisse sur sa carapace ; seuls ses propres tirs, renvoyés d'un coup au bon moment, l'entament.",
+    "Le repousseur : son souffle éteint les tirs et tient Nova à distance, au sol on n'avance presque plus ; il faut grimper et se laisser tomber sur lui quand sa ronde le mène sous la corniche."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -624,13 +688,16 @@
     "enemy",
     "door",
     "circuit",
-    "combat_zone"
+    "combat_zone",
+    "solid"
    ],
-   "a_construire": "petit : trois rôles de créature par région (chef, nid, jumeaux) ; le moteur sait déjà les jouer, aucune créature livrée ne s'en sert",
+   "a_construire": "petit : trois rôles de créature par région (chef, nid, jumeaux) ; le moteur sait déjà les jouer, aucune créature livrée ne s'en sert ; variante « Le fil du totem » : petit — une créature protégée et son totem, un rôle de plus ; variante « Le chef colérique » : petit — un signe visible qui annonce la colère de sa bande",
    "variantes": [
     "Le chef en retrait : passer par-dessus la mêlée pour l'atteindre.",
     "Le nid : une source fait naître des créatures sans fin ; les combattre ne sert à rien, il faut la détruire.",
-    "Les jumeaux : l'un relève l'autre ; les user ensemble, les achever à quelques secondes d'écart."
+    "Les jumeaux : l'un relève l'autre ; les user ensemble, les achever à quelques secondes d'écart.",
+    "Le fil du totem : un rayon protège toute la bande et file à travers la paroi ; on quitte la mêlée pour le suivre jusqu'au totem, dans une galerie voisine, puis on revient finir le travail.",
+    "Le chef colérique : sa chute ouvre la sortie mais rend sa meute furieuse ; le viser d'abord et courir vers la porte, ou éclaircir les rangs avant de le toucher."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -661,13 +728,17 @@
     "enemy",
     "door",
     "lever",
-    "circuit"
+    "circuit",
+    "solid",
+    "oneway"
    ],
-   "a_construire": "petit : une créature craintive par région (fuite de 480 px au plus, déjà dans le moteur)",
+   "a_construire": "petit : une créature craintive par région (fuite de 480 px au plus, déjà dans le moteur) ; variante « De terrasse en terrasse » : petit — une version sauteuse de la craintive et un essai scripté ; toutes les craintives refusent les tirs et les explosions (données), avec un signe qui le montre : Nova tire dès la troisième salle, et la poursuite n'existerait plus",
    "variantes": [
     "La souricière : fermer deux portes au levier avant de l'approcher.",
     "Le terrier : elle se téléporte, il faut viser l'endroit où elle arrive.",
-    "La troupe : trois fuyards, un seul porte la clé."
+    "La troupe : trois fuyards, un seul porte la clé.",
+    "Se faire oublier : approchée, elle file, et les tirs glissent sur elle ; hors de sa vue, elle finit par revenir à son nid. On se perche au-dessus, derrière un rebord qui la cache, on attend, et l'on tombe sur elle à son retour.",
+    "De terrasse en terrasse : les tirs glissent sur elle ; elle bondit toujours à l'opposé de Nova et ne sait que descendre. Toutes les marches mènent à la fosse, mais les unes tout droit, les autres par un long détour : on choisit de quel côté se montrer."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -689,13 +760,16 @@
     "enemy",
     "pressure_plate",
     "circuit",
-    "door"
+    "door",
+    "moving_platform"
    ],
    "a_construire": "petit : une seule créature-ombre, réutilisable partout (la mécanique `shadow` existe, jamais livrée)",
    "variantes": [
     "Le cul-de-sac : il faut prévoir sa boucle avant d'y entrer.",
     "L'ombre fragile : se retourner au bon moment et la frapper.",
-    "Deux retards : une ombre à une seconde, une autre à trois."
+    "Deux retards : une ombre à une seconde, une autre à trois.",
+    "Le carrefour : les trois branches de la salle se rejoignent en un seul point ; on recoupe forcément sa propre trace, et il faut passer juste avant l'ombre ou juste après elle.",
+    "Le quai : la dernière dalle est de l'autre côté du vide, et la plateforme qui y mène n'est pas pressée ; l'attendre sans jamais rester en place, en petites boucles qui ne se touchent pas."
    ],
    "regions": [
     "La Cité des engrenages",
@@ -726,7 +800,9 @@
    "variantes": [
     "Tout sous les yeux : trois leviers, quatre portes, une seule salle.",
     "Le levier enfermé : un levier est derrière une porte qu'il faut d'abord ouvrir.",
-    "Ponts et rayons : les leviers lancent des plateformes et coupent des lasers au lieu d'ouvrir."
+    "Ponts et rayons : les leviers lancent des plateformes et coupent des lasers au lieu d'ouvrir.",
+    "Les portes lointaines : les leviers sont en bas, les portes à l'étage, hors de vue ; on tire, on monte voir ce qui a bougé, et on dresse soi-même la liste de ce que chacun commande.",
+    "Les portes couchées : à plat, une porte fermée est un plancher et une porte ouverte un trou ; le levier qui ouvre la voie du haut retire le sol du bas."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -762,7 +838,9 @@
    "variantes": [
     "Le miroir : la moitié gauche de la salle est le modèle, la droite est à remettre en symétrie.",
     "L'ordre des cloches : quatre dalles à fouler dans le bon ordre.",
-    "L'indice ailleurs : la fresque est dans la salle voisine, il faut s'en souvenir."
+    "L'indice ailleurs : la fresque est dans la salle voisine, il faut s'en souvenir.",
+    "Le faux modèle : deux fresques se contredisent ; l'une se trompe sur un détail de la salle que l'on a sous les yeux, et c'est l'autre qu'il faut recopier.",
+    "La traduction : la fresque parle en fleurs, les leviers sont rangés par hauteur ; un exemple déjà résolu, dans un coin, dit quelle fleur vaut quelle hauteur."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -785,13 +863,16 @@
     "pressure_plate",
     "door",
     "laser",
-    "balance"
+    "balance",
+    "circuit"
    ],
-   "a_construire": "rien ; petit pour un vrai bouton « remettre la caisse » : transmettre l'action `reset` (elle existe, les événements ne la passent pas)",
+   "a_construire": "rien ; petit pour un vrai bouton « remettre la caisse » : transmettre l'action `reset` (elle existe, les événements ne la passent pas) ; variante « Le puits qui rend » : petit — un signe visible qui relie le fond du puits au socle",
    "variantes": [
     "Une caisse, deux dalles : tenir l'une soi-même, l'autre avec la caisse, dans le bon ordre.",
     "Le bouclier : la caisse coupe le rayon d'un laser et ouvre un couloir.",
-    "Le contrepoids : charger un plateau de la balance pour monter sur l'autre."
+    "Le contrepoids : charger un plateau de la balance pour monter sur l'autre.",
+    "La mise qui rapporte : la première caisse ouvre l'alcôve d'une deuxième, les deux ensemble en ouvrent une troisième ; une caisse reprise referme ce qu'elle tenait, il faut trouver lesquelles laisser.",
+    "Le puits qui rend : jetée au fond du puits, la caisse reparaît sur son socle, de l'autre côté de la grille ; la perdre exprès est la seule façon de peser là-bas depuis ici."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -819,13 +900,17 @@
     "bomb",
     "cracked_wall",
     "lever",
-    "door"
+    "door",
+    "circuit",
+    "solid"
    ],
-   "a_construire": "rien ; petit pour que la Bombe du sac brise aussi ces murs (elle ne le fait pas aujourd'hui)",
+   "a_construire": "rien ; petit pour que la Bombe du sac brise aussi ces murs (elle ne le fait pas aujourd'hui) ; variante « Une bombe pour deux » : petit — un essai scripté de l'arc du lancer",
    "variantes": [
     "Réaction en chaîne : trois bombes, trois murs, on court derrière les murs qui tombent.",
     "À distance : un levier allume une bombe enfermée ; trouver lequel.",
-    "Le bon mur : une seule fissure sur trois mène au trésor."
+    "Le bon mur : une seule fissure sur trois mène au trésor.",
+    "Le coup double : deux bombes aux mèches inégales ; le coffre ne cède que si elles éclatent ensemble, alors on allume la longue, on court à la courte et on compte.",
+    "Une bombe pour deux : aucune bombe posée ici, il faut en lancer une de son sac ; deux fissures se touchent presque, et bien placée elle ouvre les deux, sinon il en coûtera une seconde."
    ],
    "regions": [
     "Les Conduits",
@@ -848,13 +933,17 @@
     "portal",
     "solid",
     "door",
-    "lever"
+    "lever",
+    "decor",
+    "light"
    ],
-   "a_construire": "rien",
+   "a_construire": "rien ; variante « L'écheveau » : petit — un décor de tuyau de fond tracé d'après les vrais liens",
    "variantes": [
     "Tuyaux muets : tous pareils, on apprend en essayant.",
     "Portails de couleur : les couleurs disent les paires, il faut entrer avec le bon élan.",
-    "Le tuyau condamné : sa grille s'ouvre depuis un autre compartiment."
+    "Le tuyau condamné : sa grille s'ouvre depuis un autre compartiment.",
+    "L'écheveau : le trajet de chaque tuyau est dessiné sur le mur du fond, tout emmêlé ; on le suit des yeux avant d'entrer, et l'on choisit la bonne bouche du premier coup.",
+    "Le tuyau tourniquet : un tuyau marqué d'une lumière bascule la grille du trésor à chaque passage ; le chemin le plus court arrive devant une grille fermée, il faut un détour pour y repasser une fois de plus."
    ],
    "regions": [
     "Les Conduits",
@@ -874,13 +963,18 @@
    "reussite": "Nova atteint le trésor en ayant basculé au bon endroit.",
    "mecaniques": [
     "color_block",
-    "color_switch"
+    "color_switch",
+    "carry_block",
+    "pressure_plate",
+    "door"
    ],
    "a_construire": "petit : limiter la bascule à la salle (aujourd'hui elle retourne tous les blocs du monde entier)",
    "variantes": [
     "Deux étages : le cristal du bas prépare le haut.",
     "Bascule en vol : le cristal est au milieu du saut, on atterrit sur ce qui n'existait pas.",
-    "La cage : la bascule ouvre devant et ferme derrière."
+    "La cage : la bascule ouvre devant et ferme derrière.",
+    "Les cristaux encombrants : il y en a partout sur la route et chaque contact retourne la salle ; on se faufile entre eux et on ne touche que ceux qui tombent bien.",
+    "L'écluse à caisse : une caisse repose sur les blocs d'un puits ; chaque bascule la fait tomber d'un étage, et il faut l'arrêter à hauteur de la dalle sans se couper sa propre route."
    ],
    "regions": [
     "La Cité des engrenages",
@@ -909,7 +1003,9 @@
    "variantes": [
     "Tenir la porte : une dalle, une porte.",
     "Double dalle : Nova et l'écho sur deux dalles en même temps.",
-    "Le relais : l'écho tire le levier lointain pendant que Nova attend à la porte."
+    "Le relais : l'écho tire le levier lointain pendant que Nova attend à la porte.",
+    "La partition : l'écho doit tenir une dalle, puis courir à la suivante ; on joue d'abord ses deux rôles, en laissant à la Nova d'après le temps de franchir chaque porte.",
+    "Le même geste ailleurs : l'écho répète les gestes, pas le chemin ; on marche sur une trappe fermée, puis au tour suivant on l'ouvre devant lui, et il tombe sur la dalle enfermée dessous."
    ],
    "regions": [
     "La Cité des engrenages",
@@ -932,13 +1028,16 @@
     "liquid",
     "lever",
     "door",
-    "current"
+    "current",
+    "circuit"
    ],
-   "a_construire": "rien (marée jamais livrée : une salle d'essai d'abord ; ni souffle ni noyade dans le moteur)",
+   "a_construire": "rien (marée jamais livrée : une salle d'essai d'abord ; ni souffle ni noyade dans le moteur) ; variante « Les salles jumelles » : petit — poser les deux salles ensemble, avec un signe qui montre quelle eau chaque levier règle ; variante « Où l'eau s'arrête » : petit — le calcul du bassin rempli d'après les vannes et le filet d'eau dessiné",
    "variantes": [
     "L'ascenseur : le bon levier est noyé, il faut nager jusqu'à lui et se poser au fond.",
     "Deux bassins : un levier vide l'un et remplit l'autre.",
-    "Le gué de lave : baisser la lave découvre un passage ; jamais sans prévenir."
+    "Le gué de lave : baisser la lave découvre un passage ; jamais sans prévenir.",
+    "Les salles jumelles : le levier d'ici règle l'eau d'à côté, celui d'à côté règle l'eau d'ici ; on traverse chaque salle dans l'état qu'on lui a laissé depuis l'autre.",
+    "Où l'eau s'arrête : elle entre par le haut et dévale de bassin en bassin jusqu'à la première vanne fermée ; ce bassin-là se remplit, tous ceux d'en dessous restent à sec. On cherche dans quel ordre ouvrir et fermer les vannes pour monter de l'un à l'autre."
    ],
    "regions": [
     "Les Conduits",
@@ -966,13 +1065,20 @@
     "color_key",
     "key_door",
     "sign",
-    "light"
+    "light",
+    "solid",
+    "oneway",
+    "moving_platform",
+    "lever",
+    "decor"
    ],
-   "a_construire": "rien ; pour la clé de couleur, quatre grilles au plus dans tout le monde tant qu'une clé ouvre partout (petit : la limiter à sa région)",
+   "a_construire": "rien ; pour la clé de couleur, quatre grilles au plus dans tout le monde tant qu'une clé ouvre partout (petit : la limiter à sa région) ; variante « Le câble à suivre » : petit — un câble dessiné d'une salle à l'autre ; la nacelle relancée est gardée par la mémoire des salles",
    "variantes": [
     "La serrure à pouvoir : le symbole du pouvoir manquant flotte sur la barrière.",
     "La clé d'à côté : la clé est deux ou trois salles plus loin, au bout d'une boucle.",
-    "Deux coffres, une clé : les tablettes disent ce qu'ils contiennent, on choisit, et on reviendra pour l'autre."
+    "Deux coffres, une clé : les tablettes disent ce qu'ils contiennent, on choisit, et on reviendra pour l'autre.",
+    "L'autre entrée : ni serrure ni symbole ; derrière le verre, une ouverture au plafond montre que la cage se rejoint d'ailleurs, et c'est sur la carte qu'on cherche de quelle salle.",
+    "Le câble à suivre : la nacelle qui mènerait au trésor est arrêtée ; son câble court au mur et passe dans la salle voisine. On le suit de salle en salle jusqu'au levier qui la relance."
    ],
    "regions": [
     "Le Seuil",
@@ -1007,13 +1113,16 @@
     "decor",
     "shard",
     "hit_block",
-    "pipe"
+    "pipe",
+    "enemy"
    ],
    "a_construire": "rien (petit au générateur : poser d'abord la cache, puis écrire la phrase d'après ce qui existe vraiment)",
    "variantes": [
     "La trace : un éclat à moitié pris dans la pierre, une lumière sans source.",
     "L'intrus : quatre alcôves semblables, une seule diffère.",
-    "La phrase lue ailleurs : trois tablettes dans trois salles, chacune nomme la suivante."
+    "La phrase lue ailleurs : trois tablettes dans trois salles, chacune nomme la suivante.",
+    "Le passeur : à chaque ronde, une créature s'enfonce dans la pierre et en ressort ; on la laisse vivre, on suit sa route des yeux, puis on passe où elle passe.",
+    "L'étage trop court : deux couloirs l'un sur l'autre portent les mêmes lampes à la même distance ; celui du bas s'arrête deux lampes plus tôt, et le reste est derrière le mur."
    ],
    "regions": [
     "Le Seuil",
@@ -1046,13 +1155,17 @@
     "energy_orb",
     "laser",
     "checkpoint",
-    "enemy"
+    "enemy",
+    "decor",
+    "solid"
    ],
    "a_construire": "rien ; petit pour une vraie lampe qui s'allume, moyen pour la Lanterne portée",
    "variantes": [
     "La traînée : chaque levier montre la suite du chemin.",
     "Le balayage : la seule lumière est un laser qui clignote ; mémoriser pendant l'éclair, avancer pendant le noir.",
-    "Les yeux : certaines lueurs sont des créatures."
+    "Les yeux : certaines lueurs sont des créatures.",
+    "Le ciel troué : des centaines de points brillent au fond du noir ; là où il en manque, il y a de la pierre. On lit les formes sombres pour deviner le sol, les murs et l'ouverture.",
+    "Semer sa route : des carrefours tous pareils dans le noir, un levier à chacun ; tiré, sa lueur passe de l'orange au turquoise, et c'est Nova qui marque où elle est déjà passée."
    ],
    "regions": [
     "Les Conduits",
@@ -1078,13 +1191,17 @@
     "emitter",
     "lever",
     "door",
-    "ladder"
+    "ladder",
+    "moving_platform",
+    "enemy"
    ],
    "a_construire": "rien",
    "variantes": [
     "La clairière : une balise au bord du chemin.",
     "La croisée : trois ou quatre sorties qui disent ce qu'elles promettent ; un levier ouvre une route et ferme l'autre.",
-    "Le belvédère : on grimpe à une longue-vue ; l'image part vers un lieu encore hors d'atteinte, puis revient."
+    "Le belvédère : on grimpe à une longue-vue ; l'image part vers un lieu encore hors d'atteinte, puis revient.",
+    "Le banc d'essai : à côté de la balise, la mécanique des salles suivantes est là, seule, sans pics ni vide ; on la touche, on la dérègle, on recommence autant qu'on veut, ou l'on passe son chemin.",
+    "L'affût : derrière une grille du sol au plafond, une créature encore inconnue tourne, charge et bute ; on étudie ses coups à l'abri avant de la croiser en face."
    ],
    "regions": [
     "Le Seuil",
@@ -1119,11 +1236,13 @@
     "enemy",
     "circuit"
    ],
-   "a_construire": "rien pour un autre étal de Lumen ; petit par boutique nouvelle (articles et dessin) ; moyen pour le Marchand errant",
+   "a_construire": "rien pour un autre étal de Lumen ; petit par boutique nouvelle (articles et dessin) ; moyen pour le Marchand errant ; variante « L'ardoise » : petit — une dette gardée dans la sauvegarde et un achat à crédit ; variante « Le troc » : petit — un prix en objets du sac",
    "variantes": [
     "L'étal fixe : au bout d'un détour, jamais loin d'une balise.",
     "Le marchand assiégé : battre les créatures relève sa grille.",
-    "Le Marchand errant (plus tard) : le trouver est le jeu."
+    "Le Marchand errant (plus tard) : le trouver est le jeu.",
+    "L'ardoise : la bourse est trop courte, Lumen avance quand même un article ; tant qu'on ne l'a pas remboursé, plus aucun étal ne vend.",
+    "Le troc : ici Lumen ne veut pas d'éclats mais un objet du sac ; il montre ce qu'il cherche et ce qu'il donne en échange, et l'on décide de quoi l'on accepte de se passer."
    ],
    "regions": [
     "Le Seuil",
@@ -1158,13 +1277,19 @@
     "moving_platform",
     "portal",
     "carry_block",
-    "pressure_plate"
+    "pressure_plate",
+    "push_block",
+    "solid",
+    "cracked_wall",
+    "light"
    ],
-   "a_construire": "rien pour le toboggan (un tuyau sans lien est déjà un sens unique) ; moyen pour une porte qui reste ouverte : la mémoire des salles",
+   "a_construire": "rien pour le toboggan (un tuyau sans lien est déjà un sens unique) ; moyen pour une porte qui reste ouverte : la mémoire des salles ; variante « La marche tombée » : petit — une dalle qui ne sent que le bloc, et la marche déjà posée au chargement ; variante « Trois fentes » : petit — la Bombe du sac, et elle seule, sur les murs fissurés ; une caméra qui déborde sur les salles voisines ; chaque mur retenu à part",
    "variantes": [
     "Le toboggan : tuyau ou tyrolienne, retour seulement.",
     "La grille : un levier du côté intérieur l'ouvre dans les deux sens.",
-    "La porte jumelle : apporter une caisse au socle réveille un portail vers une salle lointaine."
+    "La porte jumelle : apporter une caisse au socle réveille un portail vers une salle lointaine.",
+    "La marche tombée : Nova débouche sur la corniche qu'elle n'atteignait pas d'en bas ; elle y pousse un bloc dans le vide, et il devient la marche qui manquait.",
+    "Trois fentes : trois murs fissurés laissent chacun voir un morceau d'une salle déjà visitée ; on reconnaît laquelle est derrière, et l'on dépense sa bombe sur le raccourci le plus utile."
    ],
    "regions": [
     "Le Seuil",
@@ -1196,13 +1321,17 @@
     "sign",
     "door",
     "moving_platform",
-    "om_marchand"
+    "om_marchand",
+    "crumble_platform",
+    "solid"
    ],
-   "a_construire": "moyen, après la base : un objet du monde qui prend N objets du sac, et la mémoire des salles",
+   "a_construire": "moyen, après la base : un objet du monde qui prend N objets du sac, et la mémoire des salles ; variante « Un seul bras » : petit — deux fins retenues par la mémoire des salles",
    "variantes": [
     "Le pont : il ouvre une branche.",
     "La fontaine : la salle devient une halte.",
-    "Le logis : son occupant part tenir boutique au Seuil."
+    "Le logis : son occupant part tenir boutique au Seuil.",
+    "Un seul bras : le lot de matériaux ne répare qu'un côté à la fois, la nacelle qui monte ou la passerelle qui traverse ; on voit où mènent les deux, on choisit laquelle d'abord.",
+    "Le rafistolage : quelques planches suffisent pour une passerelle qui cède derrière Nova, à refaire à chaque visite ; le compte entier donne un pont pour toujours."
    ],
    "regions": [
     "Le Seuil",
@@ -1226,13 +1355,16 @@
     "door",
     "crumble_platform",
     "bud",
-    "light"
+    "light",
+    "vanish_floor"
    ],
-   "a_construire": "rien (des orbes d'énergie, jamais des éclats : un éclat déjà pris ne revient pas et bloquerait la porte)",
+   "a_construire": "rien (des orbes d'énergie, jamais des éclats : un éclat déjà pris ne revient pas et bloquerait la porte) ; variante « D'un seul trait » : petit — remise à zéro du compte des étoiles ; variante « La figure sur la porte » : petit — un beau dessin d'étoile (un circuit à une entrée sert déjà de lampe)",
    "variantes": [
     "Cinq sur huit : on choisit les étoiles les moins chères.",
     "Le fil : une seule est visible, chacune fait paraître la suivante, jusqu'à une cache.",
-    "L'éclosion : elles sont sur des fleurs qui s'ouvrent à l'approche et se referment."
+    "L'éclosion : elles sont sur des fleurs qui s'ouvrent à l'approche et se referment.",
+    "D'un seul trait : le sol s'efface derrière Nova ; dessiner d'avance la ligne qui passe par toutes les étoiles sans jamais repasser.",
+    "La figure sur la porte : les lampes y sont placées comme les étoiles dans la salle ; quand toutes celles qu'on voit sont prises, la dernière lampe éteinte dit où se cache celle qui manque."
    ],
    "regions": [
     "Le Seuil",
@@ -1265,13 +1397,18 @@
     "conveyor",
     "boost_pad",
     "energy_orb",
-    "circuit"
+    "circuit",
+    "crumble_platform",
+    "carry_block",
+    "pressure_plate"
    ],
-   "a_construire": "rien pour jouer ; moyen pour garder et montrer la médaille : la mémoire des salles",
+   "a_construire": "rien pour jouer ; moyen pour garder et montrer la médaille : la mémoire des salles ; variante « À l'heure juste » : petit — un cadran par grille ; annuler un événement en attente, pour recommencer sans attendre la fin",
    "variantes": [
     "La course : aller vite, proprement.",
     "La cueillette : toucher toutes les étoiles avant la fermeture, dans l'ordre qu'on veut.",
-    "L'aller-retour : le levier est au fond, le chemin du retour n'est pas celui de l'aller."
+    "L'aller-retour : le levier est au fond, le chemin du retour n'est pas celui de l'aller.",
+    "À l'heure juste : chaque grille ne s'ouvre qu'un instant, à l'heure que montre le cadran posé au-dessus ; le sol cède devant elle et les appuis sûrs sont rares. On choisit sur lequel laisser passer le temps, pour se lancer ni trop tôt ni trop tard.",
+    "Le témoin : une grille ne s'ouvre que si l'on pose une caisse sur sa dalle avant la fin ; la lancer devant soi fait gagner du temps, la rater en fait perdre."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -1304,13 +1441,17 @@
     "updraft",
     "receptor",
     "door",
-    "circuit"
+    "circuit",
+    "solid",
+    "oneway"
    ],
    "a_construire": "rien ; un tracé à écrire par pouvoir (petit chacun)",
    "variantes": [
     "La leçon : juste après le sanctuaire, trois passages sans danger.",
     "Sans toucher terre : le pouvoir enchaîné, avec la règle du sol interdit.",
-    "Le détournement : le pouvoir sert à autre chose que son usage évident."
+    "Le détournement : le pouvoir sert à autre chose que son usage évident.",
+    "Le geste retenu : à pleine portée, le pouvoir emmène trop loin ; l'écourter, en lâchant l'ancre plus tôt, en repliant les ailes ou en butant contre un pilier, pour se poser sur l'appui d'avant.",
+    "Un seul par saut : le pouvoir ne revient qu'en touchant un appui ; trois obstacles le réclament, et l'on cherche lesquels passer d'un simple saut pour le garder à celui qui n'en laisse pas le choix."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -1342,13 +1483,21 @@
     "clock_hand",
     "hour_clock",
     "tide",
-    "mini_planet"
+    "mini_planet",
+    "liquid",
+    "lever",
+    "door",
+    "pressure_plate",
+    "current",
+    "solid"
    ],
-   "a_construire": "rien pour une salle d'une ou deux cases de large ; moyen (une fois) pour les salles hautes ; une fonction écrite à la main par salle",
+   "a_construire": "rien pour une salle d'une ou deux cases de large ; moyen (une fois) pour les salles hautes ; une fonction écrite à la main par salle ; variante « Conduits, le grand orgue » : petit — un `current` qu'on allume et qu'on éteint",
    "variantes": [
     "Racines, l'arbre creux : le grimper de l'intérieur.",
     "Cité, la grande horloge : passer sur les aiguilles à la bonne heure.",
-    "Lacs, le barrage : vider le lac pour visiter le fond."
+    "Lacs, le barrage : vider le lac pour visiter le fond.",
+    "Forge, le grand moule : des vannes envoient la coulée dans l'un des moules ; refroidie, elle donne un pont, une marche ou une échelle, mais il n'y a du métal que pour une pièce à la fois.",
+    "Conduits, le grand orgue : chaque dalle du clavier fait souffler son tuyau quelques secondes ; on court la phrase dans l'ordre qui laisse assez d'air pour monter de colonne en colonne."
    ],
    "regions": [
     "Le Seuil",
@@ -1381,13 +1530,16 @@
     "enemy",
     "door",
     "heart_container",
-    "camera_zone"
+    "camera_zone",
+    "lever"
    ],
-   "a_construire": "rien pour l'arène fermée (déjà livrée aux Racines) ; un gardien et son arène par région",
+   "a_construire": "rien pour l'arène fermée (déjà livrée aux Racines) ; un gardien et son arène par région ; variante « Le marché » : petit — une action d'événement qui retire une attaque, et un signe qui dit laquelle ; variante « Celui qui apprend » : petit — une résistance par sorte de coup, qui monte à chaque usage et retombe lentement, montrée par une couleur et un signe",
    "variantes": [
     "L'arène fermée : celle des Racines, livrée.",
     "L'arène à étages : le gardien change de niveau, il faut le suivre.",
-    "Le terrain est l'arme : la mécanique de la région sert à le découvrir."
+    "Le terrain est l'arme : la mécanique de la région sert à le découvrir.",
+    "Le marché : trois leviers devant la porte ; chacun retire une attaque au gardien et un abri à l'arène. On règle le combat avant d'y entrer, et on peut changer d'avis après un échec.",
+    "Celui qui apprend : plus on répète un coup, plus sa carapace en prend la couleur et moins ce coup porte ; elle ne pâlit que lentement. On use de la lame, des pouvoirs et des objets tour à tour, en gardant tout neuf le plus fort pour l'instant où il se découvre."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -1418,13 +1570,19 @@
     "circuit",
     "door",
     "lever",
-    "pressure_plate"
+    "pressure_plate",
+    "decor",
+    "moving_platform",
+    "tide",
+    "liquid"
    ],
    "a_construire": "rien de plus que les deux types noués ; chaque tresse est dessinée à la main",
    "variantes": [
     "L'un ouvre l'autre : quatre étapes alternées, une énigme, un parcours, une énigme, un parcours.",
     "L'un dans l'autre : régler l'eau pendant qu'on porte une caisse.",
-    "À rebours : on commence par la fin d'un type qu'on croit connaître."
+    "À rebours : on commence par la fin d'un type qu'on croit connaître.",
+    "Ce qu'on a vu en courant : la réponse de l'énigme est semée le long du parcours, à des endroits qu'on ne fait que traverser ; et l'énigme résolue change la route du parcours, avec d'autres signes au passage.",
+    "Ce qui déteint : on commence par la moitié qu'on veut, mais la première finie change l'autre ; l'eau réglée inonde la course, la course finie met en marche les plateformes du bassin."
    ],
    "regions": [
     "Le Cœur de l'Outremonde"
@@ -1445,13 +1603,18 @@
     "pipe",
     "gear",
     "spikes",
-    "lever"
+    "lever",
+    "crevice",
+    "enemy",
+    "wire"
    ],
-   "a_construire": "gros : le système des formes (déjà décidé, étape 3) ; la salle elle-même est petite",
+   "a_construire": "petit : la salle elle-même ; la forme Mini est faite, on la gagne en battant L'Aïeule-Racine",
    "variantes": [
     "Les coulisses : la même salle vue de l'intérieur de ses murs.",
     "Le mécanisme : débloquer de l'intérieur une machine vue de l'extérieur.",
-    "Le mauvais moment : reprendre sa taille au bon endroit, pas avant."
+    "Le mauvais moment : reprendre sa taille au bon endroit, pas avant.",
+    "Le chat et le trou : une grosse créature garde la galerie, percée de fissures où elle ne passe pas ; on l'attire devant l'une, on ressort par l'autre dans son dos.",
+    "Le fil attrapé en vol : Mini tient sur les fils mais saute trop bas pour les atteindre ; Nova saute assez haut mais passe au travers. On s'élance en Nova et l'on devient Mini juste au-dessus du fil ; trop tôt ou trop tard, on retombe au départ."
    ],
    "regions": [
     "Les Conduits",
@@ -1471,13 +1634,21 @@
    "mecaniques": [
     "solid",
     "shard",
-    "light"
+    "light",
+    "soft_earth",
+    "push_block",
+    "pressure_plate",
+    "door",
+    "enemy",
+    "lever"
    ],
-   "a_construire": "gros : la forme Foreuse et la terre meuble (aucun type du moteur aujourd'hui)",
+   "a_construire": "la salle qui donne la Foreuse : la forme et la terre meuble sont dans le moteur, mais aucune salle ne la donne encore ; variante « La route du bloc » : petit — remise à zéro de la salle, terre comprise ; variante « Les voisins du dessous » : petit — un signe visible qui distingue les poches habitées",
    "variantes": [
     "Le sondage : des lueurs sous le sable indiquent où creuser.",
     "Ce qui tombe : creuser sous une caisse ou une créature la fait descendre.",
-    "La terre comptée : on ne peut creuser que tant de cases avant de revenir à l'air."
+    "La terre comptée : on ne peut creuser que tant de cases avant de revenir à l'air.",
+    "La route du bloc : la Foreuse creuse, puis Nova reprend sa taille et pousse un bloc par la galerie jusqu'à la dalle ; il descend une marche mais ne remonte jamais, la pente doit être juste.",
+    "Les voisins du dessous : des poches habitées luisent sous le sable ; percer la mauvaise libère ses occupants dans les galeries, qui servent à tout le monde."
    ],
    "regions": [
     "Les Sables creux"
@@ -1496,13 +1667,18 @@
    "mecaniques": [
     "cracked_wall",
     "solid",
-    "enemy"
+    "enemy",
+    "push_block",
+    "current",
+    "lever"
    ],
-   "a_construire": "gros : la forme Géante ; puis petit : murs et sols fissurés sensibles à son pas",
+   "a_construire": "gros : la forme Géante ; puis petit : murs et sols fissurés sensibles à son pas ; variante « La bonne colonne » : petit — remise à zéro de la salle, murs fissurés compris ; variante « Le souffle retenu » : petit — un `current` qu'on allume et qu'on éteint",
    "variantes": [
     "L'escalier fragile : casser dans le mauvais ordre coupe la route (tout revient en sortant).",
     "Le barrage : ouvrir la voie de l'eau pour la salle d'après.",
-    "La piétineuse : les créatures fuient, on les pousse là où elles servent."
+    "La piétineuse : les créatures fuient, on les pousse là où elles servent.",
+    "La bonne colonne : des piliers fissurés, serrés l'un contre l'autre, portent des blocs qui tombent tout droit quand on les abat. En Nova, on pousse d'abord les blocs d'un sommet à l'autre ; en Géante, on choisit quels piliers abattre pour que l'escalier se forme au bon endroit.",
+    "Le souffle retenu : derrière chaque mur fissuré pousse un courant, que l'on voit filtrer par les fentes ; trop lourde pour sauter loin, la Géante libère celui qui la portera au-dessus du vide."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -1524,13 +1700,16 @@
     "light",
     "laser",
     "enemy",
-    "door"
+    "door",
+    "lever"
    ],
    "a_construire": "gros : la forme Ombre ; plus moyen : un regard des ennemis (aucun champ de vision trouvé dans le moteur) et la lumière qui fait fondre",
    "variantes": [
     "Les îlots de noir : passer d'une ombre à l'autre entre deux balayages.",
     "Le détour : les gardes tournent, on choisit derrière lequel marcher.",
-    "La main vide : l'Ombre ne prend rien ; il faut ouvrir depuis l'intérieur puis revenir en Nova."
+    "La main vide : l'Ombre ne prend rien ; il faut ouvrir depuis l'intérieur puis revenir en Nova.",
+    "Se faire voir : Nova se montre exprès au garde pour l'attirer au bout du couloir, puis devient Ombre et glisse dans son dos pendant qu'il cherche.",
+    "Un garde de moins : trois rondes tiennent la salle et la grille n'en retient qu'une ; on choisit laquelle enfermer, au moment où elle passe dessous, puis on se glisse dans le trou qu'elle laisse."
    ],
    "regions": [
     "La Cité des engrenages",
@@ -1553,13 +1732,17 @@
     "liquid",
     "current",
     "gravity_zone",
-    "cracked_wall"
+    "cracked_wall",
+    "soft_earth",
+    "push_block"
    ],
-   "a_construire": "gros : les huit formes",
+   "a_construire": "gros : les huit formes ; variante « Une fois chacun » : petit — une salle qui éteint une forme sur la roue et les rend toutes en sortant",
    "variantes": [
     "L'enchaînement : une forme par tronçon, sans arrêt.",
     "Le choix : deux formes au plus pour toute la salle ; lesquelles ?",
-    "Le relais : ce qu'une forme ouvre ne reste ouvert que pour la suivante."
+    "Le relais : ce qu'une forme ouvre ne reste ouvert que pour la suivante.",
+    "Une fois chacun : tout corps quitté s'éteint sur la roue jusqu'à la sortie de la salle ; à chaque obstacle, on dépense celui qui manquera le moins plus loin.",
+    "Trois fois le même couloir : chaque corps y laisse sa trace pour de bon, une galerie creusée, un mur abattu, un bloc déplacé ; on choisit dans quel ordre passer pour que chaque trace serve à la suivante."
    ],
    "regions": [
     "Le Cœur de l'Outremonde"
@@ -1579,13 +1762,17 @@
     "pressure_plate",
     "door",
     "solid",
-    "laser"
+    "laser",
+    "circuit",
+    "moving_platform"
    ],
-   "a_construire": "moyen, après les compagnons : un ordre « reste / viens » qui passe par les entrées, et le compagnon compté sur une dalle",
+   "a_construire": "moyen, après les compagnons : un ordre « reste / viens » qui passe par les entrées, et le compagnon compté sur une dalle ; variante « L'appel bien placé » : petit — un compagnon qui marche jusqu'à Nova au lieu de reparaître près d'elle",
    "variantes": [
     "La sentinelle : il tient la dalle.",
     "Le flair : l'éclaireur montre le bon mur parmi cinq.",
-    "Le bouclier : il pare le rayon pendant qu'on avance derrière lui."
+    "Le bouclier : il pare le rayon pendant qu'on avance derrière lui.",
+    "L'appel bien placé : appelé, il vient droit vers Nova et foule tout ce qu'il croise ; on choisit d'où l'appeler pour que sa course passe sur les bonnes dalles et pas sur les autres.",
+    "Le rappel : posté sur la dalle, il arrête la nacelle ; on le poste quand elle passe à portée, on y monte, puis on le rappelle pour la faire repartir."
    ],
    "regions": [
     "Les Racines suspendues",
@@ -1609,20 +1796,20 @@
  ],
  "regles": [
   "Voisines : jamais deux salles du même type à deux passages ou moins l'une de l'autre (comptés en portes du monde, pas en cases).",
-  "Même variante : au moins six passages entre deux salles du même type et de la même variante.",
+  "Même variante : au moins huit passages entre deux salles du même type et de la même variante (six au Seuil et au Cœur, trop petits).",
   "Signature : un type + une variante + une mécanique de région ne revient pas plus de 2 fois dans la région. Changer la taille, le miroir ou les créatures ne compte pas comme du neuf. (Halte, étal et passage retour exceptés.)",
-  "Part : aucun type au-dessus de 12 % des salles de sa région, aucune variante au-dessus de 5 %.",
+  "Part : aucun type au-dessus de 12 % des salles de sa région, aucune variante au-dessus de 3 %. Au Seuil : 20 % et 5 %. Au Cœur : 20 % pour la tresse et les huit corps, et 5 % par variante. Les parts se jugent sur la région finie ; pendant les livraisons, 5 salles par type et 2 par variante sont toujours permises.",
   "Diversité : au moins 18 types différents par région (8 au Seuil, 15 au Cœur).",
-  "Exclusifs : au moins 2 types signature par région, présents dans 3 régions au plus (le Cœur, qui mélange tout, ne compte pas ; l'étal est la seule exception, 2 par région hors du Seuil).",
+  "Exclusifs : au moins 2 types signature par région, présents dans 3 régions au plus (le Cœur, qui mélange tout, ne compte pas ; l'étal est la seule exception, 4 par région hors du Seuil).",
   "Nouveauté : sur le chemin le plus court entre l'entrée d'une région et n'importe quelle salle, cinq salles de suite contiennent toujours une signature jamais vue plus tôt sur ce chemin ; pendant les 24 premières, un type jamais vu dans la région au moins toutes les 4 salles.",
   "Rythme : chaque type porte une tension de 0 à 3. Jamais deux salles de tension 3 côte à côte, une salle de tension 0 ou 1 au moins toutes les 4 salles, une halte juste avant chaque gardien.",
-  "Apprendre avant de compliquer : la première salle d'un type dans une région est sa variante la plus simple, sans danger mortel ; chaque mécanique de région apparaît seule avant d'être combinée.",
+  "Apprendre avant de compliquer : la première salle d'un type dans une région est la plus simple de ses cinq variantes, sans danger mortel : la variante 1, sauf pour « Le sol interdit » (4), « Le grand puits » (2), « La tête en bas » (2), « Pas un bruit » (5), « La longue mèche » (3), « Le dédale des tuyaux » (4), « La grande casse » (2) ; le grand repère et l'antre, attachés à leur lieu, ne sont pas concernés ; chaque mécanique de région apparaît seule avant d'être combinée.",
   "Deux mécaniques au plus par salle : une qui commande, une qui complique (les tresses du Cœur exceptées).",
   "Repères : au moins une salle dessinée à la main (grand repère, antre, champion, leçon de pouvoir) par tranche de 30 salles d'une région.",
   "Aucune salle vide : toute salle a un but écrit et quelque chose à prendre, à ouvrir ou à apprendre ; des éclats posés sur des branches ne sont pas un but.",
   "Récompense : jamais la même deux salles de suite sur un chemin ; toute impasse finit par une récompense gardée ou un raccourci.",
   "Combat : pas d'arène à vagues sur un sol fixe ; au plus 3 salles de combat sur 10 ; au moins 6 passages entre deux salles qui enferment Nova.",
-  "Créatures : jamais deux fois la même troupe dans une région ; chaque créature apparaît d'abord seule.",
+  "Créatures : jamais deux fois la même troupe dans les salles de combat d'une région ; ailleurs, jamais la même troupe à moins de huit passages ; chaque créature apparaît d'abord seule.",
   "Jamais bloqué : une énigme garde un trésor, pas le passage ; toute salle se retraverse et se retente ; tout trésor sous verre a sa réponse quelque part dans le monde.",
   "Salle cachée : c'est une place, pas un type ; elle suit les mêmes règles et n'a jamais le type de la salle qui la cache."
  ],
@@ -2142,9 +2329,9 @@
  ],
  "compte": {
   "salles_maquette": 6000,
-  "salles_conseillees": 2300,
-  "heures": 300,
-  "explication": "47 types et 3 variantes font 141 façons de jouer. Croisées avec les régions et leurs mécaniques, elles donnent au plus environ 1200 signatures ; à 2 passages chacune, la place est d'environ 2 400 salles. Avec 6 000 salles, chaque signature reviendrait 5 fois et chaque façon de jouer 43 fois. Calcul des heures, estimé et non mesuré : 1 750 salles d'une case à 3 min (88 h) + 550 grandes salles à 8 min (73 h) + 600 retours avec une forme ou un pouvoir à 4 min (40 h) + gardiens, boss cachés et essais (17 h) + trajets, vies perdues, recherche, un quart en plus (50 h) + base, compagnons, collections (25 h) = environ 290, arrondi à 300 h. Pour 500 h au même rythme il faudrait environ 4 200 salles et 2 100 signatures, donc 5 variantes par type au lieu de 3."
+  "salles_conseillees": 4200,
+  "heures": 500,
+  "explication": "47 types et 5 variantes font 235 façons de jouer. Croisées avec les régions et leurs mécaniques, elles donnent au plus environ 2 000 signatures, sans compter les haltes, les étals et les passages retour. À 2 passages chacune, et avec ces trois types exceptés, les règles laissent la place d'environ 4 650 salles ; j'en retiens 4 200, soit 90 %, dont 730 cachées et 1 000 grandes. Chaque signature revient 2 fois au plus dans sa région, et chaque façon de jouer 18 fois dans le monde, moins de 3 fois par région. Avec 6 000 salles, chaque signature reviendrait 3 fois et chaque façon de jouer 26 fois : toujours non. Calcul des heures, estimé et non mesuré : 3 200 salles d'une case à 3 min (160 h) + 1 000 grandes salles à 8 min (133 h) + 1 100 retours avec une forme, un pouvoir ou une clé à 4 min (73 h) + gardiens, errants et boss cachés, 40 à 25 min essais compris (17 h) + trajets, vies perdues, recherche des caches, un quart en plus des salles et des retours (92 h) + base, compagnons, collections (25 h) = environ 500 h, pour qui veut tout voir. Ces heures sont une estimation : aucune salle nouvelle n'a été chronométrée. La mesure de la première région, les Racines, les confirmera ou les corrigera. Si un quart des signatures ne marche pas, la place tombe à environ 3 650 salles, soit 440 h."
  },
  "ordre": {
   "maintenant": [
@@ -2250,6 +2437,33 @@
     ]
    },
    {
+    "quoi": "Remettre une salle à zéro par un levier : caisses, blocs, murs fissurés, terre creusée et compte des étoiles (aujourd'hui, seule une vie perdue ou « Recommencer » le fait, et un mur fissuré ne se relève pas).",
+    "taille": "petit",
+    "debloque": [
+     "caisse_porteuse",
+     "constellation",
+     "tete_en_bas",
+     "salle_ensevelie",
+     "grande_casse"
+    ]
+   },
+   {
+    "quoi": "Annuler un événement en attente, pour recommencer ou s'arrêter avant la fin.",
+    "taille": "petit",
+    "debloque": [
+     "tenir_bon",
+     "trois_grilles"
+    ]
+   },
+   {
+    "quoi": "Retenir plusieurs étapes par salle dans la mémoire des salles, qui n'en garde qu'une réussite.",
+    "taille": "petit",
+    "debloque": [
+     "passage_retour",
+     "chantier"
+    ]
+   },
+   {
     "quoi": "Le contrôle d'accès des tests (`LevelAnalyzer`) apprend tyrolienne, canon, gravité, petites planètes et courants : aujourd'hui il ne les connaît pas et refuserait un trésor gardé qu'on n'atteint que par eux.",
     "taille": "moyen",
     "debloque": [
@@ -2266,7 +2480,7 @@
     "debloque": []
    },
    {
-    "quoi": "Les formes de Nova (étape 3), puis ce que chacune demande : terre meuble, pentes et loopings, regard des ennemis.",
+    "quoi": "Les formes de Nova (étape 3 ; Mini et Foreuse sont faites), puis ce que chacune demande : pentes et loopings, regard des ennemis.",
     "taille": "gros",
     "debloque": [
      "dans_la_machine",
@@ -2308,11 +2522,11 @@
  "decisions": [
   {
    "question": "Combien de salles ?",
-   "defaut": "2 300, dont 400 cachées, livrées région par région ; pas 6 000. Le compte monte seulement quand de nouvelles variantes arrivent."
+   "defaut": "Décidé : 4 200, dont 730 cachées, livrées région par région ; pas 6 000. Ce nombre demande les 5 variantes de chaque type : une région n'atteint son nombre que lorsque les siennes sont écrites et jouables."
   },
   {
    "question": "Garde-t-on la promesse « 500 heures » ?",
-   "defaut": "On annonce environ 300 heures, à confirmer en mesurant les Racines ; 500 redevient un but si l'on passe de 3 à 5 variantes par type."
+   "defaut": "Décidé : on vise 500 heures pour qui veut tout voir, avec 5 variantes par type. C'est une estimation, pas une mesure : la première région, les Racines, sera chronométrée, et le chiffre annoncé au joueur suivra la mesure."
   },
   {
    "question": "Une salle réussie reste-t-elle réussie ?",
@@ -2340,11 +2554,11 @@
   },
   {
    "question": "Combien de grandes salles ?",
-   "defaut": "Une sur quatre (550), de deux à quatre cases, en trois temps ; les autres restent d'une case."
+   "defaut": "Retenu : 1 000, un peu moins d'une sur quatre, de deux à quatre cases, en trois temps ; les 3 200 autres restent d'une case."
   },
   {
    "question": "L'Archipel est pauvre (18 types) : on l'enrichit ou on le réduit ?",
-   "defaut": "On le réduit à 150 salles plutôt que de répéter."
+   "defaut": "Retenu : il reste la plus petite des grandes régions, avec 250 salles. Les 5 variantes lui en permettraient 302 au plus ; on garde une marge plutôt que de répéter."
   }
  ]
 }

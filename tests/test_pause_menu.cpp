@@ -24,6 +24,8 @@
 #include "game/coop/CoopLink.h"
 #include "game/online/HttpTransport.h"
 #include "game/online/OnlineService.h"
+#include "game/outremonde/Outremonde.h"
+#include "game/outremonde/Partie.h"
 #include "saves/Settings.h"
 #include "tests/TestFramework.h"
 #include "ui/screens/CoopGameScene.h"
@@ -136,6 +138,7 @@ struct Rig {
         // The next tests start from the usual settings, whatever a check stopped here.
         g->settings.ghosts.enabled = true;
         g->settings.gameplay.focusMode = false;
+        g->settings.language = i18n::code(Language::French);  // (a rig in English left the saved game in English)
         g->saveSettings();
         app.text().setListener(nullptr);
         g->online.shutdown();
@@ -581,6 +584,83 @@ TEST_CASE("pause menu (2.113): the campaign — its three actions, its tabs, not
             }
             g.achievements.fromJson(Json::object());
         }
+}
+
+TEST_CASE("pause menu (2.193): « Carte » keeps its picture of the level, given back when the pause closes") {
+    Rig rig(1280, 720, Language::French);
+    std::unique_ptr<Scene> scene = makeGameScene(*rig.g, "sylvanox_01");
+    GameScene* game = static_cast<GameScene*>(scene.get());
+    rig.app.pushScene(std::move(scene));
+    rig.app.runFrames(30);
+    rig.app.pushScene(std::make_unique<PauseScene>(*rig.g, *game));
+    rig.app.runFrames(3);
+    CHECK(!game->mapPicture().target);  // the map was not opened
+    // The whole level explored: far more terrain than the game's own view.
+    const_cast<ExploredMap&>(game->explored()).mark(game->explored().bounds);
+    const size_t terrain = Texture::liveCount(Texture::Kind::Terrain);
+    rig.press(SDL_SCANCODE_E, SDLK_E);
+    rig.app.runFrames(12);
+    const MapPicture& p = game->mapPicture();
+    CHECK(p.target != nullptr && p.complete);
+    CHECK(p.box.w > 4000.0f);
+    CHECK(Texture::liveCount(Texture::Kind::Terrain) <= terrain + 4);  // the map bakes none (4: the game's own, next to its view)
+    for (const Rig::Drawn& d : rig.pauseTexts()) CHECK(d.text != "Coffre fermé" && d.text != "Clé");  // the Outremonde's only
+    CHECK(p.waited >= 10);  // the frames since it was drawn: not once per frame
+    // The renderer is given back to the window: its size, its target.
+    CHECK(SDL_GetRenderTarget(rig.app.renderer().sdl()) == nullptr);
+    CHECK(rig.app.renderer().width() == 1280 && rig.app.renderer().height() == 720);
+    // The graphics card lost what was drawn: told to the pause, on top; drawn again.
+    SDL_Event reset{};
+    reset.type = SDL_EVENT_RENDER_TARGETS_RESET;
+    SDL_PushEvent(&reset);
+    rig.app.runFrames(2);
+    CHECK(p.target != nullptr && p.waited <= 2);
+    rig.press(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, 4);
+    CHECK(rig.app.sceneCount() == 1);
+    CHECK(!game->mapPicture().target);
+}
+
+TEST_CASE("pause menu (2.193): « Carte » in the Outremonde — its legend tells the chests and the keys, nothing over another") {
+    auto forget = [] {
+        std::error_code ec;
+        fs::remove(outremonde::Save::file(), ec);
+    };
+    forget();
+    {
+        Rig rig(1280, 720, Language::French);
+        std::unique_ptr<Scene> scene = makeOutremonde(*rig.g);
+        CHECK(scene != nullptr);
+        if (!scene) return;
+        GameScene* game = static_cast<GameScene*>(scene.get());
+        rig.app.pushScene(std::move(scene));
+        rig.app.runFrames(20);
+        rig.app.pushScene(std::make_unique<PauseScene>(*rig.g, *game));
+        rig.app.runFrames(3);
+        rig.press(SDL_SCANCODE_E, SDLK_E);
+        rig.app.runFrames(12);
+        CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 1);
+        std::set<std::string> texts;
+        for (const Rig::Drawn& d : rig.pauseTexts()) texts.insert(d.text);
+        CHECK(texts.count("Coffre fermé") == 1 && texts.count("Clé") == 1);
+        checkPause(rig, "pause", "outremonde map");
+        // A region's map read, a portable beacon set: their longer lines hold too, in both languages.
+        if (outremonde::Partie* p = game->outremondePartie()) {
+            p->etat.cartes = {"racines"};
+            p->etat.camp = true;
+        }
+        for (const Language lang : {Language::French, Language::English}) {
+            rig.g->settings.language = i18n::code(lang);
+            rig.g->applySettings();
+            rig.app.runFrames(3);
+            checkPause(rig, "pause", "outremonde map read, beacon set");
+            for (const Rig::Drawn& d : rig.pauseTexts()) CHECK(d.text.find("…") == std::string::npos);  // nothing cut
+        }
+        while (rig.app.topScene()) {
+            rig.app.popScene();
+            rig.app.runFrames(2);
+        }
+    }
+    forget();
 }
 
 TEST_CASE("pause menu (2.113): a section training — « Segment », « Startpos et mesures », ghosts, « Invincible (admin) »") {

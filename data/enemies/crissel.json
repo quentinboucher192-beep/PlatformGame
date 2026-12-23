@@ -1,0 +1,90 @@
+{
+  "format": "cosmic.enemy",
+  "id": "crissel",
+  "name": "Crissel",
+  "description": "Une harpe de sel sur trois échasses : elle crisse, et ses notes flottent vers toi à hauteur de tête.",
+  "family": "ground",
+  "animation": "animations/crissel.json",
+  "size": [
+    14,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 26,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 190,
+  "attackRange": 150,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "notes_de_sel",
+      "name": "Notes de sel",
+      "type": "spread",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.75,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectile": "note_sel",
+      "projectileSpeed": 58,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "bursts": 3,
+      "burstInterval": 0.45,
+      "projectileRadius": 4,
+      "origin": [
+        9,
+        -20
+      ],
+      "knockback": 140,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 120,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "sables"
+}

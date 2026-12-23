@@ -1,4 +1,5 @@
 #include "tools/tas/Output.h"
+#include "CosmicVersion.h"
 
 #include <cmath>
 #include <memory>

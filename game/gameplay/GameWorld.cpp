@@ -18,6 +18,7 @@
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/outremonde/Partie.h"
 
 namespace cosmic {
 
@@ -1080,6 +1081,8 @@ bool GameWorld::damagePlayer(const DamageInfo& dmg) {
     return hurt;
 }
 
+uint32_t GameWorld::hurtEnemyUid() const { return hurtEnemy_ ? hurtEnemy_->uid() : 0; }
+
 // ------------------------------------------------------- 2.54: statistics
 
 GameWorld::HurtScope::HurtScope(GameWorld& world, HurtOrigin o, const Enemy* e, uint32_t s, const std::string* a)
@@ -1120,6 +1123,7 @@ uint32_t GameWorld::newAttackTag(const std::string& power) {
 void GameWorld::noteEnemyDamaged(const Enemy& e, const DamageInfo& dmg, float amount) {
     if (listener && dmg.fromPlayer && attackTag_ != 0) listener->enemyHit(*this, e, attackTag_);
     if (listener && dmg.fromPlayer) listener->enemyDamaged(*this, e, attackTag_, amount);
+    if (outremonde && dmg.fromPlayer) outremonde->coupPorte(*this, e);
 }
 
 bool GameWorld::hurtPlayersByBoss(const Rect& area, const DamageInfo& d, const Enemy* boss, const std::string* attack) {
@@ -1136,6 +1140,7 @@ static bool isLevelEnemy(const Enemy& e) { return !e.objectId().empty() && e.obj
 
 void GameWorld::onEnemyKilled(Enemy& e) {
     hazards_.removeOwner(*this, e.uid());  // its cage, frost, lava and pulls go with it
+    if (outremonde) outremonde->victime(*this, e);  // before « bossDefeated », which writes the save in the middle of the step
     if (e.countsForStats && !e.vanishing) {
         // 2.180: only the level's own enemies (its « enemy » objects, RunStats::totalEnemies) count, each once: a slime's
         // halves, a summoner's creatures or a spawner's, or one back after a death, never push the counter past the total (52/45).
@@ -1162,9 +1167,14 @@ void GameWorld::onEnemyKilled(Enemy& e) {
     for (size_t i = 0; i < pendingEnemies_.size(); ++i) vanish(*pendingEnemies_[i]);
     // Splitting enemies (slimes) leave smaller ones behind (a minion's belong to its summoner).
     if (!e.vanishing && e.def().deathSpawnCount > 0 && !e.def().deathSpawnId.empty() && e.def().deathSpawnId != e.def().id) {
-        particles_.emit("split_splash", e.center(), 1.0f);
-        particles_.emit("slime_splat", e.center(), 1.0f);
-        playSound("sounds/slime_split.wav", e.center(), 0.9f);
+        if (e.def().family == EnemyFamily::Heavy) {  // an urn that breaks, not a slime (its death sound is enough)
+            particles_.emit("rock_shatter", e.center(), 1.0f);
+            particles_.emit("burrow_dirt", e.box.bottomCenter(), 1.0f);
+        } else {
+            particles_.emit("split_splash", e.center(), 1.0f);
+            particles_.emit("slime_splat", e.center(), 1.0f);
+            playSound("sounds/slime_split.wav", e.center(), 0.9f);
+        }
         SpawnerScope spawning(*this, &e);  // 2.112: its children's streams come from its own
         for (int i = 0; i < e.def().deathSpawnCount; ++i) {
             float side = (i % 2 == 0) ? -1.0f : 1.0f;

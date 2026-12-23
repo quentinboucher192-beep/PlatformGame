@@ -1,4 +1,5 @@
 #include "tools/cosmic_assets/CosmicAssets.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <cctype>

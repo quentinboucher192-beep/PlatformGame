@@ -3,6 +3,7 @@
 // the key may do (its rights, never more than its owner's admin role); the tool only asks and shows the answer.
 
 #include <cstdio>
+#include "CosmicVersion.h"
 #include <filesystem>
 #include <iostream>
 #include <memory>

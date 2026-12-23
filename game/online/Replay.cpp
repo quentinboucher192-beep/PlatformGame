@@ -1,4 +1,5 @@
 #include "game/online/Replay.h"
+#include "CosmicVersion.h"
 
 #include <miniz.h>
 
@@ -14,6 +15,10 @@
 #include "game/online/LevelFingerprint.h"
 
 namespace cosmic {
+
+const char* thisGameVersion() {
+    return COSMIC_VERSION_STRING;
+}
 
 namespace {
 

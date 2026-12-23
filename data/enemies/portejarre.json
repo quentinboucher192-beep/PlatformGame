@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "portejarre",
+  "name": "Portejarre",
+  "description": "Elle porte sur le dos une urne des salles ensevelies ; et l'urne n'est pas vide.",
+  "family": "heavy",
+  "animation": "animations/portejarre.json",
+  "size": [
+    22,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 22,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 150,
+  "attackRange": 28,
+  "loseRange": 230,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_panse",
+      "name": "Coup de panse",
+      "type": "melee",
+      "damage": 2,
+      "range": 28,
+      "telegraph": 0.6,
+      "active": 0.15,
+      "recover": 0.9,
+      "cooldown": 1.9,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220,
+      "sound": "sounds/shield_block.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.5
+  },
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "deathSpawn": {
+    "id": "bechon",
+    "count": 2
+  },
+  "outremonde": "sables"
+}

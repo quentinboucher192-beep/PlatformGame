@@ -13,6 +13,7 @@
 #include "ui/screens/GameScene.h"
 #include "ui/screens/LevelPowerKeysScene.h"
 #include "ui/screens/Navigation.h"
+#include "ui/screens/OutremondeArmure.h"
 #include "ui/screens/PauseLayout.h"
 #include "ui/screens/PauseMap.h"
 #include "ui/widgets/CosmicStyle2.h"
@@ -51,6 +52,7 @@ float readable(UIContext& ui, float ref) { return std::max(ref, 11.5f / ui.scale
 void PauseScene::onEnter() {
     g_.app.audio().setMusicDuck(0.35f);
     g_.uiSound("ui_confirm", 0.5f);
+    game_.dropMapPicture();
     g_.ui.pushId("pause");
     menu_.open(g_.ui, 0.0f);
     g_.ui.popId();
@@ -69,9 +71,19 @@ void PauseScene::onEnter() {
     achInputs_.stats = &liveStats_;
 }
 
-void PauseScene::onExit() { g_.app.audio().setMusicDuck(1.0f); }
+void PauseScene::onExit() {
+    g_.app.audio().setMusicDuck(1.0f);
+    game_.dropMapPicture();
+}
+
+void PauseScene::handleEvent(const SDL_Event& e) {
+    // Only the scene on top is told: the game under the pause has targets of its own to draw again.
+    if (e.type == SDL_EVENT_RENDER_TARGETS_RESET || e.type == SDL_EVENT_RENDER_DEVICE_RESET) game_.handleEvent(e);
+}
 
 void PauseScene::onResume() {
+    game_.dropMapPicture();  // the screen closed may have changed the settings, or been told of a reset in its place
+    omSac_.avis = -1;        // what the panel « Armure » answered was read there: not again under the bag
     if (resumeFocus_.empty()) return;
     g_.ui.setFocus(resumeFocus_);
     resumeFocus_.clear();
@@ -161,8 +173,10 @@ void PauseScene::render(float /*alpha*/) {
         const int sp = startPosChoice();
         if (sp > 0) choices = {"Segment", "Startpos"};
         else restartChoice_ = 0;
+        const outremonde::Partie* om = game_.outremondePartie();
         const std::string help = game_.sectionTraining() ? "Nouvel essai, depuis le début du segment"
                                  : game_.bossTraining()  ? "Le combat reprend depuis le début"
+                                 : om && om->etat.camp   ? "À la balise portable posée (elle ne sert qu'une fois)"
                                  : game_.inOutremonde()  ? "À la dernière balise, avec tout ce qui a été trouvé"
                                                          : "Le chrono repart de zéro, au début du niveau";
         if (menu_.restart(help, choices, restartChoice_)) {
@@ -218,6 +232,11 @@ void PauseScene::render(float /*alpha*/) {
     else if (tab == "Réglages") drawSettingsTab();
     else if (tab == kOutremondeSacTab) omLeave_ = drawOutremondeSac(g_, game_, menu_, omSac_);
     else drawRunTab();
+    if (omSac_.armure) {
+        omSac_.armure = false;
+        resumeFocus_ = "pause/sacarmure";
+        g_.app.pushScene(makeOutremondeArmure(g_, game_));
+    }
     const bool resume = menu_.end() || omLeave_;
     ui.popId();
     if (resume) g_.app.popScene();
@@ -375,7 +394,7 @@ void PauseScene::drawMapTab() {
     // words together), the map in the rest.
     struct Entry {
         Color c;
-        int shape;  // 0 dot, 1 square, 2 diamond, 3 flag, 4 ring, 5 triangle
+        int shape;  // 0 dot, 1 square, 2 diamond, 3 flag, 4 ring, 5 triangle, 6 chest, 7 key
         const char* text;
     };
     std::vector<Entry> entries = {{ui.theme().accent, 4, "Vous"},
@@ -385,6 +404,10 @@ void PauseScene::drawMapTab() {
                                   {Color{255, 230, 120, 255}, 0, "Objet au sol"}};
     // 2.192: a bag waits where the last life was lost.
     if (const outremonde::Partie* p = game_.outremondePartie(); p && !p->etat.chutes.empty()) entries.push_back({Color{255, 112, 92, 255}, 5, "Ton sac"});
+    if (game_.outremondePartie()) {  // 2.193: a chest and its key share one colour (bronze here, silver or crystal too)
+        entries.push_back({mapKeyColor("clebronze"), 6, "Coffre fermé"});
+        entries.push_back({mapKeyColor("clebronze"), 7, "Clé"});
+    }
     const float lfs = readable(ui, 16.5f);
     const float lineH = std::max(27.0f * u, ui.text().measure("0", FontFace::Body, ui.s(lfs)).y + 6.0f * u), marker = 16.0f * u;
     std::vector<std::pair<float, float>> pos;
@@ -413,21 +436,27 @@ void PauseScene::drawMapTab() {
             r.fillTriangle({m.x, m.y - s * 1.6f}, {m.x + s * 1.6f, m.y}, {m.x - s * 1.6f, m.y}, e.c);
             r.fillTriangle({m.x - s * 1.6f, m.y}, {m.x + s * 1.6f, m.y}, {m.x, m.y + s * 1.6f}, e.c);
         } else if (e.shape == 5) r.fillTriangle({m.x - s * 1.6f, m.y - s * 1.3f}, {m.x + s * 1.6f, m.y - s * 1.3f}, {m.x, m.y + s * 1.6f}, e.c);
+        else if (e.shape == 6) drawMapChest(r, m, marker * 0.22f, e.c);
+        else if (e.shape == 7) drawMapKey(r, m, marker * 0.22f, e.c);
         else r.fillRect({m.x - s, m.y - s * 1.5f, s * 2, s * 3}, e.c);
         ui.label(e.text, {area.x + pos[i].first + marker + 8.0f * u, m.y}, lfs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
     }
     {
         // What the map shows, and how to scroll it when it is wider than its frame.
-        const std::string hint = mapPannable_ ? "Seulement ce que vous avez déjà exploré · glisser, molette ou ← → pour la faire défiler"
-                                              : "Seulement ce que vous avez déjà exploré";
+        const outremonde::Partie* om = game_.outremondePartie();
+        const std::string hint = om && !om->etat.cartes.empty()
+                                     ? (mapPannable_ ? "Ce que tu as exploré, et les régions dont tu as lu la carte · glisser, molette ou ← → pour la faire défiler"
+                                                     : "Ce que tu as exploré, et les régions dont tu as lu la carte")
+                                     : (mapPannable_ ? "Seulement ce que vous avez déjà exploré · glisser, molette ou ← → pour la faire défiler"
+                                                     : "Seulement ce que vous avez déjà exploré");
         const float f = ui.fitFont(hint, FontFace::Body, lfs, area.w, 0.85f);
         ui.label(ui.elide(hint, FontFace::Body, f, area.w), {area.x, area.bottom() - hintH * 0.5f}, f, ui.theme().textDim, Align::Left, FontFace::Body,
                  VAlign::Middle);
     }
     const Rect mapArea{area.x, area.y, area.w, legendTop - 9.0f * u - area.y};
     if (mapArea.h < 40.0f * u) return;
-    const PauseMapView v = drawPauseMap(ui, *world, game_.explored(), mapArea, [this](const Rect& dst, const Rect& win) { game_.renderMapView(dst, win); },
-                                        mapPan_);
+    const PauseMapView v = drawPauseMap(ui, *world, game_.explored(), mapArea,
+                                        [this](const Rect& dst, const Rect& win, const Rect& box, float scale) { game_.renderMapView(dst, win, box, scale); }, mapPan_);
     mapPannable_ = v.maxPan > v.minPan;
     if (!mapPannable_) return;
     InputManager& in = g_.app.input();

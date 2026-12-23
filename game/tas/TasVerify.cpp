@@ -1,4 +1,5 @@
 #include "game/tas/TasVerify.h"
+#include "CosmicVersion.h"
 
 #include <cmath>
 #include <memory>

@@ -77,6 +77,9 @@ la même branche se marchent dessus.
 
 1. `python3 tools/release/bump_version.py X.Y.Z notes.json` (notes en `[[français, anglais], …]`),
    puis `python3 tools/assets/asset_versions.py` et `python3 tools/assets/code_refs.py`.
+   Le numéro entre dans le code par un en-tête que CMake écrit, `CosmicVersion.h`
+   (`cmake/CosmicVersion.h.in`) : un fichier qui utilise `COSMIC_VERSION_STRING` l'inclut, et une nouvelle
+   version ne recompile que ces fichiers-là (une quarantaine), plus tout le jeu.
 2. Commit, push : la CI de GitHub compile, teste et fabrique l'installateur Windows (artefact
    « CosmicPlatformer-Setup », environ une heure ; toute la CI environ deux heures)
    ([BUILDING.md](BUILDING.md#installateur-windows)).

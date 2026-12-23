@@ -14,7 +14,6 @@ import os
 import random
 import sys
 
-import outremonde_om_base
 from levelkit import ROOT, T
 
 # What the save names (outremonde.py: its id is its place).
@@ -75,7 +74,6 @@ def touche(a, b):
 def places(rid):
     """The columns [a, b) of a room that what is delivered stands on."""
     out = [(ETAL - 1, ETAL + 9), (PANNEAU - 1, PANNEAU + 3)] if rid == "seuil" else []
-    out += outremonde_om_base.places(rid)  # étape 4: the plot of the base and the Brocante
     for livre in LIVRES.values():
         out += [(c[1] - 1, c[1] + 5) for c in livre["coffres"] if c[0] == rid] + [(c[1], c[1] + 4) for c in livre["cles"] if c[0] == rid]
     return out

@@ -133,6 +133,7 @@
 //                           (their records stay valid on the next version, 2.50)
 
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <cstdio>
 #include <map>
 #include <SDL3/SDL_main.h>

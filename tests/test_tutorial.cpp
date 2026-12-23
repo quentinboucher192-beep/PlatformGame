@@ -344,11 +344,12 @@ TEST_CASE("tutorial: its boss is the easiest of the game, slowed down for the tu
     CHECK(tb->isBoss);
     CHECK(tb->tutorial);
     // The easiest boss by the rating of the bosses (game/enemies/BossDifficulty.h), among the
-    // game's own (echoes and the tutorial's aside).
+    // game's own (echoes and the tutorial's aside; 2.193: L'Outremonde's guardians too, which live in their hidden
+    // world and are weaker on purpose — one fights them with two or three powers).
     const EnemyDefinition* easiest = nullptr;
     double best = 1e300;
     for (const EnemyDefinition* d : content().enemies()) {
-        if (!d->isBoss || !d->builtin || d->tutorial || !d->variantOf.empty()) continue;
+        if (!d->isBoss || !d->builtin || d->tutorial || !d->variantOf.empty() || !d->outremonde.empty()) continue;
         const double s = bossDifficulty(*d).score;
         if (s < best) {
             best = s;

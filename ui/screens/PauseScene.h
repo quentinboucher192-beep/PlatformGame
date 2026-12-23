@@ -25,6 +25,7 @@ public:
     void onExit() override;
     /// Back from a screen opened over it (Succès…): the focus goes back to where it was.
     void onResume() override;
+    void handleEvent(const SDL_Event& e) override;
     void update(float dt) override;
     void render(float alpha) override;
     bool isOverlay() const override { return true; }

@@ -17,9 +17,24 @@ inline bool drawnProjectile(const std::string& clip) {
     return clip == "shockwave" || clip == "feather" || clip == "soul" || clip == "bone";
 }
 
-/// The second sheet of projectile clips (a sheet is never redrawn: another one is added): a clip the first one,
-/// animations/projectiles.json, lacks is looked up there. While the game has no such file, nothing changes.
-inline constexpr const char* kMoreProjectiles = "animations/outremonde_projectiles.json";
+struct AnimationSet;
+class ResourceManager;
+
+/// The other sheets of projectile clips (a sheet is never redrawn: another one is added): a clip the first one,
+/// animations/projectiles.json, lacks is looked up there, in this order. A sheet the game has no file of is skipped.
+inline constexpr const char* kMoreProjectiles[] = {
+    "animations/outremonde_projectiles.json",           // L'Outremonde, les Racines suspendues
+    "animations/outremonde_projectiles_conduits.json",  // ... les Conduits
+    "animations/outremonde_projectiles_sables.json",    // ... les Sables creux
+};
+/// Those the game has, in order (GameRenderer.cpp, like the two below).
+std::vector<std::shared_ptr<AnimationSet>> moreProjectileSheets(ResourceManager& res);
+/// The sheet that draws `clip`: `first` when it has it (the clips of before are drawn as before), else the first of
+/// `more` that has it, else `first`.
+std::shared_ptr<AnimationSet> projectileSheet(const std::shared_ptr<AnimationSet>& first,
+                                              const std::vector<std::shared_ptr<AnimationSet>>& more, const std::string& clip);
+/// The clips of every sheet, the first one's before the others' (the editors' lists), not sorted.
+std::vector<std::string> projectileClips(ResourceManager& res);
 
 struct ShotRules;
 

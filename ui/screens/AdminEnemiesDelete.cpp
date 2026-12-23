@@ -11,6 +11,7 @@
 // The editor levels lose its objects when they are next opened (with a notice). Older versions keep playing it.
 
 #include <algorithm>
+#include "CosmicVersion.h"
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"

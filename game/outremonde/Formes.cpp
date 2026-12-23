@@ -16,7 +16,7 @@ constexpr float kDiag = 0.70710678f;
 const FormeInfo kInfos[kFormes] = {
     {"nova", "Nova", "Elle-même : ses pouvoirs, son attaque, son saut.", "", "", true, {0, 0}, true, true, true, 1},
     {"mini", "Mini", "Passe dans les tuyaux et les fissures d'une case, marche sur les fils.", "Saute moins haut ; un coup lui coûte 2 cœurs.",
-     "La Mère-Racine", true, {0, -1}, true, true, true, 2},
+     "L'Aïeule-Racine", true, {0, -1}, true, true, true, 2},
     {"foreuse", "Foreuse", "Creuse la terre meuble et le sable : ouvre les salles enterrées.", "Lente hors de la terre, ne saute pas.",
      "Le Ver des conduits", true, {1, 0}, false, false, true, 1},
     {"boule", "Boule", "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.", "N'attaque pas, ne s'arrête pas net.",

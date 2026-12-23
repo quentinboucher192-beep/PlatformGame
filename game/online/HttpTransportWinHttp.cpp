@@ -1,6 +1,7 @@
 // WinHTTP transport (Windows builds): part of the operating system, no extra DLL to ship.
 
 #include "game/online/HttpTransport.h"
+#include "CosmicVersion.h"
 
 #if defined(COSMIC_HTTP_WINHTTP)
 

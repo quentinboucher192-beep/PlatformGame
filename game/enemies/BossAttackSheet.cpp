@@ -119,8 +119,8 @@ std::string attackSummary(const AttackDef& a) {
         details += "  ·  " + std::to_string(a.count) + " projectiles";
     }
     if (a.bursts > 1) details += "  ·  " + std::to_string(a.bursts) + " salves";
-    if (a.type == AttackType::Perch || a.type == AttackType::CloudShot)
-        details += "  ·  Nuage de feu " + sheetNumber(orDefault(a.duration, a.type == AttackType::Perch ? 3.5f : 3.0f), 1) + " s";
+    if (a.type == AttackType::CloudShot) details += "  ·  Nuage " + sheetNumber(orDefault(a.duration, 3.0f), 1) + " s";
+    if (a.type == AttackType::Perch) details += "  ·  Nuage de feu " + sheetNumber(orDefault(a.duration, 3.5f), 1) + " s";
     if (a.type == AttackType::Perch) details += "  ·  Posé : dégâts reçus " + sheetTimes(orDefault(a.vulnerability, 1.5f));
     return details;
 }
@@ -156,7 +156,7 @@ std::string attackTypeDescription(AttackType t) {
         case AttackType::Dive:
             return "Une ligne se trace vers l'endroit où vous serez, puis le boss fonce le long de cette ligne, la dépasse et remonte.";
         case AttackType::Perch: return "Le boss se pose là où vous êtes, souffle un nuage de feu durable au ras du sol, puis repart.";
-        case AttackType::CloudShot: return "Des boules de feu qui laissent un nuage brûlant là où elles éclatent.";
+        case AttackType::CloudShot: return "Des projectiles qui laissent un nuage brûlant là où ils éclatent.";
         case AttackType::Gust: return "Les ailes du boss vous repoussent : une poussée limitée, que vous pouvez remonter en courant.";
         case AttackType::Shell:
             return "Le boss se roule en carapace et fonce sur vous en rebondissant sur les murs : blindé pendant le roulement, étourdi ensuite.";
@@ -365,8 +365,8 @@ std::vector<AttackFact> attackFacts(const EnemyDefinition& d, const AttackDef& a
             add("Posé : dégâts reçus", sheetTimes(orDefault(a.vulnerability, 1.5f)));
             break;
         case AttackType::CloudShot:
-            if (a.count > 1) add("Boules de feu", std::to_string(a.count));
-            add("Nuage de feu", secs(orDefault(a.duration, 3.0f), 1));
+            if (a.count > 1) add("Projectiles", std::to_string(a.count));
+            add("Nuage", secs(orDefault(a.duration, 3.0f), 1));
             break;
         case AttackType::Gust: add("Poussée", secs(orDefault(a.duration, 2.2f), 1)); break;
         case AttackType::Shell: {

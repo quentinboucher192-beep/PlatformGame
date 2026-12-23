@@ -231,9 +231,6 @@
    "game/gameplay/WorldFx.cpp": 2,
    "ui/screens/TutorialScenes.cpp": 4
   },
-  "animations/outremonde_brocante.json": {
-   "game/outremonde/ObjetsMonde.cpp": 1
-  },
   "animations/outremonde_coffre.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
@@ -243,13 +240,16 @@
   "animations/outremonde_epicerie.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
-  "animations/outremonde_meubles.json": {
-   "game/outremonde/BaseMonde.h": 1
-  },
   "animations/outremonde_objets.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
   "animations/outremonde_projectiles.json": {
+   "game/gameplay/Projectile.h": 1
+  },
+  "animations/outremonde_projectiles_conduits.json": {
+   "game/gameplay/Projectile.h": 1
+  },
+  "animations/outremonde_projectiles_sables.json": {
    "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_sac.json": {
@@ -271,11 +271,9 @@
    "game/levels/ObjectTypes.cpp": 1
   },
   "animations/projectiles.json": {
-   "editors/enemy_editor/EnemyEditorProperties.cpp": 4,
-   "editors/enemy_editor/EnemyEditorShots.cpp": 1,
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1,
-   "game/gameplay/GameRenderer.cpp": 2,
+   "game/gameplay/GameRenderer.cpp": 3,
    "packaging/DependencyCollector.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 1
   },
@@ -598,6 +596,7 @@
    "game/enemies/EnemyDefinition.h": 1,
    "game/enemies/EnemyPackage.cpp": 1,
    "game/gameplay/entities/ZoneEntities.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "ui/screens/RaidGameScene.cpp": 1
   },
   "sounds/enemy_death.wav": {
@@ -691,6 +690,9 @@
    "game/raid/ColosseRoutine.cpp": 4,
    "game/raid/DreadfangRoutine.cpp": 1
   },
+  "sounds/impulse.wav": {
+   "game/outremonde/Vif.cpp": 1
+  },
   "sounds/inhale.wav": {
    "game/enemies/DragonAttacks.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1,
@@ -743,6 +745,7 @@
    "game/enemies/TitanAttacks.cpp": 4
   },
   "sounds/medal.wav": {
+   "game/outremonde/Vif.cpp": 1,
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1,
    "ui/screens/RaidGameScene.cpp": 1,
@@ -812,6 +815,7 @@
    "game/gameplay/entities/Mechanics8.cpp": 1
   },
   "sounds/score_tick.wav": {
+   "game/outremonde/Vif.cpp": 1,
    "ui/screens/ResultsScene.cpp": 1
   },
   "sounds/shadow_step.wav": {
@@ -822,6 +826,7 @@
   "sounds/shell_shatter.wav": {
    "game/enemies/Enemy.cpp": 1,
    "game/enemies/EnemyMechanics.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "game/raid/BibliothecaireRoutine.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/Gigaboss.cpp": 1,
@@ -848,6 +853,9 @@
   "sounds/shield_down.wav": {
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1
+  },
+  "sounds/shield_up.wav": {
+   "game/outremonde/Vif.cpp": 3
   },
   "sounds/slash.wav": {
    "game/enemies/EnemyDefinition.h": 1,
@@ -982,12 +990,11 @@
    "game/player/Player.cpp": 1
   },
   "sounds/ui_back.wav": {
-   "game/outremonde/Base.cpp": 1,
    "game/outremonde/ObjetsMonde.cpp": 1,
    "ui/screens/AssetUpdateScene.cpp": 1,
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
-   "ui/screens/OutremondeBase.cpp": 4,
+   "ui/screens/OutremondeArmure.cpp": 2,
    "ui/screens/OutremondeScreens.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 2,
    "ui/screens/YearReviewScene.cpp": 1,
@@ -1002,8 +1009,6 @@
    "editors/shared/EditorExplorer.cpp": 1,
    "editors/shared/EditorShell.cpp": 1,
    "game/gameplay/entities/Mechanics6.cpp": 1,
-   "game/outremonde/Base.cpp": 4,
-   "game/outremonde/BaseMonde.cpp": 1,
    "ui/online/OnlineToasts.cpp": 1,
    "ui/screens/AchievementsScene.cpp": 1,
    "ui/screens/AdminGifts.cpp": 1,
@@ -1019,7 +1024,6 @@
    "ui/screens/LevelPowerKeysScene.cpp": 4,
    "ui/screens/NotificationsScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 2,
-   "ui/screens/OutremondeBase.cpp": 5,
    "ui/screens/OutremondeScreens.cpp": 4,
    "ui/screens/PauseMenu.cpp": 1,
    "ui/screens/PauseScene.cpp": 1,
@@ -1052,6 +1056,7 @@
    "ui/screens/BossTrainingScene.cpp": 1,
    "ui/screens/CompanionScene.cpp": 1,
    "ui/screens/OnlineRankingScene.cpp": 1,
+   "ui/screens/OutremondeArmure.cpp": 1,
    "ui/screens/OutremondeScreens.cpp": 2,
    "ui/screens/PauseMenu.cpp": 6,
    "ui/screens/PlanetMapScene.cpp": 1,
@@ -1190,8 +1195,17 @@
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
   },
-  "sprites/objects/outremonde_meubles.png": {
-   "game/outremonde/BaseMonde.h": 1
+  "sprites/objects/outremonde_armure_ramure.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_ramure.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_rancune.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_rancune.png": {
+   "game/outremonde/Vif.cpp": 1
   },
   "sprites/objects/outremonde_parchemin.json": {
    "ui/screens/OutremondeFormes.cpp": 1
@@ -1541,6 +1555,9 @@
   },
   "ui/outremonde_objets.png": {
    "game/outremonde/Objets.h": 1
+  },
+  "ui/outremonde_vif.png": {
+   "game/outremonde/VifDessin.h": 1
   },
   "ui/planets/sun.png": {
    "ui/screens/EventIntroScene.cpp": 1,

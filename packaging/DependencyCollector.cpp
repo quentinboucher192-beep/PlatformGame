@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "CosmicVersion.h"
 #include <cstdlib>
 #include <sstream>
 

@@ -1,4 +1,5 @@
 #include "game/online/DailyChallenges.h"
+#include "CosmicVersion.h"
 
 #include <algorithm>
 #include <chrono>

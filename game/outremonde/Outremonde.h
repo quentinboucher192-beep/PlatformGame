@@ -3,8 +3,8 @@
 // L'Outremonde (2.191, docs/OUTREMONDE.md): the hidden world behind the campaign map's portal. One level
 // (data/outremonde/outremonde.json, built by tools/levelgen/outremonde.py) whose rooms and regions its metadata lists,
 // and what the player found there, kept on this computer (outremonde.json in the user's folder): the rooms entered,
-// what was taken for good, the powers found, the last checkpoint, the map seen. The ids of the rooms and of what is
-// kept are places counted from the Seuil (the generator's): a save stays right when the world grows.
+// what was taken for good, the rooms done, the powers found, the last checkpoint, the map seen. The ids of the
+// rooms and of what is kept are places counted from the Seuil (the generator's): a save stays right when the world grows.
 
 #include <cstdint>
 #include <filesystem>
@@ -15,6 +15,7 @@
 
 #include "game/levels/LevelData.h"
 #include "game/outremonde/Formes.h"
+#include "game/outremonde/Vif.h"
 
 namespace cosmic::outremonde {
 
@@ -30,6 +31,8 @@ struct Room {
     std::string id, region;
     std::string kind;  // « seuil », « salle », « cachee », « sanctuaire », « gardien »
     Rect rect;         // world pixels, its walls included
+    std::string finSource, finTrigger;  // the event that says the room is done (metadata « reussie »; "": it has no end)
+    Json fait;                          // what a room done changes: object id -> null (gone) or the props it takes
 };
 
 /// The rooms and regions a level lists (metadata.outremonde); empty for any other level.
@@ -43,6 +46,8 @@ struct Layout {
     /// reach of the enemies' arrows. Room by room, not their box: beside a double room, a box holds rooms farther.
     std::vector<Rect> around(int room, int steps = 1) const;
     const Region* region(const std::string& id) const;
+    /// The room this event ends (null: none).
+    const Room* reussiePar(const std::string& source, const std::string& trigger) const;
     int count(const std::string& kind) const;
 };
 
@@ -50,12 +55,14 @@ struct Layout {
 struct Save {
     std::set<std::string> visited;    // rooms entered
     std::set<std::string> taken;      // objects taken for good (keptOnceTaken), guardians beaten
-    // shortcut: every power found is carried (two powers, four slots), until the world holds more powers than slots.
+    std::set<std::string> reussies;   // rooms done for good (Room::finSource, finTrigger)
+    // shortcut: every power found is carried (three powers, four slots), until the world holds more powers than slots.
     std::vector<std::string> powers;  // in the order found, never fewer
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
     FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
+    Vif vif;                          // the vif, the armours and their plates (key « vif »)
     Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
     bool newer = false;  // a later version's file: read as far as understood, never written over
     /// Étape 2 (game/outremonde/Partie.h, Etat): lives, purse, bag, chests opened — kept as read, checked by
@@ -79,8 +86,8 @@ struct Start {
     int hearts = 0;             // the crystal hearts taken, still in the level as built (Player::bonusHealth)
     int shards = 0;             // the shards taken, likewise (the HUD counts them with this visit's)
 };
-/// The level as the save makes it: what was taken removed (a beaten guardian with its combat zone), the powers found
-/// carried from the start.
+/// The level as the save makes it: what was taken removed (a beaten guardian with its combat zone), what the
+/// rooms done change (Room::fait), the powers found carried from the start.
 Start apply(LevelData& level, const Save& s);
 std::optional<LevelData> loadLevel(std::string* error = nullptr);
 

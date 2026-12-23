@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cymbalune",
+  "name": "Cymbalune",
+  "description": "Deux disques de laiton qui planent l'un contre l'autre : quand ils se choquent, l'onde ne laisse qu'une ouverture.",
+  "family": "flying",
+  "animation": "animations/cymbalune.json",
+  "size": [
+    22,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 190,
+  "attackRange": 104,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 76,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_cymbale",
+      "name": "Coup de cymbale",
+      "type": "ring",
+      "damage": 1,
+      "range": 108,
+      "telegraph": 0.95,
+      "active": 1.15,
+      "recover": 0.9,
+      "cooldown": 3.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 95,
+      "radius": 120,
+      "spread": 88,
+      "knockback": 170
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.5
+  },
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

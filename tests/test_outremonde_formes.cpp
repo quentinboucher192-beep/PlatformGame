@@ -21,6 +21,7 @@
 #include "game/gameplay/Damage.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/levels/LevelAnalyzer.h"
 #include "game/levels/ObjectTypes.h"
@@ -937,6 +938,35 @@ TEST_CASE("formes: the mouse's frames (FormesHud) — taken once the simulation 
     CHECK(p.formes().wheel);
     step(keyUp);
     steps(3);
+    // The window loses the focus over a wheel held open, Mini pointed (the key is let go with it, and steps are played
+    // before the pause opens): GameScene interrupts first — closed on the form she is in. (FormesHud alone is checked
+    // here: no test covers the calls in GameScene::handleEvent, skipped headless, and in GameScene::fixedUpdate, which
+    // needs a real pad unplugged.)
+    const PlayerInput keyAndUp = [&] {
+        PlayerInput in = key;
+        in.move = {0.0f, -1.0f};
+        return in;
+    }();
+    CHECK(p.forme() == Forme::Nova);
+    step(keyDown);
+    steps(3, keyAndUp);
+    CHECK(p.formes().point == mini);
+    hud.interrupt(p);
+    step(keyUp);
+    steps(8);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+    // … and the pad unplugged, its button held: interrupted at each step until its screen opens.
+    step(keyDown);
+    steps(3, keyAndUp);
+    CHECK(p.formes().point == mini);
+    for (int i = 0; i < 4; ++i) {
+        hud.interrupt(p);
+        step();
+    }
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Nova);
+    steps(3);
     const size_t pure = played.size();  // up to here, nothing but the frames (and one impact's stop)
     const uint64_t hashPure = simulationStateHash(w);
 
@@ -1041,7 +1071,11 @@ TEST_CASE("formes: the quick object does not fire under the open wheel; a wire s
     stepWorld(w, frame(0, -1, kForm | interact, interact), kDt);
     CHECK(partie->etat.sac.compte("fiole") == before);  // not drunk: the direction pointed Mini
     CHECK(p.formes().point == static_cast<uint8_t>(Forme::Mini));
-    stepWorld(w, frame(0, 0, 0, 0, kForm), kDt);
+    // Form let go with Haut still held and Interagir pressed in that very step: the form is taken, nothing is drunk.
+    stepWorld(w, frame(0, -1, interact, interact, kForm), kDt);
+    CHECK(!p.formes().wheel);
+    CHECK(p.forme() == Forme::Mini);
+    CHECK(partie->etat.sac.compte("fiole") == before);
     run(w, 30);
     stepWorld(w, frame(0, -1, interact, interact), kDt);  // the wheel closed: the quick object again
     CHECK(partie->etat.sac.compte("fiole") == before - 1);
@@ -1133,6 +1167,58 @@ TEST_CASE("formes: the phoenix feather never raises Nova inside the rock — her
     }
 }
 
+TEST_CASE("formes: the portable beacon is refused where only a form fits — Nova returns as herself") {
+    // The same wall and pipe: Mini inside the pipe, then Nova on the open ground before it.
+    World env;
+    GameWorld& w = env.make(level({obj("mur", "solid", {320, 600, 64, 184}), obj("tuyau", "crevice", {320, 784, 64, 16}, Json{{"style", "tuyau"}}),
+                                   obj("plafond", "solid", {384, 760, 200, 8}), obj("butee", "solid", {64, 600, 16, 200})}));
+    auto partie = std::make_shared<outremonde::Partie>();
+    w.outremonde = partie;
+    partie->demarrer(w, 0);
+    CHECK(partie->etat.sac.ajouter(outremonde::Catalogue::jeu(), "balise", 3) == 0);
+    Player& p = w.player();
+    const auto use = [&] {
+        InputFrame f;
+        f.command = outremonde::Commande::utiliser(outremonde::kSac, 0).pack();
+        stepWorld(w, f, kDt);
+    };
+    run(w, 60);
+    const Vec2 open = p.feet();
+    p.grantForme(Forme::Mini);
+    wheel(w, 0, -1);
+    CHECK(p.forme() == Forme::Mini);
+    run(w, 20);
+    for (int i = 0; i < 400 && p.box.center().x < 352.0f; ++i) stepWorld(w, frame(1, 0), kDt);  // into the pipe
+    CHECK(p.box.center().x >= 352.0f);
+    CHECK(p.box.center().x < 384.0f);
+    run(w, 10);
+    CHECK(p.grounded());
+    use();
+    CHECK(!partie->etat.camp);
+    CHECK(partie->etat.sac.compte("balise") == 3);  // refused and kept
+    CHECK(partie->avis() == "La balise portable se pose là où tu tiens sous ta propre forme.");
+    // Mini on the open ground, where Nova fits too: accepted (the form is not what is refused, the place is).
+    p.box = Rect::fromBottomCenter(open, p.box.size());
+    p.prevBox = p.box;
+    p.vel = {};
+    run(w, 30);
+    CHECK(p.grounded());
+    CHECK(p.forme() == Forme::Mini);
+    use();
+    CHECK(partie->etat.camp);
+    CHECK(partie->etat.sac.compte("balise") == 2);
+    CHECK(std::abs(partie->etat.campX - p.feet().x) < 0.5f);
+    // Mini flush against a wall of the open ground: Nova is wider — set a little to the side, where she stands clear.
+    for (int i = 0; i < 1200 && p.box.x > 80.01f; ++i) stepWorld(w, frame(-1, 0), kDt);
+    run(w, 10);
+    CHECK(p.box.x <= 80.01f);  // stopped by « butee »
+    CHECK(p.grounded());
+    use();
+    CHECK(partie->etat.sac.compte("balise") == 1);
+    CHECK(partie->etat.campX > p.feet().x + 1.0f);
+    CHECK(!w.physics().overlapsSolid(Rect::fromBottomCenter(Vec2{partie->etat.campX, partie->etat.campY}, p.baseConfig().size)));
+}
+
 TEST_CASE("formes: a crystal heart past the ten gives a life, and says so") {
     World env;
     GameWorld& w = env.make(level());
@@ -1143,13 +1229,19 @@ TEST_CASE("formes: a crystal heart past the ten gives a life, and says so") {
     run(w, 10);
     CHECK(p.maxHealth() == outremonde::kCoeursMax - 1);
     const int lives = partie->etat.vies;
-    p.bonusHealth += 1;  // a crystal heart taken (CollectibleEntity)
+    const auto maximum = [&] {  // the pickup's own title, « Cœur de cristal : +1 cœur maximum ! », on screen
+        return std::count_if(w.messages().begin(), w.messages().end(), [](const WorldMessage& m) { return m.text.find("maximum") != std::string::npos; });
+    };
+    grantHeartContainer(w, p, 1, p.center());  // a crystal heart taken (CollectibleEntity)
     run(w, 2);
     CHECK(p.maxHealth() == outremonde::kCoeursMax);
     CHECK(partie->etat.vies == lives);  // a heart: no life
+    CHECK(maximum() == 1);
+    w.messages().clear();  // (a message ages with the display, GameWorld::update — never with the steps)
     const int told = partie->avisCompte();
-    p.bonusHealth += 1;  // one more, past the ten (the two behind Mini's pipes, once the seven others are taken)
+    grantHeartContainer(w, p, 1, p.center());  // one more, past the ten (the two behind Mini's pipes, once the seven others are taken)
     run(w, 2);
+    CHECK(maximum() == 0);  // her maximum did not move: only the life is told
     CHECK(p.maxHealth() == outremonde::kCoeursMax);
     CHECK(partie->etat.vies == lives + 1);
     CHECK(partie->avisCompte() == told + 1);
@@ -1223,6 +1315,14 @@ TEST_CASE("formes: a recoin is its own room wherever it touches its neighbour's 
         CHECK(lay.roomAt({r.rect.right() + 40.0f, r.rect.center().y}) != static_cast<int>(i));
     }
     CHECK(recoins == 6);
+    {  // The pit dug under a recoin's floor (the wire's) is the recoin's: falling in it does not visit the room below.
+        const auto id = [&](Vec2 at) {
+            const int i = lay.roomAt(at);
+            return i >= 0 ? lay.rooms[static_cast<size_t>(i)].id : std::string();
+        };
+        CHECK(id({950.0f, 1930.0f}) == "recoin_-308_114");
+        CHECK(id({950.0f, 1990.0f}) == "r-5_3");
+    }
     // Every other point of the world still gives the room it gave: where two rooms hold it, the smaller.
     for (const outremonde::Room& r : lay.rooms) {
         const int at = lay.roomAt(r.rect.center());
@@ -1370,6 +1470,24 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
         s = Save::load();
         s.formes = {};
         s.taken.insert(guardian);
+        // Her explored map as the save holds it, with one cell seen in a room she never entered: the arrival that gives
+        // Mini saves at once, and must not write the map before it is read (it was rebuilt from the rooms entered).
+        size_t seenFar = s.map.size();
+        {
+            ExploredMap grid;
+            grid.reset(built.bounds);
+            CHECK(s.mapCols == grid.cols);
+            CHECK(s.map.size() == grid.seen.size());
+            const Layout lay = Layout::of(built);
+            for (const outremonde::Room& r : lay.rooms)
+                if (seenFar == s.map.size() && r.kind == "salle" && !s.visited.contains(r.id)) {
+                    const int c = static_cast<int>((r.rect.center().x - grid.bounds.x) / grid.cell);
+                    const int row = static_cast<int>((r.rect.center().y - grid.bounds.y) / grid.cell);
+                    seenFar = static_cast<size_t>(row * grid.cols + c);
+                }
+            CHECK(seenFar < s.map.size());
+            if (seenFar < s.map.size()) s.map[seenFar] = 1;
+        }
         CHECK(s.write());
         for (int visit = 0; visit < 2; ++visit) {
             std::unique_ptr<Scene> scene = makeOutremonde(g);
@@ -1381,6 +1499,12 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
             GameWorld* w = game->world();
             CHECK(w != nullptr);
             if (!w) break;
+            CHECK(seenFar < game->explored().seen.size() && game->explored().seen[seenFar] != 0);
+            {
+                const Save kept = Save::load();  // (visit 0: written on arrival, with the form)
+                CHECK(kept.mapCols == game->explored().cols);
+                CHECK(seenFar < kept.map.size() && kept.map[seenFar] != 0);
+            }
             Player& p = w->player();
             CHECK(p.formes().owns(Forme::Mini));
             CHECK(!p.formes().owns(Forme::Foreuse));
@@ -1394,6 +1518,16 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
             game->hud().occupied(taken);
             for (const Rect& t : taken)  // (its own place is among them: what the bosses' floating bars keep off)
                 CHECK(t == badge || !(t.w > 0.0f && t.h > 0.0f && t.intersects(badge)));
+            if (visit == 0) {  // « Mode concentré » hides the titles: the announcement waits for them, never used up unseen
+                g.settings.gameplay.focusMode = true;
+                bool early = false;
+                for (int i = 0; i < 500; ++i) {
+                    app.runFrames(1);
+                    for (const WorldMessage& m : w->messages()) early = early || m.text == "Forme Mini";
+                }
+                CHECK(!early);
+                g.settings.gameplay.focusMode = false;
+            }
             // A guardian beaten before her form existed: Mini is told on arrival, once (visit 0), and never over
             // another title — it waits for the region's name to end.
             {
@@ -1461,10 +1595,15 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
                     const Rect b = game->formesHud().badge();
                     CHECK(std::any_of(avoid.begin(), avoid.end(), [&](const Rect& r) { return r.x == b.x && r.y == b.y && r.w == b.w; }));
                 }
+                w->hint("Un tuyau trop étroit pour Nova.", 30.0f);  // (the sign beside a pipe speaks where the wheel is opened)
+                app.runFrames(3);
+                CHECK(!game->hud().hintRects().empty());
                 click(game->formesHud().badge().center());
                 app.runFrames(6);
                 CHECK(p.formes().wheel);
                 CHECK(game->formesHud().wheelShown());
+                CHECK(game->hud().hintRects().empty());  // nothing of the level's messages under the open wheel
+                w->messages().clear();
                 CHECK(!game->hidesCursor());
                 CHECK(game->bossArrowDrawn().empty());
                 CHECK(game->enemyArrowsDrawn().empty());
@@ -1486,6 +1625,14 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
                 app.runFrames(6);
                 CHECK(p.formes().wheel);
                 click({g.ui.screenW() - 6.0f, g.ui.screenH() * 0.5f});
+                app.runFrames(10);
+                CHECK(!p.formes().wheel);
+                CHECK(p.forme() == Forme::Mini);
+                // … and a click on the scroll itself, off its discs (on its title): « cliquer ailleurs » closes it too.
+                click(game->formesHud().badge().center());
+                app.runFrames(6);
+                CHECK(p.formes().wheel);
+                click(l.title.center());
                 app.runFrames(10);
                 CHECK(!p.formes().wheel);
                 CHECK(p.forme() == Forme::Mini);

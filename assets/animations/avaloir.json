@@ -1,0 +1,16 @@
+{
+  "texture": "sprites/enemies/avaloir.png",
+  "frameWidth": 48,
+  "frameHeight": 40,
+  "pivot": [24, 40],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 5, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 7, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 3, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.14, 0.15, 0.16, 0.17, 0.18], "loop": false},
+    "attack": {"row": 3, "count": 6, "fps": 12, "loop": true},
+    "telegraph_claque": {"row": 4, "count": 4, "durations": [0.11, 0.12, 0.13, 0.14], "loop": false},
+    "claque": {"row": 5, "count": 4, "durations": [0.05, 0.06, 0.09, 0.14], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "hurt": {"row": 6, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 7, "count": 7, "fps": 9, "loop": false}
+  }
+}

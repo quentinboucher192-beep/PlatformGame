@@ -229,6 +229,12 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
     }
     if (!cinematic) {
         auto at = [&](HudElement e) { return place(ui, w, settings, e); };
+        // L'Outremonde: none of these places depends on the block of its bar (never a loop); the boss's one is kept free
+        // out of a fight too, so that nothing jumps when it comes.
+        vifEvite_.clear();
+        if (w.outremonde)
+            for (const HudElement e : {HudElement::Vitals, HudElement::Powers, HudElement::Timer, HudElement::Boss})
+                if (hudVisible(settings, e)) vifEvite_.push_back(area(ui, w, e, at(e)));
         auto id = [](HudElement e) { return static_cast<int>(e); };
         teamPanel_ = {};
         const bool solo = !w.coop() || raidView_ || soloSeatIn(w);
@@ -280,14 +286,15 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
             }
         } else {
             drawBlock(ui, kStatusBlock, [&] { drawStatus(ui, w, settings); });
-            if (settings.showInputHints) drawInteractPrompt(ui, w, view);
+            if (settings.showInputHints && !w.player().formes().wheel) drawInteractPrompt(ui, w, view);
             drawLavaGauge(ui, w, view);
         }
         // 2.129: over each boss fighting without being the level's boss (an ambush's guardians), its floating bar: after
         // the blocks, the names and the prompt (it keeps off them), before the level's messages (off last frame's).
         if (settings.bossTags) drawBossTags(ui, w, view);
     }
-    if (messagesVisible(settings)) {
+    // L'Outremonde: nothing under the open wheel of the forms (its scroll is drawn over the HUD, in the middle).
+    if (messagesVisible(settings) && !w.player().formes().wheel) {
         drawMessages(ui, w);
     } else {
         hintRects_.clear();
@@ -474,7 +481,7 @@ Rect Hud::area(UIContext& ui, const GameWorld& w, HudElement e, const Place& p) 
                     S(54) + S(36) + S(10) + (relicW > 0.0f ? S(46) : 0.0f)};
         }
         case HudElement::Collectibles:
-            if (w.outremonde) return outremonde::hudZone(ui, w, o, k);  // 2.192: lives, shards toward a life, purse
+            if (w.outremonde) return outremonde::hudZone(ui, w, o, k, vifEvite_);  // 2.192: lives, shards toward a life, purse
             return {o.x - S(153), o.y - S(8), S(306), S(50)};
         case HudElement::Timer: return {o.x - S(274), o.y - S(4), S(278), S(182)};
         case HudElement::Progress: return {o.x - p.width * 0.5f - S(36), o.y - S(50), p.width + S(36) + S(104), S(108)};
@@ -864,7 +871,7 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
 void Hud::drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     auto S = [&](float v) { return ui.s(v) * k; };
     if (w.outremonde) {
-        outremonde::hudDessiner(ui, w, o, k, time_);  // 2.192: lives, shards toward a life, purse, quick object
+        outremonde::hudDessiner(ui, w, o, k, time_, vifEvite_);  // 2.192: lives, shards toward a life, purse, quick object
         return;
     }
     const RunStats& s = w.stats();

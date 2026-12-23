@@ -24,8 +24,8 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 |---|---|
 | Salles | 59 : le Seuil, 48 salles, 7 salles cachées, 2 sanctuaires, l'antre du gardien |
 | Régions | Le Seuil (le point de départ) et Les Racines suspendues |
-| Pouvoirs | Aucun au départ ; le **Dash** puis le **Triple saut**, chacun dans un sanctuaire |
-| Ce qu'ouvrent les pouvoirs | Le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
+| Pouvoirs | Aucun au départ ; l'**Onde énergétique** dans la troisième salle après le Seuil (`r2_1`, 2.193), puis le **Dash** et le **Triple saut**, chacun dans un sanctuaire |
+| Ce qu'ouvrent les pouvoirs | L'Onde n'ouvre rien (elle frappe de loin) ; le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
 | Balises | 12 (une à trois salles au plus de n'importe quelle salle) |
 | Cœurs de cristal | 7 (salles cachées, corniches, antre du gardien) |
 | Gardien | L'Aïeule-Racine, au fond des Racines |
@@ -33,7 +33,11 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 ## Les règles
 
 * **Ce qui est gardé pour toujours** : les salles visitées, la carte vue, les éclats, les cœurs de cristal,
-  les tablettes de pouvoir, les reliques, le gardien vaincu, la dernière balise touchée.
+  les tablettes de pouvoir, les reliques, le gardien vaincu, la dernière balise touchée, les **salles réussies**.
+* **Une salle réussie reste réussie** : ses portes restent ouvertes, son embuscade ne recommence pas, son levier reste tiré, et
+  sa récompense, si elle a été laissée, est encore là. Cela vaut après une vie perdue, après « Recommencer » et à la visite
+  suivante. Une salle finie pendant que Nova tombe ne compte pas, sauf si elle finit par un gardien, qui, vaincu, ne revient
+  pas. Les 59 salles de la première livraison n'ont pas de fin.
 * **Ce qui revient à chaque visite** : les ennemis ordinaires et les orbes de soin.
 * Le **cœur de cristal de l'antre** n'apparaît qu'une fois la gardienne vaincue (objet `hidden`, montré par son
   événement `bossDefeated`) ; s'il n'a pas été pris, il est encore là à la visite suivante (`apply`, `game/outremonde/Outremonde.cpp`).
@@ -45,14 +49,17 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
   nom de la région.
 * Rien de ce monde n'est compté ailleurs : ni record, ni succès, ni statistiques (le temps passé ici n'est
   ajouté ni au temps de jeu ni au temps d'entraînement).
-* La **carte** de la pause ne montre que ce qui a déjà été vu ; une salle cachée reste invisible tant qu'on n'y
-  est pas entré (la caméra reste dans la salle où se trouve Nova).
+* La **carte** de la pause ne montre que ce qui a déjà été vu, et les salles des régions dont la Carte de région
+  a été lue ; une salle cachée reste invisible tant qu'on n'y est pas entré (la caméra reste dans la salle où se
+  trouve Nova ; marquer une salle ne découvre plus la bande de sa voisine de droite ni de celle du dessous).
 
 ## Comment c'est fait
 
 | Fichier | Rôle |
 |---|---|
 | `tools/levelgen/outremonde.py` | Le générateur : la grille de salles, les liens, le contenu de chaque salle |
+| `tools/levelgen/outremonde_salles.py` | Les types de salles du catalogue ([OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)) pour les livraisons suivantes : le registre, le tirage, les règles, les types |
+| `tools/levelgen/outremonde_preuve.py` | La preuve qu'une salle se traverse et se réussit, dans un arbre d'essai hors du dépôt ([« Prouver une salle »](OUTREMONDE_SALLES.md)) |
 | `data/outremonde/outremonde.json` | Le monde généré (ne pas l'éditer à la main) ; `metadata.outremonde` liste régions et salles |
 | `game/outremonde/Outremonde.h/.cpp` | Les salles (`Layout`), la sauvegarde (`Save`), le monde tel que la sauvegarde le fait (`apply`) |
 | `ui/screens/GameScene.cpp` | `outremondePrepare`, `outremondeStart`, `outremondeEvent`, `outremondeUpdate`, `outremondeSave` |
@@ -66,14 +73,19 @@ python3 tools/levelgen/outremonde.py
 
 ### Le monde
 
-* Une grille de 12 × 7 cases de 72 × 40 tuiles ; chaque case est une salle (le Seuil et l'antre en prennent deux).
+* Une grille de 12 × 7 cases de 72 × 40 tuiles ; chaque case est une salle (le Seuil et l'antre en prennent deux ; une lettre
+  minuscule en réunit de deux à quatre, pour les livraisons suivantes).
 * Les salles sont reliées par un arbre tiré au hasard depuis le Seuil, plus quelques boucles : une porte au sol
   entre deux salles voisines, ou un trou dans le sol fermé par une trappe à sens unique, avec un escalier de
   branches en dessous.
-* Le chemin principal ne demande que ce que Nova a au départ. Le Dash ouvre des branches (dont le second
-  sanctuaire) ; le Triple saut ouvre les corniches.
+* Le chemin principal ne demande que ce que Nova a au départ ; l'Onde énergétique s'y trouve et
+  n'ouvre rien. Le Dash ouvre des branches (dont le second sanctuaire) ; le Triple saut ouvre les corniches.
 * Chaque salle tire son contenu d'un hasard qui ne dépend que de **sa place** : modifier un type de salle ne
   change pas les autres salles.
+* La tablette de l'Onde énergétique a sa place écrite dans le générateur (`ONDE` : salle, colonne), comme les coffres de
+  `LIVRES` : posée après tout le reste (passages compris), sans tirage, jamais modifiée une fois livrée. Si cette
+  place n'est plus libre, le générateur s'arrête sans rien écrire. Elle flotte une case plus bas que celles des deux
+  sanctuaires : on la prend en marchant sur sa pierre, sans sauter (c'est la première tablette rencontrée).
 * Autour d'une balise, aucun ennemi ne peut atteindre Nova (la plus longue attaque porte à 16 tuiles).
 * L'Outremonde n'est pas un niveau de la campagne : ni sceau, ni station de pouvoirs, ni note.
 
@@ -81,7 +93,7 @@ python3 tools/levelgen/outremonde.py
 
 Les sauvegardes désignent les salles et les objets gardés par leur nom : agrandir le monde ne doit en perdre aucun.
 
-1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`), au besoin des lignes ou des
+1. **Agrandir `GRID`** dans `tools/levelgen/outremonde.py` : ajouter des salles (`R`, ou une lettre de groupe), au besoin des lignes ou des
    colonnes, de n'importe quel côté. Les salles déjà livrées, le Seuil et l'antre gardent leurs cases ; sinon le
    générateur s'arrête. Le lancer sans option : il n'écrit rien si un nom livré disparaît, ni si un coffre, une clé ou
    l'Épicerie livrés n'ont plus leur place (plus de sol dessous, quelque chose dessus). Il affiche les coffres et les
@@ -95,21 +107,45 @@ Les sauvegardes désignent les salles et les objets gardés par leur nom : agran
 3. **Une perte voulue** (balise déplacée, salle refaite) : `--accept-lost` retire de la liste les noms disparus. Ce
    qui a été pris sous ces noms est à reprendre, et une balise perdue renvoie au Seuil. Les nouveaux noms entrent ensuite avec
    `--freeze`, comme à chaque livraison.
+4. **Les preuves** : `--preuves <fichier>` écrit en plus ce que chaque salle typée demande de prouver. Agrandir d'abord la `GRID`
+   d'un arbre d'essai et y lancer `outremonde_preuve.py tout` ([OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md), « Prouver une salle ») :
+   une salle n'est livrée que prouvée.
 
-**Les types de salles** sont tirés dans `ARCHETYPES`, une liste par livraison : la liste 0 pour les salles de la première,
-la liste 1 pour les suivantes (une copie au départ). Chaque liste livrée reste figée, et les fonctions qu'elle nomme
-aussi : changer sa longueur, son ordre ou les tirages d'une de ses salles déplace ses éclats (ils gardent des noms
-livrés loin de leur place : le générateur dit combien, salle par salle) et arrête tout si un objet gardé disparaît. Pour un nouveau type de
-salle, écrire une nouvelle fonction et la mettre dans la liste de la livraison à venir (numéro : le nombre de grilles
-de `DELIVERED`) ; si cette liste n'existe pas encore, copier la dernière sous ce numéro. Une salle très riche
-(bien plus que les 12 éclats au plus d'aujourd'hui) peut ne pas avoir assez de sol libre pour les replacer si elle est
-redessinée : le générateur s'arrête alors sans rien écrire.
+**Les grandes salles.** Une lettre minuscule nomme un groupe : les cases voisines qui portent la même lettre font **une seule salle**,
+de deux à quatre cases en rectangle, sinon le générateur s'arrête.
+
+```
+"..RRRaRRbb..",     a : une salle haute de deux cases ; b : une salle large de deux cases
+"..RRRaccRR..",     c : un carré de quatre cases
+"..RRR.ccR...",
+```
+
+La sauvegarde la nomme par sa première case (en haut à gauche), comme les autres : `r<x>_<y>`. Deux groupes qui se touchent prennent
+deux lettres ; des groupes éloignés peuvent porter la même. Une salle livrée garde ses cases : ni case ajoutée à un groupe livré, ni
+salle livrée changée en groupe. Une salle haute a des portes au bas de chacune de ses cases, avec un palier et des branches le long du
+mur pour y monter.
+
+**Les types de salles.** Les salles de la première livraison viennent de `ARCHETYPES[0]`, figée. Les suivantes sont bâties d'après
+le catalogue : un type par salle, tiré selon les règles, dans `tools/levelgen/outremonde_salles.py`. Pour en écrire un :
+[OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md), « Écrire un type de salle ». Quand aucun type ne convient, la salle est tirée dans la
+dernière liste d'`ARCHETYPES` que sa livraison permet (sans les racines ni les lianes dans une grande salle : elles sont pensées
+pour une case), et le générateur dit combien. Une liste livrée reste figée, et les fonctions
+qu'elle nomme aussi : changer sa longueur, son ordre ou ses tirages déplace des éclats (le générateur dit combien, salle par
+salle) et arrête tout si un objet gardé disparaît. Une salle ordinaire très riche (bien plus que 12 éclats) peut ne pas avoir assez
+de sol libre pour les replacer si elle est redessinée : le générateur s'arrête alors sans rien écrire.
+
+**La fiche d'une salle typée**, dans `metadata.outremonde.rooms` : `type`, `variante`, `mecanique`, `tension`, `recompense`, `mortelle`,
+`ferme`, et `reussie` si elle a une fin. Les salles sans type gardent leur fiche courte (`id`, `rect`, `region`, `kind`).
+
+**Une salle typée livrée ne change plus**, même si une salle nouvelle s'y accroche : elle n'est pas redessinée, le passage prend une
+place libre. Si elle n'en a pas, la salle nouvelle s'accroche ailleurs, ou le générateur s'arrête (« no way into »). Elle ne reçoit pas
+de coffre ni de clé tirés au sort.
 
 **Six cases sont impossibles seules** autour du monde de la 2.191 : `r-6_3`, `r-3_6`, `r-1_7`, `r1_7`, `r2_7` et `r3_7`.
 Elles ne touchent que des salles cachées ou l'antre, qui sont des culs-de-sac : une salle nouvelle ne s'y accroche jamais.
 Elles deviennent possibles en ajoutant aussi une voisine reliée au reste (par exemple `r-5_4` et `r-6_4` pour `r-6_3`).
 
-**Les éclats d'une salle redessinée** : une salle livrée qui reçoit une porte ou un trou est redessinée. Elle garde au
+**Les éclats d'une salle redessinée** : une salle livrée sans type qui reçoit une porte ou un trou est redessinée. Elle garde au
 moins autant d'éclats, et tous leurs noms, mais certains (6 à 12 dans les essais d'une salle ajoutée) changent de place
 dans la salle : leur nom ne dit plus leur position. Le compte du joueur reste juste. Cœurs, tablettes, balises, gardien,
 coffres et clés ne bougent pas.
@@ -129,7 +165,7 @@ pouvoir, balise) et en quittant :
 ```json
 {"format": "cosmic.outremonde", "version": 1,
  "visited": ["seuil", "r1_0"], "taken": ["fragment_-120_616"], "powers": ["dash"],
- "checkpoint": "balise_1168_616",
+ "checkpoint": "balise_1168_616", "reussies": [],
  "map": {"columns": 217, "rows": 71, "runs": [54, 109, 108]}}
 ```
 
@@ -138,6 +174,11 @@ pouvoir, balise) et en quittant :
   désigne autre chose (« Agrandir le monde », plus haut : un éclat d'une salle redessinée garde son nom, pas toujours sa place).
 * `map` est la carte vue, ligne par ligne, en longueurs de plages (vu / non vu) ; si elle ne correspond plus
   au monde, la carte repart des salles visitées.
+* `reussies` : les **salles** réussies, par leur nom de case. Absente d'une sauvegarde plus ancienne, elle vaut une liste vide ;
+  `version` reste 1. Ce qu'une salle réussie change vient du monde, jamais de la sauvegarde : sa fiche porte
+  `"reussie": {"source": "<objet>", "trigger": "<événement>", "objets": {"<objet>": null | {propriétés}}}`. Quand `source` émet
+  `trigger`, la salle entre dans `reussies` et le fichier est écrit aussitôt (`GameScene::outremondeEvent`). À la visite
+  suivante, `apply` retire les objets à `null` et pose les propriétés des autres ; un nom inconnu est ignoré.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
 * Un fichier qui n'est plus une sauvegarde (coupé, vide) est mis de côté sous le nom `outremonde.json.corrupt`,
   jamais écrasé ; Nova repart alors du Seuil.
@@ -173,14 +214,21 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 4. une visite repart de ce qui a été trouvé (objets pris absents, pouvoirs portés, dernière balise ; une tablette
    prise sans son pouvoir reste à prendre) ;
 5. Nova arrive debout et indemne au Seuil et à chaque balise ;
-6. les pouvoirs ouvrent le monde dans l'ordre, et rien de ce qui est gardé n'est hors d'atteinte
+6. les pouvoirs ouvrent le monde dans l'ordre (l'Onde énergétique, dans `r2_1`, se prend sans aucun pouvoir et n'ouvre
+   rien ; une sauvegarde d'avant la 2.193 l'y trouve aussi), et rien de ce qui est gardé n'est hors d'atteinte
    (ce que seule une forme atteint est vérifié à part, voir « Les formes de Nova ») ;
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
    vivante à la dernière balise, et quitter pendant la chute quitte bien.
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
    (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée.
+9. une salle réussie le reste : levier inerte et passage libre, porte fermée sinon ;
+10. portes fermées comptées comme des murs, ce qui est atteint ouvre le reste : toutes les balises et tous les passages sont
+    atteints sans rien ouvrir (« une énigme garde un trésor, jamais le passage »), et tout ce qui est gardé finit par l'être ;
+11. chaque fin de salle peut arriver, ce qu'elle change existe, et, toutes les salles réussies, tout ce qui est gardé reste
+    atteint. Ces deux contrôles sont généreux : un refus est sûr pour les mécaniques qu'ils connaissent, « atteint » ne prouve
+    rien (la preuve, c'est `outremonde_preuve.py`).
 
-## Le bestiaire (2.192 : les Racines suspendues)
+## Le bestiaire (2.192 : les Racines suspendues ; 2.193 : les Conduits ; 2.194 : les Sables creux)
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
@@ -194,7 +242,7 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Samarelle | vol | un rideau de graines ailées qui tombe : ne pas rester dessous |
 | Phyllie | vol | un piqué en fléchette, puis un instant d'étourdissement |
 | Lumignon | plante fixe | des bulles de sève qui montent et traversent les branches |
-| **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | trois phases, sept attaques ; jamais un giga-boss |
+| **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss |
 
 * Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
   relancer, jamais les fichiers à la main. Chaque créature porte `"outremonde": "racines"` : elle est rangée dans le
@@ -211,6 +259,37 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   attaque le cœur gonfle et blanchit (la crête se dresse aussi, sauf avant le saut de la gardienne, où elle se
   couche) ; à la mort le cœur s'éteint.
 * La gardienne ne s'appelle pas « la Mère-Racine » : c'est le surnom de Mycélia, gardienne d'une planète.
+
+### Les Conduits (2.193)
+
+Le bestiaire de la deuxième région est livré avant ses salles : ses créatures sont dans les éditeurs (dossier
+« Outremonde › Conduits »), pas encore dans le monde. Elles portent `"outremonde": "conduits"`.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Fuitard | sol, patrouille | un court jet de vapeur visé au début de l'annonce : bouger pendant qu'il siffle |
+| Rivetin | sol, par bonds | deux rivets lancés en cloche : avancer sous l'arc ou reculer |
+| Grenaillon | sol, patrouille | une bille d'acier qui ricoche (6 rebonds), et une ruade de près |
+| Avaloir | fixe, à l'affût | il aspire Nova vers lui : courir à contre-courant, sinon son pavillon claque |
+| Cornevent | sol, patrouille | son souffle repousse et charrie des tortillons de vapeur |
+| Girovanne | vol | trois écrous tournent autour de lui : frapper entre deux passages |
+| Cymbalune | vol | une onde en anneau qui ne laisse qu'une ouverture : la viser |
+| Lichévent | plante fixe | un jet de vapeur qui se lève du bas vers le haut comme un rideau : passer avant |
+| **Le Ver des conduits** | gardien (`ver_conduits`) | 70 points de vie, trois phases, sept attaques ; jamais un giga-boss |
+
+* Mêmes outils que pour les Racines : `tools/contentgen/outremonde.py` écrit leurs définitions (les Racines
+  restent identiques à l'octet), `tools/assetgen/characters/outremonde_<id>.py` les planches. Les six tirs (`rivet`,
+  `bille`, `tortillon`, `ecrou`, `goutte`, `colonne`) sortent de `tools/assetgen/outremonde_projectiles_conduits.py`,
+  sur leur propre planche (`assets/animations/outremonde_projectiles_conduits.json`).
+* Une région de plus = une planche de tirs de plus, jamais une planche redessinée : une ligne dans
+  `kMoreProjectiles` (`game/gameplay/Projectile.h`, lues dans l'ordre), et son dossier dans
+  `ui/widgets/FolderList.cpp` (`enemyFolderOrder` : Boss, Racines, Conduits, Sables creux).
+* Le Ver se touche partie par partie (cœur = point faible ×2, anneaux = blindage ×0,5, tête dangereuse pendant le
+  coup de tarière) : `python3 tools/assetgen/hitparts.py --only ver_conduits --rig-labels` après tout changement de
+  sa planche.
+* Grenaillon est la première créature ordinaire dont un tir rebondit, et Avaloir, Cornevent, Girovanne et Cymbalune
+  les premières à employer aspiration, souffle, ronde et anneau, jusqu'ici réservés aux gardiens : le moteur les
+  joue tels quels (aucune règle de simulation ne change).
 * Une révision d'une de ces créatures ne se publie pas depuis l'administration : l'Outremonde joue toujours la
   définition du jeu (l'éditeur d'entités le dit et refuse). Une copie faite dans un éditeur perd la marque
   `outremonde` : c'est la créature du joueur.
@@ -218,6 +297,57 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   listes changent librement sans déplacer autre chose.
 * Les parties de frappe de la gardienne : `python3 tools/assetgen/hitparts.py --only aieule_racine --rig-labels`, à
   relancer si sa planche change.
+
+### Les Sables creux (2.194)
+
+Le bestiaire de la troisième région est livré avant ses salles, comme celui des Conduits : ses créatures sont dans les
+éditeurs (dossier « Outremonde › Sables creux »), pas encore dans le monde. Elles portent `"outremonde": "sables"`.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Bêchon | sol, patrouille | il plonge sous le sable et ressort près de là où Nova était : ne pas rester en place |
+| Crissel | sol, patrouille | trois notes lentes en file, à hauteur de tête : glisser ou s'accroupir dessous, ou sauter par-dessus |
+| Portejarre | sol, garde sa place | à sa mort, deux Bêchons sortent de son urne : reculer de deux pas au dernier coup |
+| Enlisard | sol, garde sa place | sa motte alourdit, puis il bondit : éviter la motte, sinon sauter par-dessus lui |
+| Sillonnier | sol, avance sans reculer | un sillon de geysers court jusqu'à Nova : fuir, ou double saut vers lui |
+| Gouttambre | vol | son rayon brûle l'endroit où Nova était, et y reste : choisir son côté sans changer d'avis |
+| Voilesel | vol | deux doubles tombent avec lui : le vrai est plein, les doubles sont transparents |
+| Fumerose | plante fixe | sa poudre reste en l'air et ferme le passage : la faire tirer ailleurs, ou double saut |
+| **La Reine des sables** | gardienne (`reine_sables`) | 80 points de vie, trois phases, huit attaques ; jamais un giga-boss |
+
+La Reine ne marche pas, sa robe glisse. Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **Sable dormant** : Retombée de strates, Poignée de mottes, Couronne effeuillée, Grand sillage ;
+2. **Palais des reflets** : Retombée de strates, Grand sillage, Émergence, Cour des reflets ;
+3. **La voûte s'écoule** : Retombée de strates, Grand sillage, Couronne effeuillée, Émergence, Jarres de poussière,
+   Voûte percée, par enchaînements de deux.
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Retombée de strates | ses plaques retombent : deux ondes au ras du sol | un saut |
+| Poignée de mottes | cinq mottes en cloche qui ralentissent, là où Nova va | attendre le jet, puis fuir |
+| Couronne effeuillée | quatre pétales en éventail, le milieu vide | s'arrêter dès qu'elle s'incline, ou s'éloigner si elle est proche ; jamais vers elle |
+| Grand sillage | quinze geysers l'un après l'autre, de ses lames jusqu'à Nova | fuir, ou double saut ; casser d'abord le double qui barre la route |
+| Émergence | elle s'enfonce et ressort dans le dos de Nova | deux pas droit devant, puis se retourner : la meilleure ouverture |
+| Cour des reflets | deux doubles qui copient ses autres attaques | un coup casse un double ; la vraie n'est pas transparente |
+| Jarres de poussière | trois jarres, trois nuages qui restent | se loger entre deux marques |
+| Voûte percée | si Nova est loin (15 cases au moins) : six filets de sable tombent de la voûte, l'un après l'autre | s'arrêter entre deux marques, sans sauter |
+
+* Mêmes outils que pour les deux autres régions : `tools/contentgen/outremonde.py` écrit les vingt-sept définitions,
+  `tools/assetgen/characters/outremonde_<id>.py` les planches. Les sept tirs (`note_sel`, `motte_lourde`, `jet_sable`,
+  `bouffee`, `petale_gypse`, `jarre`, `filet_sable`) sortent de `tools/assetgen/outremonde_projectiles_sables.py`, sur
+  leur propre planche (`assets/animations/outremonde_projectiles_sables.json`), dessinés couchés, tête à droite : le
+  jeu les tourne selon leur vitesse.
+* Les trois signes de la région, sur chaque créature : des strates de grès couchées, une crête de gypse dressée
+  pendant toute annonce, un cœur de fulgurite turquoise qui gonfle puis blanchit, et s'éteint à la mort.
+* La Reine se touche partie par partie (cœur = point faible ×2 ; corps, tête, robe, lames et pétales ×1) :
+  `python3 tools/assetgen/hitparts.py --only reine_sables --rig-labels` après tout changement de sa planche. Aucun
+  blindage, exprès : ses doubles se battent avec les mêmes parties, et un coup doit toujours en casser un.
+* Fumerose est la première créature ordinaire à lancer un nuage qui reste, et Voilesel la première à se dédoubler,
+  jusqu'ici réservés aux gardiens (aucune règle de simulation ne change).
+* À placer avec soin, le jour où la région a ses salles : Voilesel dans une salle d'au moins 24 cases de large (ses
+  doubles naissent à 170 px de chaque côté), Bêchon et Portejarre à 4 cases au moins d'un mur mince (le terrier ne
+  regarde pas les murs), aucun Enlisard au bord d'un trou (son bond non plus).
 
 ## Vies et objets (étape 2)
 
@@ -271,12 +401,11 @@ marchent pas encore.
 | oui | Plume du phénix, Passe-partout, Orbe d'énergie, Fragment de réceptacle | coffres |
 | oui | Clés de bronze, d'argent, de cristal | bronze : par terre ; argent : coffres en bois et quelques salles ; cristal : coffres en fer. Un coffre sans sa clé le dit (`sansCle`) |
 | oui | Poche de sac (+6 cases, 48 au plus ; refusée à l'achat quand elle ne servirait plus) | Épicerie (500) |
-| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; la dernière vie perdue l'efface) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
+| oui | Carte de région (les salles de la région où se tient Nova, sauf les cachées, sur la carte de la pause ; refusée et gardée dans une région d'une seule salle non cachée, comme le Seuil, ou déjà lue ; refusée à l'achat quand les cartes lues et portées couvrent chaque région à découvrir), Balise portable (le prochain retour — chute, « Recommencer », nouvelle visite — se fait là où elle a été posée, une fois ; posée ailleurs, elle déplace ce point ; la dernière vie perdue l'efface ; refusée et gardée en l'air, à moins d'une tuile de celle déjà posée, sur un sol qui bouge (plateforme mobile, ennemi gelé) et là où seule une forme tient — fissure, tuyau, fil : Nova y reviendrait sous sa propre forme, dans la roche) | Épicerie (200, 150), en attendant le Cartographe et la Forge d'Ardoise ; les coffres des salles à venir en tiendront (tables FER et CRISTAL), ceux déjà livrés ne changent pas (`LIVRES`) |
 | oui | Éclat, Réceptacle de cœur | le monde (étape 1), coffres pour les éclats |
 | pas encore | Corde, Friandise stellaire (prévues à l'Épicerie) | — corde : à faire ; friandise : étape 5 |
 | pas encore | Graine de vie, Lanterne, Boussole des secrets, Clé de région, Charme de garde, Batterie de forme, Plan de la base, Collier de rôle, Sifflet de rappel | étapes 3 à 6 |
-| oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Lampe, Plante en pot | la Brocante (étape 4, « La base ») |
-| pas encore | Matériaux (5), les 9 autres meubles de la base, trésors à revendre (5) | étape 4 (établi, revente, vitrine) |
+| pas encore | Matériaux (5), meubles et coffres de la base (15), trésors à revendre (5) | étape 4 (établi, Brocante, vitrine) |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -302,14 +431,16 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Acheter | 4 | a : boutique (rang dans le catalogue), b : article (rang dans la boutique) |
 | Objet rapide | 5 | a : case du sac (255 : aucun) |
 | Jeter | 6 | réservé (non traité) |
-| Poser (base) | 16 | a : case du sac qui porte le meuble, b : colonne, c : rang demandé (0 : le sol) |
-| Ranger (base) | 17 | a : colonne, b : rang d'une case du meuble |
-| Bouger (base) | 18 | a : une case du meuble (rang × 16 + colonne), b : colonne, c : rang demandé |
-| Coffre (base) | 19 | a : une case du coffre à ouvrir (rang × 16 + colonne), 255 : le fermer |
-| la base | 20 à 31 | réservés à l'étape 4 (vendre, fabriquer, téléporter, agrandir…) |
+| la base | 16 à 31 | libres pour l'étape 4 |
 | les compagnons | 32 à 47 | libres pour l'étape 5 |
+| — | 48 | réservé (équiper un pouvoir) |
+| Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
+| Verser un vif | 50 | — |
+| Réparer les plaques | 51 | — |
+| Porter une armure | 52 | a : armure |
+| le vif, la suite | 53 à 63 | libres pour ses prochaines livraisons |
 
-Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : un coffre de la base, ouvert par l'ordre 19).
+Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert`, que l'étape 4 renseigne).
 
 * `stepWorld` donne l'ordre à `GameWorld::outremonde` (`Partie::ordre`) **avant** le pas, puis lui montre le pas
   (`Partie::apresPas`). Hors de l'Outremonde ce pointeur est nul et `command` vaut zéro : la campagne ne change
@@ -333,7 +464,7 @@ Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : 
 | `ui/screens/OutremondeHud.h` | le haut de l'écran |
 | `ui/screens/OutremondeScreens.h` | l'onglet « Sac » de la pause, l'écran d'une boutique |
 | `tools/levelgen/outremonde_om_objets.py` | coffres, clés et Épicerie (ceux qui sont livrés, écrits dans `LIVRES`, et le tirage des livraisons à venir), posés après tout le reste, à l'écart des créatures du sol (rien d'autre ne bouge, sauf le décor derrière l'étal, retiré) |
-| `tools/levelgen/outremonde_essai.py` | l'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger |
+| `tools/levelgen/outremonde_essai.py` | l'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger, les salles typées à l'octet près |
 
 La mort : `Partie` retire la vie dès que Nova tombe (quitter pendant la chute ne l'évite pas : à la dernière vie,
 `GameScene::outremondeSave` efface la balise dès la première sauvegarde, et la visite suivante part du Seuil) ; la relance
@@ -376,7 +507,7 @@ boutique en jeu, et la vraie boucle du jeu d'une visite à la suivante.
 ## Les formes de Nova (étape 3)
 
 Dans l'Outremonde, Nova change de forme. Une forme, c'est un passage qu'elle ouvre et une limite qu'elle
-accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est donnée par la Mère-Racine.
+accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est donnée par L'Aïeule-Racine.
 
 ### En jeu
 
@@ -386,7 +517,7 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
   instant), puis la roue repointe son centre : « sans direction : Nova » est vrai aussi après une direction.
   Une direction vers une forme pas encore gagnée ne pointe rien : la roue écrit « Forme inconnue ».
   À la souris : cliquer la pastille « Forme » en bas de l'écran, puis la forme voulue (le centre : Nova) ;
-  cliquer hors du papyrus, ou recliquer la pastille, referme la roue sans rien changer. Touche tenue, la forme
+  cliquer ailleurs (papyrus compris), ou recliquer la pastille, referme la roue sans rien changer. Touche tenue, la forme
   sous le pointeur est celle que prend le relâchement. Le pointeur de la souris, caché pendant une visite, se
   montre roue ouverte et 2,5 s après un mouvement de souris dès qu'une forme est possédée.
 * La roue et la pastille n'apparaissent qu'une fois la première forme gagnée.
@@ -400,13 +531,17 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 * Après une vie perdue, Nova revient à la balise (ou au Seuil) sous sa propre forme, et la sauvegarde le dit.
   La Plume du phénix la relève là où **Nova elle-même** tenait debout en dernier — jamais dans un tuyau ni sur
   un fil ; faute d'un tel sol, elle garde la forme dans laquelle elle est tombée.
-* Une pause, ou tout écran ouvert par-dessus une roue ouverte, la referme sur la forme en cours.
+* Une pause, ou tout écran ouvert par-dessus une roue ouverte, la referme sur la forme en cours — la fenêtre qui perd
+  le focus et la manette débranchée comprises (la roue est fermée avant les pas joués d'ici la pause). Roue ouverte,
+  les messages du niveau et l'invite d'interaction ne sont pas dessinés (le papyrus passerait dessus), et la bannière
+  d'une invitation attend.
 * En « Mode concentré » et pendant un film, la pastille n'est pas dessinée (la roue s'ouvre toujours à la touche).
   Roue ouverte, ni les flèches (gardien, ennemis hors champ) ni les noms des pouvoirs ne sont dessinés ; ils
   évitent la pastille, comme la bannière d'une invitation.
 * L'objet rapide (Haut + Interagir) ne part pas roue ouverte.
 * Une forme gagnée s'annonce par un titre, jamais par-dessus un autre (« VAINCU », le nom d'une région) : il
-  attend sa fin. Un gardien déjà vaincu avant que sa forme existe : annoncée à l'arrivée, une fois.
+  attend sa fin. Un gardien déjà vaincu avant que sa forme existe : annoncée à l'arrivée (l'annonce attend que les messages
+  soient affichés ; elle est perdue si la visite s'arrête avant).
 * **Le changement se voit** (0,42 s, affichage seul, la simulation change de forme d'un coup) : la forme quittée
   se ramasse en boule de lumière, la nouvelle s'en déplie en dépassant un peu sa taille avant de s'y poser.
 * **Une forme garde les pouvoirs et les montures de Nova.** Seule la Géante ne monte aucune créature
@@ -415,7 +550,7 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 
 | Forme | Ouvre | Limite | Donnée par | État |
 |---|---|---|---|---|
-| Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | la Mère-Racine (salle `antre`) | jouable |
+| Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | L'Aïeule-Racine (salle `antre`) | jouable |
 | Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
 | Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
 
@@ -497,7 +632,7 @@ lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis
 ```
 
   Les formes gagnées sont aussi recomptées à chaque arrivée d'après les gardiens vaincus (`taken`) : une
-  sauvegarde d'avant l'étape 3 où la Mère-Racine est déjà battue reçoit Mini.
+  sauvegarde d'avant l'étape 3 où L'Aïeule-Racine est déjà battue reçoit Mini.
 
 Vérifications : `./build/bin/cosmic_tests "formes"` (sauvegarde, commande et anciens réglages, roue rejouée à
 l'identique, saut et dégâts de Mini, fissure / fil / terre meuble, récompense de l'antre, et pour **chaque
@@ -505,81 +640,109 @@ passage du monde** : Nova atteint l'entrée, ne prend rien, Mini prend tout et r
 images écrites par la souris rejouées à l'identique, la pause, la selle, la Plume du phénix dans un tuyau et sur
 un fil, le cœur de trop, la touche réservée ; et dans le vrai jeu, à la souris seule : pastille, roue, disque).
 
-## La base (étape 4)
+## Le vif et les armures
 
-Un **terrain** au Seuil, tout à gauche contre le mur, à aménager avec des meubles. La **Brocante**, à droite de la
-trappe, les vend.
+Battre des créatures et visiter des salles remplit une barre ; chaque barre pleine donne un **vif**. Les vifs
+forgent et réparent une **armure** : des plaques qui tournent autour de Nova et prennent un coup à la place d'un
+cœur. Rien dans le monde ne l'exige : aucune porte, aucune salle, aucun gardien.
 
-* **Le terrain** : une grille de cases de 24 pixels, 8 × 4 au départ, 16 × 7 au plus (cinq tailles ; l'agrandissement
-  par les plans de la base n'est pas encore exposé : aucun plan ne peut se trouver). Ses dalles et sa borne montrent
-  jusqu'où il va.
-* **Aménager** : Interagir sur le terrain (là où aucun meuble ne s'utilise) ouvre l'écran de pose, le monde attend
-  dessous. On choisit un meuble du sac puis une case : il **tombe** jusqu'au sol ou sur un autre meuble ; deux meubles
-  ne se chevauchent jamais, aucun ne sort du terrain (« Pas la place ici. »). Un meuble posé se **prend** (une
-  pression), puis se déplace vers une case libre ou se **range dans le sac** (une seconde pression sur lui) ; ce qu'il
-  portait tombe. Les meubles ne sont pas solides : Nova passe devant.
-* **Les coffres de la base** : en bois (12 cases), en fer (24), en cristal (48). Interagir devant un coffre posé ouvre
-  son écran : ses cases et celles du sac, un objet puis sa case d'arrivée (déplacer, empiler, échanger), « Trier le
-  coffre », « Trier le sac ». Ce sont les conteneurs de l'étape 2 : les mêmes ordres 2 et 3, conteneur 1. Un coffre qui
-  contient quelque chose ne se range pas (« Vide d'abord ce coffre. »). Le **coffre lié** partage un seul contenu de
-  12 cases entre tous les coffres liés (il marche, mais ne peut pas encore se trouver).
-* **La Brocante** : Interagir devant l'étal ouvre l'écran d'achat de l'étape 2 (ordre 4). Elle ne montre que ce qui
-  marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la fontaine, la lampe et la plante en pot.
-* **La fontaine** : Interagir devant elle (« Boire ») remet tous les cœurs. **Le lit** : Interagir devant lui
-  (« Dormir ») en fait l'endroit où Nova revient (une vie perdue, « Recommencer », la visite suivante), à la place
-  de la dernière balise ; toucher une balise rend le retour à la balise, ranger le lit aussi. Une balise portable
-  posée passe avant le lit. Une pierre de retour
-  et « Plus de vies » mènent toujours au Seuil. Ces deux gestes sont des pressions d'Interagir, donc dans les
-  entrées : aucun ordre de plus.
-* Tout passe par les entrées : l'écran appelle `GameScene::outremondeOrder`, le monde revérifie tout (Nova sur le
-  terrain, meuble dans le sac, place libre, sac non plein) ; un ordre impossible ne fait rien.
+### Gagner des vifs
 
-| Meuble | Cases | Ce qu'il fait | Aujourd'hui |
-|---|---|---|---|
-| Coffre en bois, en fer, en cristal | 1 × 1 | 12, 24, 48 cases de stockage | bois et fer : à la Brocante ; cristal : pas encore (établi) |
-| Coffre lié | 1 × 1 | un contenu commun à tous les coffres liés | marche, introuvable pour l'instant |
-| Lampe (1 × 2), Plante en pot (1 × 1) | | décor (la lampe éclaire) | à la Brocante |
-| Tapis | 2 × 1 | décor | pas encore (établi) |
-| Lit (2 × 1), Fontaine (2 × 2) | | réapparition à la base, tous les cœurs | à la Brocante |
-| Vitrine (2 × 2), Statue (1 × 2) | | trophées des gardiens | pas encore |
-| Établi (2 × 1), Serre (3 × 2), Téléporteur (2 × 2), Niche (2 × 1) | | fabrication, graines, balises, compagnons | pas encore |
+| Ce que fait le joueur | Points |
+|---|---|
+| Battre une créature ordinaire | sa valeur (`score` dans ses données), avec l'usure ci-dessous |
+| Battre une espèce pour la première fois | +300, une fois par espèce |
+| Entrer dans une salle neuve | +100, une fois par salle (le Seuil ne paie pas) |
+| Battre un gardien | sa valeur (L'Aïeule-Racine 5 000, le Ver des conduits 6 000), une seule fois |
 
-### Dans le code
+* Peu importe qui a donné le coup (épée, pouvoir, bombe, piège) : une créature paie si elle tombe dans la salle de
+  Nova ou dans une salle voisine, coin compris.
+* Ne paient rien : une créature appelée par une autre, née d'une division ou disparue avec son maître, apprivoisée, ou
+  qui explose toute seule.
+* **L'usure** : les 3 premières victoires sur une espèce paient plein tarif, les 3 suivantes la moitié, ensuite
+  1 point. Une salle neuve, ou vingt minutes de jeu (la pause ne compte pas), reposent d'un cran les deux espèces
+  les plus lasses. Un message l'explique la première fois.
+* **Le prix d'un vif** : 200, 300, 400 puis 500 points pour les quatre premiers, 600 pour tous les suivants. Il dépend
+  des vifs gagnés depuis le début : dépenser ne change jamais un prix.
+* La réserve s'arrête à 999 : la barre reste pleine, et les points gagnés pendant ce temps ne comptent pas.
+* La barre est sous le bloc des vies : la goutte et la réserve, 24 traits, les plaques, le dernier gain (brillant au
+  plein tarif, pâle à la moitié, gris à 1 point). Elle apparaît au premier point gagné et s'écarte seule des autres blocs.
+* Trois avis ne sont donnés qu'une fois : une espèce est lasse, la réserve est pleine, la première armure peut être
+  forgée. Ils attendent que les messages soient visibles (ni « Mode concentré », ni roue des formes ouverte, ni film, ni
+  titre à l'écran).
+
+### Dépenser
+
+Pause, onglet « Sac », ligne « Armure », **à 3 tuiles au plus d'une balise allumée** (la balise portable ne compte
+pas). Plus loin, tout se regarde et le panneau dit pourquoi rien ne se fait.
+
+| Usage | Prix |
+|---|---|
+| Forger la première armure, avec sa première plaque | 4 vifs |
+| Forger l'autre | 8 vifs |
+| Deuxième plaque | 15 vifs, versés un par un |
+| Troisième plaque, la dernière | 40 vifs, versés un par un |
+| Réparer toutes les plaques | 1 vif |
+| Changer d'armure | gratuit, ne répare rien |
+
+* Les plaques appartiennent à Nova, pas à l'armure : une armure neuve se porte aussitôt avec les mêmes.
+* Une balise allumée pendant la visite répare gratuitement, une fois. La balise de l'arrivée ne répare pas (on peut y
+  forger) ; celle du Seuil non plus, de toute la visite, quand la visite commence au Seuil.
+
+### Les coups
+
+* L'ordre des protections : l'instant sans danger après un coup, le Bouclier, la monture, la plaque, les cœurs, la
+  Plume du phénix. Une plaque prend 1 dégât, le reste continue ; un coup entièrement pris repousse Nova et la
+  laisse 1,5 s sans danger, comme un autre.
+* Mini n'a qu'**une** plaque, qui prend son dégât avant qu'il ne soit doublé. Brisée, Mini n'en a plus jusqu'à une
+  réparation, même en changeant de forme entre-temps. Sous cette forme, la barre assombrit les plaques qui ne la
+  protègent pas et le panneau le dit en une phrase.
+* La lave, les liquides mortels et une chute hors du monde ignorent l'armure.
+* Une vie perdue, la dernière vie, « Recommencer », quitter : rien du vif n'est perdu, et les plaques brisées restent
+  brisées.
+
+| Armure | Quand une plaque se brise (une fois par coup) |
+|---|---|
+| **La Ramure** | un souffle part de l'endroit du coup, repousse les créatures à 3 tuiles et les arrête, attaque coupée, le temps du recul (0,2 à 0,5 s). Au moins une tuile de recul : celles du bord finissent jusqu'à 4 tuiles. Aucun dégât ; sans effet sur les gardiens ni les créatures fixes |
+| **La Rancune** | la créature qui a frappé est marquée 8 s : battue pendant ce temps, elle rend une plaque. Un gardien : 8 coups pendant ces 8 s, puis aucun gardien n'est marqué pendant 20 s ; un même geste ne compte qu'une fois. Jamais une créature appelée, ni un pic. Une seule marque à la fois : si la créature marquée brise une autre plaque, les coups déjà comptés restent et les 8 s repartent ; si c'est une autre, la marque passe à elle |
+
+### Dans le code du vif
 
 | Fichier | Rôle |
 |---|---|
-| `game/outremonde/Base.h/.cpp` | le modèle : `Meuble` (la table des 15 meubles), `EtatBase` (la sauvegarde), `Base` (cases, gravité, ordres 16 à 31) |
-| `game/outremonde/BaseMonde.h/.cpp` | dans le monde : `om_terrain` (dalles, borne, meubles posés) et `om_base_main` (« la main » : la seule chose avec laquelle interagir sur le terrain — le meuble devant Nova, sinon le terrain) |
-| `ui/screens/OutremondeBase.h/.cpp` | l'écran de pose et l'écran d'un coffre de la base |
-| `tools/levelgen/outremonde_om_base.py` | le terrain, la Brocante et son panneau au Seuil, à des colonnes fixes (`places` : le générateur n'y creuse plus rien) |
-| `tools/assetgen/outremonde_base.py` | les images : `assets/sprites/objects/outremonde_meubles.png` (une ligne par meuble ou état, 8 images de 72 × 48) et la Brocante ; `--scale 4 --out DIR` pour la version 4 fois plus fine (jamais sous `assets/`) |
+| `game/outremonde/Vif.h`, `Vif.cpp` | les nombres, le calcul des vifs, la sauvegarde (`Vif`), et les règles : les méthodes du vif de `Partie` y sont écrites |
+| `game/outremonde/VifDessin.*` | les plaques, les effets et les grains autour de Nova |
+| `ui/screens/OutremondeVifHud.*` | la barre |
+| `ui/screens/OutremondeArmure.*` | le panneau « Armure » |
+| `tools/assetgen/outremonde_vif.py`, `outremonde_armures.py` | les dessins |
 
-`Partie::base` porte la base de la visite (`Base::creer`, qui prend ses ordres par `Partie::surOrdre`).
-`GameScene.cpp` ne fait que la créer depuis la sauvegarde, l'écrire, et ouvrir ses écrans sur les événements
-`base_amenager` et `base_coffre` de « la main ». Pour brancher un meuble : son usage dans `invite()` et
-`MainEntity::interact` (`BaseMonde.cpp`), `pret` à vrai dans `objets.json`, une source (la Brocante, l'établi).
+* Le monde n'appelle le vif que derrière `GameWorld::outremonde` : une créature battue (`onEnemyKilled`), un coup
+  porté (`noteEnemyDamaged`), un coup reçu (`Player::hurt`), la fin du pas (`Partie::apresPas`, dernière ligne). La
+  campagne, les raids et la coop ne changent pas : `kSimulationVersion` et les empreintes non plus.
+* `GameWorld::hurtEnemyUid()` dit qui frappe pendant un coup (le tireur, pour un tir).
+* Un avis donné une seule fois attend dans `Partie::avisGardes()` ; `GameScene::outremondeVifAvis` le montre.
+* Sous le panneau et dans la boutique, le monde est arrêté et les messages ne vieillissent pas : une réponse y remplace la
+  précédente (`Partie::repondre`), sans quoi quinze vifs versés laisseraient quinze messages empilés.
+* `Partie::refusVif` juge un ordre ; le panneau appelle la même fonction pour dire ce qui manque.
 
-### La clé `base` de la sauvegarde
+### La clé `vif` de la sauvegarde
 
 ```json
-"base": {"version": 1, "niveau": 0,
-         "meubles": [{"id": "lampe", "x": 0, "y": 0}, {"id": "cfer", "x": 3, "y": 0, "cases": [[0, "fiole", 2]]}],
-         "lie": [[0, "bombe", 1]]}
+"vif": {"points": 11400, "depenses": 19, "armures": ["ramure"], "portee": "ramure", "verses": 15,
+        "entieres": 2, "mini_brisee": false, "especes": {"radicelle": 3}, "repos": 5120,
+        "payes": ["r1_3", "gardien_1888_4448"], "dits": 1}
 ```
 
-* `lit` (vrai, sinon absent) : Nova a dormi dans son lit, elle revient là ; ignoré si aucun lit n'est posé.
-* `niveau` : la taille du terrain (0 à 4) ; `meubles` : la case en bas à gauche de chaque meuble (`x` colonne depuis
-  le mur, `y` rang **depuis le sol**) et, pour un coffre, ses `cases` occupées `[case, objet, nombre]` ; `lie` : le
-  contenu commun des coffres liés.
-* Clé absente (sauvegarde d'avant l'étape 4) = terrain vide. La clé est lue et réécrite par `Save::extra` : les étapes
-  qui ne la connaissent pas la gardent telle quelle.
-* Chaque valeur est vérifiée à la lecture : un meuble inconnu, hors du terrain ou sur un autre est ignoré, un meuble
-  resté en l'air (fichier modifié à la main) retombe.
-
-`./build/bin/cosmic_tests "outremonde base"` : la table des meubles et leurs images, les cases et la gravité, la
-sauvegarde (relue, ancienne, hostile), les ordres portés par les entrées (refusés loin du terrain), les coffres et le
-coffre lié, le monde construit (terrain sur un sol plein, Brocante), « la main » et la vraie boucle du jeu d'une
-visite à la suivante.
+* `points` : gagnés depuis le début (10 millions au plus) ; `depenses` : les vifs dépensés, jamais plus que gagnés ;
+  `verses` : vers la 2e plaque (15) puis la 3e (55 en tout) ; `entieres` : les plaques entières ; `especes` : l'usure
+  de chaque espèce battue (0 à 6) ; `repos` : les pas joués vers le prochain repos ; `payes` : les salles et les gardiens déjà
+  payés ; `dits` : les messages donnés une seule fois.
+* Écrite à chaque sauvegarde ; chaque valeur est ramenée dans ses bornes à la lecture. Absente ou abîmée : le vif
+  commence à zéro, puis les salles déjà visitées et les gardiens déjà battus sont payés une fois (20 vifs pour qui
+  a tout vu des Racines).
+* Ce qu'une version plus récente y aura ajouté est gardé tel quel : les sous-clés inconnues, et dans `armures` les noms
+  inconnus (16 au plus, de 32 caractères au plus). Une armure inconnue ne se voit pas et ne se porte pas ici (`portee`
+  revient à une armure connue, ou à rien), mais ses plaques restent à Nova.
 
 ## Le plan en six étapes
 
@@ -588,7 +751,7 @@ visite à la suivante.
 | 1. Le socle | Monde en salles, sauvegarde, carte qui se dévoile, le Seuil et les Racines suspendues |
 | 2. Vies et objets | Cœurs, vies, +1 vie tous les 100 éclats, inventaire, coffres, première boutique |
 | 3. Formes | La roue des formes, Mini et Foreuse, les Conduits et les Sables creux |
-| 4. La base | Terrain au Seuil, meubles, établi, coffres posés, fontaine, téléporteurs (en cours : terrain, pose, coffres, Brocante) |
+| 4. La base | Terrain au Seuil, meubles, établi, coffres posés, fontaine, téléporteurs |
 | 5. Compagnons | Les rôles, les friandises, le second compagnon |
 | 6. Le reste du monde | Les neuf autres régions, leurs gardiens, les boss errants et cachés, puis le Cœur |
 
@@ -601,12 +764,20 @@ régions (`RG`), les formes (`FM`), les pouvoirs (`PW`), les compagnons (`CP`), 
 (`SHP`), les meubles (`FU`) et les règles de vies, de sac et de coffres.
 
 **Les types de salles** (catalogue validé par le joueur le 22 décembre 2026, avec ses choix par défaut) : [OUTREMONDE_SALLES.md](OUTREMONDE_SALLES.md)
-décrit 47 types — chacun une chose à faire, pas un décor —, leurs variantes, les 17 règles contre la répétition, le
-tableau régions × types et l'ordre de construction. Les mêmes données sont dans
+décrit 47 types — chacun une chose à faire, pas un décor —, leurs cinq variantes (235 en tout, depuis que le joueur
+vise 500 heures et environ 4 200 salles), les 17 règles contre la répétition, le tableau régions × types, le nombre de
+salles de chaque région et l'ordre de construction. Les mêmes données sont dans
 [media/outremonde_salles.json](media/outremonde_salles.json) ; `python3 tools/docs/outremonde_salles_page.py
-docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Rien de ce
-catalogue n'est encore dans le jeu : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
+docs/media/outremonde_salles.json docs/media/outremonde_salles.html` refait la page de présentation. Aucune salle du
+catalogue n'est encore dans le jeu (deux types, `halte` et `porte_qui_se_referme`, sont écrits et prouvés) : le monde livré n'a que cinq modèles de salle ordinaire ; les salles déjà livrées
 restent telles quelles, les types arrivent par des salles nouvelles.
+
+**Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
+
+**Trois conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
+[OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs débloqués un par un et changeables depuis la pause ;
+[OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres (créatures et gardiens rencontrés ou non) ;
+[OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md) — l'Antichambre, didacticiel d'entrée, et son mini film.
 
 ### Travailler à plusieurs sur les étapes
 
@@ -630,9 +801,9 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une copie d'une créature faite dans l'éditeur d'entités ne garde ni la vitesse de l'onde d'un « slam » ou d'un
   « leap », ni l'annonce d'une « rain » (`AttackDef::toJson`, comme pour les autres boss) : les créatures du jeu,
   elles, ne sont pas touchées.
-* Pas encore de formes ; la base a ses coffres, son lit, sa fontaine et son décor (pas encore d'établi, de vitrine, de
-  serre ni téléporteur) ; l'Épicerie ne vend pas encore la corde ni la friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
-* La revente et « Jeter » sont prévus dans le modèle, pas exposés ; le coffre lié marche mais ne se trouve nulle part.
+* Pas encore de formes ni de base ; une seule boutique (l'Épicerie), qui ne vend pas encore la corde ni la
+  friandise. Les objets qui ne marchent pas encore ne se trouvent nulle part (tableau « Les objets »).
+* Les coffres de la base, le coffre lié, la revente et « Jeter » sont prévus dans le modèle, pas exposés.
 * Les ordres donnés depuis la pause ou une boutique ne sont pas enregistrés dans un replay (l'Outremonde n'en
   enregistre pas).
 * Un trou ajouté à une salle livrée peut s'ouvrir sous sa balise (elle garde son nom, au-dessus de la trappe) : vu
@@ -640,6 +811,14 @@ Les étapes avancent en même temps, chacune dans son coin, sur la même branche
 * Une entrée de `LIVRES` retouchée à la main (sorte, butin) n'est pas détectée : comme `DELIVERED`, ne jamais la
   modifier.
 * Trois rondes de créatures passent encore sur un coffre ou une clé (r1_3, r5_2, r0_1) : aucune n'y naît.
+* Le vif : deux armures seulement ; ni agrafes, ni trempes, ni teintes, ni échange contre des éclats pour l'instant.
+* Le vif : l'effet durable posé par une créature ordinaire pendant un combat de gardien est attribué au gardien (la
+  Rancune marquerait donc le gardien) ; aucune créature des Racines n'en pose.
+* Le vif : un magma qui ne monte pas blesse comme un pic, donc une plaque le prendrait ; le monde n'en contient pas.
+* Le vif : une créature tombée dans un trou sans fond n'est pas battue et ne paie rien.
+* Le vif : un avis donné une seule fois, encore en attente quand la visite s'arrête ou recommence, n'est pas redonné.
+* Le vif : la barre ne s'affiche pas si le joueur a empilé ses blocs au point de ne lui laisser aucune place ; la
+  réserve se lit dans la pause.
 * Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits), les six autres sont à venir.
 
 [← Retour à l'accueil (README)](../README.md)

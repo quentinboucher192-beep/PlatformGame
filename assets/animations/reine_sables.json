@@ -1,0 +1,24 @@
+{
+  "texture": "sprites/enemies/reine_sables.png",
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "pivot": [64, 128],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 7, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 9, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph_strates": {"row": 2, "count": 6, "durations": [0.12, 0.13, 0.13, 0.14, 0.14, 0.14], "loop": false},
+    "strates": {"row": 3, "count": 6, "durations": [0.04, 0.05, 0.05, 0.05, 0.05, 0.06], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_mottes": {"row": 4, "count": 6, "durations": [0.12, 0.12, 0.12, 0.13, 0.13, 0.13], "loop": false},
+    "mottes": {"row": 5, "count": 6, "durations": [0.04, 0.05, 0.05, 0.05, 0.05, 0.06], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_couronne": {"row": 6, "count": 6, "durations": [0.12, 0.12, 0.12, 0.13, 0.13, 0.13], "loop": false},
+    "couronne": {"row": 7, "count": 6, "durations": [0.04, 0.05, 0.05, 0.05, 0.05, 0.06], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_sillage": {"row": 8, "count": 6, "durations": [0.14, 0.14, 0.14, 0.14, 0.14, 0.15], "loop": false},
+    "sillage": {"row": 9, "count": 6, "durations": [0.15, 0.19, 0.19, 0.19, 0.19, 0.19], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_emergence": {"row": 10, "count": 8, "durations": [0.1, 0.1, 0.11, 0.11, 0.11, 0.11, 0.11, 0.1], "loop": false, "events": [{"frame": 1, "name": "sfx:burrow"}]},
+    "emergence": {"row": 11, "count": 6, "durations": [0.05, 0.06, 0.07, 0.07, 0.07, 0.08], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_voute": {"row": 12, "count": 6, "durations": [0.14, 0.14, 0.14, 0.14, 0.14, 0.15], "loop": false},
+    "roar": {"row": 13, "count": 8, "durations": [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], "loop": false, "events": [{"frame": 2, "name": "sfx:boss_roar"}]},
+    "hurt": {"row": 14, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 15, "count": 9, "fps": 10, "loop": false}
+  }
+}

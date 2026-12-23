@@ -12,6 +12,7 @@
 #include "ui/screens/OutremondeHud.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/GameScene.h"
+#include "ui/screens/OutremondeOutils.h"
 #include "ui/screens/PauseMenu.h"
 #include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
@@ -25,37 +26,7 @@ using outremonde::Commande;
 using outremonde::Objet;
 using outremonde::Partie;
 using outremonde::Pile;
-
-constexpr Color kOr{242, 195, 107, 255};
-constexpr Color kCyan{57, 240, 216, 255};
-constexpr Color kCase{14, 22, 46, 235};
-constexpr Color kBord{58, 74, 114, 255};
-
-float readable(UIContext& ui, float ref) { return std::max(ref, 11.5f / ui.scale()); }
-float width(UIContext& ui, const std::string& t, FontFace face, float size) { return ui.text().measure(t, face, ui.s(size)).x; }
-float lineHeight(UIContext& ui, FontFace face, float size) {
-    i18n::Verbatim sample;  // not a text of the game
-    return ui.text().measure("Éj", face, ui.s(size)).y;
-}
-
-/// One line, fitted then shortened to `room` pixels, its middle at `pos.y`.
-void ligne(UIContext& ui, const std::string& t, Vec2 pos, float size, float room, Color c, FontFace face = FontFace::Body, Align a = Align::Left) {
-    if (room <= 4.0f || t.empty()) return;
-    const float fs = ui.fitFont(t, face, size, room, 0.8f);
-    ui.label(ui.elide(t, face, fs, room), pos, fs, c, a, face, VAlign::Middle);
-}
-
-/// A button drawn here (its label fitted to it); true when pressed while enabled.
-bool bouton(UIContext& ui, const std::string& id, const Rect& r, const std::string& text, bool enabled, float size) {
-    const bool pressed = ui.hotspot(id, r) && enabled;
-    const bool on = ui.focused(id);
-    const float rad = std::min(r.h * 0.25f, ui.s(8));
-    ui.r().fillRoundedRect(r, rad, !enabled ? Color{14, 20, 40, 200} : on ? Color{30, 70, 104, 255} : Color{18, 28, 56, 255});
-    ui.r().drawRoundedRect(r, rad, on ? (enabled ? kCyan : ui.theme().textDim) : kBord, std::max(1.0f, ui.s(1.5f)));
-    ligne(ui, text, r.center(), size, r.w - ui.s(20), !enabled ? ui.theme().textDim.withAlpha(150) : on ? Color::white() : ui.theme().text, FontFace::Bold,
-          Align::Center);
-    return pressed;
-}
+using namespace outremonde::outils;
 
 /// A slot of a container: its frame, the object's icon, how many.
 void dessinerCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const Rect& r, bool choisi, bool tenu, bool rapide, float time) {
@@ -82,16 +53,6 @@ void dessinerCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const R
 
 }  // namespace
 
-void outremondeCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const Rect& r, bool choisi, bool tenu, bool rapide, float time) {
-    dessinerCase(ui, cat, pile, r, choisi, tenu, rapide, time);
-}
-void outremondeLigne(UIContext& ui, const std::string& t, Vec2 pos, float size, float room, Color c, FontFace face, Align a) {
-    ligne(ui, t, pos, size, room, c, face, a);
-}
-bool outremondeBouton(UIContext& ui, const std::string& id, const Rect& r, const std::string& text, bool enabled, float size) {
-    return bouton(ui, id, r, text, enabled, size);
-}
-
 // ---------------------------------------------------------------------------------------------- the bag, in the pause
 
 bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, OutremondeSacVue& v) {
@@ -112,6 +73,17 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         chips.push_back({3, Color::white(), outremonde::nombre(p->etat.bourse), "éclats dans la bourse", false});  // a number: written the English way in English
         chips.push_back({10, Color{120, 230, 140, 255}, std::to_string(used) + "/" + std::to_string(p->etat.sac.accueil()), "cases prises"});
         menu.chips(chips);
+    }
+    {
+        // Before the grid takes the rest of the tab: there even when the grid has no room.
+        const outremonde::Vif& vif = p->vif;
+        const std::string desc = vif.plaques() == 0
+                                     ? std::string("Forge ta première armure avec 4 vifs, près d'une balise allumée.")
+                                 : vif.portee == outremonde::Armure::Aucune  // only the armours of a later version
+                                     ? "Plaques : " + std::to_string(vif.entieres) + " / " + std::to_string(vif.plaques())
+                                     : std::string(outremonde::armureInfo(vif.portee).nom) + " · plaques " + std::to_string(vif.entieres) + " / " +
+                                           std::to_string(vif.plaques()) + " · vifs : " + std::to_string(vif.reserve());
+        if (menu.row({"sacarmure", "Armure", desc, "collection", kOr})) v.armure = true;
     }
     const Rect area = menu.take(menu.room());
     if (area.empty()) return false;

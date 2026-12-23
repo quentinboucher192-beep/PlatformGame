@@ -7,6 +7,8 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <functional>
+#include <map>
 #include <set>
 #include <sstream>
 
@@ -19,6 +21,7 @@
 #include "game/content/BossStories.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/entities/Entities.h"
 #include "game/levels/LevelAnalyzer.h"
 #include "game/outremonde/Outremonde.h"
 #include "tests/TestFramework.h"
@@ -67,12 +70,22 @@ const LevelObject* firstOf(const LevelData& l, const char* type, const char* pow
 }
 
 Vec2 feet(const LevelObject& o) { return {o.rect.center().x, o.rect.bottom()}; }
+
+/// The ids of « targets », « doors »...
+std::vector<std::string> split(std::string ids) {
+    std::replace_if(ids.begin(), ids.end(), [](char c) { return c == ',' || c == ';'; }, ' ');
+    std::istringstream in(ids);
+    std::vector<std::string> v;
+    for (std::string id; in >> id;) v.push_back(id);
+    return v;
+}
 }  // namespace
 
 TEST_CASE("outremonde: the save comes back as written, a damaged one gives what can be read") {
     Save s;
     s.visited = {"seuil", "r0_1"};
     s.taken = {"fragment_10_20", "coeur_-3_4"};
+    s.reussies = {"r0_1", "r-2_3"};
     s.powers = {"dash", "triple_jump"};
     s.balise = "balise_1168_616";
     s.mapCols = 5;
@@ -81,6 +94,7 @@ TEST_CASE("outremonde: the save comes back as written, a damaged one gives what 
     const Save b = Save::fromJson(Json::parse(s.toJson().dump()));  // through the text of a file
     CHECK(b.visited == s.visited);
     CHECK(b.taken == s.taken);
+    CHECK(b.reussies == s.reussies);
     CHECK(b.powers == s.powers);
     CHECK(b.balise == s.balise);
     CHECK(b.mapCols == 5 && b.mapRows == 3);
@@ -92,6 +106,7 @@ TEST_CASE("outremonde: the save comes back as written, a damaged one gives what 
     CHECK(s.write());
     CHECK(Save::load().taken == s.taken);
     CHECK(Save::load().map == s.map);
+    CHECK(Save::load().reussies == s.reussies);
     std::filesystem::remove(Save::file(), ec);
     // Nothing found yet; not a save at all.
     const Save e = Save::fromJson(Save{}.toJson());
@@ -110,6 +125,17 @@ TEST_CASE("outremonde: the save comes back as written, a damaged one gives what 
     CHECK(d.visited == std::set<std::string>({"seuil"}));
     CHECK(d.balise.empty());
     CHECK(d.taken == s.taken);
+    CHECK(d.reussies == s.reussies);
+    // The rooms done: the wrong names dropped; a list of another shape, a save from before the key: none, still version 1.
+    j["reussies"] = Json::array({"r0_1", "", 7, nullptr, Json::object(), std::string(65, 'x')});
+    CHECK(Save::fromJson(j).reussies == std::set<std::string>({"r0_1"}));
+    for (const Json& other : {Json("r0_1"), Json(3), Json{{"r0_1", true}}, Json(nullptr)}) {
+        j["reussies"] = other;
+        CHECK(Save::fromJson(j).reussies.empty() && Save::fromJson(j).visited == d.visited);
+    }
+    j.erase("reussies");
+    CHECK(Save::fromJson(j).reussies.empty() && !Save::fromJson(j).newer);
+    CHECK(jget<int>(s.toJson(), "version", 0) == 1);
     // Runs that overflow, negative, not whole, not a list; a map too large to be one.
     for (const Json& runs : {Json::array({0, 16}), Json::array({-1, 16}), Json::array({7.5, 7.5}), Json("x"),
                              Json::array({1000000000, 1000000000})}) {
@@ -261,15 +287,52 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
     }
     CHECK(shards >= 300);
     CHECK(balises >= 8);
-    CHECK(tablets >= 2);
+    CHECK(tablets >= 3);
     CHECK(guardians == lay.count("gardien"));
-    // Nothing hidden stays hidden for ever: a guardian's defeat shows it (her reward is not taken over her head).
+    // The card of a room made from the catalogue (docs/OUTREMONDE_SALLES.md): all its fields, each in its bounds. The
+    // rooms of the first deliveries have none of them.
+    const Json om = jfield(level.metadata, "outremonde");
+    std::set<std::string> ends;
+    for (const Json& r : jfield(om, "rooms")) {
+        const std::string id = jstr(r, "id"), type = jstr(r, "type");
+        bool ok = true;
+        if (!r.contains("type")) {
+            for (const char* k : {"variante", "mecanique", "tension", "recompense", "mortelle", "ferme", "reussie"}) ok = ok && !r.contains(k);
+        } else {
+            auto whole = [&](const char* k, int lo, int hi) {
+                const Json v = jfield(r, k);
+                return v.is_number_integer() && v.get<int>() >= lo && v.get<int>() <= hi;
+            };
+            auto among = [&](const char* k, const std::set<std::string>& known) {
+                const Json v = jfield(r, k);
+                return v.is_string() && known.contains(v.get<std::string>());
+            };
+            ok = !type.empty() && type.size() <= 64 && type.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") == std::string::npos &&
+                 whole("variante", 1, 3) && whole("tension", 0, 3) && among("mecanique", {"", "lianes", "sous_plateformes", "troncs"}) &&
+                 among("recompense", {"eclats", "coeur", "coffre", "objet", "cle", "raccourci", "relique", "aucune"}) &&
+                 jfield(r, "mortelle").is_boolean() && jfield(r, "ferme").is_boolean();
+            if (r.contains("reussie")) {  // one event ends one room (Layout::reussiePar gives the first)
+                const Json fin = jfield(r, "reussie"), objets = jfield(fin, "objets");
+                ok = ok && !jstr(fin, "source").empty() && !jstr(fin, "trigger").empty() && objets.is_object() &&
+                     ends.insert(jstr(fin, "source") + " " + jstr(fin, "trigger")).second;
+                for (const Json& v : objets) ok = ok && (v.is_null() || v.is_object());
+            }
+        }
+        if (!ok) std::printf("  fiche de salle fausse : %s\n", r.dump().c_str());
+        CHECK(ok);
+    }
+    // Nothing hidden stays hidden for ever: a guardian's defeat shows it (her reward is not taken over her head), or the
+    // event that ends its room — which then shows it at the next visits too.
     int rewards = 0;
     for (const LevelObject& o : level.objects) {
         if (!o.prop<bool>("hidden", false)) continue;
         bool shown = false;
+        const int at = lay.roomAt(o.rect.center());
+        const outremonde::Room* room = at >= 0 ? &lay.rooms[static_cast<size_t>(at)] : nullptr;
+        const bool kept = room && !jget<bool>(jfield(room->fait, o.id.c_str()), "hidden", true);
         for (const LevelEvent& e : level.events) {
-            const LevelObject* by = e.trigger == "bossDefeated" ? level.findObject(e.source) : nullptr;
+            const bool by = level.findObject(e.source) &&
+                            (e.trigger == "bossDefeated" || (kept && e.source == room->finSource && e.trigger == room->finTrigger));
             for (const EventAction& a : e.actions) shown = shown || (by && a.type == "spawn" && a.target == o.id);
         }
         if (!shown) std::printf("  objet caché que rien ne montre : %s\n", o.id.c_str());
@@ -318,7 +381,7 @@ TEST_CASE("outremonde: around a room, the rooms touching it and no farther (2.19
     for (size_t i = 0; i < built.rooms.size(); ++i) {
         const Rect touch = built.rooms[i].rect.expanded(1.0f);
         const std::vector<Rect> reach = built.around(static_cast<int>(i));
-        bool ok = !reach.empty() && reach.size() <= 9;
+        bool ok = !reach.empty();
         for (const Rect& r : reach) ok = ok && r.intersects(touch);
         if (!ok) std::printf("around %s: %zu rooms\n", built.rooms[i].id.c_str(), reach.size());
         CHECK(ok);
@@ -423,6 +486,71 @@ TEST_CASE("outremonde: a visit starts from what was found — taken things gone,
     outremonde::apply(again, s);
     CHECK(again.findObject("t") == nullptr);
     CHECK(again.startPowers == std::vector<std::string>({"dash", "triple_jump"}));
+    // A room done: what its card says is gone or changed, and nothing else; names and values it cannot use are passed over.
+    l.objects.push_back(obj("porte", "door", {700, 0, 16, 200}, Json{{"open", false}}));
+    l.objects.push_back(obj("mur", "cracked_wall", {740, 0, 32, 200}));
+    l.objects.push_back(obj("zone", "combat_zone", {800, 0, 200, 200}, Json{{"waves", "v1"}}));
+    l.objects.push_back(obj("v1", "enemy", {900, 100, 16, 16}, Json{{"enemy", "sporeflower"}, {"dormant", true}}));
+    l.objects.push_back(obj("levier", "lever", {680, 100, 16, 16}, Json{{"targets", "porte"}, {"oneShot", false}}));
+    l.objects.push_back(obj("prix", "heart_container", {1100, 100, 16, 16}, Json{{"hidden", true}, {"hearts", 1}}));
+    const Json changes{{"porte", nullptr}, {"mur", nullptr}, {"zone", nullptr}, {"v1", nullptr}, {"prix", {{"hidden", false}}},
+                       {"levier", {{"used", true}, {"oneShot", true}}}, {"nowhere", nullptr}, {"nowhere2", {{"x", 1}}}, {"b", 7}};
+    l.metadata["outremonde"] = {{"regions", Json::array()},
+                                {"rooms", Json::array({Json{{"id", "r1_1"}, {"region", "r"}, {"kind", "salle"}, {"rect", {600, 0, 600, 200}},
+                                                            {"reussie", {{"source", "zone"}, {"trigger", "cleared"}, {"objets", changes}}}},
+                                                       Json{{"id", "r2_1"}, {"region", "r"}, {"kind", "salle"}, {"rect", {1200, 0, 600, 200}}}})}};
+    const Layout lay = Layout::of(l);
+    CHECK(lay.reussiePar("zone", "cleared") == &lay.rooms[0]);
+    CHECK(!lay.reussiePar("zone", "start") && !lay.reussiePar("v1", "cleared") && !lay.reussiePar("", ""));
+    again = l;
+    outremonde::apply(again, Save{});
+    const size_t undone = again.objects.size();
+    for (const LevelObject& o : l.objects) CHECK(again.findObject(o.id) && again.findObject(o.id)->props == o.props);
+    Save won;
+    won.reussies = {"r1_1", "r2_1", "nowhere"};
+    again = l;
+    CHECK(outremonde::apply(again, won).hearts == 0);
+    for (const char* id : {"porte", "mur", "zone", "v1"}) CHECK(again.findObject(id) == nullptr);
+    CHECK(again.objects.size() == undone - 4);
+    CHECK(!again.findObject("prix")->prop<bool>("hidden", true) && again.findObject("prix")->prop<int>("hearts", 0) == 1);
+    CHECK(again.findObject("levier")->prop<bool>("used", false) && again.findObject("levier")->propStr("targets") == "porte");
+    CHECK(again.findObject("b")->props == l.findObject("b")->props);
+    won.taken = {"prix"};  // its reward taken: gone, and counted
+    again = l;
+    CHECK(outremonde::apply(again, won).hearts == 1);
+    CHECK(again.findObject("prix") == nullptr);
+}
+
+// In play: the way through a room done is open, its lever is shown pulled and no longer offered.
+TEST_CASE("outremonde: a room done stays done (levers, doors, Nova walks through)") {
+    LevelData l = LevelData::makeEmpty("test_reussie", "Test", "sylvanox");
+    l.objects = {obj("sol", "solid", {0, 400, 2400, 100}), obj("start", "player_start", {40, 352, 24, 48}),
+                 obj("porte", "door", {300, 0, 16, 400}, Json{{"open", false}}),
+                 obj("levier", "lever", {200, 384, 16, 16}, Json{{"targets", "porte"}, {"oneShot", false}})};
+    l.metadata["outremonde"]["rooms"] = Json::array(
+        {Json{{"id", "r1_1"}, {"rect", {0, 0, 2400, 500}},
+              {"reussie", {{"source", "levier"}, {"trigger", "activate"},
+                           {"objets", {{"porte", nullptr}, {"levier", {{"used", true}, {"oneShot", true}}}}}}}}});
+    ResourceManager res;
+    AudioSystem audio;
+    res.init(nullptr, &audio);
+    WorldServices sv{res, audio, content(), nullptr, 0.0f, 1.0f};
+    for (const bool done : {false, true}) {
+        Save s;
+        if (done) s.reussies = {"r1_1"};
+        LevelData visit = l;
+        outremonde::apply(visit, s);
+        GameWorld w(sv, WorldMode::Play);
+        CHECK(w.load(visit));
+        w.setTraining(true);
+        const LevelEntity* lever = w.entity("levier");
+        CHECK(lever && lever->interactable() == !done);
+        w.startAt({40, 400});
+        PlayerInput right;
+        right.move.x = 1.0f;
+        for (int i = 0; i < 480; ++i) w.fixedUpdate(right, kDt);
+        CHECK((w.player().center().x > 400.0f) == done);
+    }
 }
 
 TEST_CASE("outremonde: Nova lands on her feet at the Seuil and at every balise, unharmed") {
@@ -453,27 +581,66 @@ TEST_CASE("outremonde: Nova lands on her feet at the Seuil and at every balise, 
     }
 }
 
-// The model of LevelAnalyzer (generous: what it calls out of reach is out of reach): the Ruée opens the crystal
-// walls, the Triple saut is behind one of them, and with both nothing kept is out of reach.
+// 2.193: the Onde énergétique came after the players: a save that holds the two other powers and knows its room.
+TEST_CASE("outremonde: the Onde énergétique waits in a room already visited, and is a third power") {
+    LevelData level = world();
+    const LevelObject* wave = firstOf(level, "power_unlock", "wave");
+    CHECK(wave != nullptr);
+    if (!wave) return;
+    const std::string id = wave->id;
+    const Vec2 at = feet(*wave);
+    const Layout lay = Layout::of(level);
+    const int room = lay.roomAt(wave->rect.center());
+    CHECK(room >= 0 && lay.rooms[static_cast<size_t>(room)].id == "r2_1");
+    Save s;
+    s.visited = {"seuil", "r0_1", "r1_1", "r2_1"};
+    s.powers = {"dash", "triple_jump"};
+    for (const LevelObject& o : level.objects)
+        if (o.type == "power_unlock" && o.id != id) s.taken.insert(o.id);
+    outremonde::apply(level, s);
+    CHECK(level.startPowers == s.powers);
+    CHECK(level.findObject(id) != nullptr);
+    CHECK(firstOf(level, "power_unlock", "dash") == nullptr && firstOf(level, "power_unlock", "triple_jump") == nullptr);
+    ResourceManager res;
+    AudioSystem audio;
+    res.init(nullptr, &audio);
+    WorldServices sv{res, audio, content(), nullptr, 0.0f, 1.0f};
+    GameWorld w(sv, WorldMode::Play);
+    CHECK(w.load(level));
+    w.setTraining(true);
+    w.startAt(at);
+    for (int i = 0; i < 120; ++i) w.fixedUpdate(PlayerInput{}, kDt);
+    CHECK(w.player().powers().size() == 3);  // no slot to free: given at once, without a choice
+    for (const char* p : {"dash", "triple_jump", "wave"}) CHECK(w.player().hasPower(p));
+}
+
+// The model of LevelAnalyzer (generous: what it calls out of reach is out of reach): the Onde énergétique is found with
+// nothing and opens nothing, the Ruée opens the crystal walls, the Triple saut is behind one of them, and with all three
+// nothing kept is out of reach.
 TEST_CASE("outremonde: the powers open the world in order, and nothing kept is out of reach") {
     const LevelData level = world();
     if (level.objects.empty()) return;
     const LevelObject* start = firstOf(level, "player_start");
     const LevelObject* dash = firstOf(level, "power_unlock", "dash");
     const LevelObject* triple = firstOf(level, "power_unlock", "triple_jump");
-    CHECK(start && dash && triple);
-    if (!start || !dash || !triple) return;
+    const LevelObject* wave = firstOf(level, "power_unlock", "wave");
+    CHECK(start && dash && triple && wave);
+    if (!start || !dash || !triple || !wave) return;
     // Without its tablets the model knows only the powers given.
     LevelData bare = level;
     std::erase_if(bare.objects, [](const LevelObject& o) { return o.type == "power_unlock"; });
-    const std::vector<Vec2> tablets{dash->rect.center(), triple->rect.center()};
+    const std::vector<Vec2> tablets{dash->rect.center(), triple->rect.center(), wave->rect.center()};
     const std::vector<float> none = routesFrom(bare, content(), feet(*start), tablets);
     CHECK(std::isfinite(none[0]));   // the Ruée is found with nothing
     CHECK(!std::isfinite(none[1]));  // the Triple saut waits behind a crystal wall
+    CHECK(std::isfinite(none[2]));   // the Onde énergétique is found with nothing
+    LevelAnalyzerOptions withWave;
+    withWave.extraPowers = {"wave"};
+    CHECK(!std::isfinite(routesFrom(bare, content(), feet(*start), tablets, withWave)[1]));  // and opens no crystal wall
     LevelAnalyzerOptions withDash;
     withDash.extraPowers = {"dash"};
     CHECK(std::isfinite(routesFrom(bare, content(), feet(*start), tablets, withDash)[1]));
-    // Everything kept, every balise, with the two powers of the world.
+    // Everything kept, every balise, with the powers of the world.
     std::vector<Vec2> targets;
     std::vector<const LevelObject*> what;
     // (What only a form of Nova reaches — metadata « passages », étape 3 — is walked in test_outremonde_formes.cpp.)
@@ -495,6 +662,278 @@ TEST_CASE("outremonde: the powers open the world in order, and nothing kept is o
             if (++lost <= 12) std::printf("  hors d'atteinte : %s (%s) à (%.0f, %.0f)\n", what[i]->id.c_str(), what[i]->type.c_str(), targets[i].x, targets[i].y);
         }
     CHECK(lost == 0);
+}
+
+namespace {
+// Who says what (GameWorld::emit); a door, a circuit, a tide or a laser says nothing.
+const std::map<std::string, std::set<std::string>> says{
+    {"lever", {"activate", "deactivate"}}, {"receptor", {"activate", "deactivate"}}, {"pressure_plate", {"pressed", "released"}},
+    {"combat_zone", {"start", "cleared"}}, {"trigger", {"enter", "exit"}},           {"enemy", {"killed", "bossDefeated"}},
+    {"shard", {"collected"}},              {"relic", {"collected"}},                 {"heart_container", {"collected"}},
+    {"health_orb", {"collected"}},         {"energy_orb", {"collected"}},            {"power_unlock", {"collected"}},
+    {"om_coffre", {"collected"}},          {"om_objet", {"collected"}},              {"color_key", {"collect"}},
+    {"key_door", {"open"}},                {"cracked_wall", {"break"}},              {"bomb", {"activate"}},
+    {"power_gate", {"activate"}},          {"portal", {"activate"}},                 {"checkpoint", {"checkpoint"}},
+    {"hit_block", {"activate", "break"}},  {"pipe", {"activate"}},                   {"cannon", {"activate"}},
+    {"bounce_pad", {"activate"}},          {"boost_pad", {"activate"}},              {"color_switch", {"activate"}}};
+/// This object says this event: « deactivate » on a timer only, an arena that has waves (or enemies inside) only.
+bool emits(const LevelData& level, const LevelObject& o, const std::string& trigger) {
+    const auto said = says.find(o.type);
+    if (said == says.end() || !said->second.contains(trigger)) return false;
+    if (o.type == "combat_zone") return CombatZoneEntity::countWaves(o, level) > 0;
+    return trigger != "deactivate" || o.prop<float>("duration", 0.0f) > 0.0f;
+}
+
+/// What Nova reaches in the model of LevelAnalyzer when closed doors, key doors and cracked walls are walls: at first,
+/// and once everything reached has opened what it commands (levers, plates, circuits, keys, bombs, arenas, events).
+/// Generous like the model: what is out of reach here is out of reach; what is reached proves nothing.
+/// shortcut: nothing closes (a lever closing an open door, a timer, an inverted circuit) and one key opens every door of
+/// its colour; follow the states when a room needs it. No shot power in this world: a receptor opens nothing.
+struct Access {
+    std::set<std::string> first, all;  // ids of objects
+    std::vector<size_t> away;          // the places not reached at first
+};
+
+Access accessOf(const LevelData& level, const std::vector<Vec2>& places = {}) {
+    Access out;
+    const LevelObject* start = firstOf(level, "player_start");
+    CHECK(start != nullptr);
+    const Layout lay = Layout::of(level);
+    LevelData now = level;
+    for (LevelObject& o : now.objects)
+        if (!o.prop<bool>("hidden", false) &&  // hidden: not in the game yet
+            ((o.type == "door" && !o.prop<bool>("open", false)) || o.type == "key_door" || o.type == "cracked_wall")) {
+            o.type = "solid";
+            o.props = Json::object();
+        }
+    std::set<std::string> opened;
+    std::map<std::string, std::set<std::string>> inputs;  // a circuit's
+    std::function<void(const std::string&, const std::string&)> open;
+    auto use = [&](const LevelObject& o) {
+        if (o.type == "receptor" || (o.type == "lever" && o.prop<bool>("used", false))) return;
+        if (o.type == "pressure_plate") {  // the crate of its room, when there is one, has to be reached too
+            bool crate = false, reached = false;
+            for (const LevelObject& b : level.objects)
+                if ((b.type == "carry_block" || b.type == "push_block") && lay.roomAt(b.rect.center()) == lay.roomAt(o.rect.center())) {
+                    crate = true;
+                    reached = reached || out.all.contains(b.id);
+                }
+            if (crate && !reached) return;
+        }
+        for (const char* key : {"targets", "doors"})
+            for (const std::string& t : split(o.propStr(key))) open(t, o.id);
+        for (const LevelEvent& e : level.events) {
+            if (e.source != o.id || e.trigger == "start" || !emits(level, o, e.trigger)) continue;
+            for (const EventAction& a : e.actions)
+                if (a.type == "open" || a.type == "spawn" || a.type == "activate" || a.type == "enable" || a.type == "toggle" || a.type == "break")
+                    for (const std::string& t : split(a.target)) open(t, jstr(a.params, "by", o.id));
+        }
+        for (const LevelObject& w : level.objects) {
+            if (o.type == "color_key" && w.type == "key_door" && w.propStr("color", "red") == o.propStr("color", "red")) open(w.id, o.id);
+            if (o.type != "bomb" || w.type != "cracked_wall") continue;
+            const Vec2 c = o.rect.center();  // BombEntity::blow
+            const Vec2 d{std::max({w.rect.x - c.x, 0.0f, c.x - w.rect.right()}), std::max({w.rect.y - c.y, 0.0f, c.y - w.rect.bottom()})};
+            if (d.length() <= std::max(8.0f, o.prop<float>("radius", 64.0f))) open(w.id, o.id);
+        }
+    };
+    open = [&](const std::string& id, const std::string& by) {
+        const LevelObject* o = level.findObject(id);
+        if (!o || opened.contains(id)) return;
+        if (o->type == "circuit") {
+            inputs[id].insert(by);
+            if (static_cast<int>(inputs[id].size()) < std::max(1, o->prop<int>("need", 2))) return;
+        }
+        opened.insert(id);
+        const bool way = o->type == "door" || o->type == "key_door" || o->type == "cracked_wall" || o->type == "power_gate";
+        if (way) {
+            std::erase_if(now.objects, [&](const LevelObject& w) { return w.id == id; });
+            out.all.insert(id);  // reached: what opens it is
+        }
+        if (way || o->type == "circuit" || o->type == "bomb") use(*o);  // what these command in turn
+    };
+    for (size_t before = 0, turn = 0; turn == 0 || opened.size() != before; ++turn) {
+        before = opened.size();
+        std::vector<Vec2> targets = places;
+        std::vector<const LevelObject*> what;
+        for (const LevelObject& o : level.objects) {
+            if (o.type == "door" || o.type == "key_door" || o.type == "cracked_wall" || o.type == "circuit") continue;  // opened, never used
+            if (out.all.contains(o.id) || (o.prop<bool>("hidden", false) && !opened.contains(o.id))) continue;
+            // An arena, a trigger: reached by any part of it. Something small: its centre alone.
+            for (float y = o.rect.y + std::min(24.0f, o.rect.h * 0.5f); y < o.rect.bottom(); y += 48.0f)
+                for (float x = o.rect.x + std::min(24.0f, o.rect.w * 0.5f); x < o.rect.right(); x += 48.0f) {
+                    targets.push_back({x, y});
+                    what.push_back(&o);
+                }
+        }
+        const std::vector<float> d = routesFrom(now, content(), feet(*start), targets);
+        for (size_t i = 0; i < d.size(); ++i) {
+            if (i < places.size()) {
+                if (turn == 0 && !std::isfinite(d[i])) out.away.push_back(i);
+            } else if (std::isfinite(d[i])) {
+                out.all.insert(what[i - places.size()]->id);
+            }
+        }
+        if (turn == 0) out.first = out.all;
+        for (const LevelObject& o : level.objects)
+            if (out.all.contains(o.id)) use(o);
+    }
+    return out;
+}
+
+/// The openings between two rooms (nothing solid where Nova would cross the border; a door there counts as an opening):
+/// for each, a point on either side.
+std::vector<Vec2> passagesOf(const LevelData& level) {
+    const Layout lay = Layout::of(level);
+    std::vector<Vec2> out;
+    for (size_t i = 0; i < lay.rooms.size(); ++i)
+        for (size_t k = 0; k < lay.rooms.size(); ++k) {
+            const Rect a = lay.rooms[i].rect, b = lay.rooms[k].rect;
+            for (const bool beside : {true, false}) {  // b to the right of a, b under a
+                if (std::abs(beside ? a.right() - b.x : a.bottom() - b.y) > 1.0f) continue;
+                const float lo = beside ? std::max(a.y, b.y) : std::max(a.x, b.x), hi = beside ? std::min(a.bottom(), b.bottom()) : std::min(a.right(), b.right());
+                float from = -1.0f;
+                for (float at = lo + 12.0f; at <= hi; at += 8.0f) {
+                    const Vec2 c = beside ? Vec2{b.x, at} : Vec2{at, b.y};
+                    const Rect nova{c.x - 8.0f, c.y - 12.0f, 16.0f, 24.0f};
+                    const bool wall = at + 8.0f > hi || std::any_of(level.objects.begin(), level.objects.end(), [&](const LevelObject& o) {
+                                          return o.type == "solid" && o.prop<bool>("collision", true) && o.rect.intersects(nova);
+                                      });
+                    if (!wall && from < 0.0f) from = at;
+                    if (!wall || from < 0.0f) continue;
+                    const float mid = (from + at - 8.0f) * 0.5f;
+                    for (const float side : {-24.0f, 24.0f}) out.push_back(beside ? Vec2{b.x + side, mid} : Vec2{mid, b.y + side});
+                    from = -1.0f;
+                }
+            }
+        }
+    return out;
+}
+
+/// A puzzle keeps a treasure, never the way: every balise and passage reached with nothing opened, everything kept once
+/// what is reached has opened the rest. The faults, told.
+int accessFaults(const LevelData& level) {
+    const std::vector<Vec2> places = passagesOf(level);
+    CHECK(places.size() >= 2 * (Layout::of(level).rooms.size() - 1));
+    const Access a = accessOf(level, places);
+    int faults = 0;
+    for (const size_t i : a.away)
+        if (++faults <= 12) std::printf("  passage derrière une porte : à (%.0f, %.0f)\n", places[i].x, places[i].y);
+    for (const LevelObject& o : level.objects) {
+        const bool balise = o.type == "checkpoint";
+        if (!(balise ? !a.first.contains(o.id) : outremonde::keptOnceTaken(o) && !a.all.contains(o.id))) continue;
+        if (++faults <= 12)
+            std::printf("  %s : %s (%s) à (%.0f, %.0f)\n", balise ? "derrière une porte" : "hors d'atteinte", o.id.c_str(), o.type.c_str(), o.rect.x, o.rect.y);
+    }
+    return faults;
+}
+}  // namespace
+
+TEST_CASE("outremonde: behind closed doors — what is reached opens the rest, no puzzle bars the way") {
+    // A corridor cut by a wall-high door at x = 600 and another at x = 1000, a shard at the end.
+    auto reaches = [](std::vector<LevelObject> more, std::vector<LevelEvent> events = {}) {
+        LevelData l = LevelData::makeEmpty("test_acces", "Test", "sylvanox");
+        l.bounds = {0, 0, 1400, 240};
+        l.objects = {obj("sol", "solid", {0, 200, 1400, 40}), obj("start", "player_start", {40, 152, 24, 48}), obj("fin", "shard", {1300, 176, 16, 16})};
+        l.objects.insert(l.objects.end(), more.begin(), more.end());
+        l.events = std::move(events);
+        return accessOf(l).all.contains("fin");
+    };
+    const LevelObject door = obj("p1", "door", {600, 0, 16, 200}, Json{{"open", false}});
+    const LevelObject second = obj("p2", "door", {1000, 0, 16, 200}, Json{{"open", false}});
+    auto lever = [](const char* id, float x, const char* targets) { return obj(id, "lever", {x, 184, 16, 16}, Json{{"targets", targets}}); };
+    CHECK(reaches({}));
+    CHECK(!reaches({door}));                                                            // nothing opens it
+    CHECK(reaches({door, lever("l1", 300, "p1")}));
+    CHECK(!reaches({door, lever("l1", 800, "p1")}));                                    // the lever behind its own door
+    CHECK(reaches({door, second, lever("l1", 300, "p1"), lever("l2", 800, "p2")}));     // one after the other
+    CHECK(!reaches({door, second, lever("l1", 300, "p2"), lever("l2", 1200, "p1")}));   // each behind the other's
+    const LevelObject circuit = obj("c", "circuit", {500, 100, 64, 24}, Json{{"need", 2}, {"targets", "p1"}});
+    CHECK(reaches({door, circuit, lever("l1", 300, "c"), lever("l2", 400, "c")}));
+    CHECK(!reaches({door, circuit, lever("l1", 300, "c"), lever("l2", 800, "c")}));     // one of the two inputs only
+    const LevelObject lock = obj("p1", "key_door", {600, 0, 16, 200}, Json{{"color", "blue"}});
+    CHECK(reaches({lock, obj("k", "color_key", {300, 176, 16, 16}, Json{{"color", "blue"}})}));
+    CHECK(!reaches({lock, obj("k", "color_key", {300, 176, 16, 16}, Json{{"color", "red"}})}));
+    const LevelObject wall = obj("p1", "cracked_wall", {600, 0, 32, 200});
+    CHECK(reaches({wall, obj("b", "bomb", {550, 184, 16, 16}, Json{{"radius", 64}})}));
+    CHECK(!reaches({wall, obj("b", "bomb", {450, 184, 16, 16}, Json{{"radius", 64}})}));  // too far from the wall
+    const LevelObject plate = obj("d", "pressure_plate", {500, 192, 32, 8}, Json{{"targets", "p1"}});
+    CHECK(reaches({door, plate, obj("caisse", "carry_block", {300, 176, 24, 24})}));
+    CHECK(!reaches({door, plate, obj("caisse", "carry_block", {800, 176, 24, 24})}));   // its crate behind the door
+    LevelEvent cleared;
+    cleared.source = "z";
+    cleared.trigger = "cleared";
+    cleared.actions.push_back({"open", "p1"});
+    const Json waves{{"waves", "e"}};
+    CHECK(reaches({door, obj("z", "combat_zone", {200, 40, 300, 160}, waves)}, {cleared}));
+    CHECK(!reaches({door, obj("z", "combat_zone", {700, 40, 200, 160}, waves)}, {cleared}));
+    CHECK(!reaches({door, obj("z", "combat_zone", {200, 40, 300, 160})}, {cleared}));   // no wave: it never starts
+    CHECK(!reaches({door, obj("z", "lever", {300, 184, 16, 16})}, {cleared}));          // a lever never says « cleared »
+    CHECK(reaches({obj("p1", "door", {600, 0, 16, 200}, Json{{"open", false}, {"hidden", true}})}));  // not there yet
+    // The world as built.
+    const LevelData level = world();
+    if (level.objects.empty()) return;
+    CHECK(accessFaults(level) == 0);
+}
+
+// The memory of the rooms done (metadata « reussie »): each end can happen, what it changes exists and stays right.
+TEST_CASE("outremonde: the rooms done, as built") {
+    const LevelData level = world();
+    if (level.objects.empty()) return;
+    const Layout lay = Layout::of(level);
+    Save s;
+    for (const outremonde::Room& r : lay.rooms) s.reussies.insert(r.id);
+    LevelData done = level;
+    outremonde::apply(done, s);
+    const std::set<std::string> reached = accessOf(level).all;
+    int faults = 0;
+    auto fault = [&](const std::string& room, const std::string& what) {
+        ++faults;
+        std::printf("  %s : %s\n", room.c_str(), what.c_str());
+    };
+    for (const outremonde::Room& r : lay.rooms) {
+        if (r.finSource.empty()) continue;
+        // 1, 2: the end and the objects exist; the source says that event (« deactivate »: on a timer only).
+        const LevelObject* source = level.findObject(r.finSource);
+        if (!source) fault(r.id, "fin sans source : " + r.finSource);
+        else if (!emits(level, *source, r.finTrigger)) fault(r.id, source->type + " n'émet pas « " + r.finTrigger + " »");
+        else if (!reached.contains(r.finSource)) fault(r.id, "fin hors d'atteinte : " + r.finSource);
+        // « Reached » is a place nearby: something walled in is another matter.
+        for (const LevelObject& o : level.objects)
+            if (source && source != &o && o.type == "solid" && o.prop<bool>("collision", true) && o.rect.containsRect(source->rect))
+                fault(r.id, "fin enfermée dans un mur : " + r.finSource);
+        // An ambush over never comes back, and leaves no creature asleep.
+        if (source && source->type == "combat_zone" && r.finTrigger == "cleared")
+            for (const std::string& id : split(source->propStr("waves") + " " + source->id))
+                if (done.findObject(id)) fault(r.id, "embuscade finie, mais « " + id + " » reste");
+        for (const auto& [id, props] : r.fait.items()) {
+            const LevelObject* o = level.findObject(id);
+            if (!o) {
+                fault(r.id, "objet inconnu : " + id);
+                continue;
+            }
+            // 3: a door kept open is closed again by what still commands it: it has to go instead.
+            if (o->type == "door" && jget<bool>(props, "open", false)) {
+                for (const LevelObject& by : done.objects)
+                    for (const std::string& t : split(by.propStr("targets") + " " + by.propStr("doors")))
+                        if (t == id) fault(r.id, by.id + " commande encore la porte gardée ouverte " + id);
+                for (const LevelEvent& e : level.events)
+                    for (const EventAction& a : e.actions)
+                        for (const std::string& t : split(a.target))
+                            if (t == id && (a.type == "toggle" || a.type == "close" || a.type == "activate") && done.findObject(e.source))
+                                fault(r.id, "un événement de " + e.source + " commande encore la porte gardée ouverte " + id);
+            }
+            // 5: a lever shown pulled is not offered any more.
+            if (const LevelObject* l = done.findObject(id); l && l->prop<bool>("used", false) && !l->prop<bool>("oneShot", true))
+                fault(r.id, "levier « used » sans « oneShot » : " + id);
+        }
+    }
+    // 4 (a hidden reward has its « hidden: false », shown by that same event): « the world as built ».
+    CHECK(faults == 0);
+    // Every room done, everything kept is still there (a guardian apart: beaten) and still reached, as every way.
+    for (const LevelObject& o : level.objects)
+        if (outremonde::keptOnceTaken(o) && o.type != "enemy" && !done.findObject(o.id)) fault(o.id, "retiré par une salle réussie");
+    CHECK(faults == 0);
+    CHECK(accessFaults(done) == 0);
 }
 
 // The real game loop (headless): what Nova finds is written at once, and the next visit starts from it.

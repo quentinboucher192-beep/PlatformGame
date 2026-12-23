@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_conduits.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "rivet": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "bille": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "tortillon": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "ecrou": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "goutte": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "colonne": {"row": 5, "count": 4, "fps": 14, "loop": true}
+  }
+}
