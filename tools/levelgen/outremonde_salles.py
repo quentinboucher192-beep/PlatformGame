@@ -894,3 +894,116 @@ def grand_puits(K, R, v):
     K.preuve(R, "l'échelle, du pied au bord du puits", pied, bord)
     for p in K.passages(R):
         K.preuve(R, "le pied de l'échelle depuis " + p, p, pied)
+
+
+def _parcours_corniche(K, R, x0, x1, y, large=12, prise=False):
+    """Une corniche à trésor de x0 à x1 sur la ligne y, hors de portée de tout sauf du moyen de la salle. Le contrôle d'accès des
+    tests ne connaît ni les tyroliennes ni les trajets des plateformes : il lui faut un chemin qu'il comprend. C'est un marchepied
+    8 tuiles sous la corniche, relié au sol : le Triple saut y monte (9,1 tuiles), le double saut non (6,4).
+    `prise` : la place autour d'elle est déjà réservée par le type."""
+    L, m = K.L, (x0 + x1) // 2
+    if not prise and not (R.free(m - 3, y + 7, m + 3, R.F) and R.free(x0 - large, y - 8, x1 + large, y + 7)):
+        raise K.Impossible("pas de place pour la corniche du trésor")
+    R.take(m - 3, y + 7, m + 3, R.F)
+    R.take(x0 - large, y - 8, x1 + large, y + 7)  # ni branche ni mur à moins de 12 tuiles : on n'y saute pas
+    L.oneway(x0, x1, y, K.BRANCH)
+    for yy in range(y + 8, R.F - 1, 4):
+        L.oneway(m - 2, m + 2, yy, K.BRANCH)
+    L.light((x0 + x1) / 2, y - 3, "#ffd98a", 90, 0.1)
+
+
+def _parcours_montee(K, R, x0, x1, y, prise=False):
+    """Des branches en quinconce du sol jusqu'à la ligne y, entre x0 et x1 (6 colonnes au moins). `prise` : la place est déjà réservée."""
+    if not prise:
+        if not R.free(x0, y + 1, x1, R.F):
+            raise K.Impossible("pas de place pour monter")
+        R.take(x0, y + 1, x1, R.F)
+    for i, yy in enumerate(range(R.F - 3, y, -3)):
+        K.L.oneway(*((x0, x0 + 4) if i % 2 else (x1 - 4, x1)), yy, K.BRANCH)
+
+
+@type_de_salle(depuis=(1,), tension=2)
+def voyage_suspendu(K, R, v):
+    """Traverser le vide pendue aux câbles : on ne choisit ni la vitesse ni la direction, seulement l'instant où l'on lâche.
+    1 (a du catalogue) Le réseau de gares : le premier câble passe au-dessus de la grande gare ; de là un second repart dans
+      l'autre sens, sous le premier, et passe au-dessus de la corniche du trésor. Aucun ne s'y arrête : on lâche, ou l'on tombe."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T, W = K.L, R.F, K.T, 56
+    col, s = _parcours_bande(K, R, W, R.F - 30)
+    gain = _parcours_fiche(K, R, ("eclats",), mecanique="lianes")
+    X = lambda u: R.X0 + u if s > 0 else R.x1 - u  # une colonne à u tuiles du mur
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    cable = lambda u0, y0, u1, y1: L.zipline(X(u0), y0, X(u1), y1, speed=220)
+    pendue = lambda u0, y0, u1, y1, t: K.lieu(R, (X(u0 + (u1 - u0) * t), y0 + (y1 - y0) * t + 2.2))  # sous le câble, à la part t de sa longueur
+    yd = F - 23  # la gare de départ
+    # Le mur du fond, lissé au-dessus de 8 tuiles : on ne gagne ni gare ni corniche en le grimpant.
+    K.objet(L.solid(col(0, 1)[0], F - 30, col(0, 1)[1], F - 8, K.ROCK))["props"]["grip"] = False
+    _parcours_montee(K, R, *col(W - 6, W), yd, prise=True)
+    L.oneway(*col(W - 7, W), yd, K.BRANCH)
+    depart = (mid(W - 5, W - 2), yd)
+    k = random.randint(0, 1)
+    ya = F - 17 + k  # la hauteur du premier câble au-dessus de la grande gare
+    # Aucun câble ne s'arrête au-dessus de son but : il passe au-dessus et finit dans le vide. Il faut lâcher à temps.
+    cable(W - 7.5, yd - 1.5, 3, ya + 2.5)  # au ras du bord de la gare : on la quitte d'un pas, la main sur le câble
+    L.oneway(*col(7, 14), ya + 4, K.BRANCH)                       # la grande gare
+    cable(14.5, ya + 2.5, 42, F - 11.4)
+    _parcours_corniche(K, R, *col(31, 38), F - 9, prise=True)
+    tresor = _parcours_tresor(K, R, gain, *col(31, 38), F - 9)
+    quai = (mid(32, 37), F - 9)
+    etapes, gare = [pendue(W - 7.5, yd - 1.5, 3, ya + 2.5, 0.5)], (mid(8, 13), ya + 4)  # une étape pour le solveur, à mi-câble
+    L.light(mid(7, 14), ya, "#9fe8ff", 70, 0.1)
+    texte = ("Quitte la gare d'un pas : ta main saisit le câble. Aucun câble ne s'arrête au bon endroit : saute pour le lâcher, "
+             "d'abord au-dessus de la gare d'en face, puis au-dessus de la corniche du trésor.")
+    L.sign(mid(W - 9, W - 7), F, texte)
+    K.calme(R, col(W - 10, W - 6)[0], F - 4, col(W - 10, W - 6)[1], F)
+    K.tiers(R, top_limit=F - 10)
+    # Un câble par preuve : le solveur ne les enchaîne pas toujours.
+    K.preuve(R, "le premier câble, jusqu'à la grande gare", depart, gare, etapes=etapes, mode="HUNDRED_PERCENT")
+    K.preuve(R, "le second câble, de la grande gare au trésor", gare, quai)
+    for p in K.passages(R):
+        K.preuve(R, "la gare depuis " + p, p, depart)
+
+
+@type_de_salle(depuis=(1, 1), tension=2)
+def pas_mesure(K, R, v):
+    """Traverser un vide dont les appuis s'allument et s'éteignent en cadence : la difficulté est dans le temps.
+    1 (a du catalogue) Question et réponse : deux rangs décalés ; ce qui s'éteint en haut s'allume en bas, on avance d'un
+      appui par temps. 2 (b) L'aiguille : une grande aiguille tourne au milieu du vide ; on la traverse quand elle est à plat."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T, W = K.L, R.F, K.T, 56
+    yt = F - 13
+    col, s = _parcours_bande(K, R, W, R.F - 26)
+    gain = _parcours_fiche(K, R, ("eclats", "objet"), mecanique="")
+    mid = lambda u0, u1: sum(col(u0, u1)) / 2
+    _parcours_montee(K, R, *col(W - 6, W), yt, prise=True)
+    L.oneway(*col(W - 7, W), yt, K.BRANCH)
+    # Le mur du fond, lissé au-dessus de 8 tuiles : on ne gagne pas la corniche en le grimpant.
+    K.objet(L.solid(col(0, 1)[0], F - 26, col(0, 1)[1], F - 8, K.ROCK))["props"]["grip"] = False
+    _parcours_corniche(K, R, *col(13, 20), yt, prise=True)
+    _parcours_tresor(K, R, gain, *col(13, 20), yt)
+    depart, quai = (mid(W - 5, W - 2), yt), (mid(14, 19), yt)
+    if v == 1:
+        bas = _parcours_rang(20, W - 7, 4, 3.5)
+        pas = bas[1] - bas[0]
+        temps = random.choice((1.4, 1.6))
+        for i, u in enumerate(bas):
+            L.beat_platform(col(u, u + 4)[0], yt, 4, period=2 * temps, on=temps, offset=0.0)
+            if i:
+                L.beat_platform(col(u - pas / 2, u - pas / 2 + 4)[0], yt - 4, 4, period=2 * temps, on=temps, offset=temps)
+        texte = ("Les appuis du bas et ceux du haut ne sont jamais là ensemble : quand ceux du bas s'éteignent, ceux du haut "
+                 "s'allument. Avance d'un appui à chaque temps.")
+    else:
+        m = (20 + W - 7) / 2
+        L.clock_hand(mid(m, m), yt + 0.5, length_tiles=12, back_tiles=12, speed=random.choice((18, 22)), angle=90, max_slope=40,
+                     world="serre")
+        L.solid(col(m - 1, m + 1)[0], yt + 1, col(m - 1, m + 1)[1], F, K.ROCK)
+        texte = ("La grande aiguille tourne sans s'arrêter. Quand elle est presque à plat, elle fait un pont : "
+                 "traverse à ce moment-là, pas avant.")
+    L.sign(mid(W - 9, W - 7), F, texte)
+    K.calme(R, col(W - 10, W - 6)[0], F - 4, col(W - 10, W - 6)[1], F)
+    K.tiers(R, top_limit=F - 8)
+    K.preuve(R, "la traversée, du quai au trésor", depart, quai)
+    for p in K.passages(R):
+        K.preuve(R, "le quai depuis " + p, p, depart)
