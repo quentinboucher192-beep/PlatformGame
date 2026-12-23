@@ -13821,6 +13821,12 @@
    ]
   },
   {
+   "fr": "Bestiaire de l'Outremonde : il montre maintenant les créatures et les gardiens de tout le monde — ceux des Conduits, des Sables creux et de la Forge noyée y attendent en ombres, jusqu'à l'ouverture de leur région.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Bestiaire personnel",
    "where": [
     "data/achievements/achievements.json"
@@ -82066,6 +82072,12 @@
    ]
   },
   {
+   "fr": "Outremonde : au premier passage sur le terrain de la base, une phrase dit à quoi il sert.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : avec un sac déjà au maximum, Ondine le dit — sur son badge, à son arrivée et dans la pause — au lieu d'annoncer 6 cases.",
    "where": [
     "data/news/changelog.json"
@@ -82150,6 +82162,18 @@
    ]
   },
   {
+   "fr": "Outremonde : l'ouverture d'un coffre s'anime — il tremble, s'ouvre dans une gerbe d'étoiles et ses objets en sortent un à un.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la Brocante ne vend plus un second lit impossible à poser ; l'aperçu de pose d'un meuble annonce exactement ce qui se passera ; l'objet rapide (Haut + Interagir) marche aussi sur le terrain de la base ; un lit resté dans un sac perdu n'est plus revendu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)",
    "where": [
     "data/news/changelog.json"
@@ -82169,6 +82193,12 @@
   },
   {
    "fr": "Outremonde : la pastille « Forme » ne saute plus quand la flèche d'un ennemi passe près d'elle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la pause n'y affiche plus de « Parcours » (ce monde n'a pas d'arrivée) ; le jeu y prend un peu moins de mémoire. En coulisses, le moteur est prêt pour un monde bien plus grand.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -82246,6 +82276,12 @@
    ]
   },
   {
+   "fr": "Outremonde : ouvrir un coffre met Nova à l'abri — aucun coup ne la touche pendant l'ouverture ni dans les deux secondes qui suivent.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : plus de barre de progression vers un portail — ce monde n'a pas de ligne d'arrivée ; le panneau du Seuil est corrigé.",
    "where": [
     "data/news/changelog.json"
@@ -82271,6 +82307,12 @@
   },
   {
    "fr": "Outremonde : trois objets de plus fonctionnent et se vendent à l'Épicerie — la Poche de sac (+6 cases, jusqu'à 48), la Carte de région (elle dévoile sur la carte de la pause les salles de la région où se tient Nova et ce qu'elles contiennent, sauf les salles cachées) et la Balise portable (le prochain retour se fait là où elle est posée, une seule fois)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un bain de magma ou d'acide brûle un cœur, jamais une plaque d'armure — les piques, elles, cassent toujours une plaque.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -108461,6 +108503,12 @@
   },
   {
    "fr": "Site : le site public et le site de gestion ne font plus qu'un. Un administrateur connecté ouvre l'administration par « Administration » ; les autres comptes ne la voient pas.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site : le wiki détaille l'Outremonde — salles et leur contenu, créatures, gardiens, objets, boutiques, pouvoirs et formes, avec recherche partout et une vue « Tout afficher ».",
    "where": [
     "data/news/changelog.json"
    ]
@@ -137671,6 +137719,12 @@
    ]
   },
   {
+   "fr": "« Recommencer » appuyé deux fois de suite ne recharge plus le niveau deux fois ; l'entraînement ne compte plus deux essais pour un seul.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "« Regarder le TAS », un replay, un record en ligne, une comparaison, un montage des meilleurs segments ou la partie d'un ami s'ouvrent tout de suite sur un écran de chargement : une vraie barre de progression, l'étape en cours (« Avance jusqu'à 0:42,5 »…) et « Annuler ». Le niveau se prépare hors du fil principal : l'écran ne fige plus.",
    "where": [
     "data/news/changelog.json"
@@ -140982,6 +141036,18 @@
    ]
   },
   {
+   "fr": "Éditeur de niveaux : les flèches ne déplacent plus la vue pendant qu'elles passent d'un bouton à l'autre ; Échap les rend à la vue, puis désélectionne.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : pendant le choix d'un lien, les flèches atteignent la ligne de Structure ; « Tester depuis la vue » ne se lance plus avec Espace.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de niveaux : pendant « Placez Nova » ou le choix d'une cible, Ctrl+S, F1 et les autres raccourcis restent actifs ; un clic droit dans le vide ouvre le menu de l'endroit, plus celui d'un objet sélectionné ailleurs.",
    "where": [
     "data/news/changelog.json"
@@ -141006,7 +141072,19 @@
    ]
   },
   {
+   "fr": "Éditeur de niveaux : un identifiant réservé par Windows (« con », « nul »…) est refusé avec sa vraie raison.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de niveaux : un niveau nommé « Con », « Nul » ou d'un autre nom réservé par Windows reçoit un identifiant libre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : « Tester depuis la vue » sans souris — les flèches déplacent toujours la vue, Entrée ou A lance le test sans appuyer sur un bouton.",
    "where": [
     "data/news/changelog.json"
    ]
