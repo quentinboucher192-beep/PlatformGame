@@ -883,7 +883,8 @@ trappe, les vend.
   contient quelque chose ne se range pas (« Vide d'abord ce coffre. »). Le **coffre lié** partage un seul contenu de
   12 cases entre tous les coffres liés (il marche, mais ne peut pas encore se trouver).
 * **La Brocante** : Interagir devant l'étal ouvre l'écran d'achat de l'étape 2 (ordre 4). Elle ne montre que ce qui
-  marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la fontaine, la lampe et la plante en pot.
+  marche : aujourd'hui le coffre en bois, le coffre en fer, le lit, la vitrine, la fontaine, la lampe et la plante en pot.
+  Un second lit n'est pas vendu (un seul se pose).
 * **La revente** : quand le sac porte un objet que la Brocante rachète (un trésor à `revente`, dès qu'il est
   `pret`), son écran montre « Vendre » : une pile choisie, puis « Vendre un », « Vendre la pile » ou « Tout
   vendre » (ordre 20). Les éclats d'une vente vont dans la bourse sans compter pour une vie (ils ne sont pas

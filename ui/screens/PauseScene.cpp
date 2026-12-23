@@ -304,8 +304,9 @@ void PauseScene::drawRunTab() {
     if (game_.inOutremonde() && !game_.outremondeEssai()) game_.outremondePause(menu_);  // étape 5: the companion's role (none in the trial)
     if (tracked) drawTracked();
     const outremonde::Partie* partie = game_.outremondePartie();
-    const char* garde = partie && partie->etat.camp ? "Ta partie est gardée : tu la reprendras à ta balise portable"
-                                                    : "Ta partie est gardée : tu la reprendras à ta dernière balise";
+    const char* garde = partie && partie->etat.camp                      ? "Ta partie est gardée : tu la reprendras à ta balise portable"
+                        : partie && partie->base && partie->base->reveil() ? "Ta partie est gardée : tu la reprendras à ta base, dans ton lit"
+                                                                           : "Ta partie est gardée : tu la reprendras à ta dernière balise";
     if (essai && menu_.row({"omessai", "Refaire le didacticiel", garde, "achievements", kViolet})) {
         if (auto again = makeOutremondeEssai(g_)) {
             g_.app.popScene();

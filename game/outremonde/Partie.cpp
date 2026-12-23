@@ -577,7 +577,14 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
     if (!o || o->prix <= 0 || !o->pret) return false;
     if (o->usage == "poche" && etat.capacite + kPocheCases * possede(o->id) >= kSacMax) {
         // A pocket that could never be used is not sold: the shards stay in the purse.
-        dire(w, etat.capacite >= kSacMax ? "Le sac a déjà toutes ses cases." : "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac.");
+        dire(w, etat.capacite >= kSacMax          ? "Le sac a déjà toutes ses cases."
+                : etat.sac.compte(o->id) > 0     ? "Tu portes déjà les poches qu'il te faut : utilise-les depuis le sac."
+                                                 : "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.");
+        return false;
+    }
+    if (base && !base->vendable(o->id)) {
+        // Nor a second bed: one only stands on the plot.
+        dire(w, "Tu as déjà un lit : un seul se pose sur ton terrain.");
         return false;
     }
     if (o->usage == "carte") {

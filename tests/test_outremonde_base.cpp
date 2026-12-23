@@ -1486,3 +1486,91 @@ TEST_CASE("outremonde base: the screen of the sale opened from the Brocante — 
         }
     pret(false);
 }
+
+// What the second reading asked for (2.198): a later version's pieces survive this one, the preview and the order agree,
+// no second bed is sold.
+TEST_CASE("outremonde base: unknown pieces and keys of a later version are written back; no bed sold twice; the trial refuses what the order refuses") {
+    if (world().objects.empty()) return;
+    // A save of a later version: a piece and a key this one does not know, a chest it does.
+    const Json later = Json::parse(R"({"version":3,"niveau":0,"lie":[],"serre2":{"graines":[1,2,3]},
+        "meubles":[{"id":"cbois","x":0,"y":0,"cases":[{"id":"fiole","n":2}]},
+                   {"id":"aquarium","x":4,"y":0,"cases":[{"id":"poisson_dore","n":1}],"eau":7}]})");
+    const EtatBase e = EtatBase::fromJson(later);
+    CHECK(e.meubles.size() == 1u);
+    CHECK(e.inconnus.size() == 1u);
+    const Json back = e.toJson();
+    CHECK(jfield(back, "serre2") == jfield(later, "serre2"));
+    CHECK(jfield(back, "meubles").size() == 2u);
+    if (jfield(back, "meubles").size() == 2) CHECK(jfield(back, "meubles")[1] == jfield(later, "meubles")[1]);
+    CHECK(EtatBase::fromJson(back) == e);  // read again: the same
+    // Through a visit (the plot laid out, saved): still there.
+    {
+        Visite v(later);
+        CHECK(v.b->etat.inconnus.size() == 1u);
+        v.sur();
+        v.order(outremonde::poser(v.slot("pot"), 6, 0));
+        CHECK(v.piece("pot") != nullptr);
+        const Json saved = v.b->etat.toJson();
+        CHECK(jfield(saved, "meubles").size() == 3u);
+        CHECK(jfield(saved, "meubles")[2] == jfield(later, "meubles")[1]);
+        CHECK(jfield(saved, "serre2") == jfield(later, "serre2"));
+    }
+    // Hostile: too many unknown pieces, a huge one, a huge key — bounded.
+    {
+        Json many = Json::object();
+        many["meubles"] = Json::array();
+        for (int i = 0; i < 500; ++i) many["meubles"].push_back(Json{{"id", "x" + std::to_string(i)}, {"x", 0}, {"y", 0}});
+        many["meubles"].push_back(Json{{"id", "gros"}, {"blob", std::string(100000, 'a')}});
+        many["enorme"] = std::string(100000, 'b');
+        for (int i = 0; i < 100; ++i) many["k" + std::to_string(i)] = i;
+        const EtatBase h = EtatBase::fromJson(many);
+        CHECK(h.inconnus.size() == EtatBase::kInconnusMax);
+        CHECK(h.autres.size() <= 16u);
+        CHECK(!h.autres.contains("enorme"));
+        CHECK(h.toJson().dump().size() < 64u * 1024u);
+    }
+    // The trial says what the order will do: a chest aimed above a lamp, a second bed — no place.
+    {
+        Visite v;
+        v.sur();
+        v.order(outremonde::poser(v.slot("lampe"), 1, 0));
+        v.order(outremonde::poser(v.slot("lit"), 3, 0));
+        CHECK(v.piece("lampe") && v.piece("lit"));
+        const int chest = v.slot("cbois"), bed = v.slot("lit"), pot = v.slot("pot");
+        CHECK(v.b->essai(chest, 1, 3) < 0);  // it would rest on the lamp: refused
+        CHECK(v.b->essai(chest, 6, 3) == 0);
+        CHECK(v.b->essai(bed, 6, 3) < 0);    // a second bed
+        CHECK(v.b->essai(pot, 3, 3) == 1);   // decor on the bed: it rests on it
+        // The shops: a bed put down, in the bag or in a chest is a bed she has.
+        CHECK(!v.b->vendable("lit"));
+        CHECK(v.b->vendable("cbois"));
+        CHECK(v.p->etat.sac.retirer("lit", v.p->etat.sac.compte("lit")));
+        CHECK(!v.b->vendable("lit"));  // the one on the plot
+        v.order(outremonde::ranger(3, 0));
+        CHECK(!v.b->vendable("lit"));  // in the bag
+        CHECK(v.p->etat.sac.retirer("lit", 1));
+        CHECK(v.b->vendable("lit"));
+    }
+    // At the Brocante: the second bed is refused with its notice, the shards stay.
+    {
+        Visite v;
+        const Catalogue& cat = v.p->catalogue();
+        const int shop = cat.rangBoutique("brocante");
+        const outremonde::Boutique& br = cat.boutiques()[static_cast<size_t>(shop)];
+        const int lit = static_cast<int>(std::find(br.articles.begin(), br.articles.end(), "lit") - br.articles.begin());
+        const LevelObject* stall = world().findObject("brocante");
+        CHECK(stall != nullptr);
+        if (stall && lit < static_cast<int>(br.articles.size())) {
+            v.w->startAt({stall->rect.center().x, stall->rect.bottom()});
+            v.step(30);
+            v.p->etat.bourse = 1000;
+            v.order(Commande::acheter(shop, lit));
+            CHECK(v.p->etat.sac.compte("lit") == 1);
+            const int purse = v.p->etat.bourse;
+            v.order(Commande::acheter(shop, lit));
+            CHECK(v.p->etat.sac.compte("lit") == 1);
+            CHECK(v.p->etat.bourse == purse);
+            CHECK(v.p->avis() == "Tu as déjà un lit : un seul se pose sur ton terrain.");
+        }
+    }
+}

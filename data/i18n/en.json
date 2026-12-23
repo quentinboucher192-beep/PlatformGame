@@ -24175,6 +24175,9 @@
     "{0} de la base": "{0} of the base",
     "{0} objets vendus pour {1} éclats.": "{0} objects sold for {1} shards.",
     "{0} × {1} cases": "{0} × {1} cells",
-    "À ta base, dans ton lit, avec tout ce qui a été trouvé": "At your base, in your bed, with everything you found"
+    "À ta base, dans ton lit, avec tout ce qui a été trouvé": "At your base, in your bed, with everything you found",
+    "Ta partie est gardée : tu la reprendras à ta base, dans ton lit": "Your game is kept: you will resume it at your base, in your bed",
+    "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.": "You already have the pockets you need, in a chest of your base.",
+    "Tu as déjà un lit : un seul se pose sur ton terrain.": "You already have a bed: only one goes on your plot."
   }
 }
