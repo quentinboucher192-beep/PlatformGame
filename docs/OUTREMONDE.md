@@ -788,8 +788,10 @@ que cinq modèles de salle ordinaire. Les salles déjà livrées restent telles 
 
 **Le vif et les armures** (concept validé par le joueur le 22 décembre 2026, décisions de la première livraison) : [OUTREMONDE_VIF.md](OUTREMONDE_VIF.md)
 
-**Trois conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
-[OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs débloqués un par un et changeables depuis la pause ;
+**Les pouvoirs à choisir** (construits, 2.194.0) : [OUTREMONDE_POUVOIRS.md](OUTREMONDE_POUVOIRS.md) — les pouvoirs trouvés un par un
+et changeables depuis la pause, onglet « Pouvoirs ».
+
+**Deux conceptions pas encore construites** (demandes du joueur, chacune confiée à une session de travail) :
 [OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md) — le bestiaire à ombres (créatures et gardiens rencontrés ou non) ;
 [OUTREMONDE_ANTICHAMBRE.md](OUTREMONDE_ANTICHAMBRE.md) — l'Antichambre, didacticiel d'entrée, et son mini film.
 
