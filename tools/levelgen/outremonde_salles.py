@@ -958,3 +958,153 @@ def salle_piege_pont(K, R):
     depart = (E.p0 + 0.4, E.D) if E.miroir else (E.p1 - 0.4, E.D)
     sur = (E.p0 + 1.2, E.p0 + 2.9) if E.miroir else (E.p1 - 2.9, E.p1 - 1.2)
     K.preuve(R, "la dalle cède sous la meute, puis le caveau", depart, E.eclats[0], mode="NO_DEATH", remplace=salle_piege_sur(K, troupe, *sur))
+
+
+# ------------------------------------------------------------------------------------------ L'arène qui se transforme
+# Une salle close posée au sol, hors des passages : on y entre si l'on veut, la grille tombe, et les vagues se suivent.
+# La `combat_zone` ne dit pas qu'une vague est tombée : un circuit compte ses créatures et envoie « open » à ce qui change
+# (dalle friable, gravité, marée) ; pour le magma, qui n'entend pas « open », un bloc fissuré sert de relais (il émet « break »).
+
+def arene_changeante_salle(K, R, large, haut, fosse=None):
+    """Les murs : `large` tuiles dedans (les quatre du fond sont l'alcôve des éclats et sa porte), `haut` de plafond. Avec
+    `fosse` (de a à b tuiles depuis l'entrée), l'arène est surélevée de quatre tuiles et creuse à cet endroit ; une marche
+    mène à sa grille. Rend un sac de repères ; E.u(a, b) : de a à b tuiles depuis l'entrée."""
+    import types
+    L, F, socle = K.L, R.F, 4 if fosse else 0
+    w = large + 2 + (2 if socle else 0)
+    xs = [x for x in range(R.X0 + 1, R.x1 - w) if R.free(x, F - socle - haut - 4, x + w, F)]
+    if not xs:
+        raise K.Impossible("pas de place pour l'arène")
+    xp = random.choice(xs)
+    K.fiche(R, recompense="eclats", ferme=True)
+    R.take(xp, F - socle - haut - 4, xp + w, F)
+    K.calme(R, xp, F - socle - haut - 4, xp + w, F)
+    s = random.choice((1, -1))  # 1 : l'entrée à gauche
+    x0 = xp + 2 if socle and s > 0 else xp
+    x1, A = x0 + large + 2, F - socle
+    top = A - haut
+    xe, xf = (x0, x1 - 1) if s > 0 else (x1 - 1, x0)
+    xa = xf - 4 * s
+    ar = (xe + 1, xa) if s > 0 else (xa + 1, xe)
+    E = types.SimpleNamespace(x0=x0, x1=x1, A=A, top=top, s=s, ar=ar,
+                              u=lambda a, b=None: (ar[0] + a if s > 0 else ar[1] - a) if b is None else ((ar[0] + a, ar[0] + b) if s > 0 else (ar[1] - b, ar[1] - a)))
+    L.solid(x0, top - 1, x1, top, K.ROCK)
+    E.murs = [L.solid(xe, top, xe + 1, A - 4, K.ROCK), L.solid(xa, top, xa + 1, A - 4, K.ROCK)]
+    L.solid(xf, top, xf + 1, A, K.ROCK)
+    E.grille, E.porte = L.door(xe, A - 4, 4, open_=True), L.door(xa, A - 4, 4)
+    if socle:
+        for a, b in (sorted((xe if s > 0 else xe + 1, E.u(fosse[0]))), sorted((E.u(fosse[1]), xf + 1 if s > 0 else xf))):
+            L.solid(a, A, b, F, K.ROCK)
+        L.oneway(*((xp, xp + 2) if s > 0 else (x1, x1 + 2)), F - 2, K.BRANCH)
+    alc = (xa + 1, xf) if s > 0 else (xf + 1, xa)
+    n = len(L.data["objects"])
+    L.shards_line(alc[0] + 0.7, A - 2.6, alc[1] - 0.7, A - 2.6, 3)
+    L.shards_line(alc[0] + 0.7, A - 1.0, alc[1] - 0.7, A - 1.0, 3)
+    E.eclats = [o["id"] for o in L.data["objects"][n:]]
+    L.light(sum(alc) / 2, A - 2, "#ffd98a", 50, 0.1)
+    L.light(xe + 0.5, A - 5.5, "#ff8fb1", 50, 0.15)
+    return E
+
+
+def arene_changeante_troupe(K, R, E, places, dormant):
+    """Une vague : [(u, hauteur au-dessus du sol)] ; au sol si la hauteur est 0 (ou une corniche), volante sinon."""
+    return [K.L.enemy(K.enemy_kind(R.id, flying=bool(h) and not isinstance(h, tuple)), E.u(u) + 0.5, E.A - (h[0] if isinstance(h, tuple) else h),
+                      patrol_tiles=2, dormant=dormant) for u, h in places]
+
+
+def arene_changeante_combat(K, R, E, vagues, changements, apres=()):
+    """L'arène : les vagues, un circuit par vague qui a une suite (il envoie « open » à `changements[k]`), la fin gardée,
+    les preuves. `apres` : ce qui a changé une fois la victoire acquise, pour la preuve de la sortie."""
+    L = K.L
+    zone = L.combat(min(E.u(2), E.u(len(range(*E.ar)))), E.top, max(E.u(2), E.u(len(range(*E.ar)))), R.F,
+                    doors="%s,%s" % (E.grille, E.porte), waves=";".join(",".join(v) for v in vagues), lock=False)
+    circuits = []
+    for k, cibles in enumerate(changements):
+        c = L.circuit(E.x0 + 5 + 7 * k, E.top - 4, cibles, need=len(vagues[k]))
+        circuits.append(c)
+        for e in vagues[k]:
+            L.event(e, "killed", [{"type": "open", "target": c, "params": {"by": e}}])
+    K.reussie(R, zone, "cleared", retirer=[zone, E.grille, E.porte, *circuits])
+    P = list(K.passages(R))
+    for p in P:
+        K.preuve(R, "l'arène depuis %s : les vagues, puis l'alcôve" % p, p, E.eclats[0], mode="NO_DEATH")
+    K.preuve(R, "l'arène vaincue, ressortir", E.eclats[0], P[0],
+             remplace=[(zone, {"type": "decor"}), (E.grille, {"props": {"open": True}}), (E.porte, {"props": {"open": True}}), *apres])
+    K.sans(R, [zone], E.eclats)
+    return zone
+
+
+@type_de_salle(depuis=(1, 1, 1, 1), tension=3, combat=True)
+def arene_changeante(K, R, v):
+    """Deux ou trois vagues dans une salle close dont le sol change après chacune."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    (arene_changeante_sol, arene_changeante_gravite, arene_changeante_magma, arene_changeante_eau)[v - 1](K, R)
+    K.tiers(R, top_limit=R.F - 18)
+
+
+def arene_changeante_sol(K, R):
+    """1. Le sol s'ouvre : la première vague tombée, la dalle du centre cède ; il reste deux bords et une fosse entre eux."""
+    L = K.L
+    E = arene_changeante_salle(K, R, 26, 8, fosse=(7, 15))
+    a, b = sorted((E.u(7), E.u(15)))
+    dalles = [L.obj("crumble_platform", [x * T, E.A * T, 4 * T, T], "gameplay", {"delay": 0.6, "respawn": 0.0, "onEvent": True}) for x in (a, a + 4)]
+    v1 = arene_changeante_troupe(K, R, E, [(5, 0), (11, 0), (17, 0)], False)
+    v2 = arene_changeante_troupe(K, R, E, [(4, 0), (18, 0), (11, 5)], True)
+    arene_changeante_combat(K, R, E, [v1, v2], [dalles], apres=[(d, {"type": "decor"}) for d in dalles])
+
+
+def arene_changeante_gravite(K, R):
+    """2. La gravité bascule : la première vague se bat au sol ; la seconde vole, et Nova la reçoit depuis le plafond."""
+    L = K.L
+    E = arene_changeante_salle(K, R, 26, 7)
+    gravite = L.obj("gravity_zone", [E.ar[0] * T, E.top * T, (E.ar[1] - E.ar[0]) * T, (E.A - E.top) * T], "gameplay", {"active": False})
+    v1 = arene_changeante_troupe(K, R, E, [(6, 0), (12, 0), (18, 0)], False)
+    v2 = arene_changeante_troupe(K, R, E, [(5, 3), (12, 4), (18, 3)], True)
+    zone = arene_changeante_combat(K, R, E, [v1, v2], [[gravite]])
+    L.event(zone, "cleared", [{"type": "close", "target": gravite}])
+
+
+def arene_changeante_magma(K, R):
+    """3. Le magma gagne : trois vagues. Après chacune un bloc du plafond se fend et un tiers du sol brûle : le fond, puis
+    l'entrée ; il reste le milieu, et une branche au-dessus de chaque coulée."""
+    L = K.L
+    E = arene_changeante_salle(K, R, 28, 9)
+    magmas, blocs = [], []
+    for a, b in ((16, 24), (0, 8)):
+        x0, x1 = E.u(a, b)
+        m = L.obj("damage_zone", [x0 * T, (E.A - 1) * T, (x1 - x0) * T, T], "gameplay",
+                  {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 0.8, "fall": 0.8, "bounce": True})
+        bloc = L.cracked_wall(x0 + 3, E.top, E.top + 1, 2)
+        L.event(bloc, "break", [{"type": "warn", "target": m, "params": {"seconds": 1.2}}])
+        L.event(bloc, "break", [{"type": "enable", "target": m}], delay=1.2)
+        L.oneway(x0 + 2, x1 - 2, E.A - 3, K.BRANCH)
+        magmas.append(m)
+        blocs.append(bloc)
+    v1 = arene_changeante_troupe(K, R, E, [(5, 0), (12, 0), (20, 0)], False)
+    v2 = arene_changeante_troupe(K, R, E, [(11, 0), (6, 5), (16, 6)], True)
+    v3 = arene_changeante_troupe(K, R, E, [(13, 0), (9, 6), (18, 5)], True)
+    zone = arene_changeante_combat(K, R, E, [v1, v2, v3], [[blocs[0]], [blocs[1]]])
+    L.event(zone, "cleared", [{"type": "disable", "target": ",".join(magmas)}])
+
+
+def arene_changeante_eau(K, R):
+    """4. L'eau monte : la première vague se bat à pied. Quand elle tombe, l'eau emplit la salle : c'est à la nage qu'on
+    atteint les tireurs, jusque-là hors de portée sur leurs corniches."""
+    L = K.L
+    E = arene_changeante_salle(K, R, 26, 12)
+    # Sans prise au-dedans (les corniches ne se gagnent qu'à la nage) ; le mur d'entrée garde la sienne dehors, pour qui
+    # passe par-dessus la salle : il est doublé d'une paroi lisse.
+    K.objet(E.murs[1])["props"]["grip"] = False
+    K.objet(L.solid(E.u(0), E.top, E.u(0) + 1, E.A - 4, K.ROCK))["props"]["grip"] = False
+    eau = L.liquid(E.ar[0], E.ar[1], E.A, E.A + 1, "water")  # dans l'épaisseur du sol : on ne la voit qu'une fois montée
+    maree = L.obj("tide", [E.ar[0] * T, (E.A - 1) * T, (E.ar[1] - E.ar[0]) * T, T], "gameplay", {"liquid": eau, "rise": 8 * T, "speed": 40})
+    corniches = [5, 16]
+    for u in corniches:
+        x0, x1 = E.u(u, u + 3)
+        L.solid(x0, E.A - 8, x1, E.A - 7, K.ROCK)
+    v1 = arene_changeante_troupe(K, R, E, [(6, 0), (12, 0), (19, 0)], False)
+    v2 = [L.enemy("akene", sum(E.u(u, u + 3)) / 2, E.A - 8, patrol_tiles=1, dormant=True) for u in corniches]
+    zone = arene_changeante_combat(K, R, E, [v1, v2], [[maree]])
+    L.event(zone, "cleared", [{"type": "close", "target": maree}])
+
