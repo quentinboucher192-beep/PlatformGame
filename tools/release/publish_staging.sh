@@ -32,6 +32,9 @@ grep -q "VERSION ${VER}\$" CMakeLists.txt || { echo "CMakeLists.txt n'est pas à
 [ -z "$(git status --porcelain -- server data tools/i18n)" ] || { echo "Dépôt pas propre"; exit 1; }
 MIG="server/migrations/${NUM}_release_${VER//./_}.sql"
 [ ! -e "$MIG" ] || { echo "$MIG existe déjà"; exit 1; }
+# Ce que « wrangler deploy » lance à la fin (étape 4) se joue ici d'abord : un texte du site sans anglais ou un objet
+# du monde que le wiki ne connaît pas arrêtait la publication APRÈS les envois et la migration.
+(cd server && node scripts/site-i18n.mjs > /dev/null && npx tsc --noEmit) || { echo "Le site ne se génère pas : rien n'a été envoyé"; exit 1; }
 
 say "1. Installateur de la CI (run ${RUN})"
 EXE="$WORK/CosmicPlatformer-Setup-${VER}.exe"

@@ -21,6 +21,7 @@
 #include "game/gameplay/Entity.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
+#include "game/outremonde/Base.h"
 #include "game/outremonde/Commande.h"
 #include "ui/screens/OutremondeHud.h"
 #include "game/outremonde/Objets.h"
@@ -1108,8 +1109,15 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
     for (const outremonde::Boutique& b : cat.boutiques())
         for (const std::string& a : b.articles)
             if (const Objet* o = cat.objet(a); o && o->pret) sold.insert(a);
+    // (étape 4: what the workbench makes of materials that are themselves to be had)
+    std::set<std::string> made;
+    for (const outremonde::Recette& r : outremonde::recettes()) {
+        bool open = true;
+        for (const auto& [id, n] : r.besoins) open = open && cat.objet(id) && cat.objet(id)->pret && (found.contains(id) || sold.contains(id));
+        if (open && sold.contains("etabli")) made.insert(r.produit);
+    }
     for (const Objet& o : cat.objets()) {
-        const bool source = found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep" || o.id == "statue" || o.id == "plan";  // (étape 4: a guardian beaten gives them)
+        const bool source = made.contains(o.id) || found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep" || o.id == "statue" || o.id == "plan";  // (étape 4: a guardian beaten gives them)
         if (o.pret && !source) std::printf("  %s marche mais ne se trouve nulle part\n", o.id.c_str());
         CHECK((!o.pret || source));
     }
@@ -1139,16 +1147,29 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
     v.step(30);
     CHECK(!collected.contains(chest->id));
     CHECK(p.etat.sac.videEntier());
+    v.step(360);
+    CHECK(!v.w->player().invulnerable());  // a chest that stays shut shelters no one
     // The key lying in another room, then the chest.
     v.w->startAt(feet(*key));
     v.step(40);
     CHECK(collected.contains(key->id));
     CHECK(p.etat.sac.compte("clebronze") == 1);
     v.settle(feet(*chest));
+    v.step(360);
+    CHECK(!v.w->player().invulnerable());
     v.step(1, Visite::press(Action::Interact));
+    // Opening it shelters her: nothing hurts her at that step, nor for kCoffreAbri seconds of the world after it.
+    CHECK(v.w->player().invulnerable());
+    const int hearts = v.w->player().health;
+    CHECK(!v.w->player().hurt(*v.w, DamageInfo{}));
+    CHECK(v.w->player().health == hearts);
     v.step(30);
     CHECK(collected.contains(chest->id));
     CHECK(p.etat.sac.compte("clebronze") == 0);
+    v.step(static_cast<int>(outremonde::kCoffreAbri * 120.0f) - 60);
+    CHECK(v.w->player().invulnerable());
+    v.step(120);
+    CHECK(!v.w->player().invulnerable());
     // What it held is told.
     const std::vector<Pile> held = outremonde::butin(*chest);
     CHECK(!held.empty());

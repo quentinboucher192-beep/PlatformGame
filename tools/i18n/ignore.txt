@@ -748,3 +748,6 @@ sables
 arrive
 collier
 sifflet
+cristal
+graine
+soie

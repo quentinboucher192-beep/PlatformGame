@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <map>
 #include <memory>
@@ -23,7 +24,9 @@
 #include "engine/rendering/Renderer.h"
 #include "engine/rendering/Text.h"
 #include "game/GameServices.h"
+#include "editors/enemy_editor/EnemyEditAccess.h"
 #include "game/content/ContentDatabase.h"
+#include "game/enemies/EnemyPackage.h"
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/gameplay/GameWorld.h"
@@ -183,6 +186,21 @@ struct Visite {
         e.motion.x = at.x;
         e.motion.y = at.y;
         e.motion.xrel = 1.0f;
+        SDL_PushEvent(&e);
+        app.runFrames(3);
+    }
+    void clic(Vec2 at) {
+        souris(at);
+        SDL_Event e{};
+        e.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.button = SDL_BUTTON_LEFT;
+        e.button.down = true;
+        e.button.x = at.x;
+        e.button.y = at.y;
+        SDL_PushEvent(&e);
+        app.runFrames(2);
+        e.type = SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.down = false;
         SDL_PushEvent(&e);
         app.runFrames(3);
     }
@@ -361,6 +379,8 @@ struct Ecran : Scene {
         PauseMenu::Spec spec;
         spec.header.chip = "Outremonde";
         spec.tabs = onglets;
+        spec.pagesTab = static_cast<int>(std::find(onglets.begin(), onglets.end(), std::string(kOutremondeBestiaireTab)) - onglets.begin());
+        spec.pagesHint = "Régions";  // as PauseScene declares them
         menu.setTab(static_cast<int>(std::find(onglets.begin(), onglets.end(), std::string(kOutremondeBestiaireTab)) - onglets.begin()));
         ui.pushId("pause");
         menu.begin(ui, g.app.input(), spec, t, dt, cstyle::Motion::from(g.settings.graphics.particleQuality, g.settings.graphics.screenShake));
@@ -884,6 +904,17 @@ TEST_CASE("outremonde bestiaire 6: at the keyboard, the pad and the mouse — th
         int rows = 0;
         while (v.ui().navigable("pause/best" + std::to_string(rows))) ++rows;
         CHECK(rows >= 3);
+        // Page suiv. is this tab's own (the next region); on any other tab it still changes the tab, as Q / E do here.
+        const int onglet = PauseMenu::drawnLast()->tab();
+        v.press(SDL_SCANCODE_PAGEDOWN, SDLK_PAGEDOWN);
+        CHECK(PauseMenu::drawnLast()->tab() == onglet);
+        CHECK(b.fiches[static_cast<size_t>(b.choisi)].region.id != b.fiches.front().region.id);
+        CHECK(b.col == 0);
+        v.press(SDL_SCANCODE_Q, SDLK_Q);
+        CHECK(PauseMenu::drawnLast()->tab() == onglet - 1);
+        v.press(SDL_SCANCODE_PAGEDOWN, SDLK_PAGEDOWN);
+        CHECK(PauseMenu::drawnLast()->tab() == onglet);
+        v.app.runFrames(2);
         // The six tabs of a real visit: each label whole in the smallest window, in both languages.
         v.taille(960, 540);
         for (const char* langue : {"en", "fr"}) {
@@ -1093,4 +1124,318 @@ TEST_CASE("outremonde bestiaire 7 bis: a hundred cards — the last row reached 
     v.app.runFrames(3);
     CHECK(!e->vue.grille.empty());
     CHECK(e->vue.depuis >= 0.0f);
+}
+
+// 8 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 8: the kinds — an elder form right after its species, the champions, wanderers and hidden bosses, the guardian last; two fields of display") {
+    const LevelData level = monde();
+    const EnemyDefinition* rad = content().enemy("radicelle");
+    const EnemyDefinition* aieule = content().enemy("aieule_racine");
+    const EnemyDefinition* glow = content().enemy("glowmite");
+    CHECK(rad != nullptr);
+    CHECK(aieule != nullptr);
+    CHECK(glow != nullptr);
+    if (!rad || !aieule || !glow) return;
+    // No creature delivered carries them yet: definitions of trial, as the second wave will write them.
+    auto essai = [](const EnemyDefinition& de, const char* id, const char* nom, const char* aineeDe, const char* genre, const char* region = "racines") {
+        EnemyDefinition d = de;
+        d.id = id;
+        d.name = nom;
+        d.elderOf = aineeDe;
+        d.bossKind = genre;
+        d.outremonde = region;
+        d.builtin = true;
+        return d;
+    };
+    const std::vector<EnemyDefinition> essais = {
+        essai(*rad, "radicelle_ainee", "Zélée aînée", "radicelle", ""),      // by its name, the last of the creatures
+        essai(*rad, "orpheline", "Aînée sans espèce", "inconnue", ""),       // its species is not there: its place by name
+        essai(*rad, "exilee", "Exilée", "radicelle", "", "conduits"),        // its species is of another region
+        essai(*aieule, "champ", "Zèbre champion", "", "champion"),
+        essai(*aieule, "rodeur", "Bison errant", "", "errant"),
+        essai(*aieule, "tapi", "Alpha caché", "", "cache"),
+        essai(*aieule, "drole", "Aaa de quel genre", "", "nimporte"),        // a word not known: a guardian
+    };
+    std::vector<const EnemyDefinition*> tous = content().enemies();
+    for (const EnemyDefinition& d : essais) tous.push_back(&d);
+    std::stable_sort(tous.begin(), tous.end(), [](const EnemyDefinition* a, const EnemyDefinition* b) { return std::pair(a->isBoss, a->name) < std::pair(b->isBoss, b->name); });
+    const std::vector<Fiche> l = outremonde::bestiaire(tous, level, Save{});
+    auto rang = [&](const std::string& id) {
+        for (size_t i = 0; i < l.size(); ++i)
+            if (l[i].def->id == id) return static_cast<int>(i);
+        return -1;
+    };
+    for (const EnemyDefinition& d : essais) CHECK(rang(d.id) >= 0);
+    // The elder form: right after its species, whatever its name; marked.
+    CHECK(rang("radicelle_ainee") == rang("radicelle") + 1);
+    CHECK(l[static_cast<size_t>(rang("radicelle_ainee"))].ainee);
+    CHECK(!l[static_cast<size_t>(rang("radicelle"))].ainee);
+    CHECK(l[static_cast<size_t>(rang("orpheline"))].ainee);
+    CHECK(l[static_cast<size_t>(rang("orpheline"))].region.id == "racines");
+    CHECK(l[static_cast<size_t>(rang("exilee"))].region.id == "conduits");  // filed in its own region, never after a creature of another
+    CHECK(rang("exilee") > rang("aieule_racine"));
+    // In a region: the creatures, the champions, the wanderers, the hidden bosses, the guardians — never back.
+    for (size_t i = 1; i < l.size(); ++i)
+        if (l[i - 1].region.id == l[i].region.id) CHECK(static_cast<int>(l[i - 1].genre) <= static_cast<int>(l[i].genre));
+    CHECK(l[static_cast<size_t>(rang("champ"))].genre == Fiche::Genre::Champion);
+    CHECK(l[static_cast<size_t>(rang("rodeur"))].genre == Fiche::Genre::Errant);
+    CHECK(l[static_cast<size_t>(rang("tapi"))].genre == Fiche::Genre::Cache);
+    CHECK(l[static_cast<size_t>(rang("drole"))].genre == Fiche::Genre::Gardien);
+    CHECK(l[static_cast<size_t>(rang("aieule_racine"))].genre == Fiche::Genre::Gardien);  // the field absent: a guardian
+    CHECK(l[static_cast<size_t>(rang("radicelle"))].genre == Fiche::Genre::Creature);
+    CHECK(rang("champ") < rang("rodeur"));
+    CHECK(rang("rodeur") < rang("tapi"));
+    CHECK(rang("tapi") < rang("aieule_racine"));
+    // The region's colour stays its guardian's, not a champion's; a champion placed and taken is beaten like a guardian.
+    CHECK(outremonde::bestiaire(tous, level, Save{}).size() == outremonde::bestiaire(content(), level, Save{}).size() + essais.size());
+    // The two fields: written only when set (the definitions of before unchanged), read back, accepted by the rules of a
+    // package without making a creature of this world, dropped by a copy and by a new name.
+    CHECK(!rad->toJson().contains("bossKind"));
+    CHECK(!rad->toJson().contains("elderOf"));
+    const EnemyDefinition lue = EnemyDefinition::fromJson(essais[0].toJson());
+    CHECK(lue.elderOf == "radicelle");
+    CHECK(EnemyDefinition::fromJson(essais[3].toJson()).bossKind == "champion");
+    EnemyDefinition paquet = *glow;  // a creature of a player that carries them
+    paquet.bossKind = "champion";
+    paquet.elderOf = "radicelle";
+    EnemyCheck c;
+    checkEnemyDefinition(EnemyRefs::ofGame(content()), paquet.toJson().dump(2), c);
+    if (!c.ok()) std::printf("  bestiaire : un paquet qui porte bossKind / elderOf est refusé\n");
+    CHECK(c.ok());
+    std::vector<const EnemyDefinition*> avec = content().enemies();
+    paquet.id = "du_joueur";
+    paquet.builtin = false;
+    avec.push_back(&paquet);
+    CHECK(outremonde::bestiaire(avec, level, Save{}).size() == outremonde::bestiaire(content(), level, Save{}).size());  // not of this world
+    const EnemyDefinition copie = duplicateForEditing(content(), essais[3]);
+    CHECK(copie.bossKind.empty());
+    CHECK(copie.elderOf.empty());
+    CHECK(duplicateForEditing(content(), essais[0]).elderOf.empty());
+    const Json renomme = Json::parse(renamedDefinition(essais[0].toJson().dump(2), "autre", "Autre"));
+    CHECK(!renomme.contains("elderOf"));
+    CHECK(!Json::parse(renamedDefinition(essais[3].toJson().dump(2), "autre2", "Autre")).contains("bossKind"));
+}
+
+// 9 ------------------------------------------------------------------------------------------------
+TEST_CASE("outremonde bestiaire 9: from region to region with the pages, the pad and a chip; golden cases for the other bosses, an elder beside its species — measured") {
+    Visite v(960, 540, nullptr, "fr", false);
+    const std::vector<Fiche> vrai = outremonde::bestiaire(v.g->content, monde(), Save{});
+    CHECK(!vrai.empty());
+    if (vrai.empty()) return;
+    // The list of a second wave, on the game's own drawings (no creature delivered has these kinds yet): in the first
+    // region an elder met and one in shadow, then a champion met, a wanderer in shadow, a hidden boss beaten, the guardian.
+    std::vector<Fiche> liste;
+    const std::string premiere = vrai.front().region.id;
+    int champion = -1, errant = -1, cache = -1, ainee = -1, aineeOmbre = -1;
+    for (const Fiche& f : vrai) {
+        if (f.region.id != premiere || f.genre != Fiche::Genre::Gardien) {
+            Fiche c = f;
+            if (c.region.id == premiere) {
+                const int k = static_cast<int>(liste.size());
+                c.vue = k % 2 == 1;
+                if (k == 1) c.ainee = true, ainee = k;
+                if (k == 4) c.ainee = true, c.vue = false, aineeOmbre = k;
+            }
+            liste.push_back(c);
+            continue;
+        }
+        for (Fiche::Genre ge : {Fiche::Genre::Champion, Fiche::Genre::Errant, Fiche::Genre::Cache, Fiche::Genre::Gardien}) {
+            Fiche b = f;
+            b.genre = ge;
+            b.vue = ge != Fiche::Genre::Errant;
+            b.vaincu = ge == Fiche::Genre::Cache;
+            if (ge == Fiche::Genre::Champion) champion = static_cast<int>(liste.size());
+            if (ge == Fiche::Genre::Errant) errant = static_cast<int>(liste.size());
+            if (ge == Fiche::Genre::Cache) cache = static_cast<int>(liste.size());
+            liste.push_back(b);
+        }
+    }
+    CHECK(champion > 0);
+    CHECK(errant == champion + 1);
+    CHECK(cache == errant + 1);
+    CHECK(ainee == 1);
+    CHECK(aineeOmbre == 4);
+    std::vector<int> debuts;  // where each region starts
+    for (size_t i = 0; i < liste.size(); ++i)
+        if (i == 0 || liste[i - 1].region.id != liste[i].region.id) debuts.push_back(static_cast<int>(i));
+    CHECK(debuts.size() >= 3);
+    if (debuts.size() < 3 || champion < 0) return;
+    auto ecran = std::make_unique<Ecran>(*v.g);
+    Ecran* e = ecran.get();
+    e->onglets = {"\x1F" "onglet|Partie", "Carte", kOutremondeSacTab, "Pouvoirs", kOutremondeBestiaireTab, "Réglages"};
+    e->vue.fiches = liste;
+    v.app.pushScene(std::move(ecran));
+    v.app.runFrames(5);
+    const OutremondeBestiaireVue& b = e->vue;
+    auto rangeeAuFocus = [&] {
+        for (int r = 0; r < 80; ++r)
+            if (v.ui().focused("pause/best" + std::to_string(r))) return r;
+        return -1;
+    };
+    auto pastilles = [&](const char* quand) {
+        // One chip a region, on its line above the grid and the card; none touches another; its words inside it.
+        CHECK(b.pastilles.size() == debuts.size());
+        CHECK(!b.regions.empty());
+        CHECK(!contact(b.regions, b.grille));
+        CHECK(!contact(b.regions, b.fiche));
+        CHECK(b.regions.bottom() <= b.grille.y);
+        for (size_t i = 0; i < b.pastilles.size(); ++i) {
+            CHECK(dedans(b.pastilles[i], b.regions));
+            for (size_t k = i + 1; k < b.pastilles.size(); ++k) CHECK(!contact(b.pastilles[i], b.pastilles[k]));
+        }
+        int mots = 0;
+        for (const Dessin& d : v.image()) {
+            if (d.text.empty() || d.box.empty() || !contact(encre(d.box), b.regions)) continue;
+            bool dansUne = false;
+            for (const Rect& p : b.pastilles) dansUne = dansUne || dedans(encre(d.box), p);
+            if (!dansUne) std::printf("  bestiaire (%s) : « %s » sort de sa pastille de région\n", quand, d.text.c_str());
+            CHECK(dansUne);
+            ++mots;
+        }
+        return mots;
+    };
+    for (const char* langue : {"fr", "en"}) {
+        v.langue(langue);
+        e->vue = OutremondeBestiaireVue{};
+        e->vue.fiches = liste;
+        v.app.runFrames(3);
+        const std::string quand = std::string("genres, ") + langue;
+        CHECK(pastilles(quand.c_str()) > 0);  // four regions: something is written in them (their names, else their counts)
+        // Every card, one after the other: nothing leaves its zone, nothing over anything.
+        CHECK(parcourir(v, b, e->menu, e->onglets, quand.c_str()) == static_cast<int>(liste.size()));
+        // The bosses by kind on one line, or one count for all: never both, never two lines of chips.
+        const std::string lu = v.lu();
+        const bool parGenre = lu.find(i18n::tr("champion") + " ") != std::string::npos, unSeul = lu.find(i18n::tr("\x1F" "plusieurs|boss") + " ") != std::string::npos;
+        CHECK(parGenre != unSeul);
+        std::vector<PauseMenu::Chip> uneLigne = {{7, Color::white(), "0/0", "créatures"}};
+        CHECK(e->menu.chipLines(uneLigne) == 1);
+    }
+    v.langue("fr");
+    e->vue = OutremondeBestiaireVue{};
+    e->vue.fiches = liste;
+    v.app.runFrames(3);
+    // The other bosses: cases like the creatures', side by side in a row of their own; the guardian alone has the band.
+    auto aller = [&](int i) {
+        for (int r = 0; r < 80 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
+            for (int k = 0; k < 140 && !v.ui().focused("pause/best" + std::to_string(r)); ++k) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
+            v.debutDeRangee(b);
+            for (int c = 0; c < 12 && b.choisi != i; ++c) {
+                const int avant = b.choisi;
+                v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT, 2);
+                if (b.choisi == avant) break;
+            }
+            if (b.choisi == i) return true;
+        }
+        return false;
+    };
+    // On request only (COSMIC_BESTIAIRE_SHOTS=<folder>): what the three new things look like, with these cards of trial.
+    auto capture = [&](const char* nom) {
+        const char* ou = std::getenv("COSMIC_BESTIAIRE_SHOTS");
+        if (!ou) return;
+        v.app.requestScreenshot(std::string(ou) + "/" + nom + ".png");
+        v.app.runFrames(2);
+    };
+    CHECK(aller(champion));
+    capture("champion");
+    const int rangChampion = rangeeAuFocus();
+    CHECK(b.col == 0);  // the first boss starts a row
+    CHECK(v.lu().find("Champion") != std::string::npos);
+    CHECK(v.lu().find("Pas encore vaincu.") != std::string::npos);
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT, 2);
+    CHECK(b.choisi == errant);
+    CHECK(rangeeAuFocus() == rangChampion);  // side by side
+    {
+        const std::string lu = v.lu();  // in shadow: its kind, nothing else
+        CHECK(lu.find("Errant") != std::string::npos);
+        CHECK(lu.find("Pas encore rencontré.") != std::string::npos);
+        CHECK(lu.find("Points de vie") == std::string::npos);
+    }
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT, 2);
+    CHECK(b.choisi == cache);
+    CHECK(rangeeAuFocus() == rangChampion);
+    CHECK(v.lu().find("Boss caché") != std::string::npos);
+    CHECK(v.lu().find("Vaincu") != std::string::npos);
+    v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
+    CHECK(rangeeAuFocus() == rangChampion + 1);  // the guardian: a row of its own, the band
+    CHECK(b.fiches[static_cast<size_t>(b.choisi)].genre == Fiche::Genre::Gardien);
+    Rect bande, casesBoss;
+    CHECK(v.ui().navigableRect("pause/best" + std::to_string(rangChampion + 1), bande));
+    CHECK(v.ui().navigableRect("pause/best" + std::to_string(rangChampion), casesBoss));
+    // An elder form: its badge on its case (a shadow's too), « Forme aînée » on its card.
+    CHECK(aller(ainee));
+    capture("ainee");
+    CHECK(v.lu().find("Forme aînée") != std::string::npos);
+    CHECK(v.lu().find("Aînée ") != std::string::npos);
+    CHECK(aller(aineeOmbre));
+    {
+        const std::string lu = v.lu();
+        CHECK(lu.find("Forme aînée") != std::string::npos);
+        CHECK(lu.find("Pas encore rencontrée.") != std::string::npos);
+    }
+    // From region to region. Page suiv.: the next region's first case, its title in view; the tab does not change.
+    const int onglet = e->menu.tab();
+    CHECK(aller(0));
+    v.press(SDL_SCANCODE_PAGEDOWN, SDLK_PAGEDOWN);
+    capture("saut");
+    CHECK(b.choisi == debuts[1]);
+    CHECK(b.col == 0);
+    CHECK(e->menu.tab() == onglet);
+    Rect r;
+    CHECK(rangeeAuFocus() >= 0);
+    CHECK(v.ui().navigableRect("pause/best" + std::to_string(rangeeAuFocus()), r));
+    CHECK(dedans(r, b.grille, 1.0f));
+    CHECK(std::abs(r.y - b.grille.y) < 2.0f);  // at the top of the grid
+    v.press(SDL_SCANCODE_PAGEDOWN, SDLK_PAGEDOWN);
+    CHECK(b.choisi == debuts[2]);
+    v.press(SDL_SCANCODE_PAGEUP, SDLK_PAGEUP);
+    CHECK(b.choisi == debuts[1]);
+    v.press(SDL_SCANCODE_PAGEUP, SDLK_PAGEUP);
+    v.press(SDL_SCANCODE_PAGEUP, SDLK_PAGEUP);  // before the first: nothing
+    CHECK(b.choisi == debuts[0]);
+    for (size_t i = 0; i < debuts.size() + 2; ++i) v.press(SDL_SCANCODE_PAGEDOWN, SDLK_PAGEDOWN);  // after the last: nothing
+    CHECK(b.choisi == debuts.back());
+    CHECK(e->menu.tab() == onglet);
+    // The pad's triggers (the keys of « image précédente / suivante »): one region a press.
+    auto gachette = [&](Action a) {
+        v.app.input().simulateHeld(a, true);
+        v.app.runFrames(3);
+        v.app.input().simulateHeld(a, false);
+        v.app.runFrames(3);
+    };
+    gachette(Action::ReplayFramePrev);
+    CHECK(b.choisi == debuts[debuts.size() - 2]);
+    gachette(Action::ReplayFrameNext);
+    CHECK(b.choisi == debuts.back());
+    // The mouse: a click on a region's chip.
+    CHECK(b.pastilles.size() == debuts.size());
+    if (b.pastilles.size() == debuts.size()) {
+        v.clic(b.pastilles[0].center());
+        CHECK(b.choisi == debuts[0]);
+        v.clic(b.pastilles[2].center());
+        CHECK(b.choisi == debuts[2]);
+        CHECK(rangeeAuFocus() >= 0);
+        // … then the keys go on from there.
+        v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+        CHECK(b.choisi == debuts[2] + 1);
+    }
+    // Said in the hints, when the others leave the room (a wide window): its words touch no other.
+    v.taille(1920, 1080);
+    v.app.runFrames(3);
+    for (const char* langue : {"fr", "en"}) {
+        v.langue(langue);
+        v.app.runFrames(2);
+        const std::vector<Dessin> image = v.image();
+        const Dessin* dit = nullptr;
+        for (const Dessin& d : image)
+            if (d.text == i18n::tr("Régions")) dit = &d;
+        CHECK(dit != nullptr);
+        if (!dit) continue;
+        for (const Dessin& d : image)
+            if (&d != dit && !d.text.empty() && std::abs(d.box.center().y - dit->box.center().y) < dit->box.h) CHECK(!contact(encre(d.box), encre(dit->box)));
+        CHECK(dit->box.right() <= v.ui().screenW());
+    }
+    // The measure asked for the day there are 285 sheets: what a walk through the whole bestiary leaves loaded (nothing
+    // is given back yet; printed, not judged).
+    std::printf("  bestiaire : %zu textures et %zu animations chargées après le parcours de %zu fiches\n", v.app.resources().textureCount(),
+                v.app.resources().animationCount(), liste.size());
 }

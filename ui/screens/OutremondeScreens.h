@@ -58,6 +58,8 @@ struct OutremondeBestiaireVue {
     bool arrive = true;                     // the keys have not reached the grid yet: they land on the row of the creature described
     Rect grille, fiche;                     // where the grid and the card were drawn last (tests; empty: not drawn)
     std::vector<Rect> cases;                // … and the cases and bands in view, whole (tests)
+    Rect regions;                           // … the line of the regions' chips (empty: none) and each chip
+    std::vector<Rect> pastilles;
 };
 inline constexpr const char* kOutremondeBestiaireTab = "Bestiaire";
 inline constexpr const char* kBestiaireSheet = "ui/outremonde_bestiaire.png";  // tools/assetgen/outremonde_objets.py: row 0, the trophy

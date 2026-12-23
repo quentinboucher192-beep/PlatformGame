@@ -60,6 +60,12 @@ struct Layout {
     int count(const std::string& kind) const;
 };
 
+/// Grand monde, step 2: where this file's corner sits in the world (`metadata.outremonde.origine`, world pixels; none:
+/// 0, 0). The world's frame is the frame of the file delivered in 2.191: what a save keeps as a place in pixels (the
+/// bags left on the ground, the portable balise, the map seen) is kept in it, and stays right when the file grows to
+/// the left or upward. A value that is no place (not two whole finite numbers within the world) reads as 0, 0.
+Vec2 origineOf(const LevelData& level);
+
 /// What the player found, kept between visits.
 struct Save {
     std::set<std::string> visited;    // rooms entered
@@ -73,6 +79,12 @@ struct Save {
     std::string balise;               // the last checkpoint touched ("": the level's start)
     int mapCols = 0, mapRows = 0;     // the pause map's cells seen (ExploredMap), row by row
     std::vector<uint8_t> map;
+    /// The world pixel of the map's first cell (key « map.origine », absent: 0, 0 — every save before the grand monde).
+    int mapX = 0, mapY = 0;
+    /// The frame the places of `objets` are in (bags, portable balise): the world's as read (0, 0); `poser` moves them
+    /// into a file's, where the game plays, and `toJson` writes them back in the world's.
+    Vec2 repere{};
+    void poser(Vec2 origine);
     CompanionsSave companions;        // étape 5 (key « companions »): the treats each companion ate, its role's level
     FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
     Vif vif;                          // the vif, the armours and their plates (key « vif »)
@@ -100,11 +112,20 @@ struct Fiche {
     Region region;
     bool vue = false, vaincu = false;  // vaincu: a guardian beaten
     bool ouverte = true;               // its region is in the world as built: false, a shadow that cannot be lifted yet
+    /// What it is, for the screen alone (EnemyDefinition::bossKind, elderOf): a guardian has the wide band, the other
+    /// bosses a golden case; an elder form is filed right after its species.
+    enum class Genre { Creature, Champion, Errant, Cache, Gardien };
+    Genre genre = Genre::Creature;
+    bool ainee = false;
 };
 /// Every creature of L'Outremonde: the regions of `construit` first (the world as built: a beaten guardian is still in
 /// it), then the regions whose creatures are in the game before their rooms (`ouverte` false: shadows, their region
-/// named), in the order of the world; region by region, the guardians last. A level with no region of this world: none. The definitions are the game's own (builtin), loaded once: the pointers stay good.
+/// named), in the order of the world; region by region: the creatures by name (an elder
+/// form right after its species), then the champions, the wanderers, the hidden bosses, the guardians last. A level
+/// with no region of this world: none. The definitions are the game's own (builtin), loaded once: the pointers stay good.
 std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s);
+/// The same from a list of definitions (ContentDatabase::enemies(): by name; the tests give theirs).
+std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, const LevelData& construit, const Save& s);
 
 /// Objects that never come back once taken (shards, crystal hearts, power tablets, relics); enemies and orbs do.
 bool keptOnceTaken(const LevelObject& o);
