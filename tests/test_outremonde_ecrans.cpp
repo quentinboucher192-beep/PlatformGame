@@ -812,3 +812,80 @@ TEST_CASE("outremonde écrans: a chest opened — it shakes, bursts, what it hel
     v.app.runFrames(3);
     CHECK(v.app.topScene() == v.game);
 }
+
+TEST_CASE("outremonde écrans: a real press at a real chest — its key opens the screen and fills the bag; no key, or a bag too full, opens nothing") {
+    Visite v;
+    CHECK(v.game && v.game->world() && v.game->outremondePartie());
+    if (!v.game || !v.game->world() || !v.game->outremondePartie()) return;
+    GameWorld& w = *v.game->world();
+    outremonde::Partie& p = *v.game->outremondePartie();
+    const outremonde::Catalogue& cat = p.catalogue();
+    // An iron chest holding three kinds of objects at least (a bag of full piles has no room for them), a wooden one.
+    const LevelObject *iron = nullptr, *wood = nullptr;
+    for (const LevelObject& o : w.level().objects) {
+        if (o.type != outremonde::kCoffre) continue;
+        const std::vector<outremonde::Pile> loot = outremonde::butin(o);
+        const auto kinds = std::count_if(loot.begin(), loot.end(), [](const outremonde::Pile& l) { return l.id != "eclat"; });
+        if (!iron && o.propStr("sorte") == "fer" && kinds >= 3) iron = &o;
+        if (!wood && o.propStr("sorte") == "bois" && kinds >= 1) wood = &o;
+    }
+    CHECK(iron != nullptr);
+    CHECK(wood != nullptr);
+    if (!iron || !wood) return;
+    auto at = [&](const LevelObject& chest) {
+        w.startAt({chest.rect.center().x, chest.rect.bottom()});
+        v.app.runFrames(30);
+    };
+    auto interact = [&] {
+        v.press(SDL_SCANCODE_E, SDLK_E);
+        v.app.runFrames(8);
+    };
+    // No key: told so, nothing opens.
+    CHECK(p.etat.sac.videEntier());
+    at(*wood);
+    interact();
+    CHECK(v.app.topScene() == v.game);
+    CHECK(p.etat.sac.videEntier());
+    // The skeleton key, but a bag of full piles: nothing opens, the key is kept.
+    const outremonde::Objet* passe = cat.objet("passe");
+    CHECK(passe != nullptr);
+    if (!passe) return;
+    for (int i = 0; i < p.etat.sac.accueil(); ++i) p.etat.sac.cases[static_cast<size_t>(i)] = {"passe", passe->pile};
+    const int keys = p.etat.sac.compte("passe");
+    at(*iron);
+    interact();
+    CHECK(v.app.topScene() == v.game);
+    CHECK(p.etat.sac.compte("passe") == keys);
+    // One skeleton key in an empty bag: the screen opens over the world, which gave everything already.
+    for (outremonde::Pile& c : p.etat.sac.cases) c = {};
+    CHECK(p.etat.sac.ajouter(cat, "passe", 1) == 0);
+    const int purse = p.etat.bourse;
+    at(*wood);
+    interact();
+    CHECK(v.app.topScene() != v.game);
+    CHECK(p.etat.sac.compte("passe") == 0);
+    int shards = 0;
+    for (const outremonde::Pile& l : outremonde::butin(*wood)) {
+        if (l.id == "eclat") shards += l.n;
+        else CHECK(p.etat.sac.compte(l.id) == l.n);
+    }
+    CHECK(p.etat.bourse == purse + shards);
+    CHECK(w.player().invulnerable());  // sheltered while it opens
+    // « Interagir » again (E): the wait is cut short, then « Continuer ».
+    Rect next;
+    CHECK(!v.g->ui.navigableRect("omchest/next", next));
+    v.press(SDL_SCANCODE_E, SDLK_E);
+    v.app.runFrames(8);
+    CHECK(v.app.topScene() != v.game);
+    CHECK(v.g->ui.navigableRect("omchest/next", next));
+    v.press(SDL_SCANCODE_E, SDLK_E);
+    v.app.runFrames(4);
+    CHECK(v.app.topScene() == v.game);
+    // The shelter waited with the world under the screen: it runs now that she has the hand again, kCoffreAbri seconds.
+    CHECK(w.player().invulnerable());
+    v.app.runFrames(static_cast<int>(outremonde::kCoffreAbri * 30.0f) + 15);
+    CHECK(!w.player().invulnerable());
+    // Open for good: a press there opens nothing again.
+    interact();
+    CHECK(v.app.topScene() == v.game);
+}

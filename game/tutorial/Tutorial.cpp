@@ -74,7 +74,7 @@ const std::vector<Card>& outremondeCards() {
          Preview::Bourse},
         {"om_coffre", "Un coffre, une clé",
          "Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, "
-         "prends-la et reviens ouvrir. Dans l'Outremonde, la clé est souvent loin du coffre : bronze pour le bois, argent pour le fer, "
+         "prends-la et reviens ouvrir : rien ne te touche pendant que tu l'ouvres. Dans l'Outremonde, la clé est souvent loin du coffre : bronze pour le bois, argent pour le fer, "
          "cristal pour le cristal.",
          {{"Sauter", {Action::Jump}, {}}, {"Ouvrir", {Action::Interact}, {}}},
          Preview::Coffre},

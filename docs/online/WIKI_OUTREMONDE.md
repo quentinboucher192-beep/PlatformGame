@@ -1,0 +1,161 @@
+[← Retour à Cosmic Online](README.md)
+
+# Le wiki de l'Outremonde (site communautaire)
+
+L'onglet **Outremonde** du wiki du site (`/site/communaute.html#/wiki/outremonde`) détaille tout le monde caché :
+ses régions, ses salles et ce que chacune contient, le butin exact des coffres, les créatures et les gardiens, les
+objets et les boutiques avec leurs prix, les pouvoirs, les formes, les armures et les compagnons. La page le dit dès
+l'entrée : **cette partie du wiki dévoile tout** (salles cachées, coffres, gardiens).
+
+Rien n'y est écrit à la main : tout est tiré des données du jeu de la version livrée, et des tests échouent quand le
+wiki est en retard sur le jeu.
+
+## D'où vient chaque donnée
+
+| Ce que montre le wiki | Source | Lu par |
+|---|---|---|
+| Régions ouvertes, salles (place, sorte, forme exigée, forme donnée), passages étroits | `data/outremonde/outremonde.json`, `metadata.outremonde` (écrit par `tools/levelgen/outremonde.py`) | `readWorld()` |
+| Contenu d'une salle : créatures, coffres et butin, objets posés, éclats, cœurs, orbes, balise, tablette, mur de pouvoir, marchand, panneaux, mécaniques | les objets du même fichier dont le centre tombe dans la salle, **selon la règle du jeu** (`Layout::roomAt` : la plus petite salle qui le contient, un recoin se prolongeant sous son sol de la profondeur de sa fosse, `recoinFosse` du registre) ; un mur de pouvoir, posé entre deux salles, est dit dans les deux | `outremondeCatalog()` |
+| Objets, catégories, boutiques et prix | `data/outremonde/objets.json` — seuls les objets `pret: true` ; les autres sont rangés à part, « Pas encore en jeu » | `outremondeCatalog()` |
+| « Où le trouver » d'un objet | **calculé** : boutiques qui le vendent, coffres et salles du monde qui le contiennent (jamais le champ `where`, écrit à la main) | `outremondeCatalog()` |
+| Créatures et gardiens : points de vie, attaques, phases | `data/enemies/*.json` portant `"outremonde": "<région>"` ; les mots des sortes d'attaque et des familles viennent de `server/src/enemyFormat.json` | `outremondeCatalog()` |
+| Pouvoirs : effet, tablette, salles qui le demandent | `data/powers/*.json` pour ceux que le monde donne (`power_unlock`) ou demande (`power_gate`) | `outremondeCatalog()` |
+| Formes, armures, prix du vif, rôles des compagnons, clé de chaque coffre, profondeur de la fosse d'un recoin, récompense d'un gardien vaincu (statue et plan), nom des régions du bestiaire | les tables du code du jeu, exportées dans `server/src/outremondeRegistre.json` | `tests/test_outremonde_registre.cpp` |
+| Nom des types d'objets (« Tablette de pouvoir », « Cœur de cristal »…) | `server/src/objectTypes.json` (écrit par le jeu) | `outremondeCatalog()` |
+| Anglais de chaque texte du jeu | `data/i18n/en.json` ; un texte sans anglais arrête la génération | `outremondeCatalog()` |
+| Version du jeu décrite | `project(CosmicPlatformer VERSION …)` de `CMakeLists.txt` | `site-i18n.mjs` |
+
+Une région dont seul le bestiaire existe (Conduits, Sables creux, Forge noyée aujourd'hui) est montrée « pas encore
+ouverte » : ses créatures ont leur ligne, aucune salle n'est inventée.
+
+### L'appellation des salles
+
+Les salles n'ont pas de nom dans le jeu, seulement un identifiant (`r3_4`). Le wiki les nomme d'après leur région et
+leur place sur la grille, comptée depuis le Seuil : `<Région sans article> <E|O><colonnes>·<étage>` — `r3_4` est
+« Racines suspendues E3·4 », `r-5_3` « Racines suspendues O5·3 », `r0_1` « Racines suspendues 0·1 » (en anglais
+« Hanging Roots W5·3 »). La place est calculée depuis le rectangle de la salle, comptée depuis le Seuil et non depuis le coin du fichier (`origin`, `cell` de `readWorld()` ; la clé « origine » du grand monde, lue en `offset`, ne change donc aucun nom),
+pas depuis son identifiant. Un **recoin** (salle où seule une forme entre, au bout d'un passage) n'occupe pas une
+case : il porte le nom de la salle d'où l'on y entre — « Racines suspendues E3·0, recoin ».
+
+Un passage étroit est dit dans la salle d'où il part (juste au-dessus de sa bouche) et dans celle où il mène ; un
+gardien est la créature que le monde pose comme telle (`boss`), et une forme n'est « donnée » que par une salle qui
+la nomme **et** contient un gardien, comme le jeu (`FormesMonde.cpp`).
+
+### Les types d'objets
+
+`server/scripts/outremonde-types.mjs` range chaque type d'objet du monde dans une des deux listes : `SHOWN_TYPES`
+(montré dans la page d'une salle) ou `HIDDEN_TYPES` (écarté exprès : murs, sols, décor, lumières, caméra, départ).
+Un type qui n'est dans aucune arrête la génération et fait échouer un test.
+
+## Comment le wiki se régénère
+
+`server/scripts/site-i18n.mjs` — que Wrangler lance avant **chaque** `wrangler deploy` et `wrangler dev`, et vitest
+avant chaque suite — appelle `outremonde-catalog.mjs` et écrit `server/src/wikiOutremonde.generated.json` (ignoré par
+git). Chaque déploiement porte donc le contenu de la version qu'il livre ; il n'y a rien d'autre à faire.
+
+Le format du monde est lu par **une** fonction, `readWorld()` : c'est le seul endroit à changer si le monde passe en
+plusieurs fichiers.
+
+Le registre du jeu se réécrit par le test qui le vérifie :
+
+```
+COSMIC_WRITE_OUTREMONDE_REGISTRE=1 ./build/bin/cosmic_tests "Outremonde registre"
+```
+
+## Routes (publiques, lecture seule)
+
+| Route | Réponse |
+|---|---|
+| `GET /api/v1/web/wiki/outremonde` | l'index : version du jeu, régions, créatures, objets, boutiques, pouvoirs, formes, armures, compagnons |
+| `GET /api/v1/web/wiki/outremonde/regions/{id}` | les salles d'une région ouverte, avec tout leur contenu (`404 WIKI_REGION_NOT_FOUND` sinon) |
+
+| `GET /api/v1/web/wiki/outremonde/regions/{id}/carte` | la carte d'une région ouverte : son sol, ses branches, son décor, ses lumières et chaque chose à sa place (`404 WIKI_REGION_NOT_FOUND` sinon) |
+
+Le site charge l'index, puis les salles **région par région** quand une page en a besoin (la vue d'ensemble n'en
+charge aucune ; la recherche et les « où » les chargent toutes). Aucune donnée de joueur : la progression d'un joueur
+dans l'Outremonde est dans sa sauvegarde locale, le serveur ne la connaît pas.
+
+## Pages du site
+
+`#/wiki/outremonde` (vue d'ensemble ; avec `?q=` : la recherche dans tout l'Outremonde), puis `/salles/<région>`,
+`/creatures`, `/gardiens`, `/objets`, `/boutiques`, `/pouvoirs`, `/formes` et `/tout/<région>` (« Tout afficher » :
+la région entière écrite dans la page, pour la recherche du navigateur). `?voir=<id>` montre une ligne d'une liste,
+`?salle=<id>` une salle de « Tout afficher ». `/carte` : la carte (ci-dessous). Code : `server/site/outremonde.js` (affichage) et
+`server/site/outremonde-data.js` (adresses, recherche — sans DOM, testé).
+
+## La carte
+
+`#/wiki/outremonde/carte` montre le monde **sous sa vraie forme**, pas un schéma : le sol est redessiné avec les
+tuiles du jeu et la règle du jeu (`omTiles()` reprend `TerrainRenderer::drawTiles` : masque des quatre voisins,
+variantes tirées par `hash2`, coins intérieurs, habillage des sommets), les branches, le décor et les lumières sont
+ceux du fichier du monde, et chaque chose qu'un joueur rencontre — créature, coffre, objet posé, marchand, balise,
+tablette, mur de pouvoir, éclat, orbe, cœur, panneau, pics, rebond, plateforme mobile, porte, passage étroit, terrain
+de la base, point d'arrivée — est posée à sa vraie place et se clique : la page dit ce que c'est (le butin du coffre,
+l'étal du marchand, la fiche de la créature…) et tout ce que contient sa salle. `?salle=<id>` ouvre la carte sur une
+salle ; l'adresse suit la salle choisie, pour la partager. Les images sont celles du jeu, posées comme le jeu les
+pose (décor d'arrière-plan derrière le sol, décor d'avant-plan devant tout, pivot des créatures au sol de leur boîte,
+mur de cristal pavé depuis le haut, pics alternés) ; seuls le panneau, l'objet posé, les passages, la porte ouverte
+(que le jeu ne dessine pas) et le terrain de la base sont des symboles. Une chose cachée à l'arrivée (le cœur que
+garde l'Aïeule-Racine) est dessinée à demi et dite telle.
+
+* **Se promener** : glisser (souris ou doigt), molette ou pincement pour zoomer, boutons + − « Tout voir » ; au
+  clavier, les flèches déplacent la vue (Maj : plus loin), `+` `−` `0` zooment, `Entrée` choisit ce qui est sous la
+  croix. Les touches du navigateur (Ctrl+F…) ne sont jamais prises. Sous la carte, la liste « Montrer sur la carte »
+  de la salle choisie donne chaque chose au clavier (sauf les éclats et les orbes, comptés dans la salle).
+* **De loin** (échelle < 0,3) la carte est un plan : la roche dans la couleur de sa matière, les branches en traits,
+  ce qui compte en points ; **de près**, le monde lui-même. « Mettre en évidence » entoure tous les coffres, balises,
+  marchands, tablettes, gardiens… à n'importe quel zoom ; cinq cases masquent créatures, trésors, éclats, décor, noms.
+* **Images** : `server/site/outremonde-art.js` (généré, versionné) porte UNE planche découpée dans celles du jeu par
+  `python3 tools/site/outremonde_art.py` — ce dont le monde a besoin est listé par le catalogue (`index.art`). À
+  relancer quand le monde reçoit une matière, un décor, une créature, une boutique ou une tablette de plus : le test
+  `wikiOutremondeCarte.test.ts` échoue tant que l'image manque.
+* **Grand monde** : la carte ne charge la carte d'une région que lorsque la vue l'atteint, ne dessine que ce que la
+  vue montre, cuit le sol par carrés de 512 px (six par image au plus, à demi-taille vu de loin) et relâche les
+  carrés éloignés : la mémoire reste celle d'un écran, quel que soit le nombre de salles.
+
+Code : `server/site/outremonde-carte.js` (le dessin et les gestes), `outremonde-data.js` (vue, zoom, ce qui est sous
+le pointeur, choix des tuiles — sans DOM, testé), `pageMap()` de `outremonde.js` (outils, détail, légende).
+
+## Poids (mesurés à la 2.197, monde de 65 salles)
+
+| | JSON | gzip |
+|---|---|---|
+| Index | 66 Ko | 17 Ko |
+| Région « Racines suspendues » (64 salles) | 33 Ko | 3 Ko |
+| Simulation : une région de 320 salles | 166 Ko | 12 Ko |
+| Simulation : 13 régions, 4 160 salles | 2,2 Mo | 0,15 Mo |
+| Carte de la région « Racines suspendues » (257 blocs de sol, 765 branches, 1 466 décors, 595 choses) | 102 Ko | 18 Ko |
+| Planche d'images de la carte (`outremonde-art.js`, 48 images) | 85 Ko | 63 Ko |
+| Code de la carte (`outremonde-carte.js`) | 29 Ko | 9 Ko |
+| Paquet du Worker entier (`wrangler deploy --dry-run`) | 4 026 Kio | 1 176 Kio |
+
+L'index ne grandit pas avec le nombre de salles (seulement les listes « où » des créatures et des objets) ; une salle
+pèse environ 520 octets. La limite d'un Worker (3 Mio compressés en offre gratuite, 10 Mio en offre payante) laisse
+de la marge au monde complet.
+
+## Ce que les tests garantissent
+
+`server/test/wikiOutremonde.test.ts` recompte le fichier du monde de son côté et compare avec ce que le site sert :
+
+* autant de salles (mêmes rectangles, sortes, régions), de coffres, de créatures, de balises, d'éclats, de cœurs,
+  d'objets posés, de marchands, de tablettes et de murs de pouvoir que dans le fichier du monde ;
+* **salle par salle**, le même contenu que celui que la règle du jeu y range (créatures, butins, objets, éclats,
+  cœurs, balise, tablettes, mécaniques, gardien, passages) ;
+* le butin de chaque coffre et l'étal de chaque boutique, à l'objet et au prix près ;
+* une ligne pour chaque créature « outremonde » et chaque objet « pret », et aucun objet « pret: false » présenté
+  comme trouvable ;
+* chaque type d'objet du monde est montré ou écarté par une liste explicite ;
+* chaque lien interne mène quelque part (`omResolve(omHref(…))`), chaque résultat de recherche aussi ;
+* chaque texte du jeu affiché a son anglais ;
+* la version affichée est celle de `CMakeLists.txt`.
+
+`server/test/wikiOutremondeCarte.test.ts` fait de même pour la carte : chaque bloc de sol, chaque branche, chaque
+décor (avec sa matière, son style, son image, son sens) et chaque chose du fichier du monde est sur la carte, une
+fois, à sa place, avec ce que le monde en dit (butin, étal, pouvoir, texte) ; la salle de chaque chose est celle du
+catalogue ; la planche a une image pour tout ce que le monde demande ; `omHash2` donne les nombres du jeu et
+`omTiles` ses tuiles ; la vue, le zoom et le pointeur se comportent comme dit.
+
+`tests/test_outremonde_registre.cpp` (suite du jeu) échoue quand `outremondeRegistre.json` ne correspond plus aux
+tables du jeu.
+
+[← Retour à Cosmic Online](README.md)

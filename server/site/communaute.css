@@ -258,3 +258,49 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .wiki-fig b{font-size:22px;color:var(--acc)}
 .wiki-fig span{color:var(--dim);font-size:12px}
 .wiki-boss{margin-left:6px;color:var(--orange);cursor:default}
+/* the wiki of L'Outremonde (outremonde.js) */
+.om-warn{margin:0;padding:10px 14px;border:1px solid var(--orange);border-radius:var(--r);background:var(--panel);overflow-wrap:anywhere}
+.om-nav{display:flex;flex-wrap:wrap;gap:6px}
+.om-nav a.tag{text-decoration:none;color:var(--text);max-width:100%;overflow-wrap:anywhere}
+.om-nav a.tag.on{color:var(--acc)}
+.om-list{margin:0;padding-left:18px}
+.om-table td{min-width:88px;overflow-wrap:break-word}
+.om-table td.n{min-width:0}
+.om-table td:first-child{min-width:150px}
+.om-table td.w{min-width:230px}
+.om-table:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[id^="om-"]{scroll-margin-top:76px}
+.om-stack{display:flex;flex-direction:column;gap:12px}
+.om-stack>p{margin:0}
+.om-facts{display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:6px 14px;margin:0}
+.om-facts dt{color:var(--dim);font-size:12px;overflow-wrap:anywhere}
+.om-facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.om-sel{outline:2px solid var(--acc);outline-offset:-2px}
+.om-wrap{overflow-wrap:anywhere}
+.om-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.om-zoom{display:flex;gap:6px}
+.om-check{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
+.om-select{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:5px 8px;max-width:100%}
+.om-carte{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.om-map{display:block;width:100%;height:min(72vh,780px);min-height:320px;border:1px solid var(--line2);border-radius:var(--r);background:#07110f;touch-action:none;cursor:grab}
+.om-map.om-hand{cursor:pointer}
+.om-map:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.om-panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.om-panel>*{flex:none}
+.om-p{margin:0;overflow-wrap:anywhere}
+.om-things{display:flex;flex-wrap:wrap;gap:6px}
+.om-things .btn{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.om-onmap{font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
+.om-legend summary{cursor:pointer;color:var(--dim)}
+.om-legend-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px}
+.om-legend-list li{display:flex;align-items:center;gap:10px;min-width:0}
+.om-legend-list li span:last-child{min-width:0;overflow-wrap:anywhere}
+.om-ico{image-rendering:pixelated;flex:none}
+.om-leg{flex:none;width:30px;display:flex;justify-content:center;align-items:center}
+.om-swatch{flex:none;width:22px;height:16px;border:2px dashed var(--dim)}
+.om-swatch.objet{width:14px;height:14px;border:1px solid #0b1022;background:#9be7ff;transform:rotate(45deg);margin:0 4px}
+.om-swatch.passage{border-color:#c9a2ff}
+.om-swatch.cachee{border-color:#6fd58a}
+.om-swatch.base{border-color:#ffd36b}
+@media (min-width:1100px){.om-carte{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.om-panel{max-height:min(72vh,780px);overflow:auto}}
+@media (max-width:520px){.om-facts{grid-template-columns:1fr}.om-facts dd{margin-bottom:6px}}
