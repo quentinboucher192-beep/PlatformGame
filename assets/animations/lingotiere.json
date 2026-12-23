@@ -1,0 +1,13 @@
+{
+  "texture": "sprites/enemies/lingotiere.png",
+  "frameWidth": 52,
+  "frameHeight": 50,
+  "pivot": [26, 50],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 5, "loop": true},
+    "telegraph": {"row": 1, "count": 6, "durations": [0.13, 0.13, 0.13, 0.13, 0.13, 0.15], "loop": false},
+    "summon": {"row": 2, "count": 4, "durations": [0.1, 0.1, 0.1, 0.1], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 3, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 4, "count": 7, "fps": 8, "loop": false}
+  }
+}
