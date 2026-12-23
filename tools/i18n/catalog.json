@@ -13725,6 +13725,12 @@
    ]
   },
   {
+   "fr": "Bestiaire de l'Outremonde : après un détour de la souris par un bouton ou un onglet, les touches reviennent sur la créature décrite",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Bestiaire personnel",
    "where": [
     "data/achievements/achievements.json"
@@ -55997,6 +56003,12 @@
    ]
   },
   {
+   "fr": "L'Aïeule-Racine vaincue donne sa statue, son trophée pour la vitrine et un plan qui agrandit le terrain — aussi à qui l'a vaincue avant cette version.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'AÏEULE-RACINE, CŒUR DE SÈVE",
    "where": [
     "data/enemies/aieule_racine.json"
@@ -57213,6 +57225,12 @@
    ]
   },
   {
+   "fr": "L'Outremonde : le bestiaire de la Forge noyée — huit créatures inédites (Lingotin, Tenaillon, Creusard, Gueusard, Roulebande, Coulaile, Croquepalan, Lingotière), chacune avec son attaque et ses animations, et cinq tirs inédits",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Outremonde : le bestiaire des Conduits — huit créatures inédites (Fuitard, Rivetin, Grenaillon, Avaloir, Cornevent, Girovanne, Cymbalune, Lichévent), chacune avec son attaque et ses animations, et six tirs inédits",
    "where": [
     "data/news/changelog.json"
@@ -57232,6 +57250,12 @@
   },
   {
    "fr": "L'Outremonde : les Racines suspendues ont leur propre bestiaire — huit créatures inédites (Radicelle, Bogue, Souchard, Marcotte, Akène, Samarelle, Phyllie, Lumignon), chacune avec son attaque et ses animations, et quatre tirs inédits",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : une base au Seuil. Un terrain où poser des meubles, des coffres pour ranger ses objets, une fontaine qui rend tous les cœurs et un lit où revenir.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -57753,6 +57777,12 @@
    "fr": "La Brocante",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "La Brocante, au Seuil, vend les meubles et les coffres de la base.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -73199,6 +73229,12 @@
    ]
   },
   {
+   "fr": "Messages en jeu : un message plus large que l'écran est rapetissé, puis mis sur plusieurs lignes, au lieu de dépasser des bords.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Messages non lus : un compteur rouge sur SOCIAL et sur « En ligne » dans le menu principal, et un compteur sur chaque conversation et chaque groupe ; il disparaît à l'ouverture. Les demandes d'ami ont leur propre compteur orange.",
    "where": [
     "data/news/changelog.json"
@@ -81470,6 +81506,12 @@
    ]
   },
   {
+   "fr": "Outremonde : avec un sac déjà au maximum, Ondine le dit — sur son badge, à son arrivée et dans la pause — au lieu d'annoncer 6 cases.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : bestiaire — après un clic à la souris, le premier appui d'une touche ou de la manette déplace de nouveau le choix dans la grille.",
    "where": [
     "data/news/changelog.json"
@@ -81525,6 +81567,12 @@
   },
   {
    "fr": "Outremonde : l'Antichambre, un didacticiel d'entrée — proposé une fois au portail, en quatre minutes environ : salles et carte, éclats et étal de Lumen, coffre et clé, sac, balises et vies, créatures, pouvoirs. Il peut être passé, se refait depuis la pause et ne touche jamais à la vraie partie.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : l'avis « sa touche est celle de la roue des formes » ne parle plus que d'un pouvoir déjà trouvé, et de l'appareil en main (clavier ou manette)",
    "where": [
     "data/news/changelog.json"
    ]
@@ -81590,6 +81638,12 @@
    ]
   },
   {
+   "fr": "Outremonde : le gardien de la Forge noyée, Le Fondeur — trois phases, sept attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : le gardien des Conduits, Le Ver des conduits — trois phases, sept attaques, jamais un giga-boss",
    "where": [
     "data/news/changelog.json"
@@ -81609,6 +81663,12 @@
   },
   {
    "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon — il agit plus souvent, plus loin ou plus fort selon son rôle ; les éclats du monde d'aujourd'hui mènent jusqu'au niveau 7 sur 10, et Ondine, qui porte, n'a pas de niveau",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les icônes des rôles des compagnons sont animées.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -100656,6 +100716,12 @@
    ]
   },
   {
+   "fr": "Roue des formes : après une direction au clavier ou à la manette, le pointeur de la souris resté sur un disque ne reprend la main que s'il bouge de nouveau",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Roue des formes : la touche tenue pendant un coup ou un dash ne sonne plus comme un refus, la roue s'ouvre dès qu'elle le peut.",
    "where": [
     "data/news/changelog.json"
@@ -100663,6 +100729,12 @@
   },
   {
    "fr": "Roue des formes : les textes de la pastille et de la roue restent lisibles en 1280×720.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Roue des formes : son titre reste lisible dans une petite fenêtre (960×540)",
    "where": [
     "data/news/changelog.json"
    ]
@@ -139888,6 +139960,12 @@
    ]
   },
   {
+   "fr": "Éditeur de niveaux : la barre d'état rappelle comment tester d'ici ou annuler tant que Nova est à placer.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeur de niveaux : la recherche de la bibliothèque lit toutes les catégories ; Ctrl+V colle sous la souris quand elle est sur la vue.",
    "where": [
     "data/news/changelog.json"
@@ -139925,6 +140003,12 @@
   },
   {
    "fr": "Éditeur de niveaux : un clic sur un objet le sélectionne sans le déplacer ; un clic dans le panneau « Entité » ne prépare plus la pose d'un objet de la bibliothèque.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur de niveaux : un niveau nommé « Con », « Nul » ou d'un autre nom réservé par Windows reçoit un identifiant libre.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -139973,6 +140057,12 @@
   },
   {
    "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Conduits » ; la région des Conduits elle-même s'ouvrira dans une prochaine version",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : ces créatures sont rangées dans le dossier « Outremonde › Forge noyée » ; la région de la Forge noyée elle-même s'ouvrira dans une prochaine version",
    "where": [
     "data/news/changelog.json"
    ]
