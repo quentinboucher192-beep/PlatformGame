@@ -209,13 +209,12 @@ public:
         }
         // Where the piece chosen would come to rest from the cell pointed at.
         const Meuble* enMain = tenu_ >= 0 ? outremonde::meuble(b->etat.meubles[static_cast<size_t>(tenu_)].id) : choix_.empty() ? nullptr : outremonde::meuble(choix_);
-        const bool surLui = tenu_ >= 0 && sur >= 0 && b->en(sur, surRow) == tenu_;
+        // (only the column it was taken by leaves it where it is: its other cells move it, as the press does)
+        const bool surLui = tenu_ >= 0 && sur == prise_ && b->en(sur, surRow) == tenu_;
         if (enMain && sur >= 0 && !surLui) {
-            // (as the press does: an occupied cell aims at the first free row above it; what the order would refuse is red)
-            int row = surRow;
-            while (row < rows - 1 && b->en(sur, row) >= 0 && b->en(sur, row) != tenu_) ++row;
-            const int at = b->repos(sur, row, enMain->w, enMain->h, tenu_);
-            if (at >= 0 && b->refus(*enMain, at, tenu_).empty()) {
+            // What the order would do (Base::viser): the row it ends at, green; what it would refuse, red.
+            const int at = b->viser(*enMain, tenu_, sur, b->rangVise(sur, surRow, tenu_));
+            if (at >= 0) {
                 const Rect r{gx + sur * cell, gy + (rows - at - enMain->h) * cell, enMain->w * cell, enMain->h * cell};
                 meubleImage(ui, enMain->id, enMain->w, enMain->h, r, t_, Color{255, 255, 255, 120});
                 ui.r().drawRoundedRect(r, ui.s(4), ui.theme().success, std::max(1.0f, ui.s(2)));
@@ -302,11 +301,7 @@ public:
             const int said = b->avisCompte();
             const outremonde::EtatBase was = b->etat;
             // The first row of that column that holds nothing (a piece asked on another rests on it).
-            auto above = [&](int sauf) {
-                int r = pressRow;
-                while (r < rows - 1 && b->en(pressX, r) >= 0 && b->en(pressX, r) != sauf) ++r;
-                return r;
-            };
+            auto above = [&](int sauf) { return b->rangVise(pressX, pressRow, sauf); };
             if (tenu_ >= 0) {
                 const Pose q = b->etat.meubles[static_cast<size_t>(tenu_)];
                 if (there == tenu_ && pressX == prise_) g_.uiSound("ui_back", 0.4f);  // pressed again where it was taken: put down where it was

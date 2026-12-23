@@ -116083,6 +116083,12 @@
    ]
   },
   {
+   "fr": "Ton lit t'attend dans le sac que tu as laissé.",
+   "where": [
+    "game/outremonde/Base.cpp"
+   ]
+  },
+  {
    "fr": "Ton mois",
    "where": [
     "ui/screens/YearReviewScene.cpp"
@@ -118497,7 +118503,7 @@
   {
    "fr": "Tu as déjà un lit : un seul se pose sur ton terrain.",
    "where": [
-    "game/outremonde/Partie.cpp"
+    "game/outremonde/Base.cpp"
    ]
   },
   {

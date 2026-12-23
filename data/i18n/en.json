@@ -24240,6 +24240,7 @@
     "Windows réserve ce nom : changez l'identifiant, ou laissez-le vide pour qu'il soit choisi.": "Windows keeps this name for itself: change the id, or leave it empty to have one chosen.",
     "Ta partie est gardée : tu la reprendras à ta base, dans ton lit": "Your game is kept: you will resume it at your base, in your bed",
     "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.": "You already have the pockets you need, in a chest of your base.",
-    "Tu as déjà un lit : un seul se pose sur ton terrain.": "You already have a bed: only one goes on your plot."
+    "Tu as déjà un lit : un seul se pose sur ton terrain.": "You already have a bed: only one goes on your plot.",
+    "Ton lit t'attend dans le sac que tu as laissé.": "Your bed is waiting for you in the bag you left behind."
   }
 }

@@ -154,8 +154,9 @@ void MainEntity::fixedUpdate(GameWorld& w, float) {
         }
     }
     if (cible_ < 0) {
-        // Up held and no piece aimed at: the hand gives way, Haut + Interagir is the quick object's (Partie::apresPas).
-        if (w.outremonde->hautTenu()) return;
+        // Up held, a quick object chosen and no piece aimed at: the hand gives way, Haut + Interagir is the quick
+        // object's (Partie::apresPas). With none chosen, Interagir still lays the plot out.
+        if (w.outremonde->hautTenu() && !w.outremonde->etat.rapide.empty()) return;
         box = Rect{nova.box.center().x - 8.0f, nova.box.bottom() - 16.0f, 16.0f, 16.0f};
         prompt_ = "Aménager";
     }
