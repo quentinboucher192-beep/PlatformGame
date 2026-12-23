@@ -10160,6 +10160,12 @@
    ]
   },
   {
+   "fr": "aucun fichier, ou trop",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
    "fr": "aucun fil d'exécution disponible ({0})",
    "where": [
     "engine/core/UrlOpener.cpp"
@@ -13384,6 +13390,7 @@
   {
    "fr": "balises",
    "where": [
+    "game/outremonde/Monde.cpp",
     "server/site/outremonde.js"
    ]
   },
@@ -18402,6 +18409,12 @@
    "fr": "Ce n'est pas le niveau du défi.",
    "where": [
     "server/src/spectate.ts"
+   ]
+  },
+  {
+   "fr": "ce n'est pas un index du monde",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -25833,6 +25846,12 @@
    "fr": "comptes pseudo rôle admin ordinateur migration fiche",
    "where": [
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "comptes refusés : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -44722,6 +44741,12 @@
    ]
   },
   {
+   "fr": "fichier hors du dossier de l'Outremonde : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
    "fr": "Fichier illisible",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -44730,7 +44755,8 @@
   {
    "fr": "fichier illisible",
    "where": [
-    "game/content/ContentDatabase.cpp"
+    "game/content/ContentDatabase.cpp",
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -44779,6 +44805,7 @@
    "fr": "fichier introuvable",
    "where": [
     "game/enemies/EnemyPackage.cpp",
+    "game/outremonde/Monde.cpp",
     "packaging/ZipArchive.cpp"
    ]
   },
@@ -44820,6 +44847,12 @@
    "fr": "Fichier manquant dans l'archive : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "fichier nommé deux fois : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -44884,6 +44917,18 @@
    "fr": "Fichier refusé par les vérifications du serveur : rien n'a été enregistré.",
    "where": [
     "server/site/api.js"
+   ]
+  },
+  {
+   "fr": "fichier sans nom",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
+   "fr": "fichier sans région : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -46174,6 +46219,7 @@
     "game/online/ProgressMerge.cpp",
     "game/online/RaidRecap.cpp",
     "game/online/Raids.cpp",
+    "game/outremonde/Monde.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/planets/PlanetData.cpp",
     "game/powers/PowerDefinition.cpp",
@@ -52199,6 +52245,12 @@
    ]
   },
   {
+   "fr": "identifiant de fichier refusé : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
    "fr": "identifiant de joueur attendu",
    "where": [
     "server/src/projects.ts"
@@ -53856,6 +53908,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "index d'une autre version",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -66801,6 +66859,7 @@
    "fr": "Le Seuil",
    "where": [
     "data/levels/noyau_02.json",
+    "data/outremonde/monde.json",
     "data/outremonde/outremonde.json",
     "ui/screens/OutremondeCarte.cpp"
    ]
@@ -69925,6 +69984,7 @@
   {
    "fr": "Les Racines suspendues",
    "where": [
+    "data/outremonde/monde.json",
     "data/outremonde/outremonde.json",
     "game/outremonde/Outremonde.cpp"
    ]
@@ -79140,6 +79200,12 @@
    ]
   },
   {
+   "fr": "nom ou couleur de {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
    "fr": "nom ou couleurs invalides",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -82488,6 +82554,12 @@
    "fr": "Origine",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "origine",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -88499,6 +88571,12 @@
    "fr": "Place libre : un joueur du réseau local la prend en rejoignant la partie.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "place refusée : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -103574,6 +103652,18 @@
    ]
   },
   {
+   "fr": "région dans aucun fichier : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
+   "fr": "région illisible",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
    "fr": "Région pas encore ouverte",
    "where": [
     "ui/screens/OutremondeBase.cpp"
@@ -103592,6 +103682,30 @@
    ]
   },
   {
+   "fr": "région refusée : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
+   "fr": "région refusée dans {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
+   "fr": "région sans fiche, ou dans deux fichiers : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
+   "fr": "région sans nom",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
    "fr": "Région suivante",
    "where": [
     "ui/screens/OutremondeCarte.cpp"
@@ -103602,6 +103716,12 @@
    "where": [
     "server/site/outremonde.js",
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "régions illisibles",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -105587,6 +105707,12 @@
    ]
   },
   {
+   "fr": "salle d'une région d'un autre fichier : {0}",
+   "where": [
+    "game/outremonde/Monde.cpp"
+   ]
+  },
+  {
    "fr": "Salle des ancrages",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -105625,6 +105751,7 @@
   {
    "fr": "salles",
    "where": [
+    "game/outremonde/Monde.cpp",
     "server/site/outremonde.js",
     "ui/screens/PauseScene.cpp"
    ]
@@ -108556,6 +108683,12 @@
    "where": [
     "data/levels/aethra_04.json",
     "server/site/outremonde-data.js"
+   ]
+  },
+  {
+   "fr": "seuil",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
@@ -134283,6 +134416,12 @@
    "fr": "{0} et {1}",
    "where": [
     "server/src/notifications.ts"
+   ]
+  },
+  {
+   "fr": "{0} et {1} se recouvrent",
+   "where": [
+    "game/outremonde/Monde.cpp"
    ]
   },
   {
