@@ -13995,6 +13995,12 @@
    ]
   },
   {
+   "fr": "Bestiaire de l'Outremonde : on saute de région en région (Page préc./Page suiv., gâchettes de la manette, ou un clic sur la pastille d'une région).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Bestiaire personnel",
    "where": [
     "data/achievements/achievements.json"
@@ -27492,6 +27498,12 @@
   },
   {
    "fr": "Coopération et raids : pour réanimer, maintenez « Interagir » 2 s près de l'âme (la touche affichée est la vôtre, clavier ou manette) ; relâcher interrompt. Les anciens replays d'équipe se rejouent avec leurs règles ; une tentative Duo ou Trio d'une version précédente est refusée, les records sont gardés.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Coopération et raids : quitter une partie n'ouvre plus le choix d'un pouvoir par-dessus l'écran suivant (en raid, le jeu pouvait se fermer).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -83091,7 +83103,19 @@
    ]
   },
   {
+   "fr": "Outremonde : deux nouvelles boutiques au Seuil. Le Cartographe vend les cartes et la Boussole des secrets, qui s'agite pendant 10 minutes près des salles cachées ; la Forge d'Ardoise vend les balises portables.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : devant un coffre fermé, le jeu dit quelle clé il faut et où la trouver (bronze : au sol dans d'autres salles ; argent : dans les coffres en bois ; cristal : dans les coffres en fer)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : l'Antichambre est à jour — deux cartes nouvelles (le vif et les armures, le Seuil et au-delà), des cartes corrigées, et un mot pour qui l'avait déjà finie.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -83133,6 +83157,18 @@
    ]
   },
   {
+   "fr": "Outremonde : la Brocante vend la Niche des compagnons (change de compagnon depuis ta base), le Collier de rôle (un compagnon prend le rôle d'un autre, autant de fois que tu veux) et le Sifflet de rappel (appelle le compagnon suivant, partout).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la Brocante vend un établi et du bois flotté ; fabrique tapis et coffres pour ta base.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : la carte de la pause montre les coffres fermés et les clés au sol, là où Nova est déjà passée ; une clé et les coffres qu'elle ouvre ont la même couleur (bronze, argent ou cristal)",
    "where": [
     "data/news/changelog.json"
@@ -83146,6 +83182,12 @@
   },
   {
    "fr": "Outremonde : la gardienne des Sables creux, La Reine des sables — trois phases, huit attaques, jamais un giga-boss",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la Grande carte arrive dans la pause (onglet Carte). Bats un gardien, et tu voyages de balise en balise, sans rien dépenser ; rentrer au Seuil te soigne.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -109766,6 +109808,12 @@
   },
   {
    "fr": "Site : le wiki détaille l'Outremonde — salles et leur contenu, créatures, gardiens, objets, boutiques, pouvoirs et formes, avec recherche partout et une vue « Tout afficher ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site : le wiki montre l'Outremonde sur une carte géante — promène-toi, zoome, clique sur une salle, un coffre ou une créature — avec une fiche pour chaque chose et la page « Où tout débloquer ».",
    "where": [
     "data/news/changelog.json"
    ]
@@ -142786,6 +142834,12 @@
    ]
   },
   {
+   "fr": "Éditeurs : huit nouvelles créatures et Le Léviathan pâle, avec leurs six tirs, dans « Outremonde › Lacs du dessous ».",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeurs : la liste des ennemis (ADMINISTRATION › Ennemis, éditeur d'ennemis) et la bibliothèque de l'éditeur de niveaux (Ennemis par famille, Décors par monde, Jeu par sorte d'objet, Favoris par catégorie) sont rangées en dossiers, ouverts ou fermés d'un clic, avec Entrée ou A ; leur état est gardé d'une session à l'autre.",
    "where": [
     "data/news/changelog.json"
@@ -142793,6 +142847,12 @@
   },
   {
    "fr": "Éditeurs : les créatures de ce monde sont rangées dans le dossier « Outremonde › Racines suspendues » ; elles restent hors de la campagne",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : les décors des Conduits, des Sables creux et de la Forge noyée — trois matériaux de sol et trois plateformes.",
    "where": [
     "data/news/changelog.json"
    ]
