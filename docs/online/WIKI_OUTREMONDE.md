@@ -156,6 +156,21 @@ garde l'Aïeule-Racine) est dessinée à demi et dite telle.
 Code : `server/site/outremonde-carte.js` (le dessin et les gestes), `outremonde-data.js` (vue, zoom, ce qui est sous
 le pointeur, choix des tuiles — sans DOM, testé), `pageMap()` de `outremonde.js` (outils, détail, légende).
 
+## Ma progression (2.200)
+
+La case « Ma progression » de la carte (cochée d'office pour un joueur connecté au site) montre ce que le jeu a
+envoyé en dernier pour lui : les salles où il n'est jamais entré restent dans le noir, les salles réussies ont un
+cadre vert, un point orange cerclé de blanc marque Nova à sa place dans sa salle. La page relit
+`GET /players/me/outremonde` toutes les 10 secondes tant qu'elle est à l'écran (rien quand l'onglet est caché) et
+dit, sous les outils, combien de salles sont visitées et réussies et quand le jeu l'a envoyée. Sans envoi, elle le
+dit (« Rien de reçu du jeu pour l'instant ») au lieu de montrer une carte vide ; sans connexion, elle invite à se
+connecter. Personne d'autre ne voit la progression d'un joueur : la route ne sert que la sienne.
+
+Le jeu envoie (`PUT /players/me/outremonde`) à partir de la 2.200.0, en arrière-plan et seulement connecté ; sans
+compte ni Internet, rien ne change dans le jeu. Route, limites et stockage : `API.md`, § 8.9 nonies bis. Code :
+`server/src/outremondeLive.ts`, `setProgress()` de `outremonde-carte.js`, `readMine()` de `pageMap()` ; tests :
+`server/test/outremondeLive.test.ts`.
+
 ## Poids (mesurés à la 2.197, monde de 65 salles)
 
 | | JSON | gzip |

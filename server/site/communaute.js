@@ -1518,7 +1518,7 @@ async function pageWiki(tab = "", params, rest = []) {
     );
     try {
         // L'Outremonde has its own pages and its own data (outremonde.js); the search field searches all of it.
-        if (current === "outremonde") return fill(body, await wikiOutremonde({ get, box, wikiTable, wikiFigures }, rest, params));
+        if (current === "outremonde") return fill(body, await wikiOutremonde({ get, box, wikiTable, wikiFigures, signedIn: () => !!me }, rest, params));
         wikiData ??= await get("/web/wiki");
         const f = fold(q);
         const w = wikiData;

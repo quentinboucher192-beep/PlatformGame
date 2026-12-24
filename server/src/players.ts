@@ -437,7 +437,7 @@ export async function patchMe(ctx: Ctx): Promise<Response> {
 export async function exportMe(ctx: Ctx): Promise<Response> {
     const auth = await requireAuth(ctx);
     const id = auth.player.id;
-    const [sessions, records, friends, replays, auditRows, conversations, messages, blocks, cLevels, cRecords, cRatings, favs, comments, reactions, follows, notes, playtimeRows, projectRows, projectMessages, raceRows, achievementRows, cosmeticRows, badgeRows] = await ctx.env.DB.batch([
+    const [sessions, records, friends, replays, auditRows, conversations, messages, blocks, cLevels, cRecords, cRatings, favs, comments, reactions, follows, notes, playtimeRows, projectRows, projectMessages, raceRows, achievementRows, cosmeticRows, badgeRows, outremondeRows] = await ctx.env.DB.batch([
         ctx.env.DB.prepare("SELECT id, created_at, last_used_at, expires_at, refresh_expires_at, revoked_at, client_info FROM player_sessions WHERE player_id = ?1").bind(id),
         ctx.env.DB.prepare("SELECT * FROM records WHERE player_id = ?1 ORDER BY created_at").bind(id),
         ctx.env.DB.prepare("SELECT player_id, friend_id, status, created_at FROM player_friends WHERE player_id = ?1 OR friend_id = ?1").bind(id),
@@ -470,6 +470,7 @@ export async function exportMe(ctx: Ctx): Promise<Response> {
         ctx.env.DB.prepare("SELECT ids, stars, count, updated_at FROM player_achievements WHERE player_id = ?1").bind(id),
         ctx.env.DB.prepare("SELECT suit, trail, frame, title, victory, updated_at FROM player_cosmetics WHERE player_id = ?1").bind(id),
         ctx.env.DB.prepare("SELECT ids, updated_at FROM player_badges WHERE player_id = ?1").bind(id),
+        ctx.env.DB.prepare("SELECT data, updated_at FROM player_outremonde WHERE player_id = ?1").bind(id),
     ]);
     await audit(ctx, id, "data_export");
     return json(ctx, {
@@ -498,6 +499,7 @@ export async function exportMe(ctx: Ctx): Promise<Response> {
         achievements: achievementRows?.results ?? [],
         cosmetics: cosmeticRows?.results ?? [],
         badges: badgeRows?.results ?? [],
+        outremonde: outremondeRows?.results ?? [],
         // 2.19: ratings of the official levels, comments of the campaign and of the runs.
         ...(await campaignExport(ctx, id)),
         // 2.66: the player's clan (role, since when) and their pending invitations or applications.

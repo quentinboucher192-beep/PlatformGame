@@ -174,6 +174,7 @@ const WEB_ROUTES: [RegExp, RegExp][] = [
     [/^DELETE$/, /^\/api\/v1\/notifications\/[^/]+$/],
     [/^(POST|DELETE)$/, /^\/api\/v1\/players\/[^/]+\/follow$/],
     [/^PATCH$/, /^\/api\/v1\/players\/me$/],
+    [/^GET$/, /^\/api\/v1\/players\/me\/outremonde$/],  // 2.200: one's own progress in L'Outremonde, on the wiki's map (read only)
     [/^POST$/, /^\/api\/v1\/site\/session\/web$/],  // 2.180: an administrator's login on the site opens the administration
 ];
 

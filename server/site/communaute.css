@@ -300,6 +300,7 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .om-dot{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid #0b1022}
 .om-trouble p{margin:0 0 10px;padding:10px 12px;border:1px solid #ff8a5c;border-radius:9px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;overflow-wrap:anywhere}
 .om-trouble:empty{display:none}
+.om-mine:empty{display:none}
 @media (max-height:500px){.om-map{min-height:0;height:calc(100vh - 150px)}}
 .om-swatch{flex:none;width:22px;height:16px;border:2px dashed var(--dim)}
 .om-swatch.objet{width:14px;height:14px;border:1px solid #0b1022;background:#9be7ff;transform:rotate(45deg);margin:0 4px}

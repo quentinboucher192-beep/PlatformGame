@@ -24748,6 +24748,16 @@
     "Éditeurs : les décors des Conduits, des Sables creux et de la Forge noyée — trois matériaux de sol et trois plateformes.": "Editors: the scenery of the Conduits, the Hollow Sands and the Drowned Forge — three ground materials and three platforms.",
     "Éditeurs : huit nouvelles créatures et Le Léviathan pâle, avec leurs six tirs, dans « Outremonde › Lacs du dessous ».": "Editors: eight new creatures and The Pale Leviathan, with their six shots, in “Otherworld › Lakes Below”.",
     "Site : le wiki montre l'Outremonde sur une carte géante — promène-toi, zoome, clique sur une salle, un coffre ou une créature — avec une fiche pour chaque chose et la page « Où tout débloquer ».": "Site: the wiki shows the Otherworld on a giant map — wander, zoom, click a room, a chest or a creature — with a page for each thing and “Where to unlock everything”.",
-    "Coopération et raids : quitter une partie n'ouvre plus le choix d'un pouvoir par-dessus l'écran suivant (en raid, le jeu pouvait se fermer).": "Co-op and raids: leaving a game no longer opens the power choice over the next screen (in a raid, the game could close)."
+    "Coopération et raids : quitter une partie n'ouvre plus le choix d'un pouvoir par-dessus l'écran suivant (en raid, le jeu pouvait se fermer).": "Co-op and raids: leaving a game no longer opens the power choice over the next screen (in a raid, the game could close).",
+    "liste d'identifiants de salles attendue": "list of room ids expected",
+    "deux nombres entre 0 et 1 attendus": "two numbers between 0 and 1 expected",
+    "Ma progression": "My progress",
+    "{0} {0|salle visitée|salles visitées} sur {1}, {2} {2|réussie|réussies}. Le jeu l'a envoyée le {3}.": "{0} {0|room visited|rooms visited} out of {1}, {2} done. The game sent it on {3}.",
+    "Rien de reçu du jeu pour l'instant : il envoie ta progression à partir de la version 2.200.0, quand tu joues connecté à ton compte.": "Nothing received from the game yet: it sends your progress from version 2.200.0 on, when you play signed in to your account.",
+    "Connecte-toi avec ton compte du jeu pour voir ta progression sur la carte.": "Sign in with your game account to see your progress on the map.",
+    "Ta progression n'a pas pu être lue : {0}": "Your progress could not be read: {0}",
+    "Ma progression : salle où tu n'es pas encore entré": "My progress: a room you have not entered yet",
+    "Ma progression : salle réussie": "My progress: a room done",
+    "Ma progression : Nova, là où le jeu l'a vue en dernier": "My progress: Nova, where the game last saw her"
   }
 }

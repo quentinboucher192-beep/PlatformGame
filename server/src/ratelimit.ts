@@ -99,6 +99,8 @@ export const RULES = {
     cosmetics: { name: "cosmetics", limit: 60, windowSeconds: 3600 },
     // The badges of the profile (2.41): sent after each choice of the Collection, like the items worn.
     badges: { name: "badges", limit: 60, windowSeconds: 3600 },
+    // L'Outremonde's progress shown on the wiki's map (2.200): the game sends it every 10 s and at each new room.
+    outremondeLive: { name: "outremonde_live", limit: 120, windowSeconds: 600 },
     projectCreate: { name: "project_create", limit: 10, windowSeconds: 3600 },
     projectInvite: { name: "project_invite", limit: 30, windowSeconds: 3600 },
     projectJoin: { name: "project_join", limit: 20, windowSeconds: 3600 },

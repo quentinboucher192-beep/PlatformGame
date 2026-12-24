@@ -18,6 +18,7 @@ import * as creators from "./creators";
 import * as achievements from "./achievements";
 import * as cosmetics from "./cosmetics";
 import * as badges from "./badges";
+import * as outremondeLive from "./outremondeLive";
 import * as campaign from "./campaign";
 import * as clans from "./clans";
 import * as raids from "./raids";
@@ -170,6 +171,8 @@ route("GET", `${V}/gifts/me`, (ctx) => gifts.myGifts(ctx));
 route("POST", `${V}/gifts/{giftId}/open`, (ctx) => gifts.openGift(ctx));
 route("POST", `${V}/gifts/parcels/{parcelId}/open`, (ctx) => gifts.openParcel(ctx));
 route("PUT", `${V}/players/me/badges`, (ctx) => badges.putBadges(ctx));
+route("PUT", `${V}/players/me/outremonde`, (ctx) => outremondeLive.putOutremonde(ctx));  // L'Outremonde's progress, for the wiki's map
+route("GET", `${V}/players/me/outremonde`, (ctx) => outremondeLive.getOutremonde(ctx));
 route("GET", `${V}/players/{playerId}`, players.getPlayer, { viewer: true });
 route("GET", `${V}/players/{playerId}/creations`, creators.creations, { viewer: true });
 route("GET", `${V}/players/{playerId}/followers`, creators.followers, { viewer: true });

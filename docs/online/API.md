@@ -174,6 +174,7 @@ de `wrangler.jsonc`, plafonnée à 1 000) multiplie toutes les limites.
 | `playtime` | 40 | 1 h | joueur | `POST /players/me/playtime` |
 | `cosmetics` | 60 | 1 h | joueur | `PUT /players/me/cosmetics` (tenue portée en ligne) |
 | `badges` | 60 | 1 h | joueur | `PUT /players/me/badges` (badges du profil, 2.41) |
+| `outremonde_live` | 120 | 10 min | joueur | `PUT /players/me/outremonde` (progression dans l'Outremonde montrée sur la carte du wiki, 2.200) |
 | `project_create` / `project_invite` | 10 / 30 | 1 h | joueur | `POST /projects`, `POST /projects/{id}/invites` |
 | `project_join` | 20 | 1 h | joueur | `POST /projects/join`, `POST /projects/{id}/join` |
 | `project_save` | 120 | 1 h | joueur | `PUT /projects/{id}/content` |
@@ -195,6 +196,7 @@ d'administration n'ont pas de limite propre.
 | `POST /records/submit`, `POST /challenges/{challengeId}/runs`, `POST /challenges/{challengeId}/attempts` | 4 Kio |
 | `PUT /players/me/cosmetics` | 1 Kio |
 | `PUT /players/me/badges` | 2 Kio |
+| `PUT /players/me/outremonde` | 160 Kio, 5 000 salles par liste |
 | `POST /admin/levels` | 256 Kio, 1 à 500 niveaux |
 | Avatar `PUT /players/me/avatar` | 64 Kio, PNG carré 32 à 256 px, profondeur 8 bits |
 | Replay `PUT /records/{recordId}/replay`, `PUT /challenges/runs/{runId}/replay`, `PUT /challenges/attempts/{attemptId}/replay` | 1 Mio compressé, 72 o à 4 Mio décompressé |
@@ -1520,6 +1522,22 @@ Ghost Racing (2.18) n'ajoute aucune route : les fantômes en ligne sont les repl
 records déjà servis par `GET /api/v1/records/{id}/replay` (records vérifiés) et
 `GET /api/v1/community/records/{id}/replay`. Le nouvel événement de replay `Split` (type 14,
 temps de passage) est ignoré par l'analyse du serveur (voir l'annexe).
+
+### 8.9 nonies bis Progression dans l'Outremonde (carte du wiki, 2.200)
+
+`PUT /api/v1/players/me/outremonde` (session du jeu, 120 fois par 10 minutes, 160 Kio) — corps
+`{"room": "r0_1", "at": [0.25, 0.5], "visited": ["seuil", "r0_1"], "done": ["seuil"]}`, chaque champ facultatif.
+Le corps **remplace** le précédent. Le serveur ne garde que les salles de sa propre copie du monde
+(`src/wikiOutremonde.generated.json`, celle du wiki) ; une salle réussie qui n'est pas visitée est retirée ; `at`
+(la place de Nova dans sa salle, deux nombres entre 0 et 1) n'est gardé qu'avec une salle connue. Une liste qui n'est
+pas une liste d'identifiants (`[a-z0-9_-]`, 64 caractères, 5 000 au plus) ou un champ inconnu : `400`, rien n'est
+écrit. Affichage seulement : rien d'autre ne lit ces données.
+
+`GET /api/v1/players/me/outremonde` — `{"progress": null}` tant que le jeu n'a rien envoyé, sinon
+`{"progress": {room, at, visited, done, updated_at}}`, relu contre le monde du serveur. Le cookie du site
+communautaire ouvre cette lecture (sa propre progression seulement), jamais l'écriture. Table `player_outremonde`
+(migration `0382`), dans l'export des données, effacée avec le compte et lors d'une migration de compte.
+Détails : `WIKI_OUTREMONDE.md`, « Ma progression ».
 
 ### 8.9 decies Campagne : notes des niveaux, commentaires des niveaux et des courses (2.19)
 

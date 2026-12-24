@@ -413,6 +413,8 @@ export async function performMigration(ctx: Ctx, plan: MigrationPlan): Promise<M
             );
         else if (!sb && replace) stmts.push(st("DELETE FROM player_badges WHERE player_id = ?2"));
         stmts.push(st("DELETE FROM player_badges WHERE player_id = ?1"));
+        // The progress shown on the wiki's map follows the game, not the account: the game sends it again, signed in to the target.
+        stmts.push(st("DELETE FROM player_outremonde WHERE player_id = ?1"));
     }
 
     // Rewards won (titles, suits created by an admin, items): the union, the earliest date; the

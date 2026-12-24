@@ -4,7 +4,7 @@
 // writes a whole region in the page, so that the browser's own search (Ctrl+F) finds any word of it.
 
 import { h, fill } from "./dom.js";
-import { t, N_, num, language } from "./i18n.js";
+import { t, N_, num, language, when } from "./i18n.js";
 import { CHEST_KINDS, FICHE_TYPES, MAP_MARKS, MARK_LAYER, PASSAGE_KINDS, ROOM_KINDS, SECRET_WALL, omCreatureType, omEverythingHref, omHref, omListed, omLoader, omMapHref, omMaps, omNavbox, omNumbered, omPlayable, omSearch, omUnlocks, RESULT_TYPES } from "./outremonde-data.js";
 
 const SECTIONS = [
@@ -499,7 +499,7 @@ function sample(art, key, cols = 1) {
 }
 
 async function pageMap(ctx) {
-    const [{ createMap, PLAN_DOTS }, art] = await Promise.all([import("./outremonde-carte.js"), import("./outremonde-art.js")]);
+    const [{ createMap, PLAN_DOTS, DONE, NOVA }, art] = await Promise.all([import("./outremonde-carte.js"), import("./outremonde-art.js")]);
     const panel = h("div", { class: "om-panel", "aria-live": "polite" });
     // A region whose map did not come: said aloud, with a way to ask again — never an endless « Chargement… ».
     const trouble = h("div", { class: "om-trouble", role: "alert" });
@@ -573,6 +573,32 @@ async function pageMap(ctx) {
         if (layer && !map.shown(layer)) (map.setShown(layer, true), (boxes[layer].checked = true));
         map.setMark(key);
     };
+    // « Ma progression » (2.200): what the game last sent for the signed-in player, read again every 10 s while the page
+    // is in view (GET /players/me/outremonde: the player's own, nobody else's).
+    const mine = h("p", { class: "hint om-mine", "aria-live": "polite" });
+    const mineBox = h("input", { type: "checkbox", checked: ctx.ui.signedIn?.() ?? false, onchange: () => (mineBox.checked ? readMine() : (map.setProgress(null), fill(mine))) });
+    let placed = false; // the page is built before it is shown: only a map that was shown and is gone stops the reading
+    async function readMine() {
+        if (!map.el.isConnected) return placed && clearInterval(mineTimer);
+        placed = true;
+        if (!mineBox.checked || document.visibilityState !== "visible") return;
+        try {
+            const p = (await ctx.ui.get("/players/me/outremonde", true)).progress;
+            if (!mineBox.checked) return;
+            map.setProgress(p);
+            fill(
+                mine,
+                p
+                    ? t("{0} {0|salle visitée|salles visitées} sur {1}, {2} {2|réussie|réussies}. Le jeu l'a envoyée le {3}.", p.visited.length, ctx.rooms.length, p.done.length, when(p.updated_at))
+                    : t("Rien de reçu du jeu pour l'instant : il envoie ta progression à partir de la version 2.200.0, quand tu joues connecté à ton compte."),
+            );
+        } catch (e) {
+            map.setProgress(null);
+            fill(mine, e?.status === 401 ? t("Connecte-toi avec ton compte du jeu pour voir ta progression sur la carte.") : t("Ta progression n'a pas pu être lue : {0}", e?.message ?? ""));
+        }
+    }
+    const mineTimer = setInterval(readMine, 10000);
+    if (mineBox.checked) setTimeout(readMine, 0);
     const marks = h("select", { class: "om-select", onchange: (e) => mark(e.target.value) }, MARKS.filter(([k]) => !k || MAP_MARKS[k]).map(([k, text]) => h("option", { value: k }, t(text))));
     const legend = [
         [sample(art, "creature/" + (ctx.index.art.creatures[0] ?? "")), t("Créature (clique pour sa fiche)")],
@@ -598,6 +624,9 @@ async function pageMap(ctx) {
         [h("span", { class: "om-swatch secret" }), t("Mur secret, qu'on traverse (cadre en pointillés sur la roche)")],
         [h("span", { class: "om-swatch cachee" }), t("Salle cachée (bord en pointillés)")],
         [h("span", { class: "om-swatch base" }), t("Terrain de ta base")],
+        [h("span", { class: "om-swatch", style: "background:rgba(2,5,4,.62)" }), t("Ma progression : salle où tu n'es pas encore entré")],
+        [h("span", { class: "om-swatch", style: `border:2px solid ${DONE}` }), t("Ma progression : salle réussie")],
+        [h("span", { class: "om-dot", style: `background:${NOVA}` }), t("Ma progression : Nova, là où le jeu l'a vue en dernier")],
     ];
     return [
         h("p", { class: "hint" }, t("Le monde tel qu'il est dans le jeu, chaque chose à sa vraie place. Fais glisser pour te promener, zoome à la molette ou en écartant deux doigts, clique sur ce que tu vois. Au clavier : les flèches pour avancer, + et − pour zoomer, 0 pour tout voir, Entrée pour choisir ce qui est sous la croix.")),
@@ -614,7 +643,9 @@ async function pageMap(ctx) {
             ),
             h("label", { class: "om-check" }, t("Mettre en évidence :"), " ", marks),
             LAYERS.map(check),
+            h("label", { class: "om-check" }, mineBox, " ", t("Ma progression")),
         ),
+        mine,
         trouble,
         h("div", { class: "om-carte" }, map.el, panel),
         h("details", { class: "om-legend" }, h("summary", {}, t("Légende")), h("p", { class: "hint" }, t("Le sol, le décor et les choses sont les images du jeu. Les cadres en pointillés, les points et les traits sont des symboles de la carte. Les lumières ne sont qu'esquissées ; le ciel, la pénombre, les particules et les animations du jeu ne sont pas montrés.")), h("ul", { class: "om-legend-list" }, legend.map(([pic, text]) => h("li", {}, h("span", { class: "om-leg" }, pic), h("span", {}, text))))),

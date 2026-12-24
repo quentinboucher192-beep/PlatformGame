@@ -20,6 +20,7 @@ const PLAN = { om_coffre: "#ffd36b", checkpoint: "#39f0d8", om_marchand: "#ff7a1
 const PLAN_BOSS = "#e01e37";
 export const PLAN_DOTS = { ...PLAN, boss: PLAN_BOSS };
 const ACCENT = "#39f0d8";
+export const DONE = "#8be36f", NOVA = "#ff9f43"; // « Ma progression »: a room done, Nova's dot (the legend shows both)
 const FRAMES = { passage: PLAN.passage, power_gate: PLAN.power_gate, faux_mur: SECRET, door: "#9fb0cc", om_terrain: "#ffd36b" };
 
 /**
@@ -42,6 +43,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
     let view = { scale: 0.05, x: 0, y: 0 }, size = [0, 0], minScale = 0.01;
     let selected = null, selectedRoom = null, hover = null, mark = "", dirty = false, fitted = false, frame = 0, keyboard = false;
     let start = null; // a room to open on, once its region is there
+    let progress = null; // the player's own, from the game (setProgress): { visited: Set, done: Set, room, at }
     const show = { creatures: true, tresors: true, eclats: true, decor: true, noms: true };
 
     const toScreen = (x, y) => [(x - view.x) * view.scale, (y - view.y) * view.scale];
@@ -419,9 +421,15 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
             for (const room of d.rooms) {
                 if (!touches(room.rect, vr)) continue;
                 const b = box(room.rect);
-                g.strokeStyle = colorOf.get(room.region);
-                g.globalAlpha = room.kind === "cachee" ? 0.75 : 0.35;
-                g.lineWidth = 1;
+                const done = progress?.done.has(room.id);
+                if (progress && !progress.visited.has(room.id)) {
+                    // « Ma progression »: a room never entered stays in the dark.
+                    g.fillStyle = "rgba(2, 5, 4, 0.62)";
+                    g.fillRect(...b);
+                }
+                g.strokeStyle = done ? DONE : colorOf.get(room.region);
+                g.globalAlpha = done ? 0.9 : room.kind === "cachee" ? 0.75 : 0.35;
+                g.lineWidth = done ? 2 : 1;
                 g.setLineDash(room.kind === "cachee" ? [6, 5] : []);
                 g.strokeRect(b[0] + 0.5, b[1] + 0.5, b[2] - 1, b[3] - 1);
                 g.setLineDash([]);
@@ -452,6 +460,18 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
                     g.arc(b[0] + b[2] / 2, b[1] + b[3] / 2, Math.max(11, Math.hypot(b[2], b[3]) / 2 + 5), 0, Math.PI * 2);
                     g.stroke();
                 }
+        }
+        const nova = progress?.room && progress.at && allRooms().find((r) => r.id === progress.room);
+        if (nova) {
+            // Where Nova was when the game last said: a dot in the room, ringed so it reads on any ground.
+            const [x, y] = toScreen(nova.rect[0] + progress.at[0] * nova.rect[2], nova.rect[1] + progress.at[1] * nova.rect[3]);
+            g.beginPath();
+            g.arc(x, y, 7, 0, Math.PI * 2);
+            g.fillStyle = NOVA;
+            g.fill();
+            g.lineWidth = 2.5;
+            g.strokeStyle = "#ffffff";
+            g.stroke();
         }
         if (selectedRoom) {
             g.strokeStyle = ACCENT;
@@ -651,6 +671,11 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
             invalidate();
         },
         shown: (key) => show[key],
+        /** « Ma progression »: the rooms entered and done, and where Nova is (null: the plain map). */
+        setProgress(p) {
+            progress = p && { visited: new Set(p.visited), done: new Set(p.done), room: p.room, at: p.at };
+            invalidate();
+        },
         /** The things of a room, once its region is loaded: a wall or a passage between two rooms is in both. */
         thingsOf: (room) => [...loaded.values()].flatMap((d) => d.map.things.filter((o) => (o.rooms ? o.rooms.includes(room.id) : o.room === room.id))),
     };
