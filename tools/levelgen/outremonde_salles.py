@@ -23,13 +23,15 @@ REGIONS = {"racines": "Les Racines suspendues",  # les régions du générateur 
 REGIONS = {r: next(c for c in CATALOGUE["regions"] if c["nom"] == nom) for r, nom in REGIONS.items()}
 PREVUS = {r: set(c["types_courants"] + c["types_rares"]) for r, c in REGIONS.items()}
 FREQUENCE = {"courant": 30, "régulier": 20, "rare": 10, "unique": 0}  # le poids au tirage, et le plus de salles par région
+REPERE = 20  # règle 11 (2.200) : les passages entre deux grands repères, au moins
+MONTEE = 0.6  # règle 7 bis (2.200) : combien la distance au Seuil penche le tirage vers les salles tendues
 LOIN = 7  # règle 2 : aucune salle de même variante jusque-là (5 au Seuil et au Cœur, le jour où ils en auront)
 # Règle 9 : la plus simple variante d'un type est la 1, sauf pour ceux que la règle nomme.
 PREMIERE = {"sol_interdit": 4, "grand_puits": 2, "tete_en_bas": 2, "pas_un_bruit": 5, "longue_meche": 3, "dedale_tuyaux": 4, "grande_casse": 2}
 MECANIQUES = {"", "lianes", "sous_plateformes", "troncs"}
 RECOMPENSES = {"eclats": "shard", "coeur": "heart_container", "coffre": "om_coffre", "objet": "om_objet", "cle": "om_objet",
                "relique": "relic", "raccourci": None, "aucune": None}  # classe : ce que la salle doit alors contenir
-SANS_SIGNATURE = {"halte", "etal", "passage_retour"}  # règle 3 : les trois exceptions du catalogue
+SANS_SIGNATURE = {"halte", "etal", "passage_retour", "grand_repere"}  # règle 3 : les exceptions du catalogue (le repère : un tous les REPERE passages, 2.200)
 
 # Ce que chaque objet émet (un autre nom de déclencheur ne dirait rien : l'événement ne partirait jamais).
 EMET = {"lever": {"activate", "deactivate"}, "receptor": {"activate", "deactivate"}, "pressure_plate": {"pressed", "released"},
@@ -203,7 +205,8 @@ class K:
             return "règle 3 (signature déjà prise 2 fois)"
         if not impose:
             # Les parts se jugent sur la région finie : d'ici là, 5 salles par type et 2 par variante passent toujours.
-            if len(meme) >= FREQUENCE[FICHES[nom]["frequence"]] or len(meme) + 1 > max(5, 0.12 * len(dans)):
+            part = FREQUENCE[FICHES[nom]["frequence"]] or len(dans) // 30  # « unique » : un repère pour 30 salles (règle 11)
+            if len(meme) >= part or len(meme) + 1 > max(5, 0.12 * len(dans)):
                 return "règle 4 (part du type)"
             if sum(g["variante"] == v for g in meme) + 1 > max(2, 0.03 * len(dans)):
                 return "règle 4 (part de la variante)"
@@ -239,10 +242,19 @@ class K:
             choix = {n: [v for v in vs if not force.get(n) or v in force[n]] for n, vs in choix.items()
                      if n in force or n == "halte" and R.id in self.balises}
         poids = {n: FREQUENCE[FICHES[n]["frequence"]] for n, vs in choix.items() if vs}
+        if liv >= 1:
+            # Règle 7 bis (2.200) : la tension monte avec la distance au Seuil. Près, le tirage préfère le calme ; loin,
+            # l'effort et la pression. Les salles livrées avant (release 0) gardent leur tirage à l'octet.
+            u = self.eloignement(R.id)
+            poids = {n: p * max(0.25, 1 + MONTEE * (u - 0.5) * (TYPES[n].tension - 1.5)) for n, p in poids.items()}
         if R.id in self.balises:
             noms = [n for n in poids if n == "halte"]
         else:
             noms = sorted((n for n, p in poids.items() if p and n != "halte"), key=lambda n: hasard(n) ** (1 / poids[n]), reverse=True)
+            # Règle 11 (2.200) : un type « unique » (le grand repère) est essayé d'abord, là où aucun n'est à moins de REPERE passages.
+            fiches = self.fiches(sauf=R.id)
+            noms = [n for n, vs in choix.items() if vs and FICHES[n]["frequence"] == "unique" and not any(
+                fiches[m]["type"] == n for m in self.proches(R.id, REPERE) if m in fiches)] + noms
             noms.sort(key=lambda n: not TYPES[n].forme)  # une grande salle est d'abord à ceux qui en demandent une
         for nom in [n for n in noms if cases.get(TYPES[n].forme, 2) < 2]:
             self.refus[nom, "demande une salle " + TYPES[nom].forme] += 1
@@ -267,6 +279,17 @@ class K:
                 self.refus[nom, raison] += 1
         self.ordinaires.append(R.id)
         return False
+
+    def eloignement(self, r):
+        """De 0 (la salle de sa livraison la plus proche du Seuil, dans sa région) à 1 (la plus loin)."""
+        if not hasattr(self, "_loin"):
+            self._loin = {}
+            for n in self.rooms:
+                cle = self.age[n], self.region(n)
+                lo, hi = self._loin.get(cle, (self.depth[n], self.depth[n]))
+                self._loin[cle] = min(lo, self.depth[n]), max(hi, self.depth[n])
+        lo, hi = self._loin[self.age[r], self.region(r)]
+        return (self.depth[r] - lo) / (hi - lo) if hi > lo else 0.5
 
     def interdit_variante(self, R, nom, v):
         """Une halte de la même variante trop près (règle 2) : à éviter quand une autre est écrite."""
@@ -294,6 +317,14 @@ class K:
                 fautes.append("%s : règles 5 et 6, %d types (18 au moins), %d exclusifs (2 au moins)" % (region, len(compte), len(uniques)))
             lignes.append("types : %d salles bâties d'après le catalogue (%s) ; %d salles ordinaires faute de type possible" % (
                 len(ici), ", ".join("%s %d" % c for c in sorted(compte.items())), len(vaines)))
+            for liv in sorted({self.age[r] for r in ici if self.age[r] >= 1}):
+                for sans_haltes in (False, True):  # règle 7 bis : la tension moyenne, du plus près du Seuil au plus loin
+                    tiers = [[], [], []]
+                    for r in ici:
+                        if self.age[r] == liv and not (sans_haltes and self.rooms[r].fiche["type"] == "halte"):
+                            tiers[min(2, int(3 * self.eloignement(r)))].append(self.rooms[r].fiche["tension"])
+                    lignes.append("tension (livraison %d%s) : près %s, milieu %s, loin %s" % (liv, ", haltes à part" if sans_haltes else "", *(
+                        "%.2f" % (sum(x) / len(x)) if x else "-" for x in tiers)))
             # Affichées seulement : la 5, la 6 et la 11 n'ont de sens que dans une grande région, la 7 et la 15 sont des buts.
             troupe = {r: sorted(props(o)["enemy"] for o in self.rooms[r].objets if o["type"] == "enemy") for r in ici}
             combat = {r for r in ici if TYPES[self.rooms[r].fiche["type"]].combat}
@@ -3755,7 +3786,7 @@ def piste_elan(K, R, v):
 
 
 # ------------------------------------------------------------------------------ les grandes salles et l'étal (éteints : 99)
-# Rien d'ici n'entre dans un tirage : `grand_repere` et `antre_du_gardien` sont « unique » (poids 0), et `etal` attend sa
+# Rien d'ici n'entre dans le tirage pondéré : `grand_repere` et `antre_du_gardien` sont « unique » (poids 0), et `etal` attend sa
 # livraison (ETEINT : la session qui livre le monde y met son numéro).
 
 
@@ -3853,12 +3884,12 @@ def grand_repere_tronc(K, R, x0, w, haut, cote, branche):
     return levier, paroi, fond, nid
 
 
-@type_de_salle(depuis=(ETEINT,), tension=2)
+@type_de_salle(depuis=(1,), tension=2)
 def grand_repere(K, R, v):
     """Le grand repère des Racines : l'arbre creux. On passe sous ses racines, on le grimpe de l'intérieur de nœud en
     nœud ; au nid, un levier le réveille : ses lanternes s'allument du pied à la cime et sa maîtresse branche s'ouvre.
     Une case : la branche est une niche. Deux cases de large : c'est une galerie, et le trésor est au bout.
-    Jamais tiré (fréquence « unique ») : la session qui agrandit le monde le place."""
+    Fréquence « unique » : essayé avant le tirage là où aucun autre n’est à moins de REPERE passages (2.200)."""
     if R.cases not in ((1, 1), (2, 1)):
         raise K.Impossible("une ou deux cases de large")
     L, F = K.L, R.F

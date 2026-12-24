@@ -181,7 +181,7 @@ def main(argv):
     if nom not in GRILLES:
         sys.exit("grille inconnue : %s (%s)" % (nom, ", ".join(GRILLES)))
     code, texte = generer(d, GRILLES[nom])
-    print("\n".join(l[:400] for l in texte.splitlines() if l.startswith(("rooms", "types", "no way"))))
+    print("\n".join(l[:400] for l in texte.splitlines() if l.startswith(("rooms", "types", "tension", "no way"))))
     if code:
         sys.exit(texte[-600:])
     pareil = empreinte(d) == MESURE[nom]
