@@ -72,25 +72,36 @@ The kit:
   through the local stretch); cols = {selector: "#hex"}; hide = selectors not drawn; coeur = the heart's level (below), heart = its three
   labels; crete 0 lying .. 1 erect, erect = {label: points erect} (the mark goes from its points to these, through `mix`); under / add = marks
   drawn first / last; keep = {selector: k}: only k of its pixels are kept (a fixed pattern of frame pixels: « la moitié des pixels de feuilles
-  effacés »: keep={"fanion": 0.5}).
+  effacés »: keep={("fanion du haut", "fanion du milieu"): 0.5}); it comes off in patches of 3x3 frame pixels.
 * Point functions (compose with `chain(f, g)`, in that order): `move(dx, dy)`, `turn(c, deg)` (positive: clockwise on the screen, x right y
   down), `scale(c, sx, sy)`, `along(a, b, dx, dy, p=1.0)` (moves a point by its share t^p of the way from a to b: the tips of a pennant that
-  bend, a root that stretches), `toward(c, k)` (closer to c by the share k: what closes), `mix(a, b, t)` (two lists of points).
+  bend, a root that stretches), `toward(c, k)` (closer to c by the share k: what closes), `where(cond, f)` (f only for the points where cond(x, y)), `mix(a, b, t)`
+  (two lists of points). A point function is also tried on whole sample grids (numpy arrays, for `Moitie`): write it with arithmetic.
 * THE HEART, `coeur=`: 0 the rest drawing (n0); 1 (n1) one pixel bigger each side, filled with the clear tone; 2 (n2) two pixels bigger, the
   clear tone inside a ring of 1 pixel of the bright tone; "h" (a hurt) the rest size in the clear tone; -1 out (#8a4a1c, #6e1f52, #1f6b45),
-  -2 out at last (#4a3228, #4a3228, #143d2c). Its colour is read on its mark (ambre ffc24a, rose ff7cc0, menthe 7cf0a8): `COEURS`. The heart
+  -2 out at last (#4a3228, #4a3228, #143d2c). Its socket (logement) grows with it (n1: 1, n2: 2), so it stays set in the wood. Its colour is read on its mark (ambre ffc24a, rose ff7cc0, menthe 7cf0a8): `COEURS`. The heart
   sunk in a back (Aubier, L'Écorcé): its wound #2b1d1a is an ordinary mark drawn just before, `plaie=` the margin it keeps round n2 (it grows
   with the heart, so that the heart stays sunk in it, never laid on).
 * `Toile(W, H, rot=, center=, offset=, cut=)`: the canvas; `cut` a `Moitie` or a list of them: only what lies on one side of a line is drawn
-  (the plant that splits). `Moitie(a, b, deg=0.0, side=1, about=None, dx=0, dy=0, drop=0)`: the half to the right of a->b (side=-1: left), turned
-  by `deg` round `about` (a by default), moved by dx, dy + drop (pixels). Two halves of one frame: two `Toile`, `over(...)` of both.
+  (the plant that splits). `Moitie(a, b, deg=0.0, side=1, about=None, dx=0, dy=0, drop=0, also=())`: what lies on your left hand as you walk
+  from a to b (a line drawn downwards: its right part; rightwards: its upper part; side=-1 the other), and on the sides of the lines of `also`
+  [(a, b, side)]; turned by `deg` round `about` (a by default), moved by dx, dy + drop (pixels). Two halves of one frame: two `Toile`, `over(...)` of both.
 * The death of the region (the heart out from frame 1 or 2, the plant splits, a few chips are left; each fiche says what goes where):
-  `fente(pts, col="#2b1d1a", w=1)` the dark crack (a T mark), `eclat(col, c, ang=0.0, size=2)` a chip of 3 to 5 pixels lying on the ground,
-  `miettes(col, pts)` loose pixels, `etincelles(col, c, r, n=6, turn=0.0)` points in a ring (« s'ouvre en étincelles »). `Bete.vide(marks)` a
+  `fente(pts, col="#2b1d1a", w=1)` the dark crack (a T mark, laid only over what is drawn), `eclat(col, c, ang=0.0, size=2)` a chip of 3 to 5 pixels lying on the ground,
+  `miettes(col, pts)` loose pixels, `etincelles(col, c, r, n=6, turn_=0.0)` points in a ring (« s'ouvre en étincelles »). `Bete.vide(marks)` a
   frame with nothing but those marks (the last frames). `tombe(c, deg, dy)`: what falls over round its foot c and comes down dy.
 * `Bete`: the base of the creatures: W, H, BOX, MARKS, COEUR (three labels), CRETE ({label: erect points}), `f(**kw)` one frame (dessine's
   arguments, and dx, dy, tilt (degrees, round `center`, the pivot by default), cut), `vide(marks)`, `rangees()` the clips, `REGION` "racines"
-  by default; `clips()` checks that no frame touches the left, the right or the top edge of the frame (a warning, an effect may on purpose).
+  by default; SHIFT = (sx, sy): the fiche's drawing moved in its frame when its rest drawing touches an edge (a frame pixel there would lose
+  its outline as soon as the beast leans): give BOX already moved (the pivot moves with it: say it in the notes of integration).
+  `clips()` notes the frames that reach the left, the right or the top edge. Clips: `idle`, `hurt` and `death` are REQUIRED (the build
+  refuses a sheet without them), then those of the fiche in its order (walk or move, telegraph, attack, summon, run...). A tremble of 1
+  pixel: `dx=1` (or -1) on the frame. A rim round a piece (« drupe bordée #fff2b0 »): the same E one pixel bigger in that colour, in `add`
+  just before the piece drawn again.
+* `under` and `add` take marks or lists of marks (`miettes`, `etincelles`, `eclat` all fit). A selector that picks no mark stops the build
+  (a misspelt label would otherwise do nothing).
+* The x4: the same marks on a canvas 4 times finer, sampled 2x2 (as every x4 of the bestiary): its colours are flat but at the edges
+  between two colours and at the outline, where they blend; the x1 is flat everywhere (the self-check measures it).
 * Animation helpers: `tremble(i, n, last=2, amp=1.0)` (common), `ombre(img)` the silhouette of a frame (what the bestiary shows of a creature
   not met), `annonce(img, a=180)` the frame under the engine's telegraph glow (additive 255, 60, 90, alpha 60 to 180: EnemyAttacks.cpp).
 * Shots (tools/assetgen/outremonde_projectiles_racines_roles.py): 16x16 frames drawn the same way, `Toile(16, 16)`, `dessine`, `finish`.
@@ -155,16 +166,17 @@ def ink(col, bare=False):
 class Mark:
     """One mark of a fiche: kind "P" (polygon), "E" (ellipse, pts = its two corners), "T" (a line `w` thick), "X" / "XE" (holes); `bare`:
     no outline of its own (pixels laid on the silhouette)."""
-    __slots__ = ("kind", "col", "pts", "w", "label", "bare")
+    __slots__ = ("kind", "col", "pts", "w", "label", "bare", "decal")
 
-    def __init__(self, kind, col, pts, w=1, label="", bare=False):
+    def __init__(self, kind, col, pts, w=1, label="", bare=False, decal=False):
         self.kind, self.col, self.pts, self.w, self.label, self.bare = kind, col and col.lower(), [tuple(map(float, q)) for q in pts], w, label, bare
+        self.decal = decal
 
     def __repr__(self):
         return "Mark(%s%s %s %s [%s])" % (self.kind, self.w if self.kind == "T" else "", self.col, self.pts, self.label)
 
     def copy(self, **kw):
-        m = Mark(self.kind, self.col, self.pts, self.w, self.label, self.bare)
+        m = Mark(self.kind, self.col, self.pts, self.w, self.label, self.bare, self.decal)
         for k, v in kw.items():
             setattr(m, k, v)
         return m
@@ -264,6 +276,11 @@ def toward(c, k):
     return lambda q: (q[0] + (c[0] - q[0]) * k, q[1] + (c[1] - q[1]) * k)
 
 
+def where(cond, f):
+    """`f` only for the points for which cond(x, y) holds (a root, the tip of a polygon): where(lambda x, y: x > 33 and y > 58, move(3, 0))."""
+    return lambda q: f(q) if cond(q[0], q[1]) else q
+
+
 def chain(*fs):
     def f(q):
         for g in fs:
@@ -285,17 +302,22 @@ def tombe(c, deg, dy=0.0, dx=0.0):
 
 # ------------------------------------------------------------------ the canvas
 class Moitie:
-    """The half of a frame to the right of the line a->b (side=-1: the left), turned by `deg` round `about` (a) and moved by (dx, dy + drop)."""
+    """A piece of a frame: what lies on one side of the line a->b (side=1: on your left hand as you walk from a to b on the screen, so the
+    right part for a line drawn downwards, the upper part for a line drawn rightwards; -1 the other side), and on the given sides of the
+    lines of `also` [(a, b, side), ...] (a piece cut by two lines); turned by `deg` round `about` (a) and moved by (dx, dy + drop)."""
 
-    def __init__(self, a, b, deg=0.0, side=1, about=None, dx=0.0, dy=0.0, drop=0.0):
+    def __init__(self, a, b, deg=0.0, side=1, about=None, dx=0.0, dy=0.0, drop=0.0, also=()):
         self.a, self.b, self.deg, self.side, self.about, self.dx, self.dy = a, b, deg, side, about or a, dx, dy + drop
+        self.also = list(also)
 
     def f(self):
         return chain(turn(self.about, self.deg), move(self.dx, self.dy))
 
     def inside(self, x, y):
-        (ax, ay), (bx, by) = self.a, self.b
-        return ((by - ay) * (x - ax) - (bx - ax) * (y - ay)) * self.side >= 0
+        ok = True
+        for (ax, ay), (bx, by), side in [(self.a, self.b, self.side)] + self.also:
+            ok = ok & (((by - ay) * (x - ax) - (bx - ax) * (y - ay)) * side >= 0)
+        return ok
 
 
 class Toile(TCanvas):
@@ -322,9 +344,10 @@ class Toile(TCanvas):
         return super().put(mask, inten, mat, bias, decal, clip, within)
 
 
-def _motif(cv, k, seed=1):
-    """A fixed pattern of FRAME pixels, the share `k` of them True: the same pixels at every scale."""
-    ix, iy = np.floor(cv.px).astype(np.int64), np.floor(cv.py).astype(np.int64)
+def _motif(cv, k, seed=1, cell=3):
+    """A fixed pattern of patches of `cell` x `cell` FRAME pixels, the share `k` of them True: the same pixels at every scale; patches,
+    not lone pixels, so that what crumbles comes off in pieces (lone pixels would each get their outline: noise)."""
+    ix, iy = np.floor(cv.px / cell).astype(np.int64), np.floor(cv.py / cell).astype(np.int64)
     h = (ix * 73856093) ^ (iy * 19349663) ^ (seed * 83492791)
     h = (h ^ (h >> 13)) * 1274126177
     return ((h >> 7) & 1023) < int(1024 * k)
@@ -382,7 +405,7 @@ def _raster(cv, m, f, clip=None):
     if clip is not None:
         mask = mask & clip
     cv.part(line=False)
-    return cv.put(mask, T[0], ink(m.col, m.bare))
+    return cv.put(mask, T[0], ink(m.col, m.bare), decal=m.decal)
 
 
 def _heart_marks(marks, heart, level, plaie=1):
@@ -414,6 +437,8 @@ def _heart_marks(marks, heart, level, plaie=1):
         if "centre" in at:
             rep[at["centre"]] = [marks[at["centre"]].copy(col=col)]
         return rep, kind
+    if "logement" in at:  # its socket grows with it: the heart stays set in it, never laid on
+        rep[at["logement"]] = [_grow(marks[at["logement"]], level)]
     if level == 1:
         rep[at["coeur"]] = [_grow(core, 1).copy(col=clair)]
     elif level == 2:
@@ -430,6 +455,15 @@ def _heart_marks(marks, heart, level, plaie=1):
 
 def dessine(cv, marks, moves=(), cols=None, hide=(), coeur=0, heart=None, crete=0.0, erect=None, under=(), add=(), keep=None, plaie=True):
     """Draws `marks` on `cv` (see the docstring). Returns the masks drawn, by index."""
+    flat = lambda xs: [m for x in xs for m in (x if isinstance(x, (list, tuple)) else [x])]  # noqa: E731
+    under, add = flat(under), flat(add)
+    hide = (hide,) if isinstance(hide, (str, int)) else hide
+    for name, sels in (("moves", [s for s, _ in moves]), ("cols", list(cols or ())), ("hide", list(hide)), ("keep", list(keep or ())),
+                       ("crete", list(erect or ()) if crete else [])):
+        for sel in sels:
+            for one in sel if isinstance(sel, (tuple, list, set, frozenset)) else [sel]:
+                if isinstance(one, str) and one != "*" and not any(picks(one, i, m) for i, m in enumerate(marks)):
+                    fail("racines2: the selector %r of %s picks no mark (labels: %s)" % (one, name, ", ".join(sorted({_key(m.label) for m in marks}))))
     rep = {}
     if heart and coeur not in (0, None):
         rep, _ = _heart_marks(marks, heart, coeur, plaie)
@@ -483,7 +517,9 @@ def dessine(cv, marks, moves=(), cols=None, hide=(), coeur=0, heart=None, crete=
 # ------------------------------------------------------------------ the death of the region
 def fente(pts, col="#2b1d1a", w=1):
     """The dark crack that opens the plant (a T mark)."""
-    return Tm(w, col, pts, "fente")
+    m = Tm(w, col, pts, "fente")
+    m.decal = True  # only over what is drawn: it never passes the silhouette
+    return m
 
 
 def eclat(col, c, ang=0.0, size=2):
@@ -532,6 +568,7 @@ class Bete:
     COEUR = None
     CRETE = None
     CENTER = None
+    SHIFT = (0, 0)   # the whole drawing moved in its frame (a fiche whose rest drawing touches an edge: BOX moves with it)
 
     def f(self, dx=0, dy=0, tilt=0.0, center=None, cut=None, **kw):
         """One frame: the marks drawn by `dessine(**kw)`, the whole moved by (dx, dy) and turned by `tilt` degrees round `center`
@@ -542,23 +579,27 @@ class Bete:
             kw.setdefault("erect", self.CRETE)
         if isinstance(cut, (list, tuple)):
             return over(*[self.f(dx, dy, tilt, center, h, **kw) for h in cut])
-        cv = Toile(self.W, self.H, rot=math.radians(tilt), center=c, offset=(dx, dy), cut=cut)
+        c = (c[0] - self.SHIFT[0], c[1] - self.SHIFT[1]) if center is None and self.CENTER is None else c
+        cv = Toile(self.W, self.H, rot=math.radians(tilt), center=c, offset=(dx + self.SHIFT[0], dy + self.SHIFT[1]), cut=cut)
         dessine(cv, kw.pop("marks", self.MARKS), **kw)
         return finish(cv)
 
     def vide(self, marks):
         """A frame with nothing but `marks` (the last frames of a death)."""
-        cv = Toile(self.W, self.H)
+        cv = Toile(self.W, self.H, offset=self.SHIFT)
         dessine(cv, [], add=marks)
         return finish(cv)
 
     def clips(self):
         rows = self.rangees()
+        touch = {}
         for name, frames, _ in rows:
             for i, img in enumerate(frames):
                 for side, line in (("left", img[:, 0, 3]), ("right", img[:, -1, 3]), ("top", img[0, :, 3])):
                     if line.any():
-                        print("racines2: WARNING %s: %s frame %d touches the %s edge" % (self.ID, name, i, side))
+                        touch.setdefault(side, []).append("%s %d" % (name, i))
+        for side, where_ in touch.items():  # the fiches fix the frames: a rest drawing that reaches an edge is theirs
+            print("racines2: note %s: the %s edge is reached in %s" % (self.ID, side, ", ".join(where_)))
         return rows
 
     def rangees(self):
@@ -567,7 +608,7 @@ class Bete:
 
 __all__ = [n for n in om.__all__ if n not in ("PAL",)] + [
     "om", "raster", "PAL", "P", "LINE", "STYLE", "WAX", "COEURS", "ink", "Mark", "Pm", "Em", "Tm", "Px", "Xm", "XEm", "lis", "picks",
-    "move", "turn", "scale", "along", "toward", "chain", "mix", "tombe", "Moitie", "Toile", "dessine", "fente", "eclat", "miettes",
+    "move", "turn", "scale", "along", "where", "toward", "chain", "mix", "tombe", "Moitie", "Toile", "dessine", "fente", "eclat", "miettes",
     "etincelles", "ombre", "annonce", "Bete"]
 
 
