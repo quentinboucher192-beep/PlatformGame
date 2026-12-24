@@ -37,7 +37,8 @@ float applyEase(Ease ease, float t) {
             t -= 2.625f / d1;
             return n1 * t * t + 0.984375f;
         }
-        case Ease::InOutSine: return -(std::cos(kPi * t) - 1.0f) / 2.0f;
+        // dmath: the moving platforms' route (simulation) — the system's cos differs between Windows and Linux.
+        case Ease::InOutSine: return -(dmath::cos(kPi * t) - 1.0f) / 2.0f;
     }
     return t;
 }
