@@ -13,6 +13,14 @@
 * **Essais** (`OM_FORCE`, `OM_LECON`) : ils ne touchent que les salles de la livraison la plus récente ; les salles livrées
   gardent leur type, leur leçon, et ne comptent pas dans les règles des salles nouvelles.
 
+**Avant le prochain agrandissement** (`outremonde_essai.py` sur le monde à 242 salles, le 24 décembre) : l'étape 0 passe (le monde
+se refait à l'octet, 1 403 noms gardés), puis :
+
+1. 56 des 84 cases voisines sont refusées (« no way into ») : les salles du bord sont bâties par un type et n'ont plus la place
+   d'un passage. Il faudra des portes réservées sur le bord, ou grandir depuis les 28 cases possibles.
+2. L'essai s'arrête aux 28 salles d'un coup : les Racines passeraient 150 salles typées avec un seul type exclusif
+   (`voyage_suspendu`) ; les règles 5 et 6 en demandent 2, et `fuyard` n'est jamais posé. Le rendre possible avant d'en ajouter.
+
 Ce qui suit est l'histoire du candidat, gardée pour qui refait un monde.
 
 ## Le refaire à l'identique
