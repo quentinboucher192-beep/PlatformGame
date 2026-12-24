@@ -24751,13 +24751,17 @@
     "Coopération et raids : quitter une partie n'ouvre plus le choix d'un pouvoir par-dessus l'écran suivant (en raid, le jeu pouvait se fermer).": "Co-op and raids: leaving a game no longer opens the power choice over the next screen (in a raid, the game could close).",
     "liste d'identifiants de salles attendue": "list of room ids expected",
     "deux nombres entre 0 et 1 attendus": "two numbers between 0 and 1 expected",
-    "Ma progression": "My progress",
     "{0} {0|salle visitée|salles visitées} sur {1}, {2} {2|réussie|réussies}. Le jeu l'a envoyée le {3}.": "{0} {0|room visited|rooms visited} out of {1}, {2} done. The game sent it on {3}.",
     "Rien de reçu du jeu pour l'instant : il envoie ta progression à partir de la version 2.200.0, quand tu joues connecté à ton compte.": "Nothing received from the game yet: it sends your progress from version 2.200.0 on, when you play signed in to your account.",
     "Connecte-toi avec ton compte du jeu pour voir ta progression sur la carte.": "Sign in with your game account to see your progress on the map.",
     "Ta progression n'a pas pu être lue : {0}": "Your progress could not be read: {0}",
     "Ma progression : salle où tu n'es pas encore entré": "My progress: a room you have not entered yet",
     "Ma progression : salle réussie": "My progress: a room done",
-    "Ma progression : Nova, là où le jeu l'a vue en dernier": "My progress: Nova, where the game last saw her"
+    "Ma progression : Nova, là où le jeu l'a vue en dernier": "My progress: Nova, where the game last saw her",
+    "Outremonde : les Racines s'agrandissent — 242 salles au lieu de 65 (177 nouvelles), 236 créatures au lieu de 55, et 34 balises de plus.": "Otherworld: the Roots grow — 242 rooms instead of 65 (177 new ones), 236 creatures instead of 55, and 34 more beacons.",
+    "Outremonde : plus tu t'éloignes du Seuil, plus les salles se corsent ; quatre grands arbres creux servent de repères en chemin.": "Otherworld: the further you go from the Threshold, the harder the rooms get; four great hollow trees serve as landmarks along the way.",
+    "Outremonde : les coffres des nouvelles salles cachent les trésors à revendre (Pièce d'épave, Gemme brute, Statuette ancienne), des balises portables, une carte et une Boussole des secrets.": "Otherworld: the chests of the new rooms hide the treasures to sell (Wreck part, Raw gem, Ancient statuette), portable beacons, a map and a Compass of secrets.",
+    "Outremonde : cinq cœurs de plus à trouver ; une fois à dix cœurs, chaque cœur de plus devient une vie.": "Otherworld: five more hearts to find; once you have ten hearts, each extra heart becomes a life.",
+    "Site : connecté à ton compte, la carte de l'Outremonde du wiki suit ta progression en direct (Ma progression).": "Site: signed in to your account, the wiki's Otherworld map follows your progress live (My progress)."
   }
 }

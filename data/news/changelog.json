@@ -1,4 +1,11 @@
 {
+  "2.200.0": [
+    "Outremonde : les Racines s'agrandissent — 242 salles au lieu de 65 (177 nouvelles), 236 créatures au lieu de 55, et 34 balises de plus.",
+    "Outremonde : plus tu t'éloignes du Seuil, plus les salles se corsent ; quatre grands arbres creux servent de repères en chemin.",
+    "Outremonde : les coffres des nouvelles salles cachent les trésors à revendre (Pièce d'épave, Gemme brute, Statuette ancienne), des balises portables, une carte et une Boussole des secrets.",
+    "Outremonde : cinq cœurs de plus à trouver ; une fois à dix cœurs, chaque cœur de plus devient une vie.",
+    "Site : connecté à ton compte, la carte de l'Outremonde du wiki suit ta progression en direct (Ma progression)."
+  ],
   "2.199.0": [
     "Outremonde : la Grande carte arrive dans la pause (onglet Carte). Bats un gardien, et tu voyages de balise en balise, sans rien dépenser ; rentrer au Seuil te soigne.",
     "Outremonde : la Brocante vend un établi et du bois flotté ; fabrique tapis et coffres pour ta base.",

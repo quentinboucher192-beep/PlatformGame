@@ -17916,6 +17916,12 @@
    ]
   },
   {
+   "fr": "Ce coffre est gardé : l'ouvrir réveille sa garde, et la grille tombe. Choisis ton moment.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Ce commentaire n'existe plus : retiré de la liste.",
    "where": [
     "ui/screens/AdminModeration.cpp"
@@ -18364,6 +18370,18 @@
    ]
   },
   {
+   "fr": "Ce levier ouvre trois grilles. Celle d'or retombe la première, puis celle d'argent, puis celle de bronze. Dans chaque loge, un levier te rouvre la sortie.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Ce levier éteint les cinq lanternes et lance le compte à rebours. Rallume-les toutes en passant dedans, dans l'ordre que tu veux : les grilles s'ouvrent alors, si elles ne sont pas déjà retombées.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Ce lien a déjà servi : ouvrez-en un nouveau depuis le jeu.",
    "where": [
     "server/src/web.ts"
@@ -18734,6 +18752,12 @@
    ]
   },
   {
+   "fr": "Ce pont ne tient qu'un instant sous tes pas. Ne sème pas ceux qui te suivent.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "ce poste",
    "where": [
     "server/site/assets.js"
@@ -18781,6 +18805,12 @@
    "fr": "Ce pseudonyme est réservé.",
    "where": [
     "server/src/auth.ts"
+   ]
+  },
+  {
+   "fr": "Ce puits n'a pas de fond : le portail d'en bas te rend en haut. À chaque tour, vise une niche ; la plus basse traverse la paroi, c'est la sortie.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -19077,6 +19107,12 @@
    "fr": "Ce rapport ne se lit plus (fichier abîmé ou d'une autre version du jeu).",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Ce rayon tue. Lance la caisse contre le mur, devant la bouche du couloir : elle coupe le rayon. Passe par-dessus, puis descends par le puits.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -19441,6 +19477,12 @@
    ]
   },
   {
+   "fr": "Ce tremplin te renvoie par-dessus le mur d'un seul bond. Dans l'autre sens, il faut grimper.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Ce verrou n'est plus le vôtre (expiré ou repris).",
    "where": [
     "server/src/tas.ts"
@@ -19578,6 +19620,12 @@
    ]
   },
   {
+   "fr": "Certaines bêtes passent là où la pierre ment. Suis-la des yeux avant de la suivre.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Certains murs de Pyralis sont creux : quand des éclats disparaissent dans la roche, suivez-les.",
    "where": [
     "data/levels/pyralis_01.json"
@@ -19617,6 +19665,12 @@
    "fr": "Ces données servent uniquement à fournir le service (comptes, classements, globe, amis, vérification des records) et à le protéger contre les abus. Base légale : l'exécution du service que vous demandez en créant un compte, et l'intérêt légitime de sécurité pour les journaux. Aucune donnée n'est vendue ni utilisée à des fins publicitaires.",
    "where": [
     "data/online/terms_fr.txt"
+   ]
+  },
+  {
+   "fr": "Ces fleurs s'ouvrent quand tu approches, puis se referment. Une étoile attend au-dessus de chacune, sauf la plus basse.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -19964,6 +20018,12 @@
    ]
   },
   {
+   "fr": "Cette barrière ne cède qu'à l'Onde énergétique. Retiens l'endroit : tu reviendras quand tu l'auras.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Cette branche du titan n'existe pas.",
    "where": [
     "server/src/raidMap.ts",
@@ -20142,6 +20202,12 @@
    "fr": "Cette forme n'est pas encore jouable : aucun gardien du monde ne la donne.",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Cette grille ne s'ouvre que de l'autre côté. Grimpe par-dessus le mur : ensuite, le passage restera ouvert.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -21128,6 +21194,12 @@
    "fr": "Chaque jour",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque levier ouvre des portes et en ferme d'autres. Trouve dans quel ordre les tirer : le trésor est derrière la dernière.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -22954,6 +23026,12 @@
    "fr": "Cinq dragons, puis trois têtes. Une seule vie.",
    "where": [
     "data/levels/drakonys_06.json"
+   ]
+  },
+  {
+   "fr": "Cinq étoiles ouvrent la grille. La salle en compte huit : prends celles qui te coûtent le moins.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -26289,6 +26367,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Connecte-toi avec ton compte du jeu pour voir ta progression sur la carte.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -33005,6 +33089,12 @@
    ]
   },
   {
+   "fr": "Derrière une porte à compte à rebours, un second levier la garde ouverte.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "des archives figées entre deux secondes…",
    "where": [
     "data/raids/asterion_balancier.json",
@@ -33547,6 +33637,12 @@
    ]
   },
   {
+   "fr": "Deux couloirs, l'un sur l'autre, les mêmes lanternes au même pas. Alors pourquoi celui du bas est-il plus court ?",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Deux crochets au sol, un sur la couronne au-dessus de lui : un joueur sur chacun, au même moment. Avec peu de joueurs, un crochet tient plus longtemps : × {0} à deux, × {1} seul.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -33568,6 +33664,12 @@
    "fr": "Deux entités « jumeaux liés » du même groupe sont liées",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Deux fresques, deux codes : l'une ment. Compte ses marques, compte les leviers : la menteuse se trompe aussi sur cette salle. Recopie l'autre.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -33619,6 +33721,12 @@
    ]
   },
   {
+   "fr": "deux nombres entre 0 et 1 attendus",
+   "where": [
+    "server/src/outremondeLive.ts"
+   ]
+  },
+  {
    "fr": "Deux ondes filent au sol vers les murs · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -33665,6 +33773,12 @@
    "fr": "Deux rotules à briser ensemble : le groupe se partage, une rotule chacun, à 3 s près (un pouvoir de tir).",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_4.json"
+   ]
+  },
+  {
+   "fr": "Deux sauts n'y suffisent pas, et ces murs ne se grimpent pas. Le Dash ne va pas que devant toi.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -52116,6 +52230,12 @@
    ]
   },
   {
+   "fr": "Ici les portes sont couchées : fermée, une porte est un plancher ; ouverte, c'est un trou. Il te faut des planchers pour monter et des trous pour passer.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Ici, c'est un essai : il reprend du début.",
    "where": [
     "ui/screens/GameScene.cpp"
@@ -56751,6 +56871,12 @@
    ]
   },
   {
+   "fr": "L'arbre creux. Passe sous ses racines et grimpe-le de l'intérieur : là-haut, un levier le réveille.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "L'ARCHONTE DES CATACOMBES",
    "where": [
     "data/enemies/archon_catacombs.json"
@@ -58778,6 +58904,12 @@
    ]
   },
   {
+   "fr": "La Bogue charge droit devant elle, sans regarder où elle roule.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "la Bombe plasma",
    "where": [
     "game/levels/CampaignPipeline.cpp"
@@ -59832,6 +59964,12 @@
    ]
   },
   {
+   "fr": "La fresque, tout en haut au-dessus de la chambre, parle en fleurs. Dans le coin, chaque fleur est posée à sa hauteur : tire les leviers qui sont à la hauteur des fleurs de la fresque, et seulement ceux-là.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "La Fumerolle les avala une à une, jusqu'à ce que son ventre brille comme une forge.",
    "where": [
     "data/stories/pyrrhax.json"
@@ -59859,6 +59997,12 @@
    "fr": "La galerie haute",
    "where": [
     "data/raids/asterion/bras_droit/zone_7.json"
+   ]
+  },
+  {
+   "fr": "La garde du coffre se réveille !",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -59952,6 +60096,12 @@
    ]
   },
   {
+   "fr": "La grande aiguille tourne sans s'arrêter. Quand elle est presque à plat, elle fait un pont : traverse à ce moment-là, pas avant.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "La gravité d'un secteur s'inverse · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -59961,6 +60111,12 @@
    "fr": "La gravité de Singularis vous attire !",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "La grille de gauche reste ouverte huit secondes : file, ou bats-toi.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -65057,6 +65213,12 @@
    ]
   },
   {
+   "fr": "Le levier du fond ouvre cette grille. Une fois qu'il est tiré, ne touche plus le sol : elle se refermerait. Deux lignes de branches reviennent ici ; celle du bas s'arrête en route.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "le levier du Mollet blindé l'ouvre",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
@@ -65072,6 +65234,12 @@
    "fr": "le levier du Tibia l'ouvre",
    "where": [
     "data/raids/asterion/jambe_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "Le levier est là-haut. Il ouvre trois grilles, à l'autre bout de la salle : celle d'or retombe la première. Pour revenir à temps, saute et attrape la tyrolienne.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -65121,6 +65289,12 @@
    "fr": "Le magma du creuset ancestral a pris forme et défend sa forge.",
    "where": [
     "data/enemies/crucible_heart.json"
+   ]
+  },
+  {
+   "fr": "Le magma monte : perche-toi !",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -65464,6 +65638,12 @@
    "fr": "Le mot sera compris comme la notion choisie, sur cet ordinateur seulement (64 mots au plus ; « Mots appris », plus bas, les retire). Les notions grises ne s'apprennent pas.",
    "where": [
     "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "Le mur mentait : une cache dans la pierre !",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -65894,10 +66074,22 @@
    ]
   },
   {
+   "fr": "Le pilier est un miroir. D'un côté les cristaux, de l'autre leurs leviers : tire ceux qui font face à un cristal allumé, et seulement ceux-là.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Le plafond s'effondre !",
    "where": [
     "data/enemies/echo_prime_sentinel.json",
     "data/enemies/prime_sentinel.json"
+   ]
+  },
+  {
+   "fr": "Le plafond se fend : le magma gagne ce côté !",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -67157,6 +67349,12 @@
    "fr": "Le sol craque par endroits... Une Frappe sismique (Bas + Attaque en l'air) le briserait.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Le sol cède ! La fosse est habitée : remonte par l'entrée.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -68431,6 +68629,12 @@
    ]
   },
   {
+   "fr": "Les appuis du bas et ceux du haut ne sont jamais là ensemble : quand ceux du bas s'éteignent, ceux du haut s'allument. Avance d'un appui à chaque temps.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Les Archives : deux registres à rejouer — leur livre montre trois mécanismes à actionner chacun à son heure ; rejoué par un groupe, le registre est transcrit pour les autres.",
    "where": [
     "data/news/changelog.json"
@@ -68640,6 +68844,12 @@
    "fr": "Les bulles porteuses",
    "where": [
     "game/tutorial/Tutorial.cpp"
+   ]
+  },
+  {
+   "fr": "Les cages s'ouvrent !",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -69680,6 +69890,12 @@
    ]
   },
   {
+   "fr": "Les lampes du tableau sont placées comme les étoiles de la salle. Celle qui reste éteinte te dit où chercher.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Les lasers battent la mesure : un saut par temps, sans s'arrêter.",
    "where": [
     "data/levels/aethra_04.json",
@@ -70112,6 +70328,12 @@
    "fr": "Les ponts d'obsidienne s'effritent : ne traînez pas !",
    "where": [
     "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "Les portes sont là-haut, hors de vue. Tire un levier, monte voir ce qui a bougé, et retiens ce que chacun ouvre et ferme.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -71886,6 +72108,12 @@
    ]
   },
   {
+   "fr": "liste d'identifiants de salles attendue",
+   "where": [
+    "server/src/outremondeLive.ts"
+   ]
+  },
+  {
    "fr": "liste d'identifiants de succès attendue",
    "where": [
     "server/src/badges.ts"
@@ -72526,6 +72754,12 @@
    ]
   },
   {
+   "fr": "Là-haut, un mur de ronces se met en marche dès que tu avances dans la galerie : cours jusqu'au bout. Par le sol, le chemin est sûr ; par les branches, il est riche.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "lève son bouclier",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -72597,7 +72831,26 @@
   {
    "fr": "Ma progression",
    "where": [
+    "server/site/outremonde.js",
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ma progression : Nova, là où le jeu l'a vue en dernier",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Ma progression : salle où tu n'es pas encore entré",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Ma progression : salle réussie",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -76330,6 +76583,24 @@
    "fr": "monte au-dessus du liquide",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Monte par l'échelle et laisse-toi tomber dans le puits : les éclats dessinent la chute parfaite.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Monte par l'échelle et laisse-toi tomber dans le puits. Le vent pousse de côté pendant la chute : vise à côté.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Monte sur ce socle : la grille du trésor s'ouvre, là-bas. Elle se referme dès que tu touches le sol : va jusqu'à elle par les airs. Rien ne te blesse, et le socle la rouvre.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -83085,6 +83356,12 @@
    ]
   },
   {
+   "fr": "Outremonde : cinq cœurs de plus à trouver ; une fois à dix cœurs, chaque cœur de plus devient une vie.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : coffre fermé — si la clé est dans le sac tombé, il le dit et nomme la région où le sac attend.",
    "where": [
     "data/news/changelog.json"
@@ -83253,6 +83530,12 @@
    ]
   },
   {
+   "fr": "Outremonde : les coffres des nouvelles salles cachent les trésors à revendre (Pièce d'épave, Gemme brute, Statuette ancienne), des balises portables, une carte et une Boussole des secrets.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : les friandises stellaires de l'Épicerie font monter le niveau du rôle du compagnon — il agit plus souvent, plus loin ou plus fort selon son rôle ; les éclats du monde d'aujourd'hui mènent jusqu'au niveau 7 sur 10, et Ondine, qui porte, n'a pas de niveau",
    "where": [
     "data/news/changelog.json"
@@ -83271,6 +83554,12 @@
    ]
   },
   {
+   "fr": "Outremonde : les Racines s'agrandissent — 242 salles au lieu de 65 (177 nouvelles), 236 créatures au lieu de 55, et 34 balises de plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : Nova change de forme — battre L'Aïeule-Racine donne Mini, plus de deux fois plus petite : elle se glisse dans les fissures et les tuyaux d'une case et marche sur les fils, mais saute moins haut et perd deux cœurs par coup. Une forme garde les pouvoirs de Nova",
    "where": [
     "data/news/changelog.json"
@@ -83284,6 +83573,12 @@
   },
   {
    "fr": "Outremonde : plus de barre de progression vers un portail — ce monde n'a pas de ligne d'arrivée ; le panneau du Seuil est corrigé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : plus tu t'éloignes du Seuil, plus les salles se corsent ; quatre grands arbres creux servent de repères en chemin.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -95045,6 +95340,12 @@
    ]
   },
   {
+   "fr": "Quatre cages s'ouvriront si tu prends le trésor. Là-haut, chaque levier en cale une : à toi de voir combien de ronces vaut un retour plus calme.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Quatre embuscades géantes sur plusieurs étages, plaques et monte-charge de groupe, points de contrôle",
    "where": [
     "data/raids/asterion/bras_droit/branch.json"
@@ -95066,6 +95367,12 @@
    "fr": "Quatre missions à faire ensemble : porter des pièces sans dash ni tir, remonter toutes les clés à la fois, tenir les plaques pendant qu'un autre actionne le levier, défendre une réparation.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Quatre niches pareilles, sauf une. Regarde-les bien : le mur du fond de celle-là ment.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -95178,6 +95485,12 @@
    "fr": "QUI TROUVE LES GAINS",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "Quitte la gare d'un pas : ta main saisit le câble. Aucun câble ne s'arrête au bon endroit : saute pour le lâcher, d'abord au-dessus de la gare d'en face, puis au-dessus de la corniche du trésor, sous le toit de ronces.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -102155,6 +102468,12 @@
    "fr": "Rien de plus rapide que la version en ligne",
    "where": [
     "ui/screens/AdminTas.cpp"
+   ]
+  },
+  {
+   "fr": "Rien de reçu du jeu pour l'instant : il envoie ta progression à partir de la version 2.200.0, quand tu joues connecté à ton compte.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -109801,6 +110120,12 @@
    ]
   },
   {
+   "fr": "Site : connecté à ton compte, la carte de l'Outremonde du wiki suit ta progression en direct (Ma progression).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Site : le site public et le site de gestion ne font plus qu'un. Un administrateur connecté ouvre l'administration par « Administration » ; les autres comptes ne la voient pas.",
    "where": [
     "data/news/changelog.json"
@@ -114233,6 +114558,12 @@
    ]
   },
   {
+   "fr": "Ta progression n'a pas pu être lue : {0}",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ta réponse à {0}",
    "where": [
     "server/site/avis.js"
@@ -115074,6 +115405,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Te voilà du bon côté des barreaux. Regarde-les rôder, puis choisis ton levier.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -118601,6 +118938,12 @@
    ]
   },
   {
+   "fr": "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Touches : dans Paramètres › Clavier / souris et Manette, et dans « Touches de ce niveau » (panneaux des niveaux, défis, menu pause « Touches… »), la touche, le bouton de souris ou de manette, la gâchette ou la direction de stick que vous tenez s'allume en direct dans la liste, sans rien changer : de quoi vérifier que c'est bien la bonne touche. Relâchée, elle s'éteint ; rien ne s'allume pendant le choix d'une nouvelle touche.",
    "where": [
     "data/news/changelog.json"
@@ -120408,6 +120751,12 @@
    "fr": "Trois fichiers…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Trois pans de cristal : un au sol, un en l'air, un au plafond. Le Dash part où tu vises, même vers le haut.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -122247,6 +122596,12 @@
    ]
   },
   {
+   "fr": "Un des leviers est enfermé derrière la première porte. Ouvre-la, va le tirer, puis finis dehors, dans le bon ordre.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Un dossier porte déjà ce nom ici.",
    "where": [
     "editors/shared/EditorExplorer.cpp"
@@ -122661,6 +123016,12 @@
    "fr": "Un lac de Glacior flotte sous l'aurore d'Aethra. Ses rives de cristal renvoient chaque geste, et sur la glace, Aurorax se bat avec ses propres reflets.",
    "where": [
     "data/levels/aethra_02.json"
+   ]
+  },
+  {
+   "fr": "Un levier à compte à rebours ne tient sa porte que quelques secondes : repère le chemin avant de le tirer.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -123961,6 +124322,12 @@
    ]
   },
   {
+   "fr": "Une dalle n'ouvre que tant qu'on pèse dessus. Tu n'as qu'une caisse pour deux dalles : laquelle tiens-tu toi-même ?",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "une de ses étapes n'est pas envoyée",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -125093,6 +125460,12 @@
    "fr": "Une étincelle arrachée aux plumes du Phénix, qui vole encore et lance de petites plumes de feu.",
    "where": [
     "data/enemies/etincelle.json"
+   ]
+  },
+  {
+   "fr": "Une étoile en fait paraître une autre. Suis le fil jusqu'au bout : la dernière ouvre la cache.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -137790,6 +138163,12 @@
   },
   {
    "fr": "{0} {0|résultat|résultats} pour « {1} » dans tout l'Outremonde.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "{0} {0|salle visitée|salles visitées} sur {1}, {2} {2|réussie|réussies}. Le jeu l'a envoyée le {3}.",
    "where": [
     "server/site/outremonde.js"
    ]
