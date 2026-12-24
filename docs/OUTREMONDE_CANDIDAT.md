@@ -1,7 +1,19 @@
-# Le monde à ~240 salles : le candidat en attente
+# Le monde à 242 salles : livré dans la 2.200.0
 
-État au 23 décembre 2026. **Rien n'est figé** : ni `DELIVERED`, ni `LIVRES`, ni `outremonde_kept.txt`. Le monde livré garde ses
-65 salles. Le candidat vit dans `tools/levelgen/outremonde_candidat.py`, que la génération livrée ne lit pas.
+**Figé le 24 décembre 2026** : la grille 242 est dans `GRID` et `DELIVERED`, ses coffres dans `LIVRES[1]`, `--freeze` a récrit
+`outremonde_kept.txt`. Les 65 salles d'avant gardent leurs objets et leurs leçons ; 177 sont nouvelles, dont 135 bâties par
+20 types du catalogue. 236 créatures, 46 balises, 14 cœurs, 4 grands repères. Empreinte : `outremonde_candidat.py monde <arbre>
+242` dit « le monde mesuré ».
+
+* **Preuves au solveur** : 134 salles typées sur 135, 987 preuves sur 988. Pas trouvée : r-8_2, `butin_piege` 4, « du toit du
+  kiosque à H0, la troupe debout » (1 012 s, section 1 non finie). « Pas trouvé » ne prouve pas l'impossible.
+* **Tension** : elle monte maintenant avec la distance au Seuil (`eloignement`, MONTEE = 0,6), mesurée livraison par livraison.
+* **Repères** : un grand repère (arbre creux) tous les 20 passages au moins ; 4 dans ce monde.
+* **Cœurs** : 14 pour un plafond de 10, voulu : le jeu change les suivants en vies.
+* **Essais** (`OM_FORCE`, `OM_LECON`) : ils ne touchent que les salles de la livraison la plus récente ; les salles livrées
+  gardent leur type, leur leçon, et ne comptent pas dans les règles des salles nouvelles.
+
+Ce qui suit est l'histoire du candidat, gardée pour qui refait un monde.
 
 ## Le refaire à l'identique
 
@@ -70,14 +82,6 @@ avant). Les deux attendent que le type d'essai `essai_coeur_cache` soit tiré ; 
 le catalogue (l'essai imprime « 0 de ces nouveautés », et rien de livré n'y change ni ne s'y perd). À régler dans l'essai avant de
 figer : tirer ce type à coup sûr (`OM_FORCE`), sans retirer l'exigence.
 
-## À savoir avant de figer
-
-1. La tension **ne monte pas** avec la distance au Seuil (moyenne de 1,9 près à 1,6 loin) : le tirage ne la pèse pas.
-2. Les salles nouvelles commencent à 13 passages du Seuil : l'arbre livré est profond.
-3. 14 cœurs pour un plafond de 10 : le jeu change les suivants en vies.
-4. 5 repères faits à la main ; la règle 11 en demande 8.
-5. La partie nouvelle est un arbre : aucune boucle, seulement les passages retour.
-
 ## Les pièges
 
 * La place manque à certains types (niche, estrade, bande contre un mur) à cause des **portes et de leurs escaliers**, pas du
@@ -97,7 +101,6 @@ figer : tirer ce type à coup sûr (`OM_FORCE`), sans retirer l'exigence.
 
 ## Livrer
 
-Fusionner tout ce qui précède, refaire et prouver, faire relire l'image, puis : poser la grille dans `GRID` et l'ajouter à
-`DELIVERED`, copier les coffres imprimés dans `LIVRES`, `--freeze`, une ligne dans la table de `vif 3`, les empreintes de
-`tests/test_outremonde_charge.cpp`, un témoin (`outremonde_temoin.py <version>`), les comptes de `OUTREMONDE.md` et de la page
-des salles, les types d'objets dans `server/scripts/outremonde-types.mjs`. Figer est définitif.
+Fait pour la 2.200.0 (voir en tête). Pour un monde suivant : la même liste, dans le même ordre, puis une ligne dans la table
+de `vif 3`, les empreintes de `tests/test_outremonde_charge.cpp`, un témoin (`outremonde_temoin.py <version>`), les comptes de
+`OUTREMONDE.md` et de la page des salles, les types d'objets dans `server/scripts/outremonde-types.mjs`.
