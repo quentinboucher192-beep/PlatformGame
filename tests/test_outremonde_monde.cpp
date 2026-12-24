@@ -119,13 +119,14 @@ TEST_CASE("outremonde monde: a damaged or hostile index is refused whole, and th
     });
     // A second file beside the first is a world of two files: the point says which.
     Json two = good;
+    const int droite = good["fichiers"][0]["rect"][0].get<int>() + good["fichiers"][0]["rect"][2].get<int>();  // its right edge
     {
         Json other = two["fichiers"][0];
         other["id"] = "conduits";
         other["fichier"] = "outremonde/conduits.json";
         other["regions"] = {"conduits"};
-        other["origine"] = {13856, 0};
-        other["rect"][0] = 13856;
+        other["origine"] = {droite, 0};
+        other["rect"][0] = droite;
         two["fichiers"].push_back(other);
         two["regions"].push_back({{"id", "conduits"}, {"name", "Les Conduits"}, {"color", "#88aaff"}, {"fichier", "conduits"}});
     }
@@ -134,7 +135,7 @@ TEST_CASE("outremonde monde: a damaged or hostile index is refused whole, and th
     if (m) {
         CHECK(m->fichiers.size() == 2);
         CHECK(m->fichierA({100.0f, 100.0f}) == &m->fichiers[0]);
-        CHECK(m->fichierA({13900.0f, 100.0f}) == &m->fichiers[1]);
+        CHECK(m->fichierA({static_cast<float>(droite) + 44.0f, 100.0f}) == &m->fichiers[1]);
         CHECK(m->fichierDe("conduits") == &m->fichiers[1]);
         CHECK(m->salles() == 2 * m->fichiers[0].salles);
     }
