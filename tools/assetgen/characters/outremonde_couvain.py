@@ -1,4 +1,4 @@
-"""Outremonde, les Racines suspendues (second wave « à rôle »): the Couvain (58x49, box 30x30), an unfolded comb of five scalloped cells on
+"""Outremonde, les Racines suspendues (second wave « à rôle »): the Couvain (64x50, box 30x30), an unfolded comb of five scalloped cells on
 three root claws: it hatches two winged nymphs out of its cells. Its sheet also serves the Couvain d'ombre. Its marks are those of its fiche
 (atelier_outremonde/racines_roles/fiches/couvain.md), drawn as they are by the kit om_kit_racines2."""
 from om_kit_racines2 import *  # noqa: F401,F403
@@ -16,6 +16,10 @@ E #96704c 10,8 20,18 [lèvre 2]
 E #96704c 22,3 34,15 [lèvre 3]
 E #96704c 36,8 46,18 [lèvre 4]
 E #96704c 44,20 52,28 [lèvre 5]
+EFFACE (transparent) polygone 13,20 7,19 9,15 [entaille 1]
+EFFACE (transparent) polygone 22,11 17,7 22,5 [entaille 2]
+EFFACE (transparent) polygone 35,11 35,5 40,7 [entaille 3]
+EFFACE (transparent) polygone 44,20 48,15 50,19 [entaille 4]
 EFFACE (transparent) ellipse 6,22 9,25 [alvéole 1, à jour (4 px)]
 EFFACE (transparent) ellipse 12,10 17,15 [alvéole 2, à jour (6 px)]
 EFFACE (transparent) ellipse 25,6 31,12 [alvéole 3, à jour (7 px)]
@@ -25,7 +29,9 @@ T1 #2b1d1a 28,18 28,26 [pli central]
 T1 #2b1d1a 18,20 23,28 [pli]
 T1 #2b1d1a 38,20 33,28 [pli]
 P #6e4b36 18,31 38,31 33,39 33,43 23,43 23,39 [manche, qui se serre de 20 à 10 px]
-P #2b1d1a 14,46 22,42 34,42 42,46 33,45 28,44 23,45 [griffes de racine]
+P #2b1d1a 14,46 22,42 25,43 19,46 [griffes de racine]
+P #2b1d1a 26,46 28,43 30,46 [griffes de racine]
+P #2b1d1a 42,46 34,42 31,43 37,46 [griffes de racine]
 E #8a4a1c 23,26 33,36 [logement du coeur]
 E #ffc24a 25,28 31,34 [coeur]
 E #fff2b0 26,29 28,31 [point blanc]
@@ -40,7 +46,7 @@ def F_(i):
 
 
 LIPS = tuple("lèvre %d" % i for i in range(1, 6))
-FAN = ("éventail", "flanc éclairé", "pli central", "pli") + sum((F_(i) for i in range(1, 6)), ())
+FAN = ("éventail", "flanc éclairé", "pli central", "pli") + tuple("entaille %d" % i for i in range(1, 5)) + sum((F_(i) for i in range(1, 6)), ())
 CLAWS = "griffes de racine"
 CELL2, CELL4 = (14.5, 12.5), (40.5, 12.5)       # the middles of the cells that hatch
 PINK, PALE = "#ff7cc0", "#ffe0f2"
@@ -66,9 +72,9 @@ def nymph(c, r, wings=0, out=0):
 
 class Couvain(Bete):
     ID = "couvain"
-    W, H = 58, 49                      # the fiche's 56x48 with one pixel more on each side: its rest drawing reaches x 2, x 54 and y 1
-    BOX = (14, 17, 44, 47)             # the fiche's box (x 13..43, y 16..46) moved with the drawing: pivot [29, 47]
-    SHIFT = (1, 1)
+    W, H = 64, 50                      # the fiche's 56x48 widened: its rest drawing reaches x 2, x 54 and y 1, its halves fall apart
+    BOX = (17, 18, 47, 48)             # the fiche's box (x 13..43, y 16..46) moved with the drawing: pivot [32, 48]
+    SHIFT = (4, 2)
     MARKS = lis(DESSIN)
     COEUR = ("logement du coeur", "coeur", "point blanc")
     CRETE = {"crête repliée, gauche": [(23, 41), (16, 28), (19, 40)],     # the two leaves stand up along the handle
@@ -78,7 +84,7 @@ class Couvain(Bete):
         F = self.f
         down = lambda *ii: [(F_(i), move(0, 1)) for i in ii]  # noqa: E731
         idle = [F(), F(coeur=1, moves=down(1, 5)), F(coeur=1, moves=down(2, 4)), F(moves=[(F_(3), move(0, -1))]),
-                F(under=[Px(PINK, (14, 12), "étincelle", bare=True)]), F()]
+                F(add=[Em(PINK, 14, 12, 15, 13, "étincelle", bare=True)]), F()]
         lit = {LIPS: "#c49a6c"}
         hot = {LIPS: "#c49a6c", ("lèvre 2", "lèvre 4"): "#fff2b0"}
         lean = (FAN, turn((28, 44), 3))
@@ -96,17 +102,17 @@ class Couvain(Bete):
                   F(crete=0.4)]
         squash = (FAN + ("manche, qui se serre de 20 à 10 px", "logement du coeur", "coeur", "point blanc"), scale((28, 44), 1, 0.95))
         hurt = [F(moves=[squash], add=[Pm("#fff2b0", [(53, 21), (55, 23), (53, 26)], "éclat")]), F(coeur=1)]
-        mid = ((28, 0), (28, 48))
+        mid = ((35, 0), (28, 48))                       # slanting: between the cells 3 and 4, never through a lip
         halves = lambda deg, dx=0, dy=0: [Moitie(*mid, -deg, -1, about=(24, 45), dx=-dx, dy=dy, also=[((0, 44), (56, 44), 1)]),  # noqa: E731
                                           Moitie(*mid, deg, 1, about=(32, 45), dx=dx, dy=dy, also=[((0, 44), (56, 44), 1)])]
         claws = self.vide([m for m in self.MARKS if m.label == CLAWS])
         lying = lambda k: [Moitie(*mid, 0, -1, dx=-6 - 4 * k, dy=0, also=[((0, 44), (56, 44), 1)]),  # noqa: E731
                            Moitie(*mid, 0, 1, dx=6 + 4 * k, dy=0, also=[((0, 44), (56, 44), 1)])]
         flat = lambda img_k: None  # noqa: E731,F841
-        death = [F(coeur=1, add=[fente([(28, 43), (28, 31), (28, 18), (28, 2)])]),
-                 over(claws, F(coeur=-1, cut=halves(5), hide=CLAWS)),
-                 over(claws, F(coeur=-1, cut=halves(8, 3), hide=CLAWS)),
-                 over(claws, F(coeur=-2, cut=halves(18, 3, 1), hide=CLAWS)),
+        death = [F(coeur=1, add=[fente([(28, 43), (30, 31), (32, 18), (34, 4)])]),
+                 over(claws, F(coeur=-1, cut=halves(2, 1), hide=CLAWS)),
+                 over(claws, F(coeur=-1, cut=halves(4, 2), hide=CLAWS)),
+                 over(claws, F(coeur=-2, cut=halves(4, 1, 1), hide=CLAWS)),
                  over(claws, self._lying()),
                  self.vide([m for m in self.MARKS if m.label == CLAWS] + [eclat("#4a3228", (8, 46)), eclat("#6e4b36", (19, 46), 0.3),
                                                                            eclat("#96704c", (37, 46), -0.2), eclat("#4a3228", (49, 46))]),
@@ -123,9 +129,9 @@ class Couvain(Bete):
 
     def _lying(self):
         """Its two halves on the ground: each laid flat (a third of its height), the left one behind, the right one in front."""
-        flat = lambda side, dx: [Moitie((28, 0), (28, 48), 0, side, dx=dx, also=[((0, 44), (56, 44), 1)])]  # noqa: E731
+        flat = lambda side, dx: [Moitie((35, 0), (28, 48), 0, side, dx=dx, also=[((0, 44), (56, 44), 1)])]  # noqa: E731
         out = []
-        for side, dx in ((-1, -9), (1, 9)):
+        for side, dx in ((-1, -2), (1, 2)):
             out.append(self.f(coeur=-2, hide=(CLAWS,), cut=flat(side, dx)[0],
                               moves=[("*", scale((28, 46), 1, 0.34))]))
         return over(*out)

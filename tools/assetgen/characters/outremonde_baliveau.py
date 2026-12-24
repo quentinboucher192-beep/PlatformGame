@@ -1,4 +1,4 @@
-"""Outremonde, les Racines suspendues (second wave « à rôle »): the Baliveau (52x65, box 14x40), a young trunk flying three leaf pennants,
+"""Outremonde, les Racines suspendues (second wave « à rôle »): the Baliveau (62x65, box 14x40), a young trunk flying three leaf pennants,
 the pack's standard-bearer: it lobs a drupe over the heads of those that march in front of it. Its marks are those of its fiche
 (atelier_outremonde/racines_roles/fiches/baliveau.md), drawn as they are by the kit om_kit_racines2."""
 from om_kit_racines2 import *  # noqa: F401,F403
@@ -9,6 +9,8 @@ P #2f9a5c 28,19 18,20 11,24 4,23 8,28 5,32 17,31 28,28 [fanion du milieu]
 P #6fd58a 28,29 20,31 12,35 15,37 12,41 21,39 28,35 [petit fanion]
 T1 #143d2c 27,13 6,14 [nervure]
 T1 #1f6b45 27,24 9,27 [nervure]
+T1 #143d2c 5,20 14,21 27,19 [jour entre les fanions]
+T1 #143d2c 7,32 17,32 27,29 [jour entre les fanions]
 T3 #6e4b36 27,48 29,28 29,6 [mât]
 T1 #96704c 26,46 28,28 28,7 [arête claire du mât]
 P #4a3228 16,62 21,55 20,47 24,42 29,42 33,48 31,55 37,62 30,62 26,58 22,62 [souchet et ses trois racines]
@@ -22,7 +24,7 @@ E #fff2b0 25,48 27,50 [point blanc]
 P #b9f5a8 28,8 24,1 29,4 33,1 31,8 [crête : deux pousses]
 """
 
-FLAGS = ("fanion du haut", "fanion du milieu", "petit fanion", "nervure")
+FLAGS = ("fanion du haut", "fanion du milieu", "petit fanion", "nervure", "jour entre les fanions")
 MAST = ("mât", "arête claire du mât")
 TOP = MAST + FLAGS + ("crête",)                      # what leans with the mast
 DRUPE = ("drupe", "reflet de la drupe")
@@ -43,7 +45,11 @@ def lean(px):
 
 def rameau(c):
     """The twig's end follows the drupe's centre `c` (at rest (42, 41), the twig's end 2 to the left and 3 below)."""
-    return where(lambda x, y: x >= 39, lambda q: (c[0] - 2, c[1] + 3))
+    end = (c[0] - 2, c[1] + 3)
+    if c[0] >= 38:
+        return where(lambda x, y: x >= 39, lambda q: end)
+    elbow = (30 + (end[0] - 30) * 0.5 + 3, 46 + (end[1] - 46) * 0.5)   # pulled back to the mast: folded, its elbow against it
+    return where(lambda x, y: x >= 34, lambda q: end if q[0] >= 39 else elbow)
 
 
 def crest_up(k):
@@ -81,9 +87,9 @@ RIGHT = ("souchet droit", "logement du coeur", "coeur", "point blanc", "rameau q
 
 class Baliveau(Bete):
     ID = "baliveau"
-    W, H = 52, 65                      # the fiche's 48x64, wider and higher: its rest drawing reaches x 1, x 46 and y 1, and it leans, walks, rises
-    BOX = (23, 24, 37, 64)             # the fiche's box (x 19..33, y 22..62) moved with the drawing: pivot [30, 64]
-    SHIFT = (4, 2)
+    W, H = 62, 65                      # the fiche's 48x64, wider and higher: its rest drawing reaches x 1, x 46 and y 1, it leans, walks, its drupe rolls
+    BOX = (29, 24, 43, 64)             # the fiche's box (x 19..33, y 22..62) moved with the drawing: pivot [36, 64]
+    SHIFT = (10, 2)
     MARKS = lis(DESSIN)
     COEUR = ("logement du coeur", "coeur", "point blanc")
     CRETE = {"crête": [(28, 13), (22, 1), (29, 6), (36, 1), (31, 13)]}   # 12 high, its base 5 lower on the mast, spread by 3
@@ -100,7 +106,7 @@ class Baliveau(Bete):
         back = lambda d: where(lambda x, y: x <= 19 and y >= 58, move(-d, 0))  # noqa: E731
         walk = []
         for root in (front, back):
-            walk += [F(moves=[("souchet et ses trois racines", root(3))]),
+            walk += [F(moves=[("souchet et ses trois racines", root(4))]),
                      F(dy=-1, moves=[(TOP, lean(1)), ("souchet et ses trois racines", root(1))]),
                      F(moves=[("souchet et ses trois racines", root(-1)), (FLAGS, tips(0, -3))])]
         hold = lambda c, **kw: dict(moves=[(DRUPE, drupe_at(c)), ("rameau qui porte la drupe", rameau(c))] + kw.pop("moves", []), **kw)  # noqa: E731
@@ -115,20 +121,23 @@ class Baliveau(Bete):
                   F(moves=[crest_up(1), (TOP, lean(3)), ("rameau qui porte la drupe", rameau((45, 34)))], hide=DRUPE, crete=1, coeur=1),
                   F(moves=[crest_up(0.5), (TOP, lean(2))], hide=DRUPE, crete=0.5, coeur=1),
                   F(hide=DRUPE)]
-        hurt = [F(dx=-3, moves=[(FLAGS, tips(0, 3))]), F(dx=-1, coeur="h")]
+        hurt = [F(dx=-3, moves=[(FLAGS, scale((28.5, 20), -0.6, 1))]), F(dx=-1, coeur="h", moves=[(FLAGS, tips(0, 3))])]   # flung forward past the mast
         D = lambda **kw: F(marks=DEATH, **kw)  # noqa: E731
-        drop = (DRUPE, drupe_at((41, 59)))
-        flat = chain(move(0, 62 - 41), scale((15, 62), 1, 0.3))                  # the pennants lying on the ground
+        out = {"drupe": "#8a4a1c", "reflet de la drupe": "#6e4b36"}                # the drupe goes out as it falls, and rolls
+        drop = lambda x: (DRUPE, drupe_at((x, 59)))  # noqa: E731
+        flat = chain(move(3, 62 - 41), scale((18, 62), 1, 0.3))                  # the pennants lying on the ground, 3 px off the left edge
         lying = chain(turn(BREAK, -90), move(0, 27))                             # the mast's top on the ground
-        death = [D(coeur=1, moves=[(UPPER + FLAGS, turn(BREAK, -4))], add=[fente([(26, 34), (30, 33)])]),
-                 D(coeur=-1, moves=[(UPPER + FLAGS, turn(BREAK, -30)), drop]),
-                 D(coeur=-1, moves=[(UPPER, chain(turn(BREAK, -60), move(0, 6))), (FLAGS, chain(turn(BREAK, -45), move(-4, 14))),
-                                    (LEFT, turn((22, 62), -5)), (RIGHT, turn((30, 62), 5)), drop]),
-                 D(coeur=-2, moves=[(UPPER, lying), (FLAGS, chain(turn(BREAK, -15), move(0, 20), scale((15, 62), 1, 0.6))),
-                                    (LEFT, chain(turn((22, 62), -8), move(-1, 0))), (RIGHT, chain(turn((30, 62), 8), move(1, 0))), drop]),
-                 D(coeur=-2, crete=0, moves=[(UPPER, lying), (FLAGS, flat), (LEFT, move(-2, 0)), (RIGHT, move(2, 0)), drop]),
+        snap = (27.5, 34.0)                                                      # broken clean: the top turns round its back corner
+        death = [D(coeur=1, moves=[(UPPER + FLAGS, turn(snap, -4))], add=[fente([(26, 34), (30, 33)], w=2)]),
+                 D(coeur=-1, cols=out, moves=[(UPPER + FLAGS, chain(turn(snap, -30), move(-1, 1))), (FLAGS, move(3, 0)), drop(41)],
+                   add=[fente([(26, 35), (29, 34)], w=2)]),
+                 D(coeur=-1, cols=out, moves=[(UPPER, chain(turn(BREAK, -60), move(0, 6))), (FLAGS, chain(turn(BREAK, -45), move(-1, 14))),
+                                              (LEFT, turn((22, 62), -5)), (RIGHT, turn((30, 62), 5)), drop(43)]),
+                 D(coeur=-2, cols=out, moves=[(UPPER, lying), (FLAGS, chain(turn(BREAK, -15), move(3, 20), scale((18, 62), 1, 0.6))),
+                                              (LEFT, chain(turn((22, 62), -8), move(-1, 0))), (RIGHT, chain(turn((30, 62), 8), move(1, 0))), drop(45)]),
+                 D(coeur=-2, crete=0, cols=out, moves=[(UPPER, lying), (FLAGS, flat), (LEFT, move(-2, 0)), (RIGHT, move(2, 0)), drop(46)]),
                  D(coeur=-2, moves=[(UPPER, lying), (FLAGS, flat), (LEFT, move(-3, 0)), (RIGHT, move(3, 0))], hide=DRUPE,
-                   keep={FLAGS + ("crête",): 0.5}, add=miettes("#6fd58a", [(9, 52), (19, 49), (37, 55)])),
+                   keep={FLAGS + ("crête",): 0.5}, add=miettes("#6fd58a", [(9, 52), (19, 49), (37, 55)]) + [eclat("#8a4a1c", (46, 62), 0.4)]),
                  D(coeur=-2, moves=[(LEFT, move(-4, 0)), (RIGHT, move(4, 0))], hide=UPPER + FLAGS + DRUPE),
                  self.vide([eclat("#6e4b36", (17, 62)), eclat("#6e4b36", (27, 62), -0.3, 3), eclat("#6e4b36", (36, 62), 0.2)])]
         return [

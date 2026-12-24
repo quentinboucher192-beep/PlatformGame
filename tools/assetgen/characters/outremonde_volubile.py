@@ -1,4 +1,4 @@
-"""Outremonde, les Racines suspendues (second wave « à rôle »): the Volubile (62x41, box 18x18), a vine knotted upon itself with a day
+"""Outremonde, les Racines suspendues (second wave « à rôle »): the Volubile (65x41, box 18x18), a vine knotted upon itself with a day
 through the knot, a pink horn forward and a horn standing on top: a small brass band. Nothing hurts it while its Tuteur holds it by a
 green thread (drawn by the engine). Its marks are those of its fiche (atelier_outremonde/racines_roles/fiches/volubile.md), drawn as they
 are by the kit om_kit_racines2."""
@@ -11,8 +11,8 @@ T1 #6fd58a 7,28 5,24 9,19 17,17 [arête claire]
 P #c2408c 27,18 33,14 40,7 43,14 42,22 34,20 [cornet avant]
 P #ffe0f2 39,8 43,14 42,21 39,15 [gorge du cornet]
 P #ff7cc0 16,17 15,11 9,4 17,6 21,1 23,7 28,6 22,12 20,17 [crête : cornet dressé]
-P #ffe0f2 16,8 21,5 23,9 19,12 [gorge de la crête]
-T2 #2f9a5c 7,29 2,31 1,27 4,26 [vrille de queue]
+P #ffe0f2 18,5 21,5 23,7 22,9 19,10 17,8 [gorge de la crête]
+T2 #2f9a5c 7,29 2,31 1,27 3,25 [vrille de queue]
 E #8a4a1c 14,21 23,30 [logement du coeur]
 E #ff7cc0 15,22 22,29 [coeur]
 E #ffe0f2 17,23 20,26 [point blanc]
@@ -40,13 +40,13 @@ def liane(segs, col=DARK, w=4):
 
 class Volubile(Bete):
     ID = "volubile"
-    W, H = 62, 41                      # the fiche's 46x36 widened: its tail falls left when it dies, its horn reaches x 50 when it blows
+    W, H = 65, 41                      # the fiche's 46x36 widened: its tail falls left when it dies, its horn reaches x 50 when it blows
     BOX = (18, 21, 36, 39)             # the fiche's box (x 11..29, y 16..34) moved with the drawing: pivot [27, 39]
     SHIFT = (7, 5)
     MARKS = lis(DESSIN)
     COEUR = HEART
     CRETE = {"crête : cornet dressé": [(16, 17), (14, 10), (6, 0), (16, 2), (21, -3), (24, 3), (31, 2), (23, 11), (20, 17)],   # 18 wide, 4 higher
-             "gorge de la crête": [(14, 4), (21, 0), (24, 5), (19, 10)]}                                                   # its throat 2 px bigger
+             "gorge de la crête": [(17, 0), (22, 0), (25, 3), (23, 6), (19, 7), (16, 4)]}                                                   # its throat 2 px bigger
 
     def rangees(self):
         F = self.f
@@ -76,11 +76,11 @@ class Volubile(Bete):
         droop = [(KNOT, scale(MID, 1.1, 1.05)), (HORN, turn(NECK, 55)), (TOP, turn(TOP_FOOT, -55))]
         sway = lambda d: [(HORN + TOP, move(d, 0))]  # noqa: E731
         dizzy = [F(moves=droop), F(moves=droop + sway(-2)), F(moves=droop, cols={"coeur": "#c2408c"}), F(moves=droop + sway(2))]
-        hurt = [F(dx=-3, moves=[(HORN, scale(NECK, 0.7, 0.75)), (TOP, scale(TOP_FOOT, 0.75, 0.8))], coeur="h"),
+        hurt = [F(dx=-3, moves=[(HORN, scale(NECK, 0.7, 0.75)), (TOP, scale(TOP_FOOT, 0.75, 1))]),
                 F(moves=[(TOP, turn(TOP_FOOT, -22))])]
         # death: the knot loosens, opens into one length, lies flat over 30 pixels, its horns lying, then the vine breaks in three
-        horn_down = (HORN, chain(turn(NECK, 10), move(4, 10)))
-        top_down = (TOP, chain(turn(TOP_FOOT, -80), move(0, 7)))
+        horn_down = (HORN, chain(turn(NECK, 10), move(1, 10)))   # still on the vine's end
+        top_down = (TOP, chain(turn(TOP_FOOT, -90), move(0, 9), scale((10, 33), 1, 0.55)))   # lying flat on the ground
         heart_down = (HEART, chain(scale((18.5, 25.5), 0.7), move(0, 4)))
         lying = dict(hide=KNOT + (TAIL,), moves=[horn_down, top_down, heart_down])
         death = [F(moves=[(KNOT, scale(MID, 1.12, 1.05))]),
@@ -91,9 +91,9 @@ class Volubile(Bete):
                    **dict(lying, moves=[(HORN, chain(turn(NECK, 10), move(7, 10))), top_down, heart_down])),
                  F(coeur=-2, under=liane([(4, 34)]) + liane([(12, 28)], "#2f9a5c", 2), cols={TOP: WILT},
                    **dict(lying, moves=[(HORN, chain(turn(NECK, 10), move(7, 10))), top_down, heart_down])),
-                 F(coeur=-2, under=liane([(3, 10), (16, 22), (28, 35)]), cols={TOP: WILT},
-                   **dict(lying, hide=KNOT + (TAIL,) + HEART, moves=[(HORN, chain(turn(NECK, 10), move(7, 10))), top_down])),
-                 self.vide(liane([(6, 14), (24, 31)])),
+                 F(coeur=-2, under=liane([(3, 10), (16, 22), (28, 35)]), cols={TOP + HORN: WILT},
+                   **dict(lying, moves=[(HORN, chain(turn(NECK, 10), move(7, 10))), top_down, heart_down])),
+                 self.vide(liane([(6, 14), (24, 31)]) + [Pm(WILT, [(36, 33), (39, 29), (42, 33), (39, 34)], "cornet fané")]),
                  self.vide(liane([(14, 21)]) + [Pm("#ff7cc0", [(30, 33), (32, 30), (34, 33), (32, 34)], "pétale")])]
         return [
             clip("idle", idle, fps=6),

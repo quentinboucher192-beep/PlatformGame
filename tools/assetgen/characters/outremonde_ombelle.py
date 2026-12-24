@@ -2,6 +2,8 @@
 just above the ground: a small pink flame on top, five straight rays opening to the ground, a pearl at the end of each. Born of a
 source (the Couvain d'ombre), the engine darkens it and makes it translucent: it is drawn LIGHT, #96704c at the darkest. Its marks are
 those of its fiche (atelier_outremonde/racines_roles/fiches/ombelle.md), drawn as they are by the kit om_kit_racines2."""
+import math
+
 from om_kit_racines2 import *  # noqa: F401,F403
 
 DESSIN = """
@@ -54,17 +56,23 @@ class Ombelle(Bete):
     def rangees(self):
         F = self.f
         lean_right = (CREST, turn((24, 10), 10))
-        idle = [F(), F(moves=spread(1)), F(moves=spread(2), coeur=1), F(moves=spread(2) + [lean_right], coeur=1), F(moves=spread(1)), F()]
-        lying = (CREST, turn((24, 10), -70))
+        idle = [F(), F(moves=spread(1)), F(moves=spread(2), coeur=1), F(moves=spread(2) + [lean_right], coeur=1), F(moves=spread(1)), F(moves=spread(0.5))]
+        lying = (CREST, chain(turn((22, 10), -55), move(0, 1)))   # its base held on the collar
         fwd = dict(tilt=3, center=(24, 40))
         move_ = [F(moves=spread(0, trail=3), **fwd), F(moves=spread(0, (1, 4), trail=3), **fwd), F(moves=spread(0, (2, 5), trail=4.5), **fwd),
                  F(moves=spread(0, (3,), trail=4), coeur=1, **fwd), F(moves=spread(0, (1, 4), trail=3) + [lying], **fwd),
                  F(moves=spread(0, (2, 5), trail=4), **fwd)]
-        flat = sum((ray(i, dx, dy) for i, dx, dy in ((1, -2, -5), (2, -4, -10), (3, 0, -11), (4, 4, -10), (5, 2, -5))), [])
+        flat = sum((ray(i, dx, dy) for i, dx, dy in ((1, -3, -5), (2, -1, -10), (3, 0, -11), (4, 1, -10), (5, 3, -5))), [])
         flat.append((VEIL, move(0, -1)))
         closed = sum((ray(i, dx, 0) for i, dx in ((1, 5), (2, 3), (4, -3), (5, -5))), [])
         hurt = [F(moves=flat), F(moves=closed, coeur="h")]
-        loose = lambda up: [(PEARLS, move(0, -up)), (RAYS, where(lambda x, y: y > 20, toward(HUB, 0.18)))]  # noqa: E731
+        def loose(up, out=2.0):
+            """The pearls come off their rays: `out` pixels further along each ray, then `up` pixels up; the rays shrink."""
+            moves = [(RAYS, where(lambda x, y: y > 20, toward(HUB, 0.18)))]
+            for i, (x, y) in ENDS.items():
+                d = math.hypot(x - HUB[0], y - HUB[1])
+                moves.append(("ombellule %d" % i, move(out * (x - HUB[0]) / d, out * (y - HUB[1]) / d - up)))
+            return moves
         halves = []
         for i, (x, y) in ENDS.items():                      # each ray broken in two: its root still on the hub, its outer half fallen
             col = "#c49a6c" if i == 3 else "#96704c"
@@ -78,7 +86,7 @@ class Ombelle(Bete):
                  F(coeur=-1, moves=loose(4)),
                  F(coeur=-2, hide=RAYS, moves=[(PEARLS, move(0, -6))], under=halves),
                  F(coeur=-2, hide=RAYS + PEARLS, under=halves, add=small),
-                 F(coeur=-2, hide=RAYS + PEARLS + (VEIL, CREST)),
+                 F(coeur=-2, hide=RAYS + PEARLS + (VEIL, CREST), moves=[("*", move(0, 10))]),   # the collar alone sinks
                  self.vide([Pm("#ffe0f2", [(x, y), (x + 2, y - 2), (x + 3, y), (x + 1, y + 1)], "pétale") for x, y in ((12, 30), (23, 36), (34, 31))]),
                  self.vide([Pm("#ff7cc0", [(23, 40), (25, 38), (26, 40), (24, 41)], "pétale")])]
         return [

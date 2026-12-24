@@ -1,4 +1,4 @@
-"""Outremonde, les Racines suspendues (second wave « à rôle »): the Tuteur (66x62, box 20x46), a bean-pole tripod tied at the top, a
+"""Outremonde, les Racines suspendues (second wave « à rôle »): the Tuteur (70x62, box 20x46), a bean-pole tripod tied at the top, a
 low crossbar, a drop of green light hanging under the binding: the stake of the Volubiles, which nothing hurts while it stands. Its marks
 are those of its fiche (atelier_outremonde/racines_roles/fiches/tuteur.md), drawn as they are by the kit om_kit_racines2."""
 import math
@@ -65,9 +65,9 @@ def feuilles(y, col="#143d2c"):
 
 class Tuteur(Bete):
     ID = "tuteur"
-    W, H = 66, 62                      # the fiche's 40x60 widened: its three poles lie on the ground when it dies, 60 pixels long
-    BOX = (23, 14, 43, 60)             # the fiche's box (x 10..30, y 12..58) moved with the drawing: pivot [33, 60]
-    SHIFT = (13, 2)
+    W, H = 70, 62                      # the fiche's 40x60 widened: its three poles lie on the ground when it dies, 60 pixels long
+    BOX = (25, 14, 45, 60)             # the fiche's box (x 10..30, y 12..58) moved with the drawing: pivot [35, 60]
+    SHIFT = (15, 2)
     MARKS = lis(DESSIN)
     COEUR = ("bulbe du coeur", "coeur clair", "point blanc")   # its dark ring (« coeur », #2fb98a) stays: n2 covers it
 
@@ -80,19 +80,20 @@ class Tuteur(Bete):
         # death: the binding snaps, the drop falls and goes out, the poles open, fall to 45 degrees and lie crossed on the ground
         stand = dict(hide=TIE + (THREAD,))
         out = {"coeur": "#1f6b45"}   # its dark ring goes out with it
+        out2 = {("coeur", "bulbe du coeur"): "#143d2c"}   # one dark bulb at last
         fly = brins([(10, 13), (20, 10), (29, 15)])
         droop = [(LEAVES[0], chain(turn((17, 18), -40), move(-1, 3))), (LEAVES[1], chain(turn((23, 17), 40), move(1, 3)))]
         on_ground = brins([(2, 57), (24, 57), (40, 57)])
         death = [F(add=fly, moves=droop, **stand),
-                 F(cols=out, coeur=-1, add=brins([(8, 30), (21, 28), (31, 32)]), moves=hang(6) + [(LEAVES, move(0, 16))], **stand),
+                 F(cols=out, coeur=-1, add=brins([(8, 30), (21, 28), (31, 32)]), moves=hang(6) + [(LEAVES[0], chain(turn((17, 18), -70), move(-2, 26))), (LEAVES[1], chain(turn((23, 17), 70), move(2, 26)))], **stand),
                  F(cols=out, coeur=-1, hide=POLES + TIE + (THREAD,) + LEAVES, moves=hang(12),
-                   under=poles(((20, 58), 0), ((5, 58), 13.8), ((35, 58), -21.8), ((9, 50), (31, 50))), add=on_ground + feuilles(57)),
-                 F(cols=out, coeur=-2, hide=POLES + TIE + (THREAD,) + LEAVES, moves=hang(16),
-                   under=poles(((20, 58), 0), ((5, 58), 13.8), ((35, 58), -13.8)), add=on_ground + feuilles(57)),
-                 F(cols=out, coeur=-2, hide=POLES + TIE + (THREAD,) + LEAVES, moves=hang(16),
+                   under=poles(((20, 58), 0), ((5, 58), 2), ((35, 58), -21.8), ((9, 50), (31, 50))), add=on_ground + feuilles(57)),
+                 F(cols=out2, coeur=-2, hide=POLES + TIE + (THREAD,) + LEAVES, moves=hang(16),
+                   under=poles(((20, 58), 0), ((5, 58), 2), ((35, 58), -2)), add=on_ground + feuilles(57)),
+                 F(cols=out2, coeur=-2, hide=POLES + TIE + (THREAD,) + LEAVES, moves=hang(16),
                    under=poles(((20, 58), 20), ((-2, 58), 45), ((42, 58), -45)), add=on_ground + feuilles(57)),
                  self.vide([perche("#4a3228", 3, (-4, 57), 87, 52, "perche du fond"), perche("#6e4b36", 4, (-7, 57), 85, 55, "perche gauche"),
-                            perche(WOOD, 4, (47, 57), -86, 55, "perche droite"), Em("#143d2c", 14, 51, 20, 57, "coeur éteint")]
+                            perche(WOOD, 4, (47, 57), -86, 55, "perche droite"), Em("#143d2c", 14, 50, 25, 57, "coeur éteint")]
                            + on_ground + feuilles(57)),
                  self.vide([perche("#6e4b36", 4, (-7, 57), 85, 55, "perche gauche"), perche(WOOD, 4, (47, 57), -86, 55, "perche droite")]
                            + on_ground),
