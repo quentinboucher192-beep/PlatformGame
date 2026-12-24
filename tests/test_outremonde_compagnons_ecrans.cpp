@@ -425,6 +425,7 @@ TEST_CASE("outremonde compagnons écrans: the niche's screen — opened by Inter
             const auto where = [&](const char* fault, const std::string& what = {}) { std::printf("  %s — %s, %d : %s\n", fault, lang, height, what.c_str()); };
             outremonde::Partie& p = *v.game->outremondePartie();
             outremonde::Base& b = *p.base;
+            b.etat.vue = true;  // the first visit's sentence already said (as test_outremonde_base.cpp): it holds the hand back
             OutremondeCompanions& oc = v.game->outremondeCompanions();
             CHECK(oc.residents().size() == 6);
             // The niche bought before, put down on her plot (an order, as the base's screen gives it); Nova in front of it.
