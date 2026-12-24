@@ -24,3 +24,11 @@ Suite entière passée par la session « Protéger deux ouvertures d'écran » (
 6. boutique de Lumen : la phrase qui dit où acheter les cartes et les balises n'est pas celle attendue.
 
 À ajouter aux notes de la 2.199.0 : le choix d'un pouvoir ne s'ouvre plus sur une partie en coopération ou un raid qui s'en va (plantage en raid, `df670117`).
+
+## Audit anglais de la 2.199.0 (24 déc.)
+
+Pause, bestiaire, Grande carte, Seuil, Antichambre : rien en français. Éditeur d'entités : deux lignes techniques
+(chemin `animations/affleurine.json` et ligne de débogage `affleurine [Patrol] hp …`) montrent en anglais
+`animations/rippleskin.json` — le dictionnaire traduit le nom de la créature à l'intérieur de l'identifiant. Défaut
+ancien (toute créature dont l'identifiant est aussi son nom français), pas de cette version : marquer ces deux lignes
+`i18n::Verbatim` plus tard.
