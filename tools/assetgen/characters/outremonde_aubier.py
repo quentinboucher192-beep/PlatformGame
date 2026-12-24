@@ -54,7 +54,8 @@ def foot(front, dx=0.0, dy=0.0):
 
 def lying(col, x0, w, h=3, label="bardeau tombé"):
     """A shingle lying on the ground (y 41), `w` wide, its dome `h` high."""
-    return Pm(col, [(x0, 41), (x0 + 2, 41 - h), (x0 + w - 3, 41 - h), (x0 + w, 41)], label)
+    return [Pm(col, [(x0, 41), (x0 + 1, 39), (x0 + 3, 41 - h), (x0 + w - 4, 41 - h), (x0 + w - 1, 39), (x0 + w, 41)], label),   # domed, round edges
+            Tm(1, "#96704c", [(x0 + 3, 42 - h), (x0 + w - 4, 42 - h)], label)]
 
 
 class Aubier(Bete):
@@ -68,23 +69,25 @@ class Aubier(Bete):
 
     def rangees(self):
         F = self.f
-        idle = [F(), F(moves=[up()], coeur=1), F(moves=flap(-8, (B1,)), under=rims()[2:]), F(moves=flap(-6, (B2,)), under=rims()[1:2]),
-                F(moves=flap(-7, (B3,)), under=rims()[:1]), F()]
+        dark = rims("#2b1d1a")                                     # at rest a lifted shingle shows only shade: the gold rim is the warning
+        idle = [F(), F(moves=[up()], coeur=1), F(moves=flap(-8, (B1,)), under=dark[2:]), F(moves=flap(-6, (B2,)), under=dark[1:2]),
+                F(moves=flap(-7, (B3,)), under=dark[:1]), F()]
         squash3 = (B3, scale((17, 38), 1, 0.92))
-        walk = [F(moves=[foot(True, 3)]), F(moves=[up(), squash3]), F(moves=[foot(False, 0, -2)]), F(moves=[foot(False, 3)]),
-                F(moves=[up()]), F(moves=[foot(True, 0, -2)])]
+        walk = [F(moves=[foot(True, 4, -1)]), F(moves=[up(), squash3]), F(moves=[foot(False, 0, -3)]), F(moves=[foot(False, 4, -1)]),
+                F(moves=[up()]), F(moves=[foot(True, 0, -3)])]
         tele = [F(dx=-2),
-                F(dx=-2, moves=flap(-16, (B1, B2)), coeur=1, under=rims()[1:]),
-                F(dx=-2, moves=flap(-15), coeur=1, crete=0.5, under=rims()),
-                F(dx=-2, moves=flap(-15), coeur=2, crete=1, under=rims()),
-                F(dx=-1, moves=flap(-15), coeur=2, crete=1, under=rims(PALE))]
+                F(dx=-2, moves=flap(-24, (B1, B2)), coeur=1, under=rims()[1:]),
+                F(dx=-2, moves=flap(-20), coeur=1, crete=0.5, under=rims()),
+                F(dx=-2, moves=flap(-20), coeur=2, crete=1, under=rims()),
+                F(dx=-1, moves=flap(-20), coeur=2, crete=1, under=rims(PALE))]
         streaks = [Tm(1, "#cfe8c0", [(31, 14), (40, 14)], "trait"), Tm(1, "#cfe8c0", [(34, 11), (43, 11)], "trait")]
         attack = [F(moves=flap(-14, (B2,), 1.14) + flap(-20, (B1,)) + flap(-12, (B3,)), coeur=2, crete=1),
                   F(moves=flap(-14, (B2,), 1.28) + flap(-20, (B1,), 1.2) + flap(-12, (B3,), 1.1), coeur=2, crete=1, add=streaks),
                   F(moves=flap(10), coeur=1, crete=0.5),
                   F(tilt=6, center=(20, 42), moves=flap(28))]
         drops = [Em(GOLD, 5, 30, 6, 31, "goutte d'ambre"), Em(GOLD, 3, 34, 4, 35, "goutte d'ambre")]
-        recover = [F(tilt=6, center=(20, 42), moves=flap(40), coeur=1), F(tilt=6, center=(20, 42), moves=flap(40), add=drops),
+        down = [(B1, chain(turn(ROOTS[B1], 8), move(6, 25))), (B2, chain(turn(ROOTS[B2], 6), move(3, 13))), (B3, scale((17, 38), 1.05, 0.8))]
+        recover = [F(tilt=6, center=(20, 42), moves=down, coeur=1), F(tilt=6, center=(20, 42), moves=down, add=drops),   # shingles laid in front
                    F(tilt=3, center=(20, 42), moves=flap(20)), F()]
         hurt = [F(dx=-2, add=[Pm(PALE, [(40, 22), (42, 25), (40, 28)], "éclat")]), F()]
         # death: the shingles jump off one by one, the back leans, splits from top to bottom, its halves part, all lies on the ground
@@ -98,13 +101,13 @@ class Aubier(Bete):
         halves = [Moitie(*mid, -8, -1, about=(11, 40), dx=-2), Moitie(*mid, 6, 1, about=(19, 40), dx=2)]
         splinter = Pm("#c49a6c", [(18, 41), (22, 39), (27, 41)], "écharde")
         death = [F(moves=[jump1], crete=0.4),
-                 F(coeur=-1, hide=B1 + B2, add=[fallen1, fallen2]),
-                 F(coeur=-1, hide=B1 + B2 + B3, moves=[lean], add=[fallen1, fallen2, fallen3]),
-                 F(coeur=-2, hide=B1 + B2 + B3, moves=[lean], add=[fallen1, fallen2, fallen3, crack]),
-                 over(F(coeur=-2, hide=B1 + B2 + B3, cut=halves), self.vide([fallen1, fallen2, fallen3])),
-                 self.vide([self.MARKS[0], fallen1, fallen2, fallen3, splinter, Pm("#e9e2c4", [(8, 41), (10, 38), (20, 38), (22, 41)], "aubier couché")]),
-                 self.vide([fallen1, fallen3, splinter]),
-                 self.vide([lying("#4a3228", 20, 12)])]
+                 F(coeur=-1, hide=B1 + B2, add=fallen1 + fallen2),
+                 F(coeur=-1, hide=B1 + B2 + B3, moves=[lean], add=fallen1 + fallen2 + fallen3),
+                 F(coeur=-2, hide=B1 + B2 + B3, moves=[lean], add=fallen1 + fallen2 + fallen3 + [crack]),
+                 over(F(coeur=-2, hide=B1 + B2 + B3, cut=halves), self.vide(fallen1 + fallen2 + fallen3)),
+                 self.vide([self.MARKS[0]] + fallen1 + fallen2 + fallen3 + [splinter, Pm("#e9e2c4", [(8, 41), (10, 38), (20, 38), (22, 41)], "aubier couché")]),
+                 self.vide(fallen1 + fallen3 + [splinter]),
+                 self.vide(lying("#4a3228", 20, 12))]
         return [
             clip("idle", idle, fps=5),
             clip("walk", walk, fps=7, events=[(1, "footstep"), (4, "footstep")]),

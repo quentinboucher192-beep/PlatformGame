@@ -110,7 +110,7 @@ def lying_door():
 
 def blade(x0, w, col="#e9e2c4", label="lame"):
     """A blade of the split trunk lying on the ground."""
-    return Pm(col, [(x0, 100), (x0 + 3, 97), (x0 + w, 96), (x0 + w + 2, 100)], label)
+    return Pm(col, [(x0, 100), (x0 + 3, 95), (x0 + w, 94), (x0 + w + 2, 100)], label)
 
 
 class Ecorce(Bete):
@@ -140,9 +140,9 @@ class Ecorce(Bete):
         tb = [F(moves=body(D(-4), door=True)),
               F(moves=body(D(-8)), coeur=1),
               F(moves=body(D(-8)) + [("racine arrière", scale((50, 100), 0.92, 1))], coeur=1, crete=0.5),
-              F(moves=body(D(-8)) + [("racine arrière", scale((50, 100), 0.92, 1))], coeur=2, crete=1),
-              F(moves=body(D(-8), lean8) + [("racine arrière", scale((50, 100), 0.92, 1))], coeur=2, crete=1),
-              F(dx=1, moves=body(D(-8), lean8) + [("racine arrière", scale((50, 100), 0.92, 1))], coeur=2, crete=1)]
+              F(moves=body(D(-8)) + [("racine arrière", scale((50, 100), 0.92, 1))], coeur=2, crete=1, cols={JOINTS: GOLD}),
+              F(moves=body(D(-8), lean8) + [("racine arrière", scale((50, 100), 0.92, 1))], coeur=2, crete=1, cols={JOINTS: GOLD}),
+              F(dx=1, moves=body(D(-8), lean8) + [("racine arrière", scale((50, 100), 0.92, 1))], coeur=2, crete=1, cols={JOINTS: GOLD})]
         charge = turn((74, 100), 15)
         chips = lambda h: [Pm("#96704c", [(118, 99 - h), (120, 97 - h), (122, 99 - h)], "copeau"),  # noqa: E731
                            Pm("#96704c", [(124, 96 - h), (126, 94 - h), (127, 97 - h)], "copeau")]
@@ -168,8 +168,8 @@ class Ecorce(Bete):
         tbo = [F(moves=basket, crete=0.3),
                F(moves=basket, crete=0.3, coeur=1, add=[drupe(42, 46), drupe(48, 42), drupe(54, 40)]),
                F(moves=basket, crete=0.3, coeur=1, add=[drupe(48, 28), drupe(55, 22), drupe(62, 16)]),
-               F(moves=basket + [bent], crete=0.3, coeur=2, add=[drupe(44, 30), drupe(50, 23), drupe(57, 18)]),
-               F(dx=1, moves=basket + [bent], crete=0.3, coeur=2, add=[drupe(44, 30), drupe(50, 23), drupe(57, 18)])]
+               F(moves=basket + [bent], crete=0.3, coeur=2, cols={JOINTS: GOLD}, add=[drupe(44, 30), drupe(50, 23), drupe(57, 18)]),
+               F(dx=1, moves=basket + [bent], crete=0.3, coeur=2, cols={JOINTS: GOLD}, add=[drupe(44, 30), drupe(50, 23), drupe(57, 18)])]
         whip = lambda deg: [(CREST, turn((66, 40), deg))]  # noqa: E731
         bourriche = [F(moves=whip(55), coeur=2, add=[drupe(92, 32), drupe(97, 30), drupe(94, 36)]), F(moves=whip(85), coeur=1),
                      F(moves=whip(30)), F()]
@@ -177,15 +177,15 @@ class Ecorce(Bete):
         sunk = [(ROOTS, chain(scale((40, 100), 0.9, 1), scale((40, 100), 1, 0.85)))]
         low = body(D(0, 4), door=False)
         tr = [F(moves=planted), F(moves=sunk, coeur=1), F(moves=sunk + low, coeur=1, crete=0.5), F(moves=sunk + low, coeur=2, crete=0.5, add=veins(GOLD)),
-              F(moves=sunk + low, coeur=2, crete=1, add=veins(PALE)), F(dx=1, moves=sunk + low, coeur=2, crete=1, add=veins(PALE))]
+              F(moves=sunk + low, coeur=2, crete=1, add=veins(PALE), cols={JOINTS: GOLD}), F(dx=1, moves=sunk + low, coeur=2, crete=1, add=veins(PALE), cols={JOINTS: GOLD})]
         earth = [Pm("#6e4b36", [(18, 99), (21, 95), (24, 99)], "terre"), Pm("#6e4b36", [(30, 98), (33, 94), (36, 98)], "terre"),
                  Pm("#6e4b36", [(50, 99), (52, 96), (55, 99)], "terre")]
         racines = [F(moves=body(D(0, -3), door=False), coeur=2, crete=1), F(moves=body(D(0, -3), door=False), coeur=1, crete=1, add=earth),
                    F(moves=body(D(0, -2), door=False), coeur=1, crete=0.5), F()]
         leanto = lambda deg: body(turn(TRUNK_FOOT, deg), door=False)  # noqa: E731
         drops = [Em(GOLD, 33, 60, 35, 62, "goutte d'ambre"), Em(GOLD, 31, 67, 33, 69, "goutte d'ambre"), Em(GOLD, 34, 74, 36, 76, "goutte d'ambre")]
-        recover = [F(moves=leanto(7), coeur=2), F(moves=leanto(7), coeur=1), F(moves=leanto(7), coeur=2, add=drops),
-                   F(moves=leanto(7), coeur=1), F(moves=leanto(3)), F()]
+        recover = [F(moves=leanto(13), coeur=2), F(moves=leanto(13), coeur=1), F(moves=leanto(13), coeur=2, add=drops),   # the window: bowed on its door
+                   F(moves=leanto(13), coeur=1), F(moves=leanto(6)), F()]
         pink = {FIBRES: PINK}
         spread = [(ROOTS, move(-6, 0)), (FOOT, move(4, 0))]
         roar = [F(moves=body(fd=D(2), trunk=False)),
@@ -216,9 +216,9 @@ class Ecorce(Bete):
                  F(coeur=-1, cols=out1, hide=ARMS, add=[crack] + limp, moves=[(DOOR, turn(DOOR_FOOT, 2))]),
                  F(coeur=-1, cols=out1, hide=ARMS, add=[crack] + limp, moves=[(DOOR, turn(DOOR_FOOT, 14))]),
                  F(coeur=-2, cols=out2, hide=ARMS + DOOR, add=[crack] + limp + lying_door()),
-                 F(coeur=-2, cols=out2, hide=ARMS + DOOR, add=[crack] + lying_door(), moves=[kneel]),
+                 F(coeur=-2, cols=out2, hide=ARMS + DOOR, add=[crack] + limp + lying_door(), moves=[kneel]),
                  over(rest_of, *blades),
-                 self.vide(lying_door() + [blade(14, 30), blade(46, 34, "#cfe8c0"), blade(36, 24, "#c49a6c")] + leaves),
+                 self.vide([m for m in MARKS if m.label in ROOTS] + lying_door() + [blade(14, 30), blade(46, 34, "#cfe8c0"), blade(36, 24, "#c49a6c")] + leaves),
                  self.vide(lying_door() + [blade(20, 30), blade(52, 30, "#cfe8c0")])]
         return [
             clip("idle", idle, fps=6),

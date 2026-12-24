@@ -98,7 +98,7 @@ class Eperviere(Bete):
     def rangees(self):
         F = self.f
         idle = [F(), F(moves=beat(2)), F(moves=beat(4)), F(moves=beat(2), coeur=1), F(), F(moves=beat(-2)), F(moves=beat(-4)), F(moves=beat(-2))]
-        back6 = dict(tilt=-6, center=HUB)
+        back6 = dict(tilt=-10, center=HUB)                                     # it backs away: leaning back
         trail = lambda px: [(FLOWER, where(lambda x, y: y > 62, move(px, -1)))]  # noqa: E731
         move_ = [F(**back6), F(moves=beat(4), **back6), F(moves=beat(8) + trail(4), **back6), F(moves=beat(4), **back6), F(**back6),
                  F(moves=beat(-4), **back6), F(moves=beat(-8) + trail(6), **back6), F(moves=beat(-4), **back6)]
@@ -117,18 +117,18 @@ class Eperviere(Bete):
                   F(tilt=35, center=HUB, moves=pressed + rostrum(45), coeur=2, crete=1),
                   F(tilt=35, center=HUB, moves=pressed + rostrum(60), coeur=2, crete=1, add=streaks),
                   F(tilt=35, center=HUB, moves=pressed + rostrum(75), coeur=2, crete=1)]
-        flat = [(FRONT, chain(scale(HUB, 0.8), turn(HUB, 39))), (BACK, chain(scale(HUB, 0.82), turn(HUB, 24)))]   # 97 px from tip to tip
+        flat = [(FRONT, chain(scale(HUB, 0.8), turn(HUB, 39))), (BACK, chain(scale(HUB, 0.92), turn(HUB, 24)))]   # level, 50 px each side
         dot = lambda x, r: Em(GOLD, x, 48, x + r - 1, 48 + r - 1, "graine d'or")  # noqa: E731
         dots = lambda r: [dot(x, r) for x in (24, 36, 84, 98, 110)]  # noqa: E731
         up3 = [(FLOWER, move(0, -3))]
         te = [F(moves=flat), F(moves=flat + up3, coeur=1), F(moves=flat + up3, coeur=1, add=dots(2)),
               F(moves=flat + up3, coeur=2, crete=0.5, add=dots(3)), F(moves=flat + up3, coeur=2, crete=1, add=dots(3)),
               F(dx=1, moves=flat + up3, coeur=2, crete=1, add=dots(3))]
-        snapped = flat + [(FRONT, along(HUB, (113, 44), 0, 10)), (BACK, along(HUB, (14, 44), 0, 10))]
+        snapped = flat + [(FRONT, along(HUB, (115, 44), 0, 12)), (BACK, along(HUB, (13, 44), 0, 12))]
         flown = [Em(GOLD, x, 38, x + 2, 40, "graine d'or") for x in (24, 36, 84, 98, 110)]
-        bare = [("ligules claires", scale(BLOOM, 0.7))]
-        effeuillage = [F(moves=snapped, coeur=2, crete=1, add=flown), F(moves=snapped + bare, coeur=1),
-                       F(moves=flat + [(FRONT, along(HUB, (113, 44), 0, 5)), (BACK, along(HUB, (14, 44), 0, 5))] + bare), F()]
+        bare = [("tête d'épervière", scale(BLOOM, 0.8)), ("oeillet sombre de la fleur", scale(BLOOM, 1.1))]   # stripped: its light ligules gone
+        effeuillage = [F(moves=snapped, coeur=2, crete=1, add=flown), F(moves=snapped + bare, hide="ligules claires", coeur=1),
+                       F(moves=flat + [(FRONT, along(HUB, (115, 44), 0, 5)), (BACK, along(HUB, (13, 44), 0, 5))] + bare, hide="ligules claires"), F()]
         swell = [(HEAD, scale(BLOOM, 1.15))]
         aim = lambda deg: [(FLOWER, turn(STEM, -deg))]  # noqa: E731
         lined = lambda n: [ligule((90 + 7 * i, 64 + i), 8) for i in range(n)]  # noqa: E731
@@ -171,7 +171,7 @@ class Eperviere(Bete):
         mid = ((64, 0), (64, 114))
         halves = [Moitie(*mid, -12, -1, about=(60, 70), dx=-4), Moitie(*mid, 12, 1, about=(68, 70), dx=4)]
         death = [F(coeur=2, moves=broke, add=[crack]),
-                 F(coeur=-1, cols=out1, hide=BACK, add=[blade_b]),
+                 F(coeur=-1, cols=out1, hide=BACK, add=[blade_b], moves=[(FLOWER, turn(STEM, -35))]),
                  over(self.vide([blade_b]), F(coeur=-1, cols=out1, hide=BACK, moves=fall + lay_flower)),
                  over(self.vide([blade_b, blade_f]), F(coeur=-2, cols=out2, hide=BLADES, moves=fall + lay_flower)),
                  over(self.vide([blade_b, blade_f] + shed), F(coeur=-2, cols=out2, hide=BLADES + ("ligules claires",), moves=fall + lay_flower)),
