@@ -1605,7 +1605,9 @@ TEST_CASE("grande carte 5 : rien de caché") {
                     // No point of the plan aims at a room that is not drawn.
                     for (float y = tr().plan.y + 4.0f; y < tr().plan.bottom(); y += 12.0f)
                         for (float x = tr().plan.x + 4.0f; x < tr().plan.right(); x += 12.0f) {
-                            const int sous = outremonde::carte::salleSous(tr(), {x, y});
+                            // (a named point, a plain int: MSVC crashed evaluating « const int sous = salleSous(tr(), {x, y}) » as a constant, C1001)
+                            const Vec2 point(x, y);
+                            int sous = outremonde::carte::salleSous(tr(), point);
                             CHECK(sous != recoin && (trouvee || sous != h));
                         }
                     if (tr().viseeSalle == c1)
