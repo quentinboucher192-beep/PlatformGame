@@ -19,6 +19,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/levels/ObjectTypes.h"
 #include "game/tas/ArenaWorld.h"
 #include "tests/TestFramework.h"
 
@@ -114,6 +115,22 @@ std::string checkRestore(tas::ArenaWorld& w, const std::vector<InputFrame>& inpu
 }
 
 }  // namespace
+
+// Kept in an arena, a table would be put back by a restore, then destroyed at the program's end in memory given back.
+// Each is built once, on its first use: this test only tells when it runs alone or before the others.
+TEST_CASE("savestate: the tables of object types, built on their first use, never stay in an arena") {
+    heap::Arena arena;
+    const ObjectTypeInfo* types = nullptr;
+    const PaletteEntry* palette = nullptr;
+    {
+        heap::ArenaScope scope(&arena);
+        types = ObjectTypes::all().data();
+        palette = ObjectTypes::palette().data();
+    }
+    CHECK(types != nullptr && palette != nullptr);
+    CHECK(heap::owner(types) == nullptr);
+    CHECK(heap::owner(palette) == nullptr);
+}
 
 TEST_CASE("savestate: a world in its arena plays exactly as a world on the normal heap") {
     CHECK(heap::hooksInstalled());
