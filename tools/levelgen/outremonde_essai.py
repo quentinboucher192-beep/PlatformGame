@@ -501,7 +501,8 @@ type_d_essai(d, "essai_coeur_cache", (2,), "c, t = K.L.heart(R.X0 + 30.5, R.F - 
 autour = [c for c in voisines(g1) if nom(g1, c) not in RESERVEES]
 while True:
     poser_grille(d, avec(g1, autour))
-    code, s = lancer(d, "--preuves", d + "/preuves.json")
+    # Le type d'essai à coup sûr : sans OM_FORCE, les vrais types inscrits prennent toutes ses places (2.200).
+    code, s = lancer(d, "--preuves", d + "/preuves.json", force="essai_coeur_cache;porte_qui_se_referme")
     seules = re.search(r"no way into ([^:]*):", s)
     if not code or not seules:
         break

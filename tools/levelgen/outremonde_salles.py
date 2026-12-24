@@ -191,6 +191,9 @@ class K:
         jugée que sur ce qu'elle dit. Les règles qui comptent (parts, premières fois) ne regardent que les salles d'avant."""
         r, nom, v, t = R.id, f["type"], f["variante"], TYPES[f["type"]]
         fiches = self.fiches(sauf=r)
+        if os.environ.get("OM_FORCE"):  # essais (2.200.0) : les salles livrées et les nouvelles ne se voient pas
+            neuf = max(self.age.values())
+            fiches = {n: g for n, g in fiches.items() if n == "antre" or (self.age[n] == neuf) == (self.age[r] == neuf)}
         avant = [g for n, g in fiches.items() if self.rang(n) < self.rang(r)]
         voisines = [fiches[n] for n in self.way[r] if n in fiches]
         meme = [g for g in avant if g["type"] == nom]
@@ -238,7 +241,8 @@ class K:
         choix = {n: [v for v, d in enumerate(t.depuis, 1) if 0 < d <= liv] for n, t in TYPES.items() if n in PREVUS[self.region(R.id)]}
         force = {n.strip(): [int(v) for v in vs.split(",") if v.strip()] for n, _, vs in
                  (e.partition(":") for e in os.environ.get("OM_FORCE", "").split(";") if e.strip())}
-        if force:  # essais seulement, OM_FORCE="type:1,2;autre" : le tirage ne connaît que ces types (et ces variantes)
+        if force and liv == max(self.age.values()):  # essais seulement, OM_FORCE="type:1,2;autre" : le tirage des salles
+            # nouvelles ne connaît que ces types (et ces variantes) ; une salle livrée garde le sien (2.200.0)
             choix = {n: [v for v in vs if not force.get(n) or v in force[n]] for n, vs in choix.items()
                      if n in force or n == "halte" and R.id in self.balises}
         poids = {n: FREQUENCE[FICHES[n]["frequence"]] for n, vs in choix.items() if vs}
@@ -284,11 +288,11 @@ class K:
         """De 0 (la salle de sa livraison la plus proche du Seuil, dans sa région) à 1 (la plus loin)."""
         if not hasattr(self, "_loin"):
             self._loin = {}
-            for n in self.rooms:
-                cle = self.age[n], self.region(n)
-                lo, hi = self._loin.get(cle, (self.depth[n], self.depth[n]))
-                self._loin[cle] = min(lo, self.depth[n]), max(hi, self.depth[n])
-        lo, hi = self._loin[self.age[r], self.region(r)]
+        cle = self.age[r], self.region(r)
+        if cle not in self._loin:  # a livraison at a time: the rooms of a later one have no depth yet
+            d = [self.depth[n] for n in self.rooms if n in self.depth and (self.age[n], self.region(n)) == cle]
+            self._loin[cle] = min(d), max(d)
+        lo, hi = self._loin[cle]
         return (self.depth[r] - lo) / (hi - lo) if hi > lo else 0.5
 
     def interdit_variante(self, R, nom, v):
@@ -2295,7 +2299,7 @@ def epreuve_du_pouvoir_galerie(K, R, w, hh, devant=4):
 # la tablette la plus proche en amont, que Nova a FORCÉMENT en entrant) ; sans lui, ou s'il rend None, le type fait ce qu'il a
 # toujours fait : le Dash, derrière un mur de cristal. Un tracé n'est tiré que s'il est dans TRACES_PROUVES : au solveur pour ce
 # que le solveur sait jouer, par un test du jeu qui rejoue le geste sinon (tests/test_outremonde_lecons.cpp). Dans un arbre
-# d'essai, OM_LECON="pouvoir" force le pouvoir de toutes les salles et lève cette garde.
+# d'essai, OM_LECON="pouvoir" force le pouvoir de ses salles nouvelles (pas des livrées) et lève cette garde.
 TRACES_PROUVES = {
     # Au solveur, dans un monde agrandi de six salles : 11 courses trouvées sur 11 ; et la contre-épreuve — le deuxième mur n'est
     # pas trouvé sans pouvoir (il l'est avec le Dash seul : le Dash vaut un troisième saut), le dernier ni avec le Dash seul ni
@@ -2322,6 +2326,8 @@ def lecon(pouvoir, style):
 def epreuve_du_pouvoir_lecon(K, R, v):
     """Le tracé de la salle s'il n'est pas l'un de ceux du Dash : bâtit la salle et rend True, ou rend False (le Dash)."""
     force = os.environ.get("OM_LECON", "")
+    if force and K.age[R.id] < max(K.age.values()):
+        force = ""  # a room delivered keeps its lesson (2.200.0): the tree of essai teaches in its own new rooms only
     pouvoir = force or (K.lecon(R) if hasattr(K, "lecon") else None)
     if not pouvoir or (pouvoir == "dash" and v <= 3):
         if v > 3:

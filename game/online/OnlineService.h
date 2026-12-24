@@ -264,6 +264,10 @@ public:
     /// ids itself), again after each change or another login; never while offline or logged
     /// out (the choice stays in the Collection).
     void setBadges(std::vector<std::string> ids);
+    /// 2.200: where Nova is in the Outremonde ({room, at, visited, done}), for the map of the site's wiki
+    /// (PUT /players/me/outremonde). Sent at most every 10 s once it changes, a minute later after a
+    /// failure; never while offline or logged out.
+    void setOutremonde(Json live);
     /// Where the badges stand online: Local (logged out, offline, not sent yet), Published
     /// (the profile shows them), Refused (the server said no: badgesError(), not sent again
     /// until the choice or the achievements change).
@@ -524,6 +528,11 @@ private:
     float cosmeticsTimer_ = 3.0f;
     unsigned cosmeticsGen_ = 0;
     std::vector<std::string> badges_;
+    Json outremonde_;
+    unsigned outremondeGen_ = 0, outremondeSentGen_ = 0;
+    std::string outremondeSentFor_;  // player whose account has outremondeSentGen_
+    bool outremondeBusy_ = false;
+    float outremondeTimer_ = 0.0f;
     bool badgesSet_ = false;      // the game said what to show (else nothing is sent)
     std::string badgesSentFor_;   // player whose profile has the current badges (or refused them)
     std::string badgesError_;     // the server's refusal ("" when accepted)

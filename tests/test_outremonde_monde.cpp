@@ -50,13 +50,13 @@ TEST_CASE("outremonde monde: the index names every file of the world and agrees 
         for (const std::string& id : f.regions) CHECK(m->fichierDe(id) == &f);
     }
     CHECK(m->salles() == rooms);
-    // The world of today: one file, at the world's corner, the Seuil and the Racines.
+    // The world of today: one file, the Seuil and the Racines.
     CHECK(m->fichiers.size() == 1);
-    CHECK(m->fichiers[0].origine == Vec2{});
+    CHECK((m->fichiers[0].origine == Vec2{-6.0f * 1152.0f, 0.0f}));  // 2.200.0: the world grew six rooms to the left
     CHECK(m->regions.size() == 2);
     CHECK(m->fichierDe("seuil") == &m->fichiers[0]);
     CHECK(m->fichierDe("ailleurs") == nullptr);
-    CHECK(m->fichierA({-50.0f, 10.0f}) == nullptr);
+    CHECK(m->fichierA(m->fichiers[0].origine + Vec2{-50.0f, 10.0f}) == nullptr);
     CHECK(m->fichier("seuil") == &m->fichiers[0]);
     // What the game reads is this index.
     const outremonde::Monde read = outremonde::Monde::lire();

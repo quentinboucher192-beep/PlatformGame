@@ -242,8 +242,10 @@ def furniture(room):
     n = int(rng.integers(1, 3)) + (2 if w > 60 else 0)
     for k in range(n):
         lx = x0 + 8 + (w - 16) * (k + float(rng.uniform(0.15, 0.85))) / n
-        ly = y0 + float(rng.uniform(11.0, y1 - y0 - 13.0))
-        f["ledges"].append((lx - float(rng.uniform(3, 6)), lx + float(rng.uniform(3, 6)), round(ly)))
+        ly = y0 + float(rng.uniform(11.0, max(11.0, y1 - y0 - 13.0)))
+        ledge = (lx - float(rng.uniform(3, 6)), lx + float(rng.uniform(3, 6)), round(ly))
+        if y1 - y0 >= 24:  # 2.200.0: a world of 23 x 13 cells leaves a room 19 pixels high, its floor and roots only
+            f["ledges"].append(ledge)
     for k in range(int(rng.integers(2, 4)) + (2 if w > 60 else 0)):
         f["roots"].append((x0 + float(rng.uniform(7, w - 7)), float(rng.uniform(3.0, 8.0)), float(rng.uniform(-1.5, 1.5))))
     if room["kind"] == "seuil":

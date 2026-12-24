@@ -323,6 +323,8 @@ private:
     int omHearts_ = 0, omShards_ = 0;  // found on earlier visits (outremonde::Start)
     float omBackY_ = 0.0f;             // the height the backdrop is drawn around: the room's, eased from room to room
     int omRoom_ = -1;
+    int omLiveRoom_ = -1;        // 2.200: the room last given to the site's map (OnlineService::setOutremonde)
+    float omLiveTimer_ = 0.0f;
     std::string omRegion_;
     OutremondeCompanions omCompanions_;  // étape 5: the companion at work there (its role, its badge)
     Rect omCompanionBadge_, omBadgeNova_;

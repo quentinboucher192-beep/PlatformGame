@@ -63,13 +63,19 @@ random.seed(2191)
 
 CW, CH = 72, 40  # a cell in tiles, its left wall and ceiling (2 tiles) included
 GRID = [
-    "...RRSSRR...",
-    "..RRRRRRRR..",
-    ".RRRRRRRRRR.",
-    "RRRRRRRRRRRR",
-    ".RRRRRRRRRRR",
-    "..RRRRRRRRR.",
-    "....RRAAR...",
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -80,6 +86,20 @@ DELIVERED = [[
     ".RRRRRRRRRRR",
     "..RRRRRRRRR.",
     "....RRAAR...",
+], [  # 2.200.0 : 242 salles
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2

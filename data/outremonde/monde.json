@@ -6,21 +6,21 @@
    "id": "seuil",
    "fichier": "outremonde/outremonde.json",
    "origine": [
-    0,
+    -6912,
     0
    ],
    "rect": [
+    -6912,
     0,
-    0,
-    13856,
-    4512
+    26528,
+    8352
    ],
    "regions": [
     "seuil",
     "racines"
    ],
-   "salles": 65,
-   "balises": 12
+   "salles": 242,
+   "balises": 46
   }
  ],
  "regions": [

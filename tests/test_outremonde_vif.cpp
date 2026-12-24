@@ -284,7 +284,7 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
 }
 
 // 3 ------------------------------------------------------------------------------------------------ R1 to R4, R13
-TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 22 970 points, 39 vifs") {
+TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 795 points, 119 vifs") {
     Visite v;
     const outremonde::Layout salles = outremonde::Layout::of(world());
     const int n = static_cast<int>(salles.rooms.size());
@@ -314,8 +314,10 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 22 97
     for (const int i : ordre) {
         const outremonde::Room& r = salles.rooms[static_cast<size_t>(i)];
         CHECK(salles.roomAt(r.rect.center()) == i);
+        v.nova().vel.y = -200.0f;  // a jump lets go of a zipline (2.200: one crosses the middle of a room) — else it takes her back
         v.nova().teleportTo(r.rect.center());
         v.step(1);
+        CHECK(v.vif().payes.contains(r.id) || r.kind == "seuil");
         CHECK(v.nova().alive());
         for (const LevelObject& o : world().objects) {
             if (o.type != "enemy" || salles.roomAt(o.rect.center()) != i) continue;
@@ -333,7 +335,7 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 22 97
     // The figures of each world released, by its number of rooms: a release adds its line (the test prints them). A world
     // of another size (a trial, a release being made) is held to what holds in every world.
     struct Compte { int battues, points, vifs; };
-    const std::map<int, Compte> livres{{65, {54, 22970, 39}}};
+    const std::map<int, Compte> livres{{65, {54, 22970, 39}}, {242, {236, 70795, 119}}};  // 2.200.0 : 242 salles
     int creatures = 0;
     for (const LevelObject& o : world().objects)
         if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;

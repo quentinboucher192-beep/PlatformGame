@@ -61,6 +61,34 @@ LIVRES = {
             ("r5_4", 20, "cleargent"),
         ],
     },
+    1: {  # 2.200.0 : 242 salles
+        "coffres": [
+            ("r7_7", 10, "bois", [["eclat", 20], ["cleargent", 1]]),
+            ("r6_0", 26, "bois", [["fiole", 1], ["eclat", 10], ["cleargent", 1]]),
+            ("r-6_2", 30, "bois", [["bombe", 2], ["piece", 1]]),
+            ("r-4_5", 64, "bois", [["orbe", 1], ["eclat", 12]]),
+            ("r-7_3", 28, "bois", [["fiole", 2], ["piece", 2]]),
+            ("r-10_2", 32, "fer", [["gfiole", 1], ["eclat", 30], ["balise", 1], ["clecristal", 1]]),
+            ("r-1_8", 29, "bois", [["eclat", 20]]),
+            ("r-10_4", 60, "fer", [["fgivre", 2], ["eclat", 25], ["carte", 1], ["gemme", 1], ["clecristal", 1]]),
+            ("r-10_5", 58, "bois", [["fiole", 1], ["eclat", 10]]),
+            ("r-1_11", 58, "cristal", [["plume", 1], ["poche", 1], ["statuette", 1]]),
+            ("r0_10", 45, "fer", [["etoile", 1], ["piece", 3], ["boussole", 1]]),
+            ("r-7_10", 42, "cristal", [["passe", 1], ["eclat", 60], ["poche", 1]]),
+            ("r-10_10", 23, "fer", [["bombe", 3], ["eclat", 20], ["balise", 1], ["gemme", 1]]),
+        ],
+        "cles": [
+            ("r6_6", 56, "clebronze"),
+            ("r8_7", 32, "clebronze"),
+            ("r8_11", 10, "clebronze"),
+            ("r8_0", 10, "clebronze"),
+            ("r-6_1", 18, "clebronze"),
+            ("r-7_1", 10, "clebronze"),
+            ("r10_2", 60, "cleargent"),
+            ("r10_3", 24, "clebronze"),
+            ("r-5_5", 46, "cleargent"),
+        ],
+    },
 }
 ETAL, PANNEAU = 87, 97  # the shop and its sign, columns of the Seuil
 

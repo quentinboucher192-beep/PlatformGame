@@ -9,7 +9,15 @@ export const SHOWN_TYPES = [
     // the catalogue is counted with the room's mechanics, under its name of data/online/object_types.
     "lever", "circuit", "receptor", "pressure_plate", "crumble_platform", "vanish_floor", "beat_platform", "cannon", "bomb", "color_key",
     "liquid", "pipe", "damage_zone", "gravity_zone", "tide",
+    // 2.200.0, the 242 rooms: what the types of the catalogue lay there.
+    "bud", "carry_block", "clock_hand", "cracked_wall", "current", "energy_orb", "ladder", "laser", "portal", "thorn_wall", "zipline",
 ];
+/** What a room's page counts as its mechanics: every type shown without a line of its own in outremonde-catalog.mjs. The map
+ * draws those of the world of 65 rooms (spikes, bounce pads, moving platforms, doors); the others are told on the room's page. */
+export const MECHANIC_TYPES = SHOWN_TYPES.filter((t) => ![
+    "enemy", "om_coffre", "om_objet", "om_marchand", "checkpoint", "power_unlock", "power_gate", "heart_container", "health_orb", "shard",
+    "secret_area", "crevice", "wire", "combat_zone", "om_terrain", "sign",
+].includes(t));
 /** The powers whose wall the map draws with the game's own picture (outremonde_art.py GATES); another one: a dashed frame. */
 export const GATE_PICTURES = ["dash", "impulse", "ground_pound"];
 

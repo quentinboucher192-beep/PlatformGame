@@ -3117,6 +3117,19 @@ void GameScene::outremondeUpdate(float dt) {
             }
         }
     }
+    // 2.200: the map of the site's wiki follows Nova (OnlineService sends it if signed in): on a new room, else every 10 s.
+    omLiveTimer_ -= dt;
+    if (i >= 0 && (i != omLiveRoom_ || omLiveTimer_ <= 0.0f)) {
+        omLiveRoom_ = i;
+        omLiveTimer_ = 10.0f;
+        const outremonde::Room& room = omLayout_.rooms[static_cast<size_t>(i)];
+        const Vec2 c = world_->player().center();
+        auto part = [](float v, float a, float n) { return n > 0.0f ? std::round(std::clamp((v - a) / n, 0.0f, 1.0f) * 100.0f) / 100.0f : 0.5f; };
+        g_.online.setOutremonde({{"room", room.id},
+                                 {"at", {part(c.x, room.rect.x, room.rect.w), part(c.y, room.rect.y, room.rect.h)}},
+                                 {"visited", omSave_.visited},
+                                 {"done", omSave_.reussies}});
+    }
     Hud::Exploration ex;
     if (const outremonde::Region* r = omRoom_ >= 0 ? omLayout_.region(omLayout_.rooms[static_cast<size_t>(omRoom_)].region) : nullptr) {
         ex.region = r->name;

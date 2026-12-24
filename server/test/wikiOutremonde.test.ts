@@ -7,7 +7,7 @@ import cmake from "../../CMakeLists.txt?raw";
 import worldText from "../../data/outremonde/outremonde.json?raw";
 import objetsText from "../../data/outremonde/objets.json?raw";
 import registre from "../src/outremondeRegistre.json";
-import { HIDDEN_TYPES, SHOWN_TYPES } from "../scripts/outremonde-types.mjs";
+import { HIDDEN_TYPES, MECHANIC_TYPES, SHOWN_TYPES } from "../scripts/outremonde-types.mjs";
 import { api } from "./helpers";
 
 const site = Object.values(import.meta.glob("../site/outremonde-data.js", { eager: true }))[0] as any;
@@ -107,7 +107,7 @@ describe("wiki de l'Outremonde", () => {
         expect(sum(rooms, (r) => r.signs.length)).toBe(ofType("sign").length);
         expect(rooms.filter((r) => r.secret).length).toBe(ofType("secret_area").length);
         expect(rooms.filter((r) => r.arena).length).toBe(ofType("combat_zone").length);
-        expect(sum(rooms, (r) => sum(r.mechanics, (m) => m.n))).toBe(["spikes", "bounce_pad", "moving_platform", "door"].reduce((s, t) => s + ofType(t).length, 0));
+        expect(sum(rooms, (r) => sum(r.mechanics, (m) => m.n))).toBe(MECHANIC_TYPES.reduce((s, t) => s + ofType(t).length, 0));
         expect(index.world.passages).toBe(om.passages.length);
         // A passage is told once in the room it starts from and once in the nook it leads to: a cage stays in its room.
         for (const kind of new Set<string>(om.passages.map((p: any) => p.kind))) {
@@ -140,7 +140,7 @@ describe("wiki de l'Outremonde", () => {
                 inRoom("checkpoint", r.id).length > 0, inRoom("om_marchand", r.id).length, inRoom("sign", r.id).length, inRoom("secret_area", r.id).length > 0,
             ]);
             expect(r.tablets.map((x: any) => x.power).sort(), `${r.id} tablets`).toEqual(inRoom("power_unlock", r.id).map((o: any) => o.props.power).sort());
-            expect(sum(r.mechanics, (m) => m.n), `${r.id} mechanics`).toBe(["spikes", "bounce_pad", "moving_platform", "door"].reduce((s, t) => s + inRoom(t, r.id).length, 0));
+            expect(sum(r.mechanics, (m) => m.n), `${r.id} mechanics`).toBe(MECHANIC_TYPES.reduce((s, t) => s + inRoom(t, r.id).length, 0));
             // Its guardian is the creature the world places there as one (« boss »), and the form it gives is its room's.
             const bosses = foes.filter((o: any) => o.props.boss).map((o: any) => o.props.enemy);
             expect(r.guardian, `${r.id} guardian`).toBe(bosses[0] ?? null);

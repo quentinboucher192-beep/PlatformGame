@@ -57,7 +57,7 @@ GRILLES = {
     ],
 }
 MESURE = {"244": "14433e9da6cb223a7aab55e95f2ef675",
-          "242": "d9a844bcb20cad946c517091e1e0b79a"}  # `empreinte` de chaque grille, le jour où elle a été mesurée
+          "242": "6730954aa5113d876b4902d766e2f153"}  # `empreinte` de chaque grille, le jour où elle a été mesurée
 
 # La forme dont elles viennent : deux ailes, trois racines qui descendent. Première colonne : 6 à l'ouest du bloc livré.
 DESSIN = [

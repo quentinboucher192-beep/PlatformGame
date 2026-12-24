@@ -17,9 +17,12 @@ import atexit, json, os, shutil, subprocess, sys, tempfile
 ICI = os.path.dirname(os.path.abspath(__file__))
 WT = os.path.dirname(os.path.dirname(ICI))
 sys.path.insert(0, ICI)
-# Douze cases vides sous le monde livré (trois lignes de plus) : aucune n'est gardée à un recoin livré, et l'une des salles
-# qu'elles donnent a la place d'une galerie de 37 tuiles.
-AJOUT = ('    "....RRAAR...",\n]', '    "....RRAAR...",\n' + 3 * '    "..RRRR......",\n' + "]")
+# Douze cases vides dans le monde livré (le trou des colonnes 6 à 9, en bas, bordé de salles ordinaires : depuis la 2.200.0,
+# chaque salle du bord bas est bâtie par un type et n'a plus la place d'un passage) : aucune n'est gardée à un recoin livré,
+# et l'une des salles qu'elles donnent a la place d'une galerie de 37 tuiles.
+_AVANT = ['RRRRRRR..aRRRRbb..RRRRR', '.RRRRRR..aRRRaaa..RRRR.', '.RRRRR....RRRRR...RRRR.', '..RRRR....RRRR.....aa..']
+_APRES = ['RRRRRRRRRaRRRRbb..RRRRR', '.RRRRRRRRaRRRaaa..RRRR.', '.RRRRRRRRRRRRRR...RRRR.', '..RRRRRRRRRRRR.....aa..']
+AJOUT = tuple("".join('    "%s",\n' % l for l in g) + "]" for g in (_AVANT, _APRES))
 
 
 def bac():
@@ -55,8 +58,11 @@ def batir(pouvoir, style, sortie):
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if r.returncode:
         sys.exit("le monde d'essai ne se génère pas :\n" + r.stdout[-2000:])
+    with open(WT + "/data/outremonde/outremonde.json", encoding="utf-8") as f:
+        livrees = {r["id"] for r in json.load(f)["metadata"]["outremonde"]["rooms"]}  # elles gardent leur leçon (2.200.0)
     with open(d + "/preuves.json", encoding="utf-8") as f:
-        salles = {k: v for k, v in json.load(f)["salles"].items() if v.get("type") == "epreuve_du_pouvoir" and v.get("variante") == style}
+        salles = {k: v for k, v in json.load(f)["salles"].items()
+                  if v.get("type") == "epreuve_du_pouvoir" and v.get("variante") == style and k not in livrees}
     if not salles:
         sys.exit("aucune salle n'a reçu la leçon « %s », style %d :\n%s" % (pouvoir, style, r.stdout[-1500:]))
     s, fiche = sorted(salles.items())[0]

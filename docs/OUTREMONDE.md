@@ -36,13 +36,15 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 
 | Élément | Aujourd'hui |
 |---|---|
-| Salles | 65 : le Seuil, 48 salles, 7 salles cachées, 2 sanctuaires, l'antre du gardien, et les 6 recoins que seule Mini atteint |
+| Salles | 242 depuis la 2.200.0 (65 avant) : le Seuil, 225 salles dont 135 bâties d'après le catalogue des types, 7 salles cachées, 2 sanctuaires, l'antre du gardien, et les 6 recoins que seule Mini atteint |
 | Régions | Le Seuil (le point de départ) et Les Racines suspendues |
 | Pouvoirs | Aucun au départ ; l'**Onde énergétique** dans la troisième salle après le Seuil (`r2_1`, 2.193), puis le **Dash** et le **Triple saut**, chacun dans un sanctuaire |
 | Ce qu'ouvrent les pouvoirs | L'Onde n'ouvre rien (elle frappe de loin) ; le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
-| Balises | 12 (une à trois salles au plus de n'importe quelle salle) |
-| Cœurs de cristal | 9 (salles cachées, corniches, antre du gardien, et deux recoins de Mini) |
+| Balises | 46 (12 avant la 2.200.0 ; une à trois salles au plus de n'importe quelle salle) |
+| Cœurs de cristal | 14 (9 avant la 2.200.0 : salles cachées, corniches, antre du gardien, deux recoins de Mini ; puis des salles du catalogue). Au-delà de 10 cœurs, un cœur trouvé devient une vie |
 | Gardien | L'Aïeule-Racine, au fond des Racines |
+| Créatures | 236 posées (55 avant la 2.200.0), des 8 espèces des Racines ; leur deuxième vague viendra après |
+| Grands repères | 4 arbres creux (2.200.0), à 20 passages au moins l'un de l'autre |
 
 ## Les règles
 

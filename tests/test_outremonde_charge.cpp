@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -232,10 +233,10 @@ struct Golden {
 /// delivered world on purpose (last: the 2.199, its shops and the moving platforms' cosine made the same on Windows and Linux). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "001af8e433cce215d8c9253213cd8a92bb17ebbe64958646909373cc1630409c";
+constexpr const char* kGoldenWorld = "66a24bab348b823300dc3780fa4db376a530747a59a1c0ea4a3f92f5dc2028ce";  // 2.200.0 : 242 salles
 const Golden kGolden[] = {
-    {"", 0xa67e8cb0a672023dull},
-    {"balise_-1808_2536", 0x20037a3612b61af9ull},
+    {"", 0x3a66a19084bc7615ull},
+    {"balise_-10928_2536", 0x1022d6d16e64b96dull},
 };
 
 }  // namespace
@@ -419,6 +420,15 @@ Json oldSave(const LevelData& delivered) {
     return s.toJson();
 }
 
+/// The delivered world with its file's corner at the world's (origine 0, 0), as every delivered file was until 2.200.0
+/// grew it six rooms to the left: the frame the saves of 2.191 to 2.199 were written in, kept for these tests.
+std::optional<LevelData> atCorner(const std::optional<LevelData>& delivered) {
+    if (!delivered) return std::nullopt;
+    LevelData l = *delivered;
+    l.metadata["outremonde"]["origine"] = {0, 0};
+    return l;
+}
+
 /// The delivered world as a file that grew by `dx`, `dy` pixels to the left and upward: everything `dx`, `dy` farther
 /// from its corner, the corner that much before the world's.
 LevelData grownLeftAndUp(const LevelData& delivered, float dx, float dy) {
@@ -444,7 +454,12 @@ LevelData grownLeftAndUp(const LevelData& delivered, float dx, float dy) {
 // and a save of the 2.191 to 2.194 goes through this version without a byte changed.
 TEST_CASE("outremonde grand monde: a save of 2.191-2.194 is read in the delivered world and written back the same, to the byte") {
     std::string err;
-    const auto level = outremonde::loadLevel(&err);
+    const auto loaded = outremonde::loadLevel(&err);
+    CHECK(loaded.has_value());
+    // 2.200.0: the world grew six rooms to the left, the Seuil's frame stayed (the same save lands at the same places of
+    // the world: the next test, with a file that moved). The rest of this test is the file of before, at the corner.
+    if (loaded) CHECK((outremonde::origineOf(*loaded) == Vec2{-6.0f * 1152.0f, 0.0f}));
+    const auto level = atCorner(loaded);
     CHECK(level.has_value());
     CHECK(outremonde::origineOf(*level) == Vec2{});
     const Json old = oldSave(*level);
@@ -469,7 +484,7 @@ TEST_CASE("outremonde grand monde: a save of 2.191-2.194 is read in the delivere
 
 TEST_CASE("outremonde grand monde: in a world grown to the left and upward, the same save lands at the same places") {
     std::string err;
-    const auto level = outremonde::loadLevel(&err);
+    const auto level = atCorner(outremonde::loadLevel(&err));
     CHECK(level.has_value());
     const Vec2 d{5.0f * 1152.0f, 2.0f * 640.0f};  // five rooms to the left, two above (as tools/levelgen/outremonde_banc.py at 240 rooms)
     const LevelData grown = grownLeftAndUp(*level, d.x, d.y);
@@ -710,7 +725,7 @@ int cellsApart(const ExploredMap& got, const ExploredMap& wanted, int dc, int dr
 // file. A wrong sign in the scene's conversion fails here.
 TEST_CASE("outremonde grand monde: the scene opens a save in a file whose corner moved and writes it back in the world's frame (headless game loop)") {
     std::string err;
-    const auto level = outremonde::loadLevel(&err);
+    const auto level = atCorner(outremonde::loadLevel(&err));
     CHECK(level.has_value());
     const Vec2 d{5.0f * 1152.0f, 2.0f * 640.0f};
     const LevelData grown = grownLeftAndUp(*level, d.x, d.y);

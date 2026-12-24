@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import worldText from "../../data/outremonde/outremonde.json?raw";
 import registre from "../src/outremondeRegistre.json";
-import { GATE_PICTURES, missingPictures } from "../scripts/outremonde-types.mjs";
+import { GATE_PICTURES, MECHANIC_TYPES, missingPictures } from "../scripts/outremonde-types.mjs";
 import { api } from "./helpers";
 
 const site = Object.values(import.meta.glob("../site/outremonde-data.js", { eager: true }))[0] as any;
@@ -91,7 +91,8 @@ describe("carte du wiki de l'Outremonde", () => {
             expect(things.filter((o) => o.t === type).map((o) => key(o.r)).sort(), type).toEqual(ofType(type).map((o: any) => key(o.rect)).sort());
         }
         // Nothing else of the world is a thing left out without a word: every type is drawn, a thing, or set aside.
-        const aside = ["solid", "oneway", "decor", "light", "emitter", "camera_zone", "secret_area", "combat_zone", "crevice", "wire"];
+        // The mechanics of the rooms of 2.200 (levers, ladders, lasers…) are told on the room's page, not drawn (MECHANIC_TYPES).
+        const aside = ["solid", "oneway", "decor", "light", "emitter", "camera_zone", "trigger", "secret_area", "combat_zone", "crevice", "wire", ...MECHANIC_TYPES];
         expect([...new Set(world.objects.map((o: any) => o.type))].filter((t: any) => !THINGS.includes(t) && !aside.includes(t))).toEqual([]);
         const placed = new Map<string, any>(things.map((x) => [`${x.t} ${key(x.r)}`, x]));
         const at = (type: string, o: any) => placed.get(`${type} ${key(o.rect)}`);
@@ -151,12 +152,13 @@ describe("carte du wiki de l'Outremonde", () => {
         const rooms: any[] = [];
         for (const g of index.regions.filter((g: any) => g.open)) rooms.push(...(await api("GET", `/api/v1/web/wiki/outremonde/regions/${g.id}`)).body.data.rooms);
         // What stands between two rooms is offered by both, so that a room's panel never tells of a wall it cannot show.
-        for (const o of things.filter((o) => o.t === "faux_mur" || o.t === "power_gate")) expect([...o.rooms].sort(), key(o.r)).toEqual(facing(o.r));
+        // A wall inside one room (a type of the catalogue, 2.200) faces that room on both sides.
+        for (const o of things.filter((o) => o.t === "faux_mur" || o.t === "power_gate")) expect(o.rooms ? [...o.rooms].sort() : [o.room, o.room], key(o.r)).toEqual(facing(o.r));
         for (const r of rooms) {
             const here = things.filter((o) => (o.rooms ?? [o.room]).includes(r.id));
             expect(here.filter((o) => o.t === "power_gate").length, r.id).toBe(r.gates.reduce((s: number, x: any) => s + x.n, 0));
             expect(here.filter((o) => o.t === "passage").length, r.id).toBe(r.passages.reduce((s: number, x: any) => s + x.n, 0));
-            expect(here.filter((o) => o.t === "faux_mur").flatMap((o) => o.rooms.filter((id: string) => id !== r.id)).sort(), r.id).toEqual([...r.secret_walls].sort());
+            expect(here.filter((o) => o.t === "faux_mur").flatMap((o) => (o.rooms ?? []).filter((id: string) => id !== r.id)).sort(), r.id).toEqual([...r.secret_walls].sort());
             // A hidden room is entered by a form's passage or by a secret wall: its page says which.
             if (r.kind === "cachee") expect(!!r.access || r.secret_walls.length > 0, r.id).toBe(true);
         }

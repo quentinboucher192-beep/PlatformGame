@@ -155,6 +155,12 @@ void OnlineService::setCosmetics(std::map<std::string, std::string> equipped) {
     ++cosmeticsGen_;
 }
 
+void OnlineService::setOutremonde(Json live) {
+    if (live == outremonde_) return;
+    outremonde_ = std::move(live);
+    ++outremondeGen_;
+}
+
 void OnlineService::setBadges(std::vector<std::string> ids) {
     if (badgesSet_ && ids == badges_) return;
     badges_ = std::move(ids);
@@ -280,6 +286,24 @@ void OnlineService::update(float dt) {
                 badgesTimer_ = std::min(badgesTimer_, 1.0f);
             });
         }
+    }
+    // 2.200: the Outremonde for the map of the site's wiki: at most one request every 10 s (the server allows 120 in 10 min).
+    outremondeTimer_ -= dt;
+    if (netState_ == OnlineState::Online && loggedIn() && !outremonde_.is_null() && !outremondeBusy_ && outremondeTimer_ <= 0.0f &&
+        (outremondeGen_ != outremondeSentGen_ || outremondeSentFor_ != tokens_.playerId)) {
+        outremondeTimer_ = 10.0f;
+        outremondeBusy_ = true;
+        std::string who = tokens_.playerId;
+        unsigned gen = outremondeGen_;
+        send("PUT", "/api/v1/players/me/outremonde", outremonde_, [this, who, gen](const ApiResult& r) {
+            outremondeBusy_ = false;
+            if (!r.ok) {
+                outremondeTimer_ = 60.0f;  // after a failure: a minute later
+                return;
+            }
+            outremondeSentGen_ = gen;
+            outremondeSentFor_ = who;
+        });
     }
     // What the player wears (2.23): after the achievements of this player, then on change.
     if (netState_ == OnlineState::Online && loggedIn() && !cosmetics_.empty() && !cosmeticsBusy_ &&
