@@ -806,7 +806,8 @@ public:
         // The last answer of the shop (a purchase, a refusal), then « Fermer ».
         // … or, before any, where what this keeper used to sell is sold now (a shop she never opened).
         if (p->avisCompte() != avis_) ligne(ui, p->avis(), {x0, y + noticeH * 0.5f}, dfs, x1 - x0, bought_ ? ui.theme().success : ui.theme().warm);
-        else if (const std::string ailleurs = game_.outremondeEssai() ? std::string() : p->renvoi(boutique_); !ailleurs.empty())  // no other keeper in the trial ligne(ui, ailleurs, {x0, y + noticeH * 0.5f}, dfs, x1 - x0, kOr);
+        else if (const std::string ailleurs = game_.outremondeEssai() ? std::string() : p->renvoi(boutique_); !ailleurs.empty())  // no other keeper in the trial
+            ligne(ui, ailleurs, {x0, y + noticeH * 0.5f}, dfs, x1 - x0, kOr);
         y += noticeH;
         const float bw = std::min(x1 - x0, ui.s(260));
         const bool shut = bouton(ui, "close", {x1 - bw, y, bw, btnH}, "Fermer", true, bfs) && t_ > 0.15f;

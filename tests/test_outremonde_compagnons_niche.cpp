@@ -102,6 +102,7 @@ struct Visite {
         w->outremonde = p;
         p->base = Base::creer(*p, nullptr, world());
         b = p->base.get();
+        b->etat.vue = true;  // the first visit's sentence already said (as test_outremonde_base.cpp's Visite): it holds the hand back
         p->demarrer(*w, 0);
         layout = outremonde::Layout::of(world());
         if (!companions.is_null()) save.companions = outremonde::CompanionsSave::fromJson(companions);

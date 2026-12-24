@@ -605,9 +605,15 @@ TEST_CASE("voyage 1 : une ancienne sauvegarde") {
         noms.push_back(nullptr);
         const Save s = Save::fromJson(Json{{"version", 1}, {"balises", noms}, {"annonces", {"voyage:racines", 7, std::string(65, 'y')}}});
         CHECK(s.balises.size() == 4096);
+        CHECK(s.balises.front() == "b1904" && s.balises.back() == "b5999");  // the last ones, in their order
         CHECK(s.annonces == std::set<std::string>({"voyage:racines"}));
         const Save d = Save::fromJson(Json{{"version", 1}, {"balises", {"A1", "A2", "A1", "A2", "A1"}}});
         CHECK(d.balises == Liste({"A2", "A1"}));  // a name written twice keeps its last place
+        Json tasses = Json::array({"vieux"});  // 4095 names, then each of them again: the one before them still fits
+        for (int k = 0; k < 2; ++k)
+            for (int i = 0; i < 4095; ++i) tasses.push_back("c" + std::to_string(i));
+        const Save t = Save::fromJson(Json{{"version", 1}, {"balises", tasses}});
+        CHECK(t.balises.size() == 4096 && t.balises.front() == "vieux" && t.balises.back() == "c4094");
         const Save pasListe = Save::fromJson(Json{{"version", 1}, {"balises", "A1"}, {"annonces", 3}});
         CHECK(!pasListe.balisesLues && pasListe.balises.empty() && pasListe.annonces.empty());
         // The mark of a travel: a text of 1 to 64 characters, nothing else.

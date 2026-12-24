@@ -231,14 +231,13 @@ Save Save::fromJson(const Json& j) {
     if (const Json a = jfield(j, "equipped"); a.is_array()) s.equipes = ids(a);
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
     if (const Json a = jfield(j, "balises"); a.is_array()) {
-        // The order is the meaning (the last one she stood at at the end): a name written twice keeps its last place.
+        // The order is the meaning (the last one she stood at at the end): a name written twice keeps its last place,
+        // the last kMaxBalises are kept (as Partie::noterBalise). Read from the end, once: a damaged file of any length stays quick.
         s.balisesLues = true;
-        for (const Json& v : a) {
-            if (!v.is_string() || !goodId(v.get<std::string>())) continue;
-            std::erase(s.balises, v.get<std::string>());
-            if (s.balises.size() >= kMaxBalises) s.balises.erase(s.balises.begin());  // the last ones are kept, as Partie::noterBalise
-            s.balises.push_back(v.get<std::string>());
-        }
+        std::set<std::string> vus;
+        for (auto it = a.rbegin(); it != a.rend() && s.balises.size() < kMaxBalises; ++it)
+            if (it->is_string() && goodId(it->get<std::string>()) && vus.insert(it->get<std::string>()).second) s.balises.push_back(it->get<std::string>());
+        std::reverse(s.balises.begin(), s.balises.end());
     }
     s.annonces = idSet(j, "annonces");
     s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
