@@ -1,5 +1,7 @@
 #include "game/levels/ObjectTypes.h"
 
+#include "engine/core/ArenaHeap.h"
+
 namespace cosmic {
 
 const char* categoryLabel(ObjCategory c) {
@@ -1287,6 +1289,7 @@ std::vector<PaletteEntry> buildPalette() {
 namespace ObjectTypes {
 
 const std::vector<ObjectTypeInfo>& all() {
+    heap::ArenaOutside normalHeap;  // a global table: never in a savestate's arena (engine/core/ArenaHeap.h)
     static const std::vector<ObjectTypeInfo> types = build();
     return types;
 }
@@ -1298,6 +1301,7 @@ const ObjectTypeInfo* find(const std::string& id) {
 }
 
 const std::vector<PaletteEntry>& palette() {
+    heap::ArenaOutside normalHeap;  // (as all())
     static const std::vector<PaletteEntry> p = [] {
         auto v = buildPalette();
         for (auto& e : v)
