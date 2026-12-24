@@ -77,7 +77,7 @@ The kit:
   down), `scale(c, sx, sy)`, `along(a, b, dx, dy, p=1.0)` (moves a point by its share t^p of the way from a to b: the tips of a pennant that
   bend, a root that stretches), `toward(c, k)` (closer to c by the share k: what closes), `where(cond, f)` (f only for the points where cond(x, y)), `mix(a, b, t)`
   (two lists of points). A point function is also tried on whole sample grids (numpy arrays, for `Moitie`): write it with arithmetic.
-* THE HEART, `coeur=`: 0 the rest drawing (n0); 1 (n1) one pixel bigger each side, filled with the clear tone; 2 (n2) two pixels bigger, the
+* THE HEART, `coeur=`: 0 the rest drawing (n0); 1 (n1) one pixel bigger each side, still bright, its centre one pixel bigger in the clear tone (read apart from n2); 2 (n2) two pixels bigger, the
   clear tone inside a ring of 1 pixel of the bright tone; "h" (a hurt) the rest size in the clear tone; -1 out (#8a4a1c, #6e1f52, #1f6b45),
   -2 out at last (#4a3228, #4a3228, #143d2c). Its socket (logement) grows with it (n1: 1, n2: 2), so it stays set in the wood. Its colour is read on its mark (ambre ffc24a, rose ff7cc0, menthe 7cf0a8): `COEURS`. The heart
   sunk in a back (Aubier, L'Écorcé): its wound #2b1d1a is an ordinary mark drawn just before, `plaie=` the margin it keeps round n2 (it grows
@@ -439,14 +439,18 @@ def _heart_marks(marks, heart, level, plaie=1):
         return rep, kind
     if "logement" in at:  # its socket grows with it: the heart stays set in it, never laid on
         rep[at["logement"]] = [_grow(marks[at["logement"]], level)]
-    if level == 1:
-        rep[at["coeur"]] = [_grow(core, 1).copy(col=clair)]
+    if level == 1:  # n1: one pixel bigger, still its bright tone, its centre one pixel bigger in the clear tone (a heart without centre:
+        rep[at["coeur"]] = [_grow(core, 1).copy(col=vif)]  # its clear core is the rest heart less 1 px): it must not read as n2
+        if "centre" in at:
+            rep[at["centre"]] = [_grow(marks[at["centre"]], 1).copy(col=clair)]
+        else:
+            rep[at["coeur"]].append(_grow(core, -1).copy(col=clair))
     elif level == 2:
         rep[at["coeur"]] = [_grow(core, 2).copy(col=vif), _grow(core, 1).copy(col=clair)]
+        if "centre" in at:
+            rep[at["centre"]] = []
     else:
         fail("racines2: heart level %r (0, 1, 2, 'h', -1, -2)" % (level,))
-    if "centre" in at:
-        rep[at["centre"]] = []
     for i, m in enumerate(marks):  # a wound round a sunk heart keeps its margin round the grown heart
         if m.label.startswith("plaie") and m.kind == "E":
             rep.setdefault(i, [_grow(m, level if plaie else 0)])
