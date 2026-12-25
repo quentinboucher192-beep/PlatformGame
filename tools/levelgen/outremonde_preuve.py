@@ -633,7 +633,7 @@ def tout(d, preuves, salles, fils, budget):
     objets = lambda l: isinstance(l, list) and all(isinstance(o, dict) for o in l)
     if not isinstance(declare, dict) or not all(isinstance(f, dict) and objets(f.get("preuves", [])) and objets(f.get("sans", [])) for f in declare.values()):
         raise ValueError("%s : il faut {\"salles\": {salle: {\"preuves\": [{…}], \"sans\": [{…}]}}}" % preuves)
-    typees = [s for s, r in monde.salles.items() if r.get("type")]
+    typees = [s for s, r in monde.salles.items() if r.get("type") or s in declare]  # 2.202 : une salle ordinaire déclare son recoin
     salles = salles or typees
     faute = 0
     for s in [s for s in salles if s not in monde.salles] + [s for s in declare if s not in typees]:

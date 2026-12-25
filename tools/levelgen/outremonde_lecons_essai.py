@@ -22,7 +22,7 @@ sys.path.insert(0, ICI)
 # et l'une des salles qu'elles donnent a la place d'une galerie de 37 tuiles.
 _AVANT = ['RRRRRRR..aRRRRbb..RRRRR', '.RRRRRR..aRRRaaa..RRRR.', '.RRRRR....RRRRR...RRRR.', '..RRRR....RRRR.....aa..']
 _APRES = ['RRRRRRRRRaRRRRbb..RRRRR', '.RRRRRRRRaRRRaaa..RRRR.', '.RRRRRRRRRRRRRR...RRRR.', '..RRRRRRRRRRRR.....aa..']
-AJOUT = tuple("".join('    "%s",\n' % l for l in g) + "]" for g in (_AVANT, _APRES))
+AJOUT = tuple("".join('    "%s",\n' % l for l in g) for g in (_AVANT, _APRES))  # 2.201 : des rangs livrés les suivent
 
 
 def bac():

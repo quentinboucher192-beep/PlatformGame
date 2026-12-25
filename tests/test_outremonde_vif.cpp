@@ -264,14 +264,17 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
     const std::map<std::string, int> valeurs = {
         {"radicelle", 90},  {"bogue", 120},     {"phyllie", 130},   {"samarelle", 150},     {"lumignon", 170},     {"marcotte", 190},
         {"akene", 200},     {"souchard", 320},  {"rivetin", 90},    {"fuitard", 100},       {"girovanne", 170},    {"lichevent", 180},
-        {"cymbalune", 190}, {"grenaillon", 260}, {"cornevent", 320}, {"avaloir", 340},      {"aieule_racine", 5000}, {"ver_conduits", 6000}};
-    CHECK(valeurs.size() == 18);
+        {"cymbalune", 190}, {"grenaillon", 260}, {"cornevent", 320}, {"avaloir", 340},      {"aieule_racine", 5000}, {"ver_conduits", 6000},
+        // the second wave of the Racines (2.201); L'Écorcé is a champion: a boss worth half a guardian
+        {"greffon", 140},   {"volubile", 180},  {"tuteur", 220},    {"baliveau", 260},      {"couvain", 300},      {"aubier", 340},
+        {"cupule", 400},    {"ecorce", 2500}};
+    CHECK(valeurs.size() == 26);
     for (const auto& [id, value] : valeurs) {
         const EnemyDefinition* d = content().enemy(id);
         if (!d || d->scoreValue != value) std::printf("  %s : %d attendu\n", id.c_str(), value);
         CHECK(d != nullptr);
         CHECK(d->scoreValue == value);
-        CHECK(d->isBoss == (value >= 5000));
+        CHECK(d->isBoss == (value >= 2500));
     }
     // … and it is what a victory pays: outremonde/Vif.cpp reads this value, no other.
     Visite v(plan());
@@ -310,7 +313,10 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
     v.nova().setInvulnerable(1000.0f);
     CHECK(v.vif().points == 0);  // the Seuil pays nothing
     int battues = 0;
-    std::string gardien;
+    std::string gardien;              // the guardian's object
+    std::vector<std::string> boss;    // every boss's object: the guardian, and the champions since 2.201
+    int valeurBoss = 0;               // what they pay, once each
+    std::set<std::string> especes;    // the species of the creatures beaten
     for (const int i : ordre) {
         const outremonde::Room& r = salles.rooms[static_cast<size_t>(i)];
         CHECK(salles.roomAt(r.rect.center()) == i);
@@ -322,9 +328,12 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
         for (const LevelObject& o : world().objects) {
             if (o.type != "enemy" || salles.roomAt(o.rect.center()) != i) continue;
             if (o.prop<bool>("boss", false)) {
-                gardien = o.id;
+                if (o.propStr("enemy") == "aieule_racine") gardien = o.id;
+                boss.push_back(o.id);
+                valeurBoss += content().enemy(o.propStr("enemy"))->scoreValue;
                 continue;
             }
+            especes.insert(o.propStr("enemy"));
             Enemy* e = placee(o.id);
             if (!e) std::printf("  créature absente : %s\n", o.id.c_str());
             CHECK(e != nullptr);
@@ -335,31 +344,33 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
     // The figures of each world released, by its number of rooms: a release adds its line (the test prints them). A world
     // of another size (a trial, a release being made) is held to what holds in every world.
     struct Compte { int battues, points, vifs; };
-    const std::map<int, Compte> livres{{65, {54, 22970, 39}}, {242, {236, 70795, 119}}};  // 2.200.0 : 242 salles
+    const std::map<int, Compte> livres{{65, {54, 22970, 39}}, {242, {236, 70795, 119}}, {276, {262, 84405, 142}}};  // 2.201.0 : 276 salles
     int creatures = 0;
     for (const LevelObject& o : world().objects)
         if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;
     CHECK(battues == creatures);  // none outside every room
     const auto livre = livres.find(n);
-    const int total = livre != livres.end() ? livre->second.points : static_cast<int>(v.vif().points) + 5000;
+    const int total = livre != livres.end() ? livre->second.points : static_cast<int>(v.vif().points) + valeurBoss;
     if (livre == livres.end())
         std::printf("  monde de %d salles, pas encore livré : %d créatures battues, %d points avec le gardien\n", n, battues, total);
     else
         CHECK(battues == livre->second.battues);
-    CHECK(total >= 100 * (n - 1) + 5000 + battues);  // every room but the Seuil, the guardian, something for each creature
-    CHECK(v.vif().especes.size() == 8);
-    CHECK(v.vif().points == total - 5000);
+    CHECK(total >= 100 * (n - 1) + valeurBoss + battues);  // every room but the Seuil, the bosses, something for each creature
+    CHECK(v.vif().especes.size() == especes.size());
+    CHECK(v.vif().points == total - valeurBoss);
     CHECK(!gardien.empty());
-    Enemy* g = placee(gardien);
-    CHECK(g != nullptr);
-    g->kill(*v.w);
+    for (const std::string& id : boss) {
+        Enemy* g = placee(id);
+        CHECK(g != nullptr);
+        g->kill(*v.w);
+    }
     CHECK(v.vif().points == total);
     CHECK(v.vif().reserve() == (livre != livres.end() ? livre->second.vifs : gagnes(total)));
-    CHECK(v.vif().especes.size() == 8);  // a guardian is no species: no first-time bonus, no weariness
-    CHECK(v.vif().payes.contains(gardien));
+    CHECK(v.vif().especes.size() == especes.size());  // a boss is no species: no first-time bonus, no weariness
+    for (const std::string& id : boss) CHECK(v.vif().payes.contains(id));
     for (const outremonde::Room& r : salles.rooms)
         if (r.kind != "seuil" && !v.vif().payes.contains(r.id)) std::printf("  salle jamais payée : %s\n", r.id.c_str());
-    CHECK(v.vif().payes.size() == static_cast<size_t>(n));  // every room but the Seuil, and it (65 as released)
+    CHECK(v.vif().payes.size() == static_cast<size_t>(n) - 1 + boss.size());  // every room but the Seuil, and each boss (65 as released)
     // Another of the same object (a visit made again after a cut): never paid twice.
     v.w->spawnEnemy(std::string("aieule_racine"), v.nova().feet(), false, gardien)->kill(*v.w);
     CHECK(v.vif().points == total);
@@ -689,13 +700,17 @@ TEST_CASE("vif 10: the save — kept exactly, an older one is paid its rooms and
 
     // A player who had seen everything: 64 rooms and the guardian, paid at the start of the visit, with no rest.
     std::set<std::string> visitees, pris;
+    int valeurBoss = 0;  // the guardian's 5 000, and since 2.201 the champions' 2 500 each
     for (const outremonde::Room& r : outremonde::Layout::of(world()).rooms) visitees.insert(r.id);
     visitees.insert("salle_d_un_autre_monde");
     for (const LevelObject& o : world().objects)
-        if (o.type == "enemy" && o.prop<bool>("boss", false)) pris.insert(o.id);
-    CHECK(pris.size() == 1);
-    // 100 a room but the Seuil, 5 000 the guardian: 11 400 points and 20 vifs in the 65 rooms released, more as the world grows.
-    const int du = 100 * (static_cast<int>(visitees.size()) - 2) + 5000;
+        if (o.type == "enemy" && o.prop<bool>("boss", false)) {
+            pris.insert(o.id);
+            valeurBoss += content().enemy(o.propStr("enemy"))->scoreValue;
+        }
+    CHECK(!pris.empty());
+    // 100 a room but the Seuil, and the bosses: 11 400 points and 20 vifs in the 65 rooms released, more as the world grows.
+    const int du = 100 * (static_cast<int>(visitees.size()) - 2) + valeurBoss;
     CHECK(du >= 11400);
     Visite v;
     v.vif().especes = {{"radicelle", 4}};

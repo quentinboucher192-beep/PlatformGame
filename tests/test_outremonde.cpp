@@ -398,13 +398,14 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
     CHECK(shards >= 300);
     CHECK(balises >= 8);
     CHECK(tablets >= 3);
-    CHECK(guardians == lay.count("gardien"));
     // The card of a room made from the catalogue (docs/OUTREMONDE_SALLES.md): all its fields, each in its bounds. The
     // rooms of the first deliveries have none of them.
     const Json om = jfield(level.metadata, "outremonde");
     std::set<std::string> ends;
+    int champions = 0;  // 2.201: a champion's arena holds a boss too, outside any den
     for (const Json& r : jfield(om, "rooms")) {
         const std::string id = jstr(r, "id"), type = jstr(r, "type");
+        champions += type == "champion";
         bool ok = true;
         if (!r.contains("type")) {
             for (const char* k : {"variante", "mecanique", "tension", "recompense", "mortelle", "ferme", "reussie"}) ok = ok && !r.contains(k);
@@ -431,6 +432,7 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
         if (!ok) std::printf("  fiche de salle fausse : %s\n", r.dump().c_str());
         CHECK(ok);
     }
+    CHECK(guardians == lay.count("gardien") + champions);
     // Nothing hidden stays hidden for ever: a guardian's defeat shows it (her reward is not taken over her head), or the
     // event that ends its room — which then shows it at the next visits too.
     int rewards = 0;
@@ -449,7 +451,7 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
         CHECK(shown);
         ++rewards;
     }
-    CHECK(rewards >= guardians);
+    CHECK(rewards >= guardians - champions);  // a champion's reward waits in its alcove, in sight
 }
 
 // The players' saves name what they took: tools/levelgen/outremonde.py refuses to write a world that lost one of the ids of

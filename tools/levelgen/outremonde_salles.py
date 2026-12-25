@@ -251,6 +251,7 @@ class K:
             # l'effort et la pression. Les salles livrées avant (release 0) gardent leur tirage à l'octet.
             u = self.eloignement(R.id)
             poids = {n: p * max(0.25, 1 + MONTEE * (u - 0.5) * (TYPES[n].tension - 1.5)) for n, p in poids.items()}
+        faites = set()
         if R.id in self.balises:
             noms = [n for n in poids if n == "halte"]
         else:
@@ -259,12 +260,21 @@ class K:
             fiches = self.fiches(sauf=R.id)
             noms = [n for n, vs in choix.items() if vs and FICHES[n]["frequence"] == "unique" and not any(
                 fiches[m]["type"] == n for m in self.proches(R.id, REPERE) if m in fiches)] + noms
+            if liv >= 2:
+                # Règle 15 (2.201) : une livraison montre ce qu'elle apporte. Dans ses salles, un type dont une variante
+                # arrive avec elle et n'y est pas encore bâtie passe avant les autres (après un grand repère). Les salles
+                # livrées avant gardent leur tirage : seules celles de cette livraison le voient.
+                faites = {(f["type"], f["variante"]) for n, f in fiches.items() if n != "antre" and self.age.get(n) == liv}
+                neuves = {n for n in noms if any(d == liv and (n, v) not in faites for v, d in enumerate(TYPES[n].depuis, 1))}
+                noms.sort(key=lambda n: (FICHES[n]["frequence"] != "unique", n not in neuves))
             noms.sort(key=lambda n: not TYPES[n].forme)  # une grande salle est d'abord à ceux qui en demandent une
         for nom in [n for n in noms if cases.get(TYPES[n].forme, 2) < 2]:
             self.refus[nom, "demande une salle " + TYPES[nom].forme] += 1
             noms.remove(nom)
         for nom in noms:
-            for v in sorted(choix[nom], key=lambda v: (nom == "halte" and self.interdit_variante(R, nom, v), hasard(nom, v))):
+            for v in sorted(choix[nom], key=lambda v: (nom == "halte" and self.interdit_variante(R, nom, v),
+                                                       liv >= 2 and not (TYPES[nom].depuis[v - 1] == liv and (nom, v) not in faites),
+                                                       hasard(nom, v))):
                 raison = self.interdit(R, {"type": nom, "variante": v})
                 if not raison:
                     objets, evenements = L.data["objects"], L.data["events"]
@@ -4279,20 +4289,27 @@ def pas_un_bruit_alarme(K, R):
 # La meute : une arène dont l'unique vague est le chef, au fond sur sa corniche ; la meute, éveillée, ne compte pas : la
 # sortie ne dépend que de lui. Le champion : seul dans son arène, deux branches pour lui passer dans le dos ; sans
 # `boss` (une créature « boss » est aujourd'hui le gardien d'une région : son nom gardé, le test des antres).
-MEUTE_CHEF = {"racines": "souchard", "conduits": "avaloir"}  # remplaçants : le chef de meute de chaque région
-CHAMPION = {"racines": "souchard", "conduits": "avaloir"}  # remplaçants : un champion (30 à 40 PV) par région
+MEUTE_CHEF = {"racines": "baliveau", "conduits": "avaloir"}  # le chef de meute de chaque région (Conduits : un remplaçant)
+CHAMPION = {"racines": "ecorce", "conduits": "avaloir"}  # un champion par région (Conduits : un remplaçant)
+CHAMPION_AVANT = {"racines": "aubier"}  # 2.201 : rencontré avant lui (sa fiche) : il apprend le dos faible que le champion reprend
+# 2.201 : les rôles de la deuxième vague des Racines (tools/assetgen/characters/atelier_outremonde/racines_roles/fiches)
+MEUTE_NID = {"racines": "couvain"}  # une source qui fait naître des volants
+MEUTE_JUMEAUX = {"racines": "greffon"}  # deux liés (linkGroup) : l'un relève l'autre
+MEUTE_TOTEM = {"racines": ("volubile", "tuteur")}  # protégées, et celui qui les tient (totem)
+FUYARD = {"racines": "cupule"}  # une craintive qui ne se bat pas
 
 
-def meute_salle(K, R, large, haut, recompense):
+def meute_salle(K, R, large, haut, recompense, ferme=True):
     """Une salle close posée au sol : `large` tuiles dedans, dont les quatre du fond sont l'alcôve et sa porte. Rend un
-    sac : E.u(a, b) (de a à b tuiles depuis l'entrée), E.A (le sol), E.top, E.grille, E.porte, E.alc (l'alcôve)."""
+    sac : E.u(a, b) (de a à b tuiles depuis l'entrée), E.A (le sol), E.top, E.grille, E.porte, E.alc (l'alcôve).
+    `ferme` faux (2.201) : l'entrée n'a pas de grille, on peut ressortir ; seule l'alcôve attend la fin (E.grille : None)."""
     import types
     L, F, w = K.L, R.F, large + 2
     xs = [x for x in range(R.X0 + 1, R.x1 - w) if R.free(x, F - haut - 4, x + w, F)]
     if not xs:
         raise K.Impossible("pas de place pour l'arène")
     x0 = random.choice(xs)
-    E = types.SimpleNamespace(gain=butin_piege_fiche(K, R, recompense, ferme=True))
+    E = types.SimpleNamespace(gain=butin_piege_fiche(K, R, recompense, ferme=ferme))
     R.take(x0, F - haut - 4, x0 + w, F)
     K.calme(R, x0, F - haut - 4, x0 + w, F)
     s = random.choice((1, -1))  # 1 : l'entrée à gauche
@@ -4306,7 +4323,7 @@ def meute_salle(K, R, large, haut, recompense):
     L.solid(xe, top, xe + 1, F - 4, K.ROCK)
     L.solid(xa, top, xa + 1, F - 4, K.ROCK)
     L.solid(xf, top, xf + 1, F, K.ROCK)
-    E.grille, E.porte = L.door(xe, F - 4, 4, open_=True), L.door(xa, F - 4, 4)
+    E.grille, E.porte = L.door(xe, F - 4, 4, open_=True) if ferme else None, L.door(xa, F - 4, 4)
     L.light(xe + 0.5, F - 5.5, "#ff8fb1", 50, 0.15)
     return E
 
@@ -4314,24 +4331,31 @@ def meute_salle(K, R, large, haut, recompense):
 def meute_fin(K, R, E, cible, autres, butin, quoi):
     """L'arène (sa seule vague : la cible), la fin gardée, les preuves."""
     L = K.L
-    zone = L.combat(min(E.u(2), E.u(E.n)), E.top, max(E.u(2), E.u(E.n)), R.F, doors="%s,%s" % (E.grille, E.porte), waves=cible, lock=False)
+    portes = [p for p in (E.grille, E.porte) if p]
+    zone = L.combat(min(E.u(2), E.u(E.n)), E.top, max(E.u(2), E.u(E.n)), R.F, doors=",".join(portes), waves=cible, lock=False)
     K.objet(zone)["props"]["announce"] = False  # « Éliminez tous les ennemis » mentirait : un seul compte
-    K.reussie(R, zone, "cleared", retirer=[zone, E.grille, E.porte, *autres])
+    K.reussie(R, zone, "cleared", retirer=[zone, *portes, *autres])
     P = list(K.passages(R))
     for p in P:
         K.preuve(R, "%s depuis %s, puis l'alcôve" % (quoi, p), p, butin, mode="NO_DEATH")
     K.preuve(R, "%s vaincu, ressortir" % quoi, butin, P[0],
-             remplace=[(zone, {"type": "decor"}), (E.grille, {"props": {"open": True}}), (E.porte, {"props": {"open": True}}),
+             remplace=[(zone, {"type": "decor"}), *[(p, {"props": {"open": True}}) for p in portes],
                        *[(e, {"type": "decor"}) for e in autres]])
     return zone
 
 
-@type_de_salle(depuis=(ETEINT,), tension=3, combat=True)
+@type_de_salle(depuis=(2, 2, 2, 2), tension=3, combat=True)
 def meute(K, R, v):
-    """1. Le chef en retrait : la meute tient le sol, le chef sa corniche au fond ; des branches passent par-dessus la
-    mêlée. Lui seul ferme la salle : tombé, tout s'ouvre."""
+    """Un groupe tient tant qu'une cible précise tient debout : on la repère, puis on perce jusqu'à elle."""
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
+    (meute_chef, meute_nid, meute_jumeaux, meute_totem)[v - 1](K, R)
+    K.tiers(R, top_limit=R.F - 18)
+
+
+def meute_chef(K, R):
+    """1. Le chef en retrait : la meute tient le sol, le chef sa corniche au fond ; des branches passent par-dessus la
+    mêlée. Lui seul ferme la salle : tombé, tout s'ouvre."""
     L = K.L
     E = meute_salle(K, R, 30, 10, ["eclats"])
     A = E.A
@@ -4350,19 +4374,85 @@ def meute(K, R, v):
     L.sign(E.u(1) + 0.5, A, "Plus loin, une meute tient le sol et son chef la corniche du fond. Lui tombé, tout s'ouvre.")
     zone = meute_fin(K, R, E, chef, troupe, eclats[0], "le chef")
     K.sans(R, [zone], eclats)
-    K.tiers(R, top_limit=R.F - 18)
 
 
-@type_de_salle(depuis=(ETEINT,), tension=3, combat=True)
+def meute_alcove(K, R, E, texte):
+    """Les éclats de l'alcôve, sa lampe et l'écriteau de l'entrée : rend les éclats."""
+    L, A = K.L, E.A
+    n = len(L.data["objects"])
+    L.shards_line(E.alc[0] + 0.7, A - 2.6, E.alc[1] - 0.7, A - 2.6, 3)
+    L.shards_line(E.alc[0] + 0.7, A - 1.0, E.alc[1] - 0.7, A - 1.0, 3)
+    eclats = [o["id"] for o in L.data["objects"][n:]]
+    L.light(sum(E.alc) / 2, A - 2, "#ffd98a", 50, 0.1)
+    L.sign(E.u(1) + 0.5, A, texte)
+    return eclats
+
+
+def meute_nid(K, R):
+    """2. Le nid : au fond, un Couvain relâche des Phyllies, deux par deux, sans fin ; les abattre ne sert à rien. Lui
+    seul ouvre l'alcôve. L'arène n'enferme pas : on peut ressortir reprendre son souffle."""
+    L = K.L
+    E = meute_salle(K, R, 24, 9, ["eclats"], ferme=False)
+    # sa fiche : de 12 à 16 tuiles de l'entrée, 3 tuiles de sol et 4 d'air de chaque côté (ses Phyllies naissent à ±28 px)
+    nid = L.enemy(MEUTE_NID[K.region(R.id)], E.u(random.choice((13, 14, 15))) + 0.5, E.A, patrol_tiles=0, dormant=True)
+    L.light(E.u(14) + 0.5, E.A - 4, "#9be07a", 60, 0.2)
+    eclats = meute_alcove(K, R, E, "Au fond, un nid relâche des Phyllies sans fin. Lui seul garde l'alcôve.")
+    zone = meute_fin(K, R, E, nid, [], eclats[0], "le nid")
+    K.sans(R, [zone], eclats)
+
+
+def meute_jumeaux(K, R):
+    """3. Les jumeaux : deux Greffons liés par un fil de sève ; celui qui tombe se relève tant que l'autre tient debout.
+    On les use ensemble et on les achève à quelques secondes d'écart."""
+    L = K.L
+    E = meute_salle(K, R, 24, 9, ["eclats"], ferme=False)
+    a = random.choice((6, 7, 8))
+    lien = "greffon_" + R.id  # leur fiche : de 5 à 8 tuiles l'un de l'autre, même sol, le même linkGroup
+    paire = [L.enemy(MEUTE_JUMEAUX[K.region(R.id)], E.u(u) + 0.5, E.A, patrol_tiles=2, dormant=True, linkGroup=lien)
+             for u in (a, a + random.choice((5, 6, 7)))]
+    eclats = meute_alcove(K, R, E, "Deux greffons liés par la sève : celui qui tombe se relève tant que l'autre tient.")
+    zone = meute_fin(K, R, E, ",".join(paire), [], eclats[0], "les jumeaux")
+    K.sans(R, [zone], eclats)
+
+
+def meute_totem(K, R):
+    """4. Le fil du totem : rien ne blesse les Volubiles tant que leur Tuteur les tient ; son fil vert passe à travers le
+    pilier du fond. On saute le pilier, on brise le Tuteur, puis on revient les finir."""
+    L = K.L
+    E = meute_salle(K, R, 26, 9, ["eclats"], ferme=False)
+    A = E.A
+    protegee, tuteur = MEUTE_TOTEM[K.region(R.id)]
+    p = E.u(E.n - 5)
+    L.solid(min(p, p + E.s), A - 3, min(p, p + E.s) + 1, A, K.ROCK)  # le pilier : trois tuiles, on le saute
+    tut = L.enemy(tuteur, E.u(E.n - 2) + 0.5, A, patrol_tiles=0, dormant=True)
+    L.light(E.u(E.n - 2) + 0.5, A - 3, "#7cf0a8", 60, 0.2)
+    bande = [L.enemy(protegee, E.u(u) + 0.5, A, patrol_tiles=2, dormant=True, totem=tut) for u in random.sample((6, 8, 10, 12), 2)]
+    eclats = meute_alcove(K, R, E, "Un fil vert protège ces lianes. Suis-le jusqu'à celui qui le tient.")
+    zone = meute_fin(K, R, E, ",".join(bande + [tut]), [], eclats[0], "le totem")
+    K.sans(R, [zone], eclats)
+
+
+@type_de_salle(depuis=(2,), tension=3, combat=True)
 def champion(K, R, v):
     """1. L'écorcé : seul dans son arène. Deux branches basses pour lui passer dans le dos ; sa chute ouvre l'alcôve
     de la clé d'argent."""
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
+    if any(f["type"] == "champion" and K.region(n) == K.region(R.id) for n, f in K.fiches(sauf=R.id).items() if n != "antre"):
+        raise K.Impossible("un champion par région : il a déjà son arène")  # 2.201 : une bête par région (CHAMPION)
     L = K.L
-    E = meute_salle(K, R, 26, 9, ["cle"])
+    E = meute_salle(K, R, 26, 15, ["cle"])  # 2.201 : quinze tuiles de plafond (la fiche de L'Écorcé)
     A = E.A
-    bete = L.enemy(CHAMPION[K.region(R.id)], E.u(E.n / 2 + 2), A, patrol_tiles=5, dormant=True)
+    # boss : gardé une fois battu (« gardien_x_y » de la sauvegarde) ; hors d'un antre, il n'ouvre aucun voyage (Voyage.cpp)
+    bete = L.enemy(CHAMPION[K.region(R.id)], E.u(E.n / 2 + 2), A, patrol_tiles=5, dormant=True, boss=True)
+    # Devant l'entrée, hors de l'arène, loin du mur et des portes de la salle (7 tuiles) : six tuiles de sol de chaque côté. Les
+    # branches d'un escalier au-dessus ne gênent pas (il marche dessous) : seul compte ce qui tient le sol.
+    a, b = (R.X0 + 8, E.x0 - 1) if E.s > 0 else (E.x1 + 1, R.x1 - 8)
+    sol = [K.T * v for v in (a, R.F - 6, b - a, 6)]
+    if CHAMPION_AVANT.get(K.region(R.id)) and b - a >= 13 and not any(
+            o["type"] not in ("oneway", "decor", "light", "emitter", "shard") and o["rect"][0] < sol[0] + sol[2] and sol[0] < o["rect"][0] + o["rect"][2]
+            and o["rect"][1] < sol[1] + sol[3] and sol[1] < o["rect"][1] + o["rect"][3] for o in L.data["objects"]):
+        L.enemy(CHAMPION_AVANT[K.region(R.id)], (a + b) / 2, A, patrol_tiles=2)
     for a, b in ((5, 8), (E.n - 5, E.n - 2)):
         L.oneway(*E.u(a, b), A - 3, K.BRANCH)
     x = sum(E.alc) / 2
@@ -4372,6 +4462,63 @@ def champion(K, R, v):
     zone = meute_fin(K, R, E, bete, [], cle, "le champion")
     K.sans(R, [zone], [cle])
     K.tiers(R, top_limit=R.F - 18)
+
+
+@type_de_salle(depuis=(2,), tension=1, combat=True)
+def fuyard(K, R, v):
+    """1. La souricière : la Cupule garde la clé de la loge dans un enclos à deux portes ouvertes ; approchée, elle file par
+    l'une d'elles. On les ferme d'abord aux deux leviers du dehors, puis on entre par le toit : enfermée, elle est à toi."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, w, h = K.L, R.F, 28, 8  # w : le dedans ; sa fiche : 18 tuiles au plus jusqu'au mur, il vient toujours avant sa course
+    x0 = butin_piege_place(K, R, w + 18, h + 5, marge=1) + 8  # 8 tuiles devant pour la montée et le levier, 10 derrière
+    x1 = x0 + w + 1
+    gain = butin_piege_fiche(K, R, ["eclats", "cle"])
+    R.take(x0 - 8, F - h - 5, x1 + 10, F)
+    K.calme(R, x0 - 8, F - h - 2, x1 + 10, F)
+    c = (x0 + x1) // 2
+    L.solid(x0, F - h - 1, c - 2, F - h, K.ROCK)  # le toit, une trouée de quatre tuiles au milieu pour descendre
+    L.solid(c + 2, F - h - 1, x1 + 1, F - h, K.ROCK)  # (ses bonds font deux tuiles : elle ne remonte pas par là)
+    for xm in (x0, x1):  # les deux murs, une porte ouverte en bas de chacun
+        L.solid(xm, F - h, xm + 1, F - 4, K.ROCK)
+    portes = [L.door(x0, F - 4, 4, open_=True), L.door(x1, F - 4, 4, open_=True)]
+    leviers = [L.lever(x0 - 2, F, portes[0]), L.lever(x1 + 3, F, portes[1])]
+    L.oneway(x0 - 7, x0 - 3, F - 5, K.BRANCH)  # la montée vers le toit, devant l'enclos
+    L.oneway(x1 + 1, x1 + 5, F - 4, K.BRANCH)  # et derrière : le second levier tiré, on remonte par la loge
+    # La loge, derrière le second levier : sa porte s'ouvre quand la Cupule tombe.
+    lx0, lx1 = x1 + 5, x1 + 10
+    L.solid(lx0, F - 6, lx1 + 1, F - 5, K.ROCK)
+    L.solid(lx1, F - 5, lx1 + 1, F, K.ROCK)
+    loge = L.door(lx0, F - 5, 5)
+    if gain == "cle":
+        butins = [butin_piege_tresor(K, (lx0 + lx1 + 1) / 2, F, gain)]
+    else:
+        n = len(L.data["objects"])
+        L.shards_line(lx0 + 1.5, F - 3.5, lx1 - 0.5, F - 3.5, 3)
+        L.shards_line(lx0 + 1.5, F - 1.5, lx1 - 0.5, F - 1.5, 3)
+        butins = [o["id"] for o in L.data["objects"][n:]]
+    # Son nid : un creux au milieu de l'enclos, hors de l'aplomb de la trouée (elle verrait Nova descendre).
+    xn = c + random.choice((-8, -7, 7, 8))
+    cupule = L.enemy(FUYARD[K.region(R.id)], xn + 0.5, F, patrol_tiles=1)
+    lampe = L.light(xn + 0.5, F - 2, "#ffe7a8", 50, 0.2)
+    L.event(cupule, "killed", [{"type": "open", "target": i} for i in (loge, *portes)])  # les leviers sont dehors : tout se rouvre
+    L.sign(x0 - 5, F, "Elle file dès qu'elle te voit. Ferme d'abord ses deux portes, puis entre par le haut.")
+    K.reussie(R, cupule, "killed", retirer=[cupule, *portes, *leviers], changer={loge: {"open": True}})
+    P = list(K.passages(R))
+    # En morceaux, chacun à la portée du solveur : chaque levier, puis de chaque levier au toit portes fermées (comme ils
+    # les laissent), puis la chasse depuis le toit. Il ne tue rien hors d'une arène : la lampe le devient.
+    arene = butin_piege_arene(K, lampe, x0 + 1, F - h, x1, F, portes, [cupule])
+    fermees = [(i, {"props": {"open": False}}) for i in portes]
+    toit = (c, F - h - 1)
+    for p in P:
+        for cote, lv in zip(("ouest", "est"), leviers):
+            K.preuve(R, "le levier %s depuis %s" % (cote, p), p, lv)
+    for cote, lv in zip(("ouest", "est"), leviers):
+        K.preuve(R, "portes fermées, du levier %s au toit" % cote, lv, toit, remplace=fermees)
+    K.preuve(R, "portes fermées, du toit à la Cupule, puis la loge", (c - 4, F - h - 1), butins[0], mode="NO_DEATH", remplace=[arene, *fermees])
+    K.preuve(R, "la Cupule tombée, ressortir", butins[0], P[0], remplace=[(cupule, {"type": "decor"}), (loge, {"props": {"open": True}})])
+    K.sans(R, [cupule], butins)
+    K.tiers(R, top_limit=F - h - 6)
 
 
 # ------------------------------------------------------------------------------- Les salles de Combat dans les Conduits

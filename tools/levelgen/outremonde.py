@@ -76,6 +76,8 @@ GRID = [
     ".RRRRRR..aRRRaaa..RRRR.",
     ".RRRRR....RRRRR...RRRR.",
     "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -100,11 +102,28 @@ DELIVERED = [[
     ".RRRRRR..aRRRaaa..RRRR.",
     ".RRRRR....RRRRR...RRRR.",
     "..RRRR....RRRR.....aa..",
+], [  # 2.201.0 : 276 salles
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
 ROCK, BRANCH = "root", "root_branch"
 DOOR_H, HOLE_W = 7, 6
+HAUT_DEPUIS, HAUT = 3, 22  # 2.202 : entre deux salles de cette livraison ou des suivantes, une porte sur trois en haut du mur
 
 L = Level("outremonde", "L'Outremonde", W, H)
 d = L.data
@@ -354,7 +373,20 @@ def hits(R, x0, x1):
 
 
 # The links: doors in a cell's left wall, holes in a cell's ceiling (hole x shared by both rooms).
-door_cut = {}   # cell -> "open" / "secret" / "crystal"
+door_cut = {}   # cell -> ("open" / "secret" / "crystal", the row the door stands on)
+RECOIN_DEPUIS = 3  # 2.202 : les salles ordinaires de cette livraison et des suivantes (celles livrées ne bougent pas)
+# 2.202 : les salles ordinaires livrées avant reçoivent aussi leur recoin, là où un mur est libre du sol au plafond. Écrits ici à
+# cette livraison (comme LIVRES), jamais modifiés ensuite : les passages des livraisons suivantes n'y percent rien (passe).
+RECOINS_ANCIENS = None  # [(salle, côté "w" / "e"), ...] ; None : pas encore livrés, tirés à la fin et affichés
+
+
+def bande(R, side):
+    """La bande d'un recoin, du plafond au sol : la cheminée (3), son pilier (1), le recoin jusqu'à son faux mur (9)."""
+    return (R.X0, R.Y0, R.X0 + 10, R.F) if side == "w" else (R.x1 - 10, R.Y0, R.x1, R.F)
+
+
+def touche_bande(b, z):
+    return z[0] < b[2] and b[0] < z[2] and z[1] < b[3] and b[1] < z[3]
 hole_cut = {}   # cell -> (hx, "open" / "secret")
 
 def dessous(R, side, sol):
@@ -374,10 +406,13 @@ def trou(R, x, way):
     return (x - 6, R.Y0, x + HOLE_W + 7, R.F) if way == "n" else (x - 3, R.F - 6, x + HOLE_W + 3, R.F)
 
 
-def passe(R, zone):
+def passe(R, zone, born=0):
     """A passage added since may take this zone of a room already there. Built by a type: the zone is free. A plain room
     laid before (R.posees) changes by its passage only, and nothing of it goes nor moves: the zone holds only what Nova
-    passes through (branches, shards, orbs: they stay, the stair comes beside them). Otherwise the place is refused."""
+    passes through (branches, shards, orbs: they stay, the stair comes beside them). Otherwise the place is refused. After
+    the release of the recoins (RECOINS_ANCIENS), never in the wall's band of a recoin delivered."""
+    if born > RECOIN_DEPUIS and any(r == R.id and touche_bande(bande(R, c), zone) for r, c in RECOINS_ANCIENS or ()):
+        return False
     if R.fiche:
         return R.free(*zone)
     if R.posees is None:  # of this very release: laid with its passages
@@ -397,7 +432,7 @@ def colonnes(low, born):
     for R, way in (lo, "n"), (hi, "s"):
         if age[R.id] < born:
             xs, cols = ([x for x in some if not hits(R, trou(R, x, way)[0], trou(R, x, way)[2])
-                         and passe(R, trou(R, x, way))] for some in (xs, cols))
+                         and passe(R, trou(R, x, way), born)] for some in (xs, cols))
     return xs, cols
 
 
@@ -413,7 +448,7 @@ def possibles(k, born):
         if p[0][1] != p[1][1]:
             return any(colonnes(max(p, key=lambda c: c[1]), born))
         left, right, sol = cotes(p)
-        return all(age[R.id] >= born or passe(R, porte(R, side, sol)) for R, side in ((rooms[room_of[left]], "e"), (rooms[room_of[right]], "w")))
+        return all(age[R.id] >= born or passe(R, porte(R, side, sol), born) for R, side in ((rooms[room_of[left]], "e"), (rooms[room_of[right]], "w")))
     return [p for p in pairs[k] if fits(p)]
 
 
@@ -429,7 +464,9 @@ def relier(k):
     secret = child in hidden
     if ca[1] == cb[1]:
         left, right, sol = cotes((ca, cb))
-        door_cut[right] = "crystal" if child in gates else "secret" if secret else "open"
+        if born >= HAUT_DEPUIS and min(age[a], age[b]) >= HAUT_DEPUIS and rnd.random() < 0.3:
+            sol -= HAUT  # son palier et son escalier le long du mur : reserve_links
+        door_cut[right] = ("crystal" if child in gates else "secret" if secret else "open", sol)
         for R, side in (rooms[room_of[left]], "e"), (rooms[room_of[right]], "w"):
             if R.fiche:  # already built: the next link sees this one
                 R.take(*porte(R, side, sol))
@@ -494,13 +531,15 @@ def murs():
                 L.solid(x0, y0, x1, y1, ROCK, deco=False)
                 continue
             if room_of.get((cx - 1, cy)) != r:
-                cut = door_cut.get((cx, cy))
+                cut, sol = door_cut.get((cx, cy), (None, y1))
                 if cut:
-                    L.solid(x0, y0, x0 + 2, y1 - DOOR_H, ROCK, deco=False)
+                    L.solid(x0, y0, x0 + 2, sol - DOOR_H, ROCK, deco=False)
+                    if sol < y1:  # une porte haute : le mur reprend dessous
+                        L.solid(x0, sol, x0 + 2, y1, ROCK, deco=False)
                     if cut == "secret":
-                        L.fake_wall(x0, y1 - DOOR_H, x0 + 2, y1, ROCK)
+                        L.fake_wall(x0, sol - DOOR_H, x0 + 2, sol, ROCK)
                     elif cut == "crystal":
-                        L.gate(x0, y1 - DOOR_H, 2, DOOR_H, "dash")
+                        L.gate(x0, sol - DOOR_H, 2, DOOR_H, "dash")
                 else:
                     L.solid(x0, y0, x0 + 2, y1, ROCK, deco=False)
             hole = hole_cut.get((cx, cy))
@@ -528,7 +567,9 @@ FLYING = ["samarelle", "phyllie"]
 def enemy_kind(r, flying=False):
     deep = depth.get(r, 0) > 7
     state = random.getstate()
-    kind = random.choice(FLYING if flying else GROUND_HARD if deep else GROUND_EASY)
+    # 2.201: the Aubier in the deep rooms of release 2 and later; the draws of the rooms released before do not change
+    hard = GROUND_HARD + ["aubier"] if age.get(r, 0) >= 2 else GROUND_HARD
+    kind = random.choice(FLYING if flying else hard if deep else GROUND_EASY)
     random.setstate(state)
     random.randrange(4 if deep and not flying else 2)  # as the lists of the first release drew: other creatures move no shard
     return kind
@@ -771,6 +812,53 @@ def corniche(R, reward):
     return True
 
 
+recoins_coeurs = 0
+
+
+def recoin_haut(R, cote=None, coeur=False):
+    """Les hauteurs (2.202) : une cheminée de trois tuiles le long d'un mur, un pilier de racine devant, qu'on remonte en
+    sautant d'une paroi à l'autre ; tout en haut, un recoin derrière un faux mur, des éclats dedans (parfois un cœur).
+    Quelques éclats montent dans la cheminée : ils la montrent. Rend la place de la récompense, ou None (pas la place)."""
+    global recoins_coeurs
+    F, Y = R.F, R.Y0
+    for side in [cote] if cote else random.sample("we", 2):
+        a, _, b, _ = bande(R, side)
+        if not cote and not R.free(a, Y, b, F):
+            continue
+        R.take(a, Y, b, F)
+        s = 1 if side == "w" else -1
+        mur = R.X0 if side == "w" else R.x1  # la paroi de la salle
+        col = lambda k: mur + s * k if s > 0 else mur + s * k - 1  # la colonne k depuis la paroi (0 : la première)
+        p = col(3)  # le pilier
+        L.solid(p, Y + 6, p + 1, F - 5, ROCK)
+        L.solid(min(col(3), col(8)), Y + 6, max(col(3), col(8)) + 1, Y + 7, ROCK)  # le sol du recoin, au-dessus du pilier
+        fm = col(8)  # le faux mur qui ferme le recoin côté salle
+        L.fake_wall(fm, Y, fm + 1, Y + 6, ROCK)
+        i0, i1 = min(col(0), col(7)), max(col(0), col(7)) + 1  # le dedans du recoin
+        L.secret(i0, Y, i1, Y + 6, "Un recoin tout en haut !")
+        if cote:  # une salle livrée avant : tiré dans RECOINS_ANCIENS, quoi qu'ajoutent les livraisons suivantes
+            haut = coeur
+        else:
+            haut = recoins_coeurs < 3 and random.random() < 0.12  # tirée par salle : ne dépend d'aucune autre salle
+            recoins_coeurs += haut
+        if haut:
+            but = L.heart((min(col(4), col(6)) + max(col(4), col(6)) + 1) / 2, Y + 4.5)
+        else:
+            n = len(L.data["objects"])
+            L.shards_arc(min(col(4), col(7)) + 0.5, max(col(4), col(7)) + 0.5, Y + 5, 1.5, 5)
+            but = L.data["objects"][n]["id"]
+        c = (min(col(0), col(2)) + max(col(0), col(2)) + 1) / 2  # le milieu de la cheminée
+        for y in range(F - 9, Y + 8, -7):
+            L.shard(c, y)
+        L.decor("glow_flowers", c, F, "bg_decor")
+        L.light(c, F - 6, "#ffd98a", 60, 0.1)
+        L.light((i0 + i1) / 2, Y + 3, "#ffd98a", 70, 0.15)
+        R.noms = K.passages(R)  # les passages du jour : un passage ajouté depuis décale les numéros (K.preuves)
+        K.preuve(R, "la cheminée, du sol au recoin", (c, F), but)  # du sol : par un trou du plafond, on y tomberait
+        return but
+    return None
+
+
 def room_cachee(R, entry):
     """A hidden chamber dug in the roots (the rest of the cell solid): shards, sometimes a crystal heart."""
     cw, chh = 30, 12
@@ -985,6 +1073,8 @@ def batir(rid):
         if corniches < 7 and depth[rid] > 3 and random.random() < 0.35:
             if corniche(R, "heart" if corniches in (1, 4) else "shards"):
                 corniches += 1
+        if age[rid] >= RECOIN_DEPUIS:
+            recoin_haut(R)
         plain_rooms = ARCHETYPES[max(k for k in ARCHETYPES if k <= age[rid])]
         if R.cases != (1, 1):  # drawn for one cell: a branch would take 83 s to cross, masses 140 tiles long cut the room
             plain_rooms = [a for a in plain_rooms if a not in (room_racines, room_lianes)]
@@ -1108,6 +1198,35 @@ petit_sanctuaire(rooms[ONDE[0]], ONDE[1], "wave", "L'Onde énergétique : frappe
 om_base = outremonde_om_base.poser(L, rooms)
 om_boutiques = outremonde_om_boutiques.poser(L, rooms)  # the Cartographe and the Forge d'Ardoise, at the Seuil
 
+
+def bande_libre(R, side):
+    """Rien dans la bande d'un recoin, que du décor (les passages, les coffres, les cages des formes y sont déjà)."""
+    a, b, c, e = (v * T for v in bande(R, side))
+    return not any(o["type"] not in ("decor", "light", "emitter", "camera_zone", "secret_area")
+                   and outremonde_om_objets.touche([a, b, c - a, e - b], o["rect"]) for o in d["objects"])
+
+
+# 2.202 : les recoins des salles ordinaires livrées avant, après tout le reste : rien de livré ne bouge ni ne change de nom.
+if max(age.values()) >= RECOIN_DEPUIS:
+    recoins = RECOINS_ANCIENS
+    if recoins is None:
+        anciens = sorted(m["id"] for m in meta_rooms
+                         if m["kind"] == "salle" and "type" not in m and age[m["id"]] < RECOIN_DEPUIS and rooms[m["id"]].cases == (1, 1))
+        recoins = [(r, c[0]) for r in anciens
+                   for c in [[s for s in random.Random("outremonde recoin " + r).sample("we", 2) if bande_libre(rooms[r], s)]] if c]
+        print("release %d, for RECOINS_ANCIENS in outremonde.py (%d salles):\n%r" % (RECOIN_DEPUIS, len(recoins), recoins))
+        if "--freeze" in sys.argv:
+            sys.exit("The recoins of the release %d are not in RECOINS_ANCIENS (outremonde.py) yet: run without --freeze and copy\n"
+                     "there what is printed. Nothing was written." % RECOIN_DEPUIS)
+    coeurs = 0
+    for r, c in recoins:
+        coeur = coeurs < 3 and random.Random("outremonde recoin coeur " + r).random() < 0.1  # trois cœurs au plus
+        coeurs += coeur
+        if not bande_libre(rooms[r], c):
+            sys.exit("%s: something stands in the wall's band of its recoin (%s), delivered: a passage added since must go\n"
+                     "elsewhere (passe). Nothing was written." % (r, c))
+        recoin_haut(rooms[r], c, coeur)
+
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the
 # sixth of the first row. A save keeps places in its pixels (bags left on the ground, portable balise, map seen): when
@@ -1203,8 +1322,8 @@ if "--freeze" in sys.argv or lost:  # after the world: a save that fails leaves 
     print("wrote %s: %d ids, %d left out" % (kept_file, len(now.keys() & frozen.keys()), len(lost)))
 if proofs:
     with open(proofs, "w", encoding="utf-8") as f:
-        json.dump({"salles": {m["id"]: {"type": m["type"], "variante": m["variante"], **renamed(K.preuves(rooms[m["id"]]))}
-                              for m in meta_rooms if "type" in m}}, f, ensure_ascii=False, indent=1)
+        json.dump({"salles": {m["id"]: {"type": m.get("type"), "variante": m.get("variante"), **renamed(K.preuves(rooms[m["id"]]))}
+                              for m in meta_rooms if "type" in m or (m["id"] in rooms and rooms[m["id"]].preuves["preuves"])}}, f, ensure_ascii=False, indent=1)
 for release, rs in sorted(reservees.items()):
     if rs:
         print("release %d: %d rooms kept plain for its chests and keys: %s" % (release, len(rs), ", ".join(rs)))

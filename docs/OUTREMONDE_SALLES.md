@@ -15,7 +15,7 @@ Un type est **une chose à faire**, pas un décor : la région donne le décor, 
 | Famille | Types |
 |---|---|
 | **Parcours** : On traverse, on court, on tombe, on s'accroche : le geste est la réponse. | La porte qui se referme, Le sol interdit, Le danger aux trousses, Le grand puits, Le voyage suspendu, Le convoi, La piste d'élan, Au pas de la mesure, À contre-courant, La tête en bas, Le tour des lunes |
-| **Combat** : Chaque salle pose une question différente : où me placer, qui d'abord, comment ne pas me battre. | Le butin piégé, L'arène qui se transforme, La salle-piège, Pas un bruit, Tenir bon, Le champion (à construire), La tête de la meute (à construire), Le fuyard (à construire), Celle qui te suit (à construire) |
+| **Combat** : Chaque salle pose une question différente : où me placer, qui d'abord, comment ne pas me battre. | Le butin piégé, L'arène qui se transforme, La salle-piège, Pas un bruit, Tenir bon, Le champion, La tête de la meute, Le fuyard, Celle qui te suit (à construire) |
 | **Énigmes** : On comprend d'abord, on agit ensuite ; l'énigme garde un trésor, jamais le passage. | Les portes en bascule, Le code des cristaux, La caisse porteuse, La longue mèche, Le dédale des tuyaux, Rouge ou bleu (à construire), À deux avec soi-même, L'eau à la bonne hauteur |
 | **Secrets** : On voit, on retient, on soupçonne : ce sont ces salles qui font revenir. | Le trésor sous verre, Le mur qui ment, Les lueurs perdues |
 | **Exploration et repos** : On souffle, on choisit sa route, on relie le monde. | La halte, L'étal, Le passage retour, Le chantier abandonné (à construire) |
@@ -1054,6 +1054,10 @@ Les distances se comptent en passages.
 | 16 | portes fermées, tous les passages se rejoignent : une énigme garde un trésor, jamais le passage |
 | 5, 6 | affichées ; exigées (18 types, 2 exclusifs) à partir de 150 salles typées dans la région |
 | 7, 11, 15 | affichées seulement : suites sans rien de neuf, repères, salles dont la troupe de créatures est déjà vue |
+
+Depuis la 2.201.0, la 15 compte aussi au tirage : à partir de la livraison 2, les types et les variantes qui arrivent avec
+la livraison sont essayés avant les autres, tant qu'aucune salle de la livraison ne les a encore. Un champion n'a qu'une
+arène par région.
 
 Les règles 10 (deux mécaniques au plus) et 17 (salles cachées), la fin de la 9 (chaque mécanique d'abord seule) et le reste de
 la 15 ne sont pas jugées : à l'auteur d'y veiller. **La halte** n'est pas tirée : elle vient avec sa balise. Elle échappe aux

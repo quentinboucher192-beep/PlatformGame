@@ -115,6 +115,15 @@ python3 tools/levelgen/outremonde.py
   `LIVRES` : posée après tout le reste (passages compris), sans tirage, jamais modifiée une fois livrée. Si cette
   place n'est plus libre, le générateur s'arrête sans rien écrire. Elle flotte une case plus bas que celles des deux
   sanctuaires : on la prend en marchant sur sa pierre, sans sauter (c'est la première tablette rencontrée).
+* Les hauteurs (à partir de la livraison 3, la 2.202) : entre deux salles de cette livraison ou des suivantes, une porte sur
+  trois est percée en haut du mur (`HAUT` = 22 tuiles au-dessus du sol), avec son palier et son escalier de branches ; et
+  une salle ordinaire reçoit une cheminée le long d'un mur quand il a la place (10 tuiles de large, du sol au plafond), qu'on
+  remonte en sautant d'une paroi à l'autre jusqu'à un recoin derrière un faux mur, tout en haut (`recoin_haut` : des éclats,
+  parfois un cœur). Les salles ordinaires livrées avant en reçoivent un aussi, posé après tout le reste là où la bande du mur
+  ne contient que du décor : rien de livré ne bouge ni ne change de nom. Leur liste (`RECOINS_ANCIENS`) s'écrit à cette
+  livraison comme `LIVRES` (le générateur l'affiche ; `--freeze` est refusé tant qu'elle manque), et les passages des
+  livraisons suivantes ne percent jamais la bande d'un recoin livré (`passe`). Chaque recoin est prouvé par le solveur depuis
+  le pied de la cheminée (`outremonde_preuve.py tout` prend les salles ordinaires qui déclarent une preuve).
 * Autour d'une balise, aucun ennemi ne peut atteindre Nova (la plus longue attaque porte à 16 tuiles).
 * L'Outremonde n'est pas un niveau de la campagne : ni sceau, ni station de pouvoirs, ni note.
 

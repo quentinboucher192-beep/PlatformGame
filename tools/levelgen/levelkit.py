@@ -548,12 +548,13 @@ class Level:
     def secret(self, x0, y0, x1, y1, message):
         return self.obj("secret_area", [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T], props={"message": message})
 
-    def enemy(self, kind, x, y_ground, patrol_tiles=6, face_left=False, dormant=False, boss=False):
-        """(x, y_ground) in tiles = feet of the enemy (flying ones hover from there)."""
+    def enemy(self, kind, x, y_ground, patrol_tiles=6, face_left=False, dormant=False, boss=False, **more):
+        """(x, y_ground) in tiles = feet of the enemy (flying ones hover from there). `more`: other level properties
+        the engine reads (linkGroup, totem: game/levels/ObjectTypes.cpp)."""
         w, h = enemy_size(kind)
         return self.obj("enemy", [x * T - w / 2, y_ground * T - h, w, h],
                         props={"enemy": kind, "faceLeft": face_left, "patrol": patrol_tiles * T,
-                               "dormant": dormant, "boss": boss})
+                               "dormant": dormant, "boss": boss, **more})
 
     # -------------------------------------------------------------- abilities
     def grapple(self, x, y):
