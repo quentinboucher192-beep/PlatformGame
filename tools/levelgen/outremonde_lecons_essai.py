@@ -53,7 +53,9 @@ def batir(pouvoir, style, sortie):
     import outremonde_preuve as preuve
     d = bac()
     # La première salle d'un type est sa variante la plus simple (règle 9 du tirage) : un autre style se tire avec le style 1.
-    env = {**os.environ, "OM_FORCE": "epreuve_du_pouvoir:" + ",".join(map(str, sorted({1, style}))), "OM_LECON": pouvoir}
+    # Le monde d'essai, jamais livré, a douze salles de plus que le livré : le plafond d'objets d'un fichier ne le concerne pas.
+    env = {**os.environ, "OM_FORCE": "epreuve_du_pouvoir:" + ",".join(map(str, sorted({1, style}))), "OM_LECON": pouvoir,
+           "COSMIC_OM_BANC_SANS_LIMITE": "1"}
     r = subprocess.run([sys.executable, d + "/tools/levelgen/outremonde.py", "--preuves", d + "/preuves.json"], cwd=d, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if r.returncode:

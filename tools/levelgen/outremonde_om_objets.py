@@ -187,6 +187,23 @@ LIVRES = {
         "cles": [("r-2_28", 14, "clebronze"), ("r-2_29", 34, "clebronze"), ("r-3_28", 48, "clebronze"), ("r-1_30", 58, "clebronze"),
                  ("r-3_30", 37, "clebronze"), ("r-5_28", 42, "clebronze"), ("r0_29", 28, "cleargent"), ("r-6_28", 59, "cleargent")],
     },
+    9: {  # 2.207.0 : 582 salles
+        "coffres": [
+            ("r-2_32", 39, "bois", [["eclat", 30], ["cleargent", 1]]),
+            ("r-3_32", 59, "bois", [["fiole", 2], ["eclat", 15], ["cleargent", 1]]),
+            ("r0_32", 9, "bois", [["bombe", 3], ["piece", 2]]),
+            ("r-6_31", 22, "bois", [["orbe", 2], ["eclat", 18]]),
+            ("r2_31", 12, "bois", [["fiole", 3], ["piece", 3]]),
+            ("r1_33", 26, "fer", [["gfiole", 2], ["eclat", 45], ["balise", 1], ["clecristal", 1]]),
+            ("r5_31", 12, "bois", [["eclat", 30]]),
+            ("r-7_32", 22, "fer", [["fgivre", 3], ["eclat", 38], ["carte", 1], ["gemme", 2], ["clecristal", 1]]),
+            ("r5_33", 61, "fer", [["etoile", 1], ["piece", 5], ["boussole", 1]]),
+            ("r-7_33", 58, "cristal", [["plume", 1], ["poche", 1], ["statuette", 1]]),
+            ("r8_31", 9, "fer", [["bombe", 6], ["eclat", 40], ["balise", 1], ["gemme", 3]]),
+            ("r9_33", 56, "cristal", [["passe", 1], ["eclat", 120], ["poche", 1], ["gemme", 1]]),
+        ],
+        "cles": [("r-2_31", 10, "clebronze"), ("r-3_31", 47, "clebronze"), ("r-1_32", 38, "clebronze"), ("r-4_31", 15, "clebronze"), ("r0_31", 15, "clebronze"), ("r-2_33", 60, "clebronze"), ("r-5_32", 40, "cleargent"), ("r0_33", 45, "cleargent")],
+    },
 }
 ETAL, PANNEAU = 87, 97  # the shop and its sign, columns of the Seuil
 
@@ -211,8 +228,30 @@ def places(rid):
     return out
 
 
-def tirer(rooms, order, foes, floor_spots):
+# 2.207: deeper, richer. What piles up gives half as much again from 30 passages on, twice as much from 60, never past its
+# pile; past 60 an iron or a crystal chest holds one gem more (sold 80 at the Brocante). Only the chests still to draw.
+PLUS = ("eclat", "piece", "bombe", "fiole", "gfiole", "fgivre", "orbe", "gemme")
+
+
+def plus_fort(loot, kind, dp, cat):
+    f = 1 + 0.5 * min(dp // 30, 2)
+    out = [[oid, min(cat[oid].get("pile", 999), -(-n * 2 * f // 2)) if oid in PLUS else n] for oid, n in loot]
+    if dp >= 60 and kind != "bois":
+        g = next((p for p in out if p[0] == "gemme"), None)
+        if g:
+            g[1] = min(cat["gemme"].get("pile", 999), g[1] + 1)
+        else:
+            out.append(["gemme", 1])
+    return [[oid, int(n)] for oid, n in out]
+
+
+assert plus_fort([["eclat", 25], ["fiole", 8], ["balise", 1]], "fer", 70, {"eclat": {}, "fiole": {"pile": 10}, "balise": {}, "gemme": {"pile": 20}}) \
+    == [["eclat", 50], ["fiole", 10], ["balise", 1], ["gemme", 1]] and plus_fort([["eclat", 25]], "bois", 35, {"eclat": {}}) == [["eclat", 38]]
+
+
+def tirer(rooms, order, foes, floor_spots, depth):
     """The chests and the keys of one release, among its own rooms (`order`: from the nearest to the deepest)."""
+    cat = catalogue()
     spot = {}
     for rid in order:
         random.seed("outremonde 2192 objets " + rid)
@@ -236,7 +275,7 @@ def tirer(rooms, order, foes, floor_spots):
         if kind == "cristal" and counts["cristal"] == counts["fer"]:
             kind = "fer"  # a small release: each crystal key needs a chest of iron
         table = {"bois": BOIS, "fer": FER, "cristal": CRISTAL}[kind]
-        loot[rid] = [list(p) for p in table[counts[kind] % len(table)]]
+        loot[rid] = plus_fort(table[counts[kind] % len(table)], kind, depth[rid], cat)
         counts[kind] += 1
         chests.append((rid, kind))
 
@@ -290,7 +329,7 @@ def poser(L, rooms, depth, age, plain, floor_spots):
         livre = LIVRES.get(release)
         if not livre:
             order = sorted((r for r in plain if age[r] == release), key=lambda r: (depth[r], r))
-            livre = drawn[release] = tirer(rooms, order, foes, floor_spots)
+            livre = drawn[release] = tirer(rooms, order, foes, floor_spots, depth)
         for rid, col, kind, loot in livre["coffres"]:
             for oid, _ in loot:
                 assert cat[oid].get("pret"), "a chest holds %s, whose effect does not work yet" % oid

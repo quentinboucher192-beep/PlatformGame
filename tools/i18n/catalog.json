@@ -83800,6 +83800,12 @@
    ]
   },
   {
+   "fr": "Outremonde : plus un coffre nouveau est loin du Seuil, plus il est riche — éclats, pièces, bombes, fioles et gemmes une fois et demie plus nombreux à 30 passages, deux fois à 60, et une gemme de plus dans les coffres de fer et de cristal passé 60.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : Poche de sac — 75 éclats au lieu de 500 ; les 48 cases sont à la portée du monde tel qu'il est.",
    "where": [
     "data/news/changelog.json"
@@ -83831,6 +83837,12 @@
   },
   {
    "fr": "Outremonde : trois rangs de salles de plus — 535 salles au lieu de 483, douze coffres (dont deux de cristal) et huit clés de plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : trois rangs de salles de plus — 582 salles au lieu de 535, douze coffres (dont deux de cristal) et huit clés de plus, et 37 embuscades de plus (307 en tout).",
    "where": [
     "data/news/changelog.json"
    ]

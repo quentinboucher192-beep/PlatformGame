@@ -219,7 +219,10 @@ coffres et clés ne bougent pas.
 **Les coffres à clés et leurs clés** : ceux qui sont livrés sont écrits dans `LIVRES` (salle, colonne, sorte, butin) et
 posés tels quels, pour toujours ; l'Épicerie et son panneau aussi (`ETAL`, `PANNEAU`). Seules les salles d'une
 livraison nouvelle en reçoivent d'autres : à peu près une salle sur trois a un coffre (il faut au moins deux salles
-nouvelles), et chaque coffre a sa clé dans la même livraison. Aucun nouveau fragment de réceptacle : les quatre du
+nouvelles), et chaque coffre a sa clé dans la même livraison. Depuis la 2.207, un coffre tiré loin du Seuil est plus
+riche (`plus_fort`) : les objets qui s'empilent (éclats, pièces, bombes, fioles, orbes, gemmes) font une fois et demie
+leur nombre à 30 passages et plus, le double à 60 et plus, sans dépasser leur pile ; passé 60, un coffre de fer ou de
+cristal a une gemme de plus. Les coffres déjà livrés gardent leur butin. Aucun nouveau fragment de réceptacle : les quatre du
 monde font un cœur. Une salle redessinée garde ces places libres, comme celles des cages et des entrées des
 passages de Mini, et un trou ajouté s'ouvre à côté ; si une place livrée ne peut plus exister, le générateur s'arrête et la nomme.
 
