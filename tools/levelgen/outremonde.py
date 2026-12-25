@@ -78,6 +78,8 @@ GRID = [
     "..RRRR....RRRR.....aa..",
     ".RRRRRRRRRRccRRRRRRRRR.",
     "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -118,6 +120,24 @@ DELIVERED = [[
     "..RRRR....RRRR.....aa..",
     ".RRRRRRRRRRccRRRRRRRRR.",
     "..RddRRR.RRccRR.RRReeR.",
+], [  # 2.202.0 : 310 salles
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
@@ -377,7 +397,7 @@ door_cut = {}   # cell -> ("open" / "secret" / "crystal", the row the door stand
 RECOIN_DEPUIS = 3  # 2.202 : les salles ordinaires de cette livraison et des suivantes (celles livrées ne bougent pas)
 # 2.202 : les salles ordinaires livrées avant reçoivent aussi leur recoin, là où un mur est libre du sol au plafond. Écrits ici à
 # cette livraison (comme LIVRES), jamais modifiés ensuite : les passages des livraisons suivantes n'y percent rien (passe).
-RECOINS_ANCIENS = None  # [(salle, côté "w" / "e"), ...] ; None : pas encore livrés, tirés à la fin et affichés
+RECOINS_ANCIENS = [('r-10_1', 'w'), ('r-10_4', 'w'), ('r-1_0', 'w'), ('r-1_10', 'w'), ('r-1_11', 'e'), ('r-1_2', 'e'), ('r-1_3', 'e'), ('r-1_4', 'e'), ('r-2_0', 'e'), ('r-2_1', 'e'), ('r-2_13', 'w'), ('r-2_2', 'e'), ('r-2_4', 'e'), ('r-3_3', 'w'), ('r-3_4', 'e'), ('r-4_13', 'w'), ('r-4_2', 'e'), ('r-4_3', 'e'), ('r-4_5', 'w'), ('r-5_9', 'w'), ('r-6_1', 'e'), ('r-6_10', 'w'), ('r-7_1', 'e'), ('r-7_5', 'w'), ('r0_1', 'e'), ('r0_10', 'e'), ('r0_2', 'e'), ('r0_4', 'w'), ('r0_6', 'w'), ('r10_3', 'e'), ('r10_4', 'e'), ('r10_7', 'e'), ('r10_8', 'e'), ('r1_2', 'w'), ('r1_4', 'e'), ('r2_13', 'e'), ('r2_2', 'w'), ('r2_4', 'e'), ('r2_5', 'e'), ('r2_7', 'e'), ('r3_0', 'e'), ('r3_2', 'e'), ('r3_3', 'w'), ('r3_5', 'e'), ('r4_1', 'w'), ('r4_2', 'w'), ('r4_5', 'e'), ('r5_4', 'e'), ('r5_5', 'w'), ('r6_0', 'w'), ('r6_3', 'w'), ('r7_13', 'e'), ('r8_11', 'e')]  # 2.202.0 ; [(salle, côté "w" / "e"), ...] ; None : pas encore livrés, tirés à la fin et affichés
 
 
 def bande(R, side):
@@ -464,7 +484,7 @@ def relier(k):
     secret = child in hidden
     if ca[1] == cb[1]:
         left, right, sol = cotes((ca, cb))
-        if born >= HAUT_DEPUIS and min(age[a], age[b]) >= HAUT_DEPUIS and rnd.random() < 0.3:
+        if born >= HAUT_DEPUIS and min(age[a], age[b]) >= HAUT_DEPUIS and rnd.random() < 0.5:
             sol -= HAUT  # son palier et son escalier le long du mur : reserve_links
         door_cut[right] = ("crystal" if child in gates else "secret" if secret else "open", sol)
         for R, side in (rooms[room_of[left]], "e"), (rooms[room_of[right]], "w"):
