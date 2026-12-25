@@ -25750,6 +25750,12 @@
    ]
   },
   {
+   "fr": "Compagnon : en 960 × 540, son état ne touche plus la ligne de son nom dans le badge.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Compagnon : un rythme plus long. Il grandit maintenant jusqu'au niveau 50 (Supernova après environ trois mois de jeu régulier), puis gagne des niveaux « étoiles » sans fin : une couronne d'étoiles au-dessus de lui, un anneau doré toutes les dix.",
    "where": [
     "data/news/changelog.json"
@@ -83541,6 +83547,12 @@
    ]
   },
   {
+   "fr": "Outremonde : ces recoins se ferment par ce qu'on trouve dans les Racines — une barrière d'énergie qu'ouvre l'Onde, un cristal que brise le Dash, une roche fêlée à faire sauter avec la bombe posée devant, ou un plancher de briques à casser d'un saut par-dessous.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : chaque créature annonce son attaque — son cœur de sève gonfle et blanchit juste avant le coup",
    "where": [
     "data/news/changelog.json"
@@ -83674,6 +83686,12 @@
   },
   {
    "fr": "Outremonde : la Brocante vend un établi et du bois flotté ; fabrique tapis et coffres pour ta base.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la caméra recule dans chaque salle pour qu'on voie d'un coup ce qu'il faut y faire (un peu plus encore dans les grandes salles).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -83823,6 +83841,12 @@
    ]
   },
   {
+   "fr": "Outremonde : les salles des Racines sont garnies — 631 salles passent d'un peu plus de la moitié de leur place utilisée à quatre cinquièmes en moyenne : des branches à des hauteurs nouvelles, 237 plateformes qui tournent en cercle, 521 recoins à éclats, 127 blocs qui font pousser une liane.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : les échelles des grands puits se voient enfin — une liane verte à feuilles, au lieu d'un fil sombre perdu contre la roche.",
    "where": [
     "data/news/changelog.json"
@@ -83860,6 +83884,12 @@
   },
   {
    "fr": "Outremonde : plus de barre de progression vers un portail — ce monde n'a pas de ligne d'arrivée ; le panneau du Seuil est corrigé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : plus loin du Seuil, des créatures plus rares se montrent — le Lumignon à partir de vingt salles, le Baliveau à partir de trente, le Couvain à partir de quarante.",
    "where": [
     "data/news/changelog.json"
    ]

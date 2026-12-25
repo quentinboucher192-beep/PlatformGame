@@ -42,6 +42,7 @@ import sys
 
 from levelkit import Level, ROOT, T
 import outremonde_om_base
+import outremonde_garnir
 import outremonde_om_boutiques
 import outremonde_om_objets
 import outremonde_salles
@@ -620,6 +621,10 @@ rooms = {r: Room(r) for r in cells_of}
 
 
 FORM_SHARDS, FORM_PASSAGES = outremonde_formes.livres()
+# 2.209 : les éclats des recoins de la passe Garnir, livrés (écrit avec outremonde_kept.txt) : Garnir les pose à nouveau à la
+# même place, ils ne sont donc pas dus au sol d'une salle refaite (owed), comme ceux des cages des formes.
+GARNIS_FILE = os.path.join(ROOT, "tools", "levelgen", "outremonde_garnis.txt")
+GARNIS = set(open(GARNIS_FILE, encoding="utf-8").read().split()) if os.path.exists(GARNIS_FILE) else set()
 
 
 def places(R):
@@ -857,6 +862,7 @@ def bandes():
 GROUND_EASY = ["bogue", "radicelle"]
 GROUND_HARD = ["akene", "akene", "souchard", "marcotte", "souchard", "bogue"]
 FLYING = ["samarelle", "phyllie"]
+RARES = [("lumignon", 20), ("baliveau", 30), ("couvain", 40)]  # (espèce des Racines, profondeur d'où on la croise)
 
 
 def enemy_kind(r, flying=False):
@@ -1409,7 +1415,7 @@ def batir(rid):
         ouvrir_tard(R, first)
     if R.own != (len(R.doors), len(R.holes)) and not R.fiche:
         # Those of the forms' cages are laid after (outremonde_formes.lay): not lost, not owed.
-        owed = sum(t == "shard" and i not in FORM_SHARDS and home(i) == rid and not du_recoin(i, R, rid) for i, t in frozen.items()) - sum(
+        owed = sum(t == "shard" and i not in FORM_SHARDS and i not in GARNIS and home(i) == rid and not du_recoin(i, R, rid) for i, t in frozen.items()) - sum(
             o["type"] == "shard" for o in d["objects"][first:])
         rects = [[v / T for v in o["rect"]] for o in d["objects"][first:] if o["type"] not in ("decor", "light", "emitter")]
         clear = [x for x in range(R.X0 + 2, R.x1 - 3, 2) if all(
@@ -1497,10 +1503,13 @@ for k, (up, low, hx) in sorted(cousus.items()):
 
 # The camera keeps to the room Nova is in: a hidden room stays hidden until she is in it (after the rooms' own zones:
 # the first zone holding her wins).
+# 2.209 : un peu de recul pour lire la salle (« dézoomer si nécessaire ») : 0,75 dans une salle d'une case (une échelle
+# entière en 1080p et en 720p), 0,6 dans une plus grande ; une salle cachée garde la vue du jeu.
 for rid in sorted(rooms):
     if rooms[rid].view:
         x0, y0, x1, y1 = rooms[rid].view
-        L.camzone(x0, y0, x1, y1, "clamp")
+        cases = rooms[rid].cases[0] * rooms[rid].cases[1] if rid not in hidden else 0
+        L.camzone(x0, y0, x1, y1, "clamp", 0.75 if cases == 1 else 0.6 if cases > 1 else 0.0)
 
 # 2.192, étape 2 : les coffres à clés, leurs clés, l'Épicerie (dans les places restées libres : rien d'autre ne bouge).
 # Those delivered are written in LIVRES; those of a release to come are drawn, among the rooms no type has built.
@@ -1667,6 +1676,7 @@ def peupler(R, m):
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 3) for y in (R.F - 8, R.F - 12, R.F - 16)
            if R.free(x - 1, y - 2, x + 2, y + 1) and libre(x - 1, y - 2, x + 2, y + 1)]
     sortes = GROUND_EASY if dp <= 7 else GROUND_HARD + ["aubier"]
+    rares = [k for k, des in RARES if dp >= des]  # 2.209 : les plus rares, plus loin du Seuil (une sur dix, puis une sur cinq)
     vol = min(len(air), manque // 3 if dp >= 4 else 0)
     sols = espaces(rng, sol, manque - vol)
     vol = min(len(air), manque - len(sols))  # what the floor cannot hold flies: the count first, even near the Seuil
@@ -1682,8 +1692,14 @@ def peupler(R, m):
             return 0
         return 1
 
+    nid = False
     for x in sols:
-        poses += pose(rng.choice(sortes), x + 1.5, R.F, patrol_tiles=4, face_left=rng.random() < 0.5)
+        rare = rares and rng.random() < (0.2 if dp >= 40 else 0.1)
+        kind = rng.choice(rares) if rare else rng.choice(sortes)
+        if kind == "couvain" and nid:
+            kind = rng.choice(sortes)  # un seul nid par salle : il relâche ses Phyllies sans fin
+        nid = nid or kind == "couvain"
+        poses += pose(kind, x + 1.5, R.F, patrol_tiles=0 if kind in ("lumignon", "couvain") else 4, face_left=rng.random() < 0.5)
     for x, y in rng.sample(air, vol):
         poses += pose(rng.choice(FLYING), x, y, patrol_tiles=3)
     return poses
@@ -1709,6 +1725,76 @@ for m in meta_rooms:
             embuscades += 1
 print("embuscades : %d salles ordinaires" % embuscades)
 
+
+# 2.209 : chaque salle garnie jusqu'à 80 % de sa place (docs/OUTREMONDE_SALLES.md, « Garnir ») : branches, plateformes qui
+# tournent, une niche qu'ouvre un pouvoir, une corniche à liane. Après tout le reste (créatures et embuscades comprises), par
+# des tirages à elle : rien de livré ne bouge ni ne change de nom.
+
+def garnir_salle(R, mine):
+    """2.209 : la salle garnie jusqu'à 80 % (outremonde_garnir), après tout le reste : ce qu'elle tient reste où il est, rien
+    de livré ne bouge ni ne change de nom, et son propre hasard ne change pas les tirages des autres."""
+    rng = random.Random("garnir " + R.id)
+    reserve = list(R.taken) + [porte(R, side, sol) for side, sol in R.doors] + [trou(R, hx, way) for hx, way in R.holes]
+    reserve += [(R.x0 + a - 1, R.F - 7, R.x0 + b + 1, R.F) for a, b in places(R)]
+    reserve += [(int(x // T), int(y // T), int(-(-(x + w) // T)), int(-(-(y + h) // T))) for x, y, w, h in R.calmes]
+    if R.balise is not None:
+        reserve.append((R.balise - 5, R.F - 7, R.balise + 5, R.F))
+    trous = [(hx - 1, hx + HOLE_W + 1) for hx, way in R.holes if way == "s"]
+
+    def dernier(oid):
+        return d["objects"][-1]
+
+    def bombe(x, y0, y1):
+        mur = dernier(L.cracked_wall(x, y0, y1, 1))
+        return mur
+
+    poser = {
+        "branche": lambda x, y, w: dernier(L.oneway(x, x + w, y, BRANCH)),
+        "orbite": lambda x, y, w, rx, ry, ph: dernier(L.obj("moving_platform", [x * T, y * T, w * T, T], "gameplay", {
+            "dx": rx * T, "dy": ry * T, "speed": 55, "orbit": True, "oneway": True, "phase": round(ph, 3), "active": True,
+            "triggered": False, "wait": 0})),
+        "roche": lambda a, b, c, e: dernier(L.solid(a, b, c, e, ROCK)),
+        "porte_pouvoir": lambda x, y0, y1, pw: dernier(L.gate(x, y0, 1, y1 - y0, pw)),
+        "roche_felee": bombe,
+        "eclats": lambda x, y, n: [L.shard(x + i, y) for i in range(n)] and d["objects"][-1],
+        "bloc_liane": lambda x, y, n: dernier(L.hit_block(x, y, "vine", n)),
+        "bombe": lambda x, y: dernier(L.bomb(x, y)),
+        "brique": lambda x, y: dernier(L.hit_block(x, y, "brick")),
+    }
+    typee = (R.fiche or {}).get("type")
+    fait, avant, apres = outremonde_garnir.garnir((R.x0, R.y0, R.x1, R.y1, R.X0, R.Y0, R.F), mine, poser, rng, reserve=reserve,
+                                                  trous=trous, typee=typee)
+    GARNIES[R.id] = (round(avant, 3), round(apres, 3), fait)
+
+
+
+
+GARNIES = {}
+_avant_garnir = len(d["objects"])
+_index = {}
+for o in d["objects"]:
+    x, y, w, h = o["rect"]
+    for cx in range(int(x // T) // CW, int((x + w) // T) // CW + 1):
+        for cy in range(int(y // T) // CH, int((y + h) // T) // CH + 1):
+            _index.setdefault((cx, cy), []).append(o)
+for m in meta_rooms:
+    R = rooms.get(m["id"])
+    if m["kind"] == "salle" and m["id"] not in hidden:
+        vus, mine = set(), []
+        for cx in range(R.x0 // CW, R.x1 // CW):
+            for cy in range(R.y0 // CH, R.y1 // CH):
+                for o in _index.get((cx, cy), []):
+                    x, y, w, h = o["rect"]
+                    if id(o) not in vus and x < R.x1 * T and R.x0 * T < x + w and y < R.y1 * T and R.y0 * T < y + h:
+                        vus.add(id(o))
+                        mine.append(o)
+        garnir_salle(R, mine)
+del _index
+garnis = {o["id"] for o in d["objects"][_avant_garnir:] if o["type"] == "shard"}
+g = list(GARNIES.values())
+print("garnir : %d salles, %.0f %% → %.0f %% en moyenne ; %d au-dessus de 80 %% (%d avant) ; %s" % (
+    len(g), 100 * sum(a for a, _, _ in g) / len(g), 100 * sum(b for _, b, _ in g) / len(g), sum(b >= 0.8 for _, b, _ in g),
+    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes"))))
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the
@@ -1847,7 +1933,7 @@ def partager():
 
 # Grand monde: the game refuses a level of more than 50 000 objects (LevelData.cpp, a guard against hostile files). Past
 # 45 000 a file is full: the world takes one more (COUPES, FICHIERS), never forced in.
-OBJETS_MAX = 45000
+OBJETS_MAX = 90000  # 2.209 : la passe qui garnit les salles (le jeu en lit 100 000 par fichier)
 mondes = partager()
 for (ident, nom), f in zip(FICHIERS, mondes):
     if len(f["objects"]) > OBJETS_MAX and not os.environ.get("COSMIC_OM_BANC_SANS_LIMITE"):  # the bench alone goes past, outside the repository
@@ -1862,6 +1948,8 @@ if "--freeze" in sys.argv or lost:  # after the world: a save that fails leaves 
     with open(kept_file, "w", encoding="utf-8") as f:
         f.writelines("%s %s\n" % (i, t) for i, t in sorted(frozen.items()) if now.get(i) == t)
     print("wrote %s: %d ids, %d left out" % (kept_file, len(now.keys() & frozen.keys()), len(lost)))
+    with open(GARNIS_FILE, "w", encoding="utf-8") as f:
+        f.writelines("%s\n" % i for i in sorted(rename[o] for o in garnis))
 if proofs:
     with open(proofs, "w", encoding="utf-8") as f:
         json.dump({"salles": {m["id"]: {"type": m.get("type"), "variante": m.get("variante"), **renamed(K.preuves(rooms[m["id"]]))}

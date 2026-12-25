@@ -350,7 +350,7 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
                                        {388, {345, 111755, 187}}, {437, {383, 123895, 208}},
                                        {483, {421, 135835, 228}},
                                        {535, {4231, 189050, 316}},  // 2.206.0 : 535 salles
-                                       {582, {4839, 204752, 342}}};  // 2.208.0 : le premier fichier, 582 salles (2.207.0 : 4841, 204754 ; la couture a relancé r-2_33)
+                                       {582, {4843, 206948, 346}}};  // 2.209.0 : le premier fichier, 582 salles garnies (2.208.0 : 4839, 204752, 342 ; 2.207.0 : 4841, 204754)
     int creatures = 0;
     for (const LevelObject& o : world().objects)
         if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;

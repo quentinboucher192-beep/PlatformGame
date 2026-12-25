@@ -569,7 +569,10 @@ TEST_CASE("outremonde compagnons écrans: the niche's screen — opened by Inter
             }
             for (size_t i = 0; i < now.size(); ++i)
                 for (size_t j = i + 1; j < now.size(); ++j) {
-                    if (touching(now[i].box, now[j].box)) where("textes l'un sur l'autre (après)", now[i].text + " / " + now[j].text);
+                    if (touching(now[i].box, now[j].box))
+                        where("textes l'un sur l'autre (après)", now[i].text + " / " + now[j].text +
+                              std::format(" [{:.1f},{:.1f} {:.1f}x{:.1f}] [{:.1f},{:.1f} {:.1f}x{:.1f}]", now[i].box.x, now[i].box.y, now[i].box.w,
+                                          now[i].box.h, now[j].box.x, now[j].box.y, now[j].box.w, now[j].box.h));
                     CHECK(!touching(now[i].box, now[j].box));
                 }
             // Escape closes; the badge names the companion called and the role it learnt.

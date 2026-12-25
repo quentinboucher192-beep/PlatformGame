@@ -1,0 +1,272 @@
+"""La passe qui garnit les salles des Racines (2.209).
+
+Le cahier des charges du joueur (25 décembre) : jamais une salle dont on n'utilise que 20 % ; toujours au moins 80 % ;
+jamais que du platforming ; des plateformes qui tournent ; des passages cachés et des niches qu'ouvre un pouvoir (le
+bouclier passe le rideau rouge, le téléporteur la barrière violette, le dash le cristal, l'Onde la barrière d'énergie, la
+bombe la roche fêlée) ; des blocs qu'on frappe par-dessous et qui font pousser une liane ; la caméra qui recule quand la
+salle est grande.
+
+La mesure est celle de l'audit : la part de l'intérieur de la salle (sa coque d'une tuile exceptée) à moins de PORTEE
+tuiles d'une chose où jouer (un sol, une plateforme, une créature, un objet ; ni le décor, ni les zones, ni la coque).
+
+garnir() pose, du bas vers le haut, des branches à portée d'un double saut de ce qui porte déjà Nova, là où la salle est
+vide, jusqu'à CIBLE ; quelques-unes tournent (orbites) ; avant elles, une niche fermée par un pouvoir et une corniche à
+liane. Les créatures sont déjà là (outremonde.py, peupler et les embuscades). Rien ne touche une porte, un trou, une place livrée, ni
+(dans une salle d'un type) ce qui fait son épreuve. Ne tire qu'avec son propre hasard : les autres tirages ne bougent pas.
+"""
+
+import math
+
+T = 16
+PORTEE = 4  # tuiles : ce que Nova atteint d'une surface ou d'une chose (un saut)
+CIBLE = 0.85  # vise un peu plus haut : la plupart finissent au-dessus de 80 %
+MONTEE = 5  # tuiles : la plus haute marche d'une branche à la suivante (double saut : 6,4)
+ECART = 4   # tuiles : le plus grand vide entre deux branches qu'on enchaîne
+HORS_JEU = {"light", "sign", "room", "camera_zone", "music_zone", "dark_zone", "parallax", "emitter", "combat_zone",
+            "secret_area", "trigger", "damage_zone", "gravity_zone", "door", "decor"}
+COUCHES_DECOR = {"decor", "background", "foreground", "bg_decor", "fg_decor"}
+PORTENT = {"solid", "oneway", "crumble_platform", "moving_platform", "bounce_pad", "push_block", "carry_block", "hit_block",
+           "power_gate", "cracked_wall", "melt_ice", "beat_platform", "vanish_floor", "color_block"}
+# Ce qui ferme une niche : ce qu'on trouve déjà dans les Racines (l'Onde, le Dash ; la bombe posée devant la roche fêlée ;
+# des briques cassées d'un saut par-dessous). shortcut: ni bouclier ni téléporteur tant qu'aucune de leurs tablettes n'est
+# dans le monde (une niche qu'on ne peut pas ouvrir serait une fausse promesse) ; les ajouter ici quand elles y seront.
+POUVOIRS = ("wave", "dash", "bombe", "brique")
+SOL_SEUL = {"sol_interdit", "la_montee", "trois_grilles", "danger_aux_trousses", "fuyard", "pas_mesure", "voyage_suspendu",
+            "arene_changeante", "champion"}  # leur épreuve est dans le vide : on n'y pose rien qui porte Nova
+
+
+def boite(o):
+    x, y, w, h = o["rect"]
+    return int(x // T), int(y // T), int(-(-(x + w) // T)), int(-(-(y + h) // T))
+
+
+class Grille:
+    def __init__(self, x0, y0, W, H):
+        self.x0, self.y0, self.W, self.H = x0, y0, W, H
+        self.v = bytearray(W * H)
+
+    def marque(self, a, b, c, e):
+        a, b, c, e = math.floor(a), math.floor(b), math.ceil(c), math.ceil(e)
+        a, c = max(a - self.x0, 0), min(c - self.x0, self.W)
+        b, e = max(b - self.y0, 0), min(e - self.y0, self.H)
+        for y in range(b, e):
+            self.v[y * self.W + a:y * self.W + c] = b"\x01" * max(0, c - a)
+
+    def somme(self):
+        """La table des sommes : vide(a, b, c, e) et compte(a, b, c, e) en un temps."""
+        W, H = self.W, self.H
+        s = [0] * ((W + 1) * (H + 1))
+        for y in range(H):
+            run = 0
+            for x in range(W):
+                run += self.v[y * W + x]
+                s[(y + 1) * (W + 1) + x + 1] = s[y * (W + 1) + x + 1] + run
+        self.s = s
+
+    def compte(self, a, b, c, e):
+        a, b, c, e = math.floor(a), math.floor(b), math.ceil(c), math.ceil(e)
+        a, c = max(a - self.x0, 0), min(c - self.x0, self.W)
+        b, e = max(b - self.y0, 0), min(e - self.y0, self.H)
+        if a >= c or b >= e:
+            return 0
+        W1, s = self.W + 1, self.s
+        return s[e * W1 + c] - s[b * W1 + c] - s[e * W1 + a] + s[b * W1 + a]
+
+
+def joue(o, x0, y0, x1, y1):
+    """Ce qui compte pour la mesure (la même que l'audit) : ni décor, ni zone, ni la coque de la salle."""
+    if o.get("layer") in COUCHES_DECOR or o["type"] in HORS_JEU:
+        return False
+    if o["type"] == "solid":
+        a, b, c, e = boite(o)
+        W, H = x1 - x0, y1 - y0
+        if a - x0 <= 1 or b - y0 <= 1 or c - x0 >= W - 1 or e - y0 >= H - 1 or (c - a) * (e - b) > W * H * 0.25:
+            return False
+    return True
+
+
+def couverture(objets, x0, y0, x1, y1):
+    g = Grille(x0, y0, x1 - x0, y1 - y0)
+    for o in objets:
+        if joue(o, x0, y0, x1, y1):
+            a, b, c, e = boite(o)
+            g.marque(a - PORTEE, b - PORTEE, c + PORTEE, e + PORTEE)
+    W, H = g.W, g.H
+    return sum(g.v[y * W + x] for y in range(1, H - 1) for x in range(1, W - 1)) / ((W - 2) * (H - 2)), g
+
+
+def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None):
+    """salle : (x0, y0, x1, y1, X0, Y0, F) en tuiles (la cellule, son intérieur, son sol) ; objets : ce qu'elle tient ;
+    poser : les fonctions qui posent (branche, orbite, roche, porte_pouvoir, roche_felee, bombe, brique, eclats, bloc_liane) ;
+    reserve : les boîtes (tuiles) où rien ne va (portes, trous, places livrées, calmes) ; trous : les colonnes [a, b) du sol
+    qui ne portent pas ; typee : le type de la salle, s'il en a un. Rend ce qui a été posé, par sorte, et la mesure
+    avant et après."""
+    x0, y0, x1, y1, X0, Y0, F = salle
+    W, H = x1 - x0, y1 - y0
+    avant, vu = couverture(objets, x0, y0, x1, y1)
+    marge = 3 if typee else 2
+    pris = Grille(x0, y0, W, H)
+    portent = [(F, X0, x1)]  # (rang où Nova se tient, colonnes [a, b)) : le sol d'abord
+    for a, b in trous:
+        portent = [p for q in portent for p in ((q[0], q[1], min(q[2], a)), (q[0], max(q[1], b), q[2])) if p[2] - p[1] >= 2]
+    for o in objets:
+        if o.get("layer") in COUCHES_DECOR or o["type"] in ("light", "emitter", "decor", "camera_zone", "combat_zone",
+                                                              "music_zone", "sign", "trigger", "secret_area", "room"):
+            continue
+        a, b, c, e = boite(o)
+        m = 1 if o["type"] == "enemy" and not typee else marge  # une créature bouge : une tuile autour suffit
+        pris.marque(a - m, b - m, c + m, e + m)
+        if o["type"] in PORTENT and c - a >= 2 and b > Y0 + 2:
+            portent.append((b, a, c))
+    for a, b, c, e in reserve:
+        pris.marque(a, b, c, e)
+    pris.marque(x0, y0, X0 + 1, y1)          # le mur de gauche et la tuile devant
+    pris.marque(x1 - 1, y0, x1, y1)          # la tuile devant le mur de droite
+    pris.marque(x0, y0, x1, Y0 + 1)          # sous le plafond
+    fait = {"branches": 0, "orbites": 0, "niches": 0, "lianes": 0}
+    nouveaux = []
+
+    def portee(y, a, b):
+        return any(2 <= ys - y <= MONTEE and a - sb <= ECART and sa - b <= ECART for ys, sa, sb in portent)
+
+    def mesure():
+        return sum(vu.v[y * W + x] for y in range(1, H - 1) for x in range(1, W - 1)) / ((W - 2) * (H - 2))
+
+    vide = typee not in SOL_SEUL  # une salle dont l'épreuve est le vide n'a que sa niche et ses créatures
+
+    # 1. Une niche : fermée sur le côté par un pouvoir (son perron, la porte, 5 tuiles de creux, le fond ; un toit et, en l'air,
+    # un plancher de roche ; au sol, contre un mur de la salle seulement : le sol reste un chemin), ou une poche en l'air dont
+    # le plancher est de briques, qu'on casse d'un saut par-dessous avant d'y monter (un double saut).
+    pouvoir = POUVOIRS[int(hasard.random() * len(POUVOIRS))]
+    pris.somme()
+    vu.somme()
+    for essai in (pouvoir, "dash" if pouvoir == "brique" else "brique"):
+        best = None
+        if essai == "brique":  # au-dessus de ce qui porte Nova
+            for ys, sa, sb in portent:
+                if ys - 10 < Y0 + 1:
+                    continue
+                for x in range(max(sa - 1, X0 + 2), min(sb - 4, x1 - 6) + 1):
+                    if pris.compte(x - 1, ys - 10, x + 6, ys - (marge if ys < F else 0)):  # (la marge de son appui exceptée)
+                        continue
+                    cle = 9 * 15 - vu.compte(x - PORTEE, ys - 9 - PORTEE, x + 5 + PORTEE, ys) + hasard.random()
+                    if best is None or cle > best[0]:
+                        best = cle, x, x + 5, ys, None
+        else:  # au sol contre un mur, ou en l'air, son perron à portée de ce qui porte Nova
+            for ys in [F] + list(range(F - 4, Y0 + 8, -1)):
+                for a in range(X0 + 2, x1 - 11):
+                    for gauche in (True, False):  # la porte à gauche (le perron à gauche), ou à droite
+                        b = a + 10
+                        if ys == F and not (gauche and b >= x1 - 4 or not gauche and a <= X0 + 3):
+                            continue
+                        if pris.compte(a, ys - 8, b, ys + 2 * (ys < F)):
+                            continue
+                        perron = (a, a + 3) if gauche else (b - 3, b)
+                        if ys < F and not portee(ys, *perron):
+                            continue
+                        cle = 15 * 15 - vu.compte(a - PORTEE, ys - 7 - PORTEE, b + PORTEE, ys + PORTEE) + hasard.random() + (ys < F) * 10
+                        if best is None or cle > best[0]:
+                            best = cle, a, b, ys, gauche
+        if best:
+            pouvoir = essai
+            break
+    if best and pouvoir == "brique":
+        _, a, b, ys, _ = best
+        nouveaux.append(poser["roche"](a, ys - 10, b, ys - 9))          # le toit
+        nouveaux.append(poser["roche"](a, ys - 9, a + 1, ys - 4))       # les deux parois
+        nouveaux.append(poser["roche"](b - 1, ys - 9, b, ys - 4))
+        for x in range(a + 1, b - 1):
+            nouveaux.append(poser["brique"](x, ys - 5))                  # le plancher : 3 briques, à frapper par-dessous
+        nouveaux.append(poser["eclats"](a + 1.5, ys - 6.5, 3))
+        fait["niches"], fait["pouvoir"] = 1, pouvoir
+        pris.marque(a - 1, ys - 12, b + 1, ys)
+        vu.marque(a - PORTEE, ys - 10 - PORTEE, b + PORTEE, ys)
+    elif best:
+        _, a, b, ys, gauche = best
+        porte = a + 3 if gauche else b - 4
+        mur = b - 1 if gauche else a
+        boite_ = (a + 3, b) if gauche else (a, b - 3)
+        nouveaux.append(poser["roche"](boite_[0], ys - 7, boite_[1], ys - 6))   # le toit
+        nouveaux.append(poser["roche"](mur, ys - 6, mur + 1, ys))               # le fond
+        if ys < F:
+            nouveaux.append(poser["roche"](boite_[0], ys, boite_[1], ys + 1))   # le plancher
+            nouveaux.append(poser["branche"](a if gauche else b - 3, ys, 3))     # le perron
+        if pouvoir == "bombe":
+            nouveaux.append(poser["roche_felee"](porte, ys - 6, ys))
+            nouveaux.append(poser["bombe"](porte - 1.5 if gauche else porte + 2.5, ys))  # devant la roche, à portée d'explosion
+        else:
+            nouveaux.append(poser["porte_pouvoir"](porte, ys - 6, ys, pouvoir))
+        nouveaux.append(poser["eclats"](min(porte, mur) + 1.5, ys - 1.5, 3))
+        fait["niches"], fait["pouvoir"] = 1, pouvoir
+        pris.marque(a - 1, ys - 10, b + 1, ys + 2)
+        vu.marque(a - PORTEE, ys - 7 - PORTEE, b + PORTEE, ys + 1 + PORTEE)
+        if ys < F:
+            portent.append((ys, a, a + 3) if gauche else (ys, b - 3, b))
+
+    # 2. Une corniche à liane : bien trop haute pour un saut (11 tuiles), un bloc frappé par-dessous fait pousser la liane.
+    if vide:
+        pris.somme()
+        best = None
+        for ys, sa, sb in portent:
+            y = ys - 11
+            if y < Y0 + 4:
+                continue
+            for x in range(max(sa, X0 + 2), min(sb, x1 - 1) - 6):
+                if pris.compte(x - 1, y - 3, x + 7, ys - (marge if ys < F else 1)):
+                    continue
+                cle = hasard.random() + (ys == F) * 2
+                if best is None or cle > best[0]:
+                    best = cle, x, y, ys
+        if best:
+            _, x, y, ys = best
+            nouveaux.append(poser["branche"](x + 1, y, 5))
+            nouveaux.append(poser["bloc_liane"](x, ys - 5, ys - 5 - y))
+            nouveaux.append(poser["eclats"](x + 3, y - 1.5, 2))
+            fait["lianes"] = 1
+            pris.marque(x - 2, y - 4, x + 8, ys)
+            vu.marque(x - PORTEE, y - PORTEE, x + 6 + PORTEE, ys)
+            portent.append((y, x + 1, x + 6))
+
+    # 3. Les branches, du bas vers le haut, là où la salle est vide, jusqu'à la cible ; la première qui a la place tourne.
+    if vide:
+        orbites_max = 2 if W * H > 72 * 40 else 1
+        for _ in range(80):
+            if mesure() >= CIBLE:
+                break
+            vu.somme()
+            pris.somme()
+            best = tourne = None
+            rx, ry = (3, 2) if hasard.random() < 0.5 else (2, 3)
+            for y in range(F - 4, Y0 + 3, -1):
+                for w in (5, 6, 8):
+                    for x in range(X0 + 2, x1 - w - 1):
+                        if pris.compte(x - 1, y - 3, x + w + 1, y + 1) or not portee(y, x, x + w):
+                            continue
+                        aire = (w + 2 * PORTEE) * (1 + 2 * PORTEE)
+                        gain = aire - vu.compte(x - PORTEE, y - PORTEE, x + w + PORTEE, y + 1 + PORTEE)
+                        if gain < 10:
+                            continue
+                        cle = gain - (w == 8) * 6 + hasard.random()
+                        if best is None or cle > best[0]:
+                            best = cle, x, y, w
+                        if w == 6 and fait["orbites"] < orbites_max and (tourne is None or cle > tourne[0]) and \
+                                not pris.compte(x - rx - 1, y - ry - 3, x + w + rx + 1, y + ry + 1):
+                            tourne = cle, x, y, w
+            if not best:
+                break
+            _, x, y, w = tourne or best
+            if tourne:
+                nouveaux.append(poser["orbite"](x, y, w, rx * (1 if hasard.random() < 0.5 else -1), ry, hasard.random()))
+                fait["orbites"] += 1
+                pris.marque(x - rx - 1, y - ry - 3, x + w + rx + 1, y + ry + 2)
+                vu.marque(x - rx - PORTEE, y - ry - PORTEE, x + w + rx + PORTEE, y + ry + 1 + PORTEE)
+                portent.append((y, x - rx // 2, x + w + rx // 2))
+            else:
+                nouveaux.append(poser["branche"](x, y, w))
+                fait["branches"] += 1
+                pris.marque(x - 1, y - 3, x + w + 1, y + 2)
+                vu.marque(x - PORTEE, y - PORTEE, x + w + PORTEE, y + 1 + PORTEE)
+                portent.append((y, x, x + w))
+
+    apres = couverture(objets + [o for o in nouveaux if o], x0, y0, x1, y1)[0]
+    return fait, avant, apres

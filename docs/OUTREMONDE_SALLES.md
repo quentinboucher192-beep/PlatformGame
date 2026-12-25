@@ -1533,3 +1533,28 @@ Trois types écrits et prouvés dans un monde d'essai, tous **éteints** : rien 
 ---
 
 [← Retour à L'Outremonde](OUTREMONDE.md)
+
+## 10. Garnir (2.209)
+
+La dernière passe du générateur (`tools/levelgen/outremonde_garnir.py`, appelée tout au bout de
+`outremonde.py`, après les créatures de la découverte et les embuscades) remplit chaque salle (`kind` « salle »,
+typée ou non) jusqu'à environ 80 % de sa place. Elle ne déplace rien de ce qui est posé avant elle : les ids
+déjà livrés restent les mêmes.
+
+- **La mesure** : chaque objet de jeu (pas le décor, pas les zones) couvre sa boîte agrandie de 4 tuiles ; on compte
+  la part de l'intérieur de la salle (sans sa bordure d'une tuile) ainsi couverte. Les grandes dalles (plus du quart
+  de la salle) et ce qui touche le bord ne comptent pas.
+- **Ce qui est gardé libre** : les portes, les trous, les places au sol déjà livrées, les zones calmes, la balise,
+  une marge autour de chaque objet (plus large dans une salle typée).
+- **Ce qu'elle pose, dans cet ordre** : une niche à pouvoir (porte de l'Onde ou du Dash, roche fêlée et sa bombe, ou
+  une poche de trois briques sous un toit), une liane qui pousse d'un bloc frappé (11 tuiles), puis des branches
+  (5, 6 ou 8 tuiles, à portée de saut de ce qui les porte) jusqu'à la cible, dont une ou deux en orbite.
+- **Ce qu'elle ne pose pas** : bouclier et téléportation attendront que leurs tablettes soient dans le monde ; les
+  salles où le sol est l'épreuve (la montée, sol interdit, danger aux trousses…) ne reçoivent que la niche et la
+  liane, jamais de branches.
+- **La caméra** : chaque salle a son recul (0,75 dans une salle d'une case, 0,6 au-delà) ; une salle cachée garde
+  la vue du jeu.
+- **Les espèces rares** : au sol, une sur dix (une sur cinq passé 40) est une espèce plus rare, selon la profondeur :
+  Lumignon dès 20, Baliveau dès 30, Couvain dès 40 (un seul nid par salle).
+- **Vérifié** : `outremonde_preuve.py tout … --acces-seul` sur toutes les salles (passages, gardés atteints, rien
+  perdu) ; les courses du solveur sur les salles typées seulement.

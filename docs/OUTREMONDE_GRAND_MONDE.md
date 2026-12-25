@@ -53,7 +53,7 @@ Le budget : un pas doit tenir dans 8,33 ms (120 Hz) avec une marge de 4, soit **
 | Le pas dépasse 2,08 ms en moyenne | **≈ 450 à 500** au début d'une visite, **≈ 400** tout éveillé | voir le profil |
 | Le pas dépasse 2,08 ms au p99 | **≈ 350** | idem |
 | Le pas dépasse le temps réel (8,33 ms) | **≈ 1 100**, tout éveillé | idem |
-| Le jeu refuse le fichier (« trop d'objets ») | **≈ 815** | `LevelData.cpp` : plus de 50 000 objets, garde contre les fichiers malveillants |
+| Le jeu refuse le fichier (« trop d'objets ») | **≈ 815** | `LevelData.cpp` : plus de 100 000 objets depuis la 2.209 (50 000 avant), garde contre les fichiers malveillants |
 | Le chargement se voit (plus de 100 ms d'écran figé) | **≈ 120** ; 1 s à 800 | ≈ 1 ms par salle, sur le fil principal, **refait à chaque chute** (`GameScene::restart`) |
 | La mémoire dépasse 500 Mo | **≈ 450** | ≈ 0,68 Mo par salle. Profil du tas à 240 salles (massif, pic 192 Mo) : ≈ 52 Mo pour le **tracé du parcours** (`buildProgressTrack`, une grille de tout le niveau, calculée en tâche de fond pour la barre de progression et le « Parcours » de la pause), ≈ 25 Mo de JSON, le reste réparti (niveau, monde, rendu) |
 | La carte de la pause | ne casse pas le calcul ; elle ne **se lit** plus au-delà d'une région | elle ne défile qu'horizontalement (`PauseScene.cpp`) et tient tout le monde dans un écran |
@@ -99,7 +99,7 @@ reste la cible de l'étape 8, **sur mesure**, quand les coutures existeront et q
 ## 3. La conception retenue : C, amendée
 
 1. **Un fichier par région**, de 430 salles au plus (4 200 / 13 ≈ 320 en moyenne). Le générateur refuse
-   un fichier de plus de **45 000 objets** (le jeu en refuse 50 000).
+   un fichier de plus de **90 000 objets** depuis la 2.209, qui garnit les salles (45 000 avant ; le jeu en refuse 100 000).
 2. **Le fichier livré reste celui des Racines** : `data/outremonde/outremonde.json`, mêmes salles, mêmes
    identifiants, même graine (2191). Il **grandit sur place**. Les identifiants sont des lieux comptés
    depuis le Seuil : ils ne bougent pas quand la grille grandit.
@@ -247,7 +247,7 @@ salles) : c'est l'objet des étapes 3 et 5. La mémoire n'a pas bougé : étape 
 
 ### Étape 3, construite pour ce que les mesures demandaient
 
-Le générateur refuse d'écrire un fichier de plus de 45 000 objets (« Nothing was written », avec le renvoi à
+Le générateur refuse d'écrire un fichier de plus de 45 000 objets (90 000 depuis la 2.209) (« Nothing was written », avec le renvoi à
 ce document) : vérifié hors du dépôt, 800 salles ordinaires refusées (48 794 objets), 700 acceptées (42 743).
 Le banc seul passe outre (`outremonde_banc.py`, sans `--limite`), hors du dépôt. Le reste de l'étape a été
 mesuré et laissé (§ 4, étape 3).

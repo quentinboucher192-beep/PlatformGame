@@ -11,6 +11,8 @@ export const SHOWN_TYPES = [
     "liquid", "pipe", "damage_zone", "gravity_zone", "tide",
     // 2.200.0, the 242 rooms: what the types of the catalogue lay there.
     "bud", "carry_block", "clock_hand", "cracked_wall", "current", "energy_orb", "ladder", "laser", "portal", "thorn_wall", "zipline",
+    // 2.209.0, the rooms filled: the floors of bricks broken from below and the blocks that grow a vine.
+    "hit_block",
 ];
 /** What a room's page counts as its mechanics: every type shown without a line of its own in outremonde-catalog.mjs. The map
  * draws those of the world of 65 rooms (spikes, bounce pads, moving platforms, doors); the others are told on the room's page. */

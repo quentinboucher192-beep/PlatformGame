@@ -411,7 +411,7 @@ std::optional<LevelData> LevelData::fromJson(const Json& j, std::string* error) 
         for (const auto& l : j["layers"]) d.layers.push_back(LevelLayer::fromJson(l));
     d.ensureDefaultLayers();
     if (j.contains("objects") && j["objects"].is_array()) {
-        if (j["objects"].size() > 50000) return fail("trop d'objets");
+        if (j["objects"].size() > 100000) return fail("trop d'objets");
         for (const auto& o : j["objects"]) {
             LevelObject obj = LevelObject::fromJson(o);
             if (obj.type.empty() || obj.id.empty()) continue;

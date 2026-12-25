@@ -8,6 +8,7 @@
     python3 tools/levelgen/outremonde_preuve.py acces  <dossier> <niveau> ... [--pouvoirs a,b]
     python3 tools/levelgen/outremonde_preuve.py photo  <dossier> <salle> <image.png>
     python3 tools/levelgen/outremonde_preuve.py tout   <dossier> [--preuves fichier] [--salles id,id] [--fils n] [--budget minutes]
+                                                       [--acces-seul]
     python3 tools/levelgen/outremonde_preuve.py essai  <dossier> [--bin dossier]
 
 Rien n'est écrit dans le dépôt : tout va dans <dossier>, un arbre d'essai (binaires copiés, assets et data en liens, le
@@ -516,7 +517,7 @@ CHAMPS = {"salle": {"type", "variante", "preuves", "sans"}, "sans": {"retirer", 
           "preuve": {"nom", "depart", "arrivee", "etapes", "mode", "pouvoirs", "remplace", "marge"}}
 
 
-def prouver_salle(d, monde, s, declare, budget):
+def prouver_salle(d, monde, s, declare, budget, solveur_aussi=True):
     """[(bon, quoi, détail)] : les quatre contrôles d'une salle."""
     lignes = []
 
@@ -624,10 +625,10 @@ def prouver_salle(d, monde, s, declare, budget):
     if couples:
         essaie("accès : les passages se rejoignent sans rien ouvrir", passages)
     essaie("accès : tout ce qui est gardé est atteint en ouvrant", gardes)
-    for a, b in couples:
+    for a, b in couples if solveur_aussi else ():
         quoi = "%s → %s" % (a, b)
         essaie(quoi, lambda: course(quoi, "ANY_PERCENT", a, b, pouvoirs=monde.pouvoirs_du_passage(s, a, b)))
-    for p in declare.get("preuves", []):
+    for p in declare.get("preuves", []) if solveur_aussi else ():
         essaie("preuve « %s »" % p.get("nom"), lambda: preuve(p))
     for n in declare.get("sans", []):
         titre = "sans %s" % ", ".join(n.get("retirer", []))
@@ -635,7 +636,7 @@ def prouver_salle(d, monde, s, declare, budget):
     return lignes
 
 
-def tout(d, preuves, salles, fils, budget):
+def tout(d, preuves, salles, fils, budget, solveur_aussi=True):
     versions(d)
     monde, t0 = Monde(d), time.time()
     declare = lire(preuves) if preuves else {"salles": {}}
@@ -658,7 +659,7 @@ def tout(d, preuves, salles, fils, budget):
         return faute > 0
     n = bons = sures = 0
     with ThreadPoolExecutor(fils) as ex:
-        for s, lignes in zip(salles, ex.map(lambda s: prouver_salle(d, monde, s, declare.get(s, {}), budget), salles)):
+        for s, lignes in zip(salles, ex.map(lambda s: prouver_salle(d, monde, s, declare.get(s, {}), budget, solveur_aussi), salles)):
             r, mauvais = monde.salles[s], sum(b is False for b, _, _ in lignes)
             print("\n%s  %s%s%s" % (s, "%s, variante %s" % (r["type"], r.get("variante")) if r.get("type") else "salle non typée",
                                     "" if s in declare else ", aucune preuve déclarée", "" if not mauvais else "  *** %d MANQUENT" % mauvais))
@@ -772,6 +773,7 @@ def main():
     cmd["photo"].add_argument("image")
     c = cmd["tout"].add_argument
     c("--preuves"), c("--salles", default=""), c("--fils", type=int, default=max(1, (os.cpu_count() or 2) // 2))
+    c("--acces-seul", action="store_true", help="sans le solveur : les contrôles d'accès seuls (rapides), toutes les salles")
     a = ap.parse_args()
     if a.quoi == "arbre":
         arbre(a.dossier, a.bin)
@@ -782,7 +784,7 @@ def main():
     if a.quoi == "essai":
         return essai(d)
     if a.quoi == "tout":
-        return tout(d, a.preuves, liste(a.salles), a.fils, a.budget)
+        return tout(d, a.preuves, liste(a.salles), a.fils, a.budget, not a.acces_seul)
     if a.quoi == "photo":
         return photo(d, a.salle, a.image)
     if a.quoi == "salle":

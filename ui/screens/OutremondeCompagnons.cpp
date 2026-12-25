@@ -519,15 +519,17 @@ Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const st
     const float titleSize = ui.fitFont(title, FontFace::Body, nameSize, room, 0.7f);  // smaller before it is cut
     ui.label(ui.elide(title, FontFace::Body, titleSize, room), {tx, box.y + pad}, titleSize, ui.theme().text);
     const float barW = std::floor(room * 0.4f), barH = ui.s(9);
-    const float lineY = box.y + pad + ui.s(nameSize) + ui.s(6) + (icon - ui.s(nameSize) - ui.s(6)) * 0.5f;  // the middle of what is left
+    const std::string state = stateText(k, lent_);
+    const float stateRoom = room - barW - gap, stateFont = ui.fitFont(state, FontFace::Body, stateSize, stateRoom);
+    // The middle of what is left, never over the title's own line (at 540 its line is taller than its size).
+    const float lineY = std::max(box.y + pad + ui.s(nameSize) + ui.s(6) + (icon - ui.s(nameSize) - ui.s(6)) * 0.5f,
+                                 box.y + pad + ui.text().measure(title, FontFace::Body, ui.s(titleSize)).y + ui.s(2) +
+                                     ui.text().measure(state, FontFace::Body, ui.s(stateFont)).y * 0.5f);
     const Color role = k.ready() || !k.timed() ? Color{111, 213, 138, 255} : Color{242, 195, 107, 255};
     ui.r().fillRoundedRect({tx, lineY - barH * 0.5f, barW, barH}, barH * 0.5f, Color{42, 36, 79, 255});
     const float fill = std::clamp(k.act == Worker::Act::Follow ? k.charge() : 1.0f, 0.0f, 1.0f);
     if (fill > 0.02f) ui.r().fillRoundedRect({tx, lineY - barH * 0.5f, std::max(barH, barW * fill), barH}, barH * 0.5f, role);
-    const std::string state = stateText(k, lent_);
-    const float stateRoom = room - barW - gap;
-    ui.label(state, {box.right() - pad, lineY}, ui.fitFont(state, FontFace::Body, stateSize, stateRoom), ui.theme().textDim, Align::Right,
-             FontFace::Body, VAlign::Middle);
+    ui.label(state, {box.right() - pad, lineY}, stateFont, ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle);
     return box;
 }
 
