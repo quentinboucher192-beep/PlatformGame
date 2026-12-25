@@ -83506,7 +83506,25 @@
    ]
   },
   {
+   "fr": "Outremonde : deux rangs de salles de plus sous les Racines — 310 salles au lieu de 276 (34 nouvelles), 284 créatures au lieu de 262, 9 balises, cinq coffres et quatre clés de plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : devant un coffre fermé, le jeu dit quelle clé il faut et où la trouver (bronze : au sol dans d'autres salles ; argent : dans les coffres en bois ; cristal : dans les coffres en fer)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : entre les salles nouvelles, huit portes sur vingt sont percées en haut du mur, avec leur palier et leurs branches pour y monter.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : grimper paie enfin. Dans plus de soixante salles ordinaires, anciennes comprises, une cheminée longe un mur : remonte-la en sautant d'une paroi à l'autre, un recoin t'attend tout en haut derrière un faux mur, avec des éclats et parfois un cœur de cristal. Des éclats dans la cheminée la montrent.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -95503,6 +95521,12 @@
   },
   {
    "fr": "Quatre cages s'ouvriront si tu prends le trésor. Là-haut, chaque levier en cale une : à toi de voir combien de ronces vaut un retour plus calme.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Quatre dalles à fouler dans l'ordre : compte les champignons à côté de chacune, un, puis deux, trois, quatre. Une erreur, et les grilles suivantes retombent.",
    "where": [
     "data/outremonde/outremonde.json"
    ]
@@ -123681,6 +123705,12 @@
   },
   {
    "fr": "Un recoin que seule Mini atteint !",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Un recoin tout en haut !",
    "where": [
     "data/outremonde/outremonde.json"
    ]
