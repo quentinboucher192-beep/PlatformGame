@@ -1,0 +1,13 @@
+{
+  "texture": "sprites/enemies/cupule.png",
+  "frameWidth": 58,
+  "frameHeight": 54,
+  "pivot": [30, 52],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 7, "loop": true},
+    "walk": {"row": 1, "count": 5, "fps": 9, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "run": {"row": 2, "count": 6, "fps": 12, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 5, "name": "footstep"}]},
+    "hurt": {"row": 3, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 4, "count": 8, "fps": 10, "loop": false}
+  }
+}

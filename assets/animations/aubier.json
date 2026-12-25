@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/enemies/aubier.png",
+  "frameWidth": 57,
+  "frameHeight": 50,
+  "pivot": [24, 48],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 5, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 7, "loop": true, "events": [{"frame": 1, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.14, 0.16, 0.16, 0.16, 0.18], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.05, 0.08, 0.08, 0.1], "loop": false, "events": [{"frame": 1, "name": "hit"}]},
+    "recover": {"row": 4, "count": 4, "durations": [0.25, 0.3, 0.3, 0.25], "loop": false},
+    "hurt": {"row": 5, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 6, "count": 8, "fps": 10, "loop": false}
+  }
+}

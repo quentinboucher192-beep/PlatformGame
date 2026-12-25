@@ -273,8 +273,18 @@ void verifierComptes(Visite& v) {
     const int ct = compte(l, false), gt = compte(l, true);
     CHECK(v.ecrit(std::to_string(compte(l, false, true)) + "/" + std::to_string(ct)));
     CHECK(v.ecrit(ct > 1 ? "créatures" : "créature"));
-    CHECK(v.ecrit(std::to_string(compte(l, true, true)) + "/" + std::to_string(gt)));
-    CHECK(v.ecrit(gt > 1 ? "gardiens" : "gardien"));  // one guardian: singular
+    // The guardians, and the champions since 2.201: one chip each, or one count of « boss » when they do not fit one line.
+    int gv = 0, gg = 0, cv = 0, cc = 0;
+    for (const Fiche& f : l) {
+        if (f.genre == Fiche::Genre::Gardien) ++gg, gv += f.vue ? 1 : 0;
+        if (f.genre == Fiche::Genre::Champion) ++cc, cv += f.vue ? 1 : 0;
+    }
+    if (cc == 0 || !v.ecrit("\x1F" "plusieurs|boss")) {
+        CHECK(v.ecrit(std::to_string(gv) + "/" + std::to_string(gg)));
+        CHECK(v.ecrit(gg > 1 ? "gardiens" : "gardien"));  // one guardian: singular
+        if (cc > 0) CHECK(v.ecrit(std::to_string(cv) + "/" + std::to_string(cc)));
+    } else
+        CHECK(v.ecrit(std::to_string(compte(l, true, true)) + "/" + std::to_string(gt)));
     int vues = 0, total = 0;
     for (const Fiche& f : l)
         if (f.region.id == l.front().region.id) ++total, vues += f.vue ? 1 : 0;
@@ -467,15 +477,18 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         CHECK(l[0]->region.color == Color::fromHex(l[8]->def->barColor, Color::black()));
         CHECK(compte(neuf, true) >= 2);
     }
-    // The Racines as delivered: eight creatures, then their guardian.
+    // The Racines as delivered: fifteen creatures (eight, then the seven of the second wave, 2.201), then their
+    // champion, L'Écorcé, then their guardian last.
     std::vector<const Fiche*> racines;
     for (const Fiche& f : neuf)
         if (f.region.id == "racines") racines.push_back(&f);
-    CHECK(racines.size() == 9);
-    if (racines.size() == 9) {
-        for (size_t i = 0; i < 8; ++i) CHECK(!racines[i]->def->isBoss);
-        CHECK(racines[8]->def->isBoss);
-        CHECK(racines[8]->def->id == "aieule_racine");
+    CHECK(racines.size() == 17);
+    if (racines.size() == 17) {
+        for (size_t i = 0; i < 15; ++i) CHECK(!racines[i]->def->isBoss);
+        CHECK(racines[15]->def->id == "ecorce");
+        CHECK(racines[15]->genre == Fiche::Genre::Champion);
+        CHECK(racines[16]->def->id == "aieule_racine");
+        CHECK(racines[16]->genre == Fiche::Genre::Gardien);
         CHECK(racines[0]->region.name == "Les Racines suspendues");
     }
     // Region by region, in the world's order; in each, the guardians last.
@@ -803,7 +816,7 @@ TEST_CASE("outremonde bestiaire 5: a shadow tells nothing — no name, descripti
         Visite v;  // a new game: shadows only
         CHECK(v.ouvrirBestiaire());
         int fermees = 0;  // the first region and the one after it, not open yet: its shadows say so, guardian included
-        for (int r = 0; r < 6 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
+        for (int r = 0; r < 60 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {  // 2.201: the Racines take more rows
             CHECK(v.descendre("best" + std::to_string(r)));
             v.debutDeRangee(v.pause->bestiaire());
             for (int c = 0; c < 6; ++c) {
@@ -834,7 +847,7 @@ TEST_CASE("outremonde bestiaire 5: a shadow tells nothing — no name, descripti
         CHECK(compte(b.fiches, true, true) == 1);
         verifierComptes(v);
         bool radicelle = false, gardienne = false;
-        for (int r = 0; r < 4 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
+        for (int r = 0; r < 60 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
             CHECK(v.descendre("best" + std::to_string(r)));
             v.debutDeRangee(v.pause->bestiaire());
             for (int c = 0; c < 6; ++c) {
@@ -1014,10 +1027,15 @@ TEST_CASE("outremonde bestiaire 6: at the keyboard, the pad and the mouse — th
         CHECK(b.depuis >= 0.0f);
         CHECK(v.ecrit("Phyllie"));  // its name at once: nothing waits for the colours
         // The keys reach the grid on its row: the new creature stays described, not the first of the list.
-        auto dansLaGrille = [&] { return v.ui().focused("pause/best0") || v.ui().focused("pause/best1") || v.ui().focused("pause/best2"); };
-        for (int i = 0; i < 8 && !dansLaGrille(); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);  // through the actions, then the tab
+        // Its row: where its card is, the grid's columns counted (2.201: the Racines' list grew, its row with it).
+        auto rangee = [&] {
+            for (int r = 0; r < 60; ++r)
+                if (v.ui().focused("pause/best" + std::to_string(r))) return r;
+            return -1;
+        };
+        for (int i = 0; i < 8 && rangee() < 0; ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN);  // through the actions, then the tab
         v.app.runFrames(2);
-        CHECK(v.ui().focused("pause/best1"));
+        CHECK(rangee() >= 0);
         CHECK(b.fiches[static_cast<size_t>(b.choisi)].def->id == "phyllie");
         v.fermerPause();
         CHECK(v.ouvrirBestiaire());
@@ -1261,6 +1279,7 @@ TEST_CASE("outremonde bestiaire 9: from region to region with the pages, the pad
     const std::string premiere = vrai.front().region.id;
     int champion = -1, errant = -1, cache = -1, ainee = -1, aineeOmbre = -1;
     for (const Fiche& f : vrai) {
+        if (f.region.id == premiere && f.def->isBoss && f.genre != Fiche::Genre::Gardien) continue;  // its own champion (2.201): the four below stand for it
         if (f.region.id != premiere || f.genre != Fiche::Genre::Gardien) {
             Fiche c = f;
             if (c.region.id == premiere) {

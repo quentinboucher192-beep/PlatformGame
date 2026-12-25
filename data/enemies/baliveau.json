@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "baliveau",
+  "name": "Baliveau",
+  "description": "Un jeune fût qui porte trois fanions de feuilles : il tire par-dessus celles qui avancent devant lui.",
+  "family": "caster",
+  "animation": "animations/baliveau.json",
+  "size": [
+    14,
+    40
+  ],
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.0,
+  "knockbackResist": 0.3,
+  "detectionRange": 300,
+  "attackRange": 110,
+  "loseRange": 320,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "keepDistance",
+  "preferredDistance": 84,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "jet_de_drupe",
+      "name": "Jet de drupe",
+      "type": "arc",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.8,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 48,
+      "projectileSpeed": 120,
+      "gravity": 500,
+      "origin": [
+        17,
+        -22
+      ],
+      "knockback": 140,
+      "projectile": "drupe",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "damageMultipliers": {
+    "wave": 0.5
+  },
+  "rewards": {
+    "score": 260,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.6
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 40
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/thorn_wall.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

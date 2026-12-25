@@ -1,0 +1,55 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cupule",
+  "name": "Cupule",
+  "description": "Une coupe d'écorce sur un ressort de vrille, un noyau brillant dedans. Elle ne se bat pas : elle bondit loin de toi.",
+  "family": "fast",
+  "animation": "animations/cupule.json",
+  "size": [
+    12,
+    20
+  ],
+  "hp": 3,
+  "contactDamage": 0,
+  "speed": 88,
+  "knockbackResist": 0,
+  "detectionRange": 150,
+  "attackRange": 0,
+  "loseRange": 200,
+  "needsLineOfSight": true,
+  "movement": "hop",
+  "reaction": "none",
+  "fleeHealthRatio": 1.0,
+  "hopVelocity": 250,
+  "damageMultipliers": {
+    "projectile": 0,
+    "wave": 0,
+    "explosion": 0,
+    "charge_shot": 0.5,
+    "impulse": 0
+  },
+  "rewards": {
+    "score": 400,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 40
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "fleeMaxDistance": 300,
+  "outremonde": "racines"
+}

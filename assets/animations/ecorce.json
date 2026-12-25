@@ -1,0 +1,22 @@
+{
+  "texture": "sprites/enemies/ecorce.png",
+  "frameWidth": 166,
+  "frameHeight": 106,
+  "pivot": [76, 104],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 8, "loop": true, "events": [{"frame": 1, "name": "footstep"}, {"frame": 5, "name": "footstep"}]},
+    "telegraph_belier": {"row": 2, "count": 6, "durations": [0.13, 0.14, 0.14, 0.14, 0.15, 0.15], "loop": false},
+    "belier": {"row": 3, "count": 6, "fps": 12, "loop": true},
+    "telegraph_claque": {"row": 4, "count": 6, "durations": [0.14, 0.15, 0.15, 0.15, 0.15, 0.16], "loop": false},
+    "claque": {"row": 5, "count": 4, "durations": [0.05, 0.08, 0.08, 0.09], "loop": false, "events": [{"frame": 1, "name": "hit"}]},
+    "telegraph_bourriche": {"row": 6, "count": 5, "durations": [0.15, 0.16, 0.16, 0.16, 0.17], "loop": false},
+    "bourriche": {"row": 7, "count": 4, "durations": [0.05, 0.07, 0.06, 0.07], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_racines": {"row": 8, "count": 6, "durations": [0.15, 0.16, 0.16, 0.16, 0.16, 0.16], "loop": false},
+    "racines": {"row": 9, "count": 4, "durations": [0.06, 0.08, 0.08, 0.08], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "recover": {"row": 10, "count": 6, "durations": [0.2, 0.25, 0.3, 0.3, 0.3, 0.25], "loop": false},
+    "roar": {"row": 11, "count": 8, "durations": [0.16, 0.18, 0.2, 0.2, 0.22, 0.22, 0.22, 0.2], "loop": false},
+    "hurt": {"row": 12, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 13, "count": 8, "durations": [0.1, 0.1, 0.11, 0.11, 0.12, 0.12, 0.12, 0.12], "loop": false}
+  }
+}

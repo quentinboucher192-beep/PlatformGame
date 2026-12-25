@@ -1,0 +1,183 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ecorce",
+  "name": "L'Écorcé",
+  "description": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. De face, on ne frappe que la porte.",
+  "family": "miniboss",
+  "animation": "animations/ecorce.json",
+  "size": [
+    56,
+    60
+  ],
+  "hp": 30,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.2,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 110,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "belier_d_ecorce",
+      "name": "Bélier d'écorce",
+      "type": "charge",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.85,
+      "active": 0.7,
+      "recover": 1.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_belier",
+      "attackAnim": "belier",
+      "minRange": 90,
+      "lungeSpeed": 190,
+      "knockback": 240
+    },
+    {
+      "id": "porte_claquee",
+      "name": "Porte claquée",
+      "type": "slam",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 1.2,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_claque",
+      "attackAnim": "claque",
+      "projectileSpeed": 170,
+      "knockback": 200
+    },
+    {
+      "id": "bourriche_de_drupes",
+      "name": "Bourriche de drupes",
+      "type": "arc",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.8,
+      "active": 0.25,
+      "recover": 0.8,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_bourriche",
+      "attackAnim": "bourriche",
+      "minRange": 0,
+      "projectileSpeed": 150,
+      "gravity": 500,
+      "count": 3,
+      "spread": 40,
+      "lead": 0.5,
+      "origin": [
+        20,
+        -66
+      ],
+      "knockback": 150,
+      "projectile": "drupe",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "racines_debout",
+      "name": "Racines debout",
+      "type": "eruption",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.95,
+      "active": 0.3,
+      "recover": 1.0,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph_racines",
+      "attackAnim": "racines",
+      "minRange": 40,
+      "projectileSpeed": 300,
+      "gravity": 700,
+      "count": 5,
+      "spread": 60,
+      "lead": 0.6,
+      "projectileRadius": 6,
+      "knockback": 180,
+      "projectile": "pousse",
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "crumble_debris",
+      "hitEffect": "slam_dust"
+    }
+  ],
+  "damageMultipliers": {
+    "projectile": 0,
+    "wave": 0,
+    "explosion": 0,
+    "melee": 2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "armorPlates": {
+    "plates": 6,
+    "plateHp": 30,
+    "weakBack": true
+  },
+  "boss": {
+    "title": "L'ÉCORCÉ, PORTE DE BOIS MORT",
+    "barColor": "#ffc24a",
+    "enrageTime": 70,
+    "phases": [
+      {
+        "name": "Porte close",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "belier_d_ecorce",
+          "porte_claquee",
+          "bourriche_de_drupes"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Bois vif",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "belier_d_ecorce",
+          "porte_claquee",
+          "bourriche_de_drupes",
+          "racines_debout"
+        ],
+        "speedMultiplier": 1.15,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.15,
+        "enterText": "L'Écorcé plante ses racines : le sol se soulève !",
+        "lightColor": "#ff7cc0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "racines"
+}

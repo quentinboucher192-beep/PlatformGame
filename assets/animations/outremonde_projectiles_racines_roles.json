@@ -1,0 +1,11 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_racines_roles.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "drupe": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "volute": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "ligule": {"row": 2, "count": 4, "fps": 14, "loop": true}
+  }
+}

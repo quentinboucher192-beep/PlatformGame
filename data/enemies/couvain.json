@@ -1,0 +1,68 @@
+{
+  "format": "cosmic.enemy",
+  "id": "couvain",
+  "name": "Couvain",
+  "description": "Un éventail de bois creusé d'alvéoles : tant qu'il tient au sol, il relâche des Phyllies.",
+  "family": "turret",
+  "animation": "animations/couvain.json",
+  "size": [
+    30,
+    30
+  ],
+  "hp": 12,
+  "contactDamage": 0,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "knockbackResist": 1,
+  "detectionRange": 320,
+  "attackRange": 320,
+  "loseRange": 340,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "envol_de_nymphes",
+      "name": "Envol de nymphes",
+      "type": "summon",
+      "damage": 0,
+      "range": 320,
+      "telegraph": 1.0,
+      "active": 0.4,
+      "recover": 0.7,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "summon",
+      "summonId": "phyllie",
+      "summonCount": 2,
+      "maxSummoned": 3
+    }
+  ],
+  "damageMultipliers": {
+    "wave": 0.5
+  },
+  "rewards": {
+    "score": 300,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.8
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 48
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

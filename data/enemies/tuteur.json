@@ -1,0 +1,47 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tuteur",
+  "name": "Tuteur",
+  "description": "Trois perches liées, une goutte de sève verte dessous. Il ne bouge pas, ne frappe pas : il tient celles qui se battent.",
+  "family": "turret",
+  "animation": "animations/tuteur.json",
+  "size": [
+    20,
+    46
+  ],
+  "hp": 6,
+  "contactDamage": 0,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "knockbackResist": 1,
+  "detectionRange": 16,
+  "attackRange": 0,
+  "loseRange": 32,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "hopVelocity": 0,
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.6
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 56
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/story_stone.wav"
+  },
+  "outremonde": "racines"
+}

@@ -1945,6 +1945,15 @@
     "hurt",
     "idle"
    ],
+   "animations/aubier.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "telegraph",
+    "walk"
+   ],
    "animations/aurorax.json": [
     "attack",
     "death",
@@ -1966,6 +1975,14 @@
     "idle",
     "telegraph",
     "telegraph_claque",
+    "walk"
+   ],
+   "animations/baliveau.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
     "walk"
    ],
    "animations/bechon.json": [
@@ -2112,6 +2129,13 @@
     "special",
     "telegraph"
    ],
+   "animations/couvain.json": [
+    "death",
+    "hurt",
+    "idle",
+    "summon",
+    "telegraph"
+   ],
    "animations/creusard.json": [
     "attack",
     "death",
@@ -2165,6 +2189,13 @@
     "telegraph_breath",
     "telegraph_dive",
     "telegraph_meteor"
+   ],
+   "animations/cupule.json": [
+    "death",
+    "hurt",
+    "idle",
+    "run",
+    "walk"
    ],
    "animations/cymbalune.json": [
     "attack",
@@ -2325,6 +2356,22 @@
     "death",
     "hurt",
     "idle"
+   ],
+   "animations/ecorce.json": [
+    "belier",
+    "bourriche",
+    "claque",
+    "death",
+    "hurt",
+    "idle",
+    "racines",
+    "recover",
+    "roar",
+    "telegraph_belier",
+    "telegraph_bourriche",
+    "telegraph_claque",
+    "telegraph_racines",
+    "walk"
    ],
    "animations/ember_mite.json": [
     "attack",
@@ -2596,6 +2643,14 @@
     "death",
     "hurt",
     "idle"
+   ],
+   "animations/greffon.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
    ],
    "animations/grenaillon.json": [
     "attack",
@@ -3347,6 +3402,11 @@
     "idle",
     "telegraph"
    ],
+   "animations/tuteur.json": [
+    "death",
+    "hurt",
+    "idle"
+   ],
    "animations/vanne.json": [
     "death",
     "hurt",
@@ -3403,6 +3463,15 @@
     "move",
     "telegraph",
     "telegraph_mirage"
+   ],
+   "animations/volubile.json": [
+    "attack",
+    "death",
+    "dizzy",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
    ],
    "animations/weaver.json": [
     "attack",
@@ -3651,6 +3720,7 @@
    "comet",
    "creuset_plein",
    "drone_bolt",
+   "drupe",
    "ecrou",
    "ember",
    "embrun_pale",
@@ -3670,6 +3740,7 @@
    "lait_de_lune",
    "larme_blanche",
    "larme_scorie",
+   "ligule",
    "limaille",
    "magma_glob",
    "meteor",
@@ -3696,6 +3767,7 @@
    "sticky_glob",
    "tortillon",
    "void_star",
+   "volute",
    "wave_orb",
    "web",
    "wisp_orb"

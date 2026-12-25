@@ -1,0 +1,11 @@
+{
+  "texture": "sprites/enemies/tuteur.png",
+  "frameWidth": 70,
+  "frameHeight": 62,
+  "pivot": [35, 60],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 6, "loop": true},
+    "hurt": {"row": 1, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 2, "count": 8, "fps": 10, "loop": false}
+  }
+}

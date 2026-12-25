@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "volubile",
+  "name": "Volubile",
+  "description": "Une liane nouée sur elle-même, deux cornets roses au bout. Rien ne la blesse tant que son tuteur la tient par un fil.",
+  "family": "caster",
+  "animation": "animations/volubile.json",
+  "size": [
+    18,
+    18
+  ],
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.0,
+  "knockbackResist": 0.2,
+  "detectionRange": 180,
+  "attackRange": 150,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "keepDistance",
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "volute",
+      "name": "Volute",
+      "type": "spread",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.75,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectile": "volute",
+      "projectileSpeed": 56,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "origin": [
+        20,
+        -20
+      ],
+      "projectileRadius": 4,
+      "knockback": 140,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "totem": {
+    "id": "tuteur",
+    "offset": [
+      -64,
+      0
+    ],
+    "stun": 3.0,
+    "beamColor": "#7cf0a8"
+  },
+  "outremonde": "racines"
+}

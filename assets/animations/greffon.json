@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/greffon.png",
+  "frameWidth": 58,
+  "frameHeight": 48,
+  "pivot": [24, 46],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 10, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 5, "durations": [0.1, 0.11, 0.11, 0.11, 0.12], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.06, 0.12, 0.12, 0.1], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "hurt": {"row": 4, "count": 3, "durations": [0.12, 0.12, 0.1], "loop": false},
+    "death": {"row": 5, "count": 7, "fps": 9, "loop": false}
+  }
+}

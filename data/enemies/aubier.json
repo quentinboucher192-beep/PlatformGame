@@ -1,0 +1,73 @@
+{
+  "format": "cosmic.enemy",
+  "id": "aubier",
+  "name": "Aubier",
+  "description": "Trois bardeaux d'écorce devant, le bois tendre derrière. Il te fait toujours face, sauf quand il frappe.",
+  "family": "heavy",
+  "animation": "animations/aubier.json",
+  "size": [
+    20,
+    30
+  ],
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 26,
+  "chaseSpeedMultiplier": 1.3,
+  "knockbackResist": 0.9,
+  "detectionRange": 140,
+  "attackRange": 40,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_bardeau",
+      "name": "Coup de bardeau",
+      "type": "melee",
+      "damage": 1,
+      "range": 40,
+      "telegraph": 0.8,
+      "active": 0.25,
+      "recover": 1.1,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 200
+    }
+  ],
+  "damageMultipliers": {
+    "projectile": 0,
+    "wave": 0,
+    "explosion": 0
+  },
+  "rewards": {
+    "score": 340,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.6
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/thorn_wall.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "armorPlates": {
+    "plates": 3,
+    "plateHp": 3,
+    "weakBack": true
+  },
+  "outremonde": "racines"
+}

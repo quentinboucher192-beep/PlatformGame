@@ -1,0 +1,69 @@
+{
+  "format": "cosmic.enemy",
+  "id": "greffon",
+  "name": "Greffon",
+  "description": "Une branche greffée sur une autre. Ils vont par deux, liés par un fil de sève : celui qui reste relève celui qui tombe.",
+  "family": "ground",
+  "animation": "animations/greffon.json",
+  "size": [
+    14,
+    26
+  ],
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 30,
+  "knockbackResist": 0.1,
+  "detectionRange": 150,
+  "attackRange": 60,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bond_greffe",
+      "name": "Bond greffé",
+      "type": "lunge",
+      "damage": 1,
+      "range": 60,
+      "telegraph": 0.55,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 170,
+      "knockback": 160
+    }
+  ],
+  "rewards": {
+    "score": 140,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.1
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "link": {
+    "reviveSeconds": 5,
+    "beamDamage": 0,
+    "beamColor": "#ffc24a",
+    "range": 240
+  },
+  "outremonde": "racines"
+}
