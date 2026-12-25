@@ -106,6 +106,17 @@ LIVRES = {
         ],
         "cles": [("r0_15", 43, "clebronze"), ("r-1_15", 13, "clebronze"), ("r2_15", 37, "clebronze"), ("r-4_15", 60, "cleargent")],
     },
+    4: {  # 2.204.0 : 339 salles
+        "coffres": [
+            ("r-2_17", 58, "bois", [["eclat", 20], ["cleargent", 1]]),
+            ("r3_18", 58, "bois", [["fiole", 1], ["eclat", 10]]),
+            ("r5_17", 46, "bois", [["bombe", 2], ["piece", 1]]),
+            ("r-5_18", 60, "fer", [["gfiole", 1], ["eclat", 30], ["balise", 1], ["clecristal", 1]]),
+            ("r-7_17", 52, "fer", [["fgivre", 2], ["eclat", 25], ["carte", 1], ["gemme", 1]]),
+            ("r-7_18", 54, "cristal", [["plume", 1], ["poche", 1], ["statuette", 1]]),
+        ],
+        "cles": [("r-1_17", 27, "clebronze"), ("r3_17", 35, "clebronze"), ("r-3_17", 16, "clebronze"), ("r4_17", 60, "cleargent")],
+    },
 }
 ETAL, PANNEAU = 87, 97  # the shop and its sign, columns of the Seuil
 

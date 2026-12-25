@@ -126,7 +126,9 @@ python3 tools/levelgen/outremonde.py
   une salle ordinaire reçoit une cheminée le long d'un mur quand il a la place (10 tuiles de large, du sol au plafond), qu'on
   remonte en sautant d'une paroi à l'autre jusqu'à un recoin derrière un faux mur, tout en haut (`recoin_haut` : des éclats,
   parfois un cœur). Les salles ordinaires livrées avant en reçoivent un aussi, posé après tout le reste là où la bande du mur
-  ne contient que du décor : rien de livré ne bouge ni ne change de nom. Leur liste (`RECOINS_ANCIENS`) s'écrit à cette
+  ne contient que du décor : rien de livré ne bouge ni ne change de nom. Leurs éclats ne sont jamais dus au sol de la salle
+  quand elle est redessinée (`du_recoin`) : le recoin, posé après, les remet à leur place (jusqu'à la 2.203, le générateur
+  ne pouvait plus se relancer sur son propre monde). Leur liste (`RECOINS_ANCIENS`) s'écrit à cette
   livraison comme `LIVRES` (le générateur l'affiche ; `--freeze` est refusé tant qu'elle manque), et les passages des
   livraisons suivantes ne percent jamais la bande d'un recoin livré (`passe`). Chaque recoin est prouvé par le solveur depuis
   le pied de la cheminée (`outremonde_preuve.py tout` prend les salles ordinaires qui déclarent une preuve).

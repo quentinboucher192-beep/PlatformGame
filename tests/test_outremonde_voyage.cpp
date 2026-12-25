@@ -945,7 +945,7 @@ TEST_CASE("voyage 9 : le monde livré") {
         CHECK(salles.insert(r.salle).second);
         CHECK(room.region == r.region);
     }
-    CHECK(p.reseau().size() == 62);  // 2.202.0: 310 rooms, 9 balises more
+    CHECK(p.reseau().size() == 68);  // 2.204.0: 339 rooms, 6 balises more
     // Her guardian beaten: the whole network of today, and the Seuil.
     p.lireGardiens({"gardien_1888_4448"});
     CHECK(p.voyageGagne() && p.regionOuverte("racines") && p.regionOuverte("seuil"));
@@ -963,7 +963,7 @@ TEST_CASE("grande carte 4 : toute cible s'atteint aux flèches") {
     const std::vector<Vec2> trois{{0, 0}, {300, 0}, {40, 200}};
     CHECK(cibleSuivante(trois, 0, Direction::Droite) == 1);
     CHECK(cibleSuivante(trois, 0, Direction::Bas) == 2);
-    // The world delivered: its balises and the Seuil, then its 310 rooms.
+    // The world delivered: its balises and the Seuil, then its 339 rooms.
     const std::optional<LevelData> level = outremonde::loadLevel();
     CHECK(level.has_value());
     if (level) {
@@ -976,7 +976,7 @@ TEST_CASE("grande carte 4 : toute cible s'atteint aux flèches") {
             salles.push_back(r.rect.center());
             if (r.kind == "seuil") balises.push_back(r.rect.center());
         }
-        CHECK(balises.size() == 63 && salles.size() == 310);
+        CHECK(balises.size() == 69 && salles.size() == 339);
         CHECK(toutAtteint(balises));
         CHECK(toutAtteint(salles));
     }
@@ -1515,7 +1515,7 @@ TEST_CASE("grande carte 3 : placement") {
                 CHECK(montres.count("Large map") == 1 && montres.count("Travel") >= 1 && montres.count("Close") == 1);
             }
         }
-    // The world as delivered at 960 x 540, its 310 rooms entered: each one is aimed at by a click, the recoins too.
+    // The world as delivered at 960 x 540, its 339 rooms entered: each one is aimed at by a click, the recoins too.
     {
         const std::optional<LevelData> level = outremonde::loadLevel();
         CHECK(level.has_value());
@@ -1542,7 +1542,7 @@ TEST_CASE("grande carte 3 : placement") {
         verifierCarte(jeu, "monde livré");
         std::set<int> faites;
         const int n = static_cast<int>(lay.rooms.size());
-        CHECK(n == 310);
+        CHECK(n == 339);
         // The view follows the aim: from room to room, each one comes into the frame; Tab changes the region.
         for (int tour = 0; tour < 4 * n && static_cast<int>(faites.size()) < n; ++tour) {
             int choisie = -1;

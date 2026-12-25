@@ -44,11 +44,6 @@ def bac():
         s = f.read()
     i = s.index("GRID = [")
     assert s.count(AJOUT[0], i, s.index("DELIVERED = [")) == 1, "la grille du monde a changé : revoir AJOUT"
-    # 2.202 : les recoins des salles livrées sont écrits une fois pour toutes ; les salles d'essai en bouchent quelques-uns,
-    # que la copie saute (le monde livré, lui, refuse toujours un recoin bouché).
-    garde = "        if not bande_libre(rooms[r], c):\n            sys.exit("
-    assert s.count(garde) == 1, "la garde des recoins livrés a changé : revoir bac()"
-    s = s.replace(garde, "        if not bande_libre(rooms[r], c):\n            continue\n            sys.exit(")
     with open(p, "w", encoding="utf-8") as f:
         f.write(s[:i] + s[i:].replace(AJOUT[0], AJOUT[1], 1))
     return d

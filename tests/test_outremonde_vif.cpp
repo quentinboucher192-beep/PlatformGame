@@ -346,7 +346,7 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
     // The figures of each world released, by its number of rooms: a release adds its line (the test prints them). A world
     // of another size (a trial, a release being made) is held to what holds in every world.
     struct Compte { int battues, points, vifs; };
-    const std::map<int, Compte> livres{{65, {54, 22970, 39}}, {242, {236, 70795, 119}}, {276, {262, 84405, 142}}, {310, {284, 92555, 155}}};  // 2.202.0 : 310 salles
+    const std::map<int, Compte> livres{{65, {54, 22970, 39}}, {242, {236, 70795, 119}}, {276, {262, 84405, 142}}, {310, {284, 92555, 155}}, {339, {308, 100235, 168}}};  // 2.204.0 : 339 salles
     int creatures = 0;
     for (const LevelObject& o : world().objects)
         if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;

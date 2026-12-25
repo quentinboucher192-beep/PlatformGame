@@ -80,6 +80,8 @@ GRID = [
     "..RddRRR.RRccRR.RRReeR.",
     "..RRRRRRRRRRRRRRRRRRR..",
     "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -138,6 +140,26 @@ DELIVERED = [[
     "..RddRRR.RRccRR.RRReeR.",
     "..RRRRRRRRRRRRRRRRRRR..",
     "...RRRRR.RRRRRRR.RRR...",
+], [  # 2.204.0 : 339 salles
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
@@ -1034,6 +1056,17 @@ def home(i):
     return room_of.get(((x + ox) // (CW * T), (y + oy) // (CH * T)))
 
 
+def du_recoin(i, R, rid):
+    """A shard of the recoin of a room released before RECOIN_DEPUIS (RECOINS_ANCIENS, drawn after every room): the recoin lays
+    it again. Owed to the floor, it stood in the recoin's own band: the 2.202 and 2.203 could not run again on their own world."""
+    cote = dict(RECOINS_ANCIENS or ()).get(rid) if age[rid] < RECOIN_DEPUIS else None
+    if cote is None:
+        return False
+    x, y = map(int, i.split("_")[1:])
+    a, b, c, e = (v * T for v in bande(R, cote))
+    return a <= x + ox < c and b <= y + oy < e
+
+
 meta_rooms = []
 hearts = 0
 corniches = 0
@@ -1103,7 +1136,8 @@ def batir(rid):
         ouvrir_tard(R, first)
     if R.own != (len(R.doors), len(R.holes)) and not R.fiche:
         # Those of the forms' cages are laid after (outremonde_formes.lay): not lost, not owed.
-        owed = sum(t == "shard" and i not in FORM_SHARDS and home(i) == rid for i, t in frozen.items()) - sum(o["type"] == "shard" for o in d["objects"][first:])
+        owed = sum(t == "shard" and i not in FORM_SHARDS and home(i) == rid and not du_recoin(i, R, rid) for i, t in frozen.items()) - sum(
+            o["type"] == "shard" for o in d["objects"][first:])
         rects = [[v / T for v in o["rect"]] for o in d["objects"][first:] if o["type"] not in ("decor", "light", "emitter")]
         clear = [x for x in range(R.X0 + 2, R.x1 - 3, 2) if all(
             x + 2 <= rx or rx + rw <= x or ry + rh <= R.F - 2 or R.F <= ry for rx, ry, rw, rh in rects) and not hits(R, x, x + 2)]
