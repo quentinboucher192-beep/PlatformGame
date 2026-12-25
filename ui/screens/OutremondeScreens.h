@@ -31,6 +31,7 @@ struct OutremondeSacVue {
     int col = 0;      // the column the keys are on, in the row that has the focus
     int choisi = 0;   // the slot described under the grid
     int tenu = -1;    // the slot picked up, waiting for where it goes (-1: none)
+    int barre = 0;    // the slot of the bar of objects the keys are on (its row over the grid)
     int avis = -1;    // Partie::avisCompte() when the tab was first drawn: only a newer notice is shown
     bool armure = false;  // the row « Armure » was chosen: the pause opens its panel (makeOutremondeArmure)
 };

@@ -250,7 +250,7 @@ TEST_CASE("vif écrans 27: the bar — off its block, off the other blocks and o
     Visite v;
     CHECK(v.game && v.game->world() && v.game->outremondePartie());
     v.p().etat.bourse = outremonde::kBourseMax;
-    v.p().etat.rapide = "fiole";
+    v.p().etat.barre[0] = "fiole";
     Vif plein = avec(3, 888);
     plein.points += 300;
     int reduites = 0, entieres = 0;

@@ -30,7 +30,9 @@ std::string Chute::id() const { return std::format("sac_{}_{}", static_cast<int>
 
 Json Etat::toJson() const {
     Json j{{"version", 1}, {"vies", vies}, {"bourse", bourse}, {"ramasses", ramasses}, {"coeurs", coeurs},
-           {"sante", sante}, {"rapide", rapide}, {"cases", capacite}, {"sac", sac.toJson()}};
+           {"sante", sante}, {"rapide", rapide()}, {"cases", capacite}, {"sac", sac.toJson()}};  // « rapide »: read by 2.205 and before
+    j["barre"] = barre;  // even empty: a save without it is one of before the bar (Etat::remplir)
+    if (choisie != 0) j["choisie"] = choisie;
     if (sac.taille() > capacite) j["tenues"] = sac.taille();  // slots lent, or still holding something once taken back
     Json drops = Json::array();
     for (const Chute& c : chutes) {
@@ -68,8 +70,20 @@ Etat Etat::fromJson(const Json& j, int shards) {
     e.ramasses = whole("ramasses", e.bourse, 0, int64_t{1} << 40);
     e.coeurs = static_cast<int>(whole("coeurs", 0, 0, kCoeursPlafond - kCoeursDepart));
     e.sante = static_cast<int>(whole("sante", 0, 0, kCoeursPlafond));
-    if (const Json r = jfield(j, "rapide"); r.is_string())
-        if (const Objet* o = cat.objet(r.get<std::string>()); o && !o->usage.empty()) e.rapide = o->id;
+    // The bar; a save of 2.205 or before has only its quick object, which becomes the first slot. Usable objects only,
+    // each in one slot at most.
+    auto utilisable = [&](const Json& v) -> std::string {
+        const Objet* o = v.is_string() ? cat.objet(v.get<std::string>()) : nullptr;
+        return o && !o->usage.empty() ? o->id : std::string();
+    };
+    if (const Json b = jfield(j, "barre"); b.is_array()) {
+        for (size_t i = 0; i < b.size() && i < e.barre.size(); ++i)
+            if (std::string id = utilisable(b[i]); !id.empty() && std::find(e.barre.begin(), e.barre.end(), id) == e.barre.end()) e.barre[i] = std::move(id);
+        e.choisie = static_cast<int>(whole("choisie", 0, 0, kBarre - 1));
+    } else {
+        e.barre[0] = utilisable(jfield(j, "rapide"));
+        e.remplir = true;
+    }
     e.capacite = static_cast<int>(whole("cases", kSacCases, kSacCases, kSacMax));
     e.sac = Conteneur::fromJson(cat, jfield(j, "sac"), static_cast<int>(whole("tenues", e.capacite, e.capacite, kSacMax)));
     e.sac.ouvertes = e.capacite;  // until a bonus is lent again (Partie::bonusCases)
@@ -470,6 +484,50 @@ bool Partie::aMontrer(const std::string& region) const {
     return std::count_if(salles_.rooms.begin(), salles_.rooms.end(), [&](const Room& r) { return r.region == region && r.kind != "cachee"; }) > 1;
 }
 
+void Partie::epingler(int slot, int sacSlot) {
+    if (slot < 0 || slot >= kBarre) return;
+    const Pile* p = sacSlot < etat.sac.taille() ? &etat.sac.cases[static_cast<size_t>(sacSlot)] : nullptr;
+    const Objet* o = p && !p->vide() ? cat_.objet(p->id) : nullptr;
+    const std::string id = o && !o->usage.empty() ? o->id : std::string();
+    if (sacSlot != 255 && id.empty()) return;  // nothing there to use
+    if (id == etat.barre[static_cast<size_t>(slot)]) return;
+    for (std::string& b : etat.barre)
+        if (!id.empty() && b == id) b.clear();  // in one slot only: it moves
+    etat.barre[static_cast<size_t>(slot)] = id;
+    modifie_ = true;
+}
+
+void Partie::utiliserBarre(GameWorld& w, int slot) {
+    const std::string& id = etat.barre[static_cast<size_t>(slot)];
+    if (id.empty()) return;
+    const std::vector<Pile>& cases = etat.sac.cases;
+    const auto it = std::find_if(cases.begin(), cases.end(), [&](const Pile& c) { return !c.vide() && c.id == id; });
+    if (it != cases.end()) utiliser(w, kSac, static_cast<int>(it - cases.begin()));
+    else dire(w, "Tu n'en as plus.");
+}
+
+void Partie::ordreBarre(GameWorld& w, Commande k) {
+    if (k.b >= kBarre) return;
+    switch (static_cast<BarreOp>(k.a)) {
+        case BarreOp::Utiliser: {
+            const Player& p = w.player();
+            if (etat.choisie != k.b) {
+                etat.choisie = k.b;  // the slot last used is the one Haut + Interagir uses
+                modifie_ = true;
+            }
+            if (!k.immobile && p.alive() && suite_ == Suite::Aucune && !p.formes().wheel) utiliserBarre(w, k.b);
+            return;
+        }
+        case BarreOp::Choisir:
+            if (etat.choisie != k.b) {
+                etat.choisie = k.b;
+                modifie_ = true;
+            }
+            return;
+        case BarreOp::Epingler: epingler(k.b, k.c); return;
+    }
+}
+
 bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
     Conteneur* c = conteneur(lequel);
     if (lequel != kSac || !c || slot < 0 || slot >= c->taille()) return false;  // only what she carries
@@ -707,17 +765,8 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
             }
             return;
         case Ordre::Acheter: acheter(w, k.a, k.b); return;
-        case Ordre::Rapide: {
-            const Pile* p = k.a < etat.sac.taille() ? &etat.sac.cases[k.a] : nullptr;
-            const Objet* o = p && !p->vide() ? cat_.objet(p->id) : nullptr;
-            const std::string id = o && !o->usage.empty() ? o->id : std::string();
-            if (k.a != 255 && id.empty()) return;  // nothing there to use
-            if (id != etat.rapide) {
-                etat.rapide = id;
-                modifie_ = true;
-            }
-            return;
-        }
+        case Ordre::Rapide: epingler(etat.choisie, k.a); return;  // before 2.206: the quick object, the slot chosen now
+        case Ordre::Barre: ordreBarre(w, k); return;
         case Ordre::Pouvoir: porter(w, k.a, k.b != 0); return;
         case Ordre::VifForger:
         case Ordre::VifVerser:
@@ -817,13 +866,9 @@ void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     // The quick object: Haut + Interagir, when nothing stands there to interact with.
     haut_ = f.moveY <= -64 || held(f, Action::MoveUp);
     if (!(f.command & InputFrame::kCommandStill) && pressed(f, Action::Interact) && (f.moveY <= -64 || held(f, Action::MoveUp)) && p.alive() &&
-        !w.nearestInteractable() && !etat.rapide.empty() && suite_ == Suite::Aucune && !p.formes().wheel &&
-        !(f.released & (1u << InputFrame::kFormBit))) {  // nor in the step that closes the wheel: its direction was the wheel's
-        const std::vector<Pile>& cases = etat.sac.cases;
-        const auto it = std::find_if(cases.begin(), cases.end(), [&](const Pile& c) { return !c.vide() && c.id == etat.rapide; });
-        if (it != cases.end()) utiliser(w, kSac, static_cast<int>(it - cases.begin()));
-        else dire(w, "Tu n'en as plus.");
-    }
+        !w.nearestInteractable() && !etat.rapide().empty() && suite_ == Suite::Aucune && !p.formes().wheel &&
+        !(f.released & (1u << InputFrame::kFormBit)))  // nor in the step that closes the wheel: its direction was the wheel's
+        utiliserBarre(w, etat.choisie);
     apresPasVif(w);  // last: the gust moves the creatures once their step is over
     // What the world itself did to her powers during this step, set against what she carried as the last one ended.
     std::vector<std::string> ici;

@@ -39,6 +39,7 @@ inline constexpr int kCoeursPlafond = 50;    // never more, whatever the world h
 inline constexpr int kEclatsParVie = 100;
 inline constexpr int kFragmentsParCoeur = 4;
 inline constexpr int kBourseMax = 999999;
+inline constexpr int kBarre = 5;  // slots of the bar of objects
 
 /// The bag left on the ground where Nova lost her last life, waiting to be taken back.
 struct Chute {
@@ -53,7 +54,12 @@ struct Etat {
     int64_t ramasses = 0;  // shards ever picked up: a life every kEclatsParVie, whatever was spent
     int coeurs = 0;        // hearts made of four fragments (the crystal hearts taken are in Save::taken)
     int sante = 0;         // the hearts she had when last seen (0: all of them): leaving or « Recommencer » heals nothing
-    std::string rapide;    // the quick object (Haut + Interagir)
+    /// The bar of objects (docs/OUTREMONDE.md « La barre d'objets »): an object pinned per slot (empty: none), kept while
+    /// none are left; keys 1 to 5 use a slot, Haut + Interagir the chosen one. Slot 0 is the quick object of before 2.206.
+    std::array<std::string, kBarre> barre{};
+    int choisie = 0;  // the slot Haut + Interagir uses
+    const std::string& rapide() const { return barre[static_cast<size_t>(choisie)]; }
+    bool remplir = false;  // a save of before the bar: the scene pins the bag's usable objects once (never saved)
     Conteneur sac{kSacCases};
     int capacite = kSacCases;  // the bag's own slots: 24 and 6 a pocket, 48 at most (a passing bonus is Partie's)
     std::vector<Chute> chutes;
@@ -249,6 +255,9 @@ public:
 
 private:
     bool utiliser(GameWorld& w, uint8_t conteneur, int slot);
+    void epingler(int slot, int sacSlot);          // the bag slot's object pinned in the bar's slot (255: emptied)
+    void utiliserBarre(GameWorld& w, int slot);   // the object pinned there, from the bag (none left: said)
+    void ordreBarre(GameWorld& w, Commande k);
     bool acheter(GameWorld& w, int boutique, int article);
     /// A region's map shows something: the region holds more than one room that is not hidden.
     bool aMontrer(const std::string& region) const;

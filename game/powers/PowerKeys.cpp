@@ -134,6 +134,8 @@ uint32_t powerKeyScope(const LevelData& level) {
 
 std::string baseCommandOfKey(const InputBindings& base, SDL_Scancode key, uint32_t scope) {
     if (key == SDL_SCANCODE_UNKNOWN) return {};
+    // L'Outremonde: 1 to 5 are the bar of objects' (GameScene::outremondeBarre), never a power's.
+    if ((scope & kScopeOutremonde) && key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_5) return "Barre d'objets";
     for (int a = 0; a < kFirstMenuAction; ++a)
         if (isBaseCommand(a, scope))
             for (auto k : base.keys[a])

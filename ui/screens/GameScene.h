@@ -1,5 +1,6 @@
 #pragma once
 
+#include <deque>
 #include <future>
 #include <map>
 #include <memory>
@@ -335,6 +336,14 @@ private:
     void outremondeSave();
     // 2.192, étape 2 (game/outremonde/Partie.h): the rules of the visit, the shop to open, the visit starting again.
     std::shared_ptr<outremonde::Partie> omPartie_;
+    // The bar of objects (docs/OUTREMONDE.md « La barre d'objets »): its orders, one per step (fixedUpdate puts them on the
+    // recorded frame); keys 1 to 5 held at the last frame (a press is a new one, never the system's repeat); the usable
+    // objects of the bag at the last frame (a new one goes in a free slot by an order too).
+    std::deque<uint32_t> omOrdres_;
+    uint8_t omTouches_ = 0;
+    std::vector<std::string> omVus_;
+    bool omVusPret_ = false;
+    void outremondeBarre(InputManager& in);
     int omShop_ = -1;
     std::string omChest_;  // the chest of the world just opened: its opening is shown (ui/screens/OutremondeCoffre.h), "" none
     bool omNiche_ = false;  // étape 5: the niche's screen asked by the world (ui/screens/OutremondeNiche.h)

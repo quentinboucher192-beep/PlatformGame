@@ -482,10 +482,12 @@ Rect Hud::area(UIContext& ui, const GameWorld& w, HudElement e, const Place& p) 
             int n = powerBoxes(w);
             const int relics = w.stats().totalRelics;
             const float relicW = relics > 0 && relics <= 3 ? static_cast<float>(relics) * S(46) : 0.0f;  // 2.174: their row under the powers
-            if (n <= 0) return relicW > 0.0f ? Rect{o.x - S(6), o.y - S(6), relicW + S(6), S(46)} : Rect{};
+            const Vec2 barre = w.outremonde ? outremonde::barreTaille(ui, k) : Vec2{};  // the bar of objects, under them
+            const float under = (relicW > 0.0f ? S(46) : 0.0f) + (barre.y > 0.0f ? barre.y + S(6) : 0.0f);
+            if (n <= 0) return relicW > 0.0f || barre.y > 0.0f ? Rect{o.x - S(6), o.y - S(6), std::max(relicW, barre.x) + S(6), under} : Rect{};
             float textW = slotCounter(w.player()) ? S(10) + ui.text().measure("8 / 8", FontFace::Bold, S(18)).x : 0.0f;
-            return {o.x - S(6), o.y - S(6), std::max(static_cast<float>(n) * S(72) - S(18) + textW + S(12), relicW + S(6)),
-                    S(54) + S(36) + S(10) + (relicW > 0.0f ? S(46) : 0.0f)};
+            return {o.x - S(6), o.y - S(6), std::max({static_cast<float>(n) * S(72) - S(18) + textW + S(12), relicW + S(6), barre.x + S(6)}),
+                    S(54) + S(36) + S(10) + under};
         }
         case HudElement::Collectibles:
             if (w.outremonde) return outremonde::hudZone(ui, w, o, k, vifEvite_);  // 2.192: lives, shards toward a life, purse
@@ -627,9 +629,12 @@ void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     // 2.174: the level's relics under the powers, a slot each (as star coins): taken in this run, found before
     // (see-through), not yet (dark). Under the keys' row (Hud::area keeps their room).
     const RunStats& s = w.stats();
-    if (s.totalRelics <= 0 || s.totalRelics > 3) return;
     auto S = [&](float v) { return ui.s(v) * k; };
+    const bool relics = s.totalRelics > 0 && s.totalRelics <= 3;
     const float y = o.y + (powerBoxes(w) > 0 ? S(100) : 0.0f);
+    // L'Outremonde: the bar of objects, under the powers (Hud::area keeps its room).
+    if (w.outremonde) outremonde::barreDessiner(ui, w, {o.x, y + (relics ? S(46) : 0.0f)}, k, ui.time());
+    if (!relics) return;
     float x = o.x;
     for (const std::string& id : w.relicOrder()) {
         const bool taken = s.relicIds.count(id) > 0;

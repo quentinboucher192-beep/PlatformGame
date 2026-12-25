@@ -13537,6 +13537,13 @@
    ]
   },
   {
+   "fr": "Barre d'objets",
+   "where": [
+    "game/powers/PowerKeys.cpp",
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Barre de menus : F10 ou Alt (flèches, Entrée, Échap) · Ctrl+Maj+P : palette de commandes · Ctrl+N : nouveau niveau (Entrée le crée) · Ctrl+Maj+S : tout enregistrer",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -17717,6 +17724,12 @@
    "fr": "Case {0}",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Case {0} de la barre : touche {1} pour l'utiliser en jeu.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -22406,7 +22419,7 @@
    ]
   },
   {
-   "fr": "Choisis un objet pour le déplacer, l'utiliser ou en faire ton objet rapide.",
+   "fr": "Choisis un objet pour le déplacer, l'utiliser ou l'épingler à la barre.",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
    ]
@@ -81842,8 +81855,7 @@
   {
    "fr": "Objet rapide",
    "where": [
-    "game/tutorial/Tutorial.cpp",
-    "ui/screens/OutremondeScreens.cpp"
+    "game/tutorial/Tutorial.cpp"
    ]
   },
   {
@@ -92475,7 +92487,7 @@
    ]
   },
   {
-   "fr": "pour l'utiliser en jeu",
+   "fr": "pour l'utiliser en jeu, une fois sa case choisie (Bas + Interagir)",
    "where": [
     "ui/screens/OutremondeScreens.cpp"
    ]
@@ -93141,6 +93153,12 @@
    "fr": "prends la forme ",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Prends un objet du sac, puis choisis cette case : il s'y épingle.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -101769,6 +101787,12 @@
    ]
   },
   {
+   "fr": "Retirer de la barre",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Retirer de la palette",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -101822,12 +101846,6 @@
    "fr": "Retirer l'ami",
    "where": [
     "ui/screens/SocialScene.cpp"
-   ]
-  },
-  {
-   "fr": "Retirer l'objet rapide",
-   "where": [
-    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {
@@ -127107,6 +127125,12 @@
    ]
   },
   {
+   "fr": "Valide : l'objet tenu s'épingle dans cette case de la barre.",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
+   ]
+  },
+  {
    "fr": "Valider",
    "where": [
     "engine/input/InputTypes.cpp",
@@ -143879,6 +143903,12 @@
    "fr": "Épingler ses anneaux : un joueur sur chaque crochet, tenus ensemble ({0} s chacun, ils se libèrent au bout de {1} s)",
    "where": [
     "game/raid/VoidwormRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Épingler à la barre",
+   "where": [
+    "ui/screens/OutremondeScreens.cpp"
    ]
   },
   {

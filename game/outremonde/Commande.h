@@ -27,6 +27,7 @@ enum class Ordre : uint8_t {
     Acheter = 4,   // a: shop (its place in the catalogue's list), b: ware (its place in the shop's list)
     Rapide = 5,    // a: bag slot whose object becomes the quick object (255: none)
     Jeter = 6,     // a: container, b: its slot (the whole pile, left on the ground where Nova stands)
+    Barre = 7,     // the bar of objects — a: BarreOp, b: its slot, c: bag slot pinned there (255: none)
     // 16..31: la base (étape 4) · 32..47: les compagnons (étape 5)
     Base = 16,
     /// docs/OUTREMONDE_VOYAGE.md: b << 8 | c, the rank of a balise in the world as built (Partie::reseau), 0xFFFF the Seuil.
@@ -40,6 +41,9 @@ enum class Ordre : uint8_t {
     VifReparer = 51,  // every plate whole again
     VifPorter = 52,   // a: Armure
 };
+
+/// What an order on the bar of objects does (Ordre::Barre, its byte a).
+enum class BarreOp : uint8_t { Utiliser = 0, Choisir = 1, Epingler = 2 };
 
 /// The containers an order names: the bag, then the chest open in front of Nova (étape 4: a chest of the base, the
 /// linked chest).
@@ -68,6 +72,9 @@ struct Commande {
         return {Ordre::Acheter, static_cast<uint8_t>(boutique), static_cast<uint8_t>(article), 0, false};
     }
     static constexpr Commande rapide(int slot) { return {Ordre::Rapide, static_cast<uint8_t>(slot), 0, 0, false}; }
+    static constexpr Commande barre(BarreOp op, int slot, int sacSlot = 255) {
+        return {Ordre::Barre, static_cast<uint8_t>(op), static_cast<uint8_t>(slot), static_cast<uint8_t>(sacSlot), false};
+    }
     static constexpr Commande jeter(uint8_t conteneur, int slot) { return {Ordre::Jeter, conteneur, static_cast<uint8_t>(slot), 0, false}; }
     static constexpr Commande pouvoir(int rang, bool porter) {
         return {Ordre::Pouvoir, static_cast<uint8_t>(rang), static_cast<uint8_t>(porter ? 1 : 0), 0, false};

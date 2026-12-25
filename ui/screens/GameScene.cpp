@@ -1545,6 +1545,23 @@ void GameScene::fixedUpdate(float dt) {
         // 2.117: after the hand-off, that run's direction kept while the player holds nothing.
         if (launch_) frame = launch_->frame(frame);
     }
+    if (opt_.outremonde && omPartie_ && !launched && frame.command == 0) {
+        // The bar of objects: Bas + Interagir with nothing to interact with, the next slot that holds an object; else an
+        // order of its keys, its wheel or a new object (outremondeBarre). On the recorded frame: the replay plays it again.
+        const auto& barre = omPartie_->etat.barre;
+        const bool bas = frame.moveY >= 64 || ((frame.held >> static_cast<int>(Action::MoveDown)) & 1u);
+        if (((frame.pressed >> static_cast<int>(Action::Interact)) & 1u) && bas && world_->player().alive() && !world_->nearestInteractable()) {
+            for (int d = 1; d < outremonde::kBarre; ++d) {
+                const int i = (omPartie_->etat.choisie + d) % outremonde::kBarre;
+                if (barre[static_cast<size_t>(i)].empty()) continue;
+                frame.command = outremonde::Commande::barre(outremonde::BarreOp::Choisir, i).pack();
+                break;
+            }
+        } else if (!omOrdres_.empty()) {
+            frame.command = omOrdres_.front();
+            omOrdres_.pop_front();
+        }
+    }
     if (!ended_) recorder_.recordInput(frame);
     if (!ended_ && spectateToken_) g_.spectate.input(spectateToken_, frame);  // the same step, for the friends watching
     worldStill_ = false;
@@ -2102,6 +2119,7 @@ void GameScene::update(float dt) {
         }
     }
     InputManager& in = g_.app.input();
+    if (opt_.outremonde && omPartie_ && !ended_) outremondeBarre(in);
     // « Mode concentré »: the reduced HUD chosen in the HUD editor (display only).
     if (in.menuPressed(Action::FocusToggle) && !ended_) {
         g_.settings.gameplay.focusMode = !g_.settings.gameplay.focusMode;
@@ -2955,6 +2973,8 @@ void GameScene::outremondePrepare() {
     // Étape 2: lives, purse, bag (a save of before: the shards taken are the purse).
     omPartie_ = std::make_shared<outremonde::Partie>();
     omPartie_->etat = outremonde::Etat::fromJson(omSave_.objets, st.shards);
+    omOrdres_.clear();  // the bar's orders were the world before
+    omVusPret_ = false;
     omPartie_->vif = omSave_.vif;
     omPartie_->lireReseau(opt_.level ? *opt_.level : level_, omLayout_, omSave_, opt_.outremondeEssai != nullptr);  // the balises of the world as built, those touched
     omPartie_->base = outremonde::Base::creer(*omPartie_, jfield(omSave_.extra, "base"), level_, opt_.level ? &*opt_.level : nullptr);  // étape 4: the plot and its furniture
@@ -3172,6 +3192,55 @@ void GameScene::outremondeFollow(bool top) {
         ended_ = true;
         restart();
     }
+}
+
+void GameScene::outremondeBarre(InputManager& in) {
+    using outremonde::BarreOp;
+    using outremonde::Commande;
+    using outremonde::kBarre;
+    outremonde::Etat& e = omPartie_->etat;
+    // Keys 1 to 5 (theirs in the Outremonde: never a power's, PowerKeys): the slot's object, used.
+    constexpr SDL_Scancode kTouches[kBarre] = {SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_5};
+    uint8_t bas = 0;
+    for (int i = 0; i < kBarre; ++i) {
+        if (in.keyPressed(kTouches[i]) && !(omTouches_ & 1u << i)) omOrdres_.push_back(Commande::barre(BarreOp::Utiliser, i).pack());
+        if (in.keyDown(kTouches[i])) bas = static_cast<uint8_t>(bas | 1u << i);  // held: the system's repeat uses nothing more
+    }
+    omTouches_ = bas;
+    // The wheel: the next or the previous slot that holds an object.
+    if (const float wh = in.wheel(); wh != 0.0f) {
+        const int d = wh < 0.0f ? 1 : kBarre - 1;
+        for (int k = 1, i = (e.choisie + d) % kBarre; k < kBarre; ++k, i = (i + d) % kBarre)
+            if (!e.barre[static_cast<size_t>(i)].empty()) {
+                omOrdres_.push_back(Commande::barre(BarreOp::Choisir, i).pack());
+                break;
+            }
+    }
+    // A usable object new in the bag (not there at the last frame), on no slot: pinned in the first free one. A save of
+    // before the bar (Etat::remplir): every usable object of the bag is new once.
+    std::vector<std::string> ici;
+    std::vector<int> ou;
+    for (int c = 0; c < e.sac.taille(); ++c) {
+        const outremonde::Pile& pile = e.sac.cases[static_cast<size_t>(c)];
+        const outremonde::Objet* o = pile.vide() ? nullptr : omPartie_->catalogue().objet(pile.id);
+        if (o && !o->usage.empty() && std::find(ici.begin(), ici.end(), o->id) == ici.end()) {
+            ici.push_back(o->id);
+            ou.push_back(c);
+        }
+    }
+    if (!omVusPret_ && !e.remplir) omVus_ = ici;
+    omVusPret_ = true;
+    e.remplir = false;
+    std::array<bool, kBarre> pris{};
+    for (int i = 0; i < kBarre; ++i) pris[static_cast<size_t>(i)] = !e.barre[static_cast<size_t>(i)].empty();
+    for (size_t n = 0; n < ici.size(); ++n) {
+        if (std::find(omVus_.begin(), omVus_.end(), ici[n]) != omVus_.end() || std::find(e.barre.begin(), e.barre.end(), ici[n]) != e.barre.end()) continue;
+        const auto libre = std::find(pris.begin(), pris.end(), false);
+        if (libre == pris.end()) break;
+        *libre = true;
+        omOrdres_.push_back(Commande::barre(BarreOp::Epingler, static_cast<int>(libre - pris.begin()), ou[n]).pack());
+    }
+    omVus_ = std::move(ici);
 }
 
 void GameScene::outremondeOrder(uint32_t command) {

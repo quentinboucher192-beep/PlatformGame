@@ -117,7 +117,7 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
     float cell = 0.0f;
     for (const int c : {12, 8, 6}) {  // the widest grid whose slots are the largest
         const int rows = (n + c - 1) / c;
-        const float s = std::min((area.w - (c - 1) * cg) / c, (area.h - below - (rows - 1) * cg) / rows);
+        const float s = std::min((area.w - (c - 1) * cg) / c, (area.h - below - rows * cg) / (rows + 1));  // + the bar's row
         if (s > cell) {
             cell = s;
             cols = c;
@@ -127,8 +127,10 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
     if (cell < 18.0f * u) return false;  // no room for a bag here (a window far too small): nothing rather than a jumble
     const int rows = (n + cols - 1) / cols;
     const float gridW = cols * cell + (cols - 1) * cg;
-    const float gx = area.x, gy = area.y;
+    const float gx = area.x, by = area.y, gy = area.y + cell + cg;  // the bar of objects, then the grid
     v.col = std::clamp(v.col, 0, cols - 1);
+    v.barre = std::clamp(v.barre, 0, outremonde::kBarre - 1);
+    const auto& barre = p->etat.barre;
 
     bool close = false;
     auto order = [&](Commande k) {
@@ -136,6 +138,52 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         close = close || game.outremondeLeaving();
     };
     auto cellRect = [&](int i) { return Rect{gx + (i % cols) * (cell + cg), gy + (i / cols) * (cell + cg), cell, cell}; };
+    auto barreRect = [&](int i) { return Rect{gx + i * (cell + cg), by, cell, cell}; };
+    // The bar of objects (docs/OUTREMONDE.md « La barre d'objets »): an object held goes in the slot chosen; with none
+    // held, a slot chosen is emptied. Its row comes first: Haut from the grid reaches it.
+    int barreVue = -1;  // its slot described under the grid (-1: a slot of the bag is)
+    {
+        menu.stop("sacbarre", true);
+        const bool act = ui.hotspot("sacbarre", {gx, by, outremonde::kBarre * cell + (outremonde::kBarre - 1) * cg, cell});
+        if (ui.focused("sacbarre"))
+            if (const int step = menu.choiceStep("sacbarre"); step != 0) {
+                v.barre = std::clamp(v.barre + step, 0, outremonde::kBarre - 1);
+                g.uiSound("ui_move", 0.5f);
+            }
+        int at = ui.focused("sacbarre") ? v.barre : -1;
+        if (ui.usingPointer()) {
+            at = -1;
+            for (int i = 0; i < outremonde::kBarre; ++i)
+                if (ui.mouseOver(barreRect(i))) at = v.barre = i;
+        }
+        barreVue = at;
+        if (act && at >= 0) {
+            if (v.tenu >= 0) {
+                order(Commande::barre(outremonde::BarreOp::Epingler, at, v.tenu));
+                v.tenu = -1;
+                g.uiSound("ui_confirm", 0.5f);
+            } else if (!barre[static_cast<size_t>(at)].empty()) {
+                order(Commande::barre(outremonde::BarreOp::Epingler, at, 255));
+                g.uiSound("ui_back", 0.5f);
+            }
+        }
+        for (int i = 0; i < outremonde::kBarre; ++i) {
+            const Rect r = barreRect(i);
+            const Objet* o = cat.objet(barre[static_cast<size_t>(i)]);
+            const int left = o ? p->etat.sac.compte(o->id) : 0;
+            const float rad = r.w * 0.14f;
+            ui.r().fillRoundedRect(r, rad, i == p->etat.choisie && o ? Color{52, 44, 20, 240} : kCase);
+            ui.r().drawRoundedRect(r, rad, i == barreVue ? kCyan : kOr.withAlpha(150), std::max(1.0f, i == barreVue ? r.w * 0.045f : r.w * 0.02f));
+            if (o) outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*o, i == barreVue ? ui.time() : 0.0f), r.expanded(-r.w * 0.16f),
+                                     left > 0 ? Color::white() : Color{255, 255, 255, 80});
+            const float size = r.w * 0.26f / ui.scale();
+            ui.label(std::to_string(i + 1), {r.x + r.w * 0.1f, r.y + r.w * 0.17f}, size, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
+            if (o) ui.label("×" + std::to_string(std::min(left, 99)), {r.right() - r.w * 0.08f, r.bottom() - r.w * 0.17f}, size,
+                            left > 0 ? Color::white() : ui.theme().danger, Align::Right, FontFace::Bold, VAlign::Middle);
+        }
+        const float lx = gx + outremonde::kBarre * (cell + cg) + gap;
+        ligne(ui, "Barre d'objets", {lx, by + cell * 0.5f}, dfs, gx + gridW - lx, kOr, FontFace::Bold);
+    }
     int clicked = -1, survol = -1;  // survol: the slot under the mouse, described without being chosen
     for (int r = 0; r < rows; ++r) {
         const std::string id = "sac" + std::to_string(r);
@@ -190,39 +238,49 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
     const int montre = survol >= 0 ? survol : v.choisi;
     for (int i = 0; i < n; ++i) {
         const Pile& pile = p->etat.sac.cases[static_cast<size_t>(i)];
-        dessinerCase(ui, cat, pile, cellRect(i), i == montre, i == v.tenu, !pile.vide() && pile.id == p->etat.rapide, ui.time());
+        const bool epingle = !pile.vide() && std::find(barre.begin(), barre.end(), pile.id) != barre.end();
+        dessinerCase(ui, cat, pile, cellRect(i), i == montre && barreVue < 0, i == v.tenu, epingle, ui.time());
         // A slot « en trop » (a bonus of slots gone): to empty, nothing goes in.
         if (const Rect r = cellRect(i); i >= p->etat.sac.accueil() && i != v.tenu) ui.r().drawRoundedRect(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));
     }
-    (void)gridW;
 
     // The slot shown: its name, what it does (two lines at most), then where the object held can go, the last notice or the
     // keys of the quick object.
     float y = gy + rows * cell + (rows - 1) * cg + gap;
     {
         const Pile& pile = p->etat.sac.cases[static_cast<size_t>(montre)];
-        const Objet* o = pile.vide() ? nullptr : cat.objet(pile.id);
+        const Objet* o = barreVue >= 0 ? cat.objet(barre[static_cast<size_t>(barreVue)]) : pile.vide() ? nullptr : cat.objet(pile.id);
         std::string name = o ? o->name : std::string("Case vide");
-        const bool enTrop = montre >= p->etat.sac.accueil();
+        const bool enTrop = barreVue < 0 && montre >= p->etat.sac.accueil();
+        const auto dans = o ? std::find(barre.begin(), barre.end(), o->id) : barre.end();
         ligne(ui, name, {area.x, y + nameH * 0.5f}, nfs, area.w, o ? ui.theme().text : ui.theme().textDim, FontFace::Bold);
         y += nameH;
         const std::string desc = o             ? o->description
                                  : v.tenu >= 0 ? std::string()
-                                               : std::string("Choisis un objet pour le déplacer, l'utiliser ou en faire ton objet rapide.");
+                             : barreVue >= 0   ? std::string("Prends un objet du sac, puis choisis cette case : il s'y épingle.")
+                                               : std::string("Choisis un objet pour le déplacer, l'utiliser ou l'épingler à la barre.");
         const Color dc = ui.theme().textDim;
         if (ui.text().measureWrapped(desc, FontFace::Body, ui.s(dfs), area.w).y <= 2.0f * lineH + 1.0f) ui.labelWrapped(desc, {area.x, y}, area.w, dfs, dc);
         else ligne(ui, desc, {area.x, y + lineH * 0.5f}, dfs, area.w, dc);
         y += 2.0f * lineH;
         const Vec2 at{area.x, y + lineH * 0.5f};
-        if (v.tenu >= 0) {
+        if (v.tenu >= 0 && barreVue >= 0) {
+            ligne(ui, "Valide : l'objet tenu s'épingle dans cette case de la barre.", at, dfs, area.w, kOr);
+        } else if (v.tenu >= 0) {
             ligne(ui, "Choisis une case : l'objet s'y pose, s'empile ou change de place avec un autre.", at, dfs, area.w, kOr);
         } else if (p->avisCompte() != v.avis) {
             ligne(ui, p->avis(), at, dfs, area.w, ui.theme().warm);
         } else if (enTrop) {
             ligne(ui, "Case en trop : on peut la vider, rien n'y entre.", at, dfs, area.w, ui.theme().warm);
-        } else if (o && o->id == p->etat.rapide) {
-            const float kw = Glyphs::drawKeys(ui, {Action::MoveUp, Action::Interact}, at, lineH) + gap;
-            ligne(ui, "pour l'utiliser en jeu", {at.x + kw, at.y}, dfs, area.w - kw, ui.theme().textDim);
+        } else if (dans != barre.end()) {
+            // Its slot: its digit on the keyboard; on a gamepad, Bas + Interagir chooses it, then Haut + Interagir uses it.
+            const int n = static_cast<int>(dans - barre.begin()) + 1;
+            if (g.app.input().lastDevice() == InputDevice::Gamepad) {
+                const float kw = Glyphs::drawKeys(ui, {Action::MoveUp, Action::Interact}, at, lineH) + gap;
+                ligne(ui, "pour l'utiliser en jeu, une fois sa case choisie (Bas + Interagir)", {at.x + kw, at.y}, dfs, area.w - kw, ui.theme().textDim);
+            } else {
+                ligne(ui, std::format("Case {} de la barre : touche {} pour l'utiliser en jeu.", n, n), at, dfs, area.w, ui.theme().textDim);
+            }
         }
         y += lineH + gap;
     }
@@ -231,8 +289,11 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
     const Pile chosen = p->etat.sac.cases[static_cast<size_t>(v.choisi)];
     const Objet* o = chosen.vide() ? nullptr : cat.objet(chosen.id);
     const bool usable = o && !o->usage.empty();
-    // An empty slot offers to remove a quick object used up: no slot holds it any more.
-    const bool isQuick = !p->etat.rapide.empty() && (o ? o->id == p->etat.rapide : p->etat.sac.compte(p->etat.rapide) == 0);
+    // Pinned: taken off the bar; else pinned in its first free slot (none free: the chosen one).
+    const auto pin = o ? std::find(barre.begin(), barre.end(), o->id) : barre.end();
+    const bool isQuick = pin != barre.end();
+    const auto libre = std::find(barre.begin(), barre.end(), std::string());
+    const int cible = libre != barre.end() ? static_cast<int>(libre - barre.begin()) : p->etat.choisie;
     const float bw = (area.w - 2.0f * gap) / 3.0f;
     const Rect b0{area.x, y, bw, btnH}, b1{area.x + bw + gap, y, bw, btnH}, b2{area.x + 2.0f * (bw + gap), y, bw, btnH};
     menu.stop("sacuse", true);
@@ -243,9 +304,10 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         g.uiSound(p->etat.sac.compte(chosen.id) < before ? "ui_confirm" : "ui_back", 0.6f);
     }
     menu.stop("sacquick", true);
-    if (bouton(ui, "sacquick", b1, isQuick ? "Retirer l'objet rapide" : "Objet rapide", usable || isQuick, bfs)) {
+    if (bouton(ui, "sacquick", b1, isQuick ? "Retirer de la barre" : "Épingler à la barre", usable || isQuick, bfs)) {
         v.tenu = -1;  // put down, as the two other buttons do: the line under the description shows its keys at once
-        order(Commande::rapide(isQuick ? 255 : v.choisi));
+        order(isQuick ? Commande::barre(outremonde::BarreOp::Epingler, static_cast<int>(pin - barre.begin()), 255)
+                      : Commande::barre(outremonde::BarreOp::Epingler, cible, v.choisi));
         v.avis = p->avisCompte();  // the line under the description: its keys, not an older notice
         g.uiSound("ui_confirm", 0.6f);
     }

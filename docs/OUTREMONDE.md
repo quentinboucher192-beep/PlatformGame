@@ -655,11 +655,20 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   pris.
 * **Sac** : 24 cases, +6 par Poche de sac (48 au plus ; clé `cases` de la sauvegarde), chaque objet s'empile jusqu'à sa limite (`pile`). Onglet
   **« Sac »** de la pause : choisir une case puis une autre déplace, empile ou échange (à la souris, survoler
-  une case suffit à lire ce que fait son objet) ; « Utiliser », « Objet rapide », « Trier » (← → de l'un à
+  une case suffit à lire ce que fait son objet) ; « Utiliser », « Épingler à la barre », « Trier » (← → de l'un à
   l'autre ; au clavier et à la manette, prendre l'objet puis descendre aux boutons : ils agissent sur l'objet
-  pris). L'**objet rapide** s'utilise en jeu avec **Haut + Interagir** (quand rien d'autre n'est à portée
-  d'interaction) et s'affiche en haut de l'écran avec ce qu'il en reste ; l'onglet montre ses touches ; épuisé,
-  le jeu répond « Tu n'en as plus. » et une case vide permet de le retirer.
+  pris). La rangée au-dessus de la grille est la **barre d'objets** (ci-dessous).
+* **La barre d'objets** (2.205) : cinq cases toujours à l'écran, sous les pouvoirs (`outremonde::barreDessiner`,
+  dans la place des pouvoirs du HUD). Chaque case montre l'icône, son chiffre et ce qu'il en reste (grisée à 0,
+  gardée tant que le joueur ne la retire pas). **Touches 1 à 5** : utiliser l'objet de la case (dans l'Outremonde,
+  jamais données à un pouvoir) ; **molette** : choisir la case suivante ou précédente qui porte un objet ;
+  **Bas + Interagir** (manette) : la case suivante ; **Haut + Interagir** : utiliser celle choisie (cadre doré, nom
+  à droite). Un objet utilisable nouveau dans le sac (absent du sac juste avant) s'épingle de lui-même dans la
+  première case libre ; dans l'onglet « Sac », prendre un objet puis choisir une case de la rangée l'y épingle,
+  valider une case sans objet tenu la vide. Tout passe par des ordres `Barre` dans les entrées
+  (`GameScene::outremondeBarre`, `Partie::ordreBarre`), d'où des replays exacts sans changer la version de la
+  simulation : les anciennes entrées font la même chose (l'ordre « Objet rapide » épingle dans la case choisie).
+  Épuisé, le jeu répond « Tu n'en as plus. »
 * **Coffres à clés** : bois (clé de bronze), fer (clé d'argent), cristal (clé de cristal) ; le passe-partout ouvre
   n'importe lequel. Un coffre ne s'ouvre que si son contenu tient dans le sac ; ouvert, il le reste, et ce qu'il
   contenait s'affiche. **Son ouverture** (`ui/screens/OutremondeCoffre.cpp`) est celle des cadeaux, avec le coffre
@@ -684,7 +693,7 @@ Ce que l'étape ajoute, tel que la maquette le décrit :
   panneau plus large ; et si deux colonnes ne suffisent pas, des lignes d'une seule ligne (le nom). L'Épicerie tient
   en une colonne ; le test remplit la boutique (16 puis 24 articles) pour mesurer les deux autres dispositions, en
   français et en anglais, à 960 × 540 et 1280 × 720.
-* **En haut de l'écran** : les vies, la barre vers la prochaine vie (« 37/100 »), la bourse, l'objet rapide. Le
+* **En haut de l'écran** : les vies, la barre vers la prochaine vie (« 37/100 »), la bourse. Le
   bloc reste entier à l'écran, où que le joueur l'ait placé dans l'éditeur de HUD.
 
 ### Les objets
@@ -742,8 +751,9 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | Déplacer | 2 | a : case prise, b : case d'arrivée, c : conteneur pris × 16 + conteneur d'arrivée |
 | Trier | 3 | a : conteneur |
 | Acheter | 4 | a : boutique (rang dans le catalogue), b : article (rang dans la boutique) |
-| Objet rapide | 5 | a : case du sac (255 : aucun) |
+| Objet rapide | 5 | a : case du sac (255 : aucun) — épingle dans la case choisie de la barre |
 | Jeter | 6 | réservé (non traité) |
+| Barre | 7 | a : 0 utiliser, 1 choisir, 2 épingler ; b : case de la barre (0 à 4) ; c : case du sac (255 : retirer) |
 | Poser (base) | 16 | a : case du sac qui porte le meuble, b : colonne, c : rang demandé (0 : le sol) |
 | Ranger (base) | 17 | a : colonne, b : rang d'une case du meuble |
 | Bouger (base) | 18 | a : une case du meuble (rang × 16 + colonne), b : colonne, c : rang demandé |
@@ -807,7 +817,7 @@ sauvegarde les garde telles quelles (`tenues`).
 
 ```json
 "objets": {"version": 1, "vies": 5, "bourse": 120, "ramasses": 437, "coeurs": 1, "sante": 3,
-           "rapide": "fiole", "cases": 24, "sac": [[0, "fiole", 3], [4, "clebronze", 1]],
+           "rapide": "fiole", "barre": ["fiole", "bombe", "", "", ""], "cases": 24, "sac": [[0, "fiole", 3], [4, "clebronze", 1]],
            "chutes": [{"x": 5120.0, "y": 1904.0, "piles": [["bombe", 2]]}]}
 ```
 

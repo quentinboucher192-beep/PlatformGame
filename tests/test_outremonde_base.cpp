@@ -1428,6 +1428,7 @@ TEST_CASE("outremonde base: its two screens opened by Interact — texts measure
                 CHECK(p.etat.sac.ajouter(cat, "plan", 1) == 0);
                 CHECK(p.etat.sac.ajouter(cat, "fiole", 3) == 0);
                 p.etat.bourse = outremonde::kBourseMax;
+                e.app.runFrames(3);  // the fiole, new, pinned to the bar of objects first: a text of the HUD, not of the screen
 
                 // « Ta base », by Interact on the plot.
                 const std::vector<Ecrans::Texte> avant = e.maintenant();
@@ -1907,7 +1908,7 @@ TEST_CASE("outremonde base: Up held, the hand gives way — Haut + Interagir use
     CHECK(v.w->nearestInteractable() != nullptr);  // « Aménager »
 
     // No quick object chosen (every new player): Up held changes nothing, Interagir lays the plot out.
-    CHECK(p.etat.rapide.empty());
+    CHECK(p.etat.rapide().empty());
     for (int i = 0; i < 3; ++i) stepWorld(*v.w, InputFrame::fromPlayerInput(up), kDt);
     CHECK(p.hautTenu());
     CHECK(v.w->nearestInteractable() != nullptr);
@@ -1917,7 +1918,7 @@ TEST_CASE("outremonde base: Up held, the hand gives way — Haut + Interagir use
 
     // A quick object chosen: the hand gives way, Haut + Interagir uses it — nothing opens.
     CHECK(p.donner(*v.w, "etoile", 2) == 0);
-    p.etat.rapide = "etoile";
+    p.etat.barre[0] = "etoile";
     const int vies = p.etat.vies;
     for (int i = 0; i < 3; ++i) stepWorld(*v.w, InputFrame::fromPlayerInput(up), kDt);
     CHECK(v.w->nearestInteractable() == nullptr);

@@ -24807,6 +24807,14 @@
     "Outremonde : entre les salles nouvelles, huit portes sur vingt sont percées en haut du mur, avec leur palier et leurs branches pour y monter.": "Otherworld: between the new rooms, eight doors in twenty are cut high in the wall, with their landing and branches to climb to them.",
     "Outremonde : le plafond des cœurs monte avec tes victoires — 10 cœurs au départ, puis 5 de plus pour chaque antre dont le gardien est tombé, jusqu'à 50. Le jeu te le dit au moment même (« Gardien vaincu : tu peux maintenant porter 15 cœurs. »).": "Otherworld: the heart cap now rises with your victories — 10 hearts at first, then 5 more for each den whose guardian has fallen, up to 50. The game tells you the moment it happens (\"Guardian defeated: you can now carry 15 hearts.\").",
     "Outremonde : les cœurs de cristal déjà ramassés au-delà de l'ancien plafond (ils étaient devenus des vies) comptent comme cœurs dès que le plafond monte. Au-delà de 15 cœurs, le HUD les range par rangées de 10.": "Otherworld: crystal hearts already picked up past the old cap (they had become lives) count as hearts as soon as the cap rises. Past 15 hearts, the HUD lays them out in rows of 10.",
-    "Outremonde : deux rangs de salles de plus tout en bas — 339 salles au lieu de 310 (29 nouvelles), 308 créatures au lieu de 284, 6 balises, six coffres (dont un de cristal) et quatre clés de plus.": "Otherworld: two more rows of rooms at the very bottom — 339 rooms instead of 310 (29 new ones), 308 creatures instead of 284, 6 more beacons, six more chests (one of them crystal) and four more keys."
+    "Outremonde : deux rangs de salles de plus tout en bas — 339 salles au lieu de 310 (29 nouvelles), 308 créatures au lieu de 284, 6 balises, six coffres (dont un de cristal) et quatre clés de plus.": "Otherworld: two more rows of rooms at the very bottom — 339 rooms instead of 310 (29 new ones), 308 creatures instead of 284, 6 more beacons, six more chests (one of them crystal) and four more keys.",
+    "Barre d'objets": "Item bar",
+    "Épingler à la barre": "Pin to the bar",
+    "Retirer de la barre": "Remove from the bar",
+    "Prends un objet du sac, puis choisis cette case : il s'y épingle.": "Pick up an item from the bag, then choose this slot: it gets pinned there.",
+    "Choisis un objet pour le déplacer, l'utiliser ou l'épingler à la barre.": "Choose an item to move it, use it or pin it to the bar.",
+    "Valide : l'objet tenu s'épingle dans cette case de la barre.": "Confirm: the item you hold is pinned in this slot of the bar.",
+    "pour l'utiliser en jeu, une fois sa case choisie (Bas + Interagir)": "to use it in game, once its slot is chosen (Down + Interact)",
+    "Case {0} de la barre : touche {1} pour l'utiliser en jeu.": "Bar slot {0}: key {1} uses it in game."
   }
 }

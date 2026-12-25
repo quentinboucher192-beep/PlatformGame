@@ -254,7 +254,7 @@ TEST_CASE("outremonde objets: what the save keeps — written and read, a save o
     e.ramasses = 1234;
     e.coeurs = 2;
     e.sante = 4;
-    e.rapide = "fiole";
+    e.barre[0] = "fiole";
     e.sac.cases[5] = {"bombe", 3};
     e.chutes.push_back({120.0f, 340.0f, {{"fiole", 2}, {"clebronze", 1}}});
     e.annonce = 2;
@@ -280,7 +280,7 @@ TEST_CASE("outremonde objets: what the save keeps — written and read, a save o
     CHECK(h.ramasses == 0);
     CHECK(h.coeurs == outremonde::kCoeursPlafond - outremonde::kCoeursDepart);  // 2.203: the cap reached in the last region
     CHECK(h.sante == 0);
-    CHECK(h.rapide.empty());  // a key is not used
+    CHECK(h.rapide().empty());  // a key is not used
     CHECK(h.sac.taille() == outremonde::kSacMax);
     CHECK(h.sac.compte("fiole") == 1);
     CHECK(h.chutes.size() == 1);
@@ -344,6 +344,9 @@ TEST_CASE("outremonde objets: an order rides on the input of its step — packed
     v.order(Commande::acheter(0, 0));  // not at the shop
     v.order(Commande::acheter(200, 200));
     v.order(Commande::rapide(200));
+    v.order(Commande::barre(outremonde::BarreOp::Epingler, 9, 0));  // no such slot of the bar
+    v.order(Commande::barre(outremonde::BarreOp::Choisir, 200));
+    v.order(Commande::barre(outremonde::BarreOp::Utiliser, 7));
     v.order(Commande::jeter(0, 0));
     InputFrame junk;
     junk.command = 0x7F123456u | InputFrame::kCommandStill;
@@ -364,7 +367,7 @@ TEST_CASE("outremonde objets: an order rides on the input of its step — packed
         if (p.etat.sac.cases[static_cast<size_t>(i)].id == "fiole") slot = i;
     CHECK(slot >= 0);
     v.order(Commande::rapide(slot));
-    CHECK(p.etat.rapide == "fiole");
+    CHECK(p.etat.rapide() == "fiole");
     v.w->player().health = 1;
     v.step(1, Visite::press(Action::Interact, true));
     CHECK(v.w->player().health == 2);
@@ -376,7 +379,44 @@ TEST_CASE("outremonde objets: an order rides on the input of its step — packed
     CHECK(p.avisCompte() == said + 1);
     CHECK(p.avis() == "Tu n'en as plus.");
     v.order(Commande::rapide(255));
-    CHECK(p.etat.rapide.empty());
+    CHECK(p.etat.rapide().empty());
+    // The bar of objects: pinned in one slot only (it moves), used by its slot (that slot is then the chosen one), kept
+    // while none are left.
+    CHECK(p.etat.sac.ajouter(cat, "fiole", 2) == 0);
+    for (int i = 0; i < p.etat.sac.taille(); ++i)
+        if (p.etat.sac.cases[static_cast<size_t>(i)].id == "fiole") slot = i;
+    v.order(Commande::barre(outremonde::BarreOp::Epingler, 3, slot));
+    v.order(Commande::barre(outremonde::BarreOp::Epingler, 1, slot));
+    CHECK(p.etat.barre[1] == "fiole");
+    CHECK(p.etat.barre[3].empty());
+    v.w->player().health = 1;
+    InputFrame use;
+    use.command = Commande::barre(outremonde::BarreOp::Utiliser, 1).pack();
+    stepWorld(*v.w, use, kDt);
+    CHECK(v.w->player().health == 2);
+    CHECK(p.etat.choisie == 1);
+    CHECK(p.etat.rapide() == "fiole");
+    v.order(Commande::barre(outremonde::BarreOp::Utiliser, 1));  // from the pause (still): chosen, nothing used
+    CHECK(p.etat.sac.compte("fiole") == 1);
+    CHECK(p.etat.sac.retirer("fiole", 1));
+    stepWorld(*v.w, use, kDt);
+    CHECK(p.avis() == "Tu n'en as plus.");
+    CHECK(p.etat.barre[1] == "fiole");
+}
+
+TEST_CASE("outremonde objets: the bar of objects in the save — a quick object of before becomes its first slot") {
+    const outremonde::Etat avant = outremonde::Etat::fromJson(Json::parse(R"({"rapide":"bombe"})"), 0);
+    CHECK(avant.barre[0] == "bombe");
+    CHECK(avant.remplir);  // the scene pins the bag's usable objects once
+    const outremonde::Etat apres = outremonde::Etat::fromJson(Json::parse(R"({"rapide":"bombe","barre":["","fiole","fiole","clebronze",7,"bombe"],"choisie":9})"), 0);
+    CHECK(apres.barre[0].empty());
+    CHECK(apres.barre[1] == "fiole");
+    CHECK(apres.barre[2].empty());  // in one slot only
+    CHECK(apres.barre[3].empty());  // a key is not used
+    CHECK(apres.choisie == outremonde::kBarre - 1);
+    CHECK(!apres.remplir);
+    CHECK(outremonde::Etat::fromJson(apres.toJson(), 0) == apres);
+    CHECK(apres.toJson()["rapide"] == "");  // the slot chosen is empty: 2.205 reads no quick object
 }
 
 TEST_CASE("outremonde objets: hearts, lives and the purse — 100 shards a life, a life lost, the last one") {

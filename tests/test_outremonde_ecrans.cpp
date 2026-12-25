@@ -103,7 +103,7 @@ TEST_CASE("outremonde écrans: the block of the HUD stays on the screen wherever
     CHECK(v.game && v.game->world() && v.game->outremondePartie());
     outremonde::Etat& etat = v.game->outremondePartie()->etat;
     etat.bourse = outremonde::kBourseMax;  // its widest
-    etat.rapide = "fiole";
+    etat.barre[0] = "fiole";
     UIContext& ui = v.g->ui;
     const float W = ui.screenW();
     for (const float k : {0.6f, 1.0f, 1.4f}) {
@@ -114,38 +114,40 @@ TEST_CASE("outremonde écrans: the block of the HUD stays on the screen wherever
     }
 }
 
-TEST_CASE("outremonde écrans: the bag at the keyboard — an object of the first row used, the buttons with ← →, a quick object used up removed") {
+TEST_CASE("outremonde écrans: the bag at the keyboard — an object of the first row used, the buttons with ← →, the bar of objects") {
     Visite v;
     CHECK(v.game && v.game->outremondePartie());
     outremonde::Partie& p = *v.game->outremondePartie();
     UIContext& ui = v.g->ui;
     CHECK(p.etat.sac.ajouter(p.catalogue(), "bombe", 2) == 0);
     CHECK(p.etat.sac.cases[0].id == "bombe");
-    p.etat.rapide = "bombe";
+    p.etat.barre = {};
+    p.etat.barre[0] = "bombe";
     v.app.pushScene(std::make_unique<PauseScene>(*v.g, *v.game));
     v.app.runFrames(5);
     v.press(SDL_SCANCODE_E, SDLK_E);
     v.press(SDL_SCANCODE_E, SDLK_E);  // Partie, Carte, Sac
     CHECK(PauseMenu::drawnLast() && PauseMenu::drawnLast()->tab() == 2);
     CHECK(v.descendre("sac0"));
+    const std::string touche = "Case 1 de la barre : touche 1 pour l'utiliser en jeu.";
     v.dessines.clear();
     v.app.runFrames(2);
-    CHECK(v.dessines.count("pour l'utiliser en jeu") == 1);  // the quick object: its keys
+    CHECK(v.dessines.count(touche) == 1);  // pinned: its key
     // Picked up, then ↓ through the other rows: the buttons still act on it.
     v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
     v.dessines.clear();
     v.app.runFrames(2);
-    CHECK(v.dessines.count("pour l'utiliser en jeu") == 0);  // the line says where it can go
+    CHECK(v.dessines.count(touche) == 0);  // the line says where it can go
     CHECK(v.descendre("sacuse"));
-    // Made the quick object from its button: put down, its keys shown at once.
+    // Taken off the bar, then pinned again from its button: put down, its key shown at once.
     v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
     v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
-    CHECK(p.etat.rapide.empty());
+    CHECK(p.etat.barre[0].empty());
     v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
-    CHECK(p.etat.rapide == "bombe");
+    CHECK(p.etat.barre[0] == "bombe");
     v.dessines.clear();
     v.app.runFrames(2);
-    CHECK(v.dessines.count("pour l'utiliser en jeu") == 1);
+    CHECK(v.dessines.count(touche) == 1);
     v.press(SDL_SCANCODE_LEFT, SDLK_LEFT);
     CHECK(ui.focused("pause/sacuse"));
     v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
@@ -161,12 +163,53 @@ TEST_CASE("outremonde écrans: the bag at the keyboard — an object of the firs
     CHECK(ui.focused("pause/sacsort"));
     v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
     CHECK(ui.focused("pause/sacsort"));
-    v.press(SDL_SCANCODE_LEFT, SDLK_LEFT);
-    CHECK(ui.focused("pause/sacquick"));
-    // None left: the empty slot offers to remove it.
-    CHECK(p.etat.rapide == "bombe");
+    // None left: kept on the bar; its row over the grid empties the slot chosen.
+    CHECK(p.etat.barre[0] == "bombe");
+    for (int i = 0; i < 20 && !ui.focused("pause/sacbarre"); ++i) v.press(SDL_SCANCODE_UP, SDLK_UP);
+    CHECK(ui.focused("pause/sacbarre"));
     v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
-    CHECK(p.etat.rapide.empty());
+    CHECK(p.etat.barre[0].empty());
+    // An object picked up in the grid, then a slot of the bar chosen: pinned there.
+    CHECK(p.etat.sac.ajouter(p.catalogue(), "fiole", 1) == 0);
+    CHECK(v.descendre("sac0"));
+    const auto fiole = std::find_if(p.etat.sac.cases.begin(), p.etat.sac.cases.end(), [](const outremonde::Pile& c) { return c.id == "fiole"; });
+    CHECK(fiole == p.etat.sac.cases.begin());
+    v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
+    v.press(SDL_SCANCODE_UP, SDLK_UP);
+    CHECK(ui.focused("pause/sacbarre"));
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+    v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT);
+    v.press(SDL_SCANCODE_RETURN, SDLK_RETURN);
+    CHECK(p.etat.barre[2] == "fiole");
+}
+
+TEST_CASE("outremonde écrans: the bar of objects in the world — a new object pinned by itself, used by its key, kept when none are left") {
+    Visite v;
+    CHECK(v.game && v.game->outremondePartie());
+    outremonde::Partie& p = *v.game->outremondePartie();
+    p.etat.barre = {};
+    CHECK(p.etat.sac.ajouter(p.catalogue(), "bombe", 2) == 0);
+    v.app.runFrames(4);
+    const auto at = std::find(p.etat.barre.begin(), p.etat.barre.end(), "bombe");
+    CHECK(at != p.etat.barre.end());  // a usable object new in the bag: in the first free slot
+    if (at == p.etat.barre.end()) return;
+    const size_t i = static_cast<size_t>(at - p.etat.barre.begin());
+    CHECK(std::count(p.etat.barre.begin(), p.etat.barre.end(), "bombe") == 1);
+    auto touche = [&] { v.press(static_cast<SDL_Scancode>(SDL_SCANCODE_1 + i), static_cast<SDL_Keycode>(SDLK_1 + i)); };
+    touche();
+    CHECK(p.etat.sac.compte("bombe") == 1);
+    CHECK(p.etat.choisie == static_cast<int>(i));
+    touche();
+    CHECK(p.etat.sac.compte("bombe") == 0);
+    CHECK(p.etat.barre[i] == "bombe");  // greyed, until one is picked up again
+    // Taken off, then picked up again after none were left: new, pinned again; taken off while some are left: it stays off.
+    p.etat.barre[i].clear();
+    CHECK(p.etat.sac.ajouter(p.catalogue(), "bombe", 1) == 0);
+    v.app.runFrames(4);
+    CHECK(std::count(p.etat.barre.begin(), p.etat.barre.end(), "bombe") == 1);
+    std::fill(p.etat.barre.begin(), p.etat.barre.end(), std::string());
+    v.app.runFrames(4);
+    CHECK(std::count(p.etat.barre.begin(), p.etat.barre.end(), "bombe") == 0);
 }
 
 // The last region's map read from the pause by a player who has already been to the edges of the world: the explored box
@@ -304,7 +347,7 @@ TEST_CASE("outremonde écrans: 99 lives and a bag of 48 slots — the HUD and th
                     const auto free = std::find_if(p.etat.sac.cases.begin(), p.etat.sac.cases.end(), [](const outremonde::Pile& c) { return c.vide(); });
                     if (free != p.etat.sac.cases.end()) *free = outremonde::Pile{id, 1 + k};
                 }
-            p.etat.rapide = "bombe";
+            p.etat.barre[0] = "bombe";
             p.etat.boussole = outremonde::kBoussolePas;  // a Boussole des secrets at work: one group more in the HUD, at its widest (« 10:00 »)
             p.bonusCases(0);  // the lent slots taken back, full: six slots « en trop »
             v.app.runFrames(3);

@@ -1156,7 +1156,7 @@ TEST_CASE("formes: the quick object does not fire under the open wheel; a wire s
     w.outremonde = partie;
     partie->demarrer(w, 0);
     partie->etat.sac.ajouter(outremonde::Catalogue::jeu(), "fiole", 1);
-    partie->etat.rapide = "fiole";
+    partie->etat.barre[0] = "fiole";
     Player& p = w.player();
     p.grantForme(Forme::Mini);
     p.health = 1;

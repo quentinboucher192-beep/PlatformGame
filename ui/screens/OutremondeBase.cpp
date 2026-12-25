@@ -419,7 +419,7 @@ public:
                 const bool act = ui.hotspot(id, r) && ouvert();
                 const bool here = ui.usingPointer() ? ui.mouseOver(r) : ui.focused(id);
                 const Pile& pile = c.cases[static_cast<size_t>(i)];
-                outremondeCase(ui, cat, pile, r, here, tenu_ == i && tenuDans_ == which, which == 1 && !pile.vide() && pile.id == p->etat.rapide, t_);
+                outremondeCase(ui, cat, pile, r, here, tenu_ == i && tenuDans_ == which, which == 1 && !pile.vide() && std::find(p->etat.barre.begin(), p->etat.barre.end(), pile.id) != p->etat.barre.end(), t_);
                 // A slot « en trop » (a bonus of slots gone): to empty, nothing goes in — drawn as the pause's bag draws it.
                 const bool trop = i >= c.accueil();
                 if (trop && !(tenu_ == i && tenuDans_ == which)) ui.r().drawRoundedRect(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));

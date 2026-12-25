@@ -11,6 +11,7 @@
 #include "game/gameplay/InputFrame.h"
 #include "game/outremonde/Partie.h"
 #include "ui/screens/OutremondeVifHud.h"
+#include "ui/widgets/Glyphs.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic::outremonde {
@@ -22,7 +23,7 @@ constexpr float kGap = 20.0f;    // between two groups
 constexpr float kBar = 76.0f;
 
 struct Mise {
-    float vies = 0, eclats = 0, bourse = 0, rapide = 0, boussole = 0;  // widths of the groups (0: absent)
+    float vies = 0, eclats = 0, bourse = 0, boussole = 0;  // widths of the groups (0: absent)
     float total = 0;
 };
 
@@ -42,9 +43,8 @@ Mise mesurer(UIContext& ui, const Partie& p, float k) {
     m.vies = S(kIcon) + S(4) + W("×88");
     m.eclats = S(kIcon) + S(4) + S(kBar) + S(8) + W("88/100");
     m.bourse = S(kIcon) + S(4) + W(nombre(std::stoi(eights(std::max(3, digitsOf(p.etat.bourse))))));
-    if (!p.etat.rapide.empty()) m.rapide = S(kIcon) + S(4) + W("×88");
     if (p.etat.boussole > 0) m.boussole = S(kIcon) + S(4) + W("88:88");  // a Boussole des secrets at work: what it has left
-    m.total = m.vies + S(kGap) + m.eclats + S(kGap) + m.bourse + (m.rapide > 0 ? S(kGap) + m.rapide : 0.0f) + (m.boussole > 0 ? S(kGap) + m.boussole : 0.0f);
+    m.total = m.vies + S(kGap) + m.eclats + S(kGap) + m.bourse + (m.boussole > 0 ? S(kGap) + m.boussole : 0.0f);
     return m;
 }
 
@@ -115,14 +115,6 @@ void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time,
     icon(IconBourse, x);
     text(nombre(p.etat.bourse), x + S(kIcon) + S(4), Color{57, 240, 216, 255});
     x += m.bourse + S(kGap);
-    // The quick object and how many are left.
-    if (m.rapide > 0.0f)
-        if (const Objet* q = p.catalogue().objet(p.etat.rapide)) {
-            const int n = p.etat.sac.compte(q->id);
-            outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*q, time), {x, cy - S(kIcon) * 0.5f, S(kIcon), S(kIcon)}, n > 0 ? Color::white() : Color{255, 255, 255, 90});
-            text("×" + std::to_string(std::min(n, 99)), x + S(kIcon) + S(4), n > 0 ? ui.theme().text : ui.theme().textDim);
-        }
-    if (m.rapide > 0.0f) x += m.rapide + S(kGap);
     // The Boussole des secrets at work: its icon stirs the nearer a hidden room is, with the minutes it has left.
     if (m.boussole > 0.0f)
         if (const Objet* b = p.catalogue().objet("boussole")) {
@@ -137,6 +129,45 @@ void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time,
             text(std::format("{}:{:02}", left / 60, left % 60), x + S(kIcon) + S(4), proche > 0.0f ? Color{57, 240, 216, 255} : ui.theme().textDim);
         }
     vifDessiner(ui, w, vifPlace(ui, w, blocZone(ui, p, o, k), k, evite), time);
+}
+
+namespace {
+constexpr float kCase = 48.0f, kEcart = 8.0f, kTexte = 190.0f;  // a slot, between two, the room of the chosen one's lines
+}
+
+Vec2 barreTaille(UIContext& ui, float k) { return {ui.s(kBarre * kCase + (kBarre - 1) * kEcart + 12.0f + kTexte) * k, ui.s(kCase) * k}; }
+
+void barreDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time) {
+    if (!w.outremonde) return;
+    const Partie& p = *w.outremonde;
+    auto S = [&](float v) { return ui.s(v) * k; };
+    constexpr Color kOr{255, 210, 90, 255};
+    const float c = S(kCase);
+    for (int i = 0; i < kBarre; ++i) {
+        const Rect r{o.x + static_cast<float>(i) * (c + S(kEcart)), o.y, c, c};
+        const Objet* ob = p.catalogue().objet(p.etat.barre[static_cast<size_t>(i)]);
+        const int n = ob ? p.etat.sac.compte(ob->id) : 0;
+        const bool on = i == p.etat.choisie && ob;
+        ui.r().fillRoundedRect(r, S(9), on ? Color{58, 48, 20, 225} : Color{8, 12, 26, 200});
+        ui.r().drawRoundedRect(r, S(9), on ? kOr : Color{110, 120, 160, 140}, on ? S(3) : S(1.5f));
+        // Kept while none are left: greyed, until one is picked up again.
+        if (ob) icone(ui, kIconSheet, Catalogue::cell(*ob, on ? time : 0.0f), r.expanded(-S(8)), n > 0 ? Color::white() : Color{255, 255, 255, 80});
+        ui.label(std::to_string(i + 1), {r.x + S(5), r.y + S(10)}, 13.0f * k, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
+        if (ob) {
+            const std::string t = "×" + std::to_string(std::min(n, 99));
+            const float fs = ui.fitFont(t, FontFace::Bold, 14.0f * k, c * 0.6f);
+            ui.label(t, {r.right() - S(4), r.bottom() - S(9)}, fs, n > 0 ? Color::white() : ui.theme().danger, Align::Right, FontFace::Bold, VAlign::Middle);
+        }
+    }
+    // The chosen one: its name, then Haut + Interagir (its own key is written on its slot).
+    const Objet* ob = p.catalogue().objet(p.etat.rapide());
+    if (!ob) return;
+    const float tx = o.x + kBarre * (c + S(kEcart)) - S(kEcart) + S(12), room = S(kTexte);
+    const float fs = ui.fitFont(ob->name, FontFace::Bold, 17.0f * k, room, 0.8f);
+    ui.label(ui.elide(ob->name, FontFace::Bold, fs, room), {tx, o.y + c * 0.27f}, fs, kOr, Align::Left, FontFace::Bold, VAlign::Middle);
+    float gh = S(20);
+    if (const float kw = Glyphs::drawKeys(ui, {Action::MoveUp, Action::Interact}, {0.0f, 0.0f}, gh, false); kw > room) gh *= room / kw;
+    Glyphs::drawKeys(ui, {Action::MoveUp, Action::Interact}, {tx, o.y + c * 0.72f}, gh);
 }
 
 }  // namespace cosmic::outremonde
