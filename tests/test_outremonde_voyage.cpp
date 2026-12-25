@@ -1551,7 +1551,30 @@ TEST_CASE("grande carte 3 : placement") {
                 if (!faites.count(i))
                     if ((p = pointDe(tr(), i))) choisie = i;
             if (choisie < 0) {
-                jeu.appuyer(SDL_SCANCODE_TAB, SDLK_TAB, 12);
+                // Nothing left to aim in the frame: drag the plan toward the first room not aimed yet, as a player would
+                // (clicking rooms in order can strand a corner the view never centred near). Tab without a room to measure.
+                int reste = -1;
+                for (int i = 0; i < n && reste < 0; ++i)
+                    if (!faites.count(i)) reste = i;
+                const Trace::Salle* v = nullptr;
+                for (const Trace::Salle& s : tr().salles)
+                    if (!v || lay.rooms[static_cast<size_t>(s.salle)].rect.w > lay.rooms[static_cast<size_t>(v->salle)].rect.w) v = &s;
+                if (reste < 0 || !v) {
+                    jeu.appuyer(SDL_SCANCODE_TAB, SDLK_TAB, 12);
+                    continue;
+                }
+                const Rect& mv = lay.rooms[static_cast<size_t>(v->salle)].rect;
+                const Rect& mr = lay.rooms[static_cast<size_t>(reste)].rect;
+                const float k = v->r.w / mv.w;
+                const Vec2 a = tr().plan.center(), cible = v->r.center() + (mr.center() - mv.center()) * k;
+                const Vec2 d{std::clamp(a.x - cible.x, -0.4f * tr().plan.w, 0.4f * tr().plan.w), std::clamp(a.y - cible.y, -0.4f * tr().plan.h, 0.4f * tr().plan.h)};
+                sourisVers(a);
+                sourisBouton(a, true);
+                jeu.app.runFrames(1);
+                sourisVers(a + d);
+                jeu.app.runFrames(1);
+                sourisBouton(a + d, false);
+                jeu.app.runFrames(2);
                 continue;
             }
             jeu.clic(*p, 2);
@@ -1561,9 +1584,9 @@ TEST_CASE("grande carte 3 : placement") {
             jeu.app.runFrames(10);  // the view comes to it
             verifierCarte(jeu, "monde livré, salle " + lay.rooms[static_cast<size_t>(choisie)].id);
         }
-        CHECK(static_cast<int>(faites.size()) == n);
-        for (int i = 0; i < n; ++i)
+        for (int i = 0; i < n; ++i)  // before the CHECK, which ends the test
             if (!faites.count(i)) std::fprintf(stderr, "  grande carte : la salle %s ne se vise pas au clic\n", lay.rooms[static_cast<size_t>(i)].id.c_str());
+        CHECK(static_cast<int>(faites.size()) == n);
         CHECK(!jeu.visite());  // … and no click travelled
         CHECK(jeu.ouverte());
     }
