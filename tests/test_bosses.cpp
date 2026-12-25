@@ -135,12 +135,13 @@ TEST_CASE("bosses: every boss attacks, changes phase and dies") {
 }
 
 namespace {
-/// Arena with a high ledge out of melee reach (to test anti-camping).
-LevelData arenaWithLedge() {
+/// Arena with a high ledge out of melee reach (to test anti-camping). A boss that needs to see Nova (2.211: Le Déraciné,
+/// Haute-Voile) gets a ledge it sees through, a branch: a solid one would hide the camper from it for good.
+LevelData arenaWithLedge(bool seeThrough = false) {
     LevelData l = arena();
     LevelObject ledge;
     ledge.id = "ledge";
-    ledge.type = "solid";
+    ledge.type = seeThrough ? "oneway" : "solid";
     ledge.layer = "terrain";
     ledge.rect = {80, 640, 160, 16};
     ledge.props = {{"material", "ancient_metal"}};
@@ -171,7 +172,7 @@ FightStats fight(const EnemyDefinition& def, bool camp, float seconds, uint64_t 
     WorldServices s{*res, *audio, *content, nullptr, 1.0f, 1.0f};
     GameWorld w(s, WorldMode::Arena);
     FightStats st;
-    if (!w.load(arenaWithLedge())) return st;
+    if (!w.load(arenaWithLedge(def.needsLineOfSight))) return st;
     w.seedGameplay(seed);
     if (camp) w.player().spawn(w, {160, 640}, false, false);
     else w.player().spawn(w, {700, 800}, false, false);

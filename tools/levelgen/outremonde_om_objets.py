@@ -277,6 +277,20 @@ LIVRES = {
         ],
         "cles": [("r-2_38", 9, "clebronze"), ("r0_38", 61, "clebronze"), ("r-4_39", 31, "clebronze"), ("r1_38", 41, "clebronze"), ("r-3_39", 32, "clebronze"), ("r-1_40", 44, "clebronze"), ("r-7_38", 37, "clebronze"), ("r0_39", 29, "clebronze"), ("r2_39", 30, "clebronze"), ("r-1_41", 41, "clebronze"), ("r-2_40", 46, "clebronze"), ("r-8_39", 33, "clebronze"), ("r1_39", 34, "clebronze"), ("r3_39", 43, "clebronze"), ("r-1_42", 55, "cleargent"), ("r-3_40", 48, "clebronze"), ("r-7_41", 38, "clebronze"), ("r-9_38", 39, "cleargent"), ("r0_41", 61, "clebronze"), ("r3_40", 11, "clebronze"), ("r-2_42", 24, "cleargent"), ("r1_41", 33, "clebronze"), ("r4_39", 47, "cleargent"), ("r-3_42", 58, "cleargent"), ("r-4_41", 57, "cleargent")],
     },
+    12: {  # 2.211.0 : 845 salles, trois rangs de plus et cinq boss aux Racines
+        "coffres": [
+            ("r-2_48", 61, "bois", [["eclat", 40], ["cleargent", 1]]),
+            ("r-3_47", 56, "bois", [["fiole", 2], ["eclat", 20], ["cleargent", 1]]),
+            ("r-4_47", 35, "bois", [["bombe", 4], ["piece", 2]]),
+            ("r3_47", 15, "fer", [["gfiole", 2], ["eclat", 60], ["balise", 1], ["gemme", 1], ["clecristal", 1]]),
+            ("r-6_48", 91, "bois", [["orbe", 2], ["eclat", 24]]),
+            ("r-7_48", 56, "fer", [["fgivre", 4], ["eclat", 50], ["carte", 1], ["gemme", 3]]),
+            ("r5_48", 50, "fer", [["etoile", 1], ["piece", 6], ["boussole", 1], ["gemme", 1]]),
+            ("r6_48", 103, "cristal", [["plume", 1], ["poche", 1], ["statuette", 1], ["gemme", 1]]),
+            ("r8_47", 17, "fer", [["bombe", 6], ["eclat", 40], ["balise", 1], ["gemme", 3]]),
+        ],
+        "cles": [("r-1_47", 33, "clebronze"), ("r0_48", 61, "clebronze"), ("r-2_49", 64, "clebronze"), ("r1_48", 37, "clebronze"), ("r-3_48", 53, "cleargent"), ("r1_49", 40, "cleargent")],
+    },
 }
 ETAL, PANNEAU = 87, 97  # the shop and its sign, columns of the Seuil
 

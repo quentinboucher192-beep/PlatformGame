@@ -9427,6 +9427,12 @@
    ]
   },
   {
+   "fr": "Au long cours",
+   "where": [
+    "data/enemies/haute_voile.json"
+   ]
+  },
+  {
    "fr": "Au mieux {0} chute dans ce niveau",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -23000,6 +23006,12 @@
    ]
   },
   {
+   "fr": "Chute du tronc",
+   "where": [
+    "data/enemies/deracine.json"
+   ]
+  },
+  {
    "fr": "Chute en planant",
    "where": [
     "game/powers/PowerStats.cpp"
@@ -23375,6 +23387,12 @@
    "fr": "Claquement de pavillon",
    "where": [
     "data/enemies/avaloir.json"
+   ]
+  },
+  {
+   "fr": "Claquement de voile",
+   "where": [
+    "data/enemies/haute_voile.json"
    ]
   },
   {
@@ -28847,6 +28865,12 @@
    "where": [
     "data/enemies/colosse_givre.json",
     "data/enemies/pyroclast.json"
+   ]
+  },
+  {
+   "fr": "Coup de racines",
+   "where": [
+    "data/enemies/deracine.json"
    ]
   },
   {
@@ -38716,6 +38740,12 @@
    ]
   },
   {
+   "fr": "Effeuillage",
+   "where": [
+    "data/enemies/eperviere.json"
+   ]
+  },
+  {
    "fr": "Effleurement de l'ombre",
    "where": [
     "data/enemies/innomme.json"
@@ -44316,6 +44346,12 @@
    ]
   },
   {
+   "fr": "Fauche d'épervière",
+   "where": [
+    "data/enemies/eperviere.json"
+   ]
+  },
+  {
    "fr": "Favori",
    "where": [
     "server/site/communaute.js"
@@ -49870,6 +49906,12 @@
    ]
   },
   {
+   "fr": "Grande traversée",
+   "where": [
+    "data/enemies/haute_voile.json"
+   ]
+  },
+  {
    "fr": "Grande vrille",
    "where": [
     "data/enemies/ver_conduits.json"
@@ -50269,6 +50311,12 @@
    "fr": "Gros flocon qui descend lentement : on s'y tient. En bas il fond, puis se reforme en haut.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Grosse motte",
+   "where": [
+    "data/enemies/deracine.json"
    ]
   },
   {
@@ -51313,6 +51361,18 @@
    "fr": "Haute résolution : un pixel de l'original vaut {0} × {0} pixels ici ; dessine les détails à cette résolution, sans gros pixels carrés.",
    "where": [
     "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "Haute-Voile",
+   "where": [
+    "data/enemies/haute_voile.json"
+   ]
+  },
+  {
+   "fr": "HAUTE-VOILE, CELLE QUI NE SE POSE JAMAIS",
+   "where": [
+    "data/enemies/haute_voile.json"
    ]
   },
   {
@@ -58749,6 +58809,24 @@
    ]
   },
   {
+   "fr": "L'Épervière",
+   "where": [
+    "data/enemies/eperviere.json"
+   ]
+  },
+  {
+   "fr": "L'Épervière prend le vent : ses pales s'ouvrent !",
+   "where": [
+    "data/enemies/eperviere.json"
+   ]
+  },
+  {
+   "fr": "L'ÉPERVIÈRE, FAUCHEUSE DES CIMES",
+   "where": [
+    "data/enemies/eperviere.json"
+   ]
+  },
+  {
    "fr": "L'Épicerie de Lumen",
    "where": [
     "data/outremonde/objets.json"
@@ -62130,6 +62208,18 @@
    ]
   },
   {
+   "fr": "La voile claque",
+   "where": [
+    "data/enemies/haute_voile.json"
+   ]
+  },
+  {
+   "fr": "La voile de Haute-Voile se tend : gare à qui saute dessous !",
+   "where": [
+    "data/enemies/haute_voile.json"
+   ]
+  },
+  {
    "fr": "La voir",
    "where": [
     "server/site/outremonde.js"
@@ -62983,6 +63073,12 @@
    "fr": "le Bouclier",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "Le Bouclier : tiens-le face aux tirs, il les arrête et les renvoie.",
+   "where": [
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -64243,6 +64339,24 @@
    "fr": "Le défi peut être un niveau de la campagne ou un niveau ONLINE LEVELS choisi par l'administrateur ; « Télécharger » l'installe depuis le défi, et son créateur est prévenu que son niveau est à l'honneur.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le Déraciné",
+   "where": [
+    "data/enemies/deracine.json"
+   ]
+  },
+  {
+   "fr": "Le Déraciné soulève son tronc : il va s'en servir !",
+   "where": [
+    "data/enemies/deracine.json"
+   ]
+  },
+  {
+   "fr": "LE DÉRACINÉ, L'ARBRE QUI REFUSE DE TOMBER",
+   "where": [
+    "data/enemies/deracine.json"
    ]
   },
   {
@@ -67867,6 +67981,12 @@
    ]
   },
   {
+   "fr": "Le Tir chargé : maintiens Attaque, puis relâche pour un tir qui perce.",
+   "where": [
+    "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
    "fr": "Le Tir chargé coûte de l'énergie : ramassez les orbes d'énergie.",
    "where": [
     "data/levels/pyralis_02.json"
@@ -68015,6 +68135,12 @@
    "fr": "Le Triple saut : les corniches hautes des Racines sont à ta portée.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Le tronc se dresse",
+   "where": [
+    "data/enemies/deracine.json"
    ]
   },
   {
@@ -72977,6 +73103,12 @@
    ]
   },
   {
+   "fr": "Lâcher de pépins",
+   "where": [
+    "data/enemies/haute_voile.json"
+   ]
+  },
+  {
    "fr": "lève son bouclier",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -77451,6 +77583,12 @@
    "fr": "Motte lourde",
    "where": [
     "data/enemies/enlisard.json"
+   ]
+  },
+  {
+   "fr": "Moulinet de pales",
+   "where": [
+    "data/enemies/eperviere.json"
    ]
   },
   {
@@ -83584,6 +83722,12 @@
    ]
   },
   {
+   "fr": "Outremonde : cinq boss aux Racines — trois champions nouveaux attendent chacun dans son arène, au fond des profondeurs : L'Épervière garde la tablette du Tir chargé, Le Déraciné celle du Bouclier, Haute-Voile un cœur de plus et une clé d'argent. Chacun rapporte autant de vif que L'Écorcé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : cinq cœurs de plus à trouver ; une fois à dix cœurs, chaque cœur de plus devient une vie.",
    "where": [
     "data/news/changelog.json"
@@ -83849,6 +83993,12 @@
   },
   {
    "fr": "Outremonde : les profondeurs des Racines s'étendent de neuf rangées — 149 salles de plus (797 en tout), 29 balises, 37 coffres et 25 clés de plus, garnies comme les autres.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les profondeurs des Racines s'étendent de trois rangées — 48 salles de plus (845 en tout), 9 coffres et 6 clés de plus.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -90453,6 +90603,12 @@
    ]
   },
   {
+   "fr": "Plein vent",
+   "where": [
+    "data/enemies/eperviere.json"
+   ]
+  },
+  {
    "fr": "Plein écran",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -96369,6 +96525,12 @@
    ]
   },
   {
+   "fr": "Racines à l’air",
+   "where": [
+    "data/enemies/deracine.json"
+   ]
+  },
+  {
    "fr": "Radicelle",
    "where": [
     "data/enemies/radicelle.json"
@@ -96434,6 +96596,12 @@
     "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
+   ]
+  },
+  {
+   "fr": "Rafale de ligules",
+   "where": [
+    "data/enemies/eperviere.json"
    ]
   },
   {
@@ -102659,6 +102827,12 @@
    ]
   },
   {
+   "fr": "Revers du tronc",
+   "where": [
+    "data/enemies/deracine.json"
+   ]
+  },
+  {
    "fr": "Revient après (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -103464,6 +103638,12 @@
    "fr": "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.",
    "where": [
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Roule-racines",
+   "where": [
+    "data/enemies/deracine.json"
    ]
   },
   {
@@ -122611,6 +122791,12 @@
    ]
   },
   {
+   "fr": "Un arbre tombé qui n'a pas voulu mourir : il marche sur ses racines arrachées et traîne son tronc de salle en salle.",
+   "where": [
+    "data/enemies/deracine.json"
+   ]
+  },
+  {
    "fr": "Un ascenseur des Anciens : montez dessus pour descendre.",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -124830,6 +125016,12 @@
    ]
   },
   {
+   "fr": "Une double graine aux ailes d'hélice, une fleur d'or pendue dessous. Elle recule sans cesse à hauteur de saut, puis fauche d'un trait.",
+   "where": [
+    "data/enemies/eperviere.json"
+   ]
+  },
+  {
    "fr": "Une dragonne de glace assise comme une statue, les ailes repliées en manteau de givre. Son souffle fige le sol et le sang.",
    "where": [
     "data/enemies/dragon_givre.json"
@@ -124957,6 +125149,12 @@
    "fr": "Une graine cachée sous le pont de racines !",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Une graine immense qui vogue sans jamais se poser : elle traverse la salle au-dessus de toi, et ne craint que ce qui l'accompagne.",
+   "where": [
+    "data/enemies/haute_voile.json"
    ]
   },
   {
@@ -125592,6 +125790,18 @@
    "fr": "Une seule bête garde cette salle. Elle tombée, la clé d'argent est à toi.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Une seule bête garde cette salle. Elle tombée, sa tablette de pouvoir est à toi.",
+   "where": [
+    "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
+   "fr": "Une seule bête garde cette salle. Elle tombée, un cœur de plus et une clé d'argent sont à toi.",
+   "where": [
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -129564,6 +129774,12 @@
    ]
   },
   {
+   "fr": "Vol de maraude",
+   "where": [
+    "data/enemies/eperviere.json"
+   ]
+  },
+  {
    "fr": "Vol plané",
    "where": [
     "ui/studio/StudioDoc.cpp"
@@ -129672,6 +129888,12 @@
    "fr": "Volée de pages",
    "where": [
     "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
+   "fr": "Volées de lames",
+   "where": [
+    "data/enemies/haute_voile.json"
    ]
   },
   {

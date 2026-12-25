@@ -642,7 +642,7 @@
    "nom": "Le champion",
    "famille": "Combat",
    "fait": "Affronter une seule créature hors norme, avec un nom et une barre. On apprend sa défense particulière, puis on l'exploite.",
-   "reussite": "La grille s'ouvre sur une clé d'argent ; le champion ne revient jamais.",
+   "reussite": "La grille s'ouvre sur sa récompense (une clé d'argent, une tablette de pouvoir ou un cœur) ; le champion ne revient jamais.",
    "mecaniques": [
     "enemy",
     "combat_zone",
@@ -655,9 +655,9 @@
    "a_construire": "petit : une créature-champion par région (données et dessins), rien dans le moteur ; un test à élargir, qui compte aujourd'hui un seul boss par région ; variante « Le renvoyeur » : petit — une défense qui n'accepte que les tirs renvoyés ; variante « Le repousseur » : petit — tirs et explosions refusés par ses données, avec un signe qui le montre ; pour les autres champions, dire si les tirs portent : Nova tire dès la troisième salle",
    "variantes": [
     "L'écorcé : une armure à casser, passer derrière lui.",
-    "La garde de face : tourner plus vite qu'il ne se retourne.",
-    "Le rôdeur : sa ronde traverse deux ou trois salles ; on choisit où l'affronter, ou on passe dans son dos.",
-    "Le renvoyeur : la lame glisse sur sa carapace ; seuls ses propres tirs, renvoyés d'un coup au bon moment, l'entament.",
+    "L'Épervière (2.211) : elle recule sans cesse à hauteur de saut ; la plaquer contre un mur plein, puis la toucher au double saut. Elle garde le Tir chargé.",
+    "Le Déraciné (2.211) : un arbre tombé qui roule et bondit ; sauter par-dessus sa roulade, le frapper quand il se relève. Il garde le Bouclier.",
+    "Haute-Voile (2.211) : une graine qui ne se pose jamais ; passer sous sa traversée, la frapper quand elle claque sa voile. Elle garde un cœur et une clé d'argent.",
     "Le repousseur : son souffle éteint les tirs et tient Nova à distance, au sol on n'avance presque plus ; il faut grimper et se laisser tomber sur lui quand sa ronde le mène sous la corniche."
    ],
    "regions": [
@@ -673,7 +673,7 @@
     "Le Ciel des épaves",
     "Les Cavernes de cristal"
    ],
-   "recompense": "clé d'argent ou coffre en fer",
+   "recompense": "clé d'argent, tablette de pouvoir ou réceptacle de cœur",
    "duree_min": 4,
    "frequence": "rare",
    "pret": false

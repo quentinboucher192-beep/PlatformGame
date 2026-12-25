@@ -1,0 +1,24 @@
+{
+  "texture": "sprites/enemies/deracine.png",
+  "frameWidth": 144,
+  "frameHeight": 80,
+  "pivot": [57, 80],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 7, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 7, "loop": true, "events": [{"frame": 2, "name": "sfx:land"}, {"frame": 6, "name": "sfx:land"}]},
+    "telegraph": {"row": 2, "count": 6, "durations": [0.12, 0.12, 0.13, 0.13, 0.12, 0.13], "loop": false},
+    "attack": {"row": 3, "count": 6, "durations": [0.05, 0.06, 0.08, 0.1, 0.08, 0.08], "loop": false, "events": [{"frame": 1, "name": "hit"}]},
+    "telegraph_roule": {"row": 4, "count": 6, "durations": [0.12, 0.14, 0.14, 0.14, 0.13, 0.13], "loop": false},
+    "roule": {"row": 5, "count": 8, "fps": 16, "loop": true},
+    "telegraph_motte": {"row": 6, "count": 6, "durations": [0.12, 0.12, 0.13, 0.13, 0.12, 0.13], "loop": false},
+    "motte": {"row": 7, "count": 6, "durations": [0.05, 0.07, 0.1, 0.12, 0.1, 0.11], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_chute": {"row": 8, "count": 6, "durations": [0.1, 0.12, 0.13, 0.14, 0.13, 0.13], "loop": false},
+    "chute": {"row": 9, "count": 6, "durations": [0.1, 0.14, 0.2, 0.25, 0.3, 0.6], "loop": false, "events": [{"frame": 0, "name": "sfx:land"}]},
+    "telegraph_revers": {"row": 10, "count": 6, "durations": [0.12, 0.14, 0.15, 0.15, 0.14, 0.15], "loop": false},
+    "revers": {"row": 11, "count": 6, "durations": [0.03, 0.04, 0.05, 0.05, 0.06, 0.07], "loop": false, "events": [{"frame": 1, "name": "hit"}]},
+    "recover": {"row": 12, "count": 3, "durations": [0.12, 0.15, 0.18], "loop": false},
+    "roar": {"row": 13, "count": 8, "fps": 8, "loop": false},
+    "hurt": {"row": 14, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 15, "count": 8, "durations": [0.1, 0.1, 0.1, 0.12, 0.12, 0.12, 0.12, 0.12], "loop": false}
+  }
+}

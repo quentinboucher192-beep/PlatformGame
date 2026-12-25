@@ -1,0 +1,198 @@
+{
+  "format": "cosmic.enemy",
+  "id": "deracine",
+  "name": "Le Déraciné",
+  "description": "Un arbre tombé qui n'a pas voulu mourir : il marche sur ses racines arrachées et traîne son tronc de salle en salle.",
+  "family": "miniboss",
+  "animation": "animations/deracine.json",
+  "size": [
+    46,
+    40
+  ],
+  "scale": 1.0,
+  "contactDamage": 1,
+  "hp": 35,
+  "speed": 36,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 340,
+  "attackRange": 150,
+  "loseRange": 1200,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_racines",
+      "name": "Coup de racines",
+      "type": "slam",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.75,
+      "active": 0.45,
+      "recover": 0.55,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 180,
+      "knockback": 240
+    },
+    {
+      "id": "roule_racines",
+      "name": "Roule-racines",
+      "type": "charge",
+      "damage": 2,
+      "range": 190,
+      "telegraph": 0.8,
+      "active": 0.9,
+      "recover": 0.8,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_roule",
+      "attackAnim": "roule",
+      "minRange": 70,
+      "lungeSpeed": 225,
+      "knockback": 240
+    },
+    {
+      "id": "chute_du_tronc",
+      "name": "Chute du tronc",
+      "type": "leap",
+      "damage": 2,
+      "range": 180,
+      "telegraph": 0.75,
+      "active": 1.6,
+      "recover": 0.8,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_chute",
+      "attackAnim": "chute",
+      "minRange": 40,
+      "lead": 0.8,
+      "leapTime": 0.8,
+      "projectileSpeed": 200,
+      "knockback": 260
+    },
+    {
+      "id": "grosse_motte",
+      "name": "Grosse motte",
+      "type": "arc",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.75,
+      "active": 0.55,
+      "recover": 0.45,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_motte",
+      "attackAnim": "motte",
+      "minRange": 90,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.9,
+      "projectileSpeed": 190,
+      "gravity": 460,
+      "projectileRadius": 7,
+      "origin": [
+        14,
+        -42
+      ],
+      "knockback": 180,
+      "projectile": "rock",
+      "hitEffect": "crumble_debris"
+    },
+    {
+      "id": "revers_du_tronc",
+      "name": "Revers du tronc",
+      "type": "melee",
+      "damage": 2,
+      "range": 72,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.9,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_revers",
+      "attackAnim": "revers",
+      "knockback": 260
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/thorn_wall.wav",
+    "alert": "sounds/burrow.wav"
+  },
+  "boss": {
+    "title": "LE DÉRACINÉ, L'ARBRE QUI REFUSE DE TOMBER",
+    "barColor": "#e08a2c",
+    "enrageTime": 70,
+    "phases": [
+      {
+        "name": "Racines à l’air",
+        "hpThreshold": 1,
+        "attacks": [
+          "coup_de_racines",
+          "roule_racines",
+          "grosse_motte",
+          "chute_du_tronc"
+        ],
+        "speedMultiplier": 1,
+        "cooldownMultiplier": 1,
+        "combo": 1,
+        "telegraphMultiplier": 1,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Le tronc se dresse",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_racines",
+          "roule_racines",
+          "grosse_motte",
+          "chute_du_tronc",
+          "revers_du_tronc"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.1,
+        "lightColor": "#fff2b0",
+        "enterText": "Le Déraciné soulève son tronc : il va s'en servir !"
+      }
+    ]
+  },
+  "outremonde": "racines",
+  "bossKind": "champion"
+}

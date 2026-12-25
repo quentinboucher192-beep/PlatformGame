@@ -1,0 +1,174 @@
+{
+  "format": "cosmic.enemy",
+  "id": "eperviere",
+  "name": "L'Épervière",
+  "description": "Une double graine aux ailes d'hélice, une fleur d'or pendue dessous. Elle recule sans cesse à hauteur de saut, puis fauche d'un trait.",
+  "family": "miniboss",
+  "outremonde": "racines",
+  "animation": "animations/eperviere.json",
+  "size": [
+    44,
+    44
+  ],
+  "hp": 36,
+  "contactDamage": 1,
+  "speed": 80,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 300,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "preferredDistance": 95,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fauche_d_eperviere",
+      "name": "Fauche d'épervière",
+      "type": "lunge",
+      "damage": 2,
+      "range": 200,
+      "telegraph": 0.8,
+      "active": 0.6,
+      "recover": 1.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_fauche",
+      "attackAnim": "fauche",
+      "minRange": 30,
+      "lungeSpeed": 300,
+      "knockback": 220
+    },
+    {
+      "id": "effeuillage",
+      "name": "Effeuillage",
+      "type": "rain",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_effeuillage",
+      "attackAnim": "effeuillage",
+      "projectileSpeed": 150,
+      "count": 5,
+      "spread": 50,
+      "lead": 1,
+      "rainHeight": 110,
+      "knockback": 140,
+      "warningEffect": "eruption_warning_spore",
+      "projectile": "ligule",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "rafale_de_ligules",
+      "name": "Rafale de ligules",
+      "type": "projectile",
+      "damage": 1,
+      "range": 480,
+      "telegraph": 0.75,
+      "active": 0.7,
+      "recover": 0.8,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_rafale",
+      "attackAnim": "rafale",
+      "projectileSpeed": 200,
+      "count": 1,
+      "bursts": 3,
+      "burstInterval": 0.3,
+      "origin": [
+        0,
+        -22
+      ],
+      "knockback": 150,
+      "projectile": "ligule",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "moulinet_de_pales",
+      "name": "Moulinet de pales",
+      "type": "melee",
+      "damage": 1,
+      "range": 50,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.8,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_moulinet",
+      "attackAnim": "moulinet",
+      "knockback": 220
+    }
+  ],
+  "damageMultipliers": {
+    "wave": 0.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/bat_screech.wav"
+  },
+  "boss": {
+    "title": "L'ÉPERVIÈRE, FAUCHEUSE DES CIMES",
+    "barColor": "#7cf0a8",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "Vol de maraude",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "fauche_d_eperviere",
+          "effeuillage",
+          "rafale_de_ligules"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7cf0a8"
+      },
+      {
+        "name": "Plein vent",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "fauche_d_eperviere",
+          "effeuillage",
+          "rafale_de_ligules",
+          "moulinet_de_pales"
+        ],
+        "speedMultiplier": 1.15,
+        "cooldownMultiplier": 0.85,
+        "combo": 1,
+        "telegraphMultiplier": 1.15,
+        "enterText": "L'Épervière prend le vent : ses pales s'ouvrent !",
+        "lightColor": "#ffc24a"
+      }
+    ]
+  },
+  "bossKind": "champion"
+}

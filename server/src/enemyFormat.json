@@ -2205,6 +2205,24 @@
     "move",
     "telegraph"
    ],
+   "animations/deracine.json": [
+    "attack",
+    "chute",
+    "death",
+    "hurt",
+    "idle",
+    "motte",
+    "recover",
+    "revers",
+    "roar",
+    "roule",
+    "telegraph",
+    "telegraph_chute",
+    "telegraph_motte",
+    "telegraph_revers",
+    "telegraph_roule",
+    "walk"
+   ],
    "animations/dragon_abysse.json": [
     "attack",
     "death",
@@ -2398,6 +2416,22 @@
     "telegraph_bond",
     "telegraph_motte",
     "walk"
+   ],
+   "animations/eperviere.json": [
+    "death",
+    "effeuillage",
+    "fauche",
+    "hurt",
+    "idle",
+    "moulinet",
+    "move",
+    "rafale",
+    "recover",
+    "roar",
+    "telegraph_effeuillage",
+    "telegraph_fauche",
+    "telegraph_moulinet",
+    "telegraph_rafale"
    ],
    "animations/fire_wisp.json": [
     "attack",
@@ -2669,6 +2703,22 @@
     "idle",
     "telegraph",
     "walk"
+   ],
+   "animations/haute_voile.json": [
+    "attack",
+    "claquement",
+    "death",
+    "hurt",
+    "idle",
+    "lames",
+    "move",
+    "pepins",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_claquement",
+    "telegraph_lames",
+    "telegraph_pepins"
    ],
    "animations/heartbreaker.json": [
     "attack",

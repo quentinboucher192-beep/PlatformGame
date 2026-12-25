@@ -148,7 +148,7 @@ TEST_CASE("hit parts (2.76.0): every boss has its parts for every frame of every
         }
     }
     std::printf("  %d boss, %zu feuilles, %d images\n", bosses, sheets.size(), frames);
-    CHECK(bosses == 73);  // classic bosses, the gigaboss of the campaign and of Asterion, their « échos », the Jardinier, the Colosse de givre, the Forgeron-fourneau, the Pèlerin, the Bibliothécaire, the Sentinelle and the Innommé (raid 2), the five dragons of Drakonys, the échos of the five and the Tricéphale (2.156), the Aïeule-Racine (2.192), the Ver des conduits (2.193), the Reine des sables (2.194), the Fondeur (2.197), the Léviathan pâle (2.199) and L'Écorcé (2.201, the champion of the Racines) of L'Outremonde
+    CHECK(bosses == 76);  // classic bosses, the gigaboss of the campaign and of Asterion, their « échos », the Jardinier, the Colosse de givre, the Forgeron-fourneau, the Pèlerin, the Bibliothécaire, the Sentinelle and the Innommé (raid 2), the five dragons of Drakonys, the échos of the five and the Tricéphale (2.156), the Aïeule-Racine (2.192), the Ver des conduits (2.193), the Reine des sables (2.194), the Fondeur (2.197), the Léviathan pâle (2.199) and L'Écorcé (2.201, the champion of the Racines) of L'Outremonde ; L'Épervière, Le Déraciné and Haute-Voile (2.211)
     CHECK(missing == 0);
 }
 

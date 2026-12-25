@@ -268,8 +268,10 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"cymbalune", 190}, {"grenaillon", 260}, {"cornevent", 320}, {"avaloir", 340},      {"aieule_racine", 5000}, {"ver_conduits", 6000},
         // the second wave of the Racines (2.201); L'Écorcé is a champion: a boss worth half a guardian
         {"greffon", 140},   {"volubile", 180},  {"tuteur", 220},    {"baliveau", 260},      {"couvain", 300},      {"aubier", 340},
-        {"cupule", 400},    {"ecorce", 2500}};
-    CHECK(valeurs.size() == 26);
+        {"cupule", 400},    {"ecorce", 2500},
+        // the three other champions of the Racines (2.211), each worth L'Écorcé
+        {"eperviere", 2500}, {"deracine", 2500}, {"haute_voile", 2500}};
+    CHECK(valeurs.size() == 29);
     for (const auto& [id, value] : valeurs) {
         const EnemyDefinition* d = content().enemy(id);
         if (!d || d->scoreValue != value) std::printf("  %s : %d attendu\n", id.c_str(), value);

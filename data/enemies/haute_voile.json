@@ -1,0 +1,184 @@
+{
+  "format": "cosmic.enemy",
+  "id": "haute_voile",
+  "name": "Haute-Voile",
+  "description": "Une graine immense qui vogue sans jamais se poser : elle traverse la salle au-dessus de toi, et ne craint que ce qui l'accompagne.",
+  "family": "miniboss",
+  "animation": "animations/haute_voile.json",
+  "size": [
+    40,
+    34
+  ],
+  "scale": 1.0,
+  "contactDamage": 1,
+  "hp": 36,
+  "speed": 70,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 340,
+  "attackRange": 240,
+  "loseRange": 1200,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "grande_traversee",
+      "name": "Grande traversée",
+      "type": "charge",
+      "damage": 1,
+      "range": 320,
+      "telegraph": 0.8,
+      "active": 2.0,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 130,
+      "knockback": 200
+    },
+    {
+      "id": "lacher_de_pepins",
+      "name": "Lâcher de pépins",
+      "type": "arc",
+      "damage": 1,
+      "range": 360,
+      "telegraph": 0.75,
+      "active": 0.55,
+      "recover": 0.45,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_pepins",
+      "attackAnim": "pepins",
+      "count": 5,
+      "spread": 32,
+      "lead": 0.9,
+      "projectileSpeed": 200,
+      "gravity": 420,
+      "projectileRadius": 5,
+      "knockback": 140,
+      "projectile": "samare",
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "volees_de_lames",
+      "name": "Volées de lames",
+      "type": "projectile",
+      "damage": 1,
+      "range": 340,
+      "telegraph": 0.75,
+      "active": 0.6,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_lames",
+      "attackAnim": "lames",
+      "count": 3,
+      "spread": 16,
+      "bursts": 2,
+      "burstInterval": 0.55,
+      "lead": 0.9,
+      "projectileSpeed": 220,
+      "gravity": 0,
+      "projectileRadius": 5,
+      "knockback": 140,
+      "projectile": "samare",
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "claquement_de_voile",
+      "name": "Claquement de voile",
+      "type": "slam",
+      "damage": 1,
+      "range": 70,
+      "telegraph": 0.75,
+      "active": 0.45,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_claquement",
+      "attackAnim": "claquement",
+      "projectileSpeed": 120,
+      "knockback": 220
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 80
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/slime_split.wav",
+    "alert": "sounds/bat_screech.wav"
+  },
+  "boss": {
+    "title": "HAUTE-VOILE, CELLE QUI NE SE POSE JAMAIS",
+    "barColor": "#ff7cc0",
+    "enrageTime": 70,
+    "phases": [
+      {
+        "name": "Au long cours",
+        "hpThreshold": 1,
+        "attacks": [
+          "grande_traversee",
+          "lacher_de_pepins",
+          "volees_de_lames"
+        ],
+        "speedMultiplier": 1,
+        "cooldownMultiplier": 1,
+        "combo": 1,
+        "telegraphMultiplier": 1,
+        "lightColor": "#ff7cc0"
+      },
+      {
+        "name": "La voile claque",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "grande_traversee",
+          "lacher_de_pepins",
+          "volees_de_lames",
+          "claquement_de_voile"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.1,
+        "lightColor": "#ffe0f2",
+        "enterText": "La voile de Haute-Voile se tend : gare à qui saute dessous !"
+      }
+    ]
+  },
+  "outremonde": "racines",
+  "bossKind": "champion"
+}

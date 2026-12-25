@@ -100,10 +100,11 @@ TABLETTES = {
            "Foncer dans un pan de cristal : au sol, en l'air, au plafond.", obligatoire=True, livree="r3_4", trace=True),
         _t("triple_jump", "milieu", "Derrière un mur de cristal : les corniches hautes, donc les cœurs et les reliques.",
            "Trois sauts comptés : une colonne, puis un vide large, puis les deux à la suite.", livree="r-2_3"),
-        _t("charge_shot", "milieu", "Une seconde attaque sans touche nouvelle (maintenir Attaque) avant l'antre.",
-           "Charger puis relâcher : percer trois cibles alignées, puis charger pendant un saut.", avant="gardien"),
-        _t("shield", "fond", "La dernière halte avant l'Aïeule-Racine : tenir sous ses salves, renvoyer ses tirs.",
-           "Lever la bulle au bon moment : un tir renvoyé sur son tireur, puis un rideau traversé.", avant="gardien"),
+        # 2.211 : gardées par deux champions, au fond des profondeurs (le gardien a déjà son pouvoir de combat neuf, l'Onde)
+        _t("charge_shot", "fond", "Une seconde attaque sans touche nouvelle (maintenir Attaque) : la récompense de L'Épervière.",
+           "Charger puis relâcher : percer trois cibles alignées, puis charger pendant un saut.", livree="r-4_48"),
+        _t("shield", "fond", "Tenir sous les salves, renvoyer les tirs : la récompense du Déraciné.",
+           "Lever la bulle au bon moment : un tir renvoyé sur son tireur, puis un rideau traversé.", livree="r0_47"),
     ],
     "conduits": [
         _t("air_dash", "debut", "La suite du Dash, là où les courants d'air portent : un Dash de plus avant le sol.",
@@ -231,12 +232,17 @@ def pouvoirs_du_jeu():
 
 
 def tablettes_livrees():
-    """{pouvoir: (salle, région)} du monde livré, lu dans data/outremonde/outremonde.json."""
-    with open(os.path.join(RACINE, "data", "outremonde", "outremonde.json"), encoding="utf-8") as f:
-        monde = json.load(f)
-    salles = monde["metadata"]["outremonde"]["rooms"]
+    """{pouvoir: (salle, région)} du monde livré, lu dans ses fichiers (data/outremonde : le Seuil, puis les profondeurs)."""
+    salles, objets = [], []
+    for nom in ("outremonde.json", "profondeurs.json"):  # shortcut: the two files of today, read monde.json when a third comes
+        chemin = os.path.join(RACINE, "data", "outremonde", nom)
+        if os.path.exists(chemin):
+            with open(chemin, encoding="utf-8") as f:
+                monde = json.load(f)
+            salles += monde["metadata"]["outremonde"]["rooms"]
+            objets += monde["objects"]
     out = {}
-    for o in monde["objects"]:
+    for o in objets:
         if o.get("type") != "power_unlock":
             continue
         x, y, w, h = o["rect"]

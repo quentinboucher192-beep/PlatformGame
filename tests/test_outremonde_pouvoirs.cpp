@@ -211,6 +211,9 @@ TEST_CASE("outremonde pouvoirs: the save — the choice read back as written, th
             Ids given;
             for (const LevelObject& o : l->objects)
                 if (o.type == "power_unlock") given.push_back(o.propStr("power"));
+            // And those of the world's other files (2.211: Tir chargé and Bouclier, in the second), named in « ailleurs ».
+            for (const Json& p : l->metadata.value(Json::json_pointer("/outremonde/ailleurs/pouvoirs"), Json::array()))
+                given.push_back(p.get<std::string>());
             std::sort(given.begin(), given.end());
             given.erase(std::unique(given.begin(), given.end()), given.end());
             const outremonde::Start st = outremonde::apply(*l, Save{});

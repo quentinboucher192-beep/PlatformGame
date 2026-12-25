@@ -30,6 +30,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Monde.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
 #include "tests/TestFramework.h"
@@ -477,18 +478,22 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         CHECK(l[0]->region.color == Color::fromHex(l[8]->def->barColor, Color::black()));
         CHECK(compte(neuf, true) >= 2);
     }
-    // The Racines as delivered: fifteen creatures (eight, then the seven of the second wave, 2.201), then their
-    // champion, L'Écorcé, then their guardian last.
+    // The Racines as delivered: fifteen creatures (eight, then the seven of the second wave, 2.201), then their four
+    // champions (L'Écorcé, and since 2.211 L'Épervière, Le Déraciné and Haute-Voile), then their guardian last.
     std::vector<const Fiche*> racines;
     for (const Fiche& f : neuf)
         if (f.region.id == "racines") racines.push_back(&f);
-    CHECK(racines.size() == 17);
-    if (racines.size() == 17) {
+    CHECK(racines.size() == 20);
+    if (racines.size() == 20) {
         for (size_t i = 0; i < 15; ++i) CHECK(!racines[i]->def->isBoss);
-        CHECK(racines[15]->def->id == "ecorce");
-        CHECK(racines[15]->genre == Fiche::Genre::Champion);
-        CHECK(racines[16]->def->id == "aieule_racine");
-        CHECK(racines[16]->genre == Fiche::Genre::Gardien);
+        std::set<std::string> champions;
+        for (size_t i = 15; i < 19; ++i) {
+            CHECK(racines[i]->genre == Fiche::Genre::Champion);
+            champions.insert(racines[i]->def->id);
+        }
+        CHECK((champions == std::set<std::string>{"ecorce", "eperviere", "deracine", "haute_voile"}));
+        CHECK(racines[19]->def->id == "aieule_racine");
+        CHECK(racines[19]->genre == Fiche::Genre::Gardien);
         CHECK(racines[0]->region.name == "Les Racines suspendues");
     }
     // Region by region, in the world's order; in each, the guardians last.
@@ -539,8 +544,17 @@ TEST_CASE("outremonde bestiaire 3: every shadow of a region open can be lifted �
     const LevelData level = monde();
     std::set<std::string> la;
     std::vector<std::string> file;
-    for (const LevelObject& o : level.objects)
-        if (o.type == "enemy" && la.insert(o.propStr("enemy")).second) file.push_back(o.propStr("enemy"));
+    // Every file of the world (2.211: three champions of the Racines are only in the second): a creature met there
+    // lifts its shadow as well, the save keeps what was seen whatever the file.
+    for (const outremonde::Monde::Fichier& fi : outremonde::Monde::lire().fichiers) {
+        std::string err;
+        const auto lu = outremonde::loadLevel(&err, fi.fichier.c_str());
+        if (!lu) std::printf("  bestiaire : %s illisible : %s\n", fi.fichier.c_str(), err.c_str());
+        CHECK(lu.has_value());
+        if (!lu) continue;
+        for (const LevelObject& o : lu->objects)
+            if (o.type == "enemy" && la.insert(o.propStr("enemy")).second) file.push_back(o.propStr("enemy"));
+    }
     while (!file.empty()) {  // what the creatures placed call, and what those call
         const EnemyDefinition* d = content().enemy(file.back());
         file.pop_back();
@@ -1092,11 +1106,16 @@ TEST_CASE("outremonde bestiaire 7: the tab measured — shadows, then all known,
                     int gardiens = 0;
                     for (int r = 0; r < 60 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
                         for (int i = 0; i < 140 && !v.ui().focused("pause/best" + std::to_string(r)); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
-                        const Fiche& f = e->vue.fiches[static_cast<size_t>(e->vue.choisi)];
-                        if (!f.def->isBoss) continue;
-                        verifierImage(v, e->vue, e->menu, e->onglets, quand.c_str());
-                        CHECK(v.ecrit(f.ouverte ? "Vaincu" : "Région pas encore ouverte."));  // a region to come: its band says so
-                        ++gardiens;
+                        // A row of golden cases holds several bosses (the four champions of the Racines, 2.211): each of them.
+                        v.debutDeRangee(e->vue);
+                        std::set<int> faits;
+                        for (int c = 0; c < 12 && faits.insert(e->vue.choisi).second; ++c, v.press(SDL_SCANCODE_RIGHT, SDLK_RIGHT, 2)) {
+                            const Fiche& f = e->vue.fiches[static_cast<size_t>(e->vue.choisi)];
+                            if (!f.def->isBoss) break;
+                            verifierImage(v, e->vue, e->menu, e->onglets, quand.c_str());
+                            CHECK(v.ecrit(f.ouverte ? "Vaincu" : "Région pas encore ouverte."));  // a region to come: its band says so
+                            ++gardiens;
+                        }
                     }
                     CHECK(gardiens == compte(e->vue.fiches, true));  // every guardian's band was measured
                     continue;

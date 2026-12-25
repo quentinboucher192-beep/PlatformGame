@@ -30,7 +30,7 @@ LOIN = 7  # règle 2 : aucune salle de même variante jusque-là (5 au Seuil et 
 PREMIERE = {"sol_interdit": 4, "grand_puits": 2, "tete_en_bas": 2, "pas_un_bruit": 5, "longue_meche": 3, "dedale_tuyaux": 4, "grande_casse": 2}
 MECANIQUES = {"", "lianes", "sous_plateformes", "troncs"}
 RECOMPENSES = {"eclats": "shard", "coeur": "heart_container", "coffre": "om_coffre", "objet": "om_objet", "cle": "om_objet",
-               "relique": "relic", "raccourci": None, "aucune": None}  # classe : ce que la salle doit alors contenir
+               "relique": "relic", "tablette": "power_unlock", "raccourci": None, "aucune": None}  # classe : ce que la salle doit alors contenir
 SANS_SIGNATURE = {"halte", "etal", "passage_retour", "grand_repere"}  # règle 3 : les exceptions du catalogue (le repère : un tous les REPERE passages, 2.200)
 
 # Ce que chaque objet émet (un autre nom de déclencheur ne dirait rien : l'événement ne partirait jamais).
@@ -4352,6 +4352,11 @@ def pas_un_bruit_alarme(K, R):
 # `boss` (une créature « boss » est aujourd'hui le gardien d'une région : son nom gardé, le test des antres).
 MEUTE_CHEF = {"racines": "baliveau", "conduits": "avaloir"}  # le chef de meute de chaque région (Conduits : un remplaçant)
 CHAMPION = {"racines": "ecorce", "conduits": "avaloir"}  # un champion par région (Conduits : un remplaçant)
+# 2.211 : cinq boss aux Racines (le gardien et quatre champions) : les variantes 2 à 4 sont trois autres bêtes, chacune sa récompense.
+# (bête, largeur et hauteur de l'arène, récompense : un pouvoir ou "coeur", le réceptacle avec une clé d'argent)
+CHAMPIONS = {2: ("eperviere", 28, 18, "charge_shot"), 3: ("deracine", 26, 15, "shield"), 4: ("haute_voile", 30, 18, "coeur")}
+TABLETTE = {"charge_shot": "Le Tir chargé : maintiens Attaque, puis relâche pour un tir qui perce.",
+            "shield": "Le Bouclier : tiens-le face aux tirs, il les arrête et les renvoie."}
 CHAMPION_AVANT = {"racines": "aubier"}  # 2.201 : rencontré avant lui (sa fiche) : il apprend le dos faible que le champion reprend
 # 2.201 : les rôles de la deuxième vague des Racines (tools/assetgen/characters/atelier_outremonde/racines_roles/fiches)
 MEUTE_NID = {"racines": "couvain"}  # une source qui fait naître des volants
@@ -4493,36 +4498,53 @@ def meute_totem(K, R):
     K.sans(R, [zone], eclats)
 
 
-@type_de_salle(depuis=(2,), tension=3, combat=True)
+@type_de_salle(depuis=(2, 12, 12, 12), tension=3, combat=True)
 def champion(K, R, v):
-    """1. L'écorcé : seul dans son arène. Deux branches basses pour lui passer dans le dos ; sa chute ouvre l'alcôve
-    de la clé d'argent."""
+    """Seul dans son arène, une bête au nom et à la barre ; sa chute ouvre l'alcôve. 1. L'Écorcé : deux branches basses pour lui
+    passer dans le dos, la clé d'argent. 2. L'Épervière (2.211) : un mur plein à chaque bout pour l'y plaquer, deux corniches
+    à cinq tuiles ; la tablette du Tir chargé. 3. Le Déraciné : sauter par-dessus sa roulade ; la tablette du Bouclier.
+    4. Haute-Voile : une graine qui ne se pose jamais, une arène haute ; un réceptacle de cœur et une clé d'argent."""
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
-    if any(f["type"] == "champion" and K.region(n) == K.region(R.id) for n, f in K.fiches(sauf=R.id).items() if n != "antre"):
-        raise K.Impossible("un champion par région : il a déjà son arène")  # 2.201 : une bête par région (CHAMPION)
+    region = K.region(R.id)
+    if v > 1 and region != "racines":
+        raise K.Impossible("ces bêtes sont celles des Racines")
+    if any(f["type"] == "champion" and f["variante"] == v and K.region(n) == region for n, f in K.fiches(sauf=R.id).items() if n != "antre"):
+        raise K.Impossible("une bête par région : elle a déjà son arène")  # 2.201 : une par région ; 2.211 : une par variante
     L = K.L
-    E = meute_salle(K, R, 26, 15, ["cle"])  # 2.201 : quinze tuiles de plafond (la fiche de L'Écorcé)
+    nom, large, haut, gain = (CHAMPION[region], 26, 15, "cle") if v == 1 else CHAMPIONS[v]
+    E = meute_salle(K, R, large, haut, ["coeur" if gain == "coeur" else "tablette" if v > 1 else "cle"])
     A = E.A
     # boss : gardé une fois battu (« gardien_x_y » de la sauvegarde) ; hors d'un antre, il n'ouvre aucun voyage (Voyage.cpp)
-    bete = L.enemy(CHAMPION[K.region(R.id)], E.u(E.n / 2 + 2), A, patrol_tiles=5, dormant=True, boss=True)
-    # Devant l'entrée, hors de l'arène, loin du mur et des portes de la salle (7 tuiles) : six tuiles de sol de chaque côté. Les
-    # branches d'un escalier au-dessus ne gênent pas (il marche dessous) : seul compte ce qui tient le sol.
-    a, b = (R.X0 + 8, E.x0 - 1) if E.s > 0 else (E.x1 + 1, R.x1 - 8)
-    sol = [K.T * v for v in (a, R.F - 6, b - a, 6)]
-    if CHAMPION_AVANT.get(K.region(R.id)) and b - a >= 13 and not any(
-            o["type"] not in ("oneway", "decor", "light", "emitter", "shard") and o["rect"][0] < sol[0] + sol[2] and sol[0] < o["rect"][0] + o["rect"][2]
-            and o["rect"][1] < sol[1] + sol[3] and sol[1] < o["rect"][1] + o["rect"][3] for o in L.data["objects"]):
-        L.enemy(CHAMPION_AVANT[K.region(R.id)], (a + b) / 2, A, patrol_tiles=2)
-    for a, b in ((5, 8), (E.n - 5, E.n - 2)):
-        L.oneway(*E.u(a, b), A - 3, K.BRANCH)
+    bete = L.enemy(nom, E.u(E.n / 2 + 2), A - (6 if v in (2, 4) else 0), patrol_tiles=5, dormant=True, boss=True)
+    if v == 1:
+        # Devant l'entrée, hors de l'arène, loin du mur et des portes de la salle (7 tuiles) : six tuiles de sol de chaque côté.
+        # Les branches d'un escalier au-dessus ne gênent pas (il marche dessous) : seul compte ce qui tient le sol.
+        a, b = (R.X0 + 8, E.x0 - 1) if E.s > 0 else (E.x1 + 1, R.x1 - 8)
+        sol = [K.T * v for v in (a, R.F - 6, b - a, 6)]
+        if CHAMPION_AVANT.get(region) and b - a >= 13 and not any(
+                o["type"] not in ("oneway", "decor", "light", "emitter", "shard") and o["rect"][0] < sol[0] + sol[2] and sol[0] < o["rect"][0] + o["rect"][2]
+                and o["rect"][1] < sol[1] + sol[3] and sol[1] < o["rect"][1] + o["rect"][3] for o in L.data["objects"]):
+            L.enemy(CHAMPION_AVANT[region], (a + b) / 2, A, patrol_tiles=2)
+    for a, b in ((5, 8), (E.n - 5, E.n - 2)) if v in (1, 3) else ((5, 9), (E.n - 6, E.n - 2)):
+        L.oneway(*E.u(a, b), A - (3 if v in (1, 3) else 5), K.BRANCH)
+    if v == 4:
+        L.oneway(*E.u(E.n // 2 - 2, E.n // 2 + 2), A - 10, K.BRANCH)
     x = sum(E.alc) / 2
     L.light(x, A - 1.5, "#cfe8ff", 70, 0.1)
-    cle = L.obj("om_objet", [x * T - 8, A * T - 28, 16, 16], props={"objet": "cleargent", "n": 1})
-    L.sign(E.u(1) + 0.5, A, "Une seule bête garde cette salle. Elle tombée, la clé d'argent est à toi.")
-    zone = meute_fin(K, R, E, bete, [], cle, "le champion")
-    K.sans(R, [zone], [cle])
-    K.tiers(R, top_limit=R.F - 18)
+    if gain == "cle":
+        tresors = [L.obj("om_objet", [x * T - 8, A * T - 28, 16, 16], props={"objet": "cleargent", "n": 1})]
+        texte = "Une seule bête garde cette salle. Elle tombée, la clé d'argent est à toi."
+    elif gain == "coeur":
+        tresors = [L.heart(x - 0.9, A - 1.5), L.obj("om_objet", [(x + 0.9) * T - 8, A * T - 28, 16, 16], props={"objet": "cleargent", "n": 1})]
+        texte = "Une seule bête garde cette salle. Elle tombée, un cœur de plus et une clé d'argent sont à toi."
+    else:
+        tresors = [L.power(x, A - 1.5, gain, TABLETTE[gain])]
+        texte = "Une seule bête garde cette salle. Elle tombée, sa tablette de pouvoir est à toi."
+    L.sign(E.u(1) + 0.5, A, texte)
+    zone = meute_fin(K, R, E, bete, [], tresors[0], "le champion")
+    K.sans(R, [zone], tresors)
+    K.tiers(R, top_limit=R.F - (haut + 3))
 
 
 @type_de_salle(depuis=(2,), tension=1, combat=True)

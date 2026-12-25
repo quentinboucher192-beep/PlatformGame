@@ -33,12 +33,20 @@
    "name": "Astrarque"
   },
   {
+   "id": "aubier",
+   "name": "Aubier"
+  },
+  {
    "id": "aurorax",
    "name": "Aurorax"
   },
   {
    "id": "avaloir",
    "name": "Avaloir"
+  },
+  {
+   "id": "baliveau",
+   "name": "Baliveau"
   },
   {
    "id": "bechon",
@@ -97,6 +105,10 @@
    "name": "Coulaile"
   },
   {
+   "id": "couvain",
+   "name": "Couvain"
+  },
+  {
    "id": "creusard",
    "name": "Creusard"
   },
@@ -125,8 +137,16 @@
    "name": "Cryowyrm"
   },
   {
+   "id": "cupule",
+   "name": "Cupule"
+  },
+  {
    "id": "cymbalune",
    "name": "Cymbalune"
+  },
+  {
+   "id": "deracine",
+   "name": "Le Déraciné"
   },
   {
    "id": "dragon_abysse",
@@ -293,6 +313,10 @@
    "name": "Éclat stellaire"
   },
   {
+   "id": "ecorce",
+   "name": "L'Écorcé"
+  },
+  {
    "id": "ember_mite",
    "name": "Braisite"
   },
@@ -303,6 +327,10 @@
   {
    "id": "enlisard",
    "name": "Enlisard"
+  },
+  {
+   "id": "eperviere",
+   "name": "L'Épervière"
   },
   {
    "id": "etincelle",
@@ -417,12 +445,20 @@
    "name": "Cœur de gravité de Graviton"
   },
   {
+   "id": "greffon",
+   "name": "Greffon"
+  },
+  {
    "id": "grenaillon",
    "name": "Grenaillon"
   },
   {
    "id": "gueusard",
    "name": "Gueusard"
+  },
+  {
+   "id": "haute_voile",
+   "name": "Haute-Voile"
   },
   {
    "id": "heartbreaker",
@@ -729,6 +765,10 @@
    "name": "Tufarque"
   },
   {
+   "id": "tuteur",
+   "name": "Tuteur"
+  },
+  {
    "id": "vanne",
    "name": "Vanne de pression"
   },
@@ -751,6 +791,10 @@
   {
    "id": "voilesel",
    "name": "Voilesel"
+  },
+  {
+   "id": "volubile",
+   "name": "Volubile"
   },
   {
    "id": "weaver",
