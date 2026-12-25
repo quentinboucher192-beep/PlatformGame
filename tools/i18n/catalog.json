@@ -83752,6 +83752,12 @@
    ]
   },
   {
+   "fr": "Outremonde : neuf rangs de salles de plus tout en bas — 483 salles au lieu de 339 (144 nouvelles, dont une grande salle de quatre cases), 421 créatures au lieu de 308, 31 balises, trente-quatre coffres (dont quatre de cristal) et vingt-quatre clés de plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : Nova change de forme — battre L'Aïeule-Racine donne Mini, plus de deux fois plus petite : elle se glisse dans les fissures et les tuyaux d'une case et marche sur les fils, mais saute moins haut et perd deux cœurs par coup. Une forme garde les pouvoirs de Nova",
    "where": [
     "data/news/changelog.json"
@@ -83843,6 +83849,12 @@
   },
   {
    "fr": "Outremonde : un sac de 24 cases dans la pause (déplacer, empiler, trier, utiliser) et un objet rapide en jeu avec Haut + Interagir ; les éclats sont la monnaie",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : une barre d'objets toujours visible sous les pouvoirs — cinq cases, touches 1 à 5 pour utiliser, molette ou Bas + Interagir pour choisir, Haut + Interagir pour utiliser la case choisie. Un objet utilisable nouveau s'y range tout seul ; dans le sac, « Épingler à la barre » ou une case de la rangée du haut.",
    "where": [
     "data/news/changelog.json"
    ]

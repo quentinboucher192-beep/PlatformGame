@@ -24815,6 +24815,8 @@
     "Choisis un objet pour le déplacer, l'utiliser ou l'épingler à la barre.": "Choose an item to move it, use it or pin it to the bar.",
     "Valide : l'objet tenu s'épingle dans cette case de la barre.": "Confirm: the item you hold is pinned in this slot of the bar.",
     "pour l'utiliser en jeu, une fois sa case choisie (Bas + Interagir)": "to use it in game, once its slot is chosen (Down + Interact)",
-    "Case {0} de la barre : touche {1} pour l'utiliser en jeu.": "Bar slot {0}: key {1} uses it in game."
+    "Case {0} de la barre : touche {1} pour l'utiliser en jeu.": "Bar slot {0}: key {1} uses it in game.",
+    "Outremonde : neuf rangs de salles de plus tout en bas — 483 salles au lieu de 339 (144 nouvelles, dont une grande salle de quatre cases), 421 créatures au lieu de 308, 31 balises, trente-quatre coffres (dont quatre de cristal) et vingt-quatre clés de plus.": "Otherworld: nine more rows of rooms at the very bottom — 483 rooms instead of 339 (144 new ones, one of them a large four-cell room), 421 creatures instead of 308, 31 more beacons, thirty-four more chests (four of them crystal) and twenty-four more keys.",
+    "Outremonde : une barre d'objets toujours visible sous les pouvoirs — cinq cases, touches 1 à 5 pour utiliser, molette ou Bas + Interagir pour choisir, Haut + Interagir pour utiliser la case choisie. Un objet utilisable nouveau s'y range tout seul ; dans le sac, « Épingler à la barre » ou une case de la rangée du haut.": "Otherworld: an item bar always on screen under the powers — five slots, keys 1 to 5 to use, mouse wheel or Down + Interact to choose, Up + Interact to use the chosen slot. A new usable item goes there by itself; in the bag, \"Pin to the bar\" or a slot of the top row."
   }
 }
