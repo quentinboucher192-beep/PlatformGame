@@ -83518,6 +83518,12 @@
    ]
   },
   {
+   "fr": "Outremonde : deux rangs de salles de plus tout en bas — 339 salles au lieu de 310 (29 nouvelles), 308 créatures au lieu de 284, 6 balises, six coffres (dont un de cristal) et quatre clés de plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : devant un coffre fermé, le jeu dit quelle clé il faut et où la trouver (bronze : au sol dans d'autres salles ; argent : dans les coffres en bois ; cristal : dans les coffres en fer)",
    "where": [
     "data/news/changelog.json"
