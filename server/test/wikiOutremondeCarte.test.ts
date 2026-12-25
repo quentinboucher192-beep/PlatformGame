@@ -27,8 +27,11 @@ function gameRoomAt(x: number, y: number): any {
     return best;
 }
 /** The two rooms a wall parts: the ones a step before and a step behind it, by its two faces. */
-const facing = ([x, y, w, h]: number[]) =>
-    (w! > h! ? [[x! + w! / 2, y! - 2], [x! + w! / 2, y! + h! + 2]] : [[x! - 2, y! + h! / 2], [x! + w! + 2, y! + h! / 2]]).map(([px, py]) => gameRoomAt(px!, py!)?.id).sort();
+const facing = ([x, y, w, h]: number[]) => {
+    const ids = (w! > h! ? [[x! + w! / 2, y! - 2], [x! + w! / 2, y! + h! + 2]] : [[x! - 2, y! + h! / 2], [x! + w! + 2, y! + h! / 2]]).map(([px, py]) => gameRoomAt(px!, py!)?.id);
+    // A wall at the edge of the world (2.202: a niche in the floor of the last row) has no room behind it: it faces its own room.
+    return ids.map((id) => id ?? ids.find(Boolean)).sort();
+};
 /** The picture of a piece of decor: its tint, when it has one, is baked in it. */
 const picture = (o: any) => o.props.sprite + (o.props.tint === "#ffffff" ? "" : "@" + o.props.tint.slice(1));
 /** The objects of a type by their place: a search through the list for each one would grow with the square of the world. */
