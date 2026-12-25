@@ -26,6 +26,7 @@
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics6.h"
 #include "game/online/LevelFingerprint.h"
+#include "game/outremonde/Monde.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
 #include "tests/TestFramework.h"
@@ -230,13 +231,13 @@ struct Golden {
 /// Fifteen seconds of play from the Seuil and from balises of the world as delivered, every zone awake (the whole
 /// world runs: its creatures, its moving branches, its pickups). What these runs come to — first measured with the game of
 /// the 2.194, before anything of the « grand monde » was written, and measured again each time a release changed the
-/// delivered world on purpose (last: the 2.207, its 47 rooms of three rows more). `kGoldenWorld`: the world and the creatures they were played on
+/// delivered world on purpose (last: the 2.208, the couture's room r-2_33 with its pipe down to the second file). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "1e13183966afd08c0bf9a33019d8fda6e81615eaad7a7b7cea389742022c6ccb";  // 2.207.0 : 582 salles
+constexpr const char* kGoldenWorld = "57800d9ab0112cbf15cd414662a1af1a5d4834d652d159601d062a99061a2d2c";  // 2.208.0 : 582 salles et la couture (r-2_33)
 const Golden kGolden[] = {
-    {"", 0xbe30394f320b19deull},
-    {"balise_-10928_2536", 0xb30df71ed0779beeull},
+    {"", 0x294a19fc748b48c6ull},
+    {"balise_-10928_2536", 0xeb8bd278c9fcbd5bull},
 };
 
 }  // namespace
@@ -765,11 +766,19 @@ TEST_CASE("outremonde grand monde: the scene opens a save in a file whose corner
         app.runFrames(5);
     });
     // Written in the world's frame: the map says where its first cell is, the camp and the bag are where they were.
+    // 2.208: the world in two files — the map kept spans this file as it is (grown) and the depths below, as indexed.
+    Rect frame{grown.bounds.x - d.x, grown.bounds.y - d.y, grown.bounds.w, grown.bounds.h};
+    const outremonde::Monde monde = outremonde::Monde::lire();
+    for (size_t i = 1; i < monde.fichiers.size(); ++i) frame = frame.united(monde.fichiers[i].rect);
+    ExploredMap world;
+    world.reset(frame);
+    CHECK(world.cols >= cols);  // (the grown file is shifted here, the depths stay where the index puts them)
+    CHECK(world.rows > rows);
     Json kept = savedNow();
     CHECK(kept.is_object());
-    CHECK((jfield(jfield(kept, "map"), "origine") == Json::array({-static_cast<int>(d.x), -static_cast<int>(d.y)})));
-    CHECK(jfield(jfield(kept, "map"), "columns").get<int>() == cols);
-    CHECK(jfield(jfield(kept, "map"), "rows").get<int>() == rows);
+    CHECK((jfield(jfield(kept, "map"), "origine") == Json::array({static_cast<int>(frame.x), static_cast<int>(frame.y)})));
+    CHECK(jfield(jfield(kept, "map"), "columns").get<int>() == world.cols);
+    CHECK(jfield(jfield(kept, "map"), "rows").get<int>() == world.rows);
     {
         const outremonde::Etat e = outremonde::Etat::fromJson(jfield(kept, "objets"), 0);
         CHECK(!e.camp);
@@ -797,7 +806,12 @@ TEST_CASE("outremonde grand monde: the scene opens a save in a file whose corner
         }
         app.runFrames(5);
     });
-    CHECK(!jfield(savedNow(), "map").contains("origine"));  // back at the world's corner: the file of before
+    // Back in the file of before: the map at the corner of the world it makes with the depths (no « origine » at 0, 0).
+    Rect back = level->bounds;
+    for (size_t i = 1; i < monde.fichiers.size(); ++i) back = back.united(monde.fichiers[i].rect);
+    const Json backMap = jfield(savedNow(), "map");
+    if (back.x == 0.0f && back.y == 0.0f) CHECK(!backMap.contains("origine"));
+    else CHECK((jfield(backMap, "origine") == Json::array({static_cast<int>(back.x), static_cast<int>(back.y)})));
 
     // 3. A map that says a place off the cells (a file changed by hand): not laid askew — the rooms entered, whole.
     Json askew = old;

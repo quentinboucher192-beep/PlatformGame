@@ -295,8 +295,47 @@ abîmé est refusé en entier et le jeu joue alors son seul fichier livré. L'en
 le premier fichier de l'index. Le test « outremonde monde » compare l'index à chaque fichier (place,
 salles, régions, balises) : **après toute régénération du monde, relancer l'outil**, sinon ce test le dit.
 
-Aujourd'hui l'index nomme un seul fichier ; rien ne change pour le joueur. Les coutures entre fichiers
-(étape 5) s'y ajouteront.
+Depuis la 2.208, l'index nomme deux fichiers (étape 5 ci-dessous).
+
+### Étape 5, construite : la couture (2.208)
+
+Le fichier des Racines était plein (44 725 objets pour 45 000 permis). Le monde passe donc à **deux
+fichiers** : `seuil` (`data/outremonde/outremonde.json`, les rangs 0 à 33, inchangé à la salle de la
+couture près) et `profondeurs` (`data/outremonde/profondeurs.json`, les rangs 34 et plus, toujours la
+région des Racines). Le générateur (`outremonde.py`, `COUPES`, `FICHIERS`, `partager()`) bâtit le monde
+d'un bloc puis le coupe par rangée ; les deux fichiers ont **le même repère** (même coin, même
+`origine`) et se partagent la bande de roche de deux tuiles entre eux (l'index l'accepte, 32 px au plus).
+Une région peut donc tenir dans plusieurs fichiers ; `fichierDe` donne le premier.
+
+**Ce qui se compte sur le monde.** Chaque fichier porte `outremonde.ailleurs` : ce que contiennent les
+autres fichiers et qui se compte (pouvoirs, formes, cœurs de cristal par identifiant, nombre de
+fragments, antres et leurs gardiens, identifiants des salles). Le jeu s'en sert pour : les pouvoirs
+gardés (`apply`), les cœurs (pris d'après `taken`), les éclats (fragments pris ailleurs), les formes
+offertes, le voyage et le plafond des cœurs (antres battus ailleurs), et « Salles visitées N / total ».
+
+**La couture elle-même** : deux tuyaux debout, l'un au sol de la salle `r-2_33` (premier fichier),
+l'autre au sol de `r-2_34` (second), avec un panneau chacun. Un tuyau de couture porte `fichier` (l'id de
+l'autre fichier dans l'index) et `vers` (l'id de l'autre tuyau) ; il n'a pas de `link`. Bas sur sa
+bouche : Nova s'enfonce comme dans tout tuyau, puis la simulation demande la couture
+(`GameWorld::requestCouture`) ; la scène lit l'autre fichier **hors du fil principal** (elle commence
+dès que Nova entre dans la salle du tuyau), enregistre la partie avec `fichier`, puis rebâtit la scène
+sur l'autre fichier, sous le même fondu qu'une chute, Nova debout sur l'autre tuyau. Pendant l'attente
+le monde est figé. La couture est refusée pendant une suite, Nova morte, une embuscade ou un gardien ;
+refusée ou impossible (fichier illisible), Nova ressort par la bouche du tuyau. La salle du bas a une
+balise, et aucune embuscade ne ferme une salle de couture.
+
+**La sauvegarde** nomme le fichier où Nova se trouve (`fichier`, absent pour le premier : une
+sauvegarde du premier fichier est celle d'avant, à la clé près). « Recommencer » ou une pierre de retour
+vers le Seuil depuis le second fichier rouvrent le premier ; une vie perdue ramène à la dernière balise touchée,
+dans le fichier où elle est (avec deux fichiers : l'autre, si elle n'est pas dans celui-ci). La carte de la pause garde les cases vues de
+l'autre fichier (cadre du monde entier, `omCadre_`).
+
+**Provisoire, écrit ici pour ne pas l'oublier** :
+* le voyage de balise en balise ne va que vers les balises du fichier où l'on est et vers le Seuil ;
+* la carte de la pause ne dessine que le fichier ouvert (les cases vues de l'autre sont gardées) ;
+* une partie qui passe une couture est un replay par fichier (les entrées d'une partie restent par
+  fichier, comme prévu à l'étape 5) ;
+* aucune salle de passage « de région à région » : la couture d'aujourd'hui est dans une seule région.
 
 ### Ce qu'une chute coûte vraiment (vérifié dans le moteur)
 

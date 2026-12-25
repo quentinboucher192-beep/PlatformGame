@@ -136,7 +136,7 @@ class K:
         """Les passages de la salle, nommés comme le fait la preuve : {nom: (x, y)}. O0…, E0… (portes, de haut en bas : le bord
         de la salle et la ligne où l'on marche), H0… (plafond), B0… (sol) : de gauche à droite, la première colonne du trou."""
         lieux = {"O": [(R.X0, y) for c, y in R.doors if c == "w"], "E": [(R.x1, y) for c, y in R.doors if c == "e"],
-                 "H": [(x, R.Y0) for x, w in R.holes if w == "n"], "B": [(x, R.F) for x, w in R.holes if w == "s"]}
+                 "H": [(x, R.Y0) for x, w in R.holes if w == "n"], "B": [(x, R.F) for x, w in R.holes if w == "s" and x != getattr(R, "couture", None)]}
         return {"%s%d" % (c, i): l for c, ls in lieux.items() for i, l in enumerate(sorted(ls))}
 
     def preuves(self, R):
@@ -2890,13 +2890,74 @@ def sol_interdit(K, R, v):
     K.sans(R, [levier if v == 1 else socle], tresor + [fin])
 
 
-@type_de_salle(depuis=(1, 1, 0, 1), tension=3, forme="large")
+_LA_MONTEE_TEXTE = ("Au fond de ce puits, une dalle : dès que tu pèses dessus, la porte se ferme et la sève acide monte. "
+                    "Grimpe de branche en branche jusqu'au butin, tout en haut, avant qu'elle te rattrape.")
+
+
+def _la_montee(K, R):
+    """3 La montée (2.208) : un puits contre un mur sans porte, fermé au pied par une porte ouverte. La dalle de son fond
+    ferme cette porte et lance une marée (`tide`) de sève acide (un `liquid` qui tue d'une touche) ; on grimpe de branche en
+    branche jusqu'à la corniche du butin. Là, la sève redescend et une porte s'ouvre en haut, sur le dehors. Mourir (sortir
+    du puits) fait redescendre la sève et rouvre le pied : la salle attend qu'on revienne. Rien que des objets du moteur."""
+    L, F = K.L, R.F
+    W = 12                                                   # le dedans du puits, depuis le mur ; sa paroi est à W
+    haut = min(F - R.Y0, 36)                                 # dans une salle haute, le puits s'arrête sous un toit
+    cols, x, s = _mur_qui_ment_bloc(K, R, W + 4, haut)
+    y0 = F - haut
+
+    def roche(a, b, ya, yb):  # de a à b tuiles du mur, des lignes ya à yb (L.solid veut x0, y0, x1, y1)
+        return L.solid(cols(a, b)[0], ya, cols(a, b)[1], yb, K.ROCK)
+    if y0 > R.Y0:
+        roche(0, W + 1, y0, y0 + 1)
+        y0 += 1
+    corniche = y0 + 6                                        # le sol du butin, contre la paroi
+
+    def paroi(ya, yb):  # sans prise : on monte par les branches
+        K.objet(roche(W, W + 1, ya, yb))["props"]["grip"] = False
+    paroi(y0, corniche - 5)
+    paroi(corniche, F - 5)
+    porte_haut = L.door(cols(W, W + 1)[0], corniche - 5, 5)     # fermée : on n'entre pas par le haut
+    pied = L.door(cols(W, W + 1)[0], F - 5, 5, open_=True)
+    roche(7, W, corniche, corniche + 1)
+    roche(W + 1, W + 3, corniche, corniche + 1)  # dehors, le seuil de la porte du haut
+    # Une branche toutes les 4 tuiles, contre le mur puis contre la paroi ; la plus haute contre le mur, sous la corniche.
+    ys = list(range(F - 4, corniche + 3, -4))
+    for i, y in enumerate(ys):
+        L.oneway(*(cols(0, 5) if (len(ys) - 1 - i) % 2 == 0 else cols(7, W)), y, K.BRANCH)
+    # La sève dort dans l'épaisseur du sol, sur la couche du fond : la roche la cache. Elle monte jusque sous la corniche.
+    seve = L.obj("liquid", [cols(0, W)[0] * T, (F + 1) * T, W * T, T], "bg_decor", {"kind": "acid"})
+    vitesse = round((2.5 + 1.5 * K.eloignement(R.id)) * T)  # 2,5 à 4 tuiles par seconde, plus vite loin du Seuil
+    maree = L.obj("tide", [cols(0, W)[0] * T, F * T, W * T, T], "gameplay", {"liquid": seve, "rise": (F - corniche) * T, "speed": vitesse})
+    gain = _parcours_fiche(K, R, ("eclats", "objet"), mortelle=True)
+    dalle = L.pressure_plate(cols(1, W - 2)[0], F, [], w_tiles=W - 3, world="ruines")  # tout le fond : on ne passe pas à côté
+    L.event(dalle, "pressed", [{"type": "close", "target": pied}], once=False)
+    L.event(dalle, "pressed", [{"type": "open", "target": maree}], once=False, delay=1.0)
+    dedans = L.trigger(cols(0, W)[0], y0, cols(0, W)[1], F, once=False)  # en sortir, ou y mourir, remet tout
+    L.event(dedans, "exit", [{"type": "close", "target": maree}, {"type": "open", "target": pied}], once=False)
+    tresor = _portes_en_bascule_tresor(K, x(9.5), corniche, gain, "gfiole", n=8 if gain == "eclats" else 1)
+    fin = L.trigger(cols(8, 11)[0], corniche - 4, cols(8, 11)[1], corniche)
+    L.event(fin, "enter", [{"type": "close", "target": maree}, {"type": "open", "target": porte_haut}])
+    K.reussie(R, fin, "enter", retirer=[dalle], changer={porte_haut: {"open": True}})
+    for y in (F - 3, (F + corniche) // 2, corniche - 3):
+        L.light(x(6), y, "#b7ff8a", 70, 0.1)
+    L.sign(x(W + 2.5), F, _LA_MONTEE_TEXTE)
+    for p in K.passages(R):
+        K.preuve(R, "jusqu'à la dalle depuis " + p, p, (x(W / 2), F))
+    K.preuve(R, "la montée, de la dalle au butin", (x(W / 2), F), tresor[0])
+    K.preuve(R, "du butin au dehors, par la porte du haut", (x(9.5), corniche), (x(W + 2), F))
+    K.tiers(R, top_limit=F - 12)
+
+
+@type_de_salle(depuis=(1, 1, 10, 1), tension=3, forme="large")
 def danger_aux_trousses(K, R, v):
     """Une galerie haute, au-dessus du passage : un mur de ronces s'y met en marche derrière Nova.
     1 La fourche : on court devant lui, par le sol sûr ou par les appuis riches du dessus.
     2 Le butin qui pèse : il ne part que lorsqu'on prend le butin au fond ; on ressort par où l'on est venue.
+    3 La montée (2.208) : un puits où monte la sève acide (_la_montee).
     4 Se laisser doubler : il va plus vite que Nova ; on se couche dans une fosse, il passe, on repart derrière lui.
-    (3, La montée, et 5, La bande de créatures, ne sont pas écrites.)"""
+    (5, La bande de créatures, n'est pas écrite.)"""
+    if v == 3:
+        return _la_montee(K, R)
     v = {1: 1, 2: 2, 4: 3}[v]  # dans le code ci-dessous, 3 : se laisser doubler
     L, F, T = K.L, R.F, K.T
     G = F - 18  # le sol de la galerie

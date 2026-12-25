@@ -96,6 +96,8 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | `tools/levelgen/outremonde_essai.py` | L'essai « agrandir le monde » : une salle ajoutée dans chaque case voisine, puis plusieurs livraisons de suite, sur des copies ; rien de livré ne doit bouger, les salles typées à l'octet près |
 | `tools/levelgen/outremonde_preuve.py` | La preuve qu'une salle se traverse et se réussit, dans un arbre d'essai hors du dépôt ([« Prouver une salle »](OUTREMONDE_SALLES.md)) |
 | `data/outremonde/outremonde.json` | Le monde généré (ne pas l'éditer à la main) ; `metadata.outremonde` liste régions et salles |
+| `data/outremonde/profondeurs.json` | Le second fichier du monde (2.208, rangs 34 et plus), généré avec le premier ; un tuyau de couture les relie (`docs/OUTREMONDE_GRAND_MONDE.md`, étape 5) |
+| `data/outremonde/monde.json` | L'index du monde : ses fichiers, leur place et ce qu'ils contiennent (`tools/levelgen/outremonde_monde.py`) |
 | `game/outremonde/Outremonde.h/.cpp` | Les salles (`Layout`), la sauvegarde (`Save`), le monde tel que la sauvegarde le fait (`apply`) |
 | `ui/screens/GameScene.cpp` | `outremondePrepare`, `outremondeStart`, `outremondeEvent`, `outremondeUpdate`, `outremondeSave` |
 | `tests/test_outremonde.cpp` | Les vérifications (voir plus bas) |
@@ -318,6 +320,10 @@ pouvoir, balise) et en quittant :
 * `vues` : les **créatures rencontrées** (onglet « Bestiaire » de la pause), par l'identifiant de leur définition.
   Absente d'une sauvegarde plus ancienne, elle vaut une liste vide : tout est en ombre, sauf les gardiens battus
   (lus dans `taken`) ; `version` reste 1. Écrite à la première rencontre seulement.
+* `fichier` (2.208) : le fichier du monde où Nova se trouve, par son id dans `data/outremonde/monde.json`
+  (`profondeurs`). Absente pour le premier fichier : une sauvegarde d'avant la 2.208 est une sauvegarde du premier.
+  Un id inconnu ou un fichier illisible rouvre le premier fichier. Les noms de `visited`, `taken`, `reussies` valent
+  pour le monde entier ; `checkpoint` est une balise du fichier nommé, `map` couvre le cadre du monde entier.
 * Un fichier abîmé donne ce qui peut en être lu : chaque champ est vérifié, le reste est ignoré.
 * Un fichier qui n'est plus une sauvegarde (coupé, vide) est mis de côté sous le nom `outremonde.json.corrupt`,
   jamais écrasé ; Nova repart alors du Seuil.

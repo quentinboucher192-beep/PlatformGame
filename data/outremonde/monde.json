@@ -21,6 +21,25 @@
    ],
    "salles": 582,
    "balises": 121
+  },
+  {
+   "id": "profondeurs",
+   "fichier": "outremonde/profondeurs.json",
+   "origine": [
+    -6912,
+    0
+   ],
+   "rect": [
+    -6912,
+    21760,
+    26528,
+    2592
+   ],
+   "regions": [
+    "racines"
+   ],
+   "salles": 66,
+   "balises": 14
   }
  ],
  "regions": [

@@ -13,6 +13,7 @@ namespace cosmic::outremonde {
 namespace {
 
 constexpr double kEdge = 1.0e7;  // no world goes that far (as origineOf)
+constexpr float kBande = 32.0f;  // the rock two files of the world share at most (tools/levelgen/outremonde.py, bandes)
 
 bool plainId(const std::string& s) {
     return !s.empty() && s.size() <= 32 &&
@@ -87,7 +88,10 @@ std::optional<Monde> Monde::fromJson(const Json& j, std::string* error) {
         e.balises = count(f, "balises", 100000);
         if (e.salles <= 0 || e.balises < 0) return no("comptes refusés : " + e.id);
         for (const Fichier& other : m.fichiers) {
-            if (other.rect.intersects(e.rect)) return no(e.id + " et " + other.id + " se recouvrent");
+            // Step 5: two files cut from one region share the rock between them (its band of two tiles), nothing more.
+            const float iw = std::min(other.rect.right(), e.rect.right()) - std::max(other.rect.x, e.rect.x);
+            const float ih = std::min(other.rect.bottom(), e.rect.bottom()) - std::max(other.rect.y, e.rect.y);
+            if (iw > kBande && ih > kBande) return no(e.id + " et " + other.id + " se recouvrent");
             if (other.fichier == e.fichier) return no("fichier nommé deux fois : " + e.fichier);
         }
         m.fichiers.push_back(std::move(e));
@@ -105,9 +109,9 @@ std::optional<Monde> Monde::fromJson(const Json& j, std::string* error) {
         l.fichier = static_cast<int>(in - m.fichiers.data());
         m.regions.push_back(std::move(l));
     }
-    for (const Fichier& f : m.fichiers)
+    for (const Fichier& f : m.fichiers)  // step 5: a region may go on in the next files (its entry names the first)
         for (const std::string& id : f.regions)
-            if (!seen.contains(id) || m.fichierDe(id) != &f) return no("région sans fiche, ou dans deux fichiers : " + id);
+            if (!seen.contains(id)) return no("région sans fiche : " + id);
     return m;
 }
 
@@ -159,7 +163,7 @@ std::string Monde::ecart(const Fichier& f, const LevelData& level) const {
         if (std::any_of(lay.rooms.begin(), lay.rooms.end(), [&](const Room& room) { return room.region == r.id; })) held.push_back(r.id);
     if (held != f.regions) return "regions";
     for (const Room& room : lay.rooms)
-        if (fichierDe(room.region) != &f) return "salle d'une région d'un autre fichier : " + room.id;
+        if (std::find(f.regions.begin(), f.regions.end(), room.region) == f.regions.end()) return "salle d'une région d'un autre fichier : " + room.id;
     for (const Region& r : lay.regions) {
         const auto known = std::find_if(regions.begin(), regions.end(), [&](const Lieu& l) { return l.region.id == r.id; });
         if (known != regions.end() && (known->region.name != r.name || known->region.color != r.color)) return "nom ou couleur de " + r.id;

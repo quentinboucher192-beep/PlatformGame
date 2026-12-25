@@ -47,13 +47,18 @@ TEST_CASE("outremonde monde: the index names every file of the world and agrees 
             const Vec2 c = r.rect.center() + f.origine;
             CHECK(m->fichierA(c) == &f);
         }
-        for (const std::string& id : f.regions) CHECK(m->fichierDe(id) == &f);
+        for (const std::string& id : f.regions) CHECK(m->fichierDe(id) != nullptr);  // a region's entry names its first file
     }
     CHECK(m->salles() == rooms);
-    // The world of today: one file, the Seuil and the Racines.
-    CHECK(m->fichiers.size() == 1);
+    // The world of today (2.208, step 5): two files, the Seuil and the Racines, then the Racines' depths below them —
+    // one frame (the same corner), the rock between them in both.
+    CHECK(m->fichiers.size() == 2);
     CHECK((m->fichiers[0].origine == Vec2{-6.0f * 1152.0f, 0.0f}));  // 2.200.0: the world grew six rooms to the left
+    CHECK(m->fichiers[1].origine == m->fichiers[0].origine);
+    CHECK(m->fichiers[1].rect.y == m->fichiers[0].rect.bottom() - 32.0f);
+    CHECK(m->fichiers[1].regions == std::vector<std::string>{"racines"});
     CHECK(m->regions.size() == 2);
+    CHECK(m->fichierDe("racines") == &m->fichiers[0]);
     CHECK(m->fichierDe("seuil") == &m->fichiers[0]);
     CHECK(m->fichierDe("ailleurs") == nullptr);
     CHECK(m->fichierA(m->fichiers[0].origine + Vec2{-50.0f, 10.0f}) == nullptr);
@@ -117,6 +122,20 @@ TEST_CASE("outremonde monde: a damaged or hostile index is refused whole, and th
         j["fichiers"].push_back(other);
         j["regions"].push_back({{"id", "conduits"}, {"name", "Les Conduits"}, {"color", "#88aaff"}, {"fichier", "conduits"}});
     });
+    // Two files of one region may share the rock between them, two tiles, never more.
+    auto below = [&](int shared) {
+        Json j = good;
+        Json other = j["fichiers"][0];
+        other["id"] = "fond";
+        other["fichier"] = "outremonde/fond.json";
+        other["regions"] = {"racines"};
+        other["rect"][1] = j["fichiers"].back()["rect"][1].get<int>() + j["fichiers"].back()["rect"][3].get<int>() - shared;
+        j["fichiers"].push_back(other);
+        return outremonde::Monde::fromJson(j).has_value();
+    };
+    CHECK(below(32));
+    CHECK(below(0));
+    CHECK(!below(33));
     // A second file beside the first is a world of two files: the point says which.
     Json two = good;
     const int droite = good["fichiers"][0]["rect"][0].get<int>() + good["fichiers"][0]["rect"][2].get<int>();  // its right edge
@@ -133,11 +152,11 @@ TEST_CASE("outremonde monde: a damaged or hostile index is refused whole, and th
     const auto m = outremonde::Monde::fromJson(two);
     CHECK(m.has_value());
     if (m) {
-        CHECK(m->fichiers.size() == 2);
+        CHECK(m->fichiers.size() == good["fichiers"].size() + 1);
         CHECK(m->fichierA({100.0f, 100.0f}) == &m->fichiers[0]);
-        CHECK(m->fichierA({static_cast<float>(droite) + 44.0f, 100.0f}) == &m->fichiers[1]);
-        CHECK(m->fichierDe("conduits") == &m->fichiers[1]);
-        CHECK(m->salles() == 2 * m->fichiers[0].salles);
+        CHECK(m->fichierA({static_cast<float>(droite) + 44.0f, 100.0f}) == &m->fichiers.back());
+        CHECK(m->fichierDe("conduits") == &m->fichiers.back());
+        CHECK(m->salles() == outremonde::Monde::fromJson(good)->salles() + m->fichiers[0].salles);
     }
     // Without an index: the delivered file, alone, at the corner — and the entry it gives disagrees with nothing asked of it.
     const outremonde::Monde alone = outremonde::Monde::seul();

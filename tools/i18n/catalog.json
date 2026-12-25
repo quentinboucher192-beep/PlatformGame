@@ -9385,6 +9385,12 @@
    ]
   },
   {
+   "fr": "Au fond de ce puits, une dalle : dès que tu pèses dessus, la porte se ferme et la sève acide monte. Grimpe de branche en branche jusqu'au butin, tout en haut, avant qu'elle te rattrape.",
+   "where": [
+    "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
    "fr": "Au fond de l'étoile, un cœur mort s'est éveillé : Singularis et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.",
    "where": [
     "data/levels/noyau_03.json"
@@ -13370,6 +13376,7 @@
    "fr": "Balise",
    "where": [
     "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
     "server/site/outremonde.js",
     "ui/screens/OutremondeCarte.cpp"
    ]
@@ -19541,6 +19548,24 @@
    "fr": "Ce tremplin te renvoie par-dessus le mur d'un seul bond. Dans l'autre sens, il faut grimper.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau descend vers les profondeurs des Racines : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau est bouché : rien ne passe pour l'instant.",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce tuyau remonte vers les Racines : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -33170,7 +33195,8 @@
   {
    "fr": "Derrière une porte à compte à rebours, un second levier la garde ouverte.",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -36379,6 +36405,7 @@
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -36521,6 +36548,7 @@
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -44928,6 +44956,13 @@
    ]
   },
   {
+   "fr": "fichier",
+   "where": [
+    "game/outremonde/Outremonde.cpp",
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Fichier .cplanet",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
@@ -47671,6 +47706,7 @@
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -56994,7 +57030,8 @@
   {
    "fr": "L'arbre creux. Passe sous ses racines et grimpe-le de l'intérieur : là-haut, un levier le réveille.",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -58529,6 +58566,7 @@
    "fr": "L'Outremonde",
    "where": [
     "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
     "game/content/AssetCatalog.cpp"
    ]
   },
@@ -65613,7 +65651,8 @@
   {
    "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible.",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -67403,6 +67442,7 @@
     "data/levels/noyau_02.json",
     "data/outremonde/monde.json",
     "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
     "ui/screens/OutremondeCarte.cpp"
    ]
   },
@@ -70588,6 +70628,7 @@
    "where": [
     "data/outremonde/monde.json",
     "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
     "game/outremonde/Outremonde.cpp"
    ]
   },
@@ -72896,6 +72937,12 @@
    "fr": "Lyse chantait de la lumière, et trois petites planètes venaient se réchauffer autour d'elle.",
    "where": [
     "data/stories/singularis.json"
+   ]
+  },
+  {
+   "fr": "Là-haut, les ronces vont plus vite que toi : inutile de courir. Descends dans une fosse du plancher, laisse-les passer au-dessus, puis repars derrière elles.",
+   "where": [
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -83710,6 +83757,12 @@
    ]
   },
   {
+   "fr": "Outremonde : le monde passe à deux fichiers — sous les Racines s'ouvrent leurs profondeurs, quatre rangs de salles nouvelles : 66 salles de plus (648 en tout), 14 balises, quinze coffres (dont deux de cristal), dix clés et 48 embuscades de plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : le plafond des cœurs monte avec tes victoires — 10 cœurs au départ, puis 5 de plus pour chaque antre dont le gardien est tombé, jusqu'à 50. Le jeu te le dit au moment même (« Gardien vaincu : tu peux maintenant porter 15 cœurs. »).",
    "where": [
     "data/news/changelog.json"
@@ -83770,13 +83823,31 @@
    ]
   },
   {
+   "fr": "Outremonde : les échelles des grands puits se voient enfin — une liane verte à feuilles, au lieu d'un fil sombre perdu contre la roche.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : neuf rangs de salles de plus tout en bas — 483 salles au lieu de 339 (144 nouvelles, dont une grande salle de quatre cases), 421 créatures au lieu de 308, 31 balises, trente-quatre coffres (dont quatre de cristal) et vingt-quatre clés de plus.",
    "where": [
     "data/news/changelog.json"
    ]
   },
   {
+   "fr": "Outremonde : nouvelle salle, « la montée » — une dalle au fond d'un puits ferme la porte et fait monter la sève acide ; il faut grimper jusqu'au butin avant qu'elle te rattrape.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : Nova change de forme — battre L'Aïeule-Racine donne Mini, plus de deux fois plus petite : elle se glisse dans les fissures et les tuyaux d'une case et marche sur les fils, mais saute moins haut et perd deux cœurs par coup. Une forme garde les pouvoirs de Nova",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : on descend dans les profondeurs par un tuyau, en bas des Racines (Bas sur sa bouche), et on remonte par le tuyau d'en face ; pouvoirs, cœurs, éclats, formes et gardiens battus comptent des deux côtés, la carte garde ce qu'on a vu, et une vie perdue ramène à la dernière balise touchée, même de l'autre côté.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -86274,6 +86345,12 @@
    "fr": "PAS DÉCOUVERT",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Pas en plein combat : le tuyau ne s'ouvre pas.",
+   "where": [
+    "ui/screens/GameScene.cpp"
    ]
   },
   {
@@ -104609,7 +104686,7 @@
    ]
   },
   {
-   "fr": "région sans fiche, ou dans deux fichiers : {0}",
+   "fr": "région sans fiche : {0}",
    "where": [
     "game/outremonde/Monde.cpp"
    ]
@@ -117342,6 +117419,7 @@
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
     "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -119222,7 +119300,8 @@
   {
    "fr": "Toucher une balise rend tous les cœurs, et c'est là que Nova revient après une chute.",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -123339,7 +123418,8 @@
   {
    "fr": "Un levier à compte à rebours ne tient sa porte que quelques secondes : repère le chemin avant de le tirer.",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -123802,7 +123882,8 @@
   {
    "fr": "Un recoin tout en haut !",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
    ]
   },
   {

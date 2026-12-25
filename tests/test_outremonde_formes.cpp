@@ -1589,7 +1589,7 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
             ExploredMap grid;
             grid.reset(built.bounds);
             CHECK(s.mapCols == grid.cols);
-            CHECK(s.map.size() == grid.seen.size());
+            CHECK(s.map.size() >= grid.seen.size());  // 2.208: the save's map spans the depths too, below this file's rows
             const Layout lay = Layout::of(built);
             for (const outremonde::Room& r : lay.rooms)
                 if (seenFar == s.map.size() && r.kind == "salle" && !s.visited.contains(r.id)) {

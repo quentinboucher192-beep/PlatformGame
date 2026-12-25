@@ -244,7 +244,6 @@ public:
     void onPlayerStay(GameWorld& w, float dt) override;
 
 private:
-    const DecorSprite* vine_ = nullptr;
     TexturePtr tex_;
 };
 

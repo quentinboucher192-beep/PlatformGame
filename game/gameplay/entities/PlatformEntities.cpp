@@ -892,9 +892,8 @@ void BouncePadEntity::render(RenderContext& ctx) {
 // ------------------------------------------------------------------ ladder
 
 void LadderEntity::init(GameWorld& w) {
-    auto& atlas = DecorAtlas::shared(w.resources());
-    vine_ = atlas.find("hanging_vine_long");
-    tex_ = vine_ ? vine_->texture : atlas.texture();
+    // The growing vine's ladder (16 px wide, leaves for rungs): the decor's hanging vine, 3 px wide, read as no ladder at all.
+    tex_ = w.resources().texture("sprites/objects/clockwork/flash_vine.png");
 }
 
 void LadderEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
@@ -903,18 +902,15 @@ void LadderEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
 }
 
 void LadderEntity::render(RenderContext& ctx) {
-    if (tex_ && vine_) {
-        Rect src = vine_->rect;
-        int strands = std::max(1, static_cast<int>(box.w / 10.0f));
-        for (int s = 0; s < strands; ++s) {
-            float cx = box.x + (s + 0.5f) * box.w / strands;
-            for (float y = box.y; y < box.bottom() - 1; y += src.h) {
-                float h = std::min(src.h, box.bottom() - y);
-                Rect sr{src.x, src.y, src.w, h};
-                ctx.r.drawWorldTexture(*tex_, &sr, {cx - src.w * 0.5f, y, src.w, h});
+    if (tex_) {  // its first row, the green one (forest and roots, where the ladders are); col 0 the stem, col 16 its tip on top
+        const int cols = std::max(1, static_cast<int>(std::round(box.w / 16.0f)));
+        for (int c = 0; c < cols; ++c)
+            for (float y = box.y; y < box.bottom() - 1; y += 16.0f) {
+                const float h = std::min(16.0f, box.bottom() - y);
+                const Rect sr{y == box.y ? 16.0f : 0.0f, 0.0f, 16.0f, h};
+                ctx.r.drawWorldTexture(*tex_, &sr, {box.x + c * box.w / cols, y, box.w / cols, h});
             }
-        }
-    }  // without the decor's vine: nothing (never a plain rectangle)
+    }  // without the sheet: nothing (never a plain rectangle)
     ctx.lights.add(box.center(), box.h * 0.4f, {31, 138, 106, 255});
 }
 

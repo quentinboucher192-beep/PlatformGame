@@ -60,6 +60,9 @@ Layout Layout::of(const LevelData& level) {
                 l.rooms.back().fait = jfield(fin, "objets");
             }
         }
+    if (const Json rs = jfield(jfield(om, "ailleurs"), "salles"); rs.is_array())
+        for (const Json& r : rs)
+            if (r.is_string()) l.ailleurs.push_back(r.get<std::string>());
     return l;
 }
 
@@ -168,6 +171,8 @@ Json Save::toJson() const {
     }
     runs.push_back(n);
     j["map"] = {{"columns", mapCols}, {"rows", mapRows}, {"runs", std::move(runs)}};
+    if (fichier.empty()) j.erase("fichier");  // the first file: the save of before, to the byte
+    else j["fichier"] = fichier;
     if (mapX != 0 || mapY != 0) j["map"]["origine"] = {mapX, mapY};  // absent at 0, 0: the file of before, to the byte
     {  // the companions: over what was read (the sub-keys and the kinds of a later version stay)
         Json c = jfield(j, "companions");
@@ -230,6 +235,7 @@ Save Save::fromJson(const Json& j) {
     if (const Json a = jfield(j, "powers"); a.is_array()) s.powers = ids(a);
     if (const Json a = jfield(j, "equipped"); a.is_array()) s.equipes = ids(a);
     if (const std::string b = jstr(j, "checkpoint"); goodId(b)) s.balise = b;
+    if (const std::string f = jstr(j, "fichier"); goodId(f)) s.fichier = f;
     if (const Json a = jfield(j, "balises"); a.is_array()) {
         // The order is the meaning (the last one she stood at at the end): a name written twice keeps its last place,
         // the last kMaxBalises are kept (as Partie::noterBalise). Read from the end, once: a damaged file of any length stays quick.
@@ -323,6 +329,8 @@ int Save::visitedOf(const Layout& layout, const std::string& kind) const {
     int n = 0;
     for (const Room& r : layout.rooms)
         if ((kind.empty() || r.kind == kind) && visited.contains(r.id)) ++n;
+    if (kind.empty())
+        for (const std::string& id : layout.ailleurs) n += visited.contains(id) ? 1 : 0;
     return n;
 }
 
@@ -418,6 +426,15 @@ Start apply(LevelData& level, const Save& s) {
     std::set<std::string> given;  // the powers this world's tablets give: no other is carried (a file changed by hand)
     for (const LevelObject& o : level.objects)
         if (o.type == "power_unlock") given.insert(o.propStr("power"));
+    // Grand monde, step 5: what the world's other files hold counts too — their tablets, crystal hearts and shards.
+    const Json ailleurs = jfield(jfield(level.metadata, "outremonde"), "ailleurs");
+    if (const Json p = jfield(ailleurs, "pouvoirs"); p.is_array())
+        for (const Json& v : p)
+            if (v.is_string()) given.insert(v.get<std::string>());
+    if (const Json c = jfield(ailleurs, "coeurs"); c.is_object())
+        for (const auto& [id, n] : c.items())
+            if (s.taken.contains(id) && n.is_number_integer()) st.hearts += std::clamp(n.get<int>(), 1, 10);
+    int fragmentsIci = 0;  // this file's shards taken, named as kept (the other files' are the rest of those names)
     auto gone = [&](const LevelObject& o) {
         // A tablet noted taken without its power (the game stopped between the two, a field dropped): still there to take.
         if (o.type == "power_unlock" && std::find(s.powers.begin(), s.powers.end(), o.propStr("power")) == s.powers.end()) return false;
@@ -425,6 +442,7 @@ Start apply(LevelData& level, const Save& s) {
             if (resteVisible(o)) return false;  // étape 2: an opened chest stays there, open
             if (o.type == "heart_container") st.hearts += std::max(1, o.prop<int>("hearts", 1));
             if (o.type == "shard") ++st.shards;
+            if (o.type == "shard" && o.id.starts_with("fragment_")) ++fragmentsIci;
             return true;
         }
         // A beaten guardian's combat zone goes with it (its doors stay as they were before the fight: open).
@@ -442,6 +460,8 @@ Start apply(LevelData& level, const Save& s) {
         return false;
     };
     std::erase_if(level.objects, gone);
+    if (ailleurs.is_object())
+        st.shards += std::max(0, static_cast<int>(std::count_if(s.taken.begin(), s.taken.end(), [](const std::string& id) { return id.starts_with("fragment_"); })) - fragmentsIci);
     // What a guardian beaten on an earlier visit had shown is still there: her event went with her.
     for (const LevelEvent& e : level.events) {
         if (e.trigger != "bossDefeated" || !s.taken.contains(e.source)) continue;

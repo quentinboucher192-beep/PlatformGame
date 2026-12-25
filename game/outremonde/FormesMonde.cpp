@@ -27,6 +27,11 @@ uint16_t formesOffered(const LevelData& built) {
         const Forme f = formeFromId(jstr(r, "forme"));
         if (f != Forme::Count && f != Forme::Nova && formeInfo(f).ready) offered |= formeBit(f);
     }
+    // Grand monde, step 5: the forms the world's other files give.
+    if (const Json a = jfield(jfield(jfield(built.metadata, "outremonde"), "ailleurs"), "formes"); a.is_array())
+        for (const Json& v : a)
+            if (const Forme f = v.is_string() ? formeFromId(v.get<std::string>()) : Forme::Count; f != Forme::Count && f != Forme::Nova && formeInfo(f).ready)
+                offered |= formeBit(f);
     return offered;
 }
 

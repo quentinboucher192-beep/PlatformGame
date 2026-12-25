@@ -349,6 +349,15 @@ private:
     bool omNiche_ = false;  // étape 5: the niche's screen asked by the world (ui/screens/OutremondeNiche.h)
     std::string omBase_;  // étape 4: the screen of the base asked by the world (ui/screens/OutremondeBase.h), "" none
     bool omAgain_ = false;
+    // Grand monde, step 5: the couture's pipes of this file (their rooms, the file each leads to), the other file read
+    // ahead (its id), the passage asked (the world waits for the file, then the scene opens it); the world's whole frame
+    // in this file's (the map kept for every file; empty: a world of one file).
+    std::vector<std::pair<int, std::string>> omCoutures_;
+    std::string omCoutureLu_;
+    std::future<std::optional<LevelData>> omCoutureJob_;
+    std::optional<GameWorld::Couture> omCouture_;
+    Rect omCadre_;
+    void outremondeCoudre();
     void outremondeFollow(bool top = true);
     void outremondeMaps();
     FormesHud omFormes_;  // étape 3: the badge and the wheel of the forms (the mouse written into the frames)

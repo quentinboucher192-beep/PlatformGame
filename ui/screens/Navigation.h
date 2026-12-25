@@ -119,6 +119,9 @@ struct PlayOptions {
     /// The bestiary: the creatures met and not yet shown in the pause's tab, handed from a visit to the one made again
     /// (a life lost, « Recommencer », a stone of return): they still show their colours there. Memory only.
     std::set<std::string> outremondeNeuves;
+    /// Grand monde, step 5 (docs/OUTREMONDE_GRAND_MONDE.md): the file of the world `level` is, its id in the index
+    /// ("": the first, the Seuil's); and the couture's pipe she comes out of there ("": none, the save says where).
+    std::string outremondeFichier, outremondeCouture;
 };
 
 /// A finished run's segments (results screen → Segments): this run, my best segments, my

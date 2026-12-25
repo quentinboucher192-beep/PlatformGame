@@ -53,6 +53,10 @@ struct Room {
 struct Layout {
     std::vector<Region> regions;
     std::vector<Room> rooms;
+    /// Grand monde, step 5 (docs/OUTREMONDE_GRAND_MONDE.md): the rooms of the world's other files, by name
+    /// (`metadata.outremonde.ailleurs.salles`). The counts the player reads are the world's, never the file's alone.
+    std::vector<std::string> ailleurs;
+    size_t salles() const { return rooms.size() + ailleurs.size(); }
     static Layout of(const LevelData& level);
     /// The room holding `p` (-1: none).
     int roomAt(Vec2 p) const;
@@ -82,6 +86,8 @@ struct Save {
     /// of before: the first found are carried). An empty list is a choice: everything put away.
     std::optional<std::vector<std::string>> equipes;
     std::string balise;               // the last checkpoint touched ("": the level's start)
+    /// Grand monde, step 5 (key « fichier »): the file of the world she is in, its id in the index ("": the first, the Seuil's).
+    std::string fichier;
     /// Voyager (docs/OUTREMONDE_VOYAGE.md, key « balises »): the names of the balises touched, the last one Nova stood at
     /// at the end. `balisesLues`: the key was in the file (absent: a save of 2.191 to 2.197, Partie::lireReseau counts the
     /// balises of the rooms entered, once); the key is written from then on, empty too. A name the world no longer knows is
@@ -115,6 +121,7 @@ struct Save {
     /// The entrance tutorial's save: it lives in memory and is never written (`newer`); two hearts of three.
     static Save essai();
     bool write() const;
+    /// The rooms entered among the layout's (no kind asked: the world's, its other files' too — Layout::ailleurs).
     int visitedOf(const Layout& layout, const std::string& kind = {}) const;
 };
 

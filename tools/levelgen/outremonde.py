@@ -97,6 +97,10 @@ GRID = [
     "...RRRRRRR.RRRkkRRRRR..",
     "....RRRRRRRRRRkkRR.R...",
     "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -320,6 +324,45 @@ DELIVERED = [[
     "...RRRRRRR.RRRkkRRRRR..",
     "....RRRRRRRRRRkkRR.R...",
     "...RRRRRRRRRRRRRRRRRR..",
+], [
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
@@ -399,6 +442,24 @@ for i, grid in enumerate(DELIVERED + [GRID]):
 cells_of = {}
 for c, r in sorted(room_of.items()):
     cells_of.setdefault(r, []).append(c)
+
+# Grand monde, étape 5 (la couture, docs/OUTREMONDE_GRAND_MONDE.md): past 45 000 objects a file is full. The world is cut
+# along rows of the grid: COUPES[i] is the first row of the file FICHIERS[i + 1]. A file keeps the world's frame (nothing
+# moves) and the wall between two files is in both (the floor of the one above, the ceiling of the one below). The only
+# way from one file to the next is a pair of pipes (coudre).
+COUPES = [34]
+FICHIERS = [("seuil", "outremonde.json"), ("profondeurs", "profondeurs.json")]  # (id in the index, file in data/outremonde)
+COUPES = [c for c in COUPES if c < len(GRID)]
+
+
+def fichier_de(r):
+    """The file a room is in (its first cell's row; a room never straddles a cut)."""
+    k = sum(cells_of[r][0][1] >= c for c in COUPES)
+    assert all(sum(y >= c for c in COUPES) == k for _, y in cells_of[r]), "%s straddles a cut of the files" % r
+    return k
+
+
+cousus = {}  # file -> (room above, room below, hole column): its couture
 
 pairs = {}  # frozenset(room a, room b) -> [(cell a, cell b), ...] (4-neighbours)
 for (cx, cy), r in room_of.items():
@@ -700,14 +761,33 @@ for k in sorted(links, key=sorted):
     relier(k)
 
 
+def coudre(r, p, release):
+    """The couture between two files: instead of a hole, a pipe standing on the floor of each room, at the same column
+    (the place a hole would take: free in the room above). Down on one, Nova comes out of the other, in the other file."""
+    rnd = random.Random("outremonde 2191 couture %s %s" % tuple(sorted((r, p))))
+    up, low = rnd.choice([c for c in possibles(frozenset((r, p)), release) if c[0][1] != c[1][1]])
+    up, low = (up, low) if up[1] < low[1] else (low, up)
+    assert fichier_de(room_of[low]) == fichier_de(room_of[up]) + 1, "a couture goes from a file to the next one, downward"
+    xs, cols = colonnes(low, release)
+    hx = rnd.choice(xs or cols)
+    for R in rooms[room_of[up]], rooms[room_of[low]]:
+        R.holes.append((hx, "s"))  # the floor kept free there, as above a trapdoor; no hole is cut (hole_cut)
+        R.couture = hx  # ... and not a passage: the proofs go room by room, file by file (K.passages)
+    cousus[fichier_de(room_of[low])] = (room_of[up], room_of[low], hx)
+
+
 def pousser(release):
     """The world grew: each room of this release hangs on a room already there (never a hidden one nor the den: dead
     ends), by a draw of its own."""
     todo = sorted(r for r in cells_of if age[r] == release)
     while todo:
-        hosts = {r: sorted(n for n in adj.get(r, ()) if n in parent and n not in ["antre"] + hidden
-                             and possibles(frozenset((n, r)), release)) for r in todo}
-        r = next((r for r in todo if hosts[r]), None)
+        for halte in True, False:  # a couture opens in a halte (a balise room: no ambush) if one is there, else anywhere
+            hosts = {r: sorted(n for n in adj.get(r, ()) if n in parent and n not in ["antre"] + hidden
+                                 and (fichier_de(n) == fichier_de(r) or (fichier_de(r) not in cousus and (n in balises or not halte)))
+                                 and possibles(frozenset((n, r)), release)) for r in todo}
+            r = next((r for r in todo if hosts[r]), None)
+            if r:
+                break
         if not r:
             sys.exit("no way into %s: a room added must touch a room that is neither hidden nor the den, and that has the place\n"
                      "for a passage. Nothing was written." % ", ".join(todo))
@@ -717,10 +797,13 @@ def pousser(release):
         links.add(frozenset((r, p)))
         way.setdefault(r, set()).add(p)
         way.setdefault(p, set()).add(r)
-        relier(frozenset((r, p)))
+        if fichier_de(r) != fichier_de(p):
+            coudre(r, p, release)
+        else:
+            relier(frozenset((r, p)))
         todo.remove(r)
-        if not near(r, 3) & balises:
-            balises.add(r)
+        if r in (c[1] for c in cousus.values()) or not near(r, 3) & balises:
+            balises.add(r)  # the room below a couture is a halte: a balise on each side
 
 
 def murs():
@@ -755,8 +838,18 @@ def murs():
                     L.oneway(hx, hx + HOLE_W, y0, BRANCH)
             elif room_of.get((cx, cy - 1)) != r:
                 L.solid(x0, y0, x1, y0 + 2, ROCK)
-    L.solid(GX * CW, 0, W, H, ROCK, deco=False)
-    L.solid(0, GY * CH, W, H, ROCK)
+    for k, (y0, y1) in enumerate(bandes()):  # each file its right border and the floor under its last row
+        L.solid(GX * CW, y0, W, y1, ROCK, deco=False)
+        force[L.solid(0, y1 - 2, W, y1, ROCK)] = k  # in the band of the next file's ceiling: the file above's own floor
+
+
+force = {}  # id -> the file it goes in, whatever its place
+
+
+def bandes():
+    """The rows (tiles) of each file, top and bottom: two files share the wall between them."""
+    tops = [0] + [c * CH for c in COUPES]
+    return [(y0, (COUPES[k] * CH if k < len(COUPES) else GY * CH) + 2) for k, y0 in enumerate(tops)]
 
 
 # ---------------------------------------------------------------------------------------------------------- content
@@ -1390,6 +1483,17 @@ murs()
 for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):
     batir(rid)
 
+# The coutures (étape 5): their two pipes, each in its file, standing where the floor was kept free (coudre).
+COUTURE_TEXTE = {0: "Ce tuyau descend vers les profondeurs des Racines : Bas sur sa bouche pour y entrer.",
+                 1: "Ce tuyau remonte vers les Racines : Bas sur sa bouche pour y entrer."}
+for k, (up, low, hx) in sorted(cousus.items()):
+    for R, other, sens in (rooms[up], low, 0), (rooms[low], up, 1):
+        L.obj("pipe", [(hx + 2) * T, (R.F - 2) * T, 2 * T, 2 * T], props={"fichier": FICHIERS[fichier_de(other)][0], "vers": "couture_" + other},
+              oid="couture_" + R.id)
+        L.sign(hx + 6, R.F, COUTURE_TEXTE[sens])
+        if sens:  # the file below starts on its pipe
+            force[L.start(hx + 3, R.F - 2)] = k
+
 
 # The camera keeps to the room Nova is in: a hidden room stays hidden until she is in it (after the rooms' own zones:
 # the first zone holding her wins).
@@ -1685,16 +1789,75 @@ if "--freeze" in sys.argv:
     assert GRID == DELIVERED[-1], "--freeze is for a release: add its grid to DELIVERED first"
     frozen = now
 
-# Grand monde: the game refuses a level of more than 50 000 objects (LevelData.cpp, a guard against hostile files), and
-# one file holds one region. Past 45 000 the region is cut in two files (docs/OUTREMONDE_GRAND_MONDE.md), never forced in.
-OBJETS_MAX = 45000
-if len(d["objects"]) > OBJETS_MAX and not os.environ.get("COSMIC_OM_BANC_SANS_LIMITE"):  # the bench alone goes past, outside the repository
-    sys.exit("%d objects in one file: at most %d (the game refuses a level past 50 000). A world this large is several\n"
-             "files, one per region (docs/OUTREMONDE_GRAND_MONDE.md). Nothing was written." % (len(d["objects"]), OBJETS_MAX))
 
-out = os.path.join(ROOT, "data", "outremonde", "outremonde.json")
-os.makedirs(os.path.dirname(out), exist_ok=True)
-L.save(out)
+
+def partager():
+    """Étape 5: the world in its files (FICHIERS, cut at COUPES). An object goes in the file of the row its middle is in
+    (or where `force` puts it) and must lie inside that file; an event goes with its source and acts in its file only; a
+    room's card goes with its room. Each file then carries `ailleurs`: what the others hold that the game counts over the
+    whole world (docs/OUTREMONDE_GRAND_MONDE.md: never on the file loaded alone)."""
+    spans = [(y0 * T, y1 * T) for y0, y1 in bandes()]
+    tops = [c * CH * T for c in COUPES]
+    of, objs = {}, [[] for _ in spans]
+    for o in d["objects"]:
+        x, y, w, h = o["rect"]
+        k = force.get(o["id"], sum(y + h / 2 >= t for t in tops))
+        if not (spans[k][0] <= y + 0.01 and y + h <= spans[k][1] + 0.01):
+            sys.exit("%s (%s) lies across the cut between two files of the world. Nothing was written." % (o["id"], o["type"]))
+        of[o["id"]] = k
+        objs[k].append(o)
+    evs = [[] for _ in spans]
+    for e in d["events"]:
+        k = of.get(e["source"])
+        cibles = [t for a in e["actions"] for t in (a.get("target") or "").split(",") if t]
+        if k is None or any(of.get(t, k) != k for t in cibles):
+            sys.exit("the event of %s acts in another file of the world. Nothing was written." % e["source"])
+        evs[k].append(e)
+    salle = lambda m: sum(m["rect"][1] + m["rect"][3] / 2 >= t for t in tops)
+    cartes = [[m for m in meta_rooms if salle(m) == k] for k in range(len(spans))]
+    files = []
+    for k, (y0, y1) in enumerate(spans):
+        tient = {"pouvoirs": sorted(o["props"]["power"] for o in objs[k] if o["type"] == "power_unlock"),
+                 "formes": sorted({m["forme"] for m in cartes[k] if m.get("forme")}),
+                 "coeurs": {o["id"]: o["props"].get("hearts", 1) for o in objs[k] if o["type"] == "heart_container"},
+                 "fragments": sum(o["type"] == "shard" for o in objs[k]),
+                 "antres": [{"region": m["region"], "gardiens": [o["id"] for o in objs[k] if o["type"] == "enemy" and o["props"].get("boss")
+                                                                   and m["rect"][0] <= o["rect"][0] + o["rect"][2] / 2 < m["rect"][0] + m["rect"][2]
+                                                                   and m["rect"][1] <= o["rect"][1] + o["rect"][3] / 2 < m["rect"][1] + m["rect"][3]]}
+                            for m in cartes[k] if m["kind"] == "gardien"],
+                 "salles": [m["id"] for m in cartes[k]]}
+        files.append(tient)
+    out = []
+    for k, (y0, y1) in enumerate(spans):
+        f = {**d, "bounds": [0, y0, W * T, y1 - y0], "objects": objs[k], "events": evs[k],
+             "metadata": {**d["metadata"], "outremonde": {**meta["outremonde"], "rooms": cartes[k],
+                                                          "passages": [p for p in meta["outremonde"]["passages"] if salle(p) == k]}}}
+        if len(spans) > 1:
+            autres = [files[j] for j in range(len(spans)) if j != k]
+            f["metadata"]["outremonde"]["ailleurs"] = {
+                "pouvoirs": sorted(p for a in autres for p in a["pouvoirs"]),
+                "formes": sorted({x for a in autres for x in a["formes"]}),
+                "coeurs": {i: n for a in autres for i, n in sorted(a["coeurs"].items())},
+                "fragments": sum(a["fragments"] for a in autres),
+                "antres": [x for a in autres for x in a["antres"] if x["gardiens"]],
+                "salles": [i for a in autres for i in a["salles"]]}
+        out.append(f)
+    return out
+
+
+# Grand monde: the game refuses a level of more than 50 000 objects (LevelData.cpp, a guard against hostile files). Past
+# 45 000 a file is full: the world takes one more (COUPES, FICHIERS), never forced in.
+OBJETS_MAX = 45000
+mondes = partager()
+for (ident, nom), f in zip(FICHIERS, mondes):
+    if len(f["objects"]) > OBJETS_MAX and not os.environ.get("COSMIC_OM_BANC_SANS_LIMITE"):  # the bench alone goes past, outside the repository
+        sys.exit("%s: %d objects in one file: at most %d (the game refuses a level past 50 000). Cut the world once more\n"
+                 "(COUPES, FICHIERS; docs/OUTREMONDE_GRAND_MONDE.md). Nothing was written." % (nom, len(f["objects"]), OBJETS_MAX))
+os.makedirs(os.path.join(ROOT, "data", "outremonde"), exist_ok=True)
+for (ident, nom), f in zip(FICHIERS, mondes):
+    L.data = f
+    L.save(os.path.join(ROOT, "data", "outremonde", nom))
+L.data = d
 if "--freeze" in sys.argv or lost:  # after the world: a save that fails leaves the list as it was
     with open(kept_file, "w", encoding="utf-8") as f:
         f.writelines("%s %s\n" % (i, t) for i, t in sorted(frozen.items()) if now.get(i) == t)

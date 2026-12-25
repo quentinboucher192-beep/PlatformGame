@@ -31,6 +31,9 @@ void PipeEntity::onPlayerRespawn(GameWorld&) {
 void PipeEntity::fixedUpdate(GameWorld& w, float dt) {
     auto* other = dynamic_cast<PipeEntity*>(w.entity(obj_.propStr("link")));
     if (other == this) other = nullptr;
+    // L'Outremonde, grand monde step 5: a couture's pipe leads into another file of the world, its way out is there.
+    const std::string fichier = obj_.propStr("fichier");
+    const bool couture = !other && !fichier.empty() && !down();
     int i = 0;
     w.forEachPlayer([&](Player& p) {
         const int me = i++;
@@ -39,6 +42,19 @@ void PipeEntity::fixedUpdate(GameWorld& w, float dt) {
         if (trip_[me] >= 0.0f) {
             trip_[me] += dt;
             const float t = trip_[me];
+            if (!other && couture && me == 0) {
+                const float h = p.box.h + 2.0f;
+                if (t < kSink) {  // going in
+                    p.holdInPipe({box.center().x, box.y + h * (t / kSink)}, box.y, true);
+                    return;
+                }
+                if (t - dt < kSink) w.requestCouture({fichier, obj_.propStr("vers")});  // the scene goes on from here
+                if (t < kSink + 1.0f) {  // inside, while the other file opens
+                    p.holdInPipe({box.center().x, box.y + h}, box.y, true);
+                    return;
+                }
+                // Still here: the scene refused it (a departure under way, Nova fallen). Back out on its mouth.
+            }
             if (!other) {  // its way out is gone: back out on its mouth
                 trip_[me] = -1.0f;
                 p.teleportTo({box.center().x, box.y});
@@ -78,7 +94,7 @@ void PipeEntity::fixedUpdate(GameWorld& w, float dt) {
             armed_ |= bit;
             return;
         }
-        if (!onMouth || !(armed_ & bit) || !other) return;
+        if (!onMouth || !(armed_ & bit) || (!other && !(couture && me == 0))) return;
         armed_ &= ~bit;
         trip_[me] = 0.0f;
         p.holdInPipe({box.center().x, box.y}, box.y, true);

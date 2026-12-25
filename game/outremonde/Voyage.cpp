@@ -60,6 +60,17 @@ void Partie::lireReseau(const LevelData& bati, const Layout& l, const Save& s, b
             parSalle[i].region = l.rooms[i].region;
             antres_.push_back(std::move(parSalle[i]));
         }
+    // Grand monde, step 5: the dens of the world's other files (their guardians, by name): one beaten there opens the
+    // travel and raises the hearts' cap here too.
+    if (const Json a = jfield(jfield(jfield(bati.metadata, "outremonde"), "ailleurs"), "antres"); a.is_array())
+        for (const Json& d : a) {
+            Antre ant;
+            ant.region = jstr(d, "region");
+            if (const Json g = jfield(d, "gardiens"); g.is_array())
+                for (const Json& id : g)
+                    if (id.is_string() && !id.get<std::string>().empty()) ant.gardiens.push_back(id.get<std::string>());
+            if (!ant.gardiens.empty() && antres_.size() < 256) antres_.push_back(std::move(ant));
+        }
     lireGardiens(s.taken);
 
     balises = s.balises;

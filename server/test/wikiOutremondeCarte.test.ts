@@ -4,7 +4,7 @@
 // (data/outremonde/outremonde.json) is on the map, at its place — and the map's sheet (site/outremonde-art.js, cut from
 // the game's by tools/site/outremonde_art.py) holds every picture the world asks for.
 import { describe, expect, it } from "vitest";
-import worldText from "../../data/outremonde/outremonde.json?raw";
+import { outremondeWorld } from "./outremondeWorld";
 import registre from "../src/outremondeRegistre.json";
 import { GATE_PICTURES, MECHANIC_TYPES, missingPictures } from "../scripts/outremonde-types.mjs";
 import { api } from "./helpers";
@@ -13,7 +13,7 @@ const site = Object.values(import.meta.glob("../site/outremonde-data.js", { eage
 const art = Object.values(import.meta.glob("../site/outremonde-art.js", { eager: true }))[0] as any;
 const pagesArt = Object.values(import.meta.glob("../site/outremonde-fiches-art.js", { eager: true }))[0] as any;
 const pageText = Object.values(import.meta.glob("../site/outremonde.js", { query: "?raw", import: "default", eager: true }) as Record<string, string>)[0]!;
-const world = JSON.parse(worldText);
+const world = outremondeWorld();
 const om = world.metadata.outremonde;
 const ofType = (type: string) => world.objects.filter((o: any) => o.type === type);
 const key = (r: number[]) => r.slice(0, 4).map((v) => Math.round(v)).join(",");

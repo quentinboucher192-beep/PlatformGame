@@ -204,6 +204,37 @@ LIVRES = {
         ],
         "cles": [("r-2_31", 10, "clebronze"), ("r-3_31", 47, "clebronze"), ("r-1_32", 38, "clebronze"), ("r-4_31", 15, "clebronze"), ("r0_31", 15, "clebronze"), ("r-2_33", 60, "clebronze"), ("r-5_32", 40, "cleargent"), ("r0_33", 45, "cleargent")],
     },
+    10: {  # 2.208.0 : 648 salles, deux fichiers (la couture)
+        "coffres": [
+            ("r-1_34", 9, "bois", [["eclat", 30], ["cleargent", 1]]),
+            ("r-3_35", 43, "bois", [["fiole", 2], ["eclat", 15], ["cleargent", 1]]),
+            ("r-2_35", 52, "bois", [["bombe", 4], ["piece", 2], ["cleargent", 1]]),
+            ("r-5_35", 59, "bois", [["orbe", 2], ["eclat", 24]]),
+            ("r-6_35", 61, "bois", [["fiole", 4], ["piece", 4]]),
+            ("r0_37", 18, "fer", [["gfiole", 2], ["eclat", 60], ["balise", 1], ["gemme", 1], ["clecristal", 1]]),
+            ("r-5_36", 48, "bois", [["eclat", 40]]),
+            ("r-9_34", 58, "fer", [["fgivre", 4], ["eclat", 50], ["carte", 1], ["gemme", 3], ["clecristal", 1]]),
+            ("r2_36", 27, "bois", [["fiole", 2], ["eclat", 20]]),
+            ("r-8_36", 44, "fer", [["etoile", 1], ["piece", 6], ["boussole", 1], ["gemme", 1]]),
+            ("r4_35", 12, "fer", [["bombe", 6], ["eclat", 40], ["balise", 1], ["gemme", 3]]),
+            ("r4_37", 20, "cristal", [["plume", 1], ["poche", 1], ["statuette", 1], ["gemme", 1]]),
+            ("r5_37", 61, "fer", [["gfiole", 2], ["eclat", 60], ["balise", 1], ["gemme", 1]]),
+            ("r9_34", 10, "cristal", [["passe", 1], ["eclat", 120], ["poche", 1], ["gemme", 1]]),
+            ("r7_37", 53, "fer", [["fgivre", 4], ["eclat", 50], ["carte", 1], ["gemme", 3]]),
+        ],
+        "cles": [
+            ("r-2_34", 24, "clebronze"),
+            ("r-3_34", 60, "clebronze"),
+            ("r-1_35", 17, "clebronze"),
+            ("r-4_34", 37, "clebronze"),
+            ("r-1_36", 41, "clebronze"),
+            ("r-4_35", 43, "clebronze"),
+            ("r0_35", 61, "cleargent"),
+            ("r-2_37", 27, "clebronze"),
+            ("r-4_37", 9, "cleargent"),
+            ("r-7_35", 10, "cleargent"),
+        ],
+    },
 }
 ETAL, PANNEAU = 87, 97  # the shop and its sign, columns of the Seuil
 

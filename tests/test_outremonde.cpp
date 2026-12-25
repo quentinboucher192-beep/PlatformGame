@@ -23,6 +23,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/levels/LevelAnalyzer.h"
+#include "game/outremonde/Monde.h"
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
@@ -508,8 +509,15 @@ TEST_CASE("outremonde: tools/levelgen/outremonde_kept.txt lists exactly what the
     std::set<std::string> listed, built;  // "id type"
     std::istringstream in(*text);
     for (std::string id, type; in >> id >> type;) listed.insert(id + " " + type);
-    for (const LevelObject& o : level.objects)
-        if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") built.insert(o.id + " " + o.type);
+    // Grand monde step 5: the saves name the ids of every file of the world (data/outremonde/monde.json).
+    std::vector<LevelData> files{level};
+    const outremonde::Monde monde = outremonde::Monde::lire();
+    for (size_t i = 1; i < monde.fichiers.size(); ++i)
+        if (auto f = outremonde::loadLevel(nullptr, monde.fichiers[i].fichier.c_str())) files.push_back(*f);
+    CHECK(files.size() == std::max<size_t>(1, monde.fichiers.size()));
+    for (const LevelData& f : files)
+        for (const LevelObject& o : f.objects)
+            if (outremonde::keptOnceTaken(o) || o.type == "checkpoint") built.insert(o.id + " " + o.type);
     int wrong = 0;
     for (const std::string& s : built)
         if (!listed.contains(s) && ++wrong <= 12) std::printf("  absent de la liste : %s\n", s.c_str());

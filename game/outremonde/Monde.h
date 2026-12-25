@@ -47,7 +47,7 @@ struct Monde {
     static Monde lire(const std::filesystem::path& file);
 
     const Fichier* fichier(const std::string& id) const;
-    /// The file holding this region (null: none).
+    /// The file holding this region, the first of them for a region cut in several files (null: none).
     const Fichier* fichierDe(const std::string& region) const;
     /// The file whose box holds this point of the world (null: none).
     const Fichier* fichierA(Vec2 monde) const;

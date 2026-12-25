@@ -3,7 +3,7 @@
 // page for everything the game holds, a picture for each, and every « where » counted again from the world's own
 // file. A creature, an object, a tablet, a heart or a hidden room the wiki forgets fails here.
 import { describe, expect, it } from "vitest";
-import worldText from "../../data/outremonde/outremonde.json?raw";
+import { outremondeWorld } from "./outremondeWorld";
 import objetsText from "../../data/outremonde/objets.json?raw";
 import registre from "../src/outremondeRegistre.json";
 import { api } from "./helpers";
@@ -12,7 +12,7 @@ const site = Object.values(import.meta.glob("../site/outremonde-data.js", { eage
 const art = Object.values(import.meta.glob("../site/outremonde-fiches-art.js", { eager: true }))[0] as any;
 const mapArt = Object.values(import.meta.glob("../site/outremonde-art.js", { eager: true }))[0] as any;
 const enemies = Object.values(import.meta.glob("../../data/enemies/*.json", { query: "?raw", import: "default", eager: true }) as Record<string, string>).map((s) => JSON.parse(s)).filter((e) => e.outremonde);
-const world = JSON.parse(worldText);
+const world = outremondeWorld();
 const om = world.metadata.outremonde;
 const objets = JSON.parse(objetsText);
 const ofType = (type: string) => world.objects.filter((o: any) => o.type === type);

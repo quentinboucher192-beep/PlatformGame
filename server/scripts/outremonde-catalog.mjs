@@ -19,9 +19,14 @@ import { GATE_PICTURES, HIDDEN_TYPES, SHOWN_TYPES } from "./outremonde-types.mjs
  * grid; both place a room on the grid (its name on the wiki).
  */
 export function readWorld(dataDir) {
-    const level = JSON.parse(fs.readFileSync(path.join(dataDir, "outremonde", "outremonde.json"), "utf8"));
+    // Grand monde step 5: monde.json names the files (one frame, the same corner); the first one holds the world's head.
+    const index = path.join(dataDir, "outremonde", "monde.json");
+    const names = fs.existsSync(index) ? JSON.parse(fs.readFileSync(index, "utf8")).fichiers.map((f) => f.fichier) : ["outremonde/outremonde.json"];
+    const files = names.map((n) => JSON.parse(fs.readFileSync(path.join(dataDir, n), "utf8")));
+    const level = files[0];
     const om = level.metadata?.outremonde ?? {};
-    const rooms = om.rooms ?? [];
+    const all = (pick) => files.flatMap((f) => pick(f) ?? []);
+    const rooms = all((f) => f.metadata?.outremonde?.rooms);
     const seuil = rooms.find((r) => r.kind === "seuil") ?? rooms[0];
     const sizes = new Map();
     for (const r of rooms) if (r.kind === "salle") sizes.set(r.rect[2] + "x" + r.rect[3], (sizes.get(r.rect[2] + "x" + r.rect[3]) ?? 0) + 1);
@@ -29,7 +34,10 @@ export function readWorld(dataDir) {
     return {
         version: om.version ?? 0,
         revision: level.metadata?.revision ?? 0,
-        bounds: level.bounds ?? [0, 0, 0, 0],
+        bounds: files.map((f) => f.bounds ?? [0, 0, 0, 0]).reduce((a, b) => {
+            const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]);
+            return [x, y, Math.max(a[0] + a[2], b[0] + b[2]) - x, Math.max(a[1] + a[3], b[1] + b[3]) - y];
+        }),
         // Rooms are named from the Seuil, whatever the file's corner: the names hold when the grid grows west or up.
         origin: [seuil?.rect[0] ?? 0, seuil?.rect[1] ?? 0],
         // Grand monde: where the file's corner sits in the world (world = file + origine); 0, 0 before it.
@@ -37,9 +45,9 @@ export function readWorld(dataDir) {
         cell: common,
         regions: om.regions ?? [],
         rooms,
-        passages: om.passages ?? [],
-        objects: level.objects ?? [],
-        events: level.events ?? [],
+        passages: all((f) => f.metadata?.outremonde?.passages),
+        objects: all((f) => f.objects),
+        events: all((f) => f.events),
         startPowers: level.startPowers ?? [],
         planet: level.planet ?? "",
         background: level.backgroundColor ?? "#000000",

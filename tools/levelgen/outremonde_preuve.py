@@ -138,7 +138,17 @@ def lancer(d, b, programme, *options):
 
 class Monde:
     def __init__(self, d):
-        self.d = lire(os.path.join(d, CADRE))
+        # Étape 5 (la couture) : le monde en plusieurs fichiers, que nomme monde.json. Ils partagent le même repère : leurs
+        # objets, salles et passages mis ensemble font le monde entier (au-delà de ce qu'un seul fichier du jeu tient).
+        index = os.path.join(d, "data", "outremonde", "monde.json")
+        chemins = [os.path.join("data", f["fichier"]) for f in lire(index)["fichiers"]] if os.path.isfile(index) else [CADRE]
+        self.fichiers = [lire(os.path.join(d, c)) for c in chemins]
+        self.d = self.fichiers[0]
+        if len(self.fichiers) > 1:
+            om = self.d["metadata"]["outremonde"]
+            self.d = {**self.d, "objects": [o for f in self.fichiers for o in f["objects"]], "events": [e for f in self.fichiers for e in f["events"]],
+                      "metadata": {**self.d["metadata"], "outremonde": {**om, "rooms": [r for f in self.fichiers for r in f["metadata"]["outremonde"]["rooms"]],
+                                                                         "passages": [p for f in self.fichiers for p in f["metadata"]["outremonde"].get("passages", [])]}}}
         self.salles = {r["id"]: r for r in self.d["metadata"]["outremonde"]["rooms"]}
         self.objets = {o["id"]: o for o in self.d["objects"]}
         # Ce que seule une forme atteint (outremonde_formes.py) : Nova n'y entre pas ; cosmic_tests "formes" le prouve.
@@ -691,7 +701,8 @@ def photo(d, s, png):
     with bac(d) as b:
         os.unlink(os.path.join(b, "data", "outremonde"))
         shutil.copytree(os.path.join(d, "data", "outremonde"), os.path.join(b, "data", "outremonde"))
-        ecrire(os.path.join(b, CADRE), monde.d)
+        # Le fichier qui tient la salle (étape 5), ouvert par le jeu comme le premier : un seul fichier, sous sa limite.
+        ecrire(os.path.join(b, CADRE), next(f for f in monde.fichiers if any(r["id"] == s for r in f["metadata"]["outremonde"]["rooms"])))
         p = lancer(d, b, "CosmicPlatformer", "--headless", "--outremonde", "--width", int(W), "--height", int(H), "--frames", 305,
                    "--shot", "300:" + os.path.join(b, "photo.png"))
         sortie = p.communicate(timeout=600)[0]

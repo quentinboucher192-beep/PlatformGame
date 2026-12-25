@@ -75,9 +75,10 @@ def rgb(h):
 def world():
     """The rooms shown (every one but the hidden), each with the cells it covers, its place in the section and its rank
     (its distance in cells to the Threshold); the cells' tree from the Threshold (the veins follow it)."""
-    meta = json.load(open(WORLD, encoding="utf-8"))["metadata"]["outremonde"]
+    index = os.path.join(os.path.dirname(WORLD), "monde.json")  # grand monde step 5: every file of the world, one frame
+    files = [os.path.join(REPO, "data", f["fichier"]) for f in json.load(open(index, encoding="utf-8"))["fichiers"]] if os.path.isfile(index) else [WORLD]
     rooms = []
-    for r in meta["rooms"]:
+    for r in [r for f in files for r in json.load(open(f, encoding="utf-8"))["metadata"]["outremonde"]["rooms"]]:
         if r.get("kind") == "cachee":
             continue
         x, y, w, h = r["rect"]

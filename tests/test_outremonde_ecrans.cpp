@@ -20,6 +20,7 @@
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Commande.h"
+#include "game/outremonde/Monde.h"
 #include "game/outremonde/ObjetsMonde.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
@@ -440,7 +441,14 @@ TEST_CASE("outremonde écrans: a region's map and the save — only what she saw
     CHECK(known1 > 0);
     // Written: what she saw, nothing of the map's rooms.
     outremonde::Save save = outremonde::Save::load();
-    CHECK(save.map.size() == first.seen.size());
+    // 2.208: the world in two files — the map written is the whole world's: this file at its corner, the depths below
+    // it, never seen from here.
+    const outremonde::Monde monde = outremonde::Monde::lire();
+    CHECK(!monde.fichiers.empty());
+    if (!monde.fichiers.empty())
+        CHECK((save.mapX == static_cast<int>(monde.fichiers[0].origine.x) && save.mapY == static_cast<int>(monde.fichiers[0].origine.y) && save.mapCols == first.cols));
+    CHECK(save.map.size() >= first.seen.size());
+    if (save.map.size() >= first.seen.size()) CHECK(std::all_of(save.map.begin() + static_cast<std::ptrdiff_t>(first.seen.size()), save.map.end(), [](uint8_t c) { return c == 0; }));
     CHECK(count(save.map, 1) > 0);
     CHECK(count(save.map, 1) <= seen1);  // (written at the order; the camera has seen a little more since)
     for (size_t k = 0; k < save.map.size() && k < first.seen.size(); ++k)

@@ -257,6 +257,13 @@ public:
     void requestTutorialCard(const std::string& card);
     std::optional<std::string> takeTutorialCard();
     bool tutorialCardPending() const { return !tutorialCards_.empty(); }
+    /// L'Outremonde, grand monde step 5: a couture pipe took Nova in — the scene opens the file `fichier` (an id of the
+    /// world's index) with her coming out of its pipe `vers`. Asked once per trip; the scene takes it after the step.
+    struct Couture {
+        std::string fichier, vers;
+    };
+    void requestCouture(Couture c) { couture_ = std::move(c); }
+    std::optional<Couture> takeCouture() { return std::exchange(couture_, std::nullopt); }
     /// The cards already asked for (shown or waiting), in their order.
     const std::vector<std::string>& tutorialCardsAsked() const { return tutorialAsked_; }
     bool training() const { return training_ || challenge_.has_value(); }
@@ -1080,6 +1087,7 @@ private:
     Vec2 safeFeet_{};               // where Nova last stood on solid ground (practice respawn)
     bool hasSafeFeet_ = false;
     std::vector<std::string> tutorialCards_;  // 2.64: asked, not yet taken by the scene
+    std::optional<Couture> couture_;
     std::vector<std::string> tutorialAsked_;  // 2.64: every card asked (each once)
     void practiceRespawnNow();  // 2.47.1: the clock waits for the end of Nova's materialisation
     int fallGuard_ = 0;

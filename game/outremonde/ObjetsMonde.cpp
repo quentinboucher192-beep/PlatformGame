@@ -50,6 +50,7 @@ void appliquerObjets(LevelData& level, const Save& s) {
     // The bags left on the ground: one object each, named by its place.
     const Etat e = Etat::fromJson(s.objets, 0);
     for (const Chute& c : e.chutes) {
+        if (!level.bounds.contains({c.x, c.y - 1.0f})) continue;  // a bag left in another file of the world: it waits there
         LevelObject o;
         o.id = c.id();
         o.type = kSacTombe;

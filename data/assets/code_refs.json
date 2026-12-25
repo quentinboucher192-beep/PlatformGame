@@ -1215,6 +1215,9 @@
   "sprites/objects/clockwork/boucle_fx.png": {
    "game/gameplay/entities/ClockworkTime.cpp": 1
   },
+  "sprites/objects/clockwork/flash_vine.png": {
+   "game/gameplay/entities/PlatformEntities.cpp": 1
+  },
   "sprites/objects/clockwork/temps_fx.png": {
    "game/gameplay/entities/ClockworkTime.cpp": 2
   },

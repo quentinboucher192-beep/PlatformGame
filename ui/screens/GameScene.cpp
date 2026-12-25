@@ -1369,9 +1369,34 @@ void GameScene::restart() {
         // 2.191: back to the last checkpoint, with everything found (the level made again from the save).
         // 2.192: … or to the Seuil when the last life was lost, or a stone of return used (Partie::suite).
         omAgain_ = true;
+        // Grand monde, step 5: the Seuil (the last life lost, a stone of return, a travel to it) is in the first file.
+        const bool seuil = omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Seuil ||
+                                         (omPartie_->suite() == outremonde::Partie::Suite::Retour && omPartie_->etat.auSeuil));
+        if (seuil && !opt_.outremondeFichier.empty() && !opt_.outremondeEssai) {
+            ended_ = true;
+            omSave_.fichier.clear();
+            outremondeSave();
+            omCouture_ = GameWorld::Couture{outremonde::Monde::lire().fichiers.front().id, {}};
+            return;  // outremondeCoudre opens it once read
+        }
+        // The balise she comes back to is in the other file (touched before a couture): that file, at that balise.
+        // shortcut: two files (the other is the one she is not in); with more, the index must say where each balise is.
+        const std::vector<outremonde::Monde::Fichier> fichiers = outremonde::Monde::lire().fichiers;
+        const LevelObject* cp = omSave_.balise.empty() ? nullptr : level_.findObject(omSave_.balise);
+        const bool vie = omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Aucune);
+        if (vie && !opt_.outremondeEssai && fichiers.size() == 2 && !omSave_.balise.empty() && (!cp || cp->type != "checkpoint")) {  // a travel lands in this file
+            const std::string ici = opt_.outremondeFichier.empty() ? fichiers[0].id : opt_.outremondeFichier;
+            const std::string autre = fichiers[0].id == ici ? fichiers[1].id : fichiers[0].id;
+            ended_ = true;
+            omSave_.fichier = autre == fichiers[0].id ? std::string{} : autre;
+            outremondeSave();
+            omCouture_ = GameWorld::Couture{autre, {}};
+            return;
+        }
         outremondeSave();
         PlayOptions o;
         o.level = opt_.level;  // as built (the save is applied to level_ only): the file is not read again at each fall
+        o.outremondeFichier = opt_.outremondeFichier;
         o.outremonde = true;
         o.outremondeNeuves = omNeuves_;  // the bestiary: still to be shown in the pause of the visit made again
         if (opt_.outremondeEssai) {  // the doors before the balise close again: back to it only, else the trial starts afresh
@@ -1496,6 +1521,7 @@ std::string GameScene::nextLevelId() const {
 void GameScene::fixedUpdate(float dt) {
     worldStill_ = true;  // until the world steps below
     if (!world_ || preroll_) return;  // 2.95: a StartPos being prepared (update() plays it)
+    if (omCouture_) return;  // grand monde, step 5: another file of the world opens, the world waits for it
     // The story of a giga boss is due: the run waits for it (no step, no input recorded).
     if (!storyBoss_.empty()) return;
     // 2.64: a card of the tutorial is due or open: the run waits for « Compris, je continue ».
@@ -2026,6 +2052,7 @@ void GameScene::update(float dt) {
         return;
     }
     if (!world_) return;
+    if (opt_.outremonde && (!omCoutures_.empty() || omCouture_ || omCoutureJob_.valid())) outremondeCoudre();  // grand monde, step 5
     // 2.95: a StartPos being prepared (its replay played up to it): nothing else meanwhile.
     if (preroll_) {
         InputManager& in = g_.app.input();
@@ -2953,6 +2980,20 @@ void GameScene::outremondePrepare() {
     omLayout_ = outremonde::Layout::of(level_);
     omSave_ = opt_.outremondeEssai ? *opt_.outremondeEssai : outremonde::Save::load();  // the trial's lives in memory
     omSave_.poser(outremonde::origineOf(level_));  // grand monde, step 2: the places kept, into this file's frame
+    if (!opt_.outremondeEssai) omSave_.fichier = opt_.outremondeFichier;  // grand monde, step 5: the file she is in
+    omCoutures_.clear();
+    for (const LevelObject& o : level_.objects)
+        if (o.type == "pipe" && !o.propStr("fichier").empty()) omCoutures_.emplace_back(omLayout_.roomAt(o.rect.center()), o.propStr("fichier"));
+    omCadre_ = {};
+    if (jfield(jfield(level_.metadata, "outremonde"), "ailleurs").is_object() && !opt_.outremondeEssai) {
+        const outremonde::Monde monde = outremonde::Monde::lire();
+        const Vec2 o = outremonde::origineOf(level_);
+        const std::string ici = opt_.outremondeFichier.empty() ? monde.fichiers.front().id : opt_.outremondeFichier;
+        Rect all{level_.bounds.x + o.x, level_.bounds.y + o.y, level_.bounds.w, level_.bounds.h};  // this file: as it is, not as indexed
+        for (const outremonde::Monde::Fichier& f : monde.fichiers)
+            if (f.id != ici) all = all.united(f.rect);
+        if (monde.fichiers.size() > 1) omCadre_ = {all.x - o.x, all.y - o.y, all.w, all.h};
+    }
     // A save of before the bestiary (2.191 to 2.194: no « vues »): the creatures of the rooms already entered are known,
     // not shadows of what was fought there. Once: the save written next holds the key. Nothing is told as new.
     if (!opt_.outremondeEssai && omSave_.extra.is_object() && !omSave_.extra.contains("vues"))
@@ -2991,6 +3032,9 @@ void GameScene::outremondePrepare() {
         opt_.spawn = r->pieds;
     } else if (const outremonde::Etat& e = omPartie_->etat; e.camp && omLayout_.roomAt({e.campX, e.campY - 8.0f}) >= 0)
         opt_.spawn = Vec2{e.campX, e.campY};  // a portable balise (in a room of this world: a file changed by hand goes nowhere)
+    // Grand monde, step 5: through a couture, she comes out of its pipe here, standing on its mouth.
+    if (const LevelObject* p = opt_.outremondeCouture.empty() ? nullptr : level_.findObject(opt_.outremondeCouture); p && p->type == "pipe")
+        opt_.spawn = Vec2{p->rect.center().x, p->rect.y};
 }
 
 void GameScene::outremondeStart() {
@@ -3130,7 +3174,7 @@ void GameScene::outremondeUpdate(float dt) {
                     WorldMessage m;
                     m.style = WorldMessage::Style::Title;
                     m.text = r->name;
-                    m.subtitle = std::format("Salles visitées : {} / {}", omSave_.visitedOf(omLayout_), omLayout_.rooms.size());
+                    m.subtitle = std::format("Salles visitées : {} / {}", omSave_.visitedOf(omLayout_), omLayout_.salles());
                     m.duration = 3.0f;
                     world_->message(m);
                 }
@@ -3156,7 +3200,7 @@ void GameScene::outremondeUpdate(float dt) {
         ex.color = r->color;
     }
     ex.visited = omSave_.visitedOf(omLayout_);
-    ex.total = static_cast<int>(omLayout_.rooms.size());
+    ex.total = static_cast<int>(omLayout_.salles());
     ex.shardsBefore = omShards_;
     hud_.setExploration(std::move(ex));
     omCompanions_.update(*world_, dt);
@@ -3177,8 +3221,70 @@ void GameScene::outremondeUpdate(float dt) {
     omChest_.clear();
 }
 
+void GameScene::outremondeCoudre() {
+    // The file to have: the one asked, else the one a couture's pipe of this room leads to (read ahead, off the main thread).
+    std::string fichier = omCouture_ ? omCouture_->fichier : std::string();
+    if (!omCouture_ && !omAgain_)
+        for (const auto& [room, f] : omCoutures_)
+            if (room >= 0 && room == omRoom_) fichier = f;
+    if (fichier != omCoutureLu_ && omCoutureJob_.valid() && omCoutureJob_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        omCoutureJob_ = {};  // she left the couture's room: the other file is not kept in memory
+        omCoutureLu_.clear();
+    }
+    if (!fichier.empty() && fichier != omCoutureLu_ && !omCoutureJob_.valid()) {
+        const outremonde::Monde monde = outremonde::Monde::lire();
+        if (const outremonde::Monde::Fichier* f = monde.fichier(fichier)) {
+            omCoutureLu_ = fichier;
+            omCoutureJob_ = COSMIC_ASYNC([name = f->fichier] {
+                std::string error;
+                return outremonde::loadLevel(&error, name.c_str());
+            });
+        } else {
+            omCoutureLu_ = fichier;  // asked once: the index has no such file
+            omCoutureJob_ = {};
+        }
+    }
+    if (!omCouture_) return;
+    std::optional<LevelData> level;
+    if (omCoutureLu_ == omCouture_->fichier && omCoutureJob_.valid()) {
+        if (omCoutureJob_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;  // the world waits
+        level = omCoutureJob_.get();
+    }
+    const GameWorld::Couture c = *omCouture_;
+    omCouture_.reset();
+    omCoutureLu_.clear();
+    if (!level || (!c.vers.empty() && !level->findObject(c.vers))) {
+        Log::warn("Outremonde : la couture vers « {} » ne s'ouvre pas (fichier illisible ou sans son tuyau).", c.fichier);
+        if (!ended_) world_->hint("Ce tuyau est bouché : rien ne passe pour l'instant.", 3.0f);
+        if (ended_) quitToMenu();  // the Seuil's own file unreadable: nowhere to go but out
+        return;
+    }
+    const outremonde::Monde monde = outremonde::Monde::lire();
+    const bool premier = c.fichier == monde.fichiers.front().id;
+    if (!ended_) {  // a couture's pipe (the Seuil's way already saved in restart())
+        ended_ = true;
+        omAgain_ = true;
+        omSave_.fichier = premier ? std::string() : c.fichier;
+        outremondeSave();
+    }
+    PlayOptions o;
+    o.level = std::move(*level);
+    o.outremonde = true;
+    o.outremondeNeuves = omNeuves_;
+    o.outremondeFichier = premier ? std::string() : c.fichier;
+    o.outremondeCouture = c.vers;
+    g_.app.replaceTop(makeGameScene(g_, level_.id, std::move(o)), 0.3f);
+}
+
 void GameScene::outremondeFollow(bool top) {
     if (!omPartie_ || !world_) return;
+    // Grand monde, step 5: a couture's pipe took her in — the other file, once read (outremondeCoudre). Not in a trial,
+    // during a departure, fallen, or with a screen over the game (she comes back out of the pipe).
+    if (auto c = world_->takeCouture(); c && !omCouture_ && !opt_.outremondeEssai && omPartie_->suite() == outremonde::Partie::Suite::Aucune &&
+                                        world_->player().alive() && !omAgain_ && !ended_ && top && !g_.app.stackChangePending()) {
+        if (world_->activeAmbush() || world_->activeBoss()) world_->hint("Pas en plein combat : le tuyau ne s'ouvre pas.", 2.5f);  // no way out of a fight
+        else omCouture_ = std::move(*c);
+    }
     if (omPartie_->prendModifie()) {
         outremondeMaps();
         dropMapPicture();  // a map read in the pause: the kept picture lacks its rooms (same box, time stopped)
@@ -3384,21 +3490,41 @@ void GameScene::outremondeSave() {
     // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.
     if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
         omSave_.formes.current = outremonde::Forme::Nova;
-    omSave_.mapCols = explored_.cols;
-    omSave_.mapRows = explored_.rows;
-    omSave_.map = explored_.seenOnly();  // the rooms of the maps read are told again from Etat::cartes
-    omSave_.mapX = static_cast<int>(std::lround(explored_.bounds.x + omSave_.repere.x));
-    omSave_.mapY = static_cast<int>(std::lround(explored_.bounds.y + omSave_.repere.y));
+    // Grand monde, step 5: the map of the whole world, the other files' cells as the save had them, this one's as seen.
+    ExploredMap all;
+    if (omCadre_.w > 0.0f) {
+        all.reset(omCadre_);
+        const Vec2 mine = all.bounds.pos() + omSave_.repere;
+        all.place(omSave_.map, omSave_.mapCols, omSave_.mapRows, Vec2{static_cast<float>(omSave_.mapX), static_cast<float>(omSave_.mapY)}, mine);
+        const int c0 = static_cast<int>(std::floor((explored_.bounds.x - all.bounds.x) / all.cell)), r0 = static_cast<int>(std::floor((explored_.bounds.y - all.bounds.y) / all.cell));
+        for (int r = std::max(0, r0); r < std::min(all.rows, r0 + explored_.rows); ++r)
+            for (int c = std::max(0, c0); c < std::min(all.cols, c0 + explored_.cols); ++c) all.seen[static_cast<size_t>(r * all.cols + c)] = 0;
+        all.place(explored_.seenOnly(), explored_.cols, explored_.rows, explored_.bounds.pos() + omSave_.repere, mine);
+    }
+    const ExploredMap& kept = omCadre_.w > 0.0f ? all : explored_;
+    omSave_.mapCols = kept.cols;
+    omSave_.mapRows = kept.rows;
+    omSave_.map = kept.seenOnly();  // the rooms of the maps read are told again from Etat::cartes
+    omSave_.mapX = static_cast<int>(std::lround(kept.bounds.x + omSave_.repere.x));
+    omSave_.mapY = static_cast<int>(std::lround(kept.bounds.y + omSave_.repere.y));
     if (!omSave_.write()) Log::warn("Outremonde : sauvegarde impossible");
 }
 
 std::unique_ptr<Scene> makeOutremonde(GameServices& g, PlayOptions opt) {
     std::string error;
-    // Grand monde, step 4: the file comes from the world's index (one file today: the first, where a game starts).
+    // Grand monde, step 4: the file comes from the world's index; step 5: the one the save says she is in (none, or one the
+    // index does not name: the first, where a game starts).
     const outremonde::Monde monde = outremonde::Monde::lire();
-    const std::string& file = monde.fichiers.front().fichier;
+    const outremonde::Monde::Fichier* in = &monde.fichiers.front();
+    if (const auto s = FileUtil::loadJsonIfExists(outremonde::Save::file()); s && s->is_object())
+        if (const outremonde::Monde::Fichier* f = monde.fichier(jstr(*s, "fichier"))) in = f;
+    if (in != &monde.fichiers.front()) opt.outremondeFichier = in->id;
+    const std::string& file = in->fichier;
     auto level = outremonde::loadLevel(&error, file.c_str());
-    if (!level && file != outremonde::kLevelFile) level = outremonde::loadLevel(&error);  // an index naming a file that is not there
+    if (!level && file != outremonde::kLevelFile) {  // an index naming a file that is not there
+        level = outremonde::loadLevel(&error);
+        opt.outremondeFichier.clear();
+    }
     if (!level) {
         Log::error("Outremonde illisible : {}", error);
         return nullptr;

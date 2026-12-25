@@ -21,7 +21,9 @@ OUT = os.path.join(DATA, "outremonde", "monde.json")
 # Les fichiers du monde, dans l'ordre où ils s'ouvrent au joueur. Le premier est celui où une partie commence.
 FICHIERS = [
     ("seuil", "outremonde/outremonde.json"),
+    ("profondeurs", "outremonde/profondeurs.json"),  # 2.208 (étape 5, la couture) : les rangées 34 et plus des Racines
 ]
+BANDE = 32  # la roche que deux fichiers coupés dans une région partagent, au plus (outremonde.py, bandes ; Monde.cpp, kBande)
 
 
 def fichier(ident, chemin):
@@ -54,13 +56,15 @@ def monde():
         f, declared = fichier(ident, chemin)
         for other in fichiers:
             a, b = f["rect"], other["rect"]
-            if a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]:
+            iw = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+            ih = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+            if iw > BANDE and ih > BANDE:
                 sys.exit("outremonde_monde : %s et %s se recouvrent dans le monde. Rien n'a été écrit." % (ident, other["id"]))
         for r in declared:
             if r["id"] not in f["regions"]:
                 continue
             if any(r["id"] == known["id"] for known in regions):
-                sys.exit("outremonde_monde : la région %s est dans deux fichiers. Rien n'a été écrit." % r["id"])
+                continue  # étape 5 : une région continue dans le fichier suivant ; sa fiche nomme le premier
             regions.append({"id": r["id"], "name": r["name"], "color": r["color"], "fichier": ident})
         fichiers.append(f)
     return {"format": "cosmic-outremonde-monde", "version": 1, "fichiers": fichiers, "regions": regions}
