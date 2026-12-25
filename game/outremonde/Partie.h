@@ -33,7 +33,9 @@ class Base;
 inline constexpr int kViesDepart = 5;
 inline constexpr int kViesMax = 99;  // at 99, Nova wears the crown of stars (om_couronne), whatever her form
 inline constexpr int kCoeursDepart = 3;
-inline constexpr int kCoeursMax = 10;
+inline constexpr int kCoeursMax = 10;        // the cap before any guardian (2.203: each den beaten raises it)
+inline constexpr int kCoeursParAntre = 5;    // what a den beaten adds to the cap
+inline constexpr int kCoeursPlafond = 50;    // never more, whatever the world holds
 inline constexpr int kEclatsParVie = 100;
 inline constexpr int kFragmentsParCoeur = 4;
 inline constexpr int kBourseMax = 999999;
@@ -101,6 +103,9 @@ public:
     void surOrdre(Ordre premier, Ordre dernier, Ordonne f);
 
     int coeursMax() const;
+    /// The cap of the hearts: kCoeursMax, and kCoeursParAntre more for each den beaten (by the save, then during this
+    /// visit: victime), kCoeursPlafond at most. A heart taken past it becomes a life.
+    int plafondCoeurs() const;
     /// A passing bonus of bag slots (étape 5: Ondine while she follows Nova), 0 to take it back; called from the
     /// simulation (an entity's step, an order), never from the interface. The bag takes things in up to
     /// capaciteSac(); when the bonus goes, the slots over it stay while they hold something (taken out or used, nothing
@@ -198,7 +203,8 @@ public:
     struct Antre {  // a room « gardien » and its guardians: all of them beaten opens its region
         std::string region;
         std::vector<std::string> gardiens;
-        bool battu = false;
+        bool battu = false;  // by the save: opens the travel at the next visit
+        std::set<std::string> tombes;  // its guardians fallen, by the save and during this visit (the hearts' cap)
     };
     static constexpr int kVersSeuil = 0xFFFF;
     /// Save::balises: the names of the balises touched, the last one she stood at at the end.

@@ -278,7 +278,7 @@ TEST_CASE("outremonde objets: what the save keeps — written and read, a save o
     CHECK(h.vies == outremonde::kViesMax);
     CHECK(h.bourse == 0);
     CHECK(h.ramasses == 0);
-    CHECK(h.coeurs == outremonde::kCoeursMax - outremonde::kCoeursDepart);
+    CHECK(h.coeurs == outremonde::kCoeursPlafond - outremonde::kCoeursDepart);  // 2.203: the cap reached in the last region
     CHECK(h.sante == 0);
     CHECK(h.rapide.empty());  // a key is not used
     CHECK(h.sac.taille() == outremonde::kSacMax);

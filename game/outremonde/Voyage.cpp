@@ -80,8 +80,12 @@ void Partie::lireReseau(const LevelData& bati, const Layout& l, const Save& s, b
 }
 
 void Partie::lireGardiens(const std::set<std::string>& pris) {
-    for (Antre& a : antres_)
+    for (Antre& a : antres_) {
         a.battu = std::all_of(a.gardiens.begin(), a.gardiens.end(), [&](const std::string& id) { return pris.contains(id); });
+        a.tombes.clear();
+        for (const std::string& id : a.gardiens)
+            if (pris.contains(id)) a.tombes.insert(id);
+    }
 }
 
 int Partie::rangDe(const std::string& id) const {

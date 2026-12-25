@@ -191,6 +191,11 @@ void Partie::victime(GameWorld& w, const Enemy& e) {
     const EnemyDefinition& def = e.def();
     const Vec2 at = e.center();
     if (def.isBoss) {
+        // A guardian of a den: its fall counts for the hearts' cap at once (plafondCoeurs), in the simulation.
+        for (Antre& a : antres_)
+            if (std::find(a.gardiens.begin(), a.gardiens.end(), e.objectId()) != a.gardiens.end() && a.tombes.insert(e.objectId()).second &&
+                a.tombes.size() == a.gardiens.size() && plafondCoeurs() > kCoeursMax)
+                dire(w, std::format("Gardien vaincu : tu peux maintenant porter {} cœurs.", plafondCoeurs()), 4.0f);
         // Once for each guardian placed, wherever Nova stands; noted even when the reserve is full.
         if (!vif.payes.insert(e.objectId()).second) return;
         modifie_ = true;

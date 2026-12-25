@@ -41,7 +41,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Pouvoirs | Aucun au départ ; l'**Onde énergétique** dans la troisième salle après le Seuil (`r2_1`, 2.193), puis le **Dash** et le **Triple saut**, chacun dans un sanctuaire |
 | Ce qu'ouvrent les pouvoirs | L'Onde n'ouvre rien (elle frappe de loin) ; le Dash casse les 6 murs de cristal ; le Triple saut atteint les 7 corniches hautes |
 | Balises | 46 (12 avant la 2.200.0 ; une à trois salles au plus de n'importe quelle salle) |
-| Cœurs de cristal | 14 (9 avant la 2.200.0 : salles cachées, corniches, antre du gardien, deux recoins de Mini ; puis des salles du catalogue). Au-delà de 10 cœurs, un cœur trouvé devient une vie |
+| Cœurs de cristal | 14 (9 avant la 2.200.0 : salles cachées, corniches, antre du gardien, deux recoins de Mini ; puis des salles du catalogue). Au-delà du plafond, un cœur trouvé devient une vie : 10 cœurs, puis 5 de plus par antre battu (2.203), 50 au plus |
 | Gardien | L'Aïeule-Racine, au fond des Racines |
 | Créatures | 236 posées (55 avant la 2.200.0), des 8 espèces des Racines ; leur deuxième vague viendra après |
 | Grands repères | 4 arbres creux (2.200.0), à 20 passages au moins l'un de l'autre |
@@ -57,6 +57,12 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 * **Ce qui revient à chaque visite** : les ennemis ordinaires et les orbes de soin.
 * Le **cœur de cristal de l'antre** n'apparaît qu'une fois la gardienne vaincue (objet `hidden`, montré par son
   événement `bossDefeated`) ; s'il n'a pas été pris, il est encore là à la visite suivante (`apply`, `game/outremonde/Outremonde.cpp`).
+* **Le plafond des cœurs** (2.203, `Partie::plafondCoeurs`) : 10 avant tout gardien, 5 de plus par antre dont tous les
+  gardiens sont tombés (lus dans la sauvegarde, puis au moment même où le dernier tombe : `victime`, dans la simulation),
+  50 au plus. Le moment où il monte est dit (« Gardien vaincu : tu peux maintenant porter 15 cœurs. »). Les cœurs de
+  cristal pris au-delà de l'ancien plafond (devenus des vies) comptent dès qu'il monte : la sauvegarde ne garde que la
+  liste `taken`. Au-delà de 15 cœurs, le HUD les range par rangées de 10. Rien ne change hors de l'Outremonde :
+  ni `kSimulationVersion` ni les empreintes.
 * **Tomber à zéro cœur** ou choisir « Recommencer » : retour à la dernière balise, avec tout ce qui a été trouvé.
   Depuis l'étape 2, une vie perdue rend tous les cœurs ; « Recommencer » et quitter puis revenir n'en rendent
   aucun (la balise d'arrivée est déjà allumée ; les autres soignent encore, une fois par visite).

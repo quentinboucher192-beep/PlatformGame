@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <format>
 #include <limits>
 #include <map>
 #include <memory>
@@ -309,6 +310,7 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
             if (e->objectId() == id && e->alive()) found = e.get();
         return found;
     };
+    v.p->lireReseau(world(), salles, outremonde::Save{});  // its dens: the hearts' cap below
     v.step(1);
     v.nova().setInvulnerable(1000.0f);
     CHECK(v.vif().points == 0);  // the Seuil pays nothing
@@ -374,6 +376,22 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
     // Another of the same object (a visit made again after a cut): never paid twice.
     v.w->spawnEnemy(std::string("aieule_racine"), v.nova().feet(), false, gardien)->kill(*v.w);
     CHECK(v.vif().points == total);
+    // 2.203: the den's guardian falls (a champion is no den), the hearts' cap rises at once, in the simulation, said once.
+    std::string antre;
+    for (const LevelObject& o : world().objects)
+        if (const int s = salles.roomAt(o.rect.center()); o.type == "enemy" && o.prop<bool>("boss", false) && s >= 0 &&
+                                                            salles.rooms[static_cast<size_t>(s)].kind == "gardien")
+            antre = o.id;
+    CHECK(!antre.empty());
+    if (antre != gardien) {
+        CHECK(v.p->plafondCoeurs() == outremonde::kCoeursMax);
+        Enemy* a = placee(antre);
+        CHECK(a != nullptr);
+        if (a) a->kill(*v.w);
+    }
+    const int plafond = outremonde::kCoeursMax + outremonde::kCoeursParAntre;
+    CHECK(v.p->plafondCoeurs() == plafond);
+    CHECK(v.dits(std::format("Gardien vaincu : tu peux maintenant porter {} cœurs.", plafond)) == 1);
 }
 
 // 4 ------------------------------------------------------------------------------------------------ R2, R8, R9

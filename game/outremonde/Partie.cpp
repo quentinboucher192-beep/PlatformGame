@@ -66,8 +66,8 @@ Etat Etat::fromJson(const Json& j, int shards) {
     e.vies = static_cast<int>(whole("vies", kViesDepart, 1, kViesMax));
     e.bourse = static_cast<int>(whole("bourse", 0, 0, kBourseMax));
     e.ramasses = whole("ramasses", e.bourse, 0, int64_t{1} << 40);
-    e.coeurs = static_cast<int>(whole("coeurs", 0, 0, kCoeursMax - kCoeursDepart));
-    e.sante = static_cast<int>(whole("sante", 0, 0, kCoeursMax));
+    e.coeurs = static_cast<int>(whole("coeurs", 0, 0, kCoeursPlafond - kCoeursDepart));
+    e.sante = static_cast<int>(whole("sante", 0, 0, kCoeursPlafond));
     if (const Json r = jfield(j, "rapide"); r.is_string())
         if (const Objet* o = cat.objet(r.get<std::string>()); o && !o->usage.empty()) e.rapide = o->id;
     e.capacite = static_cast<int>(whole("cases", kSacCases, kSacCases, kSacMax));
@@ -117,7 +117,12 @@ Etat Etat::fromJson(const Json& j, int shards) {
 
 // ---------------------------------------------------------------------------------------------------------- the rules
 
-int Partie::coeursMax() const { return std::clamp(kCoeursDepart + receptacles_ + etat.coeurs, 1, kCoeursMax); }
+int Partie::coeursMax() const { return std::clamp(kCoeursDepart + receptacles_ + etat.coeurs, 1, plafondCoeurs()); }
+
+int Partie::plafondCoeurs() const {
+    const auto battus = std::count_if(antres_.begin(), antres_.end(), [](const Antre& a) { return a.tombes.size() == a.gardiens.size(); });
+    return std::min(kCoeursPlafond, kCoeursMax + kCoeursParAntre * static_cast<int>(battus));
+}
 
 int Partie::capaciteSac() const { return std::min(etat.capacite + bonus_, kSacMax); }
 
@@ -238,16 +243,16 @@ void Partie::regleCoeurs(GameWorld& w) {
     // A crystal heart taken raised Player::bonusHealth itself (CollectibleEntity): counted, then the cap.
     for (int n = p.bonusHealth - bonusAttendu_; n > 0; --n) {
         // Étape 3 (two hearts wait behind Mini's pipes): one taken past the ten gives a life, as four fragments do.
-        const bool full = kCoeursDepart + receptacles_ + etat.coeurs >= kCoeursMax;
+        const bool full = kCoeursDepart + receptacles_ + etat.coeurs >= plafondCoeurs();
         ++receptacles_;
         if (!full) continue;
         if (etat.vies < kViesMax) {
             ++etat.vies;
             w.playSound("sounds/heart_pickup.wav", 0.9f, 1.25f);
             w.particles().emit("heal_hearts", p.center(), 1.0f);
-            dire(w, std::format("Tu as déjà {} cœurs : ce cœur de cristal devient une vie.", kCoeursMax), 3.4f);
+            dire(w, std::format("Tu as déjà {} cœurs : ce cœur de cristal devient une vie.", plafondCoeurs()), 3.4f);
         } else {
-            dire(w, std::format("Tu as déjà {} cœurs et {} vies.", kCoeursMax, kViesMax), 3.4f);
+            dire(w, std::format("Tu as déjà {} cœurs et {} vies.", plafondCoeurs(), kViesMax), 3.4f);
         }
         modifie_ = true;
     }
@@ -340,9 +345,9 @@ int Partie::donner(GameWorld& w, const std::string& id, int n) {
 }
 
 void Partie::convertirFragments(GameWorld& w) {
-    while (etat.sac.compte("frecep") >= kFragmentsParCoeur && (coeursMax() < kCoeursMax || etat.vies < kViesMax) &&
+    while (etat.sac.compte("frecep") >= kFragmentsParCoeur && (coeursMax() < plafondCoeurs() || etat.vies < kViesMax) &&
            etat.sac.retirer("frecep", kFragmentsParCoeur)) {
-        if (coeursMax() < kCoeursMax) {
+        if (coeursMax() < plafondCoeurs()) {
             ++etat.coeurs;
             regleCoeurs(w);
             w.player().health = w.player().maxHealth();
@@ -353,7 +358,7 @@ void Partie::convertirFragments(GameWorld& w) {
             ++etat.vies;
             w.playSound("sounds/heart_pickup.wav", 0.9f, 1.25f);
             w.particles().emit("heal_hearts", w.player().center(), 1.0f);
-            dire(w, std::format("Tu as déjà {} cœurs : les quatre fragments deviennent une vie.", kCoeursMax), 3.4f);
+            dire(w, std::format("Tu as déjà {} cœurs : les quatre fragments deviennent une vie.", plafondCoeurs()), 3.4f);
         }
         modifie_ = true;
     }

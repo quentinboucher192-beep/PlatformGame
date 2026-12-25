@@ -114,8 +114,8 @@ void grantHeartContainer(GameWorld& w, Player& p, int hearts, Vec2 at) {
         w.message(m);
         return;
     }
-    // 2.193, L'Outremonde: with its ten hearts already, this one becomes a life — Partie::regleCoeurs says it, not « +1 ».
-    const bool full = w.outremonde && p.maxHealth() >= outremonde::kCoeursMax;
+    // 2.193, L'Outremonde: at its cap already, this one becomes a life — Partie::regleCoeurs says it, not « +1 ».
+    const bool full = w.outremonde && p.maxHealth() >= w.outremonde->plafondCoeurs();
     p.bonusHealth += hearts;
     p.health = p.maxHealth();
     w.playSound("sounds/heart_pickup.wav", at, 1.0f);

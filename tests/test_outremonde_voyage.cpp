@@ -655,6 +655,7 @@ TEST_CASE("voyage 2 : région par région") {
     CHECK(p.regionSeuil() == "seuil");
     // Nothing without a guardian, every balise touched.
     CHECK(!p.voyageGagne());
+    CHECK(p.plafondCoeurs() == outremonde::kCoeursMax);
     for (const char* r : {"seuil", "racines", "conduits", "sables", "", "ailleurs"}) CHECK(!p.regionOuverte(r));
     for (int rang = 0; rang < 8; ++rang) CHECK(p.refusDestination(rang, true) == kSansGardien);
     CHECK(p.refusDestination(kSeuil, false) == kSansGardien);
@@ -669,13 +670,18 @@ TEST_CASE("voyage 2 : région par région") {
     CHECK(p.refusDestination(p.rangDe("B1"), true) == kRegionFermee);
     CHECK(p.refusDestination(p.rangDe("C1"), true) == kSansAntre);
     // A den with two guardians: both.
+    CHECK(p.plafondCoeurs() == outremonde::kCoeursMax + outremonde::kCoeursParAntre);  // 2.203: a den, five hearts more
+    p.lireGardiens({"GA", "GB1", "GB2"});
+    CHECK(p.plafondCoeurs() == outremonde::kCoeursMax + 2 * outremonde::kCoeursParAntre);
     p.lireGardiens({"GB1"});
+    CHECK(p.plafondCoeurs() == outremonde::kCoeursMax);  // one guardian of two: nothing
     CHECK(!p.voyageGagne() && !p.regionOuverte("conduits"));
     p.lireGardiens({"GB2", "GB1"});
     CHECK(p.voyageGagne() && p.regionOuverte("conduits") && p.regionOuverte("seuil") && !p.regionOuverte("racines"));
     // A boss outside a den opens nothing.
     p.lireGardiens({"GX"});
     CHECK(!p.voyageGagne() && !p.regionOuverte("sables"));
+    CHECK(p.plafondCoeurs() == outremonde::kCoeursMax);  // a boss outside a den: nothing either
     // The same answer during the visit (lireGardiens as the guardian falls) and at the next one (the save read).
     Partie q;
     q.lireReseau(bati, lay, avec({"GA", "GX"}, toutes));

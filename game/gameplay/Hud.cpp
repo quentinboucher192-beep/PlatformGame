@@ -333,6 +333,13 @@ int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
 /// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
 float mountRows(const Player& p, float s12, float s8) { return p.mounted() ? 2.0f * (s12 + s8) : 0.0f; }
 float heartSize(int hearts) { return hearts > 12 ? 30.0f : (hearts > 8 ? 36.0f : 44.0f); }
+/// 2.203: up to 15 hearts on one row as before; more (L'Outremonde goes to 50) wrap ten by ten.
+int heartsPerRow(int hearts) { return hearts > 15 ? 10 : std::max(hearts, 1); }
+/// The hearts' block: its width and its height, `hs` a heart, `gap` between two.
+Vec2 heartsBlock(int hearts, float hs, float gap) {
+    const int perRow = heartsPerRow(hearts), rows = (std::max(hearts, 1) + perRow - 1) / perRow;
+    return {static_cast<float>(std::min(hearts, perRow)) * (hs + gap) - gap, static_cast<float>(rows) * (hs + gap) - gap};
+}
 /// 2.157: riding, the power bar shows the creature's attacks, then its way of moving (flight, climb, swim; a runner
 /// only runs and jumps: no box for it).
 int mountBoxes(const Player& p) {
@@ -467,9 +474,9 @@ Rect Hud::area(UIContext& ui, const GameWorld& w, HudElement e, const Place& p) 
         case HudElement::Vitals: {
             int hearts = heartsOf(w);
             float hs = S(heartSize(hearts));
-            float heartsW = static_cast<float>(hearts) * (hs + S(4)) - S(4);
+            const Vec2 block = heartsBlock(hearts, hs, S(4));
             float barW = S(4) + S(32) + S(260.0f * std::clamp(w.player().config().maxEnergy / 100.0f, 1.0f, 1.8f)) + S(2);
-            return {o.x - S(4), o.y - S(4), std::max(heartsW, barW) + S(8), hs + S(12) + S(16) + S(10) + mountRows(w.player(), S(12), S(8))};
+            return {o.x - S(4), o.y - S(4), std::max(block.x, barW) + S(8), block.y + S(12) + S(16) + S(10) + mountRows(w.player(), S(12), S(8))};
         }
         case HudElement::Powers: {
             int n = powerBoxes(w);
@@ -539,9 +546,9 @@ Vec2 Hud::vitalsSize(UIContext& ui, const Player& p, float k) {
     auto S = [&](float v) { return ui.s(v) * k; };
     const int hearts = p.maxHealth();
     const float hs = S(heartSize(hearts));
-    const float heartsW = static_cast<float>(hearts) * (hs + S(4)) - S(4);
+    const Vec2 block = heartsBlock(hearts, hs, S(4));
     const float barW = S(4) + S(32) + S(260.0f * std::clamp(p.config().maxEnergy / 100.0f, 1.0f, 1.8f)) + S(2);
-    return {std::max(heartsW, barW), hs + S(12) + S(16) + S(2) + mountRows(p, S(12), S(8))};
+    return {std::max(block.x, barW), block.y + S(12) + S(16) + S(2) + mountRows(p, S(12), S(8))};
 }
 
 Vec2 Hud::powersSize(UIContext& ui, const Player& p, float k, bool keys) {
@@ -558,9 +565,10 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
     // Smaller hearts when the player has many of them (10 by default + heart containers).
     int hearts = p.maxHealth();
     float hs = S(heartSize(hearts));
+    const int perRow = heartsPerRow(hearts);
     for (int i = 0; i < hearts; ++i) {
         bool full = i < p.health;
-        Rect r{x + i * (hs + S(4)), y, hs, hs};
+        Rect r{x + static_cast<float>(i % perRow) * (hs + S(4)), y + static_cast<float>(i / perRow) * (hs + S(4)), hs, hs};
         if (full && p.health == 1) {
             float pulse = 1.0f + 0.12f * std::sin(time_ * 10.0f);
             r = Rect::fromCenter(r.center(), r.size() * pulse);
@@ -575,7 +583,7 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
     // Energy bar
     // The bar grows with the energy reserve (150 since 2.5).
     float bw = S(260.0f * std::clamp(p.config().maxEnergy / 100.0f, 1.0f, 1.8f)), bh = S(16);
-    Rect frame{x + S(4), y + hs + S(12), bw, bh};
+    Rect frame{x + S(4), y + heartsBlock(hearts, hs, S(4)).y + S(12), bw, bh};
     ui.icon(kHudIcons, Energy, 16, {frame.x - S(2), frame.center().y - S(14), S(28), S(28)});
     frame.x += S(32);
     Renderer& r = ui.r();
