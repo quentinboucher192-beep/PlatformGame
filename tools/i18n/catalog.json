@@ -9397,9 +9397,21 @@
    ]
   },
   {
+   "fr": "Au fond de la galerie, là-haut, le butin réveille un mur de ronces. Regarde bien le chemin à l'aller : tu le referas en courant.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Au fond des abysses",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Au fond, un nid relâche des Phyllies sans fin. Lui seul garde l'alcôve.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -9674,6 +9686,12 @@
    "fr": "Aube stellaire",
    "where": [
     "data/enemies/astrarque.json"
+   ]
+  },
+  {
+   "fr": "Aubier",
+   "where": [
+    "data/enemies/aubier.json"
    ]
   },
   {
@@ -13425,6 +13443,12 @@
    ]
   },
   {
+   "fr": "Baliveau",
+   "where": [
+    "data/enemies/baliveau.json"
+   ]
+  },
+  {
    "fr": "Bande passante",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -14466,6 +14490,12 @@
    ]
   },
   {
+   "fr": "Bois vif",
+   "where": [
+    "data/enemies/ecorce.json"
+   ]
+  },
+  {
    "fr": "Bolivie",
    "where": [
     "data/online/countries.json",
@@ -14563,6 +14593,12 @@
    "where": [
     "data/enemies/echo_glaciarch.json",
     "data/enemies/glaciarch.json"
+   ]
+  },
+  {
+   "fr": "Bond greffé",
+   "where": [
+    "data/enemies/greffon.json"
    ]
   },
   {
@@ -15175,6 +15211,12 @@
    "where": [
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Bourriche de drupes",
+   "where": [
+    "data/enemies/ecorce.json"
    ]
   },
   {
@@ -16228,6 +16270,12 @@
    "fr": "Bébé dragon",
    "where": [
     "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Bélier d'écorce",
+   "where": [
+    "data/enemies/ecorce.json"
    ]
   },
   {
@@ -28680,6 +28728,12 @@
    ]
   },
   {
+   "fr": "Coup de bardeau",
+   "where": [
+    "data/enemies/aubier.json"
+   ]
+  },
+  {
    "fr": "Coup de bâton",
    "where": [
     "data/enemies/pelerin.json"
@@ -29517,6 +29571,12 @@
    "fr": "court, standard ou legendaire",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Couvain",
+   "where": [
+    "data/enemies/couvain.json"
    ]
   },
   {
@@ -30708,6 +30768,12 @@
    "fr": "CUMUL",
    "where": [
     "ui/screens/TasSheetScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cupule",
+   "where": [
+    "data/enemies/cupule.json"
    ]
   },
   {
@@ -33668,6 +33734,12 @@
   },
   {
    "fr": "Deux fresques, deux codes : l'une ment. Compte ses marques, compte les leviers : la menteuse se trompe aussi sur cette salle. Recopie l'autre.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Deux greffons liés par la sève : celui qui tombe se relève tant que l'autre tient.",
    "where": [
     "data/outremonde/outremonde.json"
    ]
@@ -38732,6 +38804,12 @@
    ]
   },
   {
+   "fr": "Elle file dès qu'elle te voit. Ferme d'abord ses deux portes, puis entre par le haut.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "elle frappe là où vous étiez : bougez",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
@@ -42241,6 +42319,12 @@
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json"
+   ]
+  },
+  {
+   "fr": "Envol de nymphes",
+   "where": [
+    "data/enemies/couvain.json"
    ]
   },
   {
@@ -49927,6 +50011,12 @@
    ]
   },
   {
+   "fr": "Greffon",
+   "where": [
+    "data/enemies/greffon.json"
+   ]
+  },
+  {
    "fr": "Grenade",
    "where": [
     "data/online/countries.json",
@@ -55531,6 +55621,12 @@
    ]
   },
   {
+   "fr": "Jet de drupe",
+   "where": [
+    "data/enemies/baliveau.json"
+   ]
+  },
+  {
    "fr": "Jet de fuite",
    "where": [
     "data/enemies/fuitard.json"
@@ -56703,6 +56799,12 @@
    "fr": "L'acide monte sur toute l'arène · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "L'acide ne pardonne pas, et les îlots sont trop loin pour deux sauts. Saute, saute encore, puis Dash : il te revient dès que tu te poses.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -58496,6 +58598,24 @@
     "data/raids/asterion/jambe_droite/zone_7.json",
     "data/raids/asterion/jambe_gauche/zone_7.json",
     "data/raids/asterion/torse/zone_7.json"
+   ]
+  },
+  {
+   "fr": "L'Écorcé",
+   "where": [
+    "data/enemies/ecorce.json"
+   ]
+  },
+  {
+   "fr": "L'Écorcé plante ses racines : le sol se soulève !",
+   "where": [
+    "data/enemies/ecorce.json"
+   ]
+  },
+  {
+   "fr": "L'ÉCORCÉ, PORTE DE BOIS MORT",
+   "where": [
+    "data/enemies/ecorce.json"
    ]
   },
   {
@@ -83428,6 +83548,12 @@
    ]
   },
   {
+   "fr": "Outremonde : L'Écorcé, une bête championne, garde sa propre arène ; bats-la pour la clé d'argent.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : la Brocante ne vend plus un second lit impossible à poser ; l'aperçu de pose d'un meuble annonce exactement ce qui se passera ; l'objet rapide (Haut + Interagir) marche aussi sur le terrain de la base ; un lit resté dans un sac perdu n'est plus revendu.",
    "where": [
     "data/news/changelog.json"
@@ -83453,6 +83579,12 @@
   },
   {
    "fr": "Outremonde : la carte de la pause se dévoile salle par salle ; le Dash puis le Triple saut, à trouver sur place, ouvrent de nouvelles zones ; un gardien attend au fond des Racines",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : la deuxième vague des Racines arrive dans les nouvelles salles : le Baliveau qui mène sa meute, le Couvain qui relâche des Phyllies, les Greffons liés par la sève, le Tuteur et ses Volubiles, la Cupule qui s'enfuit, et l'Aubier tout au fond.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -83560,6 +83692,12 @@
    ]
   },
   {
+   "fr": "Outremonde : les Racines s'enfoncent encore — 276 salles au lieu de 242 (34 nouvelles), 262 créatures au lieu de 236, et 8 balises de plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : Nova change de forme — battre L'Aïeule-Racine donne Mini, plus de deux fois plus petite : elle se glisse dans les fissures et les tuyaux d'une case et marche sur les fils, mais saute moins haut et perd deux cœurs par coup. Une forme garde les pouvoirs de Nova",
    "where": [
     "data/news/changelog.json"
@@ -83585,6 +83723,12 @@
   },
   {
    "fr": "Outremonde : Poche de sac — 75 éclats au lieu de 500 ; les 48 cases sont à la portée du monde tel qu'il est.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : quatre nouvelles salles de combat : le nid, les jumeaux, le totem, et la souricière, où il faut fermer deux portes avant d'entrer.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -90618,6 +90762,12 @@
    ]
   },
   {
+   "fr": "Plus loin, une meute tient le sol et son chef la corniche du fond. Lui tombé, tout s'ouvre.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "PLUS LONGUE SÉRIE",
    "where": [
     "ui/screens/YearReviewScene.cpp"
@@ -91663,6 +91813,18 @@
    "fr": "Porte B{0}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Porte claquée",
+   "where": [
+    "data/enemies/ecorce.json"
+   ]
+  },
+  {
+   "fr": "Porte close",
+   "where": [
+    "data/enemies/ecorce.json"
    ]
   },
   {
@@ -95928,6 +96090,12 @@
    "where": [
     "data/enemies/echo_frost_hydra.json",
     "data/enemies/frost_hydra.json"
+   ]
+  },
+  {
+   "fr": "Racines debout",
+   "where": [
+    "data/enemies/ecorce.json"
    ]
   },
   {
@@ -120742,6 +120910,12 @@
    ]
   },
   {
+   "fr": "Trois bardeaux d'écorce devant, le bois tendre derrière. Il te fait toujours face, sauf quand il frappe.",
+   "where": [
+    "data/enemies/aubier.json"
+   ]
+  },
+  {
    "fr": "Trois bras d'étincelles tournent autour de Nova.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -120757,6 +120931,12 @@
    "fr": "Trois pans de cristal : un au sol, un en l'air, un au plafond. Le Dash part où tu vises, même vers le haut.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Trois perches liées, une goutte de sève verte dessous. Il ne bouge pas, ne frappe pas : il tient celles qui se battent.",
+   "where": [
+    "data/enemies/tuteur.json"
    ]
   },
   {
@@ -121350,6 +121530,12 @@
    "where": [
     "game/online/Clans.cpp",
     "saves/Settings.cpp"
+   ]
+  },
+  {
+   "fr": "Tuteur",
+   "where": [
+    "data/enemies/tuteur.json"
    ]
   },
   {
@@ -122782,6 +122968,12 @@
    ]
   },
   {
+   "fr": "Un fil vert protège ces lianes. Suis-le jusqu'à celui qui le tient.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Un film regardé tous ensemble : le serveur fixe son heure de départ quand la chute est validée. Les joueurs de l'instance du Cœur le voient juste après le film de la victoire, et les membres en ligne des clans présents à la chute au même moment, grâce à une notification « Asterion est tombé — regarder le film avec votre clan ». Il n'est jamais lancé par-dessus un niveau : dans un niveau, la notification l'offre. Arrivé en retard, vous le prenez en cours, ou « Depuis le début » (R, Y, ou le bouton en haut de l'écran).",
    "where": [
     "data/news/changelog.json"
@@ -122840,6 +123032,12 @@
    "fr": "Un gouffre noyé sous les falaises de cristal : radeaux, galeries inondées, eaux noires. Un drake nageur file sous l'eau ; Abyssale, la dragonne des eaux, attend au fond.",
    "where": [
     "data/levels/drakonys_05.json"
+   ]
+  },
+  {
+   "fr": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. De face, on ne frappe que la porte.",
+   "where": [
+    "data/enemies/ecorce.json"
    ]
   },
   {
@@ -122913,6 +123111,12 @@
    "fr": "Un insecte-feuille aux ailes roses : il se replie en fléchette, pique, puis reste étourdi un instant.",
    "where": [
     "data/enemies/phyllie.json"
+   ]
+  },
+  {
+   "fr": "Un jeune fût qui porte trois fanions de feuilles : il tire par-dessus celles qui avancent devant lui.",
+   "where": [
+    "data/enemies/baliveau.json"
    ]
   },
   {
@@ -123828,6 +124032,12 @@
    ]
   },
   {
+   "fr": "Un éventail de bois creusé d'alvéoles : tant qu'il tient au sol, il relâche des Phyllies.",
+   "where": [
+    "data/enemies/couvain.json"
+   ]
+  },
+  {
    "fr": "Un événement dure {0} jours au plus.",
    "where": [
     "server/site/api.js",
@@ -124024,6 +124234,12 @@
    ]
   },
   {
+   "fr": "Une branche greffée sur une autre. Ils vont par deux, liés par un fil de sève : celui qui reste relève celui qui tombe.",
+   "where": [
+    "data/enemies/greffon.json"
+   ]
+  },
+  {
    "fr": "Une branche sans son gigaboss : environ {0} à {1} min à huit joueurs (l'estimation de ses zones).",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -124211,6 +124427,12 @@
    "fr": "Une couleur remplacée par une autre dans toutes les images d'un coup (ou une animation, ou une image).",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Une coupe d'écorce sur un ressort de vrille, un noyau brillant dedans. Elle ne se bat pas : elle bondit loin de toi.",
+   "where": [
+    "data/enemies/cupule.json"
    ]
   },
   {
@@ -124558,6 +124780,12 @@
    "fr": "Une lame traverse l'arène sur {0} étages à la fois",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Une liane nouée sur elle-même, deux cornets roses au bout. Rien ne la blesse tant que son tuteur la tient par un fil.",
+   "where": [
+    "data/enemies/volubile.json"
    ]
   },
   {
@@ -125090,6 +125318,12 @@
    "fr": "Une seule barre de progression ; après un échec, « Réessayer » ou « Jouer avec l'ancienne version » : le jeu reste jouable hors ligne. L'ancien écran « Nouveaux contenus » est remplacé par cette fenêtre.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Une seule bête garde cette salle. Elle tombée, la clé d'argent est à toi.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -129117,6 +129351,12 @@
    ]
   },
   {
+   "fr": "Volubile",
+   "where": [
+    "data/enemies/volubile.json"
+   ]
+  },
+  {
    "fr": "volume",
    "where": [
     "game/content/BossStories.cpp",
@@ -129134,6 +129374,12 @@
    "fr": "Volume général",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Volute",
+   "where": [
+    "data/enemies/volubile.json"
    ]
   },
   {
