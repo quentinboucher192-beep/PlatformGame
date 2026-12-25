@@ -48034,6 +48034,12 @@
    ]
   },
   {
+   "fr": "Gardien vaincu : tu peux maintenant porter {0} cœurs.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Gardien vaincu : une statue et un plan de la base sont dans ton sac ; son trophée s'expose dans une vitrine.",
    "where": [
     "game/outremonde/Base.cpp"
@@ -83668,6 +83674,12 @@
    ]
   },
   {
+   "fr": "Outremonde : le plafond des cœurs monte avec tes victoires — 10 cœurs au départ, puis 5 de plus pour chaque antre dont le gardien est tombé, jusqu'à 50. Le jeu te le dit au moment même (« Gardien vaincu : tu peux maintenant porter 15 cœurs. »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : le vif — chaque créature vaincue et chaque salle découverte remplit une barre en haut de l'écran, sous les vies ; pleine, elle donne un vif. Une espèce battue en boucle rapporte de moins en moins : une salle nouvelle la repose",
    "where": [
     "data/news/changelog.json"
@@ -83681,6 +83693,12 @@
   },
   {
    "fr": "Outremonde : les coffres des nouvelles salles cachent les trésors à revendre (Pièce d'épave, Gemme brute, Statuette ancienne), des balises portables, une carte et une Boussole des secrets.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les cœurs de cristal déjà ramassés au-delà de l'ancien plafond (ils étaient devenus des vies) comptent comme cœurs dès que le plafond monte. Au-delà de 15 cœurs, le HUD les range par rangées de 10.",
    "where": [
     "data/news/changelog.json"
    ]

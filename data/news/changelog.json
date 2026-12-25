@@ -1,4 +1,8 @@
 {
+  "2.203.0": [
+    "Outremonde : le plafond des cœurs monte avec tes victoires — 10 cœurs au départ, puis 5 de plus pour chaque antre dont le gardien est tombé, jusqu'à 50. Le jeu te le dit au moment même (« Gardien vaincu : tu peux maintenant porter 15 cœurs. »).",
+    "Outremonde : les cœurs de cristal déjà ramassés au-delà de l'ancien plafond (ils étaient devenus des vies) comptent comme cœurs dès que le plafond monte. Au-delà de 15 cœurs, le HUD les range par rangées de 10."
+  ],
   "2.202.0": [
     "Outremonde : deux rangs de salles de plus sous les Racines — 310 salles au lieu de 276 (34 nouvelles), 284 créatures au lieu de 262, 9 balises, cinq coffres et quatre clés de plus.",
     "Outremonde : grimper paie enfin. Dans plus de soixante salles ordinaires, anciennes comprises, une cheminée longe un mur : remonte-la en sautant d'une paroi à l'autre, un recoin t'attend tout en haut derrière un faux mur, avec des éclats et parfois un cœur de cristal. Des éclats dans la cheminée la montrent.",
