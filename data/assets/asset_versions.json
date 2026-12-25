@@ -1291,6 +1291,8 @@
   "sprites/objects/bounce_pad.png": "2.0.0",
   "sprites/objects/breakable_wall.png": "2.0.0",
   "sprites/objects/checkpoint.png": "2.0.0",
+  "sprites/objects/circuit_box.json": "2.206.0",
+  "sprites/objects/circuit_box.png": "2.206.0",
   "sprites/objects/clockwork/boucle_fx.png": "2.132.0",
   "sprites/objects/clockwork/bud.png": "2.123.0",
   "sprites/objects/clockwork/bud_icon.png": "2.123.0",

@@ -91,6 +91,9 @@ GRID = [
     "...RRRRRRRRRRRRRRRRRR..",
     "...RRRRR.RRRhhRRR.RRR..",
     "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -247,6 +250,38 @@ DELIVERED = [[
     "...RRRRRRRRRRRRRRRRRR..",
     "...RRRRR.RRRhhRRR.RRR..",
     "....RRRRRRRRhhRRRRR....",
+], [  # 2.206.0 : 535 salles
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
@@ -747,6 +782,22 @@ def reserve_links(R, late=False):
 def floor_spots(R, w):
     """Floor columns [x, x + w) free from the floor up to 6 tiles."""
     return [x for x in range(R.X0 + 2, R.x1 - w - 2) if R.free(x, R.F - 6, x + w, R.F)]
+
+
+def espaces(rng, xs, n, gap=2):
+    """Up to n of xs (floor_spots: neighbouring columns) drawn at random, gap tiles apart at least (a creature is a tile
+    wide or less): never two creatures on top of each other."""
+    pris = []
+    for x in rng.sample(xs, len(xs)):
+        if len(pris) == n:
+            break
+        if all(abs(x - p) >= gap for p in pris):
+            pris.append(x)
+    return pris
+
+
+_e = espaces(random.Random(1), list(range(30)), 6, 3)  # six picks block 30 columns at most: always six, never closer than 3
+assert len(_e) == 6 and all(abs(a - b) >= 3 for k, a in enumerate(_e) for b in _e[:k])
 
 
 def shards_over(x0, x1, y, n):
@@ -1374,6 +1425,148 @@ if max(age.values()) >= RECOIN_DEPUIS:
             sys.exit("%s: something stands in the wall's band of its recoin (%s), delivered: a passage added since must go\n"
                      "elsewhere (passe). Nothing was written." % (r, c))
         recoin_haut(rooms[r], c, coeur)
+
+# 2.206 : l'embuscade des salles ordinaires, celles livrées comprises, comme dans les niveaux classiques : au milieu de la
+# salle, ses passages se ferment et des vagues de créatures endormies se lèvent ; plus profond, plus de vagues et plus de
+# créatures. Après tout le reste et par des tirages à elle : rien de livré ne bouge ni ne change de nom. Gagnée, la salle
+# est réussie : l'embuscade ne revient plus. Ni dans une salle à balise (Nova y revient), ni tout près du Seuil.
+EMBUSCADE_DES = 2  # la profondeur de la première
+
+
+TRESORS = ("om_coffre", "om_objet", "om_marchand")  # no creature is born on them (tests/test_outremonde_objets.cpp)
+
+
+def embuscade_troupe(dp):
+    """[(vagues de créatures : au sol, en vol)] selon la profondeur : 2 vagues de 3 près du Seuil, 3 vagues de 5 passé 40
+    (la plupart des salles du monde de la 2.206 sont entre 30 et 59). Quatre vagues de 5 : le solveur ne trouvait plus
+    la montée d'une salle quand Nova arrive par le bas, en 12 minutes."""
+    vagues, n = (2, 3) if dp < 15 else (2, 4) if dp < 25 else (3, 4) if dp < 40 else (3, 5)
+    vol = 0 if dp < 6 else 1 if dp < 25 else 2
+    return [(n - vol, vol)] * vagues
+
+
+def embuscade(R):
+    rng = random.Random("outremonde embuscade " + R.id)
+    dp = depth[R.id]
+    portes = []
+    for side, sol in R.doors:  # les portes ouvertes de ses murs ; un mur secret, un cristal restent comme ils sont
+        if door_cut.get(((R.x0 if side == "w" else R.x1) // CW, (sol - 1) // CH), (None,))[0] == "open":
+            portes.append(L.door(R.x0 + 1 if side == "w" else R.x1, sol - DOOR_H, DOOR_H, open_=True))
+    for hx, way in R.holes:  # ses trous : une porte couchée sous la branche du plafond, ou du sol
+        y = R.y0 if way == "n" else R.y1
+        if hole_cut.get((hx // CW, y // CH), (0, None))[1] == "open":
+            portes.append(L.obj("door", [hx * T, (y + 1) * T, HOLE_W * T, T], props={"open": True}, rotation=90))
+    # jamais sur une créature déjà éveillée dans la salle : trois cases autour d'elle (pied, en tuiles)
+    vifs = [((o["rect"][0] + o["rect"][2] / 2) / T, (o["rect"][1] + o["rect"][3]) / T) for o in d["objects"] if o["type"] == "enemy"
+            and not o["props"].get("dormant") and R.x0 * T <= o["rect"][0] < R.x1 * T and R.y0 * T <= o["rect"][1] < R.y1 * T]
+    seul = lambda x, y: all(abs(x - a) >= 3 or abs(y - b) >= 3 for a, b in vifs)
+    sol = [x for x in floor_spots(R, 3) if R.X0 + 8 <= x <= R.x1 - 11 and seul(x + 1.5, R.F)] or list(range(R.X0 + 8, R.x1 - 11, 3))
+    air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 3) for y in (R.F - 7, R.F - 10, R.F - 13) if R.free(x - 1, y - 2, x + 2, y + 1) and seul(x, y)] \
+        or [(x, R.F - 8) for x in range(R.X0 + 8, R.x1 - 8, 4)]
+    sortes = GROUND_EASY if dp <= 7 else GROUND_HARD + ["aubier"]
+    murs = [o["rect"] for o in d["objects"] if o["type"] in ("solid", "door", *TRESORS) and o.get("props", {}).get("collision", True)
+            and o["rect"][0] < R.x1 * T and R.x0 * T < o["rect"][0] + o["rect"][2] and o["rect"][1] < R.y1 * T and R.y0 * T < o["rect"][1] + o["rect"][3]]
+
+    eveilles = [o["rect"] for o in d["objects"] if o["type"] == "enemy" and not o["props"].get("dormant")
+                and R.x0 * T <= o["rect"][0] < R.x1 * T and R.y0 * T <= o["rect"][1] < R.y1 * T]  # « seul » a pu manquer de place
+
+    def creature(kind, x, y):  # une créature, si elle ne touche ni la roche, ni une porte, ni une créature éveillée
+        n = len(d["objects"])
+        i = L.enemy(kind, x, y, patrol_tiles=2, face_left=rng.random() < 0.5, dormant=True)
+        ex, ey, ew, eh = d["objects"][n]["rect"]
+        if any(ex < a + c and a < ex + ew and ey < b + e and b < ey + eh for a, b, c, e in murs + eveilles):
+            del d["objects"][n]
+            return None
+        return i
+
+    vagues = []
+    for au_sol, en_vol in embuscade_troupe(dp):
+        v = [creature(rng.choice(sortes), x + 1.5, R.F) for x in espaces(rng, sol, au_sol)]
+        v += [creature(rng.choice(FLYING), x, y) for x, y in rng.sample(air, min(en_vol, len(air)))]
+        if any(v):
+            vagues.append(",".join(filter(None, v)))
+    if not vagues:
+        return None
+    zone = L.combat(R.X0 + 3, R.Y0 + 4, R.x1 - 3, R.F, doors=",".join(portes), waves=";".join(vagues), lock=False)
+    if len(vagues) >= 3:  # de quoi tenir jusqu'au bout
+        L.orb("health_orb", (R.X0 + R.x1) / 2, R.F - 1.5)
+    K.reussie(R, zone, "cleared", retirer=[zone, *portes])
+    R.noms = K.passages(R)
+    P = sorted(R.noms)
+    if len(P) >= 2:
+        K.preuve(R, "l'embuscade, de %s à %s" % (P[0], P[-1]), P[0], P[-1], mode="NO_DEATH")
+    return zone
+
+
+
+# 2.206 : à la découverte, au moins 3 créatures dans une salle d'une case, 5 dans deux, 7 dans trois, 10 au-delà (les vagues
+# d'une embuscade, endormies, ne comptent pas). Ni au Seuil, ni chez le gardien, ni dans un sanctuaire, une salle cachée, une
+# salle à balise, une halte, ni là où une dalle se foule (une créature la presserait). Après tout le reste, par des tirages à
+# elles : rien de livré ne bouge ni ne change de nom.
+def peupler(R, m):
+    veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
+    box = [R.x0 * T, R.y0 * T, R.x1 * T, R.y1 * T]
+    dedans = lambda o: box[0] <= o["rect"][0] + o["rect"][2] / 2 < box[2] and box[1] <= o["rect"][1] + o["rect"][3] / 2 < box[3]
+    ici = [o for o in d["objects"] if dedans(o)]
+    if any(o["type"] == "pressure_plate" for o in ici):
+        return 0
+    manque = veut - sum(o["type"] == "enemy" and not o["props"].get("dormant") and not o["props"].get("boss") for o in ici)
+    if manque <= 0:
+        return 0
+    rng = random.Random("outremonde peuple " + R.id)
+    dp = depth.get(R.id, 0)
+    murs = [o["rect"] for o in ici if o["type"] in ("solid", "door") and o.get("props", {}).get("collision", True)]
+    calmes = R.calmes
+    # Never on top of a creature already awake there: a tile and a half left free on each side (the embuscades come
+    # after, and their sleepers keep three tiles away from these).
+    betes = [(a - 1.5 * T, b - T, c + 3 * T, e + 2 * T) for a, b, c, e in (o["rect"] for o in ici if o["type"] == "enemy" and not o["props"].get("dormant"))]
+    libre = lambda x0, y0, x1, y1: not any(x0 * T < a + c and a < x1 * T and y0 * T < b + e and b < y1 * T for a, b, c, e in murs + calmes + betes)
+    sol = [x for x in floor_spots(R, 3) if R.X0 + 8 <= x <= R.x1 - 11 and not hits(R, x, x + 3) and libre(x, R.F - 4, x + 3, R.F)]
+    air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 3) for y in (R.F - 8, R.F - 12, R.F - 16)
+           if R.free(x - 1, y - 2, x + 2, y + 1) and libre(x - 1, y - 2, x + 2, y + 1)]
+    sortes = GROUND_EASY if dp <= 7 else GROUND_HARD + ["aubier"]
+    vol = min(len(air), manque // 3 if dp >= 4 else 0)
+    sols = espaces(rng, sol, manque - vol)
+    vol = min(len(air), manque - len(sols))  # what the floor cannot hold flies: the count first, even near the Seuil
+    poses = 0
+    tresors = [o["rect"] for o in ici if o["type"] in TRESORS]
+
+    def pose(kind, x, y, **kw):  # dropped when it touches the rock, a door or a chest (the draws stay the same)
+        n = len(d["objects"])
+        L.enemy(kind, x, y, **kw)
+        ex, ey, ew, eh = d["objects"][n]["rect"]
+        if any(ex < a + c and a < ex + ew and ey < b + e and b < ey + eh for a, b, c, e in murs + tresors):
+            del d["objects"][n]
+            return 0
+        return 1
+
+    for x in sols:
+        poses += pose(rng.choice(sortes), x + 1.5, R.F, patrol_tiles=4, face_left=rng.random() < 0.5)
+    for x, y in rng.sample(air, vol):
+        poses += pose(rng.choice(FLYING), x, y, patrol_tiles=3)
+    return poses
+
+
+peuples = [0, 0]
+for m in meta_rooms:
+    R = rooms.get(m["id"])
+    if m["kind"] == "salle" and m.get("type") != "halte" and m["id"] not in hidden and R.balise is None:
+        n = peupler(R, m)
+        peuples[0] += n > 0
+        peuples[1] += n
+print("créatures à la découverte : %d de plus dans %d salles" % (peuples[1], peuples[0]))
+
+# The embuscades after the creatures of the discovery: their sleepers keep three tiles away from every creature awake
+# (« seul »), so none wakes inside another.
+embuscades = 0
+for m in meta_rooms:
+    R = rooms.get(m["id"])
+    if m["kind"] == "salle" and "type" not in m and m["id"] not in hidden and R.balise is None and depth.get(m["id"], 0) >= EMBUSCADE_DES:
+        if embuscade(R):
+            m["reussie"] = R.reussie
+            embuscades += 1
+print("embuscades : %d salles ordinaires" % embuscades)
+
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the

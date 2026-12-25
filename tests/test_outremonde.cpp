@@ -408,7 +408,8 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
         champions += type == "champion";
         bool ok = true;
         if (!r.contains("type")) {
-            for (const char* k : {"variante", "mecanique", "tension", "recompense", "mortelle", "ferme", "reussie"}) ok = ok && !r.contains(k);
+            // (2.206: an ordinary room may have its ambush, « reussie » below)
+            for (const char* k : {"variante", "mecanique", "tension", "recompense", "mortelle", "ferme"}) ok = ok && !r.contains(k);
         } else {
             auto whole = [&](const char* k, int lo, int hi) {
                 const Json v = jfield(r, k);
@@ -422,12 +423,12 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
                  whole("variante", 1, 5) && whole("tension", 0, 3) && among("mecanique", {"", "lianes", "sous_plateformes", "troncs"}) &&
                  among("recompense", {"eclats", "coeur", "coffre", "objet", "cle", "raccourci", "relique", "aucune"}) &&
                  jfield(r, "mortelle").is_boolean() && jfield(r, "ferme").is_boolean();
-            if (r.contains("reussie")) {  // one event ends one room (Layout::reussiePar gives the first)
-                const Json fin = jfield(r, "reussie"), objets = jfield(fin, "objets");
-                ok = ok && !jstr(fin, "source").empty() && !jstr(fin, "trigger").empty() && objets.is_object() &&
-                     ends.insert(jstr(fin, "source") + " " + jstr(fin, "trigger")).second;
-                for (const Json& v : objets) ok = ok && (v.is_null() || v.is_object());
-            }
+        }
+        if (r.contains("reussie")) {  // one event ends one room (Layout::reussiePar gives the first)
+            const Json fin = jfield(r, "reussie"), objets = jfield(fin, "objets");
+            ok = ok && !jstr(fin, "source").empty() && !jstr(fin, "trigger").empty() && objets.is_object() &&
+                 ends.insert(jstr(fin, "source") + " " + jstr(fin, "trigger")).second;
+            for (const Json& v : objets) ok = ok && (v.is_null() || v.is_object());
         }
         if (!ok) std::printf("  fiche de salle fausse : %s\n", r.dump().c_str());
         CHECK(ok);

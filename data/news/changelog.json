@@ -1,4 +1,10 @@
 {
+  "2.206.0": [
+    "Outremonde : des embuscades dans 270 salles ordinaires — les portes se ferment, deux ou trois vagues de créatures (jusqu'à cinq chacune) se réveillent, la salle se rouvre quand la dernière tombe ; plus on descend, plus elles sont nombreuses.",
+    "Outremonde : chaque salle a maintenant 3 à 10 créatures à la découverte selon sa taille (922 de plus dans 389 salles), jamais l'une sur l'autre ; quand le sol manque, certaines volent.",
+    "Outremonde : trois rangs de salles de plus — 535 salles au lieu de 483, douze coffres (dont deux de cristal) et huit clés de plus.",
+    "Le boîtier des circuits est redessiné et animé, et un bloc éteint n'est plus qu'un contour pâle qui respire."
+  ],
   "2.205.0": [
     "Outremonde : neuf rangs de salles de plus tout en bas — 483 salles au lieu de 339 (144 nouvelles, dont une grande salle de quatre cases), 421 créatures au lieu de 308, 31 balises, trente-quatre coffres (dont quatre de cristal) et vingt-quatre clés de plus.",
     "Outremonde : une barre d'objets toujours visible sous les pouvoirs — cinq cases, touches 1 à 5 pour utiliser, molette ou Bas + Interagir pour choisir, Haut + Interagir pour utiliser la case choisie. Un objet utilisable nouveau s'y range tout seul ; dans le sac, « Épingler à la barre » ou une case de la rangée du haut."

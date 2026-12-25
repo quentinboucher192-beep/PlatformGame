@@ -62935,6 +62935,12 @@
    ]
   },
   {
+   "fr": "Le boîtier des circuits est redessiné et animé, et un bloc éteint n'est plus qu'un contour pâle qui respire.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le bras droit d'Asterion s'éteint.",
    "where": [
     "game/raid/RaidBranch.h"
@@ -83494,6 +83500,12 @@
    ]
   },
   {
+   "fr": "Outremonde : chaque salle a maintenant 3 à 10 créatures à la découverte selon sa taille (922 de plus dans 389 salles), jamais l'une sur l'autre ; quand le sol manque, certaines volent.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : cinq cœurs de plus à trouver ; une fois à dix cœurs, chaque cœur de plus devient une vie.",
    "where": [
     "data/news/changelog.json"
@@ -83507,6 +83519,12 @@
   },
   {
    "fr": "Outremonde : des cœurs et des vies — 3 cœurs à faire grandir jusqu'à 10 (cœurs de cristal, ou 4 fragments de réceptacle), 5 vies et une de plus tous les 100 éclats ramassés, jusqu'à 99 : Nova porte alors une couronne d'étoiles",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : des embuscades dans 270 salles ordinaires — les portes se ferment, deux ou trois vagues de créatures (jusqu'à cinq chacune) se réveillent, la salle se rouvre quand la dernière tombe ; plus on descend, plus elles sont nombreuses.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -83807,6 +83825,12 @@
   },
   {
    "fr": "Outremonde : trois objets de plus fonctionnent et se vendent à l'Épicerie — la Poche de sac (+6 cases, jusqu'à 48), la Carte de région (elle dévoile sur la carte de la pause les salles de la région où se tient Nova et ce qu'elles contiennent, sauf les salles cachées) et la Balise portable (le prochain retour se fait là où elle est posée, une seule fois)",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : trois rangs de salles de plus — 535 salles au lieu de 483, douze coffres (dont deux de cristal) et huit clés de plus.",
    "where": [
     "data/news/changelog.json"
    ]

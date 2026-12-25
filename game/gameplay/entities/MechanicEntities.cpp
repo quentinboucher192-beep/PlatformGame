@@ -25,14 +25,10 @@ void drawMechBlock(RenderContext& ctx, const Rect& b, Color c, bool solid, float
         const float g = std::min({16.0f, b.w - 6.0f, b.h - 6.0f});
         if (g >= 6.0f) mechart::draw(ctx, glyph, Rect::fromCenter(b.center(), {g, g}), Color{255, 255, 255, 190});
     } else {
-        for (float x = b.x; x < b.right(); x += 8.0f) {
-            ctx.r.fillWorldRect({x, b.y, std::min(4.0f, b.right() - x), 1.5f}, c.withAlphaF(0.6f));
-            ctx.r.fillWorldRect({x, b.bottom() - 1.5f, std::min(4.0f, b.right() - x), 1.5f}, c.withAlphaF(0.6f));
-        }
-        for (float y = b.y; y < b.bottom(); y += 8.0f) {
-            ctx.r.fillWorldRect({b.x, y, 1.5f, std::min(4.0f, b.bottom() - y)}, c.withAlphaF(0.6f));
-            ctx.r.fillWorldRect({b.right() - 1.5f, y, 1.5f, std::min(4.0f, b.bottom() - y)}, c.withAlphaF(0.6f));
-        }
+        // 2.206: phased out, the block itself faint and breathing (a dashed outline before: it looked unfinished).
+        const float a = 0.2f + 0.06f * std::sin(ctx.time * 3.0f + static_cast<float>(seed % 97u));
+        mechart::tile(ctx, "panel", 3, b, seed, Color::lerp(c, Color::white(), 0.15f).withAlphaF(a));
+        mechart::rim(ctx, b, mechart::metal(look).withAlphaF(a + 0.12f));
     }
     if (flash > 0.0f) ctx.r.fillWorldRect(b, Color{255, 255, 255, static_cast<uint8_t>(160 * std::clamp(flash, 0.0f, 1.0f))}, BlendMode::Additive);
     if (solid) ctx.lights.add(b.center(), std::max(b.w, b.h) * 0.6f, c);

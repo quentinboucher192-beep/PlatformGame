@@ -97,16 +97,23 @@ describe("carte du wiki de l'Outremonde", () => {
         // The mechanics of the rooms of 2.200 (levers, ladders, lasers…) are told on the room's page, not drawn (MECHANIC_TYPES).
         const aside = ["solid", "oneway", "decor", "light", "emitter", "camera_zone", "trigger", "secret_area", "combat_zone", "crevice", "wire", ...MECHANIC_TYPES];
         expect([...new Set(world.objects.map((o: any) => o.type))].filter((t: any) => !THINGS.includes(t) && !aside.includes(t))).toEqual([]);
-        const placed = new Map<string, any>(things.map((x) => [`${x.t} ${key(x.r)}`, x]));
-        const at = (type: string, o: any) => placed.get(`${type} ${key(o.rect)}`);
-        for (const o of ofType("enemy")) expect(at("enemy", o)).toMatchObject({ id: o.props.enemy, ...(o.props.boss ? { boss: true } : {}) });
+        // Two waves of an embuscade may rise from the same place (the second once the first is beaten): a list per place.
+        const placed = new Map<string, any[]>();
+        for (const x of things) placed.set(`${x.t} ${key(x.r)}`, [...(placed.get(`${x.t} ${key(x.r)}`) ?? []), x]);
+        const at = (type: string, o: any) => placed.get(`${type} ${key(o.rect)}`)?.[0];
+        const creatures = new Map([...placed].filter(([k]) => k.startsWith("enemy ")).map(([k, v]) => [k, [...v]]));
+        for (const o of ofType("enemy")) {
+            const here = creatures.get(`enemy ${key(o.rect)}`) ?? [];
+            const i = here.findIndex((x) => x.id === o.props.enemy && !!x.boss === !!o.props.boss && !!x.left === !!o.props.faceLeft);
+            expect(i, o.id).toBeGreaterThanOrEqual(0);
+            here.splice(i, 1);
+        }
         for (const o of ofType("om_coffre")) expect(at("om_coffre", o).loot).toEqual(o.props.butin.map(([id, n]: [string, number]) => ({ id, n })));
         for (const o of ofType("om_objet")) expect(at("om_objet", o)).toMatchObject({ id: o.props.objet, n: o.props.n ?? 1 });
         for (const o of ofType("om_marchand")) expect(at("om_marchand", o).id).toBe(o.props.boutique);
         for (const o of ofType("power_unlock")) expect(at("power_unlock", o)).toMatchObject({ id: o.props.power, text: o.props.message });
         for (const o of ofType("power_gate")) expect(at("power_gate", o).id).toBe(o.props.power);
         for (const o of ofType("sign")) expect(at("sign", o).text).toBe(o.props.text);
-        for (const o of ofType("enemy")) expect(!!at("enemy", o).left, o.id).toBe(!!o.props.faceLeft);
         for (const o of ofType("moving_platform")) expect(at("moving_platform", o)).toMatchObject({ dx: o.props.dx, dy: o.props.dy });
         for (const o of ofType("shard")) expect(at("shard", o).n).toBe(o.props.value);
         for (const o of ofType("health_orb")) expect(at("health_orb", o).n).toBe(o.props.amount);

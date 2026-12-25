@@ -40,16 +40,24 @@ void CircuitEntity::settle(GameWorld& w) {
 }
 
 void CircuitEntity::render(RenderContext& ctx) {
-    // A junction box: one light per input needed, lit as they come on.
+    // 2.206: a junction box at its own size (64 × 24, sprites/objects/circuit_box, tools/assetgen/environment/
+    // circuit_box.py), animated, never stretched: another size keeps its shape, centred. One lamp per input needed in its
+    // window (x 15 to 49, y 7 to 13 of the 64 × 24), lit as they come on.
     const int need = std::max(1, obj_.prop<int>("need", 2)), on = count();
-    mechart::draw(ctx, lit_ ? "circuit_on" : "circuit_off", box);
+    const float k = std::min(box.w / 64.0f, box.h / 24.0f);
+    const Rect art{box.center().x - 32.0f * k, box.center().y - 12.0f * k, 64.0f * k, 24.0f * k};
+    const int frame = static_cast<int>(ctx.time * 6.0f) % 4;
+    if (!mechart::drawSheet(ctx, "sprites/objects/circuit_box", (lit_ ? "on" : "off") + std::to_string(frame), art))
+        mechart::draw(ctx, lit_ ? "circuit_on" : "circuit_off", box);
     const int shown = std::min(need, 8);
-    const float step = box.w / float(shown + 1);
+    const float step = 34.0f * k / float(shown + 1);
     for (int i = 0; i < shown; ++i) {
-        const Vec2 c{box.x + step * float(i + 1), box.y + box.h * 0.3f};
+        const Vec2 c{art.x + 15.0f * k + step * float(i + 1), art.y + 10.0f * k};
         const bool lit = i < on;
-        ctx.r.fillWorldCircle(c, std::min(4.0f, step * 0.35f), lit ? Color{120, 255, 170, 255} : Color{70, 74, 90, 255});
-        if (lit) ctx.lights.add(c, 18.0f, Color{120, 255, 170, 255});
+        const float r = std::min(2.3f * k, step * 0.38f);
+        ctx.r.fillWorldCircle(c, r + 0.6f * k, Color{30, 32, 44, 255});  // its socket
+        ctx.r.fillWorldCircle(c, r, lit ? Color{120, 255, 170, 255} : Color{58, 62, 78, 255});
+        if (lit) ctx.lights.add(c, 14.0f * k, Color{120, 255, 170, 255});
     }
 }
 

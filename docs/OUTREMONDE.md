@@ -134,6 +134,18 @@ python3 tools/levelgen/outremonde.py
   le pied de la cheminée (`outremonde_preuve.py tout` prend les salles ordinaires qui déclarent une preuve). Les cœurs des recoins tirés
   pendant le tracé à blanc d'une livraison (`a_blanc`) ne comptent plus dans les trois du monde depuis la livraison 6
   (`BLANC_COMPTE`) : sinon, chaque agrandissement redessinait les salles livrées depuis la 2.202.
+* L'embuscade (2.206, `embuscade`) : dans une salle ordinaire, celles déjà livrées comprises, ses passages se ferment au
+  milieu de la salle et des vagues de créatures endormies se lèvent, comme dans les niveaux classiques ; 2 vagues de 3 près
+  du Seuil, 2 de 4 puis 3 de 4, jusqu'à 3 vagues de 5 passé 40 passages (`embuscade_troupe`). Gagnée, la salle est réussie et l'embuscade ne
+  revient plus. Jamais dans une salle à balise ni tout près du Seuil. Posée après tout le reste, créatures de la découverte
+  comprises (ses dormeuses restent à trois cases de toute créature éveillée), par des tirages à elle :
+  rien de livré ne bouge ni ne change de nom.
+* Les créatures à la découverte (2.206, `peupler`) : au moins 3 dans une salle d'une case, 5 dans deux, 7 dans trois, 10
+  au-delà (les vagues endormies d'une embuscade ne comptent pas). Ni au Seuil, ni chez un gardien, ni dans un sanctuaire,
+  une salle cachée, une salle à balise, une halte, ni là où une dalle se foule. Même règle de tirages à part. Jamais sur
+  une créature déjà éveillée (une case et demie autour d'elle) ni à moins de deux cases l'une de l'autre (`espaces`, de
+  même pour les dormeurs d'une vague) ; ce que le sol ne peut pas tenir vole, même près du Seuil : le compte d'abord.
+  Aucune, éveillée ou endormie, sur un coffre, un objet posé ou un marchand (`TRESORS`).
 * Autour d'une balise, aucun ennemi ne peut atteindre Nova (la plus longue attaque porte à 16 tuiles).
 * L'Outremonde n'est pas un niveau de la campagne : ni sceau, ni station de pouvoirs, ni note.
 
