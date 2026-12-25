@@ -229,6 +229,10 @@ public:
         maxHp_ *= factor;
         hp_ *= factor;
     }
+    /// 2.210 (simulation 36), L'Outremonde: the same creature, stronger further from the Seuil (the `force` of its level
+    /// object, written by tools/levelgen): its health, its blows (at most 50) and its worth × `f`, its attacks (f + 1) / 2
+    /// times as often. 1 (or less) changes nothing.
+    void strengthen(float f);
     /// 2.68: health taken at once from outside its own rules (one of its weak points broken).
     void wound(GameWorld& w, float amount);
     /// Raid « L'Horloger » (the Forgeron-fourneau's rewind, game/raid/ForgeronRoutine): health given back from outside its own

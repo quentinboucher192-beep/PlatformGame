@@ -102,6 +102,15 @@ GRID = [
     "...RRRRRRRRRRnnRRRRRR..",
     "..RRRRoRRRR.RRRRRRppR..",
     "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -364,6 +373,54 @@ DELIVERED = [[
     "...RRRRRRRRRRnnRRRRRR..",
     "..RRRRoRRRR.RRRRRRppR..",
     "...RRRoRRRRRRRRRRRRR...",
+], [  # 2.210.0 : 797 salles, neuf rangs de plus aux profondeurs
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
@@ -1795,6 +1852,27 @@ g = list(GARNIES.values())
 print("garnir : %d salles, %.0f %% → %.0f %% en moyenne ; %d au-dessus de 80 %% (%d avant) ; %s" % (
     len(g), 100 * sum(a for a, _, _ in g) / len(g), 100 * sum(b for _, b, _ in g) / len(g), sum(b >= 0.8 for _, b, _ in g),
     sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes"))))
+
+
+# 2.210 (simulation 36) : plus loin du Seuil, les mêmes créatures plus fortes (le jeu : EnemySpawnEntity, « force ») : leurs
+# PV, leurs coups et ce qu'elles rapportent × la force, leurs attaques (f + 1) / 2 fois plus souvent. Un quart de plus tous les
+# 20 de profondeur, jusqu'à × 2 ; jamais un gardien ni un champion (« boss »), qui ont leur propre force.
+def force_de(dp):
+    return min(2.0, 1 + 0.25 * (dp // 20))
+
+
+_salle_de = {(cx, cy): rid for rid, R in rooms.items() for cx in range(R.x0 // CW, R.x1 // CW) for cy in range(R.y0 // CH, R.y1 // CH)}
+forces = {}
+for o in d["objects"]:
+    if o["type"] == "enemy" and not o["props"].get("boss"):
+        x, y, w, h = o["rect"]
+        rid = _salle_de.get((int((x + w / 2) // T) // CW, int((y + h / 2) // T) // CH))
+        f = force_de(depth.get(rid, 0)) if rid else 1.0
+        if f > 1.0:
+            o["props"]["force"] = f
+        forces[f] = forces.get(f, 0) + 1
+del _salle_de
+print("force selon la profondeur : %s" % ", ".join("× %g : %d" % (f, n) for f, n in sorted(forces.items())))
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the

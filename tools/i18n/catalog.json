@@ -27613,6 +27613,12 @@
    ]
   },
   {
+   "fr": "Coopération : une partie à plusieurs demande la même version du jeu de chaque côté (règles 19).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coopération : une porte qui se ferme derrière l'équipe (arènes des boss et embuscades, portes fermées par un événement, zones des raids) attend désormais que tous les joueurs soient passés — joueurs à terre compris, pas les joueurs déconnectés ; le HUD dit qui elle attend et à quelle distance (« Porte : en attente de MVP (12 m) »). Règles de coopération 4 : un salon refuse les jeux d'une autre version.",
    "where": [
     "data/news/changelog.json"
@@ -46380,6 +46386,19 @@
    "fr": "Fonte et laiton",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Force",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "force",
+   "where": [
+    "game/gameplay/entities/ZoneEntities.cpp",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -83829,6 +83848,12 @@
    ]
   },
   {
+   "fr": "Outremonde : les profondeurs des Racines s'étendent de neuf rangées — 149 salles de plus (797 en tout), 29 balises, 37 coffres et 25 clés de plus, garnies comme les autres.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : les Racines s'agrandissent — 242 salles au lieu de 65 (177 nouvelles), 236 créatures au lieu de 55, et 34 balises de plus.",
    "where": [
     "data/news/changelog.json"
@@ -83890,6 +83915,12 @@
   },
   {
    "fr": "Outremonde : plus loin du Seuil, des créatures plus rares se montrent — le Lumignon à partir de vingt salles, le Baliveau à partir de trente, le Couvain à partir de quarante.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : plus loin du Seuil, les mêmes créatures sont plus fortes — un quart de plus toutes les vingt salles (jusqu'au double) pour leurs points de vie, leurs coups et ce qu'elles rapportent, et elles attaquent plus souvent. Les gardiens et les champions gardent leur propre force.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -95354,6 +95385,12 @@
    "fr": "PV {0} · vitesse {1} · {2}",
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
+   "fr": "PV, coups et vif × la force ; il attaque plus souvent",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {

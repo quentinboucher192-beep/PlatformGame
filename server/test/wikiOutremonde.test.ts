@@ -27,7 +27,9 @@ function gameRoomAt(x: number, y: number): string | null {
     }
     return best?.id ?? null;
 }
-const roomOf = (o: any) => gameRoomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2);
+// The wiki's one addition (2.210): a thing in the thickness of a floor with no room below (the sap of « La montée »,
+// which the game reaches by its id) is the room's above.
+const roomOf = (o: any) => gameRoomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2) ?? gameRoomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] - 32);
 // The room of each object, worked out once (a grown world has hundreds of rooms and thousands of objects).
 const byRoom = new Map<string, any[]>();
 for (const o of world.objects) {

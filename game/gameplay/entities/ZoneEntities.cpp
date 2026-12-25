@@ -421,6 +421,7 @@ void EnemySpawnEntity::respawn(GameWorld& w, bool dormant) {
     Enemy* e = w.spawnEnemy(obj_.propStr("enemy", "glowmite"), obj_.rect.bottomCenter(), obj_.prop<bool>("faceLeft", false),
                             id(), obj_.prop<float>("patrol", 96.0f));
     enemyUid_ = e ? e->uid() : 0;
+    if (e) e->strengthen(obj_.prop<float>("force", 1.0f));  // 2.210 (simulation 36): further from the Seuil, stronger
     if (e && dormant) e->setDormant();
 }
 

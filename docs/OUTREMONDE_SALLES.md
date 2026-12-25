@@ -1558,3 +1558,14 @@ déjà livrés restent les mêmes.
   Lumignon dès 20, Baliveau dès 30, Couvain dès 40 (un seul nid par salle).
 - **Vérifié** : `outremonde_preuve.py tout … --acces-seul` sur toutes les salles (passages, gardés atteints, rien
   perdu) ; les courses du solveur sur les salles typées seulement.
+
+## 11. La force selon la distance (2.210, simulation 36)
+
+Plus loin du Seuil, les **mêmes** créatures sont plus fortes. Après la passe Garnir, `outremonde.py` écrit sur chaque
+créature placée (jamais un gardien ni un champion, `boss`) la propriété `force` de sa salle :
+`min(2, 1 + 0,25 × (profondeur // 20))` — × 1 jusqu'à 19, × 1,25 de 20 à 39, × 1,5 de 40 à 59, × 1,75 de 60 à 79,
+puis × 2. Le jeu (`Enemy::strengthen`, appelé par `EnemySpawnEntity::respawn`) multiplie par la force ses PV, ses
+coups (contact et attaques, 50 au plus) et le vif qu'elle rapporte, et la fait attaquer (force + 1) / 2 fois plus
+souvent (sa « pression » : ses temps de recharge divisés d'autant). Une force de 1 ou moins ne change rien : les
+niveaux de la campagne et les anciennes parties gardent leurs empreintes (`kRankingGeneration` 9) ; la coopération
+passe à 19 (une partie d'une version plus ancienne est refusée, les records gardés).

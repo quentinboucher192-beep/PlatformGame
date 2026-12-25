@@ -282,7 +282,8 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
             unknownTypes.add(o.type);
             continue;
         }
-        const room = roomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2);
+        // In the thickness of a floor with no room below (the sap of « La montée » sleeps there, 2.208): the room above.
+        const room = roomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2) ?? roomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] - 32);
         if (!room) {
             homeless.push(o.id);
             continue;

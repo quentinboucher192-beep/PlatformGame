@@ -832,6 +832,16 @@ void Enemy::applyPhysics(GameWorld& w, float dt) {
     }
 }
 
+void Enemy::strengthen(float f) {
+    if (!(f > 1.0f)) return;
+    f = std::min(f, 4.0f);
+    scaleHealth(f);
+    def_.contactDamage = std::min(50.0f, def_.contactDamage * f);
+    for (AttackDef& a : def_.attacks) a.damage = std::min(50.0f, a.damage * f);
+    pressure_ *= (f + 1.0f) / 2.0f;
+    def_.scoreValue = static_cast<int>(std::lround(static_cast<float>(def_.scoreValue) * f));
+}
+
 void Enemy::contactDamage(GameWorld& w) {
     if (def_.contactDamage <= 0.0f || contactTimer_ > 0.0f || state_ == EnemyState::TeleportOut ||
         state_ == EnemyState::TeleportIn || inAshes() ||  // 2.56: its ashes do not burn on contact
