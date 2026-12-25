@@ -82,6 +82,15 @@ GRID = [
     "...RRRRR.RRRRRRR.RRR...",
     "...RRRRRRRRffRRRRRRRR..",
     "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -160,6 +169,84 @@ DELIVERED = [[
     "...RRRRR.RRRRRRR.RRR...",
     "...RRRRRRRRffRRRRRRRR..",
     "....RRRR.RRffRRRR.RR...",
+], [  # 2.205.0 (1/3) : 388 salles
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+], [  # 2.205.0 (2/3) : 437 salles
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+], [  # 2.205.0 (3/3) : 483 salles
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
@@ -855,6 +942,10 @@ def corniche(R, reward):
 
 
 recoins_coeurs = 0
+# Releases 3 to 5 counted the cœurs of the recoins of their blank layout (a_blanc) as the world's: the rooms delivered since
+# the 2.202 hang on it. From release 6 on, a blank layout leaves the count as it found it (else each release would shift
+# the recoins of the ones before).
+BLANC_COMPTE = 5
 
 
 def recoin_haut(R, cote=None, coeur=False):
@@ -1156,8 +1247,9 @@ blanc = 0, 0
 def a_blanc(release):
     """Lays the plain rooms of a release to know what each holds (R.posees), then takes everything back: the passages of
     the releases after it are cut where nothing of theirs stands (passe). The world itself is laid at the end, the same."""
-    global hearts, corniches, blanc
+    global hearts, corniches, blanc, recoins_coeurs
     etat = len(d["objects"]), len(d["events"]), L._next, L._ev, random.getstate(), hearts, corniches, len(meta_rooms)
+    coeurs = recoins_coeurs
     hearts, corniches = blanc
     for rid in sorted((r for r in rooms if age[r] == release), key=lambda r: (depth.get(r, 0), r)):
         R = rooms[rid]
@@ -1173,6 +1265,8 @@ def a_blanc(release):
     del d["objects"][etat[0]:], d["events"][etat[1]:], meta_rooms[etat[7]:]
     L._next, L._ev, hearts, corniches = etat[2], etat[3], etat[5], etat[6]
     random.setstate(etat[4])
+    if release > BLANC_COMPTE:  # the cœurs of its recoins, drawn here, are not the world's: they would shift every room after
+        recoins_coeurs = coeurs
 
 
 def reserver(release):

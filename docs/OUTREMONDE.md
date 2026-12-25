@@ -131,7 +131,9 @@ python3 tools/levelgen/outremonde.py
   ne pouvait plus se relancer sur son propre monde). Leur liste (`RECOINS_ANCIENS`) s'écrit à cette
   livraison comme `LIVRES` (le générateur l'affiche ; `--freeze` est refusé tant qu'elle manque), et les passages des
   livraisons suivantes ne percent jamais la bande d'un recoin livré (`passe`). Chaque recoin est prouvé par le solveur depuis
-  le pied de la cheminée (`outremonde_preuve.py tout` prend les salles ordinaires qui déclarent une preuve).
+  le pied de la cheminée (`outremonde_preuve.py tout` prend les salles ordinaires qui déclarent une preuve). Les cœurs des recoins tirés
+  pendant le tracé à blanc d'une livraison (`a_blanc`) ne comptent plus dans les trois du monde depuis la livraison 6
+  (`BLANC_COMPTE`) : sinon, chaque agrandissement redessinait les salles livrées depuis la 2.202.
 * Autour d'une balise, aucun ennemi ne peut atteindre Nova (la plus longue attaque porte à 16 tuiles).
 * L'Outremonde n'est pas un niveau de la campagne : ni sceau, ni station de pouvoirs, ni note.
 
