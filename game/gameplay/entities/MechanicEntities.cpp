@@ -127,6 +127,9 @@ void BeatPlatformEntity::fixedUpdate(GameWorld& w, float) {
     if (want && w.playerIn(box)) return;  // never appears inside a player: it waits for the next beat
     solid_ = want;
     w.physics().setEnabled(collider_, solid_);
+    // 2.215 (display only): heard and seen near the camera only — the Outremonde's hundreds of them, awake once visited, would
+    // take every voice of the mixer at the floor volume of a far sound (760 px: GameWorld::playSound's floor).
+    if (distance(box.center(), w.camera().center()) > 760.0f) return;
     w.playSound(solid_ ? "sounds/story_tick.wav" : "sounds/story_tock.wav", box.center(), 0.6f);
     if (solid_) w.particles().emit("reform", box.center(), std::max(1.0f, box.w / 48.0f));
 }

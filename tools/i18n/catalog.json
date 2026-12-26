@@ -84326,6 +84326,12 @@
    ]
   },
   {
+   "fr": "Outremonde : un appui au rythme ne se fait plus entendre, ni voir se rallumer, qu'à portée de la caméra — les centaines d'appuis éveillés dans les salles déjà visitées battaient tous à la fois et prenaient leurs voix aux autres sons du jeu.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : un bain de magma ou d'acide brûle un cœur, jamais une plaque d'armure — les piques, elles, cassent toujours une plaque.",
    "where": [
     "data/news/changelog.json"
