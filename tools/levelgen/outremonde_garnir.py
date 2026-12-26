@@ -100,7 +100,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
     poser : les fonctions qui posent (branche, orbite, roche, porte_pouvoir, roche_felee, bombe, brique, eclats, bloc_liane) ;
     reserve : les boîtes (tuiles) où rien ne va (portes, trous, places livrées, calmes) ; trous : les colonnes [a, b) du sol
     qui ne portent pas ; typee : le type de la salle, s'il en a un ; volants : combien de créatures volantes l'étape 5
-    peut ajouter (poser["volant"]) ; serie : « rythme », « vague », « tapis » ou rien, ce que deviennent ses branches
+    peut ajouter (poser["volant"]) ; serie : « rythme », « vague », « tapis », « effrite » ou rien, ce que deviennent ses branches
     (l'étape 6).
     Rend ce qui a été posé, par sorte, et la mesure avant et après."""
     x0, y0, x1, y1, X0, Y0, F = salle
@@ -353,7 +353,8 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
     # des appuis au rythme qu'on traverse par-dessous comme une branche (oneway), allumés 2 s sur 3, la moitié d'un cycle
     # d'écart avec leurs voisins (du bas vers le haut : ce qui s'éteint ici est allumé là) ; « vague » : les mêmes, l'écart
     # suivant leur place d'un mur à l'autre (le temps éteint balaie la salle). « tapis » : un tapis roulant sur chaque
-    # branche, d'un sens puis de l'autre, et jusqu'à trois au sol. Rien de tiré : le hasard des autres salles reste.
+    # branche, d'un sens puis de l'autre, et jusqu'à trois au sol. « effrite » (2.214) : chaque branche cède une demi-seconde
+    # après qu'on s'y pose et repousse trois secondes plus tard. Rien de tiré : le hasard des autres salles reste.
     if serie and len(barreaux) >= 3:
         if serie == "vague":
             for o, x, y, w in barreaux:
@@ -368,6 +369,9 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
                 temps[id(o)] = 1.5 if pres.count(0.0) >= pres.count(1.5) else 0.0
                 o.update(type="beat_platform", layer="gameplay",
                          props={"period": 3.0, "on": 2.0, "offset": temps[id(o)], "warn": 0.6, "oneway": True})
+        elif serie == "effrite":
+            for o, x, y, w in barreaux:
+                o.update(type="crumble_platform", layer="gameplay", props={"delay": 0.45, "respawn": 3.0, "oneway": True})
         else:
             for i, (o, x, y, w) in enumerate(barreaux):
                 nouveaux.append(poser["tapis"](x, x + w, y, 70 if i % 2 else -70))

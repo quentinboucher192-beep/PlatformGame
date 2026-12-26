@@ -1557,7 +1557,7 @@ déjà livrés restent les mêmes.
   Une salle déjà au-dessus de la cible ne change pas d'un octet. Ce qui reste sous 80 % : les salles où une
   corniche du Triple saut (32 colonnes sans appui), une cheminée ou ce qui est livré au sol gardent le vide, et les
   salles dont l'épreuve est le vide.
-- **Des mécanismes en série (2.213)** : deux salles ordinaires sur trois (ni typées, ni halte, ni à balise, ni à
+- **Des mécanismes en série (2.213, 2.214)** : les salles ordinaires (ni typées, ni halte, ni à balise, ni à
   dalle ; choisies par leur nom, `zlib.crc32` de l'id, pour que le hasard des autres reste le même) changent toutes
   les branches posées ici en un même mécanisme, répété, dès qu'il y en a trois. « Rythme » : des appuis au rythme
   qu'on traverse par-dessous comme une branche (`oneway`, nouveau dans le jeu), allumés 2 s sur 3, avec une demi-période
@@ -1565,7 +1565,9 @@ déjà livrés restent les mêmes.
   leur place d'un mur à l'autre (le temps éteint balaie la salle). « Tapis » : un tapis roulant sur chaque branche,
   70 px/s, un sens sur deux, et jusqu'à trois tapis au sol (6 à 10 tuiles libres, 60 px/s). Les chemins de la salle
   ne passent pas par ces branches (posées après tout le reste) : ils ne changent pas. Résultat 2.213 : 723 appuis
-  au rythme dans 101 salles (340 en vague), 704 tapis dans 110.
+  au rythme dans 101 salles (340 en vague), 704 tapis dans 110. « Effrite » (2.214, le dernier tiers) : chaque
+  branche devient une plateforme friable traversable par-dessous (`oneway`, nouveau dans le jeu), qui cède 0,45 s
+  après qu'on s'y pose et repousse 3 s plus tard : 748 dans 93 salles.
 - **Ce qu'elle ne pose pas** : bouclier et téléportation attendront que leurs tablettes soient dans le monde ; les
   salles où le sol est l'épreuve (la montée, sol interdit, danger aux trousses…) ne reçoivent que la niche et la
   liane, jamais de branches.

@@ -342,7 +342,9 @@ std::string MovingPlatformEntity::debugInfo() const {
 // --------------------------------------------------------- crumble platform
 
 void CrumblePlatformEntity::init(GameWorld& w) {
-    collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::Crumble, this);
+    // 2.214: « oneway », crossed from below like a branch (the Outremonde's series of them, outremonde_garnir step 6)
+    collider_ = w.physics().add(box, obj_.prop<bool>("oneway", false) ? ColliderKind::OneWay : ColliderKind::Solid,
+                                ColliderTag::Crumble, this);
     // Planet look: ruins (Sylvanox), basalt (Pyralis) or ice (Glacior).
     std::string style = obj_.propStr("style", "ruins");
     ember_ = style == "ember";  // 2.56: drawn by the game (the basalt sheet only in the editor)

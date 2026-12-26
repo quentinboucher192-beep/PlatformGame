@@ -84110,6 +84110,12 @@
    ]
   },
   {
+   "fr": "Outremonde : le dernier tiers des salles ordinaires reçoit lui aussi sa série — toutes ses branches deviennent des plateformes friables qu'on traverse par-dessous, qui cèdent une demi-seconde après qu'on s'y pose et repoussent trois secondes plus tard : 748 dans 93 salles, à franchir sans s'arrêter.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : le gardien de la Forge noyée, Le Fondeur — trois phases, sept attaques, jamais un giga-boss",
    "where": [
     "data/news/changelog.json"
@@ -132223,6 +132229,12 @@
    "where": [
     "server/site/communaute.html",
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Windows : les trois tests des leçons de pouvoirs repassent (le générateur du monde d'essai écrit sa sortie en UTF-8).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

@@ -1891,10 +1891,11 @@ def garnir_salle(R, mine):
     calme = typee or R.balise is not None or any(o["type"] == "pressure_plate" for o in mine)
     eveillees = sum(o["type"] == "enemy" and not o["props"].get("dormant") for o in mine)
     volants = 0 if calme else max(0, {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10) + 2 - eveillees)
-    # 2.213 : deux salles ordinaires sur trois ont leurs branches en série de mécanismes (outremonde_garnir, étape 6), selon
-    # leur nom : le hasard, lui, ne change pas. Des appuis au rythme une fois sur deux en vague.
+    # 2.213 : les salles ordinaires ont leurs branches en série de mécanismes (outremonde_garnir, étape 6), selon leur nom :
+    # le hasard, lui, ne change pas. Des appuis au rythme (une fois sur deux en vague), des tapis, ou (2.214) des branches
+    # qui s'effritent.
     h = zlib.crc32(R.id.encode())
-    serie = None if calme else ("vague" if h // 3 % 2 else "rythme", "tapis", None)[h % 3]
+    serie = None if calme else ("vague" if h // 3 % 2 else "rythme", "tapis", "effrite")[h % 3]
     fait, avant, apres = outremonde_garnir.garnir((R.x0, R.y0, R.x1, R.y1, R.X0, R.Y0, R.F), mine, poser, rng, reserve=reserve,
                                                   trous=trous, typee=typee, volants=volants, serie=serie)
     GARNIES[R.id] = (round(avant, 3), round(apres, 3), fait)
@@ -1927,7 +1928,7 @@ garnis = {o["id"] for o in d["objects"][_avant_garnir:] if o["type"] == "shard"}
 g = list(GARNIES.values())
 print("garnir : %d salles, %.0f %% → %.0f %% en moyenne ; %d au-dessus de 80 %% (%d avant) ; %s" % (
     len(g), 100 * sum(a for a, _, _ in g) / len(g), 100 * sum(b for _, b, _ in g) / len(g), sum(b >= 0.8 for _, b, _ in g),
-    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes", "volants", "rythme", "vague", "tapis"))))
+    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes", "volants", "rythme", "vague", "tapis", "effrite"))))
 
 
 # 2.210 (simulation 36) : plus loin du Seuil, les mêmes créatures plus fortes (le jeu : EnemySpawnEntity, « force ») : leurs
