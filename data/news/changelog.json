@@ -1,4 +1,7 @@
 {
+  "2.213.0": [
+    "Outremonde : des mécanismes en série — dans 211 salles ordinaires, les branches posées pour les remplir deviennent un même mécanisme répété d'un bout à l'autre : des appuis au rythme qu'on traverse par-dessous, allumés deux secondes sur trois et décalés d'un demi-temps sur leurs voisins ou en vague qui balaie la salle (723 dans 101 salles), ou des tapis roulants sur chaque branche, un sens sur deux, et jusqu'à trois au sol (704 dans 110 salles)."
+  ],
   "2.212.0": [
     "Outremonde : les salles des Racines encore à moitié vides se remplissent — des branches jusque dans leurs hauteurs, au-dessus des créatures, et des créatures volantes là où le vide reste le plus grand (718 salles sur 828 utilisées à plus de 80 %, contre 674).",
     "Outremonde : un mode admin dans la pause (onglet Carte, comptes administrateurs seulement) — chaque salle du monde rangée par type, les boss à part, dans une liste qui se plie et se déplie ; choisir une salle y envoie Nova aussitôt, d'un fichier du monde à l'autre."

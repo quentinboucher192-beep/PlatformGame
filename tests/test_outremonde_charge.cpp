@@ -231,13 +231,13 @@ struct Golden {
 /// Fifteen seconds of play from the Seuil and from balises of the world as delivered, every zone awake (the whole
 /// world runs: its creatures, its moving branches, its pickups). What these runs come to — first measured with the game of
 /// the 2.194, before anything of the « grand monde » was written, and measured again each time a release changed the
-/// delivered world on purpose (last: the 2.212, branches and flying creatures filling the half-empty rooms). `kGoldenWorld`: the world and the creatures they were played on
+/// delivered world on purpose (last: the 2.213, branches made rhythm platforms and conveyor belts in series). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "e4da25e61a7d5c88876df80806d236b0bf492d228a68acd77c001af8b69a3253";  // 2.212.0 : salles garnies (branches, volantes)
+constexpr const char* kGoldenWorld = "933cd473d62b103636cf9405c5f42b5fe4c6b0178421e35fe3c67566cbbc1b9e";  // 2.213.0 : mécanismes en série
 const Golden kGolden[] = {
-    {"", 0x30d693523e2b1fc7ull},
-    {"balise_-10928_2536", 0x246781e34f303e97ull},
+    {"", 0x159fa7fe2332778eull},
+    {"balise_-10928_2536", 0x9563bc3a99705d7cull},
 };
 
 }  // namespace

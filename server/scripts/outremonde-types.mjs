@@ -13,6 +13,8 @@ export const SHOWN_TYPES = [
     "bud", "carry_block", "clock_hand", "cracked_wall", "current", "energy_orb", "ladder", "laser", "portal", "thorn_wall", "zipline",
     // 2.209.0, the rooms filled: the floors of bricks broken from below and the blocks that grow a vine.
     "hit_block",
+    // 2.213.0, the mechanisms in series: conveyor belts on the branches and the floors.
+    "conveyor",
 ];
 /** What a room's page counts as its mechanics: every type shown without a line of its own in outremonde-catalog.mjs. The map
  * draws those of the world of 65 rooms (spikes, bounce pads, moving platforms, doors); the others are told on the room's page. */

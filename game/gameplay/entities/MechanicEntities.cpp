@@ -107,7 +107,9 @@ void ColorSwitchEntity::render(RenderContext& ctx) {
 
 void BeatPlatformEntity::init(GameWorld& w) {
     look_ = mechart::lookNear(w, box);
-    collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this);
+    // 2.213: « oneway », crossed from below like a branch (the Outremonde's series of them, outremonde_garnir step 6)
+    collider_ = w.physics().add(box, obj_.prop<bool>("oneway", false) ? ColliderKind::OneWay : ColliderKind::Solid,
+                                ColliderTag::None, this);
     solid_ = phase(w) < obj_.prop<float>("on", 1.5f);
     w.physics().setEnabled(collider_, solid_);
 }

@@ -95,12 +95,14 @@ def couverture(objets, x0, y0, x1, y1):
     return sum(g.v[y * W + x] for y in range(1, H - 1) for x in range(1, W - 1)) / ((W - 2) * (H - 2)), g
 
 
-def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, volants=0):
+def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, volants=0, serie=None):
     """salle : (x0, y0, x1, y1, X0, Y0, F) en tuiles (la cellule, son intérieur, son sol) ; objets : ce qu'elle tient ;
     poser : les fonctions qui posent (branche, orbite, roche, porte_pouvoir, roche_felee, bombe, brique, eclats, bloc_liane) ;
     reserve : les boîtes (tuiles) où rien ne va (portes, trous, places livrées, calmes) ; trous : les colonnes [a, b) du sol
     qui ne portent pas ; typee : le type de la salle, s'il en a un ; volants : combien de créatures volantes l'étape 5
-    peut ajouter (poser["volant"]). Rend ce qui a été posé, par sorte, et la mesure avant et après."""
+    peut ajouter (poser["volant"]) ; serie : « rythme », « vague », « tapis » ou rien, ce que deviennent ses branches
+    (l'étape 6).
+    Rend ce qui a été posé, par sorte, et la mesure avant et après."""
     x0, y0, x1, y1, X0, Y0, F = salle
     W, H = x1 - x0, y1 - y0
     avant, vu = couverture(objets, x0, y0, x1, y1)
@@ -115,6 +117,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
     portent = [(F, X0, x1)]  # (rang où Nova se tient, colonnes [a, b)) : le sol d'abord
     for a, b in trous:
         portent = [p for q in portent for p in ((q[0], q[1], min(q[2], a)), (q[0], max(q[1], b), q[2])) if p[2] - p[1] >= 2]
+    sols = [(a, b) for _, a, b in portent]  # le sol qui porte (l'étape 6)
     for o in objets:
         if o.get("layer") in COUCHES_DECOR or o["type"] in ("light", "emitter", "decor", "camera_zone", "combat_zone",
                                                               "music_zone", "sign", "trigger", "secret_area", "room"):
@@ -133,6 +136,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
     prend(x0, y0, x1, Y0 + 1)          # sous le plafond
     fait = {"branches": 0, "orbites": 0, "niches": 0, "lianes": 0, "volants": 0}
     nouveaux = []
+    barreaux = []  # (branche, x, y, w) des étapes 3 et 4 : ce que l'étape 6 change en mécanismes
 
     def portee(y, a, b):
         return any(2 <= ys - y <= MONTEE and a - sb <= ECART and sa - b <= ECART for ys, sa, sb in portent)
@@ -271,6 +275,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
                 portent.append((y, x - rx // 2, x + w + rx // 2))
             else:
                 nouveaux.append(poser["branche"](x, y, w))
+                barreaux.append((nouveaux[-1], x, y, w))
                 fait["branches"] += 1
                 prend(x - 1, y - 3, x + w + 1, y + 2)
                 vu.marque(x - PORTEE, y - PORTEE, x + w + PORTEE, y + 1 + PORTEE)
@@ -302,6 +307,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
             _, x, y, w, gain = best
             sec = sec + 1 if gain < 10 else 0
             nouveaux.append(poser["branche"](x, y, w))
+            barreaux.append((nouveaux[-1], x, y, w))
             fait["branches"] += 1
             prend(x - 1, y - 3, x + w + 1, y + 2)
             vu.marque(x - PORTEE, y - PORTEE, x + w + PORTEE, y + 1 + PORTEE)
@@ -341,6 +347,45 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
             prend(x - 2, y - 3, x + 3, y + 2)
             betes.marque(x - 4, y - 5, x + 5, y + 4)
             vu.marque(x - 1 - PORTEE, y - 2 - PORTEE, x + 2 + PORTEE, y + 1 + PORTEE)
+
+    # 6. (2.213) Des mécanismes en série plutôt que des branches qui ne font que remplir : dans les salles qu'on lui désigne
+    # (serie), toutes les branches des étapes 3 et 4 deviennent le même mécanisme, répété d'un bout à l'autre. « rythme » :
+    # des appuis au rythme qu'on traverse par-dessous comme une branche (oneway), allumés 2 s sur 3, la moitié d'un cycle
+    # d'écart avec leurs voisins (du bas vers le haut : ce qui s'éteint ici est allumé là) ; « vague » : les mêmes, l'écart
+    # suivant leur place d'un mur à l'autre (le temps éteint balaie la salle). « tapis » : un tapis roulant sur chaque
+    # branche, d'un sens puis de l'autre, et jusqu'à trois au sol. Rien de tiré : le hasard des autres salles reste.
+    if serie and len(barreaux) >= 3:
+        if serie == "vague":
+            for o, x, y, w in barreaux:
+                o.update(type="beat_platform", layer="gameplay", props={
+                    "period": 3.0, "on": 2.0, "offset": round(3.0 * (x + w / 2 - X0) / max(1, x1 - X0), 2), "warn": 0.6,
+                    "oneway": True})
+        elif serie == "rythme":
+            temps = {}
+            for o, x, y, w in sorted(barreaux, key=lambda b: (-b[2], b[1])):
+                pres = [temps[id(p)] for p, px, py, pw in barreaux if id(p) in temps and abs(py - y) <= MONTEE + 1
+                        and px - (x + w) <= ECART and x - (px + pw) <= ECART]
+                temps[id(o)] = 1.5 if pres.count(0.0) >= pres.count(1.5) else 0.0
+                o.update(type="beat_platform", layer="gameplay",
+                         props={"period": 3.0, "on": 2.0, "offset": temps[id(o)], "warn": 0.6, "oneway": True})
+        else:
+            for i, (o, x, y, w) in enumerate(barreaux):
+                nouveaux.append(poser["tapis"](x, x + w, y, 70 if i % 2 else -70))
+            sans.somme()
+            n = 0
+            for a, b in sols:
+                x = a + 2
+                while n < 3 and x + 6 <= b - 2:
+                    if sans.compte(x, F - 3, x + 6, F):  # rien sur ces six tuiles de sol, ni au-dessus
+                        x += 1
+                        continue
+                    e = x + 6
+                    while e < b - 2 and e - x < 10 and not sans.compte(e, F - 3, e + 1, F):
+                        e += 1
+                    nouveaux.append(poser["tapis"](x, e, F, 60 if n % 2 else -60))
+                    n += 1
+                    x = e + 4
+        fait[serie] = len(barreaux)
 
     apres = couverture(objets + [o for o in nouveaux if o], x0, y0, x1, y1)[0]
     return fait, avant, apres

@@ -83930,6 +83930,12 @@
    ]
   },
   {
+   "fr": "Outremonde : des mécanismes en série — dans 211 salles ordinaires, les branches posées pour les remplir deviennent un même mécanisme répété d'un bout à l'autre : des appuis au rythme qu'on traverse par-dessous, allumés deux secondes sur trois et décalés d'un demi-temps sur leurs voisins ou en vague qui balaie la salle (723 dans 101 salles), ou des tapis roulants sur chaque branche, un sens sur deux, et jusqu'à trois au sol (704 dans 110 salles).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : deux armures à forger avec les vifs, près d'une balise allumée (pause, onglet « Sac », ligne « Armure ») — chaque plaque encaisse un coup à la place d'un cœur ; jusqu'à trois plaques, à réparer pour un vif ou en allumant une nouvelle balise",
    "where": [
     "data/news/changelog.json"
