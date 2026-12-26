@@ -505,3 +505,18 @@ input.num { width: 5.5rem; background: var(--panel); border: 1px solid var(--bor
 .config-level-name { min-width: 14rem; flex: 0 1 18rem; }
 .relics-input { width: 5.5rem; }
 .config-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; position: sticky; bottom: 0; padding: .6rem 0; background: var(--bg); }
+/* 2.216 Config › Boss et gardiens */
+.config-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
+.config-tabs [aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
+.boss-body { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+.boss-part h3 { margin: 0 0 .6rem; font-size: 1.05rem; overflow-wrap: anywhere; }
+.boss-row { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; }
+.boss-field { display: inline-flex; flex-direction: column; gap: .2rem; min-width: 0; max-width: 100%; }
+.boss-field .num { width: 7rem; }
+.boss-attacks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
+.boss-attacks li { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); }
+.boss-name { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.boss-uses { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .8rem 0 0; border: 0; padding: 0; }
+.boss-uses legend { padding: 0; margin-bottom: .3rem; }
+.boss-uses label { overflow-wrap: anywhere; }
+[aria-invalid="true"] { outline: 2px solid var(--danger); }

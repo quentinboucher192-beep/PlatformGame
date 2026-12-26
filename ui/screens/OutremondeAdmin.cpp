@@ -3,6 +3,7 @@
 // rooms, the ordinary ones — and a click (Entrée, A) sends Nova there. Shown to an administrator's account only; the
 // travel is an order given to the game (Ordre::Admin), and the scene places her only if the account is still one.
 
+#include <cmath>
 #include <set>
 
 #include "engine/core/Application.h"
@@ -48,7 +49,12 @@ public:
             for (const outremonde::Monde::Fichier::Salle& s : f.liste) {
                 const auto t = monde.types.find(s.type);
                 const std::string region = regionName(s.region);
-                add(t != monde.types.end() ? t->second : dossierDeSorte(s.type), s.id, s.id, i18n::tr(region), rang);
+                // 2.216: how much stronger its creatures are than near the Seuil (outremonde.py force_de), before going.
+                std::string detail = i18n::tr(region);
+                if (const int pv = static_cast<int>(std::lround((s.force - 1.0f) * 100.0f)); pv > 0)
+                    detail += "   ·   " + i18n::tr("créatures : PV et coups +" + std::to_string(pv) + " %, attaques " +
+                                                   std::to_string(static_cast<int>(std::lround((s.force - 1.0f) * 50.0f))) + " % plus fréquentes");
+                add(t != monde.types.end() ? t->second : dossierDeSorte(s.type), s.id, s.id, detail, rang);
                 for (const std::string& b : s.boss) {
                     const EnemyDefinition* d = g_.content.enemy(b);
                     const std::string nom = d ? i18n::tr(d->name) : b;

@@ -225,6 +225,8 @@ void GameServices::startCampaignRevisions(bool fetch) {
     applyCampaignRevisions();  // the revisions kept on this computer: offline too
     // 2.178: the relics the server asks to open the worlds and levels, kept for offline (none: the data's).
     if (auto u = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "campaign" / "unlocks.json")) progression.setRelicOverrides(*u);
+    // 2.216: the shop prices set on the site, kept for offline too (none: the world's).
+    if (auto p = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "outremonde_prices.json")) outremonde::Catalogue::setPrix(*p);
     campaignFetch_ = fetch;
     campaignResync_ = {};
     if (fetch) refreshCampaignRevisions();
@@ -378,6 +380,15 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
             if (!r.ok) return;
             progression.setRelicOverrides(r.data);
             FileUtil::saveJson(Paths::userDir() / "online" / "campaign" / "unlocks.json", r.data);
+        },
+        false);
+    // 2.216: the shop prices of the site (Admin › Config); a server without them (404): the world's stay.
+    online.get(
+        "/api/v1/outremonde/prices",
+        [](const ApiResult& r) {
+            if (!r.ok) return;
+            outremonde::Catalogue::setPrix(r.data);
+            FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_prices.json", r.data);
         },
         false);
     // 2.45: the enemy revisions before the campaign's (a level revision is checked with the

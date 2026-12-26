@@ -452,7 +452,7 @@ TEST_CASE("tutorial: the souvenir title is the tutorial's, local, shown once ear
 }
 
 TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule, no bubble)") {
-    CHECK(kSimulationVersion == 36);  // 36: the Outremonde's force; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+    CHECK(kSimulationVersion == 37);  // 37: the carried crate first; 36: the Outremonde's force; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
     int levels = 0;
     for (const PlanetData* planet : content().planets())
         for (const std::string& id : planet->levels) {

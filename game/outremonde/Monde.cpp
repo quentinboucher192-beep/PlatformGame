@@ -96,8 +96,10 @@ std::optional<Monde> Monde::fromJson(const Json& j, std::string* error) {
         if (e.salles <= 0 || e.balises < 0) return no("comptes refusés : " + e.id);
         if (const Json liste = jfield(f, "liste"); liste.is_array())  // 2.212, the admin mode: lenient, entry by entry
             for (const Json& s : liste) {
-                if (!s.is_array() || s.size() != 4 || !s[0].is_string() || !s[1].is_string() || !s[2].is_string() || !s[3].is_array()) continue;
+                if (!s.is_array() || s.size() < 4 || s.size() > 5 || !s[0].is_string() || !s[1].is_string() || !s[2].is_string() || !s[3].is_array()) continue;
                 Fichier::Salle salle{s[0].get<std::string>(), s[1].get<std::string>(), s[2].get<std::string>(), {}};
+                if (s.size() == 5 && s[4].is_number() && s[4].get<double>() >= 1.0 && s[4].get<double>() <= 4.0)  // 2.216
+                    salle.force = static_cast<float>(s[4].get<double>());
                 if (!plainRoom(salle.id) || !plainId(salle.type) || !plainId(salle.region) || e.liste.size() >= 8192) continue;
                 for (const Json& b : s[3])
                     if (b.is_string() && plainId(b.get<std::string>()) && salle.boss.size() < 8) salle.boss.push_back(b.get<std::string>());

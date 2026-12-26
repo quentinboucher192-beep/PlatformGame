@@ -762,3 +762,12 @@ soie
 piste
 choisie
 on{0}
+# 2.216 : clés JSON et raisons d'un refus de révision du monde, écrites au journal seulement (GameServices)
+prix
+jeu
+aucun dossier
+actif.json : écriture impossible
+{0} : fichier différent de celui du serveur (SHA-256)
+{0} : non reçu
+{0} : pas du JSON
+{0} : taille différente de celle du serveur

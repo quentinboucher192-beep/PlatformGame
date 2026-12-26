@@ -364,8 +364,12 @@ cachées, chaque type du catalogue sous son nom, et les salles ordinaires. Clavi
 * **Les données** : le générateur écrit dans chaque salle de son fichier un point d'arrivée (`rooms[].arrivee`, les
   pieds de Nova, deux tuiles et demie dans sa première porte de côté, sinon à côté d'un trou ; pas les recoins), et
   l'index du monde (`data/outremonde/monde.json`) la liste des salles de chaque fichier (`liste` : id, type sinon
-  sorte, région, boss) et le nom de chaque type (`types`, traduit). Les deux sont facultatifs : une entrée abîmée est
-  laissée de côté, jamais l'index.
+  sorte, région, boss, et depuis la 2.216 la force de ses autres créatures) et le nom de chaque type (`types`,
+  traduit). Les deux sont facultatifs : une entrée abîmée est laissée de côté, jamais l'index.
+* **La force** (2.216) : une salle dont les créatures sont plus fortes qu'au Seuil (« force » d'`outremonde.py`, un
+  quart de plus tous les 20 de profondeur, × 2 au plus) le dit sur sa ligne avant qu'on y aille : « créatures : PV et
+  coups +50 %, attaques 25 % plus fréquentes » (PV et coups × la force, attaques (f + 1) / 2 fois plus souvent). Les
+  boss ont leur propre force et ne sont pas comptés ; une salle à la force du Seuil n'affiche rien de plus.
 * **L'ordre** : choisir une salle donne `Ordre::Admin` (`Commande::admin(rang)`, le rang dans la liste des fichiers mis
   bout à bout) par les entrées, comme le voyage. Le monde garde la marque (`Etat::admin`, clé « admin ») et relance la
   visite ; la scène place Nova au point d'arrivée **seulement si le compte est toujours administrateur** (une marque

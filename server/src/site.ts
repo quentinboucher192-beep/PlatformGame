@@ -33,6 +33,7 @@ import { API_VERSION, ApiError, Errors, json, nowIso, readJsonObject, readLimite
 import type { PlayerRow } from "./model";
 import { summaryOf } from "./moderation";
 import * as campaignUnlocks from "./campaignUnlocks";
+import * as outremondePrices from "./outremondePrices";
 import * as liveEvents from "./liveEvents";
 import * as editor from "./siteEditor";
 import { RULES, memoryLimit, rateLimit } from "./ratelimit";
@@ -524,6 +525,17 @@ export async function listUnlocks(ctx: Ctx): Promise<Response> {
 /** PUT /site/config/unlocks — numbers changed, or put back to the game's (null). */
 export async function putUnlocks(ctx: Ctx): Promise<Response> {
     return campaignUnlocks.sitePut(ctx, await requireSite(ctx));
+}
+
+/** GET /site/config/prices — Config: the shop prices of L'Outremonde (outremondePrices.ts, 2.216). */
+export async function listPrices(ctx: Ctx): Promise<Response> {
+    await requireSite(ctx);
+    return outremondePrices.siteList(ctx);
+}
+
+/** PUT /site/config/prices — prices changed, or put back to the world's (null). */
+export async function putPrices(ctx: Ctx): Promise<Response> {
+    return outremondePrices.sitePut(ctx, await requireSite(ctx));
 }
 
 // ------------------------------------------------------------------ favourites

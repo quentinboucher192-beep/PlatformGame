@@ -54,6 +54,12 @@ public:
     /// 2.216: read again (a world revision downloaded, outremonde::setFolder), only at a « moment sûr »: a game already
     /// begun keeps the catalogue it began with.
     static void recharger();
+    /// 2.216: the prices set on the site (Admin › Config › Prix des boutiques; GET /api/v1/outremonde/prices,
+    /// {"prices": {id: n}}), applied over the world's file at once and at every reading of it. Only an object a shop sells
+    /// (prix > 0) takes one, from 1 to 99 999; anything else is left out. `{}` or no "prices": the world's own again.
+    static void setPrix(const Json& j);
+    /// The prices of `j` that `setPrix` keeps (the same checks), applied to this catalogue.
+    void appliquerPrix(const Json& j);
     static Catalogue fromJson(const Json& j);
     const Objet* objet(const std::string& id) const;
     const std::vector<Objet>& objets() const { return objets_; }

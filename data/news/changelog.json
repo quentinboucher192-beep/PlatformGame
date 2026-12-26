@@ -1,4 +1,12 @@
 {
+  "2.216.0": [
+    "Outremonde : quand on porte une caisse, Interagir la lance toujours (plus de seconde caisse soulevée par-dessus), et Bas + Interagir la pose devant soi. Dans une soixantaine de salles, des branches trop hautes pour un saut attendent qu'on y porte une caisse (jusqu'à douze dans la même salle) : pose-la dessous, monte dessus, saute.",
+    "Outremonde : chaque parcours en série mène quelque part. En haut, des éclats, et souvent un bloc à frapper qui en rend cinq de plus.",
+    "Outremonde : le monde se met à jour sans nouvelle version du jeu. Une fois en ligne, le jeu télécharge la nouvelle version des salles, la vérifie et l'ouvre au retour au menu ; hors ligne, rien ne change.",
+    "Outremonde : les prix des boutiques peuvent changer sans nouvelle version du jeu ; en ligne, le jeu prend les nouveaux prix aussitôt et les garde pour jouer hors ligne.",
+    "Mode admin de la pause : chaque salle dit de combien ses créatures sont plus fortes (PV et coups, fréquence des attaques) avant d'y aller.",
+    "Site, Admin › Config : les boss et gardiens se règlent phase par phase (PV, dégâts, fréquence, attaques de chaque phase). Ton jeu connecté au compte publie le réglage, et chaque jeu en ligne le reçoit sans nouvelle version."
+  ],
   "2.215.0": [
     "Outremonde : un appui au rythme ne se fait plus entendre, ni voir se rallumer, qu'à portée de la caméra — les centaines d'appuis éveillés dans les salles déjà visitées battaient tous à la fois et prenaient leurs voix aux autres sons du jeu."
   ],

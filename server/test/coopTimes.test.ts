@@ -223,7 +223,7 @@ describe("2.121: Duo and Trio time boards", () => {
         expect(await reasons({ replay: { levelHash: LEVEL_HASH_V2 } })).toContain("version de niveau différente");
         expect(await reasons({ replay: { coopVersion: COOP_SIMULATION_VERSION - 1 } })).toContain("version des règles de coopération");
         // Rules of cooperation 9 (2.168: each mount moves its own way): an unknown later one refused too.
-        expect(COOP_SIMULATION_VERSION).toBe(19);
+        expect(COOP_SIMULATION_VERSION).toBe(20);
         expect(await reasons({ replay: { coopVersion: COOP_SIMULATION_VERSION + 1 } })).toContain("version des règles de coopération");
         // A player who jumps across the level without a death, a respawn or a revival.
         const teleport = (i: number, n: number) => (i % 40 === 20 ? { x: 3000, y: 300 } : along(i, n));

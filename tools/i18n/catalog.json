@@ -2030,6 +2030,12 @@
    ]
   },
   {
+   "fr": "a changé les prix des boutiques de l'Outremonde (Config)",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a changé les reliques qui débloquent la campagne (Config)",
    "where": [
     "server/site/journal.js"
@@ -3001,6 +3007,12 @@
    "fr": "Abandonner",
    "where": [
     "ui/screens/AdminBackups.cpp"
+   ]
+  },
+  {
+   "fr": "Abandonner les changements non publiés ?",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -5886,13 +5898,20 @@
   {
    "fr": "Annonce (s)",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "server/site/bosses.js"
    ]
   },
   {
    "fr": "Annonce de chaque presse (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Annonce de {0}",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -6098,6 +6117,7 @@
   {
    "fr": "Annulée",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -8844,6 +8864,7 @@
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "server/site/bosses.js",
     "server/site/communaute.js",
     "server/site/outremonde.js",
     "ui/screens/BossStatsScene.cpp",
@@ -8879,6 +8900,12 @@
    "fr": "Attaques de boss",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Attaques de cette phase",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -9897,7 +9924,8 @@
   {
    "fr": "aucun changement",
    "where": [
-    "server/src/campaignUnlocks.ts"
+    "server/src/campaignUnlocks.ts",
+    "server/src/outremondePrices.ts"
    ]
   },
   {
@@ -11698,6 +11726,7 @@
   {
    "fr": "Aucune publication demandée depuis le site.",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -14941,6 +14970,12 @@
    ]
   },
   {
+   "fr": "Boss et gardiens",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Boss et giga-boss",
    "where": [
     "game/content/AssetCatalog.cpp"
@@ -14963,6 +14998,18 @@
    "fr": "Boss jamais affronté",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "Boss ou gardien",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
+   "fr": "Boss ou gardien à régler",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -18198,6 +18245,12 @@
    ]
   },
   {
+   "fr": "Ce fichier du monde est introuvable sur le serveur.",
+   "where": [
+    "server/src/outremondeMonde.ts"
+   ]
+  },
+  {
    "fr": "Ce fichier est introuvable sur le serveur.",
    "where": [
     "server/site/api.js",
@@ -20986,12 +21039,14 @@
   {
    "fr": "Changement mineur (décor, textes, réglages sans effet sur le parcours) : les meilleurs temps sont reportés sur la nouvelle révision.",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
   {
    "fr": "Changement qui touche le parcours : les classements repartent de zéro ; les anciens records restent archivés avec la révision précédente.",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -21878,6 +21933,7 @@
    "where": [
     "editors/level_editor/LevelEditorChat.cpp",
     "server/site/avis.js",
+    "server/site/bosses.js",
     "server/site/classements.html",
     "server/site/communaute.html",
     "server/site/communaute.js",
@@ -22460,6 +22516,12 @@
    "fr": "Choisis le début et la fin.",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Choisis un boss ou un gardien…",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -25337,6 +25399,12 @@
    "fr": "Combinaisons, traînées, cadres, titres, effets de victoire et badges de profil.",
    "where": [
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Combo",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -30406,6 +30474,12 @@
    ]
   },
   {
+   "fr": "créatures : PV et coups +{0} %, attaques {1} % plus fréquentes",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
    "fr": "créatures au bestiaire",
    "where": [
     "server/site/outremonde.js"
@@ -32460,6 +32534,7 @@
   {
    "fr": "Demande envoyée.",
    "where": [
+    "server/site/bosses.js",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/ProjectsScene.cpp"
    ]
@@ -36028,6 +36103,12 @@
    ]
   },
   {
+   "fr": "Dès (% de PV)",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "dès 100 %",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -37558,6 +37639,7 @@
     "game/levels/ObjectTypes.cpp",
     "game/online/Raids.cpp",
     "game/powers/PowerStats.cpp",
+    "server/site/bosses.js",
     "server/site/communaute.js",
     "server/site/outremonde.js",
     "ui/online/ContribBoard.cpp",
@@ -37601,6 +37683,7 @@
   {
    "fr": "Dégâts au contact",
    "where": [
+    "server/site/bosses.js",
     "server/site/communaute.js",
     "server/site/outremonde.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -37672,6 +37755,12 @@
    "fr": "Dégâts de l'explosion",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts de {0}",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -39443,6 +39532,7 @@
   {
    "fr": "En attente de ton jeu (connecté avec ce compte)",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -41481,6 +41571,12 @@
    "fr": "enregistré",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Enregistré : chaque jeu en ligne prend ces prix tout de suite et les garde hors ligne.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -45115,6 +45211,12 @@
    ]
   },
   {
+   "fr": "Fichier du monde introuvable.",
+   "where": [
+    "server/src/outremondeMonde.ts"
+   ]
+  },
+  {
    "fr": "Fichier du niveau illisible.",
    "where": [
     "game/GameServicesSitePublications.cpp"
@@ -47999,6 +48101,7 @@
   {
    "fr": "Garder les records",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -54863,7 +54966,7 @@
    ]
   },
   {
-   "fr": "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle ; posée, on peut monter dessus.",
+   "fr": "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle (Bas + Interagir : la pose devant elle) ; posée, on peut monter dessus.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -58737,6 +58840,12 @@
    ]
   },
   {
+   "fr": "L'Outremonde a changé",
+   "where": [
+    "game/GameServices.cpp"
+   ]
+  },
+  {
    "fr": "L'Outremonde s'ouvre",
    "where": [
     "ui/screens/TutorialScenes.cpp"
@@ -61271,6 +61380,12 @@
    ]
   },
   {
+   "fr": "La phase {0} n'a aucune attaque.",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "La phrase secrète doit contenir de 12 à 200 caractères.",
    "where": [
     "server/src/backups.ts"
@@ -62503,7 +62618,7 @@
    ]
   },
   {
-   "fr": "Lancer",
+   "fr": "Lancer (Bas : poser)",
    "where": [
     "game/gameplay/entities/Mechanics6.h"
    ]
@@ -63070,6 +63185,12 @@
    "fr": "LE BOSQUET RESPIRE",
    "where": [
     "data/levels/aethra_01.json"
+   ]
+  },
+  {
+   "fr": "Le boss",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -70988,6 +71109,7 @@
   {
    "fr": "Les records (choix obligatoire)",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -76107,6 +76229,12 @@
    ]
   },
   {
+   "fr": "Mode admin de la pause : chaque salle dit de combien ses créatures sont plus fortes (PV et coups, fréquence des attaques) avant d'y aller.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Mode concentré",
    "where": [
     "engine/input/InputTypes.cpp",
@@ -76507,6 +76635,12 @@
    ]
   },
   {
+   "fr": "moins de 1 : il attaque plus souvent",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "moins de 300 Ko même après des années",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -76813,6 +76947,7 @@
   {
    "fr": "Monde : {0}",
    "where": [
+    "server/site/config.js",
     "ui/screens/RaidSheetsScene.cpp"
    ]
   },
@@ -82241,6 +82376,12 @@
    ]
   },
   {
+   "fr": "objet qu'aucune boutique ne vend",
+   "where": [
+    "server/src/outremondePrices.ts"
+   ]
+  },
+  {
    "fr": "Objet ramassé",
    "where": [
     "game/levels/EventSystem.cpp"
@@ -83894,6 +84035,12 @@
    ]
   },
   {
+   "fr": "Outremonde : chaque parcours en série mène quelque part. En haut, des éclats, et souvent un bloc à frapper qui en rend cinq de plus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : chaque salle a maintenant 3 à 10 créatures à la découverte selon sa taille (922 de plus dans 389 salles), jamais l'une sur l'autre ; quand le sol manque, certaines volent.",
    "where": [
     "data/news/changelog.json"
@@ -84134,6 +84281,12 @@
    ]
   },
   {
+   "fr": "Outremonde : le monde se met à jour sans nouvelle version du jeu. Une fois en ligne, le jeu télécharge la nouvelle version des salles, la vérifie et l'ouvre au retour au menu ; hors ligne, rien ne change.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : le plafond des cœurs monte avec tes victoires — 10 cœurs au départ, puis 5 de plus pour chaque antre dont le gardien est tombé, jusqu'à 50. Le jeu te le dit au moment même (« Gardien vaincu : tu peux maintenant porter 15 cœurs. »).",
    "where": [
     "data/news/changelog.json"
@@ -84177,6 +84330,12 @@
   },
   {
    "fr": "Outremonde : les pouvoirs se choisissent à tout moment — pause, onglet « Pouvoirs » : quatre sont portés, un appui équipe ou retire ; chaque pouvoir garde sa touche et sa recharge",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : les prix des boutiques peuvent changer sans nouvelle version du jeu ; en ligne, le jeu prend les nouveaux prix aussitôt et les garde pour jouer hors ligne.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -84285,6 +84444,12 @@
   },
   {
    "fr": "Outremonde : Poche de sac — 75 éclats au lieu de 500 ; les 48 cases sont à la portée du monde tel qu'il est.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : quand on porte une caisse, Interagir la lance toujours (plus de seconde caisse soulevée par-dessus), et Bas + Interagir la pose devant soi. Dans une soixantaine de salles, des branches trop hautes pour un saut attendent qu'on y porte une caisse (jusqu'à douze dans la même salle) : pose-la dessous, monte dessus, saute.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -89227,6 +89392,30 @@
    ]
   },
   {
+   "fr": "Phase {0} : attaques enchaînées",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
+   "fr": "Phase {0} : dès ce pourcentage de PV",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
+   "fr": "Phase {0} : multiplicateur de recharge",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
+   "fr": "Phase {0} : multiplicateur de vitesse",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "Phase {0} : sans nom",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -89235,6 +89424,7 @@
   {
    "fr": "Phase {0} : {1}",
    "where": [
+    "server/site/bosses.js",
     "ui/screens/BossTrainingScene.cpp",
     "ui/screens/StatisticsBoss.cpp"
    ]
@@ -92118,6 +92308,7 @@
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/online/EnemyChanges.cpp",
+    "server/site/bosses.js",
     "server/site/communaute.js",
     "server/site/outremonde.js",
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -93882,6 +94073,24 @@
    ]
   },
   {
+   "fr": "Prix de {0} (vide : {1}, celui du monde)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Prix des boutiques",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Prix des boutiques de l'Outremonde, en éclats. Vide : le prix du monde. Chaque changement va au Journal.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Prix en boutique",
    "where": [
     "server/site/outremonde.js"
@@ -95263,6 +95472,7 @@
   {
    "fr": "Publications demandées",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -95385,6 +95595,7 @@
   {
    "fr": "Publier sur le jeu",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -95496,6 +95707,7 @@
   {
    "fr": "Publiée",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -98536,8 +98748,21 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp",
+    "server/site/bosses.js",
     "server/site/communaute.js",
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Recharge : secondes entre deux usages de l'attaque ; annonce : le temps du signal avant le coup.",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
+   "fr": "Recharge de {0}",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -98551,6 +98776,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Recharge ×",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -100494,6 +100725,7 @@
    "where": [
     "game/online/RaidRecap.cpp",
     "server/site/communaute.js",
+    "server/site/config.js",
     "ui/widgets/GigabossStatsView.cpp"
    ]
   },
@@ -103312,6 +103544,7 @@
   {
    "fr": "Rien n'a changé.",
    "where": [
+    "server/site/bosses.js",
     "server/site/config.js",
     "ui/screens/AdminClans.cpp"
    ]
@@ -104196,6 +104429,12 @@
    "fr": "Règle : {0} · ensuite {1} dans {2} s",
    "where": [
     "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Règle un boss ou un gardien pour le retester tout de suite : ses points de vie, ses dégâts, et à chaque phase les attaques qu'il peut lancer et leur fréquence.",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -105329,6 +105568,7 @@
    "fr": "Réinitialiser les records",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp",
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -106247,6 +106487,7 @@
    "fr": "révision {0}",
    "where": [
     "server/site/assets.js",
+    "server/site/bosses.js",
     "server/site/editor.js",
     "server/site/journal.js",
     "ui/screens/AdminAssets.cpp",
@@ -110807,7 +111048,8 @@
   {
    "fr": "simulation",
    "where": [
-    "game/online/LevelFingerprint.cpp"
+    "game/online/LevelFingerprint.cpp",
+    "game/online/OutremondeWorld.cpp"
    ]
   },
   {
@@ -111049,6 +111291,12 @@
    "where": [
     "server/site/index.html",
     "ui/screens/MainMenuScene.cpp"
+   ]
+  },
+  {
+   "fr": "Site, Admin › Config : les boss et gardiens se règlent phase par phase (PV, dégâts, fréquence, attaques de chaque phase). Ton jeu connecté au compte publie le réglage, et chaque jeu en ligne le reçoit sans nouvelle version.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -119476,6 +119724,7 @@
   {
    "fr": "Ton jeu la publie…",
    "where": [
+    "server/site/bosses.js",
     "server/site/editor.js"
    ]
   },
@@ -119489,6 +119738,12 @@
    "fr": "Ton jeu, connecté avec ce compte, fait la publication : il prépare le fichier comme ses éditeurs (sceaux, stations, note, empreinte), puis chaque jeu reçoit la nouvelle version, en direct ou à sa reconnexion, jamais au milieu d'une partie.",
    "where": [
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Ton jeu, ouvert et connecté avec ce compte, publie la demande ; chaque jeu prend la nouvelle version au retour au menu.",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -124289,6 +124544,18 @@
    ]
   },
   {
+   "fr": "Un prix entier entre 1 et 99 999 éclats, ou vide pour celui du monde.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "un prix entre 1 et 99 999 éclats",
+   "where": [
+    "server/src/outremondePrices.ts"
+   ]
+  },
+  {
    "fr": "Un projet est un niveau que plusieurs joueurs construisent ensemble. Chacun a un rôle : les lecteurs le consultent, les testeurs y jouent, les éditeurs le modifient, les administrateurs gèrent les membres et les invitations. Le serveur vérifie chaque rôle ; chaque envoi crée une nouvelle révision, et une copie faite d'après une révision ancienne n'écrase jamais la plus récente.",
    "where": [
     "ui/screens/ProjectsScene.cpp"
@@ -125625,6 +125892,12 @@
    "fr": "Une nouvelle tentative pour toute l'équipe",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une nouvelle version du monde est en place : elle s'ouvre à ta prochaine visite.",
+   "where": [
+    "game/GameServices.cpp"
    ]
   },
   {
@@ -129620,6 +129893,12 @@
    "fr": "Vitesse {0}  ·  Recharge {1}  ·  Annonces {2}",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse ×",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -134405,7 +134684,8 @@
   {
    "fr": "{0} : écriture impossible",
    "where": [
-    "game/enemies/EnemyPackage.cpp"
+    "game/enemies/EnemyPackage.cpp",
+    "game/online/OutremondeWorld.cpp"
    ]
   },
   {
@@ -142509,6 +142789,7 @@
    "fr": "Échec",
    "where": [
     "game/tas/TasTraining.cpp",
+    "server/site/bosses.js",
     "server/site/editor.js",
     "ui/screens/AssetUpdateScene.cpp"
    ]
@@ -143181,6 +143462,7 @@
    "fr": "éclats",
    "where": [
     "game/achievements/AchievementSuggestions.cpp",
+    "server/site/config.js",
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/PauseScene.cpp"
    ]

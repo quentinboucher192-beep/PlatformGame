@@ -1125,7 +1125,7 @@
   },
   "sounds/ui_move.wav": {
    "editors/shared/EditorExplorer.cpp": 1,
-   "game/gameplay/entities/Mechanics6.cpp": 1,
+   "game/gameplay/entities/Mechanics6.cpp": 2,
    "ui/screens/AchievementsScene.cpp": 3,
    "ui/screens/AdminScene.cpp": 1,
    "ui/screens/BossTrainingScene.cpp": 1,

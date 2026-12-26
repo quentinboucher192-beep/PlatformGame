@@ -35,6 +35,7 @@ import * as raidReviews from "./raidReviews";
 import * as raidRecap from "./raidRecap";
 import * as campaignRevisions from "./campaignRevisions";
 import * as campaignUnlocks from "./campaignUnlocks";
+import * as outremondePrices from "./outremondePrices";
 import * as wiki from "./wiki";
 import * as enemyDeletion from "./enemyDeletion";
 import * as enemyRevisions from "./enemyRevisions";
@@ -212,6 +213,7 @@ route("GET", `${V}/levels/ratings`, (ctx) => campaign.listRatings(ctx), { cachea
 route("GET", `${V}/campaign/revisions`, (ctx) => campaignRevisions.manifest(ctx), { cacheable: true });
 // 2.178: the secret relics that open the campaign's planets and levels, when an administrator changed them.
 route("GET", `${V}/campaign/unlocks`, (ctx) => campaignUnlocks.publicList(ctx));
+route("GET", `${V}/outremonde/prices`, (ctx) => outremondePrices.publicList(ctx));
 route("GET", `${V}/campaign/levels/{levelId}/revisions/{version}/file`, (ctx) => campaignRevisions.file(ctx), { cacheable: true });
 // The creations of an administrator that every game may have to draw (public: suits' names and colours).
 route("GET", `${V}/creations`, (ctx) => creations.publicCreations(ctx), { cacheable: true });
@@ -646,6 +648,8 @@ route("GET", `${V}/site/journal`, (ctx) => site.journal(ctx));
 // 2.178: Config: the secret relics that open the campaign's planets and levels.
 route("GET", `${V}/site/config/unlocks`, (ctx) => site.listUnlocks(ctx));
 route("PUT", `${V}/site/config/unlocks`, (ctx) => site.putUnlocks(ctx));
+route("GET", `${V}/site/config/prices`, (ctx) => site.listPrices(ctx));
+route("PUT", `${V}/site/config/prices`, (ctx) => site.putPrices(ctx));
 route("GET", `${V}/site/events`, (ctx) => site.listEvents(ctx));
 route("POST", `${V}/site/events`, (ctx) => site.createEvent(ctx));
 route("PUT", `${V}/site/events/{id}`, (ctx) => site.updateEvent(ctx));

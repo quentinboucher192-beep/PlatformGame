@@ -22,7 +22,7 @@ export const ADMIN_ACTIONS = {
     challenge: ["admin_challenge_set", "admin_challenge_reset", "admin_challenge_rewards", "admin_title_created"],
     refused: ["admin_refused", "backup_refused"],
     // 2.45: ADMINISTRATION › Campagne (campaignRevisions.ts): a revision published, or an earlier one made current again.
-    campaign: ["admin_campaign_published", "admin_campaign_reverted", "admin_campaign_medals", "admin_campaign_unlocks"],
+    campaign: ["admin_campaign_published", "admin_campaign_reverted", "admin_campaign_medals", "admin_campaign_unlocks", "admin_outremonde_prices"],
     // ADMINISTRATION › Créations (creations.ts): a suit (2.59: a trail, a frame, a victory effect) created, edited, archived or restored.
     // 2.61: its image sent from the Studio (creationAssets.ts).
     creation: ["admin_creation_created", "admin_creation_updated", "admin_creation_archived", "admin_creation_restored", "admin_creation_image"],

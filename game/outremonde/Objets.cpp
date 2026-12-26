@@ -12,12 +12,18 @@
 namespace cosmic::outremonde {
 
 namespace {
+Json& prixEnLigne() {
+    static Json p = Json::object();
+    return p;
+}
 const Catalogue* lireCatalogue() {
     heap::ArenaOutside normalHeap;  // kept for the whole game: never in a savestate's arena
     const auto file = fileOf("outremonde/objets.json");  // 2.216: the downloaded world's prices when it has them
     auto j = FileUtil::loadJson(file);
     if (!j) Log::error("Outremonde : catalogue des objets illisible ({})", Paths::toUtf8(file));
-    return new Catalogue(j ? Catalogue::fromJson(*j) : Catalogue{});
+    auto* c = new Catalogue(j ? Catalogue::fromJson(*j) : Catalogue{});
+    c->appliquerPrix(prixEnLigne());
+    return c;
 }
 std::atomic<const Catalogue*>& courant() {
     static std::atomic<const Catalogue*> c{lireCatalogue()};
@@ -30,6 +36,24 @@ const Catalogue& Catalogue::jeu() { return *courant().load(); }
 // shortcut: the catalogue read before is never freed (a few KB per world revision), so a reference kept anywhere stays
 // valid; free them only if revisions ever come by the hundreds in one session.
 void Catalogue::recharger() { courant().store(lireCatalogue()); }
+
+void Catalogue::setPrix(const Json& j) {
+    const Json p = jfield(j, "prices");
+    const Json now = p.is_object() ? p : Json::object();
+    if (now == prixEnLigne()) return;
+    prixEnLigne() = now;
+    recharger();
+}
+
+void Catalogue::appliquerPrix(const Json& j) {
+    if (!j.is_object()) return;
+    for (Objet& o : objets_) {
+        const auto it = j.find(o.id);
+        if (o.prix <= 0 || it == j.end() || !it->is_number_integer()) continue;  // never sold: no shop takes a price for it
+        const auto n = it->get<long long>();
+        if (n >= 1 && n <= 99999) o.prix = static_cast<int>(n);
+    }
+}
 
 Catalogue Catalogue::fromJson(const Json& j) {
     Catalogue c;

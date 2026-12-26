@@ -509,6 +509,25 @@ Section **Éditeur** (`#/editor`, `server/site/editor.js`, `server/src/siteEdito
   (`ObjectTypes.cpp`), régénérer `objectTypes.json` (commande ci-dessus), redéployer le serveur ; le site la
   propose aussitôt, et ses niveaux ne vont qu'aux jeux qui la connaissent.
 
+### Config › Boss et gardiens, Prix des boutiques (2.216)
+
+Admin › Config a trois onglets : **Reliques** (2.178), **Boss et gardiens** et **Prix des boutiques**. Le second ouvre un boss ou un gardien
+(les entités qui ont un bloc `boss`) sur sa révision en ligne, sinon sur la définition du jeu
+(`server/src/bossCatalog.json`, écrit par `node scripts/enemies-catalog.mjs` ; le test C++ « Boss catalogue » échoue
+s'il n'est plus à jour). On y règle ses points de vie, ses dégâts au contact, les dégâts, la recharge et l'annonce de
+chaque attaque, et à chaque phase son seuil de PV, les attaques qu'elle peut lancer, son multiplicateur de recharge
+(moins de 1 : plus souvent), de vitesse et son combo. « Publier sur le jeu » envoie la même demande que l'éditeur
+(`POST /site/editor/publications`, contrôlée par le serveur puis par le jeu de l'administrateur, connecté avec ce
+compte) ; chaque jeu prend la révision au retour au menu, l'Outremonde compris. Le formulaire suit l'avancement de sa
+demande (en attente, publiée, échec).
+
+**Prix des boutiques** liste chaque boutique de l'Outremonde et ses articles, avec le prix du monde de cette livraison
+(le catalogue du wiki, `src/wikiOutremonde.generated.json`) ; un champ vide garde celui du monde. Les prix changés vont
+dans `outremonde_prices` (migration 0391, `src/outremondePrices.ts`), au Journal (`admin_outremonde_prices`), et dans
+le « content stamp » : chaque jeu en ligne les relit aussitôt (`GET /outremonde/prices`, public), les applique par-dessus
+ceux du monde (`Catalogue::setPrix` : seulement un objet qu'une boutique vend, de 1 à 99 999 éclats) et les garde pour
+jouer hors ligne (`<utilisateur>/online/outremonde_prices.json`). Ils restent valables d'une version du monde à l'autre.
+
 ## Classements publics (2.175)
 
 `/site/classements.html` : la seule page du site ouverte à tous, sans compte ni connexion (lecture seule ; un

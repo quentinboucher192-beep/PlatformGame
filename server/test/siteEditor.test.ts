@@ -85,6 +85,29 @@ describe("Éditeur du site", () => {
         expect(raw.status).toBe(403);
     });
 
+    it("opens a boss on the game's own definition when none is online (Config › Boss et gardiens, 2.216)", async () => {
+        const { cookie } = await adminWithSite("admin_boss");
+        const cat = await site("GET", "/editor/catalog", cookie);
+        const bosses = cat.body.data.enemies.filter((e: { boss?: boolean }) => e.boss);
+        expect(bosses.length).toBeGreaterThan(70);
+        expect(bosses.some((e: { id: string }) => e.id === "aieule_racine")).toBe(true);
+        const r = await site("GET", "/editor/enemy?id=aieule_racine", cookie);
+        expect(r.status).toBe(200);
+        expect(r.body.data.revision).toBe(0);
+        const doc = JSON.parse(r.body.data.text);
+        expect(doc.format).toBe("cosmic.enemy");
+        expect(doc.boss.phases.length).toBeGreaterThan(1);
+        // An ordinary creature still says that its definition is the game's.
+        const plain = cat.body.data.enemies.find((e: { boss?: boolean; created: boolean }) => !e.boss && !e.created);
+        expect((await site("GET", `/editor/enemy?id=${plain.id}`, cookie)).body.error.code).toBe("ENEMY_FILE_NOT_ON_SERVER");
+        // The form's change goes as a publication request, checked like the editor's.
+        doc.hp = 80;
+        doc.boss.phases[0].cooldownMultiplier = 0.7;
+        const pub = await site("POST", "/editor/publications", cookie, { body: { kind: "enemy", target_id: "aieule_racine", base_version: 0, records: "keep", file: JSON.stringify(doc, null, 1) } });
+        expect(pub.status).toBe(201);
+        expect(pub.body.data.publication).toMatchObject({ kind: "enemy", target_id: "aieule_racine", status: "pending" });
+    });
+
     it("checks each operation: known types, their properties and bounds", async () => {
         const { cookie } = await adminWithSite("admin_ops");
         const check = async (body: Record<string, unknown>) => (await site("POST", "/editor/check", cookie, { body })).body.data.problems as string[];

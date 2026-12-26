@@ -33,6 +33,7 @@ struct Monde {
         struct Salle {
             std::string id, type, region;  // type: the room's type, else its kind (« salle », « gardien »…)
             std::vector<std::string> boss;  // the creatures of its bosses (EnemyDefinition ids)
+            float force = 1.0f;  // 2.216: of its other creatures (« force », 1 to 4): HP and blows × it, attacks (f + 1) / 2 as often
         };
         std::vector<Salle> liste;
     };

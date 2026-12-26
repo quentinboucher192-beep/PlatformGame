@@ -2580,7 +2580,7 @@
     92,
     255
    ],
-   "help": "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle ; posée, on peut monter dessus.",
+   "help": "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle (Bas + Interagir : la pose devant elle) ; posée, on peut monter dessus.",
    "id": "carry_block",
    "layer": "gameplay",
    "name": "Caisse à porter",

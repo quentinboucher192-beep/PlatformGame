@@ -101,3 +101,24 @@ TEST_CASE("Object types: server/src/objectTypes.json is the game's definitions (
     CHECK(have.has_value() && *have == want);
     CHECK(want["types"].size() > 50);
 }
+
+TEST_CASE("Boss catalogue: server/src/bossCatalog.json holds the game's definitions of every boss (site Config)") {
+    // Written by server/scripts/enemies-catalog.mjs; the site opens a boss from this copy when no revision is online,
+    // so a stale copy would publish old values over the game's.
+    const fs::path root(COSMIC_SOURCE_DIR);
+    const auto have = FileUtil::loadJson(root / "server" / "src" / "bossCatalog.json");
+    CHECK(have.has_value());
+    if (!(have.has_value())) return;
+    std::map<std::string, Json> want;
+    for (const auto& e : fs::directory_iterator(root / "data" / "enemies")) {
+        if (e.path().extension() != ".json") continue;
+        const auto d = FileUtil::loadJson(e.path());
+        if (d && d->is_object() && d->contains("boss") && (*d)["boss"].is_object()) want[(*d)["id"].get<std::string>()] = *d;
+    }
+    std::map<std::string, Json> got;
+    for (const Json& b : (*have)["bosses"]) got[b["id"].get<std::string>()] = b;
+    if (got != want) std::cerr << "  server/src/bossCatalog.json n'est plus à jour : cd server && node scripts/enemies-catalog.mjs\n";
+    CHECK(got.size() == want.size());
+    CHECK(got == want);
+    CHECK(want.size() >= 70);
+}

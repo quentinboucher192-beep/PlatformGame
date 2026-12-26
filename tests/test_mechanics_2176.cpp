@@ -487,12 +487,17 @@ TEST_CASE("mechanics 2.216: the crate carried comes first, Down sets it down, an
     PlayerInput hold = jump;
     hold.pressed[static_cast<int>(Action::Jump)] = false;
 
-    // Without a crate the branch is out of reach: a full jump from the ground falls short.
+    // Without a crate the branch is out of reach: a double jump from the ground falls short (7 tiles; outremonde_garnir.py).
+    auto doubleJump = [&](const PlayerInput& after, int frames) {
+        run(w, 1, jump);
+        run(w, 24, hold);
+        run(w, 1, jump);
+        run(w, frames, after);
+        run(w, 60);
+    };
     w.player().teleportTo({640, 800});
     run(w, 30);
-    run(w, 1, jump);
-    run(w, 60, hold);
-    run(w, 60);
+    doubleJump(hold, 60);  // its top: 92 px up, the branch 112
     CHECK(w.player().box.bottom() > 790.0f);
 
     w.player().teleportTo({414, 800});
@@ -520,18 +525,16 @@ TEST_CASE("mechanics 2.216: the crate carried comes first, Down sets it down, an
     CHECK(b->box.x > w.player().box.right());
     CHECK(b->box.x - w.player().box.right() < 4.0f);  // right in front of her, not thrown
 
-    // On it, then up to the branch.
-    run(w, 1, jump);
-    run(w, 40, right);
-    run(w, 60);
-    CHECK(std::abs(w.player().box.bottom() - b->box.y) < 1.0f);  // standing on the crate
-    run(w, 1, jump);
+    // On it (a full jump, then over its middle), then a double jump up to the branch (80 px from its top).
     PlayerInput up = hold;
     up.held[static_cast<int>(Action::MoveRight)] = true;
     up.move.x = 1;
-    run(w, 20, hold);
-    run(w, 40, up);
+    run(w, 1, jump);
+    run(w, 24, hold);
+    for (int i = 0; i < 60 && w.player().box.right() < b->box.x + 2.0f; ++i) run(w, 1, up);  // her drift does the rest
     run(w, 60);
+    CHECK(std::abs(w.player().box.bottom() - b->box.y) < 1.0f);  // standing on the crate
+    doubleJump(up, 40);
     CHECK(std::abs(w.player().box.bottom() - 688.0f) < 1.0f);  // on the branch
 
     // An older replay keeps the old rule: Down + Interagir throws.

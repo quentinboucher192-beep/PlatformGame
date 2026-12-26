@@ -53,18 +53,23 @@ def fichier(ident, chemin):
 
 def liste(level, rooms):
     """2.212, le mode admin de la pause : chaque salle du fichier — [id, son type (sinon sa sorte), sa région, ses boss
-    (l'id de leur créature)], dans l'ordre du fichier, celles qui ont un point d'arrivée (rooms[].arrivee : pas les recoins)."""
+    (l'id de leur créature), 2.216 : la force de ses autres créatures (« force » d'outremonde.py, 1 sinon)], dans l'ordre du
+    fichier, celles qui ont un point d'arrivée (rooms[].arrivee : pas les recoins)."""
     boss = {r["id"]: [] for r in rooms}
+    force = {r["id"]: 1 for r in rooms}
     for o in level["objects"]:
         p = o.get("props") or {}
-        if o["type"] == "enemy" and p.get("boss"):
+        if o["type"] == "enemy":
             x, y, w, h = o["rect"]
             for r in rooms:
                 X, Y, W, H = r["rect"]
                 if X <= x + w / 2 < X + W and Y <= y + h / 2 < Y + H:
-                    boss[r["id"]].append(p.get("enemy", ""))
+                    if p.get("boss"):
+                        boss[r["id"]].append(p.get("enemy", ""))
+                    else:
+                        force[r["id"]] = max(force[r["id"]], p.get("force", 1))
                     break
-    return [[r["id"], r.get("type") or r["kind"], r["region"], boss[r["id"]]] for r in rooms if "arrivee" in r]  # un recoin : non
+    return [[r["id"], r.get("type") or r["kind"], r["region"], boss[r["id"]], force[r["id"]]] for r in rooms if "arrivee" in r]  # un recoin : non
 
 
 def monde():

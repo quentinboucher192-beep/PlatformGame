@@ -5,6 +5,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "game/online/OutremondeWorld.h"
+#include "game/outremonde/Objets.h"
 #include "game/outremonde/Outremonde.h"
 #include "packaging/Sha256.h"
 #include "tests/TestFramework.h"
@@ -36,7 +37,8 @@ TEST_CASE("Outremonde en ligne: a revision is kept only whole and checked, and p
 
     // The manifest as the server sends it ({monde: …}), and its refusals.
     const auto parsed = OutremondeWorldRevision::parse(Json{{"monde", r1.toJson()}});
-    REQUIRE(parsed.has_value());
+    CHECK(parsed.has_value());
+    if (!(parsed.has_value())) return;
     CHECK(parsed->revision == 3);
     CHECK(parsed->files.size() == 2);
     CHECK(!OutremondeWorldRevision::parse(Json{{"monde", nullptr}}));
@@ -66,14 +68,18 @@ TEST_CASE("Outremonde en ligne: a revision is kept only whole and checked, and p
     CHECK(!store.keep(notJson, {{"monde.json", "pas du json"}}, &why));
 
     // Whole and checked: kept, played by this game only.
-    REQUIRE(store.keep(r1, files, &why));
+    const bool kept1 = store.keep(r1, files, &why);
+    CHECK(kept1);
+    if (!kept1) return;
     CHECK(store.folderFor("2.216.0", 37) == dir / "r3");
     CHECK(store.folderFor("2.217.0", 37).empty());
     CHECK(!store.wants(r1, "2.216.0", 37));  // already there
     CHECK(store.wants(revisionOf(4, files), "2.216.0", 37));
 
     // A newer one replaces it, and the older folder goes.
-    REQUIRE(store.keep(revisionOf(4, files), files, &why));
+    const bool kept4 = store.keep(revisionOf(4, files), files, &why);
+    CHECK(kept4);
+    if (!kept4) return;
     CHECK(store.folderFor("2.216.0", 37) == dir / "r4");
     CHECK(!fs::exists(dir / "r3"));
 
@@ -93,4 +99,32 @@ TEST_CASE("Outremonde en ligne: the downloaded folder serves the files it holds,
     outremonde::setFolder({});
     CHECK(outremonde::fileOf("outremonde/monde.json") == Paths::dataDir() / "outremonde/monde.json");
     fs::remove_all(dir);
+}
+
+TEST_CASE("Outremonde en ligne: the site's shop prices go over the world's, only on what a shop sells and within bounds") {
+    using outremonde::Catalogue;
+    Catalogue c = Catalogue::fromJson(Json::parse(R"({"objets":[{"id":"fiole","prix":30},{"id":"tresor","prix":0},{"id":"bombe","prix":25}]})"));
+    c.appliquerPrix(Json::parse(R"({"fiole":45,"tresor":10,"bombe":0,"inconnu":5})"));
+    CHECK(c.objet("fiole")->prix == 45);
+    CHECK(c.objet("tresor")->prix == 0);  // never sold: no shop takes a price for it
+    CHECK(c.objet("bombe")->prix == 25);  // 0 is out of bounds
+    c.appliquerPrix(Json::parse(R"({"bombe":100000,"fiole":"60"})"));
+    CHECK(c.objet("bombe")->prix == 25);
+    CHECK(c.objet("fiole")->prix == 45);
+
+    // The game's catalogue takes them at once, and gives the world's back with none.
+    const outremonde::Objet* sold = nullptr;
+    for (const auto& o : Catalogue::jeu().objets())
+        if (o.prix > 0) {
+            sold = &o;
+            break;
+        }
+    CHECK(sold != nullptr);
+    if (!sold) return;
+    const std::string id = sold->id;
+    const int world = sold->prix;
+    Catalogue::setPrix(Json{{"prices", {{id, world + 7}}}});
+    CHECK(Catalogue::jeu().objet(id)->prix == world + 7);
+    Catalogue::setPrix(Json::object());
+    CHECK(Catalogue::jeu().objet(id)->prix == world);
 }

@@ -21,6 +21,7 @@
 import { requireAdminRole } from "./adminRoles";
 import { cleanMessages, effortOf, streamMessages, turnRequest } from "./aiDraw";
 import { MAX_LEVEL_FILE_BYTES, RECORDS, checkLevelFile, finite, isObject } from "./campaignRevisions";
+import bossCatalog from "./bossCatalog.json";
 import { sha256Hex } from "./crypto";
 import { MAX_DEFINITION_BYTES, NATIVES, checkDefinition } from "./enemyRevisions";
 import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
@@ -30,6 +31,8 @@ import type { SiteAuth } from "./site";
 import { LEVEL_ID_RE, SEMVER_RE, Validator, compareVersions } from "./validate";
 
 export const KINDS = ["level", "enemy"] as const;
+/** The game's definitions of its bosses and guardians (scripts/enemies-catalog.mjs), by id. */
+export const BOSSES: ReadonlyMap<string, { id: string; name: string }> = new Map((bossCatalog.bosses as { id: string; name: string }[]).map((b) => [b.id, b]));
 type Kind = (typeof KINDS)[number];
 
 interface PropInfo {
@@ -233,7 +236,7 @@ export async function catalog(ctx: Ctx, _auth: SiteAuth): Promise<Response> {
             has_file: l.has_file === 1,
         })),
         enemies: [
-            ...[...NATIVES].map(([id, name]) => ({ id, name, revision: rev.get(id) ?? 0, created: false })),
+            ...[...NATIVES].map(([id, name]) => ({ id, name, revision: rev.get(id) ?? 0, created: false, boss: BOSSES.has(id) })),
             ...created.results.map((c) => ({ id: c.enemy_id, name: c.name, revision: rev.get(c.enemy_id) ?? 0, created: true })),
         ],
         ai: { configured: !!ctx.env.ANTHROPIC_API_KEY },
@@ -271,6 +274,9 @@ export async function enemyFile(ctx: Ctx, _auth: SiteAuth): Promise<Response> {
     const obj = r ? await ctx.env.STORAGE.get(r.file_key) : null;
     if (!obj) {
         if (!NATIVES.has(id)) throw Errors.notFound("ENEMY_NOT_FOUND", "Entité inconnue.");
+        // 2.216: a boss or a guardian with no revision online opens on the game's own definition (Config of the site).
+        const native = BOSSES.get(id);
+        if (native && !r) return json(ctx, { id, revision: 0, text: JSON.stringify(native, null, 1) });
         throw new ApiError(404, "ENEMY_FILE_NOT_ON_SERVER", "Sa définition en ligne est celle du jeu : ouvre son fichier depuis le dossier du jeu (data/enemies).", {
             revision: 0,
         });
@@ -535,8 +541,10 @@ export async function contentStamp(db: D1Database): Promise<string> {
         .prepare(
             `SELECT (SELECT COALESCE(MAX(id), 0) FROM campaign_level_changes) AS c, (SELECT COUNT(*) FROM enemy_revisions) AS e,
                     (SELECT COUNT(*) FROM enemy_creations) AS k, (SELECT COUNT(*) FROM enemy_deletions) AS d,
-                    (SELECT COALESCE(MAX(updated_at), '') FROM campaign_medals) AS m`,
+                    (SELECT COALESCE(MAX(updated_at), '') FROM campaign_medals) AS m,
+                    (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_prices) AS p`,
         )
-        .first<{ c: number; e: number; k: number; d: number; m: string }>();
-    return r ? `${r.c}.${r.e}.${r.k}.${r.d}.${r.m}` : "";
+        .first<{ c: number; e: number; k: number; d: number; m: string; p: string }>();
+    // 2.216: the shop prices (outremondePrices.ts) too: a game takes them at once.
+    return r ? `${r.c}.${r.e}.${r.k}.${r.d}.${r.m}.${r.p}` : "";
 }
