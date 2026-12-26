@@ -49,6 +49,7 @@ Json Etat::toJson() const {
     if (boussole > 0) j["boussole"] = boussole;
     if (camp) j["camp"] = {{"x", campX}, {"y", campY}};
     if (!voyage.empty()) j["voyage"] = voyage;
+    if (admin >= 0) j["admin"] = admin;
     return j;
 }
 
@@ -126,6 +127,7 @@ Etat Etat::fromJson(const Json& j, int shards) {
         }
     }
     if (const Json v = jfield(j, "voyage"); v.is_string() && !v.get<std::string>().empty() && v.get<std::string>().size() <= 64) e.voyage = v.get<std::string>();
+    if (const Json a = jfield(j, "admin"); a.is_number_integer() && a.get<int64_t>() >= 0 && a.get<int64_t>() < 0xFFFF) e.admin = static_cast<int>(a.get<int64_t>());
     return e;
 }
 
@@ -307,6 +309,10 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     }
     if (!etat.voyage.empty()) {  // arrived (GameScene::outremondePrepare took the mark as checked by arrivee())
         etat.voyage.clear();
+        modifie_ = true;
+    }
+    if (etat.admin >= 0) {  // 2.212: arrived (or not an administrator: where the visit went anyway)
+        etat.admin = -1;
         modifie_ = true;
     }
     if (etat.annonce == 1) {
@@ -773,6 +779,7 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
         case Ordre::VifReparer:
         case Ordre::VifPorter: ordreVif(w, k); return;
         case Ordre::Voyager: ordreVoyage(w, k); return;  // before the base's handler: 22 is among its numbers
+        case Ordre::Admin: ordreAdmin(w, k); return;
         default:
             if (auto it = autres_.find(static_cast<uint8_t>(k.ordre)); it != autres_.end() && it->second) it->second(w, k);
             return;

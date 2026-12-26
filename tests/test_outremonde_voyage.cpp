@@ -5,6 +5,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <deque>
@@ -14,6 +15,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "engine/audio/AudioSystem.h"
@@ -27,8 +29,11 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/online/HttpTransport.h"
+#include "game/online/OnlineService.h"
 #include "game/outremonde/Base.h"
 #include "game/outremonde/Commande.h"
+#include "game/outremonde/Monde.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
 #include "saves/Settings.h"
@@ -373,6 +378,33 @@ LevelData mondeJoue() {
     return l;
 }
 
+/// A server that knows one administrator (2.212, le mode admin de la pause), and refuses the rest.
+class ServeurAdmin final : public IHttpTransport {
+public:
+    HttpResponse perform(const HttpRequest& rq) override {
+        const size_t api = rq.url.find("/api/");
+        const std::string path = api == std::string::npos ? rq.url : rq.url.substr(api);
+        if (path == "/api/v1/auth/login")
+            return reply(200, {{"ok", true},
+                               {"data",
+                                {{"player", {{"id", "00000000-0000-4000-8000-000000000001"}, {"username", "Nova"}, {"country_code", "FR"}, {"role", "admin"}}},
+                                 {"session", {{"access_token", "access-token-000000000000000000"}, {"access_expires_at", "2099-01-01T00:00:00.000Z"},
+                                              {"refresh_token", "refresh-token-00000000000000000"}, {"refresh_expires_at", "2099-02-01T00:00:00.000Z"}}}}},
+                               {"request_id", "t"}});
+        return reply(404, {{"ok", false}, {"error", {{"code", "NOT_FOUND"}, {"message", "NOT_FOUND"}}}, {"request_id", "t"}});
+    }
+    const char* name() const override { return "fake"; }
+
+private:
+    static HttpResponse reply(int status, const Json& body) {
+        HttpResponse r;
+        r.status = status;
+        r.body = body.dump();
+        r.headers["content-type"] = "application/json";
+        return r;
+    }
+};
+
 /// A headless game at `w` x `h` in `lang`, the texts drawn recorded.
 struct Jeu {
     struct Dessin {
@@ -468,6 +500,20 @@ struct Jeu {
         return ouverte();
     }
     bool ouverte() { return app.sceneCount() == 3; }
+    /// Logged in as an administrator (a fake server).
+    bool admin() {
+        g->online.shutdown();
+        const std::filesystem::path dir =
+            std::filesystem::temp_directory_path() / ("cosmic_om_admin_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+        g->online.init(OnlineSettings{}, "http://127.0.0.1:9", std::make_unique<ServeurAdmin>(), dir);
+        bool done = false;
+        g->online.login("Nova", "good password", true, [&](const ApiResult&) { done = true; });
+        for (int i = 0; i < 300 && !(done && g->online.isAdmin()); ++i) {
+            g->online.update(0.02f);
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        return g->online.isAdmin();
+    }
     std::vector<Dessin> entre(uint64_t de, uint64_t a) const {
         std::vector<Dessin> out;
         for (const Dessin& d : dessins)
@@ -1655,6 +1701,168 @@ TEST_CASE("grande carte 5 : rien de caché") {
             (void)hVisee;
             jeu.sortir();
         }
+    }
+    oublier();
+}
+
+namespace {
+
+/// The rank of a room in the world's admin list, -1 if absent.
+int rangAdmin(const outremonde::Monde& m, const std::string& id, const outremonde::Monde::Fichier** dans = nullptr) {
+    for (int r = 0;; ++r) {
+        const outremonde::Monde::Fichier* f = nullptr;
+        const outremonde::Monde::Fichier::Salle* s = m.salleDeRang(r, &f);
+        if (!s) return -1;
+        if (s->id == id) {
+            if (dans) *dans = f;
+            return r;
+        }
+    }
+}
+
+/// Where a room's admin arrival is, in its own file.
+std::optional<Vec2> arriveeDe(const LevelData& level, const std::string& id) {
+    for (const outremonde::Room& r : Layout::of(level).rooms)
+        if (r.id == id) return r.arrivee;
+    return std::nullopt;
+}
+
+}  // namespace
+
+TEST_CASE("mode admin 1 : chaque salle du monde, ses boss, un point d'arrivée où Nova tient debout") {
+    const outremonde::Monde m = outremonde::Monde::lire();
+    CHECK(m.fichiers.size() == 2);
+    std::set<std::string> boss;
+    size_t total = 0, recoins = 0;
+    int murs = 0;
+    for (const outremonde::Monde::Fichier& f : m.fichiers) {
+        total += f.liste.size();
+        const std::optional<LevelData> level = outremonde::loadLevel(nullptr, f.fichier.c_str());
+        CHECK(level.has_value());
+        if (!level) continue;
+        // Each room listed has its arrival, inside it, where Nova stands free of any solid.
+        Jeu jeu(960, 540);
+        PlayOptions opt;
+        opt.level = *level;
+        opt.outremonde = true;
+        if (&f != &m.fichiers.front()) opt.outremondeFichier = f.id;
+        jeu.app.pushScene(makeGameScene(*jeu.g, outremonde::kLevelId, std::move(opt)));
+        jeu.app.runFrames(10);
+        GameScene* game = jeu.visite();
+        CHECK(game && game->world());
+        if (!game || !game->world()) continue;
+        GameWorld& w = *game->world();
+        const Layout lay = Layout::of(*level);
+        for (const outremonde::Room& x : lay.rooms) recoins += x.id.starts_with("recoin_") && !x.arrivee;
+        for (const outremonde::Monde::Fichier::Salle& s : f.liste) {
+            for (const std::string& b : s.boss) boss.insert(b);
+            for (const std::string& b : s.boss) CHECK(jeu.g->content.enemy(b) != nullptr);
+            const outremonde::Room* r = nullptr;
+            for (const outremonde::Room& x : lay.rooms)
+                if (x.id == s.id) r = &x;
+            CHECK(r && r->arrivee);
+            if (!r || !r->arrivee) continue;
+            CHECK(r->rect.contains(*r->arrivee - Vec2{0.0f, 1.0f}));
+            w.player().teleportTo(*r->arrivee);
+            if (w.physics().overlapsSolid(w.player().box, w.player().moveOptions())) {
+                if (++murs <= 8) std::printf("  %s : l'arrivée (%.0f, %.0f) est dans un solide\n", s.id.c_str(), r->arrivee->x, r->arrivee->y);
+            }
+        }
+    }
+    CHECK(murs == 0);
+    CHECK(recoins > 0 && total + recoins == static_cast<size_t>(m.salles()));  // every room but the recoins (a nook, not a room)
+    CHECK(boss == std::set<std::string>({"aieule_racine", "ecorce", "deracine", "eperviere", "haute_voile"}));
+    CHECK(m.types.size() >= 20 && m.types.at("halte") == "La halte");
+    // Ranks run through the files one after the other.
+    const size_t n0 = m.fichiers[0].liste.size();
+    CHECK(m.salleDeRang(0) == &m.fichiers[0].liste[0]);
+    const outremonde::Monde::Fichier* f = nullptr;
+    CHECK(m.salleDeRang(static_cast<int>(n0), &f) == &m.fichiers[1].liste[0] && f == &m.fichiers[1]);
+    CHECK(m.salleDeRang(static_cast<int>(total)) == nullptr && m.salleDeRang(-1) == nullptr);
+    // The order and the mark it leaves in the save.
+    const Commande k = Commande::unpack(Commande::admin(600).pack());
+    CHECK(k.ordre == outremonde::Ordre::Admin && (static_cast<int>(k.b) << 8 | k.c) == 600);
+    Etat e;
+    CHECK(e.admin == -1 && !e.toJson().contains("admin"));
+    e.admin = 600;
+    CHECK(Etat::fromJson(e.toJson(), 0).admin == 600);
+    for (const char* hostile : {R"({"admin":-5})", R"({"admin":"r0_47"})", R"({"admin":1e9})"})
+        CHECK(Etat::fromJson(Json::parse(hostile), 0).admin == -1);
+}
+
+TEST_CASE("mode admin 2 : la pause l'offre aux seuls admins ; Nova part dans la salle choisie, d'un fichier à l'autre") {
+    const outremonde::Monde m = outremonde::Monde::lire();
+    const outremonde::Monde::Fichier* fe = nullptr;
+    const outremonde::Monde::Fichier* fd = nullptr;
+    const int ecorce = rangAdmin(m, "r2_14", &fe), deracine = rangAdmin(m, "r0_47", &fd);
+    CHECK(ecorce >= 0 && deracine >= 0 && fe == &m.fichiers[0] && fd == &m.fichiers[1]);
+    const std::optional<LevelData> seuil = outremonde::loadLevel();
+    const std::optional<LevelData> bas = outremonde::loadLevel(nullptr, m.fichiers[1].fichier.c_str());
+    CHECK(seuil && bas);
+    if (ecorce < 0 || deracine < 0 || !seuil || !bas) return;
+    const std::optional<Vec2> aEcorce = arriveeDe(*seuil, "r2_14"), aDeracine = arriveeDe(*bas, "r0_47");
+    CHECK(aEcorce && aDeracine);
+    if (!aEcorce || !aDeracine) return;
+    oublier();
+    {
+        Jeu jeu(960, 540);
+        jeu.app.pushScene(makeOutremonde(*jeu.g));
+        jeu.app.runFrames(20);
+        GameScene* game = jeu.visite();
+        CHECK(game && game->world() && game->outremondePartie());
+        if (!game || !game->world()) return;
+        // Not an administrator: no row, and an order (a replay, a save written by hand) sends her nowhere new.
+        CHECK(jeu.pause());
+        CHECK(!jeu.g->ui.navigable("pause/omadmin"));
+        jeu.app.popScene();
+        jeu.app.runFrames(3);
+        game->outremondeOrder(Commande::admin(ecorce).pack());
+        CHECK(game->outremondeLeaving());
+        jeu.app.runFrames(60);
+        game = jeu.visite();
+        CHECK(game && game->world() && game->outremondePartie());
+        if (!game || !game->world() || !game->outremondePartie()) return;
+        CHECK(!pres(*game->world(), *aEcorce));
+        CHECK(game->outremondePartie()->etat.admin == -1);
+
+        // An administrator: the row opens the list; back closes it.
+        CHECK(jeu.admin());
+        CHECK(jeu.pause());
+        CHECK(jeu.g->ui.navigable("pause/omadmin"));
+        jeu.g->ui.setFocus("pause/omadmin");
+        jeu.appuyer(SDL_SCANCODE_RETURN, SDLK_RETURN);
+        jeu.app.runFrames(6);
+        CHECK(jeu.ouverte());
+        CHECK(jeu.g->ui.navigable("omadmin/close"));
+        jeu.appuyer(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+        jeu.app.runFrames(4);
+        CHECK(jeu.app.sceneCount() == 2);
+        jeu.app.popScene();
+        jeu.app.runFrames(3);
+
+        // In this file: at the room's arrival.
+        game->outremondeOrder(Commande::admin(ecorce).pack());
+        jeu.app.runFrames(60);
+        game = jeu.visite();
+        CHECK(game && game->world() && game->outremondePartie());
+        if (!game || !game->world() || !game->outremondePartie()) return;
+        CHECK(pres(*game->world(), *aEcorce));
+        CHECK(game->outremondePartie()->etat.admin == -1);
+
+        // In the other file: that file opens, she is at the Déraciné's room.
+        game->outremondeOrder(Commande::admin(deracine).pack());
+        for (int i = 0; i < 200; ++i) {
+            jeu.app.runFrames(5);
+            game = jeu.visite();
+            if (game && game->world() && game->outremondeSaveData().fichier == "profondeurs") break;
+        }
+        jeu.app.runFrames(20);
+        game = jeu.visite();
+        CHECK(game && game->world() && game->outremondePartie());
+        if (!game || !game->world() || !game->outremondePartie()) return;
+        CHECK(game->outremondeSaveData().fichier == "profondeurs");
+        CHECK(pres(*game->world(), *aDeracine));
+        CHECK(game->outremondePartie()->etat.admin == -1);
     }
     oublier();
 }

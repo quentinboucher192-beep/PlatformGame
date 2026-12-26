@@ -59,6 +59,9 @@ Layout Layout::of(const LevelData& level) {
                 l.rooms.back().finTrigger = jstr(fin, "trigger");
                 l.rooms.back().fait = jfield(fin, "objets");
             }
+            if (const Json a = jfield(r, "arrivee"); a.is_array() && a.size() == 2 && a[0].is_number() && a[1].is_number())
+                if (const Vec2 p{a[0].get<float>(), a[1].get<float>()}; l.rooms.back().rect.contains(p - Vec2{0.0f, 1.0f}))
+                    l.rooms.back().arrivee = p;  // in its room, else none (a file changed by hand)
         }
     if (const Json rs = jfield(jfield(om, "ailleurs"), "salles"); rs.is_array())
         for (const Json& r : rs)

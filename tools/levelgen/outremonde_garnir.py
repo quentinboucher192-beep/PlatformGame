@@ -95,17 +95,23 @@ def couverture(objets, x0, y0, x1, y1):
     return sum(g.v[y * W + x] for y in range(1, H - 1) for x in range(1, W - 1)) / ((W - 2) * (H - 2)), g
 
 
-def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None):
+def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, volants=0):
     """salle : (x0, y0, x1, y1, X0, Y0, F) en tuiles (la cellule, son intérieur, son sol) ; objets : ce qu'elle tient ;
     poser : les fonctions qui posent (branche, orbite, roche, porte_pouvoir, roche_felee, bombe, brique, eclats, bloc_liane) ;
     reserve : les boîtes (tuiles) où rien ne va (portes, trous, places livrées, calmes) ; trous : les colonnes [a, b) du sol
-    qui ne portent pas ; typee : le type de la salle, s'il en a un. Rend ce qui a été posé, par sorte, et la mesure
-    avant et après."""
+    qui ne portent pas ; typee : le type de la salle, s'il en a un ; volants : combien de créatures volantes l'étape 5
+    peut ajouter (poser["volant"]). Rend ce qui a été posé, par sorte, et la mesure avant et après."""
     x0, y0, x1, y1, X0, Y0, F = salle
     W, H = x1 - x0, y1 - y0
     avant, vu = couverture(objets, x0, y0, x1, y1)
     marge = 3 if typee else 2
     pris = Grille(x0, y0, W, H)
+    sans = Grille(x0, y0, W, H)  # 2.212 : la même, les créatures par leur seule boîte (l'étape 4)
+
+    def prend(a, b, c, e):
+        pris.marque(a, b, c, e)
+        sans.marque(a, b, c, e)
+
     portent = [(F, X0, x1)]  # (rang où Nova se tient, colonnes [a, b)) : le sol d'abord
     for a, b in trous:
         portent = [p for q in portent for p in ((q[0], q[1], min(q[2], a)), (q[0], max(q[1], b), q[2])) if p[2] - p[1] >= 2]
@@ -116,14 +122,16 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None):
         a, b, c, e = boite(o)
         m = 1 if o["type"] == "enemy" and not typee else marge  # une créature bouge : une tuile autour suffit
         pris.marque(a - m, b - m, c + m, e + m)
+        n = 0 if o["type"] == "enemy" else m
+        sans.marque(a - n, b - n, c + n, e + n)
         if o["type"] in PORTENT and c - a >= 2 and b > Y0 + 2:
             portent.append((b, a, c))
     for a, b, c, e in reserve:
-        pris.marque(a, b, c, e)
-    pris.marque(x0, y0, X0 + 1, y1)          # le mur de gauche et la tuile devant
-    pris.marque(x1 - 1, y0, x1, y1)          # la tuile devant le mur de droite
-    pris.marque(x0, y0, x1, Y0 + 1)          # sous le plafond
-    fait = {"branches": 0, "orbites": 0, "niches": 0, "lianes": 0}
+        prend(a, b, c, e)
+    prend(x0, y0, X0 + 1, y1)          # le mur de gauche et la tuile devant
+    prend(x1 - 1, y0, x1, y1)          # la tuile devant le mur de droite
+    prend(x0, y0, x1, Y0 + 1)          # sous le plafond
+    fait = {"branches": 0, "orbites": 0, "niches": 0, "lianes": 0, "volants": 0}
     nouveaux = []
 
     def portee(y, a, b):
@@ -179,7 +187,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None):
             nouveaux.append(poser["brique"](x, ys - 5))                  # le plancher : 3 briques, à frapper par-dessous
         nouveaux.append(poser["eclats"](a + 1.5, ys - 6.5, 3))
         fait["niches"], fait["pouvoir"] = 1, pouvoir
-        pris.marque(a - 1, ys - 12, b + 1, ys)
+        prend(a - 1, ys - 12, b + 1, ys)
         vu.marque(a - PORTEE, ys - 10 - PORTEE, b + PORTEE, ys)
     elif best:
         _, a, b, ys, gauche = best
@@ -198,7 +206,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None):
             nouveaux.append(poser["porte_pouvoir"](porte, ys - 6, ys, pouvoir))
         nouveaux.append(poser["eclats"](min(porte, mur) + 1.5, ys - 1.5, 3))
         fait["niches"], fait["pouvoir"] = 1, pouvoir
-        pris.marque(a - 1, ys - 10, b + 1, ys + 2)
+        prend(a - 1, ys - 10, b + 1, ys + 2)
         vu.marque(a - PORTEE, ys - 7 - PORTEE, b + PORTEE, ys + 1 + PORTEE)
         if ys < F:
             portent.append((ys, a, a + 3) if gauche else (ys, b - 3, b))
@@ -223,7 +231,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None):
             nouveaux.append(poser["bloc_liane"](x, ys - 5, ys - 5 - y))
             nouveaux.append(poser["eclats"](x + 3, y - 1.5, 2))
             fait["lianes"] = 1
-            pris.marque(x - 2, y - 4, x + 8, ys)
+            prend(x - 2, y - 4, x + 8, ys)
             vu.marque(x - PORTEE, y - PORTEE, x + 6 + PORTEE, ys)
             portent.append((y, x + 1, x + 6))
 
@@ -258,15 +266,81 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None):
             if tourne:
                 nouveaux.append(poser["orbite"](x, y, w, rx * (1 if hasard.random() < 0.5 else -1), ry, hasard.random()))
                 fait["orbites"] += 1
-                pris.marque(x - rx - 1, y - ry - 3, x + w + rx + 1, y + ry + 2)
+                prend(x - rx - 1, y - ry - 3, x + w + rx + 1, y + ry + 2)
                 vu.marque(x - rx - PORTEE, y - ry - PORTEE, x + w + rx + PORTEE, y + ry + 1 + PORTEE)
                 portent.append((y, x - rx // 2, x + w + rx // 2))
             else:
                 nouveaux.append(poser["branche"](x, y, w))
                 fait["branches"] += 1
-                pris.marque(x - 1, y - 3, x + w + 1, y + 2)
+                prend(x - 1, y - 3, x + w + 1, y + 2)
                 vu.marque(x - PORTEE, y - PORTEE, x + w + PORTEE, y + 1 + PORTEE)
                 portent.append((y, x, x + w))
+
+    # 4. (2.212) Encore sous la cible : des branches au-dessus des créatures (leur boîte seule, sans marge). Là où elles
+    # tiennent le bas de la salle, l'étape 3 ne trouvait pas de premier barreau (rien à gagner si bas) et tout le haut
+    # restait vide : ici un barreau sans gain compte aussi, le plus haut d'abord, jusqu'à ce que le vide soit à portée.
+    # N'est tirée que dans une salle restée sous la cible : les autres ne changent pas d'un octet.
+    if vide and mesure() < CIBLE:
+        sec = 0
+        for _ in range(80):
+            if mesure() >= CIBLE or sec > 6:
+                break
+            vu.somme()
+            sans.somme()
+            best = None
+            for y in range(F - 4, Y0 + 3, -1):
+                for w in (5, 6, 8):
+                    for x in range(X0 + 2, x1 - w - 1):
+                        if sans.compte(x - 1, y - 3, x + w + 1, y + 1) or not portee(y, x, x + w):
+                            continue
+                        gain = (w + 2 * PORTEE) * (1 + 2 * PORTEE) - vu.compte(x - PORTEE, y - PORTEE, x + w + PORTEE, y + 1 + PORTEE)
+                        cle = gain + 2 * (F - y) - (w == 8) * 6 + hasard.random()
+                        if best is None or cle > best[0]:
+                            best = cle, x, y, w, gain
+            if not best:
+                break
+            _, x, y, w, gain = best
+            sec = sec + 1 if gain < 10 else 0
+            nouveaux.append(poser["branche"](x, y, w))
+            fait["branches"] += 1
+            prend(x - 1, y - 3, x + w + 1, y + 2)
+            vu.marque(x - PORTEE, y - PORTEE, x + w + PORTEE, y + 1 + PORTEE)
+            portent.append((y, x, x + w))
+
+    # 5. (2.212) Toujours sous la cible : ce que la salle ne peut pas porter (une corniche du Triple saut, une cheminée, un
+    # trou, ce qui est livré, tout près du sol) laisse un grand vide en l'air. Des créatures volantes y vont, là où il est le
+    # plus grand, à trois tuiles de toute autre créature (une vague endormie ne se réveille pas dans une autre), jamais
+    # dans ce qui est réservé ; « volants » en donne le nombre (0 : une salle d'un type, une halte, une
+    # balise, une dalle à fouler).
+    if vide and volants and mesure() < CIBLE:
+        betes = Grille(x0, y0, W, H)
+        for o in objets:
+            if o["type"] == "enemy":
+                a, b, c, e = boite(o)
+                betes.marque(a - 3, b - 3, c + 3, e + 3)
+        for _ in range(volants):
+            if mesure() >= CIBLE:
+                break
+            vu.somme()
+            sans.somme()
+            betes.somme()
+            best = None
+            for y in range(Y0 + 4, F - 5):
+                for x in range(X0 + 3, x1 - 4):
+                    if sans.compte(x - 2, y - 3, x + 3, y + 2) or betes.compte(x - 1, y - 2, x + 2, y + 1):
+                        continue
+                    gain = (3 + 2 * PORTEE) * (3 + 2 * PORTEE) - vu.compte(x - 1 - PORTEE, y - 2 - PORTEE, x + 2 + PORTEE, y + 1 + PORTEE)
+                    cle = gain + hasard.random()
+                    if gain >= 40 and (best is None or cle > best[0]):
+                        best = cle, x, y
+            if not best:
+                break
+            _, x, y = best
+            nouveaux.append(poser["volant"](x, y))
+            fait["volants"] += 1
+            prend(x - 2, y - 3, x + 3, y + 2)
+            betes.marque(x - 4, y - 5, x + 5, y + 4)
+            vu.marque(x - 1 - PORTEE, y - 2 - PORTEE, x + 2 + PORTEE, y + 1 + PORTEE)
 
     apres = couverture(objets + [o for o in nouveaux if o], x0, y0, x1, y1)[0]
     return fait, avant, apres

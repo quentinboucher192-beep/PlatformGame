@@ -1023,7 +1023,7 @@
    "game/powers/PowersNew.cpp": 1
   },
   "sounds/teleport_out.wav": {
-   "game/outremonde/Voyage.cpp": 1
+   "game/outremonde/Voyage.cpp": 2
   },
   "sounds/thorn_wall.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,

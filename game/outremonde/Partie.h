@@ -72,6 +72,8 @@ struct Etat {
     bool camp = false;                // a portable balise is set: the next arrival is there, once
     /// The balise the next arrival is at (key « voyage »): there between the order (Ordre::Voyager) and the arrival only.
     std::string voyage;
+    /// 2.212, le mode admin (key « admin »): the rank of the room the next arrival is at (Ordre::Admin), -1 none.
+    int admin = -1;
     float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
     Json toJson() const;
@@ -308,6 +310,7 @@ private:
     void apresPasVif(GameWorld& w);
     void ordreVif(GameWorld& w, Commande k);
     void ordreVoyage(GameWorld& w, Commande k);
+    void ordreAdmin(GameWorld& w, Commande k);
     int salleDe(const GameWorld& w) const;
     std::vector<Relais> reseau_;
     std::vector<Antre> antres_;

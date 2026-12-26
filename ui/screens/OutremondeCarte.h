@@ -19,6 +19,8 @@ class GameServices;
 class GameScene;
 
 std::unique_ptr<Scene> makeOutremondeCarte(GameServices& g, GameScene& game);
+/// 2.212, le mode admin de la pause (ui/screens/OutremondeAdmin.cpp): every room and boss of the world, a click away.
+std::unique_ptr<Scene> makeOutremondeAdmin(GameServices& g, GameScene& game);
 
 namespace outremonde::carte {
 

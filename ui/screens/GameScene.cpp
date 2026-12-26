@@ -1369,6 +1369,21 @@ void GameScene::restart() {
         // 2.191: back to the last checkpoint, with everything found (the level made again from the save).
         // 2.192: … or to the Seuil when the last life was lost, or a stone of return used (Partie::suite).
         omAgain_ = true;
+        // 2.212, le mode admin: a room of another file — that file, read in the background (outremondeCoudre), the
+        // mark kept in the save for its arrival.
+        if (omPartie_ && omPartie_->etat.admin >= 0 && !opt_.outremondeEssai) {
+            const outremonde::Monde monde = outremonde::Monde::lire();
+            const outremonde::Monde::Fichier* f = nullptr;
+            const std::string ici = opt_.outremondeFichier.empty() ? monde.fichiers.front().id : opt_.outremondeFichier;
+            if (monde.salleDeRang(omPartie_->etat.admin, &f) && f->id != ici) {
+                ended_ = true;
+                omSave_.fichier = f == &monde.fichiers.front() ? std::string() : f->id;
+                omSave_.objets = omPartie_->etat.toJson();
+                outremondeSave();
+                omCouture_ = GameWorld::Couture{f->id, {}};
+                return;
+            }
+        }
         // Grand monde, step 5: the Seuil (the last life lost, a stone of return, a travel to it) is in the first file.
         const bool seuil = omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Seuil ||
                                          (omPartie_->suite() == outremonde::Partie::Suite::Retour && omPartie_->etat.auSeuil));
@@ -3023,8 +3038,22 @@ void GameScene::outremondePrepare() {
     omPartie_->trouves = st.trouves;
     omPartie_->tablettes = st.tablettes;
     powerKeyExtra_ = st.trouves;  // a power found and not carried keeps its key (« Touches de ce niveau », the tab « Pouvoirs »)
+    // 2.212, le mode admin de la pause (Ordre::Admin): the room asked, for an administrator's account only — a mark
+    // written by hand, or a replay played by anyone else, lands where the visit would have gone anyway.
+    std::optional<Vec2> admin;
+    if (const int rang = omPartie_->etat.admin; rang >= 0 && g_.online.isAdmin()) {
+        const outremonde::Monde monde = outremonde::Monde::lire();
+        const outremonde::Monde::Fichier* f = nullptr;
+        const outremonde::Monde::Fichier::Salle* s = monde.salleDeRang(rang, &f);
+        const std::string ici = opt_.outremondeFichier.empty() ? monde.fichiers.front().id : opt_.outremondeFichier;
+        if (s && f->id == ici)
+            for (const outremonde::Room& r : omLayout_.rooms)
+                if (r.id == s->id && r.arrivee) admin = r.arrivee;
+    }
     if (omPartie_->etat.auSeuil) {
         opt_.spawn.reset();  // a stone of return, a travel to the Seuil: the Seuil, this once
+    } else if (admin) {
+        opt_.spawn = admin;
     } else if (const outremonde::Partie::Relais* r = omPartie_->arrivee()) {
         // A travel between balises (checked again: a mark written by hand goes nowhere): before the bed and the portable
         // balise. Her next fall brings her back here; outremondeStart lights it without healing.

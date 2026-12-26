@@ -274,13 +274,20 @@ void PauseScene::render(float /*alpha*/) {
         // L'Outremonde (docs/OUTREMONDE_VOYAGE.md): under the map, the row of the large map — its tools are won by
         // exploring, the line says what the first one still asks for. Not in the trial, which keeps nothing.
         const bool carte = game_.inOutremonde() && !game_.outremondeEssai() && game_.outremondePartie();
-        if (carte) menu_.reserveRows(1, menu_.layout().blockGap);  // the gap take() leaves under the map
+        const bool admin = carte && g_.online.isAdmin();  // 2.212, le mode admin: an administrator's account only
+        if (carte) menu_.reserveRows(admin ? 2 : 1, menu_.layout().blockGap);  // the gap take() leaves under the map
         drawMapTab();
         if (carte && menu_.row({"grandecarte", "Grande carte", game_.outremondeCarteLigne(), "campaign", kCyan})) {
             resumeFocus_ = "pause/grandecarte";
             omCarte_ = true;
             omPartait_ = game_.outremondeLeaving();
             g_.app.pushScene(makeOutremondeCarte(g_, game_));
+        }
+        if (admin && menu_.row({"omadmin", "Mode admin", "Aller tout de suite dans une salle, devant un boss", "campaign", kCyan})) {
+            resumeFocus_ = "pause/omadmin";
+            omCarte_ = true;
+            omPartait_ = game_.outremondeLeaving();
+            g_.app.pushScene(makeOutremondeAdmin(g_, game_));
         }
     }
     else if (tab == "Réglages") drawSettingsTab();

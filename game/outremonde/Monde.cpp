@@ -20,6 +20,12 @@ bool plainId(const std::string& s) {
            std::all_of(s.begin(), s.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
 }
 
+/// A room's name (« r-4_34 », « antre »): plainId's letters and the minus sign.
+bool plainRoom(const std::string& s) {
+    return !s.empty() && s.size() <= 32 &&
+           std::all_of(s.begin(), s.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'; });
+}
+
 /// A level file of the Outremonde's own folder, and nothing that climbs out of it.
 bool plainFile(const std::string& s) {
     const std::string dir = "outremonde/", ext = ".json";
@@ -87,6 +93,15 @@ std::optional<Monde> Monde::fromJson(const Json& j, std::string* error) {
         e.salles = count(f, "salles", 100000);
         e.balises = count(f, "balises", 100000);
         if (e.salles <= 0 || e.balises < 0) return no("comptes refusés : " + e.id);
+        if (const Json liste = jfield(f, "liste"); liste.is_array())  // 2.212, the admin mode: lenient, entry by entry
+            for (const Json& s : liste) {
+                if (!s.is_array() || s.size() != 4 || !s[0].is_string() || !s[1].is_string() || !s[2].is_string() || !s[3].is_array()) continue;
+                Fichier::Salle salle{s[0].get<std::string>(), s[1].get<std::string>(), s[2].get<std::string>(), {}};
+                if (!plainRoom(salle.id) || !plainId(salle.type) || !plainId(salle.region) || e.liste.size() >= 8192) continue;
+                for (const Json& b : s[3])
+                    if (b.is_string() && plainId(b.get<std::string>()) && salle.boss.size() < 8) salle.boss.push_back(b.get<std::string>());
+                e.liste.push_back(std::move(salle));
+            }
         for (const Fichier& other : m.fichiers) {
             // Step 5: two files cut from one region share the rock between them (its band of two tiles), nothing more.
             const float iw = std::min(other.rect.right(), e.rect.right()) - std::max(other.rect.x, e.rect.x);
@@ -112,7 +127,23 @@ std::optional<Monde> Monde::fromJson(const Json& j, std::string* error) {
     for (const Fichier& f : m.fichiers)  // step 5: a region may go on in the next files (its entry names the first)
         for (const std::string& id : f.regions)
             if (!seen.contains(id)) return no("région sans fiche : " + id);
+    if (const Json types = jfield(j, "types"); types.is_array())
+        for (const Json& t : types)
+            if (const std::string id = jstr(t, "id"), nom = jstr(t, "name"); plainId(id) && !nom.empty() && nom.size() <= 120 && m.types.size() < 256)
+                m.types[id] = nom;
     return m;
+}
+
+const Monde::Fichier::Salle* Monde::salleDeRang(int rang, const Fichier** fichier) const {
+    if (rang < 0) return nullptr;
+    for (const Fichier& f : fichiers) {
+        if (static_cast<size_t>(rang) < f.liste.size()) {
+            if (fichier) *fichier = &f;
+            return &f.liste[static_cast<size_t>(rang)];
+        }
+        rang -= static_cast<int>(f.liste.size());
+    }
+    return nullptr;
 }
 
 Monde Monde::lire() { return lire(Paths::dataDir() / kMondeFile); }

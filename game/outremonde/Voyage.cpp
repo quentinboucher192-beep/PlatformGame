@@ -219,4 +219,14 @@ void Partie::ordreVoyage(GameWorld& w, Commande k) {
     modifie_ = true;
 }
 
+void Partie::ordreAdmin(GameWorld& w, Commande k) {
+    // 2.212, le mode admin de la pause: the visit made again at a room of the world (any file). The world does not know
+    // who plays, so it only keeps the mark; the scene places her there for an administrator's account only.
+    if (!w.player().alive() || suite_ != Suite::Aucune || sansSauvegarde_) return;
+    etat.admin = static_cast<int>(k.b) << 8 | static_cast<int>(k.c);
+    w.playSound("sounds/teleport_out.wav", w.player().center(), 0.8f);
+    suite_ = Suite::Retour;
+    modifie_ = true;
+}
+
 }  // namespace cosmic::outremonde

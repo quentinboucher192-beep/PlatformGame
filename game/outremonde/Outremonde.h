@@ -47,6 +47,7 @@ struct Room {
     Rect rect;         // world pixels, its walls included
     std::string finSource, finTrigger;  // the event that says the room is done (metadata « reussie »; "": it has no end)
     Json fait;                          // what a room done changes: object id -> null (gone) or the props it takes
+    std::optional<Vec2> arrivee;        // 2.212, le mode admin: where she stands when sent here (metadata « arrivee »)
 };
 
 /// The rooms and regions a level lists (metadata.outremonde); empty for any other level.

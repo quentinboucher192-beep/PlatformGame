@@ -6,6 +6,7 @@
 // so that nothing has to open them all: the game, the map, the travel between balises and the site's wiki see ONE world.
 // A point of the world = a point of the file + its `origine` (outremonde::origineOf).
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,13 @@ struct Monde {
         std::vector<std::string> regions;
         int salles = 0;
         int balises = 0;
+        /// 2.212, le mode admin de la pause (docs/OUTREMONDE_VOYAGE.md « Mode admin »): its rooms, in the file's order
+        /// (« liste »). Optional: an entry that is not what it should be is left out, never the index.
+        struct Salle {
+            std::string id, type, region;  // type: the room's type, else its kind (« salle », « gardien »…)
+            std::vector<std::string> boss;  // the creatures of its bosses (EnemyDefinition ids)
+        };
+        std::vector<Salle> liste;
     };
     /// A region, and the file it is in (an index into `fichiers`).
     struct Lieu {
@@ -35,6 +43,10 @@ struct Monde {
     };
     std::vector<Fichier> fichiers;  // never empty; the first is where a game starts
     std::vector<Lieu> regions;      // in the order they open
+    /// 2.212: the name of each room type present, as the catalogue writes it (« types »).
+    std::map<std::string, std::string> types;
+    /// The room of this rank of the admin list (the files' lists one after the other), null outside; `fichier` its file.
+    const Fichier::Salle* salleDeRang(int rang, const Fichier** fichier = nullptr) const;
 
     /// The world of before the index, and of a game whose index cannot be read: the one delivered file, at the corner.
     static Monde seul();

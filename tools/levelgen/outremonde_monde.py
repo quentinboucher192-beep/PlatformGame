@@ -47,7 +47,24 @@ def fichier(ident, chemin):
         "regions": regions,
         "salles": len(rooms),
         "balises": sum(1 for o in level["objects"] if o["type"] == "checkpoint"),
+        "liste": liste(level, rooms),
     }, om["regions"]
+
+
+def liste(level, rooms):
+    """2.212, le mode admin de la pause : chaque salle du fichier — [id, son type (sinon sa sorte), sa région, ses boss
+    (l'id de leur créature)], dans l'ordre du fichier, celles qui ont un point d'arrivée (rooms[].arrivee : pas les recoins)."""
+    boss = {r["id"]: [] for r in rooms}
+    for o in level["objects"]:
+        p = o.get("props") or {}
+        if o["type"] == "enemy" and p.get("boss"):
+            x, y, w, h = o["rect"]
+            for r in rooms:
+                X, Y, W, H = r["rect"]
+                if X <= x + w / 2 < X + W and Y <= y + h / 2 < Y + H:
+                    boss[r["id"]].append(p.get("enemy", ""))
+                    break
+    return [[r["id"], r.get("type") or r["kind"], r["region"], boss[r["id"]]] for r in rooms if "arrivee" in r]  # un recoin : non
 
 
 def monde():
@@ -67,7 +84,12 @@ def monde():
                 continue  # étape 5 : une région continue dans le fichier suivant ; sa fiche nomme le premier
             regions.append({"id": r["id"], "name": r["name"], "color": r["color"], "fichier": ident})
         fichiers.append(f)
-    return {"format": "cosmic-outremonde-monde", "version": 1, "fichiers": fichiers, "regions": regions}
+    # 2.212, le mode admin : le nom de chaque type de salle présent, tel que le catalogue l'écrit
+    with open(os.path.join(ROOT, "docs", "media", "outremonde_salles.json"), encoding="utf-8") as f:
+        noms = {t["id"]: t["nom"] for t in json.load(f)["types"]}
+    presents = sorted({e[1] for f in fichiers for e in f["liste"]} & set(noms))
+    return {"format": "cosmic-outremonde-monde", "version": 1, "fichiers": fichiers, "regions": regions,
+            "types": [{"id": t, "name": noms[t]} for t in presents]}  # « name »: tools/i18n/extract.py en fait un texte
 
 
 def main():

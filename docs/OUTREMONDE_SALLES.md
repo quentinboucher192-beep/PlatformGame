@@ -1550,6 +1550,13 @@ déjà livrés restent les mêmes.
 - **Ce qu'elle pose, dans cet ordre** : une niche à pouvoir (porte de l'Onde ou du Dash, roche fêlée et sa bombe, ou
   une poche de trois briques sous un toit), une liane qui pousse d'un bloc frappé (11 tuiles), puis des branches
   (5, 6 ou 8 tuiles, à portée de saut de ce qui les porte) jusqu'à la cible, dont une ou deux en orbite.
+- **Encore sous la cible (2.212)** : des branches au-dessus des créatures (leur boîte seule compte, sans marge),
+  la plus haute d'abord, même sans gain tant que le vide reste à portée ; puis, dans une salle ordinaire (ni typée,
+  ni halte, ni à balise, ni à dalle), des créatures volantes (Samarelle, Phyllie) là où le vide en l'air est le
+  plus grand, à trois tuiles de toute autre créature, jusqu'à deux de plus que ce que la salle veut à la découverte.
+  Une salle déjà au-dessus de la cible ne change pas d'un octet. Ce qui reste sous 80 % : les salles où une
+  corniche du Triple saut (32 colonnes sans appui), une cheminée ou ce qui est livré au sol gardent le vide, et les
+  salles dont l'épreuve est le vide.
 - **Ce qu'elle ne pose pas** : bouclier et téléportation attendront que leurs tablettes soient dans le monde ; les
   salles où le sol est l'épreuve (la montée, sol interdit, danger aux trousses…) ne reçoivent que la niche et la
   liane, jamais de branches.

@@ -352,6 +352,30 @@ LOT 3, LA ROUTE
 
 PEUT ATTENDRE : touche directe (M / Vue) ; vue « monde » et zoom ; Conduits en lignes express ; liaisons à sens unique ; noms de salles ; texte libre d'épingle ; réglage de la flèche ; badge « nouveau » ; refus pendant un film (aucun ne se joue dans le monde livré) ; le meuble « Téléporteur » (data/outremonde/objets.json:66), sans usage branché, dont le voyage prend le rôle : à redéfinir avant de le livrer.
 
+## MODE ADMIN (2.212)
+
+Pour tester le monde sans le parcourir : la pause (onglet « Carte ») offre la ligne « Mode admin » aux seuls comptes
+administrateurs (`OnlineService::isAdmin`, le rôle du profil que le serveur a rendu). Elle ouvre
+`ui/screens/OutremondeAdmin.cpp` : chaque salle du monde, des deux fichiers, rangée dans des dossiers qui se plient
+et se déplient (`ui/widgets/FolderList.h`, tous fermés à l'ouverture) — « Boss » d'abord (Aïeule-Racine, L'Écorcé,
+L'Épervière, Le Déraciné, Haute-Voile, chacun avec sa salle), puis Le Seuil, les antres, les sanctuaires, les salles
+cachées, chaque type du catalogue sous son nom, et les salles ordinaires. Clavier, manette et souris ; Échap ou B ferme.
+
+* **Les données** : le générateur écrit dans chaque salle de son fichier un point d'arrivée (`rooms[].arrivee`, les
+  pieds de Nova, deux tuiles et demie dans sa première porte de côté, sinon à côté d'un trou ; pas les recoins), et
+  l'index du monde (`data/outremonde/monde.json`) la liste des salles de chaque fichier (`liste` : id, type sinon
+  sorte, région, boss) et le nom de chaque type (`types`, traduit). Les deux sont facultatifs : une entrée abîmée est
+  laissée de côté, jamais l'index.
+* **L'ordre** : choisir une salle donne `Ordre::Admin` (`Commande::admin(rang)`, le rang dans la liste des fichiers mis
+  bout à bout) par les entrées, comme le voyage. Le monde garde la marque (`Etat::admin`, clé « admin ») et relance la
+  visite ; la scène place Nova au point d'arrivée **seulement si le compte est toujours administrateur** (une marque
+  écrite à la main, un replay joué par un autre : la visite reprend où elle serait allée). Une salle de l'autre
+  fichier : ce fichier s'ouvre (la couture), la marque gardée dans la sauvegarde pour l'arrivée.
+* **Ce qui ne change pas** : rien d'autre de la partie (cœurs, sac, formes). Pas dans l'essai d'une salle.
+* Tests : « mode admin 1 » (chaque salle listée a son arrivée, dans la salle, hors de tout solide ; les cinq boss ;
+  les rangs ; la marque) et « mode admin 2 » (la ligne absente sans compte admin, l'ordre sans effet ; avec, la salle
+  de L'Écorcé puis celle du Déraciné, dans l'autre fichier).
+
 ## RISQUES
 
 ### SUITE DONNÉE À LA RELECTURE (chaque point vérifié dans le code)

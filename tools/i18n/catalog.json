@@ -5153,6 +5153,12 @@
    ]
   },
   {
+   "fr": "Aller tout de suite dans une salle, devant un boss",
+   "where": [
+    "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
    "fr": "Aller à l'objet…",
    "where": [
     "server/site/editor.js"
@@ -6192,6 +6198,12 @@
    "where": [
     "ui/online/ContribTable.cpp",
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Antres des gardiens",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {
@@ -9506,6 +9518,12 @@
    ]
   },
   {
+   "fr": "Au pas de la mesure",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Au pied du titan, les générateurs plient la gravité.",
    "where": [
     "data/raids/entree_graviton.json"
@@ -12344,6 +12362,12 @@
    ]
   },
   {
+   "fr": "Autres salles",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
    "fr": "Autres segments",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -14731,6 +14755,7 @@
     "ui/online/RaidHud.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
     "ui/screens/NotificationsScene.cpp",
+    "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/StatisticsScene.cpp",
     "ui/widgets/FolderList.cpp"
    ]
@@ -22483,6 +22508,12 @@
    "fr": "Choisis une case pour parler à Claude de son dessin.",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Choisis une salle ou un boss : Nova y est envoyée aussitôt (tu gardes ce que tu portes).",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {
@@ -44481,6 +44512,7 @@
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
     "ui/screens/OnlineThreadScene.cpp",
+    "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/OutremondeArmure.cpp",
     "ui/screens/OutremondeBase.cpp",
     "ui/screens/OutremondeCarte.cpp",
@@ -52562,6 +52594,7 @@
     "game/online/Spectate.cpp",
     "game/outremonde/Base.cpp",
     "game/outremonde/Formes.cpp",
+    "game/outremonde/Monde.cpp",
     "game/outremonde/Objets.cpp",
     "game/outremonde/Outremonde.cpp",
     "game/planets/PlanetData.cpp",
@@ -57255,6 +57288,12 @@
    ]
   },
   {
+   "fr": "L'arène qui se transforme",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "L'arène tremble : des fissures s'ouvrent sous vous puis éclatent, des rochers tombent du plafond sur des marques.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -58846,6 +58885,12 @@
    ]
   },
   {
+   "fr": "L'épreuve du pouvoir",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "L'équipe a continué sans vous : cette partie ne peut plus être rejointe.",
    "where": [
     "game/coop/NetCoopLink.cpp"
@@ -59321,6 +59366,12 @@
    ]
   },
   {
+   "fr": "La caisse porteuse",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "La caisse à porter pèse sur les plaques de pression et les balances, et revient à sa place si elle tombe dans le vide.",
    "where": [
     "data/news/changelog.json"
@@ -59632,6 +59683,12 @@
    "fr": "La connexion automatique conserve un jeton de session protégé par votre compte Windows (ou lisible seulement par votre utilisateur sous Linux). Le mot de passe n'est jamais enregistré.",
    "where": [
     "ui/screens/OnlineAccountScene.cpp"
+   ]
+  },
+  {
+   "fr": "La constellation",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -60427,6 +60484,12 @@
    "fr": "La Gueule du Dragon : Pyrrhax seul, une seule vie, aucun checkpoint. Choisissez vos quatre pouvoirs.",
    "where": [
     "data/levels/confins_01.json"
+   ]
+  },
+  {
+   "fr": "La halte",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -61341,6 +61404,12 @@
    ]
   },
   {
+   "fr": "La porte qui se referme",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "La porte s'ouvre.",
    "where": [
     "data/outremonde/antichambre.json"
@@ -61746,6 +61815,12 @@
    ]
   },
   {
+   "fr": "La salle-piège",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "La sauvegarde a échoué : {0}",
    "where": [
     "server/src/backups.ts"
@@ -62139,6 +62214,12 @@
    "fr": "La tête couronnée fait pleuvoir les étoiles noires !",
    "where": [
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "La tête de la meute",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -63131,6 +63212,12 @@
    ]
   },
   {
+   "fr": "Le butin piégé",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Le cadeau n'a pas pu être ouvert.",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -63280,6 +63367,12 @@
    "fr": "Le champignon-mère qui relie toutes les racines de Sylvanox. Elle s'enfonce sous terre et ressurgit là où on ne l'attend pas.",
    "where": [
     "data/enemies/mycelia.json"
+   ]
+  },
+  {
+   "fr": "Le champion",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -63433,6 +63526,12 @@
    "fr": "Le classement du défi vient de Cosmic Online, indisponible ici. Le défi se joue quand même : vos résultats restent sur ce PC.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le code des cristaux",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -64149,6 +64248,12 @@
    ]
   },
   {
+   "fr": "Le danger aux trousses",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "le Dash",
    "where": [
     "game/levels/CampaignPipeline.cpp"
@@ -64709,6 +64814,12 @@
    ]
   },
   {
+   "fr": "Le fuyard",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Le fémur fendu : la lave affleure dans ses fissures et l'onde sismique de Titanus y frappe. Un réacteur tourne au fond.",
    "where": [
     "data/raids/asterion/jambe_droite/zone_3.json"
@@ -65052,6 +65163,18 @@
    "fr": "Le gouffre est trop large : enchaînez les ancrages au grappin (Interagir), ou planez.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Le grand puits",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
+   "fr": "Le grand repère",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -65970,6 +66093,12 @@
    ]
   },
   {
+   "fr": "Le mur qui ment",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Le muscle suspendu : des îlots mouvants au-dessus du vide. Un éclat de roche le garde ; un sanctuaire se cache en hauteur.",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_3.json"
@@ -66297,6 +66426,12 @@
    "fr": "Le passage Nerfs optiques – Tempe est ouvert",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "Le passage retour",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -67582,6 +67717,7 @@
     "data/outremonde/monde.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/OutremondeCarte.cpp"
    ]
   },
@@ -67691,6 +67827,12 @@
    "fr": "Le sol de l'arène gèle un moment : vous glissez bien plus longtemps.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Le sol interdit",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -68144,6 +68286,12 @@
    ]
   },
   {
+   "fr": "Le trésor sous verre",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Le tuyau par où Nova ressort ; vide : une sortie seulement",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -68312,6 +68460,12 @@
    "fr": "Le voile psychique",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Le voyage suspendu",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -70667,6 +70821,12 @@
    ]
   },
   {
+   "fr": "Les portes en bascule",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Les portes sont là-haut, hors de vue. Tire un levier, monte voir ce qui a bougé, et retiens ce que chacun ouvre et ferme.",
    "where": [
     "data/outremonde/outremonde.json"
@@ -71404,6 +71564,12 @@
    "fr": "Les trois couleurs d'une combinaison",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Les trois grilles",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -75926,6 +76092,18 @@
     "ui/screens/RoomSpectateScene.cpp",
     "ui/screens/SobMontageScene.cpp",
     "ui/screens/SpectateScene.cpp"
+   ]
+  },
+  {
+   "fr": "MODE ADMIN",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
+   "fr": "Mode admin",
+   "where": [
+    "ui/screens/PauseScene.cpp"
    ]
   },
   {
@@ -84016,6 +84194,12 @@
    ]
   },
   {
+   "fr": "Outremonde : les salles des Racines encore à moitié vides se remplissent — des branches jusque dans leurs hauteurs, au-dessus des créatures, et des créatures volantes là où le vide reste le plus grand (718 salles sur 828 utilisées à plus de 80 %, contre 674).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : les salles des Racines sont garnies — 631 salles passent d'un peu plus de la moitié de leur place utilisée à quatre cinquièmes en moyenne : des branches à des hauteurs nouvelles, 237 plateformes qui tournent en cercle, 521 recoins à éclats, 127 blocs qui font pousser une liane.",
    "where": [
     "data/news/changelog.json"
@@ -84149,6 +84333,12 @@
   },
   {
    "fr": "Outremonde : un mini film, « L'OUTREMONDE » — joué à la fin de l'Antichambre, puis gardé dans Collection > Films.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : un mode admin dans la pause (onglet Carte, comptes administrateurs seulement) — chaque salle du monde rangée par type, les boss à part, dans une liste qui se plie et se déplie ; choisir une salle y envoie Nova aussitôt, d'un fichier du monde à l'autre.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -102381,6 +102571,7 @@
     "ui/screens/LoadingScreen.cpp",
     "ui/screens/MountGuideScene.cpp",
     "ui/screens/OnlineAccountScene.cpp",
+    "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/PowerGuideScene.cpp",
     "ui/screens/RaidContribScene.cpp",
     "ui/screens/RaidEventScene.cpp",
@@ -107017,13 +107208,20 @@
    "fr": "Salles cachées",
    "where": [
     "data/outremonde/objets.json",
-    "server/site/outremonde.js"
+    "server/site/outremonde.js",
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {
    "fr": "salles cachées",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Salles ordinaires",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {
@@ -107234,6 +107432,12 @@
    "fr": "Sanctuaire des poids",
    "where": [
     "data/raids/asterion/jambe_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "Sanctuaires",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {

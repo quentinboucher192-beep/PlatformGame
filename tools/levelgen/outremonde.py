@@ -773,6 +773,17 @@ def dessous(R, side, sol):
     return min([s for c, s in R.doors if c == side and s > sol] + [R.F])
 
 
+def arrivee(R):
+    """2.212, le mode admin de la pause (docs/OUTREMONDE_VOYAGE.md « Mode admin ») : où Nova pose les pieds quand on l'y
+    téléporte (px du fichier) — sur le seuil d'une porte de côté, deux tuiles dedans ; sans porte, à côté d'un trou."""
+    for side, sol in sorted(R.doors):
+        return [round(((R.X0 + 2.5) if side == "w" else (R.x1 - 4.5)) * T), sol * T]
+    for hx, way in sorted(R.holes):
+        x = hx - 2.5 if way == "s" and hx - 3 >= R.X0 else hx + HOLE_W + 2.5 if way == "s" else hx + HOLE_W / 2
+        return [round(x * T), R.F * T]
+    return [round((R.X0 + R.x1 - 2) / 2 * T), R.F * T]
+
+
 def porte(R, side, sol):
     """What the passage of a door keeps free: before it, and its stair down the wall when it is above the floor."""
     low = dessous(R, side, sol)
@@ -1537,7 +1548,7 @@ def batir(rid):
     if rid not in hidden and not R.fiche:
         decorate(R)
     meta_rooms.append({"id": rid, "rect": rect, "region": region(rid), "kind": kind, **(R.fiche or {}),
-                       **({"reussie": R.reussie} if R.reussie else {})})
+                       **({"reussie": R.reussie} if R.reussie else {}), "arrivee": arrivee(R)})
 
 
 blanc = 0, 0
@@ -1871,10 +1882,15 @@ def garnir_salle(R, mine):
         "bloc_liane": lambda x, y, n: dernier(L.hit_block(x, y, "vine", n)),
         "bombe": lambda x, y: dernier(L.bomb(x, y)),
         "brique": lambda x, y: dernier(L.hit_block(x, y, "brick")),
+        "volant": lambda x, y: dernier(L.enemy(rng.choice(FLYING), x, y, patrol_tiles=3)),
     }
     typee = (R.fiche or {}).get("type")
+    # 2.212 : jusqu'à deux volantes de plus que ce que la salle veut à la découverte (peupler), seulement là où peupler en pose
+    calme = typee or R.balise is not None or any(o["type"] == "pressure_plate" for o in mine)
+    eveillees = sum(o["type"] == "enemy" and not o["props"].get("dormant") for o in mine)
+    volants = 0 if calme else max(0, {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10) + 2 - eveillees)
     fait, avant, apres = outremonde_garnir.garnir((R.x0, R.y0, R.x1, R.y1, R.X0, R.Y0, R.F), mine, poser, rng, reserve=reserve,
-                                                  trous=trous, typee=typee)
+                                                  trous=trous, typee=typee, volants=volants)
     GARNIES[R.id] = (round(avant, 3), round(apres, 3), fait)
 
 
@@ -1905,7 +1921,7 @@ garnis = {o["id"] for o in d["objects"][_avant_garnir:] if o["type"] == "shard"}
 g = list(GARNIES.values())
 print("garnir : %d salles, %.0f %% → %.0f %% en moyenne ; %d au-dessus de 80 %% (%d avant) ; %s" % (
     len(g), 100 * sum(a for a, _, _ in g) / len(g), 100 * sum(b for _, b, _ in g) / len(g), sum(b >= 0.8 for _, b, _ in g),
-    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes"))))
+    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes", "volants"))))
 
 
 # 2.210 (simulation 36) : plus loin du Seuil, les mêmes créatures plus fortes (le jeu : EnemySpawnEntity, « force ») : leurs
