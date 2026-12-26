@@ -511,7 +511,7 @@ Section **Éditeur** (`#/editor`, `server/site/editor.js`, `server/src/siteEdito
 
 ### Config › Boss et gardiens, Prix des boutiques (2.216)
 
-Admin › Config a trois onglets : **Reliques** (2.178), **Boss et gardiens** et **Prix des boutiques**. Le second ouvre un boss ou un gardien
+Admin › Config a trois onglets : **Reliques** (2.178), **Boss et gardiens** et **Prix des boutiques** (un quatrième depuis la 2.217, plus bas). Le second ouvre un boss ou un gardien
 (les entités qui ont un bloc `boss`) sur sa révision en ligne, sinon sur la définition du jeu
 (`server/src/bossCatalog.json`, écrit par `node scripts/enemies-catalog.mjs` ; le test C++ « Boss catalogue » échoue
 s'il n'est plus à jour). On y règle ses points de vie, ses dégâts au contact, les dégâts, la recharge et l'annonce de
@@ -527,6 +527,19 @@ dans `outremonde_prices` (migration 0391, `src/outremondePrices.ts`), au Journal
 le « content stamp » : chaque jeu en ligne les relit aussitôt (`GET /outremonde/prices`, public), les applique par-dessus
 ceux du monde (`Catalogue::setPrix` : seulement un objet qu'une boutique vend, de 1 à 99 999 éclats) et les garde pour
 jouer hors ligne (`<utilisateur>/online/outremonde_prices.json`). Ils restent valables d'une version du monde à l'autre.
+
+### Config › Commentaires des salles (2.217)
+
+Le quatrième onglet liste, du plus récent au plus ancien, les commentaires qu'un administrateur envoie du mode admin
+du jeu (« Commenter cette salle », `POST /outremonde/comments`, session du jeu avec le rôle admin : la salle, le texte de
+1 à 1 000 caractères, la version du jeu). Ils sont gardés dans `outremonde_comments` (migration 0393,
+`src/outremondeComments.ts`), notés au Journal (`admin_outremonde_comment`) et copiés, tous, dans R2
+`outremonde/commentaires.json` après chacun : c'est là que le développeur les lit (`wrangler r2 object get`). Il répond
+dans R2 `outremonde/commentaires_suivi.json` : `{"<id>": {"status": "lu" | "en_cours" | "corrige" | "ecarte",
+"note": {"fr", "en"}, "version": "2.218.0", "rooms": ["r0_1", …]}}`. L'onglet (`GET /site/config/comments`) montre
+chaque commentaire avec cet avancement : l'état, la note (en anglais si le site l'est et qu'elle existe), la version
+qui livre la correction et les autres salles du même genre changées avec elle. Une entrée mal formée du suivi est
+laissée de côté ; sans suivi, « Envoyé, pas encore lu ». L'onglet ne fait que lire : on écrit depuis le jeu.
 
 ## Classements publics (2.175)
 

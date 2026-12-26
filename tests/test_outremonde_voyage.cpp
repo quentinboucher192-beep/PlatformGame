@@ -2,6 +2,7 @@
 // (game/outremonde/Voyage.cpp) on a small world made here — a Seuil, two guarded regions, a region with no den —, the
 // save's new keys, the screen (ui/screens/OutremondeCarte.cpp) in the real game loop.
 
+#include "CosmicVersion.h"
 #include <SDL3/SDL.h>
 
 #include <algorithm>
@@ -384,6 +385,10 @@ public:
     HttpResponse perform(const HttpRequest& rq) override {
         const size_t api = rq.url.find("/api/");
         const std::string path = api == std::string::npos ? rq.url : rq.url.substr(api);
+        if (path == "/api/v1/outremonde/comments" && rq.method == "POST") {  // 2.217: « Commenter cette salle »
+            commentaires().push_back(Json::parse(rq.body, nullptr, false));
+            return reply(201, {{"ok", true}, {"data", {{"id", static_cast<int>(commentaires().size())}}}, {"request_id", "t"}});
+        }
         if (path == "/api/v1/auth/login")
             return reply(200, {{"ok", true},
                                {"data",
@@ -394,6 +399,11 @@ public:
         return reply(404, {{"ok", false}, {"error", {{"code", "NOT_FOUND"}, {"message", "NOT_FOUND"}}}, {"request_id", "t"}});
     }
     const char* name() const override { return "fake"; }
+    /// The comments the admin mode sent, in order (their bodies).
+    static std::vector<Json>& commentaires() {
+        static std::vector<Json> v;
+        return v;
+    }
 
 private:
     static HttpResponse reply(int status, const Json& body) {
@@ -1788,6 +1798,70 @@ TEST_CASE("mode admin 1 : chaque salle du monde, ses boss, un point d'arrivée o
     CHECK(Etat::fromJson(e.toJson(), 0).admin == 600);
     for (const char* hostile : {R"({"admin":-5})", R"({"admin":"r0_47"})", R"({"admin":1e9})"})
         CHECK(Etat::fromJson(Json::parse(hostile), 0).admin == -1);
+}
+
+TEST_CASE("mode admin 3 : « Commenter cette salle » envoie la salle où est Nova, le texte et la version ; Retour quitte d'abord l'écriture") {
+    oublier();
+    ServeurAdmin::commentaires().clear();
+    {
+        Jeu jeu(960, 540);
+        jeu.app.pushScene(makeOutremonde(*jeu.g));
+        jeu.app.runFrames(20);
+        GameScene* game = jeu.visite();
+        CHECK(game && game->world() && game->outremondePartie());
+        if (!game || !game->world()) return;
+        const int i = game->outremondeRoom();
+        CHECK(i >= 0 && i < static_cast<int>(game->outremondeLayout().rooms.size()));
+        if (i < 0) return;
+        const std::string salle = game->outremondeLayout().rooms[static_cast<size_t>(i)].id;
+        CHECK(jeu.admin());
+        CHECK(jeu.pause());
+        jeu.g->ui.setFocus("pause/omadmin");
+        jeu.appuyer(SDL_SCANCODE_RETURN, SDLK_RETURN);
+        jeu.app.runFrames(6);
+        CHECK(jeu.ouverte());
+        CHECK(jeu.g->ui.navigable("omadmin/comment"));
+        CHECK(!jeu.g->ui.navigable("omadmin/texte"));
+
+        // Writing, then Retour: the remark is left, the mode stays open.
+        jeu.g->ui.setFocus("omadmin/comment");
+        jeu.appuyer(SDL_SCANCODE_RETURN, SDLK_RETURN);
+        jeu.app.runFrames(4);
+        CHECK(jeu.g->ui.navigable("omadmin/texte") && jeu.g->ui.navigable("omadmin/send") && jeu.g->ui.navigable("omadmin/cancel"));
+        jeu.appuyer(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+        jeu.app.runFrames(4);
+        CHECK(jeu.ouverte());
+        CHECK(!jeu.g->ui.navigable("omadmin/texte") && jeu.g->ui.navigable("omadmin/comment"));
+
+        // Written and sent: the server gets the room Nova stands in, the text, the game's version.
+        jeu.g->ui.setFocus("omadmin/comment");
+        jeu.appuyer(SDL_SCANCODE_RETURN, SDLK_RETURN);
+        jeu.app.runFrames(4);
+        SDL_Event ev{};
+        ev.type = SDL_EVENT_TEXT_INPUT;
+        ev.text.text = "La branche est trop haute";
+        SDL_PushEvent(&ev);  // typed straight away: the field is being edited
+        jeu.app.runFrames(3);
+        jeu.appuyer(SDL_SCANCODE_RETURN, SDLK_RETURN);  // Entrée sends
+        for (int k = 0; k < 300 && !jeu.g->ui.navigable("omadmin/comment"); ++k) {  // the answer comes back (a worker thread)
+            jeu.g->online.update(0.02f);
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            jeu.app.runFrames(1);
+        }
+        CHECK(ServeurAdmin::commentaires().size() == 1);
+        if (ServeurAdmin::commentaires().size() == 1) {
+            const Json& c = ServeurAdmin::commentaires()[0];
+            CHECK(c.value("room", std::string()) == salle);
+            CHECK(c.value("text", std::string()) == "La branche est trop haute");
+            CHECK(c.value("version", std::string()) == COSMIC_VERSION_STRING);
+        }
+        CHECK(jeu.ouverte());
+        CHECK(!jeu.g->ui.navigable("omadmin/texte") && jeu.g->ui.navigable("omadmin/comment"));
+        jeu.appuyer(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+        jeu.app.runFrames(4);
+        CHECK(jeu.app.sceneCount() == 2);
+    }
+    oublier();
 }
 
 TEST_CASE("mode admin 2 : la pause l'offre aux seuls admins ; Nova part dans la salle choisie, d'un fichier à l'autre") {

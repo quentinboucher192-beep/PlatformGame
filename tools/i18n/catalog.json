@@ -2084,6 +2084,12 @@
    ]
   },
   {
+   "fr": "a commenté une salle de l'Outremonde depuis le jeu (mode admin)",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a consulté le profil de {0}",
    "where": [
     "server/site/journal.js"
@@ -6002,6 +6008,7 @@
     "ui/screens/OnlineLevelsScene.cpp",
     "ui/screens/OnlineMigration.cpp",
     "ui/screens/OnlineSettingsScene.cpp",
+    "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/PauseMenu.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/ProjectsScene.cpp",
@@ -10053,6 +10060,12 @@
    "fr": "Aucun commentaire pour l'instant : félicitez ou interrogez l'auteur de cette course.",
    "where": [
     "ui/online/CommentsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun commentaire pour l'instant.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -21141,6 +21154,12 @@
    ]
   },
   {
+   "fr": "Changé aussi dans les salles du même genre : {0}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "changé par {0} le {1}",
    "where": [
     "server/site/config.js"
@@ -25713,6 +25732,12 @@
    ]
   },
   {
+   "fr": "Commentaires des salles",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "COMMENTAIRES ET CONSEILS",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -25792,6 +25817,12 @@
    "fr": "Commenter (donner un avis)",
    "where": [
     "server/site/keys.js"
+   ]
+  },
+  {
+   "fr": "Commenter cette salle",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {
@@ -28297,6 +28328,12 @@
    "fr": "Corrigez d'abord les erreurs de la liste.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
+   ]
+  },
+  {
+   "fr": "Corrigé",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -39784,6 +39821,7 @@
    "where": [
     "game/online/Raids.cpp",
     "server/site/assets.js",
+    "server/site/config.js",
     "server/site/events.js",
     "server/site/status.js",
     "server/src/raidMap.ts",
@@ -42518,6 +42556,7 @@
     "ui/screens/AdminCampaign.cpp",
     "ui/screens/AdminCreations.cpp",
     "ui/screens/ClanScene.cpp",
+    "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/SocialScene.cpp"
    ]
@@ -42546,6 +42585,7 @@
     "ui/online/RaidChatUi.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/screens/ClanScene.cpp",
+    "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/SocialScene.cpp"
    ]
   },
@@ -42665,6 +42705,12 @@
    ]
   },
   {
+   "fr": "Envoyé : son avancement est sur le site, Admin › Config › Commentaires des salles.",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
    "fr": "envoyé le {0}",
    "where": [
     "server/site/communaute.js"
@@ -42686,6 +42732,12 @@
    "fr": "envoyé, l'IA le lit…",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Envoyé, pas encore lu",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -69602,6 +69654,12 @@
    ]
   },
   {
+   "fr": "Les commentaires envoyés du mode admin du jeu (pause › Carte › Mode admin › « Commenter cette salle »), avec l'avancement de leur traitement.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Les commentaires s'ouvrent quand la course est vérifiée.",
    "where": [
     "server/src/workshop.ts"
@@ -73000,6 +73058,12 @@
    ]
   },
   {
+   "fr": "Livré avec la version {0}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Livré avec la version {0} du jeu",
    "where": [
     "server/site/fiche.js"
@@ -73214,7 +73278,8 @@
   {
    "fr": "Lu",
    "where": [
-    "server/site/communaute.js"
+    "server/site/communaute.js",
+    "server/site/config.js"
    ]
   },
   {
@@ -76230,6 +76295,12 @@
   },
   {
    "fr": "Mode admin de la pause : chaque salle dit de combien ses créatures sont plus fortes (PV et coups, fréquence des attaques) avant d'y aller.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mode admin de la pause : « Commenter cette salle » envoie ta remarque sur la salle où tu es (avec la version du jeu). Écris, puis Entrée ou Envoyer ; Retour quitte l'écriture.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -85833,6 +85904,12 @@
    ]
   },
   {
+   "fr": "par {0}, version {1}, le {2}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Paraguay",
    "where": [
     "data/online/countries.json",
@@ -87373,6 +87450,12 @@
    ]
   },
   {
+   "fr": "Pas envoyé :",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
    "fr": "pas essayée",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -87424,6 +87507,12 @@
    "fr": "pas plus rapide",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Pas retenu",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -107438,9 +107527,21 @@
    ]
   },
   {
+   "fr": "salle inconnue",
+   "where": [
+    "server/src/outremondeComments.ts"
+   ]
+  },
+  {
    "fr": "Salle instable : son cadran change sa règle toutes les 12 s (accélération, ralenti, figé, heure juste). La prochaine règle s'affiche avant de s'appliquer.",
    "where": [
     "data/raids/horloger/cadran/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Salle {0}",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -111295,6 +111396,12 @@
   },
   {
    "fr": "Site, Admin › Config : les boss et gardiens se règlent phase par phase (PV, dégâts, fréquence, attaques de chaque phase). Ton jeu connecté au compte publie le réglage, et chaque jeu en ligne le reçoit sans nouvelle version.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site, Admin › Config › Commentaires des salles : chaque commentaire envoyé du jeu, du plus récent au plus ancien, avec son avancement (lu, en cours, corrigé, pas retenu), la version qui livre la correction et les autres salles du même genre changées avec elle.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -119716,6 +119823,12 @@
    ]
   },
   {
+   "fr": "Ton commentaire sur la salle",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
    "fr": "TON COMPAGNON",
    "where": [
     "ui/screens/YearReviewScene.cpp"
@@ -123508,6 +123621,12 @@
    "fr": "Un colosse de basalte... Frappez-le après ses coups de marteau !",
    "where": [
     "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "un commentaire de 1 à 1 000 caractères",
+   "where": [
+    "server/src/outremondeComments.ts"
    ]
   },
   {
@@ -128558,6 +128677,7 @@
     "ui/screens/GameScene.cpp",
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/OnlineLevelsScene.cpp",
+    "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/PlayerProfileScene.cpp",
     "ui/screens/ProjectsScene.cpp",
     "ui/screens/RaceScene.cpp",
@@ -128699,6 +128819,12 @@
    "fr": "Version du jeu : inconnue (aucune connexion depuis la version 2.51).",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "version du jeu illisible",
+   "where": [
+    "server/src/outremondeComments.ts"
    ]
   },
   {
@@ -143778,6 +143904,12 @@
    "fr": "Écris ce que l'IA doit essayer dans ce cadre.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Écris d'abord ton commentaire.",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {

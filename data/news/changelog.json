@@ -1,4 +1,8 @@
 {
+  "2.217.0": [
+    "Mode admin de la pause : « Commenter cette salle » envoie ta remarque sur la salle où tu es (avec la version du jeu). Écris, puis Entrée ou Envoyer ; Retour quitte l'écriture.",
+    "Site, Admin › Config › Commentaires des salles : chaque commentaire envoyé du jeu, du plus récent au plus ancien, avec son avancement (lu, en cours, corrigé, pas retenu), la version qui livre la correction et les autres salles du même genre changées avec elle."
+  ],
   "2.216.0": [
     "Outremonde : quand on porte une caisse, Interagir la lance toujours (plus de seconde caisse soulevée par-dessus), et Bas + Interagir la pose devant soi. Dans une soixantaine de salles, des branches trop hautes pour un saut attendent qu'on y porte une caisse (jusqu'à douze dans la même salle) : pose-la dessous, monte dessus, saute.",
     "Outremonde : chaque parcours en série mène quelque part. En haut, des éclats, et souvent un bloc à frapper qui en rend cinq de plus.",

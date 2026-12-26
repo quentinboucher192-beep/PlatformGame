@@ -2,12 +2,18 @@
 // filed in folders that open and close — its bosses, each type of room, the Seuil, the dens, the sanctuaries, the hidden
 // rooms, the ordinary ones — and a click (Entrée, A) sends Nova there. Shown to an administrator's account only; the
 // travel is an order given to the game (Ordre::Admin), and the scene places her only if the account is still one.
+// 2.217: « Commenter cette salle » sends a remark on the room Nova stands in (POST /outremonde/comments); the site shows
+// it with how far its handling went (Admin › Config › Commentaires des salles).
 
+#include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <memory>
 #include <set>
 
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
+#include "CosmicVersion.h"
 #include "game/GameServices.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/outremonde/Commande.h"
@@ -38,6 +44,8 @@ std::string dossierDeSorte(const std::string& sorte) {
 class OutremondeAdmin : public Scene {
 public:
     OutremondeAdmin(GameServices& g, GameScene& game) : g_(g), game_(game) {
+        const outremonde::Layout& layout = game_.outremondeLayout();
+        if (const int i = game_.outremondeRoom(); i >= 0 && i < static_cast<int>(layout.rooms.size())) salle_ = layout.rooms[static_cast<size_t>(i)].id;
         const outremonde::Monde monde = outremonde::Monde::lire();
         auto regionName = [&](const std::string& id) {
             for (const outremonde::Monde::Lieu& l : monde.regions)
@@ -83,13 +91,38 @@ public:
         cs.small = true;
         const float cw = ui.text().measure(i18n::tr("Fermer"), FontFace::Bold, ui.s(20)).x + ui.s(48);
         const bool close = ui.button("close", {panel.right() - ui.s(30) - cw, y, cw, ui.s(46)}, "Fermer", cs);
+        float used = cw + ui.s(24);
+        if (!salle_.empty() && !ecrire_) {
+            const float kw = ui.text().measure(i18n::tr("Commenter cette salle"), FontFace::Bold, ui.s(20)).x + ui.s(48);
+            if (ui.button("comment", {panel.right() - ui.s(30) - cw - ui.s(12) - kw, y, kw, ui.s(46)}, "Commenter cette salle", cs)) {
+                ecrire_ = true;
+                etat_.clear();
+                ouvert_ = g_.app.frameIndex();  // typing starts next frame: this Entrée must not end it
+            }
+            used += kw + ui.s(12);
+        }
         const std::string title = "MODE ADMIN";
-        const float tf = ui.fitFont(title, FontFace::Title, 32, w - cw - ui.s(24), 0.6f);
+        const float tf = ui.fitFont(title, FontFace::Title, 32, w - used, 0.6f);
         ui.label(title, {x, y + ui.s(23)}, tf, th.text, Align::Left, FontFace::Title, VAlign::Middle);
         y += ui.s(58);
-        const std::string sub = "Choisis une salle ou un boss : Nova y est envoyée aussitôt (tu gardes ce que tu portes).";
+        bool annuler = false;
+        if (ecrire_) {
+            const float bw = std::max(ui.text().measure(i18n::tr("Envoyer"), FontFace::Bold, ui.s(20)).x,
+                                      ui.text().measure(i18n::tr("Annuler"), FontFace::Bold, ui.s(20)).x) + ui.s(48);
+            const float fw = w - 2 * (bw + ui.s(12));
+            if (ouvert_ != kJamais && g_.app.frameIndex() != ouvert_) {
+                ouvert_ = kJamais;
+                ui.editText("texte");
+            }
+            const bool enter = ui.editingText() && ui.focused("texte") && g_.app.input().keyPressed(SDL_SCANCODE_RETURN);
+            ui.textField("texte", {x, y, fw, ui.s(46)}, texte_, i18n::tr("Ton commentaire sur la salle") + " " + salle_, 1000);
+            if ((ui.button("send", {x + fw + ui.s(12), y, bw, ui.s(46)}, "Envoyer", cs) || enter) && !envoi_) envoyer();
+            annuler = ui.button("cancel", {x + fw + bw + ui.s(24), y, bw, ui.s(46)}, "Annuler", cs);
+            y += ui.s(56);
+        }
+        const std::string sub = !etat_.empty() ? etat_ : i18n::tr("Choisis une salle ou un boss : Nova y est envoyée aussitôt (tu gardes ce que tu portes).");
         const float sf = ui.fitFont(sub, FontFace::Body, 17, w, 0.7f);
-        ui.label(ui.elide(i18n::tr(sub), FontFace::Body, sf, w), {x, y}, sf, th.textDim, Align::Left, FontFace::Body, VAlign::Top);
+        ui.label(ui.elide(sub, FontFace::Body, sf, w), {x, y}, sf, etat_.empty() ? th.textDim : th.text, Align::Left, FontFace::Body, VAlign::Top);
         y += ui.s(34);
         // The list.
         const float hintsH = ui.s(44);
@@ -132,6 +165,9 @@ public:
         if (choisi >= 0) {
             game_.outremondeOrder(outremonde::Commande::admin(choisi).pack());
             g_.app.popScene();  // the pause closes behind it once the visit is leaving (PauseScene, omCarte_)
+        } else if (ecrire_ && (annuler || ui.backPressed())) {
+            ecrire_ = false;  // Retour leaves the remark first, the mode next
+            ui.setFocus("omadmin/comment");
         } else if (close || ui.backPressed()) {
             g_.app.popScene();
         }
@@ -139,6 +175,30 @@ public:
     }
 
 private:
+    void envoyer() {
+        std::string texte = texte_;
+        while (!texte.empty() && std::isspace(static_cast<unsigned char>(texte.back()))) texte.pop_back();
+        while (!texte.empty() && std::isspace(static_cast<unsigned char>(texte.front()))) texte.erase(texte.begin());
+        if (texte.empty()) {
+            etat_ = i18n::tr("Écris d'abord ton commentaire.");
+            return;
+        }
+        envoi_ = true;
+        etat_ = i18n::tr("Envoi…");
+        const Json body{{"room", salle_}, {"text", texte}, {"version", COSMIC_VERSION_STRING}};
+        g_.online.send("POST", "/api/v1/outremonde/comments", body, OnlineService::guard(life_, [this](const ApiResult& r) {
+            envoi_ = false;
+            if (r.ok) {
+                ecrire_ = false;
+                texte_.clear();
+                etat_ = i18n::tr("Envoyé : son avancement est sur le site, Admin › Config › Commentaires des salles.");
+                g_.ui.setFocus("omadmin/comment");
+            } else {
+                etat_ = i18n::tr("Pas envoyé :") + " " + i18n::tr(r.message);  // the server's words, in French: translated when known
+            }
+        }));
+    }
+
     struct Item {
         std::string titre, detail;  // as shown (translated)
         int rang = 0;               // in the world's admin list
@@ -155,6 +215,12 @@ private:
     std::vector<folders::Entry> entries_;
     std::vector<Item> items_;
     std::set<std::string> ouverts_;  // every folder closed at first
+    std::string salle_;              // the room Nova stands in ("": none, nothing to comment)
+    bool ecrire_ = false, envoi_ = false;
+    static constexpr uint64_t kJamais = ~uint64_t{0};
+    uint64_t ouvert_ = kJamais;  // the frame « Commenter cette salle » was pressed in
+    std::string texte_, etat_;       // the remark being written; the last answer (translated)
+    std::shared_ptr<int> life_ = std::make_shared<int>(0);
 };
 
 }  // namespace

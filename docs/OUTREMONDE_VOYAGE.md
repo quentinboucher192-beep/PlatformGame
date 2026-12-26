@@ -376,9 +376,15 @@ cachées, chaque type du catalogue sous son nom, et les salles ordinaires. Clavi
   écrite à la main, un replay joué par un autre : la visite reprend où elle serait allée). Une salle de l'autre
   fichier : ce fichier s'ouvre (la couture), la marque gardée dans la sauvegarde pour l'arrivée.
 * **Ce qui ne change pas** : rien d'autre de la partie (cœurs, sac, formes). Pas dans l'essai d'une salle.
+* **Commenter cette salle** (2.217) : le bouton à gauche de « Fermer » ouvre un champ (1 000 caractères) sur la salle où
+  est Nova ; « Envoyer » le poste (`POST /outremonde/comments` : la salle, le texte, la version du jeu ; session du jeu,
+  rôle admin vérifié par le serveur), Retour quitte l'écriture avant le mode. La ligne sous le titre dit la réponse
+  (« Envoyé… », sinon « Pas envoyé : » et le message du serveur). Rien ne passe par la partie : ni entrée, ni replay.
+  La suite est sur le site, Admin › Config › Commentaires des salles (docs/online/SITE.md).
 * Tests : « mode admin 1 » (chaque salle listée a son arrivée, dans la salle, hors de tout solide ; les cinq boss ;
   les rangs ; la marque) et « mode admin 2 » (la ligne absente sans compte admin, l'ordre sans effet ; avec, la salle
-  de L'Écorcé puis celle du Déraciné, dans l'autre fichier).
+  de L'Écorcé puis celle du Déraciné, dans l'autre fichier). « mode admin 3 » : le commentaire écrit puis envoyé (la salle de
+  Nova, le texte, la version), Retour qui quitte d'abord l'écriture.
 
 ## RISQUES
 

@@ -56,7 +56,8 @@ def batir(pouvoir, style, sortie):
     # Le monde d'essai, jamais livré, a douze salles de plus que le livré : le plafond d'objets d'un fichier ne le concerne pas.
     env = {**os.environ, "OM_FORCE": "epreuve_du_pouvoir:" + ",".join(map(str, sorted({1, style}))), "OM_LECON": pouvoir,
            "COSMIC_OM_BANC_SANS_LIMITE": "1", "PYTHONIOENCODING": "utf-8"}  # Windows : « → » n'existe pas en cp1252 (2.209)
-    r = subprocess.run([sys.executable, d + "/tools/levelgen/outremonde.py", "--preuves", d + "/preuves.json"], cwd=d, env=env,
+    # 2.217 : ses salles ajoutées refont leurs voisines (r-2_9), qui perdent des éclats gardés : dans la copie seulement.
+    r = subprocess.run([sys.executable, d + "/tools/levelgen/outremonde.py", "--preuves", d + "/preuves.json", "--accept-lost"], cwd=d, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
     if r.returncode:
         sys.exit("le monde d'essai ne se génère pas :\n" + r.stdout[-2000:])

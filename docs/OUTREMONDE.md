@@ -369,7 +369,9 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 7. dans la vraie boucle du jeu, ce qui est trouvé est gardé d'une visite à la suivante ; une chute ramène Nova
    vivante à la dernière balise, et quitter pendant la chute quitte bien ;
 8. `tools/levelgen/outremonde_kept.txt` liste exactement ce que les sauvegardes peuvent nommer dans ce monde
-   (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée ;
+   (objets gardés et balises) : une livraison sans `--freeze`, ou une liste vidée, est refusée. `--freeze` récrit aussi
+   `outremonde_garnis.txt` (les éclats que pose Garnir) : les deux se livrent ensemble, sinon une salle refaite pose
+   au sol des éclats que Garnir pose déjà, et le monde ne se régénère plus (2.217) ;
 9. une salle réussie le reste : levier inerte et passage libre, porte fermée sinon ;
 10. portes fermées comptées comme des murs, ce qui est atteint ouvre le reste : toutes les balises et tous les passages sont
     atteints sans rien ouvrir (« une énigme garde un trésor, jamais le passage »), et tout ce qui est gardé finit par l'être

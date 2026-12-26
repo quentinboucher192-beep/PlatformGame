@@ -24963,6 +24963,27 @@
     "Outremonde : le monde se met à jour sans nouvelle version du jeu. Une fois en ligne, le jeu télécharge la nouvelle version des salles, la vérifie et l'ouvre au retour au menu ; hors ligne, rien ne change.": "Otherworld: the world updates without a new version of the game. Once online, the game downloads the new version of the rooms, checks it and opens it when you go back to the menu; offline, nothing changes.",
     "Outremonde : les prix des boutiques peuvent changer sans nouvelle version du jeu ; en ligne, le jeu prend les nouveaux prix aussitôt et les garde pour jouer hors ligne.": "Otherworld: shop prices can change without a new version of the game; online, the game takes the new prices at once and keeps them for offline play.",
     "Mode admin de la pause : chaque salle dit de combien ses créatures sont plus fortes (PV et coups, fréquence des attaques) avant d'y aller.": "Pause admin mode: each room says how much stronger its creatures are (HP and blows, how often they attack) before you go there.",
-    "Site, Admin › Config : les boss et gardiens se règlent phase par phase (PV, dégâts, fréquence, attaques de chaque phase). Ton jeu connecté au compte publie le réglage, et chaque jeu en ligne le reçoit sans nouvelle version.": "Site, Admin › Config: bosses and guardians are tuned phase by phase (HP, damage, frequency, the attacks of each phase). Your game signed in to the account publishes the setting, and every game online receives it without a new version."
+    "Site, Admin › Config : les boss et gardiens se règlent phase par phase (PV, dégâts, fréquence, attaques de chaque phase). Ton jeu connecté au compte publie le réglage, et chaque jeu en ligne le reçoit sans nouvelle version.": "Site, Admin › Config: bosses and guardians are tuned phase by phase (HP, damage, frequency, the attacks of each phase). Your game signed in to the account publishes the setting, and every game online receives it without a new version.",
+    "Commentaires des salles": "Room comments",
+    "Corrigé": "Fixed",
+    "Pas retenu": "Not kept",
+    "Les commentaires envoyés du mode admin du jeu (pause › Carte › Mode admin › « Commenter cette salle »), avec l'avancement de leur traitement.": "The comments sent from the game's admin mode (pause › Map › Admin mode › « Comment on this room »), with how far their handling went.",
+    "Aucun commentaire pour l'instant.": "No comments yet.",
+    "Salle {0}": "Room {0}",
+    "Envoyé, pas encore lu": "Sent, not read yet",
+    "par {0}, version {1}, le {2}": "by {0}, version {1}, on {2}",
+    "Livré avec la version {0}": "Delivered with version {0}",
+    "Changé aussi dans les salles du même genre : {0}": "Also changed in the rooms of the same kind: {0}",
+    "a commenté une salle de l'Outremonde depuis le jeu (mode admin)": "commented on a room of the Otherworld from the game (admin mode)",
+    "salle inconnue": "unknown room",
+    "un commentaire de 1 à 1 000 caractères": "a comment of 1 to 1,000 characters",
+    "version du jeu illisible": "unreadable game version",
+    "Commenter cette salle": "Comment on this room",
+    "Ton commentaire sur la salle": "Your comment on the room",
+    "Écris d'abord ton commentaire.": "Write your comment first.",
+    "Envoyé : son avancement est sur le site, Admin › Config › Commentaires des salles.": "Sent: its progress is on the site, Admin › Config › Room comments.",
+    "Pas envoyé :": "Not sent:",
+    "Mode admin de la pause : « Commenter cette salle » envoie ta remarque sur la salle où tu es (avec la version du jeu). Écris, puis Entrée ou Envoyer ; Retour quitte l'écriture.": "Pause admin mode: « Comment on this room » sends your remark on the room you are in (with the game's version). Type it, then Enter or Send; Back leaves the writing.",
+    "Site, Admin › Config › Commentaires des salles : chaque commentaire envoyé du jeu, du plus récent au plus ancien, avec son avancement (lu, en cours, corrigé, pas retenu), la version qui livre la correction et les autres salles du même genre changées avec elle.": "Site, Admin › Config › Room comments: every comment sent from the game, newest first, with its progress (read, in progress, fixed, not kept), the version that ships the fix and the other rooms of the same kind changed with it."
   }
 }

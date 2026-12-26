@@ -513,6 +513,18 @@ input.num { width: 5.5rem; background: var(--panel); border: 1px solid var(--bor
 .boss-row { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; }
 .boss-field { display: inline-flex; flex-direction: column; gap: .2rem; min-width: 0; max-width: 100%; }
 .boss-field .num { width: 7rem; }
+/* 2.217 Config › Commentaires des salles */
+.config-comments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8rem; }
+.config-comment { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.config-comment p { margin: 0; overflow-wrap: anywhere; }
+.config-comment-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; }
+.config-comment-text { white-space: pre-wrap; }
+.config-comment-note { border-left: 3px solid var(--border-2); padding-left: .6rem; }
+.config-comment-status { font-size: .85rem; padding: .05rem .5rem; border-radius: 999px; border: 1px solid var(--border-2); color: var(--dim); }
+.config-comment-status.lu { color: var(--text); }
+.config-comment-status.en_cours { color: var(--warm); border-color: var(--warm); }
+.config-comment-status.corrige { color: var(--success); border-color: var(--success); }
+.config-comment-status.ecarte { color: var(--dim); }
 .boss-attacks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
 .boss-attacks li { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); }
 .boss-name { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }

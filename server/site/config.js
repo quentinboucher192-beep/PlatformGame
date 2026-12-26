@@ -1,11 +1,12 @@
 // 2.178 Config: the secret relics that open each campaign planet and level (GET/PUT /site/config/unlocks). An empty
 // field is the game's own number; the games read the changes at their next connection, with no new version.
 // 2.216: two more tabs, the bosses and guardians (bosses.js) and the shop prices of L'Outremonde.
+// 2.217: the room comments sent from the game's admin mode, with their follow-up (read-only).
 
 import { ApiError, api, errorText } from "./api.js";
 import { renderBosses } from "./bosses.js";
 import { fill, h } from "./dom.js";
-import { t, tn, when } from "./i18n.js";
+import { language, t, tn, when } from "./i18n.js";
 
 function field(key, item, inputs) {
     const input = h("input", {
@@ -177,10 +178,49 @@ function renderPrices(box, data, ctx) {
     fill(box, h("p", { class: "dim" }, t("Prix des boutiques de l'Outremonde, en éclats. Vide : le prix du monde. Chaque changement va au Journal.")), form);
 }
 
+// 2.217: the remarks sent from the game's admin mode, newest first, each with how far its handling went (read from the
+// developer's follow-up, server/src/outremondeComments.ts). Read-only here: the remark is written in the game.
+const STATUS = () => ({ lu: t("Lu"), en_cours: t("En cours"), corrige: t("Corrigé"), ecarte: t("Pas retenu") });
+
+function renderComments(box, data) {
+    const intro = h("p", { class: "dim" }, t("Les commentaires envoyés du mode admin du jeu (pause › Carte › Mode admin › « Commenter cette salle »), avec l'avancement de leur traitement."));
+    if (data.comments.length === 0) return fill(box, intro, h("p", {}, t("Aucun commentaire pour l'instant.")));
+    const en = language() === "en";
+    const labels = STATUS();
+    fill(
+        box,
+        intro,
+        h(
+            "ul",
+            { class: "config-comments" },
+            data.comments.map((c) => {
+                const s = c.suivi;
+                const note = s ? (en && s.note.en ? s.note.en : s.note.fr || s.note.en) : "";
+                return h(
+                    "li",
+                    { class: "card config-comment" },
+                    h(
+                        "div",
+                        { class: "config-comment-head" },
+                        h("strong", {}, t("Salle {0}", c.room)),
+                        h("span", { class: "config-comment-status " + (s ? s.status : "envoye") }, s ? labels[s.status] : t("Envoyé, pas encore lu")),
+                        h("span", { class: "dim small" }, t("par {0}, version {1}, le {2}", c.by, c.version, when(c.at))),
+                    ),
+                    h("p", { class: "config-comment-text" }, c.text),
+                    note ? h("p", { class: "config-comment-note" }, note) : null,
+                    s && s.version ? h("p", { class: "small" }, t("Livré avec la version {0}", s.version)) : null,
+                    s && s.rooms.length ? h("p", { class: "small dim" }, t("Changé aussi dans les salles du même genre : {0}", s.rooms.join(", "))) : null,
+                );
+            }),
+        ),
+    );
+}
+
 const TABS = () => [
     ["relics", t("Reliques"), async (box, ctx) => render(box, await api("GET", "/config/unlocks"), ctx)],
     ["bosses", t("Boss et gardiens"), renderBosses],
     ["prices", t("Prix des boutiques"), async (box, ctx) => renderPrices(box, await api("GET", "/config/prices"), ctx)],
+    ["comments", t("Commentaires des salles"), async (box) => renderComments(box, await api("GET", "/config/comments"))],
 ];
 let tab = "relics";
 
