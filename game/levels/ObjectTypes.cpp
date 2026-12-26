@@ -184,7 +184,8 @@ void addClockwork(std::vector<ObjectTypeInfo>& v) {
          {pFloat("dx", "Course X (px)", 640, -8000, 8000, 16), pFloat("dy", "Course Y (px)", 0, -8000, 8000, 16),
           pFloat("speed", "Vitesse (px/s)", 70, 5, 600, 5), pInt("damage", "Dégâts", 1, 1, 10),
           pBool("active", "Avance dès le départ", false, "Sinon, l'action « Activer » d'un événement la lance"),
-          pBool("resetOnRespawn", "Revient au départ quand Nova réapparaît", true)},
+          pBool("resetOnRespawn", "Revient au départ quand Nova réapparaît", true),
+          pBool("hidden", "Caché au repos", false, "Invisible et sans danger tant qu'il n'est pas lancé ; il disparaît au bout de sa course")},
          "Mur d'épines qui avance quand un événement le lance (déclencheur, plaque…) et s'arrête au bout de sa course. Il "
          "blesse au contact.");
     make("snowflake", "Flocon porteur", {32, 16}, {200, 235, 255, 255}, "glacier",

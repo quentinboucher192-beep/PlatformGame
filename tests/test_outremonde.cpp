@@ -440,6 +440,15 @@ TEST_CASE("outremonde: the world as built — rooms, regions, what is kept, no g
     int rewards = 0;
     for (const LevelObject& o : level.objects) {
         if (!o.prop<bool>("hidden", false)) continue;
+        if (o.type == "thorn_wall") {
+            // 2.219, « Le danger aux trousses »: a thorn wall hidden at rest is there once it sets off — something sets it off.
+            bool set = false;
+            for (const LevelEvent& e : level.events)
+                for (const EventAction& a : e.actions) set = set || (a.type == "activate" && a.target == o.id && level.findObject(e.source));
+            if (!set) std::printf("  mur de ronces caché que rien ne lance : %s\n", o.id.c_str());
+            CHECK(set);
+            continue;
+        }
         bool shown = false;
         const int at = lay.roomAt(o.rect.center());
         const outremonde::Room* room = at >= 0 ? &lay.rooms[static_cast<size_t>(at)] : nullptr;
@@ -542,11 +551,23 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
     CHECK(seuil != nullptr);
     if (!seuil) return;
     const Vec2 origin = seuil->rect.pos();
+    // Rooms laid out again on purpose after their release, with the version that did it (2.219: « Le danger aux trousses »
+    // in the whole room, the player's remark on r-6_34, in every room of that type): what a save older than that names
+    // there keeps its name, its type and its room, not its place.
+    const std::map<std::string, std::string> relaid = {{"r-6_34", "2.219.0"}, {"r6_34", "2.219.0"}, {"r8_12", "2.219.0"}, {"r0_13", "2.219.0"},
+                                                       {"r-8_14", "2.219.0"}, {"r3_31", "2.219.0"}, {"r2_35", "2.219.0"}, {"r0_46", "2.219.0"}};
+    auto older = [](const std::string& a, const std::string& b) {
+        int x[3] = {0, 0, 0}, y[3] = {0, 0, 0};
+        std::sscanf(a.c_str(), "%d.%d.%d", &x[0], &x[1], &x[2]);
+        std::sscanf(b.c_str(), "%d.%d.%d", &y[0], &y[1], &y[2]);
+        return std::lexicographical_compare(x, x + 3, y, y + 3);
+    };
     int witnesses = 0, exact = 0;
     std::error_code ec;
     for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path(COSMIC_SOURCE_DIR) / "tests" / "data", ec)) {
         const std::string name = entry.path().filename().string();
         if (!name.starts_with("outremonde_temoin_") || entry.path().extension() != ".json") continue;
+        const std::string version = entry.path().stem().string().substr(std::string("outremonde_temoin_").size());
         const auto file = FileUtil::loadJson(entry.path());
         CHECK(file.has_value());
         if (!file) continue;
@@ -587,7 +608,9 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
             }
             const int at = lay.roomAt(o->rect.center());
             if (at < 0 || lay.rooms[static_cast<size_t>(at)].id != jstr(was, "salle")) fault("passé dans une autre salle : " + id);
-            if (!history && !same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
+            const auto again = relaid.find(jstr(was, "salle"));
+            const bool laidAgain = again != relaid.end() && older(version, again->second);
+            if (!history && !laidAgain && !same(fromSeuil(o->rect), rectOf(jfield(was, "place")))) fault("déplacé : " + id + " (" + type + ")");
             shards += type == "shard";
             if (type == "heart_container") hearts += std::max(1, o->prop<int>("hearts", 1));
         }

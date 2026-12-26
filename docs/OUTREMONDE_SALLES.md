@@ -67,6 +67,7 @@ Nova passe un seuil et un danger se met en marche derrière elle. Elle doit atte
 - **Récompense** : éclats en route, objet, fragment de réceptacle au sommet. **Durée** : 2 min. **Fréquence** : régulier. **Tension** : 3.
 - **Ce qui le distingue** : Seul type où l'on n'a pas le temps de réfléchir.
 - *Vient de* : parcours 1 + 2.
+- **Dans le générateur (2.219, commentaire du joueur sur r-6_34)** : la poursuite prend **toute la salle**. Le mur de ronces (`thorn_wall` « Caché au repos », `hidden`) fait toute la hauteur et part du côté par où Nova est entrée : il reste invisible et sans danger tant qu'il dort, surgit derrière elle, balaie la salle d'un mur à l'autre et disparaît au bout. Au sol, à la suite : épines, plateformes mobiles au-dessus d'une fosse d'épines, tapis qui poussent vers des épines, créatures, souches ; en haut, des branches qui cèdent, riches en éclats, et des étages de branches jusqu'au plafond. (d) : un plancher surélevé percé de fosses, un mur rapide par fosse, qui atteint la fosse en 1,9 s. (c) La montée : la sève monte dans toute la salle (1,2 à 1,6 tuile par seconde), on grimpe d'un bout à l'autre ; sa dalle est sur un socle, 3 tuiles au-dessus du sol, pour que qui traverse la salle passe dessous. La place des passages percés depuis est gardée (`_ombre`) : rien d'autre du monde ne bouge ; la garniture de ces salles évite ce qu'elles posent maintenant (`R.pris`), celle des voisines voit l'ancienne version (`R.ombre`).
 
 #### 4. Le grand puits (`grand_puits`)
 

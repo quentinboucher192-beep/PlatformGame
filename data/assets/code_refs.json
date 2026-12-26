@@ -861,7 +861,7 @@
   "sounds/root_burst.wav": {
    "game/enemies/BossHazards.cpp": 2,
    "game/enemies/GuardianAttacks.cpp": 1,
-   "game/gameplay/entities/ClockworkNature.cpp": 1,
+   "game/gameplay/entities/ClockworkNature.cpp": 2,
    "game/gameplay/entities/Mechanics8.cpp": 1
   },
   "sounds/score_tick.wav": {

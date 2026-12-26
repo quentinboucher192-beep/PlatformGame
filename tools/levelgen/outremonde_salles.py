@@ -2890,11 +2890,14 @@ def sol_interdit(K, R, v):
     K.sans(R, [levier if v == 1 else socle], tresor + [fin])
 
 
-_LA_MONTEE_TEXTE = ("Au fond de ce puits, une dalle : dès que tu pèses dessus, la porte se ferme et la sève acide monte. "
+# Le danger aux trousses tel qu'il était jusqu'à la 2.218 : on ne le pose plus, mais il est encore construit à blanc
+# (_ombre) pour la place qu'il réservait : les passages des sorties d'après se sont percés à côté de lui, et le monde ne
+# doit pas bouger.
+_LA_MONTEE_TEXTE_2208 = ("Au fond de ce puits, une dalle : dès que tu pèses dessus, la porte se ferme et la sève acide monte. "
                     "Grimpe de branche en branche jusqu'au butin, tout en haut, avant qu'elle te rattrape.")
 
 
-def _la_montee(K, R):
+def _la_montee_2208(K, R):
     """3 La montée (2.208) : un puits contre un mur sans porte, fermé au pied par une porte ouverte. La dalle de son fond
     ferme cette porte et lance une marée (`tide`) de sève acide (un `liquid` qui tue d'une touche) ; on grimpe de branche en
     branche jusqu'à la corniche du butin. Là, la sève redescend et une porte s'ouvre en haut, sur le dehors. Mourir (sortir
@@ -2940,7 +2943,7 @@ def _la_montee(K, R):
     K.reussie(R, fin, "enter", retirer=[dalle], changer={porte_haut: {"open": True}})
     for y in (F - 3, (F + corniche) // 2, corniche - 3):
         L.light(x(6), y, "#b7ff8a", 70, 0.1)
-    L.sign(x(W + 2.5), F, _LA_MONTEE_TEXTE)
+    L.sign(x(W + 2.5), F, _LA_MONTEE_TEXTE_2208)
     for p in K.passages(R):
         K.preuve(R, "jusqu'à la dalle depuis " + p, p, (x(W / 2), F))
     K.preuve(R, "la montée, de la dalle au butin", (x(W / 2), F), tresor[0])
@@ -2948,8 +2951,7 @@ def _la_montee(K, R):
     K.tiers(R, top_limit=F - 12)
 
 
-@type_de_salle(depuis=(1, 1, 10, 1), tension=3, forme="large")
-def danger_aux_trousses(K, R, v):
+def _trousses_2191(K, R, v):
     """Une galerie haute, au-dessus du passage : un mur de ronces s'y met en marche derrière Nova.
     1 La fourche : on court devant lui, par le sol sûr ou par les appuis riches du dessus.
     2 Le butin qui pèse : il ne part que lorsqu'on prend le butin au fond ; on ressort par où l'on est venue.
@@ -2957,7 +2959,7 @@ def danger_aux_trousses(K, R, v):
     4 Se laisser doubler : il va plus vite que Nova ; on se couche dans une fosse, il passe, on repart derrière lui.
     (5, La bande de créatures, n'est pas écrite.)"""
     if v == 3:
-        return _la_montee(K, R)
+        return _la_montee_2208(K, R)
     v = {1: 1, 2: 2, 4: 3}[v]  # dans le code ci-dessous, 3 : se laisser doubler
     L, F, T = K.L, R.F, K.T
     G = F - 18  # le sol de la galerie
@@ -3063,6 +3065,334 @@ def danger_aux_trousses(K, R, v):
         K.preuve(R, "la course devant les ronces", depart, arrivee, mode="NO_DAMAGE", remplace=vite)
     for p in K.passages(R):
         K.preuve(R, "la galerie depuis " + p, p, depart)
+
+
+def _ombre(K, R, ancienne):
+    """L'ancienne salle construite à blanc : rend la place qu'elle réservait (ses réservations, et la boîte de tout ce qu'elle
+    posait hors décor, comme typer) et ce qu'elle posait, puis remet la salle, le hasard et le niveau comme avant. Ses refus
+    restent les siens : la salle refaite va aux mêmes salles. Les passages des sorties d'après se sont percés hors de cette
+    place : la salle refaite la garde (R.empreinte). Les salles voisines sont garnies comme si elle n'avait pas changé
+    (R.ombre) : rien d'autre du monde ne bouge."""
+    L = K.L
+    avant, hasard = copy.deepcopy(R.__dict__), random.getstate()
+    n0, e0, compte = len(L.data["objects"]), len(L.data["events"]), (L._next, L._ev)
+    try:
+        ancienne()
+        posees = L.data["objects"][n0:]
+        return list(R.taken) + [(x / T, y / T, (x + w) / T, (y + h) / T) for x, y, w, h in
+                                (o["rect"] for o in posees if o["type"] not in ("decor", "light", "emitter", "secret_area"))], posees
+    finally:
+        del L.data["objects"][n0:], L.data["events"][e0:]
+        L._next, L._ev = compte
+        R.__dict__.clear()
+        R.__dict__.update(avant)
+        random.setstate(hasard)
+
+
+_LA_MONTEE_TEXTE = ("Sur cette dalle, la sève acide se met à monter dans toute la salle. Grimpe d'un bout à l'autre jusqu'à "
+                    "la corniche du butin, tout en haut : là, elle redescend.")
+_TROUSSES_TEXTES = {
+    1: ("Passé le bord de la salle, un mur de ronces surgit derrière toi et la balaie d'un bout à l'autre : cours ! Au sol, gare "
+        "aux épines, aux tapis et aux créatures ; par les branches, le chemin est riche, mais elles cèdent."),
+    2: ("Au bout de la salle, le butin réveille un mur de ronces qui la balaie d'un bout à l'autre. Regarde bien le chemin à "
+        "l'aller : tu le referas en courant."),
+    3: ("Ici, les ronces vont bien plus vite que toi : inutile de courir. Saute dans une fosse du plancher, laisse-les "
+        "passer au-dessus, puis repars derrière elles."),
+}
+
+
+def _trousses_sol(K, R, x0, x1, sol, sortes):
+    """La course au sol de x0 à x1, sur la ligne `sol` : à la suite, séparées de 3 à 5 tuiles de sol nu, des épreuves tirées
+    de `sortes` (chacune une fois avant qu'une revienne) : « epines » (une rangée à sauter), « mobile » (une fosse d'épines,
+    une plateforme mobile au milieu), « tapis » (deux tapis qui poussent vers les épines entre eux), « creature » (une
+    créature qui barre la route), « souche » (une souche à sauter). Rien où la salle garde un passage. Rend leur nombre."""
+    L, x, posees, ordre = K.L, x0 + random.randint(1, 3), 0, []
+    while True:
+        ordre = ordre or random.sample(sortes, len(sortes))
+        sorte = ordre[0]
+        w = {"epines": random.randint(3, 4), "mobile": 11, "tapis": 11, "creature": 8, "souche": 2}[sorte]
+        if x + w > x1:
+            return posees
+        if not R.free(x, sol - 4, x + w, sol):
+            x += 1
+            continue
+        ordre.pop(0)
+        R.take(x, sol - 4, x + w, sol)
+        if sorte in ("epines", "mobile"):
+            L.spikes(x, x + w, sol)
+            if sorte == "mobile":
+                L.moving(x + 3, sol - 2, 3, 2, 0, speed=50, wait=0.4, phase=random.random(), oneway=True)  # rien ne passe dessous
+        elif sorte == "tapis":
+            L.conveyor(x, x + 4, sol, 90)
+            L.spikes(x + 4, x + 7, sol)
+            L.conveyor(x + 7, x + 11, sol, -90)
+        elif sorte == "creature":
+            K.foe(R, K.enemy_kind(R.id), x + 4, sol, 3)
+        else:
+            L.solid(x, sol - 2, x + 2, sol, K.ROCK)
+        posees += 1
+        x += w + random.randint(3, 5)
+
+
+def _trousses_haut(K, R, x0, x1, y):
+    """La fourche du dessus, de x0 à x1 vers la ligne y : par groupes de 18 tuiles, des appuis de 4 dont un sur deux cède,
+    chacun sous deux éclats ; entre deux groupes, un vide à franchir. Rend le nombre d'éclats."""
+    L, u, eclats = K.L, x0 + 2, 0
+    while u + 18 <= x1:
+        if R.free(u, y - 4, u + 18, y + 1):
+            R.take(u, y - 4, u + 18, y + 1)
+            for k, w in enumerate(_parcours_rang(u, u + 18, 4, 2)):
+                yy = y - random.randint(0, 1)
+                L.crumble(w, yy, 4, delay=0.35, respawn=4.0) if k % 2 else L.oneway(w, w + 4, yy, K.BRANCH)
+                K.shards_over(w, w + 4, yy - 1.5, 2)
+                eclats += 2
+        u += 18 + random.randint(3, 5)
+    return eclats
+
+
+def _trousses_etages(K, R, x0, x1, y):
+    """Le haut de la salle, de la ligne y jusque sous le plafond : un étage de branches toutes les 4 lignes (le double saut),
+    décalé d'un étage à l'autre. Le mur de ronces y passe aussi ; on y gagne les portes hautes et les trous du plafond.
+    Rien où la salle garde un passage. Rend le nombre de branches."""
+    L, n, k = K.L, 0, 0
+    while y >= R.Y0 + 5:
+        for w in _parcours_rang(x0 + (5 if k % 2 else 0), x1, 4, 6):
+            if w + 4 <= x1 and R.free(w - 1, y - 3, w + 5, y + 1):
+                R.take(w - 1, y - 3, w + 5, y + 1)
+                L.oneway(w, w + 4, y, K.BRANCH)
+                n += 1
+        y, k = y - 4, k + 1
+    return n
+
+
+def _trousses_armer(K, dedans, refuges, seuils, murs):
+    """Le mur part toujours derrière Nova. `refuges` {côté : déclencheur au bord de la salle}, `seuils` {côté : [déclencheurs]},
+    `murs` {côté : [murs]} : le k-ième seuil d'un côté lance son k-ième mur. Passer par le bord d'un côté arme ses seuils et
+    désarme ceux d'en face ; un seuil franchi désarme tout le reste : une seule course par visite. `dedans` (toute la salle,
+    posé avant les refuges : à la même image, il passe avant eux) désarme tout quand on y entre ; quand on en sort ou qu'on y
+    meurt, il rend aussi les deux bords."""
+    L = K.L
+    liste = lambda ids: ",".join(ids)
+    tous = seuils["w"] + seuils["e"]
+    L.event(dedans, "enter", [{"type": "disable", "target": liste(tous)}], once=False)
+    L.event(dedans, "exit", [{"type": "disable", "target": liste(tous)}, {"type": "enable", "target": liste(refuges.values())}],
+            once=False)
+    for c, o in (("w", "e"), ("e", "w")):
+        L.event(refuges[c], "enter", [{"type": "enable", "target": liste(seuils[c])}, {"type": "disable", "target": liste(seuils[o])}],
+                once=False)
+        for t, m in zip(seuils[c], murs[c]):
+            L.event(t, "enter", [{"type": "activate", "target": m},
+                                 {"type": "disable", "target": liste([t] + seuils[o] + list(refuges.values()))}], once=False)
+
+
+def _la_montee(K, R):
+    """3 La montée (2.208 ; 2.219 : toute la salle). Une dalle au sol ; dès qu'on pèse dessus, la sève acide (`tide` d'un
+    `liquid` qui tue d'une touche) monte dans toute la salle. On grimpe d'un bout à l'autre, de branche en plateforme mobile,
+    entre des créatures qui volent, jusqu'à la corniche du butin, en haut contre un mur : là, la sève redescend. Sortir de la
+    salle, ou y mourir, la fait redescendre. Avant d'y arriver, au sol, la course de _trousses_sol. Refusée si la salle a une
+    balise : Nova y reviendrait dans la sève. Rien que des objets du moteur."""
+    L, F = K.L, R.F
+    empreinte, ombre = _ombre(K, R, lambda: _la_montee_2208(K, R))
+    haut = min(F - R.Y0, 36)
+    cols, x, s = _mur_qui_ment_bloc(K, R, 16, haut)  # la même place qu'avant contre un mur sans porte
+    if R.balise is not None:
+        raise K.Impossible("la sève monterait jusqu'à la balise")
+    corniche = max(R.Y0 + 7, F - 30)
+    m = -(-(F - corniche - 2) // 4)                          # les étages de la montée, 4 tuiles l'un au-dessus de l'autre
+    D = 10                                                   # d'un étage au suivant, on avance de D tuiles vers le mur
+    up = 12 + D * m                                          # la dalle, à up tuiles du mur
+    if up + 8 > R.x1 - R.X0 - 4:
+        raise K.Impossible("pas assez large pour la montée")
+    gain = _parcours_fiche(K, R, ("eclats", "objet"), mortelle=True)
+    K.objet(L.solid(cols(0, 10)[0], corniche, cols(0, 10)[1], corniche + 1, K.ROCK))["props"]["grip"] = False
+
+    def appui(u, large, haut, bas):
+        """Les bords d'un appui de `large` tuiles centré à u tuiles du mur, ou jusqu'à 4 tuiles à côté : dans le bloc du mur
+        (à cette salle), toujours ; ailleurs, là où la salle ne garde rien. None si rien ne va : là passe un escalier de la
+        salle, il sert d'appui (2.219 : on se pose au plus près, sans trou à franchir entre lui et la montée)."""
+        for du in (0, 1, -1, 2, -2, 3, -3, 4, -4):
+            a, b = sorted((x(u + du - large / 2), x(u + du + large / 2)))
+            if u + du + large / 2 <= 16 or R.free(a, haut, b, bas):
+                R.take(a, haut, b, bas)
+                return a, b
+        return None
+
+    for k in range(1, m + 1):
+        y, u = F - 4 * k, up - D * k                         # l'étage k : un appui à u tuiles du mur, un plus petit à mi-chemin
+        mi = appui(u + D / 2, 3, y - 1, y + 3)
+        if mi:
+            L.oneway(*mi, y + 2, K.BRANCH)
+        ab = appui(u, 5, y - 3, y + 1)
+        if not ab:
+            continue
+        a, b = ab
+        if k % 3 == 1:
+            L.moving(a, y, 3, 3 * -s, 0, speed=45, wait=0.5, phase=random.random(), oneway=True)
+        elif k % 3 == 2:
+            L.crumble(a, y, 5, delay=0.45, respawn=3.0)
+        else:
+            L.oneway(a, b, y, K.BRANCH)
+        if k in (2, m - 1):
+            K.foe(R, K.enemy_kind(R.id, flying=True), x(u + D / 2), y - 2, 4)
+    # La sève dort dans l'épaisseur du sol, sur la couche du fond : la roche la cache. Elle monte jusque sous la corniche.
+    seve = L.obj("liquid", [R.X0 * T, (F + 1) * T, (R.x1 - R.X0) * T, T], "bg_decor", {"kind": "acid"})
+    vitesse = round((1.2 + 0.4 * K.eloignement(R.id)) * T)  # 1,2 à 1,6 tuile par seconde, plus vite loin du Seuil
+    maree = L.obj("tide", [R.X0 * T, F * T, (R.x1 - R.X0) * T, T], "gameplay", {"liquid": seve, "rise": (F - corniche) * T, "speed": vitesse})
+    socle = min(x(up - 2), x(up + 2))  # la dalle sur un socle, 3 tuiles au-dessus du sol : qui traverse la salle passe dessous
+    L.solid(socle, F - 3, socle + 4, F - 2, K.ROCK)
+    R.take(socle, F - 3, socle + 4, F - 2)
+    dalle = L.pressure_plate(socle, F - 3, [], w_tiles=4, world="ruines")
+    L.event(dalle, "pressed", [{"type": "open", "target": maree}], once=False, delay=1.0)
+    dedans = L.trigger(R.X0, R.Y0, R.x1, F, once=False)  # en sortir, ou y mourir, remet tout
+    L.event(dedans, "exit", [{"type": "close", "target": maree}], once=False)
+    tresor = _portes_en_bascule_tresor(K, x(5), corniche, gain, "gfiole", n=8 if gain == "eclats" else 1)
+    fin = L.trigger(*cols(1, 9)[:1], corniche - 4, cols(1, 9)[1], corniche)
+    L.event(fin, "enter", [{"type": "close", "target": maree}])
+    K.reussie(R, fin, "enter", retirer=[dalle])
+    lo, hi = sorted((x(up + 6), R.X0 + 1 if s < 0 else R.x1 - 1))
+    _trousses_sol(K, R, lo, hi, F, ["epines", "tapis", "creature", "souche"])
+    for y in (F - 3, (F + corniche) // 2, corniche - 3):
+        L.light(x(up / 2), y, "#b7ff8a", 70, 0.1)
+    L.sign(x(up + 3.5), F, _LA_MONTEE_TEXTE)
+    K.calme(R, min(x(up - 3), x(up + 5)), F - 4, max(x(up - 3), x(up + 5)), F)
+    for p in K.passages(R):
+        K.preuve(R, "jusqu'à la dalle depuis " + p, p, (x(up), F - 3))
+    K.preuve(R, "la montée, de la dalle au butin", (x(up), F - 3), tresor[0],
+             remplace=[(maree, {"props": {"speed": round(vitesse / 0.7)}})])
+    K.preuve(R, "du butin au sol", (x(5), corniche), (x(up), F))
+    K.tiers(R, top_limit=F - 12)
+    R.empreinte, R.ombre = empreinte, ombre
+
+
+@type_de_salle(depuis=(1, 1, 10, 1), tension=3, forme="large")
+def danger_aux_trousses(K, R, v):
+    """Le danger aux trousses (2.219 : toute la salle). Un mur de ronces, caché au repos (thorn_wall « hidden »), surgit
+    derrière Nova et balaie la salle d'un mur à l'autre, du plafond au sol ; il disparaît au bout de sa course. Il part
+    toujours du côté par où elle est arrivée : passer par un bord de la salle (ses portes) arme ce côté (_trousses_armer), et
+    la course ne se fait qu'une fois par visite. La course n'est jamais nue (_trousses_sol) : épines, fosses d'épines où une
+    plateforme mobile attend, tapis qui poussent vers les épines, créatures qui barrent la route.
+    1 La fourche : au sol, la course ; au-dessus, des appuis dont un sur deux cède, et les éclats.
+    2 Le butin qui pèse : le butin, contre un mur, réveille le mur de ronces ; on traverse la salle en courant devant lui.
+    3 La montée : toute la salle se remplit de sève acide (_la_montee).
+    4 Se laisser doubler : plusieurs murs, bien plus vifs que Nova, au-dessus d'un plancher creusé de fosses ; on s'y couche,
+      ils passent, on repart.
+    (5, La bande de créatures, n'est pas écrite.)"""
+    if v == 3:
+        return _la_montee(K, R)
+    empreinte, ombre = _ombre(K, R, lambda: _trousses_2191(K, R, v))
+    v = {1: 1, 2: 2, 4: 3}[v]  # dans le code ci-dessous, 3 : se laisser doubler
+    L, F, T = K.L, R.F, K.T
+    s = random.choice((1, -1))
+    gain = _parcours_fiche(K, R, ("objet", "eclats") if v == 2 else ("eclats", "objet"))
+    X0, x1, n, Y0 = R.X0, R.x1, R.x1 - R.X0, R.Y0
+    bas = F - 3 if v == 3 else F  # le pied des murs : au-dessus du plancher des fosses
+    if v == 3 and not R.free(X0 + 12, F - 3, x1 - 12, F):
+        raise K.Impossible("le plancher des fosses demande un sol libre")
+
+    def ronces(c, vitesse):
+        m = L.thorn_wall(X0 if c == "w" else x1 - 2, Y0, bas, (n - 12) * (1 if c == "w" else -1), speed=vitesse, damage=2)
+        K.objet(m)["props"]["hidden"] = True
+        return m
+    vit = round((4.0 + 1.0 * K.eloignement(R.id)) * T)  # 4 à 5 tuiles par seconde ; Nova court à 9
+    if v != 2:
+        dedans = L.trigger(X0, Y0, x1, F, once=False)
+        refuges = {"w": L.trigger(X0, Y0, X0 + 10, F, once=False), "e": L.trigger(x1 - 10, Y0, x1, F, once=False)}
+    murs, seuils = {"w": [], "e": []}, {"w": [], "e": []}
+    seuil = lambda u: L.trigger(X0 + u, Y0, X0 + u + 1, F, once=False)
+    vite = lambda: [(m, {"props": {"speed": round(K.objet(m)["props"]["speed"] / 0.7)}}) for m in murs["w"] + murs["e"]]
+    gauche, droite = (X0 + 5, F), (x1 - 5, F)
+    if v == 1:
+        for c, u in (("w", 12), ("e", n - 13)):
+            murs[c].append(ronces(c, vit))
+            seuils[c].append(seuil(u))
+        if gain == "objet":  # la fiole au milieu de la course, sur le sol
+            xm = next((x for d in range(30) for x in (X0 + n // 2 + d, X0 + n // 2 - d) if R.free(x - 2, F - 4, x + 2, F)), None)
+            if xm is None:
+                raise K.Impossible("pas de place pour la fiole")
+            R.take(xm - 2, F - 4, xm + 2, F)
+            _portes_en_bascule_tresor(K, xm, F, gain, "fiole")
+        _trousses_sol(K, R, X0 + 14, x1 - 14, F, ["epines", "mobile", "tapis", "creature", "souche"])
+        if not _trousses_haut(K, R, X0 + 14, x1 - 14, F - 5) and gain == "eclats":
+            raise K.Impossible("pas de place pour les éclats du dessus")
+        _trousses_etages(K, R, X0 + 3, x1 - 3, F - 10)
+        _trousses_armer(K, dedans, refuges, seuils, murs)
+        K.preuve(R, "la course devant les ronces, d'ouest en est", gauche, droite, mode="NO_DAMAGE", remplace=vite())
+        K.preuve(R, "la course devant les ronces, d'est en ouest", droite, gauche, mode="NO_DAMAGE", remplace=vite())
+    elif v == 2:
+        c = "w" if s > 0 else "e"
+        murs[c].append(ronces(c, vit))
+        ub = X0 + 8 if s > 0 else x1 - 10  # le butin, sur une pierre, au-delà de l'escalier d'une porte
+        if not R.free(ub - 1, F - 6, ub + 3, F):
+            raise K.Impossible("pas de place pour le butin")
+        R.take(ub - 1, F - 6, ub + 3, F)
+        L.solid(ub, F - 1, ub + 2, F, K.ROCK)
+        if gain == "objet":
+            butin = L.obj("om_objet", [(ub + 1) * T - 8, (F - 1) * T - 28, 16, 16], props={"objet": "fiole", "n": 1})
+        else:
+            L.shards_line(ub + 1, F - 5.5, ub + 1, F - 2.5, 4)
+            butin = L.data["objects"][-1]["id"]
+        L.light(ub + 1, F - 4, "#ffd98a", 80, 0.1)
+        L.event(butin, "collected", [{"type": "activate", "target": murs[c][0]}], delay=0.6)
+        K.reussie(R, butin, "collected", retirer=murs[c])
+        _trousses_sol(K, R, X0 + 14, x1 - 14, F, ["epines", "mobile", "tapis", "creature", "souche"])
+        _trousses_etages(K, R, X0 + 3, x1 - 3, F - 5)
+        pres, loin = (ub + 1, F - 1), (droite if s > 0 else gauche)  # sur la pierre du butin
+        K.preuve(R, "la course devant les ronces, du butin à l'autre bout", pres, loin, mode="NO_DAMAGE",
+                 remplace=[(murs[c][0], {"props": {"speed": round(vit / 0.7), "active": True}})])
+        for p in K.passages(R):
+            K.preuve(R, "le butin depuis " + p, p, butin)
+    else:
+        # Des fosses symétriques ; de chaque côté, un seuil 7 tuiles avant chacune lance un mur qui atteint la fosse en 1,9 s
+        # (Nova, à 9 tuiles par seconde, y est en 1,1 s) : si vif que d'un seuil on ne gagne que la fosse suivante. Les murs passent au-dessus du plancher (sa ligne : F - 3).
+        moitie = list(range(31, n // 2 - 3, 26))
+        fosses = sorted(moitie + [n - 3 - f for f in moitie])
+        for c in ("w", "e"):
+            for f in (fosses if c == "w" else fosses[::-1]):
+                u = f - 7 if c == "w" else f + 9  # le seuil : 7 tuiles avant la fosse, dans le sens de la course
+                murs[c].append(ronces(c, round(((f - 2) if c == "w" else (n - 5 - f)) * T / 1.9)))  # au bord de la fosse en 1,9 s
+                seuils[c].append(seuil(u))
+        bords = [12] + [b for f in fosses for b in (f, f + 3)] + [n - 12]
+        for u0, u1 in zip(bords[::2], bords[1::2]):
+            L.solid(X0 + u0, F - 3, X0 + u1, F, K.ROCK)
+        R.take(X0 + 12, F - 3, x1 - 12, F)
+        for f in fosses:
+            L.light(X0 + f + 1.5, F - 1, "#7cf0a8", 50, 0.1)
+            K.calme(R, X0 + f, F - 3, X0 + f + 3, F)  # on s'y cache : aucune créature n'y est posée après (peupler)
+        # Entre deux fosses, hors des 7 tuiles que l'on court d'un seuil à sa fosse, une épreuve.
+        for a, b in zip([12] + [f + 3 for f in fosses], fosses + [n - 12]):
+            lo = a + 7 if a != 12 else a + 1
+            hi = b - 7 if b != n - 12 else b - 1
+            _trousses_sol(K, R, X0 + lo, X0 + hi, F - 3, ["epines", "creature", "souche"])
+        K.shards_over(X0 + n / 2 - 4, X0 + n / 2 + 4, F - 4.5, 4)
+        if gain == "objet":  # au fond de la fosse du milieu
+            _portes_en_bascule_tresor(K, X0 + fosses[len(fosses) // 2] + 1.5, F, gain, "fiole")
+        _trousses_etages(K, R, X0 + 3, x1 - 3, F - 8)
+        _trousses_armer(K, dedans, refuges, seuils, murs)
+        # Le solveur ne sait pas attendre au fond d'un trou que le danger passe. Par tronçons : du bord à la première fosse,
+        # devant les murs ; puis, de fosse en fosse, Nova au fond de l'une et son mur déjà sur elle : il passe, elle repart.
+        # Hors du premier tronçon, elle ne passe pas par un bord : « dedans » et les seuils d'en face n'y sont pour rien.
+        for c, o, depart, arrivee in (("w", "e", gauche, droite), ("e", "w", droite, gauche)):
+            ordre = fosses if c == "w" else fosses[::-1]
+            creux = [(X0 + f + 1.5, F) for f in ordre]
+            K.preuve(R, "jusqu'à la première fosse, devant les ronces (%s)" % c, depart, creux[0], mode="NO_DAMAGE", remplace=vite())
+            inertes = [(i, {"type": "light"}) for i in [dedans] + seuils[o]]
+            for k, f in enumerate(ordre):
+                q, u = K.objet(murs[c][k]), (f - 4 if c == "w" else f + 5)  # le mur k, deux tuiles avant sa fosse
+                ici = {"rect": [(X0 + u) * T] + q["rect"][1:],
+                       "props": {**q["props"], "dx": ((n - 12 - u) if c == "w" else -(u - 10)) * T, "active": True}}
+                autres = [x for x in vite() if x[0] != murs[c][k]]
+                K.preuve(R, "le mur %d (%s) passe au-dessus, puis la suite" % (k + 1, c), creux[k],
+                         creux[k + 1] if k + 1 < len(creux) else arrivee, mode="NO_DAMAGE",
+                         remplace=[(murs[c][k], ici)] + autres + inertes)
+    if v != 2:
+        for p in K.passages(R):
+            K.preuve(R, "un bord de la salle depuis " + p, p, gauche if K.passages(R)[p][0] - X0 < n / 2 else droite)
+    for c in ("w", "e"):
+        L.sign(X0 + 9 if c == "w" else x1 - 9, F, _TROUSSES_TEXTES[v])
+        K.calme(R, (X0 + 7) if c == "w" else (x1 - 11), F - 4, (X0 + 11) if c == "w" else (x1 - 7), F)
+    L.emitter(X0, Y0, x1, F, "falling_leaves", 0.6)
+    K.tiers(R, top_limit=F - 13)
+    R.empreinte, R.ombre = empreinte, ombre
 
 
 @type_de_salle(depuis=(0, 1, 1, 1), tension=1, forme="haute")

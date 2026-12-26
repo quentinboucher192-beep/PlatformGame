@@ -3860,6 +3860,14 @@
      "type": "bool"
     },
     {
+     "default": false,
+     "help": "Invisible et sans danger tant qu'il n'est pas lancé ; il disparaît au bout de sa course",
+     "key": "hidden",
+     "label": "Caché au repos",
+     "since": "2.218.0",
+     "type": "bool"
+    },
+    {
      "default": "serre",
      "key": "world",
      "label": "Monde (couleurs)",

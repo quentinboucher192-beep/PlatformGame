@@ -267,7 +267,7 @@ public:
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
-    bool wantsPlayerOverlap() const override { return true; }
+    bool wantsPlayerOverlap() const override { return !asleep(); }
     Rect overlapBox() const override { return box.expanded(-3.0f); }
     void onPlayerStay(GameWorld& w, float dt) override;
     void onPlayerRespawn(GameWorld& w) override;
@@ -277,12 +277,14 @@ public:
     void digest(std::vector<float>& out) const override;
     bool moving() const { return moving_; }
     float travelled() const { return travelled_; }
+    /// 2.219 (simulation 39): « hidden », not there before it sets off nor once at the end of its course.
+    bool asleep() const { return hidden_ && (done_ || (!moving_ && travelled_ <= 0.0f)); }
 
 private:
     void placeAt(float d);
     Vec2 start_, dir_;
     float length_ = 0.0f, speed_ = 70.0f, travelled_ = 0.0f;
-    bool moving_ = false, done_ = false;
+    bool moving_ = false, done_ = false, hidden_ = false;
 };
 
 // ---------------------------------------------------------------- H9 Flocon porteur

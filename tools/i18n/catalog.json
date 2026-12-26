@@ -9348,6 +9348,12 @@
    ]
   },
   {
+   "fr": "Au bout de la salle, le butin réveille un mur de ronces qui la balaie d'un bout à l'autre. Regarde bien le chemin à l'aller : tu le referas en courant.",
+   "where": [
+    "data/outremonde/outremonde.json"
+   ]
+  },
+  {
    "fr": "Au bout du bras droit, la main de magma se referme.",
    "where": [
     "data/raids/entree_pyroclast.json"
@@ -9444,12 +9450,6 @@
    ]
   },
   {
-   "fr": "Au fond de ce puits, une dalle : dès que tu pèses dessus, la porte se ferme et la sève acide monte. Grimpe de branche en branche jusqu'au butin, tout en haut, avant qu'elle te rattrape.",
-   "where": [
-    "data/outremonde/profondeurs.json"
-   ]
-  },
-  {
    "fr": "Au fond de l'étoile, un cœur mort s'est éveillé : Singularis et ses huit phases, dans une arène géante. Une seule vie, aucun checkpoint.",
    "where": [
     "data/levels/noyau_03.json"
@@ -9459,12 +9459,6 @@
    "fr": "Au fond de la crypte",
    "where": [
     "data/achievements/achievements.json"
-   ]
-  },
-  {
-   "fr": "Au fond de la galerie, là-haut, le butin réveille un mur de ronces. Regarde bien le chemin à l'aller : tu le referas en courant.",
-   "where": [
-    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -16561,6 +16555,12 @@
    "fr": "Cacher le joueur",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Caché au repos",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -52791,6 +52791,12 @@
    ]
   },
   {
+   "fr": "Ici, les ronces vont bien plus vite que toi : inutile de courir. Saute dans une fosse du plancher, laisse-les passer au-dessus, puis repars derrière elles.",
+   "where": [
+    "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
    "fr": "Icône",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -55388,6 +55394,12 @@
    "fr": "Invincible désactivé",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Invisible et sans danger tant qu'il n'est pas lancé ; il disparaît au bout de sa course",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -73564,18 +73576,6 @@
    ]
   },
   {
-   "fr": "Là-haut, les ronces vont plus vite que toi : inutile de courir. Descends dans une fosse du plancher, laisse-les passer au-dessus, puis repars derrière elles.",
-   "where": [
-    "data/outremonde/profondeurs.json"
-   ]
-  },
-  {
-   "fr": "Là-haut, un mur de ronces se met en marche dès que tu avances dans la galerie : cours jusqu'au bout. Par le sol, le chemin est sûr ; par les branches, il est riche.",
-   "where": [
-    "data/outremonde/outremonde.json"
-   ]
-  },
-  {
    "fr": "Lâcher de pépins",
    "where": [
     "data/enemies/haute_voile.json"
@@ -84761,6 +84761,12 @@
    ]
   },
   {
+   "fr": "Outremonde : « Le danger aux trousses » se court désormais dans toute la salle (huit salles des Racines). Un mur de ronces, invisible tant qu'il dort, surgit derrière toi du côté par où tu es entrée et balaie la salle du plafond au sol ; au sol, des épines, des plateformes mobiles au-dessus de fosses d'épines, des tapis qui poussent vers les épines et des créatures ; en haut, des branches riches en éclats qui cèdent. « La montée » fait monter la sève dans toute la salle. Les éclats pris dans ces huit salles sont à reprendre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : à la fin du didacticiel d'entrée, devant le Seuil",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -88610,6 +88616,12 @@
    "fr": "Passé ce temps de combat (dans la phase dite), il enrage : plus rapide, des recharges plus courtes.",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "Passé le bord de la salle, un mur de ronces surgit derrière toi et la balaie d'un bout à l'autre : cours ! Au sol, gare aux épines, aux tapis et aux créatures ; par les branches, le chemin est riche, mais elles cèdent.",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -114988,6 +115000,12 @@
    "fr": "SUR CET ORDINATEUR, AVEC LE COMPTE {0}",
    "where": [
     "ui/screens/OnlineMigration.cpp"
+   ]
+  },
+  {
+   "fr": "Sur cette dalle, la sève acide se met à monter dans toute la salle. Grimpe d'un bout à l'autre jusqu'à la corniche du butin, tout en haut : là, elle redescend.",
+   "where": [
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -144497,6 +144515,12 @@
   },
   {
    "fr": "Éditeur : un ennemi peut porter une « Carapace » ; un levier à minuterie qui le vise la lève tant qu'il court.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : un mur de ronces peut être « Caché au repos » : invisible et sans danger tant qu'il n'est pas lancé, il disparaît au bout de sa course.",
    "where": [
     "data/news/changelog.json"
    ]

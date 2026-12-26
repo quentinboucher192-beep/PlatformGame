@@ -209,7 +209,7 @@ TEST_CASE("clockwork: every mechanism is an object of the editor's « Horlogerie
     }
     CHECK(n == 19);  // the eighteen mechanisms, the suspended second's pages apart
     CHECK(std::string(categoryLabel(ObjCategory::Clockwork)) == "Horlogerie");
-    CHECK(kSimulationVersion == 38 && kRankingGeneration == 9);
+    CHECK(kSimulationVersion == 39 && kRankingGeneration == 9);
 }
 
 TEST_CASE("clockwork H1: a gear carries Nova along its crown; a driven gear turns the other way by the ratio of their teeth") {
@@ -470,6 +470,37 @@ TEST_CASE("clockwork H8: invading thorns advance once an event sets them off, st
     lab.run(3);
     CHECK(lab.nova().health < hp);
     CHECK(replayHolds(lab, {pattern(600, 23)}, [](Lab& l) { l.put({600, kGround}); }));
+}
+
+TEST_CASE("clockwork H8, 2.219: hidden thorns are neither there nor harmful at rest, come out when set off, vanish at their end") {
+    Lab lab;
+    const std::string trig = lab.add("trigger", {900, 600, 32, 200});
+    const std::string th = lab.add("thorn_wall", {400, 672, 32, 128}, {{"dx", 192}, {"speed", 96}, {"damage", 1}, {"hidden", true}});
+    lab.event(trig, "enter", "activate", th);
+    lab.start();
+    auto* t = lab.get<ThornWallEntity>(th);
+    const int hp = lab.nova().health;
+    lab.put({416, kGround});  // standing where they wait: nothing
+    lab.run(60);
+    CHECK(t->asleep());
+    CHECK(lab.nova().health == hp);
+    lab.put({916, kGround});
+    lab.run(2);
+    CHECK(t->moving());
+    CHECK(!t->asleep());
+    lab.put({1400, kGround});
+    lab.run(20);
+    lab.put({t->box.x + 16.0f, kGround});  // in their way: hurt
+    lab.run(3);
+    CHECK(lab.nova().health < hp);
+    lab.put({1400, kGround});
+    lab.run(300);
+    CHECK(std::abs(t->box.x - 592.0f) < 0.01f && t->asleep());  // their end: gone
+    const int now = lab.nova().health;
+    lab.put({608, kGround});
+    lab.run(3);
+    CHECK(lab.nova().health == now);
+    CHECK(replayHolds(lab, {pattern(600, 31)}, [](Lab& l) { l.put({916, kGround}); }));
 }
 
 TEST_CASE("clockwork H9: a carrying snowflake comes down slowly with Nova on it, melts at the bottom and forms again at the top") {

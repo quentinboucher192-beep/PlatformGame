@@ -206,6 +206,7 @@ void ThornWallEntity::init(GameWorld& w) {
     dir_ = length_ > 0.0f ? d / length_ : Vec2{};
     speed_ = std::max(1.0f, obj_.prop<float>("speed", 70.0f));
     moving_ = obj_.prop<bool>("active", false);
+    hidden_ = obj_.prop<bool>("hidden", false);
 }
 
 void ThornWallEntity::placeAt(float d) {
@@ -237,8 +238,12 @@ void ThornWallEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
     w.damagePlayer(d);
 }
 
-bool ThornWallEntity::handleAction(GameWorld& /*w*/, const std::string& action, const Json&) {
+bool ThornWallEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
     if (action == "activate" || action == "enable" || action == "open") {
+        if (asleep() && !done_) {  // 2.219: hidden, it bursts out of the ground where it waited
+            w.particles().emit("crumble_debris", box.center(), 1.0f);
+            w.playSound("sounds/root_burst.wav", box.center(), 0.8f);
+        }
         if (!done_) moving_ = true;
     } else if (action == "disable" || action == "close") {
         moving_ = false;
@@ -282,7 +287,7 @@ void ThornWallEntity::render(RenderContext& ctx) {
         ctx.r.drawWorldLine(obj_.rect.center(), obj_.rect.center() + dir_ * length_, shade(2).withAlphaF(0.6f), 1.0f);
         ctx.r.drawWorldRect(obj_.rect.translated(dir_ * length_), shade(2).withAlphaF(0.35f), 1.0f);
     }
-    if (!sheet_) return;
+    if (!sheet_ || (asleep() && !ctx.editor)) return;
     const float wig = moving_ ? dmath::sin(ctx.time * 9.0f) * 1.0f : 0.0f;
     const int cols = std::max(1, static_cast<int>(std::ceil(box.w / 32.0f)));
     const int rows = std::max(1, static_cast<int>(std::ceil(box.h / 32.0f)));

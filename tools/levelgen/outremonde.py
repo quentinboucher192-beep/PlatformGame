@@ -719,6 +719,9 @@ class Room:
         self.fiche, self.reussie, self.preuves, self.calmes = None, None, {"preuves": [], "sans": []}, []
         self.objets, self.evenements = [], []  # and what it is made of
         self.posees = None  # a plain room once laid: (type, box in tiles, patrol in tiles) of all it holds, for the passages added since
+        self.empreinte = None  # 2.219: a type rebuilt keeps the place its first version took (outremonde_salles._ombre)
+        self.pris = None  # and what it takes now: its garnish keeps off that
+        self.ombre = []  # and what it laid: its neighbours are garnished as before
 
     def free(self, x0, y0, x1, y1):
         if x0 < self.X0 or x1 > self.x1 or y0 < self.Y0 or y1 > self.F:
@@ -1442,6 +1445,8 @@ def typer(R):
             if o["type"] not in ("decor", "light", "emitter", "secret_area"):
                 x, y, w, h = (v / T for v in o["rect"])
                 R.take(x, y, x + w, y + h)
+        if R.empreinte is not None:  # the passages added since were cut beside its first version: they still are
+            R.pris, R.taken = R.taken, list(R.empreinte)
     else:
         R.__dict__.update(avant)
     d["objects"], d["events"] = world
@@ -1487,6 +1492,9 @@ def ouvrir_tard(R, first):
         reserve_links(R, late=True)
 
 
+GENENT = {"solid", "spikes", "conveyor", "moving_platform", "crumble_platform", "oneway", "enemy"}  # what would stand in a passage
+
+
 def batir(rid):
     """Lays a room: release by release, hearts and corniches count as before."""
     global hearts, corniches
@@ -1496,7 +1504,17 @@ def batir(rid):
     kind = "salle"
     rect = [R.x0 * T, R.y0 * T, (R.x1 - R.x0) * T, (R.y1 - R.y0) * T]
     if R.fiche:  # built once and for all: only a passage added since joins it
-        d["objects"] += R.objets
+        objets = R.objets
+        if R.empreinte is not None:  # 2.219: rebuilt beyond the place of its first version, a passage added since may cross it
+            zones = [porte(R, side, sol) for side, sol in R.doors[R.own[0]:]] + [trou(R, hx, way) for hx, way in R.holes[R.own[1]:]]
+            gene = lambda o: o["type"] in GENENT and any(
+                o["rect"][0] < c * T and a * T < o["rect"][0] + o["rect"][2] and o["rect"][1] < e * T and b * T < o["rect"][1] + o["rect"][3]
+                for a, b, c, e in zones)
+            for o in objets:
+                if gene(o):
+                    print("%s : %s %s ôté, sur un passage ajouté depuis" % (rid, o["type"], o["id"]))
+            objets = [o for o in objets if not gene(o)]
+        d["objects"] += objets
         d["events"] += R.evenements
         reserve_links(R, late=True)
     elif rid == "seuil":
@@ -1863,7 +1881,7 @@ def garnir_salle(R, mine):
     """2.209 : la salle garnie jusqu'à 80 % (outremonde_garnir), après tout le reste : ce qu'elle tient reste où il est, rien
     de livré ne bouge ni ne change de nom, et son propre hasard ne change pas les tirages des autres."""
     rng = random.Random("garnir " + R.id)
-    reserve = list(R.taken) + [porte(R, side, sol) for side, sol in R.doors] + [trou(R, hx, way) for hx, way in R.holes]
+    reserve = list(R.taken if R.pris is None else R.pris) + [porte(R, side, sol) for side, sol in R.doors] + [trou(R, hx, way) for hx, way in R.holes]
     reserve += [(R.x0 + a - 1, R.F - 7, R.x0 + b + 1, R.F) for a, b in places(R)]
     reserve += [(int(x // T), int(y // T), int(-(-(x + w) // T)), int(-(-(y + h) // T))) for x, y, w, h in R.calmes]
     if R.balise is not None:
@@ -1916,25 +1934,35 @@ def garnir_salle(R, mine):
 
 GARNIES = {}
 _avant_garnir = len(d["objects"])
-_index = {}
-for o in d["objects"]:
-    x, y, w, h = o["rect"]
-    for cx in range(int(x // T) // CW, int((x + w) // T) // CW + 1):
-        for cy in range(int(y // T) // CH, int((y + h) // T) // CH + 1):
-            _index.setdefault((cx, cy), []).append(o)
+
+
+def indexer(objets):
+    index = {}
+    for o in objets:
+        x, y, w, h = o["rect"]
+        for cx in range(int(x // T) // CW, int((x + w) // T) // CW + 1):
+            for cy in range(int(y // T) // CH, int((y + h) // T) // CH + 1):
+                index.setdefault((cx, cy), []).append(o)
+    return index
+
+
+_index = indexer(d["objects"])
+# 2.219: a room rebuilt (R.ombre) is seen by its neighbours as it was: what spills over their walls stays the same
+_refaits = {id(o) for R in rooms.values() if R.ombre for o in R.objets}
+_avant = indexer([o for o in d["objects"] if id(o) not in _refaits] + [o for R in rooms.values() for o in R.ombre]) if _refaits else _index
 for m in meta_rooms:
     R = rooms.get(m["id"])
     if m["kind"] == "salle" and m["id"] not in hidden:
         vus, mine = set(), []
         for cx in range(R.x0 // CW, R.x1 // CW):
             for cy in range(R.y0 // CH, R.y1 // CH):
-                for o in _index.get((cx, cy), []):
+                for o in (_index if R.ombre else _avant).get((cx, cy), []):
                     x, y, w, h = o["rect"]
                     if id(o) not in vus and x < R.x1 * T and R.x0 * T < x + w and y < R.y1 * T and R.y0 * T < y + h:
                         vus.add(id(o))
                         mine.append(o)
         garnir_salle(R, mine)
-del _index
+del _index, _avant
 garnis = {o["id"] for o in d["objects"][_avant_garnir:] if o["type"] == "shard"}
 g = list(GARNIES.values())
 print("garnir : %d salles, %.0f %% → %.0f %% en moyenne ; %d au-dessus de 80 %% (%d avant) ; %s" % (
