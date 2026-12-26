@@ -25023,6 +25023,21 @@
     "Aucun aperçu des salles en cours n'est en ligne.": "No preview of the rooms in progress is online.",
     "Retirer cette phase": "Remove this phase",
     "Un boss garde au moins une phase.": "A boss keeps at least one phase.",
-    "Le jeu range les phases par leur seuil de PV, du plus haut au plus bas.": "The game sorts the phases by their HP threshold, from highest to lowest."
+    "Le jeu range les phases par leur seuil de PV, du plus haut au plus bas.": "The game sorts the phases by their HP threshold, from highest to lowest.",
+    "Créatures ordinaires": "Ordinary creatures",
+    "Enregistré : chaque jeu en ligne le prend à sa prochaine entrée dans l'Outremonde (ou après une chute) et le garde hors ligne.": "Saved: every online game takes it the next time it enters the Otherworld (or after a fall) and keeps it offline.",
+    "Force selon la distance": "Strength by distance",
+    "Monde : +{0} %": "World: +{0} %",
+    "Plus une salle est loin du Seuil, plus ses créatures ont de PV et frappent fort : le pourcentage choisi s'ajoute aux deux, et elles attaquent moitié autant plus souvent (+50 % : attaques 25 % plus fréquentes). Vide : la valeur du monde. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.": "The further a room is from the Threshold, the more HP its creatures have and the harder they hit: the chosen percentage is added to both, and they attack half that much more often (+50 %: attacks 25 % more frequent). Empty: the world's value. Bosses are set in “Bosses and guardians”. Every change goes to the Log.",
+    "Un pourcentage entier entre 0 et 300, ou vide pour celui du monde.": "A whole percentage between 0 and 300, or empty for the world's.",
+    "a changé la force des créatures de l'Outremonde selon la distance (Config)": "changed the strength of the Otherworld's creatures by distance (Config)",
+    "{0} : PV et coups en plus, en % (vide : {1}, celui du monde)": "{0}: extra HP and blows, in % (empty: {1}, the world's)",
+    "À {0} salles ou plus du Seuil": "{0} rooms or more from the Threshold",
+    "À {0} à {1} salles du Seuil": "{0} to {1} rooms from the Threshold",
+    "combat rejoué, même déjà battu": "fight replayed, even if already beaten",
+    "Outremonde, mode admin : choisir un boss dans le dossier « Boss » relance son combat même s'il est déjà battu, dans sa salle telle qu'avant le combat, pour tester les réglages du site. La sauvegarde n'est pas touchée : il reste battu et ne redonne pas sa récompense.": "Otherworld, admin mode: choosing a boss in the “Boss” folder starts its fight again even if it is already beaten, in its room as it was before the fight, to test the site's settings. The save is not touched: it stays beaten and does not give its reward again.",
+    "Site (Admin › Config) : un onglet « Force selon la distance » règle, pour chaque palier de 20 salles depuis le Seuil, le pourcentage de PV et de coups en plus des créatures de l'Outremonde (les boss se règlent à part). Le jeu le prend à la prochaine entrée dans l'Outremonde et le garde hors ligne ; le mode admin montre la force réglée.": "Site (Admin › Config): a “Strength by distance” tab sets, for each band of 20 rooms from the Threshold, the percentage of extra HP and blows of the Otherworld's creatures (bosses are set apart). The game takes it the next time it enters the Otherworld and keeps it offline; the admin mode shows the strength set.",
+    "palier inconnu": "unknown band",
+    "un pourcentage entre 0 et 300": "a percentage from 0 to 300"
   }
 }

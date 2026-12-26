@@ -4,6 +4,8 @@
 // travel is an order given to the game (Ordre::Admin), and the scene places her only if the account is still one.
 // 2.217: « Commenter cette salle » sends a remark on the room Nova stands in (POST /outremonde/comments); the site shows
 // it with how far its handling went (Admin › Config › Commentaires des salles).
+// 2.220: a boss of the list is fought again even if beaten (Commande::admin rejouer); the force shown is the site's
+// (Admin › Config › Force selon la distance, outremonde::forceReglee).
 
 #include <algorithm>
 #include <cctype>
@@ -59,14 +61,15 @@ public:
                 const std::string region = regionName(s.region);
                 // 2.216: how much stronger its creatures are than near the Seuil (outremonde.py force_de), before going.
                 std::string detail = i18n::tr(region);
-                if (const int pv = static_cast<int>(std::lround((s.force - 1.0f) * 100.0f)); pv > 0)
+                const float force = outremonde::forceReglee(s.force);
+                if (const int pv = static_cast<int>(std::lround((force - 1.0f) * 100.0f)); pv > 0)
                     detail += "   ·   " + i18n::tr("créatures : PV et coups +" + std::to_string(pv) + " %, attaques " +
-                                                   std::to_string(static_cast<int>(std::lround((s.force - 1.0f) * 50.0f))) + " % plus fréquentes");
+                                                   std::to_string(static_cast<int>(std::lround((force - 1.0f) * 50.0f))) + " % plus fréquentes");
                 add(t != monde.types.end() ? t->second : dossierDeSorte(s.type), s.id, s.id, detail, rang);
                 for (const std::string& b : s.boss) {
                     const EnemyDefinition* d = g_.content.enemy(b);
                     const std::string nom = d ? i18n::tr(d->name) : b;
-                    add(kBoss, nom, nom, s.id + " · " + i18n::tr(region), rang);
+                    add(kBoss, nom, nom, s.id + " · " + i18n::tr(region) + " · " + i18n::tr("combat rejoué, même déjà battu"), rang, true);
                 }
                 ++rang;
             }
@@ -134,6 +137,7 @@ public:
         float yy = list.y - ui.scrollOffset();
         const float rw = list.w - ui.s(16);
         int choisi = -1;
+        bool rejouer = false;
         for (const folders::Row& fr : rows) {
             if (fr.header) {
                 const Rect hr{list.x, yy, rw, headH};
@@ -156,14 +160,16 @@ public:
             bs.align = Align::Left;
             // Off screen too: its stop is registered (keyboard and gamepad reach every row).
             const std::string text = it.titre + "   ·   " + it.detail;
-            if (cframe::button(ui, "go" + std::to_string(fr.index), row, i18n::keep(ui.elide(text, FontFace::Bold, 16, row.w - ui.s(40))), bs))
+            if (cframe::button(ui, "go" + std::to_string(fr.index), row, i18n::keep(ui.elide(text, FontFace::Bold, 16, row.w - ui.s(40))), bs)) {
                 choisi = it.rang;
+                rejouer = it.rejouer;
+            }
         }
         ui.endScroll();
         Glyphs::drawHint(ui, Action::MenuBack, "Retour", {x, panel.bottom() - ui.s(32)}, ui.s(28));
         ui.popId();
         if (choisi >= 0) {
-            game_.outremondeOrder(outremonde::Commande::admin(choisi).pack());
+            game_.outremondeOrder(outremonde::Commande::admin(choisi, rejouer).pack());
             g_.app.popScene();  // the pause closes behind it once the visit is leaving (PauseScene, omCarte_)
         } else if (ecrire_ && (annuler || ui.backPressed())) {
             ecrire_ = false;  // Retour leaves the remark first, the mode next
@@ -202,12 +208,13 @@ private:
     struct Item {
         std::string titre, detail;  // as shown (translated)
         int rang = 0;               // in the world's admin list
+        bool rejouer = false;       // 2.220: a boss, fought again even if beaten
     };
 
     /// `titre` and `detail` as shown (translated already); the folder in French (FolderList translates it).
-    void add(const std::string& dossier, const std::string& tri, const std::string& titre, const std::string& detail, int rang) {
+    void add(const std::string& dossier, const std::string& tri, const std::string& titre, const std::string& detail, int rang, bool rejouer = false) {
         entries_.push_back({dossier, tri, static_cast<int>(items_.size())});
-        items_.push_back({titre, detail, rang});
+        items_.push_back({titre, detail, rang, rejouer});
     }
 
     GameServices& g_;

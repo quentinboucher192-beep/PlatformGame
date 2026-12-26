@@ -1,6 +1,7 @@
 // 2.178 Config: the secret relics that open each campaign planet and level (GET/PUT /site/config/unlocks). An empty
 // field is the game's own number; the games read the changes at their next connection, with no new version.
 // 2.216: two more tabs, the bosses and guardians (bosses.js) and the shop prices of L'Outremonde.
+// 2.220: one more, the force of L'Outremonde's creatures by distance from the Seuil.
 // 2.217: the room comments sent from the game's admin mode, with their follow-up (read-only).
 // 2.219: each comment shows its steps (sent, read, being done, fixed) and draws its rooms on the map of the wiki.
 
@@ -178,6 +179,85 @@ function renderPrices(box, data, ctx) {
         }
     });
     fill(box, h("p", { class: "dim" }, t("Prix des boutiques de l'Outremonde, en éclats. Vide : le prix du monde. Chaque changement va au Journal.")), form);
+}
+
+// 2.220: the force of L'Outremonde's creatures by their distance from the Seuil (GET/PUT /site/config/forces), by band
+// of 20 rooms. An empty field is the world's percent; every game takes the change at its next visit built and keeps it
+// for offline play. The bosses are set apart (« Boss et gardiens »).
+function renderForces(box, data, ctx) {
+    const inputs = [];
+    const status = h("p", { class: "status-line", role: "status" });
+    const save = h("button", { type: "submit", class: "button primary" }, t("Enregistrer"));
+    const where = (b) => (b.to === null ? t("À {0} salles ou plus du Seuil", b.from) : t("À {0} à {1} salles du Seuil", b.from, b.to));
+    const form = h(
+        "form",
+        { class: "config-form" },
+        h(
+            "section",
+            { class: "card config-planet" },
+            h("h2", {}, t("Créatures ordinaires")),
+            h(
+                "ul",
+                { class: "config-levels" },
+                data.bands.map((b) => {
+                    const input = h("input", {
+                        type: "number",
+                        min: "0",
+                        max: "300",
+                        step: "1",
+                        inputmode: "numeric",
+                        class: "relics-input",
+                        value: b.percent ?? "",
+                        placeholder: String(b.default),
+                        "aria-label": t("{0} : PV et coups en plus, en % (vide : {1}, celui du monde)", where(b), b.default),
+                    });
+                    inputs.push({ band: String(b.band), input, before: b.percent });
+                    return h(
+                        "li",
+                        {},
+                        h("span", { class: "config-level-name" }, where(b)),
+                        h("label", {}, "+", input, " ", "%"),
+                        " ",
+                        h("span", { class: "dim small" }, t("Monde : +{0} %", b.default), b.updated_by ? " · " + t("changé par {0} le {1}", b.updated_by, when(b.updated_at)) : ""),
+                    );
+                }),
+            ),
+        ),
+        h("div", { class: "config-actions" }, save, status),
+    );
+    form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const changes = {};
+        for (const { band, input, before } of inputs) {
+            const raw = input.value.trim();
+            const now = raw === "" ? null : Number(raw);
+            if (now !== null && !(Number.isInteger(now) && now >= 0 && now <= 300)) {
+                status.textContent = t("Un pourcentage entier entre 0 et 300, ou vide pour celui du monde.");
+                input.focus();
+                return;
+            }
+            if (now !== before) changes[band] = now;
+        }
+        if (Object.keys(changes).length === 0) {
+            status.textContent = t("Rien n'a changé.");
+            return;
+        }
+        save.disabled = true;
+        status.textContent = t("Enregistrement…");
+        try {
+            renderForces(box, await api("PUT", "/config/forces", changes), ctx);
+            box.querySelector(".config-actions .status-line").textContent = t("Enregistré : chaque jeu en ligne le prend à sa prochaine entrée dans l'Outremonde (ou après une chute) et le garde hors ligne.");
+        } catch (e) {
+            if (e instanceof ApiError && e.sessionLost) return ctx.sessionLost(e);
+            status.textContent = errorText(e);
+            save.disabled = false;
+        }
+    });
+    fill(
+        box,
+        h("p", { class: "dim" }, t("Plus une salle est loin du Seuil, plus ses créatures ont de PV et frappent fort : le pourcentage choisi s'ajoute aux deux, et elles attaquent moitié autant plus souvent (+50 % : attaques 25 % plus fréquentes). Vide : la valeur du monde. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.")),
+        form,
+    );
 }
 
 // 2.217: the remarks sent from the game's admin mode, newest first, each with how far its handling went (read from the
@@ -365,6 +445,7 @@ const TABS = () => [
     ["relics", t("Reliques"), async (box, ctx) => render(box, await api("GET", "/config/unlocks"), ctx)],
     ["bosses", t("Boss et gardiens"), renderBosses],
     ["prices", t("Prix des boutiques"), async (box, ctx) => renderPrices(box, await api("GET", "/config/prices"), ctx)],
+    ["forces", t("Force selon la distance"), async (box, ctx) => renderForces(box, await api("GET", "/config/forces"), ctx)],
     ["comments", t("Commentaires des salles"), async (box) => renderComments(box, await api("GET", "/config/comments"))],
 ];
 let tab = "relics";

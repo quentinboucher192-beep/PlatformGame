@@ -3022,7 +3022,17 @@ void GameScene::outremondePrepare() {
     for (const std::string& id : opt_.outremondeNeuves)  // met in the visit before this one, not yet shown
         if (omSave_.vues.contains(id)) omNeuves_.insert(id);
     opt_.outremondeNeuves.clear();
-    const outremonde::Start st = outremonde::apply(level_, omSave_);
+    // 2.220, le mode admin « Rejouer »: the boss chosen in the list fought again, for an administrator's account only.
+    std::string rejouee;
+    if (const Json a = jfield(omSave_.objets, "admin");
+        a.is_number_integer() && jfield(omSave_.objets, "rejouer") == true && g_.online.isAdmin() && !opt_.outremondeEssai) {
+        const outremonde::Monde monde = outremonde::Monde::lire();
+        const outremonde::Monde::Fichier* f = nullptr;
+        const std::string ici = opt_.outremondeFichier.empty() ? monde.fichiers.front().id : opt_.outremondeFichier;
+        if (const outremonde::Monde::Fichier::Salle* s = monde.salleDeRang(static_cast<int>(a.get<int64_t>()), &f); s && f->id == ici) rejouee = s->id;
+    }
+    const outremonde::Start st = outremonde::apply(level_, omSave_, rejouee);
+    if (!opt_.outremondeEssai) outremonde::appliquerForces(level_);  // 2.220: the site's force by distance (not the Antichambre's)
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
     omShards_ = st.shards;

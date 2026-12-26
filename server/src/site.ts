@@ -34,6 +34,7 @@ import type { PlayerRow } from "./model";
 import { summaryOf } from "./moderation";
 import * as campaignUnlocks from "./campaignUnlocks";
 import * as outremondeComments from "./outremondeComments";
+import * as outremondeForces from "./outremondeForces";
 import * as outremondePrices from "./outremondePrices";
 import * as liveEvents from "./liveEvents";
 import * as editor from "./siteEditor";
@@ -537,6 +538,17 @@ export async function listPrices(ctx: Ctx): Promise<Response> {
 /** PUT /site/config/prices — prices changed, or put back to the world's (null). */
 export async function putPrices(ctx: Ctx): Promise<Response> {
     return outremondePrices.sitePut(ctx, await requireSite(ctx));
+}
+
+/** GET /site/config/forces — Config: the creatures' force by distance from the Seuil, by band (2.220). */
+export async function listForces(ctx: Ctx): Promise<Response> {
+    await requireSite(ctx);
+    return outremondeForces.siteList(ctx);
+}
+
+/** PUT /site/config/forces — percents changed, or put back to the world's (null). */
+export async function putForces(ctx: Ctx): Promise<Response> {
+    return outremondeForces.sitePut(ctx, await requireSite(ctx));
 }
 
 /** GET /site/config/comments — Config: the room comments sent from the game's admin mode, with their follow-up (2.217). */

@@ -224,6 +224,7 @@ void Partie::ordreAdmin(GameWorld& w, Commande k) {
     // who plays, so it only keeps the mark; the scene places her there for an administrator's account only.
     if (!w.player().alive() || suite_ != Suite::Aucune || sansSauvegarde_) return;
     etat.admin = static_cast<int>(k.b) << 8 | static_cast<int>(k.c);
+    etat.rejouer = k.a == 1;  // 2.220: a boss of the list, fought again
     w.playSound("sounds/teleport_out.wav", w.player().center(), 0.8f);
     suite_ = Suite::Retour;
     modifie_ = true;

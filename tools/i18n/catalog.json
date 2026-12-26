@@ -2012,6 +2012,12 @@
    ]
   },
   {
+   "fr": "a changé la force des créatures de l'Outremonde selon la distance (Config)",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a changé le niveau du salon d'un joueur : {0} → {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -9951,6 +9957,7 @@
    "fr": "aucun changement",
    "where": [
     "server/src/campaignUnlocks.ts",
+    "server/src/outremondeForces.ts",
     "server/src/outremondePrices.ts"
    ]
   },
@@ -25271,6 +25278,12 @@
    ]
   },
   {
+   "fr": "combat rejoué, même déjà battu",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
    "fr": "combat · {0} groupe",
    "where": [
     "ui/screens/RaidBranchScene.cpp"
@@ -30608,6 +30621,12 @@
    "fr": "créatures au bestiaire",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Créatures ordinaires",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -41712,6 +41731,12 @@
    ]
   },
   {
+   "fr": "Enregistré : chaque jeu en ligne le prend à sa prochaine entrée dans l'Outremonde (ou après une chute) et le garde hors ligne.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Enregistré : chaque jeu en ligne prend ces prix tout de suite et les garde hors ligne.",
    "where": [
     "server/site/config.js"
@@ -46722,7 +46747,8 @@
    "fr": "force",
    "where": [
     "game/gameplay/entities/ZoneEntities.cpp",
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -46747,6 +46773,12 @@
    "fr": "Force du rebond",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Force selon la distance",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -77136,6 +77168,12 @@
    ]
   },
   {
+   "fr": "Monde : +{0} %",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Monde : {0}",
    "where": [
     "server/site/config.js",
@@ -84803,6 +84841,12 @@
    ]
   },
   {
+   "fr": "Outremonde, mode admin : choisir un boss dans le dossier « Boss » relance son combat même s'il est déjà battu, dans sa salle telle qu'avant le combat, pour tester les réglages du site. La sauvegarde n'est pas touchée : il reste battu et ne redonne pas sa récompense.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Ouvert",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -85706,6 +85750,12 @@
    "fr": "Palier de {0} étoiles",
    "where": [
     "ui/screens/RewardsScene.cpp"
+   ]
+  },
+  {
+   "fr": "palier inconnu",
+   "where": [
+    "server/src/outremondeForces.ts"
    ]
   },
   {
@@ -91896,6 +91946,12 @@
    "fr": "Plus tôt",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Plus une salle est loin du Seuil, plus ses créatures ont de PV et frappent fort : le pourcentage choisi s'ajoute aux deux, et elles attaquent moitié autant plus souvent (+50 % : attaques 25 % plus fréquentes). Vide : la valeur du monde. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -111461,6 +111517,12 @@
    ]
   },
   {
+   "fr": "Site (Admin › Config) : un onglet « Force selon la distance » règle, pour chaque palier de 20 salles depuis le Seuil, le pourcentage de PV et de coups en plus des créatures de l'Outremonde (les boss se règlent à part). Le jeu le prend à la prochaine entrée dans l'Outremonde et le garde hors ligne ; le mode admin montre la force réglée.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Site : connecté à ton compte, la carte de l'Outremonde du wiki suit ta progression en direct (Ma progression).",
    "where": [
     "data/news/changelog.json"
@@ -124827,6 +124889,18 @@
    ]
   },
   {
+   "fr": "Un pourcentage entier entre 0 et 300, ou vide pour celui du monde.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "un pourcentage entre 0 et 300",
+   "where": [
+    "server/src/outremondeForces.ts"
+   ]
+  },
+  {
    "fr": "Un pouvoir choisi n'est pas encore obtenu ici : ce segment ne comptera pas dans la SOB.",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -134738,6 +134812,12 @@
    ]
   },
   {
+   "fr": "{0} : PV et coups en plus, en % (vide : {1}, celui du monde)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "{0} : recharge",
    "where": [
     "game/online/EnemyChanges.cpp"
@@ -142673,6 +142753,18 @@
    "where": [
     "ui/screens/CoopGameScene.cpp",
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "À {0} salles ou plus du Seuil",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "À {0} à {1} salles du Seuil",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {

@@ -45,6 +45,7 @@ const ACTIONS = {
     admin_campaign_medals: [N_("Campagne"), N_("a changé les temps des médailles d'un niveau de la campagne")],
     admin_campaign_unlocks: [N_("Campagne"), N_("a changé les reliques qui débloquent la campagne (Config)")],
     admin_outremonde_prices: [N_("Campagne"), N_("a changé les prix des boutiques de l'Outremonde (Config)")],
+    admin_outremonde_forces: [N_("Campagne"), N_("a changé la force des créatures de l'Outremonde selon la distance (Config)")],
     admin_outremonde_comment: [N_("Campagne"), N_("a commenté une salle de l'Outremonde depuis le jeu (mode admin)")],
     admin_creation_created: [N_("Création"), N_("a créé une création")],
     admin_creation_updated: [N_("Création"), N_("a modifié une création")],

@@ -369,7 +369,19 @@ cachées, chaque type du catalogue sous son nom, et les salles ordinaires. Clavi
 * **La force** (2.216) : une salle dont les créatures sont plus fortes qu'au Seuil (« force » d'`outremonde.py`, un
   quart de plus tous les 20 de profondeur, × 2 au plus) le dit sur sa ligne avant qu'on y aille : « créatures : PV et
   coups +50 %, attaques 25 % plus fréquentes » (PV et coups × la force, attaques (f + 1) / 2 fois plus souvent). Les
-  boss ont leur propre force et ne sont pas comptés ; une salle à la force du Seuil n'affiche rien de plus.
+  boss ont leur propre force et ne sont pas comptés ; une salle à la force du Seuil n'affiche rien de plus. Depuis la
+  2.220, la force montrée est celle que le site a réglée pour son palier (« Force selon la distance », plus bas).
+* **Rejouer un boss** (2.220) : une ligne du dossier « Boss » donne `Commande::admin(rang, true)` (l'octet a à 1). Le
+  monde garde aussi `Etat::rejouer` (clé « rejouer », effacée à l'arrivée avec « admin ») ; la scène, pour un compte
+  administrateur, construit la visite avec `apply(niveau, sauvegarde, salle)` : dans cette salle, ses gardiens, leur
+  zone de combat et ce que la salle réussie avait changé sont là comme avant le combat. La sauvegarde n'est pas
+  touchée : le boss reste battu, sa récompense déjà prise ne revient pas, et une chute pendant le combat ramène à la
+  dernière balise, boss parti (on le rechoisit dans la liste pour recommencer).
+* **Force selon la distance** (2.220) : chaque créature ordinaire porte la force de son palier de 20 salles (1, 1,25
+  … 2, `force_de`). Le site peut donner à chaque palier son propre pourcentage (Admin › Config › Force selon la
+  distance, de 0 à 300 %, `GET /outremonde/forces`) ; le jeu le lit au retour au menu et le garde hors ligne
+  (`<utilisateur>/online/outremonde_forces.json`), et `appliquerForces` le pose sur la visite suivante (une entrée, une
+  chute), pas dans l'Antichambre. Les boss se règlent à part (« Boss et gardiens »).
 * **L'ordre** : choisir une salle donne `Ordre::Admin` (`Commande::admin(rang)`, le rang dans la liste des fichiers mis
   bout à bout) par les entrées, comme le voyage. Le monde garde la marque (`Etat::admin`, clé « admin ») et relance la
   visite ; la scène place Nova au point d'arrivée **seulement si le compte est toujours administrateur** (une marque

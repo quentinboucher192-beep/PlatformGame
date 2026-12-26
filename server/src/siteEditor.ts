@@ -542,9 +542,10 @@ export async function contentStamp(db: D1Database): Promise<string> {
             `SELECT (SELECT COALESCE(MAX(id), 0) FROM campaign_level_changes) AS c, (SELECT COUNT(*) FROM enemy_revisions) AS e,
                     (SELECT COUNT(*) FROM enemy_creations) AS k, (SELECT COUNT(*) FROM enemy_deletions) AS d,
                     (SELECT COALESCE(MAX(updated_at), '') FROM campaign_medals) AS m,
-                    (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_prices) AS p`,
+                    (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_prices) AS p,
+                    (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_forces) AS f`,
         )
-        .first<{ c: number; e: number; k: number; d: number; m: string; p: string }>();
-    // 2.216: the shop prices (outremondePrices.ts) too: a game takes them at once.
-    return r ? `${r.c}.${r.e}.${r.k}.${r.d}.${r.m}.${r.p}` : "";
+        .first<{ c: number; e: number; k: number; d: number; m: string; p: string; f: string }>();
+    // 2.216: the shop prices (outremondePrices.ts) too: a game takes them at once. 2.220: the force by distance too.
+    return r ? `${r.c}.${r.e}.${r.k}.${r.d}.${r.m}.${r.p}.${r.f}` : "";
 }

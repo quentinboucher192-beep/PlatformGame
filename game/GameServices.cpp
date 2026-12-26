@@ -227,6 +227,7 @@ void GameServices::startCampaignRevisions(bool fetch) {
     if (auto u = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "campaign" / "unlocks.json")) progression.setRelicOverrides(*u);
     // 2.216: the shop prices set on the site, kept for offline too (none: the world's).
     if (auto p = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "outremonde_prices.json")) outremonde::Catalogue::setPrix(*p);
+    if (auto f = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "outremonde_forces.json")) outremonde::setForces(*f);  // 2.220
     campaignFetch_ = fetch;
     campaignResync_ = {};
     if (fetch) refreshCampaignRevisions();
@@ -389,6 +390,15 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
             if (!r.ok) return;
             outremonde::Catalogue::setPrix(r.data);
             FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_prices.json", r.data);
+        },
+        false);
+    // 2.220: the creatures' force by distance from the Seuil (Admin › Config); a server without it (404): the world's.
+    online.get(
+        "/api/v1/outremonde/forces",
+        [](const ApiResult& r) {
+            if (!r.ok) return;
+            outremonde::setForces(r.data);
+            FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_forces.json", r.data);
         },
         false);
     // 2.45: the enemy revisions before the campaign's (a level revision is checked with the

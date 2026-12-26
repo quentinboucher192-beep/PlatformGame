@@ -74,6 +74,8 @@ struct Etat {
     std::string voyage;
     /// 2.212, le mode admin (key « admin »): the rank of the room the next arrival is at (Ordre::Admin), -1 none.
     int admin = -1;
+    /// 2.220 (key « rejouer »): with `admin`, its guardians fought again (Outremonde.h apply: the save keeps them beaten).
+    bool rejouer = false;
     float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
     Json toJson() const;

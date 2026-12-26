@@ -528,6 +528,16 @@ le « content stamp » : chaque jeu en ligne les relit aussitôt (`GET /outremon
 ceux du monde (`Catalogue::setPrix` : seulement un objet qu'une boutique vend, de 1 à 99 999 éclats) et les garde pour
 jouer hors ligne (`<utilisateur>/online/outremonde_prices.json`). Ils restent valables d'une version du monde à l'autre.
 
+### Config › Force selon la distance (2.220)
+
+Un onglet liste les cinq paliers de distance au Seuil du monde (0 à 19 salles, 20 à 39, 40 à 59, 60 à 79, 80 et plus),
+chacun avec le pourcentage du monde (+0, +25, +50, +75, +100 % de PV et de coups) et celui qu'on y met (0 à 300 %, vide :
+celui du monde). Les créatures attaquent moitié autant plus souvent ; les boss ne changent pas. Les pourcentages vont
+dans `outremonde_forces` (migration 0396, `src/outremondeForces.ts`), au Journal (`admin_outremonde_forces`) et dans le
+« content stamp » : chaque jeu en ligne les relit (`GET /outremonde/forces`, public), les garde hors ligne
+(`<utilisateur>/online/outremonde_forces.json`) et les pose sur la prochaine visite construite (une entrée dans
+l'Outremonde, une chute) ; une visite commencée garde les siens.
+
 ### Config › Commentaires des salles (2.217)
 
 Le quatrième onglet liste, du plus récent au plus ancien, les commentaires qu'un administrateur envoie du mode admin

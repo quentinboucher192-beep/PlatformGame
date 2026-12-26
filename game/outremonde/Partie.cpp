@@ -50,6 +50,7 @@ Json Etat::toJson() const {
     if (camp) j["camp"] = {{"x", campX}, {"y", campY}};
     if (!voyage.empty()) j["voyage"] = voyage;
     if (admin >= 0) j["admin"] = admin;
+    if (admin >= 0 && rejouer) j["rejouer"] = true;
     return j;
 }
 
@@ -128,6 +129,7 @@ Etat Etat::fromJson(const Json& j, int shards) {
     }
     if (const Json v = jfield(j, "voyage"); v.is_string() && !v.get<std::string>().empty() && v.get<std::string>().size() <= 64) e.voyage = v.get<std::string>();
     if (const Json a = jfield(j, "admin"); a.is_number_integer() && a.get<int64_t>() >= 0 && a.get<int64_t>() < 0xFFFF) e.admin = static_cast<int>(a.get<int64_t>());
+    e.rejouer = e.admin >= 0 && jfield(j, "rejouer") == true;
     return e;
 }
 
@@ -313,6 +315,7 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     }
     if (etat.admin >= 0) {  // 2.212: arrived (or not an administrator: where the visit went anyway)
         etat.admin = -1;
+        etat.rejouer = false;
         modifie_ = true;
     }
     if (etat.annonce == 1) {

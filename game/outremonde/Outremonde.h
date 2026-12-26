@@ -158,8 +158,19 @@ struct Start {
 };
 /// The level as the save makes it: what was taken removed (a beaten guardian with its combat zone), what the
 /// rooms done change (Room::fait), the powers chosen (Save::equipes) carried from the start, as many as the level has slots.
-Start apply(LevelData& level, const Save& s);
+/// 2.220, le mode admin « Rejouer »: the room `rejouee` as if never done, its guardians (and their combat zone) there
+/// again — for this visit only: the save is not changed, beaten again they give nothing more.
+Start apply(LevelData& level, const Save& s, const std::string& rejouee = {});
 std::optional<LevelData> loadLevel(std::string* error = nullptr, const char* file = kLevelFile);
+/// 2.220: how much stronger the creatures are by their distance from the Seuil. The world gives each band of 20 rooms
+/// +25 % (tools/levelgen/outremonde.py force_de: « force » 1, 1.25 … 2); the site sets each band's percent instead
+/// (Admin › Config › Force selon la distance; GET /api/v1/outremonde/forces, {"forces": {"0"…"4": 0…300}}). A band
+/// left out, or `{}`: the world's. Read at once, applied to the next visit built (appliquerForces); a visit begun keeps its own.
+void setForces(const Json& j);
+/// The force of a creature the world makes `force` (its band), with the site's percent for that band.
+float forceReglee(float force);
+/// Every creature of `level` but the bosses (set on their own: Admin › Config › Boss et gardiens) at forceReglee.
+void appliquerForces(LevelData& level);
 /// 2.216 (docs/online/OUTREMONDE_EN_LIGNE.md): the folder of the world downloaded and kept (OutremondeWorldStore), set
 /// once at start; "" (the default, the checks and the tests): the world installed. A file of « outremonde/ » it does not
 /// hold is the installed one.

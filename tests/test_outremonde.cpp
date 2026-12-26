@@ -818,6 +818,88 @@ TEST_CASE("outremonde: a visit starts from what was found — taken things gone,
     CHECK(again.findObject("prix") == nullptr);
 }
 
+// 2.220, le mode admin « Rejouer »: the guardian of the room asked is there again with her fight and the room as before;
+// nothing else of the save changes, and the save itself is not touched.
+TEST_CASE("outremonde: a boss replayed from the admin mode is fought again, the save keeps it beaten") {
+    LevelData l = LevelData::makeEmpty("test_rejouer", "Test", "sylvanox");
+    l.objects.push_back(obj("g", "enemy", {300, 100, 60, 64}, Json{{"enemy", "mycelia"}, {"boss", true}}));
+    l.objects.push_back(obj("z", "combat_zone", {250, 0, 200, 200}, Json{{"waves", "g"}}));
+    l.objects.push_back(obj("rg", "heart_container", {320, 100, 16, 16}, Json{{"hidden", true}}));
+    l.objects.push_back(obj("porte", "door", {460, 0, 16, 200}, Json{{"open", false}}));
+    l.objects.push_back(obj("g2", "enemy", {900, 100, 60, 64}, Json{{"enemy", "mycelia"}, {"boss", true}}));
+    LevelEvent shows;
+    shows.source = "g";
+    shows.trigger = "bossDefeated";
+    shows.actions.push_back({"spawn", "rg"});
+    l.events.push_back(shows);
+    l.metadata["outremonde"] = {{"regions", Json::array()},
+                                {"rooms", Json::array({Json{{"id", "antre"}, {"region", "r"}, {"kind", "gardien"}, {"rect", {200, 0, 400, 200}},
+                                                            {"reussie", {{"source", "g"}, {"trigger", "bossDefeated"}, {"objets", {{"porte", nullptr}}}}}},
+                                                       Json{{"id", "autre"}, {"region", "r"}, {"kind", "gardien"}, {"rect", {800, 0, 400, 200}}}})}};
+    Save s;
+    s.taken = {"g", "g2", "rg"};
+    s.reussies = {"antre"};
+    const Save keep = s;
+    LevelData usual = l;
+    CHECK(outremonde::apply(usual, s).hearts == 1);
+    for (const char* id : {"g", "z", "porte", "g2", "rg"}) CHECK(usual.findObject(id) == nullptr);
+    LevelData again = l;
+    CHECK(outremonde::apply(again, s, "antre").hearts == 1);  // her reward stays taken: nothing more to win
+    CHECK(again.findObject("g") != nullptr);
+    CHECK(again.findObject("z") != nullptr);      // her fight starts again
+    CHECK(again.findObject("porte") != nullptr);  // the room as it was before she fell
+    CHECK(again.findObject("rg") == nullptr);
+    CHECK(again.findObject("g2") == nullptr);     // another room's guardian stays beaten
+    CHECK(s.taken == keep.taken);
+    CHECK(s.reussies == keep.reussies);
+    // The order and the mark: given back with the visit's state, gone once arrived.
+    const outremonde::Commande k = outremonde::Commande::unpack(outremonde::Commande::admin(300, true).pack());
+    CHECK(k.ordre == outremonde::Ordre::Admin);
+    CHECK(k.a == 1);
+    CHECK((k.b << 8 | k.c) == 300);
+    CHECK(outremonde::Commande::admin(300).a == 0);
+    outremonde::Etat e;
+    e.admin = 300;
+    e.rejouer = true;
+    const outremonde::Etat back = outremonde::Etat::fromJson(e.toJson(), 0);
+    CHECK(back.admin == 300);
+    CHECK(back.rejouer);
+    e.admin = -1;
+    CHECK(!outremonde::Etat::fromJson(e.toJson(), 0).rejouer);
+}
+
+// 2.220: the site's force by distance (Admin › Config › Force selon la distance) replaces the world's for a band of
+// rooms, never for a boss; `{}` gives the world's back.
+TEST_CASE("outremonde: the force of the creatures by distance is the site's when it sets one") {
+    LevelData l = LevelData::makeEmpty("test_forces", "Test", "sylvanox");
+    l.objects.push_back(obj("pres", "enemy", {100, 100, 16, 16}, Json{{"enemy", "sporeflower"}}));
+    l.objects.push_back(obj("loin", "enemy", {200, 100, 16, 16}, Json{{"enemy", "sporeflower"}, {"force", 1.5}}));
+    l.objects.push_back(obj("tres", "enemy", {300, 100, 16, 16}, Json{{"enemy", "sporeflower"}, {"force", 2.0}}));
+    l.objects.push_back(obj("boss", "enemy", {400, 100, 60, 64}, Json{{"enemy", "mycelia"}, {"boss", true}}));
+    outremonde::setForces(Json::object());
+    LevelData same = l;
+    outremonde::appliquerForces(same);
+    for (const LevelObject& o : l.objects) CHECK(same.findObject(o.id)->props == o.props);
+    CHECK(outremonde::forceReglee(1.75f) == 1.75f);
+    // Band 0 at +10 %, band 2 at +5 %, band 4 at 300 %; out of range or not a whole number: the world's.
+    outremonde::setForces(Json{{"forces", {{"0", 10}, {"2", 5}, {"4", 300}, {"1", 301}, {"3", 12.5}}}});
+    CHECK_NEAR(outremonde::forceReglee(1.0f), 1.1f, 1e-5f);
+    CHECK(outremonde::forceReglee(1.25f) == 1.25f);
+    CHECK_NEAR(outremonde::forceReglee(1.5f), 1.05f, 1e-5f);
+    CHECK(outremonde::forceReglee(1.75f) == 1.75f);
+    CHECK_NEAR(outremonde::forceReglee(2.0f), 4.0f, 1e-5f);
+    LevelData set = l;
+    outremonde::appliquerForces(set);
+    CHECK_NEAR(set.findObject("pres")->prop<float>("force", 0.0f), 1.1f, 1e-5f);
+    CHECK_NEAR(set.findObject("loin")->prop<float>("force", 0.0f), 1.05f, 1e-5f);
+    CHECK_NEAR(set.findObject("tres")->prop<float>("force", 0.0f), 4.0f, 1e-5f);
+    CHECK(set.findObject("boss")->props == l.findObject("boss")->props);
+    outremonde::setForces(Json{{"forces", {{"2", 0}}}});
+    CHECK(outremonde::forceReglee(1.5f) == 1.0f);  // +0 %: as strong as near the Seuil
+    outremonde::setForces(Json::object());
+    CHECK(outremonde::forceReglee(1.5f) == 1.5f);
+}
+
 // In play: the way through a room done is open, its lever is shown pulled and no longer offered.
 TEST_CASE("outremonde: a room done stays done (levers, doors, Nova walks through)") {
     LevelData l = LevelData::makeEmpty("test_reussie", "Test", "sylvanox");

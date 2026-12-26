@@ -36,6 +36,7 @@ import * as raidRecap from "./raidRecap";
 import * as campaignRevisions from "./campaignRevisions";
 import * as campaignUnlocks from "./campaignUnlocks";
 import * as outremondeComments from "./outremondeComments";
+import * as outremondeForces from "./outremondeForces";
 import * as outremondePrices from "./outremondePrices";
 import * as wiki from "./wiki";
 import * as enemyDeletion from "./enemyDeletion";
@@ -215,6 +216,7 @@ route("GET", `${V}/campaign/revisions`, (ctx) => campaignRevisions.manifest(ctx)
 // 2.178: the secret relics that open the campaign's planets and levels, when an administrator changed them.
 route("GET", `${V}/campaign/unlocks`, (ctx) => campaignUnlocks.publicList(ctx));
 route("GET", `${V}/outremonde/prices`, (ctx) => outremondePrices.publicList(ctx));
+route("GET", `${V}/outremonde/forces`, (ctx) => outremondeForces.publicList(ctx));
 route("POST", `${V}/outremonde/comments`, (ctx) => outremondeComments.post(ctx)); // 2.217: an administrator's session
 route("GET", `${V}/campaign/levels/{levelId}/revisions/{version}/file`, (ctx) => campaignRevisions.file(ctx), { cacheable: true });
 // The creations of an administrator that every game may have to draw (public: suits' names and colours).
@@ -652,6 +654,8 @@ route("GET", `${V}/site/config/unlocks`, (ctx) => site.listUnlocks(ctx));
 route("PUT", `${V}/site/config/unlocks`, (ctx) => site.putUnlocks(ctx));
 route("GET", `${V}/site/config/prices`, (ctx) => site.listPrices(ctx));
 route("PUT", `${V}/site/config/prices`, (ctx) => site.putPrices(ctx));
+route("GET", `${V}/site/config/forces`, (ctx) => site.listForces(ctx));
+route("PUT", `${V}/site/config/forces`, (ctx) => site.putForces(ctx));
 route("GET", `${V}/site/config/comments`, (ctx) => site.listRoomComments(ctx));
 route("GET", `${V}/site/config/comments/apercu`, (ctx) => site.roomCommentsPreview(ctx));  // 2.219: the rooms being changed, as the next version has them
 route("GET", `${V}/site/events`, (ctx) => site.listEvents(ctx));

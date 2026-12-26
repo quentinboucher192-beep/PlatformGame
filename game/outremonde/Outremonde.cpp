@@ -1,6 +1,8 @@
 #include "game/outremonde/Outremonde.h"
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdlib>
 
@@ -424,8 +426,47 @@ bool keptOnceTaken(const LevelObject& o) {
            (o.type == "enemy" && o.prop<bool>("boss", false)) || objetGarde(o);  // étape 2: chests opened, objects taken
 }
 
-Start apply(LevelData& level, const Save& s) {
+namespace {
+constexpr int kBandes = 5;  // force_de: 1 + 0.25 × (depth // 20), at most 2
+std::array<std::atomic<int>, kBandes>& forcesEnLigne() {
+    static std::array<std::atomic<int>, kBandes> f{-1, -1, -1, -1, -1};  // -1: the world's
+    return f;
+}
+}  // namespace
+
+void setForces(const Json& j) {
+    const Json f = jfield(j, "forces");
+    for (int i = 0; i < kBandes; ++i) {
+        const Json v = f.is_object() ? jfield(f, std::to_string(i).c_str()) : Json();
+        const bool ok = v.is_number_integer() && v.get<int64_t>() >= 0 && v.get<int64_t>() <= 300;
+        forcesEnLigne()[static_cast<size_t>(i)].store(ok ? static_cast<int>(v.get<int64_t>()) : -1);
+    }
+}
+
+float forceReglee(float force) {
+    if (!std::isfinite(force)) return 1.0f;
+    const int bande = std::clamp(static_cast<int>(std::lround((force - 1.0f) * 4.0f)), 0, kBandes - 1);
+    const int p = forcesEnLigne()[static_cast<size_t>(bande)].load();
+    return p < 0 ? force : 1.0f + static_cast<float>(p) / 100.0f;
+}
+
+void appliquerForces(LevelData& level) {
+    for (LevelObject& o : level.objects) {
+        if (o.type != "enemy" || o.prop<bool>("boss", false)) continue;
+        const float avant = o.prop<float>("force", 1.0f), apres = forceReglee(avant);
+        if (apres != avant) o.props["force"] = apres;
+    }
+}
+
+Start apply(LevelData& level, const Save& s, const std::string& rejouee) {
     Start st;
+    const Layout lay = Layout::of(level);
+    std::set<std::string> rejoues;  // 2.220: the guardians of the room fought again
+    for (const Room& r : lay.rooms)
+        if (!rejouee.empty() && r.id == rejouee)
+            for (const LevelObject& o : level.objects)
+                if (o.type == "enemy" && o.prop<bool>("boss", false) && r.rect.contains(o.rect.center())) rejoues.insert(o.id);
+    auto pris = [&](const std::string& id) { return s.taken.contains(id) && !rejoues.contains(id); };
     std::set<std::string> given;  // the powers this world's tablets give: no other is carried (a file changed by hand)
     for (const LevelObject& o : level.objects)
         if (o.type == "power_unlock") given.insert(o.propStr("power"));
@@ -441,7 +482,7 @@ Start apply(LevelData& level, const Save& s) {
     auto gone = [&](const LevelObject& o) {
         // A tablet noted taken without its power (the game stopped between the two, a field dropped): still there to take.
         if (o.type == "power_unlock" && std::find(s.powers.begin(), s.powers.end(), o.propStr("power")) == s.powers.end()) return false;
-        if (s.taken.contains(o.id) && keptOnceTaken(o)) {
+        if (pris(o.id) && keptOnceTaken(o)) {
             if (resteVisible(o)) return false;  // étape 2: an opened chest stays there, open
             if (o.type == "heart_container") st.hearts += std::max(1, o.prop<int>("hearts", 1));
             if (o.type == "shard") ++st.shards;
@@ -455,7 +496,7 @@ Start apply(LevelData& level, const Save& s) {
             size_t start = 0;
             while (start <= waves.size()) {
                 const size_t end = std::min(waves.find_first_of(",;", start), waves.size());  // ids of a wave, waves
-                if (!s.taken.contains(waves.substr(start, end - start))) return false;
+                if (!pris(waves.substr(start, end - start))) return false;
                 start = end + 1;
             }
             return true;
@@ -467,15 +508,14 @@ Start apply(LevelData& level, const Save& s) {
         st.shards += std::max(0, static_cast<int>(std::count_if(s.taken.begin(), s.taken.end(), [](const std::string& id) { return id.starts_with("fragment_"); })) - fragmentsIci);
     // What a guardian beaten on an earlier visit had shown is still there: her event went with her.
     for (const LevelEvent& e : level.events) {
-        if (e.trigger != "bossDefeated" || !s.taken.contains(e.source)) continue;
+        if (e.trigger != "bossDefeated" || !pris(e.source)) continue;
         for (const EventAction& a : e.actions)
             if (LevelObject* o = a.type == "spawn" ? level.findObject(a.target) : nullptr) o->props["hidden"] = false;
     }
     // The rooms done: the world says what each one changes, the save only which ones.
-    const Layout lay = Layout::of(level);
     std::set<std::string> done;
     for (const Room& r : lay.rooms) {
-        if (!s.reussies.contains(r.id) || !r.fait.is_object()) continue;
+        if (!s.reussies.contains(r.id) || r.id == rejouee || !r.fait.is_object()) continue;
         for (const auto& [id, props] : r.fait.items()) {
             if (props.is_null()) done.insert(id);
             else if (LevelObject* o = props.is_object() ? level.findObject(id) : nullptr) o->props.update(props);
