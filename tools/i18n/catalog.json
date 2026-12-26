@@ -7828,6 +7828,12 @@
    ]
   },
   {
+   "fr": "Arènes des Échos",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "Ascenseur des Anciens",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -9908,6 +9914,12 @@
    "fr": "Aucun boss dans le contenu du jeu.",
    "where": [
     "ui/screens/StatisticsBoss.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun boss ne porte ce nom.",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -12375,6 +12387,7 @@
    "where": [
     "game/content/AssetCatalog.cpp",
     "server/site/assets.js",
+    "server/site/bosses.js",
     "ui/screens/FilmCatalog.cpp"
    ]
   },
@@ -12589,6 +12602,12 @@
    "fr": "avance {0}",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Avancement",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -17089,6 +17108,7 @@
     "editors/level_editor/LevelEditorMenus.cpp",
     "game/coop/CoopLevels.cpp",
     "game/coop/CoopLevels.h",
+    "server/site/bosses.js",
     "server/site/classements.html",
     "server/site/communaute.js",
     "server/site/journal.js",
@@ -17671,6 +17691,12 @@
    "fr": "Carte des planètes : décor de la planète choisie, système entier dans sa zone, fiche holographique et plaque Explorer.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Carte du monde en ligne (version {0}), dessinée avec les images du jeu : la salle choisie est encadrée.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -19223,6 +19249,12 @@
    "fr": "Ce qui est envoyé : le niveau, vos ennemis et pouvoirs personnalisés, vos fichiers propres et le tracé de sa course (parcours prévu, boss, embuscades). Chaque tentative y est classée selon sa progression ; le premier joueur qui le termine en devient le vérificateur.",
    "where": [
     "ui/screens/CommunityPublishScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce qui est fait :",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -21768,6 +21800,7 @@
   {
    "fr": "Chargement de la carte…",
    "where": [
+    "server/site/config.js",
     "server/site/outremonde-carte.js",
     "ui/screens/AdminTasBest.cpp",
     "ui/screens/AdminTasMap.cpp"
@@ -22317,6 +22350,18 @@
    ]
   },
   {
+   "fr": "Chercher un boss par son nom",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
+   "fr": "Chercher un boss par son nom…",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "Chercher un compte, voir sa fiche, changer son rôle, gérer son ordinateur ou migrer ses données.",
    "where": [
     "ui/screens/AdminNav.cpp"
@@ -22556,7 +22601,7 @@
    ]
   },
   {
-   "fr": "Choisis un boss ou un gardien…",
+   "fr": "Choisis un boss ou un gardien dans la liste.",
    "where": [
     "server/site/bosses.js"
    ]
@@ -28388,6 +28433,12 @@
    "fr": "Corrigé : « Retour » dans les paramètres ne fait plus sortir du plein écran (passé en plein écran par F11, Alt+Entrée ou au lancement).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Corrigé dans la {0}",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -42712,7 +42763,8 @@
   {
    "fr": "Envoyé",
    "where": [
-    "game/online/DailyChallenges.cpp"
+    "game/online/DailyChallenges.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -42858,7 +42910,8 @@
   {
    "fr": "Erreur {0}",
    "where": [
-    "server/site/communaute.js"
+    "server/site/communaute.js",
+    "server/site/config.js"
    ]
   },
   {
@@ -49781,6 +49834,12 @@
    "fr": "Glisser la sélection, ou toute l'image si rien n'est choisi · flèches : 1 pixel",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Glisser ou flèches : se déplacer ; molette ou + et − : zoomer ; un clic sur un objet dit ce que c'est.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -59678,6 +59737,12 @@
    ]
   },
   {
+   "fr": "La carte n'a pas pu être chargée : {0}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "La case doit diviser l'image ({0} × {1}).",
    "where": [
     "server/site/atelier.js"
@@ -59916,6 +59981,12 @@
    "fr": "La corbeille est vide",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "La correction arrive avec la version {0} : tant qu'elle n'est pas en ligne, la carte montre la salle d'avant.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -73076,12 +73147,6 @@
    ]
   },
   {
-   "fr": "Livré avec la version {0}",
-   "where": [
-    "server/site/config.js"
-   ]
-  },
-  {
    "fr": "Livré avec la version {0} du jeu",
    "where": [
     "server/site/fiche.js"
@@ -84063,6 +84128,7 @@
    "fr": "Outremonde",
    "where": [
     "game/outremonde/Outremonde.cpp",
+    "server/site/bosses.js",
     "server/site/communaute.js",
     "ui/screens/PauseScene.cpp",
     "ui/screens/PlanetMapScene.cpp",
@@ -87109,6 +87175,12 @@
    ]
   },
   {
+   "fr": "Pas encore corrigé : la carte montre la salle telle qu'elle est aujourd'hui.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Pas encore créé : « Créer » l'envoie au serveur.",
    "where": [
     "ui/screens/AdminCreations.cpp"
@@ -87535,6 +87607,12 @@
   },
   {
    "fr": "Pas retenu",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Pas sur la carte en ligne : {0}",
    "where": [
     "server/site/config.js"
    ]
@@ -97615,6 +97693,7 @@
    "fr": "Raids",
    "where": [
     "engine/input/InputTypes.cpp",
+    "server/site/bosses.js",
     "server/site/journal.js",
     "ui/screens/AdminDashboard.cpp",
     "ui/screens/AdminNav.cpp",
@@ -107600,6 +107679,12 @@
    "fr": "salles cachées",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Salles concernées",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -133659,6 +133744,12 @@
    "fr": "{0} (et d'autres : NOTIFICATIONS).",
    "where": [
     "game/online/OnlineService.cpp"
+   ]
+  },
+  {
+   "fr": "{0} (la salle commentée)",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {

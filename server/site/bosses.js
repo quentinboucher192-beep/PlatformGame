@@ -6,7 +6,85 @@
 
 import { ApiError, api, errorText } from "./api.js";
 import { fill, h } from "./dom.js";
-import { t, tn, when } from "./i18n.js";
+import { language, t, tn, when } from "./i18n.js";
+
+// 2.219: the list sorted where a player meets each boss (bosses-art.js, written by tools/site/boss_art.py from the
+// game's data), each with its picture, and a search by name. A boss of the catalogue that file does not know yet (added
+// since) is under « Autres ».
+const CATEGORIES = () => ({ Campagne: t("Campagne"), "Arènes des Échos": t("Arènes des Échos"), Raids: t("Raids"), Outremonde: t("Outremonde"), Autres: t("Autres") });
+const fold = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe");
+
+/** The boss's picture, centred in a box of 40 × 40 (the atlas: --bp-atlas, set once on the tab). */
+function icon(art, id) {
+    const a = art.ART[id];
+    const box = h("span", { class: "bp-icon", "aria-hidden": "true" });
+    if (a) box.append(h("span", { style: `width:${a[2]}px;height:${a[3]}px;background-position:${-a[0]}px ${-a[1]}px` }));
+    return box;
+}
+
+/** The chooser: a search, then each category (folded) and its places, each boss a button with its picture. */
+function picker(art, bosses, onChoose) {
+    const byId = new Map(bosses.map((b) => [b.id, b]));
+    const known = new Set(art.GROUPS.flatMap((g) => g.subs.flatMap((s) => s.ids)));
+    const groups = art.GROUPS.map((g) => ({ name: g.name, subs: g.subs.map((s) => ({ name: s.name, ids: s.ids.filter((id) => byId.has(id)) })).filter((s) => s.ids.length) }));
+    const others = bosses.filter((b) => !known.has(b.id)).map((b) => b.id);
+    if (others.length) groups.push({ name: "Autres", subs: [{ name: "Autres", ids: others }] });
+    const labels = CATEGORIES();
+    const sorter = new Intl.Collator(language() === "en" ? "en" : "fr");
+    const buttons = new Map(); // id → its button
+    const where = new Map(); // id → « Catégorie › Lieu »
+    const cats = groups.filter((g) => g.subs.length).map((g) => {
+        const subs = g.subs.map((s) => {
+            const ids = [...s.ids].sort((a, b) => sorter.compare(tn(byId.get(a).name), tn(byId.get(b).name)));
+            for (const id of ids) {
+                where.set(id, g.name === "Autres" ? labels.Autres : `${labels[g.name] ?? g.name} › ${tn(s.name)}`);
+                buttons.set(id, h("button", { type: "button", class: "bp-choice", "aria-pressed": "false", dataset: { id, find: fold(`${tn(byId.get(id).name)} ${byId.get(id).name} ${id}`) }, onclick: () => onChoose(id) }, icon(art, id), h("span", { class: "bp-name" }, tn(byId.get(id).name))));
+            }
+            return h("div", { class: "bp-sub" }, g.subs.length > 1 || s.name !== g.name ? h("h4", {}, tn(s.name), " ", h("span", { class: "dim small" }, `(${ids.length})`)) : null, h("div", { class: "bp-grid" }, ids.map((id) => buttons.get(id))));
+        });
+        const count = g.subs.reduce((n, s) => n + s.ids.length, 0);
+        return h("details", { class: "bp-cat" }, h("summary", {}, labels[g.name] ?? g.name, " ", h("span", { class: "dim small" }, `(${count})`)), subs);
+    });
+    const empty = h("p", { class: "dim small", hidden: true }, t("Aucun boss ne porte ce nom."));
+    const search = h("input", {
+        type: "search",
+        class: "bp-search",
+        placeholder: t("Chercher un boss par son nom…"),
+        "aria-label": t("Chercher un boss par son nom"),
+        oninput: () => {
+            const q = fold(search.value.trim());
+            let any = false;
+            for (const d of cats) {
+                let shown = 0;
+                for (const sub of d.querySelectorAll(".bp-sub")) {
+                    let n = 0;
+                    for (const b of sub.querySelectorAll(".bp-choice")) {
+                        b.hidden = !!q && !b.dataset.find.includes(q);
+                        if (!b.hidden) n++;
+                    }
+                    sub.hidden = n === 0;
+                    shown += n;
+                }
+                d.hidden = shown === 0;
+                if (q) d.open = shown > 0;
+                any ||= shown > 0;
+            }
+            empty.hidden = any;
+        },
+    });
+    const box = h("div", { class: "bp" }, search, empty, cats);
+    return {
+        el: box,
+        where: (id) => where.get(id) ?? "",
+        icon: (id) => icon(art, id),
+        /** Marks the boss chosen, its category opened. */
+        mark(id) {
+            for (const [k, b] of buttons) b.setAttribute("aria-pressed", k === id ? "true" : "false");
+            const b = buttons.get(id);
+            if (b) b.closest("details").open = true;
+        },
+    };
+}
 
 const STATUS = () => ({
     pending: t("En attente de ton jeu (connecté avec ce compte)"),
@@ -155,15 +233,12 @@ function publications(state) {
 
 export async function renderBosses(box, ctx) {
     fill(box, h("p", { class: "dim" }, t("Chargement…")));
-    const catalog = await api("GET", "/editor/catalog");
-    const bosses = catalog.enemies.filter((e) => e.boss).sort((a, b) => tn(a.name).localeCompare(tn(b.name)));
+    const [catalog, art] = await Promise.all([api("GET", "/editor/catalog"), import("./bosses-art.js")]);
+    const bosses = catalog.enemies.filter((e) => e.boss);
     const state = { id: null, doc: null, saved: "", base: 0, records: null, sending: false, publications: [], message: "", error: "" };
-    const pick = h(
-        "select",
-        { id: "boss-pick", "aria-label": t("Boss ou gardien à régler") },
-        h("option", { value: "" }, t("Choisis un boss ou un gardien…")),
-        bosses.map((b) => h("option", { value: b.id }, tn(b.name))),
-    );
+    box.style.setProperty("--bp-atlas", `url("${art.ATLAS}")`);
+    const pick = picker(art, bosses, (id) => choose(id));
+    const chosen = h("p", { class: "bp-chosen", "aria-live": "polite" }, t("Choisis un boss ou un gardien dans la liste."));
     const body = h("div", { class: "boss-body" });
     let timer = 0;
 
@@ -230,14 +305,13 @@ export async function renderBosses(box, ctx) {
         }
     }
 
-    pick.addEventListener("change", async () => {
-        const id = pick.value;
-        if (state.doc && JSON.stringify(state.doc) !== state.saved && !window.confirm(t("Abandonner les changements non publiés ?"))) {
-            pick.value = state.id ?? "";
-            return;
-        }
-        Object.assign(state, { id: id || null, doc: null, saved: "", records: null, message: "", error: "" });
-        if (!id) return refresh();
+    async function choose(id) {
+        if (id === state.id) return;
+        if (state.doc && JSON.stringify(state.doc) !== state.saved && !window.confirm(t("Abandonner les changements non publiés ?"))) return;
+        Object.assign(state, { id, doc: null, saved: "", records: null, message: "", error: "" });
+        pick.mark(id);
+        const b = bosses.find((x) => x.id === id);
+        fill(chosen, pick.icon(id), h("span", {}, h("strong", {}, tn(b?.name ?? id)), h("br"), h("span", { class: "dim small" }, pick.where(id))));
         fill(body, h("p", { class: "dim" }, t("Chargement…")));
         try {
             const r = await api("GET", `/editor/enemy?id=${encodeURIComponent(id)}`);
@@ -250,12 +324,13 @@ export async function renderBosses(box, ctx) {
             if (e instanceof ApiError && e.sessionLost) return ctx.sessionLost(e);
             fill(body, h("p", { class: "error", role: "alert" }, errorText(e)));
         }
-    });
+    }
 
     fill(
         box,
         h("p", { class: "dim" }, t("Règle un boss ou un gardien pour le retester tout de suite : ses points de vie, ses dégâts, et à chaque phase les attaques qu'il peut lancer et leur fréquence.")),
-        h("label", { class: "boss-field" }, h("span", {}, t("Boss ou gardien")), pick),
+        h("section", { class: "card boss-part", "aria-label": t("Boss ou gardien à régler") }, h("h3", {}, t("Boss ou gardien")), pick.el),
+        h("div", { class: "card bp-current" }, chosen),
         body,
     );
 }

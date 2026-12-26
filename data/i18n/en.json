@@ -24989,6 +24989,22 @@
     "Éditeur : un ennemi peut porter une « Carapace » ; un levier à minuterie qui le vise la lève tant qu'il court.": "Editor: an enemy can wear a « Carapace »; a lever on a timer aimed at it lifts it while it runs.",
     "Carapace : actionne un levier": "Carapace: pull a lever",
     "À nu : frappe-le · {0} s": "Bare: strike it · {0} s",
-    "Aucun coup ne le blesse tant qu'un levier à minuterie qui le vise n'est pas tiré": "No blow hurts it unless a lever on a timer aimed at it has been pulled"
+    "Aucun coup ne le blesse tant qu'un levier à minuterie qui le vise n'est pas tiré": "No blow hurts it unless a lever on a timer aimed at it has been pulled",
+    "Arènes des Échos": "Echo Arenas",
+    "Aucun boss ne porte ce nom.": "No boss has this name.",
+    "Avancement": "Progress",
+    "Carte du monde en ligne (version {0}), dessinée avec les images du jeu : la salle choisie est encadrée.": "Map of the world online (version {0}), drawn with the game's pictures: the room chosen is framed.",
+    "Ce qui est fait :": "What was done:",
+    "Chercher un boss par son nom": "Search a boss by its name",
+    "Chercher un boss par son nom…": "Search a boss by its name…",
+    "Choisis un boss ou un gardien dans la liste.": "Choose a boss or a guardian in the list.",
+    "Corrigé dans la {0}": "Fixed in {0}",
+    "Glisser ou flèches : se déplacer ; molette ou + et − : zoomer ; un clic sur un objet dit ce que c'est.": "Drag or arrows: move; wheel or + and −: zoom; a click on a thing says what it is.",
+    "La carte n'a pas pu être chargée : {0}": "The map could not be loaded: {0}",
+    "La correction arrive avec la version {0} : tant qu'elle n'est pas en ligne, la carte montre la salle d'avant.": "The fix comes with version {0}: until it is online, the map shows the room as it was.",
+    "Pas encore corrigé : la carte montre la salle telle qu'elle est aujourd'hui.": "Not fixed yet: the map shows the room as it is today.",
+    "Pas sur la carte en ligne : {0}": "Not on the map online: {0}",
+    "Salles concernées": "Rooms concerned",
+    "{0} (la salle commentée)": "{0} (the room commented on)"
   }
 }

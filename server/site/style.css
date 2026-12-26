@@ -509,6 +509,22 @@ input.num { width: 5.5rem; background: var(--panel); border: 1px solid var(--bor
 .config-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
 .config-tabs [aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
 .boss-body { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+/* 2.219: the chooser of the bosses, by category and place, each with its picture (bosses.js) */
+.bp { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.bp-search { width: 100%; max-width: 26rem; }
+.bp-cat { border: 1px solid var(--border); border-radius: var(--radius); padding: .4rem .7rem; }
+.bp-cat > summary { cursor: pointer; font-weight: 600; padding: .2rem 0; overflow-wrap: anywhere; }
+.bp-sub { margin: .5rem 0 .3rem; min-width: 0; }
+.bp-sub h4 { margin: 0 0 .4rem; font-size: .95rem; overflow-wrap: anywhere; }
+.bp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .4rem; }
+.bp-choice { display: flex; align-items: center; gap: .5rem; min-width: 0; text-align: left; padding: .3rem .5rem; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); cursor: pointer; }
+.bp-choice:hover { border-color: var(--border-2); }
+.bp-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bp-choice[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.bp-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.bp-icon { flex: 0 0 auto; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.bp-icon > span { display: block; background-image: var(--bp-atlas); background-repeat: no-repeat; image-rendering: pixelated; }
+.bp-chosen { display: flex; align-items: center; gap: .7rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .boss-part h3 { margin: 0 0 .6rem; font-size: 1.05rem; overflow-wrap: anywhere; }
 .boss-row { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; }
 .boss-field { display: inline-flex; flex-direction: column; gap: .2rem; min-width: 0; max-width: 100%; }
@@ -525,6 +541,19 @@ input.num { width: 5.5rem; background: var(--panel); border: 1px solid var(--bor
 .config-comment-status.en_cours { color: var(--warm); border-color: var(--warm); }
 .config-comment-status.corrige { color: var(--success); border-color: var(--success); }
 .config-comment-status.ecarte { color: var(--dim); }
+/* 2.219: the steps of a comment's handling, and its rooms on the map of the wiki (config.js) */
+.cc-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.cc-steps li { flex: 1 1 8rem; min-width: 0; padding: .3rem .6rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--dim); font-size: .9rem; overflow-wrap: anywhere; }
+.cc-steps li.done { color: var(--text); border-color: var(--success); }
+.cc-steps li.done::before { content: "✓ "; color: var(--success); }
+.cc-steps li.now { color: var(--text); border-color: var(--warm); box-shadow: inset 0 0 0 1px var(--warm); font-weight: 600; }
+.cc-steps li.now::before { content: "● "; color: var(--warm); }
+.cc-rooms { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.cc-room-buttons { display: flex; flex-wrap: wrap; gap: .3rem; }
+.cc-room-buttons [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.cc-rooms .om-map { display: block; width: 100%; height: min(60vh, 520px); min-height: 280px; border: 1px solid var(--border); border-radius: var(--radius); background: #07110f; touch-action: none; cursor: grab; }
+.cc-rooms .om-map.om-hand { cursor: pointer; }
+.cc-rooms .om-map:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .boss-attacks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
 .boss-attacks li { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); }
 .boss-name { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
