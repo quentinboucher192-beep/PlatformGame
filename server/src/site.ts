@@ -545,6 +545,21 @@ export async function listRoomComments(ctx: Ctx): Promise<Response> {
     return outremondeComments.siteList(ctx);
 }
 
+/**
+ * GET /site/config/comments/apercu — the rooms being changed as the version being made has them (2.219): R2
+ * `outremonde/apercu.json`, written by server/scripts/outremonde-apercu.mjs and uploaded by the developer; a 404 while
+ * there is none. Given as stored (the site reads it like the wiki's map); never cached.
+ */
+export async function roomCommentsPreview(ctx: Ctx): Promise<Response> {
+    const auth = await requireSite(ctx);
+    await rateLimit(ctx, RULES.siteBytes, "player:" + auth.player.id);
+    const obj = await ctx.env.STORAGE.get(outremondeComments.APERCU_KEY).catch(() => null);
+    if (!obj) throw Errors.notFound("NO_PREVIEW", "Aucun aperçu des salles en cours n'est en ligne.");
+    return new Response(obj.body, {
+        headers: byteHeaders(ctx, { "content-type": "application/json; charset=utf-8", "content-length": String(obj.size), "cache-control": "private, no-store" }),
+    });
+}
+
 // ------------------------------------------------------------------ favourites
 
 /** GET /site/favorites — the account's favourites: those of the current pack, and those it no longer has. */

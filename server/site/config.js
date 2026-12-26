@@ -219,51 +219,109 @@ function roomsOnMap(card, ids, s) {
     return box;
 }
 
+/** 2.219: the rooms being changed, as the version being made has them (R2, put there by the developer); null: none. */
+let apercu = null;
+const loadApercu = () =>
+    (apercu ??= fetch("/api/v1/site/config/comments/apercu", { headers: { accept: "application/json" }, credentials: "same-origin", cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null));
+/** Whether version a comes after version b ("2.219.0" > "2.218.0"). */
+const after = (a, b) => {
+    const [x, y] = [String(a).split(".").map(Number), String(b).split(".").map(Number)];
+    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+    return false;
+};
+
 async function drawRooms(box, ids, s) {
     wiki ??= omLoader(webGet);
-    const [index, { createMap }, art] = await Promise.all([wiki.index(), import("./outremonde-carte.js"), import("./outremonde-art.js")]);
+    const [index, preview, { createMap }, art] = await Promise.all([wiki.index(), loadApercu(), import("./outremonde-carte.js"), import("./outremonde-art.js")]);
     const en = language() === "en";
     const loc = (o, k = "name") => (en && o?.[k + "_en"]) || o?.[k] || "";
     const open = index.regions.filter((g) => g.open);
-    const rooms = new Map((await Promise.all(open.map((g) => wiki.rooms(g.id)))).flat().map((r) => [r.id, r]));
-    const creatures = new Map(index.creatures.map((c) => [c.id, c]));
-    const label = (o) => (o.t === "enemy" ? loc(creatures.get(o.id)) || o.id : loc(index.types?.[o.t]) || o.t);
-    const known = ids.filter((id) => rooms.has(id));
+    const sources = {
+        online: { index, version: index.game_version, rooms: new Map((await Promise.all(open.map((g) => wiki.rooms(g.id)))).flat().map((r) => [r.id, r])), map: (id) => wiki.map(id) },
+    };
+    // The rooms being changed: shown first while their version is not online, for a comment not set aside.
+    if (preview?.version && after(preview.version, index.game_version) && s?.status !== "ecarte" && ids.some((id) => preview.rooms?.includes(id))) {
+        sources.preview = {
+            index: preview.index,
+            version: preview.version,
+            rooms: new Map(Object.values(preview.regions).flatMap((g) => g.rooms).map((r) => [r.id, r])),
+            map: async (id) => {
+                if (!preview.regions[id]) throw new Error(t("Cette région n'est pas dans l'aperçu."));
+                return preview.regions[id].map;
+            },
+        };
+    }
+    let shown = sources.preview ? "preview" : "online";
+    let current = null; // the room chosen, kept when the version shown changes
+    let map = null;
+    const say = h("p", { class: "small" });
+    const warn = h("p", { class: "small warn", hidden: true });
+    const missing = h("p", { class: "small dim", hidden: true });
+    const slot = h("div", { class: "cc-map-slot" });
     const where = h("p", { class: "small", "aria-live": "polite" });
-    const buttons = [];
-    const map = createMap({
-        index,
-        art,
-        loc,
-        label,
-        load: async (id) => ({ map: await wiki.map(id), rooms: [...rooms.values()].filter((r) => r.region === id) }),
-        onError: (_id, e) => fill(where, h("span", { class: "error" }, t("La carte n'a pas pu être chargée : {0}", e?.message ?? String(e)))),
-        onPick: (_thing, room) => {
-            for (const b of buttons) b.setAttribute("aria-pressed", room && b.dataset.room === room.id ? "true" : "false");
-            fill(where, room ? [h("strong", {}, loc(room)), ` (${room.id})`] : "");
-        },
-    });
-    buttons.push(
-        ...known.map((id, i) =>
-            h("button", { type: "button", class: "button ghost small", "aria-pressed": "false", dataset: { room: id }, onclick: () => map.open(rooms.get(id)) }, i === 0 ? t("{0} (la salle commentée)", id) : id),
-        ),
+    const buttons = ids.map((id, i) =>
+        h("button", { type: "button", class: "button ghost small", "aria-pressed": "false", dataset: { room: id }, onclick: () => map.open(sources[shown].rooms.get(id)) }, i === 0 ? t("{0} (la salle commentée)", id) : id),
     );
-    // Whether the map shows the room fixed: the world online is the version that brings the fix, or a later one.
-    const v = (x) => String(x ?? "").split(".").map(Number);
-    const online = (want) => { const [a, b] = [v(index.game_version), v(want)]; for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return true; };
-    const late = s?.status === "corrige" ? (s.version && !online(s.version) ? t("La correction arrive avec la version {0} : tant qu'elle n'est pas en ligne, la carte montre la salle d'avant.", s.version) : "")
-        : s?.status === "ecarte" ? "" : t("Pas encore corrigé : la carte montre la salle telle qu'elle est aujourd'hui.");
+    const toggles = sources.preview
+        ? [
+              h("button", { type: "button", class: "button ghost small", dataset: { src: "preview" }, onclick: () => show("preview") }, t("En cours : version {0}", sources.preview.version)),
+              h("button", { type: "button", class: "button ghost small", dataset: { src: "online" }, onclick: () => show("online") }, t("En ligne aujourd'hui : version {0}", index.game_version)),
+          ]
+        : [];
+    // Whether the room online is the fixed one: the world online is the version that brings the fix, or a later one.
+    const late = () =>
+        s?.status === "corrige"
+            ? s.version && after(s.version, index.game_version) ? t("La correction arrive avec la version {0} : tant qu'elle n'est pas en ligne, la carte montre la salle d'avant.", s.version) : ""
+            : s?.status === "ecarte" ? "" : t("Pas encore corrigé : la carte montre la salle telle qu'elle est aujourd'hui.");
+    function show(which) {
+        shown = which;
+        const src = sources[which];
+        const creatures = new Map(src.index.creatures.map((c) => [c.id, c]));
+        map = createMap({
+            index: src.index,
+            art,
+            loc,
+            label: (o) => (o.t === "enemy" ? loc(creatures.get(o.id)) || o.id : loc(src.index.types?.[o.t]) || o.t),
+            load: async (id) => ({ map: await src.map(id), rooms: [...src.rooms.values()].filter((r) => r.region === id) }),
+            onError: (_id, e) => fill(where, h("span", { class: "error" }, t("La carte n'a pas pu être chargée : {0}", e?.message ?? String(e)))),
+            onPick: (_thing, room) => {
+                if (room) current = room.id;
+                for (const b of buttons) b.setAttribute("aria-pressed", room && b.dataset.room === room.id ? "true" : "false");
+                fill(where, room ? [h("strong", {}, loc(room)), ` (${room.id})`] : "");
+            },
+        });
+        fill(slot, map.el);
+        for (const b of toggles) b.setAttribute("aria-pressed", b.dataset.src === which ? "true" : "false");
+        for (const b of buttons) b.disabled = !src.rooms.has(b.dataset.room);
+        fill(
+            say,
+            which === "preview"
+                ? t("Aperçu des salles en cours de travail, telles qu'elles seront dans la version {0} (pas encore en ligne), dessinées avec les images du jeu : la salle choisie est encadrée.", src.version)
+                : t("Carte du monde en ligne (version {0}), dessinée avec les images du jeu : la salle choisie est encadrée.", src.version),
+        );
+        const w = which === "online" ? late() : "";
+        warn.hidden = !w;
+        fill(warn, w);
+        const absent = ids.filter((id) => !src.rooms.has(id));
+        missing.hidden = absent.length === 0;
+        fill(missing, which === "preview" ? t("Pas dans l'aperçu : {0}", absent.join(", ")) : t("Pas sur la carte en ligne : {0}", absent.join(", ")));
+        const first = [current, ...ids].find((id) => id && src.rooms.has(id));
+        if (first) map.open(src.rooms.get(first));
+    }
     fill(
         box,
-        h("p", { class: "small" }, t("Carte du monde en ligne (version {0}), dessinée avec les images du jeu : la salle choisie est encadrée.", index.game_version)),
-        late ? h("p", { class: "small warn" }, late) : null,
-        known.length < ids.length ? h("p", { class: "small dim" }, t("Pas sur la carte en ligne : {0}", ids.filter((id) => !rooms.has(id)).join(", "))) : null,
+        toggles.length ? h("div", { class: "cc-room-buttons", role: "group", "aria-label": t("Version montrée") }, toggles) : null,
+        say,
+        warn,
+        missing,
         h("div", { class: "cc-room-buttons", role: "group", "aria-label": t("Salles concernées") }, buttons),
-        map.el,
+        slot,
         where,
         h("p", { class: "dim small" }, t("Glisser ou flèches : se déplacer ; molette ou + et − : zoomer ; un clic sur un objet dit ce que c'est.")),
     );
-    if (known.length) map.open(rooms.get(known[0]));
+    show(shown);
 }
 
 function renderComments(box, data) {

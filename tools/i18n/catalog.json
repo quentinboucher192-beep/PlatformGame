@@ -4937,7 +4937,8 @@
   {
    "fr": "Ajouter une phase",
    "where": [
-    "editors/enemy_editor/EnemyEditorProperties.cpp"
+    "editors/enemy_editor/EnemyEditorProperties.cpp",
+    "server/site/bosses.js"
    ]
   },
   {
@@ -6398,6 +6399,12 @@
    "fr": "Aperçu de votre profil",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu des salles en cours de travail, telles qu'elles seront dans la version {0} (pas encore en ligne), dessinées avec les images du jeu : la salle choisie est encadrée.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -9828,6 +9835,12 @@
    "fr": "Aucun ami.",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun aperçu des salles en cours n'est en ligne.",
+   "where": [
+    "server/src/site.ts"
    ]
   },
   {
@@ -20648,6 +20661,12 @@
    "where": [
     "server/site/outremonde.js",
     "server/src/wiki.ts"
+   ]
+  },
+  {
+   "fr": "Cette région n'est pas dans l'aperçu.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -39938,6 +39957,12 @@
    ]
   },
   {
+   "fr": "En cours : version {0}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "en cours : {0}, {1}, meilleur {2}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
@@ -40371,6 +40396,12 @@
     "ui/screens/GhostSetupScene.cpp",
     "ui/screens/ReplayCompareSetupScene.cpp",
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "En ligne aujourd'hui : version {0}",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -65687,6 +65718,12 @@
    ]
   },
   {
+   "fr": "Le jeu range les phases par leur seuil de PV, du plus haut au plus bas.",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "Le jeu reprend les niveaux et ennemis publiés en direct (et à la reconnexion), jamais pendant une partie : la nouvelle version s'applique au prochain chargement. Un niveau qui demande une version plus récente du jeu n'est pas téléchargé par une ancienne.",
    "where": [
     "data/news/changelog.json"
@@ -86860,6 +86897,12 @@
    ]
   },
   {
+   "fr": "Pas dans l'aperçu : {0}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Pas de boss (facultatif)",
    "where": [
     "editors/level_editor/LevelEditorTools.cpp"
@@ -102776,6 +102819,12 @@
    "fr": "Retirer cette attaque",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Retirer cette phase",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -123580,6 +123629,12 @@
    ]
   },
   {
+   "fr": "Un boss garde au moins une phase.",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "un boss ne laisse pas d'œuf (il a ses phases)",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -129065,6 +129120,12 @@
    "fr": "Version invalide.",
    "where": [
     "server/src/releases.ts"
+   ]
+  },
+  {
+   "fr": "Version montrée",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {

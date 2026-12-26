@@ -15,6 +15,8 @@ import { RULES, rateLimit } from "./ratelimit";
 export const TEXT_MAX = 1000;
 const COPY_KEY = "outremonde/commentaires.json";
 const SUIVI_KEY = "outremonde/commentaires_suivi.json";
+/** 2.219: the rooms being changed, as the version being made has them (server/scripts/outremonde-apercu.mjs). */
+export const APERCU_KEY = "outremonde/apercu.json";
 const LIST_MAX = 500;
 /** Read, being looked at, fixed (with the version that brings it), not kept. None: sent, not read yet. */
 export const STATUSES = ["lu", "en_cours", "corrige", "ecarte"] as const;

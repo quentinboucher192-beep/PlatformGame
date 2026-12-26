@@ -653,6 +653,7 @@ route("PUT", `${V}/site/config/unlocks`, (ctx) => site.putUnlocks(ctx));
 route("GET", `${V}/site/config/prices`, (ctx) => site.listPrices(ctx));
 route("PUT", `${V}/site/config/prices`, (ctx) => site.putPrices(ctx));
 route("GET", `${V}/site/config/comments`, (ctx) => site.listRoomComments(ctx));
+route("GET", `${V}/site/config/comments/apercu`, (ctx) => site.roomCommentsPreview(ctx));  // 2.219: the rooms being changed, as the next version has them
 route("GET", `${V}/site/events`, (ctx) => site.listEvents(ctx));
 route("POST", `${V}/site/events`, (ctx) => site.createEvent(ctx));
 route("PUT", `${V}/site/events/{id}`, (ctx) => site.updateEvent(ctx));

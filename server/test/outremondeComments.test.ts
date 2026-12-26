@@ -52,4 +52,15 @@ describe("outremonde comments", () => {
         const log = await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'admin_outremonde_comment'").first<{ n: number }>();
         expect(log?.n).toBe(2);
     });
+
+    it("the preview of the rooms being changed (2.219): the site's only, given as stored, a 404 while there is none", async () => {
+        const cookie = await siteLogin(await newAdmin("apercuadmin"));
+        expect((await site("GET", "/config/comments/apercu", null)).status).toBe(401);
+        expect((await site("GET", "/config/comments/apercu", cookie)).status).toBe(404);
+        const preview = { version: "2.219.0", rooms: ["r0_1"], index: { regions: [] }, regions: {} };
+        await env.STORAGE.put("outremonde/apercu.json", JSON.stringify(preview));
+        const res = await site("GET", "/config/comments/apercu", cookie);
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual(preview);
+    });
 });

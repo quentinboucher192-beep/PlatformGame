@@ -25005,6 +25005,16 @@
     "Pas encore corrigé : la carte montre la salle telle qu'elle est aujourd'hui.": "Not fixed yet: the map shows the room as it is today.",
     "Pas sur la carte en ligne : {0}": "Not on the map online: {0}",
     "Salles concernées": "Rooms concerned",
-    "{0} (la salle commentée)": "{0} (the room commented on)"
+    "{0} (la salle commentée)": "{0} (the room commented on)",
+    "Cette région n'est pas dans l'aperçu.": "This region is not in the preview.",
+    "En cours : version {0}": "In progress: version {0}",
+    "En ligne aujourd'hui : version {0}": "Online today: version {0}",
+    "Aperçu des salles en cours de travail, telles qu'elles seront dans la version {0} (pas encore en ligne), dessinées avec les images du jeu : la salle choisie est encadrée.": "Preview of the rooms being worked on, as they will be in version {0} (not online yet), drawn with the game's pictures: the room chosen is framed.",
+    "Pas dans l'aperçu : {0}": "Not in the preview: {0}",
+    "Version montrée": "Version shown",
+    "Aucun aperçu des salles en cours n'est en ligne.": "No preview of the rooms in progress is online.",
+    "Retirer cette phase": "Remove this phase",
+    "Un boss garde au moins une phase.": "A boss keeps at least one phase.",
+    "Le jeu range les phases par leur seuil de PV, du plus haut au plus bas.": "The game sorts the phases by their HP threshold, from highest to lowest."
   }
 }

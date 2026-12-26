@@ -158,11 +158,34 @@ function form(state, refresh) {
             ),
         ),
     );
+    // 2.219: phases added or taken away as in the game's editor (any number: the game sorts them by their threshold), one
+    // at least. A new one starts under the lowest, with every attack.
+    const addPhase = () => {
+        const low = Math.min(1, ...phases.map((x) => (typeof x.hpThreshold === "number" ? x.hpThreshold : 1)));
+        d.boss.phases = [...phases, { name: `Phase ${phases.length + 1}`, hpThreshold: Math.max(0.05, Math.round((low - 0.33) * 100) / 100), attacks: attacks.map((a) => a.id), speedMultiplier: 1, cooldownMultiplier: 1, combo: 1, telegraphMultiplier: 1 }];
+        refresh(true);
+        document.querySelector(".boss-phase-add button")?.focus();
+    };
     const phaseList = phases.map((p, i) =>
         h(
             "section",
             { class: "card boss-part" },
-            h("h3", {}, t("Phase {0} : {1}", i + 1, tn(p.name ?? ""))),
+            h(
+                "div",
+                { class: "boss-phase-head" },
+                h("h3", {}, t("Phase {0} : {1}", i + 1, tn(p.name ?? ""))),
+                h(
+                    "button",
+                    {
+                        type: "button",
+                        class: "button small danger-outline",
+                        disabled: phases.length < 2,
+                        title: phases.length < 2 ? t("Un boss garde au moins une phase.") : "",
+                        onclick: () => ((d.boss.phases = phases.filter((x) => x !== p)), refresh(true), document.querySelector(".boss-phase-add button")?.focus()),
+                    },
+                    t("Retirer cette phase"),
+                ),
+            ),
             h(
                 "div",
                 { class: "boss-row" },
@@ -201,7 +224,15 @@ function form(state, refresh) {
             ),
         ),
     );
-    return [general, attackList, ...phaseList];
+    const more = d.boss
+        ? h(
+              "p",
+              { class: "boss-phase-add" },
+              h("button", { type: "button", class: "button ghost small", onclick: addPhase }, t("Ajouter une phase")),
+              h("span", { class: "dim small" }, t("Le jeu range les phases par leur seuil de PV, du plus haut au plus bas.")),
+          )
+        : null;
+    return [general, attackList, ...phaseList, more];
 }
 
 function problems(doc) {
