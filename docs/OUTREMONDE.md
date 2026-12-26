@@ -394,7 +394,7 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Samarelle | vol | un rideau de graines ailées qui tombe : ne pas rester dessous |
 | Phyllie | vol | un piqué en fléchette, puis un instant d'étourdissement |
 | Lumignon | plante fixe | des bulles de sève qui montent et traversent les branches |
-| **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss |
+| **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss. Depuis la 2.218 elle se bat dans toute la salle, sous une carapace : trois leviers à minuterie, un par tiers de la salle à trois hauteurs, la mettent à nu 30 s chacun |
 
 * Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
   relancer, jamais les fichiers à la main. Chaque créature porte `"outremonde": "racines"` : elle est rangée dans le

@@ -620,3 +620,54 @@ TEST_CASE("mechanics textures: every frame drawn is in the sheet") {
         CHECK(ok);
     }
 }
+
+TEST_CASE("mechanics 2.218: a boss's carapace is bared by a lever on a timer, covered again when the last one ends") {
+    World env;
+    GameWorld& w = env.make(level({obj("boss", "enemy", {600, 700, 58, 66}, {{"enemy", "aieule_racine"}, {"boss", true}, {"armor", true}}),
+                                   obj("a", "lever", {300, 768, 24, 32}, {{"duration", 2.0}, {"targets", "boss"}}),
+                                   obj("b", "lever", {400, 768, 24, 32}, {{"duration", 3.0}, {"targets", "boss"}})}));
+    run(w, 10);
+    auto* spawn = dynamic_cast<EnemySpawnEntity*>(w.entity("boss"));
+    auto* a = dynamic_cast<LeverEntity*>(w.entity("a"));
+    auto* b = dynamic_cast<LeverEntity*>(w.entity("b"));
+    CHECK(spawn && a && b);
+    if (!(spawn && a && b) || !spawn->enemy(w)) return;
+    DamageInfo hit;
+    hit.fromPlayer = true;
+    hit.amount = 1.0f;
+    Enemy* e = spawn->enemy(w);
+    CHECK(e->raidGuarded());
+    const float full = e->hpRatio();
+    e->takeDamage(w, hit);
+    CHECK(e->hpRatio() == full);  // nothing hurts it
+    a->interact(w);
+    run(w, 2);
+    CHECK(!e->raidGuarded());
+    CHECK(spawn->bareLeft(w) > 1.9f);
+    e->takeDamage(w, hit);
+    CHECK(e->hpRatio() < full);
+    run(w, 60);  // 0.5 s
+    b->interact(w);
+    run(w, 200);  // a has ended, b runs on
+    CHECK(!e->raidGuarded());
+    run(w, 200);  // b has ended too
+    CHECK(e->raidGuarded());
+    CHECK(spawn->bareLeft(w) == 0.0f);
+    spawn->respawn(w, false);  // back after a death: covered, as the levers leave it
+    CHECK(spawn->enemy(w) && spawn->enemy(w)->raidGuarded());
+}
+
+TEST_CASE("mechanics 2.218: without « armor », a lever aimed at an enemy changes nothing") {
+    World env;
+    GameWorld& w = env.make(level({obj("boss", "enemy", {600, 700, 58, 66}, {{"enemy", "aieule_racine"}, {"boss", true}}),
+                                   obj("a", "lever", {300, 768, 24, 32}, {{"duration", 2.0}, {"targets", "boss"}})}));
+    run(w, 10);
+    auto* spawn = dynamic_cast<EnemySpawnEntity*>(w.entity("boss"));
+    auto* a = dynamic_cast<LeverEntity*>(w.entity("a"));
+    CHECK(spawn && a && spawn->enemy(w));
+    if (!(spawn && a && spawn->enemy(w))) return;
+    CHECK(!spawn->enemy(w)->raidGuarded());
+    a->interact(w);
+    run(w, 2);
+    CHECK(!spawn->enemy(w)->raidGuarded());
+}

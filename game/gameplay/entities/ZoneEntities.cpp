@@ -422,7 +422,15 @@ void EnemySpawnEntity::respawn(GameWorld& w, bool dormant) {
                             id(), obj_.prop<float>("patrol", 96.0f));
     enemyUid_ = e ? e->uid() : 0;
     if (e) e->strengthen(obj_.prop<float>("force", 1.0f));  // 2.210 (simulation 36): further from the Seuil, stronger
+    if (e && armored()) e->setRaidGuard(openBy_.empty(), 1.0f);  // 2.218: back after a death, as the levers leave it
     if (e && dormant) e->setDormant();
+}
+
+float EnemySpawnEntity::bareLeft(GameWorld& w) const {
+    float left = 0.0f;
+    for (const auto& by : openBy_)
+        if (const auto* l = dynamic_cast<const LeverEntity*>(w.entity(by))) left = std::max(left, l->timeLeft());
+    return left;
 }
 
 bool EnemySpawnEntity::loopReset(GameWorld& w) {
@@ -462,7 +470,15 @@ void EnemySpawnEntity::respawnKeepingWounds(GameWorld& w, bool dormant) {
     if (Enemy* e = enemy(w)) e->setWounds(hp, phase);
 }
 
-bool EnemySpawnEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
+bool EnemySpawnEntity::handleAction(GameWorld& w, const std::string& action, const Json& params) {
+    if ((action == "open" || action == "close") && armored()) {
+        // 2.218: a lever on a timer bares its carapace, its end covers it again (two levers: until the later one ends).
+        const std::string by = jget<std::string>(params, "by", "");
+        std::erase(openBy_, by);
+        if (action == "open") openBy_.push_back(by);
+        if (Enemy* e = enemy(w)) e->setRaidGuard(openBy_.empty(), 1.0f);
+        return true;
+    }
     if (action == "spawn" || action == "activate" || action == "wake" || action == "enable") {
         if (slain(w)) return true;  // raid « L'Horloger »: a foe slain never comes back
         Enemy* e = enemy(w);

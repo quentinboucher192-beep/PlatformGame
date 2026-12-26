@@ -1374,38 +1374,44 @@ def room_seuil(R):
 
 
 def room_antre(R):
-    """L'Aïeule-Racine in a den 56 x 18 by the door, a crystal heart behind her."""
+    """L'Aïeule-Racine in the whole room (2.218), a crystal heart behind her. Her carapace stops every blow: three levers
+    on a timer, on the highest branch of each third of the room, bare her 30 s each (« armor »). She and her heart stand
+    where the den of 56 x 18 by the door had them: the saves name them by their place."""
     entry_w = R.doors[0][0] == "w"
-    aw, ah = 56, 18
-    ax0 = R.X0 if entry_w else R.x1 - aw
-    ax1 = ax0 + aw
-    if ax0 > R.X0:
-        L.solid(R.X0, R.Y0, ax0, R.F, ROCK, deco=False)
-    if ax1 < R.x1:
-        L.solid(ax1, R.Y0, R.x1, R.F, ROCK, deco=False)
-    L.solid(ax0, R.Y0, ax1, R.F - ah, ROCK)
-    near, far = (ax0, ax1) if entry_w else (ax1, ax0)
+    ax0 = R.X0 if entry_w else R.x1 - 56
+    near, far = (ax0, ax0 + 56) if entry_w else (ax0 + 56, ax0)
     step = 1 if entry_w else -1
     door = L.door(near - (2 if entry_w else 0), R.F - DOOR_H, DOOR_H, open_=True)
-    L.oneway(ax0 + 10, ax0 + 16, R.F - 5, BRANCH)
-    L.oneway(ax1 - 16, ax1 - 10, R.F - 5, BRANCH)
-    L.oneway(ax0 + 25, ax0 + 31, R.F - 9, BRANCH)
     boss = L.enemy("aieule_racine", far - step * 12, R.F, patrol_tiles=6, face_left=entry_w, dormant=True, boss=True)
-    L.combat(ax0 + 2, R.F - ah, ax1 - 2, R.F, doors=door, waves=boss, lock=False, music="music/mycelia_boss.ogg")
+    L.data["objects"][-1]["props"]["armor"] = True
+    hx = far - step * 6
+    # Branches over the whole room, a row every 4 tiles, each row offset by half a pitch: one double jump from a branch
+    # to the next up. A lever on a branch of each third, low, high, half-way: far apart.
+    rows = list(range(R.F - 4, R.Y0 + 7, -4))
+    want = {0: rows[2], 1: rows[-1], 2: rows[len(rows) // 2]}
+    third = (R.x1 - R.X0) / 3
+    levers = {}
+    for k, y in enumerate(rows):
+        for x in range(R.X0 + 3 + (k % 2) * 9, R.x1 - 9, 18):
+            if y > R.F - 8 and x + 7 > min(hx, far - step * 12) - 5 and x < max(hx, far - step * 12) + 5:
+                continue  # neither over her head nor over her heart
+            L.oneway(x, x + 7, y, BRANCH)
+            t = int((x + 3.5 - R.X0) // third)
+            if want.get(t) == y and t not in levers and abs(x - R.X0 - (t + 0.5) * third) < 12:
+                levers[t] = L.timed_lever(x + 3.5, y, boss, duration=30.0)
+    assert len(levers) == 3, "the den: a lever in each third"
+    L.combat(R.X0, R.Y0, R.x1, R.F, doors=door, waves=boss, lock=False, music="music/mycelia_boss.ogg")
     L.data["objects"][-1]["props"]["announce"] = False
-    L.camzone(ax0, R.F - ah - 2, ax1, R.F + 2, "clamp", 0.9)
-    R.view = None  # the den's own
-    L.solid(far - step * 6 - 3, R.F - 2, far - step * 6 + 3, R.F, "ruin_stone")
-    heart = L.heart(far - step * 6, R.F - 4)
+    L.solid(hx - 3, R.F - 2, hx + 3, R.F, "ruin_stone")
+    heart = L.heart(hx, R.F - 4)
     L.data["objects"][-1]["props"]["hidden"] = True  # hers to give: one jump over her head took it before
     L.orb("health_orb", near + step * 5, R.F - 1.5)
     L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
         "text": "L'Aïeule-Racine se rendort. Le cœur de cristal qu'elle gardait est à toi.", "duration": 4.0}}])
-    for i in range(5):
-        L.light(ax0 + 6 + i * 11, R.F - ah + 3, "#ff8fb1", 120, 0.2)
-    flora(L, ax0, ax1, R.F, density=0.2)
-    L.emitter(ax0, R.F - ah, ax1, R.F, "spores", 1.5)
-    return ax0, R.F - ah, ax1, R.F
+    for i in range(12):
+        L.light(R.X0 + 6 + i * 11, R.Y0 + 6 + (i % 3) * 9, "#ff8fb1", 120, 0.2)
+    flora(L, R.X0, R.x1, R.F, density=0.2)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, "spores", 1.5)
 
 
 def region(r):
@@ -2011,7 +2017,7 @@ def renamed(v):
 now = {rename[o["id"]]: o["type"] for o in d["objects"] if o["id"] in rename}
 for o in d["objects"]:
     o["id"] = rename.get(o["id"], o["id"])
-    for key in ("doors", "waves"):
+    for key in ("doors", "waves", "targets"):  # targets (2.218): the levers of the den aim at its guardian
         if o.get("props", {}).get(key):
             o["props"][key] = ",".join(rename.get(i, i) for i in o["props"][key].split(","))
 for e in d["events"]:

@@ -829,10 +829,18 @@ public:
     void restoreKept(GameWorld& w, const Json& state) override;
     /// Horlogerie (H11): a « Boucle » brings its enemy back as placed (never a boss).
     bool loopReset(GameWorld& w) override;
+    /// 2.218 (« armor », simulation 38): its enemy behind a carapace that nothing hurts, bared while a lever on a timer
+    /// that targets it is open (« open » / « close »). The seconds left of the latest to close (0: covered).
+    bool armored() const { return obj_.prop<bool>("armor", false); }
+    float bareLeft(GameWorld& w) const;
+    void digest(std::vector<float>& out) const override {
+        if (!openBy_.empty()) out.push_back(static_cast<float>(openBy_.size()));
+    }
 
 private:
     uint32_t enemyUid_ = 0;
     bool defeated_ = false;  // a boss beaten in an arena that was reset
+    std::vector<std::string> openBy_;  // 2.218: the levers that bare its carapace now
     AnimationSetPtr previewAnim_;
 };
 

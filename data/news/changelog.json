@@ -1,4 +1,8 @@
 {
+  "2.218.0": [
+    "Outremonde : L'Aïeule-Racine se bat désormais dans toute sa salle, couverte de branches jusqu'au plafond. Sa carapace arrête tous les coups : trois leviers à minuterie, un dans chaque tiers de la salle et à trois hauteurs, la mettent à nu 30 secondes chacun. Le bandeau du haut dit quand elle est couverte et combien de secondes il reste pour la frapper.",
+    "Éditeur : un ennemi peut porter une « Carapace » ; un levier à minuterie qui le vise la lève tant qu'il court."
+  ],
   "2.217.0": [
     "Mode admin de la pause : « Commenter cette salle » envoie ta remarque sur la salle où tu es (avec la version du jeu). Écris, puis Entrée ou Envoyer ; Retour quitte l'écriture.",
     "Site, Admin › Config › Commentaires des salles : chaque commentaire envoyé du jeu, du plus récent au plus ancien, avec son avancement (lu, en cours, corrigé, pas retenu), la version qui livre la correction et les autres salles du même genre changées avec elle."

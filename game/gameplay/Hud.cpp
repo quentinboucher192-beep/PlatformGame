@@ -975,6 +975,16 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
         chips.push_back({"Maudite : sauts alourdis " + std::to_string(static_cast<int>(std::ceil(pl.curseTime()))) + " s", Color{200, 140, 255, 255}});
     if (const Enemy* b = w.activeBoss(); b && b->alive() && b->warded())
         chips.push_back({"Intouchable : brisez le phylactère", Color{170, 240, 255, 255}});
+    if (const Enemy* b = w.activeBoss(); b && b->alive()) {
+        // 2.218: its carapace (« armor »), bared while a lever on a timer is open
+        if (const auto* s = dynamic_cast<const EnemySpawnEntity*>(w.entity(b->objectId())); s && s->armored()) {
+            if (b->raidGuarded())
+                chips.push_back({"Carapace : actionne un levier", Color{255, 205, 120, 255}});
+            else
+                chips.push_back({"À nu : frappe-le · " + std::to_string(static_cast<int>(std::ceil(s->bareLeft(w)))) + " s",
+                                 Color{255, 120, 160, 255}});
+        }
+    }
     if (const Enemy* b = w.activeBoss(); b && b->alive() && b->isTitan() && !b->lastStand()) {
         // 2.58, the Titan Mécanique: stalled (its valves, the time before it restarts), venting (its
         // core bare), or the heat of its phase.

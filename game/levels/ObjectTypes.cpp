@@ -1061,7 +1061,9 @@ std::vector<ObjectTypeInfo> build() {
                    pStr("linkGroup", "Groupe de jumeaux liés", "", PropType::String, "Deux entités « jumeaux liés » du même groupe sont liées"),
                    pStr("totem", "Son totem (id)", "", PropType::ObjectRef, "L'ennemi placé qui le protège tant qu'il tient"),
                    // 2.210 (simulation 36): L'Outremonde, further from the Seuil (tools/levelgen)
-                   pFloat("force", "Force", 1, 1, 4, 0.25f, "PV, coups et vif × la force ; il attaque plus souvent")};
+                   pFloat("force", "Force", 1, 1, 4, 0.25f, "PV, coups et vif × la force ; il attaque plus souvent"),
+                   // 2.218 (simulation 38)
+                   pBool("armor", "Carapace", false, "Aucun coup ne le blesse tant qu'un levier à minuterie qui le vise n'est pas tiré")};
         add(t);
     }
 

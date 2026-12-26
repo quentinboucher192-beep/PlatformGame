@@ -10111,6 +10111,12 @@
    ]
   },
   {
+   "fr": "Aucun coup ne le blesse tant qu'un levier à minuterie qui le vise n'est pas tiré",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Aucun coup reçu sur la période.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -17514,11 +17520,23 @@
    ]
   },
   {
+   "fr": "Carapace",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "carapace",
    "where": [
     "data/enemies/monolithe.json",
     "ui/screens/RaidGameScene.cpp",
     "ui/screens/RaidMarkArt.cpp"
+   ]
+  },
+  {
+   "fr": "Carapace : actionne un levier",
+   "where": [
+    "game/gameplay/Hud.cpp"
    ]
   },
   {
@@ -84220,6 +84238,12 @@
    ]
   },
   {
+   "fr": "Outremonde : L'Aïeule-Racine se bat désormais dans toute sa salle, couverte de branches jusqu'au plafond. Sa carapace arrête tous les coups : trois leviers à minuterie, un dans chaque tiers de la salle et à trois hauteurs, la mettent à nu 30 secondes chacun. Le bandeau du haut dit quand elle est couverte et combien de secondes il reste pour la frapper.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : l'Onde énergétique se trouve dans la troisième salle après le Seuil, sur le chemin principal — elle frappe de loin ; pour qui est déjà passé par là, la tablette attend dans cette salle",
    "where": [
     "data/news/changelog.json"
@@ -142125,6 +142149,12 @@
    ]
   },
   {
+   "fr": "À nu : frappe-le · {0} s",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
    "fr": "À nu {0} s · dégâts × {1}",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -144309,6 +144339,12 @@
   },
   {
    "fr": "Éditeur : un clic droit sur un élément de la bibliothèque ouvre sa fiche : ce qu'il fait, sa taille, ses réglages et un exemple tiré de la campagne, à ouvrir dans un onglet.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : un ennemi peut porter une « Carapace » ; un levier à minuterie qui le vise la lève tant qu'il court.",
    "where": [
     "data/news/changelog.json"
    ]

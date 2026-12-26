@@ -2760,6 +2760,14 @@
      "since": "2.209.0",
      "step": 0.25,
      "type": "float"
+    },
+    {
+     "default": false,
+     "help": "Aucun coup ne le blesse tant qu'un levier à minuterie qui le vise n'est pas tiré",
+     "key": "armor",
+     "label": "Carapace",
+     "since": "2.217.0",
+     "type": "bool"
     }
    ],
    "resizable": false,
