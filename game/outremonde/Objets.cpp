@@ -1,24 +1,35 @@
 #include "game/outremonde/Objets.h"
 
 #include <algorithm>
+#include <atomic>
 
 #include "engine/core/ArenaHeap.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
+#include "game/outremonde/Outremonde.h"
 
 namespace cosmic::outremonde {
 
-const Catalogue& Catalogue::jeu() {
-    heap::ArenaOutside normalHeap;  // read once, kept for the whole game: never in a savestate's arena
-    static const Catalogue c = [] {
-        const auto file = Paths::dataDir() / "outremonde" / "objets.json";
-        auto j = FileUtil::loadJson(file);
-        if (!j) Log::error("Outremonde : catalogue des objets illisible ({})", Paths::toUtf8(file));
-        return j ? fromJson(*j) : Catalogue{};
-    }();
+namespace {
+const Catalogue* lireCatalogue() {
+    heap::ArenaOutside normalHeap;  // kept for the whole game: never in a savestate's arena
+    const auto file = fileOf("outremonde/objets.json");  // 2.216: the downloaded world's prices when it has them
+    auto j = FileUtil::loadJson(file);
+    if (!j) Log::error("Outremonde : catalogue des objets illisible ({})", Paths::toUtf8(file));
+    return new Catalogue(j ? Catalogue::fromJson(*j) : Catalogue{});
+}
+std::atomic<const Catalogue*>& courant() {
+    static std::atomic<const Catalogue*> c{lireCatalogue()};
     return c;
 }
+}  // namespace
+
+const Catalogue& Catalogue::jeu() { return *courant().load(); }
+
+// shortcut: the catalogue read before is never freed (a few KB per world revision), so a reference kept anywhere stays
+// valid; free them only if revisions ever come by the hundreds in one session.
+void Catalogue::recharger() { courant().store(lireCatalogue()); }
 
 Catalogue Catalogue::fromJson(const Json& j) {
     Catalogue c;

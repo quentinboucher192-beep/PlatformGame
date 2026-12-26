@@ -496,8 +496,27 @@ Start apply(LevelData& level, const Save& s) {
     return st;
 }
 
+namespace {
+fs::path& folder() {
+    static fs::path f;
+    return f;
+}
+}  // namespace
+
+void setFolder(const fs::path& dir) { folder() = dir; }
+
+fs::path fileOf(const std::string& name) {
+    const std::string dir = "outremonde/";
+    if (!folder().empty() && name.starts_with(dir)) {
+        const fs::path f = folder() / name.substr(dir.size());
+        std::error_code ec;
+        if (fs::is_regular_file(f, ec)) return f;
+    }
+    return Paths::dataDir() / name;
+}
+
 std::optional<LevelData> loadLevel(std::string* error, const char* name) {
-    const auto file = Paths::dataDir() / name;
+    const auto file = fileOf(name);
     auto j = FileUtil::loadJson(file);
     if (!j) {
         if (error) *error = "fichier introuvable : " + Paths::toUtf8(file);

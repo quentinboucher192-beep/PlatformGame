@@ -549,6 +549,9 @@ void GameWorld::updatePlayerOverlaps(float dt) {
         if (!e->active || e->removed) continue;
         if (e->interactable() && pl.alive() && e->box.expanded(8).intersects(pl.box)) {
             float d = distance(e->box.center(), pl.center());
+            // 2.216 (simulation 37): the crate she carries comes first, never a second one lifted on top of it.
+            if (simVersion_ >= kCarriedFirstSimulation)
+                if (auto* c = dynamic_cast<CarryBlockEntity*>(e); c && c->carrier() == curIndex_) d = -1.0f;
             if (d < best) {
                 best = d;
                 interactable = e;

@@ -100,7 +100,7 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
     poser : les fonctions qui posent (branche, orbite, roche, porte_pouvoir, roche_felee, bombe, brique, eclats, bloc_liane) ;
     reserve : les boîtes (tuiles) où rien ne va (portes, trous, places livrées, calmes) ; trous : les colonnes [a, b) du sol
     qui ne portent pas ; typee : le type de la salle, s'il en a un ; volants : combien de créatures volantes l'étape 5
-    peut ajouter (poser["volant"]) ; serie : « rythme », « vague », « tapis », « effrite » ou rien, ce que deviennent ses branches
+    peut ajouter (poser["volant"]) ; serie : « rythme », « vague », « tapis », « effrite », « caisse » ou rien, ce que deviennent ses branches
     (l'étape 6).
     Rend ce qui a été posé, par sorte, et la mesure avant et après."""
     x0, y0, x1, y1, X0, Y0, F = salle
@@ -372,6 +372,43 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
         elif serie == "effrite":
             for o, x, y, w in barreaux:
                 o.update(type="crumble_platform", layer="gameplay", props={"delay": 0.45, "respawn": 3.0, "oneway": True})
+        elif serie == "caisse":
+            # 2.216 : la caisse portée, plusieurs fois dans la même salle. Une branche qu'on atteint d'un appui plus bas monte
+            # à sept tuiles de cet appui (hors d'un saut, 5, et d'un double saut, 6,4), si aucun autre appui n'y mène ; une
+            # caisse (2 × 2) l'attend sur l'appui, le plus loin possible d'elle : la porter près d'elle, Bas + Interagir pour
+            # la poser, y monter (deux tuiles), sauter. Le reste de l'échelle, et le sommet de la série, est au-dessus.
+            occupe = [(boite(n), id(n)) for n in objets + [n for n in nouveaux if n]
+                      if n["type"] not in HORS_JEU and n.get("layer") not in COUCHES_DECOR]
+            libre = lambda a, b, c, e, sauf=(): not any(p < c and q < e and r > a and t > b for (p, q, r, t), i in occupe if i not in sauf)
+            proche = lambda sa, sb, x, w: sa - ECART <= x + w and x - ECART <= sb
+            hauts = 0
+            for o, x, y, w in sorted(barreaux, key=lambda b: -b[2]):  # du bas vers le haut
+                sous = [(sy, sa, sb) for sy, sa, sb in portent
+                        if 0 < sy - y <= MONTEE and proche(sa, sb, x, w) and sb - sa >= 3 and (sy, sa, sb) != (y, x, x + w)]
+                if not sous:
+                    continue
+                sy, sa, sb = min(sous)  # l'appui le plus haut sous elle
+                ny = sy - 7
+                if ny - 3 <= Y0 or not libre(x - 1, ny - 2, x + w + 1, ny + 1, (id(o),)):
+                    continue
+                if any(0 < py - ny <= MONTEE + 1 and proche(pa, pb, x, w) for py, pa, pb in portent
+                       if (py, pa, pb) not in ((y, x, x + w), (sy, sa, sb))):
+                    continue  # un autre appui y mène sans caisse
+                # sur l'appui, le plus loin possible de la branche (jusqu'à onze tuiles) : on la porte avant d'y monter
+                loin = lambda cx: min(abs(cx + 1 - (x + w / 2)), 11) + hasard.random() * 0.5
+                pose = max((cx for cx in range(sa, sb - 1) if libre(cx, sy - 3, cx + 2, sy)), key=loin, default=None)
+                if pose is None:
+                    continue
+                o["rect"][1] = ny * T
+                portent[portent.index((y, x, x + w))] = (ny, x, x + w)
+                occupe.append(((x - 1, ny - 2, x + w + 1, ny + 1), id(o)))
+                caisse = poser["caisse"](pose, sy)
+                if sy != F:  # tombée de son appui (trois tuiles plus bas), elle y revient
+                    caisse.setdefault("props", {})["back"] = 48
+                nouveaux.append(caisse)
+                occupe.append(((pose, sy - 3, pose + 2, sy), id(caisse)))
+                hauts += 1
+            fait["caisses"] = fait.get("caisses", 0) + hauts
         else:
             for i, (o, x, y, w) in enumerate(barreaux):
                 nouveaux.append(poser["tapis"](x, x + w, y, 70 if i % 2 else -70))
@@ -390,6 +427,16 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
                     n += 1
                     x = e + 4
         fait[serie] = len(barreaux)
+        # 2.216 : une série mène quelque part. Sur son barreau le plus haut, trois éclats ; trois tuiles au-dessus, si rien
+        # n'y est (Nova y tient debout, 22 px sous 32), un bloc à frapper d'un petit saut qui en rend cinq de plus.
+        o, x, y, w = min(barreaux, key=lambda b: (b[2], b[1]))
+        bx = x + w // 2
+        if y - 3 > Y0 and not any(a < bx + 2 and c > bx - 1 and b < y - 2 and e > y - 5
+                                  for a, b, c, e in map(boite, [n for n in objets + [n for n in nouveaux if n]
+                                                                if n["type"] not in HORS_JEU and n.get("layer") not in COUCHES_DECOR])):
+            nouveaux.append(poser["bloc_eclats"](bx, y - 3, 5))
+            fait["sommets"] = fait.get("sommets", 0) + 1
+        nouveaux.append(poser["eclats"](x + (w - 3) / 2 + 0.5, y - 1.5, 3))
 
     apres = couverture(objets + [o for o in nouveaux if o], x0, y0, x1, y1)[0]
     return fait, avant, apres

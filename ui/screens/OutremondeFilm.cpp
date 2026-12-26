@@ -7,17 +7,20 @@
 #include "engine/core/Paths.h"
 #include "game/GameServices.h"
 #include "game/content/BossStories.h"
+#include "game/outremonde/Outremonde.h"
 #include "ui/screens/BossStoryScene.h"
 
 namespace cosmic::outremondefilm {
 
 std::shared_ptr<const BossStory> film() {
-    static bool tried = false;
+    static fs::path from;  // 2.216: read again when the world downloaded holds another
     static std::shared_ptr<const BossStory> cached;
-    if (tried) return cached;
-    tried = true;
+    const fs::path file = outremonde::fileOf("outremonde/film_seuil.json");
+    if (file == from) return cached;
+    from = file;
+    cached = nullptr;
     std::string err;
-    if (auto f = story::loadFilm(Paths::dataDir() / "outremonde" / "film_seuil.json", &err)) cached = std::make_shared<const BossStory>(std::move(*f));
+    if (auto f = story::loadFilm(file, &err)) cached = std::make_shared<const BossStory>(std::move(*f));
     else Log::warn("Film de l'Outremonde : {}", err);
     return cached;
 }

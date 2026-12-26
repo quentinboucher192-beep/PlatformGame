@@ -19,6 +19,7 @@ import * as achievements from "./achievements";
 import * as cosmetics from "./cosmetics";
 import * as badges from "./badges";
 import * as outremondeLive from "./outremondeLive";
+import * as outremondeMonde from "./outremondeMonde";
 import * as campaign from "./campaign";
 import * as clans from "./clans";
 import * as raids from "./raids";
@@ -173,6 +174,8 @@ route("POST", `${V}/gifts/parcels/{parcelId}/open`, (ctx) => gifts.openParcel(ct
 route("PUT", `${V}/players/me/badges`, (ctx) => badges.putBadges(ctx));
 route("PUT", `${V}/players/me/outremonde`, (ctx) => outremondeLive.putOutremonde(ctx));  // L'Outremonde's progress, for the wiki's map
 route("GET", `${V}/players/me/outremonde`, (ctx) => outremondeLive.getOutremonde(ctx));
+route("GET", `${V}/outremonde/monde`, (ctx) => outremondeMonde.worldManifest(ctx));  // 2.216: the world updated without an installer
+route("GET", `${V}/outremonde/monde/{revision}/{name}`, (ctx) => outremondeMonde.worldFile(ctx, ctx.params.revision ?? "", ctx.params.name ?? ""));
 route("GET", `${V}/players/{playerId}`, players.getPlayer, { viewer: true });
 route("GET", `${V}/players/{playerId}/creations`, creators.creations, { viewer: true });
 route("GET", `${V}/players/{playerId}/followers`, creators.followers, { viewer: true });

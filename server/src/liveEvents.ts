@@ -36,6 +36,7 @@ import { prizeItem } from "./challengeRewards";
 import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { RULES, rateLimit } from "./ratelimit";
 import { contentStamp } from "./siteEditor";
+import { worldStamp } from "./outremondeMonde";
 import type { SiteAuth } from "./site";
 import { UUID_RE, Validator } from "./validate";
 
@@ -160,7 +161,7 @@ export async function publicList(ctx: Ctx): Promise<Response> {
         // 2.166: when the times of a campaign level's medals last changed: a game that sees it move reads the campaign at once.
         ctx.env.DB.prepare("SELECT MAX(updated_at) AS at FROM campaign_medals").first<{ at: string | null }>(),
         // Éditeur du site (siteEditor.ts): the stamp of the campaign and the entities online, for the games without an account.
-        contentStamp(ctx.env.DB),
+        contentStamp(ctx.env.DB).then(async (c) => c + (await worldStamp(ctx))),  // 2.216: and the world's (outremondeMonde.ts)
     ]);
     return json(ctx, {
         now: new Date(now).toISOString(),

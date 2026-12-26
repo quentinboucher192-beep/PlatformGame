@@ -7,6 +7,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
+#include "game/outremonde/Outremonde.h"
 
 namespace cosmic::outremonde {
 
@@ -146,7 +147,7 @@ const Monde::Fichier::Salle* Monde::salleDeRang(int rang, const Fichier** fichie
     return nullptr;
 }
 
-Monde Monde::lire() { return lire(Paths::dataDir() / kMondeFile); }
+Monde Monde::lire() { return lire(fileOf(kMondeFile)); }
 
 Monde Monde::lire(const std::filesystem::path& file) {
     const auto j = FileUtil::loadJsonIfExists(file);

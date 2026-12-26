@@ -84,6 +84,18 @@ void CarryBlockEntity::interact(GameWorld& w) {
         w.playSound("sounds/ui_move.wav", box.center(), 0.6f, 0.8f);
         return;
     }
+    // 2.216 (kCarriedFirstSimulation): Down held sets it down on the ground in front of her, if nothing stands there.
+    if (w.simulationVersion() >= kCarriedFirstSimulation && p.aimDirection().y > 0.0f) {
+        const Rect front{p.facing > 0 ? p.box.right() + 2.0f : p.box.x - box.w - 2.0f, p.box.bottom() - box.h, box.w, box.h};
+        if (!w.physics().overlapsSolid(front)) {
+            carrier_ = -1;
+            vx_ = vy_ = 0.0f;
+            w.physics().setEnabled(collider_, true);
+            place(w, front, {});
+            w.playSound("sounds/ui_move.wav", box.center(), 0.6f, 0.7f);
+            return;
+        }
+    }
     carrier_ = -1;
     vx_ = p.facing * obj_.prop<float>("throw", 320.0f) + p.vel.x * 0.5f;
     vy_ = -300.0f;
@@ -117,8 +129,8 @@ void CarryBlockEntity::fixedUpdate(GameWorld& w, float dt) {
         vx_ = vy_ = 0.0f;
     }
     place(w, b, {(b.x - box.x) / dt, (b.y - box.y) / dt});
-    // Fallen into a pit (more than 10 tiles below where it stood): it comes back, never lost for good.
-    if (box.y > home_.y + 160.0f) {
+    // Fallen into a pit (more than 10 tiles below where it stood, « back » px if given): it comes back, never lost for good.
+    if (box.y > home_.y + obj_.prop<float>("back", 160.0f)) {
         w.particles().emit("dust_run", box.center(), 1.0f);
         onPlayerRespawn(w);
     }

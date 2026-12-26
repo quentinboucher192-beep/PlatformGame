@@ -1012,7 +1012,7 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultSize = {32, 32};
         t.editorColor = {196, 150, 92, 255};
         t.props = {pFloat("throw", "Lancer (px/s)", 320, 60, 800, 10)};
-        t.help = "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle ; posée, on peut monter dessus.";
+        t.help = "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle (Bas + Interagir : la pose devant elle) ; posée, on peut monter dessus.";
         add(t);
     }
     {

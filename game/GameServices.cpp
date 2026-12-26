@@ -17,6 +17,9 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
+#include "game/online/LevelFingerprint.h"
+#include "game/outremonde/Objets.h"
+#include "game/outremonde/Outremonde.h"
 #include "engine/core/Tasks.h"
 #include "game/online/HttpTransport.h"
 
@@ -217,6 +220,7 @@ void GameServices::startCampaignRevisions(bool fetch) {
     enemyRevisions.applyTo(content, online.config().serverUrl, COSMIC_VERSION_STRING);
     campaignRevisions.setDir(Paths::userDir() / "online" / "campaign");
     campaignRevisions.load();
+    startOutremondeWorld(fetch);
     keptRecords.loadDefault();
     applyCampaignRevisions();  // the revisions kept on this computer: offline too
     // 2.178: the relics the server asks to open the worlds and levels, kept for offline (none: the data's).
@@ -266,6 +270,93 @@ void GameServices::updateCampaignRevisions(float dt) {
         refreshCampaignRevisions();
     updateSitePublications(dt);
     updateSiteQueue(dt);
+    updateOutremondeWorld(dt);
+}
+
+// ------------------------------------------------- L'Outremonde downloaded (2.216)
+
+void GameServices::startOutremondeWorld(bool fetch) {
+    outremondeWorld.setDir(Paths::userDir() / "online" / "outremonde");
+    applyOutremondeWorld();
+    omWorldFetch_ = fetch;
+    omWorldResync_ = {};
+    if (fetch) refreshOutremondeWorld();
+}
+
+void GameServices::applyOutremondeWorld() {
+    // Only before any visit or at a « moment sûr »: the index and the files of one world, never mixed in a game.
+    const fs::path folder = outremondeWorld.folderFor(COSMIC_VERSION_STRING, kSimulationVersion);
+    if (folder == omWorldFolder_) return;
+    omWorldFolder_ = folder;
+    outremonde::setFolder(folder);
+    outremonde::Catalogue::recharger();  // its prices
+    // The English of its texts (the installed dictionary when it has none).
+    const bool english = !folder.empty() && FileUtil::exists(folder / "en.json");
+    if (english || omWorldEnglish_) i18n::setDictionaryFolder(english ? Paths::toUtf8(folder) : std::string());
+    omWorldEnglish_ = english;
+    Log::info("Outremonde : {}.", folder.empty() ? std::string("monde installé joué") : "monde téléchargé joué (" + Paths::toUtf8(folder) + ")");
+}
+
+void GameServices::refreshOutremondeWorld() {
+    if (omWorldBusy_ || !online.usable()) return;
+    omWorldBusy_ = true;
+    online.get(
+        "/api/v1/outremonde/monde",
+        [this](const ApiResult& r) {
+            const auto rev = r.ok ? OutremondeWorldRevision::parse(r.data) : std::nullopt;
+            if (!r.ok) omWorldResync_.retryIn(60.0f, !online.contentStamp().empty());
+            if (!rev || !outremondeWorld.wants(*rev, COSMIC_VERSION_STRING, kSimulationVersion)) {
+                omWorldBusy_ = false;
+                return;
+            }
+            auto got = std::make_shared<std::map<std::string, std::string>>();
+            auto left = std::make_shared<size_t>(rev->files.size());
+            auto failed = std::make_shared<bool>(false);
+            for (const OutremondeWorldRevision::File& f : rev->files) {
+                const std::string path = "/api/v1/outremonde/monde/" + std::to_string(rev->revision) + "/" + f.name;
+                online.getBinary(
+                    path,
+                    [this, rev = *rev, got, left, failed, name = f.name](const HttpResponse& h) {
+                        if (h.status == 200) (*got)[name] = h.body;
+                        else *failed = true;
+                        if (--*left > 0) return;
+                        if (*failed) {
+                            omWorldBusy_ = false;
+                            omWorldResync_.retryIn(60.0f, !online.contentStamp().empty());
+                            return;
+                        }
+                        // The SHA-256 and the parse of about 20 MB: never on the main thread.
+                        omWorldJob_ = COSMIC_ASYNC([store = outremondeWorld, rev, got] {
+                            std::string why;
+                            return store.keep(rev, *got, &why) ? std::string() : why;
+                        });
+                    },
+                    static_cast<size_t>(f.bytes) + 1024);
+            }
+        },
+        false);
+}
+
+void GameServices::updateOutremondeWorld(float dt) {
+    if (omWorldJob_.valid() && omWorldJob_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        const std::string why = omWorldJob_.get();
+        omWorldBusy_ = false;
+        if (why.empty()) omWorldApplyWhenSafe_ = true;
+        else {
+            Log::warn("Outremonde : révision du monde refusée ({}).", why);
+            omWorldResync_.retryIn(10.0f * 60.0f, !online.contentStamp().empty());
+        }
+    }
+    if (omWorldApplyWhenSafe_ && atSafeMoment()) {
+        omWorldApplyWhenSafe_ = false;
+        applyOutremondeWorld();
+        online.notify(OnlineService::Notification::Kind::Info, "L'Outremonde a changé",
+                      "Une nouvelle version du monde est en place : elle s'ouvre à ta prochaine visite.");
+    }
+    const OnlineState st = online.state();
+    if (omWorldFetch_ && omWorldResync_.due(dt, st == OnlineState::Online, st == OnlineState::Offline, online.usable(), online.contentStamp(),
+                                            omWorldBusy_))
+        refreshOutremondeWorld();
 }
 
 bool GameServices::atSafeMoment() const {

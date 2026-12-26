@@ -101,6 +101,7 @@ export const RULES = {
     badges: { name: "badges", limit: 60, windowSeconds: 3600 },
     // L'Outremonde's progress shown on the wiki's map (2.200): the game sends it every 10 s and at each new room.
     outremondeLive: { name: "outremonde_live", limit: 120, windowSeconds: 600 },
+    outremondeMonde: { name: "outremonde_monde", limit: 120, windowSeconds: 600 },  // 2.216: the world's revision, its files
     projectCreate: { name: "project_create", limit: 10, windowSeconds: 3600 },
     projectInvite: { name: "project_invite", limit: 30, windowSeconds: 3600 },
     projectJoin: { name: "project_join", limit: 20, windowSeconds: 3600 },

@@ -32,6 +32,7 @@
 #include "game/tas/TasTraining.h"
 #include "game/online/DailyChallenges.h"
 #include "game/online/OnlineService.h"
+#include "game/online/OutremondeWorld.h"
 #include "game/online/ReplayDownloads.h"
 #include "game/online/Spectate.h"
 #include "game/online/UpdateInstaller.h"
@@ -302,6 +303,10 @@ public:
     CampaignRevisionStore campaignRevisions;
     /// 2.50: earlier versions of campaign levels whose records stay valid (data/levels/kept_records.json).
     KeptRecords keptRecords;
+    /// 2.216: L'Outremonde downloaded (docs/online/OUTREMONDE_EN_LIGNE.md): the revision kept is played from the start
+    /// (started by startCampaignRevisions); with `fetch`, a newer one made for this game is downloaded (at once when the
+    /// server's stamp moves), checked, kept, and played from the next « moment sûr ».
+    OutremondeWorldStore outremondeWorld;
     void startCampaignRevisions(bool fetch);
     /// Reads GET /campaign/revisions, downloads and checks what is missing, then plays the
     /// current revisions. `done(error)`: once everything is installed ("" when all went well).
@@ -352,6 +357,16 @@ public:
     /// computer's trainings, the downloaded runs, the shipped ones).
     fs::path tasSeedFor(const TasPair& p);
     void fetchCampaignManifest(std::function<void(const std::string&)> done, std::string firstError);
+    void startOutremondeWorld(bool fetch);
+    void refreshOutremondeWorld();
+    void updateOutremondeWorld(float dt);
+    void applyOutremondeWorld();
+    bool omWorldFetch_ = false, omWorldBusy_ = false;
+    bool omWorldApplyWhenSafe_ = false;  // kept: played from the next « moment sûr » (no game of it under way)
+    bool omWorldEnglish_ = false;         // its en.json is the dictionary
+    fs::path omWorldFolder_;              // the one played ("" : the installed world)
+    CampaignResync omWorldResync_;       // the same signal as the campaign: the server's stamp moves at a publication
+    std::future<std::string> omWorldJob_;  // "" : kept; else why not
     bool campaignRefreshing_ = false;
     bool campaignFetch_ = false;
     bool campaignApplyPending_ = false;  // waits for the news scan (it reads the level files)

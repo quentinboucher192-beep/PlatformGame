@@ -1881,6 +1881,8 @@ def garnir_salle(R, mine):
         "roche_felee": bombe,
         "eclats": lambda x, y, n: [L.shard(x + i, y) for i in range(n)] and d["objects"][-1],
         "bloc_liane": lambda x, y, n: dernier(L.hit_block(x, y, "vine", n)),
+        "bloc_eclats": lambda x, y, n: dernier(L.hit_block(x, y, "shards", n)),
+        "caisse": lambda x, y_sol: dernier(L.carry_block(x, y_sol)),
         "bombe": lambda x, y: dernier(L.bomb(x, y)),
         "brique": lambda x, y: dernier(L.hit_block(x, y, "brick")),
         "volant": lambda x, y: dernier(L.enemy(rng.choice(FLYING), x, y, patrol_tiles=3)),
@@ -1896,6 +1898,9 @@ def garnir_salle(R, mine):
     # qui s'effritent.
     h = zlib.crc32(R.id.encode())
     serie = None if calme else ("vague" if h // 3 % 2 else "rythme", "tapis", "effrite")[h % 3]
+    # 2.216 : une salle sur quatre porte des caisses (outremonde_garnir, « caisse »), prise aux trois autres séries.
+    if serie and h // 5 % 4 == 0:
+        serie = "caisse"
     fait, avant, apres = outremonde_garnir.garnir((R.x0, R.y0, R.x1, R.y1, R.X0, R.Y0, R.F), mine, poser, rng, reserve=reserve,
                                                   trous=trous, typee=typee, volants=volants, serie=serie)
     GARNIES[R.id] = (round(avant, 3), round(apres, 3), fait)
@@ -1928,7 +1933,7 @@ garnis = {o["id"] for o in d["objects"][_avant_garnir:] if o["type"] == "shard"}
 g = list(GARNIES.values())
 print("garnir : %d salles, %.0f %% → %.0f %% en moyenne ; %d au-dessus de 80 %% (%d avant) ; %s" % (
     len(g), 100 * sum(a for a, _, _ in g) / len(g), 100 * sum(b for _, b, _ in g) / len(g), sum(b >= 0.8 for _, b, _ in g),
-    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes", "volants", "rythme", "vague", "tapis", "effrite"))))
+    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes", "volants", "rythme", "vague", "tapis", "effrite", "caisse", "caisses", "sommets"))))
 
 
 # 2.210 (simulation 36) : plus loin du Seuil, les mêmes créatures plus fortes (le jeu : EnemySpawnEntity, « force ») : leurs

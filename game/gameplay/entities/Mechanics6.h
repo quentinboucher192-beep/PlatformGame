@@ -31,7 +31,11 @@ private:
 
 /// A crate Nova lifts with Interagir (on the ground, next to it) and throws with Interagir again, ahead of her.
 /// Carried, it rides above her head and blocks nothing; on its own it falls, slides to a stop, and can be
-/// stood on. Its carrier's death (or « reset ») puts it back, as does a fall of more than 10 tiles below its place.
+/// stood on. Its carrier's death (or « reset ») puts it back, as does a fall of more than 10 tiles below its place
+/// (« back »: that many px, 2.216). From kCarriedFirstSimulation, Interagir always takes the crate she carries (it threw
+/// before only if it was the nearest thing to use, and lifted a second crate otherwise), and Down + Interagir sets it
+/// down on the ground in front of her instead of throwing it.
+constexpr int kCarriedFirstSimulation = 37;
 class CarryBlockEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
@@ -42,11 +46,12 @@ public:
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     bool interactable() const override { return true; }
     void interact(GameWorld& w) override;
-    const char* interactPrompt() const override { return carrier_ >= 0 ? "Lancer" : "Porter"; }
+    const char* interactPrompt() const override { return carrier_ >= 0 ? "Lancer (Bas : poser)" : "Porter"; }
     void digest(std::vector<float>& out) const override {
         out.push_back(box.x), out.push_back(box.y), out.push_back(vx_), out.push_back(vy_), out.push_back(float(carrier_));
     }
     bool carried() const { return carrier_ >= 0; }
+    int carrier() const { return carrier_; }  // the index of the player holding it, -1: none
 
 private:
     void place(GameWorld& w, const Rect& b, Vec2 vel);

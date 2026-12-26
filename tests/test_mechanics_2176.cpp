@@ -466,6 +466,107 @@ TEST_CASE("mechanics 2.180: a carry crate holds a plate down, and comes back fro
     CHECK(std::abs(crate->box.y - 768.0f) < 0.5f);  // back at its place
 }
 
+// 2.216 (simulation 37): Interagir throws the crate she carries even with another one nearer (before, it lifted that
+// one on top), and Down + Interagir sets it down in front of her: a step to a branch no jump reaches (7 tiles up).
+TEST_CASE("mechanics 2.216: the crate carried comes first, Down sets it down, and it is the step to a branch out of reach") {
+    World env;
+    GameWorld& w = env.make(level({obj("a", "carry_block", {420, 768, 32, 32}), obj("b", "carry_block", {520, 768, 32, 32}),
+                                   obj("branch", "oneway", {580, 688, 96, 16})}));
+    auto* a = dynamic_cast<CarryBlockEntity*>(w.entity("a"));
+    auto* b = dynamic_cast<CarryBlockEntity*>(w.entity("b"));
+    CHECK((a && b));
+    if (!(a && b)) return;
+    PlayerInput use, right, jump, downUse;
+    use.pressed[static_cast<int>(Action::Interact)] = use.held[static_cast<int>(Action::Interact)] = true;
+    right.held[static_cast<int>(Action::MoveRight)] = true;
+    right.move.x = 1;
+    jump.pressed[static_cast<int>(Action::Jump)] = jump.held[static_cast<int>(Action::Jump)] = true;
+    downUse = use;
+    downUse.held[static_cast<int>(Action::MoveDown)] = true;
+    downUse.move.y = 1;
+    PlayerInput hold = jump;
+    hold.pressed[static_cast<int>(Action::Jump)] = false;
+
+    // Without a crate the branch is out of reach: a full jump from the ground falls short.
+    w.player().teleportTo({640, 800});
+    run(w, 30);
+    run(w, 1, jump);
+    run(w, 60, hold);
+    run(w, 60);
+    CHECK(w.player().box.bottom() > 790.0f);
+
+    w.player().teleportTo({414, 800});
+    run(w, 30);
+    run(w, 1, use);
+    CHECK(a->carried());
+    run(w, 8);
+    for (int i = 0; i < 200 && w.player().box.right() < b->box.x - 4.0f; ++i) run(w, 1, right);
+    run(w, 30);
+    CHECK(distance(b->box.center(), w.player().center()) < distance(a->box.center(), w.player().center()));  // b is nearer
+    run(w, 1, use);
+    CHECK(!a->carried());  // thrown, the nearer crate left where it lies
+    CHECK(!b->carried());
+
+    // Down + Interagir: b set down on the ground in front of her, under the branch.
+    w.player().teleportTo({540, 800});
+    run(w, 30);
+    run(w, 1, use);
+    CHECK(b->carried());
+    run(w, 8);
+    run(w, 1, downUse);
+    CHECK(!b->carried());
+    run(w, 30);
+    CHECK(std::abs(b->box.bottom() - 800.0f) < 1.0f);
+    CHECK(b->box.x > w.player().box.right());
+    CHECK(b->box.x - w.player().box.right() < 4.0f);  // right in front of her, not thrown
+
+    // On it, then up to the branch.
+    run(w, 1, jump);
+    run(w, 40, right);
+    run(w, 60);
+    CHECK(std::abs(w.player().box.bottom() - b->box.y) < 1.0f);  // standing on the crate
+    run(w, 1, jump);
+    PlayerInput up = hold;
+    up.held[static_cast<int>(Action::MoveRight)] = true;
+    up.move.x = 1;
+    run(w, 20, hold);
+    run(w, 40, up);
+    run(w, 60);
+    CHECK(std::abs(w.player().box.bottom() - 688.0f) < 1.0f);  // on the branch
+
+    // An older replay keeps the old rule: Down + Interagir throws.
+    World old;
+    GameWorld& v = old.make(level({obj("c", "carry_block", {420, 768, 32, 32})}));
+    v.setSimulationVersion(kCarriedFirstSimulation - 1);
+    auto* c = dynamic_cast<CarryBlockEntity*>(v.entity("c"));
+    CHECK(c != nullptr);
+    if (!c) return;
+    v.player().teleportTo({414, 800});
+    run(v, 30);
+    run(v, 1, use);
+    run(v, 8);
+    const float from = v.player().box.right();
+    run(v, 1, downUse);
+    run(v, 240);
+    CHECK(c->box.x > from + 40.0f);
+}
+
+// 2.216: « back » brings a crate home from a shorter fall than 10 tiles (the Outremonde's branches).
+TEST_CASE("mechanics 2.216: a crate with « back » comes home from a fall of that many px") {
+    World env;
+    GameWorld& w = env.make(level({obj("crate", "carry_block", {600, 600, 32, 32}, {{"back", 48.0}}),
+                                   obj("ledge", "solid", {560, 632, 96, 16})}));
+    auto* crate = dynamic_cast<CarryBlockEntity*>(w.entity("crate"));
+    CHECK(crate != nullptr);
+    if (!crate) return;
+    w.player().teleportTo({300, 800});
+    run(w, 10);
+    CHECK(std::abs(crate->box.y - 600.0f) < 0.5f);  // resting on its ledge
+    crate->box.y = 740.0f;  // knocked off, onto the floor below (more than 48 px down)
+    run(w, 2);
+    CHECK(std::abs(crate->box.y - 600.0f) < 0.5f);
+}
+
 // 2.180: the enemies beaten count only the level's own (its « enemy » objects), each once: a creature
 // born of another (a slime's halves, a summoner's) or one back after a respawn never passes the total.
 TEST_CASE("kills 2.180: only the level's enemies count, each once (never 52/45)") {

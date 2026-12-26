@@ -160,5 +160,11 @@ struct Start {
 /// rooms done change (Room::fait), the powers chosen (Save::equipes) carried from the start, as many as the level has slots.
 Start apply(LevelData& level, const Save& s);
 std::optional<LevelData> loadLevel(std::string* error = nullptr, const char* file = kLevelFile);
+/// 2.216 (docs/online/OUTREMONDE_EN_LIGNE.md): the folder of the world downloaded and kept (OutremondeWorldStore), set
+/// once at start; "" (the default, the checks and the tests): the world installed. A file of « outremonde/ » it does not
+/// hold is the installed one.
+void setFolder(const std::filesystem::path& dir);
+/// Where `name` (« outremonde/monde.json »…) is read: the downloaded folder when it holds it, else the data's.
+std::filesystem::path fileOf(const std::string& name);
 
 }  // namespace cosmic::outremonde

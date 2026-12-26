@@ -51,6 +51,9 @@ class Catalogue {
 public:
     /// The game's own (data/outremonde/objets.json), read once.
     static const Catalogue& jeu();
+    /// 2.216: read again (a world revision downloaded, outremonde::setFolder), only at a « moment sûr »: a game already
+    /// begun keeps the catalogue it began with.
+    static void recharger();
     static Catalogue fromJson(const Json& j);
     const Objet* objet(const std::string& id) const;
     const std::vector<Objet>& objets() const { return objets_; }
