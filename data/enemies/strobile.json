@@ -1,0 +1,108 @@
+{
+  "format": "cosmic.enemy",
+  "id": "strobile",
+  "name": "Strobile",
+  "description": "Un cône de pin roulé serré : il roule au sol, s'arrête et lance ses écailles en éventail.",
+  "family": "ground",
+  "animation": "animations/strobile.json",
+  "size": [
+    14,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 180,
+  "attackRange": 150,
+  "loseRange": 256,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ecailles_en_eventail",
+      "name": "Écailles en éventail",
+      "type": "spread",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 120,
+      "count": 3,
+      "spread": 24,
+      "knockback": 150,
+      "projectile": "ligule",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "pluie_d_ecailles",
+      "name": "Pluie d'écailles",
+      "type": "spread",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 120,
+      "count": 5,
+      "spread": 44,
+      "knockback": 150,
+      "projectile": "ligule",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/thorn_wall.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

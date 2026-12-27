@@ -1,0 +1,116 @@
+{
+  "format": "cosmic.enemy",
+  "id": "morillon",
+  "name": "Morillon",
+  "description": "Une morille sur son pied pâle : elle garde sa place et souffle ses spores en trois arcs.",
+  "family": "caster",
+  "animation": "animations/morillon.json",
+  "size": [
+    16,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 190,
+  "attackRange": 170,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "spores_du_morillon",
+      "name": "Spores du morillon",
+      "type": "arc",
+      "damage": 1,
+      "range": 170,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 150,
+      "count": 3,
+      "spread": 20,
+      "gravity": 380,
+      "projectileRadius": 5,
+      "origin": [
+        0,
+        -20
+      ],
+      "knockback": 140,
+      "projectile": "pollen",
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "nuage_du_morillon",
+      "name": "Nuage du morillon",
+      "type": "arc",
+      "damage": 1,
+      "range": 170,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 150,
+      "count": 5,
+      "spread": 30,
+      "gravity": 380,
+      "projectileRadius": 5,
+      "origin": [
+        0,
+        -20
+      ],
+      "knockback": 140,
+      "projectile": "pollen",
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

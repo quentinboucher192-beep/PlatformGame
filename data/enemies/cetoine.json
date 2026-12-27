@@ -1,0 +1,94 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cetoine",
+  "name": "Cétoine",
+  "description": "Une cétoine à la carapace verte et luisante : elle plane, puis fonce tête la première sur toi.",
+  "family": "flying",
+  "animation": "animations/cetoine.json",
+  "size": [
+    16,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 190,
+  "attackRange": 120,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_cetoine",
+      "name": "Coup de cétoine",
+      "type": "lunge",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.6,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 260,
+      "minRange": 0,
+      "knockback": 220
+    },
+    {
+      "id": "charge_de_cetoine",
+      "name": "Charge de cétoine",
+      "type": "lunge",
+      "damage": 1,
+      "range": 180,
+      "telegraph": 0.6,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 320,
+      "minRange": 0,
+      "knockback": 220,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

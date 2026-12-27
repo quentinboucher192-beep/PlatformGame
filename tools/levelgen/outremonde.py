@@ -994,6 +994,7 @@ RARES = [("lumignon", 20), ("baliveau", 30), ("couvain", 40)]  # (espèce des Ra
 # une fois le monde posé : rien d'autre ne bouge dans le monde.
 RONCES = {"bogue": "epinette", "akene": "epinette", "souchard": "ronceau", "marcotte": "ronceau", "samarelle": "murelle",
           "phyllie": "murelle"}
+poses_nouvelles = {}  # ce que poser_ronces a posé, par espèce
 _rangs = {}  # enemy_kind ne connaît que sa salle : le rang de la créature dans la salle sert de clé
 
 
@@ -1001,17 +1002,33 @@ class Ronce(str):
     """Le nom de la créature tirée ; `.ronce`, celui de la ronce qui prendra sa place."""
 
 
+# 2.225 : la troisième vague. De la même clé, une autre part : plus loin du Seuil (la profondeur de chacune), une créature
+# sur trois de celles qui ne deviennent pas ronces devient l'une de celles-ci (la première, la deuxième de sa liste). Les
+# ronces de la 2.223 restent où elles sont ; la nouvelle prend sa place de la même façon (poser_ronces).
+NOUVELLES = {"radicelle": [("glandin", 4)], "bogue": [("strobile", 16), ("glandin", 10)], "aubier": [("crosselle", 12)],
+             "akene": [("chardonne", 15)], "marcotte": [("morillon", 15)], "souchard": [("tracante", 20)],
+             "lumignon": [("vesseloup", 25)], "baliveau": [("rossolis", 32)],
+             "samarelle": [("lucelle", 14), ("eventaille", 22)], "phyllie": [("cetoine", 12), ("pollinelle", 20)]}
+
+
 def ronce(kind, dp, *cle):
     """`kind`, ou un Ronce, selon une clé fixe de sa place (salle et position)."""
-    if dp < 10 or kind not in RONCES or zlib.crc32(repr(cle).encode()) % 3:
-        return kind
-    r = Ronce(kind)
-    r.ronce = RONCES[kind]
-    return r
+    h = zlib.crc32(repr(cle).encode())
+    if dp >= 10 and kind in RONCES and h % 3 == 0:
+        r = Ronce(kind)
+        r.ronce = RONCES[kind]
+        return r
+    nouvelles = NOUVELLES.get(kind, [])
+    b = h // 3 % 3
+    if b < len(nouvelles) and dp >= nouvelles[b][1]:
+        r = Ronce(kind)
+        r.ronce = nouvelles[b][0]
+        return r
+    return kind
 
 
 def poser_ronces(objets):
-    """Chaque Ronce devient sa ronce : même pied, même milieu, sa boîte à elle."""
+    """Chaque Ronce devient sa ronce (ou sa créature de la troisième vague) : même pied, même milieu, sa boîte à elle."""
     n = 0
     for o in objets:
         k = o.get("props", {}).get("enemy")
@@ -1021,6 +1038,7 @@ def poser_ronces(objets):
             o["rect"] = [x + w / 2 - nw / 2, y + h - nh, nw, nh]
             o["props"]["enemy"] = k.ronce
             n += 1
+            poses_nouvelles[k.ronce] = poses_nouvelles.get(k.ronce, 0) + 1
     return n
 
 
@@ -2185,6 +2203,7 @@ for (ident, nom), f in zip(FICHIERS, mondes):
                  "(COUPES, FICHIERS; docs/OUTREMONDE_GRAND_MONDE.md). Nothing was written." % (nom, len(f["objects"]), OBJETS_MAX))
 os.makedirs(os.path.join(ROOT, "data", "outremonde"), exist_ok=True)
 print("ronces : %d créatures devenues ronces" % sum(poser_ronces(f["objects"]) for f in mondes))
+print("ronces et troisième vague : " + ", ".join("%s %d" % kv for kv in sorted(poses_nouvelles.items())))
 for (ident, nom), f in zip(FICHIERS, mondes):
     L.data = f
     L.save(os.path.join(ROOT, "data", "outremonde", nom))

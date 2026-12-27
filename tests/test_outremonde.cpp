@@ -622,21 +622,26 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         LevelData visit = level;
         const outremonde::Start st = outremonde::apply(visit, s);
         // The creatures of the rooms released: each still there, the same, where it stood — or, since 2.222, its thorn of the
-        // Racines in its place, on the same feet (tools/levelgen/outremonde.py, RONCES and poser_ronces).
-        static const std::map<std::string, std::string> ronces{{"bogue", "epinette"}, {"akene", "epinette"}, {"souchard", "ronceau"},
-                                                               {"marcotte", "ronceau"}, {"samarelle", "murelle"}, {"phyllie", "murelle"}};
+        // Racines in its place, on the same feet, and since 2.225 one of the third wave (tools/levelgen/outremonde.py, RONCES,
+        // NOUVELLES and poser_ronces).
+        static const std::multimap<std::string, std::string> ronces{
+            {"bogue", "epinette"}, {"akene", "epinette"}, {"souchard", "ronceau"}, {"marcotte", "ronceau"}, {"samarelle", "murelle"},
+            {"phyllie", "murelle"}, {"radicelle", "glandin"}, {"bogue", "strobile"}, {"bogue", "glandin"}, {"aubier", "crosselle"},
+            {"akene", "chardonne"}, {"marcotte", "morillon"}, {"souchard", "tracante"}, {"lumignon", "vesseloup"},
+            {"baliveau", "rossolis"}, {"samarelle", "lucelle"}, {"samarelle", "eventaille"}, {"phyllie", "cetoine"},
+            {"phyllie", "pollinelle"}};
         const Json creaturesThen = history ? Json::array() : jfield(then, "creatures");
         CHECK((history || creaturesThen.size() > 0));
         for (const Json& c : creaturesThen) {
             const Rect was{c[1].get<float>(), c[2].get<float>(), c[3].get<float>(), c[4].get<float>()};
-            const auto ronce = ronces.find(c[0].get<std::string>());
+            const auto [first, last] = ronces.equal_range(c[0].get<std::string>());
             bool found = false;
             for (const LevelObject& o : level.objects) {
                 if (o.type != "enemy") continue;
                 const Rect r = fromSeuil(o.rect);
                 if (o.propStr("enemy") == c[0].get<std::string>() && same(r, was)) found = true;
-                if (ronce != ronces.end() && o.propStr("enemy") == ronce->second && std::abs(r.center().x - was.center().x) < 0.5f &&
-                    std::abs(r.bottom() - was.bottom()) < 0.5f)
+                if (std::any_of(first, last, [&](const auto& e) { return o.propStr("enemy") == e.second; }) &&
+                    std::abs(r.center().x - was.center().x) < 0.5f && std::abs(r.bottom() - was.bottom()) < 0.5f)
                     found = true;
             }
             if (!found) fault("créature partie ou déplacée : " + c[0].get<std::string>() + " (" + std::to_string(static_cast<int>(was.x)) + ", " + std::to_string(static_cast<int>(was.y)) + " depuis le Seuil)");

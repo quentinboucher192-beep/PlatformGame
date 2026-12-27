@@ -81,6 +81,14 @@
    "name": "Buvonde"
   },
   {
+   "id": "cetoine",
+   "name": "Cétoine"
+  },
+  {
+   "id": "chardonne",
+   "name": "Chardonne"
+  },
+  {
    "id": "cinder_bloom",
    "name": "Fleur de cendre"
   },
@@ -119,6 +127,10 @@
   {
    "id": "croquepalan",
    "name": "Croquepalan"
+  },
+  {
+   "id": "crosselle",
+   "name": "Crosselle"
   },
   {
    "id": "crucible_heart",
@@ -341,6 +353,10 @@
    "name": "Étincelle du Phénix"
   },
   {
+   "id": "eventaille",
+   "name": "Éventaille"
+  },
+  {
    "id": "fire_wisp",
    "name": "Feu follet ardent"
   },
@@ -415,6 +431,10 @@
   {
    "id": "glaciarch",
    "name": "Glaciarque"
+  },
+  {
+   "id": "glandin",
+   "name": "Glandin"
   },
   {
    "id": "gloop",
@@ -561,6 +581,10 @@
    "name": "Lingotin"
   },
   {
+   "id": "lucelle",
+   "name": "Lucelle"
+  },
+  {
    "id": "lumignon",
    "name": "Lumignon"
   },
@@ -587,6 +611,10 @@
   {
    "id": "monolithe",
    "name": "Monolithe"
+  },
+  {
+   "id": "morillon",
+   "name": "Morillon"
   },
   {
    "id": "murelle",
@@ -637,6 +665,10 @@
    "name": "Phyllie"
   },
   {
+   "id": "pollinelle",
+   "name": "Pollinelle"
+  },
+  {
    "id": "portejarre",
    "name": "Portejarre"
   },
@@ -675,6 +707,10 @@
   {
    "id": "ronceau",
    "name": "Ronceau"
+  },
+  {
+   "id": "rossolis",
+   "name": "Rossolis"
   },
   {
    "id": "roulebande",
@@ -741,6 +777,10 @@
    "name": "Traqueur"
   },
   {
+   "id": "strobile",
+   "name": "Strobile"
+  },
+  {
    "id": "tenaillon",
    "name": "Tenaillon"
   },
@@ -769,6 +809,10 @@
    "name": "Rotule de Titanus"
   },
   {
+   "id": "tracante",
+   "name": "Traçante"
+  },
+  {
    "id": "tricephale",
    "name": "Tricéphale"
   },
@@ -787,6 +831,10 @@
   {
    "id": "ver_conduits",
    "name": "Le Ver des conduits"
+  },
+  {
+   "id": "vesseloup",
+   "name": "Vesseloup"
   },
   {
    "id": "voidworm",

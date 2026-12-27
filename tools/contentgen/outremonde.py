@@ -210,6 +210,110 @@ def ronces():
     ]
 
 
+# ====================================================================== les racines, troisième vague (2.225)
+LIGULE = dict(projectile="ligule", gravity=0, projectileRadius=4, hitEffect="spores", **SPIT)
+POLLEN = dict(projectile="pollen", hitEffect="spores", **SPIT)
+
+
+def racines_troisieme():
+    """Douze créatures de plus, qui prennent plus loin du Seuil la place de celles d'avant (le générateur les pose :
+    tools/levelgen/outremonde.py, NOUVELLES)."""
+    return [
+        enemy("glandin", "Glandin",
+              "Un gland monté sur deux pieds de racine : il sautille sur place, puis bondit droit sur toi.",
+              "ground", [12, 12], 3,
+              [_atk("saut_de_gland", "Saut de gland", "leap", 1, 110, 0.6, 0.6, 0.6, 3.2, *CLASSIC, minRange=30,
+                    lead=0.5, leapTime=0.7, knockback=180)],
+              movement="hop", hop=200, speed=40, chase=1.3, knockback=0.3, detect=170, attack_range=110, lose=250,
+              score=170, drops=[energy(0.4)], light=AMBER, radius=26),
+        enemy("strobile", "Strobile",
+              "Un cône de pin roulé serré : il roule au sol, s'arrête et lance ses écailles en éventail.",
+              "ground", [14, 16], 4,
+              [_atk("ecailles_en_eventail", "Écailles en éventail", "spread", 1, 150, 0.7, 0.2, 0.7, 3.0, *CLASSIC,
+                    minRange=24, projectileSpeed=120, count=3, spread=24, knockback=150, **LIGULE)],
+              speed=46, chase=1.4, knockback=0.4, detect=180, attack_range=150, lose=256, score=190,
+              drops=[energy(0.4)], light=AMBER, radius=26, sounds=sounds(death="thorn_wall")),
+        enemy("crosselle", "Crosselle",
+              "Une jeune fougère sur sa souche : elle garde sa place et déroule sa crosse comme un fouet, à bout de bras.",
+              "heavy", [16, 28], 5,
+              [_atk("crosse_depliee", "Crosse dépliée", "melee", 1, 72, 0.7, 0.25, 0.7, 2.8, *CLASSIC, knockback=260)],
+              movement="guard", speed=20, chase=1.0, knockback=0.6, detect=150, attack_range=72, lose=220, score=220,
+              drops=[energy(0.5), health(0.1)], light=GREEN, radius=30),
+        enemy("chardonne", "Chardonne",
+              "Un chardon qui marche sur ses racines : il garde ses distances et tire une épine droite et rapide.",
+              "caster", [14, 30], 4,
+              [_atk("epine_de_chardon", "Épine de chardon", "projectile", 1, 190, 0.6, 0.2, 0.6, 2.6, *CLASSIC,
+                    minRange=24, projectileSpeed=170, count=1, spread=0, origin=[0, -24], knockback=150, **AIGRETTE)],
+              reaction="keepDistance", speed=30, chase=1.1, knockback=0.3, detect=200, attack_range=190, lose=270,
+              preferred=110, score=200, drops=[energy(0.4)], light=PINK, radius=28),
+        enemy("morillon", "Morillon",
+              "Une morille sur son pied pâle : elle garde sa place et souffle ses spores en trois arcs.",
+              "caster", [16, 22], 4,
+              [_atk("spores_du_morillon", "Spores du morillon", "arc", 1, 170, 0.8, 0.3, 0.7, 3.2, *CLASSIC,
+                    minRange=24, projectileSpeed=150, count=3, spread=20, gravity=380, projectileRadius=5,
+                    origin=[0, -20], knockback=140, **POLLEN)],
+              movement="guard", reaction="keepDistance", speed=0, chase=1.0, knockback=0.4, detect=190,
+              attack_range=170, lose=250, preferred=100, score=190, drops=[energy(0.4)], light=PINK, radius=28),
+        enemy("tracante", "Traçante",
+              "Une couronne de racines nouées autour d'un cœur d'ambre : elle s'enfonce, et une racine sort sous tes "
+              "pieds et te suit au sol.",
+              "heavy", [20, 16], 5,
+              [_atk("racine_tracante", "Racine traçante", "tracker", 1, 220, 0.8, 0.2, 0.6, 4.0, *CLASSIC,
+                    projectile="root_spike", projectileSpeed=90, duration=2.2, radius=12, height=36,
+                    hitEffect="eruption_spore", knockback=200)],
+              movement="guard", speed=0, chase=1.0, knockback=0.7, detect=220, attack_range=220, lose=280, score=230,
+              drops=[energy(0.5), health(0.1)], light=AMBER, radius=30, sounds=sounds(alert="burrow")),
+        enemy("vesseloup", "Vesseloup",
+              "Une vesse-de-loup posée sur la mousse : elle ne bouge jamais, mais s'écrase et souffle un anneau de "
+              "spores tout autour d'elle, avec une seule ouverture.",
+              "turret", [18, 16], 6,
+              [_atk("bouffee_de_spores", "Bouffée de spores", "ring", 1, 110, 0.95, 1.15, 0.9, 4.0, *CLASSIC,
+                    projectileSpeed=90, radius=110, spread=88, knockback=160, projectile="pollen")],
+              movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1.0, detect=150,
+              attack_range=110, lose=220, score=210, drops=[energy(0.5)], light=PINK, radius=28),
+        enemy("rossolis", "Rossolis",
+              "Un rossolis aux feuilles frangées de perles de glu : il inspire et t'attire, puis referme ses feuilles "
+              "sur qui s'approche.",
+              "turret", [16, 24], 5,
+              [_atk("glu_du_rossolis", "Glu du rossolis", "vortex", 1, 150, 0.9, 0.2, 0.9, 6.0, *CLASSIC,
+                    pull=70, duration=1.8, knockback=200),
+               _atk("feuilles_collantes", "Feuilles collantes", "melee", 1, 40, 0.5, 0.2, 0.6, 2.0, *CLASSIC,
+                    knockback=230)],
+              movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1.0, detect=170,
+              attack_range=150, lose=230, score=230, drops=[energy(0.5), health(0.1)], light=GREEN, radius=30),
+        enemy("lucelle", "Lucelle",
+              "Une luciole des racines profondes : elle plane, vise, puis crache un grain de pollen lumineux.",
+              "flying", [12, 10], 2,
+              [_atk("grain_de_lueur", "Grain de lueur", "projectile", 1, 170, 0.6, 0.2, 0.6, 2.6, *CLASSIC,
+                    minRange=24, projectileSpeed=130, count=1, spread=0, projectileRadius=4, knockback=120, **POLLEN)],
+              flying=True, movement="fly", reaction="keepDistance", speed=50, chase=1.3, knockback=0, detect=200,
+              attack_range=170, lose=260, preferred=96, score=160, drops=[energy(0.3)], light=AMBER, radius=34),
+        enemy("cetoine", "Cétoine",
+              "Une cétoine à la carapace verte et luisante : elle plane, puis fonce tête la première sur toi.",
+              "flying", [16, 12], 4,
+              [_atk("coup_de_cetoine", "Coup de cétoine", "lunge", 1, 120, 0.6, 0.35, 0.7, 3.0, *CLASSIC,
+                    lungeSpeed=260, minRange=0, knockback=220)],
+              flying=True, movement="fly", speed=48, chase=1.4, knockback=0.2, detect=190, attack_range=120, lose=250,
+              score=190, drops=[energy(0.4)], light=GREEN, radius=26),
+        enemy("eventaille", "Éventaille",
+              "Une feuille dorée en éventail qui dérive sous la voûte : elle bat fort et te repousse.",
+              "flying", [18, 12], 3,
+              [_atk("coup_d_eventail", "Coup d'éventail", "gust", 1, 160, 0.9, 2.0, 0.9, 4.4, *CLASSIC, pull=90,
+                    duration=2.0, burstInterval=0.7, count=1, spread=8, projectileSpeed=60, knockback=140,
+                    projectile="aigrette")],
+              flying=True, movement="fly", reaction="keepDistance", speed=40, chase=1.0, knockback=0, detect=200,
+              attack_range=160, lose=250, preferred=100, score=190, drops=[energy(0.4)], light=AMBER, radius=30),
+        enemy("pollinelle", "Pollinelle",
+              "Une boule de duvet doré qui flotte sur quatre pétales : elle lève une couronne de pollen qui tourne "
+              "autour d'elle.",
+              "flying", [14, 14], 3,
+              [_atk("couronne_de_pollen", "Couronne de pollen", "orbit", 1, 80, 0.8, 3.0, 0.9, 3.6, *CLASSIC, count=3,
+                    spread=115, radius=48, duration=3.0, projectileRadius=5, knockback=150, projectile="pollen")],
+              flying=True, movement="fly", speed=46, chase=1.2, knockback=0, detect=190, attack_range=80, lose=250,
+              score=180, drops=[energy(0.3), health(0.1)], light=PINK, radius=30),
+    ]
+
+
 # ====================================================================== les racines, seconde vague (2.201.0)
 def racines_roles():
     """La seconde vague « à rôle » des Racines : ses fiches sont dans
@@ -1264,6 +1368,31 @@ def racines_plus_loin(d):
                                          outremondeDes=2),
         "murelle": lambda a: _plus_loin(a, id="averse_de_mures", name="Averse de mûres", count=5, spread=40, cooldown=4.4,
                                         outremondeDes=3),
+        # La troisième vague (2.225).
+        "glandin": lambda a: _plus_loin(a, id="grand_saut_de_gland", name="Grand saut de gland", range=200,
+                                        cooldown=3.6, outremondeDes=2),
+        "strobile": lambda a: _plus_loin(a, id="pluie_d_ecailles", name="Pluie d'écailles", count=5, spread=44,
+                                         cooldown=3.8, outremondeDes=2),
+        "crosselle": lambda a: _plus_loin(a, id="crosse_deployee", name="Crosse déployée", range=104, cooldown=3.4,
+                                          outremondeDes=2),
+        "chardonne": lambda a: _plus_loin(a, id="eventail_d_epines", name="Éventail d'épines", type="spread", count=3,
+                                          spread=22, cooldown=3.4, outremondeDes=2),
+        "morillon": lambda a: _plus_loin(a, id="nuage_du_morillon", name="Nuage du morillon", count=5, spread=30,
+                                         cooldown=4.0, outremondeDes=3),
+        "tracante": lambda a: _plus_loin(a, id="racine_affamee", name="Racine affamée", projectileSpeed=130,
+                                         cooldown=3.0, outremondeDes=2),
+        "vesseloup": lambda a: _plus_loin(a, id="grande_bouffee", name="Grande bouffée", radius=160,
+                                          projectileSpeed=110, cooldown=4.6, outremondeDes=3),
+        "rossolis": lambda a: _plus_loin(a, id="glu_tenace", name="Glu tenace", pull=110, duration=2.2, cooldown=6.5,
+                                         outremondeDes=3),
+        "lucelle": lambda a: _plus_loin(a, id="trois_lueurs", name="Trois lueurs", type="spread", count=3, spread=20,
+                                        cooldown=3.2, outremondeDes=2),
+        "cetoine": lambda a: _plus_loin(a, id="charge_de_cetoine", name="Charge de cétoine", range=180, lungeSpeed=320,
+                                        cooldown=3.4, outremondeDes=2),
+        "eventaille": lambda a: _plus_loin(a, id="bourrasque", name="Bourrasque", pull=130, duration=2.6,
+                                           cooldown=5.0, outremondeDes=2),
+        "pollinelle": lambda a: _plus_loin(a, id="couronne_pleine", name="Couronne pleine", count=4, cooldown=4.0,
+                                           outremondeDes=2),
     }.get(d["id"])
     if first and more:
         d["attacks"].append(more(first))
@@ -1271,7 +1400,7 @@ def racines_plus_loin(d):
 
 
 def main():
-    for region, natives in (("racines", racines() + [aieule_racine()] + racines_roles() + ronces()), ("conduits", conduits() + [ver_conduits()]),
+    for region, natives in (("racines", racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme()), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
                             ("lacs", lacs() + [leviathan_pale()])):
         for d in natives:

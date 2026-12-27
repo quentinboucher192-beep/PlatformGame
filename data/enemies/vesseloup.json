@@ -1,0 +1,98 @@
+{
+  "format": "cosmic.enemy",
+  "id": "vesseloup",
+  "name": "Vesseloup",
+  "description": "Une vesse-de-loup posée sur la mousse : elle ne bouge jamais, mais s'écrase et souffle un anneau de spores tout autour d'elle, avec une seule ouverture.",
+  "family": "turret",
+  "animation": "animations/vesseloup.json",
+  "size": [
+    18,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 150,
+  "attackRange": 110,
+  "loseRange": 220,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bouffee_de_spores",
+      "name": "Bouffée de spores",
+      "type": "ring",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.95,
+      "active": 1.15,
+      "recover": 0.9,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 90,
+      "radius": 110,
+      "spread": 88,
+      "knockback": 160,
+      "projectile": "pollen"
+    },
+    {
+      "id": "grande_bouffee",
+      "name": "Grande bouffée",
+      "type": "ring",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.95,
+      "active": 1.15,
+      "recover": 0.9,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 110,
+      "radius": 160,
+      "spread": 88,
+      "knockback": 160,
+      "projectile": "pollen",
+      "outremondeDes": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

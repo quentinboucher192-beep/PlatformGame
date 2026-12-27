@@ -1,0 +1,112 @@
+{
+  "format": "cosmic.enemy",
+  "id": "rossolis",
+  "name": "Rossolis",
+  "description": "Un rossolis aux feuilles frangées de perles de glu : il inspire et t'attire, puis referme ses feuilles sur qui s'approche.",
+  "family": "turret",
+  "animation": "animations/rossolis.json",
+  "size": [
+    16,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 170,
+  "attackRange": 150,
+  "loseRange": 230,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "glu_du_rossolis",
+      "name": "Glu du rossolis",
+      "type": "vortex",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.9,
+      "active": 0.2,
+      "recover": 0.9,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 70,
+      "duration": 1.8,
+      "knockback": 200
+    },
+    {
+      "id": "feuilles_collantes",
+      "name": "Feuilles collantes",
+      "type": "melee",
+      "damage": 1,
+      "range": 40,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 230
+    },
+    {
+      "id": "glu_tenace",
+      "name": "Glu tenace",
+      "type": "vortex",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.9,
+      "active": 0.2,
+      "recover": 0.9,
+      "cooldown": 6.5,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 110,
+      "duration": 2.2,
+      "knockback": 200,
+      "outremondeDes": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.1
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

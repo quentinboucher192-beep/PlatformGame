@@ -1,0 +1,94 @@
+{
+  "format": "cosmic.enemy",
+  "id": "crosselle",
+  "name": "Crosselle",
+  "description": "Une jeune fougère sur sa souche : elle garde sa place et déroule sa crosse comme un fouet, à bout de bras.",
+  "family": "heavy",
+  "animation": "animations/crosselle.json",
+  "size": [
+    16,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 20,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 150,
+  "attackRange": 72,
+  "loseRange": 220,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crosse_depliee",
+      "name": "Crosse dépliée",
+      "type": "melee",
+      "damage": 1,
+      "range": 72,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260
+    },
+    {
+      "id": "crosse_deployee",
+      "name": "Crosse déployée",
+      "type": "melee",
+      "damage": 1,
+      "range": 104,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.1
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

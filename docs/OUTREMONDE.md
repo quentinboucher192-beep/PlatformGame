@@ -397,6 +397,18 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Ronceau (2.223) | sol, profondeur 10 et plus | il fouette de sa canne épineuse ; plus loin du Seuil, ses ronces jaillissent du sol sur toute sa portée |
 | Épinette (2.223) | sol, profondeur 10 et plus | ses épines jaillissent sous les pieds ; plus loin, une haie de quatre |
 | Mûrelle (2.223) | vol, profondeur 10 et plus | une grêle de mûres tombe sur toi ; plus loin, une averse de cinq |
+| Glandin (2.225) | sol, profondeur 4 et plus | il sautille sur place puis bondit droit sur toi ; plus loin, de presque deux fois plus loin |
+| Strobile (2.225) | sol, profondeur 16 et plus | il roule au sol, s'arrête et lance trois écailles en éventail ; plus loin, cinq |
+| Crosselle (2.225) | sol, profondeur 12 et plus | elle garde sa place et fouette de sa crosse à bout de bras ; plus loin, de plus loin encore |
+| Chardonne (2.225) | sol, profondeur 15 et plus | elle garde ses distances et tire une épine rapide ; plus loin, trois en éventail |
+| Morillon (2.225) | sol, profondeur 15 et plus | trois arcs de spores qui retombent ; plus loin, cinq |
+| Traçante (2.225) | sol, profondeur 20 et plus | une racine sort sous les pieds et suit au sol : ne pas s'arrêter ; plus loin, plus souvent |
+| Vesseloup (2.225) | plante fixe, profondeur 25 et plus | un anneau de spores tout autour, avec une seule ouverture : la trouver ; plus loin, plus large |
+| Rossolis (2.225) | plante fixe, profondeur 32 et plus | il t'attire, puis referme ses feuilles sur qui s'approche ; plus loin, il attire plus fort |
+| Lucelle (2.225) | vol, profondeur 14 et plus | elle vise puis crache un grain de pollen lumineux ; plus loin, trois |
+| Cétoine (2.225) | vol, profondeur 12 et plus | elle fonce tête la première ; plus loin, de plus loin et plus vite |
+| Éventaille (2.225) | vol, profondeur 22 et plus | elle bat fort et te repousse ; plus loin, une bourrasque plus longue et plus forte |
+| Pollinelle (2.225) | vol, profondeur 20 et plus | une couronne de pollen tourne autour d'elle ; plus loin, quatre grains au lieu de trois |
 | **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss. Depuis la 2.218 elle se bat dans toute la salle, sous une carapace : trois leviers à minuterie, un par tiers de la salle à trois hauteurs, la mettent à nu 30 s chacun |
 
 * Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
@@ -419,6 +431,13 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   (`tools/levelgen/outremonde.py`, `ronce` et `poser_ronces`) tire la créature comme avant, puis la change en ronce
   une fois le monde posé, à la même place (même pied, même milieu) : aucun autre objet du monde ne bouge. Leur tir
   vient des planches existantes (`pousse` pour les épines, `drupe` pour les mûres).
+* La troisième vague (2.225) : de la même clé que les ronces, une autre part. Parmi les créatures qui ne deviennent
+  pas ronces, une sur trois devient l'une des douze, chacune à partir de sa profondeur (tableau ci-dessus) : la
+  Radicelle et la Bogue un Glandin, la Bogue aussi un Strobile, l'Aubier une Crosselle, l'Akène une Chardonne, la
+  Marcotte un Morillon, le Souchard une Traçante, le Lumignon un Vesseloup, le Baliveau un Rossolis ; deux sur trois
+  pour les volants (la Samarelle une Lucelle ou une Éventaille, la Phyllie une Cétoine ou une Pollinelle). Même
+  passage que les ronces (`NOUVELLES`, `ronce` et `poser_ronces`) : même pied, même milieu, rien d'autre ne bouge.
+  Leurs tirs viennent des planches existantes (`ligule`, `pollen`, `aigrette`, `root_spike`).
 
 ### L'onglet « Bestiaire » de la pause
 

@@ -15383,6 +15383,12 @@
    ]
   },
   {
+   "fr": "Bouffée de spores",
+   "where": [
+    "data/enemies/vesseloup.json"
+   ]
+  },
+  {
    "fr": "Boule",
    "where": [
     "game/outremonde/Formes.cpp"
@@ -15445,6 +15451,12 @@
    "where": [
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Bourrasque",
+   "where": [
+    "data/enemies/eventaille.json"
    ]
   },
   {
@@ -21794,6 +21806,12 @@
    ]
   },
   {
+   "fr": "Chardonne",
+   "where": [
+    "data/enemies/chardonne.json"
+   ]
+  },
+  {
    "fr": "Charge",
    "where": [
     "data/enemies/archon_catacombs.json",
@@ -21839,6 +21857,12 @@
    "where": [
     "data/enemies/aurorax.json",
     "data/enemies/echo_aurorax.json"
+   ]
+  },
+  {
+   "fr": "Charge de cétoine",
+   "where": [
+    "data/enemies/cetoine.json"
    ]
   },
   {
@@ -29173,6 +29197,12 @@
    ]
   },
   {
+   "fr": "Coup d'éventail",
+   "where": [
+    "data/enemies/eventaille.json"
+   ]
+  },
+  {
    "fr": "Coup de balancier",
    "where": [
     "data/enemies/fondeur.json"
@@ -29221,6 +29251,12 @@
    "fr": "Coup de cymbale",
    "where": [
     "data/enemies/cymbalune.json"
+   ]
+  },
+  {
+   "fr": "Coup de cétoine",
+   "where": [
+    "data/enemies/cetoine.json"
    ]
   },
   {
@@ -29633,6 +29669,12 @@
    ]
   },
   {
+   "fr": "Couronne de pollen",
+   "where": [
+    "data/enemies/pollinelle.json"
+   ]
+  },
+  {
    "fr": "Couronne de scories",
    "where": [
     "data/levels/pyralis_04.json"
@@ -29654,6 +29696,12 @@
    "fr": "Couronne effeuillée",
    "where": [
     "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "Couronne pleine",
+   "where": [
+    "data/enemies/pollinelle.json"
    ]
   },
   {
@@ -30469,6 +30517,24 @@
    "fr": "Croquepalan",
    "where": [
     "data/enemies/croquepalan.json"
+   ]
+  },
+  {
+   "fr": "Crosse dépliée",
+   "where": [
+    "data/enemies/crosselle.json"
+   ]
+  },
+  {
+   "fr": "Crosse déployée",
+   "where": [
+    "data/enemies/crosselle.json"
+   ]
+  },
+  {
+   "fr": "Crosselle",
+   "where": [
+    "data/enemies/crosselle.json"
    ]
   },
   {
@@ -31323,6 +31389,12 @@
    "fr": "Câble d'un coin de la boîte à l'autre : attrapé en l'air, Nova glisse jusqu'au bout ; un saut la fait lâcher.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cétoine",
+   "where": [
+    "data/enemies/cetoine.json"
    ]
   },
   {
@@ -45197,6 +45269,12 @@
    ]
   },
   {
+   "fr": "Feuilles collantes",
+   "where": [
+    "data/enemies/rossolis.json"
+   ]
+  },
+  {
    "fr": "Feux d'artifice",
    "where": [
     "server/site/events.js"
@@ -49924,6 +50002,12 @@
    ]
   },
   {
+   "fr": "Glandin",
+   "where": [
+    "data/enemies/glandin.json"
+   ]
+  },
+  {
    "fr": "Glaneur",
    "where": [
     "data/achievements/achievements.json"
@@ -50218,6 +50302,18 @@
    ]
   },
   {
+   "fr": "Glu du rossolis",
+   "where": [
+    "data/enemies/rossolis.json"
+   ]
+  },
+  {
+   "fr": "Glu tenace",
+   "where": [
+    "data/enemies/rossolis.json"
+   ]
+  },
+  {
    "fr": "glyphes génériques",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -50316,6 +50412,12 @@
    ]
   },
   {
+   "fr": "Grain de lueur",
+   "where": [
+    "data/enemies/lucelle.json"
+   ]
+  },
+  {
    "fr": "Graine d'aube",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -50365,6 +50467,12 @@
    ]
   },
   {
+   "fr": "Grand saut de gland",
+   "where": [
+    "data/enemies/glandin.json"
+   ]
+  },
+  {
    "fr": "Grand sillage",
    "where": [
     "data/enemies/reine_sables.json"
@@ -50392,6 +50500,12 @@
    "fr": "Grande aspiration",
    "where": [
     "data/enemies/avaloir.json"
+   ]
+  },
+  {
+   "fr": "Grande bouffée",
+   "where": [
+    "data/enemies/vesseloup.json"
    ]
   },
   {
@@ -73727,6 +73841,12 @@
    ]
   },
   {
+   "fr": "Lucelle",
+   "where": [
+    "data/enemies/lucelle.json"
+   ]
+  },
+  {
    "fr": "Lues sur tous les écrans, avant tout le reste : une touche du clavier seulement, jamais une touche des menus. Alt+Entrée bascule aussi le plein écran.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -78108,6 +78228,12 @@
    ]
   },
   {
+   "fr": "Morillon",
+   "where": [
+    "data/enemies/morillon.json"
+   ]
+  },
+  {
    "fr": "Morsure",
    "where": [
     "data/enemies/burrower.json",
@@ -82343,6 +82469,12 @@
    "fr": "Nuage de feu {0} s",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Nuage du morillon",
+   "where": [
+    "data/enemies/morillon.json"
    ]
   },
   {
@@ -91692,6 +91824,12 @@
    ]
   },
   {
+   "fr": "Pluie d'écailles",
+   "where": [
+    "data/enemies/strobile.json"
+   ]
+  },
+  {
    "fr": "Pluie d'éclats",
    "where": [
     "data/achievements/achievements.json"
@@ -93012,6 +93150,12 @@
    "fr": "polissage",
    "where": [
     "game/tas/TasProgress.cpp"
+   ]
+  },
+  {
+   "fr": "Pollinelle",
+   "where": [
+    "data/enemies/pollinelle.json"
    ]
   },
   {
@@ -97515,6 +97659,12 @@
    ]
   },
   {
+   "fr": "Racine affamée",
+   "where": [
+    "data/enemies/tracante.json"
+   ]
+  },
+  {
    "fr": "Racine traqueuse",
    "where": [
     "data/enemies/dragon_ronce.json",
@@ -97528,7 +97678,8 @@
   {
    "fr": "Racine traçante",
    "where": [
-    "data/enemies/jardinier.json"
+    "data/enemies/jardinier.json",
+    "data/enemies/tracante.json"
    ]
   },
   {
@@ -104581,6 +104732,12 @@
    ]
   },
   {
+   "fr": "Rossolis",
+   "where": [
+    "data/enemies/rossolis.json"
+   ]
+  },
+  {
    "fr": "Rotation",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp",
@@ -108718,6 +108875,12 @@
    "fr": "Saut : toutes les formes",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Saut de gland",
+   "where": [
+    "data/enemies/glandin.json"
    ]
   },
   {
@@ -113841,6 +114004,12 @@
    ]
   },
   {
+   "fr": "Spores du morillon",
+   "where": [
+    "data/enemies/morillon.json"
+   ]
+  },
+  {
    "fr": "Sprite",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -114587,6 +114756,12 @@
    "fr": "Stick, flèches ou souris : choisir · Valider ou clic : donner l'ordre · {0} ou Retour : fermer · Le jeu continue.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Strobile",
+   "where": [
+    "data/enemies/strobile.json"
    ]
   },
   {
@@ -122367,6 +122542,12 @@
    ]
   },
   {
+   "fr": "Traçante",
+   "where": [
+    "data/enemies/tracante.json"
+   ]
+  },
+  {
    "fr": "traîne",
    "where": [
     "data/enemies/liche.json"
@@ -122594,6 +122775,12 @@
    "fr": "Trois fichiers…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Trois lueurs",
+   "where": [
+    "data/enemies/lucelle.json"
    ]
   },
   {
@@ -124215,6 +124402,12 @@
    ]
   },
   {
+   "fr": "Un chardon qui marche sur ses racines : il garde ses distances et tire une épine droite et rapide.",
+   "where": [
+    "data/enemies/chardonne.json"
+   ]
+  },
+  {
    "fr": "Un clan compte au plus {0} membres.",
    "where": [
     "server/src/clans.ts"
@@ -124397,6 +124590,12 @@
    "fr": "Un court message pour le chef et les officiers (facultatif, 120 caractères au plus) :",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un cône de pin roulé serré : il roule au sol, s'arrête et lance ses écailles en éventail.",
+   "where": [
+    "data/enemies/strobile.json"
    ]
   },
   {
@@ -124713,6 +124912,12 @@
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Un gland monté sur deux pieds de racine : il sautille sur place, puis bondit droit sur toi.",
+   "where": [
+    "data/enemies/glandin.json"
    ]
   },
   {
@@ -125472,6 +125677,12 @@
    ]
   },
   {
+   "fr": "Un rossolis aux feuilles frangées de perles de glu : il inspire et t'attire, puis referme ses feuilles sur qui s'approche.",
+   "where": [
+    "data/enemies/rossolis.json"
+   ]
+  },
+  {
    "fr": "Un ruban aux couleurs de l'arc-en-ciel.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -125984,6 +126195,12 @@
    ]
   },
   {
+   "fr": "Une boule de duvet doré qui flotte sur quatre pétales : elle lève une couronne de pollen qui tourne autour d'elle.",
+   "where": [
+    "data/enemies/pollinelle.json"
+   ]
+  },
+  {
    "fr": "Une branche greffée sur une autre. Ils vont par deux, liés par un fil de sève : celui qui reste relève celui qui tombe.",
    "where": [
     "data/enemies/greffon.json"
@@ -126216,6 +126433,12 @@
    ]
   },
   {
+   "fr": "Une couronne de racines nouées autour d'un cœur d'ambre : elle s'enfonce, et une racine sort sous tes pieds et te suit au sol.",
+   "where": [
+    "data/enemies/tracante.json"
+   ]
+  },
+  {
    "fr": "Une course d'une version plus récente de la simulation est déjà publiée.",
    "where": [
     "server/src/tas.ts"
@@ -126285,6 +126508,12 @@
    "fr": "Une créature y entre dès que vous la rencontrez.",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Une cétoine à la carapace verte et luisante : elle plane, puis fonce tête la première sur toi.",
+   "where": [
+    "data/enemies/cetoine.json"
    ]
   },
   {
@@ -126408,6 +126637,12 @@
    "fr": "Une fente dans l'os : l'Ossuaire oublié !",
    "where": [
     "data/raids/asterion/crane/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Une feuille dorée en éventail qui dérive sous la voûte : elle bat fort et te repousse.",
+   "where": [
+    "data/enemies/eventaille.json"
    ]
   },
   {
@@ -126539,6 +126774,12 @@
    ]
   },
   {
+   "fr": "Une jeune fougère sur sa souche : elle garde sa place et déroule sa crosse comme un fouet, à bout de bras.",
+   "where": [
+    "data/enemies/crosselle.json"
+   ]
+  },
+  {
    "fr": "Une jointure des phalanges de Dreadfang, à nu quand ses trois chaînes le tiennent. Chacune brisée lui arrache une part de sa vie.",
    "where": [
     "data/enemies/dreadfang_jointure.json"
@@ -126584,6 +126825,12 @@
    "fr": "Une longue queue blanche et bleue.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Une luciole des racines profondes : elle plane, vise, puis crache un grain de pollen lumineux.",
+   "where": [
+    "data/enemies/lucelle.json"
    ]
   },
   {
@@ -126663,6 +126910,12 @@
    "fr": "Une montée dans le mouvement de la montre : les six lois du temps, sans embuscade",
    "where": [
     "data/raids/horloger/montee/branch.json"
+   ]
+  },
+  {
+   "fr": "Une morille sur son pied pâle : elle garde sa place et souffle ses spores en trois arcs.",
+   "where": [
+    "data/enemies/morillon.json"
    ]
   },
   {
@@ -127382,6 +127635,12 @@
    "fr": "Une version s'appelle déjà « {0} » : les versions ne se remplacent pas.",
    "where": [
     "server/src/projects.ts"
+   ]
+  },
+  {
+   "fr": "Une vesse-de-loup posée sur la mousse : elle ne bouge jamais, mais s'écrase et souffle un anneau de spores tout autour d'elle, avec une seule ouverture.",
+   "where": [
+    "data/enemies/vesseloup.json"
    ]
   },
   {
@@ -129801,6 +130060,12 @@
    "fr": "verticale",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Vesseloup",
+   "where": [
+    "data/enemies/vesseloup.json"
    ]
   },
   {
@@ -143422,6 +143687,12 @@
    ]
   },
   {
+   "fr": "Écailles en éventail",
+   "where": [
+    "data/enemies/strobile.json"
+   ]
+  },
+  {
    "fr": "Écailles intactes",
    "where": [
     "data/achievements/achievements.json"
@@ -145772,6 +146043,12 @@
    ]
   },
   {
+   "fr": "Épine de chardon",
+   "where": [
+    "data/enemies/chardonne.json"
+   ]
+  },
+  {
    "fr": "Épines",
    "where": [
     "data/enemies/dragon_ronce.json",
@@ -146368,6 +146645,12 @@
    ]
   },
   {
+   "fr": "Éventail d'épines",
+   "where": [
+    "data/enemies/chardonne.json"
+   ]
+  },
+  {
    "fr": "Éventail d'étoiles",
    "where": [
     "data/enemies/singularis.json"
@@ -146383,6 +146666,12 @@
    "fr": "Éventail de plumes",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Éventaille",
+   "where": [
+    "data/enemies/eventaille.json"
    ]
   },
   {

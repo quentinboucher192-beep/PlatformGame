@@ -1,6 +1,7 @@
 // 2.210 (simulation 36), L'Outremonde: an enemy's `force` (written by tools/levelgen, further from the Seuil): its health,
 // its blows and its worth × the force, its attacks (f + 1) / 2 times as often (Enemy::strengthen). Below 1, nothing changes.
 #include <algorithm>
+#include <cstdio>
 #include <map>
 #include <memory>
 #include <set>
@@ -110,26 +111,36 @@ TEST_CASE("outremonde force (2.222): health and blows set apart; the attacks ope
     CHECK(none->def().attacks.empty());
 }
 
-// 2.223: the thorns of the Racines. Each one fights in the world, and its attack from further away opens at its band:
-// the Épinette's hedge at band 2, the Ronceau's ground brambles and the Mûrelle's downpour at band 3.
+// 2.223: the thorns of the Racines, and since 2.225 the twelve of the third wave. Each one fights in the world, and its
+// attack from further away opens at its band (the Épinette's hedge at band 2, the Ronceau's ground brambles at band 3...).
 TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack from further away at their band") {
+    struct Plus { std::string attaque; int bande; size_t base; int monde; };  // base: the attacks it has from the start
+    const std::map<std::string, Plus> second = {
+        {"ronceau", {"ronces_du_sol", 3, 1, 100}},         {"epinette", {"haie_d_epines", 2, 1, 100}},
+        {"murelle", {"averse_de_mures", 3, 1, 100}},        {"glandin", {"grand_saut_de_gland", 2, 1, 100}},
+        {"strobile", {"pluie_d_ecailles", 2, 1, 100}},      {"crosselle", {"crosse_deployee", 2, 1, 100}},
+        {"chardonne", {"eventail_d_epines", 2, 1, 100}},    {"morillon", {"nuage_du_morillon", 3, 1, 100}},
+        {"tracante", {"racine_affamee", 2, 1, 100}},        {"vesseloup", {"grande_bouffee", 3, 1, 20}},
+        {"rossolis", {"glu_tenace", 3, 2, 10}},             {"lucelle", {"trois_lueurs", 2, 1, 100}},
+        {"cetoine", {"charge_de_cetoine", 2, 1, 100}},      {"eventaille", {"bourrasque", 2, 1, 100}},
+        {"pollinelle", {"couronne_pleine", 2, 1, 100}}};
     std::vector<std::pair<std::string, Json>> objects;
-    for (const char* id : {"ronceau", "epinette", "murelle"})
-        for (int bande : {2, 3}) objects.push_back({std::string(id) + std::to_string(bande), {{"enemy", id}, {"patrol", 0}, {"bande", bande}}});
+    for (const auto& [id, plus] : second)
+        for (int bande : {2, 3}) objects.push_back({id + std::to_string(bande), {{"enemy", id}, {"patrol", 0}, {"bande", bande}}});
     Three t(objects);
-    const std::map<std::string, std::pair<std::string, int>> second = {
-        {"ronceau", {"ronces_du_sol", 3}}, {"epinette", {"haie_d_epines", 2}}, {"murelle", {"averse_de_mures", 3}}};
     for (const auto& [id, plus] : second) {
         for (int bande : {2, 3}) {
             Enemy* e = t.enemy(id + std::to_string(bande));
             CHECK(e != nullptr);
             if (!e) continue;
             CHECK(e->def().outremonde == "racines");
-            CHECK(e->def().attacks.size() == (bande >= plus.second ? 2u : 1u));
-            if (e->def().attacks.size() == 2) CHECK(e->def().attacks[1].id == plus.first);
+            const bool ouverte = bande >= plus.bande;
+            CHECK(e->def().attacks.size() == plus.base + (ouverte ? 1u : 0u));
+            if (e->def().attacks.size() == plus.base + 1) CHECK(e->def().attacks.back().id == plus.attaque);
         }
     }
-    // The world has them, deep enough: the generator turns one creature in three into a thorn from depth 10.
+    // The world has them, deep enough: the generator turns one creature in three into a thorn from depth 10, and of the
+    // others one in three (two in three for the fliers) into one of the third wave from its own depth.
     std::map<std::string, int> seen;
     for (const char* file : {"outremonde.json", "profondeurs.json"}) {
         const auto world = FileUtil::loadJson(fs::path(COSMIC_SOURCE_DIR) / "data" / "outremonde" / file);
@@ -138,7 +149,10 @@ TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack fro
         for (const Json& o : (*world)["objects"])
             if (o.value("type", "") == "enemy") ++seen[o["props"].value("enemy", "")];
     }
-    for (const auto& [id, plus] : second) CHECK(seen[id] >= 100);
+    for (const auto& [id, plus] : second) {
+        if (seen[id] < plus.monde) std::printf("  %s : %d dans le monde\n", id.c_str(), seen[id]);
+        CHECK(seen[id] >= plus.monde);
+    }
 }
 
 // 2.223 (simulation 42): « creature:attack » chosen on the site, an attack of another creature copied onto this one: the

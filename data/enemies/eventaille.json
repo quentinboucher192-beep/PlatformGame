@@ -1,0 +1,104 @@
+{
+  "format": "cosmic.enemy",
+  "id": "eventaille",
+  "name": "Éventaille",
+  "description": "Une feuille dorée en éventail qui dérive sous la voûte : elle bat fort et te repousse.",
+  "family": "flying",
+  "animation": "animations/eventaille.json",
+  "size": [
+    18,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 200,
+  "attackRange": 160,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_d_eventail",
+      "name": "Coup d'éventail",
+      "type": "gust",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 0.9,
+      "active": 2.0,
+      "recover": 0.9,
+      "cooldown": 4.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 90,
+      "duration": 2.0,
+      "burstInterval": 0.7,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 60,
+      "knockback": 140,
+      "projectile": "aigrette"
+    },
+    {
+      "id": "bourrasque",
+      "name": "Bourrasque",
+      "type": "gust",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 0.9,
+      "active": 2.0,
+      "recover": 0.9,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 130,
+      "duration": 2.6,
+      "burstInterval": 0.7,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 60,
+      "knockback": 140,
+      "projectile": "aigrette",
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

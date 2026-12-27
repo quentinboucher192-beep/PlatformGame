@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tracante",
+  "name": "Traçante",
+  "description": "Une couronne de racines nouées autour d'un cœur d'ambre : elle s'enfonce, et une racine sort sous tes pieds et te suit au sol.",
+  "family": "heavy",
+  "animation": "animations/tracante.json",
+  "size": [
+    20,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.7,
+  "detectionRange": 220,
+  "attackRange": 220,
+  "loseRange": 280,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "racine_tracante",
+      "name": "Racine traçante",
+      "type": "tracker",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "root_spike",
+      "projectileSpeed": 90,
+      "duration": 2.2,
+      "radius": 12,
+      "height": 36,
+      "hitEffect": "eruption_spore",
+      "knockback": 200
+    },
+    {
+      "id": "racine_affamee",
+      "name": "Racine affamée",
+      "type": "tracker",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "root_spike",
+      "projectileSpeed": 130,
+      "duration": 2.2,
+      "radius": 12,
+      "height": 36,
+      "hitEffect": "eruption_spore",
+      "knockback": 200,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.1
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/burrow.wav"
+  },
+  "outremonde": "racines"
+}

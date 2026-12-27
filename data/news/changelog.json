@@ -1,4 +1,8 @@
 {
+  "2.225.0": [
+    "Les Racines suspendues comptent douze créatures de plus, 30 en tout : Glandin, Strobile, Crosselle, Chardonne, Morillon, Traçante, Vesseloup, Rossolis, Lucelle, Cétoine, Éventaille et Pollinelle. Chacune apparaît à partir d'une distance au Seuil qui lui est propre (de 4 à 32 salles) : plus de 2 600 dans le monde, à la place de créatures qui gardent leurs pieds au même endroit.",
+    "Chacune des douze gagne une attaque nouvelle à 40 ou 60 salles du Seuil (le Grand saut de gland, la Glu tenace du rossolis…). Le bestiaire, le wiki et le site (Créatures selon la distance) les connaissent, avec leurs planches animées."
+  ],
   "2.224.0": [
     "L'Outremonde joue enfin les boss et gardiens réglés sur le site (Admin › Config › Boss et gardiens) : leur dernière révision publiée, dès que le jeu l'a reçue. Jusqu'ici, seuls les niveaux de la campagne la prenaient.",
     "Site, Boss et gardiens : chaque attaque a son image et son « Aperçu » animé avec ses chiffres, et un boss peut hériter des attaques d'une autre entité (à cocher ou décocher, puis à choisir dans chaque phase)."
