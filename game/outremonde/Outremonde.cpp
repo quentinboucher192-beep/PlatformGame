@@ -5,6 +5,9 @@
 #include <atomic>
 #include <cmath>
 #include <cstdlib>
+#include <map>
+#include <mutex>
+#include <optional>
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
@@ -450,11 +453,60 @@ float forceReglee(float force) {
     return p < 0 ? force : 1.0f + static_cast<float>(p) / 100.0f;
 }
 
+namespace {
+struct Reglage {
+    int pv = -1, coups = -1;  // -1: the band's
+    std::optional<std::vector<std::string>> attaques;
+};
+std::mutex creaturesMutex;
+std::map<std::pair<std::string, int>, Reglage>& creaturesEnLigne() {  // (enemy, band) → the site's
+    static std::map<std::pair<std::string, int>, Reglage> m;
+    return m;
+}
+int bandeDe(float force) { return std::isfinite(force) ? std::clamp(static_cast<int>(std::lround((force - 1.0f) * 4.0f)), 0, kBandes - 1) : 0; }
+}  // namespace
+
+void setCreatures(const Json& j) {
+    std::map<std::pair<std::string, int>, Reglage> m;
+    const Json c = jfield(j, "creatures");
+    if (c.is_object())
+        for (const auto& [enemy, bandes] : c.items()) {
+            if (!bandes.is_object()) continue;
+            for (int i = 0; i < kBandes; ++i) {
+                const Json b = jfield(bandes, std::to_string(i).c_str());
+                if (!b.is_object()) continue;
+                const auto pct = [&](const char* k) {
+                    const Json v = jfield(b, k);
+                    return v.is_number_integer() && v.get<int64_t>() >= 0 && v.get<int64_t>() <= 300 ? static_cast<int>(v.get<int64_t>()) : -1;
+                };
+                Reglage r{pct("pv"), pct("coups"), std::nullopt};
+                if (const Json a = jfield(b, "attaques"); a.is_array()) {
+                    r.attaques.emplace();
+                    for (const Json& id : a)
+                        if (id.is_string()) r.attaques->push_back(id.get<std::string>());
+                }
+                if (r.pv >= 0 || r.coups >= 0 || r.attaques) m[{enemy, i}] = std::move(r);
+            }
+        }
+    const std::lock_guard lock(creaturesMutex);
+    creaturesEnLigne() = std::move(m);
+}
+
 void appliquerForces(LevelData& level) {
+    const std::lock_guard lock(creaturesMutex);
     for (LevelObject& o : level.objects) {
         if (o.type != "enemy" || o.prop<bool>("boss", false)) continue;
         const float avant = o.prop<float>("force", 1.0f), apres = forceReglee(avant);
-        if (apres != avant) o.props["force"] = apres;
+        const int bande = bandeDe(avant);
+        const auto it = creaturesEnLigne().find({o.propStr("enemy"), bande});
+        if (apres == avant && it == creaturesEnLigne().end()) continue;
+        o.props["bande"] = bande;  // (the force changed no longer tells it)
+        o.props["force"] = apres;
+        if (it == creaturesEnLigne().end()) continue;
+        const Reglage& r = it->second;
+        if (r.pv >= 0) o.props["forcePv"] = 1.0f + static_cast<float>(r.pv) / 100.0f;
+        if (r.coups >= 0) o.props["forceCoups"] = 1.0f + static_cast<float>(r.coups) / 100.0f;
+        if (r.attaques) o.props["attaques"] = *r.attaques;
     }
 }
 

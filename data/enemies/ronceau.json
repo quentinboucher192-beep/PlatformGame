@@ -1,0 +1,101 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ronceau",
+  "name": "Ronceau",
+  "description": "Un roncier bas qui rampe sur ses nœuds : il retient une longue canne épineuse et te fouette avec.",
+  "family": "ground",
+  "animation": "animations/ronceau.json",
+  "size": [
+    22,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 22,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 150,
+  "attackRange": 52,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fouet_de_ronce",
+      "name": "Fouet de ronce",
+      "type": "melee",
+      "damage": 1,
+      "range": 52,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 190
+    },
+    {
+      "id": "ronces_du_sol",
+      "name": "Ronces du sol",
+      "type": "eruption",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 1.0,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 150,
+      "gravity": 205,
+      "count": 3,
+      "spread": 30,
+      "lead": 0.18,
+      "projectileRadius": 5,
+      "knockback": 180,
+      "projectile": "pousse",
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "crumble_debris",
+      "hitEffect": "slam_dust",
+      "outremondeDes": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/thorn_wall.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

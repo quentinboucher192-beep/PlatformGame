@@ -234,10 +234,10 @@ struct Golden {
 /// delivered world on purpose (last: the 2.216, the crates carried in series and the summits they lead to). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "2c20914b58dc9c0c6cda73b3f64f4e394b7bce87573433cce082f97a16baeefe";  // 2.221.0 : les secrets des Racines (liane, couleur, minuterie)
+constexpr const char* kGoldenWorld = "f35331b74d44209c171c5f75ce22d3d197b464f0c3f95c14e83a05e2df6aa97c";  // 2.222.0 : les ronces des Racines, les attaques débloquées plus loin
 const Golden kGolden[] = {
-    {"", 0x6e272a7690109b5dull},
-    {"balise_-10928_2536", 0x3228adbce8e2d94aull},
+    {"", 0x18c642cea8fb2a46ull},
+    {"balise_-10928_2536", 0x6fb1c7041ceb122dull},
 };
 
 }  // namespace

@@ -112,6 +112,7 @@ const std::vector<F>& attackFields() {
         {"recover", T::Number, 0, 10, "", false, false, "0.5"},
         {"cooldown", T::Number, 0, 60, "", false, false, "1.5"},
         {"weight", T::Number, 0.01, 100, "", false, false, "1"},
+        {"outremondeDes", T::Int, 0, 4, "", false, false, "0"},  // 2.222: the band of distance it opens at
         {"telegraphAnim", T::Clip, 0, 0, "", false, false, "telegraph"},
         {"attackAnim", T::Clip, 0, 0, "", false, false, "attack"},
         {"knockback", T::Number, 0, 3000, "", false, false, "170"},

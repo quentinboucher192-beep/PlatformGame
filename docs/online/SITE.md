@@ -538,6 +538,19 @@ dans `outremonde_forces` (migration 0396, `src/outremondeForces.ts`), au Journal
 (`<utilisateur>/online/outremonde_forces.json`) et les pose sur la prochaine visite construite (une entrée dans
 l'Outremonde, une chute) ; une visite commencée garde les siens.
 
+### Config › Créatures selon la distance (2.222)
+
+On choisit une créature ordinaire de l'Outremonde (par région ; les boss se règlent dans « Boss et gardiens ») ; pour
+chacun des cinq paliers de distance au Seuil, on lui donne ses PV en plus et ses coups en plus à part (0 à 300 %, vide :
+le pourcentage du palier de « Force selon la distance », sinon celui du monde) et, en cochant « Choisir les attaques »,
+les attaques qu'elle peut lancer (sinon : celles que sa définition ouvre à ce palier, `outremondeDes`, montré « débloquée
+dès N salles »). Les créatures et leurs attaques viennent de `src/creatureCatalog.json` (écrit par
+`scripts/enemies-catalog.mjs`, vérifié par tests/test_object_types_export.cpp) : le serveur refuse une créature ou une
+attaque qu'il ne connaît pas. Les réglages vont dans `outremonde_creatures` (migration 0399,
+`src/outremondeCreatures.ts`), au Journal (`admin_outremonde_creatures`) et dans le « content stamp » : chaque jeu en
+ligne les relit (`GET /outremonde/creatures`, public), les garde hors ligne (`<utilisateur>/online/outremonde_creatures.json`)
+et les pose sur la prochaine visite construite.
+
 ### Config › Commentaires des salles (2.217)
 
 Le quatrième onglet liste, du plus récent au plus ancien, les commentaires qu'un administrateur envoie du mode admin

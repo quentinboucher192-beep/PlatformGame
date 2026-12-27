@@ -169,7 +169,14 @@ std::optional<LevelData> loadLevel(std::string* error = nullptr, const char* fil
 void setForces(const Json& j);
 /// The force of a creature the world makes `force` (its band), with the site's percent for that band.
 float forceReglee(float force);
-/// Every creature of `level` but the bosses (set on their own: Admin › Config › Boss et gardiens) at forceReglee.
+/// 2.222: each creature by its band of distance, as the site sets it (Admin › Config › Créatures selon la distance;
+/// GET /api/v1/outremonde/creatures, {"creatures": {enemy: {"0"…"4": {"pv"?, "coups"?: 0…300, "attaques"?: [ids]}}}}):
+/// its health and blows added apart (instead of the band's force), the attacks it may use (instead of those its
+/// definition opens there). Anything else, or `{}`: the world's. Read at once, applied to the next visit built.
+void setCreatures(const Json& j);
+/// Every creature of `level` but the bosses (set on their own: Admin › Config › Boss et gardiens) at forceReglee, and
+/// 2.222 at the site's setting of that creature for its band (the props « forcePv », « forceCoups », « attaques », with
+/// « bande », its band of distance, once its force is changed: EnemySpawnEntity).
 void appliquerForces(LevelData& level);
 /// 2.216 (docs/online/OUTREMONDE_EN_LIGNE.md): the folder of the world downloaded and kept (OutremondeWorldStore), set
 /// once at start; "" (the default, the checks and the tests): the world installed. A file of « outremonde/ » it does not

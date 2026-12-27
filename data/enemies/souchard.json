@@ -40,6 +40,22 @@
       "attackAnim": "attack",
       "projectileSpeed": 150,
       "knockback": 220
+    },
+    {
+      "id": "souche_tremblante",
+      "name": "Souche tremblante",
+      "type": "slam",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 1.0,
+      "active": 0.3,
+      "recover": 1.0,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 150,
+      "knockback": 220,
+      "outremondeDes": 3
     }
   ],
   "powers": {

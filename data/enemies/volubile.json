@@ -49,6 +49,34 @@
       "knockback": 140,
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "volutes_en_eventail",
+      "name": "Volutes en éventail",
+      "type": "spread",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.75,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectile": "volute",
+      "projectileSpeed": 56,
+      "gravity": 0,
+      "count": 3,
+      "spread": 30,
+      "origin": [
+        20,
+        -20
+      ],
+      "projectileRadius": 4,
+      "knockback": 140,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 2
     }
   ],
   "rewards": {

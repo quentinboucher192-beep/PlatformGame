@@ -232,7 +232,14 @@ public:
     /// 2.210 (simulation 36), L'Outremonde: the same creature, stronger further from the Seuil (the `force` of its level
     /// object, written by tools/levelgen): its health, its blows (at most 50) and its worth × `f`, its attacks (f + 1) / 2
     /// times as often. 1 (or less) changes nothing.
-    void strengthen(float f);
+    void strengthen(float f) { strengthen(f, f); }
+    /// 2.222 (simulation 41): health × `pv`, blows × `coups` (attacks (coups + 1) / 2 times as often), worth × the larger
+    /// (the site's « Créatures selon la distance »: each apart). Each capped at 4; 1 (or less) changes nothing.
+    void strengthen(float pv, float coups);
+    /// 2.222 (simulation 41), L'Outremonde: the attacks it keeps at `band` of distance from the Seuil — those `chosen`
+    /// names (the site's), else those its definition opens there (AttackDef::outremondeDes ≤ band). Out of L'Outremonde
+    /// (band 0, nothing chosen): its attacks of before.
+    void keepAttacks(int band, const std::vector<std::string>* chosen = nullptr);
     /// 2.68: health taken at once from outside its own rules (one of its weak points broken).
     void wound(GameWorld& w, float amount);
     /// Raid « L'Horloger » (the Forgeron-fourneau's rewind, game/raid/ForgeronRoutine): health given back from outside its own

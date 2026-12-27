@@ -563,6 +563,12 @@
     "min": -1000.0,
     "type": "vec2"
    },
+   "outremondeDes": {
+    "default": "0",
+    "max": 4.0,
+    "min": 0.0,
+    "type": "int"
+   },
    "pierce": {
     "default": "0",
     "max": 8.0,
@@ -2433,6 +2439,14 @@
     "telegraph_moulinet",
     "telegraph_rafale"
    ],
+   "animations/epinette.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/fire_wisp.json": [
     "attack",
     "death",
@@ -2999,6 +3013,14 @@
     "uncurl",
     "walk"
    ],
+   "animations/murelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/mycelia.json": [
     "attack",
     "death",
@@ -3204,6 +3226,14 @@
     "walk"
    ],
    "animations/rivetin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/ronceau.json": [
     "attack",
     "death",
     "hurt",

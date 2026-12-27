@@ -333,6 +333,10 @@
    "name": "L'Épervière"
   },
   {
+   "id": "epinette",
+   "name": "Épinette"
+  },
+  {
    "id": "etincelle",
    "name": "Étincelle du Phénix"
   },
@@ -585,6 +589,10 @@
    "name": "Monolithe"
   },
   {
+   "id": "murelle",
+   "name": "Mûrelle"
+  },
+  {
    "id": "mycelia",
    "name": "Mycélia"
   },
@@ -663,6 +671,10 @@
   {
    "id": "rivetin",
    "name": "Rivetin"
+  },
+  {
+   "id": "ronceau",
+   "name": "Ronceau"
   },
   {
    "id": "roulebande",

@@ -50,6 +50,32 @@
       "warningEffect": "eruption_warning_spore",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "averse_de_samares",
+      "name": "Averse de samares",
+      "type": "rain",
+      "damage": 1,
+      "range": 130,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 55,
+      "count": 5,
+      "spread": 40,
+      "lead": 0.26,
+      "rainHeight": 48,
+      "knockback": 140,
+      "projectile": "samare",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "warningEffect": "eruption_warning_spore",
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 3
     }
   ],
   "powers": {

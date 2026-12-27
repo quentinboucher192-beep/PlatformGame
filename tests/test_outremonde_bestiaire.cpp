@@ -478,22 +478,22 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         CHECK(l[0]->region.color == Color::fromHex(l[8]->def->barColor, Color::black()));
         CHECK(compte(neuf, true) >= 2);
     }
-    // The Racines as delivered: fifteen creatures (eight, then the seven of the second wave, 2.201), then their four
-    // champions (L'Écorcé, and since 2.211 L'Épervière, Le Déraciné and Haute-Voile), then their guardian last.
+    // The Racines as delivered: eighteen creatures (eight, the seven of the second wave, 2.201, and the three thorns, 2.222),
+    // then their four champions (L'Écorcé, and since 2.211 L'Épervière, Le Déraciné and Haute-Voile), then their guardian last.
     std::vector<const Fiche*> racines;
     for (const Fiche& f : neuf)
         if (f.region.id == "racines") racines.push_back(&f);
-    CHECK(racines.size() == 20);
-    if (racines.size() == 20) {
-        for (size_t i = 0; i < 15; ++i) CHECK(!racines[i]->def->isBoss);
+    CHECK(racines.size() == 23);
+    if (racines.size() == 23) {
+        for (size_t i = 0; i < 18; ++i) CHECK(!racines[i]->def->isBoss);
         std::set<std::string> champions;
-        for (size_t i = 15; i < 19; ++i) {
+        for (size_t i = 18; i < 22; ++i) {
             CHECK(racines[i]->genre == Fiche::Genre::Champion);
             champions.insert(racines[i]->def->id);
         }
         CHECK((champions == std::set<std::string>{"ecorce", "eperviere", "deracine", "haute_voile"}));
-        CHECK(racines[19]->def->id == "aieule_racine");
-        CHECK(racines[19]->genre == Fiche::Genre::Gardien);
+        CHECK(racines[22]->def->id == "aieule_racine");
+        CHECK(racines[22]->genre == Fiche::Genre::Gardien);
         CHECK(racines[0]->region.name == "Les Racines suspendues");
     }
     // Region by region, in the world's order; in each, the guardians last.
@@ -1502,7 +1502,12 @@ TEST_CASE("outremonde bestiaire 9: from region to region with the pages, the pad
         CHECK(dit != nullptr);
         if (!dit) continue;
         for (const Dessin& d : image)
-            if (&d != dit && !d.text.empty() && std::abs(d.box.center().y - dit->box.center().y) < dit->box.h) CHECK(!contact(encre(d.box), encre(dit->box)));
+            if (&d != dit && !d.text.empty() && std::abs(d.box.center().y - dit->box.center().y) < dit->box.h) {
+                // What is seen of it: a case of the grid cut by its scroll is not drawn under the hints (2.222: a row more).
+                const Rect vu = d.clip.empty() ? encre(d.box) : encre(d.box).intersection(d.clip);
+                if (contact(vu, encre(dit->box))) std::printf("  « %s » touche « %s » (%s)\n", d.text.c_str(), dit->text.c_str(), langue);
+                CHECK(!contact(vu, encre(dit->box)));
+            }
         CHECK(dit->box.right() <= v.ui().screenW());
     }
     // The measure asked for the day there are 285 sheets: what a walk through the whole bestiary leaves loaded (nothing

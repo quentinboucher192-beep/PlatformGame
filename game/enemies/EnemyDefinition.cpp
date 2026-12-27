@@ -247,6 +247,7 @@ Json AttackDef::toJson() const {
         if (height > 0) j["height"] = height;
         if (arms > 0) j["arms"] = arms;
     }
+    if (outremondeDes > 0) j["outremondeDes"] = outremondeDes;  // 2.222 (only then: the fingerprints of before stay)
     return j;
 }
 
@@ -263,6 +264,7 @@ AttackDef AttackDef::fromJson(const Json& j) {
     a.recover = std::clamp(jget<float>(j, "recover", 0.5f), 0.0f, 10.0f);
     a.cooldown = std::clamp(jget<float>(j, "cooldown", 1.5f), 0.0f, 60.0f);
     a.weight = std::max(0.01f, jget<float>(j, "weight", 1.0f));
+    a.outremondeDes = std::clamp(jget<int>(j, "outremondeDes", 0), 0, 4);
     a.telegraphAnim = jstr(j, "telegraphAnim", "telegraph");
     a.attackAnim = jstr(j, "attackAnim", "attack");
     a.projectile = jstr(j, "projectile", "drone_bolt");

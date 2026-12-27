@@ -122,3 +122,26 @@ TEST_CASE("Boss catalogue: server/src/bossCatalog.json holds the game's definiti
     CHECK(got == want);
     CHECK(want.size() >= 70);
 }
+
+TEST_CASE("Creature catalogue: server/src/creatureCatalog.json holds L'Outremonde's creatures and their attacks (site Config, 2.222)") {
+    // Written by server/scripts/enemies-catalog.mjs; the server takes from it the attacks an administrator may choose for
+    // a creature, and the band each opens at (« outremondeDes »).
+    const fs::path root(COSMIC_SOURCE_DIR);
+    const auto have = FileUtil::loadJson(root / "server" / "src" / "creatureCatalog.json");
+    CHECK(have.has_value());
+    if (!(have.has_value())) return;
+    std::map<std::string, Json> want;
+    for (const auto& e : fs::directory_iterator(root / "data" / "enemies")) {
+        if (e.path().extension() != ".json") continue;
+        const auto d = FileUtil::loadJson(e.path());
+        if (!d || !d->is_object() || d->contains("boss") || !(*d)["outremonde"].is_string()) continue;
+        Json attacks = Json::array();
+        for (const Json& a : d->value("attacks", Json::array())) attacks.push_back({{"id", a["id"]}, {"name", a.value("name", a["id"].get<std::string>())}, {"des", a.value("outremondeDes", 0)}});
+        want[(*d)["id"].get<std::string>()] = {{"id", (*d)["id"]}, {"name", d->value("name", (*d)["id"].get<std::string>())}, {"region", (*d)["outremonde"]}, {"attacks", attacks}};
+    }
+    std::map<std::string, Json> got;
+    for (const Json& c : (*have)["creatures"]) got[c["id"].get<std::string>()] = c;
+    if (got != want) std::cerr << "  server/src/creatureCatalog.json n'est plus à jour : cd server && node scripts/enemies-catalog.mjs\n";
+    CHECK(got == want);
+    CHECK(want.size() >= 40);
+}

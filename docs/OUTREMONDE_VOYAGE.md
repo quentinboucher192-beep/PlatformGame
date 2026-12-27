@@ -382,6 +382,14 @@ cachées, chaque type du catalogue sous son nom, et les salles ordinaires. Clavi
   distance, de 0 à 300 %, `GET /outremonde/forces`) ; le jeu le lit au retour au menu et le garde hors ligne
   (`<utilisateur>/online/outremonde_forces.json`), et `appliquerForces` le pose sur la visite suivante (une entrée, une
   chute), pas dans l'Antichambre. Les boss se règlent à part (« Boss et gardiens »).
+* **Les attaques plus loin** (2.222, simulation 41) : une attaque porte le palier dès lequel une créature s'en sert
+  (`outremondeDes`, 0 par défaut ; `Enemy::keepAttacks`) ; chaque créature des Racines qui attaque en gagne une plus
+  forte à 40 ou 60 salles du Seuil (tools/contentgen/outremonde.py `racines_plus_loin` : la Volée d'aigrettes de l'akène,
+  la Souche tremblante du souchard…). Le palier d'une créature vient de sa force (`force_de`), ou de « bande » quand le
+  site l'a changée. Le site peut aussi régler chaque créature à part, palier par palier (Admin › Config › Créatures selon
+  la distance, `GET /outremonde/creatures`) : ses PV (`forcePv`) et ses coups (`forceCoups`) séparément, et les attaques
+  qu'elle garde (`attaques`) ; `appliquerForces` les pose comme la force, gardés hors ligne
+  (`<utilisateur>/online/outremonde_creatures.json`).
 * **L'ordre** : choisir une salle donne `Ordre::Admin` (`Commande::admin(rang)`, le rang dans la liste des fichiers mis
   bout à bout) par les entrées, comme le voyage. Le monde garde la marque (`Etat::admin`, clé « admin ») et relance la
   visite ; la scène place Nova au point d'arrivée **seulement si le compte est toujours administrateur** (une marque

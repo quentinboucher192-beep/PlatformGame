@@ -51,6 +51,33 @@
       "projectile": "bulle_seve",
       "hitEffect": "splash_water",
       "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "chapelet_de_seve",
+      "name": "Chapelet de sève",
+      "type": "projectile",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.75,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 24,
+      "gravity": -16,
+      "count": 5,
+      "spread": 40,
+      "projectileRadius": 5,
+      "origin": [
+        2,
+        -32
+      ],
+      "knockback": 140,
+      "projectile": "bulle_seve",
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 2
     }
   ],
   "powers": {

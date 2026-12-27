@@ -1,5 +1,6 @@
 #include "game/enemies/Enemy.h"
 
+#include <algorithm>
 #include <cmath>
 #include <format>
 
@@ -832,14 +833,24 @@ void Enemy::applyPhysics(GameWorld& w, float dt) {
     }
 }
 
-void Enemy::strengthen(float f) {
-    if (!(f > 1.0f)) return;
-    f = std::min(f, 4.0f);
-    scaleHealth(f);
-    def_.contactDamage = std::min(50.0f, def_.contactDamage * f);
-    for (AttackDef& a : def_.attacks) a.damage = std::min(50.0f, a.damage * f);
-    pressure_ *= (f + 1.0f) / 2.0f;
-    def_.scoreValue = static_cast<int>(std::lround(static_cast<float>(def_.scoreValue) * f));
+void Enemy::strengthen(float pv, float coups) {
+    pv = pv > 1.0f ? std::min(pv, 4.0f) : 1.0f;  // (not a number: 1)
+    coups = coups > 1.0f ? std::min(coups, 4.0f) : 1.0f;
+    if (pv > 1.0f) scaleHealth(pv);
+    if (coups > 1.0f) {
+        def_.contactDamage = std::min(50.0f, def_.contactDamage * coups);
+        for (AttackDef& a : def_.attacks) a.damage = std::min(50.0f, a.damage * coups);
+        pressure_ *= (coups + 1.0f) / 2.0f;
+    }
+    if (const float f = std::max(pv, coups); f > 1.0f) def_.scoreValue = static_cast<int>(std::lround(static_cast<float>(def_.scoreValue) * f));
+}
+
+void Enemy::keepAttacks(int band, const std::vector<std::string>* chosen) {
+    const size_t before = def_.attacks.size();
+    std::erase_if(def_.attacks, [&](const AttackDef& a) {
+        return chosen ? std::find(chosen->begin(), chosen->end(), a.id) == chosen->end() : a.outremondeDes > band;
+    });
+    if (def_.attacks.size() != before) scanAttacks();  // (its cooldowns, one per attack, again)
 }
 
 void Enemy::contactDamage(GameWorld& w) {

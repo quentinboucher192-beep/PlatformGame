@@ -50,6 +50,32 @@
       "warningEffect": "eruption_warning_spore",
       "eruptionEffect": "crumble_debris",
       "hitEffect": "slam_dust"
+    },
+    {
+      "id": "taillis",
+      "name": "Taillis",
+      "type": "eruption",
+      "damage": 1,
+      "range": 140,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 150,
+      "gravity": 205,
+      "count": 5,
+      "spread": 24,
+      "lead": 0.18,
+      "projectileRadius": 5,
+      "knockback": 170,
+      "projectile": "pousse",
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "crumble_debris",
+      "hitEffect": "slam_dust",
+      "outremondeDes": 3
     }
   ],
   "powers": {

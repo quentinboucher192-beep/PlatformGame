@@ -54,6 +54,36 @@
       "projectileRadius": 5,
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "volee_aigrettes",
+      "name": "Volée d'aigrettes",
+      "type": "projectile",
+      "damage": 1,
+      "range": 190,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 36,
+      "projectileSpeed": 45,
+      "count": 3,
+      "spread": 24,
+      "homing": 2.4,
+      "homingTime": 2.6,
+      "origin": [
+        6,
+        -40
+      ],
+      "knockback": 150,
+      "projectile": "aigrette",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 2
     }
   ],
   "powers": {

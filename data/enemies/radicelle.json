@@ -39,6 +39,23 @@
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "knockback": 150
+    },
+    {
+      "id": "pincee_enracinee",
+      "name": "Pincée enracinée",
+      "type": "melee",
+      "damage": 1,
+      "range": 24,
+      "telegraph": 0.4,
+      "active": 0.15,
+      "recover": 0.45,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "slow": 0.5,
+      "slowDuration": 1.2,
+      "outremondeDes": 2
     }
   ],
   "powers": {

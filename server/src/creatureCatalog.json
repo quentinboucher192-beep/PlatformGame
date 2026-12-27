@@ -1,0 +1,692 @@
+{
+ "creatures": [
+  {
+   "id": "affleurine",
+   "name": "Affleurine",
+   "region": "lacs",
+   "attacks": [
+    {
+     "id": "frolement_bleme",
+     "name": "Frôlement blême",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "akene",
+   "name": "Akène",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "aigrette",
+     "name": "Aigrette chercheuse",
+     "des": 0
+    },
+    {
+     "id": "volee_aigrettes",
+     "name": "Volée d'aigrettes",
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "aubier",
+   "name": "Aubier",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "coup_de_bardeau",
+     "name": "Coup de bardeau",
+     "des": 0
+    },
+    {
+     "id": "charge_de_bardeau",
+     "name": "Charge de bardeau",
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "avaloir",
+   "name": "Avaloir",
+   "region": "conduits",
+   "attacks": [
+    {
+     "id": "grande_aspiration",
+     "name": "Grande aspiration",
+     "des": 0
+    },
+    {
+     "id": "claquement",
+     "name": "Claquement de pavillon",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "baliveau",
+   "name": "Baliveau",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "jet_de_drupe",
+     "name": "Jet de drupe",
+     "des": 0
+    },
+    {
+     "id": "grappe_de_drupes",
+     "name": "Grappe de drupes",
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "bechon",
+   "name": "Bêchon",
+   "region": "sables",
+   "attacks": [
+    {
+     "id": "pelletee",
+     "name": "Pelletée",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "bercelame",
+   "name": "Bercelame",
+   "region": "lacs",
+   "attacks": [
+    {
+     "id": "bulle_berceuse",
+     "name": "Bulle berceuse",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "bogue",
+   "name": "Bogue",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "roulade",
+     "name": "Roulade",
+     "des": 0
+    },
+    {
+     "id": "roulade_furieuse",
+     "name": "Roulade furieuse",
+     "des": 3
+    }
+   ]
+  },
+  {
+   "id": "buvonde",
+   "name": "Buvonde",
+   "region": "lacs",
+   "attacks": [
+    {
+     "id": "trop_plein",
+     "name": "Trop-plein",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "cornevent",
+   "name": "Cornevent",
+   "region": "conduits",
+   "attacks": [
+    {
+     "id": "grand_souffle",
+     "name": "Grand souffle",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "coulaile",
+   "name": "Coulaile",
+   "region": "forge",
+   "attacks": [
+    {
+     "id": "flaque_de_scorie",
+     "name": "Flaque de scorie",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "couvain",
+   "name": "Couvain",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "envol_de_nymphes",
+     "name": "Envol de nymphes",
+     "des": 0
+    },
+    {
+     "id": "grand_envol",
+     "name": "Grand envol",
+     "des": 3
+    }
+   ]
+  },
+  {
+   "id": "creusard",
+   "name": "Creusard",
+   "region": "forge",
+   "attacks": [
+    {
+     "id": "versee",
+     "name": "Versée",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "crissel",
+   "name": "Crissel",
+   "region": "sables",
+   "attacks": [
+    {
+     "id": "notes_de_sel",
+     "name": "Notes de sel",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "croquepalan",
+   "name": "Croquepalan",
+   "region": "forge",
+   "attacks": [
+    {
+     "id": "croc_de_levage",
+     "name": "Croc de levage",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "cupule",
+   "name": "Cupule",
+   "region": "racines",
+   "attacks": []
+  },
+  {
+   "id": "cymbalune",
+   "name": "Cymbalune",
+   "region": "conduits",
+   "attacks": [
+    {
+     "id": "coup_de_cymbale",
+     "name": "Coup de cymbale",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "enlisard",
+   "name": "Enlisard",
+   "region": "sables",
+   "attacks": [
+    {
+     "id": "motte_lourde",
+     "name": "Motte lourde",
+     "des": 0
+    },
+    {
+     "id": "engloutissement",
+     "name": "Engloutissement",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "epinette",
+   "name": "Épinette",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "epines_du_sol",
+     "name": "Épines du sol",
+     "des": 0
+    },
+    {
+     "id": "haie_d_epines",
+     "name": "Haie d'épines",
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "fuitard",
+   "name": "Fuitard",
+   "region": "conduits",
+   "attacks": [
+    {
+     "id": "jet_de_fuite",
+     "name": "Jet de fuite",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "fumerose",
+   "name": "Fumerose",
+   "region": "sables",
+   "attacks": [
+    {
+     "id": "bouffee_de_poudre",
+     "name": "Bouffée de poudre",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "girovanne",
+   "name": "Girovanne",
+   "region": "conduits",
+   "attacks": [
+    {
+     "id": "ronde_d_ecrous",
+     "name": "Ronde d'écrous",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "gouttambre",
+   "name": "Gouttambre",
+   "region": "sables",
+   "attacks": [
+    {
+     "id": "trait_d_ambre",
+     "name": "Trait d'ambre",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "greffon",
+   "name": "Greffon",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "bond_greffe",
+     "name": "Bond greffé",
+     "des": 0
+    },
+    {
+     "id": "grand_bond_greffe",
+     "name": "Grand bond greffé",
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "grenaillon",
+   "name": "Grenaillon",
+   "region": "conduits",
+   "attacks": [
+    {
+     "id": "bille_folle",
+     "name": "Bille folle",
+     "des": 0
+    },
+    {
+     "id": "ruade",
+     "name": "Ruade",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "gueusard",
+   "name": "Gueusard",
+   "region": "forge",
+   "attacks": [
+    {
+     "id": "bascule_de_fonte",
+     "name": "Bascule de fonte",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "larmiere",
+   "name": "Larmière",
+   "region": "lacs",
+   "attacks": [
+    {
+     "id": "egrenage",
+     "name": "Égrenage",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "lichevent",
+   "name": "Lichévent",
+   "region": "conduits",
+   "attacks": [
+    {
+     "id": "rideau_de_vapeur",
+     "name": "Rideau de vapeur",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "lingotiere",
+   "name": "Lingotière",
+   "region": "forge",
+   "attacks": [
+    {
+     "id": "demoulage",
+     "name": "Démoulage",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "lingotin",
+   "name": "Lingotin",
+   "region": "forge",
+   "attacks": [
+    {
+     "id": "coup_de_chaud",
+     "name": "Coup de chaud",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "lumignon",
+   "name": "Lumignon",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "bulles_de_seve",
+     "name": "Bulles de sève",
+     "des": 0
+    },
+    {
+     "id": "chapelet_de_seve",
+     "name": "Chapelet de sève",
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "marcotte",
+   "name": "Marcotte",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "pousses",
+     "name": "Pousses vives",
+     "des": 0
+    },
+    {
+     "id": "taillis",
+     "name": "Taillis",
+     "des": 3
+    }
+   ]
+  },
+  {
+   "id": "murelle",
+   "name": "Mûrelle",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "grele_de_mures",
+     "name": "Grêle de mûres",
+     "des": 0
+    },
+    {
+     "id": "averse_de_mures",
+     "name": "Averse de mûres",
+     "des": 3
+    }
+   ]
+  },
+  {
+   "id": "perlaguet",
+   "name": "Perlaguet",
+   "region": "lacs",
+   "attacks": [
+    {
+     "id": "claquement_d_ecrin",
+     "name": "Claquement d'écrin",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "phyllie",
+   "name": "Phyllie",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "pique_feuille",
+     "name": "Piqué-feuille",
+     "des": 0
+    },
+    {
+     "id": "pique_tournoyant",
+     "name": "Piqué tournoyant",
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "portejarre",
+   "name": "Portejarre",
+   "region": "sables",
+   "attacks": [
+    {
+     "id": "coup_de_panse",
+     "name": "Coup de panse",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "radicelle",
+   "name": "Radicelle",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "pincement",
+     "name": "Pincement",
+     "des": 0
+    },
+    {
+     "id": "pincee_enracinee",
+     "name": "Pincée enracinée",
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "rivetin",
+   "name": "Rivetin",
+   "region": "conduits",
+   "attacks": [
+    {
+     "id": "jet_de_rivets",
+     "name": "Jet de rivets",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "ronceau",
+   "name": "Ronceau",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "fouet_de_ronce",
+     "name": "Fouet de ronce",
+     "des": 0
+    },
+    {
+     "id": "ronces_du_sol",
+     "name": "Ronces du sol",
+     "des": 3
+    }
+   ]
+  },
+  {
+   "id": "roulebande",
+   "name": "Roulebande",
+   "region": "forge",
+   "attacks": [
+    {
+     "id": "belier_de_bande",
+     "name": "Bélier de bande",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "samarelle",
+   "name": "Samarelle",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "pluie_samares",
+     "name": "Pluie de samares",
+     "des": 0
+    },
+    {
+     "id": "averse_de_samares",
+     "name": "Averse de samares",
+     "des": 3
+    }
+   ]
+  },
+  {
+   "id": "sillonnier",
+   "name": "Sillonnier",
+   "region": "sables",
+   "attacks": [
+    {
+     "id": "sillage_enfoui",
+     "name": "Sillage enfoui",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "souchard",
+   "name": "Souchard",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "coup_de_souche",
+     "name": "Coup de souche",
+     "des": 0
+    },
+    {
+     "id": "souche_tremblante",
+     "name": "Souche tremblante",
+     "des": 3
+    }
+   ]
+  },
+  {
+   "id": "souffleau",
+   "name": "Souffleau",
+   "region": "lacs",
+   "attacks": [
+    {
+     "id": "chapelet_d_air",
+     "name": "Chapelet d'air",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "tenaillon",
+   "name": "Tenaillon",
+   "region": "forge",
+   "attacks": [
+    {
+     "id": "pincee_d_etincelles",
+     "name": "Pincée d'étincelles",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "tirecoque",
+   "name": "Tirecoque",
+   "region": "lacs",
+   "attacks": [
+    {
+     "id": "halage",
+     "name": "Halage",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "tufarque",
+   "name": "Tufarque",
+   "region": "lacs",
+   "attacks": [
+    {
+     "id": "rideau_de_tuf",
+     "name": "Tombée de rideau",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "tuteur",
+   "name": "Tuteur",
+   "region": "racines",
+   "attacks": []
+  },
+  {
+   "id": "voilesel",
+   "name": "Voilesel",
+   "region": "sables",
+   "attacks": [
+    {
+     "id": "mirages",
+     "name": "Mirages",
+     "des": 0
+    },
+    {
+     "id": "chute_de_voile",
+     "name": "Chute de voile",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "volubile",
+   "name": "Volubile",
+   "region": "racines",
+   "attacks": [
+    {
+     "id": "volute",
+     "name": "Volute",
+     "des": 0
+    },
+    {
+     "id": "volutes_en_eventail",
+     "name": "Volutes en éventail",
+     "des": 2
+    }
+   ]
+  }
+ ]
+}

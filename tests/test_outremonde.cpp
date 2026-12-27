@@ -621,14 +621,24 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         CHECK(s.visitedOf(lay) == static_cast<int>(roomsThen.size()));
         LevelData visit = level;
         const outremonde::Start st = outremonde::apply(visit, s);
-        // The creatures of the rooms released: each still there, the same, where it stood.
+        // The creatures of the rooms released: each still there, the same, where it stood — or, since 2.222, its thorn of the
+        // Racines in its place, on the same feet (tools/levelgen/outremonde.py, RONCES and poser_ronces).
+        static const std::map<std::string, std::string> ronces{{"bogue", "epinette"}, {"akene", "epinette"}, {"souchard", "ronceau"},
+                                                               {"marcotte", "ronceau"}, {"samarelle", "murelle"}, {"phyllie", "murelle"}};
         const Json creaturesThen = history ? Json::array() : jfield(then, "creatures");
         CHECK((history || creaturesThen.size() > 0));
         for (const Json& c : creaturesThen) {
             const Rect was{c[1].get<float>(), c[2].get<float>(), c[3].get<float>(), c[4].get<float>()};
+            const auto ronce = ronces.find(c[0].get<std::string>());
             bool found = false;
-            for (const LevelObject& o : level.objects)
-                if (o.type == "enemy" && o.propStr("enemy") == c[0].get<std::string>() && same(fromSeuil(o.rect), was)) found = true;
+            for (const LevelObject& o : level.objects) {
+                if (o.type != "enemy") continue;
+                const Rect r = fromSeuil(o.rect);
+                if (o.propStr("enemy") == c[0].get<std::string>() && same(r, was)) found = true;
+                if (ronce != ronces.end() && o.propStr("enemy") == ronce->second && std::abs(r.center().x - was.center().x) < 0.5f &&
+                    std::abs(r.bottom() - was.bottom()) < 0.5f)
+                    found = true;
+            }
             if (!found) fault("créature partie ou déplacée : " + c[0].get<std::string>() + " (" + std::to_string(static_cast<int>(was.x)) + ", " + std::to_string(static_cast<int>(was.y)) + " depuis le Seuil)");
         }
         CHECK(st.shards == shards);
@@ -866,6 +876,36 @@ TEST_CASE("outremonde: a boss replayed from the admin mode is fought again, the 
     CHECK(back.rejouer);
     e.admin = -1;
     CHECK(!outremonde::Etat::fromJson(e.toJson(), 0).rejouer);
+}
+
+// 2.222: the site's setting of a creature for a band (Admin › Config › Créatures selon la distance): its health and
+// blows apart, its attacks, with its band written once its force no longer tells it; never a boss; `{}`: the world's.
+TEST_CASE("outremonde: each creature by distance takes the site's health, blows and attacks for its band") {
+    LevelData l = LevelData::makeEmpty("test_creatures", "Test", "sylvanox");
+    l.objects.push_back(obj("pres", "enemy", {100, 100, 16, 16}, Json{{"enemy", "souchard"}}));
+    l.objects.push_back(obj("loin", "enemy", {200, 100, 16, 16}, Json{{"enemy", "souchard"}, {"force", 1.75}}));
+    l.objects.push_back(obj("autre", "enemy", {300, 100, 16, 16}, Json{{"enemy", "akene"}, {"force", 1.75}}));
+    l.objects.push_back(obj("boss", "enemy", {400, 100, 60, 64}, Json{{"enemy", "souchard"}, {"boss", true}, {"force", 1.75}}));
+    outremonde::setForces(Json::object());
+    outremonde::setCreatures(Json{{"creatures", {{"souchard", {{"3", {{"pv", 50}, {"coups", 400}, {"attaques", {"souche_tremblante"}}}},
+                                                                 {"0", {{"coups", 20}}}}}}}});
+    LevelData set = l;
+    outremonde::appliquerForces(set);
+    const LevelObject& loin = *set.findObject("loin");
+    CHECK(loin.prop<int>("bande", -1) == 3);
+    CHECK_NEAR(loin.prop<float>("forcePv", 0.0f), 1.5f, 1e-5f);
+    CHECK(!loin.props.contains("forceCoups"));  // 400 %: more than 300, the band's
+    CHECK(loin.props["attaques"] == Json::array({"souche_tremblante"}));
+    CHECK(loin.prop<float>("force", 0.0f) == 1.75f);
+    const LevelObject& pres = *set.findObject("pres");
+    CHECK(pres.prop<int>("bande", -1) == 0);
+    CHECK_NEAR(pres.prop<float>("forceCoups", 0.0f), 1.2f, 1e-5f);
+    CHECK(set.findObject("autre")->props == l.findObject("autre")->props);
+    CHECK(set.findObject("boss")->props == l.findObject("boss")->props);
+    outremonde::setCreatures(Json::object());
+    LevelData same = l;
+    outremonde::appliquerForces(same);
+    for (const LevelObject& o : l.objects) CHECK(same.findObject(o.id)->props == o.props);
 }
 
 // 2.220: the site's force by distance (Admin › Config › Force selon la distance) replaces the world's for a band of

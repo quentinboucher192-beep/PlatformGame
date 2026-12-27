@@ -265,6 +265,129 @@ function renderForces(box, data, ctx) {
 // 2.219: the steps of its handling one after the other, the one reached marked; its rooms (its own, then those of the
 // same kind changed with it) drawn on the map of the world online — the wiki's, the same pictures as the game — each
 // room a button that takes the map there. A map is made when its card comes into view.
+// 2.222: each ordinary creature of L'Outremonde by its distance from the Seuil (GET/PUT /site/config/creatures): for
+// each band of 20 rooms, its health and blows added (empty: the band's, « Force selon la distance », else the world's)
+// and the attacks it may use (as the world opens them: those of « outremondeDes » ≤ the band). Bosses are set apart.
+const REGIONS = () => ({ racines: t("Les Racines suspendues"), lacs: t("Les Lacs du dessous"), conduits: t("Les Conduits"), sables: t("Les Sables creux"), forge: t("La Forge noyée") });
+let creatureChosen = "";
+
+function renderCreatures(box, data, ctx) {
+    const regions = REGIONS();
+    const byId = new Map(data.creatures.map((c) => [c.id, c]));
+    if (!byId.has(creatureChosen)) creatureChosen = data.creatures[0]?.id ?? "";
+    const select = h(
+        "select",
+        { id: "creature-choice", "aria-label": t("Créature") },
+        Object.keys(regions)
+            .filter((r) => data.creatures.some((c) => c.region === r))
+            .map((r) => h("optgroup", { label: regions[r] }, data.creatures.filter((c) => c.region === r).map((c) => h("option", { value: c.id, selected: c.id === creatureChosen }, tn(c.name))))),
+    );
+    const editor = h("div", { class: "config-creature" });
+    const where = (b) => (b.to === null ? t("À {0} salles ou plus du Seuil", b.from) : t("À {0} à {1} salles du Seuil", b.from, b.to));
+    const show = () => {
+        const c = byId.get(creatureChosen);
+        if (!c) return fill(editor, h("p", { class: "dim" }, t("Aucune créature.")));
+        const rows = [];
+        const status = h("p", { class: "status-line", role: "status" });
+        const save = h("button", { type: "submit", class: "button primary" }, t("Enregistrer"));
+        const form = h(
+            "form",
+            { class: "config-form" },
+            h(
+                "section",
+                { class: "card config-planet" },
+                h("h2", {}, tn(c.name)),
+                c.attacks.length === 0 ? h("p", { class: "dim small" }, t("Cette créature n'attaque qu'au contact.")) : null,
+                h(
+                    "ul",
+                    { class: "config-levels" },
+                    data.bands.map((b) => {
+                        const set = c.set[String(b.band)] ?? null;
+                        const num = (value, label) =>
+                            h("input", { type: "number", min: "0", max: "300", step: "1", inputmode: "numeric", class: "relics-input", value: value ?? "", placeholder: String(b.default), "aria-label": label });
+                        const pv = num(set?.pv, t("{0} : PV en plus, en % (vide : celui du palier)", where(b)));
+                        const coups = num(set?.coups, t("{0} : coups en plus, en % (vide : celui du palier)", where(b)));
+                        const open = (a) => (set?.attaques ? set.attaques.includes(a.id) : a.des <= b.band);
+                        const boxes = c.attacks.map((a) => ({ a, input: h("input", { type: "checkbox", checked: open(a) }) }));
+                        const custom = h("input", { type: "checkbox", checked: !!set?.attaques });
+                        const sync = () => {
+                            for (const x of boxes) x.input.disabled = !custom.checked;
+                            if (!custom.checked) for (const x of boxes) x.input.checked = x.a.des <= b.band;
+                        };
+                        custom.addEventListener("change", sync);
+                        sync();
+                        rows.push({ band: String(b.band), pv, coups, custom, boxes, before: set });
+                        return h(
+                            "li",
+                            {},
+                            h("span", { class: "config-level-name" }, where(b)),
+                            h("label", {}, t("PV"), " +", pv, " %"),
+                            " ",
+                            h("label", {}, t("Coups"), " +", coups, " %"),
+                            c.attacks.length
+                                ? h(
+                                      "fieldset",
+                                      { class: "config-attacks" },
+                                      h("legend", { class: "small" }, h("label", {}, custom, " ", t("Choisir les attaques (sinon : celles du monde)"))),
+                                      boxes.map(({ a, input }) =>
+                                          h("label", { class: "small" }, input, " ", tn(a.name), a.des > 0 ? h("span", { class: "dim" }, " · " + t("débloquée dès {0} salles", a.des * 20)) : null),
+                                      ),
+                                  )
+                                : null,
+                            set?.updated_by ? h("span", { class: "dim small" }, t("changé par {0} le {1}", set.updated_by, when(set.updated_at))) : null,
+                        );
+                    }),
+                ),
+            ),
+            h("div", { class: "config-actions" }, save, status),
+        );
+        form.addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            const bands = {};
+            for (const r of rows) {
+                const val = (input) => (input.value.trim() === "" ? null : Number(input.value.trim()));
+                const pv = val(r.pv), coups = val(r.coups);
+                for (const [n, input] of [[pv, r.pv], [coups, r.coups]])
+                    if (n !== null && !(Number.isInteger(n) && n >= 0 && n <= 300)) {
+                        status.textContent = t("Un pourcentage entier entre 0 et 300, ou vide pour celui du monde.");
+                        input.focus();
+                        return;
+                    }
+                const attaques = r.custom.checked ? r.boxes.filter((x) => x.input.checked).map((x) => x.a.id) : null;
+                const was = r.before ?? { pv: null, coups: null, attaques: null };
+                const same = pv === was.pv && coups === was.coups && JSON.stringify(attaques) === JSON.stringify(was.attaques ?? null);
+                if (!same) bands[r.band] = pv === null && coups === null && attaques === null ? null : { pv, coups, attaques };
+            }
+            if (Object.keys(bands).length === 0) {
+                status.textContent = t("Rien n'a changé.");
+                return;
+            }
+            save.disabled = true;
+            status.textContent = t("Enregistrement…");
+            try {
+                renderCreatures(box, await api("PUT", "/config/creatures", { enemy: c.id, bands }), ctx);
+                box.querySelector(".config-actions .status-line").textContent = t("Enregistré : chaque jeu en ligne le prend à sa prochaine entrée dans l'Outremonde (ou après une chute) et le garde hors ligne.");
+            } catch (e) {
+                if (e instanceof ApiError && e.sessionLost) return ctx.sessionLost(e);
+                status.textContent = errorText(e);
+                save.disabled = false;
+            }
+        });
+        fill(editor, form);
+    };
+    select.addEventListener("change", () => {
+        creatureChosen = select.value;
+        show();
+    });
+    show();
+    fill(
+        box,
+        h("p", { class: "dim" }, t("Pour chaque créature et chaque palier de distance au Seuil : ses PV et ses coups en plus (vide : le pourcentage du palier, « Force selon la distance »), et les attaques qu'elle peut lancer. Sans choix, le monde ouvre ses attaques plus fortes à mesure qu'on s'éloigne. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.")),
+        h("label", { class: "config-creature-choice" }, t("Créature"), " ", select),
+        editor,
+    );
+}
+
 const STATUS = () => ({ lu: t("Lu"), en_cours: t("En cours"), corrige: t("Corrigé"), ecarte: t("Pas retenu") });
 
 /** The wiki's own GETs (public, /api/v1/web/…): its catalogue of L'Outremonde, kept while the site is open. */
@@ -446,6 +569,7 @@ const TABS = () => [
     ["bosses", t("Boss et gardiens"), renderBosses],
     ["prices", t("Prix des boutiques"), async (box, ctx) => renderPrices(box, await api("GET", "/config/prices"), ctx)],
     ["forces", t("Force selon la distance"), async (box, ctx) => renderForces(box, await api("GET", "/config/forces"), ctx)],
+    ["creatures", t("Créatures selon la distance"), async (box, ctx) => renderCreatures(box, await api("GET", "/config/creatures"), ctx)],
     ["comments", t("Commentaires des salles"), async (box) => renderComments(box, await api("GET", "/config/comments"))],
 ];
 let tab = "relics";

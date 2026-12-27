@@ -35,6 +35,22 @@
       "attackAnim": "attack",
       "lungeSpeed": 170,
       "knockback": 160
+    },
+    {
+      "id": "grand_bond_greffe",
+      "name": "Grand bond greffé",
+      "type": "lunge",
+      "damage": 1,
+      "range": 96,
+      "telegraph": 0.55,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 230,
+      "knockback": 160,
+      "outremondeDes": 2
     }
   ],
   "rewards": {

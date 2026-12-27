@@ -1,0 +1,112 @@
+{
+  "format": "cosmic.enemy",
+  "id": "epinette",
+  "name": "Épinette",
+  "description": "Un bulbe hérissé d'épines pâles : il sautille, puis plante ses épines dans le sol et les fait jaillir sous tes pieds.",
+  "family": "caster",
+  "animation": "animations/epinette.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 180,
+  "attackRange": 130,
+  "loseRange": 256,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 96,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "epines_du_sol",
+      "name": "Épines du sol",
+      "type": "eruption",
+      "damage": 1,
+      "range": 130,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 150,
+      "gravity": 205,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.2,
+      "projectileRadius": 5,
+      "knockback": 170,
+      "projectile": "pousse",
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "crumble_debris",
+      "hitEffect": "slam_dust"
+    },
+    {
+      "id": "haie_d_epines",
+      "name": "Haie d'épines",
+      "type": "eruption",
+      "damage": 1,
+      "range": 130,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 150,
+      "gravity": 205,
+      "count": 4,
+      "spread": 26,
+      "lead": 0.2,
+      "projectileRadius": 5,
+      "knockback": 170,
+      "projectile": "pousse",
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "crumble_debris",
+      "hitEffect": "slam_dust",
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/burrow.wav"
+  },
+  "outremonde": "racines"
+}

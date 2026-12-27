@@ -37,6 +37,23 @@
       "summonId": "phyllie",
       "summonCount": 2,
       "maxSummoned": 3
+    },
+    {
+      "id": "grand_envol",
+      "name": "Grand envol",
+      "type": "summon",
+      "damage": 0,
+      "range": 320,
+      "telegraph": 1.2,
+      "active": 0.4,
+      "recover": 0.7,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "summon",
+      "summonId": "phyllie",
+      "summonCount": 3,
+      "maxSummoned": 4,
+      "outremondeDes": 3
     }
   ],
   "damageMultipliers": {

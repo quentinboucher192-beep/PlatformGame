@@ -1,4 +1,9 @@
 {
+  "2.222.0": [
+    "Site, Admin › Config › Créatures selon la distance : pour chaque créature ordinaire de l'Outremonde et chacun des cinq paliers de distance au Seuil, ses PV et ses coups en plus, réglés à part (0 à 300 %), et les attaques qu'elle peut lancer. Le jeu prend le réglage à la visite suivante et le garde hors ligne.",
+    "Outremonde : plus on s'éloigne du Seuil, plus les créatures attaquent fort : chaque créature des Racines qui attaque gagne une attaque nouvelle à 40 ou 60 salles (la Volée d'aigrettes de l'akène, la Souche tremblante du souchard…). Le site montre dès quelle distance chaque attaque se débloque.",
+    "Outremonde : trois ronces rejoignent le bestiaire des Racines à partir de 10 salles du Seuil (2 330 dans le monde) : le Ronceau et son fouet de ronce, puis ses ronces du sol ; l'Épinette et ses épines du sol, puis sa haie d'épines ; la Mûrelle, qui vole et lâche une grêle de mûres, puis une averse."
+  ],
   "2.221.0": [
     "Outremonde : 169 salles ordinaires cachent une niche à fragments. Un bloc invisible qu'on trouve en sautant dessous fait pousser une liane jusqu'à elle (142 salles) ; ou un interrupteur de couleur fait paraître une marche et ferme la bouche de la niche (11) ; ou un levier à minuterie fait paraître des marches vertes pendant 6 secondes (16).",
     "Éditeur : un bloc à frapper peut être invisible (on le traverse tant qu'une tête ne l'a pas frappé par-dessous) ; les blocs et interrupteurs de couleur ont un groupe (un interrupteur n'inverse que les siens) ; un bloc vert est un passage, là tant qu'un levier, une plaque ou un événement l'ouvre."

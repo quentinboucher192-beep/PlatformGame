@@ -36,6 +36,7 @@ import * as raidRecap from "./raidRecap";
 import * as campaignRevisions from "./campaignRevisions";
 import * as campaignUnlocks from "./campaignUnlocks";
 import * as outremondeComments from "./outremondeComments";
+import * as outremondeCreatures from "./outremondeCreatures";
 import * as outremondeForces from "./outremondeForces";
 import * as outremondePrices from "./outremondePrices";
 import * as wiki from "./wiki";
@@ -217,6 +218,7 @@ route("GET", `${V}/campaign/revisions`, (ctx) => campaignRevisions.manifest(ctx)
 route("GET", `${V}/campaign/unlocks`, (ctx) => campaignUnlocks.publicList(ctx));
 route("GET", `${V}/outremonde/prices`, (ctx) => outremondePrices.publicList(ctx));
 route("GET", `${V}/outremonde/forces`, (ctx) => outremondeForces.publicList(ctx));
+route("GET", `${V}/outremonde/creatures`, (ctx) => outremondeCreatures.publicList(ctx));
 route("POST", `${V}/outremonde/comments`, (ctx) => outremondeComments.post(ctx)); // 2.217: an administrator's session
 route("GET", `${V}/campaign/levels/{levelId}/revisions/{version}/file`, (ctx) => campaignRevisions.file(ctx), { cacheable: true });
 // The creations of an administrator that every game may have to draw (public: suits' names and colours).
@@ -656,6 +658,8 @@ route("GET", `${V}/site/config/prices`, (ctx) => site.listPrices(ctx));
 route("PUT", `${V}/site/config/prices`, (ctx) => site.putPrices(ctx));
 route("GET", `${V}/site/config/forces`, (ctx) => site.listForces(ctx));
 route("PUT", `${V}/site/config/forces`, (ctx) => site.putForces(ctx));
+route("GET", `${V}/site/config/creatures`, (ctx) => site.listCreatures(ctx));
+route("PUT", `${V}/site/config/creatures`, (ctx) => site.putCreatures(ctx));
 route("GET", `${V}/site/config/comments`, (ctx) => site.listRoomComments(ctx));
 route("GET", `${V}/site/config/comments/apercu`, (ctx) => site.roomCommentsPreview(ctx));  // 2.219: the rooms being changed, as the next version has them
 route("GET", `${V}/site/events`, (ctx) => site.listEvents(ctx));

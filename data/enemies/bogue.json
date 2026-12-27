@@ -41,6 +41,23 @@
       "minRange": 26,
       "lungeSpeed": 180,
       "knockback": 200
+    },
+    {
+      "id": "roulade_furieuse",
+      "name": "Roulade furieuse",
+      "type": "charge",
+      "damage": 1,
+      "range": 130,
+      "telegraph": 0.6,
+      "active": 1.1,
+      "recover": 0.9,
+      "cooldown": 3.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 26,
+      "lungeSpeed": 240,
+      "knockback": 200,
+      "outremondeDes": 3
     }
   ],
   "powers": {

@@ -673,6 +673,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `wave` | nombre | `0` | 0 à 200 | > 0 : le tir ondule de part et d'autre de sa trajectoire (px, § 3.2) |
 | `waveFrequency` | nombre | `0` | 0 à 10 | ... à cette fréquence (Hz, 0 = 2) |
 | `weight` | nombre | `1` | 0,01 à 100 | poids dans le tirage entre ses attaques |
+| `outremondeDes` | entier | `0` | 0 à 4 | 2.222 (simulation 41), l'Outremonde : le palier de distance au Seuil (20 salles chacun) dès lequel la créature s'en sert ; écrit seulement s'il n'est pas 0 |
 
 ### 3.1 Champs par type d'attaque
 

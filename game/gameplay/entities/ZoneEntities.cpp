@@ -421,7 +421,18 @@ void EnemySpawnEntity::respawn(GameWorld& w, bool dormant) {
     Enemy* e = w.spawnEnemy(obj_.propStr("enemy", "glowmite"), obj_.rect.bottomCenter(), obj_.prop<bool>("faceLeft", false),
                             id(), obj_.prop<float>("patrol", 96.0f));
     enemyUid_ = e ? e->uid() : 0;
-    if (e) e->strengthen(obj_.prop<float>("force", 1.0f));  // 2.210 (simulation 36): further from the Seuil, stronger
+    if (e) {
+        // 2.210 (simulation 36): further from the Seuil, stronger; 2.222 (41): health and blows apart, the attacks of its
+        // band of distance or those the site chose (outremonde::appliquerForces).
+        const float f = obj_.prop<float>("force", 1.0f);
+        e->strengthen(obj_.prop<float>("forcePv", f), obj_.prop<float>("forceCoups", f));
+        std::vector<std::string> chosen;
+        if (const auto it = obj_.props.find("attaques"); it != obj_.props.end() && it->is_array())
+            for (const Json& a : *it)
+                if (a.is_string()) chosen.push_back(a.get<std::string>());
+        const int band = obj_.props.contains("bande") ? obj_.prop<int>("bande", 0) : static_cast<int>(std::lround((f - 1.0f) * 4.0f));
+        e->keepAttacks(band, obj_.props.contains("attaques") ? &chosen : nullptr);
+    }
     if (e && armored()) e->setRaidGuard(openBy_.empty(), 1.0f);  // 2.218: back after a death, as the levers leave it
     if (e && dormant) e->setDormant();
 }

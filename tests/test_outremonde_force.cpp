@@ -1,9 +1,14 @@
 // 2.210 (simulation 36), L'Outremonde: an enemy's `force` (written by tools/levelgen, further from the Seuil): its health,
 // its blows and its worth × the force, its attacks (f + 1) / 2 times as often (Enemy::strengthen). Below 1, nothing changes.
 #include <algorithm>
+#include <map>
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "engine/audio/AudioSystem.h"
+#include "engine/core/FileUtil.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/Enemy.h"
@@ -21,7 +26,10 @@ struct Three {
     AudioSystem audio;
     std::unique_ptr<GameWorld> w;
 
-    Three() {
+    Three() : Three({{"plain", {{"enemy", "souchard"}, {"patrol", 0}}},
+                     {"strong", {{"enemy", "souchard"}, {"patrol", 0}, {"force", 2.0}}},
+                     {"weak", {{"enemy", "souchard"}, {"patrol", 0}, {"force", 0.5}}}}) {}
+    explicit Three(const std::vector<std::pair<std::string, Json>>& objects) {
         content.reload();
         res.init(nullptr, &audio);
         LevelData l = LevelData::makeEmpty("test_force", "Test", "sylvanox");
@@ -36,9 +44,8 @@ struct Three {
             o.props = std::move(props);
             l.objects.push_back(o);
         };
-        add("plain", 900, {{"enemy", "souchard"}, {"patrol", 0}});
-        add("strong", 1300, {{"enemy", "souchard"}, {"patrol", 0}, {"force", 2.0}});
-        add("weak", 1700, {{"enemy", "souchard"}, {"patrol", 0}, {"force", 0.5}});
+        float x = 900;
+        for (const auto& [id, props] : objects) add(id, std::exchange(x, x + 400), props);
         WorldServices s{res, audio, content, nullptr, 1.0f, 1.0f};
         w = std::make_unique<GameWorld>(s, WorldMode::Play);
         w->load(l);
@@ -60,9 +67,75 @@ TEST_CASE("outremonde force (2.210): its health, its blows and its worth times t
     CHECK(a && b && c);
     CHECK(a->maxHp() > 0.0f && b->maxHp() == 2.0f * a->maxHp() && b->hp() == b->maxHp());
     CHECK(b->def().contactDamage == std::min(50.0f, 2.0f * a->def().contactDamage));
-    CHECK(!a->def().attacks.empty() && a->def().attacks.size() == b->def().attacks.size());
+    // 2.222: at force 2 (band 4) the souchard also has its attack of 60 rooms and more (« Souche tremblante »).
+    CHECK(a->def().attacks.size() == 1 && b->def().attacks.size() == 2 && b->def().attacks[1].id == "souche_tremblante");
     for (size_t i = 0; i < a->def().attacks.size(); ++i) CHECK(b->def().attacks[i].damage == std::min(50.0f, 2.0f * a->def().attacks[i].damage));
     CHECK(a->pressure() == 1.0f && b->pressure() == 1.5f);
     CHECK(b->def().scoreValue == 2 * a->def().scoreValue);
     CHECK(c->maxHp() == a->maxHp() && c->pressure() == 1.0f && c->def().contactDamage == a->def().contactDamage);
+}
+
+// 2.222 (simulation 41): health and blows apart, and the attacks of its band of distance (or those the site chose).
+TEST_CASE("outremonde force (2.222): health and blows set apart; the attacks open by band, or those chosen") {
+    const Json souchard{{"enemy", "souchard"}, {"patrol", 0}};
+    auto with = [&](Json more) {
+        Json j = souchard;
+        j.update(more);
+        return j;
+    };
+    Three t({{"plain", souchard},
+             {"pv", with({{"forcePv", 1.5}})},
+             {"coups", with({{"force", 1.5}, {"forcePv", 1.0}})},
+             {"b2", with({{"force", 1.5}, {"forceCoups", 1.0}})},
+             {"b3", with({{"force", 1.75}})},
+             {"chosen", with({{"attaques", {"souche_tremblante"}}})},
+             {"none", with({{"bande", 4}, {"attaques", Json::array()}})}});
+    Enemy* plain = t.enemy("plain");
+    Enemy* pv = t.enemy("pv");
+    Enemy* coups = t.enemy("coups");
+    Enemy* b2 = t.enemy("b2");
+    Enemy* b3 = t.enemy("b3");
+    Enemy* chosen = t.enemy("chosen");
+    Enemy* none = t.enemy("none");
+    CHECK(plain && pv && coups && b2 && b3 && chosen && none);
+    if (!(plain && pv && coups && b2 && b3 && chosen && none)) return;
+    const float dmg = plain->def().attacks[0].damage;
+    CHECK(pv->maxHp() == 1.5f * plain->maxHp() && pv->def().attacks[0].damage == dmg && pv->pressure() == 1.0f);
+    CHECK(coups->maxHp() == plain->maxHp() && coups->def().attacks[0].damage == std::min(50.0f, 1.5f * dmg) && coups->pressure() == 1.25f);
+    CHECK(b2->maxHp() == 1.5f * plain->maxHp() && b2->def().attacks[0].damage == dmg);
+    // The souchard's « Souche tremblante » opens at band 3 (60 rooms): not at force 1.5 (band 2), at 1.75 (band 3).
+    CHECK(plain->def().attacks.size() == 1 && b2->def().attacks.size() == 1 && b3->def().attacks.size() == 2);
+    CHECK(chosen->def().attacks.size() == 1 && chosen->def().attacks[0].id == "souche_tremblante");
+    CHECK(none->def().attacks.empty());
+}
+
+// 2.223: the thorns of the Racines. Each one fights in the world, and its attack from further away opens at its band:
+// the Épinette's hedge at band 2, the Ronceau's ground brambles and the Mûrelle's downpour at band 3.
+TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack from further away at their band") {
+    std::vector<std::pair<std::string, Json>> objects;
+    for (const char* id : {"ronceau", "epinette", "murelle"})
+        for (int bande : {2, 3}) objects.push_back({std::string(id) + std::to_string(bande), {{"enemy", id}, {"patrol", 0}, {"bande", bande}}});
+    Three t(objects);
+    const std::map<std::string, std::pair<std::string, int>> second = {
+        {"ronceau", {"ronces_du_sol", 3}}, {"epinette", {"haie_d_epines", 2}}, {"murelle", {"averse_de_mures", 3}}};
+    for (const auto& [id, plus] : second) {
+        for (int bande : {2, 3}) {
+            Enemy* e = t.enemy(id + std::to_string(bande));
+            CHECK(e != nullptr);
+            if (!e) continue;
+            CHECK(e->def().outremonde == "racines");
+            CHECK(e->def().attacks.size() == (bande >= plus.second ? 2u : 1u));
+            if (e->def().attacks.size() == 2) CHECK(e->def().attacks[1].id == plus.first);
+        }
+    }
+    // The world has them, deep enough: the generator turns one creature in three into a thorn from depth 10.
+    std::map<std::string, int> seen;
+    for (const char* file : {"outremonde.json", "profondeurs.json"}) {
+        const auto world = FileUtil::loadJson(fs::path(COSMIC_SOURCE_DIR) / "data" / "outremonde" / file);
+        CHECK(world.has_value());
+        if (!world) continue;
+        for (const Json& o : (*world)["objects"])
+            if (o.value("type", "") == "enemy") ++seen[o["props"].value("enemy", "")];
+    }
+    for (const auto& [id, plus] : second) CHECK(seen[id] >= 100);
 }

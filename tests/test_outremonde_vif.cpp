@@ -270,8 +270,10 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"greffon", 140},   {"volubile", 180},  {"tuteur", 220},    {"baliveau", 260},      {"couvain", 300},      {"aubier", 340},
         {"cupule", 400},    {"ecorce", 2500},
         // the three other champions of the Racines (2.211), each worth L'Écorcé
-        {"eperviere", 2500}, {"deracine", 2500}, {"haute_voile", 2500}};
-    CHECK(valeurs.size() == 29);
+        {"eperviere", 2500}, {"deracine", 2500}, {"haute_voile", 2500},
+        // the thorns of the Racines (2.223)
+        {"ronceau", 210},   {"epinette", 180},  {"murelle", 170}};
+    CHECK(valeurs.size() == 32);
     for (const auto& [id, value] : valeurs) {
         const EnemyDefinition* d = content().enemy(id);
         if (!d || d->scoreValue != value) std::printf("  %s : %d attendu\n", id.c_str(), value);
@@ -352,7 +354,7 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
                                        {388, {345, 111755, 187}}, {437, {383, 123895, 208}},
                                        {483, {421, 135835, 228}},
                                        {535, {4231, 189050, 316}},  // 2.206.0 : 535 salles
-                                       {582, {4934, 251651, 421}}};  // 2.221.0 : les secrets des Racines (2.219.0 : 4915, 251632, 421 ; 2.212.0 : 4915, 251649, 421 ; 2.210.0 : 4843, 251577, 420 ; 2.209.0 : 4843, 206948, 346 ; 2.208.0 : 4839, 204752, 342)
+                                       {582, {4934, 255844, 428}}};  // 2.222.0 : les ronces des Racines (2.221.0 : 4934, 251651, 421 ; 2.219.0 : 4915, 251632, 421 ; 2.212.0 : 4915, 251649, 421 ; 2.210.0 : 4843, 251577, 420 ; 2.209.0 : 4843, 206948, 346 ; 2.208.0 : 4839, 204752, 342)
     int creatures = 0;
     for (const LevelObject& o : world().objects)
         if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;

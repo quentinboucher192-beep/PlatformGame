@@ -2060,6 +2060,12 @@
    ]
   },
   {
+   "fr": "a changé une créature de l'Outremonde selon la distance : PV, coups ou attaques (Config)",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a choisi le défi {0} : {1}",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -9957,6 +9963,7 @@
    "fr": "aucun changement",
    "where": [
     "server/src/campaignUnlocks.ts",
+    "server/src/outremondeCreatures.ts",
     "server/src/outremondeForces.ts",
     "server/src/outremondePrices.ts"
    ]
@@ -11465,6 +11472,12 @@
    ]
   },
   {
+   "fr": "Aucune créature.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Aucune de ses phases ne l'utilise : le boss ne la lance jamais en combat.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -12933,6 +12946,18 @@
    "fr": "AVEC VOTRE PROGRESSION",
    "where": [
     "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Averse de mûres",
+   "where": [
+    "data/enemies/murelle.json"
+   ]
+  },
+  {
+   "fr": "Averse de samares",
+   "where": [
+    "data/enemies/samarelle.json"
    ]
   },
   {
@@ -20386,6 +20411,12 @@
    ]
   },
   {
+   "fr": "Cette créature n'attaque qu'au contact.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Cette demande n'est pas en cours de publication.",
    "where": [
     "server/src/siteEditor.ts"
@@ -21260,6 +21291,12 @@
    ]
   },
   {
+   "fr": "Chapelet de sève",
+   "where": [
+    "data/enemies/lumignon.json"
+   ]
+  },
+  {
    "fr": "Chaque action est inscrite au Journal et le joueur reçoit une notification « Sécurité ».",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -21730,6 +21767,12 @@
    "fr": "Charge !",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Charge de bardeau",
+   "where": [
+    "data/enemies/aubier.json"
    ]
   },
   {
@@ -22558,6 +22601,12 @@
    "fr": "Choisir le niveau",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Choisir les attaques (sinon : celles du monde)",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -29252,6 +29301,7 @@
   {
    "fr": "Coups",
    "where": [
+    "server/site/config.js",
     "ui/screens/StatisticsScene.cpp"
    ]
   },
@@ -30576,6 +30626,7 @@
   {
    "fr": "Créature",
    "where": [
+    "server/site/config.js",
     "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
@@ -30591,6 +30642,12 @@
    "fr": "Créature (clique pour sa fiche)",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "créature inconnue",
+   "where": [
+    "server/src/outremondeCreatures.ts"
    ]
   },
   {
@@ -30646,6 +30703,12 @@
    "fr": "Créatures placées",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Créatures selon la distance",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -36363,6 +36426,12 @@
    "fr": "Débloquer les 26 morceaux du juke-box.",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "débloquée dès {0} salles",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -47190,6 +47259,12 @@
    ]
   },
   {
+   "fr": "Fouet de ronce",
+   "where": [
+    "data/enemies/ronceau.json"
+   ]
+  },
+  {
    "fr": "Fouet des abysses",
    "where": [
     "data/enemies/kraken.json"
@@ -50164,6 +50239,18 @@
    ]
   },
   {
+   "fr": "Grand bond greffé",
+   "where": [
+    "data/enemies/greffon.json"
+   ]
+  },
+  {
+   "fr": "Grand envol",
+   "where": [
+    "data/enemies/couvain.json"
+   ]
+  },
+  {
    "fr": "Grand fond",
    "where": [
     "data/enemies/dragon_abysse.json",
@@ -50303,6 +50390,12 @@
    "fr": "Graphismes, audio, clavier, manette, jeu",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Grappe de drupes",
+   "where": [
+    "data/enemies/baliveau.json"
    ]
   },
   {
@@ -51304,6 +51397,12 @@
    ]
   },
   {
+   "fr": "Grêle de mûres",
+   "where": [
+    "data/enemies/murelle.json"
+   ]
+  },
+  {
    "fr": "Grêle traquante",
    "where": [
     "data/enemies/echo_frost_hydra.json",
@@ -51607,6 +51706,12 @@
    "fr": "Habitué des festivités",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Haie d'épines",
+   "where": [
+    "data/enemies/epinette.json"
    ]
   },
   {
@@ -60596,7 +60701,8 @@
   {
    "fr": "La Forge noyée",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -69876,7 +69982,8 @@
   {
    "fr": "Les Conduits",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -70745,7 +70852,8 @@
   {
    "fr": "Les Lacs du dessous",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -71315,7 +71423,8 @@
     "data/outremonde/monde.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -71632,7 +71741,8 @@
   {
    "fr": "Les Sables creux",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -78953,6 +79063,12 @@
    ]
   },
   {
+   "fr": "Mûrelle",
+   "where": [
+    "data/enemies/murelle.json"
+   ]
+  },
+  {
    "fr": "N",
    "where": [
     "ui/screens/NotificationsScene.cpp"
@@ -84699,6 +84815,12 @@
    ]
   },
   {
+   "fr": "Outremonde : plus on s'éloigne du Seuil, plus les créatures attaquent fort : chaque créature des Racines qui attaque gagne une attaque nouvelle à 40 ou 60 salles (la Volée d'aigrettes de l'akène, la Souche tremblante du souchard…). Le site montre dès quelle distance chaque attaque se débloque.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Outremonde : plus tu t'éloignes du Seuil, plus les salles se corsent ; quatre grands arbres creux servent de repères en chemin.",
    "where": [
     "data/news/changelog.json"
@@ -84754,6 +84876,12 @@
   },
   {
    "fr": "Outremonde : trois rangs de salles de plus — 582 salles au lieu de 535, douze coffres (dont deux de cristal) et huit clés de plus, et 37 embuscades de plus (307 en tout).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : trois ronces rejoignent le bestiaire des Racines à partir de 10 salles du Seuil (2 330 dans le monde) : le Ronceau et son fouet de ronce, puis ses ronces du sol ; l'Épinette et ses épines du sol, puis sa haie d'épines ; la Mûrelle, qui vole et lâche une grêle de mûres, puis une averse.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -85787,6 +85915,7 @@
   {
    "fr": "palier inconnu",
    "where": [
+    "server/src/outremondeCreatures.ts",
     "server/src/outremondeForces.ts"
    ]
   },
@@ -90172,6 +90301,12 @@
    ]
   },
   {
+   "fr": "Pincée enracinée",
+   "where": [
+    "data/enemies/radicelle.json"
+   ]
+  },
+  {
    "fr": "Pipette",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -90235,6 +90370,12 @@
    "fr": "Piqué solaire",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Piqué tournoyant",
+   "where": [
+    "data/enemies/phyllie.json"
    ]
   },
   {
@@ -93537,6 +93678,12 @@
    ]
   },
   {
+   "fr": "Pour chaque créature et chaque palier de distance au Seuil : ses PV et ses coups en plus (vide : le pourcentage du palier, « Force selon la distance »), et les attaques qu'elle peut lancer. Sans choix, le monde ouvre ses attaques plus fortes à mesure qu'on s'éloigne. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Pour confirmer, tapez exactement : {0}",
    "where": [
     "server/src/accountMigration.ts",
@@ -96265,6 +96412,12 @@
    "fr": "Purificateur",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "PV",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -104146,6 +104299,12 @@
    ]
   },
   {
+   "fr": "Ronceau",
+   "where": [
+    "data/enemies/ronceau.json"
+   ]
+  },
+  {
    "fr": "Ronceroi",
    "where": [
     "data/enemies/dragon_ronce.json"
@@ -104183,6 +104342,12 @@
    "where": [
     "data/raids/essais/innomme/zone_1.json",
     "data/raids/horloger/montee/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Ronces du sol",
+   "where": [
+    "data/enemies/ronceau.json"
    ]
   },
   {
@@ -104415,6 +104580,12 @@
    "where": [
     "data/enemies/bogue.json",
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Roulade furieuse",
+   "where": [
+    "data/enemies/bogue.json"
    ]
   },
   {
@@ -105775,6 +105946,12 @@
    "fr": "RÉGLAGE FIN · {0}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "réglage invalide",
+   "where": [
+    "server/src/outremondeCreatures.ts"
    ]
   },
   {
@@ -111671,6 +111848,12 @@
    ]
   },
   {
+   "fr": "Site, Admin › Config › Créatures selon la distance : pour chaque créature ordinaire de l'Outremonde et chacun des cinq paliers de distance au Seuil, ses PV et ses coups en plus, réglés à part (0 à 300 %), et les attaques qu'elle peut lancer. Le jeu prend le réglage à la visite suivante et le garde hors ligne.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "site|Déconnexion",
    "where": [
     "server/site/communaute.js",
@@ -112776,6 +112959,12 @@
   },
   {
    "fr": "Souchard",
+   "where": [
+    "data/enemies/souchard.json"
+   ]
+  },
+  {
+   "fr": "Souche tremblante",
    "where": [
     "data/enemies/souchard.json"
    ]
@@ -116509,6 +116698,12 @@
    "fr": "Tailles acceptées pour ce fichier : {0} ; 16 Mo au plus.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Taillis",
+   "where": [
+    "data/enemies/marcotte.json"
    ]
   },
   {
@@ -123784,6 +123979,12 @@
    ]
   },
   {
+   "fr": "Un bulbe hérissé d'épines pâles : il sautille, puis plante ses épines dans le sol et les fait jaillir sous tes pieds.",
+   "where": [
+    "data/enemies/epinette.json"
+   ]
+  },
+  {
    "fr": "Un bulbe sur trois radicelles, coiffé de deux feuilles : il trottine vers toi et pince.",
    "where": [
     "data/enemies/radicelle.json"
@@ -124929,6 +125130,7 @@
   {
    "fr": "un pourcentage entre 0 et 300",
    "where": [
+    "server/src/outremondeCreatures.ts",
     "server/src/outremondeForces.ts"
    ]
   },
@@ -125087,6 +125289,12 @@
    "fr": "Un rideau de plasma : activez le Bouclier pour le traverser.",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Un roncier bas qui rampe sur ses nœuds : il retient une longue canne épineuse et te fouette avec.",
+   "where": [
+    "data/enemies/ronceau.json"
    ]
   },
   {
@@ -125503,6 +125711,12 @@
    "fr": "Une articulation de basalte où le titan fond le métal des mondes avalés. Deux soufflets attisent la forge : détruisez-les ensemble, à 3 s près, le groupe partagé en deux. La coulée de magma revient sans cesse.",
    "where": [
     "data/raids/asterion/bras_droit/zone_4.json"
+   ]
+  },
+  {
+   "fr": "une attaque que cette créature n'a pas",
+   "where": [
+    "server/src/outremondeCreatures.ts"
    ]
   },
   {
@@ -126014,6 +126228,12 @@
    "fr": "Une fissure entre deux côtes : le Reliquaire du cœur !",
    "where": [
     "data/raids/asterion/torse/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Une fleur de ronce qui flotte sous la voûte : elle secoue ses mûres et les fait pleuvoir sur toi.",
+   "where": [
+    "data/enemies/murelle.json"
    ]
   },
   {
@@ -130819,6 +131039,18 @@
    ]
   },
   {
+   "fr": "Volutes en éventail",
+   "where": [
+    "data/enemies/volubile.json"
+   ]
+  },
+  {
+   "fr": "Volée d'aigrettes",
+   "where": [
+    "data/enemies/akene.json"
+   ]
+  },
+  {
    "fr": "Volée d'ossements",
    "where": [
     "data/enemies/liche.json"
@@ -134463,6 +134695,12 @@
    ]
   },
   {
+   "fr": "{0} : coups en plus, en % (vide : celui du palier)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "{0} : court ({1} à {2} images)",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -134866,6 +135104,12 @@
    "fr": "{0} : propriété inconnue « {1} »",
    "where": [
     "server/src/siteEditor.ts"
+   ]
+  },
+  {
+   "fr": "{0} : PV en plus, en % (vide : celui du palier)",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -145318,6 +145562,18 @@
     "data/enemies/echo_archon_catacombs.json",
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Épines du sol",
+   "where": [
+    "data/enemies/epinette.json"
+   ]
+  },
+  {
+   "fr": "Épinette",
+   "where": [
+    "data/enemies/epinette.json"
    ]
   },
   {

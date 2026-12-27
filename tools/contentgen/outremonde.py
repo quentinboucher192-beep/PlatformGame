@@ -175,6 +175,41 @@ def racines():
     ]
 
 
+# ====================================================================== les ronces des racines (2.223.0)
+DRUPE = dict(projectile="drupe", projectileRadius=4, hitEffect="spores", **SPIT)
+
+
+def ronces():
+    """Trois ronces, plus loin du Seuil que les premières créatures (le générateur les pose à partir de l'âge 1)."""
+    return [
+        enemy("ronceau", "Ronceau",
+              "Un roncier bas qui rampe sur ses nœuds : il retient une longue canne épineuse et te fouette avec.",
+              "ground", [22, 16], 5,
+              [_atk("fouet_de_ronce", "Fouet de ronce", "melee", 1, 52, 0.6, 0.2, 0.6, 2.4, *CLASSIC, knockback=190)],
+              speed=22, chase=1.5, knockback=0.4, detect=150, attack_range=52, lose=240, score=210,
+              drops=[energy(0.4)], light=PINK, radius=30, sounds=sounds(death="thorn_wall")),
+        enemy("epinette", "Épinette",
+              "Un bulbe hérissé d'épines pâles : il sautille, puis plante ses épines dans le sol et les fait jaillir "
+              "sous tes pieds.",
+              "caster", [14, 14], 3,
+              [_atk("epines_du_sol", "Épines du sol", "eruption", 1, 130, 0.8, 0.3, 0.7, 3.0, *CLASSIC, minRange=24,
+                    projectileSpeed=150, gravity=205, count=1, spread=0, lead=0.2, projectileRadius=5, knockback=170,
+                    **POUSSE)],
+              reaction="keepDistance", speed=34, chase=1.2, knockback=0.2, detect=180, attack_range=130, lose=256,
+              preferred=96, score=180, drops=[energy(0.4)], light=PINK, radius=26,
+              sounds=sounds(alert="burrow")),
+        enemy("murelle", "Mûrelle",
+              "Une fleur de ronce qui flotte sous la voûte : elle secoue ses mûres et les fait pleuvoir sur toi.",
+              "flying", [14, 14], 3,
+              [_atk("grele_de_mures", "Grêle de mûres", "rain", 1, 130, 0.7, 0.3, 0.7, 3.4, *CLASSIC,
+                    projectileSpeed=60, count=2, spread=22, lead=0.24, rainHeight=52, knockback=140,
+                    warningEffect="eruption_warning_spore", **DRUPE)],
+              flying=True, movement="fly", reaction="keepDistance", speed=44, chase=1.2, knockback=0, detect=190,
+              attack_range=130, lose=256, preferred=84, score=170, drops=[energy(0.3), health(0.1)], light=PINK,
+              radius=26),
+    ]
+
+
 # ====================================================================== les racines, seconde vague (2.201.0)
 def racines_roles():
     """La seconde vague « à rôle » des Racines : ses fiches sont dans
@@ -1182,12 +1217,67 @@ def leviathan_pale():
     return d
 
 
+# 2.222 : plus loin du Seuil, chaque créature des Racines qui attaque gagne une attaque plus forte, la même bête qui
+# frappe plus large (mêmes poses, mêmes tirs) : « outremondeDes » est le palier de distance (20 salles chacun, 2 : à 40
+# salles, 3 : à 60) dès lequel elle s'en sert (Enemy::keepAttacks). Le site peut en choisir d'autres, palier par palier
+# (Admin › Config › Créatures selon la distance).
+def _plus_loin(base, **k):
+    a = dict(base)
+    a.update(k)
+    return a
+
+
+def racines_plus_loin(d):
+    first = d["attacks"][0] if d.get("attacks") else None
+    more = {
+        "akene": lambda a: _plus_loin(a, id="volee_aigrettes", name="Volée d'aigrettes", count=3, spread=24, homing=2.4,
+                                      cooldown=4.6, outremondeDes=2),
+        "aubier": lambda a: _plus_loin(a, id="charge_de_bardeau", name="Charge de bardeau", type="charge", range=84,
+                                       minRange=24, lungeSpeed=150, active=0.7, cooldown=3.6, outremondeDes=2),
+        "baliveau": lambda a: _plus_loin(a, id="grappe_de_drupes", name="Grappe de drupes", count=3, spread=18,
+                                         cooldown=4.2, outremondeDes=2),
+        "bogue": lambda a: _plus_loin(a, id="roulade_furieuse", name="Roulade furieuse", range=130, lungeSpeed=240,
+                                      active=1.1, cooldown=3.8, outremondeDes=3),
+        "couvain": lambda a: _plus_loin(a, id="grand_envol", name="Grand envol", summonCount=3, maxSummoned=4,
+                                        cooldown=7.0, telegraph=1.2, outremondeDes=3),
+        "greffon": lambda a: _plus_loin(a, id="grand_bond_greffe", name="Grand bond greffé", range=96,
+                                        lungeSpeed=230, cooldown=3.4, outremondeDes=2),
+        "lumignon": lambda a: _plus_loin(a, id="chapelet_de_seve", name="Chapelet de sève", count=5, spread=40,
+                                         cooldown=4.0, outremondeDes=2),
+        "marcotte": lambda a: _plus_loin(a, id="taillis", name="Taillis", count=5, spread=24, cooldown=4.2,
+                                         outremondeDes=3),
+        "phyllie": lambda a: _plus_loin(a, id="pique_tournoyant", name="Piqué tournoyant", range=160, lungeSpeed=300,
+                                        cooldown=3.0, outremondeDes=2),
+        "radicelle": lambda a: _plus_loin(a, id="pincee_enracinee", name="Pincée enracinée", range=24, slow=0.5,
+                                          slowDuration=1.2, cooldown=2.4, outremondeDes=2),
+        "samarelle": lambda a: _plus_loin(a, id="averse_de_samares", name="Averse de samares", count=5, spread=40,
+                                          cooldown=4.6, outremondeDes=3),
+        "souchard": lambda a: _plus_loin(a, id="souche_tremblante", name="Souche tremblante", range=120, telegraph=1.0,
+                                         cooldown=4.0, outremondeDes=3),
+        "volubile": lambda a: _plus_loin(a, id="volutes_en_eventail", name="Volutes en éventail", count=3, spread=30,
+                                         cooldown=3.8, outremondeDes=2),
+        # Les ronces (2.223) : le Ronceau change d'arme plus loin, ses ronces jaillissent du sol sur toute sa portée.
+        "ronceau": lambda a: dict(_atk("ronces_du_sol", "Ronces du sol", "eruption", 1, 120, 1.0, 0.3, 0.8, 4.2, *CLASSIC,
+                                       minRange=30, projectileSpeed=150, gravity=205, count=3, spread=30, lead=0.18,
+                                       projectileRadius=5, knockback=180, **POUSSE), outremondeDes=3),
+        "epinette": lambda a: _plus_loin(a, id="haie_d_epines", name="Haie d'épines", count=4, spread=26, cooldown=4.0,
+                                         outremondeDes=2),
+        "murelle": lambda a: _plus_loin(a, id="averse_de_mures", name="Averse de mûres", count=5, spread=40, cooldown=4.4,
+                                        outremondeDes=3),
+    }.get(d["id"])
+    if first and more:
+        d["attacks"].append(more(first))
+    return d
+
+
 def main():
-    for region, natives in (("racines", racines() + [aieule_racine()] + racines_roles()), ("conduits", conduits() + [ver_conduits()]),
+    for region, natives in (("racines", racines() + [aieule_racine()] + racines_roles() + ronces()), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
                             ("lacs", lacs() + [leviathan_pale()])):
         for d in natives:
             d["outremonde"] = region
+            if region == "racines":
+                racines_plus_loin(d)
             with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False, indent=2)
                 f.write("\n")

@@ -41,6 +41,23 @@
       "minRange": 30,
       "lungeSpeed": 250,
       "knockback": 170
+    },
+    {
+      "id": "pique_tournoyant",
+      "name": "Piqué tournoyant",
+      "type": "lunge",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 0.5,
+      "active": 0.5,
+      "recover": 0.9,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "lungeSpeed": 300,
+      "knockback": 170,
+      "outremondeDes": 2
     }
   ],
   "powers": {

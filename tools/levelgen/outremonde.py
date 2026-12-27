@@ -41,7 +41,7 @@ import random
 import sys
 import zlib
 
-from levelkit import Level, ROOT, T
+from levelkit import Level, ROOT, T, enemy_size
 import outremonde_om_base
 import outremonde_garnir
 import outremonde_om_boutiques
@@ -989,6 +989,39 @@ GROUND_EASY = ["bogue", "radicelle"]
 GROUND_HARD = ["akene", "akene", "souchard", "marcotte", "souchard", "bogue"]
 FLYING = ["samarelle", "phyllie"]
 RARES = [("lumignon", 20), ("baliveau", 30), ("couvain", 40)]  # (espèce des Racines, profondeur d'où on la croise)
+# 2.223 : les ronces, à partir de la profondeur 10, une créature sur trois de celles-ci. Pendant la construction la créature
+# tirée reste elle-même (un Ronce : sa boîte, ses tirages, ses contrôles) ; poser_ronces la change en ronce, à sa place,
+# une fois le monde posé : rien d'autre ne bouge dans le monde.
+RONCES = {"bogue": "epinette", "akene": "epinette", "souchard": "ronceau", "marcotte": "ronceau", "samarelle": "murelle",
+          "phyllie": "murelle"}
+_rangs = {}  # enemy_kind ne connaît que sa salle : le rang de la créature dans la salle sert de clé
+
+
+class Ronce(str):
+    """Le nom de la créature tirée ; `.ronce`, celui de la ronce qui prendra sa place."""
+
+
+def ronce(kind, dp, *cle):
+    """`kind`, ou un Ronce, selon une clé fixe de sa place (salle et position)."""
+    if dp < 10 or kind not in RONCES or zlib.crc32(repr(cle).encode()) % 3:
+        return kind
+    r = Ronce(kind)
+    r.ronce = RONCES[kind]
+    return r
+
+
+def poser_ronces(objets):
+    """Chaque Ronce devient sa ronce : même pied, même milieu, sa boîte à elle."""
+    n = 0
+    for o in objets:
+        k = o.get("props", {}).get("enemy")
+        if isinstance(k, Ronce):
+            x, y, w, h = o["rect"]
+            nw, nh = enemy_size(k.ronce)
+            o["rect"] = [x + w / 2 - nw / 2, y + h - nh, nw, nh]
+            o["props"]["enemy"] = k.ronce
+            n += 1
+    return n
 
 
 def enemy_kind(r, flying=False):
@@ -997,6 +1030,8 @@ def enemy_kind(r, flying=False):
     # 2.201: the Aubier in the deep rooms of release 2 and later; the draws of the rooms released before do not change
     hard = GROUND_HARD + ["aubier"] if age.get(r, 0) >= 2 else GROUND_HARD
     kind = random.choice(FLYING if flying else hard if deep else GROUND_EASY)
+    _rangs[r] = _rangs.get(r, 0) + 1
+    kind = ronce(kind, depth.get(r, 0), r, _rangs[r])
     random.setstate(state)
     random.randrange(4 if deep and not flying else 2)  # as the lists of the first release drew: other creatures move no shard
     return kind
@@ -1779,8 +1814,8 @@ def embuscade(R):
 
     vagues = []
     for au_sol, en_vol in embuscade_troupe(dp):
-        v = [creature(rng.choice(sortes), x + 1.5, R.F) for x in espaces(rng, sol, au_sol)]
-        v += [creature(rng.choice(FLYING), x, y) for x, y in rng.sample(air, min(en_vol, len(air)))]
+        v = [creature(ronce(rng.choice(sortes), dp, R.x0, R.y0, x), x + 1.5, R.F) for x in espaces(rng, sol, au_sol)]
+        v += [creature(ronce(rng.choice(FLYING), dp, R.x0, R.y0, x, y), x, y) for x, y in rng.sample(air, min(en_vol, len(air)))]
         if any(v):
             vagues.append(",".join(filter(None, v)))
     if not vagues:
@@ -1846,9 +1881,10 @@ def peupler(R, m):
         if kind == "couvain" and nid:
             kind = rng.choice(sortes)  # un seul nid par salle : il relâche ses Phyllies sans fin
         nid = nid or kind == "couvain"
+        kind = ronce(kind, dp, R.x0, R.y0, x)
         poses += pose(kind, x + 1.5, R.F, patrol_tiles=0 if kind in ("lumignon", "couvain") else 4, face_left=rng.random() < 0.5)
     for x, y in rng.sample(air, vol):
-        poses += pose(rng.choice(FLYING), x, y, patrol_tiles=3)
+        poses += pose(ronce(rng.choice(FLYING), dp, R.x0, R.y0, x, y), x, y, patrol_tiles=3)
     return poses
 
 
@@ -2148,6 +2184,7 @@ for (ident, nom), f in zip(FICHIERS, mondes):
         sys.exit("%s: %d objects in one file: at most %d (the game refuses a level past 50 000). Cut the world once more\n"
                  "(COUPES, FICHIERS; docs/OUTREMONDE_GRAND_MONDE.md). Nothing was written." % (nom, len(f["objects"]), OBJETS_MAX))
 os.makedirs(os.path.join(ROOT, "data", "outremonde"), exist_ok=True)
+print("ronces : %d créatures devenues ronces" % sum(poser_ronces(f["objects"]) for f in mondes))
 for (ident, nom), f in zip(FICHIERS, mondes):
     L.data = f
     L.save(os.path.join(ROOT, "data", "outremonde", nom))

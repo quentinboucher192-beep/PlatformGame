@@ -394,6 +394,9 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Samarelle | vol | un rideau de graines ailées qui tombe : ne pas rester dessous |
 | Phyllie | vol | un piqué en fléchette, puis un instant d'étourdissement |
 | Lumignon | plante fixe | des bulles de sève qui montent et traversent les branches |
+| Ronceau (2.223) | sol, profondeur 10 et plus | il fouette de sa canne épineuse ; plus loin du Seuil, ses ronces jaillissent du sol sur toute sa portée |
+| Épinette (2.223) | sol, profondeur 10 et plus | ses épines jaillissent sous les pieds ; plus loin, une haie de quatre |
+| Mûrelle (2.223) | vol, profondeur 10 et plus | une grêle de mûres tombe sur toi ; plus loin, une averse de cinq |
 | **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss. Depuis la 2.218 elle se bat dans toute la salle, sous une carapace : trois leviers à minuterie, un par tiers de la salle à trois hauteurs, la mettent à nu 30 s chacun |
 
 * Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
@@ -411,6 +414,11 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   attaque le cœur gonfle et blanchit (la crête se dresse aussi, sauf avant le saut de la gardienne, où elle se
   couche) ; à la mort le cœur s'éteint.
 * La gardienne ne s'appelle pas « la Mère-Racine » : c'est le surnom de Mycélia, gardienne d'une planète.
+* Les ronces (2.223) : à partir de la profondeur 10, une créature sur trois parmi la Bogue et l'Akène devient une
+  Épinette, le Souchard et la Marcotte un Ronceau, la Samarelle et la Phyllie une Mûrelle. Le générateur
+  (`tools/levelgen/outremonde.py`, `ronce` et `poser_ronces`) tire la créature comme avant, puis la change en ronce
+  une fois le monde posé, à la même place (même pied, même milieu) : aucun autre objet du monde ne bouge. Leur tir
+  vient des planches existantes (`pousse` pour les épines, `drupe` pour les mûres).
 
 ### L'onglet « Bestiaire » de la pause
 

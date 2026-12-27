@@ -47,6 +47,34 @@
       "projectileRadius": 4,
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "grappe_de_drupes",
+      "name": "Grappe de drupes",
+      "type": "arc",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.8,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 48,
+      "projectileSpeed": 120,
+      "gravity": 500,
+      "origin": [
+        17,
+        -22
+      ],
+      "knockback": 140,
+      "projectile": "drupe",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "count": 3,
+      "spread": 18,
+      "outremondeDes": 2
     }
   ],
   "damageMultipliers": {

@@ -79,6 +79,7 @@ struct AttackDef {
     float recover = 0.5f;
     float cooldown = 1.5f;
     float weight = 1.0f;  // random selection weight
+    int outremondeDes = 0;  // 2.222, L'Outremonde: the band of distance (0…4, 20 rooms each) it is open from (Enemy::keepAttacks)
     std::string telegraphAnim = "telegraph";
     std::string attackAnim = "attack";
     // Projectiles
