@@ -4695,10 +4695,12 @@ MEUTE_TOTEM = {"racines": ("volubile", "tuteur")}  # protégées, et celui qui l
 FUYARD = {"racines": "cupule"}  # une craintive qui ne se bat pas
 
 
-def meute_salle(K, R, large, haut, recompense, ferme=True):
+def meute_salle(K, R, large, haut, recompense, ferme=True, ouverte=False):
     """Une salle close posée au sol : `large` tuiles dedans, dont les quatre du fond sont l'alcôve et sa porte. Rend un
     sac : E.u(a, b) (de a à b tuiles depuis l'entrée), E.A (le sol), E.top, E.grille, E.porte, E.alc (l'alcôve).
-    `ferme` faux (2.201) : l'entrée n'a pas de grille, on peut ressortir ; seule l'alcôve attend la fin (E.grille : None)."""
+    `ferme` faux (2.201) : l'entrée n'a pas de grille, on peut ressortir ; seule l'alcôve attend la fin (E.grille : None).
+    `ouverte` (2.226, les champions) : ni toit, ni murs, ni grille ; seule l'alcôve est close, son toit une tuile au-dessus de
+    sa porte. Les tirages restent ceux de la salle close : la bête et sa récompense gardent leur place (la sauvegarde)."""
     import types
     L, F, w = K.L, R.F, large + 2
     xs = [x for x in range(R.X0 + 1, R.x1 - w) if R.free(x, F - haut - 4, x + w, F)]
@@ -4715,6 +4717,14 @@ def meute_salle(K, R, large, haut, recompense, ferme=True):
     ar = (xe + 1, xa) if s > 0 else (xa + 1, xe)
     E.__dict__.update(x0=x0, x1=x1, A=F, top=top, s=s, ar=ar, n=ar[1] - ar[0], alc=(xa + 1, xf) if s > 0 else (xf + 1, xa),
                       u=lambda a, b=None: (ar[0] + a if s > 0 else ar[1] - a) if b is None else ((ar[0] + a, ar[0] + b) if s > 0 else (ar[1] - b, ar[1] - a)))
+    if ouverte:  # la salle reste libre pour ses branches : seule l'alcôve est réservée
+        R.taken.remove((x0, F - haut - 4, x0 + w, F))
+        R.take(min(xa, xf) - 1, F - 7, max(xa, xf) + 2, F)
+        L.solid(min(xa, xf), F - 5, max(xa, xf) + 1, F - 4, K.ROCK)
+        L.solid(xf, F - 4, xf + 1, F, K.ROCK)
+        E.grille, E.porte = None, L.door(xa, F - 4, 4)
+        L.light(sum(E.alc) / 2, F - 6.5, "#ff8fb1", 50, 0.15)
+        return E
     L.solid(x0, top - 1, x1, top, K.ROCK)
     L.solid(xe, top, xe + 1, F - 4, K.ROCK)
     L.solid(xa, top, xa + 1, F - 4, K.ROCK)
@@ -4830,10 +4840,11 @@ def meute_totem(K, R):
 
 @type_de_salle(depuis=(2, 12, 12, 12), tension=3, combat=True)
 def champion(K, R, v):
-    """Seul dans son arène, une bête au nom et à la barre ; sa chute ouvre l'alcôve. 1. L'Écorcé : deux branches basses pour lui
-    passer dans le dos, la clé d'argent. 2. L'Épervière (2.211) : un mur plein à chaque bout pour l'y plaquer, deux corniches
-    à cinq tuiles ; la tablette du Tir chargé. 3. Le Déraciné : sauter par-dessus sa roulade ; la tablette du Bouclier.
-    4. Haute-Voile : une graine qui ne se pose jamais, une arène haute ; un réceptacle de cœur et une clé d'argent."""
+    """Une bête au nom et à la barre ; sa chute ouvre l'alcôve. Depuis la 2.226, elle se bat dans toute la salle sous une
+    carapace : trois leviers à minuterie, un par tiers de la salle à trois hauteurs, la mettent à nu 30 s chacun (comme
+    l'Aïeule-Racine). 1. L'Écorcé : deux branches basses pour lui passer dans le dos, la clé d'argent. 2. L'Épervière
+    (2.211) : deux corniches à cinq tuiles ; la tablette du Tir chargé. 3. Le Déraciné : sauter par-dessus sa roulade ; la
+    tablette du Bouclier. 4. Haute-Voile : une graine qui ne se pose jamais ; un réceptacle de cœur et une clé d'argent."""
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
     region = K.region(R.id)
@@ -4843,12 +4854,13 @@ def champion(K, R, v):
         raise K.Impossible("une bête par région : elle a déjà son arène")  # 2.201 : une par région ; 2.211 : une par variante
     L = K.L
     nom, large, haut, gain = (CHAMPION[region], 26, 15, "cle") if v == 1 else CHAMPIONS[v]
-    E = meute_salle(K, R, large, haut, ["coeur" if gain == "coeur" else "tablette" if v > 1 else "cle"])
+    E = meute_salle(K, R, large, haut, ["coeur" if gain == "coeur" else "tablette" if v > 1 else "cle"], ouverte=True)
     A = E.A
     # boss : gardé une fois battu (« gardien_x_y » de la sauvegarde) ; hors d'un antre, il n'ouvre aucun voyage (Voyage.cpp)
     bete = L.enemy(nom, E.u(E.n / 2 + 2), A - (6 if v in (2, 4) else 0), patrol_tiles=5, dormant=True, boss=True)
+    K.objet(bete)["props"]["armor"] = True
     if v == 1:
-        # Devant l'entrée, hors de l'arène, loin du mur et des portes de la salle (7 tuiles) : six tuiles de sol de chaque côté.
+        # Devant l'entrée de l'ancienne arène, loin du mur et des portes de la salle (7 tuiles) : six tuiles de sol de chaque côté.
         # Les branches d'un escalier au-dessus ne gênent pas (il marche dessous) : seul compte ce qui tient le sol.
         a, b = (R.X0 + 8, E.x0 - 1) if E.s > 0 else (E.x1 + 1, R.x1 - 8)
         sol = [K.T * v for v in (a, R.F - 6, b - a, 6)]
@@ -4856,25 +4868,66 @@ def champion(K, R, v):
                 o["type"] not in ("oneway", "decor", "light", "emitter", "shard") and o["rect"][0] < sol[0] + sol[2] and sol[0] < o["rect"][0] + o["rect"][2]
                 and o["rect"][1] < sol[1] + sol[3] and sol[1] < o["rect"][1] + o["rect"][3] for o in L.data["objects"]):
             L.enemy(CHAMPION_AVANT[region], (a + b) / 2, A, patrol_tiles=2)
+    branches = []
     for a, b in ((5, 8), (E.n - 5, E.n - 2)) if v in (1, 3) else ((5, 9), (E.n - 6, E.n - 2)):
         L.oneway(*E.u(a, b), A - (3 if v in (1, 3) else 5), K.BRANCH)
+        branches.append((*E.u(a, b), A - (3 if v in (1, 3) else 5)))
     if v == 4:
         L.oneway(*E.u(E.n // 2 - 2, E.n // 2 + 2), A - 10, K.BRANCH)
+        branches.append((*E.u(E.n // 2 - 2, E.n // 2 + 2), A - 10))
+    for a, b, y in branches:  # leur place, comme K.tiers la garde aux siennes
+        R.take(a - 2, y - 3, b + 2, y + 1)
     x = sum(E.alc) / 2
     L.light(x, A - 1.5, "#cfe8ff", 70, 0.1)
     if gain == "cle":
         tresors = [L.obj("om_objet", [x * T - 8, A * T - 28, 16, 16], props={"objet": "cleargent", "n": 1})]
-        texte = "Une seule bête garde cette salle. Elle tombée, la clé d'argent est à toi."
     elif gain == "coeur":
         tresors = [L.heart(x - 0.9, A - 1.5), L.obj("om_objet", [(x + 0.9) * T - 8, A * T - 28, 16, 16], props={"objet": "cleargent", "n": 1})]
-        texte = "Une seule bête garde cette salle. Elle tombée, un cœur de plus et une clé d'argent sont à toi."
     else:
         tresors = [L.power(x, A - 1.5, gain, TABLETTE[gain])]
-        texte = "Une seule bête garde cette salle. Elle tombée, sa tablette de pouvoir est à toi."
-    L.sign(E.u(1) + 0.5, A, texte)
-    zone = meute_fin(K, R, E, bete, [], tresors[0], "le champion")
+    L.sign(E.u(1) + 0.5, A, "Une bête garde cette salle sous une carapace. Chaque levier la met à nu 30 secondes ; "
+                            "elle tombée, l'alcôve s'ouvre.")
+    # Toute la salle, comme l'antre de l'Aïeule-Racine : une rangée de branches toutes les 4 tuiles, 18 tuiles de l'une à
+    # l'autre, chaque rangée décalée d'une demi-maille ; chaque branche à un double saut d'un appui (le sol, une branche de la
+    # bête ou d'une rangée du dessous). Sans hasard : la place de chaque chose tirée avant ne bouge pas.
+    for k, y in enumerate(range(R.F - 4, R.Y0 + 7, -4)):
+        bx = R.X0 + 2 + (k % 2) * 9
+        while bx < R.x1 - 9:
+            appui = y >= R.F - 5 or any(0 < yb - y <= 5 and a - 4 <= bx + 7 and bx <= b + 4 for a, b, yb in branches)
+            if appui and R.free(bx - 1, y - 3, bx + 8, y + 1):
+                L.oneway(bx, bx + 7, y, K.BRANCH)
+                R.take(bx - 1, y - 3, bx + 8, y + 1)
+                branches.append((bx, bx + 7, y))
+                bx += 18
+            else:
+                bx += 1
+    # Un levier par tiers de la salle, sur une branche : bas, haut, à mi-hauteur. Jamais au-dessus de l'alcôve.
+    third = (R.x1 - R.X0) / 3
+    a0, a1 = min(E.alc) - 1, max(E.alc) + 2
+    leviers = []
+    for t, ou in ((0, -1), (1, 0), (2, None)):
+        dans = sorted((y, x0, x1) for x0, x1, y in branches
+                      if R.X0 + t * third <= (x0 + x1) / 2 < R.X0 + (t + 1) * third and not (x0 < a1 and a0 < x1))
+        if not dans:  # un tiers sans branche (la salle est pleine ailleurs) : le levier au sol, au milieu de ce tiers
+            sol = [x for x in K.floor_spots(R, 2) if R.X0 + t * third <= x + 1 < R.X0 + (t + 1) * third and not (x < a1 and a0 < x + 2)]
+            if not sol:
+                raise K.Impossible("un tiers de la salle sans place pour son levier")
+            dans = [(R.F, sol[len(sol) // 2], sol[len(sol) // 2] + 2)]
+        y, x0, x1 = dans[len(dans) // 2] if ou is None else dans[ou]
+        leviers.append(L.timed_lever((x0 + x1) / 2, y, bete, duration=30.0))
+        K.calme(R, (x0 + x1) / 2 - 1, y - 2, (x0 + x1) / 2 + 1, y)
+    zone = L.combat(R.X0, R.Y0, R.x1, R.F, doors=E.porte, waves=bete, lock=False, music="music/mycelia_boss.ogg")
+    K.objet(zone)["props"]["announce"] = False  # « Éliminez tous les ennemis » mentirait : un seul compte
+    K.reussie(R, zone, "cleared", retirer=[zone, E.porte])
+    P = list(K.passages(R))
+    nue = [(bete, {"props": {"armor": False}})]  # le solveur ne joue pas les leviers : leur accès est prouvé à part
+    for p in P:
+        K.preuve(R, "le champion depuis %s, puis l'alcôve" % p, p, tresors[0], mode="NO_DEATH", remplace=nue)
+    for i, lv in enumerate(leviers):  # la bête endormie : on prouve la route, pas l'esquive
+        K.preuve(R, "le levier %d depuis %s" % (i + 1, P[0]), P[0], lv, remplace=[(zone, {"type": "decor"})])
+    K.preuve(R, "le champion vaincu, ressortir", tresors[0], P[0],
+             remplace=[(zone, {"type": "decor"}), (E.porte, {"props": {"open": True}})])
     K.sans(R, [zone], tresors)
-    K.tiers(R, top_limit=R.F - (haut + 3))
 
 
 @type_de_salle(depuis=(2,), tension=1, combat=True)

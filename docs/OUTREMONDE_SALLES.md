@@ -245,7 +245,14 @@ Tirer le levier ferme la salle et lance un compte à rebours visible. Il faut su
 Affronter une seule créature hors norme, avec un nom et une barre. On apprend sa défense particulière, puis on l'exploite.
 
 - **Réussi quand** : La grille s'ouvre sur sa récompense (une clé d'argent, une tablette de pouvoir ou un cœur) ; le champion ne revient jamais.
-- **Mécaniques** : `enemy`, `combat_zone`, `door`, `om_objet`, `om_coffre`, `power_unlock`, `heart`, `solid`, `oneway`
+- **Mécaniques** : `enemy`, `combat_zone`, `door`, `lever`, `om_objet`, `om_coffre`, `power_unlock`, `heart`, `solid`, `oneway`
+- **Toute la salle (2.226)** : plus d'arène close au sol. Le champion se bat dans toute sa salle, sous une carapace (`armor`) :
+  trois leviers à minuterie, un par tiers de la salle (le plus bas du premier, le plus haut du deuxième, celui du milieu du
+  troisième ; au sol quand un tiers n'a pas de branche), la mettent à nu 30 s chacun, comme l'antre de l'Aïeule-Racine.
+  Des rangées de branches toutes les 4 tuiles, sans hasard, couvrent la salle ; seule l'alcôve de la récompense reste close.
+  La bête et sa récompense gardent leur place (la sauvegarde les nomme ainsi) ; les 3 éclats de la niche de chaque salle
+  sont perdus. Les preuves : le champion sans carapace depuis chaque passage, chaque levier depuis l'entrée (la bête
+  endormie), puis ressortir.
 - **Livré (2.211)** : quatre champions aux Racines, un par variante : L'Écorcé (a, clé d'argent), L'Épervière (b, tablette du Tir chargé, `r-4_48`), Le Déraciné (c, tablette du Bouclier, `r0_47`), Haute-Voile (d, un cœur de plus et une clé d'argent, `r-5_47`). Les trois derniers gardent leur arène (pas encore de ronde d'une salle à l'autre) ; table `CHAMPIONS` de `tools/levelgen/outremonde_salles.py`.
 - **À construire** : petit : une créature-champion par région (données et dessins), rien dans le moteur ; un test à élargir, qui compte aujourd'hui un seul boss par région ; variante « Le renvoyeur » : petit — une défense qui n'accepte que les tirs renvoyés ; variante « Le repousseur » : petit — tirs et explosions refusés par ses données, avec un signe qui le montre ; pour les autres champions, dire si les tirs portent : Nova tire dès la troisième salle
 - **Variantes** : (a) L'écorcé : une armure à casser, passer derrière lui. (b) L'Épervière : elle recule sans cesse à hauteur de saut ; la plaquer contre un mur plein, puis la toucher au double saut. (c) Le Déraciné : un arbre tombé qui roule et bondit ; sauter par-dessus sa roulade, le frapper quand il se relève. (d) Haute-Voile : une graine qui ne se pose jamais ; passer sous sa traversée, la frapper quand elle claque sa voile. (e) Le repousseur : son souffle éteint les tirs et tient Nova à distance, au sol on n'avance presque plus ; il faut grimper et se laisser tomber sur lui quand sa ronde le mène sous la corniche.

@@ -71634,6 +71634,12 @@
    ]
   },
   {
+   "fr": "Les quatre champions des Racines suspendues (L'Écorcé, L'Épervière, Le Déraciné et Haute-Voile) ne se battent plus dans un petit enclos : ils prennent toute leur salle, couverte de branches jusqu'au plafond, sous une carapace que rien ne traverse. Trois leviers, un dans chaque tiers de la salle et à trois hauteurs, la mettent à nu 30 secondes chacun ; la récompense attend toujours dans son alcôve.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les quatre niveaux d'Aethra",
    "where": [
     "data/music/tracks.json"
@@ -99121,6 +99127,12 @@
    ]
   },
   {
+   "fr": "Rapports de performances : une image de plus d'une minute (l'ordinateur en veille, le jeu suspendu) ne compte plus dans les moyennes ni dans les saccades ; le rapport la signale sur une ligne à part.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Rapports du tableau de bord",
    "where": [
     "ui/screens/AdminDashboard.cpp"
@@ -126231,6 +126243,13 @@
    ]
   },
   {
+   "fr": "Une bête garde cette salle sous une carapace. Chaque levier la met à nu 30 secondes ; elle tombée, l'alcôve s'ouvre.",
+   "where": [
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
    "fr": "Une bête-tuyau au joint mal serré : elle rampe dans les conduits les plus étroits et siffle un court jet de vapeur droit sur toi.",
    "where": [
     "data/enemies/fuitard.json"
@@ -127370,24 +127389,6 @@
    "fr": "Une seule barre de progression ; après un échec, « Réessayer » ou « Jouer avec l'ancienne version » : le jeu reste jouable hors ligne. L'ancien écran « Nouveaux contenus » est remplacé par cette fenêtre.",
    "where": [
     "data/news/changelog.json"
-   ]
-  },
-  {
-   "fr": "Une seule bête garde cette salle. Elle tombée, la clé d'argent est à toi.",
-   "where": [
-    "data/outremonde/outremonde.json"
-   ]
-  },
-  {
-   "fr": "Une seule bête garde cette salle. Elle tombée, sa tablette de pouvoir est à toi.",
-   "where": [
-    "data/outremonde/profondeurs.json"
-   ]
-  },
-  {
-   "fr": "Une seule bête garde cette salle. Elle tombée, un cœur de plus et une clé d'argent sont à toi.",
-   "where": [
-    "data/outremonde/profondeurs.json"
    ]
   },
   {
