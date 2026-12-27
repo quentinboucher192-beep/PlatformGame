@@ -21043,6 +21043,12 @@
    ]
   },
   {
+   "fr": "Chacune des douze gagne une attaque nouvelle à 40 ou 60 salles du Seuil (le Grand saut de gland, la Glu tenace du rossolis…). Le bestiaire, le wiki et le site (Créatures selon la distance) les connaissent, avec leurs planches animées.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Chacune est facultative : cochée, elle s'ajoute à sa définition avec ses réglages par défaut.",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -71680,6 +71686,12 @@
    ]
   },
   {
+   "fr": "Les Racines suspendues comptent douze créatures de plus, 30 en tout : Glandin, Strobile, Crosselle, Chardonne, Morillon, Traçante, Vesseloup, Rossolis, Lucelle, Cétoine, Éventaille et Pollinelle. Chacune apparaît à partir d'une distance au Seuil qui lui est propre (de 4 à 32 salles) : plus de 2 600 dans le monde, à la place de créatures qui gardent leurs pieds au même endroit.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les raids sont des événements : le bouton « Organiser un raid du clan… » et sa fenêtre quittent CLANS › RAIDS. L'équipe du jeu crée et publie les événements de raid ; votre clan s'y inscrit (le chef ou un officier), puis chaque membre, et vous y jouez ensemble. Les raids de clan déjà programmés restent lisibles et jouables jusqu'à leur fin.",
    "where": [
     "data/news/changelog.json"
@@ -89221,6 +89233,12 @@
    "fr": "Pause de la coopération et des raids : « Touches de ce niveau » et « Commandes » (sur un même PC, les touches de chaque joueur).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Pause de {0} min hors des mesures",
+   "where": [
+    "engine/core/Perf.cpp"
    ]
   },
   {

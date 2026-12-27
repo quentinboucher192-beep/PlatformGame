@@ -107,7 +107,8 @@ void Monitor::reset(uint64_t ns) {
     ctxSeq_.fetch_add(1, std::memory_order_acq_rel);
     totalMs_ = 0.0;
     worstMs_ = 0.0f;
-    hitches_ = stalls_ = 0;
+    hitches_ = stalls_ = pauses_ = 0;
+    pausedMs_ = 0.0;
     std::fill(std::begin(bins_), std::end(bins_), 0u);
     overflowFrames_ = 0;
     for (int i = 0; i < kPhaseCount; ++i) phaseTotalMs_[i] = 0.0, phaseWorstMs_[i] = 0.0f, phaseNs_[i] = 0;
@@ -154,6 +155,20 @@ void Monitor::tick(uint64_t ns, uint64_t pageFaults) {
         return;
     }
     const float ms = msOf(ns - prev);
+    if (ms >= kPauseMs) {
+        // 2.226: the computer asleep (hours in one frame): kept out of the frames, the averages and the hitches (a
+        // real freeze has its hang report). One line in the events says how long.
+        ++pauses_;
+        pausedMs_ += ms;
+        for (auto& p : phaseNs_) p = 0;
+        outsideNs_ = 0;
+        candidateCount_ = 0;
+        secondStart_ = ns;
+        char line[80];
+        std::snprintf(line, sizeof line, "Pause de %.0f min hors des mesures", static_cast<double>(ms) / 60000.0);
+        crumb(line, ns);
+        return;
+    }
     float phaseMs[kPhaseCount];
     uint64_t inPhases = 0;
     for (int i = 0; i < kPhaseCount; ++i) {
@@ -438,6 +453,8 @@ Snapshot Monitor::snapshot(uint64_t ns) const {
     s.p999Ms = histogramQuantile(bins_, kBins, kBinMs, overflowFrames_, worstMs_, 0.999);
     s.hitches = hitches_;
     s.stalls = stalls_;
+    s.pauses = pauses_;
+    s.pausedMs = pausedMs_;
     for (int i = 0; i < kPhaseCount; ++i) {
         s.phaseAvgMs[i] = s.frames ? phaseTotalMs_[i] / static_cast<double>(s.frames) : 0.0;
         s.phaseWorstMs[i] = phaseWorstMs_[i];

@@ -69,7 +69,8 @@ Json reportJson(const Snapshot& s, reports::Kind kind, const std::string& trigge
     const double low1 = s.p99Ms > 0.0f ? 1000.0 / s.p99Ms : 0.0, low01 = s.p999Ms > 0.0f ? 1000.0 / s.p999Ms : 0.0;
     j["frames"] = {{"count", s.frames},          {"avg_ms", r2(s.avgMs())},  {"avg_fps", r1(s.avgFps())}, {"p99_ms", r2(s.p99Ms)},
                    {"low1_fps", r1(low1)},       {"p999_ms", r2(s.p999Ms)}, {"low01_fps", r1(low01)},   {"worst_ms", r1(s.worstMs)},
-                   {"hitches", s.hitches},       {"stalls", s.stalls}};
+                   {"hitches", s.hitches},       {"stalls", s.stalls},     {"pauses", s.pauses},
+                   {"paused_s", r1(s.pausedMs / 1000.0)}};
     Json phases = Json::array();
     for (int i = 0; i < kPhaseCount; ++i)
         phases.push_back({{"name", phaseName(static_cast<Phase>(i))}, {"avg_ms", r2(s.phaseAvgMs[i])}, {"worst_ms", r1(s.phaseWorstMs[i])}});

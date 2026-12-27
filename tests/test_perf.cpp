@@ -343,6 +343,32 @@ TEST_CASE("perf monitor: frames, phases, actions, hitches and stalls with their 
     CHECK(s.noteworthy());
 }
 
+TEST_CASE("perf monitor (2.226): hours in one frame (the computer asleep) stay out of the averages and the hitches, one line says it") {
+    auto m = std::make_unique<perf::Monitor>();
+    uint64_t t = 10 * kS;
+    m->reset(t);
+    m->tick(t);
+    frames(*m, t, 600, 16);
+    const perf::Snapshot before = m->snapshot(t);
+    t += 4ull * 3600 * kS;  // 4 h asleep, then the game goes on
+    m->tick(t);
+    frames(*m, t, 60, 16);
+    const perf::Snapshot s = m->snapshot(t);
+    CHECK(s.pauses == 1);
+    CHECK_NEAR(s.pausedMs, 4.0 * 3600 * 1000, 1.0);
+    CHECK(s.frames == before.frames + 60);
+    CHECK(s.hitches == 0 && s.stalls == 0);
+    CHECK(s.worstMs < 20.0f);
+    CHECK(s.avgFps() > 55.0 && s.avgFps() < 70.0);
+    bool said = false;
+    for (const perf::Crumb& c : s.crumbs) said = said || c.text == "Pause de 240 min hors des mesures";
+    CHECK(said);
+    // A long but real frame (59 s) is still a stall.
+    t += 59 * kS;
+    m->tick(t);
+    CHECK(m->snapshot(t).stalls == 1);
+}
+
 TEST_CASE("perf monitor: an action's thresholds (slow from 8 ms, blocking from 50 ms), the start of a session not held against it") {
     auto m = std::make_unique<perf::Monitor>();
     uint64_t t = kS;

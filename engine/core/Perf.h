@@ -43,6 +43,8 @@ inline constexpr float kBlockingMs = 50.0f;
 inline constexpr float kHitchMs = 50.0f;
 /// A frame at least this long is a stall (« arrêt »).
 inline constexpr float kStallMs = 250.0f;
+/// 2.226: a frame of a minute or more is the computer asleep (or the game suspended), not a slow game: counted apart.
+inline constexpr float kPauseMs = 60'000.0f;
 /// The first seconds of a session (the game starting) are not held against it (Snapshot::noteworthy).
 inline constexpr double kStartupGraceS = 5.0;
 /// Hitches after the start that make a session worth a « lenteur » report (or a single stall).
@@ -110,6 +112,8 @@ struct Snapshot {
     float worstMs = 0.0f;
     float p99Ms = 0.0f, p999Ms = 0.0f;  // the frame time of the 1 % (0.1 %) slowest frames
     uint64_t hitches = 0, stalls = 0;
+    uint64_t pauses = 0;    // frames of kPauseMs or more: out of everything above
+    double pausedMs = 0.0;
     double phaseAvgMs[kPhaseCount] = {};
     float phaseWorstMs[kPhaseCount] = {};
     std::vector<float> recent;       // the last frames (ms), oldest first
@@ -230,6 +234,8 @@ private:
     double totalMs_ = 0.0;
     float worstMs_ = 0.0f;
     uint64_t hitches_ = 0, stalls_ = 0;
+    uint64_t pauses_ = 0;
+    double pausedMs_ = 0.0;
     uint32_t bins_[kBins] = {};
     uint64_t overflowFrames_ = 0;
     double phaseTotalMs_[kPhaseCount] = {};
