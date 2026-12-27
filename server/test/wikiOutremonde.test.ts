@@ -107,7 +107,7 @@ describe("wiki de l'Outremonde", () => {
         for (const r of rooms) expect(sum(r.gates, (g) => g.n), r.id).toBe(ofType("power_gate").filter((o: any) => touches(o, r)).length);
         expect(sum(rooms, (r) => sum(r.gates, (g) => g.n))).toBeGreaterThanOrEqual(ofType("power_gate").length);
         expect(sum(rooms, (r) => r.signs.length)).toBe(ofType("sign").length);
-        expect(rooms.filter((r) => r.secret).length).toBe(ofType("secret_area").length);
+        expect(sum(rooms, (r) => r.secrets.length)).toBe(ofType("secret_area").length);
         expect(rooms.filter((r) => r.arena).length).toBe(ofType("combat_zone").length);
         expect(sum(rooms, (r) => sum(r.mechanics, (m) => m.n))).toBe(MECHANIC_TYPES.reduce((s, t) => s + ofType(t).length, 0));
         expect(index.world.passages).toBe(om.passages.length);
@@ -137,9 +137,9 @@ describe("wiki de l'Outremonde", () => {
             expect(r.chests.map((c: any) => JSON.stringify(c.loot.map((l: any) => [l.id, l.n]))).sort(), `${r.id} chests`).toEqual(inRoom("om_coffre", r.id).map((o: any) => JSON.stringify(o.props.butin)).sort());
             const lying = inRoom("om_objet", r.id);
             expect(count(r.items, "id"), `${r.id} items`).toEqual(tally(lying.map((o: any) => o.props.objet), lying.map((o: any) => o.props.n ?? 1)));
-            expect([r.shards, r.hearts, r.orbs, !!r.beacon, r.shops.length, r.signs.length, !!r.secret], r.id).toEqual([
+            expect([r.shards, r.hearts, r.orbs, !!r.beacon, r.shops.length, r.signs.length, r.secrets.length], r.id).toEqual([
                 inRoom("shard", r.id).length, sum(inRoom("heart_container", r.id), (o) => o.props?.hearts ?? 1), inRoom("health_orb", r.id).length,
-                inRoom("checkpoint", r.id).length > 0, inRoom("om_marchand", r.id).length, inRoom("sign", r.id).length, inRoom("secret_area", r.id).length > 0,
+                inRoom("checkpoint", r.id).length > 0, inRoom("om_marchand", r.id).length, inRoom("sign", r.id).length, inRoom("secret_area", r.id).length,
             ]);
             expect(r.tablets.map((x: any) => x.power).sort(), `${r.id} tablets`).toEqual(inRoom("power_unlock", r.id).map((o: any) => o.props.power).sort());
             expect(sum(r.mechanics, (m) => m.n), `${r.id} mechanics`).toBe(MECHANIC_TYPES.reduce((s, t) => s + inRoom(t, r.id).length, 0));

@@ -671,3 +671,34 @@ TEST_CASE("mechanics 2.218: without « armor », a lever aimed at an enemy chang
     run(w, 2);
     CHECK(!spawn->enemy(w)->raidGuarded());
 }
+
+TEST_CASE("mechanics 2.221: a switch of a group swaps its own blocks; a green passage is there while its timed lever runs") {
+    World env;
+    GameWorld& w = env.make(level({obj("a", "color_block", {400, 600, 32, 32}, {{"group", "g1"}}),
+                                   obj("b", "color_block", {500, 600, 32, 32}, {{"group", "g2"}}),
+                                   obj("sw1", "color_switch", {900, 770, 24, 24}, {{"group", "g1"}}),
+                                   obj("all", "color_switch", {1000, 770, 24, 24}),
+                                   obj("p", "color_block", {700, 600, 32, 32}, {{"color", "green"}}),
+                                   obj("lv", "lever", {200, 784, 16, 16}, {{"targets", "p"}, {"oneShot", false}, {"duration", 1.0}})}));
+    run(w, 2);
+    auto* a = dynamic_cast<ColorBlockEntity*>(w.entity("a"));
+    auto* b = dynamic_cast<ColorBlockEntity*>(w.entity("b"));
+    auto* p = dynamic_cast<ColorBlockEntity*>(w.entity("p"));
+    auto* lv = dynamic_cast<LeverEntity*>(w.entity("lv"));
+    CHECK(a && b && p && lv);
+    if (!(a && b && p && lv)) return;
+    CHECK(a->solid() && b->solid());
+    CHECK(w.entity("sw1")->handleAction(w, "toggle", {}));
+    run(w, 2);
+    CHECK(!a->solid());
+    CHECK(b->solid());  // another group
+    CHECK(!p->solid());  // a passage: neither red nor blue, off at the start
+    CHECK(w.entity("all")->handleAction(w, "toggle", {}));  // no group: the whole level, as before 2.221
+    run(w, 2);
+    CHECK(!b->solid());
+    lv->interact(w);
+    run(w, 2);
+    CHECK(p->solid());
+    run(w, 130);  // its second ran out
+    CHECK(!p->solid());
+}

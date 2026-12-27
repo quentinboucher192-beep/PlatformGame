@@ -1517,7 +1517,7 @@
     104,
     255
    ],
-   "help": "Une seule couleur est solide à la fois : un interrupteur de couleur les inverse toutes. Placez des blocs rouges et bleus, puis un interrupteur.",
+   "help": "Une seule couleur est solide à la fois : un interrupteur de couleur les inverse toutes. Placez des blocs rouges et bleus, puis un interrupteur. Un bloc vert est un passage : là tant qu'un levier (à minuterie : quelques secondes), une plaque ou un événement l'ouvre.",
    "id": "color_block",
    "layer": "gameplay",
    "name": "Bloc de couleur",
@@ -1528,14 +1528,24 @@
      "label": "Couleur",
      "optionLabels": [
       "Rouge (solide au départ)",
-      "Bleu"
+      "Bleu",
+      "Vert (passage)"
      ],
      "options": [
       "red",
-      "blue"
+      "blue",
+      "green"
      ],
      "since": "2.176.0",
      "type": "enum"
+    },
+    {
+     "default": "",
+     "help": "Vide : tout le niveau ; sinon seuls l'interrupteur et les blocs du même groupe",
+     "key": "group",
+     "label": "Groupe",
+     "since": "2.220.0",
+     "type": "string"
     }
    ],
    "resizable": true,
@@ -1555,11 +1565,20 @@
     255,
     255
    ],
-   "help": "Nova le touche : les blocs rouges et bleus du niveau s'inversent. Une mort les remet comme au départ.",
+   "help": "Nova le touche : les blocs rouges et bleus du niveau (ou de son groupe) s'inversent. Une mort les remet comme au départ.",
    "id": "color_switch",
    "layer": "gameplay",
    "name": "Interrupteur de couleur",
-   "props": [],
+   "props": [
+    {
+     "default": "",
+     "help": "Vide : tout le niveau ; sinon seuls les blocs du même groupe",
+     "key": "group",
+     "label": "Groupe",
+     "since": "2.220.0",
+     "type": "string"
+    }
+   ],
    "resizable": false,
    "since": "2.176.0",
    "size": [
@@ -2214,6 +2233,14 @@
      "since": "2.185.1",
      "step": 1.0,
      "type": "int"
+    },
+    {
+     "default": false,
+     "help": "Invisible et traversable tant qu'une tête ne l'a pas frappé par-dessous",
+     "key": "invisible",
+     "label": "Invisible",
+     "since": "2.220.0",
+     "type": "bool"
     }
    ],
    "resizable": true,

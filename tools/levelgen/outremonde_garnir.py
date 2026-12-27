@@ -95,13 +95,13 @@ def couverture(objets, x0, y0, x1, y1):
     return sum(g.v[y * W + x] for y in range(1, H - 1) for x in range(1, W - 1)) / ((W - 2) * (H - 2)), g
 
 
-def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, volants=0, serie=None):
+def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, volants=0, serie=None, cachee=None):
     """salle : (x0, y0, x1, y1, X0, Y0, F) en tuiles (la cellule, son intérieur, son sol) ; objets : ce qu'elle tient ;
     poser : les fonctions qui posent (branche, orbite, roche, porte_pouvoir, roche_felee, bombe, brique, eclats, bloc_liane) ;
     reserve : les boîtes (tuiles) où rien ne va (portes, trous, places livrées, calmes) ; trous : les colonnes [a, b) du sol
     qui ne portent pas ; typee : le type de la salle, s'il en a un ; volants : combien de créatures volantes l'étape 5
     peut ajouter (poser["volant"]) ; serie : « rythme », « vague », « tapis », « effrite », « caisse » ou rien, ce que deviennent ses branches
-    (l'étape 6).
+    (l'étape 6) ; cachee : (« liane », « couleur » ou « minuterie », son propre hasard) ou rien, la niche de l'étape 2 bis.
     Rend ce qui a été posé, par sorte, et la mesure avant et après."""
     x0, y0, x1, y1, X0, Y0, F = salle
     W, H = x1 - x0, y1 - y0
@@ -238,6 +238,129 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
             prend(x - 2, y - 4, x + 8, ys)
             vu.marque(x - PORTEE, y - PORTEE, x + 6 + PORTEE, ys)
             portent.append((y, x + 1, x + 6))
+
+    # 2 bis. (2.221) Une niche bien trop haute pour un double saut, qu'on atteint autrement, tirée à part (son propre
+    # hasard ; les branches de l'étape 3 se posent ensuite autour d'elle, sans s'en approcher). « liane » : un bloc invisible, trois tuiles au-dessus d'un sol, qu'une tête révèle
+    # en le frappant par-dessous ; sa liane monte à la niche, un secret. « couleur » : une marche bleue (éteinte) et une
+    # bouche rouge (fermée) ; l'interrupteur de la salle, devant, les inverse ; un autre, dedans, pour ressortir (on n'y
+    # reste jamais enfermé). « minuterie » : un levier fait paraître un escalier vert quelques secondes. Seulement sur ce
+    # qui ne bouge pas (le sol, la roche, une branche livrée) : un levier ou un interrupteur n'y part pas.
+    if cachee and vide:
+        premiere, tire = cachee
+        stables = [(F, a, b) for a, b in sols] + [(boite(o)[1], boite(o)[0], boite(o)[2]) for o in objets
+                                                  if o["type"] in ("solid", "oneway") and o.get("layer") not in COUCHES_DECOR]
+        # Ce qui occupe la salle, chaque chose par sa seule boîte, sans les créatures (elles bougent) : « plein » tout,
+        # « durs » sans ce qu'on ramasse ni les branches (on les traverse) ; « appuis » : le haut de ce qui porte Nova.
+        plein, durs = Grille(x0, y0, W, H), Grille(x0, y0, W, H)
+        appuis = []
+        for o in objets + [n for n in nouveaux if n]:
+            if o.get("layer") in COUCHES_DECOR or o["type"] in ("light", "sign", "room", "camera_zone", "music_zone", "dark_zone",
+                                                                  "parallax", "emitter", "combat_zone", "secret_area", "trigger", "decor"):
+                continue
+            bo = boite(o)
+            if o["type"] != "enemy":  # une créature bouge
+                plein.marque(*bo)
+            if o["type"] not in ("shard", "enemy", "relic", "heart_container", "energy_orb", "health_orb", "oneway"):
+                durs.marque(*bo)
+            if o["type"] in PORTENT:
+                appuis.append(bo)
+        for g in (plein, durs):
+            for r in list(reserve) + [(x0, y0, X0 + 1, y1), (x1 - 1, y0, x1, y1), (x0, y0, x1, Y0 + 1)]:
+                g.marque(*r)
+            g.somme()
+
+        # (tuiles) la largeur, la hauteur au-dessus de l'appui, ce que l'appui porte [0, appui) ; puis les pièces, la bouche
+        # (la liane, l'interrupteur, le levier) à gauche : colonnes [u0, u1) depuis x, rangs [ys - r1, ys - r0). Ne doit être
+        # libre que ce qu'elles prennent et le chemin pour y sauter (zones), pas toute la boîte : la salle a déjà ses
+        # branches, qui restent.
+        best = None
+        for sorte in [premiere] + [k for k in ("couleur", "minuterie", "liane") if k != premiere]:  # la sienne, sinon les plus rares d'abord
+            Lw, Hh, appui = {"liane": (10, 17, 4), "couleur": (14, 13, 4), "minuterie": (18, 16, 4)}[sorte]
+            # pieces : ce qu'elles prennent (rien d'autre n'y est, une tuile autour) ; chemin : où l'on saute (rien de dur, une
+            # branche se traverse) ; contourne : où aucun appui ne doit mener à la niche sans son mécanisme (rangs des appuis)
+            pieces = {"liane": [(1, 11, 11, 18), (0, 3, 3, 13)],
+                      "couleur": [(3, 7, 3, 5), (6, 15, 6, 14)],
+                      "minuterie": [(3, 6, 3, 5), (8, 11, 7, 9), (11, 19, 9, 17)]}[sorte]  # (l'interrupteur, le levier : dans le chemin)
+            chemin = {"liane": [(-1, 4, 0, 3)], "couleur": [(-1, 8, 0, 12)], "minuterie": [(-1, 12, 0, 12)]}[sorte]
+            contourne = {"liane": (-4, 15, 6, 11), "couleur": None, "minuterie": (6, 24, 5, 10)}[sorte]
+            zones = pieces + chemin  # ce que l'étape réserve ensuite
+            niche_ = max(pieces, key=lambda z: z[3])
+            def cols_(x, miroir, u0, u1):
+                return (x + u0, x + u1) if not miroir else (x + Lw - u1, x + Lw - u0)
+
+            def libre(x, miroir, ys, bas):
+                for z in pieces:  # une tuile autour de la niche ; une marche peut toucher ce qui l'entoure
+                    u0, u1, r0, r1 = z
+                    c0, c1 = cols_(x, miroir, u0, u1)
+                    m = 1 if z == niche_ else 0
+                    if plein.compte(c0 - m, ys - r1 - m, c1 + m, ys - max(r0 - m, bas)):
+                        return False
+                for u0, u1, r0, r1 in chemin:
+                    c0, c1 = cols_(x, miroir, u0, u1)
+                    if durs.compte(c0, ys - r1, c1, ys - max(r0, bas)):
+                        return False
+                if contourne:
+                    u0, u1, r0, r1 = contourne
+                    c0, c1 = cols_(x, miroir, u0, u1)
+                    if any(a < c1 and c > c0 and ys - r1 <= b <= ys - r0 for a, b, c, e in appuis):
+                        return False
+                return True
+
+            for ys, sa, sb in stables:
+                if ys - Hh - 1 < Y0 + 1 or sb - sa < appui:
+                    continue
+                bas = 1 if ys < F else 0  # (une branche : sa propre tuile)
+                for x in range(max(X0 + 3, sa - Lw), min(x1 - 2 - Lw, sb) + 1):
+                    for miroir in (False, True):
+                        a, b = cols_(x, miroir, 0, appui)
+                        if a < sa or b > sb or not libre(x, miroir, ys, bas):
+                            continue
+                        cle = tire.random() + (ys == F)
+                        if best is None or cle > best[0]:
+                            best = cle, x, ys, miroir
+            if best:
+                break
+        if best:
+            _, x, ys, miroir = best
+            col = lambda u0, u1: (x + u0, x + u1) if not miroir else (x + Lw - u1, x + Lw - u0)
+            pt = lambda u: x + u if not miroir else x + Lw - u
+            roche = lambda u0, u1, r0, r1: nouveaux.append(poser["roche"](*col(u0, u1)[:1], ys - r1, col(u0, u1)[1], ys - r0))
+            if sorte == "liane":
+                c0, _ = col(1, 2)
+                nouveaux.append(poser["bloc_cache"](c0, ys - 4, 8))      # sa liane monte de son haut au plancher (8 tuiles)
+                nouveaux.append(poser["branche"](col(2, 9)[0], ys - 12, 7))
+                roche(2, 10, 16, 17)                                    # le toit
+                roche(9, 10, 11, 16)                                    # le fond
+                for i in range(4):
+                    nouveaux.append(poser["eclats"](pt(3.5 + i), ys - 13.5, 1))
+                nouveaux.append(poser["secret"](*col(2, 9)[:1], ys - 16, col(2, 9)[1], ys - 12, "Une niche cachée dans les racines !"))
+            elif sorte == "couleur":
+                nouveaux.append(poser["interrupteur"](pt(1), ys))
+                nouveaux.append(poser["couleur"](*col(3, 7)[:1], ys - 4, col(3, 7)[1], ys - 3, "blue"))   # la marche
+                roche(7, 14, 7, 8)                                      # le plancher
+                nouveaux.append(poser["couleur"](*col(7, 8)[:1], ys - 12, col(7, 8)[1], ys - 8, "red"))   # la bouche
+                roche(7, 14, 12, 13)                                    # le toit
+                roche(13, 14, 8, 12)                                    # le fond
+                nouveaux.append(poser["interrupteur"](pt(12), ys - 8))
+                for u in (8.5, 9.5, 10.5):
+                    nouveaux.append(poser["eclats"](pt(u), ys - 9.5, 1))
+            else:
+                marches = [poser["passage"](*col(3, 6)[:1], ys - 4, col(3, 6)[1], ys - 3),
+                           poser["passage"](*col(8, 11)[:1], ys - 8, col(8, 11)[1], ys - 7)]
+                nouveaux += marches
+                nouveaux.append(poser["levier"](pt(1), ys, [m["id"] for m in marches], 6.0))
+                nouveaux.append(poser["branche"](col(12, 17)[0], ys - 11, 5))
+                roche(12, 18, 15, 16)                                   # le toit
+                roche(17, 18, 10, 15)                                   # le fond
+                for i in range(4):
+                    nouveaux.append(poser["eclats"](pt(12.5 + i), ys - 12.5, 1))
+            fait[sorte] = fait.get(sorte, 0) + 1
+            for u0, u1, r0, r1 in zones:  # ses pièces et son chemin ; autour de la niche, pas de branche qui y mène
+                c0, c1 = col(u0, u1)
+                m_ = 3 if (u0, u1, r0, r1) == niche_ else 1
+                prend(c0 - m_, ys - r1 - m_, c1 + m_, ys - r0)
+            vu.marque(x - PORTEE, ys - Hh - PORTEE, x + Lw + PORTEE, ys)
+            sans.somme()
 
     # 3. Les branches, du bas vers le haut, là où la salle est vide, jusqu'à la cible ; la première qui a la place tourne.
     if vide:

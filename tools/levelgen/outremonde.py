@@ -1895,6 +1895,10 @@ def garnir_salle(R, mine):
         mur = dernier(L.cracked_wall(x, y0, y1, 1))
         return mur
 
+    def avec(o, **p):  # 2.221 : ses propriétés en plus
+        o.setdefault("props", {}).update(p)
+        return o
+
     poser = {
         "branche": lambda x, y, w: dernier(L.oneway(x, x + w, y, BRANCH)),
         "orbite": lambda x, y, w, rx, ry, ph: dernier(L.obj("moving_platform", [x * T, y * T, w * T, T], "gameplay", {
@@ -1911,6 +1915,13 @@ def garnir_salle(R, mine):
         "brique": lambda x, y: dernier(L.hit_block(x, y, "brick")),
         "volant": lambda x, y: dernier(L.enemy(rng.choice(FLYING), x, y, patrol_tiles=3)),
         "tapis": lambda x0, x1, y, v: dernier(L.conveyor(x0, x1, y, v)),
+        # 2.221 (l'étape 2 bis) : le bloc invisible à liane, les couleurs de la salle (son groupe), le passage d'un levier
+        "bloc_cache": lambda x, y, n: avec(dernier(L.hit_block(x, y, "vine", n)), invisible=True),
+        "couleur": lambda a, b, c, e, color: avec(dernier(L.color_block(a, b, c, e, color)), group=R.id),
+        "interrupteur": lambda x, y_sol: avec(dernier(L.color_switch(x, y_sol)), group=R.id),
+        "passage": lambda a, b, c, e: dernier(L.color_block(a, b, c, e, "green")),
+        "levier": lambda x, y_sol, cibles, duree: dernier(L.timed_lever(x, y_sol, ",".join(cibles), duree)),
+        "secret": lambda a, b, c, e, message: dernier(L.secret(a, b, c, e, message)),
     }
     typee = (R.fiche or {}).get("type")
     # 2.212 : jusqu'à deux volantes de plus que ce que la salle veut à la découverte (peupler), seulement là où peupler en pose
@@ -1925,8 +1936,11 @@ def garnir_salle(R, mine):
     # 2.216 : une salle sur quatre porte des caisses (outremonde_garnir, « caisse »), prise aux trois autres séries.
     if serie and h // 5 % 4 == 0:
         serie = "caisse"
+    # 2.221 : une niche de plus, en hauteur, qu'on atteint par un bloc invisible à liane, deux couleurs ou un passage à
+    # minuterie, selon son nom ; son propre hasard (« cachee ») : ce qui précède ne change pas d'un octet.
+    cachee = None if calme else (("liane", "couleur", "minuterie")[h // 11 % 3], random.Random("cachee " + R.id))
     fait, avant, apres = outremonde_garnir.garnir((R.x0, R.y0, R.x1, R.y1, R.X0, R.Y0, R.F), mine, poser, rng, reserve=reserve,
-                                                  trous=trous, typee=typee, volants=volants, serie=serie)
+                                                  trous=trous, typee=typee, volants=volants, serie=serie, cachee=cachee)
     GARNIES[R.id] = (round(avant, 3), round(apres, 3), fait)
 
 
@@ -1967,7 +1981,7 @@ garnis = {o["id"] for o in d["objects"][_avant_garnir:] if o["type"] == "shard"}
 g = list(GARNIES.values())
 print("garnir : %d salles, %.0f %% → %.0f %% en moyenne ; %d au-dessus de 80 %% (%d avant) ; %s" % (
     len(g), 100 * sum(a for a, _, _ in g) / len(g), 100 * sum(b for _, b, _ in g) / len(g), sum(b >= 0.8 for _, b, _ in g),
-    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes", "volants", "rythme", "vague", "tapis", "effrite", "caisse", "caisses", "sommets"))))
+    sum(a >= 0.8 for a, _, _ in g), ", ".join("%s %d" % (k, sum(f.get(k, 0) for _, _, f in g)) for k in ("branches", "orbites", "niches", "lianes", "volants", "rythme", "vague", "tapis", "effrite", "caisse", "caisses", "sommets", "liane", "couleur", "minuterie"))))
 
 
 # 2.210 (simulation 36) : plus loin du Seuil, les mêmes créatures plus fortes (le jeu : EnemySpawnEntity, « force ») : leurs

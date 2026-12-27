@@ -1569,6 +1569,17 @@ déjà livrés restent les mêmes.
   au rythme dans 101 salles (340 en vague), 704 tapis dans 110. « Effrite » (2.214, le dernier tiers) : chaque
   branche devient une plateforme friable traversable par-dessous (`oneway`, nouveau dans le jeu), qui cède 0,45 s
   après qu'on s'y pose et repousse 3 s plus tard : 748 dans 93 salles.
+- **Une niche cachée (2.221)** : juste après la liane, avant les branches, une salle ordinaire non calme sur trois
+  sortes tirées par son nom reçoit une petite pièce secrète à quatre fragments (ou trois), posée sur un appui libre
+  (le sol d'abord) : « liane » — un bloc invisible (`hit_block` `invisible`, on le trouve en sautant dessous) dont la
+  liane de 8 cases mène à une niche sous un toit, avec sa zone secrète et son message ; « couleur » — un interrupteur
+  et des blocs du groupe de la salle (`group`) : la marche bleue n'est là qu'une fois l'interrupteur touché, la bouche
+  rouge de la niche se ferme alors, un second interrupteur dedans la rouvre ; « minuterie » — un levier à 6 s qui fait
+  paraître deux marches vertes (`color` `green`) jusqu'à la niche. Seul ce que les pièces prennent doit être vide (une
+  tuile autour de la niche), le chemin du saut sans rien de dur (une branche se traverse, une créature bouge) ; aucun
+  appui ne doit mener à une niche « liane » ou « minuterie » sans son mécanisme. Si la sorte de la salle n'y tient
+  pas, les deux autres sont essayées (les plus rares d'abord). Résultat : 142 lianes, 11 couleurs, 16 minuteries,
+  dans 169 salles.
 - **Ce qu'elle ne pose pas** : bouclier et téléportation attendront que leurs tablettes soient dans le monde ; les
   salles où le sol est l'épreuve (la montée, sol interdit, danger aux trousses…) ne reçoivent que la niche et la
   liane, jamais de branches.

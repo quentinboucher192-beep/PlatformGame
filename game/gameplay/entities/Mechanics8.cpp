@@ -127,10 +127,12 @@ void HitBlockEntity::init(GameWorld& w) {
     look_ = mechart::lookNear(w, box);
     const std::string c = contents();
     left_ = c == "shards" ? std::max(1, obj_.prop<int>("count", 1)) : brick() ? 0 : 1;
+    hidden_ = obj_.prop<bool>("invisible", false);
+    if (hidden_) w.physics().setEnabled(collider_, false);
 }
 
 bool HitBlockEntity::onPowerHit(GameWorld& w, const std::string& power, const Rect& area) {
-    if ((power != "bump" && power != "ground_pound") || broken_ || !area.intersects(box)) return false;
+    if ((power != "bump" && power != "ground_pound") || broken_ || hidden_ || !area.intersects(box)) return false;
     hit(w);
     return true;
 }
@@ -173,7 +175,23 @@ void HitBlockEntity::hit(GameWorld& w) {
     w.emit(id(), "activate");
 }
 
-void HitBlockEntity::fixedUpdate(GameWorld&, float dt) {
+void HitBlockEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (hidden_) {
+        // 2.221: a head rising into its lower part (at least a quarter of a tile across) makes it appear and strikes it:
+        // the player is set back under it, her rise stopped, as against a ceiling.
+        w.forEachPlayer([&](Player& p) {
+            const float across = std::min(p.box.right(), box.right()) - std::max(p.box.x, box.x);
+            if (!hidden_ || !p.alive() || p.vel.y >= 0.0f || across < 4.0f || p.box.y <= box.y + box.h * 0.4f ||
+                p.box.y >= box.bottom())
+                return;
+            hidden_ = false;
+            w.physics().setEnabled(collider_, true);
+            p.box.y = box.bottom();
+            p.vel.y = 0.0f;
+            w.particles().emit("checkpoint", box.center(), 0.6f);
+            hit(w);
+        });
+    }
     cool_ = std::max(0.0f, cool_ - dt);
     bounce_ = std::max(0.0f, bounce_ - dt * 5.0f);
     if (left_ == 0 && contents() == "vine")
@@ -196,7 +214,8 @@ void HitBlockEntity::render(RenderContext& ctx) {
         mechart::drawSheet(ctx, kSheet, "vine_top", {v.x, v.y, kTile, part.h}, Color::white(), &part);
     }
     if (broken_ && !ctx.editor) return;
-    const uint8_t a = broken_ ? uint8_t(90) : uint8_t(255);
+    if (hidden_ && !ctx.editor) return;  // 2.221: nothing to see before it is struck
+    const uint8_t a = broken_ || hidden_ ? uint8_t(90) : uint8_t(255);
     const Rect b = box.translated({0.0f, -4.0f * std::sin(bounce_ * 3.1415927f)});  // the jolt of a hit
     const uint32_t seed = mechart::seedOf(id());
     if (brick()) {  // bricks: a variant per tile (its 32 px art at half size), in the place's colours

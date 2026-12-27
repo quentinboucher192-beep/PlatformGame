@@ -14,6 +14,7 @@ namespace cosmic {
 namespace {
 const Color kRed{255, 84, 104, 255};
 const Color kBlue{80, 150, 255, 255};
+const Color kGreen{110, 230, 140, 255};  // 2.221: a passage
 
 /// A block of the mechanics: its body filled when solid, only its dashed outline when not.
 void drawMechBlock(RenderContext& ctx, const Rect& b, Color c, bool solid, float flash, const mechart::Look& look,
@@ -38,14 +39,16 @@ void drawMechBlock(RenderContext& ctx, const Rect& b, Color c, bool solid, float
 // -------------------------------------------------------------- colour blocks
 
 void ColorBlockEntity::init(GameWorld& w) {
-    red_ = obj_.propStr("color", "red") != "blue";
+    passage_ = obj_.propStr("color", "red") == "green";
+    red_ = obj_.propStr("color", "red") == "red";
     look_ = mechart::lookNear(w, box);
     collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this);
-    want_ = solid_ = red_;  // red is on at the start
+    want_ = solid_ = red_;  // red is on at the start (a passage off)
     w.physics().setEnabled(collider_, solid_);
 }
 
 void ColorBlockEntity::setOn(bool redOn) {
+    if (passage_) return;
     want_ = red_ == redOn;
     flash_ = 1.0f;
 }
@@ -59,32 +62,47 @@ void ColorBlockEntity::fixedUpdate(GameWorld& w, float dt) {
     w.physics().setEnabled(collider_, solid_);
 }
 
-void ColorBlockEntity::onPlayerRespawn(GameWorld&) { setOn(true), flash_ = 0.0f; }
+void ColorBlockEntity::onPlayerRespawn(GameWorld&) {
+    if (passage_) want_ = false;  // its lever starts again too
+    setOn(true), flash_ = 0.0f;
+}
 
 bool ColorBlockEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
+    if (passage_) {
+        const bool was = want_;
+        if (action == "open" || action == "on") want_ = true;
+        else if (action == "close" || action == "off") want_ = false;
+        else if (action == "toggle" || action == "activate") want_ = !want_;
+        else return false;
+        if (want_ != was) flash_ = 1.0f;
+        return true;
+    }
     if (action != "toggle" && action != "activate") return false;
-    ColorSwitchEntity::swapAll(w, !want_ == red_);  // the colour that is not on now
+    ColorSwitchEntity::swapAll(w, !want_ == red_, obj_.propStr("group"));  // the colour that is not on now
     return true;
 }
 
-void ColorBlockEntity::render(RenderContext& ctx) { drawMechBlock(ctx, box, red_ ? kRed : kBlue, solid_ || ctx.editor, flash_, look_, "glyph_color", mechart::seedOf(id())); }
+void ColorBlockEntity::render(RenderContext& ctx) {
+    drawMechBlock(ctx, box, passage_ ? kGreen : red_ ? kRed : kBlue, solid_ || ctx.editor, flash_, look_, "glyph_color", mechart::seedOf(id()));
+}
 
-void ColorSwitchEntity::swapAll(GameWorld& w, bool redOn) {
+void ColorSwitchEntity::swapAll(GameWorld& w, bool redOn, const std::string& group) {
     for (auto& e : w.entities()) {
+        if (!group.empty() && e->object().propStr("group") != group) continue;
         if (auto* b = dynamic_cast<ColorBlockEntity*>(e.get())) b->setOn(redOn);
         if (auto* s = dynamic_cast<ColorSwitchEntity*>(e.get())) s->red_ = redOn, s->flash_ = 1.0f;
     }
 }
 
 void ColorSwitchEntity::onPlayerEnter(GameWorld& w) {
-    swapAll(w, !red_);
+    swapAll(w, !red_, obj_.propStr("group"));
     w.playSound("sounds/lever.wav", box.center(), 0.9f, red_ ? 1.2f : 0.9f);
     w.emit(id(), "activate", {{"red", red_}});
 }
 
 bool ColorSwitchEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
     if (action != "toggle" && action != "activate") return false;
-    swapAll(w, !red_);
+    swapAll(w, !red_, obj_.propStr("group"));
     return true;
 }
 

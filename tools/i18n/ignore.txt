@@ -771,3 +771,4 @@ actif.json : écriture impossible
 {0} : non reçu
 {0} : pas du JSON
 {0} : taille différente de celle du serveur
+invisible

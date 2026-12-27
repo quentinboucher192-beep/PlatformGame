@@ -41,7 +41,9 @@ private:
 
 /// A block (solid) hit from below or by a ground pound from above. « contents »: "brick" (it breaks), "shards"
 /// (one shard a hit, « count » hits), "heart" (a crystal heart), "health" (a heart of health), "vine" (a vine
-/// « count » tiles high grows over it: climbable). Once given, it stays an empty block.
+/// « count » tiles high grows over it: climbable). Once given, it stays an empty block. 2.221 (simulation 40): « invisible »,
+/// invisible and passed through until a head strikes it from below (Nova rising, her head in its lower part): then it
+/// appears, solid, and gives what it holds. (« invisible »: « hidden » is a reward an event shows, in the Outremonde.)
 class HitBlockEntity : public LevelEntity {
 public:
     static constexpr float kTile = 16.0f;        // the vine's tiles (the level's)
@@ -56,7 +58,10 @@ public:
     void onPlayerStay(GameWorld& w, float dt) override;
     void digest(std::vector<float>& out) const override {
         out.push_back(static_cast<float>(left_)), out.push_back(broken_ ? 1.0f : 0.0f), out.push_back(vine_), out.push_back(cool_);
+        out.push_back(hidden_ ? 1.0f : 0.0f);
     }
+    /// 2.221: still invisible (« invisible », not struck yet).
+    bool hidden() const { return hidden_; }
     std::string contents() const { return obj_.propStr("contents", "brick"); }
     bool brick() const { const std::string c = contents(); return c == "brick" || c.empty(); }
     int left() const { return left_; }
@@ -69,6 +74,7 @@ private:
     uint32_t collider_ = 0;
     int left_ = 0;         // hits that still give something
     bool broken_ = false;
+    bool hidden_ = false;  // 2.221: invisible and passed through until struck from below
     float vine_ = 0.0f;    // px grown
     float cool_ = 0.0f;    // s before the next hit counts (a ground pound strikes every step of its dive)
     float bounce_ = 0.0f;  // display: the jolt of a hit

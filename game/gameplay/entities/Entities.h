@@ -580,10 +580,14 @@ public:
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     bool solid() const { return solid_; }
     void setOn(bool redOn);  // the colour switched on (true: red)
+    /// 2.221 (simulation 40): « color » green, a passage: off at the start and for every switch, on while a lever (a
+    /// timer: a few seconds), a plate or an event sends « open » / « on », off again at « close » / « off ».
+    bool passage() const { return passage_; }
     void digest(std::vector<float>& out) const override { out.push_back(solid_ ? 1.0f : 0.0f), out.push_back(want_ ? 1.0f : 0.0f); }
 
 private:
     bool red_ = true;
+    bool passage_ = false;  // 2.221: green, driven by its senders only
     bool want_ = false;   // its colour is on (solid as soon as no player is inside)
     bool solid_ = false;
     uint32_t collider_ = 0;
@@ -591,7 +595,8 @@ private:
 };
 
 /// The switch of the colour blocks: Nova touches it (again after leaving it) or an event (« toggle ») swaps every colour
-/// block of the level; a respawn puts them back as at the start.
+/// block of the level; a respawn puts them back as at the start. 2.221 (simulation 40): with a « group », only the
+/// blocks and switches of that group (an Outremonde room has its own).
 class ColorSwitchEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
@@ -601,7 +606,7 @@ public:
     void onPlayerEnter(GameWorld& w) override;
     void onPlayerRespawn(GameWorld& w) override;
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
-    static void swapAll(GameWorld& w, bool redOn);
+    static void swapAll(GameWorld& w, bool redOn, const std::string& group = "");
     void digest(std::vector<float>& out) const override { out.push_back(red_ ? 1.0f : 0.0f); }
 
 private:

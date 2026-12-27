@@ -15,6 +15,8 @@ export const SHOWN_TYPES = [
     "hit_block",
     // 2.213.0, the mechanisms in series: conveyor belts on the branches and the floors.
     "conveyor",
+    // 2.221.0, the secrets of the Racines: colour blocks and their switch (a passage shown for a few seconds).
+    "color_block", "color_switch",
 ];
 /** What a room's page counts as its mechanics: every type shown without a line of its own in outremonde-catalog.mjs. The map
  * draws those of the world of 65 rooms (spikes, bounce pads, moving platforms, doors); the others are told on the room's page. */

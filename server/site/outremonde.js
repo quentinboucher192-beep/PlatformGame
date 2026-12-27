@@ -114,7 +114,7 @@ function roomFacts(ctx, r) {
     if (r.access) add(t("Pour y entrer"), [t("la forme "), link(ctx, "forme", r.access), r.from ? [t(", depuis "), roomLink(ctx, r.from)] : null]);
     if (r.secret_walls.length)
         add(r.kind === "cachee" ? t("Pour y entrer") : t(SECRET_WALL), list(r.secret_walls.map((id) => [r.kind === "cachee" ? t("un mur secret, qu'on traverse depuis ") : t("on le traverse vers "), roomLink(ctx, id)])));
-    if (r.secret) add(t("À sa découverte"), quote(loc(r.secret, "message")));
+    for (const s of r.secrets) add(t("À sa découverte"), quote(loc(s, "message")));
     if (r.guardian) add(t("Gardien"), [link(ctx, "creature", r.guardian), r.reward ? [t(" — le vaincre donne la forme "), link(ctx, "forme", r.reward)] : null]);
     const others = r.creatures.filter((c) => c.id !== r.guardian);
     if (others.length) add(t("Créatures"), list(others.map((c) => [link(ctx, "creature", c.id), times(c.n)])));

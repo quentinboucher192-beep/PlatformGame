@@ -187,3 +187,22 @@ TEST_CASE("pipes and blocks 2.186: the analyzer goes through a pipe; the sheet h
     for (const char* n : {"pipe_lip", "pipe_body", "block_rune", "block_used", "brick0", "brick1", "brick2", "vine_seg", "vine_top"})
         CHECK(f.contains(n) && f[n].is_array() && f[n].size() == 4);
 }
+
+TEST_CASE("hit blocks 2.221: an invisible vine block lets Nova through from above, shows itself to a head from below") {
+    World env;
+    GameWorld& w = env.make(level({obj("v", "hit_block", {400, 752, 16, 16}, {{"contents", "vine"}, {"count", 6}, {"invisible", true}})}));
+    CHECK(block(w, "v") && block(w, "v")->hidden());
+    if (!block(w, "v")) return;
+    w.player().teleportTo({408, 740});  // on top of it: nothing holds her
+    run(w, 60);
+    CHECK(w.player().feet().y > 795.0f);
+    CHECK(block(w, "v")->hidden());  // falling through does not show it
+    run(w, 20);
+    jump(w);
+    CHECK(!block(w, "v")->hidden());
+    run(w, 120);
+    CHECK(block(w, "v")->vineRect().h == 96.0f);
+    w.player().teleportTo({408, 752});  // now it holds her, at the vine's foot
+    run(w, 30);
+    CHECK(w.player().feet().y < 753.0f);
+}

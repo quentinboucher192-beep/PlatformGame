@@ -33,7 +33,8 @@ CLES = {"lever", "pressure_plate", "receptor", "winding_key", "color_key", "bomb
 PORTES = {"door", "key_door", "cracked_wall"}
 CAISSES = {"carry_block", "push_block"}
 # Ce que LevelAnalyzer ignore et où Nova se tient : lu comme une plateforme.
-APPUIS = {"beat_platform", "melt_ice", "vanish_floor", "bubble", "carry_block", "push_block", "escapement", "bud", "rewind_stone", "snowflake", "altar", "gear"}
+APPUIS = {"beat_platform", "melt_ice", "vanish_floor", "bubble", "carry_block", "push_block", "escapement", "bud", "rewind_stone", "snowflake", "altar", "gear",
+          "color_block"}  # 2.221 : une marche de couleur ou un passage de levier, généreux (l'analyse ne suit ni couleur ni minuterie)
 TIR = {"wave", "charge_shot", "boomerang"}
 
 

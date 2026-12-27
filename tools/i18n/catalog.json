@@ -14448,6 +14448,18 @@
    ]
   },
   {
+   "fr": "Bloc invisible à liane",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bloc passage (vert)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Bloc rouge",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -22197,6 +22209,7 @@
     "game/gameplay/EntityFactory.cpp",
     "game/gameplay/GameWorld.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
+    "game/gameplay/entities/Mechanics8.cpp",
     "game/levels/EventSystem.cpp",
     "game/levels/ObjectTypes.cpp",
     "game/outremonde/Outremonde.cpp",
@@ -50663,6 +50676,7 @@
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
     "editors/level_editor/LevelEditorPanels.cpp",
+    "game/levels/ObjectTypes.cpp",
     "game/online/RaidRecap.cpp",
     "game/raid/RaidChat.cpp",
     "ui/online/ContribBoard.cpp",
@@ -55429,7 +55443,19 @@
    ]
   },
   {
+   "fr": "Invisible",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Invisible et sans danger tant qu'il n'est pas lancé ; il disparaît au bout de sa course",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Invisible et traversable tant qu'une tête ne l'a pas frappé par-dessous",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -81938,7 +81964,7 @@
    ]
   },
   {
-   "fr": "Nova le touche : les blocs rouges et bleus du niveau s'inversent. Une mort les remet comme au départ.",
+   "fr": "Nova le touche : les blocs rouges et bleus du niveau (ou de son groupe) s'inversent. Une mort les remet comme au départ.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -84212,6 +84238,12 @@
   },
   {
    "fr": "Outremonde : 14 coffres à clés (bois, fer, cristal) à ouvrir dans le monde, et l'Épicerie de Lumen au Seuil",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Outremonde : 169 salles ordinaires cachent une niche à fragments. Un bloc invisible qu'on trouve en sautant dessous fait pousser une liane jusqu'à elle (142 salles) ; ou un interrupteur de couleur fait paraître une marche et ferme la bouche de la niche (11) ; ou un levier à minuterie fait paraître des marches vertes pendant 6 secondes (16).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -126246,6 +126278,13 @@
    ]
   },
   {
+   "fr": "Une niche cachée dans les racines !",
+   "where": [
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
    "fr": "Une niche de cristal au sommet des cimes !",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -126675,7 +126714,7 @@
    ]
   },
   {
-   "fr": "Une seule couleur est solide à la fois : un interrupteur de couleur les inverse toutes. Placez des blocs rouges et bleus, puis un interrupteur.",
+   "fr": "Une seule couleur est solide à la fois : un interrupteur de couleur les inverse toutes. Placez des blocs rouges et bleus, puis un interrupteur. Un bloc vert est un passage : là tant qu'un levier (à minuterie : quelques secondes), une plaque ou un événement l'ouvre.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -129329,6 +129368,12 @@
    ]
   },
   {
+   "fr": "Vert (passage)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Vert : affaibli par la chute de la partie. Rouge : encore actif. Les liens « modificateur » du titan agissent sur le Cœur dans son arène.",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
@@ -129664,6 +129709,18 @@
    "fr": "Vide : le texte du raid",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Vide : tout le niveau ; sinon seuls l'interrupteur et les blocs du même groupe",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vide : tout le niveau ; sinon seuls les blocs du même groupe",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -144589,6 +144646,12 @@
   },
   {
    "fr": "Éditeur : un bloc de terrain peut ne donner aucune prise sur ses côtés (« Accrochable sur les côtés » décoché) : Nova n'y glisse pas et ne peut pas sauter dessus. L'éditeur marque ses côtés en orange.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : un bloc à frapper peut être invisible (on le traverse tant qu'une tête ne l'a pas frappé par-dessous) ; les blocs et interrupteurs de couleur ont un groupe (un interrupteur n'inverse que les siens) ; un bloc vert est un passage, là tant qu'un levier, une plaque ou un événement l'ouvre.",
    "where": [
     "data/news/changelog.json"
    ]

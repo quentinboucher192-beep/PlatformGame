@@ -168,7 +168,7 @@ export function omSearch(index, rooms, query, tr = (s) => s) {
     // The rooms last: by their name, and by everything they hold.
     for (const r of rooms) {
         const text = [
-            both(r, "name"), r.id, word(ROOM_KINDS, r.kind), both(r.beacon, "label"), both(r.secret, "message"),
+            both(r, "name"), r.id, word(ROOM_KINDS, r.kind), both(r.beacon, "label"), ...r.secrets.map((s) => both(s, "message")),
             ...r.creatures.map((c) => both(maps.creature.get(c.id), "name")),
             ...r.chests.flatMap((c) => [word(CHEST_KINDS, c.kind), ...c.loot.map((l) => both(maps.objet.get(l.id), "name"))]),
             ...r.items.map((i) => both(maps.objet.get(i.id), "name")),

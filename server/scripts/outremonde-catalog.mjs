@@ -97,7 +97,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
             access: r.acces ?? null, // the form it takes to get in
             reward: r.forme ?? null, // the form its guardian gives
             creatures: [], chests: [], items: [], shops: [], beacon: null, tablets: [], gates: [], passages: [], secret_walls: [],
-            shards: 0, hearts: 0, orbs: 0, guardian: null, arena: false, base: false, secret: null, signs: [], mechanics: [],
+            shards: 0, hearts: 0, orbs: 0, guardian: null, arena: false, base: false, secrets: [], signs: [], mechanics: [],
         });
     }
     /** The room a point of the world is in: the smallest that holds it (a nook lies inside a larger room's wall). */
@@ -333,7 +333,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         else if (o.type === "shard") {
             room.shards++;
             if (objects.has("eclat")) bump(objects.get("eclat").rooms, "room", room.id, 1);
-        } else if (o.type === "secret_area") room.secret = { message: p.message ?? "", message_en: en(p.message ?? "") };
+        } else if (o.type === "secret_area") room.secrets.push({ message: p.message ?? "", message_en: en(p.message ?? "") }); // 2.221: a nook beside a recoin
         else if (o.type === "combat_zone") room.arena = true;
         else if (o.type === "om_terrain") room.base = true;
         else if (o.type === "sign") room.signs.push({ text: p.text ?? "", text_en: en(p.text ?? "") });

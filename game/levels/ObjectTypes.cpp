@@ -725,9 +725,11 @@ std::vector<ObjectTypeInfo> build() {
         t.category = ObjCategory::Platforms;
         t.defaultSize = {64, 16};
         t.editorColor = {255, 84, 104, 255};
-        t.props = {pEnum("color", "Couleur", "red", {"red", "blue"}, {"Rouge (solide au départ)", "Bleu"})};
+        t.props = {pEnum("color", "Couleur", "red", {"red", "blue", "green"}, {"Rouge (solide au départ)", "Bleu", "Vert (passage)"}),
+                   pStr("group", "Groupe", "", PropType::String, "Vide : tout le niveau ; sinon seuls l'interrupteur et les blocs du même groupe")};
         t.help = "Une seule couleur est solide à la fois : un interrupteur de couleur les inverse toutes. Placez des blocs "
-                 "rouges et bleus, puis un interrupteur.";
+                 "rouges et bleus, puis un interrupteur. Un bloc vert est un passage : là tant qu'un levier (à minuterie : "
+                 "quelques secondes), une plaque ou un événement l'ouvre.";
         add(t);
     }
     {
@@ -738,7 +740,8 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultSize = {16, 16};
         t.resizable = false;
         t.editorColor = {80, 150, 255, 255};
-        t.help = "Nova le touche : les blocs rouges et bleus du niveau s'inversent. Une mort les remet comme au départ.";
+        t.props = {pStr("group", "Groupe", "", PropType::String, "Vide : tout le niveau ; sinon seuls les blocs du même groupe")};
+        t.help = "Nova le touche : les blocs rouges et bleus du niveau (ou de son groupe) s'inversent. Une mort les remet comme au départ.";
         add(t);
     }
     {
@@ -902,7 +905,8 @@ std::vector<ObjectTypeInfo> build() {
         t.editorColor = {255, 190, 90, 255};
         t.props = {pEnum("contents", "Contenu", "brick", {"brick", "shards", "heart", "health", "vine"},
                          {"Brique (elle casse)", "Fragments", "Cœur de cristal", "Soin", "Liane"}),
-                   pInt("count", "Nombre", 1, 1, 30, "Fragments : un par coup. Liane : sa hauteur en cases de 16 px")};
+                   pInt("count", "Nombre", 1, 1, 30, "Fragments : un par coup. Liane : sa hauteur en cases de 16 px"),
+                   pBool("invisible", "Invisible", false, "Invisible et traversable tant qu'une tête ne l'a pas frappé par-dessous")};
         t.help = "Solide. Un saut par-dessous (la tête) ou une frappe sismique par-dessus le frappe : une brique casse, un bloc donne son contenu puis reste vide.";
         add(t);
     }
@@ -1221,6 +1225,7 @@ std::vector<PaletteEntry> buildPalette() {
     add("Porte à chrono (levier)", "lever", {{"duration", 8}, {"oneShot", false}});
     add("Bloc rouge", "color_block", {{"color", "red"}});
     add("Bloc bleu", "color_block", {{"color", "blue"}});
+    add("Bloc passage (vert)", "color_block", {{"color", "green"}});
     add("Interrupteur de couleur", "color_switch");
     add("Plateforme au rythme", "beat_platform");
     add("Accélérateur", "boost_pad");
@@ -1238,6 +1243,7 @@ std::vector<PaletteEntry> buildPalette() {
     add("Brique", "hit_block");
     add("Bloc à fragments", "hit_block", {{"contents", "shards"}, {"count", 5}});
     add("Bloc à cœur", "hit_block", {{"contents", "heart"}});
+    add("Bloc invisible à liane", "hit_block", {{"contents", "vine"}, {"count", 6}, {"invisible", true}});
     add("Bloc à liane", "hit_block", {{"contents", "vine"}, {"count", 4}});
     add("Marée pilotée", "tide");
     add("Balance", "balance");

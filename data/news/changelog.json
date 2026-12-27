@@ -1,4 +1,8 @@
 {
+  "2.221.0": [
+    "Outremonde : 169 salles ordinaires cachent une niche à fragments. Un bloc invisible qu'on trouve en sautant dessous fait pousser une liane jusqu'à elle (142 salles) ; ou un interrupteur de couleur fait paraître une marche et ferme la bouche de la niche (11) ; ou un levier à minuterie fait paraître des marches vertes pendant 6 secondes (16).",
+    "Éditeur : un bloc à frapper peut être invisible (on le traverse tant qu'une tête ne l'a pas frappé par-dessous) ; les blocs et interrupteurs de couleur ont un groupe (un interrupteur n'inverse que les siens) ; un bloc vert est un passage, là tant qu'un levier, une plaque ou un événement l'ouvre."
+  ],
   "2.220.0": [
     "Outremonde, mode admin : choisir un boss dans le dossier « Boss » relance son combat même s'il est déjà battu, dans sa salle telle qu'avant le combat, pour tester les réglages du site. La sauvegarde n'est pas touchée : il reste battu et ne redonne pas sa récompense.",
     "Site (Admin › Config) : un onglet « Force selon la distance » règle, pour chaque palier de 20 salles depuis le Seuil, le pourcentage de PV et de coups en plus des créatures de l'Outremonde (les boss se règlent à part). Le jeu le prend à la prochaine entrée dans l'Outremonde et le garde hors ligne ; le mode admin montre la force réglée."
