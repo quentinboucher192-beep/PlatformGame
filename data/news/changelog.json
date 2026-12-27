@@ -1,4 +1,8 @@
 {
+  "2.223.0": [
+    "Site, Admin › Config › Créatures selon la distance : chaque créature a son image dans une liste par région où l'on cherche par le nom, et chaque attaque la sienne. Dans chaque palier, on coche ou décoche aussi les attaques des autres créatures de l'Outremonde : la créature les lance avec ses propres animations (24 attaques au plus par palier).",
+    "Site : « Aperçu » joue une attaque avec les planches du jeu (préparation, coup, tirs à leur vitesse, portée) et donne ses chiffres : dégâts, portée, durées, tirs, recul."
+  ],
   "2.222.0": [
     "Site, Admin › Config › Créatures selon la distance : pour chaque créature ordinaire de l'Outremonde et chacun des cinq paliers de distance au Seuil, ses PV et ses coups en plus, réglés à part (0 à 300 %), et les attaques qu'elle peut lancer. Le jeu prend le réglage à la visite suivante et le garde hors ligne.",
     "Outremonde : plus on s'éloigne du Seuil, plus les créatures attaquent fort : chaque créature des Racines qui attaque gagne une attaque nouvelle à 40 ou 60 salles (la Volée d'aigrettes de l'akène, la Souche tremblante du souchard…). Le site montre dès quelle distance chaque attaque se débloque.",

@@ -424,14 +424,15 @@ void EnemySpawnEntity::respawn(GameWorld& w, bool dormant) {
     if (e) {
         // 2.210 (simulation 36): further from the Seuil, stronger; 2.222 (41): health and blows apart, the attacks of its
         // band of distance or those the site chose (outremonde::appliquerForces).
+        // 2.223: its attacks first, those borrowed from another creature included, then its blows (on all of them).
         const float f = obj_.prop<float>("force", 1.0f);
-        e->strengthen(obj_.prop<float>("forcePv", f), obj_.prop<float>("forceCoups", f));
         std::vector<std::string> chosen;
         if (const auto it = obj_.props.find("attaques"); it != obj_.props.end() && it->is_array())
             for (const Json& a : *it)
                 if (a.is_string()) chosen.push_back(a.get<std::string>());
         const int band = obj_.props.contains("bande") ? obj_.prop<int>("bande", 0) : static_cast<int>(std::lround((f - 1.0f) * 4.0f));
-        e->keepAttacks(band, obj_.props.contains("attaques") ? &chosen : nullptr);
+        e->keepAttacks(band, obj_.props.contains("attaques") ? &chosen : nullptr, &w);
+        e->strengthen(obj_.prop<float>("forcePv", f), obj_.prop<float>("forceCoups", f));
     }
     if (e && armored()) e->setRaidGuard(openBy_.empty(), 1.0f);  // 2.218: back after a death, as the levers leave it
     if (e && dormant) e->setDormant();

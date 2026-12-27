@@ -2,10 +2,11 @@
 // band of 20 rooms, an administrator sets its health and blows added (in %, instead of the band's, outremondeForces.ts)
 // and the attacks it may use (instead of those its definition opens at that band, « outremondeDes »): Admin › Config ›
 // Créatures selon la distance. The games read them (GET /outremonde/creatures, public), apply them to the next visit
-// built and keep them for offline play.
+// built and keep them for offline play. 2.223: an attack of another creature too (« creature:attack », simulation 42).
 
 import { audit } from "./auth";
 import catalog from "./creatureCatalog.json";
+import format from "./enemyFormat.json";
 import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { WORLD_PERCENTS } from "./outremondeForces";
 import { RULES, rateLimit } from "./ratelimit";
@@ -16,6 +17,14 @@ type Creature = { id: string; name: string; region: string; attacks: Attack[] };
 const CREATURES = new Map((catalog.creatures as Creature[]).map((c) => [c.id, c]));
 const BANDS = WORLD_PERCENTS.length;
 const MAX_PERCENT = 300; // the game caps a creature's force at × 4
+const MAX_ATTACKS = 24; // in one band, its own and those borrowed
+
+/** 2.223: the attacks `c` may use: its own (« id »), and those of every other creature (« creature:id », Enemy::keepAttacks). */
+function usable(c: Creature): Set<string> {
+    const ids = new Set(c.attacks.map((a) => a.id));
+    for (const o of CREATURES.values()) if (o.id !== c.id) for (const a of o.attacks) ids.add(`${o.id}:${a.id}`);
+    return ids;
+}
 
 type Row = { enemy: string; band: number; pv: number | null; coups: number | null; attaques: string | null; updated_by_username: string; updated_at: string };
 /** What a band of a creature changes: null, the band's (or the world's) value. */
@@ -61,6 +70,7 @@ export async function siteList(ctx: Ctx): Promise<Response> {
     for (const r of await rows(ctx)) (set.get(r.enemy) ?? set.set(r.enemy, []).get(r.enemy)!).push(r);
     return json(ctx, {
         bands: WORLD_PERCENTS.map((d, band) => ({ band, from: band * 20, to: band === BANDS - 1 ? null : band * 20 + 19, default: d })),
+        types: format.labels.attackType, // 2.223: the name of each kind of attack (its preview)
         creatures: [...CREATURES.values()].map((c) => ({
             ...c,
             set: Object.fromEntries((set.get(c.id) ?? []).map((r) => [String(r.band), { ...setting(r), updated_by: r.updated_by_username, updated_at: r.updated_at }])),
@@ -76,14 +86,14 @@ const percent = (n: unknown) => n === null || (Number.isInteger(n) && (n as numb
  */
 export async function sitePut(ctx: Ctx, auth: SiteAuth): Promise<Response> {
     await rateLimit(ctx, RULES.adminWrite, "player:" + auth.player.id);
-    const body = await readJsonObject(ctx, 8 * 1024);
+    const body = await readJsonObject(ctx, 16 * 1024);
     const c = typeof body.enemy === "string" ? CREATURES.get(body.enemy) : undefined;
     if (!c) throw Errors.validation({ enemy: "créature inconnue" });
     const bands = body.bands;
     if (!bands || typeof bands !== "object" || Array.isArray(bands)) throw Errors.validation({ bands: "aucun changement" });
     const changes = Object.entries(bands as Record<string, unknown>);
     if (changes.length === 0 || changes.length > BANDS) throw Errors.validation({ bands: "aucun changement" });
-    const ids = new Set(c.attacks.map((a) => a.id));
+    const ids = usable(c);
     const writes: { band: number; s: Setting | null }[] = [];
     for (const [band, v] of changes) {
         if (!/^[0-4]$/.test(band)) throw Errors.validation({ [band]: "palier inconnu" });
@@ -96,6 +106,7 @@ export async function sitePut(ctx: Ctx, auth: SiteAuth): Promise<Response> {
         if (!percent(pv) || !percent(coups)) throw Errors.validation({ [band]: "un pourcentage entre 0 et 300" });
         if (attaques !== null && !(Array.isArray(attaques) && attaques.every((a) => typeof a === "string" && ids.has(a)) && new Set(attaques).size === attaques.length))
             throw Errors.validation({ [band]: "une attaque que cette créature n'a pas" });
+        if (Array.isArray(attaques) && attaques.length > MAX_ATTACKS) throw Errors.validation({ [band]: `au plus ${MAX_ATTACKS} attaques` });
         const s = { pv: pv as number | null, coups: coups as number | null, attaques: attaques as string[] | null };
         writes.push({ band: Number(band), s: s.pv === null && s.coups === null && s.attaques === null ? null : s });
     }

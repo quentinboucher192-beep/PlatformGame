@@ -11,6 +11,7 @@
 
 #include "engine/core/FileUtil.h"
 #include "game/levels/ObjectTypes.h"
+#include "game/gameplay/Projectile.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -135,9 +136,26 @@ TEST_CASE("Creature catalogue: server/src/creatureCatalog.json holds L'Outremond
         if (e.path().extension() != ".json") continue;
         const auto d = FileUtil::loadJson(e.path());
         if (!d || !d->is_object() || d->contains("boss") || !(*d)["outremonde"].is_string()) continue;
+        // 2.223: each attack whole (the site's preview, the attacks another creature borrows), the sheet of its projectile.
         Json attacks = Json::array();
-        for (const Json& a : d->value("attacks", Json::array())) attacks.push_back({{"id", a["id"]}, {"name", a.value("name", a["id"].get<std::string>())}, {"des", a.value("outremondeDes", 0)}});
-        want[(*d)["id"].get<std::string>()] = {{"id", (*d)["id"]}, {"name", d->value("name", (*d)["id"].get<std::string>())}, {"region", (*d)["outremonde"]}, {"attacks", attacks}};
+        for (Json a : d->value("attacks", Json::array())) {
+            a["name"] = a.value("name", a["id"].get<std::string>());
+            a["des"] = a.value("outremondeDes", 0);
+            if (a.contains("projectile") && a["projectile"].is_string()) {
+                std::vector<std::string> sheets{"animations/projectiles.json"};
+                for (const char* more : kMoreProjectiles) sheets.push_back(more);
+                for (const std::string& sheet : sheets) {
+                    const auto clips = FileUtil::loadJson(root / "assets" / sheet);
+                    if (clips && (*clips)["clips"].contains(a["projectile"].get<std::string>())) {
+                        a["projectileSheet"] = sheet;
+                        break;
+                    }
+                }
+            }
+            attacks.push_back(a);
+        }
+        want[(*d)["id"].get<std::string>()] = {{"id", (*d)["id"]}, {"name", d->value("name", (*d)["id"].get<std::string>())}, {"region", (*d)["outremonde"]},
+                                               {"animation", (*d)["animation"]}, {"size", (*d)["size"]}, {"attacks", attacks}};
     }
     std::map<std::string, Json> got;
     for (const Json& c : (*have)["creatures"]) got[c["id"].get<std::string>()] = c;

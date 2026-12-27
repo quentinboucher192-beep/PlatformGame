@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -29,7 +30,7 @@ struct Three {
     Three() : Three({{"plain", {{"enemy", "souchard"}, {"patrol", 0}}},
                      {"strong", {{"enemy", "souchard"}, {"patrol", 0}, {"force", 2.0}}},
                      {"weak", {{"enemy", "souchard"}, {"patrol", 0}, {"force", 0.5}}}}) {}
-    explicit Three(const std::vector<std::pair<std::string, Json>>& objects) {
+    explicit Three(const std::vector<std::pair<std::string, Json>>& objects, float startX = 160) {
         content.reload();
         res.init(nullptr, &audio);
         LevelData l = LevelData::makeEmpty("test_force", "Test", "sylvanox");
@@ -49,7 +50,7 @@ struct Three {
         WorldServices s{res, audio, content, nullptr, 1.0f, 1.0f};
         w = std::make_unique<GameWorld>(s, WorldMode::Play);
         w->load(l);
-        w->startAt({160, 800});
+        w->startAt({startX, 800});
         w->fixedUpdate(PlayerInput{}, 1.0f / 120.0f);
     }
     Enemy* enemy(const std::string& id) {
@@ -138,4 +139,53 @@ TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack fro
             if (o.value("type", "") == "enemy") ++seen[o["props"].value("enemy", "")];
     }
     for (const auto& [id, plus] : second) CHECK(seen[id] >= 100);
+}
+
+// 2.223 (simulation 42): « creature:attack » chosen on the site, an attack of another creature copied onto this one: the
+// Souchard (melee) fires the Akène's « Aigrette chercheuse », with its own clips, from its own body, its blows on it too.
+TEST_CASE("outremonde force (2.223): a creature borrows the attacks of another, fires them, the same each run") {
+    const Json borrow{{"enemy", "souchard"}, {"patrol", 0}, {"forceCoups", 2.0}, {"attaques", {"akene:aigrette", "nobody:x", "akene:nope"}}};
+    auto run = [&](std::vector<float>* trace) {
+        Three t({{"borrow", borrow}}, 800);
+        Enemy* e = t.enemy("borrow");
+        CHECK(e != nullptr);
+        if (!e) return 0;
+        CHECK(e->def().attacks.size() == 1);
+        const AttackDef& a = e->def().attacks[0];
+        CHECK(a.id == "akene:aigrette" && a.type == AttackType::Projectile && a.projectile == "aigrette");
+        CHECK(a.damage == 2.0f && !a.hasOrigin && a.telegraphAnim == "telegraph" && a.attackAnim == "attack");
+        std::set<uint32_t> shots;
+        for (int i = 0; i < 120 * 8; ++i) {
+            t.w->fixedUpdate(PlayerInput{}, 1.0f / 120.0f);
+            for (const Projectile& p : t.w->projectiles())
+                if (p.owner == e->uid()) shots.insert(p.uid);
+            if (trace) trace->insert(trace->end(), {e->box.x, e->box.y, t.w->player().box.x, t.w->player().box.y, static_cast<float>(t.w->projectiles().size())});
+        }
+        return static_cast<int>(shots.size());
+    };
+    std::vector<float> one, two;
+    const int shots = run(&one);
+    CHECK(shots >= 1);
+    run(&two);
+    CHECK(one == two);
+}
+
+// Any attack of any creature on another: it keeps them all, and fights with them without fault.
+TEST_CASE("outremonde force (2.223): a creature with every attack of every other one fights on") {
+    Json all = Json::array();
+    for (const auto& e : fs::directory_iterator(fs::path(COSMIC_SOURCE_DIR) / "data" / "enemies")) {
+        const auto d = FileUtil::loadJson(e.path());
+        if (!d || !d->is_object() || d->contains("boss") || !(*d)["outremonde"].is_string()) continue;
+        for (const Json& a : d->value("attacks", Json::array())) all.push_back((*d)["id"].get<std::string>() + ":" + a["id"].get<std::string>());
+    }
+    CHECK(all.size() >= 60);
+    for (const char* who : {"souchard", "akene"}) {
+        Three t({{"all", {{"enemy", who}, {"patrol", 0}, {"attaques", all}}}}, 800);
+        Enemy* e = t.enemy("all");
+        CHECK(e != nullptr);
+        if (!e) continue;
+        CHECK(e->def().attacks.size() == all.size());
+        for (int i = 0; i < 120 * 20; ++i) t.w->fixedUpdate(PlayerInput{}, 1.0f / 120.0f);
+        CHECK(t.w->entity("all") != nullptr);
+    }
 }

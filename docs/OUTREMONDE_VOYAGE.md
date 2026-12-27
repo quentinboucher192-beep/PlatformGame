@@ -390,6 +390,10 @@ cachées, chaque type du catalogue sous son nom, et les salles ordinaires. Clavi
   la distance, `GET /outremonde/creatures`) : ses PV (`forcePv`) et ses coups (`forceCoups`) séparément, et les attaques
   qu'elle garde (`attaques`) ; `appliquerForces` les pose comme la force, gardés hors ligne
   (`<utilisateur>/online/outremonde_creatures.json`).
+  2.223 (simulation 42, coopération 25) : `attaques` peut nommer l'attaque d'une autre créature (`créature:attaque`) ;
+  `keepAttacks` la copie sur celle-ci, tirée de son propre corps (`hasOrigin` effacé) et jouée avec ses animations
+  (`telegraph` / `attack` quand elle n'a pas les noms de l'autre), puis ses coups s'y appliquent comme aux siennes.
+  Une attaque ou une créature inconnue est ignorée (le serveur les refuse déjà).
 * **L'ordre** : choisir une salle donne `Ordre::Admin` (`Commande::admin(rang)`, le rang dans la liste des fichiers mis
   bout à bout) par les entrées, comme le voyage. Le monde garde la marque (`Etat::admin`, clé « admin ») et relance la
   visite ; la scène place Nova au point d'arrivée **seulement si le compte est toujours administrateur** (une marque

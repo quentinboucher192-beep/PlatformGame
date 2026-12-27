@@ -1914,13 +1914,17 @@ TEST_CASE("mode admin 2 : la pause l'offre aux seuls admins ; Nova part dans la 
         jeu.app.popScene();
         jeu.app.runFrames(3);
 
-        // In this file: at the room's arrival.
+        // In this file: at the room's arrival (seen as she lands there: since 2.222 an Épinette near it may hit her soon after).
         game->outremondeOrder(Commande::admin(ecorce).pack());
-        jeu.app.runFrames(60);
-        game = jeu.visite();
+        bool arrivee = false;
+        for (int i = 0; i < 60 && !arrivee; ++i) {
+            jeu.app.runFrames(1);
+            game = jeu.visite();
+            arrivee = game && game->world() && pres(*game->world(), *aEcorce);
+        }
         CHECK(game && game->world() && game->outremondePartie());
         if (!game || !game->world() || !game->outremondePartie()) return;
-        CHECK(pres(*game->world(), *aEcorce));
+        CHECK(arrivee);
         CHECK(game->outremondePartie()->etat.admin == -1);
 
         // In the other file: that file opens, she is at the Déraciné's room.

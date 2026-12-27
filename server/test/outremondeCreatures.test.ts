@@ -51,4 +51,23 @@ describe("outremonde creatures", () => {
         const log = await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'admin_outremonde_creatures'").first<{ n: number }>();
         expect(log?.n).toBe(2);
     });
+
+    // 2.223: an attack of another creature (« creature:attack »), checked against the catalogue; the attacks come whole.
+    it("takes an attack borrowed from another creature, refuses one that does not exist or its own written so", async () => {
+        const cookie = await siteLogin(await newAdmin("creatureheir"));
+        const list = (await site("GET", "/config/creatures", cookie)).body.data;
+        const akene = list.creatures.find((c: any) => c.id === "akene");
+        expect(akene).toMatchObject({ animation: "animations/akene.json", size: [12, 44] });
+        expect(list.types).toMatchObject({ projectile: "Projectile visé", melee: "Corps à corps" });
+        expect(akene.attacks[0]).toMatchObject({ id: "aigrette", type: "projectile", damage: 1, range: 190, projectile: "aigrette", projectileSheet: "animations/outremonde_projectiles.json" });
+        const put = (body: unknown) => site("PUT", "/config/creatures", cookie, { body });
+        for (const bad of [["akene:nope"], ["nobody:aigrette"], ["souchard:coup_de_souche"], ["aieule_racine:" + "x"], ["akene:aigrette", "akene:aigrette"]])
+            expect((await put({ enemy: "souchard", bands: { "2": { attaques: bad } } })).status).toBe(400);
+        const many = list.creatures.filter((c: any) => c.id !== "souchard").flatMap((c: any) => c.attacks.map((a: any) => `${c.id}:${a.id}`));
+        expect((await put({ enemy: "souchard", bands: { "2": { attaques: many.slice(0, 25) } } })).status).toBe(400);
+        expect((await put({ enemy: "souchard", bands: { "2": { pv: null, coups: null, attaques: ["coup_de_souche", "akene:aigrette", "murelle:averse_de_mures"] } } })).status).toBe(200);
+        expect((await api("GET", `${V}/outremonde/creatures`)).body.data).toEqual({
+            creatures: { souchard: { "2": { attaques: ["coup_de_souche", "akene:aigrette", "murelle:averse_de_mures"] } } },
+        });
+    });
 });

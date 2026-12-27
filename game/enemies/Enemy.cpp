@@ -845,12 +845,29 @@ void Enemy::strengthen(float pv, float coups) {
     if (const float f = std::max(pv, coups); f > 1.0f) def_.scoreValue = static_cast<int>(std::lround(static_cast<float>(def_.scoreValue) * f));
 }
 
-void Enemy::keepAttacks(int band, const std::vector<std::string>* chosen) {
+void Enemy::keepAttacks(int band, const std::vector<std::string>* chosen, const GameWorld* w) {
     const size_t before = def_.attacks.size();
     std::erase_if(def_.attacks, [&](const AttackDef& a) {
         return chosen ? std::find(chosen->begin(), chosen->end(), a.id) == chosen->end() : a.outremondeDes > band;
     });
-    if (def_.attacks.size() != before) scanAttacks();  // (its cooldowns, one per attack, again)
+    // 2.223 (simulation 42): « creature:attack », an attack of another creature, copied onto this one: from its own body
+    // (the other's origin fits the other's), with its own clips when it has none of those names.
+    bool borrowed = false;
+    for (const std::string& c : chosen && w ? *chosen : std::vector<std::string>{}) {
+        const size_t colon = c.find(':');
+        const EnemyDefinition* other = colon == std::string::npos ? nullptr : w->enemyDefinition(c.substr(0, colon));
+        if (!other) continue;
+        const auto it = std::find_if(other->attacks.begin(), other->attacks.end(), [&](const AttackDef& a) { return a.id == c.substr(colon + 1); });
+        if (it == other->attacks.end()) continue;
+        AttackDef a = *it;
+        a.id = c;
+        a.hasOrigin = false;
+        if (!anim_.has(a.telegraphAnim)) a.telegraphAnim = "telegraph";
+        if (!anim_.has(a.attackAnim)) a.attackAnim = "attack";
+        def_.attacks.push_back(std::move(a));
+        borrowed = true;
+    }
+    if (borrowed || def_.attacks.size() != before) scanAttacks();  // (its cooldowns, one per attack, again)
 }
 
 void Enemy::contactDamage(GameWorld& w) {

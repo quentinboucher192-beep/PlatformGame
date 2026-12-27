@@ -2,11 +2,13 @@
 // field is the game's own number; the games read the changes at their next connection, with no new version.
 // 2.216: two more tabs, the bosses and guardians (bosses.js) and the shop prices of L'Outremonde.
 // 2.220: one more, the force of L'Outremonde's creatures by distance from the Seuil.
+// 2.223: the creatures with their pictures, the attacks lent by another creature, the preview of each attack.
 // 2.217: the room comments sent from the game's admin mode, with their follow-up (read-only).
 // 2.219: each comment shows its steps (sent, read, being done, fixed) and draws its rooms on the map of the wiki.
 
-import { ApiError, api, errorText } from "./api.js";
-import { renderBosses } from "./bosses.js";
+import { clipsOf, loadImage } from "./anim.js";
+import { ApiError, api, errorText, fileUrl } from "./api.js";
+import { picker, renderBosses } from "./bosses.js";
 import { fill, h } from "./dom.js";
 import { language, t, tn, when } from "./i18n.js";
 import { omLoader } from "./outremonde-data.js";
@@ -271,18 +273,230 @@ function renderForces(box, data, ctx) {
 const REGIONS = () => ({ racines: t("Les Racines suspendues"), lacs: t("Les Lacs du dessous"), conduits: t("Les Conduits"), sables: t("Les Sables creux"), forge: t("La Forge noyée") });
 let creatureChosen = "";
 
-function renderCreatures(box, data, ctx) {
+// 2.223: each creature with its picture (the wiki's, outremonde-fiches-art.js, scaled into its box), chosen as a boss
+// is (bosses.js); each attack with its picture (its projectile's first frame, else the creature's attack); in each band,
+// the attacks of another creature to check (« creature:attack », lent to this one: Enemy::keepAttacks), and a preview
+// of any attack played from the game's own sheets (the pack's files), with its numbers.
+const ATTACK_MAX = 24; // in one band (outremondeCreatures.ts)
+const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+const SHOOTS = new Set(["projectile", "spread", "arc", "rain", "cloud_shot"]);
+const LUNGES = new Set(["lunge", "charge", "dive"]);
+
+/** The atlas's size, read from its PNG header (its IHDR): the pictures are scaled with it. */
+function atlasSize(atlas) {
+    const at = atlas.indexOf(",") + 1;
+    const b = atob(atlas.slice(at, at + 32));
+    const n = (i) => ((b.charCodeAt(i) << 24) | (b.charCodeAt(i + 1) << 16) | (b.charCodeAt(i + 2) << 8) | b.charCodeAt(i + 3)) >>> 0;
+    return [n(16), n(20)];
+}
+
+/** The creature's picture, scaled down to fit a box of px × px (the atlas: --bp-atlas, set on the tab). */
+function creatureIcon(art, id, px = 40) {
+    const a = art.ART[`creature/${id}`];
+    const box = h("span", { class: "bp-icon", "aria-hidden": "true", style: `width:${px}px;height:${px}px` });
+    if (!a) return box;
+    const k = Math.min(1, px / Math.max(a[2], a[3]));
+    box.append(h("span", { style: `width:${a[2] * k}px;height:${a[3] * k}px;background-size:${art.size[0] * k}px ${art.size[1] * k}px;background-position:${-a[0] * k}px ${-a[1] * k}px` }));
+    return box;
+}
+
+const sheets = new Map(); // path of an animation → Promise<{fw, fh, clips, pivot, img} | null>
+/** An animation of the game and its sheet, from the asset pack (null: missing). */
+function sheet(path) {
+    if (!sheets.has(path))
+        sheets.set(
+            path,
+            (async () => {
+                const r = await fetch(fileUrl(path), { credentials: "same-origin" });
+                if (!r.ok) return null;
+                const def = await r.json();
+                const img = await loadImage(fileUrl(def.texture));
+                const { fw, fh, clips } = clipsOf(def, { width: img.naturalWidth, height: img.naturalHeight });
+                const pivot = Array.isArray(def.pivot) ? def.pivot : [fw / 2, fh];
+                return { fw, fh, clips: new Map(clips.map((c) => [c.name, c])), pivot, img };
+            })().catch(() => null),
+        );
+    return sheets.get(path);
+}
+
+/** The frame of `clip` at `time` seconds (held on its last one when it does not loop). */
+function frameAt(clip, time) {
+    const total = clip.durations.reduce((s, d) => s + d, 0);
+    let t = clip.loop ? time % total : Math.min(time, total - 1e-6);
+    for (let i = 0; i < clip.durations.length; i++) if ((t -= clip.durations[i]) < 0) return i;
+    return clip.durations.length - 1;
+}
+
+function drawFrame(g, s, clip, i, x, y, w, hgt) {
+    g.drawImage(s.img, (clip.start + i) * s.fw, clip.row * s.fh, s.fw, s.fh, x, y, w, hgt);
+}
+
+/** The clip an attack plays on `s`: its own name, or (lent by another creature, as the game does) telegraph / attack. */
+function attackClip(s, name, fallback) {
+    return s?.clips.get(name) ?? s?.clips.get(fallback) ?? s?.clips.get("idle") ?? null;
+}
+
+/** The attack's picture: its projectile's first frame, else its attacker's attack frame, fitted into px × px. */
+function attackIcon(a, from, px = 28) {
+    const canvas = h("canvas", { class: "attack-icon", width: String(px), height: String(px), "aria-hidden": "true" });
+    (async () => {
+        const proj = a.projectileSheet ? await sheet(a.projectileSheet) : null;
+        const s = proj?.clips.get(a.projectile) ? proj : await sheet(from.animation);
+        const clip = s === proj ? proj?.clips.get(a.projectile) : attackClip(s, a.attackAnim ?? "attack", "attack");
+        if (!s || !clip) return;
+        const g = canvas.getContext("2d");
+        g.imageSmoothingEnabled = false;
+        const k = Math.min(px / s.fw, px / s.fh);
+        drawFrame(g, s, clip, s === proj ? 0 : Math.floor(clip.durations.length / 2), (px - s.fw * k) / 2, (px - s.fh * k) / 2, s.fw * k, s.fh * k);
+    })();
+    return canvas;
+}
+
+/**
+ * Plays attack `a` by `who` on `canvas`, in a loop: its wind-up, its blow, its recovery and its cooldown; its shots
+ * leave with their speed, spread and gravity, the area it reaches marked (its range, its minimum one).
+ * shortcut: homing, rebounds and the special rules of a kind (vortex, mirror…) are not drawn; the panel says so.
+ */
+async function playAttack(canvas, who, a) {
+    const [s, proj] = await Promise.all([sheet(who.animation), a.projectileSheet ? sheet(a.projectileSheet) : null]);
+    const g = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height, ground = H - 14, x0 = 44;
+    const T = num(a.telegraph, 0.5), A = num(a.active, 0.2), R = num(a.recover, 0.5), C = num(a.cooldown, 1.5);
+    const range = num(a.range, 28), minRange = num(a.minRange, 0), type = a.type ?? "melee";
+    const fw = s?.fw ?? who.size[0], fh = s?.fh ?? who.size[1];
+    const sc = Math.max(0.5, Math.min(2, (W - x0 - 30) / Math.max(range, 60), (H - 30) / fh));
+    const tele = attackClip(s, a.telegraphAnim ?? "telegraph", "telegraph");
+    const blow = attackClip(s, a.attackAnim ?? "attack", "attack");
+    const idle = s?.clips.get("idle") ?? null;
+    const shotClip = proj?.clips.get(a.projectile) ?? null;
+    const shoots = SHOOTS.has(type) || typeof a.projectile === "string";
+    const color = getComputedStyle(canvas).color || "#ccc";
+    let start = 0, last = 0, cycle = -1, shots = [];
+    const fire = () => {
+        const n = Math.max(1, Math.min(12, num(a.count, 1))), speed = num(a.projectileSpeed, 160), grav = num(a.gravity, 0), spread = num(a.spread, 0);
+        let up = 0;
+        if (type === "arc" && grav > 0) up = Math.asin(Math.min(1, (range * grav) / (speed * speed))) / 2 || Math.PI / 4;
+        for (let i = 0; i < n; i++) {
+            const ang = up + ((i - (n - 1) / 2) * spread * Math.PI) / 180;
+            if (type === "rain") shots.push({ x: x0 + (range - ((i - (n - 1) / 2) * 18)) * sc, y: 6, vx: 0, vy: speed * sc, g: 0, born: 0 });
+            else shots.push({ x: x0 + fw * sc * 0.4, y: ground - fh * sc * 0.55, vx: Math.cos(ang) * speed * sc, vy: -Math.sin(ang) * speed * sc, g: grav * sc, born: 0 });
+        }
+    };
+    const tick = (now) => {
+        if (!canvas.isConnected) return;
+        start ||= now;
+        const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+        last = now;
+        const el = (now - start) / 1000, loop = T + A + R + C, t = el % loop;
+        if (Math.floor(el / loop) !== cycle && t >= T) {
+            cycle = Math.floor(el / loop);
+            if (shoots) fire();
+        }
+        g.clearRect(0, 0, W, H);
+        g.globalAlpha = 1;
+        g.strokeStyle = color;
+        g.fillStyle = color;
+        g.fillRect(0, ground, W, 1);
+        // Its reach: from its minimum range (if any) to its range, dashed.
+        g.setLineDash([4, 4]);
+        g.beginPath();
+        g.moveTo(x0 + range * sc, ground - fh * sc - 8);
+        g.lineTo(x0 + range * sc, ground);
+        if (minRange > 0) {
+            g.moveTo(x0 + minRange * sc, ground - 10);
+            g.lineTo(x0 + minRange * sc, ground);
+        }
+        g.stroke();
+        g.setLineDash([]);
+        const active = t >= T && t < T + A;
+        if (active && !shoots) {
+            g.globalAlpha = 0.3;
+            g.fillStyle = "#e5484d";
+            g.fillRect(x0 + minRange * sc, ground - fh * sc, (range - minRange) * sc, fh * sc);
+            g.globalAlpha = 1;
+        }
+        let dx = 0;
+        if (LUNGES.has(type) && t >= T && t < T + A + R) dx = Math.min(range, num(a.lungeSpeed, 260) * Math.min(t - T, A)) * sc;
+        const [clip, time] = t < T ? [tele, t] : t < T + A + R ? [blow, t - T] : [idle, t - T - A - R];
+        if (s && clip) {
+            g.imageSmoothingEnabled = false;
+            drawFrame(g, s, clip, frameAt(clip, time), x0 + dx - s.pivot[0] * sc, ground - s.pivot[1] * sc, fw * sc, fh * sc);
+        } else g.fillRect(x0 + dx - (who.size[0] * sc) / 2, ground - who.size[1] * sc, who.size[0] * sc, who.size[1] * sc);
+        shots = shots.filter((p) => p.x > -20 && p.x < W + 20 && p.y < ground + 4 && (p.born += dt) < 6);
+        for (const p of shots) {
+            p.vy += p.g * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (shotClip) {
+                const w = proj.fw * sc, hh = proj.fh * sc;
+                g.imageSmoothingEnabled = false;
+                drawFrame(g, proj, shotClip, frameAt(shotClip, p.born), p.x - w / 2, p.y - hh / 2, w, hh);
+            } else {
+                g.beginPath();
+                g.arc(p.x, p.y, Math.max(2, num(a.projectileRadius, 4) * sc), 0, Math.PI * 2);
+                g.fill();
+            }
+        }
+        requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+
+/** The preview of `a` (from creature `from`) thrown by `who`: played, then its numbers. */
+function showPreview(panel, who, a, from, types) {
+    const nf = new Intl.NumberFormat(language() === "en" ? "en" : "fr", { maximumFractionDigits: 2 });
+    const s = (v) => t("{0} s", nf.format(v));
+    const type = a.type ?? "melee";
+    const shoots = SHOOTS.has(type) || typeof a.projectile === "string";
+    const rows = [
+        [t("Genre"), tn(types?.[type] ?? type)],
+        [t("Dégâts de base"), nf.format(num(a.damage, 1))],
+        [t("Portée"), num(a.minRange, 0) > 0 ? t("{0} à {1} px", nf.format(a.minRange), nf.format(num(a.range, 28))) : t("{0} px", nf.format(num(a.range, 28)))],
+        [t("Préparation"), s(num(a.telegraph, 0.5))],
+        [t("Coup"), s(num(a.active, 0.2))],
+        [t("Repos"), s(num(a.recover, 0.5))],
+        [t("Recharge"), s(num(a.cooldown, 1.5))],
+        shoots ? [t("Tirs"), num(a.spread, 0) > 0 ? t("{0}, écartés de {1}°", nf.format(num(a.count, 1)), nf.format(a.spread)) : nf.format(num(a.count, 1))] : null,
+        shoots ? [t("Vitesse du tir"), t("{0} px/s", nf.format(num(a.projectileSpeed, 160)))] : null,
+        shoots && num(a.gravity, 0) > 0 ? [t("Gravité"), t("{0} px/s²", nf.format(a.gravity))] : null,
+        LUNGES.has(type) ? [t("Vitesse du bond"), t("{0} px/s", nf.format(num(a.lungeSpeed, 260)))] : null,
+        [t("Recul"), t("{0} px/s", nf.format(num(a.knockback, 170)))],
+        a.des > 0 ? [t("Débloquée"), t("dès {0} salles", a.des * 20)] : null,
+    ].filter(Boolean);
+    const canvas = h("canvas", { class: "attack-preview", width: "480", height: "150", role: "img", "aria-label": t("Aperçu animé de « {0} »", tn(a.name)) });
+    fill(
+        panel,
+        h("h3", {}, attackIcon(a, from), " ", t("Aperçu : {0}", tn(a.name))),
+        from.id !== who.id ? h("p", { class: "dim small" }, t("Attaque de {0}, lancée par {1} avec ses propres animations.", tn(from.name), tn(who.name))) : null,
+        canvas,
+        h("dl", { class: "attack-stats" }, rows.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+        h("p", { class: "dim small" }, t("Schéma : les tirs partent droit devant avec leur vitesse, leur écart et leur gravité ; la zone rouge est celle que touche un coup. Les tirs à tête chercheuse et les règles propres à certaines attaques ne sont pas dessinés. Les dégâts sont ceux de la créature, avant le % de coups du palier.")),
+    );
+    panel.hidden = false;
+    playAttack(canvas, who, a);
+    panel.scrollIntoView({ block: "nearest" });
+}
+
+function renderCreatures(box, data, ctx, art) {
     const regions = REGIONS();
     const byId = new Map(data.creatures.map((c) => [c.id, c]));
     if (!byId.has(creatureChosen)) creatureChosen = data.creatures[0]?.id ?? "";
-    const select = h(
-        "select",
-        { id: "creature-choice", "aria-label": t("Créature") },
-        Object.keys(regions)
-            .filter((r) => data.creatures.some((c) => c.region === r))
-            .map((r) => h("optgroup", { label: regions[r] }, data.creatures.filter((c) => c.region === r).map((c) => h("option", { value: c.id, selected: c.id === creatureChosen }, tn(c.name))))),
-    );
+    box.style.setProperty("--bp-atlas", `url("${art.ATLAS}")`);
+    const groups = Object.keys(regions)
+        .map((r) => ({ name: regions[r], subs: [{ name: regions[r], ids: data.creatures.filter((c) => c.region === r).map((c) => c.id) }] }))
+        .filter((g) => g.subs[0].ids.length);
     const editor = h("div", { class: "config-creature" });
+    const pick = picker({ ART: {}, GROUPS: groups }, data.creatures, (id) => {
+        creatureChosen = id;
+        pick.mark(id);
+        show();
+    }, { icon: (id) => creatureIcon(art, id), search: t("Chercher une créature par son nom…"), empty: t("Aucune créature ne porte ce nom.") });
+    /** « creature:attack » → {a, from}, or null when the catalogue has no such attack. */
+    const lent = (key) => {
+        const [from, id] = key.split(":");
+        const a = byId.get(from)?.attacks.find((x) => x.id === id);
+        return a ? { a, from: byId.get(from) } : null;
+    };
     const where = (b) => (b.to === null ? t("À {0} salles ou plus du Seuil", b.from) : t("À {0} à {1} salles du Seuil", b.from, b.to));
     const show = () => {
         const c = byId.get(creatureChosen);
@@ -290,33 +504,91 @@ function renderCreatures(box, data, ctx) {
         const rows = [];
         const status = h("p", { class: "status-line", role: "status" });
         const save = h("button", { type: "submit", class: "button primary" }, t("Enregistrer"));
+        const panel = h("section", { class: "card attack-panel", hidden: true, "aria-live": "polite" });
+        const preview = (a, from) => () => showPreview(panel, c, a, from, data.types);
+        const attackRow = (a, from, input, extra) =>
+            h(
+                "div",
+                { class: "config-attack" },
+                h("label", { class: "small" }, input, attackIcon(a, from), h("span", {}, tn(a.name), extra)),
+                h("button", { type: "button", class: "button ghost small", onclick: preview(a, from), "aria-label": t("Aperçu de « {0} »", tn(a.name)) }, t("Aperçu")),
+            );
+        const others = Object.keys(regions)
+            .map((r) => [r, data.creatures.filter((o) => o.region === r && o.id !== c.id && o.attacks.length)])
+            .filter(([, list]) => list.length);
         const form = h(
             "form",
             { class: "config-form" },
             h(
                 "section",
                 { class: "card config-planet" },
-                h("h2", {}, tn(c.name)),
-                c.attacks.length === 0 ? h("p", { class: "dim small" }, t("Cette créature n'attaque qu'au contact.")) : null,
+                h("h2", { class: "bp-chosen" }, creatureIcon(art, c.id), h("span", {}, tn(c.name), " ", h("span", { class: "dim small" }, regions[c.region] ?? c.region))),
+                c.attacks.length === 0 ? h("p", { class: "dim small" }, t("Cette créature n'attaque qu'au contact : coche « Choisir les attaques » pour lui en donner d'une autre.")) : null,
                 h(
                     "ul",
                     { class: "config-levels" },
                     data.bands.map((b) => {
                         const set = c.set[String(b.band)] ?? null;
-                        const num = (value, label) =>
+                        const field = (value, label) =>
                             h("input", { type: "number", min: "0", max: "300", step: "1", inputmode: "numeric", class: "relics-input", value: value ?? "", placeholder: String(b.default), "aria-label": label });
-                        const pv = num(set?.pv, t("{0} : PV en plus, en % (vide : celui du palier)", where(b)));
-                        const coups = num(set?.coups, t("{0} : coups en plus, en % (vide : celui du palier)", where(b)));
+                        const pv = field(set?.pv, t("{0} : PV en plus, en % (vide : celui du palier)", where(b)));
+                        const coups = field(set?.coups, t("{0} : coups en plus, en % (vide : celui du palier)", where(b)));
                         const open = (a) => (set?.attaques ? set.attaques.includes(a.id) : a.des <= b.band);
                         const boxes = c.attacks.map((a) => ({ a, input: h("input", { type: "checkbox", checked: open(a) }) }));
                         const custom = h("input", { type: "checkbox", checked: !!set?.attaques });
+                        // The attacks lent by others: kept in the order checked; unchecked, a row stays (to check again).
+                        const heir = new Set((set?.attaques ?? []).filter((k) => k.includes(":") && lent(k)));
+                        const heirRows = new Map();
+                        const sourceInputs = new Map();
+                        const count = h("span", { class: "dim small" });
+                        const heirList = h("div", { class: "config-heir-list" });
+                        const none = h("p", { class: "dim small" }, t("Aucune attaque héritée."));
+                        const setHeir = (key, on) => {
+                            if (on) heir.add(key);
+                            else heir.delete(key);
+                            if (on && !heirRows.has(key)) {
+                                const { a, from } = lent(key);
+                                const input = h("input", { type: "checkbox", checked: true, onchange: () => setHeir(key, input.checked) });
+                                heirRows.set(key, input);
+                                heirList.append(attackRow(a, from, input, h("span", { class: "dim" }, " · " + tn(from.name))));
+                            }
+                            if (heirRows.has(key)) heirRows.get(key).checked = on;
+                            if (sourceInputs.has(key)) sourceInputs.get(key).checked = on;
+                            none.hidden = heirRows.size > 0;
+                            count.textContent = `(${heir.size})`;
+                        };
+                        heirList.append(none);
+                        for (const k of [...heir]) setHeir(k, true);
+                        const sourceList = h("div", { class: "config-heir-source" });
+                        const source = h(
+                            "select",
+                            { "aria-label": t("{0} : créature dont hériter des attaques", where(b)) },
+                            h("option", { value: "" }, t("Choisir une créature…")),
+                            others.map(([r, list]) => h("optgroup", { label: regions[r] }, list.map((o) => h("option", { value: o.id }, tn(o.name))))),
+                        );
+                        source.addEventListener("change", () => {
+                            sourceInputs.clear();
+                            const o = byId.get(source.value);
+                            fill(
+                                sourceList,
+                                o
+                                    ? o.attacks.map((a) => {
+                                          const key = `${o.id}:${a.id}`;
+                                          const input = h("input", { type: "checkbox", checked: heir.has(key), disabled: !custom.checked, onchange: () => setHeir(key, input.checked) });
+                                          sourceInputs.set(key, input);
+                                          return attackRow(a, o, input);
+                                      })
+                                    : null,
+                            );
+                        });
                         const sync = () => {
                             for (const x of boxes) x.input.disabled = !custom.checked;
+                            for (const input of [...heirRows.values(), ...sourceInputs.values(), source]) input.disabled = !custom.checked;
                             if (!custom.checked) for (const x of boxes) x.input.checked = x.a.des <= b.band;
                         };
                         custom.addEventListener("change", sync);
                         sync();
-                        rows.push({ band: String(b.band), pv, coups, custom, boxes, before: set });
+                        rows.push({ band: String(b.band), pv, coups, custom, boxes, heir, before: set });
                         return h(
                             "li",
                             {},
@@ -324,21 +596,27 @@ function renderCreatures(box, data, ctx) {
                             h("label", {}, t("PV"), " +", pv, " %"),
                             " ",
                             h("label", {}, t("Coups"), " +", coups, " %"),
-                            c.attacks.length
-                                ? h(
-                                      "fieldset",
-                                      { class: "config-attacks" },
-                                      h("legend", { class: "small" }, h("label", {}, custom, " ", t("Choisir les attaques (sinon : celles du monde)"))),
-                                      boxes.map(({ a, input }) =>
-                                          h("label", { class: "small" }, input, " ", tn(a.name), a.des > 0 ? h("span", { class: "dim" }, " · " + t("débloquée dès {0} salles", a.des * 20)) : null),
-                                      ),
-                                  )
-                                : null,
+                            h(
+                                "fieldset",
+                                { class: "config-attacks" },
+                                h("legend", { class: "small" }, h("label", {}, custom, " ", t("Choisir les attaques (sinon : celles du monde)"))),
+                                boxes.map(({ a, input }) => attackRow(a, c, input, a.des > 0 ? h("span", { class: "dim" }, " · " + t("débloquée dès {0} salles", a.des * 20)) : null)),
+                                h(
+                                    "details",
+                                    { class: "config-heir", open: heir.size > 0 },
+                                    h("summary", { class: "small" }, t("Hériter d'une autre créature"), " ", count),
+                                    h("p", { class: "dim small" }, t("Une attaque d'une autre créature, lancée par celle-ci avec ses propres animations. Coche d'abord « Choisir les attaques ».")),
+                                    heirList,
+                                    h("label", { class: "small config-heir-choice" }, t("Chez"), " ", source),
+                                    sourceList,
+                                ),
+                            ),
                             set?.updated_by ? h("span", { class: "dim small" }, t("changé par {0} le {1}", set.updated_by, when(set.updated_at))) : null,
                         );
                     }),
                 ),
             ),
+            panel,
             h("div", { class: "config-actions" }, save, status),
         );
         form.addEventListener("submit", async (ev) => {
@@ -353,7 +631,12 @@ function renderCreatures(box, data, ctx) {
                         input.focus();
                         return;
                     }
-                const attaques = r.custom.checked ? r.boxes.filter((x) => x.input.checked).map((x) => x.a.id) : null;
+                const attaques = r.custom.checked ? [...r.boxes.filter((x) => x.input.checked).map((x) => x.a.id), ...r.heir] : null;
+                if (attaques && attaques.length > ATTACK_MAX) {
+                    status.textContent = t("Au plus {0} attaques par palier.", ATTACK_MAX);
+                    r.custom.focus();
+                    return;
+                }
                 const was = r.before ?? { pv: null, coups: null, attaques: null };
                 const same = pv === was.pv && coups === was.coups && JSON.stringify(attaques) === JSON.stringify(was.attaques ?? null);
                 if (!same) bands[r.band] = pv === null && coups === null && attaques === null ? null : { pv, coups, attaques };
@@ -365,7 +648,7 @@ function renderCreatures(box, data, ctx) {
             save.disabled = true;
             status.textContent = t("Enregistrement…");
             try {
-                renderCreatures(box, await api("PUT", "/config/creatures", { enemy: c.id, bands }), ctx);
+                renderCreatures(box, await api("PUT", "/config/creatures", { enemy: c.id, bands }), ctx, art);
                 box.querySelector(".config-actions .status-line").textContent = t("Enregistré : chaque jeu en ligne le prend à sa prochaine entrée dans l'Outremonde (ou après une chute) et le garde hors ligne.");
             } catch (e) {
                 if (e instanceof ApiError && e.sessionLost) return ctx.sessionLost(e);
@@ -375,18 +658,16 @@ function renderCreatures(box, data, ctx) {
         });
         fill(editor, form);
     };
-    select.addEventListener("change", () => {
-        creatureChosen = select.value;
-        show();
-    });
+    pick.mark(creatureChosen);
     show();
     fill(
         box,
-        h("p", { class: "dim" }, t("Pour chaque créature et chaque palier de distance au Seuil : ses PV et ses coups en plus (vide : le pourcentage du palier, « Force selon la distance »), et les attaques qu'elle peut lancer. Sans choix, le monde ouvre ses attaques plus fortes à mesure qu'on s'éloigne. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.")),
-        h("label", { class: "config-creature-choice" }, t("Créature"), " ", select),
+        h("p", { class: "dim" }, t("Pour chaque créature et chaque palier de distance au Seuil : ses PV et ses coups en plus (vide : le pourcentage du palier, « Force selon la distance »), et les attaques qu'elle peut lancer, les siennes ou celles d'une autre créature. Sans choix, le monde ouvre ses attaques plus fortes à mesure qu'on s'éloigne. « Aperçu » joue une attaque avec ses chiffres. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.")),
+        pick.el,
         editor,
     );
 }
+
 
 const STATUS = () => ({ lu: t("Lu"), en_cours: t("En cours"), corrige: t("Corrigé"), ecarte: t("Pas retenu") });
 
@@ -569,7 +850,14 @@ const TABS = () => [
     ["bosses", t("Boss et gardiens"), renderBosses],
     ["prices", t("Prix des boutiques"), async (box, ctx) => renderPrices(box, await api("GET", "/config/prices"), ctx)],
     ["forces", t("Force selon la distance"), async (box, ctx) => renderForces(box, await api("GET", "/config/forces"), ctx)],
-    ["creatures", t("Créatures selon la distance"), async (box, ctx) => renderCreatures(box, await api("GET", "/config/creatures"), ctx)],
+    [
+        "creatures",
+        t("Créatures selon la distance"),
+        async (box, ctx) => {
+            const [data, m] = await Promise.all([api("GET", "/config/creatures"), import("./outremonde-fiches-art.js")]);
+            renderCreatures(box, data, ctx, { ATLAS: m.ATLAS, ART: m.ART, size: atlasSize(m.ATLAS) });
+        },
+    ],
     ["comments", t("Commentaires des salles"), async (box) => renderComments(box, await api("GET", "/config/comments"))],
 ];
 let tab = "relics";

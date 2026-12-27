@@ -22,8 +22,12 @@ function icon(art, id) {
     return box;
 }
 
-/** The chooser: a search, then each category (folded) and its places, each boss a button with its picture. */
-function picker(art, bosses, onChoose) {
+/**
+ * The chooser: a search, then each category (folded) and its places, each boss a button with its picture. 2.223: also
+ * the creatures' (config.js), with their own pictures and words (`words`: icon(id), search, empty).
+ */
+export function picker(art, bosses, onChoose, words = {}) {
+    const iconOf = words.icon ?? ((id) => icon(art, id));
     const byId = new Map(bosses.map((b) => [b.id, b]));
     const known = new Set(art.GROUPS.flatMap((g) => g.subs.flatMap((s) => s.ids)));
     const groups = art.GROUPS.map((g) => ({ name: g.name, subs: g.subs.map((s) => ({ name: s.name, ids: s.ids.filter((id) => byId.has(id)) })).filter((s) => s.ids.length) }));
@@ -38,19 +42,19 @@ function picker(art, bosses, onChoose) {
             const ids = [...s.ids].sort((a, b) => sorter.compare(tn(byId.get(a).name), tn(byId.get(b).name)));
             for (const id of ids) {
                 where.set(id, g.name === "Autres" ? labels.Autres : `${labels[g.name] ?? g.name} › ${tn(s.name)}`);
-                buttons.set(id, h("button", { type: "button", class: "bp-choice", "aria-pressed": "false", dataset: { id, find: fold(`${tn(byId.get(id).name)} ${byId.get(id).name} ${id}`) }, onclick: () => onChoose(id) }, icon(art, id), h("span", { class: "bp-name" }, tn(byId.get(id).name))));
+                buttons.set(id, h("button", { type: "button", class: "bp-choice", "aria-pressed": "false", dataset: { id, find: fold(`${tn(byId.get(id).name)} ${byId.get(id).name} ${id}`) }, onclick: () => onChoose(id) }, iconOf(id), h("span", { class: "bp-name" }, tn(byId.get(id).name))));
             }
             return h("div", { class: "bp-sub" }, g.subs.length > 1 || s.name !== g.name ? h("h4", {}, tn(s.name), " ", h("span", { class: "dim small" }, `(${ids.length})`)) : null, h("div", { class: "bp-grid" }, ids.map((id) => buttons.get(id))));
         });
         const count = g.subs.reduce((n, s) => n + s.ids.length, 0);
         return h("details", { class: "bp-cat" }, h("summary", {}, labels[g.name] ?? g.name, " ", h("span", { class: "dim small" }, `(${count})`)), subs);
     });
-    const empty = h("p", { class: "dim small", hidden: true }, t("Aucun boss ne porte ce nom."));
+    const empty = h("p", { class: "dim small", hidden: true }, words.empty ?? t("Aucun boss ne porte ce nom."));
     const search = h("input", {
         type: "search",
         class: "bp-search",
-        placeholder: t("Chercher un boss par son nom…"),
-        "aria-label": t("Chercher un boss par son nom"),
+        placeholder: words.search ?? t("Chercher un boss par son nom…"),
+        "aria-label": words.search ?? t("Chercher un boss par son nom"),
         oninput: () => {
             const q = fold(search.value.trim());
             let any = false;
@@ -76,7 +80,7 @@ function picker(art, bosses, onChoose) {
     return {
         el: box,
         where: (id) => where.get(id) ?? "",
-        icon: (id) => icon(art, id),
+        icon: iconOf,
         /** Marks the boss chosen, its category opened. */
         mark(id) {
             for (const [k, b] of buttons) b.setAttribute("aria-pressed", k === id ? "true" : "false");

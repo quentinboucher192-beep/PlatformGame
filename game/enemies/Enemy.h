@@ -238,8 +238,9 @@ public:
     void strengthen(float pv, float coups);
     /// 2.222 (simulation 41), L'Outremonde: the attacks it keeps at `band` of distance from the Seuil — those `chosen`
     /// names (the site's), else those its definition opens there (AttackDef::outremondeDes ≤ band). Out of L'Outremonde
-    /// (band 0, nothing chosen): its attacks of before.
-    void keepAttacks(int band, const std::vector<std::string>* chosen = nullptr);
+    /// (band 0, nothing chosen): its attacks of before. 2.223 (simulation 42): a name « creature:attack » chosen adds a copy
+    /// of that attack of another creature of `w` (Config › Créatures selon la distance: « Hériter d'une autre créature »).
+    void keepAttacks(int band, const std::vector<std::string>* chosen = nullptr, const GameWorld* w = nullptr);
     /// 2.68: health taken at once from outside its own rules (one of its weak points broken).
     void wound(GameWorld& w, float amount);
     /// Raid « L'Horloger » (the Forgeron-fourneau's rewind, game/raid/ForgeronRoutine): health given back from outside its own

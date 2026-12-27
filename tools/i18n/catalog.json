@@ -6290,6 +6290,7 @@
   {
    "fr": "Aperçu",
    "where": [
+    "server/site/config.js",
     "ui/screens/OnlineMigration.cpp"
    ]
   },
@@ -6332,6 +6333,7 @@
   {
    "fr": "Aperçu : {0}",
    "where": [
+    "server/site/config.js",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -6339,6 +6341,12 @@
    "fr": "Aperçu activé : tout est débloqué",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu animé de « {0} »",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -6411,6 +6419,12 @@
    "fr": "Aperçu de votre profil",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aperçu de « {0} »",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -8823,6 +8837,12 @@
    ]
   },
   {
+   "fr": "Attaque de {0}, lancée par {1} avec ses propres animations.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Attaque dirigée : maintenez Haut en attaquant pour frapper au-dessus de Nova, au sol comme en l'air ; en l'air, maintenez Bas pour frapper en dessous. Au sol, Bas reste « s'accroupir » (l'attaque frappe alors devant, comme avant) et, avec la Frappe sismique, Bas + Attaque en l'air reste la frappe sismique. Ces coups touchent les ennemis (mêmes dégâts, même recul) et les objets cassables comme le coup vers l'avant, avec leurs propres animations et leur arc de lame ; un coup vers le bas en l'air rebondit toujours sur l'ennemi touché et rend les sauts en l'air, comme avant. La direction est celle choisie au début du coup. Expliqué dans Paramètres › Clavier / souris et Manette, et dans le tutoriel.",
    "where": [
     "data/news/changelog.json"
@@ -9586,6 +9606,18 @@
    "fr": "Au plus un an à l'avance.",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "au plus {0} attaques",
+   "where": [
+    "server/src/outremondeCreatures.ts"
+   ]
+  },
+  {
+   "fr": "Au plus {0} attaques par palier.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -11339,6 +11371,12 @@
    ]
   },
   {
+   "fr": "Aucune attaque héritée.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Aucune attaque lancée sur la période.",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -11469,6 +11507,12 @@
    "fr": "Aucune création ouverte. Choisissez-en une dans l'explorateur (celles du serveur et vos brouillons), « + Nouvelle » pour en commencer une, ou « Importer… » pour découper une planche d'images : glissez un PNG dans la fenêtre, ou déposez-le dans le dossier « Images à importer » du jeu.",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Aucune créature ne porte ce nom.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -20411,7 +20455,7 @@
    ]
   },
   {
-   "fr": "Cette créature n'attaque qu'au contact.",
+   "fr": "Cette créature n'attaque qu'au contact : coche « Choisir les attaques » pour lui en donner d'une autre.",
    "where": [
     "server/site/config.js"
    ]
@@ -22450,6 +22494,12 @@
    ]
   },
   {
+   "fr": "Chercher une créature par son nom…",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Chercheuse",
    "where": [
     "game/outremonde/Compagnons.cpp"
@@ -22489,6 +22539,12 @@
    "fr": "Cheville d'acier",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
+   ]
+  },
+  {
+   "fr": "Chez",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -22631,6 +22687,12 @@
    "fr": "Choisir un fichier…",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Choisir une créature…",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -29089,6 +29151,12 @@
    ]
   },
   {
+   "fr": "Coup",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Coup de balancier",
    "where": [
     "data/enemies/fondeur.json"
@@ -30626,7 +30694,6 @@
   {
    "fr": "Créature",
    "where": [
-    "server/site/config.js",
     "server/site/outremonde-data.js",
     "server/site/outremonde.js"
    ]
@@ -36403,6 +36470,12 @@
    ]
   },
   {
+   "fr": "dès {0} salles",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Dès {0} étoiles",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -36426,6 +36499,12 @@
    "fr": "Débloquer les 26 morceaux du juke-box.",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Débloquée",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -37969,6 +38048,12 @@
    "fr": "Dégâts d'un éclat (0 = du tir)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts de base",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -48757,6 +48842,12 @@
    ]
   },
   {
+   "fr": "Genre",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Gerbe de la cheminée",
    "where": [
     "data/enemies/forgeron_fourneau.json"
@@ -50525,6 +50616,7 @@
     "data/raids/horloger/archives/zone_2.json",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
+    "server/site/config.js",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
@@ -52774,6 +52866,12 @@
    "fr": "Hélicoptère géant",
    "where": [
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Hériter d'une autre créature",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -93272,6 +93370,7 @@
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
+    "server/site/config.js",
     "server/site/outremonde.js",
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -93678,7 +93777,7 @@
    ]
   },
   {
-   "fr": "Pour chaque créature et chaque palier de distance au Seuil : ses PV et ses coups en plus (vide : le pourcentage du palier, « Force selon la distance »), et les attaques qu'elle peut lancer. Sans choix, le monde ouvre ses attaques plus fortes à mesure qu'on s'éloigne. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.",
+   "fr": "Pour chaque créature et chaque palier de distance au Seuil : ses PV et ses coups en plus (vide : le pourcentage du palier, « Force selon la distance »), et les attaques qu'elle peut lancer, les siennes ou celles d'une autre créature. Sans choix, le monde ouvre ses attaques plus fortes à mesure qu'on s'éloigne. « Aperçu » joue une attaque avec ses chiffres. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.",
    "where": [
     "server/site/config.js"
    ]
@@ -95309,6 +95408,12 @@
    "fr": "Préférences",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Préparation",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -99227,6 +99332,7 @@
    "where": [
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
+    "server/site/config.js",
     "server/site/outremonde.js",
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -100060,7 +100166,8 @@
    "fr": "Recul",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
-    "game/powers/PowerStats.cpp"
+    "game/powers/PowerStats.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -102564,6 +102671,7 @@
   {
    "fr": "Repos",
    "where": [
+    "server/site/config.js",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -109082,6 +109190,12 @@
    ]
   },
   {
+   "fr": "Schéma : les tirs partent droit devant avec leur vitesse, leur écart et leur gravité ; la zone rouge est celle que touche un coup. Les tirs à tête chercheuse et les règles propres à certaines attaques ne sont pas dessinés. Les dégâts sont ceux de la créature, avant le % de coups du palier.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Schéma animé · annonce {0} s, montez",
    "where": [
     "ui/screens/RaidSheetSketch.cpp"
@@ -111756,6 +111870,12 @@
    ]
   },
   {
+   "fr": "Site : « Aperçu » joue une attaque avec les planches du jeu (préparation, coup, tirs à leur vitesse, portée) et donne ses chiffres : dégâts, portée, durées, tirs, recul.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Site communautaire : niveaux des joueurs, classements vérifiés, commentaires, notes, favoris, créateurs, profils et forum, avec le même compte que dans le jeu.",
    "where": [
     "data/news/changelog.json"
@@ -111843,6 +111963,12 @@
   },
   {
    "fr": "Site, Admin › Config › Commentaires des salles : chaque commentaire envoyé du jeu, du plus récent au plus ancien, avec son avancement (lu, en cours, corrigé, pas retenu), la version qui livre la correction et les autres salles du même genre changées avec elle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site, Admin › Config › Créatures selon la distance : chaque créature a son image dans une liste par région où l'on cherche par le nom, et chaque attaque la sienne. Dans chaque palier, on coche ou décoche aussi les attaques des autres créatures de l'Outremonde : la créature les lance avec ses propres animations (24 attaques au plus par palier).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -119771,7 +119897,8 @@
   {
    "fr": "Tirs",
    "where": [
-    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+    "editors/enemy_editor/EnemyEditorMechanics.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -125714,6 +125841,12 @@
    ]
   },
   {
+   "fr": "Une attaque d'une autre créature, lancée par celle-ci avec ses propres animations. Coche d'abord « Choisir les attaques ».",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "une attaque que cette créature n'a pas",
    "where": [
     "server/src/outremondeCreatures.ts"
@@ -130481,6 +130614,12 @@
    ]
   },
   {
+   "fr": "Vitesse du bond",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Vitesse du grappin",
    "where": [
     "game/powers/PowerStats.cpp"
@@ -130503,6 +130642,12 @@
    "fr": "Vitesse du temps (x)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse du tir",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -134704,6 +134849,12 @@
    "fr": "{0} : court ({1} à {2} images)",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : créature dont hériter des attaques",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -138926,6 +139077,7 @@
     "data/raids/horloger_sheets.json",
     "game/enemies/BossAttackSheet.cpp",
     "game/raid/BossHitboxes.cpp",
+    "server/site/config.js",
     "ui/screens/MountGuideScene.cpp"
    ]
   },
@@ -138936,9 +139088,21 @@
    ]
   },
   {
+   "fr": "{0} px/s",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "{0} px/s · × {1} en poursuite",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "{0} px/s²",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -139344,6 +139508,7 @@
     "data/raids/asterion_sheets.json",
     "data/raids/horloger_sheets.json",
     "server/site/assets.js",
+    "server/site/config.js",
     "server/site/outremonde.js"
    ]
   },
@@ -141076,6 +141241,12 @@
    ]
   },
   {
+   "fr": "{0} à {1} px",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "{0} à {1} sur {2}",
    "where": [
     "ui/screens/AdminModeration.cpp"
@@ -141292,6 +141463,12 @@
    "fr": "{0}, à l'import du {1} :",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "{0}, écartés de {1}°",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {

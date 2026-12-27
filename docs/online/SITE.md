@@ -551,6 +551,17 @@ attaque qu'il ne connaît pas. Les réglages vont dans `outremonde_creatures` (m
 ligne les relit (`GET /outremonde/creatures`, public), les garde hors ligne (`<utilisateur>/online/outremonde_creatures.json`)
 et les pose sur la prochaine visite construite.
 
+2.223 : chaque créature a son image (celle du wiki, `outremonde-fiches-art.js`, réduite à sa case) dans une liste par
+région où l'on cherche par le nom (le `picker` des boss, `bosses.js`), et chaque attaque la sienne (la première image de
+son tir, sinon l'image d'attaque de la créature). Dans chaque palier, « Hériter d'une autre créature » coche ou décoche
+les attaques des autres créatures de l'Outremonde (`créature:attaque`, 24 attaques au plus par palier) : la créature les
+lance avec ses propres animations (`Enemy::keepAttacks`, simulation 42). « Aperçu » joue l'attaque avec les planches du
+jeu (le paquet d'assets, `GET /assets/file`) : préparation, coup, repos et recharge à leur durée, tirs à leur vitesse,
+leur écart et leur gravité, portée marquée ; puis ses chiffres (genre, dégâts, portée, temps, tirs, recul). Le schéma ne
+dessine ni le guidage des tirs ni les règles propres à certaines attaques, et le dit. Le catalogue porte pour cela
+l'animation et la taille de chaque créature, ses attaques entières et la planche de chaque tir (`projectileSheet`, de
+`animations/projectiles.json` ou de `kMoreProjectiles`).
+
 ### Config › Commentaires des salles (2.217)
 
 Le quatrième onglet liste, du plus récent au plus ancien, les commentaires qu'un administrateur envoie du mode admin
