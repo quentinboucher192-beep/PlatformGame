@@ -6290,6 +6290,7 @@
   {
    "fr": "Aperçu",
    "where": [
+    "server/site/bosses.js",
     "server/site/config.js",
     "ui/screens/OnlineMigration.cpp"
    ]
@@ -6333,7 +6334,7 @@
   {
    "fr": "Aperçu : {0}",
    "where": [
-    "server/site/config.js",
+    "server/site/attack-preview.js",
     "ui/screens/AdminCreations.cpp"
    ]
   },
@@ -6346,7 +6347,7 @@
   {
    "fr": "Aperçu animé de « {0} »",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -6424,6 +6425,7 @@
   {
    "fr": "Aperçu de « {0} »",
    "where": [
+    "server/site/bosses.js",
     "server/site/config.js"
    ]
   },
@@ -8839,7 +8841,7 @@
   {
    "fr": "Attaque de {0}, lancée par {1} avec ses propres animations.",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -12475,6 +12477,12 @@
    ]
   },
   {
+   "fr": "Autres entités",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "Autres fils",
    "where": [
     "engine/core/ReportExtras.cpp",
@@ -15105,6 +15113,7 @@
   {
    "fr": "Boss et gardiens",
    "where": [
+    "server/site/bosses.js",
     "server/site/config.js"
    ]
   },
@@ -20509,6 +20518,12 @@
    ]
   },
   {
+   "fr": "Cette entité n'a aucune attaque.",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "Cette entité n'a pas d'animation.",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp"
@@ -22544,6 +22559,7 @@
   {
    "fr": "Chez",
    "where": [
+    "server/site/bosses.js",
     "server/site/config.js"
    ]
   },
@@ -29153,7 +29169,7 @@
   {
    "fr": "Coup",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -36472,7 +36488,7 @@
   {
    "fr": "dès {0} salles",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -36504,7 +36520,7 @@
   {
    "fr": "Débloquée",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -38053,7 +38069,7 @@
   {
    "fr": "Dégâts de base",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -48844,7 +48860,7 @@
   {
    "fr": "Genre",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -50616,7 +50632,7 @@
     "data/raids/horloger/archives/zone_2.json",
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
-    "server/site/config.js",
+    "server/site/attack-preview.js",
     "ui/studio/StudioCanvas.cpp"
    ]
   },
@@ -52872,6 +52888,18 @@
    "fr": "Hériter d'une autre créature",
    "where": [
     "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Hériter d'une autre entité ({0})",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
+   "fr": "héritée de {0}",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -59276,6 +59304,12 @@
    "fr": "L'Outremonde a changé",
    "where": [
     "game/GameServices.cpp"
+   ]
+  },
+  {
+   "fr": "L'Outremonde joue enfin les boss et gardiens réglés sur le site (Admin › Config › Boss et gardiens) : leur dernière révision publiée, dès que le jeu l'a reçue. Jusqu'ici, seuls les niveaux de la campagne la prenaient.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -93370,7 +93404,7 @@
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
-    "server/site/config.js",
+    "server/site/attack-preview.js",
     "server/site/outremonde.js",
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -95413,7 +95447,7 @@
   {
    "fr": "Préparation",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -99332,7 +99366,7 @@
    "where": [
     "game/enemies/BossAttackSheet.cpp",
     "game/powers/PowerStats.cpp",
-    "server/site/config.js",
+    "server/site/attack-preview.js",
     "server/site/outremonde.js",
     "ui/screens/MountGuideScene.cpp"
    ]
@@ -100167,7 +100201,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/powers/PowerStats.cpp",
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -102671,7 +102705,7 @@
   {
    "fr": "Repos",
    "where": [
-    "server/site/config.js",
+    "server/site/attack-preview.js",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -103163,6 +103197,7 @@
     "editors/level_editor/LevelEditorLayout.cpp",
     "server/site/assets.js",
     "server/site/avis.js",
+    "server/site/bosses.js",
     "server/site/communaute.js",
     "ui/online/RaidTestGuests.cpp",
     "ui/screens/AdminAssets.cpp",
@@ -103338,6 +103373,12 @@
    "fr": "Retirer {0} du projet ?",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retirer « {0} »",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {
@@ -109190,9 +109231,9 @@
    ]
   },
   {
-   "fr": "Schéma : les tirs partent droit devant avec leur vitesse, leur écart et leur gravité ; la zone rouge est celle que touche un coup. Les tirs à tête chercheuse et les règles propres à certaines attaques ne sont pas dessinés. Les dégâts sont ceux de la créature, avant le % de coups du palier.",
+   "fr": "Schéma : les tirs partent droit devant avec leur vitesse, leur écart et leur gravité ; la zone rouge est celle que touche un coup. Les tirs à tête chercheuse et les règles propres à certaines attaques ne sont pas dessinés. Les dégâts sont ceux de la définition, avant le % de coups d'un palier de l'Outremonde.",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -111975,6 +112016,12 @@
   },
   {
    "fr": "Site, Admin › Config › Créatures selon la distance : pour chaque créature ordinaire de l'Outremonde et chacun des cinq paliers de distance au Seuil, ses PV et ses coups en plus, réglés à part (0 à 300 %), et les attaques qu'elle peut lancer. Le jeu prend le réglage à la visite suivante et le garde hors ligne.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Site, Boss et gardiens : chaque attaque a son image et son « Aperçu » animé avec ses chiffres, et un boss peut hériter des attaques d'une autre entité (à cocher ou décocher, puis à choisir dans chaque phase).",
    "where": [
     "data/news/changelog.json"
    ]
@@ -119898,7 +119945,7 @@
    "fr": "Tirs",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -125841,6 +125888,12 @@
    ]
   },
   {
+   "fr": "Une attaque cochée rejoint celles du boss : coche-la ensuite dans les phases où il peut la lancer. Les attaques propres à un boss (cage, miroir, tourbillon…) peuvent avoir besoin de son arène.",
+   "where": [
+    "server/site/bosses.js"
+   ]
+  },
+  {
    "fr": "Une attaque d'une autre créature, lancée par celle-ci avec ses propres animations. Coche d'abord « Choisir les attaques ».",
    "where": [
     "server/site/config.js"
@@ -130616,7 +130669,7 @@
   {
    "fr": "Vitesse du bond",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -130647,7 +130700,7 @@
   {
    "fr": "Vitesse du tir",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -139077,7 +139130,7 @@
     "data/raids/horloger_sheets.json",
     "game/enemies/BossAttackSheet.cpp",
     "game/raid/BossHitboxes.cpp",
-    "server/site/config.js",
+    "server/site/attack-preview.js",
     "ui/screens/MountGuideScene.cpp"
    ]
   },
@@ -139090,7 +139143,7 @@
   {
    "fr": "{0} px/s",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -139102,7 +139155,7 @@
   {
    "fr": "{0} px/s²",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -139508,7 +139561,7 @@
     "data/raids/asterion_sheets.json",
     "data/raids/horloger_sheets.json",
     "server/site/assets.js",
-    "server/site/config.js",
+    "server/site/attack-preview.js",
     "server/site/outremonde.js"
    ]
   },
@@ -141243,7 +141296,7 @@
   {
    "fr": "{0} à {1} px",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -141468,7 +141521,7 @@
   {
    "fr": "{0}, écartés de {1}°",
    "where": [
-    "server/site/config.js"
+    "server/site/attack-preview.js"
    ]
   },
   {
@@ -147093,6 +147146,12 @@
    "fr": "œufs à faire éclore",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
+   ]
+  },
+  {
+   "fr": "— choisir —",
+   "where": [
+    "server/site/bosses.js"
    ]
   },
   {

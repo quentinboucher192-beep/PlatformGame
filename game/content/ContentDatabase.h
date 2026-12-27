@@ -126,7 +126,8 @@ public:
     bool setEnemyRevision(int revision, EnemyDefinition def, bool created = false);
     void removeEnemyRevision(const std::string& id, int revision);
     const EnemyDefinition* enemyRevision(const std::string& id, int revision) const;
-    /// The binding of a level: {} unless it is a built-in level (campaign); only native ids.
+    /// The binding of a level: {} unless it is a built-in level (campaign); only native ids. 2.224: L'Outremonde's
+    /// own files (ids « outremonde », « outremonde_antichambre », never a level of the content) play setNativeCurrent's.
     std::map<std::string, int> enemyBindingOf(const std::string& levelId, const Json& metadata) const;
     std::map<std::string, int> enemyBindingOf(const LevelData& level) const { return enemyBindingOf(level.id, level.metadata); }
     /// The definition `id` plays with this binding: the bound revision (nullptr when this game
@@ -149,6 +150,8 @@ public:
     std::vector<std::string> createdEnemies() const;
     /// Every entity made online forgotten, with its revisions (another server).
     void forgetCreatedEnemies();
+    /// 2.224: each native's current revision online (given before: setEnemyRevision), what L'Outremonde plays.
+    void setNativeCurrent(std::map<std::string, int> current);
     /// A native, or an entity made online: its definition comes from Cosmic Online's revisions.
     bool isOnlineEnemy(const std::string& id) const { return isNativeEnemy(id) || isCreatedEnemy(id); }
     /// Entities made online then deleted by an administrator (« Supprimer… », docs/ENEMY_FORMAT.md): still
@@ -195,6 +198,7 @@ private:
     std::shared_ptr<std::mutex> medalTimesMutex_ = std::make_shared<std::mutex>();  // loadLevel runs on workers too
     /// The entities made online and the revision each one plays (guarded by the same mutex).
     std::map<std::string, int> created_;
+    std::map<std::string, int> nativeCurrent_;  // 2.224: setNativeCurrent (guarded by the same mutex)
     std::set<std::string> deleted_;  // entities made online then deleted (guarded by the same mutex)
     std::map<std::string, PowerDefinition> powers_;
     std::vector<PackageInfo> packages_;

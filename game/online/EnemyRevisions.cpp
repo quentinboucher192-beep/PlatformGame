@@ -237,7 +237,7 @@ std::vector<EnemyRevisionFile> EnemyRevisionStore::applyManifest(const Json& dat
     for (const auto& [path, a] : index_.value("assets", Json::object()).items())
         if (!assets.contains(path) && deleted.count(assetOwner(path))) assets[path] = a;
     index_["assets"] = assets;
-    content.setDeletedEnemies(deleted);
+    applyCreated(content);  // the deleted ones, and the current revisions already here
     return todo;
 }
 
@@ -404,15 +404,22 @@ void EnemyRevisionStore::applyCreated(ContentDatabase& content) const {
     content.setDeletedEnemies(deletedEnemies());
     const Json current = index_.value("current", Json::object());
     const Json created = index_.value("created", Json::object());
+    // Its current revision; meanwhile (a download refused), the newest one kept.
+    auto playable = [&](const std::string& id) {
+        for (int r = jget<int>(current, id.c_str(), 0); r >= 1; --r)
+            if (content.enemyRevision(id, r)) return r;
+        return 0;
+    };
     for (const auto& [id, name] : created.items()) {
         if (content.isNativeEnemy(id)) continue;
-        const int cur = jget<int>(current, id.c_str(), 0);
-        // Its current revision; meanwhile (a download refused), the newest one kept.
-        int play = 0;
-        for (int r = cur; r >= 1 && !play; --r)
-            if (content.enemyRevision(id, r)) play = r;
-        if (play > 0) content.setCreatedEnemy(id, play);
+        if (const int play = playable(id)) content.setCreatedEnemy(id, play);
     }
+    // 2.224: a native's, played by L'Outremonde (ContentDatabase::enemyBindingOf).
+    std::map<std::string, int> natives;
+    for (const auto& [id, rev] : current.items())
+        if (content.isNativeEnemy(id))
+            if (const int play = playable(id)) natives[id] = play;
+    content.setNativeCurrent(std::move(natives));
 }
 
 bool EnemyRevisionStore::install(ContentDatabase& content, const EnemyRevisionFile& f, const std::string& bytes, std::string* error) {
@@ -436,8 +443,12 @@ bool EnemyRevisionStore::install(ContentDatabase& content, const EnemyRevisionFi
                                          {"sha256", f.sha256},
                                          {"size", static_cast<int64_t>(bytes.size())},
                                          {"min_game_version", f.minGameVersion}};
+    // The server's current revision is its newest (enemyRevisions.ts, currentRevisions): one just published is it.
+    if (!index_["current"].is_object()) index_["current"] = Json::object();
+    if (jget<int>(index_["current"], f.enemyId.c_str(), 0) < f.revision) index_["current"][f.enemyId] = f.revision;
     def->sourcePath = Paths::toUtf8(fileOf(f.enemyId, f.revision));
     content.setEnemyRevision(f.revision, std::move(*def));
+    applyCreated(content);
     Log::info("Ennemis en ligne : révision {} de {} installée", f.revision, f.enemyId);
     return true;
 }

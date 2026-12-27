@@ -23,6 +23,7 @@ import { cleanMessages, effortOf, streamMessages, turnRequest } from "./aiDraw";
 import { MAX_LEVEL_FILE_BYTES, RECORDS, checkLevelFile, finite, isObject } from "./campaignRevisions";
 import bossCatalog from "./bossCatalog.json";
 import { sha256Hex } from "./crypto";
+import format from "./enemyFormat.json";
 import { MAX_DEFINITION_BYTES, NATIVES, checkDefinition } from "./enemyRevisions";
 import { ApiError, Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import objectTypes from "./objectTypes.json";
@@ -227,6 +228,8 @@ export async function catalog(ctx: Ctx, _auth: SiteAuth): Promise<Response> {
     const rev = new Map(enemies.results.map((r) => [r.enemy_id, r.revision]));
     return json(ctx, {
         types: objectTypes.types,
+        attack_types: format.labels.attackType, // 2.224: the boss editor's previews (the name of each kind of attack)
+        projectile_sheets: bossCatalog.projectileSheets, // 2.224: where a projectile's clip is drawn, in the game's order
         levels: levels.results.map((l) => ({
             id: l.id,
             name: l.name,

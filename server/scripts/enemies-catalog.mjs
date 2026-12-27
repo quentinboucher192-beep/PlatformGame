@@ -43,6 +43,7 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
         });
 }
 writeFileSync(join(root, "server", "src", "enemyCatalog.json"), JSON.stringify({ enemies }, null, 1) + "\n");
-writeFileSync(join(root, "server", "src", "bossCatalog.json"), JSON.stringify({ bosses }) + "\n");
+// 2.224: with the projectile sheets in the game's order (the boss editor's previews look a clip up in them).
+writeFileSync(join(root, "server", "src", "bossCatalog.json"), JSON.stringify({ bosses, projectileSheets: sheets.map((s) => s.path) }) + "\n");
 writeFileSync(join(root, "server", "src", "creatureCatalog.json"), JSON.stringify({ creatures }, null, 1) + "\n");
 console.log(`${enemies.length} entités natives écrites dans src/enemyCatalog.json, ${bosses.length} boss dans src/bossCatalog.json, ${creatures.length} créatures dans src/creatureCatalog.json`);

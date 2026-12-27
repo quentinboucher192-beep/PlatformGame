@@ -484,6 +484,12 @@ void ContentDatabase::forgetCreatedEnemies() {
     created_.clear();
 }
 
+void ContentDatabase::setNativeCurrent(std::map<std::string, int> current) {
+    if (beforeChange) beforeChange();
+    std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+    nativeCurrent_ = std::move(current);
+}
+
 bool ContentDatabase::isNativeEnemy(const std::string& id) const {
     auto it = enemies_.find(id);
     return it != enemies_.end() && it->second.builtin;
@@ -532,6 +538,10 @@ const EnemyDefinition* ContentDatabase::enemyRevision(const std::string& id, int
 std::map<std::string, int> ContentDatabase::enemyBindingOf(const std::string& levelId, const Json& metadata) const {
     std::map<std::string, int> out;
     const LevelEntry* e = level(levelId);
+    if (!e && (levelId == "outremonde" || levelId == "outremonde_antichambre")) {  // 2.224: the site's changes, played there too
+        std::lock_guard<std::mutex> lock(*enemyRevisionsMutex_);
+        return nativeCurrent_;
+    }
     // Only the campaign plays revisions: a community level, or one of the player's, never.
     if (!e || e->source != ContentSource::Builtin || !metadata.is_object()) return out;
     auto b = metadata.find("enemyRevisions");

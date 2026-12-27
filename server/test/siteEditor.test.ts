@@ -91,6 +91,9 @@ describe("Éditeur du site", () => {
         const bosses = cat.body.data.enemies.filter((e: { boss?: boolean }) => e.boss);
         expect(bosses.length).toBeGreaterThan(70);
         expect(bosses.some((e: { id: string }) => e.id === "aieule_racine")).toBe(true);
+        // 2.224: what the previews need, the name of each kind of attack and the projectile sheets in the game's order.
+        expect(cat.body.data.attack_types.slam).toBeTruthy();
+        expect(cat.body.data.projectile_sheets[0]).toBe("animations/projectiles.json");
         const r = await site("GET", "/editor/enemy?id=aieule_racine", cookie);
         expect(r.status).toBe(200);
         expect(r.body.data.revision).toBe(0);

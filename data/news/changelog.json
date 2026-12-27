@@ -1,4 +1,8 @@
 {
+  "2.224.0": [
+    "L'Outremonde joue enfin les boss et gardiens réglés sur le site (Admin › Config › Boss et gardiens) : leur dernière révision publiée, dès que le jeu l'a reçue. Jusqu'ici, seuls les niveaux de la campagne la prenaient.",
+    "Site, Boss et gardiens : chaque attaque a son image et son « Aperçu » animé avec ses chiffres, et un boss peut hériter des attaques d'une autre entité (à cocher ou décocher, puis à choisir dans chaque phase)."
+  ],
   "2.223.0": [
     "Site, Admin › Config › Créatures selon la distance : chaque créature a son image dans une liste par région où l'on cherche par le nom, et chaque attaque la sienne. Dans chaque palier, on coche ou décoche aussi les attaques des autres créatures de l'Outremonde : la créature les lance avec ses propres animations (24 attaques au plus par palier).",
     "Site : « Aperçu » joue une attaque avec les planches du jeu (préparation, coup, tirs à leur vitesse, portée) et donne ses chiffres : dégâts, portée, durées, tirs, recul."

@@ -2,9 +2,12 @@
 // the attacks it may use and how often (cooldown multiplier). Opened on its revision online, else on the game's own
 // definition (GET /site/editor/enemy); sent as a publication request of the entity, as the editor does: the
 // administrator's game publishes it (enemy revisions, checked again there), and every game takes it at its next safe
-// moment (back to the menu), the Outremonde included.
+// moment (back to the menu), the Outremonde included (2.224: it really does now, ContentDatabase::enemyBindingOf).
+// 2.224: each attack with its picture and its preview (attack-preview.js), and attacks inherited from another entity:
+// copied whole into the definition under « <entity>:<attack> », then chosen per phase like its own.
 
 import { ApiError, api, errorText } from "./api.js";
+import { attackIcon, sheet, showPreview, useProjectileSheets } from "./attack-preview.js";
 import { fill, h } from "./dom.js";
 import { language, t, tn, when } from "./i18n.js";
 
@@ -130,6 +133,15 @@ function form(state, refresh) {
     const changed = () => refresh(false);
     const attacks = Array.isArray(d.attacks) ? d.attacks : [];
     const phases = Array.isArray(d.boss?.phases) ? d.boss.phases : [];
+    const who = { id: state.id, name: d.name ?? state.id, animation: d.animation };
+    const panel = h("section", { class: "card attack-panel", hidden: true, "aria-live": "polite" });
+    const preview = (a, from) => h("button", { type: "button", class: "button ghost small", onclick: () => showPreview(panel, who, a, from, state.types), "aria-label": t("Aperçu de « {0} »", tn(a.name ?? a.id)) }, t("Aperçu"));
+    const nameOf = (id) => tn(state.enemies.find((e) => e.id === id)?.name ?? id);
+    // An attack inherited from another entity, taken away from the definition and from every phase.
+    const drop = (id) => {
+        d.attacks = attacks.filter((x) => x.id !== id);
+        for (const p of phases) if (Array.isArray(p.attacks)) p.attacks = p.attacks.filter((x) => x !== id);
+    };
     const general = h(
         "section",
         { class: "card boss-part" },
@@ -153,14 +165,21 @@ function form(state, refresh) {
                 h(
                     "li",
                     {},
+                    attackIcon(a, who),
                     h("strong", { class: "boss-name" }, tn(a.name ?? a.id)),
-                    h("span", { class: "dim small" }, a.type ?? ""),
+                    h("span", { class: "dim small" }, tn(state.types[a.type ?? "melee"] ?? a.type ?? "")),
+                    inherited(a.id) ? h("span", { class: "dim small" }, t("héritée de {0}", nameOf(inherited(a.id)))) : null,
                     labelled(t("Dégâts"), num(a, "damage", { min: 0, max: 99, step: 1, label: t("Dégâts de {0}", tn(a.name ?? a.id)), onchange: changed })),
                     labelled(t("Recharge (s)"), num(a, "cooldown", { min: 0.1, max: 120, step: 0.1, label: t("Recharge de {0}", tn(a.name ?? a.id)), onchange: changed })),
                     labelled(t("Annonce (s)"), num(a, "telegraph", { min: 0, max: 10, step: 0.05, label: t("Annonce de {0}", tn(a.name ?? a.id)), onchange: changed })),
+                    preview(a, who),
+                    inherited(a.id)
+                        ? h("button", { type: "button", class: "button ghost small", onclick: () => (drop(a.id), refresh(true)), "aria-label": t("Retirer « {0} »", tn(a.name ?? a.id)) }, t("Retirer"))
+                        : null,
                 ),
             ),
         ),
+        heirs(state, refresh, { attacks, who, preview, drop }),
     );
     // 2.219: phases added or taken away as in the game's editor (any number: the game sorts them by their threshold), one
     // at least. A new one starts under the lowest, with every attack.
@@ -236,7 +255,93 @@ function form(state, refresh) {
               h("span", { class: "dim small" }, t("Le jeu range les phases par leur seuil de PV, du plus haut au plus bas.")),
           )
         : null;
-    return [general, attackList, ...phaseList, more];
+    return [general, attackList, panel, ...phaseList, more];
+}
+
+/** The entity an inherited attack comes from (« akene:aigrette » → « akene »), else "". */
+function inherited(id) {
+    const i = typeof id === "string" ? id.indexOf(":") : -1;
+    return i > 0 ? id.slice(0, i) : "";
+}
+
+/**
+ * « Hériter d'une autre entité »: choose an entity (its definition online, else the game's), tick its attacks. A ticked
+ * one is copied whole into the boss's attacks (id « <entity>:<attack> », its fixed origin dropped, its animations kept
+ * only if the boss's sheet has them), then chosen per phase like its own; unticked, it leaves every phase.
+ */
+function heirs(state, refresh, { attacks, who, preview, drop }) {
+    const sorter = new Intl.Collator(language() === "en" ? "en" : "fr");
+    const others = state.enemies.filter((e) => e.id !== state.id).sort((a, b) => sorter.compare(tn(a.name), tn(b.name)));
+    const option = (e) => h("option", { value: e.id, selected: e.id === state.heirFrom }, tn(e.name));
+    const select = h(
+        "select",
+        { id: "boss-heir-from", onchange: (ev) => ((state.heirFrom = ev.target.value), refresh(true), document.getElementById("boss-heir-from")?.focus()) },
+        h("option", { value: "" }, t("— choisir —")),
+        h("optgroup", { label: t("Boss et gardiens") }, others.filter((e) => e.boss).map(option)),
+        h("optgroup", { label: t("Autres entités") }, others.filter((e) => !e.boss).map(option)),
+    );
+    const list = h("div", { class: "config-heir-source" });
+    const src = state.heirFrom;
+    if (src) {
+        list.append(h("p", { class: "dim small" }, t("Chargement…")));
+        (state.sources.get(src) ?? state.sources.set(src, api("GET", `/editor/enemy?id=${encodeURIComponent(src)}`).then((r) => JSON.parse(r.text))).get(src))
+            .then((def) => {
+                const from = { id: src, name: def.name ?? src, animation: def.animation };
+                const own = (Array.isArray(def.attacks) ? def.attacks : []).filter((a) => a && typeof a.id === "string" && !inherited(a.id));
+                if (!own.length) return fill(list, h("p", { class: "dim small" }, t("Cette entité n'a aucune attaque.")));
+                fill(
+                    list,
+                    own.map((a) => {
+                        const id = `${src}:${a.id}`;
+                        return h(
+                            "div",
+                            { class: "config-attack" },
+                            h(
+                                "label",
+                                {},
+                                h("input", {
+                                    type: "checkbox",
+                                    "data-heir": id,
+                                    checked: attacks.some((x) => x.id === id),
+                                    onchange: async (ev) => {
+                                        if (!ev.target.checked) drop(id);
+                                        else {
+                                            const copy = structuredClone(a);
+                                            copy.id = id;
+                                            copy.name = a.name ?? a.id;
+                                            delete copy.origin; // a point on the other's body
+                                            const mine = await sheet(state.doc.animation);
+                                            for (const k of ["telegraphAnim", "attackAnim"]) if (copy[k] && !mine?.clips.has(copy[k])) delete copy[k];
+                                            state.doc.attacks = [...(Array.isArray(state.doc.attacks) ? state.doc.attacks : []), copy];
+                                        }
+                                        state.focusHeir = id; // given back once the list is drawn again
+                                        refresh(true);
+                                    },
+                                }),
+                                attackIcon(a, from),
+                                h("span", {}, tn(a.name ?? a.id), " ", h("span", { class: "dim small" }, tn(state.types[a.type ?? "melee"] ?? a.type ?? ""))),
+                            ),
+                            preview(a, from),
+                        );
+                    }),
+                );
+                if (state.focusHeir) list.querySelector(`[data-heir="${CSS.escape(state.focusHeir)}"]`)?.focus();
+                state.focusHeir = "";
+            })
+            .catch((e) => {
+                state.sources.delete(src);
+                fill(list, h("p", { class: "error", role: "alert" }, errorText(e)));
+            });
+    }
+    const count = attacks.filter((a) => inherited(a.id)).length;
+    return h(
+        "details",
+        { class: "config-heir", open: count > 0 || !!src },
+        h("summary", {}, t("Hériter d'une autre entité ({0})", count)),
+        h("p", { class: "dim small" }, t("Une attaque cochée rejoint celles du boss : coche-la ensuite dans les phases où il peut la lancer. Les attaques propres à un boss (cage, miroir, tourbillon…) peuvent avoir besoin de son arène.")),
+        h("label", { class: "small config-heir-choice" }, t("Chez"), " ", select),
+        list,
+    );
 }
 
 function problems(doc) {
@@ -270,7 +375,9 @@ export async function renderBosses(box, ctx) {
     fill(box, h("p", { class: "dim" }, t("Chargement…")));
     const [catalog, art] = await Promise.all([api("GET", "/editor/catalog"), import("./bosses-art.js")]);
     const bosses = catalog.enemies.filter((e) => e.boss);
+    useProjectileSheets(catalog.projectile_sheets);
     const state = { id: null, doc: null, saved: "", base: 0, records: null, sending: false, publications: [], message: "", error: "" };
+    Object.assign(state, { types: catalog.attack_types ?? {}, enemies: catalog.enemies, sources: new Map(), heirFrom: "" }); // 2.224
     box.style.setProperty("--bp-atlas", `url("${art.ATLAS}")`);
     const pick = picker(art, bosses, (id) => choose(id));
     const chosen = h("p", { class: "bp-chosen", "aria-live": "polite" }, t("Choisis un boss ou un gardien dans la liste."));
@@ -343,7 +450,7 @@ export async function renderBosses(box, ctx) {
     async function choose(id) {
         if (id === state.id) return;
         if (state.doc && JSON.stringify(state.doc) !== state.saved && !window.confirm(t("Abandonner les changements non publiés ?"))) return;
-        Object.assign(state, { id, doc: null, saved: "", records: null, message: "", error: "" });
+        Object.assign(state, { id, doc: null, saved: "", records: null, message: "", error: "", heirFrom: "" });
         pick.mark(id);
         const b = bosses.find((x) => x.id === id);
         fill(chosen, pick.icon(id), h("span", {}, h("strong", {}, tn(b?.name ?? id)), h("br"), h("span", { class: "dim small" }, pick.where(id))));

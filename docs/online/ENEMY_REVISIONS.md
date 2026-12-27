@@ -54,6 +54,13 @@ fantôme, défi déjà commencé) garde la définition avec laquelle elle a ét�
 la communauté et ceux du joueur gardent les définitions livrées avec le jeu (leurs records ne
 changent pas). Aucune règle de simulation ne change (`kSimulationVersion`, `kRankingGeneration`).
 
+L'Outremonde (2.224) n'est pas un niveau du contenu et n'a pas de classement : ses fichiers (identifiants
+`outremonde` et `outremonde_antichambre`) jouent la révision courante de chaque entité native, la plus récente du
+serveur que ce jeu a reçue (`ContentDatabase::setNativeCurrent`, donnée par `EnemyRevisionStore::applyCreated` à
+chaque lecture du manifeste, au démarrage et à chaque installation). Une révision publiée depuis ce jeu y est jouée
+dès la partie suivante ; ailleurs, dès que le jeu l'a téléchargée. Avant la 2.224, l'Outremonde jouait toujours la
+définition livrée, même après une publication du site.
+
 Au démarrage (et toutes les 30 minutes en ligne), le jeu lit `/enemies/revisions` **avant**
 `/campaign/revisions`, télécharge les révisions qui lui manquent, vérifie leur SHA-256 et leur
 format, puis vérifie chaque révision de niveau avec les définitions auxquelles elle est liée.

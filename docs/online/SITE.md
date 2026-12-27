@@ -518,8 +518,18 @@ s'il n'est plus à jour). On y règle ses points de vie, ses dégâts au contact
 chaque attaque, et à chaque phase son seuil de PV, les attaques qu'elle peut lancer, son multiplicateur de recharge
 (moins de 1 : plus souvent), de vitesse et son combo. « Publier sur le jeu » envoie la même demande que l'éditeur
 (`POST /site/editor/publications`, contrôlée par le serveur puis par le jeu de l'administrateur, connecté avec ce
-compte) ; chaque jeu prend la révision au retour au menu, l'Outremonde compris. Le formulaire suit l'avancement de sa
-demande (en attente, publiée, échec).
+compte) ; chaque jeu prend la révision au retour au menu, l'Outremonde compris (vraiment depuis la 2.224 :
+[ENEMY_REVISIONS.md § 2](ENEMY_REVISIONS.md)). Le formulaire suit l'avancement de sa demande (en attente, publiée,
+échec).
+
+2.224 : chaque attaque a son image et son « Aperçu » (`site/attack-preview.js`, le même que les créatures : planches
+du jeu, chiffres ; le catalogue de l'éditeur donne le nom des genres d'attaques et les feuilles des tirs dans l'ordre du
+jeu, `projectileSheets` de `src/bossCatalog.json`). « Hériter d'une autre entité » : on choisit une entité (sa
+révision en ligne, sinon la définition du jeu) et on coche ses attaques ; chacune est copiée entière dans les attaques
+du boss sous l'identifiant `<entité>:<attaque>` (son point de départ fixe retiré, ses animations gardées seulement si
+la planche du boss les a), puis se coche dans les phases comme les siennes ; décochée ou « Retirée », elle quitte aussi
+chaque phase. Le serveur la contrôle comme le reste de la définition, et le jeu la joue avec les règles de son genre
+(une attaque propre à une arène peut ne rien faire ailleurs).
 
 **Prix des boutiques** liste chaque boutique de l'Outremonde et ses articles, avec le prix du monde de cette livraison
 (le catalogue du wiki, `src/wikiOutremonde.generated.json`) ; un champ vide garde celui du monde. Les prix changés vont

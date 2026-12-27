@@ -106,3 +106,33 @@ TEST_CASE("Enemy revisions: the manifest's records choices (`levels`) change not
     CHECK(todoOf(manifest(Json("reset"), true), "rev_levels_string") == plain);
     CHECK(todoOf(manifest(Json::array({1, "x", Json::object(), {{"level_id", 5}, {"records", "maybe"}}}), true), "rev_levels_odd") == plain);
 }
+
+// 2.224: a boss changed on the site (Config › Boss et gardiens) is played by L'Outremonde, whose files are no level of the
+// content: its current revision online, once this game has it; the campaign keeps its bindings; another id, nothing.
+TEST_CASE("Enemy revisions: L'Outremonde plays each native's current revision") {
+    ContentDatabase content;
+    content.reload();
+    CHECK(content.isNativeEnemy("deracine"));
+    const EnemyDefinition* native = content.enemy("deracine");
+    CHECK(native != nullptr);
+    std::string bytes = native->toJson().dump(1) + "\n";
+    Json j = Json::parse(bytes);
+    j["boss"]["phases"].push_back(j["boss"]["phases"].back());
+    j["boss"]["phases"].back()["hpThreshold"] = 0.17;
+    bytes = j.dump(1) + "\n";
+    EnemyRevisionStore store(Paths::userDir() / "rev_outremonde");
+    EnemyRevisionFile f;
+    f.enemyId = "deracine";
+    f.revision = 2;
+    f.sha256 = Sha256::hex(bytes);
+    f.size = static_cast<int64_t>(bytes.size());
+    std::string err;
+    CHECK(store.install(content, f, bytes, &err));
+    CHECK(err.empty());
+    const Json om = {{"outremonde", Json::object()}};
+    CHECK(content.enemyBindingOf("outremonde", om).at("deracine") == 2);
+    CHECK(content.enemyFor("deracine", content.enemyBindingOf("outremonde", om))->phases.size() == native->phases.size() + 1);
+    CHECK(content.enemyBindingOf("outremonde_antichambre", om).count("deracine") == 1);
+    CHECK(content.enemyBindingOf("someone_elses_level", om).empty());  // not a level of the content: still nothing
+    CHECK(content.enemy("deracine")->phases.size() == native->phases.size());  // the game's own definition stays as it is
+}

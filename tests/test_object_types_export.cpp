@@ -122,6 +122,10 @@ TEST_CASE("Boss catalogue: server/src/bossCatalog.json holds the game's definiti
     CHECK(got.size() == want.size());
     CHECK(got == want);
     CHECK(want.size() >= 70);
+    // 2.224: the projectile sheets in the game's order (the boss editor's previews).
+    Json sheets = Json::array({"animations/projectiles.json"});
+    for (const char* more : kMoreProjectiles) sheets.push_back(more);
+    CHECK((*have)["projectileSheets"] == sheets);
 }
 
 TEST_CASE("Creature catalogue: server/src/creatureCatalog.json holds L'Outremonde's creatures and their attacks (site Config, 2.222)") {
