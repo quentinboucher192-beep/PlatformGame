@@ -398,6 +398,26 @@ au système de fichiers passent de 19 par image à une par fichier et par second
 compris). La première image du HUD : 145 → 121 millions. Le gain sous Windows (requêtes de fichiers bien plus chères,
 pilote Direct3D) ne se mesure que par les rapports.
 
+### Les images d'une histoire gardées (2.228)
+
+Un rapport de la 2.226.0 (portable i5-1235U, carte graphique intégrée, 7,8 Go dont 356 Mo libres, 95 % occupés) :
+55 images/s en moyenne, 250 saccades, 36 arrêts, presque tous pendant **250 s de bande-annonce** en boucle sur le menu
+principal (BossStoryScene, mode attente). « Envoi d'une texture préchargée » : 21 197 envois, 65 s en tout, jusqu'à
+1,26 s pour un seul, et des dizaines de milliers de défauts de page dans chaque saccade ; au journal, « Images rendues à
+la mémoire (non dessinées depuis 15 s) » toutes les deux secondes et 500 Mo de pixels décodés en attente d'envoi.
+
+La cause : une histoire (bande-annonce, histoire d'un giga-boss, film) charge toutes ses images à son début pour n'en
+lire aucune pendant qu'elle joue. Mais au-delà de 256 Mo d'images (la bande-annonce, ses versions ×2 et le décor du
+menu derrière elle), une image non dessinée depuis 15 s rend ses pixels (« Mémoire et chargements ») : un tour de
+bande-annonce dure bien plus que 15 s, si bien qu'à chaque tour presque toutes ses images étaient relues, décodées et
+renvoyées à la carte graphique, sur un PC dont la mémoire était déjà rendue au disque.
+
+Depuis 2.228, une histoire **épingle ses images** tant qu'elle est montrée (`ResourceManager::pinTexture`, qui dit
+maintenant s'il a épinglé, et `unpinTexture`) : peintures, calques, planches des sprites et planche du boss de la carte
+de titre. Elle ne retire en partant que les épingles qu'elle a posées : celles de l'écran du dessous (la zone d'un raid)
+restent. Mesuré (test « trailer: its images stay while it loops », la vraie bande-annonce sur le vrai menu, la règle
+des 15 s appliquée chaque seconde) : sur deux tours, **84 images rendues puis relues avant, 0 après**.
+
 ### Le menu principal (2.145)
 
 Le même rapport donnait à « Menu principal : boutons » 37,5 et 51,6 ms à ses premières images, et 46,1 ms au retour

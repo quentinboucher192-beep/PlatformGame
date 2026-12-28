@@ -5,7 +5,9 @@
 
 #include <SDL3/SDL.h>
 
+#include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <memory>
 #include <set>
 #include <string>
@@ -15,6 +17,8 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
+#include "engine/rendering/Texture.h"
+#include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/content/BossStories.h"
 #include "saves/Settings.h"
@@ -193,4 +197,68 @@ TEST_CASE("trailer: attract mode on the main menu (a minute idle, loops, any inp
     CHECK(s.gameplay.attractTrailer);
     s.gameplay.attractTrailer = false;
     CHECK(!Settings::fromJson(s.toJson()).gameplay.attractTrailer);
+}
+
+// 2.228 (docs/PERFORMANCE.md « Les images d'une histoire gardées »): a report of a portable PC (7,8 Go, 356 Mo free) spent
+// 250 s under the trailer looping on the menu: its images weighed more than 256 Mo, so every one not drawn for 15 s gave
+// its pixels back, and each pass read, decoded and sent the whole trailer again (21 197 uploads, up to 1,26 s each).
+// The same loop here, with the 15 s rule of that report applied every second: the story pins its images while it is
+// shown, none is given back; without its pins (unpinned at every second, as before 2.228), most of them are.
+TEST_CASE("trailer: its images stay while it loops (never given back to the memory, never read again at each pass)") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 960;
+    cfg.height = 540;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    app.headlessDt = 1.0f / 20.0f;
+    {
+        GameServices g(app);
+        g.loadAll();
+        app.onSceneRender = [&g](bool covered) { g.ui.sceneInput = !covered; };
+        g.progression.tutorial = "finished";
+        g.settings.gameplay.attractTrailer = true;
+        ResourceManager& res = app.resources();
+        app.pushScene(makeMainMenu(g));
+        app.runFrames(20 * static_cast<int>(kAttractDelay + 2.0f));
+        CHECK(app.sceneCount() == 2);
+        const float pass = story::duration(*g.trailer);
+        // `pinned`: as the game does; false: its pins taken away before each release (the trailer before 2.228).
+        const auto loop = [&](bool pinned) {
+            const size_t dropped = res.pixelsDropped();
+            const auto t0 = std::chrono::steady_clock::now();
+            for (int s = 0; s < static_cast<int>(2.0f * pass); ++s) {
+                app.runFrames(20);
+                if (!pinned) res.unpinAll();
+                res.releaseUnused(static_cast<double>(Texture::useClock()), 600.0, 15.0, 1u << 20);
+            }
+            const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            std::printf("trailer, two passes %s its pins: %zu images given back, %.0f ms\n", pinned ? "with" : "without",
+                        res.pixelsDropped() - dropped, ms);
+            return res.pixelsDropped() - dropped;
+        };
+        app.runFrames(static_cast<int>(20.0f * pass));  // its first pass: every image read once
+        CHECK(loop(true) == 0);
+        CHECK(app.sceneCount() == 2);
+        CHECK(res.pinnedCount() > 0);
+        CHECK(loop(false) > 10);  // the control: the test sees what the report saw
+        // Gone, it takes its pins away (none of the menu's left behind).
+        SDL_Event down{};
+        down.type = SDL_EVENT_KEY_DOWN;
+        down.key.scancode = SDL_SCANCODE_RETURN;
+        down.key.key = SDLK_RETURN;
+        down.key.down = true;
+        SDL_PushEvent(&down);
+        app.runFrames(4);
+        SDL_Event up = down;
+        up.type = SDL_EVENT_KEY_UP;
+        up.key.down = false;
+        SDL_PushEvent(&up);
+        app.runFrames(10);
+        CHECK(app.sceneCount() == 1);
+        CHECK(res.pinnedCount() == 0);
+    }
+    app.shutdown();
 }

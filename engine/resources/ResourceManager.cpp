@@ -1382,10 +1382,17 @@ void ResourceManager::prefetchAnimation(const std::string& rel, bool pin) {
     queueDecode(std::move(job));
 }
 
-void ResourceManager::pinTexture(const std::string& rel, bool pixelArt) {
+bool ResourceManager::pinTexture(const std::string& rel, bool pixelArt) {
+    if (rel.empty()) return false;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (auto path = displayPath(rel)) return pinned_.insert(Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l")).second;
+    return false;
+}
+
+void ResourceManager::unpinTexture(const std::string& rel, bool pixelArt) {
     if (rel.empty()) return;
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    if (auto path = displayPath(rel)) pinned_.insert(Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l"));
+    if (auto path = displayPath(rel)) pinned_.erase(Paths::toUtf8(*path) + (pixelArt ? "|p" : "|l"));
 }
 
 void ResourceManager::unpinAll() {
