@@ -398,7 +398,7 @@ au système de fichiers passent de 19 par image à une par fichier et par second
 compris). La première image du HUD : 145 → 121 millions. Le gain sous Windows (requêtes de fichiers bien plus chères,
 pilote Direct3D) ne se mesure que par les rapports.
 
-### Les images d'une histoire gardées (2.228)
+### Les images d'une histoire gardées (2.229)
 
 Un rapport de la 2.226.0 (portable i5-1235U, carte graphique intégrée, 7,8 Go dont 356 Mo libres, 95 % occupés) :
 55 images/s en moyenne, 250 saccades, 36 arrêts, presque tous pendant **250 s de bande-annonce** en boucle sur le menu
@@ -412,7 +412,7 @@ menu derrière elle), une image non dessinée depuis 15 s rend ses pixels (« M�
 bande-annonce dure bien plus que 15 s, si bien qu'à chaque tour presque toutes ses images étaient relues, décodées et
 renvoyées à la carte graphique, sur un PC dont la mémoire était déjà rendue au disque.
 
-Depuis 2.228, une histoire **épingle ses images** tant qu'elle est montrée (`ResourceManager::pinTexture`, qui dit
+Depuis 2.229, une histoire **épingle ses images** tant qu'elle est montrée (`ResourceManager::pinTexture`, qui dit
 maintenant s'il a épinglé, et `unpinTexture`) : peintures, calques, planches des sprites et planche du boss de la carte
 de titre. Elle ne retire en partant que les épingles qu'elle a posées : celles de l'écran du dessous (la zone d'un raid)
 restent. Mesuré (test « trailer: its images stay while it loops », la vraie bande-annonce sur le vrai menu, la règle
