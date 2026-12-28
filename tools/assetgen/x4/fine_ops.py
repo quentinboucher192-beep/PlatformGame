@@ -370,9 +370,17 @@ def dissolve(img, t, seed=1, colors=None, rise=14.0, drift=3.0, top_first=True,
     ny = (yy - y0) / max(1, (y1 - y0))
     order = ny if top_first else 1 - ny
     thr = (0.55 * rnd + 0.45 * order) * (1 - edge)
-    thr_f = np.asarray(Image.fromarray(thr.astype(np.float32), "F").resize((W, H), Image.BICUBIC), np.float32)
-    keep = alpha_f & (t < thr_f)
-    glow = alpha_f & (t >= thr_f) & (t < thr_f + edge)
+
+    def smooth(m1):
+        # the original's pixels, the same ones, their corners rounded: the mask interpolated between the pixels'
+        # centres, cut at its half (a lone pixel a round dot, neighbours joined)
+        up = Image.fromarray(m1.astype(np.float32), "F").resize((W, H), Image.BILINEAR)
+        return np.asarray(up, np.float32) >= 0.5
+
+    keep1 = alpha & (t < thr)
+    glow1 = alpha & (t >= thr) & (t < thr + edge)
+    keep = alpha_f & smooth(keep1)
+    glow = alpha_f & smooth(keep1 | glow1) & ~keep
     out[keep] = img[keep]
     if t > 0:
         kk = min(0.5, t * 0.6)
@@ -546,6 +554,32 @@ def _alpha1(f):
     return f[:h * k, :w * k, 3].reshape(h, k, w, k).max(axis=(1, 3)) > 0
 
 
+def wyrm_aura(f, col, step, n=1):
+    """boss_b_wyrm_clips.aura at ×K: the same dotted rings of original pixels round the silhouette, each chosen
+    pixel a round dot over the empty samples only (the checker's dots touch diagonally: they stay apart)."""
+    if K == 1:
+        return _ORIG[("boss_b_wyrm_clips", "aura")](f, col, step, n)
+    a = _alpha1(f)
+    for _ in range(n):
+        g = a.copy()
+        g[1:, :] |= a[:-1, :]
+        g[:-1, :] |= a[1:, :]
+        g[:, 1:] |= a[:, :-1]
+        g[:, :-1] |= a[:, 1:]
+        ring = g & ~a
+        for y, x in zip(*np.nonzero(ring)):
+            if (x + y + step) % 2 == 0:
+                k = K
+                y0, y1, x0, x1 = max(0, (y - 1) * k), (y + 2) * k, max(0, (x - 1) * k), (x + 2) * k
+                win = f[y0:y1, x0:x1]
+                before = win.copy()
+                _stamp(f, k, x, y, col, [])
+                occ = before[..., 3] > 0
+                win[occ] = before[occ]
+        a = g
+    return f
+
+
 def rim_halo(img, color, density, seed, rings=1, floor=None):
     """boss_l_gigaboss.halo at ×K: the same rim of original pixels (grown `rings` pixels, the same draws), each
     chosen pixel a round dot over empty samples only."""
@@ -596,7 +630,9 @@ class PhenixShower:
         a1 = blk(alpha_f) > 0
         inner = blk(alpha_f & ~out_f)
         self.img, self.alpha_f, self.outline_f = img, alpha_f, out_f
-        ys, xs = np.nonzero(a1 & (inner >= 0.5 * blk(alpha_f)))
+        tag, ys, xs = REPLAY[_REPLAY_I[0]]  # the ×1's own pixels (its draws follow their count and order)
+        _REPLAY_I[0] += 1
+        assert tag == "shower", tag
         self.ys, self.xs = ys, xs
         rng = np.random.default_rng(seed)
         y0, y1 = ys.min(), ys.max()
@@ -637,14 +673,14 @@ class PhenixShower:
         ok = (fy < P.GROUND - 2) & (fx >= 3) & (fx < P.W - 3) & (fy >= 3)
         emb = self.ember[fall]
         v = View(out)
+        done = set()
         for i in np.nonzero(ok)[0]:
             X, Y = int(fx[i]), int(fy[i])
-            if v[Y, X, 3]:
+            if (X, Y) in done or v[Y, X, 3]:
                 continue
-            if emb[i]:
-                v[Y, X] = P.LADDER[min(len(P.LADDER) - 1, 2 + int(a[i] * 12))]
-            else:
-                v[Y, X] = P.ASH[1 + min(3, int(a[i] * 7))]
+            done.add((X, Y))
+            c = P.LADDER[min(len(P.LADDER) - 1, 2 + int(a[i] * 12))] if emb[i] else P.ASH[1 + min(3, int(a[i] * 7))]
+            _stamp(out, k, X, Y, c, [])  # a grain: one round dot, apart from its neighbours (as the ×1's pixels)
         return out
 
 
@@ -661,7 +697,19 @@ REPLACE = {  # module: {name: replacement or "view" (the original run through a 
     "gigaboss_kit": {"blob": blob, "halo": "view"},
     "boss_l_gigaboss": {"halo": rim_halo, "trim": trim_l},
     "boss_h_phenix": {"Shower": PhenixShower},
+    "boss_b_wyrm_clips": {"aura": wyrm_aura},
 }
+
+
+def alpha1(img):
+    """The original's opacity mask of a frame drawn over its pixels: ×1 the frame's own; ×K the one the ×1 pass
+    recorded for this call (the fine frame's own reduction can hold a few more pixels, which would change the draws)."""
+    if K == 1:
+        return img[:, :, 3] > 0
+    tag, a = REPLAY[_REPLAY_I[0]]
+    _REPLAY_I[0] += 1
+    assert tag == "alpha1" and a.shape == (img.shape[0] // K, img.shape[1] // K), (tag, getattr(a, "shape", None))
+    return a
 
 
 def install_record(store):
@@ -669,6 +717,26 @@ def install_record(store):
     global K, RECORD
     K, RECORD = 1, store
     import importlib
+    try:  # the phoenix's shower of cinders: the pixels that fall (their draws follow their count and order)
+        ph = importlib.import_module("boss_h_phenix")
+        sh_init = ph.Shower.__init__
+
+        def sh_rec(self, base, seed, _init=sh_init):
+            _init(self, base, seed)
+            RECORD.append(("shower", self.ys.copy(), self.xs.copy()))
+        ph.Shower.__init__ = sh_rec
+    except ImportError:
+        pass
+    try:  # the Kraken's ink: the original's alpha of each dying frame (its draws are made over its pixels)
+        kr = importlib.import_module("boss_g_kraken")
+        ink = kr.Kraken.ink_dissolve
+
+        def ink_rec(self, base, t, seed, _ink=ink):
+            RECORD.append(("alpha1", np.asarray(base)[:, :, 3] > 0))
+            return _ink(self, base, t, seed)
+        kr.Kraken.ink_dissolve = ink_rec
+    except ImportError:
+        pass
     for modname, name, rep in (("boss_b_fx", "shatter", shatter),):
         try:
             mod = importlib.import_module(modname)

@@ -44,7 +44,7 @@ def main():
     a = ap.parse_args()
     if a.scale > 1:
         import src_fix
-        src_fix.install([r"boss_.*", r"bosses_.*", r"gigaboss_kit", r"drakonys_.*"] + a.fix,
+        src_fix.install([r"boss", r"boss_.*", r"bosses_.*", r"gigaboss_kit", r"drakonys_.*"] + a.fix,
                         [os.path.join(GEN, "characters")])
     import raster  # noqa: F401
     import sheet  # noqa: F401

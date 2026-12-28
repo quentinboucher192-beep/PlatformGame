@@ -90,6 +90,28 @@ PATCHES = {
          "    n = _hash(cv1_x + 0.0, np.floor(cv1_y / 2) + phase * 5.0, 3)\n    out[_x4up(r1 & (n < 0.75)) & ~af] = PC[3]\n    out[_x4up(r2 & (n < 0.4)) & ~af] = PC[2]"),
     ],
     "boss_h_phenix": [
+        # the feathers' canvas masks are fine: windows, sample centres, edges and grains in original pixels
+        ("    x, y = cv.px[y0:y1, x0:x1], cv.py[y0:y1, x0:x1]\n",
+         "    _r = cv.R; x, y = cv.px[_r * y0:_r * y1, _r * x0:_r * x1], cv.py[_r * y0:_r * y1, _r * x0:_r * x1]\n"),
+        ("    m[y0:y1, x0:x1] = inside\n", "    m[_r * y0:_r * y1, _r * x0:_r * x1] = inside\n"),
+        ("(xs + 0.5 - root[0])", "((xs + 0.5) / cv.R - root[0])"),
+        ("(ys + 0.5 - root[1])", "((ys + 0.5) / cv.R - root[1])"),
+        ("hh = _hash(xs, ys, k + 0.3", "hh = _hash(xs // cv.R, ys // cv.R, k + 0.3"),
+        ("nb = np.roll(np.roll(L2, dy, 0), dx, 1)", "nb = np.roll(np.roll(L2, dy * cv.R, 0), dx * cv.R, 1)"),
+        ("def _dilate(m, n=1):\n    out = m.copy()\n    for _ in range(n):",
+         "def _dilate(m, n=1):\n    out = m.copy()\n    for _ in range(n * max(1, m.shape[0] // H)):"),
+        ("def _erode(m):\n    g = m.copy()",
+         "def _erode(m):\n    for _ in range(max(1, m.shape[0] // H) - 1):\n        m = _erode1(m)\n    return _erode1(m)\n\n\n"
+         "def _erode1(m):\n    g = m.copy()"),
+        # a star speckle: the canvas arrays are fine, (xi, yi) an original pixel (its whole block, read at its centre)
+        ("        if not (0 <= xi < cv.w and 0 <= yi < cv.h) or cv.mat[yi, xi] < 0:\n            return\n"
+         "        if on is not None and cv.mats[cv.mat[yi, xi]] not in on:\n            return\n"
+         "        cv.mat[yi, xi] = cv._mid(STAR)\n        cv.inten[yi, xi] = 0.8 if bright else 0.3\n",
+         "        _r = cv.R; _cy, _cx = _r * yi + _r // 2, _r * xi + _r // 2\n"
+         "        if not (0 <= xi < cv.w and 0 <= yi < cv.h) or cv.mat[_cy, _cx] < 0:\n            return\n"
+         "        if on is not None and cv.mats[cv.mat[_cy, _cx]] not in on:\n            return\n"
+         "        _b = (slice(_r * yi, _r * (yi + 1)), slice(_r * xi, _r * (xi + 1)))\n"
+         "        cv.mat[_b] = cv._mid(STAR)\n        cv.inten[_b] = 0.8 if bright else 0.3\n"),
         ("    n = 0.65 * _hash(xs // 4, ys // 4, seed % 97)",
          "    ys, xs = ys // _x4d(1), xs // _x4d(1); n = 0.65 * _hash(xs // 4, ys // 4, seed % 97)"),
         ("    y0, y1 = rows[0], rows[-1]\n", "    ys, xs = ys // _x4d(1), xs // _x4d(1); y0, y1 = rows[0] // _x4d(1), rows[-1] // _x4d(1)\n"),
@@ -100,7 +122,7 @@ PATCHES = {
     ],
     "boss_g_kraken": [
         ("        alpha = img[:, :, 3] > 0\n        if not alpha.any():\n            return out\n        depth = np.zeros((H, W), np.float32)",
-         "        alpha_f = img[:, :, 3] > 0; alpha = _x4a1(img)\n        if not alpha.any():\n            return out\n        depth = np.zeros(alpha.shape, np.float32)"),
+         "        alpha_f = img[:, :, 3] > 0; alpha = _x4alpha1(img)\n        if not alpha.any():\n            return out\n        depth = np.zeros(alpha.shape, np.float32)"),
         ("        out[keep] = img[keep]\n        out[edge & (noise > 0.5)] = INK[1]\n        out[edge & (noise <= 0.5)] = INK[2]",
          "        out[_x4up(keep) & alpha_f] = img[_x4up(keep) & alpha_f]\n        out[_x4up(edge & (noise > 0.5)) & alpha_f] = INK[1]\n"
          "        out[_x4up(edge & (noise <= 0.5)) & alpha_f] = INK[2]"),
@@ -108,6 +130,10 @@ PATCHES = {
          "        xi, yi = xs // _x4R(), ys // _x4R(); xs, ys = (xs + 0.5) / _x4R() - 0.5, (ys + 0.5) / _x4R() - 0.5; d = np.full(xs.shape, 9.0)\n"),
         ("            sel &= (xs + ys) % 2 == 0\n        if light >= 3:\n            sel &= ys % 2 == 0",
          "            sel &= (xi + yi) % 2 == 0\n        if light >= 3:\n            sel &= yi % 2 == 0"),
+        # a small sucker's light: the canvas masks are fine, the pixel (xi, yi) an original one (its whole block)
+        ("                    glo_m[yi, xi] = True\n                    glo_i[yi, xi] = gi - 0.1\n",
+         "                    _r = _x4R(); glo_m[_r * yi:_r * (yi + 1), _r * xi:_r * (xi + 1)] = True\n"
+         "                    glo_i[_r * yi:_r * (yi + 1), _r * xi:_r * (xi + 1)] = gi - 0.1\n"),
     ],
     "boss_e_pyrrhax": [  # crumble: the ×1's cells and draws, each block falling whole original pixels
         ("        ys, xs = np.nonzero(img[:, :, 3] > 0)\n        out = np.zeros_like(img)",
@@ -144,7 +170,8 @@ RX = {
         (r"shp = \(y1 - y0, x1 - x0\)", r"shp = (_x4R() * (y1 - y0), _x4R() * (x1 - x0))"),
     ],
     "boss_i_liche": [_FINE_HW],
-    "boss_h_phenix": [_FINE_HW],
+    "boss_h_phenix": [_FINE_HW, (r"np\.zeros\(\(cv\.h, cv\.w\)", r"np.zeros((cv.R * cv.h, cv.R * cv.w)"),
+                      (r"px, py = xs \+ 0\.5, ys \+ 0\.5", r"px, py = (xs + 0.5) / cv.R, (ys + 0.5) / cv.R")],
     "boss_e_pyrrhax": [_FINE_HW],
 }
 
@@ -209,6 +236,12 @@ def _x4a1(f):
     return f[:h * k, :w * k, 3].reshape(h, k, w, k).max(axis=(1, 3)) > 0
 
 
+def _x4alpha1(f):
+    """The original's own opacity mask of f, recorded by the ×1 pass (fine_ops.alpha1)."""
+    import fine_ops
+    return fine_ops.alpha1(f)
+
+
 def _x4up(m):
     """An original-pixel mask (or field) spread over the fine frame's samples."""
     import fine_ops
@@ -240,6 +273,7 @@ class _Loader(importlib.machinery.SourceFileLoader):
         module._x4R = _x4R
         module._x4a1 = _x4a1
         module._x4up = _x4up
+        module._x4alpha1 = _x4alpha1
         module._x4lab = _x4lab
         super().exec_module(module)
 

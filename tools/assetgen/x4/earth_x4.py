@@ -23,6 +23,7 @@ def main():
     ap.add_argument("--globegen", required=True)
     ap.add_argument("--scale", type=int, default=4)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--night-only", action="store_true", help="only earth_night.png (its land mask computed alone)")
     a = ap.parse_args()
     g = Path(a.globegen).resolve()
     sys.path.insert(0, str(g))
@@ -36,25 +37,41 @@ def main():
         m.W, m.H = m.W * k, m.H * k
     line_coverage = gr.line_coverage
 
+    coverage = gr.coverage
+    # The supersampling of the masks, in pixels of the original, is kept or exceeded with half the samples a fine pixel
+    # (×4: 2 × 2 a fine pixel, 64 a pixel of the original instead of 16); at ×4 the original's would need over 4 GB a mask.
+    def fewer(ss):
+        return max(1, ss // 2) if k >= 4 else ss
+
     def wide(lines, W, H, width_px, ss=4, skip=None):
-        return line_coverage(lines, W, H, width_px * k, ss=ss, skip=skip)
+        return line_coverage(lines, W, H, width_px * k, ss=fewer(ss), skip=skip)
 
     gr.line_coverage = wide
+    gr.coverage = lambda polys, W, H, ss=4: coverage(polys, W, H, ss=fewer(ss))
     # 32-bit fields (at ×4 the 64-bit ones need more than 14 GB): the generators' own arithmetic, half the memory
     import numpy as np
     for name in ("fbm", "sphere_xyz", "coverage", "sphere_blur", "line_coverage"):
         f = getattr(gr, name)
         setattr(gr, name, (lambda f: lambda *x, **kw: np.asarray(f(*x, **kw), np.float32))(f))
+    # the cities' light: a splat per pixel, K² times more pixels: the same light per area (its thresholds are absolute)
+    splat = earth_night._splat
+    earth_night._splat = lambda lon, lat, w: splat(lon, lat, w * k * k)
     col = earth_day.col
     earth_day.col = lambda *rgb: col(*rgb).astype(np.float32)
     out = Path(a.out) / "online"
     out.mkdir(parents=True, exist_ok=True)
     geo = json.loads((g / "build" / "geo.json").read_text(encoding="utf-8"))
-    land = earth_day.build(geo, out, print)
-    earth_night.build(g / "build" / "cities.f32", land, out, print)
-    if k > 1:
+    def log(*x):
+        print(*x, flush=True)
+
+    if a.night_only:
+        land = gr.coverage(geo["land"], earth_day.W, earth_day.H, ss=4)
+    else:
+        land = earth_day.build(geo, out, log)
+    earth_night.build(g / "build" / "cities.f32", land, out, log)
+    if k > 1 and not a.night_only:
         Image.open(out / "earth_day.png").convert("RGBA").save(out / "earth_day.png", optimize=True)
-    for n in ("earth_day.png", "earth_night.png"):
+    for n in ("earth_night.png",) if a.night_only else ("earth_day.png", "earth_night.png"):
         print(out / n, Image.open(out / n).size)
 
 
