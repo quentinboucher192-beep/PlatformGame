@@ -49,6 +49,7 @@ import outremonde_om_objets
 import outremonde_salles
 from sylvanox_common import flora, vines
 import outremonde_formes
+import outremonde_retouches
 
 options, proofs = sys.argv[1:], None  # proofs: where the types' declarations go
 if "--preuves" in options:
@@ -2138,6 +2139,20 @@ for m in meta_rooms:
     if "reussie" in m:
         m["reussie"] = rooms[m["id"]].reussie = renamed(m["reussie"])  # verifier reads the room's
 notes = K.verifier()  # the 17 rules of the catalogue, and what each room says of itself: it stops here if one is broken
+
+# 2.228: the rooms an administrator touched up in the game's editor (outremonde_retouches.py, tools/levelgen/retouches/):
+# each one replaces what its room owns, after the names and before the guard of the ids released, which covers it too.
+retouchees, liens_perdus = outremonde_retouches.appliquer(d["objects"], d["events"], meta_rooms,
+                                                         outremonde_retouches.charger({m["id"] for m in meta_rooms}))
+if retouchees:
+    meta["outremonde"]["retouches"] = retouchees
+    present = {o["id"]: o["type"] for o in d["objects"]}
+    now = {i: t for i, t in now.items() if present.get(i) == t}
+    now.update({o["id"]: o["type"] for o in d["objects"] if o["id"].startswith("rt_")
+                and (KEPT.get(o["type"]) or (o["type"] == "enemy" and o.get("props", {}).get("boss")))})
+    print("retouches : %s" % ", ".join("%s (n° %d)" % kv for kv in sorted(retouchees.items())))
+    if liens_perdus:
+        print("retouches, liens d'autres salles vers un objet qui n'y est plus : %s" % ", ".join(liens_perdus))
 
 # The world is not written while an id released is gone.
 lost = sorted(i for i, t in frozen.items() if now.get(i) != t)
