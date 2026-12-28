@@ -540,6 +540,16 @@ def put(img, x, y, c):
         v[y, x] = c
 
 
+def putpx(img, x, y, c, only_empty=False):
+    """story_*_sprites.putpx at ×K: the original pixel (floor of x, y) filled whole, only where empty if asked."""
+    x, y = int(math.floor(x)), int(math.floor(y))
+    v = as_view(img)
+    if 0 <= y < v.shape[0] and 0 <= x < v.shape[1]:
+        if only_empty and v[y, x, 3]:
+            return
+        v[y, x] = c
+
+
 def empty_put(f, x, y, c):
     x, y = int(x), int(y)
     v = as_view(f)
@@ -686,6 +696,8 @@ class PhenixShower:
 
 # ============================================================================ installing
 REPLACE = {  # module: {name: replacement or "view" (the original run through a View)}
+    "story_monolithe_sprites": {"putpx": putpx},
+    "story_pyrrhax_sprites": {"putpx": putpx},
     "raster": {"put": put, "outline_rgba": outline_rgba, "blank": blank, "shift": shift},
     "boss": {"shake": shake},
     "boss_b_fx": {"shake": shake, "shatter": shatter, "puff": puff},

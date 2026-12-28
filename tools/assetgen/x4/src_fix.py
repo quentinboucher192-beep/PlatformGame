@@ -74,6 +74,12 @@ PACK_DIM = re.compile(r"(?<![\w.])(H|W|fh|fw)(?![\w(])")
 
 # Lines of one module that no general rule covers, fixed by hand: (old text, new text), each found exactly once.
 PATCHES = {
+    "story_titan_sprites": [  # the steam's holes: drawn per original pixel as at ×1 (same draws), each a whole block
+        ("holes = np.random.default_rng(seed + 7 + i).random(f.shape[:2])", "holes = np.random.default_rng(seed + 7 + i).random((64, 64))"),
+        ("yy = np.indices(f.shape[:2])[0]", "yy = np.indices((64, 64))[0]"),
+        ("holes |= (np.random.default_rng(seed + i).random(f.shape[:2])", "holes |= (np.random.default_rng(seed + i).random((64, 64))"),
+        ("    f[holes] = 0\n    return f", "    f[np.kron(holes, np.ones((_x4R(), _x4R()), bool))] = 0\n    return f"),
+    ],
     "boss_d_singularis": [
         ("X = np.arange(W, dtype=np.float32)[None, :] + 0.5", "X = (np.arange(_x4R() * W, dtype=np.float32)[None, :] + 0.5) / _x4R()"),
         ("Y = np.arange(H, dtype=np.float32)[:, None] + 0.5", "Y = (np.arange(_x4R() * H, dtype=np.float32)[:, None] + 0.5) / _x4R()"),
