@@ -48,6 +48,8 @@ export function readWorld(dataDir) {
         passages: all((f) => f.metadata?.outremonde?.passages),
         objects: all((f) => f.objects),
         events: all((f) => f.events),
+        // 2.228: the rooms touched up in the game's editor, room -> number of the touch-up (tools/levelgen/retouches)
+        retouches: Object.assign({}, ...files.map((f) => f.metadata?.outremonde?.retouches ?? {})),
         startPowers: level.startPowers ?? [],
         planet: level.planet ?? "",
         background: level.backgroundColor ?? "#000000",
@@ -407,7 +409,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
 
     const index = {
         game_version: gameVersion,
-        world: { version: world.version, revision: world.revision, background: world.background, bounds: world.bounds, origin: world.origin, offset: world.offset, cell: world.cell, rooms: rooms.size, passages: world.passages.length },
+        world: { version: world.version, revision: world.revision, background: world.background, bounds: world.bounds, origin: world.origin, offset: world.offset, cell: world.cell, rooms: rooms.size, passages: world.passages.length, retouches: world.retouches },
         regions,
         creatures: [...creatures.values()],
         objects: [...objects.values()],

@@ -1,4 +1,8 @@
 {
+  "2.228.0": [
+    "Mode admin de l'Outremonde : « Éditer cette salle » ouvre l'éditeur de niveaux sur la salle où tu es, avec les murs des salles voisines en repère. Ctrl+S (ou Fichier › « Envoyer la retouche ») l'envoie au serveur, qui vérifie chaque objet et refuse ce qui sort de la salle.",
+    "Le site montre aussitôt chaque retouche sur la carte, avant et après (Admin › Config › Retouches des salles), avec où elle en est : en attente, dans le monde ou remplacée. À chaque régénération, le générateur remet tes retouches dans le monde, qui part ensuite aux joueurs sans nouvel installateur."
+  ],
   "2.227.0": [
     "Les Racines suspendues comptent dix créatures de plus, 40 en tout : Gousset, Ortille, Libelline, Bourdonne, Résinelle, Lierrette, Méandrine, Bardane, Écussonne et Brumille. Chacune apparaît à partir d'une distance au Seuil qui lui est propre (de 2 à 24 salles) : près de 1 200 dans le monde, à la place de créatures qui gardent leurs pieds au même endroit.",
     "De nouvelles façons de se battre : l'Écussonne arrête tout ce qui vient de face, la Brumille devient intangible par moments, la Bardane lance des capitules qui rebondissent, la Lierrette des baies qui collent aux murs et l'Ortille ralentit. Chacune gagne une attaque nouvelle à 40 ou 60 salles du Seuil ; le bestiaire, le wiki et le site les connaissent, avec leurs planches animées.",

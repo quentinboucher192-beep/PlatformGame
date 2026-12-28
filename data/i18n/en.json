@@ -25262,6 +25262,8 @@
     "retouche en cours": "touch-up in progress",
     "retouche envoyée": "touch-up sent",
     "{0} objets, {1} événements": "{0} objects, {1} events",
-    "Éditer cette salle": "Edit this room"
+    "Éditer cette salle": "Edit this room",
+    "Mode admin de l'Outremonde : « Éditer cette salle » ouvre l'éditeur de niveaux sur la salle où tu es, avec les murs des salles voisines en repère. Ctrl+S (ou Fichier › « Envoyer la retouche ») l'envoie au serveur, qui vérifie chaque objet et refuse ce qui sort de la salle.": "Otherworld admin mode: \"Edit this room\" opens the level editor on the room you are in, with the walls of the rooms around it as a guide. Ctrl+S (or File › \"Send the touch-up\") sends it to the server, which checks every object and refuses anything outside the room.",
+    "Le site montre aussitôt chaque retouche sur la carte, avant et après (Admin › Config › Retouches des salles), avec où elle en est : en attente, dans le monde ou remplacée. À chaque régénération, le générateur remet tes retouches dans le monde, qui part ensuite aux joueurs sans nouvel installateur.": "The site shows each touch-up on the map right away, before and after (Admin › Config › Room touch-ups), with where it stands: pending, in the world or replaced. On every regeneration the generator puts your touch-ups back into the world, which then reaches players without a new installer."
   }
 }

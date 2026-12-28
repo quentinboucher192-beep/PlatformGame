@@ -405,6 +405,30 @@ cachées, chaque type du catalogue sous son nom, et les salles ordinaires. Clavi
   rôle admin vérifié par le serveur), Retour quitte l'écriture avant le mode. La ligne sous le titre dit la réponse
   (« Envoyé… », sinon « Pas envoyé : » et le message du serveur). Rien ne passe par la partie : ni entrée, ni replay.
   La suite est sur le site, Admin › Config › Commentaires des salles (docs/online/SITE.md).
+* **Éditer cette salle** (2.228) : le bouton à gauche de « Commenter » ouvre l'éditeur de niveaux sur la salle où est
+  Nova (`game/outremonde/Retouche.h`, `salleAEditer`) : ses objets (ceux dont le centre est dans la salle, la plus
+  petite qui le tient, comme `Layout::roomAt`) et ses événements, modifiables ; autour, les murs et plateformes des
+  salles voisines (une bande de `kMarge`) sur un calque verrouillé « Autour de la salle (non modifiable) » ; Nova au
+  point d'arrivée de la salle. Ctrl+S, ou
+  Fichier › « Envoyer la retouche », vérifie que tout est encore dans la salle (sinon les objets sortis sont choisis
+  et nommés) puis l'envoie (`POST /outremonde/retouches` : la salle, ses objets, ses événements, la version ; session
+  du jeu, rôle admin vérifié). Le serveur ne garde que ce qu'il a vérifié (la salle de son monde, chaque objet bien
+  formé et dans la salle, chaque événement venant d'un de ses objets) dans D1 (`outremonde_retouches`, migration
+  0405) et R2 (`outremonde/retouches/<n>.json`, plus l'index `outremonde/retouches.json`). Le site la montre aussitôt,
+  sur la carte, avant / après (Admin › Config › Retouches des salles) : « en attente », « dans le monde » ou
+  « remplacée ». En attente d'envoi, l'éditeur garde la retouche dans sa sauvegarde automatique ; quitter propose
+  d'envoyer. Rien ne passe par la partie : ni entrée, ni replay.
+  **Dans le monde** : `tools/release/pull_retouches.sh [salles…]` rapatrie la plus récente de chaque salle dans
+  `tools/levelgen/retouches/<salle>.json` ; `tools/levelgen/outremonde.py` les remet à chaque régénération
+  (`outremonde_retouches.py` : la salle vidée de ses objets et de leurs événements, ceux de la retouche à la place ;
+  un objet gardé par sa place — fragment, cœur, tablette, balise, gardien… — garde son nom s'il est encore là, les
+  autres prennent le nom de l'objet de même type et même place, sinon `rt_<salle>_<n>` ; la salle « réussie » ne
+  garde que ce qui y est encore ; `metadata.outremonde.retouches` nomme chaque salle retouchée et son numéro). Un objet
+  hors de sa salle, un nom déjà pris ailleurs : le générateur s'arrête sans rien écrire. Les liens d'autres salles vers
+  un objet ôté sont seulement signalés. Puis le monde part sans installateur (`publish_outremonde.sh`, dont le
+  manifeste porte aussi `retouches`) ou avec la version suivante ; le site passe la retouche « dans le monde ».
+  Limites : une salle retouchée garde la retouche même si le générateur change plus tard sa façon de la remplir (on
+  retire le fichier pour la rendre au générateur) ; « Essayer » joue la salle seule, hors de la partie.
 * Tests : « mode admin 1 » (chaque salle listée a son arrivée, dans la salle, hors de tout solide ; les cinq boss ;
   les rangs ; la marque) et « mode admin 2 » (la ligne absente sans compte admin, l'ordre sans effet ; avec, la salle
   de L'Écorcé puis celle du Déraciné, dans l'autre fichier). « mode admin 3 » : le commentaire écrit puis envoyé (la salle de

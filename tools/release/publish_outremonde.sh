@@ -46,9 +46,13 @@ for p in paths:
     b = open(p, "rb").read()
     json.loads(b)  # un fichier qui ne se lit pas ne part pas
     files.append({"name": os.path.basename(p), "sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b)})
+# 2.228 : les retouches des salles que ce monde contient (le site les dit « dans le monde »)
+retouches = {}
+for p in paths:
+    retouches.update(((json.loads(open(p, "rb").read()).get("metadata") or {}).get("outremonde") or {}).get("retouches") or {})
 print(json.dumps({"revision": int(rev), "jeu": ver, "simulation": int(sim),
                   "published_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                  "files": files}, indent=1))
+                  "files": files, "retouches": retouches}, indent=1))
 EOF
 echo "Révision ${REV} pour la ${VER} (simulation ${SIM}) : ${#FILES[@]} fichiers"
 
