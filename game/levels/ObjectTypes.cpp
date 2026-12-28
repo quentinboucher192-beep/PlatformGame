@@ -1016,7 +1016,8 @@ std::vector<ObjectTypeInfo> build() {
         t.category = ObjCategory::Interactive;
         t.defaultSize = {32, 32};
         t.editorColor = {196, 150, 92, 255};
-        t.props = {pFloat("throw", "Lancer (px/s)", 320, 60, 800, 10)};
+        t.props = {pFloat("throw", "Lancer (px/s)", 320, 60, 800, 10),
+                   pBool("float", "Flottable", true, "Flotte dans l'eau, le haut hors de l'eau (2.230) ; la lave et l'acide la font couler")};
         t.help = "Interagir la soulève au-dessus de la tête de Nova, Interagir encore la lance devant elle (Bas + Interagir : la pose devant elle) ; posée, on peut monter dessus.";
         add(t);
     }

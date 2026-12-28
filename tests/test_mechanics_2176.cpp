@@ -663,6 +663,61 @@ TEST_CASE("mechanics 2.229: a throw goes on over her head, under a roof it leave
     }
 }
 
+// 2.230 (simulation 44): Nova on a crate a moving platform carries stayed behind (and a rising one went up through
+// her); a crate thrown in the water sank to the bottom.
+TEST_CASE("mechanics 2.230: Nova rides a crate the platforms carry, a crate floats in water") {
+    for (int version : {kCrateRiderSimulation, kCrateRiderSimulation - 1}) {
+        World env;
+        GameWorld& w = env.make(level({obj("mp", "moving_platform", {600, 700, 96, 16}, {{"dx", 128}, {"speed", 60}, {"wait", 0.0}}),
+                                       obj("crate", "carry_block", {632, 668, 32, 32}),
+                                       obj("lift", "moving_platform", {1200, 760, 96, 16}, {{"dx", 0}, {"dy", -160}, {"speed", 60}, {"wait", 0.0}}),
+                                       obj("box", "push_block", {1232, 728, 32, 32})}));
+        w.setSimulationVersion(version);
+        LevelEntity* crate = w.entity("crate");
+        LevelEntity* box = w.entity("box");
+        CHECK((crate && box));
+        if (!(crate && box)) return;
+        w.player().teleportTo({648, 668});
+        run(w, 4);
+        CHECK(std::abs(w.player().box.bottom() - crate->box.y) < 0.5f);  // on the crate
+        const float dx = w.player().box.x - crate->box.x;
+        run(w, 90);
+        if (version >= kCrateRiderSimulation) {
+            CHECK(std::abs((w.player().box.x - crate->box.x) - dx) < 1.0f);  // with it
+            CHECK(std::abs(w.player().box.bottom() - crate->box.y) < 0.5f);
+        } else {
+            CHECK(std::abs((w.player().box.x - crate->box.x) - dx) > 20.0f);  // an older replay: she stays behind
+        }
+        if (version < kCrateRiderSimulation) continue;
+        w.player().teleportTo({1248, box->box.y});
+        run(w, 4);
+        const float y = w.player().box.bottom();
+        run(w, 60);
+        CHECK(box->box.y < y - 20.0f);  // the lift rose
+        CHECK(std::abs(w.player().box.bottom() - box->box.y) < 0.5f);  // she on the block, never inside it
+    }
+    // In water it floats, its top third out; « float » off, in lava, or an older replay: it sinks to the bottom.
+    struct Case { const char* kind; bool floats; int version; bool expect; };
+    for (const Case c : {Case{"water", true, kCrateRiderSimulation, true}, Case{"icewater", true, kCrateRiderSimulation, true},
+                         Case{"water", false, kCrateRiderSimulation, false}, Case{"lava", true, kCrateRiderSimulation, false},
+                         Case{"water", true, kCrateRiderSimulation - 1, false}}) {
+        World env;
+        GameWorld& w = env.make(level({obj("pool", "liquid", {800, 640, 256, 160}, {{"kind", c.kind}}),
+                                       obj("crate", "carry_block", {900, 520, 32, 32}, {{"float", c.floats}, {"back", 400.0}})}));
+        w.setSimulationVersion(c.version);
+        LevelEntity* crate = w.entity("crate");
+        CHECK(crate != nullptr);
+        if (!crate) return;
+        w.player().teleportTo({300, 800});
+        run(w, 480);
+        if (c.expect) CHECK(std::abs(crate->box.y - (640.0f - 32.0f / 3.0f)) < 1.0f);
+        else CHECK(std::abs(crate->box.bottom() - 800.0f) < 1.0f);
+        const float y = crate->box.y;
+        run(w, 60);
+        CHECK(std::abs(crate->box.y - y) < 0.5f);  // at rest
+    }
+}
+
 // 2.180: the enemies beaten count only the level's own (its « enemy » objects), each once: a creature
 // born of another (a slime's halves, a summoner's) or one back after a respawn never passes the total.
 TEST_CASE("kills 2.180: only the level's enemies count, each once (never 52/45)") {

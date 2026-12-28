@@ -2621,6 +2621,14 @@
      "since": "2.178.0",
      "step": 10.0,
      "type": "float"
+    },
+    {
+     "default": true,
+     "help": "Flotte dans l'eau, le haut hors de l'eau (2.230) ; la lave et l'acide la font couler",
+     "key": "float",
+     "label": "Flottable",
+     "since": "2.230.0",
+     "type": "bool"
     }
    ],
    "resizable": true,

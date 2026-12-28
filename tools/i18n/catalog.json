@@ -17092,7 +17092,19 @@
    ]
   },
   {
+   "fr": "Caisses : Nova debout sur une caisse ou un bloc qu'une plateforme mobile emporte part avec lui (elle restait sur place, et une plateforme qui monte la traversait).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Caisses à porter et blocs à pousser : une caisse lancée ne revient plus à sa place en plein vol (seulement si elle s'arrête plus de dix tuiles plus bas, ou sort du bas du niveau), et dans l'Outremonde les caisses des perchoirs restent où on les lance.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Caisses à porter « Flottables » (réglable dans l'éditeur, oui par défaut) : dans l'eau elles flottent et servent de radeau ; la lave et l'acide les font toujours couler.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -46909,6 +46921,18 @@
     "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Flottable",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Flotte dans l'eau, le haut hors de l'eau (2.230) ; la lave et l'acide la font couler",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -91549,6 +91573,12 @@
    ]
   },
   {
+   "fr": "Plantage corrigé : quand Windows réinitialise la carte graphique en pleine partie, le jeu refait ses images au lieu de s'arrêter.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Plante carnivore colossale enracinée au cœur de la canopée. Ses trois têtes mordent, ses sacs crachent des spores.",
    "where": [
     "data/enemies/spore_queen.json"
@@ -112320,6 +112350,12 @@
   },
   {
    "fr": "Simulation 23 : les niveaux existants se jouent exactement comme avant et les records sont conservés. Coopération : règles 6, un jeu plus ancien ne peut plus rejoindre une équipe (il ne connaît pas l'horlogerie).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Simulation 44, coopération 27 (serveur mis à jour) : les anciens records restent valables.",
    "where": [
     "data/news/changelog.json"
    ]

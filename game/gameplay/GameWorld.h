@@ -47,6 +47,7 @@ class Enemy;
 class CombatZoneEntity;
 class MovingPlatformEntity;
 class CameraZoneEntity;
+class LiquidEntity;
 struct EnemyDefinition;
 
 enum class WorldMode { Play, Editor, Arena };
@@ -293,6 +294,7 @@ public:
     /// The push blocks and the carry crates, in the entities' order: what can hold a pressure plate down (each plate
     /// read every entity of the world at every step: 69 % of the step of a world of 240 rooms with their mechanisms).
     const std::vector<LevelEntity*>& weights() const { return kinds().weights; }
+    const std::vector<LiquidEntity*>& liquids() const { return kinds().liquids; }  // 2.230: a crate floats
     LevelEntity* entity(const std::string& id);
     std::vector<std::unique_ptr<Enemy>>& enemies() { return enemies_; }
     const std::vector<std::unique_ptr<Enemy>>& enemies() const { return enemies_; }
@@ -964,6 +966,7 @@ private:
         std::vector<MovingPlatformEntity*> platforms;
         std::vector<CameraZoneEntity*> cameraZones;
         std::vector<LevelEntity*> weights;
+        std::vector<LiquidEntity*> liquids;
         size_t madeFor = static_cast<size_t>(-1);  // entities_.size() + (entityGen_ << 32), as harmfulFor_
     };
     mutable EntityKinds kinds_;
