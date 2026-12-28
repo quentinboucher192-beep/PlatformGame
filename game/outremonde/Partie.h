@@ -76,6 +76,9 @@ struct Etat {
     int admin = -1;
     /// 2.220 (key « rejouer »): with `admin`, its guardians fought again (Outremonde.h apply: the save keeps them beaten).
     bool rejouer = false;
+    /// 2.232, le mode admin (key « essaiFormes »): every playable form for her visits, for an administrator's account only
+    /// (GameScene::outremondeStart); the save keeps the forms she won.
+    bool essaiFormes = false;
     float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
     Json toJson() const;

@@ -56,6 +56,8 @@ const FormeInfo& formeInfo(Forme f);
 /// Forme::Count for an id the game does not know.
 Forme formeFromId(const std::string& id);
 inline constexpr uint16_t formeBit(Forme f) { return static_cast<uint16_t>(1u << static_cast<int>(f)); }
+/// 2.232: every form the game knows how to play (ready), Nova's own bit aside: what the admin mode's trial gives.
+uint16_t formesJouables();
 
 /// Nova's configuration as this form plays it (her size, her speeds, her jump); Nova: `base` itself.
 PlayerConfig formeConfig(const PlayerConfig& base, Forme f);

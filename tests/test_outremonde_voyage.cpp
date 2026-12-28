@@ -1945,3 +1945,62 @@ TEST_CASE("mode admin 2 : la pause l'offre aux seuls admins ; Nova part dans la 
     }
     oublier();
 }
+
+TEST_CASE("mode admin 4 : « Toutes les formes à l'essai » donne les formes jouables aux seuls admins ; la sauvegarde garde les siennes") {
+    // The order and the mark it leaves in the save.
+    const Commande k = Commande::unpack(Commande::adminFormes(-1).pack());
+    CHECK(k.ordre == outremonde::Ordre::Admin && k.a == 2 && (static_cast<int>(k.b) << 8 | k.c) == 0xFFFF);
+    Etat e;
+    CHECK(!e.essaiFormes && !e.toJson().contains("essaiFormes"));
+    e.essaiFormes = true;
+    CHECK(Etat::fromJson(e.toJson(), 0).essaiFormes);
+    CHECK(!Etat::fromJson(Json::parse(R"({"essaiFormes":1})"), 0).essaiFormes);
+    const uint16_t jouables = outremonde::formesJouables();
+    CHECK((jouables & outremonde::formeBit(outremonde::Forme::Mini)) != 0);
+    CHECK((jouables & outremonde::formeBit(outremonde::Forme::Nova)) == 0);
+    for (int i = 1; i < outremonde::kFormes; ++i)
+        CHECK(((jouables & outremonde::formeBit(static_cast<outremonde::Forme>(i))) != 0) == outremonde::formeInfo(static_cast<outremonde::Forme>(i)).ready);
+    oublier();
+    {
+        Jeu jeu(960, 540);
+        jeu.app.pushScene(makeOutremonde(*jeu.g));
+        jeu.app.runFrames(20);
+        GameScene* game = jeu.visite();
+        CHECK(game && game->world() && game->outremondePartie());
+        if (!game || !game->world()) return;
+        const uint16_t siennes = game->outremondeSaveData().formes.owned;
+        auto ordre = [&] {
+            game->outremondeOrder(Commande::adminFormes(-1).pack());
+            CHECK(game->outremondeLeaving());
+            jeu.app.runFrames(60);
+            game = jeu.visite();
+            CHECK(game && game->world() && game->outremondePartie());
+            return game && game->world() && game->outremondePartie();
+        };
+        // Not an administrator: the mark is kept (a replay, a save written by hand), nothing is given.
+        if (!ordre()) return;
+        CHECK(game->outremondePartie()->etat.essaiFormes);
+        CHECK(game->world()->player().formes().owned == siennes);
+        if (!ordre()) return;
+        CHECK(!game->outremondePartie()->etat.essaiFormes);
+        // An administrator: the folder is in the list; on trial, every playable form, her own forms kept in the save.
+        CHECK(jeu.admin());
+        CHECK(jeu.pause());
+        jeu.g->ui.setFocus("pause/omadmin");
+        jeu.appuyer(SDL_SCANCODE_RETURN, SDLK_RETURN);
+        jeu.app.runFrames(6);
+        CHECK(jeu.ouverte());
+        CHECK(jeu.g->ui.navigable("omadmin/foldFormes de Nova"));
+        jeu.app.popScene();
+        jeu.app.popScene();
+        jeu.app.runFrames(3);
+        game = jeu.visite();
+        if (!game || !ordre()) return;
+        CHECK(game->outremondePartie()->etat.essaiFormes);
+        CHECK(game->world()->player().formes().owned == (siennes | jouables));
+        CHECK(game->outremondeSaveData().formes.owned == siennes);
+        if (!ordre()) return;
+        CHECK(game->world()->player().formes().owned == siennes);
+    }
+    oublier();
+}

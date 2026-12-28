@@ -223,8 +223,15 @@ void Partie::ordreAdmin(GameWorld& w, Commande k) {
     // 2.212, le mode admin de la pause: the visit made again at a room of the world (any file). The world does not know
     // who plays, so it only keeps the mark; the scene places her there for an administrator's account only.
     if (!w.player().alive() || suite_ != Suite::Aucune || sansSauvegarde_) return;
-    etat.admin = static_cast<int>(k.b) << 8 | static_cast<int>(k.c);
-    etat.rejouer = k.a == 1;  // 2.220: a boss of the list, fought again
+    const int rang = static_cast<int>(k.b) << 8 | static_cast<int>(k.c);
+    if (k.a == 2) {  // 2.232: every playable form on trial, or back to hers; the visit made again in the room she was in
+        etat.essaiFormes = !etat.essaiFormes;
+        etat.admin = rang == 0xFFFF ? -1 : rang;
+        etat.rejouer = false;
+    } else {
+        etat.admin = rang;
+        etat.rejouer = k.a == 1;  // 2.220: a boss of the list, fought again
+    }
     w.playSound("sounds/teleport_out.wav", w.player().center(), 0.8f);
     suite_ = Suite::Retour;
     modifie_ = true;

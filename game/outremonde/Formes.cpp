@@ -36,6 +36,13 @@ const FormeInfo kInfos[kFormes] = {
 
 }  // namespace
 
+uint16_t formesJouables() {
+    uint16_t bits = 0;
+    for (int i = 1; i < kFormes; ++i)
+        if (kInfos[i].ready) bits |= formeBit(static_cast<Forme>(i));
+    return bits;
+}
+
 const FormeInfo& formeInfo(Forme f) {
     const int i = static_cast<int>(f);
     return kInfos[i >= 0 && i < kFormes ? i : 0];

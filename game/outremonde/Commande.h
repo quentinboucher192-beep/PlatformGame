@@ -31,7 +31,8 @@ enum class Ordre : uint8_t {
     /// 2.212, le mode admin de la pause (docs/OUTREMONDE_VOYAGE.md « Mode admin »): b << 8 | c, the rank of a room in
     /// the world's admin list (Monde::salleDeRang). The world makes the visit again; the scene places her there for an
     /// administrator's account only (GameScene::outremondePrepare). 2.220: a 1, a boss of the list: its guardians fought
-    /// again even if beaten (Etat::rejouer).
+    /// again even if beaten (Etat::rejouer). 2.232: a 2, « Toutes les formes à l'essai » turned on or off (Etat::essaiFormes),
+    /// the visit made again in the room of that rank (0xFFFF: where it would have gone).
     Admin = 14,
     // 16..31: la base (étape 4) · 32..47: les compagnons (étape 5)
     Base = 16,
@@ -87,6 +88,10 @@ struct Commande {
     static constexpr Commande vif(Ordre o, int a = 0) { return {o, static_cast<uint8_t>(a), 0, 0, false}; }
     static constexpr Commande admin(int rang, bool rejouer = false) {
         return {Ordre::Admin, static_cast<uint8_t>(rejouer ? 1 : 0), static_cast<uint8_t>(rang >> 8), static_cast<uint8_t>(rang), false};
+    }
+    static constexpr Commande adminFormes(int rang) {
+        const int r = rang < 0 ? 0xFFFF : rang;
+        return {Ordre::Admin, 2, static_cast<uint8_t>(r >> 8), static_cast<uint8_t>(r), false};
     }
     static constexpr Commande voyager(int rang) { return {Ordre::Voyager, 0, static_cast<uint8_t>(rang >> 8), static_cast<uint8_t>(rang), false}; }
     /// The same order, applied without a step of the world (given from the pause or a shop).

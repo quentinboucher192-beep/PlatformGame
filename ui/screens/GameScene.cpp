@@ -3137,10 +3137,15 @@ void GameScene::outremondeStart() {
         omFormes_.setSheets(sheets);
         // A save cannot own a form no room of this world gives (the Foreuse, until its guardian's room exists).
         if (opt_.level) omSave_.formes.owned &= outremonde::formesOffered(*opt_.level);
-        if (!(omSave_.formes.owned & outremonde::formeBit(omSave_.formes.current))) omSave_.formes.current = outremonde::Forme::Nova;
+        // 2.232, le mode admin « Toutes les formes à l'essai »: every playable form, for an administrator's account only
+        // (a mark written by hand gives nothing); the save keeps the forms she won.
+        const bool essai = omPartie_ && omPartie_->etat.essaiFormes && g_.online.isAdmin() && !opt_.outremondeEssai;
+        const auto portees = [&] { return essai ? static_cast<uint16_t>(omSave_.formes.owned | outremonde::formesJouables()) : omSave_.formes.owned; };
+        if (!(portees() & outremonde::formeBit(omSave_.formes.current))) omSave_.formes.current = outremonde::Forme::Nova;
         omSave_.formes.annonce &= omSave_.formes.owned;
         outremondeFormes(false);  // a guardian beaten before her form existed: owned from now on, and told below
-        pl.setFormes(*world_, omSave_.formes.owned, omSave_.formes.current);
+        pl.setFormes(*world_, portees(), omSave_.formes.current);
+        if (essai) world_->hint("Mode admin : toutes les formes jouables sont à l'essai (roue des formes).", 5.0f);
     }
     omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_,
                         opt_.outremondeEssai ? OutremondeCompanions::Kind::Trial : OutremondeCompanions::Kind::Visit);  // étape 5: the companion at work
