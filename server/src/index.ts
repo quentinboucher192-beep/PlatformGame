@@ -20,6 +20,7 @@ import * as cosmetics from "./cosmetics";
 import * as badges from "./badges";
 import * as outremondeLive from "./outremondeLive";
 import * as outremondeMonde from "./outremondeMonde";
+import * as outremondeRetouches from "./outremondeRetouches";
 import * as campaign from "./campaign";
 import * as clans from "./clans";
 import * as raids from "./raids";
@@ -220,6 +221,7 @@ route("GET", `${V}/outremonde/prices`, (ctx) => outremondePrices.publicList(ctx)
 route("GET", `${V}/outremonde/forces`, (ctx) => outremondeForces.publicList(ctx));
 route("GET", `${V}/outremonde/creatures`, (ctx) => outremondeCreatures.publicList(ctx));
 route("POST", `${V}/outremonde/comments`, (ctx) => outremondeComments.post(ctx)); // 2.217: an administrator's session
+route("POST", `${V}/outremonde/retouches`, (ctx) => outremondeRetouches.post(ctx)); // 2.228: a room touched up in the game's editor (admin)
 route("GET", `${V}/campaign/levels/{levelId}/revisions/{version}/file`, (ctx) => campaignRevisions.file(ctx), { cacheable: true });
 // The creations of an administrator that every game may have to draw (public: suits' names and colours).
 route("GET", `${V}/creations`, (ctx) => creations.publicCreations(ctx), { cacheable: true });
@@ -661,7 +663,9 @@ route("PUT", `${V}/site/config/forces`, (ctx) => site.putForces(ctx));
 route("GET", `${V}/site/config/creatures`, (ctx) => site.listCreatures(ctx));
 route("PUT", `${V}/site/config/creatures`, (ctx) => site.putCreatures(ctx));
 route("GET", `${V}/site/config/comments`, (ctx) => site.listRoomComments(ctx));
-route("GET", `${V}/site/config/comments/apercu`, (ctx) => site.roomCommentsPreview(ctx));  // 2.219: the rooms being changed, as the next version has them
+route("GET", `${V}/site/config/comments/apercu`, (ctx) => site.roomCommentsPreview(ctx));
+route("GET", `${V}/site/config/retouches`, (ctx) => site.listRetouches(ctx)); // 2.228: the rooms touched up in the game's editor
+route("GET", `${V}/site/config/retouches/{id}`, (ctx) => site.retoucheFile(ctx, ctx.params.id ?? ""));  // 2.219: the rooms being changed, as the next version has them
 route("GET", `${V}/site/events`, (ctx) => site.listEvents(ctx));
 route("POST", `${V}/site/events`, (ctx) => site.createEvent(ctx));
 route("PUT", `${V}/site/events/{id}`, (ctx) => site.updateEvent(ctx));

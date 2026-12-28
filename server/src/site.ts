@@ -37,6 +37,7 @@ import * as outremondeComments from "./outremondeComments";
 import * as outremondeCreatures from "./outremondeCreatures";
 import * as outremondeForces from "./outremondeForces";
 import * as outremondePrices from "./outremondePrices";
+import * as outremondeRetouches from "./outremondeRetouches";
 import * as liveEvents from "./liveEvents";
 import * as editor from "./siteEditor";
 import { RULES, memoryLimit, rateLimit } from "./ratelimit";
@@ -582,6 +583,19 @@ export async function roomCommentsPreview(ctx: Ctx): Promise<Response> {
     return new Response(obj.body, {
         headers: byteHeaders(ctx, { "content-type": "application/json; charset=utf-8", "content-length": String(obj.size), "cache-control": "private, no-store" }),
     });
+}
+
+/** GET /site/config/retouches — Config: the rooms touched up in the game's level editor, with where each one is (2.228). */
+export async function listRetouches(ctx: Ctx): Promise<Response> {
+    await requireSite(ctx);
+    return outremondeRetouches.siteList(ctx);
+}
+
+/** GET /site/config/retouches/{id} — one touch-up as kept, for its drawing (2.228). */
+export async function retoucheFile(ctx: Ctx, id: string): Promise<Response> {
+    const auth = await requireSite(ctx);
+    await rateLimit(ctx, RULES.siteBytes, "player:" + auth.player.id);
+    return outremondeRetouches.siteFile(ctx, id);
 }
 
 // ------------------------------------------------------------------ favourites
