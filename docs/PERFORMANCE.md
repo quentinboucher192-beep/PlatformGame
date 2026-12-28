@@ -418,7 +418,7 @@ de titre. Elle ne retire en partant que les épingles qu'elle a posées : celles
 restent. Mesuré (test « trailer: its images stay while it loops », la vraie bande-annonce sur le vrai menu, la règle
 des 15 s appliquée chaque seconde) : sur deux tours, **84 images rendues puis relues avant, 0 après**.
 
-### La carte graphique réinitialisée (2.229)
+### La carte graphique réinitialisée (2.230)
 
 Un rapport de plantage de la 2.228.0 (le même portable, carte graphique intégrée Intel UHD, Direct3D 11) : en pause dans
 L'Outremonde, avec 539 Mo d'images ×2 / ×4 sur une carte qui prend sa mémoire dans celle du PC, deux arrêts de 0,4 et
