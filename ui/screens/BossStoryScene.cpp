@@ -186,11 +186,15 @@ public:
                 shot.stageScale = s.stage && s.stage->length > 0.0f ? s.stage->length / s.duration : 1.0f;
             }
             if (s.stage) shot.stageReady = loadStage(shot, *s.stage);
-            if (!shot.stageReady) shot.tex = s.image.empty() ? nullptr : g_.app.resources().texture(s.image, false);
+            if (!shot.stageReady && !s.image.empty()) {
+                shot.tex = g_.app.resources().texture(s.image, false);
+                pin(s.image, false);
+            }
             t += shot.dur;
             shots_.push_back(std::move(shot));
         }
-        if (def_ && !def_->animation.empty()) g_.app.resources().animation(def_->animation);
+        if (def_ && !def_->animation.empty())
+            if (AnimationSetPtr set = g_.app.resources().animation(def_->animation)) pin(set->texturePath, true);
         titleStart_ = t;
         total_ = t + story_.titleCard;
         if (startAt_ >= 0) {
@@ -230,6 +234,7 @@ public:
     }
 
     void onExit() override {
+        unpinAll();
         g_.app.audio().setMusicDuck(1.0f);
         if (film_) {  // 2.68: the music of the screen below again
             if (!prevMusic_.empty()) g_.app.audio().playMusic(prevMusic_, 1200);
@@ -399,6 +404,19 @@ private:
         float stageScale = 1.0f;  // seconds of the scene per second of the shot
     };
 
+    /// 2.228 (docs/PERFORMANCE.md « Les images d'une histoire gardées »): every image of the story pinned while it is
+    /// shown. Not drawn for 15 s (the images weigh more than 256 Mo: the trailer and the menu behind it), an image gave
+    /// its pixels back and was read again when its shot came: the trailer looping on the menu decoded and sent its whole
+    /// set of images again at every pass, under a story that loads everything at its start so as to read nothing while
+    /// it plays. Only the pins this screen took are taken away (those of the screen below stay).
+    void pin(const std::string& rel, bool pixelArt) {
+        if (g_.app.resources().pinTexture(rel, pixelArt)) pins_.emplace_back(rel, pixelArt);
+    }
+    void unpinAll() {
+        for (const auto& [rel, pixelArt] : pins_) g_.app.resources().unpinTexture(rel, pixelArt);
+        pins_.clear();
+    }
+
     /// Loads the files of a scene; false (its painting instead) when one is missing.
     bool loadStage(Shot& shot, const StoryStage& st) {
         ResourceManager& res = g_.app.resources();
@@ -409,12 +427,17 @@ private:
         for (size_t k = 0; k < st.elements.size(); ++k) {
             const StoryElement& e = st.elements[k];
             if (e.kind == StoryElementKind::Layer) {
-                if (res.exists(e.source)) shot.layers[k] = res.texture(e.source, true);
-                else ok = false;
+                if (res.exists(e.source)) {
+                    shot.layers[k] = res.texture(e.source, true);
+                    pin(e.source, true);
+                } else {
+                    ok = false;
+                }
             } else if (e.kind == StoryElementKind::Sprite) {
                 AnimationSetPtr set = res.exists(e.source) ? res.animation(e.source) : nullptr;
                 if (set && set->texture && res.exists(set->texturePath)) {
                     shot.sheets[k] = set;
+                    pin(set->texturePath, true);
                     // found once, here: drawing a frame never looks a clip up by its name
                     for (const StoryKey& key : e.keys) shot.clips[k].push_back(key.clip.empty() ? nullptr : set->clip(key.clip));
                 } else {
@@ -1361,6 +1384,7 @@ private:
     float mouseShown_ = 0.0f;   // 2.82: in Film mode, its way back shows while the mouse moves; 2.84: and the pointer
     float noticeT_ = 0.0f;      // 2.82: « Mode Film — F ou Ⓨ pour revenir », fading
     TexturePtr target_;
+    std::vector<std::pair<std::string, bool>> pins_;  // 2.228: the images this screen pinned (pin)
     TexturePtr shotTarget_;  // a scene cross-fading in
     TexturePtr drawTarget_;  // where the story is drawn this frame (nullptr: the window)
 };
