@@ -2175,6 +2175,22 @@
     "hurt",
     "idle"
    ],
+   "animations/coprin.json": [
+    "attack",
+    "death",
+    "fonte",
+    "hurt",
+    "idle",
+    "jumeaux",
+    "recover",
+    "roar",
+    "spirale",
+    "telegraph",
+    "telegraph_fonte",
+    "telegraph_jumeaux",
+    "telegraph_spirale",
+    "walk"
+   ],
    "animations/cornevent.json": [
     "attack",
     "death",
@@ -2789,6 +2805,22 @@
     "move",
     "telegraph"
    ],
+   "animations/grand_gui.json": [
+    "attack",
+    "baies",
+    "couronne",
+    "death",
+    "graine",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_baies",
+    "telegraph_couronne",
+    "telegraph_graine"
+   ],
    "animations/graviton.json": [
     "attack",
     "death",
@@ -3098,6 +3130,22 @@
     "telegraph",
     "walk"
    ],
+   "animations/lucane.json": [
+    "attack",
+    "death",
+    "envol",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "ruee",
+    "telegraph",
+    "telegraph_envol",
+    "telegraph_ruee",
+    "telegraph_vrombissement",
+    "vrombissement",
+    "walk"
+   ],
    "animations/lucelle.json": [
     "attack",
     "death",
@@ -3324,6 +3372,22 @@
     "recover",
     "telegraph"
    ],
+   "animations/pleure_seve.json": [
+    "attack",
+    "crue",
+    "death",
+    "hurt",
+    "idle",
+    "larmes",
+    "onde",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_crue",
+    "telegraph_larmes",
+    "telegraph_onde",
+    "walk"
+   ],
    "animations/pollinelle.json": [
     "attack",
     "death",
@@ -3457,6 +3521,22 @@
     "hurt",
     "idle",
     "telegraph",
+    "walk"
+   ],
+   "animations/ronciere.json": [
+    "attack",
+    "cage",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_cage",
+    "telegraph_tracante",
+    "telegraph_volee",
+    "tracante",
+    "volee",
     "walk"
    ],
    "animations/rossolis.json": [
