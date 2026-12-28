@@ -27,8 +27,11 @@ IDX = r"[^\[\]:,=]+?"
 SET2 = re.compile(r"^(\s*)(" + FRAMES + r")\[(" + IDX + r"),(" + IDX + r")\](\s*=\s*)(?!=)")
 GET3 = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\[(" + IDX + r"),(" + IDX + r"),\s*(\d)\]")
 GET2 = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\[(" + IDX + r"),(" + IDX + r")\](?!\s*=[^=])")
-ROWS_FROM = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\[(" + IDX + r"):\](\s*=)")
-ROWS_TO = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\[:(" + IDX + r")\](\s*=)")
+ROWS_FROM = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\[(" + IDX + r"):((?:,\s*:)*)\](\s*=)")
+ROWS_TO = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\[:(" + IDX + r")((?:,\s*:)*)\](\s*=)")
+IDXN = r"[^\[\]:,=\s][^\[\]:,=]*?"
+COLS_FROM = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\[:,\s*(" + IDXN + r"):((?:,\s*:)*)\](\s*=)")
+COLS_TO = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\[:,\s*:(" + IDXN + r")((?:,\s*:)*)\](\s*=)")
 DIM = re.compile(r"(?<![\w.\]])(" + FRAMES + r")\.shape\[([01])\]")
 ZEROS = re.compile(r"np\.zeros\(\(([^(),]+), ([^(),]+), 4\)")
 SHAPE = re.compile(r"^(\s*\w+\s*,\s*\w+\s*=\s*)(" + FRAMES + r")\.shape\[:2\]")
@@ -55,8 +58,10 @@ def fix_line(line):
     else:
         out = GET3.sub(lambda g: "_x4_px(%s)[%s,%s, %s]" % g.groups() if _plain(g.group(2)) and _plain(g.group(3)) else g.group(0), out)
         out = GET2.sub(lambda g: "_x4_px(%s)[%s,%s]" % g.groups() if _plain(g.group(2)) and _plain(g.group(3)) else g.group(0), out)
-    out = ROWS_FROM.sub(lambda g: "%s[_x4r(%s):]%s" % g.groups(), out)
-    out = ROWS_TO.sub(lambda g: "%s[:_x4r(%s)]%s" % g.groups(), out)
+    out = ROWS_FROM.sub(lambda g: "%s[_x4r(%s):%s]%s" % g.groups(), out)
+    out = ROWS_TO.sub(lambda g: "%s[:_x4r(%s)%s]%s" % g.groups(), out)
+    out = COLS_FROM.sub(lambda g: "%s[:, _x4r(%s):%s]%s" % g.groups(), out)
+    out = COLS_TO.sub(lambda g: "%s[:, :_x4r(%s)%s]%s" % g.groups(), out)
     out = SHAPE.sub(lambda g: "%s_x4_px(%s).shape[:2]" % g.groups(), out)
     out = ZEROS.sub(lambda g: g.group(0) if "shape" in g.group(0) else "np.zeros((_x4d(%s), _x4d(%s), 4)" % g.groups(), out)
     if "_x4_px(" in out:  # bounds checked on the same line: in original pixels too
@@ -74,6 +79,8 @@ PATCHES = {
         ("Y = np.arange(H, dtype=np.float32)[:, None] + 0.5", "Y = (np.arange(_x4R() * H, dtype=np.float32)[:, None] + 0.5) / _x4R()"),
     ],
     "boss_j_titan": [
+        ("        row = img[GY - 1]\n        row[row[:, 3] > 0] = OUTLINE",
+         "        row = img[_x4r(GY - 1):_x4r(GY)]\n        row[row[:, :, 3] > 0] = OUTLINE"),
         ("cv_y, cv_x = np.mgrid[0:H, 0:W].astype(np.float32) + 0.5",
          "cv_y, cv_x = (np.mgrid[0:_x4R() * H, 0:_x4R() * W].astype(np.float32) + 0.5) / _x4R(); cv1_y, cv1_x = np.mgrid[0:H, 0:W].astype(np.float32) + 0.5"),
         ("        m[GY:] = False\n        k = np.clip((1.0 - s) * 2.6",
@@ -101,6 +108,25 @@ PATCHES = {
          "        xi, yi = xs // _x4R(), ys // _x4R(); xs, ys = (xs + 0.5) / _x4R() - 0.5, (ys + 0.5) / _x4R() - 0.5; d = np.full(xs.shape, 9.0)\n"),
         ("            sel &= (xs + ys) % 2 == 0\n        if light >= 3:\n            sel &= ys % 2 == 0",
          "            sel &= (xi + yi) % 2 == 0\n        if light >= 3:\n            sel &= yi % 2 == 0"),
+    ],
+    "boss_e_pyrrhax": [  # crumble: the ×1's cells and draws, each block falling whole original pixels
+        ("        ys, xs = np.nonzero(img[:, :, 3] > 0)\n        out = np.zeros_like(img)",
+         "        ys, xs = np.nonzero(img[:, :, 3] > 0); _k = _x4d(1)\n        out = np.zeros_like(img)"),
+        ("        y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()\n        seeds",
+         "        y0, y1, x0, x1 = ys.min() // _k, ys.max() // _k, xs.min() // _k, xs.max() // _k\n        seeds"),
+        ("lab = np.argmin((xs[:, None] + 0.5 - seeds[None, :, 0]) ** 2 + (ys[:, None] + 0.5 - seeds[None, :, 1]) ** 2,",
+         "lab = _x4lab(xs, ys, seeds, _k,"),
+        ("t0 = 0.5 * (py.mean() - y0)", "t0 = 0.5 * (py.mean() / _k - y0)"),
+        ("                out[py, px] = img[py, px]\n", "                out[py, px, :] = img[py, px, :]\n"),
+        ("dy = int(round(170 * age * age + 8 * age))", "dy = _k * int(round(170 * age * age + 8 * age))"),
+        ("dx = int(round(drift[k] * age))", "dx = _k * int(round(drift[k] * age))"),
+        ("if py.mean() + dy > ground:", "if (py.mean() + dy) / _k > ground:"),
+        ("ok = (ny >= 1) & (ny < H - 1) & (nx >= 1) & (nx < W - 1)",
+         "ok = (ny >= _k) & (ny < _k * (H - 1)) & (nx >= _k) & (nx < _k * (W - 1))"),
+        ("by0, by1, bx0, bx1 = ny[ok].min() - 1, ny[ok].max() + 2, nx[ok].min() - 1, nx[ok].max() + 2",
+         "by0, by1, bx0, bx1 = ny[ok].min() - _k, ny[ok].max() + 2 * _k, nx[ok].min() - _k, nx[ok].max() + 2 * _k"),
+        ("piece = np.zeros((by1 - by0, bx1 - bx0, 4), np.uint8)", "piece = np.zeros((int(by1 - by0), int(bx1 - bx0), 4), np.uint8)"),
+        ("tuple(g[yi, xi, :3]) != (11, 15, 30)", "tuple(_x4_px(g)[yi, xi][:3]) != (11, 15, 30)"),
     ],
     "boss_n_coeur": [
         ("yy, xx = np.mgrid[0:fh, 0:fw].astype(np.float32)",
@@ -192,6 +218,16 @@ def _x4up(m):
     return np.repeat(np.repeat(m, k, axis=0), k, axis=1)
 
 
+def _x4lab(xs, ys, seeds, k, axis=1):
+    """The nearest seed of each sample (xs, ys: fine indices; seeds in original pixels), in chunks (memory)."""
+    out = np.empty(len(xs), np.int64)
+    for a in range(0, len(xs), 20000):
+        px = (xs[a:a + 20000, None] + 0.5) / k
+        py = (ys[a:a + 20000, None] + 0.5) / k
+        out[a:a + 20000] = np.argmin((px - seeds[None, :, 0]) ** 2 + (py - seeds[None, :, 1]) ** 2, axis=axis)
+    return out
+
+
 class _Loader(importlib.machinery.SourceFileLoader):
     def source_to_code(self, data, path, *, _optimize=-1):
         src = fix_source(patch_module(self.name, data.decode("utf-8")))
@@ -204,6 +240,7 @@ class _Loader(importlib.machinery.SourceFileLoader):
         module._x4R = _x4R
         module._x4a1 = _x4a1
         module._x4up = _x4up
+        module._x4lab = _x4lab
         super().exec_module(module)
 
 

@@ -38,12 +38,13 @@ def main():
     ap.add_argument("--ss", type=int, default=2)
     ap.add_argument("--out", required=True)
     ap.add_argument("--record", help=argparse.SUPPRESS)  # internal: the ×1 pass that records the draws to replay
+    ap.add_argument("--fix", action="append", default=[], help="more modules (regular expressions) imported fixed by src_fix")
     ap.add_argument("target")
     ap.add_argument("args", nargs="*")
     a = ap.parse_args()
     if a.scale > 1:
         import src_fix
-        src_fix.install([r"boss_.*", r"bosses_.*", r"gigaboss_kit", r"drakonys_.*"],
+        src_fix.install([r"boss_.*", r"bosses_.*", r"gigaboss_kit", r"drakonys_.*"] + a.fix,
                         [os.path.join(GEN, "characters")])
     import raster  # noqa: F401
     import sheet  # noqa: F401
@@ -57,7 +58,7 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             rec = os.path.join(tmp, "draws.pickle")
             subprocess.run([sys.executable, os.path.abspath(__file__), "--scale", "1", "--out", os.path.join(tmp, "x1"),
-                            "--record", rec, a.target] + a.args, check=True, stdout=subprocess.DEVNULL)
+                            "--record", rec] + sum((["--fix", x] for x in a.fix), []) + [a.target] + a.args, check=True, stdout=subprocess.DEVNULL)
             with open(rec, "rb") as fh:
                 replay = pickle.load(fh)
     m = importlib.import_module(mod)
