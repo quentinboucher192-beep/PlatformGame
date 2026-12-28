@@ -172,7 +172,9 @@ RX = {
     "boss_i_liche": [_FINE_HW],
     "boss_h_phenix": [_FINE_HW, (r"np\.zeros\(\(cv\.h, cv\.w\)", r"np.zeros((cv.R * cv.h, cv.R * cv.w)"),
                       (r"px, py = xs \+ 0\.5, ys \+ 0\.5", r"px, py = (xs + 0.5) / cv.R, (ys + 0.5) / cv.R")],
-    "boss_e_pyrrhax": [_FINE_HW],
+    "boss_e_pyrrhax": [_FINE_HW, (r"px, py = xs \+ 0\.5, ys \+ 0\.5", r"px, py = (xs + 0.5) / cv.R, (ys + 0.5) / cv.R"),
+                       (r"def _dilate\(m, n=1\):\n    out = m.copy\(\)\n    for _ in range\(n\):",
+                        r"def _dilate(m, n=1):\n    out = m.copy()\n    for _ in range(n * max(1, m.shape[0] // H)):")],
 }
 
 
