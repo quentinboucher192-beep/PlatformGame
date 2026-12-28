@@ -40,6 +40,13 @@ def main():
         return line_coverage(lines, W, H, width_px * k, ss=ss, skip=skip)
 
     gr.line_coverage = wide
+    # 32-bit fields (at ×4 the 64-bit ones need more than 14 GB): the generators' own arithmetic, half the memory
+    import numpy as np
+    for name in ("fbm", "sphere_xyz", "coverage", "sphere_blur", "line_coverage"):
+        f = getattr(gr, name)
+        setattr(gr, name, (lambda f: lambda *x, **kw: np.asarray(f(*x, **kw), np.float32))(f))
+    col = earth_day.col
+    earth_day.col = lambda *rgb: col(*rgb).astype(np.float32)
     out = Path(a.out) / "online"
     out.mkdir(parents=True, exist_ok=True)
     geo = json.loads((g / "build" / "geo.json").read_text(encoding="utf-8"))

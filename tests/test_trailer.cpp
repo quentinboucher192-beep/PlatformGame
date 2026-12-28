@@ -199,11 +199,11 @@ TEST_CASE("trailer: attract mode on the main menu (a minute idle, loops, any inp
     CHECK(!Settings::fromJson(s.toJson()).gameplay.attractTrailer);
 }
 
-// 2.228 (docs/PERFORMANCE.md « Les images d'une histoire gardées »): a report of a portable PC (7,8 Go, 356 Mo free) spent
+// 2.229 (docs/PERFORMANCE.md « Les images d'une histoire gardées »): a report of a portable PC (7,8 Go, 356 Mo free) spent
 // 250 s under the trailer looping on the menu: its images weighed more than 256 Mo, so every one not drawn for 15 s gave
 // its pixels back, and each pass read, decoded and sent the whole trailer again (21 197 uploads, up to 1,26 s each).
 // The same loop here, with the 15 s rule of that report applied every second: the story pins its images while it is
-// shown, none is given back; without its pins (unpinned at every second, as before 2.228), most of them are.
+// shown, none is given back; without its pins (unpinned at every second, as before 2.229), most of them are.
 TEST_CASE("trailer: its images stay while it loops (never given back to the memory, never read again at each pass)") {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
     Application app;
@@ -225,7 +225,7 @@ TEST_CASE("trailer: its images stay while it loops (never given back to the memo
         app.runFrames(20 * static_cast<int>(kAttractDelay + 2.0f));
         CHECK(app.sceneCount() == 2);
         const float pass = story::duration(*g.trailer);
-        // `pinned`: as the game does; false: its pins taken away before each release (the trailer before 2.228).
+        // `pinned`: as the game does; false: its pins taken away before each release (the trailer before 2.229).
         const auto loop = [&](bool pinned) {
             const size_t dropped = res.pixelsDropped();
             const auto t0 = std::chrono::steady_clock::now();
