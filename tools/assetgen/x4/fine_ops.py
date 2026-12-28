@@ -370,9 +370,17 @@ def dissolve(img, t, seed=1, colors=None, rise=14.0, drift=3.0, top_first=True,
     ny = (yy - y0) / max(1, (y1 - y0))
     order = ny if top_first else 1 - ny
     thr = (0.55 * rnd + 0.45 * order) * (1 - edge)
-    thr_f = np.asarray(Image.fromarray(thr.astype(np.float32), "F").resize((W, H), Image.BICUBIC), np.float32)
-    keep = alpha_f & (t < thr_f)
-    glow = alpha_f & (t >= thr_f) & (t < thr_f + edge)
+
+    def smooth(m1):
+        # the original's pixels, the same ones, their corners rounded: the mask interpolated between the pixels'
+        # centres, cut at its half (a lone pixel a round dot, neighbours joined)
+        up = Image.fromarray(m1.astype(np.float32), "F").resize((W, H), Image.BILINEAR)
+        return np.asarray(up, np.float32) >= 0.5
+
+    keep1 = alpha & (t < thr)
+    glow1 = alpha & (t >= thr) & (t < thr + edge)
+    keep = alpha_f & smooth(keep1)
+    glow = alpha_f & smooth(keep1 | glow1) & ~keep
     out[keep] = img[keep]
     if t > 0:
         kk = min(0.5, t * 0.6)
