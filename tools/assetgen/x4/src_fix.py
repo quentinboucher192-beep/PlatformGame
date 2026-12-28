@@ -108,6 +108,10 @@ PATCHES = {
          "        xi, yi = xs // _x4R(), ys // _x4R(); xs, ys = (xs + 0.5) / _x4R() - 0.5, (ys + 0.5) / _x4R() - 0.5; d = np.full(xs.shape, 9.0)\n"),
         ("            sel &= (xs + ys) % 2 == 0\n        if light >= 3:\n            sel &= ys % 2 == 0",
          "            sel &= (xi + yi) % 2 == 0\n        if light >= 3:\n            sel &= yi % 2 == 0"),
+        # a small sucker's light: the canvas masks are fine, the pixel (xi, yi) an original one (its whole block)
+        ("                    glo_m[yi, xi] = True\n                    glo_i[yi, xi] = gi - 0.1\n",
+         "                    _r = _x4R(); glo_m[_r * yi:_r * (yi + 1), _r * xi:_r * (xi + 1)] = True\n"
+         "                    glo_i[_r * yi:_r * (yi + 1), _r * xi:_r * (xi + 1)] = gi - 0.1\n"),
     ],
     "boss_e_pyrrhax": [  # crumble: the ×1's cells and draws, each block falling whole original pixels
         ("        ys, xs = np.nonzero(img[:, :, 3] > 0)\n        out = np.zeros_like(img)",
