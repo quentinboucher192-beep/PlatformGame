@@ -77,6 +77,14 @@ def main():
         os.makedirs(os.path.dirname(p), exist_ok=True)
         Image.fromarray(res.image(), "RGBA").save(p, optimize=True)
         print(p)
+    if isinstance(res, list) and res and all(isinstance(e, tuple) and len(e) == 2 and isinstance(e[0], str)
+                                             and isinstance(e[1], bytes) for e in res):  # outputs(): [(path, bytes)]
+        for rel, data in res:
+            p = os.path.join(a.out, rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "wb") as fh:
+                fh.write(data)
+            print(p)
     if a.record:
         import pickle
         with open(a.record, "wb") as fh:
