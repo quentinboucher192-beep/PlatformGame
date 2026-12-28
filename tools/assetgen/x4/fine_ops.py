@@ -554,6 +554,32 @@ def _alpha1(f):
     return f[:h * k, :w * k, 3].reshape(h, k, w, k).max(axis=(1, 3)) > 0
 
 
+def wyrm_aura(f, col, step, n=1):
+    """boss_b_wyrm_clips.aura at ×K: the same dotted rings of original pixels round the silhouette, each chosen
+    pixel a round dot over the empty samples only (the checker's dots touch diagonally: they stay apart)."""
+    if K == 1:
+        return _ORIG[("boss_b_wyrm_clips", "aura")](f, col, step, n)
+    a = _alpha1(f)
+    for _ in range(n):
+        g = a.copy()
+        g[1:, :] |= a[:-1, :]
+        g[:-1, :] |= a[1:, :]
+        g[:, 1:] |= a[:, :-1]
+        g[:, :-1] |= a[:, 1:]
+        ring = g & ~a
+        for y, x in zip(*np.nonzero(ring)):
+            if (x + y + step) % 2 == 0:
+                k = K
+                y0, y1, x0, x1 = max(0, (y - 1) * k), (y + 2) * k, max(0, (x - 1) * k), (x + 2) * k
+                win = f[y0:y1, x0:x1]
+                before = win.copy()
+                _stamp(f, k, x, y, col, [])
+                occ = before[..., 3] > 0
+                win[occ] = before[occ]
+        a = g
+    return f
+
+
 def rim_halo(img, color, density, seed, rings=1, floor=None):
     """boss_l_gigaboss.halo at ×K: the same rim of original pixels (grown `rings` pixels, the same draws), each
     chosen pixel a round dot over empty samples only."""
@@ -669,6 +695,7 @@ REPLACE = {  # module: {name: replacement or "view" (the original run through a 
     "gigaboss_kit": {"blob": blob, "halo": "view"},
     "boss_l_gigaboss": {"halo": rim_halo, "trim": trim_l},
     "boss_h_phenix": {"Shower": PhenixShower},
+    "boss_b_wyrm_clips": {"aura": wyrm_aura},
 }
 
 
