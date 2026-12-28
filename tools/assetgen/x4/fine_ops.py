@@ -14,6 +14,7 @@ original pixels and draw at the fine size:
 
 The random draws are the generator's own, in the same order: the same motes, the same cracks, the same particles."""
 import math
+import weakref
 import sys
 
 import numpy as np
@@ -23,38 +24,84 @@ _ORIG = {}
 
 
 # ============================================================================ one original pixel on a fine image
-def _dot(k):
-    yy, xx = np.mgrid[0:3 * k, 0:3 * k]
-    d = np.hypot((xx + 0.5) / k - 1.5, (yy + 0.5) / k - 1.5)
-    return np.clip((0.62 - d) * k + 0.5, 0.0, 1.0).astype(np.float32)
+_R_DOT = 0.62     # a painted original pixel: a round dot of this radius (in original pixels)
+_STROKES = {}     # id(fine image) -> (weak reference, {(x, y): colour}): the pixels painted on it so far
+_NB = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
 
 
-_DOTS = {}
+def _painted(f):
+    """The pixels already painted as dots on f (a stroke joins them to their neighbours)."""
+    key = id(f)
+    e = _STROKES.get(key)
+    if e is not None and e[0]() is f:
+        return e[1]
+    if len(_STROKES) > 4096:
+        for kk in [kk for kk, (r, _) in _STROKES.items() if r() is None]:
+            del _STROKES[kk]
+    d = {}
+    try:
+        _STROKES[key] = (weakref.ref(f), d)
+    except TypeError:
+        pass
+    return d
 
 
-def paint_dot(f, x, y, c, k=None):
-    """A round dot of colour c (RGB/RGBA) over the original pixel (x, y) of the fine image f (alpha over)."""
-    k = k or K
-    if k not in _DOTS:
-        _DOTS[k] = _dot(k)
-    cov = _DOTS[k]
-    x, y = int(x), int(y)
+def _seg_dist(px, py, ax, ay, bx, by):
+    vx, vy = bx - ax, by - ay
+    t = np.clip(((px - ax) * vx + (py - ay) * vy) / max(1e-9, vx * vx + vy * vy), 0.0, 1.0)
+    return np.hypot(px - ax - t * vx, py - ay - t * vy)
+
+
+def _stamp(f, k, x, y, c, segs):
+    """Colour c over the fine image f: the dot of the original pixel (x, y) and the strokes `segs` (segments in
+    original pixel centres), alpha over, edges antialiased."""
     h, w = f.shape[:2]
-    x0, y0 = (x - 1) * k, (y - 1) * k
-    xa, ya, xb, yb = max(0, x0), max(0, y0), min(w, x0 + 3 * k), min(h, y0 + 3 * k)
+    x0, y0 = (x - 2) * k, (y - 2) * k
+    xa, ya, xb, yb = max(0, x0), max(0, y0), min(w, x0 + 5 * k), min(h, y0 + 5 * k)
     if xa >= xb or ya >= yb:
         return
+    yy, xx = np.mgrid[ya:yb, xa:xb]
+    sx, sy = (xx + 0.5) / k, (yy + 0.5) / k
+    d = np.hypot(sx - x - 0.5, sy - y - 0.5)
+    for (ax, ay, bx, by) in segs:
+        d = np.minimum(d, _seg_dist(sx, sy, ax + 0.5, ay + 0.5, bx + 0.5, by + 0.5))
+    cov = np.clip((_R_DOT - d) * k + 0.5, 0.0, 1.0).astype(np.float32)
     c = np.asarray(c, np.float32)
     if c.shape[0] == 3:
         c = np.append(c, 255.0)
-    a = cov[ya - y0:yb - y0, xa - x0:xb - x0, None] * (c[3] / 255.0)
+    a = cov[..., None] * (c[3] / 255.0)
     blk = f[ya:yb, xa:xb].astype(np.float32)
     ab = blk[..., 3:4] / 255.0
     oa = a + ab * (1 - a)
     rgb = (c[:3] * a + blk[..., :3] * ab * (1 - a)) / np.maximum(oa, 1e-6)
     out = np.concatenate([rgb, oa * 255.0], axis=-1)
     out[oa[..., 0] <= 0] = 0
+    keep = cov <= 0
+    out[keep] = blk[keep]
     f[ya:yb, xa:xb] = np.clip(np.round(out), 0, 255).astype(np.uint8)
+
+
+def paint_dot(f, x, y, c, k=None):
+    """The original pixel (x, y) painted in colour c (RGB/RGBA) on the fine image f: a round dot, joined by a
+    stroke to each neighbouring pixel already painted on f (the ×1's lines and rings stay unbroken, an isolated
+    pixel stays one dot)."""
+    k = k or K
+    x, y = int(x), int(y)
+    ct = tuple(int(v) for v in np.asarray(c).ravel()[:4])
+    done = _painted(f)
+    same, other = [], []
+    for dx, dy in _NB:
+        q = done.get((x + dx, y + dy))
+        if q is None:
+            continue
+        if q == ct:
+            same.append((x, y, x + dx, y + dy))
+        else:
+            other.append((x + dx, y + dy, q))
+    for qx, qy, qc in other:
+        _stamp(f, k, qx, qy, qc, [(qx, qy, qx + (x - qx) * 0.5, qy + (y - qy) * 0.5)])
+    _stamp(f, k, x, y, ct, same + [(x, y, x + (qx - x) * 0.5, y + (qy - y) * 0.5) for qx, qy, _ in other])
+    done[(x, y)] = ct
 
 
 class View:
@@ -486,6 +533,115 @@ def empty_put(f, x, y, c):
         v[y, x] = c
 
 
+def _alpha1(f):
+    """The original-pixel alpha mask of the fine image f (a pixel is opaque if any of its samples is)."""
+    k = K
+    h, w = f.shape[0] // k, f.shape[1] // k
+    return f[:h * k, :w * k, 3].reshape(h, k, w, k).max(axis=(1, 3)) > 0
+
+
+def rim_halo(img, color, density, seed, rings=1, floor=None):
+    """boss_l_gigaboss.halo at ×K: the same rim of original pixels (grown `rings` pixels, the same draws), each
+    chosen pixel a round dot over empty samples only."""
+    import boss_l_gigaboss as g
+    floor = g.GY if floor is None else floor
+    out = img.copy()
+    rng = np.random.RandomState(seed)
+    a = _alpha1(out)
+    gm = a.copy()
+    for _ in range(rings):
+        n = gm.copy()
+        n[1:] |= gm[:-1]
+        n[:-1] |= gm[1:]
+        n[:, 1:] |= gm[:, :-1]
+        n[:, :-1] |= gm[:, 1:]
+        gm = n
+    rim = gm & ~a
+    rim[floor:] = False
+    sel = rim & (rng.uniform(0, 1, rim.shape) < density)
+    for y, x in zip(*np.nonzero(sel)):
+        empty_put(out, x, y, color)
+    return out
+
+
+def trim_l(img):
+    """boss_l_gigaboss.trim at ×K: nothing under the ground line nor on the frame's border (in original pixels)."""
+    import boss_l_gigaboss as g
+    k = K
+    img[(g.GY + 3) * k:, :, :] = 0
+    img[:2 * k, :, :] = 0
+    img[:, :2 * k, :] = 0
+    img[:, -2 * k:, :] = 0
+    return img
+
+
+class PhenixShower:
+    """boss_h_phenix.Shower at ×K: the same draws per original pixel (which falls when, where it goes, ember or ash);
+    a pixel still in place keeps its fine samples, a falling one is a round dot."""
+
+    def __init__(self, base, seed):
+        import boss_h_phenix as P
+        k = K
+        img = np.asarray(base).copy()
+        h, w = img.shape[0] // k, img.shape[1] // k
+        alpha_f = img[:, :, 3] > 0
+        out_f = np.all(img[:, :, :3] == np.array(P.OUTLINE[:3], np.uint8), axis=2) & alpha_f
+        blk = lambda m: m[:h * k, :w * k].reshape(h, k, w, k).mean(axis=(1, 3))
+        a1 = blk(alpha_f) > 0
+        inner = blk(alpha_f & ~out_f)
+        self.img, self.alpha_f, self.outline_f = img, alpha_f, out_f
+        ys, xs = np.nonzero(a1 & (inner >= 0.5 * blk(alpha_f)))
+        self.ys, self.xs = ys, xs
+        rng = np.random.default_rng(seed)
+        y0, y1 = ys.min(), ys.max()
+        hn = (ys - y0) / max(1, y1 - y0)
+        self.delay = 0.04 + 0.42 * rng.random(len(ys)) + 0.4 * hn
+        self.vx = rng.normal(0.0, 8.0, len(ys))
+        self.g = 380.0 + 160.0 * rng.random(len(ys))
+        self.ph = rng.random(len(ys)) * P.TAU
+        self.part = rng.random(len(ys)) < 0.5
+        lm = P.light_mask(img)
+        self.ember = lm[ys * k + k // 2, xs * k + k // 2] | (rng.random(len(ys)) < 0.16)
+        self.hh = rng.random(len(ys))
+        self.shape1 = (h, w)
+
+    def frame(self, t):
+        import boss_h_phenix as P
+        k = K
+        out = np.zeros_like(self.img)
+        age = t - self.delay
+        stay = age <= 0
+        ys, xs = self.ys, self.xs
+        m = np.zeros(self.shape1, bool)
+        m[ys[stay], xs[stay]] = True
+        up = lambda q: np.repeat(np.repeat(q, k, axis=0), k, axis=1)
+        out[self.outline_f & up(P._dilate(m))] = P.OUTLINE
+        keep = up(m) & self.alpha_f & ~self.outline_f
+        out[keep] = self.img[keep]
+        edge = stay & (age > -0.07)
+        for tone in (2, 3):
+            e = np.zeros(self.shape1, bool)
+            sel = edge & ((self.hh > 0.5) if tone == 2 else (self.hh <= 0.5))
+            e[ys[sel], xs[sel]] = True
+            out[up(e) & self.alpha_f & ~self.outline_f] = P.PC[tone]
+        fall = (~stay) & self.part
+        a = age[fall]
+        fy = ys[fall] + self.g[fall] * a * a + 12 * a
+        fx = xs[fall] + self.vx[fall] * a + 1.6 * np.sin(a * 9 + self.ph[fall])
+        ok = (fy < P.GROUND - 2) & (fx >= 3) & (fx < P.W - 3) & (fy >= 3)
+        emb = self.ember[fall]
+        v = View(out)
+        for i in np.nonzero(ok)[0]:
+            X, Y = int(fx[i]), int(fy[i])
+            if v[Y, X, 3]:
+                continue
+            if emb[i]:
+                v[Y, X] = P.LADDER[min(len(P.LADDER) - 1, 2 + int(a[i] * 12))]
+            else:
+                v[Y, X] = P.ASH[1 + min(3, int(a[i] * 7))]
+        return out
+
+
 # ============================================================================ installing
 REPLACE = {  # module: {name: replacement or "view" (the original run through a View)}
     "raster": {"put": put, "outline_rgba": outline_rgba, "blank": blank, "shift": shift},
@@ -497,6 +653,8 @@ REPLACE = {  # module: {name: replacement or "view" (the original run through a 
                       "split_frame": split_frame, "shake": shake},
     "boss_c_common": {"clip_below": clip_below, "hline": "view", "dash_arc": "view", "scatter_px": "view"},
     "gigaboss_kit": {"blob": blob, "halo": "view"},
+    "boss_l_gigaboss": {"halo": rim_halo, "trim": trim_l},
+    "boss_h_phenix": {"Shower": PhenixShower},
 }
 
 
