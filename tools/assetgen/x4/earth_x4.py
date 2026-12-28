@@ -36,10 +36,17 @@ def main():
         m.W, m.H = m.W * k, m.H * k
     line_coverage = gr.line_coverage
 
+    coverage = gr.coverage
+    # The supersampling of the masks, in pixels of the original, is kept or exceeded with half the samples a fine pixel
+    # (×4: 2 × 2 a fine pixel, 64 a pixel of the original instead of 16); at ×4 the original's would need over 4 GB a mask.
+    def fewer(ss):
+        return max(1, ss // 2) if k >= 4 else ss
+
     def wide(lines, W, H, width_px, ss=4, skip=None):
-        return line_coverage(lines, W, H, width_px * k, ss=ss, skip=skip)
+        return line_coverage(lines, W, H, width_px * k, ss=fewer(ss), skip=skip)
 
     gr.line_coverage = wide
+    gr.coverage = lambda polys, W, H, ss=4: coverage(polys, W, H, ss=fewer(ss))
     # 32-bit fields (at ×4 the 64-bit ones need more than 14 GB): the generators' own arithmetic, half the memory
     import numpy as np
     for name in ("fbm", "sphere_xyz", "coverage", "sphere_blur", "line_coverage"):
@@ -50,8 +57,11 @@ def main():
     out = Path(a.out) / "online"
     out.mkdir(parents=True, exist_ok=True)
     geo = json.loads((g / "build" / "geo.json").read_text(encoding="utf-8"))
-    land = earth_day.build(geo, out, print)
-    earth_night.build(g / "build" / "cities.f32", land, out, print)
+    def log(*x):
+        print(*x, flush=True)
+
+    land = earth_day.build(geo, out, log)
+    earth_night.build(g / "build" / "cities.f32", land, out, log)
     if k > 1:
         Image.open(out / "earth_day.png").convert("RGBA").save(out / "earth_day.png", optimize=True)
     for n in ("earth_day.png", "earth_night.png"):
