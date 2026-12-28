@@ -68,7 +68,7 @@ LevelData salleAEditer(const LevelData& world, const Layout& layout, int room) {
         start.rect = Rect::fromBottomCenter(salle.arrivee.value_or(Vec2{b.x + b.w / 2, b.bottom() - 64.0f}), {10, 22});
         l.objects.push_back(start);
     }
-    l.metadata["retouche"] = {{"salle", salle.id}, {"rect", {salle.rect.x, salle.rect.y, salle.rect.w, salle.rect.h}}, {"recoin", salle.id.starts_with("recoin_")}};
+    l.metadata["retouche"] = {{"room", salle.id}, {"rect", {salle.rect.x, salle.rect.y, salle.rect.w, salle.rect.h}}, {"nook", salle.id.starts_with("recoin_")}};
     return l;
 }
 
@@ -82,7 +82,7 @@ std::optional<Rect> boiteDe(const LevelData& edited) {
     for (const Json& v : box)
         if (!v.is_number()) return std::nullopt;
     Rect b{box[0].get<float>(), box[1].get<float>(), box[2].get<float>(), box[3].get<float>()};
-    if (jfield(r, "recoin") == true) b.h += 32.0f;
+    if (jfield(r, "nook") == true) b.h += 32.0f;
     return b;
 }
 
@@ -109,7 +109,7 @@ Json retoucheDe(const LevelData& edited) {
     for (const LevelEvent& e : edited.events)
         if (ids.contains(e.source)) events.push_back(e.toJson());
     const Json r = jfield(edited.metadata, "retouche");
-    return {{"room", jfield(r, "salle")}, {"rect", jfield(r, "rect")}, {"objects", std::move(objects)}, {"events", std::move(events)}};
+    return {{"room", jfield(r, "room")}, {"rect", jfield(r, "rect")}, {"objects", std::move(objects)}, {"events", std::move(events)}};
 }
 
 }  // namespace cosmic::outremonde

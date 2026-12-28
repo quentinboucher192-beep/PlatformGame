@@ -664,6 +664,125 @@ function renderComments(box, data) {
     );
 }
 
+// ------------------------------------------------------------------ 2.228: the rooms touched up in the game's editor
+
+/** One object of a touch-up in the map's own form (scripts/outremonde-catalog.mjs, mapObject): what the map draws. */
+function retoucheThing(o, room, map) {
+    const p = o.props ?? {};
+    const r = o.rect.map((v) => Math.round(v));
+    const slot = (list, v) => (list.includes(v) ? list.indexOf(v) : list.push(v) - 1);
+    if (o.type === "solid") return void map.solids.push([...r, slot(map.materials, p.material ?? "ruin_stone"), p.decorTop === false ? 0 : 1]);
+    if (o.type === "oneway") return void map.plats.push([...r, slot(map.styles, p.style ?? "ruin_bridge")]);
+    if (o.type === "decor") {
+        const sprite = p.sprite + (/^#(?!ffffff)[0-9a-f]{6}$/i.test(p.tint ?? "") ? "@" + p.tint.slice(1).toLowerCase() : "");
+        return void map.decor.push([...r, slot(map.sprites, sprite), Math.round((p.alpha ?? 1) * 100), o.flipX ? 1 : 0, o.layer === "fg_decor" ? 1 : 0]);
+    }
+    if (o.type === "light") return void map.lights.push([Math.round(r[0] + r[2] / 2), Math.round(r[1] + r[3] / 2), p.radius ?? 100, p.color ?? "#ffffff"]);
+    const extra = {
+        enemy: () => ({ id: p.enemy, ...(p.boss ? { boss: true } : {}), ...(p.faceLeft ? { left: true } : {}) }),
+        om_coffre: () => ({ kind: ["fer", "cristal"].includes(p.sorte) ? p.sorte : "bois", loot: (p.butin ?? []).map(([id, n]) => ({ id, n })) }),
+        om_objet: () => ({ id: p.objet, n: p.n ?? 1 }),
+        om_marchand: () => ({ id: p.boutique }),
+        checkpoint: () => ({ text: p.label ?? "Balise" }),
+        power_unlock: () => ({ id: p.power, text: p.message ?? "" }),
+        power_gate: () => ({ id: p.power }),
+        heart_container: () => ({ n: p.hearts ?? 1 }),
+        health_orb: () => ({ n: p.amount ?? 1 }),
+        shard: () => ({ n: p.value ?? 0 }),
+        sign: () => ({ text: p.text ?? "" }),
+        spikes: () => ({ n: p.damage ?? 1 }),
+        moving_platform: () => ({ dx: p.dx ?? 0, dy: p.dy ?? 0 }),
+        door: () => ({ open: !!p.open }),
+    }[o.type];
+    if (extra || ["bounce_pad", "om_terrain", "player_start"].includes(o.type)) map.things.push({ t: o.type, r, room, ...(extra ? extra() : {}), ...(p.hidden ? { hidden: true } : {}) });
+}
+
+/** The region's map with the room as the touch-up has it: what is in the room taken out, the touch-up's put in. */
+function withRetouche(map, rt) {
+    const [x, y, w, hh] = rt.rect;
+    const inRoom = (r) => { const cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2; return x <= cx && cx < x + w && y <= cy && cy < y + hh; };
+    const out = {
+        ...map,
+        materials: [...map.materials], styles: [...map.styles], sprites: [...map.sprites],
+        solids: map.solids.filter((s) => !inRoom(s)),
+        plats: map.plats.filter((s) => !inRoom(s)),
+        decor: map.decor.filter((s) => !inRoom(s)),
+        lights: map.lights.filter(([cx, cy]) => !(x <= cx && cx < x + w && y <= cy && cy < y + hh)),
+        things: map.things.filter((th) => th.room !== rt.room && !(th.room == null && inRoom(th.r))),
+    };
+    for (const o of rt.objects) retoucheThing(o, rt.room, out);
+    return out;
+}
+
+async function drawRetouche(box, r) {
+    wiki ??= omLoader(webGet);
+    const res = await fetch(`/api/v1/site/config/retouches/${r.id}`, { headers: { accept: "application/json" }, credentials: "same-origin", cache: "no-cache" });
+    if (!res.ok) throw new Error(t("Retouche introuvable."));
+    const [rt, index, { createMap }, art] = await Promise.all([res.json(), wiki.index(), import("./outremonde-carte.js"), import("./outremonde-art.js")]);
+    const rooms = await wiki.rooms(r.region);
+    const room = rooms.find((x) => x.id === r.room);
+    if (!room) return fill(box, h("p", { class: "small dim" }, t("Cette salle n'est pas sur la carte en ligne.")));
+    const en = language() === "en";
+    const loc = (o, k = "name") => (en && o?.[k + "_en"]) || o?.[k] || "";
+    const creatures = new Map(index.creatures.map((c) => [c.id, c]));
+    const slot = h("div", { class: "cc-map-slot" });
+    const where = h("p", { class: "small", "aria-live": "polite" });
+    const say = h("p", { class: "small" });
+    let shown = "after";
+    const show = (which) => {
+        shown = which;
+        const map = createMap({
+            index, art, loc,
+            label: (o) => (o.t === "enemy" ? loc(creatures.get(o.id)) || o.id : loc(index.types?.[o.t]) || o.t),
+            load: async (id) => {
+                const m = await wiki.map(id);
+                return { map: which === "after" && id === r.region ? withRetouche(m, rt) : m, rooms: id === r.region ? rooms : await wiki.rooms(id) };
+            },
+            onError: (_id, e) => fill(where, h("span", { class: "error" }, t("La carte n'a pas pu être chargée : {0}", e?.message ?? String(e)))),
+            onPick: (_thing, picked) => fill(where, picked ? [h("strong", {}, loc(picked)), ` (${picked.id})`] : ""),
+        });
+        fill(slot, map.el);
+        for (const b of toggles) b.setAttribute("aria-pressed", b.dataset.v === which ? "true" : "false");
+        fill(say, which === "after"
+            ? t("Après : la salle telle que la retouche la fait, dessinée avec les images du jeu ; autour, le monde en ligne.")
+            : t("Avant : la salle dans le monde en ligne (version {0}).", index.game_version));
+        map.open(room);
+    };
+    const toggles = [
+        h("button", { type: "button", class: "button ghost small", dataset: { v: "after" }, onclick: () => show("after") }, t("Après la retouche")),
+        h("button", { type: "button", class: "button ghost small", dataset: { v: "before" }, onclick: () => show("before") }, t("Avant (en ligne)")),
+    ];
+    fill(box, h("div", { class: "cc-room-buttons", role: "group", "aria-label": t("Version montrée") }, toggles), say, slot, where,
+        h("p", { class: "dim small" }, t("Glisser ou flèches : se déplacer ; molette ou + et − : zoomer ; un clic sur un objet dit ce que c'est.")));
+    show(shown);
+}
+
+function renderRetouches(box, data) {
+    const intro = h("p", { class: "dim" }, t("Les salles retouchées dans l'éditeur du jeu (pause › Carte › Mode admin › « Éditer cette salle »). Une retouche entre dans le monde à la prochaine mise à jour du monde ; la plus récente d'une salle remplace les autres."));
+    if (data.retouches.length === 0) return fill(box, intro, h("p", {}, t("Aucune retouche pour l'instant.")));
+    const etats = { appliquee: t("Dans le monde"), remplacee: t("Remplacée par une plus récente"), en_attente: t("En attente de la prochaine mise à jour du monde") };
+    const css = { appliquee: "corrige", remplacee: "", en_attente: "en_cours" };
+    fill(box, intro, h("ul", { class: "config-comments" }, data.retouches.map((r) => {
+        const card = h("li", { class: "card config-comment" },
+            h("div", { class: "config-comment-head" },
+                h("strong", {}, t("Salle {0}", r.room)),
+                h("span", { class: "config-comment-status " + css[r.etat] }, etats[r.etat]),
+                h("span", { class: "dim small" }, t("par {0}, version {1}, le {2}", r.by, r.version, when(r.at)))),
+            h("p", { class: "small" }, t("{0} objets, {1} événements", r.objects, r.events)));
+        const map = h("div", { class: "cc-rooms" }, h("p", { class: "dim small" }, t("Chargement de la carte…")));
+        card.append(map);
+        if (r.region) {
+            const seen = new IntersectionObserver((entries) => {
+                if (!entries.some((e) => e.isIntersecting)) return;
+                seen.disconnect();
+                drawRetouche(map, r).catch((e) => fill(map, h("p", { class: "error", role: "alert" }, t("La carte n'a pas pu être chargée : {0}", e?.message ?? String(e)))));
+            });
+            requestAnimationFrame(() => seen.observe(card));
+        } else fill(map, h("p", { class: "small dim" }, t("Cette salle n'est pas sur la carte en ligne.")));
+        return card;
+    })));
+}
+
 const TABS = () => [
     ["relics", t("Reliques"), async (box, ctx) => render(box, await api("GET", "/config/unlocks"), ctx)],
     ["bosses", t("Boss et gardiens"), renderBosses],
@@ -678,6 +797,7 @@ const TABS = () => [
         },
     ],
     ["comments", t("Commentaires des salles"), async (box) => renderComments(box, await api("GET", "/config/comments"))],
+    ["retouches", t("Retouches des salles"), async (box) => renderRetouches(box, await api("GET", "/config/retouches"))],
 ];
 let tab = "relics";
 
