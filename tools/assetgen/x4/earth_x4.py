@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""×K versions of the online globe's Earth (assets/online/earth_day.png, earth_night.png; tools/globegen): the same
+generators at K times the size.
+
+tools/globegen draws them resolution-free: polygons and lines of the geographic data covered with supersampling,
+blurs and noise in degrees on the sphere. Here they run with W, H K times larger; only the coasts' and borders' widths,
+given in pixels, are K times wider (the same width on the globe). earth_day is written RGBA (opaque), as the site's
+×K versions are.
+
+It needs a copy of tools/globegen where `npm ci` and `node extract.js <copy>/build` have run (its downloaded data):
+
+  python3 -I tools/assetgen/x4/earth_x4.py --globegen DIR --scale 4 --out DIR
+"""
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--globegen", required=True)
+    ap.add_argument("--scale", type=int, default=4)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    g = Path(a.globegen).resolve()
+    sys.path.insert(0, str(g))
+    import geo_raster as gr
+    import earth_day
+    import earth_night
+    from PIL import Image
+
+    k = a.scale
+    for m in (earth_day, earth_night):
+        m.W, m.H = m.W * k, m.H * k
+    line_coverage = gr.line_coverage
+
+    def wide(lines, W, H, width_px, ss=4, skip=None):
+        return line_coverage(lines, W, H, width_px * k, ss=ss, skip=skip)
+
+    gr.line_coverage = wide
+    out = Path(a.out) / "online"
+    out.mkdir(parents=True, exist_ok=True)
+    geo = json.loads((g / "build" / "geo.json").read_text(encoding="utf-8"))
+    land = earth_day.build(geo, out, print)
+    earth_night.build(g / "build" / "cities.f32", land, out, print)
+    if k > 1:
+        Image.open(out / "earth_day.png").convert("RGBA").save(out / "earth_day.png", optimize=True)
+    for n in ("earth_day.png", "earth_night.png"):
+        print(out / n, Image.open(out / n).size)
+
+
+if __name__ == "__main__":
+    main()
