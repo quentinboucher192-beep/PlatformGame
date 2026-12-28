@@ -25,6 +25,8 @@
 #include "engine/core/Scene.h"
 #include "game/GameServices.h"
 #include "game/online/HttpTransport.h"
+#include "engine/rendering/Parallax.h"
+#include "engine/rendering/Text.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/levels/LevelData.h"
 #include "game/levels/TerrainRenderer.h"
@@ -598,4 +600,65 @@ TEST_CASE("memory budget: the report names the largest textures, whole ones with
     CHECK(Application::topTexturesText(top, 60) == "sprites/enemies/titanus_p2.png 4096x1792 28 Mo");
     CHECK(Application::topTexturesText(top, 10).empty());
     CHECK(Application::topTexturesText({}, 239).empty());
+}
+
+TEST_CASE("memory budget: after a reset of the graphics card, no texture made before reaches SDL, and all are made again") {
+    // 2.229 (the crash report of 2.228): Direct3D lost its device; SDL made a new one, every texture made before empty.
+    // LightMap::apply set its old target: SDL_SetRenderTarget read a null pointer (EXCEPTION_ACCESS_VIOLATION).
+    Application app;
+    CHECK(initHeadless(app));
+    Renderer& r = app.renderer();
+    ResourceManager& res = app.resources();
+    res.clearCaches();
+    TexturePtr dust = res.texture("textures/fx/dust.png");
+    CHECK(dust->sdl() != nullptr);
+    TexturePtr target = r.createTarget(64, 32, false);
+    CHECK(r.setTarget(target));
+    CHECK(SDL_GetRenderTarget(r.sdl()) == target->sdl());
+    CHECK(r.setTarget(nullptr));
+    TextStyle style;
+    style.size = 20.0f;
+    app.text().draw("Réinitialisée", {0.0f, 0.0f}, style);
+    const size_t texts = app.text().cachedTextures();
+    CHECK(texts >= 1);
+    const size_t made = app.text().texturesMade();
+    TerrainRenderer terrain;
+    terrain.build(r, res, longGround());
+    terrain.setClockForTests(100.0);
+    const std::vector<uint8_t> before = drawn(r, terrain, 0.0f);
+    CHECK(terrain.chunkCount() >= 1);
+    LightMap lights;
+    lights.add({160.0f, 90.0f}, 60.0f, Color{255, 200, 120, 255});
+    WorldView v;
+    v.screenW = 320;
+    v.screenH = 180;
+    lights.apply(r, v, Color{40, 40, 60, 255});
+    const TexturePtr glow = r.glowTexture();
+
+    r.deviceReset();  // what Application does on SDL_EVENT_RENDER_DEVICE_RESET
+
+    // Every texture made before is dead: never handed to SDL.
+    CHECK(target->stale() && dust->stale() && glow->stale());
+    CHECK(res.deviceReset() >= 2);  // the dust, the terrain's tiles: to read again
+    CHECK(!dust->loaded() && !dust->stale());
+    CHECK(target->sdl() == nullptr);
+    CHECK(!r.setTarget(target));
+    CHECK(SDL_GetRenderTarget(r.sdl()) == nullptr);  // the drawing stays where it was
+    // The renderer's glow made again.
+    CHECK(r.glowTexture() && r.glowTexture() != glow && !r.glowTexture()->stale());
+    // An image of the game: its pixels read again from its file at its next draw.
+    CHECK(dust->sdl() != nullptr);
+    CHECK(!dust->stale() && dust->loaded());
+    // A text: made again.
+    app.text().draw("Réinitialisée", {0.0f, 0.0f}, style);
+    CHECK(app.text().texturesMade() == made + 1);
+    CHECK(app.text().cachedTextures() == texts);
+    // The terrain: its chunks baked again, the same pixels.
+    const std::vector<uint8_t> after = drawn(r, terrain, 0.0f);
+    CHECK(!before.empty() && before.size() == after.size() && std::memcmp(before.data(), after.data(), before.size()) == 0);
+    // The lights: a new target (the old one never set), the window given back.
+    lights.apply(r, v, Color{40, 40, 60, 255});
+    CHECK(SDL_GetRenderTarget(r.sdl()) == nullptr);
+    std::printf("[device reset] old target refused, image/text/terrain/glow made again\n");
+    app.shutdown();
 }

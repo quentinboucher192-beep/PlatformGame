@@ -87,11 +87,11 @@ void ParallaxBackground::render(Renderer& r, const WorldView& view, bool foregro
 
 void LightMap::apply(Renderer& r, const WorldView& view, Color ambient) {
     const int tw = std::max(1, r.width() / 2), th = std::max(1, r.height() / 2);
-    if (!target_ || target_->width() != tw || target_->height() != th) target_ = r.createTarget(tw, th, true);
+    if (!target_ || target_->stale() || target_->width() != tw || target_->height() != th) target_ = r.createTarget(tw, th, true);
     if (!target_) return;
     // Given back after (titan 20): the window, or the target the world is drawn into (the raid's vestiaire kept).
     SDL_Texture* below = SDL_GetRenderTarget(r.sdl());
-    r.setTarget(target_);
+    if (!r.setTarget(target_)) return;
     SDL_SetRenderDrawColor(r.sdl(), ambient.r, ambient.g, ambient.b, 255);
     SDL_RenderClear(r.sdl());
     const float k = static_cast<float>(tw) / static_cast<float>(r.width());

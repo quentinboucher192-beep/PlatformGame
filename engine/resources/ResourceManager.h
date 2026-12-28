@@ -178,6 +178,11 @@ public:
     }
 
     void clearCaches();
+    /// 2.229 (docs/PERFORMANCE.md « La carte graphique réinitialisée »): after Renderer::deviceReset (every texture made
+    /// before is dead): each image gives its dead pixels back and reads them again from its file when it is next drawn;
+    /// an image being sent in pieces is sent again from its first row (its decoded pixels kept). Main thread. Returns the
+    /// images to read again.
+    size_t deviceReset();
     size_t textureCount() const { return textures_.size(); }
     size_t animationCount() const { return animations_.size(); }
     /// Releases what nobody uses any more: the textures and animations that only this cache still holds and that

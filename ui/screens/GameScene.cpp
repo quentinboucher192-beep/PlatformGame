@@ -1260,7 +1260,7 @@ void GameScene::renderMapView(const Rect& dst, const Rect& win, const Rect& box,
     if (p.needed(box, win, scale, world_->shownTime(), res.prefetchPending())) {
         p.begin(box, win, scale, world_->shownTime());
         const int w = std::max(1, static_cast<int>(std::ceil(p.cover.w * scale))), h = std::max(1, static_cast<int>(std::ceil(p.cover.h * scale)));
-        if (!p.target || p.target->width() != w || p.target->height() != h) {
+        if (!p.target || p.target->stale() || p.target->width() != w || p.target->height() != h) {
             p.target.reset();
             p.target = r.createTarget(w, h, false);
         }

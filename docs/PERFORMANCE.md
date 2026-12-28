@@ -418,6 +418,26 @@ de titre. Elle ne retire en partant que les épingles qu'elle a posées : celles
 restent. Mesuré (test « trailer: its images stay while it loops », la vraie bande-annonce sur le vrai menu, la règle
 des 15 s appliquée chaque seconde) : sur deux tours, **84 images rendues puis relues avant, 0 après**.
 
+### La carte graphique réinitialisée (2.229)
+
+Un rapport de plantage de la 2.228.0 (le même portable, carte graphique intégrée Intel UHD, Direct3D 11) : en pause dans
+L'Outremonde, avec 539 Mo d'images ×2 / ×4 sur une carte qui prend sa mémoire dans celle du PC, deux arrêts de 0,4 et
+3,2 s dans « Rendu : terrain », puis au journal « Texture update failed … Texture is not currently available », puis un
+accès à l'adresse 0x18 dans SDL, depuis `LightMap::apply` (« Rendu : lumières »).
+
+La cause : la carte graphique a cessé de répondre (le pilote l'a relancée ; Direct3D le dit à la présentation d'une image,
+DXGI_ERROR_DEVICE_REMOVED). SDL refait alors son lien avec la carte, mais toutes les textures faites avant restent vides
+(Direct3D 11 libère leurs données) et SDL l'annonce par SDL_EVENT_RENDER_DEVICE_RESET. Le jeu ne refaisait que son
+terrain et l'image de la carte : la cible de la carte des lumières, gardée d'une image à l'autre, était remise à SDL, et
+`SDL_SetRenderTarget` lit les données d'une texture vide sans les vérifier (un pointeur nul).
+
+La correction : à cet événement (Application, quel que soit l'écran), toute texture faite avant est « morte »
+(`Texture::stale()`, un numéro de génération de la carte) et n'est plus jamais remise à SDL. Une image du jeu rend ses
+pixels et les relit de son fichier à son prochain dessin ; un texte, un morceau de terrain, la lueur des lumières et les
+cibles gardées (lumières, histoires, transitions, styles, carte, raid, éditeur du HUD) sont refaits ; `Renderer::setTarget`
+refuse une cible morte. Mesuré (tests/test_memory_budget.cpp, la réinitialisation simulée) : la cible faite avant est
+refusée, l'image, le texte, la lueur et le terrain sont refaits, le terrain aux mêmes pixels qu'avant.
+
 ### Le menu principal (2.145)
 
 Le même rapport donnait à « Menu principal : boutons » 37,5 et 51,6 ms à ses premières images, et 46,1 ms au retour

@@ -34,7 +34,7 @@ public:
     /// is (w × scale) × (h × scale). Every source rectangle stays in logical pixels (the Renderer multiplies them).
     Texture(SDL_Texture* handle, int w, int h, std::string source = {}, int scale = 1)
         : handle_(handle), usedAt_(useClock_.load(std::memory_order_relaxed)), width_(w), height_(h), scale_(scale > 1 ? scale : 1),
-          source_(std::move(source)), kind_(kindOf(source_)) {
+          source_(std::move(source)), kind_(kindOf(source_)), madeIn_(device_.load(std::memory_order_relaxed)) {
         if (handle_) tally(+1);
     }
     ~Texture() {
@@ -50,7 +50,14 @@ public:
     /// PixelSource (main thread only; elsewhere, or while they cannot be read, nullptr: nothing is drawn).
     /// 2.143.1: never read there in the game: a texture whose pixels are not decoded yet asks for them (a worker decodes
     /// them, the next frames give them to the graphics card) and draws nothing meanwhile (missedDraws counts it).
+    /// 2.229: one made before the graphics card was reset (stale()) is never handed to SDL: an image read from a file
+    /// gives its old pixels back and asks for them again; any other (a target, a text, a terrain chunk) is nullptr, and
+    /// who keeps it makes it again.
     SDL_Texture* sdl() const {
+        if (handle_ && madeIn_ != device_.load(std::memory_order_relaxed)) {
+            if (!pixels_) return nullptr;
+            dropPixels();
+        }
         if (!handle_ && pixels_) {
             pixels_->givePixels(*this);
             if (!handle_) missed_.fetch_add(1, std::memory_order_relaxed);
@@ -61,6 +68,12 @@ public:
     /// 2.143.1: draws of a texture still waiting for its pixels since the start (nothing drawn). What is drawn once and
     /// kept (a terrain chunk, a minimap, a preview) compares it before and after: changed, it is drawn again later.
     static uint64_t missedDraws() { return missed_.load(std::memory_order_relaxed); }
+    /// 2.229 (the crash report of 2.228, docs/PERFORMANCE.md « La carte graphique réinitialisée »): the graphics card was
+    /// reset (SDL_EVENT_RENDER_DEVICE_RESET: Direct3D lost its device, SDL made a new one). Every SDL texture made
+    /// before is empty (Direct3D 11 frees its data: SDL_SetRenderTarget on one reads a null pointer). Main thread.
+    static void deviceReset() { device_.fetch_add(1, std::memory_order_relaxed); }
+    /// 2.229: it holds an SDL texture made before the last reset of the graphics card (dead: never given to SDL).
+    bool stale() const { return handle_ && madeIn_ != device_.load(std::memory_order_relaxed); }
     /// Whether it holds its pixels now (never reads them).
     bool loaded() const { return handle_ != nullptr; }
     /// 2.143: when it was last used (sdl(): a draw), on the clock the application sets each frame (whole seconds).
@@ -85,6 +98,7 @@ public:
         if (made.handle_) made.tally(-1);
         std::swap(handle_, made.handle_);
         std::swap(scale_, made.scale_);
+        std::swap(madeIn_, made.madeIn_);
         if (handle_) tally(+1);
         if (made.handle_) made.tally(+1);
     }
@@ -156,16 +170,19 @@ private:
     int scale_ = 1;
     std::string source_;
     Kind kind_ = Kind::Image;
+    uint32_t madeIn_ = 0;  // 2.229: device_ when handle_ was made
     static Live live_[static_cast<size_t>(Kind::Count)];
     static Live hires_;
     static std::atomic<uint32_t> useClock_;
     static std::atomic<uint64_t> missed_;
+    static std::atomic<uint32_t> device_;
 };
 
 inline Texture::Live Texture::live_[static_cast<size_t>(Texture::Kind::Count)];
 inline Texture::Live Texture::hires_;
 inline std::atomic<uint32_t> Texture::useClock_{0};
 inline std::atomic<uint64_t> Texture::missed_{0};
+inline std::atomic<uint32_t> Texture::device_{0};
 
 using TexturePtr = std::shared_ptr<Texture>;
 

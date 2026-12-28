@@ -225,7 +225,7 @@ private:
     void renderPreviewTarget(float alpha) {
         Renderer& r = g_.app.renderer();
         if (!world_) return;
-        if (!target_tex_ || target_tex_->width() != r.width() || target_tex_->height() != r.height())
+        if (!target_tex_ || target_tex_->stale() || target_tex_->width() != r.width() || target_tex_->height() != r.height())
             target_tex_ = r.createTarget(r.width(), r.height(), true);
         if (!target_tex_) return;
         r.setTarget(target_tex_);

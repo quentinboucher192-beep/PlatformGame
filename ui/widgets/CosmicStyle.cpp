@@ -383,7 +383,7 @@ void TitleLogo::draw(UIContext& ui, float cx, float top, float u, float t, const
     // « COSMIC »: chrome letters dropping in one by one, rendered apart (gradient, sweep).
     const int bw = static_cast<int>(std::ceil(820.0f * u)), bh = static_cast<int>(std::ceil(150.0f * u));
     const Rect box{cx - 410.0f * u, top, static_cast<float>(bw), static_cast<float>(bh)};
-    if (!target_ || target_->width() != bw || target_->height() != bh) target_ = rd.createTarget(bw, bh, true);
+    if (!target_ || target_->stale() || target_->width() != bw || target_->height() != bh) target_ = rd.createTarget(bw, bh, true);
     const std::string word = "COSMIC";
     const float S = 104.0f * u, gap = 6.0f * u;
     float widths[6], total = gap * 5;

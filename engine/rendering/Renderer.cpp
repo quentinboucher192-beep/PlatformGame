@@ -33,6 +33,11 @@ bool Renderer::init(SDL_Window* window, bool vsync) {
     setVSync(vsync);
     refreshOutputSize();
 
+    makeGlow();
+    return true;
+}
+
+void Renderer::makeGlow() {
     // Procedural smooth radial glow used for lights and bloom-like effects.
     const int gs = 128;
     SDL_Surface* s = SDL_CreateSurface(gs, gs, SDL_PIXELFORMAT_RGBA32);
@@ -53,7 +58,12 @@ bool Renderer::init(SDL_Window* window, bool vsync) {
         glow_ = textureFromSurface(s, "<glow>", false);
         SDL_DestroySurface(s);
     }
-    return true;
+}
+
+void Renderer::deviceReset() {
+    Texture::deviceReset();
+    glow_.reset();
+    makeGlow();
 }
 
 void Renderer::shutdown() {
@@ -133,8 +143,13 @@ SDL_FRect Renderer::texelRect(const Rect& src, int scale, float dstW, float dstH
     return s;
 }
 
-void Renderer::setTarget(const TexturePtr& target) {
-    SDL_SetRenderTarget(renderer_, target ? target->sdl() : nullptr);
+bool Renderer::setTarget(const TexturePtr& target) {
+    // 2.229: a target made before the graphics card was reset is empty (Direct3D 11: SDL would read a null pointer):
+    // the drawing stays where it was, and who keeps the target makes it again (stale()).
+    if (target && target->stale()) return false;
+    SDL_Texture* t = target ? target->sdl() : nullptr;
+    if (target && !t) return false;
+    return SDL_SetRenderTarget(renderer_, t);
 }
 
 Rect Renderer::snap(const Rect& r) const {

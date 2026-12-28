@@ -66,7 +66,11 @@ public:
     /// above ×1 takes just enough off each side (at most half a texel) for the smooth filter never to read the
     /// neighbouring frame of a sheet (a line at a frame's edge); a copy texel for pixel or a reduction stays exact.
     static SDL_FRect texelRect(const Rect& src, int scale, float dstW, float dstH);
-    void setTarget(const TexturePtr& target);  // nullptr = window
+    /// nullptr = window. 2.229: false (nothing changed) for a target made before the graphics card was reset.
+    bool setTarget(const TexturePtr& target);
+    /// 2.229: SDL_EVENT_RENDER_DEVICE_RESET (Application): every texture made before is dead (Texture::stale()); the
+    /// renderer's own (the glow) made again.
+    void deviceReset();
     const TexturePtr& glowTexture() const { return glow_; }
 
     // ------------------------------------------------------------- screen space
@@ -144,6 +148,7 @@ private:
     int height_ = 1;
     WorldView view_;
     TexturePtr glow_;
+    void makeGlow();
     std::vector<Rect> clipStack_;
     std::vector<SDL_Vertex> scratchVerts_;
     std::vector<int> scratchIdx_;

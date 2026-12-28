@@ -105,6 +105,11 @@ const TextRenderer::Cached* TextRenderer::get(std::string_view text, FontFace fa
     if (text.empty()) return nullptr;
     const std::string& key = keyOf(text, face, px, wrap);
     auto it = cache_.find(key);
+    if (it != cache_.end() && it->second.texture->stale()) {  // 2.229: made before the graphics card was reset: again
+        bytes_ -= std::min(bytes_, it->second.bytes);
+        cache_.erase(it);
+        it = cache_.end();
+    }
     if (it != cache_.end()) {
         it->second.lastUsed = now_;
         it->second.frame = frame_;
