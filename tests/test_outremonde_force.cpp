@@ -111,7 +111,7 @@ TEST_CASE("outremonde force (2.222): health and blows set apart; the attacks ope
     CHECK(none->def().attacks.empty());
 }
 
-// 2.223: the thorns of the Racines, and since 2.225 the twelve of the third wave. Each one fights in the world, and its
+// 2.223: the thorns of the Racines, since 2.225 the twelve of the third wave, since 2.227 the ten of the fourth. Each one fights in the world, and its
 // attack from further away opens at its band (the Épinette's hedge at band 2, the Ronceau's ground brambles at band 3...).
 TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack from further away at their band") {
     struct Plus { std::string attaque; int bande; size_t base; int monde; };  // base: the attacks it has from the start
@@ -123,7 +123,12 @@ TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack fro
         {"tracante", {"racine_affamee", 2, 1, 100}},        {"vesseloup", {"grande_bouffee", 3, 1, 20}},
         {"rossolis", {"glu_tenace", 3, 2, 10}},             {"lucelle", {"trois_lueurs", 2, 1, 100}},
         {"cetoine", {"charge_de_cetoine", 2, 1, 100}},      {"eventaille", {"bourrasque", 2, 1, 100}},
-        {"pollinelle", {"couronne_pleine", 2, 1, 100}}};
+        {"pollinelle", {"couronne_pleine", 2, 1, 100}},     {"gousset", {"gousse_pleine", 2, 1, 100}},
+        {"ortille", {"ortie_brulante", 2, 1, 4}},           {"libelline", {"pique_eclair", 2, 1, 100}},
+        {"bourdonne", {"trois_pelotes", 2, 1, 100}},        {"resinelle", {"jet_balaye", 3, 1, 10}},
+        {"lierrette", {"grappe_de_glu", 2, 1, 80}},         {"meandrine", {"double_meandre", 2, 1, 100}},
+        {"bardane", {"capitules_en_grappe", 2, 1, 30}},     {"ecussonne", {"charge_d_ecusson", 2, 1, 100}},
+        {"brumille", {"spirale_epaisse", 3, 1, 80}}};
     std::vector<std::pair<std::string, Json>> objects;
     for (const auto& [id, plus] : second)
         for (int bande : {2, 3}) objects.push_back({id + std::to_string(bande), {{"enemy", id}, {"patrol", 0}, {"bande", bande}}});

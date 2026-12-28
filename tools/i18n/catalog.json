@@ -13415,6 +13415,12 @@
    ]
   },
   {
+   "fr": "Baie de glu",
+   "where": [
+    "data/enemies/lierrette.json"
+   ]
+  },
+  {
    "fr": "Balance",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -13703,6 +13709,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Bardane",
+   "where": [
+    "data/enemies/bardane.json"
    ]
   },
   {
@@ -15427,6 +15439,12 @@
    ]
   },
   {
+   "fr": "Bourdonne",
+   "where": [
+    "data/enemies/bourdonne.json"
+   ]
+  },
+  {
    "fr": "Bourgeon",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -16351,6 +16369,12 @@
    "fr": "Brume toxique",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Brumille",
+   "where": [
+    "data/enemies/brumille.json"
    ]
   },
   {
@@ -17564,6 +17588,18 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Capitule rebondissant",
+   "where": [
+    "data/enemies/bardane.json"
+   ]
+  },
+  {
+   "fr": "Capitules en grappe",
+   "where": [
+    "data/enemies/bardane.json"
    ]
   },
   {
@@ -21850,6 +21886,12 @@
    "fr": "Charge !",
    "where": [
     "ui/screens/OutremondeCompagnons.cpp"
+   ]
+  },
+  {
+   "fr": "Charge d'écusson",
+   "where": [
+    "data/enemies/ecussonne.json"
    ]
   },
   {
@@ -29203,6 +29245,12 @@
    ]
   },
   {
+   "fr": "Coup d'écusson",
+   "where": [
+    "data/enemies/ecussonne.json"
+   ]
+  },
+  {
    "fr": "Coup d'éventail",
    "where": [
     "data/enemies/eventaille.json"
@@ -32681,6 +32729,12 @@
    ]
   },
   {
+   "fr": "De nouvelles façons de se battre : l'Écussonne arrête tout ce qui vient de face, la Brumille devient intangible par moments, la Bardane lance des capitules qui rebondissent, la Lierrette des baies qui collent aux murs et l'Ortille ralentit. Chacune gagne une attaque nouvelle à 40 ou 60 salles du Seuil ; le bestiaire, le wiki et le site les connaissent, avec leurs planches animées.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "De petites âmes pâles s'échappent derrière Nova et s'élèvent en tremblant.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -35625,6 +35679,12 @@
    "fr": "Double lame d'ailes",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Double méandre",
+   "where": [
+    "data/enemies/meandrine.json"
    ]
   },
   {
@@ -50412,6 +50472,24 @@
    ]
   },
   {
+   "fr": "Gousse pleine",
+   "where": [
+    "data/enemies/gousset.json"
+   ]
+  },
+  {
+   "fr": "Gousse éclatée",
+   "where": [
+    "data/enemies/gousset.json"
+   ]
+  },
+  {
+   "fr": "Gousset",
+   "where": [
+    "data/enemies/gousset.json"
+   ]
+  },
+  {
    "fr": "Gouttambre",
    "where": [
     "data/enemies/gouttambre.json"
@@ -50445,6 +50523,12 @@
    "fr": "Graine de vie",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Graine ondoyante",
+   "where": [
+    "data/enemies/meandrine.json"
    ]
   },
   {
@@ -50623,6 +50707,12 @@
    "fr": "Grappe de drupes",
    "where": [
     "data/enemies/baliveau.json"
+   ]
+  },
+  {
+   "fr": "Grappe de glu",
+   "where": [
+    "data/enemies/lierrette.json"
    ]
   },
   {
@@ -56466,6 +56556,12 @@
    ]
   },
   {
+   "fr": "Jet balayé",
+   "where": [
+    "data/enemies/resinelle.json"
+   ]
+  },
+  {
    "fr": "Jet d'artère",
    "where": [
     "data/raids/asterion/coeur/zone_2.json"
@@ -56511,6 +56607,12 @@
    "fr": "Jet de rochers",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Jet de résine",
+   "where": [
+    "data/enemies/resinelle.json"
    ]
   },
   {
@@ -59481,6 +59583,12 @@
    "fr": "L'Écorcé",
    "where": [
     "data/enemies/ecorce.json"
+   ]
+  },
+  {
+   "fr": "L'Écorcé n'est plus imprenable : il perd ses plaques et son immunité aux tirs. Tant qu'un levier de sa salle est tiré, tout le blesse, de face comme de dos, et les coups de près plus encore.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -71692,6 +71800,12 @@
    ]
   },
   {
+   "fr": "Les Racines suspendues comptent dix créatures de plus, 40 en tout : Gousset, Ortille, Libelline, Bourdonne, Résinelle, Lierrette, Méandrine, Bardane, Écussonne et Brumille. Chacune apparaît à partir d'une distance au Seuil qui lui est propre (de 2 à 24 salles) : près de 1 200 dans le monde, à la place de créatures qui gardent leurs pieds au même endroit.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les Racines suspendues comptent douze créatures de plus, 30 en tout : Glandin, Strobile, Crosselle, Chardonne, Morillon, Traçante, Vesseloup, Rossolis, Lucelle, Cétoine, Éventaille et Pollinelle. Chacune apparaît à partir d'une distance au Seuil qui lui est propre (de 4 à 32 salles) : plus de 2 600 dans le monde, à la place de créatures qui gardent leurs pieds au même endroit.",
    "where": [
     "data/news/changelog.json"
@@ -72796,6 +72910,12 @@
    ]
   },
   {
+   "fr": "Libelline",
+   "where": [
+    "data/enemies/libelline.json"
+   ]
+  },
+  {
    "fr": "Libre",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp",
@@ -72991,6 +73111,12 @@
    "fr": "Lier à cet ordinateur",
    "where": [
     "ui/screens/AdminScene.cpp"
+   ]
+  },
+  {
+   "fr": "Lierrette",
+   "where": [
+    "data/enemies/lierrette.json"
    ]
   },
   {
@@ -78894,6 +79020,12 @@
    ]
   },
   {
+   "fr": "Méandrine",
+   "where": [
+    "data/enemies/meandrine.json"
+   ]
+  },
+  {
    "fr": "Mécanique",
    "where": [
     "server/site/communaute.js"
@@ -84456,6 +84588,18 @@
    ]
   },
   {
+   "fr": "Ortie brûlante",
+   "where": [
+    "data/enemies/ortille.json"
+   ]
+  },
+  {
+   "fr": "Ortille",
+   "where": [
+    "data/enemies/ortille.json"
+   ]
+  },
+  {
    "fr": "Os (Cage)",
    "where": [
     "game/enemies/EnemyPackage.cpp"
@@ -89430,6 +89574,12 @@
    ]
   },
   {
+   "fr": "Pelote de pollen",
+   "where": [
+    "data/enemies/bourdonne.json"
+   ]
+  },
+  {
    "fr": "Peloton",
    "where": [
     "data/achievements/achievements.json"
@@ -90627,6 +90777,12 @@
    ]
   },
   {
+   "fr": "Piqué de libelline",
+   "where": [
+    "data/enemies/libelline.json"
+   ]
+  },
+  {
    "fr": "Piqué des trois têtes",
    "where": [
     "data/enemies/tricephale.json"
@@ -90673,6 +90829,12 @@
    ]
   },
   {
+   "fr": "Piqué éclair",
+   "where": [
+    "data/enemies/libelline.json"
+   ]
+  },
+  {
    "fr": "Piqué-feuille",
    "where": [
     "data/enemies/phyllie.json"
@@ -90683,6 +90845,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Piqûre d'ortie",
+   "where": [
+    "data/enemies/ortille.json"
    ]
   },
   {
@@ -107015,6 +107183,12 @@
    ]
   },
   {
+   "fr": "Résinelle",
+   "where": [
+    "data/enemies/resinelle.json"
+   ]
+  },
+  {
    "fr": "Résist.",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -113950,6 +114124,12 @@
    ]
   },
   {
+   "fr": "Spirale de spores",
+   "where": [
+    "data/enemies/brumille.json"
+   ]
+  },
+  {
    "fr": "Spirale de tirs",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -113973,6 +114153,12 @@
    "where": [
     "data/enemies/echo_pyrogyre.json",
     "data/enemies/pyrogyre.json"
+   ]
+  },
+  {
+   "fr": "Spirale épaisse",
+   "where": [
+    "data/enemies/brumille.json"
    ]
   },
   {
@@ -122820,6 +123006,12 @@
    ]
   },
   {
+   "fr": "Trois pelotes",
+   "where": [
+    "data/enemies/bourdonne.json"
+   ]
+  },
+  {
    "fr": "Trois perches liées, une goutte de sève verte dessous. Il ne bouge pas, ne frappe pas : il tient celles qui se battent.",
    "where": [
     "data/enemies/tuteur.json"
@@ -124352,6 +124544,12 @@
    ]
   },
   {
+   "fr": "Un bourdon tout rond poudré de pollen : il te tourne autour et lance une pelote de pollen qui te suit.",
+   "where": [
+    "data/enemies/bourdonne.json"
+   ]
+  },
+  {
    "fr": "Un bouton « Par défaut » sur chaque ligne remet cette commande seule à sa touche d'origine ; « Réinitialiser » remet toutes les touches.",
    "where": [
     "data/news/changelog.json"
@@ -124361,6 +124559,12 @@
    "fr": "Un bras",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Un brin de lierre aux baies sombres : il garde sa place et lance des baies de glu qui collent aux murs un moment avant de tomber.",
+   "where": [
+    "data/enemies/lierrette.json"
    ]
   },
   {
@@ -124963,7 +125167,7 @@
    ]
   },
   {
-   "fr": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. De face, on ne frappe que la porte.",
+   "fr": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. Un levier tiré l'ouvre : alors tout le blesse, les coups de près plus encore.",
    "where": [
     "data/enemies/ecorce.json"
    ]
@@ -125317,6 +125521,12 @@
    "fr": "Un nouvel appui sur Saut replie les ailes (double saut), maintenez-le ensuite pour replaner.",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Un nœud de pin collé au sol : il ne bouge jamais, mais crache un jet de résine brûlante droit devant lui.",
+   "where": [
+    "data/enemies/resinelle.json"
    ]
   },
   {
@@ -126243,6 +126453,12 @@
    ]
   },
   {
+   "fr": "Une brume de spores roses qui flotte en boule : par moments elle devient intangible, et lance ses spores en spirale autour d'elle.",
+   "where": [
+    "data/enemies/brumille.json"
+   ]
+  },
+  {
    "fr": "Une bête garde cette salle sous une carapace. Chaque levier la met à nu 30 secondes ; elle tombée, l'alcôve s'ouvre.",
    "where": [
     "data/outremonde/outremonde.json",
@@ -126422,6 +126638,12 @@
    ]
   },
   {
+   "fr": "Une cosse de pois sur trois pattes de racine : elle lance une gousse qui éclate en trois pois là où elle tombe.",
+   "where": [
+    "data/enemies/gousset.json"
+   ]
+  },
+  {
    "fr": "Une couleur par une autre",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -126521,6 +126743,12 @@
    "fr": "Une crevasse sans fond fend le glacier : pentes de glace vive, ponts qui cèdent au premier pas, lac gelé à traverser par-dessous, couloir des vents. La Wyrm hurle au fond.",
    "where": [
     "data/levels/glacior_04.json"
+   ]
+  },
+  {
+   "fr": "Une crosse de fougère roulée qui dérive sous la voûte : ses graines ondulent en vol, de haut en bas.",
+   "where": [
+    "data/enemies/meandrine.json"
    ]
   },
   {
@@ -126832,6 +127060,12 @@
    "fr": "Une liane nouée sur elle-même, deux cornets roses au bout. Rien ne la blesse tant que son tuteur la tient par un fil.",
    "where": [
     "data/enemies/volubile.json"
+   ]
+  },
+  {
+   "fr": "Une libellule des racines aux ailes de verre : elle trace une ligne vers toi puis pique le long de cette ligne et remonte.",
+   "where": [
+    "data/enemies/libelline.json"
    ]
   },
   {
@@ -127210,6 +127444,12 @@
    ]
   },
   {
+   "fr": "Une punaise à l'écusson vert : sa carapace arrête tous les coups venus de face. Passe derrière elle ou saute par-dessus.",
+   "where": [
+    "data/enemies/ecussonne.json"
+   ]
+  },
+  {
    "fr": "Une racine arquée qui avance comme une chenille : elle plonge la tête dans le sol et fait jaillir des pousses sous tes pieds.",
    "where": [
     "data/enemies/marcotte.json"
@@ -127585,6 +127825,12 @@
    ]
   },
   {
+   "fr": "Une touffe d'ortie qui marche sur ses racines : sa piqûre brûle et te ralentit un moment.",
+   "where": [
+    "data/enemies/ortille.json"
+   ]
+  },
+  {
    "fr": "Une traînée créée sur Cosmic Online, gagnée à un défi.",
    "where": [
     "game/cosmetics/Collection.cpp"
@@ -127618,6 +127864,12 @@
    "fr": "Une tête d'or et une longue queue violette semée d'étoiles.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Une tête de bardane hérissée de crochets, sur ses deux grandes feuilles : elle lance ses capitules, qui rebondissent au sol.",
+   "where": [
+    "data/enemies/bardane.json"
    ]
   },
   {
@@ -145239,6 +145491,12 @@
    "fr": "écrit…",
    "where": [
     "server/site/atelier.js"
+   ]
+  },
+  {
+   "fr": "Écussonne",
+   "where": [
+    "data/enemies/ecussonne.json"
    ]
   },
   {

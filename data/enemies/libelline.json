@@ -1,0 +1,98 @@
+{
+  "format": "cosmic.enemy",
+  "id": "libelline",
+  "name": "Libelline",
+  "description": "Une libellule des racines aux ailes de verre : elle trace une ligne vers toi puis pique le long de cette ligne et remonte.",
+  "family": "flying",
+  "animation": "animations/libelline.json",
+  "size": [
+    18,
+    8
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 60,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 210,
+  "attackRange": 110,
+  "loseRange": 270,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_de_libelline",
+      "name": "Piqué de libelline",
+      "type": "dive",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 360,
+      "count": 1,
+      "radius": 60,
+      "lead": 0,
+      "knockback": 180
+    },
+    {
+      "id": "pique_eclair",
+      "name": "Piqué éclair",
+      "type": "dive",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 480,
+      "count": 1,
+      "radius": 60,
+      "lead": 0,
+      "knockback": 180,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

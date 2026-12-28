@@ -5,6 +5,7 @@
 #include <cmath>
 #include <functional>
 #include <iostream>
+#include <set>
 
 #include "engine/audio/AudioSystem.h"
 #include "engine/resources/ResourceManager.h"
@@ -177,8 +178,11 @@ TEST_CASE("Enemy shots: the rules are read, written only when set, and the attac
     const auto drakonys = [](const std::string& id) {
         return id.rfind("dragon_", 0) == 0 || id.rfind("echo_dragon_", 0) == 0 || id.rfind("dragonnet_", 0) == 0 || id == "tricephale";
     };
+    // 2.227: so did the ten of the Racines' fourth wave (a pod that bursts, glue that sticks, seeds that weave, burrs that bounce).
+    static const std::set<std::string> quatriemeVague{"gousset",   "ortille",   "libelline", "bourdonne", "resinelle",
+                                                      "lierrette", "meandrine", "bardane",   "ecussonne", "brumille"};
     for (const EnemyDefinition* d : shotContent().enemies())
-        if (!drakonys(d->id))
+        if (!drakonys(d->id) && !quatriemeVague.contains(d->id))
             for (const AttackDef& a : d->attacks) CHECK(!a.shot.any());
 }
 

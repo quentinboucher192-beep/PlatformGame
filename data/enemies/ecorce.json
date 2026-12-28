@@ -2,7 +2,7 @@
   "format": "cosmic.enemy",
   "id": "ecorce",
   "name": "L'Écorcé",
-  "description": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. De face, on ne frappe que la porte.",
+  "description": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. Un levier tiré l'ouvre : alors tout le blesse, les coups de près plus encore.",
   "family": "miniboss",
   "animation": "animations/ecorce.json",
   "size": [
@@ -109,10 +109,7 @@
     }
   ],
   "damageMultipliers": {
-    "projectile": 0,
-    "wave": 0,
-    "explosion": 0,
-    "melee": 2
+    "melee": 1.5
   },
   "rewards": {
     "score": 2500,
@@ -135,11 +132,6 @@
     "hurt": "sounds/enemy_hurt.wav",
     "death": "sounds/boss_roar.wav",
     "alert": "sounds/boss_roar.wav"
-  },
-  "armorPlates": {
-    "plates": 6,
-    "plateHp": 30,
-    "weakBack": true
   },
   "boss": {
     "title": "L'ÉCORCÉ, PORTE DE BOIS MORT",

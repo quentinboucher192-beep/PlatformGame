@@ -1,0 +1,114 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lierrette",
+  "name": "Lierrette",
+  "description": "Un brin de lierre aux baies sombres : il garde sa place et lance des baies de glu qui collent aux murs un moment avant de tomber.",
+  "family": "caster",
+  "animation": "animations/lierrette.json",
+  "size": [
+    12,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 190,
+  "attackRange": 180,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "baie_de_glu",
+      "name": "Baie de glu",
+      "type": "projectile",
+      "damage": 1,
+      "range": 180,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 140,
+      "count": 1,
+      "spread": 0,
+      "sticky": 2.5,
+      "origin": [
+        0,
+        -18
+      ],
+      "knockback": 140,
+      "projectile": "bulle_seve",
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "grappe_de_glu",
+      "name": "Grappe de glu",
+      "type": "projectile",
+      "damage": 1,
+      "range": 180,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 140,
+      "count": 3,
+      "spread": 18,
+      "sticky": 2.5,
+      "origin": [
+        0,
+        -18
+      ],
+      "knockback": 140,
+      "projectile": "bulle_seve",
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

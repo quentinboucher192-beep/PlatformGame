@@ -1991,6 +1991,14 @@
     "telegraph",
     "walk"
    ],
+   "animations/bardane.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/bechon.json": [
     "attack",
     "death",
@@ -2045,6 +2053,22 @@
     "walk"
    ],
    "animations/bomber.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/bourdonne.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/brumille.json": [
     "attack",
     "death",
     "hurt",
@@ -2421,6 +2445,14 @@
     "telegraph_racines",
     "walk"
    ],
+   "animations/ecussonne.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/ember_mite.json": [
     "attack",
     "death",
@@ -2706,6 +2738,14 @@
     "telegraph",
     "walk"
    ],
+   "animations/gousset.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/gouttambre.json": [
     "attack",
     "death",
@@ -2947,6 +2987,14 @@
     "verglas",
     "walk"
    ],
+   "animations/libelline.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/liche.json": [
     "attack",
     "death",
@@ -2961,6 +3009,13 @@
     "walk"
    ],
    "animations/lichevent.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
+   ],
+   "animations/lierrette.json": [
     "attack",
     "death",
     "hurt",
@@ -3039,6 +3094,14 @@
     "telegraph",
     "walk"
    ],
+   "animations/meandrine.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/monolithe.json": [
     "attack",
     "crouch",
@@ -3112,6 +3175,14 @@
     "telegraph_special",
     "teleport_in",
     "teleport_out",
+    "walk"
+   ],
+   "animations/ortille.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
     "walk"
    ],
    "animations/pelerin.json": [
@@ -3287,6 +3358,13 @@
     "telegraph_strates",
     "telegraph_voute",
     "walk"
+   ],
+   "animations/resinelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
    ],
    "animations/rivetin.json": [
     "attack",

@@ -409,6 +409,16 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Cétoine (2.225) | vol, profondeur 12 et plus | elle fonce tête la première ; plus loin, de plus loin et plus vite |
 | Éventaille (2.225) | vol, profondeur 22 et plus | elle bat fort et te repousse ; plus loin, une bourrasque plus longue et plus forte |
 | Pollinelle (2.225) | vol, profondeur 20 et plus | une couronne de pollen tourne autour d'elle ; plus loin, quatre grains au lieu de trois |
+| Ortille (2.227) | sol, profondeur 2 et plus | sa piqûre brûle et ralentit un moment ; plus loin, de plus loin et plus longtemps |
+| Gousset (2.227) | sol, profondeur 12 et plus | une gousse en cloche qui éclate en trois pois là où elle tombe ; plus loin, cinq |
+| Bardane (2.227) | sol, profondeur 14 et plus | ses capitules rebondissent trois fois au sol ; plus loin, trois capitules à la fois |
+| Lierrette (2.227) | plante qui garde sa place, profondeur 18 et plus | des baies de glu qui collent aux murs un moment avant de tomber ; plus loin, trois |
+| Écussonne (2.227) | sol, profondeur 22 et plus | sa carapace arrête tout ce qui vient de face (passer derrière ou sauter par-dessus) ; elle fonce ; plus loin, de plus loin |
+| Résinelle (2.227) | plante fixe, profondeur 24 et plus | un jet de résine brûlante droit devant ; plus loin, plus long et qui balaie |
+| Libelline (2.227) | vol, profondeur 14 et plus | elle trace une ligne vers toi, pique le long et remonte ; plus loin, plus vite |
+| Méandrine (2.227) | vol, profondeur 16 et plus | des graines qui ondulent en vol, de haut en bas ; plus loin, deux qui ondulent plus large |
+| Bourdonne (2.227) | vol, profondeur 20 et plus | une pelote de pollen qui te suit ; plus loin, trois |
+| Brumille (2.227) | vol, profondeur 24 et plus | intangible par moments ; des spores en spirale sur trois bras ; plus loin, cinq bras |
 | **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss. Depuis la 2.218 elle se bat dans toute la salle, sous une carapace : trois leviers à minuterie, un par tiers de la salle à trois hauteurs, la mettent à nu 30 s chacun |
 
 * Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
@@ -438,6 +448,13 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   pour les volants (la Samarelle une Lucelle ou une Éventaille, la Phyllie une Cétoine ou une Pollinelle). Même
   passage que les ronces (`NOUVELLES`, `ronce` et `poser_ronces`) : même pied, même milieu, rien d'autre ne bouge.
   Leurs tirs viennent des planches existantes (`ligule`, `pollen`, `aigrette`, `root_spike`).
+* La quatrième vague (2.227) : la part qui n'avait aucune place dans la troisième (une sur trois) se partage en trois
+  par une autre part de la même clé, si bien qu'aucune créature posée avant ne change : la Radicelle une Ortille,
+  la Bogue une Bardane, l'Akène un Gousset, la Marcotte une Lierrette, le Souchard une Écussonne, le Lumignon une
+  Résinelle ; la Samarelle une Méandrine ou une Bourdonne, la Phyllie une Libelline ou une Brumille. Elles apportent
+  au bestiaire des règles du moteur jusque-là réservées aux autres régions : bouclier de face (`frontShield`),
+  intangibilité par moments (`phase`), tirs qui ralentissent, collent, ondulent ou rebondissent. Restent libres pour
+  la vague suivante : les places 1 à 4 de l'Aubier et du Baliveau, et les dernières des autres.
 
 ### L'onglet « Bestiaire » de la pause
 

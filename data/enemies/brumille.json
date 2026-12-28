@@ -1,0 +1,109 @@
+{
+  "format": "cosmic.enemy",
+  "id": "brumille",
+  "name": "Brumille",
+  "description": "Une brume de spores roses qui flotte en boule : par moments elle devient intangible, et lance ses spores en spirale autour d'elle.",
+  "family": "flying",
+  "animation": "animations/brumille.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 180,
+  "attackRange": 120,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "spirale_de_spores",
+      "name": "Spirale de spores",
+      "type": "spiral",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "pollen",
+      "projectileSpeed": 80,
+      "arms": 3,
+      "spread": 14,
+      "burstInterval": 0.3,
+      "duration": 1.5,
+      "projectileRadius": 4,
+      "knockback": 130
+    },
+    {
+      "id": "spirale_epaisse",
+      "name": "Spirale épaisse",
+      "type": "spiral",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "pollen",
+      "projectileSpeed": 80,
+      "arms": 5,
+      "spread": 14,
+      "burstInterval": 0.3,
+      "duration": 2.0,
+      "projectileRadius": 4,
+      "knockback": 130,
+      "outremondeDes": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "phase": {
+    "cycleSeconds": 5.0,
+    "phaseSeconds": 1.5,
+    "telegraph": 0.5
+  },
+  "outremonde": "racines"
+}

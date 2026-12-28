@@ -1,0 +1,94 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ortille",
+  "name": "Ortille",
+  "description": "Une touffe d'ortie qui marche sur ses racines : sa piqûre brûle et te ralentit un moment.",
+  "family": "ground",
+  "animation": "animations/ortille.json",
+  "size": [
+    12,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 160,
+  "attackRange": 40,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "piqure_d_ortie",
+      "name": "Piqûre d'ortie",
+      "type": "melee",
+      "damage": 1,
+      "range": 40,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "slow": 0.55,
+      "slowDuration": 1.5,
+      "knockback": 150
+    },
+    {
+      "id": "ortie_brulante",
+      "name": "Ortie brûlante",
+      "type": "melee",
+      "damage": 1,
+      "range": 56,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "slow": 0.4,
+      "slowDuration": 2.2,
+      "knockback": 150,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

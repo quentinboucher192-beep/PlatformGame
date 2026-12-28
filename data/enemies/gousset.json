@@ -1,0 +1,124 @@
+{
+  "format": "cosmic.enemy",
+  "id": "gousset",
+  "name": "Gousset",
+  "description": "Une cosse de pois sur trois pattes de racine : elle lance une gousse qui éclate en trois pois là où elle tombe.",
+  "family": "ground",
+  "animation": "animations/gousset.json",
+  "size": [
+    16,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 180,
+  "attackRange": 170,
+  "loseRange": 256,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "gousse_eclatee",
+      "name": "Gousse éclatée",
+      "type": "arc",
+      "damage": 1,
+      "range": 170,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 150,
+      "count": 1,
+      "spread": 0,
+      "gravity": 380,
+      "origin": [
+        0,
+        -10
+      ],
+      "split": 3,
+      "splitSpread": 40,
+      "splitSpeed": 110,
+      "splitProjectile": "drupe",
+      "knockback": 140,
+      "projectile": "drupe",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "gousse_pleine",
+      "name": "Gousse pleine",
+      "type": "arc",
+      "damage": 1,
+      "range": 170,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 150,
+      "count": 1,
+      "spread": 0,
+      "gravity": 380,
+      "origin": [
+        0,
+        -10
+      ],
+      "split": 5,
+      "splitSpread": 30,
+      "splitSpeed": 110,
+      "splitProjectile": "drupe",
+      "knockback": 140,
+      "projectile": "drupe",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

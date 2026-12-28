@@ -1,4 +1,9 @@
 {
+  "2.227.0": [
+    "Les Racines suspendues comptent dix créatures de plus, 40 en tout : Gousset, Ortille, Libelline, Bourdonne, Résinelle, Lierrette, Méandrine, Bardane, Écussonne et Brumille. Chacune apparaît à partir d'une distance au Seuil qui lui est propre (de 2 à 24 salles) : près de 1 200 dans le monde, à la place de créatures qui gardent leurs pieds au même endroit.",
+    "De nouvelles façons de se battre : l'Écussonne arrête tout ce qui vient de face, la Brumille devient intangible par moments, la Bardane lance des capitules qui rebondissent, la Lierrette des baies qui collent aux murs et l'Ortille ralentit. Chacune gagne une attaque nouvelle à 40 ou 60 salles du Seuil ; le bestiaire, le wiki et le site les connaissent, avec leurs planches animées.",
+    "L'Écorcé n'est plus imprenable : il perd ses plaques et son immunité aux tirs. Tant qu'un levier de sa salle est tiré, tout le blesse, de face comme de dos, et les coups de près plus encore."
+  ],
   "2.226.0": [
     "Les quatre champions des Racines suspendues (L'Écorcé, L'Épervière, Le Déraciné et Haute-Voile) ne se battent plus dans un petit enclos : ils prennent toute leur salle, couverte de branches jusqu'au plafond, sous une carapace que rien ne traverse. Trois leviers, un dans chaque tiers de la salle et à trois hauteurs, la mettent à nu 30 secondes chacun ; la récompense attend toujours dans son alcôve.",
     "Rapports de performances : une image de plus d'une minute (l'ordinateur en veille, le jeu suspendu) ne compte plus dans les moyennes ni dans les saccades ; le rapport la signale sur une ligne à part."

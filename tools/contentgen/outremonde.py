@@ -314,6 +314,100 @@ def racines_troisieme():
     ]
 
 
+def racines_quatrieme():
+    """2.227 : dix créatures de plus, chacune avec une règle que les Racines n'avaient pas encore (un tir qui éclate, un
+    coup qui ralentit, un piqué, un tir qui suit, un jet, une glu qui colle, un tir qui ondule, une bogue qui rebondit, une
+    garde de face, une bête qui devient intangible). Le générateur les pose comme la troisième vague (NOUVELLES)."""
+    phase = {"cycleSeconds": 5.0, "phaseSeconds": 1.5, "telegraph": 0.5}
+    brumille = enemy("brumille", "Brumille",
+                     "Une brume de spores roses qui flotte en boule : par moments elle devient intangible, et lance ses "
+                     "spores en spirale autour d'elle.",
+                     "flying", [14, 14], 3,
+                     [_atk("spirale_de_spores", "Spirale de spores", "spiral", 1, 120, 0.8, 0.2, 0.6, 4.6, *CLASSIC,
+                           projectile="pollen", projectileSpeed=80, arms=3, spread=14, burstInterval=0.3, duration=1.5,
+                           projectileRadius=4, knockback=130)],
+                     flying=True, movement="fly", speed=34, chase=1.2, knockback=0, detect=180, attack_range=120,
+                     lose=240, score=200, drops=[energy(0.4)], light=PINK, radius=30)
+    brumille["phase"] = phase
+    ecussonne = enemy("ecussonne", "Écussonne",
+                      "Une punaise à l'écusson vert : sa carapace arrête tous les coups venus de face. Passe derrière "
+                      "elle ou saute par-dessus.",
+                      "ground", [16, 10], 4,
+                      [_atk("coup_d_ecusson", "Coup d'écusson", "lunge", 1, 90, 0.6, 0.35, 0.7, 3.0, *CLASSIC,
+                            lungeSpeed=220, minRange=0, knockback=220)],
+                      speed=36, chase=1.3, knockback=0.6, detect=170, attack_range=90, lose=250, score=230,
+                      drops=[energy(0.5), health(0.1)], light=AMBER, radius=26)
+    ecussonne["frontShield"] = {"angle": 110, "turnSpeed": 1.6}
+    return [
+        enemy("gousset", "Gousset",
+              "Une cosse de pois sur trois pattes de racine : elle lance une gousse qui éclate en trois pois là où elle "
+              "tombe.",
+              "ground", [16, 12], 3,
+              [_atk("gousse_eclatee", "Gousse éclatée", "arc", 1, 170, 0.7, 0.2, 0.7, 3.2, *CLASSIC, minRange=24,
+                    projectileSpeed=150, count=1, spread=0, gravity=380, origin=[0, -10], split=3, splitSpread=40, splitSpeed=110, splitProjectile="drupe", knockback=140, **DRUPE)],
+              speed=40, chase=1.3, knockback=0.3, detect=180, attack_range=170, lose=256, score=180,
+              drops=[energy(0.4)], light=GREEN, radius=26),
+        enemy("ortille", "Ortille",
+              "Une touffe d'ortie qui marche sur ses racines : sa piqûre brûle et te ralentit un moment.",
+              "ground", [12, 16], 3,
+              [_atk("piqure_d_ortie", "Piqûre d'ortie", "melee", 1, 40, 0.5, 0.25, 0.6, 2.4, *CLASSIC, slow=0.55,
+                    slowDuration=1.5, knockback=150)],
+              speed=44, chase=1.4, knockback=0.3, detect=160, attack_range=40, lose=240, score=170,
+              drops=[energy(0.4)], light=GREEN, radius=24),
+        enemy("libelline", "Libelline",
+              "Une libellule des racines aux ailes de verre : elle trace une ligne vers toi puis pique le long de "
+              "cette ligne et remonte.",
+              "flying", [18, 8], 3,
+              [_atk("pique_de_libelline", "Piqué de libelline", "dive", 1, 110, 0.8, 0.2, 0.5, 3.2, *CLASSIC,
+                    lungeSpeed=360, count=1, radius=60, lead=0, knockback=180)],
+              flying=True, movement="fly", speed=60, chase=1.4, knockback=0, detect=210, attack_range=110, lose=270,
+              score=190, drops=[energy(0.4)], light=GREEN, radius=28),
+        enemy("bourdonne", "Bourdonne",
+              "Un bourdon tout rond poudré de pollen : il te tourne autour et lance une pelote de pollen qui te suit.",
+              "flying", [14, 12], 4,
+              [_atk("pelote_de_pollen", "Pelote de pollen", "projectile", 1, 170, 0.7, 0.2, 0.6, 3.0, *CLASSIC,
+                    minRange=24, projectileSpeed=95, count=1, spread=0, homing=1.6, projectileRadius=5,
+                    knockback=130, **POLLEN)],
+              flying=True, movement="fly", reaction="keepDistance", speed=44, chase=1.2, knockback=0.1, detect=200,
+              attack_range=170, lose=260, preferred=100, score=200, drops=[energy(0.4), health(0.1)], light=AMBER,
+              radius=30),
+        enemy("resinelle", "Résinelle",
+              "Un nœud de pin collé au sol : il ne bouge jamais, mais crache un jet de résine brûlante droit devant lui.",
+              "turret", [14, 14], 6,
+              [_atk("jet_de_resine", "Jet de résine", "laser", 1, 80, 0.7, 0.5, 0.8, 2.8, *CLASSIC, laserLength=80,
+                    sweepDegrees=0, origin=[8, -8], beamWidth=8, color="#e08a2c", knockback=170)],
+              movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1.0, detect=150,
+              attack_range=80, lose=220, score=220, drops=[energy(0.5)], light=AMBER, radius=28,
+              sounds=sounds(alert="burrow")),
+        enemy("lierrette", "Lierrette",
+              "Un brin de lierre aux baies sombres : il garde sa place et lance des baies de glu qui collent aux murs "
+              "un moment avant de tomber.",
+              "caster", [12, 22], 4,
+              [_atk("baie_de_glu", "Baie de glu", "projectile", 1, 180, 0.7, 0.2, 0.7, 3.0, *CLASSIC, minRange=24,
+                    projectileSpeed=140, count=1, spread=0, sticky=2.5, origin=[0, -18], knockback=140, **BULLE)],
+              movement="guard", reaction="keepDistance", speed=0, chase=1.0, knockback=0.4, detect=190,
+              attack_range=180, lose=260, preferred=110, score=200, drops=[energy(0.4)], light=PINK, radius=28),
+        enemy("meandrine", "Méandrine",
+              "Une crosse de fougère roulée qui dérive sous la voûte : ses graines ondulent en vol, de haut en bas.",
+              "flying", [14, 10], 3,
+              [_atk("graine_ondoyante", "Graine ondoyante", "projectile", 1, 190, 0.7, 0.2, 0.6, 2.8, *CLASSIC,
+                    minRange=24, projectileSpeed=110, count=1, spread=0, wave=14, waveFrequency=1.6,
+                    knockback=130, **AIGRETTE)],
+              flying=True, movement="fly", reaction="keepDistance", speed=40, chase=1.1, knockback=0, detect=210,
+              attack_range=190, lose=260, preferred=110, score=180, drops=[energy(0.4)], light=GREEN, radius=30),
+        enemy("bardane", "Bardane",
+              "Une tête de bardane hérissée de crochets, sur ses deux grandes feuilles : elle lance ses capitules, qui "
+              "rebondissent au sol.",
+              "ground", [14, 14], 4,
+              [_atk("capitule_rebondissant", "Capitule rebondissant", "arc", 1, 170, 0.7, 0.2, 0.7, 3.2, *CLASSIC,
+                    minRange=24, projectileSpeed=150, count=1, spread=0, gravity=420, bounces=3, bounceSpeed=0.8, bounceDamping=0.35, origin=[0, -12], knockback=150, **DRUPE)],
+              speed=38, chase=1.3, knockback=0.4, detect=180, attack_range=170, lose=256, score=200,
+              drops=[energy(0.4)], light=PINK, radius=26, sounds=sounds(death="thorn_wall")),
+        ecussonne,
+        brumille,
+    ]
+
+
 # ====================================================================== les racines, seconde vague (2.201.0)
 def racines_roles():
     """La seconde vague « à rôle » des Racines : ses fiches sont dans
@@ -567,8 +661,9 @@ def racines_roles():
          'armorPlates': {'plates': 3, 'plateHp': 3, 'weakBack': True}},
         {'id': 'ecorce',
          'name': "L'Écorcé",
-         'description': 'Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. De face, on ne frappe '
-                        'que la porte.',
+         # 2.227 : plus de plaques ni d'immunité aux tirs ; la carapace des leviers suffit (« même à nu, rien ne le touchait »).
+         'description': 'Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. Un levier tiré '
+                        'l\'ouvre : alors tout le blesse, les coups de près plus encore.',
          'family': 'miniboss',
          'animation': 'animations/ecorce.json',
          'size': [56, 60],
@@ -658,11 +753,10 @@ def racines_roles():
                       'warningEffect': 'eruption_warning_spore',
                       'eruptionEffect': 'crumble_debris',
                       'hitEffect': 'slam_dust'}],
-         'damageMultipliers': {'projectile': 0, 'wave': 0, 'explosion': 0, 'melee': 2},
+         'damageMultipliers': {'melee': 1.5},
          'rewards': {'score': 2500, 'drops': [{'type': 'energy_orb', 'chance': 1.0}, {'type': 'health_orb', 'chance': 1.0}]},
          'light': {'color': '#ffc24a', 'radius': 90},
          'sounds': {'hurt': 'sounds/enemy_hurt.wav', 'death': 'sounds/boss_roar.wav', 'alert': 'sounds/boss_roar.wav'},
-         'armorPlates': {'plates': 6, 'plateHp': 30, 'weakBack': True},
          'boss': {'title': "L'ÉCORCÉ, PORTE DE BOIS MORT",
                   'barColor': '#ffc24a',
                   'enrageTime': 70,
@@ -1393,6 +1487,27 @@ def racines_plus_loin(d):
                                            cooldown=5.0, outremondeDes=2),
         "pollinelle": lambda a: _plus_loin(a, id="couronne_pleine", name="Couronne pleine", count=4, cooldown=4.0,
                                            outremondeDes=2),
+        # 2.227, la quatrième vague
+        "gousset": lambda a: _plus_loin(a, id="gousse_pleine", name="Gousse pleine", split=5, splitSpread=30,
+                                        cooldown=3.6, outremondeDes=2),
+        "ortille": lambda a: _plus_loin(a, id="ortie_brulante", name="Ortie brûlante", range=56, slow=0.4,
+                                        slowDuration=2.2, cooldown=2.8, outremondeDes=2),
+        "libelline": lambda a: _plus_loin(a, id="pique_eclair", name="Piqué éclair", range=150, lungeSpeed=480,
+                                          cooldown=2.8, outremondeDes=2),
+        "bourdonne": lambda a: _plus_loin(a, id="trois_pelotes", name="Trois pelotes", count=3, spread=30,
+                                          cooldown=3.8, outremondeDes=2),
+        "resinelle": lambda a: _plus_loin(a, id="jet_balaye", name="Jet balayé", range=110, laserLength=110,
+                                          sweepDegrees=50, cooldown=3.4, outremondeDes=3),
+        "lierrette": lambda a: _plus_loin(a, id="grappe_de_glu", name="Grappe de glu", count=3, spread=18,
+                                          cooldown=3.8, outremondeDes=2),
+        "meandrine": lambda a: _plus_loin(a, id="double_meandre", name="Double méandre", count=2, spread=16,
+                                          wave=20, cooldown=3.4, outremondeDes=2),
+        "bardane": lambda a: _plus_loin(a, id="capitules_en_grappe", name="Capitules en grappe", count=3,
+                                        spread=20, cooldown=3.8, outremondeDes=2),
+        "ecussonne": lambda a: _plus_loin(a, id="charge_d_ecusson", name="Charge d'écusson", range=140,
+                                          lungeSpeed=300, cooldown=3.4, outremondeDes=2),
+        "brumille": lambda a: _plus_loin(a, id="spirale_epaisse", name="Spirale épaisse", arms=5, duration=2.0,
+                                         cooldown=5.0, outremondeDes=3),
     }.get(d["id"])
     if first and more:
         d["attacks"].append(more(first))
@@ -1400,7 +1515,8 @@ def racines_plus_loin(d):
 
 
 def main():
-    for region, natives in (("racines", racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme()), ("conduits", conduits() + [ver_conduits()]),
+    racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme()
+    for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
                             ("lacs", lacs() + [leviathan_pale()])):
         for d in natives:

@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "resinelle",
+  "name": "Résinelle",
+  "description": "Un nœud de pin collé au sol : il ne bouge jamais, mais crache un jet de résine brûlante droit devant lui.",
+  "family": "turret",
+  "animation": "animations/resinelle.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 150,
+  "attackRange": 80,
+  "loseRange": 220,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "jet_de_resine",
+      "name": "Jet de résine",
+      "type": "laser",
+      "damage": 1,
+      "range": 80,
+      "telegraph": 0.7,
+      "active": 0.5,
+      "recover": 0.8,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 80,
+      "sweepDegrees": 0,
+      "origin": [
+        8,
+        -8
+      ],
+      "beamWidth": 8,
+      "color": "#e08a2c",
+      "knockback": 170
+    },
+    {
+      "id": "jet_balaye",
+      "name": "Jet balayé",
+      "type": "laser",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.7,
+      "active": 0.5,
+      "recover": 0.8,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 110,
+      "sweepDegrees": 50,
+      "origin": [
+        8,
+        -8
+      ],
+      "beamWidth": 8,
+      "color": "#e08a2c",
+      "knockback": 170,
+      "outremondeDes": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/burrow.wav"
+  },
+  "outremonde": "racines"
+}

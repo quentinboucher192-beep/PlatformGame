@@ -1,0 +1,112 @@
+{
+  "format": "cosmic.enemy",
+  "id": "meandrine",
+  "name": "Méandrine",
+  "description": "Une crosse de fougère roulée qui dérive sous la voûte : ses graines ondulent en vol, de haut en bas.",
+  "family": "flying",
+  "animation": "animations/meandrine.json",
+  "size": [
+    14,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 210,
+  "attackRange": 190,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "graine_ondoyante",
+      "name": "Graine ondoyante",
+      "type": "projectile",
+      "damage": 1,
+      "range": 190,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 110,
+      "count": 1,
+      "spread": 0,
+      "wave": 14,
+      "waveFrequency": 1.6,
+      "knockback": 130,
+      "projectile": "aigrette",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "double_meandre",
+      "name": "Double méandre",
+      "type": "projectile",
+      "damage": 1,
+      "range": 190,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 110,
+      "count": 2,
+      "spread": 16,
+      "wave": 20,
+      "waveFrequency": 1.6,
+      "knockback": 130,
+      "projectile": "aigrette",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

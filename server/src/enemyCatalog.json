@@ -49,6 +49,10 @@
    "name": "Baliveau"
   },
   {
+   "id": "bardane",
+   "name": "Bardane"
+  },
+  {
    "id": "bechon",
    "name": "Bêchon"
   },
@@ -67,6 +71,14 @@
   {
    "id": "bomber",
    "name": "Bombardier"
+  },
+  {
+   "id": "bourdonne",
+   "name": "Bourdonne"
+  },
+  {
+   "id": "brumille",
+   "name": "Brumille"
   },
   {
    "id": "bulwark",
@@ -329,6 +341,10 @@
    "name": "L'Écorcé"
   },
   {
+   "id": "ecussonne",
+   "name": "Écussonne"
+  },
+  {
    "id": "ember_mite",
    "name": "Braisite"
   },
@@ -457,6 +473,10 @@
    "name": "Golem des ruines"
   },
   {
+   "id": "gousset",
+   "name": "Gousset"
+  },
+  {
    "id": "gouttambre",
    "name": "Gouttambre"
   },
@@ -565,12 +585,20 @@
    "name": "Le Léviathan pâle"
   },
   {
+   "id": "libelline",
+   "name": "Libelline"
+  },
+  {
    "id": "liche",
    "name": "Liche"
   },
   {
    "id": "lichevent",
    "name": "Lichévent"
+  },
+  {
+   "id": "lierrette",
+   "name": "Lierrette"
   },
   {
    "id": "lingotiere",
@@ -609,6 +637,10 @@
    "name": "Marcotte"
   },
   {
+   "id": "meandrine",
+   "name": "Méandrine"
+  },
+  {
    "id": "monolithe",
    "name": "Monolithe"
   },
@@ -635,6 +667,10 @@
   {
    "id": "nyxara",
    "name": "Nyxara"
+  },
+  {
+   "id": "ortille",
+   "name": "Ortille"
   },
   {
    "id": "pelerin",
@@ -699,6 +735,10 @@
   {
    "id": "reine_sables",
    "name": "La Reine des sables"
+  },
+  {
+   "id": "resinelle",
+   "name": "Résinelle"
   },
   {
    "id": "rivetin",

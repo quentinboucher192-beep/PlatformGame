@@ -1005,10 +1005,15 @@ class Ronce(str):
 # 2.225 : la troisième vague. De la même clé, une autre part : plus loin du Seuil (la profondeur de chacune), une créature
 # sur trois de celles qui ne deviennent pas ronces devient l'une de celles-ci (la première, la deuxième de sa liste). Les
 # ronces de la 2.223 restent où elles sont ; la nouvelle prend sa place de la même façon (poser_ronces).
-NOUVELLES = {"radicelle": [("glandin", 4)], "bogue": [("strobile", 16), ("glandin", 10)], "aubier": [("crosselle", 12)],
-             "akene": [("chardonne", 15)], "marcotte": [("morillon", 15)], "souchard": [("tracante", 20)],
-             "lumignon": [("vesseloup", 25)], "baliveau": [("rossolis", 32)],
-             "samarelle": [("lucelle", 14), ("eventaille", 22)], "phyllie": [("cetoine", 12), ("pollinelle", 20)]}
+# 2.227 : la quatrième vague. Les places 0 et 1 restent celles de la troisième ; la part qui n'en avait aucune (b == 2) se
+# partage en trois (places 2, 3, 4) par une autre part de la même clé : aucune créature posée avant ne change.
+NOUVELLES = {"radicelle": [("glandin", 4), ("ortille", 2)],
+             "bogue": [("strobile", 16), ("glandin", 10), ("bardane", 14)], "aubier": [("crosselle", 12)],
+             "akene": [("chardonne", 15), ("gousset", 12)], "marcotte": [("morillon", 15), ("lierrette", 18)],
+             "souchard": [("tracante", 20), ("ecussonne", 22)], "lumignon": [("vesseloup", 25), ("resinelle", 24)],
+             "baliveau": [("rossolis", 32)],
+             "samarelle": [("lucelle", 14), ("eventaille", 22), ("meandrine", 16), ("bourdonne", 20)],
+             "phyllie": [("cetoine", 12), ("pollinelle", 20), ("libelline", 14), ("brumille", 24)]}
 
 
 def ronce(kind, dp, *cle):
@@ -1020,6 +1025,8 @@ def ronce(kind, dp, *cle):
         return r
     nouvelles = NOUVELLES.get(kind, [])
     b = h // 3 % 3
+    if b == 2:
+        b += h // 9 % 3
     if b < len(nouvelles) and dp >= nouvelles[b][1]:
         r = Ronce(kind)
         r.ronce = nouvelles[b][0]
@@ -1030,12 +1037,18 @@ def ronce(kind, dp, *cle):
 def poser_ronces(objets):
     """Chaque Ronce devient sa ronce (ou sa créature de la troisième vague) : même pied, même milieu, sa boîte à elle."""
     n = 0
+    # 2.227 : une boîte plus haute ne doit pas recouvrir un coffre, un objet ou un marchand ; sinon la créature reste.
+    garde = [o["rect"] for o in objets if o.get("type") in TRESORS]
     for o in objets:
         k = o.get("props", {}).get("enemy")
         if isinstance(k, Ronce):
             x, y, w, h = o["rect"]
             nw, nh = enemy_size(k.ronce)
-            o["rect"] = [x + w / 2 - nw / 2, y + h - nh, nw, nh]
+            r = [x + w / 2 - nw / 2, y + h - nh, nw, nh]
+            if any(r[0] < g[0] + g[2] and g[0] < r[0] + r[2] and r[1] < g[1] + g[3] and g[1] < r[1] + r[3] for g in garde):
+                o["props"]["enemy"] = str(k)
+                continue
+            o["rect"] = r
             o["props"]["enemy"] = k.ronce
             n += 1
             poses_nouvelles[k.ronce] = poses_nouvelles.get(k.ronce, 0) + 1
@@ -2203,7 +2216,7 @@ for (ident, nom), f in zip(FICHIERS, mondes):
                  "(COUPES, FICHIERS; docs/OUTREMONDE_GRAND_MONDE.md). Nothing was written." % (nom, len(f["objects"]), OBJETS_MAX))
 os.makedirs(os.path.join(ROOT, "data", "outremonde"), exist_ok=True)
 print("ronces : %d créatures devenues ronces" % sum(poser_ronces(f["objects"]) for f in mondes))
-print("ronces et troisième vague : " + ", ".join("%s %d" % kv for kv in sorted(poses_nouvelles.items())))
+print("ronces, troisième et quatrième vagues : " + ", ".join("%s %d" % kv for kv in sorted(poses_nouvelles.items())))
 for (ident, nom), f in zip(FICHIERS, mondes):
     L.data = f
     L.save(os.path.join(ROOT, "data", "outremonde", nom))
