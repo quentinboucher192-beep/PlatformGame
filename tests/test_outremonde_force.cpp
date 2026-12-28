@@ -111,7 +111,7 @@ TEST_CASE("outremonde force (2.222): health and blows set apart; the attacks ope
     CHECK(none->def().attacks.empty());
 }
 
-// 2.223: the thorns of the Racines, since 2.225 the twelve of the third wave, since 2.227 the ten of the fourth. Each one fights in the world, and its
+// 2.223: the thorns of the Racines, since 2.225 the twelve of the third wave, since 2.227 the ten of the fourth, since 2.231 the ten of the fifth. Each one fights in the world, and its
 // attack from further away opens at its band (the Épinette's hedge at band 2, the Ronceau's ground brambles at band 3...).
 TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack from further away at their band") {
     struct Plus { std::string attaque; int bande; size_t base; int monde; };  // base: the attacks it has from the start
@@ -128,7 +128,12 @@ TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack fro
         {"bourdonne", {"trois_pelotes", 2, 1, 100}},        {"resinelle", {"jet_balaye", 3, 1, 10}},
         {"lierrette", {"grappe_de_glu", 2, 1, 80}},         {"meandrine", {"double_meandre", 2, 1, 100}},
         {"bardane", {"capitules_en_grappe", 2, 1, 30}},     {"ecussonne", {"charge_d_ecusson", 2, 1, 100}},
-        {"brumille", {"spirale_epaisse", 3, 1, 80}}};
+        {"brumille", {"spirale_epaisse", 3, 1, 80}},        {"impatiente", {"cosse_tendue", 2, 1, 60}},
+        {"belladone", {"bond_de_belladone", 2, 1, 40}},     {"virevolte", {"epines_folles", 2, 1, 30}},
+        {"bulbille", {"trois_bulbilles", 2, 1, 60}},        {"nepenthe", {"grande_levre", 3, 1, 60}},
+        {"guepine", {"pique_furieux", 2, 1, 80}},           {"noyelle", {"roulade_de_noyau", 2, 1, 60}},
+        {"cuscute", {"fouet_tendu", 2, 1, 30}},             {"drageonne", {"rejet_soudain", 3, 1, 80}},
+        {"grillonne", {"grand_coup_de_patte", 2, 1, 30}}};
     std::vector<std::pair<std::string, Json>> objects;
     for (const auto& [id, plus] : second)
         for (int bande : {2, 3}) objects.push_back({id + std::to_string(bande), {{"enemy", id}, {"patrol", 0}, {"bande", bande}}});

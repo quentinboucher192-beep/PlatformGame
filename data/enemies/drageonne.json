@@ -1,0 +1,92 @@
+{
+  "format": "cosmic.enemy",
+  "id": "drageonne",
+  "name": "Drageonne",
+  "description": "Un rejet de racine qui file sous la terre : il disparaît et ressort ailleurs, tout près de toi.",
+  "family": "ground",
+  "animation": "animations/drageonne.json",
+  "size": [
+    12,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 36,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 180,
+  "attackRange": 30,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_rejet",
+      "name": "Coup de rejet",
+      "type": "melee",
+      "damage": 1,
+      "range": 30,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170
+    },
+    {
+      "id": "rejet_soudain",
+      "name": "Rejet soudain",
+      "type": "melee",
+      "damage": 1,
+      "range": 40,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170,
+      "outremondeDes": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": true,
+      "cooldown": 3.5,
+      "range": 110
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

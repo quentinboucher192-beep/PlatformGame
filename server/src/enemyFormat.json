@@ -2010,6 +2010,15 @@
     "teleport_out",
     "walk"
    ],
+   "animations/belladone.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "reveal",
+    "telegraph",
+    "walk"
+   ],
    "animations/bercelame.json": [
     "attack",
     "death",
@@ -2075,6 +2084,14 @@
     "idle",
     "move",
     "telegraph"
+   ],
+   "animations/bulbille.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
    ],
    "animations/bulwark.json": [
     "attack",
@@ -2251,6 +2268,14 @@
     "run",
     "walk"
    ],
+   "animations/cuscute.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/cymbalune.json": [
     "attack",
     "death",
@@ -2275,6 +2300,16 @@
     "telegraph_motte",
     "telegraph_revers",
     "telegraph_roule",
+    "walk"
+   ],
+   "animations/drageonne.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "teleport_in",
+    "teleport_out",
     "walk"
    ],
    "animations/dragon_abysse.json": [
@@ -2790,6 +2825,23 @@
     "telegraph_ruade",
     "walk"
    ],
+   "animations/grillonne.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/guepine.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "rage",
+    "telegraph"
+   ],
    "animations/gueusard.json": [
     "attack",
     "death",
@@ -2876,6 +2928,14 @@
     "telegraph_breath",
     "telegraph_dive",
     "telegraph_meteor"
+   ],
+   "animations/impatiente.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
    ],
    "animations/innomme.json": [
     "attack",
@@ -3154,6 +3214,13 @@
     "teleport_out",
     "walk"
    ],
+   "animations/nepenthe.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
+   ],
    "animations/nightwing.json": [
     "attack",
     "death",
@@ -3161,6 +3228,16 @@
     "idle",
     "move",
     "telegraph"
+   ],
+   "animations/noyelle.json": [
+    "attack",
+    "death",
+    "egg",
+    "hurt",
+    "idle",
+    "rage",
+    "telegraph",
+    "walk"
    ],
    "animations/nyxara.json": [
     "attack",
@@ -3680,6 +3757,14 @@
     "hurt",
     "idle",
     "telegraph"
+   ],
+   "animations/virevolte.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
    ],
    "animations/voidworm.json": [
     "attack",

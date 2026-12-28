@@ -24379,13 +24379,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    8243.0,
-    22978.0,
-    26.0,
-    30.0
+    8250.0,
+    22996.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -33837,12 +33837,12 @@
    "layer": "gameplay",
    "rect": [
     7690.0,
-    22996.0,
+    23024.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -58392,13 +58392,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16618.0,
-    22996.0,
-    12.0,
-    44.0
+    16616.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -76668,13 +76668,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20042.0,
-    22996.0,
-    12.0,
-    44.0
+    20040.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -80521,12 +80521,12 @@
    "layer": "gameplay",
    "rect": [
     20954.0,
-    22996.0,
+    23026.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -83827,7 +83827,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 128,
     "dormant": false,
@@ -86285,12 +86285,12 @@
    "layer": "gameplay",
    "rect": [
     23690.0,
-    22996.0,
+    23024.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -113621,7 +113621,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -131062,13 +131062,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16602.0,
-    26164.0,
-    12.0,
-    44.0
+    16600.0,
+    26194.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -140597,7 +140597,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -169234,12 +169234,12 @@
    "layer": "gameplay",
    "rect": [
     15594.0,
-    28084.0,
+    28112.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -173057,13 +173057,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17546.0,
-    27476.0,
-    12.0,
-    44.0
+    17544.0,
+    27506.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -186871,13 +186871,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    19299.0,
-    25570.0,
-    26.0,
-    30.0
+    19306.0,
+    25588.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -192345,13 +192345,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21641.0,
-    26226.0,
-    14.0,
-    14.0
+    21640.0,
+    26230.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -205786,7 +205786,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 128,
     "dormant": false,
@@ -211777,13 +211777,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18659.0,
-    28782.0,
-    26.0,
-    18.0
+    18666.0,
+    28788.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -213148,13 +213148,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20419.0,
-    28142.0,
-    26.0,
-    18.0
+    20426.0,
+    28148.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -215451,13 +215451,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    22490.0,
-    24916.0,
-    12.0,
-    44.0
+    22488.0,
+    24946.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -224440,13 +224440,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16467.0,
-    30050.0,
-    26.0,
-    30.0
+    16474.0,
+    30068.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -226305,13 +226305,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    19779.0,
-    28722.0,
-    26.0,
-    30.0
+    19786.0,
+    28740.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -243502,13 +243502,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    22899.0,
-    28782.0,
-    26.0,
-    18.0
+    22906.0,
+    28788.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -268329,13 +268329,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14067.0,
-    31342.0,
-    26.0,
-    18.0
+    14072.0,
+    31350.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -281152,7 +281152,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 192,
     "dormant": false,
@@ -281165,13 +281165,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17427.0,
-    30690.0,
-    26.0,
-    30.0
+    17434.0,
+    30708.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -286605,7 +286605,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": false,
     "patrol": 16,
     "dormant": false,
@@ -289992,12 +289992,12 @@
    "layer": "gameplay",
    "rect": [
     4938.0,
-    31316.0,
+    31344.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 96,
     "dormant": false,
@@ -317909,12 +317909,12 @@
    "layer": "gameplay",
    "rect": [
     12146.0,
-    22996.0,
+    23024.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -318003,13 +318003,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    8417.0,
-    22386.0,
-    14.0,
-    14.0
+    8416.0,
+    22390.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -318441,12 +318441,12 @@
    "layer": "gameplay",
    "rect": [
     6482.0,
-    22996.0,
+    23026.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -318516,13 +318516,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4209.0,
-    22386.0,
-    14.0,
-    14.0
+    4208.0,
+    22390.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -318668,13 +318668,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7435.0,
-    24290.0,
-    26.0,
-    30.0
+    7442.0,
+    24308.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -318763,13 +318763,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4059.0,
-    23010.0,
-    26.0,
-    30.0
+    4065.0,
+    23018.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -318820,13 +318820,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14514.0,
-    24276.0,
-    12.0,
-    44.0
+    14512.0,
+    24306.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -319067,13 +319067,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    15515.0,
-    24290.0,
-    26.0,
-    30.0
+    15521.0,
+    24298.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -319181,13 +319181,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17586.0,
-    22996.0,
-    12.0,
-    44.0
+    17584.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -319219,13 +319219,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17515.0,
-    23650.0,
-    26.0,
-    30.0
+    17521.0,
+    23658.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -319257,13 +319257,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18059.0,
-    22370.0,
-    26.0,
-    30.0
+    18065.0,
+    22378.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -319333,13 +319333,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    19425.0,
-    22386.0,
-    14.0,
-    14.0
+    19424.0,
+    22390.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -319966,7 +319966,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -320175,7 +320175,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -320303,12 +320303,12 @@
    "layer": "gameplay",
    "rect": [
     4802.0,
-    25556.0,
+    25584.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -320530,13 +320530,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10609.0,
-    26226.0,
-    14.0,
-    14.0
+    10608.0,
+    26230.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -321462,12 +321462,12 @@
    "layer": "gameplay",
    "rect": [
     13362.0,
-    29396.0,
+    29424.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -321746,13 +321746,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10907.0,
-    29410.0,
-    26.0,
-    30.0
+    10914.0,
+    29428.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -322145,13 +322145,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11362.0,
-    30036.0,
-    12.0,
-    44.0
+    11360.0,
+    30066.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -322469,12 +322469,12 @@
    "layer": "gameplay",
    "rect": [
     20258.0,
-    24916.0,
+    24946.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -322545,12 +322545,12 @@
    "layer": "gameplay",
    "rect": [
     21170.0,
-    26836.0,
+    26866.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -322778,7 +322778,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -323134,12 +323134,12 @@
    "layer": "gameplay",
    "rect": [
     22802.0,
-    27476.0,
+    27506.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -323228,13 +323228,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6379.0,
-    29410.0,
-    26.0,
-    30.0
+    6385.0,
+    29418.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -323457,12 +323457,12 @@
    "layer": "gameplay",
    "rect": [
     22754.0,
-    28116.0,
+    28146.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -323723,12 +323723,12 @@
    "layer": "gameplay",
    "rect": [
     19394.0,
-    29396.0,
+    29424.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -323842,7 +323842,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -323855,13 +323855,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    22379.0,
-    28770.0,
-    26.0,
-    30.0
+    22385.0,
+    28778.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -324008,12 +324008,12 @@
    "layer": "gameplay",
    "rect": [
     22850.0,
-    29396.0,
+    29426.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -324406,13 +324406,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10145.0,
-    31346.0,
-    14.0,
-    14.0
+    10144.0,
+    31350.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 64,
     "dormant": false,
@@ -324425,13 +324425,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9739.0,
-    31330.0,
-    26.0,
-    30.0
+    9746.0,
+    31348.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -324450,7 +324450,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -324559,12 +324559,12 @@
    "layer": "gameplay",
    "rect": [
     15218.0,
-    31316.0,
+    31346.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -324824,13 +324824,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17515.0,
-    31342.0,
-    26.0,
-    18.0
+    17522.0,
+    31348.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -324938,13 +324938,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    19346.0,
-    31316.0,
-    12.0,
-    44.0
+    19344.0,
+    31346.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 64,
     "dormant": false,
@@ -325706,13 +325706,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10155.0,
-    22382.0,
-    26.0,
-    18.0
+    10162.0,
+    22388.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -326028,13 +326028,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    12187.0,
-    23010.0,
-    26.0,
-    30.0
+    12194.0,
+    23028.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -326085,13 +326085,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    12194.0,
-    22996.0,
-    12.0,
-    44.0
+    12192.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -326142,13 +326142,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    12194.0,
-    22996.0,
-    12.0,
-    44.0
+    12192.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -326554,7 +326554,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -326871,12 +326871,12 @@
    "layer": "gameplay",
    "rect": [
     12242.0,
-    23636.0,
+    23664.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -327732,7 +327732,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -327829,7 +327829,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -327918,13 +327918,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    13346.0,
-    22996.0,
-    12.0,
-    44.0
+    13344.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -327994,13 +327994,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    13650.0,
-    22996.0,
-    12.0,
-    44.0
+    13648.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -328019,7 +328019,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -328216,7 +328216,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -328248,13 +328248,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7819.0,
-    23010.0,
-    26.0,
-    30.0
+    7825.0,
+    23018.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -328292,7 +328292,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -328498,13 +328498,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11211.0,
-    24290.0,
-    26.0,
-    30.0
+    11218.0,
+    24308.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -328517,13 +328517,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10635.0,
-    24290.0,
-    26.0,
-    30.0
+    10641.0,
+    24298.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -328575,12 +328575,12 @@
    "layer": "gameplay",
    "rect": [
     11074.0,
-    24276.0,
+    24304.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -328618,7 +328618,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -329059,13 +329059,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6139.0,
-    23010.0,
-    26.0,
-    30.0
+    6145.0,
+    23018.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -329135,13 +329135,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6155.0,
-    23010.0,
-    26.0,
-    30.0
+    6162.0,
+    23028.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -329192,13 +329192,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6139.0,
-    23010.0,
-    26.0,
-    30.0
+    6145.0,
+    23018.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -329929,7 +329929,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -329942,13 +329942,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    13474.0,
-    24276.0,
-    12.0,
-    44.0
+    13472.0,
+    24306.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -330230,13 +330230,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14689.0,
-    22386.0,
-    14.0,
-    14.0
+    14688.0,
+    22390.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -330402,12 +330402,12 @@
    "layer": "gameplay",
    "rect": [
     14690.0,
-    22356.0,
+    22384.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -330421,12 +330421,12 @@
    "layer": "gameplay",
    "rect": [
     14658.0,
-    22356.0,
+    22384.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -330548,7 +330548,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -330714,12 +330714,12 @@
    "layer": "gameplay",
    "rect": [
     14290.0,
-    23636.0,
+    23666.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -331103,13 +331103,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5195.0,
-    23650.0,
-    26.0,
-    30.0
+    5202.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -331274,13 +331274,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5195.0,
-    23650.0,
-    26.0,
-    30.0
+    5202.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -331770,7 +331770,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -332776,13 +332776,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6555.0,
-    23650.0,
-    26.0,
-    30.0
+    6562.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -332795,13 +332795,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6331.0,
-    23650.0,
-    26.0,
-    30.0
+    6338.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -332814,13 +332814,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6050.0,
-    23636.0,
-    12.0,
-    44.0
+    6048.0,
+    23666.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -332872,12 +332872,12 @@
    "layer": "gameplay",
    "rect": [
     6194.0,
-    23636.0,
+    23666.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -332890,13 +332890,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6331.0,
-    23662.0,
-    26.0,
-    18.0
+    6338.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -332909,13 +332909,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6043.0,
-    23650.0,
-    26.0,
-    30.0
+    6050.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -333005,12 +333005,12 @@
    "layer": "gameplay",
    "rect": [
     6194.0,
-    23636.0,
+    23666.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -333344,13 +333344,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6747.0,
-    24302.0,
-    26.0,
-    18.0
+    6754.0,
+    24308.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -333582,7 +333582,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -333770,12 +333770,12 @@
    "layer": "gameplay",
    "rect": [
     15906.0,
-    24276.0,
+    24306.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -333865,12 +333865,12 @@
    "layer": "gameplay",
    "rect": [
     15906.0,
-    24276.0,
+    24306.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -334133,13 +334133,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16529.0,
-    23666.0,
-    14.0,
-    14.0
+    16528.0,
+    23670.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -334209,13 +334209,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16513.0,
-    23666.0,
-    14.0,
-    14.0
+    16512.0,
+    23670.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -334741,13 +334741,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17633.0,
-    23026.0,
-    14.0,
-    14.0
+    17632.0,
+    23030.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -334836,13 +334836,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17633.0,
-    23026.0,
-    14.0,
-    14.0
+    17632.0,
+    23030.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -335496,13 +335496,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17698.0,
-    24276.0,
-    12.0,
-    44.0
+    17696.0,
+    24306.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -335822,13 +335822,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    19195.0,
-    22382.0,
-    26.0,
-    18.0
+    19202.0,
+    22388.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -336321,7 +336321,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -336432,13 +336432,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20091.0,
-    23010.0,
-    26.0,
-    30.0
+    20098.0,
+    23028.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -336457,7 +336457,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -336528,12 +336528,12 @@
    "layer": "gameplay",
    "rect": [
     20338.0,
-    22996.0,
+    23024.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -336546,13 +336546,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20098.0,
-    22996.0,
-    12.0,
-    44.0
+    20096.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -336623,12 +336623,12 @@
    "layer": "gameplay",
    "rect": [
     19938.0,
-    22996.0,
+    23026.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -336779,12 +336779,12 @@
    "layer": "gameplay",
    "rect": [
     19362.0,
-    24276.0,
+    24306.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -336835,13 +336835,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    19355.0,
-    24290.0,
-    26.0,
-    30.0
+    19361.0,
+    24298.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -336912,12 +336912,12 @@
    "layer": "gameplay",
    "rect": [
     19362.0,
-    24276.0,
+    24306.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -337187,7 +337187,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -337545,12 +337545,12 @@
    "layer": "gameplay",
    "rect": [
     21602.0,
-    22996.0,
+    23024.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -337667,12 +337667,12 @@
    "layer": "gameplay",
    "rect": [
     23266.0,
-    22356.0,
+    22386.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -337742,13 +337742,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23259.0,
-    22370.0,
-    26.0,
-    30.0
+    23265.0,
+    22378.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -337837,13 +337837,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23259.0,
-    22370.0,
-    26.0,
-    30.0
+    23265.0,
+    22378.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -337992,12 +337992,12 @@
    "layer": "gameplay",
    "rect": [
     22578.0,
-    23636.0,
+    23664.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -338011,12 +338011,12 @@
    "layer": "gameplay",
    "rect": [
     21570.0,
-    23636.0,
+    23666.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -338067,13 +338067,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21947.0,
-    23650.0,
-    26.0,
-    30.0
+    21954.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -338105,13 +338105,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21243.0,
-    23662.0,
-    26.0,
-    18.0
+    21250.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -338200,13 +338200,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21243.0,
-    23650.0,
-    26.0,
-    30.0
+    21250.0,
+    23668.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -338289,13 +338289,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23810.0,
-    22996.0,
-    12.0,
-    44.0
+    23808.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -338384,13 +338384,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23835.0,
-    23022.0,
-    26.0,
-    18.0
+    23842.0,
+    23028.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -338422,13 +338422,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23810.0,
-    22996.0,
-    12.0,
-    44.0
+    23808.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -338498,13 +338498,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23842.0,
-    22996.0,
-    12.0,
-    44.0
+    23840.0,
+    23026.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -338912,12 +338912,12 @@
    "layer": "gameplay",
    "rect": [
     23714.0,
-    23636.0,
+    23664.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -339007,12 +339007,12 @@
    "layer": "gameplay",
    "rect": [
     23714.0,
-    23636.0,
+    23664.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -340102,12 +340102,12 @@
    "layer": "gameplay",
    "rect": [
     11058.0,
-    25556.0,
+    25584.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -340240,7 +340240,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -340501,13 +340501,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    8955.0,
-    25582.0,
-    26.0,
-    18.0
+    8960.0,
+    25590.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -340596,13 +340596,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    8955.0,
-    25582.0,
-    26.0,
-    18.0
+    8960.0,
+    25590.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -340775,13 +340775,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7617.0,
-    24946.0,
-    14.0,
-    14.0
+    7616.0,
+    24950.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -340889,13 +340889,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7627.0,
-    24930.0,
-    26.0,
-    30.0
+    7633.0,
+    24938.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -341086,13 +341086,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14523.0,
-    24942.0,
-    26.0,
-    18.0
+    14530.0,
+    24948.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -341288,13 +341288,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9723.0,
-    25570.0,
-    26.0,
-    30.0
+    9729.0,
+    25578.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -341427,7 +341427,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -341459,13 +341459,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9682.0,
-    25556.0,
-    12.0,
-    44.0
+    9680.0,
+    25586.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -341484,7 +341484,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -341498,12 +341498,12 @@
    "layer": "gameplay",
    "rect": [
     9554.0,
-    25556.0,
+    25584.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -342082,7 +342082,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -342139,7 +342139,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -342247,13 +342247,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4795.0,
-    24930.0,
-    26.0,
-    30.0
+    4801.0,
+    24938.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -342613,13 +342613,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    13659.0,
-    25570.0,
-    26.0,
-    30.0
+    13665.0,
+    25578.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -342841,13 +342841,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    13633.0,
-    25586.0,
-    14.0,
-    14.0
+    13632.0,
+    25590.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -343258,7 +343258,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -343433,7 +343433,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -343640,7 +343640,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -343735,7 +343735,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -343815,7 +343815,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -344145,7 +344145,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -344413,13 +344413,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14417.0,
-    25586.0,
-    14.0,
-    14.0
+    14416.0,
+    25590.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -344665,7 +344665,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -345033,12 +345033,12 @@
    "layer": "gameplay",
    "rect": [
     12466.0,
-    27476.0,
+    27504.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -345109,12 +345109,12 @@
    "layer": "gameplay",
    "rect": [
     12466.0,
-    27476.0,
+    27504.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -345306,13 +345306,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11202.0,
-    26836.0,
-    12.0,
-    44.0
+    11200.0,
+    26866.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -345401,13 +345401,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11195.0,
-    26850.0,
-    26.0,
-    30.0
+    11202.0,
+    26868.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -345764,13 +345764,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9986.0,
-    26196.0,
-    12.0,
-    44.0
+    9984.0,
+    26226.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -346301,12 +346301,12 @@
    "layer": "gameplay",
    "rect": [
     2626.0,
-    24916.0,
+    24944.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -346395,13 +346395,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2907.0,
-    24930.0,
-    26.0,
-    30.0
+    2913.0,
+    24938.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -347189,13 +347189,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    15521.0,
-    26866.0,
-    14.0,
-    14.0
+    15520.0,
+    26870.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -347535,12 +347535,12 @@
    "layer": "gameplay",
    "rect": [
     16706.0,
-    26196.0,
+    26224.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -347671,12 +347671,12 @@
    "layer": "gameplay",
    "rect": [
     10802.0,
-    27476.0,
+    27506.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -347728,12 +347728,12 @@
    "layer": "gameplay",
    "rect": [
     10802.0,
-    27476.0,
+    27506.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -347803,13 +347803,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10795.0,
-    27490.0,
-    26.0,
-    30.0
+    10801.0,
+    27498.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -347847,7 +347847,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -347910,13 +347910,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2561.0,
-    26226.0,
-    14.0,
-    14.0
+    2560.0,
+    26230.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -347929,13 +347929,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2827.0,
-    26222.0,
-    26.0,
-    18.0
+    2832.0,
+    26230.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -348011,7 +348011,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -348062,13 +348062,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2779.0,
-    26210.0,
-    26.0,
-    30.0
+    2786.0,
+    26228.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -348437,13 +348437,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18091.0,
-    26210.0,
-    26.0,
-    30.0
+    18097.0,
+    26218.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -348481,7 +348481,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -349474,12 +349474,12 @@
    "layer": "gameplay",
    "rect": [
     8946.0,
-    27476.0,
+    27504.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -349855,13 +349855,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7435.0,
-    26210.0,
-    26.0,
-    30.0
+    7442.0,
+    26228.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -349931,13 +349931,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7435.0,
-    26222.0,
-    26.0,
-    18.0
+    7442.0,
+    26228.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -350188,12 +350188,12 @@
    "layer": "gameplay",
    "rect": [
     13634.0,
-    29396.0,
+    29426.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -350550,13 +350550,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14075.0,
-    28130.0,
-    26.0,
-    30.0
+    14081.0,
+    28138.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -351137,7 +351137,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -351254,12 +351254,12 @@
    "layer": "gameplay",
    "rect": [
     17506.0,
-    26836.0,
+    26866.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -351329,13 +351329,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17499.0,
-    26862.0,
-    26.0,
-    18.0
+    17504.0,
+    26870.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -351768,13 +351768,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    11698.0,
-    30036.0,
-    12.0,
-    44.0
+    11696.0,
+    30066.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -351812,7 +351812,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -352041,13 +352041,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10571.0,
-    29422.0,
-    26.0,
-    18.0
+    10576.0,
+    29430.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -352142,7 +352142,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -352651,13 +352651,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    8891.0,
-    28130.0,
-    26.0,
-    30.0
+    8898.0,
+    28148.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -352967,13 +352967,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7730.0,
-    26836.0,
-    12.0,
-    44.0
+    7728.0,
+    26866.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -353160,13 +353160,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7467.0,
-    27502.0,
-    26.0,
-    18.0
+    7474.0,
+    27508.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -353274,13 +353274,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    7602.0,
-    27476.0,
-    12.0,
-    44.0
+    7600.0,
+    27506.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -354382,13 +354382,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16347.0,
-    28130.0,
-    26.0,
-    30.0
+    16354.0,
+    28148.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -356506,12 +356506,12 @@
    "layer": "gameplay",
    "rect": [
     6562.0,
-    26836.0,
+    26866.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -356623,12 +356623,12 @@
    "layer": "gameplay",
    "rect": [
     14066.0,
-    29396.0,
+    29426.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -356642,12 +356642,12 @@
    "layer": "gameplay",
    "rect": [
     14034.0,
-    29396.0,
+    29426.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -356718,12 +356718,12 @@
    "layer": "gameplay",
    "rect": [
     14626.0,
-    29396.0,
+    29424.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -357086,13 +357086,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    15147.0,
-    30050.0,
-    26.0,
-    30.0
+    15154.0,
+    30068.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -357241,12 +357241,12 @@
    "layer": "gameplay",
    "rect": [
     16882.0,
-    28756.0,
+    28784.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -357450,12 +357450,12 @@
    "layer": "gameplay",
    "rect": [
     16882.0,
-    28756.0,
+    28784.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -357613,13 +357613,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17467.0,
-    28130.0,
-    26.0,
-    30.0
+    17473.0,
+    28138.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -357727,13 +357727,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17451.0,
-    28142.0,
-    26.0,
-    18.0
+    17458.0,
+    28148.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -357771,7 +357771,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -358709,13 +358709,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21074.0,
-    26836.0,
-    12.0,
-    44.0
+    21072.0,
+    26866.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -358785,13 +358785,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21074.0,
-    26836.0,
-    12.0,
-    44.0
+    21072.0,
+    26866.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -358924,7 +358924,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -359856,13 +359856,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18642.0,
-    28116.0,
-    12.0,
-    44.0
+    18640.0,
+    28146.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -360201,13 +360201,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20354.0,
-    27476.0,
-    12.0,
-    44.0
+    20352.0,
+    27506.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -360277,13 +360277,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20354.0,
-    27476.0,
-    12.0,
-    44.0
+    20352.0,
+    27506.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -360499,7 +360499,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -360778,12 +360778,12 @@
    "layer": "gameplay",
    "rect": [
     10018.0,
-    30036.0,
+    30064.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -360891,13 +360891,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    10017.0,
-    30066.0,
-    14.0,
-    14.0
+    10016.0,
+    30070.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -361089,12 +361089,12 @@
    "layer": "gameplay",
    "rect": [
     8738.0,
-    29396.0,
+    29424.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -361108,12 +361108,12 @@
    "layer": "gameplay",
    "rect": [
     8482.0,
-    29396.0,
+    29424.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -361126,13 +361126,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    8257.0,
-    29426.0,
-    14.0,
-    14.0
+    8256.0,
+    29430.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -361222,12 +361222,12 @@
    "layer": "gameplay",
    "rect": [
     8258.0,
-    29396.0,
+    29424.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -361866,13 +361866,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4939.0,
-    27490.0,
-    26.0,
-    30.0
+    4945.0,
+    27498.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -361962,12 +361962,12 @@
    "layer": "gameplay",
    "rect": [
     4914.0,
-    27476.0,
+    27506.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -362075,13 +362075,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4923.0,
-    27490.0,
-    26.0,
-    30.0
+    4929.0,
+    27498.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -362310,13 +362310,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5147.0,
-    28142.0,
-    26.0,
-    18.0
+    5152.0,
+    28150.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -362599,7 +362599,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -362726,13 +362726,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16850.0,
-    29396.0,
-    12.0,
-    44.0
+    16848.0,
+    29426.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -362829,12 +362829,12 @@
    "layer": "gameplay",
    "rect": [
     18610.0,
-    28756.0,
+    28786.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -362847,13 +362847,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18930.0,
-    28756.0,
-    12.0,
-    44.0
+    18928.0,
+    28786.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -362923,13 +362923,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18603.0,
-    28782.0,
-    26.0,
-    18.0
+    18608.0,
+    28790.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -362961,13 +362961,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18923.0,
-    28770.0,
-    26.0,
-    30.0
+    18930.0,
+    28788.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -363038,12 +363038,12 @@
    "layer": "gameplay",
    "rect": [
     18610.0,
-    28756.0,
+    28786.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -363056,13 +363056,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18923.0,
-    28770.0,
-    26.0,
-    30.0
+    18930.0,
+    28788.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -363178,13 +363178,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20475.0,
-    28130.0,
-    26.0,
-    30.0
+    20482.0,
+    28148.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -363235,13 +363235,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20482.0,
-    28116.0,
-    12.0,
-    44.0
+    20480.0,
+    28146.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -363527,13 +363527,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21458.0,
-    25556.0,
-    12.0,
-    44.0
+    21456.0,
+    25586.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -363682,13 +363682,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    22433.0,
-    24946.0,
-    14.0,
-    14.0
+    22432.0,
+    24950.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -363872,13 +363872,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    22433.0,
-    24946.0,
-    14.0,
-    14.0
+    22432.0,
+    24950.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -363975,13 +363975,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    22657.0,
-    27506.0,
-    14.0,
-    14.0
+    22656.0,
+    27510.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -364071,12 +364071,12 @@
    "layer": "gameplay",
    "rect": [
     22658.0,
-    27476.0,
+    27504.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -364514,13 +364514,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6315.0,
-    29422.0,
-    26.0,
-    18.0
+    6322.0,
+    29428.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -364571,13 +364571,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6331.0,
-    29410.0,
-    26.0,
-    30.0
+    6337.0,
+    29418.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -364826,7 +364826,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -364883,7 +364883,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -365325,13 +365325,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16363.0,
-    30050.0,
-    26.0,
-    30.0
+    16370.0,
+    30068.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -365907,7 +365907,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -366035,12 +366035,12 @@
    "layer": "gameplay",
    "rect": [
     20210.0,
-    28756.0,
+    28784.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -366361,12 +366361,12 @@
    "layer": "gameplay",
    "rect": [
     22466.0,
-    25556.0,
+    25584.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -366693,7 +366693,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -367061,13 +367061,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    6699.0,
-    30050.0,
-    26.0,
-    30.0
+    6705.0,
+    30058.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -367489,13 +367489,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2859.0,
-    27490.0,
-    26.0,
-    30.0
+    2866.0,
+    27508.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -367509,12 +367509,12 @@
    "layer": "gameplay",
    "rect": [
     2642.0,
-    27476.0,
+    27504.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -367527,13 +367527,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    3298.0,
-    27476.0,
-    12.0,
-    44.0
+    3296.0,
+    27506.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -367603,13 +367603,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    3291.0,
-    27490.0,
-    26.0,
-    30.0
+    3298.0,
+    27508.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -368177,13 +368177,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20171.0,
-    29410.0,
-    26.0,
-    30.0
+    20178.0,
+    29428.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -368367,13 +368367,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20171.0,
-    29410.0,
-    26.0,
-    30.0
+    20178.0,
+    29428.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -368632,13 +368632,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    20971.0,
-    29422.0,
-    26.0,
-    18.0
+    20976.0,
+    29430.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -368931,12 +368931,12 @@
    "layer": "gameplay",
    "rect": [
     22786.0,
-    26196.0,
+    26224.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -369007,12 +369007,12 @@
    "layer": "gameplay",
    "rect": [
     22786.0,
-    26196.0,
+    26224.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -369191,7 +369191,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -369463,13 +369463,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23675.0,
-    25570.0,
-    26.0,
-    30.0
+    23681.0,
+    25578.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -369521,12 +369521,12 @@
    "layer": "gameplay",
    "rect": [
     23682.0,
-    25556.0,
+    25586.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -369540,12 +369540,12 @@
    "layer": "gameplay",
    "rect": [
     23762.0,
-    25556.0,
+    25584.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -369558,13 +369558,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23419.0,
-    25582.0,
-    26.0,
-    18.0
+    23424.0,
+    25590.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -369634,13 +369634,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23419.0,
-    25570.0,
-    26.0,
-    30.0
+    23425.0,
+    25578.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -369815,7 +369815,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -369866,13 +369866,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23515.0,
-    28142.0,
-    26.0,
-    18.0
+    23520.0,
+    28150.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -369981,12 +369981,12 @@
    "layer": "gameplay",
    "rect": [
     23522.0,
-    28116.0,
+    28146.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -370388,7 +370388,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -370485,12 +370485,12 @@
    "layer": "gameplay",
    "rect": [
     22594.0,
-    29396.0,
+    29426.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -370541,13 +370541,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    22187.0,
-    29422.0,
-    26.0,
-    18.0
+    22194.0,
+    29428.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -370580,12 +370580,12 @@
    "layer": "gameplay",
    "rect": [
     22594.0,
-    29396.0,
+    29426.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -370637,12 +370637,12 @@
    "layer": "gameplay",
    "rect": [
     22386.0,
-    29396.0,
+    29424.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -371034,12 +371034,12 @@
    "layer": "gameplay",
    "rect": [
     4098.0,
-    29396.0,
+    29424.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -371330,13 +371330,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2571.0,
-    28782.0,
-    26.0,
-    18.0
+    2576.0,
+    28790.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -371540,12 +371540,12 @@
    "layer": "gameplay",
    "rect": [
     2562.0,
-    28756.0,
+    28784.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -371790,12 +371790,12 @@
    "layer": "gameplay",
    "rect": [
     20082.0,
-    30036.0,
+    30064.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -372357,7 +372357,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -372574,7 +372574,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -372758,12 +372758,12 @@
    "layer": "gameplay",
    "rect": [
     13650.0,
-    31316.0,
+    31344.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -373282,13 +373282,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9627.0,
-    30702.0,
-    26.0,
-    18.0
+    9634.0,
+    30708.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -373339,13 +373339,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9627.0,
-    30690.0,
-    26.0,
-    30.0
+    9634.0,
+    30708.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -373415,13 +373415,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    9627.0,
-    30690.0,
-    26.0,
-    30.0
+    9634.0,
+    30708.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -373570,13 +373570,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14795.0,
-    31342.0,
-    26.0,
-    18.0
+    14802.0,
+    31348.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -373741,13 +373741,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14018.0,
-    31316.0,
-    12.0,
-    44.0
+    14016.0,
+    31346.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -374496,13 +374496,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    14433.0,
-    31986.0,
-    14.0,
-    14.0
+    14432.0,
+    31990.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -374630,12 +374630,12 @@
    "layer": "gameplay",
    "rect": [
     14434.0,
-    31956.0,
+    31984.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -375045,12 +375045,12 @@
    "layer": "gameplay",
    "rect": [
     17074.0,
-    30676.0,
+    30706.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -375259,7 +375259,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -375693,7 +375693,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -375788,7 +375788,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -376100,7 +376100,7 @@
     14.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "virevolte",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -376235,7 +376235,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -376521,13 +376521,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17035.0,
-    31970.0,
-    26.0,
-    30.0
+    17042.0,
+    31988.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -376540,13 +376540,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    16811.0,
-    31970.0,
-    26.0,
-    30.0
+    16817.0,
+    31978.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -376559,13 +376559,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    17106.0,
-    31956.0,
-    12.0,
-    44.0
+    17104.0,
+    31986.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -377062,13 +377062,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5483.0,
-    31330.0,
-    26.0,
-    30.0
+    5490.0,
+    31348.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -377125,7 +377125,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -377272,12 +377272,12 @@
    "layer": "gameplay",
    "rect": [
     4834.0,
-    31316.0,
+    31344.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -377406,13 +377406,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4171.0,
-    30702.0,
-    26.0,
-    18.0
+    4178.0,
+    30708.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "belladone",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -377482,13 +377482,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    4363.0,
-    30690.0,
-    26.0,
-    30.0
+    4370.0,
+    30708.0,
+    12.0,
+    12.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "noyelle",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -378066,13 +378066,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    18785.0,
-    31346.0,
-    14.0,
-    14.0
+    18784.0,
+    31350.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "bogue",
+    "enemy": "grillonne",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -378143,12 +378143,12 @@
    "layer": "gameplay",
    "rect": [
     18786.0,
-    31316.0,
+    31344.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -378342,12 +378342,12 @@
    "layer": "gameplay",
    "rect": [
     20258.0,
-    30676.0,
+    30706.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -378385,7 +378385,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -378418,12 +378418,12 @@
    "layer": "gameplay",
    "rect": [
     20242.0,
-    30676.0,
+    30704.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -378499,7 +378499,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -378532,12 +378532,12 @@
    "layer": "gameplay",
    "rect": [
     20242.0,
-    30676.0,
+    30704.0,
     12.0,
-    44.0
+    16.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "drageonne",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -378829,7 +378829,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -378842,13 +378842,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2562.0,
-    30676.0,
-    12.0,
-    44.0
+    2560.0,
+    30706.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -378861,13 +378861,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    2523.0,
-    30690.0,
-    26.0,
-    30.0
+    2529.0,
+    30698.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -379032,13 +379032,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21339.0,
-    31342.0,
-    26.0,
-    18.0
+    21344.0,
+    31350.0,
+    16.0,
+    10.0
    ],
    "props": {
-    "enemy": "marcotte",
+    "enemy": "cuscute",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -379146,13 +379146,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    21339.0,
-    31330.0,
-    26.0,
-    30.0
+    21345.0,
+    31338.0,
+    14.0,
+    22.0
    ],
    "props": {
-    "enemy": "souchard",
+    "enemy": "nepenthe",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -379204,12 +379204,12 @@
    "layer": "gameplay",
    "rect": [
     21298.0,
-    31316.0,
+    31346.0,
     12.0,
-    44.0
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "impatiente",
     "faceLeft": true,
     "patrol": 32,
     "dormant": true,
@@ -379552,13 +379552,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    5250.0,
-    31956.0,
-    12.0,
-    44.0
+    5248.0,
+    31986.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -379812,7 +379812,7 @@
     10.0
    ],
    "props": {
-    "enemy": "phyllie",
+    "enemy": "guepine",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,
@@ -380492,13 +380492,13 @@
    "type": "enemy",
    "layer": "gameplay",
    "rect": [
-    23842.0,
-    30676.0,
-    12.0,
-    44.0
+    23840.0,
+    30706.0,
+    16.0,
+    14.0
    ],
    "props": {
-    "enemy": "akene",
+    "enemy": "bulbille",
     "faceLeft": false,
     "patrol": 32,
     "dormant": true,

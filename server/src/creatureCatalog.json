@@ -370,6 +370,53 @@
    ]
   },
   {
+   "id": "belladone",
+   "name": "Belladone",
+   "region": "racines",
+   "animation": "animations/belladone.json",
+   "size": [
+    12,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "morsure_de_belladone",
+     "name": "Morsure de belladone",
+     "type": "lunge",
+     "damage": 1,
+     "range": 64,
+     "telegraph": 0.45,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 240,
+     "minRange": 0,
+     "knockback": 180,
+     "des": 0
+    },
+    {
+     "id": "bond_de_belladone",
+     "name": "Bond de belladone",
+     "type": "lunge",
+     "damage": 1,
+     "range": 100,
+     "telegraph": 0.45,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 2.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 300,
+     "minRange": 0,
+     "knockback": 180,
+     "outremondeDes": 2,
+     "des": 2
+    }
+   ]
+  },
+  {
    "id": "bercelame",
    "name": "Bercelame",
    "region": "lacs",
@@ -580,6 +627,77 @@
      "outremondeDes": 3,
      "des": 3,
      "projectileSheet": "animations/projectiles.json"
+    }
+   ]
+  },
+  {
+   "id": "bulbille",
+   "name": "Bulbille",
+   "region": "racines",
+   "animation": "animations/bulbille.json",
+   "size": [
+    16,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "bulbille_lancee",
+     "name": "Bulbille lancée",
+     "type": "arc",
+     "damage": 1,
+     "range": 160,
+     "telegraph": 0.7,
+     "active": 0.2,
+     "recover": 0.7,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 24,
+     "projectileSpeed": 140,
+     "count": 1,
+     "spread": 0,
+     "gravity": 400,
+     "origin": [
+      0,
+      -10
+     ],
+     "knockback": 140,
+     "projectile": "drupe",
+     "projectileRadius": 4,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_racines_roles.json"
+    },
+    {
+     "id": "trois_bulbilles",
+     "name": "Trois bulbilles",
+     "type": "arc",
+     "damage": 1,
+     "range": 160,
+     "telegraph": 0.7,
+     "active": 0.2,
+     "recover": 0.7,
+     "cooldown": 3.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 24,
+     "projectileSpeed": 140,
+     "count": 3,
+     "spread": 24,
+     "gravity": 400,
+     "origin": [
+      0,
+      -10
+     ],
+     "knockback": 140,
+     "projectile": "drupe",
+     "projectileRadius": 4,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "outremondeDes": 2,
+     "des": 2,
+     "projectileSheet": "animations/outremonde_projectiles_racines_roles.json"
     }
    ]
   },
@@ -1004,6 +1122,49 @@
    "attacks": []
   },
   {
+   "id": "cuscute",
+   "name": "Cuscute",
+   "region": "racines",
+   "animation": "animations/cuscute.json",
+   "size": [
+    16,
+    10
+   ],
+   "attacks": [
+    {
+     "id": "fouet_de_cuscute",
+     "name": "Fouet de cuscute",
+     "type": "melee",
+     "damage": 1,
+     "range": 44,
+     "telegraph": 0.55,
+     "active": 0.25,
+     "recover": 0.6,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 140,
+     "des": 0
+    },
+    {
+     "id": "fouet_tendu",
+     "name": "Fouet tendu",
+     "type": "melee",
+     "damage": 1,
+     "range": 60,
+     "telegraph": 0.55,
+     "active": 0.25,
+     "recover": 0.6,
+     "cooldown": 2.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 140,
+     "outremondeDes": 2,
+     "des": 2
+    }
+   ]
+  },
+  {
    "id": "cymbalune",
    "name": "Cymbalune",
    "region": "conduits",
@@ -1030,6 +1191,49 @@
      "spread": 88,
      "knockback": 170,
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "drageonne",
+   "name": "Drageonne",
+   "region": "racines",
+   "animation": "animations/drageonne.json",
+   "size": [
+    12,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_rejet",
+     "name": "Coup de rejet",
+     "type": "melee",
+     "damage": 1,
+     "range": 30,
+     "telegraph": 0.5,
+     "active": 0.25,
+     "recover": 0.6,
+     "cooldown": 2.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 170,
+     "des": 0
+    },
+    {
+     "id": "rejet_soudain",
+     "name": "Rejet soudain",
+     "type": "melee",
+     "damage": 1,
+     "range": 40,
+     "telegraph": 0.5,
+     "active": 0.25,
+     "recover": 0.6,
+     "cooldown": 2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 170,
+     "outremondeDes": 3,
+     "des": 3
     }
    ]
   },
@@ -1650,6 +1854,104 @@
    ]
   },
   {
+   "id": "grillonne",
+   "name": "Grillonne",
+   "region": "racines",
+   "animation": "animations/grillonne.json",
+   "size": [
+    16,
+    10
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_patte",
+     "name": "Coup de patte",
+     "type": "lunge",
+     "damage": 1,
+     "range": 80,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 260,
+     "minRange": 0,
+     "knockback": 190,
+     "des": 0
+    },
+    {
+     "id": "grand_coup_de_patte",
+     "name": "Grand coup de patte",
+     "type": "lunge",
+     "damage": 1,
+     "range": 120,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 320,
+     "minRange": 0,
+     "knockback": 190,
+     "outremondeDes": 2,
+     "des": 2
+    }
+   ]
+  },
+  {
+   "id": "guepine",
+   "name": "Guêpine",
+   "region": "racines",
+   "animation": "animations/guepine.json",
+   "size": [
+    14,
+    10
+   ],
+   "attacks": [
+    {
+     "id": "dard_de_guepine",
+     "name": "Dard de guêpine",
+     "type": "dive",
+     "damage": 1,
+     "range": 100,
+     "telegraph": 0.7,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 320,
+     "count": 1,
+     "radius": 50,
+     "lead": 0,
+     "knockback": 170,
+     "des": 0
+    },
+    {
+     "id": "pique_furieux",
+     "name": "Piqué furieux",
+     "type": "dive",
+     "damage": 1,
+     "range": 140,
+     "telegraph": 0.7,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 400,
+     "count": 1,
+     "radius": 50,
+     "lead": 0,
+     "knockback": 170,
+     "outremondeDes": 2,
+     "des": 2
+    }
+   ]
+  },
+  {
    "id": "gueusard",
    "name": "Gueusard",
    "region": "forge",
@@ -1676,6 +1978,49 @@
      "knockback": 240,
      "sound": "sounds/story_stone.wav",
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "impatiente",
+   "name": "Impatiente",
+   "region": "racines",
+   "animation": "animations/impatiente.json",
+   "size": [
+    12,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_cosse",
+     "name": "Coup de cosse",
+     "type": "melee",
+     "damage": 1,
+     "range": 26,
+     "telegraph": 0.5,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 2.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 150,
+     "des": 0
+    },
+    {
+     "id": "cosse_tendue",
+     "name": "Cosse tendue",
+     "type": "melee",
+     "damage": 1,
+     "range": 36,
+     "telegraph": 0.5,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 1.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 150,
+     "outremondeDes": 2,
+     "des": 2
     }
    ]
   },
@@ -2333,6 +2678,96 @@
      "outremondeDes": 3,
      "des": 3,
      "projectileSheet": "animations/outremonde_projectiles_racines_roles.json"
+    }
+   ]
+  },
+  {
+   "id": "nepenthe",
+   "name": "Népenthe",
+   "region": "racines",
+   "animation": "animations/nepenthe.json",
+   "size": [
+    14,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "levre_gluante",
+     "name": "Lèvre gluante",
+     "type": "melee",
+     "damage": 1,
+     "range": 30,
+     "telegraph": 0.5,
+     "active": 0.25,
+     "recover": 0.6,
+     "cooldown": 2.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 160,
+     "des": 0
+    },
+    {
+     "id": "grande_levre",
+     "name": "Grande lèvre",
+     "type": "melee",
+     "damage": 1,
+     "range": 42,
+     "telegraph": 0.5,
+     "active": 0.25,
+     "recover": 0.6,
+     "cooldown": 2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 160,
+     "outremondeDes": 3,
+     "des": 3
+    }
+   ]
+  },
+  {
+   "id": "noyelle",
+   "name": "Noyelle",
+   "region": "racines",
+   "animation": "animations/noyelle.json",
+   "size": [
+    12,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_noyau",
+     "name": "Coup de noyau",
+     "type": "lunge",
+     "damage": 1,
+     "range": 70,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 220,
+     "minRange": 0,
+     "knockback": 180,
+     "des": 0
+    },
+    {
+     "id": "roulade_de_noyau",
+     "name": "Roulade de noyau",
+     "type": "lunge",
+     "damage": 1,
+     "range": 100,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 280,
+     "minRange": 0,
+     "knockback": 180,
+     "outremondeDes": 2,
+     "des": 2
     }
    ]
   },
@@ -3304,6 +3739,49 @@
      "outremondeDes": 3,
      "des": 3,
      "projectileSheet": "animations/projectiles.json"
+    }
+   ]
+  },
+  {
+   "id": "virevolte",
+   "name": "Virevolte",
+   "region": "racines",
+   "animation": "animations/virevolte.json",
+   "size": [
+    14,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "epines_tournoyantes",
+     "name": "Épines tournoyantes",
+     "type": "melee",
+     "damage": 1,
+     "range": 24,
+     "telegraph": 0.35,
+     "active": 0.2,
+     "recover": 0.4,
+     "cooldown": 2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 170,
+     "des": 0
+    },
+    {
+     "id": "epines_folles",
+     "name": "Épines folles",
+     "type": "melee",
+     "damage": 1,
+     "range": 34,
+     "telegraph": 0.35,
+     "active": 0.2,
+     "recover": 0.4,
+     "cooldown": 1.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 170,
+     "outremondeDes": 2,
+     "des": 2
     }
    ]
   },

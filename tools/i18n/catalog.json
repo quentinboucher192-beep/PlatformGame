@@ -14218,6 +14218,12 @@
    ]
   },
   {
+   "fr": "Belladone",
+   "where": [
+    "data/enemies/belladone.json"
+   ]
+  },
+  {
    "fr": "Belvédère des Vents",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -14821,6 +14827,12 @@
     "data/enemies/snow_stalker.json",
     "data/enemies/stalker.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Bond de belladone",
+   "where": [
+    "data/enemies/belladone.json"
    ]
   },
   {
@@ -16431,6 +16443,18 @@
    "fr": "Build-id",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Bulbille",
+   "where": [
+    "data/enemies/bulbille.json"
+   ]
+  },
+  {
+   "fr": "Bulbille lancée",
+   "where": [
+    "data/enemies/bulbille.json"
    ]
   },
   {
@@ -21142,6 +21166,12 @@
    "fr": "Chacun de ses pas fait trembler les Confins !",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Chacune a sa règle : une cosse qui éclate, une fausse orbe de vie, une boule qui rebondit, un bulbe qui se divise, une urne qui t'attire, une guêpe qui enrage, un noyau qui germe, une liane qui te prend un pouvoir, un rejet qui ressort près de toi, un grillon qui appelle les autres.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -29034,6 +29064,12 @@
    ]
   },
   {
+   "fr": "Cosse tendue",
+   "where": [
+    "data/enemies/impatiente.json"
+   ]
+  },
+  {
    "fr": "Costa Rica",
    "where": [
     "data/online/countries.json",
@@ -29368,6 +29404,12 @@
    ]
   },
   {
+   "fr": "Coup de cosse",
+   "where": [
+    "data/enemies/impatiente.json"
+   ]
+  },
+  {
    "fr": "Coup de coupe-papier",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -29400,9 +29442,21 @@
    ]
   },
   {
+   "fr": "Coup de noyau",
+   "where": [
+    "data/enemies/noyelle.json"
+   ]
+  },
+  {
    "fr": "Coup de panse",
    "where": [
     "data/enemies/portejarre.json"
+   ]
+  },
+  {
+   "fr": "Coup de patte",
+   "where": [
+    "data/enemies/grillonne.json"
    ]
   },
   {
@@ -29416,6 +29470,12 @@
    "fr": "Coup de racines",
    "where": [
     "data/enemies/deracine.json"
+   ]
+  },
+  {
+   "fr": "Coup de rejet",
+   "where": [
+    "data/enemies/drageonne.json"
    ]
   },
   {
@@ -31476,6 +31536,12 @@
    ]
   },
   {
+   "fr": "Cuscute",
+   "where": [
+    "data/enemies/cuscute.json"
+   ]
+  },
+  {
    "fr": "Cuves fissurées",
    "where": [
     "data/levels/pyralis_01.json"
@@ -32577,6 +32643,12 @@
    "fr": "Danseur de phases",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Dard de guêpine",
+   "where": [
+    "data/enemies/guepine.json"
    ]
   },
   {
@@ -35817,6 +35889,12 @@
    "fr": "Double saut et jamais de double saut : contradictoires",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Drageonne",
+   "where": [
+    "data/enemies/drageonne.json"
    ]
   },
   {
@@ -47626,6 +47704,12 @@
    ]
   },
   {
+   "fr": "Fouet de cuscute",
+   "where": [
+    "data/enemies/cuscute.json"
+   ]
+  },
+  {
    "fr": "Fouet de ronce",
    "where": [
     "data/enemies/ronceau.json"
@@ -47635,6 +47719,12 @@
    "fr": "Fouet des abysses",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Fouet tendu",
+   "where": [
+    "data/enemies/cuscute.json"
    ]
   },
   {
@@ -50666,6 +50756,12 @@
    ]
   },
   {
+   "fr": "Grand coup de patte",
+   "where": [
+    "data/enemies/grillonne.json"
+   ]
+  },
+  {
    "fr": "Grand envol",
    "where": [
     "data/enemies/couvain.json"
@@ -50749,6 +50845,12 @@
    "fr": "Grande fiole : tous les cœurs.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Grande lèvre",
+   "where": [
+    "data/enemies/nepenthe.json"
    ]
   },
   {
@@ -51115,6 +51217,12 @@
    "fr": "Grille · Ctrl+G",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Grillonne",
+   "where": [
+    "data/enemies/grillonne.json"
    ]
   },
   {
@@ -52016,6 +52124,12 @@
    "fr": "Gué du passeur",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Guêpine",
+   "where": [
+    "data/enemies/guepine.json"
    ]
   },
   {
@@ -54838,6 +54952,12 @@
    "fr": "Impacts successifs en ligne (s, 0 = ensemble)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Impatiente",
+   "where": [
+    "data/enemies/impatiente.json"
    ]
   },
   {
@@ -74316,6 +74436,12 @@
    ]
   },
   {
+   "fr": "Lèvre gluante",
+   "where": [
+    "data/enemies/nepenthe.json"
+   ]
+  },
+  {
    "fr": "Légendaire",
    "where": [
     "data/raids/asterion.json"
@@ -78577,6 +78703,12 @@
    ]
   },
   {
+   "fr": "Morsure de belladone",
+   "where": [
+    "data/enemies/belladone.json"
+   ]
+  },
+  {
    "fr": "Morsure de ronce",
    "where": [
     "data/enemies/dragonnet_ronce.json"
@@ -82761,6 +82893,12 @@
    ]
   },
   {
+   "fr": "Noyelle",
+   "where": [
+    "data/enemies/noyelle.json"
+   ]
+  },
+  {
    "fr": "Noël cosmique",
    "where": [
     "server/site/events.js"
@@ -83060,6 +83198,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Népenthe",
+   "where": [
+    "data/enemies/nepenthe.json"
    ]
   },
   {
@@ -90978,6 +91122,12 @@
    ]
   },
   {
+   "fr": "Piqué furieux",
+   "where": [
+    "data/enemies/guepine.json"
+   ]
+  },
+  {
    "fr": "Piqué glacé",
    "where": [
     "data/enemies/cryowyrm.json",
@@ -91465,6 +91615,12 @@
    "fr": "Plancher {0} · meilleur {1} · actuel {2} · récupérable {3}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Planches animées ×1 (×4 à proposer après le staging), fiches du bestiaire, catalogues du serveur et du site, textes anglais.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -98103,6 +98259,12 @@
    ]
   },
   {
+   "fr": "Racines suspendues : 50 créatures. Dix de plus (Impatiente, Belladone, Virevolte, Bulbille, Népenthe, Guêpine, Noyelle, Cuscute, Drageonne, Grillonne), chacune à partir de sa distance au Seuil (6 à 20 salles), environ 740 dans le monde ; une attaque de plus au loin chacune.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Racines à l’air",
    "where": [
     "data/enemies/deracine.json"
@@ -101456,6 +101618,12 @@
    "fr": "Reine vaincue",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Rejet soudain",
+   "where": [
+    "data/enemies/drageonne.json"
    ]
   },
   {
@@ -105316,6 +105484,12 @@
    "where": [
     "data/enemies/bogue.json",
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Roulade de noyau",
+   "where": [
+    "data/enemies/noyelle.json"
    ]
   },
   {
@@ -123226,6 +123400,12 @@
    ]
   },
   {
+   "fr": "Trois bulbilles",
+   "where": [
+    "data/enemies/bulbille.json"
+   ]
+  },
+  {
    "fr": "Trois fichiers…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -124824,6 +125004,12 @@
    ]
   },
   {
+   "fr": "Un bulbe ventru couvert de petits bulbes : il te les lance, et à sa mort deux Radicelles sortent de terre à sa place.",
+   "where": [
+    "data/enemies/bulbille.json"
+   ]
+  },
+  {
    "fr": "Un cadeau ouvert, la toile des succès, les parties des ennemis, la fiche du cœur d'un raid. Le + et le − du pavé numérique zooment aussi ; Maj + la touche de « Partie suivante » donne la précédente.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -125362,6 +125548,12 @@
    ]
   },
   {
+   "fr": "Un fruit tombé qui roule vers toi : abattu, il laisse son noyau. Brise-le vite, sinon il germe en une Noyelle furieuse.",
+   "where": [
+    "data/enemies/noyelle.json"
+   ]
+  },
+  {
    "fr": "Un gain ne compte que s'il tient jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -125408,6 +125600,12 @@
    "fr": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. Un levier tiré l'ouvre : alors tout le blesse, les coups de près plus encore.",
    "where": [
     "data/enemies/ecorce.json"
+   ]
+  },
+  {
+   "fr": "Un grillon des racines qui stridule dès qu'il te voit : toutes les créatures d'alentour accourent.",
+   "where": [
+    "data/enemies/grillonne.json"
    ]
   },
   {
@@ -126113,6 +126311,12 @@
    ]
   },
   {
+   "fr": "Un rejet de racine qui file sous la terre : il disparaît et ressort ailleurs, tout près de toi.",
+   "where": [
+    "data/enemies/drageonne.json"
+   ]
+  },
+  {
    "fr": "Un reliquaire caché entre les côtes, tout près du cœur. Une relique y brille.",
    "where": [
     "data/raids/asterion/torse/zone_5.json"
@@ -126655,6 +126859,12 @@
    ]
   },
   {
+   "fr": "Une baie noire posée sur deux feuilles, toute pareille à une orbe de vie : approche, et elle se dresse pour mordre.",
+   "where": [
+    "data/enemies/belladone.json"
+   ]
+  },
+  {
    "fr": "Une balise : elle garde ton chemin.",
    "where": [
     "server/site/outremonde.js"
@@ -126694,6 +126904,12 @@
    "fr": "Une bosse court sous le sol jusqu'à vous, puis un pic jaillit à l'endroit atteint : changez de place.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Une boule d'herbes sèches que les courants d'air font rouler : elle rebondit partout, de plus en plus vite. Tombe sur sa tête, elle te relance vers le haut.",
+   "where": [
+    "data/enemies/virevolte.json"
    ]
   },
   {
@@ -126903,6 +127119,12 @@
    "fr": "Une copie, ouverte comme nouveau brouillon (jamais envoyée tant que vous ne l'envoyez pas).",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Une cosse d'impatiente sur deux radicelles : dès qu'elle te voit, elle s'allume et éclate trois secondes plus tard. Frappe-la avant : abattue, elle n'éclate pas.",
+   "where": [
+    "data/enemies/impatiente.json"
    ]
   },
   {
@@ -127270,6 +127492,12 @@
    ]
   },
   {
+   "fr": "Une guêpe des racines au dard d'ambre : blessée de moitié, elle entre en rage, plus vive et plus souvent sur toi.",
+   "where": [
+    "data/enemies/guepine.json"
+   ]
+  },
+  {
    "fr": "Une harpe de sel sur trois échasses : elle crisse, et ses notes flottent vers toi à hauteur de tête.",
    "where": [
     "data/enemies/crissel.json"
@@ -127328,6 +127556,12 @@
    "fr": "Une liane nouée sur elle-même, deux cornets roses au bout. Rien ne la blesse tant que son tuteur la tient par un fil.",
    "where": [
     "data/enemies/volubile.json"
+   ]
+  },
+  {
+   "fr": "Une liane orange sans racines qui vit des autres : son fouet te prend un pouvoir quelques secondes. Abats-la, il te revient aussitôt.",
+   "where": [
+    "data/enemies/cuscute.json"
    ]
   },
   {
@@ -128138,6 +128372,12 @@
    "fr": "Une tête de bardane hérissée de crochets, sur ses deux grandes feuilles : elle lance ses capitules, qui rebondissent au sol.",
    "where": [
     "data/enemies/bardane.json"
+   ]
+  },
+  {
+   "fr": "Une urne de népenthe sur sa tige : elle t'aspire doucement vers sa bouche, qui brûle. Cours pour lui échapper.",
+   "where": [
+    "data/enemies/nepenthe.json"
    ]
   },
   {
@@ -131152,6 +131392,12 @@
    "fr": "Violet translucide, comme un fantôme.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Virevolte",
+   "where": [
+    "data/enemies/virevolte.json"
    ]
   },
   {
@@ -146633,6 +146879,18 @@
    "fr": "Épines du sol",
    "where": [
     "data/enemies/epinette.json"
+   ]
+  },
+  {
+   "fr": "Épines folles",
+   "where": [
+    "data/enemies/virevolte.json"
+   ]
+  },
+  {
+   "fr": "Épines tournoyantes",
+   "where": [
+    "data/enemies/virevolte.json"
    ]
   },
   {

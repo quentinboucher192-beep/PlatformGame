@@ -1,0 +1,115 @@
+{
+  "format": "cosmic.enemy",
+  "id": "noyelle",
+  "name": "Noyelle",
+  "description": "Un fruit tombé qui roule vers toi : abattu, il laisse son noyau. Brise-le vite, sinon il germe en une Noyelle furieuse.",
+  "family": "ground",
+  "animation": "animations/noyelle.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 170,
+  "attackRange": 70,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_noyau",
+      "name": "Coup de noyau",
+      "type": "lunge",
+      "damage": 1,
+      "range": 70,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 220,
+      "minRange": 0,
+      "knockback": 180
+    },
+    {
+      "id": "roulade_de_noyau",
+      "name": "Roulade de noyau",
+      "type": "lunge",
+      "damage": 1,
+      "range": 100,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 280,
+      "minRange": 0,
+      "knockback": 180,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "egg": {
+    "hatchSeconds": 5,
+    "hp": 2,
+    "anim": "egg",
+    "size": [
+      10,
+      10
+    ],
+    "rage": {
+      "hp": 4,
+      "speedMultiplier": 1.4,
+      "cooldownMultiplier": 0.6,
+      "scaleMultiplier": 1.15,
+      "light": {
+        "color": "#ffc24a",
+        "radius": 34
+      },
+      "score": 260,
+      "anim": "rage"
+    }
+  },
+  "outremonde": "racines"
+}

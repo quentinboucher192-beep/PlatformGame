@@ -277,8 +277,11 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"glandin", 170},   {"strobile", 190},  {"crosselle", 220}, {"chardonne", 200},     {"morillon", 190},     {"tracante", 230},
         {"vesseloup", 210}, {"rossolis", 230},  {"lucelle", 160},   {"cetoine", 190},       {"eventaille", 190},   {"pollinelle", 180},
         {"gousset", 180},   {"ortille", 170},   {"libelline", 190}, {"bourdonne", 200},     {"resinelle", 220},    {"lierrette", 200},
-        {"meandrine", 180}, {"bardane", 200},   {"ecussonne", 230}, {"brumille", 200}};
-    CHECK(valeurs.size() == 54);
+        {"meandrine", 180}, {"bardane", 200},   {"ecussonne", 230}, {"brumille", 200},
+        // the fifth wave of the Racines (2.231)
+        {"impatiente", 170}, {"belladone", 190}, {"virevolte", 190}, {"bulbille", 210}, {"nepenthe", 220}, {"guepine", 210},
+        {"noyelle", 200},   {"cuscute", 210},   {"drageonne", 200}, {"grillonne", 190}};
+    CHECK(valeurs.size() == 64);
     for (const auto& [id, value] : valeurs) {
         const EnemyDefinition* d = content().enemy(id);
         if (!d || d->scoreValue != value) std::printf("  %s : %d attendu\n", id.c_str(), value);
@@ -359,7 +362,7 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
                                        {388, {345, 111755, 187}}, {437, {383, 123895, 208}},
                                        {483, {421, 135835, 228}},
                                        {535, {4231, 189050, 316}},  // 2.206.0 : 535 salles
-                                       {582, {4932, 287803, 481}}};  // 2.227.0 : dix créatures de plus aux Racines (2.226.0, les champions dans toute leur salle : 4932, 270422, 452 ; 2.225.0, douze créatures de plus : 4934, 270430, 452 ; 2.222.0, les ronces : 4934, 255844, 428 ; 2.221.0 : 4934, 251651, 421 ; 2.219.0 : 4915, 251632, 421 ; 2.212.0 : 4915, 251649, 421 ; 2.210.0 : 4843, 251577, 420 ; 2.209.0 : 4843, 206948, 346 ; 2.208.0 : 4839, 204752, 342)
+                                       {582, {4932, 303226, 507}}};  // 2.231.0 : dix créatures de plus aux Racines (2.227.0, dix aussi : 4932, 287803, 481 ; 2.226.0, les champions dans toute leur salle : 4932, 270422, 452 ; 2.225.0, douze créatures de plus : 4934, 270430, 452 ; 2.222.0, les ronces : 4934, 255844, 428 ; 2.221.0 : 4934, 251651, 421 ; 2.219.0 : 4915, 251632, 421 ; 2.212.0 : 4915, 251649, 421 ; 2.210.0 : 4843, 251577, 420 ; 2.209.0 : 4843, 206948, 346 ; 2.208.0 : 4839, 204752, 342)
     int creatures = 0;
     for (const LevelObject& o : world().objects)
         if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;

@@ -1,0 +1,120 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bulbille",
+  "name": "Bulbille",
+  "description": "Un bulbe ventru couvert de petits bulbes : il te les lance, et à sa mort deux Radicelles sortent de terre à sa place.",
+  "family": "ground",
+  "animation": "animations/bulbille.json",
+  "size": [
+    16,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 180,
+  "attackRange": 160,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bulbille_lancee",
+      "name": "Bulbille lancée",
+      "type": "arc",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 140,
+      "count": 1,
+      "spread": 0,
+      "gravity": 400,
+      "origin": [
+        0,
+        -10
+      ],
+      "knockback": 140,
+      "projectile": "drupe",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "trois_bulbilles",
+      "name": "Trois bulbilles",
+      "type": "arc",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 140,
+      "count": 3,
+      "spread": 24,
+      "gravity": 400,
+      "origin": [
+        0,
+        -10
+      ],
+      "knockback": 140,
+      "projectile": "drupe",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "deathSpawn": {
+    "id": "radicelle",
+    "count": 2
+  },
+  "outremonde": "racines"
+}

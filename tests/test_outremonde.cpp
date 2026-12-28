@@ -623,7 +623,7 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
         const outremonde::Start st = outremonde::apply(visit, s);
         // The creatures of the rooms released: each still there, the same, where it stood — or, since 2.222, its thorn of the
         // Racines in its place, on the same feet, and since 2.225 one of the third wave (tools/levelgen/outremonde.py, RONCES,
-        // NOUVELLES and poser_ronces), and since 2.227 one of the fourth.
+        // NOUVELLES and poser_ronces), since 2.227 one of the fourth, since 2.231 one of the fifth.
         static const std::multimap<std::string, std::string> ronces{
             {"bogue", "epinette"}, {"akene", "epinette"}, {"souchard", "ronceau"}, {"marcotte", "ronceau"}, {"samarelle", "murelle"},
             {"phyllie", "murelle"}, {"radicelle", "glandin"}, {"bogue", "strobile"}, {"bogue", "glandin"}, {"aubier", "crosselle"},
@@ -631,7 +631,10 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
             {"baliveau", "rossolis"}, {"samarelle", "lucelle"}, {"samarelle", "eventaille"}, {"phyllie", "cetoine"},
             {"phyllie", "pollinelle"}, {"radicelle", "ortille"}, {"bogue", "bardane"}, {"akene", "gousset"},
             {"marcotte", "lierrette"}, {"souchard", "ecussonne"}, {"lumignon", "resinelle"}, {"samarelle", "meandrine"},
-            {"samarelle", "bourdonne"}, {"phyllie", "libelline"}, {"phyllie", "brumille"}};
+            {"samarelle", "bourdonne"}, {"phyllie", "libelline"}, {"phyllie", "brumille"}, {"akene", "bulbille"},
+            {"akene", "impatiente"}, {"akene", "drageonne"}, {"bogue", "virevolte"}, {"bogue", "grillonne"},
+            {"marcotte", "belladone"}, {"marcotte", "cuscute"}, {"souchard", "noyelle"}, {"souchard", "nepenthe"},
+            {"phyllie", "guepine"}};
         const Json creaturesThen = history ? Json::array() : jfield(then, "creatures");
         CHECK((history || creaturesThen.size() > 0));
         for (const Json& c : creaturesThen) {

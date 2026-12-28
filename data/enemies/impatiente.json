@@ -1,0 +1,99 @@
+{
+  "format": "cosmic.enemy",
+  "id": "impatiente",
+  "name": "Impatiente",
+  "description": "Une cosse d'impatiente sur deux radicelles : dès qu'elle te voit, elle s'allume et éclate trois secondes plus tard. Frappe-la avant : abattue, elle n'éclate pas.",
+  "family": "ground",
+  "animation": "animations/impatiente.json",
+  "size": [
+    12,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 50,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 170,
+  "attackRange": 26,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_cosse",
+      "name": "Coup de cosse",
+      "type": "melee",
+      "damage": 1,
+      "range": 26,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150
+    },
+    {
+      "id": "cosse_tendue",
+      "name": "Cosse tendue",
+      "type": "melee",
+      "damage": 1,
+      "range": 36,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "fuse": {
+    "seconds": 3,
+    "trigger": "sight",
+    "radius": 44,
+    "damage": 1,
+    "knockback": 260,
+    "chain": true,
+    "defuseByKill": true
+  },
+  "outremonde": "racines"
+}

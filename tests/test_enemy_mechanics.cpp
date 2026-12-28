@@ -210,9 +210,10 @@ TEST_CASE("Enemy mechanics: each block read, written back the same, and checked 
                           "stealPower", "armorPlates", "phase", "pullAura"})
         CHECK(!plain.contains(k));
     for (const EnemyDefinition* n : content().enemies())
-        // 2.201: « link » for the Outremonde alone (the Greffons, twin by twin); « fuse » and Bounce stay for the editors
-        if (n->builtin)
-            CHECK(!n->toJson().contains("fuse") && (!n->outremonde.empty() || !n->toJson().contains("link")) && n->movement != MovementType::Bounce);
+        // 2.201: « link » for the Outremonde alone (the Greffons, twin by twin); since 2.231 « fuse » (the Impatiente) and
+        // Bounce (the Virevolte) too, elsewhere they stay for the editors
+        if (n->builtin && n->outremonde.empty())
+            CHECK(!n->toJson().contains("fuse") && !n->toJson().contains("link") && n->movement != MovementType::Bounce);
     // refused, with their reasons
     auto with = [](Json j, const char* k, const Json& v) {
         j[k] = v;

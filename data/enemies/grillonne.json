@@ -1,0 +1,95 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grillonne",
+  "name": "Grillonne",
+  "description": "Un grillon des racines qui stridule dès qu'il te voit : toutes les créatures d'alentour accourent.",
+  "family": "ground",
+  "animation": "animations/grillonne.json",
+  "size": [
+    16,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 200,
+  "attackRange": 80,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_patte",
+      "name": "Coup de patte",
+      "type": "lunge",
+      "damage": 1,
+      "range": 80,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 260,
+      "minRange": 0,
+      "knockback": 190
+    },
+    {
+      "id": "grand_coup_de_patte",
+      "name": "Grand coup de patte",
+      "type": "lunge",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 320,
+      "minRange": 0,
+      "knockback": 190,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": true,
+      "radius": 240
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "racines"
+}

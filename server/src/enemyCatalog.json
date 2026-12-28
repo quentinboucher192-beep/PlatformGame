@@ -57,6 +57,10 @@
    "name": "Bêchon"
   },
   {
+   "id": "belladone",
+   "name": "Belladone"
+  },
+  {
    "id": "bercelame",
    "name": "Bercelame"
   },
@@ -79,6 +83,10 @@
   {
    "id": "brumille",
    "name": "Brumille"
+  },
+  {
+   "id": "bulbille",
+   "name": "Bulbille"
   },
   {
    "id": "bulwark",
@@ -165,12 +173,20 @@
    "name": "Cupule"
   },
   {
+   "id": "cuscute",
+   "name": "Cuscute"
+  },
+  {
    "id": "cymbalune",
    "name": "Cymbalune"
   },
   {
    "id": "deracine",
    "name": "Le Déraciné"
+  },
+  {
+   "id": "drageonne",
+   "name": "Drageonne"
   },
   {
    "id": "dragon_abysse",
@@ -497,6 +513,14 @@
    "name": "Grenaillon"
   },
   {
+   "id": "grillonne",
+   "name": "Grillonne"
+  },
+  {
+   "id": "guepine",
+   "name": "Guêpine"
+  },
+  {
    "id": "gueusard",
    "name": "Gueusard"
   },
@@ -539,6 +563,10 @@
   {
    "id": "ignivore",
    "name": "Ignivore"
+  },
+  {
+   "id": "impatiente",
+   "name": "Impatiente"
   },
   {
    "id": "innomme",
@@ -661,8 +689,16 @@
    "name": "Mycélia la Câline"
   },
   {
+   "id": "nepenthe",
+   "name": "Népenthe"
+  },
+  {
    "id": "nightwing",
    "name": "Aile-de-nuit"
+  },
+  {
+   "id": "noyelle",
+   "name": "Noyelle"
   },
   {
    "id": "nyxara",
@@ -875,6 +911,10 @@
   {
    "id": "vesseloup",
    "name": "Vesseloup"
+  },
+  {
+   "id": "virevolte",
+   "name": "Virevolte"
   },
   {
    "id": "voidworm",

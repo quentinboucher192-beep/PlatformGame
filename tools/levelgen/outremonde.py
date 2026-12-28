@@ -1008,13 +1008,18 @@ class Ronce(str):
 # ronces de la 2.223 restent où elles sont ; la nouvelle prend sa place de la même façon (poser_ronces).
 # 2.227 : la quatrième vague. Les places 0 et 1 restent celles de la troisième ; la part qui n'en avait aucune (b == 2) se
 # partage en trois (places 2, 3, 4) par une autre part de la même clé : aucune créature posée avant ne change.
+# 2.231 : la cinquième vague prend les places 2 à 4 restées libres (de la même part b == 2) : rien de posé ne change.
+# Sur les espèces qu'on croise souvent (la Radicelle et le Lumignon sont trop rares loin du Seuil).
 NOUVELLES = {"radicelle": [("glandin", 4), ("ortille", 2)],
-             "bogue": [("strobile", 16), ("glandin", 10), ("bardane", 14)], "aubier": [("crosselle", 12)],
-             "akene": [("chardonne", 15), ("gousset", 12)], "marcotte": [("morillon", 15), ("lierrette", 18)],
-             "souchard": [("tracante", 20), ("ecussonne", 22)], "lumignon": [("vesseloup", 25), ("resinelle", 24)],
+             "bogue": [("strobile", 16), ("glandin", 10), ("bardane", 14), ("virevolte", 12), ("grillonne", 10)],
+             "aubier": [("crosselle", 12)],
+             "akene": [("chardonne", 15), ("gousset", 12), ("bulbille", 14), ("impatiente", 6), ("drageonne", 12)],
+             "marcotte": [("morillon", 15), ("lierrette", 18), ("belladone", 10), ("cuscute", 16)],
+             "souchard": [("tracante", 20), ("ecussonne", 22), ("noyelle", 20), ("nepenthe", 16)],
+             "lumignon": [("vesseloup", 25), ("resinelle", 24)],
              "baliveau": [("rossolis", 32)],
              "samarelle": [("lucelle", 14), ("eventaille", 22), ("meandrine", 16), ("bourdonne", 20)],
-             "phyllie": [("cetoine", 12), ("pollinelle", 20), ("libelline", 14), ("brumille", 24)]}
+             "phyllie": [("cetoine", 12), ("pollinelle", 20), ("libelline", 14), ("brumille", 24), ("guepine", 18)]}
 
 
 def ronce(kind, dp, *cle):
@@ -2231,7 +2236,7 @@ for (ident, nom), f in zip(FICHIERS, mondes):
                  "(COUPES, FICHIERS; docs/OUTREMONDE_GRAND_MONDE.md). Nothing was written." % (nom, len(f["objects"]), OBJETS_MAX))
 os.makedirs(os.path.join(ROOT, "data", "outremonde"), exist_ok=True)
 print("ronces : %d créatures devenues ronces" % sum(poser_ronces(f["objects"]) for f in mondes))
-print("ronces, troisième et quatrième vagues : " + ", ".join("%s %d" % kv for kv in sorted(poses_nouvelles.items())))
+print("ronces, troisième, quatrième et cinquième vagues : " + ", ".join("%s %d" % kv for kv in sorted(poses_nouvelles.items())))
 for (ident, nom), f in zip(FICHIERS, mondes):
     L.data = f
     L.save(os.path.join(ROOT, "data", "outremonde", nom))

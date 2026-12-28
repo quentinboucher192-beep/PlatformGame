@@ -408,6 +408,109 @@ def racines_quatrieme():
     ]
 
 
+
+def racines_cinquieme():
+    """2.231 : dix créatures de plus (cinquante aux Racines), chacune avec une règle du moteur que les Racines n'avaient
+    pas encore : une mèche (fuse), une mimique (disguise), le rebond (movement bounce), la division (deathSpawn), une aura
+    qui attire (pullAura), la rage au seuil (enrage), l'œuf (egg), le vol d'un pouvoir (stealPower), la téléportation
+    et l'alerte des voisines (powers). Le générateur les pose comme la quatrième vague (NOUVELLES)."""
+    impatiente = enemy("impatiente", "Impatiente",
+                       "Une cosse d'impatiente sur deux radicelles : dès qu'elle te voit, elle s'allume et éclate trois "
+                       "secondes plus tard. Frappe-la avant : abattue, elle n'éclate pas.",
+                       "ground", [12, 14], 2,
+                       [_atk("coup_de_cosse", "Coup de cosse", "melee", 1, 26, 0.5, 0.2, 0.5, 2.2, *CLASSIC,
+                             knockback=150)],
+                       speed=50, chase=1.6, knockback=0.2, detect=170, attack_range=26, lose=250, score=170,
+                       drops=[energy(0.4)], light=PINK, radius=24)
+    impatiente["fuse"] = {"seconds": 3, "trigger": "sight", "radius": 44, "damage": 1, "knockback": 260,
+                          "chain": True, "defuseByKill": True}
+    belladone = enemy("belladone", "Belladone",
+                      "Une baie noire posée sur deux feuilles, toute pareille à une orbe de vie : approche, et elle "
+                      "se dresse pour mordre.",
+                      "ground", [12, 12], 3,
+                      [_atk("morsure_de_belladone", "Morsure de belladone", "lunge", 1, 64, 0.45, 0.3, 0.6, 2.6,
+                            *CLASSIC, lungeSpeed=240, minRange=0, knockback=180)],
+                      speed=42, chase=1.4, knockback=0.3, detect=170, attack_range=64, lose=250, score=190,
+                      drops=[energy(0.4), health(0.2)], light=PINK, radius=22)
+    belladone["disguise"] = {"as": "health_orb", "revealRange": 44, "anim": "reveal"}
+    virevolte = enemy("virevolte", "Virevolte",
+                      "Une boule d'herbes sèches que les courants d'air font rouler : elle rebondit partout, de plus "
+                      "en plus vite. Tombe sur sa tête, elle te relance vers le haut.",
+                      "fast", [14, 14], 3,
+                      [_atk("epines_tournoyantes", "Épines tournoyantes", "melee", 1, 24, 0.35, 0.2, 0.4, 2.0,
+                            *CLASSIC, knockback=170)],
+                      movement="bounce", reaction="none", speed=80, chase=1.0, knockback=0.2, detect=160,
+                      attack_range=24, lose=240, score=190, drops=[energy(0.4)], light=AMBER, radius=24)
+    virevolte["bounce"] = {"angle": 50, "gain": 6, "maxSpeed": 150, "bouncyTop": True, "boost": 420}
+    bulbille = enemy("bulbille", "Bulbille",
+                     "Un bulbe ventru couvert de petits bulbes : il te les lance, et à sa mort deux Radicelles "
+                     "sortent de terre à sa place.",
+                     "ground", [16, 14], 4,
+                     [_atk("bulbille_lancee", "Bulbille lancée", "arc", 1, 160, 0.7, 0.2, 0.7, 3.0, *CLASSIC,
+                           minRange=24, projectileSpeed=140, count=1, spread=0, gravity=400, origin=[0, -10],
+                           knockback=140, **DRUPE)],
+                     speed=30, chase=1.2, knockback=0.5, detect=180, attack_range=160, lose=250, score=210,
+                     drops=[energy(0.5)], light=AMBER, radius=26)
+    bulbille["deathSpawn"] = {"id": "radicelle", "count": 2}
+    nepenthe = enemy("nepenthe", "Népenthe",
+                     "Une urne de népenthe sur sa tige : elle t'aspire doucement vers sa bouche, qui brûle. Cours "
+                     "pour lui échapper.",
+                     "turret", [14, 22], 5,
+                     [_atk("levre_gluante", "Lèvre gluante", "melee", 1, 30, 0.5, 0.25, 0.6, 2.4, *CLASSIC,
+                           knockback=160)],
+                     movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1.0, detect=150,
+                     attack_range=30, lose=220, score=220, drops=[energy(0.5)], light=GREEN, radius=30)
+    nepenthe["pullAura"] = {"radius": 110, "strength": 50, "coreRadius": 14, "coreDamage": 1}
+    guepine = enemy("guepine", "Guêpine",
+                    "Une guêpe des racines au dard d'ambre : blessée de moitié, elle entre en rage, plus vive et "
+                    "plus souvent sur toi.",
+                    "flying", [14, 10], 3,
+                    [_atk("dard_de_guepine", "Dard de guêpine", "dive", 1, 100, 0.7, 0.2, 0.5, 3.0, *CLASSIC,
+                          lungeSpeed=320, count=1, radius=50, lead=0, knockback=170)],
+                    flying=True, movement="fly", speed=56, chase=1.4, knockback=0, detect=210, attack_range=100,
+                    lose=270, score=210, drops=[energy(0.4)], light=AMBER, radius=26)
+    guepine["enrage"] = {"hpRatio": 0.5, "speedMultiplier": 1.6, "cooldownMultiplier": 0.5, "damageMultiplier": 1.0,
+                         "tint": "#ff9080", "anim": "rage"}
+    noyelle = enemy("noyelle", "Noyelle",
+                    "Un fruit tombé qui roule vers toi : abattu, il laisse son noyau. Brise-le vite, sinon il germe "
+                    "en une Noyelle furieuse.",
+                    "ground", [12, 12], 3,
+                    [_atk("coup_de_noyau", "Coup de noyau", "lunge", 1, 70, 0.5, 0.3, 0.6, 2.8, *CLASSIC,
+                          lungeSpeed=220, minRange=0, knockback=180)],
+                    speed=40, chase=1.4, knockback=0.3, detect=170, attack_range=70, lose=250, score=200,
+                    drops=[energy(0.4)], light=AMBER, radius=22)
+    noyelle["egg"] = {"hatchSeconds": 5, "hp": 2, "anim": "egg", "size": [10, 10],
+                      "rage": {"hp": 4, "speedMultiplier": 1.4, "cooldownMultiplier": 0.6, "scaleMultiplier": 1.15,
+                               "light": {"color": AMBER, "radius": 34}, "score": 260, "anim": "rage"}}
+    cuscute = enemy("cuscute", "Cuscute",
+                    "Une liane orange sans racines qui vit des autres : son fouet te prend un pouvoir quelques "
+                    "secondes. Abats-la, il te revient aussitôt.",
+                    "ground", [16, 10], 3,
+                    [_atk("fouet_de_cuscute", "Fouet de cuscute", "melee", 1, 44, 0.55, 0.25, 0.6, 2.8, *CLASSIC,
+                          knockback=140)],
+                    speed=38, chase=1.3, knockback=0.3, detect=170, attack_range=44, lose=250, score=210,
+                    drops=[energy(0.5)], light=AMBER, radius=24)
+    cuscute["stealPower"] = {"seconds": 6}
+    drageonne = enemy("drageonne", "Drageonne",
+                      "Un rejet de racine qui file sous la terre : il disparaît et ressort ailleurs, tout près de toi.",
+                      "ground", [12, 16], 3,
+                      [_atk("coup_de_rejet", "Coup de rejet", "melee", 1, 30, 0.5, 0.25, 0.6, 2.4, *CLASSIC,
+                            knockback=170)],
+                      speed=36, chase=1.3, knockback=0.4, detect=180, attack_range=30, lose=260, score=200,
+                      drops=[energy(0.4)], light=GREEN, radius=24)
+    drageonne["powers"]["teleport"] = {"enabled": True, "cooldown": 3.5, "range": 110}
+    grillonne = enemy("grillonne", "Grillonne",
+                      "Un grillon des racines qui stridule dès qu'il te voit : toutes les créatures d'alentour "
+                      "accourent.",
+                      "ground", [16, 10], 3,
+                      [_atk("coup_de_patte", "Coup de patte", "lunge", 1, 80, 0.5, 0.3, 0.6, 2.8, *CLASSIC,
+                            lungeSpeed=260, minRange=0, knockback=190)],
+                      speed=46, chase=1.4, knockback=0.3, detect=200, attack_range=80, lose=260, score=190,
+                      drops=[energy(0.4)], light=GREEN, radius=24)
+    grillonne["powers"]["reinforcements"] = {"enabled": True, "radius": 240}
+    return [impatiente, belladone, virevolte, bulbille, nepenthe, guepine, noyelle, cuscute, drageonne, grillonne]
+
+
 # ====================================================================== les racines, seconde vague (2.201.0)
 def racines_roles():
     """La seconde vague « à rôle » des Racines : ses fiches sont dans
@@ -1508,6 +1611,27 @@ def racines_plus_loin(d):
                                           lungeSpeed=300, cooldown=3.4, outremondeDes=2),
         "brumille": lambda a: _plus_loin(a, id="spirale_epaisse", name="Spirale épaisse", arms=5, duration=2.0,
                                          cooldown=5.0, outremondeDes=3),
+        # 2.231, la cinquième vague
+        "impatiente": lambda a: _plus_loin(a, id="cosse_tendue", name="Cosse tendue", range=36, cooldown=1.8,
+                                           outremondeDes=2),
+        "belladone": lambda a: _plus_loin(a, id="bond_de_belladone", name="Bond de belladone", range=100,
+                                          lungeSpeed=300, cooldown=2.4, outremondeDes=2),
+        "virevolte": lambda a: _plus_loin(a, id="epines_folles", name="Épines folles", range=34, cooldown=1.6,
+                                          outremondeDes=2),
+        "bulbille": lambda a: _plus_loin(a, id="trois_bulbilles", name="Trois bulbilles", count=3, spread=24,
+                                         cooldown=3.6, outremondeDes=2),
+        "nepenthe": lambda a: _plus_loin(a, id="grande_levre", name="Grande lèvre", range=42, cooldown=2.0,
+                                         outremondeDes=3),
+        "guepine": lambda a: _plus_loin(a, id="pique_furieux", name="Piqué furieux", range=140, lungeSpeed=400,
+                                        cooldown=2.6, outremondeDes=2),
+        "noyelle": lambda a: _plus_loin(a, id="roulade_de_noyau", name="Roulade de noyau", range=100,
+                                        lungeSpeed=280, cooldown=2.6, outremondeDes=2),
+        "cuscute": lambda a: _plus_loin(a, id="fouet_tendu", name="Fouet tendu", range=60, cooldown=2.4,
+                                        outremondeDes=2),
+        "drageonne": lambda a: _plus_loin(a, id="rejet_soudain", name="Rejet soudain", range=40, cooldown=2.0,
+                                          outremondeDes=3),
+        "grillonne": lambda a: _plus_loin(a, id="grand_coup_de_patte", name="Grand coup de patte", range=120,
+                                          lungeSpeed=320, cooldown=2.6, outremondeDes=2),
     }.get(d["id"])
     if first and more:
         d["attacks"].append(more(first))
@@ -1515,7 +1639,7 @@ def racines_plus_loin(d):
 
 
 def main():
-    racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme()
+    racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
                             ("lacs", lacs() + [leviathan_pale()])):

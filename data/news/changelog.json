@@ -1,4 +1,9 @@
 {
+  "2.231.0": [
+    "Racines suspendues : 50 créatures. Dix de plus (Impatiente, Belladone, Virevolte, Bulbille, Népenthe, Guêpine, Noyelle, Cuscute, Drageonne, Grillonne), chacune à partir de sa distance au Seuil (6 à 20 salles), environ 740 dans le monde ; une attaque de plus au loin chacune.",
+    "Chacune a sa règle : une cosse qui éclate, une fausse orbe de vie, une boule qui rebondit, un bulbe qui se divise, une urne qui t'attire, une guêpe qui enrage, un noyau qui germe, une liane qui te prend un pouvoir, un rejet qui ressort près de toi, un grillon qui appelle les autres.",
+    "Planches animées ×1 (×4 à proposer après le staging), fiches du bestiaire, catalogues du serveur et du site, textes anglais."
+  ],
   "2.230.0": [
     "Caisses : Nova debout sur une caisse ou un bloc qu'une plateforme mobile emporte part avec lui (elle restait sur place, et une plateforme qui monte la traversait).",
     "Caisses à porter « Flottables » (réglable dans l'éditeur, oui par défaut) : dans l'eau elles flottent et servent de radeau ; la lave et l'acide les font toujours couler.",

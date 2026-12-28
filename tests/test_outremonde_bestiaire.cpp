@@ -478,23 +478,23 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         CHECK(l[0]->region.color == Color::fromHex(l[8]->def->barColor, Color::black()));
         CHECK(compte(neuf, true) >= 2);
     }
-    // The Racines as delivered: forty creatures (eight, the seven of the second wave, 2.201, the three thorns, 2.222, the
-    // twelve of the third wave, 2.225, and the ten of the fourth, 2.227), then their four champions (L'Écorcé, and since 2.211 L'Épervière, Le Déraciné and
+    // The Racines as delivered: fifty creatures (eight, the seven of the second wave, 2.201, the three thorns, 2.222, the
+    // twelve of the third wave, 2.225, the ten of the fourth, 2.227, and the ten of the fifth, 2.231), then their four champions (L'Écorcé, and since 2.211 L'Épervière, Le Déraciné and
     // Haute-Voile), then their guardian last.
     std::vector<const Fiche*> racines;
     for (const Fiche& f : neuf)
         if (f.region.id == "racines") racines.push_back(&f);
-    CHECK(racines.size() == 45);
-    if (racines.size() == 45) {
-        for (size_t i = 0; i < 40; ++i) CHECK(!racines[i]->def->isBoss);
+    CHECK(racines.size() == 55);
+    if (racines.size() == 55) {
+        for (size_t i = 0; i < 50; ++i) CHECK(!racines[i]->def->isBoss);
         std::set<std::string> champions;
-        for (size_t i = 40; i < 44; ++i) {
+        for (size_t i = 50; i < 54; ++i) {
             CHECK(racines[i]->genre == Fiche::Genre::Champion);
             champions.insert(racines[i]->def->id);
         }
         CHECK((champions == std::set<std::string>{"ecorce", "eperviere", "deracine", "haute_voile"}));
-        CHECK(racines[44]->def->id == "aieule_racine");
-        CHECK(racines[44]->genre == Fiche::Genre::Gardien);
+        CHECK(racines[54]->def->id == "aieule_racine");
+        CHECK(racines[54]->genre == Fiche::Genre::Gardien);
         CHECK(racines[0]->region.name == "Les Racines suspendues");
     }
     // Region by region, in the world's order; in each, the guardians last.
@@ -992,13 +992,13 @@ TEST_CASE("outremonde bestiaire 6: at the keyboard, the pad and the mouse — th
         // The mouse first, on a tab just opened: the keys go on from the row it points at, not from the row of the
         // creature described at the opening.
         Save s;
-        s.vues = {"cupule"};  // the twelfth card by id (2.227; the Glandin in 2.225, the Phyllie before): its row in view with the first one
+        s.vues = {"couvain"};  // the twelfth card by id (2.231; the Cupule in 2.227, the Glandin in 2.225, the Phyllie before): its row in view with the first one
         Visite v(1280, 720, &s);
         CHECK(v.ouvrirBestiaire());
         const OutremondeBestiaireVue& b = v.pause->bestiaire();
         auto rangee = [&](int r) { return v.ui().focused("pause/best" + std::to_string(r)); };
         auto dansLaGrille = [&] { return rangee(0) || rangee(1) || rangee(2); };
-        CHECK(b.fiches[static_cast<size_t>(b.choisi)].def->id == "cupule");
+        CHECK(b.fiches[static_cast<size_t>(b.choisi)].def->id == "couvain");
         CHECK(b.choisi > 0);
         Rect r0, r1, reprendre;
         CHECK(v.ui().navigableRect("pause/best0", r0));

@@ -1,0 +1,97 @@
+{
+  "format": "cosmic.enemy",
+  "id": "virevolte",
+  "name": "Virevolte",
+  "description": "Une boule d'herbes sèches que les courants d'air font rouler : elle rebondit partout, de plus en plus vite. Tombe sur sa tête, elle te relance vers le haut.",
+  "family": "fast",
+  "animation": "animations/virevolte.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 80,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 160,
+  "attackRange": 24,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "bounce",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "epines_tournoyantes",
+      "name": "Épines tournoyantes",
+      "type": "melee",
+      "damage": 1,
+      "range": 24,
+      "telegraph": 0.35,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170
+    },
+    {
+      "id": "epines_folles",
+      "name": "Épines folles",
+      "type": "melee",
+      "damage": 1,
+      "range": 34,
+      "telegraph": 0.35,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "bounce": {
+    "angle": 50,
+    "gain": 6,
+    "maxSpeed": 150,
+    "bouncyTop": true,
+    "boost": 420
+  },
+  "outremonde": "racines"
+}

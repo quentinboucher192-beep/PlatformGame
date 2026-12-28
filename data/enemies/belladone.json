@@ -1,0 +1,103 @@
+{
+  "format": "cosmic.enemy",
+  "id": "belladone",
+  "name": "Belladone",
+  "description": "Une baie noire posée sur deux feuilles, toute pareille à une orbe de vie : approche, et elle se dresse pour mordre.",
+  "family": "ground",
+  "animation": "animations/belladone.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 42,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 170,
+  "attackRange": 64,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_de_belladone",
+      "name": "Morsure de belladone",
+      "type": "lunge",
+      "damage": 1,
+      "range": 64,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 240,
+      "minRange": 0,
+      "knockback": 180
+    },
+    {
+      "id": "bond_de_belladone",
+      "name": "Bond de belladone",
+      "type": "lunge",
+      "damage": 1,
+      "range": 100,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 300,
+      "minRange": 0,
+      "knockback": 180,
+      "outremondeDes": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "disguise": {
+    "as": "health_orb",
+    "revealRange": 44,
+    "anim": "reveal"
+  },
+  "outremonde": "racines"
+}

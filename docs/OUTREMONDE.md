@@ -419,6 +419,16 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Méandrine (2.227) | vol, profondeur 16 et plus | des graines qui ondulent en vol, de haut en bas ; plus loin, deux qui ondulent plus large |
 | Bourdonne (2.227) | vol, profondeur 20 et plus | une pelote de pollen qui te suit ; plus loin, trois |
 | Brumille (2.227) | vol, profondeur 24 et plus | intangible par moments ; des spores en spirale sur trois bras ; plus loin, cinq bras |
+| Impatiente (2.231) | sol, profondeur 6 et plus | elle s'allume en te voyant et éclate trois secondes plus tard (`fuse`) ; abattue avant, elle n'éclate pas ; plus loin, un coup de cosse plus long |
+| Belladone (2.231) | sol, profondeur 10 et plus | déguisée en orbe de vie jusqu'à ce que tu approches (`disguise`), puis elle bondit pour mordre ; plus loin, de plus loin |
+| Virevolte (2.231) | sol, profondeur 12 et plus | une boule qui rebondit partout, plus vite à chaque rebond ; sa tête te relance vers le haut (`movement bounce`) ; plus loin, des épines plus longues |
+| Bulbille (2.231) | sol, profondeur 14 et plus | lance ses bulbilles en cloche ; à sa mort, deux Radicelles sortent de terre (`deathSpawn`) ; plus loin, trois bulbilles |
+| Népenthe (2.231) | plante fixe, profondeur 16 et plus | t'aspire doucement vers sa bouche, qui brûle (`pullAura`) ; plus loin, une lèvre plus longue |
+| Guêpine (2.231) | vol, profondeur 18 et plus | pique sur toi ; blessée de moitié, elle entre en rage, plus vive et plus souvent (`enrage`) ; plus loin, de plus loin |
+| Noyelle (2.231) | sol, profondeur 20 et plus | abattue, elle laisse son noyau : pas brisé à temps, il germe en Noyelle furieuse (`egg`) ; plus loin, elle roule de plus loin |
+| Cuscute (2.231) | sol, profondeur 16 et plus | son fouet te prend un pouvoir quelques secondes, rendu dès qu'elle tombe (`stealPower`) ; plus loin, un fouet plus long |
+| Drageonne (2.231) | sol, profondeur 12 et plus | file sous la terre et ressort tout près de toi (`powers.teleport`) ; plus loin, un coup plus long |
+| Grillonne (2.231) | sol, profondeur 10 et plus | stridule en te voyant : les créatures d'alentour accourent (`powers.reinforcements`) ; plus loin, un coup de patte de plus loin |
 | **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss. Depuis la 2.218 elle se bat dans toute la salle, sous une carapace : trois leviers à minuterie, un par tiers de la salle à trois hauteurs, la mettent à nu 30 s chacun |
 
 * Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le
@@ -455,6 +465,14 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   au bestiaire des règles du moteur jusque-là réservées aux autres régions : bouclier de face (`frontShield`),
   intangibilité par moments (`phase`), tirs qui ralentissent, collent, ondulent ou rebondissent. Restent libres pour
   la vague suivante : les places 1 à 4 de l'Aubier et du Baliveau, et les dernières des autres.
+* La cinquième vague (2.231) prend les places restées libres, sur les espèces qu'on croise le plus loin du Seuil :
+  l'Akène une Bulbille, une Impatiente ou une Drageonne, la Bogue une Virevolte ou une Grillonne, la Marcotte une
+  Belladone ou une Cuscute, le Souchard une Noyelle ou une Népenthe, la Phyllie une Guêpine ; aucune créature posée
+  avant ne change. Cinquante créatures aux Racines, chacune avec une règle du moteur qu'elles n'avaient pas : la
+  mèche (`fuse`), la mimique (`disguise`), le rebond (`movement bounce`), la division (`deathSpawn`), l'aura qui
+  attire (`pullAura`), la rage au seuil (`enrage`), l'œuf (`egg`), le vol d'un pouvoir (`stealPower`), la
+  téléportation et l'alerte des voisines (`powers`). Restent libres : les places 1 à 4 de l'Aubier et du Baliveau,
+  2 à 4 de la Radicelle et du Lumignon, la dernière de la Samarelle.
 
 ### L'onglet « Bestiaire » de la pause
 
