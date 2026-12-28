@@ -172,7 +172,7 @@ Vec2 ChromeText::draw(UIContext& ui, const std::string& text, Vec2 pos, float si
         st.color = Color::white();
         tr.draw(s, o, st);
     };
-    if (bw > 0 && bh > 0 && (!target_ || target_->width() != bw || target_->height() != bh)) target_ = rd.createTarget(bw, bh, true);
+    if (bw > 0 && bh > 0 && (!target_ || target_->stale() || target_->width() != bw || target_->height() != bh)) target_ = rd.createTarget(bw, bh, true);
     const float op = rd.opacity();
     if (target_) {
         SDL_Texture* prev = SDL_GetRenderTarget(rd.sdl());

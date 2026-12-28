@@ -189,6 +189,13 @@ void Application::processEvents() {
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
         SDL_ConvertEventToRenderCoordinates(renderer_.sdl(), &e);
+        // 2.229: the graphics card was reset (Direct3D lost its device: a driver that stopped answering, a GPU short of
+        // memory). Every texture made before is dead from now on (Texture::stale()), whatever screen is shown.
+        if (e.type == SDL_EVENT_RENDER_DEVICE_RESET) {
+            renderer_.deviceReset();
+            const size_t images = resources_.deviceReset();
+            Log::warn("Carte graphique réinitialisée : {} image(s) relue(s), textes, terrain et cibles refaits", images);
+        }
         if (e.type == SDL_EVENT_QUIT) {
             running_ = false;
             continue;

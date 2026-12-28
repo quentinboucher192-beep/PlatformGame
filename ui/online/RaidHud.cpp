@@ -756,7 +756,7 @@ bool Minimap::ensure(UIContext& ui, ResourceManager& res, const GameWorld& w) {
         }
         if (const Rect* m = a.cell("magma_zone")) magmaCell_ = *m;
     }
-    if (world_ == &w && terrain_) return true;
+    if (world_ == &w && terrain_ && !terrain_->stale()) return true;  // 2.229: not one made before a reset
     // 2.143.1: baked once, so only with its atlas's pixels (decoded by a worker when first asked: a frame or two later).
     if (!atlas_->loaded() && !atlas_->sdl()) return false;
     Renderer& r = ui.r();

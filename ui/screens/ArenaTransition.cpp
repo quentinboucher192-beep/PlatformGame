@@ -32,7 +32,7 @@ void ArenaTransition::start(int style) {
 void ArenaTransition::beginCapture(Renderer& r, bool on) {
     capturing_ = false;
     if (!on) return;
-    if (!frame_ || frame_->width() != r.width() || frame_->height() != r.height()) frame_ = r.createTarget(r.width(), r.height(), true);
+    if (!frame_ || frame_->stale() || frame_->width() != r.width() || frame_->height() != r.height()) frame_ = r.createTarget(r.width(), r.height(), true);
     if (!frame_) return;
     below_ = SDL_GetRenderTarget(r.sdl());
     r.setTarget(frame_);

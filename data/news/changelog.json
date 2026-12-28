@@ -1,4 +1,10 @@
 {
+  "2.230.0": [
+    "Caisses : Nova debout sur une caisse ou un bloc qu'une plateforme mobile emporte part avec lui (elle restait sur place, et une plateforme qui monte la traversait).",
+    "Caisses à porter « Flottables » (réglable dans l'éditeur, oui par défaut) : dans l'eau elles flottent et servent de radeau ; la lave et l'acide les font toujours couler.",
+    "Simulation 44, coopération 27 (serveur mis à jour) : les anciens records restent valables.",
+    "Plantage corrigé : quand Windows réinitialise la carte graphique en pleine partie, le jeu refait ses images au lieu de s'arrêter."
+  ],
   "2.229.0": [
     "Caisses à porter et blocs à pousser : une caisse lancée ne revient plus à sa place en plein vol (seulement si elle s'arrête plus de dix tuiles plus bas, ou sort du bas du niveau), et dans l'Outremonde les caisses des perchoirs restent où on les lance.",
     "Une caisse lancée qui touche la tête de Nova ou d'un coéquipier continue sa course au lieu de rester figée en l'air ; sous une branche, elle part de devant Nova au lieu de traverser la branche.",

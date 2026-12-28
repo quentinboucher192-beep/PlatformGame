@@ -401,7 +401,10 @@ void TerrainRenderer::render(Renderer& r, const std::string& layerId) {
     int bakedAhead = 0;
     size_t held = 0;
     uint64_t heldBytes = 0;  // 2.151: a ×4 chunk weighs 16 of ×1
-    for (const Chunk& c : it->second) heldBytes += c.tex ? c.tex->bytes() : 0;
+    for (Chunk& c : it->second) {
+        if (c.tex && c.tex->stale()) c.tex.reset();  // 2.229: baked before the graphics card was reset: baked again
+        heldBytes += c.tex ? c.tex->bytes() : 0;
+    }
     for (Chunk& c : it->second) {
         Rect world{c.cx * chunkPx - kMargin, c.cy * chunkPx - kMargin, chunkPx + 2 * kMargin, chunkPx + 2 * kMargin};
         if (world.intersects(vis)) {

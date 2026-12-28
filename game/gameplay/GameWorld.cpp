@@ -492,10 +492,12 @@ const GameWorld::EntityKinds& GameWorld::kinds() const {
         kinds_.platforms.clear();
         kinds_.cameraZones.clear();
         kinds_.weights.clear();
+        kinds_.liquids.clear();
         for (const auto& e : entities_) {
             if (auto* mp = dynamic_cast<MovingPlatformEntity*>(e.get())) kinds_.platforms.push_back(mp);
             else if (auto* cz = dynamic_cast<CameraZoneEntity*>(e.get())) kinds_.cameraZones.push_back(cz);
             else if (dynamic_cast<PushBlockEntity*>(e.get()) || dynamic_cast<CarryBlockEntity*>(e.get())) kinds_.weights.push_back(e.get());
+            else if (auto* lq = dynamic_cast<LiquidEntity*>(e.get())) kinds_.liquids.push_back(lq);
         }
         kinds_.madeFor = now;
     }
@@ -542,8 +544,21 @@ void GameWorld::carryBodies() {
                 if (b.bottom() < mp->box.y - std::max(d.y, 0.0f) - 1.5f || b.bottom() > mp->box.y + std::max(-d.y, 0.0f) + 2.0f) continue;
                 b.y = mp->box.y - b.h;
                 if (d.x != 0.0f) physics_.move(b, {d.x, 0.0f});  // a wall stops it (the platform, under it, never does)
+                const Rect was = e->box;
+                auto* push = carry ? nullptr : dynamic_cast<PushBlockEntity*>(e);
                 if (carry) carry->rideTo(*this, b);
-                else if (auto* push = dynamic_cast<PushBlockEntity*>(e)) push->rideTo(*this, b);
+                else if (push) push->rideTo(*this, b);
+                // 2.230 (kCrateRiderSimulation): who stands on it goes with it (she stayed behind, a rising one went up
+                // through her); upright on its top only.
+                if (simVersion_ < kCrateRiderSimulation || !(carry || push)) continue;
+                const uint32_t id = carry ? carry->colliderId() : push->colliderId();
+                forEachPlayer([&](Player& pl) {
+                    if (!pl.alive() || pl.groundCollider() != id || std::abs(pl.box.bottom() - was.y) > 2.0f) return;
+                    const Rect before = pl.box;
+                    physics_.move(pl.box, {b.x - was.x, 0.0f}, pl.moveOptions());
+                    pl.box.y = b.y - pl.box.h;
+                    pl.prevBox = pl.prevBox.translated({pl.box.x - before.x, pl.box.y - before.y});
+                });
             }
     }
 }

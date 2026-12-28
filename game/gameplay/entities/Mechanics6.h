@@ -40,6 +40,10 @@ private:
 /// and « back » brings it home only once it rests that far below its place, or at once below the level: never mid-air.
 constexpr int kCarriedFirstSimulation = 37;
 constexpr int kCrateRideSimulation = 43;
+/// From kCrateRiderSimulation (2.230), a player standing on a crate or a push block that a moving platform carries goes
+/// with it (she stayed where she was, and a rising one went up through her), and a crate floats in water, its top third
+/// out (« float », on by default; lava and acid still sink it: it sank to the bottom of any liquid).
+constexpr int kCrateRiderSimulation = 44;
 class CarryBlockEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
@@ -57,6 +61,7 @@ public:
     bool carried() const { return carrier_ >= 0; }
     int carrier() const { return carrier_; }  // the index of the player holding it, -1: none
     void rideTo(GameWorld& w, const Rect& b) { vy_ = 0.0f, place(w, b, {}); }  // 2.229: on a moving platform
+    uint32_t colliderId() const { return collider_; }  // 2.230: who stands on it rides with it
 
 private:
     void place(GameWorld& w, const Rect& b, Vec2 vel);

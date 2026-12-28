@@ -370,7 +370,7 @@ public:
         // Faded in and out over the screen below: drawn on a target, then shown with its alpha.
         bool onTarget = false;
         if (alpha < 0.999f) {
-            if (!target_ || target_->width() != r.width() || target_->height() != r.height()) target_ = r.createTarget(r.width(), r.height(), true);
+            if (!target_ || target_->stale() || target_->width() != r.width() || target_->height() != r.height()) target_ = r.createTarget(r.width(), r.height(), true);
             if (target_) {
                 r.setTarget(target_);
                 SDL_SetRenderDrawColor(r.sdl(), 0, 0, 0, 255);
@@ -760,7 +760,7 @@ private:
             if (alpha < 0.999f) {
                 // Cross-fading: the scene drawn whole on its own target, then shown with its alpha
                 // (its layers never show through one another).
-                if (!shotTarget_ || shotTarget_->width() != rr.width() || shotTarget_->height() != rr.height())
+                if (!shotTarget_ || shotTarget_->stale() || shotTarget_->width() != rr.width() || shotTarget_->height() != rr.height())
                     shotTarget_ = rr.createTarget(rr.width(), rr.height(), true);
             }
             if (alpha < 0.999f && shotTarget_) {

@@ -1340,6 +1340,41 @@ bool ResourceManager::sendPiece(Upload& u, uint64_t maxBytes, uint64_t& sent) {
     return true;
 }
 
+size_t ResourceManager::deviceReset() {
+    if (!renderer_ || offThread()) return 0;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    for (auto u = uploads_.begin(); u != uploads_.end();) {
+        if (u->texture) SDL_DestroyTexture(u->texture);
+        u->texture = SDL_CreateTexture(renderer_->sdl(), uploadFormat_, SDL_TEXTUREACCESS_STATIC, u->surface->w, u->surface->h);
+        if (!u->texture) {  // its holders still wait for it: decoded again when drawn
+            Log::error("Texture creation failed for {}: {}", u->rel, SDL_GetError());
+            SDL_DestroySurface(u->surface);
+            releaseReserve(u->key);
+            u = uploads_.erase(u);
+            continue;
+        }
+        SDL_SetTextureScaleMode(u->texture, Renderer::scaleModeFor(u->pixelArt, u->scale));
+        SDL_SetTextureBlendMode(u->texture, SDL_BLENDMODE_BLEND);
+        u->row = 0;
+        ++u;
+    }
+    size_t n = 0;
+    for (const auto& [key, t] : textures_) {
+        if (!t || !t->stale()) continue;
+        const size_t bar = key.rfind('|');
+        if (bar == std::string::npos) continue;
+        // As releaseUnused gives an idle image's pixels back: read again at the scale decided then.
+        t->dropPixels();
+        const auto fs = fileScale_.find(key.substr(0, bar));
+        const int scale = fs == fileScale_.end() ? 1 : fs->second;
+        t->expectScale(scale);
+        t->setPixelSource(this);
+        lazy_[t.get()] = Lazy{t, key, key.substr(0, bar), t->source(), key.compare(bar, std::string::npos, "|p") == 0, -1.0, scale};
+        ++n;
+    }
+    return n;
+}
+
 void ResourceManager::dropUploads() {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     for (Upload& u : uploads_) {
