@@ -135,7 +135,7 @@ public:
     /// 2.143.1: an image kept once it has its pixels (a boss's later phase: read when it comes, then kept), not read now.
     /// Returns whether it was pinned now (false: pinned already, by another screen, or not found).
     bool pinTexture(const std::string& rel, bool pixelArt = true);
-    /// 2.228: one pin taken away (a screen that pinned its own images while it is shown: a story, the trailer); only
+    /// 2.229: one pin taken away (a screen that pinned its own images while it is shown: a story, the trailer); only
     /// what pinTexture() answered true for, so that the pins of the screen below stay.
     void unpinTexture(const std::string& rel, bool pixelArt = true);
     void unpinAll();

@@ -404,7 +404,7 @@ private:
         float stageScale = 1.0f;  // seconds of the scene per second of the shot
     };
 
-    /// 2.228 (docs/PERFORMANCE.md « Les images d'une histoire gardées »): every image of the story pinned while it is
+    /// 2.229 (docs/PERFORMANCE.md « Les images d'une histoire gardées »): every image of the story pinned while it is
     /// shown. Not drawn for 15 s (the images weigh more than 256 Mo: the trailer and the menu behind it), an image gave
     /// its pixels back and was read again when its shot came: the trailer looping on the menu decoded and sent its whole
     /// set of images again at every pass, under a story that loads everything at its start so as to read nothing while
@@ -1384,7 +1384,7 @@ private:
     float mouseShown_ = 0.0f;   // 2.82: in Film mode, its way back shows while the mouse moves; 2.84: and the pointer
     float noticeT_ = 0.0f;      // 2.82: « Mode Film — F ou Ⓨ pour revenir », fading
     TexturePtr target_;
-    std::vector<std::pair<std::string, bool>> pins_;  // 2.228: the images this screen pinned (pin)
+    std::vector<std::pair<std::string, bool>> pins_;  // 2.229: the images this screen pinned (pin)
     TexturePtr shotTarget_;  // a scene cross-fading in
     TexturePtr drawTarget_;  // where the story is drawn this frame (nullptr: the window)
 };
