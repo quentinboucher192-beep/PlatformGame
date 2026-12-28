@@ -6,6 +6,8 @@
 // it with how far its handling went (Admin › Config › Commentaires des salles).
 // 2.220: a boss of the list is fought again even if beaten (Commande::admin rejouer); the force shown is the site's
 // (Admin › Config › Force selon la distance, outremonde::forceReglee).
+// 2.228: « Éditer cette salle » opens the level editor on the room Nova stands in, cut from the world as built
+// (outremonde::salleAEditer); the editor sends it to Cosmic Online as a touch-up (LevelEditorRetouche.cpp).
 
 #include <algorithm>
 #include <cctype>
@@ -20,7 +22,9 @@
 #include "game/enemies/EnemyDefinition.h"
 #include "game/outremonde/Commande.h"
 #include "game/outremonde/Monde.h"
+#include "game/outremonde/Retouche.h"
 #include "ui/screens/GameScene.h"
+#include "ui/screens/Navigation.h"
 #include "ui/screens/OutremondeCarte.h"
 #include "ui/widgets/CosmicFrame.h"
 #include "ui/widgets/FolderList.h"
@@ -77,6 +81,7 @@ public:
 
     bool isOverlay() const override { return false; }
     void onEnter() override { g_.ui.setFocus("omadmin/close"); }
+    void onResume() override { g_.ui.setFocus(salle_.empty() ? "omadmin/close" : "omadmin/edit"); }  // back from the editor
 
     void render(float) override {
         UIContext& ui = g_.ui;
@@ -103,6 +108,12 @@ public:
                 ouvert_ = g_.app.frameIndex();  // typing starts next frame: this Entrée must not end it
             }
             used += kw + ui.s(12);
+            // 2.228: the room itself, in the level editor (the world as built: what was taken is there again).
+            if (game_.outremondeBuilt()) {
+                const float ew = ui.text().measure(i18n::tr("Éditer cette salle"), FontFace::Bold, ui.s(20)).x + ui.s(48);
+                if (ui.button("edit", {panel.right() - ui.s(30) - cw - kw - ew - ui.s(24), y, ew, ui.s(46)}, "Éditer cette salle", cs)) editer_ = true;
+                used += ew + ui.s(12);
+            }
         }
         const std::string title = "MODE ADMIN";
         const float tf = ui.fitFont(title, FontFace::Title, 32, w - used, 0.6f);
@@ -168,7 +179,11 @@ public:
         ui.endScroll();
         Glyphs::drawHint(ui, Action::MenuBack, "Retour", {x, panel.bottom() - ui.s(32)}, ui.s(28));
         ui.popId();
-        if (choisi >= 0) {
+        if (editer_) {
+            editer_ = false;
+            if (const LevelData* monde = game_.outremondeBuilt(); monde && game_.outremondeRoom() >= 0)
+                g_.app.pushScene(makeLevelEditorRetouche(g_, outremonde::salleAEditer(*monde, game_.outremondeLayout(), game_.outremondeRoom())));
+        } else if (choisi >= 0) {
             game_.outremondeOrder(outremonde::Commande::admin(choisi, rejouer).pack());
             g_.app.popScene();  // the pause closes behind it once the visit is leaving (PauseScene, omCarte_)
         } else if (ecrire_ && (annuler || ui.backPressed())) {
@@ -224,6 +239,7 @@ private:
     std::set<std::string> ouverts_;  // every folder closed at first
     std::string salle_;              // the room Nova stands in ("": none, nothing to comment)
     bool ecrire_ = false, envoi_ = false;
+    bool editer_ = false;  // « Éditer cette salle » pressed this frame: the editor opens once the frame is drawn
     static constexpr uint64_t kJamais = ~uint64_t{0};
     uint64_t ouvert_ = kJamais;  // the frame « Commenter cette salle » was pressed in
     std::string texte_, etat_;       // the remark being written; the last answer (translated)

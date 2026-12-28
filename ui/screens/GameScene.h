@@ -128,6 +128,8 @@ public:
     /// The large map (ui/screens/OutremondeCarte.h): the rooms of this world, the one Nova is in (-1: none yet).
     const outremonde::Layout& outremondeLayout() const { return omLayout_; }
     int outremondeRoom() const { return omRoom_; }
+    /// 2.228: the file of L'Outremonde played, as built (no save applied): what the admin mode's « Éditer cette salle » cuts.
+    const LevelData* outremondeBuilt() const { return opt_.level ? &*opt_.level : nullptr; }
     /// The pause's line « Grande carte »: what its tool still asks for, or what it does once won.
     std::string outremondeCarteLigne() const;
     const Rect& companionBadge() const { return omCompanionBadge_; }  // étape 5: where it was drawn (empty: none)

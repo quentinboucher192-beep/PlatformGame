@@ -62,7 +62,12 @@ void LevelEditorScene::onEnter() {
     activeDoc_ = 0;
     layout_.load();
     explorer_.load();
-    if (!requestedId_.empty() && g_.content.level(requestedId_)) {
+    if (retouche_) {
+        // 2.228: a room of L'Outremonde, alone; sent to Cosmic Online, never saved as a player level. Its draft, if newer.
+        loadDocument(retouche_->room, false);
+        autosaveAvailable_ = FileUtil::exists(Paths::autosaveDir() / (FileUtil::slugify(level_.id) + ".json"));
+        flash("Retouche d'une salle de l'Outremonde : Ctrl+S l'envoie (Fichier › Envoyer la retouche).");
+    } else if (!requestedId_.empty() && g_.content.level(requestedId_)) {
         openLevel(requestedId_);
         if (multiDoc()) {
             explorer_.store().touchRecent(requestedId_);
@@ -244,6 +249,7 @@ bool LevelEditorScene::openLevel(const std::string& id) {
         campaignMode_ = false;
         campaign_.reset();
     }
+    retouche_.reset();  // 2.228: another level opened: edited as usual
     std::string err;
     auto lvl = g_.content.loadLevel(id, &err);
     if (!lvl) {
@@ -362,6 +368,10 @@ void LevelEditorScene::loadDocument(const LevelData& level, bool builtinSource) 
 bool LevelEditorScene::save() {
     PERF_SCOPE("Éditeur : enregistrement du niveau");
     if (level_.id.empty()) return false;
+    if (retouche_) {
+        sendRetouche();  // 2.228: a room of L'Outremonde is sent (its draft kept in the autosave)
+        return false;
+    }
     if (campaignMode_) {
         // A campaign revision is published online (never written as a player level); the draft
         // stays in the autosave until then.

@@ -52,6 +52,9 @@ public:
     /// revision `baseVersion` (`baseHash`) current on the server; « Publier la révision… »
     /// replaces « Enregistrer » (LevelEditorCampaign.cpp).
     void goCampaign(int baseVersion, const std::string& baseHash);
+    /// 2.228, L'Outremonde (pause › Carte › Mode admin › « Éditer cette salle »): `room`, made by outremonde::salleAEditer,
+    /// is edited alone; « Envoyer la retouche » (Ctrl+S) sends it to Cosmic Online (LevelEditorRetouche.cpp).
+    void goRetouche(LevelData room);
     bool openHelpOnEnter = false;  // automated screenshots (--editor-help)
     ~LevelEditorScene() override;
 
@@ -362,7 +365,7 @@ private:
     };
     static constexpr size_t kMaxDocs = 8;
     /// Several levels in tabs: not in a live project nor in a campaign revision (one document there).
-    bool multiDoc() const { return liveProject_.empty() && !campaignMode_; }
+    bool multiDoc() const { return liveProject_.empty() && !campaignMode_ && !retouche_; }
     void stashDoc();
     void restoreDoc(int index);
     void switchDoc(int index);
@@ -466,6 +469,15 @@ private:
     };
     std::unique_ptr<CampaignEdit> campaign_;
     bool campaignMode_ = false;
+    // ---- touch-up of a room of L'Outremonde (2.228, LevelEditorRetouche.cpp)
+    struct RetoucheEdit {
+        LevelData room;       // as opened (outremonde::salleAEditer)
+        bool sending = false;
+        bool sent = false;    // the document as it is was received by the server
+    };
+    std::unique_ptr<RetoucheEdit> retouche_;
+    /// Checks that every object is still in the room, then sends the touch-up (POST /outremonde/retouches).
+    void sendRetouche();
 
     GameServices& g_;
     std::string requestedId_;

@@ -330,7 +330,7 @@ void LevelEditorScene::autosaveLevel(const LevelData& level) const {
 }
 
 void LevelEditorScene::requestQuit() {
-    if (campaignMode_) {
+    if (campaignMode_ || retouche_) {
         if (dirty_) modal_ = Modal::ConfirmQuit;
         else g_.app.popScene();  // back to ADMINISTRATION › Campagne
         return;
@@ -978,6 +978,7 @@ void LevelEditorScene::drawDocTabs(const Rect& r) {
     if (!multiDoc()) {
         // One document here (a live project, a campaign revision): its name and its state.
         const std::string state = campaignMode_ ? (dirty_ ? "révision en cours" : "révision en ligne")
+                                  : retouche_   ? (dirty_ ? "retouche en cours" : retouche_->sent ? "retouche envoyée" : "non modifiée")
                                   : live_       ? "en direct"
                                   : readOnly_   ? "lecture seule"
                                   : dirty_      ? "modifié"

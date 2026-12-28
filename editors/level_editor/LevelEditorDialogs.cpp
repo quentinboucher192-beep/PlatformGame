@@ -76,7 +76,7 @@ void LevelEditorScene::drawModal() {
     if (modal_ == Modal::New || modal_ == Modal::ConfirmQuit) {
         w = std::min(ui.screenW() - ui.s(60), ui.s(760));
         h = ui.s(400);
-        if (modal_ == Modal::ConfirmQuit && !campaignMode_) {
+        if (modal_ == Modal::ConfirmQuit && !campaignMode_ && !retouche_) {
             // One line per level holding changes (the tabs: 8 at most).
             int n = 0;
             for (int k = 0; k < static_cast<int>(docs_.size()); ++k) n += docDirty(k) ? 1 : 0;
@@ -112,6 +112,27 @@ void LevelEditorScene::drawModal() {
         case Modal::LibInfo: modalLibInfo(c); break;
         case Modal::World: modalWorld(c); break;
         case Modal::ConfirmQuit: {
+            if (retouche_) {
+                // 2.228: a touch-up not sent: its draft is kept on this computer (offered again in this room).
+                ui.label("Quitter l'éditeur ?", {c.x, c.y}, 30, ui.theme().text, Align::Left, FontFace::Bold);
+                ui.labelWrapped("Cette retouche n'est pas envoyée. Le brouillon reste sur cet ordinateur : il te sera proposé en rouvrant cette salle.",
+                                {c.x, c.y + ui.s(60)}, c.w, 22, ui.theme().textDim);
+                const float by = c.bottom() - ui.s(60);
+                const std::string labels[3] = {"Envoyer la retouche", "Quitter", "Annuler"};
+                float bw[3];
+                for (int i = 0; i < 3; ++i) bw[i] = ui.text().measure(labels[i], FontFace::Bold, ui.s(20)).x + ui.s(48);
+                UIContext::ButtonStyle p;
+                p.primary = true;
+                if (ui.button("sendq", {c.x, by, bw[0], ui.s(56)}, labels[0], p)) {
+                    modal_ = Modal::None;
+                    sendRetouche();
+                } else if (ui.button("leaveq", {c.x + bw[0] + ui.s(16), by, bw[1], ui.s(56)}, labels[1])) {
+                    autosave();
+                    dirty_ = false;
+                    g_.app.popScene();
+                } else if (ui.button("cancelq", {c.right() - bw[2], by, bw[2], ui.s(56)}, labels[2])) modal_ = Modal::None;
+                break;
+            }
             if (campaignMode_) {
                 // A campaign revision not published: its draft is kept on this computer.
                 ui.label("Quitter l'éditeur ?", {c.x, c.y}, 30, ui.theme().text, Align::Left, FontFace::Bold);
