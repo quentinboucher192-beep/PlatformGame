@@ -525,9 +525,9 @@ def garnir(salle, objets, poser, hasard, *, reserve=(), trous=(), typee=None, vo
                 o["rect"][1] = ny * T
                 portent[portent.index((y, x, x + w))] = (ny, x, x + w)
                 occupe.append(((x - 1, ny - 2, x + w + 1, ny + 1), id(o)))
+                # 2.229 : plus de « back » à trois tuiles (lancée plus bas, elle revenait en plein vol) : on la remonte,
+                # elle ne revient seule que du fond d'une fosse (dix tuiles, au repos)
                 caisse = poser["caisse"](pose, sy)
-                if sy != F:  # tombée de son appui (trois tuiles plus bas), elle y revient
-                    caisse.setdefault("props", {})["back"] = 48
                 nouveaux.append(caisse)
                 occupe.append(((pose, sy - 3, pose + 2, sy), id(caisse)))
                 hauts += 1

@@ -567,7 +567,100 @@ TEST_CASE("mechanics 2.216: a crate with « back » comes home from a fall of th
     CHECK(std::abs(crate->box.y - 600.0f) < 0.5f);  // resting on its ledge
     crate->box.y = 740.0f;  // knocked off, onto the floor below (more than 48 px down)
     run(w, 2);
-    CHECK(std::abs(crate->box.y - 600.0f) < 0.5f);
+    CHECK(crate->box.y > 700.0f);  // 2.229 (simulation 43): never undone mid-air
+    run(w, 60);
+    CHECK(std::abs(crate->box.y - 600.0f) < 0.5f);  // home once it rests below
+
+    // An older replay keeps the old rule: home as soon as it passes the mark, mid-air.
+    World old;
+    GameWorld& v = old.make(level({obj("crate", "carry_block", {600, 600, 32, 32}, {{"back", 48.0}}),
+                                   obj("ledge", "solid", {560, 632, 96, 16})}));
+    v.setSimulationVersion(kCrateRideSimulation - 1);
+    auto* c = dynamic_cast<CarryBlockEntity*>(v.entity("crate"));
+    CHECK(c != nullptr);
+    if (!c) return;
+    v.player().teleportTo({300, 800});
+    run(v, 10);
+    c->box.y = 740.0f;
+    run(v, 2);
+    CHECK(std::abs(c->box.y - 600.0f) < 0.5f);
+}
+
+// 2.229 (simulation 43): what made the crates look broken. A thrown crate that met her head stopped dead in the air
+// over her, a crate on a moving platform stayed behind (and went through it when it rose), a throw under a branch
+// started inside it.
+TEST_CASE("mechanics 2.229: a throw goes on over her head, under a roof it leaves in front, crates ride the moving platforms") {
+    PlayerInput use, jump;
+    use.pressed[static_cast<int>(Action::Interact)] = use.held[static_cast<int>(Action::Interact)] = true;
+    jump.pressed[static_cast<int>(Action::Jump)] = jump.held[static_cast<int>(Action::Jump)] = true;
+    PlayerInput hold = jump;
+    hold.pressed[static_cast<int>(Action::Jump)] = false;
+    for (int wait = 0; wait <= 12; wait += 3) {  // thrown, then a jump right under it, a little later each time
+        World env;
+        GameWorld& w = env.make(level({obj("crate", "carry_block", {420, 768, 32, 32})}));
+        auto* crate = dynamic_cast<CarryBlockEntity*>(w.entity("crate"));
+        CHECK(crate != nullptr);
+        if (!crate) return;
+        w.player().teleportTo({414, 800});
+        run(w, 30);
+        run(w, 1, use);
+        CHECK(crate->carried());
+        run(w, 8);
+        const float from = w.player().box.center().x;
+        run(w, 1, use);
+        CHECK(!crate->carried());
+        CHECK(!crate->box.intersects(w.player().box));
+        run(w, wait);
+        run(w, 1, jump);
+        run(w, 30, hold);
+        run(w, 240);
+        CHECK(crate->box.x > from + 40.0f);  // ahead, never left hanging over her
+        CHECK(std::abs(crate->box.bottom() - 800.0f) < 1.0f);
+    }
+    {
+        World env;
+        GameWorld& w = env.make(level({obj("crate", "carry_block", {420, 768, 32, 32})}));
+        auto* crate = dynamic_cast<CarryBlockEntity*>(w.entity("crate"));
+        CHECK(crate != nullptr);
+        if (!crate) return;
+        w.player().teleportTo({414, 800});
+        run(w, 30);
+        run(w, 1, use);
+        run(w, 8);
+        const Rect p = w.player().box;
+        const Rect roof{p.x - 12.0f, p.y - 20.0f, p.w + 13.0f, 12.0f};  // over her head only, not in front of her
+        w.physics().add(roof, ColliderKind::Solid);
+        CHECK(crate->box.intersects(roof));  // carried, it passes through what is over her
+        run(w, 1, use);
+        CHECK(!crate->carried());
+        CHECK(!crate->box.intersects(roof));  // it leaves from in front of her
+        CHECK(crate->box.x >= p.right());
+        run(w, 240);
+        CHECK(std::abs(crate->box.bottom() - 800.0f) < 1.0f);
+
+    }
+    {
+        World env;
+        GameWorld& w = env.make(level({obj("mp", "moving_platform", {600, 700, 96, 16}, {{"dx", 128}, {"speed", 60}, {"wait", 0.0}}),
+                                       obj("crate", "carry_block", {632, 668, 32, 32}),
+                                       obj("lift", "moving_platform", {1200, 760, 96, 16}, {{"dx", 0}, {"dy", -160}, {"speed", 60}, {"wait", 0.0}}),
+                                       obj("box", "push_block", {1232, 728, 32, 32})}));
+        auto* crate = dynamic_cast<CarryBlockEntity*>(w.entity("crate"));
+        auto* mp = dynamic_cast<MovingPlatformEntity*>(w.entity("mp"));
+        auto* lift = dynamic_cast<MovingPlatformEntity*>(w.entity("lift"));
+        LevelEntity* box = w.entity("box");
+        CHECK((crate && mp && lift && box));
+        if (!(crate && mp && lift && box)) return;
+        w.player().teleportTo({200, 800});
+        run(w, 2);
+        const float dx = crate->box.x - mp->box.x;
+        run(w, 90);
+        CHECK(mp->box.x > 630.0f);  // it moved
+        CHECK(std::abs((crate->box.x - mp->box.x) - dx) < 1.0f);  // the crate with it
+        CHECK(std::abs(crate->box.bottom() - mp->box.y) < 0.5f);
+        CHECK(lift->box.y < 730.0f);  // it rose (60 px/s: about 46 px)
+        CHECK(std::abs(box->box.bottom() - lift->box.y) < 0.5f);  // the push block lifted, not gone through it
+    }
 }
 
 // 2.180: the enemies beaten count only the level's own (its « enemy » objects), each once: a creature

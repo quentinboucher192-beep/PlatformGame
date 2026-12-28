@@ -34,8 +34,12 @@ private:
 /// stood on. Its carrier's death (or « reset ») puts it back, as does a fall of more than 10 tiles below its place
 /// (« back »: that many px, 2.216). From kCarriedFirstSimulation, Interagir always takes the crate she carries (it threw
 /// before only if it was the nearest thing to use, and lifted a second crate otherwise), and Down + Interagir sets it
-/// down on the ground in front of her instead of throwing it.
+/// down on the ground in front of her instead of throwing it. From kCrateRideSimulation (2.229), a throw leaves from
+/// above her head as she is then (in front of her under a ceiling, if there is room there), on a player's
+/// head it stops falling but goes on ahead (it froze in the air), it rides a moving platform (GameWorld::carryBodies),
+/// and « back » brings it home only once it rests that far below its place, or at once below the level: never mid-air.
 constexpr int kCarriedFirstSimulation = 37;
+constexpr int kCrateRideSimulation = 43;
 class CarryBlockEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
@@ -52,6 +56,7 @@ public:
     }
     bool carried() const { return carrier_ >= 0; }
     int carrier() const { return carrier_; }  // the index of the player holding it, -1: none
+    void rideTo(GameWorld& w, const Rect& b) { vy_ = 0.0f, place(w, b, {}); }  // 2.229: on a moving platform
 
 private:
     void place(GameWorld& w, const Rect& b, Vec2 vel);

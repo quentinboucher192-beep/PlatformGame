@@ -84,9 +84,9 @@ void CarryBlockEntity::interact(GameWorld& w) {
         w.playSound("sounds/ui_move.wav", box.center(), 0.6f, 0.8f);
         return;
     }
+    const Rect front{p.facing > 0 ? p.box.right() + 2.0f : p.box.x - box.w - 2.0f, p.box.bottom() - box.h, box.w, box.h};
     // 2.216 (kCarriedFirstSimulation): Down held sets it down on the ground in front of her, if nothing stands there.
     if (w.simulationVersion() >= kCarriedFirstSimulation && p.aimDirection().y > 0.0f) {
-        const Rect front{p.facing > 0 ? p.box.right() + 2.0f : p.box.x - box.w - 2.0f, p.box.bottom() - box.h, box.w, box.h};
         if (!w.physics().overlapsSolid(front)) {
             carrier_ = -1;
             vx_ = vy_ = 0.0f;
@@ -95,6 +95,12 @@ void CarryBlockEntity::interact(GameWorld& w) {
             w.playSound("sounds/ui_move.wav", box.center(), 0.6f, 0.7f);
             return;
         }
+    }
+    // 2.229 (kCrateRideSimulation): it leaves from where her head is now (it was placed before she moved this step); under
+    // a ceiling, from in front of her (it went through it), unless that is no freer.
+    if (w.simulationVersion() >= kCrateRideSimulation) {
+        const Rect above{p.box.center().x - box.w * 0.5f, p.box.y - box.h - 2.0f, box.w, box.h};
+        place(w, w.physics().overlapsSolid(above) && !w.physics().overlapsSolid(front) ? front : above, {});
     }
     carrier_ = -1;
     vx_ = p.facing * obj_.prop<float>("throw", 320.0f) + p.vel.x * 0.5f;
@@ -122,15 +128,23 @@ void CarryBlockEntity::fixedUpdate(GameWorld& w, float dt) {
     if (r.hitBottom || r.hitTop) vy_ = 0.0f;
     if (r.hitLeft || r.hitRight) vx_ = 0.0f;
     if (r.hitBottom) vx_ = std::abs(vx_) < 20.0f ? 0.0f : vx_ * std::max(0.0f, 1.0f - 8.0f * dt);
-    bool blocked = false;
-    w.forEachPlayer([&](Player& p) { blocked = blocked || (p.alive() && p.box.intersects(b)); });
+    const bool v43 = w.simulationVersion() >= kCrateRideSimulation;
+    bool blocked = false;  // 2.229: only a player it would enter, not one it already touches (it moves away from her)
+    w.forEachPlayer([&](Player& p) { blocked = blocked || (p.alive() && p.box.intersects(b) && !(v43 && p.box.intersects(box))); });
     if (blocked) {
-        b = box;
-        vx_ = vy_ = 0.0f;
+        // 2.229: on a head it stops falling but goes on ahead (it stopped dead in the air there, the throw undone)
+        const Rect side{b.x, box.y, box.w, box.h};
+        bool still = !v43;
+        w.forEachPlayer([&](Player& p) { still = still || (p.alive() && p.box.intersects(side) && !p.box.intersects(box)); });
+        b = still ? box : side;
+        vy_ = 0.0f;
+        if (still) vx_ = 0.0f;
     }
     place(w, b, {(b.x - box.x) / dt, (b.y - box.y) / dt});
     // Fallen into a pit (more than 10 tiles below where it stood, « back » px if given): it comes back, never lost for good.
-    if (box.y > home_.y + obj_.prop<float>("back", 160.0f)) {
+    // 2.229: once it rests there (a throw is never undone mid-air), or as soon as it is below the level.
+    const bool below = box.y > home_.y + obj_.prop<float>("back", 160.0f);
+    if (v43 ? box.y > w.level().effectiveKillY() || (below && r.hitBottom && vx_ == 0.0f) : below) {
         w.particles().emit("dust_run", box.center(), 1.0f);
         onPlayerRespawn(w);
     }

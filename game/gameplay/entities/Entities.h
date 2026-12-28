@@ -657,6 +657,7 @@ public:
     void onPlayerRespawn(GameWorld& w) override;
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     void digest(std::vector<float>& out) const override { out.push_back(box.x), out.push_back(box.y), out.push_back(vy_); }
+    void rideTo(GameWorld& w, const Rect& b) { vy_ = 0.0f, place(w, b, {}); }  // 2.229: on a moving platform
 
 private:
     void place(GameWorld& w, const Rect& b, Vec2 vel);
