@@ -672,11 +672,32 @@ REPLACE = {  # module: {name: replacement or "view" (the original run through a 
 }
 
 
+def alpha1(img):
+    """The original's opacity mask of a frame drawn over its pixels: ×1 the frame's own; ×K the one the ×1 pass
+    recorded for this call (the fine frame's own reduction can hold a few more pixels, which would change the draws)."""
+    if K == 1:
+        return img[:, :, 3] > 0
+    tag, a = REPLAY[_REPLAY_I[0]]
+    _REPLAY_I[0] += 1
+    assert tag == "alpha1" and a.shape == (img.shape[0] // K, img.shape[1] // K), (tag, getattr(a, "shape", None))
+    return a
+
+
 def install_record(store):
     """The ×1 pass: only the effects whose draws are replayed at ×K, recording into `store` (a list)."""
     global K, RECORD
     K, RECORD = 1, store
     import importlib
+    try:  # the Kraken's ink: the original's alpha of each dying frame (its draws are made over its pixels)
+        kr = importlib.import_module("boss_g_kraken")
+        ink = kr.Kraken.ink_dissolve
+
+        def ink_rec(self, base, t, seed, _ink=ink):
+            RECORD.append(("alpha1", np.asarray(base)[:, :, 3] > 0))
+            return _ink(self, base, t, seed)
+        kr.Kraken.ink_dissolve = ink_rec
+    except ImportError:
+        pass
     for modname, name, rep in (("boss_b_fx", "shatter", shatter),):
         try:
             mod = importlib.import_module(modname)
