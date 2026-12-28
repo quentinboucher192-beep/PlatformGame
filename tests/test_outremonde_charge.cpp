@@ -234,10 +234,10 @@ struct Golden {
 /// delivered world on purpose (last: the 2.216, the crates carried in series and the summits they lead to). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "961e77a2674b490d2baa27b8552637a212b78189fea4d279d74b724a22271709";  // 2.231.0 : dix créatures de plus aux Racines ; 2.229.0 : les caisses des perchoirs sans « back » ; 2.227.0 : dix créatures de plus aux Racines, L'Écorcé sans plaques (2.226.0 : les champions dans toute leur salle)
+constexpr const char* kGoldenWorld = "6b66781065d029e4f6014538103087746a5e072ce14eb7fb3d250e6ee241f17a";  // 2.232.0 : cinq seigneurs aux Racines, 893 salles ; 2.231.0 : dix créatures de plus aux Racines ; 2.229.0 : les caisses des perchoirs sans « back » ; 2.227.0 : dix créatures de plus aux Racines, L'Écorcé sans plaques (2.226.0 : les champions dans toute leur salle)
 const Golden kGolden[] = {
-    {"", 0x0a9a87778c1e6445ull},
-    {"balise_-10928_2536", 0xc425b3806a62e597ull},
+    {"", 0x1976a977571530dfull},
+    {"balise_-10928_2536", 0x5881eb3a520e6712ull},
 };
 
 }  // namespace

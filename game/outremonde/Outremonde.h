@@ -143,9 +143,13 @@ struct Fiche {
 /// named), in the order of the world; region by region: the creatures by name (an elder
 /// form right after its species), then the champions, the wanderers, the hidden bosses, the guardians last. A level
 /// with no region of this world: none. The definitions are the game's own (builtin), loaded once: the pointers stay good.
-std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s);
+/// `monde` (2.232): the index of the world, for the guardians of its other files (« Vaincu » read in `s` from wherever
+/// she stands); none: those of `construit` only.
+struct Monde;
+std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s, const Monde* monde = nullptr);
 /// The same from a list of definitions (ContentDatabase::enemies(): by name; the tests give theirs).
-std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, const LevelData& construit, const Save& s);
+std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, const LevelData& construit, const Save& s,
+                             const Monde* monde = nullptr);
 
 /// Objects that never come back once taken (shards, crystal hearts, power tablets, relics); enemies and orbs do.
 bool keptOnceTaken(const LevelObject& o);

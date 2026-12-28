@@ -484,7 +484,9 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 Dans la pause de l'Outremonde, juste avant « Réglages » : région par région, les créatures **rencontrées** en couleur
 (dessin animé, nom) et les autres en **ombre noire** sur un halo de la couleur de la région, sans nom ; le gardien
 dans une bande large à bord doré. À droite, la fiche de la case visée : description, points de vie, attaques — rien
-de cela pour une ombre. Un gardien rencontré porte « Pas encore vaincu. », battu « Vaincu » et un trophée. Les
+de cela pour une ombre. Un gardien rencontré porte « Pas encore vaincu. », battu « Vaincu » et un trophée — d'où
+que Nova regarde (2.232) : ceux des autres fichiers du monde sont lus dans l'index `monde.json`, qui note l'objet de
+chaque boss de chaque salle (6ᵉ champ de « liste », dans l'ordre de ses boss). Les
 créatures rencontrées depuis la dernière ouverture passent de l'ombre à la couleur sous les yeux du joueur.
 Détail de l'écran, des données et des tests : [OUTREMONDE_BESTIAIRE.md](OUTREMONDE_BESTIAIRE.md).
 

@@ -261,6 +261,24 @@ Affronter une seule créature hors norme, avec un nom et une barre. On apprend s
 - **Ce qui le distingue** : Une seule phase, une seule idée ; toujours plus petit que le gardien de la région.
 - *Vient de* : combat 3 + 4.
 
+#### 17 bis. Le seigneur des lieux (`seigneur`, 2.232)
+
+Affronter une bête qui a pris toute une salle pour elle, avec un nom et une barre : l'arène du champion (toute la salle,
+la carapace, trois leviers à minuterie, l'alcôve), mais chaque bête joue d'une règle de boss qu'aucun champion n'a.
+
+- **Réussi quand** : La grille s'ouvre sur sa récompense (une clé d'argent, ou un cœur de plus et une clé d'argent) ; la bête ne revient jamais.
+- **Mécaniques** : `enemy`, `combat_zone`, `door`, `timed_lever`, `om_objet`, `heart`, `solid`, `oneway`
+- **Livré (2.232)** : cinq seigneurs aux Racines, un par variante, tous dans les trois rangs ajoutés au fond : (1) La Roncière
+  (deux murs de ronces l'enferment avec Nova, une ronce court sous la terre ; un cœur et une clé d'argent), (2) Le Grand Gui
+  (vole, ses baies collent, son cœur attire ; une clé d'argent), (3) Le Pleure-Sève (sa crue de sève remplit le bas de la
+  salle, on attend sur les branches ; un cœur et une clé d'argent), (4) Le Coprin (il fond et reparaît, laisse un double ;
+  une clé d'argent), (5) Le Lucane (charge, s'envole et retombe, son vrombissement repousse ; un cœur et une clé d'argent).
+  Table `SEIGNEURS` de `tools/levelgen/outremonde_salles.py` ; l'arène est celle du champion (`arene_de_bete`), sans
+  changement pour les champions livrés.
+- **Régions** : Les Racines suspendues.
+- **Récompense** : clé d'argent, ou réceptacle de cœur et clé d'argent. **Durée** : 4 min. **Fréquence** : rare. **Tension** : 3.
+- **Ce qui le distingue** : du champion, une règle de boss (cage, puits, crue, doubles, bond) au lieu d'une défense ; deux phases.
+
 #### 18. La tête de la meute (`meute`)
 
 Un groupe est invincible, ou se renouvelle sans fin, tant qu'une cible précise tient debout. On la repère, puis on perce jusqu'à elle.
@@ -720,6 +738,7 @@ C courant, R régulier, r rare (ou unique). **En gras** : signature de la régio
 | Pas un bruit |  | R | R | r |  |  | R |  | R |  | R |  |  |
 | Tenir bon |  | R | r | R | R | R | R | R | r |  |  | r |  |
 | Le champion |  | r | r | r | r | r | r | r | r | r | r | r |  |
+| Le seigneur des lieux |  | r |  |  |  |  |  |  |  |  |  |  |  |
 | La tête de la meute |  | R | R | R | R | R | R | R | R | R | R | R | R |
 | Le fuyard |  | **R** |  | R |  |  |  |  |  |  | R |  |  |
 | Celle qui te suit |  |  |  |  |  |  | r | r | **R** |  |  |  | r |

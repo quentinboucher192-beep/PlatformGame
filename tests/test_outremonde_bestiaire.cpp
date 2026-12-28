@@ -1087,6 +1087,10 @@ TEST_CASE("outremonde bestiaire 7: the tab measured — shadows, then all known,
     Save battu = connu;
     for (const LevelObject& o : level.objects)
         if (o.type == "enemy" && o.prop<bool>("boss", false)) battu.taken.insert(o.id);
+    // 2.232: and those of the world's other files, which the bestiary reads through the index (seen from this file)
+    const outremonde::Monde index = outremonde::Monde::lire();
+    for (const outremonde::Monde::Fichier& f : index.fichiers)
+        for (const outremonde::Monde::Fichier::Salle& salle : f.liste) battu.taken.insert(salle.gardiens.begin(), salle.gardiens.end());
     auto ecran = std::make_unique<Ecran>(*v.g);
     Ecran* e = ecran.get();
     // The tabs of a visit, as PauseScene::tabs() gives them (test 6 checks that list): six labels share the bar.
@@ -1101,7 +1105,7 @@ TEST_CASE("outremonde bestiaire 7: the tab measured — shadows, then all known,
             const std::string ou = std::string(langue) + " " + std::to_string(w) + "x" + std::to_string(h);
             for (const auto& [nom, save] : {std::pair<const char*, const Save*>{"ombres", nullptr}, {"connues", &connu}, {"vaincus", &battu}}) {
                 e->vue = OutremondeBestiaireVue{};
-                e->vue.fiches = outremonde::bestiaire(v.g->content, level, save ? *save : Save{});
+                e->vue.fiches = outremonde::bestiaire(v.g->content, level, save ? *save : Save{}, &index);
                 v.app.runFrames(2);
                 const std::string quand = ou + ", " + nom;
                 if (save == &battu) {  // only the guardians' bands change: each of them, « Vaincu » and its trophy

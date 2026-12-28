@@ -14,6 +14,7 @@
 #include "engine/core/Paths.h"
 #include "game/content/ContentDatabase.h"
 #include "game/enemies/EnemyDefinition.h"
+#include "game/outremonde/Monde.h"
 #include "game/outremonde/ObjetsMonde.h"
 
 namespace cosmic::outremonde {
@@ -377,15 +378,20 @@ std::vector<const EnemyDefinition*> rangDe(const std::vector<const EnemyDefiniti
 
 }  // namespace
 
-std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s) {
-    return bestiaire(content.enemies(), construit, s);  // by name, the guardians last already
+std::vector<Fiche> bestiaire(const ContentDatabase& content, const LevelData& construit, const Save& s, const Monde* monde) {
+    return bestiaire(content.enemies(), construit, s, monde);  // by name, the guardians last already
 }
 
-std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, const LevelData& construit, const Save& s) {
+std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, const LevelData& construit, const Save& s, const Monde* monde) {
     // A guardian beaten was met: the save of a version before the bestiary only knows it was taken.
     std::set<std::string> battus;
     for (const LevelObject& o : construit.objects)
         if (o.type == "enemy" && o.prop<bool>("boss", false) && s.taken.contains(o.id)) battus.insert(o.propStr("enemy"));
+    if (monde)  // those of the other files, by the index (a save's « taken » holds every file's)
+        for (const Monde::Fichier& f : monde->fichiers)
+            for (const Monde::Fichier::Salle& salle : f.liste)
+                for (size_t i = 0; i < salle.gardiens.size(); ++i)
+                    if (s.taken.contains(salle.gardiens[i])) battus.insert(salle.boss[i]);
     std::vector<Fiche> out;
     // The definitions are walked, never `vues`: an id unknown or of the campaign changes nothing.
     for (const Region& r : Layout::of(construit).regions) {

@@ -2406,7 +2406,8 @@ void GameScene::noteCreaturesMet() {
 
 std::vector<outremonde::Fiche> GameScene::outremondeBestiaire() const {
     if (!opt_.outremonde || !opt_.level) return {};
-    return outremonde::bestiaire(g_.content, *opt_.level, omSave_);
+    const outremonde::Monde monde = outremonde::Monde::lire();  // the other files' guardians too (once: the pause reads it once)
+    return outremonde::bestiaire(g_.content, *opt_.level, omSave_, &monde);
 }
 
 void GameScene::render(float alpha) {
