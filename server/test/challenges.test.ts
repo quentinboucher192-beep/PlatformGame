@@ -974,7 +974,8 @@ describe("challenges of the week and of the month (2.33)", () => {
             expect((await api("GET", `/api/v1/challenges/${id}/leaderboard`)).status).toBe(404);
         }
         const cal = await api("GET", `/api/v1/challenges/calendar?month=${months[1].period}`);
-        expect(cal.body.data.challenges).toEqual([]);
+        // Only the current week may show there, when it runs into the next month (2026-W53: 28 Dec to 4 Jan).
+        expect(cal.body.data.challenges.filter((c: any) => c.id !== d.weekly.id)).toEqual([]);
         // The challenge itself, by its id.
         const one = await api("GET", `/api/v1/challenges/${d.weekly.id}`);
         expect(one.status).toBe(200);
