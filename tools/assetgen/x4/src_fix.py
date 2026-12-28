@@ -64,8 +64,39 @@ def fix_line(line):
     return out + rest
 
 
+PACK_DIM = re.compile(r"(?<![\w.])(H|W|fh|fw)(?![\w(])")
+
+
+# Lines of one module that no general rule covers, fixed by hand: (old text, new text), each found exactly once.
+PATCHES = {
+    "boss_d_singularis": [
+        ("X = np.arange(W, dtype=np.float32)[None, :] + 0.5", "X = (np.arange(_x4R() * W, dtype=np.float32)[None, :] + 0.5) / _x4R()"),
+        ("Y = np.arange(H, dtype=np.float32)[:, None] + 0.5", "Y = (np.arange(_x4R() * H, dtype=np.float32)[:, None] + 0.5) / _x4R()"),
+    ],
+}
+
+
+def patch_module(name, src):
+    for old, new in PATCHES.get(name, []):
+        assert src.count(old) == 1, (name, old)
+        src = src.replace(old, new)
+    return src
+
+
 def fix_source(src):
-    return "\n".join(fix_line(l) for l in src.split("\n"))
+    """Every line through fix_line; in a function named `pack` (the sheets' assembly), the frame sizes of the sheet
+    and of its slices are the fine ones (H, W, fh, fw -> _x4d(…))."""
+    out, in_pack, indent = [], False, 0
+    for l in src.split("\n"):
+        s = l.lstrip()
+        if s.startswith("def "):
+            in_pack, indent = s.startswith("def pack("), len(l) - len(s)
+        elif in_pack and s and len(l) - len(s) <= indent and not s.startswith(("#", ")")):
+            in_pack = False
+        if in_pack and ("np.zeros(" in l or s.startswith("img[")):
+            l = PACK_DIM.sub(lambda g: "_x4d(%s)" % g.group(1), l)
+        out.append(fix_line(l))
+    return "\n".join(out)
 
 
 def _x4_px(a):
@@ -80,6 +111,12 @@ def _x4d(v):
     return v * fine_ops.K if fine_ops.K > 1 else v
 
 
+def _x4R():
+    """Samples a side of an original pixel in raster.Canvas (SCALE × SS)."""
+    import raster
+    return raster.Canvas.SCALE * raster.Canvas.SS
+
+
 def _x4r(v):
     import fine_ops
     if fine_ops.K > 1:
@@ -89,13 +126,14 @@ def _x4r(v):
 
 class _Loader(importlib.machinery.SourceFileLoader):
     def source_to_code(self, data, path, *, _optimize=-1):
-        src = fix_source(data.decode("utf-8"))
+        src = fix_source(patch_module(self.name, data.decode("utf-8")))
         return compile(src, path, "exec", dont_inherit=True, optimize=_optimize)
 
     def exec_module(self, module):
         module._x4_px = _x4_px
         module._x4r = _x4r
         module._x4d = _x4d
+        module._x4R = _x4R
         super().exec_module(module)
 
 

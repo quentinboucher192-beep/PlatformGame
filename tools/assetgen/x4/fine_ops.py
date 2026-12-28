@@ -361,6 +361,117 @@ def blank(w, h):
     return np.zeros((h * K, w * K, 4), np.uint8)
 
 
+# ============================================================================ record at ×1, replay at ×K
+# Some effects draw lots over the opaque pixels of the ×1 frame (boss_b_fx.shatter: Voronoi seeds chosen among them);
+# the fine frame's pixels are not the ×1's, so the same draws would pick other cells. fine_run.py runs the generator
+# at ×1 first with RECORD on (each call's cells kept in order), then at ×K replaying them.
+RECORD = None   # a list being filled (×1 pass)
+REPLAY = None   # the list recorded (×K pass)
+_REPLAY_I = [0]
+
+
+def _shatter_cells(img, seed, n):
+    """The ×1 Voronoi cells of boss_b_fx.shatter: (labels h × w, sx, sy) — the same draws."""
+    h, w = img.shape[:2]
+    alpha = img[:, :, 3] > 0
+    ys, xs = np.nonzero(alpha)
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(ys), size=min(n, len(ys)), replace=False)
+    sx, sy = xs[idx].astype(np.float32), ys[idx].astype(np.float32)
+    noise = np.random.default_rng(seed + 7).random(len(ys)) * 6.0
+    d = (xs[:, None] - sx[None]) ** 2 + (ys[:, None] - sy[None]) ** 2 + noise[:, None] * 4.0
+    lab = np.argmin(d, axis=1)
+    labels = np.full((h, w), -1, np.int32)
+    labels[ys, xs] = lab
+    return labels, sx, sy
+
+
+def shatter(img, t, seed, out_col, edge_cols, n=12, center=None, ground=95, spread=1.0, pop=1.0, grav=40.0,
+            order_seed=None):
+    """boss_b_fx.shatter. ×1: the original (its cells recorded when RECORD is on). ×K: the recorded cells, each fine
+    sample in the cell of its original pixel; the moves, the glowing cut edges and the outline in original pixels."""
+    if K == 1:
+        if RECORD is not None and np.any(img[:, :, 3] > 0):
+            RECORD.append(_shatter_cells(img, seed, n))
+        return _ORIG[("boss_b_fx", "shatter")](img, t, seed, out_col, edge_cols, n=n, center=center, ground=ground,
+                                                spread=spread, pop=pop, grav=grav, order_seed=order_seed)
+    img = fine_of(img)
+    k = K
+    H, W = img.shape[:2]
+    h, w = H // k, W // k
+    if not np.any(img[:, :, 3] > 0):
+        return img.copy()
+    labels, sx, sy = REPLAY[_REPLAY_I[0]]
+    _REPLAY_I[0] += 1
+    assert labels.shape == (h, w), (labels.shape, (h, w))
+    lab_f = np.repeat(np.repeat(labels, k, 0), k, 1)
+    alpha_f = img[:, :, 3] > 0
+    lab_f = np.where(alpha_f, lab_f, -1)
+    ys1, xs1 = np.nonzero(labels >= 0)
+    if center is None:
+        center = (xs1.mean(), ys1.mean())
+    out = np.zeros_like(img)
+    vrng = np.random.default_rng(seed + 31)
+    order = list(range(len(sx)))
+    order.sort(key=lambda q: -sy[q])
+    oc = np.array(out_col, np.uint8)
+    yy_f, xx_f = np.mgrid[0:H, 0:W]
+    yy1, xx1 = yy_f // k, xx_f // k
+    for q in order:
+        sel1 = labels == q
+        if not sel1.any():
+            continue
+        py, px = np.nonzero(sel1)
+        vx = (sx[q] - center[0]) * 0.35 * spread + vrng.normal() * 3.0 * spread
+        vy = -(4.0 + 8.0 * vrng.random()) * pop
+        dx = vx * t
+        dy = vy * t + grav * t * t
+        bottom = py.max()
+        if bottom + dy > ground:
+            dy = ground - bottom
+        dx = min(max(dx, 2 - px.min()), w - 3 - px.max())
+        dx, dy = int(round(dx)), int(round(dy))
+        sel = lab_f == q
+        piece = np.zeros_like(img)
+        piece[sel] = img[sel]
+        if t > 0:
+            other = (lab_f >= 0) & (lab_f != q)
+            cut = _grow(other, k) & sel & ~np.all(img == oc, axis=2)
+            ec = np.array([tuple(c) + ((255,) if len(c) == 3 else ()) for c in edge_cols], np.uint8)
+            piece[cut] = ec[((yy1 * 3 + xx1) % len(edge_cols))[cut]]
+        piece = outline_rgba(piece, out_col)
+        tgt = shake(piece, dx, dy)
+        m = tgt[:, :, 3] > 0
+        out[m] = tgt[m]
+    return out
+
+
+def puff(f, x, y, r, cols, seed=0, over=False):
+    """boss_b_fx.puff per fine sample: the same random edge per original pixel (drawn in the ×1's order)."""
+    f = fine_of(f)
+    k = K
+    rng = np.random.default_rng(seed)
+    H, W = f.shape[:2]
+    h, w = H // k, W // k
+    pal = np.array([tuple(c) + ((255,) if len(c) == 3 else ()) for c in cols], np.uint8)
+    for yy in range(int(y - r - 1), int(y + r + 2)):
+        for xx in range(int(x - r - 1), int(x + r + 2)):
+            if not (0 <= xx < w and 0 <= yy < h):
+                continue
+            lim = 1.0 - 0.18 * rng.random()
+            blk = f[yy * k:(yy + 1) * k, xx * k:(xx + 1) * k]
+            sy_, sx_ = np.mgrid[0:k, 0:k]
+            dx, dy = xx + (sx_ + 0.5) / k - x, yy + (sy_ + 0.5) / k - y
+            d = np.hypot(dx, dy) / max(r, 0.5)
+            m = d <= lim
+            if not over:
+                m &= blk[..., 3] == 0
+            lit = -(dx + dy) / max(r, 0.5) * 0.5 + 0.5 - 0.3 * d
+            ci = np.where(lit > 0.62, 0, np.where(lit > 0.3, 1, 2))
+            blk[m] = pal[np.minimum(ci, len(cols) - 1)[m]]
+    return f
+
+
 def put(img, x, y, c):
     x, y = int(x), int(y)
     v = as_view(img)
@@ -379,7 +490,7 @@ def empty_put(f, x, y, c):
 REPLACE = {  # module: {name: replacement or "view" (the original run through a View)}
     "raster": {"put": put, "outline_rgba": outline_rgba, "blank": blank, "shift": shift},
     "boss": {"shake": shake},
-    "boss_b_fx": {"shake": shake},
+    "boss_b_fx": {"shake": shake, "shatter": shatter, "puff": puff},
     "effects": {"put": put, "sparkle": "view", "burst": burst, "chunk": "view", "dissolve": dissolve},
     "boss_a_common": {"put": put, "empty_put": empty_put, "motes": "view", "ring": "view", "streak": "view",
                       "glow_orb": glow_orb, "dust_cloud": dust_cloud, "debris": "view", "shard": "view",
@@ -387,6 +498,26 @@ REPLACE = {  # module: {name: replacement or "view" (the original run through a 
     "boss_c_common": {"clip_below": clip_below, "hline": "view", "dash_arc": "view", "scatter_px": "view"},
     "gigaboss_kit": {"blob": blob, "halo": "view"},
 }
+
+
+def install_record(store):
+    """The ×1 pass: only the effects whose draws are replayed at ×K, recording into `store` (a list)."""
+    global K, RECORD
+    K, RECORD = 1, store
+    import importlib
+    for modname, name, rep in (("boss_b_fx", "shatter", shatter),):
+        try:
+            mod = importlib.import_module(modname)
+        except ImportError:
+            continue
+        orig = getattr(mod, name)
+        _ORIG[(modname, name)] = orig
+        for m in list(sys.modules.values()):
+            d = getattr(m, "__dict__", None) if m is not None else None
+            if d:
+                for attr, val in list(d.items()):
+                    if val is orig:
+                        setattr(m, attr, rep)
 
 
 def install(k):

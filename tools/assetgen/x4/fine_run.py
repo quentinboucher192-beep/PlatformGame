@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--scale", type=int, choices=(1, 2, 4), default=4)
     ap.add_argument("--ss", type=int, default=2)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--record", help=argparse.SUPPRESS)  # internal: the ×1 pass that records the draws to replay
     ap.add_argument("target")
     ap.add_argument("args", nargs="*")
     a = ap.parse_args()
@@ -48,9 +49,37 @@ def main():
     import sheet  # noqa: F401
     setup(a.scale, a.ss if a.scale > 1 else 1, a.out)
     mod, _, fn = a.target.partition(":")
+    replay = None
+    if a.scale > 1:  # first the ×1, in another process, recording the draws made over its pixels (fine_ops.REPLAY)
+        import pickle
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = os.path.join(tmp, "draws.pickle")
+            subprocess.run([sys.executable, os.path.abspath(__file__), "--scale", "1", "--out", os.path.join(tmp, "x1"),
+                            "--record", rec, a.target] + a.args, check=True, stdout=subprocess.DEVNULL)
+            with open(rec, "rb") as fh:
+                replay = pickle.load(fh)
     m = importlib.import_module(mod)
     setup(a.scale, a.ss if a.scale > 1 else 1, a.out)  # again: the modules the import brought in
-    getattr(m, fn or "build")(*a.args)
+    import fine_ops
+    store = None
+    if a.record:
+        store = []
+        fine_ops.install_record(store)
+    if replay is not None:
+        fine_ops.REPLAY = replay
+    res = getattr(m, fn or "build")(*a.args)
+    if hasattr(res, "texture") and hasattr(res, "image"):  # a function that returns its Sheet unsaved
+        from PIL import Image
+        p = os.path.join(a.out, res.texture)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        Image.fromarray(res.image(), "RGBA").save(p, optimize=True)
+        print(p)
+    if a.record:
+        import pickle
+        with open(a.record, "wb") as fh:
+            pickle.dump(store, fh)
 
 
 if __name__ == "__main__":
