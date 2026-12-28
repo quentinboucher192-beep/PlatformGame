@@ -6825,6 +6825,12 @@
    ]
   },
   {
+   "fr": "Après : la salle telle que la retouche la fait, dessinée avec les images du jeu ; autour, le monde en ligne.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Après Déplacement X/Y, elle passe par ces points, en px depuis sa place",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -6840,6 +6846,12 @@
    "fr": "Après la Galerie des forges",
    "where": [
     "data/raids/asterion/bras_droit/zone_7.json"
+   ]
+  },
+  {
+   "fr": "Après la retouche",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -11841,6 +11853,12 @@
    ]
   },
   {
+   "fr": "Aucune retouche pour l'instant.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Aucune récompense accordée au clan pour ce raid.",
    "where": [
     "ui/screens/RaidRecapScene.cpp"
@@ -12350,6 +12368,12 @@
    ]
   },
   {
+   "fr": "Autour de la salle (non modifiable)",
+   "where": [
+    "game/outremonde/Retouche.cpp"
+   ]
+  },
+  {
    "fr": "Autour du joueur (2)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -12715,9 +12739,21 @@
    ]
   },
   {
+   "fr": "Avant (en ligne)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Avant / après",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Avant : la salle dans le monde en ligne (version {0}).",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -20784,6 +20820,12 @@
    ]
   },
   {
+   "fr": "Cette retouche n'est pas envoyée. Le brouillon reste sur cet ordinateur : il te sera proposé en rouvrant cette salle.",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
    "fr": "Cette roche fissurée cédera sous une Impulsion.",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
@@ -20885,6 +20927,18 @@
    "fr": "Cette salle dans « Tout afficher »",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Cette salle n'est pas dans le monde du serveur.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
+   "fr": "Cette salle n'est pas sur la carte en ligne.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -32347,6 +32401,12 @@
    ]
   },
   {
+   "fr": "Dans le monde",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Dans le noir, les poissons perdus suivaient sa lueur jusqu'aux sources chaudes. On l'appelait « la Lanterne ».",
    "where": [
     "data/stories/kraken.json"
@@ -34415,6 +34475,12 @@
    ]
   },
   {
+   "fr": "Deux objets de la retouche ont le même identifiant.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
    "fr": "Deux ondes filent au sol vers les murs · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -34485,6 +34551,12 @@
    "fr": "Deux équipes, une par entrave, qui frappent au même signal. Avec peu de joueurs, la fenêtre s'allonge (× {0} à deux, × {1} seul), et encore × {2} une fois les deux réacteurs de la Jambe droite coupés pendant l'expédition.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Deux événements de la retouche ont le même identifiant.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
    ]
   },
   {
@@ -39995,6 +40067,12 @@
    ]
   },
   {
+   "fr": "En attente de la prochaine mise à jour du monde",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "En attente de ton jeu (connecté avec ce compte)",
    "where": [
     "server/site/bosses.js",
@@ -42917,6 +42995,12 @@
    ]
   },
   {
+   "fr": "Envoi de la retouche…",
+   "where": [
+    "editors/level_editor/LevelEditorRetouche.cpp"
+   ]
+  },
+  {
    "fr": "Envoi de {0}…",
    "where": [
     "server/site/fiche.js"
@@ -42943,6 +43027,7 @@
   {
    "fr": "Envoi en cours…",
    "where": [
+    "editors/level_editor/LevelEditorRetouche.cpp",
     "ui/screens/AdminGifts.cpp",
     "ui/studio/Studio.cpp"
    ]
@@ -43057,6 +43142,13 @@
    "fr": "Envoyer la candidature",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Envoyer la retouche",
+   "where": [
+    "editors/level_editor/LevelEditorDialogs.cpp",
+    "editors/level_editor/LevelEditorMenus.cpp"
    ]
   },
   {
@@ -52711,6 +52803,12 @@
    "fr": "Hors de l'eau, ne fait que de petits bonds.",
    "where": [
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Hors de la salle, à remettre dedans :",
+   "where": [
+    "editors/level_editor/LevelEditorRetouche.cpp"
    ]
   },
   {
@@ -62417,6 +62515,24 @@
    ]
   },
   {
+   "fr": "La retouche doit tenir entre 1 et 4 000 objets.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
+   "fr": "La retouche n'a pas pu être gardée : réessaie dans un moment.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
+   "fr": "La retouche tient au plus 500 événements.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
    "fr": "La rotule et les coutures de cheville de Titanus, à nu quand il tombe à genou. Chacune brisée lui arrache une part de sa vie.",
    "where": [
     "data/enemies/titanus_genou.json"
@@ -68623,6 +68739,12 @@
    ]
   },
   {
+   "fr": "Le site montre aussitôt chaque retouche sur la carte, avant et après (Admin › Config › Retouches des salles), avec où elle en est : en attente, dans le monde ou remplacée. À chaque régénération, le générateur remet tes retouches dans le monde, qui part ensuite aux joueurs sans nouvel installateur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le site ne connaît que votre compte du jeu ; il n'enregistre aucune adresse ni position précise.",
    "where": [
     "server/site/communaute.js"
@@ -72127,6 +72249,12 @@
    "fr": "Les salles n'ont pas de nom dans le jeu : le wiki les nomme d'après leur région et leur place, comptée depuis le Seuil — E ou O et le nombre de salles vers l'est ou l'ouest, puis l'étage en descendant.",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Les salles retouchées dans l'éditeur du jeu (pause › Carte › Mode admin › « Éditer cette salle »). Une retouche entre dans le monde à la prochaine mise à jour du monde ; la plus récente d'une salle remplace les autres.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -76978,6 +77106,12 @@
    ]
   },
   {
+   "fr": "Mode admin de l'Outremonde : « Éditer cette salle » ouvre l'éditeur de niveaux sur la salle où tu es, avec les murs des salles voisines en repère. Ctrl+S (ou Fichier › « Envoyer la retouche ») l'envoie au serveur, qui vérifie chaque objet et refuse ce qui sort de la salle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Mode admin de la pause : chaque salle dit de combien ses créatures sont plus fortes (PV et coups, fréquence des attaques) avant d'y aller.",
    "where": [
     "data/news/changelog.json"
@@ -81437,6 +81571,12 @@
    ]
   },
   {
+   "fr": "non modifiée",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
    "fr": "Non modifiés",
    "where": [
     "server/site/assets.js"
@@ -83044,6 +83184,7 @@
    "fr": "objects",
    "where": [
     "game/online/LevelFingerprint.cpp",
+    "game/outremonde/Retouche.cpp",
     "packaging/PackageExporter.cpp",
     "ui/screens/AdminEnemiesDelete.cpp",
     "ui/screens/AdminScene.cpp"
@@ -88235,6 +88376,12 @@
    "fr": "Pas envoyé :",
    "where": [
     "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
+   "fr": "Pas envoyée :",
+   "where": [
+    "editors/level_editor/LevelEditorRetouche.cpp"
    ]
   },
   {
@@ -102227,6 +102374,12 @@
    ]
   },
   {
+   "fr": "Remplacée par une plus récente",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Remplissez l'objectif de la loi tenue avant la fin du cycle, puis frappez tous ensemble pendant la fenêtre.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -103782,6 +103935,43 @@
    "fr": "Retombée de strates",
    "where": [
     "data/enemies/reine_sables.json"
+   ]
+  },
+  {
+   "fr": "Retouche d'une salle de l'Outremonde : Ctrl+S l'envoie (Fichier › Envoyer la retouche).",
+   "where": [
+    "editors/level_editor/LevelEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "retouche en cours",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "retouche envoyée",
+   "where": [
+    "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "Retouche envoyée : le site la montre (Admin › Config › Retouches des salles).",
+   "where": [
+    "editors/level_editor/LevelEditorRetouche.cpp"
+   ]
+  },
+  {
+   "fr": "Retouche introuvable.",
+   "where": [
+    "server/site/config.js",
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
+   "fr": "Retouches des salles",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -125542,6 +125732,18 @@
    ]
   },
   {
+   "fr": "Un objet de la retouche est illisible.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
+   "fr": "Un objet est hors de la salle : remets-le dedans.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
    "fr": "un objet JSON est attendu",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -126221,6 +126423,12 @@
    ]
   },
   {
+   "fr": "Un événement de la retouche est illisible.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
+   ]
+  },
+  {
    "fr": "Un événement dure {0} jours au plus.",
    "where": [
     "server/site/api.js",
@@ -126232,6 +126440,12 @@
    "fr": "Un événement lancé sur le site est vu par les joueurs déjà dans le jeu en 2 minutes au plus (au lieu de 10).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Un événement part d'un objet qui n'est pas dans la salle.",
+   "where": [
+    "server/src/outremondeRetouches.ts"
    ]
   },
   {
@@ -130055,7 +130269,8 @@
   {
    "fr": "version du jeu illisible",
    "where": [
-    "server/src/outremondeComments.ts"
+    "server/src/outremondeComments.ts",
+    "server/src/outremondeRetouches.ts"
    ]
   },
   {
@@ -139376,6 +139591,12 @@
    ]
   },
   {
+   "fr": "{0} objets, {1} événements",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "{0} octet",
    "where": [
     "server/site/i18n.js"
@@ -145503,6 +145724,12 @@
    "fr": "Éditer",
    "where": [
     "ui/screens/ContentManagerScene.cpp"
+   ]
+  },
+  {
+   "fr": "Éditer cette salle",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {

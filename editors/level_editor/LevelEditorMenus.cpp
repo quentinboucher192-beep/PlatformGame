@@ -49,6 +49,7 @@ std::vector<shell::Menu> LevelEditorScene::buildMenus() {
         m.items.push_back(command("open", "Ouvrir…", "Ctrl+O", [this] { focusExplorer(); }, multi));
         m.items.push_back(separator());
         if (campaignMode_) m.items.push_back(command("save", "Publier la révision…", "Ctrl+S", [this] { save(); }));
+        else if (retouche_) m.items.push_back(command("save", "Envoyer la retouche", "Ctrl+S", [this] { save(); }));
         else m.items.push_back(command("save", "Enregistrer", "Ctrl+S", [this] { save(); }, editable && dirty_));
         m.items.push_back(command("saveall", "Tout enregistrer", "Ctrl+Maj+S", [this] { saveAll(); }, multi && anyDirty()));
         m.items.push_back(command("copy", readOnly_ ? "Dupliquer pour modifier" : "Enregistrer une copie", "", [this] {
@@ -58,7 +59,7 @@ std::vector<shell::Menu> LevelEditorScene::buildMenus() {
         }, multi));
         m.items.push_back(command("restore", "Restaurer la sauvegarde automatique", "", [this] { restoreAutosave(); }, autosaveAvailable_ && editable));
         m.items.push_back(separator());
-        m.items.push_back(command("thumb", "Capturer la vignette", "", [this] { captureThumbnail(); }, editable && !campaignMode_));
+        m.items.push_back(command("thumb", "Capturer la vignette", "", [this] { captureThumbnail(); }, editable && !campaignMode_ && !retouche_));
         const fs::path folder = entry ? entry->path.parent_path() : fs::path{};
         m.items.push_back(command("show", "Afficher dans le dossier", "", [this, folder] { showInFolder(folder); }, entry != nullptr));
         m.items.push_back(separator());
@@ -235,15 +236,16 @@ void LevelEditorScene::drawToolbar(const Rect& r, const std::vector<shell::Menu>
     const Rect testR{right - tw, y, tw, h};
     right = testR.x - ui.s(8);
     Rect pubR;
-    if (campaignMode_) {
-        const float pw = width("Publier…", 30);
+    const char* pubLabel = retouche_ ? "Envoyer la retouche" : "Publier…";  // 2.228: a room of L'Outremonde is sent
+    if (campaignMode_ || retouche_) {
+        const float pw = width(pubLabel, 30);
         pubR = {right - pw, y, pw, h};
         right = pubR.x - ui.s(8);
     }
     // « Enregistrer » at hand (lit while the level holds changes); a campaign revision has « Publier… », a live project
     // is saved by its room.
     Rect saveR;
-    if (!campaignMode_ && !live_) {
+    if (!campaignMode_ && !retouche_ && !live_) {
         const float sw = width("Enregistrer", 28);
         saveR = {right - sw, y, sw, h};
         right = saveR.x - ui.s(8);
@@ -286,10 +288,13 @@ void LevelEditorScene::drawToolbar(const Rect& r, const std::vector<shell::Menu>
         drawChatToggle({px, y, cw, h});
         drawPresence({px + cw + ui.s(12), r.y + ui.s(4), right - px - cw - ui.s(12), r.h - ui.s(8)});
     }
-    if (campaignMode_) {
+    if (campaignMode_ || retouche_) {
         UIContext::ButtonStyle p = st;
         p.primary = true;
-        if (ui.button("publish", pubR, "Publier…", p)) openPublish();
+        if (ui.button("publish", pubR, pubLabel, p)) {
+            if (retouche_) sendRetouche();
+            else openPublish();
+        }
     }
     if (saveR.w > 0.0f) {
         UIContext::ButtonStyle b = st;

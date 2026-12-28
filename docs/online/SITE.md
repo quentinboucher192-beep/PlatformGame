@@ -585,6 +585,18 @@ chaque commentaire avec cet avancement : l'état, la note (en anglais si le site
 qui livre la correction et les autres salles du même genre changées avec elle. Une entrée mal formée du suivi est
 laissée de côté ; sans suivi, « Envoyé, pas encore lu ». L'onglet ne fait que lire : on écrit depuis le jeu.
 
+### Config › Retouches des salles (2.228)
+
+Les salles qu'un administrateur a refaites dans l'éditeur du jeu (mode admin › « Éditer cette salle » › « Envoyer la
+retouche », `POST /outremonde/retouches`, docs/OUTREMONDE_VOYAGE.md « Mode admin »), de la plus récente à la plus
+ancienne (`GET /site/config/retouches`, `src/outremondeRetouches.ts`, D1 `outremonde_retouches`, migration 0405). Chaque
+carte dit la salle, sa région, qui l'a envoyée, quand, avec quelle version du jeu, combien d'objets et d'événements, et
+où elle en est : « dans le monde » quand le monde livré avec ce serveur (`index.world.retouches` du wiki) ou le monde
+publié depuis (R2 `outremonde/actuel.json`, `retouches`) la nomme, « remplacée » quand une plus récente existe pour la
+même salle, sinon « en attente ». Sa carte se dessine en arrivant à l'écran : la salle telle que les joueurs l'ont, et
+« Après la retouche » / « Avant (en ligne) » pour passer de l'une à l'autre (le fichier : `GET
+/site/config/retouches/{id}`, R2 `outremonde/retouches/<id>.json`). L'onglet ne fait que lire : on retouche depuis le jeu.
+
 ## Classements publics (2.175)
 
 `/site/classements.html` : la seule page du site ouverte à tous, sans compte ni connexion (lecture seule ; un

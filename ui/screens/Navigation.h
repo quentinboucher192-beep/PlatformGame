@@ -334,6 +334,8 @@ std::unique_ptr<Scene> makeLevelEditor(GameServices& g, const std::string& level
 /// ADMINISTRATION › Campagne (2.45): a campaign level edited as a new revision, published online
 /// (« Publier la révision… ») from the revision `baseVersion` that is current on the server.
 std::unique_ptr<Scene> makeLevelEditorCampaign(GameServices& g, const std::string& levelId, int baseVersion, const std::string& baseHash);
+/// 2.228: a room of L'Outremonde (outremonde::salleAEditer) touched up and sent to Cosmic Online (LevelEditorRetouche.cpp).
+std::unique_ptr<Scene> makeLevelEditorRetouche(GameServices& g, LevelData room);
 /// Live editing of a collaborative project in the level editor (`levelId`: its local copy).
 std::unique_ptr<Scene> makeLevelEditorLive(GameServices& g, const std::string& levelId, const std::string& projectId, const std::string& role);
 /// Automated screenshots: the level editor with its help open.
