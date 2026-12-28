@@ -8,6 +8,7 @@
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/Mechanics6.h"
 
 namespace cosmic {
 
@@ -235,8 +236,9 @@ void PushBlockEntity::fixedUpdate(GameWorld& w, float dt) {
     const MoveResult r = w.physics().move(b, {push * dt, vy_ * dt});
     w.physics().setEnabled(collider_, true);
     if (r.hitBottom || r.hitTop) vy_ = 0.0f;
-    bool blocked = false;
-    w.forEachPlayer([&](Player& p) { blocked = blocked || (p.alive() && p.box.intersects(b)); });
+    bool blocked = false;  // 2.229 (kCrateRideSimulation): only a player it would enter, not one it already touches
+    const bool v43 = w.simulationVersion() >= kCrateRideSimulation;
+    w.forEachPlayer([&](Player& p) { blocked = blocked || (p.alive() && p.box.intersects(b) && !(v43 && p.box.intersects(box))); });
     if (blocked) {
         b = box;
         vy_ = 0.0f;

@@ -1,4 +1,9 @@
 {
+  "2.229.0": [
+    "Caisses à porter et blocs à pousser : une caisse lancée ne revient plus à sa place en plein vol (seulement si elle s'arrête plus de dix tuiles plus bas, ou sort du bas du niveau), et dans l'Outremonde les caisses des perchoirs restent où on les lance.",
+    "Une caisse lancée qui touche la tête de Nova ou d'un coéquipier continue sa course au lieu de rester figée en l'air ; sous une branche, elle part de devant Nova au lieu de traverser la branche.",
+    "Les caisses et les blocs suivent les plateformes mobiles, et une plateforme qui monte les soulève au lieu de passer à travers."
+  ],
   "2.228.0": [
     "Mode admin de l'Outremonde : « Éditer cette salle » ouvre l'éditeur de niveaux sur la salle où tu es, avec les murs des salles voisines en repère. Ctrl+S (ou Fichier › « Envoyer la retouche ») l'envoie au serveur, qui vérifie chaque objet et refuse ce qui sort de la salle.",
     "Le site montre aussitôt chaque retouche sur la carte, avant et après (Admin › Config › Retouches des salles), avec où elle en est : en attente, dans le monde ou remplacée. À chaque régénération, le générateur remet tes retouches dans le monde, qui part ensuite aux joueurs sans nouvel installateur."

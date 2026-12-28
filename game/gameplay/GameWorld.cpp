@@ -532,6 +532,19 @@ void GameWorld::carryBodies() {
             Rect feet{en->box.x, en->box.bottom() - 1, en->box.w, 3};
             if (feet.intersects(Rect{mp->box.x, mp->box.y - 1, mp->box.w, 3})) en->box = en->box.translated(d);
         }
+        // 2.229 (kCrateRideSimulation): a crate on it goes with it, and one it rises into is lifted onto it (it went through).
+        // Snapped to its top, whether the crate moved before or after it this step; never carried while held.
+        if (simVersion_ >= kCrateRideSimulation)
+            for (LevelEntity* e : weights()) {
+                auto* carry = dynamic_cast<CarryBlockEntity*>(e);
+                Rect b = e->box;
+                if ((carry && carry->carried()) || !zoneAwake(e->zone) || b.right() <= mp->box.x || b.x >= mp->box.right()) continue;
+                if (b.bottom() < mp->box.y - std::max(d.y, 0.0f) - 1.5f || b.bottom() > mp->box.y + std::max(-d.y, 0.0f) + 2.0f) continue;
+                b.y = mp->box.y - b.h;
+                if (d.x != 0.0f) physics_.move(b, {d.x, 0.0f});  // a wall stops it (the platform, under it, never does)
+                if (carry) carry->rideTo(*this, b);
+                else if (auto* push = dynamic_cast<PushBlockEntity*>(e)) push->rideTo(*this, b);
+            }
     }
 }
 
