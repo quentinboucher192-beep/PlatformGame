@@ -90,6 +90,28 @@ PATCHES = {
          "    n = _hash(cv1_x + 0.0, np.floor(cv1_y / 2) + phase * 5.0, 3)\n    out[_x4up(r1 & (n < 0.75)) & ~af] = PC[3]\n    out[_x4up(r2 & (n < 0.4)) & ~af] = PC[2]"),
     ],
     "boss_h_phenix": [
+        # the feathers' canvas masks are fine: windows, sample centres, edges and grains in original pixels
+        ("    x, y = cv.px[y0:y1, x0:x1], cv.py[y0:y1, x0:x1]\n",
+         "    _r = cv.R; x, y = cv.px[_r * y0:_r * y1, _r * x0:_r * x1], cv.py[_r * y0:_r * y1, _r * x0:_r * x1]\n"),
+        ("    m[y0:y1, x0:x1] = inside\n", "    m[_r * y0:_r * y1, _r * x0:_r * x1] = inside\n"),
+        ("(xs + 0.5 - root[0])", "((xs + 0.5) / cv.R - root[0])"),
+        ("(ys + 0.5 - root[1])", "((ys + 0.5) / cv.R - root[1])"),
+        ("hh = _hash(xs, ys, k + 0.3", "hh = _hash(xs // cv.R, ys // cv.R, k + 0.3"),
+        ("nb = np.roll(np.roll(L2, dy, 0), dx, 1)", "nb = np.roll(np.roll(L2, dy * cv.R, 0), dx * cv.R, 1)"),
+        ("def _dilate(m, n=1):\n    out = m.copy()\n    for _ in range(n):",
+         "def _dilate(m, n=1):\n    out = m.copy()\n    for _ in range(n * max(1, m.shape[0] // H)):"),
+        ("def _erode(m):\n    g = m.copy()",
+         "def _erode(m):\n    for _ in range(max(1, m.shape[0] // H) - 1):\n        m = _erode1(m)\n    return _erode1(m)\n\n\n"
+         "def _erode1(m):\n    g = m.copy()"),
+        # a star speckle: the canvas arrays are fine, (xi, yi) an original pixel (its whole block, read at its centre)
+        ("        if not (0 <= xi < cv.w and 0 <= yi < cv.h) or cv.mat[yi, xi] < 0:\n            return\n"
+         "        if on is not None and cv.mats[cv.mat[yi, xi]] not in on:\n            return\n"
+         "        cv.mat[yi, xi] = cv._mid(STAR)\n        cv.inten[yi, xi] = 0.8 if bright else 0.3\n",
+         "        _r = cv.R; _cy, _cx = _r * yi + _r // 2, _r * xi + _r // 2\n"
+         "        if not (0 <= xi < cv.w and 0 <= yi < cv.h) or cv.mat[_cy, _cx] < 0:\n            return\n"
+         "        if on is not None and cv.mats[cv.mat[_cy, _cx]] not in on:\n            return\n"
+         "        _b = (slice(_r * yi, _r * (yi + 1)), slice(_r * xi, _r * (xi + 1)))\n"
+         "        cv.mat[_b] = cv._mid(STAR)\n        cv.inten[_b] = 0.8 if bright else 0.3\n"),
         ("    n = 0.65 * _hash(xs // 4, ys // 4, seed % 97)",
          "    ys, xs = ys // _x4d(1), xs // _x4d(1); n = 0.65 * _hash(xs // 4, ys // 4, seed % 97)"),
         ("    y0, y1 = rows[0], rows[-1]\n", "    ys, xs = ys // _x4d(1), xs // _x4d(1); y0, y1 = rows[0] // _x4d(1), rows[-1] // _x4d(1)\n"),
@@ -148,7 +170,8 @@ RX = {
         (r"shp = \(y1 - y0, x1 - x0\)", r"shp = (_x4R() * (y1 - y0), _x4R() * (x1 - x0))"),
     ],
     "boss_i_liche": [_FINE_HW],
-    "boss_h_phenix": [_FINE_HW],
+    "boss_h_phenix": [_FINE_HW, (r"np\.zeros\(\(cv\.h, cv\.w\)", r"np.zeros((cv.R * cv.h, cv.R * cv.w)"),
+                      (r"px, py = xs \+ 0\.5, ys \+ 0\.5", r"px, py = (xs + 0.5) / cv.R, (ys + 0.5) / cv.R")],
     "boss_e_pyrrhax": [_FINE_HW],
 }
 

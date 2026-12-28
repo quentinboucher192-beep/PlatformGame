@@ -630,7 +630,9 @@ class PhenixShower:
         a1 = blk(alpha_f) > 0
         inner = blk(alpha_f & ~out_f)
         self.img, self.alpha_f, self.outline_f = img, alpha_f, out_f
-        ys, xs = np.nonzero(a1 & (inner >= 0.5 * blk(alpha_f)))
+        tag, ys, xs = REPLAY[_REPLAY_I[0]]  # the ×1's own pixels (its draws follow their count and order)
+        _REPLAY_I[0] += 1
+        assert tag == "shower", tag
         self.ys, self.xs = ys, xs
         rng = np.random.default_rng(seed)
         y0, y1 = ys.min(), ys.max()
@@ -671,14 +673,14 @@ class PhenixShower:
         ok = (fy < P.GROUND - 2) & (fx >= 3) & (fx < P.W - 3) & (fy >= 3)
         emb = self.ember[fall]
         v = View(out)
+        done = set()
         for i in np.nonzero(ok)[0]:
             X, Y = int(fx[i]), int(fy[i])
-            if v[Y, X, 3]:
+            if (X, Y) in done or v[Y, X, 3]:
                 continue
-            if emb[i]:
-                v[Y, X] = P.LADDER[min(len(P.LADDER) - 1, 2 + int(a[i] * 12))]
-            else:
-                v[Y, X] = P.ASH[1 + min(3, int(a[i] * 7))]
+            done.add((X, Y))
+            c = P.LADDER[min(len(P.LADDER) - 1, 2 + int(a[i] * 12))] if emb[i] else P.ASH[1 + min(3, int(a[i] * 7))]
+            _stamp(out, k, X, Y, c, [])  # a grain: one round dot, apart from its neighbours (as the ×1's pixels)
         return out
 
 
@@ -715,6 +717,16 @@ def install_record(store):
     global K, RECORD
     K, RECORD = 1, store
     import importlib
+    try:  # the phoenix's shower of cinders: the pixels that fall (their draws follow their count and order)
+        ph = importlib.import_module("boss_h_phenix")
+        sh_init = ph.Shower.__init__
+
+        def sh_rec(self, base, seed, _init=sh_init):
+            _init(self, base, seed)
+            RECORD.append(("shower", self.ys.copy(), self.xs.copy()))
+        ph.Shower.__init__ = sh_rec
+    except ImportError:
+        pass
     try:  # the Kraken's ink: the original's alpha of each dying frame (its draws are made over its pixels)
         kr = importlib.import_module("boss_g_kraken")
         ink = kr.Kraken.ink_dissolve
