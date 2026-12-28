@@ -106,7 +106,7 @@ def paint_dot(f, x, y, c, k=None):
 
 class View:
     """The fine image f seen in original pixels, for helpers that read and write single pixels: `shape` is the
-    original's, v[y, x, 3] the most opaque sample of that pixel (0: empty), v[y, x] its centre sample, and
+    original's, v[y, x, 3] its centre sample's alpha (or a dot's, when painted there), v[y, x] its centre sample, and
     v[y, x] = c paints a round dot of one original pixel."""
 
     def __init__(self, f, k=None):
@@ -130,7 +130,13 @@ class View:
                 raise IndexError("View: pixel (%d, %d) outside %r" % (x, y, self.shape[:2]))
             if len(idx) == 3:
                 if idx[2] == 3:
-                    return self._block(y, x)[..., 3].max()
+                    # occupied: its centre sample is (the fine drawing covers it), or it was painted as a dot here; the
+                    # edge of a neighbour's dot spilling into it does not count (or a stroke could not run on)
+                    a = self.f[y * self.k + self.k // 2, x * self.k + self.k // 2, 3]
+                    if a:
+                        return a
+                    q = _painted(self.f).get((x, y))
+                    return (q[3] if len(q) > 3 else 255) if q is not None else 0
                 return self.f[y * self.k + self.k // 2, x * self.k + self.k // 2, idx[2]]
             return self.f[y * self.k + self.k // 2, x * self.k + self.k // 2]
         raise TypeError("View: only single pixels can be read, not %r" % (idx,))
