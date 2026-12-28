@@ -1,0 +1,174 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lucane",
+  "name": "Le Lucane",
+  "description": "Un lucane plus grand qu'un chariot, cuirassé de noyer : il charge tête basse, s'envole lourdement pour retomber sur toi, et son vrombissement te repousse.",
+  "family": "miniboss",
+  "animation": "animations/lucane.json",
+  "size": [
+    56,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 38,
+  "contactDamage": 2,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 160,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 140,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_pince",
+      "name": "Coup de pince",
+      "type": "melee",
+      "damage": 2,
+      "range": 50,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.8,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 250
+    },
+    {
+      "id": "ruee_des_mandibules",
+      "name": "Ruée des mandibules",
+      "type": "charge",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.85,
+      "active": 0.7,
+      "recover": 1.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 90,
+      "lungeSpeed": 210,
+      "knockback": 260
+    },
+    {
+      "id": "envol_lourd",
+      "name": "Envol lourd",
+      "type": "leap",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.6,
+      "active": 1.6,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_envol",
+      "attackAnim": "envol",
+      "minRange": 60,
+      "projectileSpeed": 200,
+      "lead": 0.9,
+      "leapTime": 0.8,
+      "knockback": 260
+    },
+    {
+      "id": "vrombissement",
+      "name": "Vrombissement",
+      "type": "gust",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.9,
+      "active": 2.0,
+      "recover": 0.9,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_vrombissement",
+      "attackAnim": "vrombissement",
+      "pull": 110,
+      "duration": 2.0,
+      "burstInterval": 0.7,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 60,
+      "knockback": 150,
+      "projectile": "pollen"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE LUCANE, CORNES DE CERF",
+    "barColor": "#ffc24a",
+    "enrageTime": 70,
+    "phases": [
+      {
+        "name": "Tête basse",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_pince",
+          "ruee_des_mandibules",
+          "envol_lourd"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Élytres ouverts",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_pince",
+          "ruee_des_mandibules",
+          "envol_lourd",
+          "vrombissement"
+        ],
+        "speedMultiplier": 1.15,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Lucane ouvre ses élytres : il vrombit !",
+        "lightColor": "#ff7cc0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "racines"
+}

@@ -13457,6 +13457,12 @@
    ]
   },
   {
+   "fr": "Baies gluantes",
+   "where": [
+    "data/enemies/grand_gui.json"
+   ]
+  },
+  {
    "fr": "Balance",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -17058,6 +17064,7 @@
     "data/enemies/echo_dragon_ronce.json",
     "data/enemies/echo_mycelia.json",
     "data/enemies/mycelia.json",
+    "data/enemies/ronciere.json",
     "game/enemies/EnemyDefinition.cpp"
    ]
   },
@@ -21497,6 +21504,12 @@
    "fr": "changé par {0} le {1}",
    "where": [
     "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Chapeau clos",
+   "where": [
+    "data/enemies/coprin.json"
    ]
   },
   {
@@ -28500,6 +28513,12 @@
    ]
   },
   {
+   "fr": "Coprins jumeaux",
+   "where": [
+    "data/enemies/coprin.json"
+   ]
+  },
+  {
    "fr": "coque",
    "where": [
     "data/enemies/astrarque.json"
@@ -29460,6 +29479,12 @@
    ]
   },
   {
+   "fr": "Coup de pince",
+   "where": [
+    "data/enemies/lucane.json"
+   ]
+  },
+  {
    "fr": "Coup de poing",
    "where": [
     "data/enemies/colosse_givre.json",
@@ -29506,6 +29531,12 @@
    "fr": "Coup de tarière",
    "where": [
     "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
+   "fr": "Coup de tronc",
+   "where": [
+    "data/enemies/pleure_seve.json"
    ]
   },
   {
@@ -29827,6 +29858,12 @@
    "fr": "Couronne de givre",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Couronne de gui",
+   "where": [
+    "data/enemies/grand_gui.json"
    ]
   },
   {
@@ -30733,6 +30770,12 @@
    "fr": "Croûte d'étoile",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Crue de sève",
+   "where": [
+    "data/enemies/pleure_seve.json"
    ]
   },
   {
@@ -41450,6 +41493,12 @@
    ]
   },
   {
+   "fr": "Encre vive",
+   "where": [
+    "data/enemies/coprin.json"
+   ]
+  },
+  {
    "fr": "Encyclopédiste",
    "where": [
     "data/achievements/achievements.json",
@@ -43201,6 +43250,12 @@
    "fr": "Envol de nymphes",
    "where": [
     "data/enemies/couvain.json"
+   ]
+  },
+  {
+   "fr": "Envol lourd",
+   "where": [
+    "data/enemies/lucane.json"
    ]
   },
   {
@@ -47259,6 +47314,12 @@
    ]
   },
   {
+   "fr": "Fonte d'encre",
+   "where": [
+    "data/enemies/coprin.json"
+   ]
+  },
+  {
    "fr": "Fonte et laiton",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -47713,6 +47774,12 @@
    "fr": "Fouet de ronce",
    "where": [
     "data/enemies/ronceau.json"
+   ]
+  },
+  {
+   "fr": "Fouet de ronces",
+   "where": [
+    "data/enemies/ronciere.json"
    ]
   },
   {
@@ -50714,6 +50781,12 @@
    ]
   },
   {
+   "fr": "Graine collante",
+   "where": [
+    "data/enemies/grand_gui.json"
+   ]
+  },
+  {
    "fr": "Graine d'aube",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -52007,6 +52080,18 @@
    "fr": "Gueusard",
    "where": [
     "data/enemies/gueusard.json"
+   ]
+  },
+  {
+   "fr": "Gui mûr",
+   "where": [
+    "data/enemies/grand_gui.json"
+   ]
+  },
+  {
+   "fr": "Gui pendu",
+   "where": [
+    "data/enemies/grand_gui.json"
    ]
   },
   {
@@ -62683,6 +62768,24 @@
    ]
   },
   {
+   "fr": "La Roncière",
+   "where": [
+    "data/enemies/ronciere.json"
+   ]
+  },
+  {
+   "fr": "La Roncière se hérisse : ses ronces courent sous la terre !",
+   "where": [
+    "data/enemies/ronciere.json"
+   ]
+  },
+  {
+   "fr": "LA RONCIÈRE, CŒUR DU RONCIER",
+   "where": [
+    "data/enemies/ronciere.json"
+   ]
+  },
+  {
    "fr": "La rotule et les coutures de cheville de Titanus, à nu quand il tombe à genou. Chacune brisée lui arrache une part de sa vie.",
    "where": [
     "data/enemies/titanus_genou.json"
@@ -63825,6 +63928,12 @@
    ]
   },
   {
+   "fr": "Larmes de sève",
+   "where": [
+    "data/enemies/pleure_seve.json"
+   ]
+  },
+  {
    "fr": "Larmière",
    "where": [
     "data/enemies/larmiere.json"
@@ -64907,6 +65016,24 @@
    "where": [
     "data/raids/essais/sentinelle/zone_1.json",
     "data/raids/horloger/cadran/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Le Coprin",
+   "where": [
+    "data/enemies/coprin.json"
+   ]
+  },
+  {
+   "fr": "Le Coprin se dédouble : lequel est le vrai ?",
+   "where": [
+    "data/enemies/coprin.json"
+   ]
+  },
+  {
+   "fr": "LE COPRIN, CHAPEAU D'ENCRE",
+   "where": [
+    "data/enemies/coprin.json"
    ]
   },
   {
@@ -66261,6 +66388,24 @@
    ]
   },
   {
+   "fr": "Le Grand Gui",
+   "where": [
+    "data/enemies/grand_gui.json"
+   ]
+  },
+  {
+   "fr": "Le Grand Gui mûrit : ses graines te cherchent !",
+   "where": [
+    "data/enemies/grand_gui.json"
+   ]
+  },
+  {
+   "fr": "LE GRAND GUI, BOULE DES HAUTES BRANCHES",
+   "where": [
+    "data/enemies/grand_gui.json"
+   ]
+  },
+  {
    "fr": "Le grand puits",
    "where": [
     "data/outremonde/monde.json"
@@ -66810,6 +66955,24 @@
    "fr": "le long du sol",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le Lucane",
+   "where": [
+    "data/enemies/lucane.json"
+   ]
+  },
+  {
+   "fr": "Le Lucane ouvre ses élytres : il vrombit !",
+   "where": [
+    "data/enemies/lucane.json"
+   ]
+  },
+  {
+   "fr": "LE LUCANE, CORNES DE CERF",
+   "where": [
+    "data/enemies/lucane.json"
    ]
   },
   {
@@ -67686,6 +67849,24 @@
    "fr": "Le platine sur les 31 niveaux.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Le Pleure-Sève",
+   "where": [
+    "data/enemies/pleure_seve.json"
+   ]
+  },
+  {
+   "fr": "Le Pleure-Sève sanglote : sa résine roule en ondes !",
+   "where": [
+    "data/enemies/pleure_seve.json"
+   ]
+  },
+  {
+   "fr": "LE PLEURE-SÈVE, CELUI QUI SANGLOTE",
+   "where": [
+    "data/enemies/pleure_seve.json"
    ]
   },
   {
@@ -82920,6 +83101,7 @@
   {
    "fr": "Nuage d'encre",
    "where": [
+    "data/enemies/coprin.json",
     "data/enemies/kraken.json"
    ]
   },
@@ -84135,6 +84317,12 @@
    "fr": "Onde de marée",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "Onde de résine",
+   "where": [
+    "data/enemies/pleure_seve.json"
    ]
   },
   {
@@ -92406,6 +92594,12 @@
    "fr": "Pluie d'étoiles noires",
    "where": [
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Pluie de baies",
+   "where": [
+    "data/enemies/grand_gui.json"
    ]
   },
   {
@@ -105197,6 +105391,18 @@
    ]
   },
   {
+   "fr": "Ronce close",
+   "where": [
+    "data/enemies/ronciere.json"
+   ]
+  },
+  {
+   "fr": "Ronce traçante",
+   "where": [
+    "data/enemies/ronciere.json"
+   ]
+  },
+  {
    "fr": "Ronceau",
    "where": [
     "data/enemies/ronceau.json"
@@ -105252,6 +105458,12 @@
    "fr": "Ronces envahissantes",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ronces folles",
+   "where": [
+    "data/enemies/ronciere.json"
    ]
   },
   {
@@ -105790,6 +106002,12 @@
    "fr": "Ruée des griffes",
    "where": [
     "data/enemies/dreadfang.json"
+   ]
+  },
+  {
+   "fr": "Ruée des mandibules",
+   "where": [
+    "data/enemies/lucane.json"
    ]
   },
   {
@@ -109155,6 +109373,12 @@
    "fr": "Sanctuaires sans chute",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Sanglots",
+   "where": [
+    "data/enemies/pleure_seve.json"
    ]
   },
   {
@@ -114495,6 +114719,7 @@
   {
    "fr": "Spirale d'encre",
    "where": [
+    "data/enemies/coprin.json",
     "data/enemies/kraken.json"
    ]
   },
@@ -116950,6 +117175,12 @@
    "fr": "Sève et ronces",
    "where": [
     "game/gameplay/BeamRenderer.cpp"
+   ]
+  },
+  {
+   "fr": "Sève lente",
+   "where": [
+    "data/enemies/pleure_seve.json"
    ]
   },
   {
@@ -124675,6 +124906,12 @@
    ]
   },
   {
+   "fr": "Tête basse",
+   "where": [
+    "data/enemies/lucane.json"
+   ]
+  },
+  {
    "fr": "Tête chercheuse (rad/s, 0 = non)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -125597,6 +125834,12 @@
    ]
   },
   {
+   "fr": "Un grand champignon dont le chapeau fond en encre : il se défait pour reparaître ailleurs, et laisse derrière lui des coprins qui lui ressemblent.",
+   "where": [
+    "data/enemies/coprin.json"
+   ]
+  },
+  {
    "fr": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. Un levier tiré l'ouvre : alors tout le blesse, les coups de près plus encore.",
    "where": [
     "data/enemies/ecorce.json"
@@ -125813,6 +126056,12 @@
    "fr": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
    "where": [
     "data/enemies/grenaillon.json"
+   ]
+  },
+  {
+   "fr": "Un lucane plus grand qu'un chariot, cuirassé de noyer : il charge tête basse, s'envole lourdement pour retomber sur toi, et son vrombissement te repousse.",
+   "where": [
+    "data/enemies/lucane.json"
    ]
   },
   {
@@ -126371,6 +126620,12 @@
    ]
   },
   {
+   "fr": "Un roncier qui a pris racine dans toute une salle : il t'enferme entre deux murs de ronces, puis fouette ce qu'il tient.",
+   "where": [
+    "data/enemies/ronciere.json"
+   ]
+  },
+  {
    "fr": "Un rossolis aux feuilles frangées de perles de glu : il inspire et t'attire, puis referme ses feuilles sur qui s'approche.",
    "where": [
     "data/enemies/rossolis.json"
@@ -126606,6 +126861,12 @@
    "fr": "Un vieux gardien des catacombes des Confins, qui enferma son âme dans un cristal pour ne jamais mourir. Huit phases, huit feux d'âme : il flotte d'autel en autel, cache son âme dans son phylactère, et son dernier sort doit être survécu.",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Un vieux tronc fendu qui pleure de la sève acide : quand il sanglote, toute la salle s'en remplit. Grimpe et attends qu'elle redescende.",
+   "where": [
+    "data/enemies/pleure_seve.json"
    ]
   },
   {
@@ -126916,6 +127177,12 @@
    "fr": "Une boule de duvet doré qui flotte sur quatre pétales : elle lève une couronne de pollen qui tourne autour d'elle.",
    "where": [
     "data/enemies/pollinelle.json"
+   ]
+  },
+  {
+   "fr": "Une boule de gui grosse comme une hutte, pendue à rien : ses baies gluantes collent aux pieds, et son cœur attire tout ce qui passe.",
+   "where": [
+    "data/enemies/grand_gui.json"
    ]
   },
   {
@@ -132308,7 +132575,8 @@
   {
    "fr": "Volée d'épines",
    "where": [
-    "data/enemies/jardinier.json"
+    "data/enemies/jardinier.json",
+    "data/enemies/ronciere.json"
    ]
   },
   {
@@ -134044,6 +134312,12 @@
    "fr": "vrai ou faux attendu",
    "where": [
     "server/src/challengeSpec.mjs"
+   ]
+  },
+  {
+   "fr": "Vrombissement",
+   "where": [
+    "data/enemies/lucane.json"
    ]
   },
   {
@@ -146677,6 +146951,12 @@
    "fr": "éliminé · ses joueurs regardent",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Élytres ouverts",
+   "where": [
+    "data/enemies/lucane.json"
    ]
   },
   {

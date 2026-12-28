@@ -1,0 +1,191 @@
+{
+  "format": "cosmic.enemy",
+  "id": "coprin",
+  "name": "Le Coprin",
+  "description": "Un grand champignon dont le chapeau fond en encre : il se défait pour reparaître ailleurs, et laisse derrière lui des coprins qui lui ressemblent.",
+  "family": "miniboss",
+  "animation": "animations/coprin.json",
+  "size": [
+    36,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 34,
+  "contactDamage": 2,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 120,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "nuage_d_encre",
+      "name": "Nuage d'encre",
+      "type": "cloud_shot",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.65,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "spore_big",
+      "projectileSpeed": 130,
+      "gravity": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "radius": 40,
+      "duration": 3.0,
+      "look": "ink",
+      "projectileRadius": 6,
+      "origin": [
+        6,
+        -36
+      ],
+      "knockback": 150,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "spirale_d_encre",
+      "name": "Spirale d'encre",
+      "type": "spiral",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph_spirale",
+      "attackAnim": "spirale",
+      "projectile": "spore",
+      "projectileSpeed": 80,
+      "arms": 3,
+      "spread": 14,
+      "burstInterval": 0.3,
+      "duration": 1.8,
+      "projectileRadius": 4,
+      "knockback": 130
+    },
+    {
+      "id": "fonte_d_encre",
+      "name": "Fonte d'encre",
+      "type": "blink",
+      "damage": 2,
+      "range": 620,
+      "telegraph": 0.85,
+      "active": 0.4,
+      "recover": 1.2,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_fonte",
+      "attackAnim": "fonte",
+      "minRange": 100,
+      "radius": 50,
+      "knockback": 240,
+      "projectile": "spore",
+      "sound": "sounds/burrow.wav"
+    },
+    {
+      "id": "coprins_jumeaux",
+      "name": "Coprins jumeaux",
+      "type": "mirror",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.75,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 12.0,
+      "telegraphAnim": "telegraph_jumeaux",
+      "attackAnim": "jumeaux",
+      "duration": 6.0,
+      "projectile": "spore",
+      "count": 1
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#b9a8ff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/slime_split.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE COPRIN, CHAPEAU D'ENCRE",
+    "barColor": "#b9a8ff",
+    "enrageTime": 70,
+    "phases": [
+      {
+        "name": "Chapeau clos",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "nuage_d_encre",
+          "spirale_d_encre",
+          "fonte_d_encre"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#b9a8ff"
+      },
+      {
+        "name": "Encre vive",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "nuage_d_encre",
+          "spirale_d_encre",
+          "fonte_d_encre",
+          "coprins_jumeaux"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Coprin se dédouble : lequel est le vrai ?",
+        "lightColor": "#ff7cc0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "racines"
+}

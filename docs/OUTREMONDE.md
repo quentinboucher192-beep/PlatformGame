@@ -429,6 +429,11 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Cuscute (2.231) | sol, profondeur 16 et plus | son fouet te prend un pouvoir quelques secondes, rendu dès qu'elle tombe (`stealPower`) ; plus loin, un fouet plus long |
 | Drageonne (2.231) | sol, profondeur 12 et plus | file sous la terre et ressort tout près de toi (`powers.teleport`) ; plus loin, un coup plus long |
 | Grillonne (2.231) | sol, profondeur 10 et plus | stridule en te voyant : les créatures d'alentour accourent (`powers.reinforcements`) ; plus loin, un coup de patte de plus loin |
+| **La Roncière** (2.232) | seigneur des lieux, une arène à elle (`ronciere`, type `seigneur` 1) | 36 points de vie, deux phases : deux murs de ronces l'enferment avec Nova (`cage`), puis une ronce court sous la terre jusqu'à elle (`tracker`) ; un cœur et une clé d'argent |
+| **Le Grand Gui** (2.232) | seigneur des lieux, vol (`grand_gui`, type `seigneur` 2) | 36 points de vie, deux phases : baies qui collent (`rain` gluant), couronne de baies autour de lui (`orbit`), graine qui suit Nova, puis son cœur attire (`well`) ; une clé d'argent |
+| **Le Pleure-Sève** (2.232) | seigneur des lieux (`pleure_seve`, type `seigneur` 3) | 38 points de vie, deux phases : larmes de sève, puis sa crue remplit le bas de la salle (`flood`, on attend sur les branches) et sa résine roule en ondes (`ring`) ; un cœur et une clé d'argent |
+| **Le Coprin** (2.232) | seigneur des lieux (`coprin`, type `seigneur` 4) | 34 points de vie, deux phases : nuage et spirale d'encre, il fond pour reparaître ailleurs (`blink`), puis laisse un double (`mirror`) ; une clé d'argent |
+| **Le Lucane** (2.232) | seigneur des lieux (`lucane`, type `seigneur` 5) | 38 points de vie, deux phases : coup de pince, ruée tête basse (`charge`), envol lourd et retombée (`leap`), puis son vrombissement repousse (`gust`) ; un cœur et une clé d'argent |
 | **L'Aïeule-Racine** | gardienne, dans l'antre (`aieule_racine`) | 60 points de vie, trois phases, sept attaques ; jamais un giga-boss. Depuis la 2.218 elle se bat dans toute la salle, sous une carapace : trois leviers à minuterie, un par tiers de la salle à trois hauteurs, la mettent à nu 30 s chacun |
 
 * Les définitions (`data/enemies/<id>.json`) sortent de `tools/contentgen/outremonde.py` : changer une valeur là, le

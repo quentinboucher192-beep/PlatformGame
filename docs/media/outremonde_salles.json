@@ -679,6 +679,38 @@
    "pret": false
   },
   {
+   "id": "seigneur",
+   "nom": "Le seigneur des lieux",
+   "famille": "Combat",
+   "fait": "Affronter une bête qui a pris toute une salle pour elle, avec un nom et une barre : sous sa carapace, trois leviers à minuterie la mettent à nu ; chacune joue d'une règle de boss (cage, crue, puits, doubles, bond).",
+   "reussite": "La grille s'ouvre sur sa récompense (une clé d'argent, ou un réceptacle de cœur et une clé d'argent) ; la bête ne revient jamais.",
+   "mecaniques": [
+    "enemy",
+    "combat_zone",
+    "door",
+    "timed_lever",
+    "om_objet",
+    "heart",
+    "solid",
+    "oneway"
+   ],
+   "a_construire": "fait (2.232) : cinq bêtes des Racines (données, planches ×1 et ×4) et leur arène, celle du champion ; rien dans le moteur",
+   "variantes": [
+    "La Roncière (2.232) : deux murs de ronces l'enferment avec Nova, une ronce court sous la terre ; un cœur et une clé d'argent.",
+    "Le Grand Gui (2.232) : une boule de gui qui flotte, ses baies collent et son cœur attire ; une clé d'argent.",
+    "Le Pleure-Sève (2.232) : sa crue de sève remplit le bas de la salle ; on attend sur les branches qu'elle redescende ; un cœur et une clé d'argent.",
+    "Le Coprin (2.232) : il fond pour reparaître ailleurs et laisse un double ; lequel est le vrai ? Une clé d'argent.",
+    "Le Lucane (2.232) : il charge tête basse, s'envole et retombe, son vrombissement repousse ; un cœur et une clé d'argent."
+   ],
+   "regions": [
+    "Les Racines suspendues"
+   ],
+   "recompense": "clé d'argent, ou réceptacle de cœur et clé d'argent",
+   "duree_min": 4,
+   "frequence": "rare",
+   "pret": true
+  },
+  {
    "id": "meute",
    "nom": "La tête de la meute",
    "famille": "Combat",
@@ -1872,6 +1904,7 @@
     "code_des_cristaux",
     "grande_casse",
     "champion",
+    "seigneur",
     "epreuve_du_pouvoir",
     "trois_grilles",
     "grand_repere",
@@ -2365,7 +2398,8 @@
    "trois_grilles",
    "epreuve_du_pouvoir",
    "grand_repere",
-   "antre_du_gardien"
+   "antre_du_gardien",
+   "seigneur"
   ],
   "ajouts_moteur": [
    {

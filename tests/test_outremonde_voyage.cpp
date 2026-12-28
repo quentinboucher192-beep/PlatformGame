@@ -1781,7 +1781,8 @@ TEST_CASE("mode admin 1 : chaque salle du monde, ses boss, un point d'arrivée o
     }
     CHECK(murs == 0);
     CHECK(recoins > 0 && total + recoins == static_cast<size_t>(m.salles()));  // every room but the recoins (a nook, not a room)
-    CHECK(boss == std::set<std::string>({"aieule_racine", "ecorce", "deracine", "eperviere", "haute_voile"}));
+    CHECK(boss == std::set<std::string>({"aieule_racine", "ecorce", "deracine", "eperviere", "haute_voile", "ronciere", "grand_gui", "pleure_seve",
+                                         "coprin", "lucane"}));
     CHECK(m.types.size() >= 20 && m.types.at("halte") == "La halte");
     // Ranks run through the files one after the other.
     const size_t n0 = m.fichiers[0].liste.size();

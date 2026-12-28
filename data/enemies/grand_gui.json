@@ -1,0 +1,199 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grand_gui",
+  "name": "Le Grand Gui",
+  "description": "Une boule de gui grosse comme une hutte, pendue à rien : ses baies gluantes collent aux pieds, et son cœur attire tout ce qui passe.",
+  "family": "miniboss",
+  "animation": "animations/grand_gui.json",
+  "size": [
+    44,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 36,
+  "contactDamage": 2,
+  "speed": 50,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 240,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pluie_de_baies",
+      "name": "Pluie de baies",
+      "type": "rain",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 70,
+      "count": 6,
+      "spread": 40,
+      "lead": 0.8,
+      "rainHeight": 100,
+      "knockback": 150,
+      "projectile": "sticky_glob",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "slow": 0.5,
+      "slowDuration": 1.0,
+      "warningEffect": "eruption_warning_spore",
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "couronne_de_gui",
+      "name": "Couronne de gui",
+      "type": "orbit",
+      "damage": 1,
+      "range": 90,
+      "telegraph": 0.8,
+      "active": 3.0,
+      "recover": 0.9,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_couronne",
+      "attackAnim": "couronne",
+      "count": 4,
+      "spread": 115,
+      "radius": 56,
+      "duration": 3.0,
+      "projectileRadius": 5,
+      "knockback": 150,
+      "projectile": "sticky_glob"
+    },
+    {
+      "id": "graine_collante",
+      "name": "Graine collante",
+      "type": "projectile",
+      "damage": 1,
+      "range": 400,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_graine",
+      "attackAnim": "graine",
+      "minRange": 40,
+      "projectileSpeed": 80,
+      "count": 2,
+      "spread": 30,
+      "homing": 2.2,
+      "homingTime": 3.0,
+      "origin": [
+        0,
+        14
+      ],
+      "knockback": 140,
+      "projectile": "sticky_glob",
+      "projectileRadius": 5,
+      "slow": 0.5,
+      "slowDuration": 1.0,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "baies_gluantes",
+      "name": "Baies gluantes",
+      "type": "well",
+      "damage": 1,
+      "range": 520,
+      "telegraph": 0.9,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 9.0,
+      "telegraphAnim": "telegraph_baies",
+      "attackAnim": "baies",
+      "pull": 80,
+      "radius": 22,
+      "duration": 3.5,
+      "knockback": 220
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#f2ffd0",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/slime_split.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE GRAND GUI, BOULE DES HAUTES BRANCHES",
+    "barColor": "#f2ffd0",
+    "enrageTime": 70,
+    "phases": [
+      {
+        "name": "Gui pendu",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "pluie_de_baies",
+          "couronne_de_gui",
+          "baies_gluantes"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7cf0a8"
+      },
+      {
+        "name": "Gui mûr",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "pluie_de_baies",
+          "couronne_de_gui",
+          "baies_gluantes",
+          "graine_collante"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Grand Gui mûrit : ses graines te cherchent !",
+        "lightColor": "#f2ffd0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "racines"
+}

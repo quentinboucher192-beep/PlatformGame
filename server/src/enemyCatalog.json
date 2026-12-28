@@ -125,6 +125,10 @@
    "name": "Sablier du Colosse"
   },
   {
+   "id": "coprin",
+   "name": "Le Coprin"
+  },
+  {
    "id": "cornevent",
    "name": "Cornevent"
   },
@@ -497,6 +501,10 @@
    "name": "Gouttambre"
   },
   {
+   "id": "grand_gui",
+   "name": "Le Grand Gui"
+  },
+  {
    "id": "graviton",
    "name": "Graviton"
   },
@@ -637,6 +645,10 @@
    "name": "Lingotin"
   },
   {
+   "id": "lucane",
+   "name": "Le Lucane"
+  },
+  {
    "id": "lucelle",
    "name": "Lucelle"
   },
@@ -737,6 +749,10 @@
    "name": "Phyllie"
   },
   {
+   "id": "pleure_seve",
+   "name": "Le Pleure-Sève"
+  },
+  {
    "id": "pollinelle",
    "name": "Pollinelle"
   },
@@ -783,6 +799,10 @@
   {
    "id": "ronceau",
    "name": "Ronceau"
+  },
+  {
+   "id": "ronciere",
+   "name": "La Roncière"
   },
   {
    "id": "rossolis",

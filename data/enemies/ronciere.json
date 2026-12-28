@@ -1,0 +1,180 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ronciere",
+  "name": "La Roncière",
+  "description": "Un roncier qui a pris racine dans toute une salle : il t'enferme entre deux murs de ronces, puis fouette ce qu'il tient.",
+  "family": "miniboss",
+  "animation": "animations/ronciere.json",
+  "size": [
+    48,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 36,
+  "contactDamage": 2,
+  "speed": 28,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 140,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 120,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fouet_de_ronces",
+      "name": "Fouet de ronces",
+      "type": "melee",
+      "damage": 2,
+      "range": 60,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.8,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240
+    },
+    {
+      "id": "volee_d_epines",
+      "name": "Volée d'épines",
+      "type": "spread",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_volee",
+      "attackAnim": "volee",
+      "projectile": "boss_thorn",
+      "projectileSpeed": 150,
+      "count": 5,
+      "spread": 50,
+      "projectileRadius": 4,
+      "origin": [
+        14,
+        -26
+      ],
+      "knockback": 150,
+      "hitEffect": "spores"
+    },
+    {
+      "id": "cage_de_ronces",
+      "name": "Cage de ronces",
+      "type": "cage",
+      "damage": 1,
+      "range": 900,
+      "telegraph": 0.9,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 7.5,
+      "telegraphAnim": "telegraph_cage",
+      "attackAnim": "cage",
+      "duration": 3.6,
+      "radius": 110,
+      "height": 120,
+      "knockback": 200
+    },
+    {
+      "id": "ronce_tracante",
+      "name": "Ronce traçante",
+      "type": "tracker",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_tracante",
+      "attackAnim": "tracante",
+      "projectile": "root_spike",
+      "projectileSpeed": 110,
+      "duration": 2.6,
+      "radius": 12,
+      "height": 40,
+      "hitEffect": "eruption_spore",
+      "knockback": 200
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LA RONCIÈRE, CŒUR DU RONCIER",
+    "barColor": "#ff7cc0",
+    "enrageTime": 70,
+    "phases": [
+      {
+        "name": "Ronce close",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "fouet_de_ronces",
+          "volee_d_epines",
+          "cage_de_ronces"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7cf0a8"
+      },
+      {
+        "name": "Ronces folles",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "fouet_de_ronces",
+          "volee_d_epines",
+          "cage_de_ronces",
+          "ronce_tracante"
+        ],
+        "speedMultiplier": 1.15,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Roncière se hérisse : ses ronces courent sous la terre !",
+        "lightColor": "#ff7cc0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "racines"
+}

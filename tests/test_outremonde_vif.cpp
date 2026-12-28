@@ -280,8 +280,10 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"meandrine", 180}, {"bardane", 200},   {"ecussonne", 230}, {"brumille", 200},
         // the fifth wave of the Racines (2.231)
         {"impatiente", 170}, {"belladone", 190}, {"virevolte", 190}, {"bulbille", 210}, {"nepenthe", 220}, {"guepine", 210},
-        {"noyelle", 200},   {"cuscute", 210},   {"drageonne", 200}, {"grillonne", 190}};
-    CHECK(valeurs.size() == 64);
+        {"noyelle", 200},   {"cuscute", 210},   {"drageonne", 200}, {"grillonne", 190},
+        // the five lords of the Racines (2.232), champions too
+        {"ronciere", 2500}, {"grand_gui", 2500}, {"pleure_seve", 2500}, {"coprin", 2500}, {"lucane", 2500}};
+    CHECK(valeurs.size() == 69);
     for (const auto& [id, value] : valeurs) {
         const EnemyDefinition* d = content().enemy(id);
         if (!d || d->scoreValue != value) std::printf("  %s : %d attendu\n", id.c_str(), value);

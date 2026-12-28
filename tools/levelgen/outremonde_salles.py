@@ -4852,14 +4852,24 @@ def champion(K, R, v):
         raise K.Impossible("ces bêtes sont celles des Racines")
     if any(f["type"] == "champion" and f["variante"] == v and K.region(n) == region for n, f in K.fiches(sauf=R.id).items() if n != "antre"):
         raise K.Impossible("une bête par région : elle a déjà son arène")  # 2.201 : une par région ; 2.211 : une par variante
-    L = K.L
     nom, large, haut, gain = (CHAMPION[region], 26, 15, "cle") if v == 1 else CHAMPIONS[v]
-    E = meute_salle(K, R, large, haut, ["coeur" if gain == "coeur" else "tablette" if v > 1 else "cle"], ouverte=True)
+    arene_de_bete(K, R, nom, large, haut, ["coeur" if gain == "coeur" else "tablette" if v > 1 else "cle"], gain,
+                  vol=v in (2, 4), basses=v in (1, 3), haute=v == 4, avant=v == 1)
+
+
+def arene_de_bete(K, R, nom, large, haut, fiche, gain, vol, basses, haute, avant=False):
+    """L'arène d'une bête seule (le champion, 2.201 ; le seigneur des lieux, 2.232) : `vol` la lève de six tuiles, `basses` :
+    ses deux branches à trois tuiles (sinon à cinq, plus larges), `haute` : une troisième au milieu, à dix ; `avant` : la
+    bête de sa fiche rencontrée devant (CHAMPION_AVANT). Le reste est celui du champion depuis la 2.226 : toute la salle,
+    trois leviers à minuterie, l'alcôve et sa récompense `gain`."""
+    L = K.L
+    region = K.region(R.id)
+    E = meute_salle(K, R, large, haut, fiche, ouverte=True)
     A = E.A
     # boss : gardé une fois battu (« gardien_x_y » de la sauvegarde) ; hors d'un antre, il n'ouvre aucun voyage (Voyage.cpp)
-    bete = L.enemy(nom, E.u(E.n / 2 + 2), A - (6 if v in (2, 4) else 0), patrol_tiles=5, dormant=True, boss=True)
+    bete = L.enemy(nom, E.u(E.n / 2 + 2), A - (6 if vol else 0), patrol_tiles=5, dormant=True, boss=True)
     K.objet(bete)["props"]["armor"] = True
-    if v == 1:
+    if avant:
         # Devant l'entrée de l'ancienne arène, loin du mur et des portes de la salle (7 tuiles) : six tuiles de sol de chaque côté.
         # Les branches d'un escalier au-dessus ne gênent pas (il marche dessous) : seul compte ce qui tient le sol.
         a, b = (R.X0 + 8, E.x0 - 1) if E.s > 0 else (E.x1 + 1, R.x1 - 8)
@@ -4869,10 +4879,10 @@ def champion(K, R, v):
                 and o["rect"][1] < sol[1] + sol[3] and sol[1] < o["rect"][1] + o["rect"][3] for o in L.data["objects"]):
             L.enemy(CHAMPION_AVANT[region], (a + b) / 2, A, patrol_tiles=2)
     branches = []
-    for a, b in ((5, 8), (E.n - 5, E.n - 2)) if v in (1, 3) else ((5, 9), (E.n - 6, E.n - 2)):
-        L.oneway(*E.u(a, b), A - (3 if v in (1, 3) else 5), K.BRANCH)
-        branches.append((*E.u(a, b), A - (3 if v in (1, 3) else 5)))
-    if v == 4:
+    for a, b in ((5, 8), (E.n - 5, E.n - 2)) if basses else ((5, 9), (E.n - 6, E.n - 2)):
+        L.oneway(*E.u(a, b), A - (3 if basses else 5), K.BRANCH)
+        branches.append((*E.u(a, b), A - (3 if basses else 5)))
+    if haute:
         L.oneway(*E.u(E.n // 2 - 2, E.n // 2 + 2), A - 10, K.BRANCH)
         branches.append((*E.u(E.n // 2 - 2, E.n // 2 + 2), A - 10))
     for a, b, y in branches:  # leur place, comme K.tiers la garde aux siennes
@@ -4928,6 +4938,31 @@ def champion(K, R, v):
     K.preuve(R, "le champion vaincu, ressortir", tresors[0], P[0],
              remplace=[(zone, {"type": "decor"}), (E.porte, {"props": {"open": True}})])
     K.sans(R, [zone], tresors)
+
+
+# 2.232 : cinq boss de plus aux Racines (dix avec le gardien et les quatre champions) : les seigneurs des lieux, chacun dans
+# son arène, celle du champion (bête, largeur et hauteur de l'arène, récompense, vole-t-elle). Ils jouent de la cage, du
+# puits, de la crue (on attend sur les branches qu'elle redescende), des doubles et du bond.
+SEIGNEURS = {1: ("ronciere", 28, 16, "coeur", False), 2: ("grand_gui", 30, 18, "cle", True), 3: ("pleure_seve", 30, 18, "coeur", False),
+             4: ("coprin", 28, 16, "cle", False), 5: ("lucane", 30, 16, "coeur", False)}
+
+
+@type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)
+def seigneur(K, R, v):
+    """Une bête qui a pris toute une salle pour elle, l'arène du champion : sa carapace, ses trois leviers, l'alcôve.
+    1. La Roncière : deux murs de ronces l'enferment avec Nova ; un cœur et une clé d'argent. 2. Le Grand Gui : une boule
+    qui flotte et attire ; une clé d'argent. 3. Le Pleure-Sève : sa crue de sève remplit le bas de la salle, on attend sur
+    les branches ; un cœur et une clé d'argent. 4. Le Coprin : il fond et reparaît, laisse un double ; une clé d'argent.
+    5. Le Lucane : il charge, s'envole et retombe, son vrombissement repousse ; un cœur et une clé d'argent."""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    region = K.region(R.id)
+    if region != "racines":
+        raise K.Impossible("ces bêtes sont celles des Racines")
+    if any(f["type"] == "seigneur" and f["variante"] == v and K.region(n) == region for n, f in K.fiches(sauf=R.id).items()):
+        raise K.Impossible("une bête par variante et par région : elle a déjà son arène")
+    nom, large, haut, gain, vol = SEIGNEURS[v]
+    arene_de_bete(K, R, nom, large, haut, [gain], gain, vol=vol, basses=not vol, haute=vol)
 
 
 @type_de_salle(depuis=(2,), tension=1, combat=True)

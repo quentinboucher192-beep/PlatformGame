@@ -1528,6 +1528,114 @@ def _plus_loin(base, **k):
     return a
 
 
+def racines_seigneurs():
+    """2.232 : cinq boss de plus aux Racines (dix avec le gardien et les quatre champions), ceux du type de salle « Le
+    seigneur des lieux » : chacun joue d'une règle de boss que le moteur sait déjà (la cage, la crue, le puits, les doubles
+    et la fonte, la charge et le bond), dans une arène taillée pour elle. Comme les champions : `bossKind` champion, deux
+    phases, le vif de L'Écorcé (2 500 points)."""
+    def seigneur(id, name, title, desc, size, hp, attacks, phases, light, **kw):
+        d = enemy(id, name, desc, "miniboss", size, hp, attacks, contact=2, knockback=1, detect=360, lose=2000,
+                  score=2500, drops=[health(1.0), energy(1.0)], light=light, radius=90, los=False, **kw)
+        d["boss"] = {"title": title, "barColor": light, "enrageTime": 70, "phases": phases}
+        d["bossKind"] = "champion"
+        return d
+
+    ronciere = seigneur(
+        "ronciere", "La Roncière", "LA RONCIÈRE, CŒUR DU RONCIER",
+        "Un roncier qui a pris racine dans toute une salle : il t'enferme entre deux murs de ronces, puis fouette ce "
+        "qu'il tient.", [48, 40], 36,
+        [_atk("fouet_de_ronces", "Fouet de ronces", "melee", 2, 60, 0.6, 0.25, 0.8, 2.6, *CLASSIC, knockback=240),
+         _atk("volee_d_epines", "Volée d'épines", "spread", 1, 420, 0.7, 0.25, 0.6, 3.2, "telegraph_volee", "volee",
+              projectile="boss_thorn", projectileSpeed=150, count=5, spread=50, projectileRadius=4, origin=[14, -26],
+              knockback=150, hitEffect="spores"),
+         _atk("cage_de_ronces", "Cage de ronces", "cage", 1, 900, 0.9, 0.2, 0.7, 7.5, "telegraph_cage", "cage",
+              duration=3.6, radius=110, height=120, knockback=200),
+         _atk("ronce_tracante", "Ronce traçante", "tracker", 1, 640, 0.8, 0.2, 0.6, 4.5, "telegraph_tracante",
+              "tracante", projectile="root_spike", projectileSpeed=110, duration=2.6, radius=12, height=40,
+              hitEffect="eruption_spore", knockback=200)],
+        [phase("Ronce close", 1.0, ["fouet_de_ronces", "volee_d_epines", "cage_de_ronces"], lightColor=GREEN),
+         phase("Ronces folles", 0.5, ["fouet_de_ronces", "volee_d_epines", "cage_de_ronces", "ronce_tracante"], 1.15, 0.9,
+               "La Roncière se hérisse : ses ronces courent sous la terre !", lightColor=PINK)],
+        PINK, movement="guard", speed=28, chase=1.2, attack_range=140, preferred=120, mult={"charge_shot": 1.3},
+        sounds=sounds(death="boss_roar", alert="boss_roar"))
+    grand_gui = seigneur(
+        "grand_gui", "Le Grand Gui", "LE GRAND GUI, BOULE DES HAUTES BRANCHES",
+        "Une boule de gui grosse comme une hutte, pendue à rien : ses baies gluantes collent aux pieds, et son cœur "
+        "attire tout ce qui passe.", [44, 40], 36,
+        [_atk("pluie_de_baies", "Pluie de baies", "rain", 1, 640, 0.8, 0.3, 0.5, 3.6, *CLASSIC, projectileSpeed=70,
+              count=6, spread=40, lead=0.8, rainHeight=100, knockback=150, projectile="sticky_glob", gravity=0,
+              projectileRadius=5, slow=0.5, slowDuration=1.0, warningEffect="eruption_warning_spore", hitEffect="spores",
+              **SPIT),
+         _atk("couronne_de_gui", "Couronne de gui", "orbit", 1, 90, 0.8, 3.0, 0.9, 4.0, "telegraph_couronne",
+              "couronne", count=4, spread=115, radius=56, duration=3.0, projectileRadius=5, knockback=150,
+              projectile="sticky_glob"),
+         _atk("graine_collante", "Graine collante", "projectile", 1, 400, 0.8, 0.3, 0.7, 5.0, "telegraph_graine",
+              "graine", minRange=40, projectileSpeed=80, count=2, spread=30, homing=2.2, homingTime=3.0, origin=[0, 14],
+              knockback=140, projectile="sticky_glob", projectileRadius=5, slow=0.5, slowDuration=1.0,
+              hitEffect="spores", **SPIT),
+         _atk("baies_gluantes", "Baies gluantes", "well", 1, 520, 0.9, 0.2, 0.7, 9.0, "telegraph_baies", "baies",
+              pull=80, radius=22, duration=3.5, knockback=220)],
+        [phase("Gui pendu", 1.0, ["pluie_de_baies", "couronne_de_gui", "baies_gluantes"], lightColor=GREEN),
+         phase("Gui mûr", 0.5, ["pluie_de_baies", "couronne_de_gui", "baies_gluantes", "graine_collante"], 1.1, 0.9,
+               "Le Grand Gui mûrit : ses graines te cherchent !", lightColor="#f2ffd0")],
+        "#f2ffd0", flying=True, movement="fly", reaction="keepDistance", speed=50, chase=1.1, attack_range=240,
+        preferred=110, mult={"wave": 1.3}, sounds=sounds(death="slime_split", alert="boss_roar"))
+    pleure_seve = seigneur(
+        "pleure_seve", "Le Pleure-Sève", "LE PLEURE-SÈVE, CELUI QUI SANGLOTE",
+        "Un vieux tronc fendu qui pleure de la sève acide : quand il sanglote, toute la salle s'en remplit. Grimpe et "
+        "attends qu'elle redescende.", [50, 56], 38,
+        [_atk("coup_de_tronc", "Coup de tronc", "slam", 2, 140, 0.8, 0.3, 0.9, 3.0, *CLASSIC, projectileSpeed=180,
+              knockback=240),
+         _atk("larmes_de_seve", "Larmes de sève", "rain", 1, 640, 0.8, 0.3, 0.5, 3.6, "telegraph_larmes", "larmes",
+              projectileSpeed=80, count=5, spread=50, lead=0.6, rainHeight=110, knockback=150, **BULLE),
+         _atk("crue_de_seve", "Crue de sève", "flood", 1, 2000, 1.1, 0.5, 0.6, 11.0, "telegraph_crue", "crue",
+              duration=3.5, height=56, look="acid"),
+         _atk("onde_de_resine", "Onde de résine", "ring", 1, 140, 0.95, 1.15, 0.9, 4.5, "telegraph_onde", "onde",
+              projectileSpeed=100, radius=140, spread=88, knockback=170, projectile="bulle_seve")],
+        [phase("Sève lente", 1.0, ["coup_de_tronc", "larmes_de_seve", "crue_de_seve"], lightColor=AMBER),
+         phase("Sanglots", 0.5, ["coup_de_tronc", "larmes_de_seve", "crue_de_seve", "onde_de_resine"], 1.15, 0.9,
+               "Le Pleure-Sève sanglote : sa résine roule en ondes !", lightColor=GREEN)],
+        AMBER, movement="guard", speed=22, chase=1.2, attack_range=150, preferred=130, mult={"melee": 1.3},
+        sounds=sounds(death="boss_roar", alert="boss_roar"))
+    coprin = seigneur(
+        "coprin", "Le Coprin", "LE COPRIN, CHAPEAU D'ENCRE",
+        "Un grand champignon dont le chapeau fond en encre : il se défait pour reparaître ailleurs, et laisse derrière "
+        "lui des coprins qui lui ressemblent.", [36, 48], 34,
+        [_atk("nuage_d_encre", "Nuage d'encre", "cloud_shot", 1, 200, 0.65, 0.25, 0.7, 3.6, *CLASSIC,
+              projectile="spore_big", projectileSpeed=130, gravity=420, count=1, spread=0, lead=0, radius=40,
+              duration=3.0, look="ink", projectileRadius=6, origin=[6, -36], knockback=150, hitEffect="spores", **SPIT),
+         _atk("spirale_d_encre", "Spirale d'encre", "spiral", 1, 160, 0.8, 0.2, 0.6, 4.6, "telegraph_spirale",
+              "spirale", projectile="spore", projectileSpeed=80, arms=3, spread=14, burstInterval=0.3, duration=1.8,
+              projectileRadius=4, knockback=130),
+         _atk("fonte_d_encre", "Fonte d'encre", "blink", 2, 620, 0.85, 0.4, 1.2, 5.5, "telegraph_fonte", "fonte",
+              minRange=100, radius=50, knockback=240, projectile="spore", sound="sounds/burrow.wav"),
+         _atk("coprins_jumeaux", "Coprins jumeaux", "mirror", 0, 900, 0.75, 0.3, 0.4, 12.0, "telegraph_jumeaux",
+              "jumeaux", duration=6.0, projectile="spore", count=1)],
+        [phase("Chapeau clos", 1.0, ["nuage_d_encre", "spirale_d_encre", "fonte_d_encre"], lightColor="#b9a8ff"),
+         phase("Encre vive", 0.5, ["nuage_d_encre", "spirale_d_encre", "fonte_d_encre", "coprins_jumeaux"], 1.1, 0.9,
+               "Le Coprin se dédouble : lequel est le vrai ?", lightColor=PINK)],
+        "#b9a8ff", movement="guard", reaction="keepDistance", speed=30, chase=1.1, attack_range=200, preferred=120,
+        mult={"charge_shot": 1.2, "wave": 1.2}, sounds=sounds(death="slime_split", alert="boss_roar"))
+    lucane = seigneur(
+        "lucane", "Le Lucane", "LE LUCANE, CORNES DE CERF",
+        "Un lucane plus grand qu'un chariot, cuirassé de noyer : il charge tête basse, s'envole lourdement pour "
+        "retomber sur toi, et son vrombissement te repousse.", [56, 40], 38,
+        [_atk("coup_de_pince", "Coup de pince", "melee", 2, 50, 0.6, 0.25, 0.8, 2.4, *CLASSIC, knockback=250),
+         _atk("ruee_des_mandibules", "Ruée des mandibules", "charge", 2, 420, 0.85, 0.7, 1.6, 3.6, "telegraph_ruee",
+              "ruee", minRange=90, lungeSpeed=210, knockback=260),
+         _atk("envol_lourd", "Envol lourd", "leap", 2, 560, 0.6, 1.6, 0.6, 5.0, "telegraph_envol", "envol",
+              minRange=60, projectileSpeed=200, lead=0.9, leapTime=0.8, knockback=260),
+         _atk("vrombissement", "Vrombissement", "gust", 1, 200, 0.9, 2.0, 0.9, 5.0, "telegraph_vrombissement",
+              "vrombissement", pull=110, duration=2.0, burstInterval=0.7, count=1, spread=8, projectileSpeed=60,
+              knockback=150, projectile="pollen")],
+        [phase("Tête basse", 1.0, ["coup_de_pince", "ruee_des_mandibules", "envol_lourd"], lightColor=AMBER),
+         phase("Élytres ouverts", 0.5, ["coup_de_pince", "ruee_des_mandibules", "envol_lourd", "vrombissement"], 1.15,
+               0.9, "Le Lucane ouvre ses élytres : il vrombit !", lightColor=PINK)],
+        AMBER, movement="guard", speed=34, chase=1.3, attack_range=160, preferred=140, mult={"charge_shot": 1.3},
+        sounds=sounds(death="boss_roar", alert="boss_roar"))
+    return [ronciere, grand_gui, pleure_seve, coprin, lucane]
+
+
 def racines_plus_loin(d):
     first = d["attacks"][0] if d.get("attacks") else None
     more = {
@@ -1639,7 +1747,7 @@ def racines_plus_loin(d):
 
 
 def main():
-    racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme()
+    racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
                             ("lacs", lacs() + [leviathan_pale()])):
