@@ -712,11 +712,47 @@ def alpha1(img):
     return a
 
 
+_EMPTY_FROM = ("boss_b_wyrm_clips",)  # modules whose draws hang on boss_b_fx.empty_at (a draw made only if empty)
+
+
+def _wrap_empty_at():
+    """boss_b_fx.empty_at, called from _EMPTY_FROM: ×1 records each answer, ×K gives the recorded one back (the fine
+    silhouette's edge can cover a pixel the ×1 left empty: the draws would fall out of step)."""
+    import importlib
+    try:
+        fx = importlib.import_module("boss_b_fx")
+    except ImportError:
+        return
+    orig = fx.empty_at
+    if getattr(orig, "_x4_empty", False):
+        return
+
+    def empty_at(f, x, y):
+        if sys._getframe(1).f_globals.get("__name__") not in _EMPTY_FROM:
+            return orig(f, x, y)
+        if K == 1:
+            r = bool(orig(f, x, y))
+            if RECORD is not None:
+                RECORD.append(("empty", r))
+            return r
+        if REPLAY is None:
+            return orig(f, x, y)
+        tag, r = REPLAY[_REPLAY_I[0]]
+        _REPLAY_I[0] += 1
+        assert tag == "empty", tag
+        if r and not (0 <= int(x) < f.shape[1] // K and 0 <= int(y) < f.shape[0] // K):
+            r = False
+        return r
+    empty_at._x4_empty = True
+    fx.empty_at = empty_at
+
+
 def install_record(store):
     """The ×1 pass: only the effects whose draws are replayed at ×K, recording into `store` (a list)."""
     global K, RECORD
     K, RECORD = 1, store
     import importlib
+    _wrap_empty_at()
     try:  # the phoenix's shower of cinders: the pixels that fall (their draws follow their count and order)
         ph = importlib.import_module("boss_h_phenix")
         sh_init = ph.Shower.__init__
@@ -757,6 +793,7 @@ def install(k):
     global K
     K = k
     import importlib
+    _wrap_empty_at()
     for modname, table in REPLACE.items():
         try:
             mod = importlib.import_module(modname)
