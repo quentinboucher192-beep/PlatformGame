@@ -58,6 +58,7 @@ bool editShotRules(UIContext& ui, FieldRow& row, float x, float& y, float w, Att
         num("sh_bdmp", "Amorti au sol (0 = aucun)", s.bounceDamping, 0.05f, 0, 1, "%.2f");
     }
     flag("sh_parry", "Renvoyé par un coup (parade)", s.bounceOnPlayerAttack);
+    if (s.bounceOnPlayerAttack) num("sh_stun", "Renvoyé, étourdit son tireur (s, 0 = non)", s.stunShooter, 0.1f, 0, 10, "%.1f");
     // Fragmentation: at its end it bursts into plain shots.
     whole("sh_split", "Éclats à la fin (0 = non)", s.split, 0, 12);
     if (s.split > 0) {

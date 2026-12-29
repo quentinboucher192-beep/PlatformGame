@@ -369,7 +369,7 @@ TEST_CASE("perf monitor (2.226): hours in one frame (the computer asleep) stay o
     CHECK(m->snapshot(t).stalls == 1);
 }
 
-TEST_CASE("perf monitor (2.237): a minimised window's frames (slowed to 30 on purpose) stay out of the averages and the hitches") {
+TEST_CASE("perf monitor (2.236.1): a minimised window's frames (slowed to 30 on purpose) stay out of the averages and the hitches") {
     // The 2.234.0 report: « 32 images/s en moyenne · 32 saccades » for a session left ten minutes minimised on the
     // notifications (kFpsBackground: 33,3 ms a frame, the system's sleeps sometimes 50 to 110 ms).
     auto m = std::make_unique<perf::Monitor>();

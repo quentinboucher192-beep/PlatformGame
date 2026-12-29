@@ -1,0 +1,23 @@
+{
+  "texture": "sprites/enemies/berger_des_lunes.png",
+  "frameWidth": 144,
+  "frameHeight": 124,
+  "pivot": [70, 114],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 8, "loop": true},
+    "move": {"row": 1, "count": 8, "fps": 10, "loop": true},
+    "telegraph": {"row": 2, "count": 6, "durations": [0.1, 0.11, 0.12, 0.13, 0.14, 0.16], "loop": false},
+    "telegraph_houlette": {"row": 3, "count": 5, "durations": [0.1, 0.11, 0.12, 0.14, 0.16], "loop": false},
+    "houlette": {"row": 4, "count": 6, "durations": [0.04, 0.04, 0.06, 0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 1, "name": "hit"}]},
+    "telegraph_lancer": {"row": 5, "count": 5, "durations": [0.1, 0.12, 0.13, 0.14, 0.16], "loop": false},
+    "lancer": {"row": 6, "count": 5, "durations": [0.05, 0.06, 0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_ronde": {"row": 7, "count": 5, "durations": [0.1, 0.11, 0.12, 0.13, 0.15], "loop": false},
+    "ronde": {"row": 8, "count": 8, "fps": 12, "loop": true, "events": [{"frame": 0, "name": "fire"}]},
+    "sifflet": {"row": 9, "count": 6, "durations": [0.08, 0.08, 0.1, 0.12, 0.12, 0.12], "loop": false, "events": [{"frame": 2, "name": "fire"}]},
+    "telegraph_pluie": {"row": 10, "count": 5, "durations": [0.1, 0.11, 0.12, 0.14, 0.16], "loop": false},
+    "pluie": {"row": 11, "count": 6, "durations": [0.05, 0.06, 0.08, 0.1, 0.12, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 12, "count": 2, "fps": 12, "loop": false},
+    "stunned": {"row": 13, "count": 6, "fps": 8, "loop": true},
+    "death": {"row": 14, "count": 12, "fps": 14, "loop": false}
+  }
+}

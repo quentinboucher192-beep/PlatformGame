@@ -11,6 +11,7 @@
 #include "engine/physics/Collision.h"
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyDefinition.h"
+#include "game/enemies/EnemyMechanics.h"
 #include "game/gameplay/GameWorld.h"
 
 namespace cosmic {
@@ -66,12 +67,14 @@ std::optional<PartHit> bestPart(const Enemy& e, Touch touches) {
     const PartRules& rules = PartRules::of(e.def().id);
     const Vec2 feet = e.box.bottomCenter();
     const bool flip = e.facing < 0.0f;
+    const bool stunned = e.mech().stunLeft > 0.0f;
     std::optional<PartHit> best;
     auto rank = [](PartRole r) { return r == PartRole::Weak ? 0 : r == PartRole::Normal ? 1 : 2; };
     for (const HitPartPiece& piece : *pose.pieces) {
         if (piece.part < 0 || piece.part >= static_cast<int>(pose.sheet->parts.size())) continue;
         const PartRule rule = rules.ruleOr(pose.sheet->parts[static_cast<size_t>(piece.part)]);
         if (rule.role == PartRole::Hurt) continue;  // it only hurts: never hit
+        if (rule.whileStunned && !stunned) continue;  // 2.237: bare only while it reels
         if (best && rank(best->role) <= rank(rule.role)) continue;
         if (!touches(placePiece(piece, *pose.sheet, feet, e.def().scale, flip))) continue;
         best = PartHit{rule.name, rule.role, rule.damage};
@@ -199,6 +202,7 @@ PartRules PartRules::parse(const Json& parts, int fromVersion) {
         rule.damage = std::clamp(jget<float>(r, "damage", rule.role == PartRole::Hurt ? 0.0f : 1.0f), 0.0f, 4.0f);
         for (const Json& a : r.value("hurtDuring", Json::array()))
             if (a.is_string()) rule.hurtDuring.push_back(a.get<std::string>());
+        rule.whileStunned = jget<bool>(r, "whileStunned", false);
         out.rules.push_back(std::move(rule));
     }
     std::sort(out.rules.begin(), out.rules.end(), [](const PartRule& a, const PartRule& b) { return a.name < b.name; });
@@ -280,6 +284,7 @@ std::string withPartRules(const std::string& fileText, const PartRules& rules, s
             if (d == std::floor(d)) o["damage"] = static_cast<int>(d);
             else o["damage"] = d;
             if (!r.hurtDuring.empty()) o["hurtDuring"] = r.hurtDuring;
+            if (r.whileStunned) o["whileStunned"] = true;
         }
         return o;
     };

@@ -1,0 +1,296 @@
+{
+  "format": "cosmic.enemy",
+  "id": "berger_des_lunes",
+  "name": "Le Berger des lunes",
+  "description": "Un grand berger de brume de nuit, le masque en croissant, la cape pleine d'étoiles. Il mène ses lunes au-dessus de l'orage, et la lanterne de sa houlette ne s'éteint jamais.",
+  "family": "miniboss",
+  "animation": "animations/berger_des_lunes.json",
+  "size": [
+    56,
+    80
+  ],
+  "scale": 1.0,
+  "hp": 72,
+  "contactDamage": 2,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 420,
+  "attackRange": 240,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 130,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "houlette",
+      "name": "Coup de houlette",
+      "type": "melee",
+      "damage": 2,
+      "range": 80,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_houlette",
+      "attackAnim": "houlette",
+      "knockback": 240
+    },
+    {
+      "id": "lune_lancee",
+      "name": "Lune lancée",
+      "type": "projectile",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.75,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_lancer",
+      "attackAnim": "lancer",
+      "weight": 2.0,
+      "projectileSpeed": 150,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "boomerang": true,
+      "bounceOnPlayerAttack": true,
+      "stunShooter": 2.5,
+      "projectileRadius": 8,
+      "origin": [
+        16,
+        -40
+      ],
+      "knockback": 160,
+      "projectile": "lune_pleine",
+      "gravity": 0,
+      "hitEffect": "ice_burst",
+      "sound": "sounds/boomerang_throw.wav"
+    },
+    {
+      "id": "ronde_du_troupeau",
+      "name": "Ronde du troupeau",
+      "type": "spread",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_ronde",
+      "attackAnim": "ronde",
+      "projectile": "agnelune",
+      "projectileSpeed": 95,
+      "gravity": 0,
+      "count": 3,
+      "spread": 0,
+      "orbitFirst": 1.4,
+      "orbitRadius": 46,
+      "projectileRadius": 6,
+      "knockback": 140,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/inhale.wav"
+    },
+    {
+      "id": "sifflet",
+      "name": "Sifflet",
+      "type": "summon",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 11,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "sifflet",
+      "summonId": "agnelune",
+      "summonCount": 2,
+      "maxSummoned": 4,
+      "sound": "sounds/boss_roar.wav"
+    },
+    {
+      "id": "pluie_d_etoiles",
+      "name": "Pluie d'étoiles",
+      "type": "rain",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_pluie",
+      "attackAnim": "pluie",
+      "projectileSpeed": 110,
+      "count": 4,
+      "spread": 80,
+      "stagger": 0,
+      "lead": 0.6,
+      "rainHeight": 110,
+      "knockback": 140,
+      "projectile": "etoile",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "warningEffect": "eruption_warning_spore",
+      "hitEffect": "hit_spark",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "lune_pleine",
+      "name": "Lune pleine",
+      "type": "projectile",
+      "damage": 1,
+      "range": 520,
+      "telegraph": 0.95,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_lancer",
+      "attackAnim": "lancer",
+      "projectileSpeed": 70,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.3,
+      "projectileRadius": 12,
+      "origin": [
+        16,
+        -40
+      ],
+      "split": 6,
+      "splitSpeed": 120,
+      "splitProjectile": "eclat_lune",
+      "knockback": 180,
+      "projectile": "lune_pleine",
+      "gravity": 0,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/boomerang_throw.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 7000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#e8f0ff",
+    "radius": 120
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE BERGER DES LUNES, GARDIEN DES NUAGES",
+    "barColor": "#8fa8ff",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "Le troupeau",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "houlette",
+          "lune_lancee",
+          "ronde_du_troupeau"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e8f0ff"
+      },
+      {
+        "name": "La transhumance",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "houlette",
+          "lune_lancee",
+          "ronde_du_troupeau",
+          "sifflet"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Berger des lunes siffle : son troupeau accourt !",
+        "summonOnEnter": true,
+        "lightColor": "#8fa8ff"
+      },
+      {
+        "name": "La nuit sans lune",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "houlette",
+          "lune_lancee",
+          "ronde_du_troupeau",
+          "sifflet",
+          "pluie_d_etoiles",
+          "lune_pleine"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.8,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La nuit tombe sans lune : les étoiles se décrochent ! Renvoie-lui sa lune.",
+        "lightColor": "#4a5a9a"
+      }
+    ]
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "masque": {
+        "role": "weak",
+        "damage": 2
+      },
+      "lanterne": {
+        "role": "weak",
+        "damage": 2,
+        "whileStunned": true
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "cape": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "houlette": {
+        "role": "normal",
+        "damage": 1,
+        "hurtDuring": [
+          "houlette"
+        ]
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "outremonde": "nuages"
+}

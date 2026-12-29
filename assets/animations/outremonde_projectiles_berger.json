@@ -1,0 +1,12 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_berger.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "pivot": [16, 16],
+  "clips": {
+    "agnelune": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "lune_pleine": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "eclat_lune": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "etoile": {"row": 3, "count": 4, "fps": 14, "loop": true}
+  }
+}

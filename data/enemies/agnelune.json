@@ -1,0 +1,76 @@
+{
+  "format": "cosmic.enemy",
+  "id": "agnelune",
+  "name": "Agnelune",
+  "description": "Une petite lune laineuse du troupeau du Berger. Elle vient se frotter à toi, comme un agneau : ça brûle.",
+  "family": "flying",
+  "animation": "animations/agnelune.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.6,
+  "detectionRange": 320,
+  "attackRange": 70,
+  "loseRange": 900,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "frottement",
+      "name": "Frottement de laine",
+      "type": "lunge",
+      "damage": 1,
+      "range": 70,
+      "telegraph": 0.6,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 2.2,
+      "telegraphAnim": "move",
+      "attackAnim": "move",
+      "lungeSpeed": 140,
+      "knockback": 110
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 60,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#e8f0ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}
