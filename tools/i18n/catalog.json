@@ -31956,7 +31956,8 @@
    "where": [
     "data/enemies/asterion_coeur.json",
     "data/enemies/astrarque.json",
-    "data/enemies/heartbreaker.json"
+    "data/enemies/heartbreaker.json",
+    "server/site/config.js"
    ]
   },
   {
@@ -47982,7 +47983,7 @@
    ]
   },
   {
-   "fr": "Forme Hélicoptère géant : c'est maintenant Nova sous un casque à hélice, penchée en avant en vol ; sa boîte est presque celle de Nova.",
+   "fr": "Forme Hélicoptère (l'ancien « Hélicoptère géant ») : c'est maintenant Nova sous un casque à hélice, penchée en avant en vol ; sa boîte est presque celle de Nova.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -53809,7 +53810,7 @@
    ]
   },
   {
-   "fr": "Hélicoptère géant",
+   "fr": "Hélicoptère",
    "where": [
     "game/outremonde/Formes.cpp",
     "server/site/config.js"

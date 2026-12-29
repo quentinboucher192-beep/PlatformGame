@@ -1,4 +1,16 @@
 {
+  "2.236.0": [
+    "La Mer de nuages a ses trois premières créatures, de trois à dix par salle (aucune dans les salles à balise) : le Virebise lance un croissant de bise qui revient vers lui, le Piqueciel se place au-dessus de Nova et pique tout droit sur elle trois fois de suite, et le Tonnebond bondit sur elle.",
+    "Quand le Tonnebond atterrit, le sol de toute la salle tremble : si Nova est au sol, même loin, elle est blessée et paralysée 1,5 s. Restez en l'air ! L'écran affiche le temps de paralysie qui reste.",
+    "La Mer de nuages a ses trésors, un dans une salle sur deux, posés sur les nuages : la Perle de rosée (60 éclats), l'Ambre d'orage (120) et, tout en haut des escaliers de nuages, la rare Lune de verre (250). La Brocante du Seuil les rachète.",
+    "Les montures de l'Outremonde : le Cerfrêne (un coureur) et le Grimpaud (un grimpeur) vivent dans les Racines, la Cirrelle (une volante) plus profond, à la place de quelques créatures. Affaiblis, ils se laissent monter ; la monture reste avec la partie, en selle ou debout à côté.",
+    "Forme Ressort : appuyez sur Sauter juste avant ou juste après avoir touché le sol pour un méga-rebond, bien plus haut.",
+    "Forme Hélicoptère (l'ancien « Hélicoptère géant ») : c'est maintenant Nova sous un casque à hélice, penchée en avant en vol ; sa boîte est presque celle de Nova.",
+    "Aucun liquide ne flotte plus dans le vide : chaque bassin est tenu par ses rives. Dans la Mer de nuages, l'eau prend la forme de bulles qui flottent et se traversent ; dans l'Outremonde, le magma de deux types de salles est tenu par des rives de roche. Quatre niveaux corrigés : Le Gouffre d'Abysse, Les Forges Englouties, La Fonderie Primordiale et Le Cœur de la Machine ; leurs records repartent de zéro.",
+    "Éditeurs : chaque réglage des formes de Nova (taille, vitesses, sauts, ce qu'un coup leur coûte…) se change sur le site, dans « Admin › Config › Formes de Nova » ; le jeu les garde hors ligne.",
+    "Éditeurs : les trois créatures sont dans « Outremonde › Mer de nuages ». Toute attaque peut maintenant paralyser (« stun », 0 à 5 s) et faire trembler toute la salle à l'atterrissage (« quake »), et une créature volante peut planer au-dessus de vous (réaction « above »). Les parties en coopération demandent la même version des deux côtés.",
+    "Correction : la crue de sève du Pleure-Sève est reconnue par l'éditeur d'entités et par le site (elle était refusée à l'export)."
+  ],
   "2.235.0": [
     "L'Outremonde : une nouvelle région, la Mer de nuages (40 salles), sous le bas des Racines. Un second tuyau de couture y descend depuis la dernière rangée des Racines (Bas sur sa bouche) ; elle a son propre fichier du monde.",
     "Sous les nuages, une mer d'orage blesse et rejette vers le haut ; le sol ne reste que devant les passages et la balise. Avec le Triple saut et le Dash, les nuages sont beaucoup plus espacés : 6 à 9 cases, parfois 10 à 12 (un saut et le Dash), et le Triple saut mène aux éclats posés plus haut.",
