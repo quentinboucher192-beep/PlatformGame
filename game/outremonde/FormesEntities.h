@@ -129,8 +129,19 @@ private:
     mechart::Look look_;
 };
 
+/// A grate (« om_grille »): iron bars from its top down, solid for everybody but the Ombre form, which slips through.
+class GrilleEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void render(RenderContext& ctx) override;
+
+private:
+    mechart::Look look_;
+};
+
 namespace outremonde {
-/// What only a form passes (crevice, wire, soft_earth, om_gouttiere, om_battant): L'Outremonde's own objects, as ObjetsMonde's — never in the
+/// What only a form passes (crevice, wire, soft_earth, om_gouttiere, om_battant, om_grille): L'Outremonde's own objects, as ObjetsMonde's — never in the
 /// editor's list, so no level of a player holds one (a game of the same rules that does not know them would play another world).
 void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry);
 }  // namespace outremonde

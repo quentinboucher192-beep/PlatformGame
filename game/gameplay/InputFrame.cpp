@@ -152,6 +152,7 @@ uint64_t simulationStateHash(const GameWorld& w) {
             f.f32(fs.railV);
         }
         if (fs.charge > 0.0f) f.f32(fs.charge);  // the Ressort charging her leap
+        if (fs.melt > 0.0f) f.f32(fs.melt);      // the Ombre melting in a light
     }
     // 2.155 (« Domptable »): only hashed while she rides or a creature waits, so the digests of runs without one are unchanged.
     if (const Mount* m = p.mount()) {

@@ -121,7 +121,7 @@
    "mount": true,
    "name": "Ombre",
    "opens": "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
-   "ready": false
+   "ready": true
   },
   {
    "attack": false,

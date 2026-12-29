@@ -295,6 +295,8 @@ public:
     bool onLadder = false;
     Rect ladderRect;
     bool inWater = false;
+    /// L'Outremonde: the core of a light holds her Ombre this step (LightEntity sets it, stepFormes reads it).
+    bool lit = false;
     float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
     float speedMultiplier = 1.0f;
     float updraft = 0.0f;         // upward wind speed of the updraft zone the player is in
@@ -357,6 +359,10 @@ public:
     // ------------------------------------------------- forms (L'Outremonde, étape 3: game/outremonde/Formes.cpp)
     const outremonde::FormeState& formes() const { return formes_; }
     outremonde::Forme forme() const { return formes_.current(); }
+    /// The Ombre picks nothing up and opens no chest.
+    bool canTake() const { return formes_.current() != outremonde::Forme::Ombre; }
+    /// The Ombre going slowly: no creature sees her (Enemy::sense; a boss always does).
+    bool unseen() const { return formes_.current() == outremonde::Forme::Ombre && vel.lengthSq() <= outremonde::kOmbreSneak * outremonde::kOmbreSneak; }
     /// The forms she owns and the one she is in, at a visit's start (Nova when there is no room for it here).
     void setFormes(GameWorld& w, uint16_t owned, outremonde::Forme current);
     /// One more form owned (a guardian's gift).

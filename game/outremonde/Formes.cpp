@@ -28,7 +28,7 @@ const FormeInfo kInfos[kFormes] = {
     {"ressort", "Ressort", "Charge un très grand saut, rebondit de mur en mur.", "Ne court pas : avance par bonds.", "L'Horloge sans aiguilles", true,
      {kDiag, kDiag}, true, false, true, 1},
     {"ombre", "Ombre", "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
-     "Ne ramasse rien, n'ouvre pas les coffres, fond à la lumière.", "Le Jardinier renversé", false, {-kDiag, kDiag}, true, false, true, 1},
+     "Ne ramasse rien, n'ouvre pas les coffres, fond à la lumière.", "Le Jardinier renversé", true, {-kDiag, kDiag}, true, false, true, 1},
     {"helico", "Hélicoptère géant", "Vole lentement vers le haut, soulève un bloc ou un coffre au crochet, souffle les nuages de poussière.",
      "Rotor limité (barre d'endurance), ne peut pas attaquer.",
      "Le Berger des lunes", false, {-kDiag, -kDiag}, true, false, true, 1},
@@ -260,6 +260,7 @@ bool Player::takeForme(GameWorld& w, Forme f, bool quiet) {
     const uint8_t formeBefore = formes_.forme;
     formes_.forme = static_cast<uint8_t>(f);
     formes_.charge = 0.0f;
+    formes_.melt = 0.0f;
     cfg_ = formeConfig(baseCfg_, f);
     setHitbox(cfg_.size);
     // Room for its box here (what this form passes through is not in its way): on her feet, or a little to a side when
@@ -377,6 +378,17 @@ void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
                          state_ == PlayerState::Victory || state_ == PlayerState::Hidden || movementPower() || pipeHold_ > 0.0f || orbiting_))
         leaveRail();
     formes_.railMark = false;
+    // The Ombre melts in the core of a light (LightEntity marks her `lit` before her step): Nova again after kOmbreMelt s.
+    if (formes_.current() == Forme::Ombre && lit && alive()) {
+        formes_.melt += dt;
+        if (formes_.melt >= outremonde::kOmbreMelt) {
+            takeForme(w, Forme::Nova);
+            w.hint("L'Ombre a fondu à la lumière.", 2.5f);
+        }
+    } else {
+        formes_.melt = 0.0f;
+    }
+    lit = false;
     formes_.inEarth = formes_.earthMark && formes_.current() == Forme::Foreuse;
     formes_.earthMark = false;
 

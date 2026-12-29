@@ -178,7 +178,7 @@ void Enemy::sense(GameWorld& w) {
         Vec2 eye = box.center() + Vec2{0, -box.h * 0.25f};
         los = w.physics().lineOfSight(eye, playerPos_);
     }
-    playerVisible_ = p.alive() && !p.respawning() && inRange && los;
+    playerVisible_ = p.alive() && !p.respawning() && inRange && los && (def_.isBoss || !p.unseen());
     // Player motion, for the bosses' predictions (smoothed, per fixed step).
     if (havePlayerPos_) {
         Vec2 v = (playerPos_ - lastPlayerPos_) * 120.0f;

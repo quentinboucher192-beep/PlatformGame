@@ -874,6 +874,8 @@ private:
 class LightEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    /// L'Outremonde: an Ombre in its core (half its radius) is marked `lit` (Player::stepFormes melts her).
+    void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
 };
 

@@ -110,6 +110,11 @@ std::string sansCle(const std::string& sorte, const Partie* partie) {
 void CoffreEntity::interact(GameWorld& w) {
     Partie* p = w.outremonde.get();
     if (!p || ouvert_) return;
+    if (!w.player().canTake()) {
+        w.hint("Une ombre n'ouvre pas de coffre : reprends ta forme.", 3.0f);
+        w.playSound("sounds/ui_back.wav", box.center(), 0.5f);
+        return;
+    }
     const Catalogue& cat = p->catalogue();
     const std::vector<Pile> loot = butin(obj_);
     if (p->etat.sac.compte(Partie::cle(sorte_)) + p->etat.sac.compte("passe") <= 0) {
@@ -173,7 +178,7 @@ void ObjetEntity::fixedUpdate(GameWorld&, float dt) {
 
 void ObjetEntity::onPlayerEnter(GameWorld& w) {
     Partie* p = w.outremonde.get();
-    if (!p || removed || retry_ > 0.0f) {
+    if (!p || removed || retry_ > 0.0f || !w.player().canTake()) {
         playerInside = false;  // looked at again at the next step
         return;
     }
@@ -211,7 +216,7 @@ void SacTombeEntity::fixedUpdate(GameWorld&, float dt) {
 
 void SacTombeEntity::onPlayerEnter(GameWorld& w) {
     Partie* p = w.outremonde.get();
-    if (!p || removed || retry_ > 0.0f) {
+    if (!p || removed || retry_ > 0.0f || !w.player().canTake()) {
         playerInside = false;
         return;
     }

@@ -128,7 +128,7 @@ void grantHeartContainer(GameWorld& w, Player& p, int hearts, Vec2 at) {
 }
 
 void CollectibleEntity::onPlayerEnter(GameWorld& w) {
-    if (pickupDelay_ > 0.0f || removed) {
+    if (pickupDelay_ > 0.0f || removed || !w.player().canTake()) {
         playerInside = false;  // re-check next step
         return;
     }

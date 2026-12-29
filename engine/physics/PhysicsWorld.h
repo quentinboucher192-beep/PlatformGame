@@ -36,6 +36,8 @@ constexpr uint32_t MiniPass = 1u << 12;
 constexpr uint32_t LightOnly = 1u << 13;
 /// Soft earth: solid for everything but the Foreuse form, which digs it (SoftEarthEntity).
 constexpr uint32_t Soft = 1u << 14;
+/// A grate (om_grille): solid for everything but the Ombre form, which slips between its bars.
+constexpr uint32_t ShadowPass = 1u << 15;
 }  // namespace ColliderTag
 
 struct Collider {

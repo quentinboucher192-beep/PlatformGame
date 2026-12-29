@@ -993,7 +993,8 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 | Géante (gauche) | murs et sols fissurés (`cracked_wall`) brisés par son poids, petites créatures écrasées | deux fois la taille de Nova (rien ne passe sous 3 cases), lente, saute peu et une seule fois, ne monte aucune créature | Le Fondeur | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
 | Poisson (haut-droite) | nage libre et rapide sous l'eau, sans poids ; remonte les courants (ils ne la portent qu'au quart) ; bondit hors de l'eau | hors de l'eau, de petits bonds lents, aucun second saut ; n'attaque pas | Le Léviathan pâle | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
 | Ressort (bas-droite) | un saut chargé très haut (Saut tenu au sol), rebondit d'un mur à l'autre (cheminées) | ne court pas : avance par bonds ; n'attaque pas | L'Horloge sans aiguilles | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
-| Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
+| Ombre (bas-gauche) | passe les grilles et les rideaux de plasma ; aucune créature ne la voit quand elle avance lentement (un boss, si) | ne ramasse rien, n'ouvre aucun coffre, n'attaque pas ; fond au cœur d'une lumière | Le Jardinier renversé | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
+| Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossible à prendre |
 
 ### La Boule
 
@@ -1091,6 +1092,26 @@ Un ressort de 10×18 (`formeConfig`) : trois spires sur une semelle, le casque d
   [8, 24], ses clips `charge`, `hop`, `wall`, les autres clips de Nova en alias).
 * Elle ne change rien sans elle (même preuve que les autres formes).
 
+### L'Ombre
+
+La taille de Nova et ses gestes (saut, course, échelles, montures), en silhouette violette à visière lilas.
+
+* **Elle passe les grilles** (`om_grille`, tag `ShadowPass`) : des barreaux de fer, un mur pour tout le reste (Nova,
+  les autres formes, les créatures). Et **les rideaux de plasma** (`power_gate` « shield ») : un mur sans bouclier,
+  qui blesse Nova ; l'Ombre les traverse sans dégâts.
+* **Lente, personne ne la voit** (`Player::unseen`, `Enemy::sense`) : à 60 px/s ou moins (`kOmbreSneak`), aucune
+  créature ordinaire ne la repère, même tout près ; qui l'a déjà repérée la perd au bout de son délai ordinaire.
+  Plus vite, on la voit comme Nova. **Un boss la voit toujours.**
+* **Elle ne prend rien** (`Player::canTake`) : ni fragment, ni objet du monde, ni sac tombé ; un coffre lui dit de
+  reprendre sa forme. Ce qu'elle a laissé l'attend : redevenue Nova, elle le ramasse.
+* **Elle fond à la lumière** : au cœur d'une lumière (`light`, la moitié de son rayon), 0,5 s suffit
+  (`kOmbreMelt`, `FormeState::melt`, dans l'empreinte tant qu'elle fond) pour qu'elle redevienne Nova. Le halo,
+  plus loin, ne lui fait rien.
+* Elle n'attaque pas ; dans l'eau, elle nage comme Nova.
+* Planche : `sprites/player/nova_ombre.png` (`tools/assetgen/characters/nova_ombre.py` : la planche de Nova, mêmes
+  cadres et clips, repeinte en ombre).
+* Elle ne change rien sans elle (même preuve que les autres formes).
+
 ### Ce que Mini ouvre dans le monde
 
 `tools/levelgen/outremonde_formes.py`, appelé à la fin de `outremonde.py` (rien de ce qui existait ne bouge,
@@ -1168,6 +1189,7 @@ gouttière.
 | `soft_earth` « Terre meuble » | solide ; la Foreuse y entre et s'y déplace à 150 px/s sans gravité, chaque case touchée reste creusée pour tout le monde |
 | `om_gouttiere` « Gouttière » (`style` `pente` ou `looping`, `flip` : la pente monte vers la gauche) | ni mur ni sol pour personne : une ligne en travers de son rectangle qui porte la Boule seule. `pente` : du bas d'un côté au haut de l'autre, 8 px à plat à chaque bout (le haut arrive au ras du bord supérieur du rectangle : y poser la corniche). `looping` : le long du bas, un tour d'anneau haut comme le rectangle, puis la suite du bas. Elle prend une Boule qui roule ou retombe sur sa ligne (partout sur une pente, aux deux bouts plats d'un looping). Un looping de 6 cases de haut demande ~256 px/s au pied (`GutterEntity::ringSpeed`, 85 % de la pointe) : sans cet élan, elle ressort par où elle est entrée. Garder le rectangle libre de murs |
 | `om_battant` « Battant » | un mur pour tout le monde (Nova, son dash, les créatures) ; une Boule qui arrive dessus à 240 px/s ou plus (`kFlapSpeed`, 80 % de sa pointe) le pousse et passe, dans un sens comme dans l'autre ; il retombe 0,25 s après son passage, **une fois la place libre** : il attend tant qu'un joueur, une créature ou un bloc poussé s'y trouve (il n'enferme et n'écrase personne) ; un compagnon n'a pas de corps, un battant refermé ne le retient pas. Prévoir de chaque côté la place de l'élan (~8 cases de plat depuis l'arrêt). C'est le passage que **seule** la Boule ouvre, et seulement lancée |
+| `om_grille` « Grille » | des barreaux de fer de haut en bas, par cases de 16 px : un mur pour tout le monde (Nova, les autres formes, les créatures) ; l'Ombre passe entre ses barreaux (tag `ShadowPass`). C'est le passage que **seule** l'Ombre ouvre |
 
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
 planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png`, `nova_geante.png`
@@ -1176,13 +1198,14 @@ La Boule a ses propres scripts, qui n'écrivent que des images neuves : `sprites
 (`tools/assetgen/characters/nova_boule.py` : cadres de 20×20, pivot [10, 20], ses clips `roll` et `bounce`, les autres
 clips de Nova en alias) et `sprites/objects/outremonde_boule.png`
 (`tools/assetgen/environment/outremonde_boule_art.py` : rail, lumière du rail, jambe de force, battant, charnière).
-Le Poisson et le Ressort aussi : `sprites/player/nova_poisson.png`, `nova_ressort.png`
-(`tools/assetgen/characters/nova_poisson.py`, `nova_ressort.py`).
+Le Poisson, le Ressort et l'Ombre aussi : `sprites/player/nova_poisson.png`, `nova_ressort.png`, `nova_ombre.png`
+(`tools/assetgen/characters/nova_poisson.py`, `nova_ressort.py`, `nova_ombre.py`) et `sprites/objects/outremonde_ombre.png`
+(`tools/assetgen/environment/outremonde_ombre_art.py` : grille, linteau, reflet qui descend un barreau).
 
 **Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : ces scripts acceptent `--scale 2|4 --out DOSSIER` et
 écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
 elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
-lui-même ; Mini ×4, Foreuse, Géante, Boule, Poisson et Ressort : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+lui-même ; Mini ×4, Foreuse, Géante, Boule, Poisson, Ressort et Ombre : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
 
 ### Comment c'est fait
 

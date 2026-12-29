@@ -201,6 +201,7 @@ MoveOptions Player::moveOptions() const {
     if (formes_.forme != 0) {  // Outremonde: what her form passes through
         if (formes_.current() == outremonde::Forme::Mini) o.ignoreTags |= ColliderTag::MiniPass, o.light = !mount_;  // a creature under her is too heavy for a wire
         if (formes_.current() == outremonde::Forme::Foreuse) o.ignoreTags |= ColliderTag::Soft;
+        if (formes_.current() == outremonde::Forme::Ombre) o.ignoreTags |= ColliderTag::ShadowPass | ColliderTag::ShieldPass;  // grates, plasma curtains
     }
     return o;
 }

@@ -365,6 +365,40 @@ void FlapEntity::render(RenderContext& ctx) {
     mechart::drawSheet(ctx, kBouleSheet, "flap_hinge", {hinge.x - 8.0f, box.y - 4.0f, 16.0f, 8.0f}, tint);
 }
 
+// ----------------------------------------------------------------------------- grate
+
+void GrilleEntity::init(GameWorld& w) {
+    w.physics().add(box, ColliderKind::Solid, ColliderTag::ShadowPass, this);
+    look_ = mechart::lookNear(w, box);
+}
+
+void GrilleEntity::render(RenderContext& ctx) {
+    // Tiles of 16 px down from its top (the lintel first), across its width; iron in the tone of the place's metal.
+    // A glint runs down one bar after another (display only).
+    constexpr const char* kSheetOmbre = "sprites/objects/outremonde_ombre";
+    const Color tint = mechart::metal(look_, {226, 226, 236, 255});
+    const uint32_t seed = mechart::seedOf(id());
+    int row = 0;
+    for (float y = 0.0f; y < box.h - 0.01f; y += kTile, ++row) {
+        const float h = std::min(kTile, box.h - y);
+        for (float x = 0.0f; x < box.w - 0.01f; x += kTile) {
+            const float w = std::min(kTile, box.w - x);
+            const Rect part{0.0f, 0.0f, w, h};
+            const std::string name = row == 0 ? std::string("grille_top") : mechart::variant("grille", 2, seed + static_cast<uint32_t>(row) * 5U);
+            mechart::drawSheet(ctx, kSheetOmbre, name, {box.x + x, box.y + y, w, h}, tint, &part);
+        }
+    }
+    const float t = ctx.time * 0.9f + static_cast<float>(seed % 89U) * 0.21f;
+    const int bars = std::max(1, static_cast<int>(box.w / kTile)) * 3;
+    const int which = static_cast<int>(t) % bars;
+    const float k = t - std::floor(t);
+    const float bx = box.x + static_cast<float>(which / 3) * kTile + (2.5f + 4.5f * static_cast<float>(which % 3)) - 1.0f;
+    const int frame = std::min(3, static_cast<int>(k * 4.0f));
+    if (box.h >= 2.0f * kTile)
+        mechart::drawSheet(ctx, kSheetOmbre, "grille_glint" + std::to_string(frame), {bx, box.y + kTile * 0.5f + (box.h - 1.5f * kTile) * k, 4.0f, 8.0f},
+                           Color{255, 255, 255, 200});
+}
+
 namespace outremonde {
 void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry) {
     registry["om_gouttiere"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<GutterEntity>(o); };
@@ -372,6 +406,7 @@ void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry) {
     registry["crevice"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<CreviceEntity>(o); };
     registry["wire"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<WireEntity>(o); };
     registry["soft_earth"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<SoftEarthEntity>(o); };
+    registry["om_grille"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<GrilleEntity>(o); };
 }
 }  // namespace outremonde
 

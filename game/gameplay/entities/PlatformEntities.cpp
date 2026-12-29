@@ -720,7 +720,7 @@ void PowerGateEntity::fixedUpdate(GameWorld& w, float dt) {
     // Plasma curtains hurt when crossed without the shield.
     if (power_ == "shield")
         w.forEachPlayer([&](Player& p) {  // 2.62: every player of a team (alone: the only one)
-            if (!p.alive() || p.shieldActive() || !box.expanded(1).intersects(p.box)) return;
+            if (!p.alive() || p.shieldActive() || p.forme() == outremonde::Forme::Ombre || !box.expanded(1).intersects(p.box)) return;
             DamageInfo d;
             d.amount = 1;
             d.type = DamageType::Hazard;

@@ -1,0 +1,47 @@
+{
+ "texture": "sprites/objects/outremonde_ombre.png",
+ "frames": {
+  "grille_top": [
+   0,
+   0,
+   16,
+   16
+  ],
+  "grille0": [
+   16,
+   0,
+   16,
+   16
+  ],
+  "grille1": [
+   32,
+   0,
+   16,
+   16
+  ],
+  "grille_glint0": [
+   48,
+   0,
+   4,
+   8
+  ],
+  "grille_glint1": [
+   52,
+   0,
+   4,
+   8
+  ],
+  "grille_glint2": [
+   56,
+   0,
+   4,
+   8
+  ],
+  "grille_glint3": [
+   60,
+   0,
+   4,
+   8
+  ]
+ }
+}

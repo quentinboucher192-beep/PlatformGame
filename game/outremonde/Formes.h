@@ -117,6 +117,10 @@ inline constexpr float kRessortLow = 40.0f;
 inline constexpr float kRessortHigh = 150.0f;
 inline constexpr float kRessortCharge = 0.8f;
 inline constexpr float kRessortKick = 40.0f;
+/// Ombre: no creature sees her (a boss always does) while she goes no faster than kOmbreSneak px/s; the core of a
+/// light (half its radius) melts her back into Nova after kOmbreMelt s in it.
+inline constexpr float kOmbreSneak = 60.0f;
+inline constexpr float kOmbreMelt = 0.5f;
 inline constexpr float kRessortFree = 0.35f;  // s she flies as a wall sent her, the stick ignored (a chimney, not one wall)
 
 /// The forms of a player, in the simulation (hashed while she owns one: simulationStateHash).
@@ -134,6 +138,7 @@ struct FormeState {
     float railS = 0.0f;          // … where along it (px)
     float railV = 0.0f;          // … and how fast (px/s, along its direction)
     float charge = 0.0f;         // Ressort: s of Jump held on the ground (her leap, charging)
+    float melt = 0.0f;           // Ombre: s she has stood in the core of a light
     // Display only.
     float refused = 0.0f;  // s left of the wheel's « no room here »
     float morph = 0.0f;    // s left of the change shown (kMorphTime)

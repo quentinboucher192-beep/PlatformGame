@@ -46,6 +46,14 @@ void DecorEntity::render(RenderContext& ctx) {
     }
 }
 
+void LightEntity::fixedUpdate(GameWorld& w, float) {
+    w.forEachPlayer([&](Player& p) {
+        if (p.forme() != outremonde::Forme::Ombre) return;
+        const float r = obj_.prop<float>("radius", 80.0f) * 0.5f;
+        if ((p.center() - box.center()).lengthSq() <= r * r) p.lit = true;
+    });
+}
+
 void LightEntity::render(RenderContext& ctx) {
     Color c = Color::fromHex(obj_.propStr("color", "#39f0d8"));
     float radius = obj_.prop<float>("radius", 80.0f);
