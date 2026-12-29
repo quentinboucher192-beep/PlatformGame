@@ -149,7 +149,7 @@ public:
     /// still to come (queued, decoding, decoded or being sent).
     size_t pumpPrefetch(double budgetMs);
     size_t prefetchPending() const;
-    /// 2.237 (docs/PERFORMANCE.md « La carte de la pause »): images drawn small — the pause map's picture, the whole level
+    /// 2.236.1 (docs/PERFORMANCE.md « La carte de la pause »): images drawn small — the pause map's picture, the whole level
     /// a few times smaller than in the game. Between begin and end, an image whose pixels are asked for is read at ×1
     /// (a ×2 / ×4 file reduced, never its own pixels: up to 16 times less memory), and remembered; releaseSmall() gives
     /// back the pixels so read once the picture holds them (read again, at the scale decided then, when next drawn).
@@ -376,11 +376,11 @@ private:
     uint64_t smallMaxBytes_ = 256u << 10;
     std::unordered_set<std::string> pinned_;  // 2.143.1: cache keys (path|p, path|l)
     size_t pixelsDropped_ = 0;
-    int smallDraw_ = 0;                          // 2.237: beginSmallDraw / endSmallDraw
-    std::unordered_set<std::string> smallAsked_;  // 2.237: cache keys read at ×1 for a small drawing
-    /// 2.237: `key` (its texture `t`, holding pixels) gives them back, read again from its file when next drawn.
+    int smallDraw_ = 0;                          // 2.236.1: beginSmallDraw / endSmallDraw
+    std::unordered_set<std::string> smallAsked_;  // 2.236.1: cache keys read at ×1 for a small drawing
+    /// 2.236.1: `key` (its texture `t`, holding pixels) gives them back, read again from its file when next drawn.
     void dropToLazy(const std::string& key, const TexturePtr& t);
-    /// 2.237: something decodes or sends `key` (queued, decoding, decoded, being sent).
+    /// 2.236.1: something decodes or sends `key` (queued, decoding, decoded, being sent).
     bool pendingFor(const std::string& key) const;
     size_t piecesSent_ = 0, chunkedUploads_ = 0;
     // 2.143.1: a large image being sent in pieces of rows (pumpPrefetch), its texture handed out without its pixels

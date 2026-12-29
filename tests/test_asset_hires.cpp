@@ -719,7 +719,7 @@ TEST_CASE("high-res textures: a ×2 file held on this computer, checked and draw
     fs::remove_all(root);
 }
 
-TEST_CASE("high-res textures: an image read for the pause map (drawn small) is read at ×1, then given back (2.237)") {
+TEST_CASE("high-res textures: an image read for the pause map (drawn small) is read at ×1, then given back (2.236.1)") {
     // The 2.235.0 report: the pause map of L'Outremonde drew the whole level in its picture, and every enemy's sheet it
     // reached was read at its own scale (×4: 168 Mo for one boss) — the textures from 502 Mo to 1078 Mo on a PC with
     // 52 Mo free, the graphics driver stopped 7 to 12 s.

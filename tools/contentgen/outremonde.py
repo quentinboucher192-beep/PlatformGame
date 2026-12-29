@@ -1497,6 +1497,87 @@ def nuages():
     return [virebise, piqueciel, tonnebond]
 
 
+# ====================================================================== le gardien des nuages
+NIGHT, MOON, MOONLESS = "#8fa8ff", "#e8f0ff", "#4a5a9a"  # la brume de nuit, la lanterne-lune, la nuit sans lune
+LUNE = dict(projectile="lune_pleine", gravity=0, hitEffect="ice_burst", sound="sounds/boomerang_throw.wav")
+ETOILE = dict(projectile="etoile", gravity=0, projectileRadius=5, warningEffect="eruption_warning_spore",
+              hitEffect="hit_spark", sound="sounds/spore_spit.wav")
+
+
+def agnelune():
+    """Le troupeau du Berger des lunes (2.237) : une petite lune laineuse qui vole doucement vers Nova et vient s'y
+    frotter ; trois coups la crèvent."""
+    return enemy(
+        "agnelune", "Agnelune",
+        "Une petite lune laineuse du troupeau du Berger. Elle vient se frotter à toi, comme un agneau : ça brûle.",
+        "flying", [12, 12], 3,
+        # Elle plane au-dessus de Nova, puis vient doucement se frotter à elle (une ruée lente, annoncée).
+        [_atk("frottement", "Frottement de laine", "lunge", 1, 70, 0.6, 0.35, 0.7, 2.2, "move", "move", lungeSpeed=140,
+              knockback=110)],
+        flying=True, movement="fly", reaction="chase", speed=34, chase=1.0, contact=1, knockback=0.6, detect=320,
+        attack_range=70, lose=900, preferred=40, score=60, drops=[energy(0.25)], light=MOON, radius=22, los=False)
+
+
+def berger_des_lunes():
+    """Le gardien de la Mer de nuages (2.237) : il plane au-dessus de la mer d'orage et mène son troupeau d'agnelunes.
+    Nova n'a pas encore l'Hélicoptère (c'est ce qu'il garde) : tout se gagne à pied, de nuage en nuage.
+
+    Sa mécanique : « les lunes renvoyées ». Sa Lune lancée revient (boomerang) ; un coup ou l'onde de Nova la pare
+    (bounceOnPlayerAttack) et la lui renvoie : touché, il est étourdi 2,5 s (stunShooter) et sa lanterne, qu'on ne peut
+    pas frapper le reste du temps (whileStunned), est à découvert (× 2). Tout s'annonce ; rien n'est inévitable depuis
+    un nuage : les étoiles tombent en file sans toucher la place de Nova (stagger 0, nombre pair), la Lune pleine est
+    lente et se brise au-dessus d'elle, la Ronde tourne autour de lui avant de partir."""
+    attacks = [
+        # Près de lui : la crosse balaie (la houlette blesse pendant ce coup, hurtDuring).
+        _atk("houlette", "Coup de houlette", "melee", 2, 80, 0.7, 0.3, 0.7, 2.8, "telegraph_houlette", "houlette",
+             knockback=240),
+        # La mécanique signature : elle va jusqu'à sa portée et revient ; parée, elle l'étourdit.
+        _atk("lune_lancee", "Lune lancée", "projectile", 1, 240, 0.75, 0.25, 0.6, 3.2, "telegraph_lancer", "lancer",
+             weight=2.0, projectileSpeed=150, count=1, spread=0, lead=0, boomerang=True, bounceOnPlayerAttack=True,
+             stunShooter=2.5, projectileRadius=8, origin=[16, -40], knockback=160, **LUNE),
+        # Trois agnelunes tournent autour de lui 1,4 s, puis partent chacune vers Nova (l'anneau s'ouvre).
+        _atk("ronde_du_troupeau", "Ronde du troupeau", "spread", 1, 420, 0.8, 0.3, 0.6, 5.0, "telegraph_ronde", "ronde",
+             projectile="agnelune", projectileSpeed=95, gravity=0, count=3, spread=0, orbitFirst=1.4, orbitRadius=46,
+             projectileRadius=6, knockback=140, hitEffect="hit_spark", sound="sounds/inhale.wav"),
+        _atk("sifflet", "Sifflet", "summon", 0, 900, 0.9, 0.4, 0.8, 11, "telegraph", "sifflet", summonId="agnelune",
+             summonCount=2, maxSummoned=4, sound="sounds/boss_roar.wav"),
+        # Quatre étoiles en file autour de Nova, aucune sur elle (à 40 px de part et d'autre, les écarts du moteur compris :
+        # ±6 à la cible, ±4 au départ, ±11 de dérive pendant la chute) : ne pas bouger.
+        _atk("pluie_d_etoiles", "Pluie d'étoiles", "rain", 1, 640, 0.85, 0.3, 0.5, 3.6, "telegraph_pluie", "pluie",
+             projectileSpeed=110, count=4, spread=80, stagger=0, lead=0.6, rainHeight=110, knockback=140, **ETOILE),
+        # Grande, lente : elle se brise au-dessus de Nova en six éclats, tout autour.
+        _atk("lune_pleine", "Lune pleine", "projectile", 1, 520, 0.95, 0.3, 0.7, 6.0, "telegraph_lancer", "lancer",
+             projectileSpeed=70, count=1, spread=0, lead=0.3, projectileRadius=12, origin=[16, -40], split=6,
+             splitSpeed=120, splitProjectile="eclat_lune", knockback=180, **{**LUNE, "hitEffect": "crystal_shatter"}),
+    ]
+    first = ["houlette", "lune_lancee", "ronde_du_troupeau"]
+    second = first + ["sifflet"]
+    third = second + ["pluie_d_etoiles", "lune_pleine"]
+    d = enemy("berger_des_lunes", "Le Berger des lunes",
+              "Un grand berger de brume de nuit, le masque en croissant, la cape pleine d'étoiles. Il mène ses lunes "
+              "au-dessus de l'orage, et la lanterne de sa houlette ne s'éteint jamais.",
+              "miniboss", [56, 80], 72, attacks, flying=True, movement="fly", reaction="keepDistance", speed=46,
+              chase=1.2, contact=2, knockback=1, detect=420, attack_range=240, lose=2400, preferred=130,
+              mult={"charge_shot": 1.2, "wave": 1.2}, score=7000, drops=[health(1.0), energy(1.0)], light=MOON,
+              radius=120, sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    d["boss"] = {"title": "LE BERGER DES LUNES, GARDIEN DES NUAGES", "barColor": NIGHT, "enrageTime": 75, "phases": [
+        phase("Le troupeau", 1.0, first, lightColor=MOON),
+        phase("La transhumance", 0.66, second, 1.1, 0.9, "Le Berger des lunes siffle : son troupeau accourt !",
+              summon=True, lightColor=NIGHT),
+        phase("La nuit sans lune", 0.33, third, 1.2, 0.8,
+              "La nuit tombe sans lune : les étoiles se décrochent ! Renvoie-lui sa lune.", lightColor=MOONLESS),
+    ]}
+    # Le masque et la lanterne sont ses points faibles ; la lanterne ne se frappe qu'étourdi. La cape est un blindage.
+    d["parts"] = {"profile": "rig", "roles": {
+        "masque": {"role": "weak", "damage": 2},
+        "lanterne": {"role": "weak", "damage": 2, "whileStunned": True},
+        "corps": {"role": "normal", "damage": 1},
+        "cape": {"role": "armour", "damage": 0.5},
+        "houlette": {"role": "normal", "damage": 1, "hurtDuring": ["houlette"]}}}
+    d["partsFromVersion"] = 17
+    return d
+
+
 # ====================================================================== le gardien des lacs
 def leviathan_pale():
     # stagger 0 : la file est centrée sur Nova. Cinq bulles, dont une sur elle : un pas ; quatre gouttes, aucune sur elle :
@@ -1893,7 +1974,7 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()]), ("nuages", nuages())):
+                            ("lacs", lacs() + [leviathan_pale()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

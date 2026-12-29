@@ -31,7 +31,8 @@ queue, pattes, griffes, souffle pour un dragon ; le corps pour les autres), chac
   * `profile` : le découpage à utiliser ;
   * `roles` : pour chaque partie, son rôle (`weak` point faible, `normal`, `armour` blindée, `hurt` blesse) et son
     multiplicateur de dégâts (`damage`) ;
-  * `hurtDuring` : les attaques pendant lesquelles la partie blesse aussi (la tête pendant la morsure).
+  * `hurtDuring` : les attaques pendant lesquelles la partie blesse aussi (la tête pendant la morsure) ;
+  * `whileStunned` (2.237) : la partie n'est frappée que pendant que le boss est étourdi (la lanterne du Berger des lunes).
 
   Ces règles ne font pas partie de la définition de l'ennemi (`EnemyDefinition`), ni donc de l'empreinte des
   niveaux classés : aucun record n'est effacé.

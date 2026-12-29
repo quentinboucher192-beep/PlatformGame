@@ -72,6 +72,9 @@ complet (`data/enemies/pyrrhax.json`, `tests/test_hitparts.cpp`).
   souffle, les dards ou les pointes qui blessent. Adaptez-le à chaque boss.
 * `hurtDuring` : les identifiants des attaques pendant lesquelles une partie blesse aussi. Exemple : la tête pendant
   `morsure`. Une ruée (`lunge`) d'un boss par parties ne blesse que par ces parties.
+* `whileStunned` (2.237, booléen, écrit seulement quand il est mis) : la partie n'est frappée que pendant que le boss
+  est étourdi ; le reste du temps un coup la traverse et atteint ce qui est derrière. Exemple : la lanterne du Berger
+  des lunes, à découvert quand sa lune renvoyée l'a étourdi (`stunShooter`, [ENEMY_FORMAT.md](ENEMY_FORMAT.md) § 3.2).
 * `partsFromVersion` : la version de simulation à partir de laquelle son combat utilise les parties. Les boss
   des étapes c, d et e utilisent 17. Un replay d'une version plus ancienne rejoue avec la boîte. Sans ce champ, la
   fiche montre les parties et le combat garde la boîte.

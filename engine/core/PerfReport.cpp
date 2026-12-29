@@ -58,7 +58,7 @@ std::string summaryOf(const Snapshot& s) {
     for (const ActionStat& a : s.actions)
         if (a.slow > 0 && (!worst || a.worstMs > worst->worstMs)) worst = &a;
     if (worst) out += std::format(" · {} : {} ms", worst->name, static_cast<int64_t>(std::lround(worst->worstMs)));
-    // 2.237: a minimised window's minutes, slowed on purpose, said apart (never in the average).
+    // 2.236.1: a minimised window's minutes, slowed on purpose, said apart (never in the average).
     if (s.hiddenMs >= 60000.0) out += std::format(" · {} min fenêtre réduite, hors des mesures", static_cast<int64_t>(std::lround(s.hiddenMs / 60000.0)));
     return out;
 }

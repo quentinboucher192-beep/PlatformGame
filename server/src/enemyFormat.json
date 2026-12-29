@@ -712,6 +712,12 @@
     "min": 0.0,
     "type": "number"
    },
+   "stunShooter": {
+    "default": "0",
+    "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "summonCount": {
     "default": "2",
     "max": 8.0,
@@ -1932,6 +1938,12 @@
     "telegraph",
     "walk"
    ],
+   "animations/agnelune.json": [
+    "death",
+    "hurt",
+    "idle",
+    "move"
+   ],
    "animations/aieule_racine.json": [
     "attack",
     "bond",
@@ -2058,6 +2070,23 @@
     "idle",
     "move",
     "telegraph"
+   ],
+   "animations/berger_des_lunes.json": [
+    "death",
+    "houlette",
+    "hurt",
+    "idle",
+    "lancer",
+    "move",
+    "pluie",
+    "ronde",
+    "sifflet",
+    "stunned",
+    "telegraph",
+    "telegraph_houlette",
+    "telegraph_lancer",
+    "telegraph_pluie",
+    "telegraph_ronde"
    ],
    "animations/bibliothecaire.json": [
     "attack",
@@ -4224,6 +4253,7 @@
   ],
   "projectile": [
    "acid_glob",
+   "agnelune",
    "aigrette",
    "aurora_shard",
    "bille",
@@ -4244,11 +4274,13 @@
    "creuset_plein",
    "drone_bolt",
    "drupe",
+   "eclat_lune",
    "ecrou",
    "ember",
    "embrun_pale",
    "energy_disc",
    "etincelle_fer",
+   "etoile",
    "feather",
    "filet_sable",
    "fireball",
@@ -4265,6 +4297,7 @@
    "larme_scorie",
    "ligule",
    "limaille",
+   "lune_pleine",
    "magma_glob",
    "meteor",
    "mine",

@@ -602,6 +602,8 @@ void EnemyShots::parry(GameWorld& w, Projectile& p, Vec2 from) {
     p.vel = dir * speed;
     p.gravity = 0.0f;
     p.homing = 0.0f;
+    p.stunOnHit = p.rules->stunShooter;  // 2.237: its shooter reels when it hits it
+    p.stunTarget = p.st.shooter;
     p.fromPlayer = true;
     p.reflected = true;
     p.type = DamageType::Wave;

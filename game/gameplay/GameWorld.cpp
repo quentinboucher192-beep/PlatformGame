@@ -781,6 +781,8 @@ void GameWorld::updateProjectiles(float frameDt) {
                     AttackScope shot(*this, p.attackTag);  // 2.54 (statistics)
                     e->takeDamage(*this, d);
                 }
+                // 2.237 (« stunShooter »): a parried moon back on its shooter: it reels.
+                if (p.stunOnHit > 0.0f && e->uid() == p.stunTarget) EnemyMechanics::stun(*e, *this, p.stunOnHit);
                 p.hitTargets.push_back(e.get());
                 particles_.emit(p.hitEffect, p.pos, 0.8f);
                 if (!p.hitSound.empty()) playSound(p.hitSound, p.pos, 0.7f);
