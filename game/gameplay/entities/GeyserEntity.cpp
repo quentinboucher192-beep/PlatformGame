@@ -3,6 +3,8 @@
 
 #include "game/gameplay/entities/GeyserEntity.h"
 
+#include "game/gameplay/entities/Entities.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -11,6 +13,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/LiquidBody.h"
+#include "game/gameplay/entities/Entities.h"
 #include "game/player/Player.h"
 
 namespace cosmic {
@@ -22,6 +25,15 @@ void GeyserEntity::init(GameWorld& w) {
     mouth_ = geyserMouth(obj_);
     clock_ = 0.0f;
     state_ = geyserAt(spec_, clock_);
+    pool_ = nullptr;  // display only: its jet is seen rising out of the pool its mouth is in
+    for (const auto& e : w.entities()) {
+        const auto* l = dynamic_cast<const LiquidEntity*>(e.get());
+        if (l && !l->bubble() && mouth_.x >= l->box.x && mouth_.x <= l->box.right() && mouth_.y > l->box.y + 1.0f &&
+            mouth_.y <= l->box.bottom() + 1.0f) {
+            pool_ = l;
+            break;
+        }
+    }
     if (!hurts()) {
         top_ = w.physics().add({mouth_.x - spec_.width * 0.5f, mouth_.y - kTop, spec_.width, kTop}, ColliderKind::OneWay, 0, this, true);
         w.physics().setEnabled(top_, false);
@@ -121,14 +133,16 @@ std::string GeyserEntity::debugInfo() const {
 
 void GeyserEntity::render(RenderContext& ctx) {
     if (!ctx.editor) {
-        drawGeyser(ctx, kind_, mouth_, spec_.width, state_, ctx.time);
+        drawGeyser(ctx, kind_, mouth_, spec_.width, state_, ctx.time, 1.0f,
+                   pool_ ? std::optional<float>(pool_->surfaceAt(mouth_.x)) : std::nullopt);
         return;
     }
     // In the editor (its clock stands still): the jet at its full height, and its outline.
     GeyserState shown;
     shown.height = spec_.height;
     shown.jetting = true;
-    drawGeyser(ctx, kind_, mouth_, spec_.width, shown, ctx.time, 0.6f);
+    drawGeyser(ctx, kind_, mouth_, spec_.width, shown, ctx.time, 0.6f,
+               pool_ ? std::optional<float>(pool_->surfaceAt(mouth_.x)) : std::nullopt);
     // In the editor: the column at its full height (and where it bursts from).
     const Rect full = geyserColumn(mouth_, spec_.width, spec_.height);
     const Color c = hurts() ? Color{255, 140, 60, 200} : Color{110, 190, 255, 200};

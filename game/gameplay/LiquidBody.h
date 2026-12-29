@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string_view>
 
 #include "engine/core/Math.h"
@@ -112,9 +113,11 @@ void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, c
 
 /// Simulation 48: a geyser (object « geyser »): its mouth bubbling as it warns, its column of `width` px rising from
 /// `mouth` as high as `state` says, flowing up, its spray at the top — everything from its sheet
-/// (tools/assetgen/environment/liquid_geysers.py, animations/liquid_geysers.json). `alpha` scales it. Display only.
+/// (tools/assetgen/environment/liquid_geysers.py, animations/liquid_geysers.json). `alpha` scales it. `surface`: a
+/// mouth in a pool (its surface over the mouth, < mouth.y) — the jet is seen rising out of the liquid there, the
+/// liquid churning around it, not through the pool from its floor. Display only.
 void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 mouth, float width, const GeyserState& state, float t,
-                float alpha = 1.0f);
+                float alpha = 1.0f, std::optional<float> surface = std::nullopt);
 
 /// A toxic mist hanging in a zone, drifting, rising from its floor (the acid's haze). Display only.
 void drawToxicMist(RenderContext& ctx, const Rect& box, float shown);

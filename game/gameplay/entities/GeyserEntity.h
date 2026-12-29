@@ -13,6 +13,8 @@
 
 namespace cosmic {
 
+class LiquidEntity;
+
 class GeyserEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
@@ -51,6 +53,7 @@ private:
     uint32_t top_ = 0;  // a column of water: the one-way platform of its top
     bool topOn_ = false;
     float fxTimer_ = 0.0f;
+    const LiquidEntity* pool_ = nullptr;  // the pool its mouth is in (display only: the jet seen out of its surface)
 };
 
 }  // namespace cosmic
