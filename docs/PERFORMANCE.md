@@ -418,6 +418,27 @@ de titre. Elle ne retire en partant que les épingles qu'elle a posées : celles
 restent. Mesuré (test « trailer: its images stay while it loops », la vraie bande-annonce sur le vrai menu, la règle
 des 15 s appliquée chaque seconde) : sur deux tours, **84 images rendues puis relues avant, 0 après**.
 
+### « Activées », sur un PC à court de mémoire (2.237)
+
+Rapports 2.235.0 (Intel UHD, 7,8 Go dont 93 % déjà pris dans le menu) : « Textures haute résolution » sur **Activées**,
+1 060 Mo d'images ×2 / ×4 tenues dans L'Outremonde (le budget d'Auto : 384 Mo), 52 Mo libres — le joueur y voyait
+7 images/s. Une carte intégrée prend sa mémoire dans celle du PC : au-delà, Windows pagine. Depuis 2.237, tant que le PC
+est à court de mémoire (`Application` : 85 % pris ou moins de 1,5 Go libres ; il n'en sort qu'à 75 % et 3 Go, pour ne
+pas aller et venir), « Activées » tient le budget d'Auto (`ResourceManager::setShortOfMemory`) : les images au-delà sont
+relues à ×1 par un ouvrier, les plus grosses d'abord, et les nouvelles décidées comme en Auto. Paramètres › Graphismes
+le dit sous l'option ; les rapports ont `hires_guard` = 1. Auto et Désactivées ne changent pas. Vérifié par
+`tests/test_asset_hires.cpp` (« « Activées » keeps to Auto's budget… »).
+
+### Les écritures du démarrage (2.237)
+
+Le même rapport 2.234.0 : « Arrêt : 746 ms · Écriture d'un fichier » sur l'écran de démarrage. Mesuré ici (`strace` des
+ouvertures en écriture du fil principal, deuxième lancement d'un même dossier) : à chaque démarrage, le fil principal
+réécrivait les réponses de Cosmic Online (`online/campaign/unlocks.json`, `online/outremonde_prices.json`,
+`_forces`, `_creatures`, `_formes`), `saves/news.json` et les index des révisions (`online/campaign/index.json`,
+`online/enemies/index.json`) — un antivirus qui lit chaque fichier écrit en fait un arrêt. Depuis 2.237 elles passent
+par l'écriture en arrière-plan (`FileUtil::saveJsonSoon`, `writeTextAtomicSoon`), relues aussitôt comme les sauvegardes.
+Vérifié par `tests/test_main_thread_writes.cpp` (« the files Cosmic Online gives back at each start… »).
+
 ### La fenêtre réduite hors des mesures (2.237)
 
 Rapport « slow » 2.234.0 : « 32 images/s en moyenne » sur NotificationsScene, la phase la plus lourde étant « Attente

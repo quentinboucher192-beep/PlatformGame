@@ -305,7 +305,7 @@ int ResourceManager::decideScale(const std::string& key, int fileScale, int w, i
     // 2.154: a card that holds less than this file's side (an older one: 8192) takes it at the largest scale it holds.
     int fit = fileScale;
     while (fit > 1 && std::max(w, h) / (fileScale / fit) > maxTextureSide_) fit /= 2;
-    if (hiresMode_ == hires::Mode::On || fit == 1) return fit;
+    if ((hiresMode_ == hires::Mode::On && !shortOfMemory_) || fit == 1) return fit;
     if (hiresReserved_.count(key)) return fit;  // decided already for a job of the same file
     // Auto: the high-resolution images holding pixels, those being read, and this one, within the budget.
     const uint64_t bytes = static_cast<uint64_t>(w / (fileScale / fit)) * static_cast<uint64_t>(h / (fileScale / fit)) * 4u;
@@ -366,6 +366,38 @@ void ResourceManager::setHiresMode(hires::Mode mode) {
         reloadInPlace(t, key, file, t->source(), key.compare(bar, std::string::npos, "|p") == 0, fileScale_[file]);
     }
     if (!redo.empty()) Log::info("Textures haute résolution : {} image(s) relue(s)", redo.size());
+}
+
+void ResourceManager::setShortOfMemory(bool shortOf) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (shortOf == shortOfMemory_) return;
+    shortOfMemory_ = shortOf;
+    if (hiresMode_ != hires::Mode::On) return;
+    Log::info("Textures haute résolution : {}", shortOf ? "mémoire du PC presque pleine, limitées comme en Auto" : "mémoire de nouveau disponible");
+    if (shortOf) keepToBudget();
+}
+
+void ResourceManager::keepToBudget() {
+    // The images holding ×2 / ×4 pixels beyond Auto's budget: read again in place by a worker, the largest first, as a
+    // change of the mode does (each decided again: ×1 beyond the budget).
+    std::vector<std::pair<std::string, TexturePtr>> held;
+    for (const auto& [key, t] : textures_)
+        if (t && t->loaded() && t->scale() > 1 && key.rfind('|') != std::string::npos) held.emplace_back(key, t);
+    std::sort(held.begin(), held.end(), [](const auto& a, const auto& b) { return a.second->bytes() > b.second->bytes(); });
+    uint64_t total = Texture::hiresBytes();
+    size_t redone = 0;
+    for (const auto& [key, t] : held) {
+        if (total <= hiresBudget_) break;
+        const size_t bar = key.rfind('|');
+        const std::string file = key.substr(0, bar);
+        const auto fs = fileScale_.find(file);
+        if (fs == fileScale_.end() || fs->second <= 1) continue;
+        total -= std::min(total, t->bytes());
+        releaseReserve(key);
+        reloadInPlace(t, key, file, t->source(), key.compare(bar, std::string::npos, "|p") == 0, fs->second);
+        ++redone;
+    }
+    if (redone > 0) Log::info("Textures haute résolution : {} image(s) relue(s) à ×1 (mémoire du PC presque pleine)", redone);
 }
 
 void ResourceManager::setHiresBudget(uint64_t bytes) {

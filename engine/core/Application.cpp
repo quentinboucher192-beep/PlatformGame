@@ -436,6 +436,7 @@ void Application::publishDiagnostics() {
     diag::setContext("hires_mb", static_cast<int64_t>(b.hiresBytes >> 20));
     diag::setContext("hires_textures", static_cast<int64_t>(b.hires));
     diag::setContext("hires_reduced", static_cast<int64_t>(b.reduced));
+    diag::setContext("hires_guard", static_cast<int64_t>(resources_.hiresGuarded() ? 1 : 0));
     diag::setContext("animations", static_cast<int64_t>(b.animations));
     diag::setContext("sounds", static_cast<int64_t>(audio_.cachedSounds()));
     diag::setContext("sound_mb", static_cast<int64_t>(audio_.cachedBytes() >> 20));
@@ -512,6 +513,11 @@ void Application::publishDiagnostics() {
         }
         // 2.143.1: short of memory (a PC whose RAM is 85 % used, or with less than 1,5 Go free): images released sooner.
         lowMemory_ = (m.loadPercent >= 0 && m.loadPercent >= kLowMemoryLoad) || (m.availPhys > 0 && m.availPhys < kLowMemoryFree);
+        // 2.237: « Activées » kept to Auto's budget meanwhile; until the PC has clearly more again (the images given back
+        // free some of it: never back and forth).
+        hiresShort_ = hiresShort_ ? (m.loadPercent >= 0 && m.loadPercent >= kLowMemoryLoad - 10) || (m.availPhys > 0 && m.availPhys < 2 * kLowMemoryFree)
+                                  : lowMemory_;
+        resources_.setShortOfMemory(hiresShort_);
     }
     // The memory's history (each report shows it): every five minutes of the session.
     const uint64_t now = SDL_GetTicksNS();
