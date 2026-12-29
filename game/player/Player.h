@@ -132,6 +132,10 @@ struct ParkedMount {
     Animator anim;  // display only
 };
 
+/// 2.236: a creature standing at `feet` as if she had left it there (its animation set: display), for
+/// GameWorld::parkedMounts (L'Outremonde: her mount waiting where a visit starts).
+ParkedMount parkedMount(GameWorld& w, std::shared_ptr<const EnemyDefinition> def, float hp, float stamina, Vec2 feet, float facing);
+
 /// The player character: state machine, precise platforming physics, melee combat,
 /// powers, health / energy and animation selection.
 class Player {
@@ -338,7 +342,9 @@ public:
     const Mount* mount() const { return mount_ ? &*mount_ : nullptr; }
     /// Onto `def` (a creature just tamed, or one left standing) at its feet, with what it has left. false: no room for
     /// the two of them there (she stays as she was).
-    bool mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared, float hp, float stamina, Vec2 feet, float facing);
+    /// `quiet` (2.236, a visit of L'Outremonde that starts on its mount): no notice when there is no room.
+    bool mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared, float hp, float stamina, Vec2 feet, float facing,
+                 bool quiet = false);
     /// Off it (Interact): it stays standing where she leaves it (GameWorld::parkedMounts). A flyer anywhere, a swimmer
     /// in the water or on the ground, the others on the ground. false: not here.
     bool dismount(GameWorld& w);

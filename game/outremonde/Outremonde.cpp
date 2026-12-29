@@ -217,12 +217,34 @@ Json Save::toJson() const {
     if (equipes) j["equipped"] = *equipes;
     else j.erase("equipped");  // never chosen (what was read there was no list)
     if (formes.owned != 0) j["formes"] = formes.toJson();  // étape 3 (absent: no form won)
+    if (!monture.empty()) j["monture"] = monture.toJson();  // 2.236 (absent: none)
+    else j.erase("monture");
     // The vif: always written, over what was read (the sub-keys of a later version stay).
     Json v = jfield(j, "vif");
     if (!v.is_object()) v = Json::object();
     v.update(vif.toJson());
     j["vif"] = std::move(v);
     return j;
+}
+
+Json MontureSave::toJson() const {
+    Json j{{"espece", espece}, {"montee", montee}};
+    if (pv) j["pv"] = *pv;
+    return j;
+}
+
+MontureSave MontureSave::fromJson(const Json& j) {
+    MontureSave m;
+    if (!j.is_object()) return m;
+    const std::string id = jstr(j, "espece");
+    if (!goodId(id)) return m;
+    m.espece = id;
+    m.montee = jget<bool>(j, "montee", false);
+    if (const Json v = jfield(j, "pv"); v.is_number()) {
+        const double pv = v.get<double>();
+        if (std::isfinite(pv) && pv > 0.0 && pv <= 1000.0) m.pv = static_cast<float>(pv);  // EnemyMount::hp is 1 to 1000
+    }
+    return m;
 }
 
 Save Save::fromJson(const Json& j) {
@@ -258,6 +280,7 @@ Save Save::fromJson(const Json& j) {
     s.companions = CompanionsSave::fromJson(jfield(j, "companions"));
     if (const Json o = jfield(j, "objets"); o.is_object()) s.objets = o;
     s.formes = FormesSave::fromJson(jfield(j, "formes"));  // étape 3
+    s.monture = MontureSave::fromJson(jfield(j, "monture"));  // 2.236
     s.vif = Vif::fromJson(jfield(j, "vif"));
     const Json m = jfield(j, "map");
     const int cols = jget<int>(m, "columns", 0), rows = jget<int>(m, "rows", 0);

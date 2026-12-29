@@ -1,0 +1,155 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ondoyelle",
+  "name": "Ondoyelle",
+  "description": "Une longue anguille pâle à nageoire de voile, qui ondule dans l'eau noire des lacs. Domptée, elle y file avec Nova plus vite que le drake nageur ; sur la terre, elle n'avance qu'en se tortillant.",
+  "family": "ground",
+  "animation": "animations/ondoyelle.json",
+  "size": [
+    40,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 9,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 200,
+  "attackRange": 200,
+  "loseRange": 420,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "jet_d_eau",
+      "name": "Jet d'eau",
+      "type": "projectile",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "bulle_fond",
+      "projectileSpeed": 160,
+      "origin": [
+        27,
+        -5
+      ],
+      "hitEffect": "splash_water",
+      "sound": "sounds/story_bubbles.wav"
+    },
+    {
+      "id": "morsure_pale",
+      "name": "Morsure pâle",
+      "type": "melee",
+      "damage": 1,
+      "range": 32,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 180
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.6
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "mount": {
+    "kind": "swimmer",
+    "tameRatio": 0.35,
+    "hp": 6,
+    "stamina": 120,
+    "staminaRegen": 35,
+    "effortCost": 12,
+    "effortSpeed": 305,
+    "speed": 0.85,
+    "jump": 0.9,
+    "seat": 0.52,
+    "accel": 1.2,
+    "weight": 1.15,
+    "attacks": [
+      {
+        "name": "Jet d'eau",
+        "kind": "breath",
+        "damage": 1,
+        "stamina": 12,
+        "cooldown": 0.6,
+        "range": 240,
+        "count": 1,
+        "spread": 0,
+        "speed": 320,
+        "projectile": "bulle_fond",
+        "effect": "splash_water",
+        "sound": "sounds/story_bubbles.wav"
+      },
+      {
+        "name": "Ondulation",
+        "kind": "charge",
+        "damage": 2,
+        "stamina": 22,
+        "cooldown": 1.3,
+        "range": 180,
+        "count": 1,
+        "spread": 0,
+        "speed": 520,
+        "effect": "splash_water",
+        "sound": "sounds/dash.wav"
+      },
+      {
+        "name": "Morsure pâle",
+        "kind": "bite",
+        "damage": 2,
+        "stamina": 5,
+        "cooldown": 0.35,
+        "range": 26,
+        "count": 1,
+        "spread": 0,
+        "effect": "hit_spark",
+        "sound": "sounds/slash_hit.wav"
+      }
+    ]
+  },
+  "outremonde": "lacs"
+}
