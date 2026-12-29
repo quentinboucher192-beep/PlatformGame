@@ -392,7 +392,7 @@ const std::map<std::string, std::vector<EnumValue>>& enums() {
         m["packEffect"] = {{"flee", "Fuient"}, {"enrage", "Enragent"}, {"stun", "Étourdis"}};
         m["look"] = {{"plasma", "Plasma stellaire (Flood)"}, {"star", "Lumière d'étoile (Cage)"}, {"tide", "Eau sombre (Flood)"},
                      {"tentacle", "Tentacules (Cage)"},      {"ink", "Encre (CloudShot, Perch)"},  {"ash", "Cendre (CloudShot)"},
-                     {"bone", "Os (Cage)"}};
+                     {"bone", "Os (Cage)"},                {"acid", "Acide (Flood)"}};
         m["trail"] = {{"fire", "Feu"}, {"ice", "Glace (ralentit)"}, {"poison", "Poison (sauts alourdis)"}};
         // 2.155: « Domptable »
         for (int i = 0; i < static_cast<int>(MountKind::Count); ++i)
