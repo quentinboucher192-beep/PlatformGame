@@ -10,6 +10,11 @@
 // tall, and « toxic » with « overActors » wider than tall (the raids' acid reflux). Not pools: « toxic » otherwise (a mist
 // hanging in the air, drawToxicMist), « snow » (an avalanche), a zone taller than wide of those liquids (a curtain
 // pouring down, drawLiquidFall: a cascade, open on its sides), an invisible zone of the arenas' styles.
+//
+// Simulation 48 (game/gameplay/LiquidJets.h): a pool with waves (« swell ») is held on its sides up to its highest crest
+// (« swell » tiles over its top, at most its depth less 8 px), not only up to its level at rest; and a geyser (« geyser »)
+// bursts from a pool or from the ground: under its whole mouth (the middle of the bottom of its rectangle, « columnWidth »
+// tiles wide) there is solid, or the mouth is inside a pool (at its floor or under its surface).
 
 #include <algorithm>
 #include <cmath>
@@ -62,6 +67,18 @@ bool pool(const Json& o, const Box& b) {
     return false;
 }
 
+float num(const Json& props, const char* key, float def) {
+    return props.is_object() && props.contains(key) && props[key].is_number() ? props[key].get<float>() : def;
+}
+
+/// Simulation 48: how high the crests of a pool rise over its top (LiquidJets.cpp: liquidSwellOf).
+float crestOf(const Json& o, const Box& b) {
+    const Json props = o.contains("props") ? o["props"] : Json::object();
+    if (o.value("type", "") != "liquid") return 0.0f;
+    const float tiles = std::clamp(num(props, "swell", 0.0f), 0.0f, 8.0f);
+    return std::min(tiles * 16.0f, std::max(0.0f, b.h - 8.0f));
+}
+
 /// The gaps of [a, b] the intervals leave (more than kTol each).
 std::vector<std::pair<float, float>> gaps(std::vector<std::pair<float, float>> iv, float a, float b) {
     std::sort(iv.begin(), iv.end());
@@ -101,16 +118,37 @@ std::vector<std::string> unheld(const Json& level, const std::string& name) {
                 edges.push_back(wd["x"].get<float>());
                 edges.push_back(wd["x"].get<float>() + wd["w"].get<float>());
             }
-    std::vector<Box> walls;
-    std::vector<std::pair<const Json*, Box>> pools;
+    std::vector<Box> walls, rock, basins;
+    std::vector<std::pair<const Json*, Box>> pools, geysers;
     for (const Json& o : level["objects"]) {
         Box b;
         if (!o.is_object() || !rectOf(o, b)) continue;
         const std::string type = o.value("type", "");
-        if (type == "solid" || type == "breakable" || type == "crumble_wall") walls.push_back(b);
+        if (type == "solid" || type == "breakable" || type == "crumble_wall") {
+            walls.push_back(b);
+            rock.push_back(b);
+        }
+        if (type == "geyser") geysers.push_back({&o, b});
         if (pool(o, b)) {
             walls.push_back(b);  // another pool against it holds it too
+            basins.push_back(b);
             pools.push_back({&o, b});
+        }
+    }
+    // Simulation 48: a geyser's mouth, on the ground or in a pool.
+    for (const auto& [o, b] : geysers) {
+        const Json props = o->contains("props") ? (*o)["props"] : Json::object();
+        const float w = std::clamp(num(props, "columnWidth", 2.0f), 1.0f, 16.0f) * 16.0f;
+        const float cx = b.x + b.w * 0.5f, base = b.bottom();
+        std::vector<std::pair<float, float>> iv;
+        for (const Box& r : rock)
+            if (r.y <= base + kTol && r.bottom() > base) iv.push_back({r.x, r.right()});
+        for (const Box& r : basins)
+            if (r.y - kTol <= base && base <= r.bottom() + kTol) iv.push_back({r.x, r.right()});
+        if (const auto g = gaps(iv, cx - w * 0.5f, cx + w * 0.5f); !g.empty()) {
+            char buf[160];
+            std::snprintf(buf, sizeof buf, "%s %s geyser [%.0f,%.0f,%.0f,%.0f] :", name.c_str(), o->value("id", "?").c_str(), b.x, b.y, b.w, b.h);
+            out.push_back(std::string(buf) + " bouche dans le vide (x" + describe(g) + ")");
         }
     }
     for (const auto& [o, b] : pools) {
@@ -122,7 +160,8 @@ std::vector<std::string> unheld(const Json& level, const std::string& name) {
             std::vector<std::pair<float, float>> iv;
             for (const Box& r : walls)
                 if (!(r.x == b.x && r.y == b.y && r.w == b.w && r.h == b.h) && r.x - kTol <= px && px <= r.right() + kTol) iv.push_back({r.y, r.bottom()});
-            if (const auto g = gaps(iv, b.y, b.bottom()); !g.empty()) bad += std::string(" ") + what + " (y" + describe(g) + ")";
+            // Simulation 48: up to its highest crest.
+            if (const auto g = gaps(iv, b.y - crestOf(*o, b), b.bottom()); !g.empty()) bad += std::string(" ") + what + " (y" + describe(g) + ")";
         };
         side(b.x, "gauche");
         side(b.right(), "droite");
@@ -195,6 +234,46 @@ TEST_CASE("liquid containment: the rule itself (held, open on a side, open under
     CHECK(unheld(two, "t").size() == 1);
     two["worlds"] = Json::array({Json{{"id", "w1"}, {"x", 0}, {"w", 1000}}, Json{{"id", "w2"}, {"x", 1256}, {"w", 744}}});
     CHECK(unheld(two, "t").empty());
+}
+
+TEST_CASE("liquid containment: a pool's waves under its banks, a geyser's mouth on the ground or in a pool (simulation 48)") {
+    auto level = [](Json objects) {
+        return Json{{"bounds", {0, 0, 2000, 1000}}, {"objects", std::move(objects)}};
+    };
+    auto o = [](const char* id, const char* type, std::vector<float> r, Json props = Json::object()) {
+        return Json{{"id", id}, {"type", type}, {"rect", r}, {"props", std::move(props)}};
+    };
+    // Lava at rest at y 600, crests 2 tiles (32 px) over it: banks up to 580 are too low, up to 560 hold it.
+    const Json wavy = {{"kind", "lava"}, {"swell", 2.0}, {"swellLength", 12.0}};
+    CHECK(unheld(level({o("a", "liquid", {400, 600, 200, 100}, wavy), o("g", "solid", {300, 580, 100, 220}),
+                        o("d", "solid", {600, 580, 100, 220}), o("s", "solid", {380, 700, 240, 100})}),
+                 "t")
+              .size() == 1);
+    CHECK(unheld(level({o("a", "liquid", {400, 600, 200, 100}, wavy), o("g", "solid", {300, 568, 100, 232}),
+                        o("d", "solid", {600, 568, 100, 232}), o("s", "solid", {380, 700, 240, 100})}),
+                 "t")
+              .empty());
+    // Its crests never rise more than its depth less 8 px: a pool 24 px deep with « swell » 4 needs banks 16 px over it.
+    CHECK(unheld(level({o("a", "liquid", {400, 676, 200, 24}, {{"kind", "water"}, {"swell", 4.0}}), o("g", "solid", {300, 660, 100, 140}),
+                        o("d", "solid", {600, 660, 100, 140}), o("s", "solid", {380, 700, 240, 100})}),
+                 "t")
+              .empty());
+    // A geyser on the ground (its mouth on a floor), in a pool (on its floor), over the void (not held), on a ledge too
+    // narrow for its mouth (3 tiles wide: 48 px, the ledge 32).
+    const Json jet = {{"kind", "lava"}, {"columnWidth", 3.0}};
+    CHECK(unheld(level({o("j", "geyser", {500, 684, 48, 16}, jet), o("s", "solid", {400, 700, 300, 100})}), "t").empty());
+    CHECK(unheld(level({o("a", "liquid", {400, 600, 200, 100}, {{"kind", "lava"}}), o("g", "solid", {300, 600, 100, 200}),
+                        o("d", "solid", {600, 600, 100, 200}), o("s", "solid", {380, 700, 240, 100}), o("j", "geyser", {476, 684, 48, 16}, jet)}),
+                 "t")
+              .empty());
+    CHECK(unheld(level({o("j", "geyser", {500, 384, 48, 16}, jet), o("s", "solid", {400, 700, 300, 100})}), "t").size() == 1);
+    CHECK(unheld(level({o("j", "geyser", {500, 684, 48, 16}, jet), o("s", "solid", {508, 700, 32, 100})}), "t").size() == 1);
+    // Its mouth under a pool's surface (the geyser placed in the middle of its depth) is held by that pool.
+    CHECK(unheld(level({o("a", "liquid", {400, 600, 200, 100}, {{"kind", "water"}}), o("g", "solid", {300, 600, 100, 200}),
+                        o("d", "solid", {600, 600, 100, 200}), o("s", "solid", {380, 700, 240, 100}),
+                        o("j", "geyser", {476, 634, 48, 16}, {{"kind", "water"}, {"columnWidth", 3.0}})}),
+                 "t")
+              .empty());
 }
 
 TEST_CASE("liquid containment: no pool of liquid flies, in any level of the campaign or of the Outremonde") {

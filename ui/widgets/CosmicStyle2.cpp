@@ -192,7 +192,7 @@ Vec2 ChromeText::draw(UIContext& ui, const std::string& text, Vec2 pos, float si
             rd.fillGradientH({sx - 40.0f * u, 0, 40.0f * u, box.h}, Color{255, 255, 255, 0}, Color{255, 255, 255, 200}, BlendMode::Additive);
             rd.fillGradientH({sx, 0, 40.0f * u, box.h}, Color{255, 255, 255, 200}, Color{255, 255, 255, 0}, BlendMode::Additive);
         }
-        SDL_SetRenderTarget(rd.sdl(), prev);
+        rd.setTargetRaw(prev);
         rd.setOpacity(op * li);
         rd.drawTexture(*target_, nullptr, box.translated({0, drop}));
         rd.setOpacity(op);

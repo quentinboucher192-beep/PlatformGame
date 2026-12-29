@@ -84,13 +84,34 @@ void LiquidEntity::init(GameWorld& w) {
     // Lot E (2.236): a bubble floating in the air (game/gameplay/LiquidShape.h); a pool as it always was.
     form_ = liquidForm(obj_.propStr("forme", "bassin"));
     shape_ = liquidShape(box, form_, 3.0f);
+    swell_ = liquidSwellOf(obj_);  // simulation 48: its waves (none: flat, as before)
+    swellClock_ = 0.0f;
 }
 
 bool LiquidEntity::overlaps(const Rect& body) const {
-    return bubble() ? shapeIntersects(shape_, body) : overlapBox().intersects(body);
+    if (bubble()) return shapeIntersects(shape_, body);
+    if (!overlapBox().intersects(body)) return false;
+    if (!swell_.on()) return true;
+    // Simulation 48: under its waves — 5 px under the highest of its surface over the body's width, as a flat pool's.
+    const float x0 = std::max(body.x, box.x) - box.x, x1 = std::min(body.right(), box.right()) - box.x;
+    return body.bottom() > box.y - swell_.highest(x0, x1, swellClock_) + 5.0f;
 }
 
-float LiquidEntity::surfaceAt(float x) const { return bubble() ? shapeTopAt(shape_, x) : box.y; }
+float LiquidEntity::surfaceAt(float x) const {
+    if (bubble()) return shapeTopAt(shape_, x);
+    if (!swell_.on()) return box.y;
+    return box.y - swell_.lift(std::clamp(x, box.x, box.right()) - box.x, swellClock_);
+}
+
+void LiquidEntity::digest(std::vector<float>& out) const {
+    if (swell_.on()) out.push_back(swellClock_);  // a flat pool: nothing (its digests as before)
+}
+
+bool LiquidEntity::loopReset(GameWorld& /*w*/) {
+    if (!swell_.on()) return false;
+    swellClock_ = 0.0f;
+    return true;
+}
 
 bool LiquidEntity::swimmable() const { return kind_ == "water" || kind_ == "icewater"; }
 
@@ -118,6 +139,7 @@ void LiquidEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
 }
 
 void LiquidEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (swell_.on()) swellClock_ += dt;  // simulation 48: its waves run on its zone's clock
     // Enemies (walkers) die in deadly liquids.
     if (!swimmable()) {
         for (auto& e : w.enemies())
@@ -132,7 +154,7 @@ void LiquidEntity::fixedUpdate(GameWorld& w, float dt) {
         if (x1 <= x0) return;
         float x = w.fxRng().range(x0, x1);
         const char* fx = kind_ == "acid" ? "acid_bubbles" : kind_ == "lava" ? "lava_bubbles" : "bubbles";
-        w.particles().emit(fx, {x, box.y + 4}, 1.0f);
+        w.particles().emit(fx, {x, surfaceAt(x) + 4}, 1.0f);
     }
 }
 
@@ -142,6 +164,10 @@ void LiquidEntity::render(RenderContext& ctx) {
         return;
     }
     if (!tex_) return;
+    if (swell_.on()) {  // simulation 48: its waves, drawn from the very surface that hurts
+        drawSwellPool(ctx, box, kind_, *tex_, swell_, swellClock_, ctx.time);
+        return;
+    }
     float amp = obj_.prop<float>("waveHeight", 1.0f);
     int frame = static_cast<int>(ctx.time * 8.0f) % 8;
     BlendMode bm = BlendMode::Alpha;

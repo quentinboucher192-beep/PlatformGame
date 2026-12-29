@@ -202,6 +202,11 @@
   "animations/liquid_bubbles.json": {
    "game/gameplay/LiquidBubble.cpp": 1
   },
+  "animations/liquid_geysers.json": {
+   "game/gameplay/LiquidJetsDraw.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 1,
+   "packaging/DependencyCollector.cpp": 1
+  },
   "animations/marcotte.json": {
    "ui/screens/TutorialScenes.cpp": 1
   },
@@ -793,12 +798,14 @@
   "sounds/lava_bubble.wav": {
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1,
+   "game/gameplay/entities/GeyserEntity.cpp": 1,
    "game/raid/AsterionHeartRoutine.cpp": 1
   },
   "sounds/lava_rise.wav": {
    "game/enemies/BossHazards.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1,
    "game/enemies/TitanAttacks.cpp": 3,
+   "game/gameplay/entities/GeyserEntity.cpp": 1,
    "game/gameplay/entities/HazardEntities.cpp": 3
   },
   "sounds/lever.wav": {

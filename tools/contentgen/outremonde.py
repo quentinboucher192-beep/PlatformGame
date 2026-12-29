@@ -1497,6 +1497,68 @@ def nuages():
     return [virebise, piqueciel, tonnebond]
 
 
+def nuages_ciel():
+    """La Mer de nuages, suite : cinq créatures de plus, à la règle de la région (aucun sol : sous les nuages, le trou noir).
+    Quatre volent ; la cinquième, le Givron, ne quitte jamais son nuage (stationary, knockback 1 : rien ne l'en pousse, il
+    tomberait dans le trou noir). Leurs règles, déjà dans le moteur mais neuves dans l'Outremonde, et toutes tournées vers le
+    vide : la colonne de foudre annoncée (zebrelle, « sunbeam »), le cercle qui alourdit les sauts (alourdine, « hex »), le fil
+    d'éclair qui barre le passage entre deux nuages (jumeclair, « link » qui blesse), les marques qui crèvent le nuage sous
+    Nova (crevenue, « glyph ») et le givre sur les nuages, où l'on glisse vers le bord (givron, « frost_floor »)."""
+    # count 1 : une seule colonne, sur elle (lead 0.5 : là où elle va) ; burstInterval : la marque tient 0,7 s avant la foudre.
+    # Du haut de la salle jusqu'au trou noir : les nuages ne l'arrêtent pas.
+    zebrelle = enemy(
+        "zebrelle", "Zébrelle",
+        "Une hirondelle d'orage qui trace d'un cri une colonne dans le ciel. La foudre tombe dedans juste après : sors-en.",
+        "flying", [18, 16], 3,
+        [_atk("trait_de_foudre", "Trait de foudre", "sunbeam", 1, 260, 0.8, 0.5, 0.6, 3.2, *CLASSIC, count=1, lead=0.5,
+              burstInterval=0.7, radius=14, duration=0.3, knockback=130)],
+        flying=True, movement="fly", reaction="keepDistance", speed=60, chase=1.1, knockback=0.3, detect=260,
+        attack_range=260, lose=320, preferred=150, score=210, drops=[energy(0.35)], light=SKY, radius=26, los=False)
+    # La malédiction du moteur (« hex ») : restée dans le cercle quand il se ferme, Nova saute 0,7 fois moins haut 4 s ;
+    # de nuage en nuage, c'est le saut qui manque. Le cercle ne la suit pas : un pas, un saut et elle en sort.
+    alourdine = enemy(
+        "alourdine", "Alourdine",
+        "Une méduse de brume grise. Elle referme autour de toi un cercle de signes violets : restes-y, et tes sauts "
+        "retombent court.",
+        "flying", [20, 20], 4,
+        [_atk("cercle_pesant", "Cercle pesant", "hex", 0, 220, 0.7, 1.2, 0.6, 5.0, *CLASSIC, radius=56, curse=0.7,
+              duration=4, lead=0.4)],
+        flying=True, movement="fly", reaction="keepDistance", speed=40, chase=1.0, knockback=0.4, detect=240,
+        attack_range=220, lose=300, preferred=120, score=200, drops=[energy(0.35)], light=SKY, radius=26, los=False)
+    # Ils vont par deux (« link ») : leur fil d'éclair blesse et rejette (180) ; posés de part et d'autre d'un vide, il barre
+    # le saut. L'un abattu, l'autre le relève en 4 s : abattre les deux à la suite.
+    jumeclair = enemy(
+        "jumeclair", "Jumeclair",
+        "Deux petites boules d'orage qui ne se quittent pas : un fil d'éclair court entre elles. Celle qui reste relève l'autre.",
+        "flying", [14, 14], 2,
+        [_atk("bourrade", "Bourrade", "lunge", 1, 80, 0.55, 0.3, 0.7, 2.6, *CLASSIC, lungeSpeed=200, knockback=140)],
+        flying=True, movement="fly", reaction="keepDistance", speed=46, chase=1.1, knockback=0.5, detect=220,
+        attack_range=80, lose=300, preferred=90, score=150, drops=[energy(0.25)], light=SKY, radius=22)
+    jumeclair["link"] = {"reviveSeconds": 4, "beamDamage": 1, "beamColor": SKY, "range": 220}
+    # Trois marques sur le nuage où elle se tient, jamais au-dessus du vide (« glyph ») : armées après 0,5 s, une marque
+    # crève quand Nova y pose le pied, toutes au bout de 2,5 s. Rester n'est pas une réponse : changer de nuage.
+    crevenue = enemy(
+        "crevenue", "Crèvenue",
+        "Un oiseau de grêle au bec de glace. Il pique ton nuage de trois marques, et le nuage crève là où elles sont.",
+        "flying", [18, 16], 3,
+        [_atk("grele_marquee", "Grêle marquée", "glyph", 1, 240, 0.7, 0.4, 0.7, 4.2, *CLASSIC, count=3, spread=30, radius=14,
+              height=40, burstInterval=0.5, stagger=0.1, duration=2.5, knockback=150)],
+        flying=True, movement="fly", reaction="keepDistance", speed=54, chase=1.1, knockback=0.3, detect=240,
+        attack_range=240, lose=300, preferred=130, score=210, drops=[energy(0.35)], light=SKY, radius=24, los=False)
+    # Le seul qui ne vole pas : il ne quitte jamais son nuage (stationary) et rien ne l'en pousse (knockback 1). Son givre
+    # (« frost_floor ») prend les nuages autour de lui et au-dessus pour 4,5 s : on y glisse, et le bord mène au trou noir.
+    givron = enemy(
+        "givron", "Givron",
+        "Une boule de givre assise sur son nuage, qui ne le quitte jamais. Quand elle souffle, tous les nuages autour "
+        "gèlent : on y glisse jusqu'au bord.",
+        "ground", [22, 18], 5,
+        [_atk("haleine_de_givre", "Haleine de givre", "frost_floor", 0, 300, 0.9, 0.5, 0.8, 7.5, *CLASSIC, grip=0.15,
+              duration=4.5)],
+        movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=260, attack_range=300, lose=340,
+        preferred=0, score=230, drops=[energy(0.4)], light=SKY, radius=26, los=False)
+    return [zebrelle, alourdine, jumeclair, crevenue, givron]
+
+
 # ====================================================================== le gardien des nuages
 NIGHT, MOON, MOONLESS = "#8fa8ff", "#e8f0ff", "#4a5a9a"  # la brume de nuit, la lanterne-lune, la nuit sans lune
 LUNE = dict(projectile="lune_pleine", gravity=0, hitEffect="ice_burst", sound="sounds/boomerang_throw.wav")
@@ -1975,7 +2037,7 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()])):
+                            ("lacs", lacs() + [leviathan_pale()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel())):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

@@ -1,5 +1,6 @@
 #include "engine/rendering/Renderer.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "engine/core/Log.h"
@@ -93,6 +94,29 @@ void Renderer::beginFrame(Color clear) {
 void Renderer::present() {
     lastDrawCalls_ = drawCalls_;
     SDL_RenderPresent(renderer_);
+    sent();
+}
+
+void Renderer::flush() {
+    if (renderer_) SDL_FlushRenderer(renderer_);
+    sent();
+}
+
+bool Renderer::setTargetRaw(SDL_Texture* t) {
+    sent();
+    return SDL_SetRenderTarget(renderer_, t);
+}
+
+void Renderer::queued(size_t verts) {
+    batch_ += verts;
+    if (maxBatch_ > 0 && batch_ >= maxBatch_) flush();
+}
+
+void Renderer::sent() {
+    if (batch_ == 0) return;
+    largestBatch_ = std::max(largestBatch_, batch_);
+    if (batchLog_) batchLog_->push_back(batch_);
+    batch_ = 0;
 }
 
 TexturePtr Renderer::createTarget(int w, int h, bool linearFilter, const char* source, int scale) {
@@ -149,6 +173,7 @@ bool Renderer::setTarget(const TexturePtr& target) {
     if (target && target->stale()) return false;
     SDL_Texture* t = target ? target->sdl() : nullptr;
     if (target && !t) return false;
+    sent();  // SDL sends the queue as the target changes
     return SDL_SetRenderTarget(renderer_, t);
 }
 
@@ -203,6 +228,7 @@ void Renderer::drawTexture(const Texture& tex, const Rect* src, const Rect& dst,
         SDL_RenderTexture(renderer_, t, src ? &s : nullptr, &d);
     }
     ++drawCalls_;
+    queued(6);
 }
 
 void Renderer::drawNineSlice(const Texture& tex, const Rect& src, float border, const Rect& dst, float borderScale,
@@ -220,6 +246,7 @@ void Renderer::drawNineSlice(const Texture& tex, const Rect& src, float border, 
     SDL_RenderTexture9Grid(renderer_, t, &s, border * k, border * k, border * k, border * k,
                            (borderScale > 0.0f ? borderScale : 1.0f) / k, &d);
     ++drawCalls_;
+    queued(9 * 6);
 }
 
 void Renderer::fillRect(const Rect& r, Color c, BlendMode blend) {
@@ -229,6 +256,7 @@ void Renderer::fillRect(const Rect& r, Color c, BlendMode blend) {
     SDL_FRect f = frect(r);
     SDL_RenderFillRect(renderer_, &f);
     ++drawCalls_;
+    queued(6);
 }
 
 void Renderer::drawRect(const Rect& r, Color c, float t) {
@@ -239,6 +267,7 @@ void Renderer::drawRect(const Rect& r, Color c, float t) {
         SDL_FRect f = frect(r);
         SDL_RenderRect(renderer_, &f);
         ++drawCalls_;
+        queued(4 * 6);
         return;
     }
     fillRect({r.x, r.y, r.w, t}, c);
@@ -272,6 +301,7 @@ void Renderer::geometry(const std::vector<SDL_Vertex>& verts, const std::vector<
     SDL_RenderGeometry(renderer_, tex, drawn->data(), static_cast<int>(drawn->size()),
                        idx.empty() ? nullptr : idx.data(), static_cast<int>(idx.size()));
     ++drawCalls_;
+    queued(idx.empty() ? drawn->size() : idx.size());
 }
 
 void Renderer::drawLine(Vec2 a, Vec2 b, Color c, float thickness, BlendMode blend) {
@@ -281,6 +311,7 @@ void Renderer::drawLine(Vec2 a, Vec2 b, Color c, float thickness, BlendMode blen
         SDL_SetRenderDrawColor(renderer_, c.r, c.g, c.b, faded(c.a));
         SDL_RenderLine(renderer_, a.x, a.y, b.x, b.y);
         ++drawCalls_;
+        queued(6);
         return;
     }
     Vec2 d = (b - a).normalized();

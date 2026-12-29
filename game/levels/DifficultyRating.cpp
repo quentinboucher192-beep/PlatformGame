@@ -1,5 +1,7 @@
 #include "game/levels/DifficultyRating.h"
 
+#include "game/gameplay/LiquidJets.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -78,6 +80,7 @@ bool isDeadly(const LevelObject& o) {
         std::string k = o.propStr("kind", "acid");
         return k == "acid" || k == "lava";
     }
+    if (o.type == "geyser") return liquidHurts(o.propStr("kind", "water"));  // simulation 48: a jet of lava or acid
     return o.type == "spikes" || o.type == "damage_zone" || o.type == "black_hole";
 }
 

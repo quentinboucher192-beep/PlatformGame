@@ -369,6 +369,45 @@ TEST_CASE("memory budget (2.193): the terrain drawn once for the pause map: the 
     app.shutdown();
 }
 
+TEST_CASE("memory budget (2.238): what is drawn goes to the graphics card in queues of at most 2 048 images, the same pixels") {
+    // docs/PERFORMANCE.md « Les envois à la carte graphique »: SDL's Direct3D 11 buffers are sized to the longest queue
+    // sent; the pause map drew a whole world in one, then one per chunk, and the driver held a buffer for each.
+    Application app;
+    CHECK(initHeadless(app));
+    Renderer& r = app.renderer();
+    ResourceManager& res = app.resources();
+    const LevelData level = longGround();
+    TerrainRenderer still;
+    still.build(r, res, level);
+    const std::function<bool(const Rect&)> all = [](const Rect&) { return true; };
+    std::vector<size_t> log;
+    r.setBatchLog(&log);
+    r.setMaxBatchVertices(0);  // as before 2.238: one queue for the whole picture
+    const std::vector<uint8_t> before = drawn(r, still, 0.0f, &all);
+    size_t longest = 0;
+    for (size_t n : log) longest = std::max(longest, n);
+    r.setMaxBatchVertices(Renderer::kMaxBatchVertices);
+    log.clear();
+    r.resetBatchStats();
+    const std::vector<uint8_t> after = drawn(r, still, 0.0f, &all);
+    CHECK(!before.empty() && before == after);
+    // A world's worth of images (10 000): in queues of the bound, never one longer (an image is 6 vertices).
+    TexturePtr target = r.createTarget(320, 180, false);
+    log.clear();
+    r.resetBatchStats();
+    r.setTarget(target);
+    for (int i = 0; i < 10000; ++i) r.fillRect({static_cast<float>(i % 300), static_cast<float>((i / 300) % 170), 2, 2}, Color{200, 40, 40, 255});
+    r.setTarget(nullptr);
+    r.setBatchLog(nullptr);
+    CHECK(r.largestBatchVertices() <= Renderer::kMaxBatchVertices);
+    size_t sum = 0;
+    for (size_t n : log) sum += n;
+    CHECK(sum == 60000u);
+    CHECK(log.size() >= sum / Renderer::kMaxBatchVertices);
+    std::printf("  2.238: the ground drawn in one queue of %zu vertices before; 10 000 rectangles: %zu vertices at most in one now\n", longest, r.largestBatchVertices());
+    app.shutdown();
+}
+
 TEST_CASE("memory budget: in the game a draw never decodes: the image is queued, drawn once a worker read it") {
     // 2.143.1 (docs/PERFORMANCE.md « Mémoire et chargements »): the game (drawWaits false) never reads a file at a draw.
     Application app;

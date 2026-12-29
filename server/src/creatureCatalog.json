@@ -134,6 +134,36 @@
    ]
   },
   {
+   "id": "alourdine",
+   "name": "Alourdine",
+   "region": "nuages",
+   "animation": "animations/alourdine.json",
+   "size": [
+    20,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "cercle_pesant",
+     "name": "Cercle pesant",
+     "type": "hex",
+     "damage": 0,
+     "range": 220,
+     "telegraph": 0.7,
+     "active": 1.2,
+     "recover": 0.6,
+     "cooldown": 5,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "radius": 56,
+     "curse": 0.7,
+     "duration": 4,
+     "lead": 0.4,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "aubier",
    "name": "Aubier",
    "region": "racines",
@@ -1121,6 +1151,40 @@
    ]
   },
   {
+   "id": "crevenue",
+   "name": "Crèvenue",
+   "region": "nuages",
+   "animation": "animations/crevenue.json",
+   "size": [
+    18,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "grele_marquee",
+     "name": "Grêle marquée",
+     "type": "glyph",
+     "damage": 1,
+     "range": 240,
+     "telegraph": 0.7,
+     "active": 0.4,
+     "recover": 0.7,
+     "cooldown": 4.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 3,
+     "spread": 30,
+     "radius": 14,
+     "height": 40,
+     "burstInterval": 0.5,
+     "stagger": 0.1,
+     "duration": 2.5,
+     "knockback": 150,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "crissel",
    "name": "Crissel",
    "region": "sables",
@@ -1716,6 +1780,34 @@
    ]
   },
   {
+   "id": "givron",
+   "name": "Givron",
+   "region": "nuages",
+   "animation": "animations/givron.json",
+   "size": [
+    22,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "haleine_de_givre",
+     "name": "Haleine de givre",
+     "type": "frost_floor",
+     "damage": 0,
+     "range": 300,
+     "telegraph": 0.9,
+     "active": 0.5,
+     "recover": 0.8,
+     "cooldown": 7.5,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "grip": 0.15,
+     "duration": 4.5,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "glandin",
    "name": "Glandin",
    "region": "racines",
@@ -2201,6 +2293,34 @@
      "knockback": 150,
      "outremondeDes": 2,
      "des": 2
+    }
+   ]
+  },
+  {
+   "id": "jumeclair",
+   "name": "Jumeclair",
+   "region": "nuages",
+   "animation": "animations/jumeclair.json",
+   "size": [
+    14,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "bourrade",
+     "name": "Bourrade",
+     "type": "lunge",
+     "damage": 1,
+     "range": 80,
+     "telegraph": 0.55,
+     "active": 0.3,
+     "recover": 0.7,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 200,
+     "knockback": 140,
+     "des": 0
     }
    ]
   },
@@ -4237,6 +4357,38 @@
      "outremondeDes": 2,
      "des": 2,
      "projectileSheet": "animations/outremonde_projectiles_racines_roles.json"
+    }
+   ]
+  },
+  {
+   "id": "zebrelle",
+   "name": "Zébrelle",
+   "region": "nuages",
+   "animation": "animations/zebrelle.json",
+   "size": [
+    18,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "trait_de_foudre",
+     "name": "Trait de foudre",
+     "type": "sunbeam",
+     "damage": 1,
+     "range": 260,
+     "telegraph": 0.8,
+     "active": 0.5,
+     "recover": 0.6,
+     "cooldown": 3.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 1,
+     "lead": 0.5,
+     "burstInterval": 0.7,
+     "radius": 14,
+     "duration": 0.3,
+     "knockback": 130,
+     "des": 0
     }
    ]
   }

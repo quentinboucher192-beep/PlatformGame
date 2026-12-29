@@ -380,7 +380,7 @@ void TerrainRenderer::bake(Renderer& r, const Layer& layer, Chunk& chunk, float 
     drawTiles(layer, cx, cy, [&](const Texture& t, const Rect& src, const Rect& world) {
         r.drawTexture(t, &src, {(world.x - ox) * k, (world.y - oy) * k, world.w * k, world.h * k});
     });
-    SDL_SetRenderTarget(r.sdl(), below);
+    r.setTargetRaw(below);
     r.setOpacity(opacity);
     r.setListener(listener);
     if (Texture::missedDraws() != missed) return;
@@ -458,8 +458,9 @@ void TerrainRenderer::renderStill(Renderer& r, const std::string& layerId, const
             r.drawWorldTexture(*c.tex, nullptr, world);
             continue;
         }
+        // 2.238: no sending per chunk any more (each one took a whole vertex buffer anew from the Direct3D driver): the
+        // renderer sends its queue every Renderer::kMaxBatchVertices, so it never grows with the world either.
         drawTiles(*layer->second, c.cx, c.cy, [&](const Texture& t, const Rect& src, const Rect& dst) { r.drawWorldTexture(t, &src, dst); });
-        SDL_FlushRenderer(r.sdl());  // SDL never gives back what its longest queue took: a chunk at a time, not a whole world
     }
 }
 

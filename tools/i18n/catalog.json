@@ -5094,6 +5094,12 @@
    ]
   },
   {
+   "fr": "Alerte avant le jet (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Alerte de sécurité sur votre compte.",
    "where": [
     "server/src/notifications.ts"
@@ -5383,6 +5389,12 @@
    "fr": "Alors, pour que l'aube revienne, il alluma ses propres plumes. Il brûla, brûla… et tomba en cendres.",
    "where": [
     "data/stories/phenix.json"
+   ]
+  },
+  {
+   "fr": "Alourdine",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -12788,6 +12800,12 @@
    ]
   },
   {
+   "fr": "Avance son cycle d'autant (pour décaler plusieurs geysers)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Avance vers son objectif",
    "where": [
     "game/raid/nav/Intent.cpp"
@@ -15653,6 +15671,12 @@
    "where": [
     "data/enemies/echo_spore_queen.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Bourrade",
+   "where": [
+    "data/enemies/jumeclair.json"
    ]
   },
   {
@@ -20249,6 +20273,12 @@
    ]
   },
   {
+   "fr": "Cercle pesant",
+   "where": [
+    "data/enemies/alourdine.json"
+   ]
+  },
+  {
    "fr": "Cercle runique",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -24088,6 +24118,12 @@
    "fr": "clan|Voir",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Clapotis de la surface",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -31126,6 +31162,12 @@
    ]
   },
   {
+   "fr": "Crèvenue",
+   "where": [
+    "data/enemies/crevenue.json"
+   ]
+  },
+  {
    "fr": "CRÉATEUR",
    "where": [
     "ui/online/CommentsPanel.cpp",
@@ -31570,6 +31612,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorFiles.cpp",
     "editors/enemy_editor/EnemyEditorMenus.cpp"
+   ]
+  },
+  {
+   "fr": "Crêtes qui passent en un point chaque seconde (sur place : gonflements par seconde)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -33232,6 +33280,12 @@
    "fr": "DE RETOUR EN LIGNE",
    "where": [
     "ui/screens/OnlineComputer.cpp"
+   ]
+  },
+  {
+   "fr": "De sa sortie à son retour dans la bouche (montée et retombée comprises) ; aussi longue que la période : il ne retombe jamais",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -34898,6 +34952,12 @@
    ]
   },
   {
+   "fr": "Deux petites boules d'orage qui ne se quittent pas : un fil d'éclair court entre elles. Celle qui reste relève l'autre.",
+   "where": [
+    "data/enemies/jumeclair.json"
+   ]
+  },
+  {
    "fr": "Deux phases. Sans course encore, le faisceau cherche une première course complète, section par section : on le voit avancer d'onglet en onglet, ses essais comptés dans chaque section. Dès qu'une course est vérifiée, les tours l'améliorent une section à la fois.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -35547,6 +35607,12 @@
   },
   {
    "fr": "Distance d'ouverture (px)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Distance d'une crête à la suivante",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -36920,6 +36986,12 @@
    "fr": "Durée du guidage (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Durée du jet (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -49725,9 +49797,35 @@
    ]
   },
   {
+   "fr": "Geyser",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "geyser",
+   "where": [
+    "game/gameplay/EntityFactory.cpp",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Geyser d'acide",
    "where": [
-    "data/raids/asterion/abdomen/zone_8.json"
+    "data/raids/asterion/abdomen/zone_8.json",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Geyser d'eau",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Geyser de lave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -50610,6 +50708,12 @@
    "fr": "Givrite",
    "where": [
     "data/enemies/frost_mite.json"
+   ]
+  },
+  {
+   "fr": "Givron",
+   "where": [
+    "data/enemies/givron.json"
    ]
   },
   {
@@ -52423,6 +52527,12 @@
    ]
   },
   {
+   "fr": "Grêle marquée",
+   "where": [
+    "data/enemies/crevenue.json"
+   ]
+  },
+  {
    "fr": "Grêle traquante",
    "where": [
     "data/enemies/echo_frost_hydra.json",
@@ -52760,6 +52870,12 @@
    ]
   },
   {
+   "fr": "Haleine de givre",
+   "where": [
+    "data/enemies/givron.json"
+   ]
+  },
+  {
    "fr": "halo",
    "where": [
     "data/enemies/singularis.json",
@@ -52964,6 +53080,12 @@
    ]
   },
   {
+   "fr": "Hauteur de la colonne (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Hauteur de la lame",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -53000,6 +53122,12 @@
    ]
   },
   {
+   "fr": "Hauteur des crêtes au-dessus du niveau au repos (0 : surface calme). Les rives doivent dépasser la plus haute crête",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Hauteur des murs",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -53022,12 +53150,6 @@
    "fr": "Hauteur des sauts maudits (part)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
-   ]
-  },
-  {
-   "fr": "Hauteur des vagues",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -58374,6 +58496,12 @@
    ]
   },
   {
+   "fr": "Jumeclair",
+   "where": [
+    "data/enemies/jumeclair.json"
+   ]
+  },
+  {
    "fr": "Jump",
    "where": [
     "game/player/Player.cpp"
@@ -58396,6 +58524,12 @@
    "fr": "jusqu'au CP{0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Jusqu'où le jet monte au-dessus de la bouche",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -60867,6 +61001,12 @@
    "fr": "la Bombe plasma",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "La bouche bouillonne avant le jet",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -64478,6 +64618,12 @@
    ]
   },
   {
+   "fr": "Largeur de la colonne (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Largeur du monde",
    "where": [
     "editors/level_editor/LevelEditorWorlds.cpp"
@@ -64642,6 +64788,12 @@
   },
   {
    "fr": "Lave montante : vitesses",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave à vagues",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -69822,6 +69974,12 @@
    "fr": "Le temps court : briser ses bras",
    "where": [
     "game/raid/bots/TacticBibliothecaire.cpp"
+   ]
+  },
+  {
+   "fr": "Le temps d'un jet au suivant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -91379,6 +91537,7 @@
     "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossTraining.cpp",
+    "game/gameplay/LiquidJets.cpp",
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/ClockworkNature.cpp",
     "game/gameplay/entities/ClockworkTime.cpp",
@@ -117674,6 +117833,12 @@
    ]
   },
   {
+   "fr": "Sur place",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "sur place",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -124136,6 +124301,12 @@
    ]
   },
   {
+   "fr": "Trait de foudre",
+   "where": [
+    "data/enemies/zebrelle.json"
+   ]
+  },
+  {
    "fr": "Trait de plume",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -127200,6 +127371,12 @@
    ]
   },
   {
+   "fr": "Un léger frémissement dessiné (pixels), sans effet sur le jeu ; les vraies vagues : « Vagues : hauteur »",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Un membre parti",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
@@ -127420,6 +127597,12 @@
    "fr": "Un officier ne peut pas exclure un autre officier.",
    "where": [
     "server/src/clans.ts"
+   ]
+  },
+  {
+   "fr": "Un oiseau de grêle au bec de glace. Il pique ton nuage de trois marques, et le nuage crève là où elles sont.",
+   "where": [
+    "data/enemies/crevenue.json"
    ]
   },
   {
@@ -128345,6 +128528,12 @@
    ]
   },
   {
+   "fr": "Une boule de givre assise sur son nuage, qui ne le quitte jamais. Quand elle souffle, tous les nuages autour gèlent : on y glisse jusqu'au bord.",
+   "where": [
+    "data/enemies/givron.json"
+   ]
+  },
+  {
    "fr": "Une boule de gui grosse comme une hutte, pendue à rien : ses baies gluantes collent aux pieds, et son cœur attire tout ce qui passe.",
    "where": [
     "data/enemies/grand_gui.json"
@@ -128457,6 +128646,12 @@
    "fr": "Une clé s'est déroulée : remontez-la !",
    "where": [
     "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -128948,6 +129143,12 @@
    ]
   },
   {
+   "fr": "Une hirondelle d'orage qui trace d'un cri une colonne dans le ciel. La foudre tombe dedans juste après : sors-en.",
+   "where": [
+    "data/enemies/zebrelle.json"
+   ]
+  },
+  {
    "fr": "Une image",
    "where": [
     "server/site/assets.js",
@@ -129127,6 +129328,12 @@
    "fr": "Une morille sur son pied pâle : elle garde sa place et souffle ses spores en trois arcs.",
    "where": [
     "data/enemies/morillon.json"
+   ]
+  },
+  {
+   "fr": "Une méduse de brume grise. Elle referme autour de toi un cercle de signes violets : restes-y, et tes sauts retombent court.",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -130381,6 +130588,30 @@
    "fr": "Vagues (une sur deux)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues : fréquence (par seconde)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues : hauteur (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues : longueur (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues : mouvement",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -136702,6 +136933,12 @@
    "fr": "ZR",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Zébrelle",
+   "where": [
+    "data/enemies/zebrelle.json"
    ]
   },
   {

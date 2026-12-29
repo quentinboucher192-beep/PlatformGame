@@ -758,6 +758,26 @@ est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleu
   `tools/assetgen/characters/outremonde_{virebise,piqueciel,tonnebond}.py`, le croissant `bise` sur sa propre planche
   (`tools/assetgen/outremonde_projectiles_nuages.py`).
 
+### La Mer de nuages, suite : cinq créatures du ciel
+
+Cinq créatures de plus pour la sixième région (`nuages_ciel()` dans `tools/contentgen/outremonde.py`), toutes à la règle
+du joueur : les salles n'ont pas de sol, le bas de chacune est le trou noir. Quatre volent ; la cinquième, le Givron, ne vit
+que sur un nuage (`stationary`, `knockbackResist` 1 : rien ne la pousse dans le vide). Leurs règles sont déjà dans le
+moteur (aucune version de la simulation ne change), mais aucune créature de l'Outremonde ne les portait, et chacune vise
+le vide.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Zébrelle | vol, garde ses distances | une colonne marquée sur Nova (là où elle va, `lead` 0,5), puis 0,7 s plus tard la foudre la traverse du haut de la salle jusqu'au trou noir (`sunbeam`, une colonne) : changer de place, souvent de nuage |
+| Alourdine | vol, lente | un cercle de signes violets se referme autour de Nova en 1,2 s (`hex`) ; restée dedans, elle saute 0,7 fois moins haut pendant 4 s : le saut vers le nuage suivant manque. Le cercle ne la suit pas |
+| Jumeclair | vol, par deux | deux boules liées par un fil d'éclair qui blesse et rejette (`link`, `beamDamage` 1) ; de part et d'autre d'un vide, il barre le saut. L'une abattue, l'autre la relève en 4 s : abattre les deux à la suite |
+| Crèvenue | vol, garde ses distances | trois marques de grêle sur le nuage où se tient Nova, jamais au-dessus du vide (`glyph`) : armées après 0,5 s, une marque crève quand elle y pose le pied, toutes au bout de 2,5 s. Il faut changer de nuage |
+| Givron | sol, immobile sur son nuage | son haleine gèle pour 4,5 s tous les nuages autour de lui et au-dessus (`frost_floor`, adhérence 0,15) : on y glisse jusqu'au bord, et le bord mène au trou noir |
+
+* Les planches : `tools/assetgen/characters/outremonde_{zebrelle,alourdine,jumeclair,crevenue,givron}.py` (kit
+  `om_kit_nuages`) ; aucune n'a de tir à dessiner (le jeu dessine la colonne, le cercle, le fil, les marques et le givre).
+* Le placement : `peupler_nuages` dans `tools/levelgen/outremonde.py`.
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
