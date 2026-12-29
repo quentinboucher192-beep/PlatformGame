@@ -131,7 +131,7 @@
    "jump": true,
    "limit": "Rotor limité (barre d'endurance), ne peut pas attaquer.",
    "mount": true,
-   "name": "Hélicoptère géant",
+   "name": "Hélicoptère",
    "opens": "Vole lentement vers le haut, emporte une caisse au crochet, souffle les nuages de poussière.",
    "ready": true
   }

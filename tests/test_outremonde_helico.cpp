@@ -1,4 +1,4 @@
-// L'Outremonde, étape 3 (docs/OUTREMONDE.md « Les formes de Nova »): the Hélicoptère géant — Jump held lifts her
+// L'Outremonde, étape 3 (docs/OUTREMONDE.md « Les formes de Nova »): the Hélicoptère — Jump held lifts her
 // slowly while her rotor lasts (it comes back once she stands), her rotor blows dust clouds away, and a crate she
 // carries hangs from her hook while she flies (Interagir lets it go).
 
