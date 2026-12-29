@@ -25554,6 +25554,7 @@
     "bulle": "bubble",
     "capsule": "capsule",
     "nuages": "clouds",
-    "Hélicoptère": "Helicopter"
+    "Hélicoptère": "Helicopter",
+    "Corrigé : l'onglet Carte de la pause dans L'Outremonde pouvait figer le jeu plusieurs secondes sur les PC à peu de mémoire. La carte lit maintenant ses images en petit.": "Fixed: the pause menu's Map tab in L'Outremonde could freeze the game for several seconds on PCs short of memory. The map now reads its images at a small size."
   }
 }

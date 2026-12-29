@@ -1102,7 +1102,7 @@ void ResourceManager::givePixels(const Texture& t) {
         // next frames give it to the graphics card (pumpPrefetch, within its budget); nothing is drawn meanwhile.
         if (hurry(l.key)) return;
         if (smallDraw_ > 0) {
-            // 2.237: drawn small (the pause map): read at ×1, no part of Auto's budget, given back once drawn
+            // 2.236.1: drawn small (the pause map): read at ×1, no part of Auto's budget, given back once drawn
             // (releaseSmall). One the game had queued already keeps its own job (only moved first), and stays.
             Decoded job;
             job.key = l.key;
@@ -1134,7 +1134,7 @@ void ResourceManager::givePixels(const Texture& t) {
     // 2.151: a ×2 / ×4 file read at the scale decided (its own, or reduced to ×1).
     const auto [fw, fh] = prefetched ? std::pair<int, int>{} : fileSize(l.key, l.path, l.scale);
     const int keep = prefetched ? d.keep : smallDraw_ > 0 ? 1 : decideScale(l.key, l.scale, fw, fh);
-    if (smallDraw_ > 0 && !prefetched) smallAsked_.insert(l.key);  // 2.237 (as above)
+    if (smallDraw_ > 0 && !prefetched) smallAsked_.insert(l.key);  // 2.236.1 (as above)
     SDL_Surface* s = prefetched ? d.surface : decodeAt(l.path, l.scale, keep);
     if (prefetched && d.frameW > 0 && !visibleCells_.count(d.path)) visibleCells_.emplace(d.path, std::move(d.cells));
     TexturePtr made = s ? renderer_->textureFromSurface(s, l.rel, l.pixelArt, keep) : nullptr;

@@ -418,7 +418,7 @@ de titre. Elle ne retire en partant que les épingles qu'elle a posées : celles
 restent. Mesuré (test « trailer: its images stay while it loops », la vraie bande-annonce sur le vrai menu, la règle
 des 15 s appliquée chaque seconde) : sur deux tours, **84 images rendues puis relues avant, 0 après**.
 
-### La carte de la pause (2.237)
+### La carte de la pause (2.236.1)
 
 Rapport 2.235.0 (Intel UHD, 7,8 Go de mémoire, textures haute résolution activées) : dans L'Outremonde, l'onglet
 « Carte » de la pause bloquait le jeu 7 à 12 s. La carte dessine le vrai niveau, en petit, dans une image gardée
@@ -428,7 +428,7 @@ pixels). Les textures sont passées de 502 Mo à 1 078 Mo, sur un PC qui n'avait
 graphique attendait la mémoire paginée (pile du blocage : `igd10um64xe.DLL` sous `TerrainRenderer::renderStill`, puis
 sous le `Present`).
 
-Depuis 2.237, l'image de la carte est un « dessin en petit » (`ResourceManager::beginSmallDraw` / `endSmallDraw`) : une
+Depuis 2.236.1, l'image de la carte est un « dessin en petit » (`ResourceManager::beginSmallDraw` / `endSmallDraw`) : une
 image lue pour elle l'est à ×1 (16 fois moins de mémoire pour un fichier ×4, hors du budget Auto), et rendue
 (`releaseSmall`) quand la pause se ferme ; celles que le jeu tenait déjà restent telles qu'elles sont. La partie reprise,
 le jeu relit à son échelle ce qu'il dessine de nouveau. Vérifié par `tests/test_asset_hires.cpp` (« an image read for
