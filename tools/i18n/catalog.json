@@ -3511,6 +3511,12 @@
    ]
   },
   {
+   "fr": "Acide (Flood)",
+   "where": [
+    "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
    "fr": "Acide de l'abîme",
    "where": [
     "game/levels/ObjectTypes.cpp"
