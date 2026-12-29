@@ -109,6 +109,9 @@ void Monitor::reset(uint64_t ns) {
     worstMs_ = 0.0f;
     hitches_ = stalls_ = pauses_ = 0;
     pausedMs_ = 0.0;
+    hidden_ = false;
+    hiddenSince_ = hiddenFrames_ = 0;
+    hiddenMs_ = 0.0;
     std::fill(std::begin(bins_), std::end(bins_), 0u);
     overflowFrames_ = 0;
     for (int i = 0; i < kPhaseCount; ++i) phaseTotalMs_[i] = 0.0, phaseWorstMs_[i] = 0.0f, phaseNs_[i] = 0;
@@ -141,6 +144,19 @@ double Monitor::secondsAt(uint64_t ns) const {
     return ns > s ? static_cast<double>(ns - s) / 1e9 : 0.0;
 }
 
+void Monitor::setHidden(bool hidden, uint64_t ns) {
+    if (hidden == hidden_) return;
+    hidden_ = hidden;
+    if (hidden) {
+        hiddenSince_ = ns;
+        crumb("Fenêtre réduite : hors des mesures", ns);
+        return;
+    }
+    char line[80];
+    std::snprintf(line, sizeof line, "Fenêtre rétablie après %.0f s", ns > hiddenSince_ ? static_cast<double>(ns - hiddenSince_) / 1e9 : 0.0);
+    crumb(line, ns);
+}
+
 void Monitor::tick(uint64_t ns, uint64_t pageFaults) {
     const uint64_t prev = lastTick_.load(std::memory_order_relaxed);
     lastTick_.store(ns, std::memory_order_relaxed);
@@ -167,6 +183,15 @@ void Monitor::tick(uint64_t ns, uint64_t pageFaults) {
         char line[80];
         std::snprintf(line, sizeof line, "Pause de %.0f min hors des mesures", static_cast<double>(ms) / 60000.0);
         crumb(line, ns);
+        return;
+    }
+    if (hidden_) {
+        // 2.237: a minimised window, slowed on purpose (Application::paceFrame): no frame anyone saw.
+        ++hiddenFrames_;
+        hiddenMs_ += ms;
+        for (auto& p : phaseNs_) p = 0;
+        outsideNs_ = 0;
+        candidateCount_ = 0;
         return;
     }
     float phaseMs[kPhaseCount];
@@ -455,6 +480,8 @@ Snapshot Monitor::snapshot(uint64_t ns) const {
     s.stalls = stalls_;
     s.pauses = pauses_;
     s.pausedMs = pausedMs_;
+    s.hiddenFrames = hiddenFrames_;
+    s.hiddenMs = hiddenMs_;
     for (int i = 0; i < kPhaseCount; ++i) {
         s.phaseAvgMs[i] = s.frames ? phaseTotalMs_[i] / static_cast<double>(s.frames) : 0.0;
         s.phaseWorstMs[i] = phaseWorstMs_[i];

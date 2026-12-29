@@ -58,6 +58,8 @@ std::string summaryOf(const Snapshot& s) {
     for (const ActionStat& a : s.actions)
         if (a.slow > 0 && (!worst || a.worstMs > worst->worstMs)) worst = &a;
     if (worst) out += std::format(" · {} : {} ms", worst->name, static_cast<int64_t>(std::lround(worst->worstMs)));
+    // 2.237: a minimised window's minutes, slowed on purpose, said apart (never in the average).
+    if (s.hiddenMs >= 60000.0) out += std::format(" · {} min fenêtre réduite, hors des mesures", static_cast<int64_t>(std::lround(s.hiddenMs / 60000.0)));
     return out;
 }
 
@@ -70,7 +72,7 @@ Json reportJson(const Snapshot& s, reports::Kind kind, const std::string& trigge
     j["frames"] = {{"count", s.frames},          {"avg_ms", r2(s.avgMs())},  {"avg_fps", r1(s.avgFps())}, {"p99_ms", r2(s.p99Ms)},
                    {"low1_fps", r1(low1)},       {"p999_ms", r2(s.p999Ms)}, {"low01_fps", r1(low01)},   {"worst_ms", r1(s.worstMs)},
                    {"hitches", s.hitches},       {"stalls", s.stalls},     {"pauses", s.pauses},
-                   {"paused_s", r1(s.pausedMs / 1000.0)}};
+                   {"paused_s", r1(s.pausedMs / 1000.0)}, {"hidden_frames", s.hiddenFrames}, {"hidden_s", r1(s.hiddenMs / 1000.0)}};
     Json phases = Json::array();
     for (int i = 0; i < kPhaseCount; ++i)
         phases.push_back({{"name", phaseName(static_cast<Phase>(i))}, {"avg_ms", r2(s.phaseAvgMs[i])}, {"worst_ms", r1(s.phaseWorstMs[i])}});

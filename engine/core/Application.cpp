@@ -538,7 +538,11 @@ std::string Application::topTexturesText(const std::vector<ResourceManager::Budg
 void Application::paceFrame() {
     // A minimised window draws nothing anyone sees: kFpsBackground at most (never a core spent on it).
     int want = fpsLimit_ > 0 ? fpsLimit_ : 0;
-    if (window_ && (SDL_GetWindowFlags(window_) & SDL_WINDOW_MINIMIZED)) want = want > 0 ? std::min(want, kFpsBackground) : kFpsBackground;
+    const bool minimised = window_ && (SDL_GetWindowFlags(window_) & SDL_WINDOW_MINIMIZED);
+    if (minimised) want = want > 0 ? std::min(want, kFpsBackground) : kFpsBackground;
+    // 2.237: those frames, slowed on purpose, kept out of the measurements (a report read « 32 images/s » for a window
+    // left minimised ten minutes on the notifications).
+    if (perf::onMainThread()) perf::monitor().setHidden(minimised, perf::nowNs());
     if (want != pacer_.limit()) pacer_.setLimit(want);
     if (!pacer_.active()) return;
     const FramePacer::Wait w = pacer_.plan(SDL_GetTicksNS());

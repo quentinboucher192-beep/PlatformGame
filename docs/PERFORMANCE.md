@@ -418,6 +418,16 @@ de titre. Elle ne retire en partant que les épingles qu'elle a posées : celles
 restent. Mesuré (test « trailer: its images stay while it loops », la vraie bande-annonce sur le vrai menu, la règle
 des 15 s appliquée chaque seconde) : sur deux tours, **84 images rendues puis relues avant, 0 après**.
 
+### La fenêtre réduite hors des mesures (2.237)
+
+Rapport « slow » 2.234.0 : « 32 images/s en moyenne » sur NotificationsScene, la phase la plus lourde étant « Attente
+de la limite d'images ». La fenêtre était réduite : le jeu se limite alors exprès à `kFpsBackground` (30 images/s,
+`Application::paceFrame`), et le sommeil du système dépasse parfois (50 à 110 ms) — de fausses saccades, et une moyenne
+qui ne disait rien de ce qu'on voit. Depuis 2.237, ces images restent hors des mesures, comme une pause (`Monitor::setHidden`) :
+le rapport les compte à part (`hidden_frames`, `hidden_s`, « N min fenêtre réduite, hors des mesures ») et deux lignes des
+événements disent quand la fenêtre a été réduite et rétablie. `tests/test_perf.cpp` (« a minimised window's frames ») :
+10 min réduite à 30 images/s, la moyenne reste à 62,5 et aucune saccade n'est comptée.
+
 ### La carte de la pause (2.237)
 
 Rapport 2.235.0 (Intel UHD, 7,8 Go de mémoire, textures haute résolution activées) : dans L'Outremonde, l'onglet
