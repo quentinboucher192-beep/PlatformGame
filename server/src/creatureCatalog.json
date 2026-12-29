@@ -730,6 +730,50 @@
    ]
   },
   {
+   "id": "cerfrene",
+   "name": "Cerfrêne",
+   "region": "racines",
+   "animation": "animations/cerfrene.json",
+   "size": [
+    24,
+    30
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_bois",
+     "name": "Coup de bois",
+     "type": "charge",
+     "damage": 1,
+     "range": 220,
+     "telegraph": 0.6,
+     "active": 1,
+     "recover": 0.7,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "run",
+     "lungeSpeed": 280,
+     "minRange": 40,
+     "knockback": 240,
+     "des": 0
+    },
+    {
+     "id": "ruade",
+     "name": "Ruade",
+     "type": "melee",
+     "damage": 1,
+     "range": 30,
+     "telegraph": 0.4,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 1.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 200,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "cetoine",
    "name": "Cétoine",
    "region": "racines",
@@ -844,6 +888,62 @@
      "outremondeDes": 2,
      "des": 2,
      "projectileSheet": "animations/outremonde_projectiles.json"
+    }
+   ]
+  },
+  {
+   "id": "cirrelle",
+   "name": "Cirrelle",
+   "region": "racines",
+   "animation": "animations/cirrelle.json",
+   "size": [
+    30,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "souffle_d_aigrettes",
+     "name": "Souffle d'aigrettes",
+     "type": "spread",
+     "damage": 1,
+     "range": 220,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 140,
+     "count": 3,
+     "spread": 16,
+     "origin": [
+      15,
+      -9
+     ],
+     "projectile": "aigrette",
+     "gravity": 0,
+     "projectileRadius": 5,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles.json"
+    },
+    {
+     "id": "pique_de_brume",
+     "name": "Piqué de brume",
+     "type": "lunge",
+     "damage": 1,
+     "range": 120,
+     "telegraph": 0.5,
+     "active": 0.4,
+     "recover": 0.6,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 280,
+     "minRange": 20,
+     "knockback": 200,
+     "des": 0
     }
    ]
   },
@@ -1901,6 +2001,58 @@
    ]
   },
   {
+   "id": "grimpaud",
+   "name": "Grimpaud",
+   "region": "racines",
+   "animation": "animations/grimpaud.json",
+   "size": [
+    36,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "crachat_de_seve",
+     "name": "Crachat de sève",
+     "type": "projectile",
+     "damage": 1,
+     "range": 200,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 150,
+     "origin": [
+      21,
+      -11
+     ],
+     "slow": 0.6,
+     "slowDuration": 1,
+     "projectile": "bulle_seve",
+     "hitEffect": "splash_water",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles.json"
+    },
+    {
+     "id": "coup_de_langue",
+     "name": "Coup de langue",
+     "type": "melee",
+     "damage": 1,
+     "range": 40,
+     "telegraph": 0.4,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 1.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 180,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "guepine",
    "name": "Guêpine",
    "region": "racines",
@@ -2944,6 +3096,38 @@
    ]
   },
   {
+   "id": "piqueciel",
+   "name": "Piqueciel",
+   "region": "nuages",
+   "animation": "animations/piqueciel.json",
+   "size": [
+    20,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "pique_d_orage",
+     "name": "Piqué d'orage",
+     "type": "dive",
+     "damage": 1,
+     "range": 230,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 2.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 430,
+     "count": 3,
+     "radius": 70,
+     "lead": 0,
+     "burstInterval": 0.45,
+     "knockback": 170,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "pollinelle",
    "name": "Pollinelle",
    "region": "racines",
@@ -3646,6 +3830,38 @@
    ]
   },
   {
+   "id": "tonnebond",
+   "name": "Tonnebond",
+   "region": "nuages",
+   "animation": "animations/tonnebond.json",
+   "size": [
+    28,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_tonnerre",
+     "name": "Coup de tonnerre",
+     "type": "leap",
+     "damage": 1,
+     "range": 260,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.9,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "leapTime": 0.9,
+     "projectileSpeed": 170,
+     "knockback": 180,
+     "quake": true,
+     "stun": 1.5,
+     "sound": "sounds/golem_slam.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "tracante",
    "name": "Traçante",
    "region": "racines",
@@ -3789,6 +4005,48 @@
      "outremondeDes": 3,
      "des": 3,
      "projectileSheet": "animations/projectiles.json"
+    }
+   ]
+  },
+  {
+   "id": "virebise",
+   "name": "Virebise",
+   "region": "nuages",
+   "animation": "animations/virebise.json",
+   "size": [
+    20,
+    24
+   ],
+   "attacks": [
+    {
+     "id": "bise",
+     "name": "Croissant de bise",
+     "type": "projectile",
+     "damage": 1,
+     "range": 190,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 2.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "bise",
+     "projectileSpeed": 170,
+     "gravity": 0,
+     "count": 1,
+     "spread": 0,
+     "lead": 0,
+     "boomerang": true,
+     "origin": [
+      4,
+      -26
+     ],
+     "projectileRadius": 6,
+     "knockback": 140,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/boomerang_throw.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_nuages.json"
     }
    ]
   },

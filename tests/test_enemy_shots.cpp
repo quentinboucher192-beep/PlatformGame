@@ -181,8 +181,9 @@ TEST_CASE("Enemy shots: the rules are read, written only when set, and the attac
     // 2.227: so did the ten of the Racines' fourth wave (a pod that bursts, glue that sticks, seeds that weave, burrs that bounce).
     static const std::set<std::string> quatriemeVague{"gousset",   "ortille",   "libelline", "bourdonne", "resinelle",
                                                       "lierrette", "meandrine", "bardane",   "ecussonne", "brumille"};
+    // 2.236: and the Virebise of the Mer de nuages (its crescent of wind comes back, « boomerang »).
     for (const EnemyDefinition* d : shotContent().enemies())
-        if (!drakonys(d->id) && !quatriemeVague.contains(d->id))
+        if (!drakonys(d->id) && !quatriemeVague.contains(d->id) && d->id != "virebise")
             for (const AttackDef& a : d->attacks) CHECK(!a.shot.any());
 }
 

@@ -101,6 +101,10 @@
    "name": "Buvonde"
   },
   {
+   "id": "cerfrene",
+   "name": "Cerfrêne"
+  },
+  {
    "id": "cetoine",
    "name": "Cétoine"
   },
@@ -111,6 +115,10 @@
   {
    "id": "cinder_bloom",
    "name": "Fleur de cendre"
+  },
+  {
+   "id": "cirrelle",
+   "name": "Cirrelle"
   },
   {
    "id": "colosse_givre",
@@ -525,6 +533,10 @@
    "name": "Grillonne"
   },
   {
+   "id": "grimpaud",
+   "name": "Grimpaud"
+  },
+  {
    "id": "guepine",
    "name": "Guêpine"
   },
@@ -753,6 +765,10 @@
    "name": "Phyllie"
   },
   {
+   "id": "piqueciel",
+   "name": "Piqueciel"
+  },
+  {
    "id": "pleure_seve",
    "name": "Le Pleure-Sève"
   },
@@ -909,6 +925,10 @@
    "name": "Rotule de Titanus"
   },
   {
+   "id": "tonnebond",
+   "name": "Tonnebond"
+  },
+  {
    "id": "tracante",
    "name": "Traçante"
   },
@@ -935,6 +955,10 @@
   {
    "id": "vesseloup",
    "name": "Vesseloup"
+  },
+  {
+   "id": "virebise",
+   "name": "Virebise"
   },
   {
    "id": "virevolte",
