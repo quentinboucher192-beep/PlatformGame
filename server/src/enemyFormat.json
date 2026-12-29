@@ -89,7 +89,8 @@
    "tentacle",
    "ink",
    "ash",
-   "bone"
+   "bone",
+   "acid"
   ],
   "mountAttackKind": [
    "bite",
@@ -225,6 +226,7 @@
    "spawn": "Dès son apparition"
   },
   "look": {
+   "acid": "Acide (Flood)",
    "ash": "Cendre (CloudShot)",
    "bone": "Os (Cage)",
    "ink": "Encre (CloudShot, Perch)",
