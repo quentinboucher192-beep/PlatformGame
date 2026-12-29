@@ -62545,7 +62545,7 @@
    ]
   },
   {
-   "fr": "La Mer de nuages : sous les nuages, une mer d'orage brûle et rejette vers le haut. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
+   "fr": "La Mer de nuages : sous les nuages, un trou noir avale qui y tombe. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
    "where": [
     "data/outremonde/nuages.json"
    ]
@@ -64711,6 +64711,12 @@
    "where": [
     "data/enemies/berger_des_lunes.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Berger des lunes se défait en brume. Le cœur de cristal qu'il gardait est à toi.",
+   "where": [
+    "data/outremonde/nuages.json"
    ]
   },
   {
