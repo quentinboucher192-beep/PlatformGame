@@ -527,7 +527,10 @@ void EnemySpawnEntity::restoreKept(GameWorld& w, const Json& state) {
 }
 
 void EnemySpawnEntity::fixedUpdate(GameWorld& w, float /*dt*/) {
-    if (!obj_.prop<bool>("boss", false)) return;
+    // 2.237: its object never changes once placed: « boss » read once, not at every step (a JSON lookup for each of the
+    // thousands of spawns of L'Outremonde).
+    if (boss_ < 0) boss_ = obj_.prop<bool>("boss", false) ? 1 : 0;
+    if (!boss_) return;
     Enemy* e = enemy(w);
     if (e && e->alive() && e->engaged() && w.activeBoss() != e) w.startBoss(*e);
 }

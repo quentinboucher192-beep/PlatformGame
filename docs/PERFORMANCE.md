@@ -442,6 +442,21 @@ avec « Surveillance des performances ». Vérifié par `tests/test_perf.cpp` (�
 « lenteur » report during the game ») : 36 s à 6,7 images/s comptent 33 secondes lentes, une seconde à 60 remet à zéro ;
 un rapport écrit, et aucun second dans la demi-minute qui suit.
 
+### Le pas de simulation de L'Outremonde (2.237)
+
+Rapport 2.236.1 (i5-1235U, Intel UHD) : dans L'Outremonde, la phase « Simulation (120 Hz) » prenait 35 à 90 ms par
+image, avec peu de défauts de page (du calcul, pas de la mémoire) : 25 à 35 images/s en jeu, 60 dès le retour au menu.
+Le banc (`COSMIC_OM_BANC=data/outremonde/outremonde.json`, `tests/test_outremonde_charge.cpp` ; 582 salles,
+36 649 entités, 4 934 créatures toutes zones éveillées) le reproduit : **11,7 ms par pas** tout éveillé, plus que le
+temps réel (8,33 ms à 120 Hz). Profil (30 échantillons `gdb` pendant le pas) : `GameWorld::carryBodies` 8/30 — pour
+**chaque** plateforme mobile, **toutes** les créatures testées — et `EnemySpawnEntity::fixedUpdate` 4/30, qui relisait sa
+propriété « boss » dans le JSON de l'objet à chaque pas. Depuis 2.237, `carryBodies` choisit une fois par pas les
+créatures éveillées qu'une plateforme peut atteindre (cases de 256 px autour du dessus des plateformes, grandies de la
+somme de leurs pas) et garde la même boucle, dans le même ordre, sur elles seules ; « boss » est lu une fois. Mesure,
+même banc : **début de visite 3,0 → 2,05 ms, tout éveillé 11,7 → 6,8 ms** (pire 17,3 → 11,1 ms). Rien du jeu ne change :
+empreintes de `tests/test_determinism.cpp` identiques, et celles du monde livré (`golden digests`) identiques avec et
+sans ce changement.
+
 ### Les écritures du démarrage (2.237)
 
 Le même rapport 2.234.0 : « Arrêt : 746 ms · Écriture d'un fichier » sur l'écran de démarrage. Mesuré ici (`strace` des
