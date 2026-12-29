@@ -1121,7 +1121,11 @@ La taille de Nova et ses gestes (saut, course, échelles, montures), en silhouet
 
 ### L'Hélicoptère
 
-Une cabine basse de 18×16 px (le casque de Nova, sa visière en pare-brise), une queue, des patins, un rotor.
+2.235 : ce n'est plus une cabine (18×16) mais **Nova elle-même**, le casque surmonté d'une hélice aux couleurs de sa
+combinaison (un mât court, un moyeu qui brille du cyan de son cœur, deux pales gris sombre à pointes cyan qui
+tournent). Au sol, debout, l'hélice au ralenti ; en vol, le corps penché vers l'avant, les bras tendus en arrière,
+les jambes pliées, l'hélice floue ; en piqué (chute rapide), tête la première. Sa boîte : 12×22 px (la hauteur de
+Nova, un peu plus large : ses bras en vol) — ce que Nova passe debout, elle le passe.
 
 * **Elle vole lentement** (`Player::stepRotor`) : Saut tenu, le rotor la monte à 80 px/s (`kHelicoLift`) tant qu'il
   lui reste du vol, 3 s en tout (`kHelicoRotor`, `FormeState::rotor`, dans l'empreinte tant qu'il n'est pas
@@ -1134,8 +1138,10 @@ Une cabine basse de 18×16 px (le casque de Nova, sa visière en pare-brise), un
 * **Elle emporte une caisse au crochet** (`carry_block`) : prise comme Nova (Interagir), elle reste au-dessus d'elle
   au sol ; en vol, dès qu'il y a la place sous elle, elle pend à son crochet. Interagir en vol la lâche : elle tombe
   droit, de là où elle pend. Au sol, Interagir la lance comme Nova. Pas de coffre au crochet : la fiche le dit.
-* Planche : `sprites/player/nova_helico.png` (`tools/assetgen/characters/nova_helico.py` : cadres de 32×24, pivot
-  [16, 24], ses clips dont `fly`, les autres clips de Nova en alias).
+* Planche : `sprites/player/nova_helico.png` (`tools/assetgen/characters/nova_helico.py` : le pantin de Nova
+  (`nova_rig`) et son hélice, cadres de 32×32, pivot [16, 32] comme les siens ; ses clips `idle`, `run`, `fly`,
+  `jump`, `fall`, `dive` (le piqué, joué en chute rapide), `land`, `hurt`, `death`, `respawn`, `victory`, les autres
+  clips de Nova en alias).
 * Elle ne change rien sans elle (même preuve que les autres formes).
 
 ### Les réglages des formes (Admin › Config › Formes de Nova)

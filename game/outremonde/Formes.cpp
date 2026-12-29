@@ -121,7 +121,8 @@ PlayerConfig formeConfig(const PlayerConfig& base, Forme f, const Reglages& r) {
             break;
         }
         case Forme::Helico: {
-            // A cabin wider than Nova, low: her rotor (Player::stepRotor) lifts her; on the ground she taxis.
+            // 2.235: Nova herself, a rotor on her helmet: her own height, a little wider (her arms stretched back in
+            // flight). Her rotor (Player::stepRotor) lifts her; on the ground she walks under it.
             c.size = {r[R::HelicoLargeur], r[R::HelicoHauteur]};
             c.slideSize = c.size;
             c.maxRunSpeed = r[R::HelicoVitesse];

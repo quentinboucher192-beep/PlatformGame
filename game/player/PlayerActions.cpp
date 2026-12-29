@@ -483,6 +483,8 @@ void Player::chooseAnimation() {
                 const bool fish = anim.set() && anim.set()->clip("swim");  // Outremonde: the Poisson has a stroke of her own
                 clip = fish ? "swim" : "fall";
                 speed = fish ? std::clamp(vel.length() / 150.0f, 0.4f, 1.6f) : 0.5f;
+            } else if (formes_.current() == outremonde::Forme::Helico && vel.y > 150.0f && anim.set() && anim.set()->clip("dive")) {
+                clip = "dive";  // 2.235: the Hélico falling fast, head first (display only)
             } else {
                 clip = vel.y < -30.0f ? "jump" : "fall";
             }

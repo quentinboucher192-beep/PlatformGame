@@ -134,8 +134,8 @@ export const FORMES: { forme: string; reglages: Reglage[] }[] = [
     {
         forme: "helico",
         reglages: [
-            { id: "helico.largeur", origine: 18, min: 2, max: 32 },
-            { id: "helico.hauteur", origine: 16, min: 2, max: 40 },
+            { id: "helico.largeur", origine: 12, min: 2, max: 32 },
+            { id: "helico.hauteur", origine: 22, min: 2, max: 40 },
             { id: "helico.vitesse", origine: 110, min: 5, max: 600 },
             { id: "helico.montee", origine: 80, min: 5, max: 600 },
             { id: "helico.montee_elan", origine: 1.5, min: 0.1, max: 8 },

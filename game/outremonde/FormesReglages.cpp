@@ -103,8 +103,8 @@ const ReglageInfo kTable[kReglages] = {
     {"ombre.fond", kOmbreMelt, 0.01f, 30.0f, false},
     {"ombre.coups", 1.0f, 1.0f, 10.0f, true},
     // Hélico
-    {"helico.largeur", 18.0f, 2.0f, 32.0f, false},
-    {"helico.hauteur", 16.0f, 2.0f, 40.0f, false},
+    {"helico.largeur", 12.0f, 2.0f, 32.0f, false},  // 2.235: Nova herself under her rotor (her own box: 10 × 22)
+    {"helico.hauteur", 22.0f, 2.0f, 40.0f, false},
     {"helico.vitesse", kHelicoSpeed, 5.0f, 600.0f, false},
     {"helico.montee", kHelicoLift, 5.0f, 600.0f, false},
     {"helico.montee_elan", 1.5f, 0.1f, 8.0f, false},
