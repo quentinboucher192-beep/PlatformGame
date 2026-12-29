@@ -121,7 +121,7 @@ GRID = [
     "...RRRccRRRR.RRRRddRR..",
     "...RRRRRRRRRRRRRRRR....",
     "....RRRRRRaaRRRRRR.....",  # 2.235 : la Mer de nuages (NUAGES), son propre fichier
-    "...RRRbbRRaaRRRccRR....",
+    "...RRRbbRRaaRRRccRRBB..",  # 2.237 : la bergerie (B), l'arène du Berger des lunes, au bout de la Mer de nuages
     "...RRRRRRRRRRRRccRRR...",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
@@ -634,6 +634,8 @@ def named(grid):
                 room_of[(cx, cy)] = "seuil"
             elif ch == "A":
                 room_of[(cx, cy)] = "antre"
+            elif ch == "B":
+                room_of[(cx, cy)] = "bergerie"
             elif ch == "R":
                 room_of[(cx, cy)] = "r%d_%d" % (cx - seuil[0], cy - seuil[1])
             elif ch.islower() and (cx, cy) not in room_of:
@@ -651,7 +653,7 @@ def named(grid):
                              "touching each other take two letters). Nothing was written." % (rid, len(group), ch))
                 room_of.update(dict.fromkeys(sorted(group), rid))  # in order: the draws of its passages follow it
             elif ch != "." and (cx, cy) not in room_of:
-                sys.exit("GRID has \"%s\" (column %d, row %d): only \".\", S, A, R and the lowercase letters of the groups. Nothing was written." % (ch, cx, cy))
+                sys.exit("GRID has \"%s\" (column %d, row %d): only \".\", S, A, B, R and the lowercase letters of the groups. Nothing was written." % (ch, cx, cy))
     return seuil, room_of
 
 
@@ -833,6 +835,7 @@ class Room:
         self.doors = []   # (side "w"/"e", the row it stands on: the bottom of its cell)
         self.holes = []   # (hx, "n"/"s")
         self.own = 0, 0   # how many of these doors and holes it was released with: those added since come after
+        self.tard = []    # 2.237: the doors cut in a later release than the room's own (room_nuages keeps its sea there)
         self.view = (self.x0, self.y0, self.x1 + 2, self.y1 + 2)  # what the camera keeps to: the room and its walls
         self.balise = None  # its balise's column, if it has one
         # A room built by a type of the catalogue (outremonde_salles.py): its card, its end, its proofs, where no decor goes.
@@ -932,7 +935,9 @@ def passe(R, zone, born=0):
     if R.posees is None:  # of this very release: laid with its passages
         return True
     a, b, c, e = zone
-    return not any(x < c and a < x + w and y < e and b < y + h for t, (x, y, w, h), _ in R.posees if t not in ("oneway", "shard", "health_orb"))
+    # 2.237: the black hole of a Mer de nuages room gives way to a door's landing (mer_tard): nothing of the room moves.
+    mer = ("black_hole",) if region(R.id) == "nuages" else ()
+    return not any(x < c and a < x + w and y < e and b < y + h for t, (x, y, w, h), _ in R.posees if t not in ("oneway", "shard", "health_orb") + mer)
 
 
 def colonnes(low, born):
@@ -988,6 +993,8 @@ def relier(k):
                 a, b, c, e = porte(R, side, sol)
                 R.posees.append(("passage", (a, b, c - a, e - b), 0))
             R.doors.append((side, sol))
+            if age[R.id] < born:
+                R.tard.append((side, sol))
     else:
         low = ca if ca[1] > cb[1] else cb
         up = cb if low == ca else ca
@@ -1033,8 +1040,9 @@ def pousser(release):
     todo = sorted(r for r in cells_of if age[r] == release)
     while todo:
         for halte in True, False:  # a couture opens in a halte (a balise room: no ambush) if one is there, else anywhere
-            hosts = {r: sorted(n for n in adj.get(r, ()) if n in parent and n not in ["antre"] + hidden
+            hosts = {r: sorted(n for n in adj.get(r, ()) if n in parent and n not in ["antre", "bergerie"] + hidden
                                  and (fichier_de(n) == fichier_de(r) or (fichier_de(r) not in cousus and (n in balises or not halte)))
+                                 and (r != "bergerie" or horizontal(n, r))  # by a door on its side: the arena's landing
                                  and possibles(frozenset((n, r)), release)) for r in todo}
             r = next((r for r in todo if hosts[r]), None)
             if r:
@@ -1053,7 +1061,7 @@ def pousser(release):
         else:
             relier(frozenset((r, p)))
         todo.remove(r)
-        if r in (c[1] for c in cousus.values()) or not near(r, 3) & balises:
+        if r != "bergerie" and (r in (c[1] for c in cousus.values()) or not near(r, 3) & balises):
             balises.add(r)  # the room below a couture is a halte: a balise on each side
 
 
@@ -1615,6 +1623,67 @@ def room_antre(R):
     L.emitter(R.X0, R.Y0, R.x1, R.F, "spores", 1.5)
 
 
+TROU_NOIR = {"pull": 4, "damage": 1}  # 2.237 : le bas d'une salle des Nuages (le moteur : type "black_hole")
+
+
+def trou_noir(x0, x1, y):
+    """2.237, the player's rule: no Mer de nuages room has a floor; under its clouds, a black hole that swallows who falls
+    (two tiles where the storm sea was; not a liquid: no rim holds it)."""
+    L.obj("black_hole", [x0 * T, (y - 2) * T, (x1 - x0) * T, 2 * T], "gameplay", dict(TROU_NOIR))
+
+
+def mer_tard(R, first):
+    """2.237: a door cut since in a Mer de nuages room, at floor level: its landing taken from the black hole. The rest of the
+    room stays as it was released (room_nuages drew it without it)."""
+    for side, sol in R.tard:
+        if sol < R.F:
+            continue  # raised: its stair hangs over the black hole (reserve_links)
+        a, b = (R.X0, R.X0 + 7) if side == "w" else (R.x1 - 7, R.x1)
+        for o in d["objects"][first:]:
+            x, y, w, h = (v / T for v in o["rect"])
+            if o["type"] == "black_hole" and x < b and a < x + w:
+                lo, hi = (max(x, b), x + w) if side == "w" else (x, min(x + w, a))
+                assert hi > lo, "%s: the black hole by the door added since is narrower than its landing" % R.id
+                o["rect"][0], o["rect"][2] = lo * T, (hi - lo) * T
+
+
+def room_bergerie(R):
+    """2.237, Le Berger des lunes in the whole room, a flyer (no Nuages room has a floor): the black hole from wall to wall
+    (but before a door at floor level, its landing), and over it a lattice of clouds, a row every 5 tiles (one jump), each
+    row offset by half a pitch. Nova has no Hélicoptère yet (it is his to give, the room's « forme »): the fight is won from
+    the clouds, by jumps and the Dash."""
+    reserve_links(R)
+    side, sol = R.doors[0]
+    entry_w = side == "w"
+    step = 1 if entry_w else -1
+    near = R.X0 if entry_w else R.x1
+    far = R.x1 if entry_w else R.X0
+    seuil = 7 if sol >= R.F else 0  # a door at floor level keeps its landing; a raised one, its stair down the wall
+    door = L.door(near - (2 if entry_w else 0), sol - DOOR_H, DOOR_H, open_=True)
+    a, b = (R.X0 + seuil, R.x1) if entry_w else (R.X0, R.x1 - seuil)
+    trou_noir(a, b, R.F)
+    R.take(a, R.F - 3, b, R.F)
+    a, b = (R.X0 + 12, R.x1) if entry_w else (R.X0, R.x1 - 12)  # the lattice: clear of the door and its stair
+    hx = far - step * 16  # where he waits, high over the black hole
+    boss = L.enemy("berger_des_lunes", hx, R.F - 16, patrol_tiles=10, face_left=entry_w, dormant=True, boss=True)
+    R.take(hx - 6, R.F - 24, hx + 6, R.F - 10)
+    for k, y in enumerate(range(R.F - 5, R.Y0 + 6, -5)):
+        for x in range(a + 4 + (k % 2) * 6, b - 6, 12):
+            if R.free(x - 1, y - 3, x + 6, y + 1):
+                L.oneway(x, x + 5, y, BRANCH)
+                R.take(x - 1, y - 3, x + 6, y + 1)
+    L.combat(R.X0, R.Y0, R.x1, R.F, doors=door, waves=boss, lock=False, music="music/nyxara_boss.ogg")
+    L.data["objects"][-1]["props"]["announce"] = False
+    heart = L.heart(near + step * 5.5 - (0 if entry_w else 1), sol - 2.5)
+    L.data["objects"][-1]["props"]["hidden"] = True  # his to give, on the door's landing: taken on the way out
+    L.orb("health_orb", near + step * 3, sol - 1.5)
+    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
+        "text": "Le Berger des lunes se défait en brume. Le cœur de cristal qu'il gardait est à toi.", "duration": 4.0}}])
+    for i in range(12):
+        L.light(R.X0 + 6 + i * 11, R.Y0 + 6 + (i % 3) * 9, "#c9c2ff", 120, 0.15)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, "star_motes", 1.5)
+
+
 def region(r):
     return "seuil" if r == "seuil" else "nuages" if cells_of[r][0][1] >= NUAGES else "racines"
 
@@ -1694,13 +1763,13 @@ GENENT = {"solid", "spikes", "conveyor", "moving_platform", "crumble_platform", 
 
 
 def room_nuages(R):
-    """2.235, la Mer de nuages : sous les nuages, une mer d'orage qui brûle et rejette vers le haut. Le sol ne reste que devant
-    les passages et la balise ; entre eux, des nuages loin les uns des autres (6 à 9 cases, parfois 12 : un saut et le Dash),
+    """2.235, la Mer de nuages : sous les nuages, un trou noir (2.237 ; la mer d'orage de la 2.235 avant lui) : la salle n'a
+    pas de sol, seulement un seuil de nuage devant les passages et sous la balise ; entre eux, des nuages loin les uns des autres (6 à 9 cases, parfois 12 : un saut et le Dash),
     et plus haut, des éclats posés sur des nuages qu'on n'atteint qu'au Triple saut. 2.235 aussi : des nuages qui s'enfoncent
     sous Nova vers l'orage, et des nuages qui la montent vers des éclats ; laissés, ils reviennent doucement à leur place.
     2.236 : un trésor du ciel par salle, à revendre à la Brocante, sur un nuage où rien d'autre n'est posé."""
     debut = len(d["objects"])
-    surs = [(R.X0, R.X0 + 7) if side == "w" else (R.x1 - 7, R.x1) for side, _ in R.doors]  # a door and its stair down the wall
+    surs = [(R.X0, R.X0 + 7) if side == "w" else (R.x1 - 7, R.x1) for side, sol in R.doors if (side, sol) not in R.tard]  # a door and its stair
     surs += [(trou(R, hx, way)[0], trou(R, hx, way)[2]) for hx, way in R.holes]  # a hole, its stair, a trapdoor, a couture
     if R.balise is not None:
         surs.append((R.balise - 6, R.balise + 10))
@@ -1714,15 +1783,13 @@ def room_nuages(R):
     mers = [(a, b) for a, b in zip(bords[::2], bords[1::2]) if b > a]
     made = []
     for a, b in mers:
-        # No liquid stands free (the player's rule, 2.235): a rim of cloud where the floor goes on, the room's wall elsewhere.
+        # 2.237: the black hole from threshold to threshold (no rim: it is no liquid). What the 2.235 rims took stays taken:
+        # the rest of the room is drawn as it was.
         a1, b1 = a + (a > R.X0), b - (b < R.x1)
         for x0, x1 in ((a, a1), (b1, b)):
             if x1 > x0:
-                L.solid(x0, R.F - 2, x1, R.F, ROCK)
                 R.take(x0, R.F - 3, x1, R.F)
-        if b1 > a1:  # two tiles of storm between two floors: its rims fill it
-            L.obj("damage_zone", [a1 * T, (R.F - 2) * T, (b1 - a1) * T, 2 * T], "gameplay",
-                  {"damage": 1, "interval": 0.8, "visible": True, "shieldProtects": True, "style": "abyss", "bounce": True})
+        trou_noir(a, b, R.F)
         x, y = a, R.F  # where she jumps from: the end of the last cloud, its top
         while b - x > 9:
             w = random.randint(4, 6)
@@ -1731,7 +1798,7 @@ def room_nuages(R):
             g = random.randint(10, 12) if monte <= 0 and random.random() < 0.25 else random.randint(6, 9 - max(0, monte) // 2)
             if x + g + w > b - 1:  # the last one: the floor ahead is within a jump
                 break
-            if random.random() < 0.3:  # a cloud that sinks under her into the storm, back up slowly once she has left it
+            if random.random() < 0.3:  # a cloud that sinks under her to the black hole, back up slowly once she has left it
                 L.obj("moving_platform", [(x + g) * T, ny * T, w * T, T], "gameplay", {"dx": 0, "dy": (R.F - 1 - ny) * T,
                       "speed": 40, "back": 25, "weighted": True, "oneway": True, "style": "cloud_puff"})
                 R.take(x + g - 1, ny - 3, x + g + w + 1, R.F)
@@ -1831,6 +1898,9 @@ def batir(rid):
     elif rid == "antre":
         room_antre(R)
         kind = "gardien"
+    elif rid == "bergerie":
+        room_bergerie(R)
+        kind = "gardien"
     elif rid == dash_room:
         room_sanctuaire(R, "dash", "Le Dash : fonce dans les murs de cristal pour les briser.")
         kind = "sanctuaire"
@@ -1842,6 +1912,7 @@ def batir(rid):
         if rid in balises:
             poser_balise(R)
         room_nuages(R)
+        mer_tard(R, first)
     elif rid in hidden:
         p = parent[rid]
         side_door = [side for side, _ in R.doors]
@@ -1954,7 +2025,7 @@ for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):
 COUTURE_TEXTE = {(1, 0): "Ce tuyau descend vers les profondeurs des Racines : Bas sur sa bouche pour y entrer.",
                  (1, 1): "Ce tuyau remonte vers les Racines : Bas sur sa bouche pour y entrer.",
                  (2, 0): "Ce tuyau descend vers la Mer de nuages : Bas sur sa bouche pour y entrer.",
-                 (2, 1): "La Mer de nuages : sous les nuages, une mer d'orage brûle et rejette vers le haut. Équipe le Dash et le "
+                 (2, 1): "La Mer de nuages : sous les nuages, un trou noir avale qui y tombe. Équipe le Dash et le "
                          "Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche."}
 for k, (up, low, hx) in sorted(cousus.items()):
     for R, other, sens in (rooms[up], low, 0), (rooms[low], up, 1):

@@ -248,6 +248,9 @@ def cage(L, grid, R, rng, pipe=False):
     return _passage("cage", (x - 2.5) if west else (x + 9.5), F, way, (x + 1, F - 2, x + 6, F))
 
 
+GARDIENS = {"antre": "mini", "bergerie": "helico"}  # 2.237 : le Berger des lunes donne l'Hélicoptère
+
+
 def lay(L, rooms, room_of, meta_rooms, cell, seuil, age=None):
     """The passages of the world. Those released are in outremonde_formes_livres.txt and are made again exactly as they
     were (the same carvings, the same objects, the same hidden rooms): the saves name what is behind them, and a world
@@ -255,8 +258,8 @@ def lay(L, rooms, room_of, meta_rooms, cell, seuil, age=None):
     release that delivers them. Passages for later rooms (`age`: room -> the release it came with, as outremonde.py
     counts them; None: none is drawn): another draw (_draw_more), added to the file at their own release."""
     for m in meta_rooms:
-        if m["id"] == "antre":
-            m["forme"] = "mini"  # what its guardian gives
+        if m["id"] in GARDIENS:
+            m["forme"] = GARDIENS[m["id"]]  # what its guardian gives
     # Kept from the Seuil's first cell, as the names are: a grid that grows up or to the left moves every cell.
     ox, oy = seuil[0] * cell[0], seuil[1] * cell[1]
 
@@ -401,8 +404,8 @@ def _draw(L, rooms, room_of, meta_rooms, cell, seuil):
     grid = Grid(L, W, H)
     passages = []
     for m in meta_rooms:
-        if m["id"] == "antre":
-            m["forme"] = "mini"  # what its guardian gives
+        if m["id"] in GARDIENS:
+            m["forme"] = GARDIENS[m["id"]]  # what its guardian gives
 
     # Cages: the Seuil (the first crack Nova sees), then a few rooms.
     plain = sorted(m["id"] for m in meta_rooms if m["kind"] == "salle")
