@@ -450,8 +450,9 @@ bool GameWorld::inDanger(const Rect& body, bool whole) const {
     for (const LevelEntity* e : harmful()) {
         if (e->removed || !e->active) continue;
         // `whole`: the box a rising liquid fills at its highest (a place below it is not safe from it).
-        const Rect r = whole && dynamic_cast<const DamageZoneEntity*>(e) ? e->box : e->overlapBox();
-        if (r.h > 0.5f && r.intersects(body)) return true;
+        const bool zone = whole && dynamic_cast<const DamageZoneEntity*>(e);
+        const Rect r = zone ? e->box : e->overlapBox();
+        if (r.h > 0.5f && (zone ? r.intersects(body) : e->overlaps(body))) return true;  // lot E: a bubble by its shape
     }
     return false;
 }

@@ -45,6 +45,8 @@ public:
     // Player overlap notifications (only if wantsPlayerOverlap()).
     virtual bool wantsPlayerOverlap() const { return false; }
     virtual Rect overlapBox() const { return box; }
+    /// Whether a body touches it: its overlap box, unless it has a shape of its own (lot E, 2.236: a bubble of liquid).
+    virtual bool overlaps(const Rect& body) const { return overlapBox().intersects(body); }
     virtual void onPlayerEnter(GameWorld& /*w*/) {}
     virtual void onPlayerStay(GameWorld& /*w*/, float /*dt*/) {}
     virtual void onPlayerExit(GameWorld& /*w*/) {}

@@ -765,7 +765,7 @@
     58,
     255
    ],
-   "help": "Acide et lave sont mortels ; l'eau ralentit et permet de nager.",
+   "help": "Acide et lave sont mortels ; l'eau ralentit et permet de nager. Un bassin doit être contenu (rives solides) ; une bulle flotte où l'on veut.",
    "id": "liquid",
    "layer": "gameplay",
    "name": "Liquide",
@@ -798,6 +798,28 @@
      "since": "2.172.0",
      "step": 0.5,
      "type": "float"
+    },
+    {
+     "default": "bassin",
+     "help": "Bassin : posé sur le sol, contenu par des rives. Les autres formes flottent dans les airs, inscrites dans le cadre : on y entre et on en sort par tous les côtés",
+     "key": "forme",
+     "label": "Forme",
+     "optionLabels": [
+      "Bassin (posé, entre ses rives)",
+      "Bulle ronde",
+      "Ovale",
+      "Capsule",
+      "Coussin arrondi"
+     ],
+     "options": [
+      "bassin",
+      "bulle",
+      "ovale",
+      "capsule",
+      "coussin"
+     ],
+     "since": "2.234.0",
+     "type": "enum"
     }
    ],
    "resizable": true,

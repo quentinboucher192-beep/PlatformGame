@@ -490,6 +490,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
                 add(st == "ruins" ? std::string("sprites/objects/crumble_platform.png") : "sprites/objects/crumble_platform_" + st + ".png");
             } else if (o.type == "liquid") {
                 add("sprites/objects/liquid_" + o.propStr("kind", "acid") + ".png");
+                if (o.propStr("forme", "bassin") != "bassin") add("animations/liquid_bubbles.json");  // lot E: a bubble
             } else if (o.type == "damage_zone") {
                 const std::string st = o.propStr("style", "toxic");
                 add(liquidLook(liquidOfZone(st), {}).sheet);

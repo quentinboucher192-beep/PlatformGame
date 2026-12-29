@@ -7,6 +7,7 @@
 #include "engine/animation/Animation.h"
 #include "engine/camera/Camera.h"
 #include "game/gameplay/Entity.h"
+#include "game/gameplay/LiquidShape.h"
 #include "game/levels/DecorAtlas.h"
 
 namespace cosmic {
@@ -274,16 +275,25 @@ public:
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     bool wantsPlayerOverlap() const override { return true; }
-    Rect overlapBox() const override { return {box.x, box.y + 5, box.w, box.h - 5}; }
+    /// A pool: its surface 5 px under its top. Lot E (2.236): a bubble (« forme »), the rectangle around its shape.
+    Rect overlapBox() const override { return bubble() ? shape_.bounds : Rect{box.x, box.y + 5, box.w, box.h - 5}; }
+    /// A bubble: its shape, 3 px inside its membrane (game/gameplay/LiquidShape.h).
+    bool overlaps(const Rect& body) const override;
     void onPlayerStay(GameWorld& w, float dt) override;
     void onPlayerEnter(GameWorld& w) override;
 
     bool swimmable() const;
+    /// Lot E (2.236): a bubble floating in the air (any « forme » but « bassin »), crossed from every side.
+    bool bubble() const { return form_ != LiquidForm::Bassin; }
+    /// Its surface above x: a pool's top, a bubble's outline above x (a swimmer is held there).
+    float surfaceAt(float x) const;
 
 private:
     std::string kind_;
     TexturePtr tex_;
     float bubbleTimer_ = 0.0f;
+    LiquidForm form_ = LiquidForm::Bassin;
+    LiquidShape shape_;  // a bubble's shape, as it touches (3 px inside its membrane)
 };
 
 class DamageZoneEntity : public LevelEntity {

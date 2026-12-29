@@ -143,8 +143,10 @@ void CarryBlockEntity::fixedUpdate(GameWorld& w, float dt) {
     float surface = 0.0f;
     if (w.simulationVersion() >= kCrateRiderSimulation && obj_.prop<bool>("float", true))
         for (LiquidEntity* lq : w.liquids())
-            if (lq->active && !lq->removed && lq->swimmable() && lq->overlapBox().intersects(box))
-                surface = wet ? std::min(surface, lq->box.y) : lq->box.y, wet = true;
+            if (lq->active && !lq->removed && lq->swimmable() && lq->overlaps(box)) {
+                const float top = lq->surfaceAt(box.center().x);  // lot E: a bubble's outline above it
+                surface = wet ? std::min(surface, top) : top, wet = true;
+            }
     if (wet) {
         vy_ = std::clamp(vy_ + ((surface - box.h / 3.0f - box.y) * 90.0f - vy_ * 9.0f) * dt, -900.0f, 900.0f);
         vx_ *= std::max(0.0f, 1.0f - 2.5f * dt);

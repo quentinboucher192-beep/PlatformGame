@@ -298,6 +298,7 @@ public:
     /// L'Outremonde: the core of a light holds her Ombre this step (LightEntity sets it, stepFormes reads it).
     bool lit = false;
     float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
+    bool waterLeap = false;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
     float speedMultiplier = 1.0f;
     float updraft = 0.0f;         // upward wind speed of the updraft zone the player is in
     float groundFriction = 1.0f;  // friction of the material under the feet (ice < 1)

@@ -25410,6 +25410,13 @@
     "Une surface inclinée aussi longue que le rectangle est large, passant par son centre. On y rebondit des deux côtés en gardant l'élan : plus on arrive vite, plus on repart vite, dans le sens que donne l'inclinaison. La Boule rend tout son élan ; Nova fait un rebond simple ; la Géante, lourde, moins ; la Mini et le Ressort, plus.": "A tilted surface as long as the rectangle is wide, through its centre. You bounce off either side keeping your momentum: the faster you arrive, the faster you leave, the way the tilt sends you. The Ball gives back all its momentum; Nova does a simple bounce; the heavy Giant, less; the Mini and the Spring, more.",
     "Vitesse de rebond même en arrivant lentement (px/s)": "Bounce speed even when arriving slowly (px/s)",
     "Élan rendu": "Momentum given back",
-    "Élévation (°)": "Elevation (°)"
+    "Élévation (°)": "Elevation (°)",
+    "Bassin (posé, entre ses rives)": "Pool (resting, between its banks)",
+    "Bulle ronde": "Round bubble",
+    "Ovale": "Oval",
+    "Capsule": "Capsule",
+    "Coussin arrondi": "Rounded cushion",
+    "Bassin : posé sur le sol, contenu par des rives. Les autres formes flottent dans les airs, inscrites dans le cadre : on y entre et on en sort par tous les côtés": "Pool: resting on the ground, held by its banks. The other shapes float in the air, inscribed in the frame: you enter and leave them from every side",
+    "Acide et lave sont mortels ; l'eau ralentit et permet de nager. Un bassin doit être contenu (rives solides) ; une bulle flotte où l'on veut.": "Acid and lava are deadly; water slows you down and lets you swim. A pool must be held (solid banks); a bubble floats wherever you like."
   }
 }

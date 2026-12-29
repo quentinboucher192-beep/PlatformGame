@@ -199,6 +199,9 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
   },
+  "animations/liquid_bubbles.json": {
+   "game/gameplay/LiquidBubble.cpp": 1
+  },
   "animations/marcotte.json": {
    "ui/screens/TutorialScenes.cpp": 1
   },

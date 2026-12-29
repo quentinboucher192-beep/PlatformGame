@@ -81,19 +81,33 @@ void SpikesEntity::render(RenderContext& ctx) {
 void LiquidEntity::init(GameWorld& w) {
     kind_ = obj_.propStr("kind", "acid");
     tex_ = w.resources().texture("sprites/objects/liquid_" + kind_ + ".png");
+    // Lot E (2.236): a bubble floating in the air (game/gameplay/LiquidShape.h); a pool as it always was.
+    form_ = liquidForm(obj_.propStr("forme", "bassin"));
+    shape_ = liquidShape(box, form_, 3.0f);
 }
+
+bool LiquidEntity::overlaps(const Rect& body) const {
+    return bubble() ? shapeIntersects(shape_, body) : overlapBox().intersects(body);
+}
+
+float LiquidEntity::surfaceAt(float x) const { return bubble() ? shapeTopAt(shape_, x) : box.y; }
 
 bool LiquidEntity::swimmable() const { return kind_ == "water" || kind_ == "icewater"; }
 
 void LiquidEntity::onPlayerEnter(GameWorld& w) {
-    w.particles().emit(swimmable() ? "splash_water" : "splash_acid", {w.player().center().x, box.y}, 1.0f);
-    w.playSound("sounds/land.wav", {w.player().center().x, box.y}, 0.6f, 0.7f);
+    // A bubble: the splash where she goes through its membrane (by any side).
+    const Vec2 at = bubble() ? w.player().center() : Vec2{w.player().center().x, box.y};
+    w.particles().emit(swimmable() ? "splash_water" : "splash_acid", at, 1.0f);
+    w.playSound("sounds/land.wav", at, 0.6f, 0.7f);
 }
 
 void LiquidEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
     Player& p = w.player();
     if (swimmable()) {
-        p.waterTop = p.inWater ? std::min(p.waterTop, box.y) : box.y;  // 2.168: the highest surface (a swimming creature)
+        const float top = surfaceAt(p.center().x);  // a bubble: its outline above her
+        // Lot E: the top of a bubble (its upper arc, not its sides): Jump there leaps out of it (Player::tryJump).
+        if (!p.inWater || top < p.waterTop) p.waterLeap = bubble() && top < shape_.core().y - shape_.ry * 0.5f;
+        p.waterTop = p.inWater ? std::min(p.waterTop, top) : top;  // 2.168: the highest surface (a swimming creature)
         p.inWater = true;
         return;
     }
@@ -107,8 +121,9 @@ void LiquidEntity::fixedUpdate(GameWorld& w, float dt) {
     // Enemies (walkers) die in deadly liquids.
     if (!swimmable()) {
         for (auto& e : w.enemies())
-            if (e->alive() && !e->flies() && overlapBox().intersects(e->box)) e->kill(w);  // 2.107: a flyer's egg too
+            if (e->alive() && !e->flies() && overlaps(e->box)) e->kill(w);  // 2.107: a flyer's egg too
     }
+    if (bubble()) return;  // a bubble: its beads rise in its own texture (LiquidBubble.cpp)
     bubbleTimer_ -= dt;
     if (bubbleTimer_ <= 0.0f) {
         Rect vis = w.camera().visibleArea(1920, 1080).expanded(64);
@@ -122,6 +137,10 @@ void LiquidEntity::fixedUpdate(GameWorld& w, float dt) {
 }
 
 void LiquidEntity::render(RenderContext& ctx) {
+    if (bubble()) {
+        drawLiquidBubble(ctx, liquidShape(box, form_), kind_, ctx.time, obj_.prop<float>("waveHeight", 1.0f));
+        return;
+    }
     if (!tex_) return;
     float amp = obj_.prop<float>("waveHeight", 1.0f);
     int frame = static_cast<int>(ctx.time * 8.0f) % 8;
