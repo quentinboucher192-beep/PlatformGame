@@ -80,6 +80,9 @@ struct PartRule {
     PartRole role = PartRole::Normal;
     float damage = 1.0f;                  // the multiplier of the damage it takes (0 for a part that only hurts)
     std::vector<std::string> hurtDuring;  // it also hurts during these attacks (its head while it bites)
+    // 2.237 (« whileStunned », the lantern of Le Berger des lunes): it is hit only while its enemy is stunned; the rest
+    // of the time a blow goes through it to what lies behind (written only when set: the files of before stay as they are).
+    bool whileStunned = false;
 };
 
 /// The rules of an enemy's parts (data/enemies/<id>.json « parts »).

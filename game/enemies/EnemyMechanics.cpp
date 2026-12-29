@@ -23,6 +23,12 @@ constexpr float kStompGuard = 0.3f;   // after a bounce on its head: no contact 
 constexpr float kBeamGuard = 0.8f;    // a twins' beam hurts at most this often
 constexpr float kCoreGuard = 0.6f;    // an aura's core too
 
+// Its reeling pose: « dizzy », else « stunned » (2.237, Le Berger des lunes), else « hurt ».
+const char* stunClip(const Enemy& e) {
+    const Animator& a = e.animator();
+    return a.has("dizzy") ? "dizzy" : a.has("stunned") ? "stunned" : "hurt";
+}
+
 float wrapAngle(float a) {
     while (a > kPi) a -= 2.0f * kPi;
     while (a < -kPi) a += 2.0f * kPi;
@@ -111,7 +117,7 @@ bool EnemyMechanics::takeOver(Enemy& e, GameWorld& w, float dt) {
         m.stunLeft = std::max(0.0f, m.stunLeft - dt);
         if (d.flying) e.vel = lerpv(e.vel, {}, damp(5.0f, dt));
         else e.vel.x = approach(e.vel.x, 0.0f, 700.0f * dt);
-        e.playClip(e.anim_.has("dizzy") ? "dizzy" : "hurt");
+        e.playClip(stunClip(e));
         if (!move(e, w, dt)) e.applyPhysics(w, dt);
         if (m.stunLeft <= 0.0f) e.state_ = e.engaged_ ? EnemyState::Chase : EnemyState::Patrol;
         return true;
@@ -614,7 +620,7 @@ void EnemyMechanics::stun(Enemy& e, GameWorld& w, float seconds) {
     e.burstsLeft_ = 0;
     e.state_ = EnemyState::Hurt;
     e.stateTimer_ = seconds;
-    e.playClip(e.anim_.has("dizzy") ? "dizzy" : "hurt", true);
+    e.playClip(stunClip(e), true);
     w.particles().emit("hit_weak", e.center(), 1.0f);
     w.particles().emit("stun_stars", {e.center().x, e.box.y}, 1.0f);
 }

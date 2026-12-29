@@ -30,6 +30,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_lacs.json",      // ... les Lacs du dessous
     "animations/outremonde_projectiles_racines_roles.json",  // ... les Racines, seconde vague (drupe, volute, ligule)
     "animations/outremonde_projectiles_nuages.json",    // ... la Mer de nuages (bise), 2.236
+    "animations/outremonde_projectiles_berger.json",    // ... le Berger des lunes (agnelune, lune_pleine, eclat_lune, etoile), 2.237
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
 std::vector<std::shared_ptr<AnimationSet>> moreProjectileSheets(ResourceManager& res);
@@ -89,6 +90,9 @@ struct Projectile {
     std::string clip = "drone_bolt";
     int pierce = 0;              // extra targets it can go through
     bool reflected = false;
+    // 2.237 (« stunShooter »): parried, it stuns the enemy that fired it (`stunTarget`) this long when it hits it.
+    float stunOnHit = 0.0f;
+    uint32_t stunTarget = 0;
     bool alive = true;
     Color light{255, 140, 80, 255};
     float lightRadius = 26.0f;
