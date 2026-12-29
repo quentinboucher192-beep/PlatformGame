@@ -43,7 +43,7 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages"};  // 2.235 : la Mer de nuages
 const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank"};
 const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
@@ -164,7 +164,7 @@ Json decors() {
     const std::string cmd = "python3 tools/levelgen/outremonde_decors.py --json > \"" + Paths::toUtf8(file) + "\"";
     CHECK(std::system(cmd.c_str()) == 0);
     if (auto j = FileUtil::loadJson(file)) d = *j;
-    CHECK(d.is_object() && d.size() == 3);
+    CHECK(d.is_object() && d.size() == std::size(kRegions));
     return d;
 }
 
@@ -245,13 +245,13 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     const auto rows = s.res().json("textures/tiles/platforms.json");
     CHECK(rows.has_value());
     const Image sheet = asset("textures/tiles/platforms.png");
-    CHECK(sheet.w == 48 && sheet.h == 16 * (kFirstRow + 3));
+    CHECK(sheet.w == 48 && sheet.h == 16 * (kFirstRow + static_cast<int>(std::size(kStyles))));
 
     LevelData l = LevelData::makeEmpty("test_decors_rows", "Rangées", "sylvanox");
     l.objects.clear();
     l.bounds = {0.0f, 0.0f, 480.0f, 160.0f};
-    for (int i = 0; i < 3; ++i) {
-        const float x = 16.0f + 160.0f * static_cast<float>(i);
+    for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
+        const float x = 16.0f + 120.0f * static_cast<float>(i);
         CHECK(TerrainRenderer::supportsMaterial(kMaterials[i]));
         CHECK(offers(solid, "material", kMaterials[i]));
         CHECK(offers(oneway, "style", kStyles[i]));
@@ -271,8 +271,8 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     CHECK(got.w == 480 && got.h == 160);
     if (got.w != 480 || sheet.w != 48) return;
     auto same = [](const uint8_t* a, const uint8_t* b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; };
-    for (int i = 0; i < 3; ++i) {
-        const int x0 = 16 + 160 * i;
+    for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
+        const int x0 = 16 + 120 * i;
         // The tile in the middle of the wall (full on every side): one of the 16 insides of ITS sheet, never ruin_stone's.
         auto insideOf = [&](const Image& tiles) {
             for (int v = 0; v < 16; ++v) {
@@ -383,10 +383,11 @@ TEST_CASE("outremonde decors: a region reads its backdrop; without one it keeps 
     regions.push_back({{"id", "lueur"}, {"name", "Une lumière seule"}, {"color", "#ffffff"}, {"ambientLight", "#102030"}});
     const LevelData l = tallWorld(regions);
     const outremonde::Layout lay = outremonde::Layout::of(l);
-    CHECK(lay.regions.size() == 5);
-    if (lay.regions.size() != 5) return;
+    const size_t n = std::size(kRegions) + 2;  // les Racines, les régions dessinées, une lumière seule
+    CHECK(lay.regions.size() == n);
+    if (lay.regions.size() != n) return;
     CHECK(lay.regions[0].background.empty() && !lay.regions[0].backgroundColor && !lay.regions[0].ambientLight);
-    for (size_t i = 0; i < 3; ++i) {
+    for (size_t i = 0; i < std::size(kRegions); ++i) {
         const outremonde::Region& reg = lay.regions[i + 1];
         const Json& look = looks[kRegions[i]];
         CHECK(reg.background.size() == look["background"].size());
@@ -395,7 +396,7 @@ TEST_CASE("outremonde decors: a region reads its backdrop; without one it keeps 
         // Every plane's image is in the game, and counted with the level (preloaded, packed with it).
         for (const ParallaxLayerDef& p : reg.background) CHECK(stage().res().exists(p.texture));
     }
-    CHECK(lay.regions[4].background.empty() && !lay.regions[4].backgroundColor && lay.regions[4].ambientLight);
+    CHECK(lay.regions[n - 1].background.empty() && !lay.regions[n - 1].backgroundColor && lay.regions[n - 1].ambientLight);
     // A hostile list is cut short, a plane that is no object is dropped.
     Json many = Json::array();
     for (int i = 0; i < 40; ++i) many.push_back({{"texture", "backgrounds/outremonde_forge/far.png"}});

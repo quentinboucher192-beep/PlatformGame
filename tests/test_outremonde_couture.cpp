@@ -1,5 +1,5 @@
-// L'Outremonde, grand monde step 5 (docs/OUTREMONDE_GRAND_MONDE.md, « La couture »): the world in two files, one pair of
-// pipes between them, and what the player owns (powers, crystal hearts, shards, forms, dens beaten) counted in both.
+// L'Outremonde, grand monde step 5 (docs/OUTREMONDE_GRAND_MONDE.md, « La couture »): the world in several files, one pair
+// of pipes between each and the next, and what the player owns (powers, crystal hearts, shards, forms, dens beaten) counted in both.
 
 #include <algorithm>
 #include <cmath>
@@ -24,20 +24,23 @@ constexpr float kDt = 1.0f / 120.0f;
 struct Files {
     std::optional<outremonde::Monde> monde;
     std::optional<LevelData> a, b;
-    Files() {
+    std::vector<LevelData> tous;  // 2.235: every file of the world, in the index's order
+    explicit Files(bool all = false) {
         if (const auto j = FileUtil::loadJson(Paths::dataDir() / outremonde::kMondeFile)) monde = outremonde::Monde::fromJson(*j);
         if (!monde || monde->fichiers.size() < 2) return;
         std::string err;
         a = outremonde::loadLevel(&err, monde->fichiers[0].fichier.c_str());
         b = outremonde::loadLevel(&err, monde->fichiers[1].fichier.c_str());
+        for (size_t k = 0; all && k < monde->fichiers.size(); ++k)
+            if (auto l = outremonde::loadLevel(&err, monde->fichiers[k].fichier.c_str())) tous.push_back(std::move(*l));
     }
-    bool ok() const { return a && b; }
+    bool ok() const { return a && b && (tous.empty() || tous.size() == monde->fichiers.size()); }
 };
 
-std::vector<const LevelObject*> coutures(const LevelData& l) {
+std::vector<const LevelObject*> coutures(const LevelData& l, const std::string& vers = {}) {
     std::vector<const LevelObject*> out;
     for (const LevelObject& o : l.objects)
-        if (o.type == "pipe" && !o.propStr("fichier").empty()) out.push_back(&o);
+        if (o.type == "pipe" && !o.propStr("fichier").empty() && (vers.empty() || o.propStr("fichier") == vers)) out.push_back(&o);
     return out;
 }
 
@@ -53,39 +56,65 @@ void run(GameWorld& w, int frames, PlayerInput in = {}) {
 }
 }  // namespace
 
-TEST_CASE("outremonde couture: the second file is reached by one pair of standing pipes, each the other's way out") {
-    const Files f;
+TEST_CASE("outremonde couture: each file is reached from the one before by one pair of standing pipes, each the other's way out") {
+    const Files f(true);
     CHECK(f.ok());
     if (!f.ok()) return;
-    const auto ca = coutures(*f.a), cb = coutures(*f.b);
-    CHECK(ca.size() == 1);
-    CHECK(cb.size() == 1);
-    if (ca.size() != 1 || cb.size() != 1) return;
-    CHECK(ca[0]->propStr("fichier") == f.monde->fichiers[1].id);
-    CHECK(cb[0]->propStr("fichier") == f.monde->fichiers[0].id);
-    CHECK(ca[0]->propStr("vers") == cb[0]->id);
-    CHECK(cb[0]->propStr("vers") == ca[0]->id);
-    CHECK(ca[0]->propStr("link").empty());  // no pipe of its own file: the scene opens the other one
-    CHECK(ca[0]->propStr("dir") != "down");
-    // The second file starts standing on its pipe; its room has a balise (a halte: no ambush closes the way back).
-    const LevelObject* start = nullptr;
-    for (const LevelObject& o : f.b->objects)
-        if (o.type == "player_start") start = &o;
-    CHECK(start != nullptr);
-    if (start) {
-        CHECK(std::abs(start->rect.center().x - cb[0]->rect.center().x) < 2.0f);
-        CHECK(std::abs(start->rect.bottom() - cb[0]->rect.y) < 2.0f);
+    const std::vector<outremonde::Monde::Fichier>& fs = f.monde->fichiers;
+    size_t salles = 0;
+    for (size_t k = 0; k < f.tous.size(); ++k) {
+        const LevelData &haut = f.tous[k], *bas = k + 1 < f.tous.size() ? &f.tous[k + 1] : nullptr;
+        CHECK(coutures(haut).size() == (k > 0) + (bas != nullptr));  // up to the file before, down to the next: nothing else
+        const outremonde::Layout lh = outremonde::Layout::of(haut);
+        salles += lh.rooms.size();
+        CHECK(static_cast<int>(lh.salles()) == f.monde->salles());  // the counts the player reads are the world's
+        CHECK(lh.ailleurs.size() + lh.rooms.size() == static_cast<size_t>(f.monde->salles()));
+        if (!bas) continue;
+        const auto ca = coutures(haut, fs[k + 1].id), cb = coutures(*bas, fs[k].id);
+        CHECK(ca.size() == 1);
+        CHECK(cb.size() == 1);
+        if (ca.size() != 1 || cb.size() != 1) continue;
+        CHECK(ca[0]->propStr("vers") == cb[0]->id);
+        CHECK(cb[0]->propStr("vers") == ca[0]->id);
+        CHECK(ca[0]->propStr("link").empty());  // no pipe of its own file: the scene opens the other one
+        CHECK(ca[0]->propStr("dir") != "down");
+        // The file below starts standing on its pipe; its room has a balise (a halte: no ambush closes the way back).
+        const LevelObject* start = nullptr;
+        for (const LevelObject& o : bas->objects)
+            if (o.type == "player_start") start = &o;
+        CHECK(start != nullptr);
+        if (start) {
+            CHECK(std::abs(start->rect.center().x - cb[0]->rect.center().x) < 2.0f);
+            CHECK(std::abs(start->rect.bottom() - cb[0]->rect.y) < 2.0f);
+        }
+        const outremonde::Layout lb = outremonde::Layout::of(*bas);
+        const int room = lb.roomAt(cb[0]->rect.center());
+        CHECK(room >= 0);
+        CHECK(lh.roomAt(ca[0]->rect.center()) >= 0);
+        CHECK(std::any_of(bas->objects.begin(), bas->objects.end(), [&](const LevelObject& o) { return o.type == "checkpoint" && lb.roomAt(o.rect.center()) == room; }));
     }
-    const outremonde::Layout la = outremonde::Layout::of(*f.a), lb = outremonde::Layout::of(*f.b);
-    const int room = lb.roomAt(cb[0]->rect.center());
-    CHECK(room >= 0);
-    CHECK(la.roomAt(ca[0]->rect.center()) >= 0);
-    CHECK(std::any_of(f.b->objects.begin(), f.b->objects.end(), [&](const LevelObject& o) { return o.type == "checkpoint" && lb.roomAt(o.rect.center()) == room; }));
-    // The counts the player reads are the world's: each file names the other's rooms.
-    CHECK(la.salles() == lb.salles());
-    CHECK(static_cast<int>(la.salles()) == f.monde->salles());
-    CHECK(la.ailleurs.size() == lb.rooms.size());
-    CHECK(lb.ailleurs.size() == la.rooms.size());
+    CHECK(salles == static_cast<size_t>(f.monde->salles()));
+}
+
+TEST_CASE("outremonde couture: a balise names its file, read from any other file (the way back after a fall)") {
+    const Files f(true);
+    CHECK(f.ok());
+    if (!f.ok() || f.tous.size() < 2) return;
+    const std::vector<outremonde::Monde::Fichier>& fs = f.monde->fichiers;
+    for (size_t j = 0; j < f.tous.size(); ++j) {
+        const auto b = std::find_if(f.tous[j].objects.begin(), f.tous[j].objects.end(),
+                                    [](const LevelObject& o) { return o.type == "checkpoint" && o.id.starts_with("balise_"); });
+        CHECK(b != f.tous[j].objects.end());
+        if (b == f.tous[j].objects.end()) continue;
+        for (size_t k = 0; k < f.tous.size(); ++k) {
+            const outremonde::Monde::Fichier* chez = f.monde->fichierDeBalise(b->id, f.tous[k]);
+            CHECK(chez != nullptr);
+            if (chez) CHECK(chez->id == fs[j].id);
+        }
+    }
+    CHECK(f.monde->fichierDeBalise("balise_12", f.tous[0]) == nullptr);
+    CHECK(f.monde->fichierDeBalise("balise_1_2x", f.tous[0]) == nullptr);
+    CHECK(f.monde->fichierDeBalise("rt_balise_1_2", f.tous[0]) == nullptr);
 }
 
 TEST_CASE("outremonde couture: the powers, crystal hearts, shards, forms and dens of the first file count in the second") {

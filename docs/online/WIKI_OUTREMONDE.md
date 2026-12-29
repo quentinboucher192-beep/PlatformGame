@@ -55,8 +55,9 @@ Un type qui n'est dans aucune arrête la génération et fait échouer un test.
 ## Comment le wiki se régénère
 
 `server/scripts/site-i18n.mjs` — que Wrangler lance avant **chaque** `wrangler deploy` et `wrangler dev`, et vitest
-avant chaque suite — appelle `outremonde-catalog.mjs` et écrit `server/src/wikiOutremonde.generated.json` (ignoré par
-git). Chaque déploiement porte donc le contenu de la version qu'il livre ; il n'y a rien d'autre à faire.
+avant chaque suite — appelle `outremonde-catalog.mjs` et écrit `server/src/wikiOutremonde.generated.json` et, à part, les cartes des régions dans
+`server/src/wikiOutremondeCartes.generated.json` (un seul fichier dépassait, en 2.235, ce que vitest envoie au Worker ;
+tous deux ignorés par git). Chaque déploiement porte donc le contenu de la version qu'il livre ; il n'y a rien d'autre à faire.
 
 **Un seul sceau.** L'index, les salles et la carte d'une région portent le même `seal` (version du jeu, révision du
 monde, empreinte de toutes les données). La page les demande à des moments différents : si un sceau diffère, elle

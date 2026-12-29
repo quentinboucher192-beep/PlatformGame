@@ -569,6 +569,7 @@
   "sounds/bounce.wav": {
    "game/enemies/EnemyMechanics.cpp": 2,
    "game/enemies/EnemyProjectiles.cpp": 1,
+   "game/gameplay/entities/Parcours.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 2,
    "game/outremonde/Formes.cpp": 1
   },
@@ -1305,6 +1306,12 @@
   "sprites/objects/outremonde_parchemin.png": {
    "ui/screens/OutremondeFormes.cpp": 1
   },
+  "sprites/objects/parcours.json": {
+   "game/levels/ObjectTypes.cpp": 1
+  },
+  "sprites/objects/parcours.png": {
+   "game/levels/ObjectTypes.cpp": 1
+  },
   "sprites/objects/phase_wall.png": {
    "game/levels/ObjectTypes.cpp": 1
   },
@@ -1474,11 +1481,13 @@
    "packaging/DependencyCollector.cpp": 1
   },
   "textures/tiles/platforms.json": {
-   "game/levels/ObjectTypes.cpp": 1,
+   "game/gameplay/entities/PlatformEntities.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 2,
    "game/levels/TerrainRenderer.cpp": 1
   },
   "textures/tiles/platforms.png": {
-   "game/levels/ObjectTypes.cpp": 1,
+   "game/gameplay/entities/PlatformEntities.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 2,
    "game/levels/TerrainRenderer.cpp": 1
   },
   "textures/tiles/sanctum_stone.png": {
