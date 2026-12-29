@@ -28,5 +28,7 @@
   (`InputFrame`), jamais par l'interface seule, pour que les replays restent exacts.
 - Ne jamais faire confiance aux données du client ; aucun secret dans le dépôt ni dans le jeu ;
   le jeu reste jouable sans compte et sans Internet ; localisation seulement approximative.
+- Aucun liquide ne vole : tout bassin est tenu (solide ou autre bassin) sur ses côtés et tout son dessous, sauf au bord
+  du niveau ou d'un monde ; dans les airs, c'est une bulle (prop `forme`) — `tests/test_liquid_containment.cpp`.
 - Les niveaux de la campagne sont générés par `tools/levelgen` (ne pas les éditer à la main) :
   sceaux (`--seal-levels`), stations de pouvoirs (`--plan-stations`), notes (`--rate-levels`).

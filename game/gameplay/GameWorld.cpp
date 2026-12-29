@@ -588,7 +588,7 @@ void GameWorld::updatePlayerOverlaps(float dt) {
         }
         if (!e->wantsPlayerOverlap()) continue;
         if (team) e->playerInside = (e->insideMask & bit) != 0;
-        bool inside = pl.alive() && !pl.respawning() && e->overlapBox().intersects(pl.box);
+        bool inside = pl.alive() && !pl.respawning() && e->overlaps(pl.box);
         if (inside && !e->playerInside) {
             e->playerInside = true;
             e->onPlayerEnter(*this);

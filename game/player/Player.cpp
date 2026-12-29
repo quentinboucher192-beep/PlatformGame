@@ -816,6 +816,12 @@ void Player::tryJump(GameWorld& w, const PlayerInput& in) {
         return;
     }
     if (inWater) {
+        // Lot E (2.236): at the top of a bubble (no bank to climb out on), she leaps out of it as off the ground.
+        if (waterLeap && !mount_ && box.y < waterTop + box.h * 0.5f) {
+            takeOff(w, -cfg_.jumpVelocity() * curseSpeed());
+            w.particles().emit("splash_water", {box.center().x, waterTop}, 1.0f);
+            return;
+        }
         vel.y = -cfg_.swimSpeed * 1.5f;
         jumpBufferTimer_ = 0.0f;
         w.particles().emit("bubbles", box.center(), 1.0f);

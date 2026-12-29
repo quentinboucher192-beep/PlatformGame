@@ -9,6 +9,7 @@ namespace cosmic {
 struct RenderContext;
 struct AnimationSet;
 struct AnimationClip;
+struct LiquidShape;
 
 /// The liquids' sheets (tools/assetgen/environment/liquid_visuals.py): 64 × 64 frames, each in a
 /// gutter of 2 pixels that repeats it (the texture filter never reads the next frame of the sheet).
@@ -92,6 +93,12 @@ void drawLiquidWarning(RenderContext& ctx, float left, float right, float floorY
 /// 0..1; it hurts at once: its swell rolls in as it appears); switched off, it drains away (a pool
 /// sinks leaving its traces, a curtain falls away from its top). Display only.
 void drawLiquidZone(RenderContext& ctx, const Rect& box, std::string_view style, bool active, float shown);
+
+/// Lot E (2.236): a bubble of liquid floating in the air (an object « liquid » whose « forme » is not « bassin »):
+/// its inside textured and moving, filling `shape` (clipped to its outline), its glowing membrane wobbling a little
+/// (`wobble`: its « waveHeight »), the light it catches; `kind`: acid, water, lava, icewater. Everything comes from
+/// the bubbles' sheet (tools/assetgen/environment/liquid_bubbles.py, animations/liquid_bubbles.json). Display only.
+void drawLiquidBubble(RenderContext& ctx, const LiquidShape& shape, std::string_view kind, float t, float wobble = 1.0f);
 
 /// A toxic mist hanging in a zone, drifting, rising from its floor (the acid's haze). Display only.
 void drawToxicMist(RenderContext& ctx, const Rect& box, float shown);

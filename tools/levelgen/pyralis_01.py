@@ -342,8 +342,8 @@ portal_a, portal_b = L.portals(175, 73, BX + 6, 60)     # conduit -> vault
 pool(BX + 14, BX + 19)
 R(BX + 19, 58, BX + 25)
 pool(BX + 25, BX + 29)
-R(BX + 29, 66, BX + 34)
-P.vent(BX + 29, BX + 34, 28, 66)                   # to the ingot's shelf
+R(BX + 29, 64, BX + 34)                            # lot E: level with the pools beside it (it held them 2 tiles low)
+P.vent(BX + 29, BX + 34, 28, 64)                   # to the ingot's shelf
 pool(BX + 34, BX + 38)
 R(BX + 38, 58, BX + 44)
 pool(BX + 44, BX + 48)

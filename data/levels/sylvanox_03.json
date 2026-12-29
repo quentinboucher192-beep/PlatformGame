@@ -11123,6 +11123,20 @@
    }
   },
   {
+   "id": "o653",
+   "type": "solid",
+   "layer": "terrain",
+   "rect": [
+    4544.0,
+    1280.0,
+    192.0,
+    32.0
+   ],
+   "props": {
+    "material": "ancient_metal"
+   }
+  },
+  {
    "id": "seal_1",
    "type": "solid",
    "layer": "terrain",

@@ -167,7 +167,9 @@ TEST_CASE("determinism: golden digests are identical on every platform") {
     const Golden golden[] = {
         {"sylvanox_01", "7cb6e985398f32d1", "4bac8c5d09c3a2c5", "8e32280ea70718c9"},
         {"glacior_01", "7da6dba2689d210d", "08114fad55452dd5", "e8caf57775a65837"},
-        {"pyralis_01", "d13b0c61dd0851c0", "1fbede570b2a299c", "33b64235869c24f9"},
+        // Lot E (2.236): the vent rock of its hidden world raised level with the lava beside it (the run never goes
+        // there; the level's content changed): new digests.
+        {"pyralis_01", "1b6b10f444d5388d", "de5623aa5018a4b9", "4db7af2348c8c214"},
     };
     int mismatches = 0;
     for (const auto& g : golden) {
@@ -549,7 +551,8 @@ TEST_CASE("determinism: the classic bosses' fights by parts have their golden di
         const char* rules22;  // 2.112: its own stream, its zone (simulation 22)
     };
     const Golden golden[] = {
-        {"pyralis_01", "magmaroth", "40f67782a94bf5b6", "40f67782a94bf5b6", "24a9595fcb447bae", "a5ec898f99845bb1", "fd5569be2dcf9229"},
+        // Lot E (2.236): « pyralis_01 » changed (its hidden world's vent rock, far from the fight): new digests.
+        {"pyralis_01", "magmaroth", "f5bc2e590709b8db", "f5bc2e590709b8db", "645c6dc1393eb023", "996da0803dbdcf90", "d7727bfef848445c"},
         {"glacior_01", "cryowyrm", "bd21806928573282", "bd21806928573282", "06a3daf11f42195c", "06a3daf11f42195c", "2a69c8d4c7d158ad"},
     };
     int mismatches = 0;

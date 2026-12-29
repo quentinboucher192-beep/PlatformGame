@@ -497,9 +497,18 @@ std::vector<ObjectTypeInfo> build() {
         t.editorColor = {157, 255, 58, 255};
         t.props = {pEnum("kind", "Type", "acid", {"acid", "water", "lava", "icewater"},
                          {"Acide de l'abîme", "Eau", "Lave", "Eau glacée"}),
-                   pFloat("waveHeight", "Hauteur des vagues", 1, 0, 4, 0.5f)};
-        // Texture per kind, collected by the exporter (sprites/objects/liquid_<kind>.png).
-        t.help = "Acide et lave sont mortels ; l'eau ralentit et permet de nager.";
+                   pFloat("waveHeight", "Hauteur des vagues", 1, 0, 4, 0.5f),
+                   // Lot E (2.236): a bubble floating in the air, crossed from every side (game/gameplay/LiquidShape.h).
+                   [] {
+                       PropDef p = pEnum("forme", "Forme", "bassin", {"bassin", "bulle", "ovale", "capsule", "coussin"},
+                                         {"Bassin (posé, entre ses rives)", "Bulle ronde", "Ovale", "Capsule", "Coussin arrondi"});
+                       p.help = "Bassin : posé sur le sol, contenu par des rives. Les autres formes flottent dans les airs, "
+                                "inscrites dans le cadre : on y entre et on en sort par tous les côtés";
+                       return p;
+                   }()};
+        // Texture per kind, collected by the exporter (sprites/objects/liquid_<kind>.png; a bubble: liquid_bubbles.png).
+        t.help = "Acide et lave sont mortels ; l'eau ralentit et permet de nager. Un bassin doit être contenu (rives "
+                 "solides) ; une bulle flotte où l'on veut.";
         add(t);
     }
     {

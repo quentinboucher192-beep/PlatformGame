@@ -1771,6 +1771,19 @@ def room_nuages(R):
             perches.append(last)
         if last:
             shards_over(last[0], last[1], last[2] - 1.5, 3)
+    # Lot E (2.236): one or two bubbles of water floating over a wide gap between two clouds, just above their line: one
+    # jumps into it, swims across and leaves it by its other side (game/gameplay/LiquidShape.h). A stream of its own:
+    # the room's other draws stay as they were.
+    rb = random.Random("outremonde bulles " + str(R.id))
+    nuages = sorted(made)
+    places = [((a1 + b0) / 2, min(ay, by)) for (a0, a1, ay), (b0, b1, by) in zip(nuages, nuages[1:]) if b0 - a1 >= 7]
+    for cx, top in rb.sample(places, min(len(places), rb.randint(1, 2))):
+        size = rb.choice((5, 6, 7))
+        bx, by = int(round(cx - size / 2)), top - size - 1
+        if by < R.Y0 + 3 or not R.free(bx - 1, by - 1, bx + size + 1, by + size + 1):
+            continue
+        L.obj("liquid", [bx * T, by * T, size * T, size * T], "gameplay", {"kind": "water", "forme": "bulle", "waveHeight": 1.5})
+        R.take(bx - 1, by - 1, bx + size + 1, by + size + 1)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "star_motes", 1.0)
     for _ in range(2):
         L.light(random.uniform(R.X0 + 6, R.x1 - 6), random.uniform(R.Y0 + 6, R.F - 8), "#c9c2ff", 120, 0.1)

@@ -1,0 +1,84 @@
+{
+  "texture": "sprites/objects/liquid_bubbles.png",
+  "frameWidth": 68,
+  "frameHeight": 68,
+  "pivot": [
+    0,
+    0
+  ],
+  "gutter": 2,
+  "clips": {
+    "acid_body": {
+      "row": 0,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "acid_rim": {
+      "row": 1,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "acid_glint": {
+      "row": 2,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "water_body": {
+      "row": 3,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "water_rim": {
+      "row": 4,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "water_glint": {
+      "row": 5,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "lava_body": {
+      "row": 6,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "lava_rim": {
+      "row": 7,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "lava_glint": {
+      "row": 8,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "icewater_body": {
+      "row": 9,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "icewater_rim": {
+      "row": 10,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "icewater_glint": {
+      "row": 11,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    }
+  }
+}
