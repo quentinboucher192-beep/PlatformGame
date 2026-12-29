@@ -45,7 +45,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Gardien | L'Aïeule-Racine, au fond des Racines |
 | Créatures | 236 posées (55 avant la 2.200.0), des 8 espèces des Racines ; leur deuxième vague viendra après |
 | Grands repères | 4 arbres creux (2.200.0), à 20 passages au moins l'un de l'autre |
-| La Mer de nuages (2.235) | 40 salles sous les Racines, dans leur propre fichier (`nuages.json`). Le sol ne reste que devant les passages et la balise ; ailleurs une mer d'orage (zone `abyss` qui rebondit : elle blesse et rejette vers le haut). Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Trois créatures depuis la 2.236 (Virebise, Piqueciel, Tonnebond) ; pas encore de gardien (2.237) |
+| La Mer de nuages (2.235) | 41 salles sous les Racines, dans leur propre fichier (`nuages.json`). Depuis la 2.237, **aucun sol** : au bas de chaque salle, un trou noir (« Le trou noir » plus bas) ; il ne reste que de petits seuils de nuage devant les passages et sous la balise. Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Trois créatures depuis la 2.236 (Virebise, Piqueciel, Tonnebond) ; son gardien depuis la 2.237 : **Le Berger des lunes**, un volant, dans la bergerie (à droite de r7_54), qui donne l'Hélicoptère |
 
 ## Les règles
 
@@ -758,6 +758,36 @@ est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleu
   `tools/assetgen/characters/outremonde_{virebise,piqueciel,tonnebond}.py`, le croissant `bise` sur sa propre planche
   (`tools/assetgen/outremonde_projectiles_nuages.py`).
 
+### Le trou noir (simulation 47)
+
+Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
+(objet `black_hole`, `game/gameplay/entities/BlackHole.cpp`), une bande sur toute la largeur de la salle, de 2 cases de
+haut environ. Le générateur (`tools/levelgen`) le pose ; il est aussi dans les deux éditeurs (« Trou noir », catégorie
+« Pièges & dangers »), avec deux réglages :
+
+| Réglage | Défaut | Effet |
+|---|---|---|
+| `pull` | 4 | hauteur (en cases) au-dessus de la bande où Nova est attirée vers le bas : de rien en haut de cette zone à 260 px/s² contre la bande. Assez doux pour qu'un saut, le Dash ou l'Hélicoptère l'en sortent ; jamais au sol ni pendant un Dash |
+| `damage` | 1 | cœurs perdus à chaque chute (0 à 20) |
+
+* **Avalée** : Nova qui touche la bande est aspirée (0,6 s) : elle tourne de plus en plus vite et rapetisse vers le cœur du
+  tourbillon, ses entrées ignorées, rien ne la blesse. Puis elle perd ses `damage` cœurs — l'armure ne les prend pas, et
+  une chute coûte même juste après un coup. Si c'était le dernier, c'est la mort habituelle de L'Outremonde (une vie,
+  retour à la balise ; la Plume du phénix la relève).
+* **Réapparition** : sur le **dernier appui sûr** de la salle où elle se tenait (une plateforme, un nuage ; un nuage qui
+  bouge la reprend là où il est maintenant, s'il n'est pas descendu jusqu'au bord du trou), à défaut **l'entrée** par où elle
+  est arrivée dans la salle (la zone de caméra au-dessus de la bande), avec la courte matérialisation et l'invulnérabilité
+  habituelles. En coopération, chaque joueur pour lui-même.
+* **Le reste** : une créature qui y tombe disparaît sans butin (les gardiens et les volants passent au-dessus : tous les
+  boss des nuages volent) ; un tir s'y éteint ; une caisse retourne à sa place (jamais perdue).
+* Ce n'est pas un liquide : le test de confinement (`tests/test_liquid_containment.cpp`) ne le compte pas ; l'analyse des
+  niveaux et la note de difficulté le tiennent pour mortel.
+* **Dessin** : un tourbillon original violet et indigo répété sur toute la bande, des yeux en spirale qui tournent chacun
+  dans son sens, des poussières d'étoiles aspirées et, au-dessus, le voile de l'appel d'air et ses traînées. Une planche,
+  `sprites/objects/black_hole.png`, faite par `tools/assetgen/environment/black_hole.py` (`--x4 DOSSIER` écrit la même
+  ×4 sous `DOSSIER/sprites/objects/`, `--check` vérifie celle de `assets/`).
+* Tests : `tests/test_black_hole.cpp` (un petit niveau à lui, rien dans `data/`).
+
 ## Vies et objets (étape 2)
 
 Ce que l'étape ajoute, tel que la maquette le décrit :
@@ -1025,7 +1055,7 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 | Poisson (haut-droite) | nage libre et rapide sous l'eau, sans poids ; remonte les courants (ils ne la portent qu'au quart) ; bondit hors de l'eau | hors de l'eau, de petits bonds lents, aucun second saut ; n'attaque pas | Le Léviathan pâle | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
 | Ressort (bas-droite) | un saut chargé très haut (Saut tenu au sol), rebondit d'un mur à l'autre (cheminées) | ne court pas : avance par bonds ; n'attaque pas | L'Horloge sans aiguilles | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
 | Ombre (bas-gauche) | passe les grilles et les rideaux de plasma ; aucune créature ne la voit quand elle avance lentement (un boss, si) | ne ramasse rien, n'ouvre aucun coffre, n'attaque pas ; fond au cœur d'une lumière | Le Jardinier renversé | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
-| Hélicoptère (haut-gauche) | vole lentement vers le haut (Saut tenu) ; souffle les nuages de poussière ; emporte une caisse au crochet | rotor limité à 3 s de vol (barre « Rotor »), qui revient au sol ; n'attaque pas | Le Berger des lunes | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
+| Hélicoptère (haut-gauche) | vole lentement vers le haut (Saut tenu) ; souffle les nuages de poussière ; emporte une caisse au crochet | rotor limité à 3 s de vol (barre « Rotor »), qui revient au sol ; n'attaque pas | Le Berger des lunes | **en jeu depuis la 2.237** : la bergerie de la Mer de nuages (à droite de r7_54) la donne, son gardien battu ; à l'essai en mode admin |
 
 ### La Boule
 
@@ -1163,6 +1193,8 @@ Nova, un peu plus large : ses bras en vol) — ce que Nova passe debout, elle le
   reposé). Lâché ou épuisé, elle retombe comme Nova ; **le rotor ne revient qu'au sol**, 1,5 s de vol par seconde
   posée (`kHelicoRest`). La barre « Rotor », sous l'énergie, montre ce qui reste. De côté : 110 px/s, au sol comme
   en l'air. Ni second saut, ni mur, ni attaque ; dans l'eau, elle nage comme Nova.
+  2.237 : **Bas tenu arrête le rotor** — Bas + Saut sur une plateforme traversable la fait passer dessous, comme
+  Nova, au lieu de la soulever ; et le rotor s'entend en vol (`sounds/helico_rotor.wav`, une boucle tant qu'il la monte).
 * **Elle souffle la poussière** (`om_poussiere`) : un nuage solide pour tout le monde, même pour elle au sol. Son
   rotor qui la soulève à 40 px ou moins du nuage (`kHelicoBlow`) pendant 0,4 s (`kHelicoBlowTime`) le dissipe pour
   le reste de la visite.

@@ -512,6 +512,24 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
+        // La Mer de nuages (simulation 47, BlackHoleEntity): the black hole under a room without ground.
+        ObjectTypeInfo t;
+        t.id = "black_hole";
+        t.name = "Trou noir";
+        t.category = ObjCategory::Hazards;
+        t.defaultSize = {320, 32};
+        t.editorColor = {150, 90, 255, 255};
+        t.defaultLayer = "gameplay";
+        t.assets = {"sprites/objects/black_hole.png"};
+        t.props = {pFloat("pull", "Attraction (cases)", 4, 0, 40, 1,
+                          "Hauteur au-dessus de la bande où Nova est attirée vers le bas, assez doucement pour qu'un saut, le "
+                          "Dash ou l'Hélicoptère l'en sortent"),
+                   pInt("damage", "Cœurs perdus", 1, 0, 20)};
+        t.help = "Une bande au bas d'une salle sans sol : qui la touche est avalé, perd ses cœurs et réapparaît sur le dernier "
+                 "appui sûr de la salle. Les créatures, les tirs et les caisses qui y tombent disparaissent.";
+        add(t);
+    }
+    {
         ObjectTypeInfo t;
         t.id = "damage_zone";
         t.name = "Zone de dégâts";
@@ -1267,6 +1285,7 @@ std::vector<PaletteEntry> buildPalette() {
     add("Lave", "liquid", {{"kind", "lava"}});
     add("Eau glacée", "liquid", {{"kind", "icewater"}});
     add("Zone de dégâts", "damage_zone");
+    add("Trou noir", "black_hole", Json::object(), {320, 32});
     add("Lave montante", "damage_zone", {{"style", "rising"}, {"active", false}, {"speeds", "0:1.1"}}, {640, 1600});
     add("Porte à chrono (levier)", "lever", {{"duration", 8}, {"oneShot", false}});
     add("Bloc rouge", "color_block", {{"color", "red"}});

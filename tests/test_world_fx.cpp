@@ -135,6 +135,7 @@ std::vector<std::string> rawShapes(const std::string& name, const std::string& c
             if (at == 0) continue;
             const char before = code[at - 1];
             if (before != '.' && before != '>') continue;  // a call on the renderer, not a longer name
+            if (c == "drawGeometry(" && code.compare(at + c.size(), 7, "nullptr") != 0) continue;  // a textured mesh
             const int line = 1 + static_cast<int>(std::count(code.begin(), code.begin() + static_cast<std::ptrdiff_t>(at), '\n'));
             found.push_back(name + ":" + std::to_string(line) + " " + c);
         }

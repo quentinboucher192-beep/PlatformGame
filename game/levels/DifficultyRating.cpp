@@ -78,7 +78,7 @@ bool isDeadly(const LevelObject& o) {
         std::string k = o.propStr("kind", "acid");
         return k == "acid" || k == "lava";
     }
-    return o.type == "spikes" || o.type == "damage_zone";
+    return o.type == "spikes" || o.type == "damage_zone" || o.type == "black_hole";
 }
 
 /// Not a jump: the player swims, climbs or floats there.
@@ -278,6 +278,9 @@ DifficultyRating rateDifficulty(const LevelData& level, const ContentDatabase& c
             reach = 96.0f;
         } else if (o.type == "damage_zone") {
             w = o.prop<bool>("visible", true) ? 1.2f : 1.6f;
+        } else if (o.type == "black_hole") {
+            w = 0.25f * std::min(o.rect.w / 16.0f, 20.0f);  // as a deadly pool: a fall into it costs hearts
+            reach = 96.0f;
         } else if (o.type == "slow_zone") {
             w = 0.4f;
         } else if (o.type == "crumble_platform") {

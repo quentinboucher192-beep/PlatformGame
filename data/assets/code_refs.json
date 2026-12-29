@@ -732,6 +732,7 @@
   "sounds/gravity_well.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
    "game/enemies/LicheAttacks.cpp": 1,
+   "game/gameplay/entities/BlackHole.cpp": 1,
    "game/raid/GravitonRoutine.cpp": 2
   },
   "sounds/heart_pickup.wav": {
@@ -739,6 +740,9 @@
    "game/gameplay/entities/PickupEntities.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
    "game/outremonde/Partie.cpp": 5
+  },
+  "sounds/helico_rotor.wav": {
+   "game/player/Player.cpp": 1
   },
   "sounds/ice_floor.wav": {
    "game/enemies/GuardianAttacks.cpp": 1
@@ -869,6 +873,7 @@
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/GameWorld.cpp": 3,
    "game/gameplay/GameWorldTeam.cpp": 3,
+   "game/gameplay/entities/BlackHole.cpp": 1,
    "game/levels/Cinematic.cpp": 1
   },
   "sounds/root_burst.wav": {
@@ -1215,6 +1220,10 @@
   },
   "sprites/fx/horloger_carillon.png": {
    "ui/screens/CosmeticFx.cpp": 3
+  },
+  "sprites/objects/black_hole.png": {
+   "game/gameplay/entities/BlackHole.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 1
   },
   "sprites/objects/bounce_pad.png": {
    "game/levels/ObjectTypes.cpp": 1

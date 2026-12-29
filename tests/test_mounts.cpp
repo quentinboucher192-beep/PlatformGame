@@ -697,7 +697,8 @@ TEST_CASE("Mounts (2.168): the swimmer crosses the flooded gallery of Le Gouffre
         const bool under = cx > x + 4 && cx < x + w - 2;
         const float want = under ? (f + 5) * 16.0f : (f - 2) * 16.0f;
         const float dy = std::clamp((want - cy) / 24.0f, -1.0f, 1.0f);
-        const bool out = r.p().inWater && cx > x + w - 3 && !stroke;
+        // At the surface by the far bank (level with the water since lot E): a stroke out onto it.
+        const bool out = r.p().inWater && cx > x + w - 3 && r.p().feet().y <= (f + 1) * 16.0f && !stroke;
         r.step(held(1, dy, out, out));
         stroke = stroke || out;
         if (!r.p().inWater) stroke = false;

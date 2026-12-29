@@ -9431,6 +9431,12 @@
    ]
   },
   {
+   "fr": "Attraction (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Attraction (px/s, max 140)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -32246,6 +32252,12 @@
    ]
   },
   {
+   "fr": "Cœurs perdus",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Cœurs perdus par coup",
    "where": [
     "server/site/config.js"
@@ -52886,6 +52898,12 @@
    ]
   },
   {
+   "fr": "Hauteur au-dessus de la bande où Nova est attirée vers le bas, assez doucement pour qu'un saut, le Dash ou l'Hélicoptère l'en sortent",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Hauteur d'un bond hors de l'eau",
    "where": [
     "server/site/config.js"
@@ -62527,7 +62545,7 @@
    ]
   },
   {
-   "fr": "La Mer de nuages : sous les nuages, une mer d'orage brûle et rejette vers le haut. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
+   "fr": "La Mer de nuages : sous les nuages, un trou noir avale qui y tombe. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
    "where": [
     "data/outremonde/nuages.json"
    ]
@@ -64693,6 +64711,12 @@
    "where": [
     "data/enemies/berger_des_lunes.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Berger des lunes se défait en brume. Le cœur de cristal qu'il gardait est à toi.",
+   "where": [
+    "data/outremonde/nuages.json"
    ]
   },
   {
@@ -80384,6 +80408,12 @@
    "fr": "Mémoire des textures (Mo)",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire du PC presque pleine : limitées à {0} Mo comme en Auto · en mémoire : {1} Mo",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -124925,7 +124955,8 @@
   {
    "fr": "Trou noir",
    "where": [
-    "data/online/avatars.json"
+    "data/online/avatars.json",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -128221,6 +128252,12 @@
    "fr": "Une balise portable est déjà posée ici.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Une bande au bas d'une salle sans sol : qui la touche est avalé, perd ses cœurs et réapparaît sur le dernier appui sûr de la salle. Les créatures, les tirs et les caisses qui y tombent disparaissent.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {

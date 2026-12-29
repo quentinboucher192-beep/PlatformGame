@@ -612,7 +612,7 @@ TEST_CASE("formes: the Mère-Racine's den gives Mini — hung on the room, kept 
     }
     Save s;
     CHECK(outremonde::formesEarned(l, lay, s) == 0);
-    // Every guardian of the world beaten: Mini, and nothing else.
+    // Every guardian of the world beaten: Mini, and the Hélico of the Berger des lunes (2.237, the bergerie), nothing else.
     const outremonde::Room* den = nullptr;
     for (const outremonde::Room& r : lay.rooms)
         if (r.id == "antre") den = &r;
@@ -625,7 +625,7 @@ TEST_CASE("formes: the Mère-Racine's den gives Mini — hung on the room, kept 
             if (den->rect.contains(o.rect.center())) ++inDen;
         }
     CHECK(inDen == 1);
-    CHECK(outremonde::formesEarned(l, lay, s) == formeBit(Forme::Mini));
+    CHECK(outremonde::formesEarned(l, lay, s) == (formeBit(Forme::Mini) | formeBit(Forme::Helico)));
     // The room's guardian replaced by another creature (another id): the room still gives it.
     LevelData other = l;
     Save s2;
