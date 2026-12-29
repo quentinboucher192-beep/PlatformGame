@@ -625,7 +625,7 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         // L'Outremonde: the Hélico's rotor, what flight it has left, after its name (measured: never under it).
         const float lh = S(12), fs = S(14);
         const float bx = frame.x + ui.text().measure("Rotor", FontFace::Bold, fs).x + S(10);
-        const float left = 1.0f - p.formes().rotor / outremonde::kHelicoRotor;
+        const float left = 1.0f - p.formes().rotor / std::max(0.01f, p.formes().rotorMax);
         const Rect fr{bx, frame.bottom() + S(10), std::max(S(40), frame.right() - bx), lh};
         ui.label("Rotor", {frame.x, fr.center().y}, 14.0f * k, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
         r.fillRoundedRect(fr.expanded(S(2)), S(5), {6, 10, 22, 200});

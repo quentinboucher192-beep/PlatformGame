@@ -113,7 +113,7 @@ void CrackedWallEntity::init(GameWorld& w) {
 void CrackedWallEntity::fixedUpdate(GameWorld& w, float) {
     if (broken_) return;
     // Her sides and her feet only (a blow of her head from below does not count): the wall she pushes, the floor she stands on.
-    const float r = outremonde::kGeanteReach;
+    const float r = w.formesReglages()[outremonde::Reglage::GeanteBrise];
     bool heavy = false;
     w.forEachPlayer([&](Player& p) {
         if (heavy || !p.alive() || p.forme() != outremonde::Forme::Geante) return;

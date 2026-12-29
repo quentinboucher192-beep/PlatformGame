@@ -16,10 +16,12 @@
 #include "engine/animation/Animation.h"
 #include "engine/core/Json.h"
 #include "engine/core/Math.h"
+#include "game/outremonde/FormesReglages.h"
 #include "game/player/PlayerConfig.h"
 
 namespace cosmic {
 struct PlayerInput;
+struct LevelData;
 }
 
 namespace cosmic::outremonde {
@@ -59,8 +61,26 @@ inline constexpr uint16_t formeBit(Forme f) { return static_cast<uint16_t>(1u <<
 /// 2.232: every form the game knows how to play (ready), Nova's own bit aside: what the admin mode's trial gives.
 uint16_t formesJouables();
 
-/// Nova's configuration as this form plays it (her size, her speeds, her jump); Nova: `base` itself.
-PlayerConfig formeConfig(const PlayerConfig& base, Forme f);
+/// Nova's configuration as this form plays it (her size, her speeds, her jump), with the visit's settings (2.235,
+/// FormesReglages.h); Nova: `base` itself.
+PlayerConfig formeConfig(const PlayerConfig& base, Forme f, const Reglages& r = reglagesOrigine());
+/// 2.235: the hearts a blow costs this form (FormeInfo::hurtFactor as the visit sets it).
+int formeCoups(Forme f, const Reglages& r);
+
+/// 2.235: the settings of the forms the site sets (Admin › Config › Formes de Nova; GET /api/v1/outremonde/formes,
+/// {"formes": {"mini.largeur": 7, …}}). An id the game does not know is left out, a value that is not a number too,
+/// a value outside its bounds brought within them. Read at once (any thread), applied to the next visit built
+/// (appliquerReglagesFormes); a visit begun keeps its own.
+void setReglagesFormes(const Json& j);
+/// The values the site set, as the game keeps them (`{}`: none, every form at its origin).
+Reglages reglagesEnLigne();
+/// Writes the site's settings into the visit (metadata.outremonde.reglagesFormes of `level`: only the values that are
+/// not their origin; none: the level is left as it is, so the visits of before stay what they were).
+void appliquerReglagesFormes(LevelData& level);
+/// The settings a level's visit plays with (its metadata.outremonde.reglagesFormes, each value within its bounds).
+Reglages reglagesDe(const Json& levelMetadata);
+/// The values of `r` that are not their origin, {id: value} (what appliquerReglagesFormes writes).
+Json reglagesJson(const Reglages& r);
 
 /// The form the directions point on the wheel (Forme::Nova: none held, the centre). `x`, `y`: the frame's move
 /// (-1..1, y down), past half of its travel.
@@ -86,6 +106,8 @@ struct Rail {
     virtual uint32_t railKey() const = 0;
 };
 
+/// 2.235: the constants below are the values of origin of the settings of the same name (FormesReglages.cpp): the game
+/// plays with the visit's (GameWorld::formesReglages()), never with these.
 /// The Boule (formeConfig gives its size, its top speed and its jump).
 inline constexpr float kRollAccel = 250.0f;     // px/s²: its top speed in 1.2 s
 inline constexpr float kRollFriction = 120.0f;  // let alone, it rolls 2.5 s from its top speed
@@ -117,6 +139,11 @@ inline constexpr float kRessortLow = 40.0f;
 inline constexpr float kRessortHigh = 150.0f;
 inline constexpr float kRessortCharge = 0.8f;
 inline constexpr float kRessortKick = 40.0f;
+/// 2.235, the Ressort's mega-bounce: Jump pressed at most kRessortMegaAvant s before she lands, or kRessortMegaApres s
+/// after, springs her kRessortMega px high (a charged leap: kRessortHigh) — the recorded inputs only (InputFrame).
+inline constexpr float kRessortMega = 210.0f;
+inline constexpr float kRessortMegaAvant = 0.08f;
+inline constexpr float kRessortMegaApres = 0.05f;
 /// Ombre: no creature sees her (a boss always does) while she goes no faster than kOmbreSneak px/s; the core of a
 /// light (half its radius) melts her back into Nova after kOmbreMelt s in it.
 inline constexpr float kOmbreSneak = 60.0f;
@@ -147,6 +174,8 @@ struct FormeState {
     float railS = 0.0f;          // … where along it (px)
     float railV = 0.0f;          // … and how fast (px/s, along its direction)
     float charge = 0.0f;         // Ressort: s of Jump held on the ground (her leap, charging)
+    float springAir = 0.0f;      // Ressort: s left of a Jump pressed in the air (the mega-bounce's window before landing)
+    float springLand = 0.0f;     // Ressort: s left of the mega-bounce's window since she landed
     float melt = 0.0f;           // Ombre: s she has stood in the core of a light
     float rotor = 0.0f;          // Hélico: s of flight her rotor has spent (0: rested)
     bool spinning = false;       // Hélico: her rotor lifted her at her last step (it blows dust: PoussiereEntity)
@@ -157,6 +186,8 @@ struct FormeState {
     float digAngle = 0.0f; // Foreuse: where its drill points (degrees)
     float roll = 0.0f;     // Boule: how far it has rolled (px, signed)
     float bounce = 0.0f;   // Boule, Ressort: s left of a bounce shown (squashed against the wall)
+    float mega = 0.0f;     // Ressort: s left of a mega-bounce shown (squashed hard, then stretched; sparks)
+    float rotorMax = kHelicoRotor;  // Hélico: the s of flight of her rotor in this visit (the bar of the HUD)
 
     Forme current() const { return static_cast<Forme>(forme); }
     bool owns(Forme f) const { return f == Forme::Nova || (owned & formeBit(f)) != 0; }

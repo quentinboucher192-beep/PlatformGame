@@ -1133,15 +1133,18 @@ class Ronce(str):
 # partage en trois (places 2, 3, 4) par une autre part de la même clé : aucune créature posée avant ne change.
 # 2.231 : la cinquième vague prend les places 2 à 4 restées libres (de la même part b == 2) : rien de posé ne change.
 # Sur les espèces qu'on croise souvent (la Radicelle et le Lumignon sont trop rares loin du Seuil).
+# 2.236 : les montures de l'Outremonde (tools/contentgen/outremonde.py, montures()) prennent des places restées libres,
+# une sur neuf de leur espèce (environ 70 chacune) : le Cerfrêne la troisième de l'Aubier, le Grimpaud sa quatrième, la
+# Cirrelle la cinquième de la Samarelle, loin du Seuil (la Samarelle est partout). ("", 999) : une place laissée libre.
 NOUVELLES = {"radicelle": [("glandin", 4), ("ortille", 2)],
              "bogue": [("strobile", 16), ("glandin", 10), ("bardane", 14), ("virevolte", 12), ("grillonne", 10)],
-             "aubier": [("crosselle", 12)],
+             "aubier": [("crosselle", 12), ("", 999), ("cerfrene", 8), ("grimpaud", 10)],
              "akene": [("chardonne", 15), ("gousset", 12), ("bulbille", 14), ("impatiente", 6), ("drageonne", 12)],
              "marcotte": [("morillon", 15), ("lierrette", 18), ("belladone", 10), ("cuscute", 16)],
              "souchard": [("tracante", 20), ("ecussonne", 22), ("noyelle", 20), ("nepenthe", 16)],
              "lumignon": [("vesseloup", 25), ("resinelle", 24)],
              "baliveau": [("rossolis", 32)],
-             "samarelle": [("lucelle", 14), ("eventaille", 22), ("meandrine", 16), ("bourdonne", 20)],
+             "samarelle": [("lucelle", 14), ("eventaille", 22), ("meandrine", 16), ("bourdonne", 20), ("cirrelle", 55)],
              "phyllie": [("cetoine", 12), ("pollinelle", 20), ("libelline", 14), ("brumille", 24), ("guepine", 18)]}
 
 

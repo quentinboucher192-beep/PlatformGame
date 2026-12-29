@@ -483,20 +483,20 @@ float forceReglee(float force) {
 }
 
 namespace {
-struct Reglage {
+struct ReglageCreature {
     int pv = -1, coups = -1;  // -1: the band's
     std::optional<std::vector<std::string>> attaques;
 };
 std::mutex creaturesMutex;
-std::map<std::pair<std::string, int>, Reglage>& creaturesEnLigne() {  // (enemy, band) → the site's
-    static std::map<std::pair<std::string, int>, Reglage> m;
+std::map<std::pair<std::string, int>, ReglageCreature>& creaturesEnLigne() {  // (enemy, band) → the site's
+    static std::map<std::pair<std::string, int>, ReglageCreature> m;
     return m;
 }
 int bandeDe(float force) { return std::isfinite(force) ? std::clamp(static_cast<int>(std::lround((force - 1.0f) * 4.0f)), 0, kBandes - 1) : 0; }
 }  // namespace
 
 void setCreatures(const Json& j) {
-    std::map<std::pair<std::string, int>, Reglage> m;
+    std::map<std::pair<std::string, int>, ReglageCreature> m;
     const Json c = jfield(j, "creatures");
     if (c.is_object())
         for (const auto& [enemy, bandes] : c.items()) {
@@ -508,7 +508,7 @@ void setCreatures(const Json& j) {
                     const Json v = jfield(b, k);
                     return v.is_number_integer() && v.get<int64_t>() >= 0 && v.get<int64_t>() <= 300 ? static_cast<int>(v.get<int64_t>()) : -1;
                 };
-                Reglage r{pct("pv"), pct("coups"), std::nullopt};
+                ReglageCreature r{pct("pv"), pct("coups"), std::nullopt};
                 if (const Json a = jfield(b, "attaques"); a.is_array()) {
                     r.attaques.emplace();
                     for (const Json& id : a)
@@ -532,7 +532,7 @@ void appliquerForces(LevelData& level) {
         o.props["bande"] = bande;  // (the force changed no longer tells it)
         o.props["force"] = apres;
         if (it == creaturesEnLigne().end()) continue;
-        const Reglage& r = it->second;
+        const ReglageCreature& r = it->second;
         if (r.pv >= 0) o.props["forcePv"] = 1.0f + static_cast<float>(r.pv) / 100.0f;
         if (r.coups >= 0) o.props["forceCoups"] = 1.0f + static_cast<float>(r.coups) / 100.0f;
         if (r.attaques) o.props["attaques"] = *r.attaques;

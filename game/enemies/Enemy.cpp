@@ -178,7 +178,7 @@ void Enemy::sense(GameWorld& w) {
         Vec2 eye = box.center() + Vec2{0, -box.h * 0.25f};
         los = w.physics().lineOfSight(eye, playerPos_);
     }
-    playerVisible_ = p.alive() && !p.respawning() && inRange && los && (def_.isBoss || !p.unseen());
+    playerVisible_ = p.alive() && !p.respawning() && inRange && los && (def_.isBoss || !p.unseen(w.formesReglages()));
     // Player motion, for the bosses' predictions (smoothed, per fixed step).
     if (havePlayerPos_) {
         Vec2 v = (playerPos_ - lastPlayerPos_) * 120.0f;
@@ -872,7 +872,7 @@ void Enemy::keepAttacks(int band, const std::vector<std::string>* chosen, const 
 }
 
 bool Enemy::crushedBy(GameWorld& w, const Player& p) {
-    if (p.forme() != outremonde::Forme::Geante || def_.isBoss || box.h > p.box.h * outremonde::kGeanteCrush) return false;
+    if (p.forme() != outremonde::Forme::Geante || def_.isBoss || box.h > p.box.h * w.formesReglages()[outremonde::Reglage::GeanteEcrase]) return false;
     DamageInfo d;
     d.amount = maxHp_ * 2.0f + 1.0f;  // one step, whatever its multiplier
     d.type = DamageType::GroundPound;  // her weight, as a mount's stomp: it breaks a guard

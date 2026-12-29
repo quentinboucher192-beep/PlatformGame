@@ -115,7 +115,7 @@ float walk(GameWorld& w, Player& p, float x) {
 float height(const Player& p) { return kFloor - p.box.bottom(); }
 }  // namespace
 
-TEST_CASE("helico: playable, taken with Up-Left — a low cabin of its own, its own sheet, never attacks") {
+TEST_CASE("helico: playable, taken with Up-Left — Nova under a rotor, close to her own size, her own sheet, never attacks") {
     const outremonde::FormeInfo& info = outremonde::formeInfo(Forme::Helico);
     CHECK(info.ready);
     CHECK(info.jump);
@@ -130,8 +130,18 @@ TEST_CASE("helico: playable, taken with Up-Left — a low cabin of its own, its 
     CHECK(p.forme() == Forme::Nova);
     helico(w);
     CHECK(p.forme() == Forme::Helico);
-    CHECK(std::abs(p.box.w - 18.0f) < 0.01f);
-    CHECK(std::abs(p.box.h - 16.0f) < 0.01f);
+    CHECK(std::abs(p.box.w - 12.0f) < 0.01f);  // 2.235: no longer a cabin of 18 × 16
+    CHECK(std::abs(p.box.h - 22.0f) < 0.01f);
+    CHECK(p.box.h <= p.baseConfig().size.y);  // what Nova passes, she passes upright
+    CHECK(p.box.w <= 16.0f);                  // a passage of one tile
+    // Every clip the game plays of her has a drawing (her own rows, or Nova's other clips as aliases), the dive too.
+    if (const AnimationSetPtr s = env.res.animation("animations/nova_helico.json")) {
+        for (const char* c : {"idle", "run", "walk", "fly", "jump", "fall", "dive", "land", "hurt", "death", "respawn", "victory", "crouch",
+                              "slide", "dash", "climb", "wall_slide", "swim", "attack", "cast", "interact", "ride"})
+            CHECK(s->clip(c) != nullptr);
+        CHECK(s->frameWidth == 32);
+        CHECK(s->frameHeight == 32);
+    }
     CHECK(p.grounded());
 
     // Its dust cloud is the Outremonde's own object (never in the editor), drawn from its own sheet.

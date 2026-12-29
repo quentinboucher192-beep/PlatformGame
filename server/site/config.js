@@ -2,6 +2,7 @@
 // field is the game's own number; the games read the changes at their next connection, with no new version.
 // 2.216: two more tabs, the bosses and guardians (bosses.js) and the shop prices of L'Outremonde.
 // 2.220: one more, the force of L'Outremonde's creatures by distance from the Seuil.
+// 2.235: one more, the settings of Nova's forms (every number of each form, with its origin).
 // 2.223: the creatures with their pictures, the attacks lent by another creature, the preview of each attack.
 // 2.217: the room comments sent from the game's admin mode, with their follow-up (read-only).
 // 2.219: each comment shows its steps (sent, read, being done, fixed) and draws its rooms on the map of the wiki.
@@ -10,7 +11,7 @@ import { ApiError, api, errorText } from "./api.js";
 import { attackIcon, showPreview } from "./attack-preview.js";
 import { picker, renderBosses } from "./bosses.js";
 import { fill, h } from "./dom.js";
-import { language, t, tn, when } from "./i18n.js";
+import { N_, language, t, tn, when } from "./i18n.js";
 import { omLoader } from "./outremonde-data.js";
 
 function field(key, item, inputs) {
@@ -258,6 +259,214 @@ function renderForces(box, data, ctx) {
     fill(
         box,
         h("p", { class: "dim" }, t("Plus une salle est loin du Seuil, plus ses créatures ont de PV et frappent fort : le pourcentage choisi s'ajoute aux deux, et elles attaquent moitié autant plus souvent (+50 % : attaques 25 % plus fréquentes). Vide : la valeur du monde. Les boss se règlent dans « Boss et gardiens ». Chaque changement va au Journal.")),
+        form,
+    );
+}
+
+// 2.235: the settings of Nova's forms in L'Outremonde (GET/PUT /site/config/formes, server/src/outremondeFormes.ts), one
+// section a form, each setting with its French name and unit (below: the server gives the ids, origins and bounds), its
+// value of origin and a button that gives it back. An empty field is the origin; every game takes the change at its
+// next visit built and keeps it for offline play.
+const FORME_NOMS = { mini: N_("Mini"), foreuse: N_("Foreuse"), boule: N_("Boule"), geante: N_("Géante"), poisson: N_("Poisson"), ressort: N_("Ressort"), ombre: N_("Ombre"), helico: N_("Hélicoptère géant") };
+const U_NOVA = N_("× la valeur de Nova");
+const U_FOIS = "×";
+const U_GRAV = N_("× la gravité");
+const COEURS = N_("cœurs");
+const FORME_REGLAGES = {
+    "mini.largeur": [N_("Largeur de la boîte"), "px"],
+    "mini.hauteur": [N_("Hauteur de la boîte"), "px"],
+    "mini.saut": [N_("Hauteur du saut"), "px"],
+    "mini.vitesse": [N_("Vitesse (course et marche)"), U_NOVA],
+    "mini.mur_x": [N_("Élan du saut de mur"), U_NOVA],
+    "mini.attaque_x": [N_("Portée de l'attaque en largeur"), "px"],
+    "mini.attaque_y": [N_("Portée de l'attaque en hauteur"), "px"],
+    "mini.recul_x": [N_("Recul d'un coup, à l'horizontale"), U_NOVA],
+    "mini.recul_y": [N_("Recul d'un coup, à la verticale"), U_NOVA],
+    "mini.coups": [N_("Cœurs perdus par coup"), COEURS],
+    "foreuse.largeur": [N_("Largeur de la boîte"), "px"],
+    "foreuse.hauteur": [N_("Hauteur de la boîte"), "px"],
+    "foreuse.vitesse": [N_("Vitesse hors de la terre"), "px/s"],
+    "foreuse.marche": [N_("Vitesse au pas hors de la terre"), "px/s"],
+    "foreuse.air": [N_("Contrôle en l'air"), U_NOVA],
+    "foreuse.recul": [N_("Recul d'un coup"), U_NOVA],
+    "foreuse.creuse": [N_("Vitesse dans la terre meuble"), "px/s"],
+    "foreuse.creuse_elan": [N_("Accélération dans la terre meuble"), "px/s²"],
+    "foreuse.coups": [N_("Cœurs perdus par coup"), COEURS],
+    "boule.largeur": [N_("Largeur de la boîte"), "px"],
+    "boule.hauteur": [N_("Hauteur de la boîte"), "px"],
+    "boule.vitesse": [N_("Vitesse de pointe"), U_NOVA],
+    "boule.saut": [N_("Hauteur du saut"), "px"],
+    "boule.elan": [N_("Accélération (élan)"), "px/s²"],
+    "boule.roule": [N_("Ralentissement en roue libre"), "px/s²"],
+    "boule.frein": [N_("Freinage (poussée à l'envers)"), "px/s²"],
+    "boule.air_pousse": [N_("Élan en l'air, poussée (part de celui au sol)"), U_FOIS],
+    "boule.air_libre": [N_("Ralentissement en l'air sans poussée (part de celui au sol)"), U_FOIS],
+    "boule.rebond_min": [N_("Vitesse minimale pour rebondir sur un mur"), "px/s"],
+    "boule.rebond_garde": [N_("Part de la vitesse gardée après un rebond"), U_FOIS],
+    "boule.gouttiere_poids": [N_("Poids dans une gouttière"), U_GRAV],
+    "boule.gouttiere_pousse": [N_("Poussée dans une gouttière"), "px/s²"],
+    "boule.gouttiere_prise": [N_("Distance à laquelle une gouttière la prend"), "px"],
+    "boule.gouttiere_max": [N_("Vitesse maximale dans une gouttière (part de sa vitesse de pointe)"), U_FOIS],
+    "boule.gouttiere_choc": [N_("Part de la vitesse gardée contre un obstacle dans une gouttière"), U_FOIS],
+    "boule.battant": [N_("Vitesse pour ouvrir un battant"), "px/s"],
+    "boule.coups": [N_("Cœurs perdus par coup"), COEURS],
+    "geante.taille": [N_("Taille"), U_NOVA],
+    "geante.vitesse": [N_("Vitesse (course et marche)"), U_NOVA],
+    "geante.elan": [N_("Accélération"), U_NOVA],
+    "geante.virage": [N_("Demi-tour"), U_NOVA],
+    "geante.saut": [N_("Hauteur du saut"), "px"],
+    "geante.mur_x": [N_("Élan du saut de mur"), U_NOVA],
+    "geante.grimpe": [N_("Vitesse à l'échelle"), U_NOVA],
+    "geante.nage": [N_("Vitesse de nage"), U_NOVA],
+    "geante.attaque": [N_("Portée de l'attaque"), U_NOVA],
+    "geante.degats": [N_("Dégâts de l'attaque"), U_NOVA],
+    "geante.recul": [N_("Recul d'un coup"), U_NOVA],
+    "geante.ecrase": [N_("Hauteur des créatures qu'elle écrase (part de la sienne)"), U_FOIS],
+    "geante.brise": [N_("Portée de son poids sur les murs fissurés"), "px"],
+    "geante.coups": [N_("Cœurs perdus par coup"), COEURS],
+    "poisson.largeur": [N_("Largeur de la boîte"), "px"],
+    "poisson.hauteur": [N_("Hauteur de la boîte"), "px"],
+    "poisson.bond": [N_("Hauteur d'un bond hors de l'eau"), "px"],
+    "poisson.vitesse": [N_("Vitesse hors de l'eau"), U_NOVA],
+    "poisson.mur_x": [N_("Élan du saut de mur"), U_NOVA],
+    "poisson.grimpe": [N_("Vitesse à l'échelle"), U_NOVA],
+    "poisson.nage": [N_("Vitesse de nage"), "px/s"],
+    "poisson.courant": [N_("Part d'un courant qui l'emporte"), U_FOIS],
+    "poisson.brasse": [N_("Accélération d'une brasse"), "px/s²"],
+    "poisson.arret": [N_("Freinage de l'eau"), "px/s²"],
+    "poisson.surface": [N_("Part de son corps sous la surface"), U_FOIS],
+    "poisson.coups": [N_("Cœurs perdus par coup"), COEURS],
+    "ressort.largeur": [N_("Largeur de la boîte"), "px"],
+    "ressort.hauteur": [N_("Hauteur de la boîte"), "px"],
+    "ressort.foulee": [N_("Vitesse d'un bond"), "px/s"],
+    "ressort.grimpe": [N_("Vitesse à l'échelle"), U_NOVA],
+    "ressort.pas": [N_("Hauteur d'un pas"), "px"],
+    "ressort.saut_court": [N_("Saut sans charge"), "px"],
+    "ressort.saut_charge": [N_("Saut chargé à fond"), "px"],
+    "ressort.charge": [N_("Temps d'une charge complète"), "s"],
+    "ressort.mur": [N_("Hauteur d'un rebond de mur"), "px"],
+    "ressort.mur_libre": [N_("Temps sans contrôle après un rebond de mur"), "s"],
+    "ressort.mur_vitesse": [N_("Vitesse minimale pour rebondir sur un mur"), "px/s"],
+    "ressort.mega": [N_("Hauteur du méga-rebond (Saut au moment où elle touche le sol)"), "px"],
+    "ressort.mega_avant": [N_("Fenêtre du méga-rebond avant le contact"), "s"],
+    "ressort.mega_apres": [N_("Fenêtre du méga-rebond après le contact"), "s"],
+    "ressort.coups": [N_("Cœurs perdus par coup"), COEURS],
+    "ombre.discrete": [N_("Vitesse sous laquelle les créatures ne la voient pas"), "px/s"],
+    "ombre.fond": [N_("Temps avant de fondre à la lumière"), "s"],
+    "ombre.coups": [N_("Cœurs perdus par coup"), COEURS],
+    "helico.largeur": [N_("Largeur de la boîte"), "px"],
+    "helico.hauteur": [N_("Hauteur de la boîte"), "px"],
+    "helico.vitesse": [N_("Vitesse"), "px/s"],
+    "helico.montee": [N_("Vitesse de montée"), "px/s"],
+    "helico.montee_elan": [N_("Accélération de la montée"), U_GRAV],
+    "helico.rotor": [N_("Durée de vol du rotor"), "s"],
+    "helico.repos": [N_("Recharge du rotor au sol, par seconde"), "s"],
+    "helico.souffle": [N_("Portée du souffle sur la poussière"), "px"],
+    "helico.souffle_temps": [N_("Temps pour chasser un nuage de poussière"), "s"],
+    "helico.coups": [N_("Cœurs perdus par coup"), COEURS],
+};
+
+/** A number as the site shows it (no trailing zeros, the language's decimal mark). */
+function nombre(n) {
+    return Number(n).toLocaleString(language(), { maximumFractionDigits: 4 });
+}
+
+function renderFormes(box, data, ctx) {
+    const inputs = [];
+    const status = h("p", { class: "status-line", role: "status" });
+    const save = h("button", { type: "submit", class: "button primary" }, t("Enregistrer"));
+    const form = h(
+        "form",
+        { class: "config-form" },
+        data.formes.map((f) =>
+            h(
+                "section",
+                { class: "card config-planet" },
+                h("h2", {}, t(FORME_NOMS[f.forme] ?? f.forme)),
+                h(
+                    "ul",
+                    { class: "config-levels" },
+                    f.reglages.map((r) => {
+                        const [nom, unite] = FORME_REGLAGES[r.id] ?? [r.id, ""];
+                        const u = unite ? t(unite) : "";
+                        const input = h("input", {
+                            type: "number",
+                            min: String(r.min),
+                            max: String(r.max),
+                            step: r.entier ? "1" : "any",
+                            inputmode: r.entier ? "numeric" : "decimal",
+                            class: "relics-input",
+                            value: r.value ?? "",
+                            placeholder: String(r.origine),
+                            "aria-label": t("{0} : {1} (vide : {2}, la valeur d'origine)", t(FORME_NOMS[f.forme] ?? f.forme), t(nom), nombre(r.origine)),
+                        });
+                        inputs.push({ id: r.id, r, input, before: r.value });
+                        const reset = h(
+                            "button",
+                            {
+                                type: "button",
+                                class: "button ghost small",
+                                onclick: () => {
+                                    input.value = "";
+                                    input.focus();
+                                },
+                            },
+                            t("Valeur d'origine"),
+                        );
+                        return h(
+                            "li",
+                            {},
+                            h("span", { class: "config-level-name" }, t(nom)),
+                            h("label", {}, input, u ? " " + u : ""),
+                            reset,
+                            h(
+                                "span",
+                                { class: "dim small" },
+                                t("Origine : {0}", nombre(r.origine) + (u ? " " + u : "")),
+                                " · ",
+                                t("de {0} à {1}", nombre(r.min), nombre(r.max)),
+                                r.updated_by ? " · " + t("changé par {0} le {1}", r.updated_by, when(r.updated_at)) : "",
+                            ),
+                        );
+                    }),
+                ),
+            ),
+        ),
+        h("div", { class: "config-actions" }, save, status),
+    );
+    form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const changes = {};
+        for (const { id, r, input, before } of inputs) {
+            const raw = input.value.trim().replace(",", ".");
+            const now = raw === "" ? null : Number(raw);
+            if (now !== null && !(Number.isFinite(now) && now >= r.min && now <= r.max && (!r.entier || Number.isInteger(now)))) {
+                status.textContent = r.entier
+                    ? t("Un nombre entier entre {0} et {1}, ou vide pour la valeur d'origine.", nombre(r.min), nombre(r.max))
+                    : t("Un nombre entre {0} et {1}, ou vide pour la valeur d'origine.", nombre(r.min), nombre(r.max));
+                input.focus();
+                return;
+            }
+            if (now !== before) changes[id] = now;
+        }
+        if (Object.keys(changes).length === 0) {
+            status.textContent = t("Rien n'a changé.");
+            return;
+        }
+        save.disabled = true;
+        status.textContent = t("Enregistrement…");
+        try {
+            renderFormes(box, await api("PUT", "/config/formes", changes), ctx);
+            box.querySelector(".config-actions .status-line").textContent = t("Enregistré : chaque jeu en ligne le prend à sa prochaine entrée dans l'Outremonde (ou après une chute) et le garde hors ligne.");
+        } catch (e) {
+            if (e instanceof ApiError && e.sessionLost) return ctx.sessionLost(e);
+            status.textContent = errorText(e);
+            save.disabled = false;
+        }
+    });
+    fill(
+        box,
+        h("p", { class: "dim" }, t("Chaque nombre qui règle une forme de Nova dans l'Outremonde : sa taille, ses vitesses, ses sauts, ce qu'un coup lui coûte… Vide : la valeur d'origine. « × la valeur de Nova » multiplie celle de Nova elle-même. Chaque changement va au Journal.")),
         form,
     );
 }
@@ -788,6 +997,7 @@ const TABS = () => [
     ["bosses", t("Boss et gardiens"), renderBosses],
     ["prices", t("Prix des boutiques"), async (box, ctx) => renderPrices(box, await api("GET", "/config/prices"), ctx)],
     ["forces", t("Force selon la distance"), async (box, ctx) => renderForces(box, await api("GET", "/config/forces"), ctx)],
+    ["formes", t("Formes de Nova"), async (box, ctx) => renderFormes(box, await api("GET", "/config/formes"), ctx)],
     [
         "creatures",
         t("Créatures selon la distance"),
