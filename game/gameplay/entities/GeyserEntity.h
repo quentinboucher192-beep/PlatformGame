@@ -1,6 +1,6 @@
 #pragma once
 
-// Simulation 47: a geyser (object « geyser », game/gameplay/LiquidJets.h): a column of liquid bursting from its mouth
+// Simulation 48: a geyser (object « geyser », game/gameplay/LiquidJets.h): a column of liquid bursting from its mouth
 // (in a pool or on the ground: tests/test_liquid_containment.cpp holds it there) on a cycle of its zone's clock — the
 // mouth bubbles (« warnTime »), the jet rises, stands, falls back (« jetTime »), every « period » s, moved on by
 // « phase ». Lava and acid kill as their pools do; water and icy water lift Nova to its top, where she may stand.

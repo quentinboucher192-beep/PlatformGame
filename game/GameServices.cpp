@@ -383,7 +383,7 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
         [this](const ApiResult& r) {
             if (!r.ok) return;
             progression.setRelicOverrides(r.data);
-            FileUtil::saveJson(Paths::userDir() / "online" / "campaign" / "unlocks.json", r.data);
+            FileUtil::saveJsonSoon(Paths::userDir() / "online" / "campaign" / "unlocks.json", r.data);
         },
         false);
     // 2.216: the shop prices of the site (Admin › Config); a server without them (404): the world's stay.
@@ -392,7 +392,7 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
         [](const ApiResult& r) {
             if (!r.ok) return;
             outremonde::Catalogue::setPrix(r.data);
-            FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_prices.json", r.data);
+            FileUtil::saveJsonSoon(Paths::userDir() / "online" / "outremonde_prices.json", r.data);
         },
         false);
     // 2.220: the creatures' force by distance from the Seuil (Admin › Config); a server without it (404): the world's.
@@ -401,7 +401,7 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
         [](const ApiResult& r) {
             if (!r.ok) return;
             outremonde::setForces(r.data);
-            FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_forces.json", r.data);
+            FileUtil::saveJsonSoon(Paths::userDir() / "online" / "outremonde_forces.json", r.data);
         },
         false);
     // 2.222: each creature by distance (Admin › Config › Créatures selon la distance); 404: the world's.
@@ -410,7 +410,7 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
         [](const ApiResult& r) {
             if (!r.ok) return;
             outremonde::setCreatures(r.data);
-            FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_creatures.json", r.data);
+            FileUtil::saveJsonSoon(Paths::userDir() / "online" / "outremonde_creatures.json", r.data);
         },
         false);
     // 2.235: the settings of Nova's forms (Admin › Config › Formes de Nova); a server without them (404): their origin.
@@ -419,7 +419,7 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
         [](const ApiResult& r) {
             if (!r.ok) return;
             outremonde::setReglagesFormes(r.data);
-            FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_formes.json", r.data);
+            FileUtil::saveJsonSoon(Paths::userDir() / "online" / "outremonde_formes.json", r.data);
         },
         false);
     // 2.45: the enemy revisions before the campaign's (a level revision is checked with the

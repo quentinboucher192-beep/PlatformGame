@@ -1,4 +1,4 @@
-// Simulation 47: the geysers and the waves of a pool (LiquidJets.h).
+// Simulation 48: the geysers and the waves of a pool (LiquidJets.h).
 
 #include "game/gameplay/LiquidJets.h"
 

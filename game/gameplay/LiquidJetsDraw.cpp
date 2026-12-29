@@ -1,4 +1,4 @@
-// Simulation 47: the looks of the geysers and of the pools with waves (LiquidBody.h: drawGeyser, drawSwellPool), from
+// Simulation 48: the looks of the geysers and of the pools with waves (LiquidBody.h: drawGeyser, drawSwellPool), from
 // their sheet (tools/assetgen/environment/liquid_geysers.py). Display only: the shapes come from LiquidJets.h, the very
 // numbers the simulation reads, so what is seen is what hurts.
 

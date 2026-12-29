@@ -499,7 +499,7 @@ std::vector<ObjectTypeInfo> build() {
                          {"Acide de l'abîme", "Eau", "Lave", "Eau glacée"}),
                    pFloat("waveHeight", "Clapotis de la surface", 1, 0, 4, 0.5f,
                           "Un léger frémissement dessiné (pixels), sans effet sur le jeu ; les vraies vagues : « Vagues : hauteur »"),
-                   // Simulation 47: the waves of a pool (game/gameplay/LiquidJets.h): what hurts follows them.
+                   // Simulation 48: the waves of a pool (game/gameplay/LiquidJets.h): what hurts follows them.
                    pFloat("swell", "Vagues : hauteur (cases)", 0, 0, 8, 0.25f,
                           "Hauteur des crêtes au-dessus du niveau au repos (0 : surface calme). Les rives doivent dépasser la plus haute crête"),
                    pFloat("swellLength", "Vagues : longueur (cases)", 12, 2, 200, 1, "Distance d'une crête à la suivante"),
@@ -521,7 +521,7 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
-        // Simulation 47: a geyser (game/gameplay/entities/GeyserEntity.h, LiquidJets.h).
+        // Simulation 48: a geyser (game/gameplay/entities/GeyserEntity.h, LiquidJets.h).
         ObjectTypeInfo t;
         t.id = "geyser";
         t.name = "Geyser";
@@ -540,6 +540,24 @@ std::vector<ObjectTypeInfo> build() {
         t.assets = {"animations/liquid_geysers.json"};
         t.help = "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. "
                  "Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne.";
+        add(t);
+    }
+    {
+        // La Mer de nuages (simulation 47, BlackHoleEntity): the black hole under a room without ground.
+        ObjectTypeInfo t;
+        t.id = "black_hole";
+        t.name = "Trou noir";
+        t.category = ObjCategory::Hazards;
+        t.defaultSize = {320, 32};
+        t.editorColor = {150, 90, 255, 255};
+        t.defaultLayer = "gameplay";
+        t.assets = {"sprites/objects/black_hole.png"};
+        t.props = {pFloat("pull", "Attraction (cases)", 4, 0, 40, 1,
+                          "Hauteur au-dessus de la bande où Nova est attirée vers le bas, assez doucement pour qu'un saut, le "
+                          "Dash ou l'Hélicoptère l'en sortent"),
+                   pInt("damage", "Cœurs perdus", 1, 0, 20)};
+        t.help = "Une bande au bas d'une salle sans sol : qui la touche est avalé, perd ses cœurs et réapparaît sur le dernier "
+                 "appui sûr de la salle. Les créatures, les tirs et les caisses qui y tombent disparaissent.";
         add(t);
     }
     {
@@ -1297,12 +1315,13 @@ std::vector<PaletteEntry> buildPalette() {
     add("Eau", "liquid", {{"kind", "water"}});
     add("Lave", "liquid", {{"kind", "lava"}});
     add("Eau glacée", "liquid", {{"kind", "icewater"}});
-    // Simulation 47: the geysers and the waves (LiquidJets.h).
+    // Simulation 48: the geysers and the waves (LiquidJets.h).
     add("Geyser d'eau", "geyser", {{"kind", "water"}});
     add("Geyser de lave", "geyser", {{"kind", "lava"}});
     add("Geyser d'acide", "geyser", {{"kind", "acid"}});
     add("Lave à vagues", "liquid", {{"kind", "lava"}, {"swell", 2.0}, {"swellLength", 16.0}, {"swellFrequency", 0.4}}, {256, 96});
     add("Zone de dégâts", "damage_zone");
+    add("Trou noir", "black_hole", Json::object(), {320, 32});
     add("Lave montante", "damage_zone", {{"style", "rising"}, {"active", false}, {"speeds", "0:1.1"}}, {640, 1600});
     add("Porte à chrono (levier)", "lever", {{"duration", 8}, {"oneShot", false}});
     add("Bloc rouge", "color_block", {{"color", "red"}});

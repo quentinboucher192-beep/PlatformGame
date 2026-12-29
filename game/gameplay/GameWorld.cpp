@@ -229,7 +229,7 @@ void GameWorld::createEntities() {
             e->foreground = l->foreground;
         }
         // 2.112: what runs on its own time waits for its zone (LevelZones), which its whole reach wakes.
-        if (LevelZones::zoned(o.type) || liquidSwellOf(o).on()) {  // simulation 47: a pool's waves too
+        if (LevelZones::zoned(o.type) || liquidSwellOf(o).on()) {  // simulation 48: a pool's waves too
             e->zone = zones_.zoneOf(o.rect.center());
             zones_.addAnchor(e->zone, LevelZones::reach(o));
         }

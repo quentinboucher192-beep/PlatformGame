@@ -1,4 +1,4 @@
-// Simulation 47: the geysers (GeyserEntity.h). Their rules run in fixedUpdate and in the overlaps (simulation, on the
+// Simulation 48: the geysers (GeyserEntity.h). Their rules run in fixedUpdate and in the overlaps (simulation, on the
 // clock of their zone); their looks (LiquidJetsDraw.cpp) are display only and read the very same column.
 
 #include "game/gameplay/entities/GeyserEntity.h"

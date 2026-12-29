@@ -1,6 +1,6 @@
 #pragma once
 
-// Simulation 47: the geysers (object « geyser ») and the waves of a pool (props « swell* » of an object « liquid »).
+// Simulation 48: the geysers (object « geyser ») and the waves of a pool (props « swell* » of an object « liquid »).
 // Pure arithmetic shared by the simulation (what hurts, what lifts), the drawing (what is seen: the very same numbers)
 // and the editors (what they outline). docs/LEVEL_FORMAT.md « Geysers et vagues ».
 

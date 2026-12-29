@@ -758,6 +758,36 @@ est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleu
   `tools/assetgen/characters/outremonde_{virebise,piqueciel,tonnebond}.py`, le croissant `bise` sur sa propre planche
   (`tools/assetgen/outremonde_projectiles_nuages.py`).
 
+### Le trou noir (simulation 47)
+
+Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
+(objet `black_hole`, `game/gameplay/entities/BlackHole.cpp`), une bande sur toute la largeur de la salle, de 2 cases de
+haut environ. Le générateur (`tools/levelgen`) le pose ; il est aussi dans les deux éditeurs (« Trou noir », catégorie
+« Pièges & dangers »), avec deux réglages :
+
+| Réglage | Défaut | Effet |
+|---|---|---|
+| `pull` | 4 | hauteur (en cases) au-dessus de la bande où Nova est attirée vers le bas : de rien en haut de cette zone à 260 px/s² contre la bande. Assez doux pour qu'un saut, le Dash ou l'Hélicoptère l'en sortent ; jamais au sol ni pendant un Dash |
+| `damage` | 1 | cœurs perdus à chaque chute (0 à 20) |
+
+* **Avalée** : Nova qui touche la bande est aspirée (0,6 s) : elle tourne de plus en plus vite et rapetisse vers le cœur du
+  tourbillon, ses entrées ignorées, rien ne la blesse. Puis elle perd ses `damage` cœurs — l'armure ne les prend pas, et
+  une chute coûte même juste après un coup. Si c'était le dernier, c'est la mort habituelle de L'Outremonde (une vie,
+  retour à la balise ; la Plume du phénix la relève).
+* **Réapparition** : sur le **dernier appui sûr** de la salle où elle se tenait (une plateforme, un nuage ; un nuage qui
+  bouge la reprend là où il est maintenant, s'il n'est pas descendu jusqu'au bord du trou), à défaut **l'entrée** par où elle
+  est arrivée dans la salle (la zone de caméra au-dessus de la bande), avec la courte matérialisation et l'invulnérabilité
+  habituelles. En coopération, chaque joueur pour lui-même.
+* **Le reste** : une créature qui y tombe disparaît sans butin (les gardiens et les volants passent au-dessus : tous les
+  boss des nuages volent) ; un tir s'y éteint ; une caisse retourne à sa place (jamais perdue).
+* Ce n'est pas un liquide : le test de confinement (`tests/test_liquid_containment.cpp`) ne le compte pas ; l'analyse des
+  niveaux et la note de difficulté le tiennent pour mortel.
+* **Dessin** : un tourbillon original violet et indigo répété sur toute la bande, des yeux en spirale qui tournent chacun
+  dans son sens, des poussières d'étoiles aspirées et, au-dessus, le voile de l'appel d'air et ses traînées. Une planche,
+  `sprites/objects/black_hole.png`, faite par `tools/assetgen/environment/black_hole.py` (`--x4 DOSSIER` écrit la même
+  ×4 sous `DOSSIER/sprites/objects/`, `--check` vérifie celle de `assets/`).
+* Tests : `tests/test_black_hole.cpp` (un petit niveau à lui, rien dans `data/`).
+
 ## Vies et objets (étape 2)
 
 Ce que l'étape ajoute, tel que la maquette le décrit :
@@ -1163,6 +1193,8 @@ Nova, un peu plus large : ses bras en vol) — ce que Nova passe debout, elle le
   reposé). Lâché ou épuisé, elle retombe comme Nova ; **le rotor ne revient qu'au sol**, 1,5 s de vol par seconde
   posée (`kHelicoRest`). La barre « Rotor », sous l'énergie, montre ce qui reste. De côté : 110 px/s, au sol comme
   en l'air. Ni second saut, ni mur, ni attaque ; dans l'eau, elle nage comme Nova.
+  2.237 : **Bas tenu arrête le rotor** — Bas + Saut sur une plateforme traversable la fait passer dessous, comme
+  Nova, au lieu de la soulever ; et le rotor s'entend en vol (`sounds/helico_rotor.wav`, une boucle tant qu'il la monte).
 * **Elle souffle la poussière** (`om_poussiere`) : un nuage solide pour tout le monde, même pour elle au sol. Son
   rotor qui la soulève à 40 px ou moins du nuage (`kHelicoBlow`) pendant 0,4 s (`kHelicoBlowTime`) le dissipe pour
   le reste de la visite.

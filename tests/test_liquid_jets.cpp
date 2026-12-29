@@ -1,4 +1,4 @@
-// Simulation 47: the geysers (« geyser ») and the waves of a pool (« swell »): game/gameplay/LiquidJets.h,
+// Simulation 48: the geysers (« geyser ») and the waves of a pool (« swell »): game/gameplay/LiquidJets.h,
 // game/gameplay/entities/GeyserEntity.h, docs/LEVEL_FORMAT.md « Geysers et vagues ».
 
 #include <algorithm>

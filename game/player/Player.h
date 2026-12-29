@@ -319,6 +319,9 @@ public:
     /// no physics, no harm; drawn cut at the pipe's mouth `clipY` (`hideBelow`: what is under that line is inside).
     void holdInPipe(Vec2 feet, float clipY, bool hideBelow);
     bool inPipe() const { return pipeHold_ > 0.0f; }
+    /// La Mer de nuages (simulation 47, BlackHoleEntity): held in a black hole for this step as in a pipe (no control, no
+    /// physics, no harm), drawn whole, turned by `turnDeg` and shrunk to `scale` about her middle (display only).
+    void holdInVortex(Vec2 feet, float turnDeg, float scale);
     /// 2.186: Down held at her last step (read by the pipes: entering takes a new press).
     bool downHeld() const { return downHeld_; }
     void startRespawnAnimation();
@@ -538,6 +541,7 @@ private:
     float cinematicWalk_ = 0.0f;
     bool heldStill_ = false;  // 2.92, display only: held at the level's start (heldStep), shown standing
     float phasedTimer_ = 0.0f;
+    float vortexTurn_ = 0.0f, vortexScale_ = 1.0f;  // display only: her turn and her size in a black hole (holdInVortex)
     float pipeHold_ = 0.0f, pipeClipY_ = 0.0f;  // 2.186: in a pipe (holdInPipe)
     bool downHeld_ = false;
     bool pipeHideBelow_ = true;

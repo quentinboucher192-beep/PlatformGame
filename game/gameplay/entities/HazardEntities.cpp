@@ -84,7 +84,7 @@ void LiquidEntity::init(GameWorld& w) {
     // Lot E (2.236): a bubble floating in the air (game/gameplay/LiquidShape.h); a pool as it always was.
     form_ = liquidForm(obj_.propStr("forme", "bassin"));
     shape_ = liquidShape(box, form_, 3.0f);
-    swell_ = liquidSwellOf(obj_);  // simulation 47: its waves (none: flat, as before)
+    swell_ = liquidSwellOf(obj_);  // simulation 48: its waves (none: flat, as before)
     swellClock_ = 0.0f;
 }
 
@@ -92,7 +92,7 @@ bool LiquidEntity::overlaps(const Rect& body) const {
     if (bubble()) return shapeIntersects(shape_, body);
     if (!overlapBox().intersects(body)) return false;
     if (!swell_.on()) return true;
-    // Simulation 47: under its waves — 5 px under the highest of its surface over the body's width, as a flat pool's.
+    // Simulation 48: under its waves — 5 px under the highest of its surface over the body's width, as a flat pool's.
     const float x0 = std::max(body.x, box.x) - box.x, x1 = std::min(body.right(), box.right()) - box.x;
     return body.bottom() > box.y - swell_.highest(x0, x1, swellClock_) + 5.0f;
 }
@@ -139,7 +139,7 @@ void LiquidEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
 }
 
 void LiquidEntity::fixedUpdate(GameWorld& w, float dt) {
-    if (swell_.on()) swellClock_ += dt;  // simulation 47: its waves run on its zone's clock
+    if (swell_.on()) swellClock_ += dt;  // simulation 48: its waves run on its zone's clock
     // Enemies (walkers) die in deadly liquids.
     if (!swimmable()) {
         for (auto& e : w.enemies())
@@ -164,7 +164,7 @@ void LiquidEntity::render(RenderContext& ctx) {
         return;
     }
     if (!tex_) return;
-    if (swell_.on()) {  // simulation 47: its waves, drawn from the very surface that hurts
+    if (swell_.on()) {  // simulation 48: its waves, drawn from the very surface that hurts
         drawSwellPool(ctx, box, kind_, *tex_, swell_, swellClock_, ctx.time, ctx.editor);
         return;
     }

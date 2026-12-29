@@ -275,7 +275,7 @@ function draw() {
     }
 }
 
-/// Simulation 47 (game/gameplay/LiquidJets.h): what the game's editor outlines too — a geyser's column at its full
+/// Simulation 48 (game/gameplay/LiquidJets.h): what the game's editor outlines too — a geyser's column at its full
 /// height over its mouth (the middle of the bottom of its frame), a pool's waves (their surface at rest in time, the
 /// line of its highest crest: its banks must rise above it).
 const LIQUID_COLOURS = { water: "#6ebeff", icewater: "#a8d8ff", lava: "#ff8c3c", acid: "#9dff3a" };

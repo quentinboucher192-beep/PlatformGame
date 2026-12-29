@@ -277,7 +277,7 @@ public:
     void render(RenderContext& ctx) override;
     bool wantsPlayerOverlap() const override { return true; }
     /// A pool: its surface 5 px under its top. Lot E (2.236): a bubble (« forme »), the rectangle around its shape.
-    /// Simulation 47: a pool with waves, from 5 px under its highest crest.
+    /// Simulation 48: a pool with waves, from 5 px under its highest crest.
     Rect overlapBox() const override {
         return bubble() ? shape_.bounds : Rect{box.x, box.y - swell_.amp + 5, box.w, box.h + swell_.amp - 5};
     }
@@ -289,10 +289,10 @@ public:
     bool swimmable() const;
     /// Lot E (2.236): a bubble floating in the air (any « forme » but « bassin »), crossed from every side.
     bool bubble() const { return form_ != LiquidForm::Bassin; }
-    /// Its surface above x: a pool's top, a bubble's outline above x (a swimmer is held there). Simulation 47: a pool's
+    /// Its surface above x: a pool's top, a bubble's outline above x (a swimmer is held there). Simulation 48: a pool's
     /// waves (LiquidJets.h), at this step of its clock.
     float surfaceAt(float x) const;
-    /// Simulation 47: its waves (« swell » and the like; none: a flat pool, as before) and their clock (its zone's).
+    /// Simulation 48: its waves (« swell » and the like; none: a flat pool, as before) and their clock (its zone's).
     const LiquidSwell& swell() const { return swell_; }
     float swellClock() const { return swellClock_; }
     void digest(std::vector<float>& out) const override;

@@ -179,7 +179,7 @@ DependencySet DependencyCollector::collect(const LevelData& level) {
                                 : "sprites/objects/crumble_platform_" + st + ".png");
         } else if (o.type == "liquid") {
             asset("sprites/objects/liquid_" + o.propStr("kind", "acid") + ".png");
-            if (o.prop<float>("swell", 0.0f) > 0.0f) animation("animations/liquid_geysers.json");  // simulation 47: its crests
+            if (o.prop<float>("swell", 0.0f) > 0.0f) animation("animations/liquid_geysers.json");  // simulation 48: its crests
         } else if (o.type == "damage_zone") {
             // 2.128: drawn as its liquid (game/gameplay/LiquidBody.h); the magma's glow over what it hides.
             const std::string st = o.propStr("style", "toxic");

@@ -80,6 +80,12 @@ public:
     /// Auto's budget in bytes (hires::kAutoBudgetBytes; the tests set their own).
     void setHiresBudget(uint64_t bytes);
     uint64_t hiresBudget() const { return hiresBudget_; }
+    /// 2.237 (docs/PERFORMANCE.md « Activées, sur un PC à court de mémoire »): the computer short of memory
+    /// (Application: 85 % in use or less than 1,5 Go free). « Activées » then keeps to Auto's budget — the images beyond it
+    /// read again at ×1, the largest first — until it has memory again (new images then at their own scale). The owner's thread.
+    void setShortOfMemory(bool shortOf);
+    /// « Activées » kept to Auto's budget now (the settings and the reports say it).
+    bool hiresGuarded() const { return hiresMode_ == hires::Mode::On && shortOfMemory_; }
     /// 2.154: the largest texture side the graphics card holds (init: what the renderer says; hires::kCommonSide when it
     /// says nothing; the tests set their own). A ×2 / ×4 file larger than that is read at the largest scale it holds.
     void setMaxTextureSide(int side);
@@ -322,6 +328,8 @@ private:
     // for (decideScale, the owner's thread): its own when the mode allows it, its bytes then reserved until its texture
     // holds them (or the job is dropped), so that images read side by side never pass the budget together.
     hires::Mode hiresMode_ = hires::Mode::Auto;
+    bool shortOfMemory_ = false;
+    void keepToBudget();
     uint64_t hiresBudget_ = hires::kAutoBudgetBytes;
     std::unordered_map<std::string, uint64_t> hiresReserved_;  // by cache key
     uint64_t hiresReservedBytes_ = 0;

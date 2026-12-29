@@ -234,6 +234,7 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
         else if (t == "updraft") g.mark(g.updraft, o.rect);
         else if (t == "bounce_pad") g.mark(g.bounce, o.rect);
         else if (t == "grapple_point") grapplePoints.push_back(o.rect.center());
+        else if (t == "black_hole") g.mark(g.deadly, o.rect);  // simulation 47: a fall into it costs hearts
         else if (t == "liquid") {
             std::string kind = o.propStr("kind", "water");
             if (kind == "acid" || kind == "lava") g.mark(g.deadly, o.rect);

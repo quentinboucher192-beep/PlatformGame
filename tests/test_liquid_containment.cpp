@@ -11,7 +11,7 @@
 // hanging in the air, drawToxicMist), « snow » (an avalanche), a zone taller than wide of those liquids (a curtain
 // pouring down, drawLiquidFall: a cascade, open on its sides), an invisible zone of the arenas' styles.
 //
-// Simulation 47 (game/gameplay/LiquidJets.h): a pool with waves (« swell ») is held on its sides up to its highest crest
+// Simulation 48 (game/gameplay/LiquidJets.h): a pool with waves (« swell ») is held on its sides up to its highest crest
 // (« swell » tiles over its top, at most its depth less 8 px), not only up to its level at rest; and a geyser (« geyser »)
 // bursts from a pool or from the ground: under its whole mouth (the middle of the bottom of its rectangle, « columnWidth »
 // tiles wide) there is solid, or the mouth is inside a pool (at its floor or under its surface).
@@ -71,7 +71,7 @@ float num(const Json& props, const char* key, float def) {
     return props.is_object() && props.contains(key) && props[key].is_number() ? props[key].get<float>() : def;
 }
 
-/// Simulation 47: how high the crests of a pool rise over its top (LiquidJets.cpp: liquidSwellOf).
+/// Simulation 48: how high the crests of a pool rise over its top (LiquidJets.cpp: liquidSwellOf).
 float crestOf(const Json& o, const Box& b) {
     const Json props = o.contains("props") ? o["props"] : Json::object();
     if (o.value("type", "") != "liquid") return 0.0f;
@@ -135,7 +135,7 @@ std::vector<std::string> unheld(const Json& level, const std::string& name) {
             pools.push_back({&o, b});
         }
     }
-    // Simulation 47: a geyser's mouth, on the ground or in a pool.
+    // Simulation 48: a geyser's mouth, on the ground or in a pool.
     for (const auto& [o, b] : geysers) {
         const Json props = o->contains("props") ? (*o)["props"] : Json::object();
         const float w = std::clamp(num(props, "columnWidth", 2.0f), 1.0f, 16.0f) * 16.0f;
@@ -160,7 +160,7 @@ std::vector<std::string> unheld(const Json& level, const std::string& name) {
             std::vector<std::pair<float, float>> iv;
             for (const Box& r : walls)
                 if (!(r.x == b.x && r.y == b.y && r.w == b.w && r.h == b.h) && r.x - kTol <= px && px <= r.right() + kTol) iv.push_back({r.y, r.bottom()});
-            // Simulation 47: up to its highest crest.
+            // Simulation 48: up to its highest crest.
             if (const auto g = gaps(iv, b.y - crestOf(*o, b), b.bottom()); !g.empty()) bad += std::string(" ") + what + " (y" + describe(g) + ")";
         };
         side(b.x, "gauche");
@@ -236,7 +236,7 @@ TEST_CASE("liquid containment: the rule itself (held, open on a side, open under
     CHECK(unheld(two, "t").empty());
 }
 
-TEST_CASE("liquid containment: a pool's waves under its banks, a geyser's mouth on the ground or in a pool (simulation 47)") {
+TEST_CASE("liquid containment: a pool's waves under its banks, a geyser's mouth on the ground or in a pool (simulation 48)") {
     auto level = [](Json objects) {
         return Json{{"bounds", {0, 0, 2000, 1000}}, {"objects", std::move(objects)}};
     };

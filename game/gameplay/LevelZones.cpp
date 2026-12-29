@@ -26,7 +26,7 @@ float distSqToSegment(Vec2 p, Vec2 a, Vec2 b) {
 bool LevelZones::zoned(const std::string& t) {
     return t == "enemy" || t == "moving_platform" || t == "bubble" || t == "crumble_platform" || t == "laser" || t == "damage_zone" ||
            t == "slow_zone" || t == "updraft" || t == "shard" || t == "relic" || t == "health_orb" || t == "energy_orb" ||
-           t == "heart_container" || t == "geyser" || clockwork(t);  // simulation 47: the geysers
+           t == "heart_container" || t == "geyser" || clockwork(t);  // simulation 48: the geysers
 }
 
 bool LevelZones::clockwork(const std::string& t) {
@@ -85,7 +85,7 @@ Rect LevelZones::reach(const LevelObject& o) {
         const GeyserSpec g = geyserSpecOf(o);
         r = r.united(geyserColumn(geyserMouth(o), g.width, g.height));
     } else if (o.type == "liquid") {
-        const LiquidSwell s = liquidSwellOf(o);  // simulation 47: up to its crests
+        const LiquidSwell s = liquidSwellOf(o);  // simulation 48: up to its crests
         r = {r.x, r.y - s.amp, r.w, r.h + s.amp};
     } else if (o.type == "enemy") {
         const float patrol = std::max(0.0f, o.prop<float>("patrol", 96.0f));

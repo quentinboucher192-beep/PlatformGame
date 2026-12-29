@@ -2,6 +2,7 @@
 
 #include "engine/core/ArenaHeap.h"
 
+#include "game/gameplay/entities/BlackHole.h"
 #include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/GeyserEntity.h"
@@ -39,8 +40,9 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"ladder", make<LadderEntity>()},
         {"spikes", make<SpikesEntity>()},
         {"liquid", make<LiquidEntity>()},
-        {"geyser", make<GeyserEntity>()},  // simulation 47
+        {"geyser", make<GeyserEntity>()},  // simulation 48
         {"damage_zone", make<DamageZoneEntity>()},
+        {"black_hole", make<BlackHoleEntity>()},  // simulation 47: La Mer de nuages
         {"slow_zone", make<SlowZoneEntity>()},
         {"laser", make<LaserEntity>()},
         {"checkpoint", make<CheckpointEntity>()},

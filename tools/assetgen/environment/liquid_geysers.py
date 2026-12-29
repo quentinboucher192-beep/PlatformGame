@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulation 47: the textures of the geysers (objects « geyser ») and of the crests of the pools with waves (objects
+"""Simulation 48: the textures of the geysers (objects « geyser ») and of the crests of the pools with waves (objects
 « liquid » whose « swell » is set): game/gameplay/LiquidJets.h, drawn by game/gameplay/LiquidJetsDraw.cpp.
 
 One sheet for the four liquids the objects know (acid, water, lava, icewater), deterministic (fixed seeds, numpy only),
