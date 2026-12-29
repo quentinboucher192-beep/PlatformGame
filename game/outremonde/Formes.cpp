@@ -30,7 +30,7 @@ const FormeInfo kInfos[kFormes] = {
      {kDiag, kDiag}, true, false, true, 1},
     {"ombre", "Ombre", "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
      "Ne ramasse rien, n'ouvre pas les coffres, fond à la lumière.", "Le Jardinier renversé", true, {-kDiag, kDiag}, true, false, true, 1},
-    {"helico", "Hélicoptère géant", "Vole lentement vers le haut, emporte une caisse au crochet, souffle les nuages de poussière.",
+    {"helico", "Hélicoptère", "Vole lentement vers le haut, emporte une caisse au crochet, souffle les nuages de poussière.",
      "Rotor limité (barre d'endurance), ne peut pas attaquer.",
      "Le Berger des lunes", true, {-kDiag, -kDiag}, true, false, true, 1},
 };

@@ -69,7 +69,7 @@ de son gardien — début (premier tiers), milieu, fond (dernier tiers). « Chem
 | Les Galeries de poussière (objet : Lanterne) | **Leurre holographique** (`decoy`) | milieu, avant le gardien | Dans le noir, ce qui chasse Nova suit sa copie lumineuse. | Poser le leurre, passer derrière : un guetteur détourné, puis deux tirs croisés. |
 | L'Archipel des lunes (pouvoir : Planeur) | **Grappin** (`grapple`) | début | D'une lune à l'autre : les ancres remplacent le sol. | Viser une ancre : une, puis deux à la suite sans toucher terre. |
 | L'Archipel des lunes (pouvoir : Planeur) | **Bombe plasma** (`plasma_bomb`) | fond, avant le gardien | Une bombe qui rebondit fait le tour d'une petite lune. | Lancer pour le rebond : une roche fissurée derrière un angle, puis une cible de l'autre côté. |
-| Le Ciel des épaves (forme Hélicoptère géant) | **Balise de rappel** (`recall`) | milieu | Dans les hauteurs, poser une balise avant un saut dont on peut tomber. | Poser, tenter, revenir : un interrupteur loin au-dessus du vide, retour avant que la porte se ferme. |
+| Le Ciel des épaves (forme Hélicoptère) | **Balise de rappel** (`recall`) | milieu | Dans les hauteurs, poser une balise avant un saut dont on peut tomber. | Poser, tenter, revenir : un interrupteur loin au-dessus du vide, retour avant que la porte se ferme. |
 | Les Cavernes de cristal (forme Ombre) | **Téléportation courte** (`teleport`) | début | Les barrières de plasma et les lasers des prismes : passer au travers. | Traverser une barrière : une, puis une barrière entre deux lasers qui battent. |
 
 Le Seuil et le Cœur n'ont pas de tablette : le Seuil est la base, et tout est trouvé quand le Cœur s'ouvre.
@@ -83,7 +83,7 @@ Le Seuil et le Cœur n'ont pas de tablette : le Seuil est la base, et tout est t
   (`SANS_COMBAT_NEUF`) : le Ciel des épaves et les Cavernes de cristal. Le jeu a onze pouvoirs de combat (huit d'attaque, plus Bouclier,
   Ralenti temporel et Leurre) pour onze gardiens hors Cœur ; en donner trois aux Racines — la plainte du joueur porte sur le premier
   gardien — en laisse huit pour dix.
-  Ce qui compense là-bas, sans rien déplacer pour le masquer : au Ciel des épaves, Nova arrive avec la forme Hélicoptère géant
+  Ce qui compense là-bas, sans rien déplacer pour le masquer : au Ciel des épaves, Nova arrive avec la forme Hélicoptère
   toute neuve (qui n'attaque pas : le combat se fait à pied, avec les dix pouvoirs de combat déjà trouvés) et la Balise de rappel ;
   aux Cavernes de cristal, avec la forme Ombre et la Téléportation courte ; dans les deux, ses compagnons et leurs rôles. Aucun
   pouvoir de COMBAT neuf, donc : c'est une limite du plan, pas une ruse.

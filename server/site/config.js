@@ -267,11 +267,14 @@ function renderForces(box, data, ctx) {
 // section a form, each setting with its French name and unit (below: the server gives the ids, origins and bounds), its
 // value of origin and a button that gives it back. An empty field is the origin; every game takes the change at its
 // next visit built and keeps it for offline play.
-const FORME_NOMS = { mini: N_("Mini"), foreuse: N_("Foreuse"), boule: N_("Boule"), geante: N_("Géante"), poisson: N_("Poisson"), ressort: N_("Ressort"), ombre: N_("Ombre"), helico: N_("Hélicoptère géant") };
+const FORME_NOMS = { mini: N_("Mini"), foreuse: N_("Foreuse"), boule: N_("Boule"), geante: N_("Géante"), poisson: N_("Poisson"), ressort: N_("Ressort"), ombre: N_("Ombre"), helico: N_("Hélicoptère") };
 const U_NOVA = N_("× la valeur de Nova");
 const U_FOIS = "×";
 const U_GRAV = N_("× la gravité");
 const COEURS = N_("cœurs");
+const COEUR = N_("cœur");
+/** The unit after a value: « 1 cœur », « 2 cœurs » (French and English take the singular below 2). */
+const uniteApres = (unite, n) => (unite === COEURS && Math.abs(n) < 2 ? t(COEUR) : unite ? t(unite) : "");
 const FORME_REGLAGES = {
     "mini.largeur": [N_("Largeur de la boîte"), "px"],
     "mini.hauteur": [N_("Hauteur de la boîte"), "px"],
@@ -389,6 +392,7 @@ function renderFormes(box, data, ctx) {
                     f.reglages.map((r) => {
                         const [nom, unite] = FORME_REGLAGES[r.id] ?? [r.id, ""];
                         const u = unite ? t(unite) : "";
+                        const uo = uniteApres(unite, r.origine);
                         const input = h("input", {
                             type: "number",
                             min: String(r.min),
@@ -422,7 +426,7 @@ function renderFormes(box, data, ctx) {
                             h(
                                 "span",
                                 { class: "dim small" },
-                                t("Origine : {0}", nombre(r.origine) + (u ? " " + u : "")),
+                                t("Origine : {0}", nombre(r.origine) + (uo ? " " + uo : "")),
                                 " · ",
                                 t("de {0} à {1}", nombre(r.min), nombre(r.max)),
                                 r.updated_by ? " · " + t("changé par {0} le {1}", r.updated_by, when(r.updated_at)) : "",
