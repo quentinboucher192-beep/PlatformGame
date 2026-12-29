@@ -95,7 +95,7 @@ const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal a
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
                                                   "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse",
-                                                  "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée"};
+                                                  "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée", "Banc de nuage"};
 const std::vector<std::string> kPowers = {"dash",         "wave",        "shield",  "impulse", "teleport",
                                           "glide",        "ground_pound", "charge_shot", "grapple", "triple_jump",
                                           "time_slow",    "magnet",      "air_dash", "plasma_bomb",
