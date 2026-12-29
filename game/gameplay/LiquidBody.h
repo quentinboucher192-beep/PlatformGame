@@ -10,6 +10,9 @@ struct RenderContext;
 struct AnimationSet;
 struct AnimationClip;
 struct LiquidShape;
+struct LiquidSwell;
+struct GeyserState;
+class Texture;
 
 /// The liquids' sheets (tools/assetgen/environment/liquid_visuals.py): 64 × 64 frames, each in a
 /// gutter of 2 pixels that repeats it (the texture filter never reads the next frame of the sheet).
@@ -99,6 +102,19 @@ void drawLiquidZone(RenderContext& ctx, const Rect& box, std::string_view style,
 /// (`wobble`: its « waveHeight »), the light it catches; `kind`: acid, water, lava, icewater. Everything comes from
 /// the bubbles' sheet (tools/assetgen/environment/liquid_bubbles.py, animations/liquid_bubbles.json). Display only.
 void drawLiquidBubble(RenderContext& ctx, const LiquidShape& shape, std::string_view kind, float t, float wobble = 1.0f);
+
+/// Simulation 47: a pool with waves (an object « liquid » whose « swell » is set: LiquidJets.h), its surface the very
+/// one that hurts — `swell` at `clock` (its zone's clock), the pool's own 16 px tiles (`tex`) laid under it in thin
+/// slices, the foam of its crests from the geysers' sheet (tools/assetgen/environment/liquid_geysers.py). `editor`:
+/// the lines of its highest crest and deepest trough too. Display only.
+void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, const Texture& tex, const LiquidSwell& swell,
+                   float clock, float t, bool editor = false);
+
+/// Simulation 47: a geyser (object « geyser »): its mouth bubbling as it warns, its column of `width` px rising from
+/// `mouth` as high as `state` says, flowing up, its spray at the top — everything from its sheet
+/// (tools/assetgen/environment/liquid_geysers.py, animations/liquid_geysers.json). `alpha` scales it. Display only.
+void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 mouth, float width, const GeyserState& state, float t,
+                float alpha = 1.0f);
 
 /// A toxic mist hanging in a zone, drifting, rising from its floor (the acid's haze). Display only.
 void drawToxicMist(RenderContext& ctx, const Rect& box, float shown);

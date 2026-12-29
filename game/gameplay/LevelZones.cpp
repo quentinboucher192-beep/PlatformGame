@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "game/gameplay/LiquidJets.h"
 #include "game/levels/LevelData.h"
 
 namespace cosmic {
@@ -25,7 +26,7 @@ float distSqToSegment(Vec2 p, Vec2 a, Vec2 b) {
 bool LevelZones::zoned(const std::string& t) {
     return t == "enemy" || t == "moving_platform" || t == "bubble" || t == "crumble_platform" || t == "laser" || t == "damage_zone" ||
            t == "slow_zone" || t == "updraft" || t == "shard" || t == "relic" || t == "health_orb" || t == "energy_orb" ||
-           t == "heart_container" || clockwork(t);
+           t == "heart_container" || t == "geyser" || clockwork(t);  // simulation 47: the geysers
 }
 
 bool LevelZones::clockwork(const std::string& t) {
@@ -79,6 +80,13 @@ Rect LevelZones::reach(const LevelObject& o) {
             const std::vector<Vec2> pts = routePoints(o);
             for (size_t k = 1; k < pts.size(); ++k) r = r.united(o.rect.translated(pts[k]));
         }
+    } else if (o.type == "geyser") {
+        // Simulation 47: its whole column (LiquidJets.h).
+        const GeyserSpec g = geyserSpecOf(o);
+        r = r.united(geyserColumn(geyserMouth(o), g.width, g.height));
+    } else if (o.type == "liquid") {
+        const LiquidSwell s = liquidSwellOf(o);  // simulation 47: up to its crests
+        r = {r.x, r.y - s.amp, r.w, r.h + s.amp};
     } else if (o.type == "enemy") {
         const float patrol = std::max(0.0f, o.prop<float>("patrol", 96.0f));
         r = {r.x - patrol, r.y, r.w + 2.0f * patrol, r.h};

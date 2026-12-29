@@ -5088,6 +5088,12 @@
    ]
   },
   {
+   "fr": "Alerte avant le jet (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Alerte de sécurité sur votre compte.",
    "where": [
     "server/src/notifications.ts"
@@ -12773,6 +12779,12 @@
    "where": [
     "ui/screens/ReplayScene.cpp",
     "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Avance son cycle d'autant (pour décaler plusieurs geysers)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -24079,6 +24091,12 @@
    ]
   },
   {
+   "fr": "Clapotis de la surface",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Claquement d'écrin",
    "where": [
     "data/enemies/perlaguet.json"
@@ -31549,6 +31567,12 @@
    ]
   },
   {
+   "fr": "Crêtes qui passent en un point chaque seconde (sur place : gonflements par seconde)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ctrl D",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -33202,6 +33226,12 @@
    "fr": "DE RETOUR EN LIGNE",
    "where": [
     "ui/screens/OnlineComputer.cpp"
+   ]
+  },
+  {
+   "fr": "De sa sortie à son retour dans la bouche (montée et retombée comprises) ; aussi longue que la période : il ne retombe jamais",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -35522,6 +35552,12 @@
    ]
   },
   {
+   "fr": "Distance d'une crête à la suivante",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Distance de fuite max",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -36890,6 +36926,12 @@
    "fr": "Durée du guidage (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Durée du jet (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -45578,6 +45620,18 @@
    ]
   },
   {
+   "fr": "Fenêtre réduite : hors des mesures",
+   "where": [
+    "engine/core/Perf.cpp"
+   ]
+  },
+  {
+   "fr": "Fenêtre rétablie après {0} s",
+   "where": [
+    "engine/core/Perf.cpp"
+   ]
+  },
+  {
    "fr": "Fenêtres et modals : le fond s'assombrit en fondu, les bords plus sombres ; une liste montre une ombre en haut ou en bas tant qu'il reste du contenu à faire défiler.",
    "where": [
     "data/news/changelog.json"
@@ -49677,9 +49731,35 @@
    ]
   },
   {
+   "fr": "Geyser",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "geyser",
+   "where": [
+    "game/gameplay/EntityFactory.cpp",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Geyser d'acide",
    "where": [
-    "data/raids/asterion/abdomen/zone_8.json"
+    "data/raids/asterion/abdomen/zone_8.json",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Geyser d'eau",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Geyser de lave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -52910,6 +52990,12 @@
    ]
   },
   {
+   "fr": "Hauteur de la colonne (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Hauteur de la lame",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -52946,6 +53032,12 @@
    ]
   },
   {
+   "fr": "Hauteur des crêtes au-dessus du niveau au repos (0 : surface calme). Les rives doivent dépasser la plus haute crête",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Hauteur des murs",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -52968,12 +53060,6 @@
    "fr": "Hauteur des sauts maudits (part)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
-   ]
-  },
-  {
-   "fr": "Hauteur des vagues",
-   "where": [
-    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -58339,6 +58425,12 @@
    ]
   },
   {
+   "fr": "Jusqu'où le jet monte au-dessus de la bouche",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "JUSQU'À 3 EN COOPÉRATION",
    "where": [
     "data/trailer/trailer.json"
@@ -60801,6 +60893,12 @@
    "fr": "la Bombe plasma",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "La bouche bouillonne avant le jet",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -64382,6 +64480,12 @@
    ]
   },
   {
+   "fr": "Largeur de la colonne (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Largeur du monde",
    "where": [
     "editors/level_editor/LevelEditorWorlds.cpp"
@@ -64546,6 +64650,12 @@
   },
   {
    "fr": "Lave montante : vitesses",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Lave à vagues",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -69701,6 +69811,12 @@
    "fr": "Le temps court : briser ses bras",
    "where": [
     "game/raid/bots/TacticBibliothecaire.cpp"
+   ]
+  },
+  {
+   "fr": "Le temps d'un jet au suivant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -91234,6 +91350,7 @@
     "game/enemies/EnemyMechanicsJson.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/gameplay/BossTraining.cpp",
+    "game/gameplay/LiquidJets.cpp",
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/ClockworkNature.cpp",
     "game/gameplay/entities/ClockworkTime.cpp",
@@ -117498,6 +117615,12 @@
    ]
   },
   {
+   "fr": "Sur place",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "sur place",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -127011,6 +127134,12 @@
    ]
   },
   {
+   "fr": "Un léger frémissement dessiné (pixels), sans effet sur le jeu ; les vraies vagues : « Vagues : hauteur »",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Un membre parti",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
@@ -128262,6 +128391,12 @@
    "fr": "Une clé s'est déroulée : remontez-la !",
    "where": [
     "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -130180,6 +130315,30 @@
    "fr": "Vagues (une sur deux)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues : fréquence (par seconde)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues : hauteur (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues : longueur (cases)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vagues : mouvement",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -144893,6 +145052,12 @@
   },
   {
    "fr": "· {0} arrêts",
+   "where": [
+    "engine/core/PerfReport.cpp"
+   ]
+  },
+  {
+   "fr": "· {0} min fenêtre réduite, hors des mesures",
    "where": [
     "engine/core/PerfReport.cpp"
    ]

@@ -491,6 +491,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
             } else if (o.type == "liquid") {
                 add("sprites/objects/liquid_" + o.propStr("kind", "acid") + ".png");
                 if (o.propStr("forme", "bassin") != "bassin") add("animations/liquid_bubbles.json");  // lot E: a bubble
+                else if (o.prop<float>("swell", 0.0f) > 0.0f) add("animations/liquid_geysers.json");  // simulation 47: its crests
             } else if (o.type == "damage_zone") {
                 const std::string st = o.propStr("style", "toxic");
                 add(liquidLook(liquidOfZone(st), {}).sheet);

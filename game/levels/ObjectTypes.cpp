@@ -497,7 +497,16 @@ std::vector<ObjectTypeInfo> build() {
         t.editorColor = {157, 255, 58, 255};
         t.props = {pEnum("kind", "Type", "acid", {"acid", "water", "lava", "icewater"},
                          {"Acide de l'abîme", "Eau", "Lave", "Eau glacée"}),
-                   pFloat("waveHeight", "Hauteur des vagues", 1, 0, 4, 0.5f),
+                   pFloat("waveHeight", "Clapotis de la surface", 1, 0, 4, 0.5f,
+                          "Un léger frémissement dessiné (pixels), sans effet sur le jeu ; les vraies vagues : « Vagues : hauteur »"),
+                   // Simulation 47: the waves of a pool (game/gameplay/LiquidJets.h): what hurts follows them.
+                   pFloat("swell", "Vagues : hauteur (cases)", 0, 0, 8, 0.25f,
+                          "Hauteur des crêtes au-dessus du niveau au repos (0 : surface calme). Les rives doivent dépasser la plus haute crête"),
+                   pFloat("swellLength", "Vagues : longueur (cases)", 12, 2, 200, 1, "Distance d'une crête à la suivante"),
+                   pFloat("swellFrequency", "Vagues : fréquence (par seconde)", 0.5f, 0.05f, 4, 0.05f,
+                          "Crêtes qui passent en un point chaque seconde (sur place : gonflements par seconde)"),
+                   pEnum("swellMotion", "Vagues : mouvement", "right", {"right", "left", "standing"},
+                         {"Vers la droite", "Vers la gauche", "Sur place"}),
                    // Lot E (2.236): a bubble floating in the air, crossed from every side (game/gameplay/LiquidShape.h).
                    [] {
                        PropDef p = pEnum("forme", "Forme", "bassin", {"bassin", "bulle", "ovale", "capsule", "coussin"},
@@ -509,6 +518,28 @@ std::vector<ObjectTypeInfo> build() {
         // Texture per kind, collected by the exporter (sprites/objects/liquid_<kind>.png; a bubble: liquid_bubbles.png).
         t.help = "Acide et lave sont mortels ; l'eau ralentit et permet de nager. Un bassin doit être contenu (rives "
                  "solides) ; une bulle flotte où l'on veut.";
+        add(t);
+    }
+    {
+        // Simulation 47: a geyser (game/gameplay/entities/GeyserEntity.h, LiquidJets.h).
+        ObjectTypeInfo t;
+        t.id = "geyser";
+        t.name = "Geyser";
+        t.category = ObjCategory::Hazards;
+        t.defaultSize = {32, 16};
+        t.resizable = false;  // its mouth: the column's size is in its props
+        t.editorColor = {255, 150, 70, 255};
+        t.props = {pEnum("kind", "Liquide", "water", {"water", "lava", "acid", "icewater"}, {"Eau", "Lave", "Acide de l'abîme", "Eau glacée"}),
+                   pFloat("columnWidth", "Largeur de la colonne (cases)", 2, 1, 16, 1),
+                   pFloat("columnHeight", "Hauteur de la colonne (cases)", 8, 1, 60, 1, "Jusqu'où le jet monte au-dessus de la bouche"),
+                   pFloat("period", "Période (s)", 4, 0.5f, 60, 0.1f, "Le temps d'un jet au suivant"),
+                   pFloat("jetTime", "Durée du jet (s)", 1.8f, 0.2f, 60, 0.1f,
+                          "De sa sortie à son retour dans la bouche (montée et retombée comprises) ; aussi longue que la période : il ne retombe jamais"),
+                   pFloat("warnTime", "Alerte avant le jet (s)", 0.8f, 0, 10, 0.1f, "La bouche bouillonne avant le jet"),
+                   pFloat("phase", "Décalage (s)", 0, 0, 60, 0.1f, "Avance son cycle d'autant (pour décaler plusieurs geysers)")};
+        t.assets = {"animations/liquid_geysers.json"};
+        t.help = "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. "
+                 "Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne.";
         add(t);
     }
     {
@@ -1266,6 +1297,11 @@ std::vector<PaletteEntry> buildPalette() {
     add("Eau", "liquid", {{"kind", "water"}});
     add("Lave", "liquid", {{"kind", "lava"}});
     add("Eau glacée", "liquid", {{"kind", "icewater"}});
+    // Simulation 47: the geysers and the waves (LiquidJets.h).
+    add("Geyser d'eau", "geyser", {{"kind", "water"}});
+    add("Geyser de lave", "geyser", {{"kind", "lava"}});
+    add("Geyser d'acide", "geyser", {{"kind", "acid"}});
+    add("Lave à vagues", "liquid", {{"kind", "lava"}, {"swell", 2.0}, {"swellLength", 16.0}, {"swellFrequency", 0.4}}, {256, 96});
     add("Zone de dégâts", "damage_zone");
     add("Lave montante", "damage_zone", {{"style", "rising"}, {"active", false}, {"speeds", "0:1.1"}}, {640, 1600});
     add("Porte à chrono (levier)", "lever", {{"duration", 8}, {"oneShot", false}});
