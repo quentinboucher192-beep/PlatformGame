@@ -401,6 +401,9 @@ private:
     void stepDig(GameWorld& w, const PlayerInput& in, float dt);
     /// Boule: its momentum on the ground and in the air, its bounce off a wall; on a gutter, carried along it.
     void stepRoll(GameWorld& w, const PlayerInput& in, float dt);
+    /// Poisson under water: she swims where the stick points (Jump rises), weightless; the surface holds her unless
+    /// Jump is held, and then she leaps out with her speed.
+    void stepFish(GameWorld& w, const PlayerInput& in, float dt);
     void stepRail(GameWorld& w, const PlayerInput& in, float dt);
     PlayerConfig baseCfg_;       // Nova's own (cfg_ is the current form's)
     AnimationSetPtr baseAnim_;

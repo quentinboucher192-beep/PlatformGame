@@ -452,6 +452,10 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         stepRoll(w, in, dt);
         return;
     }
+    if (inWater && !mount_ && formes_.current() == outremonde::Forme::Poisson && state_ != PlayerState::Climb) {
+        stepFish(w, in, dt);
+        return;
+    }
     if (state_ == PlayerState::Climb) {
         stepClimb(w, in, dt);
         return;
@@ -624,6 +628,27 @@ void Player::stepMovement(GameWorld& w, const PlayerInput& in, float dt) {
 
     dropThrough(w, in);
     tryJump(w, in);
+    moveAndCollide(w, dt);
+    settleMoveState(w, dt);
+}
+
+void Player::stepFish(GameWorld& w, const PlayerInput& in, float dt) {
+    float dx = controlEnabled ? in.move.x : 0.0f, dy = controlEnabled ? in.move.y : 0.0f;
+    const bool rise = controlEnabled && in.isHeld(Action::Jump);
+    if (rise && dy > -0.5f) dy = -1.0f;  // Jump rises, as it does for Nova
+    const float len = std::sqrt(dx * dx + dy * dy);
+    if (len > 1.0f) dx /= len, dy /= len;
+    float speed = cfg_.swimSpeed * speedMultiplier;
+    if (slowTimer_ > 0.0f) speed *= slowMultiplier_;
+    const float accel = len > 0.15f ? 900.0f : 600.0f;  // a stroke, or the water stopping her
+    vel.x = approach(vel.x, dx * speed, accel * dt);
+    vel.y = approach(vel.y, dy * speed, accel * dt);
+    if (std::abs(dx) > 0.1f && attackTimer_ <= 0.0f) facing = signf(dx);
+    if (!rise) vel.y = std::max(vel.y, -std::max(0.0f, box.bottom() - waterTop - box.h * 0.6f) / dt);  // the surface holds her, 60 % under
+    jumpBufferTimer_ = 0.0f;  // under water Jump rises: it never takes off
+    jumpCutAvailable_ = false;  // out of the water at speed: a leap, all of it
+    wallDir_ = 0;
+    if (state_ == PlayerState::WallSlide) state_ = PlayerState::Fall;
     moveAndCollide(w, dt);
     settleMoveState(w, dt);
 }

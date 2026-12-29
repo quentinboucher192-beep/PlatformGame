@@ -991,7 +991,8 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 | Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
 | Boule (bas) | gouttières (pentes, loopings), battants | n'attaque pas, ne s'arrête pas net | La Reine des sables | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne (`rooms[].forme`), aucune ne contient ses objets ; à l'essai en mode admin |
 | Géante (gauche) | murs et sols fissurés (`cracked_wall`) brisés par son poids, petites créatures écrasées | deux fois la taille de Nova (rien ne passe sous 3 cases), lente, saute peu et une seule fois, ne monte aucune créature | Le Fondeur | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
-| Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
+| Poisson (haut-droite) | nage libre et rapide sous l'eau, sans poids ; remonte les courants (ils ne la portent qu'au quart) ; bondit hors de l'eau | hors de l'eau, de petits bonds lents, aucun second saut ; n'attaque pas | Le Léviathan pâle | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
+| Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
 
 ### La Boule
 
@@ -1050,6 +1051,26 @@ poids ; ce qu'elle perd, à sa taille.
   cadres de 64×64, pivot [32, 64] (`tools/assetgen/characters/nova_formes.py geante`).
 * Elle ne change rien sans elle : sans Géante en jeu, la simulation est la même (preuve : les empreintes de chaque pas
   de trois mondes joués, identiques avant et après).
+
+### Le Poisson
+
+Un petit poisson de 14×10 (`formeConfig`) aux couleurs de Nova : sa visière fait la tête, son écharpe une bande
+derrière elle, une nageoire cyan bat à l'arrière.
+
+* **Sous l'eau, elle nage où pointe le stick** (`Player::stepFish`) à 220 px/s (`kPoissonSwim`, Nova : 90 et 70 %
+  de sa course), dans les huit directions ; Saut fait monter, comme pour Nova. Sans poids : lâchée, elle reste où
+  elle est (Nova coule). Il n'existe pas de limite d'air dans le jeu : la sienne non plus.
+* **La surface la retient** à 60 % sous l'eau tant que Saut n'est pas tenu ; Saut tenu, elle sort avec sa vitesse et
+  bondit (environ 30 px, plus haut que ses bonds à terre).
+* **Les courants** (`current`) ne la portent qu'au quart (`kPoissonCurrent`) : elle remonte un courant de 120 px/s
+  que Nova ne remonte pas.
+* **Hors de l'eau**, de petits bonds de 14 px (`kPoissonHop`) sous la gravité de Nova, à 40 % de sa vitesse, aucun
+  second saut ; un mur ne la renvoie que de côté, jamais vers le haut. Elle n'attaque pas, monte les créatures.
+* Planche : `sprites/player/nova_poisson.png` (`tools/assetgen/characters/nova_poisson.py` : cadres de 24×16, pivot
+  [12, 16], ses clips `swim` et `hop`, les autres clips de Nova en alias). Le jeu joue `swim` dans l'eau pour toute
+  planche qui en a un (affichage seulement).
+* Elle ne change rien sans elle : sans Poisson en jeu, la simulation est la même (preuve : les empreintes de chaque
+  pas de trois mondes joués, identiques avant et après).
 
 ### Ce que Mini ouvre dans le monde
 
@@ -1136,11 +1157,12 @@ La Boule a ses propres scripts, qui n'écrivent que des images neuves : `sprites
 (`tools/assetgen/characters/nova_boule.py` : cadres de 20×20, pivot [10, 20], ses clips `roll` et `bounce`, les autres
 clips de Nova en alias) et `sprites/objects/outremonde_boule.png`
 (`tools/assetgen/environment/outremonde_boule_art.py` : rail, lumière du rail, jambe de force, battant, charnière).
+Le Poisson aussi : `sprites/player/nova_poisson.png` (`tools/assetgen/characters/nova_poisson.py`).
 
 **Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : ces scripts acceptent `--scale 2|4 --out DOSSIER` et
 écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
 elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
-lui-même ; Mini ×4, Foreuse et Géante : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+lui-même ; Mini ×4, Foreuse, Géante, Boule et Poisson : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
 
 ### Comment c'est fait
 

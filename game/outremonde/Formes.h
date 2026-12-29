@@ -104,6 +104,11 @@ inline constexpr float kGeanteJump = 34.0f;
 inline constexpr float kGeanteCrush = 0.55f;
 /// Her weight breaks a cracked wall she walks into or stands on (CrackedWallEntity), within this many px of her box.
 inline constexpr float kGeanteReach = 1.5f;
+/// Poisson: her speed under water (px/s, where the stick points), her hop out of it (px), the share of a current that
+/// carries her (she swims up the rest).
+inline constexpr float kPoissonSwim = 220.0f;
+inline constexpr float kPoissonHop = 14.0f;
+inline constexpr float kPoissonCurrent = 0.25f;
 
 /// The forms of a player, in the simulation (hashed while she owns one: simulationStateHash).
 struct FormeState {

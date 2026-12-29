@@ -471,8 +471,9 @@ void Player::chooseAnimation() {
             } else if (doubleJumpAnimTimer_ > 0.0f) {
                 clip = "double_jump";
             } else if (inWater) {
-                clip = "fall";
-                speed = 0.5f;
+                const bool fish = anim.set() && anim.set()->clip("swim");  // Outremonde: the Poisson has a stroke of her own
+                clip = fish ? "swim" : "fall";
+                speed = fish ? std::clamp(vel.length() / 150.0f, 0.4f, 1.6f) : 0.5f;
             } else {
                 clip = vel.y < -30.0f ? "jump" : "fall";
             }

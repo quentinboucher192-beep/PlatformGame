@@ -24,7 +24,7 @@ const FormeInfo kInfos[kFormes] = {
     {"geante", "Géante", "Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.",
      "Lente, saute peu, ne passe pas les passages étroits.", "Le Fondeur", true, {-1, 0}, true, true, false, 1},
     {"poisson", "Poisson", "Nage vite sous l'eau, sans limite d'air, remonte les courants.", "Hors de l'eau, ne fait que de petits bonds.",
-     "Le Léviathan pâle", false, {kDiag, -kDiag}, true, false, true, 1},
+     "Le Léviathan pâle", true, {kDiag, -kDiag}, true, false, true, 1},
     {"ressort", "Ressort", "Charge un très grand saut, rebondit de mur en mur.", "Ne court pas : avance par bonds.", "L'Horloge sans aiguilles", false,
      {kDiag, kDiag}, true, false, true, 1},
     {"ombre", "Ombre", "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
@@ -97,6 +97,23 @@ PlayerConfig formeConfig(const PlayerConfig& base, Forme f) {
             c.jumpHeight = base.jumpHeight * k;
             c.timeToApex = base.timeToApex * std::sqrt(k);
             c.airJumps = 0;
+            break;
+        }
+        case Forme::Poisson: {
+            // A fish out of the water: small hops under Nova's gravity (the time to their top follows their height),
+            // slow, no second jump, a flick off a wall but never a climb. Under water she swims (Player::stepFish).
+            const float k = kPoissonHop / std::max(1.0f, base.jumpHeight);
+            c.size = {14.0f, 10.0f};
+            c.slideSize = c.size;
+            c.maxRunSpeed = base.maxRunSpeed * 0.4f;
+            c.walkSpeed = base.walkSpeed * 0.4f;
+            c.slideSpeed = c.maxRunSpeed;
+            c.jumpHeight = base.jumpHeight * k;
+            c.timeToApex = base.timeToApex * std::sqrt(k);
+            c.airJumps = 0;
+            c.wallJumpVelocity = {base.wallJumpVelocity.x * 0.4f, 0.0f};
+            c.climbSpeed = base.climbSpeed * 0.4f;
+            c.swimSpeed = kPoissonSwim;
             break;
         }
         case Forme::Geante: {

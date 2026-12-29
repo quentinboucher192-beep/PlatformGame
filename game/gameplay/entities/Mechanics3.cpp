@@ -8,6 +8,7 @@
 
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Formes.h"
 
 namespace cosmic {
 
@@ -179,7 +180,7 @@ void CurrentEntity::fixedUpdate(GameWorld& w, float dt) {
     const Vec2 d = currentDir(obj_.propStr("dir", "right")) * (obj_.prop<float>("speed", 120.0f) * dt);
     w.forEachPlayer([&](Player& p) {
         if (!p.alive() || !p.box.intersects(box)) return;
-        w.physics().move(p.box, d, p.moveOptions());
+        w.physics().move(p.box, p.forme() == outremonde::Forme::Poisson ? d * outremonde::kPoissonCurrent : d, p.moveOptions());
         if (d.y < 0.0f) p.vel.y = std::min(p.vel.y, 0.0f);  // a rising current holds a fall
     });
 }
