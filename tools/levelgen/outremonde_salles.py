@@ -4197,7 +4197,7 @@ def piste_elan(K, R, v):
 # qui enchaîne un turbo, un looping qui demande plus que la pointe de la Boule, un tremplin incliné par-dessus une haie, un
 # second turbo et un battant (om_battant) que seule une Boule lancée pousse ; la récompense derrière. Sa géométrie est jouée
 # par tests/test_parcours.cpp (« a course of the Boule ») : la Boule passe, Nova bute au battant, la Boule sans ses turbos
-# lâche l'anneau. Le solveur des preuves ne joue que Nova : il prouve l'accès au départ, l'accès la refuse au trésor.
+# lâche l'anneau. Le solveur des preuves ne joue que Nova : il prouve l'accès au départ ; la niche est « forme_seule ».
 
 
 @type_de_salle(depuis=(ETEINT,), tension=2)
@@ -4215,13 +4215,14 @@ def parcours_boule(K, R, v):
     x = lambda u0, u1: col(u0, u1)[0]
     vers_mur = "left" if s > 0 else "right"
     # La niche du trésor contre le mur, fermée par le battant (un mur pour Nova et son Dash).
-    L.solid(*col(0, 9), F - 5, F - 4, K.ROCK)
+    (a0, a1), (h0, h1) = col(0, 9), col(20, 23)
+    L.solid(a0, F - 5, a1, F - 4, K.ROCK)
     L.obj("om_battant", [x(8, 9) * T, (F - 4) * T, T, 4 * T])
     tresor = _parcours_tresor(K, R, gain, *col(1, 7), F)
     # Le second turbo : la vitesse qui pousse le battant (240 px/s au moins).
     L.boost(*col(10, 15), F, vers_mur, 600)
     # La haie, et le tremplin qui la fait franchir (incliné vers le mur, son bas au ras du sol).
-    L.solid(*col(20, 23), F - 3, F, K.ROCK)
+    L.solid(h0, F - 3, h1, F, K.ROCK)
     L.obj("bounce_slope", [x(26, 31) * T, F * T - 28, 5 * T, 16], props={"angle": -30 if s > 0 else 30, "restitution": 0.9, "min": 60, "max": 900})
     # Le looping : il demande 330 px/s, plus que la pointe de la Boule (300) ; le premier turbo les lui donne.
     L.obj("om_gouttiere", [x(32, 44) * T, (F - 7) * T, 12 * T, 7 * T], props={"style": "looping", "vitesse_min": 330})
@@ -4234,7 +4235,9 @@ def parcours_boule(K, R, v):
     K.tiers(R, top_limit=F - 13)
     for p in K.passages(R):
         K.preuve(R, "le départ de la piste depuis " + p, p, depart)
-    K.sans(R, [], tresor)  # sans la Boule (le battant est un mur), le trésor reste hors d'atteinte
+    # La niche n'est qu'à la Boule : comme les recoins des formes, l'accès de outremonde_preuve.py la laisse de côté, et
+    # tests/test_parcours.cpp (« a course of the Boule ») joue cette piste : la Boule y entre, Nova bute au battant.
+    R.fiche["forme_seule"] = [{"forme": "boule", "rect": [a0 * T, (F - 4) * T, (a1 - a0) * T, 4 * T]}]
 
 # ------------------------------------------------------------------------------ les grandes salles et l'étal (éteints : 99)
 # Rien d'ici n'entre dans le tirage pondéré : `grand_repere` et `antre_du_gardien` sont « unique » (poids 0), et `etal` attend sa

@@ -1178,6 +1178,9 @@ python3 $P photo  $S/essai r1_1 $S/r1_1.png                                # la 
   et ne suit pas un levier qui **ferme** : portes en bascule et code des cristaux se prouvent en parcourant tous leurs états dans
   leur propre fonction.
 * Une niche de moins de 2 tuiles, ou à paroi d'une demi-tuile, peut sortir « atteinte » à tort dans un `sans`.
+* Ce qu'une salle réserve à une forme se déclare dans sa fiche : `R.fiche["forme_seule"] = [{"forme": "boule", "rect": [x, y, w, h]}]`
+  (px du monde). L'accès laisse de côté ce qui y est gardé, comme dans les recoins des formes ; un test du jeu doit jouer
+  la forme (le « parcours de la Boule » : `cosmic_tests "parcours: a course"`).
 * Des créatures à tuer hors d'une arène se prouvent en les mettant dans une `combat_zone` (`remplace`). Une embuscade se prouve
   avec `mode="NO_DEATH"`.
 * `marge` raccourcit toutes les `duration` de la salle, pas le `delay` d'un événement.
