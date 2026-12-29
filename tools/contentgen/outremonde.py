@@ -1505,14 +1505,17 @@ ETOILE = dict(projectile="etoile", gravity=0, projectileRadius=5, warningEffect=
 
 
 def agnelune():
-    """Le troupeau du Berger des lunes (2.237) : une petite lune laineuse qui vole doucement vers Nova. Elle n'attaque pas,
-    elle se cogne ; trois coups la crèvent."""
+    """Le troupeau du Berger des lunes (2.237) : une petite lune laineuse qui vole doucement vers Nova et vient s'y
+    frotter ; trois coups la crèvent."""
     return enemy(
         "agnelune", "Agnelune",
         "Une petite lune laineuse du troupeau du Berger. Elle vient se frotter à toi, comme un agneau : ça brûle.",
-        "flying", [12, 12], 3, [], flying=True, movement="fly", reaction="chase", speed=34, chase=1.0, contact=1,
-        knockback=0.6, detect=320, attack_range=0, lose=900, preferred=0, score=60, drops=[energy(0.25)], light=MOON,
-        radius=22, los=False)
+        "flying", [12, 12], 3,
+        # Elle plane au-dessus de Nova, puis vient doucement se frotter à elle (une ruée lente, annoncée).
+        [_atk("frottement", "Frottement de laine", "lunge", 1, 70, 0.6, 0.35, 0.7, 2.2, "move", "move", lungeSpeed=140,
+              knockback=110)],
+        flying=True, movement="fly", reaction="chase", speed=34, chase=1.0, contact=1, knockback=0.6, detect=320,
+        attack_range=70, lose=900, preferred=40, score=60, drops=[energy(0.25)], light=MOON, radius=22, los=False)
 
 
 def berger_des_lunes():

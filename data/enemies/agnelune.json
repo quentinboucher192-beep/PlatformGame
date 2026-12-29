@@ -17,15 +17,31 @@
   "flying": true,
   "knockbackResist": 0.6,
   "detectionRange": 320,
-  "attackRange": 0,
+  "attackRange": 70,
   "loseRange": 900,
   "needsLineOfSight": false,
   "movement": "fly",
   "reaction": "chase",
   "fleeHealthRatio": 0,
-  "preferredDistance": 0,
+  "preferredDistance": 40,
   "hopVelocity": 0,
-  "attacks": [],
+  "attacks": [
+    {
+      "id": "frottement",
+      "name": "Frottement de laine",
+      "type": "lunge",
+      "damage": 1,
+      "range": 70,
+      "telegraph": 0.6,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 2.2,
+      "telegraphAnim": "move",
+      "attackAnim": "move",
+      "lungeSpeed": 140,
+      "knockback": 110
+    }
+  ],
   "powers": {
     "teleport": {
       "enabled": false

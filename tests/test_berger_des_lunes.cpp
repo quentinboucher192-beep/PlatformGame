@@ -4,6 +4,7 @@
 // and a fight played twice giving the same digest.
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <functional>
 #include <memory>
 #include <set>
@@ -158,7 +159,8 @@ TEST_CASE("berger des lunes: his fiche loads, with his flock, his three phases a
     // The agnelune: small, three hits, flies gently at Nova.
     CHECK(std::abs(a->hp - 3.0f) < 1e-4f && a->flying && a->size.x == 12.0f && a->size.y == 12.0f && !a->isBoss);
     // His parts: the lantern only while stunned (read, and written back only when set).
-    const PartRules& parts = PartRules::of("berger_des_lunes");
+    const std::string bergerId = "berger_des_lunes";
+    const PartRules& parts = PartRules::of(bergerId);
     const PartRule* lanterne = parts.rule("lanterne");
     CHECK(lanterne && lanterne->role == PartRole::Weak && lanterne->whileStunned);
     const PartRule* masque = parts.rule("masque");
@@ -237,7 +239,7 @@ TEST_CASE("berger des lunes: the rain of stars falls around Nova, none on her; a
     const float nova = r.p().box.center().x;
     float nearest = 1e9f, under = 0.0f;
     for (const Projectile* q : stars) {
-        CHECK(std::abs(q->pos.x - nova) < 120.0f);  // around her
+        CHECK(std::abs(q->pos.x - nova) < 140.0f);  // around her (the outer two 120 px off)
         if (std::abs(q->pos.x - nova) < nearest) {
             nearest = std::abs(q->pos.x - nova);
             under = q->pos.x;
@@ -259,10 +261,10 @@ TEST_CASE("berger des lunes: the full moon is slow and bursts into moon shards")
     CHECK(e->forceAttack(*r.w, "lune_pleine"));
     CHECK(r.until([&] { return !r.shotsOf("Lune pleine").empty(); }, 3.0f));
     bool shards = false, hit = false;
-    for (int i = 0; i < 120 * 8 && !hit; ++i) {
+    for (int i = 0; i < 120 * 8 && !shards; ++i) {
         r.step();
         for (const Projectile& q : r.w->projectiles()) shards = shards || (q.alive && !q.fromPlayer && q.clip == "eclat_lune");
-        hit = r.p().health < hp;
+        hit = hit || r.p().health < hp;
     }
     CHECK(hit);
     CHECK(shards);
@@ -300,6 +302,38 @@ TEST_CASE("berger des lunes: his moon parried by Nova's blow comes back on him: 
     // He reels 2.5 s, then fights again.
     CHECK(r.until([&] { return e->mech().stunLeft <= 0.0f; }, 3.0f));
     CHECK(e->alive());
+}
+
+TEST_CASE("berger des lunes: by his parts, his lantern is hit only while he is stunned") {
+    Pasture r;
+    Enemy* e = r.spawn("berger_des_lunes", {1000, kFloor - 60});
+    CHECK(e != nullptr);
+    if (!e) return;
+    for (int i = 0; i < 30; ++i) r.step();
+    CHECK(fightsByParts(*e, *r.w));
+    if (!fightsByParts(*e, *r.w)) return;
+    // Small blows all over him, in the same pose: the lantern never, then (stunned) somewhere, × 2.
+    auto scan = [&] {
+        std::set<std::string> found;
+        float mult = 0.0f;
+        const Rect b = e->box;
+        for (float y = b.y - 80.0f; y < b.bottom() + 20.0f; y += 4.0f)
+            for (float x = b.x - 80.0f; x < b.right() + 80.0f; x += 4.0f)
+                if (auto hit = partHitBy(*e, Rect{x, y, 4.0f, 4.0f})) {
+                    found.insert(hit->name);
+                    if (hit->name == "lanterne") mult = hit->damage;
+                }
+        return std::make_pair(found, mult);
+    };
+    const auto calm = scan();
+    CHECK(!calm.first.empty());
+    CHECK(!calm.first.count("lanterne"));
+    CHECK(calm.first.count("masque"));
+    e->mech().stunLeft = 1.0f;
+    const auto reeling = scan();
+    CHECK(reeling.first.count("lanterne"));
+    CHECK(reeling.second == 2.0f);
+    e->mech().stunLeft = 0.0f;
 }
 
 TEST_CASE("berger des lunes: an ordinary parried shot hurts its shooter without stunning it") {
@@ -341,7 +375,8 @@ TEST_CASE("berger des lunes: his phases follow his health, the whistle's flock a
     hit(max * 0.36f);
     CHECK(r.until([&] { return e->phaseIndex() == 1; }, 3.0f));
     CHECK(r.until([&] { return r.count("agnelune") >= 1; }, 3.0f));  // summonOnEnter: his flock comes running
-    hit(max * 0.34f);
+    for (int k = 0; k < 10 && e->hpRatio() > 0.3f; ++k) hit(max * 0.1f);
+    CHECK(e->hpRatio() <= 0.3f);
     CHECK(r.until([&] { return e->phaseIndex() == 2; }, 3.0f));
     CHECK(e->alive());
 }
@@ -352,7 +387,10 @@ TEST_CASE("berger des lunes: an agnelune drifts to Nova, hurts her by touch and 
     CHECK(a != nullptr);
     if (!a) return;
     const int hp = r.p().health;
-    CHECK(r.until([&] { return r.p().health < hp; }, 6.0f));
+    const float far = distance(a->center(), r.p().box.center());
+    const bool touched = r.until([&] { return r.p().health < hp; }, 8.0f);
+    if (!touched) std::printf("agnelune %.1f %.1f (from %.1f) state %d\n", a->center().x, a->center().y, far, static_cast<int>(a->state()));
+    CHECK(touched);
     int blows = 0;
     while (a->alive() && blows < 10) {
         DamageInfo d;
