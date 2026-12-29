@@ -20,8 +20,8 @@ reads the next frame), four rows per liquid, 8 frames that loop:
     python3 tools/assetgen/environment/liquid_geysers.py --x4 DIR     # the same sheet ×4, at DIR/sprites/objects/...
 
 The ×4 never enters the repository: it is proposed on the site (docs/ASSET_OVERRIDES.md § 8), under DIR with the very
-paths of the game's assets (DIR/sprites/objects/liquid_geysers.png). Its colours are those of the bubbles of the same
-liquids (liquid_bubbles.py: LOOKS); its pictures are its own."""
+paths of the game's assets (DIR/sprites/objects/liquid_geysers.png). Its colours are those of the pools of the same
+liquids (POOL, from sprites/objects/liquid_<kind>.png); its pictures are its own."""
 import argparse
 import io
 import json
@@ -49,6 +49,19 @@ PNG = "sprites/objects/liquid_geysers.png"
 JSON = "animations/liquid_geysers.json"
 TAU = 2 * math.pi
 SEED = 4700       # added to each liquid's seed (other pictures than its bubbles')
+# The colours of the pools themselves (sprites/objects/liquid_<kind>.png: their darkest, middle and brightest), so
+# that a jet out of a pool is of its liquid, and a wave's foam of its pool; the rest (seeds, alphas) the bubbles'.
+POOL = {
+    "water": {"ramp": [(14, 56, 56), (22, 98, 86), (40, 160, 140), (150, 245, 225)], "line": (205, 255, 242),
+              "halo": (57, 240, 216)},
+    "icewater": {"ramp": [(19, 38, 74), (30, 76, 130), (72, 140, 200), (200, 236, 255)], "line": (236, 250, 255),
+                 "halo": (150, 220, 255)},
+    "acid": {"ramp": [(30, 90, 20), (60, 150, 30), (104, 205, 53), (228, 255, 176)], "line": (232, 255, 180),
+             "halo": (157, 255, 58)},
+    "lava": {"ramp": [(150, 40, 20), (217, 68, 42), (253, 140, 60), (255, 222, 140)], "line": (255, 236, 170),
+             "halo": (255, 130, 50)},
+}
+LOOKS = {k: dict(v, **POOL[k]) for k, v in LOOKS.items() if k in POOL}
 
 
 def grid(S):
@@ -99,11 +112,11 @@ def column(kind, k, K):
     sheen = np.exp(-((a - 0.33) / 0.07) ** 2) * np.clip(0.35 + 1.1 * (streak - 0.35), 0.0, 1.0)
     if kind == "lava":
         crust = np.clip((blot - 0.5) * 5.0, 0.0, 1.0) * np.clip(1.5 - cyl, 0.0, 1.0)
-        shade = 0.3 + 0.5 * cyl ** 2 + 0.3 * (streak - 0.5)
+        shade = 0.22 + 0.4 * cyl ** 2 + 0.3 * (streak - 0.5)
         rgb = ramp_of(L["ramp"], np.clip(shade, 0, 1))
         rgb = mix(rgb, (46, 12, 8), crust * 0.9)
         hot = np.clip((streak - 0.62) * 4.0, 0.0, 1.0) * (1 - crust) * cyl
-        rgb = mix(rgb, L["line"], hot * 0.7 + sheen * 0.2)
+        rgb = mix(rgb, L["line"], hot * 0.45 + sheen * 0.15)
     else:
         rgb = ramp_of(L["ramp"], np.clip(shade, 0, 1))
         rgb = mix(rgb, L["line"], sheen * 0.75)
@@ -213,11 +226,11 @@ def crown(kind, k, K):
     lo, hi = L["alpha"]
     for side in (-1.0, 1.0):
         # the sheet's middle line: from the summit's shoulder (x 9, row 24), out and down (x 27, row 64)
-        t = np.clip((y - 22.0) / 42.0, 0.0, 1.0)
-        mid = side * (9.0 + 18.0 * t ** 0.6 + 0.8 * math.sin(TAU * k / N + side))
-        half = 4.2 * (1.0 - t) + 0.6
+        t = np.clip((y - 20.0) / 44.0, 0.0, 1.0)
+        mid = side * (8.0 + 19.0 * t ** 0.6 + 0.8 * math.sin(TAU * k / N + side))
+        half = 6.0 * (1.0 - t) ** 1.3 + 0.6
         d = np.abs(x - mid) / half
-        sheet = np.clip(1.0 - d, 0.0, 1.0) ** 0.7 * (y > 22.0)
+        sheet = np.clip(1.0 - d, 0.0, 1.0) ** 0.7 * np.clip((y - 18.0) / 3.0, 0.0, 1.0)
         sheet *= np.clip(1.15 - t * 1.1 + 0.6 * (n - 0.5), 0.0, 1.0)  # breaking up as it falls
         tone = 0.45 + 0.45 * (n - 0.3) + 0.25 * (1.0 - d)
         c = ramp_of(L["ramp"], np.clip(tone, 0, 1))
