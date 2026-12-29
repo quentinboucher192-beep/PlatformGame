@@ -429,6 +429,19 @@ relues à ×1 par un ouvrier, les plus grosses d'abord, et les nouvelles décid�
 le dit sous l'option ; les rapports ont `hires_guard` = 1. Auto et Désactivées ne changent pas. Vérifié par
 `tests/test_asset_hires.cpp` (« « Activées » keeps to Auto's budget… »).
 
+### Le rapport écrit pendant la partie (2.237)
+
+Rapport 2.236.1 (L'Outremonde, 25 min) : des minutes entières entre 15 et 35 images/s, écrit seulement parce que le
+joueur l'a demandé ; le rapport « lenteur » n'était écrit qu'à une fin normale (`diag::finish`, « session_end ») : un jeu
+tué ou planté pendant qu'il rame n'en laissait aucun. Depuis 2.237, le moniteur compte les secondes de suite à moins de
+`perf::kLowFps` (20) images (`Monitor::lowSeconds` ; remis à zéro par une seconde plus rapide, une pause ou la fenêtre
+réduite) ; à `perf::kLowFpsSeconds` (30), `diag::checkSustainedSlow` (à chaque image, après le tic) prend l'instantané et
+le fil de la sonde (`SystemProbe::post`) bâtit et écrit le rapport : déclencheur `low_fps`, « écrit pendant la partie
+(images/s très basses) » dans ADMINISTRATION › Rapports. Trois au plus par session, à 10 min d'écart au moins ; seulement
+avec « Surveillance des performances ». Vérifié par `tests/test_perf.cpp` (« half a minute under 20 images/s writes a
+« lenteur » report during the game ») : 36 s à 6,7 images/s comptent 33 secondes lentes, une seconde à 60 remet à zéro ;
+un rapport écrit, et aucun second dans la demi-minute qui suit.
+
 ### Les écritures du démarrage (2.237)
 
 Le même rapport 2.234.0 : « Arrêt : 746 ms · Écriture d'un fichier » sur l'écran de démarrage. Mesuré ici (`strace` des

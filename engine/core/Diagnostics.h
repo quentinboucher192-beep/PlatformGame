@@ -12,6 +12,7 @@
 // default); the crash reports always.
 // Nothing is sent anywhere: the reports stay on this computer.
 
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -41,6 +42,14 @@ bool monitoring();
 /// A clean end: the watchdog stopped, the session's « lenteur » report written when worth it
 /// (`sessionReport`), the marker removed.
 void finish(bool sessionReport);
+/// 2.237 (main thread, each frame, after the monitor's tick): when the game has stayed under perf::kLowFps for
+/// perf::kLowFpsSeconds seconds in a row, a « lenteur » report written now (trigger « low_fps »), not only at the end:
+/// a game killed or crashed while it crawls still leaves it. The snapshot is taken here, the report built and written by
+/// `post` (another thread: the frame never waits); at most kMaxLiveSlowReports a session, kLiveSlowGapS apart. Only
+/// with « Surveillance des performances ». Returns true when a report was asked.
+inline constexpr int kMaxLiveSlowReports = 3;
+inline constexpr double kLiveSlowGapS = 600.0;
+bool checkSustainedSlow(const std::function<bool(std::function<void()>)>& post);
 /// The hang reports the watchdog wrote during this session.
 int hangsThisSession();
 

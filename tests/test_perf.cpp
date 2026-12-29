@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <set>
@@ -33,6 +34,7 @@
 #include "engine/core/Application.h"
 #include "engine/core/CrashGuard.h"
 #include "engine/core/DiagState.h"
+#include "engine/core/Diagnostics.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/FramePacer.h"
 #include "engine/core/I18n.h"
@@ -400,6 +402,75 @@ TEST_CASE("perf monitor (2.236.1): a minimised window's frames (slowed to 30 on 
     const std::string summary = perf::summaryOf(s);
     CHECK(summary.find("10 min fenêtre réduite, hors des mesures") != std::string::npos);
     CHECK(summary.rfind("62 images/s", 0) == 0 || summary.rfind("63 images/s", 0) == 0);
+}
+
+TEST_CASE("perf monitor (2.237): half a minute under 20 images/s writes a « lenteur » report during the game") {
+    // The 2.236.1 report (L'Outremonde, 1517 s): minutes at 15 to 35 images/s, written only because the player asked for
+    // it; had the game been killed, nothing. Now the monitor counts the very slow seconds in a row…
+    auto m = std::make_unique<perf::Monitor>();
+    uint64_t t = 10 * kS;
+    m->reset(t);
+    m->tick(t);
+    frames(*m, t, 600, 16);  // 10 s at 60
+    CHECK(m->lowSeconds() == 0);
+    frames(*m, t, 240, 150);  // 36 s at 6,7 images/s
+    std::printf("[low fps] %d very slow seconds in a row\n", m->lowSeconds());
+    CHECK(m->lowSeconds() >= perf::kLowFpsSeconds);
+    frames(*m, t, 70, 16);  // a fast second: the count starts again
+    CHECK(m->lowSeconds() == 0);
+    frames(*m, t, 100, 150);
+    CHECK(m->lowSeconds() > 0);
+    m->setHidden(true, t);  // a minimised window is never « slow »
+    frames(*m, t, 10, 150);
+    CHECK(m->lowSeconds() == 0);
+    m->setHidden(false, t);
+    frames(*m, t, 30, 40);  // 25 images/s: slow, not very slow
+    frames(*m, t, 1000, 40);
+    CHECK(m->lowSeconds() == 0);
+
+    // …and the diagnostics write the report from another thread (here: the job run when asked, as the probe would).
+    TempDir dir("cosmic_low_fps");
+    const fs::path reportsWere = reports::directory();
+    reports::setDirectory(dir.path);
+    const bool wasMonitoring = diag::monitoring();
+    diag::Options o;
+    o.crashGuard = false;
+    o.watchdog = false;
+    diag::start(o);
+    diag::setMonitoring(true);
+    perf::Monitor& live = perf::monitor();
+    uint64_t lt = perf::nowNs();
+    live.reset(lt);
+    live.tick(lt);
+    int posted = 0;
+    auto post = [&](std::function<void()> job) {
+        ++posted;
+        job();
+        return true;
+    };
+    for (int i = 0; i < 220; ++i) {
+        frames(live, lt, 1, 150);
+        diag::checkSustainedSlow(post);
+    }
+    CHECK(posted == 1);
+    CHECK(live.lowSeconds() < perf::kLowFpsSeconds);
+    const auto list = reports::list(dir.path);
+    CHECK(list.size() == 1);
+    if (!list.empty()) {
+        CHECK(list.front().kind == reports::Kind::Slow);
+        CHECK(list.front().trigger == "low_fps");
+    }
+    // Another half minute at once: no second report (10 minutes apart at least).
+    for (int i = 0; i < 220; ++i) {
+        frames(live, lt, 1, 150);
+        diag::checkSustainedSlow(post);
+    }
+    CHECK(posted == 1);
+    CHECK(reports::list(dir.path).size() == 1);
+    diag::finish(false);
+    diag::setMonitoring(wasMonitoring);
+    live.reset(perf::nowNs());
+    reports::setDirectory(reportsWere);
 }
 
 TEST_CASE("perf monitor: an action's thresholds (slow from 8 ms, blocking from 50 ms), the start of a session not held against it") {

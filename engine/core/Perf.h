@@ -49,6 +49,11 @@ inline constexpr float kPauseMs = 60'000.0f;
 inline constexpr double kStartupGraceS = 5.0;
 /// Hitches after the start that make a session worth a « lenteur » report (or a single stall).
 inline constexpr int kNoteworthyHitches = 3;
+/// 2.237: a second of fewer frames than this is a « very slow » second (Monitor::lowSeconds)…
+inline constexpr int kLowFps = 20;
+/// …and this many of them in a row write a « lenteur » report during the game (diag::checkSustainedSlow), not only
+/// at the end of the session: a game killed or crashed while it crawls still leaves its report.
+inline constexpr int kLowFpsSeconds = 30;
 
 enum class Phase : uint8_t { Events, Simulation, Update, Render, Present, Wait };
 inline constexpr int kPhaseCount = 6;
@@ -180,6 +185,10 @@ public:
     /// 2.236.1: the window minimised (true) or shown again: its frames, slowed on purpose (kFpsBackground), are kept out
     /// of the frames, the averages and the hitches, as a pause is; one line in the events at each change.
     void setHidden(bool hidden, uint64_t ns);
+    /// 2.237: the seconds in a row, up to the last one closed, of fewer than kLowFps frames (0 after a faster second,
+    /// a pause or a minimised window); clearLowSeconds starts the count again.
+    int lowSeconds() const { return lowSeconds_; }
+    void clearLowSeconds() { lowSeconds_ = 0; }
     /// A line of the breadcrumbs (cut to its capacity).
     void crumb(std::string_view text, uint64_t ns);
     /// A copy of everything, for a report (allocates).
@@ -256,6 +265,7 @@ private:
     uint64_t secondStart_ = 0;
     Second current_{};
     double currentSum_ = 0.0;
+    int lowSeconds_ = 0;
 
     // The actions measured during the current frame (a hitch's culprit).
     Candidate candidates_[kCandidates];

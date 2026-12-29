@@ -243,7 +243,11 @@ void Application::run() {
 
     while (running_) {
         // A frame starts (the watchdog's heartbeat); 2.145: with the page faults so far (a hitch's count, its report).
-        if (perf::onMainThread()) perf::monitor().tick(perf::nowNs(), sysinfo::pageFaults());
+        if (perf::onMainThread()) {
+            perf::monitor().tick(perf::nowNs(), sysinfo::pageFaults());
+            // 2.237: a game crawling for half a minute writes its « lenteur » report now (by the probe's thread).
+            diag::checkSustainedSlow([this](std::function<void()> job) { return probe_.post(std::move(job)); });
+        }
         applyPending();
         if (scenes_.empty() && fadeState_ == Fade::None && pending_.empty()) break;
         updateCursor();

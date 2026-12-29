@@ -1,6 +1,7 @@
 #include "engine/core/Diagnostics.h"
 
 #include <atomic>
+#include <memory>
 
 #include <mutex>
 
@@ -32,6 +33,8 @@ bool g_started = false;
 // session and the heap's summary only while it is on; the crash reports always (crash::install, never turned off).
 std::atomic<bool> g_monitoring{false};
 bool g_watchdogAllowed = false;  // Options::watchdog (off for the automated checks)
+int g_liveReports = 0;           // 2.237: the « low_fps » reports of this session (checkSustainedSlow)
+uint64_t g_lastLiveNs = 0;
 
 /// 2.132: the main thread's stack at the moment of the hang (taken from this thread: Windows suspends it the time to
 /// read its context, Linux asks it by a signal), its functions named, its registers.
@@ -165,6 +168,27 @@ void finish(bool sessionReport) {
         }
     }
     crash::finish();
+}
+
+bool checkSustainedSlow(const std::function<bool(std::function<void()>)>& post) {
+    if (!g_started || !g_monitoring || !perf::onMainThread()) return false;
+    perf::Monitor& m = perf::monitor();
+    if (m.lowSeconds() < perf::kLowFpsSeconds) return false;
+    m.clearLowSeconds();
+    const uint64_t now = perf::nowNs();
+    if (g_liveReports >= kMaxLiveSlowReports) return false;
+    if (g_lastLiveNs != 0 && static_cast<double>(now - g_lastLiveNs) / 1e9 < kLiveSlowGapS) return false;
+    auto snap = std::make_shared<perf::Snapshot>(m.snapshot(now));
+    const bool posted = post([snap] {
+        Json report = perf::reportJson(*snap, reports::Kind::Slow, "low_fps");
+        reports::addDebugInfo(report);
+        if (auto f = reports::write(report))
+            Log::info("Images par seconde très basses depuis {} s : rapport de lenteur {}", perf::kLowFpsSeconds, Paths::toUtf8(f->filename()));
+    });
+    if (!posted) return false;
+    ++g_liveReports;
+    g_lastLiveNs = now;
+    return true;
 }
 
 int hangsThisSession() { return g_watchdog.hangs(); }
