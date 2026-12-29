@@ -12,7 +12,7 @@
   "scale": 1.0,
   "hp": 72,
   "contactDamage": 2,
-  "speed": 46,
+  "speed": 100,
   "chaseSpeedMultiplier": 1.2,
   "flying": true,
   "knockbackResist": 1,
