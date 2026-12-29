@@ -569,7 +569,8 @@
   "sounds/bounce.wav": {
    "game/enemies/EnemyMechanics.cpp": 2,
    "game/enemies/EnemyProjectiles.cpp": 1,
-   "game/gameplay/entities/PlatformEntities.cpp": 2
+   "game/gameplay/entities/PlatformEntities.cpp": 2,
+   "game/outremonde/Formes.cpp": 1
   },
   "sounds/burrow.wav": {
    "game/enemies/Enemy.cpp": 1,
@@ -629,7 +630,8 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/gameplay/entities/Mechanics5.cpp": 1,
-   "game/gameplay/entities/PlatformEntities.cpp": 1
+   "game/gameplay/entities/PlatformEntities.cpp": 1,
+   "game/outremonde/FormesEntities.cpp": 2
   },
   "sounds/double_jump.wav": {
    "game/player/Player.cpp": 1

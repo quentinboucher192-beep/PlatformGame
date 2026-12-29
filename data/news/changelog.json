@@ -1,4 +1,9 @@
 {
+  "2.233.0": [
+    "Formes de Nova : la Boule (bas de la roue) est prête. Elle roule deux fois plus vite que Nova, lente à lancer et longue à freiner, rebondit sur les murs, suit les gouttières (pentes, loopings pris avec assez d'élan) et passe les battants lancée. Elle n'attaque pas.",
+    "Formes de Nova : la Géante (gauche de la roue) est prête. Deux fois plus grande, lente, elle saute peu et une seule fois, frappe plus loin et deux fois plus fort ; les murs et sols fissurés cèdent sous son poids et les petites créatures sont écrasées (jamais les boss). Elle ne passe pas sous trois cases et ne monte aucune créature.",
+    "Aucune salle du monde ne donne encore ces deux formes : elles s'essaient en mode admin (« Formes de Nova » › « Toutes les formes à l'essai »). Sans elles, une partie se joue exactement comme avant (records et replays gardés)."
+  ],
   "2.232.0": [
     "Racines suspendues : dix boss. Cinq seigneurs des lieux de plus, chacun dans son arène au fond des profondeurs, sous la carapace et les trois leviers des champions : La Roncière, Le Grand Gui, Le Pleure-Sève, Le Coprin et Le Lucane.",
     "Chacun joue d'une règle à lui : deux murs de ronces qui t'enferment, une boule de gui qui flotte et attire, une crue de sève qui remplit la salle (on attend sur les branches), un champignon qui fond et laisse un double, un lucane qui charge, s'envole et retombe. Trois gardent un cœur et une clé d'argent, deux une clé d'argent ; chacun vaut autant de vif que L'Écorcé.",
