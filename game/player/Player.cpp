@@ -50,6 +50,7 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
         w.emit("nova", "forme");  // the scene keeps it (the save's current form)
     }
     formes_.wheel = formes_.inEarth = formes_.earthMark = false;
+    leaveRail();
     box = Rect::fromBottomCenter(feet, cfg_.size);
     prevBox = box;
     vel = {};
@@ -83,6 +84,7 @@ void Player::setHidden(bool hidden) {
 }
 
 void Player::holdInPipe(Vec2 feet, float clipY, bool hideBelow) {
+    leaveRail();
     if (crouchBox_ || state_ == PlayerState::Slide) setHitbox(cfg_.size);  // standing up in it (no solid in a pipe)
     crouchBox_ = false;
     if (state_ == PlayerState::Crouch || state_ == PlayerState::Slide) state_ = PlayerState::Idle;
@@ -231,6 +233,7 @@ void Player::launch(const GameWorld& w, Vec2 velocity, bool resetJumps) {
 }
 
 void Player::teleportTo(Vec2 feetPos) {
+    leaveRail();  // Outremonde: the gutter that carried the Boule stays where it is
     box = Rect::fromBottomCenter(feetPos, box.size());
     prevBox = box;
     vel.y = std::min(vel.y, 0.0f);
@@ -445,6 +448,10 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         handleInteract(w, in);
     }
 
+    if (rolling()) {  // Outremonde: the Boule has its own way of moving (no ladder, no slide, no wall to hold)
+        stepRoll(w, in, dt);
+        return;
+    }
     if (state_ == PlayerState::Climb) {
         stepClimb(w, in, dt);
         return;

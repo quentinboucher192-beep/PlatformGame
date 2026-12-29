@@ -20,7 +20,7 @@ const FormeInfo kInfos[kFormes] = {
     {"foreuse", "Foreuse", "Creuse la terre meuble et le sable : ouvre les salles enterrées.", "Lente hors de la terre, ne saute pas.",
      "Le Ver des conduits", true, {1, 0}, false, false, true, 1},
     {"boule", "Boule", "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.", "N'attaque pas, ne s'arrête pas net.",
-     "La Reine des sables", false, {0, 1}, true, false, true, 1},
+     "La Reine des sables", true, {0, 1}, true, false, true, 1},
     {"geante", "Géante", "Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.",
      "Lente, saute peu, ne passe pas les passages étroits.", "Le Fondeur", false, {-1, 0}, true, true, false, 1},
     {"poisson", "Poisson", "Nage vite sous l'eau, sans limite d'air, remonte les courants.", "Hors de l'eau, ne fait que de petits bonds.",
@@ -85,6 +85,20 @@ PlayerConfig formeConfig(const PlayerConfig& base, Forme f) {
             c.airControl = 0.5f;
             c.knockback = {base.knockback.x * 0.6f, base.knockback.y * 0.6f};
             break;
+        case Forme::Boule: {
+            // A ball of 14 px: twice Nova's pace once it is launched (Player::stepRoll gives it its momentum), one
+            // short jump, nothing lower to slide under.
+            const float k = 40.0f / std::max(1.0f, base.jumpHeight);
+            c.size = {14.0f, 14.0f};
+            c.slideSize = c.size;
+            c.maxRunSpeed = base.maxRunSpeed * 2.0f;
+            c.walkSpeed = base.walkSpeed * 2.0f;
+            c.slideSpeed = c.maxRunSpeed;
+            c.jumpHeight = base.jumpHeight * k;
+            c.timeToApex = base.timeToApex * std::sqrt(k);
+            c.airJumps = 0;
+            break;
+        }
         default: break;
     }
     return c;
@@ -225,6 +239,7 @@ bool Player::takeForme(GameWorld& w, Forme f, bool quiet) {
     slideTimer_ = 0.0f;
     attackTimer_ = 0.0f;
     formes_.inEarth = false;
+    leaveRail();
     if (state_ == PlayerState::Slide || state_ == PlayerState::Crouch || state_ == PlayerState::Climb || state_ == PlayerState::WallSlide)
         state_ = grounded_ ? PlayerState::Idle : PlayerState::Fall;
     airJumpsLeft_ = std::min(airJumpsLeft_, airJumpCount());
@@ -288,9 +303,25 @@ bool Player::formeWheelAllowed() const {
            !movementPower();
 }
 
+void Player::takeRail(const outremonde::Rail& r, float s, float v) {
+    if (!rolling() || formes_.rail || !alive()) return;
+    formes_.rail = &r;
+    formes_.railKey = r.railKey();
+    formes_.railMark = true;
+    formes_.railS = std::clamp(s, 0.0f, r.length());
+    formes_.railV = v;
+}
+
 void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
     formes_.refused = std::max(0.0f, formes_.refused - dt);
     formes_.morph = std::max(0.0f, formes_.morph - dt);
+    formes_.bounce = std::max(0.0f, formes_.bounce - dt);
+    // A gutter carries the Boule only while she rolls by herself: a blow, a dash, a power that moves her, the saddle
+    // or another form, and it lets her go. So does a gutter that no longer answers (gone from the world).
+    if (formes_.rail && (!formes_.railMark || !rolling() || !alive() || state_ == PlayerState::Hurt || state_ == PlayerState::Dash || state_ == PlayerState::Respawn ||
+                         state_ == PlayerState::Victory || state_ == PlayerState::Hidden || movementPower() || pipeHold_ > 0.0f || orbiting_))
+        leaveRail();
+    formes_.railMark = false;
     formes_.inEarth = formes_.earthMark && formes_.current() == Forme::Foreuse;
     formes_.earthMark = false;
 
@@ -339,6 +370,121 @@ void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
         };
         if (!info.jump) drop(Action::Jump);
         if (!info.attack) drop(Action::Attack);
+    }
+}
+
+void Player::stepRoll(GameWorld& w, const PlayerInput& in, float dt) {
+    if (formes_.rail) {
+        stepRail(w, in, dt);
+        return;
+    }
+    // Its momentum: slow to launch, long to stop by itself, a real brake only when pushed the other way.
+    const float mx = std::abs(in.move.x) > 0.3f ? in.move.x : 0.0f;
+    float top = cfg_.maxRunSpeed * speedMultiplier;
+    if (slowTimer_ > 0.0f) top *= slowMultiplier_;
+    const float target = mx * top;
+    float accel = outremonde::kRollFriction;
+    if (mx != 0.0f) {
+        if (vel.x != 0.0f && signf(mx) != signf(vel.x))
+            accel = outremonde::kRollBrake;
+        else if (std::abs(target) > std::abs(vel.x))
+            accel = outremonde::kRollAccel;
+    }
+    if (grounded_) {
+        if (groundFriction < 0.999f) accel *= std::max(0.08f, groundFriction);  // ice: less grip still
+    } else {
+        accel *= mx != 0.0f ? 0.6f : 0.25f;  // in the air it hardly slows
+    }
+    vel.x = approach(vel.x, target, accel * dt);
+    if (std::abs(vel.x) > 20.0f)
+        facing = signf(vel.x);
+    else if (mx != 0.0f)
+        facing = signf(mx);
+
+    // Gravity and its one jump, as Nova's (her fall, her short jump when the button is let go).
+    float g = cfg_.gravity();
+    if (vel.y > 0.0f)
+        g *= cfg_.fallGravityMultiplier;
+    else if (std::abs(vel.y) < cfg_.apexThreshold && in.isHeld(Action::Jump))
+        g *= cfg_.apexGravityMultiplier;
+    const float maxFall = (in.move.y > 0.5f && controlEnabled) ? cfg_.fastFallSpeed : cfg_.maxFallSpeed;
+    vel.y = std::min(vel.y + g * dt, maxFall);
+    if (updraft > 0.0f && vel.y > 70.0f) vel.y = approach(vel.y, 70.0f, 900.0f * dt);
+    if (jumpCutAvailable_ && !in.isHeld(Action::Jump) && vel.y < 0.0f) {
+        vel.y *= cfg_.jumpCutMultiplier;
+        jumpCutAvailable_ = false;
+    }
+    if (vel.y >= 0.0f) jumpCutAvailable_ = false;
+    wallDir_ = 0;
+    dropThrough(w, in);
+    if (jumpBufferTimer_ > 0.0f && controlEnabled && (grounded_ || coyoteTimer_ > 0.0f)) takeOff(w, -cfg_.jumpVelocity() * curseSpeed());
+
+    // A wall met with speed sends it back (moveAndCollide stops her against it).
+    const float before = vel.x;
+    moveAndCollide(w, dt);
+    if (vel.x == 0.0f && std::abs(before) >= outremonde::kBounceMin &&
+        w.physics().overlapsSolid(box.translated({signf(before) * 1.5f, 0.0f}), moveOptions())) {
+        vel.x = -before * outremonde::kBounceKeep;
+        facing = signf(vel.x);
+        formes_.bounce = 0.14f;
+        w.playSound("sounds/bounce.wav", center(), 0.6f, 1.2f);
+        w.particles().emit("wall_dust", {before > 0.0f ? box.right() : box.x, box.center().y}, 1.2f);
+    }
+    if (state_ == PlayerState::WallSlide || state_ == PlayerState::Climb || state_ == PlayerState::Slide || state_ == PlayerState::Crouch) state_ = PlayerState::Fall;
+    settleMoveState(w, dt);
+    formes_.roll += vel.x * dt;
+}
+
+void Player::stepRail(GameWorld& w, const PlayerInput& in, float dt) {
+    const outremonde::Rail& r = *formes_.rail;
+    const float len = r.length();
+    const Vec2 t = r.tangent(formes_.railS);
+    float& v = formes_.railV;
+    // The weight along the gutter (a slope is climbed with momentum, or rolled back down), and her push where it
+    // carries her from under (its line runs left to right there): up the side of a ring and over its top, a
+    // direction means nothing.
+    v += cfg_.gravity() * outremonde::kRailGravity * t.y * dt;
+    const float mx = std::abs(in.move.x) > 0.3f && t.x > 0.35f ? signf(in.move.x) : 0.0f;
+    const float top = cfg_.maxRunSpeed * speedMultiplier;
+    if (mx != 0.0f) {
+        if (v != 0.0f && signf(mx) != signf(v))
+            v = approach(v, 0.0f, outremonde::kRollBrake * dt);
+        else if (std::abs(v) < top)
+            v = approach(v, mx * top, outremonde::kRailPush * dt);
+    }
+    v = std::clamp(v, -top * 1.4f, top * 1.4f);
+    vel = t * v;
+    if (std::abs(vel.x) > 20.0f) facing = signf(vel.x);
+    grounded_ = false;
+    groundId_ = 0;
+    wallDir_ = 0;
+    coyoteTimer_ = 0.0f;
+    state_ = PlayerState::Run;
+    formes_.roll += v * dt;
+
+    // Jump: she leaves it, with the speed it gave her.
+    if (jumpBufferTimer_ > 0.0f && controlEnabled) {
+        leaveRail();
+        takeOff(w, std::min(vel.y, 0.0f) - cfg_.jumpVelocity() * curseSpeed());
+        moveAndCollide(w, dt);
+        return;
+    }
+    const float s = formes_.railS + v * dt;
+    const bool end = s <= 0.0f || s >= len;
+    const Vec2 c = r.at(std::clamp(s, 0.0f, len));
+    const Rect next{c.x - box.w * 0.5f, c.y - box.h * 0.5f, box.w, box.h};
+    if (w.physics().overlapsSolid(next, moveOptions())) {
+        v = -v * 0.5f;  // something closes the gutter: back the way she came
+        vel = t * v;
+        formes_.bounce = 0.14f;
+        return;
+    }
+    box = next;
+    formes_.railS = std::clamp(s, 0.0f, len);
+    if (end) {  // its end: she goes on by herself, with the speed and the way it gave her
+        vel = r.tangent(formes_.railS) * v;
+        leaveRail();
+        state_ = vel.y < 0.0f ? PlayerState::Jump : PlayerState::Fall;
     }
 }
 

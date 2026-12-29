@@ -172,7 +172,7 @@ TEST_CASE("formes: the save keeps the forms won and the current one; an absent o
     CHECK(FormesSave::fromJson(Json()) == FormesSave{});
     CHECK(FormesSave::fromJson(Json::array()) == FormesSave{});
     CHECK(FormesSave::fromJson(Json::parse(R"({"owned":"mini","current":7})")) == FormesSave{});
-    CHECK(FormesSave::fromJson(Json::parse(R"({"owned":["dragon","boule",3],"current":"boule"})")) == FormesSave{});
+    CHECK(FormesSave::fromJson(Json::parse(R"({"owned":["dragon","geante",3],"current":"geante"})")) == FormesSave{});
     const FormesSave mixed = FormesSave::fromJson(Json::parse(R"({"owned":["mini","dragon"],"current":"foreuse"})"));
     CHECK(mixed.owned == formeBit(Forme::Mini));
     CHECK(mixed.current == Forme::Nova);
@@ -309,8 +309,8 @@ TEST_CASE("formes: the wheel is the simulation's — Form held, a direction, For
     CHECK(p.forme() == Forme::Nova);
     wheel(w, 0, 1);
     CHECK(p.forme() == Forme::Nova);
-    p.grantForme(Forme::Boule);  // not playable: not granted
-    CHECK(!p.formes().owns(Forme::Boule));
+    p.grantForme(Forme::Geante);  // not playable: not granted
+    CHECK(!p.formes().owns(Forme::Geante));
     CHECK(outremonde::wheelPoint(0.0f, -1.0f) == Forme::Mini);
     CHECK(outremonde::wheelPoint(1.0f, 0.0f) == Forme::Foreuse);
     CHECK(outremonde::wheelPoint(0.7f, -0.7f) == Forme::Poisson);
@@ -380,7 +380,8 @@ TEST_CASE("formes: Mini — half the size, a lower jump, a blow costs two hearts
     CHECK(outremonde::formeInfo(Forme::Mini).ready);
     CHECK(outremonde::formeInfo(Forme::Foreuse).ready);
     CHECK(!outremonde::formeInfo(Forme::Foreuse).jump);
-    for (Forme f : {Forme::Boule, Forme::Geante, Forme::Poisson, Forme::Ressort, Forme::Ombre, Forme::Helico}) CHECK(!outremonde::formeInfo(f).ready);
+    CHECK(outremonde::formeInfo(Forme::Boule).ready);
+    for (Forme f : {Forme::Geante, Forme::Poisson, Forme::Ressort, Forme::Ombre, Forme::Helico}) CHECK(!outremonde::formeInfo(f).ready);
     for (int i = 0; i < outremonde::kFormes; ++i) {
         const outremonde::FormeInfo& info = outremonde::formeInfo(static_cast<Forme>(i));
         CHECK(outremonde::formeFromId(info.id) == static_cast<Forme>(i));
@@ -602,8 +603,11 @@ TEST_CASE("formes: the Mère-Racine's den gives Mini — hung on the room, kept 
     CHECK(outremonde::formeOfRoom(l.metadata, "antre") == Forme::Mini);
     CHECK(outremonde::formeOfRoom(l.metadata, "seuil") == Forme::Count);
     CHECK(outremonde::formeOfRoom(l.metadata, "nulle part") == Forme::Count);
-    // No room gives the Foreuse yet: nothing in the game can make her take it.
-    for (const outremonde::Room& r : lay.rooms) CHECK(outremonde::formeOfRoom(l.metadata, r.id) != Forme::Foreuse);
+    // No room gives the Foreuse nor the Boule yet: nothing in the game can make her take them.
+    for (const outremonde::Room& r : lay.rooms) {
+        CHECK(outremonde::formeOfRoom(l.metadata, r.id) != Forme::Foreuse);
+        CHECK(outremonde::formeOfRoom(l.metadata, r.id) != Forme::Boule);
+    }
     Save s;
     CHECK(outremonde::formesEarned(l, lay, s) == 0);
     // Every guardian of the world beaten: Mini, and nothing else.
@@ -633,7 +637,7 @@ TEST_CASE("formes: the Mère-Racine's den gives Mini — hung on the room, kept 
     // A room that would name a form the game cannot play gives nothing.
     Json meta = l.metadata;
     for (Json& r : meta["outremonde"]["rooms"])
-        if (jstr(r, "id") == "antre") r["forme"] = "boule";
+        if (jstr(r, "id") == "antre") r["forme"] = "geante";
     CHECK(outremonde::formeOfRoom(meta, "antre") == Forme::Count);
 }
 

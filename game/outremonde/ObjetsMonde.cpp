@@ -273,6 +273,7 @@ void CouronneEntity::init(GameWorld& w) { sprite_.load(w.resources(), "animation
 void CouronneEntity::fixedUpdate(GameWorld& w, float dt) {
     const Partie* p = w.outremonde.get();
     const Player& nova = w.player();
+    nova_ = &nova;
     portee_ = p && p->etat.vies >= kViesMax && nova.alive();
     box = Rect{nova.box.center().x - 16.0f, nova.box.y - 27.0f, 32.0f, 32.0f};  // over her head, whatever her form's size
     sprite_.anim.update(dt);
@@ -280,8 +281,18 @@ void CouronneEntity::fixedUpdate(GameWorld& w, float dt) {
 
 void CouronneEntity::render(RenderContext& ctx) {
     if (!portee_) return;
-    sprite_.draw(ctx, box.bottomCenter());
-    ctx.lights.add(box.center(), 36.0f, {255, 226, 150, 255});
+    // Where Nova is drawn at this image (between two steps), not where she was at the last one: at the Boule's speed
+    // (300 px/s, on a gutter too) it would trail and jump. Always upright over her box, whichever way she turns.
+    const Vec2 at = posee(ctx.alpha);
+    sprite_.draw(ctx, at);
+    ctx.lights.add({at.x, at.y - 16.0f}, 36.0f, {255, 226, 150, 255});
+}
+
+Vec2 CouronneEntity::posee(float alpha) const {
+    if (!nova_) return box.bottomCenter();
+    const Rect &a = nova_->prevBox, &b = nova_->box;
+    const float dip = nova_->forme() == Forme::Boule ? 2.0f : 5.0f;  // in Nova's hair; just on top of the ball
+    return {lerpf(a.center().x, b.center().x, alpha), lerpf(a.y, b.y, alpha) + dip};
 }
 
 }  // namespace cosmic::outremonde

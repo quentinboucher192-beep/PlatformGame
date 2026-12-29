@@ -372,6 +372,20 @@ public:
     void markInEarth() { formes_.earthMark = true; }
     /// The wheel may open at this step (not in the saddle, nor during a blow, a dash, a pipe, a cinematic).
     bool formeWheelAllowed() const;
+    /// Boule: rolling by herself at this step (in the saddle the creature moves its own way, in the water she swims).
+    bool rolling() const { return formes_.current() == outremonde::Forme::Boule && !mount_ && !inWater && gdir_ > 0.0f; }
+    /// Boule: a gutter takes her `s` px along it, at `v` px/s in its direction (om_gouttiere).
+    void takeRail(const outremonde::Rail& r, float s, float v);
+    /// … and still has her at this step (told by the gutter before the players move: one that is gone, or asleep with
+    /// its zone, lets her go).
+    void holdRail(const outremonde::Rail& r) { formes_.railMark = formes_.railMark || formes_.rail == &r; }
+    /// … and she is let go of it, where she is (her death, another place, another form…).
+    void leaveRail() {
+        formes_.rail = nullptr;
+        formes_.railKey = 0;
+        formes_.railMark = false;
+        formes_.railS = formes_.railV = 0.0f;
+    }
 
     // ---------------------------------------------------- animation
     Animator anim;
@@ -385,6 +399,9 @@ private:
     void stepFormes(GameWorld& w, PlayerInput& in, float dt);
     /// Foreuse in soft earth: carried in every direction, no gravity.
     void stepDig(GameWorld& w, const PlayerInput& in, float dt);
+    /// Boule: its momentum on the ground and in the air, its bounce off a wall; on a gutter, carried along it.
+    void stepRoll(GameWorld& w, const PlayerInput& in, float dt);
+    void stepRail(GameWorld& w, const PlayerInput& in, float dt);
     PlayerConfig baseCfg_;       // Nova's own (cfg_ is the current form's)
     AnimationSetPtr baseAnim_;
     outremonde::FormeSheets formeSheets_;

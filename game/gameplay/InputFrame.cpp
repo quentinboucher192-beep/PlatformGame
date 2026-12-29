@@ -146,6 +146,11 @@ uint64_t simulationStateHash(const GameWorld& w) {
         f.i32(fs.forme);
         f.i32(fs.owned);
         f.i32((fs.wheel ? 1 : 0) | (fs.inEarth ? 2 : 0) | (static_cast<int32_t>(fs.point) << 8) | (static_cast<int32_t>(fs.idle) << 16));
+        if (fs.rail) {  // the Boule on a gutter
+            f.i32(static_cast<int32_t>(fs.railKey));
+            f.f32(fs.railS);
+            f.f32(fs.railV);
+        }
     }
     // 2.155 (« Domptable »): only hashed while she rides or a creature waits, so the digests of runs without one are unchanged.
     if (const Mount* m = p.mount()) {

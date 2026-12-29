@@ -381,6 +381,7 @@ void Player::kill(GameWorld& w) {
     if (w.rescueInvincible()) return;  // 2.51: an invincible Nova goes back to solid ground
     w.notePlayerKilled();              // 2.54: statistics only
     loseMount(w, false);               // 2.155: the creature she rode runs away
+    leaveRail();                       // Outremonde: no gutter carries a Boule that falls
     if (state_ == PlayerState::Slide || state_ == PlayerState::Climb) setHitbox(cfg_.size);
     state_ = PlayerState::Dead;
     deathTimer_ = 1.1f;
@@ -403,6 +404,13 @@ void Player::chooseAnimation() {
     if (formes_.inEarth && state_ != PlayerState::Dead && state_ != PlayerState::Hurt) {  // Outremonde: the Foreuse in the earth
         anim.play("dig");
         anim.speed = vel.length() > 8.0f ? 1.0f : 0.4f;
+        return;
+    }
+    if (rolling() && state_ != PlayerState::Dead && state_ != PlayerState::Hurt && state_ != PlayerState::Respawn && state_ != PlayerState::Victory &&
+        state_ != PlayerState::Hidden) {  // Outremonde: the Boule turns as fast as it goes (display only)
+        const float speed = formes_.rail ? std::abs(formes_.railV) : vel.length();
+        anim.play(formes_.bounce > 0.0f ? "bounce" : speed > 8.0f ? "roll" : "idle");
+        anim.speed = speed > 8.0f && formes_.bounce <= 0.0f ? std::clamp(speed / 150.0f, 0.3f, 2.5f) : 1.0f;
         return;
     }
     if (mount_ && state_ != PlayerState::Dead && state_ != PlayerState::Hidden && state_ != PlayerState::Victory) {

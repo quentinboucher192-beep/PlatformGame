@@ -1,8 +1,10 @@
 #pragma once
 // L'Outremonde, étape 3 (docs/OUTREMONDE.md « Les formes de Nova »): what the forms pass. A crack or a pipe one tile
 // wide (solid for everything but the Mini form), a wire (it carries the Mini form only), soft earth (solid for
-// everything but the Foreuse form, which digs it). Their rules run in fixedUpdate (simulation); their looks are
-// display only (sprites/objects/outremonde_formes.png, tools/assetgen/environment/outremonde_formes_art.py).
+// everything but the Foreuse form, which digs it), a gutter (a slope or a loop: it carries the Boule form only) and
+// a flap (solid; only a Boule launched fast enough pushes it open). Their rules run in fixedUpdate (simulation);
+// their looks are display only (sprites/objects/outremonde_formes.png and outremonde_boule.png,
+// tools/assetgen/environment/outremonde_formes_art.py and outremonde_boule_art.py).
 
 #include <vector>
 
@@ -12,6 +14,7 @@
 #include "game/gameplay/Entity.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/entities/MechanicArt.h"
+#include "game/outremonde/Formes.h"
 
 namespace cosmic {
 
@@ -70,8 +73,64 @@ private:
     int cols_ = 0, rows_ = 0, dug_ = 0;
 };
 
+/// A gutter (« om_gouttiere »): no wall and no floor for anybody — a line across its rectangle that carries the Boule
+/// form alone. « style » "pente": from the bottom of one side to the top of the other (« flip »: it rises to the left),
+/// a level length at each end; "looping": along its bottom, once around a ring as tall as it, and on. Her speed
+/// follows her weight along it (Player::stepRail): a slope is climbed with momentum or rolled back down, a ring is
+/// gone around only by a Boule launched fast enough. Keep its rectangle free of walls.
+class GutterEntity : public LevelEntity, public outremonde::Rail {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool loop() const { return loop_; }
+    float length() const override { return len_; }
+    Vec2 at(float s) const override;
+    Vec2 tangent(float s) const override;
+    uint32_t railKey() const override { return key_; }
+    /// The speed a Boule needs at the foot of this ring to go around it without pushing (px/s); 0: a slope.
+    float ringSpeed(const PlayerConfig& boule) const;
+    /// How much it shows as a way (display): 0 for Nova and the other forms, 1 for the Boule.
+    float shown() const { return shown_; }
+
+private:
+    int segment(float s) const;
+    std::vector<Vec2> pts_;     // the line of her centre
+    std::vector<float> along_;  // px from its start to each point
+    float len_ = 0.0f, ring_ = 0.0f;
+    bool loop_ = false;
+    uint32_t key_ = 0;
+    float shown_ = 0.0f;  // display: 0 (she is not the Boule: a faint line, set back) .. 1 (her way, lit)
+};
+
+/// A flap (« om_battant »): a wall for everybody. A Boule that comes at it at kFlapSpeed or more pushes it open and
+/// goes through; it falls shut behind her — once nobody (a player, a creature, a pushed block) is in its way: it never
+/// shuts on anyone. A companion has no body: a flap shut on it holds nothing back (Compagnons.cpp, eye()).
+class FlapEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    void digest(std::vector<float>& out) const override {
+        out.push_back(open_ ? 1.0f : 0.0f);
+        out.push_back(hold_);
+    }
+    bool open() const { return open_; }
+
+private:
+    bool clear(GameWorld& w) const;
+    uint32_t collider_ = 0;
+    bool open_ = false;
+    float hold_ = 0.0f;   // s it stays open with nobody in it
+    float swing_ = 0.0f;  // display: 0 shut .. 1 pushed flat
+    float side_ = 1.0f;   // display: the way it was pushed
+    mechart::Look look_;
+};
+
 namespace outremonde {
-/// What only a form passes (crevice, wire, soft_earth): L'Outremonde's own objects, as ObjetsMonde's — never in the
+/// What only a form passes (crevice, wire, soft_earth, om_gouttiere, om_battant): L'Outremonde's own objects, as ObjetsMonde's — never in the
 /// editor's list, so no level of a player holds one (a game of the same rules that does not know them would play another world).
 void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry);
 }  // namespace outremonde

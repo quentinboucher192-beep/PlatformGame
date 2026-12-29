@@ -12,7 +12,7 @@ Tout est en pause, à la demande du joueur. Règles de la reprise : **une chose 
    - `bump_version.py 2.199.0 tools/reprise/notes_2199.json`, puis `outils/redater.py . ea904e4c` ;
    - une fois en ligne : proposer les ×4 (`outils/proposer_x4.sh`). Les Lacs et les décors se redessinent à l'identique (`--scale 4 --out`) ; **`platforms_x4_192x704.png` est à proposer comme `textures/tiles/platforms.png`** et à publier par le joueur, sinon toutes les plateformes repassent en ×1.
 4. **Monde agrandi** : montrer la carte au joueur, puis prouver et figer (`sessions.md`).
-5. Ensuite, un chantier à la fois : moteur des salles, Boule, Cité des engrenages (`cite_pilote.txt`), deuxième vague des Racines, voyage lots 2 et 3, le reste de `sessions.md`.
+5. Ensuite, un chantier à la fois : moteur des salles, Cité des engrenages (`cite_pilote.txt`), deuxième vague des Racines, voyage lots 2 et 3, le reste de `sessions.md`. (la Boule est posée sur la branche, 2.233)
 
 ## Dans ce dossier
 `sessions.md` (état de chaque chantier), `relecture_2199.md`, `notes_2199.json`, `cite_pilote.txt` (consigne prête), `moteur_salles.*`, `outils/`. Un `.patch` n'est jamais appliqué sur la branche : son `.md` dit sur quel commit le poser. À supprimer quand tout est repris.

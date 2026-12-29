@@ -7,8 +7,10 @@
 #include <map>
 #include <string>
 
+#include "engine/core/DetMath.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
+#include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Formes.h"
 #include "game/player/Player.h"
@@ -17,17 +19,19 @@ namespace cosmic {
 
 namespace {
 constexpr const char* kSheet = "sprites/objects/outremonde_formes";
+constexpr const char* kBouleSheet = "sprites/objects/outremonde_boule";
 constexpr float kTile = 16.0f;
 
-/// A frame of the sheet turned by `angle` degrees about the middle of `dst` (mechart::drawSheet draws it upright).
-void drawTurned(RenderContext& ctx, const std::string& name, const Rect& dst, Color tint, const Rect& part, float angle) {
-    static std::map<std::string, Rect> frames;  // read once
+/// A frame of a sheet turned by `angle` degrees about the middle of `dst` (mechart::drawSheet draws it upright).
+void drawTurned(RenderContext& ctx, const std::string& name, const Rect& dst, Color tint, const Rect& part, float angle, const char* sheet = kSheet) {
+    static std::map<std::string, std::map<std::string, Rect>> sheets;  // each read once
+    std::map<std::string, Rect>& frames = sheets[sheet];
     if (frames.empty())
-        if (auto j = ctx.res.json(std::string(kSheet) + ".json"); j && j->contains("frames") && (*j)["frames"].is_object())
+        if (auto j = ctx.res.json(std::string(sheet) + ".json"); j && j->contains("frames") && (*j)["frames"].is_object())
             for (auto& [k, v] : (*j)["frames"].items())
                 if (v.is_array() && v.size() == 4) frames[k] = {v[0].get<float>(), v[1].get<float>(), v[2].get<float>(), v[3].get<float>()};
     auto it = frames.find(name);
-    TexturePtr tex = ctx.res.texture(std::string(kSheet) + ".png");
+    TexturePtr tex = ctx.res.texture(std::string(sheet) + ".png");
     if (it == frames.end() || !tex) return;
     const Rect src{it->second.x + part.x, it->second.y + part.y, std::min(part.w, it->second.w - part.x), std::min(part.h, it->second.h - part.y)};
     ctx.r.drawWorldTexture(*tex, &src, dst, tint, BlendMode::Alpha, false, angle);
@@ -152,8 +156,219 @@ void SoftEarthEntity::render(RenderContext& ctx) {
         }
 }
 
+// ----------------------------------------------------------------------------- gutter (the Boule's)
+
+void GutterEntity::init(GameWorld&) {
+    constexpr float r = 7.0f;     // half of the Boule: her centre runs this high over what carries her
+    constexpr float kLevel = 8.0f;  // the level length at each end of a slope
+    loop_ = obj_.propStr("style", "pente") == "looping";
+    const float x0 = box.x, x1 = box.right(), top = box.y - r, bottom = box.bottom() - r;
+    pts_.clear();
+    if (loop_) {
+        // Along its bottom to the middle, once around (up its far side first), and on along its bottom.
+        ring_ = std::max(8.0f, (box.h - 2.0f * r) * 0.5f);
+        const Vec2 c{box.center().x, bottom - ring_};
+        constexpr int kArcs = 48;
+        pts_.push_back({x0, bottom});
+        for (int i = 0; i <= kArcs; ++i) {
+            const float a = 6.2831853f * static_cast<float>(i) / static_cast<float>(kArcs);
+            pts_.push_back({c.x + ring_ * dmath::sin(a), c.y + ring_ * dmath::cos(a)});  // (the same line on every platform)
+        }
+        pts_.push_back({x1, bottom});
+    } else {
+        // The line runs left to right; « flip »: its high end is the left one.
+        const bool flip = obj_.prop<bool>("flip", false);
+        const float lead = std::min(kLevel, box.w * 0.25f);
+        const float y0 = flip ? top : bottom, y1 = flip ? bottom : top;
+        pts_ = {{x0, y0}, {x0 + lead, y0}, {x1 - lead, y1}, {x1, y1}};
+    }
+    along_.assign(pts_.size(), 0.0f);
+    for (size_t i = 1; i < pts_.size(); ++i) along_[i] = along_[i - 1] + distance(pts_[i - 1], pts_[i]);
+    len_ = along_.back();
+    key_ = 2166136261u;
+    for (const char ch : id()) key_ = (key_ ^ static_cast<uint8_t>(ch)) * 16777619u;
+}
+
+int GutterEntity::segment(float s) const {
+    int lo = 0, hi = static_cast<int>(pts_.size()) - 2;
+    while (lo < hi) {
+        const int mid = (lo + hi + 1) / 2;
+        if (along_[static_cast<size_t>(mid)] <= s)
+            lo = mid;
+        else
+            hi = mid - 1;
+    }
+    return lo;
+}
+
+Vec2 GutterEntity::at(float s) const {
+    s = std::clamp(s, 0.0f, len_);
+    const size_t i = static_cast<size_t>(segment(s));
+    const float l = along_[i + 1] - along_[i];
+    const float k = l > 0.0f ? (s - along_[i]) / l : 0.0f;
+    return pts_[i] + (pts_[i + 1] - pts_[i]) * k;
+}
+
+Vec2 GutterEntity::tangent(float s) const {
+    const size_t i = static_cast<size_t>(segment(std::clamp(s, 0.0f, len_)));
+    const Vec2 d = pts_[i + 1] - pts_[i];
+    const float l = d.length();
+    return l > 0.0f ? d * (1.0f / l) : Vec2{1.0f, 0.0f};
+}
+
+float GutterEntity::ringSpeed(const PlayerConfig& boule) const {
+    // What her weight takes from her on the way to its top: v² = 2 g h, h twice its radius.
+    return loop_ ? std::sqrt(4.0f * boule.gravity() * outremonde::kRailGravity * ring_) : 0.0f;
+}
+
+void GutterEntity::fixedUpdate(GameWorld& w, float dt) {
+    shown_ = std::clamp(shown_ + (w.player().forme() == outremonde::Forme::Boule ? dt : -dt) * 3.0f, 0.0f, 1.0f);  // display only
+    w.forEachPlayer([&](Player& p) { p.holdRail(*this); });
+    // It takes a Boule that rolls or falls onto its line: anywhere along a slope, on the two level ends of a ring.
+    w.forEachPlayer([&](Player& p) {
+        if (!p.rolling() || p.formes().rail || !p.alive() || p.state() == PlayerState::Hurt || p.state() == PlayerState::Dash) return;
+        const Vec2 c = p.box.center(), was = p.prevBox.center();
+        const size_t last = pts_.size() - 2;
+        for (size_t i = 0; i <= last; ++i) {
+            if (loop_ && i != 0 && i != last) continue;
+            const Vec2 a = pts_[i], b = pts_[i + 1];
+            if (b.x - a.x < 0.5f || c.x < a.x || c.x > b.x) continue;
+            const auto over = [&](Vec2 q) {  // how far under the line `q` is (px; negative: over it)
+                const float k = std::clamp((q.x - a.x) / (b.x - a.x), 0.0f, 1.0f);
+                return q.y - (a.y + (b.y - a.y) * k);
+            };
+            if (over(c) < -outremonde::kRailTouch || over(was) > outremonde::kRailTouch) continue;  // not on it, or come from under it
+            const Vec2 t = (b - a) * (1.0f / distance(a, b));
+            const float v = p.vel.x * t.x + p.vel.y * t.y;
+            if (std::abs(v) <= 20.0f && p.vel.y <= 20.0f) continue;  // at rest on its level end: not carried yet
+            const float k = (c.x - a.x) / (b.x - a.x);
+            const float s = along_[i] + (along_[i + 1] - along_[i]) * k;
+            if ((s >= len_ - 0.01f && v >= 0.0f) || (s <= 0.01f && v <= 0.0f)) continue;  // leaving by this end
+            p.takeRail(*this, s, v);
+            return;
+        }
+    });
+}
+
+void GutterEntity::render(RenderContext& ctx) {
+    // Its channel under her line (7 px under her centre, turned along it), a length every 12 px; a slope stands on
+    // struts down to the bottom of its rectangle. To Nova and the other forms: a faint line of the backdrop, nothing
+    // to walk on; to the Boule: metal, and a light that runs along it.
+    const float shown = ctx.editor ? 1.0f : shown_;
+    const auto mix = [&](float a, float b) { return static_cast<uint8_t>(a + (b - a) * shown); };
+    const Color tint{mix(92.0f, 255.0f), mix(108.0f, 255.0f), mix(150.0f, 255.0f), mix(105.0f, 255.0f)};
+    const Color legs{mix(92.0f, 255.0f), mix(108.0f, 255.0f), mix(150.0f, 255.0f), mix(60.0f, 255.0f)};
+    constexpr float r = 7.0f;
+    const uint32_t seed = mechart::seedOf(id());
+    if (!loop_)
+        for (float x = box.x + 20.0f; x < box.right() - 12.0f; x += 32.0f) {
+            // (the line over this x)
+            float y = box.bottom();
+            for (size_t i = 0; i + 1 < pts_.size(); ++i)
+                if (x >= pts_[i].x && x <= pts_[i + 1].x && pts_[i + 1].x > pts_[i].x)
+                    y = pts_[i].y + (pts_[i + 1].y - pts_[i].y) * (x - pts_[i].x) / (pts_[i + 1].x - pts_[i].x) + r + 3.0f;
+            for (float sy = y; sy < box.bottom() - 0.01f; sy += kTile) {
+                const float h = std::min(kTile, box.bottom() - sy);
+                const Rect part{0.0f, 0.0f, 8.0f, h};
+                mechart::drawSheet(ctx, kBouleSheet, "strut", {x - 4.0f, sy, 8.0f, h}, legs, &part);
+            }
+        }
+    int i = 0;
+    for (float s = 0.0f; s < len_; s += 12.0f, ++i) {
+        const float mid = std::min(len_, s + 6.0f);
+        const Vec2 t = tangent(mid), c = at(mid);
+        const Vec2 n{-t.y, t.x};  // toward what carries her (under her on a level line)
+        const Vec2 on = c + n * (r + 2.0f);
+        const std::string name = mechart::variant("rail", 3, seed + static_cast<uint32_t>(i) * 7U);
+        drawTurned(ctx, name, {on.x - 8.0f, on.y - 4.0f, 16.0f, 8.0f}, tint, {0.0f, 0.0f, 16.0f, 8.0f}, std::atan2(t.y, t.x) * 57.29578f, kBouleSheet);
+    }
+    // Lights run along it, the way it carries (display only).
+    if (shown <= 0.0f) return;
+    const int count = std::max(1, static_cast<int>(len_ / 110.0f));
+    const float k = ctx.time * 120.0f / len_ + static_cast<float>(seed % 89U) * 0.11f;
+    const int frame = static_cast<int>(ctx.time * 10.0f) & 3;
+    for (int n = 0; n < count; ++n) {
+        const float u = k + static_cast<float>(n) / static_cast<float>(count);
+        const float s = (u - std::floor(u)) * len_;
+        const Vec2 t = tangent(s), spark = at(s) + Vec2{-t.y, t.x} * (r + 1.0f);
+        mechart::drawSheet(ctx, kBouleSheet, "rail_light" + std::to_string(frame), {spark.x - 5.0f, spark.y - 5.0f, 10.0f, 10.0f},
+                           Color{255, 255, 255, static_cast<uint8_t>(235.0f * shown)});
+        ctx.lights.add(spark, 26.0f, {57, 240, 216, static_cast<uint8_t>(150.0f * shown)});
+    }
+}
+
+// ----------------------------------------------------------------------------- flap (the Boule's)
+
+void FlapEntity::init(GameWorld& w) {
+    collider_ = w.physics().add(box, ColliderKind::Solid, 0, this);
+    look_ = mechart::lookNear(w, box);
+}
+
+bool FlapEntity::clear(GameWorld& w) const {
+    bool taken = false;
+    w.forEachPlayer([&](Player& p) { taken = taken || (p.alive() && p.box.intersects(box)); });
+    for (const auto& e : w.enemies()) taken = taken || (e->alive() && e->box.intersects(box));
+    w.physics().forEachIn(box, [&](const Collider& c) {  // a block pushed into it
+        taken = taken || (c.id != collider_ && c.enabled && c.dynamic && c.kind == ColliderKind::Solid && c.box.intersects(box));
+    });
+    return !taken;
+}
+
+void FlapEntity::fixedUpdate(GameWorld& w, float dt) {
+    bool pushed = false;
+    w.forEachPlayer([&](Player& p) {
+        if (!p.alive() || !p.rolling() || std::abs(p.vel.x) < outremonde::kFlapSpeed) return;
+        // Where she will be within two steps: it opens before she touches it, whoever moves first in a step.
+        const float reach = std::abs(p.vel.x) * dt * 2.0f + 2.0f;
+        Rect ahead = p.box;
+        if (p.vel.x > 0.0f)
+            ahead.w += reach;
+        else
+            ahead.x -= reach, ahead.w += reach;
+        if (ahead.intersects(box)) pushed = true, side_ = signf(p.vel.x);
+    });
+    if (pushed && !open_) {
+        open_ = true;
+        w.physics().setEnabled(collider_, false);
+        w.playSound("sounds/door_open.wav", box.center(), 0.6f, 1.4f);
+        w.particles().emit("wall_dust", box.center(), 1.0f);
+    }
+    if (open_) {
+        if (pushed || !clear(w)) {
+            hold_ = 0.25f;
+        } else if ((hold_ -= dt) <= 0.0f) {
+            open_ = false;
+            hold_ = 0.0f;
+            w.physics().setEnabled(collider_, true);
+            w.playSound("sounds/door_open.wav", box.center(), 0.4f, 0.8f);
+        }
+    }
+    swing_ = std::clamp(swing_ + (open_ ? dt : -dt) * 9.0f, 0.0f, 1.0f);  // display only
+}
+
+void FlapEntity::render(RenderContext& ctx) {
+    // Its hinge on top, its plate hanging in tiles; pushed, the plate lifts to the side she went (turned about the hinge).
+    const uint32_t seed = mechart::seedOf(id());
+    const Color tint = mechart::metal(look_, {226, 226, 236, 255});
+    const float angle = (ctx.editor ? 0.0f : swing_) * -78.0f * side_;
+    const float rad = angle * 0.01745329f;
+    const Vec2 hinge{box.center().x, box.y + 2.0f};
+    int i = 0;
+    for (float y = box.y; y < box.bottom() - 0.01f; y += kTile, ++i) {
+        const float h = std::min(kTile, box.bottom() - y);
+        // The middle of this tile, turned about the hinge.
+        const Vec2 rel{0.0f, y + h * 0.5f - hinge.y};
+        const Vec2 mid{hinge.x - rel.y * std::sin(rad), hinge.y + rel.y * std::cos(rad)};
+        const std::string name = i == 0 ? "flap_top" : mechart::variant("flap", 2, seed + static_cast<uint32_t>(i) * 5U);
+        drawTurned(ctx, name, {mid.x - box.w * 0.5f, mid.y - h * 0.5f, box.w, h}, tint, {0.0f, 0.0f, std::min(kTile, box.w), h}, angle, kBouleSheet);
+    }
+    mechart::drawSheet(ctx, kBouleSheet, "flap_hinge", {hinge.x - 8.0f, box.y - 4.0f, 16.0f, 8.0f}, tint);
+}
+
 namespace outremonde {
 void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry) {
+    registry["om_gouttiere"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<GutterEntity>(o); };
+    registry["om_battant"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<FlapEntity>(o); };
     registry["crevice"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<CreviceEntity>(o); };
     registry["wire"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<WireEntity>(o); };
     registry["soft_earth"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<SoftEarthEntity>(o); };

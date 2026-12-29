@@ -111,10 +111,13 @@ public:
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     bool portee() const { return portee_; }
+    /// Where its foot is drawn, between Nova's two last steps (`alpha` 0..1).
+    Vec2 posee(float alpha) const;
 
 private:
     AnimatedSprite sprite_;
-    bool portee_ = false;  // worn at this step
+    const Player* nova_ = nullptr;  // the world's (it outlives its objects)
+    bool portee_ = false;           // worn at this step
 };
 
 }  // namespace cosmic::outremonde

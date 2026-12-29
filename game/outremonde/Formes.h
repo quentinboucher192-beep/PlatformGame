@@ -74,6 +74,30 @@ inline constexpr int kWheelGrace = 24;
 /// How long a change of form shows (the old one gathers into light, the new one unfolds). Display only.
 inline constexpr float kMorphTime = 0.42f;
 
+/// A gutter (om_gouttiere, FormesEntities.h): the line the centre of the Boule follows while it carries her.
+struct Rail {
+    virtual ~Rail() = default;
+    virtual float length() const = 0;
+    /// Her centre `s` px along it (0..length()).
+    virtual Vec2 at(float s) const = 0;
+    /// The way it goes there (unit vector, y down).
+    virtual Vec2 tangent(float s) const = 0;
+    /// What names it in the simulation's hash.
+    virtual uint32_t railKey() const = 0;
+};
+
+/// The Boule (formeConfig gives its size, its top speed and its jump).
+inline constexpr float kRollAccel = 250.0f;     // px/s²: its top speed in 1.2 s
+inline constexpr float kRollFriction = 120.0f;  // let alone, it rolls 2.5 s from its top speed
+inline constexpr float kRollBrake = 430.0f;     // pushed the other way: 0.7 s
+inline constexpr float kBounceMin = 60.0f;      // a wall met faster than this sends it back…
+inline constexpr float kBounceKeep = 0.7f;      // … with this much of its speed
+inline constexpr float kRailGravity = 0.5f;     // of her gravity, along a gutter
+inline constexpr float kRailPush = 60.0f;       // px/s²: all her push adds on a gutter (it is climbed with momentum)
+inline constexpr float kRailTouch = 1.5f;       // px over or under a gutter's line: it takes her
+/// A flap (om_battant) opens under a Boule this fast (80 % of its top speed).
+inline constexpr float kFlapSpeed = 240.0f;
+
 /// The forms of a player, in the simulation (hashed while she owns one: simulationStateHash).
 struct FormeState {
     uint8_t forme = 0;    // Forme
@@ -83,11 +107,18 @@ struct FormeState {
     uint8_t idle = 0;     // steps without a direction since a form was pointed (kWheelGrace: back to the centre)
     bool inEarth = false; // Foreuse: in soft earth at this step (marked by the earth before her step)
     bool earthMark = false;
+    const Rail* rail = nullptr;  // Boule: the gutter that carries her (never owned; the world's entity)
+    uint32_t railKey = 0;        // … its name (Rail::railKey)
+    bool railMark = false;       // … and it still does at this step (GutterEntity says so before her step)
+    float railS = 0.0f;          // … where along it (px)
+    float railV = 0.0f;          // … and how fast (px/s, along its direction)
     // Display only.
     float refused = 0.0f;  // s left of the wheel's « no room here »
     float morph = 0.0f;    // s left of the change shown (kMorphTime)
     uint8_t from = 0;      // the form she leaves, while it shows
     float digAngle = 0.0f; // Foreuse: where its drill points (degrees)
+    float roll = 0.0f;     // Boule: how far it has rolled (px, signed)
+    float bounce = 0.0f;   // Boule: s left of a bounce shown (squashed against the wall)
 
     Forme current() const { return static_cast<Forme>(forme); }
     bool owns(Forme f) const { return f == Forme::Nova || (owned & formeBit(f)) != 0; }

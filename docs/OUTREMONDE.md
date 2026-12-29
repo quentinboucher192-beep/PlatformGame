@@ -989,7 +989,43 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 |---|---|---|---|---|
 | Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | L'Aïeule-Racine (salle `antre`) | jouable |
 | Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
-| Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
+| Boule (bas) | gouttières (pentes, loopings), battants | n'attaque pas, ne s'arrête pas net | La Reine des sables | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne (`rooms[].forme`), aucune ne contient ses objets |
+| Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
+
+### La Boule
+
+Le moteur n'a **pas de pentes** : `PhysicsWorld` ne connaît que des boîtes droites. « Monte les pentes et les
+loopings » est donc tenu par un objet, la gouttière, qui porte la Boule le long d'une ligne.
+
+* **La forme** (`formeConfig`, `Player::stepRoll`) : une boule de 14 px ; sa pointe est le double de la course de
+  Nova (300 px/s). Elle met 1,2 s à l'atteindre (`kRollAccel`), roule encore 2,5 s quand on la lâche
+  (`kRollFriction`) et freine en 0,7 s quand on pousse à l'opposé (`kRollBrake`) : elle ne s'arrête jamais net. En
+  l'air elle ne ralentit presque pas. Un seul saut, court (40 px) ; pas d'attaque ; elle ignore les échelles, ne
+  glisse pas, ne s'accroupit pas et ne s'accroche à aucun mur.
+* **Le rebond** : un mur touché à plus de 60 px/s la renvoie avec 70 % de sa vitesse (`kBounceMin`,
+  `kBounceKeep`) ; plus lentement, elle s'y arrête.
+* **Ce qu'elle garde** : les pouvoirs et les montures de Nova, comme toute forme. En selle elle ne roule pas (la
+  créature se déplace à sa façon) : aucune gouttière ne la prend, aucun battant ne s'ouvre. Dans l'eau elle nage
+  comme Nova. Un coup lui coûte un cœur.
+* **La place** : elle tient partout où Nova tient. C'est le retour à Nova depuis un passage d'une case de haut que
+  la roue refuse (même règle que Mini).
+* **Sur une gouttière** (`Player::stepRail`) : sa vitesse suit son poids le long de la ligne (la moitié de sa
+  pesanteur, `kRailGravity`) ; sa poussée n'y ajoute presque rien (`kRailPush`) : une pente se monte **avec de
+  l'élan** (au plus 7 cases de haut à pleine vitesse) ou se redescend ; Saut la lâche avec la vitesse acquise ; un
+  coup, un dash, un pouvoir de déplacement ou un changement de forme la lâchent aussi. Arrivée au bout, elle
+  repart seule dans le sens et à la vitesse que la gouttière lui a donnés (un bout en l'air est un tremplin). Un mur
+  posé en travers la renvoie d'où elle vient.
+* **Rien ne reste accroché** : la mort, un téléport, un tuyau, un changement de forme et le retour à la balise
+  effacent aussitôt l'état du rail (`Player::leaveRail`). La gouttière confirme à chaque pas qu'elle porte encore la
+  Boule (`holdRail`) : retirée du monde ou endormie avec sa zone, elle la lâche. **La sauvegarde ne garde que les
+  formes gagnées et la forme en cours**, jamais la gouttière : une visite reprise commence au sol, à la balise ou au
+  Seuil, comme toujours.
+* Affichage seul : la planche tourne à la vitesse de la boule (`chooseAnimation`), un écrasement bref au rebond.
+  La gouttière se lit « pas pour moi » quand Nova est elle-même (un trait pâle, en retrait) et comme un chemin quand
+  elle est la Boule (métal clair, lumières qui la parcourent) : `GutterEntity::shown`, un tiers de seconde.
+  La couronne des 99 vies se pose sur la boule, reste droite et suit Nova entre deux pas (`CouronneEntity::posee`).
+* La simulation de la campagne ne change pas (`kSimulationVersion` inchangé) : rien de tout cela ne s'exécute
+  sans la forme, et la gouttière qui la porte n'entre dans l'empreinte que pour une joueuse qui possède une forme.
 
 ### Ce que Mini ouvre dans le monde
 
@@ -1057,18 +1093,26 @@ le fichier, édité à la main, en contient un (`crevice`, `wire`, `soft_earth` 
 `inspectPackage`, qui relit aussi les paquets déjà publiés, n'en dit rien). Dans un niveau ordinaire, où Nova n'a aucune
 forme, ce seraient un mur, rien du tout et un bloc plein. Le détecteur de chemins (`LevelAnalyzer`) compte la fissure
 et la terre meuble comme des murs et ignore le fil : il mesure les chemins de Nova elle-même. Un `crevice` plus haut
-que large se dessine debout ; `soft_earth` se découpe en cases de 16 px.
+que large se dessine debout ; `soft_earth` se découpe en cases de 16 px. Les deux objets de la Boule portent un type
+en `om_` (le serveur les refuse donc déjà) ; le détecteur de chemins compte le battant comme un mur et ignore la
+gouttière.
 
 | Objet | Rôle |
 |---|---|
 | `crevice` « Fissure » / « Tuyau étroit » (`style` `fissure` ou `tuyau`) | passage d'une case : solide pour tout le monde, sauf Mini |
 | `wire` « Fil » | plateforme que seule Mini sent sous ses pieds |
 | `soft_earth` « Terre meuble » | solide ; la Foreuse y entre et s'y déplace à 150 px/s sans gravité, chaque case touchée reste creusée pour tout le monde |
+| `om_gouttiere` « Gouttière » (`style` `pente` ou `looping`, `flip` : la pente monte vers la gauche) | ni mur ni sol pour personne : une ligne en travers de son rectangle qui porte la Boule seule. `pente` : du bas d'un côté au haut de l'autre, 8 px à plat à chaque bout (le haut arrive au ras du bord supérieur du rectangle : y poser la corniche). `looping` : le long du bas, un tour d'anneau haut comme le rectangle, puis la suite du bas. Elle prend une Boule qui roule ou retombe sur sa ligne (partout sur une pente, aux deux bouts plats d'un looping). Un looping de 6 cases de haut demande ~256 px/s au pied (`GutterEntity::ringSpeed`, 85 % de la pointe) : sans cet élan, elle ressort par où elle est entrée. Garder le rectangle libre de murs |
+| `om_battant` « Battant » | un mur pour tout le monde (Nova, son dash, les créatures) ; une Boule qui arrive dessus à 240 px/s ou plus (`kFlapSpeed`, 80 % de sa pointe) le pousse et passe, dans un sens comme dans l'autre ; il retombe 0,25 s après son passage, **une fois la place libre** : il attend tant qu'un joueur, une créature ou un bloc poussé s'y trouve (il n'enferme et n'écrase personne) ; un compagnon n'a pas de corps, un battant refermé ne le retient pas. Prévoir de chaque côté la place de l'élan (~8 cases de plat depuis l'arrêt). C'est le passage que **seule** la Boule ouvre, et seulement lancée |
 
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
 planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png` (`tools/assetgen/characters/nova_formes.py`).
+La Boule a ses propres scripts, qui n'écrivent que des images neuves : `sprites/player/nova_boule.png`
+(`tools/assetgen/characters/nova_boule.py` : cadres de 20×20, pivot [10, 20], ses clips `roll` et `bounce`, les autres
+clips de Nova en alias) et `sprites/objects/outremonde_boule.png`
+(`tools/assetgen/environment/outremonde_boule_art.py` : rail, lumière du rail, jambe de force, battant, charnière).
 
-**Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : les trois scripts acceptent `--scale 2|4 --out DOSSIER` et
+**Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : ces scripts acceptent `--scale 2|4 --out DOSSIER` et
 écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
 elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
 lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
@@ -1744,7 +1788,8 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 * Le vif : un avis donné une seule fois, encore en attente quand la visite s'arrête ou recommence, n'est pas redonné.
 * Le vif : la barre ne s'affiche pas si le joueur a empilé ses blocs au point de ne lui laisser aucune place ; la
   réserve se lit dans la pause.
-* Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits), les six autres sont à venir.
+* Formes : Mini seulement ; la Foreuse attend son gardien (les Conduits) et la Boule le sien (les Sables creux),
+  toutes deux prêtes dans le moteur ; les cinq autres sont à venir.
 * Compagnons : un seul à la fois ; Mirage n'a pas encore de rôle en service ; Ondine n'a pas encore sa bulle d'air.
 
 [← Retour à l'accueil (README)](../README.md)
