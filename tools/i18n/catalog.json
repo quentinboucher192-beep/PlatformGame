@@ -59983,6 +59983,12 @@
    ]
   },
   {
+   "fr": "L'Outremonde : une nouvelle région, la Mer de nuages (40 salles), sous le bas des Racines. Un second tuyau de couture y descend depuis la dernière rangée des Racines (Bas sur sa bouche) ; elle a son propre fichier du monde.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Outremonde a changé",
    "where": [
     "game/GameServices.cpp"
@@ -62972,6 +62978,12 @@
    "where": [
     "server/src/auth.ts",
     "server/src/players.ts"
+   ]
+  },
+  {
+   "fr": "La région n'a pas encore de créatures ni de gardien : trois créatures arrivent dans la prochaine version, puis Le Berger des lunes et l'Hélicoptère. Les parties en coopération demandent la même version des deux côtés.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -82751,6 +82763,12 @@
    ]
   },
   {
+   "fr": "Nouveaux nuages : celui qui s'enfonce descend sous Nova jusque dans l'orage, celui qui monte la porte vers des éclats. Dès qu'elle les quitte, ils reviennent doucement à leur place. Ils sont aussi dans l'éditeur (« Nuage qui s'enfonce », « Nuage qui monte » : une plateforme mobile « Bouge sous le poids »).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouveaux succès depuis votre dernière visite : {0}",
    "where": [
     "ui/screens/AchievementsScene.cpp"
@@ -91483,6 +91501,13 @@
    ]
   },
   {
+   "fr": "pipe",
+   "where": [
+    "game/gameplay/EntityFactory.cpp",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pipette",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -94918,6 +94943,12 @@
    "fr": "Pour avoir vaincu Singularis, le Cœur Effondré.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Pour bâtir des parcours de Boule (éditeur, catégorie Plateformes) : la surface rebondissante, une plaque inclinable au degré près qui renvoie des deux côtés avec l'élan accumulé, et le turbo orienté (l'accélérateur avec un angle, au sol comme en l'air). Les gouttières gagnent le quart de pipe et une vitesse minimale pour tenir un looping. Chaque forme de Nova y réagit à sa façon, et toutes les surfaces et plateformes (mobiles, nuages lestés, tapis, rebonds, fragiles, au rythme) ont été vérifiées avec les huit formes.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -114742,6 +114773,12 @@
    "fr": "Sous les côtes du torse, quelque chose bat.",
    "where": [
     "data/raids/entree_heartbreaker.json"
+   ]
+  },
+  {
+   "fr": "Sous les nuages, une mer d'orage blesse et rejette vers le haut ; le sol ne reste que devant les passages et la balise. Avec le Triple saut et le Dash, les nuages sont beaucoup plus espacés : 6 à 9 cases, parfois 10 à 12 (un saut et le Dash), et le Triple saut mène aux éclats posés plus haut.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

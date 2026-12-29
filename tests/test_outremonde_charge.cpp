@@ -234,10 +234,10 @@ struct Golden {
 /// delivered world on purpose (last: the 2.216, the crates carried in series and the summits they lead to). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "addb4273f70d8a958979ac05916a7c9fa050a5f5bc8c49c4974a878c58f0b49a";  // 2.235.0 : la Mer de nuages, 933 salles ; 2.232.0 : cinq seigneurs aux Racines, 893 salles ; 2.231.0 : dix créatures de plus aux Racines ; 2.229.0 : les caisses des perchoirs sans « back » ; 2.227.0 : dix créatures de plus aux Racines, L'Écorcé sans plaques (2.226.0 : les champions dans toute leur salle)
+constexpr const char* kGoldenWorld = "b2d72b58aca4ac80b442f51374bd0daa2cced118825fb280155e545da7e22094";  // 2.235.0 : la Mer de nuages, 933 salles, ses mers d'orage bordées de nuage ; 2.232.0 : cinq seigneurs aux Racines, 893 salles ; 2.231.0 : dix créatures de plus aux Racines ; 2.229.0 : les caisses des perchoirs sans « back » ; 2.227.0 : dix créatures de plus aux Racines, L'Écorcé sans plaques (2.226.0 : les champions dans toute leur salle)
 const Golden kGolden[] = {
-    {"", 0x9ecf7f03f11d16e8ull},
-    {"balise_-10928_2536", 0x0ee3ceca7c5f3bb1ull},
+    {"", 0x0c8ae9daa1045b30ull},
+    {"balise_-10928_2536", 0x437efbd0419be890ull},
 };
 
 }  // namespace
