@@ -647,7 +647,8 @@ void ChallengeService::cache(const DailyChallenge& c) {
     if (dir_.empty()) return;
     std::error_code ec;
     fs::create_directories(dir_, ec);
-    FileUtil::writeTextAtomic(dir_ / (c.id + ".json"), Json{{"format", "cosmic.challenge"}, {"version", 1}, {"challenge", c.raw}}.dump(1));
+    // 2.237: never in a frame (the first start of each day: six of them).
+    FileUtil::writeTextAtomicSoon(dir_ / (c.id + ".json"), Json{{"format", "cosmic.challenge"}, {"version", 1}, {"challenge", c.raw}}.dump(1));
     // The oldest ones go beyond the limit.
     while (challenges_.size() > kMaxCached) {
         auto oldest = std::min_element(challenges_.begin(), challenges_.end(),

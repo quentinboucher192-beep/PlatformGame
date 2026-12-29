@@ -91,7 +91,7 @@ bool CampaignRevisionStore::save() const {
     fs::create_directories(dir_, ec);
     Json out = index_;
     out["format"] = "cosmic.campaign_revisions_cache";
-    return FileUtil::writeTextAtomic(dir_ / "index.json", out.dump(1));
+    return FileUtil::writeTextAtomicSoon(dir_ / "index.json", out.dump(1));  // 2.237: never in a frame
 }
 
 std::vector<CampaignRevisionFile> CampaignRevisionStore::applyManifest(const Json& data, const std::string& server, const ContentDatabase& content,

@@ -195,6 +195,7 @@ private:
     /// are kept longer (no read again a minute later), the small ones longest.
     bool lowMemory_ = true;
     static constexpr int kLowMemoryLoad = 85;
+    bool hiresShort_ = false;  // 2.237: ResourceManager::setShortOfMemory (lowMemory_, with a margin to leave it)
     static constexpr uint64_t kLowMemoryFree = 1536ull << 20;
     static constexpr double kRoomyTextureGrace = 180.0, kRoomyIdlePixels = 180.0;
     static constexpr double kSmallTextureGrace = 120.0, kRoomySmallTextureGrace = 600.0;

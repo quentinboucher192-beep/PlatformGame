@@ -15,6 +15,8 @@
 #include "engine/core/Json.h"
 #include "engine/core/Paths.h"
 #include "engine/core/Perf.h"
+#include "game/online/CampaignRevisions.h"
+#include "game/online/EnemyRevisions.h"
 #include "game/online/OnlineCache.h"
 #include "game/online/OnlineTypes.h"
 #include "tests/TestFramework.h"
@@ -143,4 +145,32 @@ TEST_CASE("main thread writes: an answer's JSON parsed by the network thread is 
     CHECK(a.ok && b.ok);
     CHECK(a.data == b.data && a.meta == b.meta && a.status == b.status);
     CHECK(b.data == body["data"]);
+}
+
+TEST_CASE("main thread writes: the files Cosmic Online gives back at each start are written behind (2.237)") {
+    // The 2.234.0 report: « Arrêt : 746 ms · Écriture d'un fichier » on the splash screen — the unlocks, the prices and
+    // forces of L'Outremonde, the news, the indexes of the revisions, written again at each start by the main thread.
+    perf::setMainThread();
+    const fs::path dir = freshDir("cosmic_start_writes");
+    const bool was = FileUtil::writeBehind();
+    FileUtil::setWriteBehind(true);
+    const uint64_t before = mainThreadWrites();
+    const fs::path prices = dir / "online" / "outremonde_prices.json";
+    CHECK(FileUtil::saveJsonSoon(prices, Json{{"prix", 3}}));
+    CampaignRevisionStore campaign(dir / "online" / "campaign");
+    CHECK(campaign.save());
+    EnemyRevisionStore enemies(dir / "online" / "enemies");
+    CHECK(enemies.save());
+    // Read back at once (the content waiting)…
+    auto j = FileUtil::loadJsonIfExists(prices);
+    CHECK(j.has_value() && (*j)["prix"] == 3);
+    FileUtil::flushWrites();
+    // … none by the main thread, all on disk.
+    CHECK(mainThreadWrites() == before);
+    std::error_code ec;
+    CHECK(fs::exists(prices, ec));
+    CHECK(fs::exists(dir / "online" / "campaign" / "index.json", ec));
+    CHECK(fs::exists(dir / "online" / "enemies" / "index.json", ec));
+    FileUtil::setWriteBehind(was);
+    fs::remove_all(dir, ec);
 }
