@@ -1,6 +1,7 @@
 {
   "2.236.1": [
-    "Corrigé : l'onglet Carte de la pause dans L'Outremonde pouvait figer le jeu plusieurs secondes sur les PC à peu de mémoire. La carte lit maintenant ses images en petit."
+    "Corrigé : l'onglet Carte de la pause dans L'Outremonde pouvait figer le jeu plusieurs secondes sur les PC à peu de mémoire. La carte lit maintenant ses images en petit.",
+    "Rapports de performances : les images d'une fenêtre réduite (limitées exprès à 30 par seconde) ne comptent plus dans les moyennes ni dans les saccades ; le rapport dit combien de minutes la fenêtre est restée réduite."
   ],
   "2.236.0": [
     "La Mer de nuages a ses trois premières créatures, de trois à dix par salle (aucune dans les salles à balise) : le Virebise lance un croissant de bise qui revient vers lui, le Piqueciel se place au-dessus de Nova et pique tout droit sur elle trois fois de suite, et le Tonnebond bondit sur elle.",

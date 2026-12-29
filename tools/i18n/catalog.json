@@ -45584,6 +45584,18 @@
    ]
   },
   {
+   "fr": "Fenêtre réduite : hors des mesures",
+   "where": [
+    "engine/core/Perf.cpp"
+   ]
+  },
+  {
+   "fr": "Fenêtre rétablie après {0} s",
+   "where": [
+    "engine/core/Perf.cpp"
+   ]
+  },
+  {
    "fr": "Fenêtres et modals : le fond s'assombrit en fondu, les bords plus sombres ; une liste montre une ombre en haut ou en bas tant qu'il reste du contenu à faire défiler.",
    "where": [
     "data/news/changelog.json"
@@ -100608,6 +100620,12 @@
    ]
   },
   {
+   "fr": "Rapports de performances : les images d'une fenêtre réduite (limitées exprès à 30 par seconde) ne comptent plus dans les moyennes ni dans les saccades ; le rapport dit combien de minutes la fenêtre est restée réduite.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Rapports de performances : une image de plus d'une minute (l'ordinateur en veille, le jeu suspendu) ne compte plus dans les moyennes ni dans les saccades ; le rapport la signale sur une ligne à part.",
    "where": [
     "data/news/changelog.json"
@@ -144899,6 +144917,12 @@
   },
   {
    "fr": "· {0} arrêts",
+   "where": [
+    "engine/core/PerfReport.cpp"
+   ]
+  },
+  {
+   "fr": "· {0} min fenêtre réduite, hors des mesures",
    "where": [
     "engine/core/PerfReport.cpp"
    ]

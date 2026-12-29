@@ -369,6 +369,39 @@ TEST_CASE("perf monitor (2.226): hours in one frame (the computer asleep) stay o
     CHECK(m->snapshot(t).stalls == 1);
 }
 
+TEST_CASE("perf monitor (2.236.1): a minimised window's frames (slowed to 30 on purpose) stay out of the averages and the hitches") {
+    // The 2.234.0 report: « 32 images/s en moyenne · 32 saccades » for a session left ten minutes minimised on the
+    // notifications (kFpsBackground: 33,3 ms a frame, the system's sleeps sometimes 50 to 110 ms).
+    auto m = std::make_unique<perf::Monitor>();
+    uint64_t t = 10 * kS;
+    m->reset(t);
+    m->tick(t);
+    frames(*m, t, 3000, 16);  // 50 s at 60 images/s
+    const perf::Snapshot before = m->snapshot(t);
+    m->setHidden(true, t);
+    for (int i = 0; i < 18000; ++i) frames(*m, t, 1, i % 600 == 0 ? 90 : 33);  // 10 min at 30, a long sleep now and then
+    m->setHidden(false, t);
+    frames(*m, t, 600, 16);
+    const perf::Snapshot s = m->snapshot(t);
+    std::printf("[hidden] before %.1f fps, after %.1f fps, %llu hitches, %.0f s minimised apart\n", before.avgFps(), s.avgFps(),
+                static_cast<unsigned long long>(s.hitches), s.hiddenMs / 1000.0);
+    CHECK(s.frames == before.frames + 600);
+    CHECK(s.hiddenFrames == 18000);
+    CHECK(s.hiddenMs > 590000.0 && s.hiddenMs < 610000.0);
+    CHECK(s.hitches == 0 && s.stalls == 0);
+    CHECK(s.avgFps() > 55.0);
+    CHECK(s.worstMs < 20.0f);
+    bool down = false, up = false;
+    for (const perf::Crumb& c : s.crumbs) {
+        down = down || c.text == "Fenêtre réduite : hors des mesures";
+        up = up || c.text.rfind("Fenêtre rétablie après", 0) == 0;
+    }
+    CHECK(down && up);
+    const std::string summary = perf::summaryOf(s);
+    CHECK(summary.find("10 min fenêtre réduite, hors des mesures") != std::string::npos);
+    CHECK(summary.rfind("62 images/s", 0) == 0 || summary.rfind("63 images/s", 0) == 0);
+}
+
 TEST_CASE("perf monitor: an action's thresholds (slow from 8 ms, blocking from 50 ms), the start of a session not held against it") {
     auto m = std::make_unique<perf::Monitor>();
     uint64_t t = kS;
