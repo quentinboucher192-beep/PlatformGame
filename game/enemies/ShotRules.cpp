@@ -28,6 +28,7 @@ void ShotRules::write(Json& j) const {
     if (bounceSpeed != 1.0f) j["bounceSpeed"] = bounceSpeed;
     if (bounceDamping > 0.0f) j["bounceDamping"] = bounceDamping;
     if (bounceOnPlayerAttack) j["bounceOnPlayerAttack"] = true;
+    if (stunShooter > 0.0f) j["stunShooter"] = stunShooter;
     if (split > 0) j["split"] = split;
     if (splitSpread > 0.0f) j["splitSpread"] = splitSpread;
     if (splitSpeed > 0.0f) j["splitSpeed"] = splitSpeed;
@@ -58,6 +59,7 @@ void ShotRules::read(const Json& j) {
     bounceSpeed = std::clamp(jget<float>(j, "bounceSpeed", 1.0f), 0.1f, 1.5f);
     bounceDamping = std::clamp(jget<float>(j, "bounceDamping", 0.0f), 0.0f, 1.0f);
     bounceOnPlayerAttack = jget<bool>(j, "bounceOnPlayerAttack", false);
+    stunShooter = std::clamp(jget<float>(j, "stunShooter", 0.0f), 0.0f, 10.0f);
     split = std::clamp(jget<int>(j, "split", 0), 0, 12);
     splitSpread = std::clamp(jget<float>(j, "splitSpread", 0.0f), 0.0f, 360.0f);
     splitSpeed = std::clamp(jget<float>(j, "splitSpeed", 0.0f), 0.0f, 3000.0f);

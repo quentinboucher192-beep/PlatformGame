@@ -719,7 +719,7 @@ TEST_CASE("high-res textures: a ×2 file held on this computer, checked and draw
     fs::remove_all(root);
 }
 
-TEST_CASE("high-res textures: an image read for the pause map (drawn small) is read at ×1, then given back (2.237)") {
+TEST_CASE("high-res textures: an image read for the pause map (drawn small) is read at ×1, then given back (2.236.1)") {
     // The 2.235.0 report: the pause map of L'Outremonde drew the whole level in its picture, and every enemy's sheet it
     // reached was read at its own scale (×4: 168 Mo for one boss) — the textures from 502 Mo to 1078 Mo on a PC with
     // 52 Mo free, the graphics driver stopped 7 to 12 s.
@@ -788,6 +788,58 @@ TEST_CASE("high-res textures: an image read for the pause map (drawn small) is r
     res.setDrawWaits(true);
     res.setDisplayOverrides({});
     res.setHiresMode(hires::Mode::Auto);
+    held.reset();
+    res.clearCaches();
+    app.shutdown();
+    fs::remove_all(root);
+}
+
+TEST_CASE("high-res textures: « Activées » keeps to Auto's budget while the PC is short of memory (2.237)") {
+    // The 2.235.0 reports: « Activées », 1 060 Mo of ×2 / ×4 images on a PC with 52 Mo free (an Intel card taking its
+    // memory in the PC's): L'Outremonde at 7 images/s, the driver stopped 7 to 12 s.
+    Application app;
+    CHECK(initHeadless(app));
+    Renderer& r = app.renderer();
+    ResourceManager& res = app.resources();
+    res.clearCaches();
+    const fs::path root = freshDir("guard");
+    const std::string rel = "textures/fx/dust.png";
+    const fs::path x4 = root / "dust_x4.png";
+    writeEnlarged(rel, 4, x4);
+    res.setHiresMode(hires::Mode::On);
+    res.setHiresBudget(1000);  // less than one ×4 image (320 × 64 × 4 bytes)
+    res.setDisplayOverrides({{rel, hires::DisplayFile(x4, 4)}});
+    CHECK(drain(res));
+    TexturePtr held = res.texture(rel);
+    auto draw = [&] { shot(r, 80, 16, [&] { r.drawTexture(*held, nullptr, {0, 0, 80, 16}); }); };
+    draw();
+    CHECK(drain(res));
+    CHECK(held->scale() == 4);  // « Activées »: beyond the budget, as it is
+    CHECK(!res.hiresGuarded());
+    // The PC short of memory: read again at ×1 (Auto's budget), still drawn.
+    res.setShortOfMemory(true);
+    CHECK(res.hiresGuarded());
+    CHECK(drain(res));
+    draw();
+    CHECK(drain(res));
+    CHECK(held->loaded());
+    CHECK(held->scale() == 1);
+    CHECK(res.budget().hiresBytes == 0);
+    // Memory again: what is read from then on at its own scale.
+    res.setShortOfMemory(false);
+    CHECK(!res.hiresGuarded());
+    res.releaseUnused(0.0, 1e9, 0.0, 0);
+    draw();
+    CHECK(drain(res));
+    draw();
+    CHECK(held->scale() == 4);
+    // Auto and Off never concerned.
+    res.setHiresMode(hires::Mode::Auto);
+    res.setShortOfMemory(true);
+    CHECK(!res.hiresGuarded());
+    res.setShortOfMemory(false);
+    res.setHiresBudget(hires::kAutoBudgetBytes);
+    res.setDisplayOverrides({});
     held.reset();
     res.clearCaches();
     app.shutdown();

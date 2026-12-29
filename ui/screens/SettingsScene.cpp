@@ -245,7 +245,12 @@ private:
                 case 0:
                     note = std::format("Avec leurs détails tant qu'elles pèsent moins de {} Mo en tout · en mémoire : {} Mo", res.hiresBudget() >> 20, usedMb);
                     break;
-                case 1: note = std::format("Toujours avec leurs détails · en mémoire : {} Mo", usedMb); break;
+                case 1:
+                    // 2.237: the computer short of memory — kept to Auto's budget meanwhile (ResourceManager::setShortOfMemory).
+                    note = res.hiresGuarded() ? std::format("Mémoire du PC presque pleine : limitées à {} Mo comme en Auto · en mémoire : {} Mo",
+                                                            res.hiresBudget() >> 20, usedMb)
+                                              : std::format("Toujours avec leurs détails · en mémoire : {} Mo", usedMb);
+                    break;
                 default: note = "Réduites à ×1 à leur lecture : moins de mémoire, moins de détails"; break;
             }
             if (reduced > 0) note += std::format(" · réduites à ×1 : {}", reduced);

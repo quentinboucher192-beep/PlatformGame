@@ -244,7 +244,7 @@ public:
     /// all that was explored. 2.193: drawn once into a picture kept from one frame to the next (MapPicture).
     void renderMapView(const Rect& dst, const Rect& win, const Rect& box, float scale);
     /// Gives the picture's memory back (the pause opens, closes; the graphics card reset).
-    /// The kept picture forgotten, and the images read only for it given back (2.237: ResourceManager::releaseSmall).
+    /// The kept picture forgotten, and the images read only for it given back (2.236.1: ResourceManager::releaseSmall).
     void dropMapPicture();
     const MapPicture& mapPicture() const { return mapPicture_; }
 

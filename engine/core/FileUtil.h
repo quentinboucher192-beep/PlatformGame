@@ -27,6 +27,9 @@ bool writeBinary(const fs::path& path, const std::vector<uint8_t>& data);
 /// that content. Only once setWriteBehind(true) (the game, not the checks nor the tests) and from the main thread;
 /// else written at once. Returns false only when written at once and it failed.
 bool writeTextAtomicSoon(const fs::path& path, std::string content);
+/// 2.237: saveJson the same way (the small files Cosmic Online gives back at each start: 0,75 s of one frame on a PC
+/// whose antivirus reads each file written, a report of 2.234.0).
+bool saveJsonSoon(const fs::path& path, const Json& j, int indent = 2);
 void setWriteBehind(bool on);
 bool writeBehind();
 /// Every write asked for done (the end of the game; tests). Returns how many were waiting.

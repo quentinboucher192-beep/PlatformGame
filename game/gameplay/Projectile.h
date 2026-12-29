@@ -90,6 +90,9 @@ struct Projectile {
     std::string clip = "drone_bolt";
     int pierce = 0;              // extra targets it can go through
     bool reflected = false;
+    // 2.237 (« stunShooter »): parried, it stuns the enemy that fired it (`stunTarget`) this long when it hits it.
+    float stunOnHit = 0.0f;
+    uint32_t stunTarget = 0;
     bool alive = true;
     Color light{255, 140, 80, 255};
     float lightRadius = 26.0f;

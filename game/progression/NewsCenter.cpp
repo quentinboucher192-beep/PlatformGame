@@ -168,7 +168,7 @@ bool NewsCenter::save() const {
     Json list = Json::array();
     for (const auto& it : items_) list.push_back(it.toJson());
     Json j = {{"format", "cosmic.news"}, {"version", 1}, {"lastVersion", lastVersion_}, {"known", known_}, {"items", list}};
-    return FileUtil::saveJson(newsPath(), j);
+    return FileUtil::saveJsonSoon(newsPath(), j);  // 2.237: never in a frame (written at each start)
 }
 
 void NewsCenter::startScan(const ContentDatabase& content) {

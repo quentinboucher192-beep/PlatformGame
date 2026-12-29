@@ -21522,6 +21522,7 @@
     "Réduites à ×1 à leur lecture : moins de mémoire, moins de détails": "Reduced to ×1 when read: less memory, less detail",
     "Textures haute résolution": "High-resolution textures",
     "Toujours avec leurs détails · en mémoire : {0} Mo": "Always detailed · in memory: {0} MB",
+    "Mémoire du PC presque pleine : limitées à {0} Mo comme en Auto · en mémoire : {1} Mo": "PC memory almost full: limited to {0} MB as in Auto · in memory: {1} MB",
     "textures {0} Mo (dont ×2 / ×4 {1} ; + textes {2}, cibles {3}, terrain {4}), pixels décodés {5} Mo, sons {6} Mo": "textures {0} MB (of which ×2 / ×4 {1}; + texts {2}, targets {3}, terrain {4}), decoded pixels {5} MB, sounds {6} MB",
     "· réduites à ×1 : {0}": "· reduced to ×1: {0}",
     "- Taille : {0} × {1} pixels, ×{2} de l'original ({3} × {4} pixels)": "- Size: {0} × {1} pixels, ×{2} the original ({3} × {4} pixels)",
@@ -25561,6 +25562,24 @@
     "Attraction (cases)": "Pull (tiles)",
     "Cœurs perdus": "Hearts lost",
     "Hauteur au-dessus de la bande où Nova est attirée vers le bas, assez doucement pour qu'un saut, le Dash ou l'Hélicoptère l'en sortent": "Height above the band where Nova is drawn down, gently enough for a jump, the Dash or the Helicopter to get her out",
-    "Une bande au bas d'une salle sans sol : qui la touche est avalé, perd ses cœurs et réapparaît sur le dernier appui sûr de la salle. Les créatures, les tirs et les caisses qui y tombent disparaissent.": "A band at the bottom of a room with no ground: whoever touches it is swallowed, loses hearts and reappears on the room's last safe footing. Creatures, shots and crates that fall into it vanish."
+    "Une bande au bas d'une salle sans sol : qui la touche est avalé, perd ses cœurs et réapparaît sur le dernier appui sûr de la salle. Les créatures, les tirs et les caisses qui y tombent disparaissent.": "A band at the bottom of a room with no ground: whoever touches it is swallowed, loses hearts and reappears on the room's last safe footing. Creatures, shots and crates that fall into it vanish.",
+    "Agnelune": "Moonlamb",
+    "Coup de houlette": "Crook Swing",
+    "LE BERGER DES LUNES, GARDIEN DES NUAGES": "THE SHEPHERD OF MOONS, WARDEN OF THE CLOUDS",
+    "La nuit sans lune": "The Moonless Night",
+    "La nuit tombe sans lune : les étoiles se décrochent ! Renvoie-lui sa lune.": "Night falls without a moon: the stars come loose! Send his moon back at him.",
+    "La transhumance": "The Drive",
+    "Le Berger des lunes siffle : son troupeau accourt !": "The Shepherd of Moons whistles: his flock comes running!",
+    "Le troupeau": "The Flock",
+    "Lune lancée": "Thrown Moon",
+    "Lune pleine": "Full Moon",
+    "Renvoyé, étourdit son tireur (s, 0 = non)": "Sent back, stuns its shooter (s, 0 = no)",
+    "Ronde du troupeau": "Flock's Round",
+    "Sifflet": "Whistle",
+    "Un grand berger de brume de nuit, le masque en croissant, la cape pleine d'étoiles. Il mène ses lunes au-dessus de l'orage, et la lanterne de sa houlette ne s'éteint jamais.": "A tall shepherd of night mist, a crescent mask, a cloak full of stars. He drives his moons above the storm, and the lantern on his crook never goes out.",
+    "Une petite lune laineuse du troupeau du Berger. Elle vient se frotter à toi, comme un agneau : ça brûle.": "A little woolly moon from the Shepherd's flock. It comes to nuzzle you like a lamb: it burns.",
+    "Frottement de laine": "Wool Nuzzle",
+    "Rapports de performances : les images d'une fenêtre réduite (limitées exprès à 30 par seconde) ne comptent plus dans les moyennes ni dans les saccades ; le rapport dit combien de minutes la fenêtre est restée réduite.": "Performance reports: the frames of a minimised window (held to 30 per second on purpose) no longer count in the averages or the hitches; the report says how many minutes the window stayed minimised.",
+    "Corrigé : l'onglet Carte de la pause dans L'Outremonde pouvait figer le jeu plusieurs secondes sur les PC à peu de mémoire. La carte lit maintenant ses images en petit.": "Fixed: the pause menu's Map tab in L'Outremonde could freeze the game for several seconds on PCs short of memory. The map now reads its images at a small size."
   }
 }

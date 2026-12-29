@@ -26,6 +26,9 @@ struct ShotRules {
     float bounceSpeed = 1.0f;
     float bounceDamping = 0.0f;
     bool bounceOnPlayerAttack = false;
+    // 2.237 (« Lune renvoyée », Le Berger des lunes): parried, the shot stuns its own shooter for `stunShooter` seconds
+    // when it hits it on its way back (0 = it only hurts it, as before).
+    float stunShooter = 0.0f;
     // « Fragmentation »: at its end (impact or end of its life) it bursts into `split` plain shots.
     int split = 0;
     float splitSpread = 0.0f;     // degrees between the fragments (0 = all around)

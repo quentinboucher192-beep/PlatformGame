@@ -418,17 +418,40 @@ de titre. Elle ne retire en partant que les épingles qu'elle a posées : celles
 restent. Mesuré (test « trailer: its images stay while it loops », la vraie bande-annonce sur le vrai menu, la règle
 des 15 s appliquée chaque seconde) : sur deux tours, **84 images rendues puis relues avant, 0 après**.
 
-### La fenêtre réduite hors des mesures (2.237)
+### « Activées », sur un PC à court de mémoire (2.237)
+
+Rapports 2.235.0 (Intel UHD, 7,8 Go dont 93 % déjà pris dans le menu) : « Textures haute résolution » sur **Activées**,
+1 060 Mo d'images ×2 / ×4 tenues dans L'Outremonde (le budget d'Auto : 384 Mo), 52 Mo libres — le joueur y voyait
+7 images/s. Une carte intégrée prend sa mémoire dans celle du PC : au-delà, Windows pagine. Depuis 2.237, tant que le PC
+est à court de mémoire (`Application` : 85 % pris ou moins de 1,5 Go libres ; il n'en sort qu'à 75 % et 3 Go, pour ne
+pas aller et venir), « Activées » tient le budget d'Auto (`ResourceManager::setShortOfMemory`) : les images au-delà sont
+relues à ×1 par un ouvrier, les plus grosses d'abord, et les nouvelles décidées comme en Auto. Paramètres › Graphismes
+le dit sous l'option ; les rapports ont `hires_guard` = 1. Auto et Désactivées ne changent pas. Vérifié par
+`tests/test_asset_hires.cpp` (« « Activées » keeps to Auto's budget… »).
+
+### Les écritures du démarrage (2.237)
+
+Le même rapport 2.234.0 : « Arrêt : 746 ms · Écriture d'un fichier » sur l'écran de démarrage. Mesuré ici (`strace` des
+ouvertures en écriture du fil principal, deuxième lancement d'un même dossier) : à chaque démarrage, le fil principal
+réécrivait les réponses de Cosmic Online (`online/campaign/unlocks.json`, `online/outremonde_prices.json`,
+`_forces`, `_creatures`, `_formes`), `saves/news.json` et les index des révisions (`online/campaign/index.json`,
+`online/enemies/index.json`) — un antivirus qui lit chaque fichier écrit en fait un arrêt. Depuis 2.237 elles passent
+par l'écriture en arrière-plan (`FileUtil::saveJsonSoon`, `writeTextAtomicSoon`), relues aussitôt comme les sauvegardes.
+Les défis du jour (`saves/challenges/daily-…json`, six au premier lancement de chaque jour) aussi. Mesure (`strace`,
+jeu fenêtré) : deuxième lancement, 7 fichiers écrits par le fil principal avant, 0 après ; premier lancement d'un dossier
+neuf, 18 avant, 5 après (ceux d'une installation neuve, une seule fois). Vérifié par `tests/test_main_thread_writes.cpp` (« the files Cosmic Online gives back at each start… »).
+
+### La fenêtre réduite hors des mesures (2.236.1)
 
 Rapport « slow » 2.234.0 : « 32 images/s en moyenne » sur NotificationsScene, la phase la plus lourde étant « Attente
 de la limite d'images ». La fenêtre était réduite : le jeu se limite alors exprès à `kFpsBackground` (30 images/s,
 `Application::paceFrame`), et le sommeil du système dépasse parfois (50 à 110 ms) — de fausses saccades, et une moyenne
-qui ne disait rien de ce qu'on voit. Depuis 2.237, ces images restent hors des mesures, comme une pause (`Monitor::setHidden`) :
+qui ne disait rien de ce qu'on voit. Depuis 2.236.1, ces images restent hors des mesures, comme une pause (`Monitor::setHidden`) :
 le rapport les compte à part (`hidden_frames`, `hidden_s`, « N min fenêtre réduite, hors des mesures ») et deux lignes des
 événements disent quand la fenêtre a été réduite et rétablie. `tests/test_perf.cpp` (« a minimised window's frames ») :
 10 min réduite à 30 images/s, la moyenne reste à 62,5 et aucune saccade n'est comptée.
 
-### La carte de la pause (2.237)
+### La carte de la pause (2.236.1)
 
 Rapport 2.235.0 (Intel UHD, 7,8 Go de mémoire, textures haute résolution activées) : dans L'Outremonde, l'onglet
 « Carte » de la pause bloquait le jeu 7 à 12 s. La carte dessine le vrai niveau, en petit, dans une image gardée
@@ -438,7 +461,7 @@ pixels). Les textures sont passées de 502 Mo à 1 078 Mo, sur un PC qui n'avait
 graphique attendait la mémoire paginée (pile du blocage : `igd10um64xe.DLL` sous `TerrainRenderer::renderStill`, puis
 sous le `Present`).
 
-Depuis 2.237, l'image de la carte est un « dessin en petit » (`ResourceManager::beginSmallDraw` / `endSmallDraw`) : une
+Depuis 2.236.1, l'image de la carte est un « dessin en petit » (`ResourceManager::beginSmallDraw` / `endSmallDraw`) : une
 image lue pour elle l'est à ×1 (16 fois moins de mémoire pour un fichier ×4, hors du budget Auto), et rendue
 (`releaseSmall`) quand la pause se ferme ; celles que le jeu tenait déjà restent telles qu'elles sont. La partie reprise,
 le jeu relit à son échelle ce qu'il dessine de nouveau. Vérifié par `tests/test_asset_hires.cpp` (« an image read for

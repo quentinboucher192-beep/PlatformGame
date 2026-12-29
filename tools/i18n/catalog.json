@@ -4759,6 +4759,12 @@
    ]
   },
   {
+   "fr": "Agnelune",
+   "where": [
+    "data/enemies/agnelune.json"
+   ]
+  },
+  {
    "fr": "Agrandir : {0}",
    "where": [
     "server/site/avis.js"
@@ -28968,6 +28974,12 @@
    ]
   },
   {
+   "fr": "Corrigé : l'onglet Carte de la pause dans L'Outremonde pouvait figer le jeu plusieurs secondes sur les PC à peu de mémoire. La carte lit maintenant ses images en petit.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Corrigé : les noms A et B des joueurs ne s'écrivent plus sur la jauge du boss, les cœurs ou la barre de progression.",
    "where": [
     "data/news/changelog.json"
@@ -29653,6 +29665,12 @@
    "fr": "Coup de cétoine",
    "where": [
     "data/enemies/cetoine.json"
+   ]
+  },
+  {
+   "fr": "Coup de houlette",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
    ]
   },
   {
@@ -48618,6 +48636,12 @@
    ]
   },
   {
+   "fr": "Frottement de laine",
+   "where": [
+    "data/enemies/agnelune.json"
+   ]
+  },
+  {
    "fr": "Fréquence (Hz, 0 = 2)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -62739,6 +62763,18 @@
    ]
   },
   {
+   "fr": "La nuit sans lune",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
+   "fr": "La nuit tombe sans lune : les étoiles se décrochent ! Renvoie-lui sa lune.",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
    "fr": "La page d'un clan : ses membres et leur rôle (leur présence seulement pour les membres du clan, et si le joueur la partage), sa meilleure équipe sur chaque niveau EXTRÊME (Solo, Duo ou Trio), les candidatures (chef et officiers) et la discussion du clan, aussi dans SOCIAL.",
    "where": [
     "data/news/changelog.json"
@@ -63876,6 +63912,12 @@
    ]
   },
   {
+   "fr": "La transhumance",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
    "fr": "la traînée",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -64667,7 +64709,20 @@
   {
    "fr": "Le Berger des lunes",
    "where": [
+    "data/enemies/berger_des_lunes.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Berger des lunes siffle : son troupeau accourt !",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
+   "fr": "LE BERGER DES LUNES, GARDIEN DES NUAGES",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
    ]
   },
   {
@@ -70085,6 +70140,12 @@
    ]
   },
   {
+   "fr": "Le troupeau",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
    "fr": "Le trésor sous verre",
    "where": [
     "data/outremonde/monde.json"
@@ -75107,6 +75168,18 @@
    "fr": "Lune de verre",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Lune lancée",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
+   "fr": "Lune pleine",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
    ]
   },
   {
@@ -80329,6 +80402,12 @@
    "fr": "Mémoire des textures (Mo)",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Mémoire du PC presque pleine : limitées à {0} Mo comme en Auto · en mémoire : {1} Mo",
+   "where": [
+    "ui/screens/SettingsScene.cpp"
    ]
   },
   {
@@ -93286,6 +93365,7 @@
    "fr": "Pluie d'étoiles",
    "where": [
     "data/cosmetics/cosmetics.json",
+    "data/enemies/berger_des_lunes.json",
     "data/enemies/singularis.json",
     "game/cosmetics/CreationLooks.cpp",
     "server/site/events.js"
@@ -100632,6 +100712,12 @@
    ]
   },
   {
+   "fr": "Rapports de performances : les images d'une fenêtre réduite (limitées exprès à 30 par seconde) ne comptent plus dans les moyennes ni dans les saccades ; le rapport dit combien de minutes la fenêtre est restée réduite.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Rapports de performances : une image de plus d'une minute (l'ordinateur en veille, le jeu suspendu) ne compte plus dans les moyennes ni dans les saccades ; le rapport la signale sur une ligne à part.",
    "where": [
     "data/news/changelog.json"
@@ -103910,6 +103996,12 @@
    ]
   },
   {
+   "fr": "Renvoyé, étourdit son tireur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
    "fr": "Repart du début",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -106341,6 +106433,12 @@
    "fr": "Ronde des âmes",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Ronde du troupeau",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
    ]
   },
   {
@@ -113389,6 +113487,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Sifflet",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
    ]
   },
   {
@@ -126799,6 +126903,12 @@
    ]
   },
   {
+   "fr": "Un grand berger de brume de nuit, le masque en croissant, la cape pleine d'étoiles. Il mène ses lunes au-dessus de l'orage, et la lanterne de sa houlette ne s'éteint jamais.",
+   "where": [
+    "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
    "fr": "Un grand champignon dont le chapeau fond en encre : il se défait pour reparaître ailleurs, et laisse derrière lui des coprins qui lui ressemblent.",
    "where": [
     "data/enemies/coprin.json"
@@ -129133,6 +129243,12 @@
    "fr": "Une petite bête de la Pépinière d'étoiles qui dort à poings fermés : elle ne riposte jamais.",
    "where": [
     "data/enemies/gloop_dormeur.json"
+   ]
+  },
+  {
+   "fr": "Une petite lune laineuse du troupeau du Berger. Elle vient se frotter à toi, comme un agneau : ça brûle.",
+   "where": [
+    "data/enemies/agnelune.json"
    ]
   },
   {

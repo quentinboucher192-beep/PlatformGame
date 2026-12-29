@@ -80,6 +80,12 @@ public:
     /// Auto's budget in bytes (hires::kAutoBudgetBytes; the tests set their own).
     void setHiresBudget(uint64_t bytes);
     uint64_t hiresBudget() const { return hiresBudget_; }
+    /// 2.237 (docs/PERFORMANCE.md « Activées, sur un PC à court de mémoire »): the computer short of memory
+    /// (Application: 85 % in use or less than 1,5 Go free). « Activées » then keeps to Auto's budget — the images beyond it
+    /// read again at ×1, the largest first — until it has memory again (new images then at their own scale). The owner's thread.
+    void setShortOfMemory(bool shortOf);
+    /// « Activées » kept to Auto's budget now (the settings and the reports say it).
+    bool hiresGuarded() const { return hiresMode_ == hires::Mode::On && shortOfMemory_; }
     /// 2.154: the largest texture side the graphics card holds (init: what the renderer says; hires::kCommonSide when it
     /// says nothing; the tests set their own). A ×2 / ×4 file larger than that is read at the largest scale it holds.
     void setMaxTextureSide(int side);
@@ -149,7 +155,7 @@ public:
     /// still to come (queued, decoding, decoded or being sent).
     size_t pumpPrefetch(double budgetMs);
     size_t prefetchPending() const;
-    /// 2.237 (docs/PERFORMANCE.md « La carte de la pause »): images drawn small — the pause map's picture, the whole level
+    /// 2.236.1 (docs/PERFORMANCE.md « La carte de la pause »): images drawn small — the pause map's picture, the whole level
     /// a few times smaller than in the game. Between begin and end, an image whose pixels are asked for is read at ×1
     /// (a ×2 / ×4 file reduced, never its own pixels: up to 16 times less memory), and remembered; releaseSmall() gives
     /// back the pixels so read once the picture holds them (read again, at the scale decided then, when next drawn).
@@ -322,6 +328,8 @@ private:
     // for (decideScale, the owner's thread): its own when the mode allows it, its bytes then reserved until its texture
     // holds them (or the job is dropped), so that images read side by side never pass the budget together.
     hires::Mode hiresMode_ = hires::Mode::Auto;
+    bool shortOfMemory_ = false;
+    void keepToBudget();
     uint64_t hiresBudget_ = hires::kAutoBudgetBytes;
     std::unordered_map<std::string, uint64_t> hiresReserved_;  // by cache key
     uint64_t hiresReservedBytes_ = 0;
@@ -376,11 +384,11 @@ private:
     uint64_t smallMaxBytes_ = 256u << 10;
     std::unordered_set<std::string> pinned_;  // 2.143.1: cache keys (path|p, path|l)
     size_t pixelsDropped_ = 0;
-    int smallDraw_ = 0;                          // 2.237: beginSmallDraw / endSmallDraw
-    std::unordered_set<std::string> smallAsked_;  // 2.237: cache keys read at ×1 for a small drawing
-    /// 2.237: `key` (its texture `t`, holding pixels) gives them back, read again from its file when next drawn.
+    int smallDraw_ = 0;                          // 2.236.1: beginSmallDraw / endSmallDraw
+    std::unordered_set<std::string> smallAsked_;  // 2.236.1: cache keys read at ×1 for a small drawing
+    /// 2.236.1: `key` (its texture `t`, holding pixels) gives them back, read again from its file when next drawn.
     void dropToLazy(const std::string& key, const TexturePtr& t);
-    /// 2.237: something decodes or sends `key` (queued, decoding, decoded, being sent).
+    /// 2.236.1: something decodes or sends `key` (queued, decoding, decoded, being sent).
     bool pendingFor(const std::string& key) const;
     size_t piecesSent_ = 0, chunkedUploads_ = 0;
     // 2.143.1: a large image being sent in pieces of rows (pumpPrefetch), its texture handed out without its pixels

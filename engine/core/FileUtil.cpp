@@ -262,6 +262,8 @@ bool saveJson(const fs::path& path, const Json& j, int indent) {
     return writeTextAtomic(path, j.dump(indent) + "\n");
 }
 
+bool saveJsonSoon(const fs::path& path, const Json& j, int indent) { return writeTextAtomicSoon(path, j.dump(indent) + "\n"); }
+
 bool exists(const fs::path& path) {
     std::error_code ec;
     return fs::exists(path, ec) || writer().waiting(path).has_value();
