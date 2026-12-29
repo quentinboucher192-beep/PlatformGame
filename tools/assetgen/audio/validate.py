@@ -62,8 +62,9 @@ SOUNDS_V2 = {
     'lava_bubble': (0.25, 0.8, -20.5, -17.5), 'boss_roar_fire': (2.0, 4.0, -11.5, -8.5),
     'boss_roar_ice': (2.0, 4.0, -11.5, -8.5), 'mech_alarm': (0.8, 1.6, -16.5, -13.5),
     'wyrm_roar': (1.8, 3.6, -12.0, -9.0), 'updraft_loop': (2.0, 5.0, -24.5, -21.5),
+    'helico_rotor': (0.8, 2.0, -25.5, -22.5),  # 2.237: the Hélico's rotor
 }
-LOOP_SOUNDS = {'glide_loop', 'charge_loop', 'updraft_loop'}
+LOOP_SOUNDS = {'glide_loop', 'charge_loop', 'updraft_loop', 'helico_rotor'}
 # 2.19: attacks of the sanctuary guardians (same windows: duration s, max-momentary LUFS)
 SOUNDS_V3 = {
     'root_burst': (0.8, 1.6, -14.0, -11.0), 'thorn_wall': (0.6, 1.4, -15.0, -12.0),

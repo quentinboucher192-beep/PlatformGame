@@ -181,6 +181,30 @@ TEST_CASE("helico: Jump held lifts her slowly while her rotor lasts; spent, she 
     CHECK(p.formes().rotor == 0.0f);
 }
 
+TEST_CASE("helico: Down + Jump on a one-way platform drops her through it; Down held, her rotor never lifts her (2.237)") {
+    World env;
+    LevelData l = LevelData::makeEmpty("test_helico_traverse", "Test", "sylvanox");
+    l.intro.steps.clear();
+    l.objects.push_back(obj("planche", "oneway", {200, kFloor - 96, 300, 16}));
+    GameWorld& w = env.make(l);
+    Player& p = helico(w);
+    p.box.y = kFloor - 96 - p.box.h;  // standing on the plank
+    p.prevBox = p.box;
+    run(w, 20);
+    CHECK(p.grounded());
+    CHECK(p.box.bottom() < kFloor - 90.0f);
+
+    stepWorld(w, frame(0, kJump, kJump, 0, 1), kDt);
+    run(w, 150, frame(0, kJump, 0, 0, 1));
+    CHECK(!p.formes().spinning);
+    CHECK(p.grounded());
+    CHECK(std::abs(p.box.bottom() - kFloor) < 1.0f);  // under the plank, on the floor
+
+    run(w, 30, frame(0, kJump));  // Down let go: Jump held lifts her again
+    CHECK(p.formes().spinning);
+    CHECK(!p.grounded());
+}
+
 TEST_CASE("helico: a dust cloud stops everybody; her rotor, lifting her beside it, blows it away — standing, never") {
     {
         World env;
