@@ -98,6 +98,13 @@ inline constexpr float kRailTouch = 1.5f;       // px over or under a gutter's l
 /// A flap (om_battant) opens under a Boule this fast (80 % of its top speed).
 inline constexpr float kFlapSpeed = 240.0f;
 
+/// The Géante (formeConfig gives the rest): the height of her jump (px; Nova's is 58), and the creatures she crushes
+/// by walking into them or landing on them: no boss, no taller than this share of her height.
+inline constexpr float kGeanteJump = 34.0f;
+inline constexpr float kGeanteCrush = 0.55f;
+/// Her weight breaks a cracked wall she walks into or stands on (CrackedWallEntity), within this many px of her box.
+inline constexpr float kGeanteReach = 1.5f;
+
 /// The forms of a player, in the simulation (hashed while she owns one: simulationStateHash).
 struct FormeState {
     uint8_t forme = 0;    // Forme

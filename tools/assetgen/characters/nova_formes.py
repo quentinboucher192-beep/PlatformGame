@@ -18,6 +18,9 @@ a pixel agree against the two others), never blurred.
   tracked machine in the colours of her suit (her visor, her scarf), a drill at the front. Its own clips (idle, walk,
   run, fall, land, hurt, death, respawn, victory, dig); every other clip of Nova's sheet is given as an alias of one
   of these rows, so that the game finds a clip whatever her state.
+* Géante — sprites/player/nova_geante.png + animations/nova_geante.json: 64x64 frames, pivot [32, 64]. Nova's own
+  frames in the forge's bronze and iron (GEANTE_SUIT; her visor, her scarf and her outline kept), twice as big with
+  finer(): the clips of her sheet.
 """
 import os
 import sys
@@ -249,7 +252,57 @@ def build_foreuse():
     return sh
 
 
-FORMES = {"mini": build_mini, "foreuse": build_foreuse}
+# ------------------------------------------------------------------------------------------------------- Géante
+# Her suit's greys made the bronze and iron of the forge (Le Fondeur gives her); her visor, her scarf and her outline
+# stay hers, so that she is still Nova, twice as big.
+GEANTE_SUIT = {
+    (232, 238, 245): (222, 198, 160),
+    (195, 208, 222): (188, 152, 110),
+    (159, 179, 200): (150, 114, 80),
+    (125, 151, 168): (124, 92, 66),
+    (108, 129, 154): (104, 78, 58),
+    (87, 114, 134): (84, 62, 48),
+    (59, 84, 102): (60, 44, 36),
+}
+
+
+def forge(frame):
+    out = frame.copy()
+    for old, new in GEANTE_SUIT.items():
+        m = (frame[..., 0] == old[0]) & (frame[..., 1] == old[1]) & (frame[..., 2] == old[2]) & (frame[..., 3] > 127)
+        out[m, 0], out[m, 1], out[m, 2] = new
+    return out
+
+
+class GeanteSheet(Sheet):
+    """Nova's sheet as nova.build() fills it, each frame in the forge's colours and twice as big (finer(), never
+    blurred): the same clips, rows and timings as hers, so that the game plays them with the same code."""
+
+    def __init__(self, _texture, fw, fh, pivot):
+        super().__init__("sprites/player/nova_geante.png", fw * 2, fh * 2, [pivot[0] * 2, pivot[1] * 2])
+
+    def add(self, name, frames, **kw):
+        # ×1: her frame twice as big; ×2 and ×4: finer again.
+        return super().add(name, [at_scale(finer(forge(f)), SCALE) for f in frames], **kw)
+
+    def save(self, _json_rel):
+        write(self, "animations/nova_geante.json")
+        return self
+
+
+def build_geante():
+    import nova
+    real = nova.Sheet
+    nova.Sheet = GeanteSheet
+    Sheet.SCALE = SCALE
+    try:
+        return nova.build()
+    finally:
+        nova.Sheet = real
+        Sheet.SCALE = 1
+
+
+FORMES = {"mini": build_mini, "foreuse": build_foreuse, "geante": build_geante}
 
 
 def main(argv):

@@ -22,7 +22,7 @@ const FormeInfo kInfos[kFormes] = {
     {"boule", "Boule", "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.", "N'attaque pas, ne s'arrête pas net.",
      "La Reine des sables", true, {0, 1}, true, false, true, 1},
     {"geante", "Géante", "Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.",
-     "Lente, saute peu, ne passe pas les passages étroits.", "Le Fondeur", false, {-1, 0}, true, true, false, 1},
+     "Lente, saute peu, ne passe pas les passages étroits.", "Le Fondeur", true, {-1, 0}, true, true, false, 1},
     {"poisson", "Poisson", "Nage vite sous l'eau, sans limite d'air, remonte les courants.", "Hors de l'eau, ne fait que de petits bonds.",
      "Le Léviathan pâle", false, {kDiag, -kDiag}, true, false, true, 1},
     {"ressort", "Ressort", "Charge un très grand saut, rebondit de mur en mur.", "Ne court pas : avance par bonds.", "L'Horloge sans aiguilles", false,
@@ -97,6 +97,28 @@ PlayerConfig formeConfig(const PlayerConfig& base, Forme f) {
             c.jumpHeight = base.jumpHeight * k;
             c.timeToApex = base.timeToApex * std::sqrt(k);
             c.airJumps = 0;
+            break;
+        }
+        case Forme::Geante: {
+            // Twice her size: a passage of two tiles stops her. Heavy: slow to start and to turn, a short jump under
+            // Nova's gravity (the time to its top follows its height), no second jump, blows that push her less.
+            const float k = kGeanteJump / std::max(1.0f, base.jumpHeight);
+            c.size = {base.size.x * 2.0f, base.size.y * 2.0f};
+            c.slideSize = {base.slideSize.x * 2.0f, base.slideSize.y * 2.0f};
+            c.maxRunSpeed = base.maxRunSpeed * 0.6f;
+            c.walkSpeed = base.walkSpeed * 0.6f;
+            c.slideSpeed = c.maxRunSpeed;
+            c.groundAcceleration = base.groundAcceleration * 0.6f;
+            c.turnAcceleration = base.turnAcceleration * 0.5f;
+            c.jumpHeight = base.jumpHeight * k;
+            c.timeToApex = base.timeToApex * std::sqrt(k);
+            c.airJumps = 0;
+            c.wallJumpVelocity = {base.wallJumpVelocity.x * 0.6f, base.wallJumpVelocity.y * std::sqrt(k)};
+            c.climbSpeed = base.climbSpeed * 0.6f;
+            c.swimSpeed = base.swimSpeed * 0.6f;
+            c.attackRange = {base.attackRange.x * 1.8f, base.attackRange.y * 1.8f};
+            c.attackDamage = base.attackDamage * 2.0f;
+            c.knockback = {base.knockback.x * 0.4f, base.knockback.y * 0.4f};
             break;
         }
         default: break;

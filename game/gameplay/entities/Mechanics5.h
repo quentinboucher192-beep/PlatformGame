@@ -53,6 +53,8 @@ public:
     using LevelEntity::LevelEntity;
     mechart::Look look_;  // 2.181: the terrain it stands in (its textures' colours; display only)
     void init(GameWorld& w) override;
+    /// L'Outremonde: the Géante breaks it by walking into it or standing on it (Nova's other forms never do).
+    void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     void digest(std::vector<float>& out) const override { out.push_back(broken_ ? 1.0f : 0.0f); }

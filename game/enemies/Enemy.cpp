@@ -8,6 +8,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/enemies/EnemyMechanics.h"
 #include "game/enemies/HitParts.h"
+#include "game/outremonde/Formes.h"
 #include "engine/core/DetMath.h"
 
 namespace cosmic {
@@ -870,6 +871,18 @@ void Enemy::keepAttacks(int band, const std::vector<std::string>* chosen, const 
     if (borrowed || def_.attacks.size() != before) scanAttacks();  // (its cooldowns, one per attack, again)
 }
 
+bool Enemy::crushedBy(GameWorld& w, const Player& p) {
+    if (p.forme() != outremonde::Forme::Geante || def_.isBoss || box.h > p.box.h * outremonde::kGeanteCrush) return false;
+    DamageInfo d;
+    d.amount = maxHp_ * 2.0f + 1.0f;  // one step, whatever its multiplier
+    d.type = DamageType::GroundPound;  // her weight, as a mount's stomp: it breaks a guard
+    d.source = p.box.bottomCenter();
+    d.knockback = 0.0f;
+    d.fromPlayer = true;
+    // One that her weight cannot hurt (immune, shielded, out of reach) hurts her as it hurts Nova.
+    return takeDamage(w, d) || !alive();
+}
+
 void Enemy::contactDamage(GameWorld& w) {
     if (def_.contactDamage <= 0.0f || contactTimer_ > 0.0f || state_ == EnemyState::TeleportOut ||
         state_ == EnemyState::TeleportIn || inAshes() ||  // 2.56: its ashes do not burn on contact
@@ -885,6 +898,7 @@ void Enemy::contactDamage(GameWorld& w) {
         if (!p.alive()) return;
         const bool touches = !parts ? box.expanded(-1).intersects(p.box) : whole ? touchesWithParts(*this, p.box) : hurtsWithParts(*this, p.box);
         if (!touches) return;
+        if (crushedBy(w, p)) return;  // L'Outremonde: the Géante walks over the small creatures
         if (EnemyMechanics::stomped(*this, w, p)) return;  // 2.109: « Rebond »: she bounced off its head
         DamageInfo d;
         d.amount = def_.contactDamage;

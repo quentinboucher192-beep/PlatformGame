@@ -989,8 +989,9 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 |---|---|---|---|---|
 | Mini (haut) | fissures et tuyaux d'une case, fils | saute moitié moins haut, un coup coûte 2 cœurs | L'Aïeule-Racine (salle `antre`) | jouable |
 | Foreuse (droite) | terre meuble, creusée dans tous les sens | lente hors de la terre, ni saut ni attaque | le Ver des conduits | prête dans le moteur, **hors de portée** tant que son gardien n'existe pas |
-| Boule (bas) | gouttières (pentes, loopings), battants | n'attaque pas, ne s'arrête pas net | La Reine des sables | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne (`rooms[].forme`), aucune ne contient ses objets |
-| Géante, Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
+| Boule (bas) | gouttières (pentes, loopings), battants | n'attaque pas, ne s'arrête pas net | La Reine des sables | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne (`rooms[].forme`), aucune ne contient ses objets ; à l'essai en mode admin |
+| Géante (gauche) | murs et sols fissurés (`cracked_wall`) brisés par son poids, petites créatures écrasées | deux fois la taille de Nova (rien ne passe sous 3 cases), lente, saute peu et une seule fois, ne monte aucune créature | Le Fondeur | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
+| Poisson, Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
 
 ### La Boule
 
@@ -1026,6 +1027,29 @@ loopings » est donc tenu par un objet, la gouttière, qui porte la Boule le lon
   La couronne des 99 vies se pose sur la boule, reste droite et suit Nova entre deux pas (`CouronneEntity::posee`).
 * La simulation de la campagne ne change pas (`kSimulationVersion` inchangé) : rien de tout cela ne s'exécute
   sans la forme, et la gouttière qui la porte n'entre dans l'empreinte que pour une joueuse qui possède une forme.
+
+### La Géante
+
+Nova deux fois plus grande (20×44, `formeConfig`), en bronze et fer de forge. Ce qu'elle gagne, elle le doit à son
+poids ; ce qu'elle perd, à sa taille.
+
+* **Lente et lourde** : 60 % de la vitesse de Nova, démarre et tourne moins vite ; un saut de 34 px (`kGeanteJump`,
+  Nova : 58) sous la même gravité, aucun second saut ; les coups la repoussent moins (40 %) ; son coup porte 1,8 fois
+  plus loin et fait deux fois plus mal. Elle grimpe et nage, plus lentement.
+* **Les murs fissurés cèdent sous elle** (`CrackedWallEntity::fixedUpdate`) : un `cracked_wall` qu'elle touche par un
+  côté ou sur lequel elle se tient (à 1,5 px près, `kGeanteReach`) se brise comme sous une bombe ; sa tête, jamais.
+  Nova et les autres formes ne les brisent pas.
+* **Les petites créatures sont écrasées** (`Enemy::crushedBy`) : une créature qui la touche, pas plus haute que 55 %
+  d'elle (`kGeanteCrush`) et qui n'est pas un boss, meurt d'un coup (dégât de type `GroundPound`, compté pour elle,
+  qui casse une garde) et ne la blesse pas. Une créature que son poids ne peut toucher (immunisée, protégée, hors
+  d'atteinte), une grande ou un boss la blessent comme Nova.
+* **Rien sous 3 cases** : sa taille est vérifiée quand on la prend (`Player::takeForme`) ; sous un plafond plus bas
+  qu'elle, la roue la refuse et Nova reste Nova. Elle ne monte aucune créature (`FormeInfo::mount`).
+* Planche : les cadres de Nova repeints (`GEANTE_SUIT` : les gris de la combinaison en bronze et fer ; visière,
+  écharpe et contour gardés), deux fois plus grands sans flou (`finer`), mêmes clips : `sprites/player/nova_geante.png`,
+  cadres de 64×64, pivot [32, 64] (`tools/assetgen/characters/nova_formes.py geante`).
+* Elle ne change rien sans elle : sans Géante en jeu, la simulation est la même (preuve : les empreintes de chaque pas
+  de trois mondes joués, identiques avant et après).
 
 ### Ce que Mini ouvre dans le monde
 
@@ -1106,7 +1130,8 @@ gouttière.
 | `om_battant` « Battant » | un mur pour tout le monde (Nova, son dash, les créatures) ; une Boule qui arrive dessus à 240 px/s ou plus (`kFlapSpeed`, 80 % de sa pointe) le pousse et passe, dans un sens comme dans l'autre ; il retombe 0,25 s après son passage, **une fois la place libre** : il attend tant qu'un joueur, une créature ou un bloc poussé s'y trouve (il n'enferme et n'écrase personne) ; un compagnon n'a pas de corps, un battant refermé ne le retient pas. Prévoir de chaque côté la place de l'élan (~8 cases de plat depuis l'arrêt). C'est le passage que **seule** la Boule ouvre, et seulement lancée |
 
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
-planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png` (`tools/assetgen/characters/nova_formes.py`).
+planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png`, `nova_geante.png`
+(`tools/assetgen/characters/nova_formes.py`).
 La Boule a ses propres scripts, qui n'écrivent que des images neuves : `sprites/player/nova_boule.png`
 (`tools/assetgen/characters/nova_boule.py` : cadres de 20×20, pivot [10, 20], ses clips `roll` et `bounce`, les autres
 clips de Nova en alias) et `sprites/objects/outremonde_boule.png`
@@ -1115,7 +1140,7 @@ clips de Nova en alias) et `sprites/objects/outremonde_boule.png`
 **Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : ces scripts acceptent `--scale 2|4 --out DOSSIER` et
 écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
 elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
-lui-même ; Mini ×4 et Foreuse : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+lui-même ; Mini ×4, Foreuse et Géante : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
 
 ### Comment c'est fait
 

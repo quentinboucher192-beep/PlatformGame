@@ -16,6 +16,7 @@
 namespace cosmic {
 
 class GameWorld;
+class Player;
 struct RenderContext;
 struct EnemyMech;        // 2.109: the runtime state of its opt-in mechanics (game/enemies/EnemyMechanics.h)
 struct EnemyMechanics;   // 2.109: their rules (EnemyMechanics*.cpp)
@@ -379,6 +380,8 @@ private:
     void refreshLook(GameWorld& w, bool keepPose = false);
     void applyPhysics(GameWorld& w, float dt);
     void contactDamage(GameWorld& w);
+    /// L'Outremonde: a small creature (no boss) that the Géante touches dies under her weight (true: she is not hurt).
+    bool crushedBy(GameWorld& w, const Player& p);
     bool groundAhead(const GameWorld& w) const;
     void face(float dir) { if (dir != 0.0f) facing = signf(dir); }
     /// Faces the way of its dive. 2.76.2 (rules of 17, its dive clips): a dive almost straight down keeps the side it

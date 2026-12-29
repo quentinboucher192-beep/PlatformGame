@@ -73,7 +73,7 @@
    "mount": true,
    "name": "Boule",
    "opens": "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.",
-   "ready": false
+   "ready": true
   },
   {
    "attack": true,
@@ -85,7 +85,7 @@
    "mount": false,
    "name": "Géante",
    "opens": "Brise les murs et sols fissurés en marchant, écrase les petits ennemis, ouvre les barrages.",
-   "ready": false
+   "ready": true
   },
   {
    "attack": false,

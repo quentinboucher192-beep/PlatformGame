@@ -8,6 +8,7 @@
 
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Formes.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics6.h"
 
@@ -107,6 +108,19 @@ void BalanceEntity::render(RenderContext& ctx) {
 void CrackedWallEntity::init(GameWorld& w) {
     collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this);
     look_ = mechart::lookNear(w, box);
+}
+
+void CrackedWallEntity::fixedUpdate(GameWorld& w, float) {
+    if (broken_) return;
+    // Her sides and her feet only (a blow of her head from below does not count): the wall she pushes, the floor she stands on.
+    const float r = outremonde::kGeanteReach;
+    bool heavy = false;
+    w.forEachPlayer([&](Player& p) {
+        if (heavy || !p.alive() || p.forme() != outremonde::Forme::Geante) return;
+        const Rect reach{p.box.x - r, p.box.y, p.box.w + 2.0f * r, p.box.h + r};
+        heavy = reach.intersects(box);
+    });
+    if (heavy) shatter(w);
 }
 
 void CrackedWallEntity::shatter(GameWorld& w) {
