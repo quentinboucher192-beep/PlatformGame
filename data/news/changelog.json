@@ -1,4 +1,10 @@
 {
+  "2.235.0": [
+    "L'Outremonde : une nouvelle région, la Mer de nuages (40 salles), sous le bas des Racines. Un second tuyau de couture y descend depuis la dernière rangée des Racines (Bas sur sa bouche) ; elle a son propre fichier du monde.",
+    "Sous les nuages, une mer d'orage blesse et rejette vers le haut ; le sol ne reste que devant les passages et la balise. Avec le Triple saut et le Dash, les nuages sont beaucoup plus espacés : 6 à 9 cases, parfois 10 à 12 (un saut et le Dash), et le Triple saut mène aux éclats posés plus haut.",
+    "Nouveaux nuages : celui qui s'enfonce descend sous Nova jusque dans l'orage, celui qui monte la porte vers des éclats. Dès qu'elle les quitte, ils reviennent doucement à leur place. Ils sont aussi dans l'éditeur (« Nuage qui s'enfonce », « Nuage qui monte » : une plateforme mobile « Bouge sous le poids »).",
+    "La région n'a pas encore de créatures ni de gardien : trois créatures arrivent dans la prochaine version, puis Le Berger des lunes et l'Hélicoptère. Les parties en coopération demandent la même version des deux côtés."
+  ],
   "2.234.0": [
     "Formes de Nova : le Poisson (haut-droite de la roue) est prêt. Sous l'eau, il nage vite dans toutes les directions, sans poids, et remonte les courants (ils ne le portent qu'au quart) ; la surface le retient, Saut tenu il en jaillit. Hors de l'eau, il ne fait que de petits bonds et n'attaque pas.",
     "Formes de Nova : le Ressort (bas-droite de la roue) est prêt. Il ne court pas : il avance par bonds. Saut tenu au sol charge un saut jusqu'à plus de deux fois celui de Nova ; en l'air, un mur le renvoie, et dans une cheminée il monte de mur en mur. Il n'attaque pas.",
