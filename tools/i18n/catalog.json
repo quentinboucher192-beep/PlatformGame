@@ -5392,6 +5392,12 @@
    ]
   },
   {
+   "fr": "Alourdine",
+   "where": [
+    "data/enemies/alourdine.json"
+   ]
+  },
+  {
    "fr": "Aléatoire",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -15668,6 +15674,12 @@
    ]
   },
   {
+   "fr": "Bourrade",
+   "where": [
+    "data/enemies/jumeclair.json"
+   ]
+  },
+  {
    "fr": "Bourrasque",
    "where": [
     "data/enemies/eventaille.json"
@@ -20258,6 +20270,12 @@
    "where": [
     "data/enemies/liche.json",
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Cercle pesant",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -31144,6 +31162,12 @@
    ]
   },
   {
+   "fr": "Crèvenue",
+   "where": [
+    "data/enemies/crevenue.json"
+   ]
+  },
+  {
    "fr": "CRÉATEUR",
    "where": [
     "ui/online/CommentsPanel.cpp",
@@ -34925,6 +34949,12 @@
    "fr": "Deux ondes filent au sol vers les murs · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Deux petites boules d'orage qui ne se quittent pas : un fil d'éclair court entre elles. Celle qui reste relève l'autre.",
+   "where": [
+    "data/enemies/jumeclair.json"
    ]
   },
   {
@@ -50681,6 +50711,12 @@
    ]
   },
   {
+   "fr": "Givron",
+   "where": [
+    "data/enemies/givron.json"
+   ]
+  },
+  {
    "fr": "Glace",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -52491,6 +52527,12 @@
    ]
   },
   {
+   "fr": "Grêle marquée",
+   "where": [
+    "data/enemies/crevenue.json"
+   ]
+  },
+  {
    "fr": "Grêle traquante",
    "where": [
     "data/enemies/echo_frost_hydra.json",
@@ -52825,6 +52867,12 @@
    "fr": "Halage",
    "where": [
     "data/enemies/tirecoque.json"
+   ]
+  },
+  {
+   "fr": "Haleine de givre",
+   "where": [
+    "data/enemies/givron.json"
    ]
   },
   {
@@ -58445,6 +58493,12 @@
    "fr": "Jumeaux liés (se relèvent l'un l'autre)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Jumeclair",
+   "where": [
+    "data/enemies/jumeclair.json"
    ]
   },
   {
@@ -124247,6 +124301,12 @@
    ]
   },
   {
+   "fr": "Trait de foudre",
+   "where": [
+    "data/enemies/zebrelle.json"
+   ]
+  },
+  {
    "fr": "Trait de plume",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -127540,6 +127600,12 @@
    ]
   },
   {
+   "fr": "Un oiseau de grêle au bec de glace. Il pique ton nuage de trois marques, et le nuage crève là où elles sont.",
+   "where": [
+    "data/enemies/crevenue.json"
+   ]
+  },
+  {
    "fr": "Un oiseau de lumière stellaire qui se consume et renaît de ses cendres, aux Confins du système. Huit phases, huit lueurs : il se consume, renaît, et sa dernière aube doit être survécue.",
    "where": [
     "data/enemies/phenix.json"
@@ -128462,6 +128528,12 @@
    ]
   },
   {
+   "fr": "Une boule de givre assise sur son nuage, qui ne le quitte jamais. Quand elle souffle, tous les nuages autour gèlent : on y glisse jusqu'au bord.",
+   "where": [
+    "data/enemies/givron.json"
+   ]
+  },
+  {
    "fr": "Une boule de gui grosse comme une hutte, pendue à rien : ses baies gluantes collent aux pieds, et son cœur attire tout ce qui passe.",
    "where": [
     "data/enemies/grand_gui.json"
@@ -129071,6 +129143,12 @@
    ]
   },
   {
+   "fr": "Une hirondelle d'orage qui trace d'un cri une colonne dans le ciel. La foudre tombe dedans juste après : sors-en.",
+   "where": [
+    "data/enemies/zebrelle.json"
+   ]
+  },
+  {
    "fr": "Une image",
    "where": [
     "server/site/assets.js",
@@ -129250,6 +129328,12 @@
    "fr": "Une morille sur son pied pâle : elle garde sa place et souffle ses spores en trois arcs.",
    "where": [
     "data/enemies/morillon.json"
+   ]
+  },
+  {
+   "fr": "Une méduse de brume grise. Elle referme autour de toi un cercle de signes violets : restes-y, et tes sauts retombent court.",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -136849,6 +136933,12 @@
    "fr": "ZR",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Zébrelle",
+   "where": [
+    "data/enemies/zebrelle.json"
    ]
   },
   {
