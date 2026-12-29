@@ -10,6 +10,7 @@
 #include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/WorldFx.h"
+#include "game/gameplay/entities/Mechanics6.h"
 #include "game/outremonde/Partie.h"
 #include "game/player/Player.h"
 #include "game/powers/Powers.h"
@@ -284,7 +285,9 @@ void Player::handleAttack(GameWorld& w, const PlayerInput& in, float dt) {
 void Player::handleInteract(GameWorld& w, const PlayerInput& in) {
     if (!in.isPressed(Action::Interact)) return;
     LevelEntity* e = w.nearestInteractable();
-    if (e && grounded_) {
+    // L'Outremonde: in flight, the Hélico lets go of the crate on her hook (nothing else is used from the air).
+    const auto* crate = formes_.current() == outremonde::Forme::Helico ? dynamic_cast<const CarryBlockEntity*>(e) : nullptr;
+    if (e && (grounded_ || (crate && crate->carried()))) {
         interactTimer_ = 0.3f;
         if (!mount_) anim.play("interact", true);
         e->interact(w);
@@ -457,6 +460,8 @@ void Player::chooseAnimation() {
                 clip = "charge";
             } else if (formes_.bounce > 0.0f && formes_.current() == outremonde::Forme::Ressort) {
                 clip = "wall";
+            } else if (formes_.spinning) {  // Outremonde: the Hélico's rotor lifting her
+                clip = "fly";
             } else if (castTimer_ > 0.0f && grounded_ && std::abs(vel.x) < 40.0f) {
                 clip = "cast";
             } else if (grounded_ || heldStill_) {  // 2.92: held at the level's start, standing as she appeared

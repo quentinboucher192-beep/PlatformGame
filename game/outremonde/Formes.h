@@ -121,6 +121,15 @@ inline constexpr float kRessortKick = 40.0f;
 /// light (half its radius) melts her back into Nova after kOmbreMelt s in it.
 inline constexpr float kOmbreSneak = 60.0f;
 inline constexpr float kOmbreMelt = 0.5f;
+/// Hélico: Jump held lifts her at kHelicoLift px/s while her rotor lasts (kHelicoRotor s of flight, back at kHelicoRest
+/// s per s once she stands); across, kHelicoSpeed px/s. Her rotor, lifting, blows away a dust cloud (om_poussiere) that
+/// comes within kHelicoBlow px of her in kHelicoBlowTime s.
+inline constexpr float kHelicoLift = 80.0f;
+inline constexpr float kHelicoSpeed = 110.0f;
+inline constexpr float kHelicoRotor = 3.0f;
+inline constexpr float kHelicoRest = 1.5f;
+inline constexpr float kHelicoBlow = 40.0f;
+inline constexpr float kHelicoBlowTime = 0.4f;
 inline constexpr float kRessortFree = 0.35f;  // s she flies as a wall sent her, the stick ignored (a chimney, not one wall)
 
 /// The forms of a player, in the simulation (hashed while she owns one: simulationStateHash).
@@ -139,6 +148,8 @@ struct FormeState {
     float railV = 0.0f;          // … and how fast (px/s, along its direction)
     float charge = 0.0f;         // Ressort: s of Jump held on the ground (her leap, charging)
     float melt = 0.0f;           // Ombre: s she has stood in the core of a light
+    float rotor = 0.0f;          // Hélico: s of flight her rotor has spent (0: rested)
+    bool spinning = false;       // Hélico: her rotor lifted her at her last step (it blows dust: PoussiereEntity)
     // Display only.
     float refused = 0.0f;  // s left of the wheel's « no room here »
     float morph = 0.0f;    // s left of the change shown (kMorphTime)

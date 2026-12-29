@@ -461,6 +461,10 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         stepSpring(w, in, dt);
         return;
     }
+    if (!inWater && !mount_ && formes_.current() == outremonde::Forme::Helico && state_ != PlayerState::Climb && state_ != PlayerState::Slide) {
+        stepRotor(w, in, dt);
+        return;
+    }
     if (state_ == PlayerState::Climb) {
         stepClimb(w, in, dt);
         return;
@@ -699,6 +703,29 @@ void Player::stepSpring(GameWorld& w, const PlayerInput& in, float dt) {
         w.playSound("sounds/wall_jump.wav", box.center(), 0.75f);
         w.particles().emit("wall_kick_puff", {vx > 0.0f ? box.right() : box.x, box.center().y}, 1.0f, {-signf(vx), 0.0f});
     }
+    settleMoveState(w, dt);
+}
+
+void Player::stepRotor(GameWorld& w, const PlayerInput& in, float dt) {
+    using namespace outremonde;
+    const float mx = controlEnabled ? in.move.x : 0.0f;
+    const float g = cfg_.gravity();
+    if (std::abs(mx) > 0.1f && attackTimer_ <= 0.0f) facing = signf(mx);
+    dropThrough(w, in);
+    vel.x = approach(vel.x, mx * kHelicoSpeed * curseSpeed(), (grounded_ ? cfg_.groundAcceleration : cfg_.airAcceleration) * dt);
+    // Jump held: her rotor lifts her, slowly, as long as it lasts; spent, she falls (it comes back once she stands).
+    formes_.spinning = controlEnabled && in.isHeld(Action::Jump) && formes_.rotor < kHelicoRotor;
+    if (formes_.spinning) {
+        formes_.rotor = std::min(kHelicoRotor, formes_.rotor + dt);
+        vel.y = approach(vel.y, -kHelicoLift * curseSpeed(), g * 1.5f * dt);
+        jumpBufferTimer_ = 0.0f;
+        coyoteTimer_ = 0.0f;
+    } else {
+        if (grounded_) formes_.rotor = std::max(0.0f, formes_.rotor - kHelicoRest * dt);
+        vel.y = std::min(vel.y + g * (vel.y > 0.0f ? cfg_.fallGravityMultiplier : 1.0f) * dt, cfg_.maxFallSpeed);
+    }
+    wallDir_ = 0;
+    moveAndCollide(w, dt);
     settleMoveState(w, dt);
 }
 

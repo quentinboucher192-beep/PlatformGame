@@ -994,7 +994,7 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 | Poisson (haut-droite) | nage libre et rapide sous l'eau, sans poids ; remonte les courants (ils ne la portent qu'au quart) ; bondit hors de l'eau | hors de l'eau, de petits bonds lents, aucun second saut ; n'attaque pas | Le Léviathan pâle | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
 | Ressort (bas-droite) | un saut chargé très haut (Saut tenu au sol), rebondit d'un mur à l'autre (cheminées) | ne court pas : avance par bonds ; n'attaque pas | L'Horloge sans aiguilles | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
 | Ombre (bas-gauche) | passe les grilles et les rideaux de plasma ; aucune créature ne la voit quand elle avance lentement (un boss, si) | ne ramasse rien, n'ouvre aucun coffre, n'attaque pas ; fond au cœur d'une lumière | Le Jardinier renversé | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
-| Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossible à prendre |
+| Hélicoptère (haut-gauche) | vole lentement vers le haut (Saut tenu) ; souffle les nuages de poussière ; emporte une caisse au crochet | rotor limité à 3 s de vol (barre « Rotor »), qui revient au sol ; n'attaque pas | Le Berger des lunes | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
 
 ### La Boule
 
@@ -1112,6 +1112,25 @@ La taille de Nova et ses gestes (saut, course, échelles, montures), en silhouet
   cadres et clips, repeinte en ombre).
 * Elle ne change rien sans elle (même preuve que les autres formes).
 
+### L'Hélicoptère
+
+Une cabine basse de 18×16 px (le casque de Nova, sa visière en pare-brise), une queue, des patins, un rotor.
+
+* **Elle vole lentement** (`Player::stepRotor`) : Saut tenu, le rotor la monte à 80 px/s (`kHelicoLift`) tant qu'il
+  lui reste du vol, 3 s en tout (`kHelicoRotor`, `FormeState::rotor`, dans l'empreinte tant qu'il n'est pas
+  reposé). Lâché ou épuisé, elle retombe comme Nova ; **le rotor ne revient qu'au sol**, 1,5 s de vol par seconde
+  posée (`kHelicoRest`). La barre « Rotor », sous l'énergie, montre ce qui reste. De côté : 110 px/s, au sol comme
+  en l'air. Ni second saut, ni mur, ni attaque ; dans l'eau, elle nage comme Nova.
+* **Elle souffle la poussière** (`om_poussiere`) : un nuage solide pour tout le monde, même pour elle au sol. Son
+  rotor qui la soulève à 40 px ou moins du nuage (`kHelicoBlow`) pendant 0,4 s (`kHelicoBlowTime`) le dissipe pour
+  le reste de la visite.
+* **Elle emporte une caisse au crochet** (`carry_block`) : prise comme Nova (Interagir), elle reste au-dessus d'elle
+  au sol ; en vol, dès qu'il y a la place sous elle, elle pend à son crochet. Interagir en vol la lâche : elle tombe
+  droit, de là où elle pend. Au sol, Interagir la lance comme Nova. Pas de coffre au crochet : la fiche le dit.
+* Planche : `sprites/player/nova_helico.png` (`tools/assetgen/characters/nova_helico.py` : cadres de 32×24, pivot
+  [16, 24], ses clips dont `fly`, les autres clips de Nova en alias).
+* Elle ne change rien sans elle (même preuve que les autres formes).
+
 ### Ce que Mini ouvre dans le monde
 
 `tools/levelgen/outremonde_formes.py`, appelé à la fin de `outremonde.py` (rien de ce qui existait ne bouge,
@@ -1190,6 +1209,7 @@ gouttière.
 | `om_gouttiere` « Gouttière » (`style` `pente` ou `looping`, `flip` : la pente monte vers la gauche) | ni mur ni sol pour personne : une ligne en travers de son rectangle qui porte la Boule seule. `pente` : du bas d'un côté au haut de l'autre, 8 px à plat à chaque bout (le haut arrive au ras du bord supérieur du rectangle : y poser la corniche). `looping` : le long du bas, un tour d'anneau haut comme le rectangle, puis la suite du bas. Elle prend une Boule qui roule ou retombe sur sa ligne (partout sur une pente, aux deux bouts plats d'un looping). Un looping de 6 cases de haut demande ~256 px/s au pied (`GutterEntity::ringSpeed`, 85 % de la pointe) : sans cet élan, elle ressort par où elle est entrée. Garder le rectangle libre de murs |
 | `om_battant` « Battant » | un mur pour tout le monde (Nova, son dash, les créatures) ; une Boule qui arrive dessus à 240 px/s ou plus (`kFlapSpeed`, 80 % de sa pointe) le pousse et passe, dans un sens comme dans l'autre ; il retombe 0,25 s après son passage, **une fois la place libre** : il attend tant qu'un joueur, une créature ou un bloc poussé s'y trouve (il n'enferme et n'écrase personne) ; un compagnon n'a pas de corps, un battant refermé ne le retient pas. Prévoir de chaque côté la place de l'élan (~8 cases de plat depuis l'arrêt). C'est le passage que **seule** la Boule ouvre, et seulement lancée |
 | `om_grille` « Grille » | des barreaux de fer de haut en bas, par cases de 16 px : un mur pour tout le monde (Nova, les autres formes, les créatures) ; l'Ombre passe entre ses barreaux (tag `ShadowPass`). C'est le passage que **seule** l'Ombre ouvre |
+| `om_poussiere` « Nuage de poussière » | un mur de poussière épaisse, par cases de 16 px : solide pour tout le monde ; le rotor de l'Hélicoptère qui la soulève tout près (40 px) pendant 0,4 s le dissipe pour le reste de la visite. C'est le passage que **seul** l'Hélicoptère ouvre |
 
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
 planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png`, `nova_geante.png`
@@ -1198,14 +1218,16 @@ La Boule a ses propres scripts, qui n'écrivent que des images neuves : `sprites
 (`tools/assetgen/characters/nova_boule.py` : cadres de 20×20, pivot [10, 20], ses clips `roll` et `bounce`, les autres
 clips de Nova en alias) et `sprites/objects/outremonde_boule.png`
 (`tools/assetgen/environment/outremonde_boule_art.py` : rail, lumière du rail, jambe de force, battant, charnière).
-Le Poisson, le Ressort et l'Ombre aussi : `sprites/player/nova_poisson.png`, `nova_ressort.png`, `nova_ombre.png`
-(`tools/assetgen/characters/nova_poisson.py`, `nova_ressort.py`, `nova_ombre.py`) et `sprites/objects/outremonde_ombre.png`
-(`tools/assetgen/environment/outremonde_ombre_art.py` : grille, linteau, reflet qui descend un barreau).
+Le Poisson, le Ressort, l'Ombre et l'Hélicoptère aussi : `sprites/player/nova_poisson.png`, `nova_ressort.png`,
+`nova_ombre.png`, `nova_helico.png` (`tools/assetgen/characters/nova_poisson.py`, `nova_ressort.py`, `nova_ombre.py`,
+`nova_helico.py`), `sprites/objects/outremonde_ombre.png` (`tools/assetgen/environment/outremonde_ombre_art.py` :
+grille, linteau, reflet qui descend un barreau) et `sprites/objects/outremonde_helico.png`
+(`tools/assetgen/environment/outremonde_helico_art.py` : cases de poussière qui tournent, bouffées arrachées).
 
 **Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : ces scripts acceptent `--scale 2|4 --out DOSSIER` et
 écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
 elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
-lui-même ; Mini ×4, Foreuse, Géante, Boule, Poisson, Ressort et Ombre : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+lui-même ; Mini ×4, Foreuse, Géante, Boule, Poisson, Ressort, Ombre et Hélicoptère : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
 
 ### Comment c'est fait
 

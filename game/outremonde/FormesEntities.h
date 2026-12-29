@@ -140,8 +140,26 @@ private:
     mechart::Look look_;
 };
 
+/// A dust cloud (« om_poussiere »): a wall for everybody; the Hélico's rotor, lifting her within kHelicoBlow px of it
+/// for kHelicoBlowTime s, blows it away for the rest of the visit.
+class PoussiereEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    void digest(std::vector<float>& out) const override { out.push_back(blow_), out.push_back(gone_ ? 1.0f : 0.0f); }
+    bool gone() const { return gone_; }
+
+private:
+    mechart::Look look_;
+    uint32_t collider_ = 0;
+    float blow_ = 0.0f;  // s the rotor has worked at it
+    bool gone_ = false;
+};
+
 namespace outremonde {
-/// What only a form passes (crevice, wire, soft_earth, om_gouttiere, om_battant, om_grille): L'Outremonde's own objects, as ObjetsMonde's — never in the
+/// What only a form passes (crevice, wire, soft_earth, om_gouttiere, om_battant, om_grille, om_poussiere): L'Outremonde's own objects, as ObjetsMonde's — never in the
 /// editor's list, so no level of a player holds one (a game of the same rules that does not know them would play another world).
 void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry);
 }  // namespace outremonde

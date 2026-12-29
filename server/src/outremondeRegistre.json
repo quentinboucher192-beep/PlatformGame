@@ -132,8 +132,8 @@
    "limit": "Rotor limité (barre d'endurance), ne peut pas attaquer.",
    "mount": true,
    "name": "Hélicoptère géant",
-   "opens": "Vole lentement vers le haut, soulève un bloc ou un coffre au crochet, souffle les nuages de poussière.",
-   "ready": false
+   "opens": "Vole lentement vers le haut, emporte une caisse au crochet, souffle les nuages de poussière.",
+   "ready": true
   }
  ],
  "gardienRecompense": [

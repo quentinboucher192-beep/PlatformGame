@@ -399,6 +399,54 @@ void GrilleEntity::render(RenderContext& ctx) {
                            Color{255, 255, 255, 200});
 }
 
+// ----------------------------------------------------------------------------- dust cloud
+
+void PoussiereEntity::init(GameWorld& w) {
+    collider_ = w.physics().add(box, ColliderKind::Solid, 0, this);
+    look_ = mechart::lookNear(w, box);
+}
+
+void PoussiereEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (gone_) return;
+    bool blown = false;  // the rotor's lift of her last step (her own step comes after the world's)
+    w.forEachPlayer([&](Player& p) {
+        blown = blown || (p.alive() && p.formes().spinning && p.box.expanded(outremonde::kHelicoBlow).intersects(box));
+    });
+    blow_ = blown ? blow_ + dt : std::max(0.0f, blow_ - dt);
+    if (blow_ < outremonde::kHelicoBlowTime) return;
+    gone_ = true;
+    w.physics().setEnabled(collider_, false);
+    w.particles().emit("dust_run", box.center(), std::max(2.0f, box.w * box.h / 256.0f));
+    w.playSound("sounds/glide_open.wav", box.center(), 0.7f, 0.8f);
+}
+
+void PoussiereEntity::render(RenderContext& ctx) {
+    if (gone_) return;
+    // Tiles of 16 px across it, each a frame further on so that it churns; thinner while the rotor works at it.
+    constexpr const char* kSheetHelico = "sprites/objects/outremonde_helico";
+    const Color base = mechart::metal(look_, {236, 230, 214, 255});
+    const float thin = 1.0f - 0.5f * std::clamp(blow_ / outremonde::kHelicoBlowTime, 0.0f, 1.0f);
+    const Color tint{base.r, base.g, base.b, static_cast<uint8_t>(255 * thin)};
+    const uint32_t seed = mechart::seedOf(id());
+    const int step = static_cast<int>(ctx.time * 5.0f + static_cast<float>(seed % 7U));
+    int row = 0;
+    for (float y = 0.0f; y < box.h - 0.01f; y += kTile, ++row) {
+        const float h = std::min(kTile, box.h - y);
+        int col = 0;
+        for (float x = 0.0f; x < box.w - 0.01f; x += kTile, ++col) {
+            const float w = std::min(kTile, box.w - x);
+            const Rect part{0.0f, 0.0f, w, h};
+            mechart::drawSheet(ctx, kSheetHelico, "dust" + std::to_string((step + row + col * 3) % 4), {box.x + x, box.y + y, w, h}, tint, &part);
+        }
+    }
+    if (blow_ > 0.0f)  // puffs torn off its top
+        for (int i = 0; i < 3; ++i) {
+            const float k = std::fmod(ctx.time * 1.6f + i * 0.33f, 1.0f);
+            mechart::drawSheet(ctx, kSheetHelico, "dust_puff" + std::to_string(std::min(2, static_cast<int>(k * 3.0f))),
+                               {box.x + box.w * (0.2f + 0.3f * i) - 4.0f, box.y - 6.0f - k * 14.0f, 8.0f, 8.0f}, Color{255, 255, 255, 220});
+        }
+}
+
 namespace outremonde {
 void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry) {
     registry["om_gouttiere"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<GutterEntity>(o); };
@@ -407,6 +455,7 @@ void declarerFormes(std::map<std::string, EntityFactory::Creator>& registry) {
     registry["wire"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<WireEntity>(o); };
     registry["soft_earth"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<SoftEarthEntity>(o); };
     registry["om_grille"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<GrilleEntity>(o); };
+    registry["om_poussiere"] = [](const LevelObject& o) -> std::unique_ptr<LevelEntity> { return std::make_unique<PoussiereEntity>(o); };
 }
 }  // namespace outremonde
 

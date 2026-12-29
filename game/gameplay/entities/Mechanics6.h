@@ -54,7 +54,7 @@ public:
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     bool interactable() const override { return true; }
     void interact(GameWorld& w) override;
-    const char* interactPrompt() const override { return carrier_ >= 0 ? "Lancer (Bas : poser)" : "Porter"; }
+    const char* interactPrompt() const override { return carrier_ < 0 ? "Porter" : hooked_ ? "Lâcher" : "Lancer (Bas : poser)"; }
     void digest(std::vector<float>& out) const override {
         out.push_back(box.x), out.push_back(box.y), out.push_back(vx_), out.push_back(vy_), out.push_back(float(carrier_));
     }
@@ -69,6 +69,7 @@ private:
     uint32_t collider_ = 0;
     float vx_ = 0.0f, vy_ = 0.0f;
     int carrier_ = -1;  // index of the player holding it
+    bool hooked_ = false;  // L'Outremonde: on the Hélico's hook, under her (where it is placed: its carrier's form and step)
 };
 
 }  // namespace cosmic

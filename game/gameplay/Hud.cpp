@@ -621,6 +621,18 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         };
         bar("Monture", m->hp / std::max(1.0f, mm.hp), {255, 150, 170, 255}, {214, 60, 96, 255}, m->hp <= mm.hp * 0.25f);
         bar("Endurance", m->stamina / std::max(1.0f, mm.stamina), {255, 226, 120, 255}, {222, 150, 40, 255}, m->stamina < mm.stamina * 0.2f);
+    } else if (p.forme() == outremonde::Forme::Helico) {
+        // L'Outremonde: the Hélico's rotor, what flight it has left, after its name (measured: never under it).
+        const float lh = S(12), fs = S(14);
+        const float bx = frame.x + ui.text().measure("Rotor", FontFace::Bold, fs).x + S(10);
+        const float left = 1.0f - p.formes().rotor / outremonde::kHelicoRotor;
+        const Rect fr{bx, frame.bottom() + S(10), std::max(S(40), frame.right() - bx), lh};
+        ui.label("Rotor", {frame.x, fr.center().y}, 14.0f * k, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+        r.fillRoundedRect(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
+        const Rect fl{fr.x, fr.y, fr.w * std::clamp(left, 0.0f, 1.0f), fr.h};
+        r.fillRoundedRectGradient(fl, S(4), {200, 236, 255, 255}, {96, 150, 214, 255});
+        if (left < 0.2f) r.fillRoundedRect(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 8))});
+        r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
     }
 }
 

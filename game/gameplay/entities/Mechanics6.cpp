@@ -11,6 +11,7 @@
 #include "game/gameplay/entities/ClockworkCommon.h"
 #include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/outremonde/Formes.h"
 
 namespace cosmic {
 
@@ -85,6 +86,16 @@ void CarryBlockEntity::interact(GameWorld& w) {
         w.playSound("sounds/ui_move.wav", box.center(), 0.6f, 0.8f);
         return;
     }
+    // L'Outremonde: the Hélico in the air lets go of the crate on her hook: it falls from under her.
+    if (hooked_ && !w.physics().overlapsSolid(box)) {  // (she has moved since it was hung: never let it go in a wall)
+        carrier_ = -1;
+        hooked_ = false;
+        vx_ = p.vel.x;
+        vy_ = std::max(0.0f, p.vel.y);
+        w.physics().setEnabled(collider_, true);
+        w.playSound("sounds/ui_move.wav", box.center(), 0.6f, 0.7f);
+        return;
+    }
     const Rect front{p.facing > 0 ? p.box.right() + 2.0f : p.box.x - box.w - 2.0f, p.box.bottom() - box.h, box.w, box.h};
     // 2.216 (kCarriedFirstSimulation): Down held sets it down on the ground in front of her, if nothing stands there.
     if (w.simulationVersion() >= kCarriedFirstSimulation && p.aimDirection().y > 0.0f) {
@@ -114,9 +125,14 @@ void CarryBlockEntity::fixedUpdate(GameWorld& w, float dt) {
     if (carrier_ >= 0) {
         const Player& p = w.playerAt(std::min(carrier_, w.teamSize() - 1));
         if (p.alive()) {
-            place(w, {p.box.center().x - box.w * 0.5f, p.box.y - box.h - 2.0f, box.w, box.h}, p.vel);
+            // L'Outremonde: the Hélico in the air carries it on her hook, under her (on the ground, as Nova: overhead).
+            // Only where it has room under her: low over the ground, it stays overhead.
+            const Rect under{p.box.center().x - box.w * 0.5f, p.box.bottom() + 6.0f, box.w, box.h};
+            hooked_ = p.forme() == outremonde::Forme::Helico && !p.grounded() && !w.physics().overlapsSolid(under);
+            place(w, hooked_ ? under : Rect{under.x, p.box.y - box.h - 2.0f, box.w, box.h}, p.vel);
             return;
         }
+        hooked_ = false;
         carrier_ = -1;  // its carrier fell: it drops where it is
         vx_ = vy_ = 0.0f;
         w.physics().setEnabled(collider_, true);
@@ -179,6 +195,7 @@ bool CarryBlockEntity::handleAction(GameWorld& w, const std::string& action, con
 
 void CarryBlockEntity::render(RenderContext& ctx) {
     // 2.181: a light crate with a carrying strap, one of three.
+    if (carrier_ >= 0 && hooked_) ctx.r.drawLine({box.center().x, box.y - 6.0f}, {box.center().x, box.y}, Color{40, 36, 30, 255}, 1.0f);  // the hook's rope
     mechart::draw(ctx, mechart::variant("carry", 3, mechart::seedOf(id())), box);
 }
 

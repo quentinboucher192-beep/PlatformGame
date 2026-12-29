@@ -1,0 +1,47 @@
+{
+ "texture": "sprites/objects/outremonde_helico.png",
+ "frames": {
+  "dust0": [
+   0,
+   0,
+   16,
+   16
+  ],
+  "dust1": [
+   16,
+   0,
+   16,
+   16
+  ],
+  "dust2": [
+   32,
+   0,
+   16,
+   16
+  ],
+  "dust3": [
+   48,
+   0,
+   16,
+   16
+  ],
+  "dust_puff0": [
+   0,
+   16,
+   8,
+   8
+  ],
+  "dust_puff1": [
+   8,
+   16,
+   8,
+   8
+  ],
+  "dust_puff2": [
+   16,
+   16,
+   8,
+   8
+  ]
+ }
+}

@@ -29,9 +29,9 @@ const FormeInfo kInfos[kFormes] = {
      {kDiag, kDiag}, true, false, true, 1},
     {"ombre", "Ombre", "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
      "Ne ramasse rien, n'ouvre pas les coffres, fond à la lumière.", "Le Jardinier renversé", true, {-kDiag, kDiag}, true, false, true, 1},
-    {"helico", "Hélicoptère géant", "Vole lentement vers le haut, soulève un bloc ou un coffre au crochet, souffle les nuages de poussière.",
+    {"helico", "Hélicoptère géant", "Vole lentement vers le haut, emporte une caisse au crochet, souffle les nuages de poussière.",
      "Rotor limité (barre d'endurance), ne peut pas attaquer.",
-     "Le Berger des lunes", false, {-kDiag, -kDiag}, true, false, true, 1},
+     "Le Berger des lunes", true, {-kDiag, -kDiag}, true, false, true, 1},
 };
 
 }  // namespace
@@ -114,6 +114,16 @@ PlayerConfig formeConfig(const PlayerConfig& base, Forme f) {
             c.wallJumpVelocity = {base.wallJumpVelocity.x * 0.4f, 0.0f};
             c.climbSpeed = base.climbSpeed * 0.4f;
             c.swimSpeed = kPoissonSwim;
+            break;
+        }
+        case Forme::Helico: {
+            // A cabin wider than Nova, low: her rotor (Player::stepRotor) lifts her; on the ground she taxis.
+            c.size = {18.0f, 16.0f};
+            c.slideSize = c.size;
+            c.maxRunSpeed = kHelicoSpeed;
+            c.walkSpeed = kHelicoSpeed;
+            c.slideSpeed = kHelicoSpeed;
+            c.airJumps = 0;
             break;
         }
         case Forme::Ressort: {
@@ -261,6 +271,8 @@ bool Player::takeForme(GameWorld& w, Forme f, bool quiet) {
     formes_.forme = static_cast<uint8_t>(f);
     formes_.charge = 0.0f;
     formes_.melt = 0.0f;
+    formes_.rotor = 0.0f;
+    formes_.spinning = false;
     cfg_ = formeConfig(baseCfg_, f);
     setHitbox(cfg_.size);
     // Room for its box here (what this form passes through is not in its way): on her feet, or a little to a side when
@@ -368,6 +380,7 @@ void Player::takeRail(const outremonde::Rail& r, float s, float v) {
 void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
     formes_.refused = std::max(0.0f, formes_.refused - dt);
     formes_.morph = std::max(0.0f, formes_.morph - dt);
+    formes_.spinning = false;  // her rotor lifts her only in her own step (Player::stepRotor), as the Hélico
     formes_.bounce = std::max(0.0f, formes_.bounce - dt);
     // The Ressort's charge is held only standing as a spring: a blow, the water, the saddle or another form loses it.
     if (formes_.charge > 0.0f && (formes_.current() != Forme::Ressort || state_ == PlayerState::Hurt || !alive() || mount_ || inWater))
