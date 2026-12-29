@@ -234,10 +234,10 @@ struct Golden {
 /// delivered world on purpose (last: the 2.216, the crates carried in series and the summits they lead to). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "790198be0b21f6d494de93cf76d70703abc441e1d79e7183432b16661c059061";  // 2.236.0 : les trois créatures et les trésors de la Mer de nuages, ses bulles, les montures et les rives du magma ; 2.235.0 : la Mer de nuages, 933 salles, ses mers d'orage bordées de nuage ; 2.232.0 : cinq seigneurs aux Racines, 893 salles ; 2.231.0 : dix créatures de plus aux Racines ; 2.229.0 : les caisses des perchoirs sans « back » ; 2.227.0 : dix créatures de plus aux Racines, L'Écorcé sans plaques (2.226.0 : les champions dans toute leur salle)
+constexpr const char* kGoldenWorld = "870666ecc8a3d26a5f380131c89aeee4d8c83bbc65ee6f634e3f501b2110c573";  // 2.237.0 : la Mer de nuages sans sol (le trou noir), la bergerie et le Berger des lunes, 934 salles ; 2.236.0 : les trois créatures et les trésors de la Mer de nuages, ses bulles, les montures et les rives du magma ; 2.235.0 : la Mer de nuages, 933 salles, ses mers d'orage bordées de nuage ; 2.232.0 : cinq seigneurs aux Racines, 893 salles ; 2.231.0 : dix créatures de plus aux Racines ; 2.229.0 : les caisses des perchoirs sans « back » ; 2.227.0 : dix créatures de plus aux Racines, L'Écorcé sans plaques (2.226.0 : les champions dans toute leur salle)
 const Golden kGolden[] = {
-    {"", 0x26538a15a4363a68ull},
-    {"balise_-10928_2536", 0xb5eed32dc34846f7ull},
+    {"", 0xe22a9f07417b1d91ull},
+    {"balise_-10928_2536", 0x6ac0251a1906efd6ull},
 };
 
 }  // namespace
