@@ -30,6 +30,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_lacs.json",      // ... les Lacs du dessous
     "animations/outremonde_projectiles_racines_roles.json",  // ... les Racines, seconde vague (drupe, volute, ligule)
     "animations/outremonde_projectiles_nuages.json",    // ... la Mer de nuages (bise), 2.236
+    "animations/outremonde_projectiles_berger.json",    // ... le Berger des lunes (agnelune, lune_pleine, eclat_lune, etoile), 2.237
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
 std::vector<std::shared_ptr<AnimationSet>> moreProjectileSheets(ResourceManager& res);
