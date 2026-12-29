@@ -200,6 +200,9 @@ void EnemyDefinition::readMechanics(const Json& j) {
         m.effortCost = num(o, "effortCost", 30.0f, 0.0f, 1000.0f);
         m.effortSpeed = num(o, "effortSpeed", 170.0f, 20.0f, 600.0f);
         m.seat = num(o, "seat", 0.45f, 0.0f, 1.0f);
+        m.accel = num(o, "accel", 1.0f, 0.5f, 2.0f);  // 2.236
+        m.weight = num(o, "weight", 1.0f, 0.5f, 2.0f);
+        m.glide = num(o, "glide", 1.0f, 0.5f, 2.0f);
         if (const auto it = o.find("attacks"); it != o.end() && it->is_array())
             for (const Json& a : *it) {
                 if (!a.is_object() || m.attacks.size() >= EnemyMount::kMaxAttacks) continue;
@@ -264,6 +267,10 @@ void EnemyDefinition::writeMechanics(Json& j) const {
                       {"speed", mount->speed},            {"jump", mount->jump},               {"stamina", mount->stamina},
                       {"staminaRegen", mount->staminaRegen}, {"effortCost", mount->effortCost}, {"effortSpeed", mount->effortSpeed},
                       {"seat", mount->seat},              {"attacks", attacks}};
+        // 2.236: written only when set (a mount of before keeps its definition, and its fingerprint, to the byte).
+        if (mount->accel != 1.0f) j["mount"]["accel"] = mount->accel;
+        if (mount->weight != 1.0f) j["mount"]["weight"] = mount->weight;
+        if (mount->glide != 1.0f) j["mount"]["glide"] = mount->glide;
     }
 }
 

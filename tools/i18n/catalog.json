@@ -3474,6 +3474,12 @@
    ]
   },
   {
+   "fr": "Accélération x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Accélérer",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -13704,6 +13710,12 @@
    ]
   },
   {
+   "fr": "Banc de nuage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Bande passante",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -20114,6 +20126,12 @@
    ]
   },
   {
+   "fr": "Cerfrêne",
+   "where": [
+    "data/enemies/cerfrene.json"
+   ]
+  },
+  {
    "fr": "Certaines bêtes passent là où la pierre ment. Suis-la des yeux avant de la suivre.",
    "where": [
     "data/outremonde/outremonde.json"
@@ -23754,6 +23772,12 @@
    "fr": "Circuit logique",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cirrelle",
+   "where": [
+    "data/enemies/cirrelle.json"
    ]
   },
   {
@@ -29403,6 +29427,12 @@
    ]
   },
   {
+   "fr": "Coup d'aile",
+   "where": [
+    "data/enemies/cirrelle.json"
+   ]
+  },
+  {
    "fr": "Coup d'écusson",
    "where": [
     "data/enemies/ecussonne.json"
@@ -29424,6 +29454,12 @@
    "fr": "Coup de bardeau",
    "where": [
     "data/enemies/aubier.json"
+   ]
+  },
+  {
+   "fr": "Coup de bois",
+   "where": [
+    "data/enemies/cerfrene.json"
    ]
   },
   {
@@ -29483,6 +29519,12 @@
     "data/enemies/bulwark.json",
     "data/enemies/forge_bulwark.json",
     "data/enemies/frost_bulwark.json"
+   ]
+  },
+  {
+   "fr": "Coup de langue",
+   "where": [
+    "data/enemies/grimpaud.json"
    ]
   },
   {
@@ -30492,6 +30534,12 @@
     "data/enemies/burrower.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json"
+   ]
+  },
+  {
+   "fr": "Crachat de sève",
+   "where": [
+    "data/enemies/grimpaud.json"
    ]
   },
   {
@@ -51367,6 +51415,12 @@
    ]
   },
   {
+   "fr": "Grimpaud",
+   "where": [
+    "data/enemies/grimpaud.json"
+   ]
+  },
+  {
    "fr": "Grimpe à l'échelle",
    "where": [
     "game/raid/nav/Intent.cpp"
@@ -56966,6 +57020,12 @@
    "fr": "Jet d'artère",
    "where": [
     "data/raids/asterion/coeur/zone_2.json"
+   ]
+  },
+  {
+   "fr": "Jet d'eau",
+   "where": [
+    "data/enemies/ondoyelle.json"
    ]
   },
   {
@@ -79039,6 +79099,12 @@
    ]
   },
   {
+   "fr": "Morsure pâle",
+   "where": [
+    "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
    "fr": "Mort",
    "where": [
     "ui/widgets/HitPartsView.cpp"
@@ -84611,6 +84677,18 @@
    "fr": "Ondine",
    "where": [
     "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Ondoyelle",
+   "where": [
+    "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
+   "fr": "Ondulation",
+   "where": [
+    "data/enemies/ondoyelle.json"
    ]
   },
   {
@@ -90610,6 +90688,12 @@
    ]
   },
   {
+   "fr": "Petit nuage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Petit scarabée bioluminescent. Patrouille les corniches et mord ce qui s'approche.",
    "where": [
     "data/enemies/glowmite.json"
@@ -91392,6 +91476,12 @@
     "data/enemies/nightwing.json",
     "data/enemies/wyverne.json",
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Piqué de brume",
+   "where": [
+    "data/enemies/cirrelle.json"
    ]
   },
   {
@@ -93402,6 +93492,12 @@
    "where": [
     "server/site/fiche.js",
     "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Poids x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -105939,6 +106035,7 @@
   {
    "fr": "Ruade",
    "where": [
+    "data/enemies/cerfrene.json",
     "data/enemies/grenaillon.json"
    ]
   },
@@ -114306,6 +114403,12 @@
    "fr": "Souffle bleu",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Souffle d'aigrettes",
+   "where": [
+    "data/enemies/cirrelle.json"
    ]
   },
   {
@@ -125980,6 +126083,12 @@
    ]
   },
   {
+   "fr": "Un gros crapaud d'écorce aux doigts collants, qui monte le long des racines pendantes. Dompté, il emporte Nova sur les murs, plus vite et à moindre effort que le drake grimpeur, mais il est lent au sol.",
+   "where": [
+    "data/enemies/grimpaud.json"
+   ]
+  },
+  {
    "fr": "un groupe",
    "where": [
     "server/src/raidWorld.ts"
@@ -126050,6 +126159,12 @@
    "fr": "Un insecte-feuille aux ailes roses : il se replie en fléchette, pique, puis reste étourdi un instant.",
    "where": [
     "data/enemies/phyllie.json"
+   ]
+  },
+  {
+   "fr": "Un jeune cerf de frêne aux bois de racine, une selle de mousse sur le dos. Affaibli, il se laisse monter : moins rapide que le drake coureur, il part plus vite et bondit plus haut.",
+   "where": [
+    "data/enemies/cerfrene.json"
    ]
   },
   {
@@ -127990,6 +128105,12 @@
    ]
   },
   {
+   "fr": "Une longue anguille pâle à nageoire de voile, qui ondule dans l'eau noire des lacs. Domptée, elle y file avec Nova plus vite que le drake nageur ; sur la terre, elle n'avance qu'en se tortillant.",
+   "where": [
+    "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
    "fr": "Une longue queue blanche et bleue.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -128356,6 +128477,12 @@
    "fr": "Une racine arquée qui avance comme une chenille : elle plonge la tête dans le sol et fait jaillir des pousses sous tes pieds.",
    "where": [
     "data/enemies/marcotte.json"
+   ]
+  },
+  {
+   "fr": "Une raie de brume aux ailes de voile, montée de la mer de nuages jusque sous les racines. Domptée, elle porte Nova d'un long vol plané : elle descend bien plus lentement que la wyverne, mais monte moins fort.",
+   "where": [
+    "data/enemies/cirrelle.json"
    ]
   },
   {
@@ -132605,6 +132732,12 @@
    "fr": "vol plané",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Vol plané : descente x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {

@@ -25386,6 +25386,26 @@
     "Formes de Nova : le Ressort (bas-droite de la roue) est prêt. Il ne court pas : il avance par bonds. Saut tenu au sol charge un saut jusqu'à plus de deux fois celui de Nova ; en l'air, un mur le renvoie, et dans une cheminée il monte de mur en mur. Il n'attaque pas.": "Nova's forms: the Spring (bottom right of the wheel) is ready. It does not run: it moves in hops. Holding Jump on the ground charges a leap up to more than twice Nova's; in the air a wall springs it back, and in a chimney it climbs from wall to wall. It cannot attack.",
     "Formes de Nova : l'Ombre (bas-gauche de la roue) est prête. Elle passe entre les barreaux des grilles et traverse les rideaux de plasma sans dégâts ; quand elle avance lentement, aucune créature ne la voit (un boss, si). Elle ne ramasse rien, n'ouvre aucun coffre, n'attaque pas, et au cœur d'une lumière elle fond et redevient Nova.": "Nova's forms: the Ombre, a shadow (bottom left of the wheel), is ready. She slips between the bars of grates and passes through plasma curtains unharmed; while she moves slowly, no creature sees her (a boss does). She picks nothing up, opens no chest, cannot attack, and in the heart of a light she melts back into Nova.",
     "Formes de Nova : l'Hélicoptère (haut-gauche de la roue) est prêt. Saut tenu, il monte lentement tant que son rotor tient (3 s de vol, la barre « Rotor » sous l'énergie), et le rotor ne revient qu'au sol. Il souffle les nuages de poussière qui barrent le passage, et une caisse portée pend à son crochet en vol (Interagir la lâche). Il n'attaque pas. Les huit formes de la roue sont maintenant toutes prêtes.": "Nova's forms: the Helicopter (top left of the wheel) is ready. With Jump held it rises slowly while its rotor lasts (3 s of flight, the \"Rotor\" bar under the energy), and the rotor only comes back on the ground. It blows away the dust clouds that block the way, and a carried crate hangs from its hook in flight (Interact drops it). It cannot attack. All eight forms of the wheel are now ready.",
-    "Comme la Boule et la Géante, aucune salle ne les donne encore : elles s'essaient en mode admin (« Formes de Nova » › « Toutes les formes à l'essai »). Sans elles, une partie se joue exactement comme avant (records et replays gardés).": "Like the Ball and the Giant, no room gives them yet: they can be tried in admin mode (\"Nova's forms\" › \"Try every form\"). Without them, a game plays exactly as before (records and replays kept)."
+    "Comme la Boule et la Géante, aucune salle ne les donne encore : elles s'essaient en mode admin (« Formes de Nova » › « Toutes les formes à l'essai »). Sans elles, une partie se joue exactement comme avant (records et replays gardés).": "Like the Ball and the Giant, no room gives them yet: they can be tried in admin mode (\"Nova's forms\" › \"Try every form\"). Without them, a game plays exactly as before (records and replays kept).",
+    "Accélération x": "Acceleration x",
+    "Cerfrêne": "Ashstag",
+    "Cirrelle": "Cirrel",
+    "Coup d'aile": "Wing slap",
+    "Coup de bois": "Antler strike",
+    "Coup de langue": "Tongue lash",
+    "Crachat de sève": "Sap spit",
+    "Grimpaud": "Climbtoad",
+    "Jet d'eau": "Water jet",
+    "Morsure pâle": "Pale bite",
+    "Ondoyelle": "Wavel",
+    "Ondulation": "Undulation",
+    "Piqué de brume": "Mist dive",
+    "Poids x": "Weight x",
+    "Souffle d'aigrettes": "Puff of tufts",
+    "Un gros crapaud d'écorce aux doigts collants, qui monte le long des racines pendantes. Dompté, il emporte Nova sur les murs, plus vite et à moindre effort que le drake grimpeur, mais il est lent au sol.": "A big bark toad with sticky fingers that climbs the hanging roots. Once tamed, it carries Nova up walls faster and with less effort than the climbing drake, but it is slow on the ground.",
+    "Un jeune cerf de frêne aux bois de racine, une selle de mousse sur le dos. Affaibli, il se laisse monter : moins rapide que le drake coureur, il part plus vite et bondit plus haut.": "A young ash stag with root antlers and a moss saddle on its back. Once weakened, it lets itself be ridden: slower than the running drake, it starts faster and leaps higher.",
+    "Une longue anguille pâle à nageoire de voile, qui ondule dans l'eau noire des lacs. Domptée, elle y file avec Nova plus vite que le drake nageur ; sur la terre, elle n'avance qu'en se tortillant.": "A long pale eel with a sail fin that ripples through the dark water of the lakes. Once tamed, it speeds Nova through it faster than the swimming drake; on land, it can only wriggle along.",
+    "Une raie de brume aux ailes de voile, montée de la mer de nuages jusque sous les racines. Domptée, elle porte Nova d'un long vol plané : elle descend bien plus lentement que la wyverne, mais monte moins fort.": "A mist ray with sail wings, risen from the sea of clouds to beneath the roots. Once tamed, it carries Nova on a long glide: it sinks far more slowly than the wyvern, but climbs less strongly.",
+    "Vol plané : descente x": "Glide: descent x"
   }
 }

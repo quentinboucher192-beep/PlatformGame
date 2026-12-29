@@ -362,6 +362,8 @@ private:
     void outremondeCoudre();
     void outremondeFollow(bool top = true);
     void outremondeMaps();
+    /// 2.236: her mount (Save::monture) where the visit starts: under her, or standing beside her.
+    void outremondeMonture();
     FormesHud omFormes_;  // étape 3: the badge and the wheel of the forms (the mouse written into the frames)
     /// Étape 3: the forms the guardians beaten give (a new one: granted, kept, announced).
     void outremondeFormes(bool atOnce);

@@ -3149,6 +3149,38 @@ void GameScene::outremondeStart() {
     }
     omCompanions_.start(*world_, g_.companion, showCompanion(), omSave_,
                         opt_.outremondeEssai ? OutremondeCompanions::Kind::Trial : OutremondeCompanions::Kind::Visit);  // étape 5: the companion at work
+    outremondeMonture();  // 2.236: after her form (the Géante rides nothing)
+}
+
+void GameScene::outremondeMonture() {
+    // L'Antichambre keeps nothing; a save that names no mount brings none.
+    if (opt_.outremondeEssai || omSave_.monture.empty() || !world_) return;
+    // Only a mount of this world, as the game has it: never what a save names by hand (a boss, a creature of the campaign, an
+    // entity made online). Anything else is forgotten (written so at the next save).
+    const EnemyDefinition* d = g_.content.enemy(omSave_.monture.espece);
+    if (!d || !d->mount || d->isBoss || !d->builtin || d->outremonde.empty()) {
+        omSave_.monture = {};
+        return;
+    }
+    auto def = std::make_shared<const EnemyDefinition>(*d);
+    const float hp = std::min(omSave_.monture.pv.value_or(d->mount->hp), d->mount->hp);
+    Player& p = world_->player();
+    // Under her when she rode it and her form rides (the Géante does not), where there is room for the two of them.
+    if (omSave_.monture.montee && p.alive() && outremonde::formeInfo(p.formes().current()).mount &&
+        p.mountUp(*world_, def, hp, d->mount->stamina, p.feet(), p.facing, true))
+        return;
+    // Else standing beside her: behind her back if the rock leaves room, else in front of her, else where she stands.
+    const float off = (def->size.x + p.box.w) * 0.5f + 4.0f;
+    Vec2 at = p.feet();
+    for (const float side : {-p.facing, p.facing}) {
+        const Vec2 c = p.feet() + Vec2{side * off, 0.0f};
+        if (!world_->physics().overlapsSolid(Rect::fromBottomCenter(c, def->size))) {
+            at = c;
+            break;
+        }
+    }
+    world_->parkedMounts().push_back(parkedMount(*world_, def, hp, d->mount->stamina, at, p.facing));
+    omSave_.monture.montee = false;
 }
 
 void GameScene::outremondeMaps() {
@@ -3178,6 +3210,17 @@ void GameScene::outremondeEvent(const std::string& source, const std::string& tr
             omSave_.powers.push_back(source);
             changed = true;
         }
+    } else if (source == "player" && (trigger == "mount" || trigger == "dismount" || trigger == "mountLost")) {
+        // 2.236: her mount, kept with the game (Save::monture): the one she rides or last left standing; one that ran away
+        // (its health at 0) is gone. Her death in the saddle keeps it: it comes back with her, whole.
+        const Mount* m = world_->player().mount();
+        if (trigger == "mount" && m && m->def && m->def->mount && !m->def->outremonde.empty() && m->def->builtin)
+            omSave_.monture = {m->def->id, m->hp, true};
+        else if (trigger == "dismount" && !omSave_.monture.empty())
+            omSave_.monture.montee = false;
+        else if (trigger == "mountLost")
+            omSave_.monture = {};
+        changed = !opt_.outremondeEssai;
     } else if (trigger == "checkpoint" && omSave_.balise != source) {
         omSave_.balise = source;
         changed = true;
@@ -3535,6 +3578,10 @@ void GameScene::outremondeSave() {
     // Étape 3: a life lost (the last balise, or the Seuil): she comes back as herself, whatever form she fell in.
     if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
         omSave_.formes.current = outremonde::Forme::Nova;
+    // 2.236: her mount's health as it stands (in the saddle); a life lost gives it back whole, as her hearts.
+    if (const Mount* m = world_ ? world_->player().mount() : nullptr; m && m->def && m->def->id == omSave_.monture.espece) omSave_.monture.pv = m->hp;
+    if (omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Seuil))
+        omSave_.monture.pv.reset();
     // Grand monde, step 5: the map of the whole world, the other files' cells as the save had them, this one's as seen.
     ExploredMap all;
     if (omCadre_.w > 0.0f) {
