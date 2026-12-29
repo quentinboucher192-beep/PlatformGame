@@ -791,13 +791,64 @@
     },
     {
      "default": 1.0,
+     "help": "Un léger frémissement dessiné (pixels), sans effet sur le jeu ; les vraies vagues : « Vagues : hauteur »",
      "key": "waveHeight",
-     "label": "Hauteur des vagues",
+     "label": "Clapotis de la surface",
      "max": 4.0,
      "min": 0.0,
      "since": "2.172.0",
      "step": 0.5,
      "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Hauteur des crêtes au-dessus du niveau au repos (0 : surface calme). Les rives doivent dépasser la plus haute crête",
+     "key": "swell",
+     "label": "Vagues : hauteur (cases)",
+     "max": 8.0,
+     "min": 0.0,
+     "since": "2.237.0",
+     "step": 0.25,
+     "type": "float"
+    },
+    {
+     "default": 12.0,
+     "help": "Distance d'une crête à la suivante",
+     "key": "swellLength",
+     "label": "Vagues : longueur (cases)",
+     "max": 200.0,
+     "min": 2.0,
+     "since": "2.237.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 0.5,
+     "help": "Crêtes qui passent en un point chaque seconde (sur place : gonflements par seconde)",
+     "key": "swellFrequency",
+     "label": "Vagues : fréquence (par seconde)",
+     "max": 4.0,
+     "min": 0.05,
+     "since": "2.237.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": "right",
+     "key": "swellMotion",
+     "label": "Vagues : mouvement",
+     "optionLabels": [
+      "Vers la droite",
+      "Vers la gauche",
+      "Sur place"
+     ],
+     "options": [
+      "right",
+      "left",
+      "standing"
+     ],
+     "since": "2.237.0",
+     "type": "enum"
     },
     {
      "default": "bassin",
@@ -827,6 +878,113 @@
    "size": [
     128.0,
     48.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
+    255,
+    150,
+    70,
+    255
+   ],
+   "help": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne.",
+   "id": "geyser",
+   "layer": "gameplay",
+   "name": "Geyser",
+   "props": [
+    {
+     "default": "water",
+     "key": "kind",
+     "label": "Liquide",
+     "optionLabels": [
+      "Eau",
+      "Lave",
+      "Acide de l'abîme",
+      "Eau glacée"
+     ],
+     "options": [
+      "water",
+      "lava",
+      "acid",
+      "icewater"
+     ],
+     "since": "2.237.0",
+     "type": "enum"
+    },
+    {
+     "default": 2.0,
+     "key": "columnWidth",
+     "label": "Largeur de la colonne (cases)",
+     "max": 16.0,
+     "min": 1.0,
+     "since": "2.237.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 8.0,
+     "help": "Jusqu'où le jet monte au-dessus de la bouche",
+     "key": "columnHeight",
+     "label": "Hauteur de la colonne (cases)",
+     "max": 60.0,
+     "min": 1.0,
+     "since": "2.237.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 4.0,
+     "help": "Le temps d'un jet au suivant",
+     "key": "period",
+     "label": "Période (s)",
+     "max": 60.0,
+     "min": 0.5,
+     "since": "2.237.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 1.8,
+     "help": "De sa sortie à son retour dans la bouche (montée et retombée comprises) ; aussi longue que la période : il ne retombe jamais",
+     "key": "jetTime",
+     "label": "Durée du jet (s)",
+     "max": 60.0,
+     "min": 0.2,
+     "since": "2.237.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.8,
+     "help": "La bouche bouillonne avant le jet",
+     "key": "warnTime",
+     "label": "Alerte avant le jet (s)",
+     "max": 10.0,
+     "min": 0.0,
+     "since": "2.237.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Avance son cycle d'autant (pour décaler plusieurs geysers)",
+     "key": "phase",
+     "label": "Décalage (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.237.0",
+     "step": 0.1,
+     "type": "float"
+    }
+   ],
+   "resizable": false,
+   "since": "2.237.0",
+   "size": [
+    32.0,
+    16.0
    ],
    "snap": 16.0,
    "unique": false

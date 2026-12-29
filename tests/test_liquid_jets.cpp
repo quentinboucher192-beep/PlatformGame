@@ -95,7 +95,7 @@ TEST_CASE("geysers: the cycle (warning, rise, hold, fall, rest), its phase, a je
     CHECK(s.height > 0.0f && s.height < 160.0f);
     s = geyserAt(g, 3.5f);
     CHECK(s.height == 0.0f && s.warn == 0.0f && !s.jetting);
-    CHECK(near(geyserAt(g, 5.0f).height, 160.0f));  // the next cycle
+    CHECK(near(geyserAt(g, 5.5f).height, 160.0f));  // the next cycle
     // Rising and falling never jump: one step of 1/120 s moves it by little.
     float prev = 0.0f, worst = 0.0f;
     for (int i = 0; i < 960; ++i) {

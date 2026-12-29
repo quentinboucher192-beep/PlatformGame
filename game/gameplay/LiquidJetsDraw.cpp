@@ -69,8 +69,9 @@ void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, c
             y += h;
         }
         // Its surface: the pool's top row over it.
-        const Rect top{static_cast<float>(frame) * 16.0f + u, 0.0f, sw, 16.0f};
-        r.drawWorldTexture(tex, &top, {x, s - 2.0f, sw, std::min(16.0f, box.bottom() - s + 2.0f)});
+        const float th = std::min(16.0f, box.bottom() - s + 2.0f);
+        const Rect top{static_cast<float>(frame) * 16.0f + u, 0.0f, sw, th};
+        r.drawWorldTexture(tex, &top, {x, s - 2.0f, sw, th});
         // The foam of its crests: brightest at the top of a wave.
         if (crest && swell.amp > 0.0f) {
             const float k01 = std::clamp((lift / swell.amp - 0.35f) / 0.65f, 0.0f, 1.0f);
