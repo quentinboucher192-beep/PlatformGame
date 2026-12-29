@@ -1688,6 +1688,8 @@ def salle_piege_coulee(K, R):
     E.sols = [c for c in E.sols if abs(c + 0.5 - mil) > 2]  # personne sur le levier
     magma = L.obj("damage_zone", [(E.g0 + 1) * T, (D - 2) * T, (E.d1 - E.g0 - 2) * T, 2 * T], "gameplay",
                   {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 1.0, "fall": 1.0})
+    for x in (E.g0, E.d1 - 1):  # lot E : les parapets montent d'une tuile, à la hauteur du magma (il ne déborde jamais)
+        L.solid(x, D - 2, x + 1, D - 1, K.ROCK)
     L.solid(mil - 2, D - 5, mil + 2, D - 4, K.ROCK)  # le perchoir : un double saut depuis le levier, trois tuiles au-dessus de la coulée
     levier = L.lever(mil, D, "", one_shot=False)
     L.event(levier, "activate", [{"type": "hint", "params": {"text": "Le magma monte : perche-toi !", "duration": 3.0}}], once=False)
@@ -1831,7 +1833,10 @@ def arene_changeante_magma(K, R):
     magmas, blocs = [], []
     for a, b in ((16, 24), (0, 8)):
         x0, x1 = E.u(a, b)
-        m = L.obj("damage_zone", [x0 * T, (E.A - 1) * T, (x1 - x0) * T, T], "gameplay",
+        # Lot E : une rive de roche à chaque bout de la coulée (le magma ne s'étale jamais à l'air libre).
+        L.solid(x0, E.A - 1, x0 + 1, E.A, K.ROCK)
+        L.solid(x1 - 1, E.A - 1, x1, E.A, K.ROCK)
+        m = L.obj("damage_zone", [(x0 + 1) * T, (E.A - 1) * T, (x1 - x0 - 2) * T, T], "gameplay",
                   {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 0.8, "fall": 0.8, "bounce": True})
         bloc = L.cracked_wall(x0 + 3, E.top, E.top + 1, 2)
         L.event(bloc, "break", [{"type": "hint", "params": {"text": "Le plafond se fend : le magma gagne ce côté !", "duration": 3.0}}])
