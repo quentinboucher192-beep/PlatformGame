@@ -90,7 +90,7 @@ PropDef pEnum(const char* key, const char* label, const char* def, std::vector<s
 const std::vector<std::string> kMaterials = {"ruin_stone", "ancient_metal", "crystal",     "root",
                                              "basalt",     "obsidian",      "forge_metal", "glacier_ice",
                                              "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock",
-                                             "conduit_iron", "hollow_sandstone", "drowned_slag"};
+                                             "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank"};
 const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal ancien", "Cristal",
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
@@ -291,7 +291,7 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultLayer = "terrain";
         t.props = {pEnum("style", "Style", "ruin_bridge",
                          {"ruin_bridge", "tech_ledge", "root_branch", "basalt_ledge", "chain_grate", "ice_ledge",
-                          "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate"},
+                          "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
                           "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
                           "Grille de foyer"})};
@@ -1211,6 +1211,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Tuyau des Conduits", "oneway", {{"style", "conduit_pipe"}});
     add("Corniche de sable", "oneway", {{"style", "sand_shelf"}});
     add("Grille de foyer", "oneway", {{"style", "forge_grate"}});
+    add("Banc de nuage", "solid", {{"material", "cloud_bank"}});
+    add("Petit nuage", "oneway", {{"style", "cloud_puff"}});
     add("Plateforme mobile", "moving_platform");
     add("Bulle porteuse", "bubble");
     add("Plateforme fragile", "crumble_platform");

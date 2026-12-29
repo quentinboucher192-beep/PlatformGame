@@ -51,7 +51,8 @@
       "nebula_rock",
       "conduit_iron",
       "hollow_sandstone",
-      "drowned_slag"
+      "drowned_slag",
+      "cloud_bank"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -136,7 +137,8 @@
       "snow_bridge",
       "conduit_pipe",
       "sand_shelf",
-      "forge_grate"
+      "forge_grate",
+      "cloud_puff"
      ],
      "since": "2.172.0",
      "type": "enum"

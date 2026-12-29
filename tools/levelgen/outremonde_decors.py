@@ -94,6 +94,23 @@ DECORS = {
              "fillAbove": "#0b0706", "fillBelow": "#160c0b"},
         ],
     },
+    # La Mer de nuages (2.235): dusk under the forest, its moons; the roots of the Racines hang over it, the sea of clouds
+    # fills the bottom; wisps drift in front. Drawn by tools/assetgen/environment/outremonde_nuages.py.
+    "nuages": {
+        "material": "cloud_bank",
+        "platform": "cloud_puff",
+        "backgroundColor": "#1c1844",
+        "ambientLight": "#d4d2f4",
+        "background": [
+            {"texture": "backgrounds/outremonde_nuages/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_nuages/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_nuages/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_nuages/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#120f2a", "fillBelow": "#4a3f86"},
+            {"texture": "backgrounds/outremonde_nuages/fg_brume.png", "factor": [1.15, 1.0], "offset": [0, -40],
+             "scroll": [-10, 0], "foreground": True, "tint": "#ffffffc0"},
+        ],
+    },
 }
 
 
