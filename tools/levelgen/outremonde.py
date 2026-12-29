@@ -1694,7 +1694,9 @@ def room_nuages(R):
     """2.235, la Mer de nuages : sous les nuages, une mer d'orage qui brûle et rejette vers le haut. Le sol ne reste que devant
     les passages et la balise ; entre eux, des nuages loin les uns des autres (6 à 9 cases, parfois 12 : un saut et le Dash),
     et plus haut, des éclats posés sur des nuages qu'on n'atteint qu'au Triple saut. 2.235 aussi : des nuages qui s'enfoncent
-    sous Nova vers l'orage, et des nuages qui la montent vers des éclats ; laissés, ils reviennent doucement à leur place."""
+    sous Nova vers l'orage, et des nuages qui la montent vers des éclats ; laissés, ils reviennent doucement à leur place.
+    2.236 : un trésor du ciel par salle, à revendre à la Brocante, sur un nuage où rien d'autre n'est posé."""
+    debut = len(d["objects"])
     surs = [(R.X0, R.X0 + 7) if side == "w" else (R.x1 - 7, R.x1) for side, _ in R.doors]  # a door and its stair down the wall
     surs += [(trou(R, hx, way)[0], trou(R, hx, way)[2]) for hx, way in R.holes]  # a hole, its stair, a trapdoor, a couture
     if R.balise is not None:
@@ -1751,6 +1753,7 @@ def room_nuages(R):
                 R.take(lieu - 1, y - monte - 3, lieu + w + 1, y + 1)
                 shards_over(lieu, lieu + w, y - monte - 1.5, 3)
                 break
+    perches = []  # the clouds of the stairs, higher up
     for x0, x1, y in random.sample(made, min(2, len(made))):
         last = None
         for _ in range(hauts):
@@ -1762,11 +1765,24 @@ def room_nuages(R):
             L.oneway(nx, nx + w, ny, BRANCH)
             R.take(nx - 1, ny - 3, nx + w + 1, ny + 1)
             last, x0, y = (nx, nx + w, ny), nx, ny
+            perches.append(last)
         if last:
             shards_over(last[0], last[1], last[2] - 1.5, 3)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "star_motes", 1.0)
     for _ in range(2):
         L.light(random.uniform(R.X0 + 6, R.x1 - 6), random.uniform(R.Y0 + 6, R.F - 8), "#c9c2ff", 120, 0.1)
+    # 2.236 : the treasure (data/outremonde/objets.json), on a cloud nothing stands on: the highest of the stairs if one is
+    # free (a glass moon, the dearest, the hardest to reach), else a low one (a dew pearl, sometimes a storm amber). Its own draw:
+    # the rest of a room delivered in 2.235 stays as it was.
+    rng = random.Random("outremonde 2236 tresor " + R.id)
+    vides = ("decor", "light", "emitter", "camera_zone", "secret_area")
+    libres = [c for c in made + perches if not any(o["type"] not in vides and outremonde_om_objets.touche(
+        [c[0] * T, (c[2] - 3) * T, (c[1] - c[0]) * T, 3 * T], o["rect"]) for o in d["objects"][debut:])]
+    hauts_libres = [c for c in libres if c in perches]
+    if libres:
+        x0, x1, y = min(hauts_libres, key=lambda c: c[2]) if hauts_libres else rng.choice(libres)  # the highest stair first
+        oid = "lune" if hauts_libres else "ambre" if rng.random() < 0.25 else "perle"
+        L.obj("om_objet", [(x0 + x1) / 2 * T - 8, y * T - 28, 16, 16], props={"objet": oid, "n": 1})
 
 
 def batir(rid):

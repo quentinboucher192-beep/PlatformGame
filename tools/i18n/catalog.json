@@ -5424,6 +5424,12 @@
    ]
   },
   {
+   "fr": "Ambre d'orage",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "ami",
    "where": [
     "game/achievements/AchievementSuggestions.cpp"
@@ -62197,6 +62203,7 @@
    "where": [
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/objets.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json"
    ]
@@ -74758,6 +74765,12 @@
    "fr": "lundi",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Lune de verre",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -90580,6 +90593,12 @@
    "fr": "Perle de basalte",
    "where": [
     "data/levels/aethra_03.json"
+   ]
+  },
+  {
+   "fr": "Perle de rosée",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -110887,13 +110906,31 @@
    ]
   },
   {
+   "fr": "Se revend 120 éclats.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Se revend 150 éclats.",
    "where": [
     "data/outremonde/objets.json"
    ]
   },
   {
+   "fr": "Se revend 250 éclats.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Se revend 40 éclats.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Se revend 60 éclats.",
    "where": [
     "data/outremonde/objets.json"
    ]
