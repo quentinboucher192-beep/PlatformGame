@@ -746,8 +746,10 @@ void Player::stepRotor(GameWorld& w, const PlayerInput& in, float dt) {
     dropThrough(w, in);
     vel.x = approach(vel.x, mx * rg[R::HelicoVitesse] * curseSpeed(), (grounded_ ? cfg_.groundAcceleration : cfg_.airAcceleration) * dt);
     // Jump held: her rotor lifts her, slowly, as long as it lasts; spent, she falls (it comes back once she stands).
-    formes_.spinning = controlEnabled && in.isHeld(Action::Jump) && formes_.rotor < rotor;
+    // Down held stops it (2.237): Down + Jump on a one-way platform drops her through it instead of lifting her.
+    formes_.spinning = controlEnabled && in.isHeld(Action::Jump) && in.move.y <= 0.5f && formes_.rotor < rotor;
     if (formes_.spinning) {
+        w.sustainSound("helico_rotor", "sounds/helico_rotor.wav", 0.5f);
         formes_.rotor = std::min(rotor, formes_.rotor + dt);
         vel.y = approach(vel.y, -rg[R::HelicoMontee] * curseSpeed(), g * rg[R::HelicoMonteeElan] * dt);
         jumpBufferTimer_ = 0.0f;

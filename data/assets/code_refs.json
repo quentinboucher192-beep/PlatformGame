@@ -740,6 +740,9 @@
    "game/outremonde/Compagnons.cpp": 1,
    "game/outremonde/Partie.cpp": 5
   },
+  "sounds/helico_rotor.wav": {
+   "game/player/Player.cpp": 1
+  },
   "sounds/ice_floor.wav": {
    "game/enemies/GuardianAttacks.cpp": 1
   },

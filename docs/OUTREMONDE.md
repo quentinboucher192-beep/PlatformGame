@@ -1163,6 +1163,8 @@ Nova, un peu plus large : ses bras en vol) — ce que Nova passe debout, elle le
   reposé). Lâché ou épuisé, elle retombe comme Nova ; **le rotor ne revient qu'au sol**, 1,5 s de vol par seconde
   posée (`kHelicoRest`). La barre « Rotor », sous l'énergie, montre ce qui reste. De côté : 110 px/s, au sol comme
   en l'air. Ni second saut, ni mur, ni attaque ; dans l'eau, elle nage comme Nova.
+  2.237 : **Bas tenu arrête le rotor** — Bas + Saut sur une plateforme traversable la fait passer dessous, comme
+  Nova, au lieu de la soulever ; et le rotor s'entend en vol (`sounds/helico_rotor.wav`, une boucle tant qu'il la monte).
 * **Elle souffle la poussière** (`om_poussiere`) : un nuage solide pour tout le monde, même pour elle au sol. Son
   rotor qui la soulève à 40 px ou moins du nuage (`kHelicoBlow`) pendant 0,4 s (`kHelicoBlowTime`) le dissipe pour
   le reste de la visite.

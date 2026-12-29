@@ -5,6 +5,20 @@ from sfx.kit import *  # noqa: F401,F403
 from sfx.loopkit import periodic, whole_hz, circ_noise, wrap_add, shepard, wrapped_svf
 
 
+# --------------------------------------------------------------------------- helico (2.237)
+
+@sound('helico_rotor', -24, 'powers', loop=True)
+def helico_rotor(rng):
+    """Nova's propeller cap while it lifts her: soft blade chops at 15 Hz over a light whir.
+    1.2 s seamless loop."""
+    n = ns(1.2)
+    chop = ((1.0 + periodic(n, 18)) * 0.5) ** 4
+    air = wrapped_svf(circ_noise(n, rng, 'pink'), 1100.0 * (1.0 + 0.06 * periodic(n, 2)), 1.2, 'bp')
+    t = np.arange(n) / SR
+    whir = np.sin(2 * np.pi * whole_hz(150.0, n) * t) + 0.4 * np.sin(2 * np.pi * whole_hz(300.0, n) * t)
+    return air * (0.35 + chop) + whir * (0.25 + 0.15 * chop) * 0.05
+
+
 # --------------------------------------------------------------------------- glide
 
 @sound('glide_open', -17, 'powers', fade_out=0.06)
