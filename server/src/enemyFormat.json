@@ -89,7 +89,8 @@
    "tentacle",
    "ink",
    "ash",
-   "bone"
+   "bone",
+   "acid"
   ],
   "mountAttackKind": [
    "bite",
@@ -225,6 +226,7 @@
    "spawn": "Dès son apparition"
   },
   "look": {
+   "acid": "Acide (Flood)",
    "ash": "Cendre (CloudShot)",
    "bone": "Os (Cage)",
    "ink": "Encre (CloudShot, Perch)",
@@ -1412,6 +1414,12 @@
    }
   },
   "mount": {
+   "accel": {
+    "default": "1",
+    "max": 2.0,
+    "min": 0.5,
+    "type": "number"
+   },
    "attacks": {
     "default": "[]",
     "max": 4.0,
@@ -1429,6 +1437,12 @@
     "default": "170",
     "max": 600.0,
     "min": 20.0,
+    "type": "number"
+   },
+   "glide": {
+    "default": "1",
+    "max": 2.0,
+    "min": 0.5,
     "type": "number"
    },
    "hp": {
@@ -1476,6 +1490,12 @@
     "default": "0.35",
     "max": 1.0,
     "min": 0.05,
+    "type": "number"
+   },
+   "weight": {
+    "default": "1",
+    "max": 2.0,
+    "min": 0.5,
     "type": "number"
    }
   },
@@ -3300,6 +3320,18 @@
     "telegraph_special",
     "teleport_in",
     "teleport_out",
+    "walk"
+   ],
+   "animations/ondoyelle.json": [
+    "attack",
+    "death",
+    "fall",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "swim",
+    "telegraph",
     "walk"
    ],
    "animations/ortille.json": [

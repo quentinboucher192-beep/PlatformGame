@@ -2772,6 +2772,56 @@
    ]
   },
   {
+   "id": "ondoyelle",
+   "name": "Ondoyelle",
+   "region": "lacs",
+   "animation": "animations/ondoyelle.json",
+   "size": [
+    40,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "jet_d_eau",
+     "name": "Jet d'eau",
+     "type": "projectile",
+     "damage": 1,
+     "range": 220,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "bulle_fond",
+     "projectileSpeed": 160,
+     "origin": [
+      27,
+      -5
+     ],
+     "hitEffect": "splash_water",
+     "sound": "sounds/story_bubbles.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_lacs.json"
+    },
+    {
+     "id": "morsure_pale",
+     "name": "Morsure pâle",
+     "type": "melee",
+     "damage": 1,
+     "range": 32,
+     "telegraph": 0.4,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 1.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 180,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "ortille",
    "name": "Ortille",
    "region": "racines",

@@ -331,6 +331,9 @@ const std::map<std::string, std::vector<F>>& objects() {
           {"effortCost", T::Number, 0, 1000, "", false, false, "30"},
           {"effortSpeed", T::Number, 20, 600, "", false, false, "170"},
           {"seat", T::Number, 0, 1, "", false, false, "0.45"},
+          {"accel", T::Number, 0.5, 2, "", false, false, "1"},
+          {"weight", T::Number, 0.5, 2, "", false, false, "1"},
+          {"glide", T::Number, 0.5, 2, "", false, false, "1"},
           {"attacks", T::List, 0, 4, "mountAttack", false, false, "[]"}}},
         {"mountAttack",
          {{"name", T::String, 1, 80, "", false, false, "Morsure"},
@@ -389,7 +392,7 @@ const std::map<std::string, std::vector<EnumValue>>& enums() {
         m["packEffect"] = {{"flee", "Fuient"}, {"enrage", "Enragent"}, {"stun", "Étourdis"}};
         m["look"] = {{"plasma", "Plasma stellaire (Flood)"}, {"star", "Lumière d'étoile (Cage)"}, {"tide", "Eau sombre (Flood)"},
                      {"tentacle", "Tentacules (Cage)"},      {"ink", "Encre (CloudShot, Perch)"},  {"ash", "Cendre (CloudShot)"},
-                     {"bone", "Os (Cage)"}};
+                     {"bone", "Os (Cage)"},                {"acid", "Acide (Flood)"}};
         m["trail"] = {{"fire", "Feu"}, {"ice", "Glace (ralentit)"}, {"poison", "Poison (sauts alourdis)"}};
         // 2.155: « Domptable »
         for (int i = 0; i < static_cast<int>(MountKind::Count); ++i)
