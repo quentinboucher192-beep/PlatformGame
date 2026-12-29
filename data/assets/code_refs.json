@@ -294,6 +294,9 @@
   "animations/outremonde_projectiles_lacs.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_nuages.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_projectiles_racines_roles.json": {
    "game/gameplay/Projectile.h": 1
   },
@@ -693,7 +696,7 @@
   "sounds/freeze.wav": {
    "game/gameplay/entities/ClockworkTime.cpp": 1,
    "game/outremonde/Partie.cpp": 1,
-   "game/player/PlayerActions.cpp": 1,
+   "game/player/PlayerActions.cpp": 2,
    "game/powers/PowersSanctuary.cpp": 1,
    "game/raid/ColosseRoutine.cpp": 2
   },
@@ -1054,7 +1057,7 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1
   },
   "sounds/triple_jump.wav": {
-   "game/player/Player.cpp": 1
+   "game/player/Player.cpp": 2
   },
   "sounds/ui_back.wav": {
    "game/outremonde/Base.cpp": 1,
@@ -1299,6 +1302,9 @@
   },
   "sprites/objects/outremonde_coffre.png": {
    "ui/screens/OutremondeCoffre.cpp": 1
+  },
+  "sprites/objects/outremonde_formes.json": {
+   "game/GameServices.cpp": 2
   },
   "sprites/objects/outremonde_meubles.png": {
    "game/outremonde/BaseMonde.h": 1

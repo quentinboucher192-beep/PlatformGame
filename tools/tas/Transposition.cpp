@@ -83,7 +83,7 @@ void mixPlayer(Mix& m, const GameWorld& w, uint32_t held) {
     m.i32(mo.extraAirJumps);
     m.i32(mo.wallDir);
     for (float f : {mo.coyote, mo.jumpBuffer, mo.wallJumpLock, mo.slideTimer, mo.dropThrough, mo.attackTimer, mo.attackCooldown, mo.invuln, mo.hurtTimer, mo.phased,
-                    mo.slowTimer, mo.curseTimer, mo.energyRegenTimer, mo.dashTimer, mo.dashSpeed, mo.dashDir.x, mo.dashDir.y})
+                    mo.slowTimer, mo.curseTimer, mo.energyRegenTimer, mo.dashTimer, mo.dashSpeed, mo.dashDir.x, mo.dashDir.y, mo.stunTimer})
         m.f32(f);
     m.f32(p.energy);
     m.f32(p.facing);

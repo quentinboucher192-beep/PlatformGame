@@ -16,7 +16,7 @@ namespace cosmic {
 
 enum class EnemyFamily { Ground, Robot, Flying, Turret, Fast, Heavy, Caster, MiniBoss, Count };
 enum class MovementType { Idle, Patrol, Guard, Fly, Hop, Stationary, Bounce /* 2.109 */, Count };
-enum class ReactionType { None, Chase, KeepDistance, Flee, GuardZone, Count };
+enum class ReactionType { None, Chase, KeepDistance, Flee, GuardZone, Above, Count };  // Above: 2.236
 enum class AttackType {
     Contact, Melee, Lunge, Projectile, Spread, Arc, Slam, Charge, Laser, Summon, Rain, Eruption, Leap,
     // 2.19: the attacks of the guardians of Aethra (game/enemies/GuardianAttacks.cpp).
@@ -107,6 +107,8 @@ struct AttackDef {
     std::string hitEffect;             // particle preset on impact ("" = default)
     float slow = 0.0f;                 // > 0: hit slows the player to this speed ratio
     float slowDuration = 0.0f;
+    float stun = 0.0f;                 // 2.236: > 0, hit paralyses the player this long (her inputs are ignored)
+    bool quake = false;                // 2.236, Leap / Slam: the landing also reaches every player on the ground of its room
     float explosionRadius = 0.0f;      // > 0: projectiles explode (bombs)
     float rainHeight = 220.0f;         // Rain: spawn height above the player
     std::string warningEffect = "eruption_warning_fire";  // Eruption, Rain: telegraph particles on the ground

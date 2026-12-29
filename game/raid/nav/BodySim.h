@@ -58,6 +58,7 @@ struct Body {
     float coyote = 0.0f, jumpBuffer = 0.0f, wallJumpLock = 0.0f, slideTimer = 0.0f, dropThrough = 0.0f;
     float attackTimer = 0.0f, attackCooldown = 0.0f, invuln = 0.0f, hurtTimer = 0.0f, phased = 0.0f;
     float slowTimer = 0.0f, slowMultiplier = 1.0f, curseTimer = 0.0f, curseRatio = 1.0f;
+    float stunTimer = 0.0f;  // 2.236: Player::stunTimer_
     Vec2 dashDir;
     float dashSpeed = 0.0f, dashTimer = 0.0f;
     float energy = 100.0f, energyRegenTimer = 0.0f;

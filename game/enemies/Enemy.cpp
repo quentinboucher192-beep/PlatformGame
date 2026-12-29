@@ -643,6 +643,15 @@ void Enemy::stepEngaged(GameWorld& w, float dt) {
             playClip(def_.flying ? "move" : (std::abs(vel.x) > 5 ? "walk" : "idle"));
             break;
         }
+        case ReactionType::Above: {
+            // 2.236 (the Piqueciel): right above the target, at its preferred height, so that its dive comes straight
+            // down; a creature without wings only follows along the ground.
+            Vec2 target{playerPos_.x, def_.flying ? playerPos_.y - std::max(60.0f, def_.preferredDistance) : box.center().y};
+            moveTowards(w, target, speed, dt);
+            face(playerPos_.x - box.center().x);
+            playClip(def_.flying ? "move" : (std::abs(vel.x) > 5 ? "walk" : "idle"));
+            break;
+        }
         case ReactionType::GuardZone: {
             bool inside = std::abs(playerPos_.x - origin_.x) < patrolRange_ * 1.5f;
             Vec2 target = inside ? playerPos_ : origin_;

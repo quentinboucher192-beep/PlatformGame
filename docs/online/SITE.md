@@ -557,7 +557,7 @@ cœurs perdus par coup, élan de la Boule, méga-rebond du Ressort, rotor de l'H
 « Enregistrer » remet alors l'origine). Les ids, origines et bornes viennent du serveur (`src/outremondeFormes.ts`, la
 même table que le jeu, `game/outremonde/FormesReglages.cpp` : tests/test_outremonde_reglages.cpp les compare) ; il
 refuse un id inconnu, une valeur hors bornes ou non entière là où il faut un entier. Les valeurs changées vont dans
-`outremonde_formes` (migration `9999_outremonde_formes.sql`, à renuméroter), au Journal (`admin_outremonde_formes`) et
+`outremonde_formes` (migration `0414_outremonde_formes.sql`), au Journal (`admin_outremonde_formes`) et
 dans le « content stamp » : chaque jeu en ligne les relit (`GET /outremonde/formes`, public), les garde hors ligne
 (`<utilisateur>/online/outremonde_formes.json`), les borne à son tour et les écrit dans la prochaine visite construite
 (son niveau : `metadata.outremonde.reglagesFormes`, docs/OUTREMONDE.md « Les réglages des formes ») ; une visite

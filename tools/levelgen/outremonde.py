@@ -1787,6 +1787,7 @@ def room_nuages(R):
     L.emitter(R.X0, R.Y0, R.x1, R.F, "star_motes", 1.0)
     for _ in range(2):
         L.light(random.uniform(R.X0 + 6, R.x1 - 6), random.uniform(R.Y0 + 6, R.F - 8), "#c9c2ff", 120, 0.1)
+    R.nuages = made  # 2.236 : les nuages qui ne bougent pas, où peupler_nuages pose ses créatures
     # 2.236 : the treasure (data/outremonde/objets.json), on a cloud nothing stands on: the highest of the stairs if one is
     # free (a glass moon, the dearest, the hardest to reach), else a low one (a dew pearl, sometimes a storm amber). Its own draw:
     # the rest of a room delivered in 2.235 stays as it was.
@@ -2169,11 +2170,41 @@ def peupler(R, m):
     return poses
 
 
+def peupler_nuages(R):
+    """2.236, la Mer de nuages : 3 à 10 créatures selon la taille de la salle, par des tirages à elles (rien d'autre ne bouge).
+    Sur les nuages qui ne bougent pas, loin des passages, une par nuage : le Virebise et son croissant de bise qui revient, et
+    une salle sur deux un seul Tonnebond, dont l'atterrissage fait trembler toute la salle. Dans le ciel, au-dessus des
+    nuages, les Piqueciels qui se placent au-dessus de Nova et piquent sur elle."""
+    rng = random.Random("outremonde nuages peuple " + R.id)
+    veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
+    box = [R.x0 * T, R.y0 * T, R.x1 * T, R.y1 * T]
+    ici = [o for o in d["objects"] if box[0] <= o["rect"][0] + o["rect"][2] / 2 < box[2] and box[1] <= o["rect"][1] + o["rect"][3] / 2 < box[3]]
+    murs = [o["rect"] for o in ici if o["type"] in ("solid", "door") or o["type"] in TRESORS]
+    loin = lambda a, b, c, e: not any(a < x + w and x < c and b < y + h and y < e for x, y, w, h in murs + R.calmes)
+    nuages = [(x0, x1, y) for x0, x1, y in getattr(R, "nuages", []) if R.X0 + 8 <= x0 and x1 <= R.x1 - 8 and loin(x0 * T, (y - 2) * T, x1 * T, y * T)]
+    air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 4) for y in range(R.Y0 + 5, R.F - 13, 4)
+           if R.free(x - 1, y - 2, x + 2, y + 1) and loin((x - 1) * T, (y - 2) * T, (x + 2) * T, (y + 1) * T)]
+    vol = min(len(air), max(1, veut // 3))
+    sols = rng.sample(nuages, min(len(nuages), veut - vol))
+    vol = min(len(air), veut - len(sols))  # what the clouds cannot hold flies
+    poses = 0
+    tonne = rng.random() < 0.5
+    for x0, x1, y in sols:
+        kind = "tonnebond" if tonne else "virebise"
+        tonne = False
+        L.enemy(kind, (x0 + x1) / 2, y, patrol_tiles=0, face_left=rng.random() < 0.5)
+        poses += 1
+    for x, y in rng.sample(air, vol):
+        L.enemy("piqueciel", x, y, patrol_tiles=3)
+        poses += 1
+    return poses
+
+
 peuples = [0, 0]
 for m in meta_rooms:
     R = rooms.get(m["id"])
-    if m["kind"] == "salle" and m.get("type") != "halte" and m["id"] not in hidden and R.balise is None and m["region"] != "nuages":
-        n = peupler(R, m)
+    if m["kind"] == "salle" and m.get("type") != "halte" and m["id"] not in hidden and R.balise is None:
+        n = peupler_nuages(R) if m["region"] == "nuages" else peupler(R, m)
         peuples[0] += n > 0
         peuples[1] += n
 print("créatures à la découverte : %d de plus dans %d salles" % (peuples[1], peuples[0]))

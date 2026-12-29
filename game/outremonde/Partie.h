@@ -12,6 +12,7 @@
 #include <map>
 #include <set>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -94,6 +95,12 @@ std::string annonceCarte(const std::vector<std::string>& regions);
 
 class Partie {
 public:
+    /// 2.236: the room holding `p`, walls included (none: outside every room of this file): the reach of a quake.
+    std::optional<Rect> salleOu(Vec2 p) const {
+        const int s = salles_.roomAt(p);
+        if (s < 0) return std::nullopt;
+        return salles_.rooms[static_cast<size_t>(s)].rect;
+    }
     /// What the scene has to do once the step is over (the world of a visit is made again from the save).
     enum class Suite { Aucune, Balise, Retour, Seuil };  // the last balise (a life lost), the Seuil once (a stone), the Seuil (no life left)
     using Ordonne = std::function<void(GameWorld&, Commande)>;

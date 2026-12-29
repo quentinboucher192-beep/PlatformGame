@@ -55,6 +55,7 @@ PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert
 FULGURITE, SALT, SAND = "#08f0e2", "#e8f6ee", "#ffd69a"  # le cœur de verre, le sel pâle, le sable
 SLAG, SLAG_HOT, SLAG_WHITE = "#a6ff1f", "#d4ff4a", "#f2ffd0"  # la scorie de verre, de plus en plus chaude
 CORAL, CORAL_PALE, CORAL_WHITE = "#ff9a8c", "#ffb3a6", "#ffcfc6"  # le cœur corail, de plus en plus pâle
+SKY = "#ffe066"  # l'éclair des Nuages
 
 
 def energy(chance):
@@ -1461,6 +1462,41 @@ def lacs():
     ]
 
 
+# ====================================================================== la mer de nuages
+def nuages():
+    """Sixième région, « La Mer de nuages » (2.236) : ses trois premières créatures. Leurs règles neuves : le tir qui revient
+    (virebise, « boomerang »), le vol au-dessus de Nova (piqueciel, réaction « above », des piqués en chaîne) et l'onde qui
+    court dans toute la salle et paralyse qui est au sol (tonnebond : « quake », « stun »)."""
+    virebise = enemy(
+        "virebise", "Virebise",
+        "Un bouchon de nuage qui lance son croissant de vent. Le croissant revient toujours : ne te retourne pas trop tôt.",
+        "ground", [20, 24], 4,
+        [_atk("bise", "Croissant de bise", "projectile", 1, 190, 0.6, 0.2, 0.6, 2.4, *CLASSIC, projectile="bise",
+              projectileSpeed=170, gravity=0, count=1, spread=0, lead=0, boomerang=True, origin=[4, -26],
+              projectileRadius=6, knockback=140, hitEffect="hit_spark", sound="sounds/boomerang_throw.wav")],
+        reaction="keepDistance", speed=42, chase=1.0, knockback=0.4, detect=220, attack_range=190, lose=290,
+        preferred=120, score=200, drops=[energy(0.35)], light=SKY, radius=24)
+    # count 3 : trois piqués d'affilée, puis il remonte. lead 0 : droit sur elle, d'au-dessus.
+    piqueciel = enemy(
+        "piqueciel", "Piqueciel",
+        "Il se pose au-dessus de toi, ailes ouvertes, puis tombe droit dessus. Et remonte. Et recommence.",
+        "flying", [20, 18], 3,
+        [_atk("pique_d_orage", "Piqué d'orage", "dive", 1, 230, 0.55, 0.2, 0.6, 2.2, *CLASSIC, lungeSpeed=430, count=3,
+              radius=70, lead=0, burstInterval=0.45, knockback=170)],
+        flying=True, movement="fly", reaction="above", speed=70, chase=1.3, knockback=0.2, detect=240,
+        attack_range=230, lose=300, preferred=150, score=220, drops=[energy(0.35)], light=SKY, radius=26)
+    # quake : à l'atterrissage, toute la salle tremble ; qui est au sol est touché et paralysé 1,5 s. Saute au bon moment.
+    tonnebond = enemy(
+        "tonnebond", "Tonnebond",
+        "Un crapaud d'orage. Quand il retombe, le tonnerre court par terre dans toute la salle : sois en l'air à ce moment-là.",
+        "heavy", [28, 22], 7,
+        [_atk("coup_de_tonnerre", "Coup de tonnerre", "leap", 1, 260, 0.8, 0.3, 0.9, 3.4, *CLASSIC, leapTime=0.9,
+              projectileSpeed=170, knockback=180, quake=True, stun=1.5, sound="sounds/golem_slam.wav")],
+        speed=34, chase=1.1, knockback=0.8, detect=240, attack_range=260, lose=320, preferred=80, score=260,
+        drops=[energy(0.45)], light=SKY, radius=28)
+    return [virebise, piqueciel, tonnebond]
+
+
 # ====================================================================== le gardien des lacs
 def leviathan_pale():
     # stagger 0 : la file est centrée sur Nova. Cinq bulles, dont une sur elle : un pas ; quatre gouttes, aucune sur elle :
@@ -1857,7 +1893,7 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()])):
+                            ("lacs", lacs() + [leviathan_pale()]), ("nuages", nuages())):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

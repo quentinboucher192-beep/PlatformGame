@@ -985,6 +985,8 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
     const Player& pl = w.player();
     if (pl.alive() && pl.cursed())
         chips.push_back({"Maudite : sauts alourdis " + std::to_string(static_cast<int>(std::ceil(pl.curseTime()))) + " s", Color{200, 140, 255, 255}});
+    if (pl.alive() && pl.stunned())  // 2.236
+        chips.push_back({"Paralysée " + std::to_string(static_cast<int>(std::ceil(pl.stunLeft()))) + " s", Color{255, 224, 102, 255}});
     if (const Enemy* b = w.activeBoss(); b && b->alive() && b->warded())
         chips.push_back({"Intouchable : brisez le phylactère", Color{170, 240, 255, 255}});
     if (const Enemy* b = w.activeBoss(); b && b->alive()) {

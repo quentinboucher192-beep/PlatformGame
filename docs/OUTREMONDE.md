@@ -45,7 +45,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Gardien | L'Aïeule-Racine, au fond des Racines |
 | Créatures | 236 posées (55 avant la 2.200.0), des 8 espèces des Racines ; leur deuxième vague viendra après |
 | Grands repères | 4 arbres creux (2.200.0), à 20 passages au moins l'un de l'autre |
-| La Mer de nuages (2.235) | 40 salles sous les Racines, dans leur propre fichier (`nuages.json`). Le sol ne reste que devant les passages et la balise ; ailleurs une mer d'orage (zone `abyss` qui rebondit : elle blesse et rejette vers le haut). Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Pas encore de créatures ni de gardien (2.236 et 2.237) |
+| La Mer de nuages (2.235) | 40 salles sous les Racines, dans leur propre fichier (`nuages.json`). Le sol ne reste que devant les passages et la balise ; ailleurs une mer d'orage (zone `abyss` qui rebondit : elle blesse et rejette vers le haut). Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Trois créatures depuis la 2.236 (Virebise, Piqueciel, Tonnebond) ; pas encore de gardien (2.237) |
 
 ## Les règles
 
@@ -734,6 +734,29 @@ travers, mais ses attaques continuent.
     l'horloge de l'Affleurine : étourdie pâle, elle reste intouchable les 2,5 s, puis finit sa pâleur ; étourdie pleine,
     elle reste touchable tout ce temps. Ne pas faire reposer une salle à Bercelame sur la seule Affleurine ;
   * l'antre du Léviathan pâle : 56 cases sur 18, au sec, des perchoirs de 144 px de haut au plus.
+
+### La Mer de nuages (2.236)
+
+Les trois premières créatures de la sixième région, posées dans ses salles dès leur arrivée (`peupler_nuages` dans
+`tools/levelgen/outremonde.py`, par des tirages à elles : rien d'autre ne bouge). Elles portent `"outremonde": "nuages"` et
+sont dans les éditeurs (dossier « Outremonde › Mer de nuages »). Trois à dix par salle selon sa taille : le Virebise et le
+Tonnebond sur les nuages qui ne bougent pas, loin des passages, un par nuage et un seul Tonnebond par salle (une salle sur
+deux) ; les Piqueciels dans le ciel au-dessus.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Virebise | sol, garde ses distances | son croissant de bise (`boomerang`) va jusqu'à sa portée puis revient vers lui : sauter à l'aller, et encore au retour |
+| Piqueciel | vol, réaction `above` | il se tient au-dessus de Nova, à sa distance préférée, et pique tout droit sur elle trois fois de suite : un pas de côté à chaque piqué, puis le frapper quand il remonte |
+| Tonnebond | sol, lourd | il bondit sur Nova ; à l'atterrissage (`quake`), le sol de toute la salle tremble : qui est au sol, même loin, est blessé et paralysé 1,5 s (`stun`) ; en l'air, rien |
+
+La paralysie (`stun`, 0 à 5 s, attaque de n'importe quelle créature) ignore les entrées de la joueuse le temps qu'elle dure,
+sans jamais être raccourcie par un coup plus faible ; elle passe dans la simulation (`Player::Motion::stunTimer`), pour les
+replays, la coopération et le bot de raid. Le HUD l'affiche (« Paralysée 2 s ») comme la malédiction. La « salle » de l'onde
+est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleurs, l'arène du combat ou 640 px de chaque côté.
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` (`nuages()`), les planches
+  `tools/assetgen/characters/outremonde_{virebise,piqueciel,tonnebond}.py`, le croissant `bise` sur sa propre planche
+  (`tools/assetgen/outremonde_projectiles_nuages.py`).
 
 ## Vies et objets (étape 2)
 

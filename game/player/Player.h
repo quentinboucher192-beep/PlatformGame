@@ -260,6 +260,10 @@ public:
     /// Temporary slow (ice attacks, webs).
     void applySlow(float multiplier, float seconds);
     bool slowed() const { return slowTimer_ > 0.0f; }
+    /// 2.236 (DamageInfo::stun): paralysed this long, her inputs ignored; never shortened by a weaker blow.
+    void applyStun(float seconds);
+    bool stunned() const { return stunTimer_ > 0.0f; }
+    float stunLeft() const { return stunTimer_; }
     /// 2.57, the Liche's « Maléfice »: for `seconds`, her jumps (from the ground, in the air, off a
     /// wall) reach only `heightRatio` of their height; the stronger curse and the longer time hold.
     void applyCurse(float heightRatio, float seconds);
@@ -333,6 +337,7 @@ public:
         float coyote = 0.0f, jumpBuffer = 0.0f, wallJumpLock = 0.0f, slideTimer = 0.0f, dropThrough = 0.0f;
         float attackTimer = 0.0f, attackCooldown = 0.0f, invuln = 0.0f, hurtTimer = 0.0f, phased = 0.0f;
         float slowTimer = 0.0f, slowMultiplier = 1.0f, curseTimer = 0.0f, curseRatio = 1.0f, energyRegenTimer = 0.0f;
+        float stunTimer = 0.0f;  // 2.236
         Vec2 dashDir;
         float dashSpeed = 0.0f, dashTimer = 0.0f;
     };
@@ -497,6 +502,7 @@ private:
     bool keysPerSlot_ = false;
     float slowTimer_ = 0.0f;
     float slowMultiplier_ = 1.0f;
+    float stunTimer_ = 0.0f;  // 2.236
     float curseTimer_ = 0.0f;  // 2.57: the Liche's « Maléfice »
     std::string stolenPower_;  // 2.109: a power taken by a thief (stealPower)
     float stolenTimer_ = 0.0f;

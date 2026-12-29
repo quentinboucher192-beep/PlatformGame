@@ -1,0 +1,144 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grimpaud",
+  "name": "Grimpaud",
+  "description": "Un gros crapaud d'écorce aux doigts collants, qui monte le long des racines pendantes. Dompté, il emporte Nova sur les murs, plus vite et à moindre effort que le drake grimpeur, mais il est lent au sol.",
+  "family": "ground",
+  "animation": "animations/grimpaud.json",
+  "size": [
+    36,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 10,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 200,
+  "attackRange": 200,
+  "loseRange": 420,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat_de_seve",
+      "name": "Crachat de sève",
+      "type": "projectile",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 150,
+      "origin": [
+        21,
+        -11
+      ],
+      "slow": 0.6,
+      "slowDuration": 1.0,
+      "projectile": "bulle_seve",
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "coup_de_langue",
+      "name": "Coup de langue",
+      "type": "melee",
+      "damage": 1,
+      "range": 40,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 180
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.6
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "mount": {
+    "kind": "climber",
+    "tameRatio": 0.35,
+    "hp": 7,
+    "stamina": 125,
+    "staminaRegen": 30,
+    "effortCost": 16,
+    "effortSpeed": 180,
+    "speed": 1.0,
+    "jump": 1.2,
+    "seat": 0.9,
+    "accel": 0.85,
+    "weight": 1.15,
+    "attacks": [
+      {
+        "name": "Coup de langue",
+        "kind": "bite",
+        "damage": 2,
+        "stamina": 5,
+        "cooldown": 0.4,
+        "range": 40,
+        "count": 1,
+        "spread": 0,
+        "effect": "hit_spark",
+        "sound": "sounds/slash_hit.wav"
+      },
+      {
+        "name": "Crachat de sève",
+        "kind": "breath",
+        "damage": 1,
+        "stamina": 14,
+        "cooldown": 0.8,
+        "range": 220,
+        "count": 1,
+        "spread": 0,
+        "speed": 240,
+        "projectile": "bulle_seve",
+        "effect": "splash_water",
+        "sound": "sounds/spore_spit.wav"
+      }
+    ]
+  },
+  "outremonde": "racines"
+}

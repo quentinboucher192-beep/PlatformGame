@@ -651,6 +651,8 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `shotHp` | entier | `0` | 0 à 3 | Nova détruit le tir en ce nombre de coups ou de tirs (0 = jamais, § 3.2) |
 | `slow` | nombre | `0` | 0 à 1 | > 0 : ralentit Nova à cette part de sa vitesse |
 | `slowDuration` | nombre | `0` | 0 à 10 | durée du ralentissement (s) |
+| `stun` | nombre | `0` | 0 à 5 | 2.236 : > 0, un coup reçu paralyse Nova ce temps (s) : ses entrées sont ignorées ; jamais raccourci par un coup plus faible |
+| `quake` | booléen | `false` | | 2.236, `slam` et `leap` : à l'impact, le sol de toute la salle tremble (L'Outremonde : la salle de l'impact ; ailleurs, son arène ou 640 px de chaque côté) : chaque joueuse au sol y est touchée (dégâts, `stun`), même loin ; en l'air, épargnée |
 | `sound` | nom | `""` | `sound` ou `""` | son de l'attaque (`""` = aucun) |
 | `split` | entier | `0` | 0 à 12 | > 0 : à sa fin, le tir éclate en autant de fragments (§ 3.2) |
 | `splitDamage` | nombre | `0` | 0 à 50 | dégâts d'un fragment (0 = ceux de l'attaque) |
@@ -683,15 +685,16 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 
 | Types | Champs utilisés (en plus des communs) |
 |---|---|
-| tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
-| `contact`, `melee`, `slam` | les communs seulement |
+| tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `stun`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
+| `contact`, `melee` | les communs seulement |
+| `slam` | `quake` |
 | `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls`, `orbitFirst`, `orbitRadius`, `shotHp`, `sticky` |
 | `rain` | + `rainHeight`, `warningEffect` |
 | `eruption` | + `warningEffect`, `eruptionEffect` |
 | `lunge`, `charge` | `lungeSpeed` |
 | `summon` | `summonId`, `summonCount`, `maxSummoned` |
 | `laser` | `laserLength`, `sweepDegrees`, `color`, `beamTexture`, `beamWidth` |
-| `leap` | `leapTime` |
+| `leap` | `leapTime`, `quake` |
 | `tracker`, `cage`, `vortex`, `mirror`, `frost_floor`, `prism`, `orbit`, `spiral`, `flood`, `well`, `blink`, `ring` | `projectile`, `projectileSpeed`, `count`, `spread`, `burstInterval`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `bounces`, `arms`, `grip`, `look` ; `prism` : + `laserLength`, `color`, `beamTexture`, `beamWidth` |
 | `dive`, `perch`, `cloud_shot`, `gust` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `burstInterval`, `lungeSpeed`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `arms`, `vulnerability`, `look` |
 | `shell`, `quake`, `skyfall` | les mêmes sauf `look`, + `bounces`, `armor` |
@@ -983,6 +986,7 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 | `keepDistance` | Garde ses distances (tir) |
 | `flee` | Fuite |
 | `guardZone` | Protège sa zone |
+| `above` | Plane au-dessus de vous (2.236 : une créature volante se tient juste au-dessus de Nova, à `preferredDistance`, pour piquer droit dessus ; au sol, elle la suit sur le sol) |
 
 ### Types d'attaque (`attacks[].type`)
 

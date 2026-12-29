@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tonnebond",
+  "name": "Tonnebond",
+  "description": "Un crapaud d'orage. Quand il retombe, le tonnerre court par terre dans toute la salle : sois en l'air à ce moment-là.",
+  "family": "heavy",
+  "animation": "animations/tonnebond.json",
+  "size": [
+    28,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 240,
+  "attackRange": 260,
+  "loseRange": 320,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_tonnerre",
+      "name": "Coup de tonnerre",
+      "type": "leap",
+      "damage": 1,
+      "range": 260,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.9,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "leapTime": 0.9,
+      "projectileSpeed": 170,
+      "knockback": 180,
+      "quake": true,
+      "stun": 1.5,
+      "sound": "sounds/golem_slam.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 260,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe066",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

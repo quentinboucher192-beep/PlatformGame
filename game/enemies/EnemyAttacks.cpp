@@ -11,6 +11,7 @@
 #include "game/gameplay/AttackFx.h"
 #include "game/gameplay/BeamRenderer.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/outremonde/Partie.h"
 #include "engine/core/DetMath.h"
 
 namespace cosmic {
@@ -472,7 +473,19 @@ void Enemy::slam(GameWorld& w, const AttackDef& a) {
     d.type = DamageType::Explosion;
     d.source = base;
     d.knockback = a.knockback;
-    w.hurtPlayersIn(Rect::fromCenter(base, {box.w + 30, 24}), d);  // 2.62: every player it reaches
+    d.stun = a.stun;
+    const Rect impact = Rect::fromCenter(base, {box.w + 30, 24});
+    w.hurtPlayersIn(impact, d);  // 2.62: every player it reaches
+    if (a.quake) {
+        // 2.236 (the Tonnebond): the ground of its whole room shakes; whoever stands on it is hit, however far (in the air:
+        // spared). The room of L'Outremonde; elsewhere its arena, or the space around it.
+        const std::optional<Rect> room = w.outremonde ? w.outremonde->salleOu(base) : std::nullopt;
+        const Rect area = room ? *room : arenaArea(w);
+        DamageInfo q = d;
+        q.knockback = std::min(d.knockback, 60.0f);
+        w.hurtPlayersWhere([&](const Player& p) { return p.grounded() && area.intersects(p.box) && !impact.intersects(p.box); }, q);
+        w.shake(0.7f);
+    }
 }
 
 void Enemy::performAttackStart(GameWorld& w) {

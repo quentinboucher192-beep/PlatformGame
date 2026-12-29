@@ -184,6 +184,8 @@ std::string attackDescription(const AttackDef& a) {
     if (a.stagger > 0.0f && (a.type == AttackType::Rain || a.type == AttackType::Eruption)) out += " Les impacts se suivent le long d'une ligne.";
     if (a.explosionRadius > 0.0f) out += " Ses projectiles explosent à l'impact.";
     if (a.slow > 0.0f && a.slowDuration > 0.0f) out += " Un coup reçu vous ralentit.";
+    if (a.stun > 0.0f) out += " Un coup reçu vous paralyse un instant.";
+    if (a.quake) out += " À l'atterrissage, le sol de toute la salle tremble : restez en l'air.";
     if (a.bursts > 1) out += " Elle tire plusieurs salves de suite.";
     if (a.type == AttackType::Prism && a.arms >= 2) out += " Deux rayons partent de chaque côté et se croisent.";
     if (a.type == AttackType::Sunbeam) out += a.arms >= 2 ? " Les colonnes viennent des deux murs." : " Les colonnes avancent en marche.";
@@ -410,6 +412,7 @@ std::vector<AttackFact> attackFacts(const EnemyDefinition& d, const AttackDef& a
         default: break;
     }
     if (a.slow > 0.0f && a.slowDuration > 0.0f) add("Ralentit", "à " + percent(a.slow) + " de votre vitesse pendant " + secs(a.slowDuration));
+    if (a.stun > 0.0f) add("Paralyse", secs(a.stun, 1));
     if (a.lead > 0.0f && a.type != AttackType::Dive) add("Visée anticipée", percent(std::min(1.0f, a.lead)));
     return f;
 }

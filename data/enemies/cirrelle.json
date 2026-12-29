@@ -1,0 +1,149 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cirrelle",
+  "name": "Cirrelle",
+  "description": "Une raie de brume aux ailes de voile, montée de la mer de nuages jusque sous les racines. Domptée, elle porte Nova d'un long vol plané : elle descend bien plus lentement que la wyverne, mais monte moins fort.",
+  "family": "flying",
+  "animation": "animations/cirrelle.json",
+  "size": [
+    30,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 8,
+  "contactDamage": 1,
+  "speed": 64,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 220,
+  "attackRange": 220,
+  "loseRange": 420,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "souffle_d_aigrettes",
+      "name": "Souffle d'aigrettes",
+      "type": "spread",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 140,
+      "count": 3,
+      "spread": 16,
+      "origin": [
+        15,
+        -9
+      ],
+      "projectile": "aigrette",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "pique_de_brume",
+      "name": "Piqué de brume",
+      "type": "lunge",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.5,
+      "active": 0.4,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 280,
+      "minRange": 20,
+      "knockback": 200
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.6
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "mount": {
+    "kind": "flyer",
+    "tameRatio": 0.35,
+    "hp": 5,
+    "stamina": 140,
+    "staminaRegen": 34,
+    "effortCost": 20,
+    "effortSpeed": 120,
+    "speed": 1.4,
+    "jump": 1.0,
+    "seat": 0.7,
+    "accel": 0.9,
+    "weight": 0.85,
+    "glide": 0.75,
+    "attacks": [
+      {
+        "name": "Souffle d'aigrettes",
+        "kind": "breath",
+        "damage": 1,
+        "stamina": 12,
+        "cooldown": 0.6,
+        "range": 240,
+        "count": 3,
+        "spread": 14,
+        "speed": 280,
+        "projectile": "aigrette",
+        "effect": "spores",
+        "sound": "sounds/spore_spit.wav"
+      },
+      {
+        "name": "Coup d'aile",
+        "kind": "bite",
+        "damage": 2,
+        "stamina": 5,
+        "cooldown": 0.4,
+        "range": 28,
+        "count": 1,
+        "spread": 0,
+        "effect": "hit_spark",
+        "sound": "sounds/slash_hit.wav"
+      }
+    ]
+  },
+  "outremonde": "racines"
+}

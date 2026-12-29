@@ -1,0 +1,89 @@
+{
+  "format": "cosmic.enemy",
+  "id": "virebise",
+  "name": "Virebise",
+  "description": "Un bouchon de nuage qui lance son croissant de vent. Le croissant revient toujours : ne te retourne pas trop tôt.",
+  "family": "ground",
+  "animation": "animations/virebise.json",
+  "size": [
+    20,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 42,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 220,
+  "attackRange": 190,
+  "loseRange": 290,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 120,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bise",
+      "name": "Croissant de bise",
+      "type": "projectile",
+      "damage": 1,
+      "range": 190,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "bise",
+      "projectileSpeed": 170,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "boomerang": true,
+      "origin": [
+        4,
+        -26
+      ],
+      "projectileRadius": 6,
+      "knockback": 140,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/boomerang_throw.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe066",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

@@ -128,7 +128,8 @@
    "chase",
    "keepDistance",
    "flee",
-   "guardZone"
+   "guardZone",
+   "above"
   ],
   "trail": [
    "fire",
@@ -267,6 +268,7 @@
    "shard": "Éclat"
   },
   "reaction": {
+   "above": "Plane au-dessus de vous",
    "chase": "Poursuite",
    "flee": "Fuite",
    "guardZone": "Protège sa zone",
@@ -604,6 +606,10 @@
     "min": 0.0,
     "type": "number"
    },
+   "quake": {
+    "default": "false",
+    "type": "bool"
+   },
    "radius": {
     "default": "0",
     "max": 600.0,
@@ -697,6 +703,12 @@
    "sticky": {
     "default": "0",
     "max": 10.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "stun": {
+    "default": "0",
+    "max": 5.0,
     "min": 0.0,
     "type": "number"
    },
@@ -2139,6 +2151,17 @@
     "idle",
     "telegraph"
    ],
+   "animations/cerfrene.json": [
+    "attack",
+    "death",
+    "fall",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "telegraph",
+    "walk"
+   ],
    "animations/cetoine.json": [
     "attack",
     "death",
@@ -2161,6 +2184,19 @@
     "hurt",
     "idle",
     "telegraph"
+   ],
+   "animations/cirrelle.json": [
+    "attack",
+    "death",
+    "fall",
+    "fly",
+    "hurt",
+    "idle",
+    "jump",
+    "move",
+    "run",
+    "telegraph",
+    "walk"
    ],
    "animations/colosse_givre.json": [
     "attack",
@@ -2885,6 +2921,18 @@
     "telegraph",
     "walk"
    ],
+   "animations/grimpaud.json": [
+    "attack",
+    "climb",
+    "death",
+    "fall",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "telegraph",
+    "walk"
+   ],
    "animations/guepine.json": [
     "attack",
     "death",
@@ -3404,6 +3452,15 @@
     "recover",
     "telegraph"
    ],
+   "animations/piqueciel.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/pleure_seve.json": [
     "attack",
     "crue",
@@ -3805,6 +3862,15 @@
     "hurt",
     "idle"
    ],
+   "animations/tonnebond.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "telegraph",
+    "walk"
+   ],
    "animations/tracante.json": [
     "attack",
     "death",
@@ -3869,6 +3935,15 @@
     "hurt",
     "idle",
     "telegraph"
+   ],
+   "animations/virebise.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "telegraph",
+    "walk"
    ],
    "animations/virevolte.json": [
     "attack",
@@ -4152,6 +4227,7 @@
    "aigrette",
    "aurora_shard",
    "bille",
+   "bise",
    "blade_boomerang",
    "bomb",
    "bone",

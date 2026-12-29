@@ -61,6 +61,7 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     grounded_ = wasGrounded_ = false;
     invulnTimer_ = blowGuardTimer_ = hurtTimer_ = attackTimer_ = castTimer_ = 0.0f;
     curseTimer_ = 0.0f;  // 2.57: a curse never outlives a death
+    stunTimer_ = 0.0f;   // 2.236: nor a paralysis
     returnStolenPower();  // 2.109: nor a stolen power
     mount_.reset();       // 2.155: nor the creature she rode (it ran away)
     gdir_ = 1.0f;         // 2.181: nor an upside-down gravity, nor a planet's pull
@@ -142,6 +143,7 @@ Player::Motion Player::motion() const {
     m.phased = phasedTimer_;
     m.slowTimer = slowTimer_;
     m.slowMultiplier = slowMultiplier_;
+    m.stunTimer = stunTimer_;
     m.curseTimer = curseTimer_;
     m.curseRatio = curseRatio_;
     m.energyRegenTimer = energyRegenTimer_;
@@ -284,6 +286,7 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         in = PlayerInput{};
         in.move.x = cinematicWalk_ > 0 ? 1.0f : (cinematicWalk_ < 0 ? -1.0f : 0.0f);
     }
+    if (stunTimer_ > 0.0f) in = PlayerInput{};  // 2.236: paralysed (DamageInfo::stun), her inputs wait
     if (formes_.any() || formes_.forme != 0) stepFormes(w, in, dt);  // Outremonde only: never a level of the campaign
     moveX = in.move.x;
 
@@ -303,6 +306,7 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
     tick(phasedTimer_);
     tick(hurtFlash_);
     tick(slowTimer_);
+    tick(stunTimer_);
     tick(curseTimer_);
     if (mount_) {  // 2.155
         for (float& c : mount_->cooldown) tick(c);

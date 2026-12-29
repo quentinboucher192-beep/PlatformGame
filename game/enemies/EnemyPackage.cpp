@@ -132,6 +132,8 @@ const std::vector<F>& attackFields() {
         {"origin", T::Vec2, -1000, 1000, "", false, false, ""},
         {"slow", T::Number, 0, 1, "", false, false, "0"},
         {"slowDuration", T::Number, 0, 10, "", false, false, "0"},
+        {"stun", T::Number, 0, 5, "", false, false, "0"},
+        {"quake", T::Bool, 0, 0, "", false, false, "false"},
         {"lungeSpeed", T::Number, 0, 3000, "", false, false, "260"},
         {"summonId", T::Enemy, 0, 0, "", false, false, "glowmite"},
         {"summonCount", T::Int, 1, 8, "", false, false, "2"},

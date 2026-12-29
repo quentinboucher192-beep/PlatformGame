@@ -84,6 +84,7 @@ Body Body::of(const Player& p) {
     b.phased = m.phased;
     b.slowTimer = m.slowTimer;
     b.slowMultiplier = m.slowMultiplier;
+    b.stunTimer = m.stunTimer;
     b.curseTimer = m.curseTimer;
     b.curseRatio = m.curseRatio;
     b.dashDir = m.dashDir;
@@ -217,9 +218,12 @@ void BodySim::handlePowers(Body& b, const Pad& in) const {
     }
 }
 
-void BodySim::step(Body& b, const PhysicsWorld& ph, const Pad& in) const {
+void BodySim::step(Body& b, const PhysicsWorld& ph, const Pad& padIn) const {
     const float dt = kSimDt;
+    const Pad none{};
+    const Pad& in = b.stunTimer > 0.0f ? none : padIn;  // Player::fixedUpdate: paralysed, the inputs wait
     auto tick = [dt](float& t) { t = std::max(0.0f, t - dt); };
+    tick(b.stunTimer);
     tick(b.invuln);
     tick(b.coyote);
     tick(b.jumpBuffer);

@@ -199,13 +199,8 @@ TEST_CASE("liquid containment: the rule itself (held, open on a side, open under
 
 TEST_CASE("liquid containment: no pool of liquid flies, in any level of the campaign or of the Outremonde") {
     // Known debts, each still to fix (the line goes once it is held: a debt that is no longer one fails too). The
-    // Outremonde's rooms already delivered cannot change without their generator's leave (tools/levelgen/outremonde.py
-    // refuses to write when a delivered room moves): the magma of « la coulée » (its parapets one tile lower than it)
-    // and of « le magma gagne » (patches on the open floor).
-    static const std::set<std::string> debts = {
-        "outremonde.json o3453", "outremonde.json o8489",                                                    // la coulée
-        "outremonde.json o6382", "outremonde.json o6385", "outremonde.json o7183", "outremonde.json o7186",  // le magma gagne
-    };
+    // magma of « la coulée » and of « le magma gagne » is held by its banks since 2.236: none left.
+    static const std::set<std::string> debts = {};
     std::vector<std::string> problems;
     std::set<std::string> owed;
     int levels = 0;

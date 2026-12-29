@@ -181,6 +181,7 @@ constexpr const char* kConduits = "Outremonde › Conduits";
 constexpr const char* kSables = "Outremonde › Sables creux";
 constexpr const char* kForge = "Outremonde › Forge noyée";
 constexpr const char* kLacs = "Outremonde › Lacs du dessous";
+constexpr const char* kNuages = "Outremonde › Mer de nuages";
 }  // namespace
 
 std::string enemyFolder(const EnemyDefinition& d) {
@@ -190,6 +191,7 @@ std::string enemyFolder(const EnemyDefinition& d) {
     if (d.outremonde == "sables") return kSables;
     if (d.outremonde == "forge") return kForge;
     if (d.outremonde == "lacs") return kLacs;
+    if (d.outremonde == "nuages") return kNuages;
     if (!d.outremonde.empty()) return "Outremonde";  // a region not named here yet
     return d.isBoss ? std::string("Boss") : std::string(familyLabel(d.family));
 }
@@ -204,6 +206,7 @@ const std::vector<std::string>& enemyFolderOrder() {
         o.push_back(kSables);
         o.push_back(kForge);
         o.push_back(kLacs);
+        o.push_back(kNuages);
         return o;
     }();
     return v;

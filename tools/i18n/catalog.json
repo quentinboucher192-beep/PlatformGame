@@ -2060,6 +2060,12 @@
    ]
   },
   {
+   "fr": "a changé les réglages des formes de Nova dans l'Outremonde (Config)",
+   "where": [
+    "server/site/journal.js"
+   ]
+  },
+  {
    "fr": "a changé les temps des médailles d'un niveau de la campagne",
    "where": [
     "server/site/journal.js"
@@ -3476,13 +3482,38 @@
   {
    "fr": "Accélération",
    "where": [
-    "data/raids/horloger/cadran/zone_1.json"
+    "data/raids/horloger/cadran/zone_1.json",
+    "server/site/config.js"
    ]
   },
   {
    "fr": "Accélération (px/s², < 0 : freine)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
+   ]
+  },
+  {
+   "fr": "Accélération (élan)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Accélération d'une brasse",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Accélération dans la terre meuble",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Accélération de la montée",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -3523,7 +3554,7 @@
    ]
   },
   {
-   "fr": "Acide et lave sont mortels ; l'eau ralentit et permet de nager.",
+   "fr": "Acide et lave sont mortels ; l'eau ralentit et permet de nager. Un bassin doit être contenu (rives solides) ; une bulle flotte où l'on veut.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -10047,6 +10078,7 @@
     "server/src/campaignUnlocks.ts",
     "server/src/outremondeCreatures.ts",
     "server/src/outremondeForces.ts",
+    "server/src/outremondeFormes.ts",
     "server/src/outremondePrices.ts"
    ]
   },
@@ -10580,6 +10612,12 @@
    "fr": "Aucun lieu sûr dans l'arène à cette phase : seul le point habituel est possible.",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun liquide ne flotte plus dans le vide : chaque bassin est tenu par ses rives. Dans la Mer de nuages, l'eau prend la forme de bulles qui flottent et se traversent ; dans l'Outremonde, le magma de deux types de salles est tenu par des rives de roche. Quatre niveaux corrigés : Le Gouffre d'Abysse, Les Forges Englouties, La Fonderie Primordiale et Le Cœur de la Machine ; leurs records repartent de zéro.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -14022,6 +14060,24 @@
    ]
   },
   {
+   "fr": "bassin",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bassin (posé, entre ses rives)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bassin : posé sur le sol, contenu par des rives. Les autres formes flottent dans les airs, inscrites dans le cadre : on y entre et on en sort par tous les côtés",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "bassins d'acide · glande nord",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
@@ -15518,7 +15574,8 @@
   {
    "fr": "Boule",
    "where": [
-    "game/outremonde/Formes.cpp"
+    "game/outremonde/Formes.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -16532,6 +16589,12 @@
    ]
   },
   {
+   "fr": "bulle",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Bulle berceuse",
    "where": [
     "data/enemies/bercelame.json"
@@ -16559,6 +16622,12 @@
    "fr": "Bulle protectrice temporaire : absorbe les dégâts, renvoie les projectiles et permet de franchir les rideaux de plasma.",
    "where": [
     "data/powers/shield.json"
+   ]
+  },
+  {
+   "fr": "Bulle ronde",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -17746,6 +17815,18 @@
    "fr": "Capitules en grappe",
    "where": [
     "data/enemies/bardane.json"
+   ]
+  },
+  {
+   "fr": "Capsule",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "capsule",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -20163,6 +20244,12 @@
    ]
   },
   {
+   "fr": "Cerfrêne",
+   "where": [
+    "data/enemies/cerfrene.json"
+   ]
+  },
+  {
    "fr": "Certaines bêtes passent là où la pierre ment. Suis-la des yeux avant de la suivre.",
    "where": [
     "data/outremonde/outremonde.json"
@@ -21861,6 +21948,12 @@
    "where": [
     "server/site/classements.js",
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Chaque nombre qui règle une forme de Nova dans l'Outremonde : sa taille, ses vitesses, ses sauts, ce qu'un coup lui coûte… Vide : la valeur d'origine. « × la valeur de Nova » multiplie celle de Nova elle-même. Chaque changement va au Journal.",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -23803,6 +23896,12 @@
    "fr": "Circuit logique",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cirrelle",
+   "where": [
+    "data/enemies/cirrelle.json"
    ]
   },
   {
@@ -28134,6 +28233,12 @@
    ]
   },
   {
+   "fr": "Contrôle en l'air",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "contrôle hors de ce morceau",
    "where": [
     "server/src/spectate.ts"
@@ -28809,6 +28914,12 @@
    ]
   },
   {
+   "fr": "Correction : la crue de sève du Pleure-Sève est reconnue par l'éditeur d'entités et par le site (elle était refusée à l'export).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Correction : le minidump d'un plantage n'est plus vide ; le processeur et la mémoire de l'ordinateur ne sont plus à 0 dans un rapport de plantage.",
    "where": [
     "data/news/changelog.json"
@@ -29452,6 +29563,12 @@
    ]
   },
   {
+   "fr": "Coup d'aile",
+   "where": [
+    "data/enemies/cirrelle.json"
+   ]
+  },
+  {
    "fr": "Coup d'écusson",
    "where": [
     "data/enemies/ecussonne.json"
@@ -29473,6 +29590,12 @@
    "fr": "Coup de bardeau",
    "where": [
     "data/enemies/aubier.json"
+   ]
+  },
+  {
+   "fr": "Coup de bois",
+   "where": [
+    "data/enemies/cerfrene.json"
    ]
   },
   {
@@ -29532,6 +29655,12 @@
     "data/enemies/bulwark.json",
     "data/enemies/forge_bulwark.json",
     "data/enemies/frost_bulwark.json"
+   ]
+  },
+  {
+   "fr": "Coup de langue",
+   "where": [
+    "data/enemies/grimpaud.json"
    ]
   },
   {
@@ -29611,6 +29740,12 @@
    "fr": "Coup de tarière",
    "where": [
     "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
+   "fr": "Coup de tonnerre",
+   "where": [
+    "data/enemies/tonnebond.json"
    ]
   },
   {
@@ -30383,6 +30518,12 @@
    ]
   },
   {
+   "fr": "Coussin arrondi",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Couvain",
    "where": [
     "data/enemies/couvain.json"
@@ -30541,6 +30682,12 @@
     "data/enemies/burrower.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json"
+   ]
+  },
+  {
+   "fr": "Crachat de sève",
+   "where": [
+    "data/enemies/grimpaud.json"
    ]
   },
   {
@@ -30777,6 +30924,12 @@
    "fr": "Croissant",
    "where": [
     "game/online/Clans.cpp"
+   ]
+  },
+  {
+   "fr": "Croissant de bise",
+   "where": [
+    "data/enemies/virebise.json"
    ]
   },
   {
@@ -32051,6 +32204,7 @@
   {
    "fr": "cœurs",
    "where": [
+    "server/site/config.js",
     "ui/screens/OutremondeScreens.cpp"
    ]
   },
@@ -32070,6 +32224,12 @@
    "fr": "Cœurs maximum en plus",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cœurs perdus par coup",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -33106,7 +33266,8 @@
   {
    "fr": "de {0} à {1}",
    "where": [
-    "game/enemies/BossAttackSheet.cpp"
+    "game/enemies/BossAttackSheet.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -33363,6 +33524,12 @@
    "fr": "Demi-largeur du pic",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Demi-tour",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -35396,6 +35563,12 @@
    ]
   },
   {
+   "fr": "Distance à laquelle une gouttière la prend",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "divulgation",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
@@ -36692,6 +36865,12 @@
    "fr": "Durée de vie",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Durée de vol du rotor",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -38507,6 +38686,12 @@
    "fr": "Dégâts de contact",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Dégâts de l'attaque",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -45362,6 +45547,18 @@
    ]
   },
   {
+   "fr": "Fenêtre du méga-rebond après le contact",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Fenêtre du méga-rebond avant le contact",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "fenêtre invalide",
    "where": [
     "server/src/tas.ts"
@@ -47460,7 +47657,8 @@
   {
    "fr": "Foreuse",
    "where": [
-    "game/outremonde/Formes.cpp"
+    "game/outremonde/Formes.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -47745,6 +47943,7 @@
   {
    "fr": "forme",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "game/outremonde/Formes.cpp",
     "game/outremonde/FormesMonde.cpp",
     "game/outremonde/Partie.cpp",
@@ -47783,9 +47982,21 @@
    ]
   },
   {
+   "fr": "Forme Hélicoptère géant : c'est maintenant Nova sous un casque à hélice, penchée en avant en vol ; sa boîte est presque celle de Nova.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Forme inconnue",
    "where": [
     "ui/screens/OutremondeFormes.cpp"
+   ]
+  },
+  {
+   "fr": "Forme Ressort : appuyez sur Sauter juste avant ou juste après avoir touché le sol pour un méga-rebond, bien plus haut.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -47803,6 +48014,7 @@
   {
    "fr": "Formes de Nova",
    "where": [
+    "server/site/config.js",
     "server/site/outremonde.js",
     "ui/screens/OutremondeAdmin.cpp"
    ]
@@ -48306,6 +48518,18 @@
    "fr": "Frappé, il fige tout dans son rayon pendant quelques secondes : ennemis, projectiles, plateformes. Un projectile figé ne blesse plus et sert de marche ; seuls les joueurs bougent.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Freinage (poussée à l'envers)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Freinage de l'eau",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -51419,6 +51643,12 @@
    ]
   },
   {
+   "fr": "Grimpaud",
+   "where": [
+    "data/enemies/grimpaud.json"
+   ]
+  },
+  {
    "fr": "Grimpe à l'échelle",
    "where": [
     "game/raid/nav/Intent.cpp"
@@ -52352,7 +52582,8 @@
   {
    "fr": "Géante",
    "where": [
-    "game/outremonde/Formes.cpp"
+    "game/outremonde/Formes.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -52618,6 +52849,24 @@
    ]
   },
   {
+   "fr": "Hauteur d'un bond hors de l'eau",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Hauteur d'un pas",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Hauteur d'un rebond de mur",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Hauteur d'une case",
    "where": [
     "server/site/atelier.js"
@@ -52654,6 +52903,12 @@
    ]
   },
   {
+   "fr": "Hauteur de la boîte",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Hauteur de la lame",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -52681,6 +52936,12 @@
    "fr": "Hauteur de son éclat",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Hauteur des créatures qu'elle écrase (part de la sienne)",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -52715,6 +52976,12 @@
    ]
   },
   {
+   "fr": "Hauteur du méga-rebond (Saut au moment où elle touche le sol)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Hauteur du nuage",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -52724,6 +52991,12 @@
    "fr": "Hauteur du pic",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Hauteur du saut",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -53538,7 +53811,8 @@
   {
    "fr": "Hélicoptère géant",
    "where": [
-    "game/outremonde/Formes.cpp"
+    "game/outremonde/Formes.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -54576,6 +54850,12 @@
    "fr": "Il se battra par ses parties à partir des règles de simulation {0}.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
+   ]
+  },
+  {
+   "fr": "Il se pose au-dessus de toi, ailes ouvertes, puis tombe droit dessus. Et remonte. Et recommence.",
+   "where": [
+    "data/enemies/piqueciel.json"
    ]
   },
   {
@@ -62205,13 +62485,26 @@
     "data/outremonde/nuages.json",
     "data/outremonde/objets.json",
     "data/outremonde/outremonde.json",
-    "data/outremonde/profondeurs.json"
+    "data/outremonde/profondeurs.json",
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
    "fr": "La Mer de nuages : sous les nuages, une mer d'orage brûle et rejette vers le haut. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
    "where": [
     "data/outremonde/nuages.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages a ses trois premières créatures, de trois à dix par salle (aucune dans les salles à balise) : le Virebise lance un croissant de bise qui revient vers lui, le Piqueciel se place au-dessus de Nova et pique tout droit sur elle trois fois de suite, et le Tonnebond bondit sur elle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages a ses trésors, un dans une salle sur deux, posés sur les nuages : la Perle de rosée (60 éclats), l'Ambre d'orage (120) et, tout en haut des escaliers de nuages, la rare Lune de verre (250). La Brocante du Seuil les rachète.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -64079,6 +64372,12 @@
    "fr": "Largeur de l'œuf",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Largeur de la boîte",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -71974,6 +72273,12 @@
    ]
   },
   {
+   "fr": "Les montures de l'Outremonde : le Cerfrêne (un coureur) et le Grimpaud (un grimpeur) vivent dans les Racines, la Cirrelle (une volante) plus profond, à la place de quelques créatures. Affaiblis, ils se laissent monter ; la monture reste avec la partie, en selle ou debout à côté.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les montées sont naturelles : avant, le sol se fissure ou suinte, les bulles se multiplient et la future crête miroite ; pendant, la surface gonfle en houles depuis les murs puis s'apaise ; en se retirant, la marée laisse des traces humides ou des braises qui s'éteignent.",
    "where": [
     "data/news/changelog.json"
@@ -77312,7 +77617,8 @@
   {
    "fr": "Mini",
    "where": [
-    "game/outremonde/Formes.cpp"
+    "game/outremonde/Formes.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -83366,6 +83672,12 @@
    ]
   },
   {
+   "fr": "nuages",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Nuit",
    "where": [
     "game/online/Clans.cpp"
@@ -84428,7 +84740,8 @@
    "fr": "Ombre",
    "where": [
     "game/companion/Companion.cpp",
-    "game/outremonde/Formes.cpp"
+    "game/outremonde/Formes.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -85309,6 +85622,12 @@
    ]
   },
   {
+   "fr": "Origine : {0}",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Origine de l'adresse",
    "where": [
     "ui/screens/OnlineSettingsScene.cpp"
@@ -86172,6 +86491,12 @@
    ]
   },
   {
+   "fr": "Outremonde › Mer de nuages",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Racines suspendues",
    "where": [
     "ui/widgets/FolderList.cpp"
@@ -86675,6 +87000,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Ovale",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -87444,6 +87775,24 @@
    ]
   },
   {
+   "fr": "Paralyse",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "paralysé · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Paralysée {0} s",
+   "where": [
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
    "fr": "paramètre invalide",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -87729,15 +88078,39 @@
    ]
   },
   {
+   "fr": "Part d'un courant qui l'emporte",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Part de la vitesse d'arrivée (à travers la surface) rendue au rebond : 1 = toute",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
   },
   {
+   "fr": "Part de la vitesse gardée après un rebond",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Part de la vitesse gardée contre un obstacle dans une gouttière",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Part de la zone déjà sous la lave au départ",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Part de son corps sous la surface",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -91541,6 +91914,12 @@
    ]
   },
   {
+   "fr": "Piqueciel",
+   "where": [
+    "data/enemies/piqueciel.json"
+   ]
+  },
+  {
    "fr": "Piqué",
    "where": [
     "data/enemies/ash_wing.json",
@@ -91555,6 +91934,18 @@
     "data/enemies/nightwing.json",
     "data/enemies/wyverne.json",
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Piqué d'orage",
+   "where": [
+    "data/enemies/piqueciel.json"
+   ]
+  },
+  {
+   "fr": "Piqué de brume",
+   "where": [
+    "data/enemies/cirrelle.json"
    ]
   },
   {
@@ -92088,6 +92479,12 @@
    "fr": "Planches animées ×1 (×4 à proposer après le staging), fiches du bestiaire, catalogues du serveur et du site, textes anglais.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Plane au-dessus de vous",
+   "where": [
+    "game/enemies/EnemyDefinition.cpp"
    ]
   },
   {
@@ -93580,6 +93977,12 @@
    ]
   },
   {
+   "fr": "Poids dans une gouttière",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Poids x",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -94150,7 +94553,8 @@
   {
    "fr": "Poisson",
    "where": [
-    "game/outremonde/Formes.cpp"
+    "game/outremonde/Formes.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -94601,9 +95005,39 @@
    ]
   },
   {
+   "fr": "Portée de l'attaque",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Portée de l'attaque en hauteur",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Portée de l'attaque en largeur",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Portée de son poids sur les murs fissurés",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Portée du souffle au sol (px)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Portée du souffle sur la poussière",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -95175,6 +95609,12 @@
    "fr": "Poussée (px/s, max 140)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Poussée dans une gouttière",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -98110,6 +98550,12 @@
    ]
   },
   {
+   "fr": "Quand le Tonnebond atterrit, le sol de toute la salle tremble : si Nova est au sol, même loin, elle est blessée et paralysée 1,5 s. Restez en l'air ! L'écran affiche le temps de paralysie qui reste.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Quand un nouvel événement commence, une animation propre à son type le présente une seule fois : à la fin de ta partie ou dans les menus, jamais pendant un niveau, une partie coop ou un raid en cours.",
    "where": [
     "data/news/changelog.json"
@@ -99805,6 +100251,18 @@
    ]
   },
   {
+   "fr": "Ralentissement en l'air sans poussée (part de celui au sol)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Ralentissement en roue libre",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Ralentissement final (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -100600,6 +101058,12 @@
    "fr": "Recharge de {0}",
    "where": [
     "server/site/bosses.js"
+   ]
+  },
+  {
+   "fr": "Recharge du rotor au sol, par seconde",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -101411,6 +101875,24 @@
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/powers/PowerStats.cpp",
     "server/site/attack-preview.js"
+   ]
+  },
+  {
+   "fr": "Recul d'un coup",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Recul d'un coup, à l'horizontale",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Recul d'un coup, à la verticale",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -104135,7 +104617,8 @@
   {
    "fr": "Ressort",
    "where": [
-    "game/outremonde/Formes.cpp"
+    "game/outremonde/Formes.cpp",
+    "server/site/config.js"
    ]
   },
   {
@@ -106138,6 +106621,7 @@
   {
    "fr": "Ruade",
    "where": [
+    "data/enemies/cerfrene.json",
     "data/enemies/grenaillon.json"
    ]
   },
@@ -107395,6 +107879,12 @@
    "fr": "RÉGLAGE FIN · {0}",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "réglage inconnu",
+   "where": [
+    "server/src/outremondeFormes.ts"
    ]
   },
   {
@@ -110033,6 +110523,12 @@
    ]
   },
   {
+   "fr": "Saut chargé à fond",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Saut de gland",
    "where": [
     "data/enemies/glandin.json"
@@ -110066,6 +110562,12 @@
    "fr": "Saut quantique",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "Saut sans charge",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -114526,6 +115028,12 @@
    ]
   },
   {
+   "fr": "Souffle d'aigrettes",
+   "where": [
+    "data/enemies/cirrelle.json"
+   ]
+  },
+  {
    "fr": "Souffle d'obsidienne",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -118139,6 +118647,7 @@
    "fr": "Taille",
    "where": [
     "server/site/assets.js",
+    "server/site/config.js",
     "server/site/outremonde.js",
     "server/site/status.js",
     "ui/screens/AdminAssets.cpp",
@@ -118715,6 +119224,12 @@
    ]
   },
   {
+   "fr": "Temps avant de fondre à la lumière",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Temps avant qu'elle ne revienne",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -118754,6 +119269,12 @@
    "fr": "Temps d'image au fil de la session",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Temps d'une charge complète",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -119134,6 +119655,12 @@
    ]
   },
   {
+   "fr": "Temps pour chasser un nuage de poussière",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Temps refusé",
    "where": [
     "game/online/OnlineService.cpp"
@@ -119143,6 +119670,12 @@
    "fr": "Temps réalisé",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Temps sans contrôle après un rebond de mur",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -121982,6 +122515,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Tonnebond",
+   "where": [
+    "data/enemies/tonnebond.json"
    ]
   },
   {
@@ -125575,6 +126114,12 @@
    ]
   },
   {
+   "fr": "Un bouchon de nuage qui lance son croissant de vent. Le croissant revient toujours : ne te retourne pas trop tôt.",
+   "where": [
+    "data/enemies/virebise.json"
+   ]
+  },
+  {
    "fr": "Un bourdon tout rond poudré de pollen : il te tourne autour et lance une pelote de pollen qui te suit.",
    "where": [
     "data/enemies/bourdonne.json"
@@ -125840,6 +126385,12 @@
    ]
   },
   {
+   "fr": "Un coup reçu vous paralyse un instant.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
    "fr": "Un coup reçu vous ralentit.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -125861,6 +126412,12 @@
    "fr": "Un court message pour le chef et les officiers (facultatif, 120 caractères au plus) :",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un crapaud d'orage. Quand il retombe, le tonnerre court par terre dans toute la salle : sois en l'air à ce moment-là.",
+   "where": [
+    "data/enemies/tonnebond.json"
    ]
   },
   {
@@ -126228,6 +126785,12 @@
    ]
   },
   {
+   "fr": "Un gros crapaud d'écorce aux doigts collants, qui monte le long des racines pendantes. Dompté, il emporte Nova sur les murs, plus vite et à moindre effort que le drake grimpeur, mais il est lent au sol.",
+   "where": [
+    "data/enemies/grimpaud.json"
+   ]
+  },
+  {
    "fr": "un groupe",
    "where": [
     "server/src/raidWorld.ts"
@@ -126298,6 +126861,12 @@
    "fr": "Un insecte-feuille aux ailes roses : il se replie en fléchette, pique, puis reste étourdi un instant.",
    "where": [
     "data/enemies/phyllie.json"
+   ]
+  },
+  {
+   "fr": "Un jeune cerf de frêne aux bois de racine, une selle de mousse sur le dos. Affaibli, il se laisse monter : moins rapide que le drake coureur, il part plus vite et bondit plus haut.",
+   "where": [
+    "data/enemies/cerfrene.json"
    ]
   },
   {
@@ -126568,6 +127137,30 @@
   },
   {
    "fr": "Un nombre entier entre 0 et 999, ou vide pour la valeur du jeu.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "un nombre entier entre {0} et {1}",
+   "where": [
+    "server/src/outremondeFormes.ts"
+   ]
+  },
+  {
+   "fr": "Un nombre entier entre {0} et {1}, ou vide pour la valeur d'origine.",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "un nombre entre {0} et {1}",
+   "where": [
+    "server/src/outremondeFormes.ts"
+   ]
+  },
+  {
+   "fr": "Un nombre entre {0} et {1}, ou vide pour la valeur d'origine.",
    "where": [
     "server/site/config.js"
    ]
@@ -128613,6 +129206,12 @@
    ]
   },
   {
+   "fr": "Une raie de brume aux ailes de voile, montée de la mer de nuages jusque sous les racines. Domptée, elle porte Nova d'un long vol plané : elle descend bien plus lentement que la wyverne, mais monte moins fort.",
+   "where": [
+    "data/enemies/cirrelle.json"
+   ]
+  },
+  {
    "fr": "Une rose des sables enracinée dans les dalles : ses pétales crachent une poudre qui reste en l'air et brûle les yeux.",
    "where": [
     "data/enemies/fumerose.json"
@@ -130508,6 +131107,12 @@
    ]
   },
   {
+   "fr": "Valeur d'origine",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "valeur impossible",
    "where": [
     "server/src/raidZones.ts"
@@ -132056,6 +132661,12 @@
    ]
   },
   {
+   "fr": "Virebise",
+   "where": [
+    "data/enemies/virebise.json"
+   ]
+  },
+  {
    "fr": "Virevolte",
    "where": [
     "data/enemies/virevolte.json"
@@ -132210,6 +132821,7 @@
     "game/powers/PowerStats.cpp",
     "game/raid/BibliothecaireRoutine.cpp",
     "server/site/communaute.js",
+    "server/site/config.js",
     "server/site/outremonde.js",
     "ui/screens/AdminCalendar.cpp",
     "ui/screens/AdminEnemiesDialogs.cpp",
@@ -132228,6 +132840,12 @@
    "fr": "Vitesse (cases/s)",
    "where": [
     "editors/level_editor/LevelEditorWaves.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse (course et marche)",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -132258,15 +132876,33 @@
    ]
   },
   {
+   "fr": "Vitesse au pas hors de la terre",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Vitesse d'animation",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
   },
   {
+   "fr": "Vitesse d'un bond",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Vitesse d'élan",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse dans la terre meuble",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -132303,13 +132939,26 @@
   {
    "fr": "Vitesse de montée",
    "where": [
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "server/site/config.js"
    ]
   },
   {
    "fr": "Vitesse de montée (px/s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse de nage",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Vitesse de pointe",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -132446,6 +133095,18 @@
    ]
   },
   {
+   "fr": "Vitesse hors de l'eau",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Vitesse hors de la terre",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Vitesse max (0 = 3 × la sienne)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -132458,9 +133119,33 @@
    ]
   },
   {
+   "fr": "Vitesse maximale dans une gouttière (part de sa vitesse de pointe)",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Vitesse minimale pour rebondir sur un mur",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Vitesse pour ouvrir un battant",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "Vitesse projectile",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse sous laquelle les créatures ne la voient pas",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -132510,6 +133195,12 @@
    "fr": "Vitesse ×2",
    "where": [
     "ui/screens/SobMontageScene.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse à l'échelle",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -137243,6 +137934,12 @@
    "fr": "{0} : {1} (tu en as {2})",
    "where": [
     "ui/screens/OutremondeBase.cpp"
+   ]
+  },
+  {
+   "fr": "{0} : {1} (vide : {2}, la valeur d'origine)",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {
@@ -144212,6 +144909,18 @@
    ]
   },
   {
+   "fr": "× la gravité",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "× la valeur de Nova",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
    "fr": "× {0} pendant {1} s",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -144518,6 +145227,12 @@
    "fr": "À l'arrêt",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "À l'atterrissage, le sol de toute la salle tremble : restez en l'air.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {
@@ -147199,6 +147914,12 @@
    ]
   },
   {
+   "fr": "Éditeurs : chaque réglage des formes de Nova (taille, vitesses, sauts, ce qu'un coup leur coûte…) se change sur le site, dans « Admin › Config › Formes de Nova » ; le jeu les garde hors ligne.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Éditeurs : huit nouvelles créatures et Le Léviathan pâle, avec leurs six tirs, dans « Outremonde › Lacs du dessous ».",
    "where": [
     "data/news/changelog.json"
@@ -147218,6 +147939,12 @@
   },
   {
    "fr": "Éditeurs : les décors des Conduits, des Sables creux et de la Forge noyée — trois matériaux de sol et trois plateformes.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeurs : les trois créatures sont dans « Outremonde › Mer de nuages ». Toute attaque peut maintenant paralyser (« stun », 0 à 5 s) et faire trembler toute la salle à l'atterrissage (« quake »), et une créature volante peut planer au-dessus de vous (réaction « above »). Les parties en coopération demandent la même version des deux côtés.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -147321,6 +148048,18 @@
    "fr": "Élan du rebond",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Élan du saut de mur",
+   "where": [
+    "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Élan en l'air, poussée (part de celui au sol)",
+   "where": [
+    "server/site/config.js"
    ]
   },
   {

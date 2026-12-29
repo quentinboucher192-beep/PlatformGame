@@ -109,6 +109,7 @@ void Hud::drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& set
             case Presence::Playing:
                 if (p.state() == PlayerState::Dead) state = "tombe…";
                 else if (p.respawning()) state = "réapparaît";
+                else if (p.stunned()) state = "paralysé · " + seconds1(p.stunLeft());  // 2.236
                 else if (p.cursed()) state = "maudit · " + seconds1(p.curseTime());
                 else state = "en jeu";
                 break;

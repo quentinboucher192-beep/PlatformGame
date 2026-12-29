@@ -20,7 +20,8 @@ constexpr Named kReactions[] = {{"none", "Aucune"},
                                 {"chase", "Poursuite"},
                                 {"keepDistance", "Garde ses distances (tir)"},
                                 {"flee", "Fuite"},
-                                {"guardZone", "Protège sa zone"}};
+                                {"guardZone", "Protège sa zone"},
+                                {"above", "Plane au-dessus de vous"}};  // 2.236
 constexpr Named kAttacks[] = {{"contact", "Contact"},           {"melee", "Corps à corps"},  {"lunge", "Bond"},
                               {"projectile", "Projectile visé"}, {"spread", "Salve en éventail"}, {"arc", "Tir en cloche"},
                               {"slam", "Onde de choc au sol"}, {"charge", "Charge"},      {"laser", "Rayon laser"},
@@ -125,6 +126,8 @@ Json AttackDef::toJson() const {
         j["slow"] = slow;
         j["slowDuration"] = slowDuration;
     }
+    if (stun > 0) j["stun"] = stun;
+    if (quake) j["quake"] = true;
     if (type == AttackType::Lunge || type == AttackType::Charge) j["lungeSpeed"] = lungeSpeed;
     if (type == AttackType::Summon) {
         j["summonId"] = summonId;
@@ -289,6 +292,8 @@ AttackDef AttackDef::fromJson(const Json& j) {
     a.hitEffect = jstr(j, "hitEffect");
     a.slow = std::clamp(jget<float>(j, "slow", 0.0f), 0.0f, 1.0f);
     a.slowDuration = std::clamp(jget<float>(j, "slowDuration", a.slow > 0 ? 1.5f : 0.0f), 0.0f, 10.0f);
+    a.stun = std::clamp(jget<float>(j, "stun", 0.0f), 0.0f, 5.0f);
+    a.quake = jget<bool>(j, "quake", false);
     a.explosionRadius = std::clamp(jget<float>(j, "explosionRadius", 0.0f), 0.0f, 200.0f);
     a.lead = std::clamp(jget<float>(j, "lead", 0.0f), 0.0f, 1.0f);
     a.bursts = std::clamp(jget<int>(j, "bursts", 1), 1, 8);

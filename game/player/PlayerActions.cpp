@@ -116,6 +116,8 @@ void Player::applySlow(float multiplier, float seconds) {
     slowTimer_ = std::max(slowTimer_, seconds);
 }
 
+void Player::applyStun(float seconds) { stunTimer_ = std::max(stunTimer_, std::clamp(seconds, 0.0f, 5.0f)); }
+
 void Player::applyCurse(float heightRatio, float seconds) {
     if (seconds <= 0.0f) return;
     const float r = std::clamp(heightRatio, 0.3f, 1.0f);
@@ -326,6 +328,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         mount_->hp -= static_cast<float>(amount);
         mount_->hurtFlash = 0.25f;
         if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) applySlow(dmg.slow, dmg.slowDuration);
+        if (dmg.stun > 0.0f) applyStun(dmg.stun);
         w.particles().emit("player_hit", center(), 0.8f);
         w.shakeBy(*this, 0.25f);
         w.hitStop(0.05f);
@@ -350,6 +353,11 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         applySlow(dmg.slow, dmg.slowDuration);
         w.particles().emit("frost_burst", center(), 1.0f);
         w.playSound("sounds/freeze.wav", center(), 0.8f);
+    }
+    if (dmg.stun > 0.0f) {  // 2.236
+        applyStun(dmg.stun);
+        w.particles().emit("charge_spark", center(), 1.2f);
+        w.playSound("sounds/freeze.wav", center(), 0.8f, 1.6f);
     }
     w.stats().damageTaken += amount;
     hurtFlash_ = 0.25f;

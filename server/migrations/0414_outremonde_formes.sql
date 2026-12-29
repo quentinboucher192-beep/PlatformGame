@@ -1,4 +1,4 @@
--- 2.235: the settings of Nova's forms in L'Outremonde (Mini, Foreuse, Boule, Géante, Poisson, Ressort, Ombre, Hélico),
+-- 2.236: the settings of Nova's forms in L'Outremonde (Mini, Foreuse, Boule, Géante, Poisson, Ressort, Ombre, Hélico),
 -- as an administrator sets them (Admin › Config › Formes de Nova) instead of their value of origin: one row a setting
 -- changed (« mini.largeur »…, src/outremondeFormes.ts). A row removed: its origin again. The games read them
 -- (GET /outremonde/formes), write them into the next visit built and keep them for offline play.
