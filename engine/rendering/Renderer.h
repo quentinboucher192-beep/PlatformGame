@@ -132,6 +132,24 @@ public:
     /// Statistics for the debug overlay.
     int drawCallsLastFrame() const { return lastDrawCalls_; }
 
+    /// 2.238 (docs/PERFORMANCE.md « Les envois à la carte graphique »): what is drawn goes to the graphics card at least
+    /// every this many vertices (Direct3D 11 makes 6 of each image: 2 048 images, 384 Ko). SDL sizes each of its 8
+    /// vertex buffers to the longest queue it ever sent and never makes one smaller, and every later sending, however
+    /// small, takes a whole buffer anew from the driver while the card still reads the last one: one long queue (the
+    /// whole Outremonde drawn for the pause map), then a sending per chunk, and the driver held 3 Go.
+    static constexpr size_t kMaxBatchVertices = 12288;
+    /// Sends what is queued now (SDL_FlushRenderer), the count started again.
+    void flush();
+    /// SDL_SetRenderTarget with a target kept as SDL's own (one given back after drawing into another): SDL sends the
+    /// queue as the target changes, the count starts again.
+    bool setTargetRaw(SDL_Texture* t);
+    /// The longest queue sent since resetBatchStats (vertices, as counted here); tests and measures.
+    size_t largestBatchVertices() const { return largestBatch_; }
+    void resetBatchStats() { largestBatch_ = 0; }
+    /// Tests and measures: another bound (0: none, as before 2.238); each queue sent, in vertices, given to `log`.
+    void setMaxBatchVertices(size_t n) { maxBatch_ = n; }
+    void setBatchLog(std::vector<size_t>* log) { batchLog_ = log; }
+
     static SDL_BlendMode toSdl(BlendMode b);
 
 private:
@@ -142,6 +160,10 @@ private:
         return opacity_ >= 1.0f ? a : static_cast<uint8_t>(static_cast<float>(a) * opacity_ + 0.5f);
     }
     void listenTexture(const Texture& tex, const Rect& dst, uint8_t alpha, float angleDeg, const Vec2* pivot);
+    /// `verts` more queued (as Direct3D 11 counts them: 6 an image); past maxBatch_, sent (flush).
+    void queued(size_t verts);
+    /// SDL sent the queue itself (a target changed, the frame presented): the count starts again.
+    void sent();
 
     SDL_Renderer* renderer_ = nullptr;
     int width_ = 1;
@@ -154,6 +176,10 @@ private:
     std::vector<int> scratchIdx_;
     int drawCalls_ = 0;
     int lastDrawCalls_ = 0;
+    size_t batch_ = 0;         // vertices queued since the last sending (2.238)
+    size_t largestBatch_ = 0;  // the longest queue sent since resetBatchStats
+    size_t maxBatch_ = kMaxBatchVertices;
+    std::vector<size_t>* batchLog_ = nullptr;
     float opacity_ = 1.0f;
     ShapeListener* listener_ = nullptr;
     std::vector<SDL_Vertex> fadeVerts_;
