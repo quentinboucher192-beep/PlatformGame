@@ -97,7 +97,7 @@
    "mount": true,
    "name": "Poisson",
    "opens": "Nage vite sous l'eau, sans limite d'air, remonte les courants.",
-   "ready": false
+   "ready": true
   },
   {
    "attack": false,
@@ -109,7 +109,7 @@
    "mount": true,
    "name": "Ressort",
    "opens": "Charge un très grand saut, rebondit de mur en mur.",
-   "ready": false
+   "ready": true
   },
   {
    "attack": false,

@@ -992,7 +992,8 @@ accepte. Les formes se gagnent sur les gardiens ; la première, **Mini**, est do
 | Boule (bas) | gouttières (pentes, loopings), battants | n'attaque pas, ne s'arrête pas net | La Reine des sables | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne (`rooms[].forme`), aucune ne contient ses objets ; à l'essai en mode admin |
 | Géante (gauche) | murs et sols fissurés (`cracked_wall`) brisés par son poids, petites créatures écrasées | deux fois la taille de Nova (rien ne passe sous 3 cases), lente, saute peu et une seule fois, ne monte aucune créature | Le Fondeur | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
 | Poisson (haut-droite) | nage libre et rapide sous l'eau, sans poids ; remonte les courants (ils ne la portent qu'au quart) ; bondit hors de l'eau | hors de l'eau, de petits bonds lents, aucun second saut ; n'attaque pas | Le Léviathan pâle | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
-| Ressort, Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
+| Ressort (bas-droite) | un saut chargé très haut (Saut tenu au sol), rebondit d'un mur à l'autre (cheminées) | ne court pas : avance par bonds ; n'attaque pas | L'Horloge sans aiguilles | prête dans le moteur, **hors de portée** : aucune salle du monde ne la donne ; à l'essai en mode admin |
+| Ombre, Hélicoptère | — | — | — | à venir : un sceau de cire fermé sur la roue (« Forme inconnue »), impossibles à prendre |
 
 ### La Boule
 
@@ -1071,6 +1072,24 @@ derrière elle, une nageoire cyan bat à l'arrière.
   planche qui en a un (affichage seulement).
 * Elle ne change rien sans elle : sans Poisson en jeu, la simulation est la même (preuve : les empreintes de chaque
   pas de trois mondes joués, identiques avant et après).
+
+### Le Ressort
+
+Un ressort de 10×18 (`formeConfig`) : trois spires sur une semelle, le casque de Nova en haut, visière et écharpe.
+
+* **Elle ne court pas** (`Player::stepSpring`) : au sol, elle reste où elle est ; le stick la fait avancer par bonds
+  de 16 px (`kRessortHop`) à 130 px/s (`kRessortStride`), jamais plus vite. Dans l'air, le stick la dirige.
+* **Saut tenu au sol charge son saut** (`FormeState::charge`, dans l'empreinte tant qu'elle charge) : lâché, elle
+  bondit de 40 px (`kRessortLow`, une pression brève) à 150 px (`kRessortHigh`, chargé 0,8 s : `kRessortCharge`),
+  plus de deux fois Nova ; un saut de ressort se fait en entier (lâcher Saut ne le coupe pas). Pas de second saut.
+* **Un mur la renvoie** : touché en l'air à plus de 60 px/s, elle repart à sa vitesse de l'autre côté avec 40 px de
+  hauteur (`kRessortKick`), et vole 0,35 s comme le mur l'a envoyée, stick ignoré (`kRessortFree`). Dans une
+  cheminée (jusqu'à environ trois cases), elle monte de mur en mur ; contre un seul mur, elle retombe.
+* Elle ne glisse pas le long des murs, ne grimpe pas aux échelles, n'attaque pas, monte les créatures ; dans l'eau,
+  elle nage comme Nova.
+* Planche : `sprites/player/nova_ressort.png` (`tools/assetgen/characters/nova_ressort.py` : cadres de 16×24, pivot
+  [8, 24], ses clips `charge`, `hop`, `wall`, les autres clips de Nova en alias).
+* Elle ne change rien sans elle (même preuve que les autres formes).
 
 ### Ce que Mini ouvre dans le monde
 
@@ -1157,12 +1176,13 @@ La Boule a ses propres scripts, qui n'écrivent que des images neuves : `sprites
 (`tools/assetgen/characters/nova_boule.py` : cadres de 20×20, pivot [10, 20], ses clips `roll` et `bounce`, les autres
 clips de Nova en alias) et `sprites/objects/outremonde_boule.png`
 (`tools/assetgen/environment/outremonde_boule_art.py` : rail, lumière du rail, jambe de force, battant, charnière).
-Le Poisson aussi : `sprites/player/nova_poisson.png` (`tools/assetgen/characters/nova_poisson.py`).
+Le Poisson et le Ressort aussi : `sprites/player/nova_poisson.png`, `nova_ressort.png`
+(`tools/assetgen/characters/nova_poisson.py`, `nova_ressort.py`).
 
 **Versions ×2 / ×4** (docs/ASSET_OVERRIDES.md § 8) : ces scripts acceptent `--scale 2|4 --out DOSSIER` et
 écrivent l'image seule sous `DOSSIER/sprites/…` (cadres, pivots et clips restent ceux du ×1 ; rien n'est installé :
 elles se proposent par le site). Parchemin et objets : redessinés à cette taille. Mini ×2 : le cadre de Nova
-lui-même ; Mini ×4, Foreuse, Géante, Boule et Poisson : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
+lui-même ; Mini ×4, Foreuse, Géante, Boule, Poisson et Ressort : les mêmes pixels affinés (escaliers arrondis), jamais floutés.
 
 ### Comment c'est fait
 

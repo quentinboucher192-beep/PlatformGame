@@ -109,6 +109,15 @@ inline constexpr float kGeanteReach = 1.5f;
 inline constexpr float kPoissonSwim = 220.0f;
 inline constexpr float kPoissonHop = 14.0f;
 inline constexpr float kPoissonCurrent = 0.25f;
+/// Ressort: her stride (a hop of kRessortHop px at kRessortStride px/s), her leap charged on the ground (kRessortLow
+/// px at a tap, kRessortHigh px held kRessortCharge s), the height a wall she springs off gives her (px).
+inline constexpr float kRessortHop = 16.0f;
+inline constexpr float kRessortStride = 130.0f;
+inline constexpr float kRessortLow = 40.0f;
+inline constexpr float kRessortHigh = 150.0f;
+inline constexpr float kRessortCharge = 0.8f;
+inline constexpr float kRessortKick = 40.0f;
+inline constexpr float kRessortFree = 0.35f;  // s she flies as a wall sent her, the stick ignored (a chimney, not one wall)
 
 /// The forms of a player, in the simulation (hashed while she owns one: simulationStateHash).
 struct FormeState {
@@ -124,13 +133,14 @@ struct FormeState {
     bool railMark = false;       // … and it still does at this step (GutterEntity says so before her step)
     float railS = 0.0f;          // … where along it (px)
     float railV = 0.0f;          // … and how fast (px/s, along its direction)
+    float charge = 0.0f;         // Ressort: s of Jump held on the ground (her leap, charging)
     // Display only.
     float refused = 0.0f;  // s left of the wheel's « no room here »
     float morph = 0.0f;    // s left of the change shown (kMorphTime)
     uint8_t from = 0;      // the form she leaves, while it shows
     float digAngle = 0.0f; // Foreuse: where its drill points (degrees)
     float roll = 0.0f;     // Boule: how far it has rolled (px, signed)
-    float bounce = 0.0f;   // Boule: s left of a bounce shown (squashed against the wall)
+    float bounce = 0.0f;   // Boule, Ressort: s left of a bounce shown (squashed against the wall)
 
     Forme current() const { return static_cast<Forme>(forme); }
     bool owns(Forme f) const { return f == Forme::Nova || (owned & formeBit(f)) != 0; }

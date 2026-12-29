@@ -456,6 +456,10 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         stepFish(w, in, dt);
         return;
     }
+    if (!inWater && !mount_ && formes_.current() == outremonde::Forme::Ressort && state_ != PlayerState::Climb && state_ != PlayerState::Slide) {
+        stepSpring(w, in, dt);
+        return;
+    }
     if (state_ == PlayerState::Climb) {
         stepClimb(w, in, dt);
         return;
@@ -650,6 +654,50 @@ void Player::stepFish(GameWorld& w, const PlayerInput& in, float dt) {
     wallDir_ = 0;
     if (state_ == PlayerState::WallSlide) state_ = PlayerState::Fall;
     moveAndCollide(w, dt);
+    settleMoveState(w, dt);
+}
+
+void Player::stepSpring(GameWorld& w, const PlayerInput& in, float dt) {
+    using namespace outremonde;
+    const float mx = controlEnabled ? in.move.x : 0.0f;
+    const float g = cfg_.gravity();
+    auto launch = [&](float height) { return -std::sqrt(2.0f * g * height) * curseSpeed(); };
+    if (std::abs(mx) > 0.1f && attackTimer_ <= 0.0f && wallJumpLockTimer_ <= 0.0f) facing = signf(mx);
+    dropThrough(w, in);
+    if (grounded_) {
+        vel.x = approach(vel.x, 0.0f, cfg_.groundDeceleration * dt);  // she stands: never a run
+        if (controlEnabled && in.isHeld(Action::Jump)) {
+            formes_.charge = std::min(kRessortCharge, formes_.charge + dt);
+            jumpBufferTimer_ = 0.0f;
+        } else if (formes_.charge > 0.0f || jumpBufferTimer_ > 0.0f) {  // let go (or a tap, a press just before landing): the leap
+            const float k = formes_.charge / kRessortCharge;
+            formes_.charge = 0.0f;
+            vel.x = mx * kRessortStride;
+            takeOff(w, launch(kRessortLow + (kRessortHigh - kRessortLow) * k));
+            jumpCutAvailable_ = false;  // a spring's leap is all of it
+        } else if (std::abs(mx) > 0.3f && attackTimer_ <= 0.0f) {  // a stride
+            vel.x = signf(mx) * kRessortStride;
+            takeOff(w, launch(kRessortHop));
+            jumpCutAvailable_ = false;
+        }
+    } else {
+        formes_.charge = 0.0f;
+        if (wallJumpLockTimer_ <= 0.0f)  // just off a wall, she flies as it sent her: to the other wall, never back to it
+            vel.x = approach(vel.x, mx * kRessortStride, cfg_.airAcceleration * cfg_.airControl * dt);
+    }
+    vel.y = std::min(vel.y + g * (vel.y > 0.0f ? cfg_.fallGravityMultiplier : 1.0f) * dt, cfg_.maxFallSpeed);
+    const float vx = vel.x;
+    wallDir_ = 0;
+    moveAndCollide(w, dt);
+    if (!grounded_ && vel.x == 0.0f && std::abs(vx) > 60.0f) {  // a wall: she springs off it
+        vel.x = -vx;
+        vel.y = std::min(vel.y, launch(kRessortKick));
+        facing = signf(vel.x);
+        wallJumpLockTimer_ = kRessortFree;
+        formes_.bounce = 0.14f;
+        w.playSound("sounds/wall_jump.wav", box.center(), 0.75f);
+        w.particles().emit("wall_kick_puff", {vx > 0.0f ? box.right() : box.x, box.center().y}, 1.0f, {-signf(vx), 0.0f});
+    }
     settleMoveState(w, dt);
 }
 

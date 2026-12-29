@@ -453,6 +453,10 @@ void Player::chooseAnimation() {
                 clip = attackClip();
             } else if (interactTimer_ > 0.0f) {
                 clip = "interact";
+            } else if (formes_.charge > 0.0f) {  // Outremonde: the Ressort squashed on her leap
+                clip = "charge";
+            } else if (formes_.bounce > 0.0f && formes_.current() == outremonde::Forme::Ressort) {
+                clip = "wall";
             } else if (castTimer_ > 0.0f && grounded_ && std::abs(vel.x) < 40.0f) {
                 clip = "cast";
             } else if (grounded_ || heldStill_) {  // 2.92: held at the level's start, standing as she appeared

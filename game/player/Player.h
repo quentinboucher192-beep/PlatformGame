@@ -404,6 +404,9 @@ private:
     /// Poisson under water: she swims where the stick points (Jump rises), weightless; the surface holds her unless
     /// Jump is held, and then she leaps out with her speed.
     void stepFish(GameWorld& w, const PlayerInput& in, float dt);
+    /// Ressort out of the water: on the ground she stands, hops along with the stick, charges her leap while Jump is
+    /// held and leaps when it is let go; in the air a wall she meets springs her off it.
+    void stepSpring(GameWorld& w, const PlayerInput& in, float dt);
     void stepRail(GameWorld& w, const PlayerInput& in, float dt);
     PlayerConfig baseCfg_;       // Nova's own (cfg_ is the current form's)
     AnimationSetPtr baseAnim_;

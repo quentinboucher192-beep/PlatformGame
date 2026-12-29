@@ -25,7 +25,7 @@ const FormeInfo kInfos[kFormes] = {
      "Lente, saute peu, ne passe pas les passages étroits.", "Le Fondeur", true, {-1, 0}, true, true, false, 1},
     {"poisson", "Poisson", "Nage vite sous l'eau, sans limite d'air, remonte les courants.", "Hors de l'eau, ne fait que de petits bonds.",
      "Le Léviathan pâle", true, {kDiag, -kDiag}, true, false, true, 1},
-    {"ressort", "Ressort", "Charge un très grand saut, rebondit de mur en mur.", "Ne court pas : avance par bonds.", "L'Horloge sans aiguilles", false,
+    {"ressort", "Ressort", "Charge un très grand saut, rebondit de mur en mur.", "Ne court pas : avance par bonds.", "L'Horloge sans aiguilles", true,
      {kDiag, kDiag}, true, false, true, 1},
     {"ombre", "Ombre", "Traverse les grilles et les rideaux, les ennemis ne la voient pas quand elle avance lentement.",
      "Ne ramasse rien, n'ouvre pas les coffres, fond à la lumière.", "Le Jardinier renversé", false, {-kDiag, kDiag}, true, false, true, 1},
@@ -114,6 +114,18 @@ PlayerConfig formeConfig(const PlayerConfig& base, Forme f) {
             c.wallJumpVelocity = {base.wallJumpVelocity.x * 0.4f, 0.0f};
             c.climbSpeed = base.climbSpeed * 0.4f;
             c.swimSpeed = kPoissonSwim;
+            break;
+        }
+        case Forme::Ressort: {
+            // A spring: she never runs, she hops (Player::stepSpring), at Nova's gravity; no second jump, no wall to
+            // hold (a wall she meets springs her off).
+            c.size = {10.0f, 18.0f};
+            c.slideSize = c.size;
+            c.maxRunSpeed = kRessortStride;
+            c.walkSpeed = kRessortStride;
+            c.slideSpeed = kRessortStride;
+            c.airJumps = 0;
+            c.climbSpeed = base.climbSpeed * 0.5f;
             break;
         }
         case Forme::Geante: {
@@ -247,6 +259,7 @@ bool Player::takeForme(GameWorld& w, Forme f, bool quiet) {
     const Rect boxBefore = box;
     const uint8_t formeBefore = formes_.forme;
     formes_.forme = static_cast<uint8_t>(f);
+    formes_.charge = 0.0f;
     cfg_ = formeConfig(baseCfg_, f);
     setHitbox(cfg_.size);
     // Room for its box here (what this form passes through is not in its way): on her feet, or a little to a side when
@@ -355,6 +368,9 @@ void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
     formes_.refused = std::max(0.0f, formes_.refused - dt);
     formes_.morph = std::max(0.0f, formes_.morph - dt);
     formes_.bounce = std::max(0.0f, formes_.bounce - dt);
+    // The Ressort's charge is held only standing as a spring: a blow, the water, the saddle or another form loses it.
+    if (formes_.charge > 0.0f && (formes_.current() != Forme::Ressort || state_ == PlayerState::Hurt || !alive() || mount_ || inWater))
+        formes_.charge = 0.0f;
     // A gutter carries the Boule only while she rolls by herself: a blow, a dash, a power that moves her, the saddle
     // or another form, and it lets her go. So does a gutter that no longer answers (gone from the world).
     if (formes_.rail && (!formes_.railMark || !rolling() || !alive() || state_ == PlayerState::Hurt || state_ == PlayerState::Dash || state_ == PlayerState::Respawn ||
