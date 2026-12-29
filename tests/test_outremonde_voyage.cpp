@@ -1782,7 +1782,7 @@ TEST_CASE("mode admin 1 : chaque salle du monde, ses boss, un point d'arrivée o
     CHECK(murs == 0);
     CHECK(recoins > 0 && total + recoins == static_cast<size_t>(m.salles()));  // every room but the recoins (a nook, not a room)
     CHECK(boss == std::set<std::string>({"aieule_racine", "ecorce", "deracine", "eperviere", "haute_voile", "ronciere", "grand_gui", "pleure_seve",
-                                         "coprin", "lucane"}));
+                                         "coprin", "lucane", "berger_des_lunes"}));  // 2.237 : le Berger des lunes, dans sa bergerie
     CHECK(m.types.size() >= 20 && m.types.at("halte") == "La halte");
     // Ranks run through the files one after the other.
     const size_t n0 = m.fichiers[0].liste.size();
@@ -1991,6 +1991,13 @@ TEST_CASE("mode admin 4 : « Toutes les formes à l'essai » donne les formes jo
         jeu.app.runFrames(6);
         CHECK(jeu.ouverte());
         CHECK(jeu.g->ui.navigable("omadmin/foldFormes de Nova"));
+        // 2.238: filed by region, then by kind: a region's kinds show once it is open.
+        CHECK(jeu.g->ui.navigable("omadmin/foldLes Racines suspendues"));
+        CHECK(!jeu.g->ui.navigable("omadmin/foldLes Racines suspendues/Boss"));
+        jeu.g->ui.setFocus("omadmin/foldLes Racines suspendues");
+        jeu.appuyer(SDL_SCANCODE_RETURN, SDLK_RETURN);
+        jeu.app.runFrames(4);
+        CHECK(jeu.g->ui.navigable("omadmin/foldLes Racines suspendues/Boss"));
         jeu.app.popScene();
         jeu.app.popScene();
         jeu.app.runFrames(3);
