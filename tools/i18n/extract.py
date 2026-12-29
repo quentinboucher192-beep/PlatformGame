@@ -152,6 +152,7 @@ SKIP_CALLS = {
     "newBadge", "isNew", "isNewFeature", "featureSeen",  # « NOUVEAU »: widget ids and novelty ids
     "contains", "find", "rfind", "count", "erase", "starts_with", "ends_with", "jstr", "jget", "jfield", "propStr", "propNum",
     "propBool", "param", "setHeader", "icon", "fromUtf8", "path",
+    "variant",  # mechart::variant("grille", n, seed): a sprite frame name
 }
 # First argument only is a widget id / key (the second is shown).
 ID_FIRST_ARG = {"button", "toggle", "slider", "sliderInt", "cycle", "textField", "passwordField", "numberField", "hotspot", "listItem",

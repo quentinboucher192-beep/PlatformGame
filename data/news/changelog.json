@@ -1,4 +1,11 @@
 {
+  "2.234.0": [
+    "Formes de Nova : le Poisson (haut-droite de la roue) est prêt. Sous l'eau, il nage vite dans toutes les directions, sans poids, et remonte les courants (ils ne le portent qu'au quart) ; la surface le retient, Saut tenu il en jaillit. Hors de l'eau, il ne fait que de petits bonds et n'attaque pas.",
+    "Formes de Nova : le Ressort (bas-droite de la roue) est prêt. Il ne court pas : il avance par bonds. Saut tenu au sol charge un saut jusqu'à plus de deux fois celui de Nova ; en l'air, un mur le renvoie, et dans une cheminée il monte de mur en mur. Il n'attaque pas.",
+    "Formes de Nova : l'Ombre (bas-gauche de la roue) est prête. Elle passe entre les barreaux des grilles et traverse les rideaux de plasma sans dégâts ; quand elle avance lentement, aucune créature ne la voit (un boss, si). Elle ne ramasse rien, n'ouvre aucun coffre, n'attaque pas, et au cœur d'une lumière elle fond et redevient Nova.",
+    "Formes de Nova : l'Hélicoptère (haut-gauche de la roue) est prêt. Saut tenu, il monte lentement tant que son rotor tient (3 s de vol, la barre « Rotor » sous l'énergie), et le rotor ne revient qu'au sol. Il souffle les nuages de poussière qui barrent le passage, et une caisse portée pend à son crochet en vol (Interagir la lâche). Il n'attaque pas. Les huit formes de la roue sont maintenant toutes prêtes.",
+    "Comme la Boule et la Géante, aucune salle ne les donne encore : elles s'essaient en mode admin (« Formes de Nova » › « Toutes les formes à l'essai »). Sans elles, une partie se joue exactement comme avant (records et replays gardés)."
+  ],
   "2.233.0": [
     "Formes de Nova : la Boule (bas de la roue) est prête. Elle roule deux fois plus vite que Nova, lente à lancer et longue à freiner, rebondit sur les murs, suit les gouttières (pentes, loopings pris avec assez d'élan) et passe les battants lancée. Elle n'attaque pas.",
     "Formes de Nova : la Géante (gauche de la roue) est prête. Deux fois plus grande, lente, elle saute peu et une seule fois, frappe plus loin et deux fois plus fort ; les murs et sols fissurés cèdent sous son poids et les petites créatures sont écrasées (jamais les boss). Elle ne passe pas sous trois cases et ne monte aucune créature.",

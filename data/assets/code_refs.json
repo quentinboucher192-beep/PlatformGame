@@ -700,6 +700,7 @@
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/glide_open.wav": {
+   "game/outremonde/FormesEntities.cpp": 1,
    "game/player/PlayerMount.cpp": 1,
    "game/powers/PowersExtra.cpp": 1
   },
@@ -1053,7 +1054,7 @@
   },
   "sounds/ui_back.wav": {
    "game/outremonde/Base.cpp": 1,
-   "game/outremonde/ObjetsMonde.cpp": 1,
+   "game/outremonde/ObjetsMonde.cpp": 2,
    "ui/screens/AssetUpdateScene.cpp": 1,
    "ui/screens/BossStoryScene.cpp": 1,
    "ui/screens/CoopLobbyScene.cpp": 1,
@@ -1127,7 +1128,7 @@
   },
   "sounds/ui_move.wav": {
    "editors/shared/EditorExplorer.cpp": 1,
-   "game/gameplay/entities/Mechanics6.cpp": 2,
+   "game/gameplay/entities/Mechanics6.cpp": 3,
    "ui/screens/AchievementsScene.cpp": 3,
    "ui/screens/AdminScene.cpp": 1,
    "ui/screens/BossTrainingScene.cpp": 1,
@@ -1152,7 +1153,7 @@
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/wall_jump.wav": {
-   "game/player/Player.cpp": 1,
+   "game/player/Player.cpp": 2,
    "game/player/PlayerMount.cpp": 1
   },
   "sounds/wave_cast.wav": {
