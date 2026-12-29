@@ -75,9 +75,13 @@ private:
 
 /// A gutter (« om_gouttiere »): no wall and no floor for anybody — a line across its rectangle that carries the Boule
 /// form alone. « style » "pente": from the bottom of one side to the top of the other (« flip »: it rises to the left),
-/// a level length at each end; "looping": along its bottom, once around a ring as tall as it, and on. Her speed
-/// follows her weight along it (Player::stepRail): a slope is climbed with momentum or rolled back down, a ring is
-/// gone around only by a Boule launched fast enough. Keep its rectangle free of walls.
+/// a level length at each end; "looping": along its bottom, once around a ring as tall as it, and on; "quart" (les
+/// parcours): a quarter pipe, along its bottom then up a quarter of a ring to its right side (« flip »: its left one),
+/// which throws her straight up and takes her back when she falls onto it. Her speed follows her weight along it
+/// (Player::stepRail): a slope is climbed with momentum or rolled back down, a ring is gone around only by a Boule
+/// launched fast enough. « vitesse_min » (px/s, a ring only; 0: none): a Boule that came into the ring slower than
+/// this lets go of it in its upper half and falls. To Nova and the other forms it is a backdrop they walk through
+/// (nothing to stand on, nothing to be caught in). Keep its rectangle free of walls.
 class GutterEntity : public LevelEntity, public outremonde::Rail {
 public:
     using LevelEntity::LevelEntity;
@@ -85,6 +89,11 @@ public:
     void fixedUpdate(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     bool loop() const { return loop_; }
+    bool quarter() const { return quarter_; }
+    /// « vitesse_min »: the speed a Boule must have come into the ring with to hold on over its top (px/s; 0: none).
+    float holdSpeed() const { return hold_; }
+    /// The share of her weight that holds a Boule `s` px along it at `v` px/s: false, a ring's upper half lets her go.
+    bool holds(const PlayerConfig& boule, float s, float v) const;
     float length() const override { return len_; }
     Vec2 at(float s) const override;
     Vec2 tangent(float s) const override;
@@ -99,7 +108,9 @@ private:
     std::vector<Vec2> pts_;     // the line of her centre
     std::vector<float> along_;  // px from its start to each point
     float len_ = 0.0f, ring_ = 0.0f;
-    bool loop_ = false;
+    float foot_ = 0.0f, hub_ = 0.0f;  // her centre's height at the ring's foot, and its centre's (y)
+    float hold_ = 0.0f;
+    bool loop_ = false, quarter_ = false;
     uint32_t key_ = 0;
     float shown_ = 0.0f;  // display: 0 (she is not the Boule: a faint line, set back) .. 1 (her way, lit)
 };
