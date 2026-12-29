@@ -132,22 +132,21 @@ std::string GeyserEntity::debugInfo() const {
 }
 
 void GeyserEntity::render(RenderContext& ctx) {
-    if (!ctx.editor) {
-        drawGeyser(ctx, kind_, mouth_, spec_.width, state_, ctx.time, 1.0f,
+    // In the editor (its clock stands still): the jet at its full height, and its outline.
+    if (ctx.editor) {
+        GeyserState shown;
+        shown.height = spec_.height;
+        shown.jetting = true;
+        drawGeyser(ctx, kind_, mouth_, spec_.width, shown, ctx.time, 0.6f,
                    pool_ ? std::optional<float>(pool_->surfaceAt(mouth_.x)) : std::nullopt);
+        // In the editor: the column at its full height (and where it bursts from).
+        const Rect full = geyserColumn(mouth_, spec_.width, spec_.height);
+        const Color c = hurts() ? Color{255, 140, 60, 200} : Color{110, 190, 255, 200};
+        ctx.r.drawWorldRect(full, c, 1.0f);
+        ctx.r.drawWorldLine({full.x - 6.0f, mouth_.y}, {full.right() + 6.0f, mouth_.y}, c, 2.0f);
         return;
     }
-    // In the editor (its clock stands still): the jet at its full height, and its outline.
-    GeyserState shown;
-    shown.height = spec_.height;
-    shown.jetting = true;
-    drawGeyser(ctx, kind_, mouth_, spec_.width, shown, ctx.time, 0.6f,
-               pool_ ? std::optional<float>(pool_->surfaceAt(mouth_.x)) : std::nullopt);
-    // In the editor: the column at its full height (and where it bursts from).
-    const Rect full = geyserColumn(mouth_, spec_.width, spec_.height);
-    const Color c = hurts() ? Color{255, 140, 60, 200} : Color{110, 190, 255, 200};
-    ctx.r.drawWorldRect(full, c, 1.0f);
-    ctx.r.drawWorldLine({full.x - 6.0f, mouth_.y}, {full.right() + 6.0f, mouth_.y}, c, 2.0f);
+    drawGeyser(ctx, kind_, mouth_, spec_.width, state_, ctx.time, 1.0f, pool_ ? std::optional<float>(pool_->surfaceAt(mouth_.x)) : std::nullopt);
 }
 
 }  // namespace cosmic
