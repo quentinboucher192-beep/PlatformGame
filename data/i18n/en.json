@@ -25573,6 +25573,8 @@
     "Sifflet": "Whistle",
     "Un grand berger de brume de nuit, le masque en croissant, la cape pleine d'étoiles. Il mène ses lunes au-dessus de l'orage, et la lanterne de sa houlette ne s'éteint jamais.": "A tall shepherd of night mist, a crescent mask, a cloak full of stars. He drives his moons above the storm, and the lantern on his crook never goes out.",
     "Une petite lune laineuse du troupeau du Berger. Elle vient se frotter à toi, comme un agneau : ça brûle.": "A little woolly moon from the Shepherd's flock. It comes to nuzzle you like a lamb: it burns.",
-    "Frottement de laine": "Wool Nuzzle"
+    "Frottement de laine": "Wool Nuzzle",
+    "Rapports de performances : les images d'une fenêtre réduite (limitées exprès à 30 par seconde) ne comptent plus dans les moyennes ni dans les saccades ; le rapport dit combien de minutes la fenêtre est restée réduite.": "Performance reports: the frames of a minimised window (held to 30 per second on purpose) no longer count in the averages or the hitches; the report says how many minutes the window stayed minimised.",
+    "Corrigé : l'onglet Carte de la pause dans L'Outremonde pouvait figer le jeu plusieurs secondes sur les PC à peu de mémoire. La carte lit maintenant ses images en petit.": "Fixed: the pause menu's Map tab in L'Outremonde could freeze the game for several seconds on PCs short of memory. The map now reads its images at a small size."
   }
 }

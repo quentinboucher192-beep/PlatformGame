@@ -186,7 +186,7 @@ void Monitor::tick(uint64_t ns, uint64_t pageFaults) {
         return;
     }
     if (hidden_) {
-        // 2.237: a minimised window, slowed on purpose (Application::paceFrame): no frame anyone saw.
+        // 2.236.1: a minimised window, slowed on purpose (Application::paceFrame): no frame anyone saw.
         ++hiddenFrames_;
         hiddenMs_ += ms;
         for (auto& p : phaseNs_) p = 0;

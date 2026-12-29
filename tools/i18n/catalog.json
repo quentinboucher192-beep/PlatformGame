@@ -28968,6 +28968,12 @@
    ]
   },
   {
+   "fr": "Corrigé : l'onglet Carte de la pause dans L'Outremonde pouvait figer le jeu plusieurs secondes sur les PC à peu de mémoire. La carte lit maintenant ses images en petit.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Corrigé : les noms A et B des joueurs ne s'écrivent plus sur la jauge du boss, les cœurs ou la barre de progression.",
    "where": [
     "data/news/changelog.json"
@@ -100679,6 +100685,12 @@
    "fr": "Rapports de performance, de lenteur, de blocage et de plantage de cet ordinateur ; rien n'est envoyé.",
    "where": [
     "ui/screens/AdminNav.cpp"
+   ]
+  },
+  {
+   "fr": "Rapports de performances : les images d'une fenêtre réduite (limitées exprès à 30 par seconde) ne comptent plus dans les moyennes ni dans les saccades ; le rapport dit combien de minutes la fenêtre est restée réduite.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

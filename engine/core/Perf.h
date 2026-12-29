@@ -114,7 +114,7 @@ struct Snapshot {
     uint64_t hitches = 0, stalls = 0;
     uint64_t pauses = 0;    // frames of kPauseMs or more: out of everything above
     double pausedMs = 0.0;
-    uint64_t hiddenFrames = 0;  // 2.237: frames of a minimised window (slowed on purpose): out of everything above
+    uint64_t hiddenFrames = 0;  // 2.236.1: frames of a minimised window (slowed on purpose): out of everything above
     double hiddenMs = 0.0;
     double phaseAvgMs[kPhaseCount] = {};
     float phaseWorstMs[kPhaseCount] = {};
@@ -177,7 +177,7 @@ public:
     void leave(uint64_t ns);
     void setScene(std::string_view name, uint64_t ns);
     void setLevel(std::string_view id);
-    /// 2.237: the window minimised (true) or shown again: its frames, slowed on purpose (kFpsBackground), are kept out
+    /// 2.236.1: the window minimised (true) or shown again: its frames, slowed on purpose (kFpsBackground), are kept out
     /// of the frames, the averages and the hitches, as a pause is; one line in the events at each change.
     void setHidden(bool hidden, uint64_t ns);
     /// A line of the breadcrumbs (cut to its capacity).
