@@ -507,6 +507,38 @@ const GameWorld::EntityKinds& GameWorld::kinds() const {
 }
 
 void GameWorld::carryBodies() {
+    // 2.237: the creatures that a moving platform could carry this step, found once (cells of 256 px) and not every
+    // creature for every platform (L'Outremonde: 4 900 creatures awake, many platforms). A creature only moves here by the
+    // platforms' steps (`reach`, their sum): one whose feet, grown by it, touch no platform's top never touches one, and
+    // the loop below meets the others in the same order: the same steps, to the bit.
+    carryRiders_.clear();
+    carryCells_.clear();
+    {
+        constexpr float kCell = 256.0f;
+        float reach = 1.0f;
+        for (MovingPlatformEntity* mp : movingPlatforms())
+            if (const Vec2 d = mp->lastDelta(); d.lengthSq() >= 1e-8f) reach += std::abs(d.x) + std::abs(d.y);
+        auto cellsOf = [&](const Rect& r, auto&& fn) {
+            const int64_t x0 = static_cast<int64_t>(std::floor(r.x / kCell)), x1 = static_cast<int64_t>(std::floor(r.right() / kCell));
+            const int64_t y0 = static_cast<int64_t>(std::floor(r.y / kCell)), y1 = static_cast<int64_t>(std::floor(r.bottom() / kCell));
+            for (int64_t y = y0; y <= y1; ++y)
+                for (int64_t x = x0; x <= x1; ++x)
+                    if (fn((static_cast<uint64_t>(static_cast<uint32_t>(y)) << 32) | static_cast<uint32_t>(x))) return true;
+            return false;
+        };
+        for (MovingPlatformEntity* mp : movingPlatforms())
+            if (mp->lastDelta().lengthSq() >= 1e-8f)
+                cellsOf(Rect{mp->box.x, mp->box.y - 1, mp->box.w, 3}.expanded(reach), [&](uint64_t c) {
+                    carryCells_.insert(c);
+                    return false;
+                });
+        if (!carryCells_.empty())
+            for (auto& en : enemies_) {
+                if (!zoneAwake(en->zone)) continue;  // 2.112: it waits for its zone, as placed
+                const Rect feet{en->box.x, en->box.bottom() - 1, en->box.w, 3};
+                if (cellsOf(feet.expanded(reach), [&](uint64_t c) { return carryCells_.count(c) != 0; })) carryRiders_.push_back(en.get());
+            }
+    }
     for (MovingPlatformEntity* mp : movingPlatforms()) {
         Vec2 d = mp->lastDelta();
         if (d.lengthSq() < 1e-8f) continue;
@@ -531,8 +563,7 @@ void GameWorld::carryBodies() {
             }
             teamBodies(-1, false);
         }
-        for (auto& en : enemies_) {
-            if (!zoneAwake(en->zone)) continue;  // 2.112: it waits for its zone, as placed
+        for (Enemy* en : carryRiders_) {  // the awake ones a platform can reach, in their order (above)
             Rect feet{en->box.x, en->box.bottom() - 1, en->box.w, 3};
             if (feet.intersects(Rect{mp->box.x, mp->box.y - 1, mp->box.w, 3})) en->box = en->box.translated(d);
         }

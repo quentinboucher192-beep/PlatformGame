@@ -121,6 +121,7 @@ void Monitor::reset(uint64_t ns) {
     secondStart_ = 0;
     current_ = {};
     currentSum_ = 0.0;
+    lowSeconds_ = 0;
     candidateCount_ = 0;
     for (auto& p : stackPhase_) p = -1;
     for (auto& c : phaseChildNs_) c = 0;
@@ -180,6 +181,7 @@ void Monitor::tick(uint64_t ns, uint64_t pageFaults) {
         outsideNs_ = 0;
         candidateCount_ = 0;
         secondStart_ = ns;
+        lowSeconds_ = 0;
         char line[80];
         std::snprintf(line, sizeof line, "Pause de %.0f min hors des mesures", static_cast<double>(ms) / 60000.0);
         crumb(line, ns);
@@ -189,6 +191,7 @@ void Monitor::tick(uint64_t ns, uint64_t pageFaults) {
         // 2.236.1: a minimised window, slowed on purpose (Application::paceFrame): no frame anyone saw.
         ++hiddenFrames_;
         hiddenMs_ += ms;
+        lowSeconds_ = 0;
         for (auto& p : phaseNs_) p = 0;
         outsideNs_ = 0;
         candidateCount_ = 0;
@@ -225,6 +228,7 @@ void Monitor::tick(uint64_t ns, uint64_t pageFaults) {
     current_.maxMs = std::max(current_.maxMs, ms);
     if (ns - secondStart_ >= 1'000'000'000ull) {
         current_.avgMs = static_cast<float>(currentSum_ / current_.frames);
+        lowSeconds_ = current_.frames < static_cast<uint32_t>(kLowFps) ? lowSeconds_ + 1 : 0;
         timeline_[timelineHead_] = current_;
         timelineHead_ = (timelineHead_ + 1) % kTimeline;
         timelineSize_ = std::min(timelineSize_ + 1, kTimeline);

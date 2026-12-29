@@ -86,6 +86,7 @@ std::string triggerText(const std::string& t) {
     if (t == "manual") return "écrit à la demande";
     if (t == "session_end") return "écrit à la fin de la session";
     if (t == "watchdog") return "écrit par la surveillance du jeu";
+    if (t == "low_fps") return "écrit pendant la partie (images/s très basses)";
     if (t == "unexpected_exit") return "trouvé au lancement suivant";
     if (t == "closed_while_hung") return "trouvé au lancement suivant";
     if (t == "signal" || t == "exception" || t == "terminate") return "écrit au moment du plantage";

@@ -1019,6 +1019,9 @@ private:
     std::vector<CombatZoneEntity*> ambushes_;  // 2.62.2 (load)
     std::unordered_map<std::string, LevelEntity*> entityById_;
     std::vector<std::unique_ptr<Enemy>> enemies_;
+    // 2.237 (carryBodies): the creatures a moving platform could reach this step, and the cells of the platforms' tops.
+    std::vector<Enemy*> carryRiders_;
+    std::unordered_set<uint64_t> carryCells_;
     std::vector<ParkedMount> parked_;  // 2.155
     std::vector<std::unique_ptr<Enemy>> pendingEnemies_;
     std::vector<Projectile> projectiles_;

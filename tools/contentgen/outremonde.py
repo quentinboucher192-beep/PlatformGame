@@ -1553,10 +1553,11 @@ def berger_des_lunes():
     first = ["houlette", "lune_lancee", "ronde_du_troupeau"]
     second = first + ["sifflet"]
     third = second + ["pluie_d_etoiles", "lune_pleine"]
+    # 2.237: speed 100 (46 left a perched player untouched for 2 × 20 s: tests/test_bosses.cpp, campers punished).
     d = enemy("berger_des_lunes", "Le Berger des lunes",
               "Un grand berger de brume de nuit, le masque en croissant, la cape pleine d'étoiles. Il mène ses lunes "
               "au-dessus de l'orage, et la lanterne de sa houlette ne s'éteint jamais.",
-              "miniboss", [56, 80], 72, attacks, flying=True, movement="fly", reaction="keepDistance", speed=46,
+              "miniboss", [56, 80], 72, attacks, flying=True, movement="fly", reaction="keepDistance", speed=100,
               chase=1.2, contact=2, knockback=1, detect=420, attack_range=240, lose=2400, preferred=130,
               mult={"charge_shot": 1.2, "wave": 1.2}, score=7000, drops=[health(1.0), energy(1.0)], light=MOON,
               radius=120, sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)

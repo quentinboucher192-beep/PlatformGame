@@ -1,4 +1,13 @@
 {
+  "2.237.0": [
+    "La Mer de nuages a son gardien : le Berger des lunes, un volant, dans sa bergerie. Renvoyée d'un coup, sa lune lancée l'étourdit ; il fait tourner trois Agnelunes autour de lui avant de les lancer, en siffle d'autres à son secours et fait pleuvoir les étoiles. Battu, il donne l'Hélicoptère et son cœur de cristal.",
+    "La Mer de nuages n'a plus de sol : au bas de chaque salle, un trou noir aspire qui y tombe. Nova perd un cœur et revient sur le dernier nuage sûr ; il ne reste que de petits seuils de nuage devant les passages et sous la balise.",
+    "Hélicoptère : le rotor s'entend en vol, et Bas + Saut sur une plateforme traversable la fait passer dessous au lieu de la soulever.",
+    "Le démarrage n'écrit plus ses fichiers pendant l'affichage : fini l'arrêt d'une demi-seconde sur certains PC.",
+    "Textures haute résolution sur Activées : quand la mémoire du PC est presque pleine, elles se limitent comme en Auto, au lieu de faire ramer le jeu.",
+    "Quand le jeu reste sous 20 images/s pendant une demi-minute, il écrit un rapport de lenteur tout de suite (ADMINISTRATION > Rapports), même si la partie se termine mal ensuite.",
+    "L'Outremonde : la simulation coûte jusqu'à 40 % de moins quand beaucoup de créatures sont éveillées (plateformes mobiles), pour plus d'images par seconde sur les PC modestes."
+  ],
   "2.236.1": [
     "Corrigé : l'onglet Carte de la pause dans L'Outremonde pouvait figer le jeu plusieurs secondes sur les PC à peu de mémoire. La carte lit maintenant ses images en petit.",
     "Rapports de performances : les images d'une fenêtre réduite (limitées exprès à 30 par seconde) ne comptent plus dans les moyennes ni dans les saccades ; le rapport dit combien de minutes la fenêtre est restée réduite."

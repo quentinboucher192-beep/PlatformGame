@@ -871,6 +871,7 @@ public:
     }
 
 private:
+    int8_t boss_ = -1;  // 2.237: its « boss » prop (-1: not read yet)
     uint32_t enemyUid_ = 0;
     bool defeated_ = false;  // a boss beaten in an arena that was reset
     std::vector<std::string> openBy_;  // 2.218: the levers that bare its carapace now

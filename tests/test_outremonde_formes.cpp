@@ -612,7 +612,7 @@ TEST_CASE("formes: the Mère-Racine's den gives Mini — hung on the room, kept 
     }
     Save s;
     CHECK(outremonde::formesEarned(l, lay, s) == 0);
-    // Every guardian of the world beaten: Mini, and nothing else.
+    // Every guardian of this file beaten: Mini, nothing else (the Hélico's bergerie is in nuages.json since 2.237).
     const outremonde::Room* den = nullptr;
     for (const outremonde::Room& r : lay.rooms)
         if (r.id == "antre") den = &r;
@@ -1564,8 +1564,9 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
         }
         Save s = Save::load();
         CHECK(s.formes == FormesSave{});
-        // A save edited by hand to own the Foreuse, which no room of this world gives: not believed.
-        CHECK(outremonde::formesOffered(built) == formeBit(Forme::Mini));
+        // A save edited by hand to own the Foreuse, which no room of this world gives: not believed. The world gives
+        // Mini (the antre) and, from nuages.json, the Hélico of the bergerie (2.237).
+        CHECK(outremonde::formesOffered(built) == (formeBit(Forme::Mini) | formeBit(Forme::Helico)));
         s.formes.owned = formeBit(Forme::Foreuse);
         s.formes.current = Forme::Foreuse;
         CHECK(s.write());
