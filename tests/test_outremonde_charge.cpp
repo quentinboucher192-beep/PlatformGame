@@ -21,6 +21,7 @@
 #include "engine/core/Random.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
+#include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/Entities.h"
@@ -834,4 +835,97 @@ TEST_CASE("outremonde grand monde: the scene opens a save in a file whose corner
     }
     if (mine) FileUtil::writeTextAtomic(file, *mine);
     else std::filesystem::remove(file);
+}
+
+// ------------------------------------------------------------------------- the pause map's picture, sent to the graphics card
+// 2.238 (docs/PERFORMANCE.md « Les envois à la carte graphique »): the picture of a world explored everywhere, drawn as
+// GameScene::renderMapView draws it, each queue the renderer sends logged; what Direct3D 11 takes for them, as SDL fills
+// its 8 vertex buffers (SDL_render_d3d11.c: each one sized to the longest queue it got, never smaller, mapped « discard »
+// for every queue — a buffer anew from the driver while the card still reads the frame's earlier ones).
+//
+//   COSMIC_OM_BANC=<an outremonde.json> cosmic_tests "outremonde banc carte"
+TEST_CASE("outremonde banc carte: the pause map's picture, the queues sent to the graphics card (COSMIC_OM_BANC)") {
+    const char* file = std::getenv("COSMIC_OM_BANC");
+    if (!file || !*file) return;
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
+    Application app;
+    AppConfig cfg;
+    cfg.headless = true;
+    cfg.width = 1600;
+    cfg.height = 900;
+    cfg.vsync = false;
+    CHECK(app.init(cfg));
+    auto j = FileUtil::loadJson(file);
+    CHECK(j.has_value());
+    auto level = LevelData::fromJson(*j, nullptr);
+    CHECK(level.has_value());
+    if (!level) return;
+    ContentDatabase content;
+    content.reload();
+    WorldServices sv{app.resources(), app.audio(), content, nullptr, 0.0f, 1.0f};
+    auto w = std::make_unique<GameWorld>(sv, WorldMode::Play);
+    CHECK(w->load(*level));
+    GameRenderer gr;
+    Renderer& r = app.renderer();
+    gr.build(r, app.resources(), *w);
+    // As drawPauseMap: the world's height in a map 620 pixels high, at most 4096 texels wide (MapPicture::kMaxWidth).
+    const Rect box = level->bounds;
+    const float k = 620.0f / box.h;
+    const Rect cover{box.x, box.y, std::min(box.w, MapPicture::kMaxWidth / k), box.h};
+    const int tw = static_cast<int>(std::ceil(cover.w * k)), th = static_cast<int>(std::ceil(cover.h * k));
+    TexturePtr target = r.createTarget(tw, th, false);
+    CHECK(target != nullptr);
+    const std::function<bool(const Rect&)> all = [](const Rect&) { return true; };
+    Json out;
+    out["image"] = std::to_string(tw) + "x" + std::to_string(th);
+    auto measure = [&](size_t bound) {
+        std::vector<size_t> log;
+        r.setMaxBatchVertices(bound);
+        for (int pass = 0; pass < 2; ++pass) {  // the second: what a map opened again sends (the first images read)
+            while (app.resources().pumpPrefetch(50.0) > 0) {}
+            log.clear();
+            r.setBatchLog(&log);
+            r.setTarget(target);
+            WorldView v;
+            v.scale = k;
+            v.screenW = tw;
+            v.screenH = th;
+            v.topLeft = cover.pos();
+            RenderOptions opt;
+            opt.lighting = false;
+            opt.mapView = true;
+            opt.shown = &all;
+            opt.background = false;
+            app.resources().beginSmallDraw();
+            gr.render(r, app.resources(), *w, v, 1.0f, opt);
+            app.resources().endSmallDraw();
+            r.setTarget(nullptr);
+            r.setBatchLog(nullptr);
+        }
+        // Direct3D 11 (192 octets for each 6 vertices of an image: 32 a vertex): 8 buffers in turn.
+        size_t cap[8] = {}, taken = 0, most = 0, sum = 0;
+        for (size_t i = 0; i < log.size(); ++i) {
+            const size_t bytes = log[i] * 32;
+            size_t& c = cap[i % 8];
+            c = std::max(c, bytes);
+            taken += c;
+            most = std::max(most, bytes);
+            sum += bytes;
+        }
+        // Then a frame of the game after it: about twenty queues of 100 Ko (chunks baked, the lights, the HUD).
+        size_t after = 0;
+        for (int i = 0; i < 20; ++i) after += std::max(cap[i % 8], size_t{100} << 10);
+        r.setMaxBatchVertices(Renderer::kMaxBatchVertices);
+        return Json{{"envois", log.size()},
+                    {"plus_long_Ko", most >> 10},
+                    {"sommets_Mo", static_cast<double>(sum) / (1 << 20)},
+                    {"pilote_image_Mo", static_cast<double>(taken) / (1 << 20)},
+                    {"pilote_image_suivante_Mo", static_cast<double>(after) / (1 << 20)}};
+    };
+    out["sans_borne"] = measure(0);
+    out["borne"] = measure(Renderer::kMaxBatchVertices);
+    std::printf("%s\n", out.dump(1).c_str());
+    target.reset();
+    w.reset();
+    app.shutdown();
 }
