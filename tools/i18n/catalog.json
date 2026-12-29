@@ -91471,6 +91471,13 @@
    ]
   },
   {
+   "fr": "pipe",
+   "where": [
+    "game/gameplay/EntityFactory.cpp",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pipette",
    "where": [
     "editors/enemy_editor/EnemyEditorDev.cpp",
@@ -94900,6 +94907,12 @@
    "fr": "Pour avoir vaincu Singularis, le Cœur Effondré.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Pour bâtir des parcours de Boule (éditeur, catégorie Plateformes) : la surface rebondissante, une plaque inclinable au degré près qui renvoie des deux côtés avec l'élan accumulé, et le turbo orienté (l'accélérateur avec un angle, au sol comme en l'air). Les gouttières gagnent le quart de pipe et une vitesse minimale pour tenir un looping. Chaque forme de Nova y réagit à sa façon, et toutes les surfaces et plateformes (mobiles, nuages lestés, tapis, rebonds, fragiles, au rythme) ont été vérifiées avec les huit formes.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {

@@ -25414,6 +25414,8 @@
     "Une surface inclinée aussi longue que le rectangle est large, passant par son centre. On y rebondit des deux côtés en gardant l'élan : plus on arrive vite, plus on repart vite, dans le sens que donne l'inclinaison. La Boule rend tout son élan ; Nova fait un rebond simple ; la Géante, lourde, moins ; la Mini et le Ressort, plus.": "A tilted surface as long as the rectangle is wide, through its centre. You bounce off either side keeping your momentum: the faster you arrive, the faster you leave, the way the tilt sends you. The Ball gives back all its momentum; Nova does a simple bounce; the heavy Giant, less; the Mini and the Spring, more.",
     "Vitesse de rebond même en arrivant lentement (px/s)": "Bounce speed even when arriving slowly (px/s)",
     "Élan rendu": "Momentum given back",
-    "Élévation (°)": "Elevation (°)"
+    "Élévation (°)": "Elevation (°)",
+    "Pour bâtir des parcours de Boule (éditeur, catégorie Plateformes) : la surface rebondissante, une plaque inclinable au degré près qui renvoie des deux côtés avec l'élan accumulé, et le turbo orienté (l'accélérateur avec un angle, au sol comme en l'air). Les gouttières gagnent le quart de pipe et une vitesse minimale pour tenir un looping. Chaque forme de Nova y réagit à sa façon, et toutes les surfaces et plateformes (mobiles, nuages lestés, tapis, rebonds, fragiles, au rythme) ont été vérifiées avec les huit formes.": "To build Ball courses (editor, Platforms category): the bounce surface, a plate you can tilt to the degree that throws you back from both sides with the momentum you built up, and the aimed boost (the boost pad with an angle, on the ground or in the air). Gutters gain the quarter pipe and a minimum speed to hold a loop. Each of Nova's forms reacts in its own way, and every surface and platform (moving, weighted clouds, conveyors, bouncers, crumbling, rhythm) has been checked with all eight forms.",
+    "pipe": "pipe"
   }
 }
