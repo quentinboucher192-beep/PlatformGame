@@ -1474,11 +1474,13 @@
    "packaging/DependencyCollector.cpp": 1
   },
   "textures/tiles/platforms.json": {
-   "game/levels/ObjectTypes.cpp": 1,
+   "game/gameplay/entities/PlatformEntities.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 2,
    "game/levels/TerrainRenderer.cpp": 1
   },
   "textures/tiles/platforms.png": {
-   "game/levels/ObjectTypes.cpp": 1,
+   "game/gameplay/entities/PlatformEntities.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 2,
    "game/levels/TerrainRenderer.cpp": 1
   },
   "textures/tiles/sanctum_stone.png": {

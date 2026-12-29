@@ -13623,6 +13623,7 @@
   {
    "fr": "Balise",
    "where": [
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "server/site/outremonde.js",
@@ -13701,6 +13702,12 @@
    "fr": "Baliveau",
    "where": [
     "data/enemies/baliveau.json"
+   ]
+  },
+  {
+   "fr": "Banc de nuage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -15470,6 +15477,12 @@
    "fr": "Bouffée de spores",
    "where": [
     "data/enemies/vesseloup.json"
+   ]
+  },
+  {
+   "fr": "Bouge sous le poids",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -19956,6 +19969,12 @@
    "fr": "Ce tremplin te renvoie par-dessus le mur d'un seul bond. Dans l'autre sens, il faut grimper.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau descend vers la Mer de nuages : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -37253,6 +37272,7 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
@@ -37396,6 +37416,7 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
@@ -48766,6 +48787,7 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
@@ -59882,6 +59904,7 @@
   {
    "fr": "L'Outremonde",
    "where": [
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "game/content/AssetCatalog.cpp"
@@ -62125,6 +62148,21 @@
    "fr": "la meilleure de cette section : {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages",
+   "where": [
+    "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages : sous les nuages, une mer d'orage brûle et rejette vers le haut. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/nuages.json"
    ]
   },
   {
@@ -67251,6 +67289,7 @@
   {
    "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible.",
    "where": [
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json"
    ]
@@ -69083,6 +69122,7 @@
    "where": [
     "data/levels/noyau_02.json",
     "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "ui/screens/OutremondeAdmin.cpp",
@@ -72332,6 +72372,7 @@
    "fr": "Les Racines suspendues",
    "where": [
     "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "game/outremonde/Outremonde.cpp",
@@ -83234,6 +83275,18 @@
    ]
   },
   {
+   "fr": "Nuage qui monte",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Nuage qui s'enfonce",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Nuage {0} s",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -90610,6 +90663,12 @@
    ]
   },
   {
+   "fr": "Petit nuage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Petit scarabée bioluminescent. Patrouille les corniches et mord ce qui s'approche.",
    "where": [
     "data/enemies/glowmite.json"
@@ -92446,6 +92505,12 @@
   },
   {
    "fr": "Plateforme traversable",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Plateforme à moteurs",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -116049,6 +116114,12 @@
    ]
   },
   {
+   "fr": "Suit son déplacement tant qu'on est dessus, puis revient doucement à sa place",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Suivant",
    "where": [
     "server/site/journal.js",
@@ -120036,6 +120107,7 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
@@ -132135,6 +132207,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse du retour (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {

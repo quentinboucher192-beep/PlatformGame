@@ -22,6 +22,7 @@ OUT = os.path.join(DATA, "outremonde", "monde.json")
 FICHIERS = [
     ("seuil", "outremonde/outremonde.json"),
     ("profondeurs", "outremonde/profondeurs.json"),  # 2.208 (étape 5, la couture) : les rangées 34 et plus des Racines
+    ("nuages", "outremonde/nuages.json"),  # 2.235 : la Mer de nuages, les rangées 53 et plus
 ]
 BANDE = 32  # la roche que deux fichiers coupés dans une région partagent, au plus (outremonde.py, bandes ; Monde.cpp, kBande)
 

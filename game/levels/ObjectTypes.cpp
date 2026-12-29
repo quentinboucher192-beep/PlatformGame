@@ -294,7 +294,7 @@ std::vector<ObjectTypeInfo> build() {
                           "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
                           "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
-                          "Grille de foyer"})};
+                          "Grille de foyer", "Petit nuage"})};
         t.assets = {"textures/tiles/platforms.json", "textures/tiles/platforms.png"};
         t.help = "On peut sauter au travers par dessous et descendre avec Bas + Saut.";
         add(t);
@@ -317,8 +317,12 @@ std::vector<ObjectTypeInfo> build() {
                    pBool("orbit", "En orbite (dx, dy = rayons)", false, "Tourne autour de sa place ; Décalage = angle de départ"),
                    pStr("path", "Points suivants (x,y; x,y)", "", PropType::String,
                         "Après Déplacement X/Y, elle passe par ces points, en px depuis sa place"),
-                   pBool("loop", "Circuit fermé", false, "Revient à sa place et repart sans pause, toujours dans le même sens")};
-        t.assets = {"sprites/objects/moving_platform.png"};
+                   pBool("loop", "Circuit fermé", false, "Revient à sa place et repart sans pause, toujours dans le même sens"),
+                   pBool("weighted", "Bouge sous le poids", false,
+                         "Suit son déplacement tant qu'on est dessus, puis revient doucement à sa place"),
+                   pFloat("back", "Vitesse du retour (px/s)", 30, 5, 400, 5),
+                   pEnum("style", "Apparence", "engine", {"engine", "cloud_puff"}, {"Plateforme à moteurs", "Nuage"})};
+        t.assets = {"sprites/objects/moving_platform.png", "textures/tiles/platforms.json", "textures/tiles/platforms.png"};
         add(t);
     }
     {
@@ -1213,6 +1217,10 @@ std::vector<PaletteEntry> buildPalette() {
     add("Grille de foyer", "oneway", {{"style", "forge_grate"}});
     add("Banc de nuage", "solid", {{"material", "cloud_bank"}});
     add("Petit nuage", "oneway", {{"style", "cloud_puff"}});
+    add("Nuage qui s'enfonce", "moving_platform",
+        {{"dx", 0}, {"dy", 96}, {"speed", 45}, {"back", 25}, {"weighted", true}, {"oneway", true}, {"style", "cloud_puff"}}, {64, 16});
+    add("Nuage qui monte", "moving_platform",
+        {{"dx", 0}, {"dy", -128}, {"speed", 55}, {"back", 25}, {"weighted", true}, {"oneway", true}, {"style", "cloud_puff"}}, {64, 16});
     add("Plateforme mobile", "moving_platform");
     add("Bulle porteuse", "bubble");
     add("Plateforme fragile", "crumble_platform");

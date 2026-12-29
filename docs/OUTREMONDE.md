@@ -45,6 +45,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Gardien | L'Aïeule-Racine, au fond des Racines |
 | Créatures | 236 posées (55 avant la 2.200.0), des 8 espèces des Racines ; leur deuxième vague viendra après |
 | Grands repères | 4 arbres creux (2.200.0), à 20 passages au moins l'un de l'autre |
+| La Mer de nuages (2.235) | 40 salles sous les Racines, dans leur propre fichier (`nuages.json`). Le sol ne reste que devant les passages et la balise ; ailleurs une mer d'orage (zone `abyss` qui rebondit : elle blesse et rejette vers le haut). Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Pas encore de créatures ni de gardien (2.236 et 2.237) |
 
 ## Les règles
 
@@ -97,6 +98,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | `tools/levelgen/outremonde_preuve.py` | La preuve qu'une salle se traverse et se réussit, dans un arbre d'essai hors du dépôt ([« Prouver une salle »](OUTREMONDE_SALLES.md)) |
 | `data/outremonde/outremonde.json` | Le monde généré (ne pas l'éditer à la main) ; `metadata.outremonde` liste régions et salles |
 | `data/outremonde/profondeurs.json` | Le second fichier du monde (2.208, rangs 34 et plus), généré avec le premier ; un tuyau de couture les relie (`docs/OUTREMONDE_GRAND_MONDE.md`, étape 5) |
+| `data/outremonde/nuages.json` | Le troisième fichier (2.235, rangs 53 et plus) : la Mer de nuages, reliée au bas des Racines par un second tuyau de couture |
 | `data/outremonde/monde.json` | L'index du monde : ses fichiers, leur place et ce qu'ils contiennent (`tools/levelgen/outremonde_monde.py`) |
 | `game/outremonde/Outremonde.h/.cpp` | Les salles (`Layout`), la sauvegarde (`Save`), le monde tel que la sauvegarde le fait (`apply`) |
 | `ui/screens/GameScene.cpp` | `outremondePrepare`, `outremondeStart`, `outremondeEvent`, `outremondeUpdate`, `outremondeSave` |

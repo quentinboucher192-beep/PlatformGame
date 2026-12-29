@@ -1,8 +1,11 @@
 #include "game/outremonde/Monde.h"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
+#include <optional>
 #include <set>
+#include <string_view>
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
@@ -181,6 +184,31 @@ const Monde::Fichier* Monde::fichierDe(const std::string& region) const {
 const Monde::Fichier* Monde::fichierA(Vec2 monde) const {
     for (const Fichier& f : fichiers)
         if (f.rect.contains(monde)) return &f;
+    return nullptr;
+}
+
+namespace {
+// « balise_812_-40 » → (812, -40).
+std::optional<Vec2> placeDeBalise(const std::string& id) {
+    constexpr std::string_view kNom = "balise_";
+    if (!id.starts_with(kNom)) return std::nullopt;
+    const char *s = id.data() + kNom.size(), *fin = id.data() + id.size();
+    int x = 0, y = 0;
+    const auto a = std::from_chars(s, fin, x);
+    if (a.ec != std::errc{} || a.ptr == fin || *a.ptr != '_') return std::nullopt;
+    const auto b = std::from_chars(a.ptr + 1, fin, y);
+    if (b.ec != std::errc{} || b.ptr != fin) return std::nullopt;
+    return Vec2{static_cast<float>(x), static_cast<float>(y)};
+}
+}  // namespace
+
+const Monde::Fichier* Monde::fichierDeBalise(const std::string& id, const LevelData& level) const {
+    const std::optional<Vec2> lieu = placeDeBalise(id);
+    if (!lieu) return nullptr;
+    for (const LevelObject& o : level.objects) {
+        const std::optional<Vec2> ici = o.type == "checkpoint" ? placeDeBalise(o.id) : std::nullopt;
+        if (ici) return fichierA(*lieu + (o.rect.center() - *ici) + origineOf(level));  // that one tells where the Seuil's cell is
+    }
     return nullptr;
 }
 
