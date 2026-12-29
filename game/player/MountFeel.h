@@ -49,6 +49,11 @@ inline MountFeel mountFeel(const EnemyMount& m) {
     for (float* v : {&f.beat, &f.beatMax, &f.climb, &f.leap, &f.swim, &f.stroke}) *v *= e;
     for (float* v : {&f.beatCost, &f.climbCost, &f.grip, &f.leapCost, &f.strokeCost}) *v *= c;
     f.regen *= m.staminaRegen / f.refRegen;
+    // 2.236 (the mounts of L'Outremonde): what a creature changes of its kind's feel on its own; at 1, nothing.
+    for (float* v : {&f.accel, &f.brake, &f.turn, &f.air, &f.airBrake, &f.gallopAccel, &f.swimAccel}) *v *= m.accel;
+    for (float* v : {&f.fallGravity, &f.maxFall, &f.dive}) *v *= m.weight;
+    f.buoyancy /= m.weight;
+    f.glideFall *= m.glide;
     return f;
 }
 

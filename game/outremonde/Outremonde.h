@@ -76,6 +76,20 @@ struct Layout {
 /// the left or upward. A value that is no place (not two whole finite numbers within the world) reads as 0, 0.
 Vec2 origineOf(const LevelData& level);
 
+/// 2.236, the mounts of L'Outremonde (key « monture », docs/OUTREMONDE.md « Les montures »): the creature Nova tamed last,
+/// ridden or left standing. A new visit (a life lost, « Recommencer », a travel, a couture, the next time in) brings it to
+/// where she arrives: under her if she rode it and her form rides, else standing beside her. Only a creature of this world
+/// that is a mount (GameScene checks it on its definition); its health, none after a life lost (then whole again).
+struct MontureSave {
+    std::string espece;        // its definition's id ("": none)
+    std::optional<float> pv;   // its health left (none: whole)
+    bool montee = false;       // she rode it when the visit ended
+    bool empty() const { return espece.empty(); }
+    Json toJson() const;
+    /// A damaged or hostile value gives none (an id that is not one, a health that is no positive finite number: whole).
+    static MontureSave fromJson(const Json& j);
+};
+
 /// What the player found, kept between visits.
 struct Save {
     std::set<std::string> visited;    // rooms entered
@@ -107,6 +121,7 @@ struct Save {
     CompanionsSave companions;        // étape 5 (key « companions »): the treats each companion ate, its role's level
     FormesSave formes;                // étape 3: the forms won, the one she is in (key « formes »)
     Vif vif;                          // the vif, the armours and their plates (key « vif »)
+    MontureSave monture;              // 2.236: her mount (key « monture », absent: none)
     Json extra;          // the file as read: the keys this version does not know (a later step's) go back as they are
     bool newer = false;  // a later version's file: read as far as understood, never written over
     /// Étape 2 (game/outremonde/Partie.h, Etat): lives, purse, bag, chests opened — kept as read, checked by

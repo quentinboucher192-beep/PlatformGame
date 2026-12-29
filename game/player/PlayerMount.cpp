@@ -39,7 +39,19 @@ Vec2 Player::mountedSize(const EnemyDefinition& def, bool seated) const {
     return {std::max(def.size.x, cfg_.size.x), std::max(h, def.size.y)};
 }
 
-bool Player::mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared, float hp, float stamina, Vec2 at, float face) {
+ParkedMount parkedMount(GameWorld& w, std::shared_ptr<const EnemyDefinition> def, float hp, float stamina, Vec2 feet, float facing) {
+    ParkedMount p;
+    p.anim.setSet(mountAnimation(w, *def));
+    p.anim.play("idle", true);
+    p.def = std::move(def);
+    p.hp = hp;
+    p.stamina = stamina;
+    p.feet = feet;
+    p.facing = facing < 0.0f ? -1.0f : 1.0f;
+    return p;
+}
+
+bool Player::mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared, float hp, float stamina, Vec2 at, float face, bool quiet) {
     const EnemyDefinition& def = *shared;
     if (!def.mount || mount_) return false;
     const Rect before = box;
@@ -48,7 +60,7 @@ bool Player::mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared
     // Off the walls it would overlap where it stands (a creature flush against one); no room: she stays as she was.
     if (w.physics().overlapsSolid(box, moveOptions()) && !fitWiderHitbox(w, Rect::fromBottomCenter(at, cfg_.size))) {
         box = before;
-        w.hint("Pas assez de place pour monter", 1.2f, w.ownNotice());
+        if (!quiet) w.hint("Pas assez de place pour monter", 1.2f, w.ownNotice());
         return false;
     }
     prevBox = box;
@@ -65,8 +77,10 @@ bool Player::mountUp(GameWorld& w, std::shared_ptr<const EnemyDefinition> shared
     vel = {};
     attackTimer_ = 0.0f;
     if (state_ != PlayerState::Hurt) state_ = PlayerState::Fall;
-    w.playSound("sounds/power_unlock.wav", center(), 0.7f);
-    w.particles().emit("heal", center(), 1.0f);
+    if (!quiet) {  // display only: a visit that starts in the saddle starts quietly
+        w.playSound("sounds/power_unlock.wav", center(), 0.7f);
+        w.particles().emit("heal", center(), 1.0f);
+    }
     w.emit("player", "mount");
     return true;
 }

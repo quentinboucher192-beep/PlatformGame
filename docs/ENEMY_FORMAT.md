@@ -506,7 +506,8 @@ freinent la chute (Bas seul pour piquer). À 0, il plane.
 2.167, chiffrée pour la créature de référence de chaque sorte (`drake_coureur`, `wyverne`, `drake_grimpeur`,
 `drake_nageur`) ; une autre créature de la même sorte la met à l'échelle de ses données (`speed` : vitesses,
 `jump` : vitesse du saut, `effortSpeed` : battements, escalade, nage et coup de queue, `effortCost` : leurs coûts,
-`staminaRegen` : la récupération), comparées à celles de la référence. Saut tenu 0,14 s d'avance, 0,12 s après le
+`staminaRegen` : la récupération), comparées à celles de la référence ; depuis la 2.236, `accel`, `weight` et `glide`
+(1 par défaut : la référence telle quelle) changent son départ, sa chute et son vol plané. Saut tenu 0,14 s d'avance, 0,12 s après le
 bord ; l'endurance revient 0,35 s après le dernier effort.
 
 * **Coureur** : trot (180 px/s), puis après 0,55 s d'élan dans la même direction le galop (jusqu'à 270 px/s) ; au
@@ -529,9 +530,11 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
+| `accel` | nombre | `1` | 0,5 à 2 | (2.236) × son départ, son arrêt, ses demi-tours, son pilotage en l'air et sa nage ; écrit seulement s'il n'est pas 1 |
 | `attacks` | liste | `[]` | 0 à 4 *mountAttack* | ses attaques une fois domptée |
 | `effortCost` | nombre | `30` | 0 à 1000 | endurance par seconde de vol ou d'escalade |
 | `effortSpeed` | nombre | `170` | 20 à 600 | vitesse du vol, de l'escalade ou de la nage (px/s) |
+| `glide` | nombre | `1` | 0,5 à 2 | (2.236) × la descente d'un volant en vol plané (sous 1 : il plane plus longtemps) |
 | `hp` | nombre | `6` | 1 à 1000 | ses PV une fois domptée |
 | `jump` | nombre | `1.15` | 0,5 à 2 | saut (× celui de Nova) |
 | `kind` | liste | `runner` | `runner`, `flyer`, `climber`, `swimmer` | coureur, volant, grimpeur (s'accroche aux murs), nageur |
@@ -540,6 +543,7 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 | `stamina` | nombre | `100` | 10 à 1000 | endurance |
 | `staminaRegen` | nombre | `35` | 0 à 1000 | endurance rendue par seconde |
 | `tameRatio` | nombre | `0.35` | 0,05 à 1 | domptable sous cette part de ses PV |
+| `weight` | nombre | `1` | 0,5 à 2 | (2.236) son poids : × sa chute (gravité en tombant, chute la plus rapide, piqué) et, divisée, sa flottaison |
 
 *mountAttack* :
 

@@ -141,11 +141,17 @@ LINE = "#0b0f1e"
 STYLE = ("#2b1d1a", "#4a3228", "#6e4b36", "#96704c", "#c49a6c", "#143d2c", "#1f6b45", "#2f9a5c", "#6fd58a", "#b9f5a8", "#cfe8c0", "#e9e2c4",
          "#8a4a1c", "#e08a2c", "#ffc24a", "#fff2b0", "#2fb98a", "#7cf0a8", "#eafff4", "#6e1f52", "#c2408c", "#ff7cc0", "#ffe0f2", LINE)
 WAX = "#e9e2c4"
+# 2.236, the mounts of L'Outremonde: a creature of the Lacs du dessous drawn with this kit (the Ondoyelle) takes the colours of
+# its region (PAL["lacs"] of outremonde_common: the pale flesh, the water, the gills, the coral heart), and only it: `STYLE_LACS`
+# is added to what `ink` accepts, the Racines' own sheet is unchanged.
+STYLE_LACS = ("#a89ca0", "#857984", "#574c5b", "#2f2836", "#87a0a9", "#627f8c", "#3b5766", "#203543", "#b04a5c", "#5e1f33",
+              "#ffe6df", "#ff9a8c", "#6b1f2a", "#2c1f26")
 COEURS = {  # bright, clear, out, out at last
     "ambre": ("#ffc24a", "#fff2b0", "#8a4a1c", "#4a3228"),
     "rose": ("#ff7cc0", "#ffe0f2", "#6e1f52", "#4a3228"),
-    "menthe": ("#7cf0a8", "#eafff4", "#1f6b45", "#143d2c")}
-_LIGHT = {"#ffc24a", "#fff2b0", "#ff7cc0", "#ffe0f2", "#7cf0a8", "#eafff4", "#e08a2c"}
+    "menthe": ("#7cf0a8", "#eafff4", "#1f6b45", "#143d2c"),
+    "corail": ("#ff9a8c", "#ffe6df", "#6b1f2a", "#2c1f26")}  # 2.236: the Lacs' heart (outremonde_common, PAL["lacs"].coral)
+_LIGHT = {"#ffc24a", "#fff2b0", "#ff7cc0", "#ffe0f2", "#7cf0a8", "#eafff4", "#e08a2c", "#ff9a8c", "#ffe6df"}
 _INKS = {}
 
 
@@ -153,7 +159,7 @@ def ink(col, bare=False):
     """The flat material of one colour of the style sheet: the same colour at every scale and under any inner line (there is none here);
     `bare`: without the outline (a mote that must not thicken)."""
     col = col.lower()
-    if col not in STYLE:
+    if col not in STYLE and col not in STYLE_LACS:
         fail("racines2: %s is not a colour of the style sheet (_style.md)" % col)
     key = (col, bare)
     if key not in _INKS:
@@ -611,7 +617,7 @@ class Bete:
 
 
 __all__ = [n for n in om.__all__ if n not in ("PAL",)] + [
-    "om", "raster", "PAL", "P", "LINE", "STYLE", "WAX", "COEURS", "ink", "Mark", "Pm", "Em", "Tm", "Px", "Xm", "XEm", "lis", "picks",
+    "om", "raster", "PAL", "P", "LINE", "STYLE", "STYLE_LACS", "WAX", "COEURS", "ink", "Mark", "Pm", "Em", "Tm", "Px", "Xm", "XEm", "lis", "picks",
     "move", "turn", "scale", "along", "where", "toward", "chain", "mix", "tombe", "Moitie", "Toile", "dessine", "fente", "eclat", "miettes",
     "etincelles", "ombre", "annonce", "Bete"]
 

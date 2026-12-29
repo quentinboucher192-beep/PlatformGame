@@ -471,11 +471,12 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         std::vector<const Fiche*> l;
         for (const Fiche& f : neuf)
             if (f.region.id == id) l.push_back(&f);
-        CHECK(l.size() == 9);
-        if (l.size() != 9) continue;
+        const size_t n = std::string_view(id) == "lacs" ? 10 : 9;  // 2.236: the Ondoyelle, a mount of the Lacs, waits with them
+        CHECK(l.size() == n);
+        if (l.size() != n) continue;
         CHECK(l[0]->region.name == nom);
-        CHECK(l[8]->def->id == gardien);
-        CHECK(l[0]->region.color == Color::fromHex(l[8]->def->barColor, Color::black()));
+        CHECK(l.back()->def->id == gardien);
+        CHECK(l[0]->region.color == Color::fromHex(l.back()->def->barColor, Color::black()));
         CHECK(compte(neuf, true) >= 2);
     }
     // The Racines as delivered: fifty creatures (eight, the seven of the second wave, 2.201, the three thorns, 2.222, the
