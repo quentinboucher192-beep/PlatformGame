@@ -10,6 +10,8 @@
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/entities/BlackHole.h"
+#include "game/levels/LevelAnalyzer.h"
 #include "game/outremonde/FormesMonde.h"
 #include "game/outremonde/Monde.h"
 #include "game/outremonde/Outremonde.h"
@@ -231,4 +233,143 @@ TEST_CASE("outremonde couture: Down on a couture's pipe asks the scene for the o
     CHECK(!w.player().inPipe());
     CHECK(std::abs(w.player().box.center().x - 216.0f) < 2.0f);
     CHECK(!w.takeCouture());
+}
+
+// 2.238, the player's rule (« le sol n'est pas un vrai trou noir »): in every room of the Mer de nuages the black hole goes
+// from wall to wall, but for the well of a trapdoor (a cloud as wide as the hole, at the floor). A balise stands on a cloud
+// over it: Nova lands there on her feet, and a fall into the black hole brings her back onto that cloud, a heart less.
+TEST_CASE("outremonde couture: the Mer de nuages has no floor; its balises stand on clouds, a fall comes back onto them") {
+    const Files f(true);
+    CHECK(f.ok());
+    if (!f.ok()) return;
+    const LevelData* nuages = nullptr;
+    for (size_t k = 0; k < f.tous.size(); ++k)
+        if (f.monde->fichiers[k].id == "nuages") nuages = &f.tous[k];
+    CHECK(nuages != nullptr);
+    if (!nuages) return;
+    const outremonde::Layout lay = outremonde::Layout::of(*nuages);
+    int salles = 0;
+    for (const outremonde::Room& r : lay.rooms) {
+        if (r.region != "nuages") continue;
+        ++salles;
+        const float x0 = r.rect.x + 32.0f, x1 = r.rect.right(), sol = r.rect.bottom();
+        // What covers the bottom of the room: the black hole's pieces, and the trapdoors of its wells.
+        std::vector<std::pair<float, float>> pris;
+        for (const LevelObject& o : nuages->objects) {
+            const bool ici = o.rect.right() > x0 && o.rect.x < x1;
+            if (ici && o.type == "black_hole" && std::abs(o.rect.bottom() - sol) < 1.0f) pris.push_back({o.rect.x, o.rect.right()});
+            if (ici && o.type == "oneway" && std::abs(o.rect.y - sol) < 1.0f && o.rect.w == 96.0f) pris.push_back({o.rect.x, o.rect.right()});
+        }
+        std::sort(pris.begin(), pris.end());
+        float bout = x0;
+        for (const auto& [a, b] : pris)
+            if (a <= bout + 0.5f) bout = std::max(bout, b);
+        if (bout < x1 - 0.5f) std::printf("  %s : du sol nu à partir de x = %.0f\n", r.id.c_str(), bout);
+        CHECK(bout >= x1 - 0.5f);
+        // Nothing stands on the floor any more (but the trapdoors and the black hole).
+        for (const LevelObject& o : nuages->objects) {
+            if (o.type == "black_hole" || o.type == "camera_zone" || o.type == "emitter" || o.type == "light" || o.type == "decor" ||
+                o.type == "combat_zone" || o.type == "oneway" || o.rect.center().x < x0 || o.rect.center().x > x1 || o.rect.y < r.rect.y)
+                continue;
+            const bool pose = std::abs(o.rect.bottom() - sol) < 1.0f && o.rect.x >= x0 && o.rect.right() <= x1;
+            if (pose) std::printf("  %s : %s %s posé sur le sol\n", r.id.c_str(), o.type.c_str(), o.id.c_str());
+            CHECK(!pose);
+        }
+    }
+    CHECK(salles >= 40);
+    ContentDatabase content;
+    content.reload();
+    ResourceManager res;
+    AudioSystem audio;
+    res.init(nullptr, &audio);
+    WorldServices sv{res, audio, content, nullptr, 0.0f, 1.0f};
+    GameWorld w(sv, WorldMode::Play);
+    CHECK(w.load(*nuages));
+    w.setTraining(true);
+    int balises = 0;
+    for (const LevelObject& o : nuages->objects) {
+        if (o.type != "checkpoint") continue;
+        ++balises;
+        const Vec2 pied{o.rect.center().x, o.rect.bottom()};
+        const int room = lay.roomAt(o.rect.center());
+        CHECK(room >= 0);
+        if (room < 0) continue;
+        CHECK(pied.y <= lay.rooms[static_cast<size_t>(room)].rect.bottom() - 48.0f);  // on a cloud over the black hole
+        w.startAt(pied);
+        run(w, 240);
+        Player& p = w.player();
+        const bool debout = p.alive() && p.grounded() && p.health == p.maxHealth() && std::abs(p.feet().y - pied.y) < 1.0f &&
+                            std::abs(p.feet().x - pied.x) < 24.0f;
+        if (!debout) std::printf("  %s : en vie %d, au sol %d, à (%.0f, %.0f) pour (%.0f, %.0f)\n", o.id.c_str(), p.alive(), p.grounded(), p.feet().x, p.feet().y, pied.x, pied.y);
+        CHECK(debout);
+        CHECK(w.respawnPoint().y == pied.y);  // the balise lit: a death brings her back here
+        // Straight down into the black hole under her cloud.
+        const Vec2 la = p.feet();
+        const int coeurs = p.health;
+        p.teleportTo({la.x, lay.rooms[static_cast<size_t>(room)].rect.bottom() - 2.0f});
+        run(w, static_cast<int>(BlackHoleEntity::kSwallow / kDt) + 30);
+        CHECK(p.alive());
+        CHECK(p.health == coeurs - 1);
+        run(w, 200);
+        const bool revenue = p.grounded() && std::abs(p.feet().y - la.y) < 1.0f && std::abs(p.feet().x - la.x) < 2.0f;
+        if (!revenue) std::printf("  %s : revenue à (%.0f, %.0f) pour (%.0f, %.0f)\n", o.id.c_str(), p.feet().x, p.feet().y, la.x, la.y);
+        CHECK(revenue);
+        p.health = p.maxHealth();
+    }
+    CHECK(balises >= 9);
+}
+
+// 2.238: with the floor gone, every balise and everything kept in the Mer de nuages is still reached from its pipe, with
+// the powers Nova has there (the Dash and the Triple saut: the Nuages ask for them) — in the model of LevelAnalyzer, the
+// clouds that move taken where they rest (the clouds that lift Nova to shards high above are the solver's: left out).
+TEST_CASE("outremonde couture: in the Mer de nuages, the balises and what is kept are reached without a floor") {
+    const Files f(true);
+    CHECK(f.ok());
+    if (!f.ok()) return;
+    const LevelData* nuages = nullptr;
+    for (size_t k = 0; k < f.tous.size(); ++k)
+        if (f.monde->fichiers[k].id == "nuages") nuages = &f.tous[k];
+    CHECK(nuages != nullptr);
+    if (!nuages) return;
+    ContentDatabase content;
+    content.reload();
+    LevelData l = *nuages;
+    std::vector<std::string> monte;  // the ids of what a lifting cloud carries
+    for (LevelObject& o : l.objects)
+        if (o.type == "moving_platform") {
+            const float dy = o.prop<float>("dy", 0.0f);
+            if (dy < 0.0f) monte.push_back(o.id);
+            o.type = "oneway";  // where it rests
+        }
+    const LevelObject* start = nullptr;
+    std::vector<Vec2> cibles;
+    std::vector<const LevelObject*> quoi;
+    for (const LevelObject& o : l.objects) {
+        if (o.type == "player_start") start = &o;
+        if (!outremonde::keptOnceTaken(o) && o.type != "checkpoint") continue;
+        if (o.prop<bool>("hidden", false)) continue;  // the Berger's heart: his to give, once beaten
+        // Over a lifting cloud: the solver's (it rides it); in the air, high above.
+        bool haut = false;
+        for (const LevelObject& m : nuages->objects)
+            if (m.type == "moving_platform" && m.prop<float>("dy", 0.0f) < 0.0f && o.rect.center().x >= m.rect.x - 8.0f &&
+                o.rect.center().x <= m.rect.right() + 8.0f && o.rect.y < m.rect.y)
+                haut = true;
+        if (haut) continue;
+        cibles.push_back(o.rect.center());
+        quoi.push_back(&o);
+    }
+    CHECK(start != nullptr);
+    if (!start) return;
+    LevelAnalyzerOptions opt;
+    opt.extraPowers = {"dash", "triple_jump"};
+    const std::vector<float> d = routesFrom(l, content, {start->rect.center().x, start->rect.bottom()}, cibles, opt);
+    int perdus = 0, balises = 0;
+    for (size_t i = 0; i < d.size(); ++i) {
+        balises += quoi[i]->type == "checkpoint";
+        if (std::isfinite(d[i])) continue;
+        if (++perdus <= 16) std::printf("  hors d'atteinte : %s (%s) à (%.0f, %.0f)\n", quoi[i]->id.c_str(), quoi[i]->type.c_str(), cibles[i].x, cibles[i].y);
+    }
+    std::printf("  Mer de nuages : %zu cibles, %d balises, %d hors d'atteinte\n", d.size(), balises, perdus);
+    CHECK(balises >= 9);
+    CHECK(perdus == 0);
 }
