@@ -82,7 +82,9 @@ bool draw(RenderContext& ctx, const std::string& name, const Rect& dst, Color ti
     return true;
 }
 
-bool drawSheet(RenderContext& ctx, const char* sheet, const std::string& name, const Rect& dst, Color tint, const Rect* part, bool flipY) {
+namespace {
+/// The frame `name` of the sheet `sheet` (its .json read once), null when either is missing.
+const Rect* sheetFrame(RenderContext& ctx, const char* sheet, const std::string& name) {
     static std::map<std::string, std::map<std::string, Rect>> sheets;  // read once per sheet
     auto [at, fresh] = sheets.try_emplace(sheet);
     if (fresh)
@@ -91,12 +93,27 @@ bool drawSheet(RenderContext& ctx, const char* sheet, const std::string& name, c
                 if (v.is_array() && v.size() == 4)
                     at->second[k] = {v[0].get<float>(), v[1].get<float>(), v[2].get<float>(), v[3].get<float>()};
     auto it = at->second.find(name);
-    if (it == at->second.end()) return false;
+    return it == at->second.end() ? nullptr : &it->second;
+}
+}  // namespace
+
+bool drawSheet(RenderContext& ctx, const char* sheet, const std::string& name, const Rect& dst, Color tint, const Rect* part, bool flipY) {
+    const Rect* frame = sheetFrame(ctx, sheet, name);
+    if (!frame) return false;
     TexturePtr tex = ctx.res.texture(std::string(sheet) + ".png");
     if (!tex) return false;
-    Rect src = it->second;
+    Rect src = *frame;
     if (part) src = {src.x + part->x, src.y + part->y, std::min(part->w, src.w - part->x), std::min(part->h, src.h - part->y)};
     ctx.r.drawWorldTexture(*tex, &src, dst, tint, BlendMode::Alpha, false, 0.0f, nullptr, flipY);
+    return true;
+}
+
+bool drawSheetTurned(RenderContext& ctx, const char* sheet, const std::string& name, const Rect& dst, Color tint, float angle, bool flipX) {
+    const Rect* frame = sheetFrame(ctx, sheet, name);
+    if (!frame) return false;
+    TexturePtr tex = ctx.res.texture(std::string(sheet) + ".png");
+    if (!tex) return false;
+    ctx.r.drawWorldTexture(*tex, frame, dst, tint, BlendMode::Alpha, flipX, angle);
     return true;
 }
 

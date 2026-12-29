@@ -952,6 +952,12 @@
    ]
   },
   {
+   "fr": "0 : posé sur le sol comme un tapis ; sinon un turbo orienté (90 : vers le haut), au sol comme en l'air",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "0 : seulement quand Nova meurt",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -959,6 +965,12 @@
   },
   {
    "fr": "0 : un levier ordinaire. Sinon il ouvre ses cibles pendant ce temps (compte à rebours au-dessus), puis les referme ; on peut le tirer à nouveau ensuite",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "0 : à plat ; positive : le bord droit plus haut ; négative : plus bas",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -13623,6 +13635,7 @@
   {
    "fr": "Balise",
    "where": [
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "server/site/outremonde.js",
@@ -13701,6 +13714,12 @@
    "fr": "Baliveau",
    "where": [
     "data/enemies/baliveau.json"
+   ]
+  },
+  {
+   "fr": "Banc de nuage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -15470,6 +15489,12 @@
    "fr": "Bouffée de spores",
    "where": [
     "data/enemies/vesseloup.json"
+   ]
+  },
+  {
+   "fr": "Bouge sous le poids",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -19956,6 +19981,12 @@
    "fr": "Ce tremplin te renvoie par-dessus le mur d'un seul bond. Dans l'autre sens, il faut grimper.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau descend vers la Mer de nuages : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/profondeurs.json"
    ]
   },
   {
@@ -37253,6 +37284,7 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
@@ -37396,6 +37428,7 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
@@ -48766,6 +48799,7 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
@@ -55518,6 +55552,12 @@
    ]
   },
   {
+   "fr": "Inclinaison (°)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "incompatible avec bounces, fuse, mine et sticky (il ne touche jamais le décor)",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -59882,6 +59922,7 @@
   {
    "fr": "L'Outremonde",
    "where": [
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "game/content/AssetCatalog.cpp"
@@ -62125,6 +62166,21 @@
    "fr": "la meilleure de cette section : {0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages",
+   "where": [
+    "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages : sous les nuages, une mer d'orage brûle et rejette vers le haut. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/nuages.json"
    ]
   },
   {
@@ -66570,7 +66626,7 @@
    ]
   },
   {
-   "fr": "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan en sautant (sauts longs).",
+   "fr": "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan en sautant (sauts longs). Avec une élévation, c'est un turbo : quiconque le traverse, au sol ou en l'air, est propulsé dans cette direction (la Boule garde tout l'élan, la Géante, lourde, moins).",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -67251,6 +67307,7 @@
   {
    "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible.",
    "where": [
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json"
    ]
@@ -69083,6 +69140,7 @@
    "where": [
     "data/levels/noyau_02.json",
     "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "ui/screens/OutremondeAdmin.cpp",
@@ -72332,6 +72390,7 @@
    "fr": "Les Racines suspendues",
    "where": [
     "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "game/outremonde/Outremonde.cpp",
@@ -83234,6 +83293,18 @@
    ]
   },
   {
+   "fr": "Nuage qui monte",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Nuage qui s'enfonce",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Nuage {0} s",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -87591,6 +87662,12 @@
    ]
   },
   {
+   "fr": "Part de la vitesse d'arrivée (à travers la surface) rendue au rebond : 1 = toute",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Part de la zone déjà sous la lave au départ",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -90610,6 +90687,12 @@
    ]
   },
   {
+   "fr": "Petit nuage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Petit scarabée bioluminescent. Patrouille les corniches et mord ce qui s'approche.",
    "where": [
     "data/enemies/glowmite.json"
@@ -91773,6 +91856,12 @@
    ]
   },
   {
+   "fr": "Plafond de la vitesse en repartant (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Plafond du jour atteint : Claude repart à minuit (UTC).",
    "where": [
     "server/site/editor.js"
@@ -92446,6 +92535,12 @@
   },
   {
    "fr": "Plateforme traversable",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Plateforme à moteurs",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -100281,6 +100376,18 @@
    "fr": "Rebond (se déplace comme une balle)",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Rebond maximal",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Rebond minimal",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -116049,6 +116156,12 @@
    ]
   },
   {
+   "fr": "Suit son déplacement tant qu'on est dessus, puis revient doucement à sa place",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Suivant",
    "where": [
     "server/site/journal.js",
@@ -116869,6 +116982,12 @@
    "fr": "Surchauffe après {0} attaques",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Surface rebondissante",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -120036,6 +120155,7 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/raids/asterion/abdomen/armory.json",
@@ -123652,6 +123772,12 @@
    ]
   },
   {
+   "fr": "Tremplin incliné",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Trente créatures du bestiaire rencontrées.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -124364,6 +124490,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Turbo orienté",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -128692,6 +128824,12 @@
    ]
   },
   {
+   "fr": "Une surface inclinée aussi longue que le rectangle est large, passant par son centre. On y rebondit des deux côtés en gardant l'élan : plus on arrive vite, plus on repart vite, dans le sens que donne l'inclinaison. La Boule rend tout son élan ; Nova fait un rebond simple ; la Géante, lourde, moins ; la Mini et le Ressort, plus.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Une tablette des sanctuaires : la Balise de rappel vous ramène là où vous l'avez posée.",
    "where": [
     "data/levels/aethra_04.json"
@@ -132059,6 +132197,12 @@
    ]
   },
   {
+   "fr": "Vitesse de rebond même en arrivant lentement (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse de rotation",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -132135,6 +132279,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/powers/PowerStats.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse du retour (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -147046,6 +147196,12 @@
    ]
   },
   {
+   "fr": "Élan rendu",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "élan {0} px/s",
    "where": [
     "game/tas/TasMemoryFile.cpp"
@@ -147121,6 +147277,12 @@
    "fr": "Éléments gardés en mode concentré",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "Élévation (°)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {

@@ -50,14 +50,18 @@ TEST_CASE("outremonde monde: the index names every file of the world and agrees 
         for (const std::string& id : f.regions) CHECK(m->fichierDe(id) != nullptr);  // a region's entry names its first file
     }
     CHECK(m->salles() == rooms);
-    // The world of today (2.208, step 5): two files, the Seuil and the Racines, then the Racines' depths below them —
-    // one frame (the same corner), the rock between them in both.
-    CHECK(m->fichiers.size() == 2);
+    // The world of today (2.208, step 5): the Seuil and the Racines, then the Racines' depths below them, then (2.235)
+    // the Mer de nuages below those — one frame (the same corner), the rock between two files in both.
+    CHECK(m->fichiers.size() == 3);
     CHECK((m->fichiers[0].origine == Vec2{-6.0f * 1152.0f, 0.0f}));  // 2.200.0: the world grew six rooms to the left
     CHECK(m->fichiers[1].origine == m->fichiers[0].origine);
     CHECK(m->fichiers[1].rect.y == m->fichiers[0].rect.bottom() - 32.0f);
     CHECK(m->fichiers[1].regions == std::vector<std::string>{"racines"});
-    CHECK(m->regions.size() == 2);
+    CHECK(m->fichiers[2].origine == m->fichiers[0].origine);
+    CHECK(m->fichiers[2].rect.y == m->fichiers[1].rect.bottom() - 32.0f);
+    CHECK(m->fichiers[2].regions == std::vector<std::string>{"nuages"});
+    CHECK(m->regions.size() == 3);
+    CHECK(m->fichierDe("nuages") == &m->fichiers[2]);
     CHECK(m->fichierDe("racines") == &m->fichiers[0]);
     CHECK(m->fichierDe("seuil") == &m->fichiers[0]);
     CHECK(m->fichierDe("ailleurs") == nullptr);
@@ -176,7 +180,7 @@ TEST_CASE("outremonde monde: a damaged or hostile index is refused whole, and th
         CHECK(alike(outremonde::Monde::lire(file)));
     }
     CHECK(FileUtil::writeTextAtomic(file, good.dump()));
-    CHECK(outremonde::Monde::lire(file).regions.size() == 2);  // and a sound one is read from there
+    CHECK(outremonde::Monde::lire(file).regions.size() == 3);  // and a sound one is read from there
     std::filesystem::remove_all(dir);
     std::string err;
     CHECK(outremonde::loadLevel(&err, alone.fichiers[0].fichier.c_str()).has_value());

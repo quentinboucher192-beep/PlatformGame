@@ -162,12 +162,37 @@ void GutterEntity::init(GameWorld&) {
     constexpr float r = 7.0f;     // half of the Boule: her centre runs this high over what carries her
     constexpr float kLevel = 8.0f;  // the level length at each end of a slope
     loop_ = obj_.propStr("style", "pente") == "looping";
+    quarter_ = obj_.propStr("style", "pente") == "quart";
+    hold_ = loop_ ? std::max(0.0f, obj_.prop<float>("vitesse_min", 0.0f)) : 0.0f;
     const float x0 = box.x, x1 = box.right(), top = box.y - r, bottom = box.bottom() - r;
+    foot_ = bottom;
     pts_.clear();
-    if (loop_) {
+    if (quarter_) {
+        // Along its bottom, then a quarter of a ring up to its side, ending on 2 px straight up (she leaves it, and
+        // falls back onto it, along that very line). « flip »: the ring on its left, the line still running left to right.
+        const bool flip = obj_.prop<bool>("flip", false);
+        ring_ = std::clamp(bottom - top - 2.0f, 8.0f, std::max(8.0f, box.w * 0.75f));
+        constexpr int kArcs = 16;
+        std::vector<Vec2> arc;
+        for (int i = 0; i <= kArcs; ++i) {
+            const float a = 1.5707963f * static_cast<float>(i) / static_cast<float>(kArcs);
+            arc.push_back({ring_ * dmath::sin(a), ring_ * (1.0f - dmath::cos(a))});  // (the same line on every platform)
+        }
+        if (!flip) {
+            pts_.push_back({x0, bottom});
+            for (const Vec2& q : arc) pts_.push_back({x1 - ring_ + q.x, bottom - q.y});
+            pts_.push_back({x1, bottom - ring_ - 2.0f});
+        } else {
+            pts_.push_back({x0, bottom - ring_ - 2.0f});
+            for (auto q = arc.rbegin(); q != arc.rend(); ++q) pts_.push_back({x0 + ring_ - q->x, bottom - q->y});
+            pts_.push_back({x1, bottom});
+        }
+        hub_ = bottom - ring_;
+    } else if (loop_) {
         // Along its bottom to the middle, once around (up its far side first), and on along its bottom.
         ring_ = std::max(8.0f, (box.h - 2.0f * r) * 0.5f);
         const Vec2 c{box.center().x, bottom - ring_};
+        hub_ = c.y;
         constexpr int kArcs = 48;
         pts_.push_back({x0, bottom});
         for (int i = 0; i <= kArcs; ++i) {
@@ -221,15 +246,45 @@ float GutterEntity::ringSpeed(const PlayerConfig& boule, const outremonde::Regla
     return loop_ ? std::sqrt(4.0f * boule.gravity() * r[outremonde::Reglage::BouleGouttierePoids] * ring_) : 0.0f;
 }
 
+bool GutterEntity::holds(const PlayerConfig& boule, float s, float v) const {
+    if (!loop_ || hold_ <= 0.0f) return true;
+    const Vec2 c = at(s);
+    if (c.y >= hub_) return true;  // its lower half carries her anyway
+    // What she came in with: her speed now and the height she has climbed since its foot (v² + 2 g h is kept).
+    const float g = boule.gravity() * outremonde::kRailGravity;
+    return v * v + 2.0f * g * (foot_ - c.y) + 1.0f >= hold_ * hold_;
+}
+
 void GutterEntity::fixedUpdate(GameWorld& w, float dt) {
     shown_ = std::clamp(shown_ + (w.player().forme() == outremonde::Forme::Boule ? dt : -dt) * 3.0f, 0.0f, 1.0f);  // display only
-    w.forEachPlayer([&](Player& p) { p.holdRail(*this); });
+    w.forEachPlayer([&](Player& p) {
+        // A ring let go in its upper half by a Boule too slow for it (« vitesse_min »): she falls from there.
+        if (p.formes().rail == this && !holds(p.config(), p.formes().railS, p.formes().railV)) return;
+        p.holdRail(*this);
+    });
     // It takes a Boule that rolls or falls onto its line: anywhere along a slope, on the two level ends of a ring.
     w.forEachPlayer([&](Player& p) {
         if (!p.rolling() || p.formes().rail || !p.alive() || p.state() == PlayerState::Hurt || p.state() == PlayerState::Dash) return;
         const Vec2 c = p.box.center(), was = p.prevBox.center();
         const size_t last = pts_.size() - 2;
         for (size_t i = 0; i <= last; ++i) {
+            if (quarter_) {
+                // A quarter pipe takes her anywhere along it, its steep part too: by her distance to each length of it.
+                const Vec2 a = pts_[i], b = pts_[i + 1];
+                const float l = distance(a, b);
+                if (l < 0.01f) continue;
+                const Vec2 t = (b - a) * (1.0f / l), n{-t.y, t.x};  // n: toward what carries her
+                const float k = (c - a).x * t.x + (c - a).y * t.y;
+                if (k < 0.0f || k > l) continue;
+                const float under = (c - a).x * n.x + (c - a).y * n.y, before = (was - a).x * n.x + (was - a).y * n.y;
+                if (under < -outremonde::kRailTouch || before > outremonde::kRailTouch) continue;
+                const float v = p.vel.x * t.x + p.vel.y * t.y;
+                if (std::abs(v) <= 20.0f && p.vel.y <= 20.0f) continue;
+                const float s = along_[i] + k;
+                if ((s >= len_ - 0.01f && v >= 0.0f) || (s <= 0.01f && v <= 0.0f)) continue;
+                p.takeRail(*this, s, v);
+                return;
+            }
             if (loop_ && i != 0 && i != last) continue;
             const Vec2 a = pts_[i], b = pts_[i + 1];
             if (b.x - a.x < 0.5f || c.x < a.x || c.x > b.x) continue;

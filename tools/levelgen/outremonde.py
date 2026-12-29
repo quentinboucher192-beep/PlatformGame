@@ -48,6 +48,7 @@ import outremonde_om_boutiques
 import outremonde_om_objets
 import outremonde_salles
 from sylvanox_common import flora, vines
+import outremonde_decors
 import outremonde_formes
 import outremonde_retouches
 
@@ -119,6 +120,9 @@ GRID = [
     "..RRRRRRRRRRRRR.R.RRR..",
     "...RRRccRRRR.RRRRddRR..",
     "...RRRRRRRRRRRRRRRR....",
+    "....RRRRRRaaRRRRRR.....",  # 2.235 : la Mer de nuages (NUAGES), son propre fichier
+    "...RRRbbRRaaRRRccRR....",
+    "...RRRRRRRRRRRRccRRR...",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -534,10 +538,68 @@ DELIVERED = [[
     "..RRRRRRRRRRRRR.R.RRR..",
     "...RRRccRRRR.RRRRddRR..",
     "...RRRRRRRRRRRRRRRR....",
+], [  # 2.235.0 : 933 salles, la Mer de nuages (trois rangs, un troisième fichier)
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
+    "..RRRRRRRRRR.RRR.RRRR..",
+    "...RRaaRRRRRRRRRRbbRR..",
+    "...RRRRRRR.RRRRRRRR....",
+    "..RRRRRRRRRRRRR.R.RRR..",
+    "...RRRccRRRR.RRRRddRR..",
+    "...RRRRRRRRRRRRRRRR....",
+    "....RRRRRRaaRRRRRR.....",
+    "...RRRbbRRaaRRRccRR....",
+    "...RRRRRRRRRRRRccRRR...",
 ]]
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
-ROCK, BRANCH = "root", "root_branch"
+ROCK, BRANCH = RACINE = "root", "root_branch"
+NUAGES, NUAGE = 53, ("cloud_bank", "cloud_puff")  # 2.235 : la première rangée de la Mer de nuages, sa roche et ses plateformes
 DOOR_H, HOLE_W = 7, 6
 HAUT_DEPUIS, HAUT = 3, 22  # 2.202 : entre deux salles de cette livraison ou des suivantes, une porte sur trois en haut du mur
 
@@ -618,8 +680,8 @@ for c, r in sorted(room_of.items()):
 # along rows of the grid: COUPES[i] is the first row of the file FICHIERS[i + 1]. A file keeps the world's frame (nothing
 # moves) and the wall between two files is in both (the floor of the one above, the ceiling of the one below). The only
 # way from one file to the next is a pair of pipes (coudre).
-COUPES = [34]
-FICHIERS = [("seuil", "outremonde.json"), ("profondeurs", "profondeurs.json")]  # (id in the index, file in data/outremonde)
+COUPES = [34, 53]  # 2.235 : la Mer de nuages, troisième fichier, de la rangée NUAGES au bas du monde
+FICHIERS = [("seuil", "outremonde.json"), ("profondeurs", "profondeurs.json"), ("nuages", "nuages.json")]  # (id in the index, file in data/outremonde)
 COUPES = [c for c in COUPES if c < len(GRID)]
 
 
@@ -997,7 +1059,9 @@ def pousser(release):
 
 def murs():
     """Walls, ceilings, the rock of the empty cells, the world's border."""
+    global ROCK, BRANCH
     for cy in range(GY):
+        ROCK, BRANCH = NUAGE if cy >= NUAGES else RACINE  # 2.235 : les bancs de nuage de la Mer de nuages
         for cx in range(GX):
             x0, y0, x1, y1 = cell_box((cx, cy))
             r = room_of.get((cx, cy))
@@ -1028,8 +1092,10 @@ def murs():
             elif room_of.get((cx, cy - 1)) != r:
                 L.solid(x0, y0, x1, y0 + 2, ROCK)
     for k, (y0, y1) in enumerate(bandes()):  # each file its right border and the floor under its last row
+        ROCK, BRANCH = NUAGE if y0 >= NUAGES * CH else RACINE
         L.solid(GX * CW, y0, W, y1, ROCK, deco=False)
         force[L.solid(0, y1 - 2, W, y1, ROCK)] = k  # in the band of the next file's ceiling: the file above's own floor
+    ROCK, BRANCH = RACINE
 
 
 force = {}  # id -> the file it goes in, whatever its place
@@ -1547,7 +1613,7 @@ def room_antre(R):
 
 
 def region(r):
-    return "seuil" if r == "seuil" else "racines"
+    return "seuil" if r == "seuil" else "nuages" if cells_of[r][0][1] >= NUAGES else "racines"
 
 
 K = outremonde_salles.K(L=L, T=T, ROCK=ROCK, BRANCH=BRANCH, DOOR_H=DOOR_H, HOLE_W=HOLE_W, floor_spots=floor_spots, tiers=tiers,
@@ -1624,10 +1690,83 @@ def ouvrir_tard(R, first):
 GENENT = {"solid", "spikes", "conveyor", "moving_platform", "crumble_platform", "oneway", "enemy"}  # what would stand in a passage
 
 
+def room_nuages(R):
+    """2.235, la Mer de nuages : sous les nuages, une mer d'orage qui brûle et rejette vers le haut. Le sol ne reste que devant
+    les passages et la balise ; entre eux, des nuages loin les uns des autres (6 à 9 cases, parfois 12 : un saut et le Dash),
+    et plus haut, des éclats posés sur des nuages qu'on n'atteint qu'au Triple saut. 2.235 aussi : des nuages qui s'enfoncent
+    sous Nova vers l'orage, et des nuages qui la montent vers des éclats ; laissés, ils reviennent doucement à leur place."""
+    surs = [(R.X0, R.X0 + 7) if side == "w" else (R.x1 - 7, R.x1) for side, _ in R.doors]  # a door and its stair down the wall
+    surs += [(trou(R, hx, way)[0], trou(R, hx, way)[2]) for hx, way in R.holes]  # a hole, its stair, a trapdoor, a couture
+    if R.balise is not None:
+        surs.append((R.balise - 6, R.balise + 10))
+    sol = []
+    for a, b in sorted((max(R.X0, a), min(R.x1, b)) for a, b in surs):
+        if sol and a <= sol[-1][1]:
+            sol[-1] = (sol[-1][0], max(sol[-1][1], b))
+        else:
+            sol.append((a, b))
+    bords = [R.X0] + [v for ab in sol for v in ab] + [R.x1]
+    mers = [(a, b) for a, b in zip(bords[::2], bords[1::2]) if b > a]
+    made = []
+    for a, b in mers:
+        L.obj("damage_zone", [a * T, (R.F - 2) * T, (b - a) * T, 2 * T], "gameplay",
+              {"damage": 1, "interval": 0.8, "visible": True, "shieldProtects": True, "style": "abyss", "bounce": True})
+        x, y = a, R.F  # where she jumps from: the end of the last cloud, its top
+        while b - x > 9:
+            w = random.randint(4, 6)
+            ny = min(R.F - 4, max(R.F - 12, y + random.randint(-5, 4)))
+            monte = y - ny
+            g = random.randint(10, 12) if monte <= 0 and random.random() < 0.25 else random.randint(6, 9 - max(0, monte) // 2)
+            if x + g + w > b - 1:  # the last one: the floor ahead is within a jump
+                break
+            if random.random() < 0.3:  # a cloud that sinks under her into the storm, back up slowly once she has left it
+                L.obj("moving_platform", [(x + g) * T, ny * T, w * T, T], "gameplay", {"dx": 0, "dy": (R.F - 1 - ny) * T,
+                      "speed": 40, "back": 25, "weighted": True, "oneway": True, "style": "cloud_puff"})
+                R.take(x + g - 1, ny - 3, x + g + w + 1, R.F)
+            else:
+                L.oneway(x + g, x + g + w, ny, BRANCH)
+                R.take(x + g - 1, ny - 3, x + g + w + 1, ny + 1)
+                made.append((x + g, x + g + w, ny))
+            x, y = x + g + w, ny
+    for x0, x1, y in random.sample(made, min(2, len(made))):
+        shards_over(x0, x1, y - 1.5, 2)
+    # Higher: a stair of clouds 7 or 8 tiles apart (the Triple saut), shards on the last one.
+    hauts = R.cases[1]
+    # A cloud beside one of them that lifts her as long as she stands on it, to shards high above (back down once left).
+    if random.random() < 0.75:
+        for x0, x1, y in random.sample(made, len(made)):
+            w, monte = random.randint(4, 5), min(7 * hauts + 1, y - R.Y0 - 6)
+            lieu = next((nx for nx in (x1 + 3, x0 - 3 - w) if monte >= 8 and R.X0 + 2 <= nx and nx + w <= R.x1 - 2
+                         and R.free(nx - 1, y - monte - 3, nx + w + 1, y + 1)), None)
+            if lieu is not None:
+                L.obj("moving_platform", [lieu * T, y * T, w * T, T], "gameplay", {"dx": 0, "dy": -monte * T,
+                      "speed": 55, "back": 25, "weighted": True, "oneway": True, "style": "cloud_puff"})
+                R.take(lieu - 1, y - monte - 3, lieu + w + 1, y + 1)
+                shards_over(lieu, lieu + w, y - monte - 1.5, 3)
+                break
+    for x0, x1, y in random.sample(made, min(2, len(made))):
+        last = None
+        for _ in range(hauts):
+            w = random.randint(4, 6)
+            nx = min(R.x1 - w - 2, max(R.X0 + 2, x0 + random.choice((-1, 1)) * random.randint(3, 6)))
+            ny = y - random.randint(7, 8)
+            if ny < R.Y0 + 5 or not R.free(nx - 1, ny - 3, nx + w + 1, ny + 1):
+                break
+            L.oneway(nx, nx + w, ny, BRANCH)
+            R.take(nx - 1, ny - 3, nx + w + 1, ny + 1)
+            last, x0, y = (nx, nx + w, ny), nx, ny
+        if last:
+            shards_over(last[0], last[1], last[2] - 1.5, 3)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, "star_motes", 1.0)
+    for _ in range(2):
+        L.light(random.uniform(R.X0 + 6, R.x1 - 6), random.uniform(R.Y0 + 6, R.F - 8), "#c9c2ff", 120, 0.1)
+
+
 def batir(rid):
     """Lays a room: release by release, hearts and corniches count as before."""
-    global hearts, corniches
+    global hearts, corniches, ROCK, BRANCH
     R = rooms[rid]
+    ROCK, BRANCH = NUAGE if region(rid) == "nuages" else RACINE
     first = len(d["objects"])
     random.seed("outremonde 2191 " + rid)  # a room laid out again leaves the others as they were (and their saved ids)
     kind = "salle"
@@ -1658,6 +1797,11 @@ def batir(rid):
     elif rid == triple_room:
         room_sanctuaire(R, "triple_jump", "Le Triple saut : les corniches hautes des Racines sont à ta portée.")
         kind = "sanctuaire"
+    elif region(rid) == "nuages":
+        reserve_links(R)
+        if rid in balises:
+            poser_balise(R)
+        room_nuages(R)
     elif rid in hidden:
         p = parent[rid]
         side_door = [side for side, _ in R.doors]
@@ -1699,8 +1843,9 @@ def batir(rid):
         # shortcut: a floor laid out again may have only a dozen free places (12 shards at most in a room released, 16 in a new one), a kind of room much richer needs a second row
         for x in clear[:max(0, owed)]:  # on its floor
             L.shard(x + 1, R.F - 1.5)
-    if rid not in hidden and not R.fiche:
+    if rid not in hidden and not R.fiche and region(rid) != "nuages":
         decorate(R)
+    ROCK, BRANCH = RACINE
     meta_rooms.append({"id": rid, "rect": rect, "region": region(rid), "kind": kind, **(R.fiche or {}),
                        **({"reussie": R.reussie} if R.reussie else {}), "arrivee": arrivee(R)})
 
@@ -1758,7 +1903,7 @@ for release in range(1, max(age.values()) + 1):
     pousser(release)
     reservees[release] = reserver(release)
     for rid in sorted((r for r in rooms if age[r] == release), key=lambda r: (depth[r], r)):
-        if rid not in reservees[release]:
+        if rid not in reservees[release] and region(rid) != "nuages":  # the catalogue has no type for the Nuages yet
             typer(rooms[rid])
     a_blanc(release)
 murs()
@@ -1766,13 +1911,16 @@ for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):
     batir(rid)
 
 # The coutures (étape 5): their two pipes, each in its file, standing where the floor was kept free (coudre).
-COUTURE_TEXTE = {0: "Ce tuyau descend vers les profondeurs des Racines : Bas sur sa bouche pour y entrer.",
-                 1: "Ce tuyau remonte vers les Racines : Bas sur sa bouche pour y entrer."}
+COUTURE_TEXTE = {(1, 0): "Ce tuyau descend vers les profondeurs des Racines : Bas sur sa bouche pour y entrer.",
+                 (1, 1): "Ce tuyau remonte vers les Racines : Bas sur sa bouche pour y entrer.",
+                 (2, 0): "Ce tuyau descend vers la Mer de nuages : Bas sur sa bouche pour y entrer.",
+                 (2, 1): "La Mer de nuages : sous les nuages, une mer d'orage brûle et rejette vers le haut. Équipe le Dash et le "
+                         "Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche."}
 for k, (up, low, hx) in sorted(cousus.items()):
     for R, other, sens in (rooms[up], low, 0), (rooms[low], up, 1):
         L.obj("pipe", [(hx + 2) * T, (R.F - 2) * T, 2 * T, 2 * T], props={"fichier": FICHIERS[fichier_de(other)][0], "vers": "couture_" + other},
               oid="couture_" + R.id)
-        L.sign(hx + 6, R.F, COUTURE_TEXTE[sens])
+        L.sign(hx + 6, R.F, COUTURE_TEXTE[k, sens])
         if sens:  # the file below starts on its pipe
             force[L.start(hx + 3, R.F - 2)] = k
 
@@ -1789,7 +1937,7 @@ for rid in sorted(rooms):
 
 # 2.192, étape 2 : les coffres à clés, leurs clés, l'Épicerie (dans les places restées libres : rien d'autre ne bouge).
 # Those delivered are written in LIVRES; those of a release to come are drawn, among the rooms no type has built.
-om_objets, drawn = outremonde_om_objets.poser(L, rooms, depth, age, [m["id"] for m in meta_rooms if m["kind"] == "salle" and "type" not in m], floor_spots)
+om_objets, drawn = outremonde_om_objets.poser(L, rooms, depth, age, [m["id"] for m in meta_rooms if m["kind"] == "salle" and "type" not in m and m["region"] != "nuages"], floor_spots)
 if drawn and "--freeze" in sys.argv:
     sys.exit("The chests and the keys of the release %s are not in LIVRES (outremonde_om_objets.py) yet: run without --freeze\n"
              "and copy there what is printed. Nothing was written." % ", ".join(map(str, drawn)))
@@ -1985,7 +2133,7 @@ def peupler(R, m):
 peuples = [0, 0]
 for m in meta_rooms:
     R = rooms.get(m["id"])
-    if m["kind"] == "salle" and m.get("type") != "halte" and m["id"] not in hidden and R.balise is None:
+    if m["kind"] == "salle" and m.get("type") != "halte" and m["id"] not in hidden and R.balise is None and m["region"] != "nuages":
         n = peupler(R, m)
         peuples[0] += n > 0
         peuples[1] += n
@@ -1996,7 +2144,8 @@ print("créatures à la découverte : %d de plus dans %d salles" % (peuples[1], 
 embuscades = 0
 for m in meta_rooms:
     R = rooms.get(m["id"])
-    if m["kind"] == "salle" and "type" not in m and m["id"] not in hidden and R.balise is None and depth.get(m["id"], 0) >= EMBUSCADE_DES:
+    if m["kind"] == "salle" and "type" not in m and m["id"] not in hidden and R.balise is None and depth.get(m["id"], 0) >= EMBUSCADE_DES \
+            and m["region"] != "nuages":
         if embuscade(R):
             m["reussie"] = R.reussie
             embuscades += 1
@@ -2096,7 +2245,7 @@ _refaits = {id(o) for R in rooms.values() if R.ombre for o in R.objets}
 _avant = indexer([o for o in d["objects"] if id(o) not in _refaits] + [o for R in rooms.values() for o in R.ombre]) if _refaits else _index
 for m in meta_rooms:
     R = rooms.get(m["id"])
-    if m["kind"] == "salle" and m["id"] not in hidden:
+    if m["kind"] == "salle" and m["id"] not in hidden and m["region"] != "nuages":  # 2.235 : les mécanismes des Racines
         vus, mine = set(), []
         for cx in range(R.x0 // CW, R.x1 // CW):
             for cy in range(R.y0 // CH, R.y1 // CH):
@@ -2147,6 +2296,7 @@ meta["outremonde"] = {
     "regions": [
         {"id": "seuil", "name": "Le Seuil", "color": "#f2c36b"},
         {"id": "racines", "name": "Les Racines suspendues", "color": "#6fd58a"},
+        {"id": "nuages", "name": "La Mer de nuages", "color": "#a8a6e8", **outremonde_decors.region_fields("nuages")},
     ],
     "rooms": meta_rooms,
     "passages": passages,
