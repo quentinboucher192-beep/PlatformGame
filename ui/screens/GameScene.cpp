@@ -3038,6 +3038,7 @@ void GameScene::outremondePrepare() {
     }
     const outremonde::Start st = outremonde::apply(level_, omSave_, rejouee);
     if (!opt_.outremondeEssai) outremonde::appliquerForces(level_);  // 2.220: the site's force by distance (not the Antichambre's)
+    outremonde::appliquerReglagesFormes(level_);  // 2.235: the site's settings of the forms (the Antichambre too: where they are tried)
     opt_.spawn = st.spawn;
     omHearts_ = st.hearts;
     omShards_ = st.shards;

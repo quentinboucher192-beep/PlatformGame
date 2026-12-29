@@ -18,6 +18,7 @@
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "game/online/LevelFingerprint.h"
+#include "game/outremonde/Formes.h"
 #include "game/outremonde/Objets.h"
 #include "game/outremonde/Outremonde.h"
 #include "engine/core/Tasks.h"
@@ -229,6 +230,7 @@ void GameServices::startCampaignRevisions(bool fetch) {
     if (auto p = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "outremonde_prices.json")) outremonde::Catalogue::setPrix(*p);
     if (auto f = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "outremonde_forces.json")) outremonde::setForces(*f);  // 2.220
     if (auto f = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "outremonde_creatures.json")) outremonde::setCreatures(*f);  // 2.222
+    if (auto f = FileUtil::loadJsonIfExists(Paths::userDir() / "online" / "outremonde_formes.json")) outremonde::setReglagesFormes(*f);  // 2.235
     campaignFetch_ = fetch;
     campaignResync_ = {};
     if (fetch) refreshCampaignRevisions();
@@ -409,6 +411,15 @@ void GameServices::refreshCampaignRevisions(std::function<void(const std::string
             if (!r.ok) return;
             outremonde::setCreatures(r.data);
             FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_creatures.json", r.data);
+        },
+        false);
+    // 2.235: the settings of Nova's forms (Admin › Config › Formes de Nova); a server without them (404): their origin.
+    online.get(
+        "/api/v1/outremonde/formes",
+        [](const ApiResult& r) {
+            if (!r.ok) return;
+            outremonde::setReglagesFormes(r.data);
+            FileUtil::saveJson(Paths::userDir() / "online" / "outremonde_formes.json", r.data);
         },
         false);
     // 2.45: the enemy revisions before the campaign's (a level revision is checked with the

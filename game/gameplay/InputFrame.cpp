@@ -152,8 +152,13 @@ uint64_t simulationStateHash(const GameWorld& w) {
             f.f32(fs.railV);
         }
         if (fs.charge > 0.0f) f.f32(fs.charge);  // the Ressort charging her leap
+        if (fs.springAir > 0.0f) f.f32(fs.springAir);    // 2.235: the Ressort's mega-bounce, pressed in the air…
+        if (fs.springLand > 0.0f) f.f32(fs.springLand);  // … and just landed
         if (fs.melt > 0.0f) f.f32(fs.melt);      // the Ombre melting in a light
         if (fs.rotor > 0.0f) f.f32(fs.rotor);    // the Hélico's flight spent
+        // 2.235: the visit's settings of the forms, only when the site changed one (the visits of before: unchanged).
+        if (const outremonde::Reglages& r = w.formesReglages(); !r.origine())
+            for (float x : r.v) f.f32(x);
     }
     // 2.155 (« Domptable »): only hashed while she rides or a creature waits, so the digests of runs without one are unchanged.
     if (const Mount* m = p.mount()) {

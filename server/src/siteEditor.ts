@@ -547,10 +547,11 @@ export async function contentStamp(db: D1Database): Promise<string> {
                     (SELECT COALESCE(MAX(updated_at), '') FROM campaign_medals) AS m,
                     (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_prices) AS p,
                     (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_forces) AS f,
-                    (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_creatures) AS b`,
+                    (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_creatures) AS b,
+                    (SELECT COUNT(*) || ':' || COALESCE(MAX(updated_at), '') FROM outremonde_formes) AS g`,
         )
-        .first<{ c: number; e: number; k: number; d: number; m: string; p: string; f: string; b: string }>();
+        .first<{ c: number; e: number; k: number; d: number; m: string; p: string; f: string; b: string; g: string }>();
     // 2.216: the shop prices (outremondePrices.ts) too: a game takes them at once. 2.220: the force by distance too.
-    // 2.222: each creature by distance (outremondeCreatures.ts) too.
-    return r ? `${r.c}.${r.e}.${r.k}.${r.d}.${r.m}.${r.p}.${r.f}.${r.b}` : "";
+    // 2.222: each creature by distance (outremondeCreatures.ts) too. 2.235: the settings of the forms too.
+    return r ? `${r.c}.${r.e}.${r.k}.${r.d}.${r.m}.${r.p}.${r.f}.${r.b}.${r.g}` : "";
 }

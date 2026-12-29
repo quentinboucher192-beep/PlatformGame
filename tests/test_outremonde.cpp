@@ -636,7 +636,7 @@ TEST_CASE("outremonde: a save of a version released opens in the world of today 
             {"marcotte", "belladone"}, {"marcotte", "cuscute"}, {"souchard", "noyelle"}, {"souchard", "nepenthe"},
             {"phyllie", "guepine"},
             // 2.236: the mounts of L'Outremonde, in places left free (tools/levelgen/outremonde.py, NOUVELLES)
-            {"radicelle", "cerfrene"}, {"aubier", "grimpaud"}, {"samarelle", "cirrelle"}};
+            {"aubier", "cerfrene"}, {"aubier", "grimpaud"}, {"samarelle", "cirrelle"}};
         const Json creaturesThen = history ? Json::array() : jfield(then, "creatures");
         CHECK((history || creaturesThen.size() > 0));
         for (const Json& c : creaturesThen) {

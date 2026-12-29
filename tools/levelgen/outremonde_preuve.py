@@ -155,6 +155,8 @@ class Monde:
         self.objets = {o["id"]: o for o in self.d["objects"]}
         # Ce que seule une forme atteint (outremonde_formes.py) : Nova n'y entre pas ; cosmic_tests "formes" le prouve.
         self.formes = [p["rect"] for p in self.d["metadata"]["outremonde"].get("passages", [])]
+        # Et ce qu'une salle typée réserve à une forme (« forme_seule » de sa fiche : la niche du parcours de la Boule).
+        self.formes += [z["rect"] for r in self.d["metadata"]["outremonde"]["rooms"] for z in r.get("forme_seule", [])]
         self.connus = {f[:-5] for f in os.listdir(os.path.join(d, "data", "powers")) if f.endswith(".json")}  # les pouvoirs du jeu
         self.pouvoirs = sorted({props(o)["power"] for o in self.d["objects"] if o["type"] == "power_unlock"})
 

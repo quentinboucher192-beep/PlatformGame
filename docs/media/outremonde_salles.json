@@ -1824,6 +1824,37 @@
    "duree_min": 3,
    "frequence": "rare",
    "pret": false
+  },
+  {
+   "id": "parcours_boule",
+   "nom": "Le parcours de la Boule",
+   "famille": "Formes et compagnons",
+   "fait": "En Boule, enchaîner turbos, looping, tremplins inclinés et rebonds sans lâcher l'élan, jusqu'au battant qu'elle seule pousse au bout de la piste.",
+   "reussite": "La Boule a poussé le battant : la récompense est derrière.",
+   "mecaniques": [
+    "boost_pad",
+    "om_gouttiere",
+    "bounce_slope",
+    "om_battant",
+    "solid",
+    "shard"
+   ],
+   "a_construire": "rien",
+   "variantes": [
+    "La piste droite : un turbo, un looping qui demande plus que la pointe de la Boule, un tremplin incliné par-dessus une haie, un second turbo, le battant.",
+    "Le quart de pipe : lancée droit vers le haut, elle doit retomber dans la gouttière pour repartir dans l'autre sens.",
+    "Les rebonds en zigzag : des surfaces inclinées de part et d'autre d'un puits, l'élan gardé de l'une à l'autre jusqu'en haut.",
+    "Le looping double : deux anneaux de suite, un turbo entre les deux ; trop lente au second, elle retombe au milieu.",
+    "La piste à l'envers : un turbo orienté vers le haut, un plafond qui la renvoie, et la piste reprise de l'autre côté."
+   ],
+   "regions": [
+    "Les Conduits",
+    "Les Sables creux"
+   ],
+   "recompense": "réserve d'éclats ou objet",
+   "duree_min": 2,
+   "frequence": "rare",
+   "pret": false
   }
  ],
  "regles": [
@@ -1955,7 +1986,8 @@
     "grand_repere",
     "antre_du_gardien",
     "etal",
-    "a_quatre_pattes"
+    "a_quatre_pattes",
+    "parcours_boule"
    ],
    "exclusifs": [
     "dedale_tuyaux",
@@ -1996,7 +2028,8 @@
     "grand_repere",
     "antre_du_gardien",
     "etal",
-    "a_quatre_pattes"
+    "a_quatre_pattes",
+    "parcours_boule"
    ],
    "exclusifs": [
     "salle_ensevelie",
@@ -2550,7 +2583,8 @@
    "passer_inapercu",
    "huit_corps",
    "chantier",
-   "a_quatre_pattes"
+   "a_quatre_pattes",
+   "parcours_boule"
   ]
  },
  "decisions": [

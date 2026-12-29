@@ -99,7 +99,7 @@ public:
     Vec2 tangent(float s) const override;
     uint32_t railKey() const override { return key_; }
     /// The speed a Boule needs at the foot of this ring to go around it without pushing (px/s); 0: a slope.
-    float ringSpeed(const PlayerConfig& boule) const;
+    float ringSpeed(const PlayerConfig& boule, const outremonde::Reglages& r = outremonde::reglagesOrigine()) const;
     /// How much it shows as a way (display): 0 for Nova and the other forms, 1 for the Boule.
     float shown() const { return shown_; }
 
@@ -166,6 +166,7 @@ private:
     mechart::Look look_;
     uint32_t collider_ = 0;
     float blow_ = 0.0f;  // s the rotor has worked at it
+    float blowTime_ = outremonde::kHelicoBlowTime;  // the visit's (display: how thin it shows)
     bool gone_ = false;
 };
 

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <mutex>
 
 #include "game/gameplay/GameWorld.h"
 #include "game/player/Player.h"
@@ -54,45 +55,48 @@ Forme formeFromId(const std::string& id) {
     return Forme::Count;
 }
 
-PlayerConfig formeConfig(const PlayerConfig& base, Forme f) {
+PlayerConfig formeConfig(const PlayerConfig& base, Forme f, const Reglages& r) {
+    // 2.235: every number here is a setting of the visit (FormesReglages.cpp), its origin the value written before;
+    // the same operations in the same order, so that the values of origin give the very same floats.
+    using R = Reglage;
     PlayerConfig c = base;
     switch (f) {
         case Forme::Mini: {
             // Under half her size: a passage of one tile (16 px) leaves her room to walk and to hop. Her jump reaches
             // about half of Nova's, with the same gravity (the time to its top follows its height).
-            const float k = 30.0f / std::max(1.0f, base.jumpHeight);
-            c.size = {6.0f, 10.0f};
+            const float k = r[R::MiniSaut] / std::max(1.0f, base.jumpHeight);
+            c.size = {r[R::MiniLargeur], r[R::MiniHauteur]};
             c.slideSize = c.size;  // nothing lower to slide under
             c.jumpHeight = base.jumpHeight * k;
             c.doubleJumpHeight = base.doubleJumpHeight * k;
             c.timeToApex = base.timeToApex * std::sqrt(k);
-            c.wallJumpVelocity = {base.wallJumpVelocity.x * 0.8f, base.wallJumpVelocity.y * std::sqrt(k)};
-            c.maxRunSpeed = base.maxRunSpeed * 0.85f;
-            c.walkSpeed = base.walkSpeed * 0.85f;
+            c.wallJumpVelocity = {base.wallJumpVelocity.x * r[R::MiniMurX], base.wallJumpVelocity.y * std::sqrt(k)};
+            c.maxRunSpeed = base.maxRunSpeed * r[R::MiniVitesse];
+            c.walkSpeed = base.walkSpeed * r[R::MiniVitesse];
             c.slideSpeed = c.maxRunSpeed;
-            c.attackRange = {14.0f, 12.0f};
-            c.knockback = {base.knockback.x * 0.8f, base.knockback.y * 0.75f};
+            c.attackRange = {r[R::MiniAttaqueX], r[R::MiniAttaqueY]};
+            c.knockback = {base.knockback.x * r[R::MiniReculX], base.knockback.y * r[R::MiniReculY]};
             break;
         }
         case Forme::Foreuse:
             // Out of the earth: a slow machine that never leaves the ground by itself.
-            c.size = {14.0f, 12.0f};
+            c.size = {r[R::ForeuseLargeur], r[R::ForeuseHauteur]};
             c.slideSize = c.size;
-            c.maxRunSpeed = 52.0f;
-            c.walkSpeed = 36.0f;
+            c.maxRunSpeed = r[R::ForeuseVitesse];
+            c.walkSpeed = r[R::ForeuseMarche];
             c.slideSpeed = c.maxRunSpeed;
             c.airJumps = 0;
-            c.airControl = 0.5f;
-            c.knockback = {base.knockback.x * 0.6f, base.knockback.y * 0.6f};
+            c.airControl = r[R::ForeuseAir];
+            c.knockback = {base.knockback.x * r[R::ForeuseRecul], base.knockback.y * r[R::ForeuseRecul]};
             break;
         case Forme::Boule: {
             // A ball of 14 px: twice Nova's pace once it is launched (Player::stepRoll gives it its momentum), one
             // short jump, nothing lower to slide under.
-            const float k = 40.0f / std::max(1.0f, base.jumpHeight);
-            c.size = {14.0f, 14.0f};
+            const float k = r[R::BouleSaut] / std::max(1.0f, base.jumpHeight);
+            c.size = {r[R::BouleLargeur], r[R::BouleHauteur]};
             c.slideSize = c.size;
-            c.maxRunSpeed = base.maxRunSpeed * 2.0f;
-            c.walkSpeed = base.walkSpeed * 2.0f;
+            c.maxRunSpeed = base.maxRunSpeed * r[R::BouleVitesse];
+            c.walkSpeed = base.walkSpeed * r[R::BouleVitesse];
             c.slideSpeed = c.maxRunSpeed;
             c.jumpHeight = base.jumpHeight * k;
             c.timeToApex = base.timeToApex * std::sqrt(k);
@@ -102,67 +106,128 @@ PlayerConfig formeConfig(const PlayerConfig& base, Forme f) {
         case Forme::Poisson: {
             // A fish out of the water: small hops under Nova's gravity (the time to their top follows their height),
             // slow, no second jump, a flick off a wall but never a climb. Under water she swims (Player::stepFish).
-            const float k = kPoissonHop / std::max(1.0f, base.jumpHeight);
-            c.size = {14.0f, 10.0f};
+            const float k = r[R::PoissonBond] / std::max(1.0f, base.jumpHeight);
+            c.size = {r[R::PoissonLargeur], r[R::PoissonHauteur]};
             c.slideSize = c.size;
-            c.maxRunSpeed = base.maxRunSpeed * 0.4f;
-            c.walkSpeed = base.walkSpeed * 0.4f;
+            c.maxRunSpeed = base.maxRunSpeed * r[R::PoissonVitesse];
+            c.walkSpeed = base.walkSpeed * r[R::PoissonVitesse];
             c.slideSpeed = c.maxRunSpeed;
             c.jumpHeight = base.jumpHeight * k;
             c.timeToApex = base.timeToApex * std::sqrt(k);
             c.airJumps = 0;
-            c.wallJumpVelocity = {base.wallJumpVelocity.x * 0.4f, 0.0f};
-            c.climbSpeed = base.climbSpeed * 0.4f;
-            c.swimSpeed = kPoissonSwim;
+            c.wallJumpVelocity = {base.wallJumpVelocity.x * r[R::PoissonMurX], 0.0f};
+            c.climbSpeed = base.climbSpeed * r[R::PoissonGrimpe];
+            c.swimSpeed = r[R::PoissonNage];
             break;
         }
         case Forme::Helico: {
-            // A cabin wider than Nova, low: her rotor (Player::stepRotor) lifts her; on the ground she taxis.
-            c.size = {18.0f, 16.0f};
+            // 2.235: Nova herself, a rotor on her helmet: her own height, a little wider (her arms stretched back in
+            // flight). Her rotor (Player::stepRotor) lifts her; on the ground she walks under it.
+            c.size = {r[R::HelicoLargeur], r[R::HelicoHauteur]};
             c.slideSize = c.size;
-            c.maxRunSpeed = kHelicoSpeed;
-            c.walkSpeed = kHelicoSpeed;
-            c.slideSpeed = kHelicoSpeed;
+            c.maxRunSpeed = r[R::HelicoVitesse];
+            c.walkSpeed = r[R::HelicoVitesse];
+            c.slideSpeed = r[R::HelicoVitesse];
             c.airJumps = 0;
             break;
         }
         case Forme::Ressort: {
             // A spring: she never runs, she hops (Player::stepSpring), at Nova's gravity; no second jump, no wall to
             // hold (a wall she meets springs her off).
-            c.size = {10.0f, 18.0f};
+            c.size = {r[R::RessortLargeur], r[R::RessortHauteur]};
             c.slideSize = c.size;
-            c.maxRunSpeed = kRessortStride;
-            c.walkSpeed = kRessortStride;
-            c.slideSpeed = kRessortStride;
+            c.maxRunSpeed = r[R::RessortFoulee];
+            c.walkSpeed = r[R::RessortFoulee];
+            c.slideSpeed = r[R::RessortFoulee];
             c.airJumps = 0;
-            c.climbSpeed = base.climbSpeed * 0.5f;
+            c.climbSpeed = base.climbSpeed * r[R::RessortGrimpe];
             break;
         }
         case Forme::Geante: {
             // Twice her size: a passage of two tiles stops her. Heavy: slow to start and to turn, a short jump under
             // Nova's gravity (the time to its top follows its height), no second jump, blows that push her less.
-            const float k = kGeanteJump / std::max(1.0f, base.jumpHeight);
-            c.size = {base.size.x * 2.0f, base.size.y * 2.0f};
-            c.slideSize = {base.slideSize.x * 2.0f, base.slideSize.y * 2.0f};
-            c.maxRunSpeed = base.maxRunSpeed * 0.6f;
-            c.walkSpeed = base.walkSpeed * 0.6f;
+            const float k = r[R::GeanteSaut] / std::max(1.0f, base.jumpHeight);
+            c.size = {base.size.x * r[R::GeanteTaille], base.size.y * r[R::GeanteTaille]};
+            c.slideSize = {base.slideSize.x * r[R::GeanteTaille], base.slideSize.y * r[R::GeanteTaille]};
+            c.maxRunSpeed = base.maxRunSpeed * r[R::GeanteVitesse];
+            c.walkSpeed = base.walkSpeed * r[R::GeanteVitesse];
             c.slideSpeed = c.maxRunSpeed;
-            c.groundAcceleration = base.groundAcceleration * 0.6f;
-            c.turnAcceleration = base.turnAcceleration * 0.5f;
+            c.groundAcceleration = base.groundAcceleration * r[R::GeanteElan];
+            c.turnAcceleration = base.turnAcceleration * r[R::GeanteVirage];
             c.jumpHeight = base.jumpHeight * k;
             c.timeToApex = base.timeToApex * std::sqrt(k);
             c.airJumps = 0;
-            c.wallJumpVelocity = {base.wallJumpVelocity.x * 0.6f, base.wallJumpVelocity.y * std::sqrt(k)};
-            c.climbSpeed = base.climbSpeed * 0.6f;
-            c.swimSpeed = base.swimSpeed * 0.6f;
-            c.attackRange = {base.attackRange.x * 1.8f, base.attackRange.y * 1.8f};
-            c.attackDamage = base.attackDamage * 2.0f;
-            c.knockback = {base.knockback.x * 0.4f, base.knockback.y * 0.4f};
+            c.wallJumpVelocity = {base.wallJumpVelocity.x * r[R::GeanteMurX], base.wallJumpVelocity.y * std::sqrt(k)};
+            c.climbSpeed = base.climbSpeed * r[R::GeanteGrimpe];
+            c.swimSpeed = base.swimSpeed * r[R::GeanteNage];
+            c.attackRange = {base.attackRange.x * r[R::GeanteAttaque], base.attackRange.y * r[R::GeanteAttaque]};
+            c.attackDamage = base.attackDamage * r[R::GeanteDegats];
+            c.knockback = {base.knockback.x * r[R::GeanteRecul], base.knockback.y * r[R::GeanteRecul]};
             break;
         }
         default: break;
     }
     return c;
+}
+
+int formeCoups(Forme f, const Reglages& r) {
+    static constexpr Reglage kCoups[kFormes] = {Reglage::Count,       Reglage::MiniCoups,    Reglage::ForeuseCoups,
+                                                Reglage::BouleCoups,  Reglage::GeanteCoups,  Reglage::PoissonCoups,
+                                                Reglage::RessortCoups, Reglage::OmbreCoups,  Reglage::HelicoCoups};
+    const int i = static_cast<int>(f);
+    if (i <= 0 || i >= kFormes) return formeInfo(f).hurtFactor;
+    return static_cast<int>(std::lround(r[kCoups[i]]));
+}
+
+namespace {
+std::mutex reglagesMutex;
+Reglages& reglagesDuSite() {
+    static Reglages r;
+    return r;
+}
+Reglages reglagesLus(const Json& values) {
+    Reglages r;
+    if (!values.is_object()) return r;
+    for (const auto& [id, v] : values.items()) {
+        const Reglage k = reglageFromId(id.c_str());
+        if (k == Reglage::Count || !v.is_number()) continue;
+        r.set(k, static_cast<float>(v.get<double>()));
+    }
+    return r;
+}
+}  // namespace
+
+void setReglagesFormes(const Json& j) {
+    Reglages r = reglagesLus(jfield(j, "formes"));
+    const std::lock_guard lock(reglagesMutex);
+    reglagesDuSite() = r;
+}
+
+Reglages reglagesEnLigne() {
+    const std::lock_guard lock(reglagesMutex);
+    return reglagesDuSite();
+}
+
+Json reglagesJson(const Reglages& r) {
+    Json out = Json::object();
+    const Reglages& o = reglagesOrigine();
+    for (int i = 0; i < kReglages; ++i)
+        if (r.v[static_cast<size_t>(i)] != o.v[static_cast<size_t>(i)]) out[reglageInfo(static_cast<Reglage>(i)).id] = r.v[static_cast<size_t>(i)];
+    return out;
+}
+
+void appliquerReglagesFormes(LevelData& level) {
+    const Reglages r = reglagesEnLigne();
+    if (r.origine()) return;
+    level.metadata["outremonde"]["reglagesFormes"] = reglagesJson(r);
+}
+
+Reglages reglagesDe(const Json& metadata) {
+    if (!metadata.is_object()) return {};
+    const auto om = metadata.find("outremonde");
+    if (om == metadata.end() || !om->is_object()) return {};
+    const auto values = om->find("reglagesFormes");
+    return values == om->end() ? Reglages{} : reglagesLus(*values);
 }
 
 Forme wheelPoint(float x, float y) {
@@ -237,11 +302,6 @@ using outremonde::formeBit;
 using outremonde::formeConfig;
 using outremonde::formeInfo;
 
-namespace {
-/// Soft earth carries the drill at this speed, in every direction (px/s): three times its pace on the ground.
-constexpr float kDigSpeed = 150.0f;
-constexpr float kDigAccel = 1400.0f;
-}  // namespace
 
 void Player::setFormeSheets(const outremonde::FormeSheets& sheets) {
     formeSheets_ = sheets;
@@ -270,10 +330,11 @@ bool Player::takeForme(GameWorld& w, Forme f, bool quiet) {
     const uint8_t formeBefore = formes_.forme;
     formes_.forme = static_cast<uint8_t>(f);
     formes_.charge = 0.0f;
+    formes_.springAir = formes_.springLand = 0.0f;
     formes_.melt = 0.0f;
     formes_.rotor = 0.0f;
     formes_.spinning = false;
-    cfg_ = formeConfig(baseCfg_, f);
+    cfg_ = formeConfig(baseCfg_, f, w.formesReglages());
     setHitbox(cfg_.size);
     // Room for its box here (what this form passes through is not in its way): on her feet, or a little to a side when
     // it is wider than the one she leaves.
@@ -382,9 +443,12 @@ void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
     formes_.morph = std::max(0.0f, formes_.morph - dt);
     formes_.spinning = false;  // her rotor lifts her only in her own step (Player::stepRotor), as the Hélico
     formes_.bounce = std::max(0.0f, formes_.bounce - dt);
-    // The Ressort's charge is held only standing as a spring: a blow, the water, the saddle or another form loses it.
-    if (formes_.charge > 0.0f && (formes_.current() != Forme::Ressort || state_ == PlayerState::Hurt || !alive() || mount_ || inWater))
-        formes_.charge = 0.0f;
+    formes_.mega = std::max(0.0f, formes_.mega - dt);
+    // The Ressort's charge is held only standing as a spring: a blow, the water, the saddle or another form loses it;
+    // so are the windows of her mega-bounce (2.235).
+    if ((formes_.charge > 0.0f || formes_.springAir > 0.0f || formes_.springLand > 0.0f) &&
+        (formes_.current() != Forme::Ressort || state_ == PlayerState::Hurt || !alive() || mount_ || inWater))
+        formes_.charge = formes_.springAir = formes_.springLand = 0.0f;
     // A gutter carries the Boule only while she rolls by herself: a blow, a dash, a power that moves her, the saddle
     // or another form, and it lets her go. So does a gutter that no longer answers (gone from the world).
     if (formes_.rail && (!formes_.railMark || !rolling() || !alive() || state_ == PlayerState::Hurt || state_ == PlayerState::Dash || state_ == PlayerState::Respawn ||
@@ -394,7 +458,7 @@ void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
     // The Ombre melts in the core of a light (LightEntity marks her `lit` before her step): Nova again after kOmbreMelt s.
     if (formes_.current() == Forme::Ombre && lit && alive()) {
         formes_.melt += dt;
-        if (formes_.melt >= outremonde::kOmbreMelt) {
+        if (formes_.melt >= w.formesReglages()[outremonde::Reglage::OmbreFond]) {
             takeForme(w, Forme::Nova);
             w.hint("L'Ombre a fondu à la lumière.", 2.5f);
         }
@@ -454,6 +518,8 @@ void Player::stepFormes(GameWorld& w, PlayerInput& in, float dt) {
 }
 
 void Player::stepRoll(GameWorld& w, const PlayerInput& in, float dt) {
+    using R = outremonde::Reglage;
+    const outremonde::Reglages& rg = w.formesReglages();
     if (formes_.rail) {
         stepRail(w, in, dt);
         return;
@@ -463,17 +529,17 @@ void Player::stepRoll(GameWorld& w, const PlayerInput& in, float dt) {
     float top = cfg_.maxRunSpeed * speedMultiplier;
     if (slowTimer_ > 0.0f) top *= slowMultiplier_;
     const float target = mx * top;
-    float accel = outremonde::kRollFriction;
+    float accel = rg[R::BouleRoule];
     if (mx != 0.0f) {
         if (vel.x != 0.0f && signf(mx) != signf(vel.x))
-            accel = outremonde::kRollBrake;
+            accel = rg[R::BouleFrein];
         else if (std::abs(target) > std::abs(vel.x))
-            accel = outremonde::kRollAccel;
+            accel = rg[R::BouleElan];
     }
     if (grounded_) {
         if (groundFriction < 0.999f) accel *= std::max(0.08f, groundFriction);  // ice: less grip still
     } else {
-        accel *= mx != 0.0f ? 0.6f : 0.25f;  // in the air it hardly slows
+        accel *= mx != 0.0f ? rg[R::BouleAirPousse] : rg[R::BouleAirLibre];  // in the air it hardly slows
     }
     vel.x = approach(vel.x, target, accel * dt);
     if (std::abs(vel.x) > 20.0f)
@@ -502,9 +568,9 @@ void Player::stepRoll(GameWorld& w, const PlayerInput& in, float dt) {
     // A wall met with speed sends it back (moveAndCollide stops her against it).
     const float before = vel.x;
     moveAndCollide(w, dt);
-    if (vel.x == 0.0f && std::abs(before) >= outremonde::kBounceMin &&
+    if (vel.x == 0.0f && std::abs(before) >= rg[R::BouleRebondMin] &&
         w.physics().overlapsSolid(box.translated({signf(before) * 1.5f, 0.0f}), moveOptions())) {
-        vel.x = -before * outremonde::kBounceKeep;
+        vel.x = -before * rg[R::BouleRebondGarde];
         facing = signf(vel.x);
         formes_.bounce = 0.14f;
         w.playSound("sounds/bounce.wav", center(), 0.6f, 1.2f);
@@ -516,6 +582,8 @@ void Player::stepRoll(GameWorld& w, const PlayerInput& in, float dt) {
 }
 
 void Player::stepRail(GameWorld& w, const PlayerInput& in, float dt) {
+    using R = outremonde::Reglage;
+    const outremonde::Reglages& rg = w.formesReglages();
     const outremonde::Rail& r = *formes_.rail;
     const float len = r.length();
     const Vec2 t = r.tangent(formes_.railS);
@@ -523,16 +591,16 @@ void Player::stepRail(GameWorld& w, const PlayerInput& in, float dt) {
     // The weight along the gutter (a slope is climbed with momentum, or rolled back down), and her push where it
     // carries her from under (its line runs left to right there): up the side of a ring and over its top, a
     // direction means nothing.
-    v += cfg_.gravity() * outremonde::kRailGravity * t.y * dt;
+    v += cfg_.gravity() * rg[R::BouleGouttierePoids] * t.y * dt;
     const float mx = std::abs(in.move.x) > 0.3f && t.x > 0.35f ? signf(in.move.x) : 0.0f;
     const float top = cfg_.maxRunSpeed * speedMultiplier;
     if (mx != 0.0f) {
         if (v != 0.0f && signf(mx) != signf(v))
-            v = approach(v, 0.0f, outremonde::kRollBrake * dt);
+            v = approach(v, 0.0f, rg[R::BouleFrein] * dt);
         else if (std::abs(v) < top)
-            v = approach(v, mx * top, outremonde::kRailPush * dt);
+            v = approach(v, mx * top, rg[R::BouleGouttierePousse] * dt);
     }
-    v = std::clamp(v, -top * 1.4f, top * 1.4f);
+    v = std::clamp(v, -top * rg[R::BouleGouttiereMax], top * rg[R::BouleGouttiereMax]);
     vel = t * v;
     if (std::abs(vel.x) > 20.0f) facing = signf(vel.x);
     grounded_ = false;
@@ -554,7 +622,7 @@ void Player::stepRail(GameWorld& w, const PlayerInput& in, float dt) {
     const Vec2 c = r.at(std::clamp(s, 0.0f, len));
     const Rect next{c.x - box.w * 0.5f, c.y - box.h * 0.5f, box.w, box.h};
     if (w.physics().overlapsSolid(next, moveOptions())) {
-        v = -v * 0.5f;  // something closes the gutter: back the way she came
+        v = -v * rg[R::BouleGouttiereChoc];  // something closes the gutter: back the way she came
         vel = t * v;
         formes_.bounce = 0.14f;
         return;
@@ -571,9 +639,11 @@ void Player::stepRail(GameWorld& w, const PlayerInput& in, float dt) {
 void Player::stepDig(GameWorld& w, const PlayerInput& in, float dt) {
     Vec2 d{std::abs(in.move.x) > 0.3f ? in.move.x : 0.0f, std::abs(in.move.y) > 0.3f ? in.move.y : 0.0f};
     if (d.length() > 1.0f) d = d.normalized();
-    const Vec2 target = d * kDigSpeed * speedMultiplier;
-    vel.x = approach(vel.x, target.x, kDigAccel * dt);
-    vel.y = approach(vel.y, target.y, kDigAccel * dt);
+    // Soft earth carries the drill at this speed, in every direction (px/s): three times its pace on the ground.
+    const float speed = w.formesReglages()[outremonde::Reglage::ForeuseCreuse], accel = w.formesReglages()[outremonde::Reglage::ForeuseCreuseElan];
+    const Vec2 target = d * speed * speedMultiplier;
+    vel.x = approach(vel.x, target.x, accel * dt);
+    vel.y = approach(vel.y, target.y, accel * dt);
     if (std::abs(d.x) > 0.1f) facing = signf(d.x);
     if (d.length() > 0.1f) formes_.digAngle = std::atan2(d.y, std::abs(d.x)) * 57.29578f;
     coyoteTimer_ = 0.0f;

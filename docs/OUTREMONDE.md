@@ -431,9 +431,9 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Cuscute (2.231) | sol, profondeur 16 et plus | son fouet te prend un pouvoir quelques secondes, rendu dès qu'elle tombe (`stealPower`) ; plus loin, un fouet plus long |
 | Drageonne (2.231) | sol, profondeur 12 et plus | file sous la terre et ressort tout près de toi (`powers.teleport`) ; plus loin, un coup plus long |
 | Grillonne (2.231) | sol, profondeur 10 et plus | stridule en te voyant : les créatures d'alentour accourent (`powers.reinforcements`) ; plus loin, un coup de patte de plus loin |
-| Cerfrêne (2.236) | sol, une monture, profondeur 3 et plus | il charge bois en avant ; affaibli, il se dompte et se monte : un coureur ([Les montures](#les-montures-2236)) |
-| Grimpaud (2.236) | sol, une monture, profondeur 8 et plus | il crache une bulle de sève qui ralentit et fouette de sa langue ; affaibli, un grimpeur à monter |
-| Cirrelle (2.236) | vol, une monture, profondeur 10 et plus | trois aigrettes en éventail, puis un piqué ; affaiblie, une volante à monter |
+| Cerfrêne (2.236) | sol, une monture, profondeur 8 et plus (69 dans le monde de la 2.236) | il charge bois en avant ; affaibli, il se dompte et se monte : un coureur ([Les montures](#les-montures-2236)) |
+| Grimpaud (2.236) | sol, une monture, profondeur 10 et plus (74) | il crache une bulle de sève qui ralentit et fouette de sa langue ; affaibli, un grimpeur à monter |
+| Cirrelle (2.236) | vol, une monture, profondeur 55 et plus (71) | trois aigrettes en éventail, puis un piqué ; affaiblie, une volante à monter |
 | **La Roncière** (2.232) | seigneur des lieux, une arène à elle (`ronciere`, type `seigneur` 1) | 36 points de vie, deux phases : deux murs de ronces l'enferment avec Nova (`cage`), puis une ronce court sous la terre jusqu'à elle (`tracker`) ; un cœur et une clé d'argent |
 | **Le Grand Gui** (2.232) | seigneur des lieux, vol (`grand_gui`, type `seigneur` 2) | 36 points de vie, deux phases : baies qui collent (`rain` gluant), couronne de baies autour de lui (`orbit`), graine qui suit Nova, puis son cœur attire (`well`) ; une clé d'argent |
 | **Le Pleure-Sève** (2.232) | seigneur des lieux (`pleure_seve`, type `seigneur` 3) | 38 points de vie, deux phases : larmes de sève, puis sa crue remplit le bas de la salle (`flood`, on attend sur les branches) et sa résine roule en ondes (`ring`) ; un cœur et une clé d'argent |
@@ -482,7 +482,8 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   mèche (`fuse`), la mimique (`disguise`), le rebond (`movement bounce`), la division (`deathSpawn`), l'aura qui
   attire (`pullAura`), la rage au seuil (`enrage`), l'œuf (`egg`), le vol d'un pouvoir (`stealPower`), la
   téléportation et l'alerte des voisines (`powers`). Restent libres : les places 1 à 4 de l'Aubier et du Baliveau,
-  2 à 4 de la Radicelle et du Lumignon, la dernière de la Samarelle.
+  2 à 4 de la Radicelle et du Lumignon, la dernière de la Samarelle. (2.236 : les montures prennent les places 2 et 3
+  de l'Aubier et la dernière de la Samarelle, [Les montures](#les-montures-2236) ; reste la place 1 de l'Aubier.)
 
 ### L'onglet « Bestiaire » de la pause
 
@@ -1090,6 +1091,13 @@ Un ressort de 10×18 (`formeConfig`) : trois spires sur une semelle, le casque d
 * **Saut tenu au sol charge son saut** (`FormeState::charge`, dans l'empreinte tant qu'elle charge) : lâché, elle
   bondit de 40 px (`kRessortLow`, une pression brève) à 150 px (`kRessortHigh`, chargé 0,8 s : `kRessortCharge`),
   plus de deux fois Nova ; un saut de ressort se fait en entier (lâcher Saut ne le coupe pas). Pas de second saut.
+* **Le méga-rebond** (2.235) : Saut pressé au moment où elle touche le sol — jusqu'à 0,08 s avant, en l'air
+  (`kRessortMegaAvant`, `FormeState::springAir`), ou dans les 0,05 s qui suivent le contact (`kRessortMegaApres`,
+  `FormeState::springLand` ; tous deux dans l'empreinte tant qu'ils courent) — la renvoie à 210 px (`kRessortMega`),
+  bien plus haut qu'un saut chargé à fond. Fenêtre ratée : son saut ordinaire (une pression brève : 40 px ; Saut
+  encore tenu : la charge). Seulement par les entrées enregistrées (les pressions de l'`InputFrame`), donc un replay
+  rebondit pareil. Un écrasement plus fort puis un étirement de la planche, un anneau de lumière et des étincelles à
+  ses pieds, le son du triple saut (affichage seul). Hauteur et fenêtres sont des réglages du site.
 * **Un mur la renvoie** : touché en l'air à plus de 60 px/s, elle repart à sa vitesse de l'autre côté avec 40 px de
   hauteur (`kRessortKick`), et vole 0,35 s comme le mur l'a envoyée, stick ignoré (`kRessortFree`). Dans une
   cheminée (jusqu'à environ trois cases), elle monte de mur en mur ; contre un seul mur, elle retombe.
@@ -1121,7 +1129,11 @@ La taille de Nova et ses gestes (saut, course, échelles, montures), en silhouet
 
 ### L'Hélicoptère
 
-Une cabine basse de 18×16 px (le casque de Nova, sa visière en pare-brise), une queue, des patins, un rotor.
+2.235 : ce n'est plus une cabine (18×16) mais **Nova elle-même**, le casque surmonté d'une hélice aux couleurs de sa
+combinaison (un mât court, un moyeu qui brille du cyan de son cœur, deux pales gris sombre à pointes cyan qui
+tournent). Au sol, debout, l'hélice au ralenti ; en vol, le corps penché vers l'avant, les bras tendus en arrière,
+les jambes pliées, l'hélice floue ; en piqué (chute rapide), tête la première. Sa boîte : 12×22 px (la hauteur de
+Nova, un peu plus large : ses bras en vol) — ce que Nova passe debout, elle le passe.
 
 * **Elle vole lentement** (`Player::stepRotor`) : Saut tenu, le rotor la monte à 80 px/s (`kHelicoLift`) tant qu'il
   lui reste du vol, 3 s en tout (`kHelicoRotor`, `FormeState::rotor`, dans l'empreinte tant qu'il n'est pas
@@ -1134,9 +1146,38 @@ Une cabine basse de 18×16 px (le casque de Nova, sa visière en pare-brise), un
 * **Elle emporte une caisse au crochet** (`carry_block`) : prise comme Nova (Interagir), elle reste au-dessus d'elle
   au sol ; en vol, dès qu'il y a la place sous elle, elle pend à son crochet. Interagir en vol la lâche : elle tombe
   droit, de là où elle pend. Au sol, Interagir la lance comme Nova. Pas de coffre au crochet : la fiche le dit.
-* Planche : `sprites/player/nova_helico.png` (`tools/assetgen/characters/nova_helico.py` : cadres de 32×24, pivot
-  [16, 24], ses clips dont `fly`, les autres clips de Nova en alias).
+* Planche : `sprites/player/nova_helico.png` (`tools/assetgen/characters/nova_helico.py` : le pantin de Nova
+  (`nova_rig`) et son hélice, cadres de 32×32, pivot [16, 32] comme les siens ; ses clips `idle`, `run`, `fly`,
+  `jump`, `fall`, `dive` (le piqué, joué en chute rapide), `land`, `hurt`, `death`, `respawn`, `victory`, les autres
+  clips de Nova en alias).
 * Elle ne change rien sans elle (même preuve que les autres formes).
+
+### Les réglages des formes (Admin › Config › Formes de Nova)
+
+Chaque nombre qui règle une forme est un **réglage nommé** (`game/outremonde/FormesReglages.h/.cpp`, la même table
+que `server/src/outremondeFormes.ts`) : sa valeur d'origine (celle que le jeu jouait avant : au bit près, aucune
+empreinte ne bouge), ses bornes et son nom français (sur le site, `server/site/config.js` `FORME_REGLAGES`). Ce sont
+les tailles de boîte, vitesses, hauteurs de saut, contrôle en l'air, recul, portée et dégâts de l'attaque, cœurs
+perdus par coup (`formeConfig`, `formeCoups`), et ce que les pas propres aux formes lisent : l'élan, le roulement, le
+freinage, les rebonds et les gouttières de la Boule (`stepRoll`, `stepRail`, `GutterEntity`, `FlapEntity`), le creusage
+de la Foreuse (`stepDig`), la nage, le courant et la surface du Poisson (`stepFish`, `CurrentEntity`), les bonds, la
+charge et les murs du Ressort (`stepSpring`), la discrétion et la fonte de l'Ombre (`Player::unseen`, `stepFormes`),
+le rotor, la montée et le souffle de l'Hélicoptère (`stepRotor`, `PoussiereEntity`), l'écrasement et le poids de la
+Géante (`Enemy::crushedBy`, `CrackedWallEntity`). Les constantes `k…` de `Formes.h` ne sont plus que leurs origines.
+
+* **Le site** (onglet « Formes de Nova » de Config : une section par forme ; chaque réglage avec son unité, sa valeur
+  d'origine, ses bornes et un bouton « Valeur d'origine ») les change : `GET/PUT /site/config/formes` (session du
+  site, journal `admin_outremonde_formes`), table D1 `outremonde_formes` (une ligne par réglage changé). Le serveur
+  refuse un id inconnu, une valeur hors bornes ou non entière là où il faut un entier.
+* **Le jeu** les lit (`GET /api/v1/outremonde/formes`, public : `{"formes": {"mini.largeur": 7, …}}`, au démarrage
+  et à chaque changement du tampon de contenu), les garde pour jouer hors ligne
+  (`<dossier joueur>/online/outremonde_formes.json`) et ne leur fait pas confiance : un id inconnu ou une valeur qui
+  n'est pas un nombre est ignoré, une valeur hors bornes ramenée dedans (`Reglages::set`).
+* **Ils font partie de la visite** : à la visite construite ensuite (l'Antichambre comprise, où on les essaie),
+  `appliquerReglagesFormes` écrit dans son niveau (`metadata.outremonde.reglagesFormes`) les seules valeurs qui ne
+  sont pas leur origine ; le monde qui la joue les relit (`GameWorld::formesReglages()`), et l'empreinte de la
+  simulation (`simulationStateHash`) les compte dès qu'une diffère. Une visite rejouée depuis son niveau et ses
+  entrées reprend donc exactement les mêmes valeurs ; une visite déjà commencée garde les siennes.
 
 ### Ce que Mini ouvre dans le monde
 
@@ -1217,6 +1258,13 @@ gouttière.
 | `om_battant` « Battant » | un mur pour tout le monde (Nova, son dash, les créatures) ; une Boule qui arrive dessus à 240 px/s ou plus (`kFlapSpeed`, 80 % de sa pointe) le pousse et passe, dans un sens comme dans l'autre ; il retombe 0,25 s après son passage, **une fois la place libre** : il attend tant qu'un joueur, une créature ou un bloc poussé s'y trouve (il n'enferme et n'écrase personne) ; un compagnon n'a pas de corps, un battant refermé ne le retient pas. Prévoir de chaque côté la place de l'élan (~8 cases de plat depuis l'arrêt). C'est le passage que **seule** la Boule ouvre, et seulement lancée |
 | `om_grille` « Grille » | des barreaux de fer de haut en bas, par cases de 16 px : un mur pour tout le monde (Nova, les autres formes, les créatures) ; l'Ombre passe entre ses barreaux (tag `ShadowPass`). C'est le passage que **seule** l'Ombre ouvre |
 | `om_poussiere` « Nuage de poussière » | un mur de poussière épaisse, par cases de 16 px : solide pour tout le monde ; le rotor de l'Hélicoptère qui la soulève tout près (40 px) pendant 0,4 s le dissipe pour le reste de la visite. C'est le passage que **seul** l'Hélicoptère ouvre |
+
+**Les parcours de la Boule** (objets de l'éditeur, pour tous : [LEVEL_FORMAT.md](LEVEL_FORMAT.md), « Les parcours »)
+: la surface rebondissante inclinable (`bounce_slope`), qui rend l'élan selon son angle et sa restitution, et le turbo
+orienté (`boost_pad` + `angle`), avec le looping à `vitesse_min` et le quart de pipe de la gouttière ci-dessus. Chaque
+forme y réagit à sa façon (`surfaceFeel`) : la Boule rend tout son élan, Nova fait un rebond simple, la Géante (lourde)
+et la Foreuse moins, la Mini (légère) et le Ressort plus. `tests/test_surfaces_formes.cpp` passe en revue chaque surface
+(plateformes mobiles, nuages lestés, tapis, rebonds, plateformes fragiles et au rythme) avec chaque forme.
 
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
 planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png`, `nova_geante.png`
@@ -1910,8 +1958,10 @@ de sa cousine** de Drakonys (de 10 à 25 %, dans le sens de la bête) :
   faite en ligne sont oubliés. L'Antichambre ne garde rien.
 * **Dans le monde** (`tools/levelgen/outremonde.py`, `NOUVELLES`) : comme les vagues des Racines, elles prennent des
   places restées libres d'espèces déjà posées, une fois le monde posé, au même pied et au même milieu (`poser_ronces`) :
-  aucune autre créature ne change. Le Cerfrêne prend une place de la Radicelle (profondeur 3 et plus), le Grimpaud une de
-  l'Aubier (8 et plus), la Cirrelle la dernière de la Samarelle (10 et plus). L'Ondoyelle attend l'eau des Lacs du
+  aucune autre créature ne change. Le Cerfrêne prend la troisième place de l'Aubier (profondeur 8 et plus), le Grimpaud sa
+  quatrième (10 et plus), la Cirrelle la cinquième de la Samarelle (55 et plus) : une place sur neuf de leur espèce, soit
+  69 Cerfrênes (44 dans `outremonde.json`, 25 dans `profondeurs.json`), 74 Grimpauds (46 et 28) et 71 Cirrelles (9 et 62)
+  dans le monde de la 2.236. La deuxième place de l'Aubier reste libre (`("", 999)`). L'Ondoyelle attend l'eau des Lacs du
   dessous (région pas encore ouverte : une ombre au bestiaire, comme les autres créatures des Lacs).
 * **Les planches** (`tools/assetgen/characters/outremonde_<id>.py`, kit `om_kit_racines2`, l'Ondoyelle dans les couleurs
   des Lacs, `STYLE_LACS`) : idle, walk, run, jump, fall, telegraph, attack, hurt, death, et selon la catégorie fly (et
