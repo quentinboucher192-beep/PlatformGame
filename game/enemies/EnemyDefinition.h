@@ -415,6 +415,12 @@ struct EnemyMount {
     float effortCost = 30.0f;    // per second of flight (flyer) or of climbing (climber)
     float effortSpeed = 170.0f;  // px/s: its rise (flyer), its climb (climber), its swim (swimmer)
     float seat = 0.45f;          // its saddle: share of its height under Nova (2.157; simulation 24 took it from its top)
+    /// 2.236, the mounts of L'Outremonde (MountFeel.h, mountFeel): × its kind's feel; 1 (the default, never written) is the
+    /// feel of before, exactly. accel: its start, stop, turn and steering in the air (and its swim's); weight: its fall
+    /// (× gravity falling, its top fall speed, its dive) and, divided, its buoyancy; glide: a flyer's glide fall (< 1 floats longer).
+    float accel = 1.0f;
+    float weight = 1.0f;
+    float glide = 1.0f;
     std::vector<MountAttack> attacks;  // at most kMaxAttacks
     static constexpr size_t kMaxAttacks = 4;
 };

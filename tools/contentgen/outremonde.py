@@ -1747,6 +1747,112 @@ def racines_plus_loin(d):
     return d
 
 
+# ====================================================================== les montures (2.236)
+def _monture_attaque(name, kind, damage, stamina, cooldown, range, **kw):
+    a = {"name": name, "kind": kind, "damage": damage, "stamina": stamina, "cooldown": cooldown, "range": range,
+         "count": 1, "spread": 0}
+    a.update(kw)
+    return a
+
+
+def montures():
+    """Les montures de l'Outremonde (docs/OUTREMONDE.md, « Les montures ») : une espèce nouvelle pour chaque catégorie des
+    montures du jeu classique (tools/contentgen/drakonys.py, mounts()), chacune chez elle dans une région, ses données
+    légèrement différentes de sa cousine (de 10 à 25 %, dans le sens de la bête). `accel`, `weight` et `glide` (2.236,
+    game/player/MountFeel.h) : 1 par défaut, la cousine telle quelle. Leurs planches : tools/assetgen/characters/
+    outremonde_<id>.py (kit om_kit_racines2). Région de chacune : la clé « outremonde » (rangée avant l'écriture).
+
+    Cousines : drake_coureur (speed 1.6, jump 1.35, stamina 100, staminaRegen 35, hp 6), drake_grimpeur (speed 1.15,
+    jump 1.05, stamina 110, effortCost 20, effortSpeed 150), wyverne (speed 1.25, jump 1.1, stamina 120, staminaRegen 30,
+    effortCost 25, effortSpeed 140), drake_nageur (speed 1.0, jump 1.0, stamina 100, effortCost 10, effortSpeed 260)."""
+    bite = dict(effect="hit_spark", sound="sounds/slash_hit.wav")
+    out = []
+    # Le coureur des Racines : plus léger que le drake, il part plus vite et bondit plus haut, mais court moins vite et
+    # s'essouffle plus tôt (speed -12,5 %, jump +15 %, accel +20 %, weight -15 %, stamina -15 %, staminaRegen +14 %).
+    c = enemy("cerfrene", "Cerfrêne",
+              "Un jeune cerf de frêne aux bois de racine, une selle de mousse sur le dos. Affaibli, il se laisse monter : "
+              "moins rapide que le drake coureur, il part plus vite et bondit plus haut.", "fast", [24, 30], 9,
+              [_atk("coup_de_bois", "Coup de bois", "charge", 1, 220, 0.6, 1.0, 0.7, 3.4, "telegraph", "run",
+                    lungeSpeed=280, minRange=40, knockback=240),
+               _atk("ruade", "Ruade", "melee", 1, 30, 0.4, 0.2, 0.5, 1.8, *CLASSIC, knockback=200)],
+              speed=85, chase=1.6, knockback=0.3, detect=200, attack_range=170, preferred=40, score=200,
+              drops=[energy(0.6), health(0.3)], light=AMBER, radius=24)
+    c["mount"] = {"kind": "runner", "tameRatio": 0.35, "hp": 5, "stamina": 85, "staminaRegen": 40,
+                  "effortCost": 30, "effortSpeed": 170, "speed": 1.4, "jump": 1.55, "seat": 0.77,
+                  "accel": 1.2, "weight": 0.85,
+                  "attacks": [_monture_attaque("Coup de bois", "charge", 3, 25, 1.3, 120, speed=400,
+                                               effect="dash_burst", sound="sounds/dash.wav"),
+                              _monture_attaque("Ruade", "stomp", 2, 15, 1.0, 44, effect="slam_dust",
+                                               sound="sounds/golem_slam.wav")]}
+    c["outremonde"] = "racines"
+    out.append(c)
+    # Le grimpeur des Racines : un crapaud lourd, lent au sol, qui grimpe plus vite et à moindre effort que le drake, et saute
+    # haut (speed -13 %, jump +14 %, effortSpeed +20 %, effortCost -20 %, stamina +14 %, staminaRegen -14 %, accel -15 %,
+    # weight +15 %, hp +17 %).
+    g = enemy("grimpaud", "Grimpaud",
+              "Un gros crapaud d'écorce aux doigts collants, qui monte le long des racines pendantes. Dompté, il emporte "
+              "Nova sur les murs, plus vite et à moindre effort que le drake grimpeur, mais il est lent au sol.",
+              "ground", [36, 18], 10,
+              [_atk("crachat_de_seve", "Crachat de sève", "projectile", 1, 200, 0.6, 0.2, 0.5, 2.6, *CLASSIC,
+                    projectileSpeed=150, origin=[21, -11], slow=0.6, slowDuration=1.0, **BULLE),
+               _atk("coup_de_langue", "Coup de langue", "melee", 1, 40, 0.4, 0.2, 0.5, 1.6, *CLASSIC, knockback=180)],
+              reaction="keepDistance", speed=40, chase=1.4, detect=200, attack_range=200, preferred=70, score=200,
+              drops=[energy(0.6), health(0.3)], light=GREEN, radius=24)
+    g["mount"] = {"kind": "climber", "tameRatio": 0.35, "hp": 7, "stamina": 125, "staminaRegen": 30,
+                  "effortCost": 16, "effortSpeed": 180, "speed": 1.0, "jump": 1.2, "seat": 0.9,
+                  "accel": 0.85, "weight": 1.15,
+                  "attacks": [_monture_attaque("Coup de langue", "bite", 2, 5, 0.4, 40, **bite),
+                              _monture_attaque("Crachat de sève", "breath", 1, 14, 0.8, 220, speed=240,
+                                               projectile="bulle_seve", effect="splash_water",
+                                               sound="sounds/spore_spit.wav")]}
+    g["outremonde"] = "racines"
+    out.append(g)
+    # Le volant des Racines, venu d'en dessous (la Mer de nuages) : il plane bien plus longtemps que la wyverne, file plus
+    # vite en vol plané et bat des ailes à moindre coût, mais chaque battement le monte moins (glide -25 %, speed +12 %,
+    # effortCost -20 %, effortSpeed -14 %, stamina +17 %, staminaRegen +13 %, jump -9 %, accel -10 %, weight -15 %).
+    v = enemy("cirrelle", "Cirrelle",
+              "Une raie de brume aux ailes de voile, montée de la mer de nuages jusque sous les racines. Domptée, elle "
+              "porte Nova d'un long vol plané : elle descend bien plus lentement que la wyverne, mais monte moins fort.",
+              "flying", [30, 16], 8,
+              [_atk("souffle_d_aigrettes", "Souffle d'aigrettes", "spread", 1, 220, 0.6, 0.2, 0.5, 2.8, *CLASSIC,
+                    projectileSpeed=140, count=3, spread=16, origin=[15, -9], **AIGRETTE),
+               _atk("pique_de_brume", "Piqué de brume", "lunge", 1, 120, 0.5, 0.4, 0.6, 3.0, *CLASSIC, lungeSpeed=280,
+                    minRange=20, knockback=200)],
+              flying=True, movement="fly", reaction="keepDistance", speed=64, detect=220, attack_range=220,
+              preferred=110, score=200, drops=[energy(0.6), health(0.3)], light=PINK, radius=24)
+    v["mount"] = {"kind": "flyer", "tameRatio": 0.35, "hp": 5, "stamina": 140, "staminaRegen": 34,
+                  "effortCost": 20, "effortSpeed": 120, "speed": 1.4, "jump": 1.0, "seat": 0.7,
+                  "accel": 0.9, "weight": 0.85, "glide": 0.75,
+                  "attacks": [_monture_attaque("Souffle d'aigrettes", "breath", 1, 12, 0.6, 240, count=3, spread=14,
+                                               speed=280, projectile="aigrette", effect="spores",
+                                               sound="sounds/spore_spit.wav"),
+                              _monture_attaque("Coup d'aile", "bite", 2, 5, 0.4, 28, **bite)]}
+    v["outremonde"] = "racines"
+    out.append(v)
+    # Le nageur des Lacs : une anguille, plus vive dans l'eau que le drake, maladroite sur la terre (effortSpeed +17 %,
+    # accel +20 %, stamina +20 %, effortCost +20 %, speed -15 %, jump -10 %, weight +15 %).
+    n = enemy("ondoyelle", "Ondoyelle",
+              "Une longue anguille pâle à nageoire de voile, qui ondule dans l'eau noire des lacs. Domptée, elle y file avec "
+              "Nova plus vite que le drake nageur ; sur la terre, elle n'avance qu'en se tortillant.",
+              "ground", [40, 20], 9,
+              [_atk("jet_d_eau", "Jet d'eau", "projectile", 1, 220, 0.6, 0.2, 0.5, 2.6, *CLASSIC, projectile="bulle_fond",
+                    projectileSpeed=160, origin=[27, -5], hitEffect="splash_water", sound="sounds/story_bubbles.wav"),
+               _atk("morsure_pale", "Morsure pâle", "melee", 1, 32, 0.4, 0.2, 0.5, 1.6, *CLASSIC, knockback=180)],
+              speed=40, chase=1.4, detect=200, attack_range=200, preferred=70, score=200,
+              drops=[energy(0.6), health(0.3)], light=CORAL, radius=24)
+    n["mount"] = {"kind": "swimmer", "tameRatio": 0.35, "hp": 6, "stamina": 120, "staminaRegen": 35,
+                  "effortCost": 12, "effortSpeed": 305, "speed": 0.85, "jump": 0.9, "seat": 0.52,
+                  "accel": 1.2, "weight": 1.15,
+                  "attacks": [_monture_attaque("Jet d'eau", "breath", 1, 12, 0.6, 240, speed=320, projectile="bulle_fond",
+                                               effect="splash_water", sound="sounds/story_bubbles.wav"),
+                              _monture_attaque("Ondulation", "charge", 2, 22, 1.3, 180, speed=520, effect="splash_water",
+                                               sound="sounds/dash.wav"),
+                              _monture_attaque("Morsure pâle", "bite", 2, 5, 0.35, 26, **bite)]}
+    n["outremonde"] = "lacs"
+    out.append(n)
+    return out
+
+
 def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
@@ -1760,6 +1866,12 @@ def main():
                 json.dump(d, f, ensure_ascii=False, indent=2)
                 f.write("\n")
             print(d["id"], "PV", d["hp"], "attaques", len(d.get("attacks", [])))
+    # 2.236 : les montures, chacune dans sa région (après les autres : rien d'écrit avant ne change).
+    for d in montures():
+        with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(d["id"], "PV", d["hp"], "monture", d["mount"]["kind"], "région", d["outremonde"])
 
 
 if __name__ == "__main__":

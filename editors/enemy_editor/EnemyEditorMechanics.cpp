@@ -303,6 +303,10 @@ bool EnemyEditorScene::mechanicsFields(float x, float& y, float w) {
             c |= ui.numberField("m_mo_es", r.field(speed), m.effortSpeed, 5, 20, 600, "%.0f");
         }
         c |= ui.numberField("m_mo_seat", r.field("Selle (part de sa hauteur)"), m.seat, 0.05f, 0, 1, "%.2f");
+        // 2.236: × its kind's feel (1: the reference creature's).
+        c |= ui.numberField("m_mo_acc", r.field("Accélération x"), m.accel, 0.05f, 0.5f, 2, "%.2f");
+        c |= ui.numberField("m_mo_wt", r.field("Poids x"), m.weight, 0.05f, 0.5f, 2, "%.2f");
+        if (m.kind == MountKind::Flyer) c |= ui.numberField("m_mo_gl", r.field("Vol plané : descente x"), m.glide, 0.05f, 0.5f, 2, "%.2f");
         y += ui.labelWrapped("Ses attaques une fois domptée : Attaque, puis les touches des pouvoirs 1 à 3.", {x, y}, w, 16, ui.theme().textDim).y +
              ui.s(10);
         static const std::vector<std::string> kKinds = {"bite", "breath", "charge", "stomp"};

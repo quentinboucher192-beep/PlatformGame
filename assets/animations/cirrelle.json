@@ -1,0 +1,19 @@
+{
+  "texture": "sprites/enemies/cirrelle.png",
+  "frameWidth": 58,
+  "frameHeight": 40,
+  "pivot": [30, 36],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 8, "loop": true},
+    "walk": {"row": 1, "count": 4, "fps": 8, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 2, "name": "footstep"}]},
+    "run": {"row": 2, "count": 4, "fps": 12, "loop": true},
+    "jump": {"row": 3, "count": 2, "fps": 8, "loop": false},
+    "fall": {"row": 4, "count": 2, "fps": 6, "loop": true},
+    "fly": {"row": 5, "count": 6, "fps": 12, "loop": true},
+    "move": {"row": 6, "count": 6, "fps": 12, "loop": true},
+    "telegraph": {"row": 7, "count": 4, "durations": [0.08, 0.1, 0.12, 0.16], "loop": false},
+    "attack": {"row": 8, "count": 4, "durations": [0.05, 0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "hurt": {"row": 9, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "death": {"row": 10, "count": 6, "fps": 9, "loop": false}
+  }
+}

@@ -431,6 +431,9 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Cuscute (2.231) | sol, profondeur 16 et plus | son fouet te prend un pouvoir quelques secondes, rendu dès qu'elle tombe (`stealPower`) ; plus loin, un fouet plus long |
 | Drageonne (2.231) | sol, profondeur 12 et plus | file sous la terre et ressort tout près de toi (`powers.teleport`) ; plus loin, un coup plus long |
 | Grillonne (2.231) | sol, profondeur 10 et plus | stridule en te voyant : les créatures d'alentour accourent (`powers.reinforcements`) ; plus loin, un coup de patte de plus loin |
+| Cerfrêne (2.236) | sol, une monture, profondeur 3 et plus | il charge bois en avant ; affaibli, il se dompte et se monte : un coureur ([Les montures](#les-montures-2236)) |
+| Grimpaud (2.236) | sol, une monture, profondeur 8 et plus | il crache une bulle de sève qui ralentit et fouette de sa langue ; affaibli, un grimpeur à monter |
+| Cirrelle (2.236) | vol, une monture, profondeur 10 et plus | trois aigrettes en éventail, puis un piqué ; affaiblie, une volante à monter |
 | **La Roncière** (2.232) | seigneur des lieux, une arène à elle (`ronciere`, type `seigneur` 1) | 36 points de vie, deux phases : deux murs de ronces l'enferment avec Nova (`cage`), puis une ronce court sous la terre jusqu'à elle (`tracker`) ; un cœur et une clé d'argent |
 | **Le Grand Gui** (2.232) | seigneur des lieux, vol (`grand_gui`, type `seigneur` 2) | 36 points de vie, deux phases : baies qui collent (`rain` gluant), couronne de baies autour de lui (`orbit`), graine qui suit Nova, puis son cœur attire (`well`) ; une clé d'argent |
 | **Le Pleure-Sève** (2.232) | seigneur des lieux (`pleure_seve`, type `seigneur` 3) | 38 points de vie, deux phases : larmes de sève, puis sa crue remplit le bas de la salle (`flood`, on attend sur les branches) et sa résine roule en ondes (`ring`) ; un cœur et une clé d'argent |
@@ -674,6 +677,7 @@ sont des bêtes pâles des eaux sans jour, moitié chair laiteuse, moitié calca
 | Bercelame | vol, cheffe de la meute | sa mort étourdit la meute 2,5 s : la garder pour l'instant où l'on est débordé |
 | Larmière | vol | cinq larmes de suite, chacune là où est Nova : marcher dans un seul sens, sans s'arrêter ni se retourner |
 | Buvonde | vasque fixe | l'Onde énergétique la soigne : l'épée, de près, et sauter la vague qu'elle verse |
+| Ondoyelle (2.236) | sol et eau, une monture | elle crache de l'eau et mord ; affaiblie, elle se dompte et se monte ([Les montures](#les-montures-2236)) |
 | **Le Léviathan pâle** | gardien (`leviathan_pale`) | 100 points de vie, trois phases, six attaques ; jamais un giga-boss |
 
 Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
@@ -1870,6 +1874,50 @@ reste telle quelle ; seuls les comptes des espèces connues de cette version son
 * **Mirage et le second compagnon** : `CompanionRoles::start(premier, niveau, second, niveau)` sait déjà mener deux
   compagnons et la copie de Mirage (testé) ; il manque le plan du « Second nid » et le choix du second.
 * Il n'y a pas encore de roche ni de sol fissurés dans le monde généré : Drakko n'y trouve que des ennemis.
+
+## Les montures (2.236)
+
+Les montures du jeu classique (« Domptable », [ENEMY_FORMAT.md](ENEMY_FORMAT.md) § 2.18 : dompter une créature affaiblie
+avec Interagir, son endurance, ses PV qui prennent les coups, ses attaques) existent aussi dans l'Outremonde, avec quatre
+espèces à lui, une par catégorie du jeu classique. Chacune vit dans une région et a des données **légèrement différentes
+de sa cousine** de Drakonys (de 10 à 25 %, dans le sens de la bête) :
+
+| Monture | Catégorie, région | Cousine | Ce qui change (par rapport à la cousine) |
+|---|---|---|---|
+| **Cerfrêne** | coureur, Racines suspendues | Drake coureur | plus léger (`weight` 0,85) : part plus vite (`accel` 1,2), bondit plus haut (saut 1,55 au lieu de 1,35), mais court moins vite (1,4 au lieu de 1,6) et s'essouffle plus tôt (endurance 85 au lieu de 100, revient à 40/s au lieu de 35) ; 5 PV au lieu de 6 |
+| **Grimpaud** | grimpeur, Racines suspendues | Drake grimpeur | grimpe plus vite (180 px/s au lieu de 150) et à moindre effort (16/s au lieu de 20), saute plus haut (1,2 au lieu de 1,05), mais lent et lourd au sol (vitesse 1,0 au lieu de 1,15, `accel` 0,85, `weight` 1,15) ; endurance 125 au lieu de 110 ; 7 PV |
+| **Cirrelle** | volante, Racines suspendues (montée de la Mer de nuages) | Wyverne | plane bien plus longtemps (`glide` 0,75 : sa descente 25 % plus lente), plus vite en vol plané (1,4 au lieu de 1,25), bat des ailes à moindre coût (20 au lieu de 25), mais chaque battement la monte moins (120 au lieu de 140) ; endurance 140 au lieu de 120, plus légère (`weight` 0,85) ; 5 PV |
+| **Ondoyelle** | nageuse, Lacs du dessous | Drake nageur | nage plus vite (305 px/s au lieu de 260) et vire plus sec (`accel` 1,2), endurance 120 au lieu de 100, mais chaque coup de queue coûte plus (12 au lieu de 10), lente sur la terre (0,85 au lieu de 1,0), saute moins (0,9), plus lourde (`weight` 1,15 : elle flotte moins) |
+
+* **Les réglages ajoutés au moteur** (`EnemyMount` : `accel`, `weight`, `glide`, [ENEMY_FORMAT.md](ENEMY_FORMAT.md)) : des
+  multiplicateurs de la façon de bouger de sa catégorie (`game/player/MountFeel.h`, `mountFeel`). À 1, leur valeur par
+  défaut, rien ne change, au bit près : ils ne sont écrits que s'ils ne valent pas 1, si bien que les montures d'avant
+  gardent leurs définitions et les empreintes de leurs niveaux. Aucune partie existante ne change (ni
+  `kSimulationVersion`, ni les empreintes de `tests/test_determinism.cpp`).
+* **Dompter et monter** : comme dans le jeu classique ; toute forme qui monte (`FormeInfo::mount`) le peut, la Géante,
+  trop grande, ni ne dompte ni ne monte (Interagir ne fait rien). En selle, la roue des formes reste fermée.
+* **De salle en salle** : le monde est un seul niveau ; montée, la créature passe les portes avec Nova. Laissée debout
+  (Interagir pour descendre), elle attend dans sa salle, là où Nova l'a laissée, jusqu'à la fin de la visite.
+* **La sauvegarde** (clé `monture` de `outremonde.json`, `outremonde::MontureSave`) :
+  `{"espece": "cerfrene", "pv": 4, "montee": true}` — la dernière créature domptée ou montée, ses PV, et si Nova était
+  dessus. Écrite quand elle monte, descend ou que sa monture s'enfuit (ses PV à 0 : la clé disparaît), et à chaque
+  sauvegarde (ses PV du moment). Une **visite nouvelle** (vie perdue, « Recommencer », voyage, tuyau vers l'autre fichier,
+  retour plus tard) la ramène où Nova arrive : sous elle si elle la montait et si sa forme monte, sinon debout à côté
+  d'elle (derrière elle si la roche le permet). Une vie perdue la rend entière, comme les cœurs ; la mort de Nova en selle
+  ne la fait pas fuir pour de bon dans l'Outremonde. Seule une monture de ce monde est ramenée (créature du jeu, avec un
+  bloc `mount`, une région de l'Outremonde, pas un boss) : un nom écrit à la main, une monture de la campagne ou une entité
+  faite en ligne sont oubliés. L'Antichambre ne garde rien.
+* **Dans le monde** (`tools/levelgen/outremonde.py`, `NOUVELLES`) : comme les vagues des Racines, elles prennent des
+  places restées libres d'espèces déjà posées, une fois le monde posé, au même pied et au même milieu (`poser_ronces`) :
+  aucune autre créature ne change. Le Cerfrêne prend une place de la Radicelle (profondeur 3 et plus), le Grimpaud une de
+  l'Aubier (8 et plus), la Cirrelle la dernière de la Samarelle (10 et plus). L'Ondoyelle attend l'eau des Lacs du
+  dessous (région pas encore ouverte : une ombre au bestiaire, comme les autres créatures des Lacs).
+* **Les planches** (`tools/assetgen/characters/outremonde_<id>.py`, kit `om_kit_racines2`, l'Ondoyelle dans les couleurs
+  des Lacs, `STYLE_LACS`) : idle, walk, run, jump, fall, telegraph, attack, hurt, death, et selon la catégorie fly (et
+  move, le vol de la créature sauvage), climb ou swim. Le ×4 : `--scale 4 --out DOSSIER` (jamais dans le dépôt).
+* **Vérifications** : `./build/bin/cosmic_tests "outremonde montures"` (données comparées à la cousine, réglages à 1
+  identiques à la catégorie, dompter et monter dans le monde construit, la Géante refusée, la sauvegarde lue, écrite et
+  rejouée dans la vraie boucle du jeu).
 
 ## Limites connues
 

@@ -3486,6 +3486,12 @@
    ]
   },
   {
+   "fr": "Accélération x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Accélérer",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -57009,6 +57015,12 @@
    ]
   },
   {
+   "fr": "Jet d'eau",
+   "where": [
+    "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
    "fr": "Jet de bulles",
    "where": [
     "data/enemies/drake_nageur.json"
@@ -79110,6 +79122,12 @@
    ]
   },
   {
+   "fr": "Morsure pâle",
+   "where": [
+    "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
    "fr": "Mort",
    "where": [
     "ui/widgets/HitPartsView.cpp"
@@ -84700,6 +84718,18 @@
    "fr": "Ondine",
    "where": [
     "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Ondoyelle",
+   "where": [
+    "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
+   "fr": "Ondulation",
+   "where": [
+    "data/enemies/ondoyelle.json"
    ]
   },
   {
@@ -93522,6 +93552,12 @@
    "where": [
     "server/site/fiche.js",
     "server/src/pngCheck.ts"
+   ]
+  },
+  {
+   "fr": "Poids x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -128159,6 +128195,12 @@
    ]
   },
   {
+   "fr": "Une longue anguille pâle à nageoire de voile, qui ondule dans l'eau noire des lacs. Domptée, elle y file avec Nova plus vite que le drake nageur ; sur la terre, elle n'avance qu'en se tortillant.",
+   "where": [
+    "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
    "fr": "Une longue queue blanche et bleue.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -132792,6 +132834,12 @@
    "fr": "vol plané",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Vol plané : descente x",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
