@@ -485,18 +485,21 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
     std::vector<const Fiche*> racines;
     for (const Fiche& f : neuf)
         if (f.region.id == "racines") racines.push_back(&f);
-    CHECK(racines.size() == 60);
-    if (racines.size() == 60) {
-        for (size_t i = 0; i < 50; ++i) CHECK(!racines[i]->def->isBoss);
+    // 2.236: and the three mounts of the Racines (Cerfrêne, Grimpaud, Cirrelle) once the world places them (their
+    // definitions come with it: tools/contentgen/outremonde.py, then tools/levelgen/outremonde.py).
+    const size_t betes = content().enemy("cerfrene") ? 53 : 50;
+    CHECK(racines.size() == betes + 10);
+    if (racines.size() == betes + 10) {
+        for (size_t i = 0; i < betes; ++i) CHECK(!racines[i]->def->isBoss);
         std::set<std::string> champions;
-        for (size_t i = 50; i < 59; ++i) {
+        for (size_t i = betes; i < betes + 9; ++i) {
             CHECK(racines[i]->genre == Fiche::Genre::Champion);
             champions.insert(racines[i]->def->id);
         }
         CHECK((champions == std::set<std::string>{"ecorce", "eperviere", "deracine", "haute_voile", "ronciere", "grand_gui", "pleure_seve",
                                                   "coprin", "lucane"}));
-        CHECK(racines[59]->def->id == "aieule_racine");
-        CHECK(racines[59]->genre == Fiche::Genre::Gardien);
+        CHECK(racines.back()->def->id == "aieule_racine");
+        CHECK(racines.back()->genre == Fiche::Genre::Gardien);
         CHECK(racines[0]->region.name == "Les Racines suspendues");
     }
     // Region by region, in the world's order; in each, the guardians last.

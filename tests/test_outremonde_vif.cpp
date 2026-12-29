@@ -284,6 +284,9 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         // the five lords of the Racines (2.232), champions too
         {"ronciere", 2500}, {"grand_gui", 2500}, {"pleure_seve", 2500}, {"coprin", 2500}, {"lucane", 2500}};
     CHECK(valeurs.size() == 69);
+    // 2.236: the mounts of L'Outremonde, 200 each (tamed, one pays nothing: vif 7), once their world is there.
+    for (const char* id : {"cerfrene", "grimpaud", "cirrelle", "ondoyelle"})
+        if (const EnemyDefinition* d = content().enemy(id)) CHECK(d->scoreValue == 200);
     for (const auto& [id, value] : valeurs) {
         const EnemyDefinition* d = content().enemy(id);
         if (!d || d->scoreValue != value) std::printf("  %s : %d attendu\n", id.c_str(), value);
@@ -360,11 +363,14 @@ TEST_CASE("vif 3: the Racines from room to room, every creature beaten — 70 79
     // The figures of each world released, by its number of rooms: a release adds its line (the test prints them). A world
     // of another size (a trial, a release being made) is held to what holds in every world.
     struct Compte { int battues, points, vifs; };
+    // 2.236: the mounts of the Racines take places of the Aubier and the Samarelle (tools/levelgen/outremonde.py,
+    // NOUVELLES), and their definitions come with that world: 302 335 points, 505 vifs (before: 303 226, 507).
+    const bool montures = content().enemy("cerfrene") != nullptr;
     const std::map<int, Compte> livres{{65, {54, 22970, 39}}, {242, {236, 70795, 119}}, {276, {262, 84405, 142}}, {310, {284, 92555, 155}}, {339, {308, 100235, 168}},
                                        {388, {345, 111755, 187}}, {437, {383, 123895, 208}},
                                        {483, {421, 135835, 228}},
                                        {535, {4231, 189050, 316}},  // 2.206.0 : 535 salles
-                                       {582, {4932, 303226, 507}}};  // 2.231.0 : dix créatures de plus aux Racines (2.227.0, dix aussi : 4932, 287803, 481 ; 2.226.0, les champions dans toute leur salle : 4932, 270422, 452 ; 2.225.0, douze créatures de plus : 4934, 270430, 452 ; 2.222.0, les ronces : 4934, 255844, 428 ; 2.221.0 : 4934, 251651, 421 ; 2.219.0 : 4915, 251632, 421 ; 2.212.0 : 4915, 251649, 421 ; 2.210.0 : 4843, 251577, 420 ; 2.209.0 : 4843, 206948, 346 ; 2.208.0 : 4839, 204752, 342)
+                                       {582, montures ? Compte{4932, 302335, 505} : Compte{4932, 303226, 507}}};  // 2.231.0 : dix créatures de plus aux Racines (2.227.0, dix aussi : 4932, 287803, 481 ; 2.226.0, les champions dans toute leur salle : 4932, 270422, 452 ; 2.225.0, douze créatures de plus : 4934, 270430, 452 ; 2.222.0, les ronces : 4934, 255844, 428 ; 2.221.0 : 4934, 251651, 421 ; 2.219.0 : 4915, 251632, 421 ; 2.212.0 : 4915, 251649, 421 ; 2.210.0 : 4843, 251577, 420 ; 2.209.0 : 4843, 206948, 346 ; 2.208.0 : 4839, 204752, 342)
     int creatures = 0;
     for (const LevelObject& o : world().objects)
         if (o.type == "enemy" && !o.prop<bool>("boss", false)) ++creatures;

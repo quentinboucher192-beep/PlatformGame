@@ -431,9 +431,9 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
 | Cuscute (2.231) | sol, profondeur 16 et plus | son fouet te prend un pouvoir quelques secondes, rendu dès qu'elle tombe (`stealPower`) ; plus loin, un fouet plus long |
 | Drageonne (2.231) | sol, profondeur 12 et plus | file sous la terre et ressort tout près de toi (`powers.teleport`) ; plus loin, un coup plus long |
 | Grillonne (2.231) | sol, profondeur 10 et plus | stridule en te voyant : les créatures d'alentour accourent (`powers.reinforcements`) ; plus loin, un coup de patte de plus loin |
-| Cerfrêne (2.236) | sol, une monture, profondeur 3 et plus | il charge bois en avant ; affaibli, il se dompte et se monte : un coureur ([Les montures](#les-montures-2236)) |
-| Grimpaud (2.236) | sol, une monture, profondeur 8 et plus | il crache une bulle de sève qui ralentit et fouette de sa langue ; affaibli, un grimpeur à monter |
-| Cirrelle (2.236) | vol, une monture, profondeur 10 et plus | trois aigrettes en éventail, puis un piqué ; affaiblie, une volante à monter |
+| Cerfrêne (2.236) | sol, une monture, profondeur 8 et plus (69 dans le monde de la 2.236) | il charge bois en avant ; affaibli, il se dompte et se monte : un coureur ([Les montures](#les-montures-2236)) |
+| Grimpaud (2.236) | sol, une monture, profondeur 10 et plus (74) | il crache une bulle de sève qui ralentit et fouette de sa langue ; affaibli, un grimpeur à monter |
+| Cirrelle (2.236) | vol, une monture, profondeur 55 et plus (71) | trois aigrettes en éventail, puis un piqué ; affaiblie, une volante à monter |
 | **La Roncière** (2.232) | seigneur des lieux, une arène à elle (`ronciere`, type `seigneur` 1) | 36 points de vie, deux phases : deux murs de ronces l'enferment avec Nova (`cage`), puis une ronce court sous la terre jusqu'à elle (`tracker`) ; un cœur et une clé d'argent |
 | **Le Grand Gui** (2.232) | seigneur des lieux, vol (`grand_gui`, type `seigneur` 2) | 36 points de vie, deux phases : baies qui collent (`rain` gluant), couronne de baies autour de lui (`orbit`), graine qui suit Nova, puis son cœur attire (`well`) ; une clé d'argent |
 | **Le Pleure-Sève** (2.232) | seigneur des lieux (`pleure_seve`, type `seigneur` 3) | 38 points de vie, deux phases : larmes de sève, puis sa crue remplit le bas de la salle (`flood`, on attend sur les branches) et sa résine roule en ondes (`ring`) ; un cœur et une clé d'argent |
@@ -482,7 +482,8 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   mèche (`fuse`), la mimique (`disguise`), le rebond (`movement bounce`), la division (`deathSpawn`), l'aura qui
   attire (`pullAura`), la rage au seuil (`enrage`), l'œuf (`egg`), le vol d'un pouvoir (`stealPower`), la
   téléportation et l'alerte des voisines (`powers`). Restent libres : les places 1 à 4 de l'Aubier et du Baliveau,
-  2 à 4 de la Radicelle et du Lumignon, la dernière de la Samarelle.
+  2 à 4 de la Radicelle et du Lumignon, la dernière de la Samarelle. (2.236 : les montures prennent les places 2 et 3
+  de l'Aubier et la dernière de la Samarelle, [Les montures](#les-montures-2236) ; reste la place 1 de l'Aubier.)
 
 ### L'onglet « Bestiaire » de la pause
 
@@ -1909,8 +1910,10 @@ de sa cousine** de Drakonys (de 10 à 25 %, dans le sens de la bête) :
   faite en ligne sont oubliés. L'Antichambre ne garde rien.
 * **Dans le monde** (`tools/levelgen/outremonde.py`, `NOUVELLES`) : comme les vagues des Racines, elles prennent des
   places restées libres d'espèces déjà posées, une fois le monde posé, au même pied et au même milieu (`poser_ronces`) :
-  aucune autre créature ne change. Le Cerfrêne prend une place de la Radicelle (profondeur 3 et plus), le Grimpaud une de
-  l'Aubier (8 et plus), la Cirrelle la dernière de la Samarelle (10 et plus). L'Ondoyelle attend l'eau des Lacs du
+  aucune autre créature ne change. Le Cerfrêne prend la troisième place de l'Aubier (profondeur 8 et plus), le Grimpaud sa
+  quatrième (10 et plus), la Cirrelle la cinquième de la Samarelle (55 et plus) : une place sur neuf de leur espèce, soit
+  69 Cerfrênes (44 dans `outremonde.json`, 25 dans `profondeurs.json`), 74 Grimpauds (46 et 28) et 71 Cirrelles (9 et 62)
+  dans le monde de la 2.236. La deuxième place de l'Aubier reste libre (`("", 999)`). L'Ondoyelle attend l'eau des Lacs du
   dessous (région pas encore ouverte : une ombre au bestiaire, comme les autres créatures des Lacs).
 * **Les planches** (`tools/assetgen/characters/outremonde_<id>.py`, kit `om_kit_racines2`, l'Ondoyelle dans les couleurs
   des Lacs, `STYLE_LACS`) : idle, walk, run, jump, fall, telegraph, attack, hurt, death, et selon la catégorie fly (et
