@@ -649,11 +649,12 @@ void Player::stepFish(GameWorld& w, const PlayerInput& in, float dt) {
     if (len > 1.0f) dx /= len, dy /= len;
     float speed = cfg_.swimSpeed * speedMultiplier;
     if (slowTimer_ > 0.0f) speed *= slowMultiplier_;
-    const float accel = len > 0.15f ? 900.0f : 600.0f;  // a stroke, or the water stopping her
+    const outremonde::Reglages& rg = w.formesReglages();
+    const float accel = len > 0.15f ? rg[outremonde::Reglage::PoissonBrasse] : rg[outremonde::Reglage::PoissonArret];  // a stroke, or the water stopping her
     vel.x = approach(vel.x, dx * speed, accel * dt);
     vel.y = approach(vel.y, dy * speed, accel * dt);
     if (std::abs(dx) > 0.1f && attackTimer_ <= 0.0f) facing = signf(dx);
-    if (!rise) vel.y = std::max(vel.y, -std::max(0.0f, box.bottom() - waterTop - box.h * 0.6f) / dt);  // the surface holds her, 60 % under
+    if (!rise) vel.y = std::max(vel.y, -std::max(0.0f, box.bottom() - waterTop - box.h * rg[outremonde::Reglage::PoissonSurface]) / dt);  // the surface holds her, 60 % under
     jumpBufferTimer_ = 0.0f;  // under water Jump rises: it never takes off
     jumpCutAvailable_ = false;  // out of the water at speed: a leap, all of it
     wallDir_ = 0;
@@ -663,42 +664,66 @@ void Player::stepFish(GameWorld& w, const PlayerInput& in, float dt) {
 }
 
 void Player::stepSpring(GameWorld& w, const PlayerInput& in, float dt) {
-    using namespace outremonde;
+    using R = outremonde::Reglage;
+    const outremonde::Reglages& rg = w.formesReglages();
+    const float stride = rg[R::RessortFoulee], fullCharge = rg[R::RessortCharge];
     const float mx = controlEnabled ? in.move.x : 0.0f;
     const float g = cfg_.gravity();
     auto launch = [&](float height) { return -std::sqrt(2.0f * g * height) * curseSpeed(); };
     if (std::abs(mx) > 0.1f && attackTimer_ <= 0.0f && wallJumpLockTimer_ <= 0.0f) facing = signf(mx);
     dropThrough(w, in);
+    const bool wasGrounded = grounded_;
     if (grounded_) {
         vel.x = approach(vel.x, 0.0f, cfg_.groundDeceleration * dt);  // she stands: never a run
-        if (controlEnabled && in.isHeld(Action::Jump)) {
-            formes_.charge = std::min(kRessortCharge, formes_.charge + dt);
+        // 2.235, the mega-bounce: Jump pressed as she touches the ground (a little before, in the air, or at the contact)
+        // — the frames' own presses only, so that a replay bounces the same.
+        const bool mega = controlEnabled && formes_.springLand > 0.0f && attackTimer_ <= 0.0f &&
+                          (formes_.springAir > 0.0f || in.isPressed(Action::Jump));
+        formes_.springAir = 0.0f;  // a press in the air counts at her landing only
+        if (mega) {
+            formes_.charge = 0.0f;
+            formes_.springLand = 0.0f;
+            jumpBufferTimer_ = 0.0f;
+            vel.x = mx * stride;
+            takeOff(w, launch(rg[R::RessortMega]));
+            jumpCutAvailable_ = false;  // all of it, as her other leaps
+            formes_.bounce = 0.0f;
+            formes_.mega = 0.4f;  // display: squashed hard, then stretched
+            w.playSound("sounds/triple_jump.wav", feet(), 0.9f, 0.85f);
+            w.particles().emit("triple_jump_ring", feet(), 1.0f);
+            w.particles().emit("block_sparks", feet(), 1.4f, {0.0f, -1.0f});
+        } else if (controlEnabled && in.isHeld(Action::Jump)) {
+            formes_.charge = std::min(fullCharge, formes_.charge + dt);
             jumpBufferTimer_ = 0.0f;
         } else if (formes_.charge > 0.0f || jumpBufferTimer_ > 0.0f) {  // let go (or a tap, a press just before landing): the leap
-            const float k = formes_.charge / kRessortCharge;
+            const float k = formes_.charge / fullCharge;
             formes_.charge = 0.0f;
-            vel.x = mx * kRessortStride;
-            takeOff(w, launch(kRessortLow + (kRessortHigh - kRessortLow) * k));
+            vel.x = mx * stride;
+            takeOff(w, launch(rg[R::RessortSautCourt] + (rg[R::RessortSautCharge] - rg[R::RessortSautCourt]) * k));
             jumpCutAvailable_ = false;  // a spring's leap is all of it
         } else if (std::abs(mx) > 0.3f && attackTimer_ <= 0.0f) {  // a stride
-            vel.x = signf(mx) * kRessortStride;
-            takeOff(w, launch(kRessortHop));
+            vel.x = signf(mx) * stride;
+            takeOff(w, launch(rg[R::RessortPas]));
             jumpCutAvailable_ = false;
         }
+        formes_.springLand = std::max(0.0f, formes_.springLand - dt);
     } else {
         formes_.charge = 0.0f;
+        formes_.springLand = 0.0f;
+        formes_.springAir = controlEnabled && in.isPressed(Action::Jump) ? rg[R::RessortMegaAvant] : std::max(0.0f, formes_.springAir - dt);
         if (wallJumpLockTimer_ <= 0.0f)  // just off a wall, she flies as it sent her: to the other wall, never back to it
-            vel.x = approach(vel.x, mx * kRessortStride, cfg_.airAcceleration * cfg_.airControl * dt);
+            vel.x = approach(vel.x, mx * stride, cfg_.airAcceleration * cfg_.airControl * dt);
     }
     vel.y = std::min(vel.y + g * (vel.y > 0.0f ? cfg_.fallGravityMultiplier : 1.0f) * dt, cfg_.maxFallSpeed);
     const float vx = vel.x;
     wallDir_ = 0;
     moveAndCollide(w, dt);
-    if (!grounded_ && vel.x == 0.0f && std::abs(vx) > 60.0f) {  // a wall: she springs off it
+    if (!wasGrounded && grounded_) formes_.springLand = rg[R::RessortMegaApres];  // she lands: the mega-bounce's window opens
+    if (!grounded_ && vel.x == 0.0f && std::abs(vx) > rg[R::RessortMurVitesse]) {  // a wall: she springs off it
         vel.x = -vx;
-        vel.y = std::min(vel.y, launch(kRessortKick));
+        vel.y = std::min(vel.y, launch(rg[R::RessortMur]));
         facing = signf(vel.x);
-        wallJumpLockTimer_ = kRessortFree;
+        wallJumpLockTimer_ = rg[R::RessortMurLibre];
         formes_.bounce = 0.14f;
         w.playSound("sounds/wall_jump.wav", box.center(), 0.75f);
         w.particles().emit("wall_kick_puff", {vx > 0.0f ? box.right() : box.x, box.center().y}, 1.0f, {-signf(vx), 0.0f});
@@ -707,21 +732,24 @@ void Player::stepSpring(GameWorld& w, const PlayerInput& in, float dt) {
 }
 
 void Player::stepRotor(GameWorld& w, const PlayerInput& in, float dt) {
-    using namespace outremonde;
+    using R = outremonde::Reglage;
+    const outremonde::Reglages& rg = w.formesReglages();
+    const float rotor = rg[R::HelicoRotor];
+    formes_.rotorMax = rotor;  // display
     const float mx = controlEnabled ? in.move.x : 0.0f;
     const float g = cfg_.gravity();
     if (std::abs(mx) > 0.1f && attackTimer_ <= 0.0f) facing = signf(mx);
     dropThrough(w, in);
-    vel.x = approach(vel.x, mx * kHelicoSpeed * curseSpeed(), (grounded_ ? cfg_.groundAcceleration : cfg_.airAcceleration) * dt);
+    vel.x = approach(vel.x, mx * rg[R::HelicoVitesse] * curseSpeed(), (grounded_ ? cfg_.groundAcceleration : cfg_.airAcceleration) * dt);
     // Jump held: her rotor lifts her, slowly, as long as it lasts; spent, she falls (it comes back once she stands).
-    formes_.spinning = controlEnabled && in.isHeld(Action::Jump) && formes_.rotor < kHelicoRotor;
+    formes_.spinning = controlEnabled && in.isHeld(Action::Jump) && formes_.rotor < rotor;
     if (formes_.spinning) {
-        formes_.rotor = std::min(kHelicoRotor, formes_.rotor + dt);
-        vel.y = approach(vel.y, -kHelicoLift * curseSpeed(), g * 1.5f * dt);
+        formes_.rotor = std::min(rotor, formes_.rotor + dt);
+        vel.y = approach(vel.y, -rg[R::HelicoMontee] * curseSpeed(), g * rg[R::HelicoMonteeElan] * dt);
         jumpBufferTimer_ = 0.0f;
         coyoteTimer_ = 0.0f;
     } else {
-        if (grounded_) formes_.rotor = std::max(0.0f, formes_.rotor - kHelicoRest * dt);
+        if (grounded_) formes_.rotor = std::max(0.0f, formes_.rotor - rg[R::HelicoRepos] * dt);
         vel.y = std::min(vel.y + g * (vel.y > 0.0f ? cfg_.fallGravityMultiplier : 1.0f) * dt, cfg_.maxFallSpeed);
     }
     wallDir_ = 0;

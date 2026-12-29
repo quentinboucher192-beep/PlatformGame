@@ -39,6 +39,7 @@ import * as campaignUnlocks from "./campaignUnlocks";
 import * as outremondeComments from "./outremondeComments";
 import * as outremondeCreatures from "./outremondeCreatures";
 import * as outremondeForces from "./outremondeForces";
+import * as outremondeFormes from "./outremondeFormes";
 import * as outremondePrices from "./outremondePrices";
 import * as wiki from "./wiki";
 import * as enemyDeletion from "./enemyDeletion";
@@ -219,6 +220,7 @@ route("GET", `${V}/campaign/revisions`, (ctx) => campaignRevisions.manifest(ctx)
 route("GET", `${V}/campaign/unlocks`, (ctx) => campaignUnlocks.publicList(ctx));
 route("GET", `${V}/outremonde/prices`, (ctx) => outremondePrices.publicList(ctx));
 route("GET", `${V}/outremonde/forces`, (ctx) => outremondeForces.publicList(ctx));
+route("GET", `${V}/outremonde/formes`, (ctx) => outremondeFormes.publicList(ctx));
 route("GET", `${V}/outremonde/creatures`, (ctx) => outremondeCreatures.publicList(ctx));
 route("POST", `${V}/outremonde/comments`, (ctx) => outremondeComments.post(ctx)); // 2.217: an administrator's session
 route("POST", `${V}/outremonde/retouches`, (ctx) => outremondeRetouches.post(ctx)); // 2.228: a room touched up in the game's editor (admin)
@@ -660,6 +662,8 @@ route("GET", `${V}/site/config/prices`, (ctx) => site.listPrices(ctx));
 route("PUT", `${V}/site/config/prices`, (ctx) => site.putPrices(ctx));
 route("GET", `${V}/site/config/forces`, (ctx) => site.listForces(ctx));
 route("PUT", `${V}/site/config/forces`, (ctx) => site.putForces(ctx));
+route("GET", `${V}/site/config/formes`, (ctx) => site.listFormes(ctx));
+route("PUT", `${V}/site/config/formes`, (ctx) => site.putFormes(ctx));
 route("GET", `${V}/site/config/creatures`, (ctx) => site.listCreatures(ctx));
 route("PUT", `${V}/site/config/creatures`, (ctx) => site.putCreatures(ctx));
 route("GET", `${V}/site/config/comments`, (ctx) => site.listRoomComments(ctx));

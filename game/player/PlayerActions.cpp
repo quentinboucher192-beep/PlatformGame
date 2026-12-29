@@ -344,7 +344,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
     }
     // L'Outremonde, le vif: a whole plate takes one point before the hearts; all of it taken: hit, no heart lost.
     const bool pare = w.outremonde && !dmg.pastArmour && (amount = w.outremonde->prendCoup(w, amount)) == 0;
-    if (formes_.forme != 0) amount *= outremonde::formeInfo(formes_.current()).hurtFactor;  // Outremonde: the Mini loses 2 hearts a blow
+    if (formes_.forme != 0) amount *= outremonde::formeCoups(formes_.current(), w.formesReglages());  // Outremonde: the Mini loses 2 hearts a blow
     health -= amount;
     if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) {
         applySlow(dmg.slow, dmg.slowDuration);
@@ -554,6 +554,15 @@ void Player::render(RenderContext& ctx) const {
     // Outremonde: in the earth, the Foreuse points its drill where it digs (turned about the middle of its box).
     const bool turned = orbiting_ || formes_.inEarth;
     const float turn = orbiting_ ? (orbitAngle_ + 1.5707964f) * 57.29578f : formes_.inEarth ? (flip ? -formes_.digAngle : formes_.digAngle) : 0.0f;
+    if (formes_.mega > 0.0f && formes_.current() == outremonde::Forme::Ressort && !turned && !upside) {
+        // 2.235, the Ressort's mega-bounce (display only): squashed hard against the ground, then stretched as she
+        // flies off, about her feet; a ring of light where she sprang.
+        const float t = 1.0f - formes_.mega / 0.4f;
+        const float sy = t < 0.2f ? 0.55f + 0.45f * (t / 0.2f) : 1.0f + 0.35f * (1.0f - (t - 0.2f) / 0.8f);
+        const float sx = 1.0f / std::sqrt(sy);
+        dst = {f.x - (f.x - dst.x) * sx, f.y - (f.y - dst.y) * sy, dst.w * sx, dst.h * sy};
+        if (t < 0.5f) ctx.r.drawWorldGlow(f, 18.0f * (1.0f - t), Color{143, 255, 240, static_cast<uint8_t>(200.0f * (1.0f - 2.0f * t))});
+    }
     const Vec2 pivot = Vec2{f.x, (top + bottom) * 0.5f} - dst.pos();
     ctx.r.drawWorldTexture(tex, &src, dst, tint, BlendMode::Alpha, flip, turn, turned ? &pivot : nullptr, upside);
     if (hurtFlash_ > 0.0f)

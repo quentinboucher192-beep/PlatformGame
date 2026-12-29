@@ -36,6 +36,7 @@ import * as campaignUnlocks from "./campaignUnlocks";
 import * as outremondeComments from "./outremondeComments";
 import * as outremondeCreatures from "./outremondeCreatures";
 import * as outremondeForces from "./outremondeForces";
+import * as outremondeFormes from "./outremondeFormes";
 import * as outremondePrices from "./outremondePrices";
 import * as outremondeRetouches from "./outremondeRetouches";
 import * as liveEvents from "./liveEvents";
@@ -551,6 +552,17 @@ export async function listForces(ctx: Ctx): Promise<Response> {
 /** PUT /site/config/forces — percents changed, or put back to the world's (null). */
 export async function putForces(ctx: Ctx): Promise<Response> {
     return outremondeForces.sitePut(ctx, await requireSite(ctx));
+}
+
+/** GET /site/config/formes — Config: the settings of Nova's forms, form by form, with their origin and bounds (2.235). */
+export async function listFormes(ctx: Ctx): Promise<Response> {
+    await requireSite(ctx);
+    return outremondeFormes.siteList(ctx);
+}
+
+/** PUT /site/config/formes — settings changed, or put back to their origin (null). */
+export async function putFormes(ctx: Ctx): Promise<Response> {
+    return outremondeFormes.sitePut(ctx, await requireSite(ctx));
 }
 
 /** GET /site/config/creatures — Config: each creature's health, blows and attacks by distance from the Seuil (2.222). */

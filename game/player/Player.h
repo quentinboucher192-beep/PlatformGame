@@ -362,7 +362,10 @@ public:
     /// The Ombre picks nothing up and opens no chest.
     bool canTake() const { return formes_.current() != outremonde::Forme::Ombre; }
     /// The Ombre going slowly: no creature sees her (Enemy::sense; a boss always does).
-    bool unseen() const { return formes_.current() == outremonde::Forme::Ombre && vel.lengthSq() <= outremonde::kOmbreSneak * outremonde::kOmbreSneak; }
+    bool unseen(const outremonde::Reglages& r) const {
+        const float sneak = r[outremonde::Reglage::OmbreDiscrete];
+        return formes_.current() == outremonde::Forme::Ombre && vel.lengthSq() <= sneak * sneak;
+    }
     /// The forms she owns and the one she is in, at a visit's start (Nova when there is no room for it here).
     void setFormes(GameWorld& w, uint16_t owned, outremonde::Forme current);
     /// One more form owned (a guardian's gift).

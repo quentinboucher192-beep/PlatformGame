@@ -1083,6 +1083,13 @@ Un ressort de 10×18 (`formeConfig`) : trois spires sur une semelle, le casque d
 * **Saut tenu au sol charge son saut** (`FormeState::charge`, dans l'empreinte tant qu'elle charge) : lâché, elle
   bondit de 40 px (`kRessortLow`, une pression brève) à 150 px (`kRessortHigh`, chargé 0,8 s : `kRessortCharge`),
   plus de deux fois Nova ; un saut de ressort se fait en entier (lâcher Saut ne le coupe pas). Pas de second saut.
+* **Le méga-rebond** (2.235) : Saut pressé au moment où elle touche le sol — jusqu'à 0,08 s avant, en l'air
+  (`kRessortMegaAvant`, `FormeState::springAir`), ou dans les 0,05 s qui suivent le contact (`kRessortMegaApres`,
+  `FormeState::springLand` ; tous deux dans l'empreinte tant qu'ils courent) — la renvoie à 210 px (`kRessortMega`),
+  bien plus haut qu'un saut chargé à fond. Fenêtre ratée : son saut ordinaire (une pression brève : 40 px ; Saut
+  encore tenu : la charge). Seulement par les entrées enregistrées (les pressions de l'`InputFrame`), donc un replay
+  rebondit pareil. Un écrasement plus fort puis un étirement de la planche, un anneau de lumière et des étincelles à
+  ses pieds, le son du triple saut (affichage seul). Hauteur et fenêtres sont des réglages du site.
 * **Un mur la renvoie** : touché en l'air à plus de 60 px/s, elle repart à sa vitesse de l'autre côté avec 40 px de
   hauteur (`kRessortKick`), et vole 0,35 s comme le mur l'a envoyée, stick ignoré (`kRessortFree`). Dans une
   cheminée (jusqu'à environ trois cases), elle monte de mur en mur ; contre un seul mur, elle retombe.
@@ -1130,6 +1137,33 @@ Une cabine basse de 18×16 px (le casque de Nova, sa visière en pare-brise), un
 * Planche : `sprites/player/nova_helico.png` (`tools/assetgen/characters/nova_helico.py` : cadres de 32×24, pivot
   [16, 24], ses clips dont `fly`, les autres clips de Nova en alias).
 * Elle ne change rien sans elle (même preuve que les autres formes).
+
+### Les réglages des formes (Admin › Config › Formes de Nova)
+
+Chaque nombre qui règle une forme est un **réglage nommé** (`game/outremonde/FormesReglages.h/.cpp`, la même table
+que `server/src/outremondeFormes.ts`) : sa valeur d'origine (celle que le jeu jouait avant : au bit près, aucune
+empreinte ne bouge), ses bornes et son nom français (sur le site, `server/site/config.js` `FORME_REGLAGES`). Ce sont
+les tailles de boîte, vitesses, hauteurs de saut, contrôle en l'air, recul, portée et dégâts de l'attaque, cœurs
+perdus par coup (`formeConfig`, `formeCoups`), et ce que les pas propres aux formes lisent : l'élan, le roulement, le
+freinage, les rebonds et les gouttières de la Boule (`stepRoll`, `stepRail`, `GutterEntity`, `FlapEntity`), le creusage
+de la Foreuse (`stepDig`), la nage, le courant et la surface du Poisson (`stepFish`, `CurrentEntity`), les bonds, la
+charge et les murs du Ressort (`stepSpring`), la discrétion et la fonte de l'Ombre (`Player::unseen`, `stepFormes`),
+le rotor, la montée et le souffle de l'Hélicoptère (`stepRotor`, `PoussiereEntity`), l'écrasement et le poids de la
+Géante (`Enemy::crushedBy`, `CrackedWallEntity`). Les constantes `k…` de `Formes.h` ne sont plus que leurs origines.
+
+* **Le site** (onglet « Formes de Nova » de Config : une section par forme ; chaque réglage avec son unité, sa valeur
+  d'origine, ses bornes et un bouton « Valeur d'origine ») les change : `GET/PUT /site/config/formes` (session du
+  site, journal `admin_outremonde_formes`), table D1 `outremonde_formes` (une ligne par réglage changé). Le serveur
+  refuse un id inconnu, une valeur hors bornes ou non entière là où il faut un entier.
+* **Le jeu** les lit (`GET /api/v1/outremonde/formes`, public : `{"formes": {"mini.largeur": 7, …}}`, au démarrage
+  et à chaque changement du tampon de contenu), les garde pour jouer hors ligne
+  (`<dossier joueur>/online/outremonde_formes.json`) et ne leur fait pas confiance : un id inconnu ou une valeur qui
+  n'est pas un nombre est ignoré, une valeur hors bornes ramenée dedans (`Reglages::set`).
+* **Ils font partie de la visite** : à la visite construite ensuite (l'Antichambre comprise, où on les essaie),
+  `appliquerReglagesFormes` écrit dans son niveau (`metadata.outremonde.reglagesFormes`) les seules valeurs qui ne
+  sont pas leur origine ; le monde qui la joue les relit (`GameWorld::formesReglages()`), et l'empreinte de la
+  simulation (`simulationStateHash`) les compte dès qu'une diffère. Une visite rejouée depuis son niveau et ses
+  entrées reprend donc exactement les mêmes valeurs ; une visite déjà commencée garde les siennes.
 
 ### Ce que Mini ouvre dans le monde
 

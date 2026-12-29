@@ -548,6 +548,21 @@ dans `outremonde_forces` (migration 0396, `src/outremondeForces.ts`), au Journal
 (`<utilisateur>/online/outremonde_forces.json`) et les pose sur la prochaine visite construite (une entrée dans
 l'Outremonde, une chute) ; une visite commencée garde les siens.
 
+### Config › Formes de Nova (2.235)
+
+Une section par forme de Nova dans l'Outremonde (Mini, Foreuse, Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère) ;
+chaque réglage (tous les nombres qui règlent la forme : taille de sa boîte, vitesses, sauts, contrôle en l'air, recul,
+cœurs perdus par coup, élan de la Boule, méga-rebond du Ressort, rotor de l'Hélicoptère…) avec son nom et son unité
+(`FORME_REGLAGES` de `config.js`), sa valeur d'origine, ses bornes et un bouton « Valeur d'origine » (vide le champ ;
+« Enregistrer » remet alors l'origine). Les ids, origines et bornes viennent du serveur (`src/outremondeFormes.ts`, la
+même table que le jeu, `game/outremonde/FormesReglages.cpp` : tests/test_outremonde_reglages.cpp les compare) ; il
+refuse un id inconnu, une valeur hors bornes ou non entière là où il faut un entier. Les valeurs changées vont dans
+`outremonde_formes` (migration `9999_outremonde_formes.sql`, à renuméroter), au Journal (`admin_outremonde_formes`) et
+dans le « content stamp » : chaque jeu en ligne les relit (`GET /outremonde/formes`, public), les garde hors ligne
+(`<utilisateur>/online/outremonde_formes.json`), les borne à son tour et les écrit dans la prochaine visite construite
+(son niveau : `metadata.outremonde.reglagesFormes`, docs/OUTREMONDE.md « Les réglages des formes ») ; une visite
+commencée garde les siens.
+
 ### Config › Créatures selon la distance (2.222)
 
 On choisit une créature ordinaire de l'Outremonde (par région ; les boss se règlent dans « Boss et gardiens ») ; pour

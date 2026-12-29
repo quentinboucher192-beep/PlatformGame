@@ -216,9 +216,9 @@ Vec2 GutterEntity::tangent(float s) const {
     return l > 0.0f ? d * (1.0f / l) : Vec2{1.0f, 0.0f};
 }
 
-float GutterEntity::ringSpeed(const PlayerConfig& boule) const {
+float GutterEntity::ringSpeed(const PlayerConfig& boule, const outremonde::Reglages& r) const {
     // What her weight takes from her on the way to its top: v² = 2 g h, h twice its radius.
-    return loop_ ? std::sqrt(4.0f * boule.gravity() * outremonde::kRailGravity * ring_) : 0.0f;
+    return loop_ ? std::sqrt(4.0f * boule.gravity() * r[outremonde::Reglage::BouleGouttierePoids] * ring_) : 0.0f;
 }
 
 void GutterEntity::fixedUpdate(GameWorld& w, float dt) {
@@ -237,7 +237,8 @@ void GutterEntity::fixedUpdate(GameWorld& w, float dt) {
                 const float k = std::clamp((q.x - a.x) / (b.x - a.x), 0.0f, 1.0f);
                 return q.y - (a.y + (b.y - a.y) * k);
             };
-            if (over(c) < -outremonde::kRailTouch || over(was) > outremonde::kRailTouch) continue;  // not on it, or come from under it
+            const float touch = w.formesReglages()[outremonde::Reglage::BouleGouttierePrise];
+            if (over(c) < -touch || over(was) > touch) continue;  // not on it, or come from under it
             const Vec2 t = (b - a) * (1.0f / distance(a, b));
             const float v = p.vel.x * t.x + p.vel.y * t.y;
             if (std::abs(v) <= 20.0f && p.vel.y <= 20.0f) continue;  // at rest on its level end: not carried yet
@@ -317,7 +318,7 @@ bool FlapEntity::clear(GameWorld& w) const {
 void FlapEntity::fixedUpdate(GameWorld& w, float dt) {
     bool pushed = false;
     w.forEachPlayer([&](Player& p) {
-        if (!p.alive() || !p.rolling() || std::abs(p.vel.x) < outremonde::kFlapSpeed) return;
+        if (!p.alive() || !p.rolling() || std::abs(p.vel.x) < w.formesReglages()[outremonde::Reglage::BouleBattant]) return;
         // Where she will be within two steps: it opens before she touches it, whoever moves first in a step.
         const float reach = std::abs(p.vel.x) * dt * 2.0f + 2.0f;
         Rect ahead = p.box;
@@ -410,10 +411,11 @@ void PoussiereEntity::fixedUpdate(GameWorld& w, float dt) {
     if (gone_) return;
     bool blown = false;  // the rotor's lift of her last step (her own step comes after the world's)
     w.forEachPlayer([&](Player& p) {
-        blown = blown || (p.alive() && p.formes().spinning && p.box.expanded(outremonde::kHelicoBlow).intersects(box));
+        blown = blown || (p.alive() && p.formes().spinning && p.box.expanded(w.formesReglages()[outremonde::Reglage::HelicoSouffle]).intersects(box));
     });
     blow_ = blown ? blow_ + dt : std::max(0.0f, blow_ - dt);
-    if (blow_ < outremonde::kHelicoBlowTime) return;
+    blowTime_ = w.formesReglages()[outremonde::Reglage::HelicoSouffleTemps];
+    if (blow_ < blowTime_) return;
     gone_ = true;
     w.physics().setEnabled(collider_, false);
     w.particles().emit("dust_run", box.center(), std::max(2.0f, box.w * box.h / 256.0f));
@@ -425,7 +427,7 @@ void PoussiereEntity::render(RenderContext& ctx) {
     // Tiles of 16 px across it, each a frame further on so that it churns; thinner while the rotor works at it.
     constexpr const char* kSheetHelico = "sprites/objects/outremonde_helico";
     const Color base = mechart::metal(look_, {236, 230, 214, 255});
-    const float thin = 1.0f - 0.5f * std::clamp(blow_ / outremonde::kHelicoBlowTime, 0.0f, 1.0f);
+    const float thin = 1.0f - 0.5f * std::clamp(blow_ / blowTime_, 0.0f, 1.0f);
     const Color tint{base.r, base.g, base.b, static_cast<uint8_t>(255 * thin)};
     const uint32_t seed = mechart::seedOf(id());
     const int step = static_cast<int>(ctx.time * 5.0f + static_cast<float>(seed % 7U));
