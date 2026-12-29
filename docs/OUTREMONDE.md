@@ -1213,6 +1213,13 @@ gouttière.
 | `om_grille` « Grille » | des barreaux de fer de haut en bas, par cases de 16 px : un mur pour tout le monde (Nova, les autres formes, les créatures) ; l'Ombre passe entre ses barreaux (tag `ShadowPass`). C'est le passage que **seule** l'Ombre ouvre |
 | `om_poussiere` « Nuage de poussière » | un mur de poussière épaisse, par cases de 16 px : solide pour tout le monde ; le rotor de l'Hélicoptère qui la soulève tout près (40 px) pendant 0,4 s le dissipe pour le reste de la visite. C'est le passage que **seul** l'Hélicoptère ouvre |
 
+**Les parcours de la Boule** (objets de l'éditeur, pour tous : [LEVEL_FORMAT.md](LEVEL_FORMAT.md), « Les parcours »)
+: la surface rebondissante inclinable (`bounce_slope`), qui rend l'élan selon son angle et sa restitution, et le turbo
+orienté (`boost_pad` + `angle`), avec le looping à `vitesse_min` et le quart de pipe de la gouttière ci-dessus. Chaque
+forme y réagit à sa façon (`surfaceFeel`) : la Boule rend tout son élan, Nova fait un rebond simple, la Géante (lourde)
+et la Foreuse moins, la Mini (légère) et le Ressort plus. `tests/test_surfaces_formes.cpp` passe en revue chaque surface
+(plateformes mobiles, nuages lestés, tapis, rebonds, plateformes fragiles et au rythme) avec chaque forme.
+
 Dessins : `sprites/objects/outremonde_formes.png` (`tools/assetgen/environment/outremonde_formes_art.py`) ;
 planches de Nova : `sprites/player/nova_mini.png`, `nova_foreuse.png`, `nova_geante.png`
 (`tools/assetgen/characters/nova_formes.py`).
