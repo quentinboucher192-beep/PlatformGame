@@ -75,7 +75,10 @@
   {"id": "statuette", "name": "Statuette ancienne", "categorie": "Trésors", "description": "Se revend 150 éclats.", "where": "Coffres", "pile": 10, "revente": 150, "pret": true},
   {"id": "gemme", "name": "Gemme brute", "categorie": "Trésors", "description": "Se revend 80 éclats.", "where": "Coffres, Cavernes", "pile": 20, "revente": 80, "pret": true},
   {"id": "piece", "name": "Pièce d'épave", "categorie": "Trésors", "description": "Se revend 40 éclats.", "where": "Ciel des épaves", "pile": 30, "revente": 40, "pret": true},
-  {"id": "trophee", "name": "Trophée de boss", "categorie": "Trésors", "description": "Prouve la victoire ; va dans la vitrine.", "where": "Chaque boss", "pile": 1}
+  {"id": "trophee", "name": "Trophée de boss", "categorie": "Trésors", "description": "Prouve la victoire ; va dans la vitrine.", "where": "Chaque boss", "pile": 1},
+  {"id": "perle", "name": "Perle de rosée", "categorie": "Trésors", "description": "Se revend 60 éclats.", "where": "La Mer de nuages", "pile": 20, "revente": 60, "pret": true},
+  {"id": "ambre", "name": "Ambre d'orage", "categorie": "Trésors", "description": "Se revend 120 éclats.", "where": "La Mer de nuages", "pile": 10, "revente": 120, "pret": true},
+  {"id": "lune", "name": "Lune de verre", "categorie": "Trésors", "description": "Se revend 250 éclats.", "where": "La Mer de nuages", "pile": 5, "revente": 250, "pret": true}
  ],
  "boutiques": [
   {"id": "epicerie", "name": "L'Épicerie de Lumen", "description": "De quoi se soigner, se défendre et rentrer au Seuil.", "articles": [

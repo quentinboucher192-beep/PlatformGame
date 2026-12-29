@@ -448,7 +448,8 @@ def poser(L, rooms, depth, age, plain, floor_spots):
 
     # Each stands on solid ground, nothing on it: a room laid out again must leave it where it is.
     ours = [o for o in L.data["objects"] if o["type"] in ("om_coffre", "om_objet", "om_marchand")]
-    solids = [o["rect"] for o in L.data["objects"] if o["type"] == "solid" and o["props"].get("collision", True)]
+    # (2.236: a cloud of the Mer de nuages holds its treasure as the ground does)
+    solids = [o["rect"] for o in L.data["objects"] if o["type"] in ("solid", "oneway") and o["props"].get("collision", True)]
     others = [o for o in L.data["objects"] if o["type"] not in (
         "om_coffre", "om_objet", "om_marchand", "decor", "light", "emitter", "camera_zone", "secret_area",
         "combat_zone")]  # 2.226 : l'arène d'un champion couvre sa salle, son alcôve comprise ; une zone n'a pas de corps

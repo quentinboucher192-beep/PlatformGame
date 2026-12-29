@@ -76,6 +76,10 @@ SH = {
     "pocket": '<rect x="4" y="5" width="16" height="15" rx="3" fill="C1"/><path d="M4 10h16" stroke="C2" stroke-width="2"/><path d="M12 13v5M9.5 15.5h5" stroke="C2" stroke-width="2"/>',
     "crown": '<path d="M3 18l1.5-10 4.5 4 3-7 3 7 4.5-4L21 18z" fill="C1"/><rect x="3" y="18" width="18" height="3" fill="C2"/>',
     "heart_frag": '<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8V21z" fill="#ff5d73"/><path d="M12 7.2A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11" fill="none" stroke="#ff5d73" stroke-width="1.4" stroke-dasharray="2 2"/>',
+    # 2.236, the treasures of the Mer de nuages: a pearl of dew on its cloud, a drop of amber holding a flash, a glass moon on its stand.
+    "pearl": '<path d="M4 19a3.5 3.5 0 0 1 1.6-6.6 5 5 0 0 1 9.6-1.4A4 4 0 0 1 20 19z" fill="C2"/><circle cx="12" cy="10.5" r="5" fill="C1"/><circle cx="10.3" cy="8.8" r="1.6" fill="#ffffff"/>',
+    "amber": '<path d="M12 2c4 5 7 9 7 13a7 7 0 0 1-14 0c0-4 3-8 7-13z" fill="C1"/><path d="M13.2 7l-3.6 6h2.8l-1.2 5 3.6-6.2h-2.8z" fill="C2"/>',
+    "glassmoon": '<rect x="7" y="19" width="10" height="2.5" rx="1" fill="C2"/><path d="M12 19v-2.5" stroke="C2" stroke-width="1.8"/><path d="M13.5 2.5a7 7 0 1 0 6 10.6A5.6 5.6 0 1 1 13.5 2.5z" fill="C1"/><circle cx="9.5" cy="7.5" r="1.2" fill="#ffffff" fill-opacity=".7"/>',
     # Not in the design's table (it showed the game's own sprites there): drawn here in the same manner.
     "heart": '<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="C1"/><path d="M7.2 8.2a2.6 2.6 0 0 1 2.6-1.6" fill="none" stroke="C2" stroke-width="1.5"/><path d="M12 9v9M8 13h8" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>',
     "energy": '<circle cx="12" cy="12" r="8.5" fill="C1"/><path d="M13.5 5l-5 8h3.4l-1.4 6 5-8h-3.4z" fill="C2"/>',
@@ -107,6 +111,7 @@ LOOKS = [
     ("pot", "plant", "#6fd58a", "#a7774a"), ("tapis", "rug", "#b04a86", "#f2c36b"), ("statue", "statue", "#cfd6ff", "#7d86c0"),
     ("eclat", "shard", "#39f0d8", "#0f8f83"), ("relique", "relic", "#ffd98a", "#7a5a1e"), ("statuette", "statue", "#f2c36b", "#9c6a1e"),
     ("gemme", "gem", "#ff5d73", "#ffc0c9"), ("piece", "coin", "#b8c3d6", "#7d8aa0"), ("trophee", "crown", "#f2c36b", "#9c6a1e"),
+    ("perle", "pearl", "#f4f0ff", "#9fb3ff"), ("ambre", "amber", "#ffb347", "#fff3b0"), ("lune", "glassmoon", "#d8e4ff", "#7d86c0"),
 ]
 HUD = [("vie", "life", "#e8eef5", "#f2c36b"), ("eclats", "shard", "#39f0d8", "#0f8f83"), ("bourse", "purse", "#c58d55", "#f2c36b"),
        ("sac", "bag", "#c58d55", "#7a4a1e"), ("libre", "slot", "#6a7396", "#6a7396")]

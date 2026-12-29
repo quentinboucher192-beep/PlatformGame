@@ -112,9 +112,9 @@ const LevelObject* firstOf(const LevelData& l, const char* type, const char* key
 }
 }  // namespace
 
-TEST_CASE("outremonde objets: the catalogue — the 54 objects, their icons, what the shops sell") {
+TEST_CASE("outremonde objets: the catalogue — the 57 objects, their icons, what the shops sell") {
     const Catalogue& cat = Catalogue::jeu();
-    CHECK(cat.objets().size() == 54);
+    CHECK(cat.objets().size() == 57);
     std::set<std::string> ids;
     for (const Objet& o : cat.objets()) {
         CHECK(!o.id.empty());
@@ -1534,7 +1534,7 @@ TEST_CASE("outremonde objets: the four shops of the Seuil — the Cartographe se
     CHECK(again.p->renvoi(iLumen) == lumen->renvois[0].second);
 }
 
-TEST_CASE("outremonde objets: the treasures to sell — the three work, are worth their price, and wait in the chests of the rooms to come") {
+TEST_CASE("outremonde objets: the treasures to sell — the six work, are worth their price, wait in the chests and on the clouds of the Mer de nuages") {
     const Catalogue& cat = Catalogue::jeu();
     int n = 0;
     for (const Objet& o : cat.objets()) {
@@ -1546,9 +1546,21 @@ TEST_CASE("outremonde objets: the treasures to sell — the three work, are wort
         CHECK(o.description.find(std::to_string(o.revente)) != std::string::npos);  // its card says what it is worth
         for (const outremonde::Boutique& b : cat.boutiques()) CHECK(std::find(b.articles.begin(), b.articles.end(), o.id) == b.articles.end());
     }
-    CHECK(n == 3);
+    CHECK(n == 6);
+    // 2.236: the three of the Mer de nuages lie there, each of them at least once, and nowhere else.
+    std::string err;
+    const auto clouds = outremonde::loadLevel(&err, "outremonde/nuages.json");
+    CHECK(clouds.has_value());
+    for (const char* id : {"perle", "ambre", "lune"}) {
+        const Objet* o = cat.objet(id);
+        CHECK((o && o->revente > 0 && o->pile > 0));
+        CHECK((clouds && firstOf(*clouds, "om_objet", "objet", id) != nullptr));
+        CHECK(firstOf(world(), "om_objet", "objet", id) == nullptr);
+    }
     // They get into the bag like any object, pile by pile.
     Visite v;
+    CHECK(v.p->donner(*v.w, "lune", 1) == 0);
+    CHECK(v.p->etat.sac.compte("lune") == 1);
     CHECK(v.p->donner(*v.w, "statuette", 2) == 0);
     CHECK(v.p->donner(*v.w, "gemme", 1) == 0);
     CHECK(v.p->donner(*v.w, "piece", 3) == 0);
