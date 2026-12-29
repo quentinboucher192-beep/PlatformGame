@@ -53871,6 +53871,12 @@
    ]
   },
   {
+   "fr": "Hélicoptère : le rotor s'entend en vol, et Bas + Saut sur une plateforme traversable la fait passer dessous au lieu de la soulever.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Hériter d'une autre créature",
    "where": [
     "server/site/config.js"
@@ -60294,6 +60300,12 @@
    ]
   },
   {
+   "fr": "L'Outremonde : la simulation coûte jusqu'à 40 % de moins quand beaucoup de créatures sont éveillées (plateformes mobiles), pour plus d'images par seconde sur les PC modestes.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Outremonde : le bestiaire de la Forge noyée — huit créatures inédites (Lingotin, Tenaillon, Creusard, Gueusard, Roulebande, Coulaile, Croquepalan, Lingotière), chacune avec son attaque et ses animations, et cinq tirs inédits",
    "where": [
     "data/news/changelog.json"
@@ -62558,6 +62570,18 @@
   },
   {
    "fr": "La Mer de nuages a ses trésors, un dans une salle sur deux, posés sur les nuages : la Perle de rosée (60 éclats), l'Ambre d'orage (120) et, tout en haut des escaliers de nuages, la rare Lune de verre (250). La Brocante du Seuil les rachète.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages a son gardien : le Berger des lunes, un volant, dans sa bergerie. Renvoyée d'un coup, sa lune lancée l'étourdit ; il fait tourner trois Agnelunes autour de lui avant de les lancer, en siffle d'autres à son secours et fait pleuvoir les étoiles. Battu, il donne l'Hélicoptère et son cœur de cristal.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages n'a plus de sol : au bas de chaque salle, un trou noir aspire qui y tombe. Nova perd un cœur et revient sur le dernier nuage sûr ; il ne reste que de petits seuils de nuage devant les passages et sous la balise.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -66222,6 +66246,12 @@
   },
   {
    "fr": "Le défi peut être un niveau de la campagne ou un niveau ONLINE LEVELS choisi par l'administrateur ; « Télécharger » l'installe depuis le défi, et son créateur est prévenu que son niveau est à l'honneur.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le démarrage n'écrit plus ses fichiers pendant l'affichage : fini l'arrêt d'une demi-seconde sur certains PC.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -98661,6 +98691,12 @@
    ]
   },
   {
+   "fr": "Quand le jeu reste sous 20 images/s pendant une demi-minute, il écrit un rapport de lenteur tout de suite (ADMINISTRATION > Rapports), même si la partie se termine mal ensuite.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Quand le rayon se fige, sortez de sa ligne : sautez ou changez d'étage. Esquivé, il compte en dégâts évités.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -121772,6 +121808,12 @@
   },
   {
    "fr": "Textures haute résolution : une texture remplacée depuis le site de gestion peut être 2 ou 4 fois plus détaillée que l'original (la même grille à l'échelle) ; le jeu la dessine à la taille de l'original.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Textures haute résolution sur Activées : quand la mémoire du PC est presque pleine, elles se limitent comme en Auto, au lieu de faire ramer le jeu.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -147391,6 +147433,12 @@
   },
   {
    "fr": "écrit par la surveillance du jeu",
+   "where": [
+    "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "écrit pendant la partie (images/s très basses)",
    "where": [
     "ui/screens/AdminReports.cpp"
    ]
