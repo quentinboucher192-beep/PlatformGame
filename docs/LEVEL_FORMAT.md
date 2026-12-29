@@ -394,6 +394,36 @@ ouverture est révélée une fois par une animation (`ui/screens/UnlockRevealSce
 portail sur la carte (son ombre dans la poussière, `ui/map/portal_*.png`) : il demande
 `Progression::kPortalRelics` reliques et reste scellé tant que ses niveaux n'existent pas.
 
+## Les parcours (surface rebondissante, turbo orienté)
+
+Deux objets de la palette (catégorie Plateformes) pour bâtir des parcours, surtout pour la Boule de l'Outremonde, qui
+marchent avec Nova et chacune de ses formes (`game/gameplay/entities/Parcours.h`). Ils n'existaient pas avant : un
+niveau qui n'en a pas se joue exactement comme avant.
+
+| Objet | Rôle et propriétés |
+|---|---|
+| `bounce_slope` « Surface rebondissante » (« Tremplin incliné » : `angle` 30) | une plaque de 8 px d'épaisseur, aussi longue que le rectangle est large, passant par son centre, inclinée de `angle` degrés (−90 à 90, au degré près ; positif : le bord droit plus haut). Personne ne s'y pose : on y rebondit **des deux côtés**, en gardant son élan. La vitesse d'arrivée à travers la plaque est rendue × `restitution` (0,9), jamais moins que `min` (260 px/s), au plus `max` (900 px/s) ; la vitesse le long de la plaque est gardée ; la vitesse totale reste sous `max`. Plus on arrive vite, plus on repart vite, dans le sens que donne l'angle (une chute droite sur une plaque à 30° repart à 30° au-dessus de l'horizontale, vers le bas de la pente). Un dash, un pouvoir qui la déplace (grappin, frappe sismique), un tuyau, une gouttière ou la terre meuble la traversent. Événement `activate` à chaque rebond |
+| `boost_pad` + `angle` « Turbo orienté » | `angle` (degrés, −90 à 90 ; 0 : l'accélérateur posé sur le sol, comme avant) : l'élévation du jet au-dessus du sol dans le sens `dir` (90 : droit vers le haut). Quiconque se trouve dans son rectangle (ou posé dessus), au sol ou en l'air, est amené à `speed` px/s dans cette direction (s'il va déjà plus vite par là, rien ne change) ; le reste de sa vitesse est gardé |
+
+Chaque forme à sa façon (`surfaceFeel`) — rebond : multiplicateur de `restitution` / de `min` ; turbo : de `speed`
+
+| Forme | Rebond | Turbo | Pourquoi |
+|---|---|---|---|
+| Nova (et le joueur de la campagne, qui n'a pas de forme), Ombre | 0,75 / 1 | 1 | un rebond simple |
+| Boule | 1 / 1 | 1 | elle rend tout son élan : c'est son jeu |
+| Ressort | 1,1 / 1,2 | 1 | un ressort |
+| Mini | 0,85 / 1,2 | 1 | légère : renvoyée plus haut |
+| Géante | 0,5 / 0,7 | 0,7 | lourde |
+| Foreuse | 0,45 / 0,7 | 0,6 | une machine |
+| Hélicoptère | 0,6 / 0,85 | 0,8 | tenue par son rotor |
+| Poisson | 0,75 / 1 | 0,8 | hors de l'eau |
+
+Monté sur une créature, on rebondit comme Nova. L'accélérateur posé à plat (`angle` 0) garde sa règle d'avant pour
+toutes les formes (`speed` donnée telle quelle).
+
+Dessins : `sprites/objects/parcours.png` (`tools/assetgen/environment/parcours_art.py`, `--scale 4 --out DOSSIER`
+pour le ×4) : plaque, embouts, membrane qui vibre au rebond, chevron qui montre le sens du jet ; flammes du turbo.
+
 ## Mécaniques 2.176
 
 Règles de simulation (`kSimulationVersion` 29, coop 12), toutes dans la palette de l'éditeur (« Mur de lave »,
@@ -407,7 +437,7 @@ Règles de simulation (`kSimulationVersion` 29, coop 12), toutes dans la palette
 | `color_block` | `color` `red` (solide au départ) ou `blue` ; une seule couleur est solide à la fois ; un bloc qui doit réapparaître attend qu'aucun joueur ne soit dedans. Une mort remet le rouge. 2.221 : `group` (vide : tout le niveau) ; un interrupteur ou un bloc d'un groupe n'inverse que les blocs de ce groupe, un interrupteur sans groupe les inverse tous. `color` `green` : un passage, absent au départ, là tant qu'il est ouvert (`open`/`on`, `close`/`off`, `toggle`/`activate` : un levier à `duration` l'ouvre quelques secondes) ; une mort le referme |
 | `color_switch` | Nova le touche (ou l'action `toggle`) : toutes les couleurs s'inversent ; avec `group` (2.221), seulement celles de son groupe |
 | `beat_platform` | solide pendant `on` s sur chaque `period` s de l'horloge du niveau, décalé de `offset` ; clignote `warn` s avant de disparaître ; ne réapparaît jamais dans un joueur |
-| `boost_pad` | posé comme un tapis (le haut sur le sol) : un joueur qui s'y tient est lancé à `speed` px/s (520) dans le sens `dir` |
+| `boost_pad` | posé comme un tapis (le haut sur le sol) : un joueur qui s'y tient est lancé à `speed` px/s (520) dans le sens `dir` ; avec `angle` (voir « Les parcours ») c'est un turbo orienté |
 | `conveyor` + `speed` | tapis roulant autonome (px/s, négatif vers la gauche) : il emporte les joueurs posés dessus ; 0 garde l'ancien tapis du Titan Mécanique |
 | `push_block` | caisse que Nova pousse en marchant contre elle au sol, à `speed` px/s (110) ; elle tombe, porte les joueurs, n'entre jamais dans un joueur ; une mort ou l'action `reset` la remet à sa place ; 2.229 : elle suit une plateforme mobile et monte avec elle au lieu de la traverser |
 | `melt_ice` | glace qui fond : `melt` s passées dessus (en tout ; elle regèle deux fois plus lentement quand on la quitte) et elle disparaît `refreeze` s |

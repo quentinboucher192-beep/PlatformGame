@@ -440,6 +440,27 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
+        // Les parcours: a bounce surface laid at an angle (game/gameplay/entities/Parcours.h).
+        ObjectTypeInfo t;
+        t.id = "bounce_slope";
+        t.name = "Surface rebondissante";
+        t.category = ObjCategory::Platforms;
+        t.defaultSize = {64, 16};
+        t.snap = 8.0f;
+        t.editorColor = {224, 138, 255, 255};
+        t.props = {pFloat("angle", "Inclinaison (°)", 0, -90, 90, 1, "0 : à plat ; positive : le bord droit plus haut ; négative : plus bas"),
+                   pFloat("restitution", "Élan rendu", 0.9f, 0.3f, 1.2f, 0.05f,
+                          "Part de la vitesse d'arrivée (à travers la surface) rendue au rebond : 1 = toute"),
+                   pFloat("min", "Rebond minimal", 260, 60, 900, 10, "Vitesse de rebond même en arrivant lentement (px/s)"),
+                   pFloat("max", "Rebond maximal", 900, 200, 1400, 10, "Plafond de la vitesse en repartant (px/s)")};
+        t.assets = {"sprites/objects/parcours.json", "sprites/objects/parcours.png"};
+        t.help = "Une surface inclinée aussi longue que le rectangle est large, passant par son centre. On y rebondit "
+                 "des deux côtés en gardant l'élan : plus on arrive vite, plus on repart vite, dans le sens que donne "
+                 "l'inclinaison. La Boule rend tout son élan ; Nova fait un rebond simple ; la Géante, lourde, moins ; "
+                 "la Mini et le Ressort, plus.";
+        add(t);
+    }
+    {
         ObjectTypeInfo t;
         t.id = "ladder";
         t.name = "Lianes grimpables";
@@ -766,9 +787,12 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultSize = {48, 8};
         t.editorColor = {57, 240, 216, 255};
         t.props = {pEnum("dir", "Sens", "right", {"right", "left"}, {"Vers la droite", "Vers la gauche"}),
-                   pFloat("speed", "Vitesse", 520, 200, 1200, 10, "Vitesse donnée à Nova (sa course normale : environ 200)")};
+                   pFloat("speed", "Vitesse", 520, 200, 1200, 10, "Vitesse donnée à Nova (sa course normale : environ 200)"),
+                   pFloat("angle", "Élévation (°)", 0, -90, 90, 5,
+                          "0 : posé sur le sol comme un tapis ; sinon un turbo orienté (90 : vers le haut), au sol comme en l'air")};
         t.help = "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan "
-                 "en sautant (sauts longs).";
+                 "en sautant (sauts longs). Avec une élévation, c'est un turbo : quiconque le traverse, au sol ou en l'air, "
+                 "est propulsé dans cette direction (la Boule garde tout l'élan, la Géante, lourde, moins).";
         add(t);
     }
     {
@@ -1217,6 +1241,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Bulle porteuse", "bubble");
     add("Plateforme fragile", "crumble_platform");
     add("Champignon rebond", "bounce_pad");
+    add("Surface rebondissante", "bounce_slope");
+    add("Tremplin incliné", "bounce_slope", {{"angle", 30}}, {64, 16});
     add("Lianes grimpables", "ladder");
     add("Pics de cristal", "spikes");
     add("Acide de l'abîme", "liquid", {{"kind", "acid"}});
@@ -1232,6 +1258,7 @@ std::vector<PaletteEntry> buildPalette() {
     add("Interrupteur de couleur", "color_switch");
     add("Plateforme au rythme", "beat_platform");
     add("Accélérateur", "boost_pad");
+    add("Turbo orienté", "boost_pad", {{"angle", 45}}, {32, 32});
     add("Bloc à pousser", "push_block");
     add("Glace qui fond", "melt_ice");
     add("Sol qui s'efface", "vanish_floor");

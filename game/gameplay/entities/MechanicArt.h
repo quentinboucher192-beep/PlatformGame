@@ -39,6 +39,8 @@ bool draw(RenderContext& ctx, const std::string& name, const Rect& dst, Color ti
 /// `part` (in the frame's own pixels, from its top-left) draws a piece of the frame only.
 bool drawSheet(RenderContext& ctx, const char* sheet, const std::string& name, const Rect& dst, Color tint = Color::white(),
                const Rect* part = nullptr, bool flipY = false);
+/// Les parcours: the same, turned by `angle` degrees (clockwise on the screen) about the middle of `dst`.
+bool drawSheetTurned(RenderContext& ctx, const char* sheet, const std::string& name, const Rect& dst, Color tint, float angle, bool flipX = false);
 /// `base` + one of `count` variants ("crate" -> crate0, crate1…), picked by `seed`.
 std::string variant(const char* base, int count, uint32_t seed);
 

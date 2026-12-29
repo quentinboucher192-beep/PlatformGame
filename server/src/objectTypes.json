@@ -596,6 +596,73 @@
   {
    "category": "Plateformes",
    "color": [
+    224,
+    138,
+    255,
+    255
+   ],
+   "help": "Une surface inclinée aussi longue que le rectangle est large, passant par son centre. On y rebondit des deux côtés en gardant l'élan : plus on arrive vite, plus on repart vite, dans le sens que donne l'inclinaison. La Boule rend tout son élan ; Nova fait un rebond simple ; la Géante, lourde, moins ; la Mini et le Ressort, plus.",
+   "id": "bounce_slope",
+   "layer": "gameplay",
+   "name": "Surface rebondissante",
+   "props": [
+    {
+     "default": 0.0,
+     "help": "0 : à plat ; positive : le bord droit plus haut ; négative : plus bas",
+     "key": "angle",
+     "label": "Inclinaison (°)",
+     "max": 90.0,
+     "min": -90.0,
+     "since": "2.234.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 0.9,
+     "help": "Part de la vitesse d'arrivée (à travers la surface) rendue au rebond : 1 = toute",
+     "key": "restitution",
+     "label": "Élan rendu",
+     "max": 1.2,
+     "min": 0.3,
+     "since": "2.234.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": 260.0,
+     "help": "Vitesse de rebond même en arrivant lentement (px/s)",
+     "key": "min",
+     "label": "Rebond minimal",
+     "max": 900.0,
+     "min": 60.0,
+     "since": "2.234.0",
+     "step": 10.0,
+     "type": "float"
+    },
+    {
+     "default": 900.0,
+     "help": "Plafond de la vitesse en repartant (px/s)",
+     "key": "max",
+     "label": "Rebond maximal",
+     "max": 1400.0,
+     "min": 200.0,
+     "since": "2.234.0",
+     "step": 10.0,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.234.0",
+   "size": [
+    64.0,
+    16.0
+   ],
+   "snap": 8.0,
+   "unique": false
+  },
+  {
+   "category": "Plateformes",
+   "color": [
     53,
     181,
     131,
@@ -1665,7 +1732,7 @@
     216,
     255
    ],
-   "help": "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan en sautant (sauts longs).",
+   "help": "Le haut du rectangle sur le sol (comme un tapis roulant) : Nova y est lancée dans son sens et garde l'élan en sautant (sauts longs). Avec une élévation, c'est un turbo : quiconque le traverse, au sol ou en l'air, est propulsé dans cette direction (la Boule garde tout l'élan, la Géante, lourde, moins).",
    "id": "boost_pad",
    "layer": "gameplay",
    "name": "Accélérateur",
@@ -1694,6 +1761,17 @@
      "min": 200.0,
      "since": "2.176.0",
      "step": 10.0,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "0 : posé sur le sol comme un tapis ; sinon un turbo orienté (90 : vers le haut), au sol comme en l'air",
+     "key": "angle",
+     "label": "Élévation (°)",
+     "max": 90.0,
+     "min": -90.0,
+     "since": "2.234.0",
+     "step": 5.0,
      "type": "float"
     }
    ],

@@ -9,6 +9,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics6.h"
+#include "game/gameplay/entities/Parcours.h"
 
 namespace cosmic {
 
@@ -179,26 +180,71 @@ void BoostPadEntity::fixedUpdate(GameWorld& w, float dt) {
     flash_ = std::max(0.0f, flash_ - dt * 3.0f);
     const float dir = obj_.propStr("dir", "right") == "left" ? -1.0f : 1.0f;
     const float speed = obj_.prop<float>("speed", 520.0f);
+    const float angle = std::clamp(obj_.prop<float>("angle", 0.0f), -90.0f, 90.0f);
+    const auto thrown = [&](Vec2 at) {
+        if (flash_ <= 0.0f) {
+            w.playSound("sounds/dash.wav", box.center(), 0.7f, 1.2f);
+            w.particles().emit("dash_trail", at, 1.0f);
+            w.emit(id(), "activate");
+        }
+        flash_ = 1.0f;
+    };
+    if (angle != 0.0f) {
+        // Les parcours: a turbo aimed « angle » degrees over the floor in « dir » (90: straight up). Whoever is in it, on
+        // the ground or in the air, is brought up to its speed that way (each form its own way: surfaceFeel); the rest
+        // of her speed is kept.
+        const double a = static_cast<double>(angle) * 0.017453292519943295;
+        const Vec2 d{dir * static_cast<float>(dmath::cos(a)), -static_cast<float>(dmath::sin(a))};
+        const Rect zone{box.x, box.y - 4.0f, box.w, box.h + 4.0f};
+        w.forEachPlayer([&](Player& p) {
+            if (!p.alive() || p.respawning() || p.inPipe() || p.orbiting() || p.formes().rail || p.formes().inEarth || p.state() == PlayerState::Dash ||
+                p.movementPower() || !p.box.intersects(zone))
+                return;
+            const float target = speed * surfaceFeel(p.mounted() ? outremonde::Forme::Nova : p.forme()).boost;
+            const float now = p.vel.x * d.x + p.vel.y * d.y;
+            if (now >= target) return;
+            const Vec2 v = p.vel + d * (target - now);
+            if (d.y < -0.1f)
+                p.launch(w, v, false);  // off the ground
+            else
+                p.vel = v;
+            if (std::abs(d.x) > 0.2f) p.facing = signf(d.x);
+            thrown(p.box.center());
+        });
+        return;
+    }
     w.forEachPlayer([&](Player& p) {
         if (!p.alive() || !p.grounded()) return;
         const float cx = p.box.center().x;
         if (std::abs(p.box.bottom() - box.y) > 3.0f || cx < box.x || cx > box.right() || p.vel.x * dir >= speed) return;
         p.vel.x = dir * speed;
         p.facing = dir;
-        if (flash_ <= 0.0f) {
-            w.playSound("sounds/dash.wav", box.center(), 0.7f, 1.2f);
-            w.particles().emit("dash_trail", {cx, box.y}, 1.0f);
-            w.emit(id(), "activate");
-        }
-        flash_ = 1.0f;
+        thrown({cx, box.y});
     });
 }
 
 void BoostPadEntity::render(RenderContext& ctx) {
     // A strip of chevrons running along « dir » over dark panels of the planet's metal, brighter when Nova was just thrown.
     const float dir = obj_.propStr("dir", "right") == "left" ? -1.0f : 1.0f;
+    const float angle = std::clamp(obj_.prop<float>("angle", 0.0f), -90.0f, 90.0f);
     const Color c{57, 240, 216, 255};
     mechart::tile(ctx, "panel", 3, box, mechart::seedOf(id()), Color::lerp(mechart::metal(look_), Color{12, 40, 48, 255}, 0.7f));
+    if (angle != 0.0f) {
+        // Aimed: flames of chevrons turned its way, running out of its middle (sprites/objects/parcours.png, turbo0..3).
+        const float rot = dir > 0.0f ? -angle : 180.0f + angle;
+        const float rad = rot * 0.01745329f;
+        const Vec2 d{std::cos(rad), std::sin(rad)};
+        const float s = std::clamp(std::min(box.w, box.h) + 4.0f, 10.0f, 20.0f);
+        const int frame = static_cast<int>(ctx.time * 12.0f) & 3;
+        for (int i = 0; i < 3; ++i) {
+            const float k = std::fmod(ctx.time * 1.8f + static_cast<float>(i) / 3.0f, 1.0f);
+            const Vec2 at = box.center() + d * ((k - 0.5f) * s * 1.6f);
+            mechart::drawSheetTurned(ctx, "sprites/objects/parcours", "turbo" + std::to_string((frame + i) & 3), {at.x - s * 0.5f, at.y - s * 0.5f, s, s},
+                                     c.withAlphaF((0.5f + 0.5f * flash_) * std::sin(k * 3.1415927f)), rot);
+        }
+        ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.6f + 30.0f * flash_, c);
+        return;
+    }
     const float s = std::max(4.0f, std::min(box.h, 12.0f));
     const float run = std::fmod(ctx.time * 40.0f, s);
     for (float x = box.x - s + (dir > 0 ? run : s - run); x < box.right(); x += s) {
