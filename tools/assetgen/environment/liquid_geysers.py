@@ -10,7 +10,7 @@ reads the next frame), four rows per liquid, 8 frames that loop:
                    features sliding a whole tile up each loop, its sides frayed and wavering
     <kind>_mouth   the mouth (not tiled, its bottom on the ground or the pool's floor): a mound of liquid heaving,
                    bubbles swelling and bursting, its glow
-    <kind>_crown   the spray at the top of the jet (not tiled): a cap of liquid and drops thrown up and out, falling
+    <kind>_crown   what spills from the jet's rounded top (not tiled): two sheets curving out and falling, drops; falling
     <kind>_crest   the foam of a wave's crest (tiles in x): a bright frothy line on row 32, flecks above and below
 
     sprites/objects/liquid_geysers.png + animations/liquid_geysers.json
@@ -191,59 +191,49 @@ def mouth(kind, k, K):
     return rgba(np.clip(rgb, 0, 255), np.clip(alpha, 0, 1))
 
 
+def over(rgb, alpha, colour, w):
+    """`colour` laid at opacity `w` over a picture (straight colours, its alpha): the picture and its alpha after."""
+    out = w + alpha * (1 - w)
+    keep = np.where(out > 1e-6, alpha * (1 - w) / np.maximum(out, 1e-6), 0.0)
+    return rgb * keep[..., None] + colour * (1 - keep)[..., None] * (out > 1e-6)[..., None], out
+
+
 def crown(kind, k, K):
-    """The spray at the top: a churning head of froth (lobes swelling and shrinking in turn, its top near row 30), the
-    column flaring into it from below (its bottom rows fade: no seam), sheets of liquid curling out, drops thrown up and out, falling back."""
+    """What spills from the top of the jet (the jet's own rounded top is drawn from its column, its summit on row 20):
+    two thin sheets of liquid curving out and falling on either side, thinning and breaking into drops, streaks running
+    down them, and drops thrown up over the summit, falling back."""
     S = F * K
     L = LOOKS[kind]
     seed = L["seed"] + SEED + 40
     xx, yy = grid(S)
     x, y = (xx + 0.5) / K - 32, (yy + 0.5) / K
-    n = shifted(fbm(S, [8 * K, 4 * K], seed), 0, -(S // N) * k)
-    # The head: metaballs (lobes merging into one churning mass), lit from above, foamy where they meet.
-    field = np.zeros((S, S), np.float32)
-    # a low dome as wide as the frame's middle (the column flares into it from below), its top on row 30
-    lobes = [(0, 38, 8.0), (-8, 40, 7.5), (8, 40, 7.5), (-16, 44, 6.0), (16, 44, 6.0), (-4, 46, 8.5), (4, 46, 8.5),
-             (-11, 36, 5.0), (11, 36, 5.0), (0, 50, 9.0)]
-    for i, (lx, ly, lr) in enumerate(lobes):
-        ph = TAU * (k / N + i * 0.37)
-        rad = lr * (1.0 + 0.18 * math.sin(ph))
-        cy = ly - 1.8 * math.sin(ph + 1.0)
-        field += np.exp(-((x - lx) ** 2 + (y - cy) ** 2) / (rad * rad))
-    field += 0.25 * (n - 0.5)
-    head = np.clip((field - 0.42) * 7.0, 0.0, 1.0)
-    # its light: from above (the field higher up than here: the top of a lobe), and its froth
-    above = shifted(field, 0, 2 * K)
-    lit = np.clip((field - above) * 2.5 + 0.5, 0.0, 1.0)
-    froth = np.clip((n - 0.55) * 4.0, 0.0, 1.0) * lit
-    fade = np.clip((62.0 - y) / 14.0, 0.0, 1.0)  # melting into the column at its bottom (no edge)
-    tone = 0.3 + 0.55 * lit + 0.15 * (n - 0.5)
-    rgb = ramp_of(L["ramp"], np.clip(tone, 0, 1))
-    if kind == "lava":
-        crust = np.clip((n - 0.58) * 5.0, 0.0, 1.0) * (1 - lit)
-        rgb = mix(rgb, (60, 16, 10), crust * 0.75)
-        rgb = mix(rgb, L["line"], froth * 0.5)
-    else:
-        rgb = mix(rgb, L["line"], froth * 0.9)
-    edge = np.clip(1.0 - np.abs(field - 0.48) / 0.08, 0.0, 1.0) * head
-    rgb = mix(rgb, L["line"] if kind != "lava" else L["halo"], edge * 0.5 * lit)
-    alpha = head * (L["alpha"][1] / 255.0) * fade
+    n = shifted(anoise(S, 3 * K, 16 * K, seed), 0, (S // N) * k)  # streaks running down (a tile per loop)
+    rgb = np.zeros((S, S, 3), np.float32)
+    alpha = np.zeros((S, S), np.float32)
+    lo, hi = L["alpha"]
+    for side in (-1.0, 1.0):
+        # the sheet's middle line: from the summit's shoulder (x 9, row 24), out and down (x 27, row 64)
+        t = np.clip((y - 22.0) / 42.0, 0.0, 1.0)
+        mid = side * (9.0 + 18.0 * t ** 0.6 + 0.8 * math.sin(TAU * k / N + side))
+        half = 4.2 * (1.0 - t) + 0.6
+        d = np.abs(x - mid) / half
+        sheet = np.clip(1.0 - d, 0.0, 1.0) ** 0.7 * (y > 22.0)
+        sheet *= np.clip(1.15 - t * 1.1 + 0.6 * (n - 0.5), 0.0, 1.0)  # breaking up as it falls
+        tone = 0.45 + 0.45 * (n - 0.3) + 0.25 * (1.0 - d)
+        c = ramp_of(L["ramp"], np.clip(tone, 0, 1))
+        c = mix(c, L["line"], np.clip((1.0 - d) * 1.4 - 0.9, 0, 1) * np.clip(1.0 - t * 1.5, 0, 1))  # its sheen
+        w = sheet * (hi / 255.0) * 0.85
+        rgb, alpha = over(rgb, alpha, c, w)
     r = np.random.default_rng(seed + 1)
-    for i in range(12):  # drops: a parabola each, from the head, over the loop (offset per drop)
-        vx = (r.random() - 0.5) * 2.4
-        ph = ((k / N) + i / 12.0) % 1.0
-        cx, cy = vx * 24.0 * ph, 34.0 - 30.0 * ph + 34.0 * ph * ph
-        rad = 0.9 + 1.5 * (1.0 - ph) * (0.6 + 0.4 * r.random())
-        d = np.hypot(x - cx, (y - cy) * 0.85) / rad
-        drop = np.clip(1.0 - d, 0.0, 1.0)
-        hl = np.clip(1.0 - np.hypot(x - cx + 0.35 * rad, y - cy + 0.35 * rad) / (0.5 * rad + 0.3), 0.0, 1.0)
-        rgb = mix(rgb, L["ramp"][2], drop)
-        rgb = mix(rgb, L["line"], hl * drop)
-        alpha = np.maximum(alpha, np.clip(drop * 3.0, 0, 1) * (0.95 - 0.45 * ph))
-    if kind in ("lava", "acid"):
-        glow = np.exp(-((x / 22.0) ** 2 + ((y - 44) / 14.0) ** 2)) * 0.3
-        rgb = mix(rgb, L["halo"], glow * (1 - head))
-        alpha = np.maximum(alpha, glow * 0.5)
+    for i in range(10):  # drops: up over the summit and falling back out, or off the sheets
+        ph = ((k / N) + i / 10.0) % 1.0
+        vx = (0.35 + 0.65 * r.random()) * (1 if i % 2 else -1)
+        cx, cy = vx * 26.0 * ph, 20.0 - 14.0 * ph + 40.0 * ph * ph
+        rad = 0.8 + 1.1 * (1.0 - ph) * (0.6 + 0.4 * r.random())
+        drop = np.clip(1.0 - np.hypot(x - cx, (y - cy) * 0.8) / rad, 0.0, 1.0)
+        c = np.broadcast_to(np.array(L["ramp"][2], np.float32), (S, S, 3))
+        w = np.clip(drop * 2.5, 0, 1) * (0.95 - 0.5 * ph)
+        rgb, alpha = over(rgb, alpha, mix(c, L["line"], drop), w)
     return rgba(np.clip(rgb, 0, 255), np.clip(alpha, 0, 1))
 
 

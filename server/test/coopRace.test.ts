@@ -226,7 +226,7 @@ describe("coop: Duo and Trio boards", () => {
         expect(run.reasons.join(" ")).toContain("version des règles de coopération");
     });
 
-    it("rules of cooperation 31 (2.237: the geysers, the waves of a pool): accepts the current version; refuses version 30 and an unknown 32", async () => {
+    it("rules of cooperation 31 (2.238: the geysers, the waves of a pool): accepts the current version; refuses version 30 and an unknown 32", async () => {
         const author = await registerPlayer("Auteur");
         const levelId = await publishExtreme(author);
         const nova = await registerPlayer("Nova");

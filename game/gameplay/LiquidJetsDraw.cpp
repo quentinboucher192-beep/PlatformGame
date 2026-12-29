@@ -210,7 +210,7 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
         const float wob = 1.6f * std::sin(y * 0.09f + t * 9.0f + side * 2.1f) + 1.0f * std::sin(y * 0.23f - t * 13.0f + side);
         // ...and flaring out under its top (into the froth one lands on: one shape, not a cap on a pipe)
         const float near = std::clamp(1.0f - (y - c.y) / std::min(28.0f, state.height * 0.5f + 1.0f), 0.0f, 1.0f);
-        float flare = 0.45f * near * near * (3.0f - 2.0f * near);
+        float flare = 0.2f * near * near * (3.0f - 2.0f * near);
         if (pooled) {  // its foot spreading into the pool's surface
             const float foot = std::clamp(1.0f - (mouth.y - y) / 18.0f, 0.0f, 1.0f);
             flare += 0.6f * foot * foot;
@@ -223,8 +223,10 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
         return pooled ? fcolor(Color::white(), alpha * std::clamp((mouth.y - y) / 10.0f, 0.0f, 1.0f)) : col;
     };
     std::vector<float> ys;  // the cuts, from the mouth up
-    const float cw = width * 1.2f + 16.0f, ch = cw * 0.8f;            // the froth at its top (below)
-    const float end = std::min(mouth.y, c.y + std::min(ch * 0.3f, state.height * 0.5f));  // its flat end: in the froth
+    // Its top: the column itself rounding off (a dome of its own liquid, its summit at c.y, where one stands).
+    const float hw0 = width * 0.5f * 1.3f;
+    const float domeH = std::clamp(hw0 * 0.6f, 3.0f, std::max(3.0f, state.height * 0.5f));
+    const float end = std::min(mouth.y, c.y + domeH);  // where the straight column gives way to its dome
     for (float y = mouth.y; y > end + 0.01f; y -= 6.0f) ys.push_back(y);
     ys.push_back(end);
     for (size_t i = 0; i + 1 < ys.size(); ++i) {
@@ -245,19 +247,51 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
             da = dc;
         }
     }
+    {  // the dome: a fan of the same sheet from the middle of its base, a half ellipse up to the summit
+        const float de = mouth.y - end;
+        float vBase = kFrame - std::fmod(de + scroll, kFrame);
+        if (vBase < 0.01f) vBase = kFrame;
+        const float vTop = std::max(0.0f, vBase - domeH);
+        const float hl = halfAt(end, 0), hr = halfAt(end, 1);
+        const SDL_FColor cb = colAt(end);
+        const int centre = strip.add({mouth.x, end}, {src0.x + src0.w * 0.5f, src0.y + vBase}, cb);
+        constexpr int kSteps = 14;
+        int prev = -1;
+        for (int i = 0; i <= kSteps; ++i) {
+            const float a = 3.14159265f * static_cast<float>(i) / kSteps;  // 0: its left foot, π: its right
+            const float cx = -std::cos(a), sy = std::sin(a);
+            const float hx = cx < 0.0f ? hl : hr;
+            const Vec2 p{mouth.x + cx * hx, end - sy * (end - c.y) * (1.0f + 0.04f * std::sin(t * 7.0f + cx * 3.0f))};
+            const int id = strip.add(p, {src0.x + src0.w * (0.5f + 0.5f * cx), src0.y + vBase - (vBase - vTop) * sy}, cb);
+            if (prev >= 0) strip.idx.insert(strip.idx.end(), {centre, prev, id});
+            prev = id;
+        }
+    }
     r.drawGeometry(&tex, strip.v, strip.idx, BlendMode::Alpha);
     if (hot) {  // lava and acid shine from within: the same strip again, lighter
         for (SDL_Vertex& v : strip.v) v.color.a *= 0.3f;
         r.drawGeometry(&tex, strip.v, strip.idx, BlendMode::Additive);
         r.drawWorldGlow({mouth.x, c.y + c.h * 0.5f}, std::max(width, c.h * 0.5f), glow.withAlphaF(0.25f * alpha));
     }
-    // Its froth at the top, where it lifts and where one stands: the flared top of the column melting into it (its
-    // lower rows fade), its crest at the very top of the column (the feet in its foam), smoothly filtered like it.
+    // What spills from its top: two thin sheets falling on either side, drops (its frame's summit on row 20, the
+    // sheets leaving at 9 px either side of its middle: laid on the dome's shoulders).
+    // Each half of the frame on its own shoulder (its sheet leaves 9 frame px from the middle), never blown up past
+    // 1.5 × (beyond, its pixels would show).
+    const float sc = std::clamp(hw0 / 12.0f, 0.6f, 1.5f);
+    const float shoulder = hw0 * 0.8f;
     const Rect cs = liquidFrame(*fx, *crown, frameAt(*crown, t));
-    const Rect cd{mouth.x - cw * 0.5f, c.y - ch * 0.42f, cw, ch};
+    const float top = c.y - 20.0f * sc;
+    const SDL_FColor spill = fcolor(Color::white(), alpha * std::clamp(state.height / 24.0f, 0.0f, 1.0f));
     Mesh cap(r.view(), tex);
-    cap.quad(cap.add(cd.pos(), cs.pos(), col), cap.add({cd.right(), cd.y}, {cs.right(), cs.y}, col),
-             cap.add({cd.right(), cd.bottom()}, {cs.right(), cs.bottom()}, col), cap.add({cd.x, cd.bottom()}, {cs.x, cs.bottom()}, col));
+    for (int side = -1; side <= 1; side += 2) {
+        // frame x (from its middle) -32..0 (left) or 0..32 (right), the shoulder (∓9) on mouth.x ∓ shoulder
+        const float f0 = side < 0 ? -32.0f : 0.0f, f1 = side < 0 ? 0.0f : 32.0f;
+        auto wx = [&](float f) { return mouth.x + side * shoulder + (f - side * 9.0f) * sc; };
+        const float u0 = cs.x + 32.0f + f0, u1 = cs.x + 32.0f + f1;
+        const float x0 = wx(f0), x1 = wx(f1), y1 = top + kFrame * sc;
+        cap.quad(cap.add({x0, top}, {u0, cs.y}, spill), cap.add({x1, top}, {u1, cs.y}, spill),
+                 cap.add({x1, y1}, {u1, cs.bottom()}, spill), cap.add({x0, y1}, {u0, cs.bottom()}, spill));
+    }
     r.drawGeometry(&tex, cap.v, cap.idx, BlendMode::Alpha);
     if (pooled) drawMouth();
     for (float y = mouth.y - 32.0f; y > c.y - 32.0f; y -= 96.0f) ctx.lights.add({mouth.x, std::max(y, c.y)}, width + 70.0f, glow);
