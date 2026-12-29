@@ -483,6 +483,9 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
     // 2.180: glacior_01, glacior_02, pyralis_02 and sylvanox_02 revised (carried crate on a plate, darkness,
     // cracked wall and bomb, logic circuit): their new fingerprints, their rankings start again.
     // 2.185: the four levels of Pyralis redone (secret rooms, hidden worlds): their new fingerprints.
+    // Lot E (2.236): no liquid flies (tests/test_liquid_containment.cpp): pyralis_01 (the vent rock of its hidden world),
+    // pyralis_03 (the press's wall down into the lava) and sylvanox_03 (the coolant pit's floor) revised: their new
+    // fingerprints, their rankings start again.
     static const std::map<std::string, std::string> ranked = {
         {"aethra_01", "6017c6b447e6b052ccde871a5d7f8141192e1e218d716f08b0b231a360095605"},
         {"aethra_02", "dc187e3b09ae12d6bc59fefa5f21c570e566c16c0a06a974254b99100838b523"},
@@ -501,13 +504,13 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         {"noyau_01", "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"},
         {"noyau_02", "eb3bbbc867e52027244f6db1a209db8127aee104d4a2b5110cd573134bb7e15a"},
         {"noyau_03", "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"},
-        {"pyralis_01", "c3656b5808e4268495c9ed75d59194ec261442cff2cb3051c0193a0f8ca0dc69"},
+        {"pyralis_01", "f0c967eb34ceb04daad9cd338768e62065611f541ed87050e6784dc8c3593136"},
         {"pyralis_02", "f0f930dae633824ca4bc1822b24b33ac31fd7d3b475d94fd718abf1f78452f91"},
-        {"pyralis_03", "a32dfbebdf322d112f93f9b7b6feee5682da18f4bb6752f6553c9b36aed829fb"},
+        {"pyralis_03", "baa5277897994f5553af7a7e2ae0f97fe50165e9469a15d995561d5210b25787"},
         {"pyralis_04", "ade51931abf0341ca95c68e9c01781f8cc34b17938ab4dedda5e924d5681d55a"},
         {"sylvanox_01", "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"},
         {"sylvanox_02", "7c6b4202cf27c605a1c464b9ccb6ce7e5d09c3eedb784c0769f3a619485c6586"},
-        {"sylvanox_03", "9573976239e0d6473d2b504eaf7c342b72652bcfe3fc436e350e5e189c395a20"},
+        {"sylvanox_03", "09ad63a21d057742c53573a3e0c1d8a7184cf919003aff6328ce2c5c0d17ad97"},
         {"sylvanox_04", "f1ed4c8ece125af9ade6ad7c58b0ff8904909fa7405633a0221ac581a99dacc5"},
     };
     for (const auto& [id, hash] : ranked) {

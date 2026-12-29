@@ -497,6 +497,9 @@ d["outro"] = {"skippable": True, "letterbox": True, "steps": [
 # 2.176: the machine's belts in hall 2, carrying Nova toward the laser shaft
 L.conveyor(70, 84, 40, 70)
 L.sign(69.5, 40, "Les tapis des Anciens tournent encore : ils vous emportent vers le puits.")
+# Lot E (2.236): the floor of the coolant pit (its acid hung over the void between the slabs); last, so that every other
+# object keeps its id.
+L.solid(284, 80, 296, 82, M)
 d["metadata"] = {"generator": "tools/levelgen/sylvanox_03.py", "revision": 5}
 
 L.save(os.path.join(ROOT, "data/levels/sylvanox_03.json"))

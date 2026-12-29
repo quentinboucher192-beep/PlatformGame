@@ -154,7 +154,7 @@ class Drako(Star):
         w = 36
         self.ground(x, x + 4, f)
         self.roof(x, x + w + 4, f - HEADROOM)
-        self.L.liquid(x + 4, x + w, f - 1, f + 8, "water")
+        self.L.liquid(x + 4, x + w, f, f + 8, "water")  # lot E: its surface level with its banks (it overflowed them)
         self.L.solid(x + 4, f + 8, x + w, H, self.th["floor"])
         self.L.solid(x + 7, f - HEADROOM, x + w - 3, f + 2, self.th["roof"], deco=False)  # the vault comes down into the water
         for a in (12, 20, 28):

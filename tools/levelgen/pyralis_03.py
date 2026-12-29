@@ -166,7 +166,7 @@ L.grapple(184, 20)
 L.grapple(192, 20)
 L.shards_line(176, 25, 194, 25, 5)
 L.enemy("ash_wing", 188, 28, patrol_tiles=5)
-L.solid(198, 26, 200, 50, M)                      # press: left wall
+L.solid(198, 26, 200, LAVA + 3, M)                # press: left wall, down into the lava (lot E: it holds the crucible's pool)
 L.solid(200, 26, 206, 27, M)
 L.checkpoint(202, 26, "La presse")
 L.light(202, 21, FORGE_GLOW, 90)
