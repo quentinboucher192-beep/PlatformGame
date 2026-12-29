@@ -1054,7 +1054,7 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1
   },
   "sounds/triple_jump.wav": {
-   "game/player/Player.cpp": 1
+   "game/player/Player.cpp": 2
   },
   "sounds/ui_back.wav": {
    "game/outremonde/Base.cpp": 1,
@@ -1299,6 +1299,9 @@
   },
   "sprites/objects/outremonde_coffre.png": {
    "ui/screens/OutremondeCoffre.cpp": 1
+  },
+  "sprites/objects/outremonde_formes.json": {
+   "game/GameServices.cpp": 2
   },
   "sprites/objects/outremonde_meubles.png": {
    "game/outremonde/BaseMonde.h": 1
