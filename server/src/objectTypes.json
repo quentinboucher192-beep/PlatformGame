@@ -885,50 +885,6 @@
   {
    "category": "Pièges & dangers",
    "color": [
-    150,
-    90,
-    255,
-    255
-   ],
-   "help": "Une bande au bas d'une salle sans sol : qui la touche est avalé, perd ses cœurs et réapparaît sur le dernier appui sûr de la salle. Les créatures, les tirs et les caisses qui y tombent disparaissent.",
-   "id": "black_hole",
-   "layer": "gameplay",
-   "name": "Trou noir",
-   "props": [
-    {
-     "default": 4.0,
-     "help": "Hauteur au-dessus de la bande où Nova est attirée vers le bas, assez doucement pour qu'un saut, le Dash ou l'Hélicoptère l'en sortent",
-     "key": "pull",
-     "label": "Attraction (cases)",
-     "max": 40.0,
-     "min": 0.0,
-     "since": "2.236.0",
-     "step": 1.0,
-     "type": "float"
-    },
-    {
-     "default": 1,
-     "key": "damage",
-     "label": "Cœurs perdus",
-     "max": 20.0,
-     "min": 0.0,
-     "since": "2.236.0",
-     "step": 1.0,
-     "type": "int"
-    }
-   ],
-   "resizable": true,
-   "since": "2.236.0",
-   "size": [
-    320.0,
-    32.0
-   ],
-   "snap": 16.0,
-   "unique": false
-  },
-  {
-   "category": "Pièges & dangers",
-   "color": [
     255,
     150,
     70,
@@ -1029,6 +985,50 @@
    "size": [
     32.0,
     16.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
+    150,
+    90,
+    255,
+    255
+   ],
+   "help": "Une bande au bas d'une salle sans sol : qui la touche est avalé, perd ses cœurs et réapparaît sur le dernier appui sûr de la salle. Les créatures, les tirs et les caisses qui y tombent disparaissent.",
+   "id": "black_hole",
+   "layer": "gameplay",
+   "name": "Trou noir",
+   "props": [
+    {
+     "default": 4.0,
+     "help": "Hauteur au-dessus de la bande où Nova est attirée vers le bas, assez doucement pour qu'un saut, le Dash ou l'Hélicoptère l'en sortent",
+     "key": "pull",
+     "label": "Attraction (cases)",
+     "max": 40.0,
+     "min": 0.0,
+     "since": "2.236.0",
+     "step": 1.0,
+     "type": "float"
+    },
+    {
+     "default": 1,
+     "key": "damage",
+     "label": "Cœurs perdus",
+     "max": 20.0,
+     "min": 0.0,
+     "since": "2.236.0",
+     "step": 1.0,
+     "type": "int"
+    }
+   ],
+   "resizable": true,
+   "since": "2.236.0",
+   "size": [
+    320.0,
+    32.0
    ],
    "snap": 16.0,
    "unique": false
