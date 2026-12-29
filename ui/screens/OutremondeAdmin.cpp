@@ -10,10 +10,12 @@
 // (outremonde::salleAEditer); the editor sends it to Cosmic Online as a touch-up (LevelEditorRetouche.cpp).
 // 2.232: « Toutes les formes à l'essai » gives every playable form for her next visits (an order, Commande::adminFormes:
 // the scene gives them to an administrator's account only); chosen again, she is back to the forms she won.
+// 2.238: filed by region first (the world's order), then by kind of room inside each region (its bosses among them).
 
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <map>
 #include <memory>
 #include <set>
 
@@ -75,11 +77,12 @@ public:
                     detail += "   ·   " + i18n::tr("créatures : PV et coups +" + std::to_string(pv) + " %, attaques " +
                                                    std::to_string(static_cast<int>(std::lround((force - 1.0f) * 50.0f))) + " % plus fréquentes");
                 if (s.id == salle_) rangIci_ = rang;
-                add(t != monde.types.end() ? t->second : dossierDeSorte(s.type), s.id, s.id, detail, rang);
+                if (std::find(regions_.begin(), regions_.end(), region) == regions_.end()) regions_.push_back(region);  // the world's order
+                add(region, t != monde.types.end() ? t->second : dossierDeSorte(s.type), s.id, s.id, detail, rang);
                 for (const std::string& b : s.boss) {
                     const EnemyDefinition* d = g_.content.enemy(b);
                     const std::string nom = d ? i18n::tr(d->name) : b;
-                    add(kBoss, nom, nom, s.id + " · " + i18n::tr(region) + " · " + i18n::tr("combat rejoué, même déjà battu"), rang, true);
+                    add(region, kBoss, nom, nom, s.id + " · " + i18n::tr(region) + " · " + i18n::tr("combat rejoué, même déjà battu"), rang, true);
                 }
                 ++rang;
             }
@@ -90,7 +93,8 @@ public:
         for (int i = 1; i < outremonde::kFormes; ++i)
             if (outremonde::formesJouables() & outremonde::formeBit(static_cast<outremonde::Forme>(i)))
                 noms += (noms.empty() ? "" : ", ") + i18n::tr(outremonde::formeInfo(static_cast<outremonde::Forme>(i)).name);
-        entries_.push_back({kFormes, "0", static_cast<int>(items_.size())});
+        regions_.insert(regions_.begin(), kFormes);
+        entries_[kFormes].push_back({kFormes, "0", static_cast<int>(items_.size())});
         items_.push_back({i18n::tr(essai ? "Arrêter l'essai des formes" : "Toutes les formes à l'essai"),
                           essai ? i18n::tr("Nova reprend les formes qu'elle a gagnées") : noms, rangIci_, false, true});
     }
@@ -157,29 +161,54 @@ public:
         // The list.
         const float hintsH = ui.s(44);
         const Rect list{x, y, w, panel.bottom() - y - hintsH - ui.s(14)};
-        static const std::vector<std::string> order = {kFormes, kBoss, "Le Seuil", "Antres des gardiens", "Sanctuaires", "Salles cachées"};
-        const std::vector<folders::Row> rows = folders::arrange(entries_, order, [this](const std::string& f) { return ouverts_.contains(f); }, false);
+        // 2.238: by region (the world's order), then by kind of room inside each (the player's ask). A folder's key: its
+        // region, then « region/kind » for a kind (its stop: "fold" + key).
+        static const std::vector<std::string> order = {kBoss, "Le Seuil", "Antres des gardiens", "Sanctuaires", "Salles cachées"};
+        struct Ligne {
+            folders::Row row;
+            int depth = 0;
+            std::string key;
+        };
+        std::vector<Ligne> lignes;
+        std::vector<folders::Row> rows;
+        for (const std::string& region : regions_) {
+            const auto& es = entries_[region];
+            if (es.empty()) continue;
+            const bool open = ouverts_.contains(region);
+            folders::Row h{true, region, static_cast<int>(es.size()), open, -1};
+            lignes.push_back({h, 0, region});
+            if (!open) continue;
+            if (region == kFormes) {  // a single folder: its rows straight under it
+                for (const folders::Entry& e : es) lignes.push_back({{false, region, 0, true, e.index}, 1, region});
+                continue;
+            }
+            for (const folders::Row& r : folders::arrange(es, order, [&](const std::string& f) { return ouverts_.contains(region + "/" + f); }, false))
+                lignes.push_back({r, r.header ? 1 : 2, region + "/" + r.folder});
+        }
+        for (const Ligne& l : lignes) rows.push_back(l.row);
         const float rowH = ui.s(44), headH = ui.s(40), gap = ui.s(6);
         ui.beginScroll("list", list, folders::contentHeight(rows, headH, rowH, gap));
         float yy = list.y - ui.scrollOffset();
         const float rw = list.w - ui.s(16);
         int choisi = -1;
         bool rejouer = false, formes = false;
-        for (const folders::Row& fr : rows) {
+        for (const Ligne& l : lignes) {
+            const folders::Row& fr = l.row;
+            const float indent = ui.s(18) * static_cast<float>(l.depth);
             if (fr.header) {
-                const Rect hr{list.x, yy, rw, headH};
+                const Rect hr{list.x + indent, yy, rw - indent, headH};
                 yy += headH + gap;
                 folders::HeaderOptions ho;
                 ho.visible = !(hr.bottom() < list.y || hr.y > list.bottom());
-                ho.size = 17;
-                if (folders::header(ui, "fold" + fr.folder, hr, fr.folder, fr.count, fr.open, ho)) {
-                    if (fr.open) ouverts_.erase(fr.folder);
-                    else ouverts_.insert(fr.folder);
+                ho.size = l.depth == 0 ? 17 : 16;
+                if (folders::header(ui, "fold" + l.key, hr, fr.folder, fr.count, fr.open, ho)) {
+                    if (fr.open) ouverts_.erase(l.key);
+                    else ouverts_.insert(l.key);
                 }
                 continue;
             }
             const Item& it = items_[static_cast<size_t>(fr.index)];
-            const Rect row{list.x + ui.s(18), yy, rw - ui.s(18), rowH};
+            const Rect row{list.x + indent, yy, rw - indent, rowH};
             yy += rowH + gap;
             UIContext::ButtonStyle bs;
             bs.small = true;
@@ -248,14 +277,16 @@ private:
     };
 
     /// `titre` and `detail` as shown (translated already); the folder in French (FolderList translates it).
-    void add(const std::string& dossier, const std::string& tri, const std::string& titre, const std::string& detail, int rang, bool rejouer = false) {
-        entries_.push_back({dossier, tri, static_cast<int>(items_.size())});
+    void add(const std::string& region, const std::string& dossier, const std::string& tri, const std::string& titre, const std::string& detail, int rang,
+             bool rejouer = false) {
+        entries_[region].push_back({dossier, tri, static_cast<int>(items_.size())});
         items_.push_back({titre, detail, rang, rejouer});
     }
 
     GameServices& g_;
     GameScene& game_;
-    std::vector<folders::Entry> entries_;
+    std::map<std::string, std::vector<folders::Entry>> entries_;  // by region (French), then filed by kind
+    std::vector<std::string> regions_;                             // the world's order, « Formes de Nova » first
     std::vector<Item> items_;
     std::set<std::string> ouverts_;  // every folder closed at first
     std::string salle_;              // the room Nova stands in ("": none, nothing to comment)

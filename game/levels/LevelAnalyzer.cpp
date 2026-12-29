@@ -1,5 +1,7 @@
 #include "game/levels/LevelAnalyzer.h"
 
+#include "game/gameplay/LiquidJets.h"
+
 #include "game/powers/PowerDefinition.h"
 
 #include <algorithm>
@@ -237,6 +239,12 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
             std::string kind = o.propStr("kind", "water");
             if (kind == "acid" || kind == "lava") g.mark(g.deadly, o.rect);
             else g.mark(g.water, o.rect);
+        } else if (t == "geyser") {
+            // Simulation 47: its whole column (a jet of water carries like an updraft).
+            const GeyserSpec gs = geyserSpecOf(o);
+            const Rect col = geyserColumn(geyserMouth(o), gs.width, gs.height);
+            if (liquidHurts(o.propStr("kind", "water"))) g.mark(g.deadly, col);
+            else g.mark(g.updraft, col);
         }
     }
     float killY = level.killY > 0.0f ? level.killY : level.bounds.bottom() + 64.0f;

@@ -1,0 +1,108 @@
+{
+  "texture": "sprites/objects/liquid_geysers.png",
+  "frameWidth": 68,
+  "frameHeight": 68,
+  "pivot": [
+    0,
+    0
+  ],
+  "gutter": 2,
+  "clips": {
+    "acid_column": {
+      "row": 0,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "acid_mouth": {
+      "row": 1,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "acid_crown": {
+      "row": 2,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "acid_crest": {
+      "row": 3,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "water_column": {
+      "row": 4,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "water_mouth": {
+      "row": 5,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "water_crown": {
+      "row": 6,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "water_crest": {
+      "row": 7,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "lava_column": {
+      "row": 8,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "lava_mouth": {
+      "row": 9,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "lava_crown": {
+      "row": 10,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "lava_crest": {
+      "row": 11,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "icewater_column": {
+      "row": 12,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "icewater_mouth": {
+      "row": 13,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "icewater_crown": {
+      "row": 14,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "icewater_crest": {
+      "row": 15,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    }
+  }
+}

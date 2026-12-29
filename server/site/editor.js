@@ -221,6 +221,7 @@ function draw() {
         g.fillRect(x, y, ow, oh);
         g.strokeStyle = rgba(col, 1);
         g.strokeRect(x + 0.5, y + 0.5, Math.max(1, ow - 1), Math.max(1, oh - 1));
+        liquidJets(g, o, S, z);
     }
     const mark = (id, color, dash) => {
         const o = id ? find(id) : null;
@@ -272,6 +273,56 @@ function draw() {
             g.restore();
         }
     }
+}
+
+/// Simulation 48 (game/gameplay/LiquidJets.h): what the game's editor outlines too — a geyser's column at its full
+/// height over its mouth (the middle of the bottom of its frame), a pool's waves (their surface at rest in time, the
+/// line of its highest crest: its banks must rise above it).
+const LIQUID_COLOURS = { water: "#6ebeff", icewater: "#a8d8ff", lava: "#ff8c3c", acid: "#9dff3a" };
+function liquidJets(g, o, S, z) {
+    const p = o.props ?? {};
+    const num = (v, d, lo, hi) => Math.max(lo, Math.min(hi, typeof v === "number" && Number.isFinite(v) ? v : d));
+    const [rx, ry, rw, rh] = o.rect;
+    if (o.type === "geyser") {
+        const w = num(p.columnWidth, 2, 1, 16) * 16;
+        const h = num(p.columnHeight, 8, 1, 60) * 16;
+        const cx = rx + rw / 2;
+        const [x, y] = S(cx - w / 2, ry + rh - h);
+        g.save();
+        g.strokeStyle = LIQUID_COLOURS[p.kind] ?? LIQUID_COLOURS.water;
+        g.fillStyle = g.strokeStyle;
+        g.globalAlpha = 0.18;
+        g.fillRect(x, y, w * z, h * z);
+        g.globalAlpha = 1;
+        g.setLineDash([5, 4]);
+        g.strokeRect(x + 0.5, y + 0.5, w * z, h * z);
+        g.restore();
+        return;
+    }
+    if (o.type !== "liquid" || (p.forme ?? "bassin") !== "bassin") return;
+    const amp = Math.min(num(p.swell, 0, 0, 8) * 16, Math.max(0, rh - 8));
+    if (amp <= 0) return;
+    const len = num(p.swellLength, 12, 2, 200) * 16;
+    const standing = p.swellMotion === "standing";
+    g.save();
+    g.strokeStyle = LIQUID_COLOURS[p.kind] ?? LIQUID_COLOURS.acid;
+    g.lineWidth = 2;
+    g.beginPath();
+    for (let dx = 0; dx <= rw; dx += 4) {
+        const lift = standing ? amp * Math.cos((2 * Math.PI * dx) / len) : amp * Math.sin((2 * Math.PI * dx) / len);
+        const [x, y] = S(rx + dx, ry - lift);
+        dx ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = "#ffdc78";
+    g.lineWidth = 1;
+    g.setLineDash([5, 4]);
+    const [ax, ay] = S(rx, ry - amp);
+    g.beginPath();
+    g.moveTo(ax, ay);
+    g.lineTo(ax + rw * z, ay);
+    g.stroke();
+    g.restore();
 }
 
 /// The stops of a moving platform's route from its place, as the game reads them (LevelZones::routePoints):
