@@ -310,7 +310,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         w.particles().emit("shield_hit", center(), 1.0f);
         return false;
     }
-    if (invulnTimer_ > 0.0f) return false;
+    if (invulnTimer_ > 0.0f && !dmg.pastInvulnerability) return false;
     // L'Outremonde (docs/OUTREMONDE.md, « Compagnons ») : a blow that would land, stopped by what guards her there (never set
     // anywhere else: a campaign level, a raid and their replays play as before).
     if (w.blowGuard && w.blowGuard(*this, dmg)) return false;
@@ -542,6 +542,13 @@ void Player::render(RenderContext& ctx) const {
     if (phasedTimer_ > 0.0f) tint = Color{176, 120, 255, 120};
     Rect src = anim.sourceRect();
     Rect dst = anim.destRect(f, flip);
+    if (pipeHold_ > 0.0f && (vortexScale_ < 1.0f || vortexTurn_ != 0.0f)) {  // a black hole: turned and shrunk about her middle
+        const Vec2 mid{f.x, dst.y + dst.h * 0.5f};
+        dst = {mid.x - (mid.x - dst.x) * vortexScale_, mid.y - (mid.y - dst.y) * vortexScale_, dst.w * vortexScale_, dst.h * vortexScale_};
+        const Vec2 pivot = mid - dst.pos();
+        ctx.r.drawWorldTexture(tex, &src, dst, Color{220, 190, 255, tint.a}, BlendMode::Alpha, flip, vortexTurn_, &pivot);
+        return;
+    }
     if (pipeHold_ > 0.0f) {  // 2.186: in a pipe, only what is out of its mouth
         const float keep = pipeHideBelow_ ? pipeClipY_ - dst.y : dst.bottom() - pipeClipY_;
         if (keep <= 0.0f) return;

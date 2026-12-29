@@ -25557,6 +25557,10 @@
     "bulle": "bubble",
     "capsule": "capsule",
     "nuages": "clouds",
-    "Hélicoptère": "Helicopter"
+    "Hélicoptère": "Helicopter",
+    "Attraction (cases)": "Pull (tiles)",
+    "Cœurs perdus": "Hearts lost",
+    "Hauteur au-dessus de la bande où Nova est attirée vers le bas, assez doucement pour qu'un saut, le Dash ou l'Hélicoptère l'en sortent": "Height above the band where Nova is drawn down, gently enough for a jump, the Dash or the Helicopter to get her out",
+    "Une bande au bas d'une salle sans sol : qui la touche est avalé, perd ses cœurs et réapparaît sur le dernier appui sûr de la salle. Les créatures, les tirs et les caisses qui y tombent disparaissent.": "A band at the bottom of a room with no ground: whoever touches it is swallowed, loses hearts and reappears on the room's last safe footing. Creatures, shots and crates that fall into it vanish."
   }
 }

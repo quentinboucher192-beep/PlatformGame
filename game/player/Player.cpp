@@ -95,6 +95,14 @@ void Player::holdInPipe(Vec2 feet, float clipY, bool hideBelow) {
     pipeHold_ = 1.5f / 120.0f;  // until her own step has run (the entities step before the players)
     pipeClipY_ = clipY;
     pipeHideBelow_ = hideBelow;
+    vortexTurn_ = 0.0f;
+    vortexScale_ = 1.0f;
+}
+
+void Player::holdInVortex(Vec2 feet, float turnDeg, float scale) {
+    holdInPipe(feet, 1e9f, true);  // nothing of her cut
+    vortexTurn_ = turnDeg;
+    vortexScale_ = std::clamp(scale, 0.0f, 1.0f);
 }
 
 void Player::startRespawnAnimation() {
