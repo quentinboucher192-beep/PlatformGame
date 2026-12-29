@@ -39,7 +39,7 @@ EMET = {"lever": {"activate", "deactivate"}, "receptor": {"activate", "deactivat
         "cracked_wall": {"break"}, "hit_block": {"activate", "break"}, "key_door": {"open"}, "color_key": {"collect"},
         "checkpoint": {"checkpoint"},
         **dict.fromkeys(("shard", "heart_container", "relic", "power_unlock", "health_orb", "energy_orb", "om_coffre", "om_objet"), {"collected"}),
-        **dict.fromkeys(("power_gate", "color_switch", "bomb", "bounce_pad", "boost_pad", "cannon", "pipe", "portal"), {"activate"})}
+        **dict.fromkeys(("power_gate", "color_switch", "bomb", "bounce_pad", "bounce_slope", "boost_pad", "cannon", "pipe", "portal"), {"activate"})}
 GARDES = {"shard", "heart_container", "relic", "power_unlock", "om_coffre", "om_objet", "checkpoint"}
 COMMANDES = {"lever", "receptor", "pressure_plate", "combat_zone", "enemy", "trigger", "color_key", "bomb", "energy_orb"}
 PORTES = {"door", "key_door", "cracked_wall"}
@@ -4191,6 +4191,50 @@ def piste_elan(K, R, v):
     for p in K.passages(R):
         K.preuve(R, "le départ de la piste depuis " + p, p, depart)
 
+
+# ------------------------------------------------------------------------------ le parcours de la Boule (éteint : ETEINT)
+# Les parcours (docs/LEVEL_FORMAT.md « Les parcours », docs/OUTREMONDE.md « Les parcours de la Boule ») : une piste au sol
+# qui enchaîne un turbo, un looping qui demande plus que la pointe de la Boule, un tremplin incliné par-dessus une haie, un
+# second turbo et un battant (om_battant) que seule une Boule lancée pousse ; la récompense derrière. Sa géométrie est jouée
+# par tests/test_parcours.cpp (« a course of the Boule ») : la Boule passe, Nova bute au battant, la Boule sans ses turbos
+# lâche l'anneau. Le solveur des preuves ne joue que Nova : il prouve l'accès au départ, l'accès la refuse au trésor.
+
+
+@type_de_salle(depuis=(ETEINT,), tension=2)
+def parcours_boule(K, R, v):
+    """En Boule, enchaîner turbo, looping, tremplin incliné et turbo pour pousser le battant au bout de la piste.
+    1 La piste droite : turbo, looping (vitesse_min 330), tremplin à 30° par-dessus une haie de 3 tuiles, turbo, battant,
+      la niche du trésor contre le mur.
+    (2, Le quart de pipe, 3, Les rebonds en zigzag, 4, Le looping double, et 5, La piste à l'envers, ne sont pas écrites.)"""
+    if R.cases != (1, 1):
+        raise K.Impossible("pensée pour une case")
+    L, F, T = K.L, R.F, K.T
+    W = 58
+    col, s = _parcours_bande(K, R, W, F - 12)
+    gain = _parcours_fiche(K, R, ("eclats", "objet"), mecanique="")
+    x = lambda u0, u1: col(u0, u1)[0]
+    vers_mur = "left" if s > 0 else "right"
+    # La niche du trésor contre le mur, fermée par le battant (un mur pour Nova et son Dash).
+    L.solid(*col(0, 9), F - 5, F - 4, K.ROCK)
+    L.obj("om_battant", [x(8, 9) * T, (F - 4) * T, T, 4 * T])
+    tresor = _parcours_tresor(K, R, gain, *col(1, 7), F)
+    # Le second turbo : la vitesse qui pousse le battant (240 px/s au moins).
+    L.boost(*col(10, 15), F, vers_mur, 600)
+    # La haie, et le tremplin qui la fait franchir (incliné vers le mur, son bas au ras du sol).
+    L.solid(*col(20, 23), F - 3, F, K.ROCK)
+    L.obj("bounce_slope", [x(26, 31) * T, F * T - 28, 5 * T, 16], props={"angle": -30 if s > 0 else 30, "restitution": 0.9, "min": 60, "max": 900})
+    # Le looping : il demande 330 px/s, plus que la pointe de la Boule (300) ; le premier turbo les lui donne.
+    L.obj("om_gouttiere", [x(32, 44) * T, (F - 7) * T, 12 * T, 7 * T], props={"style": "looping", "vitesse_min": 330})
+    L.boost(*col(46, 52), F, vers_mur, 700)
+    depart = (sum(col(54, 56)) / 2, F)
+    L.sign(sum(col(53, 55)) / 2, F, "En Boule, roule vers le mur sans lâcher la direction : le turbo te lance dans le looping, le "
+           "tremplin par-dessus la haie, le second turbo pousse le battant.")
+    c0, c1 = col(0, W)
+    K.calme(R, c0, F - 12, c1, F)
+    K.tiers(R, top_limit=F - 13)
+    for p in K.passages(R):
+        K.preuve(R, "le départ de la piste depuis " + p, p, depart)
+    K.sans(R, [], tresor)  # sans la Boule (le battant est un mur), le trésor reste hors d'atteinte
 
 # ------------------------------------------------------------------------------ les grandes salles et l'étal (éteints : 99)
 # Rien d'ici n'entre dans le tirage pondéré : `grand_repere` et `antre_du_gardien` sont « unique » (poids 0), et `etal` attend sa

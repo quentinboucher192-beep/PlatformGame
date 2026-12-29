@@ -25437,6 +25437,7 @@
     "Élévation (°)": "Elevation (°)",
     "Pour bâtir des parcours de Boule (éditeur, catégorie Plateformes) : la surface rebondissante, une plaque inclinable au degré près qui renvoie des deux côtés avec l'élan accumulé, et le turbo orienté (l'accélérateur avec un angle, au sol comme en l'air). Les gouttières gagnent le quart de pipe et une vitesse minimale pour tenir un looping. Chaque forme de Nova y réagit à sa façon, et toutes les surfaces et plateformes (mobiles, nuages lestés, tapis, rebonds, fragiles, au rythme) ont été vérifiées avec les huit formes.": "To build Ball courses (editor, Platforms category): the bounce surface, a plate you can tilt to the degree that throws you back from both sides with the momentum you built up, and the aimed boost (the boost pad with an angle, on the ground or in the air). Gutters gain the quarter pipe and a minimum speed to hold a loop. Each of Nova's forms reacts in its own way, and every surface and platform (moving, weighted clouds, conveyors, bouncers, crumbling, rhythm) has been checked with all eight forms.",
     "pipe": "pipe",
-    "Acide (Flood)": "Acid (Flood)"
+    "Acide (Flood)": "Acid (Flood)",
+    "En Boule, roule vers le mur sans lâcher la direction : le turbo te lance dans le looping, le tremplin par-dessus la haie, le second turbo pousse le battant.": "As the Ball, roll towards the wall without letting go of the direction: the turbo sends you into the loop, the kicker over the hedge, the second turbo pushes the flap."
   }
 }
