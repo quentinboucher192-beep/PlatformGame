@@ -437,7 +437,9 @@ réécrivait les réponses de Cosmic Online (`online/campaign/unlocks.json`, `on
 `_forces`, `_creatures`, `_formes`), `saves/news.json` et les index des révisions (`online/campaign/index.json`,
 `online/enemies/index.json`) — un antivirus qui lit chaque fichier écrit en fait un arrêt. Depuis 2.237 elles passent
 par l'écriture en arrière-plan (`FileUtil::saveJsonSoon`, `writeTextAtomicSoon`), relues aussitôt comme les sauvegardes.
-Vérifié par `tests/test_main_thread_writes.cpp` (« the files Cosmic Online gives back at each start… »).
+Les défis du jour (`saves/challenges/daily-…json`, six au premier lancement de chaque jour) aussi. Mesure (`strace`,
+jeu fenêtré) : deuxième lancement, 7 fichiers écrits par le fil principal avant, 0 après ; premier lancement d'un dossier
+neuf, 18 avant, 5 après (ceux d'une installation neuve, une seule fois). Vérifié par `tests/test_main_thread_writes.cpp` (« the files Cosmic Online gives back at each start… »).
 
 ### La fenêtre réduite hors des mesures (2.237)
 
