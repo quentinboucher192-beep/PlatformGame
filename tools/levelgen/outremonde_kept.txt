@@ -217,6 +217,7 @@ coeur_3152_3048 heart_container
 coeur_6880_1256 heart_container
 coeur_7168_3832 heart_container
 coeur_9128_8424 heart_container
+coeur_9336_34808 heart_container
 coffre_-10144_26224 om_coffre
 coffre_-10528_3184 om_coffre
 coffre_-10560_3824 om_coffre
@@ -12224,6 +12225,7 @@ gardien_-4128_32608 enemy
 gardien_-4240_31232 enemy
 gardien_-4960_30592 enemy
 gardien_-7232_33888 enemy
+gardien_11264_34912 enemy
 gardien_1888_4448 enemy
 gardien_2576_9568 enemy
 gardien_2864_33792 enemy
