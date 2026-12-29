@@ -45,7 +45,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Gardien | L'Aïeule-Racine, au fond des Racines |
 | Créatures | 236 posées (55 avant la 2.200.0), des 8 espèces des Racines ; leur deuxième vague viendra après |
 | Grands repères | 4 arbres creux (2.200.0), à 20 passages au moins l'un de l'autre |
-| La Mer de nuages (2.235) | 41 salles sous les Racines, dans leur propre fichier (`nuages.json`). Depuis la 2.237, **aucun sol** : au bas de chaque salle, un trou noir (« Le trou noir » plus bas) ; il ne reste que de petits seuils de nuage devant les passages et sous la balise. Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Trois créatures depuis la 2.236 (Virebise, Piqueciel, Tonnebond) ; son gardien depuis la 2.237 : **Le Berger des lunes**, un volant, dans la bergerie (à droite de r7_54), qui donne l'Hélicoptère |
+| La Mer de nuages (2.235) | 41 salles sous les Racines, dans leur propre fichier (`nuages.json`). Depuis la 2.237, **aucun sol** : au bas de chaque salle, un trou noir (« Le trou noir » plus bas) ; depuis la 2.238 il va d'un mur à l'autre, et ce qui était au sol (le palier d'une porte, le pied d'un escalier, la balise, le tuyau de la couture) se tient sur un nuage juste au-dessus. Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Trois créatures depuis la 2.236 (Virebise, Piqueciel, Tonnebond) ; son gardien depuis la 2.237 : **Le Berger des lunes**, un volant, dans la bergerie (à droite de r7_54), qui donne l'Hélicoptère |
 
 ## Les règles
 
@@ -787,6 +787,17 @@ haut environ. Le générateur (`tools/levelgen`) le pose ; il est aussi dans les
   `sprites/objects/black_hole.png`, faite par `tools/assetgen/environment/black_hole.py` (`--x4 DOSSIER` écrit la même
   ×4 sous `DOSSIER/sprites/objects/`, `--check` vérifie celle de `assets/`).
 * Tests : `tests/test_black_hole.cpp` (un petit niveau à lui, rien dans `data/`).
+* **D'un mur à l'autre** (2.238, demandé par les joueurs : « le sol n'est pas un vrai trou noir ») : plus aucun morceau de
+  sol nu. Ce qui avait besoin d'un sol se pose sur un nuage (`oneway` `cloud_puff`) à `LEVE` = 3 cases du sol, juste au-dessus
+  de la bande : le palier d'une porte au sol (7 cases ; son seuil dans le mur, un banc de nuage `appui_<cx>_<cy>`, monte
+  d'autant, l'ouverture garde ses 7 cases), le pied de l'escalier d'un trou du plafond (19 cases, sa première marche fondue
+  dedans), la balise et son orbe de vie (16 cases), le tuyau de la couture et son panneau (12 cases). Seule la trappe d'un
+  trou dans le sol garde son **puits** à travers la bande, de la largeur de la trappe (6 cases, un nuage elle aussi : Bas +
+  Saut pour la passer), avec un petit nuage de 3 cases de chaque côté. Les nouveaux objets ont un id à eux
+  (`<salle>_palier_<x>`, `<salle>_trou_noir_<x>`, `appui_…`) : les numéros des autres objets du monde ne changent pas.
+* **Les balises gardent leur nom** : un id de balise est sa place (`balise_<x>_<y>`) ; celles des Nuages, montées sur leur
+  nuage, gardent le nom de la place où elles ont été livrées, au sol (`_place` dans le générateur), que les sauvegardes
+  nomment. La réapparition se fait sur le nuage (le bas de la balise).
 
 ## Vies et objets (étape 2)
 
