@@ -247,6 +247,7 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
             da = dc;
         }
     }
+    std::vector<Vec2> arc;  // the dome's outline, from its left foot to its right
     {  // the dome: a fan of the same sheet from the middle of its base, a half ellipse up to the summit
         const float de = mouth.y - end;
         float vBase = kFrame - std::fmod(de + scroll, kFrame);
@@ -257,12 +258,14 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
         const int centre = strip.add({mouth.x, end}, {src0.x + src0.w * 0.5f, src0.y + vBase}, cb);
         constexpr int kSteps = 14;
         int prev = -1;
+        arc.clear();
         for (int i = 0; i <= kSteps; ++i) {
             const float a = 3.14159265f * static_cast<float>(i) / kSteps;  // 0: its left foot, π: its right
             const float cx = -std::cos(a), sy = std::sin(a);
             const float hx = cx < 0.0f ? hl : hr;
             const Vec2 p{mouth.x + cx * hx, end - sy * (end - c.y) * (1.0f + 0.04f * std::sin(t * 7.0f + cx * 3.0f))};
             const int id = strip.add(p, {src0.x + src0.w * (0.5f + 0.5f * cx), src0.y + vBase - (vBase - vTop) * sy}, cb);
+            arc.push_back(p);
             if (prev >= 0) strip.idx.insert(strip.idx.end(), {centre, prev, id});
             prev = id;
         }
@@ -273,9 +276,35 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
         r.drawGeometry(&tex, strip.v, strip.idx, BlendMode::Additive);
         r.drawWorldGlow({mouth.x, c.y + c.h * 0.5f}, std::max(width, c.h * 0.5f), glow.withAlphaF(0.25f * alpha));
     }
+    // The foam along the dome (the surface one lands on reads at a glance, as the crest of a wave does): the crest's
+    // bright line laid along its outline, strongest at its summit.
+    if (const AnimationClip* crestClip = fx->clip(k + "_crest"); crestClip && arc.size() > 2) {
+        const Rect fs = liquidFrame(*fx, *crestClip, frameAt(*crestClip, t));
+        Mesh foam(r.view(), tex);
+        const Vec2 mid{mouth.x, end};
+        float u = 0.0f;
+        for (size_t i = 0; i + 1 < arc.size(); ++i) {
+            const Vec2 a0 = arc[i], a1 = arc[i + 1];
+            auto out = [&](Vec2 p) {
+                const Vec2 d{p.x - mid.x, p.y - mid.y};
+                const float l = std::max(0.001f, std::sqrt(d.x * d.x + d.y * d.y));
+                return Vec2{d.x / l, d.y / l};
+            };
+            const float seg = std::hypot(a1.x - a0.x, a1.y - a0.y);
+            const float k0 = std::sin(3.14159265f * i / (arc.size() - 1)), k1 = std::sin(3.14159265f * (i + 1) / (arc.size() - 1));
+            const SDL_FColor c0 = fcolor(Color::white(), alpha * 0.85f * k0), c1 = fcolor(Color::white(), alpha * 0.85f * k1);
+            const Vec2 n0 = out(a0), n1 = out(a1);
+            const float ua = fs.x + std::fmod(u, kFrame - 8.0f), ub = ua + std::min(seg, 8.0f);
+            const float v0 = fs.y + kCrestRow - 6.0f, v1 = fs.y + kCrestRow + 6.0f;
+            foam.quad(foam.add({a0.x + n0.x * 5.0f, a0.y + n0.y * 5.0f}, {ua, v0}, c0), foam.add({a1.x + n1.x * 5.0f, a1.y + n1.y * 5.0f}, {ub, v0}, c1),
+                      foam.add({a1.x - n1.x * 5.0f, a1.y - n1.y * 5.0f}, {ub, v1}, c1), foam.add({a0.x - n0.x * 5.0f, a0.y - n0.y * 5.0f}, {ua, v1}, c0));
+            u += seg;
+        }
+        r.drawGeometry(&tex, foam.v, foam.idx, BlendMode::Additive);
+    }
     // What spills from its top: two thin sheets falling on either side, drops (its frame's summit on row 20, the
     // sheets leaving at 9 px either side of its middle: laid on the dome's shoulders).
-    // Each half of the frame on its own shoulder (its sheet leaves 9 frame px from the middle), never blown up past
+    // Each half of the frame on its own shoulder (its sheet leaves 8 frame px from the middle), never blown up past
     // 1.5 × (beyond, its pixels would show).
     const float sc = std::clamp(hw0 / 12.0f, 0.6f, 1.5f);
     const float shoulder = hw0 * 0.8f;
@@ -284,9 +313,9 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
     const SDL_FColor spill = fcolor(Color::white(), alpha * std::clamp(state.height / 24.0f, 0.0f, 1.0f));
     Mesh cap(r.view(), tex);
     for (int side = -1; side <= 1; side += 2) {
-        // frame x (from its middle) -32..0 (left) or 0..32 (right), the shoulder (∓9) on mouth.x ∓ shoulder
+        // frame x (from its middle) -32..0 (left) or 0..32 (right), the shoulder (∓8) on mouth.x ∓ shoulder
         const float f0 = side < 0 ? -32.0f : 0.0f, f1 = side < 0 ? 0.0f : 32.0f;
-        auto wx = [&](float f) { return mouth.x + side * shoulder + (f - side * 9.0f) * sc; };
+        auto wx = [&](float f) { return mouth.x + side * shoulder + (f - side * 8.0f) * sc; };
         const float u0 = cs.x + 32.0f + f0, u1 = cs.x + 32.0f + f1;
         const float x0 = wx(f0), x1 = wx(f1), y1 = top + kFrame * sc;
         cap.quad(cap.add({x0, top}, {u0, cs.y}, spill), cap.add({x1, top}, {u1, cs.y}, spill),

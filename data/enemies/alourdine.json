@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "alourdine",
+  "name": "Alourdine",
+  "description": "Une méduse de brume grise. Elle referme autour de toi un cercle de signes violets : restes-y, et tes sauts retombent court.",
+  "family": "flying",
+  "animation": "animations/alourdine.json",
+  "size": [
+    20,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 240,
+  "attackRange": 220,
+  "loseRange": 300,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 120,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "cercle_pesant",
+      "name": "Cercle pesant",
+      "type": "hex",
+      "damage": 0,
+      "range": 220,
+      "telegraph": 0.7,
+      "active": 1.2,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "radius": 56,
+      "curse": 0.7,
+      "duration": 4,
+      "lead": 0.4
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe066",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

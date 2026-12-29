@@ -429,6 +429,44 @@ relues à ×1 par un ouvrier, les plus grosses d'abord, et les nouvelles décid�
 le dit sous l'option ; les rapports ont `hires_guard` = 1. Auto et Désactivées ne changent pas. Vérifié par
 `tests/test_asset_hires.cpp` (« « Activées » keeps to Auto's budget… »).
 
+### Les envois à la carte graphique (2.238)
+
+Rapports 2.236.1 et 2.237.0 (Intel UHD, 7,8 Go de mémoire) : dans L'Outremonde, le jeu engageait 3,3 à 3,9 Go
+alors que le tas, les textures et les sons n'en expliquaient que 600 Mo (`mem_other_mb` 2 873). Le PC, plein à 92 %,
+paginait : 8 à 20 images/s pendant des minutes, et même 20 images/s dans le menu principal, où « Affichage à l'écran »
+prenait 50 ms par image pour un rendu de 0,5 ms. Quand ces 3 Go sont partis (le pilote les a rendus, 20 s après la
+sortie du jeu), le menu est revenu aussitôt à 60 images/s. Les deux rapports montraient la même image, vers 85 s, dans
+la pause : « Rendu : terrain », 2,2 s et 782 000 défauts de page, soit environ 3 Go touchés d'un coup. Le blocage du
+rapport 2.235.0 avait d'ailleurs sa pile dans `igd10um64xe.DLL` sous `TerrainRenderer::renderStill`.
+
+La cause est la façon dont SDL envoie les dessins en Direct3D 11 (`SDL_render_d3d11.c`, `D3D11_UpdateVertexBuffer`) :
+- SDL a 8 tampons de sommets, utilisés tour à tour. Chacun prend la taille du plus long envoi qu'il a reçu, et ne
+  rapetisse jamais.
+- Chaque envoi est écrit en mode « discard ». Tant que la carte lit encore les envois précédents de l'image, le pilote
+  donne donc un tampon neuf, de toute la taille du tampon, même pour un envoi minuscule.
+- L'image de la carte de la pause (`GameScene::renderMapView`) dessine tout le monde exploré. Ses objets partaient en
+  envois de plusieurs Mo, puis le terrain en un envoi par morceau (le `SDL_FlushRenderer` de 2.193 dans
+  `renderStill`, contre la file de SDL qui ne rend jamais sa mémoire) : des milliers de petits envois, chacun dans un
+  tampon de plusieurs Mo.
+
+Depuis 2.238, `Renderer` compte ce qu'il met dans la file et l'envoie au plus tous les `Renderer::kMaxBatchVertices`
+sommets (12 288 : 2 048 images, 384 Ko). Les tampons de SDL ne dépassent donc plus 384 Ko. Le pilote ne prend plus que
+le volume réellement dessiné, et la file de SDL reste petite elle aussi : l'envoi par morceau de `renderStill` est
+retiré. Les changements de cible passent par `Renderer::setTarget` ou `setTargetRaw`, pour que le compte reparte de
+zéro là où SDL envoie lui-même.
+
+Mesure sur le monde livré, entièrement exploré (`COSMIC_OM_BANC=data/outremonde/outremonde.json cosmic_tests "outremonde
+banc carte"`), avec le modèle des 8 tampons de SDL :
+
+| image de la carte | envois | plus long envoi | pris au pilote pour l'image | pour l'image de jeu suivante |
+|---|---|---|---|---|
+| avant (2.237) | 8 888 | 7,2 Mo | 2 282 Mo | 19 Mo |
+| après (2.238) | 412 | 384 Ko | 154 Mo (le volume dessiné) | 7,5 Mo |
+
+Les pixels sont les mêmes : `tests/test_memory_budget.cpp` (« what is drawn goes to the graphics card in queues of at
+most 2 048 images ») compare l'image avec et sans la borne, et vérifie qu'aucun envoi ne la dépasse. Les 154 Mo restants
+sont le volume réel de l'image : environ 840 000 images de terrain et d'objets pour un monde entier.
+
 ### Le rapport écrit pendant la partie (2.237)
 
 Rapport 2.236.1 (L'Outremonde, 25 min) : des minutes entières entre 15 et 35 images/s, écrit seulement parce que le

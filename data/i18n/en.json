@@ -25616,6 +25616,21 @@
     "Le démarrage n'écrit plus ses fichiers pendant l'affichage : fini l'arrêt d'une demi-seconde sur certains PC.": "Startup no longer writes its files while drawing: no more half-second freeze on some PCs.",
     "Textures haute résolution sur Activées : quand la mémoire du PC est presque pleine, elles se limitent comme en Auto, au lieu de faire ramer le jeu.": "High-resolution textures set to On: when the PC's memory is almost full, they are limited as in Auto instead of slowing the game down.",
     "Quand le jeu reste sous 20 images/s pendant une demi-minute, il écrit un rapport de lenteur tout de suite (ADMINISTRATION > Rapports), même si la partie se termine mal ensuite.": "When the game stays under 20 frames per second for half a minute, it writes a slowness report right away (ADMINISTRATION > Reports), even if the session ends badly afterwards.",
-    "L'Outremonde : la simulation coûte jusqu'à 40 % de moins quand beaucoup de créatures sont éveillées (plateformes mobiles), pour plus d'images par seconde sur les PC modestes.": "L'Outremonde: the simulation costs up to 40% less when many creatures are awake (moving platforms), for a higher frame rate on modest PCs."
+    "L'Outremonde : la simulation coûte jusqu'à 40 % de moins quand beaucoup de créatures sont éveillées (plateformes mobiles), pour plus d'images par seconde sur les PC modestes.": "L'Outremonde: the simulation costs up to 40% less when many creatures are awake (moving platforms), for a higher frame rate on modest PCs.",
+    "Alourdine": "Heavyjelly",
+    "Bourrade": "Shove",
+    "Cercle pesant": "Heavy ring",
+    "Crèvenue": "Cloudpecker",
+    "Deux petites boules d'orage qui ne se quittent pas : un fil d'éclair court entre elles. Celle qui reste relève l'autre.": "Two little balls of storm that never part: a thread of lightning runs between them. The one left standing raises the other.",
+    "Givron": "Frostling",
+    "Grêle marquée": "Marked hail",
+    "Haleine de givre": "Frost breath",
+    "Jumeclair": "Twinspark",
+    "Trait de foudre": "Lightning stroke",
+    "Un oiseau de grêle au bec de glace. Il pique ton nuage de trois marques, et le nuage crève là où elles sont.": "A bird of hail with a beak of ice. It pecks three marks into your cloud, and the cloud bursts where they are.",
+    "Une boule de givre assise sur son nuage, qui ne le quitte jamais. Quand elle souffle, tous les nuages autour gèlent : on y glisse jusqu'au bord.": "A ball of hoarfrost sitting on its cloud, which it never leaves. When it breathes, every cloud around freezes: you slide right to the edge.",
+    "Une hirondelle d'orage qui trace d'un cri une colonne dans le ciel. La foudre tombe dedans juste après : sors-en.": "A storm swallow that cries a column into the sky. The lightning falls down it a moment later: get out of it.",
+    "Une méduse de brume grise. Elle referme autour de toi un cercle de signes violets : restes-y, et tes sauts retombent court.": "A jellyfish of grey mist. It closes a ring of violet signs around you: stay inside, and your jumps fall short.",
+    "Zébrelle": "Zigswallow"
   }
 }
