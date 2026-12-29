@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <deque>
 #include <map>
 #include <memory>
@@ -148,6 +149,19 @@ public:
     /// still to come (queued, decoding, decoded or being sent).
     size_t pumpPrefetch(double budgetMs);
     size_t prefetchPending() const;
+    /// 2.237 (docs/PERFORMANCE.md « La carte de la pause »): images drawn small — the pause map's picture, the whole level
+    /// a few times smaller than in the game. Between begin and end, an image whose pixels are asked for is read at ×1
+    /// (a ×2 / ×4 file reduced, never its own pixels: up to 16 times less memory), and remembered; releaseSmall() gives
+    /// back the pixels so read once the picture holds them (read again, at the scale decided then, when next drawn).
+    /// Nested calls count. The owner's thread.
+    void beginSmallDraw() { ++smallDraw_; }
+    void endSmallDraw() { smallDraw_ = std::max(0, smallDraw_ - 1); }
+    bool smallDrawing() const { return smallDraw_ > 0; }
+    /// The images read for a small drawing that hold their pixels give them back (those still being read are kept for
+    /// a next call; those no longer read anywhere forgotten). Never during a small drawing. Returns how many gave them.
+    size_t releaseSmall();
+    /// The images read for a small drawing not given back yet (held or still being read).
+    size_t smallHeld() const;
     /// 2.143, tests: images read at once when asked for (false: as before 2.143), or when first drawn (true, the game).
     void setLazyTextures(bool on) { lazyTextures_ = on; }
     /// 2.143.1: a texture drawn before its pixels are decoded waits for them (true: the automated checks, headless,
@@ -362,6 +376,12 @@ private:
     uint64_t smallMaxBytes_ = 256u << 10;
     std::unordered_set<std::string> pinned_;  // 2.143.1: cache keys (path|p, path|l)
     size_t pixelsDropped_ = 0;
+    int smallDraw_ = 0;                          // 2.237: beginSmallDraw / endSmallDraw
+    std::unordered_set<std::string> smallAsked_;  // 2.237: cache keys read at ×1 for a small drawing
+    /// 2.237: `key` (its texture `t`, holding pixels) gives them back, read again from its file when next drawn.
+    void dropToLazy(const std::string& key, const TexturePtr& t);
+    /// 2.237: something decodes or sends `key` (queued, decoding, decoded, being sent).
+    bool pendingFor(const std::string& key) const;
     size_t piecesSent_ = 0, chunkedUploads_ = 0;
     // 2.143.1: a large image being sent in pieces of rows (pumpPrefetch), its texture handed out without its pixels
     // until the last piece.

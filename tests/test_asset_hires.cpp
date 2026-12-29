@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <string>
 #include <thread>
@@ -713,6 +714,81 @@ TEST_CASE("high-res textures: a ×2 file held on this computer, checked and draw
     CHECK(held->width() == 80);
     held.reset();
     res.setDisplayOverrides({});
+    res.clearCaches();
+    app.shutdown();
+    fs::remove_all(root);
+}
+
+TEST_CASE("high-res textures: an image read for the pause map (drawn small) is read at ×1, then given back (2.237)") {
+    // The 2.235.0 report: the pause map of L'Outremonde drew the whole level in its picture, and every enemy's sheet it
+    // reached was read at its own scale (×4: 168 Mo for one boss) — the textures from 502 Mo to 1078 Mo on a PC with
+    // 52 Mo free, the graphics driver stopped 7 to 12 s.
+    Application app;
+    CHECK(initHeadless(app));
+    Renderer& r = app.renderer();
+    ResourceManager& res = app.resources();
+    res.clearCaches();
+    const fs::path root = freshDir("small");
+    const std::string rel = "textures/fx/dust.png";
+    const fs::path x4 = root / "dust_x4.png";
+    writeEnlarged(rel, 4, x4);
+    res.setHiresMode(hires::Mode::On);
+    res.setDisplayOverrides({{rel, hires::DisplayFile(x4, 4)}});
+    CHECK(drain(res));
+    TexturePtr held = res.texture(rel);
+    auto draw = [&] { shot(r, 80, 16, [&] { r.drawTexture(*held, nullptr, {0, 0, 80, 16}); }); };
+    // Its pixels given back, read again when next drawn (as in the game: the image of an enemy far away).
+    auto giveBack = [&] {
+        res.releaseUnused(0.0, 1e9, 0.0, 0);
+        CHECK(!held->loaded());
+    };
+    const auto original = shot(r, 80, 16, [&] { r.drawTexture(*held, nullptr, {0, 0, 80, 16}); });
+    CHECK(held->scale() == 4);
+    giveBack();
+
+    for (bool waits : {true, false}) {
+        res.setDrawWaits(waits);
+        // Drawn small: read at ×1 (16 times lighter), remembered; nothing given back during the drawing.
+        res.beginSmallDraw();
+        draw();
+        CHECK(res.releaseSmall() == 0);
+        res.endSmallDraw();
+        CHECK(drain(res));
+        if (!waits) draw();  // the game's way: decoded by a worker, given at a next frame
+        CHECK(drain(res));
+        CHECK(held->loaded());
+        CHECK(held->scale() == 1);
+        CHECK(held->pixelWidth() == 80);
+        CHECK(held->bytes() == 80u * 16u * 4u);
+        CHECK(res.budget().hires == 0);
+        CHECK(res.smallHeld() == 1);
+        CHECK(worst(shot(r, 80, 16, [&] { r.drawTexture(*held, nullptr, {0, 0, 80, 16}); }), original) <= 2);
+        // Given back once the pause closes; the game's next draw reads it at its own scale again.
+        CHECK(res.releaseSmall() == 1);
+        CHECK(!held->loaded());
+        CHECK(res.smallHeld() == 0);
+        draw();
+        CHECK(drain(res));
+        if (!waits) draw();
+        CHECK(drain(res));
+        CHECK(held->loaded());
+        CHECK(held->scale() == 4);
+        CHECK(held->bytes() == 320u * 64u * 4u);
+        // One the game holds already: drawn small as it is, never given back.
+        res.beginSmallDraw();
+        draw();
+        res.endSmallDraw();
+        CHECK(res.smallHeld() == 0);
+        CHECK(res.releaseSmall() == 0);
+        CHECK(held->loaded());
+        CHECK(held->scale() == 4);
+        std::printf("[small draw] %s: map image %u bytes instead of %u, given back after\n", waits ? "sync" : "async", 80u * 16u * 4u, 320u * 64u * 4u);
+        giveBack();
+    }
+    res.setDrawWaits(true);
+    res.setDisplayOverrides({});
+    res.setHiresMode(hires::Mode::Auto);
+    held.reset();
     res.clearCaches();
     app.shutdown();
     fs::remove_all(root);

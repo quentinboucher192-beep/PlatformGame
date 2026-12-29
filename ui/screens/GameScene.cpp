@@ -1239,6 +1239,11 @@ void GameScene::handleEvent(const SDL_Event& e) {
     }
 }
 
+void GameScene::dropMapPicture() {
+    mapPicture_ = {};
+    g_.app.resources().releaseSmall();
+}
+
 void GameScene::drawMapLevel(const WorldView& v) {
     Renderer& r = g_.app.renderer();
     const std::function<bool(const Rect&)> shown = [this](const Rect& area) { return explored_.seenAny(area); };
@@ -1254,7 +1259,7 @@ void GameScene::drawMapLevel(const WorldView& v) {
 void GameScene::renderMapView(const Rect& dst, const Rect& win, const Rect& box, float scale) {
     if (!world_ || win.w <= 0.0f || win.h <= 0.0f || scale <= 0.0f) return;
     Renderer& r = g_.app.renderer();
-    const ResourceManager& res = g_.app.resources();
+    ResourceManager& res = g_.app.resources();
     MapPicture& p = mapPicture_;
     ++p.waited;
     if (p.needed(box, win, scale, world_->shownTime(), res.prefetchPending())) {
@@ -1283,7 +1288,12 @@ void GameScene::renderMapView(const Rect& dst, const Rect& win, const Rect& box,
             v.screenW = w;
             v.screenH = h;
             v.topLeft = p.cover.pos();
+            // 2.237 (docs/PERFORMANCE.md « La carte de la pause »): the whole level, small — an image read for it is read
+            // at ×1 (a boss's ×4 sheet: 168 Mo, 10 here), kept while the pause is open (the map scrolled is drawn again
+            // without reading them again) and given back when it closes (dropMapPicture).
+            res.beginSmallDraw();
             drawMapLevel(v);
+            res.endSmallDraw();
             SDL_SetRenderTarget(r.sdl(), below);
             r.refreshOutputSize();
             r.setOpacity(opacity);
@@ -2071,6 +2081,8 @@ void GameScene::update(float dt) {
         return;
     }
     if (!world_) return;
+    // 2.237: images read for the pause map's picture that were still being read when the pause closed: given back.
+    if (g_.app.resources().smallHeld() > 0) g_.app.resources().releaseSmall();
     if (opt_.outremonde && (!omCoutures_.empty() || omCouture_ || omCoutureJob_.valid())) outremondeCoudre();  // grand monde, step 5
     // 2.95: a StartPos being prepared (its replay played up to it): nothing else meanwhile.
     if (preroll_) {

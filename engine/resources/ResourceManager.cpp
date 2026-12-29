@@ -997,13 +997,7 @@ size_t ResourceManager::releaseUnused(double nowSeconds, double graceSeconds, do
             bool waiting = false;
             for (const Deferred& d : deferred_) waiting = waiting || d.texture == t;
             if (waiting) continue;
-            t->dropPixels();
-            // 2.151: read again at the scale decided then (a ×2 / ×4 file: Auto's budget may have room again).
-            const auto fs = fileScale_.find(key.substr(0, bar));
-            const int scale = fs == fileScale_.end() ? 1 : fs->second;
-            t->expectScale(scale);
-            t->setPixelSource(this);
-            lazy_[t.get()] = Lazy{t, key, key.substr(0, bar), t->source(), key.compare(bar, std::string::npos, "|p") == 0, -1.0, scale};
+            dropToLazy(key, t);
             ++pixelsDropped_;
         }
     }
@@ -1015,6 +1009,64 @@ size_t ResourceManager::releaseUnused(double nowSeconds, double graceSeconds, do
     if (animationUsed_.size() > animations_.size())
         for (auto it = animationUsed_.begin(); it != animationUsed_.end();) it = animations_.count(it->first) ? std::next(it) : animationUsed_.erase(it);
     return released;
+}
+
+void ResourceManager::dropToLazy(const std::string& key, const TexturePtr& t) {
+    const size_t bar = key.rfind('|');
+    t->dropPixels();
+    // 2.151: read again at the scale decided then (a ×2 / ×4 file: Auto's budget may have room again).
+    const auto fs = fileScale_.find(key.substr(0, bar));
+    const int scale = fs == fileScale_.end() ? 1 : fs->second;
+    t->expectScale(scale);
+    t->setPixelSource(this);
+    lazy_[t.get()] = Lazy{t, key, key.substr(0, bar), t->source(), key.compare(bar, std::string::npos, "|p") == 0, -1.0, scale};
+}
+
+bool ResourceManager::pendingFor(const std::string& key) const {
+    for (const Upload& u : uploads_)
+        if (u.key == key) return true;
+    if (!prefetcher_) return false;
+    std::lock_guard<std::mutex> l(prefetcher_->m);
+    if (prefetcher_->busy.count(key)) return true;
+    for (const Decoded& d : prefetcher_->queue)
+        if (d.key == key) return true;
+    for (const Decoded& d : prefetcher_->done)
+        if (d.key == key) return true;
+    return false;
+}
+
+size_t ResourceManager::releaseSmall() {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (smallDraw_ > 0 || smallAsked_.empty() || !renderer_ || offThread()) return 0;
+    size_t given = 0;
+    for (auto it = smallAsked_.begin(); it != smallAsked_.end();) {
+        auto t = textures_.find(*it);
+        if (t == textures_.end() || !t->second) {  // released meanwhile
+            it = smallAsked_.erase(it);
+            continue;
+        }
+        const TexturePtr& tex = t->second;
+        if (!tex->loaded()) {  // still being read (kept for a next call), or no longer read anywhere (forgotten)
+            it = pendingFor(*it) ? std::next(it) : smallAsked_.erase(it);
+            continue;
+        }
+        const size_t bar = it->rfind('|');
+        if (bar != std::string::npos && !tex->source().empty() && tex->source().front() != '<' && !pinned_.count(*it)) {
+            bool waiting = false;
+            for (const Deferred& d : deferred_) waiting = waiting || d.texture == tex;
+            if (!waiting) {
+                dropToLazy(*it, tex);
+                ++given;
+            }
+        }
+        it = smallAsked_.erase(it);
+    }
+    return given;
+}
+
+size_t ResourceManager::smallHeld() const {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    return smallAsked_.size();
 }
 
 // ------------------------------------------------------------------- 2.143: pixels when first drawn, prefetch
@@ -1049,6 +1101,21 @@ void ResourceManager::givePixels(const Texture& t) {
         // 2.143.1 (the game): never read nor waited for here. A worker decodes it (first in its queue: drawn now), the
         // next frames give it to the graphics card (pumpPrefetch, within its budget); nothing is drawn meanwhile.
         if (hurry(l.key)) return;
+        if (smallDraw_ > 0) {
+            // 2.237: drawn small (the pause map): read at ×1, no part of Auto's budget, given back once drawn
+            // (releaseSmall). One the game had queued already keeps its own job (only moved first), and stays.
+            Decoded job;
+            job.key = l.key;
+            job.path = l.path;
+            job.rel = l.rel;
+            job.pixelArt = l.pixelArt;
+            job.scale = std::max(1, l.scale);
+            job.keep = 1;
+            job.epoch = hiresEpoch_;
+            if (!pendingFor(l.key)) smallAsked_.insert(l.key);
+            queueDecode(std::move(job), true);
+            return;
+        }
         Decoded job = makeJob(l.key, l.path, l.rel, l.pixelArt, l.scale);
         job.wanted = true;
         queueDecode(std::move(job), true);
@@ -1066,7 +1133,8 @@ void ResourceManager::givePixels(const Texture& t) {
     scope.emplace(prefetched ? "Envoi d'une texture préchargée" : "Chargement d'une texture");
     // 2.151: a ×2 / ×4 file read at the scale decided (its own, or reduced to ×1).
     const auto [fw, fh] = prefetched ? std::pair<int, int>{} : fileSize(l.key, l.path, l.scale);
-    const int keep = prefetched ? d.keep : decideScale(l.key, l.scale, fw, fh);
+    const int keep = prefetched ? d.keep : smallDraw_ > 0 ? 1 : decideScale(l.key, l.scale, fw, fh);
+    if (smallDraw_ > 0 && !prefetched) smallAsked_.insert(l.key);  // 2.237 (as above)
     SDL_Surface* s = prefetched ? d.surface : decodeAt(l.path, l.scale, keep);
     if (prefetched && d.frameW > 0 && !visibleCells_.count(d.path)) visibleCells_.emplace(d.path, std::move(d.cells));
     TexturePtr made = s ? renderer_->textureFromSurface(s, l.rel, l.pixelArt, keep) : nullptr;
@@ -1517,6 +1585,7 @@ void ResourceManager::clearCaches() {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     dropUploads();
     pinned_.clear();
+    smallAsked_.clear();
     if (prefetcher_) {
         // What was prefetched and not given yet: forgotten too (a worker's current job still lands in `done`).
         Prefetcher& p = *prefetcher_;
