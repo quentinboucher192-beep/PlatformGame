@@ -7588,6 +7588,12 @@
    ]
   },
   {
+   "fr": "Arrêter l'essai des formes",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
    "fr": "Arrêter maintenant",
    "where": [
     "server/site/events.js"
@@ -14266,6 +14272,12 @@
     "server/site/outremonde.js",
     "ui/screens/CollectionScene.cpp",
     "ui/screens/OutremondeScreens.h"
+   ]
+  },
+  {
+   "fr": "Bestiaire : un gardien vaincu dans l'autre fichier du monde (les profondeurs) est dit « Vaincu » d'où que Nova regarde, et non plus « Pas encore vaincu ».",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -21173,6 +21185,12 @@
    "fr": "Chacun de ses pas fait trembler les Confins !",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Chacun joue d'une règle à lui : deux murs de ronces qui t'enferment, une boule de gui qui flotte et attire, une crue de sève qui remplit la salle (on attend sur les branches), un champignon qui fond et laisse un double, un lucane qui charge, s'envole et retombe. Trois gardent un cœur et une clé d'argent, deux une clé d'argent ; chacun vaut autant de vif que L'Écorcé.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -47721,7 +47739,8 @@
   {
    "fr": "Formes de Nova",
    "where": [
-    "server/site/outremonde.js"
+    "server/site/outremonde.js",
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {
@@ -67206,6 +67225,12 @@
    ]
   },
   {
+   "fr": "Le monde grandit de trois rangs aux Racines (893 salles) ; nouveau type de salle « Le seigneur des lieux » dans le catalogue. Planches animées ×1 (×4 à proposer après le staging), fiches du bestiaire, catalogues du serveur et du site, textes anglais.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "le monde n'est pas réparé : son gardien dort encore",
    "where": [
     "server/src/raidHorloger.ts"
@@ -68837,6 +68862,12 @@
    "fr": "le segment seul",
    "where": [
     "ui/screens/ChainTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le seigneur des lieux",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -77449,6 +77480,18 @@
    ]
   },
   {
+   "fr": "Mode admin : nouveau dossier « Formes de Nova » avec « Toutes les formes à l'essai » : Nova reçoit toutes les formes jouables le temps de l'essai (la roue des formes les offre), sa sauvegarde garde ses propres formes ; « Arrêter l'essai des formes » les lui rend.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mode admin : toutes les formes jouables sont à l'essai (roue des formes).",
+   "where": [
+    "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
    "fr": "Mode admin de l'Outremonde : « Éditer cette salle » ouvre l'éditeur de niveaux sur la salle où tu es, avec les murs des salles voisines en repère. Ctrl+S (ou Fichier › « Envoyer la retouche ») l'envoie au serveur, qui vérifie chaque objet et refuse ce qui sort de la salle.",
    "where": [
     "data/news/changelog.json"
@@ -82992,6 +83035,12 @@
    "fr": "Nova rebondit sur sa tête",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Nova reprend les formes qu'elle a gagnées",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {
@@ -98454,6 +98503,12 @@
   },
   {
    "fr": "Racines suspendues : 50 créatures. Dix de plus (Impatiente, Belladone, Virevolte, Bulbille, Népenthe, Guêpine, Noyelle, Cuscute, Drageonne, Grillonne), chacune à partir de sa distance au Seuil (6 à 20 salles), environ 740 dans le monde ; une attaque de plus au loin chacune.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Racines suspendues : dix boss. Cinq seigneurs des lieux de plus, chacun dans son arène au fond des profondeurs, sous la carapace et les trois leviers des champions : La Roncière, Le Grand Gui, Le Pleure-Sève, Le Coprin et Le Lucane.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -122728,6 +122783,12 @@
    "fr": "Toutes les embuscades sont vaincues : les passages vers la suite sont ouverts",
    "where": [
     "game/raid/ZoneGoals.cpp"
+   ]
+  },
+  {
+   "fr": "Toutes les formes à l'essai",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {

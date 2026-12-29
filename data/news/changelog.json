@@ -1,4 +1,11 @@
 {
+  "2.232.0": [
+    "Racines suspendues : dix boss. Cinq seigneurs des lieux de plus, chacun dans son arène au fond des profondeurs, sous la carapace et les trois leviers des champions : La Roncière, Le Grand Gui, Le Pleure-Sève, Le Coprin et Le Lucane.",
+    "Chacun joue d'une règle à lui : deux murs de ronces qui t'enferment, une boule de gui qui flotte et attire, une crue de sève qui remplit la salle (on attend sur les branches), un champignon qui fond et laisse un double, un lucane qui charge, s'envole et retombe. Trois gardent un cœur et une clé d'argent, deux une clé d'argent ; chacun vaut autant de vif que L'Écorcé.",
+    "Le monde grandit de trois rangs aux Racines (893 salles) ; nouveau type de salle « Le seigneur des lieux » dans le catalogue. Planches animées ×1 (×4 à proposer après le staging), fiches du bestiaire, catalogues du serveur et du site, textes anglais.",
+    "Bestiaire : un gardien vaincu dans l'autre fichier du monde (les profondeurs) est dit « Vaincu » d'où que Nova regarde, et non plus « Pas encore vaincu ».",
+    "Mode admin : nouveau dossier « Formes de Nova » avec « Toutes les formes à l'essai » : Nova reçoit toutes les formes jouables le temps de l'essai (la roue des formes les offre), sa sauvegarde garde ses propres formes ; « Arrêter l'essai des formes » les lui rend."
+  ],
   "2.231.0": [
     "Racines suspendues : 50 créatures. Dix de plus (Impatiente, Belladone, Virevolte, Bulbille, Népenthe, Guêpine, Noyelle, Cuscute, Drageonne, Grillonne), chacune à partir de sa distance au Seuil (6 à 20 salles), environ 740 dans le monde ; une attaque de plus au loin chacune.",
     "Chacune a sa règle : une cosse qui éclate, une fausse orbe de vie, une boule qui rebondit, un bulbe qui se divise, une urne qui t'attire, une guêpe qui enrage, un noyau qui germe, une liane qui te prend un pouvoir, un rejet qui ressort près de toi, un grillon qui appelle les autres.",
