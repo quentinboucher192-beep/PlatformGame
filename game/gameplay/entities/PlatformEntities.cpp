@@ -64,6 +64,7 @@ void MovingPlatformEntity::init(GameWorld& w) {
     t_ = std::clamp(obj_.prop<float>("phase", 0.0f), 0.0f, 1.0f);
     box = Rect{lerpf(start_.x, end_.x, t_), lerpf(start_.y, end_.y, t_), box.w, box.h};
     orbit_ = obj_.prop<bool>("orbit", false);
+    weighted_ = !orbit_ && !bubble_ && obj_.prop<bool>("weighted", false);
     if (orbit_) {
         // 2.33: around its place (the centre of its rectangle), from the angle `phase` (0..1).
         center_ = obj_.rect.center();
@@ -76,7 +77,7 @@ void MovingPlatformEntity::init(GameWorld& w) {
     cum_.clear();
     loop_ = !orbit_ && !bubble_ && obj_.prop<bool>("loop", false);
     const std::vector<Vec2> stops = LevelZones::routePoints(obj_);
-    if (!orbit_ && !bubble_ && (loop_ || stops.size() > 2)) {
+    if (!orbit_ && !bubble_ && !weighted_ && (loop_ || stops.size() > 2)) {
         for (const Vec2 d : stops) pts_.push_back(start_ + d);
         if (loop_) pts_.push_back(start_);
         cum_.push_back(0.0f);
@@ -90,7 +91,14 @@ void MovingPlatformEntity::init(GameWorld& w) {
     bool oneway = obj_.prop<bool>("oneway", false) || bubble_;
     Rect col = oneway ? Rect{box.x, box.y, box.w, 4.0f} : box;
     collider_ = w.physics().add(col, oneway ? ColliderKind::OneWay : ColliderKind::Solid, ColliderTag::Moving, this, true);
-    if (!bubble_) tex_ = w.resources().texture("sprites/objects/moving_platform.png");
+    if (bubble_) return;
+    tex_ = w.resources().texture("sprites/objects/moving_platform.png");
+    const std::string style = obj_.propStr("style", "engine");
+    if (style == "engine") return;
+    if (auto pj = w.resources().json("textures/tiles/platforms.json"); pj && pj->contains("styles") && (*pj)["styles"].contains(style)) {
+        styleRow_ = (*pj)["styles"][style].get<int>();
+        tex_ = w.resources().texture(pj->value("texture", std::string("textures/tiles/platforms.png")));
+    }
 }
 
 void MovingPlatformEntity::bubbleStep(GameWorld& w, float dt) {
@@ -200,8 +208,17 @@ void MovingPlatformEntity::fixedUpdate(GameWorld& w, float dt) {
         w.physics().setDynamicBox(collider_, col, delta_ / std::max(dt, 1e-4f));
         return;
     }
-    advanceRoute(t_, dir_, wait_, moving_, dt, obj_.prop<float>("speed", 60.0f), obj_.prop<float>("wait", 0.6f));
-    Vec2 p = routePos(t_);
+    Vec2 p;
+    if (weighted_) {
+        // Its way under a rider, back home slowly once left (a cloud that sinks, or one that lifts her).
+        moving_ = w.anyPlayerWhere([&](const Player& pl) { return pl.groundCollider() == collider_; });
+        t_ = moving_ ? std::min(1.0f, t_ + obj_.prop<float>("speed", 60.0f) * dt / length_)
+                     : std::max(0.0f, t_ - obj_.prop<float>("back", 30.0f) * dt / length_);
+        p = lerpv(start_, end_, t_);
+    } else {
+        advanceRoute(t_, dir_, wait_, moving_, dt, obj_.prop<float>("speed", 60.0f), obj_.prop<float>("wait", 0.6f));
+        p = routePos(t_);
+    }
     delta_ = p - box.pos();
     box.x = p.x;
     box.y = p.y;
@@ -218,6 +235,16 @@ void MovingPlatformEntity::render(RenderContext& ctx) {
     if (!tex_) return;
     Vec2 p = lerpv(prevPos_, box.pos(), ctx.alpha);
     Rect r{p.x, p.y, box.w, 16.0f};
+    if (styleRow_ >= 0) {
+        // A cloud: one that sinks greys as it goes down, one that lifts glows warmer as it climbs.
+        const float k = weighted_ ? t_ : 0.0f;
+        const bool sinks = end_.y > start_.y;
+        const Color tint = sinks ? Color{static_cast<uint8_t>(255 - 95 * k), static_cast<uint8_t>(255 - 90 * k), static_cast<uint8_t>(255 - 60 * k), 255}
+                                 : Color{255, static_cast<uint8_t>(255 - 25 * k), static_cast<uint8_t>(255 - 70 * k), 255};
+        drawThreeSlice(ctx, *tex_, styleRow_, r, tint);
+        if (weighted_ && !sinks) ctx.r.drawWorldGlow({r.center().x, r.bottom()}, box.w * 0.5f, Color{255, 220, 150, static_cast<uint8_t>(40 + 80 * k)});
+        return;
+    }
     drawThreeSlice(ctx, *tex_, moving_ ? 1 : 0, r);
     // Under-glow of the anti-gravity engines.
     Color glow = moving_ ? Color{255, 179, 71, 140} : Color{120, 90, 60, 80};
@@ -277,7 +304,7 @@ Vec2 MovingPlatformEntity::routePos(float t) const {
     return lerpv(pts_[k - 1], pts_[k], std::clamp((d - cum_[k - 1]) / seg, 0.0f, 1.0f));
 }
 
-bool MovingPlatformEntity::predictable() const { return !bubble_ && !orbit_; }
+bool MovingPlatformEntity::predictable() const { return !bubble_ && !orbit_ && !weighted_; }
 
 void MovingPlatformEntity::predict(int steps, float dt, bool rider, std::vector<Vec2>& out) const {
     out.clear();

@@ -82,6 +82,10 @@ private:
     std::vector<Vec2> pts_;
     std::vector<float> cum_;
     bool loop_ = false;
+    // 2.235 (simulation 45, the Mer de nuages): « weighted », it goes its way (dx, dy) while someone stands on it and
+    // drifts back home at `back` px/s once left; `style`: drawn with a row of the one-way platforms' sheet (-1: engines).
+    bool weighted_ = false;
+    int styleRow_ = -1;
     Vec2 center_;
     float angle_ = 0.0f;
     TexturePtr tex_;

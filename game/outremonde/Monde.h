@@ -65,6 +65,9 @@ struct Monde {
     const Fichier* fichierDe(const std::string& region) const;
     /// The file whose box holds this point of the world (null: none).
     const Fichier* fichierA(Vec2 monde) const;
+    /// 2.235: the file holding the balise `id` (« balise_x_y »: its middle from the Seuil's first cell, outremonde.py KEPT,
+    /// the same in every file), read against a balise of `level` (null: not such a name, no balise in `level`, no file there).
+    const Fichier* fichierDeBalise(const std::string& id, const LevelData& level) const;
     int salles() const;
     /// What is wrong between this entry and the file it names, as read (empty: they agree): the index is written
     /// from the files, and a file changed without it must be seen at once.

@@ -1394,14 +1394,18 @@ void GameScene::restart() {
             omCouture_ = GameWorld::Couture{outremonde::Monde::lire().fichiers.front().id, {}};
             return;  // outremondeCoudre opens it once read
         }
-        // The balise she comes back to is in the other file (touched before a couture): that file, at that balise.
-        // shortcut: two files (the other is the one she is not in); with more, the index must say where each balise is.
-        const std::vector<outremonde::Monde::Fichier> fichiers = outremonde::Monde::lire().fichiers;
+        // The balise she comes back to is in another file (touched before a couture): that file, at that balise.
+        const outremonde::Monde monde = outremonde::Monde::lire();
         const LevelObject* cp = omSave_.balise.empty() ? nullptr : level_.findObject(omSave_.balise);
         const bool vie = omPartie_ && (omPartie_->suite() == outremonde::Partie::Suite::Balise || omPartie_->suite() == outremonde::Partie::Suite::Aucune);
-        if (vie && !opt_.outremondeEssai && fichiers.size() == 2 && !omSave_.balise.empty() && (!cp || cp->type != "checkpoint")) {  // a travel lands in this file
-            const std::string ici = opt_.outremondeFichier.empty() ? fichiers[0].id : opt_.outremondeFichier;
-            const std::string autre = fichiers[0].id == ici ? fichiers[1].id : fichiers[0].id;
+        const bool ailleurs = vie && !opt_.outremondeEssai && !omSave_.balise.empty() && (!cp || cp->type != "checkpoint");  // a travel lands in this file
+        const std::string ici = opt_.outremondeFichier.empty() && !monde.fichiers.empty() ? monde.fichiers[0].id : opt_.outremondeFichier;
+        const outremonde::Monde::Fichier* chez = ailleurs ? monde.fichierDeBalise(omSave_.balise, level_) : nullptr;
+        if (ailleurs && !chez && monde.fichiers.size() == 2)  // a balise not named by its place (a retouch): the other file, as before
+            chez = &monde.fichiers[monde.fichiers[0].id == ici ? 1 : 0];
+        if (chez && chez->id != ici) {
+            const std::vector<outremonde::Monde::Fichier>& fichiers = monde.fichiers;
+            const std::string autre = chez->id;
             ended_ = true;
             omSave_.fichier = autre == fichiers[0].id ? std::string{} : autre;
             outremondeSave();

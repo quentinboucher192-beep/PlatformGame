@@ -125,7 +125,8 @@
       "Pont enneigé",
       "Tuyau des Conduits",
       "Corniche de sable",
-      "Grille de foyer"
+      "Grille de foyer",
+      "Petit nuage"
      ],
      "options": [
       "ruin_bridge",
@@ -261,6 +262,39 @@
      "label": "Circuit fermé",
      "since": "2.187.0",
      "type": "bool"
+    },
+    {
+     "default": false,
+     "help": "Suit son déplacement tant qu'on est dessus, puis revient doucement à sa place",
+     "key": "weighted",
+     "label": "Bouge sous le poids",
+     "since": "2.234.0",
+     "type": "bool"
+    },
+    {
+     "default": 30.0,
+     "key": "back",
+     "label": "Vitesse du retour (px/s)",
+     "max": 400.0,
+     "min": 5.0,
+     "since": "2.234.0",
+     "step": 5.0,
+     "type": "float"
+    },
+    {
+     "default": "engine",
+     "key": "style",
+     "label": "Apparence",
+     "optionLabels": [
+      "Plateforme à moteurs",
+      "Nuage"
+     ],
+     "options": [
+      "engine",
+      "cloud_puff"
+     ],
+     "since": "2.234.0",
+     "type": "enum"
     }
    ],
    "resizable": true,
