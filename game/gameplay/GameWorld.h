@@ -146,6 +146,9 @@ public:
 
     // ------------------------------------------------------------ access
     const LevelData& level() const { return level_; }
+    /// 2.235: the settings of Nova's forms this visit plays with (its level's metadata.outremonde.reglagesFormes, read
+    /// by load(); every value at its origin elsewhere: outremonde/FormesReglages.h).
+    const outremonde::Reglages& formesReglages() const { return formesReglages_; }
     WorldMode mode() const { return mode_; }
     WorldState state() const { return state_; }
     /// The current player: player 1 outside any context; in a team (2.62, docs/COOP.md), the
@@ -1002,6 +1005,7 @@ private:
     WorldMode mode_;
     WorldState state_ = WorldState::Intro;
     LevelData level_;
+    outremonde::Reglages formesReglages_;  // 2.235 (formesReglages())
     std::map<std::string, int> enemyBinding_;  // the enemy revisions of the level (2.45)
     PhysicsWorld physics_;
     Camera camera_;

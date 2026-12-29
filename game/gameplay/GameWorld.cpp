@@ -55,6 +55,7 @@ void GameWorld::setKeysPerSlot(bool on) {
 
 bool GameWorld::load(const LevelData& level) {
     level_ = level;
+    formesReglages_ = outremonde::reglagesDe(level_.metadata);  // 2.235: the visit's own settings of the forms
     enemyBinding_ = services_.content.enemyBindingOf(level_);
     hazards_ = BossHazards{};  // its colliders go with the physics below
     physics_.clear();

@@ -420,3 +420,53 @@ TEST_CASE("parcours: its objects are in the editor's list with their properties,
     const auto a = play(), b = play();
     CHECK(a == b);
 }
+
+TEST_CASE("parcours: a course of the Boule — turbo, ring, kicker over a wall, turbo, flap: the Boule gets to its reward, Nova does not, nor the Boule without its turbos") {
+    // The room « parcours_boule » of the generator (tools/levelgen/outremonde_salles.py), its geometry in columns u from
+    // a wall at the left (x = 400 + 16 u), run toward it. Each part needs what is before it: the ring asks for more than
+    // her top speed (the first turbo gives it), the kicker sends her over the wall, the flap opens only to the speed the
+    // second turbo gives.
+    const auto x = [](float u) { return 400.0f + 16.0f * u; };
+    const auto course = [&](bool turbos) {
+        std::vector<LevelObject> o = {
+            obj("mur", "solid", {368, 400, 32, 400}),
+            obj("toit", "solid", {x(0), 720, x(9) - x(0), 16}),
+            obj("battant", "om_battant", {x(8), 736, 16, 64}),
+            obj("haie", "solid", {x(20), 752, x(23) - x(20), 48}),
+            obj("tremplin", "bounce_slope", {x(26), 772, x(31) - x(26), 16}, slope(-30.0f, 0.9f, 60.0f, 900.0f)),
+            obj("anneau", "om_gouttiere", {x(32), 688, x(44) - x(32), 112}, Json{{"style", "looping"}, {"vitesse_min", 330}}),
+        };
+        if (turbos) {
+            o.push_back(obj("turbo2", "boost_pad", {x(10), 800, x(15) - x(10), 8}, Json{{"dir", "left"}, {"speed", 600}}));
+            o.push_back(obj("turbo1", "boost_pad", {x(46), 800, x(52) - x(46), 8}, Json{{"dir", "left"}, {"speed", 700}}));
+        }
+        return level(o);
+    };
+    const auto play = [&](bool turbos, Forme f, float from = 56.0f) {
+        World env;
+        GameWorld& w = env.make(course(turbos));
+        put(w.player(), {x(from), kFloor - w.player().box.h * 0.5f});
+        Player& p = as(w, f);
+        bool ring = false, over = false;
+        float best = 1e9f;
+        for (int i = 0; i < 120 * 12; ++i) {
+            stepWorld(w, frame(-1), kDt);
+            ring = ring || p.formes().rail != nullptr;
+            over = over || (p.box.center().x < x(23) && p.box.center().x > x(20) && p.box.bottom() < 752.0f);
+            best = std::min(best, p.box.center().x);
+        }
+        std::printf("  %s%s : le plus loin x=%.0f (le battant à %.0f)%s%s\n", outremonde::formeInfo(f).id, turbos ? "" : " sans turbos", best, x(8),
+                    ring ? ", portée par l'anneau" : "", over ? ", par-dessus la haie" : "");
+        return std::make_tuple(best, ring, over);
+    };
+    const auto [bouleBest, bouleRing, bouleOver] = play(true, Forme::Boule);
+    CHECK(bouleRing);
+    CHECK(bouleOver);
+    CHECK(bouleBest < x(7));  // behind the flap: the reward
+    const auto [slowBest, slowRing, slowOver] = play(false, Forme::Boule);
+    CHECK(slowBest > x(9));  // without its turbos, the flap stays shut
+    const auto [novaBest, novaRing, novaOver] = play(true, Forme::Nova, 18.0f);  // past the wall (she jumps it)
+    CHECK(!novaRing);
+    CHECK(novaBest > x(9));  // the flap is a wall to her, turbo or not
+    (void)slowRing, (void)slowOver, (void)novaOver;
+}

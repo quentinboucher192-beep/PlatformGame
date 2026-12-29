@@ -193,6 +193,82 @@ TEST_CASE("ressort: Jump held on the ground charges her leap — a tap springs 4
     CHECK(full > (kFloor - novaTop) * 2.0f);
 }
 
+// 2.235: Jump pressed as she lands (a few steps before, in the air, or at the contact) springs her far higher than her
+// leap; the window missed, her ordinary leap (a tap: kRessortLow). The frames' presses only: the same steps, the same bounce.
+namespace {
+/// Dropped from 120 px at x 400: the step her feet touch the ground (counted from the drop).
+int dropSteps(GameWorld& w, Player& p) {
+    place(p, 400.0f);
+    run(w, 30);
+    p.box.y -= 120.0f;
+    p.prevBox = p.box;
+    p.vel = {};
+    int k = 0;
+    do {  // (the flag of the step before the drop is hers until her first step in the air)
+        stepWorld(w, frame(), kDt);
+        ++k;
+    } while (!p.grounded() && k < 300);
+    return k;
+}
+
+/// Dropped again, Jump tapped `at` steps after the drop (`landing`: the step she lands): how high her feet go next.
+float bounceAt(GameWorld& w, Player& p, int landing, int at) {
+    place(p, 400.0f);
+    run(w, 30);
+    p.box.y -= 120.0f;
+    p.prevBox = p.box;
+    p.vel = {};
+    for (int k = 1; k < at; ++k) stepWorld(w, frame(), kDt);
+    stepWorld(w, frame(0, 0, kJump, kJump), kDt);
+    stepWorld(w, frame(0, 0, 0, 0, kJump), kDt);
+    float top = kFloor;
+    for (int i = 0; i < 200; ++i) {
+        stepWorld(w, frame(), kDt);
+        if (at + 2 + i > landing + 2) top = std::min(top, p.box.bottom());
+    }
+    run(w, 60);
+    return kFloor - top;
+}
+}  // namespace
+
+TEST_CASE("ressort: Jump as she lands — a mega-bounce far higher than her leap; the window missed, her ordinary leap") {
+    World env;
+    GameWorld& w = env.make(level());
+    Player& p = ressort(w);
+    const int landing = dropSteps(w, p);
+    CHECK(landing > 32);
+    CHECK(landing < 120);
+    run(w, 60);
+    const float mega = outremonde::kRessortMega;
+    // In the air, 3 steps before she touches: a mega-bounce.
+    const float before = bounceAt(w, p, landing, landing - 3);
+    CHECK(std::abs(before - mega) < 8.0f);
+    // At the contact (her first step on the ground): a mega-bounce too.
+    const float contact = bounceAt(w, p, landing, landing + 1);
+    CHECK(std::abs(contact - mega) < 8.0f);
+    CHECK(contact > outremonde::kRessortHigh + 30.0f);  // far higher than even a full charge
+    // Too late (20 steps on the ground): the tap's leap.
+    const float late = bounceAt(w, p, landing, landing + 20);
+    CHECK(std::abs(late - outremonde::kRessortLow) < 4.0f);
+    // Too early (30 steps before): no mega-bounce.
+    const float early = bounceAt(w, p, landing, landing - 30);
+    CHECK(early < outremonde::kRessortLow + 6.0f);
+    CHECK(p.formes().springAir == 0.0f);
+    CHECK(p.formes().springLand == 0.0f);
+
+    // Its height and its window are the visit's settings.
+    outremonde::Reglages r;
+    r.set(outremonde::Reglage::RessortMega, 100.0f);
+    r.set(outremonde::Reglage::RessortMegaAvant, 0.0f);
+    LevelData set = level();
+    set.metadata["outremonde"]["reglagesFormes"] = outremonde::reglagesJson(r);
+    World env2;
+    GameWorld& w2 = env2.make(set);
+    Player& p2 = ressort(w2);
+    CHECK(std::abs(bounceAt(w2, p2, landing, landing + 1) - 100.0f) < 6.0f);
+    CHECK(bounceAt(w2, p2, landing, landing - 3) < outremonde::kRessortLow + 6.0f);  // no window before: missed
+}
+
 TEST_CASE("ressort: a wall springs her off — one wall she never climbs, a chimney she goes up") {
     World env;
     GameWorld& w = env.make(level());
