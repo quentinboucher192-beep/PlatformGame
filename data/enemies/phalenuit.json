@@ -40,7 +40,7 @@
       "attackAnim": "attack",
       "count": 3,
       "spread": 120,
-      "radius": 40,
+      "radius": 48,
       "duration": 2.6,
       "projectileRadius": 4,
       "knockback": 140,

@@ -133,6 +133,10 @@
    "name": "Cirrelle"
   },
   {
+   "id": "cocondre",
+   "name": "Cocondre"
+  },
+  {
    "id": "colosse_givre",
    "name": "Le Colosse de givre"
   },
@@ -417,6 +421,10 @@
    "name": "Éventaille"
   },
   {
+   "id": "fileuse",
+   "name": "Fileuse"
+  },
+  {
    "id": "fire_wisp",
    "name": "Feu follet ardent"
   },
@@ -653,6 +661,10 @@
    "name": "Traqueur de lave"
   },
   {
+   "id": "leurrette",
+   "name": "Leurrette"
+  },
+  {
    "id": "leviathan_pale",
    "name": "Le Léviathan pâle"
   },
@@ -773,6 +785,10 @@
    "name": "Perlaguet"
   },
   {
+   "id": "phalenuit",
+   "name": "Phalénuit"
+  },
+  {
    "id": "phenix",
    "name": "Phénix"
   },
@@ -803,6 +819,10 @@
   {
    "id": "portejarre",
    "name": "Portejarre"
+  },
+  {
+   "id": "poudrille",
+   "name": "Poudrille"
   },
   {
    "id": "prime_sentinel",
@@ -855,6 +875,10 @@
   {
    "id": "roulebande",
    "name": "Roulebande"
+  },
+  {
+   "id": "roulecendre",
+   "name": "Roulecendre"
   },
   {
    "id": "samarelle",
@@ -921,8 +945,16 @@
    "name": "Traqueur"
   },
   {
+   "id": "stridule",
+   "name": "Stridule"
+  },
+  {
    "id": "strobile",
    "name": "Strobile"
+  },
+  {
+   "id": "suivante",
+   "name": "Suivante"
   },
   {
    "id": "tenaillon",
@@ -935,6 +967,10 @@
   {
    "id": "tirecoque",
    "name": "Tirecoque"
+  },
+  {
+   "id": "tisseur_poussiere",
+   "name": "Le Tisseur de poussière"
   },
   {
    "id": "titan",

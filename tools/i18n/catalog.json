@@ -96343,6 +96343,12 @@
    ]
   },
   {
+   "fr": "Poussière tassée",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Poussée",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -96370,6 +96376,12 @@
    "fr": "Poussée des ronces toutes les 75 s au premier étage, à l'ouest (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Poutre de soie",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {

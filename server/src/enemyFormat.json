@@ -2240,6 +2240,15 @@
     "telegraph",
     "walk"
    ],
+   "animations/cocondre.json": [
+    "attack",
+    "death",
+    "egg",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/colosse_givre.json": [
     "attack",
     "death",
@@ -2662,6 +2671,14 @@
     "walk"
    ],
    "animations/eventaille.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/fileuse.json": [
     "attack",
     "death",
     "hurt",
@@ -3196,6 +3213,14 @@
     "run",
     "telegraph"
    ],
+   "animations/leurrette.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/leviathan_pale.json": [
     "crete",
     "death",
@@ -3493,6 +3518,14 @@
     "telegraph",
     "walk"
    ],
+   "animations/phalenuit.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/phenix.json": [
     "attack",
     "death",
@@ -3559,6 +3592,14 @@
     "hurt",
     "idle",
     "recover",
+    "telegraph",
+    "walk"
+   ],
+   "animations/poudrille.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
     "telegraph",
     "walk"
    ],
@@ -3704,6 +3745,14 @@
     "telegraph"
    ],
    "animations/roulebande.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/roulecendre.json": [
     "attack",
     "death",
     "hurt",
@@ -3861,7 +3910,23 @@
     "run",
     "telegraph"
    ],
+   "animations/stridule.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/strobile.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/suivante.json": [
     "attack",
     "death",
     "hurt",
@@ -3901,6 +3966,18 @@
     "recover",
     "telegraph",
     "walk"
+   ],
+   "animations/tisseur_poussiere.json": [
+    "attack",
+    "death",
+    "fils",
+    "fuseau",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "telegraph_fils",
+    "telegraph_fuseau"
    ],
    "animations/titan.json": [
     "attack",
@@ -4335,6 +4412,7 @@
    "creuset_plein",
    "drone_bolt",
    "drupe",
+   "ecaille",
    "eclat_lune",
    "ecrou",
    "ember",
@@ -4343,8 +4421,10 @@
    "etincelle_fer",
    "etoile",
    "feather",
+   "fil",
    "filet_sable",
    "fireball",
+   "flocon",
    "frost_orb",
    "goutte",
    "goutte_fonte",
@@ -4358,6 +4438,7 @@
    "larme_scorie",
    "ligule",
    "limaille",
+   "lueur",
    "lune_pleine",
    "magma_glob",
    "meteor",

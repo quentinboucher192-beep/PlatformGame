@@ -1006,6 +1006,48 @@
    ]
   },
   {
+   "id": "cocondre",
+   "name": "Cocondre",
+   "region": "galeries",
+   "animation": "animations/cocondre.json",
+   "size": [
+    20,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "crachat_de_poussiere",
+     "name": "Crachat de poussière",
+     "type": "arc",
+     "damage": 1,
+     "range": 150,
+     "telegraph": 0.7,
+     "active": 0.25,
+     "recover": 0.6,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 1,
+     "projectileSpeed": 150,
+     "lead": 0.2,
+     "origin": [
+      6,
+      -10
+     ],
+     "slow": 0.6,
+     "slowDuration": 1,
+     "knockback": 120,
+     "projectile": "flocon",
+     "gravity": 380,
+     "projectileRadius": 5,
+     "hitEffect": "slam_dust",
+     "sound": "sounds/story_puff.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
+    }
+   ]
+  },
+  {
    "id": "cornevent",
    "name": "Cornevent",
    "region": "conduits",
@@ -1661,6 +1703,44 @@
      "outremondeDes": 2,
      "des": 2,
      "projectileSheet": "animations/outremonde_projectiles.json"
+    }
+   ]
+  },
+  {
+   "id": "fileuse",
+   "name": "Fileuse",
+   "region": "galeries",
+   "animation": "animations/fileuse.json",
+   "size": [
+    16,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "rideaux_de_soie",
+     "name": "Rideaux de soie",
+     "type": "cage",
+     "damage": 1,
+     "range": 200,
+     "telegraph": 0.9,
+     "active": 1.6,
+     "recover": 0.8,
+     "cooldown": 5,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "radius": 70,
+     "height": 60,
+     "duration": 1.6,
+     "count": 3,
+     "burstInterval": 0.45,
+     "projectileSpeed": 90,
+     "knockback": 130,
+     "projectile": "fil",
+     "projectileRadius": 4,
+     "hitEffect": "slam_dust",
+     "sound": "sounds/story_thread.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
     }
    ]
   },
@@ -2364,6 +2444,59 @@
      "sound": "sounds/story_tick.wav",
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_lacs.json"
+    }
+   ]
+  },
+  {
+   "id": "leurrette",
+   "name": "Leurrette",
+   "region": "galeries",
+   "animation": "animations/leurrette.json",
+   "size": [
+    12,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "lueurs_perdues",
+     "name": "Lueurs perdues",
+     "type": "mirror",
+     "damage": 0,
+     "range": 220,
+     "telegraph": 0.8,
+     "active": 0.4,
+     "recover": 0.6,
+     "cooldown": 7,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "duration": 6,
+     "sound": "sounds/mirror_split.wav",
+     "des": 0
+    },
+    {
+     "id": "grain_de_lueur_froide",
+     "name": "Grain de lueur froide",
+     "type": "projectile",
+     "damage": 1,
+     "range": 180,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "lueur",
+     "projectileSpeed": 110,
+     "gravity": 0,
+     "count": 1,
+     "spread": 0,
+     "lead": 0,
+     "projectileRadius": 4,
+     "knockback": 110,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/story_glow.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
     }
    ]
   },
@@ -3197,6 +3330,57 @@
    ]
   },
   {
+   "id": "phalenuit",
+   "name": "Phalénuit",
+   "region": "galeries",
+   "animation": "animations/phalenuit.json",
+   "size": [
+    20,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "couronne_d_ecailles",
+     "name": "Couronne d'écailles",
+     "type": "orbit",
+     "damage": 1,
+     "range": 80,
+     "telegraph": 0.8,
+     "active": 2.6,
+     "recover": 0.8,
+     "cooldown": 3.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 3,
+     "spread": 120,
+     "radius": 48,
+     "duration": 2.6,
+     "projectileRadius": 4,
+     "knockback": 140,
+     "projectile": "ecaille",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
+    },
+    {
+     "id": "pique_vers_la_lumiere",
+     "name": "Piqué vers la lumière",
+     "type": "lunge",
+     "damage": 1,
+     "range": 130,
+     "telegraph": 0.55,
+     "active": 0.35,
+     "recover": 0.7,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 240,
+     "minRange": 40,
+     "knockback": 170,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "phyllie",
    "name": "Phyllie",
    "region": "racines",
@@ -3356,6 +3540,36 @@
      "attackAnim": "attack",
      "knockback": 220,
      "sound": "sounds/shield_block.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "poudrille",
+   "name": "Poudrille",
+   "region": "galeries",
+   "animation": "animations/poudrille.json",
+   "size": [
+    14,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "morsure_poudreuse",
+     "name": "Morsure poudreuse",
+     "type": "melee",
+     "damage": 1,
+     "range": 22,
+     "telegraph": 0.45,
+     "active": 0.16,
+     "recover": 0.5,
+     "cooldown": 1.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 140,
+     "slow": 0.6,
+     "slowDuration": 1.2,
+     "sound": "sounds/story_puff.wav",
      "des": 0
     }
    ]
@@ -3652,6 +3866,36 @@
    ]
   },
   {
+   "id": "roulecendre",
+   "name": "Roulecendre",
+   "region": "galeries",
+   "animation": "animations/roulecendre.json",
+   "size": [
+    24,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "boule_de_cendre",
+     "name": "Boule de cendre",
+     "type": "charge",
+     "damage": 1,
+     "range": 150,
+     "telegraph": 0.75,
+     "active": 1.1,
+     "recover": 1.1,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 30,
+     "lungeSpeed": 210,
+     "knockback": 230,
+     "sound": "sounds/story_stone.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "samarelle",
    "name": "Samarelle",
    "region": "racines",
@@ -3893,6 +4137,58 @@
    ]
   },
   {
+   "id": "stridule",
+   "name": "Stridule",
+   "region": "galeries",
+   "animation": "animations/stridule.json",
+   "size": [
+    18,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "chant_en_anneau",
+     "name": "Chant en anneau",
+     "type": "ring",
+     "damage": 1,
+     "range": 120,
+     "telegraph": 0.9,
+     "active": 1.1,
+     "recover": 0.8,
+     "cooldown": 4.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 95,
+     "radius": 120,
+     "spread": 80,
+     "stun": 0.7,
+     "knockback": 120,
+     "projectile": "flocon",
+     "sound": "sounds/story_sing.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
+    },
+    {
+     "id": "bond_du_grillon",
+     "name": "Bond du grillon",
+     "type": "leap",
+     "damage": 1,
+     "range": 110,
+     "telegraph": 0.6,
+     "active": 0.6,
+     "recover": 0.6,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 40,
+     "lead": 0.4,
+     "leapTime": 0.6,
+     "knockback": 170,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "strobile",
    "name": "Strobile",
    "region": "racines",
@@ -3952,6 +4248,35 @@
      "outremondeDes": 2,
      "des": 2,
      "projectileSheet": "animations/outremonde_projectiles_racines_roles.json"
+    }
+   ]
+  },
+  {
+   "id": "suivante",
+   "name": "Suivante",
+   "region": "galeries",
+   "animation": "animations/suivante.json",
+   "size": [
+    14,
+    26
+   ],
+   "attacks": [
+    {
+     "id": "pas_dans_le_dos",
+     "name": "Pas dans le dos",
+     "type": "blink",
+     "damage": 1,
+     "range": 240,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.9,
+     "cooldown": 3.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "radius": 40,
+     "knockback": 170,
+     "sound": "sounds/shadow_step.wav",
+     "des": 0
     }
    ]
   },

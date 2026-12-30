@@ -2018,7 +2018,7 @@ def galeries():
         "elle fond sur toi.",
         "flying", [20, 14], 3,
         [_atk("couronne_d_ecailles", "Couronne d'écailles", "orbit", 1, 80, 0.8, 2.6, 0.8, 3.8, *CLASSIC, count=3,
-              spread=120, radius=40, duration=2.6, projectileRadius=4, knockback=140, projectile="ecaille"),
+              spread=120, radius=48, duration=2.6, projectileRadius=4, knockback=140, projectile="ecaille"),
          _atk("pique_vers_la_lumiere", "Piqué vers la lumière", "lunge", 1, 130, 0.55, 0.35, 0.7, 2.8, *CLASSIC,
               lungeSpeed=240, minRange=40, knockback=170)],
         flying=True, movement="fly", speed=50, chase=1.4, knockback=0.1, detect=230, attack_range=130, lose=280,
