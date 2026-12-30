@@ -210,7 +210,7 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
+    "death": "sounds/roar_cite.wav",
     "alert": "sounds/story_gong.wav"
   },
   "boss": {

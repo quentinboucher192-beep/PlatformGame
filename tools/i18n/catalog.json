@@ -9878,6 +9878,12 @@
    ]
   },
   {
+   "fr": "Au Seuil, va à toute balise déjà touchée, même dans une région dont le gardien vit encore.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "au sol",
    "where": [
     "game/tas/TasMemoryFile.cpp",
@@ -25427,6 +25433,12 @@
    ]
   },
   {
+   "fr": "Clé du Cœur",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "clé expirée",
    "where": [
     "server/site/journal.js"
@@ -33361,9 +33373,21 @@
    ]
   },
   {
+   "fr": "Dans la Forge : une combinaison, cachée dans un coffre, pour nager quelques secondes sous la lave, et la Scorielle, une monture qui flotte sur la lave.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Dans la Forge en Boucle, chaque coup de marteau revient.",
    "where": [
     "data/raids/entree_forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "Dans la Forge, une lanterne de braise : sous la lave, ta lumière porte trois fois plus loin.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -33618,7 +33642,7 @@
    ]
   },
   {
-   "fr": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus.",
+   "fr": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus. Ralenti temporel : herse d'horloge levée le temps d'un ralenti lancé près d'elle (12 cases), retombée ensuite.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -54192,6 +54216,12 @@
    ]
   },
   {
+   "fr": "Herse d'horloge (Ralenti temporel)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Heure",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -59766,6 +59796,12 @@
    ]
   },
   {
+   "fr": "L'Amiral fantôme, Ciel des épaves",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "L'AMIRAL FANTÔME, MAÎTRE DU CIEL DES ÉPAVES",
    "where": [
     "data/enemies/amiral_fantome.json"
@@ -63218,6 +63254,12 @@
    ]
   },
   {
+   "fr": "La Forge noyée : vagues et geysers de lave, chaînes-balançoires, plateformes fragiles, blocs écraseurs et salles sous la lave. Le Fondeur donne la Géante.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La forge à nu",
    "where": [
     "data/enemies/titanus.json",
@@ -63927,6 +63969,12 @@
    "fr": "La Mer de nuages : sous les nuages, un trou noir avale qui y tombe. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
    "where": [
     "data/outremonde/nuages.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages a ses trois boss volants : l'Éclairaie, qui plonge et laisse sa foudre derrière elle, le Fileciel, qui balaie la salle de son fil, et la Mère-Brume, qui se divise quand on la crève.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -70493,6 +70541,12 @@
    ]
   },
   {
+   "fr": "Le Prisme, Cavernes de cristal",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "LE PRISME, LA LUMIÈRE CAPTIVE DES CAVERNES",
    "where": [
     "data/enemies/le_prisme.json"
@@ -73249,6 +73303,12 @@
    ]
   },
   {
+   "fr": "Les Conduits : tuyaux, vannes et soufflerie, et le Ver des conduits, qui donne la Foreuse.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les Confins",
    "where": [
     "data/levels/confins_01.json",
@@ -74148,6 +74208,12 @@
    "fr": "Les Lacs du dessous : de l'eau partout, des poches d'air sous la roche, et le Léviathan pâle tout au fond. Ce tuyau remonte : Bas sur sa bouche.",
    "where": [
     "data/outremonde/lacs.json"
+   ]
+  },
+  {
+   "fr": "Les Lacs du dessous : îlots, courants, poches d'air et bulles, et le Léviathan pâle, qui donne le Poisson.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -75098,6 +75164,12 @@
    "fr": "Les Sables creux : du grès, du sable mouvant, des salles ensevelies, et la Reine des sables tout au fond. Ce tuyau remonte vers la Mer de nuages : Bas sur sa bouche.",
    "where": [
     "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "Les Sables creux : sable mouvant, salles ensevelies, et la Reine des sables, qui donne la Boule.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -89012,6 +89084,12 @@
    ]
   },
   {
+   "fr": "Ouvre la serrure du Cœur de l'Outremonde. Elle reste dans le sac.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Ouvre la voie à {0}",
    "where": [
     "ui/screens/AchievementsScene.cpp"
@@ -90846,6 +90924,12 @@
    "where": [
     "data/outremonde/objets.json",
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Partout dans l'Outremonde, 625 recoins secrets que seule une forme atteint (Mini, Hélicoptère, Foreuse, Géante, Boule ou Poisson), et cinq secrets cachés dans un secret.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -94754,13 +94838,13 @@
    ]
   },
   {
-   "fr": "Plan (Ciel des épaves)",
+   "fr": "Plan de la base",
    "where": [
     "data/outremonde/objets.json"
    ]
   },
   {
-   "fr": "Plan de la base",
+   "fr": "Plan du téléporteur",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -101155,6 +101239,12 @@
    ]
   },
   {
+   "fr": "Quatre régions s'ouvrent sous la Mer de nuages : les Sables creux, la Forge noyée, les Conduits et les Lacs du dessous. L'Outremonde compte maintenant 1 150 salles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Quatrième étage, est",
    "where": [
     "data/raids/horloger/archives/zone_1.json",
@@ -102774,6 +102864,12 @@
    "fr": "Ralenti temporel",
    "where": [
     "data/powers/time_slow.json",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ralenti temporel (herse d'horloge)",
+   "where": [
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -114814,6 +114910,12 @@
    ]
   },
   {
+   "fr": "serrure",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "Serveur",
    "where": [
     "server/site/status.js",
@@ -125820,6 +125922,12 @@
    ]
   },
   {
+   "fr": "Tous les bassins, dans la campagne comme dans l'Outremonde, ont le même dessin que la lave qui monte, et les geysers prennent la couleur de leur liquide.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Tous les compagnons sont sauvegardés avec le compte. L'écran de fin de niveau annonce le nouvel œuf quand une planète est terminée, et le menu principal le signale.",
    "where": [
     "data/news/changelog.json"
@@ -132001,6 +132109,18 @@
    ]
   },
   {
+   "fr": "Une herse d'horloge : ralentis le temps (Ralenti temporel) près d'elle, et elle se lève le temps du ralenti.",
+   "where": [
+    "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Une herse d'horloge, réglée trop vite pour toi : il faudrait pouvoir ralentir le temps.",
+   "where": [
+    "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
    "fr": "Une heure dans les étoiles",
    "where": [
     "data/achievements/achievements.json"
@@ -132700,6 +132820,24 @@
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Une serrure : il faut la {0} ({1}).",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Une serrure : il faut la {0}.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Une serrure : ta {0} est dans ton sac tombé. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -133506,12 +133644,6 @@
    "fr": "va vers {0}",
    "where": [
     "game/raid/RaidBots.cpp"
-   ]
-  },
-  {
-   "fr": "Va à toute balise déjà touchée.",
-   "where": [
-    "data/outremonde/objets.json"
    ]
   },
   {
@@ -134956,6 +135088,12 @@
    "fr": "Verrouillées {0} min avant le début.",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Vers cette balise, on ne part que du Seuil, par le téléporteur de ta base.",
+   "where": [
+    "game/outremonde/Voyage.cpp"
    ]
   },
   {
@@ -145956,6 +146094,12 @@
    ]
   },
   {
+   "fr": "{0} tourne dans la serrure : le passage s'ouvre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "{0} toutes les {1} s",
    "where": [
     "data/raids/asterion_sheets.json",
@@ -148735,6 +148879,12 @@
    "where": [
     "game/online/Raids.cpp",
     "ui/online/OnlineWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "À l'établi de ta base, avec 6 bois flottés : le téléporteur.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -152120,6 +152270,12 @@
   },
   {
    "fr": "Établi",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Établi, avec le plan du téléporteur (Ciel des épaves)",
    "where": [
     "data/outremonde/objets.json"
    ]

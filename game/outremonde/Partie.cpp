@@ -290,6 +290,7 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     Player& p = w.player();
     p.lavaSuit = etat.combinaison;  // simulation 50: the lava suit, once found, for every visit
     p.lanterneBraise = etat.lanterneBraise;  // 2.242: display only
+    p.lanterne = etat.sac.compte("lanterne") > 0;  // display only, as each step (apresPas)
     bonusAttendu_ = p.bonusHealth = coeursMax() - p.config().maxHealth;
     p.health = etat.sante > 0 ? std::min(etat.sante, p.maxHealth()) : p.maxHealth();
     eclatsVus_ = w.stats().shards;
@@ -897,6 +898,7 @@ void Partie::mort(GameWorld& w) {
 
 void Partie::apresPas(GameWorld& w, const InputFrame& f) {
     Player& p = w.player();
+    p.lanterne = etat.sac.compte("lanterne") > 0;  // bought, lent to a chest, lost with the bag: display only
     regleCoeurs(w);
     if (etat.sac.taille() > capaciteSac() && etat.sac.resserrer()) modifie_ = true;  // a slot « en trop » emptied goes
     if (base) base->retenter(w);  // a guardian's reward the full bag refused: it comes once two slots are free, lent ones too

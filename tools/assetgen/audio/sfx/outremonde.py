@@ -1,9 +1,10 @@
-"""L'Outremonde (31 décembre): the cry of each open region, heard when one of its bosses sees Nova and when it falls (until then
+"""L'Outremonde (31 décembre): the cry of each region (the open ones, then the four still closed), heard when one of its bosses sees Nova and when it falls (until then
 every one of them roared with the campaign's boss_roar). The same build as boss_roar (a growl through moving formants, a sub, a
 room), each with the matter of its region over it."""
 from sfx.core import sound
 from sfx.enemies import _growl
 from sfx.kit import *  # noqa: F401,F403
+from dsp import chorus  # noqa: E402
 
 
 def _voice(f, n, rng, f1, f2, rate=30.0, depth=0.55):
@@ -137,3 +138,92 @@ def roar_lacs(rng):
     sub = sine(f * 0.5, n) * env * 0.35
     x = filt(soft_clip((voc * 0.7 + moan * 0.35) * env, 1.6), lp(2400, 0.7)) + bubbles * 0.18 + sub
     return room(x, rng, t60=2.6, wet=0.38, hf=0.4)
+
+
+# 31 décembre, the regions still closed: their guardians cried boss_roar too.
+@sound('roar_cite', -10, 'boss', fade_out=0.35)
+def roar_cite(rng):
+    """La Cité des engrenages: a cracked bell strikes, then a voice of brass through ratchets, ticking under it to the end."""
+    d = 2.3
+    n = ns(d)
+    t = np.arange(n) / SR
+    f = points(n, [(0, 62), (0.3, 76), (1.5, 66), (d, 48)], 'exp') * (1.0 + 0.02 * np.sin(2 * np.pi * 4 * t))
+    f1 = points(n, [(0, 520), (0.4, 760), (1.5, 620), (d, 420)], 'exp')
+    f2 = points(n, [(0, 1150), (0.4, 1500), (1.5, 1200), (d, 820)], 'exp')
+    env = _env(n, d)
+    voc = _voice(f, n, rng, f1, f2, rate=20.0, depth=0.5)
+    brass = svf(voc, points(n, [(0, 700), (d, 980)], 'exp'), 6.0, 'bp')
+    gong = bell(146, 2.0, ratio=2.76, index=2.8, decay=0.7, idx_decay=0.12)  # the cracked bell: an inharmonic ratio
+    ticks = np.zeros(n)
+    for k in range(int(d / 0.4)):  # the measure of the city: a tick every 0.4 s
+        p = ns(0.2 + 0.4 * k)
+        g = blip(2400 if k % 2 == 0 else 1800, 0.03)
+        e = min(n, p + len(g))
+        ticks[p:e] += g[:e - p]
+    sub = sine(f, n) * env * 0.35
+    x = soft_clip((voc * 0.6 + brass * 0.5) * env, 1.8) + ticks * 0.12 + sub
+    return room(place([(0.0, gong * 0.3), (0.06, x)]), rng, t60=1.9, wet=0.28)
+
+
+@sound('roar_ciel', -10, 'boss', fade_out=0.4)
+def roar_ciel(rng):
+    """Le Ciel des épaves: a ghost's long call over the wind, the hull of a wreck creaking, sails snapping."""
+    d = 2.4
+    n = ns(d)
+    t = np.arange(n) / SR
+    f = points(n, [(0, 74), (0.4, 92), (1.6, 80), (d, 58)], 'exp') * (1.0 + 0.04 * np.sin(2 * np.pi * 2.5 * t))
+    f1 = points(n, [(0, 480), (0.5, 700), (1.6, 600), (d, 380)], 'exp')
+    f2 = points(n, [(0, 1000), (0.5, 1300), (1.6, 1100), (d, 760)], 'exp')
+    env = _env(n, d)
+    voc = chorus(_voice(f, n, rng, f1, f2, rate=16.0, depth=0.4), rate=0.8, depth_ms=6.0)  # a voice doubled: the ghost
+    wind = svf(noise(d, rng, 'pink'), points(n, [(0, 500), (0.8, 1800), (d, 600)], 'exp'), 1.4, 'bp') * env
+    creak = svf(crackle(d, rng, rate=16, decay=False), points(n, [(0, 220), (d, 420)], 'exp'), 6.0, 'bp') * env
+    snaps = np.zeros(n)
+    for k in range(3):
+        p = ns(0.5 + 0.6 * k + rng.uniform(0, 0.1))
+        g = svf(noise(0.12, rng), 1400, 1.2, 'bp') * perc(ns(0.12), 0.002, 0.04)
+        e = min(n, p + len(g))
+        snaps[p:e] += g[:e - p]
+    sub = sine(f, n) * env * 0.3
+    x = soft_clip(voc * env * 0.85, 1.6) + wind * 0.5 + creak * 0.4 + snaps * 0.3 + sub
+    return room(x, rng, t60=2.3, wet=0.34, hf=0.5)
+
+
+@sound('roar_cristal', -10, 'boss', fade_out=0.4)
+def roar_cristal(rng):
+    """Les Cavernes de cristal: a voice through glass (narrow ringing resonances), shards chiming as it falls silent."""
+    d = 2.3
+    n = ns(d)
+    t = np.arange(n) / SR
+    f = points(n, [(0, 80), (0.3, 98), (1.5, 86), (d, 64)], 'exp') * (1.0 + 0.02 * np.sin(2 * np.pi * 5 * t))
+    f1 = points(n, [(0, 600), (0.4, 900), (1.5, 760), (d, 520)], 'exp')
+    f2 = points(n, [(0, 1400), (0.4, 1900), (1.5, 1600), (d, 1100)], 'exp')
+    env = _env(n, d)
+    voc = _voice(f, n, rng, f1, f2, rate=24.0, depth=0.45)
+    glass = svf(voc, points(n, [(0, 1700), (d, 2300)], 'exp'), 12.0, 'bp') + svf(voc, points(n, [(0, 3100), (d, 3900)], 'exp'), 12.0, 'bp')
+    chimes = sparkle(1.0, rng, count=12, fmin=2600.0, fmax=7000.0, level=0.8)
+    sub = sine(f, n) * env * 0.3
+    x = soft_clip((voc * 0.6 + glass * 0.4) * env, 1.7) + sub
+    return room(place([(0.0, x), (1.3, chimes * 0.25)]), rng, t60=2.4, wet=0.36, hf=0.7)
+
+
+@sound('roar_coeur', -10, 'boss', fade_out=0.45)
+def roar_coeur(rng):
+    """Le Cœur de l'Outremonde: two heavy heartbeats, then a deep voice of many throats, and the beat again under it."""
+    d = 2.6
+    n = ns(d)
+    t = np.arange(n) / SR
+    f = points(n, [(0, 44), (0.5, 56), (1.7, 48), (d, 34)], 'exp') * (1.0 + 0.02 * np.sin(2 * np.pi * 3 * t))
+    f1 = points(n, [(0, 360), (0.6, 560), (1.7, 460), (d, 300)], 'exp')
+    f2 = points(n, [(0, 760), (0.6, 1020), (1.7, 860), (d, 560)], 'exp')
+    env = points(n, [(0, 0), (0.35, 0.0), (0.55, 0.9), (0.8, 1.0), (d * 0.7, 0.8), (d, 0)])
+    voc = _voice(f, n, rng, f1, f2, rate=14.0, depth=0.5) + 0.7 * _voice(f * 1.26, n, rng, f1 * 1.1, f2 * 1.1, rate=13.0, depth=0.5)
+    beats = np.zeros(n)
+    for p0 in (0.0, 0.22, 1.2, 1.42, 2.1, 2.32):  # lub-dub, three times
+        p = ns(p0)
+        g = thump(90, 40, 0.22, tau=0.03, decay=0.07, click=0.2, rng=rng)
+        e = min(n, p + len(g))
+        beats[p:e] += g[:e - p]
+    sub = sine(f * 0.5, n) * env * 0.35
+    x = soft_clip(voc * env * 0.7, 1.8) + beats * 0.6 + sub
+    return room(x, rng, t60=2.2, wet=0.3, hf=0.45)

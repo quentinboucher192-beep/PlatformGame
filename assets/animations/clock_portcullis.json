@@ -1,0 +1,23 @@
+{
+  "texture": "sprites/objects/clock_portcullis.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "pivot": [
+    0,
+    0
+  ],
+  "clips": {
+    "closed": {
+      "row": 0,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "cog": {
+      "row": 1,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    }
+  }
+}
