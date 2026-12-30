@@ -315,6 +315,9 @@ public:
     float lavaReserve() const { return lavaReserve_; }
     void refillLavaReserve() { lavaReserve_ = kLavaReserve; }
     /// The suit swims in the lava now: worn, and some reserve left.
+    /// 2.242 (L'Outremonde, « lanterne_braise »): under the lava her light reaches about 15 tiles instead of 5. Display only
+    /// (never hashed, never read by the simulation).
+    bool lanterneBraise = false;
     bool swimsInLava() const { return lavaSuit && lavaReserve_ > 0.0f; }
     /// Simulation 50: she rides a creature that floats on lava (EnemyMount::lava); onLava: it is on a lava pool this step
     /// (set by the world), lavaTop its surface under her, lavaSlope its slope there (dy/dx, > 0: going down to the right).

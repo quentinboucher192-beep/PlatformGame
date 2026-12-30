@@ -83,6 +83,9 @@ struct Etat {
     /// Simulation 50, la Forge noyée (key « combinaison »): the lava suit was found, for good (game/player/LavaSuit.h). Never
     /// in the bag: what gives it (a chest, a shop) sets this.
     bool combinaison = false;
+    /// 2.242, la Forge noyée (key « lanterneBraise »): the ember lantern was found, for good: under the lava, Nova's light
+    /// reaches about 15 tiles instead of 5 (Player::lanterneBraise; display only). Never in the bag either.
+    bool lanterneBraise = false;
     float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
     Json toJson() const;
@@ -153,6 +156,8 @@ public:
     /// Shards found (a shard, a chest): the purse and the count toward the next life.
     void gagnerEclats(GameWorld& w, int n);
     /// An object found: into the bag (shards into the purse). Returns what did not fit.
+    /// 2.242: the upgrades worn at once and kept for good, never in the bag (the lava suit, the ember lantern).
+    static bool portee(const std::string& id) { return id == "combinaison" || id == "lanterne_braise"; }
     int donner(GameWorld& w, const std::string& id, int n);
     /// The bag holds a key for a chest of this kind (« bois », « fer », « cristal »): it is used. False: none.
     bool ouvrir(GameWorld& w, const std::string& sorte);
