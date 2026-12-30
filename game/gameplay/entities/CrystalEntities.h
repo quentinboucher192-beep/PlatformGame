@@ -9,7 +9,7 @@
 //                       mount that spits fire (MountAttack::fire, the Scorielle's « Crachat de scorie »). It takes
 //                       « heat » of them, glowing more at each, then melts away.
 //
-//   Simulation 53:
+//   Simulation 54:
 //   « crystal_regrow » (Cristal repoussant) a solid crystal that one blow shatters; it grows back « regrow » seconds
 //                       later (never on a body: it waits until the place is clear), blinking its last second.
 //   « crystal_chime »  (Cristal chantant)   a hanging crystal, not solid, that rings when struck; the chimes of one
@@ -30,8 +30,8 @@ namespace cosmic {
 
 /// The first rules that know these crystals and a mount's fire (game/online/LevelFingerprint.h, kSimulationVersion 52).
 constexpr int kCrystalSimulation = 52;
-/// The first rules that know the regrowing crystal and the chimes (kSimulationVersion 53).
-constexpr int kChimeSimulation = 53;
+/// The first rules that know the regrowing crystal and the chimes (kSimulationVersion 54).
+constexpr int kChimeSimulation = 54;
 
 /// The sheet of the caverns' crystals (tools/assetgen/environment/cristaux_cavernes.py): its rows, 4 stages each for
 /// the two crystals (0: whole), then the druse of a Dash gate whole and cracked.

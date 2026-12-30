@@ -9878,6 +9878,12 @@
    ]
   },
   {
+   "fr": "Au Seuil, va à toute balise déjà touchée, même dans une région dont le gardien vit encore.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "au sol",
    "where": [
     "game/tas/TasMemoryFile.cpp",
@@ -25433,6 +25439,12 @@
    ]
   },
   {
+   "fr": "Clé du Cœur",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "clé expirée",
    "where": [
     "server/site/journal.js"
@@ -33648,7 +33660,7 @@
    ]
   },
   {
-   "fr": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus.",
+   "fr": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus. Ralenti temporel : herse d'horloge levée le temps d'un ralenti lancé près d'elle (12 cases), retombée ensuite.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -54234,6 +54246,12 @@
    ]
   },
   {
+   "fr": "Herse d'horloge (Ralenti temporel)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Heure",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -59811,6 +59829,12 @@
    "fr": "L'Amiral fantôme appelle son équipage : la mitraille pleut sur le pont !",
    "where": [
     "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "L'Amiral fantôme, Ciel des épaves",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -70550,6 +70574,12 @@
    "fr": "Le Prisme se dédouble : un seul des reflets est vrai, et son rayon balaie la caverne !",
    "where": [
     "data/enemies/le_prisme.json"
+   ]
+  },
+  {
+   "fr": "Le Prisme, Cavernes de cristal",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -89102,6 +89132,12 @@
    ]
   },
   {
+   "fr": "Ouvre la serrure du Cœur de l'Outremonde. Elle reste dans le sac.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Ouvre la voie à {0}",
    "where": [
     "ui/screens/AchievementsScene.cpp"
@@ -94850,13 +94886,13 @@
    ]
   },
   {
-   "fr": "Plan (Ciel des épaves)",
+   "fr": "Plan de la base",
    "where": [
     "data/outremonde/objets.json"
    ]
   },
   {
-   "fr": "Plan de la base",
+   "fr": "Plan du téléporteur",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -102876,6 +102912,12 @@
    "fr": "Ralenti temporel",
    "where": [
     "data/powers/time_slow.json",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ralenti temporel (herse d'horloge)",
+   "where": [
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -114919,6 +114961,12 @@
    "fr": "serres",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "serrure",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -132127,6 +132175,18 @@
    ]
   },
   {
+   "fr": "Une herse d'horloge : ralentis le temps (Ralenti temporel) près d'elle, et elle se lève le temps du ralenti.",
+   "where": [
+    "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Une herse d'horloge, réglée trop vite pour toi : il faudrait pouvoir ralentir le temps.",
+   "where": [
+    "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
    "fr": "Une heure dans les étoiles",
    "where": [
     "data/achievements/achievements.json"
@@ -132826,6 +132886,24 @@
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Une serrure : il faut la {0} ({1}).",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Une serrure : il faut la {0}.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Une serrure : ta {0} est dans ton sac tombé. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -133632,12 +133710,6 @@
    "fr": "va vers {0}",
    "where": [
     "game/raid/RaidBots.cpp"
-   ]
-  },
-  {
-   "fr": "Va à toute balise déjà touchée.",
-   "where": [
-    "data/outremonde/objets.json"
    ]
   },
   {
@@ -135082,6 +135154,12 @@
    "fr": "Verrouillées {0} min avant le début.",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Vers cette balise, on ne part que du Seuil, par le téléporteur de ta base.",
+   "where": [
+    "game/outremonde/Voyage.cpp"
    ]
   },
   {
@@ -146082,6 +146160,12 @@
    ]
   },
   {
+   "fr": "{0} tourne dans la serrure : le passage s'ouvre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "{0} toutes les {1} s",
    "where": [
     "data/raids/asterion_sheets.json",
@@ -148861,6 +148945,12 @@
    "where": [
     "game/online/Raids.cpp",
     "ui/online/OnlineWidgets.cpp"
+   ]
+  },
+  {
+   "fr": "À l'établi de ta base, avec 6 bois flottés : le téléporteur.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -152246,6 +152336,12 @@
   },
   {
    "fr": "Établi",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Établi, avec le plan du téléporteur (Ciel des épaves)",
    "where": [
     "data/outremonde/objets.json"
    ]

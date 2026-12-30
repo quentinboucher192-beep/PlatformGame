@@ -782,7 +782,12 @@ Le bestiaire de la Cité est livré avant que la région ouvre : ses créatures 
 « Outremonde › Cité des engrenages »), pas encore dans le monde. Elles portent `"outremonde": "cite"`. Ce sont des
 mécanismes de laiton, d'acier et d'émail qui battent chacun leur mesure : un temps vaut 0,4 s, et toute annonce dure
 deux temps (quatre pour Le treizième coup). Leurs salles sont écrites (`tools/levelgen/outremonde_cite.py`, 39 salles et
-l'antre) mais fermées (`OUVERTE = False`) ; `--ouvrir cite` les essaie.
+l'antre) mais fermées (`OUVERTE = False`) ; `--ouvrir cite` les essaie. Simulation 52 : son entrée (la salle sous la
+couture, où Nova sort du tuyau) est fermée par deux herses d'horloge (`power_gate` « time_slow »), du sol au plafond, de
+part et d'autre du tuyau : une herse ne se lève que pendant un Ralenti temporel lancé à 12 cases d'elle au plus, et retombe
+ensuite, jamais sur quelqu'un. Le Ralenti est au fond des Lacs du dessous : la Cité le demande vraiment.
+Son gardien (et ceux du Ciel, du Cristal et du Cœur) a son cri (`roar_cite`, `roar_ciel`, `roar_cristal`,
+`roar_coeur`, tools/assetgen/audio/sfx/outremonde.py) au lieu du rugissement de la campagne.
 
 | Créature | Déplacement | Ce qu'elle demande au joueur |
 |---|---|---|
@@ -985,8 +990,9 @@ chemin, la tablette de la Balise de rappel et sa leçon : une cabine fermée, un
 coffres hors du chemin, trois clés sur le chemin, des balises posées sur un pont, des recoins à forme. Toutes les
 traversées sont prouvées par le solveur (`outremonde_preuve.py tout … --salles` : 40 salles, 322 preuves). Pour
 l'essayer, avec la région du dessus : `python3 tools/levelgen/outremonde.py --ouvrir archipel --ouvrir ciel`.
-Le gardien donne son cœur de cristal ; le plan du téléporteur, prévu par outremonde_tablettes.py, n'existe pas encore
-comme objet.
+Le gardien donne son cœur de cristal et (simulation 53) le plan du téléporteur (`om_objet` « plantelep », caché jusqu'à son
+`bossDefeated`) : à l'établi de la base, avec 6 bois flottés, il fait le téléporteur (`telep`), qui ouvre du Seuil toutes
+les balises touchées d'une région encore fermée, pas seulement sa dernière (`Partie::teleporteur`, docs/OUTREMONDE_VOYAGE.md).
 
 ### Le Cœur de l'Outremonde (dernière région)
 
@@ -1188,6 +1194,35 @@ blindées (× 0,5).
 * Le ×4 se génère hors du dépôt : `outremonde_sheets.py --scale 4 --out DOSSIER <ids>` et
   `outremonde_projectiles_galeries.py --scale 4 --out DOSSIER`.
 
+### Les Galeries de poussière : les salles (30 décembre)
+
+* **Les salles** (`tools/levelgen/outremonde_galeries.py`, rangées 95 à 100, fichier `data/outremonde/galeries.json`) :
+  38 salles, dont l'antre du Tisseur (`W`, « metier », deux cases, une porte sur son côté). Chaque salle est dans le
+  noir (une `dark_zone` sur toute la salle, 0,6 ; 0,88 pour le genre « noir ») ; des lichens froids (petites lumières)
+  marquent les poutres de soie. Les genres, tirés par la salle seule, jamais deux voisines pareilles : **noir** (des tas
+  de poussière, presque rien ne se voit), **toiles** (des toiles tendues entre deux piliers au ras du sol : `slow_zone`,
+  Nova y avance lentement), **éboulis** (un escalier de corniches qui s'effritent jusqu'à une poutre haute), **terrier**
+  (une chambre sous la poussière, de la terre tendre que seule la Foreuse creuse : `forme_seule`), **piliers** (des
+  piliers de poussière tassée reliés par des poutres). Partout, des poutres de soie jusqu'en haut de la salle.
+* **Le chemin** : l'entrée (sous la couture) est une halte calme ; la tablette du **Leurre holographique** est au milieu
+  du chemin vers l'antre, dans une salle sans balise, avec sa leçon : un guetteur (Phalénuit) sur une poutre au milieu,
+  deux Leurrettes sur des poutres de part et d'autre (le leurre posé d'un côté, on passe de l'autre). Trois coffres de
+  bois hors du chemin, leurs clés de bronze sur le chemin.
+* **Le gardien** : Le Tisseur de poussière dort dans son métier (deux cases, à moitié dans l'ombre), trois rangs de
+  poutres pour esquiver sa pluie de poussière. Battu, il montre le cœur de cristal et le plan de la base qu'il donne
+  (`om_objet` « plan » caché, `hidden`, jusqu'à son `bossDefeated`), comme la Fileuse de l'Archipel. Le « second nid »
+  que nomme `outremonde_tablettes.py` n'a pas encore de meuble à lui dans la base : c'est le plan ordinaire.
+* **La Lanterne** (vendue par le Cartographe) : dans le sac, elle éclaire autour de Nova (environ 14 cases, une lumière
+  chaude ; `Player::lanterne`, réglé par `Partie::demarrer` et à chaque pas par `Partie::apresPas`). Affichage seul :
+  ni l'empreinte ni la simulation ne la lisent (`tests/test_outremonde_galeries.cpp`). Elle n'est pas « portée » : vendue,
+  prêtée à un coffre ou perdue avec le sac, la lumière s'en va.
+* **L'essayer** : `python3 tools/levelgen/outremonde.py --ouvrir galeries` (jamais avec `--freeze`), puis
+  `python3 tools/levelgen/outremonde_monde.py` pour l'index. Tant que les Jardins ne sont pas ouverts, l'essai la pose juste
+  sous la dernière rangée du monde (`ESSAI`), avec son propre fichier ; fermée, elle n'en a pas (`GALERIES_ICI`) et le monde
+  livré ne change pas. Preuves (`outremonde_preuve.py tout`, sous les Lacs) : 37 salles sur 38 d'un trait, 215 courses sur 216 ;
+  la dernière, E0 → B0 de l'entrée, refusée au coin de la trappe du sol (Nova y frôle le sol voisin), passe en deux
+  courses par la gauche de la trappe (E0 → 20,80 puis 20,80 → B0).
+
 ### Les Cavernes de cristal (préparées, région pas encore ouverte)
 
 Le bestiaire de la région où Nova arrive avec la forme Ombre, livré avant ses salles comme ceux des Conduits et des Lacs :
@@ -1259,7 +1294,9 @@ qu'en Ombre, par une `om_grille`), druses, éboulis (dalles qui cèdent jusqu'à
 tombent sous la voûte entre les corniches). La tablette de la Téléportation courte est au début du chemin, avec sa leçon
 dans la même salle : une alcôve à barrière, puis une alcôve entre deux lasers qui battent ; trois coffres de bois hors du
 chemin, leurs clés sur le chemin. Aucune barrière ne ferme un passage ; les recoins de l'Ombre sont des « forme_seule ».
-Le Prisme laisse un cœur de cristal : la clé du Cœur que lui prête le plan des tablettes n'existe pas encore comme objet.
+Le Prisme laisse un cœur de cristal et (simulation 53) la clé du Cœur (`om_objet` « clecoeur », cachée jusqu'à sa défaite) :
+elle ouvre la serrure de l'entrée du Cœur de l'Outremonde (`om_serrure`, deux portes de pierre chair autour du tuyau
+d'arrivée) et reste dans le sac.
 Les cristaux (simulation 52, `game/gameplay/entities/CrystalEntities.h`, `docs/LEVEL_FORMAT.md`) : le deuxième coffre est
 derrière un gros cristal résistant (`crystal_block`, 5 coups), le troisième derrière un cristal fondant (`crystal_melt`,
 3 tirs de feu) que seul le crachat d'une monture fond : une Scorielle sauvage attend sur le sol nu devant lui, à portée de
@@ -1268,7 +1305,7 @@ crachat, avec un panneau (l'affaiblir, la monter, cracher). Des niches d'éclats
 Cavernes prend l'habit d'une druse violette (même règle). Les preuves passent avec le cristal ôté (`remplace` en
 « decor ») ; que les cristaux cèdent, c'est `tests/test_crystals.cpp` qui le prouve, Scorielle montée comprise. Leur
 planche : `tools/assetgen/environment/cristaux_cavernes.py`.
-Puis (simulation 53) le cristal repoussant (`crystal_regrow` : un coup le brise, il repousse après quelques secondes) devant des niches
+Puis (simulation 54) le cristal repoussant (`crystal_regrow` : un coup le brise, il repousse après quelques secondes) devant des niches
 d'éclats, et les cristaux chantants (`crystal_chime`) : trois cristaux suspendus, frappés dans l'ordre de leurs encoches,
 ouvrent une porte d'énergie devant une niche d'éclats. L'outil des preuves les compte parmi ce qui ouvre (`CLES`).
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
@@ -1367,7 +1404,7 @@ marchent pas encore.
 | oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot, Niche des compagnons | la Brocante (étape 4, « La base ») |
 | oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
 | oui | Établi, Bois flotté (15 éclats pièce), Tapis | la Brocante pour l'établi et le bois ; l'établi pour le tapis (étape 4) |
-| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Téléporteur, Relique, Trophée | les nouvelles salles, le voyage |
+| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Relique, Trophée | les nouvelles salles, le voyage |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -1713,6 +1750,37 @@ mur d'une autre forme : le secret dans le secret, un cœur au fond.
 * Chaque recoin est un passage (`metadata.outremonde.passages`, `"secret": 1`, `"dans"` pour le secret dans le secret).
   `cosmic_tests "secrets"` : Nova atteint la bouche et rien derrière ; la forme prend tout.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_secrets_livres.txt` et posés de nouveau tels quels.
+
+### Le lot 2 des recoins et les mécanismes des régions (2.244)
+
+**Recoins, lot 2** (`outremonde_secrets.poser_plus`, appelé à la fin de `poser`, d'un monde où le premier lot est posé :
+il n'en déplace aucun) : dans chaque salle ordinaire de chaque région, celles des régions de leur propre module et de la
+Mer de nuages comprises, jusqu'à trois recoins de plus (deux dans les Nuages, un dans les Racines), **seulement des
+formes gagnées dans cette région ou avant** (Mini aux Racines, l'Hélicoptère dès les Nuages, la Boule dès les Sables,
+la Géante dès la Forge, la Foreuse dès les Conduits, le Poisson dès les Lacs) : jamais une forme qu'on ne peut pas encore
+avoir à cet endroit. Une forme peut revenir deux fois dans une salle. Dans une salle sur trois environ des régions à
+module, le premier est un secret dans le secret (des éclats au fond, pas de cœur). Le lot 2 se perche aussi jusqu'à trois
+tuiles au-dessus ou au-dessous de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres), ce
+qui donne leurs recoins au grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier
+(`"lot": 2` dans `outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+
+**Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
+dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,
+jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'éclats :
+
+| Région | Mécanismes |
+|---|---|
+| Mer de nuages | nuages éphémères en escalier (`beat_platform`), colonne de vent (`current` vers le haut) |
+| Sables creux | piliers de sable qui s'enfoncent (`moving_platform` `weighted`), dalles de grès qui s'éboulent, escalier au-dessus du sable mouvant (`slow_zone`) |
+| Forge noyée | grilles de basalte qui cèdent (`crumble_platform`), corniche sous le pilon (`crusher` au rythme) |
+| Conduits | soufflerie (courant montant d'une grille au sol), grilles rouillées qui cèdent, placard à vanne (porte et levier) |
+| Lacs du dessous | bulles porteuses qui montent (`bubble`), dalles qui cèdent |
+| Régions fermées | les mêmes, à leurs couleurs (`CATALOGUE`, `STYLES`), quand elles s'ouvrent |
+
+* Toujours jouable : une corniche que l'analyse du jeu ne suit pas (vent, éphémères, bulles) est à 8 tuiles au plus de
+  son départ (le Triple saut l'atteint aussi) ; cinq tuiles libres sous chaque marche (rien ne coupe une montée) ; rien
+  devant une porte, sous un trou, sur une balise, un recoin, un passage des formes ni là où naît une créature.
+* Livrés (`--freeze`), ils sont écrits dans `outremonde_mecaniques_livres.txt` et posés de nouveau tels quels.
 
 ### Les réglages des formes (Admin › Config › Formes de Nova)
 
@@ -2089,7 +2157,7 @@ trappe, les vend.
 | Niche des compagnons (2 × 1) | | Interagir (« Appeler ») : change de compagnon, donne un rôle par un collier (étape 5) ; les compagnons éclos qui ne suivent pas Nova y dorment | à la Brocante (120) ; une seule |
 | Établi (2 × 1) | | fabrication | à la Brocante |
 | Serre (3 × 2) | | graines de vie | construite et testée, éteinte tant qu'elle ne se trouve pas dans le monde |
-| Téléporteur (2 × 2) | | balises | pas encore (le voyage) |
+| Téléporteur (2 × 2) | | du Seuil, toutes les balises touchées d'une région encore fermée | à l'établi : le plan de l'Amiral fantôme et 6 bois flottés |
 
 ### Dans le code
 

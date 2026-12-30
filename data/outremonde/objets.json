@@ -63,7 +63,7 @@
   {"id": "etabli", "name": "Établi", "categorie": "Base", "description": "Fabrique des meubles, des coffres et des poches avec les matériaux de ton sac.", "where": "Brocante", "prix": 150, "pile": 1, "pret": true},
   {"id": "serre", "name": "Serre", "categorie": "Base", "description": "Fait pousser trois graines de vie : chacune donne une fiole de soin toutes les 20 minutes de jeu, pendant que tu explores.", "where": "Coffres des Racines suspendues", "pile": 1},
   {"id": "vitrine", "name": "Vitrine à trophées", "categorie": "Base", "description": "Expose les trophées des boss vaincus.", "where": "Brocante", "prix": 250, "pile": 1, "pret": true},
-  {"id": "telep", "name": "Téléporteur", "categorie": "Base", "description": "Va à toute balise déjà touchée.", "where": "Plan (Ciel des épaves)", "pile": 1},
+  {"id": "telep", "name": "Téléporteur", "categorie": "Base", "description": "Au Seuil, va à toute balise déjà touchée, même dans une région dont le gardien vit encore.", "where": "Établi, avec le plan du téléporteur (Ciel des épaves)", "pile": 1, "pret": true},
   {"id": "fontaine", "name": "Fontaine", "categorie": "Base", "description": "Remet les cœurs au maximum.", "where": "Brocante", "prix": 200, "pile": 1, "pret": true},
   {"id": "niche", "name": "Niche des compagnons", "categorie": "Base", "description": "Change de compagnon et de rôle.", "where": "Brocante", "prix": 120, "pile": 1, "pret": true},
   {"id": "lampe", "name": "Lampe", "categorie": "Base", "description": "Décor.", "where": "Brocante", "prix": 20, "pile": 10, "pret": true},
@@ -80,7 +80,9 @@
   {"id": "ambre", "name": "Ambre d'orage", "categorie": "Trésors", "description": "Se revend 120 éclats.", "where": "La Mer de nuages", "pile": 10, "revente": 120, "pret": true},
   {"id": "lune", "name": "Lune de verre", "categorie": "Trésors", "description": "Se revend 250 éclats.", "where": "La Mer de nuages", "pile": 5, "revente": 250, "pret": true},
   {"id": "combinaison", "name": "Combinaison de lave", "categorie": "Améliorations", "description": "Pour toujours : nager sous la lave comme sous l'eau, le temps de sa réserve (sa jauge se vide dans la lave, se remplit dehors). Sans elle, la lave reste mortelle.", "where": "La Forge d'Ardoise", "prix": 450, "pile": 1, "pret": true},
-  {"id": "lanterne_braise", "name": "Lanterne de braise", "categorie": "Améliorations", "description": "Pour toujours : sous la lave, ta lumière porte trois fois plus loin (environ 15 cases au lieu de 5).", "where": "La Forge noyée", "pile": 1, "pret": true}
+  {"id": "lanterne_braise", "name": "Lanterne de braise", "categorie": "Améliorations", "description": "Pour toujours : sous la lave, ta lumière porte trois fois plus loin (environ 15 cases au lieu de 5).", "where": "La Forge noyée", "pile": 1, "pret": true},
+  {"id": "clecoeur", "name": "Clé du Cœur", "categorie": "Clés", "description": "Ouvre la serrure du Cœur de l'Outremonde. Elle reste dans le sac.", "where": "Le Prisme, Cavernes de cristal", "pile": 1, "pret": true},
+  {"id": "plantelep", "name": "Plan du téléporteur", "categorie": "Améliorations", "description": "À l'établi de ta base, avec 6 bois flottés : le téléporteur.", "where": "L'Amiral fantôme, Ciel des épaves", "pile": 1, "pret": true}
  ],
  "boutiques": [
   {"id": "epicerie", "name": "L'Épicerie de Lumen", "description": "De quoi se soigner, se défendre et rentrer au Seuil.", "articles": [

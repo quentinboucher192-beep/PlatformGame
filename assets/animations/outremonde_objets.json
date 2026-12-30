@@ -62,6 +62,8 @@
     "ambre": {"row": 55, "count": 8, "fps": 8, "loop": true},
     "lune": {"row": 56, "count": 8, "fps": 8, "loop": true},
     "combinaison": {"row": 57, "count": 8, "fps": 8, "loop": true},
-    "lanterne_braise": {"row": 58, "count": 8, "fps": 8, "loop": true}
+    "lanterne_braise": {"row": 58, "count": 8, "fps": 8, "loop": true},
+    "clecoeur": {"row": 59, "count": 8, "fps": 8, "loop": true},
+    "plantelep": {"row": 60, "count": 8, "fps": 8, "loop": true}
   }
 }

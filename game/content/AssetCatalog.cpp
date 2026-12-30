@@ -475,6 +475,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
                 if (pw == "dash" || pw == "impulse") add("animations/breakable_wall.json");
                 else if (pw == "teleport") add("animations/phase_wall.json");
                 else if (pw == "ground_pound") add("animations/cracked_floor.json");
+                else if (pw == "time_slow") add("animations/clock_portcullis.json");
                 else add("sprites/objects/laser_beam.png");
                 add("ui/icons_powers.png");
                 continue;

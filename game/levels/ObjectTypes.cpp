@@ -111,10 +111,11 @@ const std::vector<std::string> kPowerLabels = {"Dash",    "Onde énergétique", 
                                                "Ruée aérienne", "Bombe plasma", "Lame boomerang", "Nova de givre",
                                                "Leurre holographique", "Balise de rappel", "Boomerang chargé"};
 // Obstacles that a power opens (power_gate).
-const std::vector<std::string> kGatePowers = {"dash", "wave", "shield", "impulse", "teleport", "ground_pound"};
+const std::vector<std::string> kGatePowers = {"dash", "wave", "shield", "impulse", "teleport", "ground_pound", "time_slow"};
 const std::vector<std::string> kGatePowerLabels = {"Dash (mur de cristal)",        "Onde (barrière d'énergie)",
                                                    "Bouclier (rideau de plasma)",  "Impulsion (rocher fissuré)",
-                                                   "Téléportation (barrière de phase)", "Frappe sismique (sol fissuré)"};
+                                                   "Téléportation (barrière de phase)", "Frappe sismique (sol fissuré)",
+                                                   "Ralenti temporel (herse d'horloge)"};
 
 // ------------------------------------------------------------ Horlogerie (simulation 23)
 // The eighteen mechanisms of the Échappement (raid 2, docs/RAIDS.md §34): game/gameplay/entities/ClockworkEntities.h.
@@ -430,11 +431,13 @@ std::vector<ObjectTypeInfo> build() {
                    pBool("respawn", "Se reforme au checkpoint", false)};
         t.assets = {"animations/breakable_wall.json", "sprites/objects/breakable_wall.png", "animations/phase_wall.json",
                     "sprites/objects/phase_wall.png", "sprites/objects/laser_beam.png",
-                    "animations/cracked_floor.json", "sprites/objects/cracked_floor.png"};
+                    "animations/cracked_floor.json", "sprites/objects/cracked_floor.png",
+                    "animations/clock_portcullis.json", "sprites/objects/clock_portcullis.png"};
         t.help = "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. "
                  "Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les "
                  "barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. "
-                 "Frappe sismique : sol fissuré brisé en plongeant dessus.";
+                 "Frappe sismique : sol fissuré brisé en plongeant dessus. Ralenti temporel : herse d'horloge levée "
+                 "le temps d'un ralenti lancé près d'elle (12 cases), retombée ensuite.";
         add(t);
     }
     {
@@ -606,7 +609,7 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
-        // Simulation 53: a crystal that grows back (game/gameplay/entities/CrystalEntities.h).
+        // Simulation 54: a crystal that grows back (game/gameplay/entities/CrystalEntities.h).
         ObjectTypeInfo t;
         t.id = "crystal_regrow";
         t.name = "Cristal repoussant";
@@ -619,7 +622,7 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
-        // Simulation 53: the chiming crystals struck in order (game/gameplay/entities/CrystalEntities.h).
+        // Simulation 54: the chiming crystals struck in order (game/gameplay/entities/CrystalEntities.h).
         ObjectTypeInfo t;
         t.id = "crystal_chime";
         t.name = "Cristal chantant";
@@ -1384,6 +1387,7 @@ std::vector<PaletteEntry> buildPalette() {
     add("Rocher fissuré (Impulsion)", "power_gate", {{"power", "impulse"}}, {64, 32});
     add("Rideau de plasma (Bouclier)", "power_gate", {{"power", "shield"}}, {16, 80});
     add("Sol fissuré (Frappe sismique)", "power_gate", {{"power", "ground_pound"}}, {64, 16});
+    add("Herse d'horloge (Ralenti temporel)", "power_gate", {{"power", "time_slow"}}, {32, 64});
     add("Basalte", "solid", {{"material", "basalt"}});
     add("Obsidienne", "solid", {{"material", "obsidian"}});
     add("Métal de forge", "solid", {{"material", "forge_metal"}});
