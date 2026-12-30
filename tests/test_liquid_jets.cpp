@@ -211,6 +211,39 @@ TEST_CASE("geysers: a jet of water lifts Nova to its top, she stands there and c
     CHECK(w2.stats().deaths == 0);
 }
 
+TEST_CASE("geysers: a pillar of sand is harmless, lifts her on its top as it rises under her, carries her down") {
+    World env;
+    GameWorld& w = env.make(level({obj("jet", "geyser", {584, 784, 32, 16},
+                                       {{"kind", "sand"}, {"columnWidth", 3}, {"columnHeight", 5}, {"period", 4.0}, {"jetTime", 2.0},
+                                        {"warnTime", 0.25}})}));
+    auto* g = dynamic_cast<GeyserEntity*>(w.entity("jet"));
+    CHECK(g != nullptr);
+    if (!g) return;
+    CHECK(g->sand());
+    CHECK(!g->hurts());
+    CHECK(!liquidHurts("sand"));
+    w.player().teleportTo({600, 800});
+    run(w, 150);  // 1.25 s: at its full height (80 px), she on its top
+    CHECK(near(g->column().y, 800.0f - 80.0f, 0.5f));
+    CHECK(near(w.player().box.bottom(), g->column().y, 1.0f));
+    CHECK(w.player().grounded());
+    run(w, 150);  // 2.5 s: back in its mouth, she on the ground
+    CHECK(g->state().height == 0.0f);
+    CHECK(near(w.player().box.bottom(), 800.0f, 1.0f));
+    CHECK(w.stats().deaths == 0);
+    CHECK(w.player().alive());
+    // Beside it while it stands: it lifts no one (not an updraft).
+    World env2;
+    GameWorld& w2 = env2.make(level({obj("jet", "geyser", {584, 784, 32, 16},
+                                         {{"kind", "sand"}, {"columnWidth", 3}, {"columnHeight", 5}, {"period", 3.0}, {"jetTime", 3.0},
+                                          {"warnTime", 0.0}})}));
+    w2.player().teleportTo({660, 800});  // beside it while it rises (its zone awake, she not on it)
+    run(w2, 240);
+    w2.player().teleportTo({600, 760});  // in it, 40 px under its top
+    run(w2, 30);
+    CHECK(w2.player().box.bottom() > 760.0f);  // she fell through the sand, not carried up
+}
+
 TEST_CASE("waves: the surface (running right or left, standing) and its exact highest point over a span") {
     LiquidSwell s;
     s.amp = 24.0f;

@@ -243,8 +243,9 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
             // Simulation 47: its whole column (a jet of water carries like an updraft).
             const GeyserSpec gs = geyserSpecOf(o);
             const Rect col = geyserColumn(geyserMouth(o), gs.width, gs.height);
-            if (liquidHurts(o.propStr("kind", "water"))) g.mark(g.deadly, col);
-            else g.mark(g.updraft, col);
+            const std::string gk = o.propStr("kind", "water");
+            if (liquidHurts(gk)) g.mark(g.deadly, col);
+            else if (gk != "sand") g.mark(g.updraft, col);  // a pillar of sand: only its top, a platform
         }
     }
     float killY = level.killY > 0.0f ? level.killY : level.bounds.bottom() + 64.0f;
