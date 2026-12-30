@@ -1213,9 +1213,8 @@ blindées (× 0,5).
 * **L'essayer** : `python3 tools/levelgen/outremonde.py --ouvrir galeries` (jamais avec `--freeze`), puis
   `python3 tools/levelgen/outremonde_monde.py` pour l'index. Tant que les Jardins ne sont pas ouverts, l'essai la pose juste
   sous la dernière rangée du monde (`ESSAI`), avec son propre fichier ; fermée, elle n'en a pas (`GALERIES_ICI`) et le monde
-  livré ne change pas. Preuves (`outremonde_preuve.py tout`, sous les Lacs) : 37 salles sur 38 d'un trait, 215 courses sur 216 ;
-  la dernière, E0 → B0 de l'entrée, refusée au coin de la trappe du sol (Nova y frôle le sol voisin), passe en deux
-  courses par la gauche de la trappe (E0 → 20,80 puis 20,80 → B0).
+  livré ne change pas. Preuves (`outremonde_preuve.py tout`, sous les Lacs, simulation 52) : 38 salles sur 38,
+  216 courses sur 216.
 
 ### Les Cavernes de cristal (préparées, région pas encore ouverte)
 
