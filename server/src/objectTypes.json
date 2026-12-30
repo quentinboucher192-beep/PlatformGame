@@ -1265,6 +1265,90 @@
    "unique": false
   },
   {
+   "category": "Terrain",
+   "color": [
+    120,
+    235,
+    190,
+    255
+   ],
+   "help": "Un cristal solide qu'un seul coup brise, mais qui repousse peu après : il faut passer avant.",
+   "id": "crystal_regrow",
+   "layer": "gameplay",
+   "name": "Cristal repoussant",
+   "props": [
+    {
+     "default": 4.0,
+     "help": "Il clignote sa dernière seconde ; jamais sur quelqu'un",
+     "key": "regrow",
+     "label": "Repousse après (s)",
+     "max": 20.0,
+     "min": 1.0,
+     "since": "2.239.0",
+     "step": 0.5,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.239.0",
+   "size": [
+    32.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    170,
+    160,
+    250,
+    255
+   ],
+   "help": "Un cristal suspendu, qu'on traverse, qui sonne quand on le frappe (épée, Dash, Onde, boomerang…). Frappés dans l'ordre de leurs encoches, les cristaux de son groupe ouvrent leurs cibles.",
+   "id": "crystal_chime",
+   "layer": "gameplay",
+   "name": "Cristal chantant",
+   "props": [
+    {
+     "default": "a",
+     "help": "Les cristaux d'un même groupe se frappent ensemble",
+     "key": "group",
+     "label": "Groupe",
+     "since": "2.239.0",
+     "type": "string"
+    },
+    {
+     "default": 1,
+     "help": "Frappés dans l'ordre 1, 2, 3… ; un coup hors de son tour les éteint tous",
+     "key": "order",
+     "label": "Rang (encoches)",
+     "max": 9.0,
+     "min": 1.0,
+     "since": "2.239.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": "",
+     "help": "Ouvertes pour de bon quand tout le groupe chante",
+     "key": "targets",
+     "label": "Cibles (ids)",
+     "since": "2.239.0",
+     "type": "object"
+    }
+   ],
+   "resizable": true,
+   "since": "2.239.0",
+   "size": [
+    24.0,
+    40.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
    "category": "Gameplay",
    "color": [
     255,

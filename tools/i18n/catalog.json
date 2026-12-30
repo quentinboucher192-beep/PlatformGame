@@ -18893,6 +18893,12 @@
    ]
   },
   {
+   "fr": "Ce cristal repousse : passe avant qu'il ne se reforme.",
+   "where": [
+    "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
    "fr": "Ce dossier n'est pas dans le paquet d'assets actuel.",
    "where": [
     "server/src/site.ts"
@@ -31475,6 +31481,12 @@
    ]
   },
   {
+   "fr": "Cristal chantant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Cristal de Skullmaw",
    "where": [
     "data/enemies/skullmaw_cristal.json"
@@ -31482,6 +31494,12 @@
   },
   {
    "fr": "Cristal fondant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cristal repoussant",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -34929,6 +34947,12 @@
    "fr": "Des colonnes de lumière tombent de la voûte sur des marques, l'une après l'autre.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu.",
+   "where": [
+    "game/gameplay/entities/CrystalEntities.cpp"
    ]
   },
   {
@@ -49523,6 +49547,12 @@
    ]
   },
   {
+   "fr": "Frappés dans l'ordre 1, 2, 3… ; un coup hors de son tour les éteint tous",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Freinage (poussée à l'envers)",
    "where": [
     "server/site/config.js"
@@ -55641,6 +55671,12 @@
    "fr": "Il bat toutes les {0} s (phases 1 / 2 / 3) ; un battement sur {1} est fort : une onde de {2} px de haut court au sol de ses deux côtés jusqu'aux murs, à {3} px/s.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Il clignote sa dernière seconde ; jamais sur quelqu'un",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -73401,6 +73437,12 @@
    ]
   },
   {
+   "fr": "Les cristaux d'un même groupe se frappent ensemble",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Les crochets libres crachent de l'acide à tour de rôle",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -88955,6 +88997,12 @@
    ]
   },
   {
+   "fr": "Ouvertes pour de bon quand tout le groupe chante",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ouvertes tant que la plaque est enfoncée",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -102931,6 +102979,12 @@
    "fr": "RANG",
    "where": [
     "ui/screens/RaceScene.cpp"
+   ]
+  },
+  {
+   "fr": "Rang (encoches)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -129418,7 +129472,19 @@
    ]
   },
   {
+   "fr": "Un cristal solide qu'un seul coup brise, mais qui repousse peu après : il faut passer avant.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Un cristal solide qui se fend à chaque coup et éclate au dernier, pour de bon. Deux coups d'une même attaque ne comptent qu'une fois.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Un cristal suspendu, qu'on traverse, qui sonne quand on le frappe (épée, Dash, Onde, boomerang…). Frappés dans l'ordre de leurs encoches, les cristaux de son groupe ouvrent leurs cibles.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]

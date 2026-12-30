@@ -14,6 +14,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/CrystalEntities.h"
+#include "game/gameplay/entities/Entities.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/online/LevelFingerprint.h"
 #include "game/player/Player.h"
@@ -95,6 +96,7 @@ bool solidAt(GameWorld& w, Vec2 p) {
 TEST_CASE("crystals: the mounts that spit fire say so (« fire », written only when set); the objects are in the editor") {
     World env;
     CHECK(kCrystalSimulation == 52);
+    CHECK(kChimeSimulation == 53);
     CHECK(kSimulationVersion >= kCrystalSimulation);
     for (const char* id : {"scorielle", "wyverne"}) {
         const EnemyDefinition* d = env.content.enemy(id);
@@ -259,6 +261,90 @@ TEST_CASE("crystals: the caverns' sheet has its rows where the game reads them (
     }
     CHECK(clips["druse"].value("row", -1) == cristaux::kRowDruse);
     CHECK(clips["druse_fele"].value("row", -1) == cristaux::kRowDruse + 1);
+    CHECK(clips["repousse"].value("row", -1) == cristaux::kRowRegrow);
+    CHECK(clips["repousse_germe"].value("row", -1) == cristaux::kRowRegrow + 1);
+    CHECK(clips["chant"].value("row", -1) == cristaux::kRowChime);
+    CHECK(clips["chant_allume"].value("row", -1) == cristaux::kRowChime + 1);
     CHECK((*j).value("texture", std::string()) == cristaux::kSheet);
     CHECK(std::filesystem::exists(std::filesystem::path("assets") / cristaux::kSheet));
+}
+
+TEST_CASE("crystals: a regrowing crystal breaks at one blow and grows back after its time, never on a body") {
+    World env;
+    GameWorld& w = env.make(level({obj("r", "crystal_regrow", {600, 736, 32, 64}, {{"regrow", 2.0}})}));
+    auto* r = dynamic_cast<CrystalRegrowEntity*>(w.entity("r"));
+    REQUIRE(r != nullptr);
+    CHECK(r->regrow() == 2.0f);
+    w.player().teleportTo({300, 800});
+    run(w, 10);
+    CHECK(!w.powerHit("wave", {590, 760, 20, 20}));
+    CHECK(solidAt(w, {616, 770}));
+    w.powerHit("melee", {590, 760, 20, 20});
+    CHECK(r->broken());
+    CHECK(!solidAt(w, {616, 770}));
+    run(w, 120);  // 1 s: still open
+    CHECK(r->broken());
+    run(w, 130);  // past 2 s: whole again
+    CHECK(!r->broken());
+    CHECK(solidAt(w, {616, 770}));
+    // Broken again with Nova standing in its place: it waits until she has gone.
+    w.powerHit("dash", {590, 760, 20, 20});
+    w.player().teleportTo({616, 800});
+    run(w, 300);
+    CHECK(r->broken());
+    w.player().teleportTo({300, 800});
+    run(w, 5);
+    CHECK(!r->broken());
+}
+
+TEST_CASE("crystals: the chimes struck in their order open their door for good; out of turn, they all go out") {
+    World env;
+    LevelObject door = obj("porte", "door", {900, 736, 16, 64});
+    GameWorld& w = env.make(level({obj("c1", "crystal_chime", {500, 740, 24, 40}, {{"group", "g"}, {"order", 1}, {"targets", "porte"}}),
+                                   obj("c2", "crystal_chime", {600, 740, 24, 40}, {{"group", "g"}, {"order", 2}, {"targets", "porte"}}),
+                                   obj("c3", "crystal_chime", {700, 740, 24, 40}, {{"group", "g"}, {"order", 3}, {"targets", "porte"}}),
+                                   obj("autre", "crystal_chime", {300, 740, 24, 40}, {{"group", "h"}, {"order", 1}}), door}));
+    auto chime = [&](const char* id) { return dynamic_cast<CrystalChimeEntity*>(w.entity(id)); };
+    auto* porte = dynamic_cast<DoorEntity*>(w.entity("porte"));
+    REQUIRE(chime("c1") && chime("c2") && chime("c3") && porte);
+    CHECK(!porte->isOpen());
+    auto strike = [&](float x) {
+        w.powerHit("melee", {x, 750, 10, 10});
+        run(w, 60);
+    };
+    strike(505);  // 1
+    CHECK(chime("c1")->lit());
+    strike(705);  // 3, out of turn: all out
+    CHECK(!chime("c1")->lit());
+    CHECK(!chime("c3")->lit());
+    strike(505);
+    strike(605);
+    CHECK(!porte->isOpen());
+    strike(305);  // another group: nothing to do with this one
+    CHECK(chime("c2")->lit());
+    CHECK(chime("autre")->solved());  // a group of one, solved at its first note
+    strike(705);
+    CHECK(chime("c3")->solved());
+    CHECK(chime("c1")->solved());
+    CHECK(porte->isOpen());
+    // Solved for good: a stray note changes nothing.
+    strike(605);
+    CHECK(porte->isOpen());
+    CHECK(chime("c2")->solved());
+    std::vector<float> d;
+    chime("c1")->digest(d);
+    CHECK(d.size() == 3 && d[1] == 1.0f);
+}
+
+TEST_CASE("crystals: Nova's sword rings a chime hanging above the floor") {
+    World env;
+    GameWorld& w = env.make(level({obj("c", "crystal_chime", {618, 744, 24, 40}, {{"group", "g"}, {"order", 1}})}));
+    auto* c = dynamic_cast<CrystalChimeEntity*>(w.entity("c"));
+    REQUIRE(c != nullptr);
+    w.player().teleportTo({600, 800});
+    w.player().facing = 1.0f;
+    run(w, 30);
+    w.fixedUpdate(pressed(Action::Attack), kDt);
+    run(w, 30);
+    CHECK(c->solved());
 }

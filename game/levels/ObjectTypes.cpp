@@ -606,6 +606,35 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
+        // Simulation 53: a crystal that grows back (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_regrow";
+        t.name = "Cristal repoussant";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 64};
+        t.editorColor = {120, 235, 190, 255};
+        t.props = {pFloat("regrow", "Repousse après (s)", 4, 1, 20, 0.5f, "Il clignote sa dernière seconde ; jamais sur quelqu'un")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal solide qu'un seul coup brise, mais qui repousse peu après : il faut passer avant.";
+        add(t);
+    }
+    {
+        // Simulation 53: the chiming crystals struck in order (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_chime";
+        t.name = "Cristal chantant";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {24, 40};
+        t.editorColor = {170, 160, 250, 255};
+        t.props = {pStr("group", "Groupe", "a", PropType::String, "Les cristaux d'un même groupe se frappent ensemble"),
+                   pInt("order", "Rang (encoches)", 1, 1, 9, "Frappés dans l'ordre 1, 2, 3… ; un coup hors de son tour les éteint tous"),
+                   pStr("targets", "Cibles (ids)", "", PropType::ObjectRef, "Ouvertes pour de bon quand tout le groupe chante")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal suspendu, qu'on traverse, qui sonne quand on le frappe (épée, Dash, Onde, boomerang…). Frappés "
+                 "dans l'ordre de leurs encoches, les cristaux de son groupe ouvrent leurs cibles.";
+        add(t);
+    }
+    {
         // Simulation 50: the lava suit lying in a level (game/gameplay/entities/LavaSuitEntity.h, game/player/LavaSuit.h).
         ObjectTypeInfo t;
         t.id = "lava_suit";
@@ -1452,6 +1481,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Cristal résistant", "crystal_block");
     add("Gros cristal (5 coups)", "crystal_block", {{"hits", 5}}, {48, 96});
     add("Cristal fondant", "crystal_melt");
+    add("Cristal repoussant", "crystal_regrow");
+    add("Cristal chantant", "crystal_chime");
     add("Bombe", "bomb");
     add("Zone d'obscurité", "dark_zone");
     add("Circuit logique", "circuit");

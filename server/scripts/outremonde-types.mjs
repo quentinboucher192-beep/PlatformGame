@@ -26,7 +26,7 @@ export const SHOWN_TYPES = [
     // 2.240.0, the four regions opened: the quicksand of the Sables creux and the soft earth the Foreuse digs.
     "slow_zone", "geyser", "pendulum", "boost_pad", "bounce_slope",
     // Simulation 52, Les Cavernes de cristal: the resistant crystal (several blows) and the melting one (a mount's fire).
-    "crystal_block", "crystal_melt",
+    "crystal_block", "crystal_melt", "crystal_regrow", "crystal_chime",
 ];
 /** What a room's page counts as its mechanics: every type shown without a line of its own in outremonde-catalog.mjs. The map
  * draws those of the world of 65 rooms (spikes, bounce pads, moving platforms, doors); the others are told on the room's page. */
