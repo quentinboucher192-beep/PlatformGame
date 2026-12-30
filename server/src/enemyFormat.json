@@ -1970,6 +1970,15 @@
     "telegraph",
     "walk"
    ],
+   "animations/alourdine.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/ash_wing.json": [
     "attack",
     "death",
@@ -2307,6 +2316,15 @@
     "idle",
     "telegraph",
     "walk"
+   ],
+   "animations/crevenue.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
    ],
    "animations/crissel.json": [
     "attack",
@@ -2825,6 +2843,14 @@
     "move",
     "telegraph"
    ],
+   "animations/givron.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "telegraph"
+   ],
    "animations/glaciarch.json": [
     "barrage",
     "charge",
@@ -3116,6 +3142,15 @@
     "death",
     "hurt",
     "idle"
+   ],
+   "animations/jumeclair.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
    ],
    "animations/kraken.json": [
     "attack",
@@ -4054,6 +4089,15 @@
     "run",
     "telegraph",
     "walk"
+   ],
+   "animations/zebrelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
    ]
   },
   "beam": [
