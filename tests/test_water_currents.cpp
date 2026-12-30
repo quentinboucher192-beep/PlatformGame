@@ -3,6 +3,8 @@
 // Ondoyelle surfs, the Plombeline dives and keeps its depth, each takes its share of a current).
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <cmath>
 #include <memory>
 #include <string>
@@ -22,6 +24,12 @@
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
+
+#ifdef _WIN32
+#define COSMIC_WC_NULL "NUL"
+#else
+#define COSMIC_WC_NULL "/dev/null"
+#endif
 
 namespace {
 struct World {
@@ -283,4 +291,24 @@ TEST_CASE("water currents: the Ondoyelle's tail stroke goes through a current (a
     CHECK(w.player().currentShare() == 0.0f);
     run(w, 120);
     CHECK(std::abs(w.player().currentShare() - 0.5f) < 1e-4f);
+}
+
+TEST_CASE("water currents: the whirlpools' texture is the generator's (tools/assetgen/environment/whirlpools.py --check)") {
+    if (std::system("python3 -c \"import numpy, PIL\" > " COSMIC_WC_NULL " 2>&1") == 0)
+        CHECK(std::system("python3 tools/assetgen/environment/whirlpools.py --check > " COSMIC_WC_NULL " 2>&1") == 0);
+    else
+        std::printf("  (python3 + numpy + Pillow absents : vérification du générateur des tourbillons sautée)\n");
+    World env;
+    auto fx = env.res.animation("animations/whirlpool.json");
+    CHECK(fx != nullptr);  // its texture: only with a renderer
+    if (!fx) return;
+    for (const char* row : {"whirl_loose", "whirl_tight"}) {
+        const AnimationClip* c = fx->clip(row);
+        CHECK(c != nullptr);
+        if (c) CHECK(c->frameCount() == 12);
+    }
+    // A whirlpool is drawn from it, in the game and in the editor, live or not (no crash, nothing else to see here).
+    GameWorld& w = env.make(pool({obj("t", "current", {600, 500, 160, 80}, {{"dir", "ccw"}, {"pull", 0.8}})}));
+    run(w, 10);
+    CHECK(w.entity("t") != nullptr);
 }

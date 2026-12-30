@@ -991,6 +991,7 @@ std::vector<ObjectTypeInfo> build() {
                    pFloat("warn", "Jet : bulles avant le jet (s)", 0.6f, 0, 5, 0.1f, "Des bulles l'annoncent"),
                    pFloat("phase", "Jet : décalage (part du cycle)", 0, 0, 1, 0.05f, "Pour décaler plusieurs jets"),
                    pBool("active", "Actif", true)};
+        t.assets = {"animations/whirlpool.json"};  // 2.241: a whirlpool's texture (tools/assetgen/environment/whirlpools.py)
         t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et "
                  "les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. "
                  "Actions : Activer, Désactiver, Basculer.";

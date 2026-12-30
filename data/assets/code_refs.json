@@ -490,6 +490,10 @@
    "game/enemies/BossHazards.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1
   },
+  "animations/whirlpool.json": {
+   "game/gameplay/entities/Mechanics3.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 1
+  },
   "backgrounds/sylvanox/abyss.png": {
    "ui/screens/MenuBackground.cpp": 1
   },

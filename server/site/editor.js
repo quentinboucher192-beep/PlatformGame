@@ -9,6 +9,7 @@
 import { ApiError, api, errorText } from "./api.js";
 import { fill, h } from "./dom.js";
 import { num, t, tn, when } from "./i18n.js";
+import { WHIRL_LOOSE, WHIRL_TIGHT } from "./whirlpool-art.js";
 
 const TURN_URL = "/api/v1/site/editor/ai/turn";
 const UNDO_MAX = 40;
@@ -278,9 +279,19 @@ function draw() {
 }
 
 /// Simulation 54 (game/gameplay/entities/Mechanics3.h, CurrentEntity): which way a current carries, as the game draws
-/// it — a straight one by arrows along « dir », a whirlpool (« dir » cw / ccw) by spirals that turn round the middle
-/// of its ellipse and close in on it as much as « pull » says (0: round, 1: straight in), a jet (« on » and « off »
-/// above 0) in dashes: it blows by bursts. Switched off (« active » false), it is drawn faint.
+/// it — a straight one by arrows along « dir », a jet (« on » and « off » above 0) in dashes: it blows by bursts; a
+/// whirlpool (« dir » cw / ccw) by the game's own picture of it (tools/assetgen/environment/whirlpools.py:
+/// whirlpool-art.js), wound tight when it sucks in (« pull » 0.5 and more), mirrored for « ccw ». Switched off
+/// (« active » false), it is drawn faint.
+const WHIRL_IMAGES = {};
+function whirlImage(tight) {
+    const key = tight ? "tight" : "loose";
+    if (!WHIRL_IMAGES[key]) {
+        WHIRL_IMAGES[key] = new Image();
+        WHIRL_IMAGES[key].src = tight ? WHIRL_TIGHT : WHIRL_LOOSE;
+    }
+    return WHIRL_IMAGES[key];
+}
 function currentFlow(g, o, S, z) {
     if (o.type !== "current") return;
     const p = o.props ?? {};
@@ -305,37 +316,18 @@ function currentFlow(g, o, S, z) {
     if (jet) g.setLineDash([4, 3]);
     const n = Math.max(4, Math.min(10, Math.min(rw, rh) * z * 0.18));
     if (spin) {
-        const cx = rx + rw / 2, cy = ry + rh / 2, ax = rw / 2, ay = rh / 2;
-        const pull = num(p.pull, 0.35, 0, 1);
-        const [ex, ey] = S(cx, cy);
-        g.beginPath();
-        g.ellipse(ex, ey, ax * z, ay * z, 0, 0, 2 * Math.PI);
-        g.globalAlpha *= 0.5;
-        g.stroke();
-        g.globalAlpha /= 0.5;
-        // Three spirals, followed in the ellipse's own units (a circle of radius 1): the tangent (y down: (−y, x)
-        // turns clockwise) blended with the way in, as the game pushes.
-        for (let k = 0; k < 3; k++) {
-            let a = (2 * Math.PI * k) / 3, r = 0.92;
-            let ux = 0, uy = 0, px = 0, py = 0;
-            g.beginPath();
-            for (let step = 0; step <= 24 && r > 0.18; step++) {
-                const [x, y] = S(cx + Math.cos(a) * r * ax, cy + Math.sin(a) * r * ay);
-                if (step) {
-                    const d = Math.hypot(x - px, y - py) || 1;
-                    ux = (x - px) / d;
-                    uy = (y - py) / d;
-                    g.lineTo(x, y);
-                } else g.moveTo(x, y);
-                px = x;
-                py = y;
-                a += spin * 0.09 * (1 - pull) / Math.max(r, 0.3);
-                r -= 0.035 * pull + 0.004;
-            }
-            g.stroke();
+        const img = whirlImage(num(p.pull, 0.35, 0, 1) >= 0.5);
+        const [x, y] = S(rx, ry);
+        if (!img.complete) {
+            img.addEventListener("load", () => draw(), { once: true });
+        } else {
+            g.imageSmoothingEnabled = false;
             g.setLineDash([]);
-            head(px, py, ux, uy, n * 0.7);
-            if (jet) g.setLineDash([4, 3]);
+            if (spin < 0) {
+                g.translate(x + rw * z, y);
+                g.scale(-1, 1);
+                g.drawImage(img, 0, 0, rw * z, rh * z);
+            } else g.drawImage(img, x, y, rw * z, rh * z);
         }
     } else {
         const v = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] }[dir] ?? [1, 0];
