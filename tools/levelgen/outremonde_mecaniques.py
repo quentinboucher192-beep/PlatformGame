@@ -155,9 +155,10 @@ def convient(loc, R, nom, bx, by, s, sol):
 
 def _convient(loc, R, nom, pieces, bx, by, sol):
     x0, y0, x1, y1 = boite(pieces)
-    if not S.dans_salle(R, x0 - 1, y0 - 3, x1 + 1, by) or x0 < R.X0 + MARGE_MUR or x1 > R.x1 - MARGE_MUR:
+    haut = 7 if nom == "pilon" else 3  # clear over the ledge: Nova on it, and the pounder's block and its frame
+    if not S.dans_salle(R, x0 - 1, y0 - haut, x1 + 1, by) or x0 < R.X0 + MARGE_MUR or x1 > R.x1 - MARGE_MUR:
         return None
-    if not _libre(loc, x0 - 1, y0 - 3, x1 + 1, by):
+    if not _libre(loc, x0 - 1, y0 - haut, x1 + 1, by):
         return None
     for p in pieces:
         if p[0] in ("marche", "corniche") and not _libre(loc, p[1] - 1, p[4], p[3] + 1, min(p[4] + 5, by)):
@@ -168,7 +169,7 @@ def _convient(loc, R, nom, pieces, bx, by, sol):
         if (p[0] == "colonne" and nom == "soufflerie" and not loc.every(loc.solid, p[1], by, p[3], by + 1, 1)) \
                 or (nom == "sable_mouvant" and not loc.every(loc.solid, x0, by, x1, by + 1, 1)):
             return None
-    if S.sous(loc, (x0 - 1, y0 - 3, x1 + 1, by)):
+    if S.sous(loc, (x0 - 1, y0 - haut, x1 + 1, by)):
         return None
     return pieces
 
@@ -338,7 +339,7 @@ def poser(G):
                 n0 = len(L.data["objects"])
                 poser_pieces(G, reg, nom, pieces, seed)
                 x0, y0, x1, y1 = boite(pieces)
-                loc.fill(loc.busy, x0 - 3, y0 - 4, x1 + 3, by + 1)
+                loc.fill(loc.busy, x0 - 3, y0 - 8, x1 + 3, by + 1)
                 faits += 1
                 compte[reg] = compte.get(reg, 0) + 1
                 faits_objs = L.data["objects"][n0:]
