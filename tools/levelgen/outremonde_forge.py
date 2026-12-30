@@ -26,7 +26,7 @@ import random
 import outremonde_formes
 
 ID = "forge"
-OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir forge to try it before)
+OUVERTE = True  # True at the release that opens the region (outremonde.py --ouvrir forge to try it before)
 # Its rows of the grid, from its first row (outremonde.py: FORGE), 23 columns, the letters of GRID. 40 rooms, the den of
 # Le Fondeur (F) at the end, by a door on its side.
 GRILLE = [
@@ -397,9 +397,16 @@ def _labyrinthe(S, zones, rng):
             bouches.append((a, F - 1))
             seches.append((a, b, c, F))
             continue
-        cote = 1 if a <= X0 else -1 if c >= x1 else rng.choice((1, -1))
+        cote = 1 if a <= X0 else -1 if c >= x1 else 0  # in the middle: a lock on each side, the floor's passage goes through
         top = min(b, F - 12)
-        if cote > 0:
+        if cote == 0:
+            murs.append((a - 8, top - 1, c + 8, F))
+            airs.append((a - 7, top, c + 7, F))
+            fonds += [(c, F - 3, c + 2, F, "r"), (c + 2, F - 6, c + 4, F, "r"), (c + 4, F - 6, c + 7, F, "l"), (c + 7, F - 5, c + 9, F, "l"),
+                      (a - 2, F - 3, a, F, "r"), (a - 4, F - 6, a - 2, F, "r"), (a - 7, F - 6, a - 4, F, "l"), (a - 9, F - 5, a - 7, F, "l")]
+            bouches += [(c + 5, F - 1), (a - 5, F - 1)]
+            seches.append((a - 7, top, c + 7, F))
+        elif cote > 0:
             murs.append((a - 1, top - 1, c + 8, F))
             airs.append((a, top, c + 7, F))
             fonds += [(c, F - 3, c + 2, F, "r"), (c + 2, F - 6, c + 4, F, "r"), (c + 4, F - 6, c + 7, F, "l"), (c + 7, F - 5, c + 9, F, "l")]
@@ -477,35 +484,42 @@ def _labyrinthe(S, zones, rng):
         paint(*z)
     # the domes
     domes = []
+    # the passage along the floor: about every 20 tiles a plug of slag under a bell of air: Nova rises, stands on it (the
+    # suit fills again) and dives on the other side; the way across passes through the air (the reserve lasts 8 s)
+    dernier = X0
+    for x in range(X0, x1):
+        if at(x, F - 1) != "l":
+            dernier = x
+            continue
+        if x - dernier >= 18 and tout(x - 5, F - 10, x + 8, F - 5, "r") and tout(x - 4, F - 5, x + 7, F, "l"):
+            paint(x - 4, F - 9, x + 7, F - 5, "a")
+            paint(x, F - 6, x + 3, F, "r")
+            bouches += [(x - 2, F - 5), (x + 5, F - 5)]
+            dernier = x + 3
     for i, j in sorted(libres):
         if (i + j) % 2 or yb(j) - 10 < Y0:
             continue
-        if tout(cx(i), yb(j) - 10, cx(i) + 8, yb(j) - 5, "r") and tout(cx(i) + 1, yb(j) - 5, cx(i) + 4, yb(j) - 4, "l"):
+        if tout(cx(i) - 1, yb(j) - 10, cx(i) + 8, yb(j) - 5, "r") and tout(cx(i) + 1, yb(j) - 5, cx(i) + 4, yb(j) - 4, "l"):
             paint(cx(i) + 1, yb(j) - 9, cx(i) + 6, yb(j) - 5, "a")
             paint(cx(i) + 3, yb(j) - 6, cx(i) + 6, yb(j) - 5, "r")
             domes.append((i, j))
             bouches.append((cx(i) + 2, yb(j) - 5))
-    change = True
-    while change:
-        change = False
-        for y in range(F - 1, Y0 - 1, -1):
-            for x in range(X0, x1):
-                if at(x, y) == "l" and "a" in (at(x - 1, y), at(x + 1, y), at(x, y + 1)):
-                    g[y - Y0][x - X0] = "a"
-                    change = True
+    # every pool held (tests/test_liquid_containment.cpp): lava with air beside it or under it is a draw to throw away
+    if any(at(x, y) == "l" and "a" in (at(x - 1, y), at(x + 1, y), at(x, y + 1)) for y in range(Y0, F) for x in range(X0, x1)):
+        return None
     # one body of lava, reaching every dry place and every dome
     depart = next(((x, y) for x, y in bouches if at(x, y) == "l"), None)
     if depart is None or len(seches) < 1:
         return None
-    corps, file = {depart}, [depart]
+    corps, file = {depart}, [depart]  # through the lava and the air between (the bells over the plugs, the locks)
     for x, y in file:
         for u, v in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if at(u, v) == "l" and (u, v) not in corps:
+            if at(u, v) in "la" and X0 <= u < x1 and Y0 <= v < F and (u, v) not in corps:
                 corps.add((u, v))
                 file.append((u, v))
     if any(b not in corps for b in bouches):
         return None
-    if len(corps) != sum(r.count("l") for r in g):  # a pocket of lava left alone: draw again
+    if sum(1 for x, y in corps if at(x, y) == "l") != sum(r.count("l") for r in g):  # a pocket of lava left alone
         return None
     return g, liens, domes, seches, (nx, ny, cx, yb), rng
 

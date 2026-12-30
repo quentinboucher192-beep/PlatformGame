@@ -2,8 +2,8 @@
 
 Rows: 0 ruin_bridge, 1 tech_ledge, 2 root_branch (Sylvanox), 3 basalt_ledge, 4 chain_grate
 (Pyralis), 5 ice_ledge, 6 snow_bridge (Glacior), 7 sanctum_ledge (Aethra, 2.19), then L'Outremonde's, each drawn by its region's own script: 8 conduit_pipe
-(outremonde_conduits.py), 9 sand_shelf (outremonde_sables.py), 10 forge_grate (outremonde_forge.py), 11 cloud_puff (outremonde_nuages.py), 12 calcite_ledge (outremonde_lacs.py), 13 braid_ledge (outremonde_coeur.py), 14 wreck_spar (outremonde_ciel.py), 15 silk_beam
-(outremonde_galeries.py). A new style goes
+(outremonde_conduits.py), 9 sand_shelf (outremonde_sables.py), 10 forge_grate (outremonde_forge.py), 11 cloud_puff (outremonde_nuages.py), 12 calcite_ledge (outremonde_lacs.py), 13 braid_ledge (outremonde_coeur.py), 14 wreck_spar (outremonde_ciel.py),
+15 crystal_ledge (outremonde_cristal.py), 16 silk_beam (outremonde_galeries.py). A new style goes
 LAST: the rows are numbers the game and the x4 sheet know. Columns: left cap, middle (tileable), right cap.
 The walkable top is on the first 2 pixel rows of each cell.
 
@@ -18,6 +18,7 @@ import outremonde_conduits
 import outremonde_forge
 import outremonde_lacs
 import outremonde_nuages
+import outremonde_cristal
 import outremonde_galeries
 import outremonde_sables
 
@@ -475,6 +476,7 @@ STYLES = [("ruin_bridge", ruin_bridge), ("tech_ledge", tech_ledge), ("root_branc
           ("calcite_ledge", outremonde_lacs.platform_rows),
           ("braid_ledge", outremonde_coeur.platform_rows),
           ("wreck_spar", outremonde_ciel.platform_rows),
+          ("crystal_ledge", outremonde_cristal.platform_rows),
           ("silk_beam", outremonde_galeries.platform_rows)]
 
 

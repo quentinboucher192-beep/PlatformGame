@@ -725,7 +725,7 @@ row of `platforms.png` included (`tests/test_outremonde_decors.cpp` runs the thr
 | La Mer de nuages | `cloud_bank`: dense banks of cloud, white on top, violet below | `#a8a6e8` | `cloud_puff`, 11: a small flat cloud | `backgrounds/outremonde_nuages/{sky,far,mid,near,fg_brume}.png` |
 | Les Lacs du dessous | `pale_limestone`: a grey mauve limestone gnawed by the water, flutes and pores, lit from above, its belly wet (`environment/outremonde_lacs.py`) | `#7fb0c8` | `calcite_ledge`, 12: a shelf of calcite fringed with small stalactites | `backgrounds/outremonde_lacs/{sky,far,mid,near,fg_gouttes}.png` |
 | Le Cœur de l'Outremonde | `heart_stone`: plum flesh-stone, veined; its top a rose membrane stitched with the eight threads (one stitch every 2 px, the round every 16) | `#c070d8` | `braid_ledge`, 13: a taut cord over a braid of three threads, knotted at the ends | `backgrounds/outremonde_coeur/{sky,far,mid,near,fg_spores}.png` |
-| Les Galeries de poussière | `packed_dust`: dust packed in thin layers, a fringe of loose dust on top, threads of silk under it | `#c4b49a` | `silk_beam`, 15: a beam of packed dust bound in silk | `backgrounds/outremonde_galeries/{sky,far,mid,near,fg_poussiere}.png` (`outremonde_galeries.py`) |
+| Les Galeries de poussière | `packed_dust`: dust packed in thin layers, a fringe of loose dust on top, threads of silk under it | `#c4b49a` | `silk_beam`, 16: a beam of packed dust bound in silk | `backgrounds/outremonde_galeries/{sky,far,mid,near,fg_poussiere}.png` (`outremonde_galeries.py`) |
 
 * `textures/tiles/platforms.png` is now 48x208 (13 rows): 7 `sanctum_ledge` (Aethra), then the five above, in the
   order of the regions. A new material or style always goes LAST, in every list (`TerrainRenderer.cpp`,

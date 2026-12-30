@@ -203,7 +203,8 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
           (std::vector<std::string>{"Outremonde › Racines suspendues", "Outremonde › Conduits", "Outremonde › Sables creux",
                                     "Outremonde › Forge noyée", "Outremonde › Lacs du dessous", "Outremonde › Mer de nuages",
                                     "Outremonde › Galeries de poussière",
-                                    "Outremonde › Ciel des épaves", "Outremonde › Cœur de l'Outremonde"}));
+                                    "Outremonde › Ciel des épaves", "Outremonde › Cœur de l'Outremonde",
+                                    "Outremonde › Cavernes de cristal"}));
     CHECK(show(folders::arrange({{"Outremonde › Lacs du dessous", "Souffleau", 0}, {"Outremonde › Forge noyée", "Lingotin", 1},
                                  {"Outremonde › Sables creux", "Crissel", 2}, {"Outremonde › Conduits", "Fuitard", 3},
                                  {"Outremonde › Racines suspendues", "Bogue", 4}, {"Boss", "Pyrrhax", 5}},

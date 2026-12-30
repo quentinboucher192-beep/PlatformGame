@@ -431,7 +431,8 @@ std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, co
     static constexpr std::pair<const char*, const char*> kNoms[] = {
         {"racines", "Les Racines suspendues"}, {"conduits", "Les Conduits"}, {"sables", "Les Sables creux"}, {"forge", "La Forge noyée"},
         {"lacs", "Les Lacs du dessous"}, {"nuages", "La Mer de nuages"}, {"galeries", "Les Galeries de poussière"},
-        {"coeur", "Le Cœur de l'Outremonde"}, {"ciel", "Le Ciel des épaves"}};
+        {"coeur", "Le Cœur de l'Outremonde"}, {"ciel", "Le Ciel des épaves"},
+        {"cristal", "Les Cavernes de cristal"}};
     std::vector<std::string> aVenir;
     auto construite = [&](const std::string& id) { return std::any_of(out.begin(), out.end(), [&](const Fiche& f) { return f.region.id == id; }); };
     auto ajoute = [&](const std::string& id) {

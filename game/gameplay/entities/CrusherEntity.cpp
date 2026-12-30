@@ -12,6 +12,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
+#include "game/gameplay/entities/MechanicArt.h"
 #include "game/player/Player.h"
 
 namespace cosmic {
@@ -307,7 +308,9 @@ void CrusherEntity::render(RenderContext& ctx) {
         nine(style_ * 2, Color::white());
         if (hot > 0.0f) nine(style_ * 2 + 1, Color::white().withAlphaF(hot));
     } else {
-        ctx.r.fillWorldRect(r, {70, 60, 58, 255});
+        mechart::Look none;  // its sheet missing: the tint of its stone, as every mechanic draws it then
+        none.tone = {70, 60, 58, 255};
+        mechart::fillMaterial(ctx, none, r, 0);
     }
     static const Color glow[] = {{255, 120, 40, 255}, {255, 90, 30, 255}, {120, 200, 255, 255}};
     ctx.lights.add(r.center(), std::max(r.w, r.h) * (0.55f + 0.45f * hot), glow[style_].withAlphaF(0.35f + 0.65f * hot));

@@ -30,7 +30,7 @@ from levelkit import ROOT
 import outremonde_formes
 
 ID = "conduits"
-OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir conduits to try it before)
+OUVERTE = True  # True at the release that opens the region (outremonde.py --ouvrir conduits to try it before)
 # Its rows of the grid, from its first row (outremonde.py: CONDUITS), 23 columns, the letters of GRID. 42 rooms, the den of
 # Le Ver des conduits (V) at the end, by a door on its side.
 GRILLE = [
