@@ -958,6 +958,18 @@
    ]
   },
   {
+   "fr": "0 : il fait tourner ; 1 : il tire droit vers son centre",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "0 : le courant ne s'arrête jamais",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "0 : posé sur le sol comme un tapis ; sinon un turbo orienté (90 : vers le haut), au sol comme en l'air",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -24040,6 +24052,12 @@
    ]
   },
   {
+   "fr": "Chute de gueuse",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Chute de la voûte",
    "where": [
     "data/enemies/monolithe.json"
@@ -24096,6 +24114,12 @@
    "fr": "Chute fatale",
    "where": [
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Chute pesante",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -30126,6 +30150,12 @@
    ]
   },
   {
+   "fr": "Coup de dôme",
+   "where": [
+    "data/enemies/plombeline.json"
+   ]
+  },
+  {
    "fr": "Coup de facette",
    "where": [
     "data/enemies/le_prisme.json"
@@ -30472,6 +30502,12 @@
    "fr": "Courant des abysses",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Courant fort",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -31259,6 +31295,12 @@
    "fr": "Crachat de comète",
    "where": [
     "data/enemies/cometon.json"
+   ]
+  },
+  {
+   "fr": "Crachat de nymphe",
+   "where": [
+    "data/enemies/couvain.json"
    ]
   },
   {
@@ -34923,6 +34965,12 @@
    "fr": "Des bulles de lumière remontent derrière Nova, entre quelques volutes d'encre.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des bulles l'annoncent",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -43992,6 +44040,12 @@
    "fr": "Entre deux colonnes (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Entre deux jets",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -58489,6 +58543,30 @@
    ]
   },
   {
+   "fr": "Jet : bulles avant le jet (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Jet : durée du jet (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Jet : décalage (part du cycle)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Jet : pause (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Jet abyssal",
    "where": [
     "data/enemies/kraken.json"
@@ -58509,7 +58587,8 @@
   {
    "fr": "Jet d'eau",
    "where": [
-    "data/enemies/ondoyelle.json"
+    "data/enemies/ondoyelle.json",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -81567,6 +81646,7 @@
     "data/enemies/glowmite.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json",
+    "data/enemies/plombeline.json",
     "data/enemies/weaver.json",
     "data/enemies/wyverne.json",
     "game/enemies/EnemyDefinition.h",
@@ -90507,6 +90587,12 @@
    ]
   },
   {
+   "fr": "Part du courant subie",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Part du fichier",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -93669,6 +93755,7 @@
     "game/gameplay/entities/ClockworkTime.cpp",
     "game/gameplay/entities/CrusherEntity.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
+    "game/gameplay/entities/Mechanics3.cpp",
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/levels/EventSystem.cpp",
     "game/levels/ObjectTypes.cpp",
@@ -95644,6 +95731,18 @@
    "fr": "Plein écran sans bordure ({0})",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Plombeline",
+   "where": [
+    "data/enemies/plombeline.json"
+   ]
+  },
+  {
+   "fr": "Plonge (garde sa profondeur)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -97966,6 +98065,12 @@
    "where": [
     "server/src/accountMigration.ts",
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Pour décaler plusieurs jets",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -106109,7 +106214,8 @@
    "fr": "Remous",
    "where": [
     "data/enemies/dragon_abysse.json",
-    "data/enemies/echo_dragon_abysse.json"
+    "data/enemies/echo_dragon_abysse.json",
+    "data/enemies/plombeline.json"
    ]
   },
   {
@@ -113295,6 +113401,12 @@
    ]
   },
   {
+   "fr": "Saut de rivet",
+   "where": [
+    "data/enemies/rivetin.json"
+   ]
+  },
+  {
    "fr": "Saut du ressort",
    "where": [
     "data/enemies/jardinier.json"
@@ -120443,6 +120555,12 @@
    ]
   },
   {
+   "fr": "Surfe les vagues (à la surface)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Suriname",
    "where": [
     "data/online/countries.json",
@@ -125828,13 +125946,38 @@
     "data/enemies/echo_dragon_abysse.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json",
-    "data/enemies/kraken.json"
+    "data/enemies/kraken.json",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tourbillon (sens horaire)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tourbillon (sens inverse)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tourbillon : aspiration",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
    "fr": "Tourbillon : un soin",
    "where": [
     "data/levels/confins_03.json"
+   ]
+  },
+  {
+   "fr": "Tourbillon aspirant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -132665,6 +132808,12 @@
    ]
   },
   {
+   "fr": "Une raie lourde des lacs profonds, sous un dôme de calcaire semé de perles des grottes : elle coule comme du plomb là où l'Ondoyelle flotte, et broute le fond. Domptée, elle garde sa profondeur avec Nova sur le dos et nage contre les courants les plus forts.",
+   "where": [
+    "data/enemies/plombeline.json"
+   ]
+  },
+  {
    "fr": "Une raie lourde sous une carapace de scorie fendue de braises, qui pagaie sur la lave de la Forge. Domptée, elle y porte Nova : elle flotte, suit les vagues et glisse sur leurs pentes ; un geyser de lave la fait fuir.",
    "where": [
     "data/enemies/scorielle.json"
@@ -134899,7 +135048,7 @@
    ]
   },
   {
-   "fr": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.",
+   "fr": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. Actions : Activer, Désactiver, Basculer.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -150433,6 +150582,12 @@
    ]
   },
   {
+   "fr": "Éclaboussure de fonte",
+   "where": [
+    "data/enemies/lingotiere.json"
+   ]
+  },
+  {
    "fr": "Éclair",
    "where": [
     "data/enemies/cryo_drone.json",
@@ -150583,6 +150738,7 @@
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
+    "data/enemies/givron.json",
     "data/enemies/howling_wyrm.json",
     "data/raids/asterion/bras_gauche/zone_8.json",
     "data/raids/asterion_sheets.json"

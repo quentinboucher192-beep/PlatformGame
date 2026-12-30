@@ -7,7 +7,12 @@
 #include <cmath>
 
 #include "engine/core/DetMath.h"
+#include "engine/rendering/Renderer.h"
+#include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/enemies/Enemy.h"
+#include "game/gameplay/LiquidBody.h"
+#include "game/gameplay/entities/Mechanics6.h"
 #include "game/outremonde/Formes.h"
 
 namespace cosmic {
@@ -175,34 +180,162 @@ Vec2 currentDir(const std::string& d) {
 }
 }  // namespace
 
+void CurrentEntity::init(GameWorld& /*w*/) {
+    const std::string d = obj_.propStr("dir", "right");
+    spin_ = d == "cw" ? 1 : d == "ccw" ? -1 : 0;
+    running_ = obj_.prop<bool>("active", true);
+    cycle(0.0f);
+}
+
+void CurrentEntity::cycle(float t) {
+    // A jet (« on » > 0 and « off » > 0): « on » s beating, then « off » s still, the last « warn » s of which bubble.
+    const float on = obj_.prop<float>("on", 0.0f), off = obj_.prop<float>("off", 0.0f);
+    if (on <= 0.0f || off <= 0.0f) {
+        on_ = true, warn_ = 0.0f;
+        return;
+    }
+    const float period = on + off;
+    float u = std::fmod(t + obj_.prop<float>("phase", 0.0f) * period, period);
+    if (u < 0.0f) u += period;
+    on_ = u < on;
+    const float warn = std::clamp(obj_.prop<float>("warn", 0.6f), 0.0f, off);
+    warn_ = !on_ && warn > 0.0f && u >= period - warn ? (u - (period - warn)) / warn : 0.0f;
+}
+
+Vec2 CurrentEntity::pushAt(Vec2 c, float dt) const {
+    if (!running_ || !on_) return {};
+    const float speed = obj_.prop<float>("speed", 120.0f) * dt;
+    if (!spin_) return currentDir(obj_.propStr("dir", "right")) * speed;
+    // A whirlpool: round its middle (its ellipse), drawn towards it by « pull » (0: it goes round, 1: straight in).
+    const Vec2 m = box.center();
+    const float rx = std::max(1.0f, box.w * 0.5f), ry = std::max(1.0f, box.h * 0.5f);
+    const Vec2 r = c - m;
+    const float e = (r.x * r.x) / (rx * rx) + (r.y * r.y) / (ry * ry);
+    if (e > 1.0f) return {};
+    const float len = std::sqrt(r.x * r.x + r.y * r.y);
+    if (len < 2.0f) return {};
+    const Vec2 u{r.x / len, r.y / len};
+    const Vec2 t{-u.y * static_cast<float>(spin_), u.x * static_cast<float>(spin_)};  // y down: (−y, x) turns clockwise
+    const float pull = std::clamp(obj_.prop<float>("pull", 0.35f), 0.0f, 1.0f);
+    Vec2 v = t * (1.0f - pull) + u * -pull;
+    const float vl = std::sqrt(v.x * v.x + v.y * v.y);
+    if (vl > 0.0f) v = v * (1.0f / vl);
+    v = v * speed;
+    const float in = -(v.x * u.x + v.y * u.y);  // never past the middle in one step
+    if (in > len) v = v * (len / in);
+    return v;
+}
+
 void CurrentEntity::fixedUpdate(GameWorld& w, float dt) {
-    if (!obj_.prop<bool>("active", true)) return;
-    const Vec2 d = currentDir(obj_.propStr("dir", "right")) * (obj_.prop<float>("speed", 120.0f) * dt);
+    if (w.simulationVersion() < kStrongCurrentsSimulation) {  // the rules of 53 and before: the players only, straight
+        if (!obj_.prop<bool>("active", true)) return;
+        const Vec2 d = currentDir(obj_.propStr("dir", "right")) * (obj_.prop<float>("speed", 120.0f) * dt);
+        w.forEachPlayer([&](Player& p) {
+            if (!p.alive() || !p.box.intersects(box)) return;
+            w.physics().move(p.box, p.forme() == outremonde::Forme::Poisson ? d * w.formesReglages()[outremonde::Reglage::PoissonCourant] : d, p.moveOptions());
+            if (d.y < 0.0f) p.vel.y = std::min(p.vel.y, 0.0f);  // a rising current holds a fall
+        });
+        return;
+    }
+    clock_ += dt;
+    cycle(clock_);
+    if (!running_ || !on_) return;
     w.forEachPlayer([&](Player& p) {
         if (!p.alive() || !p.box.intersects(box)) return;
-        w.physics().move(p.box, p.forme() == outremonde::Forme::Poisson ? d * w.formesReglages()[outremonde::Reglage::PoissonCourant] : d, p.moveOptions());
+        Vec2 d = pushAt(p.box.center(), dt) * p.currentShare();  // her mount fights it (EnemyMount::current)
+        if (p.forme() == outremonde::Forme::Poisson && !p.mounted()) d = d * w.formesReglages()[outremonde::Reglage::PoissonCourant];
+        if (d.x == 0.0f && d.y == 0.0f) return;
+        w.physics().move(p.box, d, p.moveOptions());
         if (d.y < 0.0f) p.vel.y = std::min(p.vel.y, 0.0f);  // a rising current holds a fall
     });
+    // The creatures (a boss holds its ground; the heavy ones by their knockback resistance; a wild mount by its share).
+    for (auto& e : w.enemies()) {
+        if (!e->alive() || e->frozen() || e->def().isBoss || !e->box.intersects(box) || !w.zoneAwake(e->zone)) continue;
+        float k = 1.0f - std::clamp(e->def().knockbackResist, 0.0f, 1.0f);
+        if (e->def().mount) k *= e->def().mount->current;
+        if (k <= 0.0f) continue;
+        const Vec2 d = pushAt(e->box.center(), dt) * k;
+        if (d.x != 0.0f || d.y != 0.0f) e->drift(w, d);
+    }
+    // The crates no one carries.
+    for (LevelEntity* o : w.weights())
+        if (auto* c = dynamic_cast<CarryBlockEntity*>(o); c && !c->removed && !c->carried() && c->box.intersects(box)) {
+            const Vec2 d = pushAt(c->box.center(), dt);
+            if (d.x != 0.0f || d.y != 0.0f) c->drift(w, d);
+        }
+}
+
+bool CurrentEntity::handleAction(GameWorld& /*w*/, const std::string& action, const Json&) {
+    if (action == "activate" || action == "enable" || action == "open") running_ = true;
+    else if (action == "disable" || action == "close") running_ = false;
+    else if (action == "toggle") running_ = !running_;
+    else return false;
+    return true;
+}
+
+void CurrentEntity::digest(std::vector<float>& out) const {
+    if (clock_ <= 0.0f) return;  // the rules of 53 and before: nothing (their digests as before)
+    out.push_back(clock_);
+    out.push_back(running_ ? 1.0f : 0.0f);
+}
+
+bool CurrentEntity::loopReset(GameWorld& /*w*/) {
+    clock_ = 0.0f;
+    running_ = obj_.prop<bool>("active", true);
+    cycle(0.0f);
+    return true;
 }
 
 void CurrentEntity::update(GameWorld&, float dt) { scroll_ = std::fmod(scroll_ + obj_.prop<float>("speed", 120.0f) * dt, 64.0f); }
 
 void CurrentEntity::render(RenderContext& ctx) {
-    const Vec2 d = currentDir(obj_.propStr("dir", "right"));
     const Color c{150, 220, 255, 255};
-    ctx.r.fillWorldRect(box, c.withAlphaF(0.06f));
-    // Streaks running along it.
-    for (float y = box.y + 8.0f; y < box.bottom(); y += 24.0f)
-        for (float x = box.x + 8.0f; x < box.right(); x += 64.0f) {
-            const float off = std::fmod((d.x != 0.0f ? x : y) * 0.37f, 64.0f);
-            Vec2 p{x, y};
-            const float s = std::fmod(scroll_ + off, 64.0f);
-            p = p + d * s;
-            if (!box.contains(p)) continue;
-            const Vec2 tail = p - d * 14.0f;
-            ctx.r.drawWorldLine(tail, p, c.withAlphaF(0.45f), 1.5f);
-        }
+    const bool live = ctx.editor || (running_ && on_);
+    if (spin_) {
+        // 2.241: a whirlpool, its texture (tools/assetgen/environment/whirlpools.py): a funnel of water seen from above,
+        // drawn turning clockwise (mirrored for « ccw »), wound tight when it sucks in (« pull » 0.5 and more). Its
+        // arms turn by a whole arm over the loop's frames: the frame shown follows its « speed » round its middle.
+        if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+        const float alpha = live ? 0.82f : ctx.editor ? 0.4f : 0.16f + 0.55f * warn_;
+        if (!live && !ctx.editor && warn_ <= 0.0f) return;
+        auto fx = ctx.res.animation("animations/whirlpool.json");
+        const bool tight = obj_.prop<float>("pull", 0.35f) >= 0.5f;
+        const AnimationClip* clip = fx ? fx->clip(tight ? "whirl_tight" : "whirl_loose") : nullptr;
+        if (!clip || !fx->texture) return;
+        constexpr float kArmsLoose = 3.0f, kArmsTight = 4.0f;  // whirlpools.py: KINDS « arms »
+        const int n = std::max(1, clip->frameCount());
+        const float radius = std::max(24.0f, 0.6f * std::min(box.w, box.h) * 0.5f);
+        const float turns = ctx.time * obj_.prop<float>("speed", 120.0f) / radius / 6.2831853f;  // turns of its water
+        const int f = static_cast<int>(std::floor(turns * (tight ? kArmsTight : kArmsLoose) * static_cast<float>(n))) % n;
+        const Rect src = liquidFrame(*fx, *clip, std::max(0, f));
+        ctx.r.drawWorldTexture(*fx->texture, &src, box, Color::white().withAlphaF(alpha), BlendMode::Alpha, spin_ < 0);
+        if (live) ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.6f, Color{57, 240, 216, 255}.withAlphaF(0.35f));
+        return;
+    }
+    // 2.241: a straight current, its textures (tools/assetgen/environment/current_flow.py), laid tile by tile over its
+    // frame: streaks of light and foam carried its way, as fast as its « speed » (each frame moves them 8 px); a jet
+    // between two beats: bubbles welling up, more as it comes. Nothing drawn in shapes (CLAUDE.md « Graphismes »).
     if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+    const std::string dir = obj_.propStr("dir", "right");
+    const bool vertical = dir == "up" || dir == "down";
+    const char* row = live ? (vertical ? "flow_v" : "flow_h") : "bubbles";
+    const float alpha = live ? 1.0f : ctx.editor ? 0.35f : std::clamp(warn_, 0.0f, 1.0f);
+    if (alpha <= 0.0f) return;
+    auto fx = ctx.res.animation("animations/current_flow.json");
+    const AnimationClip* clip = fx ? fx->clip(row) : nullptr;
+    if (!clip || !fx->texture) return;
+    constexpr float kFlowTile = 64.0f, kFlowStep = 8.0f;  // current_flow.py: T, T / N
+    const int n = std::max(1, clip->frameCount());
+    const float rate = live ? obj_.prop<float>("speed", 120.0f) : 64.0f;  // bubbles rise at their own pace
+    const Rect fr = liquidFrame(*fx, *clip, static_cast<int>(std::floor(ctx.time * rate / kFlowStep)) % n);
+    const bool flipX = dir == "left", flipY = dir == "down";
+    const Color tint = Color::white().withAlphaF(alpha);
+    for (float y = box.y; y < box.bottom() - 0.5f; y += kFlowTile)
+        for (float x = box.x; x < box.right() - 0.5f; x += kFlowTile) {
+            const float w = std::min(kFlowTile, box.right() - x), h = std::min(kFlowTile, box.bottom() - y);
+            const Rect src{fr.x, fr.y, w, h};
+            ctx.r.drawWorldTexture(*fx->texture, &src, {x, y, w, h}, tint, BlendMode::Alpha, flipX, 0.0f, nullptr, flipY);
+        }
 }
 
 // ------------------------------------------------------------------ coloured keys and doors
