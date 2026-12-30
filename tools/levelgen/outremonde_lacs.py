@@ -85,7 +85,7 @@ def _plan(G):
         return _plan_cache
     ch = _chemin(G)
     route = ch[:-1]  # the den aside
-    ralenti = route[-1] if len(route) > 1 else None
+    ralenti = route[-2] if len(route) > 2 else route[-1] if len(route) > 1 else None  # the room by the den keeps its balise
     hors = [r for r in _salles(G) if r not in ch and r not in G.balises and r != "gouffre"]
     fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
@@ -444,7 +444,8 @@ def _tablette(S):
         xs = [x for x in range(R.X0 + 3, R.x1 - w - 3) if S.libre(x - 1, F - h, x + w + 1, F)]
         return min(xs, key=lambda v: abs(v + w / 2 - mid)) if xs else None
     x = place(12, 9)
-    assert x is not None, "%s : pas de place pour la tablette du Ralenti temporel" % R.id
+    assert x is not None, "%s : pas de place pour la tablette du Ralenti temporel (%s ; pris au sol : %s)" % (
+        R.id, (R.X0, R.x1, R.F), sorted(t for t in R.taken if t[3] > F - 9))
     L.solid(x + 3, F - 2, x + 9, F, "ruin_stone")
     t = L.power(x + 6, F - 3.5, "time_slow", RALENTI)
     L.light(x + 6, F - 5, PALE, 150, 0.12)
@@ -452,14 +453,14 @@ def _tablette(S):
     R.take(x - 1, F - 9, x + 13, F)
     S.appuis.append((x + 3, x + 9, F - 2))
     # The lesson: two beams from the vault, in turn, then the portcullis (a crushing block that falls to the floor).
-    y = place(14, 10)
+    y = place(10, 10)
     if y is not None:
-        for k, cx in enumerate((y + 2, y + 6)):
+        for k, cx in enumerate((y + 1, y + 4)):
             L.laser(cx + 0.5, F - 10, 10, rotation=90, on=0.9, off=0.9, warn=0.5, phase=round(k * 0.9, 1))
-        L.obj("crusher", [(y + 9) * G.T, (F - 9) * G.T, 3 * G.T, 2 * G.T], "gameplay",
+        L.obj("crusher", [(y + 6) * G.T, (F - 9) * G.T, 3 * G.T, 2 * G.T], "gameplay",
               {"dx": 0, "dy": 7 * G.T, "style": "steel", "mode": "slam", "rest": 1.6, "phase": 0.4})
-        R.take(y - 1, F - 10, y + 15, F)
-    L.sign(x + 11, F, "Ralentis le temps (le pouvoir équipé) pour passer entre deux tirs, puis sous la herse.")
+        R.take(y - 1, F - 10, y + 11, F)
+        L.sign(y - 0.5, F, "Ralentis le temps (le pouvoir équipé) pour passer entre deux tirs, puis sous la herse.")
     return t
 
 
@@ -593,7 +594,7 @@ def peupler(R, G, m):
             if k < 2:
                 pose("ondoyelle", x + 0.5, y + 1, 4)
     dedans = lambda p: R.X0 + 6 <= p[0] and p[1] <= R.x1 - 6
-    larges = [i for i in S.iles if dedans(i) and i[1] - i[0] >= 8 and S.libre(i[0], i[2] - 5, i[1], i[2])]
+    larges = [i for i in S.iles if dedans(i) and i[1] - i[0] >= 8 and S.libre(i[0] + 1, i[2] - 3, i[1] - 1, i[2])]
     petits = [p for p in S.iles + S.appuis if dedans(p) and p[1] - p[0] >= 3 and p not in larges]
     sol = max(1, veut * 2 // 3)
     gros = rng.choice(("tufarque", "buvonde", "tufarque", "buvonde", None))
