@@ -34,6 +34,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_nuages_boss.json",  // ... les boss de la Mer de nuages (fil_noir, etincelle_orage, goutte_brume, bulle_brume), 2.240
     "animations/outremonde_projectiles_coeur.json",     // ... le Cœur de l'Outremonde (fil_coeur, perle_huit, goutte_coeur)
     "animations/outremonde_projectiles_ciel.json",      // ... le Ciel des épaves (boulet, tonnelet, feu_follet, rafale, ancre, mitraille, boulet_rame)
+    "animations/outremonde_projectiles_cristal.json",   // ... les Cavernes de cristal (eclat_prisme), préparées en 2.24x
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
 std::vector<std::shared_ptr<AnimationSet>> moreProjectileSheets(ResourceManager& res);

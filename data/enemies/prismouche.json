@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "prismouche",
+  "name": "Prismouche",
+  "description": "Une mouche dont les ailes sont deux prismes. Elle plie la lumière et la renvoie contre les murs.",
+  "family": "flying",
+  "animation": "animations/prismouche.json",
+  "size": [
+    18,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 58,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 200,
+  "attackRange": 220,
+  "loseRange": 280,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "rayon_plie",
+      "name": "Rayon plié",
+      "type": "prism",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.9,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 260,
+      "bounces": 1,
+      "arms": 0,
+      "beamTexture": "prism",
+      "beamWidth": 8,
+      "color": "#ff9be6",
+      "origin": [
+        5,
+        -7
+      ],
+      "knockback": 150,
+      "sound": "sounds/prism.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9be6",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}
