@@ -133,6 +133,10 @@
    "name": "Cirrelle"
   },
   {
+   "id": "clignotin",
+   "name": "Clignotin"
+  },
+  {
    "id": "colosse_givre",
    "name": "Le Colosse de givre"
   },
@@ -287,6 +291,10 @@
   {
    "id": "drone_titan",
    "name": "Drone du Titan"
+  },
+  {
+   "id": "drusard",
+   "name": "Drusard"
   },
   {
    "id": "echo_archon_catacombs",
@@ -485,6 +493,10 @@
    "name": "Fumerose"
   },
   {
+   "id": "geodine",
+   "name": "Géodine"
+  },
+  {
    "id": "girovanne",
    "name": "Girovanne"
   },
@@ -653,6 +665,14 @@
    "name": "Traqueur de lave"
   },
   {
+   "id": "le_prisme",
+   "name": "Le Prisme"
+  },
+  {
+   "id": "lentillard",
+   "name": "Lentillard"
+  },
+  {
    "id": "leviathan_pale",
    "name": "Le Léviathan pâle"
   },
@@ -793,6 +813,10 @@
    "name": "Piqueciel"
   },
   {
+   "id": "plasmide",
+   "name": "Plasmide"
+  },
+  {
    "id": "pleure_seve",
    "name": "Le Pleure-Sève"
   },
@@ -807,6 +831,10 @@
   {
    "id": "prime_sentinel",
    "name": "Sentinelle Prime"
+  },
+  {
+   "id": "prismouche",
+   "name": "Prismouche"
   },
   {
    "id": "pyroclast",
@@ -829,12 +857,20 @@
    "name": "Radicelle"
   },
   {
+   "id": "refletin",
+   "name": "Reflétin"
+  },
+  {
    "id": "reine_sables",
    "name": "La Reine des sables"
   },
   {
    "id": "resinelle",
    "name": "Résinelle"
+  },
+  {
+   "id": "ricochelle",
+   "name": "Ricochelle"
   },
   {
    "id": "rivetin",

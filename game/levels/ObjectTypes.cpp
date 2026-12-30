@@ -90,7 +90,8 @@ PropDef pEnum(const char* key, const char* label, const char* def, std::vector<s
 const std::vector<std::string> kMaterials = {"ruin_stone", "ancient_metal", "crystal",     "root",
                                              "basalt",     "obsidian",      "forge_metal", "glacier_ice",
                                              "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock",
-                                             "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank"};
+                                             "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank",
+                            "crystal_rock"};
 const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal ancien", "Cristal",
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
@@ -291,7 +292,8 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultLayer = "terrain";
         t.props = {pEnum("style", "Style", "ruin_bridge",
                          {"ruin_bridge", "tech_ledge", "root_branch", "basalt_ledge", "chain_grate", "ice_ledge",
-                          "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff"},
+                          "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff",
+                          "crystal_ledge"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
                           "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
                           "Grille de foyer", "Petit nuage"})};
@@ -1343,6 +1345,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Grille de foyer", "oneway", {{"style", "forge_grate"}});
     add("Banc de nuage", "solid", {{"material", "cloud_bank"}});
     add("Petit nuage", "oneway", {{"style", "cloud_puff"}});
+    add("Roche des cavernes", "solid", {{"material", "crystal_rock"}});
+    add("Corniche de cristal", "oneway", {{"style", "crystal_ledge"}});
     add("Nuage qui s'enfonce", "moving_platform",
         {{"dx", 0}, {"dy", 96}, {"speed", 45}, {"back", 25}, {"weighted", true}, {"oneway", true}, {"style", "cloud_puff"}}, {64, 16});
     add("Nuage qui monte", "moving_platform",

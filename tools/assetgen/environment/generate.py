@@ -5,7 +5,7 @@ Run from the repository root:  python3 tools/assetgen/environment/generate.py
 Optional args: names of steps to run (tiles platforms backgrounds bg_pyralis bg_glacior decor
 decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet
 drakonys_planet stories raids raid_film decor_horloger decor_asterion outremonde_conduits outremonde_sables
-outremonde_forge outremonde_nuages),
+outremonde_forge outremonde_nuages outremonde_cristal),
 --review to also write upscaled review sheets to /tmp/claude-0/assetreview/environment/,
 --no-validate to skip the contract checker.
 
@@ -36,6 +36,7 @@ Produces (paths relative to assets/):
   textures/tiles/hollow_sandstone.png/.json, backgrounds/outremonde_sables/{sky,far,mid,abyss,near,fg_dust}.png  (outremonde_sables)
   textures/tiles/drowned_slag.png/.json, backgrounds/outremonde_forge/{sky,far,mid,abyss,near}.png              (outremonde_forge)
   textures/tiles/cloud_bank.png/.json, backgrounds/outremonde_nuages/{sky,far,mid,near,fg_brume}.png           (outremonde_nuages)
+  textures/tiles/crystal_rock.png/.json, backgrounds/outremonde_cristal/{sky,far,mid,near,fg_eclats}.png         (outremonde_cristal)
     (L'Outremonde's regions; each script also runs alone, with --scale 4 --out DIR and --check)
 All generators are deterministic (fixed seeds).
 """
@@ -75,6 +76,7 @@ MODULES = {
     "outremonde_sables": ("outremonde_sables", "generate"),      # Les Sables creux
     "outremonde_forge": ("outremonde_forge", "generate"),        # La Forge noyée
     "outremonde_nuages": ("outremonde_nuages", "generate"),      # La Mer de nuages
+    "outremonde_cristal": ("outremonde_cristal", "generate"),    # Les Cavernes de cristal
 }
 
 
@@ -87,7 +89,8 @@ def load_step(name):
 ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor", "decor_pyralis",
          "decor_glacior", "decor_confins", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
          "confins_planet", "drakonys_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion",
-         "outremonde_conduits", "outremonde_sables", "outremonde_forge", "outremonde_nuages"]
+         "outremonde_conduits", "outremonde_sables", "outremonde_forge", "outremonde_nuages",
+         "outremonde_cristal"]
 
 
 def main(argv):

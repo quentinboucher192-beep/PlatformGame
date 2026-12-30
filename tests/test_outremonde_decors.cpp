@@ -43,9 +43,9 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages"};  // 2.235 : la Mer de nuages
-const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank"};
-const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "cristal"};  // 2.235 : la Mer de nuages
+const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "crystal_rock"};
+const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "crystal_ledge"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.

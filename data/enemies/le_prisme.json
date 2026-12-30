@@ -1,0 +1,320 @@
+{
+  "format": "cosmic.enemy",
+  "id": "le_prisme",
+  "name": "Le Prisme",
+  "description": "La première lumière tombée au fond du monde s'est prise dans un cristal, et le cristal s'est mis à penser. Il la garde, et la plie contre qui s'approche.",
+  "family": "miniboss",
+  "animation": "animations/le_prisme.json",
+  "size": [
+    56,
+    84
+  ],
+  "scale": 1.0,
+  "hp": 96,
+  "contactDamage": 2,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 140,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_facette",
+      "name": "Coup de facette",
+      "type": "melee",
+      "damage": 2,
+      "range": 60,
+      "telegraph": 0.85,
+      "active": 0.25,
+      "recover": 0.65,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_facette",
+      "attackAnim": "facette",
+      "knockback": 300,
+      "sound": "sounds/shell_shatter.wav"
+    },
+    {
+      "id": "rayon_brise",
+      "name": "Rayon brisé",
+      "type": "prism",
+      "damage": 2,
+      "range": 520,
+      "telegraph": 1.0,
+      "active": 0.6,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "laserLength": 480,
+      "bounces": 2,
+      "arms": 0,
+      "beamTexture": "prism",
+      "beamWidth": 14,
+      "color": "#7ff8ff",
+      "origin": [
+        0,
+        -58
+      ],
+      "knockback": 220,
+      "sound": "sounds/prism.wav"
+    },
+    {
+      "id": "eclats_de_facette",
+      "name": "Éclats de facette",
+      "type": "spread",
+      "damage": 1,
+      "range": 380,
+      "telegraph": 0.75,
+      "active": 0.6,
+      "recover": 0.55,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_eclats",
+      "attackAnim": "eclats",
+      "projectileSpeed": 200,
+      "count": 3,
+      "spread": 26,
+      "bursts": 2,
+      "burstInterval": 0.35,
+      "lead": 0,
+      "origin": [
+        24,
+        -62
+      ],
+      "knockback": 140,
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav"
+    },
+    {
+      "id": "pluie_d_eclats",
+      "name": "Pluie d'éclats",
+      "type": "rain",
+      "damage": 1,
+      "range": 620,
+      "telegraph": 0.85,
+      "active": 1.8,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_pluie",
+      "attackAnim": "pluie",
+      "projectileSpeed": 180,
+      "count": 9,
+      "spread": 48,
+      "stagger": 0.15,
+      "rainHeight": 110,
+      "lead": 0.5,
+      "knockback": 130,
+      "warningEffect": "eruption_warning_ice",
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav"
+    },
+    {
+      "id": "pas_de_lumiere",
+      "name": "Pas de lumière",
+      "type": "blink",
+      "damage": 2,
+      "range": 620,
+      "telegraph": 0.85,
+      "active": 0.4,
+      "recover": 1.2,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_pas",
+      "attackAnim": "pas",
+      "minRange": 110,
+      "radius": 56,
+      "knockback": 240,
+      "projectile": "eclat_prisme",
+      "sound": "sounds/teleport_in.wav"
+    },
+    {
+      "id": "faisceau_tournant",
+      "name": "Faisceau tournant",
+      "type": "laser",
+      "damage": 2,
+      "range": 360,
+      "telegraph": 1.1,
+      "active": 1.2,
+      "recover": 0.8,
+      "cooldown": 4.4,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "laserLength": 360,
+      "sweepDegrees": 80,
+      "origin": [
+        0,
+        -58
+      ],
+      "color": "#ff9be6",
+      "beamTexture": "plasma",
+      "beamWidth": 12,
+      "knockback": 200,
+      "sound": "sounds/laser_fire.wav",
+      "telegraphSound": "sounds/laser_charge.wav"
+    },
+    {
+      "id": "reflets",
+      "name": "Reflets",
+      "type": "mirror",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.75,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 12.0,
+      "telegraphAnim": "telegraph_pas",
+      "attackAnim": "pas",
+      "duration": 6.0,
+      "projectile": "eclat_prisme",
+      "count": 1
+    },
+    {
+      "id": "couronne_prismatique",
+      "name": "Couronne prismatique",
+      "type": "ring",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 1.0,
+      "active": 1.2,
+      "recover": 0.8,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_couronne",
+      "attackAnim": "couronne",
+      "projectileSpeed": 110,
+      "radius": 150,
+      "spread": 90,
+      "knockback": 190,
+      "sound": "sounds/prism.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 7500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 120
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE PRISME, LA LUMIÈRE CAPTIVE DES CAVERNES",
+    "barColor": "#4fc8d8",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "La lumière captive",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_facette",
+          "rayon_brise",
+          "eclats_de_facette",
+          "pluie_d_eclats"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7ff8ff"
+      },
+      {
+        "name": "Les reflets",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "coup_de_facette",
+          "rayon_brise",
+          "faisceau_tournant",
+          "reflets",
+          "pas_de_lumiere"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.86,
+        "combo": 1,
+        "telegraphMultiplier": 1.1,
+        "enterText": "Le Prisme se dédouble : un seul des reflets est vrai, et son rayon balaie la caverne !",
+        "lightColor": "#ff9be6"
+      },
+      {
+        "name": "Le cristal se fend",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "coup_de_facette",
+          "rayon_brise",
+          "eclats_de_facette",
+          "pluie_d_eclats",
+          "faisceau_tournant",
+          "pas_de_lumiere",
+          "couronne_prismatique"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.7,
+        "combo": 2,
+        "telegraphMultiplier": 1.2,
+        "enterText": "Le cristal se fend : le Prisme frappe coup sur coup ! Garde ta place, et lis ses rayons.",
+        "lightColor": "#e6fcff"
+      }
+    ]
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "cœur": {
+        "role": "weak",
+        "damage": 2
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "couronne": {
+        "role": "normal",
+        "damage": 1
+      },
+      "facettes": {
+        "role": "armour",
+        "damage": 0.5
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "outremonde": "cristal"
+}

@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "refletin",
+  "name": "Reflétin",
+  "description": "Un éclat de miroir qui a gardé ton reflet. Il refait ton chemin, une seconde derrière toi : ne reviens pas sur tes pas.",
+  "family": "ground",
+  "animation": "animations/refletin.json",
+  "size": [
+    14,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 60,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 160,
+  "attackRange": 22,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_miroir",
+      "name": "Coup de miroir",
+      "type": "melee",
+      "damage": 1,
+      "range": 22,
+      "telegraph": 0.5,
+      "active": 0.16,
+      "recover": 0.5,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "sound": "sounds/ice_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 110,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "shadow": {
+    "delay": 1.3,
+    "destructible": true
+  },
+  "outremonde": "cristal"
+}

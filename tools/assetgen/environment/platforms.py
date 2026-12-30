@@ -2,7 +2,8 @@
 
 Rows: 0 ruin_bridge, 1 tech_ledge, 2 root_branch (Sylvanox), 3 basalt_ledge, 4 chain_grate
 (Pyralis), 5 ice_ledge, 6 snow_bridge (Glacior), 7 sanctum_ledge (Aethra, 2.19), then L'Outremonde's, each drawn by its region's own script: 8 conduit_pipe
-(outremonde_conduits.py), 9 sand_shelf (outremonde_sables.py), 10 forge_grate (outremonde_forge.py), 11 cloud_puff (outremonde_nuages.py). A new style goes
+(outremonde_conduits.py), 9 sand_shelf (outremonde_sables.py), 10 forge_grate (outremonde_forge.py), 11 cloud_puff (outremonde_nuages.py), 12 crystal_ledge
+(outremonde_cristal.py). A new style goes
 LAST: the rows are numbers the game and the x4 sheet know. Columns: left cap, middle (tileable), right cap.
 The walkable top is on the first 2 pixel rows of each cell.
 
@@ -14,6 +15,7 @@ from helpers import P, col, new, outline, put, save_png, save_json
 import outremonde_conduits
 import outremonde_forge
 import outremonde_nuages
+import outremonde_cristal
 import outremonde_sables
 
 TS = 16
@@ -466,7 +468,8 @@ STYLES = [("ruin_bridge", ruin_bridge), ("tech_ledge", tech_ledge), ("root_branc
           ("conduit_pipe", outremonde_conduits.platform_rows),
           ("sand_shelf", lambda: outremonde_sables.platform_rows()["sand_shelf"]),
           ("forge_grate", outremonde_forge.platform_rows),
-          ("cloud_puff", outremonde_nuages.platform_rows)]
+          ("cloud_puff", outremonde_nuages.platform_rows),
+          ("crystal_ledge", outremonde_cristal.platform_rows)]
 
 
 def generate():
