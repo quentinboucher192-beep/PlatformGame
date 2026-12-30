@@ -25169,6 +25169,12 @@
    ]
   },
   {
+   "fr": "Clés de bronze et coffres en bois cachés sur les nuages des nouvelles salles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coche au moins un droit.",
    "where": [
     "server/site/keys.js"
@@ -49826,6 +49832,12 @@
    "fr": "Geyser de lave",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Geysers : un pied évasé fondu dans la surface, de l'écume au sommet, et le geyser de sable, un pilier sur lequel on marche.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -77262,6 +77274,12 @@
    ]
   },
   {
+   "fr": "Mer de nuages : 56 salles de plus (quatre rangs), dont de grandes salles à plusieurs cases.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Merci !",
    "where": [
     "game/raid/RaidChat.cpp"
@@ -78266,6 +78284,12 @@
   },
   {
    "fr": "Mode admin : la liste des salles est rangée par région, puis par sorte de salle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mode admin : les salles de passage entre régions sont listées à part.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -83752,6 +83776,12 @@
    ]
   },
   {
+   "fr": "Nouvelles salles du ciel : nuages au rythme, nuages qui s'effritent, courants d'air, vents qui retiennent, une tyrolienne et des canons.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouvelles textures",
    "where": [
     "ui/screens/AssetUpdateScene.cpp",
@@ -85672,6 +85702,12 @@
    "fr": "Or stellaire",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Orages dans certaines salles : la salle s'assombrit et des éclairs tombent entre les nuages.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
