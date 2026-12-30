@@ -231,6 +231,7 @@ private:
     float lift_ = 0.0f;  // 0 down, 1 raised: how far its bars are drawn up (display, follows broken_)
     AnimatedSprite sprite_;
     TexturePtr beam_, icons_;
+    TexturePtr druse_;  // simulation 52 (display only): a Dash gate of the Cavernes de cristal wears their druse
 };
 
 class BouncePadEntity : public LevelEntity {

@@ -1,4 +1,4 @@
-// Simulation 52: the gates of the regions still closed (docs/OUTREMONDE.md): the herse d'horloge of the Cité des
+// Simulation 53: the gates of the regions still closed (docs/OUTREMONDE.md): the herse d'horloge of the Cité des
 // engrenages (a « power_gate » of « time_slow »: raised only while time is slowed near it, game/gameplay/entities/
 // PlatformEntities.cpp) and the lock of the Cœur de l'Outremonde (« om_serrure », opened by the Clé du Cœur,
 // game/outremonde/ObjetsMonde.cpp).
@@ -65,8 +65,8 @@ void run(GameWorld& w, int frames, PlayerInput in = {}) {
 }
 }  // namespace
 
-TEST_CASE("closed gates: the rules of simulation 52 (an older game refused, the rankings kept)") {
-    CHECK(kSimulationVersion >= 52);
+TEST_CASE("closed gates: the rules of simulation 53 (an older game refused, the rankings kept)") {
+    CHECK(kSimulationVersion >= 53);
     CHECK(kRankingGeneration == 9);  // nothing of an old level changes
     // The editor knows the herse among the power gates.
     const ObjectTypeInfo* t = ObjectTypes::find("power_gate");

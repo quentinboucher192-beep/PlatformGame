@@ -1197,6 +1197,74 @@
    "unique": false
   },
   {
+   "category": "Terrain",
+   "color": [
+    120,
+    210,
+    235,
+    255
+   ],
+   "help": "Un cristal solide qui se fend à chaque coup et éclate au dernier, pour de bon. Deux coups d'une même attaque ne comptent qu'une fois.",
+   "id": "crystal_block",
+   "layer": "gameplay",
+   "name": "Cristal résistant",
+   "props": [
+    {
+     "default": 3,
+     "help": "Épée, Dash, charge ou morsure d'une monture, Impulsion, Frappe sismique, tir chargé",
+     "key": "hits",
+     "label": "Coups pour le briser",
+     "max": 9.0,
+     "min": 1.0,
+     "since": "2.239.0",
+     "step": 1.0,
+     "type": "int"
+    }
+   ],
+   "resizable": true,
+   "since": "2.239.0",
+   "size": [
+    32.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Terrain",
+   "color": [
+    240,
+    160,
+    110,
+    255
+   ],
+   "help": "Un cristal solide qu'aucun coup n'entame : seul le feu d'une monture le fait fondre, pour de bon.",
+   "id": "crystal_melt",
+   "layer": "gameplay",
+   "name": "Cristal fondant",
+   "props": [
+    {
+     "default": 3,
+     "help": "Le crachat d'une monture qui crache du feu (la Scorielle, la Wyverne)",
+     "key": "heat",
+     "label": "Tirs de feu pour le fondre",
+     "max": 9.0,
+     "min": 1.0,
+     "since": "2.239.0",
+     "step": 1.0,
+     "type": "int"
+    }
+   ],
+   "resizable": true,
+   "since": "2.239.0",
+   "size": [
+    32.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
    "category": "Gameplay",
    "color": [
     255,

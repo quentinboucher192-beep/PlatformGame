@@ -10,6 +10,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/LevelZones.h"
 #include "game/gameplay/WorldFx.h"
+#include "game/gameplay/entities/CrystalEntities.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/outremonde/Partie.h"
 #include "engine/core/DetMath.h"
@@ -736,6 +737,7 @@ void PowerGateEntity::init(GameWorld& w) {
     if (power_ == "teleport") sprite_.load(w.resources(), "animations/phase_wall.json", "idle");
     if (power_ == "ground_pound") sprite_.load(w.resources(), "animations/cracked_floor.json", "intact");
     if (power_ == "time_slow") sprite_.load(w.resources(), "animations/clock_portcullis.json", "closed");
+    if (power_ == "dash" && cristaux::inCaverns(w, box)) druse_ = w.resources().texture(cristaux::kSheet);
     beam_ = w.resources().texture("sprites/objects/laser_beam.png");
     icons_ = w.resources().texture("ui/icons_powers.png");
 }
@@ -918,7 +920,11 @@ void PowerGateEntity::render(RenderContext& ctx) {
     }
     if (broken_ && !ctx.editor) return;
     Color iconTint{255, 255, 255, 150};
-    if (power_ == "dash" || power_ == "impulse" || power_ == "ground_pound") {
+    if (druse_) {
+        // Simulation 52: in the Cavernes de cristal, the caverns' own druse (tools/assetgen/environment/cristaux_cavernes.py).
+        cristaux::draw(ctx, *druse_, cristaux::kRowDruse + (crack_ > 0 ? 1 : 0), box, box.x * 0.01f, Color::white());
+        ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.8f, Color{120, 220, 255, 80});
+    } else if (power_ == "dash" || power_ == "impulse" || power_ == "ground_pound") {
         // Tile the crystal wall / cracked slab vertically and horizontally to the gate size.
         if (sprite_.set && sprite_.set->texture) {
             const auto* clip = sprite_.set->clip(crack_ > 0 ? "cracked" : "intact");

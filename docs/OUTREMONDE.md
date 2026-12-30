@@ -990,7 +990,7 @@ chemin, la tablette de la Balise de rappel et sa leçon : une cabine fermée, un
 coffres hors du chemin, trois clés sur le chemin, des balises posées sur un pont, des recoins à forme. Toutes les
 traversées sont prouvées par le solveur (`outremonde_preuve.py tout … --salles` : 40 salles, 322 preuves). Pour
 l'essayer, avec la région du dessus : `python3 tools/levelgen/outremonde.py --ouvrir archipel --ouvrir ciel`.
-Le gardien donne son cœur de cristal et (simulation 52) le plan du téléporteur (`om_objet` « plantelep », caché jusqu'à son
+Le gardien donne son cœur de cristal et (simulation 53) le plan du téléporteur (`om_objet` « plantelep », caché jusqu'à son
 `bossDefeated`) : à l'établi de la base, avec 6 bois flottés, il fait le téléporteur (`telep`), qui ouvre du Seuil toutes
 les balises touchées d'une région encore fermée, pas seulement sa dernière (`Partie::teleporteur`, docs/OUTREMONDE_VOYAGE.md).
 
@@ -1265,9 +1265,17 @@ qu'en Ombre, par une `om_grille`), druses, éboulis (dalles qui cèdent jusqu'à
 tombent sous la voûte entre les corniches). La tablette de la Téléportation courte est au début du chemin, avec sa leçon
 dans la même salle : une alcôve à barrière, puis une alcôve entre deux lasers qui battent ; trois coffres de bois hors du
 chemin, leurs clés sur le chemin. Aucune barrière ne ferme un passage ; les recoins de l'Ombre sont des « forme_seule ».
-Le Prisme laisse un cœur de cristal et (simulation 52) la clé du Cœur (`om_objet` « clecoeur », cachée jusqu'à sa défaite) :
+Le Prisme laisse un cœur de cristal et (simulation 53) la clé du Cœur (`om_objet` « clecoeur », cachée jusqu'à sa défaite) :
 elle ouvre la serrure de l'entrée du Cœur de l'Outremonde (`om_serrure`, deux portes de pierre chair autour du tuyau
 d'arrivée) et reste dans le sac.
+Les cristaux (simulation 52, `game/gameplay/entities/CrystalEntities.h`, `docs/LEVEL_FORMAT.md`) : le deuxième coffre est
+derrière un gros cristal résistant (`crystal_block`, 5 coups), le troisième derrière un cristal fondant (`crystal_melt`,
+3 tirs de feu) que seul le crachat d'une monture fond : une Scorielle sauvage attend sur le sol nu devant lui, à portée de
+crachat, avec un panneau (l'affaiblir, la monter, cracher). Des niches d'éclats scellées par un cristal résistant (3 à
+5 coups) dans certaines salles des genres prismes, druses et éboulis. Une barrière de Dash posée contre la roche des
+Cavernes prend l'habit d'une druse violette (même règle). Les preuves passent avec le cristal ôté (`remplace` en
+« decor ») ; que les cristaux cèdent, c'est `tests/test_crystals.cpp` qui le prouve, Scorielle montée comprise. Leur
+planche : `tools/assetgen/environment/cristaux_cavernes.py`.
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
@@ -1710,6 +1718,37 @@ mur d'une autre forme : le secret dans le secret, un cœur au fond.
 * Chaque recoin est un passage (`metadata.outremonde.passages`, `"secret": 1`, `"dans"` pour le secret dans le secret).
   `cosmic_tests "secrets"` : Nova atteint la bouche et rien derrière ; la forme prend tout.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_secrets_livres.txt` et posés de nouveau tels quels.
+
+### Le lot 2 des recoins et les mécanismes des régions (2.244)
+
+**Recoins, lot 2** (`outremonde_secrets.poser_plus`, appelé à la fin de `poser`, d'un monde où le premier lot est posé :
+il n'en déplace aucun) : dans chaque salle ordinaire de chaque région, celles des régions de leur propre module et de la
+Mer de nuages comprises, jusqu'à trois recoins de plus (deux dans les Nuages, un dans les Racines), **seulement des
+formes gagnées dans cette région ou avant** (Mini aux Racines, l'Hélicoptère dès les Nuages, la Boule dès les Sables,
+la Géante dès la Forge, la Foreuse dès les Conduits, le Poisson dès les Lacs) : jamais une forme qu'on ne peut pas encore
+avoir à cet endroit. Une forme peut revenir deux fois dans une salle. Dans une salle sur trois environ des régions à
+module, le premier est un secret dans le secret (des éclats au fond, pas de cœur). Le lot 2 se perche aussi jusqu'à trois
+tuiles au-dessus ou au-dessous de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres), ce
+qui donne leurs recoins au grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier
+(`"lot": 2` dans `outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+
+**Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
+dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,
+jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'éclats :
+
+| Région | Mécanismes |
+|---|---|
+| Mer de nuages | nuages éphémères en escalier (`beat_platform`), colonne de vent (`current` vers le haut) |
+| Sables creux | piliers de sable qui s'enfoncent (`moving_platform` `weighted`), dalles de grès qui s'éboulent, escalier au-dessus du sable mouvant (`slow_zone`) |
+| Forge noyée | grilles de basalte qui cèdent (`crumble_platform`), corniche sous le pilon (`crusher` au rythme) |
+| Conduits | soufflerie (courant montant d'une grille au sol), grilles rouillées qui cèdent, placard à vanne (porte et levier) |
+| Lacs du dessous | bulles porteuses qui montent (`bubble`), dalles qui cèdent |
+| Régions fermées | les mêmes, à leurs couleurs (`CATALOGUE`, `STYLES`), quand elles s'ouvrent |
+
+* Toujours jouable : une corniche que l'analyse du jeu ne suit pas (vent, éphémères, bulles) est à 8 tuiles au plus de
+  son départ (le Triple saut l'atteint aussi) ; cinq tuiles libres sous chaque marche (rien ne coupe une montée) ; rien
+  devant une porte, sous un trou, sur une balise, un recoin, un passage des formes ni là où naît une créature.
+* Livrés (`--freeze`), ils sont écrits dans `outremonde_mecaniques_livres.txt` et posés de nouveau tels quels.
 
 ### Les réglages des formes (Admin › Config › Formes de Nova)
 

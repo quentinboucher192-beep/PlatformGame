@@ -352,7 +352,7 @@ LOT 3, LA ROUTE
 
 PEUT ATTENDRE : touche directe (M / Vue) ; vue « monde » et zoom ; Conduits en lignes express ; liaisons à sens unique ; noms de salles ; texte libre d'épingle ; réglage de la flèche ; badge « nouveau » ; refus pendant un film (aucun ne se joue dans le monde livré) .
 
-LE TÉLÉPORTEUR (simulation 52) : le meuble « Téléporteur » de la base se fait à l'établi avec le plan de l'Amiral fantôme
+LE TÉLÉPORTEUR (simulation 53) : le meuble « Téléporteur » de la base se fait à l'établi avec le plan de l'Amiral fantôme
 (« plantelep », Ciel des épaves) et 6 bois flottés. Posé sur le terrain, il ouvre du Seuil toutes les balises touchées d'une
 région encore fermée, et non plus sa seule dernière (`Partie::teleporteur`, `Partie::joignable`, `refusDestination`) ; la
 carte montre ces balises comme joignables. Rien d'autre ne change : on ne part toujours que d'une balise allumée ou du Seuil.
