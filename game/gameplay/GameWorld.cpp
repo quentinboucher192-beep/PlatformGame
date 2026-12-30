@@ -781,6 +781,7 @@ void GameWorld::updateProjectiles(float frameDt) {
             if (p.cloudRadius > 0.0f && !p.fromPlayer) cloudFromShot(p, hit);
             if (p.fromPlayer && p.type == DamageType::Wave) powerHit("wave", Rect::fromCenter(hit, {12, 12}), p.attackTag);
             if (p.fromPlayer && p.type == DamageType::ChargeShot) powerHit("charge_shot", Rect::fromCenter(hit, {16, 16}), p.attackTag);
+            if (p.fromPlayer && p.fire) powerHit("fire", Rect::fromCenter(hit, {16, 16}), p.attackTag);  // simulation 52: a melting crystal
             continue;
         }
         p.pos = np;

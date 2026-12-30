@@ -225,6 +225,7 @@ private:
     float hintCooldown_ = 0.0f;
     AnimatedSprite sprite_;
     TexturePtr beam_, icons_;
+    TexturePtr druse_;  // simulation 52 (display only): a Dash gate of the Cavernes de cristal wears their druse
 };
 
 class BouncePadEntity : public LevelEntity {

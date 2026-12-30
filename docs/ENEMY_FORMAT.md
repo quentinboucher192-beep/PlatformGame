@@ -557,6 +557,7 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 | `cooldown` | nombre | `0.5` | 0,05 à 30 | recharge (s) |
 | `damage` | nombre | `2` | 0 à 50 | dégâts |
 | `effect` | texte | `hit_spark` | un effet | effet à l'impact |
+| `fire` | booléen | `false` | | (simulation 52) ses tirs (souffle) sont du feu : ils font fondre les cristaux fondants (`crystal_melt`) qu'ils touchent. Écrit seulement s'il est vrai. La Scorielle, la Wyverne |
 | `kind` | liste | `bite` | `bite`, `breath`, `charge`, `stomp` | morsure (devant), souffle (tirs), charge (ruée), piétinement (autour) |
 | `name` | texte | `Morsure` | 1 à 80 car. | nom affiché (bestiaire) |
 | `projectile` | texte | `fireball` | un clip de tir | dessin du souffle |
@@ -1119,7 +1120,11 @@ D'autres planches, `animations/outremonde_projectiles.json` (Racines suspendues)
 `goutte_fonte`, `etincelle_fer`, `larme_scorie`, `creuset_plein`, `limaille`) puis
 `animations/outremonde_projectiles_lacs.json` (Lacs du dessous : `bulle_fond`, `larme_blanche`, `bulle_berceuse`,
 `perle_caverne`, `embrun_pale`, `lait_de_lune`), puis
-`animations/outremonde_projectiles_galeries.json` (Galeries de poussière : `flocon`, `fil`, `ecaille`, `lueur`), portent les clips ajoutés depuis (une planche existante n'est jamais
+`animations/outremonde_projectiles_galeries.json` (Galeries de poussière : `flocon`, `fil`, `ecaille`, `lueur`), les planches
+des régions suivantes (liste complète : `kMoreProjectiles`, `game/gameplay/Projectile.h`) et
+`animations/outremonde_projectiles_racines_tirs.json` (les tirs propres des Racines, 31 décembre : `pelote_pollen`,
+`lueur_lucelle`, `spore_brumille`, `grain_pollinelle`, `spore_morille`, `spore_vesse`, `encre`, `goutte_encre`,
+`motte_racine`, `pepin_voile`, `baie_gui`, `epine_ronce`, `souffle_elytre`), portent les clips ajoutés depuis (une planche existante n'est jamais
 redessinée, on en ajoute une) : un nom absent de la première est cherché dans les suivantes, dans cet ordre ; un nom
 présent dans plusieurs reste dessiné par la première qui l'a.
 

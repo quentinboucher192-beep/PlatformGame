@@ -6,6 +6,7 @@
 #include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/CrusherEntity.h"
+#include "game/gameplay/entities/CrystalEntities.h"
 #include "game/gameplay/entities/GeyserEntity.h"
 #include "game/gameplay/entities/LavaSuitEntity.h"
 #include "game/gameplay/entities/Mechanics3.h"
@@ -45,6 +46,8 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"geyser", make<GeyserEntity>()},  // simulation 48
         {"crusher", make<CrusherEntity>()},      // simulation 50
         {"lava_suit", make<LavaSuitEntity>()},  // simulation 50
+        {"crystal_block", make<CrystalBlockEntity>()},  // simulation 52: Les Cavernes de cristal
+        {"crystal_melt", make<CrystalMeltEntity>()},    // simulation 52
         {"damage_zone", make<DamageZoneEntity>()},
         {"black_hole", make<BlackHoleEntity>()},  // simulation 47: La Mer de nuages
         {"slow_zone", make<SlowZoneEntity>()},

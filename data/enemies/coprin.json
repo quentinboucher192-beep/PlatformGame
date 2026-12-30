@@ -38,7 +38,7 @@
       "cooldown": 2.0,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
-      "projectile": "spore_big",
+      "projectile": "encre",
       "projectileSpeed": 260,
       "gravity": 420,
       "count": 1,
@@ -68,7 +68,7 @@
       "cooldown": 2.8,
       "telegraphAnim": "telegraph_spirale",
       "attackAnim": "spirale",
-      "projectile": "spore",
+      "projectile": "goutte_encre",
       "projectileSpeed": 80,
       "arms": 3,
       "spread": 14,
@@ -92,7 +92,7 @@
       "minRange": 100,
       "radius": 50,
       "knockback": 240,
-      "projectile": "spore",
+      "projectile": "goutte_encre",
       "sound": "sounds/burrow.wav"
     },
     {
@@ -108,7 +108,7 @@
       "telegraphAnim": "telegraph_jumeaux",
       "attackAnim": "jumeaux",
       "duration": 6.0,
-      "projectile": "spore",
+      "projectile": "goutte_encre",
       "count": 1
     }
   ],
@@ -147,7 +147,7 @@
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
     "death": "sounds/slime_split.wav",
-    "alert": "sounds/boss_roar.wav"
+    "alert": "sounds/roar_racines.wav"
   },
   "boss": {
     "title": "LE COPRIN, CHAPEAU D'ENCRE",

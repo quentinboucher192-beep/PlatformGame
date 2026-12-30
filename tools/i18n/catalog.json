@@ -10380,6 +10380,12 @@
    ]
   },
   {
+   "fr": "Aucun coup n'entame ce cristal. Le feu le ferait fondre : le crachat d'une monture comme la Scorielle.",
+   "where": [
+    "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
    "fr": "Aucun coup ne le blesse tant qu'un levier à minuterie qui le vise n'est pas tiré",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -30401,6 +30407,12 @@
    ]
   },
   {
+   "fr": "Coups pour le briser",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Coups pour le détruire (0 = non)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -31466,6 +31478,18 @@
    "fr": "Cristal de Skullmaw",
    "where": [
     "data/enemies/skullmaw_cristal.json"
+   ]
+  },
+  {
+   "fr": "Cristal fondant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cristal résistant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -52762,6 +52786,12 @@
    ]
   },
   {
+   "fr": "Gros cristal (5 coups)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Gros flocon qui descend lentement : on s'y tient. En bas il fond, puis se reforme en haut.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -67144,6 +67174,12 @@
    "fr": "Le coude des lames, où Dreadfang aiguise ses griffes. Deux lames à briser ensemble, à 3 s près : le groupe se partage. Les griffes balaient le sol.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_4.json"
+   ]
+  },
+  {
+   "fr": "Le crachat d'une monture qui crache du feu (la Scorielle, la Wyverne)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -124543,6 +124579,12 @@
    ]
   },
   {
+   "fr": "Tir de feu (fond les cristaux)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Tir en cloche",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -124607,6 +124649,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "server/site/attack-preview.js"
+   ]
+  },
+  {
+   "fr": "Tirs de feu pour le fondre",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -129301,6 +129349,24 @@
    "fr": "Un cratère qui ne marche plus, l'œil au bout d'une tige. Ses mottes de poussière se posent et attendent qu'on marche dessus.",
    "where": [
     "data/enemies/craterelle.json"
+   ]
+  },
+  {
+   "fr": "Un cristal solide qu'aucun coup n'entame : seul le feu d'une monture le fait fondre, pour de bon.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Un cristal solide qui se fend à chaque coup et éclate au dernier, pour de bon. Deux coups d'une même attaque ne comptent qu'une fois.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Un cristal épais : chaque coup le fend un peu plus.",
+   "where": [
+    "game/gameplay/entities/CrystalEntities.cpp"
    ]
   },
   {
@@ -151862,6 +151928,12 @@
     "data/levels/glacior_04.json",
     "data/levels/pyralis_04.json",
     "data/levels/sylvanox_04.json"
+   ]
+  },
+  {
+   "fr": "Épée, Dash, charge ou morsure d'une monture, Impulsion, Frappe sismique, tir chargé",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
