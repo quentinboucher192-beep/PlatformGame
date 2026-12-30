@@ -465,6 +465,11 @@ L'analyse d'accès (`LevelAnalyzer`) compte une `lava_suit` posée dans le nivea
 bassin comme de l'eau, sans suivre la réserve (généreuse) ; `tools/levelgen/outremonde_preuve.py` en pose une au départ de
 chaque salle quand le monde donne la combinaison. Une combinaison portée dès le départ peut aussi se dire par
 `kLavaSuitPower` (`"lava_suit"`) dans `LevelAnalyzerOptions::extraPowers`. L'acide et les geysers de lave tuent toujours.
+L'analyse suit la **réserve** : une case où la tête de Nova est sous la lave n'est nagée qu'à moins de la moitié de ce que
+la réserve nage (90 px/s × 8 s) de l'air le plus proche, en passant par la lave ; aucune traversée sous la lave n'est donc
+plus longue que 720 px. Une **monture qui flotte sur la lave** (la Scorielle, `"lava": true`) posée dans le niveau, ou
+`kLavaMountPower` (`"lava_mount"`) dans `extraPowers`, fait du dessus de chaque bassin de lave un sol ; elle ne plonge pas.
+Un niveau sans combinaison ni monture de lave est analysé comme avant.
 
 ## Murs secrets et reliques (2.172)
 
