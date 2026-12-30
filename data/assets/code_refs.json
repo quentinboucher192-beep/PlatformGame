@@ -190,9 +190,6 @@
   "animations/horloger_dome_pieces.json": {
    "ui/screens/DomeArt.cpp": 1
   },
-  "animations/hud_parts.json": {
-   "engine/rendering/HudArt.cpp": 1
-  },
   "animations/jardinier_fx.json": {
    "game/raid/InnommeRoutine.cpp": 1,
    "game/raid/SentinelleRoutine.cpp": 1
@@ -1711,6 +1708,9 @@
    "game/content/WorldAssets.cpp": 1,
    "ui/screens/RaidMarkArt.cpp": 1
   },
+  "ui/hud_parts.png": {
+   "engine/rendering/HudArt.cpp": 1
+  },
   "ui/icons_hud.png": {
    "game/gameplay/Hud.cpp": 1,
    "game/gameplay/HudTeam.cpp": 1,
@@ -1748,6 +1748,9 @@
    "ui/screens/StatisticsLevels.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 1,
    "ui/widgets/PowerLabels.cpp": 1
+  },
+  "ui/line_icons.png": {
+   "ui/widgets/LineIcons.cpp": 1
   },
   "ui/map/portal_dust.png": {
    "ui/screens/PlanetMapScene.cpp": 1

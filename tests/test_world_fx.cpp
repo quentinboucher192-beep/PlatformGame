@@ -21,6 +21,7 @@
 #include "engine/core/Paths.h"
 #include "engine/rendering/HudArt.h"
 #include "game/gameplay/WorldFx.h"
+#include "ui/widgets/LineIcons.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -194,21 +195,45 @@ const Part kKept[] = {
      "la couleur de fond qui remplit l'écran"},
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::render(", "// Screen flash", "BlendMode::Additive);", "l'éclair qui remplit l'écran"},
     {"game/gameplay/entities/ZoneEntities.cpp", "void drawZone(", nullptr, nullptr, "le contour d'une zone dans l'éditeur (appelé sous ctx.editor)"},
-    {"ui/screens/CosmeticFx.cpp", "void drawCustomFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},
-    {"ui/screens/CosmeticFx.cpp", "void drawAvatarFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},
     {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "r.fillRoundedRect({P.x + P.w * 0.68f", "nova_.draw(",
      "la plateforme dessinée de l'illustration d'une carte (interface)"},
+    // Data drawn as it is: the hit parts' shapes (polygons read from assets/hitparts, their role's pattern) and the
+    // transparency grid behind an asset's preview (an inspection guide).
+    {"ui/widgets/HitPartsView.cpp", "void hatch(", nullptr, nullptr, "les hachures d'une partie touchable (donnée)"},
+    {"ui/widgets/HitPartsView.cpp", "void drawPartPattern(", nullptr, nullptr, "le motif d'une partie touchable (donnée)"},
+    {"ui/widgets/HitPartsView.cpp", "void drawPartOutline(", nullptr, nullptr, "le contour d'une partie touchable (donnée)"},
+    {"ui/widgets/HitPartsView.cpp", "void drawPartSwatch(", nullptr, nullptr, "l'échantillon d'un rôle dans la légende (donnée)"},
+    {"ui/widgets/HitPartsView.cpp", "void drawHitPieces(", nullptr, nullptr, "les polygones des parties touchables (donnée)"},
+    {"ui/widgets/AssetPreview.cpp", "void checkerboard(", nullptr, nullptr, "le damier de transparence de l'aperçu (guide)"},
 };
 
 /// What is checked besides every source of game/: the converted drawings of the interface's files.
 const Part kChecked[] = {
-    {"ui/screens/CosmeticFx.cpp"},  // the trails and victories (the avatar frames are kept above)
+    {"ui/screens/CosmeticFx.cpp"},  // the trails, the victories and the avatar frames (ui/hud_parts.png)
     {"ui/screens/TutorialScenes.cpp", "void drawBip("},
     {"ui/screens/TutorialScenes.cpp", "void drawSleepZ("},
     // The moving things of a card's illustration (its ground and its frame are the card's: interface).
     {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "switch (pv) {", "r.popClip();"},
     {"ui/screens/GameScene.cpp", "void GameScene::drawTutorialWorld("},
     {"ui/widgets/CompanionView.cpp"},  // 2.164: the companions, their eggs (companion_art.py)
+    // The interface's widgets and the main menu, from ui/hud_parts.png and ui/line_icons.png (HudArt).
+    {"ui/widgets/UIContext.cpp"},
+    {"ui/widgets/LineIcons.cpp"},
+    {"ui/widgets/CosmicStyle.cpp"},
+    {"ui/widgets/CosmicStyle2.cpp"},
+    {"ui/widgets/CosmicFrame.cpp"},
+    {"ui/widgets/FpsPill.cpp"},
+    {"ui/widgets/PowerLabels.cpp"},
+    {"ui/widgets/FolderList.cpp"},
+    {"ui/widgets/Glyphs.cpp"},
+    {"ui/widgets/AsterionFigure.cpp"},
+    {"ui/widgets/ExtremeFrame.cpp"},  // its flames (« flamme »), drips, embers, cracks and thorns
+    {"ui/widgets/BossSheetWidgets.cpp"},
+    {"ui/widgets/HeartSheetView.cpp"},
+    {"ui/widgets/GigabossStatsView.cpp"},
+    {"ui/widgets/CodeView.cpp"},
+    {"ui/widgets/HitPartsView.cpp"},
+    {"ui/widgets/AssetPreview.cpp"},
 };
 
 }  // namespace
@@ -319,15 +344,53 @@ TEST_CASE("hud art: the sheet holds every piece of the interface it draws, it is
     const auto set = AnimationSet::fromJson(*j, "hud_parts");
     CHECK(set != nullptr);
     if (!set) return;
+    CHECK((*j)["texture"].get<std::string>() == HudArt::texturePath());
     CHECK(fs::exists(Paths::assetsDir() / (*j)["texture"].get<std::string>()));
     int n = 0;
     const char* const* clips = hudArtClips(n);
     CHECK(n > 20);
     for (int i = 0; i < n; ++i) {
-        if (!set->clip(clips[i])) std::printf("  hud_parts : clip « %s » absent\n", clips[i]);
-        CHECK(set->clip(clips[i]) != nullptr);
+        // HudArt reads frame i at column i % 8, row i / 8 (the generator's order).
+        const AnimationClip* c = set->clip(clips[i]);
+        if (!c) std::printf("  hud_parts : clip « %s » absent\n", clips[i]);
+        CHECK(c != nullptr);
+        if (!c) continue;
+        const Rect r = set->frameRect(*c, 0);
+        CHECK(r.x == static_cast<float>(i % 8) * 64.0f);
+        CHECK(r.y == static_cast<float>(i / 8) * 64.0f);
     }
+    CHECK(set->clips.size() == static_cast<size_t>(n));  // and nothing more
     if (!fs::exists(Paths::installDir() / "tools" / "assetgen" / "hud_parts.py")) return;
     if (std::system("python3 -c \"import numpy, PIL\" > " COSMIC_WF_NULL " 2>&1") != 0) return;
     CHECK(std::system("python3 tools/assetgen/hud_parts.py --check > " COSMIC_WF_NULL " 2>&1") == 0);
+}
+
+TEST_CASE("line icons: the sheet holds one frame per icon, in the order of the ids, it is its generator's output") {
+    namespace fs = std::filesystem;
+    const fs::path png = Paths::assetsDir() / lineicon::sheetPath();
+    CHECK(fs::exists(png));
+    if (!fs::exists(png)) return;
+    // PNG header: the width and height are big-endian at bytes 16 and 20.
+    std::ifstream in(png, std::ios::binary);
+    unsigned char h[24] = {};
+    in.read(reinterpret_cast<char*>(h), 24);
+    auto be = [&](int o) { return (h[o] << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]; };
+    CHECK(be(16) == 64 * static_cast<int>(lineicon::ids().size()));
+    CHECK(be(20) == 64);
+    const fs::path gen = Paths::installDir() / "tools" / "assetgen" / "line_icons.py";
+    if (!fs::exists(gen)) return;
+    std::ifstream g(gen);
+    std::stringstream ss;
+    ss << g.rdbuf();
+    const std::string src = ss.str();
+    const size_t start = src.find("IDS = [");
+    CHECK(start != std::string::npos);
+    size_t at = start;
+    for (const std::string& id : lineicon::ids()) {
+        const size_t f = src.find("\"" + id + "\"", at);
+        CHECK(f != std::string::npos);
+        if (f != std::string::npos) at = f;
+    }
+    if (std::system("python3 -c \"import numpy, PIL\" > " COSMIC_WF_NULL " 2>&1") != 0) return;
+    CHECK(std::system("python3 tools/assetgen/line_icons.py --check > " COSMIC_WF_NULL " 2>&1") == 0);
 }

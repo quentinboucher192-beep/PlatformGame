@@ -19,8 +19,7 @@ cleared one, the diamond of a checkpoint) is drawn with these frames. Display on
     pastille    a dot: a shaded sphere with a highlight (radius 30)
     disque      a flat disc with a soft edge (radius 30)
     anneau_1..3 rings at radius 28, 2.5 / 4.5 / 7 px thick, bevelled
-    arc_75      an arc of 75 degrees at radius 26, 6 px thick, from angle 0 (+x) clockwise (y down)
-    arc_57      the same, 57 degrees
+    anneau_0    the same, 1.2 px thick
     trait       a line: uniform along x, rows 24-40 (its thickness 16 px), soft across
     degrade     a fade: alpha 1 at its left to 0 at its right, full height
     rayon       a streak of light: alpha rising from 0 (left) to 1 (right), a gaussian across y
@@ -36,6 +35,22 @@ cleared one, the diamond of a checkpoint) is drawn with these frames. Display on
     badge_fond  its dark heart (radius U)
     sym_crown, sym_skull, sym_flame (and sym_flame_coeur, its lighter heart), sym_snowflake, sym_eye, sym_star:
                 the symbols a boss shows on it (their dark holes in the luminance), shaded
+  The avatar frames (ui/screens/CosmeticFx.cpp):
+    gemme       a cut gem pointing up (its tip at y 4, its back at y 60, 26 px wide at y 36): its upper facets bright,
+                its lower ones dark (luminance 0.45), a fine glint
+    pointe      a spike pointing up (its tip at y 4, its base from x 20 to 44 at y 60), shaded across
+  The arcs, last (21 frames): arcT_S, an arc at radius 26 from angle 0 (+x) clockwise (y down) over S degrees (10, 20,
+  30, 45, 60, 75, 90), T its thickness (1: 1.5 px, 2: 3 px, 3: 6 px), its ends round, brighter toward its head.
+  The plates of the main menu (ui/widgets/CosmicStyle.cpp), after the arcs, 9-slices of border 16:
+    chanfrein        the plate, its top-left and bottom-right corners cut along their 16 px cells' diagonal, lit above
+    chanfrein_rampe  the same shape, opaque in its left cells, clear in its right ones, linear between (its gradient)
+    chanfrein_bord   its 2 px rim
+    losange_plat     a diamond filling the frame (tips at its edges' middles), and losange_bord its 2.3 px rim
+    bande            a vertical band, bright in its middle, clear at its sides (the light sweeping a plate)
+    etoile           a five-pointed star (tips at radius 30, its hollows at 0.45 of it), shaded, and etoile_bord its
+                     2.4 px rim (the rating stars)
+  The frame of the extreme difficulty (ui/widgets/ExtremeFrame.cpp):
+    flamme           a tongue of fire pointing up (its tip at y 4, its base 40 px wide at y 60), brighter on its axis
 
 Deterministic (fixed seeds, no clock). Run from the repository root:
     python3 tools/assetgen/hud_parts.py                    # writes assets/ui/hud_parts.png and its animation set
@@ -62,9 +77,11 @@ SS = 4        # supersampling (each output pixel averages SS x SS samples)
 ORDER = [
     "plaque", "reflet", "bord_1", "bord_2", "bord_3", "bord_4", "jauge", "jauge_haut",
     "plein", "rampe_plein", "rampe", "pastille", "disque", "anneau_1", "anneau_2", "anneau_3",
-    "arc_75", "arc_57", "trait", "degrade", "rayon", "crane", "crane_yeux", "coche",
+    "anneau_0", "trait", "degrade", "rayon", "crane", "crane_yeux", "coche",
     "croix", "losange", "etincelle", "badge_hex", "badge_fond", "sym_crown", "sym_skull", "sym_flame",
-    "sym_flame_coeur", "sym_snowflake", "sym_eye", "sym_star",
+    "sym_flame_coeur", "sym_snowflake", "sym_eye", "sym_star", "gemme", "pointe",
+] + ["arc%d_%d" % (t, span) for t in (1, 2, 3) for span in (10, 20, 30, 45, 60, 75, 90)] + [
+    "chanfrein", "chanfrein_rampe", "chanfrein_bord", "losange_plat", "losange_bord", "bande", "etoile", "etoile_bord", "flamme",
 ]
 
 
@@ -217,16 +234,16 @@ def anneau(t):
     return make
 
 
-def arc(deg):
+def arc(deg, th=6.0):
     def make(fr):
         ang = np.mod(np.arctan2(fr.y - 32, fr.x - 32), 2 * math.pi)
         end = math.radians(deg)
-        ring = np.abs(circle(fr, 32, 32, 26)) - 3.0
+        ring = np.abs(circle(fr, 32, 32, 26)) - th * 0.5
         a = inside(ring) * (ang <= end)
         # its two ends round: discs at both ends
-        for th in (0.0, end):
-            ex, ey = 32 + 26 * math.cos(th), 32 + 26 * math.sin(th)
-            a = np.maximum(a, inside(circle(fr, ex, ey, 3.0)))
+        for e in (0.0, end):
+            ex, ey = 32 + 26 * math.cos(e), 32 + 26 * math.sin(e)
+            a = np.maximum(a, inside(circle(fr, ex, ey, th * 0.5)))
         lum = 0.88 + 0.12 * np.clip(ang / max(end, 1e-3), 0, 1)  # brighter toward its head
         return lum, a
     return make
@@ -438,15 +455,132 @@ def sym_star(fr):
     return symbol_shade(fr), inside(d)
 
 
+def gemme(fr):
+    d = np.maximum(triangle(fr, (32, 4), (19, 36), (45, 36)), -1e9)
+    d = np.minimum(d, triangle(fr, (19, 36), (45, 36), (32, 60)))
+    lower = fr.y > 36
+    lum = np.where(lower, 0.45 + 0.1 * (fr.x > 32), 0.88 + 0.12 * (fr.x < 32))
+    glint = np.exp(-((fr.x - 27) ** 2 + (fr.y - 22) ** 2) / 6.0) * 0.5
+    return np.clip(lum + glint, 0, 1), inside(d)
+
+
+def pointe(fr):
+    d = triangle(fr, (32, 4), (20, 60), (44, 60))
+    lum = 0.7 + 0.3 * np.clip((40 - fr.x) / 16, 0, 1)
+    return np.clip(lum, 0, 1), inside(d)
+
+
+def chamfer(fr):
+    """Signed distance (about) to the menu plate: the frame with its top-left and bottom-right corners cut along the
+    diagonal of the 16 px corner cells (a 9-slice of border 16 keeps the cut at 45 degrees at any size)."""
+    box = np.maximum(np.maximum(-fr.x, fr.x - F), np.maximum(-fr.y, fr.y - F))
+    tl = (16.0 - (fr.x + fr.y)) / math.sqrt(2)
+    br = (16.0 - ((F - fr.x) + (F - fr.y))) / math.sqrt(2)
+    return np.maximum(box, np.maximum(tl, br))
+
+
+def chanfrein(fr):
+    lum = 1.0 - 0.12 * sstep(0, F, fr.y) + (noise(fr, 21, 5.0) - 0.5) * 0.03
+    return np.clip(lum, 0, 1), inside(chamfer(fr))
+
+
+def chanfrein_rampe(fr):
+    # Opaque in the left cells, clear in the right ones, linear across the middle column (which the 9-slice stretches):
+    # over a plate tinted with the right colour, the left colour fades into it from left to right.
+    ramp = np.clip((48.0 - fr.x) / 32.0, 0.0, 1.0)
+    return np.ones_like(ramp), inside(chamfer(fr)) * ramp
+
+
+def chanfrein_bord(fr):
+    d = chamfer(fr)
+    lum = 1.0 - 0.25 * sstep(8, 56, fr.y)
+    return lum, inside(d) * inside(-d - 2.0)
+
+
+def diamond(fr):
+    return (np.abs(fr.x - 32) + np.abs(fr.y - 32) - 32.0) / math.sqrt(2)
+
+
+def losange_plat(fr):
+    return 1.0 - 0.1 * sstep(0, F, fr.y), inside(diamond(fr))
+
+
+def losange_bord(fr):
+    d = diamond(fr)
+    return 1.0 - 0.25 * sstep(8, 56, fr.y), inside(d) * inside(-d - 2.3)
+
+
+def bande(fr):
+    a = np.clip(1.0 - np.abs(fr.x - 32) / 32.0, 0, 1)
+    return np.ones_like(a), a
+
+
+def polygon(fr, pts):
+    """Exact signed distance to a simple polygon (concave allowed): the nearest edge, negative inside (even-odd)."""
+    d = np.full_like(fr.x, 1e9)
+    sign = np.ones_like(fr.x)
+    n = len(pts)
+    for i in range(n):
+        ax, ay = pts[i]
+        bx, by = pts[(i + 1) % n]
+        ex, ey = bx - ax, by - ay
+        wx, wy = fr.x - ax, fr.y - ay
+        h = np.clip((wx * ex + wy * ey) / (ex * ex + ey * ey), 0.0, 1.0)
+        d = np.minimum(d, np.hypot(wx - ex * h, wy - ey * h))
+        c1 = fr.y >= ay
+        c2 = fr.y < by
+        c3 = ex * wy > ey * wx
+        flip = (c1 & c2 & c3) | (~c1 & ~c2 & ~c3)
+        sign = np.where(flip, -sign, sign)
+    return sign * d
+
+
+def star_points(r):
+    return [(32 + math.cos(-math.pi / 2 + i * math.pi / 5) * (r if i % 2 == 0 else r * 0.45),
+             32 + math.sin(-math.pi / 2 + i * math.pi / 5) * (r if i % 2 == 0 else r * 0.45)) for i in range(10)]
+
+
+def etoile(fr):
+    lum = 1.0 - 0.2 * sstep(6, 58, fr.y)
+    return lum, inside(polygon(fr, star_points(30)))
+
+
+def etoile_bord(fr):
+    d = polygon(fr, star_points(30))
+    return 1.0 - 0.2 * sstep(6, 58, fr.y), inside(d) * inside(-d - 2.4)
+
+
+def flamme(fr):
+    """A tongue of fire pointing up: its tip at y 4, its base 40 px wide at y 60 (rounded), its sides swelling then
+    narrowing, brighter along its axis and toward its base, a soft edge."""
+    s = np.clip((fr.y - 4.0) / 56.0, 0.0, 1.0)                  # 0 at the tip, 1 at the base
+    hw = 20.0 * np.sin(np.clip(s, 0, 1) * math.pi * 0.5) ** 0.8  # half width
+    hw = hw * (1.0 + 0.08 * np.sin(s * math.pi * 3.0 + 0.6))     # a ripple along its sides
+    dx = np.abs(fr.x - 32.0)
+    d = np.where(fr.y < 60, dx - hw, np.hypot(dx * 1.0, (fr.y - 60.0) * 2.5) - 20.0)
+    d = np.maximum(d, 4.0 - fr.y)
+    a = (1.0 - sstep(-1.5, 0.5, d)) * (1.0 - 0.7 * sstep(52.0, 64.0, fr.y)) * (0.55 + 0.45 * sstep(4.0, 26.0, fr.y))
+    axis = np.exp(-(dx / np.maximum(hw, 1.0)) ** 2 * 2.2)
+    lum = 0.55 + 0.45 * axis * (0.35 + 0.65 * s) + (noise(fr, 31, 4.0) - 0.5) * 0.08
+    return np.clip(lum, 0, 1), a
+
+
 MAKERS = {
     "plaque": plaque, "reflet": reflet, "bord_1": bord(1.5), "bord_2": bord(2.5), "bord_3": bord(4.0), "bord_4": bord(6.0),
     "jauge": jauge, "jauge_haut": jauge_haut, "plein": plein, "rampe_plein": rampe_plein, "rampe": rampe,
     "pastille": pastille, "disque": disque, "anneau_1": anneau(2.5), "anneau_2": anneau(4.5), "anneau_3": anneau(7.0),
-    "arc_75": arc(75), "arc_57": arc(57), "trait": trait, "degrade": degrade, "rayon": rayon, "crane": crane,
+    "anneau_0": anneau(1.2), "trait": trait, "degrade": degrade, "rayon": rayon, "crane": crane,
     "crane_yeux": crane_yeux, "coche": coche, "croix": croix, "losange": losange, "etincelle": etincelle,
     "badge_hex": badge_hex, "badge_fond": badge_fond, "sym_crown": sym_crown, "sym_skull": sym_skull, "sym_flame": sym_flame,
     "sym_flame_coeur": sym_flame_coeur, "sym_snowflake": sym_snowflake, "sym_eye": sym_eye, "sym_star": sym_star,
+    "gemme": gemme, "pointe": pointe,
 }
+for _t, _th in ((1, 1.5), (2, 3.0), (3, 6.0)):
+    for _span in (10, 20, 30, 45, 60, 75, 90):
+        MAKERS["arc%d_%d" % (_t, _span)] = arc(_span, _th)
+MAKERS.update({"chanfrein": chanfrein, "chanfrein_rampe": chanfrein_rampe, "chanfrein_bord": chanfrein_bord,
+               "losange_plat": losange_plat, "losange_bord": losange_bord, "bande": bande, "etoile": etoile,
+               "etoile_bord": etoile_bord, "flamme": flamme})
 assert list(MAKERS) == ORDER
 
 
