@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "roulecendre",
+  "name": "Roulecendre",
+  "description": "Un cloporte de cendre tassée. Il se roule en boule et fonce droit devant ; sa carapace ne craint que ce qui lui tombe dessus.",
+  "family": "heavy",
+  "animation": "animations/roulecendre.json",
+  "size": [
+    24,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 22,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 170,
+  "attackRange": 150,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "boule_de_cendre",
+      "name": "Boule de cendre",
+      "type": "charge",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.75,
+      "active": 1.1,
+      "recover": 1.1,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "lungeSpeed": 210,
+      "knockback": 230,
+      "sound": "sounds/story_stone.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 0.5,
+    "wave": 0.5,
+    "ground_pound": 2.5
+  },
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.1
+      }
+    ]
+  },
+  "light": {
+    "color": "#7a6c5c",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/crumble.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "galeries"
+}

@@ -6649,6 +6649,12 @@
    ]
   },
   {
+   "fr": "Appel des fileuses",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
    "fr": "Appel des parasites",
    "where": [
     "data/enemies/voidworm.json"
@@ -15072,6 +15078,12 @@
    ]
   },
   {
+   "fr": "Bond du grillon",
+   "where": [
+    "data/enemies/stridule.json"
+   ]
+  },
+  {
    "fr": "Bond glacial",
    "where": [
     "data/enemies/echo_glaciarch.json",
@@ -15668,6 +15680,12 @@
    "where": [
     "game/outremonde/Formes.cpp",
     "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Boule de cendre",
+   "where": [
+    "data/enemies/roulecendre.json"
    ]
   },
   {
@@ -21771,6 +21789,12 @@
    ]
   },
   {
+   "fr": "Chant en anneau",
+   "where": [
+    "data/enemies/stridule.json"
+   ]
+  },
+  {
    "fr": "Chapeau clos",
    "where": [
     "data/enemies/coprin.json"
@@ -25258,6 +25282,12 @@
    "fr": "Cochez jusqu'à 5 succès dans Succès pour suivre leur avancée ici.",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cocondre",
+   "where": [
+    "data/enemies/cocondre.json"
    ]
   },
   {
@@ -29835,7 +29865,8 @@
   {
    "fr": "Coup de patte",
    "where": [
-    "data/enemies/grillonne.json"
+    "data/enemies/grillonne.json",
+    "data/enemies/tisseur_poussiere.json"
    ]
   },
   {
@@ -30186,6 +30217,12 @@
    "fr": "Couronne d'ombre",
    "where": [
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couronne d'écailles",
+   "where": [
+    "data/enemies/phalenuit.json"
    ]
   },
   {
@@ -30833,6 +30870,12 @@
     "data/enemies/burrower.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json"
+   ]
+  },
+  {
+   "fr": "Crachat de poussière",
+   "where": [
+    "data/enemies/cocondre.json"
    ]
   },
   {
@@ -34269,6 +34312,12 @@
    ]
   },
   {
+   "fr": "Dernière trame",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
    "fr": "Dernière utilisation",
    "where": [
     "server/site/keys.js"
@@ -34788,6 +34837,12 @@
    "fr": "Descendre : au sol",
    "where": [
     "game/player/PlayerMount.cpp"
+   ]
+  },
+  {
+   "fr": "Descente",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
    ]
   },
   {
@@ -36379,6 +36434,12 @@
    "fr": "Double saut et jamais de double saut : contradictoires",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Doubles de poussière",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
    ]
   },
   {
@@ -46996,6 +47057,18 @@
    ]
   },
   {
+   "fr": "Fil tendu",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
+   "fr": "Fileuse",
+   "where": [
+    "data/enemies/fileuse.json"
+   ]
+  },
+  {
    "fr": "Film d'arène",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -51393,6 +51466,12 @@
    ]
   },
   {
+   "fr": "Grain de lueur froide",
+   "where": [
+    "data/enemies/leurrette.json"
+   ]
+  },
+  {
    "fr": "Graine collante",
    "where": [
     "data/enemies/grand_gui.json"
@@ -55184,6 +55263,12 @@
    "fr": "Il te manque des éclats.",
    "where": [
     "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Il tisse dans le noir depuis que la dernière lampe des galeries s'est éteinte. Toute la poussière qui tombe passe par ses fils.",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
    ]
   },
   {
@@ -61449,6 +61534,12 @@
    ]
   },
   {
+   "fr": "La chaîne",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
    "fr": "la chaîne",
    "where": [
     "game/raid/bots/BossTactic.cpp"
@@ -63402,6 +63493,12 @@
    ]
   },
   {
+   "fr": "La poussière se lève : deux doubles du Tisseur ! Un coup brise un double.",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
    "fr": "La première fois que le titan apparaît (CLANS › RAIDS, fiche d'un événement), puis à la première entrée dans l'arène de chaque événement · « Revoir la cinématique » sur la carte des raids",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -64218,6 +64315,12 @@
    "fr": "La Tour des Vents : planez dans le courant, ou grimpez de corniche en ancrage.",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "La trame",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
    ]
   },
   {
@@ -66382,6 +66485,12 @@
    "fr": "Le Dash, prêté pour cet essai : fonce, même en l'air, et brise les murs de cristal.",
    "where": [
     "data/outremonde/antichambre.json"
+   ]
+  },
+  {
+   "fr": "Le dernier fil",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
    ]
   },
   {
@@ -70328,6 +70437,30 @@
    ]
   },
   {
+   "fr": "Le Tisseur de poussière",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
+   "fr": "LE TISSEUR DE POUSSIÈRE, GARDIEN DES GALERIES",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
+   "fr": "Le Tisseur descend de sa voûte et appelle ses fileuses !",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
+   "fr": "Le Tisseur défait toute sa trame : trouve l'ouverture !",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
    "fr": "LE TITAN",
    "where": [
     "ui/online/RaidMenu.cpp"
@@ -72299,6 +72432,12 @@
    ]
   },
   {
+   "fr": "Les Galeries de poussière",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Les Gardiens de l'Aube",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -74071,6 +74210,12 @@
    ]
   },
   {
+   "fr": "Leurrette",
+   "where": [
+    "data/enemies/leurrette.json"
+   ]
+  },
+  {
    "fr": "Leurs couleurs, leurs humeurs, leurs regards et leurs évolutions restent les mêmes, en partie comme dans les menus, en coopération et en raid.",
    "where": [
     "data/news/changelog.json"
@@ -75391,6 +75536,12 @@
    "fr": "Lueurs détachées",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Lueurs perdues",
+   "where": [
+    "data/enemies/leurrette.json"
    ]
   },
   {
@@ -79908,6 +80059,12 @@
    ]
   },
   {
+   "fr": "Morsure poudreuse",
+   "where": [
+    "data/enemies/poudrille.json"
+   ]
+  },
+  {
    "fr": "Morsure pâle",
    "where": [
     "data/enemies/ondoyelle.json"
@@ -80910,6 +81067,12 @@
    "fr": "Méthode non autorisée.",
    "where": [
     "server/src/index.ts"
+   ]
+  },
+  {
+   "fr": "Métier à tisser",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
    ]
   },
   {
@@ -86982,6 +87145,12 @@
    ]
   },
   {
+   "fr": "Outremonde › Galeries de poussière",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Lacs du dessous",
    "where": [
     "ui/widgets/FolderList.cpp"
@@ -89176,6 +89345,12 @@
    "fr": "Pas dans l'aperçu : {0}",
    "where": [
     "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Pas dans le dos",
+   "where": [
+    "data/enemies/suivante.json"
    ]
   },
   {
@@ -91714,6 +91889,12 @@
    ]
   },
   {
+   "fr": "Phalénuit",
+   "where": [
+    "data/enemies/phalenuit.json"
+   ]
+  },
+  {
    "fr": "Phase",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -92528,6 +92709,12 @@
    "fr": "Piqué traversant",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Piqué vers la lumière",
+   "where": [
+    "data/enemies/phalenuit.json"
    ]
   },
   {
@@ -93879,6 +94066,12 @@
     "data/enemies/dragon_ronce.json",
     "data/enemies/echo_dragon_ronce.json",
     "data/enemies/jardinier.json"
+   ]
+  },
+  {
+   "fr": "Pluie de poussière",
+   "where": [
+    "data/enemies/tisseur_poussiere.json"
    ]
   },
   {
@@ -95848,6 +96041,12 @@
    "fr": "Potentiel : {0} sections sur {1} mesurées",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Poudrille",
+   "where": [
+    "data/enemies/poudrille.json"
    ]
   },
   {
@@ -106367,6 +106566,12 @@
    ]
   },
   {
+   "fr": "Rideaux de soie",
+   "where": [
+    "data/enemies/fileuse.json"
+   ]
+  },
+  {
    "fr": "Rien",
    "where": [
     "server/site/outremonde.js"
@@ -107092,6 +107297,12 @@
    "fr": "Roulebande",
    "where": [
     "data/enemies/roulebande.json"
+   ]
+  },
+  {
+   "fr": "Roulecendre",
+   "where": [
+    "data/enemies/roulecendre.json"
    ]
   },
   {
@@ -117052,6 +117263,12 @@
    ]
   },
   {
+   "fr": "Stridule",
+   "where": [
+    "data/enemies/stridule.json"
+   ]
+  },
+  {
    "fr": "Strobile",
    "where": [
     "data/enemies/strobile.json"
@@ -117395,6 +117612,7 @@
   {
    "fr": "Suivante",
    "where": [
+    "data/enemies/suivante.json",
     "ui/screens/TrainingSession.cpp",
     "ui/screens/YearReviewScene.cpp"
    ]
@@ -126897,6 +127115,12 @@
    ]
   },
   {
+   "fr": "Un cloporte de cendre tassée. Il se roule en boule et fonce droit devant ; sa carapace ne craint que ce qui lui tombe dessus.",
+   "where": [
+    "data/enemies/roulecendre.json"
+   ]
+  },
+  {
    "fr": "Un coffre en bois demande une clé de bronze. La sienne brille là-haut, sur la corniche : grimpe par les branches, prends-la et reviens ouvrir : aucun coup ne te touche pendant que tu l'ouvres. Dans l'Outremonde, la clé est souvent loin du coffre : bronze pour le bois, argent pour le fer, cristal pour le cristal.",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -127425,6 +127649,12 @@
    "fr": "Un grand fût sans écorce, qui pousse la sienne devant lui comme une porte. Un levier tiré l'ouvre : alors tout le blesse, les coups de près plus encore.",
    "where": [
     "data/enemies/ecorce.json"
+   ]
+  },
+  {
+   "fr": "Un grillon des galeries aux longues antennes. Tu l'entends avant de le voir : son chant part en anneau, et il cloue sur place qui ne trouve pas l'ouverture.",
+   "where": [
+    "data/enemies/stridule.json"
    ]
   },
   {
@@ -128274,6 +128504,12 @@
    ]
   },
   {
+   "fr": "Un sac de soie bourré de poussière qui rampe sur ses fils. Abattu, il laisse un cocon : brise-le avant qu'une Fileuse en sorte.",
+   "where": [
+    "data/enemies/cocondre.json"
+   ]
+  },
+  {
    "fr": "Un sanctuaire caché dans la voûte !",
    "where": [
     "data/levels/aethra_01.json",
@@ -128488,6 +128724,12 @@
    ]
   },
   {
+   "fr": "Un ver luisant qui flotte dans le noir. Quand tu approches, il y en a trois : une seule est vraie.",
+   "where": [
+    "data/enemies/leurrette.json"
+   ]
+  },
+  {
    "fr": "Un vieux gardien des catacombes des Confins, qui enferma son âme dans un cristal pour ne jamais mourir. Huit phases, huit feux d'âme : il flotte d'autel en autel, cache son âme dans son phylactère, et son dernier sort doit être survécu.",
    "where": [
     "data/enemies/liche.json"
@@ -128680,6 +128922,12 @@
    "fr": "Une alcôve protégée par le plasma !",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Une araignée de poussière pendue à son fil. Elle tend deux rideaux de soie autour de toi et laisse tomber ses fils entre eux : sors avant qu'ils se ferment.",
+   "where": [
+    "data/enemies/fileuse.json"
    ]
   },
   {
@@ -129371,6 +129619,12 @@
    ]
   },
   {
+   "fr": "Une grande phalène poudrée, attirée par ta lumière. Ses écailles tournent autour d'elle en couronne, puis elle fond sur toi.",
+   "where": [
+    "data/enemies/phalenuit.json"
+   ]
+  },
+  {
    "fr": "Une griffe de Dreadfang qui cloue un joueur au sol : brisez-la pour le libérer avant qu'elle ne le broie.",
    "where": [
     "data/enemies/dreadfang_griffe.json"
@@ -129780,6 +130034,12 @@
    "fr": "Une partie qui blesse ne prend aucun coup ; pendant ses attaques, elle frappe avec leurs dégâts.",
    "where": [
     "editors/enemy_editor/EnemyEditorParts.cpp"
+   ]
+  },
+  {
+   "fr": "Une pelote de poussière qui sautille sur six pattes de fil. Sa morsure colle : on en repart plus lentement.",
+   "where": [
+    "data/enemies/poudrille.json"
    ]
   },
   {
@@ -130209,6 +130469,12 @@
    "fr": "Une seule vie. Une étoile morte. Huit phases.",
    "where": [
     "data/levels/noyau_03.json"
+   ]
+  },
+  {
+   "fr": "Une silhouette de poussière qui ne te quitte pas. Elle se défait dans le noir et se refait juste derrière toi : retourne-toi à temps.",
+   "where": [
+    "data/enemies/suivante.json"
    ]
   },
   {
