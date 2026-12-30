@@ -291,6 +291,7 @@ bord dans une salle. Les images viennent de `tools/assetgen/environment/outremon
 | Les Conduits (`conduits`) | `conduit_iron` | `conduit_pipe` | deux bancs de vapeur (5 et 8 px/s) |
 | Les Sables creux (`sables`) | `hollow_sandstone` | `sand_shelf` | la poussière, derrière et devant (4 et 14 px/s) |
 | La Forge noyée (`forge`) | `drowned_slag` | `forge_grate` | la houle de lave (5 px/s) |
+| Le Cœur de l'Outremonde (`coeur`) | `heart_stone` | `braid_ledge` | des spores qui dérivent devant (6 px/s) |
 | La Cité des engrenages (`cite`) | `brass_cobble` | `gear_catwalk` | un banc de suie derrière (6 px/s), des flocons de suie devant (12 px/s) |
 
 Pour les salles : `"decorTop": false` sur le sol des passages d'une case (les décors du dessus n'y encombrent pas la
@@ -736,6 +737,36 @@ travers, mais ses attaques continuent.
     elle reste touchable tout ce temps. Ne pas faire reposer une salle à Bercelame sur la seule Affleurine ;
   * l'antre du Léviathan pâle : 56 cases sur 18, au sec, des perchoirs de 144 px de haut au plus.
 
+#### Les salles des Lacs (`tools/levelgen/outremonde_lacs.py`)
+
+* La grille tient en six rangées, de 77 à 82, sous les Conduits (71 à 76), qui s'y raccordent par leur seul bord : 40
+  salles et le gouffre du Léviathan pâle (lettre `L`). Le fichier est `data/outremonde/lacs.json` ; un tuyau de couture y
+  descend depuis les Conduits. La région ne s'ouvre qu'après les Conduits (`--ouvrir conduits --ouvrir lacs`).
+* Chaque salle tient d'un genre, jamais le même que sa voisine : `ilots` (des piliers et l'eau entre eux), `courants`
+  (des courants qui portent d'un pilier à l'autre), `poches` (des murs pendus du plafond qui plongent sous l'eau, une
+  poche d'air en cloche derrière chacun), `bulles` (des bulles d'eau en l'air, d'où l'on bondit), `vagues` (un bassin
+  qui gonfle, ses berges plus hautes que sa crête), `grotte` (au sec, des marches et une niche que seule la Géante ouvre)
+  et `ondoyelle` (les trois plus grands lacs, où attendent les Ondoyelles à apprivoiser). La salle d'entrée est une
+  grotte. Tout bassin est tenu sur ses côtés et tout son dessous (`tests/test_liquid_containment.cpp`), jamais par un
+  faux mur.
+* Le chemin obligé descend du gouffre vers l'entrée de la région : la tablette du **Ralenti temporel** (`time_slow`) est
+  posée sur ce chemin, dans l'avant-dernière salle avant le gardien, sur un socle de pierre ; à côté, si la place y est,
+  une leçon (deux lasers qui battent, un pilon d'acier) et un panneau qui l'explique. Le Ralenti ouvre la Cité des
+  engrenages.
+* Trois coffres de bois (loot de bois) au bout de culs-de-sac hors du chemin, leurs clés de bronze sur le chemin ; coffres
+  et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
+* Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
+  cœur) sont du genre `poches` d'office.
+* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le même
+  dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, un seul gros (Tufarque ou Buvonde) par salle ;
+  Tirecoque seulement sur un dessus de 30 cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une
+  vraie orbe d'énergie sur un autre dessus de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au
+  plus) seulement s'il y a déjà deux bêtes de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le
+  Léviathan pâle dans son antre, dont le sol est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de
+  sa ronde, et le cœur de cristal qu'il garde apparaît près de la porte à sa défaite.
+* Décor : roche `pale_limestone` (calcaire mauve pâle), corniches `calcite_ledge`, fonds `backgrounds/outremonde_lacs`
+  (`tools/assetgen/environment/outremonde_lacs.py`, `tools/levelgen/outremonde_decors.py`).
+
 ### La Cité des engrenages
 
 Le bestiaire de la Cité est livré avant que la région ouvre : ses créatures sont dans les éditeurs (dossier
@@ -842,6 +873,59 @@ le vide.
   nuages voisins (6 à 12 cases), 5 cases au-dessus du plus haut ; le reste dans le ciel, Zébrelle, Alourdine ou Crèvenue, loin
   des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
   3 Givrons).
+
+### Le Cœur de l'Outremonde (dernière région)
+
+Le bestiaire de la dernière région est livré avant ses salles, comme ceux des régions précédentes : ses créatures sont dans
+les éditeurs (dossier « Outremonde › Cœur de l'Outremonde »), pas encore dans le monde. Elles portent `"outremonde": "coeur"`.
+Ce sont des nœuds des huit fils du monde caché (un par forme trouvée : or, bleu, turquoise, vert, corail, soleil, violet,
+blanc) autour d'un cœur qui bat. Rien de neuf à apprendre : elles reprennent ce que Nova a déjà vu, noué.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Nouette | sol, patrouille | un petit nœud qui trottine et lance une boucle de près : sauter par-dessus, ou la frapper la première |
+| Pulsine | sol, lourde | son battement envoie une onde au sol de chaque côté : sauter au battement |
+| Redite | refait le chemin de Nova | un écho (`shadow`) qui marche 1,6 s derrière elle et blesse au contact : ne pas revenir sur ses pas ; un coup le défait |
+| Bobinelle | sol, patrouille | elle se jette en roulant droit devant ; défaite, elle tombe en deux Nouettes (`deathSpawn`) |
+| Tisseline | vol, garde ses distances | un éventail de trois fils qui collent et ralentissent 1,2 s : ne pas rester dans l'éventail |
+| Navetine | vol | elle passe dans la trame et ressort juste derrière Nova (`blink`) : se retourner à la marque |
+| Chapelet | souche fixe | sept perles sur huit tournent loin autour de lui (`orbit`) : la place vide est le passage |
+| Valvule | valve fixe | son pouls part en anneau avec une seule brèche (`ring`) : la trouver |
+| **Le Cœur lui-même** | gardien (`coeur_lui_meme`) | 120 points de vie, trois phases, huit attaques ; jamais un giga-boss |
+
+Le Cœur lui-même se tient sur huit racines tressées, une de chaque fil ; quatre aortes effilochées se dressent à chaque
+annonce. Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **Le premier battement** : Battement, Pouls, Fils tendus, Gouttes de cœur ;
+2. **Les huit fils** (des Nouettes à l'entrée) : Battement, Pouls, Ronde des huit, Nœuds, Écho ;
+3. **Tout est noué** : les sept attaques, par enchaînements de deux.
+
+À bout de vie, il lance sa dernière attaque, Dernier battement (`finalAttacks`).
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Battement | il bat et le sol bat avec lui : une onde de chaque côté | un saut au battement |
+| Pouls | un anneau qui s'élargit, une seule brèche | aller à la brèche |
+| Fils tendus | deux salves de trois fils qui ralentissent | sortir de l'éventail entre les deux salves |
+| Gouttes de cœur | dix gouttes tombent l'une après l'autre, de lui vers Nova et au-delà | courir devant la file ; dos au mur, entre deux marques (comme l'Égouttée du Fondeur) |
+| Ronde des huit | sept perles tournent loin autour de lui pendant 3,2 s | se tenir dans la place vide, ou hors de portée |
+| Nœuds | deux Nouettes, quatre au plus | les frapper d'abord |
+| Écho | une Redite se lève et refait le chemin de Nova | ne pas revenir sur ses pas, la défaire d'un coup |
+| Dernier battement | huit grosses gouttes lentes tombent d'un coup | se glisser entre deux marques |
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` écrit leurs définitions,
+  `tools/assetgen/characters/outremonde_<id>.py` les planches (kit `om_kit_coeur.py`, sur celui de la seconde vague des
+  Racines). Les trois tirs (`fil_coeur`, `perle_huit`, `goutte_coeur`) sortent de `tools/assetgen/outremonde_projectiles_coeur.py`,
+  sur leur propre planche (`assets/animations/outremonde_projectiles_coeur.json`).
+* Les quatre signes de la région : la tresse (deux à quatre fils qui se croisent, toujours dans le même ordre de couleurs) ;
+  la pierre chair (prune sombre, une chair rose aux coutures) ; le cœur orchidée (#e070ff) dans une chambre, qui bat deux fois
+  au repos, gonfle et blanchit à chaque annonce et s'éteint à la mort ; l'effilochure (les bouts des fils, couchés au repos,
+  dressés à chaque annonce). À la mort, le nœud se défait : les fils tombent, la pierre se fend.
+* Le Cœur lui-même se touche partie par partie (cœur = point faible ×2, racines = blindage ×0,5 ; corps, lobes et aortes ×1) :
+  `python3 tools/assetgen/hitparts.py --only coeur_lui_meme --rig-labels` après tout changement de sa planche.
+* À placer avec soin, le jour où la région a ses salles : `nouette.json` avant `bobinelle.json` et le gardien (qui la font
+  naître) ; une Redite seulement dans une salle où Nova entre près d'elle (l'écho suit Nova partout où elle va) ; Chapelet et
+  Valvule dans une salle assez large pour leur ronde (64 px) et leur anneau (130 px).
 
 ### Le trou noir (simulation 47)
 

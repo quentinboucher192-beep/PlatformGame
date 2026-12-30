@@ -127,7 +127,7 @@ void CoffreEntity::interact(GameWorld& w) {
     Conteneur essai = p->etat.sac;
     if (!essai.retirer(Partie::cle(sorte_), 1)) essai.retirer("passe", 1);
     for (const Pile& pile : loot)
-        if (pile.id != "eclat" && pile.id != "combinaison" && essai.ajouter(cat, pile.id, pile.n) > 0) {  // the suit: worn, not bagged
+        if (pile.id != "eclat" && !Partie::portee(pile.id) && essai.ajouter(cat, pile.id, pile.n) > 0) {  // the suit: worn, not bagged
             w.hint("Le sac est plein : fais de la place avant d'ouvrir ce coffre.", 3.2f);
             return;
         }
@@ -193,7 +193,7 @@ void ObjetEntity::onPlayerEnter(GameWorld& w) {
     }
     w.playSound("sounds/collect_relic.wav", box.center(), 0.7f, 1.3f);
     w.particles().emit("collect_shard", box.center(), 1.0f);
-    if (o->id != "combinaison")  // simulation 50: the suit is worn at once (Partie::donner says it)
+    if (!Partie::portee(o->id))  // the suit, the ember lantern: worn at once (Partie::donner says it)
         w.hint(n > 1 ? std::format("{} × {} : dans le sac.", o->name, n) : std::format("{} : dans le sac.", o->name), 2.6f);
     w.emit(id(), "collected");
     removed = true;

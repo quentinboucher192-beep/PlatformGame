@@ -5,7 +5,7 @@ Run from the repository root:  python3 tools/assetgen/environment/generate.py
 Optional args: names of steps to run (tiles platforms backgrounds bg_pyralis bg_glacior decor
 decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet
 drakonys_planet stories raids raid_film decor_horloger decor_asterion outremonde_conduits outremonde_sables
-outremonde_forge outremonde_nuages outremonde_cite),
+outremonde_forge outremonde_nuages outremonde_lacs outremonde_coeur outremonde_cite),
 --review to also write upscaled review sheets to /tmp/claude-0/assetreview/environment/,
 --no-validate to skip the contract checker.
 
@@ -36,6 +36,8 @@ Produces (paths relative to assets/):
   textures/tiles/hollow_sandstone.png/.json, backgrounds/outremonde_sables/{sky,far,mid,abyss,near,fg_dust}.png  (outremonde_sables)
   textures/tiles/drowned_slag.png/.json, backgrounds/outremonde_forge/{sky,far,mid,abyss,near}.png              (outremonde_forge)
   textures/tiles/cloud_bank.png/.json, backgrounds/outremonde_nuages/{sky,far,mid,near,fg_brume}.png           (outremonde_nuages)
+  textures/tiles/pale_limestone.png/.json, backgrounds/outremonde_lacs/{sky,far,mid,near,fg_gouttes}.png      (outremonde_lacs)
+  textures/tiles/heart_stone.png/.json, backgrounds/outremonde_coeur/{sky,far,mid,near,fg_spores}.png          (outremonde_coeur)
   textures/tiles/brass_cobble.png/.json, backgrounds/outremonde_cite/{sky,far,mid,abyss,near,fg_suie}.png      (outremonde_cite)
     (L'Outremonde's regions; each script also runs alone, with --scale 4 --out DIR and --check)
 All generators are deterministic (fixed seeds).
@@ -76,6 +78,8 @@ MODULES = {
     "outremonde_sables": ("outremonde_sables", "generate"),      # Les Sables creux
     "outremonde_forge": ("outremonde_forge", "generate"),        # La Forge noyée
     "outremonde_nuages": ("outremonde_nuages", "generate"),      # La Mer de nuages
+    "outremonde_lacs": ("outremonde_lacs", "generate"),          # Les Lacs du dessous
+    "outremonde_coeur": ("outremonde_coeur", "generate"),        # Le Cœur de l'Outremonde
     "outremonde_cite": ("outremonde_cite", "generate"),          # La Cité des engrenages
 }
 
@@ -89,7 +93,8 @@ def load_step(name):
 ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor", "decor_pyralis",
          "decor_glacior", "decor_confins", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
          "confins_planet", "drakonys_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion",
-         "outremonde_conduits", "outremonde_sables", "outremonde_forge", "outremonde_nuages", "outremonde_cite"]
+         "outremonde_conduits", "outremonde_sables", "outremonde_forge", "outremonde_nuages", "outremonde_lacs", "outremonde_coeur",
+         "outremonde_cite"]
 
 
 def main(argv):

@@ -91,13 +91,13 @@ const std::vector<std::string> kMaterials = {"ruin_stone", "ancient_metal", "cry
                                              "basalt",     "obsidian",      "forge_metal", "glacier_ice",
                                              "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock",
                                              "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank",
-                                             "brass_cobble"};
+                                             "pale_limestone", "heart_stone", "brass_cobble"};
 const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal ancien", "Cristal",
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
                                                   "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse",
                                                   "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée", "Banc de nuage",
-                                                  "Pavés de la Cité"};
+                                                  "Calcaire des Lacs", "Pierre chair", "Pavés de la Cité"};
 const std::vector<std::string> kPowers = {"dash",         "wave",        "shield",  "impulse", "teleport",
                                           "glide",        "ground_pound", "charge_shot", "grapple", "triple_jump",
                                           "time_slow",    "magnet",      "air_dash", "plasma_bomb",
@@ -293,10 +293,10 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultLayer = "terrain";
         t.props = {pEnum("style", "Style", "ruin_bridge",
                          {"ruin_bridge", "tech_ledge", "root_branch", "basalt_ledge", "chain_grate", "ice_ledge",
-                          "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "gear_catwalk"},
+                          "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "gear_catwalk"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
                           "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
-                          "Grille de foyer", "Petit nuage", "Passerelle de laiton"})};
+                          "Grille de foyer", "Petit nuage", "Corniche de calcite", "Tresse tendue", "Passerelle de laiton"})};
         t.assets = {"textures/tiles/platforms.json", "textures/tiles/platforms.png"};
         t.help = "On peut sauter au travers par dessous et descendre avec Bas + Saut.";
         add(t);
@@ -543,7 +543,7 @@ std::vector<ObjectTypeInfo> build() {
         t.assets = {"animations/liquid_geysers.json"};
         t.help = "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. "
                  "Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; "
-                 "le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant.";
+                 "le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant. Il sort d'une surface plane : un sol plat sous toute sa bouche, ou un bassin sans vagues ; sinon son cadre passe au rouge dans l'éditeur.";
         add(t);
     }
     {
@@ -1345,6 +1345,10 @@ std::vector<PaletteEntry> buildPalette() {
     add("Grille de foyer", "oneway", {{"style", "forge_grate"}});
     add("Banc de nuage", "solid", {{"material", "cloud_bank"}});
     add("Petit nuage", "oneway", {{"style", "cloud_puff"}});
+    add("Calcaire des Lacs", "solid", {{"material", "pale_limestone"}});
+    add("Corniche de calcite", "oneway", {{"style", "calcite_ledge"}});
+    add("Pierre chair", "solid", {{"material", "heart_stone"}});
+    add("Tresse tendue", "oneway", {{"style", "braid_ledge"}});
     add("Pavés de la Cité", "solid", {{"material", "brass_cobble"}});
     add("Passerelle de laiton", "oneway", {{"style", "gear_catwalk"}});
     add("Nuage qui s'enfonce", "moving_platform",
