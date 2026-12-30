@@ -736,6 +736,90 @@ DELIVERED = [[
     "..RRddRRRRRgggRffRRRR..",
     "..RRRRhhRRRRRRiiRRRjR..",
     "..RRRRhhRRkkkkiiRRRjR..",
+], [  # 2.240.0 : 1 150 salles, les Sables creux, la Forge noyée, les Conduits et les Lacs du dessous ouverts
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
+    "..RRRRRRRRRR.RRR.RRRR..",
+    "...RRaaRRRRRRRRRRbbRR..",
+    "...RRRRRRR.RRRRRRRR....",
+    "..RRRRRRRRRRRRR.R.RRR..",
+    "...RRRccRRRR.RRRRddRR..",
+    "...RRRRRRRRRRRRRRRR....",
+    "....RRRRRRaaRRRRRR.....",
+    "...RRRbbRRaaRRRccRRBB..",
+    "...RRRRRRRRRRRRccRRR...",
+    "..RRddRReeeRRRRffRRRR..",
+    "..RRddRRRRRgggRffRRRR..",
+    "..RRRRhhRRRRRRiiRRRjR..",
+    "..RRRRhhRRkkkkiiRRRjR..",
+    ".......RssRR...........",
+    ".......RssR.RRRRvv.....",
+    "......RwRRuuRRRRRxx....",
+    "......RwR.uuRyyRRxx....",
+    ".......RRRRQQRRR.......",
+    "......RaaRbbbRccR......",
+    ".....ddR.gg.R.cchhR....",
+    ".....ddRiiiRjj.Rhh.....",
+    ".....kkRllR.mR.nnR.....",
+    "....RkkRll.Rm.Rnn..R...",
+    "....qqqRooRrrrR.sssRFF.",
+    ".....RaaRRbbRRccR......",
+    ".....dRe..RRffRgR......",
+    ".....dRe.RhhRR.gR......",
+    "......RRiiR.RjjR.......",
+    "......RkRRllRRV........",
+    "......RkR...RR.........",
+    "......RaaRbbRccR.......",
+    ".....eeRff.R.cc.dd.....",
+    ".....eeRggRRR..RddR....",
+    "....RkkRggRhhR.RmmR....",
+    ".....kkR...hhR.RmmR....",
+    "....ppR.nnRR.qqR.RLL...",
 ]]
 SABLES, SABLE = 60, ("hollow_sandstone", "sand_shelf")  # 2.239 : la première rangée des Sables creux, sa roche et ses corniches
 FORGE, FORGEE = 65, ("drowned_slag", "forge_grate")  # 2.239 : la première rangée de la Forge noyée, sa roche et ses grilles
@@ -1076,6 +1160,7 @@ rooms = {r: Room(r) for r in cells_of}
 
 
 FORM_SHARDS, FORM_PASSAGES = outremonde_formes.livres()
+SECRET_SHARDS = outremonde_secrets.eclats()  # 2.240: those of the nooks a form reaches, laid again after the rooms
 # 2.209 : les éclats des recoins de la passe Garnir, livrés (écrit avec outremonde_kept.txt) : Garnir les pose à nouveau à la
 # même place, ils ne sont donc pas dus au sol d'une salle refaite (owed), comme ceux des cages des formes.
 GARNIS_FILE = os.path.join(ROOT, "tools", "levelgen", "outremonde_garnis.txt")
@@ -2393,7 +2478,7 @@ def batir(rid):
         fondre(first)
     if R.own != (len(R.doors), len(R.holes)) and not R.fiche:
         # Those of the forms' cages are laid after (outremonde_formes.lay): not lost, not owed.
-        owed = sum(t == "shard" and i not in FORM_SHARDS and i not in GARNIS and home(i) == rid and not du_recoin(i, R, rid) for i, t in frozen.items()) - sum(
+        owed = sum(t == "shard" and i not in FORM_SHARDS and i not in SECRET_SHARDS and i not in GARNIS and home(i) == rid and not du_recoin(i, R, rid) for i, t in frozen.items()) - sum(
             o["type"] == "shard" for o in d["objects"][first:])
         rects = [[v / T for v in o["rect"]] for o in d["objects"][first:] if o["type"] not in ("decor", "light", "emitter")]
         clear = [x for x in range(R.X0 + 2, R.x1 - 3, 2) if all(

@@ -90541,7 +90541,7 @@
    ]
   },
   {
-   "fr": "Partout dans l'Outremonde, 332 recoins secrets que seule une forme atteint (Mini ou Hélicoptère).",
+   "fr": "Partout dans l'Outremonde, 625 recoins secrets que seule une forme atteint (Mini, Hélicoptère, Foreuse, Géante, Boule ou Poisson), et cinq secrets cachés dans un secret.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -125448,6 +125448,12 @@
    "fr": "Tous les avis de l'événement, masqués compris. Un commentaire masqué garde sa note.",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Tous les bassins, dans la campagne comme dans l'Outremonde, ont le même dessin que la lave qui monte, et les geysers prennent la couleur de leur liquide.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
