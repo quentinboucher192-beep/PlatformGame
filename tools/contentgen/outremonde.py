@@ -38,6 +38,9 @@ passer les coups (affleurine, reprise par le gardien), la meute étourdie quand 
 soigne (buvonde). La meute, `packId` « lacs » : perlaguet, souffleau, tirecoque et affleurine, eux seuls. Aucune bête de la
 meute n'est posée endormie dans un monde où vit une bercelame : sa mort la réveillerait (docs/OUTREMONDE.md).
 
+Neuvième région bâtie, « L'Archipel des lunes » (`"outremonde": "archipel"`) : ses huit créatures et sa gardienne, La
+Fileuse d'orbites, dans leur propre module (tools/contentgen/outremonde_archipel.py, écrit à la fin de main).
+
 Les gardiens gardent trois phases : à huit, ce serait un giga-boss (game/content/BossStories.h).
 Run from the repository root:  python3 tools/contentgen/outremonde.py
 """
@@ -2076,6 +2079,18 @@ def main():
             json.dump(d, f, ensure_ascii=False, indent=2)
             f.write("\n")
         print(d["id"], "PV", d["hp"], "monture", d["mount"]["kind"], "région", d["outremonde"])
+    # 30 décembre : l'Archipel des lunes, son module à lui (tools/contentgen/outremonde_archipel.py).
+    ecrire_archipel()
+
+
+def ecrire_archipel():
+    import outremonde_archipel
+    for d in outremonde_archipel.toutes():
+        d["outremonde"] = "archipel"
+        with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(d["id"], "PV", d["hp"], "attaques", len(d.get("attacks", [])), "région archipel")
 
 
 if __name__ == "__main__":

@@ -7057,6 +7057,12 @@
    ]
   },
   {
+   "fr": "archipel",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Archipel des lunes",
    "where": [
     "data/outremonde/objets.json"
@@ -27048,6 +27054,12 @@
    ]
   },
   {
+   "fr": "Cométon",
+   "where": [
+    "data/enemies/cometon.json"
+   ]
+  },
+  {
    "fr": "Concentrer les essayeurs ici",
    "where": [
     "game/tas/TasAdvice.cpp",
@@ -29795,6 +29807,12 @@
    ]
   },
   {
+   "fr": "Coup de géode",
+   "where": [
+    "data/enemies/geodelune.json"
+   ]
+  },
+  {
    "fr": "Coup de houlette",
    "where": [
     "data/enemies/berger_des_lunes.json"
@@ -30236,6 +30254,12 @@
    "fr": "Couronne de la semaine",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Couronne de lunes",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -30828,6 +30852,12 @@
    ]
   },
   {
+   "fr": "Crachat de comète",
+   "where": [
+    "data/enemies/cometon.json"
+   ]
+  },
+  {
    "fr": "Crachat de pierres",
    "where": [
     "data/enemies/burrower.json",
@@ -30889,6 +30919,12 @@
    "fr": "Crans par tour (0 = continu)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cratérelle",
+   "where": [
+    "data/enemies/craterelle.json"
    ]
   },
   {
@@ -33718,6 +33754,12 @@
    "fr": "Demi-écart des murs",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Densette",
+   "where": [
+    "data/enemies/densette.json"
    ]
   },
   {
@@ -45689,6 +45731,12 @@
    ]
   },
   {
+   "fr": "Fauchée de pattes",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "Favori",
    "where": [
     "server/site/communaute.js"
@@ -46974,6 +47022,12 @@
    "fr": "fil",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Fil d'argent",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -52929,6 +52983,12 @@
    ]
   },
   {
+   "fr": "Géodelune",
+   "where": [
+    "data/enemies/geodelune.json"
+   ]
+  },
+  {
    "fr": "Géorgie",
    "where": [
     "data/online/countries.json",
@@ -53002,6 +53062,18 @@
    "fr": "Halo visible",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Hameçon",
+   "where": [
+    "data/enemies/hameconne.json"
+   ]
+  },
+  {
+   "fr": "Hameçonne",
+   "where": [
+    "data/enemies/hameconne.json"
    ]
   },
   {
@@ -59006,6 +59078,12 @@
    ]
   },
   {
+   "fr": "L'Archipel des lunes",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "L'ARCHONTE DES CATACOMBES",
    "where": [
     "data/enemies/archon_catacombs.json"
@@ -61667,6 +61745,12 @@
    ]
   },
   {
+   "fr": "La couronne",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "La couronne d'étoiles",
    "where": [
     "data/enemies/asterion_coeur.json"
@@ -61998,6 +62082,24 @@
    "fr": "La fiche pour une IA d'images existe pour les images PNG seulement.",
    "where": [
     "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "La Fileuse d'orbites",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "LA FILEUSE D'ORBITES, GARDIENNE DE L'ARCHIPEL",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "La Fileuse tend son fil d'argent : le vide se met à tirer !",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -63333,6 +63435,12 @@
    "fr": "La plaque jumelle haute",
    "where": [
     "data/raids/asterion/bras_droit/zone_7.json"
+   ]
+  },
+  {
+   "fr": "La pluie d'étoiles filantes",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -66747,6 +66855,12 @@
    "fr": "Le figé : une seconde des Archives reste suspendue. Pendant qu'elle dure, les pages tiennent en l'air.",
    "where": [
     "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Le fil d'argent",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -73984,6 +74098,12 @@
    ]
   },
   {
+   "fr": "Les étoiles se décrochent : la Fileuse appelle ses Lunules !",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "Les étoiles tombent du ciel mort !",
    "where": [
     "data/enemies/singularis.json"
@@ -75519,6 +75639,18 @@
    "fr": "Lune pleine",
    "where": [
     "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
+   "fr": "Lunes rebondies",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "Lunule",
+   "where": [
+    "data/enemies/lunule.json"
    ]
   },
   {
@@ -79863,6 +79995,12 @@
    ]
   },
   {
+   "fr": "Morsure de lune",
+   "where": [
+    "data/enemies/sautelune.json"
+   ]
+  },
+  {
    "fr": "Morsure de ronce",
    "where": [
     "data/enemies/dragonnet_ronce.json"
@@ -80119,6 +80257,12 @@
    "fr": "Mots à connaître",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Motte de lune",
+   "where": [
+    "data/enemies/craterelle.json"
    ]
   },
   {
@@ -80923,6 +81067,12 @@
    "where": [
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Météores verrouillés",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -85356,6 +85506,7 @@
   {
    "fr": "Onde de marée",
    "where": [
+    "data/enemies/densette.json",
     "data/enemies/singularis.json"
    ]
   },
@@ -86967,6 +87118,12 @@
    "fr": "Outremonde : à la fin du didacticiel d'entrée, devant le Seuil",
    "where": [
     "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Archipel des lunes",
+   "where": [
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {
@@ -95171,6 +95328,12 @@
    ]
   },
   {
+   "fr": "Ponte de Lunules",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "Ponts suspendus",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -98622,6 +98785,12 @@
    "fr": "Puits de gravité toutes les 75 s dans les galeries basses (étages sûrs)",
    "where": [
     "data/raids/asterion/jambe_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "Puits des marées",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -108547,6 +108716,12 @@
    ]
   },
   {
+   "fr": "Régolithe lunaire",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "RÉGULARITÉ",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -111277,6 +111452,12 @@
    ]
   },
   {
+   "fr": "Sautelune",
+   "where": [
+    "data/enemies/sautelune.json"
+   ]
+  },
+  {
    "fr": "Sauter",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -112546,6 +112727,12 @@
    "fr": "Semis",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Semis de lunes",
+   "where": [
+    "data/enemies/lunule.json"
    ]
   },
   {
@@ -127064,6 +127251,12 @@
    ]
   },
   {
+   "fr": "Un cratère qui ne marche plus, l'œil au bout d'une tige. Ses mottes de poussière se posent et attendent qu'on marche dessus.",
+   "where": [
+    "data/enemies/craterelle.json"
+   ]
+  },
+  {
    "fr": "Un cône de pin roulé serré : il roule au sol, s'arrête et lance ses écailles en éventail.",
    "where": [
     "data/enemies/strobile.json"
@@ -127647,6 +127840,12 @@
    ]
   },
   {
+   "fr": "Un lièvre de poussière de lune. Approche-le et il disparaît, pour reparaître plus loin ; il revient toujours mordre.",
+   "where": [
+    "data/enemies/sautelune.json"
+   ]
+  },
+  {
    "fr": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
    "where": [
     "data/enemies/grenaillon.json"
@@ -127918,6 +128117,12 @@
    ]
   },
   {
+   "fr": "Un papillon de poussière de lune. Il sème de petites lunes qui s'arrêtent dans le vide, attendent, puis éclatent : ne saute pas à travers.",
+   "where": [
+    "data/enemies/lunule.json"
+   ]
+  },
+  {
    "fr": "Un paquet .cenemy, ou ses trois fichiers reconnus à leur contenu (quel que soit leur nom : glissés ou choisis un par un, dans n'importe quel ordre), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -128047,6 +128252,12 @@
    "fr": "Un point à chaque date où l'un des deux a changé · la bande = temps gagnable (PB − SOB)",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Un poisson de la nuit entre les lunes. Il lance un hameçon de lumière qui te suit ; un coup le brise.",
+   "where": [
+    "data/enemies/hameconne.json"
    ]
   },
   {
@@ -128680,6 +128891,12 @@
    "fr": "Une alcôve protégée par le plasma !",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Une araignée de la nuit entre les lunes, l'abdomen fait d'une petite lune. Elle file les orbites de l'Archipel et y tient trois lunes au bout de ses fils.",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -129413,6 +129630,12 @@
    ]
   },
   {
+   "fr": "Une géode à la dérive, prise dans trois plaques de régolithe. Ses cristaux, dans son dos, ne sont pas protégés ; brisée, elle libère deux Lunules.",
+   "where": [
+    "data/enemies/geodelune.json"
+   ]
+  },
+  {
    "fr": "Une harpe de sel sur trois échasses : elle crisse, et ses notes flottent vers toi à hauteur de tête.",
    "where": [
     "data/enemies/crissel.json"
@@ -129543,6 +129766,12 @@
    "fr": "Une lueur de nacre monte de son cœur !",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Une lune si petite et si lourde qu'elle attire tout ce qui passe près d'elle. Ne te laisse pas tomber dessus : son cœur brûle.",
+   "where": [
+    "data/enemies/densette.json"
    ]
   },
   {
@@ -129786,6 +130015,18 @@
    "fr": "Une petite bête de la Pépinière d'étoiles qui dort à poings fermés : elle ne riposte jamais.",
    "where": [
     "data/enemies/gloop_dormeur.json"
+   ]
+  },
+  {
+   "fr": "Une petite comète vivante. Ce qu'elle crache part lentement, puis file de plus en plus vite et laisse de la glace derrière lui.",
+   "where": [
+    "data/enemies/cometon.json"
+   ]
+  },
+  {
+   "fr": "Une petite lune en éclipse. Quand l'éclipse est totale, rien ne la touche et elle ne touche rien : attends que la couronne revienne.",
+   "where": [
+    "data/enemies/eclipsine.json"
    ]
   },
   {
@@ -147608,7 +147849,19 @@
    ]
   },
   {
+   "fr": "Éclat d'éclipse",
+   "where": [
+    "data/enemies/eclipsine.json"
+   ]
+  },
+  {
    "fr": "Éclat d'énergie",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Éclat de lune",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -147788,6 +148041,12 @@
    "fr": "Éclipse : un événement peut plonger une planète de la campagne dans l'ombre (voile violet et ombres qui dérivent sur ses niveaux) ; une partie vérifiée sur l'un de ses niveaux pendant l'éclipse peut offrir un cosmétique, que vous gardez ensuite.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éclipsine",
+   "where": [
+    "data/enemies/eclipsine.json"
    ]
   },
   {

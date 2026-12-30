@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "geodelune",
+  "name": "Géodelune",
+  "description": "Une géode à la dérive, prise dans trois plaques de régolithe. Ses cristaux, dans son dos, ne sont pas protégés ; brisée, elle libère deux Lunules.",
+  "family": "flying",
+  "animation": "animations/geodelune.json",
+  "size": [
+    28,
+    26
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 26,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.9,
+  "detectionRange": 210,
+  "attackRange": 90,
+  "loseRange": 300,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_geode",
+      "name": "Coup de géode",
+      "type": "lunge",
+      "damage": 2,
+      "range": 90,
+      "telegraph": 0.8,
+      "active": 0.35,
+      "recover": 0.9,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 170,
+      "knockback": 240,
+      "sound": "sounds/story_stone.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 280,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      }
+    ]
+  },
+  "light": {
+    "color": "#86d8d2",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "armorPlates": {
+    "plates": 3,
+    "plateHp": 2,
+    "weakBack": true
+  },
+  "deathSpawn": {
+    "id": "lunule",
+    "count": 2
+  },
+  "outremonde": "archipel"
+}

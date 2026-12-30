@@ -145,6 +145,10 @@
    "name": "Sablier du Colosse"
   },
   {
+   "id": "cometon",
+   "name": "Cométon"
+  },
+  {
    "id": "coprin",
    "name": "Le Coprin"
   },
@@ -159,6 +163,10 @@
   {
    "id": "couvain",
    "name": "Couvain"
+  },
+  {
+   "id": "craterelle",
+   "name": "Cratérelle"
   },
   {
    "id": "creusard",
@@ -207,6 +215,10 @@
   {
    "id": "cymbalune",
    "name": "Cymbalune"
+  },
+  {
+   "id": "densette",
+   "name": "Densette"
   },
   {
    "id": "deracine",
@@ -381,6 +393,10 @@
    "name": "Éclat stellaire"
   },
   {
+   "id": "eclipsine",
+   "name": "Éclipsine"
+  },
+  {
    "id": "ecorce",
    "name": "L'Écorcé"
   },
@@ -415,6 +431,10 @@
   {
    "id": "eventaille",
    "name": "Éventaille"
+  },
+  {
+   "id": "fileuse_orbites",
+   "name": "La Fileuse d'orbites"
   },
   {
    "id": "fire_wisp",
@@ -483,6 +503,10 @@
   {
    "id": "fumerose",
    "name": "Fumerose"
+  },
+  {
+   "id": "geodelune",
+   "name": "Géodelune"
   },
   {
    "id": "girovanne",
@@ -563,6 +587,10 @@
   {
    "id": "gueusard",
    "name": "Gueusard"
+  },
+  {
+   "id": "hameconne",
+   "name": "Hameçonne"
   },
   {
    "id": "haute_voile",
@@ -691,6 +719,10 @@
   {
    "id": "lumignon",
    "name": "Lumignon"
+  },
+  {
+   "id": "lunule",
+   "name": "Lunule"
   },
   {
    "id": "magma_gloop",
@@ -859,6 +891,10 @@
   {
    "id": "samarelle",
    "name": "Samarelle"
+  },
+  {
+   "id": "sautelune",
+   "name": "Sautelune"
   },
   {
    "id": "scorielle",

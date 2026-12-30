@@ -784,6 +784,45 @@ le vide.
   des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
   3 Givrons).
 
+### L'Archipel des lunes : le bestiaire (30 décembre)
+
+Huit créatures et une gardienne neuve pour l'Archipel des lunes (`"outremonde": "archipel"`), dans leur propre module
+(`tools/contentgen/outremonde_archipel.py`, écrit à la fin de `tools/contentgen/outremonde.py`). Dans le jeu dès maintenant
+(éditeurs : dossier « Outremonde › Archipel des lunes » ; bestiaire : ombres de « L'Archipel des lunes », « Région pas encore
+ouverte. »), mais hors du monde tant que la région n'est pas ouverte (`tools/levelgen/outremonde_archipel.py`, `OUVERTE`).
+De petites lunes dans le vide : six créatures volent, la Cratérelle tient son rocher (`stationary`) et le Sautelune saute
+d'un rocher à l'autre. Leurs règles sont dans le moteur (aucune version de la simulation ne change), mais aucune autre
+créature de l'Outremonde ne les assemble ainsi, et toutes visent le vide.
+
+| Créature | PV | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|---|
+| Lunule | 3 | vol, garde ses distances | deux petites lunes qui freinent, restent suspendues dans le vide puis éclatent en trois éclats (`accel` −150, `split` 3) : ne pas sauter à travers |
+| Hameçonne | 4 | vol, garde ses distances | un hameçon de lumière qui suit Nova 2,5 s (`homing`) ; un coup, l'Onde ou un tir le brise (`shotHp` 1) |
+| Cométon | 3 | vol, garde ses distances | une comète lente qui file de plus en plus vite (`accel` 260, jusqu'à 210 px/s) et laisse une traînée de glace qui ralentit (`trail` `ice`) |
+| Éclipsine | 4 | vol, poursuit | toutes les 5 s, 1,8 s d'éclipse totale (annoncée 0,6 s) : rien ne la touche, elle ne touche rien (`phase`) ; puis elle fond sur Nova |
+| Géodelune | 6 | vol lent, poursuit | trois plaques de 2 avant ses PV, ses cristaux de dos nus (`armorPlates`, `weakBack`) ; brisée, deux Lunules en sortent (`deathSpawn`) |
+| Densette | 6 | vol très lent | elle attire Nova dans 110 px (60 px/s, moins vite que la course) et son cœur brûle (`pullAura`, `coreRadius` 14) ; une onde de marée tout autour (`ring`) |
+| Cratérelle | 5 | immobile sur son rocher | ses mottes de poussière, lancées en cloche, se posent, s'arment en 0,8 s et attendent qu'on s'approche (`mine`, 26 px) |
+| Sautelune | 3 | sol | approché à moins de 90 px, il disparaît et reparaît plus loin (`powers.teleport`, toutes les 3 s au plus), puis revient mordre |
+
+**La Fileuse d'orbites** (`fileuse_orbites`, 80 PV, volante, barre couleur de régolithe `#ddd8c4`) : une araignée de nuit dont
+l'abdomen est une petite lune, trois lunes au bout de ses fils. Trois phases : « La couronne » (fauchée de pattes, couronne de
+lunes `orbit` : trois lunes à 90 px, 3 s ; lunes rebondies : deux lunes en cloche qui rebondissent trois fois, la leçon de la
+Bombe plasma trouvée juste avant elle), « Le fil d'argent » (+ son fil qui balaie 90°, `laser` ; le puits des marées, `well`,
+70 px/s pendant 3,5 s), « La pluie d'étoiles filantes » (+ trois météores verrouillés, `missile` ; deux Lunules pondues, trois
+au plus). Elle laisse le plan de la Lunette des marées : depuis la 2.237, le Berger des lunes garde la Mer de nuages et donne
+l'Hélicoptère (`tools/levelgen/outremonde_tablettes.py`, où l'Archipel devient une branche, `FACULTATIVES`). Pas de parties de
+coup (comme les champions des Racines) : tout son corps se frappe.
+
+* Les planches : `tools/assetgen/characters/outremonde_{lunule,hameconne,cometon,eclipsine,geodelune,densette,craterelle,sautelune,fileuse_orbites}.py`
+  (kit `om_kit_archipel` : le kit de la seconde vague des Racines, les couleurs de la région ajoutées — régolithe, nuit,
+  opale, comète, un cœur de glace de comète). Les tirs `lunette`, `hamecon`, `comete`, `motte` :
+  `tools/assetgen/outremonde_projectiles_archipel.py` (sa planche est la dernière de `kMoreProjectiles`) ; les éclats des
+  lunes qui éclatent sont `eclat_lune`, ceux du Berger.
+* Les ×4, hors du dépôt :
+  `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER lunule hameconne cometon eclipsine geodelune densette craterelle sautelune fileuse_orbites`
+  et `python3 tools/assetgen/outremonde_projectiles_archipel.py --scale 4 --out DOSSIER`.
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
