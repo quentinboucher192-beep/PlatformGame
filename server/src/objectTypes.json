@@ -35,7 +35,9 @@
       "Fer des Conduits",
       "Grès creux",
       "Briques de la Forge noyée",
-      "Banc de nuage"
+      "Banc de nuage",
+      "Calcaire des Lacs",
+      "Pierre chair"
      ],
      "options": [
       "ruin_stone",
@@ -54,7 +56,8 @@
       "hollow_sandstone",
       "drowned_slag",
       "cloud_bank",
-      "pale_limestone"
+      "pale_limestone",
+      "heart_stone"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -128,7 +131,9 @@
       "Tuyau des Conduits",
       "Corniche de sable",
       "Grille de foyer",
-      "Petit nuage"
+      "Petit nuage",
+      "Corniche de calcite",
+      "Tresse tendue"
      ],
      "options": [
       "ruin_bridge",
@@ -142,7 +147,8 @@
       "sand_shelf",
       "forge_grate",
       "cloud_puff",
-      "calcite_ledge"
+      "calcite_ledge",
+      "braid_ledge"
      ],
      "since": "2.172.0",
      "type": "enum"
