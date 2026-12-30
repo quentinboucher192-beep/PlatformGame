@@ -296,6 +296,16 @@ h1{margin:0;font-size:26px}h2{margin:0;font-size:19px}
 .om-legend-list li{display:flex;align-items:center;gap:10px;min-width:0}
 .om-legend-list li span:last-child{min-width:0;overflow-wrap:anywhere}
 .om-ico{image-rendering:pixelated;flex:none}
+.om-sprite{display:block;max-width:100%;object-fit:contain}
+.om-who{display:flex;align-items:center;gap:10px;min-width:0}
+.om-slot{flex:none;display:flex;justify-content:center;align-items:center;max-width:40%}
+.om-who-text{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.om-sprites{display:flex;align-items:flex-end;gap:4px}
+.om-atk{margin-bottom:4px}
+.om-gallery{display:flex;flex-wrap:wrap;gap:12px}
+.om-fig{margin:0;width:150px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.om-fig-pic{display:flex;align-items:flex-end;justify-content:center;max-width:100%}
+.om-fig figcaption{text-align:center;font-size:13px;overflow-wrap:anywhere;max-width:100%}
 .om-leg{flex:none;width:30px;display:flex;justify-content:center;align-items:center}
 .om-dot{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid #0b1022}
 .om-trouble p{margin:0 0 10px;padding:10px 12px;border:1px solid #ff8a5c;border-radius:9px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;overflow-wrap:anywhere}
