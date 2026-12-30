@@ -38,7 +38,7 @@ import random
 import outremonde_formes
 
 ID = "lacs"
-OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir lacs to try it before)
+OUVERTE = True  # True at the release that opens the region (outremonde.py --ouvrir lacs to try it before)
 # Its rows of the grid, from its first row (outremonde.py: LACS), 23 columns, the letters of GRID. 40 rooms, the den of
 # Le Léviathan pâle (L) at the end, by a door on its side.
 GRILLE = [

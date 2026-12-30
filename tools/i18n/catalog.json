@@ -5350,6 +5350,12 @@
    ]
   },
   {
+   "fr": "Allume la première bombe et recule : chacune allume la suivante. Suis les murs qui tombent sans les devancer, puis cours, la porte du fond ne reste pas ouverte.",
+   "where": [
+    "data/outremonde/conduits.json"
+   ]
+  },
+  {
    "fr": "Allumer le générateur ouest · 1 générateur sur 2",
    "where": [
     "ui/screens/HudEditorScene.cpp"
@@ -13807,9 +13813,13 @@
   {
    "fr": "Balise",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "server/site/outremonde.js",
     "ui/screens/OutremondeCarte.cpp"
    ]
@@ -20315,9 +20325,33 @@
    ]
   },
   {
+   "fr": "Ce tuyau descend sous la Mer de nuages, vers les Sables creux : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau descend vers la Forge noyée : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
    "fr": "Ce tuyau descend vers la Mer de nuages : Bas sur sa bouche pour y entrer.",
    "where": [
     "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau descend vers les Conduits : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/forge.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau descend vers les Lacs du dessous : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -22352,6 +22386,12 @@
    "fr": "Chaque segment compte son meilleur temps, où qu'il ait été fait : il en manque encore un pour la somme.",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Chaque tuyau est dessiné sur le mur du fond. Suis le bon des yeux avant d'entrer : un seul mène au trésor.",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -33092,6 +33132,12 @@
    ]
   },
   {
+   "fr": "Dans cette cheminée, le vent change de côté à chaque étage et déporte ton saut. Regarde d'où il souffle avant de sauter, et vise à côté.",
+   "where": [
+    "data/outremonde/conduits.json"
+   ]
+  },
+  {
    "fr": "Dans Cloudflare : Workers & Pages › le Worker de ce serveur › Settings › Variables and Secrets › Add : type « Secret », nom ANTHROPIC_API_KEY, valeur : une clé de la Claude Console (« sk-ant-api… »). Ne la colle jamais dans une discussion.",
    "where": [
     "server/site/atelier.js"
@@ -35189,6 +35235,12 @@
    "fr": "Deux chemins : la galerie haute, ou le sol fissuré vers le canal englouti.",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Deux conduits mènent à l'accélérateur, chacun sur un tapis : regarde leur sens, l'un te porte, l'autre te ramène. Puis cours sur l'accélérateur et saute au bout de la piste.",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -37951,9 +38003,13 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -38095,9 +38151,13 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -41142,6 +41202,18 @@
    "fr": "En boucle",
    "where": [
     "editors/enemy_editor/EnemyEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "En Boule, roule vers le battant : les turbos te lancent dans l'anneau, le second pousse le battant. Dedans, un levier ouvre la porte du fond.",
+   "where": [
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "En Boule, roule vers le mur sans lâcher la direction : le turbo te lance dans le looping, le tremplin par-dessus la haie, le second turbo pousse le battant.",
+   "where": [
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -49627,9 +49699,13 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -55224,6 +55300,12 @@
    ]
   },
   {
+   "fr": "Il fait noir là-dedans. Chaque levier allume les prochaines marches : monte de lueur en lueur, le trésor est tout en haut.",
+   "where": [
+    "data/outremonde/conduits.json"
+   ]
+  },
+  {
    "fr": "Il fallut des siècles. Mais un soir, les trois têtes frappèrent ensemble, et la montagne se fendit.",
    "where": [
     "data/stories/tricephale.json"
@@ -59262,6 +59344,12 @@
    ]
   },
   {
+   "fr": "L'Aimant : les éclats proches viennent à toi. Passe au-dessus du sable mouvant sans t'arrêter.",
+   "where": [
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
    "fr": "L'alerte et la notification de réparation s'accordent au nom du monde (« Les Ruines d'Aethra sont réparées »).",
    "where": [
     "data/news/changelog.json"
@@ -59750,6 +59838,12 @@
    "fr": "L'eau du lac est glaciale et mord la chair ! Passez par les blocs de glace ou au grappin.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "L'eau à la bonne hauteur",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -60989,9 +61083,13 @@
   {
    "fr": "L'Outremonde",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "game/content/AssetCatalog.cpp"
    ]
   },
@@ -61104,6 +61202,12 @@
    "fr": "L'Éclairaie s'électrise : elle plonge deux fois !",
    "where": [
     "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "L'Éclairaie s'éteint dans un dernier grondement. Le ciel s'apaise.",
+   "where": [
+    "data/outremonde/nuages.json"
    ]
   },
   {
@@ -62302,6 +62406,12 @@
    ]
   },
   {
+   "fr": "La dernière brume se dissipe : la Mère-Brume n'est plus qu'une rosée.",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "La dernière seconde",
    "where": [
     "data/enemies/innomme.json",
@@ -62648,9 +62758,23 @@
   {
    "fr": "La Forge noyée",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
     "data/outremonde/objets.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "La Forge noyée : ne touche jamais la lave. Ce tuyau remonte vers les Sables creux : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/forge.json"
    ]
   },
   {
@@ -62703,6 +62827,12 @@
    "fr": "la Frappe sismique",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "La Frappe sismique : en l'air, Bas + Attaque. Elle brise les dalles fissurées, et ouvre la Forge noyée.",
+   "where": [
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -62977,6 +63107,12 @@
    ]
   },
   {
+   "fr": "La Lame boomerang : elle frappe à l'aller et au retour. Ce qui se cache derrière un coude ne lui échappe plus.",
+   "where": [
+    "data/outremonde/conduits.json"
+   ]
+  },
+  {
    "fr": "La lanterne",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -63126,6 +63262,12 @@
    "fr": "La loi change à chaque cycle, parmi les cinq autres",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "La longue mèche",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -63323,11 +63465,15 @@
   {
    "fr": "La Mer de nuages",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/objets.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "game/outremonde/Outremonde.cpp"
    ]
   },
@@ -63813,6 +63959,12 @@
    ]
   },
   {
+   "fr": "La piste d'élan",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "la planche",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -64087,6 +64239,12 @@
    ]
   },
   {
+   "fr": "La Reine des sables retombe en poussière. Le cœur de cristal qu'elle gardait est à toi, et la Boule aussi : change de forme dans la roue.",
+   "where": [
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
    "fr": "La Reine des sables se dédouble : une seule n'est pas transparente !",
    "where": [
     "data/enemies/reine_sables.json"
@@ -64197,6 +64355,12 @@
    "fr": "la Ruée aérienne",
    "where": [
     "game/levels/CampaignPipeline.cpp"
+   ]
+  },
+  {
+   "fr": "La Ruée aérienne : un Dash de plus avant de toucher le sol. Deux Dash de suite au-dessus du vide.",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -67189,6 +67353,12 @@
    ]
   },
   {
+   "fr": "Le dédale des tuyaux",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Le défi peut être un niveau de la campagne ou un niveau ONLINE LEVELS choisi par l'administrateur ; « Télécharger » l'installe depuis le défi, et son créateur est prévenu que son niveau est à l'honneur.",
    "where": [
     "data/news/changelog.json"
@@ -67409,6 +67579,12 @@
    ]
   },
   {
+   "fr": "Le fil du Fileciel se rompt : le cerf-volant noir s'en va avec le vent.",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "le fil du minidump n'a pas répondu en 60 s",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -67497,6 +67673,12 @@
    "where": [
     "data/enemies/fondeur.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Fondeur pose son joug. Le cœur de cristal qu'il gardait est à toi.",
+   "where": [
+    "data/outremonde/forge.json"
    ]
   },
   {
@@ -68545,6 +68727,12 @@
    ]
   },
   {
+   "fr": "Le Léviathan pâle s'enfonce dans l'eau sans fond. Le cœur de cristal qu'il gardait est à toi.",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "LE LÉVIATHAN PÂLE, CELUI QU'ON DEVINE SOUS LES LACS",
    "where": [
     "data/enemies/leviathan_pale.json"
@@ -68739,9 +68927,13 @@
   {
    "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible.",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
-    "data/outremonde/profondeurs.json"
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -69235,6 +69427,12 @@
    "fr": "le paquet ne doit contenir que enemy.json, animation.json et sprite.png",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Le parcours de la Boule",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -70047,6 +70245,12 @@
    ]
   },
   {
+   "fr": "Le Ralenti temporel : tout ralentit autour de toi un instant. Passe entre deux tirs, puis sous la herse ; il ouvre la Cité des engrenages.",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "Le rapport ne s'efface pas (fichier en lecture seule ?).",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -70601,10 +70805,14 @@
    "fr": "Le Seuil",
    "where": [
     "data/levels/noyau_02.json",
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/OutremondeCarte.cpp"
    ]
@@ -71198,6 +71406,12 @@
    ]
   },
   {
+   "fr": "Le trésor est tout en haut du puits, et rien n'y donne prise. Saute dans la cuve, tire le levier du fond, entre dans le puits par en bas et nage vers le haut.",
+   "where": [
+    "data/outremonde/conduits.json"
+   ]
+  },
+  {
    "fr": "Le trésor sous verre",
    "where": [
     "data/outremonde/monde.json"
@@ -71268,6 +71482,12 @@
    "where": [
     "data/enemies/ver_conduits.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Ver des conduits se love et ne bouge plus. Le cœur de cristal qu'il gardait est à toi, et la Foreuse aussi : change de forme dans la roue.",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -72461,8 +72681,22 @@
   {
    "fr": "Les Conduits",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Les Conduits : la vapeur brûle, le vent porte. Ce tuyau remonte vers la Forge noyée : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -73337,8 +73571,22 @@
   {
    "fr": "Les Lacs du dessous",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Les Lacs du dessous : de l'eau partout, des poches d'air sous la roche, et le Léviathan pâle tout au fond. Ce tuyau remonte : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -73378,6 +73626,12 @@
    "fr": "Les Leviers",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Les lueurs perdues",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {
@@ -73923,10 +74177,14 @@
   {
    "fr": "Les Racines suspendues",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
    ]
@@ -74263,8 +74521,22 @@
   {
    "fr": "Les Sables creux",
    "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/monde.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
+   ]
+  },
+  {
+   "fr": "Les Sables creux : du grès, du sable mouvant, des salles ensevelies, et la Reine des sables tout au fond. Ce tuyau remonte vers la Mer de nuages : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -74614,6 +74886,12 @@
    "fr": "Les trois évents",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Les tuyaux à la lueur violette font basculer la grille du trésor à chaque passage. Compte tes passages, ou trouve un chemin qui les évite.",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -101762,6 +102040,12 @@
    ]
   },
   {
+   "fr": "Ralentis le temps (le pouvoir équipé) pour passer entre deux tirs, puis sous la herse.",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "Ralentissement en l'air sans poussée (part de celui au sol)",
    "where": [
     "server/site/config.js"
@@ -122476,9 +122760,13 @@
     "data/levels/sylvanox_03.json",
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -126327,6 +126615,12 @@
    ]
   },
   {
+   "fr": "Trois fissures, trois bombes : touche une bombe et écarte-toi. Une seule chambre garde quelque chose : regarde bien avant d'allumer.",
+   "where": [
+    "data/outremonde/conduits.json"
+   ]
+  },
+  {
    "fr": "Trois lueurs",
    "where": [
     "data/enemies/lucelle.json"
@@ -129317,6 +129611,18 @@
    ]
   },
   {
+   "fr": "Un puits d'air que seul l'Hélicoptère atteint !",
+   "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
    "fr": "Un puits gravitationnel vous attire et dévie vos tirs ; son cœur blesse.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -129377,9 +129683,51 @@
    ]
   },
   {
+   "fr": "Un recoin que seule la Boule atteint !",
+   "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "Un recoin que seule la Foreuse atteint !",
+   "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "Un recoin que seule la Géante atteint !",
+   "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
    "fr": "Un recoin que seule Mini atteint !",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -129486,6 +129834,12 @@
     "data/levels/aethra_02.json",
     "data/levels/aethra_03.json",
     "data/levels/aethra_04.json"
+   ]
+  },
+  {
+   "fr": "Un secret dans le secret !",
+   "where": [
+    "data/outremonde/outremonde.json"
    ]
   },
   {
@@ -130946,6 +131300,12 @@
    ]
   },
   {
+   "fr": "Une niche sous le calcaire : seul le poids de la Géante brise le mur fêlé.",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "Une note de 1 à 5 étoiles et, si vous le voulez, un commentaire. Un seul avis par événement : vous pourrez le modifier ou le supprimer.",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
@@ -131305,6 +131665,12 @@
    "fr": "Une salle derrière le portail !",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Une salle ensevelie : seule la Foreuse creuse la terre tendre.",
+   "where": [
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -147202,6 +147568,12 @@
    "fr": "À choisir dans la liste",
    "where": [
     "ui/screens/ReplayCompareSetupScene.cpp"
+   ]
+  },
+  {
+   "fr": "À contre-courant",
+   "where": [
+    "data/outremonde/monde.json"
    ]
   },
   {

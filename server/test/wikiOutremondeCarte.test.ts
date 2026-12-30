@@ -53,7 +53,7 @@ async function maps() {
 
 describe("carte du wiki de l'Outremonde", () => {
     it("answers 404 for the map of a region that does not exist or is not open", async () => {
-        for (const id of ["nope", "constructor", "conduits"]) {
+        for (const id of ["nope", "constructor", "ciel"]) { // 2.240: the Conduits open, the Ciel des épaves not yet
             const res = await api("GET", `/api/v1/web/wiki/outremonde/regions/${id}/carte`);
             expect(res.status, id).toBe(404);
             expect(res.body.error.code).toBe("WIKI_REGION_NOT_FOUND");
@@ -95,7 +95,8 @@ describe("carte du wiki de l'Outremonde", () => {
         }
         // Nothing else of the world is a thing left out without a word: every type is drawn, a thing, or set aside.
         // The mechanics of the rooms of 2.200 (levers, ladders, lasers…) are told on the room's page, not drawn (MECHANIC_TYPES).
-        const aside = ["solid", "oneway", "decor", "light", "emitter", "camera_zone", "trigger", "secret_area", "combat_zone", "crevice", "wire", ...MECHANIC_TYPES];
+        // The pieces of the nooks only a form reaches (2.240: earth for the Foreuse, flaps, gutters, dust) stay off the map: secrets.
+        const aside = ["solid", "oneway", "decor", "light", "emitter", "camera_zone", "trigger", "secret_area", "combat_zone", "crevice", "wire", "soft_earth", "om_battant", "om_gouttiere", "om_poussiere", ...MECHANIC_TYPES];
         expect([...new Set(world.objects.map((o: any) => o.type))].filter((t: any) => !THINGS.includes(t) && !aside.includes(t))).toEqual([]);
         // Two waves of an embuscade may rise from the same place (the second once the first is beaten): a list per place.
         const placed = new Map<string, any[]>();
