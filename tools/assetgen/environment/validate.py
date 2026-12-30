@@ -24,12 +24,13 @@ MATERIALS = ["ruin_stone", "ancient_metal", "crystal", "root",
              "cloud_bank",                                     # La Mer de nuages
              "pale_limestone",                                 # Les Lacs du dessous
              "heart_stone",                                    # Le Cœur de l'Outremonde
+             "wreck_plank",                                    # Le Ciel des épaves
              "packed_dust"]                                    # Les Galeries de poussière
 FRICTION = {"glacier_ice": 0.25}          # required "friction" values (others optional, 0..1)
 PLATFORM_STYLES = {"ruin_bridge": 0, "tech_ledge": 1, "root_branch": 2, "basalt_ledge": 3,
                    "chain_grate": 4, "ice_ledge": 5, "snow_bridge": 6, "sanctum_ledge": 7,
                    "conduit_pipe": 8, "sand_shelf": 9, "forge_grate": 10, "cloud_puff": 11, "calcite_ledge": 12,
-                   "braid_ledge": 13, "silk_beam": 14}   # L'Outremonde, in the order of its regions
+                   "braid_ledge": 13, "wreck_spar": 14, "silk_beam": 15}   # L'Outremonde, in the order of its regions
 BACKGROUNDS = {"sylvanox": ["sky", "far", "mid", "near", "abyss", "fg_vines"],
                "pyralis": ["sky", "far", "mid", "near", "abyss", "fg_embers"],
                "glacior": ["sky", "far", "mid", "near", "abyss", "fg_icicles"],
@@ -40,6 +41,7 @@ BACKGROUNDS = {"sylvanox": ["sky", "far", "mid", "near", "abyss", "fg_vines"],
                "outremonde_nuages": ["sky", "far", "mid", "near", "fg_brume"],
                "outremonde_lacs": ["sky", "far", "mid", "near", "fg_gouttes"],
                "outremonde_coeur": ["sky", "far", "mid", "near", "fg_spores"],
+               "outremonde_ciel": ["sky", "far", "mid", "near", "fg_vent"],
                "outremonde_galeries": ["sky", "far", "mid", "near", "fg_poussiere"]}
 DECOR_REQUIRED = ["mushroom_small", "mushroom_tall", "mushroom_cluster", "glow_fern", "glow_flowers",
                   "crystal_cluster", "crystal_big", "ruin_pillar", "ruin_pillar_broken", "ruin_arch",

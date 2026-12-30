@@ -1,0 +1,94 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lanterneau",
+  "name": "Lanterneau",
+  "description": "Un fanal de bord qui flotte sans son crochet. Par moments, il n'est plus tout à fait là : frappe-le quand il revient.",
+  "family": "flying",
+  "animation": "animations/lanterneau.json",
+  "size": [
+    12,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 210,
+  "attackRange": 190,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "feu_follet",
+      "name": "Feu follet",
+      "type": "projectile",
+      "damage": 1,
+      "range": 190,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "feu_follet",
+      "projectileSpeed": 55,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "homing": 2.6,
+      "homingTime": 2.4,
+      "origin": [
+        8,
+        -10
+      ],
+      "projectileRadius": 5,
+      "knockback": 130,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/wisp_teleport.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 34
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "phase": {
+    "phaseSeconds": 1.6,
+    "cycleSeconds": 4.8,
+    "telegraph": 0.5
+  },
+  "outremonde": "ciel"
+}
