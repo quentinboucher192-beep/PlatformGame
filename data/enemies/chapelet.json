@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "chapelet",
+  "name": "Chapelet",
+  "description": "Une souche de pierre chair couronnée de huit perles, une de chaque fil. Il les fait tourner loin autour de lui : attends le trou.",
+  "family": "turret",
+  "animation": "animations/chapelet.json",
+  "size": [
+    24,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 170,
+  "attackRange": 96,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ronde_des_huit",
+      "name": "Ronde des huit",
+      "type": "orbit",
+      "damage": 1,
+      "range": 96,
+      "telegraph": 0.8,
+      "active": 3.0,
+      "recover": 0.9,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 7,
+      "spread": 115,
+      "radius": 64,
+      "duration": 3.0,
+      "knockback": 160,
+      "projectile": "perle_huit",
+      "projectileRadius": 5,
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#e070ff",
+    "radius": 32
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

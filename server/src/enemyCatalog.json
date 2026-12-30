@@ -21,6 +21,14 @@
    "name": "Alourdine"
   },
   {
+   "id": "amiral_fantome",
+   "name": "L'Amiral fantôme"
+  },
+  {
+   "id": "ancrelle",
+   "name": "Ancrelle"
+  },
+  {
    "id": "archon_catacombs",
    "name": "Archonte des Catacombes"
   },
@@ -81,6 +89,10 @@
    "name": "Le Bibliothécaire"
   },
   {
+   "id": "bobinelle",
+   "name": "Bobinelle"
+  },
+  {
    "id": "bogue",
    "name": "Bogue"
   },
@@ -91,6 +103,14 @@
   {
    "id": "bourdonne",
    "name": "Bourdonne"
+  },
+  {
+   "id": "brumeline",
+   "name": "Brumeline"
+  },
+  {
+   "id": "brumette",
+   "name": "Brumette"
   },
   {
    "id": "brumille",
@@ -113,12 +133,20 @@
    "name": "Buvonde"
   },
   {
+   "id": "canonnet",
+   "name": "Canonnet"
+  },
+  {
    "id": "cerfrene",
    "name": "Cerfrêne"
   },
   {
    "id": "cetoine",
    "name": "Cétoine"
+  },
+  {
+   "id": "chapelet",
+   "name": "Chapelet"
   },
   {
    "id": "chardonne",
@@ -131,6 +159,14 @@
   {
    "id": "cirrelle",
    "name": "Cirrelle"
+  },
+  {
+   "id": "clignotin",
+   "name": "Clignotin"
+  },
+  {
+   "id": "coeur_lui_meme",
+   "name": "Le Cœur lui-même"
   },
   {
    "id": "colosse_givre",
@@ -289,6 +325,10 @@
    "name": "Drone du Titan"
   },
   {
+   "id": "drusard",
+   "name": "Drusard"
+  },
+  {
    "id": "echo_archon_catacombs",
    "name": "Écho : Archonte des Catacombes"
   },
@@ -373,6 +413,10 @@
    "name": "Écho : Thornwarden"
   },
   {
+   "id": "eclairaie",
+   "name": "L'Éclairaie"
+  },
+  {
    "id": "eclat_de_roche",
    "name": "Éclat de roche"
   },
@@ -415,6 +459,10 @@
   {
    "id": "eventaille",
    "name": "Éventaille"
+  },
+  {
+   "id": "fileciel",
+   "name": "Le Fileciel"
   },
   {
    "id": "fire_wisp",
@@ -483,6 +531,14 @@
   {
    "id": "fumerose",
    "name": "Fumerose"
+  },
+  {
+   "id": "gaffeline",
+   "name": "Gaffeline"
+  },
+  {
+   "id": "geodine",
+   "name": "Géodine"
   },
   {
    "id": "girovanne",
@@ -641,6 +697,10 @@
    "name": "Kraken"
   },
   {
+   "id": "lanterneau",
+   "name": "Lanterneau"
+  },
+  {
    "id": "larmiere",
    "name": "Larmière"
   },
@@ -651,6 +711,14 @@
   {
    "id": "lava_stalker",
    "name": "Traqueur de lave"
+  },
+  {
+   "id": "le_prisme",
+   "name": "Le Prisme"
+  },
+  {
+   "id": "lentillard",
+   "name": "Lentillard"
   },
   {
    "id": "leviathan_pale",
@@ -717,12 +785,20 @@
    "name": "Méandrine"
   },
   {
+   "id": "mere_brume",
+   "name": "La Mère-Brume"
+  },
+  {
    "id": "monolithe",
    "name": "Monolithe"
   },
   {
    "id": "morillon",
    "name": "Morillon"
+  },
+  {
+   "id": "moussaillon",
+   "name": "Moussaillon"
   },
   {
    "id": "murelle",
@@ -737,12 +813,20 @@
    "name": "Mycélia la Câline"
   },
   {
+   "id": "navetine",
+   "name": "Navetine"
+  },
+  {
    "id": "nepenthe",
    "name": "Népenthe"
   },
   {
    "id": "nightwing",
    "name": "Aile-de-nuit"
+  },
+  {
+   "id": "nouette",
+   "name": "Nouette"
   },
   {
    "id": "noyelle",
@@ -793,6 +877,10 @@
    "name": "Piqueciel"
   },
   {
+   "id": "plasmide",
+   "name": "Plasmide"
+  },
+  {
    "id": "pleure_seve",
    "name": "Le Pleure-Sève"
   },
@@ -805,8 +893,20 @@
    "name": "Portejarre"
   },
   {
+   "id": "poudrin",
+   "name": "Poudrin"
+  },
+  {
    "id": "prime_sentinel",
    "name": "Sentinelle Prime"
+  },
+  {
+   "id": "prismouche",
+   "name": "Prismouche"
+  },
+  {
+   "id": "pulsine",
+   "name": "Pulsine"
   },
   {
    "id": "pyroclast",
@@ -829,12 +929,24 @@
    "name": "Radicelle"
   },
   {
+   "id": "redite",
+   "name": "Redite"
+  },
+  {
+   "id": "refletin",
+   "name": "Reflétin"
+  },
+  {
    "id": "reine_sables",
    "name": "La Reine des sables"
   },
   {
    "id": "resinelle",
    "name": "Résinelle"
+  },
+  {
+   "id": "ricochelle",
+   "name": "Ricochelle"
   },
   {
    "id": "rivetin",
@@ -937,6 +1049,10 @@
    "name": "Tirecoque"
   },
   {
+   "id": "tisseline",
+   "name": "Tisseline"
+  },
+  {
    "id": "titan",
    "name": "Titan Mécanique"
   },
@@ -973,6 +1089,10 @@
    "name": "Tuteur"
   },
   {
+   "id": "valvule",
+   "name": "Valvule"
+  },
+  {
    "id": "vanne",
    "name": "Vanne de pression"
   },
@@ -983,6 +1103,10 @@
   {
    "id": "vesseloup",
    "name": "Vesseloup"
+  },
+  {
+   "id": "vigie",
+   "name": "Vigie"
   },
   {
    "id": "virebise",
@@ -1007,6 +1131,10 @@
   {
    "id": "voilesel",
    "name": "Voilesel"
+  },
+  {
+   "id": "voilure",
+   "name": "Voilure"
   },
   {
    "id": "volubile",

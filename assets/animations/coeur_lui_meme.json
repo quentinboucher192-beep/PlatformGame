@@ -1,0 +1,26 @@
+{
+  "texture": "sprites/enemies/coeur_lui_meme.png",
+  "frameWidth": 112,
+  "frameHeight": 108,
+  "pivot": [56, 107],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "durations": [0.3, 0.1, 0.14, 0.1, 0.3, 0.35], "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 7, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "fps": 10, "loop": false},
+    "telegraph_battement": {"row": 3, "count": 4, "durations": [0.18, 0.2, 0.22, 0.2], "loop": false},
+    "battement": {"row": 4, "count": 4, "durations": [0.1, 0.2, 0.1, 0.3], "loop": false},
+    "telegraph_pouls": {"row": 5, "count": 4, "durations": [0.18, 0.2, 0.22, 0.25], "loop": false},
+    "pouls": {"row": 6, "count": 3, "durations": [0.15, 0.25, 0.3], "loop": false},
+    "telegraph_fils": {"row": 7, "count": 4, "durations": [0.15, 0.18, 0.2, 0.2], "loop": false},
+    "fils": {"row": 8, "count": 3, "durations": [0.1, 0.15, 0.25], "loop": false},
+    "telegraph_gouttes": {"row": 9, "count": 4, "durations": [0.2, 0.2, 0.22, 0.25], "loop": false},
+    "gouttes": {"row": 10, "count": 3, "durations": [0.15, 0.25, 0.3], "loop": false},
+    "appel": {"row": 11, "count": 3, "durations": [0.2, 0.25, 0.3], "loop": false},
+    "telegraph_ronde": {"row": 12, "count": 4, "durations": [0.18, 0.2, 0.2, 0.22], "loop": false},
+    "ronde": {"row": 13, "count": 4, "fps": 10, "loop": true},
+    "echo": {"row": 14, "count": 3, "durations": [0.2, 0.25, 0.3], "loop": false},
+    "recover": {"row": 15, "count": 2, "durations": [0.3, 0.35], "loop": false},
+    "hurt": {"row": 16, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 17, "count": 7, "durations": [0.12, 0.14, 0.16, 0.18, 0.2, 0.24, 0.4], "loop": false}
+  }
+}

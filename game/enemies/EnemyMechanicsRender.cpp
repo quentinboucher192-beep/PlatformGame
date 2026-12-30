@@ -67,6 +67,7 @@ Color EnemyMechanics::tint(const Enemy& e, const RenderContext& ctx, Color tint)
 
 bool EnemyMechanics::renderInstead(const Enemy& e, RenderContext& ctx, Vec2 feet) {
     const EnemyMech& m = e.mech();
+    if (m.divided && e.state() == EnemyState::Fallen) return true;  // 2.240: a boss divided is its brood (nothing of it drawn)
     if (!m.disguised || ctx.editor || !e.def().disguise) return false;
     std::string path, clip;
     if (!disguiseSprite(e.def().disguise->as, path, clip)) return false;

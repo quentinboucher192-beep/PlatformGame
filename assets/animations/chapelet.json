@@ -1,0 +1,13 @@
+{
+  "texture": "sprites/enemies/chapelet.png",
+  "frameWidth": 44,
+  "frameHeight": 40,
+  "pivot": [22, 39],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "durations": [0.2, 0.1, 0.12, 0.1, 0.2, 0.25], "loop": true},
+    "telegraph": {"row": 1, "count": 4, "durations": [0.15, 0.15, 0.2, 0.2], "loop": false},
+    "attack": {"row": 2, "count": 4, "fps": 10, "loop": true},
+    "hurt": {"row": 3, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 4, "count": 5, "durations": [0.1, 0.12, 0.14, 0.16, 0.3], "loop": false}
+  }
+}

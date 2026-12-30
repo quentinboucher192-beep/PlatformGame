@@ -291,6 +291,7 @@ bord dans une salle. Les images viennent de `tools/assetgen/environment/outremon
 | Les Conduits (`conduits`) | `conduit_iron` | `conduit_pipe` | deux bancs de vapeur (5 et 8 px/s) |
 | Les Sables creux (`sables`) | `hollow_sandstone` | `sand_shelf` | la poussière, derrière et devant (4 et 14 px/s) |
 | La Forge noyée (`forge`) | `drowned_slag` | `forge_grate` | la houle de lave (5 px/s) |
+| Le Cœur de l'Outremonde (`coeur`) | `heart_stone` | `braid_ledge` | des spores qui dérivent devant (6 px/s) |
 
 Pour les salles : `"decorTop": false` sur le sol des passages d'une case (les décors du dessus n'y encombrent pas la
 vue) ; des murs d'au moins deux cases près d'un angle rentrant (les coudes intérieurs ne se posent que sur une case
@@ -735,6 +736,37 @@ travers, mais ses attaques continuent.
     elle reste touchable tout ce temps. Ne pas faire reposer une salle à Bercelame sur la seule Affleurine ;
   * l'antre du Léviathan pâle : 56 cases sur 18, au sec, des perchoirs de 144 px de haut au plus.
 
+#### Les salles des Lacs (`tools/levelgen/outremonde_lacs.py`)
+
+* La grille tient en six rangées, de 77 à 82, sous les Conduits (71 à 76), qui s'y raccordent par leur seul bord : 40
+  salles et le gouffre du Léviathan pâle (lettre `L`). Le fichier est `data/outremonde/lacs.json` ; un tuyau de couture y
+  descend depuis les Conduits. La région ne s'ouvre qu'après les Conduits (`--ouvrir conduits --ouvrir lacs`).
+* Chaque salle tient d'un genre, jamais le même que sa voisine : `ilots` (des piliers et l'eau entre eux), `courants`
+  (des courants qui portent d'un pilier à l'autre), `poches` (des murs pendus du plafond qui plongent sous l'eau, une
+  poche d'air en cloche derrière chacun), `bulles` (des bulles d'eau en l'air, d'où l'on bondit), `vagues` (un bassin
+  qui gonfle, ses berges plus hautes que sa crête), `grotte` (au sec, des marches et une niche que seule la Géante ouvre)
+  et `ondoyelle` (les trois plus grands lacs, où attendent les Ondoyelles à apprivoiser). La salle d'entrée est une
+  grotte. Tout bassin est tenu sur ses côtés et tout son dessous (`tests/test_liquid_containment.cpp`), jamais par un
+  faux mur.
+* Le chemin obligé descend du gouffre vers l'entrée de la région : la tablette du **Ralenti temporel** (`time_slow`) est
+  posée sur ce chemin, dans l'avant-dernière salle avant le gardien, sur un socle de pierre ; à côté, si la place y est,
+  une leçon (deux lasers qui battent, un pilon d'acier) et un panneau qui l'explique. Le Ralenti ouvre la Cité des
+  engrenages.
+* Trois coffres de bois (loot de bois) au bout de culs-de-sac hors du chemin, leurs clés de bronze sur le chemin ; coffres
+  et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
+* Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
+  cœur) sont du genre `poches` d'office.
+* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le
+  même dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, la Buvonde (vasque fixe) sur un dessus de 5
+  cases sous 3 cases libres, un seul gros (Tufarque ou Buvonde) par salle ; Tirecoque seulement sur un dessus de 30
+  cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une vraie orbe d'énergie sur un autre dessus
+  de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au plus) seulement s'il y a déjà deux bêtes
+  de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le Léviathan pâle dans son antre, dont le sol
+  est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de sa ronde, et le cœur de cristal qu'il
+  garde apparaît près de la porte à sa défaite.
+* Décor : roche `pale_limestone` (calcaire mauve pâle), corniches `calcite_ledge`, fonds `backgrounds/outremonde_lacs`
+  (`tools/assetgen/environment/outremonde_lacs.py`, `tools/levelgen/outremonde_decors.py`).
+
 ### La Mer de nuages (2.236)
 
 Les trois premières créatures de la sixième région, posées dans ses salles dès leur arrivée (`peupler_nuages` dans
@@ -784,6 +816,142 @@ le vide.
   des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
   3 Givrons).
 
+### Le Ciel des épaves (bestiaire)
+
+Le bestiaire de la région facultative des hauteurs est livré avant ses salles, comme ceux des Conduits, des Sables et de la
+Forge : ses créatures sont dans les éditeurs (dossier « Outremonde › Ciel des épaves ») et dans l'onglet Bestiaire de la
+pause (ombres d'une région à venir), pas encore dans le monde. Elles portent `"outremonde": "ciel"`. Ce sont les restes d'une
+flotte coulée dans le ciel : des épaves suspendues dans le vent, leur équipage de fantômes et ce qui traînait sur leurs ponts.
+Nova y arrive avec l'Hélicoptère et n'y trouve aucun pouvoir de combat neuf (`SANS_COMBAT_NEUF`) : tout s'y prend avec ce
+qu'elle a déjà, et chaque créature vise le vide ou le vent.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Moussaillon | vol bas, poursuit | il disparaît et reparaît juste à côté de Nova (`powers.teleport`, clips `teleport_out` et `teleport_in`), puis frappe de son faubert : se retourner |
+| Canonnet | canon fixe | il allume sa mèche, recule et lâche un boulet en cloche qui rebondit deux fois sur le pont (`bounces`) : sauter au-dessus du boulet qui roule |
+| Ancrelle | sol, lourde | autour d'elle, le pont glisse vers elle (`pullAura` 70, rayon 96) ; elle retombe sur sa couronne (une onde au sol) : ne pas s'arrêter près d'un bord, sauter l'onde |
+| Voilure | vol, garde ses distances | elle se creuse puis souffle une rafale qui repousse Nova 2 s (`gust`, 120) : sur un pont, c'est vers le vide ; s'abriter derrière un mât ou voler contre |
+| Lanterneau | vol, garde ses distances | par moments il n'est plus tout à fait là (`phase` : les coups le traversent) ; son feu follet suit Nova lentement : frapper quand il revient |
+| Vigie | nid de vigie fixe | sa longue-vue balaie le pont d'un rayon brûlant sur 70° (`laser`, `sweepDegrees`) : passer dessous ou sauter par-dessus |
+| Poudrin | sol, garde ses distances | il lance un tonnelet qui se pose, compte 2 s et saute (`fuse`) : s'éloigner, ou le renvoyer d'un coup |
+| Gaffeline | vol | elle jette son crochet et tire Nova vers elle 1,4 s (`vortex`), puis pique (`lunge`) : courir contre la traction, puis s'écarter de la ligne |
+| **L'Amiral fantôme** | gardien (`amiral_fantome`), vole | 96 points de vie, trois phases, sept attaques ; jamais un giga-boss |
+
+L'Amiral fantôme, le fantôme de l'amiral qui a perdu toute sa flotte dans le ciel, plane au-dessus des ponts. Ses trois
+phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **La revue des épaves** : Coup de sabre, Bordée, Ancre jetée, Vent arrière ;
+2. **Tout l'équipage sur le pont** : Coup de sabre, Bordée, Vent arrière, Appel de l'équipage (deux Moussaillons, trois au
+   plus), Mitraille ; il appelle son équipage en y entrant ;
+3. **Le vaisseau amiral sombre** : les sept attaques, par enchaînements de deux.
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Coup de sabre | il lève son sabre, puis l'abat devant lui | reculer dès l'annonce |
+| Bordée | deux salves de trois boulets en éventail, droit vers où est Nova quand il crie « Feu ! » | bouger entre les deux salves |
+| Ancre jetée | une ancre en cloche qui rebondit deux fois sur le pont | la sauter quand elle roule |
+| Vent arrière | sa rafale repousse Nova 2,4 s vers le bord de l'épave (la Voilure, en grand) | s'abriter derrière un mât, ou voler contre |
+| Appel de l'équipage | deux Moussaillons apparaissent (trois au plus) | les finir vite : ils reparaissent à côté de Nova |
+| Mitraille | six balles tombent en file autour de Nova, l'une après l'autre, aucune sur elle (nombre pair) | ne pas bouger, ou courir devant la file |
+| Boulets ramés | deux demi-boulets liés par une chaîne, qui ondulent en vol (`wave`) | lire l'onde et passer dans un creux |
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` (`ciel()`, `amiral_fantome()`), les planches
+  `tools/assetgen/characters/outremonde_{moussaillon,canonnet,ancrelle,voilure,lanterneau,vigie,poudrin,gaffeline,amiral_fantome}.py`
+  (kit `om_kit_ciel` : le bois délavé des épaves, le laiton rouillé, la toile, le fer et la lueur verte des fantômes), les sept
+  tirs sur leur propre planche (`tools/assetgen/outremonde_projectiles_ciel.py`, `assets/animations/outremonde_projectiles_ciel.json`).
+* Les signes de la région, sur chaque créature : un morceau de navire (planche, voile, cordage, ferrure), la lueur verte qui
+  vient de l'intérieur, et le cœur, un petit feu follet (#5ff0d8) dans une cage de bois ou de laiton, qui gonfle puis blanchit
+  pendant toute annonce et s'éteint à la mort.
+* L'Amiral fantôme se touche partie par partie, régions de son dessin au repos (profil « regions », `hitparts.py --only
+  amiral_fantome`) : son cœur-lanterne au milieu de la poitrine (point faible × 2), son bicorne (× 1), son habit sous la
+  ceinture (blindage × 0,5), le reste de son corps (× 1).
+* Aucune règle de simulation ne change : toutes ces mécaniques sont déjà dans le moteur.
+* À placer avec soin, le jour où la région a ses salles : `moussaillon.json` s'écrit avant `amiral_fantome.json` (qui
+  l'appelle) ; l'Ancrelle à 96 px au moins de toute cloison mince (son aura traverse les murs) et jamais au bord d'un pont
+  sans un appui derrière Nova ; la Vigie avec 34 px de plafond libre au-dessus de son nid ; le Canonnet sur un pont d'au moins
+  10 cases (ses boulets roulent) ; la Voilure jamais seule au-dessus d'un vide sans un mât ou une cloison où s'abriter ; dans
+  l'arène de l'Amiral, des mâts ou des cloisons pour tenir contre son Vent arrière.
+
+**Ses salles** (`tools/levelgen/outremonde_ciel.py`, `OUVERTE = False`) : 40 salles sur six rangées dès la rangée 107
+(fichier `data/outremonde/ciel.json`), sous l'Archipel, et l'antre « amiraute » (lettre M de la grille). Cinq genres
+alternent d'une salle à sa voisine : le pont (coques suspendues, une colonne d'air au-dessus du grand vide : planer),
+les rafales (courants qui poussent), les haubans (un mât, son nid de pie, une tyrolienne pour redescendre), la bordée
+(des canons qui tirent vers le haut) et le gréement (planches qui s'effritent, planches qui battent). Au milieu du
+chemin, la tablette de la Balise de rappel et sa leçon : une cabine fermée, un levier en hauteur qui l'ouvre 5 s. Trois
+coffres hors du chemin, trois clés sur le chemin, des balises posées sur un pont, des recoins à forme. Toutes les
+traversées sont prouvées par le solveur (`outremonde_preuve.py tout … --salles` : 40 salles, 322 preuves). Pour
+l'essayer, avec la région du dessus : `python3 tools/levelgen/outremonde.py --ouvrir archipel --ouvrir ciel`.
+Le gardien donne son cœur de cristal ; le plan du téléporteur, prévu par outremonde_tablettes.py, n'existe pas encore
+comme objet.
+
+### Le Cœur de l'Outremonde (dernière région)
+
+Le bestiaire de la dernière région est livré avant ses salles, comme ceux des régions précédentes : ses créatures sont dans
+les éditeurs (dossier « Outremonde › Cœur de l'Outremonde »), pas encore dans le monde. Elles portent `"outremonde": "coeur"`.
+Ce sont des nœuds des huit fils du monde caché (un par forme trouvée : or, bleu, turquoise, vert, corail, soleil, violet,
+blanc) autour d'un cœur qui bat. Rien de neuf à apprendre : elles reprennent ce que Nova a déjà vu, noué.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Nouette | sol, patrouille | un petit nœud qui trottine et lance une boucle de près : sauter par-dessus, ou la frapper la première |
+| Pulsine | sol, lourde | son battement envoie une onde au sol de chaque côté : sauter au battement |
+| Redite | refait le chemin de Nova | un écho (`shadow`) qui marche 1,6 s derrière elle et blesse au contact : ne pas revenir sur ses pas ; un coup le défait |
+| Bobinelle | sol, patrouille | elle se jette en roulant droit devant ; défaite, elle tombe en deux Nouettes (`deathSpawn`) |
+| Tisseline | vol, garde ses distances | un éventail de trois fils qui collent et ralentissent 1,2 s : ne pas rester dans l'éventail |
+| Navetine | vol | elle passe dans la trame et ressort juste derrière Nova (`blink`) : se retourner à la marque |
+| Chapelet | souche fixe | sept perles sur huit tournent loin autour de lui (`orbit`) : la place vide est le passage |
+| Valvule | valve fixe | son pouls part en anneau avec une seule brèche (`ring`) : la trouver |
+| **Le Cœur lui-même** | gardien (`coeur_lui_meme`) | 120 points de vie, trois phases, huit attaques ; jamais un giga-boss |
+
+Le Cœur lui-même se tient sur huit racines tressées, une de chaque fil ; quatre aortes effilochées se dressent à chaque
+annonce. Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **Le premier battement** : Battement, Pouls, Fils tendus, Gouttes de cœur ;
+2. **Les huit fils** (des Nouettes à l'entrée) : Battement, Pouls, Ronde des huit, Nœuds, Écho ;
+3. **Tout est noué** : les sept attaques, par enchaînements de deux.
+
+À bout de vie, il lance sa dernière attaque, Dernier battement (`finalAttacks`).
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Battement | il bat et le sol bat avec lui : une onde de chaque côté | un saut au battement |
+| Pouls | un anneau qui s'élargit, une seule brèche | aller à la brèche |
+| Fils tendus | deux salves de trois fils qui ralentissent | sortir de l'éventail entre les deux salves |
+| Gouttes de cœur | dix gouttes tombent l'une après l'autre, de lui vers Nova et au-delà | courir devant la file ; dos au mur, entre deux marques (comme l'Égouttée du Fondeur) |
+| Ronde des huit | sept perles tournent loin autour de lui pendant 3,2 s | se tenir dans la place vide, ou hors de portée |
+| Nœuds | deux Nouettes, quatre au plus | les frapper d'abord |
+| Écho | une Redite se lève et refait le chemin de Nova | ne pas revenir sur ses pas, la défaire d'un coup |
+| Dernier battement | huit grosses gouttes lentes tombent d'un coup | se glisser entre deux marques |
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` écrit leurs définitions,
+  `tools/assetgen/characters/outremonde_<id>.py` les planches (kit `om_kit_coeur.py`, sur celui de la seconde vague des
+  Racines). Les trois tirs (`fil_coeur`, `perle_huit`, `goutte_coeur`) sortent de `tools/assetgen/outremonde_projectiles_coeur.py`,
+  sur leur propre planche (`assets/animations/outremonde_projectiles_coeur.json`).
+* Les quatre signes de la région : la tresse (deux à quatre fils qui se croisent, toujours dans le même ordre de couleurs) ;
+  la pierre chair (prune sombre, une chair rose aux coutures) ; le cœur orchidée (#e070ff) dans une chambre, qui bat deux fois
+  au repos, gonfle et blanchit à chaque annonce et s'éteint à la mort ; l'effilochure (les bouts des fils, couchés au repos,
+  dressés à chaque annonce). À la mort, le nœud se défait : les fils tombent, la pierre se fend.
+* Le Cœur lui-même se touche partie par partie (cœur = point faible ×2, racines = blindage ×0,5 ; corps, lobes et aortes ×1) :
+  `python3 tools/assetgen/hitparts.py --only coeur_lui_meme --rig-labels` après tout changement de sa planche.
+* À placer avec soin, le jour où la région a ses salles : `nouette.json` avant `bobinelle.json` et le gardien (qui la font
+  naître) ; une Redite seulement dans une salle où Nova entre près d'elle (l'écho suit Nova partout où elle va) ; Chapelet et
+  Valvule dans une salle assez large pour leur ronde (64 px) et leur anneau (130 px).
+
+**Les salles** (`tools/levelgen/outremonde_coeur.py`, rangées 119 à 123 de la grille, fichier `data/outremonde/coeur.json`) :
+35 salles et la chambre du Cœur (lettre `Z` de la grille, l'antre « chambre », par une porte sur son côté). Chaque salle
+est une tresse de deux gestes de deux régions d'avant, sur un sol où l'on marche toujours d'un passage à l'autre, ce qu'ils
+gardent en hauteur : `pouls` (dalles qui battent, `beat_platform`, deux battements par mesure, sur des tapis de chair),
+`souffle` (le vent des Conduits au sol, des corniches de scorie qui cèdent au-dessus), `fils` (plateformes qui courent le
+long d'un fil tendu entre deux tresses, piliers de pierre chair), `envol` (une colonne d'air jusqu'à une tresse haute),
+`vannes` (deux tuyaux du sol à une corniche haute, des dalles qui battent pour y monter aussi) ; deux voisines n'ont jamais
+le même. Les huit corps : chaque salle ordinaire reçoit ses recoins à forme (`outremonde_secrets.py`). Aucune tablette ;
+trois coffres hors du chemin (deux de bois, un de fer), leurs clés sur le chemin. Les créatures tournent d'une salle à
+l'autre (chacune du bestiaire est rencontrée), Chapelet et Valvule dans les salles de deux cases et plus. La chambre : Le
+Cœur lui-même endormi au fond, quatre tresses pour quitter le sol quand il bat, la musique `singularis_boss.ogg`, le cœur de
+cristal sur le palier de la porte une fois vaincu ; il ne donne rien d'autre. Essai : `python3 tools/levelgen/outremonde.py
+--ouvrir coeur` — tant que les Cavernes de cristal (rangées 113 à 118) n'existent pas, l'essai pose le Cœur juste sous la
+dernière rangée du monde pour l'y accrocher (jamais livré ainsi : `OUVERTE = True` attend les régions au-dessus de lui).
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
@@ -824,6 +992,82 @@ haut environ. Le générateur (`tools/levelgen`) le pose ; il est aussi dans les
 * **Les balises gardent leur nom** : un id de balise est sa place (`balise_<x>_<y>`) ; celles des Nuages, montées sur leur
   nuage, gardent le nom de la place où elles ont été livrées, au sol (`_place` dans le générateur), que les sauvegardes
   nomment. La réapparition se fait sur le nuage (le bas de la balise).
+
+### Les Cavernes de cristal (préparées, région pas encore ouverte)
+
+Le bestiaire de la région où Nova arrive avec la forme Ombre, livré avant ses salles comme ceux des Conduits et des Lacs :
+ses créatures sont dans les éditeurs (dossier « Outremonde › Cavernes de cristal »), pas encore dans le monde ; elles portent
+`"outremonde": "cristal"` et n'entrent dans le monde qu'avec la région (`tools/levelgen/outremonde_cristal.py`, `OUVERTE`).
+Des prismes, des lasers et des barrières de plasma ; aucun pouvoir de combat neuf dans la région (`SANS_COMBAT_NEUF`).
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Reflétin | refait le chemin de Nova, 1,3 s derrière elle (`shadow`) | ne jamais revenir sur ses pas : son contact blesse ; deux coups le brisent |
+| Géodine | sol, patrouille lente | le premier coup allume sa mèche (`fuse`, au coup) : 3 s puis elle éclate (56 px, 2 dégâts) et fait éclater les géodes voisines ; frapper puis reculer, ou l'attirer contre ses sœurs |
+| Ricochelle | rebondit d'un mur à l'autre (`bounce`) | ses flancs coupent ; lui tomber sur la tête renvoie Nova très haut (`bouncyTop`) : les corniches hautes l'attendent |
+| Lentillard | lentille fixe | un rayon d'un mur à l'autre, à 15 px du sol, annoncé 1 s : le sauter, ou s'abriter derrière un rebord |
+| Prismouche | vol, garde ses distances | son rayon rebondit une fois sur les murs, son trajet montré avant : sortir du dessin |
+| Plasmide | vol lent | son aura attire (70 px/s) vers un cœur qui brûle ; son onde repousse : ne jamais s'arrêter près d'elle |
+| Clignotin | sol, presque fixe | il s'éteint et se rallume à côté de Nova (`blink`), puis taille : se retourner dès qu'il disparaît |
+| Drusard | sol, lourd | les tirs, l'Onde et le Tir chargé le soignent (`damageMultipliers` à -1) : l'épée et le Dash seulement ; sauter son éboulis |
+| **Le Prisme** | gardien (`le_prisme`) | 96 points de vie, trois phases, huit attaques ; jamais un giga-boss |
+
+Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **La lumière captive** : Coup de facette, Rayon brisé, Éclats de facette, Pluie d'éclats ;
+2. **Les reflets** : Coup de facette, Rayon brisé, Faisceau tournant, Reflets, Pas de lumière ;
+3. **Le cristal se fend** : Coup de facette, Rayon brisé, Éclats de facette, Pluie d'éclats, Faisceau tournant, Pas de lumière
+   et Couronne prismatique, par enchaînements de deux.
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Coup de facette | sa lame de cristal balaie devant lui | reculer dès l'annonce |
+| Rayon brisé | un rayon qui rebondit deux fois, son trajet montré une seconde avant | sortir du dessin d'un pas |
+| Éclats de facette | deux salves de trois éclats en éventail | se glisser entre deux éclats, ou sauter |
+| Pluie d'éclats | neuf éclats tombent l'un après l'autre, de lui vers Nova, où qu'elle soit dans la caverne | courir devant la file |
+| Faisceau tournant | un rayon part du sol devant lui et monte de 80° | rester à plat sous lui et attendre qu'il passe, ou passer derrière |
+| Reflets | il se dédouble 6 s ; un seul des reflets est vrai | frapper celui qui attaque vraiment |
+| Pas de lumière | il disparaît et réapparaît à côté de Nova | s'écarter dès qu'il s'éteint |
+| Couronne prismatique | un anneau de lumière part de lui | le sauter |
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` (`cristal()`, `le_prisme()`), les planches
+  `tools/assetgen/characters/outremonde_<id>.py`, dessinées par marques avec le kit `om_kit_cristal.py` (celui de la
+  deuxième vague des Racines, avec les couleurs de la région : quartz, améthyste, roche des cavernes, plasma). Le tir
+  `eclat_prisme` sort de `tools/assetgen/outremonde_projectiles_cristal.py`, sur sa propre planche
+  (`assets/animations/outremonde_projectiles_cristal.json`, ajoutée à `kMoreProjectiles`).
+* Les quatre signes de la région : des facettes (polygones plats, jamais ronds, sauf la Plasmide qui est du plasma), une arête
+  blanche en haut à gauche de chaque cristal, un cœur de plasma (#f24fc8 ; celui du Prisme, de lumière captive, #7ff8ff) qui
+  gonfle puis blanchit pendant toute annonce, et un corps qui se fend le long de ses facettes à la mort, en laissant des
+  éclats au sol.
+* Le Prisme se touche partie par partie (cœur = point faible ×2, facettes du bas = blindage ×0,5 ; corps et couronne ×1) :
+  `python3 tools/assetgen/hitparts.py --only le_prisme --rig-labels` après tout changement de sa planche.
+* Reflétin, Géodine et Ricochelle sont les premières créatures de l'Outremonde à employer l'écho de Nova (`shadow`, jamais
+  livré avant), la mèche allumée au coup (`fuse`, `trigger` « hit ») et le rebond sur la tête ; aucune règle de simulation ne
+  change.
+* À placer avec soin, le jour où la région a ses salles : un seul Reflétin par salle, jamais dans une salle à aller-retour
+  obligé ; les Géodines par deux ou trois, à moins de 56 px l'une de l'autre, loin de la balise ; le Lentillard tourné vers un
+  passage qu'on peut sauter, jamais vers une porte ; jamais un Drusard hors de portée de l'épée (sur une corniche que seul un tir atteint).
+
+
+#### Le décor et les salles des Cavernes de cristal
+
+Le décor (`tools/assetgen/environment/outremonde_cristal.py`, `outremonde_decors.py` « cristal ») : la roche
+`crystal_rock` (bords en dents de scie, veines de quartz et d'améthyste, pointes de cristal dessus), la corniche
+`crystal_ledge` (style 12 de `platforms.json`), un fond à cinq plans (voûte et stalactites, forêt de prismes, éclats au
+premier plan). Dans l'éditeur : « Roche des cavernes » et « Corniche de cristal ».
+
+Les salles (`tools/levelgen/outremonde_cristal.py`, rangées 113 à 118, fichier `data/outremonde/cristal.json`) : 38 salles
+dont l'antre du Prisme (« cathedrale », lettre X de la grille, par une porte sur son côté). Chaque salle tire un genre
+(jamais celui d'une voisine) : prismes (piliers coiffés, un laser qui bat de chapiteau à chapiteau au-dessus des éclats),
+barrières (alcôves fermées par une barrière de plasma, la `power_gate` « teleport »), géode (coque de cristal qu'on n'ouvre
+qu'en Ombre, par une `om_grille`), druses, éboulis (dalles qui cèdent jusqu'à une corniche haute), rideaux (lasers qui
+tombent sous la voûte entre les corniches). La tablette de la Téléportation courte est au début du chemin, avec sa leçon
+dans la même salle : une alcôve à barrière, puis une alcôve entre deux lasers qui battent ; trois coffres de bois hors du
+chemin, leurs clés sur le chemin. Aucune barrière ne ferme un passage ; les recoins de l'Ombre sont des « forme_seule ».
+Le Prisme laisse un cœur de cristal : la clé du Cœur que lui prête le plan des tablettes n'existe pas encore comme objet.
+Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
+d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
+fichier suit le dernier fichier du monde.
 
 ## Vies et objets (étape 2)
 

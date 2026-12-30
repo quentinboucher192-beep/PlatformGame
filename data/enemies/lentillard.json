@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lentillard",
+  "name": "Lentillard",
+  "description": "Une lentille enchâssée dans la roche. Elle rassemble la lumière de la caverne, puis la rend d'un seul trait.",
+  "family": "turret",
+  "animation": "animations/lentillard.json",
+  "size": [
+    24,
+    26
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 300,
+  "attackRange": 300,
+  "loseRange": 340,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "trait_de_lentille",
+      "name": "Trait de lentille",
+      "type": "laser",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 1.0,
+      "active": 0.8,
+      "recover": 0.8,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 300,
+      "sweepDegrees": 0,
+      "origin": [
+        9,
+        -15
+      ],
+      "color": "#7ff8ff",
+      "beamTexture": "prism",
+      "beamWidth": 10,
+      "knockback": 170,
+      "sound": "sounds/laser_fire.wav",
+      "telegraphSound": "sounds/laser_charge.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}
