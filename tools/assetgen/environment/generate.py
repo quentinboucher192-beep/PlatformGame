@@ -5,7 +5,7 @@ Run from the repository root:  python3 tools/assetgen/environment/generate.py
 Optional args: names of steps to run (tiles platforms backgrounds bg_pyralis bg_glacior decor
 decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet
 drakonys_planet stories raids raid_film decor_horloger decor_asterion outremonde_conduits outremonde_sables
-outremonde_forge outremonde_nuages outremonde_lacs outremonde_coeur outremonde_archipel),
+outremonde_forge outremonde_nuages outremonde_lacs outremonde_coeur outremonde_ciel outremonde_archipel),
 --review to also write upscaled review sheets to /tmp/claude-0/assetreview/environment/,
 --no-validate to skip the contract checker.
 
@@ -38,6 +38,7 @@ Produces (paths relative to assets/):
   textures/tiles/cloud_bank.png/.json, backgrounds/outremonde_nuages/{sky,far,mid,near,fg_brume}.png           (outremonde_nuages)
   textures/tiles/pale_limestone.png/.json, backgrounds/outremonde_lacs/{sky,far,mid,near,fg_gouttes}.png      (outremonde_lacs)
   textures/tiles/heart_stone.png/.json, backgrounds/outremonde_coeur/{sky,far,mid,near,fg_spores}.png          (outremonde_coeur)
+  textures/tiles/wreck_plank.png/.json, backgrounds/outremonde_ciel/{sky,far,mid,near,fg_vent}.png            (outremonde_ciel)
   textures/tiles/moon_regolith.png/.json, backgrounds/outremonde_archipel/{sky,far,mid,near,fg_poussiere}.png  (outremonde_archipel)
     (L'Outremonde's regions; each script also runs alone, with --scale 4 --out DIR and --check)
 All generators are deterministic (fixed seeds).
@@ -80,6 +81,7 @@ MODULES = {
     "outremonde_nuages": ("outremonde_nuages", "generate"),      # La Mer de nuages
     "outremonde_lacs": ("outremonde_lacs", "generate"),          # Les Lacs du dessous
     "outremonde_coeur": ("outremonde_coeur", "generate"),        # Le Cœur de l'Outremonde
+    "outremonde_ciel": ("outremonde_ciel", "generate"),          # Le Ciel des épaves
     "outremonde_archipel": ("outremonde_archipel", "generate"),  # L'Archipel des lunes
 }
 
@@ -94,7 +96,7 @@ ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor
          "decor_glacior", "decor_confins", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
          "confins_planet", "drakonys_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion",
          "outremonde_conduits", "outremonde_sables", "outremonde_forge", "outremonde_nuages", "outremonde_lacs", "outremonde_coeur",
-         "outremonde_archipel"]
+         "outremonde_ciel", "outremonde_archipel"]
 
 
 def main(argv):

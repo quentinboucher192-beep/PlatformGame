@@ -574,7 +574,7 @@ def peupler(R, G, m):
     """3 to 10 creatures by the size of the room: two in three on what stands out of the water (banks, islets, mounds),
     the rest in the air over the lakes. A Tufarque (with the Souffleau it spawns behind it, 84 px away) or a Buvonde on a
     wide top, one at most; a Bercelame at most a room (her death stuns the whole pack of the world: none is ever laid
-    asleep). The Ondoyelles wait on the lake of the mount. The rules of the bestiary (docs/OUTREMONDE.md, « Les Lacs du
+    asleep). The Ondoyelles wait on the lake of the mount; the Buvonde (a still basin) needs a top of 5 tiles only. The rules of the bestiary (docs/OUTREMONDE.md, « Les Lacs du
     dessous ») are kept: the Tufarque faces right with 130 px of flat top behind him and 100 px of free ceiling, a
     Tirecoque only on a top of 30 tiles, a Perlaguet never by a door (the first path) and a true energy orb in his room,
     a Larmière 5 tiles from any wall, a Bercelame over two pack beasts at least and 4 free tiles below her."""
@@ -608,10 +608,16 @@ def peupler(R, G, m):
     petits = [p for p in S.iles + S.appuis if dedans(p) and p[1] - p[0] >= 3 and p not in larges]
     sol = max(1, veut * 2 // 3)
     gros = rng.choice(("tufarque", "buvonde", "tufarque", "buvonde", None))
-    for x0, x1, y in rng.sample(larges, len(larges)):
+    if gros == "tufarque" and not larges:
+        gros = "buvonde"
+    if gros == "tufarque":  # its Souffleau spawns 84 px behind it, on the same top
+        places = [(x0 + 9.5, y) for x0, x1, y in larges]
+    else:  # a still basin of 24 px: a top of 5 tiles under 3 free ones
+        places = [((x0 + x1) / 2, y) for x0, x1, y in S.iles + S.appuis
+                  if dedans((x0, x1)) and x1 - x0 >= 5 and S.libre(x0, y - 3, x1, y)]
+    for x, y in rng.sample(places, len(places)):
         if not gros or n >= sol:
             break
-        x = x0 + 9.5 if gros == "tufarque" else (x0 + x1) / 2  # its Souffleau spawns 84 px behind it, on the same top
         if loin(x, y):
             pose(gros, x, y, 0)
             gros = None

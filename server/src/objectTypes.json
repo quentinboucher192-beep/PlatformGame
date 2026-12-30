@@ -38,6 +38,7 @@
       "Banc de nuage",
       "Calcaire des Lacs",
       "Pierre chair",
+      "Planches d'épave",
       "Régolithe lunaire"
      ],
      "options": [
@@ -59,6 +60,7 @@
       "cloud_bank",
       "pale_limestone",
       "heart_stone",
+      "wreck_plank",
       "moon_regolith"
      ],
      "since": "2.172.0",
@@ -136,6 +138,7 @@
       "Petit nuage",
       "Corniche de calcite",
       "Tresse tendue",
+      "Vergue d'épave",
       "Éclat de lune"
      ],
      "options": [
@@ -152,6 +155,7 @@
       "cloud_puff",
       "calcite_ledge",
       "braid_ledge",
+      "wreck_spar",
       "moon_shard"
      ],
      "since": "2.172.0",

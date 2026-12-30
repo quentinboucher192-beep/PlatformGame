@@ -1,0 +1,89 @@
+{
+  "format": "cosmic.enemy",
+  "id": "poudrin",
+  "name": "Poudrin",
+  "description": "Un rat de cale qui s'est glissé dans un tonneau de poudre et n'en est jamais ressorti. Il lance un tonnelet qui se pose, compte et saute.",
+  "family": "ground",
+  "animation": "animations/poudrin.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 38,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 180,
+  "attackRange": 160,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "tonnelet_lance",
+      "name": "Tonnelet lancé",
+      "type": "arc",
+      "damage": 2,
+      "range": 160,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "tonnelet",
+      "projectileSpeed": 170,
+      "gravity": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.3,
+      "fuse": 2.0,
+      "explosionRadius": 34,
+      "origin": [
+        0,
+        -14
+      ],
+      "projectileRadius": 5,
+      "knockback": 220,
+      "sound": "sounds/boomerang_throw.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}

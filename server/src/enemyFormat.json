@@ -134,7 +134,8 @@
   "trail": [
    "fire",
    "ice",
-   "poison"
+   "poison",
+   "shock"
   ]
  },
  "format": "cosmic.enemy_rules",
@@ -278,7 +279,8 @@
   "trail": {
    "fire": "Feu",
    "ice": "Glace (ralentit)",
-   "poison": "Poison (sauts alourdis)"
+   "poison": "Poison (sauts alourdis)",
+   "shock": "Foudre"
   }
  },
  "limits": {
@@ -1983,6 +1985,29 @@
     "recover",
     "telegraph"
    ],
+   "animations/amiral_fantome.json": [
+    "appel",
+    "bordee",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "sabre",
+    "telegraph_appel",
+    "telegraph_bordee",
+    "telegraph_sabre",
+    "telegraph_vent",
+    "vent"
+   ],
+   "animations/ancrelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/ash_wing.json": [
     "attack",
     "death",
@@ -2160,6 +2185,24 @@
     "move",
     "telegraph"
    ],
+   "animations/brumeline.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
+   "animations/brumette.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/brumille.json": [
     "attack",
     "death",
@@ -2200,6 +2243,14 @@
     "death",
     "hurt",
     "idle",
+    "telegraph"
+   ],
+   "animations/canonnet.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
     "telegraph"
    ],
    "animations/cerfrene.json": [
@@ -2646,6 +2697,17 @@
     "hurt",
     "idle"
    ],
+   "animations/eclairaie.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "recover",
+    "telegraph",
+    "telegraph_pique"
+   ],
    "animations/eclipsine.json": [
     "attack",
     "death",
@@ -2735,6 +2797,21 @@
     "idle",
     "move",
     "telegraph"
+   ],
+   "animations/fileciel.json": [
+    "attack",
+    "death",
+    "fil",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "pose",
+    "recover",
+    "roar",
+    "special",
+    "telegraph",
+    "telegraph_fil"
    ],
    "animations/fileuse_orbites.json": [
     "attack",
@@ -2914,6 +2991,15 @@
     "death",
     "hurt",
     "idle",
+    "telegraph"
+   ],
+   "animations/gaffeline.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
     "telegraph"
    ],
    "animations/geodelune.json": [
@@ -3262,6 +3348,15 @@
     "telegraph_special",
     "walk"
    ],
+   "animations/lanterneau.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/larmiere.json": [
     "attack",
     "death",
@@ -3447,6 +3542,15 @@
     "move",
     "telegraph"
    ],
+   "animations/mere_brume.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/monolithe.json": [
     "attack",
     "crouch",
@@ -3475,6 +3579,17 @@
     "hurt",
     "idle",
     "telegraph"
+   ],
+   "animations/moussaillon.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
    ],
    "animations/murelle.json": [
     "attack",
@@ -3679,6 +3794,15 @@
     "recover",
     "telegraph",
     "walk"
+   ],
+   "animations/poudrin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
    ],
    "animations/prime_sentinel.json": [
     "beam",
@@ -4178,6 +4302,14 @@
     "idle",
     "telegraph"
    ],
+   "animations/vigie.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "telegraph"
+   ],
    "animations/virebise.json": [
     "attack",
     "death",
@@ -4227,6 +4359,15 @@
     "move",
     "telegraph",
     "telegraph_mirage"
+   ],
+   "animations/voilure.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
    ],
    "animations/volubile.json": [
     "attack",
@@ -4477,6 +4618,7 @@
    "acid_glob",
    "agnelune",
    "aigrette",
+   "ancre",
    "aurora_shard",
    "bille",
    "bise",
@@ -4486,8 +4628,11 @@
    "boss_orb",
    "boss_thorn",
    "bouffee",
+   "boulet",
+   "boulet_rame",
    "bubble",
    "bulle_berceuse",
+   "bulle_brume",
    "bulle_fond",
    "bulle_seve",
    "charge_shot",
@@ -4503,13 +4648,17 @@
    "embrun_pale",
    "energy_disc",
    "etincelle_fer",
+   "etincelle_orage",
    "etoile",
    "feather",
+   "feu_follet",
    "fil_coeur",
+   "fil_noir",
    "filet_sable",
    "fireball",
    "frost_orb",
    "goutte",
+   "goutte_brume",
    "goutte_coeur",
    "goutte_fonte",
    "grapple_hook",
@@ -4528,6 +4677,7 @@
    "magma_glob",
    "meteor",
    "mine",
+   "mitraille",
    "motte",
    "motte_lourde",
    "note_sel",
@@ -4537,6 +4687,7 @@
    "player_wave",
    "pollen",
    "pousse",
+   "rafale",
    "rivet",
    "rock",
    "root_spike",
@@ -4550,6 +4701,7 @@
    "spore_big",
    "star_shard",
    "sticky_glob",
+   "tonnelet",
    "tortillon",
    "void_star",
    "volute",

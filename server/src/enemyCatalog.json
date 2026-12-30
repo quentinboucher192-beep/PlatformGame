@@ -21,6 +21,14 @@
    "name": "Alourdine"
   },
   {
+   "id": "amiral_fantome",
+   "name": "L'Amiral fantôme"
+  },
+  {
+   "id": "ancrelle",
+   "name": "Ancrelle"
+  },
+  {
    "id": "archon_catacombs",
    "name": "Archonte des Catacombes"
   },
@@ -97,6 +105,14 @@
    "name": "Bourdonne"
   },
   {
+   "id": "brumeline",
+   "name": "Brumeline"
+  },
+  {
+   "id": "brumette",
+   "name": "Brumette"
+  },
+  {
    "id": "brumille",
    "name": "Brumille"
   },
@@ -115,6 +131,10 @@
   {
    "id": "buvonde",
    "name": "Buvonde"
+  },
+  {
+   "id": "canonnet",
+   "name": "Canonnet"
   },
   {
    "id": "cerfrene",
@@ -397,6 +417,10 @@
    "name": "Écho : Thornwarden"
   },
   {
+   "id": "eclairaie",
+   "name": "L'Éclairaie"
+  },
+  {
    "id": "eclat_de_roche",
    "name": "Éclat de roche"
   },
@@ -443,6 +467,10 @@
   {
    "id": "eventaille",
    "name": "Éventaille"
+  },
+  {
+   "id": "fileciel",
+   "name": "Le Fileciel"
   },
   {
    "id": "fileuse_orbites",
@@ -515,6 +543,10 @@
   {
    "id": "fumerose",
    "name": "Fumerose"
+  },
+  {
+   "id": "gaffeline",
+   "name": "Gaffeline"
   },
   {
    "id": "geodelune",
@@ -681,6 +713,10 @@
    "name": "Kraken"
   },
   {
+   "id": "lanterneau",
+   "name": "Lanterneau"
+  },
+  {
    "id": "larmiere",
    "name": "Larmière"
   },
@@ -761,12 +797,20 @@
    "name": "Méandrine"
   },
   {
+   "id": "mere_brume",
+   "name": "La Mère-Brume"
+  },
+  {
    "id": "monolithe",
    "name": "Monolithe"
   },
   {
    "id": "morillon",
    "name": "Morillon"
+  },
+  {
+   "id": "moussaillon",
+   "name": "Moussaillon"
   },
   {
    "id": "murelle",
@@ -855,6 +899,10 @@
   {
    "id": "portejarre",
    "name": "Portejarre"
+  },
+  {
+   "id": "poudrin",
+   "name": "Poudrin"
   },
   {
    "id": "prime_sentinel",
@@ -1057,6 +1105,10 @@
    "name": "Vesseloup"
   },
   {
+   "id": "vigie",
+   "name": "Vigie"
+  },
+  {
    "id": "virebise",
    "name": "Virebise"
   },
@@ -1079,6 +1131,10 @@
   {
    "id": "voilesel",
    "name": "Voilesel"
+  },
+  {
+   "id": "voilure",
+   "name": "Voilure"
   },
   {
    "id": "volubile",
