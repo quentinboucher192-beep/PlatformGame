@@ -654,11 +654,11 @@
      "homing": 1.6,
      "projectileRadius": 5,
      "knockback": 130,
-     "projectile": "pollen",
+     "projectile": "pelote_pollen",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "trois_pelotes",
@@ -679,12 +679,12 @@
      "homing": 1.6,
      "projectileRadius": 5,
      "knockback": 130,
-     "projectile": "pollen",
+     "projectile": "pelote_pollen",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "outremondeDes": 2,
      "des": 2,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -838,7 +838,7 @@
      "cooldown": 4.6,
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
-     "projectile": "pollen",
+     "projectile": "spore_brumille",
      "projectileSpeed": 80,
      "arms": 3,
      "spread": 14,
@@ -847,7 +847,7 @@
      "projectileRadius": 4,
      "knockback": 130,
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "spirale_epaisse",
@@ -861,7 +861,7 @@
      "cooldown": 5,
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
-     "projectile": "pollen",
+     "projectile": "spore_brumille",
      "projectileSpeed": 80,
      "arms": 5,
      "spread": 14,
@@ -871,7 +871,7 @@
      "knockback": 130,
      "outremondeDes": 3,
      "des": 3,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -3564,11 +3564,11 @@
      "spread": 0,
      "projectileRadius": 4,
      "knockback": 120,
-     "projectile": "pollen",
+     "projectile": "lueur_lucelle",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "trois_lueurs",
@@ -3588,12 +3588,12 @@
      "spread": 20,
      "projectileRadius": 4,
      "knockback": 120,
-     "projectile": "pollen",
+     "projectile": "lueur_lucelle",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "outremondeDes": 2,
      "des": 2,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -3878,11 +3878,11 @@
       -20
      ],
      "knockback": 140,
-     "projectile": "pollen",
+     "projectile": "spore_morille",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "nuage_du_morillon",
@@ -3907,12 +3907,12 @@
       -20
      ],
      "knockback": 140,
-     "projectile": "pollen",
+     "projectile": "spore_morille",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "outremondeDes": 3,
      "des": 3,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -4632,9 +4632,9 @@
      "duration": 3,
      "projectileRadius": 5,
      "knockback": 150,
-     "projectile": "pollen",
+     "projectile": "grain_pollinelle",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "couronne_pleine",
@@ -4654,10 +4654,10 @@
      "duration": 3,
      "projectileRadius": 5,
      "knockback": 150,
-     "projectile": "pollen",
+     "projectile": "grain_pollinelle",
      "outremondeDes": 2,
      "des": 2,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -6227,9 +6227,9 @@
      "radius": 110,
      "spread": 88,
      "knockback": 160,
-     "projectile": "pollen",
+     "projectile": "spore_vesse",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "grande_bouffee",
@@ -6247,10 +6247,10 @@
      "radius": 160,
      "spread": 88,
      "knockback": 160,
-     "projectile": "pollen",
+     "projectile": "spore_vesse",
      "outremondeDes": 3,
      "des": 3,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },

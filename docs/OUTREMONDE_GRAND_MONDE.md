@@ -365,4 +365,90 @@ salle de passage) ; seule la lecture du fichier voisin se fera d'avance, hors du
   valeurs à écrire).
 * L'approche B (monde continu) n'a pas été prototypée.
 
+## 7. Le plan des 800 salles par région (30 décembre, pour la 2.241 et après)
+
+Le joueur : « toutes les régions doivent avoir 800 salles environ ». En 2.240 : 1 150 salles, dont 893 dans les Racines
+(`seuil` + `profondeurs`), 97 dans la Mer de nuages, une quarantaine dans chacune des autres. Il en faut donc
+**≈ 8 000 de plus** : ≈ 700 pour la Mer de nuages, ≈ 760 pour chacune des neuf autres.
+
+**Ce qui ne bouge pas.** Les salles livrées gardent leurs cases (le générateur refuse sinon) ; la grille garde ses 23
+colonnes. Les Sables, la Forge et les Conduits sont **coincés** entre deux régions livrées (rangs 60 à 76) : ils ne
+peuvent grandir sur place que de quelques salles. Les Lacs sont la dernière région livrée : ils grandissent vers le bas,
+sur place. Les régions fermées (Cité, Jardins, Archipel, Ciel, Cristal, Cœur) changent encore de rang et de taille.
+
+### Où chaque région grandit
+
+Une région n'est plus « des rangs consécutifs » mais **une liste de bandes** de rangs (`BANDES` dans `outremonde.py`,
+qui remplace les seuils `SABLES`, `FORGE`… de `region()` et de `matiere()`). Une région coincée garde sa bande livrée et
+reçoit **une suite** : une bande à elle plus bas dans la grille, reliée à sa bande livrée par une **couture lointaine**
+(un tuyau dans une salle du bas de la bande livrée, l'autre en haut de la suite ; le jeu sait déjà ouvrir n'importe quel
+fichier de l'index par son tuyau, `GameScene::outremondeCoudre`). Les rangs, avec ≈ 15 salles par rang (la densité des
+Racines, des salles de 2 à 4 cases comprises) :
+
+| Rangs | Bande | Salles visées | Fichiers |
+|---|---|---|---|
+| 0 – 52 | Racines (livrées) | 893 | `seuil`, `profondeurs` |
+| 53 – 59 | Mer de nuages (livrée) | 97 | `nuages` |
+| 60 – 76 | Sables, Forge, Conduits (livrés) | 36 / 40 / 43 | un chacun |
+| 77 – 148 | **Lacs, sur place** (livrés + 66 rangs) | 863 | `lacs`, `lacs_2`, `lacs_3` |
+| ≈ 149 – 420 | **suites** de la Mer de nuages, des Sables, de la Forge, des Conduits (≈ 66 rangs chacune) | ≈ 700 / 760 / 760 / 760 | 3 par suite |
+| ≈ 421 – 850 | Cité, Jardins, Archipel, Ciel, Cristal, Cœur (fermés, ≈ 72 rangs chacun) | ≈ 800 chacun | 3 par région |
+
+(Mesuré : une bande tirée par `outremonde_grilles.py` tient **≈ 12,5 salles par rang**, pas 15 : la roche laissée entre
+les salles et les salles de deux à quatre cases. Les chiffres ci-dessus en tiennent compte.)
+
+Les suites viennent avant les régions fermées : une fois livrées, elles ne bougent plus, et les régions fermées, en
+dessous, gardent toute leur liberté. **Une région qui s'ouvre ne gêne plus aucune autre** : chacune a sa place pour
+grandir encore.
+
+### Combien de fichiers, quel poids
+
+* **Trois fichiers par bande neuve** (un par morceau de 24 rangs), ≈ 300 salles l'un (la limite de 430 salles par fichier du § 3 : le pas, le
+  chargement et la mémoire mesurés au § 5), coupés à mi-hauteur par une couture ordinaire. Le monde passe de 7 à
+  **≈ 37 fichiers**.
+* **Poids des données** : ≈ 18 Ko par salle (les fichiers de 2.240) → **≈ 165 Mo de JSON** dans `data/outremonde`
+  (25 Mo aujourd'hui). Le JSON du monde se comprime à 1/20 (xz : `outremonde.json` 13,3 Mo → 0,62 Mo) :
+  **l'installateur grandit de ≈ 7 Mo**.
+* **L'index** (`monde.json`, la liste du mode admin) passe de 103 Ko à ≈ 0,9 Mo ; `ailleurs` (ce que tient le reste du
+  monde, dans chaque fichier) de quelques Ko à ≈ 100 Ko par fichier.
+* **Génération** : 4 min 11 s aujourd'hui pour 1 150 salles (conteneur à 4 cœurs, en compilant à côté). Linéaire,
+  ce serait ≈ 35 min pour 9 000 salles ; une boucle est **quadratique** sur les salles d'une livraison
+  (`pousser`, qui recalcule les hôtes de toutes les salles restantes à chaque salle posée) :
+  elle est refaite d'abord, à résultat identique. Visé : moins de 20 min pour le monde entier.
+
+### Ce qu'il faut changer
+
+Dans le générateur (cette session, ce soir) :
+1. `BANDES` : la liste des bandes de chaque région, ses rangs et ses fichiers ; `region()`, `matiere()`, `COUPES` et
+   `FICHIERS` en sont tirés. Le monde livré ne change pas d'un octet (vérifié par la régénération).
+2. **Les coutures lointaines** (d'un fichier à n'importe quel autre, plusieurs par fichier) ; `pousser` accroche la
+   première salle d'une suite à la bande livrée de sa région.
+3. **Un repère par fichier neuf** : ses lieux comptés depuis son propre coin, `origine` disant où il est. À 540 000 px du
+   Seuil (rang 850), un `float` ne tient plus qu'au 1/32 de pixel ; dans son repère, un fichier reste sous 35 000 px. Les
+   fichiers livrés gardent le leur (rien ne bouge pour une sauvegarde) ; le jeu passe déjà tout lieu du monde par
+   `origine` (étape 2).
+4. `outremonde_grilles.py` : la grille d'une bande neuve tirée d'une graine (salles d'une à quatre cases, quelques trous
+   de roche, l'antre au bout), que chaque module de région appelle pour sa suite (`SUITE`) ; les modules qui lisent un
+   `PLAN` par case (Forge, Cité) reçoivent pour les salles de la suite une lettre tirée de la salle seule.
+5. `pousser` sans boucle quadratique.
+
+Dans le jeu (à mesurer sur le monde entier, puis la principale décide) : `Monde::lire` lu une fois et gardé (il est relu à
+chaque couture, chute ou ouverture de la Grande carte) ; la liste du mode admin (9 000 salles : défilement et
+recherche) ; la Grande carte (9 000 rectangles : un tracé par région, gardé) ; la sauvegarde (≈ 1,6 Mo tout ramassé, la
+mise en texte hors du fil principal, prévue à l'étape 6) ; le wiki du site (une page par région, pas par salle).
+
+### Le remplissage
+
+Chaque bande neuve se bâtit avec le module de sa région (ses genres de salles, ses créatures, ses mécanismes) : les
+salles neuves ne sont que des cases de plus pour lui. La progression d'une bande, posée par le module d'après l'arbre :
+une balise à trois salles au plus de toute salle (déjà la règle du générateur), une boutique par ≈ 100 salles, trois
+coffres et leurs clés par ≈ 150 salles, les recoins à forme (`outremonde_secrets.py`) partout, et pour les régions
+fermées le gardien au bout de la dernière bande. Une suite de région coincée finit sur une salle à trésor (un cœur de
+cristal) ; son gardien reste celui de la bande livrée.
+
+Ordre : **ce soir** la capacité (points 1 à 5), puis la Cité (fermée) et les Lacs (ouverts, sur place) vers 800 salles ;
+**ensuite**, une région par livraison : les suites des Sables, de la Forge, des Conduits, de la Mer de nuages, puis les
+régions fermées à leur ouverture (Jardins, Archipel, Ciel, Cristal, Cœur), chacune avec ses tests du grand monde
+(empreintes de référence, couture aller et retour, sauvegarde relue).
+
 [← Retour à L'Outremonde](OUTREMONDE.md)

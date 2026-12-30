@@ -42,7 +42,7 @@
       "radius": 110,
       "spread": 88,
       "knockback": 160,
-      "projectile": "pollen"
+      "projectile": "spore_vesse"
     },
     {
       "id": "grande_bouffee",
@@ -60,7 +60,7 @@
       "radius": 160,
       "spread": 88,
       "knockback": 160,
-      "projectile": "pollen",
+      "projectile": "spore_vesse",
       "outremondeDes": 3
     }
   ],

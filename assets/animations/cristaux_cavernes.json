@@ -1,0 +1,72 @@
+{
+  "texture": "sprites/objects/cristaux_cavernes.png",
+  "frameWidth": 52,
+  "frameHeight": 52,
+  "pivot": [
+    0,
+    0
+  ],
+  "gutter": 2,
+  "clips": {
+    "quartz_0": {
+      "row": 0,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "quartz_1": {
+      "row": 1,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "quartz_2": {
+      "row": 2,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "quartz_3": {
+      "row": 3,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "fondant_0": {
+      "row": 4,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "fondant_1": {
+      "row": 5,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "fondant_2": {
+      "row": 6,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "fondant_3": {
+      "row": 7,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "druse": {
+      "row": 8,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "druse_fele": {
+      "row": 9,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    }
+  }
+}

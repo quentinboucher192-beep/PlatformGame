@@ -81,6 +81,9 @@ SOUNDS_V4 = {
     'supernova': (3.0, 5.8, -11.5, -8.5),
 }
 SOUNDS_V2.update(SOUNDS_V4)
+# 31 décembre : le cri des boss de chaque région ouverte de L'Outremonde
+SOUNDS_V5 = {f'roar_{r}': (2.4, 5.0, -12.0, -8.5) for r in ('racines', 'nuages', 'sables', 'forge', 'conduits', 'lacs')}
+SOUNDS_V2.update(SOUNDS_V5)
 
 # name: (loop?, min s, max s, LUFS low, LUFS high)
 MUSIC = {
@@ -123,7 +126,7 @@ LICENCES = ['OFL-Orbitron.txt', 'OFL-ChakraPetch.txt']
 QUIET = {'ui_move', 'ui_confirm', 'ui_back', 'ui_error', 'timer_tick', 'score_tick',
          'footstep_a', 'footstep_b'}
 LOUD = {'explosion', 'boss_roar', 'golem_slam', 'boss_phase', 'pound_impact', 'bomb_explode',
-        'boss_roar_fire', 'boss_roar_ice', 'wyrm_roar', 'star_roar', 'shell_shatter', 'supernova'}
+        'boss_roar_fire', 'boss_roar_ice', 'wyrm_roar', 'star_roar', 'shell_shatter', 'supernova'} | set(SOUNDS_V5)
 
 
 class Report:

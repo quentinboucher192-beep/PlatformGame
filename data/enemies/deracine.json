@@ -99,7 +99,7 @@
         -42
       ],
       "knockback": 180,
-      "projectile": "rock",
+      "projectile": "motte_racine",
       "hitEffect": "crumble_debris"
     },
     {
