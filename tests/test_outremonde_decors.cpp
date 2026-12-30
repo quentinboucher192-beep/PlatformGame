@@ -251,7 +251,7 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     l.objects.clear();
     l.bounds = {0.0f, 0.0f, 480.0f, 160.0f};
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
-        const float x = 16.0f + 112.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles
+        const float x = 16.0f + 96.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles; five walls in 480 px
         CHECK(TerrainRenderer::supportsMaterial(kMaterials[i]));
         CHECK(offers(solid, "material", kMaterials[i]));
         CHECK(offers(oneway, "style", kStyles[i]));
@@ -272,7 +272,7 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     if (got.w != 480 || sheet.w != 48) return;
     auto same = [](const uint8_t* a, const uint8_t* b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; };
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
-        const int x0 = 16 + 112 * i;
+        const int x0 = 16 + 96 * i;
         // The tile in the middle of the wall (full on every side): one of the 16 insides of ITS sheet, never ruin_stone's.
         auto insideOf = [&](const Image& tiles) {
             for (int v = 0; v < 16; ++v) {
