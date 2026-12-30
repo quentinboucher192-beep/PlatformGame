@@ -169,6 +169,13 @@ void GameRenderer::render(Renderer& r, ResourceManager& res, GameWorld& world, c
     // The bodies between their last two steps, at their last position after a step that froze them.
     RenderContext ctx{r, res, lights_, world.bodiesAlpha(alpha), world.shownTime(), opt.editor};  // 2.92: the time shown (a held start included)
 
+    // Les passages cachés: what its form has found shows from now on (its cells given back to the room).
+    for (const auto& c : terrain_.camouflage())
+        if (!c.shown)
+            if (const LevelEntity* e = world.entity(c.id); !e || e->removed || !e->camouflaged()) camoShown_.push_back(c.id);
+    for (const std::string& id : camoShown_) terrain_.reveal(id);
+    camoShown_.clear();
+
     if (opt.background) renderBackground(r, world, view, opt.mapView);
     else followRegion(world);  // the pause map's picture: its background is drawn apart, the same region
 

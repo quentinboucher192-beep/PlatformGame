@@ -143,24 +143,63 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
         if (o.type == "solid") solidsByLayer[o.layer].push_back(&o);
         if (o.type == "oneway") platformsByLayer[o.layer].push_back(&o);
     }
+    // Les passages cachés: what is camouflaged takes the material, the decoration and the layer of the solid nearest
+    // to it, its cells laid with that solid's (so the tiles around run on over it, edges and joints alike).
+    struct CamoRect {
+        Rect rect;
+        int mi = 1;
+        bool deco = false;
+        size_t entry = 0;
+    };
+    std::map<std::string, std::vector<CamoRect>> camoByLayer;
+    camo_.clear();
+    if (camouflage_)
+        for (const auto& o : level.objects) {
+            if (o.type == "solid" || !o.prop<bool>("camoufle", false)) continue;
+            const Vec2 c = o.rect.center();
+            const LevelObject* best = nullptr;
+            float bestD = 1e30f;
+            for (const auto& q : level.objects) {
+                if (q.type != "solid" || q.prop<bool>("secret", false)) continue;
+                const LevelLayer* l = level.findLayer(q.layer);
+                if (l && !l->visible) continue;
+                const Rect& b = q.rect;
+                const float dx = std::max({b.x - c.x, 0.0f, c.x - b.right()}), dy = std::max({b.y - c.y, 0.0f, c.y - b.bottom()});
+                if (dx * dx + dy * dy < bestD) bestD = dx * dx + dy * dy, best = &q;
+            }
+            CamoRect cr;
+            cr.rect = o.rect;
+            const std::string m = best ? best->propStr("material", "ruin_stone") : std::string("ruin_stone");
+            for (int i = 0; i < kMaterialCount; ++i)
+                if (m == kMaterials[i]) cr.mi = i + 1;
+            cr.deco = best && best->prop<bool>("decorTop", true);
+            cr.entry = camo_.size();
+            const std::string layerId = best ? best->layer : o.layer;
+            camo_.push_back({o.id, layerId, {}, false});
+            camoByLayer[layerId].push_back(cr);
+        }
     std::set<std::string> layers;
     for (auto& [k, v] : solidsByLayer) layers.insert(k);
     for (auto& [k, v] : platformsByLayer) layers.insert(k);
+    for (auto& [k, v] : camoByLayer) layers.insert(k);
 
     for (const auto& layerId : layers) {
         const auto& solids = solidsByLayer[layerId];
         const auto& plats = platformsByLayer[layerId];
+        const auto& camos = camoByLayer[layerId];
         auto layer = std::make_shared<Layer>();
-        // Tile grid covering every solid of the layer.
+        // Tile grid covering every solid of the layer (and what is camouflaged as one).
         Grid& g = layer->g;
-        if (!solids.empty()) {
+        if (!solids.empty() || !camos.empty()) {
             int minX = INT32_MAX, minY = INT32_MAX, maxX = INT32_MIN, maxY = INT32_MIN;
-            for (const auto* o : solids) {
-                minX = std::min(minX, static_cast<int>(std::floor(o->rect.x / kTile)));
-                minY = std::min(minY, static_cast<int>(std::floor(o->rect.y / kTile)));
-                maxX = std::max(maxX, static_cast<int>(std::ceil(o->rect.right() / kTile)));
-                maxY = std::max(maxY, static_cast<int>(std::ceil(o->rect.bottom() / kTile)));
-            }
+            auto cover = [&](const Rect& r) {
+                minX = std::min(minX, static_cast<int>(std::floor(r.x / kTile)));
+                minY = std::min(minY, static_cast<int>(std::floor(r.y / kTile)));
+                maxX = std::max(maxX, static_cast<int>(std::ceil(r.right() / kTile)));
+                maxY = std::max(maxY, static_cast<int>(std::ceil(r.bottom() / kTile)));
+            };
+            for (const auto* o : solids) cover(o->rect);
+            for (const auto& c : camos) cover(c.rect);
             g.x0 = minX;
             g.y0 = minY;
             g.w = std::max(0, maxX - minX);
@@ -188,6 +227,19 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
                         g.mat[idx] = static_cast<uint8_t>(mi);
                         g.deco[idx] = deco ? 1 : 0;
                         if (!g.secret.empty()) g.secret[idx] = secret ? 1 : 0;
+                    }
+            }
+            // Camouflaged: on the cells no solid holds (the ones given back when it shows, reveal()).
+            for (const auto& c : camos) {
+                const int tx0 = static_cast<int>(std::floor(c.rect.x / kTile)), tx1 = static_cast<int>(std::ceil(c.rect.right() / kTile));
+                const int ty0 = static_cast<int>(std::floor(c.rect.y / kTile)), ty1 = static_cast<int>(std::ceil(c.rect.bottom() / kTile));
+                for (int y = ty0; y < ty1; ++y)
+                    for (int x = tx0; x < tx1; ++x) {
+                        const size_t idx = static_cast<size_t>((y - g.y0) * g.w + (x - g.x0));
+                        if (g.mat[idx]) continue;
+                        g.mat[idx] = static_cast<uint8_t>(c.mi);
+                        g.deco[idx] = c.deco ? 1 : 0;
+                        camo_[c.entry].cells.push_back({x, y});
                     }
             }
         }
@@ -229,6 +281,36 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
             }
         }
     }
+}
+
+void TerrainRenderer::reveal(const std::string& objectId) {
+    for (Camo& c : camo_) {
+        if (c.shown || c.id != objectId) continue;
+        c.shown = true;
+        for (const std::string& id : {c.layer, c.layer + "#secret"}) {
+            auto layer = layers_.find(id);
+            if (layer == layers_.end()) continue;
+            Grid& g = layer->second->g;
+            std::set<std::pair<int, int>> stale;  // the chunks its cells and their neighbours are drawn in
+            for (const auto& [x, y] : c.cells) {
+                if (x < g.x0 || y < g.y0 || x >= g.x0 + g.w || y >= g.y0 + g.h) continue;
+                const size_t idx = static_cast<size_t>((y - g.y0) * g.w + (x - g.x0));
+                g.mat[idx] = 0;
+                g.deco[idx] = 0;
+                for (int dy = -1; dy <= 1; ++dy)
+                    for (int dx = -1; dx <= 1; ++dx) stale.insert({floorDiv(x + dx, kChunkTiles), floorDiv(y + dy, kChunkTiles)});
+            }
+            if (auto list = chunks_.find(id); list != chunks_.end())
+                for (Chunk& ch : list->second)
+                    if (stale.count({ch.cx, ch.cy})) ch.tex.reset();  // baked again when next drawn (render)
+        }
+    }
+}
+
+bool TerrainRenderer::camouflaged(const std::string& objectId) const {
+    for (const Camo& c : camo_)
+        if (c.id == objectId) return !c.shown;
+    return false;
 }
 
 size_t TerrainRenderer::pendingChunks() const {

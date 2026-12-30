@@ -69,6 +69,19 @@ public:
     /// their texture when they have one, else tile by tile in the view. Nothing baked, kept, released nor asked ahead.
     void renderStill(Renderer& r, const std::string& layerId, const std::function<bool(const Rect&)>& shown) const;
     void clear();
+    /// Les passages cachés: whether prepare() bakes the objects with the prop « camoufle » as the rock next to them
+    /// (true; the level editor: false, they show as they are). Set before build()/prepare().
+    void setCamouflage(bool on) { camouflage_ = on; }
+    /// The objects baked as rock (their ids), each until reveal(): its cells given back (empty), the chunks they
+    /// touch baked again when next drawn. Display only.
+    struct Camo {
+        std::string id, layer;
+        std::vector<std::pair<int, int>> cells;  // the tiles it laid (those no solid held)
+        bool shown = false;
+    };
+    const std::vector<Camo>& camouflage() const { return camo_; }
+    void reveal(const std::string& objectId);
+    bool camouflaged(const std::string& objectId) const;
     const Tileset* tileset(const std::string& material) const;
     /// Chunks baked and held now, and what they weigh (2.151).
     size_t chunkCount() const;
@@ -99,6 +112,8 @@ private:
     std::map<std::string, int> platformRows_;
     std::map<std::string, std::vector<Chunk>> chunks_;  // every chunk of each layer, in drawing order (cx, then cy)
     double testClock_ = -1.0;
+    bool camouflage_ = true;
+    std::vector<Camo> camo_;
 };
 
 }  // namespace cosmic

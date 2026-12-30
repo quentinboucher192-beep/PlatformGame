@@ -5,8 +5,9 @@ champion, seigneur : leur durcissement est celui des boss) ni une monture. Les c
 chaque région restent la base ; cette passe les règle tous dans le même sens :
 
 * des tirs plus rapides : ×1,5, davantage pour les tirs lents qu'on évitait en marchant (une vitesse v sous 100 px/s gagne
-  encore la moitié de ce qui lui manque pour 100) ; un tir qui suit Nova reste plus lent qu'elle (`HOMING_MAX`) ; jamais
-  plus de `SHOT_MAX` ; les ruées, les piqués et les charges vont 30 % plus vite, les bonds atterrissent plus tôt ;
+  encore la moitié de ce qui lui manque pour 100) ; un tir droit que sa gravité courbe garde son chemin (gravité × k²) ;
+  un tir qui suit Nova reste plus lent qu'elle (`HOMING_MAX`) ; jamais plus de `SHOT_MAX` ; les ruées, les piqués et les
+  charges vont 30 % plus vite, les bonds atterrissent plus tôt ;
 * plus agressives : elles voient Nova de plus loin (×1,5, au moins +80 px), la gardent en vue plus longtemps, la
   poursuivent plus vite, tirent de plus loin et s'approchent davantage, avec moins de temps mort (récupération × 0,75,
   attente entre deux attaques × 0,65) ; l'annonce de chaque attaque (`telegraph`) ne change pas : un coup reste lisible ;
@@ -32,6 +33,8 @@ FORGE, CRISTAL = 3, 7
 
 # Les types dont `projectileSpeed` est la vitesse d'un tir (ou d'une onde) qu'on doit esquiver.
 TIRS = {"projectile", "spread", "arc", "rain", "spiral", "ring", "slam", "tracker", "eruption"}
+# Les tirs droits dont la gravité courbe le chemin (l'arc, lui, vise où il tombe : Enemy::fireProjectiles).
+GRAVES = {"projectile", "spread", "spiral"}
 CORPS = {"melee", "lunge", "charge", "dive", "leap", "slam", "blink", "shell", "sweep"}
 RUEES = {"lunge", "charge", "dive"}
 DE_LOIN = {"projectile", "spread", "arc", "rain", "spiral", "laser", "eruption", "cloud_shot", "missile", "prism"}
@@ -135,7 +138,11 @@ def durcir(d, region):
     for a in d["attacks"]:
         t = a["type"]
         if t in TIRS and "projectileSpeed" in a:
-            a["projectileSpeed"] = _tir(a["projectileSpeed"], a.get("homing", 0) > 0)
+            v = a["projectileSpeed"]
+            a["projectileSpeed"] = _tir(v, a.get("homing", 0) > 0)
+            if t in GRAVES and a.get("gravity") and v > 0:
+                # Un tir qui retombe (ou qui monte, aux Jardins) garde son chemin, parcouru plus vite : sa gravité × k².
+                a["gravity"] = round(a["gravity"] * (a["projectileSpeed"] / v) ** 2)
         if t in RUEES:
             a["lungeSpeed"] = round(min(a.get("lungeSpeed", 260) * 1.3, max(a.get("lungeSpeed", 260), LUNGE_MAX)))
         if t == "leap":
