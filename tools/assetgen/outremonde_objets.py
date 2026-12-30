@@ -70,6 +70,7 @@ SH = {
     "fountain": '<path d="M3 15h18l-2 6H5z" fill="C1"/><path d="M12 15V7M12 7c-3 0-5 3-5 6M12 7c3 0 5 3 5 6" fill="none" stroke="C2" stroke-width="1.6"/>',
     "statue": '<rect x="7" y="18" width="10" height="3" fill="C2"/><circle cx="12" cy="6" r="3" fill="C1"/><path d="M8 18l1-8h6l1 8z" fill="C1"/>',
     "coin": '<circle cx="12" cy="12" r="8" fill="C1"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="C2" stroke-width="1.5"/>',
+    "scroll": '<rect x="5" y="5" width="14" height="14" rx="1" fill="#e9dcc0"/><path d="M7 9h10M7 12h10M7 15h6" stroke="#9c8a62" stroke-width="1"/><rect x="3" y="3" width="18" height="3" rx="1.5" fill="C2"/><rect x="3" y="18" width="18" height="3" rx="1.5" fill="C2"/><circle cx="16.5" cy="15.5" r="3" fill="C1"/>',
     "book": '<rect x="5" y="3" width="14" height="18" rx="1.5" fill="C1"/><rect x="7" y="3" width="2" height="18" fill="C2"/>',
     "battery": '<rect x="3" y="7" width="15" height="10" rx="2" fill="C1"/><rect x="18" y="10" width="2.5" height="4" fill="C1"/><rect x="5" y="9" width="8" height="6" fill="C2"/>',
     "whistle": '<path d="M3 10h9a5 5 0 1 1-1 7H6a3 3 0 0 1-3-3z" fill="C1"/><circle cx="15" cy="14" r="2" fill="C2"/>',
@@ -118,6 +119,20 @@ LOOKS = [
     ("perle", "pearl", "#f4f0ff", "#9fb3ff"), ("ambre", "amber", "#ffb347", "#fff3b0"), ("lune", "glassmoon", "#d8e4ff", "#7d86c0"),
     ("combinaison", "suit", "#b88a5a", "#ff8a3a"),
     ("lanterne_braise", "lantern", "#c2481c", "#ff9a3a"),
+    # 2.244: the sand glass of the Sables creux, and the plans of the armours of the regions (their seal, its colour)
+    ("verre", "ore", "#bfeee2", "#d8a868"),
+    ("plan_eclaircie", "scroll", "#e6eeff", "#7a5a32"),
+    ("plan_croute", "scroll", "#deb068", "#7a5a32"),
+    ("plan_tison", "scroll", "#ff8030", "#7a5a32"),
+    ("plan_chaudronne", "scroll", "#b87046", "#7a5a32"),
+    ("plan_conque", "scroll", "#78c8dc", "#7a5a32"),
+    ("plan_ressort", "scroll", "#dcba5c", "#7a5a32"),
+    ("plan_corolle", "scroll", "#ff96c4", "#7a5a32"),
+    ("plan_halo", "scroll", "#e2dec8", "#7a5a32"),
+    ("plan_proue", "scroll", "#b08054", "#7a5a32"),
+    ("plan_facette", "scroll", "#aa8cff", "#7a5a32"),
+    ("plan_unisson", "scroll", "#ff7896", "#7a5a32"),
+    ("plan_veilleuse", "scroll", "#ffe8a0", "#7a5a32"),
 ]
 HUD = [("vie", "life", "#e8eef5", "#f2c36b"), ("eclats", "shard", "#39f0d8", "#0f8f83"), ("bourse", "purse", "#c58d55", "#f2c36b"),
        ("sac", "bag", "#c58d55", "#7a4a1e"), ("libre", "slot", "#6a7396", "#6a7396")]

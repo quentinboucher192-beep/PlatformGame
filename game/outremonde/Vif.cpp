@@ -1,6 +1,7 @@
 #include "game/outremonde/Vif.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <format>
 #include <utility>
@@ -10,6 +11,8 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/outremonde/Partie.h"
+#include "engine/core/DetMath.h"
+#include "game/gameplay/Projectile.h"
 
 namespace cosmic::outremonde {
 
@@ -26,7 +29,7 @@ constexpr size_t kIdMax = 64;
 constexpr size_t kInconnuesMax = 16, kInconnueMax = 32;
 constexpr Color kRose{232, 176, 200, 255};
 
-// The order of the enum.
+// The order of the enum. 2.244: one a region, each with its plan in a detour of it and 6 of its materials.
 const ArmureInfo kArmures[static_cast<int>(Armure::Count)] = {
     {"", "", "", "", "", 0},
     {"ramure", "La Ramure",
@@ -37,7 +40,64 @@ const ArmureInfo kArmures[static_cast<int>(Armure::Count)] = {
      "Quand une plaque se brise, la créature qui a frappé est marquée 8 s (une seule à la fois, la dernière) : bats-la, et la plaque revient. "
      "Gardien : 8 coups pendant ces 8 s, une fois toutes les 20 s. Jamais une créature appelée.",
      "sprites/objects/outremonde_armure_rancune.png", "sprites/objects/outremonde_armure_rancune.json", 4},
+    {"eclaircie", "L'Éclaircie",
+     "Quand une plaque se brise, un éclair frappe la créature qui t'a touchée : 2 dégâts, même à un gardien. Sans effet sur un coup sans auteur.",
+     "sprites/objects/outremonde_armure_eclaircie.png", "sprites/objects/outremonde_armure_eclaircie.json", 5, "nuages", "plan_eclaircie", "perle", 6},
+    {"croute", "La Croûte de sable",
+     "Quand une plaque se brise, la créature qui t'a frappée s'enlise 3 s : elle ne bouge plus et n'attaque plus. Sans effet sur les gardiens, ni sur un coup sans auteur.",
+     "sprites/objects/outremonde_armure_croute.png", "sprites/objects/outremonde_armure_croute.json", 6, "sables", "plan_croute", "verre", 6},
+    {"tison", "Le Tison",
+     "Quand une plaque se brise, une flaque de métal brûlant reste 4 s à tes pieds : 1 dégât par seconde à chaque créature qui s'y tient.",
+     "sprites/objects/outremonde_armure_tison.png", "sprites/objects/outremonde_armure_tison.json", 7, "forge", "plan_tison", "ferraille", 6},
+    {"chaudronne", "La Chaudronne",
+     "Quand une plaque se brise, un nuage de vapeur te cache 3 s : les créatures te perdent de vue. Les gardiens te voient toujours.",
+     "sprites/objects/outremonde_armure_chaudronne.png", "sprites/objects/outremonde_armure_chaudronne.json", 8, "conduits", "plan_chaudronne", "ferraille", 6},
+    {"conque", "La Conque",
+     "Quand une plaque se brise, un chant d'eau ralentit de moitié pendant 3 s les créatures à 5 tuiles, et les tirs en vol autour de toi. Un gardien ne ralentit pas, ses tirs si.",
+     "sprites/objects/outremonde_armure_conque.png", "sprites/objects/outremonde_armure_conque.json", 9, "lacs", "plan_conque", "bois", 6},
+    {"ressort", "Le Grand Ressort",
+     "Quand une plaque se brise, tu reprends 75 d'énergie d'un coup.",
+     "sprites/objects/outremonde_armure_ressort.png", "sprites/objects/outremonde_armure_ressort.json", 10, "cite", "plan_ressort", "cristal", 6},
+    {"corolle", "La Corolle",
+     "Quand une plaque se brise, 3 pétales filent vers les créatures les plus proches, à 8 tuiles au plus : 1 dégât chacun.",
+     "sprites/objects/outremonde_armure_corolle.png", "sprites/objects/outremonde_armure_corolle.json", 11, "jardins", "plan_corolle", "soie", 6},
+    {"halo", "Le Halo",
+     "Quand une plaque se brise, ses éclats tournent 5 s autour de toi : 1 dégât à chaque créature touchée, une fois par seconde.",
+     "sprites/objects/outremonde_armure_halo.png", "sprites/objects/outremonde_armure_halo.json", 12, "archipel", "plan_halo", "pierre", 6},
+    {"proue", "La Figure de proue",
+     "Quand une plaque se brise, un reflet de toi reste sur place 4 s : les créatures s'en prennent à lui.",
+     "sprites/objects/outremonde_armure_proue.png", "sprites/objects/outremonde_armure_proue.json", 13, "ciel", "plan_proue", "ferraille", 6},
+    {"facette", "La Facette",
+     "Quand une plaque se brise, pendant 4 s, les tirs des créatures qui te touchent repartent vers leur tireur sans te blesser.",
+     "sprites/objects/outremonde_armure_facette.png", "sprites/objects/outremonde_armure_facette.json", 14, "cristal", "plan_facette", "cristal", 6},
+    {"unisson", "L'Unisson",
+     "Porte à la fois l'effet de deux autres armures que tu possèdes : quand tu la portes, choisis-les ici avec « Lier ».",
+     "sprites/objects/outremonde_armure_unisson.png", "sprites/objects/outremonde_armure_unisson.json", 15, "coeur", "plan_unisson", "*", 2},
+    {"veilleuse", "La Veilleuse",
+     "Quand une plaque se brise, une lumière blanche emplit la salle : les créatures qui s'y trouvent restent éblouies 2 s. Sans effet sur les gardiens.",
+     "sprites/objects/outremonde_armure_veilleuse.png", "sprites/objects/outremonde_armure_veilleuse.json", 16, "galeries", "plan_veilleuse", "soie", 6},
 };
+
+/// The colour of its shards (the drawing's own: tools/assetgen/outremonde_armures_regions.py).
+Color teinteArmure(Armure a) {
+    switch (a) {
+        case Armure::Ramure: return {206, 176, 128, 255};
+        case Armure::Rancune: return {196, 74, 84, 255};
+        case Armure::Eclaircie: return {236, 244, 255, 255};
+        case Armure::Croute: return {222, 176, 104, 255};
+        case Armure::Tison: return {255, 128, 48, 255};
+        case Armure::Chaudronne: return {176, 196, 206, 255};
+        case Armure::Conque: return {120, 200, 220, 255};
+        case Armure::Ressort: return {222, 186, 92, 255};
+        case Armure::Corolle: return {255, 150, 196, 255};
+        case Armure::Halo: return {226, 222, 200, 255};
+        case Armure::Proue: return {176, 128, 84, 255};
+        case Armure::Facette: return {170, 140, 255, 255};
+        case Armure::Unisson: return {255, 120, 150, 255};
+        case Armure::Veilleuse: return {255, 232, 160, 255};
+        default: return {196, 74, 84, 255};
+    }
+}
 
 uint16_t bit(Armure a) { return static_cast<uint16_t>(1u << static_cast<int>(a)); }
 bool bonId(const std::string& s) { return !s.empty() && s.size() <= kIdMax; }
@@ -51,6 +111,27 @@ Armure armureDe(const std::string& id) {
     for (int i = 1; i < static_cast<int>(Armure::Count); ++i)
         if (id == kArmures[i].id) return static_cast<Armure>(i);
     return Armure::Count;
+}
+
+Armure armureDuPlan(const std::string& objet) {
+    for (int i = 1; i < static_cast<int>(Armure::Count); ++i)
+        if (*kArmures[i].plan && objet == kArmures[i].plan) return static_cast<Armure>(i);
+    return Armure::Count;
+}
+
+std::vector<std::pair<std::string, int>> materiaux(Armure a) {
+    std::vector<std::pair<std::string, int>> out;
+    const ArmureInfo& info = armureInfo(a);
+    if (std::string(info.materiau) != "*") {
+        if (*info.materiau) out.emplace_back(info.materiau, info.combien);
+        return out;
+    }
+    for (int i = 1; i < static_cast<int>(Armure::Count); ++i) {  // each material once, in the order of the armours
+        const std::string m = kArmures[i].materiau;
+        if (m.empty() || m == "*" || std::any_of(out.begin(), out.end(), [&](const auto& p) { return p.first == m; })) continue;
+        out.emplace_back(m, info.combien);
+    }
+    return out;
 }
 
 int gagnes(int64_t points) {
@@ -70,14 +151,37 @@ int Vif::disponibles(bool mini) const { return mini ? (entieres > 0 && !miniBris
 
 bool Vif::possede(Armure a) const { return a > Armure::Aucune && a < Armure::Count && (armures & bit(a)) != 0; }
 
+bool Vif::connait(Armure a) const {
+    if (a <= Armure::Aucune || a >= Armure::Count) return false;
+    return !*armureInfo(a).plan || (plans & bit(a)) != 0;
+}
+
+std::vector<Armure> Vif::effets() const {
+    if (portee != Armure::Unisson) return {portee};
+    return liens;
+}
+
 Json Vif::toJson() const {
     Json owned = Json::array();
     for (int i = 1; i < static_cast<int>(Armure::Count); ++i)
         if (possede(static_cast<Armure>(i))) owned.push_back(kArmures[i].id);
     for (const std::string& id : inconnues) owned.push_back(id);
-    return Json{{"points", points}, {"depenses", depenses}, {"armures", std::move(owned)}, {"portee", armureInfo(portee).id},
-                {"verses", verses}, {"entieres", entieres}, {"mini_brisee", miniBrisee}, {"especes", especes},
-                {"repos", repos}, {"payes", payes}, {"dits", dits}};
+    Json j{{"points", points}, {"depenses", depenses}, {"armures", std::move(owned)}, {"portee", armureInfo(portee).id},
+           {"verses", verses}, {"entieres", entieres}, {"mini_brisee", miniBrisee}, {"especes", especes},
+           {"repos", repos}, {"payes", payes}, {"dits", dits}};
+    // 2.244: written only once there is something to write (an older save reads the same)
+    if (plans != 0) {
+        Json appris = Json::array();
+        for (int i = 1; i < static_cast<int>(Armure::Count); ++i)
+            if (plans & bit(static_cast<Armure>(i))) appris.push_back(kArmures[i].id);
+        j["plans"] = std::move(appris);
+    }
+    if (!liens.empty()) {
+        Json l = Json::array();
+        for (Armure a : liens) l.push_back(armureInfo(a).id);
+        j["liens"] = std::move(l);
+    }
+    return j;
 }
 
 Vif Vif::fromJson(const Json& j) {
@@ -104,6 +208,16 @@ Vif Vif::fromJson(const Json& j) {
         for (int i = 1; i < static_cast<int>(Armure::Count) && v.portee == Armure::Aucune; ++i)
             if (v.possede(static_cast<Armure>(i))) v.portee = static_cast<Armure>(i);
     }
+    if (const Json a = jfield(j, "plans"); a.is_array())
+        for (const Json& id : a)
+            if (id.is_string())
+                if (const Armure k = armureDe(id.get<std::string>()); k != Armure::Count && *armureInfo(k).plan) v.plans = static_cast<uint16_t>(v.plans | bit(k));
+    if (const Json a = jfield(j, "liens"); a.is_array())
+        for (const Json& id : a) {
+            if (!id.is_string() || v.liens.size() >= static_cast<size_t>(kLiensMax)) continue;
+            const Armure k = armureDe(id.get<std::string>());
+            if (k != Armure::Count && k != Armure::Unisson && v.possede(k) && std::find(v.liens.begin(), v.liens.end(), k) == v.liens.end()) v.liens.push_back(k);
+        }
     v.verses = v.plaques() > 0 ? static_cast<int>(whole("verses", 0, 0, kVersesMax)) : 0;
     v.entieres = static_cast<int>(whole("entieres", v.plaques(), 0, v.plaques()));
     v.miniBrisee = jget<bool>(j, "mini_brisee", false) && v.entieres < v.plaques();
@@ -252,6 +366,10 @@ void Partie::demarrerVif(GameWorld& w) {
     depuisSeuil_ = salle_ >= 0 && salles_.rooms[static_cast<size_t>(salle_)].kind == "seuil";
     baliseVue_ = w.checkpointId();
     souffle_ = false;
+    attente_.clear();
+    frappeur_ = 0;
+    durables_ = {};
+    w.player().voile = w.player().reflet = 0;
     marque_ = 0;
     marqueReste_ = coups_ = gardienRepos_ = 0;
     gestes_.fill(0);
@@ -264,6 +382,10 @@ void Partie::apresPasVif(GameWorld& w) {
         souffle_ = false;
         souffler(w);
     }
+    // 2.244: the effects of the blow of this step, at its end (as the gust: a creature's step sets its speed again), then
+    // what lasts. In the order of the armours: the same step gives the same world.
+    for (const Armure a : std::exchange(attente_, {})) effet(w, a);
+    durer(w);
     const Player& p = w.player();
     if (!p.alive()) return;
     // Not modifie_: it would write the whole file at every step. The count goes with the next write.
@@ -314,14 +436,21 @@ int Partie::prendCoup(GameWorld& w, int degats) {
     vue_.brisMini = mini;
     vue_.brisA = w.time();
     vue_.brisOu = at;
-    const Color eclats = vif.portee == Armure::Ramure ? Color{206, 176, 128, 255} : Color{196, 74, 84, 255};
+    const Color eclats = teinteArmure(vif.portee);
     w.playSound("sounds/shell_shatter.wav", at, 0.8f);
     w.particles().emit("shield_shatter", at, 1.0f, {}, &eclats);
-    // Its effect, once a blow whatever it broke.
-    switch (vif.portee) {
+    // Its effect, once a blow whatever it broke (the Unisson: each of the two it carries).
+    souffleOu_ = at;
+    frappeur_ = w.hurtEnemyUid();
+    for (const Armure effet : vif.effets()) switch (effet) {
         case Armure::Ramure:
-            souffleOu_ = at;
             souffle_ = true;  // at the end of the step: the blow falls inside a creature's step, which sets its speed again
+            break;
+        case Armure::Aucune:
+        case Armure::Unisson:
+        case Armure::Count: break;
+        default:
+            if (std::find(attente_.begin(), attente_.end(), effet) == attente_.end()) attente_.push_back(effet);
             break;
         case Armure::Rancune: {
             const uint32_t uid = w.hurtEnemyUid();
@@ -337,7 +466,6 @@ int Partie::prendCoup(GameWorld& w, int degats) {
             w.particles().emit("rune_burst", e->center(), 1.0f);
             break;
         }
-        default: break;
     }
     return degats - prises;
 }
@@ -396,6 +524,180 @@ void Partie::souffler(GameWorld& w) {
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------- the effects
+// 2.244 (simulation 52): the armours of the regions. A creature « ordinaire »: alive, awake, touchable, not a guardian.
+
+namespace {
+bool ordinaire(const Enemy& e) { return e.alive() && !e.dormant() && !e.intangible() && !e.def().isBoss; }
+bool touchable(const Enemy& e) { return e.alive() && !e.dormant() && !e.intangible(); }
+}  // namespace
+
+void Partie::blesser(GameWorld& w, Enemy& e, Vec2 from) {
+    DamageInfo d;
+    d.amount = 1.0f;
+    d.type = DamageType::Impulse;
+    d.source = from;
+    d.knockback = 60.0f;
+    d.fromPlayer = true;
+    e.takeDamage(w, d);
+}
+
+void Partie::effet(GameWorld& w, Armure a) {
+    Player& p = w.player();
+    const Vec2 at = souffleOu_;
+    const Color teinte = teinteArmure(a);
+    switch (a) {
+        case Armure::Eclaircie: {
+            Enemy* e = frappeur_ != 0 ? w.findEnemy(frappeur_) : nullptr;
+            if (!e || !touchable(*e)) break;
+            DamageInfo d;
+            d.amount = kEclairDegats;
+            d.type = DamageType::Impulse;
+            d.source = e->center() - Vec2{0.0f, 32.0f};
+            d.knockback = 80.0f;
+            d.fromPlayer = true;
+            durables_.eclair = 30;  // a quarter of a second, for the eyes
+            durables_.eclairOu = e->center();
+            e->takeDamage(w, d);
+            w.flash(Color{220, 230, 255, 90}, 0.12f);
+            w.playSound("sounds/laser_fire.wav", durables_.eclairOu, 0.7f, 0.8f);
+            break;
+        }
+        case Armure::Veilleuse: {
+            // The whole room she stands in (or what is near her outside every room): every ordinary creature dazzled.
+            const Rect salle = salle_ >= 0 ? salles_.rooms[static_cast<size_t>(salle_)].rect
+                                           : Rect::fromCenter(at, {2.0f * kEclaircieRayon, 2.0f * kEclaircieRayon});
+            w.flash(Color{255, 255, 255, 170}, 0.25f);
+            w.playSound("sounds/story_glow.wav", at, 0.8f);
+            vue_.eclairA = w.time();
+            for (auto& it : w.enemies())
+                if (ordinaire(*it) && salle.contains(it->center())) EnemyMechanics::stun(*it, w, kEclaircieTemps / 120.0f);
+            break;
+        }
+        case Armure::Croute: {
+            Enemy* e = frappeur_ != 0 ? w.findEnemy(frappeur_) : nullptr;
+            if (!e || !ordinaire(*e)) break;
+            EnemyMechanics::stun(*e, w, kCrouteTemps / 120.0f);
+            durables_.croute = kCrouteTemps;
+            durables_.enlisee = e->uid();
+            e->vel = {0.0f, std::max(0.0f, e->vel.y)};
+            w.particles().emit("sand_drift", e->box.bottomCenter(), 1.2f, {}, &teinte);
+            w.playSound("sounds/land.wav", e->center(), 0.6f, 0.7f);
+            break;
+        }
+        case Armure::Tison: {
+            // At her feet, on the ground she stood on (in the air: where she is).
+            const float sol = p.grounded() ? p.box.bottom() : at.y + 8.0f;
+            durables_.flaque = {at.x - kTisonLarge * 0.5f, sol - 16.0f, kTisonLarge, 16.0f};
+            durables_.tison = kTisonTemps;
+            w.playSound("sounds/lava_bubble.wav", at, 0.7f);
+            break;
+        }
+        case Armure::Chaudronne:
+            p.voile = kVoileTemps;
+            w.particles().emit("steam_burst", at, 1.6f, {}, &teinte);
+            w.playSound("sounds/story_steam.wav", at, 0.7f);
+            break;
+        case Armure::Conque:
+            durables_.conque = kConqueTemps;
+            durables_.conqueOu = at;
+            for (auto& it : w.enemies())
+                if (ordinaire(*it) && distance(it->center(), at) < kConqueRayon) it->slowDown(kConqueTemps / 120.0f);
+            for (Projectile& q : w.projectiles())
+                if (!q.fromPlayer && distance(q.pos, at) < kConqueRayon) {
+                    q.vel = q.vel * 0.5f;
+                    q.st.speed *= 0.5f;
+                }
+            w.playSound("sounds/story_bubbles.wav", at, 0.7f);
+            break;
+        case Armure::Ressort:
+            p.addEnergy(kRessortEnergie);
+            w.particles().emit("energy_gain", p.center(), 1.0f, {}, &teinte);
+            w.playSound("sounds/power_unlock.wav", at, 0.5f, 1.4f);
+            break;
+        case Armure::Corolle: {
+            // The nearest ones, each its petal (by distance, then by uid: the same world draws the same).
+            std::vector<std::pair<float, const Enemy*>> pres;
+            for (const auto& it : w.enemies())
+                if (touchable(*it))
+                    if (const float d = distance(it->center(), at); d < kCorolleRayon) pres.emplace_back(d, it.get());
+            std::sort(pres.begin(), pres.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first < y.first : x.second->uid() < y.second->uid(); });
+            for (size_t i = 0; i < pres.size() && i < static_cast<size_t>(kCorollePetales); ++i) durables_.petales.push_back({at, pres[i].second->uid()});
+            w.playSound("sounds/root_burst.wav", at, 0.6f);
+            break;
+        }
+        case Armure::Halo:
+            durables_.halo = kHaloTemps;
+            w.playSound("sounds/shield_up.wav", at, 0.5f, 1.3f);
+            break;
+        case Armure::Proue:
+            w.setDecoy(at, kProueTemps / 120.0f, p.facing);
+            w.playSound("sounds/decoy_spawn.wav", at, 0.7f);
+            break;
+        case Armure::Facette:
+            p.reflet = kFacetteTemps;
+            w.particles().emit("parry_flash", p.center(), 1.0f);
+            w.playSound("sounds/shield_block.wav", at, 0.6f, 1.6f);
+            break;
+        default: break;
+    }
+}
+
+void Partie::durer(GameWorld& w) {
+    Player& p = w.player();
+    Durables& d = durables_;
+    ++d.pas;
+    if (p.voile > 0) --p.voile;
+    if (p.reflet > 0) --p.reflet;
+    if (d.conque > 0) --d.conque;
+    if (d.croute > 0) --d.croute;
+    if (d.eclair > 0) --d.eclair;
+    auto uneFois = [&](const Enemy& e) {  // once a second each
+        const auto it = d.touches.find(e.uid());
+        if (it != d.touches.end() && d.pas - it->second < 120) return false;
+        d.touches[e.uid()] = d.pas;
+        return true;
+    };
+    if (d.tison > 0) {
+        --d.tison;
+        for (auto& it : w.enemies())
+            if (touchable(*it) && it->box.intersects(d.flaque) && uneFois(*it)) blesser(w, *it, d.flaque.center());
+    }
+    if (d.halo > 0) {
+        --d.halo;
+        const Vec2 c = halo(w);
+        const Rect zone = Rect::fromCenter(c, {kHaloTaille, kHaloTaille});
+        for (auto& it : w.enemies())
+            if (touchable(*it) && it->box.intersects(zone) && uneFois(*it)) blesser(w, *it, c);
+    }
+    // The petals fly to their creature; one gone first: the petal falls.
+    const float pasVol = static_cast<float>(kCorolleVitesse) / 120.0f;
+    for (size_t i = 0; i < d.petales.size();) {
+        Petale& q = d.petales[i];
+        Enemy* e = w.findEnemy(q.cible);
+        bool fini = !e || !touchable(*e);
+        if (!fini) {
+            const Vec2 vers = e->center() - q.pos;
+            if (vers.length() <= pasVol + 4.0f) {
+                blesser(w, *e, q.pos);
+                w.particles().emit("aethra_petals", e->center(), 1.0f);
+                fini = true;
+            } else {
+                q.pos = q.pos + vers.normalized() * pasVol;
+            }
+        }
+        if (fini) d.petales.erase(d.petales.begin() + static_cast<std::ptrdiff_t>(i));
+        else ++i;
+    }
+    if (d.tison == 0 && d.halo == 0 && !d.touches.empty()) d.touches.clear();
+}
+
+Vec2 Partie::halo(const GameWorld& w) const {
+    // One turn a second around her, from her right.
+    const float a = static_cast<float>(kHaloTemps - durables_.halo) * (2.0f * kPi / 120.0f);
+    return w.player().center() + Vec2{dmath::cos(a), dmath::sin(a)} * kHaloRayon;
+}
+
 // ----------------------------------------------------------------------------------------------------------- the orders
 
 const CheckpointEntity* Partie::balisePres(const GameWorld& w) const {
@@ -407,11 +709,26 @@ const CheckpointEntity* Partie::balisePres(const GameWorld& w) const {
     return nullptr;
 }
 
+bool Partie::armureMontree(Armure a) const {
+    if (a <= Armure::Aucune || a >= Armure::Count) return false;
+    const std::string region = armureInfo(a).region;
+    if (region.empty() || vif.possede(a) || vif.connait(a)) return true;
+    return std::any_of(salles_.rooms.begin(), salles_.rooms.end(), [&](const Room& r) { return r.region == region; });  // a region built
+}
+
+std::string Partie::nomRegion(const std::string& id) const {
+    for (const Region& r : salles_.regions)
+        if (r.id == id && !r.name.empty()) return r.name;
+    return id;
+}
+
 bool Partie::presBalise(const GameWorld& w) const { return balisePres(w) != nullptr; }
 
 int Partie::prixVif(Commande k) const {
     switch (k.ordre) {
-        case Ordre::VifForger: return vif.plaques() == 0 ? kPrixPremiere : kPrixArmure;
+        case Ordre::VifForger:
+            if (static_cast<Armure>(k.a) == Armure::Unisson) return kPrixUnisson;
+            return vif.plaques() == 0 ? kPrixPremiere : kPrixArmure;
         case Ordre::VifVerser: return 1;
         case Ordre::VifReparer: return kPrixReparer;
         default: return 0;
@@ -422,12 +739,26 @@ std::string Partie::refusVif(const GameWorld& w, Commande k) const {
     if (!presBalise(w)) return "Approche-toi d'une balise allumée pour toucher à ton armure.";
     const Armure a = static_cast<Armure>(k.a);
     switch (k.ordre) {
-        case Ordre::VifForger:
+        case Ordre::VifForger: {
             if (vif.possede(a)) return "Cette armure est déjà à toi.";
+            if (!vif.connait(a)) return "Il te manque son plan : il attend dans un détour de sa région.";
+            if (a == Armure::Unisson && std::popcount(static_cast<unsigned>(vif.armures)) < kLiensMax) return "Forge d'abord deux autres armures.";
+            std::string manque;
+            for (const auto& [id, n] : materiaux(a))
+                if (const int il = n - etat.sac.compte(id); il > 0) {
+                    const Objet* o = cat_.objet(id);
+                    manque += (manque.empty() ? "" : ", ") + std::format("{} : {}", o ? o->name : id, il);
+                }
+            if (!manque.empty()) return "Il te manque dans le sac : " + manque + ".";
             break;
+        }
         case Ordre::VifPorter:
             if (!vif.possede(a)) return "Tu n'as pas encore cette armure.";
             if (vif.portee == a) return "Tu portes déjà cette armure.";
+            break;
+        case Ordre::VifLier:
+            if (vif.portee != Armure::Unisson) return "Porte d'abord l'Unisson.";
+            if (a == Armure::Unisson || !vif.possede(a)) return "Tu n'as pas encore cette armure.";
             break;
         case Ordre::VifVerser:
             if (vif.armures == 0) return "Forge d'abord une armure.";
@@ -445,7 +776,7 @@ std::string Partie::refusVif(const GameWorld& w, Commande k) const {
 
 void Partie::ordreVif(GameWorld& w, Commande k) {
     const Armure a = static_cast<Armure>(k.a);
-    if ((k.ordre == Ordre::VifForger || k.ordre == Ordre::VifPorter) && (a == Armure::Aucune || a >= Armure::Count)) return;
+    if ((k.ordre == Ordre::VifForger || k.ordre == Ordre::VifPorter || k.ordre == Ordre::VifLier) && (a == Armure::Aucune || a >= Armure::Count)) return;
     if (!w.player().alive() || suite_ != Suite::Aucune) return;
     if (const std::string refus = refusVif(w, k); !refus.empty()) {
         repondre(w, refus);
@@ -458,12 +789,28 @@ void Partie::ordreVif(GameWorld& w, Commande k) {
             if (k.ordre == Ordre::VifForger) {
                 if (vif.plaques() == 0) vif.entieres = 1;  // the first comes with its plate
                 vif.armures = static_cast<uint16_t>(vif.armures | bit(a));
+                for (const auto& [id, n] : materiaux(a)) etat.sac.retirer(id, n);  // refusVif counted them in the bag
             }
+            if (a == Armure::Unisson && vif.liens.empty())  // the first two owned, until she chooses
+                for (int i = 1; i < static_cast<int>(Armure::Count) && vif.liens.size() < static_cast<size_t>(kLiensMax); ++i)
+                    if (static_cast<Armure>(i) != Armure::Unisson && vif.possede(static_cast<Armure>(i))) vif.liens.push_back(static_cast<Armure>(i));
             vif.portee = a;
             marque_ = 0;
             marqueReste_ = coups_ = 0;
             if (k.ordre == Ordre::VifForger) repondre(w, std::format("Armure forgée et portée : {}.", armureInfo(a).nom));
             else repondre(w, std::format("Armure portée : {}.", armureInfo(a).nom));
+            break;
+        case Ordre::VifLier:
+            if (const auto it = std::find(vif.liens.begin(), vif.liens.end(), a); it != vif.liens.end()) {
+                vif.liens.erase(it);
+                repondre(w, std::format("L'Unisson ne porte plus : {}.", armureInfo(a).nom));
+            } else {
+                if (vif.liens.size() >= static_cast<size_t>(kLiensMax)) vif.liens.erase(vif.liens.begin());  // the oldest one leaves
+                vif.liens.push_back(a);
+                repondre(w, std::format("L'Unisson porte aussi : {}.", armureInfo(a).nom));
+            }
+            marque_ = 0;
+            marqueReste_ = coups_ = 0;
             break;
         case Ordre::VifVerser:
             ++vif.verses;

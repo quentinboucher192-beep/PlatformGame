@@ -113,19 +113,22 @@ La **première fois** que tu touches une balise pendant une visite, elle répare
 |---|---|---|---|---|
 | **La Ramure** | Racines | un souffle repousse les créatures à 3 tuiles | 5 tuiles, et elles restent étourdies 1 s | 4 vifs en premier choix, sinon 8 |
 | **La Rancune** | Racines | la créature qui a frappé est marquée 8 s : bats-la, et la plaque revient. Contre un gardien : 8 coups portés pendant ces 8 s, une fois toutes les 20 s. Une créature appelée par un gardien n'est jamais marquée. Si un coup brise deux plaques, une seule revient | 12 s | 4 vifs en premier choix, sinon 8 |
-| **La Chaudronne** | Conduits | un nuage de vapeur cache Nova 3 s : les créatures la perdent de vue | 5 s | plan, 6 Ferrailles, 8 vifs |
-| **La Croûte de sable** | Sables creux | la créature qui a frappé s'enlise 3 s : elle ne bouge plus et n'attaque plus | 5 s | plan, 6 Pierres de lune, 8 vifs |
-| **Le Tison** | Forge noyée | une flaque de métal brûlant reste 4 s et fait 1 dégât par seconde aux créatures | 7 s | plan, 6 Ferrailles, 8 vifs |
-| **La Conque** | Lacs du dessous | créatures et tirs ralentis de moitié à 5 tuiles, 3 s ; un gardien ne ralentit pas, ses tirs si | 5 s | plan, 6 Bois flottés, 8 vifs |
-| **Le Grand Ressort** | Cité des engrenages | Nova reprend 75 d'énergie d'un coup | toute l'énergie | plan, 6 Cristaux bruts, 8 vifs |
-| **La Corolle** | Jardins à l'envers | 3 pétales filent vers les créatures les plus proches, 1 dégât chacun | 5 pétales | plan, 6 Soies, 8 vifs |
-| **La Veilleuse** | Galeries de poussière | toute la salle s'éclaire 8 s et les créatures s'arrêtent 2 s, éblouies | arrêt de 3,5 s | plan, 6 Soies, 8 vifs |
-| **La Lunule** | Archipel des lunes | la plaque brisée tourne 5 s autour de Nova : 1 dégât à chaque créature touchée, une fois par seconde | 8 s | plan, 6 Pierres de lune, 8 vifs |
-| **La Figure de proue** | Ciel des épaves | un reflet de Nova reste sur place 4 s et attire les créatures | 7 s | plan, 6 Ferrailles, 8 vifs |
-| **La Facette** | Cavernes de cristal | pendant 4 s, les tirs qui touchent Nova repartent, le premier compris | 7 s | plan, 6 Cristaux bruts, 8 vifs |
-| **L'Unisson** | Cœur de l'Outremonde | porte à la fois l'effet de deux armures que tu possèdes, à ton choix | trempes déjà payées gardées | plan, 2 de chaque matériau, 30 vifs |
+| **L'Éclaircie** | Mer de nuages | un éclair frappe la créature qui a frappé : 2 dégâts, même à un gardien | — | plan, 6 Perles de rosée, 8 vifs |
+| **La Croûte de sable** | Sables creux | la créature qui a frappé s'enlise 3 s : elle ne bouge plus et n'attaque plus (pas un gardien) | — | plan, 6 Verres des sables, 8 vifs |
+| **Le Tison** | Forge noyée | une flaque de métal brûlant reste 4 s aux pieds de Nova (3 tuiles) : 1 dégât par seconde à chaque créature dedans | — | plan, 6 Ferrailles, 8 vifs |
+| **La Chaudronne** | Conduits | un nuage de vapeur cache Nova 3 s : les créatures ordinaires la perdent de vue | — | plan, 6 Ferrailles, 8 vifs |
+| **La Conque** | Lacs du dessous | les créatures à 5 tuiles vont deux fois moins vite 3 s, les tirs en vol autour de Nova aussi ; un gardien ne ralentit pas, ses tirs si | — | plan, 6 Bois flottés, 8 vifs |
+| **Le Grand Ressort** | Cité des engrenages | Nova reprend 75 d'énergie d'un coup | — | plan, 6 Cristaux bruts, 8 vifs |
+| **La Corolle** | Jardins à l'envers | 3 pétales filent vers les créatures les plus proches (8 tuiles), 1 dégât chacun | — | plan, 6 Soies, 8 vifs |
+| **La Veilleuse** | Galeries de poussière | toute la salle s'éclaire et ses créatures ordinaires restent éblouies 2 s | — | plan, 6 Soies, 8 vifs |
+| **Le Halo** | Archipel des lunes | les éclats de la plaque tournent 5 s autour de Nova : 1 dégât à chaque créature touchée, une fois par seconde | — | plan, 6 Pierres de lune, 8 vifs |
+| **La Figure de proue** | Ciel des épaves | un reflet de Nova reste sur place 4 s et attire les créatures (le leurre du jeu) | — | plan, 6 Ferrailles, 8 vifs |
+| **La Facette** | Cavernes de cristal | pendant 4 s, les tirs des créatures qui touchent Nova repartent vers leur tireur sans la blesser | — | plan, 6 Cristaux bruts, 8 vifs |
+| **L'Unisson** | Cœur de l'Outremonde | porte à la fois l'effet de deux armures que tu possèdes, choisies avec « Lier » (ordre 53) | — | plan, 2 de chaque matériau, 30 vifs |
 
-Le **plan** d'une armure attend dans un coffre, dans un détour de sa région. Il s'apprend dès qu'on le prend et n'occupe pas le sac. Un plan peut se manquer : on y revient quand on veut. Les **matériaux** se trouvent dans les détours et les coffres, jamais sur les créatures.
+**2.244 (simulation 52), « Les armures des régions »** : les onze armures ci-dessus, livrées ensemble ; une armure dont la région n'est pas encore dans le monde n'apparaît pas dans le panneau (`Partie::armureMontree`). La trempe n'est pas encore là (aucune armure, la Ramure et la Rancune comprises). Le nom « La Lunule » est devenu **Le Halo** (une créature de l'Archipel s'appelle déjà Lunule) ; la Veilleuse va aux Galeries de poussière et la Mer de nuages reçoit L'Éclaircie. Code : `game/outremonde/Vif.cpp` (table `kArmures`, « the effects ») ; dessins : `tools/assetgen/outremonde_armures_regions.py` (plaques, effets) et `outremonde_vif.py` (icônes, rangées 5 à 16) ; plans et matériaux posés par `tools/levelgen/outremonde_armures_plans.py` ; tests « vif 27 » à « vif 30 ».
+
+Le **plan** d'une armure attend dans un détour de sa région (une salle cachée, sinon sa salle la plus profonde), posé au sol, avec 4 piles de 2 de son matériau dans quatre autres salles de la région. Il s'apprend dès qu'on le prend et n'occupe pas le sac. Un plan peut se manquer : on y revient quand on veut. Les **matériaux** se trouvent dans les détours et les coffres, jamais sur les créatures.
 
 **L'ordre des protections, toujours le même** : court instant sans danger après un coup, Bouclier, parade du compagnon, monture, plaque, cœurs, Plume du phénix. En selle, c'est donc la créature montée qui prend le coup avant la plaque. Un même point de dégât n'use jamais deux protections. Après un coup pris par une plaque, Nova recule et reste 1,5 s sans danger, comme aujourd'hui.
 

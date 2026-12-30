@@ -318,6 +318,10 @@ public:
     /// 2.242 (L'Outremonde, « lanterne_braise »): under the lava her light reaches about 15 tiles instead of 5. Display only
     /// (never hashed, never read by the simulation).
     bool lanterneBraise = false;
+    /// 2.244 (simulation 52, L'Outremonde's armours: set and counted down by outremonde::Partie, steps of 1/120 s): the
+    /// Chaudronne's steam hides her (no creature but a guardian sees her: Enemy::sense), and while the Facette shines a
+    /// creature's shot that touches her goes back at its shooter (EnemyShots::touch).
+    int voile = 0, reflet = 0;
     bool swimsInLava() const { return lavaSuit && lavaReserve_ > 0.0f; }
     /// Simulation 50: she rides a creature that floats on lava (EnemyMount::lava); onLava: it is on a lava pool this step
     /// (set by the world), lavaTop its surface under her, lavaSlope its slope there (dy/dx, > 0: going down to the right).

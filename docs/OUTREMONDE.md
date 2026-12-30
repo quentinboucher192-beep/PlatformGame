@@ -1394,10 +1394,11 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | la base | 24 à 31 | réservés |
 | les compagnons | 32 à 47 | 32 « Emmener », 33 « Rôle », 34 « Collier » (`game/outremonde/Niche.h`) ; 35 à 47 libres |
 | Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
-| Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
+| Forger une armure | 49 | a : armure (l'ordre de `Armure`, game/outremonde/Vif.h : 1 la Ramure, 2 la Rancune, 3 à 14 celles des régions) |
 | Verser un vif | 50 | — |
 | Réparer les plaques | 51 | — |
 | Porter une armure | 52 | a : armure |
+| Lier une armure à l'Unisson | 53 | a : armure (2.244 : ajoutée, ou retirée si elle y est ; deux au plus, la plus ancienne part) |
 | le vif, la suite | 53 à 63 | libres pour ses prochaines livraisons |
 
 Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : un coffre de la base, ouvert par l'ordre 19).

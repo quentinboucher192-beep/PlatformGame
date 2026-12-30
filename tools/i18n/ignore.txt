@@ -781,3 +781,11 @@ turbo{0}
 above
 quake
 stun
+chaudronne
+conque
+corolle
+facette
+proue
+tison
+veilleuse
+perle

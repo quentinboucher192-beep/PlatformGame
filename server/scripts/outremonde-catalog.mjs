@@ -379,7 +379,12 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
     for (const id of registre.gardienRecompense ?? []) if (objects.has(id)) objects.get(id).guardians = lairs;
     // A form the world gives is given by the guardian the game names: an unknown one is an error, not a blank.
     const formProblems = forms.filter((f) => f.given_in.length && (!f.guardian || f.given_in.some((id) => rooms.get(id).guardian !== f.guardian))).map((f) => f.id);
-    const armours = (registre.armures ?? []).map((a) => ({ id: a.id, name: a.name, name_en: en(a.name), effect: a.effect, effect_en: en(a.effect) }));
+    // 2.244: its region, the plan found there (an object, its rooms computed from the world) and what the forge takes.
+    const armours = (registre.armures ?? []).map((a) => ({
+        id: a.id, name: a.name, name_en: en(a.name), effect: a.effect, effect_en: en(a.effect), region: a.region ?? "",
+        plan: a.plan && objects.has(a.plan) ? a.plan : null,
+        materials: (a.materials ?? []).filter((m) => objects.has(m.id)).map((m) => ({ id: m.id, n: m.n })),
+    }));
     const companions = (registre.roles ?? []).map((r) => ({
         species: r.species, companion: r.companion, kind: r.kind, kind_en: en(r.kind), role: r.id, name: r.name, name_en: en(r.name), text: r.text, text_en: en(r.text), in_service: !!r.inService,
     }));
