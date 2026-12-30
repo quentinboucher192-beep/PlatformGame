@@ -71,6 +71,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bosses import _atk  # noqa: E402
 from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
+import outremonde_nuages_boss  # noqa: E402  (2.240: the bosses of the Mer de nuages, their own module)
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
@@ -2538,7 +2539,7 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel()),
+                            ("lacs", lacs() + [leviathan_pale()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
                             ("ciel", ciel() + [amiral_fantome()]),
                             ("cristal", cristal() + [le_prisme()])):
         for d in natives:
@@ -2549,6 +2550,13 @@ def main():
                 json.dump(d, f, ensure_ascii=False, indent=2)
                 f.write("\n")
             print(d["id"], "PV", d["hp"], "attaques", len(d.get("attacks", [])))
+    # 2.240 : les boss de la Mer de nuages pas encore dans le monde (outremonde_nuages_boss.EN_JEU) : sans région, hors du
+    # bestiaire, jusqu'à ce que leurs arènes soient posées (tools/levelgen/outremonde_nuages_boss.py, SALLES).
+    for d in outremonde_nuages_boss.hors_jeu():
+        with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(d["id"], "PV", d["hp"], "attaques", len(d.get("attacks", [])), "(pas encore dans le monde)")
     # 2.236 : les montures, chacune dans sa région (après les autres : rien d'écrit avant ne change).
     for d in montures():
         with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:

@@ -1,0 +1,249 @@
+{
+  "format": "cosmic.enemy",
+  "id": "mere_brume",
+  "name": "La Mère-Brume",
+  "description": "Une immense méduse de brume pâle, un cœur d'aube dans sa cloche, ses filaments traînant sous elle. Crève-la : elle se divise en deux, puis en quatre, de plus en plus petites.",
+  "family": "miniboss",
+  "animation": "animations/mere_brume.json",
+  "size": [
+    56,
+    56
+  ],
+  "scale": 1.0,
+  "hp": 36,
+  "contactDamage": 1,
+  "speed": 50,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 460,
+  "attackRange": 380,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 120,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "filaments",
+      "name": "Filaments",
+      "type": "melee",
+      "damage": 1,
+      "range": 70,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 180
+    },
+    {
+      "id": "bruine",
+      "name": "Bruine",
+      "type": "rain",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 110,
+      "count": 3,
+      "spread": 80,
+      "stagger": 0,
+      "lead": 0.6,
+      "rainHeight": 110,
+      "knockback": 130,
+      "warningEffect": "eruption_warning_spore",
+      "projectile": "goutte_brume",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "bulle",
+      "name": "Bulle de brume",
+      "type": "projectile",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.75,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 110,
+      "lead": 0.7,
+      "count": 1,
+      "spread": 0,
+      "origin": [
+        0,
+        -24
+      ],
+      "knockback": 130,
+      "projectile": "bulle_brume",
+      "gravity": 0,
+      "projectileRadius": 8,
+      "shotHp": 1,
+      "homing": 1.1,
+      "homingTime": 2.0,
+      "hitEffect": "splash_water",
+      "sound": "sounds/inhale.wav"
+    },
+    {
+      "id": "gerbe",
+      "name": "Gerbe de brume",
+      "type": "spread",
+      "damage": 1,
+      "range": 380,
+      "telegraph": 0.85,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 170,
+      "lead": 0.8,
+      "count": 5,
+      "spread": 18,
+      "origin": [
+        0,
+        -20
+      ],
+      "knockback": 120,
+      "projectile": "goutte_brume",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "trois_bulles",
+      "name": "Trois bulles",
+      "type": "projectile",
+      "damage": 1,
+      "range": 380,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 65,
+      "count": 3,
+      "spread": 30,
+      "origin": [
+        0,
+        -24
+      ],
+      "knockback": 130,
+      "projectile": "bulle_brume",
+      "gravity": 0,
+      "projectileRadius": 8,
+      "shotHp": 1,
+      "homing": 1.1,
+      "homingTime": 2.0,
+      "hitEffect": "splash_water",
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 6000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#f0a0c0",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "deathSpawn": {
+    "id": "brumeline",
+    "count": 2
+  },
+  "boss": {
+    "title": "LA MÈRE-BRUME, MÉDUSE DE BRUME",
+    "barColor": "#f0a0c0",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "La dérive",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "bruine",
+          "bulle",
+          "gerbe"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#f0a0c0"
+      },
+      {
+        "name": "La marée de brume",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "bruine",
+          "bulle",
+          "gerbe",
+          "filaments"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Mère-Brume gonfle : ses filaments s'allongent !",
+        "lightColor": "#ffc0d8"
+      },
+      {
+        "name": "Le brouillard",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "bruine",
+          "bulle",
+          "gerbe",
+          "filaments",
+          "trois_bulles"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.85,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Elle s'effiloche… frappe encore : elle va se diviser !",
+        "lightColor": "#f4f2ff"
+      }
+    ]
+  },
+  "outremonde": "nuages"
+}

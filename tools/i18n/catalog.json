@@ -13221,6 +13221,12 @@
    ]
   },
   {
+   "fr": "Averse d'éclairs",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "Averse de mûres",
    "where": [
     "data/enemies/murelle.json"
@@ -15808,9 +15814,16 @@
    ]
   },
   {
+   "fr": "Bourrade de brume",
+   "where": [
+    "data/enemies/brumeline.json"
+   ]
+  },
+  {
    "fr": "Bourrasque",
    "where": [
-    "data/enemies/eventaille.json"
+    "data/enemies/eventaille.json",
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -16696,6 +16709,12 @@
    ]
   },
   {
+   "fr": "Bruine",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "Brume glacée (Glacior)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -16705,6 +16724,18 @@
    "fr": "Brume toxique",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Brumeline",
+   "where": [
+    "data/enemies/brumeline.json"
+   ]
+  },
+  {
+   "fr": "Brumette",
+   "where": [
+    "data/enemies/brumette.json"
    ]
   },
   {
@@ -16762,6 +16793,13 @@
    "fr": "Bulle berceuse",
    "where": [
     "data/enemies/bercelame.json"
+   ]
+  },
+  {
+   "fr": "Bulle de brume",
+   "where": [
+    "data/enemies/brumeline.json",
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -36499,6 +36537,12 @@
    ]
   },
   {
+   "fr": "Double fil",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
    "fr": "Double fouet",
    "where": [
     "data/enemies/kraken.json"
@@ -36525,6 +36569,7 @@
   {
    "fr": "Double piqué",
    "where": [
+    "data/enemies/eclairaie.json",
     "data/enemies/phenix.json",
     "data/enemies/pyrrhax.json",
     "data/enemies/tricephale.json"
@@ -40393,6 +40438,12 @@
    ]
   },
   {
+   "fr": "Elle s'effiloche… frappe encore : elle va se diviser !",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "Elle se forgea un corps de mondes brisés, et se donna un nom : ASTERION.",
    "where": [
     "data/raids/asterion_film.json"
@@ -40766,6 +40817,18 @@
    "fr": "Empreinte SHA-256 incorrecte : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Empêtré : dégâts reçus",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Empêtré : dégâts reçus {0}",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {
@@ -47192,6 +47255,18 @@
    ]
   },
   {
+   "fr": "Fil tendu",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
+   "fr": "Filaments",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "Film d'arène",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -48518,7 +48593,8 @@
    "fr": "Foudre",
    "where": [
     "data/enemies/dragon_orage.json",
-    "data/enemies/echo_dragon_orage.json"
+    "data/enemies/echo_dragon_orage.json",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -50072,6 +50148,12 @@
    "fr": "Genre",
    "where": [
     "server/site/attack-preview.js"
+   ]
+  },
+  {
+   "fr": "Gerbe de brume",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -60727,6 +60809,12 @@
    ]
   },
   {
+   "fr": "L'orage gronde",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "L'orbite droite : son regard tire des rayons. L'œil droit attend au bout ; un passage descend vers la tempe.",
    "where": [
     "data/raids/asterion/crane/zone_3.json"
@@ -60907,6 +60995,24 @@
    "fr": "l'Échappement",
    "where": [
     "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "L'Éclairaie",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "L'Éclairaie s'électrise : elle plonge deux fois !",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "L'ÉCLAIRAIE, RAIE D'ORAGE",
+   "where": [
+    "data/enemies/eclairaie.json"
    ]
   },
   {
@@ -61453,6 +61559,12 @@
    "fr": "La boucle s'emballe : ses échos relancent leurs ondes de choc !",
    "where": [
     "data/enemies/forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "La bourrasque",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -62181,6 +62293,12 @@
    "fr": "La définition à publier est introuvable.",
    "where": [
     "game/online/EnemyPublication.cpp"
+   ]
+  },
+  {
+   "fr": "La dérive",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -63004,6 +63122,12 @@
    ]
   },
   {
+   "fr": "La marée de brume",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "La marée monte dans l'arène !",
    "where": [
     "data/enemies/kraken.json"
@@ -63135,6 +63259,12 @@
    ]
   },
   {
+   "fr": "La moitié d'une Mère-Brume. Elle te lance une bulle de brume, puis se divise encore quand on la crève.",
+   "where": [
+    "data/enemies/brumeline.json"
+   ]
+  },
+  {
    "fr": "La monnaie. Tous les 100 ramassés : +1 vie.",
    "where": [
     "data/outremonde/objets.json"
@@ -63218,6 +63348,24 @@
    "fr": "La mâchoire est à nous ! Orbite gauche en haut, orbite droite en bas.",
    "where": [
     "data/raids/asterion/crane/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La Mère-Brume",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
+   "fr": "La Mère-Brume gonfle : ses filaments s'allongent !",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
+   "fr": "LA MÈRE-BRUME, MÉDUSE DE BRUME",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -64442,6 +64590,18 @@
    ]
   },
   {
+   "fr": "La tempête",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "La tempête éclate : les éclairs tombent autour de toi !",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "La tentative s'arrête pour toute l'équipe",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -64499,6 +64659,12 @@
    "fr": "La transhumance",
    "where": [
     "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
+   "fr": "La traque",
+   "where": [
+    "data/enemies/eclairaie.json"
    ]
   },
   {
@@ -65586,6 +65752,12 @@
    "fr": "Le Bras gauche est tombé : plus de balayages des artères dans l'arène du Cœur",
    "where": [
     "data/raids/asterion/titan.json"
+   ]
+  },
+  {
+   "fr": "Le brouillard",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -67104,6 +67276,12 @@
    ]
   },
   {
+   "fr": "Le fil double",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
    "fr": "le fil du minidump n'a pas répondu en 60 s",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -67113,6 +67291,24 @@
    "fr": "le fil principal n'a pas répondu au signal",
    "where": [
     "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
+   "fr": "Le Fileciel",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
+   "fr": "Le Fileciel double son fil : bas, puis haut !",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
+   "fr": "LE FILECIEL, CERF-VOLANT NOIR",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -70890,6 +71086,18 @@
    "fr": "Le vaisseau amiral sombre : l'Amiral frappe coup sur coup ! Tiens-toi loin du bord.",
    "where": [
     "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "Le vent forcit : tiens bon sur ton nuage !",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
+   "fr": "Le vent se lève",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -86301,6 +86509,12 @@
    ]
   },
   {
+   "fr": "Orage en chaîne",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "Orages dans certaines salles : la salle s'assombrit et des éclairs tombent entre les nuages.",
    "where": [
     "data/news/changelog.json"
@@ -92960,6 +93174,12 @@
    ]
   },
   {
+   "fr": "Piqué d'éclair",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "Piqué de brume",
    "where": [
     "data/enemies/cirrelle.json"
@@ -93053,6 +93273,12 @@
    "fr": "Piqûre d'ortie",
    "where": [
     "data/enemies/ortille.json"
+   ]
+  },
+  {
+   "fr": "Piqûre de brume",
+   "where": [
+    "data/enemies/brumette.json"
    ]
   },
   {
@@ -94191,6 +94417,7 @@
    "fr": "Plongeon",
    "where": [
     "data/enemies/drake_nageur.json",
+    "data/enemies/fileciel.json",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -112540,6 +112767,12 @@
    ]
   },
   {
+   "fr": "Se poser",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
    "fr": "Se raccorde au terrain voisin, se dessine devant Nova et s'efface quand elle passe derrière (décochez aussi « Collision » pour un passage secret)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -125584,6 +125817,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/cosmetics/Collection.cpp",
+    "game/enemies/BossAttackSheet.cpp",
     "game/online/Gifts.cpp",
     "server/site/events.js",
     "ui/screens/PlayerProfileScene.cpp",
@@ -125619,6 +125853,12 @@
    "fr": "Traînée {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Traînée {0} s",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {
@@ -125813,6 +126053,12 @@
    "fr": "Trois bulbilles",
    "where": [
     "data/enemies/bulbille.json"
+   ]
+  },
+  {
+   "fr": "Trois bulles",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -128075,6 +128321,12 @@
    ]
   },
   {
+   "fr": "Un grand cerf-volant noir, sa toile de suie tendue sur des baguettes, un œil rouge peint au milieu. Son fil balaie le ciel : saute par-dessus, ou passe dessous. Frappe-le quand il se pose, ou quand son fil se prend.",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
    "fr": "Un grand champignon dont le chapeau fond en encre : il se défait pour reparaître ailleurs, et laisse derrière lui des coprins qui lui ressemblent.",
    "where": [
     "data/enemies/coprin.json"
@@ -128670,6 +128922,12 @@
    "fr": "Un petit dragon des volcans de Drakonys. Il crache des boules de feu et fond sur sa proie.",
    "where": [
     "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Un petit lambeau de la Mère-Brume, vif comme une goutte au vent. Il vient te piquer.",
+   "where": [
+    "data/enemies/brumette.json"
    ]
   },
   {
@@ -130102,6 +130360,12 @@
    ]
   },
   {
+   "fr": "Une grande raie d'orage aux ailes de nuée, le ventre zébré d'éclairs. Elle plane au-dessus de toi, puis plonge : derrière elle, l'air garde sa foudre un moment.",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "Une griffe de Dreadfang qui cloue un joueur au sol : brisez-la pour le libérer avant qu'elle ne le broie.",
    "where": [
     "data/enemies/dreadfang_griffe.json"
@@ -130184,6 +130448,12 @@
    "fr": "Une image vide après celle-ci (16 au plus).",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Une immense méduse de brume pâle, un cœur d'aube dans sa cloche, ses filaments traînant sous elle. Crève-la : elle se divise en deux, puis en quatre, de plus en plus petites.",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -150323,6 +150593,7 @@
   {
    "fr": "Étincelles",
    "where": [
+    "data/enemies/eclairaie.json",
     "data/enemies/phenix.json",
     "ui/screens/AdminCreations.cpp",
     "ui/studio/StudioCanvas.cpp"

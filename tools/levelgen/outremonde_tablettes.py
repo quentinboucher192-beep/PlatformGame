@@ -50,8 +50,11 @@ REGIONS = {
     # 2.237 : la Mer de nuages, sous les Racines (son seuil est à leur bas) ; son gardien, Le Berger des lunes, donne
     # l'Hélicoptère (GARDIENS de tools/levelgen/outremonde_formes.py). Aucune tablette : SANS_COMBAT_NEUF.
     "nuages":   {"nom": "La Mer de nuages",          "besoin": ("rien",),                    "gardien": "Le Berger des lunes",      "donne": ("forme", "helicoptere")},
-    "conduits": {"nom": "Les Conduits",              "besoin": ("forme", "mini"),            "gardien": "Le Ver des conduits",      "donne": ("forme", "foreuse")},
-    "sables":   {"nom": "Les Sables creux",          "besoin": ("forme", "foreuse"),         "gardien": "La Reine des sables",      "donne": ("forme", "boule")},
+    # 30 décembre : l'ordre des rangées. Les Sables s'ouvrent sous la Mer de nuages (la Foreuse ne sert qu'à leurs chambres
+    # ensevelies, facultatives) ; la Forge sous les Sables ; les Conduits sous la Forge, par la couture (la Frappe sismique
+    # ouvre la Forge, donc le chemin des Conduits). La Mini des Racines sert à leurs secrets, jamais au chemin.
+    "conduits": {"nom": "Les Conduits",              "besoin": ("pouvoir", "ground_pound"),  "gardien": "Le Ver des conduits",      "donne": ("forme", "foreuse")},
+    "sables":   {"nom": "Les Sables creux",          "besoin": ("rien",),                    "gardien": "La Reine des sables",      "donne": ("forme", "boule")},
     "forge":    {"nom": "La Forge noyée",            "besoin": ("pouvoir", "ground_pound"),  "gardien": "Le Fondeur",               "donne": ("forme", "geante")},
     "lacs":     {"nom": "Les Lacs du dessous",       "besoin": ("forme", "geante"),          "gardien": "Le Léviathan pâle",        "donne": ("forme", "poisson")},
     "cite":     {"nom": "La Cité des engrenages",    "besoin": ("pouvoir", "time_slow"),     "gardien": "L'Horloge sans aiguilles", "donne": ("forme", "ressort")},

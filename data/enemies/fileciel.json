@@ -1,0 +1,229 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fileciel",
+  "name": "Le Fileciel",
+  "description": "Un grand cerf-volant noir, sa toile de suie tendue sur des baguettes, un œil rouge peint au milieu. Son fil balaie le ciel : saute par-dessus, ou passe dessous. Frappe-le quand il se pose, ou quand son fil se prend.",
+  "family": "miniboss",
+  "animation": "animations/fileciel.json",
+  "size": [
+    44,
+    52
+  ],
+  "scale": 1.0,
+  "hp": 56,
+  "contactDamage": 1,
+  "speed": 140,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 460,
+  "attackRange": 640,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fil_tendu",
+      "name": "Fil tendu",
+      "type": "sweep",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.75,
+      "active": 0.4,
+      "recover": 1.1,
+      "cooldown": 1.4,
+      "telegraphAnim": "telegraph_fil",
+      "attackAnim": "fil",
+      "count": 1,
+      "projectileSpeed": 300,
+      "height": 30,
+      "burstInterval": 1.1,
+      "vulnerability": 3,
+      "knockback": 150,
+      "projectile": "fil_noir",
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/story_thread.wav"
+    },
+    {
+      "id": "se_poser",
+      "name": "Se poser",
+      "type": "perch",
+      "damage": 1,
+      "range": 320,
+      "telegraph": 0.7,
+      "active": 0.8,
+      "recover": 0.4,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "pose",
+      "lungeSpeed": 560,
+      "radius": 64,
+      "height": 26,
+      "duration": 1.3,
+      "vulnerability": 3,
+      "look": "ink",
+      "knockback": 150,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/dash.wav"
+    },
+    {
+      "id": "double_fil",
+      "name": "Double fil",
+      "type": "sweep",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 1.0,
+      "active": 0.4,
+      "recover": 2.2,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_fil",
+      "attackAnim": "fil",
+      "count": 2,
+      "projectileSpeed": 300,
+      "height": 30,
+      "burstInterval": 1.1,
+      "vulnerability": 3,
+      "knockback": 150,
+      "projectile": "fil_noir",
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/story_thread.wav"
+    },
+    {
+      "id": "plongeon",
+      "name": "Plongeon",
+      "type": "dive",
+      "damage": 1,
+      "range": 440,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "pique",
+      "lungeSpeed": 520,
+      "radius": 120,
+      "count": 1,
+      "burstInterval": 0.6,
+      "lead": 0.8,
+      "knockback": 160
+    },
+    {
+      "id": "bourrasque",
+      "name": "Bourrasque",
+      "type": "gust",
+      "damage": 0,
+      "range": 640,
+      "telegraph": 1.0,
+      "active": 2.0,
+      "recover": 0.8,
+      "cooldown": 8.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 55,
+      "duration": 2.0,
+      "knockback": 0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 0.5,
+    "wave": 0.5,
+    "dash": 0.5,
+    "impulse": 0.5,
+    "projectile": 0.5,
+    "ground_pound": 0.5
+  },
+  "rewards": {
+    "score": 6000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7c6a",
+    "radius": 100
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE FILECIEL, CERF-VOLANT NOIR",
+    "barColor": "#ff7c6a",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "Le vent se lève",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "fil_tendu",
+          "se_poser",
+          "plongeon"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ff7c6a"
+      },
+      {
+        "name": "Le fil double",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "fil_tendu",
+          "se_poser",
+          "plongeon",
+          "double_fil"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Fileciel double son fil : bas, puis haut !",
+        "lightColor": "#ffa090"
+      },
+      {
+        "name": "La bourrasque",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "fil_tendu",
+          "se_poser",
+          "plongeon",
+          "double_fil",
+          "bourrasque"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.85,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le vent forcit : tiens bon sur ton nuage !",
+        "lightColor": "#ffd0c8"
+      }
+    ]
+  },
+  "outremonde": "nuages"
+}

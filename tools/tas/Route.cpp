@@ -403,18 +403,23 @@ void RouteGraph::build(const GameWorld& w, const ContentDatabase& content, const
         if (d && d->behavior == "air_jump") tripleJump = true;
     }
     std::vector<std::pair<Rect, std::string>> tabletPowers;
+    // Simulation 50: with the lava suit (worn, or lying in the level: LevelAnalyzer counts it worn too), a pool of lava is
+    // swum like water (its reserve is not followed: the search plays every plan and drops what burns).
+    bool suit = w.player().lavaSuit;
+    for (const LevelObject& ob : w.level().objects) suit = suit || ob.type == "lava_suit";
+    auto swims = [&](const LiquidEntity* l) { return l->swimmable() || (suit && l->object().propStr("kind", "water") == "lava"); };
     for (const auto& up : w.entities()) {
         const LevelEntity* e = up.get();
         if (!e || e->removed) continue;
         if (auto* sp = dynamic_cast<const SpikesEntity*>(e)) C.hazards.push_back(sp->overlapBox().expanded(2.0f));
-        else if (auto* l = dynamic_cast<const LiquidEntity*>(e); l && !l->swimmable()) C.hazards.push_back(l->overlapBox().expanded(1.0f));
+        else if (auto* l = dynamic_cast<const LiquidEntity*>(e); l && !swims(l)) C.hazards.push_back(l->overlapBox().expanded(1.0f));
         else if (auto* dz = dynamic_cast<const DamageZoneEntity*>(e); dz && e->active) {
             const Rect r = dz->overlapBox();
             if (r.h > 0.5f) C.hazards.push_back(r.expanded(2.0f));
         }
         if (!e->active) continue;
         if (dynamic_cast<const LadderEntity*>(e)) C.env.push_back({e->overlapBox(), 0, 0.0f});
-        else if (auto* lq = dynamic_cast<const LiquidEntity*>(e); lq && lq->swimmable()) C.env.push_back({e->overlapBox(), 1, 0.0f});
+        else if (auto* lq = dynamic_cast<const LiquidEntity*>(e); lq && swims(lq)) C.env.push_back({e->overlapBox(), 1, 0.0f});
         else if (auto* u = dynamic_cast<const UpdraftEntity*>(e); u && u->blowing()) C.env.push_back({e->overlapBox(), 2, e->object().prop<float>("strength", 230.0f)});
         else if (dynamic_cast<const BouncePadEntity*>(e)) C.pads.push_back({e->box, e->object().prop<float>("power", 430.0f)});
         else if (auto* pu = dynamic_cast<const PowerUnlockEntity*>(e); pu && content.power(pu->power()))
