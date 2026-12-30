@@ -28,13 +28,14 @@ MATERIALS = ["ruin_stone", "ancient_metal", "crystal", "root",
              "crystal_rock",                                   # Les Cavernes de cristal
              "brass_cobble",                                    # La Cité des engrenages
              "hanging_loam",                                   # Les Jardins à l'envers
-             "moon_regolith"]                                  # L'Archipel des lunes
+             "moon_regolith",                                  # L'Archipel des lunes
+             "packed_dust"]                                    # Les Galeries de poussière
 FRICTION = {"glacier_ice": 0.25}          # required "friction" values (others optional, 0..1)
 PLATFORM_STYLES = {"ruin_bridge": 0, "tech_ledge": 1, "root_branch": 2, "basalt_ledge": 3,
                    "chain_grate": 4, "ice_ledge": 5, "snow_bridge": 6, "sanctum_ledge": 7,
                    "conduit_pipe": 8, "sand_shelf": 9, "forge_grate": 10, "cloud_puff": 11, "calcite_ledge": 12,
                    "braid_ledge": 13, "wreck_spar": 14,
-                   "crystal_ledge": 15, "gear_catwalk": 16, "garden_trellis": 17, "moon_shard": 18}   # L'Outremonde, in the order of its regions
+                   "crystal_ledge": 15, "gear_catwalk": 16, "garden_trellis": 17, "moon_shard": 18, "silk_beam": 19}   # L'Outremonde, in the order of its regions
 BACKGROUNDS = {"sylvanox": ["sky", "far", "mid", "near", "abyss", "fg_vines"],
                "pyralis": ["sky", "far", "mid", "near", "abyss", "fg_embers"],
                "glacior": ["sky", "far", "mid", "near", "abyss", "fg_icicles"],
@@ -49,7 +50,8 @@ BACKGROUNDS = {"sylvanox": ["sky", "far", "mid", "near", "abyss", "fg_vines"],
                "outremonde_cristal": ["sky", "far", "mid", "near", "fg_eclats"],
                "outremonde_cite": ["sky", "far", "mid", "near", "abyss", "fg_suie"],
                "outremonde_jardins": ["sky", "far", "mid", "near", "fg_pluie"],
-               "outremonde_archipel": ["sky", "far", "mid", "near", "fg_poussiere"]}
+               "outremonde_archipel": ["sky", "far", "mid", "near", "fg_poussiere"],
+               "outremonde_galeries": ["sky", "far", "mid", "near", "fg_poussiere"]}
 DECOR_REQUIRED = ["mushroom_small", "mushroom_tall", "mushroom_cluster", "glow_fern", "glow_flowers",
                   "crystal_cluster", "crystal_big", "ruin_pillar", "ruin_pillar_broken", "ruin_arch",
                   "statue_head", "tech_panel", "lantern_pod", "hanging_vine_short",

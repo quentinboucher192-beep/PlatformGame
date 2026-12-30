@@ -52,7 +52,7 @@
       "cooldown": 2.8,
       "telegraphAnim": "telegraph_volee",
       "attackAnim": "volee",
-      "projectile": "boss_thorn",
+      "projectile": "epine_ronce",
       "projectileSpeed": 230,
       "count": 5,
       "spread": 50,
@@ -80,7 +80,7 @@
       "radius": 110,
       "height": 120,
       "knockback": 200,
-      "projectile": "boss_thorn",
+      "projectile": "epine_ronce",
       "projectileSpeed": 120,
       "burstInterval": 0.4
     },
@@ -138,8 +138,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_racines.wav",
+    "alert": "sounds/roar_racines.wav"
   },
   "boss": {
     "title": "LA RONCIÈRE, CŒUR DU RONCIER",
