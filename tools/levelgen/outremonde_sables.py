@@ -105,6 +105,40 @@ def _travees(R, haut, mini=1):
     return out
 
 
+def _etages(R, G, rng, haut, spacing=4):
+    """Shelves of sand one over the other up to row `haut`, each within reach of one below (the floor first). Unlike
+    G.tiers every place is looked at, and the first row may climb a tile or two over what is kept on the floor."""
+    L = G.L
+    below, made = [(R.X0, R.x1)], []
+    y = R.F - spacing
+    premier = True
+    while y >= haut:
+        level = []
+        for dy in ((0, 1, 2, 3) if premier else (0,)):
+            yy = y - dy
+            want = rng.randint(2, 4)
+            for _ in range(want):
+                w = rng.randint(5, 10)
+                xs = [x for x in range(R.X0 + 1, R.x1 - w)
+                      if any(x <= b + 2 and x + w >= a - 2 for a, b in below) and R.free(x - 2, yy - 3, x + w + 2, yy + 1)]
+                if not xs:
+                    continue
+                x = rng.choice(xs)
+                L.oneway(x, x + w, yy, CORNICHE)
+                R.take(x - 2, yy - 3, x + w + 2, yy + 1)
+                level.append((x, x + w))
+                made.append((x, x + w, yy))
+            if level:
+                y = yy
+                break
+        if not level:
+            break
+        premier = False
+        below = level
+        y -= spacing
+    return made
+
+
 def _sol(R, x0, x1, y):
     """A place to stand (creatures, peupler)."""
     R.sables_sols.append((x0, x1, y))
@@ -190,6 +224,17 @@ def _mouvant(R, G, rng, leçon=False):
             L.solid(bord, F - 3, b, F, GRES)
             _sol(R, bord, b, F - 3)
         R.take(a, F - 6, b, F)
+    if leçon and not fait:  # a short floor all the same: a bank, the pit, a bank
+        for a, b in _travees(R, 8, 10):
+            w = min(9, b - a - 4)
+            L.solid(a, F - 3, a + 2, F, GRES)
+            _fosse(R, G, a + 2, a + 2 + w, F - 3, rng, True)
+            L.solid(a + 2 + w, F - 3, b, F, GRES)
+            _sol(R, a, a + 2, F - 3)
+            _sol(R, a + 2 + w, b, F - 3)
+            R.take(a, F - 6, b, F)
+            fait = True
+            break
     return fait
 
 
@@ -431,7 +476,7 @@ def batir(R, G):
         _genre[R.id] = "entree"
         G.L.decor("ruin_arch", (R.X0 + R.x1) / 2, R.F, "bg_decor", tint="#d9b38a")
         _dunes(R, G, rng)  # low mounds of sandstone: the first look at the region, nothing that bites
-        for x0, x1, y in G.tiers(R, top_limit=R.F - 20)[:3]:
+        for x0, x1, y in _etages(R, G, rng, R.F - 20)[:3]:
             G.shards_over(x0, x1, y - 1.5, 2)
         return
     # The lessons of the tablets: a pit of quicksand under a trail of shards; slabs, then two one over the other.
@@ -453,7 +498,7 @@ def batir(R, G):
         GENRE[genre](R, G, rng)
     # Upward: shelves of sand, shards on some.
     haut = R.Y0 + 7  # up to the vault: a room of sand is climbed too
-    made = G.tiers(R, top_limit=haut, spacing=4)
+    made = _etages(R, G, rng, haut)
     for x0, x1, y in rng.sample(made, min(len(made), 2 + R.cases[1])):
         G.shards_over(x0, x1, y - 1.5, 2)
         _sol(R, x0, x1, y)
