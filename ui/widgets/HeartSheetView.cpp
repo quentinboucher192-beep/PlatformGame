@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <map>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
@@ -164,11 +166,11 @@ Layout layoutHeart(UIContext& ui, const raid::RaidSheets& s, const State& st, co
 
 Action drawHeart(GameServices& g, const raid::RaidSheets& s, const State& st, const Layout& L, AsterionFigure& figure, gbstats::Tip& tip) {
     UIContext& ui = g.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     Action act;
     for (const Rect& p : {L.left, L.middle, L.right}) {
-        r.fillRoundedRect(p, ui.s(14), kPanel);
-        r.drawRoundedRect(p, ui.s(14), Color{44, 58, 104, 255}, ui.s(1.2f));
+        art.panel(p, ui.s(14), kPanel);
+        art.rim(p, ui.s(14), Color{44, 58, 104, 255}, ui.s(1.2f));
     }
     raidui::fit(ui, "CE QUE LE CLAN A ACCOMPLI", {L.leftTitle.x, L.leftTitle.center().y}, 16, L.leftTitle.w, kGold, FontFace::Bold);
     {
@@ -189,12 +191,12 @@ Action drawHeart(GameServices& g, const raid::RaidSheets& s, const State& st, co
         if (!figure.anchorOf(L.parts[k].part, a)) continue;
         const float d = ui.s(9);
         if (st.down(static_cast<int>(k))) {
-            r.drawLine({a.x - d, a.y - d}, {a.x + d, a.y + d}, kGreen, ui.s(3));
-            r.drawLine({a.x - d, a.y + d}, {a.x + d, a.y - d}, kGreen, ui.s(3));
+            art.line({a.x - d, a.y - d}, {a.x + d, a.y + d}, ui.s(3), kGreen);
+            art.line({a.x - d, a.y + d}, {a.x + d, a.y - d}, ui.s(3), kGreen);
         }
         if (!st.real && ((st.relics >> k) & 1u)) {
             const Vec2 c{a.x + ui.s(14), a.y - ui.s(14)};
-            r.fillConvexPolygon({{c.x, c.y - ui.s(8)}, {c.x + ui.s(8), c.y}, {c.x, c.y + ui.s(8)}, {c.x - ui.s(8), c.y}}, kGold);
+            art.sprite("losange_plat", c, ui.s(16), kGold);
         }
     }
     for (size_t k = 0; k < L.parts.size(); ++k) {
@@ -237,14 +239,14 @@ Action drawHeart(GameServices& g, const raid::RaidSheets& s, const State& st, co
     raidui::fit(ui, "SES ATTAQUES SELON LES PARTIES TOMBÉES", {L.rightTitle.x, L.rightTitle.center().y}, 16, L.rightTitle.w, kGold, FontFace::Bold);
     for (const Card& c : L.cards) {
         const Color col = c.weakened ? kGreen : kRed;
-        r.fillRoundedRect(c.r, ui.s(10), Color{22, 32, 64, 240});
-        r.drawRoundedRect(c.r, ui.s(10), col, ui.s(1.6f));
-        r.fillCircle(c.icon.center(), c.icon.w * 0.5f, col);
+        art.panel(c.r, ui.s(10), Color{22, 32, 64, 240});
+        art.rim(c.r, ui.s(10), col, ui.s(1.6f));
+        art.dot(c.icon.center(), c.icon.w * 0.5f, col);
         if (c.weakened) {  // a tick drawn (the font has no ✓)
             const Vec2 o = c.icon.center();
             const float u = c.icon.w / 24.0f;
-            r.drawLine({o.x - 6.0f * u, o.y}, {o.x - 2.0f * u, o.y + 5.0f * u}, kInk, std::max(1.5f, 2.6f * u));
-            r.drawLine({o.x - 2.0f * u, o.y + 5.0f * u}, {o.x + 6.5f * u, o.y - 5.0f * u}, kInk, std::max(1.5f, 2.6f * u));
+            art.line({o.x - 6.0f * u, o.y}, {o.x - 2.0f * u, o.y + 5.0f * u}, std::max(1.5f, 2.6f * u), kInk);
+            art.line({o.x - 2.0f * u, o.y + 5.0f * u}, {o.x + 6.5f * u, o.y - 5.0f * u}, std::max(1.5f, 2.6f * u), kInk);
         } else {
             ui.label("!", c.icon.center(), 15, kInk, Align::Center, FontFace::Bold, VAlign::Middle);
         }

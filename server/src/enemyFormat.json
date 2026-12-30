@@ -1447,6 +1447,16 @@
     "of": "mountAttack",
     "type": "list"
    },
+   "current": {
+    "default": "1",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "dive": {
+    "default": "false",
+    "type": "bool"
+   },
    "effortCost": {
     "default": "30",
     "max": 1000.0,
@@ -1509,6 +1519,10 @@
     "max": 1000.0,
     "min": 0.0,
     "type": "number"
+   },
+   "surf": {
+    "default": "false",
+    "type": "bool"
    },
    "tameRatio": {
     "default": "0.35",
@@ -3968,6 +3982,19 @@
     "telegraph_onde",
     "walk"
    ],
+   "animations/plombeline.json": [
+    "attack",
+    "death",
+    "dive",
+    "fall",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "swim",
+    "telegraph",
+    "walk"
+   ],
    "animations/pollinaire.json": [
     "attack",
     "death",
@@ -4893,6 +4920,7 @@
    "rune_glow",
    "sanctuary_glints",
    "sand_drift",
+   "secret_draught",
    "shield_hit",
    "shield_shatter",
    "shield_up",
@@ -5131,7 +5159,11 @@
    "sounds/recall_set.wav",
    "sounds/recall_warp.wav",
    "sounds/respawn.wav",
+   "sounds/roar_ciel.wav",
+   "sounds/roar_cite.wav",
+   "sounds/roar_coeur.wav",
    "sounds/roar_conduits.wav",
+   "sounds/roar_cristal.wav",
    "sounds/roar_forge.wav",
    "sounds/roar_lacs.wav",
    "sounds/roar_nuages.wav",

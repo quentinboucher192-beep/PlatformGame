@@ -13,6 +13,7 @@
 #include "engine/core/I18n.h"
 #include "engine/core/Json.h"
 #include "engine/core/Tasks.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
@@ -48,6 +49,7 @@ std::pair<std::string, std::string> splitMiddle(const std::string& s) {
 
 bool plateButtonEx(UIContext& ui, Anims& anims, const std::string& id, const Rect& r, const PlateEx& px, float u, float appear, float t,
                    float dt, const Motion& m) {
+    HudArt art(ui.r(), ui.app().resources());
     const Plate& p = px.plate;
     const bool act = ui.hotspot(id, r);
     const float k = anims.step("plate/" + id, ui.focused(id), dt, 12.0f);
@@ -57,24 +59,22 @@ bool plateButtonEx(UIContext& ui, Anims& anims, const std::string& id, const Rec
     rd.setOpacity(op * clamp01(appear * 1.5f) * (px.enabled ? 1.0f : 0.62f));
     const Rect rr = r.translated({k * 16.0f * u + (1.0f - ea) * -120.0f * u, 0});
     const float cut = std::min(16.0f * u, rr.h * 0.3f);
-    const auto poly = chamfer(rr, cut);
     if (k > 0.01f) {
-        fillPolyH(ui, chamfer(rr.expanded(7.0f * u), cut * 1.2f), p.accent.withAlphaF(0.10f * k), p.accent.withAlphaF(0.02f * k));
-        fillPolyH(ui, chamfer(rr.expanded(3.5f * u), cut * 1.1f), p.accent.withAlphaF(0.16f * k), p.accent.withAlphaF(0.04f * k));
+        chamferFill(ui, rr.expanded(7.0f * u), cut * 1.2f, p.accent.withAlphaF(0.10f * k), p.accent.withAlphaF(0.02f * k));
+        chamferFill(ui, rr.expanded(3.5f * u), cut * 1.1f, p.accent.withAlphaF(0.16f * k), p.accent.withAlphaF(0.04f * k));
     }
-    if (px.selected) fillPolyH(ui, poly, Color::lerp(Color{16, 28, 62, 235}, p.accent, 0.22f), Color{10, 18, 42, 200});
-    else fillPolyH(ui, poly, Color{16, 28, 62, 230}, Color{10, 18, 42, 190});
-    strokePoly(ui, poly, Color::lerp(px.selected ? p.accent.withAlphaF(0.6f) : kLine, p.accent, k), std::max(1.0f, 2.0f * u));
-    rd.fillRect({rr.x, rr.y + cut, 4.0f * u, rr.h - 2 * cut}, p.accent.withAlphaF(px.selected ? 1.0f : 0.35f + 0.65f * k));
+    if (px.selected) chamferFill(ui, rr, cut, Color::lerp(Color{16, 28, 62, 235}, p.accent, 0.22f), Color{10, 18, 42, 200});
+    else chamferFill(ui, rr, cut, Color{16, 28, 62, 230}, Color{10, 18, 42, 190});
+    chamferRim(ui, rr, cut, Color::lerp(px.selected ? p.accent.withAlphaF(0.6f) : kLine, p.accent, k));
+    art.flat({rr.x, rr.y + cut, 4.0f * u, rr.h - 2 * cut}, 0.0f, p.accent.withAlphaF(px.selected ? 1.0f : 0.35f + 0.65f * k));
     if (k > 0.01f) rd.drawGlow({rr.x + 2.0f * u, rr.center().y}, 18.0f * u, p.accent.withAlphaF(0.35f * k));
     if (k > 0.5f && !m.reduced) {
         const float ph = std::fmod(t, 1.6f) / 1.6f;
         if (ph < 0.6f) {
             const float cx = rr.x - rr.w * 0.3f + (ph / 0.6f) * rr.w * 1.6f, bw = rr.w * 0.15f, sk = rr.h * 0.35f;
             rd.pushClip(rr);
-            const Color hi = Color::white().withAlphaF(0.16f * k), lo = Color::white().withAlpha(0);
-            fillPolyH(ui, {{cx - bw + sk, rr.y}, {cx + sk, rr.y}, {cx - sk, rr.bottom()}, {cx - bw - sk, rr.bottom()}}, lo, hi);
-            fillPolyH(ui, {{cx + sk, rr.y}, {cx + bw + sk, rr.y}, {cx + bw - sk, rr.bottom()}, {cx - sk, rr.bottom()}}, hi, lo);
+            const Color hi = Color::white().withAlphaF(0.16f * k);
+            lightSweep(ui, rr, cx, bw, sk, hi);
             rd.popClip();
         }
     }
@@ -149,6 +149,7 @@ Vec2 ChromeText::measure(UIContext& ui, const std::string& text, float sizePx, f
 }
 
 Vec2 ChromeText::draw(UIContext& ui, const std::string& text, Vec2 pos, float sizePx, float maxW, Align a, float t, const Motion& m, float u) {
+    HudArt art(ui.r(), ui.app().resources());
     auto [s, S] = fitTitle(ui, text, sizePx, maxW);
     Renderer& rd = ui.r();
     TextRenderer& tr = ui.text();
@@ -183,14 +184,13 @@ Vec2 ChromeText::draw(UIContext& ui, const std::string& text, Vec2 pos, float si
         const float midY = bh * 0.5f;
         letters({pad, midY});
         const float y0 = midY - S * 0.40f, y1 = midY + S * 0.40f, mid = y0 + (y1 - y0) * 0.48f;
-        rd.fillGradientV({0, y0, box.w, mid - y0}, Color{255, 255, 255, 255}, Color{200, 239, 255, 255}, BlendMode::Multiply);
-        rd.fillGradientV({0, mid, box.w, (y1 - mid) * 0.5f}, Color{44, 92, 168, 255}, Color{94, 200, 255, 255}, BlendMode::Multiply);
-        rd.fillGradientV({0, mid + (y1 - mid) * 0.5f, box.w, (y1 - mid) * 0.5f + S * 0.2f}, Color{94, 200, 255, 255}, Color{232, 251, 255, 255},
-                         BlendMode::Multiply);
+        art.gradientV({0, y0, box.w, mid - y0}, Color{255, 255, 255, 255}, Color{200, 239, 255, 255}, BlendMode::Multiply);
+        art.gradientV({0, mid, box.w, (y1 - mid) * 0.5f}, Color{44, 92, 168, 255}, Color{94, 200, 255, 255}, BlendMode::Multiply);
+        art.gradientV({0, mid + (y1 - mid) * 0.5f, box.w, (y1 - mid) * 0.5f + S * 0.2f}, Color{94, 200, 255, 255}, Color{232, 251, 255, 255}, BlendMode::Multiply);
         if (!m.reduced) {
             const float sx = (std::fmod(t * 0.45f, 1.6f) - 0.3f) * box.w;
-            rd.fillGradientH({sx - 40.0f * u, 0, 40.0f * u, box.h}, Color{255, 255, 255, 0}, Color{255, 255, 255, 200}, BlendMode::Additive);
-            rd.fillGradientH({sx, 0, 40.0f * u, box.h}, Color{255, 255, 255, 200}, Color{255, 255, 255, 0}, BlendMode::Additive);
+            art.gradientH({sx - 40.0f * u, 0, 40.0f * u, box.h}, Color{255, 255, 255, 0}, Color{255, 255, 255, 200}, BlendMode::Additive);
+            art.gradientH({sx, 0, 40.0f * u, box.h}, Color{255, 255, 255, 200}, Color{255, 255, 255, 0}, BlendMode::Additive);
         }
         rd.setTargetRaw(prev);
         rd.setOpacity(op * li);
@@ -340,11 +340,12 @@ void PlanetScenery::update(UIContext& ui, float dt, const Motion& m) {
 }
 
 void PlanetScenery::render(UIContext& ui, float veilRight, float u, const Motion& m, float alpha) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rd = ui.r();
     const float W = ui.screenW(), H = ui.screenH();
     const float op = rd.opacity();
     rd.setOpacity(op * clamp01(alpha));
-    rd.fillRect({0, 0, W, H}, Color{5, 8, 20, 255});
+    art.flat({0, 0, W, H}, 0.0f, Color{5, 8, 20, 255});
     if (const Layers* ls = layersOf(shown_)) {
         ResourceManager& res = ui.app().resources();
         static const float kSpeed[4] = {3, 10, 22, 40};
@@ -361,12 +362,12 @@ void PlanetScenery::render(UIContext& ui, float veilRight, float u, const Motion
         }
         rd.setOpacity(op * clamp01(alpha));
     }
-    rd.fillGradientV({0, 0, W, H * 0.3f}, Color{4, 6, 14, 150}, Color{4, 6, 14, 0});
-    rd.fillGradientV({0, H * 0.65f, W, H * 0.35f}, Color{4, 6, 14, 0}, Color{4, 6, 14, 190});
-    if (veilRight > 0.0f) rd.fillGradientH({0, 0, veilRight, H}, Color{4, 8, 20, 200}, Color{4, 8, 20, 0});
+    art.gradientV({0, 0, W, H * 0.3f}, Color{4, 6, 14, 150}, Color{4, 6, 14, 0});
+    art.gradientV({0, H * 0.65f, W, H * 0.35f}, Color{4, 6, 14, 0}, Color{4, 6, 14, 190});
+    if (veilRight > 0.0f) art.gradientH({0, 0, veilRight, H}, Color{4, 8, 20, 200}, Color{4, 8, 20, 0});
     for (const auto& mo : motes_) {
         const Color c = Color{200, 240, 255, 255}.withAlphaF(0.25f + 0.35f * std::sin(clock_ * 2.0f + mo.p));
-        rd.fillRect({mo.x * W / 1280.0f, mo.y * H / 720.0f, mo.s * u, mo.s * u}, c);
+        art.dot({mo.x * W / 1280.0f + mo.s * u * 0.5f, mo.y * H / 720.0f + mo.s * u * 0.5f}, mo.s * u * 0.6f, c);
     }
     rd.setOpacity(op);
 }
@@ -374,23 +375,13 @@ void PlanetScenery::render(UIContext& ui, float veilRight, float u, const Motion
 // --------------------------------------------------------------- star, nova
 
 void star(UIContext& ui, Vec2 c, float r, float fill, Color on, Color off, Color edge) {
-    auto points = [&](float R) {
-        std::vector<Vec2> pts;
-        for (int i = 0; i < 10; ++i) {
-            const float a = -kPi / 2 + i * kPi / 5, rr = (i % 2 == 0) ? R : R * 0.45f;
-            pts.push_back({c.x + std::cos(a) * rr, c.y + std::sin(a) * rr});
-        }
-        return pts;
-    };
-    auto fillStar = [&](float R, Color col) {
-        if (R <= 0.5f) return;
-        const auto p = points(R);
-        ui.r().fillConvexPolygon({p[1], p[3], p[5], p[7], p[9]}, col);
-        for (int i = 0; i < 10; i += 2) ui.r().fillConvexPolygon({p[(i + 9) % 10], p[i], p[i + 1]}, col);
-    };
-    fillStar(r, off);
-    if (fill > 0.0f) fillStar(r * clamp01(fill), on);
-    if (edge.a > 0) strokePoly(ui, points(r), edge, std::max(1.0f, r * 0.08f));
+    if (r <= 0.5f) return;
+    // The frames « etoile » and « etoile_bord » of ui/hud_parts.png: tips at 30 px of the 64 px frame.
+    HudArt art(ui.r(), ui.app().resources());
+    auto at = [&](float R) { return R * 64.0f / 30.0f; };
+    art.sprite("etoile", c, at(r), off);
+    if (fill > 0.0f && r * clamp01(fill) > 0.5f) art.sprite("etoile", c, at(r * clamp01(fill)), on);
+    if (edge.a > 0) art.sprite("etoile_bord", c, at(r), edge);
 }
 
 void novaClip(UIContext& ui, const std::string& clip, float time, Vec2 c, float size, bool flip, Color tint) {

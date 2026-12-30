@@ -430,6 +430,14 @@ struct EnemyMount {
     /// rides its waves and surfs their slopes, the lava never touching her; a lava geyser burns it (it runs away, she falls).
     /// Wild, the lava never kills it either. false (the default, never written): as before.
     bool lava = false;
+    /// 2.241 (simulation 54, kStrongCurrentsSimulation), Les Lacs du dessous. current: its share of a current's push (ridden or
+    /// wild): 1 (the default, never written) carried as Nova is, 0.25 a heavy diver that swims against it. surf (a swimmer):
+    /// at the surface it rides the water, follows its waves and surfs their slopes, and its tail stroke goes through a
+    /// current or a jet. dive (a swimmer): it keeps its depth when left alone (it no longer floats up), Down sends it to
+    /// the bottom. false, false: as before.
+    float current = 1.0f;
+    bool surf = false;
+    bool dive = false;
     std::vector<MountAttack> attacks;  // at most kMaxAttacks
     static constexpr size_t kMaxAttacks = 4;
 };

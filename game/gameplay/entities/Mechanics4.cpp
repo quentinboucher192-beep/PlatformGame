@@ -9,6 +9,7 @@
 
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 
 namespace cosmic {
 
@@ -70,7 +71,7 @@ void CannonEntity::render(RenderContext& ctx) {
     const float len = r * 1.3f;
     mechart::draw(ctx, "cannon_barrel", Rect::fromCenter(c + d * (len * 0.5f), {len, r}), Color::white(), std::atan2(d.y, d.x) * 57.2957795f);
     mechart::draw(ctx, "cannon_base", Rect::fromCenter(c, {r * 1.8f, r * 1.8f}));
-    if (held_ >= 0) ctx.r.fillWorldCircle(muzzle, r * (0.25f + 0.1f * dmath::sin(t_ * 20.0f)), hot);
+    if (held_ >= 0) WorldFx(ctx).dot(muzzle, r * (0.25f + 0.1f * dmath::sin(t_ * 20.0f)), hot, BlendMode::Additive);
     if (flash_ > 0.0f) ctx.r.drawWorldGlow(muzzle, r * (1.5f + 2.0f * (1.0f - flash_)), hot.withAlphaF(flash_));
     ctx.lights.add(c, r * 2.5f, held_ >= 0 || flash_ > 0.0f ? hot : rim);
 }
@@ -134,8 +135,10 @@ void ZiplineEntity::render(RenderContext& ctx) {
     // The cable (a dark line under a light one) and a pulley at each end.
     const Vec2 a = start(), b = end();
     const Color cable{40, 44, 58, 255}, shine{170, 180, 210, 255};
-    ctx.r.drawWorldLine(a, b, cable, 3.0f);
-    ctx.r.drawWorldLine(a, b, shine, 1.0f);
+    // The twisted cord of object_fx (« rope »), dark, its light strand over it.
+    WorldFx fx(ctx);
+    fx.tiled(WorldFx::Sheet::Objects, "rope", 0, a, b, 6.0f, cable, 0.0f, BlendMode::Alpha);
+    fx.bar(a, b, 1.0f, shine.withAlphaF(0.6f), BlendMode::Alpha);
     for (const Vec2 e : {a, b}) mechart::draw(ctx, "pulley", Rect::fromCenter(e, {12.0f, 12.0f}), Color::white(), ctx.time * 90.0f);
 }
 

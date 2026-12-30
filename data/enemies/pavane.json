@@ -12,13 +12,13 @@
   "scale": 1.0,
   "hp": 7,
   "contactDamage": 1,
-  "speed": 40,
-  "chaseSpeedMultiplier": 1.0,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.25,
   "flying": false,
   "knockbackResist": 1.0,
-  "detectionRange": 180,
+  "detectionRange": 270,
   "attackRange": 130,
-  "loseRange": 260,
+  "loseRange": 594,
   "needsLineOfSight": true,
   "movement": "patrol",
   "reaction": "chase",
@@ -30,7 +30,7 @@
       "id": "coup_de_pave",
       "name": "Coup de pavé",
       "type": "slam",
-      "damage": 1,
+      "damage": 2,
       "range": 100,
       "telegraph": 0.8,
       "active": 0.4,
@@ -38,8 +38,9 @@
       "cooldown": 0.4,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
-      "projectileSpeed": 120,
-      "knockback": 170
+      "projectileSpeed": 180,
+      "knockback": 170,
+      "stun": 0.3
     }
   ],
   "powers": {

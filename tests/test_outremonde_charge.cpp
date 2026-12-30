@@ -235,10 +235,10 @@ struct Golden {
 /// delivered world on purpose (last: the 2.216, the crates carried in series and the summits they lead to). `kGoldenWorld`: the world and the creatures they were played on
 /// (fingerprintGameplay): when a release or a creature's numbers change them on purpose, the test says so and gives the
 /// new values to write here; a change of the engine that moves them without that is a regression.
-constexpr const char* kGoldenWorld = "0366e3f7d5a8bb0e646565ac0d980ca1162e81fe2081843c181be92ff3fb6996";  // 2.240.0 : les tirs propres des créatures des Racines et le cri de chaque région pour ses boss ; quatre régions ouvertes (Sables creux, Forge noyée, Conduits, Lacs du dessous), 1 150 salles, et les boss de la Mer de nuages ; 2.239.0 : la Mer de nuages agrandie, 990 salles ; 2.237.0 : la Mer de nuages sans sol (le trou noir), la bergerie et le Berger des lunes, 934 salles ; 2.236.0 : les trois créatures et les trésors de la Mer de nuages, ses bulles, les montures et les rives du magma ; 2.235.0 : la Mer de nuages, 933 salles, ses mers d'orage bordées de nuage ; 2.232.0 : cinq seigneurs aux Racines, 893 salles ; 2.231.0 : dix créatures de plus aux Racines ; 2.229.0 : les caisses des perchoirs sans « back » ; 2.227.0 : dix créatures de plus aux Racines, L'Écorcé sans plaques (2.226.0 : les champions dans toute leur salle)
+constexpr const char* kGoldenWorld = "86024ef01103c5c568f0ea153cb1c61ee2a035fd98bcf736a9896a810a7804ac";  // 30 décembre : les créatures ordinaires plus dangereuses (tools/contentgen/outremonde_durcir.py) ; 2.241.0 : les courants forts et les montures de l'eau (simulation 54) ; 2.240.0 : les tirs propres des créatures des Racines et le cri de chaque région pour ses boss ; quatre régions ouvertes (Sables creux, Forge noyée, Conduits, Lacs du dessous), 1 150 salles, et les boss de la Mer de nuages ; 2.239.0 : la Mer de nuages agrandie, 990 salles ; 2.237.0 : la Mer de nuages sans sol (le trou noir), la bergerie et le Berger des lunes, 934 salles ; 2.236.0 : les trois créatures et les trésors de la Mer de nuages, ses bulles, les montures et les rives du magma ; 2.235.0 : la Mer de nuages, 933 salles, ses mers d'orage bordées de nuage ; 2.232.0 : cinq seigneurs aux Racines, 893 salles ; 2.231.0 : dix créatures de plus aux Racines ; 2.229.0 : les caisses des perchoirs sans « back » ; 2.227.0 : dix créatures de plus aux Racines, L'Écorcé sans plaques (2.226.0 : les champions dans toute leur salle)
 const Golden kGolden[] = {
-    {"", 0xfa69e63f6b2425f3ull},
-    {"balise_-10928_2536", 0x3142642e582ed6bfull},
+    {"", 0xb1e9fd92c35b9bd5ull},
+    {"balise_-10928_2536", 0x94b850efa578e383ull},
 };
 
 }  // namespace
