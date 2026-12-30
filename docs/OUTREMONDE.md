@@ -856,7 +856,7 @@ Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
 | Coup de facette | sa lame de cristal balaie devant lui | reculer dès l'annonce |
 | Rayon brisé | un rayon qui rebondit deux fois, son trajet montré une seconde avant | sortir du dessin d'un pas |
 | Éclats de facette | deux salves de trois éclats en éventail | se glisser entre deux éclats, ou sauter |
-| Pluie d'éclats | neuf éclats tombent l'un après l'autre, de lui vers Nova | courir devant la file |
+| Pluie d'éclats | neuf éclats tombent l'un après l'autre, de lui vers Nova, où qu'elle soit dans la caverne | courir devant la file |
 | Faisceau tournant | un rayon part du sol devant lui et monte de 80° | rester à plat sous lui et attendre qu'il passe, ou passer derrière |
 | Reflets | il se dédouble 6 s ; un seul des reflets est vrai | frapper celui qui attaque vraiment |
 | Pas de lumière | il disparaît et réapparaît à côté de Nova | s'écarter dès qu'il s'éteint |
@@ -880,6 +880,24 @@ Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
   obligé ; les Géodines par deux ou trois, à moins de 56 px l'une de l'autre, loin de la balise ; le Lentillard tourné vers un
   passage qu'on peut sauter, jamais vers une porte ; jamais un Drusard hors de portée de l'épée (sur une corniche que seul un tir atteint).
 
+
+#### Le décor et les salles des Cavernes de cristal
+
+Le décor (`tools/assetgen/environment/outremonde_cristal.py`, `outremonde_decors.py` « cristal ») : la roche
+`crystal_rock` (bords en dents de scie, veines de quartz et d'améthyste, pointes de cristal dessus), la corniche
+`crystal_ledge` (style 12 de `platforms.json`), un fond à cinq plans (voûte et stalactites, forêt de prismes, éclats au
+premier plan). Dans l'éditeur : « Roche des cavernes » et « Corniche de cristal ».
+
+Les salles (`tools/levelgen/outremonde_cristal.py`, rangées 113 à 118, fichier `data/outremonde/cristal.json`) : 38 salles
+dont l'antre du Prisme (« cathedrale », lettre X de la grille, par une porte sur son côté). Chaque salle tire un genre
+(jamais celui d'une voisine) : prismes (piliers coiffés, un laser qui bat de chapiteau à chapiteau au-dessus des éclats),
+barrières (alcôves fermées par une barrière de plasma, la `power_gate` « teleport »), géode (coque de cristal qu'on n'ouvre
+qu'en Ombre, par une `om_grille`), druses, éboulis (dalles qui cèdent jusqu'à une corniche haute), rideaux (lasers qui
+tombent sous la voûte entre les corniches). La tablette de la Téléportation courte est au début du chemin, avec sa leçon
+dans la même salle : une alcôve à barrière, puis une alcôve entre deux lasers qui battent ; trois coffres de bois hors du
+chemin, leurs clés sur le chemin. Aucune barrière ne ferme un passage ; les recoins de l'Ombre sont des « forme_seule ».
+Le Prisme laisse un cœur de cristal : la clé du Cœur que lui prête le plan des tablettes n'existe pas encore comme objet.
+Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` (avec les régions au-dessus d'elle).
 
 ## Vies et objets (étape 2)
 
