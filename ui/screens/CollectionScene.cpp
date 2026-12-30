@@ -217,8 +217,8 @@ public:
         float stW = ui.text().measure(st, FontFace::Bold, ui.s(20)).x + ui.text().measure("étoiles", FontFace::Body, ui.s(15)).x + ui.s(64);
         Rect chip{ui.screenW() - m - backW - ui.s(14) - stW, y + ui.s(4), stW, ui.s(42)};
         if (chip.x > x + ui.s(8)) {
-            cstyle::fillPolyH(ui, cstyle::chamfer(chip, ui.s(10)), Color{30, 26, 18, 230}, Color{10, 16, 34, 210});
-            cstyle::strokePoly(ui, cstyle::chamfer(chip, ui.s(10)), kGold.withAlpha(160), std::max(1.0f, ui.s(1.5f)));
+            cstyle::chamferFill(ui, chip, ui.s(10), Color{30, 26, 18, 230}, Color{10, 16, 34, 210});
+            cstyle::chamferRim(ui, chip, ui.s(10), kGold.withAlpha(160));
             Vec2 c{chip.x + ui.s(22), chip.center().y};
             drawStar(r, c, ui.s(10), kGold);
             float tx = c.x + ui.s(16);

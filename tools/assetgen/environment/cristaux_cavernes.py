@@ -11,6 +11,11 @@ the game reads them (cristaux::kRowBlock, kRowMelt, kRowDruse):
     fondant_0 .. fondant_3  the melting crystal (« crystal_melt »): a milky rose crystal with a core of embers; hotter at
                             each stage (its core spreading, its facets softening, drops running down at 3)
     druse, druse_fele       a Dash gate in the caverns: a cluster of violet points; the same, cracked by a swing
+    repousse, repousse_germe the regrowing crystal (« crystal_regrow »): a living green crystal, its veins pulsing; its
+                            sprout growing back (sparser, paler, shards rising)
+    chant, chant_allume     a chime (« crystal_chime »): a pale blue-violet crystal, still; lit, gold and white, ringing
+    encoches                the notches of a chime (its order), on a clear ground: an unlit cut gem at (0, 0, 8, 8), a
+                            lit one at (8, 0, 8, 8), its glint turning over the loop (read by pieces, not nine-sliced)
 
     sprites/objects/cristaux_cavernes.png + animations/cristaux_cavernes.json
 
@@ -46,6 +51,10 @@ TAU = 2 * math.pi
 QUARTZ = {"seed": 5201, "base": (150, 214, 236), "light": (236, 252, 255), "dark": (40, 74, 104), "deep": (86, 150, 190)}
 FONDANT = {"seed": 5202, "base": (226, 176, 196), "light": (255, 236, 240), "dark": (96, 48, 76), "deep": (186, 120, 156),
            "ember": (255, 132, 56), "hot": (255, 214, 120)}
+REPOUSSE = {"seed": 5204, "base": (110, 224, 180), "light": (226, 255, 240), "dark": (24, 80, 64), "deep": (56, 164, 130),
+            "vein": (200, 255, 120)}
+CHANT = {"seed": 5205, "base": (150, 160, 236), "light": (236, 240, 255), "dark": (40, 40, 100), "deep": (100, 110, 200)}
+CHANT_ON = {"seed": 5205, "base": (255, 226, 150), "light": (255, 255, 240), "dark": (120, 80, 30), "deep": (240, 180, 90)}
 DRUSE = {"seed": 5203, "base": (150, 110, 220), "light": (236, 214, 255), "dark": (44, 26, 84), "deep": (104, 70, 176)}
 
 
@@ -193,9 +202,69 @@ def druse(cracked, k, K):
     return np.dstack([np.clip(rgb, 0, 255), np.full(xx.shape, 255.0)]).astype(np.uint8)
 
 
+def repousse(sprout, k, K):
+    xx, yy = grid(K)
+    L = REPOUSSE
+    rgb, cell, border = faceted(xx, yy, L, k)
+    # Its veins: the ridges of a periodic noise, a pulse running up them (period 16 in y).
+    n = periodic_noise(xx, yy, L["seed"] + 7, terms=3, top=1)
+    vein = np.clip((1.0 - np.abs(2.0 * n - 1.0) - 0.86) / 0.14, 0.0, 1.0)
+    pulse = 0.5 + 0.5 * np.sin(TAU * (yy / P + k / N))
+    rgb = rgb + (np.array(L["vein"], np.float32) - rgb) * (vein * (0.35 + 0.5 * pulse))[..., None]
+    alpha = np.full(xx.shape, 255.0)
+    if sprout:  # paler, sparse: shards rising between gaps
+        rgb = rgb + (np.array(L["light"], np.float32) - rgb) * 0.3
+        gaps = periodic_noise(xx, yy - P * k / N, L["seed"] + 13, terms=4, top=2)
+        alpha = np.where(gaps > 0.62, 0.0, 200.0)
+    rgb, edge = frame_edge(xx, yy, rgb, L)
+    if sprout:
+        alpha = np.where(edge < 1.0, 230.0, alpha)
+    return np.dstack([np.clip(rgb, 0, 255), alpha]).astype(np.uint8)
+
+
+def chant(on, k, K):
+    xx, yy = grid(K)
+    L = CHANT_ON if on else CHANT
+    rgb, cell, border = faceted(xx, yy, L, k)
+    if on:  # ringing: rings of light spreading over the loop (period 16)
+        r = np.hypot(np.mod(xx, P) - P / 2, np.mod(yy, P) - P / 2)
+        ring = np.clip(1.0 - np.abs(r - (P / 2) * ((k / N) % 1.0) - 1.0) / 1.2, 0.0, 1.0)
+        rgb = rgb + (255.0 - rgb) * (0.6 * ring)[..., None]
+    rgb, edge = frame_edge(xx, yy, rgb, L)
+    return np.dstack([np.clip(rgb, 0, 255), np.full(xx.shape, 255.0)]).astype(np.uint8)
+
+
+def encoches(k, K):
+    """Two cut gems of 8 × 8 on a clear ground: unlit (deep violet) and lit (gold, its glint turning)."""
+    S = F * K
+    out = np.zeros((S, S, 4), np.float32)
+    g = 8 * K
+    c = (np.arange(g, dtype=np.float32) + 0.5) / K - 4.0
+    xx, yy = np.meshgrid(c, c)
+    inside = np.abs(xx) + np.abs(yy) <= 3.6  # a diamond
+    edge = (np.abs(xx) + np.abs(yy) > 2.6) & inside
+    upper_left = (xx + yy) < 0
+    for i, (base, light, dark) in enumerate((((70, 50, 140), (150, 130, 220), (30, 20, 70)),
+                                             ((255, 214, 120), (255, 252, 230), (170, 110, 40)))):
+        rgb = np.zeros((g, g, 3), np.float32) + np.array(base, np.float32)
+        rgb = np.where((edge & upper_left)[..., None], np.array(light, np.float32), rgb)
+        rgb = np.where((edge & ~upper_left)[..., None], np.array(dark, np.float32), rgb)
+        if i == 1:  # the glint: a bright point going round the facets
+            a = TAU * k / N
+            gx, gy = 1.6 * math.cos(a), 1.6 * math.sin(a)
+            spark = np.clip(1.0 - np.hypot(xx - gx, yy - gy) / 1.2, 0.0, 1.0)
+            rgb = rgb + (255.0 - rgb) * spark[..., None]
+        out[:g, i * g:(i + 1) * g, :3] = rgb
+        out[:g, i * g:(i + 1) * g, 3] = np.where(inside, 255.0, 0.0)
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 ROWS = ([("quartz_%d" % s, lambda k, K, s=s: quartz(s, k, K)) for s in range(4)] +
         [("fondant_%d" % s, lambda k, K, s=s: fondant(s, k, K)) for s in range(4)] +
-        [("druse", lambda k, K: druse(False, k, K)), ("druse_fele", lambda k, K: druse(True, k, K))])
+        [("druse", lambda k, K: druse(False, k, K)), ("druse_fele", lambda k, K: druse(True, k, K)),
+         ("repousse", lambda k, K: repousse(False, k, K)), ("repousse_germe", lambda k, K: repousse(True, k, K)),
+         ("chant", lambda k, K: chant(False, k, K)), ("chant_allume", lambda k, K: chant(True, k, K)),
+         ("encoches", encoches)])
 
 
 def build(K=1):

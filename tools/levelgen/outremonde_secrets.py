@@ -358,11 +358,13 @@ def placer(G, R, loc, forme, rng, double=None, lot=1):
                     return x, F, porte_ouest, plan, None, None
     if forme in ("ressort", "poisson"):
         return None
-    return creuse(G, R, loc, forme, rng, double) or (perche if lot == 1 else perche_haut)(G, R, loc, forme, rng, double)
+    # The Boule cannot climb onto a slab at another height (its jump is low): its lot 2 perches as the first lot.
+    haut = perche if lot == 1 or forme == "boule" else perche_haut
+    return creuse(G, R, loc, forme, rng, double) or haut(G, R, loc, forme, rng, double)
 
 
 def perche_haut(G, R, loc, forme, rng, double=None):
-    """2.244 (lot 2) : perche, the slab at the platform's height or up to three tiles over or under it (a plain jump
+    """2.244 (lot 2) : perche, the slab at the platform's height or up to three tiles over it (a plain jump
     across the two tiles between them, kept clear); the high and empty part of a room (the Forge over its lava, the
     sky) gets its nooks. (x, F, porte à l'ouest, plan, (x0, x1) de la dalle) ou None."""
     bw = mesures(forme, double)[0] + 2
@@ -371,7 +373,7 @@ def perche_haut(G, R, loc, forme, rng, double=None):
               if any((b0, G2, b1) != (a0, F, a1) and b0 - 5 <= a1 and a0 - 5 <= b1 and 0 <= G2 - F <= 5 for b0, G2, b1 in loc.appuis)]
     rng.shuffle(appuis)
     for a0, Fa, a1 in appuis:
-        for dy in rng.sample((0, -1, -2, -3, 1, 2, 3), 7):
+        for dy in rng.sample((0, -1, -2, -3), 4):  # never under the platform: Nova does not walk off into it
             F = Fa + dy
             for porte_ouest in (True, False):
                 x = a1 + 2 + elan if porte_ouest else a0 - 2 - elan - bw
@@ -744,7 +746,8 @@ def poser_plus(G, salles, neuf, out):
         essais = []
         if reg in propres and not any(i.get("double") for i in deja) and rng.random() < DOUBLE_PART:
             for forme in o:
-                inner = [f for f in o if f != forme and f not in ("ressort", "poisson", "geante")]
+                # Nor the Boule inside: behind Mini's crack, two tiles high, the walk does not get her through its door.
+                inner = [f for f in o if f != forme and f not in ("ressort", "poisson", "geante", "boule")]
                 if forme != "mini" and "mini" in inner:
                     inner = ["mini"]
                 if inner and forme not in ("ressort", "poisson", "boule"):

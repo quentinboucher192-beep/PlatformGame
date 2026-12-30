@@ -10,12 +10,15 @@
 #include "engine/core/Application.h"
 #include "engine/input/InputManager.h"
 #include "engine/input/InputTypes.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/online/LevelFingerprint.h"
 #include "ui/online/RaidWidgets.h"
+#include "ui/widgets/LineIcons.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic {
@@ -375,8 +378,9 @@ std::vector<HitLegendLine> partsLegend(const HitPartsSheet* sheet, const PartRul
 }
 
 void drawHitLegend(UIContext& ui, const std::string& id, const Rect& box, const std::vector<HitLegendLine>& lines, HitStageLayout* L) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
-    r.fillRoundedRect(box, ui.s(10), Color{18, 24, 52, 240});
+    art.panel(box, ui.s(10), Color{18, 24, 52, 240});
     const float pad = ui.s(12), sw = ui.s(16), sg = ui.s(8), lane = ui.s(12);
     const Rect view{box.x + ui.s(2), box.y + ui.s(4), box.w - ui.s(4), std::max(1.0f, box.h - ui.s(8))};
     const float x0 = box.x + pad, right = box.right() - pad - lane;  // the scroll bar's lane kept free
@@ -430,7 +434,7 @@ void drawHitLegend(UIContext& ui, const std::string& id, const Rect& box, const 
         const float ly = view.y + p.y - off;
         if (ly + p.h >= view.y && ly <= view.bottom()) {
             if (l.role >= 0) drawPartSwatch(r, {x0, ly + ui.s(1), sw, sw}, static_cast<PartRole>(l.role), ui.s(1.0f));
-            else if (l.swatch.a > 0) r.fillRect({x0, ly + ui.s(1), sw, sw}, l.swatch);
+            else if (l.swatch.a > 0) art.flat({x0, ly + ui.s(1), sw, sw}, 0.0f, l.swatch);
             TextStyle st;
             st.face = l.face;
             st.size = p.px;
@@ -443,7 +447,7 @@ void drawHitLegend(UIContext& ui, const std::string& id, const Rect& box, const 
         }
     }
     ui.endScroll();
-    if (focused) r.drawRoundedRect(box, ui.s(10), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
+    if (focused) art.rim(box, ui.s(10), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
 }
 
 // ------------------------------------------------------------------ the stage
@@ -686,7 +690,8 @@ bool HitStage::input(UIContext& ui, const std::string& id, float dt) {
 }
 
 void HitStage::drawFocus(UIContext& ui) const {
-    if (focused(ui)) ui.r().drawRoundedRect(view_, ui.s(10), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
+    HudArt art(ui.r(), ui.app().resources());
+    if (focused(ui)) art.rim(view_, ui.s(10), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
 }
 
 void HitStage::parts(UIContext& ui, const HitPartsSheet& sheet, const std::vector<HitPartPiece>& pieces, const std::function<Vec2(Vec2)>& toScreen) {
@@ -824,27 +829,16 @@ std::vector<BarItem> barItems(UIContext& ui, int frames, float x, float y, float
     return out;
 }
 
-void drawPlayIcon(Renderer& r, const Rect& b, bool playing, float unit, Color c) {
-    const Vec2 m = b.center();
+/// The players' icons: frames of ui/line_icons.png (play, pause, step_back, step_forward), drawn in a square twice
+/// the icon's height (0.42 / 0.40 of the button's side), centred.
+void drawPlayIcon(UIContext& ui, const Rect& b, bool playing, Color c) {
     const float h = std::min(b.w, b.h) * 0.42f;
-    if (playing) {  // pause: two bars
-        const float bw = std::max(2.0f, h * 0.32f);
-        r.fillRect({m.x - h * 0.42f, m.y - h * 0.5f, bw, h}, c);
-        r.fillRect({m.x + h * 0.42f - bw, m.y - h * 0.5f, bw, h}, c);
-    } else {
-        r.fillConvexPolygon({{m.x - h * 0.38f, m.y - h * 0.5f}, {m.x + h * 0.5f, m.y}, {m.x - h * 0.38f, m.y + h * 0.5f}}, c);
-    }
-    (void)unit;
+    lineicon::draw(ui, playing ? "pause" : "play", Rect::fromCenter(b.center(), {2.0f * h, 2.0f * h}), c);
 }
 
-void drawStepIcon(Renderer& r, const Rect& b, int dir, Color c) {
-    const Vec2 m = b.center();
-    const float h = std::min(b.w, b.h) * 0.40f, bw = std::max(2.0f, h * 0.22f);
-    const float s = static_cast<float>(dir);
-    // A triangle toward `dir`, a bar after it.
-    r.fillConvexPolygon({{m.x - s * h * 0.42f, m.y - h * 0.5f}, {m.x + s * h * 0.30f, m.y}, {m.x - s * h * 0.42f, m.y + h * 0.5f}}, c);
-    const float bx = dir > 0 ? m.x + h * 0.30f : m.x - h * 0.30f - bw;
-    r.fillRect({bx, m.y - h * 0.5f, bw, h}, c);
+void drawStepIcon(UIContext& ui, const Rect& b, int dir, Color c) {
+    const float h = std::min(b.w, b.h) * 0.40f;
+    lineicon::draw(ui, dir > 0 ? "step_forward" : "step_back", Rect::fromCenter(b.center(), {2.0f * h, 2.0f * h}), c);
 }
 
 }  // namespace
@@ -868,13 +862,13 @@ float HitStage::controls(UIContext& ui, const std::string& id, float x, float y,
         switch (it.kind) {
             case 0:
                 if (ui.button(id + "/play", it.r, "", st)) togglePause();
-                drawPlayIcon(r, it.r, !paused_, ui.s(1.0f), ic);
+                drawPlayIcon(ui, it.r, !paused_, ic);
                 break;
             case 1:
             case 3:
                 st.enabled = frames_ > 1;
                 if (ui.button(id + (it.kind == 1 ? "/prev" : "/next"), it.r, "", st)) step(it.kind == 1 ? -1 : 1);
-                drawStepIcon(r, it.r, it.kind == 1 ? -1 : 1, frames_ > 1 ? ic : ui.theme().textDim);
+                drawStepIcon(ui, it.r, it.kind == 1 ? -1 : 1, frames_ > 1 ? ic : ui.theme().textDim);
                 break;
             case 2: {
                 const std::string t = "image " + std::to_string(std::min(frame_ + 1, std::max(1, frames_))) + " / " + std::to_string(std::max(1, frames_));
@@ -950,6 +944,7 @@ float HitStage::help(UIContext& ui, float x, float y, float w, bool picks) {
 }
 
 void HitStage::drawTip(UIContext& ui) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!drawn_) return;
     drawn_ = false;
     layout_.view = view_;
@@ -1008,8 +1003,8 @@ void HitStage::drawTip(UIContext& ui) {
         box = {right ? keep.right() + ui.s(6) : keep.x - ui.s(8) - bw, clampY, bw, bh};
         box.x = std::clamp(box.x, edge, std::max(edge, W - edge - bw));
     }
-    r.fillRoundedRect(box, ui.s(10), Color{11, 17, 32, 246});
-    r.drawRoundedRect(box, ui.s(10), partRoleColor(tip_.role).withAlpha(200), std::max(1.0f, ui.s(1.5f)));
+    art.panel(box, ui.s(10), Color{11, 17, 32, 246});
+    art.rim(box, ui.s(10), partRoleColor(tip_.role).withAlpha(200), std::max(1.0f, ui.s(1.5f)));
     float cy = box.y + pad;
     const float cx = box.x + pad;
     drawPartSwatch(r, {cx, cy + std::max(0.0f, (std::min(tm.y, tpx * 1.3f) - sw) * 0.5f), sw, sw}, tip_.role, ui.s(1.0f));
@@ -1048,6 +1043,7 @@ void HitStage::drawTip(UIContext& ui) {
 void HitPartsView::draw(GameServices& g, const Rect& area, const EnemyDefinition& d, float dt) {
     UIContext& ui = g.ui;
     Renderer& r = ui.r();
+    HudArt art(r, ui.app().resources());
     if (of_ != d.id) {
         of_ = d.id;
         phase_ = pose_ = 0;
@@ -1143,7 +1139,7 @@ void HitPartsView::draw(GameServices& g, const Rect& area, const EnemyDefinition
     const float sc = d.scale;
     auto toScreen = [&](Vec2 v) { return stage_.toScreen(Vec2{(v.x - pivot.x) * sc, (v.y - pivot.y) * sc}); };
     if (pieces) stage_.parts(ui, *parts, *pieces, toScreen);
-    r.fillRoundedRect(view, ui.s(10), Color{11, 18, 38, 255});
+    art.panel(view, ui.s(10), Color{11, 18, 38, 255});
     r.pushClip(view);
     if (set && set->texture && clip && clip->frameCount() > 0) {
         const Rect src = set->frameRect(*clip, frame);
