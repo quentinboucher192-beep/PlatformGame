@@ -758,8 +758,14 @@ COEUR, COEURE = 119, ("heart_stone", "braid_ledge")  # la première rangée du C
 # them as any of its rooms).
 GRANDES = {"cite": 760}  # (« lacs »: 760 once its tests pass on the whole world; OM_GRANDES=lacs,cite to try it)
 if os.environ.get("OM_GRANDES") is not None:  # essais : OM_GRANDES=lacs (ou vide : aucune) — jamais pour une livraison
-    GRANDES = {k: GRANDES[k] for k in os.environ["OM_GRANDES"].split(",") if k}
+    GRANDES = {k: GRANDES.get(k, 760) for k in os.environ["OM_GRANDES"].split(",") if k}
 RANGS_FICHIER = 24  # ≈ 300 rooms a file (the limit of 430 a file: § 3)
+# A region delivered between two others (its rows taken above and below) grows in a « suite »: a band of its own further
+# down the world, under a row of rock, whose first room a couture from afar links to a room of the region (coudre_loin).
+SUITES = {}
+if os.environ.get("OM_SUITES") is not None:  # essais : OM_SUITES=sables — jamais pour une livraison
+    SUITES = {k: 760 for k in os.environ["OM_SUITES"].split(",") if k}
+ACCROCHES = {}  # the first row of a band reached by a couture from afar -> the region it hangs on
 BANDES = [(0, "racines"), (53, "nuages")]  # (53: NUAGES, below)  # (its first row, its region), in the order of the rows
 EN_PLUS = []  # (the first row of a file a band adds, its id)
 NEUVES = []  # (first row, row after the last, region) of each band of GRANDES
@@ -796,8 +802,31 @@ for mod, premiere in ((outremonde_sables, SABLES), (outremonde_forge, FORGE), (o
         BANDES.append((premiere, mod.ID))
         ICI.add(mod.ID)
         grandir(mod)
+_suites = False
+for mod in (None, outremonde_sables, outremonde_forge, outremonde_conduits):  # None: la Mer de nuages (room_nuages)
+    rid = "nuages" if mod is None else mod.ID
+    if rid in SUITES and (mod is None or mod.ID in ICI):
+        GRID = GRID + ["." * len(GRID[0])]  # a row of rock: the suite touches nothing above it
+        premiere = len(GRID)
+        lettres = sorted(set("".join(getattr(mod, "PLAN", ""))) - set(".") - set(c for c in "".join(getattr(mod, "GRILLE", "")) if c.isupper() and c != "R"))
+        rows, coupes, plan = outremonde_grilles.bande("suite " + rid, SUITES[rid], None, RANGS_FICHIER, plan="".join(lettres) or None, meme_fichier=False)
+        base = next(b for b, r in BANDES if r == rid)  # its first row (its module's grid)
+        BANDES.append((premiere, rid))
+        NEUVES.append((premiere, premiere + len(rows), rid))
+        n0 = 2 + sum(i.startswith(rid + "_") for _, i in EN_PLUS)
+        for i, c in enumerate([0] + coupes):
+            EN_PLUS.append((premiere + c, "%s_%d" % (rid, n0 + i)))
+        ACCROCHES[premiere] = rid
+        if plan:  # (the module reads PLAN[row from its first][column]: the rows between are rock)
+            mod.PLAN = list(mod.PLAN) + ["." * len(GRID[0])] * (premiere - base - len(mod.PLAN)) + plan
+        GRID = GRID + rows
+        _suites = True
 for mod in (outremonde_cite, outremonde_jardins, outremonde_archipel, outremonde_ciel, outremonde_cristal, outremonde_coeur):
     if mod.GRILLE and (mod.OUVERTE or mod.ID in ouvrir):
+        if _suites:  # under the suites: a row of rock, and a couture from afar from the last region delivered (les Lacs)
+            GRID = GRID + ["." * len(GRID[0])]
+            ACCROCHES[len(GRID)] = "lacs"
+            _suites = False
         premiere = ESSAI[mod.ID] = len(GRID)  # right under the world's last row, to hang on it (its own draws follow its place)
         if mod is outremonde_cite:
             CITE = premiere
@@ -966,7 +995,8 @@ for c, r in sorted(room_of.items()):
 # way from one file to the next is a pair of pipes (coudre).
 # 800 salles par région: a file for each band (its region's id), and for each piece a band adds (EN_PLUS: « lacs_2 »...),
 # in the order of the rows; the files of the regions not drawn are kept at the end, unused.
-_coupes = sorted([(34, ("profondeurs", "profondeurs.json"))] + [(c, (rid, rid + ".json")) for c, rid in BANDES[1:]] +
+_coupes = sorted([(34, ("profondeurs", "profondeurs.json"))] +
+                 [(c, (rid, rid + ".json")) for k, (c, rid) in enumerate(BANDES) if k and rid not in [r for _, r in BANDES[:k]]] +
                  [(c, (ident, ident + ".json")) for c, ident in EN_PLUS if c < len(GRID)])
 COUPES = [c for c, _ in _coupes]
 FICHIERS = [("seuil", "outremonde.json")] + [f for _, f in _coupes]
@@ -982,7 +1012,8 @@ def fichier_de(r):
     return k
 
 
-cousus = {}  # file -> (room above, room below, hole column): its couture
+cousus = {}  # file -> (room above, room below, hole column; or (its column in each) for a couture from afar): its couture
+_loin_faits = set()  # the bands reached from afar already linked (coudre_loin)
 
 pairs = {}  # frozenset(room a, room b) -> [(cell a, cell b), ...] (4-neighbours)
 for (cx, cy), r in room_of.items():
@@ -1331,6 +1362,38 @@ def coudre(r, p, release):
     cousus[fichier_de(room_of[low])] = (room_of[up], room_of[low], hx)
 
 
+def sol_libre(R, release):
+    """The columns of a room's floor (its lowest cells) where a couture's pipe stands, the floor kept free over it."""
+    bas = max(y for _, y in cells_of[R.id])
+    used = [h for h, _ in R.holes]
+    tout = [x for cx, cy in cells_of[R.id] if cy == bas for x in range(cx * CW + 14, cx * CW + CW - 20)]
+    xs = [x for x in tout if all(abs(x - u) >= 22 for u in used)] or tout
+    if age[R.id] < release:  # a room already there: beside what it holds
+        xs = [x for x in xs if not hits(R, trou(R, x, "s")[0], trou(R, x, "s")[2]) and passe(R, trou(R, x, "s"), release)]
+    return xs
+
+
+def coudre_loin(rangee, release):
+    """800 salles par région: the band whose first row is `rangee` is reached by a couture from afar: a room of its first
+    row (the entry) gets a pipe, and a room of the region it hangs on (ACCROCHES), a halte if one has the place, the other.
+    Returns the entry, its host, or None while no room of that region has the place."""
+    rnd = random.Random("outremonde couture lointaine %d" % rangee)
+    entrees = sorted(r for r in cells_of if cells_of[r][0][1] == rangee and r not in parent and sol_libre(rooms[r], release))
+    hotes = sorted(r for r in parent if r != "seuil" and region(r) == ACCROCHES[rangee] and r not in ["antre", *ARENES] + hidden
+                   and sol_libre(rooms[r], release))
+    if not entrees or not hotes:
+        return None
+    haltes = [r for r in hotes if r in balises]
+    p = rnd.choice(haltes or hotes)
+    r = entrees[len(entrees) // 2]
+    hp, hr = rnd.choice(sol_libre(rooms[p], release)), rnd.choice(sol_libre(rooms[r], release))
+    for R, hx in (rooms[p], hp), (rooms[r], hr):
+        R.holes.append((hx, "s"))  # the floor kept free there, as for any couture
+        R.couture = hx
+    cousus[fichier_de(r)] = (p, r, (hp, hr))
+    return r, p
+
+
 def pousser(release):
     """The world grew: each room of this release hangs on a room already there (never a hidden one nor the den: dead
     ends), by a draw of its own. (The grand monde: the hosts of a room are drawn again only when a room beside it, or beside
@@ -1352,6 +1415,23 @@ def pousser(release):
                 (pret[h].add if cache[q, h] else pret[h].discard)(q)
         sale = set()
         halte = bool(pret[True])
+        loin = sorted(a for a in ACCROCHES if a not in _loin_faits and any(cells_of[q][0][1] == a for q in todo))
+        if not pret[halte] and loin:  # all else laid: the next band reached from afar
+            _loin_faits.add(loin[0])
+            lien = coudre_loin(loin[0], release)
+            if lien:
+                r, p = lien
+                parent[r], depth[r] = p, depth[p] + 1
+                children.setdefault(p, []).append(r)
+                links.add(frozenset((r, p)))
+                way.setdefault(r, set()).add(p)
+                way.setdefault(p, set()).add(r)
+                todo.remove(r)
+                pret[True].discard(r)
+                pret[False].discard(r)
+                balises.add(r)  # the room below a couture is a halte
+                sale |= set(todo) & ({q for q in todo if fichier_de(q) == fichier_de(r)} | adj.get(r, set()))
+            continue
         if not pret[halte]:
             sys.exit("no way into %s: a room added must touch a room that is neither hidden nor the den, and that has the place\n"
                      "for a passage. Nothing was written." % ", ".join(sorted(todo)))
@@ -2649,7 +2729,15 @@ _k = next(i for i, (f, _) in enumerate(FICHIERS) if f == "coeur")
 COUTURE_TEXTE.update({(_k, 0): "Ce tuyau descend vers le Cœur de l'Outremonde : Bas sur sa bouche pour y entrer.",
                       (_k, 1): "Le Cœur de l'Outremonde : tout ce que tu as trouvé y sert. Ce tuyau remonte : Bas sur sa bouche."})
 # 800 salles par région: the couture from a piece of a band to the next one, inside the region (EN_PLUS).
-PLUS_LOIN = {"lacs": ("Ce tuyau descend plus loin dans les Lacs du dessous : Bas sur sa bouche pour y entrer.",
+PLUS_LOIN = {"nuages": ("Ce tuyau mène plus loin dans la Mer de nuages : Bas sur sa bouche pour y entrer.",
+                        "Ce tuyau ramène vers le reste de la Mer de nuages : Bas sur sa bouche."),
+             "sables": ("Ce tuyau mène plus loin dans les Sables creux : Bas sur sa bouche pour y entrer.",
+                        "Ce tuyau ramène vers le reste des Sables creux : Bas sur sa bouche."),
+             "forge": ("Ce tuyau mène plus loin dans la Forge noyée : Bas sur sa bouche pour y entrer.",
+                       "Ce tuyau ramène vers le reste de la Forge noyée : Bas sur sa bouche."),
+             "conduits": ("Ce tuyau mène plus loin dans les Conduits : Bas sur sa bouche pour y entrer.",
+                          "Ce tuyau ramène vers le reste des Conduits : Bas sur sa bouche."),
+             "lacs": ("Ce tuyau descend plus loin dans les Lacs du dessous : Bas sur sa bouche pour y entrer.",
                       "Ce tuyau remonte, toujours dans les Lacs du dessous : Bas sur sa bouche."),
              "cite": ("Ce tuyau descend plus loin dans la Cité des engrenages : Bas sur sa bouche pour y entrer.",
                       "Ce tuyau remonte, toujours dans la Cité des engrenages : Bas sur sa bouche."),
@@ -2667,8 +2755,9 @@ for _c, _ident in EN_PLUS:
     if any(f == _ident for f, _ in FICHIERS):
         _k = [f for f, _ in FICHIERS].index(_ident)
         COUTURE_TEXTE[_k, 0], COUTURE_TEXTE[_k, 1] = PLUS_LOIN[_ident.rsplit("_", 1)[0]]
-for k, (up, low, hx) in sorted(cousus.items()):
+for k, (up, low, hxs) in sorted(cousus.items()):
     for R, other, sens in (rooms[up], low, 0), (rooms[low], up, 1):
+        hx = hxs[sens] if isinstance(hxs, tuple) else hxs  # a couture from afar: a column in each room
         sol = R.F - (LEVE if region(R.id) == "nuages" else 0)  # 2.238: in the Nuages, on the cloud of its threshold
         L.obj("pipe", [(hx + 2) * T, (sol - 2) * T, 2 * T, 2 * T], props={"fichier": FICHIERS[fichier_de(other)][0], "vers": "couture_" + other},
               oid="couture_" + R.id)
