@@ -14,6 +14,8 @@ the game reads them (cristaux::kRowBlock, kRowMelt, kRowDruse):
     repousse, repousse_germe the regrowing crystal (« crystal_regrow »): a living green crystal, its veins pulsing; its
                             sprout growing back (sparser, paler, shards rising)
     chant, chant_allume     a chime (« crystal_chime »): a pale blue-violet crystal, still; lit, gold and white, ringing
+    encoches                the notches of a chime (its order), on a clear ground: an unlit cut gem at (0, 0, 8, 8), a
+                            lit one at (8, 0, 8, 8), its glint turning over the loop (read by pieces, not nine-sliced)
 
     sprites/objects/cristaux_cavernes.png + animations/cristaux_cavernes.json
 
@@ -232,11 +234,37 @@ def chant(on, k, K):
     return np.dstack([np.clip(rgb, 0, 255), np.full(xx.shape, 255.0)]).astype(np.uint8)
 
 
+def encoches(k, K):
+    """Two cut gems of 8 × 8 on a clear ground: unlit (deep violet) and lit (gold, its glint turning)."""
+    S = F * K
+    out = np.zeros((S, S, 4), np.float32)
+    g = 8 * K
+    c = (np.arange(g, dtype=np.float32) + 0.5) / K - 4.0
+    xx, yy = np.meshgrid(c, c)
+    inside = np.abs(xx) + np.abs(yy) <= 3.6  # a diamond
+    edge = (np.abs(xx) + np.abs(yy) > 2.6) & inside
+    upper_left = (xx + yy) < 0
+    for i, (base, light, dark) in enumerate((((70, 50, 140), (150, 130, 220), (30, 20, 70)),
+                                             ((255, 214, 120), (255, 252, 230), (170, 110, 40)))):
+        rgb = np.zeros((g, g, 3), np.float32) + np.array(base, np.float32)
+        rgb = np.where((edge & upper_left)[..., None], np.array(light, np.float32), rgb)
+        rgb = np.where((edge & ~upper_left)[..., None], np.array(dark, np.float32), rgb)
+        if i == 1:  # the glint: a bright point going round the facets
+            a = TAU * k / N
+            gx, gy = 1.6 * math.cos(a), 1.6 * math.sin(a)
+            spark = np.clip(1.0 - np.hypot(xx - gx, yy - gy) / 1.2, 0.0, 1.0)
+            rgb = rgb + (255.0 - rgb) * spark[..., None]
+        out[:g, i * g:(i + 1) * g, :3] = rgb
+        out[:g, i * g:(i + 1) * g, 3] = np.where(inside, 255.0, 0.0)
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 ROWS = ([("quartz_%d" % s, lambda k, K, s=s: quartz(s, k, K)) for s in range(4)] +
         [("fondant_%d" % s, lambda k, K, s=s: fondant(s, k, K)) for s in range(4)] +
         [("druse", lambda k, K: druse(False, k, K)), ("druse_fele", lambda k, K: druse(True, k, K)),
          ("repousse", lambda k, K: repousse(False, k, K)), ("repousse_germe", lambda k, K: repousse(True, k, K)),
-         ("chant", lambda k, K: chant(False, k, K)), ("chant_allume", lambda k, K: chant(True, k, K))])
+         ("chant", lambda k, K: chant(False, k, K)), ("chant_allume", lambda k, K: chant(True, k, K)),
+         ("encoches", encoches)])
 
 
 def build(K=1):

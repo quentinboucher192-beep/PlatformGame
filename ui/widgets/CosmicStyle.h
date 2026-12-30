@@ -85,12 +85,16 @@ int menuIconIndex(const std::string& id);
 /// Draws that icon into `dst` (nearest filtering), rotated by `angleDeg` around its centre.
 void menuIcon(UIContext& ui, const std::string& id, const Rect& dst, float angleDeg = 0.0f, Color tint = Color::white());
 
-/// Chamfered polygon (top-left and bottom-right corners cut by `cut`).
-std::vector<Vec2> chamfer(const Rect& r, float cut);
-/// A convex polygon filled with a horizontal gradient.
-void fillPolyH(UIContext& ui, const std::vector<Vec2>& pts, Color left, Color right);
-/// Its outline, `thickness` pixels wide.
-void strokePoly(UIContext& ui, const std::vector<Vec2>& pts, Color c, float thickness);
+/// The chamfered plate (its top-left and bottom-right corners cut by `cut`): a 9-slice of ui/hud_parts.png
+/// (tools/assetgen/hud_parts.py), filled with a horizontal gradient from `left` to `right`.
+void chamferFill(UIContext& ui, const Rect& r, float cut, Color left, Color right);
+/// Its rim (2 px at a cut of 16, in proportion to the cut).
+void chamferRim(UIContext& ui, const Rect& r, float cut, Color c);
+/// The light sweeping a plate `r`: a band centred at x `cx`, `bw` wide on each side, slanted (its top at cx + sk,
+/// its bottom at cx - sk), bright in its middle. The caller clips it to the plate.
+void lightSweep(UIContext& ui, const Rect& r, float cx, float bw, float sk, Color c);
+/// A diamond (tips `half` from `c`) filled with `fill`, its rim in `edge` (textures).
+void diamond(UIContext& ui, Vec2 c, float half, Color fill, Color edge);
 /// A red counter pill centred on `c` (« 99+ » beyond 99), `h` pixels high.
 void badgePill(UIContext& ui, Vec2 c, int count, float h, Color fill);
 

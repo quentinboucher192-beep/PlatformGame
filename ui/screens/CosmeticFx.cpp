@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 
 namespace cosmic {
@@ -229,10 +230,11 @@ void drawCustomTrailPoint(const Canvas& cv, const CreationLook& L, Vec2 p, float
 /// colour (lighter for its sheen, darker for its inner ring), its halo and details in the glow
 /// colour. Within kAvatarFrameMargin like the catalogue's.
 void drawCustomFrame(Renderer& r, Vec2 center, float radius, const CreationLook& L, float scale, float time) {
+    HudArt art(r, g_cosmeticTextures ? g_cosmeticTextures(HudArt::texturePath()) : nullptr);
     const Color A = rgb(L.a), G = rgb(L.b);
     const Color light = lighter(A, 0.6f), dark = darker(A, 0.72f);
-    auto ring = [&](float rad, float th, Color c) { r.drawRing(center, rad, th * scale, c); };
-    auto shine = [&](float rad, Color c) { r.drawArc(center, rad, 1.6f * scale, kFxPi * 1.05f, kFxPi * 1.45f, c); };
+    auto ring = [&](float rad, float th, Color c) { art.ring(center, rad, th * scale, c); };
+    auto shine = [&](float rad, Color c) { art.arc(center, rad, 1.6f * scale, kFxPi * 1.05f, kFxPi * 1.45f, c); };
     const float main = radius + 2 * scale;
     const std::string& st = L.style;
     if (st == "emerald") {
@@ -246,8 +248,7 @@ void drawCustomFrame(Renderer& r, Vec2 center, float radius, const CreationLook&
             Vec2 d{std::cos(a), std::sin(a)}, t{-d.y, d.x};
             Vec2 p = center + d * main;
             Vec2 out = p + d * (4.2f * scale), in = p - d * (4.2f * scale), l = p + t * (2.6f * scale), rr = p - t * (2.6f * scale);
-            r.fillTriangle(out, l, rr, gemLight);
-            r.fillTriangle(in, l, rr, gemDark);
+            art.gem(in, out, 5.2f * scale, gemLight);
         }
     } else if (st == "orbit") {
         r.drawGlow(center, radius + 16 * scale, G.withAlpha(100));
@@ -259,9 +260,9 @@ void drawCustomFrame(Renderer& r, Vec2 center, float radius, const CreationLook&
         Vec2 moon{center.x + std::cos(a) * orbit, center.y + std::sin(a) * orbit};
         Vec2 moon2{center.x - std::cos(a) * orbit, center.y - std::sin(a) * orbit};
         r.drawGlow(moon, 9 * scale, light.withAlpha(190));
-        r.fillCircle(moon, 3.4f * scale, lighter(A, 0.8f));
+        art.dot(moon, 3.4f * scale, lighter(A, 0.8f));
         r.drawGlow(moon2, 7 * scale, G.withAlpha(160));
-        r.fillCircle(moon2, 2.4f * scale, lighter(G, 0.3f));
+        art.dot(moon2, 2.4f * scale, lighter(G, 0.3f));
     } else if (st == "nebula") {
         r.drawGlow(center, radius + 26 * scale, G.withAlpha(110));
         r.drawGlow(center, radius + 18 * scale, mix(A, G, 0.5f).withAlpha(120));
@@ -270,14 +271,14 @@ void drawCustomFrame(Renderer& r, Vec2 center, float radius, const CreationLook&
         const Color clouds[3] = {lighter(A, 0.3f).withAlpha(235), lighter(G, 0.2f).withAlpha(235), mix(A, G, 0.5f).withAlpha(235)};
         for (int i = 0; i < 3; ++i) {
             float a = time * 0.8f + static_cast<float>(i) * 2.0f * kFxPi / 3.0f;
-            r.drawArc(center, radius + 9 * scale, 3 * scale, a, a + 1.3f, clouds[i]);
+            art.arc(center, radius + 9 * scale, 3 * scale, a, a + 1.3f, clouds[i]);
         }
         for (int i = 0; i < 5; ++i) {
             float a = -time * 0.5f + static_cast<float>(i) * 2.0f * kFxPi / 5.0f;
             Vec2 p{center.x + std::cos(a) * (radius + 13 * scale), center.y + std::sin(a) * (radius + 13 * scale)};
             float tw = 0.6f + 0.4f * std::sin(time * 4.0f + static_cast<float>(i) * 2.1f);
             r.drawGlow(p, 5 * scale, Color{255, 255, 255, alpha(0.6f * tw)});
-            r.fillCircle(p, 1.2f * scale, Color{255, 255, 255, 255});
+            art.dot(p, 1.2f * scale, Color{255, 255, 255, 255});
         }
     } else if (st == "constellation") {
         r.drawGlow(center, radius + 30 * scale, G.withAlpha(150));
@@ -308,9 +309,9 @@ void drawCustomFrame(Renderer& r, Vec2 center, float radius, const CreationLook&
             if (dist < 1.0f) glow = 1.0f - 0.75f * dist;
             const Color c = lighter(G, 0.25f).withAlpha(static_cast<uint8_t>(255 * glow));
             if (glow > 0.5f) r.drawGlow(p, 8 * scale, G.withAlpha(static_cast<uint8_t>(150 * glow)));
-            r.drawLine(p - t * (3.0f * scale), p + t * (3.0f * scale), c, 1.4f * scale, BlendMode::Additive);
-            r.drawLine(p - t * (1.5f * scale), p - t * (1.5f * scale) + d * (2.4f * scale), c, 1.2f * scale, BlendMode::Additive);
-            r.drawLine(p + t * (1.5f * scale), p + t * (1.5f * scale) - d * (2.4f * scale), c, 1.2f * scale, BlendMode::Additive);
+            art.line(p - t * (3.0f * scale), p + t * (3.0f * scale), 1.4f * scale, c, BlendMode::Additive);
+            art.line(p - t * (1.5f * scale), p - t * (1.5f * scale) + d * (2.4f * scale), 1.2f * scale, c, BlendMode::Additive);
+            art.line(p + t * (1.5f * scale), p + t * (1.5f * scale) - d * (2.4f * scale), 1.2f * scale, c, BlendMode::Additive);
         }
     } else {
         // « metal »: a polished ring (as « Bronze », « Argent », « Or »), its halo in the glow colour.
@@ -417,13 +418,14 @@ void drawSheetFrame(Renderer& r, const char* path, int frame, int count, Vec2 p,
 }  // namespace
 
 void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& look, float scale, float time, const CreationLook* custom) {
+    HudArt art(r, g_cosmeticTextures ? g_cosmeticTextures(HudArt::texturePath()) : nullptr);
     // 2.61: a frame drawn in the Studio de Créations, its image ready (else its parameters).
     if (!custom)
         if (auto im = resolveCreationImage(look); im && im->info.kind == "frame") return drawImageFrame(r, spriteOf(*im), center, radius, scale, time);
     if (auto c = customLook("frame", look, custom)) return drawCustomFrame(r, center, radius, *c, scale, time);
-    auto ring = [&](float rad, float th, Color c) { r.drawRing(center, rad, th * scale, c); };
+    auto ring = [&](float rad, float th, Color c) { art.ring(center, rad, th * scale, c); };
     // A polished edge: a lighter arc on the upper left of the main ring.
-    auto shine = [&](float rad, Color c) { r.drawArc(center, rad, 1.6f * scale, kFxPi * 1.05f, kFxPi * 1.45f, c); };
+    auto shine = [&](float rad, Color c) { art.arc(center, rad, 1.6f * scale, kFxPi * 1.05f, kFxPi * 1.45f, c); };
     const float main = radius + 2 * scale;
     if (look == "bronze") {
         ring(main, 5, Color{205, 127, 50, 255});
@@ -448,7 +450,7 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
         const int arcs = 12;
         float step = 2.0f * kFxPi / arcs, turn = time * 0.6f;
         for (int i = 0; i < arcs; ++i)
-            r.drawArc(center, main, 2.4f * scale, turn + i * step, turn + (i + 1) * step, sheen[i % 4]);
+            art.arc(center, main, 2.4f * scale, turn + i * step, turn + (i + 1) * step, sheen[i % 4]);
         ring(radius + 6 * scale, 2, Color{27, 59, 70, 255});
     } else if (look == "constellation") {
         r.drawGlow(center, radius + 30 * scale, Color{180, 140, 255, 150});
@@ -476,8 +478,7 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             Vec2 d{std::cos(a), std::sin(a)}, t{-d.y, d.x};
             Vec2 p = center + d * main;
             Vec2 out = p + d * (4.2f * scale), in = p - d * (4.2f * scale), l = p + t * (2.6f * scale), rr = p - t * (2.6f * scale);
-            r.fillTriangle(out, l, rr, Color{170, 255, 205, 255});
-            r.fillTriangle(in, l, rr, Color{30, 150, 85, 255});
+            art.gem(in, out, 5.2f * scale, Color{170, 255, 205, 255});
         }
     } else if (look == "orbit") {
         r.drawGlow(center, radius + 16 * scale, Color{110, 214, 255, 100});
@@ -490,9 +491,9 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
         Vec2 moon{center.x + std::cos(a) * orbit, center.y + std::sin(a) * orbit};
         Vec2 moon2{center.x - std::cos(a) * orbit, center.y - std::sin(a) * orbit};
         r.drawGlow(moon, 9 * scale, Color{180, 230, 255, 190});
-        r.fillCircle(moon, 3.4f * scale, Color{235, 248, 255, 255});
+        art.dot(moon, 3.4f * scale, Color{235, 248, 255, 255});
         r.drawGlow(moon2, 7 * scale, Color{255, 214, 90, 160});
-        r.fillCircle(moon2, 2.4f * scale, Color{255, 214, 90, 255});
+        art.dot(moon2, 2.4f * scale, Color{255, 214, 90, 255});
     } else if (look == "nebula") {
         r.drawGlow(center, radius + 26 * scale, Color{255, 110, 210, 110});
         r.drawGlow(center, radius + 18 * scale, Color{140, 110, 255, 120});
@@ -502,14 +503,14 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
         const Color clouds[3] = {{255, 140, 220, 235}, {120, 220, 255, 235}, {180, 140, 255, 235}};
         for (int i = 0; i < 3; ++i) {
             float a = time * 0.8f + static_cast<float>(i) * 2.0f * kFxPi / 3.0f;
-            r.drawArc(center, radius + 9 * scale, 3 * scale, a, a + 1.3f, clouds[i]);
+            art.arc(center, radius + 9 * scale, 3 * scale, a, a + 1.3f, clouds[i]);
         }
         for (int i = 0; i < 5; ++i) {
             float a = -time * 0.5f + static_cast<float>(i) * 2.0f * kFxPi / 5.0f;
             Vec2 p{center.x + std::cos(a) * (radius + 13 * scale), center.y + std::sin(a) * (radius + 13 * scale)};
             float tw = 0.6f + 0.4f * std::sin(time * 4.0f + static_cast<float>(i) * 2.1f);
             r.drawGlow(p, 5 * scale, Color{255, 255, 255, alpha(0.6f * tw)});
-            r.fillCircle(p, 1.2f * scale, Color{255, 255, 255, 255});
+            art.dot(p, 1.2f * scale, Color{255, 255, 255, 255});
         }
     } else if (look == "scales") {
         // « Écailles d'obsidienne » (2.48, Pyrrhax): a ring of black glass plates whose seams glow
@@ -524,10 +525,9 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             // A seam of fire between two plates, brighter on the lower half (the heat rises).
             const Vec2 d{std::cos(a), std::sin(a)};
             const float hot = 0.6f + 0.4f * std::max(0.0f, d.y);
-            r.drawLine(center + d * (main - 3.2f * scale), center + d * (main + 3.2f * scale),
-                       Color{255, static_cast<uint8_t>(120 + 80 * hot), 50, static_cast<uint8_t>(230 * pulse)}, 1.6f * scale, BlendMode::Additive);
+            art.line(center + d * (main - 3.2f * scale), center + d * (main + 3.2f * scale), 1.6f * scale, Color{255, static_cast<uint8_t>(120 + 80 * hot), 50, static_cast<uint8_t>(230 * pulse)}, BlendMode::Additive);
             // The glassy light of each plate.
-            r.drawArc(center, main + 1.0f * scale, 1.0f * scale, a + 0.12f, a + 0.28f, Color{200, 170, 230, 150});
+            art.arc(center, main + 1.0f * scale, 1.0f * scale, a + 0.12f, a + 0.28f, Color{200, 170, 230, 150});
         }
         for (int i = 0; i < 4; ++i) {
             float u = std::fmod(time * 0.5f + static_cast<float>(i) * 0.25f, 1.0f);
@@ -553,9 +553,9 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             const Color c{255, 178, 70, static_cast<uint8_t>(255 * glow)};
             if (glow > 0.5f) r.drawGlow(p, 8 * scale, Color{255, 170, 60, static_cast<uint8_t>(150 * glow)});
             // A rune: a stroke along the ring and two ticks.
-            r.drawLine(p - t * (3.0f * scale), p + t * (3.0f * scale), c, 1.4f * scale, BlendMode::Additive);
-            r.drawLine(p - t * (1.5f * scale), p - t * (1.5f * scale) + d * (2.4f * scale), c, 1.2f * scale, BlendMode::Additive);
-            r.drawLine(p + t * (1.5f * scale), p + t * (1.5f * scale) - d * (2.4f * scale), c, 1.2f * scale, BlendMode::Additive);
+            art.line(p - t * (3.0f * scale), p + t * (3.0f * scale), 1.4f * scale, c, BlendMode::Additive);
+            art.line(p - t * (1.5f * scale), p - t * (1.5f * scale) + d * (2.4f * scale), 1.2f * scale, c, BlendMode::Additive);
+            art.line(p + t * (1.5f * scale), p + t * (1.5f * scale) - d * (2.4f * scale), 1.2f * scale, c, BlendMode::Additive);
         }
     } else if (look == "tentacles") {
         // « Étreinte du Kraken » (2.53): two tentacles coil around the avatar from below, deep
@@ -578,22 +578,22 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             float th = 0.0f;
             for (int i = 0; i < n; ++i) {
                 const Vec2 p = at(i, d, th);
-                r.fillCircle(p, th + 1.2f * scale, Color{20, 12, 40, 255});
+                art.dot(p, th + 1.2f * scale, Color{20, 12, 40, 255});
             }
             for (int i = 0; i < n; ++i) {
                 const Vec2 p = at(i, d, th);
-                r.fillCircle(p, th, Color{70, 64, 130, 255});
+                art.dot(p, th, Color{70, 64, 130, 255});
             }
             for (int i = 0; i < n; ++i) {
                 const Vec2 p = at(i, d, th);
-                r.fillCircle(p + d * (th * 0.4f), th * 0.38f, Color{95, 138, 168, 255});  // the sheen on its outer side
+                art.dot(p + d * (th * 0.4f), th * 0.38f, Color{95, 138, 168, 255});  // the sheen on its outer side
             }
             for (int i = 1; i < n - 2; i += 3) {
                 const Vec2 p = at(i, d, th);
                 const float u = static_cast<float>(i) / static_cast<float>(n - 1);
                 const float lit = std::max(0.0f, 1.0f - std::fabs(u - wave) * 5.0f);
                 const Vec2 s = p - d * (th * 0.5f);
-                r.fillCircle(s, std::max(1.0f * scale, th * 0.3f), Color{157, 147, 194, 255});
+                art.dot(s, std::max(1.0f * scale, th * 0.3f), Color{157, 147, 194, 255});
                 r.drawGlow(s, (3.0f + 5.0f * lit) * scale, Color{110, 235, 255, static_cast<uint8_t>(70 + 170 * lit)});
             }
         }
@@ -613,13 +613,13 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             const Vec2 base = center + d * (main - 1.0f * scale);
             const Vec2 tip = center + d * (main + 11.0f * scale) + t * (3.0f * scale);
             const Vec2 l = base + t * (3.2f * scale), rr = base - t * (3.2f * scale);
-            r.fillTriangle(l, rr, tip, Color{52, 47, 103, 255});
-            r.drawLine(l, tip, Color{255, 208, 74, 220}, 1.3f * scale, BlendMode::Additive);
+            art.spike(base, tip, 6.4f * scale, Color{52, 47, 103, 255});
+            art.line(l, tip, 1.3f * scale, Color{255, 208, 74, 220}, BlendMode::Additive);
             float lit = std::fabs(u - dawn);
             lit = 1.0f - std::min(lit, 1.0f - lit) * 6.0f;
             lit = std::max(0.0f, lit);
             r.drawGlow(tip, (2.5f + 5.0f * lit) * scale, Color{255, 230, 160, static_cast<uint8_t>(90 + 160 * lit)});
-            r.fillCircle(tip, (0.8f + 0.6f * lit) * scale, Color{255, 250, 230, 255}, BlendMode::Additive);
+            art.dot(tip, (0.8f + 0.6f * lit) * scale, Color{255, 250, 230, 255}, BlendMode::Additive);
         }
         ring(main - 1.5f * scale, 1.2f, Color{255, 208, 74, 200});
     } else if (look == "ossuary") {
@@ -634,22 +634,22 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             const float a1 = (static_cast<float>(i) + 0.85f) / bones * 2.0f * kFxPi;
             const Vec2 p0 = center + Vec2{std::cos(a0), std::sin(a0)} * main;
             const Vec2 p1 = center + Vec2{std::cos(a1), std::sin(a1)} * main;
-            r.drawLine(p0, p1, Color{226, 214, 184, 255}, 2.4f * scale);
-            r.fillCircle(p0, 1.6f * scale, Color{236, 226, 198, 255});
-            r.fillCircle(p1, 1.6f * scale, Color{236, 226, 198, 255});
+            art.line(p0, p1, 2.4f * scale, Color{226, 214, 184, 255});
+            art.dot(p0, 1.6f * scale, Color{236, 226, 198, 255});
+            art.dot(p1, 1.6f * scale, Color{236, 226, 198, 255});
         }
         const float turn = std::fmod(time * 0.5f, 1.0f);
         for (int k = 0; k < 6; ++k) {
             const float u = static_cast<float>(k) / 6.0f;
             const float a = u * 2.0f * kFxPi - kFxPi * 0.5f;
             const Vec2 c = center + Vec2{std::cos(a), std::sin(a)} * (main + 4.0f * scale);
-            r.fillCircle(c, 5.6f * scale, Color{232, 222, 196, 255});
-            r.fillRect({c.x - 3.0f * scale, c.y + 2.5f * scale, 6.0f * scale, 3.4f * scale}, Color{232, 222, 196, 255});
+            art.dot(c, 5.6f * scale, Color{232, 222, 196, 255});
+            art.flat({c.x - 3.0f * scale, c.y + 2.5f * scale, 6.0f * scale, 3.4f * scale}, 0.0f, Color{232, 222, 196, 255});
             float lit = std::fabs(u - turn);
             lit = std::max(0.0f, 1.0f - std::min(lit, 1.0f - lit) * 5.0f);
             const Color eye{static_cast<uint8_t>(40 + 140 * lit), static_cast<uint8_t>(40 + 205 * lit), static_cast<uint8_t>(30 + 72 * lit), 255};
-            r.fillCircle(c + Vec2{-2.0f * scale, -0.4f * scale}, 1.3f * scale, eye);
-            r.fillCircle(c + Vec2{2.0f * scale, -0.4f * scale}, 1.3f * scale, eye);
+            art.dot(c + Vec2{-2.0f * scale, -0.4f * scale}, 1.3f * scale, eye);
+            art.dot(c + Vec2{2.0f * scale, -0.4f * scale}, 1.3f * scale, eye);
             if (lit > 0.0f) r.drawGlow(c, (3.0f + 6.0f * lit) * scale, Color{180, 245, 102, static_cast<uint8_t>(60 + 150 * lit)});
         }
     } else if (look == "cogs") {
@@ -667,13 +667,13 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             for (int t = 0; t < 8; ++t) {
                 const float ta = spin + static_cast<float>(t) / 8.0f * 2.0f * kFxPi;
                 const Vec2 d{std::cos(ta), std::sin(ta)};
-                r.drawLine(c + d * (rr * 0.6f), c + d * (rr * 1.35f), Color{150, 116, 54, 255}, 2.2f * scale);
+                art.line(c + d * (rr * 0.6f), c + d * (rr * 1.35f), 2.2f * scale, Color{150, 116, 54, 255});
             }
-            r.fillCircle(c, rr, Color{204, 166, 84, 255});
-            r.fillCircle(c, rr * 0.62f, Color{150, 116, 54, 255});
-            r.fillCircle(c, rr * 0.3f, Color{246, 222, 150, 255});
+            art.dot(c, rr, Color{204, 166, 84, 255});
+            art.dot(c, rr * 0.62f, Color{150, 116, 54, 255});
+            art.dot(c, rr * 0.3f, Color{246, 222, 150, 255});
             const float rv = a + kFxPi / gears;
-            r.fillCircle(center + Vec2{std::cos(rv), std::sin(rv)} * main, 1.5f * scale, Color{196, 204, 216, 255});
+            art.dot(center + Vec2{std::cos(rv), std::sin(rv)} * main, 1.5f * scale, Color{196, 204, 216, 255});
         }
         const float lamp = 0.5f + 0.5f * std::sin(time * 3.0f);
         r.drawGlow(center + Vec2{0.0f, -main - 2.0f * scale}, (4.0f + 3.0f * lamp) * scale, Color{255, 194, 60, static_cast<uint8_t>(90 + 100 * lamp)});
@@ -686,7 +686,7 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
         const float stem = radius + 8.5f * scale;
         for (int side = -1; side <= 1; side += 2) {
             float a0 = kFxPi * 0.5f + static_cast<float>(side) * 0.22f, a1 = kFxPi * 0.5f + static_cast<float>(side) * 2.55f;
-            r.drawArc(center, stem, 1.4f * scale, std::min(a0, a1), std::max(a0, a1), Color{110, 150, 50, 255});
+            art.arc(center, stem, 1.4f * scale, std::min(a0, a1), std::max(a0, a1), Color{110, 150, 50, 255});
             for (int i = 0; i < 9; ++i) {
                 float a = kFxPi * 0.5f + static_cast<float>(side) * (0.34f + static_cast<float>(i) * 0.26f);
                 Vec2 d{std::cos(a), std::sin(a)};
@@ -697,11 +697,10 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
                 Vec2 base = center + d * (stem + out * 1.2f * scale);
                 Vec2 tip = base + axis * (5.8f * scale), back = base - axis * (1.6f * scale);
                 Vec2 l = base + perp * (2.4f * scale), rr = base - perp * (2.4f * scale);
-                r.fillTriangle(tip, l, rr, Color{176, 220, 96, 255});
-                r.fillTriangle(back, l, rr, Color{118, 168, 58, 255});
+                art.gem(back, tip, 4.8f * scale, Color{176, 220, 96, 255});  // a leaf: its light face, its dark one
             }
         }
-        r.fillCircle({center.x, center.y + stem}, 2.4f * scale, Color{255, 214, 90, 255});
+        art.dot({center.x, center.y + stem}, 2.4f * scale, Color{255, 214, 90, 255});
     } else if (look == "crown") {
         // « Couronne de la semaine » (2.35): the gold ring, seven studs on its lower half (the
         // days of the week) and a crown on top: a band, five points, three gems, pearls.
@@ -713,8 +712,8 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
         for (int i = 0; i < 7; ++i) {
             float a = kFxPi * (0.5f + (static_cast<float>(i) - 3.0f) * 0.17f);
             Vec2 p{center.x + std::cos(a) * main, center.y + std::sin(a) * main};
-            r.fillCircle(p, 2.2f * scale, dark);
-            r.fillCircle(p, 1.5f * scale, Color{255, 240, 190, 255});
+            art.dot(p, 2.2f * scale, dark);
+            art.dot(p, 1.5f * scale, Color{255, 240, 190, 255});
         }
         const float top = center.y - main;  // the top of the ring
         auto pt = [&](float x, float y) { return Vec2{center.x + x * scale, top + y * scale}; };
@@ -727,13 +726,13 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             const float e = pass == 0 ? 1.0f : 0.0f;
             const Color c = pass == 0 ? dark : gold;
             for (int i = 0; i < 5; ++i)
-                r.fillTriangle(pt(px[i] - 3.2f - e, bandTop + 0.5f), pt(px[i] + 3.2f + e, bandTop + 0.5f), pt(px[i], bandTop - ph[i] - e), c);
-            r.fillRect({center.x - (12.5f + e) * scale, top + (bandTop - e) * scale, (25.0f + 2 * e) * scale, (bandBottom - bandTop + 2 * e) * scale}, c);
+                art.spike(pt(px[i], bandTop + 0.5f), pt(px[i], bandTop - ph[i] - e), (6.4f + 2.0f * e) * scale, c);
+            art.flat({center.x - (12.5f + e) * scale, top + (bandTop - e) * scale, (25.0f + 2 * e) * scale, (bandBottom - bandTop + 2 * e) * scale}, 0.0f, c);
         }
-        r.fillRect({center.x - 12.5f * scale, top + bandTop * scale, 25.0f * scale, 1.2f * scale}, Color{255, 246, 200, 255});
+        art.flat({center.x - 12.5f * scale, top + bandTop * scale, 25.0f * scale, 1.2f * scale}, 0.0f, Color{255, 246, 200, 255});
         const Color gems[3] = {{230, 60, 90, 255}, {90, 175, 255, 255}, {80, 220, 140, 255}};
-        for (int i = 0; i < 3; ++i) r.fillCircle(pt(-7.0f + 7.0f * static_cast<float>(i), (bandTop + bandBottom) * 0.5f), 1.7f * scale, gems[i]);
-        for (int i = 0; i < 5; ++i) r.fillCircle(pt(px[i], bandTop - ph[i]), 1.3f * scale, Color{255, 252, 240, 255});
+        for (int i = 0; i < 3; ++i) art.dot(pt(-7.0f + 7.0f * static_cast<float>(i), (bandTop + bandBottom) * 0.5f), 1.7f * scale, gems[i]);
+        for (int i = 0; i < 5; ++i) art.dot(pt(px[i], bandTop - ph[i]), 1.3f * scale, Color{255, 252, 240, 255});
     } else if (look == "asterion_heart") {
         // 2.74 (phase 6), « Cœur d'Asterion » (the profile decor of the top contributors of its fall): a ring
         // of the titan's violet flesh veined with gold, its three ventricles lit in turn, the captive star on
@@ -746,21 +745,21 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
             const float a = kFxPi * 2.0f * static_cast<float>(i) / 12.0f + time * 0.15f;
             const Vec2 p0{center.x + std::cos(a) * (main - 1.5f * scale), center.y + std::sin(a) * (main - 1.5f * scale)};
             const Vec2 p1{center.x + std::cos(a + 0.12f) * (main + 4.0f * scale), center.y + std::sin(a + 0.12f) * (main + 4.0f * scale)};
-            r.drawLine(p0, p1, Color{255, 196, 110, 220}, 1.4f * scale, BlendMode::Additive);
+            art.line(p0, p1, 1.4f * scale, Color{255, 196, 110, 220}, BlendMode::Additive);
         }
         for (int i = 0; i < 3; ++i) {  // the ventricles, lit in turn
             const float a = kFxPi * (0.5f + (static_cast<float>(i) - 1.0f) * 0.55f);
             const Vec2 p{center.x + std::cos(a) * (main + 1.5f * scale), center.y + std::sin(a) * (main + 1.5f * scale)};
             const float lit = 0.5f + 0.5f * std::sin(time * 3.0f - static_cast<float>(i) * 2.1f);
-            r.fillCircle(p, 3.4f * scale, Color{61, 32, 112, 255});
-            r.fillCircle(p, 2.2f * scale, Color{255, 210, 122, static_cast<uint8_t>(120 + 135 * lit)});
+            art.dot(p, 3.4f * scale, Color{61, 32, 112, 255});
+            art.dot(p, 2.2f * scale, Color{255, 210, 122, static_cast<uint8_t>(120 + 135 * lit)});
             r.drawGlow(p, 7.0f * scale, Color{255, 196, 110, static_cast<uint8_t>(90 * lit)});
         }
         const Vec2 star{center.x, center.y - main - 5.0f * scale};
         const float beat = 1.0f + 0.08f * std::max(0.0f, std::sin(time * 6.0f));
         r.drawGlow(star, 10.0f * scale * beat, Color{255, 210, 122, 160});
         if (g_cosmeticTextures) drawSheetFrame(r, "sprites/fx/asterion_supernova.png", 1, 12, star, 22.0f * scale * beat, false, 255);
-        else r.fillCircle(star, 4.0f * scale * beat, Color{255, 236, 190, 255});
+        else art.dot(star, 4.0f * scale * beat, Color{255, 236, 190, 255});
     } else if (look == "horloger_cadran") {
         // Raid 2, « Cadran des six mondes » (the profile decor of the top contributors when l'Innommé was pushed back): a
         // brass dial round the avatar, the six worlds' lights at their hours (2 to 12) lit in turn, its two hands going
@@ -773,28 +772,26 @@ void drawAvatarFrame(Renderer& r, Vec2 center, float radius, const std::string& 
         for (int i = 0; i < 12; ++i) {  // its ticks
             const float a = kFxPi * 2.0f * static_cast<float>(i) / 12.0f;
             const Vec2 d{std::sin(a), -std::cos(a)};
-            r.drawLine(center + d * (main - 1.0f * scale), center + d * (main + (i % 3 == 0 ? 4.5f : 3.0f) * scale), Color{58, 42, 16, 255},
-                       (i % 3 == 0 ? 1.6f : 1.0f) * scale);
+            art.line(center + d * (main - 1.0f * scale), center + d * (main + (i % 3 == 0 ? 4.5f : 3.0f) * scale), (i % 3 == 0 ? 1.6f : 1.0f) * scale, Color{58, 42, 16, 255});
         }
         for (int k = 0; k < 6; ++k) {  // the six worlds at their hours, lit one after the other
             const float a = kFxPi * 2.0f * static_cast<float>(2 * (k + 1)) / 12.0f;
             const Vec2 p = center + Vec2{std::sin(a), -std::cos(a)} * (main + 1.5f * scale);
             float lit = std::fabs(std::fmod(time * 0.4f, 1.0f) - static_cast<float>(k) / 6.0f);
             lit = std::max(0.0f, 1.0f - std::min(lit, 1.0f - lit) * 6.0f);
-            r.fillCircle(p, 2.6f * scale, Color{40, 30, 14, 255});
-            r.fillCircle(p, 1.9f * scale, mix(kWorlds[k], Color{255, 255, 255, 255}, 0.35f * lit));
+            art.dot(p, 2.6f * scale, Color{40, 30, 14, 255});
+            art.dot(p, 1.9f * scale, mix(kWorlds[k], Color{255, 255, 255, 255}, 0.35f * lit));
             if (lit > 0.0f) r.drawGlow(p, (3.0f + 5.0f * lit) * scale, kWorlds[k].withAlpha(static_cast<uint8_t>(70 + 150 * lit)));
         }
         for (int h = 0; h < 2; ++h) {  // its two hands, going round over the ring
             const float a = time * (h == 0 ? 0.25f : 1.5f);
             const Vec2 d{std::sin(a), -std::cos(a)};
-            r.drawLine(center + d * (main - 3.0f * scale), center + d * (main + 5.5f * scale), Color{255, 236, 190, 230}, (h == 0 ? 2.2f : 1.4f) * scale,
-                       BlendMode::Additive);
+            art.line(center + d * (main - 3.0f * scale), center + d * (main + 5.5f * scale), (h == 0 ? 2.2f : 1.4f) * scale, Color{255, 236, 190, 230}, BlendMode::Additive);
         }
         const Vec2 bell{center.x, center.y - main - 6.0f * scale};
         r.drawGlow(bell, 9.0f * scale, Color{255, 214, 122, 140});
         if (g_cosmeticTextures) drawSheetFrame(r, "sprites/fx/horloger_carillon.png", 0, 12, bell, 20.0f * scale, false, 255);
-        else r.fillCircle(bell, 4.0f * scale, Color{233, 196, 106, 255});
+        else art.dot(bell, 4.0f * scale, Color{233, 196, 106, 255});
     } else {
         ring(radius + 1.5f * scale, 3, Color{57, 240, 216, 255});
     }

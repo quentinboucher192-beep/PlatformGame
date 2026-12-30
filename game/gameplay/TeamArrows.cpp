@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
 #include "ui/widgets/UIContext.h"
@@ -56,6 +57,7 @@ std::vector<Mate> gather(GameWorld& w, const WorldView& view, const Rect& screen
 }
 
 void draw(UIContext& ui, ResourceManager& res, EnemyArrows::Layout l, const std::vector<Mate>& mates, float time, std::vector<Rect>* areas) {
+    HudArt art(ui.r(), res);
     if (mates.empty()) return;
     auto tex = res.texture(kTexture);
     if (!tex) return;
@@ -92,9 +94,8 @@ void draw(UIContext& ui, ResourceManager& res, EnemyArrows::Layout l, const std:
         }
         if (withLabel) {
             const Color ink = m.down ? Color{255, 214, 214, 255} : m.color;
-            ui.r().fillRoundedRect(a.badge, a.badge.h * 0.5f, Color{7, 11, 26, 220});
-            ui.r().drawRoundedRect(a.badge, a.badge.h * 0.5f, m.color.withAlpha(m.down ? static_cast<uint8_t>(120 + 100 * pulse) : 200),
-                                   std::max(1.0f, ui.s(1.5f)));
+            art.panel(a.badge, a.badge.h * 0.5f, Color{7, 11, 26, 220});
+            art.rim(a.badge, a.badge.h * 0.5f, m.color.withAlpha(m.down ? static_cast<uint8_t>(120 + 100 * pulse) : 200), std::max(1.0f, ui.s(1.5f)));
             ui.label(text, a.badge.center(), size, ink, Align::Center, FontFace::Bold, VAlign::Middle);
         }
         l.keepOut.push_back(a.area);  // the next teammate's arrow never covers it
