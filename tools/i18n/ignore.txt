@@ -471,6 +471,7 @@ amplitude
 cadran
 cycle
 forge
+galeries
 glacier
 hour
 ruines

@@ -88,6 +88,7 @@ RIGS = {
     'leviathan_pale': ('outremonde_leviathan_pale:leviathan_pale', ['corps', 'cœur', 'crête', 'draperies', 'pied']),
     'horloge_sans_aiguilles': ('outremonde_horloge_sans_aiguilles:horloge_sans_aiguilles', ['verre', 'cœur', 'arche', 'marteaux', 'socle', 'poids']),
     'berger_des_lunes': ('outremonde_berger_des_lunes:berger_des_lunes', ['corps', 'masque', 'lanterne', 'cape', 'houlette']),
+    'tisseur_poussiere': ('outremonde_tisseur_poussiere:tisseur_poussiere', ['corps', 'fuseau', 'tête', 'pattes', 'fils']),
     'coeur_lui_meme': ('outremonde_coeur_lui_meme:coeur_lui_meme', ['corps', 'cœur', 'lobes', 'aortes', 'racines']),
     'le_prisme': ('outremonde_le_prisme:le_prisme', ['corps', 'cœur', 'couronne', 'facettes']),
 }

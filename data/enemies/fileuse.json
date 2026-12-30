@@ -1,0 +1,85 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fileuse",
+  "name": "Fileuse",
+  "description": "Une araignée de poussière pendue à son fil. Elle tend deux rideaux de soie autour de toi et laisse tomber ses fils entre eux : sors avant qu'ils se ferment.",
+  "family": "flying",
+  "animation": "animations/fileuse.json",
+  "size": [
+    16,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 36,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 200,
+  "attackRange": 200,
+  "loseRange": 280,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "rideaux_de_soie",
+      "name": "Rideaux de soie",
+      "type": "cage",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.9,
+      "active": 1.6,
+      "recover": 0.8,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "radius": 70,
+      "height": 60,
+      "duration": 1.6,
+      "count": 3,
+      "burstInterval": 0.45,
+      "projectileSpeed": 90,
+      "knockback": 130,
+      "projectile": "fil",
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_thread.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#c8d0ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "galeries"
+}

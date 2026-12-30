@@ -469,6 +469,7 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
                                             {"lacs", "Les Lacs du dessous", "leviathan_pale"},
                                             {"cite", "La Cité des engrenages", "horloge_sans_aiguilles"},
                                             {"coeur", "Le Cœur de l'Outremonde", "coeur_lui_meme"},
+                                            {"galeries", "Les Galeries de poussière", "tisseur_poussiere"},
                                             {"ciel", "Le Ciel des épaves", "amiral_fantome"}}) {
         if (lay.region(id)) continue;  // built since: the level names it
         std::vector<const Fiche*> l;

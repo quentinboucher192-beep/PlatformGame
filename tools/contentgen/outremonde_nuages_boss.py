@@ -28,6 +28,9 @@ def _sons(cri="boss_roar"):
 
 def _boss(d, title, color, phases, enrage=75):
     d["boss"] = {"title": title, "barColor": color, "enrageTime": enrage, "phases": phases}
+    # 31 décembre : des seigneurs des lieux, comme ceux des Racines ; le gardien de la région reste le Berger des lunes (le
+    # bestiaire ne donne la grande bande qu'à lui : « bossKind », affichage seul).
+    d["bossKind"] = "champion"
     return d
 
 

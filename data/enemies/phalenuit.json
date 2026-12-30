@@ -1,0 +1,97 @@
+{
+  "format": "cosmic.enemy",
+  "id": "phalenuit",
+  "name": "Phalénuit",
+  "description": "Une grande phalène poudrée, attirée par ta lumière. Ses écailles tournent autour d'elle en couronne, puis elle fond sur toi.",
+  "family": "flying",
+  "animation": "animations/phalenuit.json",
+  "size": [
+    20,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 50,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": true,
+  "knockbackResist": 0.1,
+  "detectionRange": 230,
+  "attackRange": 130,
+  "loseRange": 280,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "couronne_d_ecailles",
+      "name": "Couronne d'écailles",
+      "type": "orbit",
+      "damage": 1,
+      "range": 80,
+      "telegraph": 0.8,
+      "active": 2.6,
+      "recover": 0.8,
+      "cooldown": 3.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 3,
+      "spread": 120,
+      "radius": 48,
+      "duration": 2.6,
+      "projectileRadius": 4,
+      "knockback": 140,
+      "projectile": "ecaille"
+    },
+    {
+      "id": "pique_vers_la_lumiere",
+      "name": "Piqué vers la lumière",
+      "type": "lunge",
+      "damage": 1,
+      "range": 130,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 240,
+      "minRange": 40,
+      "knockback": 170
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#c8d0ff",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/story_wings.wav"
+  },
+  "outremonde": "galeries"
+}
