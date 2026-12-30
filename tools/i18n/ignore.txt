@@ -782,3 +782,15 @@ above
 quake
 stun
 lanterne
+# 2.241 : noms des morceaux de la planche du HUD (engine/rendering/HudArt.cpp, ui/hud_parts.png), jamais montrés
+coche
+croix
+disque
+flamme
+gemme
+losange
+plaque
+plein
+rampe
+reflet
+trait

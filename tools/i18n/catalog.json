@@ -3771,6 +3771,7 @@
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/ghost/StartPosStore.cpp",
     "game/levels/DifficultyRating.cpp",
+    "game/levels/LevelAnalyzer.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
@@ -34999,6 +35000,12 @@
    ]
   },
   {
+   "fr": "Des bulles qui montent !",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "Des cendres grises tombent derrière Nova, quelques braises encore allumées.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -35020,6 +35027,19 @@
    "fr": "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu.",
    "where": [
     "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Des dalles de grès qui s'éboulent !",
+   "where": [
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "Des dalles qui cèdent !",
+   "where": [
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -35062,6 +35082,12 @@
    "fr": "Des gerbes de couleurs à l'arrivée.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des grilles rouillées qui cèdent !",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -35131,6 +35157,12 @@
    ]
   },
   {
+   "fr": "Des nuages qui ne tiennent qu'un temps !",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "Des objets dépassent : déplacez-les d'abord",
    "where": [
     "editors/level_editor/LevelEditorWorlds.cpp"
@@ -35170,6 +35202,12 @@
    "fr": "Des pierres tournent autour de lui ; leur sens s'inverse toutes les {0} s",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Des piliers de sable qui s'enfoncent !",
+   "where": [
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -93023,7 +93061,9 @@
   {
    "fr": "pause",
    "where": [
-    "engine/input/InputTypes.cpp"
+    "engine/input/InputTypes.cpp",
+    "ui/widgets/HitPartsView.cpp",
+    "ui/widgets/LineIcons.cpp"
    ]
   },
   {
@@ -97000,7 +97040,8 @@
   {
    "fr": "pointe",
    "where": [
-    "data/enemies/heartbreaker.json"
+    "data/enemies/heartbreaker.json",
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -131077,7 +131118,12 @@
   {
    "fr": "Un secret dans le secret !",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -131813,6 +131859,12 @@
    ]
   },
   {
+   "fr": "Une colonne de vent !",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "Une colonne se relève sous des joueurs, puis sert de plateforme {0} s",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -131904,6 +131956,12 @@
    "fr": "Une copie, ouverte comme nouveau brouillon (jamais envoyée tant que vous ne l'envoyez pas).",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Une corniche sous le pilon !",
+   "where": [
+    "data/outremonde/forge.json"
    ]
   },
   {
@@ -132286,6 +132344,12 @@
    "fr": "Une grille barre la forge verticale. Le levier l'ouvre quelques secondes : foncez !",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Une grotte cachée sous les eaux !",
+   "where": [
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -133235,6 +133299,12 @@
    "fr": "Une souche de pierre chair couronnée de huit perles, une de chaque fil. Il les fait tourner loin autour de lui : attends le trou.",
    "where": [
     "data/enemies/chapelet.json"
+   ]
+  },
+  {
+   "fr": "Une soufflerie !",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
