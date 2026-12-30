@@ -992,6 +992,201 @@
   {
    "category": "Pièges & dangers",
    "color": [
+    210,
+    110,
+    70,
+    255
+   ],
+   "help": "Bloc solide qui va de sa place au bout de sa course et revient. Nova peut s'y tenir ; prise entre lui et un solide (sol, mur, plafond, autre bloc), elle est écrasée : elle perd une vie. Il marche aussi sous la lave.",
+   "id": "crusher",
+   "layer": "gameplay",
+   "name": "Bloc écraseur",
+   "props": [
+    {
+     "default": "slam",
+     "key": "mode",
+     "label": "Mouvement",
+     "optionLabels": [
+      "Au rythme (repos, alerte, il frappe, il remonte)",
+      "Trajet (aller-retour régulier)",
+      "Au guet (frappe quand Nova passe sur son chemin)"
+     ],
+     "options": [
+      "slam",
+      "route",
+      "watch"
+     ],
+     "since": "2.238.0",
+     "type": "enum"
+    },
+    {
+     "default": 0.0,
+     "help": "Jusqu'où il va, depuis sa place",
+     "key": "dx",
+     "label": "Course X (px)",
+     "max": 4000.0,
+     "min": -4000.0,
+     "since": "2.238.0",
+     "step": 16.0,
+     "type": "float"
+    },
+    {
+     "default": 128.0,
+     "help": "Positif : vers le bas",
+     "key": "dy",
+     "label": "Course Y (px)",
+     "max": 4000.0,
+     "min": -4000.0,
+     "since": "2.238.0",
+     "step": 16.0,
+     "type": "float"
+    },
+    {
+     "default": 640.0,
+     "help": "Au bout de sa course : il accélère en frappant",
+     "key": "slamSpeed",
+     "label": "Vitesse de frappe (px/s)",
+     "max": 4000.0,
+     "min": 16.0,
+     "since": "2.238.0",
+     "step": 16.0,
+     "type": "float"
+    },
+    {
+     "default": 70.0,
+     "key": "backSpeed",
+     "label": "Vitesse de retour (px/s)",
+     "max": 2000.0,
+     "min": 4.0,
+     "since": "2.238.0",
+     "step": 2.0,
+     "type": "float"
+    },
+    {
+     "default": 80.0,
+     "help": "Mouvement « Trajet » seulement",
+     "key": "speed",
+     "label": "Vitesse du trajet (px/s)",
+     "max": 2000.0,
+     "min": 4.0,
+     "since": "2.238.0",
+     "step": 2.0,
+     "type": "float"
+    },
+    {
+     "default": 1.5,
+     "help": "À sa place, avant de frapper (au guet : le repos minimal)",
+     "key": "rest",
+     "label": "Repos (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.238.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.5,
+     "help": "Il tremble et rougit avant de frapper",
+     "key": "warn",
+     "label": "Alerte (s)",
+     "max": 10.0,
+     "min": 0.0,
+     "since": "2.238.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.6,
+     "key": "hold",
+     "label": "Tient au bout (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.238.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.6,
+     "help": "Mouvement « Trajet » seulement",
+     "key": "wait",
+     "label": "Attente à chaque bout (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.238.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Avance son cycle d'autant (pour décaler plusieurs blocs)",
+     "key": "phase",
+     "label": "Décalage (s)",
+     "max": 60.0,
+     "min": 0.0,
+     "since": "2.238.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": true,
+     "help": "Sinon, l'action « Activer » d'un événement le lance",
+     "key": "active",
+     "label": "En marche au départ",
+     "since": "2.238.0",
+     "type": "bool"
+    },
+    {
+     "default": "forge",
+     "key": "style",
+     "label": "Apparence",
+     "optionLabels": [
+      "Fonte de la Forge",
+      "Basalte",
+      "Acier"
+     ],
+     "options": [
+      "forge",
+      "basalt",
+      "steel"
+     ],
+     "since": "2.238.0",
+     "type": "enum"
+    }
+   ],
+   "resizable": true,
+   "since": "2.238.0",
+   "size": [
+    64.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Gameplay",
+   "color": [
+    255,
+    150,
+    70,
+    255
+   ],
+   "help": "Touchée, Nova la porte jusqu'à la fin du niveau : elle nage sous la lave comme sous l'eau, le temps de sa réserve (8 s, qui se remplit hors de la lave). Les jets des geysers de lave restent mortels.",
+   "id": "lava_suit",
+   "layer": "gameplay",
+   "name": "Combinaison de lave",
+   "props": [],
+   "resizable": false,
+   "since": "2.238.0",
+   "size": [
+    24.0,
+    24.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Pièges & dangers",
+   "color": [
     150,
     90,
     255,

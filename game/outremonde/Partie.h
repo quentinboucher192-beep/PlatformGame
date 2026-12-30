@@ -80,6 +80,9 @@ struct Etat {
     /// 2.232, le mode admin (key « essaiFormes »): every playable form for her visits, for an administrator's account only
     /// (GameScene::outremondeStart); the save keeps the forms she won.
     bool essaiFormes = false;
+    /// Simulation 49, la Forge noyée (key « combinaison »): the lava suit was found, for good (game/player/LavaSuit.h). Never
+    /// in the bag: what gives it (a chest, a shop) sets this.
+    bool combinaison = false;
     float campX = 0.0f, campY = 0.0f; // her feet when she set it
 
     Json toJson() const;

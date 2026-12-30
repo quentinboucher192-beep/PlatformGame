@@ -203,6 +203,7 @@ void EnemyDefinition::readMechanics(const Json& j) {
         m.accel = num(o, "accel", 1.0f, 0.5f, 2.0f);  // 2.236
         m.weight = num(o, "weight", 1.0f, 0.5f, 2.0f);
         m.glide = num(o, "glide", 1.0f, 0.5f, 2.0f);
+        m.lava = jget<bool>(o, "lava", false);  // 2.242
         if (const auto it = o.find("attacks"); it != o.end() && it->is_array())
             for (const Json& a : *it) {
                 if (!a.is_object() || m.attacks.size() >= EnemyMount::kMaxAttacks) continue;
@@ -271,6 +272,7 @@ void EnemyDefinition::writeMechanics(Json& j) const {
         if (mount->accel != 1.0f) j["mount"]["accel"] = mount->accel;
         if (mount->weight != 1.0f) j["mount"]["weight"] = mount->weight;
         if (mount->glide != 1.0f) j["mount"]["glide"] = mount->glide;
+        if (mount->lava) j["mount"]["lava"] = true;  // 2.242
     }
 }
 

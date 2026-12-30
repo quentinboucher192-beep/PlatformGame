@@ -211,6 +211,8 @@ void GameWorld::stepTeamPlayers(float dt) {
         ShakeScope own(*this, static_cast<int>(i));  // 2.129 (display only): what it does and sets off shakes its view only
         p.onLadder = false;
         p.inWater = false;
+        p.inLava = false;  // simulation 49
+        p.onLava = false;  // simulation 49: a lava mount
         p.speedMultiplier = 1.0f;
         p.updraft = 0.0f;
         // Horlogerie (simulation 23): each player at the pace of the time field it is in (never frozen).

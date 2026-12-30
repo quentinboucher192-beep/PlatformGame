@@ -408,6 +408,8 @@ void GameWorld::fixedUpdate(const PlayerInput& in, float dt) {
     } else {
         player_.onLadder = false;
         player_.inWater = false;
+        player_.inLava = false;  // simulation 49
+        player_.onLava = false;  // simulation 49: a lava mount
         player_.speedMultiplier = 1.0f;
         player_.updraft = 0.0f;
         // Horlogerie: Nova lives at the pace of the time field she is in (never frozen); out of it, at hers again.

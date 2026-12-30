@@ -14,6 +14,7 @@
 #include "engine/physics/PhysicsWorld.h"
 #include "game/gameplay/Damage.h"
 #include "game/outremonde/Formes.h"
+#include "game/player/LavaSuit.h"
 #include "game/player/PlayerConfig.h"
 #include "game/powers/Power.h"
 
@@ -307,6 +308,22 @@ public:
     bool lit = false;
     float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
     bool waterLeap = false;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
+    /// Simulation 49 (game/player/LavaSuit.h): she wears the lava suit (kept by the world for the whole run), and she is in a
+    /// pool of lava this step (set by the world, as inWater: she swims there while the reserve lasts).
+    bool lavaSuit = false;
+    bool inLava = false;
+    float lavaReserve() const { return lavaReserve_; }
+    void refillLavaReserve() { lavaReserve_ = kLavaReserve; }
+    /// The suit swims in the lava now: worn, and some reserve left.
+    bool swimsInLava() const { return lavaSuit && lavaReserve_ > 0.0f; }
+    /// Simulation 49: she rides a creature that floats on lava (EnemyMount::lava); onLava: it is on a lava pool this step
+    /// (set by the world), lavaTop its surface under her, lavaSlope its slope there (dy/dx, > 0: going down to the right).
+    bool ridesLava() const;
+    bool onLava = false;
+    float lavaTop = 0.0f;
+    float lavaSlope = 0.0f;
+    /// A lava geyser burnt her mount (kGeyserBurnGrace): the jets spare her while it runs.
+    float geyserGrace = 0.0f;
     float speedMultiplier = 1.0f;
     float updraft = 0.0f;         // upward wind speed of the updraft zone the player is in
     float groundFriction = 1.0f;  // friction of the material under the feet (ice < 1)
@@ -506,6 +523,7 @@ private:
     float slowTimer_ = 0.0f;
     float slowMultiplier_ = 1.0f;
     float stunTimer_ = 0.0f;  // 2.236
+    float lavaReserve_ = kLavaReserve;  // simulation 49: the lava suit's reserve (seconds)
     float curseTimer_ = 0.0f;  // 2.57: the Liche's « Maléfice »
     std::string stolenPower_;  // 2.109: a power taken by a thief (stealPower)
     float stolenTimer_ = 0.0f;

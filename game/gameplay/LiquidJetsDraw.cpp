@@ -118,7 +118,9 @@ void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, c
         // The body: the pool's tiles anchored to the pool, each row's cell cut by the line under the skin.
         const std::vector<Vec2> poly{{xa, sa + 10.0f}, {xb, sb + 10.0f}, {xb, endY}, {xa, endY}};
         const float fu = static_cast<float>((frame + col) % 8) * 16.0f;
-        for (float ry = box.y + std::floor((std::min(sa, sb) + 10.0f - box.y) / 16.0f) * 16.0f; ry < endY - 0.01f; ry += 16.0f) {
+        float ry0 = box.y + std::floor((std::min(sa, sb) + 10.0f - box.y) / 16.0f) * 16.0f;
+        if (vis.y > ry0) ry0 += std::floor((vis.y - ry0) / 16.0f) * 16.0f;  // 2.242: a deep pool, from the first row in view
+        for (float ry = ry0; ry < endY - 0.01f; ry += 16.0f) {
             const std::vector<Vec2> part = clipToRect(poly, {xa, ry, xb - xa, 16.0f});
             if (part.size() < 3) continue;
             const int first = static_cast<int>(body.v.size());

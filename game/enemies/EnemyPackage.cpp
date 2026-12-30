@@ -337,6 +337,7 @@ const std::map<std::string, std::vector<F>>& objects() {
           {"accel", T::Number, 0.5, 2, "", false, false, "1"},
           {"weight", T::Number, 0.5, 2, "", false, false, "1"},
           {"glide", T::Number, 0.5, 2, "", false, false, "1"},
+          {"lava", T::Bool, 0, 0, "", false, false, "false"},
           {"attacks", T::List, 0, 4, "mountAttack", false, false, "[]"}}},
         {"mountAttack",
          {{"name", T::String, 1, 80, "", false, false, "Morsure"},

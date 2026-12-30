@@ -5,7 +5,9 @@
 #include "game/gameplay/entities/BlackHole.h"
 #include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/gameplay/entities/CrusherEntity.h"
 #include "game/gameplay/entities/GeyserEntity.h"
+#include "game/gameplay/entities/LavaSuitEntity.h"
 #include "game/gameplay/entities/Mechanics3.h"
 #include "game/gameplay/entities/Mechanics4.h"
 #include "game/gameplay/entities/Mechanics5.h"
@@ -40,7 +42,9 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"ladder", make<LadderEntity>()},
         {"spikes", make<SpikesEntity>()},
         {"liquid", make<LiquidEntity>()},
-        {"geyser", make<GeyserEntity>()},  // simulation 48
+        {"geyser", make<GeyserEntity>()},
+        {"crusher", make<CrusherEntity>()},      // simulation 49
+        {"lava_suit", make<LavaSuitEntity>()},  // simulation 49  // simulation 48
         {"damage_zone", make<DamageZoneEntity>()},
         {"black_hole", make<BlackHoleEntity>()},  // simulation 47: La Mer de nuages
         {"slow_zone", make<SlowZoneEntity>()},

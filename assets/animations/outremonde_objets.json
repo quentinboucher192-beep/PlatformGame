@@ -60,6 +60,7 @@
     "trophee": {"row": 53, "count": 8, "fps": 8, "loop": true},
     "perle": {"row": 54, "count": 8, "fps": 8, "loop": true},
     "ambre": {"row": 55, "count": 8, "fps": 8, "loop": true},
-    "lune": {"row": 56, "count": 8, "fps": 8, "loop": true}
+    "lune": {"row": 56, "count": 8, "fps": 8, "loop": true},
+    "combinaison": {"row": 57, "count": 8, "fps": 8, "loop": true}
   }
 }

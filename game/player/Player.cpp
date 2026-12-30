@@ -57,6 +57,8 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     facing = faceLeft ? -1.0f : 1.0f;
     health = maxHealth();
     energy = cfg_.maxEnergy;
+    lavaReserve_ = kLavaReserve;  // simulation 49: the suit full again
+    geyserGrace = 0.0f;
     airJumpsLeft_ = airJumpCount();
     grounded_ = wasGrounded_ = false;
     invulnTimer_ = blowGuardTimer_ = hurtTimer_ = attackTimer_ = castTimer_ = 0.0f;
@@ -320,6 +322,20 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         for (float& c : mount_->cooldown) tick(c);
         tick(mount_->attackPose);
         tick(mount_->hurtFlash);
+    }
+    geyserGrace = std::max(0.0f, geyserGrace - dt);  // simulation 49: a lava geyser burnt her mount
+    // Simulation 49: the lava suit's reserve, spent in the lava (empty: the lava burns her), filled again out of it.
+    if (lavaSuit && alive() && !respawning()) {
+        if (inLava) {
+            lavaReserve_ = std::max(0.0f, lavaReserve_ - dt);
+            if (lavaReserve_ <= 0.0f) {
+                w.particles().emit("lava_burn", center(), 1.0f);
+                kill(w);
+                return;
+            }
+        } else {
+            lavaReserve_ = std::min(kLavaReserve, lavaReserve_ + kLavaRefill * dt);
+        }
     }
     if (stolenTimer_ > 0.0f) {  // 2.109: a stolen power comes back with its time
         stolenTimer_ = std::max(0.0f, stolenTimer_ - dt);

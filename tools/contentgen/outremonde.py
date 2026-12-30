@@ -2030,6 +2030,30 @@ def montures():
                               _monture_attaque("Morsure pâle", "bite", 2, 5, 0.35, 26, **bite)]}
     n["outremonde"] = "lacs"
     out.append(n)
+    # 2.242, la monture de lave de la Forge noyée : une raie sous une carapace de scorie, un coureur lourd et lent sur la
+    # terre, qui flotte sur la lave (« lava », game/player/LavaSuit.h) : domptée, elle y vogue avec Nova, monte et descend
+    # avec ses vagues et dévale leurs pentes. Un geyser de lave la brûle (elle s'enfuit, Nova tombe). Face au drake
+    # coureur : speed -25 %, jump -18 %, accel -15 %, weight +20 %, hp +17 %, stamina +10 %.
+    s = enemy("scorielle", "Scorielle",
+              "Une raie lourde sous une carapace de scorie fendue de braises, qui pagaie sur la lave de la Forge. Domptée, "
+              "elle y porte Nova : elle flotte, suit les vagues et glisse sur leurs pentes ; un geyser de lave la fait fuir.",
+              "ground", [36, 18], 10,
+              [_atk("crachat_de_scorie", "Crachat de scorie", "projectile", 1, 210, 0.6, 0.2, 0.5, 2.8, *CLASSIC,
+                    projectile="goutte_fonte", projectileSpeed=170, origin=[26, -8], hitEffect="fire_burst",
+                    sound="sounds/fireball.wav"),
+               _atk("coup_de_carapace", "Coup de carapace", "melee", 1, 34, 0.5, 0.2, 0.6, 1.8, *CLASSIC, knockback=220)],
+              speed=34, chase=1.3, detect=200, attack_range=200, preferred=80, score=200,
+              drops=[energy(0.6), health(0.3)], light="#ff7a3a", radius=26)
+    s["mount"] = {"kind": "runner", "tameRatio": 0.35, "hp": 7, "stamina": 110, "staminaRegen": 35,
+                  "effortCost": 30, "effortSpeed": 170, "speed": 1.2, "jump": 1.1, "seat": 0.62,
+                  "accel": 0.85, "weight": 1.2, "lava": True,
+                  "attacks": [_monture_attaque("Crachat de scorie", "breath", 2, 14, 0.7, 240, speed=300,
+                                               projectile="goutte_fonte", effect="fire_burst",
+                                               sound="sounds/fireball.wav"),
+                              _monture_attaque("Coup de carapace", "charge", 2, 22, 1.2, 140, speed=420,
+                                               effect="dash_burst", sound="sounds/dash.wav")]}
+    s["outremonde"] = "forge"
+    out.append(s)
     return out
 
 

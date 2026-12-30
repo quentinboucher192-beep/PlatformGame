@@ -306,6 +306,42 @@ void Player::stepMountMove(GameWorld& w, const PlayerInput& input, float dt) {
         return true;
     };
 
+    // Simulation 49 (game/player/LavaSuit.h): a creature that floats on lava, on a lava pool (LiquidEntity sets onLava):
+    // it rides kLavaFloatSink deep, held to the surface as its waves rise and fall, pushed down their slopes (it surfs);
+    // Jump leaps off the surface. Out of the lava it moves as its kind does (below).
+    if (m.lava && onLava) {
+        const float gap = box.bottom() - (lavaTop + kLavaFloatSink);  // > 0: under where it rides
+        const float t = in.move.x * f.speed * slow;
+        if (std::abs(t) < 0.01f)
+            vel.x -= vel.x * std::min(1.0f, kLavaFloatDrag * dt);  // left alone it drifts, slowing (the waves carry it)
+        else
+            vel.x = approach(vel.x, t, (vel.x != 0.0f && signf(t) != signf(vel.x) ? f.turn : f.accel) * dt);
+        vel.x += lavaSlope * kLavaSurf * dt;  // down the slope of a wave
+        const float top = std::max(f.speed, f.gallopSpeed) * 1.5f;
+        vel.x = std::clamp(vel.x, -top, top);
+        if (std::abs(in.move.x) > 0.1f) facing = signf(in.move.x);
+        bool afloat = false;
+        if (vel.y < -150.0f && gap < 2.0f) {
+            fall();  // its leap off the surface
+        } else if (gap > -2.0f) {
+            vel.y = std::clamp(-gap * kLavaFloatSpring, -kLavaFloatMaxRise, 240.0f);
+            afloat = true;
+        } else {
+            fall();
+        }
+        if (afloat && jumpBufferTimer_ > 0.0f && controlEnabled) {
+            takeOff(w, -v0 * curseSpeed());
+            w.particles().emit("lava_burn", box.bottomCenter(), 0.6f);
+        }
+        if (afloat && std::abs(vel.x) > f.speed * 0.5f && w.fxRng().chance(dt * 10.0f))
+            w.particles().emit("lava_bubbles", {box.center().x - facing * box.w * 0.4f, lavaTop + 2.0f}, 1.0f);
+        moveAndCollide(w, dt);
+        settleMoveState(w, dt);
+        if (afloat && state_ != PlayerState::Jump) state_ = std::abs(vel.x) > 8.0f ? PlayerState::Run : PlayerState::Idle;
+        if (mt.rest >= kMountRegenDelay) mt.stamina = std::min(m.stamina, mt.stamina + f.regen * dt);  // at rest as on the ground
+        return;
+    }
+
     switch (m.kind) {
         case MountKind::Flyer: {
             if (grounded_ || (coyoteTimer_ > 0.0f && jumpBufferTimer_ > 0.0f)) {
@@ -580,6 +616,8 @@ void Player::mountAttack(GameWorld& w, size_t i) {
     w.powerHit("mount", hit, tag);
 }
 
+bool Player::ridesLava() const { return mount_ && mount_->def->mount && mount_->def->mount->lava; }
+
 void Player::updateMountAnimation(float dt) {
     if (!mount_) return;
     Mount& mt = *mount_;
@@ -591,7 +629,9 @@ void Player::updateMountAnimation(float dt) {
     std::vector<const char*> wanted;  // first one its sheet has
     if (mt.attackPose > 0.0f) wanted.push_back("attack");
     if (mt.hurtFlash > 0.0f) wanted.push_back("hurt");
-    if (inWater) {
+    if (onLava && mt.def->mount->lava && vel.y > -150.0f) {  // simulation 49: afloat on lava
+        wanted.push_back(speed > 8.0f ? "surf" : "float");
+    } else if (inWater) {
         wanted.push_back(kind == MountKind::Swimmer ? "swim" : (moving ? "walk" : "idle"));
         if (moving) wanted.push_back("walk");
     } else if (kind == MountKind::Climber && state_ == PlayerState::WallSlide) {

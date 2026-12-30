@@ -284,6 +284,8 @@
    "ui/screens/OutremondeCompagnons.cpp": 1
   },
   "animations/outremonde_objets.json": {
+   "game/gameplay/entities/LavaSuitEntity.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 1,
    "game/outremonde/ObjetsMonde.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 3
   },
@@ -726,6 +728,7 @@
    "game/enemies/EnemyAttacks.cpp": 3,
    "game/enemies/GolemAttacks.cpp": 4,
    "game/enemies/TitanAttacks.cpp": 1,
+   "game/gameplay/entities/CrusherEntity.cpp": 1,
    "game/raid/ForgeronRoutine.cpp": 1,
    "game/raid/InnommeRoutine.cpp": 1,
    "game/raid/TitanusRoutine.cpp": 2
@@ -854,13 +857,16 @@
   "sounds/pound_impact.wav": {
    "game/enemies/DragonAttacks.cpp": 1,
    "game/enemies/GolemAttacks.cpp": 1,
+   "game/gameplay/entities/CrusherEntity.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
    "game/powers/PowersExtra.cpp": 1
   },
   "sounds/power_unlock.wav": {
    "game/enemies/EnemyMechanics.cpp": 1,
    "game/gameplay/GameWorld.cpp": 2,
+   "game/gameplay/entities/LavaSuitEntity.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
+   "game/outremonde/Partie.cpp": 1,
    "game/player/PlayerMount.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1,
    "ui/screens/EggRevealScene.cpp": 1,
@@ -961,6 +967,9 @@
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/raid/SkullmawRoutine.cpp": 1
   },
+  "sounds/story_chain.wav": {
+   "game/gameplay/entities/CrusherEntity.cpp": 1
+  },
   "sounds/story_clang.wav": {
    "game/gameplay/entities/ClockworkMachines.cpp": 1
   },
@@ -996,7 +1005,8 @@
    "ui/screens/OutremondeCoffre.cpp": 1
   },
   "sounds/story_servo.wav": {
-   "game/gameplay/entities/ClockworkMachines.cpp": 1
+   "game/gameplay/entities/ClockworkMachines.cpp": 1,
+   "game/gameplay/entities/CrusherEntity.cpp": 1
   },
   "sounds/story_sing.wav": {
    "ui/screens/EggRevealScene.cpp": 1,
@@ -1260,6 +1270,10 @@
   },
   "sprites/objects/crumble_platform_basalt.png": {
    "game/gameplay/entities/PlatformEntities.cpp": 1
+  },
+  "sprites/objects/crusher.png": {
+   "game/gameplay/entities/CrusherEntity.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 1
   },
   "sprites/objects/door.png": {
    "game/levels/ObjectTypes.cpp": 1
@@ -1690,6 +1704,7 @@
    "ui/screens/OutremondeHud.h": 1
   },
   "ui/outremonde_objets.png": {
+   "game/levels/ObjectTypes.cpp": 1,
    "game/outremonde/Objets.h": 1
   },
   "ui/outremonde_pouvoirs.png": {

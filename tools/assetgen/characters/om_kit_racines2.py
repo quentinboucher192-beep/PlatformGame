@@ -146,12 +146,18 @@ WAX = "#e9e2c4"
 # is added to what `ink` accepts, the Racines' own sheet is unchanged.
 STYLE_LACS = ("#a89ca0", "#857984", "#574c5b", "#2f2836", "#87a0a9", "#627f8c", "#3b5766", "#203543", "#b04a5c", "#5e1f33",
               "#ffe6df", "#ff9a8c", "#6b1f2a", "#2c1f26")
+# 2.242, the lava mount of La Forge noyée (the Scorielle): the colours of its region (PAL["forge"] of outremonde_common: its iron,
+# its scale, its embers, its eye), added as the Lacs' were; the other sheets are unchanged.
+STYLE_FORGE = ("#87939d", "#5b656e", "#3b4249", "#23282e", "#121417", "#bb8272", "#955851", "#6e3a3d", "#45222a", "#24131a",
+               "#ff7a3a", "#c2481c", "#5a1a0c", "#fff2d0", "#ff9a3a", "#d8b45c", "#0e0b0d", "#cfc6b0", "#857b6a")
 COEURS = {  # bright, clear, out, out at last
     "ambre": ("#ffc24a", "#fff2b0", "#8a4a1c", "#4a3228"),
     "rose": ("#ff7cc0", "#ffe0f2", "#6e1f52", "#4a3228"),
     "menthe": ("#7cf0a8", "#eafff4", "#1f6b45", "#143d2c"),
-    "corail": ("#ff9a8c", "#ffe6df", "#6b1f2a", "#2c1f26")}  # 2.236: the Lacs' heart (outremonde_common, PAL["lacs"].coral)
-_LIGHT = {"#ffc24a", "#fff2b0", "#ff7cc0", "#ffe0f2", "#7cf0a8", "#eafff4", "#e08a2c", "#ff9a8c", "#ffe6df"}
+    "corail": ("#ff9a8c", "#ffe6df", "#6b1f2a", "#2c1f26"),  # 2.236: the Lacs' heart (outremonde_common, PAL["lacs"].coral)
+    "braise": ("#ff9a3a", "#fff2d0", "#c2481c", "#5a1a0c")}  # 2.242: the Forge's heart (PAL["forge"].flare)
+_LIGHT = {"#ffc24a", "#fff2b0", "#ff7cc0", "#ffe0f2", "#7cf0a8", "#eafff4", "#e08a2c", "#ff9a8c", "#ffe6df", "#ff9a3a", "#fff2d0",
+          "#ff7a3a"}
 _INKS = {}
 
 
@@ -159,7 +165,7 @@ def ink(col, bare=False):
     """The flat material of one colour of the style sheet: the same colour at every scale and under any inner line (there is none here);
     `bare`: without the outline (a mote that must not thicken)."""
     col = col.lower()
-    if col not in STYLE and col not in STYLE_LACS:
+    if col not in STYLE and col not in STYLE_LACS and col not in STYLE_FORGE:
         fail("racines2: %s is not a colour of the style sheet (_style.md)" % col)
     key = (col, bare)
     if key not in _INKS:
@@ -617,7 +623,7 @@ class Bete:
 
 
 __all__ = [n for n in om.__all__ if n not in ("PAL",)] + [
-    "om", "raster", "PAL", "P", "LINE", "STYLE", "STYLE_LACS", "WAX", "COEURS", "ink", "Mark", "Pm", "Em", "Tm", "Px", "Xm", "XEm", "lis", "picks",
+    "om", "raster", "PAL", "P", "LINE", "STYLE", "STYLE_LACS", "STYLE_FORGE", "WAX", "COEURS", "ink", "Mark", "Pm", "Em", "Tm", "Px", "Xm", "XEm", "lis", "picks",
     "move", "turn", "scale", "along", "where", "toward", "chain", "mix", "tombe", "Moitie", "Toile", "dessine", "fente", "eclat", "miettes",
     "etincelles", "ombre", "annonce", "Bete"]
 
