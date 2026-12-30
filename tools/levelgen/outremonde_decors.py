@@ -146,6 +146,24 @@ DECORS = {
              "scroll": [-6, 0], "foreground": True, "tint": "#ffffffb0"},
         ],
     },
+    # Le Ciel des épaves: a pale stormy sky, the sun behind a bank of cloud; the hulls of a sunken fleet hang in it, ropes
+    # and chains fall from the wrecks above, the sea of cloud fills the bottom; strokes of wind drift in front.
+    # Drawn by tools/assetgen/environment/outremonde_ciel.py.
+    "ciel": {
+        "material": "wreck_plank",
+        "platform": "wreck_spar",
+        "backgroundColor": "#3a5468",
+        "ambientLight": "#e4eef2",
+        "background": [
+            {"texture": "backgrounds/outremonde_ciel/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_ciel/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_ciel/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_ciel/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#1a2632", "fillBelow": "#8aa4b4"},
+            {"texture": "backgrounds/outremonde_ciel/fg_vent.png", "factor": [1.15, 1.0], "offset": [0, -40],
+             "scroll": [-24, 0], "foreground": True, "tint": "#ffffffa0"},
+        ],
+    },
     # La Cité des engrenages: a deserted city of clockmakers, steel grey, its street lamps in warm halos, the light from
     # the side; a bank of soot drifts through the streets behind, flakes of it in front. Drawn by
     # tools/assetgen/environment/outremonde_cite.py.

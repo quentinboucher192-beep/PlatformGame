@@ -44,9 +44,9 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "cite"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; la Cité
-const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "brass_cobble"};
-const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "gear_catwalk"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "ciel", "cite"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; le Ciel des épaves ; la Cité
+const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "wreck_plank", "brass_cobble"};
+const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "wreck_spar", "gear_catwalk"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.
@@ -231,7 +231,7 @@ void play(GameWorld& w, GameRenderer& gr, float seconds, const WorldView& v) {
 
 }  // namespace
 
-TEST_CASE("outremonde decors: the three materials and the three platforms are drawn from THEIR rows") {
+TEST_CASE("outremonde decors: the materials and the platforms of the regions are drawn from THEIR rows") {
     Stage& s = stage();
     // Declared everywhere the game looks them up (an unknown name is drawn as ruin_stone, or as row 0, without a word).
     const ObjectTypeInfo* solid = ObjectTypes::find("solid");

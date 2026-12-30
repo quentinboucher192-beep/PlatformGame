@@ -21,6 +21,14 @@
    "name": "Alourdine"
   },
   {
+   "id": "amiral_fantome",
+   "name": "L'Amiral fantôme"
+  },
+  {
+   "id": "ancrelle",
+   "name": "Ancrelle"
+  },
+  {
    "id": "archon_catacombs",
    "name": "Archonte des Catacombes"
   },
@@ -115,6 +123,10 @@
   {
    "id": "buvonde",
    "name": "Buvonde"
+  },
+  {
+   "id": "canonnet",
+   "name": "Canonnet"
   },
   {
    "id": "cerfrene",
@@ -497,6 +509,10 @@
    "name": "Fumerose"
   },
   {
+   "id": "gaffeline",
+   "name": "Gaffeline"
+  },
+  {
    "id": "girovanne",
    "name": "Girovanne"
   },
@@ -657,6 +673,10 @@
    "name": "Kraken"
   },
   {
+   "id": "lanterneau",
+   "name": "Lanterneau"
+  },
+  {
    "id": "larmiere",
    "name": "Larmière"
   },
@@ -739,6 +759,10 @@
   {
    "id": "morillon",
    "name": "Morillon"
+  },
+  {
+   "id": "moussaillon",
+   "name": "Moussaillon"
   },
   {
    "id": "murelle",
@@ -839,6 +863,10 @@
   {
    "id": "portejarre",
    "name": "Portejarre"
+  },
+  {
+   "id": "poudrin",
+   "name": "Poudrin"
   },
   {
    "id": "prime_sentinel",
@@ -1057,6 +1085,10 @@
    "name": "Vesseloup"
   },
   {
+   "id": "vigie",
+   "name": "Vigie"
+  },
+  {
    "id": "virebise",
    "name": "Virebise"
   },
@@ -1079,6 +1111,10 @@
   {
    "id": "voilesel",
    "name": "Voilesel"
+  },
+  {
+   "id": "voilure",
+   "name": "Voilure"
   },
   {
    "id": "volubile",
