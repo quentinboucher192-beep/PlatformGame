@@ -38,6 +38,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_ciel.json",      // ... le Ciel des épaves (boulet, tonnelet, feu_follet, rafale, ancre, mitraille, boulet_rame)
     "animations/outremonde_projectiles_jardins.json",   // ... les Jardins à l'envers (goutte_montante, petale, graine_lourde)
     "animations/outremonde_projectiles_cristal.json",   // ... les Cavernes de cristal (eclat_prisme), préparées en 2.24x
+    "animations/outremonde_projectiles_racines_tirs.json",  // ... les Racines : les tirs propres de ceux qui prenaient ceux de la campagne
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
 std::vector<std::shared_ptr<AnimationSet>> moreProjectileSheets(ResourceManager& res);

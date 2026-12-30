@@ -1,0 +1,21 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_racines_tirs.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "pelote_pollen": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "lueur": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "spore_brumille": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "grain_pollinelle": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "spore_morille": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "spore_vesse": {"row": 5, "count": 4, "fps": 14, "loop": true},
+    "encre": {"row": 6, "count": 4, "fps": 14, "loop": true},
+    "goutte_encre": {"row": 7, "count": 4, "fps": 14, "loop": true},
+    "motte_racine": {"row": 8, "count": 4, "fps": 14, "loop": true},
+    "pepin_voile": {"row": 9, "count": 4, "fps": 14, "loop": true},
+    "baie_gui": {"row": 10, "count": 4, "fps": 14, "loop": true},
+    "epine_ronce": {"row": 11, "count": 4, "fps": 14, "loop": true},
+    "souffle_elytre": {"row": 12, "count": 4, "fps": 14, "loop": true}
+  }
+}

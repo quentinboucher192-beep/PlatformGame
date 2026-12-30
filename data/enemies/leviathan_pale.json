@@ -204,8 +204,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
   },
   "phase": {
     "phaseSeconds": 1.6,

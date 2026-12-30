@@ -451,6 +451,12 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   `tools/assetgen/characters/outremonde_<id>.py` (pièces communes : `outremonde_common.py`) ; les quatre tirs
   (`samare`, `bulle_seve`, `aigrette`, `pousse`) de `tools/assetgen/outremonde_projectiles.py`, sur une seconde
   planche de tirs (`assets/animations/outremonde_projectiles.json`).
+* Depuis le 31 décembre, plus aucune créature des Racines ne tire ceux de la campagne : leurs tirs propres sont sur
+  `assets/animations/outremonde_projectiles_racines_tirs.json` (`tools/assetgen/outremonde_projectiles_racines_tirs.py`) :
+  `pelote_pollen` (Bourdonne), `lueur` (Lucelle), `spore_brumille` (Brumille), `grain_pollinelle` (Pollinelle),
+  `spore_morille` (Morillon), `spore_vesse` (Vesseloup), `encre` et `goutte_encre` (Le Coprin), `motte_racine` (Le
+  Déraciné), `pepin_voile` (La Haute-Voile), `baie_gui` (Le Grand Gui), `epine_ronce` (La Roncière) et `souffle_elytre`
+  (Le Lucane). Seul le dessin change : la taille d'un tir est son `projectileRadius`, aucune règle ne bouge.
 * Le même dessin se rend 4 fois plus fin : `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER`.
   Le ×4 n'entre jamais dans le dépôt : il se propose sur le site (Textures), une fois le ×1 livré
   ([ASSET_OVERRIDES.md](ASSET_OVERRIDES.md) § 8).

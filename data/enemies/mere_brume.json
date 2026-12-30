@@ -184,8 +184,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_nuages.wav",
+    "alert": "sounds/roar_nuages.wav"
   },
   "deathSpawn": {
     "id": "brumeline",

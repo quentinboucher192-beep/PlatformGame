@@ -259,7 +259,8 @@ def ronces():
 
 # ====================================================================== les racines, troisième vague (2.225)
 LIGULE = dict(projectile="ligule", gravity=0, projectileRadius=4, hitEffect="spores", **SPIT)
-POLLEN = dict(projectile="pollen", hitEffect="spores", **SPIT)
+# 31 décembre : chaque créature des Racines a son propre tir (outremonde_projectiles_racines_tirs.py), et non plus le pollen de la campagne.
+POLLEN = dict(projectile="pelote_pollen", hitEffect="spores", **SPIT)
 
 
 def racines_troisieme():
@@ -298,7 +299,7 @@ def racines_troisieme():
               "caster", [16, 22], 4,
               [_atk("spores_du_morillon", "Spores du morillon", "arc", 1, 170, 0.8, 0.3, 0.7, 3.2, *CLASSIC,
                     minRange=24, projectileSpeed=150, count=3, spread=20, gravity=380, projectileRadius=5,
-                    origin=[0, -20], knockback=140, **POLLEN)],
+                    origin=[0, -20], knockback=140, **dict(POLLEN, projectile="spore_morille"))],
               movement="guard", reaction="keepDistance", speed=0, chase=1.0, knockback=0.4, detect=190,
               attack_range=170, lose=250, preferred=100, score=190, drops=[energy(0.4)], light=PINK, radius=28),
         enemy("tracante", "Traçante",
@@ -315,7 +316,7 @@ def racines_troisieme():
               "spores tout autour d'elle, avec une seule ouverture.",
               "turret", [18, 16], 6,
               [_atk("bouffee_de_spores", "Bouffée de spores", "ring", 1, 110, 0.95, 1.15, 0.9, 4.0, *CLASSIC,
-                    projectileSpeed=90, radius=110, spread=88, knockback=160, projectile="pollen")],
+                    projectileSpeed=90, radius=110, spread=88, knockback=160, projectile="spore_vesse")],
               movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1.0, detect=150,
               attack_range=110, lose=220, score=210, drops=[energy(0.5)], light=PINK, radius=28),
         enemy("rossolis", "Rossolis",
@@ -332,7 +333,7 @@ def racines_troisieme():
               "Une luciole des racines profondes : elle plane, vise, puis crache un grain de pollen lumineux.",
               "flying", [12, 10], 2,
               [_atk("grain_de_lueur", "Grain de lueur", "projectile", 1, 170, 0.6, 0.2, 0.6, 2.6, *CLASSIC,
-                    minRange=24, projectileSpeed=130, count=1, spread=0, projectileRadius=4, knockback=120, **POLLEN)],
+                    minRange=24, projectileSpeed=130, count=1, spread=0, projectileRadius=4, knockback=120, **dict(POLLEN, projectile="lueur"))],
               flying=True, movement="fly", reaction="keepDistance", speed=50, chase=1.3, knockback=0, detect=200,
               attack_range=170, lose=260, preferred=96, score=160, drops=[energy(0.3)], light=AMBER, radius=34),
         enemy("cetoine", "Cétoine",
@@ -355,7 +356,7 @@ def racines_troisieme():
               "autour d'elle.",
               "flying", [14, 14], 3,
               [_atk("couronne_de_pollen", "Couronne de pollen", "orbit", 1, 80, 0.8, 3.0, 0.9, 3.6, *CLASSIC, count=3,
-                    spread=115, radius=48, duration=3.0, projectileRadius=5, knockback=150, projectile="pollen")],
+                    spread=115, radius=48, duration=3.0, projectileRadius=5, knockback=150, projectile="grain_pollinelle")],
               flying=True, movement="fly", speed=46, chase=1.2, knockback=0, detect=190, attack_range=80, lose=250,
               score=180, drops=[energy(0.3), health(0.1)], light=PINK, radius=30),
     ]
@@ -371,7 +372,7 @@ def racines_quatrieme():
                      "spores en spirale autour d'elle.",
                      "flying", [14, 14], 3,
                      [_atk("spirale_de_spores", "Spirale de spores", "spiral", 1, 120, 0.8, 0.2, 0.6, 4.6, *CLASSIC,
-                           projectile="pollen", projectileSpeed=80, arms=3, spread=14, burstInterval=0.3, duration=1.5,
+                           projectile="spore_brumille", projectileSpeed=80, arms=3, spread=14, burstInterval=0.3, duration=1.5,
                            projectileRadius=4, knockback=130)],
                      flying=True, movement="fly", speed=34, chase=1.2, knockback=0, detect=180, attack_range=120,
                      lose=240, score=200, drops=[energy(0.4)], light=PINK, radius=30)
@@ -414,7 +415,7 @@ def racines_quatrieme():
               "flying", [14, 12], 4,
               [_atk("pelote_de_pollen", "Pelote de pollen", "projectile", 1, 170, 0.7, 0.2, 0.6, 3.0, *CLASSIC,
                     minRange=24, projectileSpeed=95, count=1, spread=0, homing=1.6, projectileRadius=5,
-                    knockback=130, **POLLEN)],
+                    knockback=130, **dict(POLLEN, projectile="pelote_pollen"))],
               flying=True, movement="fly", reaction="keepDistance", speed=44, chase=1.2, knockback=0.1, detect=200,
               attack_range=170, lose=260, preferred=100, score=200, drops=[energy(0.4), health(0.1)], light=AMBER,
               radius=30),
@@ -2219,10 +2220,10 @@ def racines_seigneurs():
         "qu'il tient.", [48, 40], 36,
         [_atk("fouet_de_ronces", "Fouet de ronces", "melee", 2, 60, 0.6, 0.25, 0.8, 2.6, *CLASSIC, knockback=240),
          _atk("volee_d_epines", "Volée d'épines", "spread", 1, 620, 0.7, 0.25, 0.6, 2.8, "telegraph_volee", "volee",
-              projectile="boss_thorn", projectileSpeed=230, count=5, spread=50, projectileRadius=4, origin=[14, -26],
+              projectile="epine_ronce", projectileSpeed=230, count=5, spread=50, projectileRadius=4, origin=[14, -26],
               knockback=150, hitEffect="spores"),
          _atk("cage_de_ronces", "Cage de ronces", "cage", 1, 900, 0.9, 0.2, 0.7, 7.5, "telegraph_cage", "cage",
-              duration=3.6, radius=110, height=120, knockback=200, projectile="boss_thorn", projectileSpeed=120,
+              duration=3.6, radius=110, height=120, knockback=200, projectile="epine_ronce", projectileSpeed=120,
               burstInterval=0.4),
          _atk("ronce_tracante", "Ronce traçante", "tracker", 1, 640, 0.8, 0.2, 0.6, 4.5, "telegraph_tracante",
               "tracante", projectile="root_spike", projectileSpeed=110, duration=2.6, radius=12, height=40,
@@ -2237,15 +2238,15 @@ def racines_seigneurs():
         "Une boule de gui grosse comme une hutte, pendue à rien : ses baies gluantes collent aux pieds, et son cœur "
         "attire tout ce qui passe.", [44, 40], 36,
         [_atk("pluie_de_baies", "Pluie de baies", "rain", 1, 1100, 0.7, 0.3, 0.5, 1.6, *CLASSIC, projectileSpeed=120,
-              count=5, spread=40, lead=0.8, rainHeight=100, knockback=150, projectile="sticky_glob", gravity=0,
+              count=5, spread=40, lead=0.8, rainHeight=100, knockback=150, projectile="baie_gui", gravity=0,
               projectileRadius=5, slow=0.5, slowDuration=1.0, warningEffect="eruption_warning_spore", hitEffect="spores",
               **SPIT),
          _atk("couronne_de_gui", "Couronne de gui", "orbit", 1, 90, 0.8, 2.0, 0.9, 2.4, "telegraph_couronne",
               "couronne", count=4, spread=115, radius=56, duration=2.0, projectileRadius=5, knockback=150,
-              projectile="sticky_glob"),
+              projectile="baie_gui"),
          _atk("graine_collante", "Graine collante", "projectile", 1, 400, 0.8, 0.3, 0.7, 5.0, "telegraph_graine",
               "graine", minRange=40, projectileSpeed=80, count=2, spread=30, homing=2.2, homingTime=3.0, origin=[0, 14],
-              knockback=140, projectile="sticky_glob", projectileRadius=5, slow=0.5, slowDuration=1.0,
+              knockback=140, projectile="baie_gui", projectileRadius=5, slow=0.5, slowDuration=1.0,
               hitEffect="spores", **SPIT),
          _atk("baies_gluantes", "Baies gluantes", "well", 1, 520, 0.9, 0.2, 0.7, 3.5, "telegraph_baies", "baies",
               pull=80, radius=22, duration=3.5, knockback=220)],
@@ -2276,15 +2277,15 @@ def racines_seigneurs():
         "Un grand champignon dont le chapeau fond en encre : il se défait pour reparaître ailleurs, et laisse derrière "
         "lui des coprins qui lui ressemblent.", [36, 48], 34,
         [_atk("nuage_d_encre", "Nuage d'encre", "cloud_shot", 1, 560, 0.65, 0.25, 0.7, 2.0, *CLASSIC,
-              projectile="spore_big", projectileSpeed=260, gravity=420, count=1, spread=0, lead=0.7, radius=40,
+              projectile="encre", projectileSpeed=260, gravity=420, count=1, spread=0, lead=0.7, radius=40,
               duration=3.0, look="ink", projectileRadius=6, origin=[6, -36], knockback=150, hitEffect="spores", **SPIT),
          _atk("spirale_d_encre", "Spirale d'encre", "spiral", 1, 160, 0.8, 0.2, 0.6, 2.8, "telegraph_spirale",
-              "spirale", projectile="spore", projectileSpeed=80, arms=3, spread=14, burstInterval=0.3, duration=1.8,
+              "spirale", projectile="goutte_encre", projectileSpeed=80, arms=3, spread=14, burstInterval=0.3, duration=1.8,
               projectileRadius=4, knockback=130),
          _atk("fonte_d_encre", "Fonte d'encre", "blink", 2, 620, 0.85, 0.4, 1.2, 4.0, "telegraph_fonte", "fonte",
-              minRange=100, radius=50, knockback=240, projectile="spore", sound="sounds/burrow.wav"),
+              minRange=100, radius=50, knockback=240, projectile="goutte_encre", sound="sounds/burrow.wav"),
          _atk("coprins_jumeaux", "Coprins jumeaux", "mirror", 0, 900, 0.75, 0.3, 0.4, 12.0, "telegraph_jumeaux",
-              "jumeaux", duration=6.0, projectile="spore", count=1)],
+              "jumeaux", duration=6.0, projectile="goutte_encre", count=1)],
         [phase("Chapeau clos", 1.0, ["nuage_d_encre", "spirale_d_encre", "fonte_d_encre"], lightColor="#b9a8ff"),
          phase("Encre vive", 0.5, ["nuage_d_encre", "spirale_d_encre", "fonte_d_encre", "coprins_jumeaux"], 1.1, 0.9,
                "Le Coprin se dédouble : lequel est le vrai ?", lightColor=PINK)],
@@ -2301,13 +2302,26 @@ def racines_seigneurs():
               minRange=60, projectileSpeed=200, lead=0.9, leapTime=0.8, knockback=260),
          _atk("vrombissement", "Vrombissement", "gust", 1, 200, 0.9, 2.0, 0.9, 5.0, "telegraph_vrombissement",
               "vrombissement", pull=110, duration=2.0, burstInterval=0.7, count=1, spread=8, projectileSpeed=60,
-              knockback=150, projectile="pollen")],
+              knockback=150, projectile="souffle_elytre")],
         [phase("Tête basse", 1.0, ["coup_de_pince", "ruee_des_mandibules", "envol_lourd"], lightColor=AMBER),
          phase("Élytres ouverts", 0.5, ["coup_de_pince", "ruee_des_mandibules", "envol_lourd", "vrombissement"], 1.15,
                0.9, "Le Lucane ouvre ses élytres : il vrombit !", lightColor=PINK)],
         AMBER, movement="guard", speed=34, chase=1.3, attack_range=160, preferred=140, mult={"charge_shot": 1.3},
         sounds=sounds(death="boss_roar", alert="boss_roar"))
     return [ronciere, grand_gui, pleure_seve, coprin, lucane]
+
+
+# 31 décembre : le cri de chaque région ouverte (tools/assetgen/audio/sfx/outremonde.py), à la place du rugissement de la
+# campagne, quand un de ses boss voit Nova et quand il tombe. Un son n'est pas une règle : la simulation ne change pas.
+CRIS = {r: "sounds/roar_%s.wav" % r for r in ("racines", "nuages", "sables", "forge", "conduits", "lacs")}
+
+
+def cri_de_region(d, region):
+    if d.get("family") != "miniboss" or region not in CRIS:
+        return
+    for k in ("alert", "death"):
+        if d.get("sounds", {}).get(k) == "sounds/boss_roar.wav":
+            d["sounds"][k] = CRIS[region]
 
 
 def racines_plus_loin(d):
@@ -2861,6 +2875,7 @@ def main():
             d["outremonde"] = region
             if region == "racines":
                 racines_plus_loin(d)
+            cri_de_region(d, region)
             with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False, indent=2)
                 f.write("\n")

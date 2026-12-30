@@ -217,8 +217,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_conduits.wav",
+    "alert": "sounds/roar_conduits.wav"
   },
   "boss": {
     "title": "LE VER DES CONDUITS, SOUFFLE DU GRAND COLLECTEUR",
