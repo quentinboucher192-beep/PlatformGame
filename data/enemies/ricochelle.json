@@ -1,0 +1,83 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ricochelle",
+  "name": "Ricochelle",
+  "description": "Une bille de quartz qui ne s'arrête jamais. Sur ses flancs elle coupe ; sur sa tête, elle te renvoie très haut.",
+  "family": "fast",
+  "animation": "animations/ricochelle.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 96,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 160,
+  "attackRange": 24,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "bounce",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "arete_vive",
+      "name": "Arête vive",
+      "type": "melee",
+      "damage": 1,
+      "range": 24,
+      "telegraph": 0.35,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170,
+      "sound": "sounds/ice_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 140,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "bounce": {
+    "angle": 55,
+    "gain": 6,
+    "maxSpeed": 160,
+    "bouncyTop": true,
+    "boost": 480
+  },
+  "outremonde": "cristal"
+}

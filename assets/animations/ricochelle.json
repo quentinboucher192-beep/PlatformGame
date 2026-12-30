@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/ricochelle.png",
+  "frameWidth": 28,
+  "frameHeight": 24,
+  "pivot": [14, 20],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 6, "loop": true},
+    "move": {"row": 1, "count": 8, "fps": 16, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.1, 0.1, 0.1, 0.08], "loop": false},
+    "attack": {"row": 3, "count": 3, "durations": [0.05, 0.08, 0.1], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 4, "durations": [0.08, 0.12, 0.14, 0.3], "loop": false}
+  }
+}

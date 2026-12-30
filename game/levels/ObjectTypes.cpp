@@ -92,14 +92,14 @@ const std::vector<std::string> kMaterials = {"ruin_stone", "ancient_metal", "cry
                                              "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock",
                                              "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank",
                                              "pale_limestone", "heart_stone",
-                                             "wreck_plank", "moon_regolith"};
+                                             "wreck_plank", "crystal_rock", "moon_regolith"};
 const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal ancien", "Cristal",
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
                                                   "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse",
                                                   "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée", "Banc de nuage",
                                                   "Calcaire des Lacs", "Pierre chair",
-                                                  "Planches d'épave", "Régolithe lunaire"};
+                                                  "Planches d'épave", "Roche des cavernes", "Régolithe lunaire"};
 const std::vector<std::string> kPowers = {"dash",         "wave",        "shield",  "impulse", "teleport",
                                           "glide",        "ground_pound", "charge_shot", "grapple", "triple_jump",
                                           "time_slow",    "magnet",      "air_dash", "plasma_bomb",
@@ -296,10 +296,10 @@ std::vector<ObjectTypeInfo> build() {
         t.props = {pEnum("style", "Style", "ruin_bridge",
                          {"ruin_bridge", "tech_ledge", "root_branch", "basalt_ledge", "chain_grate", "ice_ledge",
                           "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge",
-                          "wreck_spar", "moon_shard"},
+                          "wreck_spar", "crystal_ledge", "moon_shard"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
                           "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
-                          "Grille de foyer", "Petit nuage", "Corniche de calcite", "Tresse tendue", "Vergue d'épave", "Éclat de lune"})};
+                          "Grille de foyer", "Petit nuage", "Corniche de calcite", "Tresse tendue", "Vergue d'épave", "Corniche de cristal", "Éclat de lune"})};
         t.assets = {"textures/tiles/platforms.json", "textures/tiles/platforms.png"};
         t.help = "On peut sauter au travers par dessous et descendre avec Bas + Saut.";
         add(t);

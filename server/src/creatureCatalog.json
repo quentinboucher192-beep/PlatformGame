@@ -1231,6 +1231,54 @@
    ]
   },
   {
+   "id": "clignotin",
+   "name": "Clignotin",
+   "region": "cristal",
+   "animation": "animations/clignotin.json",
+   "size": [
+    16,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "pas_de_lumiere",
+     "name": "Pas de lumière",
+     "type": "blink",
+     "damage": 1,
+     "range": 240,
+     "telegraph": 0.8,
+     "active": 0.4,
+     "recover": 1,
+     "cooldown": 4.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 70,
+     "radius": 44,
+     "knockback": 200,
+     "projectile": "eclat_prisme",
+     "sound": "sounds/teleport_in.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_cristal.json"
+    },
+    {
+     "id": "taille_vive",
+     "name": "Taille vive",
+     "type": "melee",
+     "damage": 1,
+     "range": 26,
+     "telegraph": 0.45,
+     "active": 0.18,
+     "recover": 0.5,
+     "cooldown": 1.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 170,
+     "sound": "sounds/ice_shatter.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "cometon",
    "name": "Cométon",
    "region": "archipel",
@@ -1777,6 +1825,34 @@
    ]
   },
   {
+   "id": "drusard",
+   "name": "Drusard",
+   "region": "cristal",
+   "animation": "animations/drusard.json",
+   "size": [
+    34,
+    30
+   ],
+   "attacks": [
+    {
+     "id": "eboulis",
+     "name": "Éboulis",
+     "type": "slam",
+     "damage": 2,
+     "range": 90,
+     "telegraph": 0.85,
+     "active": 0.3,
+     "recover": 0.9,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 130,
+     "knockback": 230,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "eclipsine",
    "name": "Éclipsine",
    "region": "archipel",
@@ -2192,6 +2268,34 @@
      "lungeSpeed": 170,
      "knockback": 240,
      "sound": "sounds/story_stone.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "geodine",
+   "name": "Géodine",
+   "region": "cristal",
+   "animation": "animations/geodine.json",
+   "size": [
+    22,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "ecornure",
+     "name": "Écornure",
+     "type": "melee",
+     "damage": 1,
+     "range": 26,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 2.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 160,
+     "sound": "sounds/shell_shatter.wav",
      "des": 0
     }
    ]
@@ -2902,6 +3006,44 @@
      "sound": "sounds/story_tick.wav",
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_lacs.json"
+    }
+   ]
+  },
+  {
+   "id": "lentillard",
+   "name": "Lentillard",
+   "region": "cristal",
+   "animation": "animations/lentillard.json",
+   "size": [
+    24,
+    26
+   ],
+   "attacks": [
+    {
+     "id": "trait_de_lentille",
+     "name": "Trait de lentille",
+     "type": "laser",
+     "damage": 1,
+     "range": 300,
+     "telegraph": 1,
+     "active": 0.8,
+     "recover": 0.8,
+     "cooldown": 3.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "laserLength": 300,
+     "sweepDegrees": 0,
+     "origin": [
+      9,
+      -15
+     ],
+     "color": "#7ff8ff",
+     "beamTexture": "prism",
+     "beamWidth": 10,
+     "knockback": 170,
+     "sound": "sounds/laser_fire.wav",
+     "telegraphSound": "sounds/laser_charge.wav",
+     "des": 0
     }
    ]
   },
@@ -3946,6 +4088,37 @@
    ]
   },
   {
+   "id": "plasmide",
+   "name": "Plasmide",
+   "region": "cristal",
+   "animation": "animations/plasmide.json",
+   "size": [
+    20,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "onde_de_plasma",
+     "name": "Onde de plasma",
+     "type": "ring",
+     "damage": 1,
+     "range": 100,
+     "telegraph": 0.9,
+     "active": 1,
+     "recover": 0.9,
+     "cooldown": 3.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 90,
+     "radius": 100,
+     "spread": 80,
+     "knockback": 190,
+     "sound": "sounds/prism.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "pollinelle",
    "name": "Pollinelle",
    "region": "racines",
@@ -4073,6 +4246,44 @@
    ]
   },
   {
+   "id": "prismouche",
+   "name": "Prismouche",
+   "region": "cristal",
+   "animation": "animations/prismouche.json",
+   "size": [
+    18,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "rayon_plie",
+     "name": "Rayon plié",
+     "type": "prism",
+     "damage": 1,
+     "range": 220,
+     "telegraph": 0.9,
+     "active": 0.5,
+     "recover": 0.6,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "laserLength": 260,
+     "bounces": 1,
+     "arms": 0,
+     "beamTexture": "prism",
+     "beamWidth": 8,
+     "color": "#ff9be6",
+     "origin": [
+      5,
+      -7
+     ],
+     "knockback": 150,
+     "sound": "sounds/prism.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "pulsine",
    "name": "Pulsine",
    "region": "coeur",
@@ -4174,6 +4385,34 @@
    ]
   },
   {
+   "id": "refletin",
+   "name": "Reflétin",
+   "region": "cristal",
+   "animation": "animations/refletin.json",
+   "size": [
+    14,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_miroir",
+     "name": "Coup de miroir",
+     "type": "melee",
+     "damage": 1,
+     "range": 22,
+     "telegraph": 0.5,
+     "active": 0.16,
+     "recover": 0.5,
+     "cooldown": 1.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 150,
+     "sound": "sounds/ice_shatter.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "resinelle",
    "name": "Résinelle",
    "region": "racines",
@@ -4229,6 +4468,34 @@
      "knockback": 170,
      "outremondeDes": 3,
      "des": 3
+    }
+   ]
+  },
+  {
+   "id": "ricochelle",
+   "name": "Ricochelle",
+   "region": "cristal",
+   "animation": "animations/ricochelle.json",
+   "size": [
+    14,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "arete_vive",
+     "name": "Arête vive",
+     "type": "melee",
+     "damage": 1,
+     "range": 24,
+     "telegraph": 0.35,
+     "active": 0.2,
+     "recover": 0.4,
+     "cooldown": 2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 170,
+     "sound": "sounds/ice_shatter.wav",
+     "des": 0
     }
    ]
   },
