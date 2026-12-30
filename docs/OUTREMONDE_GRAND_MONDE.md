@@ -477,11 +477,21 @@ régions fermées à leur ouverture (Jardins, Archipel, Ciel, Cristal, Cœur), c
 | + Lacs à 863 salles | 1 972 | 9 | 5 min 50 s |
 | + Lacs et Cité (819 salles) | 2 791 | 12 | 7 min 52 s |
 | + suite des Sables (36 + 779 = 815 salles, rangs 150 et au-delà) | 3 570 | 16 | 11 min 7 s |
+| 2.240 + suite des Nuages seule (97 + 916 = 1 013 salles) | 2 066 | 10 | ≈ 7 min |
+| 2.240 + suite de la Forge seule (40 + 760 = 800 salles) | 1 910 | 10 | ≈ 7 min |
+| 2.240 + suite des Conduits seule (43 + 840 = 883 salles) | 1 990 | 10 | ≈ 7 min |
 
 Poids : 16 Ko par salle (`lacs.json` 5,6 Mo pour 344 salles). Le jeu ouvre un fichier neuf (`lacs_2`) par sa sauvegarde
 et compte les salles du monde entier (« 1 / 1 972 salles visitées »). Avec la suite des Sables, les 36 salles livrées des
 Sables sortent identiques et aucun des 12 811 ids gardés ne se perd ; les `o<N>` non gardés glissent encore (≈ 1 400
 objets des Sables) : empreintes à refaire.
+
+Les quatre suites ensemble, avec les Lacs et la Cité (≈ 5 400 salles), restent à essayer d'un bloc : chacune a passé seule.
+Corrigé en chemin : une ligne d'éclats sans longueur (une salle étroite de la Forge) posait ses éclats au même point ; les
+rôles des Nuages (clé, coffre) comptaient la suite et décalaient les coffres livrés ; le tuyau lointain ne se pose plus là
+où une sauvegarde nomme quelque chose ; l'index est réécrit quand un morceau périmé est effacé. Deux salles livrées des
+Conduits reçoivent un type de salle quand la suite s'y accroche (le tirage voit le passage neuf) : à régler avant de livrer
+cette suite.
 
 **Ce qu'il reste** : le repère propre des fichiers neufs (avant les suites : au-delà du rang 220, 140 000 px) ; les
 suites livrées ; les régions fermées à leur ouverture ; `Monde::lire` gardé ; le film de l'Outremonde
