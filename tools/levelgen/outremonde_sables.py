@@ -38,8 +38,10 @@ from levelkit import T, enemy_size
 
 ID = "sables"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir sables to try it before)
+# Row 60 stays clear of the columns 13 to 15: under them is r3_58 of the Mer de nuages (a balise, a delivered moon), and a
+# couture there would lay that room out again (the moon lost). The couture goes into r-3_59, an empty room of the Nuages.
 GRILLE = [  # its rows of the grid, from its first row (outremonde.py: SABLES), 23 columns, the letters of GRID
-    ".......RssRRRttR.......",
+    ".......RssRR...........",
     ".......RssR.RRRRvv.....",
     "......RwRRuuRRRRRxx....",
     "......RwR.uuRyyRRxx....",
