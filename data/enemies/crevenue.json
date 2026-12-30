@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "crevenue",
+  "name": "Crèvenue",
+  "description": "Un oiseau de grêle au bec de glace. Il pique ton nuage de trois marques, et le nuage crève là où elles sont.",
+  "family": "flying",
+  "animation": "animations/crevenue.json",
+  "size": [
+    18,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 240,
+  "attackRange": 240,
+  "loseRange": 300,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 130,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "grele_marquee",
+      "name": "Grêle marquée",
+      "type": "glyph",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.7,
+      "active": 0.4,
+      "recover": 0.7,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 3,
+      "spread": 30,
+      "radius": 14,
+      "height": 40,
+      "burstInterval": 0.5,
+      "stagger": 0.1,
+      "duration": 2.5,
+      "knockback": 150
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe066",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

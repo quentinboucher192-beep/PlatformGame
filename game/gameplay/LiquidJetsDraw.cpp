@@ -91,7 +91,7 @@ struct Mesh {
 }  // namespace
 
 void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, const Texture& tex, const LiquidSwell& swell,
-                   float clock, float t, bool editor) {
+                   float clock, float t) {
     Renderer& r = ctx.r;
     const Rect vis = r.view().visibleWorld().expanded(32.0f);
     const Rect reach{box.x, box.y - swell.amp, box.w, box.h + swell.amp};
@@ -150,7 +150,7 @@ void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, c
     const Color glow = glowOf(k);
     for (float x = std::floor(x0 / 96.0f) * 96.0f + 40.0f; x < x1 + 96.0f; x += 96.0f)
         if (x > box.x && x < box.right()) ctx.lights.add({x, surf(x)}, 110.0f, glow);
-    if (editor) {
+    if (ctx.editor) {
         // The editor: its highest crest (the banks must rise above it) and its deepest trough.
         r.drawWorldLine({box.x, box.y - swell.amp}, {box.right(), box.y - swell.amp}, Color{255, 220, 120, 200}, 1.0f);
         r.drawWorldLine({box.x, box.y + swell.amp}, {box.right(), box.y + swell.amp}, Color{255, 220, 120, 110}, 1.0f);

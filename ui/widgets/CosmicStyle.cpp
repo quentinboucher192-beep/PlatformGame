@@ -431,7 +431,7 @@ void TitleLogo::draw(UIContext& ui, float cx, float top, float u, float t, const
             rd.fillGradientH({sx, 0, 60.0f * u, box.h}, Color{255, 255, 255, 215}, Color{255, 255, 255, 0}, BlendMode::Additive);
         }
         rd.setOpacity(op);
-        SDL_SetRenderTarget(rd.sdl(), prev);
+        rd.setTargetRaw(prev);
         // Now and then, a chromatic split and a displaced band.
         if (!m.reduced && std::fmod(t, 5.5f) < 0.22f) {
             rd.drawTexture(*target_, nullptr, box.translated({-6.0f * u, 0}), Color{255, 80, 80, 140}, BlendMode::Additive);

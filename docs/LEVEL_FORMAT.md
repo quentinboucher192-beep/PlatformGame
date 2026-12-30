@@ -393,7 +393,7 @@ jet, 0,3 s au plus), tient, retombe (0,3 du jet, 0,45 s au plus), puis repos jus
 
 Lave et acide tuent comme leur bassin (Nova et les ennemis qui marchent). L'eau et l'eau glacée soulèvent Nova
 (330 px/s vers le haut) jusqu'au sommet de la colonne, qui est une plateforme traversable par-dessous : elle peut s'y
-poser, monte et descend avec elle, et retombe quand le jet rentre dans la bouche. Le sable (`sand`) est inoffensif et ne
+poser, monte et descend avec elle, et retombe quand le jet rentre dans la bouche. Le sable (`sand`, simulation 49) est inoffensif et ne
 soulève personne : seul son sommet compte, une plateforme qui la porte en montant et en descendant. À l'écran, le pied
 de la colonne s'évase et se fond dans ce qui est dessous (le sol, ou la surface d'un bassin point par point, quelle
 que soit sa pente) ; une écume bouillonne en haut d'un jet de liquide, un dôme arrondit le pilier de sable. Un geyser sort toujours d'un bassin ou
@@ -416,7 +416,7 @@ dessiné, sans effet sur le jeu.
 
 Textures : `tools/assetgen/environment/liquid_geysers.py` (colonne, bouche, gerbe du sommet et écume des crêtes, pour
 chaque liquide ; `--check` compare avec les fichiers du dépôt, `--x4 DOSSIER` écrit la version ×4 dans DOSSIER, aux
-chemins des assets du jeu, pour la proposer sur le site). Règle de simulation : `kSimulationVersion` 48, coopération 31.
+chemins des assets du jeu, pour la proposer sur le site). Règle de simulation : `kSimulationVersion` 48, coopération 31 (2.238) ; le pilier de sable : 49, coopération 32.
 
 ## Murs secrets et reliques (2.172)
 

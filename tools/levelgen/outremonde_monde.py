@@ -56,7 +56,8 @@ def liste(level, rooms):
     """2.212, le mode admin de la pause : chaque salle du fichier — [id, son type (sinon sa sorte), sa région, ses boss
     (l'id de leur créature), 2.216 : la force de ses autres créatures (« force » d'outremonde.py, 1 sinon), 2.232 : l'id de
     l'objet de chacun de ses boss, dans le même ordre (le bestiaire lit « vaincu » dans la sauvegarde, d'un fichier à
-    l'autre)], dans l'ordre du fichier, celles qui ont un point d'arrivée (rooms[].arrivee : pas les recoins)."""
+    l'autre), 2.239 : les régions où ses passages mènent, s'il y en a (rooms[].vers)], dans l'ordre du fichier, celles qui ont un
+    point d'arrivée (rooms[].arrivee : pas les recoins)."""
     boss = {r["id"]: [] for r in rooms}
     gardiens = {r["id"]: [] for r in rooms}
     force = {r["id"]: 1 for r in rooms}
@@ -73,7 +74,8 @@ def liste(level, rooms):
                     else:
                         force[r["id"]] = max(force[r["id"]], p.get("force", 1))
                     break
-    return [[r["id"], r.get("type") or r["kind"], r["region"], boss[r["id"]], force[r["id"]], gardiens[r["id"]]] for r in rooms if "arrivee" in r]  # un recoin : non
+    return [[r["id"], r.get("type") or r["kind"], r["region"], boss[r["id"]], force[r["id"]], gardiens[r["id"]], *([r["vers"]] if r.get("vers") else [])]
+            for r in rooms if "arrivee" in r]  # un recoin : non
 
 
 def monde():

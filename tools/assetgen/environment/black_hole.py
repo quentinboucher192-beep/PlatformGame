@@ -6,8 +6,9 @@ Une planche, sprites/objects/black_hole.png (512 × 96 px logiques) :
     largeur de la salle) : un vide indigo où des bras de matière violette filent et s'enroulent, une lèvre de lumière
     au bord haut (là où l'orage se fait aspirer), des grains d'étoiles emportés ; l'animation boucle sur 8 images ;
   * dessous, de gauche à droite : la spirale (64 × 64, trois bras ; le jeu la fait tourner et l'aplatit), le cœur
-    (64 × 64, un disque noir cerclé d'un fin anneau lilas), quatre poussières d'étoiles (8 × 8) et une traînée de
-    l'appel d'air (8 × 48, plus vive en bas).
+    (64 × 64, un disque noir cerclé d'un fin anneau lilas), quatre poussières d'étoiles (8 × 8), une traînée de
+    l'appel d'air (8 × 48, plus vive en bas) et le voile de l'appel d'air (8 × 64, indigo, transparent en haut, plus
+    dense en bas ; le jeu l'étire sur toute la hauteur de l'appel, 2.238).
 
 Tout est un dessin calculé en pixels logiques puis échantillonné à l'échelle demandée : la version ×4 est le même
 dessin, plus fin (jamais un agrandissement). Déterministe.
@@ -164,6 +165,13 @@ def streak(s):
     return np.dstack([rgb, a])
 
 
+def veil(s):
+    _, y = grid(8, 64, s)
+    a = (36.0 + 219.0 * np.clip(y / 64.0, 0.0, 1.0))
+    rgb = np.dstack([40 + 0 * y, 18 + 0 * y, 90 + 0 * y])
+    return np.dstack([rgb, a])
+
+
 def paste(sheet, part, x, y, s):
     h, w = part.shape[:2]
     sheet[y * s:y * s + h, x * s:x * s + w] = part
@@ -177,6 +185,7 @@ def build(s):
     paste(sheet, heart(s), 64, 32, s)
     paste(sheet, motes(s), 128, 32, s)
     paste(sheet, streak(s), 160, 32, s)
+    paste(sheet, veil(s), 168, 32, s)
     out = np.clip(np.rint(sheet), 0, 255).astype(np.uint8)
     out[out[..., 3] == 0] = 0  # nothing hidden in the transparent pixels
     return Image.fromarray(out, "RGBA")

@@ -44,7 +44,7 @@ void ArenaTransition::beginCapture(Renderer& r, bool on) {
 void ArenaTransition::endCapture(Renderer& r) {
     if (!capturing_) return;
     capturing_ = false;
-    SDL_SetRenderTarget(r.sdl(), below_);
+    r.setTargetRaw(below_);
     below_ = nullptr;
     captured_ = true;
     r.drawTexture(*frame_, nullptr, {0.0f, 0.0f, static_cast<float>(r.width()), static_cast<float>(r.height())});

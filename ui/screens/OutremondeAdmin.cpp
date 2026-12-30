@@ -11,6 +11,8 @@
 // 2.232: « Toutes les formes à l'essai » gives every playable form for her next visits (an order, Commande::adminFormes:
 // the scene gives them to an administrator's account only); chosen again, she is back to the forms she won.
 // 2.238: filed by region first (the world's order), then by kind of room inside each region (its bosses among them).
+// 2.239: a room whose passages lead to another region says where (« → La Mer de nuages »), and is also in its region's
+// « Passages entre régions », the first folder.
 
 #include <algorithm>
 #include <cctype>
@@ -43,6 +45,7 @@ namespace {
 
 constexpr const char* kBoss = "Boss";
 constexpr const char* kFormes = "Formes de Nova";
+constexpr const char* kPassages = "Passages entre régions";
 
 /// The folder of a room without a type of the catalogue: its kind.
 std::string dossierDeSorte(const std::string& sorte) {
@@ -78,7 +81,10 @@ public:
                                                    std::to_string(static_cast<int>(std::lround((force - 1.0f) * 50.0f))) + " % plus fréquentes");
                 if (s.id == salle_) rangIci_ = rang;
                 if (std::find(regions_.begin(), regions_.end(), region) == regions_.end()) regions_.push_back(region);  // the world's order
-                add(region, t != monde.types.end() ? t->second : dossierDeSorte(s.type), s.id, s.id, detail, rang);
+                std::string titre = s.id;
+                for (size_t i = 0; i < s.vers.size(); ++i) titre += (i ? ", " : "   → ") + i18n::tr(regionName(s.vers[i]));
+                add(region, t != monde.types.end() ? t->second : dossierDeSorte(s.type), s.id, titre, detail, rang);
+                if (!s.vers.empty()) add(region, kPassages, s.id, titre, detail, rang);
                 for (const std::string& b : s.boss) {
                     const EnemyDefinition* d = g_.content.enemy(b);
                     const std::string nom = d ? i18n::tr(d->name) : b;
@@ -163,7 +169,7 @@ public:
         const Rect list{x, y, w, panel.bottom() - y - hintsH - ui.s(14)};
         // 2.238: by region (the world's order), then by kind of room inside each (the player's ask). A folder's key: its
         // region, then « region/kind » for a kind (its stop: "fold" + key).
-        static const std::vector<std::string> order = {kBoss, "Le Seuil", "Antres des gardiens", "Sanctuaires", "Salles cachées"};
+        static const std::vector<std::string> order = {kPassages, kBoss, "Le Seuil", "Antres des gardiens", "Sanctuaires", "Salles cachées"};
         struct Ligne {
             folders::Row row;
             int depth = 0;

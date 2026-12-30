@@ -102,7 +102,7 @@ void LightMap::apply(Renderer& r, const WorldView& view, Color ambient) {
         float rad = l.radius * view.scale * k;
         r.drawGlow(s, rad, l.color, BlendMode::Additive);
     }
-    SDL_SetRenderTarget(r.sdl(), below);
+    r.setTargetRaw(below);
     r.drawTexture(*target_, nullptr, {0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())},
                   Color::white(), BlendMode::Multiply);
 }

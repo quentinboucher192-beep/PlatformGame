@@ -5392,6 +5392,12 @@
    ]
   },
   {
+   "fr": "Alourdine",
+   "where": [
+    "data/enemies/alourdine.json"
+   ]
+  },
+  {
    "fr": "Aléatoire",
    "where": [
     "ui/screens/CollectionScene.cpp"
@@ -15668,6 +15674,12 @@
    ]
   },
   {
+   "fr": "Bourrade",
+   "where": [
+    "data/enemies/jumeclair.json"
+   ]
+  },
+  {
    "fr": "Bourrasque",
    "where": [
     "data/enemies/eventaille.json"
@@ -20258,6 +20270,12 @@
    "where": [
     "data/enemies/liche.json",
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Cercle pesant",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -31144,6 +31162,12 @@
    ]
   },
   {
+   "fr": "Crèvenue",
+   "where": [
+    "data/enemies/crevenue.json"
+   ]
+  },
+  {
    "fr": "CRÉATEUR",
    "where": [
     "ui/online/CommentsPanel.cpp",
@@ -34925,6 +34949,12 @@
    "fr": "Deux ondes filent au sol vers les murs · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Deux petites boules d'orage qui ne se quittent pas : un fil d'éclair court entre elles. Celle qui reste relève l'autre.",
+   "where": [
+    "data/enemies/jumeclair.json"
    ]
   },
   {
@@ -50681,6 +50711,12 @@
    ]
   },
   {
+   "fr": "Givron",
+   "where": [
+    "data/enemies/givron.json"
+   ]
+  },
+  {
    "fr": "Glace",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -52491,6 +52527,12 @@
    ]
   },
   {
+   "fr": "Grêle marquée",
+   "where": [
+    "data/enemies/crevenue.json"
+   ]
+  },
+  {
    "fr": "Grêle traquante",
    "where": [
     "data/enemies/echo_frost_hydra.json",
@@ -52825,6 +52867,12 @@
    "fr": "Halage",
    "where": [
     "data/enemies/tirecoque.json"
+   ]
+  },
+  {
+   "fr": "Haleine de givre",
+   "where": [
+    "data/enemies/givron.json"
    ]
   },
   {
@@ -58448,6 +58496,12 @@
    ]
   },
   {
+   "fr": "Jumeclair",
+   "where": [
+    "data/enemies/jumeclair.json"
+   ]
+  },
+  {
    "fr": "Jump",
    "where": [
     "game/player/Player.cpp"
@@ -60377,6 +60431,12 @@
    "fr": "L'Outremonde : chaque salle visitée compte, et la carte (pause) garde tout ce que tu as vu. Les balises gardent ton chemin.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "L'Outremonde : la carte de la pause ne fait plus réserver jusqu'à 3 Go au pilote graphique ; sur les PC à 8 Go, fini les minutes à 10-20 images/s après l'avoir ouverte, même dans les menus.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -62662,6 +62722,18 @@
   },
   {
    "fr": "La Mer de nuages a son gardien : le Berger des lunes, un volant, dans sa bergerie. Renvoyée d'un coup, sa lune lancée l'étourdit ; il fait tourner trois Agnelunes autour de lui avant de les lancer, en siffle d'autres à son secours et fait pleuvoir les étoiles. Battu, il donne l'Hélicoptère et son cœur de cristal.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages gagne cinq créatures du ciel : la Zébrelle et ses éclairs à travers les nuages, l'Alourdine et son cercle qui alourdit les sauts, les Jumeclairs reliés par un rayon, la Crèvenue qui marque ton nuage de grêle, et le Givron qui rend les nuages glissants au-dessus du vide.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages n'a plus aucun sol : le trou noir va d'un mur à l'autre, et les paliers des portes, les balises et le tuyau des Racines se tiennent sur des nuages.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -78193,6 +78265,12 @@
    ]
   },
   {
+   "fr": "Mode admin : la liste des salles est rangée par région, puis par sorte de salle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Mode admin : nouveau dossier « Formes de Nova » avec « Toutes les formes à l'essai » : Nova reçoit toutes les formes jouables le temps de l'essai (la roue des formes les offre), sa sauvegarde garde ses propres formes ; « Arrêter l'essai des formes » les lui rend.",
    "where": [
     "data/news/changelog.json"
@@ -90526,6 +90604,12 @@
    "fr": "Passages difficiles : où vous tombez dans chaque niveau, sur son vrai relief, et vos 5 passages les plus difficiles (niveaux et phases de boss) avec l'entraînement qui va avec.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Passages entre régions",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
    ]
   },
   {
@@ -124259,6 +124343,12 @@
    ]
   },
   {
+   "fr": "Trait de foudre",
+   "where": [
+    "data/enemies/zebrelle.json"
+   ]
+  },
+  {
    "fr": "Trait de plume",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -127552,6 +127642,12 @@
    ]
   },
   {
+   "fr": "Un oiseau de grêle au bec de glace. Il pique ton nuage de trois marques, et le nuage crève là où elles sont.",
+   "where": [
+    "data/enemies/crevenue.json"
+   ]
+  },
+  {
    "fr": "Un oiseau de lumière stellaire qui se consume et renaît de ses cendres, aux Confins du système. Huit phases, huit lueurs : il se consume, renaît, et sa dernière aube doit être survécue.",
    "where": [
     "data/enemies/phenix.json"
@@ -128474,6 +128570,12 @@
    ]
   },
   {
+   "fr": "Une boule de givre assise sur son nuage, qui ne le quitte jamais. Quand elle souffle, tous les nuages autour gèlent : on y glisse jusqu'au bord.",
+   "where": [
+    "data/enemies/givron.json"
+   ]
+  },
+  {
    "fr": "Une boule de gui grosse comme une hutte, pendue à rien : ses baies gluantes collent aux pieds, et son cœur attire tout ce qui passe.",
    "where": [
     "data/enemies/grand_gui.json"
@@ -129083,6 +129185,12 @@
    ]
   },
   {
+   "fr": "Une hirondelle d'orage qui trace d'un cri une colonne dans le ciel. La foudre tombe dedans juste après : sors-en.",
+   "where": [
+    "data/enemies/zebrelle.json"
+   ]
+  },
+  {
    "fr": "Une image",
    "where": [
     "server/site/assets.js",
@@ -129262,6 +129370,12 @@
    "fr": "Une morille sur son pied pâle : elle garde sa place et souffle ses spores en trois arcs.",
    "where": [
     "data/enemies/morillon.json"
+   ]
+  },
+  {
+   "fr": "Une méduse de brume grise. Elle referme autour de toi un cercle de signes violets : restes-y, et tes sauts retombent court.",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -136861,6 +136975,12 @@
    "fr": "ZR",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Zébrelle",
+   "where": [
+    "data/enemies/zebrelle.json"
    ]
   },
   {
@@ -147903,6 +148023,12 @@
   },
   {
    "fr": "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…), et la barre d'état dit à chaque instant ce que fait la souris (poser, tracer, choisir, déplacer, effacer).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : le Geyser, une colonne d'eau, de lave, d'acide ou d'eau glacée dont on règle la largeur, la hauteur, la période, la durée du jet et l'alerte ; et des vagues pour tous les bassins, avec leur hauteur, leur longueur, leur fréquence et leur sens.",
    "where": [
     "data/news/changelog.json"
    ]

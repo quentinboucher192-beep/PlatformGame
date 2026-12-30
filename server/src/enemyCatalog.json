@@ -17,6 +17,10 @@
    "name": "Akène"
   },
   {
+   "id": "alourdine",
+   "name": "Alourdine"
+  },
+  {
    "id": "archon_catacombs",
    "name": "Archonte des Catacombes"
   },
@@ -159,6 +163,10 @@
   {
    "id": "creusard",
    "name": "Creusard"
+  },
+  {
+   "id": "crevenue",
+   "name": "Crèvenue"
   },
   {
    "id": "crissel",
@@ -481,6 +489,10 @@
    "name": "Girovanne"
   },
   {
+   "id": "givron",
+   "name": "Givron"
+  },
+  {
    "id": "glaciarch",
    "name": "Glaciarque"
   },
@@ -619,6 +631,10 @@
   {
    "id": "jardinier_ressort",
    "name": "Ressort du Jardinier"
+  },
+  {
+   "id": "jumeclair",
+   "name": "Jumeclair"
   },
   {
    "id": "kraken",
@@ -1003,6 +1019,10 @@
   {
    "id": "wyverne",
    "name": "Wyverne"
+  },
+  {
+   "id": "zebrelle",
+   "name": "Zébrelle"
   }
  ]
 }

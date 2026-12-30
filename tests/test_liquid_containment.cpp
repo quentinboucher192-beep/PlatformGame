@@ -195,7 +195,7 @@ std::vector<fs::path> levelFiles() {
 }  // namespace
 
 TEST_CASE("liquid containment: the rule itself (held, open on a side, open under, at the level's edge, a bubble)") {
-    auto level = [](Json objects) {
+    auto level = [](std::vector<Json> objects) {  // a vector: one object stays a list on MSVC too
         return Json{{"bounds", {0, 0, 2000, 1000}}, {"objects", std::move(objects)}};
     };
     auto o = [](const char* id, const char* type, std::vector<float> r, Json props = Json::object()) {
@@ -237,7 +237,7 @@ TEST_CASE("liquid containment: the rule itself (held, open on a side, open under
 }
 
 TEST_CASE("liquid containment: a pool's waves under its banks, a geyser's mouth on the ground or in a pool (simulation 48)") {
-    auto level = [](Json objects) {
+    auto level = [](std::vector<Json> objects) {  // a vector: one object stays a list on MSVC too
         return Json{{"bounds", {0, 0, 2000, 1000}}, {"objects", std::move(objects)}};
     };
     auto o = [](const char* id, const char* type, std::vector<float> r, Json props = Json::object()) {

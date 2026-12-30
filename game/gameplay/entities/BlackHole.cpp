@@ -26,6 +26,7 @@ constexpr int kBandFrames = 8;
 const Rect kSpiral{0.0f, 32.0f, 64.0f, 64.0f};
 const Rect kHeart{64.0f, 32.0f, 64.0f, 64.0f};
 const Rect kStreak{160.0f, 32.0f, 8.0f, 48.0f};
+const Rect kVeil{170.0f, 32.0f, 4.0f, 64.0f};  // 2.238: the draft's veil (its middle: stretched, no neighbour bleeds in)
 Rect mote(int k) { return {128.0f + 8.0f * static_cast<float>(k % 4), 32.0f, 8.0f, 8.0f}; }
 
 float frac(float x) { return x - std::floor(x); }
@@ -205,30 +206,20 @@ void BlackHoleEntity::render(RenderContext& ctx) {
     }
     if (!visible) return;
     auto tex = ctx.res.texture(kSheet);
+    if (!tex) return;
     const float t = ctx.time;
     // The draft: a faint indigo veil darkening toward the band, and streaks drawn down into it.
     if (pull > 0.0f) {
-        constexpr int kBands = 8;
-        for (int b = 0; b < kBands; ++b) {
-            const float y0 = box.y - pull + pull * static_cast<float>(b) / kBands;
-            const uint8_t a = static_cast<uint8_t>(8 + 7 * b);
-            ctx.r.fillWorldRect({box.x, y0, box.w, pull / kBands + 0.5f}, Color{40, 18, 90, a});
+        ctx.r.drawWorldTexture(*tex, &kVeil, {box.x, box.y - pull, box.w, pull}, Color{255, 255, 255, 57});
+        const int streaks = std::max(1, static_cast<int>(box.w / 40.0f));
+        for (int s = 0; s < streaks; ++s) {
+            const float x = box.x + (static_cast<float>(s) + scatter(s, 1)) * box.w / static_cast<float>(streaks);
+            const float ph = frac(t * (0.55f + 0.35f * scatter(s, 2)) + scatter(s, 3));
+            const float y = box.y - pull - 24.0f + (pull + 24.0f) * ph * ph;
+            const float fade = std::sin(ph * 3.1415927f);
+            ctx.r.drawWorldTexture(*tex, &kStreak, {x - 2.5f, y, 5.0f, 28.0f}, Color{180, 140, 255, static_cast<uint8_t>(160 * fade)},
+                                   BlendMode::Additive);
         }
-        if (tex) {
-            const int streaks = std::max(1, static_cast<int>(box.w / 40.0f));
-            for (int s = 0; s < streaks; ++s) {
-                const float x = box.x + (static_cast<float>(s) + scatter(s, 1)) * box.w / static_cast<float>(streaks);
-                const float ph = frac(t * (0.55f + 0.35f * scatter(s, 2)) + scatter(s, 3));
-                const float y = box.y - pull - 24.0f + (pull + 24.0f) * ph * ph;
-                const float fade = std::sin(ph * 3.1415927f);
-                ctx.r.drawWorldTexture(*tex, &kStreak, {x - 2.5f, y, 5.0f, 28.0f}, Color{180, 140, 255, static_cast<uint8_t>(160 * fade)},
-                                       BlendMode::Additive);
-            }
-        }
-    }
-    if (!tex) {
-        ctx.r.fillWorldRect(box, {26, 10, 52, 235});
-        return;
     }
     // The band: its whirl tiled along the whole width, scaled to its height.
     const int frame = static_cast<int>(t * 10.0f) % kBandFrames;

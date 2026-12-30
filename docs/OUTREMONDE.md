@@ -45,7 +45,7 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/bin/CosmicPlatformer --h
 | Gardien | L'Aïeule-Racine, au fond des Racines |
 | Créatures | 236 posées (55 avant la 2.200.0), des 8 espèces des Racines ; leur deuxième vague viendra après |
 | Grands repères | 4 arbres creux (2.200.0), à 20 passages au moins l'un de l'autre |
-| La Mer de nuages (2.235) | 41 salles sous les Racines, dans leur propre fichier (`nuages.json`). Depuis la 2.237, **aucun sol** : au bas de chaque salle, un trou noir (« Le trou noir » plus bas) ; il ne reste que de petits seuils de nuage devant les passages et sous la balise. Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Trois créatures depuis la 2.236 (Virebise, Piqueciel, Tonnebond) ; son gardien depuis la 2.237 : **Le Berger des lunes**, un volant, dans la bergerie (à droite de r7_54), qui donne l'Hélicoptère |
+| La Mer de nuages (2.235) | 41 salles sous les Racines, dans leur propre fichier (`nuages.json`). Depuis la 2.237, **aucun sol** : au bas de chaque salle, un trou noir (« Le trou noir » plus bas) ; depuis la 2.238 il va d'un mur à l'autre, et ce qui était au sol (le palier d'une porte, le pied d'un escalier, la balise, le tuyau de la couture) se tient sur un nuage juste au-dessus. Les nuages sont à 6 à 9 cases l'un de l'autre, parfois 10 à 12 (un saut et le Dash) ; le Triple saut mène aux éclats hauts. Des **nuages qui s'enfoncent** (`moving_platform` `weighted`, `dy` > 0) descendent sous Nova jusque dans l'orage, des **nuages qui montent** (`dy` < 0) la portent vers des éclats ; laissés, ils reviennent doucement à leur place. Trois créatures depuis la 2.236 (Virebise, Piqueciel, Tonnebond) ; son gardien depuis la 2.237 : **Le Berger des lunes**, un volant, dans la bergerie (à droite de r7_54), qui donne l'Hélicoptère |
 
 ## Les règles
 
@@ -758,6 +758,32 @@ est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleu
   `tools/assetgen/characters/outremonde_{virebise,piqueciel,tonnebond}.py`, le croissant `bise` sur sa propre planche
   (`tools/assetgen/outremonde_projectiles_nuages.py`).
 
+### La Mer de nuages, suite : cinq créatures du ciel
+
+Cinq créatures de plus pour la sixième région (`nuages_ciel()` dans `tools/contentgen/outremonde.py`), toutes à la règle
+du joueur : les salles n'ont pas de sol, le bas de chacune est le trou noir. Quatre volent ; la cinquième, le Givron, ne vit
+que sur un nuage (`stationary`, `knockbackResist` 1 : rien ne la pousse dans le vide). Leurs règles sont déjà dans le
+moteur (aucune version de la simulation ne change), mais aucune créature de l'Outremonde ne les portait, et chacune vise
+le vide.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Zébrelle | vol, garde ses distances | une colonne marquée sur Nova (là où elle va, `lead` 0,5), puis 0,7 s plus tard la foudre la traverse du haut de la salle jusqu'au trou noir (`sunbeam`, une colonne) : changer de place, souvent de nuage |
+| Alourdine | vol, lente | un cercle de signes violets se referme autour de Nova en 1,2 s (`hex`) ; restée dedans, elle saute 0,7 fois moins haut pendant 4 s : le saut vers le nuage suivant manque. Le cercle ne la suit pas |
+| Jumeclair | vol, par deux | deux boules liées par un fil d'éclair qui blesse et rejette (`link`, `beamDamage` 1) ; de part et d'autre d'un vide, il barre le saut. L'une abattue, l'autre la relève en 4 s : abattre les deux à la suite |
+| Crèvenue | vol, garde ses distances | trois marques de grêle sur le nuage où se tient Nova, jamais au-dessus du vide (`glyph`) : armées après 0,5 s, une marque crève quand elle y pose le pied, toutes au bout de 2,5 s. Il faut changer de nuage |
+| Givron | sol, immobile sur son nuage | son haleine gèle pour 4,5 s tous les nuages autour de lui et au-dessus (`frost_floor`, adhérence 0,15) : on y glisse jusqu'au bord, et le bord mène au trou noir |
+
+* Les planches : `tools/assetgen/characters/outremonde_{zebrelle,alourdine,jumeclair,crevenue,givron}.py` (kit
+  `om_kit_nuages`) ; aucune n'a de tir à dessiner (le jeu dessine la colonne, le cercle, le fil, les marques et le givre).
+* Le placement : `peupler_ciel` (appelé par `peupler_nuages`, `tools/levelgen/outremonde.py`), par des tirages à lui :
+  ce que les salles tenaient déjà ne bouge pas, et chaque créature a un id à elle (`<salle>_ciel_<n>`), aucun autre numéro du
+  monde ne bouge. Une à trois de plus par salle selon sa taille (les salles à balise n'en ont pas) : une salle sur trois, un
+  Givron sur un nuage resté libre ; une salle sur trois, une paire de Jumeclairs au-dessus des deux bords du vide entre deux
+  nuages voisins (6 à 12 cases), 5 cases au-dessus du plus haut ; le reste dans le ciel, Zébrelle, Alourdine ou Crèvenue, loin
+  des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
+  3 Givrons).
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
@@ -787,6 +813,17 @@ haut environ. Le générateur (`tools/levelgen`) le pose ; il est aussi dans les
   `sprites/objects/black_hole.png`, faite par `tools/assetgen/environment/black_hole.py` (`--x4 DOSSIER` écrit la même
   ×4 sous `DOSSIER/sprites/objects/`, `--check` vérifie celle de `assets/`).
 * Tests : `tests/test_black_hole.cpp` (un petit niveau à lui, rien dans `data/`).
+* **D'un mur à l'autre** (2.238, demandé par les joueurs : « le sol n'est pas un vrai trou noir ») : plus aucun morceau de
+  sol nu. Ce qui avait besoin d'un sol se pose sur un nuage (`oneway` `cloud_puff`) à `LEVE` = 3 cases du sol, juste au-dessus
+  de la bande : le palier d'une porte au sol (7 cases ; son seuil dans le mur, un banc de nuage `appui_<cx>_<cy>`, monte
+  d'autant, l'ouverture garde ses 7 cases), le pied de l'escalier d'un trou du plafond (19 cases, sa première marche fondue
+  dedans), la balise et son orbe de vie (16 cases), le tuyau de la couture et son panneau (12 cases). Seule la trappe d'un
+  trou dans le sol garde son **puits** à travers la bande, de la largeur de la trappe (6 cases, un nuage elle aussi : Bas +
+  Saut pour la passer), avec un petit nuage de 3 cases de chaque côté. Les nouveaux objets ont un id à eux
+  (`<salle>_palier_<x>`, `<salle>_trou_noir_<x>`, `appui_…`) : les numéros des autres objets du monde ne changent pas.
+* **Les balises gardent leur nom** : un id de balise est sa place (`balise_<x>_<y>`) ; celles des Nuages, montées sur leur
+  nuage, gardent le nom de la place où elles ont été livrées, au sol (`_place` dans le générateur), que les sauvegardes
+  nomment. La réapparition se fait sur le nuage (le bas de la balise).
 
 ## Vies et objets (étape 2)
 

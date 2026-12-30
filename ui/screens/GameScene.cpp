@@ -1294,7 +1294,7 @@ void GameScene::renderMapView(const Rect& dst, const Rect& win, const Rect& box,
             res.beginSmallDraw();
             drawMapLevel(v);
             res.endSmallDraw();
-            SDL_SetRenderTarget(r.sdl(), below);
+            r.setTargetRaw(below);
             r.refreshOutputSize();
             r.setOpacity(opacity);
             r.setListener(listener);

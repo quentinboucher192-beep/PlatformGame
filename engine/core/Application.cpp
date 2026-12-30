@@ -617,7 +617,7 @@ void Application::renderFrame(float alpha) {
         // 2.145 (docs/PERFORMANCE.md « « Rendu » en détail »): the frame's queued drawing handed to the graphics driver
         // here (SDL_FlushRenderer), so that « Affichage à l'écran » is only the wait for the graphics card and the screen.
         PERF_SCOPE(perf::kRenderSubmit);
-        if (renderer_.sdl()) SDL_FlushRenderer(renderer_.sdl());
+        if (renderer_.sdl()) renderer_.flush();
     }
     phase.emplace(perf::Phase::Present);
     renderer_.present();

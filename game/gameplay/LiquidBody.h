@@ -106,10 +106,10 @@ void drawLiquidBubble(RenderContext& ctx, const LiquidShape& shape, std::string_
 
 /// Simulation 48: a pool with waves (an object « liquid » whose « swell » is set: LiquidJets.h), its surface the very
 /// one that hurts — `swell` at `clock` (its zone's clock), the pool's own 16 px tiles (`tex`) laid under it in thin
-/// slices, the foam of its crests from the geysers' sheet (tools/assetgen/environment/liquid_geysers.py). `editor`:
-/// the lines of its highest crest and deepest trough too. Display only.
+/// slices, the foam of its crests from the geysers' sheet (tools/assetgen/environment/liquid_geysers.py). In the editor
+/// (`ctx.editor`): the lines of its highest crest and deepest trough too. Display only.
 void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, const Texture& tex, const LiquidSwell& swell,
-                   float clock, float t, bool editor = false);
+                   float clock, float t);
 
 /// Simulation 48: a geyser (object « geyser »): its mouth bubbling as it warns, its column of `width` px rising from
 /// `mouth` as high as `state` says, flowing up, its spray at the top — everything from its sheet
