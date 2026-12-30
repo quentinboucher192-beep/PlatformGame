@@ -339,7 +339,7 @@ describe("wiki de l'Outremonde", () => {
         expect(rooms.some((r) => r.passages.some((p: any) => p.kind === "cage"))).toBe(true);
         // A form no guardian of the world gives cannot be had: the pages never call it playable (outremonde.js playable()).
         for (const f of index.forms) expect(site.omPlayable(f), f.id).toBe(f.ready && (f.id === "nova" || om.rooms.some((r: any) => r.forme === f.id && inRoom("enemy", r.id).some((o: any) => o.props.boss))));
-        expect(site.omPlayable(index.forms.find((f: any) => f.id === "foreuse"))).toBe(false);
+        expect(site.omPlayable(index.forms.find((f: any) => f.id === "foreuse"))).toBe(true); // 2.240: Le Ver des conduits gives it
         expect(pageText).not.toMatch(/\.ready \?/); // the pages ask omPlayable, never the registry's flag alone
         expect(site.omSearch(index, rooms, "  ")).toEqual([]);
         // Every result has a page, and the rooms it lights exist.
