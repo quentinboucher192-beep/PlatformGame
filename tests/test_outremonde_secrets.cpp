@@ -1,0 +1,207 @@
+// 2.243 (tools/levelgen/outremonde_secrets.py): the nooks only a form of Nova reaches, in the rooms of every file of the
+// world. For each one the generator lists (metadata.outremonde.passages, « secret »): Nova reaches its mouth, nothing
+// behind it (the way finder, every power of the world); in the game, Nova walking in takes nothing, the form takes all.
+// Mini's are walked by tests/test_outremonde_formes.cpp as well (the first file).
+#include <SDL3/SDL.h>
+#include <cmath>
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "engine/audio/AudioSystem.h"
+#include "engine/input/InputTypes.h"
+#include "engine/resources/ResourceManager.h"
+#include "game/content/ContentDatabase.h"
+#include "game/gameplay/GameWorld.h"
+#include "game/gameplay/InputFrame.h"
+#include "game/levels/LevelAnalyzer.h"
+#include "game/outremonde/Formes.h"
+#include "game/outremonde/Monde.h"
+#include "game/outremonde/Outremonde.h"
+#include "tests/TestFramework.h"
+
+using namespace cosmic;
+using outremonde::Forme;
+using outremonde::formeBit;
+
+namespace {
+constexpr float kDt = 1.0f / 120.0f;
+constexpr uint32_t kJump = 1u << static_cast<int>(Action::Jump);
+
+ContentDatabase& content() {
+    static ContentDatabase c;
+    static bool loaded = false;
+    if (!loaded) {
+        c.reload();
+        loaded = true;
+    }
+    return c;
+}
+
+struct World {
+    ResourceManager res;
+    AudioSystem audio;
+    std::unique_ptr<GameWorld> w;
+    World() { res.init(nullptr, &audio); }
+    GameWorld& make(const LevelData& level) {
+        WorldServices s{res, audio, content(), nullptr, 1.0f, 1.0f};
+        w = std::make_unique<GameWorld>(s, WorldMode::Play);
+        w->load(level);
+        return *w;
+    }
+};
+
+InputFrame frame(int mx, int my = 0, uint32_t held = 0, uint32_t pressed = 0) {
+    InputFrame f;
+    f.moveX = static_cast<int8_t>(mx * 127);
+    f.moveY = static_cast<int8_t>(my * 127);
+    f.held = held;
+    f.pressed = pressed;
+    if (mx > 0) f.held |= 1u << static_cast<int>(Action::MoveRight);
+    if (mx < 0) f.held |= 1u << static_cast<int>(Action::MoveLeft);
+    if (my > 0) f.held |= 1u << static_cast<int>(Action::MoveDown);
+    return f;
+}
+
+void run(GameWorld& w, int frames, const InputFrame& f = {}) {
+    for (int i = 0; i < frames; ++i) stepWorld(w, f, kDt);
+}
+
+struct Secret {
+    std::string forme, kind, dans;
+    Vec2 mouth;
+    int dir = 0;
+    Rect rect;
+    int shards = 0, hearts = 0;
+};
+
+std::vector<Secret> secrets(const LevelData& l) {
+    std::vector<Secret> out;
+    const Json list = jfield(jfield(l.metadata, "outremonde"), "passages");
+    if (!list.is_array()) return out;
+    for (const Json& p : list) {
+        const Json m = jfield(p, "mouth"), r = jfield(p, "rect");
+        if (!p.contains("secret") || !m.is_array() || m.size() != 2 || !r.is_array() || r.size() != 4) continue;
+        Secret s{jstr(p, "forme"), jstr(p, "kind"), jstr(p, "dans"), {m[0].get<float>(), m[1].get<float>()}, jget<int>(p, "dir", 0),
+                 {r[0].get<float>(), r[1].get<float>(), r[2].get<float>(), r[3].get<float>()}};
+        for (const LevelObject& o : l.objects)
+            if (outremonde::keptOnceTaken(o) && s.rect.contains(o.rect.center())) {
+                s.shards += o.type == "shard";
+                s.hearts += o.type == "heart_container";
+            }
+        out.push_back(s);
+    }
+    return out;
+}
+
+/// The files of the world (data/outremonde/monde.json), each as the game reads it.
+std::vector<std::string> fichiers() {
+    std::vector<std::string> out{outremonde::kLevelFile};
+    const outremonde::Monde monde = outremonde::Monde::lire();
+    for (size_t i = 1; i < monde.fichiers.size(); ++i) out.push_back(monde.fichiers[i].fichier);
+    return out;
+}
+
+/// The form takes what waits behind: its own way in, from the mouth.
+void enter(GameWorld& w, const Secret& s, int frames) {
+    Player& p = w.player();
+    const int d = s.dir;
+    if (s.forme == "helico") {  // its rotor, lifting her beside the dust, blows it away; she lands and walks in
+        run(w, 70, frame(0, 0, kJump, kJump));
+        run(w, 240);
+    }
+    if (s.forme == "boule") {  // her run-up: back along the flat floor in front of the flap, then at it
+        for (int n = 0; n < 600 && std::abs(p.box.center().x - (s.mouth.x - static_cast<float>(d) * 140.0f)) > 8.0f; ++n)
+            stepWorld(w, frame(-d), kDt);
+        run(w, 120);
+    }
+    for (int n = 0; n < frames; ++n) stepWorld(w, frame(d), kDt);
+}
+}  // namespace
+
+TEST_CASE("secrets: every nook of a form — Nova reaches its mouth, never what is behind; the form takes all of it") {
+    int total = 0, walked = 0;
+    for (const std::string& file : fichiers()) {
+        std::string err;
+        auto lv = outremonde::loadLevel(&err, file.c_str());
+        if (!lv) {
+            std::printf("  %s illisible : %s\n", file.c_str(), err.c_str());
+            continue;
+        }
+        LevelData& l = *lv;
+        const std::vector<Secret> ss = secrets(l);
+        total += static_cast<int>(ss.size());
+        if (ss.empty()) continue;
+        // The way finder: from each mouth (and from the start of the file, when it has one) nothing behind is reached.
+        const LevelObject* start = nullptr;
+        for (const LevelObject& o : l.objects)
+            if (o.type == "player_start") start = &o;
+        std::vector<Vec2> targets;
+        for (const Secret& s : ss) targets.push_back(s.mouth + Vec2{0.0f, -2.0f});
+        std::vector<std::pair<size_t, Vec2>> behind;
+        for (size_t i = 0; i < ss.size(); ++i)
+            for (const LevelObject& o : l.objects)
+                if (outremonde::keptOnceTaken(o) && ss[i].rect.contains(o.rect.center())) {
+                    behind.push_back({i, o.rect.center()});
+                    targets.push_back(o.rect.center());
+                }
+        if (start) {
+            const std::vector<float> routes = routesFrom(l, content(), {start->rect.center().x, start->rect.bottom()}, targets);
+            for (size_t i = 0; i < ss.size(); ++i) {
+                if (!ss[i].dans.empty()) continue;  // inside another nook: its mouth is behind that one's door
+                if (!std::isfinite(routes[i]))
+                    std::printf("  %s : bouche hors d'atteinte, %s (%s) en (%.0f, %.0f)\n", file.c_str(), ss[i].forme.c_str(), ss[i].kind.c_str(),
+                                ss[i].mouth.x, ss[i].mouth.y);
+                CHECK(std::isfinite(routes[i]));
+            }
+            for (size_t k = 0; k < behind.size(); ++k) {
+                const bool open = std::isfinite(routes[ss.size() + k]);
+                if (open) std::printf("  %s : à la portée de Nova, derrière %s en (%.0f, %.0f)\n", file.c_str(), ss[behind[k].first].forme.c_str(),
+                                      behind[k].second.x, behind[k].second.y);
+                CHECK(!open);
+            }
+        }
+        // The game itself: from each mouth, Nova takes nothing; the form takes all.
+        std::erase_if(l.objects, [](const LevelObject& o) { return o.type == "enemy"; });  // the walk only
+        World env;
+        GameWorld& w = env.make(l);
+        Player& p = w.player();
+        run(w, 30);
+        for (const Secret& s : ss) {
+            CHECK(s.shards + s.hearts >= 1);
+            const Forme f = outremonde::formeFromId(s.forme);
+            CHECK(f != Forme::Count);
+            if (f == Forme::Count || s.forme == "poisson" || s.forme == "ressort") {
+                std::printf("  %s : %s, pas de marche pour cette forme (encore)\n", file.c_str(), s.forme.c_str());
+                continue;
+            }
+            p.setFormes(w, 0, Forme::Nova);
+            w.startAt(s.mouth);
+            run(w, 20);
+            const int before = w.stats().shards, maxBefore = p.maxHealth();
+            run(w, 400, frame(s.dir));
+            run(w, 120, frame(s.dir, 1));
+            if (w.stats().shards != before || s.rect.contains(p.box.center()))
+                std::printf("  %s : Nova entre dans %s (%s) en (%.0f, %.0f) : %d fragments ; elle est en (%.0f, %.0f)\n", file.c_str(), s.forme.c_str(),
+                            s.kind.c_str(), s.mouth.x, s.mouth.y, w.stats().shards - before, p.box.center().x, p.box.bottom());
+            CHECK(w.stats().shards == before);
+            CHECK(!s.rect.contains(p.box.center()));
+            CHECK(p.maxHealth() == maxBefore);
+            w.startAt(s.mouth);
+            p.setFormes(w, formeBit(f), f);
+            run(w, 40);
+            CHECK(p.forme() == f);
+            enter(w, s, 1800);
+            const bool all = w.stats().shards == before + s.shards && p.maxHealth() == maxBefore + s.hearts;
+            if (!all)
+                std::printf("  %s : %s (%s) en (%.0f, %.0f) : %d/%d fragments, %d/%d cœurs ; elle est en (%.0f, %.0f)\n", file.c_str(), s.forme.c_str(),
+                            s.kind.c_str(), s.mouth.x, s.mouth.y, w.stats().shards - before, s.shards, p.maxHealth() - maxBefore, s.hearts,
+                            p.box.center().x, p.box.bottom());
+            CHECK(all);
+            CHECK(p.alive());
+            ++walked;
+        }
+    }
+    std::printf("  recoins des formes : %d, %d parcourus\n", total, walked);
+}

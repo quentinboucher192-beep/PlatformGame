@@ -331,7 +331,13 @@ void Hud::drawLavaGauge(UIContext& ui, GameWorld& w, const WorldView& view) {
 namespace {
 int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
 /// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
-float mountRows(const Player& p, float s12, float s8) { return p.mounted() ? 2.0f * (s12 + s8) : 0.0f; }
+/// Simulation 50: the lava suit's reserve shows while it is not full (spent in the lava, filling again out of it).
+bool suitRow(const Player& p) { return p.lavaSuit && p.lavaReserve() < kLavaReserve - 1e-3f; }
+/// The rows under the energy bar: a mount's two (health, endurance), the Hélico's rotor, the lava suit's reserve.
+float mountRows(const Player& p, float s12, float s8) {
+    const int rows = (p.mounted() ? 2 : (p.forme() == outremonde::Forme::Helico ? 1 : 0)) + (suitRow(p) ? 1 : 0);
+    return static_cast<float>(rows) * (s12 + s8);
+}
 float heartSize(int hearts) { return hearts > 12 ? 30.0f : (hearts > 8 ? 36.0f : 44.0f); }
 /// 2.203: up to 15 hearts on one row as before; more (L'Outremonde goes to 50) wrap ten by ten.
 int heartsPerRow(int hearts) { return hearts > 15 ? 10 : std::max(hearts, 1); }
@@ -632,6 +638,20 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         const Rect fl{fr.x, fr.y, fr.w * std::clamp(left, 0.0f, 1.0f), fr.h};
         r.fillRoundedRectGradient(fl, S(4), {200, 236, 255, 255}, {96, 150, 214, 255});
         if (left < 0.2f) r.fillRoundedRect(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 8))});
+        r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
+    }
+    if (suitRow(p)) {
+        // Simulation 50: the lava suit's reserve, on the row after the others (measured: its bar after its name).
+        const float lh = S(12), fs = S(14);
+        const int before = p.mounted() ? 2 : (p.forme() == outremonde::Forme::Helico ? 1 : 0);
+        const float bx = frame.x + ui.text().measure("Combinaison", FontFace::Bold, fs).x + S(10);
+        const float left = std::clamp(p.lavaReserve() / kLavaReserve, 0.0f, 1.0f);
+        const Rect fr{bx, frame.bottom() + S(10) + static_cast<float>(before) * (lh + S(8)), std::max(S(40), frame.right() - bx), lh};
+        ui.label("Combinaison", {frame.x, fr.center().y}, 14.0f * k, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
+        r.fillRoundedRect(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
+        const Rect fl{fr.x, fr.y, fr.w * left, fr.h};
+        r.fillRoundedRectGradient(fl, S(4), {255, 200, 110, 255}, {230, 90, 30, 255});
+        if (left < 0.25f && p.inLava) r.fillRoundedRect(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 10))});
         r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
     }
 }

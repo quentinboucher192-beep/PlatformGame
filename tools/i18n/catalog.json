@@ -125,6 +125,12 @@
    ]
   },
   {
+   "fr": "(arrêté)",
+   "where": [
+    "game/gameplay/entities/CrusherEntity.cpp"
+   ]
+  },
+  {
    "fr": "(aucun niveau de la campagne ne l'utilise)",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -3562,6 +3568,7 @@
   {
    "fr": "Acier",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "game/online/Clans.cpp"
    ]
   },
@@ -3743,6 +3750,7 @@
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/ClockworkNature.cpp",
     "game/gameplay/entities/ClockworkTime.cpp",
+    "game/gameplay/entities/CrusherEntity.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/InteractiveEntities.cpp",
     "game/gameplay/entities/Mechanics3.cpp",
@@ -5094,6 +5102,12 @@
    ]
   },
   {
+   "fr": "Alerte (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Alerte avant le jet (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -5223,6 +5237,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "aller",
+   "where": [
+    "game/gameplay/entities/CrusherEntity.cpp"
    ]
   },
   {
@@ -9309,6 +9329,12 @@
    ]
   },
   {
+   "fr": "Attente à chaque bout (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "attentes devant un mécanisme",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -9491,6 +9517,12 @@
    ]
   },
   {
+   "fr": "Au bout de sa course : il accélère en frappant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Au bout du bras droit, la main de magma se referme.",
    "where": [
     "data/raids/entree_pyroclast.json"
@@ -9608,6 +9640,12 @@
    "fr": "Au fond, un nid relâche des Phyllies sans fin. Lui seul garde l'alcôve.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Au guet (frappe quand Nova passe sur son chemin)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -9769,6 +9807,12 @@
   },
   {
    "fr": "Au retour du temps",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Au rythme (repos, alerte, il frappe, il remonte)",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -12800,6 +12844,12 @@
    ]
   },
   {
+   "fr": "Avance son cycle d'autant (pour décaler plusieurs blocs)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Avance son cycle d'autant (pour décaler plusieurs geysers)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -14744,6 +14794,12 @@
    ]
   },
   {
+   "fr": "Bloc solide qui va de sa place au bout de sa course et revient. Nova peut s'y tenir ; prise entre lui et un solide (sol, mur, plafond, autre bloc), elle est écrasée : elle perd une vie. Il marche aussi sous la lave.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "bloc tronqué",
    "where": [
     "server/src/backupFormat.ts"
@@ -14802,6 +14858,12 @@
   },
   {
    "fr": "Bloc à pousser",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Bloc écraseur",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -22695,6 +22757,12 @@
    ]
   },
   {
+   "fr": "Chaîne-balançoire",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "chaînes",
    "where": [
     "data/enemies/astrarque.json"
@@ -25169,6 +25237,12 @@
    ]
   },
   {
+   "fr": "Clés de bronze et coffres en bois cachés sur les nuages des nouvelles salles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Coche au moins un droit.",
    "where": [
     "server/site/keys.js"
@@ -25913,6 +25987,7 @@
    "fr": "Combinaison",
    "where": [
     "game/cosmetics/Collection.cpp",
+    "game/gameplay/Hud.cpp",
     "game/online/Gifts.cpp",
     "server/site/events.js",
     "ui/screens/AdminCreations.cpp",
@@ -25925,6 +26000,7 @@
   {
    "fr": "combinaison",
    "where": [
+    "game/gameplay/entities/LavaSuitEntity.cpp",
     "ui/studio/StudioDoc.cpp"
    ]
   },
@@ -25938,6 +26014,15 @@
    "fr": "Combinaison cuivrée, visière orange, écharpe rouge.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Combinaison de lave",
+   "where": [
+    "data/outremonde/objets.json",
+    "game/gameplay/entities/LavaSuitEntity.cpp",
+    "game/levels/ObjectTypes.cpp",
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -29659,6 +29744,12 @@
    ]
   },
   {
+   "fr": "Coup de carapace",
+   "where": [
+    "data/enemies/scorielle.json"
+   ]
+  },
+  {
    "fr": "Coup de chaud",
    "where": [
     "data/enemies/lingotin.json"
@@ -30742,6 +30833,12 @@
     "data/enemies/burrower.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json"
+   ]
+  },
+  {
+   "fr": "Crachat de scorie",
+   "where": [
+    "data/enemies/scorielle.json"
    ]
   },
   {
@@ -47463,6 +47560,12 @@
    ]
   },
   {
+   "fr": "Flotte sur la lave",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "flux compressé corrompu",
    "where": [
     "game/online/Replay.cpp",
@@ -47711,6 +47814,12 @@
    "fr": "Fonte d'encre",
    "where": [
     "data/enemies/coprin.json"
+   ]
+  },
+  {
+   "fr": "Fonte de la Forge",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -49826,6 +49935,12 @@
    "fr": "Geyser de lave",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Geysers : un pied évasé fondu dans la surface, de l'écume au sommet, et le geyser de sable, un pilier sur lequel on marche.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -55072,6 +55187,12 @@
    ]
   },
   {
+   "fr": "Il tremble et rougit avant de frapper",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Il veilla sur le village de la caverne pendant dix mille ans. Il connaissait chaque rire.",
    "where": [
     "data/stories/monolithe.json"
@@ -58524,6 +58645,12 @@
    "fr": "jusqu'au CP{0}",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Jusqu'où il va, depuis sa place",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -77262,6 +77389,12 @@
    ]
   },
   {
+   "fr": "Mer de nuages : 56 salles de plus (quatre rangs), dont de grandes salles à plusieurs cases.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Merci !",
    "where": [
     "game/raid/RaidChat.cpp"
@@ -78266,6 +78399,12 @@
   },
   {
    "fr": "Mode admin : la liste des salles est rangée par région, puis par sorte de salle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mode admin : les salles de passage entre régions sont listées à part.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -80001,6 +80140,18 @@
    ]
   },
   {
+   "fr": "Mouvement",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Mouvement « Trajet » seulement",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Moyen",
    "where": [
     "game/online/RaidReviews.cpp",
@@ -80157,6 +80308,12 @@
   },
   {
    "fr": "Mur à crans",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Mur écraseur",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -83752,6 +83909,12 @@
    ]
   },
   {
+   "fr": "Nouvelles salles du ciel : nuages au rythme, nuages qui s'effritent, courants d'air, vents qui retiennent, une tyrolienne et des canons.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Nouvelles textures",
    "where": [
     "ui/screens/AssetUpdateScene.cpp",
@@ -85672,6 +85835,12 @@
    "fr": "Or stellaire",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Orages dans certaines salles : la salle s'assombrit et des éclairs tombent entre les nuages.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -91571,6 +91740,7 @@
     "game/gameplay/entities/ClockworkMachines.cpp",
     "game/gameplay/entities/ClockworkNature.cpp",
     "game/gameplay/entities/ClockworkTime.cpp",
+    "game/gameplay/entities/CrusherEntity.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/levels/EventSystem.cpp",
@@ -92205,6 +92375,12 @@
   },
   {
    "fr": "Pilier de sable",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Pilon au guet",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -95486,6 +95662,12 @@
    ]
   },
   {
+   "fr": "Positif : vers le bas",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Position",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
@@ -95847,6 +96029,12 @@
    "fr": "Pour toi et les agents qui exécutent des commandes. Les IA d'images, elles, partent de la fiche (gabarit) de l'asset.",
    "where": [
     "server/site/keys.js"
+   ]
+  },
+  {
+   "fr": "Pour toujours : nager sous la lave comme sous l'eau, le temps de sa réserve (sa jauge se vide dans la lave, se remplit dehors). Sans elle, la lave reste mortelle.",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -104776,8 +104964,15 @@
   {
    "fr": "repos",
    "where": [
+    "game/gameplay/entities/CrusherEntity.cpp",
     "game/outremonde/Vif.cpp",
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Repos (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -105585,6 +105780,7 @@
   {
    "fr": "retour",
    "where": [
+    "game/gameplay/entities/CrusherEntity.cpp",
     "ui/screens/GiftsScene.cpp"
    ]
   },
@@ -106908,6 +107104,7 @@
   {
    "fr": "route",
    "where": [
+    "game/levels/ObjectTypes.cpp",
     "game/race/Race.cpp",
     "game/records/PlayStats.cpp",
     "game/tas/TasFile.cpp",
@@ -111588,6 +111785,12 @@
    ]
   },
   {
+   "fr": "Scorielle",
+   "where": [
+    "data/enemies/scorielle.json"
+   ]
+  },
+  {
    "fr": "Scories chercheuses",
    "where": [
     "data/enemies/crucible_heart.json",
@@ -114072,6 +114275,12 @@
   },
   {
    "fr": "Sinon, l'action « Activer » d'un événement la lance",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Sinon, l'action « Activer » d'un événement le lance",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -122113,7 +122322,19 @@
    ]
   },
   {
+   "fr": "tient",
+   "where": [
+    "game/gameplay/entities/CrusherEntity.cpp"
+   ]
+  },
+  {
    "fr": "Tient (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tient au bout (s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -123225,6 +123446,12 @@
    "fr": "Touché : vous lâchez la pièce",
    "where": [
     "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "Touchée, Nova la porte jusqu'à la fin du niveau : elle nage sous la lave comme sous l'eau, le temps de sa réserve (8 s, qui se remplit hors de la lave). Les jets des geysers de lave restent mortels.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -124439,6 +124666,12 @@
    ]
   },
   {
+   "fr": "Trajet (aller-retour régulier)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Trajet : {0}",
    "where": [
     "ui/screens/GhostSetupScene.cpp"
@@ -125447,6 +125680,13 @@
    ]
   },
   {
+   "fr": "Tu nages sous la lave comme sous l'eau, le temps de sa réserve : sa jauge se vide dans la lave et se remplit dehors.",
+   "where": [
+    "game/gameplay/entities/LavaSuitEntity.cpp",
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu peux attendre, réessayer ou jouer avec l'ancienne version : le jeu réessaiera plus tard, à un moment sûr.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -125462,6 +125702,12 @@
    "fr": "Tu portes déjà cette armure.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Tu portes déjà la combinaison de lave.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -129663,6 +129909,12 @@
    ]
   },
   {
+   "fr": "Une raie lourde sous une carapace de scorie fendue de braises, qui pagaie sur la lave de la Forge. Domptée, elle y porte Nova : elle flotte, suit les vagues et glisse sur leurs pentes ; un geyser de lave la fait fuir.",
+   "where": [
+    "data/enemies/scorielle.json"
+   ]
+  },
+  {
    "fr": "Une rose des sables enracinée dans les dalles : ses pétales crachent une poudre qui reste en l'air et brûle les yeux.",
    "where": [
     "data/enemies/fumerose.json"
@@ -133381,6 +133633,12 @@
    ]
   },
   {
+   "fr": "Vitesse de frappe (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Vitesse de l'anneau",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -133444,6 +133702,12 @@
   },
   {
    "fr": "Vitesse de rebond même en arrivant lentement (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse de retour (px/s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -133553,6 +133817,12 @@
   },
   {
    "fr": "Vitesse du tir (px/s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vitesse du trajet (px/s)",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -143288,6 +143558,12 @@
    ]
   },
   {
+   "fr": "{0} {1} s, {2} %{3}",
+   "where": [
+    "game/gameplay/entities/CrusherEntity.cpp"
+   ]
+  },
+  {
    "fr": "{0} « {1} »",
    "where": [
     "server/site/editor.js"
@@ -146072,6 +146348,12 @@
    "fr": "À sa mort, la meute",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "À sa place, avant de frapper (au guet : le repos minimal)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {

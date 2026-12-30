@@ -667,6 +667,67 @@ DELIVERED = [[
     "....RRRRRRaaRRRRRR.....",  # 2.235 : la Mer de nuages (NUAGES), son propre fichier
     "...RRRbbRRaaRRRccRRBB..",  # 2.237 : la bergerie (B), l'arène du Berger des lunes, au bout de la Mer de nuages
     "...RRRRRRRRRRRRccRRR...",
+], [  # 2.239.0 : 990 salles, la Mer de nuages agrandie (quatre rangs de plus), la bergerie
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
+    "..RRRRRRRRRR.RRR.RRRR..",
+    "...RRaaRRRRRRRRRRbbRR..",
+    "...RRRRRRR.RRRRRRRR....",
+    "..RRRRRRRRRRRRR.R.RRR..",
+    "...RRRccRRRR.RRRRddRR..",
+    "...RRRRRRRRRRRRRRRR....",
+    "....RRRRRRaaRRRRRR.....",
+    "...RRRbbRRaaRRRccRRBB..",
+    "...RRRRRRRRRRRRccRRR...",
+    "..RRddRReeeRRRRffRRRR..",
+    "..RRddRRRRRgggRffRRRR..",
+    "..RRRRhhRRRRRRiiRRRjR..",
+    "..RRRRhhRRkkkkiiRRRjR..",
 ]]
 SABLES, SABLE = 60, ("hollow_sandstone", "sand_shelf")  # 2.239 : la première rangée des Sables creux, sa roche et ses corniches
 FORGE, FORGEE = 65, ("drowned_slag", "forge_grate")  # 2.239 : la première rangée de la Forge noyée, sa roche et ses grilles
@@ -2381,7 +2442,6 @@ for rid in sorted(rooms):
 
 # 2.192, étape 2 : les coffres à clés, leurs clés, l'Épicerie (dans les places restées libres : rien d'autre ne bouge).
 # Those delivered are written in LIVRES; those of a release to come are drawn, among the rooms no type has built.
-outremonde_secrets.poser(G)  # 2.243: after every room is laid; new ids only, nothing delivered moves
 om_objets, drawn = outremonde_om_objets.poser(L, rooms, depth, age, [m["id"] for m in meta_rooms if m["kind"] == "salle" and "type" not in m and m["region"] not in PROPRES], floor_spots)
 if drawn and "--freeze" in sys.argv:
     sys.exit("The chests and the keys of the release %s are not in LIVRES (outremonde_om_objets.py) yet: run without --freeze\n"
@@ -2802,6 +2862,9 @@ for o in d["objects"]:
         forces[f] = forces.get(f, 0) + 1
 del _salle_de
 print("force selon la profondeur : %s" % ", ".join("× %g : %d" % (f, n) for f, n in sorted(forces.items())))
+# 2.243 : les recoins qu'une forme seule atteint, après tout le reste (les coffres, les passages des formes, les créatures,
+# Garnir) : ils ne déplacent rien de ce qui est posé avant eux ; ids nouveaux, livrés dans outremonde_secrets_livres.txt.
+passages = passages + outremonde_secrets.poser(G)
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the

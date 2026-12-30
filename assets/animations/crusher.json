@@ -1,0 +1,48 @@
+{
+  "texture": "sprites/objects/crusher.png",
+  "frameWidth": 52,
+  "frameHeight": 52,
+  "pivot": [
+    0,
+    0
+  ],
+  "gutter": 2,
+  "clips": {
+    "forge": {
+      "row": 0,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "forge_hot": {
+      "row": 1,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "basalt": {
+      "row": 2,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "basalt_hot": {
+      "row": 3,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "steel": {
+      "row": 4,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "steel_hot": {
+      "row": 5,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    }
+  }
+}

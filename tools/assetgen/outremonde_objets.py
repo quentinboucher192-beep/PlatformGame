@@ -86,6 +86,10 @@ SH = {
     "shard": '<path d="M12 2l6 9-6 11-6-11z" fill="C1"/><path d="M12 2v20M6 11h12" stroke="C2" stroke-width="1"/><path d="M12 2l-6 9 6 3z" fill="rgba(255,255,255,.3)"/>',
     "relic": '<circle cx="12" cy="12" r="9.5" fill="C2"/><path d="M12 3.5l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.5 6.8 19.4 8 13.6l-4.4-4 5.9-.7z" fill="C1"/>',
     # The HUD's own.
+    # Simulation 49, la Forge noyée: the lava suit (a helmet and its glowing visor over a padded body).
+    "suit": '<circle cx="12" cy="7.2" r="5.2" fill="C1"/><rect x="8.6" y="5.6" width="6.8" height="3.4" rx="1.7" fill="C2"/>'
+            '<path d="M6 13.2c0-1 .8-1.6 1.8-1.6h8.4c1 0 1.8.6 1.8 1.6l1.2 8.3h-4.2l-.9-5.2h-4.2l-.9 5.2H4.8z" fill="C1"/>'
+            '<path d="M8.2 13.6h7.6v1.8H8.2z" fill="C2"/><circle cx="10.2" cy="6.6" r=".8" fill="rgba(255,255,255,.6)"/>',
     "life": '<path d="M12 2.2l2.2 4.6 4.8-1.6-1.6 4.8 4.6 2.2-4.6 2.2 1.6 4.8-4.8-1.6L12 22l-2.2-4.4-4.8 1.6 1.6-4.8L2 12.2l4.6-2.2L5 5.2l4.8 1.6z" fill="C2"/><circle cx="12" cy="12" r="6.2" fill="C1"/><rect x="8.2" y="10" width="7.6" height="3.6" rx="1.8" fill="#0b0f1e"/><circle cx="10.4" cy="11.8" r="1" fill="#39f0d8"/><circle cx="13.6" cy="11.8" r="1" fill="#39f0d8"/>',
     "purse": '<path d="M7 9c-3 3-4.5 6-4.5 8.5C2.500 20.500 5 22 12 22s9.500-1.500 9.500-4.500C21.500 15 20 12 17 9z" fill="C1"/><path d="M8 9l-1.500-4.500c2-1.500 3.500 1 5.500-.5 2 1.500 3.500-1 5.500.5L16 9z" fill="C1"/><rect x="7" y="8" width="10" height="2.4" rx="1.2" fill="C2"/><path d="M12 12.500l2.200 3.500-2.200 3.500-2.200-3.500z" fill="#39f0d8"/>',
     "slot": '<rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="C1" stroke-width="1.6" stroke-dasharray="3 2.4"/><path d="M12 9v6M9 12h6" stroke="C2" stroke-width="1.6"/>',
@@ -112,6 +116,7 @@ LOOKS = [
     ("eclat", "shard", "#39f0d8", "#0f8f83"), ("relique", "relic", "#ffd98a", "#7a5a1e"), ("statuette", "statue", "#f2c36b", "#9c6a1e"),
     ("gemme", "gem", "#ff5d73", "#ffc0c9"), ("piece", "coin", "#b8c3d6", "#7d8aa0"), ("trophee", "crown", "#f2c36b", "#9c6a1e"),
     ("perle", "pearl", "#f4f0ff", "#9fb3ff"), ("ambre", "amber", "#ffb347", "#fff3b0"), ("lune", "glassmoon", "#d8e4ff", "#7d86c0"),
+    ("combinaison", "suit", "#b88a5a", "#ff8a3a"),
 ]
 HUD = [("vie", "life", "#e8eef5", "#f2c36b"), ("eclats", "shard", "#39f0d8", "#0f8f83"), ("bourse", "purse", "#c58d55", "#f2c36b"),
        ("sac", "bag", "#c58d55", "#7a4a1e"), ("libre", "slot", "#6a7396", "#6a7396")]

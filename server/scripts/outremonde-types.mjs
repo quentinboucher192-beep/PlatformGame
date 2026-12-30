@@ -19,6 +19,10 @@ export const SHOWN_TYPES = [
     "color_block", "color_switch",
     // 2.237.0, the Mer de nuages without a floor: the black hole at the bottom of its rooms.
     "black_hole",
+    // 2.239.0, the Mer de nuages enlarged: its storms (the room darkened) and the winds that hold Nova up.
+    "dark_zone", "updraft",
+    // 2.242.0, La Forge noyée: the crusher blocks (simulation 50).
+    "crusher",
 ];
 /** What a room's page counts as its mechanics: every type shown without a line of its own in outremonde-catalog.mjs. The map
  * draws those of the world of 65 rooms (spikes, bounce pads, moving platforms, doors); the others are told on the room's page. */

@@ -124,7 +124,21 @@ void LiquidEntity::onPlayerEnter(GameWorld& w) {
 
 void LiquidEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
     Player& p = w.player();
-    if (swimmable()) {
+    // Simulation 50 (game/player/LavaSuit.h): on a creature that floats on lava, she sails it (Player::floatOnLava): the
+    // lava never touches her.
+    if (kind_ == "lava" && !bubble() && p.ridesLava() && p.alive() && !p.respawning()) {
+        const float x = p.center().x, top = surfaceAt(x);
+        if (!p.onLava || top < p.lavaTop) {
+            p.lavaTop = top;
+            p.lavaSlope = (surfaceAt(x + 8.0f) - surfaceAt(x - 8.0f)) / 16.0f;
+        }
+        p.onLava = true;
+        return;
+    }
+    // Simulation 50 (game/player/LavaSuit.h): in the lava suit, with some reserve left, she swims in the lava as in water.
+    const bool suited = kind_ == "lava" && p.swimsInLava() && p.alive() && !p.respawning();
+    if (suited) p.inLava = true;
+    if (swimmable() || suited) {
         const float top = surfaceAt(p.center().x);  // a bubble: its outline above her
         // Lot E: the top of a bubble (its upper arc, not its sides): Jump there leaps out of it (Player::tryJump).
         if (!p.inWater || top < p.waterTop) p.waterLeap = bubble() && top < shape_.core().y - shape_.ry * 0.5f;
@@ -143,7 +157,18 @@ void LiquidEntity::fixedUpdate(GameWorld& w, float dt) {
     // Enemies (walkers) die in deadly liquids.
     if (!swimmable()) {
         for (auto& e : w.enemies())
-            if (e->alive() && !e->flies() && overlaps(e->box)) e->kill(w);  // 2.107: a flyer's egg too
+            if (e->alive() && !e->flies() && overlaps(e->box)) {
+                // Simulation 50: a creature that floats on lava (EnemyMount::lava) floats there, never burnt.
+                if (kind_ == "lava" && !bubble() && e->def().mount && e->def().mount->lava) {
+                    const float top = surfaceAt(e->center().x) + kLavaFloatSink;
+                    if (e->box.bottom() > top) {
+                        e->box.y = std::max(top - e->box.h, e->box.y - kLavaFloatMaxRise * dt);
+                        e->vel.y = std::min(e->vel.y, 0.0f);
+                    }
+                    continue;
+                }
+                e->kill(w);  // 2.107: a flyer's egg too
+            }
     }
     if (bubble()) return;  // a bubble: its beads rise in its own texture (LiquidBubble.cpp)
     bubbleTimer_ -= dt;
@@ -180,7 +205,9 @@ void LiquidEntity::render(RenderContext& ctx) {
         float bob = dmath::sin(ctx.time * 2.0f + x * 0.05f) * amp;
         Rect src{static_cast<float>(frame) * 16.0f, 0, w, 16};
         ctx.r.drawWorldTexture(*tex_, &src, {x, box.y + bob - 2, w, 16}, Color::white(), bm);
-        for (float y = box.y + 14 + bob; y < endY - 0.5f; y += 16.0f) {
+        // 2.242 (the rooms drowned in lava): from the first row in view, not from a surface far above it.
+        const float y0 = box.y + 14 + bob;
+        for (float y = y0 + std::max(0.0f, std::floor((vis.y - y0) / 16.0f) * 16.0f); y < endY - 0.5f; y += 16.0f) {
             float h = std::min(16.0f, box.bottom() - y);
             Rect bsrc{static_cast<float>((frame + static_cast<int>(x / 16)) % 8) * 16.0f, 16, w, h};
             ctx.r.drawWorldTexture(*tex_, &bsrc, {x, y, w, h}, Color::white(), bm);
@@ -192,6 +219,13 @@ void LiquidEntity::render(RenderContext& ctx) {
                                        : Color{31, 120, 140, 255};
     for (float x = std::floor(startX / 96.0f) * 96.0f + 40.0f; x < endX + 96.0f; x += 96.0f)
         if (x > box.x && x < box.right()) ctx.lights.add({x, box.y}, 110.0f, glow);
+    // 2.242 (La Forge noyée, rooms drowned in lava): its depths glow too, where they are in view (display only).
+    if (kind_ == "lava" && box.h > 96.0f) {
+        const float top = std::max(box.y + 96.0f, std::floor((vis.y - box.y) / 160.0f) * 160.0f + box.y + 96.0f);
+        for (float y = top; y < endY; y += 160.0f)
+            for (float x = std::floor(startX / 160.0f) * 160.0f + 80.0f; x < endX + 160.0f; x += 160.0f)
+                if (x > box.x && x < box.right()) ctx.lights.add({x, y}, 150.0f, Color{255, 110, 40, 170});
+    }
 }
 
 // -------------------------------------------------------------- damage zone

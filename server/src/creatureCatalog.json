@@ -3719,6 +3719,56 @@
    ]
   },
   {
+   "id": "scorielle",
+   "name": "Scorielle",
+   "region": "forge",
+   "animation": "animations/scorielle.json",
+   "size": [
+    36,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "crachat_de_scorie",
+     "name": "Crachat de scorie",
+     "type": "projectile",
+     "damage": 1,
+     "range": 210,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "goutte_fonte",
+     "projectileSpeed": 170,
+     "origin": [
+      26,
+      -8
+     ],
+     "hitEffect": "fire_burst",
+     "sound": "sounds/fireball.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_forge.json"
+    },
+    {
+     "id": "coup_de_carapace",
+     "name": "Coup de carapace",
+     "type": "melee",
+     "damage": 1,
+     "range": 34,
+     "telegraph": 0.5,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 1.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 220,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "sillonnier",
    "name": "Sillonnier",
    "region": "sables",

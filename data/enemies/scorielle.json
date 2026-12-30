@@ -1,0 +1,144 @@
+{
+  "format": "cosmic.enemy",
+  "id": "scorielle",
+  "name": "Scorielle",
+  "description": "Une raie lourde sous une carapace de scorie fendue de braises, qui pagaie sur la lave de la Forge. Domptée, elle y porte Nova : elle flotte, suit les vagues et glisse sur leurs pentes ; un geyser de lave la fait fuir.",
+  "family": "ground",
+  "animation": "animations/scorielle.json",
+  "size": [
+    36,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 10,
+  "contactDamage": 1,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 200,
+  "attackRange": 200,
+  "loseRange": 420,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat_de_scorie",
+      "name": "Crachat de scorie",
+      "type": "projectile",
+      "damage": 1,
+      "range": 210,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "goutte_fonte",
+      "projectileSpeed": 170,
+      "origin": [
+        26,
+        -8
+      ],
+      "hitEffect": "fire_burst",
+      "sound": "sounds/fireball.wav"
+    },
+    {
+      "id": "coup_de_carapace",
+      "name": "Coup de carapace",
+      "type": "melee",
+      "damage": 1,
+      "range": 34,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.6
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "mount": {
+    "kind": "runner",
+    "tameRatio": 0.35,
+    "hp": 7,
+    "stamina": 110,
+    "staminaRegen": 35,
+    "effortCost": 30,
+    "effortSpeed": 170,
+    "speed": 1.2,
+    "jump": 1.1,
+    "seat": 0.62,
+    "accel": 0.85,
+    "weight": 1.2,
+    "lava": true,
+    "attacks": [
+      {
+        "name": "Crachat de scorie",
+        "kind": "breath",
+        "damage": 2,
+        "stamina": 14,
+        "cooldown": 0.7,
+        "range": 240,
+        "count": 1,
+        "spread": 0,
+        "speed": 300,
+        "projectile": "goutte_fonte",
+        "effect": "fire_burst",
+        "sound": "sounds/fireball.wav"
+      },
+      {
+        "name": "Coup de carapace",
+        "kind": "charge",
+        "damage": 2,
+        "stamina": 22,
+        "cooldown": 1.2,
+        "range": 140,
+        "count": 1,
+        "spread": 0,
+        "speed": 420,
+        "effect": "dash_burst",
+        "sound": "sounds/dash.wav"
+      }
+    ]
+  },
+  "outremonde": "forge"
+}

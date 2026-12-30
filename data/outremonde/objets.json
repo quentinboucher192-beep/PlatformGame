@@ -78,7 +78,8 @@
   {"id": "trophee", "name": "Trophée de boss", "categorie": "Trésors", "description": "Prouve la victoire ; va dans la vitrine.", "where": "Chaque boss", "pile": 1},
   {"id": "perle", "name": "Perle de rosée", "categorie": "Trésors", "description": "Se revend 60 éclats.", "where": "La Mer de nuages", "pile": 20, "revente": 60, "pret": true},
   {"id": "ambre", "name": "Ambre d'orage", "categorie": "Trésors", "description": "Se revend 120 éclats.", "where": "La Mer de nuages", "pile": 10, "revente": 120, "pret": true},
-  {"id": "lune", "name": "Lune de verre", "categorie": "Trésors", "description": "Se revend 250 éclats.", "where": "La Mer de nuages", "pile": 5, "revente": 250, "pret": true}
+  {"id": "lune", "name": "Lune de verre", "categorie": "Trésors", "description": "Se revend 250 éclats.", "where": "La Mer de nuages", "pile": 5, "revente": 250, "pret": true},
+  {"id": "combinaison", "name": "Combinaison de lave", "categorie": "Améliorations", "description": "Pour toujours : nager sous la lave comme sous l'eau, le temps de sa réserve (sa jauge se vide dans la lave, se remplit dehors). Sans elle, la lave reste mortelle.", "where": "La Forge d'Ardoise", "prix": 450, "pile": 1, "pret": true}
  ],
  "boutiques": [
   {"id": "epicerie", "name": "L'Épicerie de Lumen", "description": "De quoi se soigner, se défendre et rentrer au Seuil.", "articles": [
@@ -118,7 +119,8 @@
   {"id": "ardoise", "name": "La Forge d'Ardoise", "description": "Ce que je forge tient bon : pose-le où tu veux, il t'attendra.", "articles": [
     "balise",
     "charme",
-    "batterie"
+    "batterie",
+    "combinaison"
    ]}
  ]
 }
