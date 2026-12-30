@@ -17771,6 +17771,12 @@
    ]
   },
   {
+   "fr": "Camouflé (dessiné comme la roche)",
+   "where": [
+    "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
    "fr": "Campagne",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp",
@@ -25951,7 +25957,8 @@
     "game/gameplay/StartPos.cpp",
     "game/levels/DifficultyRating.cpp",
     "game/levels/LevelAnalyzer.cpp",
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "game/outremonde/Camouflage.cpp"
    ]
   },
   {
@@ -57856,6 +57863,12 @@
    "fr": "Invisible",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Invisible en jeu jusqu'à ce que sa forme le trouve ; un filet de poussière le trahit.",
+   "where": [
+    "editors/level_editor/LevelEditorPanels.cpp"
    ]
   },
   {
@@ -114458,6 +114471,12 @@
    "fr": "Secrets des sanctuaires",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Secrets trouvés : {0}",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
