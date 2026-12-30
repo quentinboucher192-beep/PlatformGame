@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <optional>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Perf.h"
 #include "engine/rendering/Renderer.h"
@@ -118,9 +120,10 @@ void FpsPill::draw(UIContext& ui) {
     const perf::FrameHistory::Live& lv = perf::monitor().history().live();
     const float fs = fontOf(ui);
     Renderer& r = ui.r();
-    r.fillRoundedRect(rect_, rect_.h * 0.5f, Color{8, 12, 26, 220});
+    HudArt art(r, ui.app().resources());
+    art.panel(rect_, rect_.h * 0.5f, Color{8, 12, 26, 220});
     const Color edge = lv.valid ? health(ui, lv.fps) : ui.theme().textDim;
-    r.drawRoundedRect(rect_, rect_.h * 0.5f, edge.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+    art.rim(rect_, rect_.h * 0.5f, edge.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
     const float cy = rect_.center().y;
     float x = rect_.x + ui.s(16);
     auto piece = [&](const std::string& t, FontFace face, Color c, bool raw, float after) {
@@ -132,7 +135,7 @@ void FpsPill::draw(UIContext& ui) {
     };
     auto dot = [&] {  // 22 px with the space after the piece before it (size())
         x += ui.s(5);
-        r.fillCircle({x, cy}, std::max(1.0f, ui.s(1.6f)), ui.theme().textDim);
+        art.dot({x, cy}, std::max(1.0f, ui.s(1.6f)), ui.theme().textDim);
         x += ui.s(11);
     };
     if (!lv.valid) {

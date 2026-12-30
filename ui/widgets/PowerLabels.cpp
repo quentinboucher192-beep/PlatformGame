@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/physics/PhysicsWorld.h"
 #include "game/content/ContentDatabase.h"
 #include "game/gameplay/GameWorld.h"
@@ -94,10 +96,11 @@ bool powerLabelsAllowed(UIContext& ui, GameWorld& w, std::vector<Rect>& keepOut)
 
 void drawPowerLabels(UIContext& ui, std::vector<PowerLabel> labels, const std::vector<Rect>& keepOut) {
     using raidui::fit;
+    HudArt art(ui.r(), ui.app().resources());
     for (const PowerLabel& l : labels) {
         if (l.box.right() < 0.0f || l.box.x > ui.screenW() || l.box.bottom() < 0.0f || l.box.y > ui.screenH()) continue;
         if (std::any_of(keepOut.begin(), keepOut.end(), [&](const Rect& o) { return !o.empty() && o.intersects(l.box); })) continue;
-        ui.r().fillRoundedRect(l.box, ui.s(5), Color{8, 10, 24, 175});
+        art.panel(l.box, ui.s(5), Color{8, 10, 24, 175});
         const float nameH = ui.s(l.size) * 1.3f;
         fit(ui, l.name, {l.box.center().x, l.box.y + ui.s(1) + nameH * 0.5f}, l.size, l.box.w - ui.s(6), raidui::kGold, FontFace::Bold, Align::Center);
         if (l.cost.empty()) continue;
