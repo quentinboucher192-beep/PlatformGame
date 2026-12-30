@@ -869,7 +869,7 @@
    "game/gameplay/GameWorld.cpp": 2,
    "game/gameplay/entities/LavaSuitEntity.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
-   "game/outremonde/Partie.cpp": 1,
+   "game/outremonde/Partie.cpp": 2,
    "game/player/PlayerMount.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1,
    "ui/screens/EggRevealScene.cpp": 1,
