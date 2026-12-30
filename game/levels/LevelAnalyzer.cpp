@@ -200,6 +200,8 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
 
     // Rasterisation.
     std::vector<Vec2> grapplePoints;
+    bool lavaSuit = hasPower(powers, kLavaSuitPower);  // worn from the start (LevelAnalyzerOptions::extraPowers)
+    for (const auto& o : level.objects) lavaSuit = lavaSuit || o.type == "lava_suit";
     for (const auto& o : level.objects) {
         const std::string& t = o.type;
         if (t == "solid") {
@@ -237,9 +239,10 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
         else if (t == "black_hole") g.mark(g.deadly, o.rect);  // simulation 47: a fall into it costs hearts
         else if (t == "liquid") {
             std::string kind = o.propStr("kind", "water");
-            // 2.242 (La Forge noyée): with the lava suit (« lava_suit »), the lava is swum as water (the model stays
-            // generous: its 8 s reserve is not counted, as a very good player crosses at once); acid always kills.
-            if (kind == "acid" || (kind == "lava" && !hasPower(powers, kLavaSuitPower))) g.mark(g.deadly, o.rect);
+            // Simulation 50: a lava suit lying in the level, or worn from the start (kLavaSuitPower in extraPowers), is
+            // counted as worn (generous: its 8 s of reserve are not followed; the rooms keep each crossing under the lava
+            // short, tools/levelgen/outremonde_forge.py); acid always kills.
+            if (kind == "acid" || (kind == "lava" && !lavaSuit)) g.mark(g.deadly, o.rect);
             else g.mark(g.water, o.rect);
         } else if (t == "geyser") {
             // Simulation 47: its whole column (a jet of water carries like an updraft).

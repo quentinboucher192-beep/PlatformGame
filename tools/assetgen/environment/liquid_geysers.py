@@ -2,15 +2,18 @@
 """Simulation 48: the textures of the geysers (objects « geyser ») and of the crests of the pools with waves (objects
 « liquid » whose « swell » is set): game/gameplay/LiquidJets.h, drawn by game/gameplay/LiquidJetsDraw.cpp.
 
-One sheet for the four liquids the objects know (acid, water, lava, icewater) and the geysers' sand, deterministic (fixed seeds, numpy only),
-frames of 64 × 64 in cells of 68 × 68 (a gutter of 2 pixels around each frame repeats it: the texture filter never
-reads the next frame), four rows per liquid, 8 frames that loop:
+One sheet for the four liquids the objects know (acid, water, lava, icewater) and the geysers' sand, deterministic
+(fixed seeds, numpy only), frames of 64 × 64 in cells of 68 × 68 (a gutter of 2 pixels around each frame repeats it),
+four rows per liquid, 8 frames that loop. The geysers are pixel art in the pools' own flat colours, drawn pixel for
+pixel, never stretched: each picture is cut in three — a left end, a middle laid again and again across the column's
+width, a right end.
 
-    <kind>_column  the column (tiles in y, stretched to its width): the liquid rushing up, streaks and the liquid's own
-                   features sliding a whole tile up each loop, its sides frayed and wavering
-    <kind>_mouth   the mouth (not tiled, its bottom on the ground or the pool's floor): a mound of liquid heaving,
-                   bubbles swelling and bursting, its glow
-    <kind>_crown   the jet's head (not tiled): a liquid's froth boiling over and its drops, sand's rounded crest and its grains
+    <kind>_column  the column (ends of 8 px; its middle tiles in x, the whole in y): streaks of the liquid sliding up
+                   in the game, its sides outlined with foam and frayed; sand: grains
+    <kind>_mouth   its foot on the flat surface it comes out of (row 48; ends of 16 px, 8 beyond the column): froth
+                   welling, spray; sand: a mound
+    <kind>_crown   its head at the summit (row 8; ends of 12 px, 4 beyond the column): froth boiling over, drops
+                   thrown up; sand: the pillar's flat top
     <kind>_crest   the foam of a wave's crest (tiles in x): a bright frothy line on row 32, flecks above and below
 
     sprites/objects/liquid_geysers.png + animations/liquid_geysers.json
@@ -36,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from png_close import same_pixels  # noqa: E402  (a check that holds on every processor)
-from liquid_bubbles import LOOKS, fbm, noise, ramp_of, rgba, shifted, soft_disc  # noqa: E402
+from liquid_bubbles import LOOKS, noise, rgba, shifted  # noqa: E402
 
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "assets")
 F = 64            # a frame, in logical pixels (its cell: F + 2 * GUT)
@@ -72,218 +75,231 @@ def grid(S):
     return xx, yy
 
 
-def anoise(S, cx, cy, seed):
-    """Smooth value noise in [0, 1] tiling on S × S, its cells cx wide and cy tall (streaks: cy much bigger than cx)."""
-    r = np.random.default_rng(seed)
-    gx, gy = max(1, S // cx), max(1, S // cy)
-    g = r.random((gy, gx)).astype(np.float32)
+# The geysers are pixel art, as the pools are (sprites/objects/liquid_<kind>.png): flat colours of the pool's own
+# palette, whole pixels, never stretched. Each picture is cut in three (LiquidJetsDraw.cpp: the same numbers): a left
+# end, a middle that tiles in x, a right end; the column's also tiles in y.
+#   deep, dark, mid, light, bright, white
+PAL = {
+    "water": [(15, 59, 58), (19, 92, 80), (31, 138, 106), (31, 184, 176), (143, 255, 240), (228, 255, 250)],
+    "icewater": [(19, 38, 74), (28, 74, 128), (47, 111, 179), (95, 176, 255), (168, 228, 255), (238, 250, 255)],
+    "acid": [(30, 84, 20), (47, 122, 26), (79, 191, 38), (157, 255, 58), (228, 255, 176), (246, 255, 226)],
+    "lava": [(122, 26, 18), (217, 68, 42), (255, 138, 61), (255, 179, 71), (255, 217, 138), (255, 244, 200)],
+    "sand": [(104, 64, 32), (150, 98, 46), (196, 144, 74), (226, 180, 104), (246, 216, 150), (255, 240, 196)],
+}
+DEEP, DARK, MID, LIGHT, BRIGHT, WHITE = range(6)
+COL_END = 8       # the column's ends (px), its middle between them (F - 2 * COL_END, tiles in x)
+HEAD_END = 12     # the head's ends: 4 px beyond the column, 8 over it
+HEAD_OUT = 4
+HEAD_TOP = 8      # the row of the head's frames at the column's summit (where one stands)
+HEAD_ROWS = 28    # the rows of a head's frame that are drawn
+FOOT_END = 16     # the foot's ends: 8 px beyond the column, 8 over it
+FOOT_OUT = 8
+FOOT_BASE = 48    # the row of the foot's frames at the surface it comes out of
+FOOT_TOP = 30     # the first row of a foot's frame that is drawn (down to FOOT_BASE + 4)
 
-    def axis(n, cells):
-        u = np.arange(n, dtype=np.float32) / (n / cells)
-        i0 = np.floor(u).astype(int)
-        f = u - i0
-        return i0 % cells, (i0 + 1) % cells, f * f * (3 - 2 * f)
 
-    y0, y1, fy = axis(S, gy)
-    x0, x1, fx = axis(S, gx)
-    top = g[y0][:, x0] * (1 - fx[None, :]) + g[y0][:, x1] * fx[None, :]
-    bot = g[y1][:, x0] * (1 - fx[None, :]) + g[y1][:, x1] * fx[None, :]
-    return top * (1 - fy[:, None]) + bot * fy[:, None]
+def paint(kind, idx):
+    """An image of palette indices (-1: nothing) in the liquid's colours."""
+    pal = np.array(PAL[kind] + [(0, 0, 0)], np.uint8)
+    out = np.zeros(idx.shape + (4,), np.uint8)
+    out[..., :3] = pal[np.where(idx < 0, 6, idx)]
+    out[..., 3] = np.where(idx < 0, 0, 255)
+    return out
 
 
-def mix(rgb, colour, w):
-    return rgb * (1 - w[..., None]) + np.array(colour, np.float32) * w[..., None]
+def rng_of(kind, salt):
+    return np.random.RandomState(LOOKS[kind]["seed"] + SEED + salt)
 
 
 def column(kind, k, K):
-    """The jet: a rounded rope of liquid rushing up (a whole tile per loop): long streaks, a bright sheen down one side,
-    a darker rim, its sides frayed into foam; lava a glowing core under drifting crust, acid fizzing, water beaded."""
-    S = F * K
-    L = LOOKS[kind]
-    seed = L["seed"] + SEED
-    step = S // N
-    xx, yy = grid(S)
-    a = (xx + 0.5) / S  # 0..1 across the column
-    up = lambda arr, n=1: shifted(arr, 0, -step * k * n)  # noqa: E731  (moves up n tiles per loop)
-    streak = 0.55 * up(anoise(S, 3 * K, 32 * K, seed)) + 0.45 * up(anoise(S, 6 * K, 16 * K, seed + 1), 2)
-    blot = up(anoise(S, 12 * K, 24 * K, seed + 2))
-    cyl = np.sin(np.pi * a)  # how much of the rope faces us
-    fray = up(anoise(S, 64 * K, 8 * K, seed + 3), 2)  # its sides waver (a line of noise along y)
-    side = np.minimum(a, 1 - a) * F
-    edge = np.clip((side - 1.0 - 5.0 * fray) / 3.0, 0.0, 1.0)
-    shade = 0.22 + 0.42 * cyl ** 0.7 + 0.32 * (streak - 0.5) + 0.12 * (blot - 0.5)
-    sheen = np.exp(-((a - 0.33) / 0.07) ** 2) * np.clip(0.35 + 1.1 * (streak - 0.35), 0.0, 1.0)
-    if kind == "sand":
-        grains = up(noise(S, max(1, K), seed + 7))  # a grain per pixel, rising with it
-        shade = 0.3 + 0.45 * cyl ** 0.8 + 0.22 * (streak - 0.5) + 0.18 * (grains - 0.5)
-        rgb = ramp_of(L["ramp"], np.clip(shade, 0, 1))
-        rgb = mix(rgb, L["line"], sheen * 0.35)
-    elif kind == "lava":
-        crust = np.clip((blot - 0.5) * 5.0, 0.0, 1.0) * np.clip(1.5 - cyl, 0.0, 1.0)
-        shade = 0.22 + 0.4 * cyl ** 2 + 0.3 * (streak - 0.5)
-        rgb = ramp_of(L["ramp"], np.clip(shade, 0, 1))
-        rgb = mix(rgb, (46, 12, 8), crust * 0.9)
-        hot = np.clip((streak - 0.62) * 4.0, 0.0, 1.0) * (1 - crust) * cyl
-        rgb = mix(rgb, L["line"], hot * 0.45 + sheen * 0.15)
+    """The column: its left end, its middle (tiles in x), its right end; tiles in y (it slides up in the game). The
+    same picture in each frame."""
+    r = rng_of(kind, 1)
+    sand = kind == "sand"
+    idx = np.full((F, F), MID, np.int32)
+    idx[:, 1:3] = LIGHT
+    idx[:, F - 3:F - 1] = DARK
+    idx[:, 3] = np.where(np.arange(F) % 4 < 2, LIGHT, MID)           # a dithered step into the body
+    idx[:, F - 4] = np.where(np.arange(F) % 4 < 2, DARK, MID)
+    if sand:
+        for _ in range(150):                                            # grains
+            x, y = r.randint(4, F - 4), r.randint(0, F)
+            idx[y, x] = (LIGHT, LIGHT, DARK, BRIGHT)[r.randint(0, 4)]
+        for _ in range(16):                                             # short slides of grains
+            x, y, n = r.randint(4, F - 4), r.randint(0, F), r.randint(2, 5)
+            idx[(y + np.arange(n)) % F, x] = (LIGHT, DARK)[r.randint(0, 2)]
     else:
-        rgb = ramp_of(L["ramp"], np.clip(shade, 0, 1))
-        rgb = mix(rgb, L["line"], sheen * 0.75)
-    rim = np.clip(1.0 - side / 6.0, 0.0, 1.0) * edge
-    rgb = mix(rgb, L["ramp"][0], rim * 0.45)
-    lo, hi = L["alpha"]
-    alpha = (lo + (hi - lo) * cyl ** 0.5) / 255.0 * edge
-    # Foam along its sides: where it tears, white (water), pale fizz (acid), a glowing fringe (lava).
-    foam = np.clip((side - 1.0 - 5.0 * fray) / 3.0 + 1.0, 0.0, 1.0) * np.clip(1.0 - (side - 2.0) / 5.0, 0.0, 1.0)
-    foam *= np.clip((streak - 0.3) * 2.5, 0.0, 1.0)
-    fc = L["halo"] if kind in ("lava", "sand") else L["line"]
-    rgb = mix(rgb, fc, foam * 0.8)
-    alpha = np.maximum(alpha, foam * 0.85)
-    r = np.random.default_rng(seed + 100)
-    beads = {"water": 7, "icewater": 7, "acid": 10, "lava": 0, "sand": 0}[kind]
-    light = np.array(L["ramp"][3], np.float32)
-    for _ in range(beads):  # bubbles of air (or fizz) racing up inside it, a ring and a bright dot
-        bx, by, br = (0.25 + 0.5 * r.random()) * S, r.random() * S, (1.0 + r.random() * 1.6) * K
-        cy = (by - 2 * step * k) % S
-        for oy in (-S, 0, S):
-            d = np.sqrt((xx + 0.5 - bx) ** 2 + (yy + 0.5 - cy - oy) ** 2)
-            ring = np.clip(1.0 - np.abs(d - br) / (0.8 * K), 0.0, 1.0) * edge
-            dot = np.clip(1.0 - np.hypot(xx + 0.5 - bx + 0.4 * br, yy + 0.5 - cy - oy + 0.4 * br) / (0.7 * K), 0.0, 1.0)
-            rgb = rgb * (1 - ring[..., None] * 0.6) + light * ring[..., None] * 0.6
-            rgb = mix(rgb, L["line"], dot * edge)
-    return rgba(np.clip(rgb, 0, 255), np.clip(alpha, 0, 1))
+        for x in range(COL_END + 2, F - COL_END - 1, 4):                # the liquid rushing up: streaks, wrapped in y
+            for _ in range(2):
+                y, n = r.randint(0, F), r.randint(6, 18)
+                idx[(y + np.arange(n)) % F, x + r.randint(-1, 2)] = LIGHT
+        for _ in range(7):
+            x, y, n = r.randint(COL_END, F - COL_END), r.randint(0, F), r.randint(5, 12)
+            idx[(y + np.arange(n)) % F, x] = DARK
+        for _ in range(7):
+            x, y, n = r.randint(COL_END, F - COL_END), r.randint(0, F), r.randint(3, 7)
+            idx[(y + np.arange(n)) % F, x] = BRIGHT
+        for _ in range(3):                                              # bright runs along the lit side
+            y, n = r.randint(0, F), r.randint(5, 10)
+            idx[(y + np.arange(n)) % F, 4 + r.randint(0, 2)] = BRIGHT
+    # Its sides: an outline of foam (sand: lit on the left, in shadow on the right), frayed by a pixel here and there.
+    idx[:, 0] = BRIGHT
+    idx[:, F - 1] = DEEP if sand else BRIGHT
+    y = 0
+    while y < F:
+        n, m = r.randint(3, 8), r.randint(4, 11)
+        for side in (0, 1):
+            if r.rand() < 0.75:
+                yy = (y + r.randint(0, 4) * side + np.arange(n)) % F
+                if side == 0:
+                    idx[yy, 0], idx[yy, 1] = -1, BRIGHT
+                else:
+                    idx[yy, F - 1], idx[yy, F - 2] = -1, (DEEP if sand else BRIGHT)
+        y += n + m
+    return paint(kind, idx)
 
 
-def mouth(kind, k, K):
-    """The mouth: a heaving mound on its floor (rows 34..64), a frothy rim on it, bubbles swelling and bursting, its
-    glow, and splashes thrown out to its sides."""
-    S = F * K
-    L = LOOKS[kind]
-    seed = L["seed"] + SEED + 20
-    xx, yy = grid(S)
-    x, y = (xx + 0.5) / K - 32, (yy + 0.5) / K
-    heave = 2.5 * math.sin(TAU * k / N)
-    nrim = shifted(anoise(S, 6 * K, 64 * K, seed + 5), (S // N) * k, 0)
-    top = (52 if kind == "sand" else 46) - heave - (4.0 if kind == "sand" else 8.0) * np.maximum(np.cos(np.clip(x / 31.0, -1, 1) * np.pi / 2), 0.0) ** 1.5 + 2.0 * (nrim - 0.5)
-    inside = np.clip((y - top) / 1.5, 0.0, 1.0) * np.clip((31.5 - np.abs(x)) / 9.0, 0.0, 1.0)
-    n = shifted(fbm(S, [16 * K, 8 * K], seed), (S // N) * k, 0)
-    depth = np.clip((y - top) / 16.0, 0.0, 1.0)
-    shade = 0.62 - 0.38 * depth + 0.3 * (n - 0.5)
-    rgb = ramp_of(L["ramp"], np.clip(shade, 0, 1))
-    if kind == "lava":
-        crust = np.clip((n - 0.55) * 5.0, 0.0, 1.0) * depth
-        rgb = mix(rgb, (52, 14, 10), crust * 0.7)
-    alpha = inside * (L["alpha"][1] / 255.0)
-    lip = np.clip(1.0 - np.abs(y - top - 1.2) / 1.6, 0.0, 1.0) * np.clip((31.5 - np.abs(x)) / 9.0, 0.0, 1.0)
-    lip *= 0.55 + 0.45 * nrim
-    rgb = mix(rgb, L["line"], lip * 0.85)
-    alpha = np.maximum(alpha, lip * 0.95)
-    light = np.array(L["ramp"][3], np.float32)
-    r = np.random.default_rng(seed + 1)
-    for i in range(0 if kind == "sand" else 5):  # bubbles: each swells from its own moment, then bursts into a ring
-        bx = (r.random() - 0.5) * 40
-        life = ((k / N) + i / 5.0) % 1.0
-        rad = 1.5 + 4.5 * life
-        ty = 46 - heave - 8.0 * math.cos(min(1.0, abs(bx) / 31.0) * math.pi / 2) ** 1.5
-        cy = ty - rad * 0.5
-        d = np.sqrt((x - bx) ** 2 + (y - cy) ** 2)
-        if life < 0.8:
-            ring = np.clip(1.0 - np.abs(d - rad) / 0.9, 0.0, 1.0)
-            fill = np.clip(1.0 - d / rad, 0.0, 1.0) * 0.35
-            spec = np.clip(1.0 - np.hypot(x - bx + rad * 0.35, y - cy + rad * 0.35) / 0.9, 0.0, 1.0)
-        else:  # it bursts: a thin ring, wider, fading
-            ring = np.clip(1.0 - np.abs(d - rad * 1.5) / 0.7, 0.0, 1.0) * (1.0 - (life - 0.8) / 0.2)
-            fill = spec = np.zeros_like(d)
-        b = np.clip(ring + fill, 0.0, 1.0)
-        rgb = rgb * (1 - b[..., None] * 0.7) + light * b[..., None] * 0.7
-        rgb = mix(rgb, L["line"], spec)
-        alpha = np.maximum(alpha, np.maximum(b, spec) * 0.9)
-    for i in range(6):  # splashes: drops thrown out to the sides and falling back
-        side = -1 if i % 2 else 1
-        ph = ((k / N) + i / 6.0) % 1.0
-        vx = side * (8 + 10 * r.random())
-        cx, cy = side * 6 + vx * ph, 36 - 22 * ph + 26 * ph * ph
-        rad = 1.0 + 1.3 * (1.0 - ph)
-        drop = np.clip(1.0 - np.hypot(x - cx, (y - cy) * 0.8) / rad, 0.0, 1.0)
-        rgb = mix(rgb, L["ramp"][3], drop)
-        alpha = np.maximum(alpha, drop * (0.95 - 0.5 * ph))
-    glow = np.exp(-((x / 24.0) ** 2 + ((y - 50) / 10.0) ** 2)) * (0.45 if kind in ("lava", "acid") else 0.0 if kind == "sand" else 0.2)
-    rgb = mix(rgb, L["halo"], glow)
-    alpha = np.maximum(alpha, glow * 0.5)
-    return rgba(np.clip(rgb, 0, 255), np.clip(alpha, 0, 1))
+def lumps(circles, band, k, ys, bob=1.0):
+    """Froth: a band of rows and lumps (x, y, r, phase) that bob; returns its mask and, for its shading, how deep each
+    pixel is under the froth's top (px)."""
+    yy, xx = np.mgrid[0:F, 0:F].astype(np.float32)
+    inside = (yy >= band[0]) & (yy <= band[1]) if band else np.zeros((F, F), bool)
+    for (cx, cy, rad, ph) in circles:
+        cyk = cy + bob * round(math.sin(TAU * (k / N + ph)))
+        inside |= (xx - cx) ** 2 + (yy - cyk) ** 2 <= (rad + 0.35) ** 2
+    inside &= (yy >= ys[0]) & (yy <= ys[1])
+    depth = np.zeros((F, F), np.int32)
+    run = np.zeros(F, np.int32)
+    for y in range(F):
+        run = np.where(inside[y], run + 1, 0)
+        depth[y] = run
+    return inside, depth
 
 
-def over(rgb, alpha, colour, w):
-    """`colour` laid at opacity `w` over a picture (straight colours, its alpha): the picture and its alpha after."""
-    out = w + alpha * (1 - w)
-    keep = np.where(out > 1e-6, alpha * (1 - w) / np.maximum(out, 1e-6), 0.0)
-    return rgb * keep[..., None] + colour * (1 - keep)[..., None] * (out > 1e-6)[..., None], out
+def froth_shade(inside, depth, tones, lit=3):
+    """Froth lit from above: its top pixel, then two rows, then its body, its underside (the last rows before it ends)."""
+    top, hi, body, low = tones
+    idx = np.full((F, F), -1, np.int32)
+    idx[inside] = body
+    idx[inside & (depth <= lit)] = hi
+    idx[inside & (depth == 1)] = top
+    below = np.zeros((F, F), np.int32)   # how far each pixel is above the froth's underside
+    run = np.zeros(F, np.int32)
+    for y in range(F - 1, -1, -1):
+        run = np.where(inside[y], run + 1, 0)
+        below[y] = run
+    idx[inside & (below <= 2) & (depth > 3)] = low
+    return idx
 
 
 def crown(kind, k, K):
-    """The head of the jet (its summit on row 18, its body 48 px wide in the middle: as wide as the column's top there):
-    a liquid's froth boiling over (round lobes swelling and bursting in turn, brightest on top, its lower rows melting
-    into the column) and drops thrown up and out, falling back; sand's rounded crest, grains sliding down its sides."""
-    S = F * K
-    L = LOOKS[kind]
-    seed = L["seed"] + SEED + 40
-    xx, yy = grid(S)
-    x, y = (xx + 0.5) / K - 32, (yy + 0.5) / K
-    n = shifted(fbm(S, [8 * K, 4 * K], seed), 0, -(S // N) * k)
-    r = np.random.default_rng(seed + 1)
-    rgb = np.zeros((S, S, 3), np.float32)
-    alpha = np.zeros((S, S), np.float32)
-    lo, hi = L["alpha"]
+    """The jet's head: froth boiling over the column's summit, 4 px wider than it on each side (sand: the pillar's
+    rounded top, grains sliding off its shoulders). Its middle tiles in x."""
+    r = rng_of(kind, 2)
+    T = HEAD_TOP
     if kind == "sand":
-        # a dome: its top on row 18, as wide as the column (±24) at row 30, its lower part the column itself (fading)
-        top = 18.0 + 12.0 * (np.abs(x) / 24.0) ** 2
-        body = np.clip((y - top) / 1.2, 0.0, 1.0) * np.clip((24.5 - np.abs(x)) / 1.5, 0.0, 1.0)
-        body *= np.clip((58.0 - y) / 14.0, 0.0, 1.0)
-        grains = noise(S, max(1, K), seed + 7)
-        lit = np.clip(1.0 - (y - top) / 10.0, 0.0, 1.0) * np.clip(1.0 - (x + 6.0) ** 2 / 500.0, 0.0, 1.0)
-        tone = 0.42 + 0.4 * lit + 0.15 * (grains - 0.5) + 0.1 * (n - 0.5)
-        rgb = ramp_of(L["ramp"], np.clip(tone, 0, 1))
-        alpha = body
-        for i in range(14):  # grains sliding off its shoulders and falling
-            side = -1 if i % 2 else 1
-            ph = ((k / N) + i / 14.0) % 1.0
-            cx = side * (18.0 + 10.0 * ph + 2.0 * r.random())
-            cy = 26.0 + 34.0 * ph * ph + 4.0 * r.random()
-            g = np.clip(1.0 - np.hypot(x - cx, y - cy) / (0.9 + 0.5 * r.random()), 0.0, 1.0)
-            rgb, alpha = over(rgb, alpha, np.broadcast_to(np.array(L["ramp"][2], np.float32), (S, S, 3)),
-                              np.clip(g * 2.0, 0, 1) * (1.0 - ph))
-        return rgba(np.clip(rgb, 0, 255), np.clip(alpha, 0, 1))
-    # froth: metaballs over the column's end
-    field = np.zeros((S, S), np.float32)
-    lobes = [(0, 26, 8.0), (-11, 30, 7.0), (11, 30, 7.0), (-18, 38, 6.0), (18, 38, 6.0), (-6, 36, 8.0), (6, 36, 8.0),
-             (0, 44, 9.0), (-14, 46, 6.5), (14, 46, 6.5), (-5, 22, 5.0), (6, 21, 4.5)]
-    for i, (lx, ly, lr) in enumerate(lobes):
-        ph = TAU * (k / N + i * 0.37)
-        rad = lr * (1.0 + 0.2 * math.sin(ph))
-        cy = ly - 2.0 * math.sin(ph + 1.0)
-        field += np.exp(-((x - lx) ** 2 + (y - cy) ** 2) / (rad * rad))
-    field += 0.9 * np.exp(-((x / 19.0) ** 2 + ((y - 38.0) / 13.0) ** 2))  # its full middle: no gap between lobes
-    smooth = field.copy()  # its light from the lobes alone (no holes where the noise dips)
-    field += 0.2 * (n - 0.5)
-    froth = np.clip((field - 0.45) * 6.0, 0.0, 1.0)
-    above = shifted(smooth, 0, 2 * K)
-    field_l = smooth
-    # lit from above as one mass (brightest on its top), each lobe's top a little brighter still (never a dark hole)
-    lit = np.clip(1.0 - (y - 16.0) / 38.0, 0.0, 1.0) * 0.75 + np.clip((field_l - above) * 4.0, 0.0, 0.25)
-    fade = np.clip((58.0 - y) / 12.0, 0.0, 1.0)  # melting into the column below
-    tone = 0.5 + 0.5 * lit + 0.08 * (n - 0.5)
-    rgb = ramp_of(L["ramp"], np.clip(tone, 0, 1))
-    rgb = mix(rgb, L["line"], np.clip((lit - 0.6) * 2.0, 0, 1) * 0.9)
-    alpha = froth * fade  # opaque: what is behind it never shows through as dark spots
-    for i in range(12):  # drops: thrown up and out from the froth, falling back
-        vx = (0.3 + 0.7 * r.random()) * (1 if i % 2 else -1)
-        ph = ((k / N) + i / 12.0) % 1.0
-        cx, cy = vx * 26.0 * ph, 22.0 - 16.0 * ph + 40.0 * ph * ph
-        rad = 1.0 + 1.6 * (1.0 - ph) * (0.6 + 0.4 * r.random())
-        d = np.hypot(x - cx, (y - cy) * 0.85) / rad
-        drop = np.clip(1.0 - d, 0.0, 1.0)
-        c = mix(np.broadcast_to(np.array(L["ramp"][3], np.float32), (S, S, 3)).copy(), L["line"], drop)
-        rgb, alpha = over(rgb, alpha, c, np.clip(drop * 2.5, 0, 1) * (0.95 - 0.5 * ph))
-    return rgba(np.clip(rgb, 0, 255), np.clip(alpha, 0, 1))
+        idx = np.full((F, F), -1, np.int32)
+        lo, hi = HEAD_OUT, F - HEAD_OUT                     # the pillar's own sides: no overhang
+        for row, inset in ((T, 3), (T + 1, 1), (T + 2, 0), (T + 3, 0)):
+            idx[row, lo + inset:hi - inset] = (WHITE, BRIGHT, LIGHT, LIGHT)[row - T]
+        idx[T + 4:T + 6, lo:hi] = MID
+        idx[T + 4, lo:hi:2] = LIGHT
+        idx[T + 1:T + 6, lo] = BRIGHT
+        idx[T + 1:T + 6, hi - 1] = DEEP
+        idx[T + 2:T + 6, hi - 3:hi - 1] = DARK
+        for i in range(10):                                  # grains on its top, a few leaving it
+            x = r.randint(lo + 3, hi - 3)
+            idx[T + 1 + r.randint(0, 3), x] = (BRIGHT, DARK, WHITE)[i % 3]
+        for i in range(4):
+            side = i % 2
+            step = (k + 2 * i) % N
+            x = lo - 1 - step // 3 if side == 0 else hi + step // 3
+            y = T + 1 + step
+            if 0 <= x < F and y < T + 10:
+                idx[y, x] = LIGHT if side == 0 else DARK
+        return paint(kind, idx)
+    mid0, per = HEAD_END, F - 2 * HEAD_END
+    circles = [(6.0, T + 6, 5.0, 0.0), (F - 6.0, T + 6, 5.0, 0.5)]            # its two ends
+    for (c, rad, ph) in ((6.5, 6.0, 0.15), (19.5, 7.0, 0.6), (32.5, 6.0, 0.35)):  # its middle, whole in its tile
+        circles.append((mid0 + c, T + 5, rad, ph))
+    under = [(4.5, T + 13, 3.0, 0.3), (F - 4.5, T + 13, 3.0, 0.8)]
+    for (c, rad, ph) in ((5.0, 3.0, 0.5), (15.0, 4.0, 0.1), (26.0, 3.0, 0.7), (35.0, 3.0, 0.25)):
+        under.append((mid0 + c, T + 13, rad, ph))
+    inside, depth = lumps(circles + under, (T + 4, T + 13), k, (0, HEAD_ROWS - 1))
+    inside[:, 0] = inside[:, F - 1] = False
+    inside[T + 4:T + 6, 1] = inside[T + 4:T + 6, F - 2] = False     # rounded ends
+    inside[T + 12:T + 14, 1] = inside[T + 12:T + 14, F - 2] = False
+    depth = np.where(inside, depth, 0)
+    idx = froth_shade(inside, depth, (WHITE, BRIGHT, LIGHT, MID), 6)
+    for i in range(6):                                               # glints in the froth
+        x, y = r.randint(3, F - 3), T + 3 + r.randint(0, 8)
+        if inside[y, x] and (i + k) % 4 < 2:
+            idx[y, x] = WHITE
+    for i in range(5):                                               # drops thrown up, falling back
+        x = r.randint(4, F - 4)
+        ph = (k + r.randint(0, N)) % N
+        y = T - 2 - (3, 5, 6, 6, 5, 3, 1, -1)[ph] - r.randint(0, 2)
+        if 0 <= y < F and not inside[y, x]:
+            idx[y, x] = BRIGHT if i % 2 else WHITE
+    return paint(kind, idx)
+
+
+def mouth(kind, k, K):
+    """The jet's foot, where it comes out of a flat surface (row FOOT_BASE: a pool at rest, the ground): froth welling
+    around it, 8 px wider than the column on each side (sand: a mound). Its middle tiles in x."""
+    r = rng_of(kind, 3)
+    B = FOOT_BASE
+    if kind == "sand":
+        idx = np.full((F, F), -1, np.int32)
+        for x in range(F):
+            d = min(x, F - 1 - x)                             # a mound: 2 px up for 3 across, flat over the column
+            h = min(10, 1 + (d * 2) // 3) + (1 if (x * 7 + k) % 11 == 0 and d > 2 else 0)
+            idx[B - h:B + 2, x] = MID
+            idx[B - h, x] = BRIGHT if x < F // 2 else LIGHT
+            if h > 2:
+                idx[B - h + 1, x] = LIGHT if x < F // 2 else MID
+            if x >= F - 6:
+                idx[B - h + 1:B + 2, x] = DARK
+        for i in range(40):
+            x, y = r.randint(1, F - 1), B - r.randint(0, 9)
+            if idx[y, x] == MID:
+                idx[y, x] = (LIGHT, DARK, BRIGHT)[i % 3]
+        for i in range(5):                                    # grains rolling down its slopes
+            side, step = i % 2, (k + 3 * i) % N
+            d = 2 + step
+            x = FOOT_END - d if side == 0 else F - FOOT_END + d - 1
+            y = B - (1 + (min(x, F - 1 - x) * 2) // 3) - 1
+            if 0 <= x < F:
+                idx[y, x] = WHITE
+        return paint(kind, idx)
+    mid0 = FOOT_END
+    circles = [(4.5, B - 1, 2.5, 0.1), (10.5, B - 3, 4.0, 0.55), (F - 4.5, B - 1, 2.5, 0.6), (F - 10.5, B - 3, 4.0, 0.05)]
+    for (c, rad, ph) in ((5.5, 5.0, 0.3), (16.0, 6.0, 0.75), (26.5, 5.0, 0.5)):
+        circles.append((mid0 + c, B - 4, rad, ph))
+    inside, depth = lumps(circles, (B - 2, B + 1), k, (FOOT_TOP, B + 1))
+    inside[B - 2:B, 0:2] = inside[B - 2:B, F - 2:F] = False        # it thins out to the surface at its ends
+    inside[B - 2, 2:4] = inside[B - 2, F - 4:F - 2] = False
+    run = np.zeros(F, np.int32)
+    for y in range(F):
+        run = np.where(inside[y], run + 1, 0)
+        depth[y] = run
+    idx = froth_shade(inside, depth, (WHITE, BRIGHT, LIGHT, LIGHT))
+    idx[B + 1, :] = np.where(inside[B + 1], LIGHT, -1)
+    for i in range(6):                                               # spray over it
+        x = r.randint(3, F - 3)
+        ph = (k + r.randint(0, N)) % N
+        y = B - 9 - (2, 4, 5, 5, 4, 2, 0, -2)[ph] - r.randint(0, 3)
+        if FOOT_TOP <= y < F and not inside[y, x]:
+            idx[y, x] = BRIGHT if i % 2 else WHITE
+    return paint(kind, idx)
+
+
+def pixel_art(fn):
+    """A pixel-art picture at ×K: each of its pixels K × K."""
+    def at(kind, k, K):
+        img = fn(kind, k, 1)
+        return img if K == 1 else np.kron(img, np.ones((K, K, 1), np.uint8))
+    return at
 
 
 def crest(kind, k, K):
@@ -305,7 +321,7 @@ def crest(kind, k, K):
     return rgba(rgb, a_)
 
 
-MAKERS = {"column": column, "mouth": mouth, "crown": crown, "crest": crest}
+MAKERS = {"column": pixel_art(column), "mouth": pixel_art(mouth), "crown": pixel_art(crown), "crest": crest}
 WRAPS = {"column": (False, True), "mouth": (False, False), "crown": (False, False), "crest": (True, False)}
 
 

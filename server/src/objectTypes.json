@@ -53,7 +53,8 @@
       "conduit_iron",
       "hollow_sandstone",
       "drowned_slag",
-      "cloud_bank"
+      "cloud_bank",
+      "pale_limestone"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -140,7 +141,8 @@
       "conduit_pipe",
       "sand_shelf",
       "forge_grate",
-      "cloud_puff"
+      "cloud_puff",
+      "calcite_ledge"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -890,7 +892,7 @@
     70,
     255
    ],
-   "help": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant.",
+   "help": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant. Il sort d'une surface plane : un sol plat sous toute sa bouche, ou un bassin sans vagues ; sinon son cadre passe au rouge dans l'éditeur.",
    "id": "geyser",
    "layer": "gameplay",
    "name": "Geyser",
@@ -1018,7 +1020,7 @@
       "route",
       "watch"
      ],
-     "since": "2.238.0",
+     "since": "2.240.0",
      "type": "enum"
     },
     {
@@ -1028,7 +1030,7 @@
      "label": "Course X (px)",
      "max": 4000.0,
      "min": -4000.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 16.0,
      "type": "float"
     },
@@ -1039,7 +1041,7 @@
      "label": "Course Y (px)",
      "max": 4000.0,
      "min": -4000.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 16.0,
      "type": "float"
     },
@@ -1050,7 +1052,7 @@
      "label": "Vitesse de frappe (px/s)",
      "max": 4000.0,
      "min": 16.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 16.0,
      "type": "float"
     },
@@ -1060,7 +1062,7 @@
      "label": "Vitesse de retour (px/s)",
      "max": 2000.0,
      "min": 4.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 2.0,
      "type": "float"
     },
@@ -1071,7 +1073,7 @@
      "label": "Vitesse du trajet (px/s)",
      "max": 2000.0,
      "min": 4.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 2.0,
      "type": "float"
     },
@@ -1082,7 +1084,7 @@
      "label": "Repos (s)",
      "max": 60.0,
      "min": 0.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 0.1,
      "type": "float"
     },
@@ -1093,7 +1095,7 @@
      "label": "Alerte (s)",
      "max": 10.0,
      "min": 0.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 0.1,
      "type": "float"
     },
@@ -1103,7 +1105,7 @@
      "label": "Tient au bout (s)",
      "max": 60.0,
      "min": 0.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 0.1,
      "type": "float"
     },
@@ -1114,7 +1116,7 @@
      "label": "Attente à chaque bout (s)",
      "max": 60.0,
      "min": 0.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 0.1,
      "type": "float"
     },
@@ -1125,7 +1127,7 @@
      "label": "Décalage (s)",
      "max": 60.0,
      "min": 0.0,
-     "since": "2.238.0",
+     "since": "2.240.0",
      "step": 0.1,
      "type": "float"
     },
@@ -1134,7 +1136,7 @@
      "help": "Sinon, l'action « Activer » d'un événement le lance",
      "key": "active",
      "label": "En marche au départ",
-     "since": "2.238.0",
+     "since": "2.240.0",
      "type": "bool"
     },
     {
@@ -1151,12 +1153,12 @@
       "basalt",
       "steel"
      ],
-     "since": "2.238.0",
+     "since": "2.240.0",
      "type": "enum"
     }
    ],
    "resizable": true,
-   "since": "2.238.0",
+   "since": "2.240.0",
    "size": [
     64.0,
     64.0
@@ -1178,7 +1180,7 @@
    "name": "Combinaison de lave",
    "props": [],
    "resizable": false,
-   "since": "2.238.0",
+   "since": "2.240.0",
    "size": [
     24.0,
     24.0
