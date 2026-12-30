@@ -47,6 +47,7 @@ PLAN = [
     "....MMMBNNGVVVG.MMMPFF.",
 ]
 SECRETS = {(6, 0), (13, 0), (12, 1), (7, 3), (13, 3), (10, 5)}  # the rooms (first cell, row from FORGE) whose island hides a pocket
+ENTREE = (7, 0)  # the room the pipe from Les Sables creux opens into: its chest gives the lava suit (the rooms N need it)
 COEURS = {(13, 3), (10, 5)}  # ... and whose second pocket keeps a crystal heart (the others: shards)
 
 LAVE = "#ff7a3d"
@@ -99,6 +100,11 @@ class _Salle:
         self.L.obj("geyser", [(cx - largeur / 2) * T, (F - haut) * T, largeur * T, haut * T], "gameplay",
                    {"kind": "lava", "columnWidth": largeur, "columnHeight": haut, "period": periode, "jetTime": jet,
                     "warnTime": 0.8, "phase": round(phase, 2)})
+
+    def ecraseur(self, x0, y0, w, h, dx=0, dy=0, **p):
+        """A crushing block (simulation 50, docs/LEVEL_FORMAT.md « Blocs écraseurs »): from its frame to dx, dy (tiles)."""
+        T = self.T
+        self.L.obj("crusher", [x0 * T, y0 * T, w * T, h * T], "gameplay", {"dx": dx * T, "dy": dy * T, "style": "forge", **p})
 
     def eclats(self, x0, x1, y, n):
         self.G.shards_over(x0, x1, y, n)
@@ -252,9 +258,13 @@ def _balanciers(S, a, b):
         x0, x1 = round(x), round(x + large)
         cx, longueur = (x0 + x1) / 2, 8
         pivot = F - 6 - longueur
-        S.L.pendulum(cx, pivot, length_tiles=longueur, width_tiles=3, amplitude=rng.choice((30, 35, 40)),
-                     period=rng.choice((2.6, 3.0, 3.4)), phase=round(rng.random(), 2), world="forge")
-        R.take(cx - 7, pivot, cx + 7, F - 3)
+        if i % 2:  # the chain to swing on (« Chaîne-balançoire »): Nova grips its rod (Up), its foot as low as the weight
+            S.L.pendulum(cx, F - 16, length_tiles=10, width_tiles=1, amplitude=50, period=3.2, phase=round(rng.random(), 2),
+                         world="forge")
+        else:
+            S.L.pendulum(cx, pivot, length_tiles=longueur, width_tiles=3, amplitude=rng.choice((30, 35, 40)),
+                         period=rng.choice((2.6, 3.0, 3.4)), phase=round(rng.random(), 2), world="forge")
+        R.take(cx - 7, F - 16, cx + 7, F - 3)
         x = x + large
         if i < k - 1:
             S.bloc(x1, F - 6, x1 + 3, F)
@@ -268,13 +278,57 @@ def _balanciers(S, a, b):
 
 
 def _monture(S, a, b):
-    """M: the great lake of lava. Until the mount of lava is in the engine, its waves under grates (the crossing V)."""
-    _vagues(S, a, b)
+    """M: the great lake of lava, its waves high. The Scorielles float on it: tamed, one carries Nova from bank to bank,
+    surfing the slopes, but a jet of the geysers between the grates burns it and throws her off. The grates over the
+    crests are the way of those who walk (one in four crumbling)."""
+    R, rng, F, G = S.R, S.rng, S.R.F, S.G
+    S.bloc(a, F - 5, a + 2, F)
+    S.bloc(b - 2, F - 5, b, F)
+    S.appuis += [(a, a + 2, F - 5), (b - 2, b, F - 5)]
+    houle = (1.5, rng.choice((14, 16, 18)), rng.choice((0.35, 0.4, 0.45)), rng.choice(("right", "left")))
+    S.lave(a + 2, b - 2, F - 3, houle)
+    xs, y = _file(a + 2, b - 2, 9, 4), F - 9
+    for k, x in enumerate(xs):
+        y = min(F - 9, max(F - 12, y + rng.choice((-2, -1, 0, 1, 2))))
+        if k % 4 == 2:
+            S.fragile(x, x + 4, y)
+        else:
+            S.grille(x, x + 4, y)
+    for k, (x, n) in enumerate(zip(xs, xs[1:])):  # in one gap of two: a tall jet, below the grates
+        if k % 2 == rng.randrange(2):
+            S.geyser((x + 4 + n) / 2, 7, rng.uniform(3.2, 4.4), rng.uniform(0, 3), jet=1.2)
+    for x in _file(a + 6, b - 6, 24, 1):  # the mounts, waiting on the waves
+        G.foe(R, "scorielle", x + 0.5, F - 3, 4)
 
 
 def _noyee(S, a, b, poche):
-    """N: the drowned room. Until the suit is in the engine, islands and geysers (the crossing G)."""
-    _iles(S, a, b, poche)
+    """N: the drowned room. Stairs of slag on each side up to the brim of a basin ten tiles deep, cut by pillars of slag
+    whose tops stand out of the lava; between two, a stretch Nova swims through with the lava suit (12 tiles at most:
+    the reserve lasts 8 s, it fills again on a pillar), a crushing block beating down to its floor, shards on the floor.
+    Too narrow, or with a pocket to hide: islands and geysers (the crossing G)."""
+    R, rng, F = S.R, S.rng, S.R.F
+    if poche or b - a < 30:
+        return _iles(S, a, b, poche)
+    for k, h in enumerate((4, 8, 12)):
+        S.bloc(a + 3 * k, F - h, a + 3 * k + 3, F)
+        S.bloc(b - 3 * k - 3, F - h, b - 3 * k, F)
+        S.appuis += [(a + 3 * k, a + 3 * k + 3, F - h), (b - 3 * k - 3, b - 3 * k, F - h)]
+    p0, p1, surface = a + 9, b - 9, F - 10
+    k = max(1, -(-(p1 - p0 + 3) // 15))
+    large, x = (p1 - p0 - 3 * (k - 1)) / k, p0
+    for i in range(k):
+        x0, x1 = round(x), round(x + large)
+        S.lave(x0, x1, surface)
+        cx = (x0 + x1) / 2
+        S.ecraseur(cx - 1.5, surface + 1, 3, 2, dy=F - 2 - (surface + 1), mode=rng.choice(("slam", "slam", "watch")),
+                   rest=round(rng.uniform(1.2, 2.0), 1), phase=round(rng.uniform(0, 2), 1))
+        S.eclats(x0 + 0.5, cx - 2.5, F - 1, 2)
+        S.eclats(cx + 2.5, x1 - 0.5, F - 1, 2)
+        x += large
+        if i < k - 1:
+            S.bloc(x1, F - 12, x1 + 3, F)
+            S.appuis.append((x1, x1 + 3, F - 12))
+            x += 3
 
 
 # ------------------------------------------------------------------------------------------------------------ above
@@ -373,6 +427,11 @@ def batir(R, G):
             G.L.heart((x0 + x1) / 2, F - 1.5)
         else:
             S.eclats(x0 + 0.5, x1 - 0.5, F - 1.5, 4)
+    if cle == ENTREE:  # the lava suit, on the top Nova stands on nearest the middle (simulation 50, Partie::donner)
+        x0, x1, y = min((p for p in S.appuis if p[1] - p[0] >= 3),
+                        key=lambda p: abs((p[0] + p[1]) / 2 - (R.X0 + R.x1) / 2))
+        G.L.obj("om_coffre", [(x0 + x1) / 2 * G.T - 16, y * G.T - 32, 32, 32], props={"sorte": "bois", "butin": [["combinaison", 1]]})
+        S.appuis.remove((x0, x1, y))  # no perch, no creature over it
     if R.cases[1] > 1:
         _haut(S)
     _perchoirs(S, 2 + (R.cases[0] * R.cases[1] > 1))
