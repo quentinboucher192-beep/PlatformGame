@@ -49,6 +49,62 @@ void dessinerMarque(const GameWorld& w, RenderContext& ctx) {
     }
 }
 
+/// The frame `i` of an armour's effect, a loop at `time` (seconds).
+std::string boucle(float time, int decale = 0) { return "effet" + std::to_string((static_cast<int>(std::max(0.0f, time) * kIconFps) + decale) % kIconFrames); }
+
+/// 2.244: what the armours of the regions leave in the world. `bris` 0..1 the plate breaking now (< 0: none).
+void dessinerEffets(const GameWorld& w, RenderContext& ctx, bool devant, float bris) {
+    const Partie& p = *w.outremonde;
+    const Partie::Durables& d = p.durables();
+    const Player& nova = w.player();
+    const Vec2 c = lerpv(nova.prevBox.center(), nova.box.center(), ctx.alpha);
+    for (const Armure a : p.vif.effets()) {
+        switch (a) {
+            case Armure::Tison:  // the pool, under everything that stands in it
+                if (!devant && d.tison > 0) dessiner(ctx, a, boucle(ctx.time), d.flaque.center());
+                break;
+            case Armure::Chaudronne:  // the steam, over her
+                if (devant && nova.voile > 0) dessiner(ctx, a, boucle(ctx.time), c);
+                break;
+            case Armure::Facette:
+                if (devant && nova.reflet > 0) dessiner(ctx, a, boucle(ctx.time), c);
+                break;
+            case Armure::Halo:
+                if (devant && d.halo > 0) {
+                    dessiner(ctx, a, boucle(ctx.time), p.halo(w));
+                    dessiner(ctx, a, "flotte_g" + std::to_string(static_cast<int>(std::max(0.0f, ctx.time) * kIconFps) % kIconFrames), p.halo(w));
+                }
+                break;
+            case Armure::Corolle:
+                if (devant)
+                    for (size_t i = 0; i < d.petales.size(); ++i) dessiner(ctx, a, boucle(ctx.time, static_cast<int>(i) * 3), d.petales[i].pos);
+                break;
+            case Armure::Croute:
+                if (devant && d.croute > 0)
+                    if (const Enemy* e = w.findEnemy(d.enlisee); e && e->alive()) dessiner(ctx, a, boucle(ctx.time), Vec2{e->box.center().x, e->box.bottom() - 8.0f});
+                break;
+            case Armure::Conque:  // its ring, once, where it was sung
+                if (!devant && d.conque > 0) {
+                    const float u = 1.0f - static_cast<float>(d.conque) / static_cast<float>(kConqueTemps);
+                    if (u < 0.25f) dessiner(ctx, a, "effet" + std::to_string(std::min(7, static_cast<int>(u * 32.0f))), d.conqueOu);
+                }
+                break;
+            case Armure::Eclaircie:  // the bolt over the creature it struck
+                if (devant && d.eclair > 0) dessiner(ctx, a, "effet" + std::to_string(std::min(7, (30 - d.eclair) * 8 / 30)), d.eclairOu - Vec2{0.0f, 32.0f});
+                break;
+            case Armure::Veilleuse:
+            case Armure::Ressort:
+            case Armure::Proue:  // a burst where the plate broke (the decoy is the world's own drawing)
+                if (devant && bris >= 0.0f) dessiner(ctx, a, "effet" + std::to_string(std::min(7, static_cast<int>(bris * 8.0f))), p.vue().brisOu);
+                break;
+            default: break;
+        }
+    }
+    // The Unisson's own: its braid where the plate broke.
+    if (devant && bris >= 0.0f && p.vif.portee == Armure::Unisson)
+        dessiner(ctx, Armure::Unisson, "effet" + std::to_string(std::min(7, static_cast<int>(bris * 8.0f))), p.vue().brisOu);
+}
+
 /// The grains of the last victory fly to Nova (already counted: for the eyes only).
 /// shortcut: one swarm, the last gain's; keep a list when two victories at once must both show.
 void dessinerGrains(const GameWorld& w, RenderContext& ctx) {
@@ -94,7 +150,8 @@ void dessinerVif(const GameWorld& w, RenderContext& ctx, bool devant) {
     const float bris = (w.time() - v.brisA) / kAnimTemps, retour = (w.time() - v.retourA) / kAnimTemps;
     const bool brise = v.bris > 0 && bris >= 0.0f && bris < 1.0f;
     // The gust of the Ramure: behind Nova, she stays readable.
-    if (!devant && a == Armure::Ramure && brise) dessiner(ctx, a, "effet" + std::to_string(std::min(7, static_cast<int>(bris * 8.0f))), v.brisOu);
+    const std::vector<Armure> effets = p.vif.effets();
+    if (!devant && std::find(effets.begin(), effets.end(), Armure::Ramure) != effets.end() && brise) dessiner(ctx, Armure::Ramure, "effet" + std::to_string(std::min(7, static_cast<int>(bris * 8.0f))), v.brisOu);
     const std::vector<PlaqueVue> plaques = plaquesAutour(w, ctx.alpha, ctx.time);
     for (size_t i = 0; i < plaques.size(); ++i) {
         const PlaqueVue& q = plaques[i];
@@ -106,6 +163,7 @@ void dessinerVif(const GameWorld& w, RenderContext& ctx, bool devant) {
         else
             dessiner(ctx, a, std::string("flotte_") + taille + std::to_string((static_cast<int>(std::max(0.0f, ctx.time) * kIconFps) + static_cast<int>(i) * 3) % kIconFrames), q.centre);
     }
+    dessinerEffets(w, ctx, devant, brise ? bris : -1.0f);
     if (!devant) return;
     if (brise)
         for (int i = 0; i < v.bris; ++i)
