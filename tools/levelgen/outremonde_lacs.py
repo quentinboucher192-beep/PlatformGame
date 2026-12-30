@@ -85,7 +85,7 @@ def _plan(G):
         return _plan_cache
     ch = _chemin(G)
     route = ch[:-1]  # the den aside
-    ralenti = route[-1] if len(route) > 1 else None
+    ralenti = route[-2] if len(route) > 2 else route[-1] if len(route) > 1 else None  # the room by the den keeps its balise
     hors = [r for r in _salles(G) if r not in ch and r not in G.balises and r != "gouffre"]
     fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
@@ -362,9 +362,13 @@ def _ondoyelle(S, a, b):
 
 
 def _grotte(S, a, b):
-    """grotte: an almost dry cave: mounds of limestone, puddles between them (each held by the mounds beside it)."""
+    """grotte: an almost dry cave: mounds of limestone, puddles between them (each held by the mounds beside it), often a
+    flat bench of 32 tiles first."""
     rng, F = S.rng, S.R.F
     x, h = a, 2
+    if b - a >= 40 and rng.random() < 0.7:  # a bench of 32 tiles, flat: the Tirecoque's (190 px of floor on each side)
+        S.bloc(x, F - 2, x + 32, F)
+        x += 32
     while b - x >= 4:
         w = rng.randint(4, 9)
         if b - x - w < 4:
@@ -444,7 +448,8 @@ def _tablette(S):
         xs = [x for x in range(R.X0 + 3, R.x1 - w - 3) if S.libre(x - 1, F - h, x + w + 1, F)]
         return min(xs, key=lambda v: abs(v + w / 2 - mid)) if xs else None
     x = place(12, 9)
-    assert x is not None, "%s : pas de place pour la tablette du Ralenti temporel" % R.id
+    assert x is not None, "%s : pas de place pour la tablette du Ralenti temporel (%s ; pris au sol : %s)" % (
+        R.id, (R.X0, R.x1, R.F), sorted(t for t in R.taken if t[3] > F - 9))
     L.solid(x + 3, F - 2, x + 9, F, "ruin_stone")
     t = L.power(x + 6, F - 3.5, "time_slow", RALENTI)
     L.light(x + 6, F - 5, PALE, 150, 0.12)
@@ -452,14 +457,14 @@ def _tablette(S):
     R.take(x - 1, F - 9, x + 13, F)
     S.appuis.append((x + 3, x + 9, F - 2))
     # The lesson: two beams from the vault, in turn, then the portcullis (a crushing block that falls to the floor).
-    y = place(14, 10)
+    y = place(10, 10)
     if y is not None:
-        for k, cx in enumerate((y + 2, y + 6)):
+        for k, cx in enumerate((y + 1, y + 4)):
             L.laser(cx + 0.5, F - 10, 10, rotation=90, on=0.9, off=0.9, warn=0.5, phase=round(k * 0.9, 1))
-        L.obj("crusher", [(y + 9) * G.T, (F - 9) * G.T, 3 * G.T, 2 * G.T], "gameplay",
+        L.obj("crusher", [(y + 6) * G.T, (F - 9) * G.T, 3 * G.T, 2 * G.T], "gameplay",
               {"dx": 0, "dy": 7 * G.T, "style": "steel", "mode": "slam", "rest": 1.6, "phase": 0.4})
-        R.take(y - 1, F - 10, y + 15, F)
-    L.sign(x + 11, F, "Ralentis le temps (le pouvoir équipé) pour passer entre deux tirs, puis sous la herse.")
+        R.take(y - 1, F - 10, y + 11, F)
+        L.sign(y - 0.5, F, "Ralentis le temps (le pouvoir équipé) pour passer entre deux tirs, puis sous la herse.")
     return t
 
 
@@ -562,19 +567,25 @@ def batir(R, G):
 # ------------------------------------------------------------------------------------------------------- creatures
 SOL = ("perlaguet", "souffleau", "tirecoque", "affleurine", "perlaguet", "affleurine")  # the small ones of the ground
 AIR = ("larmiere", "larmiere", "bercelame")
+MEUTE = ("perlaguet", "souffleau", "tirecoque", "affleurine")  # the pack a Bercelame leads
 
 
 def peupler(R, G, m):
     """3 to 10 creatures by the size of the room: two in three on what stands out of the water (banks, islets, mounds),
     the rest in the air over the lakes. A Tufarque (with the Souffleau it spawns behind it, 84 px away) or a Buvonde on a
     wide top, one at most; a Bercelame at most a room (her death stuns the whole pack of the world: none is ever laid
-    asleep). The Ondoyelles wait on the lake of the mount (docs/OUTREMONDE.md, « Les Lacs du dessous »)."""
+    asleep). The Ondoyelles wait on the lake of the mount. The rules of the bestiary (docs/OUTREMONDE.md, « Les Lacs du
+    dessous ») are kept: the Tufarque faces right with 130 px of flat top behind him and 100 px of free ceiling, a
+    Tirecoque only on a top of 30 tiles, a Perlaguet never by a door (the first path) and a true energy orb in his room,
+    a Larmière 5 tiles from any wall, a Bercelame over two pack beasts at least and 4 free tiles below her."""
     S = getattr(R, "lacs", None)
     if S is None:
         return 0
     rng = random.Random("lacs peuple " + R.id)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
     pris = []  # (x, y): one creature a spot
+    perle = []
+    debut = len(G.L.data["objects"])
     n = 0
 
     def loin(x, y):
@@ -593,33 +604,53 @@ def peupler(R, G, m):
             if k < 2:
                 pose("ondoyelle", x + 0.5, y + 1, 4)
     dedans = lambda p: R.X0 + 6 <= p[0] and p[1] <= R.x1 - 6
-    larges = [i for i in S.iles if dedans(i) and i[1] - i[0] >= 8 and S.libre(i[0], i[2] - 5, i[1], i[2])]
+    larges = [i for i in S.iles if dedans(i) and i[1] - i[0] >= 11 and S.libre(i[0], i[2] - 7, i[1], i[2])]
     petits = [p for p in S.iles + S.appuis if dedans(p) and p[1] - p[0] >= 3 and p not in larges]
     sol = max(1, veut * 2 // 3)
     gros = rng.choice(("tufarque", "buvonde", "tufarque", "buvonde", None))
     for x0, x1, y in rng.sample(larges, len(larges)):
         if not gros or n >= sol:
             break
-        x = x1 - 1.5 if gros == "tufarque" else (x0 + x1) / 2  # its Souffleau spawns 84 px behind it, on the same top
+        x = x0 + 9.5 if gros == "tufarque" else (x0 + x1) / 2  # its Souffleau spawns 84 px behind it, on the same top
         if loin(x, y):
             pose(gros, x, y, 0)
             gros = None
+    for x0, x1, y in [p for p in petits if p[1] - p[0] >= 30][:1]:  # the bench of a cave: its Tirecoque
+        if n < sol and loin((x0 + x1) / 2, y):
+            pose("tirecoque", (x0 + x1) / 2, y, 2)
     for x0, x1, y in rng.sample(petits, len(petits)):
         if n >= sol:
             break
         x = (x0 + x1) / 2
+        kind = rng.choice(SOL)
+        if kind == "tirecoque" and x1 - x0 < 30:  # 190 px of flat top on each side
+            kind = "affleurine"
+        vraie = None  # the true orb he mimics, in sight on another top, 8 tiles away at least
+        if kind == "perlaguet":
+            autres = [((a + b) / 2, c) for a, b, c in S.iles + S.appuis if dedans((a, b))
+                      and abs((a + b) / 2 - x) >= 8 and abs((a + b) / 2 - x) <= 30 and S.libre(a, c - 2, b, c)]
+            vraie = perle[0] if perle else (autres[0] if autres else None)
+            if vraie is None or any(abs(x - (R.X0 if d == "w" else R.x1)) < 12 for d, _ in R.doors):
+                kind = "souffleau"  # never on the first path, never without his orb
         if loin(x, y):
-            pose(rng.choice(SOL), x, y, max(0, (x1 - x0 - 2) // 2))
+            pose(kind, x, y, 0 if kind == "perlaguet" else max(0, (x1 - x0 - 2) // 2))
+            if kind == "perlaguet" and pris[-1:] == [(x, y)] and not perle:
+                perle.append(vraie)
+                G.L.orb("energy_orb", vraie[0], vraie[1] - 1.5)
+                pris.append(vraie)
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 4) for y in range(R.F - 22, R.F - 9, 3)
            if S.libre(x - 1, y - 2, x + 2, y + 1)]
     cheffe = False
+    meute = sum(1 for o in G.L.data["objects"][debut:] if o.get("props", {}).get("enemy") in MEUTE)
     for x, y in rng.sample(air, len(air)):
         if n >= veut:
             break
         if loin(x, y):
             kind = rng.choice(AIR)
-            if kind == "bercelame" and cheffe:
+            if kind == "bercelame" and (cheffe or meute < 2 or not S.libre(x - 1, y, x + 2, y + 4)):
                 kind = "larmiere"
+            if kind == "larmiere" and not S.libre(x - 5, y - 2, x + 6, y + 1):
+                continue  # 80 px from any wall
             cheffe = cheffe or kind == "bercelame"
             pose(kind, x, y, 3)
     return n
