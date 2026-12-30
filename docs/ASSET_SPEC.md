@@ -722,6 +722,7 @@ row of `platforms.png` included (`tests/test_outremonde_decors.cpp` runs the thr
 | Les Conduits | `conduit_iron`: dead pipes under riveted night-blue plating, a copper thread under the walkable top | `#5b74d8` | `conduit_pipe`, 8: a pipe between two flanges | `backgrounds/outremonde_conduits/{sky,far,mid,abyss,near,fg_vapeur}.png` |
 | Les Sables creux | `hollow_sandstone`: packed sandstone in leaning beds, sand on top | (its JSON) | `sand_shelf`, 9: a shelf of sandstone, sand running over its edge | `backgrounds/outremonde_sables/{sky,far,mid,abyss,near,fg_dust}.png` |
 | La Forge noyée | `drowned_slag`: fire bricks in herringbone under a skin of cooled slag, lit from below, no crack | `#8f8478` | `forge_grate`, 10: the fire bars of a furnace | `backgrounds/outremonde_forge/{sky,far,mid,abyss,near}.png` |
+| Le Cœur de l'Outremonde | `heart_stone`: plum flesh-stone, veined; its top a rose membrane stitched with the eight threads (one stitch every 2 px, the round every 16) | `#c070d8` | `braid_ledge`, 12: a taut cord over a braid of three threads, knotted at the ends | `backgrounds/outremonde_coeur/{sky,far,mid,near,fg_spores}.png` |
 
 * `textures/tiles/platforms.png` is now 48x176 (11 rows): 7 `sanctum_ledge` (Aethra), then the three above, in the
   order of the regions. A new material or style always goes LAST, in every list (`TerrainRenderer.cpp`,

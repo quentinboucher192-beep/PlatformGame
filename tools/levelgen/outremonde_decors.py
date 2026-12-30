@@ -111,6 +111,24 @@ DECORS = {
              "scroll": [-10, 0], "foreground": True, "tint": "#ffffffc0"},
         ],
     },
+    # Le Cœur de l'Outremonde (the last region): the dark of the chamber, far away the great heart glows; the ribs of its
+    # vault, the eight threads coming down to it with their beads; the flesh of the roof above, braided roots below;
+    # spores drift in front. Drawn by tools/assetgen/environment/outremonde_coeur.py.
+    "coeur": {
+        "material": "heart_stone",
+        "platform": "braid_ledge",
+        "backgroundColor": "#1e0e2a",
+        "ambientLight": "#ecd4f0",
+        "background": [
+            {"texture": "backgrounds/outremonde_coeur/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_coeur/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_coeur/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_coeur/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#12081a", "fillBelow": "#1a0c22"},
+            {"texture": "backgrounds/outremonde_coeur/fg_spores.png", "factor": [1.15, 1.0], "offset": [0, -40],
+             "scroll": [-6, 0], "foreground": True, "tint": "#ffffffb0"},
+        ],
+    },
 }
 
 

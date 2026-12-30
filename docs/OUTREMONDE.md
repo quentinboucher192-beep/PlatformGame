@@ -291,6 +291,7 @@ bord dans une salle. Les images viennent de `tools/assetgen/environment/outremon
 | Les Conduits (`conduits`) | `conduit_iron` | `conduit_pipe` | deux bancs de vapeur (5 et 8 px/s) |
 | Les Sables creux (`sables`) | `hollow_sandstone` | `sand_shelf` | la poussière, derrière et devant (4 et 14 px/s) |
 | La Forge noyée (`forge`) | `drowned_slag` | `forge_grate` | la houle de lave (5 px/s) |
+| Le Cœur de l'Outremonde (`coeur`) | `heart_stone` | `braid_ledge` | des spores qui dérivent devant (6 px/s) |
 
 Pour les salles : `"decorTop": false` sur le sol des passages d'une case (les décors du dessus n'y encombrent pas la
 vue) ; des murs d'au moins deux cases près d'un angle rentrant (les coudes intérieurs ne se posent que sur une case

@@ -92424,6 +92424,12 @@
    ]
   },
   {
+   "fr": "Pierre chair",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pierre de lune",
    "where": [
     "data/outremonde/objets.json"
@@ -125274,6 +125280,12 @@
    "fr": "Trente créatures du bestiaire rencontrées.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Tresse tendue",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
