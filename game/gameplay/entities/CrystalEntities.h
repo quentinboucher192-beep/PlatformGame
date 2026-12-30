@@ -43,6 +43,9 @@ constexpr int kRowMelt = 4;         // rows 4..7: the melting crystal, hotter an
 constexpr int kRowDruse = 8;        // row 8: a Dash gate of the caverns; row 9: the same, cracked by a swing
 constexpr int kRowRegrow = 10;      // row 10: the regrowing crystal whole; row 11: its sprout, growing back
 constexpr int kRowChime = 12;       // row 12: a chime at rest; row 13: a chime lit (struck in its turn)
+constexpr int kRowNotches = 14;     // row 14: a chime's notches, read by pieces: unlit (0, 0, 8, 8), lit (8, 0, 8, 8)
+/// Draws piece `src` (in a frame of row `row`, logical px) of the sheet over `dst`, animated with the rest.
+void drawPiece(RenderContext& ctx, const Texture& sheet, int row, const Rect& src, const Rect& dst, float phase, Color tint);
 /// Draws row `row` of the sheet over `r`, nine-sliced (corners of 16, its sides and middle tiled), animated.
 void draw(RenderContext& ctx, const Texture& sheet, int row, const Rect& r, float phase, Color tint);
 /// Whether the solid nearest to `r` is the rock of the Cavernes de cristal (« crystal_rock »): a Dash gate there wears
