@@ -722,12 +722,14 @@ row of `platforms.png` included (`tests/test_outremonde_decors.cpp` runs the thr
 | Les Conduits | `conduit_iron`: dead pipes under riveted night-blue plating, a copper thread under the walkable top | `#5b74d8` | `conduit_pipe`, 8: a pipe between two flanges | `backgrounds/outremonde_conduits/{sky,far,mid,abyss,near,fg_vapeur}.png` |
 | Les Sables creux | `hollow_sandstone`: packed sandstone in leaning beds, sand on top | (its JSON) | `sand_shelf`, 9: a shelf of sandstone, sand running over its edge | `backgrounds/outremonde_sables/{sky,far,mid,abyss,near,fg_dust}.png` |
 | La Forge noyée | `drowned_slag`: fire bricks in herringbone under a skin of cooled slag, lit from below, no crack | `#8f8478` | `forge_grate`, 10: the fire bars of a furnace | `backgrounds/outremonde_forge/{sky,far,mid,abyss,near}.png` |
+| La Mer de nuages | `cloud_bank`: dense banks of cloud, white on top, violet below | `#a8a6e8` | `cloud_puff`, 11: a small flat cloud | `backgrounds/outremonde_nuages/{sky,far,mid,near,fg_brume}.png` |
+| Les Lacs du dessous | `pale_limestone`: a grey mauve limestone gnawed by the water, flutes and pores, lit from above, its belly wet (`environment/outremonde_lacs.py`) | `#7fb0c8` | `calcite_ledge`, 12: a shelf of calcite fringed with small stalactites | `backgrounds/outremonde_lacs/{sky,far,mid,near,fg_gouttes}.png` |
 
-* `textures/tiles/platforms.png` is now 48x176 (11 rows): 7 `sanctum_ledge` (Aethra), then the three above, in the
+* `textures/tiles/platforms.png` is now 48x208 (13 rows): 7 `sanctum_ledge` (Aethra), then the five above, in the
   order of the regions. A new material or style always goes LAST, in every list (`TerrainRenderer.cpp`,
   `ObjectTypes.cpp`, `platforms.py`, `validate.py`): an unknown material is drawn as `ruin_stone` and an unknown
   style as row 0, without any error — the test above draws each and compares it to ITS row.
-* The game replaces a WHOLE sheet only: a ×4 `platforms.png` is one image of 192x704 holding the eleven rows, proposed
+* The game replaces a WHOLE sheet only: a ×4 `platforms.png` is one image of 192x832 holding the thirteen rows, proposed
   against the sha256 of the ×1 sheet (a ×4 proposed against the 48x128 sheet is ignored since the sheet grew).
 * Backdrops: 640x360 planes, seamless in width, `sky` opaque. Their factors, offsets, drifts (`scroll`, px/s: the
   steam of the Conduits, the dust of the Sables, the swell of lava of the Forge), background colour and ambient

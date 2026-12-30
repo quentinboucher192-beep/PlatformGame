@@ -461,6 +461,9 @@ la sauvegarde (`Etat::combinaison`) : un coffre (`["combinaison", 1]`) ou l'éta
 La **lanterne de braise** (`lanterne_braise`, 2.242, affichage seul) l'accompagne : gardée pour toujours
 (`Etat::lanterneBraise`, jamais dans le sac), elle porte la lumière de Nova sous la lave d'environ 5 à 15 cases ; à poser
 avec des `dark_zone` sur la lave. Un coffre la donne (`["lanterne_braise", 1]`).
+L'analyse d'accès (`LevelAnalyzer`) compte une `lava_suit` posée dans le niveau comme portée dès le départ, la lave d'un
+bassin comme de l'eau, sans suivre la réserve (généreuse) ; `tools/levelgen/outremonde_preuve.py` en pose une au départ de
+chaque salle quand le monde donne la combinaison.
 
 ## Murs secrets et reliques (2.172)
 

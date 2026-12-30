@@ -17375,6 +17375,12 @@
    ]
   },
   {
+   "fr": "Calcaire des Lacs",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Calcul de l'arène…",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -28880,6 +28886,12 @@
   },
   {
    "fr": "Corniche de basalte",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Corniche de calcite",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]

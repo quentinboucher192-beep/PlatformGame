@@ -43,9 +43,9 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages"};  // 2.235 : la Mer de nuages
-const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank"};
-const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs"};  // 2.235 : la Mer de nuages ; les Lacs du dessous
+const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone"};
+const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.
@@ -316,6 +316,7 @@ TEST_CASE("outremonde decors: the generators' files and the looks are up to date
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_conduits.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_sables.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_forge.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
+    CHECK(std::system("python3 tools/assetgen/environment/outremonde_lacs.py --check > " COSMIC_DECORS_NULL " 2>    CHECK(std::system("python3 tools/assetgen/environment/outremonde_forge.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);1") == 0);
     CHECK(std::system("python3 tools/levelgen/outremonde_decors.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
 }
 
