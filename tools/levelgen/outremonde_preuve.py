@@ -29,7 +29,7 @@ T, M = 16, 3 * 16  # une tuile ; la marge gardée autour de la salle (ses murs d
 CADRE = os.path.join("data", "outremonde", "outremonde.json")
 MODES = ("ANY_PERCENT", "NO_DAMAGE", "HUNDRED_PERCENT", "NO_DEATH")
 GARDES = {"shard", "relic", "heart_container", "power_unlock", "om_coffre", "om_objet", "checkpoint"}
-CLES = {"lever", "pressure_plate", "receptor", "winding_key", "color_key", "bomb", "energy_orb", "combat_zone", "trigger", "enemy", "carry_block"}
+CLES = {"lever", "pressure_plate", "receptor", "winding_key", "color_key", "bomb", "energy_orb", "combat_zone", "trigger", "enemy", "carry_block", "crystal_chime"}
 PORTES = {"door", "key_door", "cracked_wall"}
 CAISSES = {"carry_block", "push_block"}
 # Ce que LevelAnalyzer ignore et où Nova se tient : lu comme une plateforme.

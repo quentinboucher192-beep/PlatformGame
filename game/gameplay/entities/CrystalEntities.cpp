@@ -10,6 +10,7 @@
 #include "engine/physics/PhysicsWorld.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/MechanicArt.h"
+#include "game/enemies/Enemy.h"
 #include "game/player/Player.h"
 
 namespace cosmic {
@@ -73,6 +74,21 @@ bool inCaverns(GameWorld& w, const Rect& r) {
 }  // namespace cristaux
 
 namespace {
+std::vector<std::string> splitIds(const std::string& s) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (char c : s) {
+        if (c == ',' || c == ';' || c == ' ') {
+            if (!cur.empty()) out.push_back(cur);
+            cur.clear();
+        } else {
+            cur.push_back(c);
+        }
+    }
+    if (!cur.empty()) out.push_back(cur);
+    return out;
+}
+
 /// The row of the stage reached after `taken` of `need` (0: whole, 3: about to go).
 int stageOf(int taken, int need) {
     if (taken <= 0) return 0;
@@ -223,6 +239,190 @@ void CrystalMeltEntity::render(RenderContext& ctx) {
         drawFallback(ctx, box, {240, 170, 120, tint.a});
     const float heat = static_cast<float>(taken_) / static_cast<float>(std::max(1, need_));
     ctx.lights.add(box.center(), std::max(box.w, box.h) * (0.5f + 0.4f * heat), Color{255, 150, 80, 255}.withAlphaF(0.2f + 0.4f * heat + 0.3f * glow_));
+}
+
+// ------------------------------------------------------------------------- regrowing crystal
+
+void CrystalRegrowEntity::init(GameWorld& w) {
+    regrow_ = std::clamp(obj_.prop<float>("regrow", 4.0f), 1.0f, 20.0f);
+    collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::Breakable, this);
+    sheet_ = w.resources().texture(cristaux::kSheet);
+}
+
+bool CrystalRegrowEntity::blocked(GameWorld& w) {
+    bool in = false;
+    w.forEachPlayer([&](Player& p) { in = in || p.box.intersects(box); });
+    for (const auto& e : w.enemies())
+        if (e->alive() && e->box.intersects(box)) in = true;
+    return in;
+}
+
+void CrystalRegrowEntity::fixedUpdate(GameWorld& w, float dt) {
+    if (!broken_) return;
+    left_ = std::max(0.0f, left_ - dt);
+    if (left_ <= 0.0f && !blocked(w)) grow(w);  // never on a body: it waits until the place is clear
+}
+
+bool CrystalRegrowEntity::onPowerHit(GameWorld& w, const std::string& power, const Rect& area) {
+    if (broken_ || !CrystalBlockEntity::counts(power) || !area.intersects(box.expanded(2))) return false;
+    shatter(w);
+    if (w.teamNotice("repousse:" + id())) w.hint("Ce cristal repousse : passe avant qu'il ne se reforme.", 3.0f);
+    return true;
+}
+
+void CrystalRegrowEntity::shatter(GameWorld& w) {
+    if (broken_) return;
+    broken_ = true;
+    left_ = regrow_;
+    w.physics().setEnabled(collider_, false);
+    w.particles().emit("crystal_shatter", box.center(), std::max(1.0f, std::max(box.w, box.h) / 48.0f));
+    w.playSound("sounds/ice_shatter.wav", box.center(), 0.75f, 1.1f);
+    w.hitStop(0.03f);
+    w.emit(id(), "break");
+}
+
+void CrystalRegrowEntity::grow(GameWorld& w) {
+    broken_ = false;
+    left_ = 0.0f;
+    w.physics().setEnabled(collider_, true);
+    w.particles().emit("crystal_shatter", box.center(), 0.4f);
+    w.playSound("sounds/ice_shatter.wav", box.center(), 0.45f, 1.6f);
+    w.emit(id(), "regrow");
+}
+
+bool CrystalRegrowEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
+    if (action == "break" || action == "open") {
+        shatter(w);
+        return true;
+    }
+    if (action == "close" && broken_) {
+        left_ = 0.0f;  // as soon as the place is clear
+        return true;
+    }
+    return false;
+}
+
+void CrystalRegrowEntity::onPlayerRespawn(GameWorld& w) {
+    if (broken_ && !blocked(w)) grow(w);  // a fresh try: whole again
+}
+
+void CrystalRegrowEntity::digest(std::vector<float>& out) const {
+    out.push_back(broken_ ? 1.0f : 0.0f);
+    out.push_back(left_);
+}
+
+void CrystalRegrowEntity::render(RenderContext& ctx) {
+    const Color green{140, 255, 210, 255};
+    if (!broken_ || ctx.editor) {
+        if (sheet_)
+            cristaux::draw(ctx, *sheet_, cristaux::kRowRegrow, box, box.x * 0.017f, Color::white());
+        else
+            drawFallback(ctx, box, {110, 230, 190, 255});
+        ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.6f, green.withAlphaF(0.35f));
+        return;
+    }
+    // Broken: its sprout grows back from the floor; its last second, it blinks.
+    const float grown = 1.0f - left_ / std::max(0.01f, regrow_);
+    const float h = std::max(4.0f, std::round(box.h * grown / 4.0f) * 4.0f);
+    const bool warn = left_ <= kWarn && left_ > 0.0f;
+    const float blink = warn ? (std::fmod(ctx.time * 8.0f, 1.0f) < 0.5f ? 1.0f : 0.45f) : 0.55f;
+    const Rect sprout{box.x, box.bottom() - h, box.w, h};
+    const Color tint{255, 255, 255, static_cast<uint8_t>(255.0f * blink)};
+    if (sheet_)
+        cristaux::draw(ctx, *sheet_, cristaux::kRowRegrow + 1, sprout, box.x * 0.017f, tint);
+    else
+        drawFallback(ctx, sprout, {110, 230, 190, tint.a});
+    ctx.lights.add({box.center().x, sprout.y}, box.w * (0.8f + 0.6f * grown), green.withAlphaF(0.15f + (warn ? 0.4f : 0.1f)));
+}
+
+// ------------------------------------------------------------------------- chiming crystal
+
+bool CrystalChimeEntity::rings(const std::string& power) {
+    return CrystalBlockEntity::counts(power) || power == "wave" || power == "boomerang";
+}
+
+void CrystalChimeEntity::init(GameWorld& w) {
+    group_ = obj_.propStr("group", "a");
+    if (group_.empty()) group_ = "a";
+    order_ = std::clamp(obj_.prop<int>("order", 1), 1, 9);
+    sheet_ = w.resources().texture(cristaux::kSheet);
+}
+
+std::vector<CrystalChimeEntity*> CrystalChimeEntity::members(GameWorld& w) {
+    std::vector<CrystalChimeEntity*> out;
+    for (const auto& e : w.entities())
+        if (auto* c = dynamic_cast<CrystalChimeEntity*>(e.get()); c && c->group_ == group_) out.push_back(c);
+    return out;
+}
+
+void CrystalChimeEntity::fixedUpdate(GameWorld&, float dt) {
+    guard_ = std::max(0.0f, guard_ - dt);
+    ring_ = std::max(0.0f, ring_ - dt * 1.5f);
+}
+
+bool CrystalChimeEntity::onPowerHit(GameWorld& w, const std::string& power, const Rect& area) {
+    if (!rings(power) || !area.intersects(box.expanded(2))) return false;
+    if (guard_ > 0.0f) return true;  // the same blow, still touching it
+    guard_ = CrystalBlockEntity::kGuard;
+    ring_ = 1.0f;
+    // Its note: higher with its order (a fifth of a tone a step).
+    const float pitch = 0.8f + 0.12f * static_cast<float>(order_);
+    w.playSound("sounds/prism.wav", box.center(), 0.6f, pitch);
+    w.particles().emit("star_motes", box.center(), 0.5f);
+    if (solved_ || lit_) return true;
+    std::vector<CrystalChimeEntity*> all = members(w);
+    int litCount = 0;
+    for (auto* c : all) litCount += c->lit_ ? 1 : 0;
+    if (order_ != litCount + 1) {  // out of turn: the whole group goes out
+        for (auto* c : all) c->lit_ = false;
+        w.playSound("sounds/shield_block.wav", box.center(), 0.6f, 0.7f);
+        if (w.teamNotice("chant:" + group_))
+            w.hint("Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu.", 4.0f);
+        return true;
+    }
+    lit_ = true;
+    if (litCount + 1 < static_cast<int>(all.size())) return true;
+    // The last of them: the group is solved for good; each one opens its targets.
+    for (auto* c : all) {
+        c->solved_ = true;
+        Json params = Json::object();
+        params["by"] = c->id();
+        for (const std::string& t : splitIds(c->obj_.propStr("targets")))
+            if (LevelEntity* e = w.entity(t)) e->handleAction(w, "open", params);
+    }
+    w.playSound("sounds/eclipse_ring.wav", box.center(), 0.8f);
+    w.emit(id(), "solve");
+    return true;
+}
+
+bool CrystalChimeEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
+    if (action == "reset" && !solved_) {
+        for (auto* c : members(w)) c->lit_ = false;
+        return true;
+    }
+    return false;
+}
+
+void CrystalChimeEntity::digest(std::vector<float>& out) const {
+    out.push_back(lit_ ? 1.0f : 0.0f);
+    out.push_back(solved_ ? 1.0f : 0.0f);
+    out.push_back(guard_);
+}
+
+void CrystalChimeEntity::render(RenderContext& ctx) {
+    const bool on = lit_ || solved_;
+    if (sheet_)
+        cristaux::draw(ctx, *sheet_, cristaux::kRowChime + (on ? 1 : 0), box, box.x * 0.019f, Color::white());
+    else
+        drawFallback(ctx, box, on ? Color{255, 230, 150, 255} : Color{150, 160, 240, 255});
+    // Its notches: as many little lights as its order, in a column at its foot (they say when to strike it).
+    const float d = 4.0f, gap = 2.0f;
+    const float total = static_cast<float>(order_) * (d + gap) - gap;
+    const float x0 = box.center().x - d * 0.5f, y0 = box.bottom() - 4.0f - total;
+    for (int i = 0; i < order_; ++i)
+        ctx.r.fillWorldRect({x0, y0 + static_cast<float>(i) * (d + gap), d, d}, on ? Color{255, 250, 220, 255} : Color{40, 30, 80, 230});
+    const Color glow = on ? Color{255, 220, 140, 255} : Color{150, 160, 255, 255};
+    ctx.lights.add(box.center(), std::max(box.w, box.h) * (0.6f + 0.4f * ring_), glow.withAlphaF(0.25f + 0.5f * ring_ + (solved_ ? 0.2f : 0.0f)));
 }
 
 }  // namespace cosmic

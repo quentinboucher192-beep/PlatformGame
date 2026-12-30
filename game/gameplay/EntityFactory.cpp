@@ -47,7 +47,9 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"crusher", make<CrusherEntity>()},      // simulation 50
         {"lava_suit", make<LavaSuitEntity>()},  // simulation 50
         {"crystal_block", make<CrystalBlockEntity>()},  // simulation 52: Les Cavernes de cristal
-        {"crystal_melt", make<CrystalMeltEntity>()},    // simulation 52
+        {"crystal_melt", make<CrystalMeltEntity>()},
+        {"crystal_regrow", make<CrystalRegrowEntity>()},
+        {"crystal_chime", make<CrystalChimeEntity>()},    // simulation 52
         {"damage_zone", make<DamageZoneEntity>()},
         {"black_hole", make<BlackHoleEntity>()},  // simulation 47: La Mer de nuages
         {"slow_zone", make<SlowZoneEntity>()},

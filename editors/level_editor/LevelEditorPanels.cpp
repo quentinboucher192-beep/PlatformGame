@@ -9,6 +9,7 @@
 #include "game/GameServices.h"
 #include "game/gameplay/BossBadge.h"
 #include "game/levels/DecorAtlas.h"
+#include "game/outremonde/Camouflage.h"
 #include "ui/screens/Navigation.h"
 
 namespace cosmic {
@@ -86,6 +87,7 @@ void LevelEditorScene::drawProperties(const Rect& r) {
     y += ui.s(40);
     Rect area{r.x, y, r.w, r.bottom() - y - ui.s(70)};
     float contentH = ui.s(60) * 6 + ui.s(56) * static_cast<float>((t ? t->props.size() : 0) + 3) + ui.s(120) + ui.s(38) * 8;
+    if (camo::camouflable(o->type)) contentH += ui.s(110);
     if (o->type == "combat_zone") contentH += arenaWavesH_;  // 2.162.1: its waves' editor (last frame's height)
     if (o->type == "damage_zone") contentH += lavaSpeedsH_;
     ui.beginScroll("propscroll", area, contentH);
@@ -122,6 +124,19 @@ void LevelEditorScene::drawProperties(const Rect& r) {
     }
     if (ui.toggle("flip", {x, sy, w - ui.s(10), ui.s(44)}, "Miroir horizontal", o->flipX)) changed = true;
     sy += ui.s(54);
+    // Les passages cachés: what only a form passes may be camouflaged as the rock of its room (the generator sets it in
+    // the Outremonde; L'Outremonde's own objects have no list of props here, so this one is shown on its own).
+    if (camo::camouflable(o->type)) {
+        bool camo = o->prop<bool>("camoufle", false);
+        if (ui.toggle("camoufle", {x, sy, w - ui.s(10), ui.s(44)}, "Camouflé (dessiné comme la roche)", camo)) {
+            if (camo) o->props["camoufle"] = true;
+            else if (o->props.is_object()) o->props.erase("camoufle");
+            changed = true;
+        }
+        sy += ui.s(50);
+        sy += ui.labelWrapped("Invisible en jeu jusqu'à ce que sa forme le trouve ; un filet de poussière le trahit.", {x, sy}, w - ui.s(10), 17,
+                              ui.theme().textDim).y + ui.s(8);
+    }
     if (t) {
         ui.separator({x, sy}, w);
         sy += ui.s(12);

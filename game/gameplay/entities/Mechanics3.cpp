@@ -313,32 +313,30 @@ void CurrentEntity::render(RenderContext& ctx) {
         if (live) ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.6f, Color{57, 240, 216, 255}.withAlphaF(0.35f));
         return;
     }
-    const Vec2 d = currentDir(obj_.propStr("dir", "right"));
-    WorldFx fx(ctx);
-    fx.zone(box, c.withAlphaF(live ? 0.06f : 0.02f), BlendMode::Alpha);
-    if (!live) {
-        // A jet between two beats: a few bubbles along its mouth, more as it comes.
-        if (warn_ > 0.0f)
-            for (float y = box.y + 6.0f; y < box.bottom(); y += 16.0f)
-                for (float x = box.x + 6.0f; x < box.right(); x += 32.0f) {
-                    const float j = std::sin(ctx.time * 9.0f + x * 0.3f + y * 0.7f);
-                    fx.dot({x + j * 2.0f + 1.5f, y + 1.5f}, 1.8f, c.withAlphaF(0.2f + 0.5f * warn_));  // a bubble
-                }
-        if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
-        return;
-    }
-    // Streaks running along it.
-    for (float y = box.y + 8.0f; y < box.bottom(); y += 24.0f)
-        for (float x = box.x + 8.0f; x < box.right(); x += 64.0f) {
-            const float off = std::fmod((d.x != 0.0f ? x : y) * 0.37f, 64.0f);
-            Vec2 p{x, y};
-            const float s = std::fmod(scroll_ + off, 64.0f);
-            p = p + d * s;
-            if (!box.contains(p)) continue;
-            const Vec2 tail = p - d * 14.0f;
-            fx.bar(tail, p, 1.5f, c.withAlphaF(0.45f), BlendMode::Additive);
-        }
+    // 2.241: a straight current, its textures (tools/assetgen/environment/current_flow.py), laid tile by tile over its
+    // frame: streaks of light and foam carried its way, as fast as its « speed » (each frame moves them 8 px); a jet
+    // between two beats: bubbles welling up, more as it comes. Nothing drawn in shapes (CLAUDE.md « Graphismes »).
     if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+    const std::string dir = obj_.propStr("dir", "right");
+    const bool vertical = dir == "up" || dir == "down";
+    const char* row = live ? (vertical ? "flow_v" : "flow_h") : "bubbles";
+    const float alpha = live ? 1.0f : ctx.editor ? 0.35f : std::clamp(warn_, 0.0f, 1.0f);
+    if (alpha <= 0.0f) return;
+    auto fx = ctx.res.animation("animations/current_flow.json");
+    const AnimationClip* clip = fx ? fx->clip(row) : nullptr;
+    if (!clip || !fx->texture) return;
+    constexpr float kFlowTile = 64.0f, kFlowStep = 8.0f;  // current_flow.py: T, T / N
+    const int n = std::max(1, clip->frameCount());
+    const float rate = live ? obj_.prop<float>("speed", 120.0f) : 64.0f;  // bubbles rise at their own pace
+    const Rect fr = liquidFrame(*fx, *clip, static_cast<int>(std::floor(ctx.time * rate / kFlowStep)) % n);
+    const bool flipX = dir == "left", flipY = dir == "down";
+    const Color tint = Color::white().withAlphaF(alpha);
+    for (float y = box.y; y < box.bottom() - 0.5f; y += kFlowTile)
+        for (float x = box.x; x < box.right() - 0.5f; x += kFlowTile) {
+            const float w = std::min(kFlowTile, box.right() - x), h = std::min(kFlowTile, box.bottom() - y);
+            const Rect src{fr.x, fr.y, w, h};
+            ctx.r.drawWorldTexture(*fx->texture, &src, {x, y, w, h}, tint, BlendMode::Alpha, flipX, 0.0f, nullptr, flipY);
+        }
 }
 
 // ------------------------------------------------------------------ coloured keys and doors

@@ -14,6 +14,7 @@
 #include "game/gameplay/Entity.h"
 #include "game/gameplay/EntityFactory.h"
 #include "game/gameplay/entities/MechanicArt.h"
+#include "game/outremonde/Camouflage.h"
 #include "game/outremonde/Formes.h"
 
 namespace cosmic {
@@ -23,6 +24,8 @@ class CreviceEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
     void init(GameWorld& w) override;
+    /// Les passages cachés: camouflaged, it shows once its form is at it (display only, Camouflage.h).
+    void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     bool tube() const { return obj_.propStr("style", "fissure") == "tuyau"; }
     /// It runs up and down (taller than wide).
@@ -30,6 +33,7 @@ public:
 
 private:
     mechart::Look look_;
+    camo::Hint hint_;  // display only
 };
 
 /// A wire stretched between two walls: a one-way floor that only the Mini form stands on (its top edge).
@@ -55,6 +59,8 @@ public:
     using LevelEntity::LevelEntity;
     void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
+    /// Les passages cachés: camouflaged, it shows once its form is at it (display only, Camouflage.h).
+    void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     void digest(std::vector<float>& out) const override { out.push_back(static_cast<float>(dug_)); }
     int cols() const { return cols_; }
@@ -71,6 +77,7 @@ private:
     Rect cellRect(int cx, int cy) const { return {box.x + cx * kCell, box.y + cy * kCell, std::min(kCell, box.right() - (box.x + cx * kCell)), std::min(kCell, box.bottom() - (box.y + cy * kCell))}; }
     std::vector<Cell> cells_;
     int cols_ = 0, rows_ = 0, dug_ = 0;
+    camo::Hint hint_;  // display only
 };
 
 /// A gutter (« om_gouttiere »): no wall and no floor for anybody — a line across its rectangle that carries the Boule
@@ -123,6 +130,8 @@ public:
     using LevelEntity::LevelEntity;
     void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
+    /// Les passages cachés: camouflaged, it shows once its form is at it (display only, Camouflage.h).
+    void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     void digest(std::vector<float>& out) const override {
         out.push_back(open_ ? 1.0f : 0.0f);
@@ -138,6 +147,7 @@ private:
     float swing_ = 0.0f;  // display: 0 shut .. 1 pushed flat
     float side_ = 1.0f;   // display: the way it was pushed
     mechart::Look look_;
+    camo::Hint hint_;  // display only
 };
 
 /// A grate (« om_grille »): iron bars from its top down, solid for everybody but the Ombre form, which slips through.
@@ -145,10 +155,13 @@ class GrilleEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
     void init(GameWorld& w) override;
+    /// Les passages cachés: camouflaged, it shows once its form is at it (display only, Camouflage.h).
+    void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
 
 private:
     mechart::Look look_;
+    camo::Hint hint_;  // display only
 };
 
 /// A dust cloud (« om_poussiere »): a wall for everybody; the Hélico's rotor, lifting her within kHelicoBlow px of it
@@ -158,6 +171,8 @@ public:
     using LevelEntity::LevelEntity;
     void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
+    /// Les passages cachés: camouflaged, it shows once its form is at it (display only, Camouflage.h).
+    void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     void digest(std::vector<float>& out) const override { out.push_back(blow_), out.push_back(gone_ ? 1.0f : 0.0f); }
     bool gone() const { return gone_; }
@@ -168,6 +183,7 @@ private:
     float blow_ = 0.0f;  // s the rotor has worked at it
     float blowTime_ = outremonde::kHelicoBlowTime;  // the visit's (display: how thin it shows)
     bool gone_ = false;
+    camo::Hint hint_;  // display only
 };
 
 namespace outremonde {
