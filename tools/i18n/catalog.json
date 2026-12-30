@@ -14190,6 +14190,12 @@
    ]
   },
   {
+   "fr": "Battement",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Battement d'ailes",
    "where": [
     "data/enemies/phenix.json"
@@ -14946,6 +14952,18 @@
    "fr": "Bloqués",
    "where": [
     "ui/screens/SocialScene.cpp"
+   ]
+  },
+  {
+   "fr": "Bobine folle",
+   "where": [
+    "data/enemies/bobinelle.json"
+   ]
+  },
+  {
+   "fr": "Bobinelle",
+   "where": [
+    "data/enemies/bobinelle.json"
    ]
   },
   {
@@ -19651,6 +19669,12 @@
    ]
   },
   {
+   "fr": "Ce que le Cœur se rappelle de toi : un fil qui refait ton chemin, un peu derrière toi. Ne reviens pas sur tes pas.",
+   "where": [
+    "data/enemies/redite.json"
+   ]
+  },
+  {
    "fr": "Ce que tu as appris",
    "where": [
     "ui/screens/TutorialScenes.cpp"
@@ -21774,6 +21798,12 @@
    "fr": "Chapeau clos",
    "where": [
     "data/enemies/coprin.json"
+   ]
+  },
+  {
+   "fr": "Chapelet",
+   "where": [
+    "data/enemies/chapelet.json"
    ]
   },
   {
@@ -29821,6 +29851,12 @@
    ]
   },
   {
+   "fr": "Coup de navette",
+   "where": [
+    "data/enemies/navetine.json"
+   ]
+  },
+  {
    "fr": "Coup de noyau",
    "where": [
     "data/enemies/noyelle.json"
@@ -33888,7 +33924,8 @@
   {
    "fr": "Dernier battement",
    "where": [
-    "data/enemies/asterion_coeur.json"
+    "data/enemies/asterion_coeur.json",
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -36301,6 +36338,12 @@
    "fr": "Dossiers suivants…",
    "where": [
     "editors/shared/EditorExplorer.cpp"
+   ]
+  },
+  {
+   "fr": "Double battement",
+   "where": [
+    "data/enemies/pulsine.json"
    ]
   },
   {
@@ -47045,6 +47088,18 @@
    ]
   },
   {
+   "fr": "Fils collants",
+   "where": [
+    "data/enemies/tisseline.json"
+   ]
+  },
+  {
+   "fr": "Fils tendus",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "filtre",
    "where": [
     "ui/screens/GiftsScene.cpp"
@@ -51384,6 +51439,12 @@
    "fr": "Gouttambre",
    "where": [
     "data/enemies/gouttambre.json"
+   ]
+  },
+  {
+   "fr": "Gouttes de cœur",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -66023,6 +66084,12 @@
    ]
   },
   {
+   "fr": "Le Cœur bat une dernière fois : glisse-toi entre les gouttes !",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Le cœur cosmique",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -66179,6 +66246,12 @@
    ]
   },
   {
+   "fr": "Le Cœur de l'Outremonde",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "LE CŒUR DE L'ÉTOILE",
    "where": [
     "data/levels/noyau_02.json"
@@ -66272,6 +66345,12 @@
    ]
   },
   {
+   "fr": "Le cœur du monde caché, debout sur ses huit racines tressées, une de chaque fil que Nova a trouvé. Il bat deux fois, et tout l'Outremonde bat avec lui.",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Le Cœur effondré",
    "where": [
     "data/music/tracks.json",
@@ -66295,6 +66374,18 @@
    "fr": "Le cœur est à nu ({0}) : frappez sa lumière entre les côtes.",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le Cœur lui-même",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "LE CŒUR LUI-MÊME, AU FOND DE L'OUTREMONDE",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -66340,6 +66431,12 @@
    "fr": "Le Cœur s'ouvre quand les sept Gigaboss sont tombés : aucun groupe n'y est entré.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Le Cœur tire sur ses huit fils : ses perles tournent, ton écho se lève !",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -69011,6 +69108,12 @@
    "fr": "LE PREMIER",
    "where": [
     "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le premier battement",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -72420,6 +72523,12 @@
    "fr": "Les huit aubes",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Les huit fils",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -81058,6 +81167,12 @@
    ]
   },
   {
+   "fr": "Navetine",
+   "where": [
+    "data/enemies/navetine.json"
+   ]
+  },
+  {
    "fr": "Navigateur",
    "where": [
     "data/achievements/achievements.json"
@@ -83243,6 +83358,12 @@
    ]
   },
   {
+   "fr": "Nouette",
+   "where": [
+    "data/enemies/nouette.json"
+   ]
+  },
+  {
    "fr": "NOUVEAU",
    "where": [
     "ui/screens/AdminScene.cpp",
@@ -84428,6 +84549,12 @@
    ]
   },
   {
+   "fr": "Nœud coulant",
+   "where": [
+    "data/enemies/nouette.json"
+   ]
+  },
+  {
    "fr": "Nœud de liane",
    "where": [
     "data/enemies/jardinier_noeud.json",
@@ -84443,6 +84570,7 @@
   {
    "fr": "Nœuds",
    "where": [
+    "data/enemies/coeur_lui_meme.json",
     "data/raids/horloger_sheets.json"
    ]
   },
@@ -85381,6 +85509,12 @@
    "fr": "Onde du cœur",
    "where": [
     "data/enemies/heartbreaker.json"
+   ]
+  },
+  {
+   "fr": "Onde du pouls",
+   "where": [
+    "data/enemies/valvule.json"
    ]
   },
   {
@@ -86971,6 +87105,12 @@
   },
   {
    "fr": "Outremonde › Conduits",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Cœur de l'Outremonde",
    "where": [
     "ui/widgets/FolderList.cpp"
    ]
@@ -89928,6 +90068,12 @@
    "fr": "pas plus rapide",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Pas repris",
+   "where": [
+    "data/enemies/redite.json"
    ]
   },
   {
@@ -95857,6 +96003,12 @@
    ]
   },
   {
+   "fr": "Pouls",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Poumon gauche",
    "where": [
     "data/raids/asterion/torse/branch.json"
@@ -98681,6 +98833,12 @@
    "fr": "Pulsation du cœur toutes les 75 s dans les galeries basses (étages sûrs)",
    "where": [
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "Pulsine",
+   "where": [
+    "data/enemies/pulsine.json"
    ]
   },
   {
@@ -102483,6 +102641,12 @@
    "fr": "Redimensionner",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
+   "fr": "Redite",
+   "where": [
+    "data/enemies/redite.json"
    ]
   },
   {
@@ -106853,6 +107017,13 @@
    "fr": "Ronde des fouets",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Ronde des huit",
+   "where": [
+    "data/enemies/chapelet.json",
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -122527,6 +122698,12 @@
    ]
   },
   {
+   "fr": "Tisseline",
+   "where": [
+    "data/enemies/tisseline.json"
+   ]
+  },
+  {
    "fr": "Tisseuse",
    "where": [
     "data/enemies/weaver.json"
@@ -123958,6 +124135,18 @@
    "fr": "Tout est fait dans cette zone : avancez vers les passages.",
    "where": [
     "ui/screens/RaidGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Tout est noué",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "Tout est noué : le Cœur frappe coup sur coup !",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -127367,6 +127556,12 @@
    ]
   },
   {
+   "fr": "Un fuseau qui flotte, quatre longs fils pour bras. Elle lance un éventail de fils qui collent et ralentissent.",
+   "where": [
+    "data/enemies/tisseline.json"
+   ]
+  },
+  {
    "fr": "Un gain ne compte que s'il tient jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
@@ -128005,6 +128200,12 @@
    "fr": "Un petit dragon des volcans de Drakonys. Il crache des boules de feu et fond sur sa proie.",
    "where": [
     "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Un petit nœud de trois fils autour d'un caillou de pierre chair. Il trottine vers toi et te lance une boucle.",
+   "where": [
+    "data/enemies/nouette.json"
    ]
   },
   {
@@ -128792,6 +128993,12 @@
    ]
   },
   {
+   "fr": "Une bobine de pierre chair, toute enroulée de tresse. Elle se jette en roulant droit devant ; défaite, sa tresse tombe en deux Nouettes.",
+   "where": [
+    "data/enemies/bobinelle.json"
+   ]
+  },
+  {
    "fr": "Une bogue hérissée qui se referme et roule droit devant elle ; elle reste sonnée quand elle heurte un mur.",
    "where": [
     "data/enemies/bogue.json"
@@ -128922,6 +129129,12 @@
    "fr": "Une carte graphique qui ne tient pas une texture aussi grande l'affiche à la plus grande échelle qu'elle tient (×2, sinon celle de l'original) ; en mode Auto, la mémoire réservée aux textures haute résolution ne change pas.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Une chambre du cœur qui marche sur deux piliers. Quand elle bat, le sol bat avec elle : saute au battement.",
+   "where": [
+    "data/enemies/pulsine.json"
    ]
   },
   {
@@ -129637,6 +129850,12 @@
    ]
   },
   {
+   "fr": "Une navette de tisserand qui vole, un fil d'or derrière elle. Elle passe à travers la trame et ressort juste derrière toi.",
+   "where": [
+    "data/enemies/navetine.json"
+   ]
+  },
+  {
    "fr": "Une niche cachée dans le puits !",
    "where": [
     "data/levels/glacior_02.json"
@@ -130212,6 +130431,12 @@
    ]
   },
   {
+   "fr": "Une souche de pierre chair couronnée de huit perles, une de chaque fil. Il les fait tourner loin autour de lui : attends le trou.",
+   "where": [
+    "data/enemies/chapelet.json"
+   ]
+  },
+  {
    "fr": "Une startpos est déjà là",
    "where": [
     "ui/screens/TrainingSession.cpp"
@@ -130353,6 +130578,12 @@
    "fr": "une valeur par boss ({0}) et par embuscade ({1}) du tracé du niveau",
    "where": [
     "server/src/challenges.ts"
+   ]
+  },
+  {
+   "fr": "Une valve du Cœur sortie du sol, trois lèvres fermées sur son cœur. Elle s'ouvre au battement et son pouls part en anneau, avec une seule brèche.",
+   "where": [
+    "data/enemies/valvule.json"
    ]
   },
   {
@@ -131940,6 +132171,12 @@
    "fr": "Validés",
    "where": [
     "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Valvule",
+   "where": [
+    "data/enemies/valvule.json"
    ]
   },
   {
@@ -147079,6 +147316,7 @@
    "fr": "Écho",
    "where": [
     "data/cosmetics/cosmetics.json",
+    "data/enemies/coeur_lui_meme.json",
     "ui/screens/CollectionScene.cpp"
    ]
   },
