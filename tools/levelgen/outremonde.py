@@ -2438,7 +2438,6 @@ for rid in sorted(rooms):
 
 # 2.192, étape 2 : les coffres à clés, leurs clés, l'Épicerie (dans les places restées libres : rien d'autre ne bouge).
 # Those delivered are written in LIVRES; those of a release to come are drawn, among the rooms no type has built.
-outremonde_secrets.poser(G)  # 2.243: after every room is laid; new ids only, nothing delivered moves
 om_objets, drawn = outremonde_om_objets.poser(L, rooms, depth, age, [m["id"] for m in meta_rooms if m["kind"] == "salle" and "type" not in m and m["region"] not in PROPRES], floor_spots)
 if drawn and "--freeze" in sys.argv:
     sys.exit("The chests and the keys of the release %s are not in LIVRES (outremonde_om_objets.py) yet: run without --freeze\n"
@@ -2859,6 +2858,9 @@ for o in d["objects"]:
         forces[f] = forces.get(f, 0) + 1
 del _salle_de
 print("force selon la profondeur : %s" % ", ".join("× %g : %d" % (f, n) for f, n in sorted(forces.items())))
+# 2.243 : les recoins qu'une forme seule atteint, après tout le reste (les coffres, les passages des formes, les créatures,
+# Garnir) : ils ne déplacent rien de ce qui est posé avant eux ; ids nouveaux, livrés dans outremonde_secrets_livres.txt.
+passages = passages + outremonde_secrets.poser(G)
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the

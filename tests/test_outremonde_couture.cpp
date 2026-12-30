@@ -359,6 +359,15 @@ TEST_CASE("outremonde couture: in the Mer de nuages, the balises and what is kep
         if (o.type == "player_start") start = &o;
         if (!outremonde::keptOnceTaken(o) && o.type != "checkpoint") continue;
         if (o.prop<bool>("hidden", false)) continue;  // the Berger's heart: his to give, once beaten
+        // 2.243: behind a door only a form passes (metadata.outremonde.passages): Nova never reaches it, the form does
+        // (cosmic_tests "secrets").
+        bool forme = false;
+        if (const Json ps = jfield(jfield(nuages->metadata, "outremonde"), "passages"); ps.is_array())
+            for (const Json& p : ps)
+                if (const Json r = jfield(p, "rect"); r.is_array() && r.size() == 4 &&
+                    Rect{r[0].get<float>(), r[1].get<float>(), r[2].get<float>(), r[3].get<float>()}.contains(o.rect.center()))
+                    forme = true;
+        if (forme) continue;
         // Over a lifting cloud: the solver's (it rides it); in the air, high above.
         bool haut = false;
         for (const LevelObject& m : nuages->objects)
