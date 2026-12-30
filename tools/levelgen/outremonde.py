@@ -2518,6 +2518,7 @@ if drawn and "--freeze" in sys.argv:
              "and copy there what is printed. Nothing was written." % ", ".join(map(str, drawn)))
 # Étape 3: what only a form of Nova reaches (after everything else: no id before it changes).
 passages = outremonde_formes.lay(L, rooms, room_of, meta_rooms, (CW, CH), SEUIL)
+passages += [q for r in sorted(outremonde_lacs.PASSAGES) for q in outremonde_lacs.PASSAGES[r]]  # 2.241: the boxes of the forms in the grottoes of the drowned rooms of the Lacs
 
 # 2.193: the Onde énergétique, early on the open route (the third room after the Seuil), in a place left free, written here
 # and never edited once released: after everything else (the passages too) and without a draw, so that no released object moves nor changes id.
