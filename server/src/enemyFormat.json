@@ -1447,6 +1447,16 @@
     "of": "mountAttack",
     "type": "list"
    },
+   "current": {
+    "default": "1",
+    "max": 1.0,
+    "min": 0.0,
+    "type": "number"
+   },
+   "dive": {
+    "default": "false",
+    "type": "bool"
+   },
    "effortCost": {
     "default": "30",
     "max": 1000.0,
@@ -1509,6 +1519,10 @@
     "max": 1000.0,
     "min": 0.0,
     "type": "number"
+   },
+   "surf": {
+    "default": "false",
+    "type": "bool"
    },
    "tameRatio": {
     "default": "0.35",
@@ -3817,6 +3831,19 @@
     "telegraph_crue",
     "telegraph_larmes",
     "telegraph_onde",
+    "walk"
+   ],
+   "animations/plombeline.json": [
+    "attack",
+    "death",
+    "dive",
+    "fall",
+    "hurt",
+    "idle",
+    "jump",
+    "run",
+    "swim",
+    "telegraph",
     "walk"
    ],
    "animations/pollinelle.json": [

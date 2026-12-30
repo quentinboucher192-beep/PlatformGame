@@ -949,11 +949,20 @@ std::vector<ObjectTypeInfo> build() {
         t.category = ObjCategory::Zones;
         t.defaultSize = {256, 128};
         t.editorColor = {150, 220, 255, 255};
-        t.props = {pEnum("dir", "Sens", "right", {"right", "left", "up", "down"},
-                         {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas"}),
+        // 2.241 (simulation 52): the whirlpools (cw, ccw: round its middle, « pull » towards it) and the jets (« on », « off »).
+        t.props = {pEnum("dir", "Sens", "right", {"right", "left", "up", "down", "cw", "ccw"},
+                         {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas", "Tourbillon (sens horaire)",
+                          "Tourbillon (sens inverse)"}),
                    pFloat("speed", "Force (px/s)", 120, 10, 600, 10, "Ajoutée au mouvement de Nova : on peut lutter contre"),
+                   pFloat("pull", "Tourbillon : aspiration", 0.35f, 0, 1, 0.05f, "0 : il fait tourner ; 1 : il tire droit vers son centre"),
+                   pFloat("on", "Jet : durée du jet (s)", 0, 0, 20, 0.1f, "0 : le courant ne s'arrête jamais"),
+                   pFloat("off", "Jet : pause (s)", 0, 0, 20, 0.1f, "Entre deux jets"),
+                   pFloat("warn", "Jet : bulles avant le jet (s)", 0.6f, 0, 5, 0.1f, "Des bulles l'annoncent"),
+                   pFloat("phase", "Jet : décalage (part du cycle)", 0, 0, 1, 0.05f, "Pour décaler plusieurs jets"),
                    pBool("active", "Actif", true)};
-        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.";
+        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et "
+                 "les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. "
+                 "Actions : Activer, Désactiver, Basculer.";
         add(t);
     }
     {
@@ -1400,6 +1409,10 @@ std::vector<PaletteEntry> buildPalette() {
     add("Glace qui fond", "melt_ice");
     add("Sol qui s'efface", "vanish_floor");
     add("Courant", "current");
+    add("Courant fort", "current", {{"speed", 260}});
+    add("Tourbillon", "current", {{"dir", "cw"}, {"speed", 160}, {"pull", 0.35}});
+    add("Tourbillon aspirant", "current", {{"dir", "ccw"}, {"speed", 180}, {"pull", 0.8}});
+    add("Jet d'eau", "current", {{"dir", "up"}, {"speed", 320}, {"on", 1.2}, {"off", 1.8}, {"warn", 0.6}});
     add("Clé rouge", "color_key", {{"color", "red"}});
     add("Porte à clé rouge", "key_door", {{"color", "red"}});
     add("Portail", "portal");

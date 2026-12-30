@@ -142,6 +142,7 @@ void LiquidEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
         const float top = surfaceAt(p.center().x);  // a bubble: its outline above her
         // Lot E: the top of a bubble (its upper arc, not its sides): Jump there leaps out of it (Player::tryJump).
         if (!p.inWater || top < p.waterTop) p.waterLeap = bubble() && top < shape_.core().y - shape_.ry * 0.5f;
+        if (!p.inWater || top < p.waterTop) p.waterSlope = bubble() ? 0.0f : (surfaceAt(p.center().x + 8.0f) - surfaceAt(p.center().x - 8.0f)) / 16.0f;
         p.waterTop = p.inWater ? std::min(p.waterTop, top) : top;  // 2.168: the highest surface (a swimming creature)
         p.inWater = true;
         return;

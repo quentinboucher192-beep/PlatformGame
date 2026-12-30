@@ -307,7 +307,12 @@ public:
     /// L'Outremonde: the core of a light holds her Ombre this step (LightEntity sets it, stepFormes reads it).
     bool lit = false;
     float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
-    bool waterLeap = false;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
+    bool waterLeap = false;
+    /// Simulation 52: the slope of that surface under her (dy/dx, > 0: going down to the right), for a mount that surfs.
+    float waterSlope = 0.0f;
+    /// Simulation 52 (CurrentEntity): the share of a current's push she takes: her mount's (EnemyMount::current), none
+    /// during the tail stroke of one that surfs (it goes through a current or a jet); 1 on foot.
+    float currentShare() const;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
     /// Simulation 50 (game/player/LavaSuit.h): she wears the lava suit (kept by the world for the whole run), and she is in a
     /// pool of lava this step (set by the world, as inWater: she swims there while the reserve lasts).
     bool lavaSuit = false;

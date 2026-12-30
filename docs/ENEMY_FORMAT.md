@@ -539,6 +539,9 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 | `effortSpeed` | nombre | `170` | 20 à 600 | vitesse du vol, de l'escalade ou de la nage (px/s) |
 | `glide` | nombre | `1` | 0,5 à 2 | (2.236) × la descente d'un volant en vol plané (sous 1 : il plane plus longtemps) |
 | `lava` | booléen | `false` | | (2.242, simulation 50) elle flotte sur la lave : montée, elle vogue sur un bassin de lave à 6 px de fond, monte et descend avec ses vagues, dévale leurs pentes (elle surfe), Saut la fait bondir ; on n'en descend qu'au sol ; un geyser de lave la brûle (elle s'enfuit, Nova tombe, épargnée 1 s par les jets). Sauvage, la lave ne la tue pas. Clips en plus : `float` (à flot, immobile), `surf` (à flot, en mouvement). Exemple : la Scorielle (`tools/contentgen/outremonde.py`, planche `tools/assetgen/characters/outremonde_scorielle.py`) |
+| `current` | nombre | `1` | 0 – 1 | (2.241, simulation 52) la part de la poussée d'un courant qu'elle subit, montée ou sauvage (1 : comme Nova ; 0,25 : la Plombeline, qui nage contre les plus forts) |
+| `surf` | booléen | `false` | | (2.241, simulation 52, nageuse) à la surface, elle chevauche l'eau à 40 % de sa hauteur, monte et descend avec la houle et dévale ses pentes ; son coup de queue (Saut) traverse un courant ou un jet. Exemple : l'Ondoyelle |
+| `dive` | booléen | `false` | | (2.241, simulation 52, nageuse) laissée à elle-même sous l'eau, elle garde sa profondeur (elle ne remonte plus) ; Bas l'envoie au fond plus vite. Clip en plus : `dive` (elle descend, le nez en avant). Exemple : la Plombeline (`tools/contentgen/outremonde.py`, planche `tools/assetgen/characters/outremonde_plombeline.py`) |
 | `hp` | nombre | `6` | 1 à 1000 | ses PV une fois domptée |
 | `jump` | nombre | `1.15` | 0,5 à 2 | saut (× celui de Nova) |
 | `kind` | liste | `runner` | `runner`, `flyer`, `climber`, `swimmer` | coureur, volant, grimpeur (s'accroche aux murs), nageur |

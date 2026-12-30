@@ -8,6 +8,8 @@
 
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/enemies/Enemy.h"
+#include "game/gameplay/entities/Mechanics6.h"
 #include "game/outremonde/Formes.h"
 
 namespace cosmic {
@@ -175,22 +177,157 @@ Vec2 currentDir(const std::string& d) {
 }
 }  // namespace
 
+void CurrentEntity::init(GameWorld& /*w*/) {
+    const std::string d = obj_.propStr("dir", "right");
+    spin_ = d == "cw" ? 1 : d == "ccw" ? -1 : 0;
+    running_ = obj_.prop<bool>("active", true);
+    cycle(0.0f);
+}
+
+void CurrentEntity::cycle(float t) {
+    // A jet (« on » > 0 and « off » > 0): « on » s beating, then « off » s still, the last « warn » s of which bubble.
+    const float on = obj_.prop<float>("on", 0.0f), off = obj_.prop<float>("off", 0.0f);
+    if (on <= 0.0f || off <= 0.0f) {
+        on_ = true, warn_ = 0.0f;
+        return;
+    }
+    const float period = on + off;
+    float u = std::fmod(t + obj_.prop<float>("phase", 0.0f) * period, period);
+    if (u < 0.0f) u += period;
+    on_ = u < on;
+    const float warn = std::clamp(obj_.prop<float>("warn", 0.6f), 0.0f, off);
+    warn_ = !on_ && warn > 0.0f && u >= period - warn ? (u - (period - warn)) / warn : 0.0f;
+}
+
+Vec2 CurrentEntity::pushAt(Vec2 c, float dt) const {
+    if (!running_ || !on_) return {};
+    const float speed = obj_.prop<float>("speed", 120.0f) * dt;
+    if (!spin_) return currentDir(obj_.propStr("dir", "right")) * speed;
+    // A whirlpool: round its middle (its ellipse), drawn towards it by « pull » (0: it goes round, 1: straight in).
+    const Vec2 m = box.center();
+    const float rx = std::max(1.0f, box.w * 0.5f), ry = std::max(1.0f, box.h * 0.5f);
+    const Vec2 r = c - m;
+    const float e = (r.x * r.x) / (rx * rx) + (r.y * r.y) / (ry * ry);
+    if (e > 1.0f) return {};
+    const float len = std::sqrt(r.x * r.x + r.y * r.y);
+    if (len < 2.0f) return {};
+    const Vec2 u{r.x / len, r.y / len};
+    const Vec2 t{-u.y * static_cast<float>(spin_), u.x * static_cast<float>(spin_)};  // y down: (−y, x) turns clockwise
+    const float pull = std::clamp(obj_.prop<float>("pull", 0.35f), 0.0f, 1.0f);
+    Vec2 v = t * (1.0f - pull) + u * -pull;
+    const float vl = std::sqrt(v.x * v.x + v.y * v.y);
+    if (vl > 0.0f) v = v * (1.0f / vl);
+    v = v * speed;
+    const float in = -(v.x * u.x + v.y * u.y);  // never past the middle in one step
+    if (in > len) v = v * (len / in);
+    return v;
+}
+
 void CurrentEntity::fixedUpdate(GameWorld& w, float dt) {
-    if (!obj_.prop<bool>("active", true)) return;
-    const Vec2 d = currentDir(obj_.propStr("dir", "right")) * (obj_.prop<float>("speed", 120.0f) * dt);
+    if (w.simulationVersion() < kStrongCurrentsSimulation) {  // the rules of 51 and before: the players only, straight
+        if (!obj_.prop<bool>("active", true)) return;
+        const Vec2 d = currentDir(obj_.propStr("dir", "right")) * (obj_.prop<float>("speed", 120.0f) * dt);
+        w.forEachPlayer([&](Player& p) {
+            if (!p.alive() || !p.box.intersects(box)) return;
+            w.physics().move(p.box, p.forme() == outremonde::Forme::Poisson ? d * w.formesReglages()[outremonde::Reglage::PoissonCourant] : d, p.moveOptions());
+            if (d.y < 0.0f) p.vel.y = std::min(p.vel.y, 0.0f);  // a rising current holds a fall
+        });
+        return;
+    }
+    clock_ += dt;
+    cycle(clock_);
+    if (!running_ || !on_) return;
     w.forEachPlayer([&](Player& p) {
         if (!p.alive() || !p.box.intersects(box)) return;
-        w.physics().move(p.box, p.forme() == outremonde::Forme::Poisson ? d * w.formesReglages()[outremonde::Reglage::PoissonCourant] : d, p.moveOptions());
+        Vec2 d = pushAt(p.box.center(), dt) * p.currentShare();  // her mount fights it (EnemyMount::current)
+        if (p.forme() == outremonde::Forme::Poisson && !p.mounted()) d = d * w.formesReglages()[outremonde::Reglage::PoissonCourant];
+        if (d.x == 0.0f && d.y == 0.0f) return;
+        w.physics().move(p.box, d, p.moveOptions());
         if (d.y < 0.0f) p.vel.y = std::min(p.vel.y, 0.0f);  // a rising current holds a fall
     });
+    // The creatures (a boss holds its ground; the heavy ones by their knockback resistance; a wild mount by its share).
+    for (auto& e : w.enemies()) {
+        if (!e->alive() || e->frozen() || e->def().isBoss || !e->box.intersects(box) || !w.zoneAwake(e->zone)) continue;
+        float k = 1.0f - std::clamp(e->def().knockbackResist, 0.0f, 1.0f);
+        if (e->def().mount) k *= e->def().mount->current;
+        if (k <= 0.0f) continue;
+        const Vec2 d = pushAt(e->box.center(), dt) * k;
+        if (d.x != 0.0f || d.y != 0.0f) e->drift(w, d);
+    }
+    // The crates no one carries.
+    for (LevelEntity* o : w.weights())
+        if (auto* c = dynamic_cast<CarryBlockEntity*>(o); c && !c->removed && !c->carried() && c->box.intersects(box)) {
+            const Vec2 d = pushAt(c->box.center(), dt);
+            if (d.x != 0.0f || d.y != 0.0f) c->drift(w, d);
+        }
+}
+
+bool CurrentEntity::handleAction(GameWorld& /*w*/, const std::string& action, const Json&) {
+    if (action == "activate" || action == "enable" || action == "open") running_ = true;
+    else if (action == "disable" || action == "close") running_ = false;
+    else if (action == "toggle") running_ = !running_;
+    else return false;
+    return true;
+}
+
+void CurrentEntity::digest(std::vector<float>& out) const {
+    if (clock_ <= 0.0f) return;  // the rules of 51 and before: nothing (their digests as before)
+    out.push_back(clock_);
+    out.push_back(running_ ? 1.0f : 0.0f);
+}
+
+bool CurrentEntity::loopReset(GameWorld& /*w*/) {
+    clock_ = 0.0f;
+    running_ = obj_.prop<bool>("active", true);
+    cycle(0.0f);
+    return true;
 }
 
 void CurrentEntity::update(GameWorld&, float dt) { scroll_ = std::fmod(scroll_ + obj_.prop<float>("speed", 120.0f) * dt, 64.0f); }
 
 void CurrentEntity::render(RenderContext& ctx) {
-    const Vec2 d = currentDir(obj_.propStr("dir", "right"));
     const Color c{150, 220, 255, 255};
-    ctx.r.fillWorldRect(box, c.withAlphaF(0.06f));
+    const bool live = ctx.editor || (running_ && on_);
+    if (spin_) {
+        // A whirlpool: arcs turning round its middle, tighter towards it.
+        const Vec2 m = box.center();
+        const float rx = box.w * 0.5f, ry = box.h * 0.5f;
+        ctx.r.fillWorldRect(box, c.withAlphaF(live ? 0.03f : 0.01f));
+        if (!live && warn_ <= 0.0f) {
+            if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+            return;
+        }
+        const float turn = ctx.time * (obj_.prop<float>("speed", 120.0f) / std::max(24.0f, std::min(rx, ry))) * static_cast<float>(spin_);
+        for (int ring = 1; ring <= 4; ++ring) {
+            const float f = static_cast<float>(ring) / 4.0f;
+            for (int k = 0; k < 3 + ring; ++k) {
+                const float a0 = turn * (1.4f - f * 0.6f) + static_cast<float>(k) * 6.2831853f / static_cast<float>(3 + ring);
+                Vec2 prev{m.x + std::cos(a0) * rx * f, m.y + std::sin(a0) * ry * f};
+                for (int s = 1; s <= 5; ++s) {
+                    const float a = a0 + static_cast<float>(s) * 0.12f * static_cast<float>(spin_);
+                    const float g = f * (1.0f - 0.02f * static_cast<float>(s));
+                    const Vec2 q{m.x + std::cos(a) * rx * g, m.y + std::sin(a) * ry * g};
+                    ctx.r.drawWorldLine(prev, q, c.withAlphaF((live ? 0.4f : 0.15f + 0.25f * warn_) * (0.4f + 0.6f * f)), 1.5f);
+                    prev = q;
+                }
+            }
+        }
+        if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+        return;
+    }
+    const Vec2 d = currentDir(obj_.propStr("dir", "right"));
+    ctx.r.fillWorldRect(box, c.withAlphaF(live ? 0.06f : 0.02f));
+    if (!live) {
+        // A jet between two beats: a few bubbles along its mouth, more as it comes.
+        if (warn_ > 0.0f)
+            for (float y = box.y + 6.0f; y < box.bottom(); y += 16.0f)
+                for (float x = box.x + 6.0f; x < box.right(); x += 32.0f) {
+                    const float j = std::sin(ctx.time * 9.0f + x * 0.3f + y * 0.7f);
+                    ctx.r.fillWorldRect({x + j * 2.0f, y, 3.0f, 3.0f}, c.withAlphaF(0.2f + 0.5f * warn_));
+                }
+        if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+        return;
+    }
     // Streaks running along it.
     for (float y = box.y + 8.0f; y < box.bottom(); y += 24.0f)
         for (float x = box.x + 8.0f; x < box.right(); x += 64.0f) {

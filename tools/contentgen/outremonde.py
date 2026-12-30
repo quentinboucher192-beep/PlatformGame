@@ -2355,6 +2355,9 @@ def montures():
     n["mount"] = {"kind": "swimmer", "tameRatio": 0.35, "hp": 6, "stamina": 120, "staminaRegen": 35,
                   "effortCost": 12, "effortSpeed": 305, "speed": 0.85, "jump": 0.9, "seat": 0.52,
                   "accel": 1.2, "weight": 1.15,
+                  # 2.241 (simulation 52): à la surface elle surfe les vagues, remonte un courant (la moitié de sa poussée) et
+                  # passe un jet d'un coup de queue (game/player/WaterMounts.h).
+                  "current": 0.5, "surf": True,
                   "attacks": [_monture_attaque("Jet d'eau", "breath", 1, 12, 0.6, 240, speed=320, projectile="bulle_fond",
                                                effect="splash_water", sound="sounds/story_bubbles.wav"),
                               _monture_attaque("Ondulation", "charge", 2, 22, 1.3, 180, speed=520, effect="splash_water",
@@ -2362,6 +2365,28 @@ def montures():
                               _monture_attaque("Morsure pâle", "bite", 2, 5, 0.35, 26, **bite)]}
     n["outremonde"] = "lacs"
     out.append(n)
+    # 2.241, la monture qui plonge des Lacs : une raie lestée d'un dôme de calcaire perlé, qui coule là où l'Ondoyelle flotte.
+    # Laissée à elle-même sous l'eau, elle garde sa profondeur (« dive ») ; un courant ne la pousse qu'au quart (« current ») :
+    # elle nage contre les plus forts. Face à l'Ondoyelle : effortSpeed -25 %, speed -30 %, jump -22 %, weight +40 %.
+    pl = enemy("plombeline", "Plombeline",
+               "Une raie lourde des lacs profonds, sous un dôme de calcaire semé de perles des grottes : elle coule comme du "
+               "plomb là où l'Ondoyelle flotte, et broute le fond. Domptée, elle garde sa profondeur avec Nova sur le dos et "
+               "nage contre les courants les plus forts.",
+               "ground", [36, 18], 12,
+               [_atk("coup_de_dome", "Coup de dôme", "melee", 1, 40, 0.5, 0.2, 0.6, 1.8, *CLASSIC, knockback=220,
+                     hitEffect="splash_water", sound="sounds/pound_impact.wav")],
+               speed=30, chase=1.3, knockback=0.6, detect=160, attack_range=40, preferred=40, score=220,
+               drops=[energy(0.5), health(0.4)], light=CORAL, radius=22)
+    pl["mount"] = {"kind": "swimmer", "tameRatio": 0.4, "hp": 9, "stamina": 140, "staminaRegen": 30,
+                   "effortCost": 10, "effortSpeed": 230, "speed": 0.6, "jump": 0.7, "seat": 0.55,
+                   "accel": 0.9, "weight": 1.6, "current": 0.25, "dive": True,
+                   "attacks": [_monture_attaque("Coup de dôme", "charge", 2, 20, 1.2, 140, speed=420, effect="splash_water",
+                                                sound="sounds/pound_impact.wav"),
+                               _monture_attaque("Remous", "stomp", 2, 26, 1.6, 56, effect="splash_water",
+                                                sound="sounds/story_bubbles.wav"),
+                               _monture_attaque("Morsure", "bite", 2, 5, 0.4, 26, **bite)]}
+    pl["outremonde"] = "lacs"
+    out.append(pl)
     # 2.242, la monture de lave de la Forge noyée : une raie sous une carapace de scorie, un coureur lourd et lent sur la
     # terre, qui flotte sur la lave (« lava », game/player/LavaSuit.h) : domptée, elle y vogue avec Nova, monte et descend
     # avec ses vagues et dévale leurs pentes. Un geyser de lave la brûle (elle s'enfuit, Nova tombe). Face au drake

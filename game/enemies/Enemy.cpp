@@ -798,6 +798,15 @@ void Enemy::enterPhase(GameWorld& w, int next) {
     w.emit(objectId_, "bossPhase", {{"phase", phase_ + 1}});
 }
 
+void Enemy::drift(GameWorld& w, Vec2 d) {
+    if (skyborne() || state_ == EnemyState::Egg) return;
+    MoveOptions opt;
+    opt.isEnemy = true;
+    opt.dropThrough = dropThrough_;
+    w.physics().move(box, d, opt);
+    if (d.y < 0.0f) vel.y = std::min(vel.y, 0.0f);
+}
+
 void Enemy::applyPhysics(GameWorld& w, float dt) {
     MoveOptions opt;
     opt.isEnemy = true;

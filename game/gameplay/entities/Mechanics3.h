@@ -4,6 +4,7 @@
 // only the factory and their own file see them.
 
 #include "game/gameplay/entities/MechanicArt.h"
+#include "game/player/WaterMounts.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -54,16 +55,34 @@ private:
 };
 
 /// A current (wind, water): whoever is inside is carried along « dir » at « speed » px/s, on top of their own
-/// movement (it can be fought).
+/// movement (it can be fought). Simulation 52 (game/player/WaterMounts.h): it carries the creatures, the crates no one carries
+/// and the mounts too (a mount's « current » share), turns as a whirlpool (« dir » cw / ccw, « pull » towards its middle)
+/// and beats on a cycle (« on » s on, « off » s off, « warn » s of bubbles first, « phase » a share of its period): a jet.
 class CurrentEntity : public LevelEntity {
 public:
     using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
     void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
+    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
+    void digest(std::vector<float>& out) const override;
+    bool loopReset(GameWorld& w) override;
+    /// The push on a body whose centre is at `c`, for one step of `dt` (px), its share `k` (1: all of it). Zero outside its
+    /// reach (a whirlpool: its ellipse), off, or warning (a jet between two beats).
+    Vec2 pushAt(Vec2 c, float dt) const;
+    bool vortex() const { return spin_ != 0; }
+    bool blowing() const { return running_ && on_; }
+    float warning() const { return warn_; }  // 0..1: a jet about to beat (display)
 
 private:
+    void cycle(float t);
     float scroll_ = 0.0f;  // display
+    float clock_ = 0.0f;   // simulation 52: its cycle's clock (a jet)
+    bool running_ = true;  // « active », Activer / Désactiver
+    bool on_ = true;       // a jet: beating now
+    float warn_ = 0.0f;
+    int spin_ = 0;  // 1: clockwise, -1: the other way, 0: a straight current
 };
 
 /// A coloured key: taken on touch, it follows its carrier until it opens the « key_door » of its colour. Taken,
