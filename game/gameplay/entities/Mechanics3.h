@@ -55,7 +55,7 @@ private:
 };
 
 /// A current (wind, water): whoever is inside is carried along « dir » at « speed » px/s, on top of their own
-/// movement (it can be fought). Simulation 52 (game/player/WaterMounts.h): it carries the creatures, the crates no one carries
+/// movement (it can be fought). Simulation 53 (game/player/WaterMounts.h): it carries the creatures, the crates no one carries
 /// and the mounts too (a mount's « current » share), turns as a whirlpool (« dir » cw / ccw, « pull » towards its middle)
 /// and beats on a cycle (« on » s on, « off » s off, « warn » s of bubbles first, « phase » a share of its period): a jet.
 class CurrentEntity : public LevelEntity {
@@ -78,7 +78,7 @@ public:
 private:
     void cycle(float t);
     float scroll_ = 0.0f;  // display
-    float clock_ = 0.0f;   // simulation 52: its cycle's clock (a jet)
+    float clock_ = 0.0f;   // simulation 53: its cycle's clock (a jet)
     bool running_ = true;  // « active », Activer / Désactiver
     bool on_ = true;       // a jet: beating now
     float warn_ = 0.0f;

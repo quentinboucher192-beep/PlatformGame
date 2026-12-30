@@ -348,6 +348,8 @@ bool EnemyEditorScene::mechanicsFields(float x, float& y, float w) {
                 }
                 c |= ui.numberField(id + "_spr", br.field("Écart (°)"), a.spread, 1, 0, 90, "%.0f");
                 c |= ui.textField(id + "_proj", br.field("Tir (clip)"), a.projectile, "fireball", 40);
+                c |= ui.toggle(id + "_fire", {x, y, w, ui.s(42)}, "Tir de feu (fond les cristaux)", a.fire);
+                y += ui.s(50);
             }
             c |= ui.textField(id + "_fx", br.field("Effet à l'impact"), a.effect, "hit_spark", 40);
             if (ui.button(id + "_del", {x, y, w, ui.s(40)}, "Retirer cette attaque")) remove = static_cast<int>(i);

@@ -224,7 +224,7 @@ Vec2 CurrentEntity::pushAt(Vec2 c, float dt) const {
 }
 
 void CurrentEntity::fixedUpdate(GameWorld& w, float dt) {
-    if (w.simulationVersion() < kStrongCurrentsSimulation) {  // the rules of 51 and before: the players only, straight
+    if (w.simulationVersion() < kStrongCurrentsSimulation) {  // the rules of 52 and before: the players only, straight
         if (!obj_.prop<bool>("active", true)) return;
         const Vec2 d = currentDir(obj_.propStr("dir", "right")) * (obj_.prop<float>("speed", 120.0f) * dt);
         w.forEachPlayer([&](Player& p) {
@@ -271,7 +271,7 @@ bool CurrentEntity::handleAction(GameWorld& /*w*/, const std::string& action, co
 }
 
 void CurrentEntity::digest(std::vector<float>& out) const {
-    if (clock_ <= 0.0f) return;  // the rules of 51 and before: nothing (their digests as before)
+    if (clock_ <= 0.0f) return;  // the rules of 52 and before: nothing (their digests as before)
     out.push_back(clock_);
     out.push_back(running_ ? 1.0f : 0.0f);
 }

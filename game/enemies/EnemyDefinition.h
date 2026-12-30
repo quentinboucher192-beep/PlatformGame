@@ -403,6 +403,9 @@ struct MountAttack {
     std::string projectile = "fireball";  // breath: the clip of its shots
     std::string effect = "hit_spark";     // where it lands
     std::string sound = "sounds/slash.wav";
+    /// Simulation 52 (kFireShotSimulation): its shots are fire (breath): they melt the melting crystals (« crystal_melt »)
+    /// they hit. false (the default, never written): as before.
+    bool fire = false;
 };
 const char* mountAttackKindLabel(const std::string& kind);
 
@@ -427,7 +430,7 @@ struct EnemyMount {
     /// rides its waves and surfs their slopes, the lava never touching her; a lava geyser burns it (it runs away, she falls).
     /// Wild, the lava never kills it either. false (the default, never written): as before.
     bool lava = false;
-    /// 2.241 (simulation 52, kStrongCurrentsSimulation), Les Lacs du dessous. current: its share of a current's push (ridden or
+    /// 2.241 (simulation 53, kStrongCurrentsSimulation), Les Lacs du dessous. current: its share of a current's push (ridden or
     /// wild): 1 (the default, never written) carried as Nova is, 0.25 a heavy diver that swims against it. surf (a swimmer):
     /// at the surface it rides the water, follows its waves and surfs their slopes, and its tail stroke goes through a
     /// current or a jet. dive (a swimmer): it keeps its depth when left alone (it no longer floats up), Down sends it to

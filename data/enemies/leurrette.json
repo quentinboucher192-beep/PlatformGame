@@ -1,0 +1,103 @@
+{
+  "format": "cosmic.enemy",
+  "id": "leurrette",
+  "name": "Leurrette",
+  "description": "Un ver luisant qui flotte dans le noir. Quand tu approches, il y en a trois : une seule est vraie.",
+  "family": "flying",
+  "animation": "animations/leurrette.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 220,
+  "attackRange": 220,
+  "loseRange": 280,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "lueurs_perdues",
+      "name": "Lueurs perdues",
+      "type": "mirror",
+      "damage": 0,
+      "range": 220,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "duration": 6.0,
+      "sound": "sounds/mirror_split.wav"
+    },
+    {
+      "id": "grain_de_lueur_froide",
+      "name": "Grain de lueur froide",
+      "type": "projectile",
+      "damage": 1,
+      "range": 180,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "lueur",
+      "projectileSpeed": 110,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "projectileRadius": 4,
+      "knockback": 110,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/story_glow.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.1
+      }
+    ]
+  },
+  "light": {
+    "color": "#eef0ff",
+    "radius": 40
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "galeries"
+}

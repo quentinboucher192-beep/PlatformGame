@@ -539,9 +539,9 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 | `effortSpeed` | nombre | `170` | 20 à 600 | vitesse du vol, de l'escalade ou de la nage (px/s) |
 | `glide` | nombre | `1` | 0,5 à 2 | (2.236) × la descente d'un volant en vol plané (sous 1 : il plane plus longtemps) |
 | `lava` | booléen | `false` | | (2.242, simulation 50) elle flotte sur la lave : montée, elle vogue sur un bassin de lave à 6 px de fond, monte et descend avec ses vagues, dévale leurs pentes (elle surfe), Saut la fait bondir ; on n'en descend qu'au sol ; un geyser de lave la brûle (elle s'enfuit, Nova tombe, épargnée 1 s par les jets). Sauvage, la lave ne la tue pas. Clips en plus : `float` (à flot, immobile), `surf` (à flot, en mouvement). Exemple : la Scorielle (`tools/contentgen/outremonde.py`, planche `tools/assetgen/characters/outremonde_scorielle.py`) |
-| `current` | nombre | `1` | 0 – 1 | (2.241, simulation 52) la part de la poussée d'un courant qu'elle subit, montée ou sauvage (1 : comme Nova ; 0,25 : la Plombeline, qui nage contre les plus forts) |
-| `surf` | booléen | `false` | | (2.241, simulation 52, nageuse) à la surface, elle chevauche l'eau à 40 % de sa hauteur, monte et descend avec la houle et dévale ses pentes ; son coup de queue (Saut) traverse un courant ou un jet. Exemple : l'Ondoyelle |
-| `dive` | booléen | `false` | | (2.241, simulation 52, nageuse) laissée à elle-même sous l'eau, elle garde sa profondeur (elle ne remonte plus) ; Bas l'envoie au fond plus vite. Clip en plus : `dive` (elle descend, le nez en avant). Exemple : la Plombeline (`tools/contentgen/outremonde.py`, planche `tools/assetgen/characters/outremonde_plombeline.py`) |
+| `current` | nombre | `1` | 0 – 1 | (2.241, simulation 53) la part de la poussée d'un courant qu'elle subit, montée ou sauvage (1 : comme Nova ; 0,25 : la Plombeline, qui nage contre les plus forts) |
+| `surf` | booléen | `false` | | (2.241, simulation 53, nageuse) à la surface, elle chevauche l'eau à 40 % de sa hauteur, monte et descend avec la houle et dévale ses pentes ; son coup de queue (Saut) traverse un courant ou un jet. Exemple : l'Ondoyelle |
+| `dive` | booléen | `false` | | (2.241, simulation 53, nageuse) laissée à elle-même sous l'eau, elle garde sa profondeur (elle ne remonte plus) ; Bas l'envoie au fond plus vite. Clip en plus : `dive` (elle descend, le nez en avant). Exemple : la Plombeline (`tools/contentgen/outremonde.py`, planche `tools/assetgen/characters/outremonde_plombeline.py`) |
 | `hp` | nombre | `6` | 1 à 1000 | ses PV une fois domptée |
 | `jump` | nombre | `1.15` | 0,5 à 2 | saut (× celui de Nova) |
 | `kind` | liste | `runner` | `runner`, `flyer`, `climber`, `swimmer` | coureur, volant, grimpeur (s'accroche aux murs), nageur |
@@ -560,6 +560,7 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 | `cooldown` | nombre | `0.5` | 0,05 à 30 | recharge (s) |
 | `damage` | nombre | `2` | 0 à 50 | dégâts |
 | `effect` | texte | `hit_spark` | un effet | effet à l'impact |
+| `fire` | booléen | `false` | | (simulation 52) ses tirs (souffle) sont du feu : ils font fondre les cristaux fondants (`crystal_melt`) qu'ils touchent. Écrit seulement s'il est vrai. La Scorielle, la Wyverne |
 | `kind` | liste | `bite` | `bite`, `breath`, `charge`, `stomp` | morsure (devant), souffle (tirs), charge (ruée), piétinement (autour) |
 | `name` | texte | `Morsure` | 1 à 80 car. | nom affiché (bestiaire) |
 | `projectile` | texte | `fireball` | un clip de tir | dessin du souffle |
@@ -1121,7 +1122,12 @@ D'autres planches, `animations/outremonde_projectiles.json` (Racines suspendues)
 `bouffee`, `petale_gypse`, `jarre`, `filet_sable`), `animations/outremonde_projectiles_forge.json` (Forge noyée :
 `goutte_fonte`, `etincelle_fer`, `larme_scorie`, `creuset_plein`, `limaille`) puis
 `animations/outremonde_projectiles_lacs.json` (Lacs du dessous : `bulle_fond`, `larme_blanche`, `bulle_berceuse`,
-`perle_caverne`, `embrun_pale`, `lait_de_lune`), portent les clips ajoutés depuis (une planche existante n'est jamais
+`perle_caverne`, `embrun_pale`, `lait_de_lune`), puis
+`animations/outremonde_projectiles_galeries.json` (Galeries de poussière : `flocon`, `fil`, `ecaille`, `lueur`), les planches
+des régions suivantes (liste complète : `kMoreProjectiles`, `game/gameplay/Projectile.h`) et
+`animations/outremonde_projectiles_racines_tirs.json` (les tirs propres des Racines, 31 décembre : `pelote_pollen`,
+`lueur_lucelle`, `spore_brumille`, `grain_pollinelle`, `spore_morille`, `spore_vesse`, `encre`, `goutte_encre`,
+`motte_racine`, `pepin_voile`, `baie_gui`, `epine_ronce`, `souffle_elytre`), portent les clips ajoutés depuis (une planche existante n'est jamais
 redessinée, on en ajoute une) : un nom absent de la première est cherché dans les suivantes, dans cet ordre ; un nom
 présent dans plusieurs reste dessiné par la première qui l'a.
 

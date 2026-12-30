@@ -92,14 +92,14 @@ const std::vector<std::string> kMaterials = {"ruin_stone", "ancient_metal", "cry
                                              "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock",
                                              "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank",
                                              "pale_limestone", "heart_stone",
-                                             "wreck_plank", "crystal_rock", "brass_cobble", "hanging_loam", "moon_regolith"};
+                                             "wreck_plank", "crystal_rock", "brass_cobble", "hanging_loam", "moon_regolith", "packed_dust"};
 const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal ancien", "Cristal",
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
                                                   "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse",
                                                   "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée", "Banc de nuage",
                                                   "Calcaire des Lacs", "Pierre chair",
-                                                  "Planches d'épave", "Roche des cavernes", "Pavés de la Cité", "Terre suspendue", "Régolithe lunaire"};
+                                                  "Planches d'épave", "Roche des cavernes", "Pavés de la Cité", "Terre suspendue", "Régolithe lunaire", "Poussière tassée"};
 const std::vector<std::string> kPowers = {"dash",         "wave",        "shield",  "impulse", "teleport",
                                           "glide",        "ground_pound", "charge_shot", "grapple", "triple_jump",
                                           "time_slow",    "magnet",      "air_dash", "plasma_bomb",
@@ -296,11 +296,11 @@ std::vector<ObjectTypeInfo> build() {
         t.props = {pEnum("style", "Style", "ruin_bridge",
                          {"ruin_bridge", "tech_ledge", "root_branch", "basalt_ledge", "chain_grate", "ice_ledge",
                           "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge",
-                          "wreck_spar", "crystal_ledge", "gear_catwalk", "garden_trellis", "moon_shard"},
+                          "wreck_spar", "crystal_ledge", "gear_catwalk", "garden_trellis", "moon_shard", "silk_beam"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
                           "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
                           "Grille de foyer", "Petit nuage", "Corniche de calcite", "Tresse tendue", "Vergue d'épave", "Corniche de cristal", "Passerelle de laiton",
-                          "Poutre de treillage", "Éclat de lune"})};
+                          "Poutre de treillage", "Éclat de lune", "Poutre de soie"})};
         t.assets = {"textures/tiles/platforms.json", "textures/tiles/platforms.png"};
         t.help = "On peut sauter au travers par dessous et descendre avec Bas + Saut.";
         add(t);
@@ -576,6 +576,33 @@ std::vector<ObjectTypeInfo> build() {
         t.assets = {"sprites/objects/crusher.png"};
         t.help = "Bloc solide qui va de sa place au bout de sa course et revient. Nova peut s'y tenir ; prise entre lui et un "
                  "solide (sol, mur, plafond, autre bloc), elle est écrasée : elle perd une vie. Il marche aussi sous la lave.";
+        add(t);
+    }
+    {
+        // Simulation 52: a crystal that takes several blows (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_block";
+        t.name = "Cristal résistant";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 64};
+        t.editorColor = {120, 210, 235, 255};
+        t.props = {pInt("hits", "Coups pour le briser", 3, 1, 9, "Épée, Dash, charge ou morsure d'une monture, Impulsion, Frappe sismique, tir chargé")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal solide qui se fend à chaque coup et éclate au dernier, pour de bon. Deux coups d'une même "
+                 "attaque ne comptent qu'une fois.";
+        add(t);
+    }
+    {
+        // Simulation 52: a crystal that only fire melts (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_melt";
+        t.name = "Cristal fondant";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 64};
+        t.editorColor = {240, 160, 110, 255};
+        t.props = {pInt("heat", "Tirs de feu pour le fondre", 3, 1, 9, "Le crachat d'une monture qui crache du feu (la Scorielle, la Wyverne)")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal solide qu'aucun coup n'entame : seul le feu d'une monture le fait fondre, pour de bon.";
         add(t);
     }
     {
@@ -950,7 +977,7 @@ std::vector<ObjectTypeInfo> build() {
         t.category = ObjCategory::Zones;
         t.defaultSize = {256, 128};
         t.editorColor = {150, 220, 255, 255};
-        // 2.241 (simulation 52): the whirlpools (cw, ccw: round its middle, « pull » towards it) and the jets (« on », « off »).
+        // 2.241 (simulation 53): the whirlpools (cw, ccw: round its middle, « pull » towards it) and the jets (« on », « off »).
         t.props = {pEnum("dir", "Sens", "right", {"right", "left", "up", "down", "cw", "ccw"},
                          {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas", "Tourbillon (sens horaire)",
                           "Tourbillon (sens inverse)"}),
@@ -1374,6 +1401,8 @@ std::vector<PaletteEntry> buildPalette() {
         {{"dx", 0}, {"dy", 96}, {"speed", 45}, {"back", 25}, {"weighted", true}, {"oneway", true}, {"style", "cloud_puff"}}, {64, 16});
     add("Nuage qui monte", "moving_platform",
         {{"dx", 0}, {"dy", -128}, {"speed", 55}, {"back", 25}, {"weighted", true}, {"oneway", true}, {"style", "cloud_puff"}}, {64, 16});
+    add("Poussière tassée", "solid", {{"material", "packed_dust"}});
+    add("Poutre de soie", "oneway", {{"style", "silk_beam"}});
     add("Plateforme mobile", "moving_platform");
     add("Bulle porteuse", "bubble");
     add("Plateforme fragile", "crumble_platform");
@@ -1433,6 +1462,9 @@ std::vector<PaletteEntry> buildPalette() {
     add("Marée pilotée", "tide");
     add("Balance", "balance");
     add("Mur fissuré", "cracked_wall");
+    add("Cristal résistant", "crystal_block");
+    add("Gros cristal (5 coups)", "crystal_block", {{"hits", 5}}, {48, 96});
+    add("Cristal fondant", "crystal_melt");
     add("Bombe", "bomb");
     add("Zone d'obscurité", "dark_zone");
     add("Circuit logique", "circuit");

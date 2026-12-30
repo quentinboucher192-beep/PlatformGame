@@ -422,7 +422,17 @@ void drawLiquidBody(RenderContext& ctx, const Rect& body, float solidBottom, con
             } else {
                 const float q = (ph - 0.55f) / 0.45f;
                 const Rect src = sh.at(*bc, 5 + std::min(6, static_cast<int>(q * 7.0f)));
-                ctx.r.drawWorldTexture(tex, &src, {x - 32.0f, sy - kBubbleSurface, kFrame, kFrame}, white(255.0f * a));
+                if (m.surface) {
+                    // On a wave: lying along its slope, a little sunk in it, swelling out of it and gone as it bursts
+                    // (never a ball standing on the slope).
+                    const float slope = std::atan2(surfaceY(x + 4.0f) - surfaceY(x - 4.0f), 8.0f) * 57.29578f;
+                    const Vec2 pivot{32.0f, kBubbleSurface};
+                    const float fade = std::min(1.0f, q * 5.0f) * (1.0f - q * q);
+                    ctx.r.drawWorldTexture(tex, &src, {x - 32.0f, sy - kBubbleSurface + 5.0f, kFrame, kFrame}, white(235.0f * a * fade),
+                                           BlendMode::Alpha, false, slope, &pivot);
+                } else {
+                    ctx.r.drawWorldTexture(tex, &src, {x - 32.0f, sy - kBubbleSurface, kFrame, kFrame}, white(255.0f * a));
+                }
             }
         }
     }
