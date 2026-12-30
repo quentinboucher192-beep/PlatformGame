@@ -25750,6 +25750,12 @@
     "Lanterne de braise": "Ember lantern",
     "Pour toujours : sous la lave, ta lumière porte trois fois plus loin (environ 15 cases au lieu de 5).": "For good: under the lava, your light reaches three times as far (about 15 tiles instead of 5).",
     "Sous la lave, ta lumière porte trois fois plus loin.": "Under the lava, your light reaches three times as far.",
-    "Tu as déjà la lanterne de braise.": "You already have the ember lantern."
+    "Tu as déjà la lanterne de braise.": "You already have the ember lantern.",
+    "Ce tuyau descend vers l'Archipel des lunes : Bas sur sa bouche pour y entrer.": "This pipe goes down to the Archipelago of Moons: press Down on its mouth to enter.",
+    "L'Archipel des lunes : de petites lunes dans le vide. Le Planeur te porte d'une lune à l'autre. Ce tuyau remonte vers les régions du dessus : Bas sur sa bouche.": "The Archipelago of Moons: little moons in the void. The Glider carries you from one moon to the next. This pipe goes back up to the regions above: press Down on its mouth.",
+    "La Bombe plasma : elle rebondit et fait le tour d'une petite lune. Lance-la pour le rebond : une roche fissurée derrière un angle ne lui résiste pas.": "The Plasma Bomb: it bounces and goes around a little moon. Throw it for the bounce: a cracked rock around a corner won't stand up to it.",
+    "La Fileuse d'orbites lâche ses fils et ses lunes s'éteignent. Le cœur de cristal qu'elle gardait est à toi, et le plan qu'elle tissait : agrandis ta base au Seuil.": "The Orbit Spinner lets go of her threads and her moons go dark. The crystal heart she guarded is yours, and the plan she was weaving: enlarge your base at the Threshold.",
+    "Le Grappin : vise une ancre et lance-le. D'une lune à l'autre, les ancres remplacent le sol.": "The Grapple: aim at an anchor and throw it. From one moon to the next, anchors take the place of the ground.",
+    "Volée de lunes": "Volley of moons"
   }
 }

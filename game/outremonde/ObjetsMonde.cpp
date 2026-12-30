@@ -168,6 +168,20 @@ void CoffreEntity::render(RenderContext& ctx) {
 void ObjetEntity::init(GameWorld& w) {
     const std::string what = obj_.propStr("objet");
     sprite_.load(w.resources(), "animations/outremonde_objets.json", what);
+    if (obj_.prop<bool>("hidden", false)) {  // a guardian's gift: shown when she is beaten (Outremonde.cpp, bossDefeated)
+        active = false;
+        visible = false;
+    }
+}
+
+bool ObjetEntity::handleAction(GameWorld& w, const std::string& action, const Json&) {
+    if (action != "spawn") return false;
+    if (active || removed) return true;
+    active = true;
+    visible = true;
+    w.particles().emit("enemy_spawn", box.center(), 0.8f);
+    w.playSound("sounds/collect_orb.wav", box.center(), 0.6f, 0.7f);
+    return true;
 }
 
 void ObjetEntity::fixedUpdate(GameWorld&, float dt) {

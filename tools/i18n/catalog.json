@@ -134695,6 +134695,12 @@
    ]
   },
   {
+   "fr": "Volée de lunes",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "Volée de pages",
    "where": [
     "data/enemies/bibliothecaire.json"

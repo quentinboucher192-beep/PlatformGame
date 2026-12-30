@@ -823,6 +823,24 @@ coup (comme les champions des Racines) : tout son corps se frappe.
   `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER lunule hameconne cometon eclipsine geodelune densette craterelle sautelune fileuse_orbites`
   et `python3 tools/assetgen/outremonde_projectiles_archipel.py --scale 4 --out DOSSIER`.
 
+### L'Archipel des lunes : le décor et les salles (30 décembre)
+
+* **Le décor** (`tools/levelgen/outremonde_decors.py`, `"archipel"` ; dessiné par `tools/assetgen/environment/outremonde_archipel.py`) :
+  le régolithe lunaire (`moon_regolith`, roche pâle poudrée sur le dessus, cratères sur les variantes), l'éclat de lune
+  (`moon_shard`, rangée 12 de `platforms.png` : une dalle de pierre de lune, une veine d'opale dessous), et la nuit du vide en
+  cinq plans (ciel et bande de galaxie, petites lunes lointaines, la grande lune à anneau, rochers à la dérive en haut et en
+  bas, poussière d'étoiles devant). Le ×4, hors du dépôt : `python3 tools/assetgen/environment/outremonde_archipel.py --scale 4 --out DOSSIER`.
+* **Les salles** (`tools/levelgen/outremonde_archipel.py`, rangées 101 à 106, fichier `data/outremonde/archipel.json`) : 35 salles et
+  l'antre de la Fileuse (`O`, deux cases, une porte sur son côté). Le sol de chaque salle se traverse à pied et au double saut ;
+  ce que la région ajoute est au-dessus : des mini-planètes (`mini_planet`) et leur ceinture d'éclats, des ancres
+  (`grapple_point`) vers une corniche haute, des rochers, des cratères hérissés d'épines. La tablette du Grappin au début du chemin
+  (sa leçon : deux ancres à la suite au-dessus d'un cratère), celle de la Bombe plasma dans la salle d'avant l'antre (une roche
+  fissurée derrière une corniche) ; trois coffres de bois hors du chemin, leurs clés de bronze sur le chemin. Les balises et
+  les recoins des formes viennent du générateur (`poser_balise`, `outremonde_secrets.py`).
+* **L'essayer** : `python3 tools/levelgen/outremonde.py --ouvrir sables --ouvrir forge --ouvrir conduits --ouvrir archipel`
+  (jamais avec `--freeze`). Tant que les régions d'au-dessus (Lacs, Cité, Jardins, Galeries) n'ont pas leurs rangées, l'essai la
+  pose juste sous la dernière région ouverte ; à l'ouverture, elle reprend sa rangée 101.
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
