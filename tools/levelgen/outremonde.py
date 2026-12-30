@@ -63,6 +63,7 @@ import outremonde_ciel  # Le Ciel des épaves, its rooms
 import outremonde_archipel  # L'Archipel des lunes, its rooms
 import outremonde_nuages_boss  # 2.240: the bosses of the Mer de nuages, their arenas (SALLES)
 import outremonde_secrets  # 2.243: the nooks a form alone reaches, in every room
+import outremonde_mecaniques  # 2.244: the mechanisms of the regions of their own module, beside their rooms' own
 
 options, proofs = sys.argv[1:], None  # proofs: where the types' declarations go
 if "--preuves" in options:
@@ -2961,6 +2962,9 @@ print("force selon la profondeur : %s" % ", ".join("× %g : %d" % (f, n) for f, 
 # 2.243 : les recoins qu'une forme seule atteint, après tout le reste (les coffres, les passages des formes, les créatures,
 # Garnir) : ils ne déplacent rien de ce qui est posé avant eux ; ids nouveaux, livrés dans outremonde_secrets_livres.txt.
 passages = passages + outremonde_secrets.poser(G)
+# 2.244 : les mécanismes des régions de leur propre module, après les recoins (ils n'en déplacent aucun) ; livrés dans
+# outremonde_mecaniques_livres.txt.
+outremonde_mecaniques.poser(G)
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the
