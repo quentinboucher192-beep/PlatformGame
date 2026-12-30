@@ -725,6 +725,22 @@ TEST_CASE("voyage 2 : région par région") {
     CHECK(p.refusDestination(kSeuil, false).empty());
     CHECK(p.refusDestination(p.rangDe("B1"), true) == kRegionFermee);
     CHECK(p.refusDestination(p.rangDe("C1"), true) == kSansAntre);
+    // 2.24x: a teleporter on the plot of the base: every balise touched in a closed region, from the Seuil only.
+    {
+        CHECK(!p.teleporteur());
+        p.base = std::make_shared<outremonde::Base>(p);
+        CHECK(!p.teleporteur());  // a base with nothing on it
+        p.base->etat.meubles.push_back({"telep", 0, 0, {}});
+        CHECK(p.teleporteur());
+        CHECK(p.refusDestination(p.rangDe("B1"), true).empty());
+        CHECK(p.refusDestination(p.rangDe("C1"), true).empty());
+        CHECK(p.refusDestination(p.rangDe("B1"), false) == "Vers cette balise, on ne part que du Seuil, par le téléporteur de ta base.");
+        CHECK(p.joignable(p.rangDe("B1")) && p.joignable(p.rangDe("A1")));
+        p.base->etat.meubles.clear();
+        CHECK(p.refusDestination(p.rangDe("B1"), true) == kRegionFermee);
+        CHECK(!p.joignable(p.rangDe("B1")));
+        p.base.reset();
+    }
     // A den with two guardians: both.
     CHECK(p.plafondCoeurs() == outremonde::kCoeursMax + outremonde::kCoeursParAntre);  // 2.203: a den, five hearts more
     p.lireGardiens({"GA", "GB1", "GB2"});

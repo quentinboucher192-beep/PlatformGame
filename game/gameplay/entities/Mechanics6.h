@@ -61,7 +61,7 @@ public:
     bool carried() const { return carrier_ >= 0; }
     int carrier() const { return carrier_; }  // the index of the player holding it, -1: none
     void rideTo(GameWorld& w, const Rect& b) { vy_ = 0.0f, place(w, b, {}); }
-    /// Simulation 53 (CurrentEntity): carried `d` px by a current (a rising one holds its fall).
+    /// Simulation 54 (CurrentEntity): carried `d` px by a current (a rising one holds its fall).
     void drift(GameWorld& w, Vec2 d);  // 2.229: on a moving platform
     uint32_t colliderId() const { return collider_; }  // 2.230: who stands on it rides with it
 

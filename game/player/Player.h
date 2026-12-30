@@ -308,9 +308,9 @@ public:
     bool lit = false;
     float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
     bool waterLeap = false;
-    /// Simulation 53: the slope of that surface under her (dy/dx, > 0: going down to the right), for a mount that surfs.
+    /// Simulation 54: the slope of that surface under her (dy/dx, > 0: going down to the right), for a mount that surfs.
     float waterSlope = 0.0f;
-    /// Simulation 53 (CurrentEntity): the share of a current's push she takes: her mount's (EnemyMount::current), none
+    /// Simulation 54 (CurrentEntity): the share of a current's push she takes: her mount's (EnemyMount::current), none
     /// during the tail stroke of one that surfs (it goes through a current or a jet); 1 on foot.
     float currentShare() const;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
     /// Simulation 50 (game/player/LavaSuit.h): she wears the lava suit (kept by the world for the whole run), and she is in a
@@ -323,6 +323,9 @@ public:
     /// 2.242 (L'Outremonde, « lanterne_braise »): under the lava her light reaches about 15 tiles instead of 5. Display only
     /// (never hashed, never read by the simulation).
     bool lanterneBraise = false;
+    /// L'Outremonde, « lanterne » (the Cartographe's, in the bag): her light reaches about 14 tiles all around, the dark
+    /// of the Galeries de poussière pushed back. Display only (never hashed, never read by the simulation).
+    bool lanterne = false;
     bool swimsInLava() const { return lavaSuit && lavaReserve_ > 0.0f; }
     /// Simulation 50: she rides a creature that floats on lava (EnemyMount::lava); onLava: it is on a lava pool this step
     /// (set by the world), lavaTop its surface under her, lavaSlope its slope there (dy/dx, > 0: going down to the right).

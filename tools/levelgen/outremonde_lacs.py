@@ -24,7 +24,7 @@ reliées n'ont jamais le même), tiré par elle seule (son nom) :
             seul le poids de la Géante brise (« forme_seule », que la preuve d'accès laisse de côté : la forme qu'il faut
             pour entrer dans les Lacs) ;
   ondoyelle le grand lac de la monture : les Ondoyelles y flottent ; domptée, l'une porte Nova d'une rive à l'autre. Depuis
-            la 2.241 (simulation 53) elle y a de vrais rôles : elle surfe la houle, remonte le courant de surface qui
+            la 2.241 (simulation 54) elle y a de vrais rôles : elle surfe la houle, remonte le courant de surface qui
             repousse vers la rive de départ, passe d'un coup de queue le jet qui monte au milieu du lac ;
   abysse    (2.241, ABYSSES : des salles ajoutées dans les cases libres de la grille) la salle entièrement sous l'eau, sur le
             principe des salles noyées de la Forge : un dédale de galeries dans le calcaire, tout d'eau (le tracé de la Forge,
@@ -384,7 +384,7 @@ def _ondoyelle(S, a, b):
     houle = (0.8, rng.choice((14, 16, 18)), rng.choice((0.3, 0.35, 0.4)), rng.choice(("right", "left")))
     S.eau(a + 5, b - 5, F - 5, houle=houle)
     S.lacs.append((a + 5, b - 5, F - 5))
-    # 2.241 (simulation 53): its roles. A current along the surface that drives back to one bank (the Ondoyelle surfs up
+    # 2.241 (simulation 54): its roles. A current along the surface that drives back to one bank (the Ondoyelle surfs up
     # it: it takes half of it), and in the middle of the lake a jet across it, on a cycle (its tail stroke goes through).
     sens = rng.choice(("left", "right"))
     S.courant(a + 5, F - 7, b - 5, F - 3, sens, 150)

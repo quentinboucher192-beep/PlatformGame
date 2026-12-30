@@ -276,7 +276,7 @@ public:
     /// It flies now: its definition says so, but its egg falls and lies on the floor (deadly liquids reach it).
     bool flies() const { return def_.flying && state_ != EnemyState::Egg; }
 
-    /// Simulation 53 (CurrentEntity): carried `d` px by a current, through what it collides with as it moves; a rising one
+    /// Simulation 54 (CurrentEntity): carried `d` px by a current, through what it collides with as it moves; a rising one
     /// holds its fall.
     void drift(GameWorld& w, Vec2 d);
 

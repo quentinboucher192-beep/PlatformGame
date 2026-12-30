@@ -1,4 +1,4 @@
-// Simulation 53 (2.241, Les Lacs du dessous en profondeur; game/player/WaterMounts.h): the strong currents (they carry the
+// Simulation 54 (2.241, Les Lacs du dessous en profondeur; game/player/WaterMounts.h): the strong currents (they carry the
 // creatures, the crates and the mounts, turn as whirlpools, beat on a cycle as jets) and the mounts of the water (the
 // Ondoyelle surfs, the Plombeline dives and keeps its depth, each takes its share of a current).
 
@@ -96,7 +96,7 @@ Enemy* firstEnemy(GameWorld& w) {
 
 TEST_CASE("water currents: the mounts of the water (their data, written only when set)") {
     World env;
-    CHECK(kStrongCurrentsSimulation == 53);
+    CHECK(kStrongCurrentsSimulation == 54);
     CHECK(kSimulationVersion >= kStrongCurrentsSimulation);
     const EnemyDefinition* o = env.content.enemy("ondoyelle");
     CHECK(o && o->mount && o->mount->surf && !o->mount->dive);
@@ -173,8 +173,8 @@ TEST_CASE("water currents: a jet beats on its cycle, bubbles first, and pushes o
     CHECK(w.player().box.y < y - 20.0f);
 }
 
-TEST_CASE("water currents: a current carries the creatures and the crates (not with the rules of 52)") {
-    for (int rules : {52, kSimulationVersion}) {
+TEST_CASE("water currents: a current carries the creatures and the crates (not with the rules of 53)") {
+    for (int rules : {53, kSimulationVersion}) {
         World env;
         GameWorld& w = env.make(ground({obj("c", "current", {300, 600, 900, 200}, {{"dir", "right"}, {"speed", 200}}),
                                         obj("e", "enemy", {400, 770, 32, 32}, Json{{"enemy", "gloop"}, {"patrol", 0}}),

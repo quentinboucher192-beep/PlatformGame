@@ -447,7 +447,7 @@ def peupler(R, G, m):
 def antre(R, G):
     """L'Amiral fantôme on the deck of his flagship: the whole deck for his sabre and his broadside, spars 4 and 8 tiles
     up (out of the sweep of his stern wind), none over the place he wakes at. The crystal heart on the door's landing once
-    he is beaten."""
+    he is beaten, and the plan of the teleporter beside it (om_objet « plantelep », hidden until his bossDefeated)."""
     L, F = G.L, R.F
     G.reserve_links(R)
     side, sol = R.doors[0]
@@ -469,10 +469,13 @@ def antre(R, G):
     L.data["objects"][-1]["props"]["announce"] = False
     heart = L.heart(near + s * 5.5 - (0 if entry_w else 1), sol - 2.5)
     L.data["objects"][-1]["props"]["hidden"] = True  # his to give, on the door's landing: taken on the way out
+    # His gift (outremonde_tablettes.py, « donne » : le plan du téléporteur), beside the heart, hidden until he is beaten:
+    # at the workbench of the base it makes the teleporter (game/outremonde/BaseAtelier.cpp).
+    plan = L.obj("om_objet", [(near + s * 4.5) * G.T - 8, sol * G.T - 28, 16, 16], props={"objet": "plantelep", "n": 1, "hidden": True})
     L.orb("health_orb", near + s * 3, sol - 1.5)
-    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
-        "text": "L'Amiral fantôme salue une dernière fois et se dissipe dans le vent. Le cœur de cristal qu'il gardait est à toi.",
-        "duration": 5.0}}])
+    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "spawn", "target": plan}, {"type": "hint", "params": {
+        "text": "L'Amiral fantôme salue une dernière fois et se dissipe dans le vent. Le cœur de cristal qu'il gardait est à toi, "
+                "et le plan du téléporteur de sa flotte : construis-le à l'établi de ta base.", "duration": 5.5}}])
     for i in range(12):
         L.light(R.X0 + 6 + i * 11, R.Y0 + 6 + (i % 3) * 9, FOLLET, 120, 0.15)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "soul_motes", 1.0)

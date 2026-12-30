@@ -480,9 +480,9 @@ void Player::stepMountMove(GameWorld& w, const PlayerInput& input, float dt) {
             const float len = std::sqrt(dx * dx + dy * dy);
             if (len > 1.0f) dx /= len, dy /= len;
             const bool moving = len > 0.15f;
-            const bool v53 = w.simulationVersion() >= kStrongCurrentsSimulation;
-            // Simulation 53 (WaterMounts.h): a surfer at the surface rides it, follows its waves and surfs down their slopes.
-            const bool surfing = v53 && m.surf && sub < 0.85f && dy < 0.5f && mt.stroke <= 0.0f && vel.y > -150.0f;
+            const bool v54 = w.simulationVersion() >= kStrongCurrentsSimulation;
+            // Simulation 54 (WaterMounts.h): a surfer at the surface rides it, follows its waves and surfs down their slopes.
+            const bool surfing = v54 && m.surf && sub < 0.85f && dy < 0.5f && mt.stroke <= 0.0f && vel.y > -150.0f;
             if (surfing) {
                 const float gap = box.bottom() - (waterTop + box.h * kWaterSurfSink);  // > 0: under where it rides
                 const float t = dx * f.swim * slow;
@@ -498,11 +498,11 @@ void Player::stepMountMove(GameWorld& w, const PlayerInput& input, float dt) {
                 vel.x = approach(vel.x, 0.0f, f.drag * 0.3f * dt);
                 vel.y = approach(vel.y, 0.0f, f.drag * 0.3f * dt);
             } else if (moving) {
-                const float down = v53 && m.dive && dy > 0.0f ? kDiveDown : 1.0f;  // a diver goes down faster
+                const float down = v54 && m.dive && dy > 0.0f ? kDiveDown : 1.0f;  // a diver goes down faster
                 vel.x = approach(vel.x, dx * f.swim * slow, f.swimAccel * dt);
                 vel.y = approach(vel.y, dy * f.swim * slow * down, f.swimAccel * dt);
                 if (std::abs(dx) > 0.1f) facing = signf(dx);
-            } else if (v53 && m.dive && sub >= 0.99f) {  // a diver left alone under the water keeps its depth
+            } else if (v54 && m.dive && sub >= 0.99f) {  // a diver left alone under the water keeps its depth
                 vel.x = approach(vel.x, 0.0f, f.drag * dt);
                 vel.y = approach(vel.y, 0.0f, f.drag * dt);
             } else {  // left alone, it floats up to the surface, 60 % under

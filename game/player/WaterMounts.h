@@ -1,6 +1,6 @@
 #pragma once
 
-// Simulation 53 (2.241, Les Lacs du dessous en profondeur): the strong currents and the mounts of the water.
+// Simulation 54 (2.241, Les Lacs du dessous en profondeur): the strong currents and the mounts of the water.
 // - CurrentEntity (game/gameplay/entities/Mechanics3.h): a current carries the creatures, the crates no one carries and the
 //   mounts too (EnemyMount::current: the share of its push they take), turns as a whirlpool and beats on a cycle (a jet).
 // - A swimmer that surfs (EnemyMount::surf, the Ondoyelle): at the surface it rides the water kWaterSurfSink deep, held to
@@ -10,7 +10,7 @@
 
 namespace cosmic {
 
-constexpr int kStrongCurrentsSimulation = 53;
+constexpr int kStrongCurrentsSimulation = 54;
 /// How deep a surfing mount rides (share of its height under the surface), how hard it is held there (1/s), its top rise.
 constexpr float kWaterSurfSink = 0.4f;
 constexpr float kWaterSurfSpring = 16.0f;

@@ -2313,7 +2313,8 @@ def racines_seigneurs():
 
 # 31 décembre : le cri de chaque région ouverte (tools/assetgen/audio/sfx/outremonde.py), à la place du rugissement de la
 # campagne, quand un de ses boss voit Nova et quand il tombe. Un son n'est pas une règle : la simulation ne change pas.
-CRIS = {r: "sounds/roar_%s.wav" % r for r in ("racines", "nuages", "sables", "forge", "conduits", "lacs")}
+CRIS = {r: "sounds/roar_%s.wav" % r for r in ("racines", "nuages", "sables", "forge", "conduits", "lacs",
+                                             "cite", "ciel", "cristal", "coeur")}  # et (31 décembre) les régions encore fermées
 
 
 def cri_de_region(d, region):
@@ -2707,7 +2708,7 @@ def montures():
     n["mount"] = {"kind": "swimmer", "tameRatio": 0.35, "hp": 6, "stamina": 120, "staminaRegen": 35,
                   "effortCost": 12, "effortSpeed": 305, "speed": 0.85, "jump": 0.9, "seat": 0.52,
                   "accel": 1.2, "weight": 1.15,
-                  # 2.241 (simulation 53): à la surface elle surfe les vagues, remonte un courant (la moitié de sa poussée) et
+                  # 2.241 (simulation 54): à la surface elle surfe les vagues, remonte un courant (la moitié de sa poussée) et
                   # passe un jet d'un coup de queue (game/player/WaterMounts.h).
                   "current": 0.5, "surf": True,
                   "attacks": [_monture_attaque("Jet d'eau", "breath", 1, 12, 0.6, 240, speed=320, projectile="bulle_fond",

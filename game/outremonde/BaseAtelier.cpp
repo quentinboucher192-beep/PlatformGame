@@ -22,6 +22,8 @@ const std::vector<Recette>& recettes() {
         {"cfer", 0, {{"bois", 4}, {"pierre", 6}}},
         {"poche", 0, {{"pierre", 3}, {"soie", 4}}},
         {"ccristal", 0, {{"bois", 4}, {"cristal", 12}}},
+        // 2.24x: the Amiral fantôme's plan (Ciel des épaves), the teleporter of the base.
+        {"telep", 50, {{"plantelep", 1}, {"bois", 6}}},
     };
     return all;
 }
