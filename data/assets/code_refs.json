@@ -186,6 +186,9 @@
   "animations/horloger_dome_pieces.json": {
    "ui/screens/DomeArt.cpp": 1
   },
+  "animations/hud_parts.json": {
+   "engine/rendering/HudArt.cpp": 1
+  },
   "animations/jardinier_fx.json": {
    "game/raid/InnommeRoutine.cpp": 1,
    "game/raid/SentinelleRoutine.cpp": 1
