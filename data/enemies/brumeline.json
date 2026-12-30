@@ -1,0 +1,109 @@
+{
+  "format": "cosmic.enemy",
+  "id": "brumeline",
+  "name": "Brumeline",
+  "description": "La moitié d'une Mère-Brume. Elle te lance une bulle de brume, puis se divise encore quand on la crève.",
+  "family": "flying",
+  "animation": "animations/brumeline.json",
+  "size": [
+    30,
+    30
+  ],
+  "scale": 1.0,
+  "hp": 15,
+  "contactDamage": 1,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 600,
+  "attackRange": 300,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bulle",
+      "name": "Bulle de brume",
+      "type": "projectile",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 0.8,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 70,
+      "count": 1,
+      "spread": 0,
+      "origin": [
+        0,
+        -14
+      ],
+      "knockback": 120,
+      "projectile": "bulle_brume",
+      "gravity": 0,
+      "projectileRadius": 8,
+      "shotHp": 1,
+      "homing": 1.1,
+      "homingTime": 2.0,
+      "hitEffect": "splash_water",
+      "sound": "sounds/inhale.wav"
+    },
+    {
+      "id": "bourrade",
+      "name": "Bourrade de brume",
+      "type": "lunge",
+      "damage": 1,
+      "range": 90,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 170,
+      "knockback": 140
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 300,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#f0a0c0",
+    "radius": 40
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "deathSpawn": {
+    "id": "brumette",
+    "count": 2
+  },
+  "outremonde": "nuages"
+}

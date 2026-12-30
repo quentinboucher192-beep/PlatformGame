@@ -219,6 +219,7 @@ TEST_CASE("phenix: two attack types of its own, named in French, saved only wher
             CHECK(!p.ashes);
         }
         if (d->id == "zebrelle") continue;  // 2.238: the Zebrelle of the Mer de nuages borrows its sunbeam
+        if (d->id == "fileciel") continue;  // 2.240: and Le Fileciel its blades (« Fil tendu », a sweep)
         for (const AttackDef& x : d->attacks) CHECK(!x.isPhoenixType());
     }
 }

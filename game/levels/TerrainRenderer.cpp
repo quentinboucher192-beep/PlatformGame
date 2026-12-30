@@ -22,7 +22,7 @@ const char* kMaterials[] = {"ruin_stone", "ancient_metal", "crystal",     "root"
                             "forge_metal", "glacier_ice",  "snow_rock",   "frost_metal", "sanctum_stone", "nebula_rock",
                             "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank",
                             "pale_limestone", "heart_stone",
-                            "wreck_plank", "hanging_loam"};
+                            "wreck_plank", "crystal_rock", "hanging_loam"};
 constexpr int kMaterialCount = static_cast<int>(sizeof(kMaterials) / sizeof(kMaterials[0]));
 
 struct Grid {

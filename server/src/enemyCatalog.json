@@ -109,6 +109,14 @@
    "name": "Bruinelle"
   },
   {
+   "id": "brumeline",
+   "name": "Brumeline"
+  },
+  {
+   "id": "brumette",
+   "name": "Brumette"
+  },
+  {
    "id": "brumille",
    "name": "Brumille"
   },
@@ -155,6 +163,10 @@
   {
    "id": "cirrelle",
    "name": "Cirrelle"
+  },
+  {
+   "id": "clignotin",
+   "name": "Clignotin"
   },
   {
    "id": "coeur_lui_meme",
@@ -321,6 +333,10 @@
    "name": "Drone du Titan"
   },
   {
+   "id": "drusard",
+   "name": "Drusard"
+  },
+  {
    "id": "echo_archon_catacombs",
    "name": "Écho : Archonte des Catacombes"
   },
@@ -405,6 +421,10 @@
    "name": "Écho : Thornwarden"
   },
   {
+   "id": "eclairaie",
+   "name": "L'Éclairaie"
+  },
+  {
    "id": "eclat_de_roche",
    "name": "Éclat de roche"
   },
@@ -451,6 +471,10 @@
   {
    "id": "fauchette",
    "name": "Fauchette"
+  },
+  {
+   "id": "fileciel",
+   "name": "Le Fileciel"
   },
   {
    "id": "fire_wisp",
@@ -523,6 +547,10 @@
   {
    "id": "gaffeline",
    "name": "Gaffeline"
+  },
+  {
+   "id": "geodine",
+   "name": "Géodine"
   },
   {
    "id": "girovanne",
@@ -701,6 +729,14 @@
    "name": "Traqueur de lave"
   },
   {
+   "id": "le_prisme",
+   "name": "Le Prisme"
+  },
+  {
+   "id": "lentillard",
+   "name": "Lentillard"
+  },
+  {
    "id": "leviathan_pale",
    "name": "Le Léviathan pâle"
   },
@@ -767,6 +803,10 @@
   {
    "id": "meandrine",
    "name": "Méandrine"
+  },
+  {
+   "id": "mere_brume",
+   "name": "La Mère-Brume"
   },
   {
    "id": "monolithe",
@@ -861,6 +901,10 @@
    "name": "Piqueciel"
   },
   {
+   "id": "plasmide",
+   "name": "Plasmide"
+  },
+  {
    "id": "pleure_seve",
    "name": "Le Pleure-Sève"
   },
@@ -883,6 +927,10 @@
   {
    "id": "prime_sentinel",
    "name": "Sentinelle Prime"
+  },
+  {
+   "id": "prismouche",
+   "name": "Prismouche"
   },
   {
    "id": "pulsine",
@@ -913,6 +961,10 @@
    "name": "Redite"
   },
   {
+   "id": "refletin",
+   "name": "Reflétin"
+  },
+  {
    "id": "reine_sables",
    "name": "La Reine des sables"
   },
@@ -923,6 +975,10 @@
   {
    "id": "ressorelle",
    "name": "Ressorelle"
+  },
+  {
+   "id": "ricochelle",
+   "name": "Ricochelle"
   },
   {
    "id": "rivetin",

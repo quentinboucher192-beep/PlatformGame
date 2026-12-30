@@ -134,7 +134,8 @@
   "trail": [
    "fire",
    "ice",
-   "poison"
+   "poison",
+   "shock"
   ]
  },
  "format": "cosmic.enemy_rules",
@@ -278,7 +279,8 @@
   "trail": {
    "fire": "Feu",
    "ice": "Glace (ralentit)",
-   "poison": "Poison (sauts alourdis)"
+   "poison": "Poison (sauts alourdis)",
+   "shock": "Foudre"
   }
  },
  "limits": {
@@ -2191,6 +2193,24 @@
     "move",
     "telegraph"
    ],
+   "animations/brumeline.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
+   "animations/brumette.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/brumille.json": [
     "attack",
     "death",
@@ -2294,6 +2314,16 @@
     "run",
     "telegraph",
     "walk"
+   ],
+   "animations/clignotin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
    ],
    "animations/coeur_lui_meme.json": [
     "appel",
@@ -2670,6 +2700,25 @@
     "hurt",
     "idle"
    ],
+   "animations/drusard.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/eclairaie.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "recover",
+    "telegraph",
+    "telegraph_pique"
+   ],
    "animations/ecorce.json": [
     "belier",
     "bourriche",
@@ -2758,6 +2807,21 @@
     "hurt",
     "idle",
     "telegraph"
+   ],
+   "animations/fileciel.json": [
+    "attack",
+    "death",
+    "fil",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "pose",
+    "recover",
+    "roar",
+    "special",
+    "telegraph",
+    "telegraph_fil"
    ],
    "animations/fire_wisp.json": [
     "attack",
@@ -2936,6 +3000,14 @@
     "idle",
     "move",
     "recover",
+    "telegraph"
+   ],
+   "animations/geodine.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
     "telegraph"
    ],
    "animations/girovanne.json": [
@@ -3313,6 +3385,32 @@
     "run",
     "telegraph"
    ],
+   "animations/le_prisme.json": [
+    "couronne",
+    "death",
+    "eclats",
+    "facette",
+    "hurt",
+    "idle",
+    "pas",
+    "pluie",
+    "rayon",
+    "roar",
+    "telegraph_couronne",
+    "telegraph_eclats",
+    "telegraph_facette",
+    "telegraph_pas",
+    "telegraph_pluie",
+    "telegraph_rayon",
+    "walk"
+   ],
+   "animations/lentillard.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
+   ],
    "animations/leviathan_pale.json": [
     "crete",
     "death",
@@ -3469,6 +3567,15 @@
     "hurt",
     "idle",
     "move",
+    "telegraph"
+   ],
+   "animations/mere_brume.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
     "telegraph"
    ],
    "animations/monolithe.json": [
@@ -3689,6 +3796,14 @@
     "recover",
     "telegraph"
    ],
+   "animations/plasmide.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/pleure_seve.json": [
     "attack",
     "crue",
@@ -3752,6 +3867,14 @@
     "telegraph_slam",
     "telegraph_volley",
     "volley"
+   ],
+   "animations/prismouche.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
    ],
    "animations/pulsine.json": [
     "attack",
@@ -3833,6 +3956,14 @@
     "move",
     "telegraph"
    ],
+   "animations/refletin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/reine_sables.json": [
     "couronne",
     "death",
@@ -3859,6 +3990,14 @@
     "telegraph"
    ],
    "animations/ressorelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/ricochelle.json": [
     "attack",
     "death",
     "hurt",
@@ -4572,6 +4711,7 @@
    "boulet_rame",
    "bubble",
    "bulle_berceuse",
+   "bulle_brume",
    "bulle_fond",
    "bulle_seve",
    "charge_shot",
@@ -4581,19 +4721,23 @@
    "drone_bolt",
    "drupe",
    "eclat_lune",
+   "eclat_prisme",
    "ecrou",
    "ember",
    "embrun_pale",
    "energy_disc",
    "etincelle_fer",
+   "etincelle_orage",
    "etoile",
    "feather",
    "feu_follet",
    "fil_coeur",
+   "fil_noir",
    "filet_sable",
    "fireball",
    "frost_orb",
    "goutte",
+   "goutte_brume",
    "goutte_coeur",
    "goutte_fonte",
    "goutte_montante",

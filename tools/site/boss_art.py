@@ -16,7 +16,8 @@ BOX = 40
 # The campaign's planets in the order of the game's map; the Outremonde's regions as the game names them
 # (game/outremonde/Outremonde.cpp, kNoms).
 PLANETS = ["sylvanox", "pyralis", "glacior", "aethra", "noyau", "confins", "drakonys"]
-REGIONS = {"racines": "Les Racines suspendues", "lacs": "Les Lacs du dessous", "conduits": "Les Conduits", "sables": "Les Sables creux", "forge": "La Forge noyée", "nuages": "La Mer de nuages", "jardins": "Les Jardins à l'envers"}
+REGIONS = {"racines": "Les Racines suspendues", "lacs": "Les Lacs du dessous", "conduits": "Les Conduits", "sables": "Les Sables creux", "forge": "La Forge noyée", "nuages": "La Mer de nuages",
+           "cristal": "Les Cavernes de cristal", "jardins": "Les Jardins à l'envers"}
 RAIDS = {"asterion": "Asterion", "horloger": "L'Horloger"}  # data/raids/<id>_sheets.json: the bosses of each raid
 
 

@@ -756,13 +756,14 @@ travers, mais ses attaques continuent.
   et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
 * Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
   cœur) sont du genre `poches` d'office.
-* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le même
-  dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, un seul gros (Tufarque ou Buvonde) par salle ;
-  Tirecoque seulement sur un dessus de 30 cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une
-  vraie orbe d'énergie sur un autre dessus de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au
-  plus) seulement s'il y a déjà deux bêtes de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le
-  Léviathan pâle dans son antre, dont le sol est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de
-  sa ronde, et le cœur de cristal qu'il garde apparaît près de la porte à sa défaite.
+* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le
+  même dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, la Buvonde (vasque fixe) sur un dessus de 5
+  cases sous 3 cases libres, un seul gros (Tufarque ou Buvonde) par salle ; Tirecoque seulement sur un dessus de 30
+  cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une vraie orbe d'énergie sur un autre dessus
+  de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au plus) seulement s'il y a déjà deux bêtes
+  de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le Léviathan pâle dans son antre, dont le sol
+  est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de sa ronde, et le cœur de cristal qu'il
+  garde apparaît près de la porte à sa défaite.
 * Décor : roche `pale_limestone` (calcaire mauve pâle), corniches `calcite_ledge`, fonds `backgrounds/outremonde_lacs`
   (`tools/assetgen/environment/outremonde_lacs.py`, `tools/levelgen/outremonde_decors.py`).
 
@@ -908,6 +909,18 @@ phases (seuils 100, 66 et 33 % de sa vie) :
   10 cases (ses boulets roulent) ; la Voilure jamais seule au-dessus d'un vide sans un mât ou une cloison où s'abriter ; dans
   l'arène de l'Amiral, des mâts ou des cloisons pour tenir contre son Vent arrière.
 
+**Ses salles** (`tools/levelgen/outremonde_ciel.py`, `OUVERTE = False`) : 40 salles sur six rangées dès la rangée 107
+(fichier `data/outremonde/ciel.json`), sous l'Archipel, et l'antre « amiraute » (lettre M de la grille). Cinq genres
+alternent d'une salle à sa voisine : le pont (coques suspendues, une colonne d'air au-dessus du grand vide : planer),
+les rafales (courants qui poussent), les haubans (un mât, son nid de pie, une tyrolienne pour redescendre), la bordée
+(des canons qui tirent vers le haut) et le gréement (planches qui s'effritent, planches qui battent). Au milieu du
+chemin, la tablette de la Balise de rappel et sa leçon : une cabine fermée, un levier en hauteur qui l'ouvre 5 s. Trois
+coffres hors du chemin, trois clés sur le chemin, des balises posées sur un pont, des recoins à forme. Toutes les
+traversées sont prouvées par le solveur (`outremonde_preuve.py tout … --salles` : 40 salles, 322 preuves). Pour
+l'essayer, avec la région du dessus : `python3 tools/levelgen/outremonde.py --ouvrir archipel --ouvrir ciel`.
+Le gardien donne son cœur de cristal ; le plan du téléporteur, prévu par outremonde_tablettes.py, n'existe pas encore
+comme objet.
+
 ### Le Cœur de l'Outremonde (dernière région)
 
 Le bestiaire de la dernière région est livré avant ses salles, comme ceux des régions précédentes : ses créatures sont dans
@@ -1016,6 +1029,82 @@ haut environ. Le générateur (`tools/levelgen`) le pose ; il est aussi dans les
 * **Les balises gardent leur nom** : un id de balise est sa place (`balise_<x>_<y>`) ; celles des Nuages, montées sur leur
   nuage, gardent le nom de la place où elles ont été livrées, au sol (`_place` dans le générateur), que les sauvegardes
   nomment. La réapparition se fait sur le nuage (le bas de la balise).
+
+### Les Cavernes de cristal (préparées, région pas encore ouverte)
+
+Le bestiaire de la région où Nova arrive avec la forme Ombre, livré avant ses salles comme ceux des Conduits et des Lacs :
+ses créatures sont dans les éditeurs (dossier « Outremonde › Cavernes de cristal »), pas encore dans le monde ; elles portent
+`"outremonde": "cristal"` et n'entrent dans le monde qu'avec la région (`tools/levelgen/outremonde_cristal.py`, `OUVERTE`).
+Des prismes, des lasers et des barrières de plasma ; aucun pouvoir de combat neuf dans la région (`SANS_COMBAT_NEUF`).
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Reflétin | refait le chemin de Nova, 1,3 s derrière elle (`shadow`) | ne jamais revenir sur ses pas : son contact blesse ; deux coups le brisent |
+| Géodine | sol, patrouille lente | le premier coup allume sa mèche (`fuse`, au coup) : 3 s puis elle éclate (56 px, 2 dégâts) et fait éclater les géodes voisines ; frapper puis reculer, ou l'attirer contre ses sœurs |
+| Ricochelle | rebondit d'un mur à l'autre (`bounce`) | ses flancs coupent ; lui tomber sur la tête renvoie Nova très haut (`bouncyTop`) : les corniches hautes l'attendent |
+| Lentillard | lentille fixe | un rayon d'un mur à l'autre, à 15 px du sol, annoncé 1 s : le sauter, ou s'abriter derrière un rebord |
+| Prismouche | vol, garde ses distances | son rayon rebondit une fois sur les murs, son trajet montré avant : sortir du dessin |
+| Plasmide | vol lent | son aura attire (70 px/s) vers un cœur qui brûle ; son onde repousse : ne jamais s'arrêter près d'elle |
+| Clignotin | sol, presque fixe | il s'éteint et se rallume à côté de Nova (`blink`), puis taille : se retourner dès qu'il disparaît |
+| Drusard | sol, lourd | les tirs, l'Onde et le Tir chargé le soignent (`damageMultipliers` à -1) : l'épée et le Dash seulement ; sauter son éboulis |
+| **Le Prisme** | gardien (`le_prisme`) | 96 points de vie, trois phases, huit attaques ; jamais un giga-boss |
+
+Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **La lumière captive** : Coup de facette, Rayon brisé, Éclats de facette, Pluie d'éclats ;
+2. **Les reflets** : Coup de facette, Rayon brisé, Faisceau tournant, Reflets, Pas de lumière ;
+3. **Le cristal se fend** : Coup de facette, Rayon brisé, Éclats de facette, Pluie d'éclats, Faisceau tournant, Pas de lumière
+   et Couronne prismatique, par enchaînements de deux.
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Coup de facette | sa lame de cristal balaie devant lui | reculer dès l'annonce |
+| Rayon brisé | un rayon qui rebondit deux fois, son trajet montré une seconde avant | sortir du dessin d'un pas |
+| Éclats de facette | deux salves de trois éclats en éventail | se glisser entre deux éclats, ou sauter |
+| Pluie d'éclats | neuf éclats tombent l'un après l'autre, de lui vers Nova, où qu'elle soit dans la caverne | courir devant la file |
+| Faisceau tournant | un rayon part du sol devant lui et monte de 80° | rester à plat sous lui et attendre qu'il passe, ou passer derrière |
+| Reflets | il se dédouble 6 s ; un seul des reflets est vrai | frapper celui qui attaque vraiment |
+| Pas de lumière | il disparaît et réapparaît à côté de Nova | s'écarter dès qu'il s'éteint |
+| Couronne prismatique | un anneau de lumière part de lui | le sauter |
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` (`cristal()`, `le_prisme()`), les planches
+  `tools/assetgen/characters/outremonde_<id>.py`, dessinées par marques avec le kit `om_kit_cristal.py` (celui de la
+  deuxième vague des Racines, avec les couleurs de la région : quartz, améthyste, roche des cavernes, plasma). Le tir
+  `eclat_prisme` sort de `tools/assetgen/outremonde_projectiles_cristal.py`, sur sa propre planche
+  (`assets/animations/outremonde_projectiles_cristal.json`, ajoutée à `kMoreProjectiles`).
+* Les quatre signes de la région : des facettes (polygones plats, jamais ronds, sauf la Plasmide qui est du plasma), une arête
+  blanche en haut à gauche de chaque cristal, un cœur de plasma (#f24fc8 ; celui du Prisme, de lumière captive, #7ff8ff) qui
+  gonfle puis blanchit pendant toute annonce, et un corps qui se fend le long de ses facettes à la mort, en laissant des
+  éclats au sol.
+* Le Prisme se touche partie par partie (cœur = point faible ×2, facettes du bas = blindage ×0,5 ; corps et couronne ×1) :
+  `python3 tools/assetgen/hitparts.py --only le_prisme --rig-labels` après tout changement de sa planche.
+* Reflétin, Géodine et Ricochelle sont les premières créatures de l'Outremonde à employer l'écho de Nova (`shadow`, jamais
+  livré avant), la mèche allumée au coup (`fuse`, `trigger` « hit ») et le rebond sur la tête ; aucune règle de simulation ne
+  change.
+* À placer avec soin, le jour où la région a ses salles : un seul Reflétin par salle, jamais dans une salle à aller-retour
+  obligé ; les Géodines par deux ou trois, à moins de 56 px l'une de l'autre, loin de la balise ; le Lentillard tourné vers un
+  passage qu'on peut sauter, jamais vers une porte ; jamais un Drusard hors de portée de l'épée (sur une corniche que seul un tir atteint).
+
+
+#### Le décor et les salles des Cavernes de cristal
+
+Le décor (`tools/assetgen/environment/outremonde_cristal.py`, `outremonde_decors.py` « cristal ») : la roche
+`crystal_rock` (bords en dents de scie, veines de quartz et d'améthyste, pointes de cristal dessus), la corniche
+`crystal_ledge` (style 12 de `platforms.json`), un fond à cinq plans (voûte et stalactites, forêt de prismes, éclats au
+premier plan). Dans l'éditeur : « Roche des cavernes » et « Corniche de cristal ».
+
+Les salles (`tools/levelgen/outremonde_cristal.py`, rangées 113 à 118, fichier `data/outremonde/cristal.json`) : 38 salles
+dont l'antre du Prisme (« cathedrale », lettre X de la grille, par une porte sur son côté). Chaque salle tire un genre
+(jamais celui d'une voisine) : prismes (piliers coiffés, un laser qui bat de chapiteau à chapiteau au-dessus des éclats),
+barrières (alcôves fermées par une barrière de plasma, la `power_gate` « teleport »), géode (coque de cristal qu'on n'ouvre
+qu'en Ombre, par une `om_grille`), druses, éboulis (dalles qui cèdent jusqu'à une corniche haute), rideaux (lasers qui
+tombent sous la voûte entre les corniches). La tablette de la Téléportation courte est au début du chemin, avec sa leçon
+dans la même salle : une alcôve à barrière, puis une alcôve entre deux lasers qui battent ; trois coffres de bois hors du
+chemin, leurs clés sur le chemin. Aucune barrière ne ferme un passage ; les recoins de l'Ombre sont des « forme_seule ».
+Le Prisme laisse un cœur de cristal : la clé du Cœur que lui prête le plan des tablettes n'existe pas encore comme objet.
+Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
+d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
+fichier suit le dernier fichier du monde.
 
 ## Vies et objets (étape 2)
 
