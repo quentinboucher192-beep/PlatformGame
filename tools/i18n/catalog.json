@@ -7081,6 +7081,12 @@
    ]
   },
   {
+   "fr": "archipel",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Archipel des lunes",
    "where": [
     "data/outremonde/objets.json"
@@ -7622,6 +7628,12 @@
    "fr": "ARRIVÉES AU BOUT",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Arrosoir renversé",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -13251,6 +13263,12 @@
    ]
   },
   {
+   "fr": "Averse montante",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "Avertissement",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -15121,6 +15139,12 @@
    ]
   },
   {
+   "fr": "Bond de ressort",
+   "where": [
+    "data/enemies/ressorelle.json"
+   ]
+  },
+  {
    "fr": "Bond du Colosse",
    "where": [
     "data/enemies/colosse_givre.json"
@@ -16734,6 +16758,18 @@
    "fr": "Bruine",
    "where": [
     "data/enemies/mere_brume.json"
+   ]
+  },
+  {
+   "fr": "Bruine montante",
+   "where": [
+    "data/enemies/bruinelle.json"
+   ]
+  },
+  {
+   "fr": "Bruinelle",
+   "where": [
+    "data/enemies/bruinelle.json"
    ]
   },
   {
@@ -27252,6 +27288,12 @@
    ]
   },
   {
+   "fr": "Cométon",
+   "where": [
+    "data/enemies/cometon.json"
+   ]
+  },
+  {
    "fr": "Concentrer les essayeurs ici",
    "where": [
     "game/tas/TasAdvice.cpp",
@@ -29053,6 +29095,12 @@
    ]
   },
   {
+   "fr": "Coquille roulante",
+   "where": [
+    "data/enemies/limaconne.json"
+   ]
+  },
+  {
    "fr": "Corbeille",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
@@ -30036,6 +30084,12 @@
    ]
   },
   {
+   "fr": "Coup de géode",
+   "where": [
+    "data/enemies/geodelune.json"
+   ]
+  },
+  {
    "fr": "Coup de houlette",
    "where": [
     "data/enemies/berger_des_lunes.json"
@@ -30144,6 +30198,12 @@
    "fr": "Coup de souche",
    "where": [
     "data/enemies/souchard.json"
+   ]
+  },
+  {
+   "fr": "Coup de sécateur",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -30460,6 +30520,12 @@
    ]
   },
   {
+   "fr": "Couronne d'épines",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "Couronne d'étoiles noires",
    "where": [
     "data/enemies/tricephale.json"
@@ -30507,6 +30573,12 @@
    "fr": "Couronne de la semaine",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Couronne de lunes",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -30946,6 +31018,12 @@
    ]
   },
   {
+   "fr": "Courtilière",
+   "where": [
+    "data/enemies/courtiliere.json"
+   ]
+  },
+  {
    "fr": "Coussin arrondi",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -31105,6 +31183,12 @@
    ]
   },
   {
+   "fr": "Crachat de comète",
+   "where": [
+    "data/enemies/cometon.json"
+   ]
+  },
+  {
    "fr": "Crachat de pierres",
    "where": [
     "data/enemies/burrower.json",
@@ -31166,6 +31250,12 @@
    "fr": "Crans par tour (0 = continu)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cratérelle",
+   "where": [
+    "data/enemies/craterelle.json"
    ]
   },
   {
@@ -34008,6 +34098,12 @@
    "fr": "Demi-écart des murs",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Densette",
+   "where": [
+    "data/enemies/densette.json"
    ]
   },
   {
@@ -46085,6 +46181,18 @@
    ]
   },
   {
+   "fr": "Fauchette",
+   "where": [
+    "data/enemies/fauchette.json"
+   ]
+  },
+  {
+   "fr": "Fauchée de pattes",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "Favori",
    "where": [
     "server/site/communaute.js"
@@ -47371,6 +47479,12 @@
    "fr": "fil",
    "where": [
     "ui/screens/AdminReports.cpp"
+   ]
+  },
+  {
+   "fr": "Fil d'argent",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -51879,6 +51993,18 @@
    ]
   },
   {
+   "fr": "Graines lourdes",
+   "where": [
+    "data/enemies/pendeloque.json"
+   ]
+  },
+  {
+   "fr": "Graines minées",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "Grand bond greffé",
    "where": [
     "data/enemies/greffon.json"
@@ -53373,6 +53499,12 @@
    ]
   },
   {
+   "fr": "Géodelune",
+   "where": [
+    "data/enemies/geodelune.json"
+   ]
+  },
+  {
    "fr": "Géodine",
    "where": [
     "data/enemies/geodine.json"
@@ -53458,6 +53590,18 @@
    "fr": "Halo visible",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Hameçon",
+   "where": [
+    "data/enemies/hameconne.json"
+   ]
+  },
+  {
+   "fr": "Hameçonne",
+   "where": [
+    "data/enemies/hameconne.json"
    ]
   },
   {
@@ -58000,6 +58144,12 @@
    ]
   },
   {
+   "fr": "jardins",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Jardins gardés",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -59498,6 +59648,12 @@
    ]
   },
   {
+   "fr": "L'Archipel des lunes",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "L'ARCHONTE DES CATACOMBES",
    "where": [
     "data/enemies/archon_catacombs.json"
@@ -59526,6 +59682,12 @@
    "where": [
     "game/raid/bots/BossTactic.cpp",
     "game/raid/bots/TacticHeart.cpp"
+   ]
+  },
+  {
+   "fr": "L'arène bascule",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -62248,6 +62410,12 @@
    ]
   },
   {
+   "fr": "La couronne",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "La couronne d'étoiles",
    "where": [
     "data/enemies/asterion_coeur.json"
@@ -62597,6 +62765,24 @@
    "fr": "La fiche pour une IA d'images existe pour les images PNG seulement.",
    "where": [
     "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "La Fileuse d'orbites",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "LA FILEUSE D'ORBITES, GARDIENNE DE L'ARCHIPEL",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "La Fileuse tend son fil d'argent : le vide se met à tirer !",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -62971,6 +63157,12 @@
    "fr": "La grande aiguille tourne sans s'arrêter. Quand elle est presque à plat, elle fait un pont : traverse à ce moment-là, pas avant.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "La grande taille",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -64017,6 +64209,12 @@
    "fr": "La plaque jumelle haute",
    "where": [
     "data/raids/asterion/bras_droit/zone_7.json"
+   ]
+  },
+  {
+   "fr": "La pluie d'étoiles filantes",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -65211,6 +65409,12 @@
    "fr": "Lame de givre",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Lame de pétales",
+   "where": [
+    "data/enemies/fauchette.json"
    ]
   },
   {
@@ -67573,6 +67777,12 @@
    ]
   },
   {
+   "fr": "Le fil d'argent",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "Le fil double",
    "where": [
     "data/enemies/fileciel.json"
@@ -68317,9 +68527,34 @@
    ]
   },
   {
+   "fr": "Le Jardinier renverse son dernier arrosoir : la pluie remonte de partout !",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "Le Jardinier renversé",
    "where": [
+    "data/enemies/jardinier_renverse.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "LE JARDINIER RENVERSÉ, GARDIEN DES JARDINS À L'ENVERS",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier retourne son jardin : la salle bascule, tu tombes vers le haut !",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier taille tout ce qui dépasse !",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -69862,6 +70097,12 @@
    "where": [
     "data/stories/phenix.json",
     "data/trailer/trailer.json"
+   ]
+  },
+  {
+   "fr": "Le potager suspendu",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -73515,6 +73756,12 @@
    ]
   },
   {
+   "fr": "Les Jardins à l'envers",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Les jeux les téléchargent au démarrage ; les révisions d'avant restent jouables avec leur définition (records archivés, replays, défis déjà commencés). La publication est inscrite au Journal.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -75029,6 +75276,12 @@
    ]
   },
   {
+   "fr": "Les étoiles se décrochent : la Fileuse appelle ses Lunules !",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "Les étoiles tombent du ciel mort !",
    "where": [
     "data/enemies/singularis.json"
@@ -75688,6 +75941,12 @@
    "where": [
     "data/enemies/echo_glaciarch.json",
     "data/enemies/glaciarch.json"
+   ]
+  },
+  {
+   "fr": "Limaçonne",
+   "where": [
+    "data/enemies/limaconne.json"
    ]
   },
   {
@@ -76570,6 +76829,18 @@
    "fr": "Lune pleine",
    "where": [
     "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
+   "fr": "Lunes rebondies",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "Lunule",
+   "where": [
+    "data/enemies/lunule.json"
    ]
   },
   {
@@ -80920,6 +81191,12 @@
    ]
   },
   {
+   "fr": "Morsure de lune",
+   "where": [
+    "data/enemies/sautelune.json"
+   ]
+  },
+  {
    "fr": "Morsure de ronce",
    "where": [
     "data/enemies/dragonnet_ronce.json"
@@ -81176,6 +81453,12 @@
    "fr": "Mots à connaître",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Motte de lune",
+   "where": [
+    "data/enemies/craterelle.json"
    ]
   },
   {
@@ -81986,6 +82269,12 @@
    "where": [
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Météores verrouillés",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -86444,6 +86733,7 @@
   {
    "fr": "Onde de marée",
    "where": [
+    "data/enemies/densette.json",
     "data/enemies/singularis.json"
    ]
   },
@@ -88082,6 +88372,12 @@
    ]
   },
   {
+   "fr": "Outremonde › Archipel des lunes",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Cavernes de cristal",
    "where": [
     "ui/widgets/FolderList.cpp"
@@ -88113,6 +88409,12 @@
   },
   {
    "fr": "Outremonde › Forge noyée",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Jardins à l'envers",
    "where": [
     "ui/widgets/FolderList.cpp"
    ]
@@ -92523,6 +92825,12 @@
    ]
   },
   {
+   "fr": "Pendeloque",
+   "where": [
+    "data/enemies/pendeloque.json"
+   ]
+  },
+  {
    "fr": "Pendule : son axe est en haut du rectangle, sa longueur est la hauteur, sa masse la largeur. On se tient sur sa masse ou on s'accroche à sa tige (Haut) ; sauter au bon moment garde son élan.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -94771,6 +95079,14 @@
    ]
   },
   {
+   "fr": "plates",
+   "where": [
+    "game/enemies/EnemyMechanicsJson.cpp",
+    "game/enemies/EnemyPackage.cpp",
+    "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
    "fr": "PLATFORMER",
    "where": [
     "ui/screens/BossStoryScene.cpp",
@@ -96302,6 +96618,18 @@
    ]
   },
   {
+   "fr": "Pollen marqué",
+   "where": [
+    "data/enemies/pollinaire.json"
+   ]
+  },
+  {
+   "fr": "Pollinaire",
+   "where": [
+    "data/enemies/pollinaire.json"
+   ]
+  },
+  {
    "fr": "Pollinelle",
    "where": [
     "data/enemies/pollinelle.json"
@@ -96373,6 +96701,12 @@
    "fr": "Pont à rebours : ses pierres tombées remontent à votre approche, puis retombent quelques secondes après. Traversez pendant qu'il tient.",
    "where": [
     "data/raids/horloger/ruines/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Ponte de Lunules",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -97380,6 +97714,12 @@
    "fr": "Poussée des ronces toutes les 75 s au premier étage, à l'ouest (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Poutre de treillage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -99854,6 +100194,12 @@
    ]
   },
   {
+   "fr": "Puits des marées",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
    "fr": "Puits des âmes",
    "where": [
     "data/enemies/liche.json"
@@ -100925,6 +101271,12 @@
    "fr": "Racine affamée",
    "where": [
     "data/enemies/tracante.json"
+   ]
+  },
+  {
+   "fr": "Racine courante",
+   "where": [
+    "data/enemies/courtiliere.json"
    ]
   },
   {
@@ -106454,6 +106806,12 @@
    ]
   },
   {
+   "fr": "Ressorelle",
+   "where": [
+    "data/enemies/ressorelle.json"
+   ]
+  },
+  {
    "fr": "Ressort",
    "where": [
     "game/outremonde/Formes.cpp",
@@ -109862,6 +110220,12 @@
    ]
   },
   {
+   "fr": "Régolithe lunaire",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "RÉGULARITÉ",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
@@ -112604,6 +112968,12 @@
    ]
   },
   {
+   "fr": "Sautelune",
+   "where": [
+    "data/enemies/sautelune.json"
+   ]
+  },
+  {
    "fr": "Sauter",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -113878,7 +114248,14 @@
   {
    "fr": "Semis",
    "where": [
+    "data/enemies/jardinier_renverse.json",
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Semis de lunes",
+   "where": [
+    "data/enemies/lunule.json"
    ]
   },
   {
@@ -122911,6 +123288,12 @@
    ]
   },
   {
+   "fr": "Terre suspendue",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Terres australes françaises",
    "where": [
     "data/online/countries.json",
@@ -126453,6 +126836,24 @@
    ]
   },
   {
+   "fr": "Treillade",
+   "where": [
+    "data/enemies/treillade.json"
+   ]
+  },
+  {
+   "fr": "Treillage",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
+   "fr": "Treillis",
+   "where": [
+    "data/enemies/treillade.json"
+   ]
+  },
+  {
    "fr": "Tremblement",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -128516,6 +128917,12 @@
    ]
   },
   {
+   "fr": "Un cratère qui ne marche plus, l'œil au bout d'une tige. Ses mottes de poussière se posent et attendent qu'on marche dessus.",
+   "where": [
+    "data/enemies/craterelle.json"
+   ]
+  },
+  {
    "fr": "Un cône de pin roulé serré : il roule au sol, s'arrête et lance ses écailles en éventail.",
    "where": [
     "data/enemies/strobile.json"
@@ -128753,6 +129160,12 @@
    ]
   },
   {
+   "fr": "Un escargot des jardins renversés. Il rentre dans sa coquille et roule en rebondissant sur les murs : attends qu'il s'arrête, sonné, pour frapper.",
+   "where": [
+    "data/enemies/limaconne.json"
+   ]
+  },
+  {
    "fr": "Un essai de texture, visible seulement par toi. Le jeu reprend dès qu'il est copié sur ton PC.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -128816,6 +129229,12 @@
    "fr": "Un flocon géant tombe au ralenti sur chacun, puis écrase le sol",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Un fruit pendu au plafond. Il lâche ses graines lourdes, qui prennent racine là où elles tombent : ne marche pas sur les pousses.",
+   "where": [
+    "data/enemies/pendeloque.json"
    ]
   },
   {
@@ -129117,6 +129536,18 @@
    ]
   },
   {
+   "fr": "Un liseron pendu par la tige. Il lance une lame de pétales à travers toute la salle : basse, saute ; haute, reste au sol.",
+   "where": [
+    "data/enemies/fauchette.json"
+   ]
+  },
+  {
+   "fr": "Un lièvre de poussière de lune. Approche-le et il disparaît, pour reparaître plus loin ; il revient toujours mordre.",
+   "where": [
+    "data/enemies/sautelune.json"
+   ]
+  },
+  {
    "fr": "Un long cloporte de fer qui garde les conduits bas : il crache une bille d'acier qui ricoche jusqu'à toi.",
    "where": [
     "data/enemies/grenaillon.json"
@@ -129388,6 +129819,12 @@
    ]
   },
   {
+   "fr": "Un papillon de poussière de lune. Il sème de petites lunes qui s'arrêtent dans le vide, attendent, puis éclatent : ne saute pas à travers.",
+   "where": [
+    "data/enemies/lunule.json"
+   ]
+  },
+  {
    "fr": "Un paquet .cenemy, ou ses trois fichiers reconnus à leur contenu (quel que soit leur nom : glissés ou choisis un par un, dans n'importe quel ordre), ou une définition JSON copiée dont l'animation est déjà dans le jeu. Tout est vérifié avant l'aperçu ; rien n'est publié sans votre accord.",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -129541,6 +129978,12 @@
    "fr": "Un point à chaque date où l'un des deux a changé · la bande = temps gagnable (PB − SOB)",
    "where": [
     "ui/screens/StatisticsLevels.cpp"
+   ]
+  },
+  {
+   "fr": "Un poisson de la nuit entre les lunes. Il lance un hameçon de lumière qui te suit ; un coup le brise.",
+   "where": [
+    "data/enemies/hameconne.json"
    ]
   },
   {
@@ -130024,6 +130467,12 @@
    ]
   },
   {
+   "fr": "Un treillage vivant. Il fait pousser deux murs autour de toi et y laisse tomber ses pétales : sors avant qu'ils se ferment.",
+   "where": [
+    "data/enemies/treillade.json"
+   ]
+  },
+  {
    "fr": "Un troisième élan en plein vol : le Triple saut vous porte bien plus haut.",
    "where": [
     "data/levels/glacior_01.json"
@@ -130051,6 +130500,12 @@
    "fr": "Un vieux gardien des catacombes des Confins, qui enferma son âme dans un cristal pour ne jamais mourir. Huit phases, huit feux d'âme : il flotte d'autel en autel, cache son âme dans son phylactère, et son dernier sort doit être survécu.",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Un vieux jardinier qui a tant marché au plafond qu'il en pend par les racines. Son arrosoir verse vers le haut, et son sécateur n'a jamais rien laissé dépasser.",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -130225,6 +130680,12 @@
    ]
   },
   {
+   "fr": "Une abeille qui butine la tête en bas. Elle pose sur toi des cercles de pollen qui te suivent, puis se figent : ne reste pas dessous.",
+   "where": [
+    "data/enemies/pollinaire.json"
+   ]
+  },
+  {
    "fr": "Une aiguille de l'auréole du Pèlerin, suspendue au bout de sa course avant de revenir vers lui par le même chemin. Frappée pendant qu'elle est suspendue, elle lui est renvoyée : elle le blesse au lieu de blesser les joueurs, et assez d'aiguilles renvoyées d'une même volée le désaccordent.",
    "where": [
     "data/enemies/pelerin_aiguille.json"
@@ -130252,6 +130713,12 @@
    "fr": "Une ancre vivante qui se dandine sur sa couronne. Autour d'elle, le pont glisse vers elle : ne t'arrête pas près du bord.",
    "where": [
     "data/enemies/ancrelle.json"
+   ]
+  },
+  {
+   "fr": "Une araignée de la nuit entre les lunes, l'abdomen fait d'une petite lune. Elle file les orbites de l'Archipel et y tient trois lunes au bout de ses fils.",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -130930,6 +131397,12 @@
    ]
   },
   {
+   "fr": "Une fleur-ressort qui sautille. Saute-lui sur la tête : elle te relance très haut. Mieux vaut la garder en vie.",
+   "where": [
+    "data/enemies/ressorelle.json"
+   ]
+  },
+  {
    "fr": "Une forge cachée dans l'os : la Forge oubliée !",
    "where": [
     "data/raids/asterion/jambe_droite/zone_3.json"
@@ -131030,6 +131503,12 @@
    "fr": "Une géode qui marche sur ses pointes. Au premier coup elle se fend, et trois secondes plus tard elle éclate, avec toutes ses sœurs autour.",
    "where": [
     "data/enemies/geodine.json"
+   ]
+  },
+  {
+   "fr": "Une géode à la dérive, prise dans trois plaques de régolithe. Ses cristaux, dans son dos, ne sont pas protégés ; brisée, elle libère deux Lunules.",
+   "where": [
+    "data/enemies/geodelune.json"
    ]
   },
   {
@@ -131175,6 +131654,12 @@
    "fr": "Une lueur de nacre monte de son cœur !",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Une lune si petite et si lourde qu'elle attire tout ce qui passe près d'elle. Ne te laisse pas tomber dessus : son cœur brûle.",
+   "where": [
+    "data/enemies/densette.json"
    ]
   },
   {
@@ -131439,6 +131924,18 @@
    ]
   },
   {
+   "fr": "Une petite comète vivante. Ce qu'elle crache part lentement, puis file de plus en plus vite et laisse de la glace derrière lui.",
+   "where": [
+    "data/enemies/cometon.json"
+   ]
+  },
+  {
+   "fr": "Une petite lune en éclipse. Quand l'éclipse est totale, rien ne la touche et elle ne touche rien : attends que la couronne revienne.",
+   "where": [
+    "data/enemies/eclipsine.json"
+   ]
+  },
+  {
    "fr": "Une petite lune laineuse du troupeau du Berger. Elle vient se frotter à toi, comme un agneau : ça brûle.",
    "where": [
     "data/enemies/agnelune.json"
@@ -131526,6 +132023,12 @@
    "fr": "Une porte se règle librement. La déplacer efface ses temps : ils ne se comparent plus.",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Une pousse qui pleure à l'envers : ses gouttes partent devant elle, puis remontent. De loin, elles passent au-dessus de toi ; au plafond, elles viennent te chercher.",
+   "where": [
+    "data/enemies/bruinelle.json"
    ]
   },
   {
@@ -131937,6 +132440,12 @@
    "fr": "Une tablette des sanctuaires : le Leurre holographique attire les coups à votre place.",
    "where": [
     "data/levels/aethra_03.json"
+   ]
+  },
+  {
+   "fr": "Une taupe-grillon qui creuse sous les plates-bandes. Une bosse court sous tes pieds, puis une racine jaillit : ne reste pas là où la bosse s'arrête.",
+   "where": [
+    "data/enemies/courtiliere.json"
    ]
   },
   {
@@ -136129,6 +136638,12 @@
    "where": [
     "data/enemies/jardinier.json",
     "data/enemies/ronciere.json"
+   ]
+  },
+  {
+   "fr": "Volée de lunes",
+   "where": [
+    "data/enemies/fileuse_orbites.json"
    ]
   },
   {
@@ -149331,7 +149846,19 @@
    ]
   },
   {
+   "fr": "Éclat d'éclipse",
+   "where": [
+    "data/enemies/eclipsine.json"
+   ]
+  },
+  {
    "fr": "Éclat d'énergie",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Éclat de lune",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -149517,6 +150044,12 @@
    "fr": "Éclipse : un événement peut plonger une planète de la campagne dans l'ombre (voile violet et ombres qui dérivent sur ses niveaux) ; une partie vérifiée sur l'un de ses niveaux pendant l'éclipse peut offrir un cosmétique, que vous gardez ensuite.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éclipsine",
+   "where": [
+    "data/enemies/eclipsine.json"
    ]
   },
   {

@@ -1,0 +1,88 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bruinelle",
+  "name": "Bruinelle",
+  "description": "Une pousse qui pleure à l'envers : ses gouttes partent devant elle, puis remontent. De loin, elles passent au-dessus de toi ; au plafond, elles viennent te chercher.",
+  "family": "ground",
+  "animation": "animations/bruinelle.json",
+  "size": [
+    16,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 30,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 190,
+  "attackRange": 150,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bruine_montante",
+      "name": "Bruine montante",
+      "type": "spread",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 130,
+      "gravity": -320,
+      "count": 3,
+      "spread": 22,
+      "lead": 0,
+      "origin": [
+        6,
+        -14
+      ],
+      "knockback": 120,
+      "projectile": "goutte_montante",
+      "projectileRadius": 4,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 110,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#9ff0ff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

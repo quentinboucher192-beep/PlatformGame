@@ -183,6 +183,8 @@ constexpr const char* kForge = "Outremonde › Forge noyée";
 constexpr const char* kLacs = "Outremonde › Lacs du dessous";
 constexpr const char* kCite = "Outremonde › Cité des engrenages";
 constexpr const char* kNuages = "Outremonde › Mer de nuages";
+constexpr const char* kJardins = "Outremonde › Jardins à l'envers";
+constexpr const char* kArchipel = "Outremonde › Archipel des lunes";
 constexpr const char* kCoeur = "Outremonde › Cœur de l'Outremonde";
 constexpr const char* kCiel = "Outremonde › Ciel des épaves";
 constexpr const char* kCristal = "Outremonde › Cavernes de cristal";
@@ -197,6 +199,8 @@ std::string enemyFolder(const EnemyDefinition& d) {
     if (d.outremonde == "lacs") return kLacs;
     if (d.outremonde == "cite") return kCite;
     if (d.outremonde == "nuages") return kNuages;
+    if (d.outremonde == "jardins") return kJardins;
+    if (d.outremonde == "archipel") return kArchipel;
     if (d.outremonde == "coeur") return kCoeur;
     if (d.outremonde == "ciel") return kCiel;
     if (d.outremonde == "cristal") return kCristal;
@@ -216,6 +220,8 @@ const std::vector<std::string>& enemyFolderOrder() {
         o.push_back(kLacs);
         o.push_back(kCite);
         o.push_back(kNuages);
+        o.push_back(kJardins);
+        o.push_back(kArchipel);
         o.push_back(kCiel);
         o.push_back(kCoeur);  // the last region, the end of the world
         o.push_back(kCristal);

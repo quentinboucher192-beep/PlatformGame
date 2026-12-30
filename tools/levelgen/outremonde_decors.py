@@ -199,6 +199,40 @@ DECORS = {
              "foreground": True, "tint": "#ffffffa0"},
         ],
     },
+    # Les Jardins à l'envers: a garden hanging from the top, a sea-green dusk; the rain rises in front (it scrolls up).
+    # Drawn by tools/assetgen/environment/outremonde_jardins.py.
+    "jardins": {
+        "material": "hanging_loam",
+        "platform": "garden_trellis",
+        "backgroundColor": "#0c1a1c",
+        "ambientLight": "#cfe6dc",
+        "background": [
+            {"texture": "backgrounds/outremonde_jardins/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_jardins/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_jardins/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_jardins/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#0c1a18", "fillBelow": "#10221e"},
+            {"texture": "backgrounds/outremonde_jardins/fg_pluie.png", "factor": [1.15, 1.0], "offset": [0, 0],
+             "scroll": [0, -24], "foreground": True, "tint": "#ffffffa0"},
+        ],
+    },
+    # L'Archipel des lunes (30 décembre): the night of the void, a band of galaxy, far moons and a great ringed one;
+    # rocks drift at the top and the bottom, star dust in front. Drawn by tools/assetgen/environment/outremonde_archipel.py.
+    "archipel": {
+        "material": "moon_regolith",
+        "platform": "moon_shard",
+        "backgroundColor": "#0a1018",
+        "ambientLight": "#dde6ea",
+        "background": [
+            {"texture": "backgrounds/outremonde_archipel/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_archipel/far.png", "factor": [0.08, 0.04], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_archipel/mid.png", "factor": [0.2, 0.1], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_archipel/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#0a1018", "fillBelow": "#151a22"},
+            {"texture": "backgrounds/outremonde_archipel/fg_poussiere.png", "factor": [1.15, 1.0], "offset": [0, 0],
+             "scroll": [-6, -2], "foreground": True, "tint": "#ffffffc0"},
+        ],
+    },
 }
 
 
