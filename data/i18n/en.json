@@ -26266,6 +26266,17 @@
     "Chute pesante": "Heavy Fall",
     "Crachat de nymphe": "Nymph Spit",
     "Saut de rivet": "Rivet Jump",
-    "Éclaboussure de fonte": "Cast-Iron Splash"
+    "Éclaboussure de fonte": "Cast-Iron Splash",
+    "Ce cristal repousse : passe avant qu'il ne se reforme.": "This crystal grows back: get through before it re-forms.",
+    "Cristal chantant": "Chiming crystal",
+    "Cristal repoussant": "Regrowing crystal",
+    "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu.": "Chiming crystals: strike them in the order of their notches, from the lowest note to the highest.",
+    "Frappés dans l'ordre 1, 2, 3… ; un coup hors de son tour les éteint tous": "Struck in order 1, 2, 3…; a blow out of turn puts them all out",
+    "Il clignote sa dernière seconde ; jamais sur quelqu'un": "It blinks during its last second; never on someone",
+    "Les cristaux d'un même groupe se frappent ensemble": "The crystals of one group are struck together",
+    "Ouvertes pour de bon quand tout le groupe chante": "Opened for good when the whole group sings",
+    "Rang (encoches)": "Rank (notches)",
+    "Un cristal solide qu'un seul coup brise, mais qui repousse peu après : il faut passer avant.": "A solid crystal that a single blow breaks, but that grows back soon after: get through before it does.",
+    "Un cristal suspendu, qu'on traverse, qui sonne quand on le frappe (épée, Dash, Onde, boomerang…). Frappés dans l'ordre de leurs encoches, les cristaux de son groupe ouvrent leurs cibles.": "A hanging crystal you can pass through, that rings when struck (sword, Dash, Wave, boomerang…). Struck in the order of their notches, the crystals of its group open their targets."
   }
 }

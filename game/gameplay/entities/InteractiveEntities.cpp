@@ -314,8 +314,10 @@ void LeverEntity::render(RenderContext& ctx) {
         const Rect bar{box.center().x - 14.0f, box.y - 10.0f, 28.0f, 4.0f};
         const bool blink = timer_ < 3.0f && std::fmod(timer_, 0.5f) < 0.25f;
         const Color c{static_cast<uint8_t>(255 - 200 * k), static_cast<uint8_t>(80 + 160 * k), 80, 255};
-        ctx.r.fillWorldRect(bar.expanded(1.0f), Color{10, 14, 24, 200});
-        ctx.r.fillWorldRect({bar.x, bar.y, bar.w * k, bar.h}, blink ? Color{255, 255, 255, 255} : c);
+        // The capsules of object_fx (« bar »): its dark trough, then its fill.
+        WorldFx fx(ctx);
+        fx.bar({bar.x - 1.0f, bar.center().y}, {bar.right() + 1.0f, bar.center().y}, bar.h + 2.0f, Color{10, 14, 24, 200}, BlendMode::Alpha);
+        if (k > 0.0f) fx.bar({bar.x, bar.center().y}, {bar.x + std::max(bar.h, bar.w * k), bar.center().y}, bar.h, blink ? Color{255, 255, 255, 255} : c, BlendMode::Alpha);
         ctx.lights.add({bar.x + bar.w * k, bar.center().y}, 18.0f, c);
     }
     ctx.lights.add(box.center(), 30.0f, on_ ? Color{57, 240, 216, 255} : Color{255, 179, 71, 255});

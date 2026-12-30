@@ -4,6 +4,7 @@
 #include <cctype>
 #include <tuple>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/resources/ResourceManager.h"
@@ -262,15 +263,16 @@ bool header(UIContext& ui, const std::string& name, const Rect& r, const std::st
     if (!o.visible) return activated;
     const bool focus = o.interactive && ui.focused(name);
     const bool lit = hovered || focus;
-    ui.r().fillRoundedRect(r, ui.s(6), lit ? Color{30, 44, 82, 245} : Color{13, 19, 40, 240});
-    ui.r().drawRoundedRect(r, ui.s(6), ui.theme().accent.withAlphaF(focus ? 0.65f : hovered ? 0.45f : 0.2f), std::max(1.0f, ui.s(1)));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(6), lit ? Color{30, 44, 82, 245} : Color{13, 19, 40, 240});
+    art.rim(r, ui.s(6), ui.theme().accent.withAlphaF(focus ? 0.65f : hovered ? 0.45f : 0.2f), std::max(1.0f, ui.s(1)));
     const HeaderLayout L = headerLayout(ui, r, folder, count, o.size);
     // The chevron (the fonts have no such glyph): ▾ open, ▸ closed.
     const Vec2 c = L.chevron;
     const float s = L.chevronSize;
     const Color cc = ui.theme().accent;
-    if (open) ui.r().fillTriangle({c.x - s, c.y - s * 0.5f}, {c.x + s, c.y - s * 0.5f}, {c.x, c.y + s * 0.6f}, cc);
-    else ui.r().fillTriangle({c.x - s * 0.5f, c.y - s}, {c.x - s * 0.5f, c.y + s}, {c.x + s * 0.6f, c.y}, cc);
+    if (open) art.spike({c.x, c.y - s * 0.5f}, {c.x, c.y + s * 0.6f}, 2.0f * s, cc);
+    else art.spike({c.x - s * 0.5f, c.y}, {c.x + s * 0.6f, c.y}, 2.0f * s, cc);
     ui.label(L.nameShown, {L.name.x, r.center().y}, L.nameSize, lit ? Color::white() : ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
     ui.label(L.countText, {L.count.x, r.center().y}, L.countSize, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
     if (activated) ui.app().resources().playSound("sounds/ui_move.wav", 0.5f);

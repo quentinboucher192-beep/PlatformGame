@@ -699,7 +699,8 @@
   },
   "sounds/eclipse_ring.wav": {
    "game/enemies/GuardianAttacks.cpp": 1,
-   "game/enemies/LicheAttacks.cpp": 2
+   "game/enemies/LicheAttacks.cpp": 2,
+   "game/gameplay/entities/CrystalEntities.cpp": 1
   },
   "sounds/enemy_alert.wav": {
    "game/enemies/EnemyDefinition.h": 1,
@@ -802,7 +803,7 @@
   "sounds/ice_shatter.wav": {
    "game/enemies/EnemyProjectiles.cpp": 1,
    "game/enemies/LicheAttacks.cpp": 1,
-   "game/gameplay/entities/CrystalEntities.cpp": 2,
+   "game/gameplay/entities/CrystalEntities.cpp": 4,
    "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/gameplay/entities/Mechanics5.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
@@ -921,7 +922,8 @@
    "ui/screens/UnlockRevealScene.cpp": 1
   },
   "sounds/prism.wav": {
-   "game/enemies/GuardianAttacks.cpp": 1
+   "game/enemies/GuardianAttacks.cpp": 1,
+   "game/gameplay/entities/CrystalEntities.cpp": 1
   },
   "sounds/recall_set.wav": {
    "game/powers/PowersSanctuary.cpp": 1
@@ -971,7 +973,7 @@
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/EnemyProjectiles.cpp": 2,
    "game/gameplay/GameWorld.cpp": 1,
-   "game/gameplay/entities/CrystalEntities.cpp": 1,
+   "game/gameplay/entities/CrystalEntities.cpp": 2,
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
    "game/player/PlayerActions.cpp": 1,
@@ -1317,7 +1319,7 @@
   },
   "sprites/objects/cristaux_cavernes.png": {
    "game/gameplay/entities/CrystalEntities.h": 1,
-   "game/levels/ObjectTypes.cpp": 2
+   "game/levels/ObjectTypes.cpp": 4
   },
   "sprites/objects/crumble_platform.png": {
    "game/gameplay/entities/PlatformEntities.cpp": 2,
@@ -1706,6 +1708,9 @@
    "game/content/WorldAssets.cpp": 1,
    "ui/screens/RaidMarkArt.cpp": 1
   },
+  "ui/hud_parts.png": {
+   "engine/rendering/HudArt.cpp": 1
+  },
   "ui/icons_hud.png": {
    "game/gameplay/Hud.cpp": 1,
    "game/gameplay/HudTeam.cpp": 1,
@@ -1743,6 +1748,9 @@
    "ui/screens/StatisticsLevels.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 1,
    "ui/widgets/PowerLabels.cpp": 1
+  },
+  "ui/line_icons.png": {
+   "ui/widgets/LineIcons.cpp": 1
   },
   "ui/map/portal_dust.png": {
    "ui/screens/PlanetMapScene.cpp": 1

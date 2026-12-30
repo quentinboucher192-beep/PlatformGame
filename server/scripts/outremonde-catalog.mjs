@@ -45,8 +45,10 @@ export function readWorld(dataDir) {
         cell: common,
         regions: om.regions ?? [],
         rooms,
-        passages: all((f) => f.metadata?.outremonde?.passages),
-        objects: all((f) => f.objects),
+        // Les passages cachés: a nook of a form (« secret »: 1) is the player's to find — never in the public catalogue,
+        // nor what is camouflaged as rock (« camoufle »: the game draws it as the rock of its room until its form finds it).
+        passages: all((f) => f.metadata?.outremonde?.passages).filter((p) => !p.secret),
+        objects: all((f) => f.objects).filter((o) => !o.props?.camoufle),
         events: all((f) => f.events),
         // 2.228: the rooms touched up in the game's editor, room -> number of the touch-up (tools/levelgen/retouches)
         retouches: Object.assign({}, ...files.map((f) => f.metadata?.outremonde?.retouches ?? {})),

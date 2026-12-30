@@ -1314,6 +1314,9 @@ crachat, avec un panneau (l'affaiblir, la monter, cracher). Des niches d'éclats
 Cavernes prend l'habit d'une druse violette (même règle). Les preuves passent avec le cristal ôté (`remplace` en
 « decor ») ; que les cristaux cèdent, c'est `tests/test_crystals.cpp` qui le prouve, Scorielle montée comprise. Leur
 planche : `tools/assetgen/environment/cristaux_cavernes.py`.
+Puis (simulation 55) le cristal repoussant (`crystal_regrow` : un coup le brise, il repousse après quelques secondes) devant des niches
+d'éclats, et les cristaux chantants (`crystal_chime`) : trois cristaux suspendus, frappés dans l'ordre de leurs encoches,
+ouvrent une porte d'énergie devant une niche d'éclats. L'outil des preuves les compte parmi ce qui ouvre (`CLES`).
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
@@ -1791,10 +1794,18 @@ Mer de nuages comprises, jusqu'à trois recoins de plus (deux dans les Nuages, u
 formes gagnées dans cette région ou avant** (Mini aux Racines, l'Hélicoptère dès les Nuages, la Boule dès les Sables,
 la Géante dès la Forge, la Foreuse dès les Conduits, le Poisson dès les Lacs) : jamais une forme qu'on ne peut pas encore
 avoir à cet endroit. Une forme peut revenir deux fois dans une salle. Dans une salle sur trois environ des régions à
-module, le premier est un secret dans le secret (des éclats au fond, pas de cœur). Le lot 2 se perche aussi jusqu'à trois
-tuiles au-dessus ou au-dessous de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres), ce
-qui donne leurs recoins au grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier
-(`"lot": 2` dans `outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+module, le premier est un secret dans le secret (des éclats au fond, pas de cœur ; jamais la Boule au fond : derrière la
+fente de Mini, sur deux tuiles de haut, elle ne passe pas son battant). Le lot 2 se perche aussi jusqu'à trois tuiles
+au-dessus de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres ; jamais au-dessous, où Nova
+ne descend pas, ni pour la Boule, qui saute trop bas et se perche comme au premier lot), ce qui donne leurs recoins au
+grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier (`"lot": 2` dans
+`outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+
+**L'analyseur et les recoins** (`game/levels/LevelAnalyzer.cpp`, l'analyse seule, pas la simulation) : un `cracked_wall`
+est un mur pour qui n'a pas la Géante, sauf si une bombe du niveau l'atteint (le rayon de `BombEntity::blow`) ; un
+`current` montant plus vite que la nage, dans l'eau, ne se descend pas (les cuves du Poisson) ; la « combinaison » posée
+dans la Forge (`om_objet`) compte comme une combinaison de lave du niveau. Le test « secrets: every nook » parcourt ainsi
+tous les recoins jusqu'à la marche en jeu.
 
 **Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
 dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,

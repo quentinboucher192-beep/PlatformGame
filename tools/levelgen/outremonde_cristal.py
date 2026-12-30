@@ -60,6 +60,7 @@ TELEPORT = ("La Téléportation courte : vise et pars. Elle passe au travers des
             "Traverse la première alcôve, puis celle qu'encadrent deux lasers.")
 FONTE = ("Un cristal fondant : aucun coup ne l'entame. Affaiblis la Scorielle, puis Interagir pour la monter : Attaque lui "
          "fait cracher du feu, qui le fond.")
+CHANTS = "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu."
 LECON = "Une barrière de plasma : la Téléportation passe au travers. La seconde, entre deux lasers : attends qu'ils s'éteignent."
 
 _genre = {}  # room -> its kind (a neighbour is never of the same)
@@ -364,8 +365,9 @@ def _cache(R, G, x, sorte, force):
     L, F = G.L, R.F
     L.solid(x, F - 6, x + 9, F - 5, ROCHE)  # the roof, over the crystal too
     L.solid(x + 8, F - 5, x + 9, F, ROCHE)  # its back wall
-    c = L.obj(sorte, [x * T, (F - 5) * T, 2 * T, 5 * T], "gameplay", {"hits" if sorte == "crystal_block" else "heat": force})
-    L.light(x + 5, F - 3, QUARTZ if sorte == "crystal_block" else "#ff9a50", 60, 0.12)
+    cle = {"crystal_block": "hits", "crystal_melt": "heat", "crystal_regrow": "regrow"}[sorte]
+    c = L.obj(sorte, [x * T, (F - 5) * T, 2 * T, 5 * T], "gameplay", {cle: force})
+    L.light(x + 5, F - 3, {"crystal_block": QUARTZ, "crystal_melt": "#ff9a50", "crystal_regrow": "#8cffd2"}[sorte], 60, 0.12)
     R.take(x - 1, F - 9, x + 10, F)
     _sol(R, x, x + 9, F - 6)
     return c
@@ -380,6 +382,49 @@ def _resistante(R, G, rng):
     first = G.L.shard(x + 6.5, R.F - 1.5)
     G.L.shards_line(x + 3, R.F - 1.5, x + 5, R.F - 1.5, 3)
     return first, c
+
+
+def _repoussante(R, G, rng):
+    """A nook of shards sealed by a regrowing crystal (it grows back after 3 to 5 s). Rend (le premier éclat, le cristal)."""
+    x = _place(R, 9, 10, 3, rng)
+    if x is None:
+        return None
+    c = _cache(R, G, x, "crystal_regrow", rng.choice((3.0, 4.0, 5.0)))
+    first = G.L.shard(x + 6.5, R.F - 1.5)
+    G.L.shards_line(x + 3, R.F - 1.5, x + 5, R.F - 1.5, 3)
+    return first, c
+
+
+def _chants(R, G, rng):
+    """Three chiming crystals hanging from lintels, their orders shuffled (their notches tell them), and an energy door they
+    open in front of a nook of shards. Rend (le premier éclat, la porte, [(x, y) sous chaque cristal]), ou None."""
+    L, F = G.L, R.F
+    x = _place(R, 26, 10, 2, rng)
+    if x is None:
+        return None
+    rangs = [1, 2, 3]
+    rng.shuffle(rangs)
+    porte_x = x + 17
+    L.solid(porte_x, F - 6, porte_x + 9, F - 5, ROCHE)  # the nook: its roof and back wall
+    L.solid(porte_x + 8, F - 5, porte_x + 9, F, ROCHE)
+    porte = L.obj("door", [porte_x * T, (F - 5) * T, 16, 5 * T], "gameplay")
+    first = L.shard(porte_x + 6.5, F - 1.5)
+    L.shards_line(porte_x + 3, F - 1.5, porte_x + 5, F - 1.5, 3)
+    L.light(porte_x + 5, F - 3, AMETHYSTE, 60, 0.12)
+    groupe = "chant_" + R.id
+    sous = []
+    for k, rang in enumerate(rangs):
+        cx = x + 4 + 5 * k  # its middle column
+        L.solid(cx - 1, F - 5, cx + 2, F - 4, ROCHE)  # the lintel it hangs from
+        L.obj("crystal_chime", [cx * T + 4, F * T - 56, 24, 40], "gameplay", {"group": groupe, "order": rang, "targets": porte})
+        L.light(cx + 0.5, F - 3, "#a0a8ff", 50, 0.12)
+        sous.append((cx + 0.5, F))
+    L.sign(x + 1, F, CHANTS)
+    R.take(x - 1, F - 9, x + 27, F)
+    _sol(R, porte_x, porte_x + 9, F - 6)
+    for k in range(3):
+        _sol(R, x + 3 + 5 * k, x + 6 + 5 * k, F - 5)
+    return first, porte, sous
 
 
 def _coffre_scelle(R, G, butin):
@@ -433,7 +478,7 @@ def batir(R, G):
     _ambiance(R, G, rng)
     # What the plan puts here first: its place is kept before the rest is drawn.
     gardes, scelles = [], []  # scelles: (what, the crystal in front of it)
-    fonte = None
+    fonte = chants = None
     if R.id in plan["coffres"]:
         butin = BOIS[plan["coffres"].index(R.id)]
         if R.id == plan["fonte"]:
@@ -465,10 +510,17 @@ def batir(R, G):
         _genre[R.id] = genre
         if genre not in ("geode", "barrieres") and rng.random() < 0.3:  # now and then a nook of the Ombre, first
             _geode(R, G, rng, petite=True)
+        tirage = _rng(R, "cristaux")  # its own draws: the rest of the room is drawn as before
         if genre in ("prismes", "druses", "eboulis") and not fonte and rng.random() < 0.45:  # simulation 52
             cache = _resistante(R, G, rng)
             if cache:
                 scelles.append(cache)
+        elif genre in ("druses", "eboulis", "rideaux") and not fonte and tirage.random() < 0.4:  # the regrowing crystal
+            cache = _repoussante(R, G, tirage)
+            if cache:
+                scelles.append(cache)
+        if genre in ("druses", "rideaux", "prismes") and not fonte and tirage.random() < 0.3:  # the chimes
+            chants = _chants(R, G, tirage)
         if genre == "barrieres":
             alcoves = _barrieres(R, G, rng)
         elif genre != "rideaux":
@@ -487,6 +539,10 @@ def batir(R, G):
             _preuve(R, G, "le trésor", i)
     for i, c in scelles:  # behind a crystal: once it is broken (or melted)
         _preuve(R, G, "le trésor scellé", i, ouvert=c)
+    if chants:  # each chime can be reached, and the nook once the door is open
+        for k, sous in enumerate(chants[2]):
+            _preuve(R, G, "le cristal chantant %d" % (k + 1), sous)
+        _preuve(R, G, "la niche des cristaux chantants", chants[0], ouvert=chants[1])
     if fonte:  # the Scorielle can be reached, to tame it
         _preuve(R, G, "la Scorielle", fonte[2])
     for i, lasers in alcoves:  # behind a barrier: with the Téléportation
@@ -508,7 +564,7 @@ def peupler(R, G, m):
     ici = [o for o in L.data["objects"] if box[0] <= o["rect"][0] + o["rect"][2] / 2 < box[2] and box[1] <= o["rect"][1] + o["rect"][3] / 2 < box[3]]
     durs = [o["rect"] for o in ici if o["type"] in ("solid", "door", "om_coffre", "om_objet", "power_unlock", "om_grille", "power_gate",
                                                      "pipe", "sign", "checkpoint", "crumble_platform", "lever", "laser",
-                                                     "crystal_block", "crystal_melt")]
+                                                     "crystal_block", "crystal_melt", "crystal_regrow", "crystal_chime", "door")]
     calmes = [tuple(c) for c in R.calmes]
     poses = []
 
