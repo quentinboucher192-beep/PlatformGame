@@ -25703,6 +25703,10 @@
     "Orages dans certaines salles : la salle s'assombrit et des éclairs tombent entre les nuages.": "Storms in some rooms: the room darkens and lightning strikes between the clouds.",
     "Clés de bronze et coffres en bois cachés sur les nuages des nouvelles salles.": "Bronze keys and wooden chests hidden on the clouds of the new rooms.",
     "Geysers : un pied évasé fondu dans la surface, de l'écume au sommet, et le geyser de sable, un pilier sur lequel on marche.": "Geysers: a flared foot blended into the surface, foam at the top, and the sand geyser, a pillar you can walk on.",
-    "Mode admin : les salles de passage entre régions sont listées à part.": "Admin mode: the rooms linking two regions are listed separately."
+    "Mode admin : les salles de passage entre régions sont listées à part.": "Admin mode: the rooms linking two regions are listed separately.",
+    "Lanterne de braise": "Ember lantern",
+    "Pour toujours : sous la lave, ta lumière porte trois fois plus loin (environ 15 cases au lieu de 5).": "For good: under the lava, your light reaches three times as far (about 15 tiles instead of 5).",
+    "Sous la lave, ta lumière porte trois fois plus loin.": "Under the lava, your light reaches three times as far.",
+    "Tu as déjà la lanterne de braise.": "You already have the ember lantern."
   }
 }

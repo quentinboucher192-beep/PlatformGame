@@ -219,13 +219,6 @@ void LiquidEntity::render(RenderContext& ctx) {
                                        : Color{31, 120, 140, 255};
     for (float x = std::floor(startX / 96.0f) * 96.0f + 40.0f; x < endX + 96.0f; x += 96.0f)
         if (x > box.x && x < box.right()) ctx.lights.add({x, box.y}, 110.0f, glow);
-    // 2.242 (La Forge noyée, rooms drowned in lava): its depths glow too, where they are in view (display only).
-    if (kind_ == "lava" && box.h > 96.0f) {
-        const float top = std::max(box.y + 96.0f, std::floor((vis.y - box.y) / 160.0f) * 160.0f + box.y + 96.0f);
-        for (float y = top; y < endY; y += 160.0f)
-            for (float x = std::floor(startX / 160.0f) * 160.0f + 80.0f; x < endX + 160.0f; x += 160.0f)
-                if (x > box.x && x < box.right()) ctx.lights.add({x, y}, 150.0f, Color{255, 110, 40, 170});
-    }
 }
 
 // -------------------------------------------------------------- damage zone
