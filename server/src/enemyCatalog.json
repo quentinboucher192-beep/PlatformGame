@@ -93,6 +93,10 @@
    "name": "Bourdonne"
   },
   {
+   "id": "bruinelle",
+   "name": "Bruinelle"
+  },
+  {
    "id": "brumille",
    "name": "Brumille"
   },
@@ -155,6 +159,10 @@
   {
    "id": "coulaile",
    "name": "Coulaile"
+  },
+  {
+   "id": "courtiliere",
+   "name": "Courtilière"
   },
   {
    "id": "couvain",
@@ -417,6 +425,10 @@
    "name": "Éventaille"
   },
   {
+   "id": "fauchette",
+   "name": "Fauchette"
+  },
+  {
    "id": "fire_wisp",
    "name": "Feu follet ardent"
   },
@@ -629,6 +641,10 @@
    "name": "Nœud de liane"
   },
   {
+   "id": "jardinier_renverse",
+   "name": "Le Jardinier renversé"
+  },
+  {
    "id": "jardinier_ressort",
    "name": "Ressort du Jardinier"
   },
@@ -671,6 +687,10 @@
   {
    "id": "lierrette",
    "name": "Lierrette"
+  },
+  {
+   "id": "limaconne",
+   "name": "Limaçonne"
   },
   {
    "id": "lingotiere",
@@ -769,6 +789,10 @@
    "name": "Aiguille du Pèlerin"
   },
   {
+   "id": "pendeloque",
+   "name": "Pendeloque"
+  },
+  {
    "id": "perlaguet",
    "name": "Perlaguet"
   },
@@ -795,6 +819,10 @@
   {
    "id": "pleure_seve",
    "name": "Le Pleure-Sève"
+  },
+  {
+   "id": "pollinaire",
+   "name": "Pollinaire"
   },
   {
    "id": "pollinelle",
@@ -835,6 +863,10 @@
   {
    "id": "resinelle",
    "name": "Résinelle"
+  },
+  {
+   "id": "ressorelle",
+   "name": "Ressorelle"
   },
   {
    "id": "rivetin",
@@ -959,6 +991,10 @@
   {
    "id": "tracante",
    "name": "Traçante"
+  },
+  {
+   "id": "treillade",
+   "name": "Treillade"
   },
   {
    "id": "tricephale",

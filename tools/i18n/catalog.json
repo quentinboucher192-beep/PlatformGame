@@ -7601,6 +7601,12 @@
    ]
   },
   {
+   "fr": "Arrosoir renversé",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "Arrêt",
    "where": [
     "engine/core/Perf.cpp"
@@ -13209,6 +13215,12 @@
    ]
   },
   {
+   "fr": "Averse montante",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "Avertissement",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -15051,6 +15063,12 @@
    ]
   },
   {
+   "fr": "Bond de ressort",
+   "where": [
+    "data/enemies/ressorelle.json"
+   ]
+  },
+  {
    "fr": "Bond du Colosse",
    "where": [
     "data/enemies/colosse_givre.json"
@@ -16627,6 +16645,18 @@
    "fr": "Brr... Le dernier relais émet d'ici. Restons en mouvement !",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Bruine montante",
+   "where": [
+    "data/enemies/bruinelle.json"
+   ]
+  },
+  {
+   "fr": "Bruinelle",
+   "where": [
+    "data/enemies/bruinelle.json"
    ]
   },
   {
@@ -28849,6 +28879,12 @@
    ]
   },
   {
+   "fr": "Coquille roulante",
+   "where": [
+    "data/enemies/limaconne.json"
+   ]
+  },
+  {
    "fr": "Corbeille",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
@@ -29882,6 +29918,12 @@
    ]
   },
   {
+   "fr": "Coup de sécateur",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "Coup de tampon",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -30186,6 +30228,12 @@
    "fr": "Couronne d'ombre",
    "where": [
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Couronne d'épines",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -30666,6 +30714,12 @@
    "fr": "court, standard ou legendaire",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Courtilière",
+   "where": [
+    "data/enemies/courtiliere.json"
    ]
   },
   {
@@ -45689,6 +45743,12 @@
    ]
   },
   {
+   "fr": "Fauchette",
+   "where": [
+    "data/enemies/fauchette.json"
+   ]
+  },
+  {
    "fr": "Favori",
    "where": [
     "server/site/communaute.js"
@@ -51432,6 +51492,18 @@
    "fr": "Graine plantée : une fiole de soin dans 20 minutes de jeu.",
    "where": [
     "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Graines lourdes",
+   "where": [
+    "data/enemies/pendeloque.json"
+   ]
+  },
+  {
+   "fr": "Graines minées",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -57532,6 +57604,12 @@
    ]
   },
   {
+   "fr": "jardins",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Jardins gardés",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -59034,6 +59112,12 @@
    "where": [
     "game/raid/bots/BossTactic.cpp",
     "game/raid/bots/TacticHeart.cpp"
+   ]
+  },
+  {
+   "fr": "L'arène bascule",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -62354,6 +62438,12 @@
    ]
   },
   {
+   "fr": "La grande taille",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "La gravité d'un secteur s'inverse · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -64473,6 +64563,12 @@
    "fr": "Lame de givre",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Lame de pétales",
+   "where": [
+    "data/enemies/fauchette.json"
    ]
   },
   {
@@ -67458,9 +67554,34 @@
    ]
   },
   {
+   "fr": "Le Jardinier renverse son dernier arrosoir : la pluie remonte de partout !",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
    "fr": "Le Jardinier renversé",
    "where": [
+    "data/enemies/jardinier_renverse.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "LE JARDINIER RENVERSÉ, GARDIEN DES JARDINS À L'ENVERS",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier retourne son jardin : la salle bascule, tu tombes vers le haut !",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
+   "fr": "Le Jardinier taille tout ce qui dépasse !",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -68987,6 +69108,12 @@
    "where": [
     "data/stories/phenix.json",
     "data/trailer/trailer.json"
+   ]
+  },
+  {
+   "fr": "Le potager suspendu",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -72526,6 +72653,12 @@
    ]
   },
   {
+   "fr": "Les Jardins à l'envers",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Les jeux les téléchargent au démarrage ; les révisions d'avant restent jouables avec leur définition (records archivés, replays, défis déjà commencés). La publication est inscrite au Journal.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -74643,6 +74776,12 @@
    "where": [
     "data/enemies/echo_glaciarch.json",
     "data/enemies/glaciarch.json"
+   ]
+  },
+  {
+   "fr": "Limaçonne",
+   "where": [
+    "data/enemies/limaconne.json"
    ]
   },
   {
@@ -86982,6 +87121,12 @@
    ]
   },
   {
+   "fr": "Outremonde › Jardins à l'envers",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Lacs du dessous",
    "where": [
     "ui/widgets/FolderList.cpp"
@@ -91356,6 +91501,12 @@
    ]
   },
   {
+   "fr": "Pendeloque",
+   "where": [
+    "data/enemies/pendeloque.json"
+   ]
+  },
+  {
    "fr": "Pendule : son axe est en haut du rectangle, sa longueur est la hauteur, sa masse la largeur. On se tient sur sa masse ou on s'accroche à sa tige (Haut) ; sauter au bon moment garde son élan.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -93568,6 +93719,14 @@
    ]
   },
   {
+   "fr": "plates",
+   "where": [
+    "game/enemies/EnemyMechanicsJson.cpp",
+    "game/enemies/EnemyPackage.cpp",
+    "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
    "fr": "PLATFORMER",
    "where": [
     "ui/screens/BossStoryScene.cpp",
@@ -95097,6 +95256,18 @@
    ]
   },
   {
+   "fr": "Pollen marqué",
+   "where": [
+    "data/enemies/pollinaire.json"
+   ]
+  },
+  {
+   "fr": "Pollinaire",
+   "where": [
+    "data/enemies/pollinaire.json"
+   ]
+  },
+  {
    "fr": "Pollinelle",
    "where": [
     "data/enemies/pollinelle.json"
@@ -96157,6 +96328,12 @@
    "fr": "Poussée des ronces toutes les 75 s au premier étage, à l'ouest (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/serre/branch.json"
+   ]
+  },
+  {
+   "fr": "Poutre de treillage",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -99672,6 +99849,12 @@
    "fr": "Racine affamée",
    "where": [
     "data/enemies/tracante.json"
+   ]
+  },
+  {
+   "fr": "Racine courante",
+   "where": [
+    "data/enemies/courtiliere.json"
    ]
   },
   {
@@ -105167,6 +105350,12 @@
    "fr": "Respawn",
    "where": [
     "game/player/Player.cpp"
+   ]
+  },
+  {
+   "fr": "Ressorelle",
+   "where": [
+    "data/enemies/ressorelle.json"
    ]
   },
   {
@@ -112545,6 +112734,7 @@
   {
    "fr": "Semis",
    "where": [
+    "data/enemies/jardinier_renverse.json",
     "data/raids/horloger_sheets.json"
    ]
   },
@@ -121544,6 +121734,12 @@
    ]
   },
   {
+   "fr": "Terre suspendue",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Terres australes françaises",
    "where": [
     "data/online/countries.json",
@@ -125031,6 +125227,24 @@
    ]
   },
   {
+   "fr": "Treillade",
+   "where": [
+    "data/enemies/treillade.json"
+   ]
+  },
+  {
+   "fr": "Treillage",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
+   "fr": "Treillis",
+   "where": [
+    "data/enemies/treillade.json"
+   ]
+  },
+  {
    "fr": "Tremblement",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -127301,6 +127515,12 @@
    ]
   },
   {
+   "fr": "Un escargot des jardins renversés. Il rentre dans sa coquille et roule en rebondissant sur les murs : attends qu'il s'arrête, sonné, pour frapper.",
+   "where": [
+    "data/enemies/limaconne.json"
+   ]
+  },
+  {
    "fr": "Un essai de texture, visible seulement par toi. Le jeu reprend dès qu'il est copié sur ton PC.",
    "where": [
     "ui/screens/AssetUpdateScene.cpp"
@@ -127358,6 +127578,12 @@
    "fr": "Un flocon géant tombe au ralenti sur chacun, puis écrase le sol",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Un fruit pendu au plafond. Il lâche ses graines lourdes, qui prennent racine là où elles tombent : ne marche pas sur les pousses.",
+   "where": [
+    "data/enemies/pendeloque.json"
    ]
   },
   {
@@ -127644,6 +127870,12 @@
    "fr": "Un lingot à peine démoulé, tiède et trottinant. Un coup le met en rage : finis ce que tu commences.",
    "where": [
     "data/enemies/lingotin.json"
+   ]
+  },
+  {
+   "fr": "Un liseron pendu par la tige. Il lance une lame de pétales à travers toute la salle : basse, saute ; haute, reste au sol.",
+   "where": [
+    "data/enemies/fauchette.json"
    ]
   },
   {
@@ -128464,6 +128696,12 @@
    ]
   },
   {
+   "fr": "Un treillage vivant. Il fait pousser deux murs autour de toi et y laisse tomber ses pétales : sors avant qu'ils se ferment.",
+   "where": [
+    "data/enemies/treillade.json"
+   ]
+  },
+  {
    "fr": "Un troisième élan en plein vol : le Triple saut vous porte bien plus haut.",
    "where": [
     "data/levels/glacior_01.json"
@@ -128491,6 +128729,12 @@
    "fr": "Un vieux gardien des catacombes des Confins, qui enferma son âme dans un cristal pour ne jamais mourir. Huit phases, huit feux d'âme : il flotte d'autel en autel, cache son âme dans son phylactère, et son dernier sort doit être survécu.",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Un vieux jardinier qui a tant marché au plafond qu'il en pend par les racines. Son arrosoir verse vers le haut, et son sécateur n'a jamais rien laissé dépasser.",
+   "where": [
+    "data/enemies/jardinier_renverse.json"
    ]
   },
   {
@@ -128656,6 +128900,12 @@
    "fr": "Un œuf écailleux confié par les dragons de Drakonys à celle qui a traversé leur planète.",
    "where": [
     "game/companion/Companion.cpp"
+   ]
+  },
+  {
+   "fr": "Une abeille qui butine la tête en bas. Elle pose sur toi des cercles de pollen qui te suivent, puis se figent : ne reste pas dessous.",
+   "where": [
+    "data/enemies/pollinaire.json"
    ]
   },
   {
@@ -129328,6 +129578,12 @@
    ]
   },
   {
+   "fr": "Une fleur-ressort qui sautille. Saute-lui sur la tête : elle te relance très haut. Mieux vaut la garder en vie.",
+   "where": [
+    "data/enemies/ressorelle.json"
+   ]
+  },
+  {
    "fr": "Une forge cachée dans l'os : la Forge oubliée !",
    "where": [
     "data/raids/asterion/jambe_droite/zone_3.json"
@@ -129879,6 +130135,12 @@
    ]
   },
   {
+   "fr": "Une pousse qui pleure à l'envers : ses gouttes partent devant elle, puis remontent. De loin, elles passent au-dessus de toi ; au plafond, elles viennent te chercher.",
+   "where": [
+    "data/enemies/bruinelle.json"
+   ]
+  },
+  {
    "fr": "Une poussée verticale avec onde de choc. Brise la roche fissurée et garde des golems.",
    "where": [
     "data/levels/sylvanox_01.json"
@@ -130275,6 +130537,12 @@
    "fr": "Une tablette des sanctuaires : le Leurre holographique attire les coups à votre place.",
    "where": [
     "data/levels/aethra_03.json"
+   ]
+  },
+  {
+   "fr": "Une taupe-grillon qui creuse sous les plates-bandes. Une bosse court sous tes pieds, puis une racine jaillit : ne reste pas là où la bosse s'arrête.",
+   "where": [
+    "data/enemies/courtiliere.json"
    ]
   },
   {

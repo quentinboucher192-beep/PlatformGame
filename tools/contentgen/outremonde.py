@@ -38,6 +38,14 @@ passer les coups (affleurine, reprise par le gardien), la meute étourdie quand 
 soigne (buvonde). La meute, `packId` « lacs » : perlaguet, souffleau, tirecoque et affleurine, eux seuls. Aucune bête de la
 meute n'est posée endormie dans un monde où vit une bercelame : sa mort la réveillerait (docs/OUTREMONDE.md).
 
+Huitième région, « Les Jardins à l'envers » (`"outremonde": "jardins"`) : huit créatures et leur gardien, Le Jardinier
+renversé, leurs tirs (goutte_montante, petale, graine_lourde, eclat_graine) de animations/outremonde_projectiles_jardins.json.
+Tout y tombe vers le haut : la pluie qui monte (bruinelle, reprise par le gardien : arrosoir_renverse et averse_montante,
+des gouttes à gravité négative), la fleur-ressort dont la tête relance Nova (ressorelle), la lame de pétales d'un liseron
+pendu au plafond (fauchette), la coquille qui roule contre les murs (limaconne), les réticules de pollen (pollinaire), les
+graines qui prennent racine en mines (pendeloque, reprises : graines_minees), le treillage qui enferme (treillade, repris :
+treillage) et la racine qui court sous le sol (courtiliere). Ses règles sont toutes déjà dans le moteur.
+
 Les gardiens gardent trois phases : à huit, ce serait un giga-boss (game/content/BossStories.h).
 Run from the repository root:  python3 tools/contentgen/outremonde.py
 """
@@ -56,6 +64,8 @@ FULGURITE, SALT, SAND = "#08f0e2", "#e8f6ee", "#ffd69a"  # le cœur de verre, le
 SLAG, SLAG_HOT, SLAG_WHITE = "#a6ff1f", "#d4ff4a", "#f2ffd0"  # la scorie de verre, de plus en plus chaude
 CORAL, CORAL_PALE, CORAL_WHITE = "#ff9a8c", "#ffb3a6", "#ffcfc6"  # le cœur corail, de plus en plus pâle
 SKY = "#ffe066"  # l'éclair des Nuages
+ORCHID, ORCHID_HOT, ORCHID_WHITE = "#e07cff", "#f0a8ff", "#fbe4ff"  # le cœur orchidée des Jardins, de plus en plus clair
+DEW = "#9ff0ff"  # la rosée qui monte
 
 
 def energy(chance):
@@ -1641,6 +1651,155 @@ def berger_des_lunes():
     return d
 
 
+
+# ====================================================================== les jardins à l'envers
+# Ceux des Jardins : la goutte qui monte (gravité négative : elle part, puis remonte), la graine qui prend racine.
+MONTE = dict(projectile="goutte_montante", projectileRadius=4, hitEffect="splash_water", sound="sounds/spore_spit.wav")
+GRAINE = dict(projectile="graine_lourde", projectileRadius=5, mine=True, armSeconds=0.6, triggerRadius=26,
+              hitEffect="spores", sound="sounds/spore_spit.wav")
+
+
+def jardins():
+    """Huitième région, « Les Jardins à l'envers » : un jardin qui a poussé du plafond, où la pluie remonte. Chaque créature
+    porte une tige au sommet (elle a poussé d'en haut), une goutte de rosée qui monte au-dessus d'elle et un cœur orchidée."""
+    # gravity négative : l'éventail part à l'horizontale puis remonte ; lead 0, il ne vise pas.
+    bruinelle = enemy(
+        "bruinelle", "Bruinelle",
+        "Une pousse qui pleure à l'envers : ses gouttes partent devant elle, puis remontent. De loin, elles passent "
+        "au-dessus de toi ; au plafond, elles viennent te chercher.",
+        "ground", [16, 20], 3,
+        [_atk("bruine_montante", "Bruine montante", "spread", 1, 150, 0.6, 0.2, 0.6, 2.4, *CLASSIC, projectileSpeed=130,
+              gravity=-320, count=3, spread=22, lead=0, origin=[6, -14], knockback=120, **MONTE)],
+        reaction="keepDistance", speed=30, chase=1.0, knockback=0.3, detect=190, attack_range=150, lose=260,
+        preferred=100, score=110, drops=[energy(0.25)], light=DEW, radius=20)
+    # bouncyTop : sa corolle est un ressort ; boost 640, assez pour gagner une corniche haute ou le plafond d'une zone renversée.
+    ressorelle = enemy(
+        "ressorelle", "Ressorelle",
+        "Une fleur-ressort qui sautille. Saute-lui sur la tête : elle te relance très haut. Mieux vaut la garder en vie.",
+        "ground", [18, 22], 4,
+        [_atk("bond_de_ressort", "Bond de ressort", "leap", 1, 120, 0.6, 0.3, 0.7, 2.6, *CLASSIC, leapTime=0.6,
+              knockback=150, sound="sounds/bounce.wav")],
+        movement="hop", hop=260, speed=40, chase=1.1, knockback=0.5, detect=180, attack_range=120, lose=260,
+        preferred=60, score=120, drops=[energy(0.3)], light=ORCHID, radius=20)
+    ressorelle["bounce"] = {"angle": 60, "gain": 0, "maxSpeed": 0, "bouncyTop": True, "boost": 640}
+    # Elle pend du plafond (vol immobile) ; sa lame traverse la salle, basse ou haute.
+    fauchette = enemy(
+        "fauchette", "Fauchette",
+        "Un liseron pendu par la tige. Il lance une lame de pétales à travers toute la salle : basse, saute ; haute, "
+        "reste au sol.",
+        "turret", [20, 30], 4,
+        [_atk("lame_de_petales", "Lame de pétales", "sweep", 1, 260, 0.9, 0.4, 0.6, 4.2, *CLASSIC, count=1,
+              projectile="petale", projectileSpeed=240, height=26, projectileRadius=5, burstInterval=1.1,
+              knockback=180, hitEffect="spores", sound="sounds/spore_spit.wav")],
+        flying=True, movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=260,
+        attack_range=260, lose=340, preferred=0, score=170, drops=[energy(0.3)], light=ORCHID, radius=24, los=False)
+    # La carapace : blindée pendant le roulement (armor 0,35), étourdie et fragile ensuite (vulnerability 1,5).
+    limaconne = enemy(
+        "limaconne", "Limaçonne",
+        "Un escargot des jardins renversés. Il rentre dans sa coquille et roule en rebondissant sur les murs : attends "
+        "qu'il s'arrête, sonné, pour frapper.",
+        "heavy", [26, 20], 6,
+        [_atk("coquille_roulante", "Coquille roulante", "shell", 2, 260, 0.8, 0.3, 0.5, 4.5, *CLASSIC, lungeSpeed=300,
+              bounces=1, duration=1.0, vulnerability=1.5, armor=0.35, knockback=240, sound="sounds/dash.wav")],
+        speed=14, chase=1.0, knockback=0.9, detect=200, attack_range=260, lose=300, preferred=80, score=210,
+        drops=[energy(0.4)], light=ORCHID, radius=22)
+    # Deux réticules de pollen la suivent, puis se figent : une graine tombe sur chacun. Bouger suffit.
+    pollinaire = enemy(
+        "pollinaire", "Pollinaire",
+        "Une abeille qui butine la tête en bas. Elle pose sur toi des cercles de pollen qui te suivent, puis se figent : "
+        "ne reste pas dessous.",
+        "flying", [20, 18], 3,
+        [_atk("pollen_marque", "Pollen marqué", "missile", 1, 240, 0.7, 0.3, 0.6, 4.0, *CLASSIC, count=2,
+              burstInterval=0.9, stagger=0.35, duration=0.8, radius=26, knockback=160)],
+        flying=True, movement="fly", reaction="keepDistance", speed=60, chase=1.1, knockback=0.5, detect=240,
+        attack_range=240, lose=300, preferred=130, score=180, drops=[energy(0.3)], light=ORCHID, radius=24)
+    # Les graines tombent et prennent racine : une mine armée en 0,6 s, qui éclate quand Nova passe dessus.
+    pendeloque = enemy(
+        "pendeloque", "Pendeloque",
+        "Un fruit pendu au plafond. Il lâche ses graines lourdes, qui prennent racine là où elles tombent : ne marche "
+        "pas sur les pousses.",
+        "turret", [18, 26], 4,
+        [_atk("graines_lourdes", "Graines lourdes", "arc", 1, 200, 0.7, 0.3, 0.6, 3.4, *CLASSIC, projectileSpeed=150,
+              gravity=520, count=2, spread=40, lead=0, origin=[0, 8], knockback=140, **GRAINE)],
+        flying=True, movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=230,
+        attack_range=200, lose=300, preferred=0, score=150, drops=[energy(0.3)], light=DEW, radius=22, los=False)
+    # La cage : deux murs de treillage autour de Nova, des pétales tombent entre eux.
+    treillade = enemy(
+        "treillade", "Treillade",
+        "Un treillage vivant. Il fait pousser deux murs autour de toi et y laisse tomber ses pétales : sors avant "
+        "qu'ils se ferment.",
+        "turret", [28, 34], 6,
+        [_atk("treillis", "Treillis", "cage", 1, 220, 1.0, 0.3, 0.8, 7.0, *CLASSIC, duration=2.6,
+              sound="sounds/spore_spit.wav")],
+        movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=230, attack_range=220,
+        lose=300, preferred=0, score=220, drops=[energy(0.4)], light=ORCHID, radius=26)
+    # Une bosse court sous le sol jusqu'à Nova, puis une racine jaillit : changer de place.
+    courtiliere = enemy(
+        "courtiliere", "Courtilière",
+        "Une taupe-grillon qui creuse sous les plates-bandes. Une bosse court sous tes pieds, puis une racine jaillit : "
+        "ne reste pas là où la bosse s'arrête.",
+        "ground", [22, 14], 4,
+        [_atk("racine_courante", "Racine courante", "tracker", 1, 300, 0.7, 0.2, 0.6, 3.6, *CLASSIC,
+              projectile="root_spike", projectileSpeed=150, duration=2.2, hitEffect="burrow_dirt", knockback=200,
+              sound="sounds/spore_spit.wav")],
+        speed=34, chase=1.2, knockback=0.4, detect=220, attack_range=300, lose=320, preferred=120, score=170,
+        drops=[energy(0.3)], light=DEW, radius=20)
+    # La bruinelle d'abord : le gardien l'invoque.
+    return [bruinelle, ressorelle, fauchette, limaconne, pollinaire, pendeloque, treillade, courtiliere]
+
+
+# ====================================================================== le gardien des jardins
+def jardinier_renverse():
+    """Le gardien des Jardins à l'envers : un vieux jardinier qui marche au plafond depuis si longtemps qu'il pend de ses
+    racines. Il plane (vol) et garde ses distances ; son arrosoir verse vers le haut.
+
+    Sa mécanique, « l'arène qui bascule » : à sa deuxième phase, la salle de son antre inverse sa gravité (une zone de
+    gravité inversée allumée par l'événement « bossPhase », posée par tools/levelgen/outremonde_jardins.py) ; Nova se bat
+    alors au plafond, sous la pluie qui monte. Tout s'annonce : les gouttes partent à l'horizontale et remontent, les graines
+    tombent avant de s'armer, l'anneau d'épines a toujours son ouverture."""
+    attacks = [
+        _atk("coup_de_secateur", "Coup de sécateur", "melee", 2, 70, 0.7, 0.25, 0.7, 2.6, *CLASSIC, knockback=260,
+             sound="sounds/golem_slam.wav"),
+        # Cinq gouttes en éventail, qui remontent : de près, ne pas sauter ; au plafond, s'écarter de leur montée.
+        _atk("arrosoir_renverse", "Arrosoir renversé", "spread", 1, 320, 0.8, 0.3, 0.6, 3.0, *CLASSIC, count=5,
+             spread=16, projectileSpeed=170, gravity=-300, lead=0.5, bursts=2, burstInterval=0.6, origin=[18, -10],
+             knockback=130, **MONTE),
+        # Trois graines en cloche, qui deviennent des mines : ne pas marcher sur les pousses.
+        _atk("graines_minees", "Graines minées", "arc", 1, 360, 0.8, 0.3, 0.7, 4.0, *CLASSIC, count=3, spread=50,
+             projectileSpeed=200, gravity=520, lead=0.4, origin=[0, 10], knockback=150, **GRAINE),
+        _atk("semis", "Semis", "summon", 0, 900, 0.9, 0.4, 0.8, 11, *CLASSIC, summonId="bruinelle", summonCount=2,
+             maxSummoned=3, sound="sounds/boss_roar.wav"),
+        _atk("treillage", "Treillage", "cage", 1, 420, 1.0, 0.3, 0.8, 8.0, *CLASSIC, duration=2.8,
+             sound="sounds/spore_spit.wav"),
+        _atk("couronne_d_epines", "Couronne d'épines", "ring", 1, 460, 0.9, 0.3, 0.7, 5.5, *CLASSIC, count=18,
+             projectile="petale", projectileSpeed=150, projectileRadius=5, knockback=150, hitEffect="spores"),
+        # Son dernier souffle : un grand éventail qui remonte d'un coup, à l'horizontale (lead 0).
+        _atk("averse_montante", "Averse montante", "spread", 1, 2000, 1.2, 0.5, 0.6, 6.0, *CLASSIC, count=9,
+             spread=14, projectileSpeed=150, gravity=-260, lead=0, origin=[18, -10], knockback=150, **MONTE),
+    ]
+    first = ["coup_de_secateur", "arrosoir_renverse", "graines_minees"]
+    second = ["coup_de_secateur", "arrosoir_renverse", "semis", "treillage"]
+    third = second + ["graines_minees", "couronne_d_epines"]
+    d = enemy("jardinier_renverse", "Le Jardinier renversé",
+              "Un vieux jardinier qui a tant marché au plafond qu'il en pend par les racines. Son arrosoir verse vers le "
+              "haut, et son sécateur n'a jamais rien laissé dépasser.",
+              "miniboss", [48, 72], 84, attacks, flying=True, movement="fly", reaction="keepDistance", speed=90,
+              chase=1.2, contact=2, knockback=1, detect=420, attack_range=200, lose=2400, preferred=140,
+              mult={"charge_shot": 1.2, "impulse": 1.2}, score=7000, drops=[health(1.0), energy(1.0)], light=ORCHID,
+              radius=120, sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    d["boss"] = {"title": "LE JARDINIER RENVERSÉ, GARDIEN DES JARDINS À L'ENVERS", "barColor": "#c46cff", "enrageTime": 75,
+                 "finalAttacks": ["averse_montante"],
+                 "finalText": "Le Jardinier renverse son dernier arrosoir : la pluie remonte de partout !",
+                 "phases": [
+        phase("Le potager suspendu", 1.0, first, lightColor=ORCHID),
+        phase("L'arène bascule", 0.66, second, 1.1, 0.88,
+              "Le Jardinier retourne son jardin : la salle bascule, tu tombes vers le haut !", lightColor=ORCHID_HOT),
+        phase("La grande taille", 0.33, third, 1.2, 0.72, "Le Jardinier taille tout ce qui dépasse !", combo=2,
+              telegraph=1.15, lightColor=ORCHID_WHITE),
+    ]}
+    return d
+
+
 # ====================================================================== le gardien des lacs
 def leviathan_pale():
     # stagger 0 : la file est centrée sur Nova. Cinq bulles, dont une sur elle : un pas ; quatre gouttes, aucune sur elle :
@@ -2061,7 +2220,8 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel())):
+                            ("lacs", lacs() + [leviathan_pale()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel()),
+                            ("jardins", jardins() + [jardinier_renverse()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

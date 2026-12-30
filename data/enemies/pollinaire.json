@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "pollinaire",
+  "name": "Pollinaire",
+  "description": "Une abeille qui butine la tête en bas. Elle pose sur toi des cercles de pollen qui te suivent, puis se figent : ne reste pas dessous.",
+  "family": "flying",
+  "animation": "animations/pollinaire.json",
+  "size": [
+    20,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 60,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 240,
+  "attackRange": 240,
+  "loseRange": 300,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 130,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pollen_marque",
+      "name": "Pollen marqué",
+      "type": "missile",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 2,
+      "burstInterval": 0.9,
+      "stagger": 0.35,
+      "duration": 0.8,
+      "radius": 26,
+      "knockback": 160
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#e07cff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

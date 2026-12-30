@@ -1,0 +1,83 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fauchette",
+  "name": "Fauchette",
+  "description": "Un liseron pendu par la tige. Il lance une lame de pétales à travers toute la salle : basse, saute ; haute, reste au sol.",
+  "family": "turret",
+  "animation": "animations/fauchette.json",
+  "size": [
+    20,
+    30
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 260,
+  "attackRange": 260,
+  "loseRange": 340,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "lame_de_petales",
+      "name": "Lame de pétales",
+      "type": "sweep",
+      "damage": 1,
+      "range": 260,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.6,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 1,
+      "projectile": "petale",
+      "projectileSpeed": 240,
+      "height": 26,
+      "projectileRadius": 5,
+      "burstInterval": 1.1,
+      "knockback": 180,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#e07cff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

@@ -630,6 +630,47 @@
    ]
   },
   {
+   "id": "bruinelle",
+   "name": "Bruinelle",
+   "region": "jardins",
+   "animation": "animations/bruinelle.json",
+   "size": [
+    16,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "bruine_montante",
+     "name": "Bruine montante",
+     "type": "spread",
+     "damage": 1,
+     "range": 150,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 2.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 130,
+     "gravity": -320,
+     "count": 3,
+     "spread": 22,
+     "lead": 0,
+     "origin": [
+      6,
+      -14
+     ],
+     "knockback": 120,
+     "projectile": "goutte_montante",
+     "projectileRadius": 4,
+     "hitEffect": "splash_water",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_jardins.json"
+    }
+   ]
+  },
+  {
    "id": "brumille",
    "name": "Brumille",
    "region": "racines",
@@ -1071,6 +1112,38 @@
      "duration": 2.2,
      "knockback": 160,
      "sound": "sounds/lava_rise.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "courtiliere",
+   "name": "Courtilière",
+   "region": "jardins",
+   "animation": "animations/courtiliere.json",
+   "size": [
+    22,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "racine_courante",
+     "name": "Racine courante",
+     "type": "tracker",
+     "damage": 1,
+     "range": 300,
+     "telegraph": 0.7,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 3.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "root_spike",
+     "projectileSpeed": 150,
+     "duration": 2.2,
+     "hitEffect": "burrow_dirt",
+     "knockback": 200,
+     "sound": "sounds/spore_spit.wav",
      "des": 0
     }
    ]
@@ -1661,6 +1734,42 @@
      "outremondeDes": 2,
      "des": 2,
      "projectileSheet": "animations/outremonde_projectiles.json"
+    }
+   ]
+  },
+  {
+   "id": "fauchette",
+   "name": "Fauchette",
+   "region": "jardins",
+   "animation": "animations/fauchette.json",
+   "size": [
+    20,
+    30
+   ],
+   "attacks": [
+    {
+     "id": "lame_de_petales",
+     "name": "Lame de pétales",
+     "type": "sweep",
+     "damage": 1,
+     "range": 260,
+     "telegraph": 0.9,
+     "active": 0.4,
+     "recover": 0.6,
+     "cooldown": 4.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 1,
+     "projectile": "petale",
+     "projectileSpeed": 240,
+     "height": 26,
+     "projectileRadius": 5,
+     "burstInterval": 1.1,
+     "knockback": 180,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_jardins.json"
     }
    ]
   },
@@ -2524,6 +2633,39 @@
    ]
   },
   {
+   "id": "limaconne",
+   "name": "Limaçonne",
+   "region": "jardins",
+   "animation": "animations/limaconne.json",
+   "size": [
+    26,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "coquille_roulante",
+     "name": "Coquille roulante",
+     "type": "shell",
+     "damage": 2,
+     "range": 260,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.5,
+     "cooldown": 4.5,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 300,
+     "bounces": 1,
+     "duration": 1,
+     "vulnerability": 1.5,
+     "armor": 0.35,
+     "knockback": 240,
+     "sound": "sounds/dash.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "lingotiere",
    "name": "Lingotière",
    "region": "forge",
@@ -3169,6 +3311,50 @@
    ]
   },
   {
+   "id": "pendeloque",
+   "name": "Pendeloque",
+   "region": "jardins",
+   "animation": "animations/pendeloque.json",
+   "size": [
+    18,
+    26
+   ],
+   "attacks": [
+    {
+     "id": "graines_lourdes",
+     "name": "Graines lourdes",
+     "type": "arc",
+     "damage": 1,
+     "range": 200,
+     "telegraph": 0.7,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 150,
+     "gravity": 520,
+     "count": 2,
+     "spread": 40,
+     "lead": 0,
+     "origin": [
+      0,
+      8
+     ],
+     "knockback": 140,
+     "projectile": "graine_lourde",
+     "projectileRadius": 5,
+     "mine": true,
+     "armSeconds": 0.6,
+     "triggerRadius": 26,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_jardins.json"
+    }
+   ]
+  },
+  {
    "id": "perlaguet",
    "name": "Perlaguet",
    "region": "lacs",
@@ -3271,6 +3457,38 @@
      "lead": 0,
      "burstInterval": 0.45,
      "knockback": 170,
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "pollinaire",
+   "name": "Pollinaire",
+   "region": "jardins",
+   "animation": "animations/pollinaire.json",
+   "size": [
+    20,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "pollen_marque",
+     "name": "Pollen marqué",
+     "type": "missile",
+     "damage": 1,
+     "range": 240,
+     "telegraph": 0.7,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 2,
+     "burstInterval": 0.9,
+     "stagger": 0.35,
+     "duration": 0.8,
+     "radius": 26,
+     "knockback": 160,
      "des": 0
     }
    ]
@@ -3461,6 +3679,35 @@
      "knockback": 170,
      "outremondeDes": 3,
      "des": 3
+    }
+   ]
+  },
+  {
+   "id": "ressorelle",
+   "name": "Ressorelle",
+   "region": "jardins",
+   "animation": "animations/ressorelle.json",
+   "size": [
+    18,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "bond_de_ressort",
+     "name": "Bond de ressort",
+     "type": "leap",
+     "damage": 1,
+     "range": 120,
+     "telegraph": 0.6,
+     "active": 0.3,
+     "recover": 0.7,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "leapTime": 0.6,
+     "knockback": 150,
+     "sound": "sounds/bounce.wav",
+     "des": 0
     }
    ]
   },
@@ -4111,6 +4358,34 @@
      "knockback": 200,
      "outremondeDes": 2,
      "des": 2
+    }
+   ]
+  },
+  {
+   "id": "treillade",
+   "name": "Treillade",
+   "region": "jardins",
+   "animation": "animations/treillade.json",
+   "size": [
+    28,
+    34
+   ],
+   "attacks": [
+    {
+     "id": "treillis",
+     "name": "Treillis",
+     "type": "cage",
+     "damage": 1,
+     "range": 220,
+     "telegraph": 1,
+     "active": 0.3,
+     "recover": 0.8,
+     "cooldown": 7,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "duration": 2.6,
+     "sound": "sounds/spore_spit.wav",
+     "des": 0
     }
    ]
   },
