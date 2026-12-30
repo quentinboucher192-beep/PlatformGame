@@ -2906,7 +2906,9 @@ for k, i in sorted(rename.items(), key=lambda e: e[1]):
     if i.startswith("fragment_") and i not in frozen and vacant.get(home(i)):
         displaced[home(i)] = displaced.get(home(i), 0) + 1
         rename[k] = vacant[home(i)].pop(0)
-moved = sorted(r for r in displaced if rooms[r].fiche)
+# Delivered so (2.239, frozen with --accept-lost): their shards already carry these names in the world played.
+DEPLACES_LIVRES = {"r-6_34", "r0_13", "r0_46", "r2_35", "r6_34", "r8_12"}
+moved = sorted(r for r in displaced if rooms[r].fiche and r not in DEPLACES_LIVRES)
 if moved and "--accept-lost" not in sys.argv:
     sys.exit("%s: the shards of a room delivered have moved. A room built by a type never changes once delivered: its function,\n"
              "its line in the register and the catalogue it is drawn from stay as they were. Nothing was written." % ", ".join(moved))
