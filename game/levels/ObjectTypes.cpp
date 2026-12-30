@@ -578,6 +578,33 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
+        // Simulation 52: a crystal that takes several blows (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_block";
+        t.name = "Cristal résistant";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 64};
+        t.editorColor = {120, 210, 235, 255};
+        t.props = {pInt("hits", "Coups pour le briser", 3, 1, 9, "Épée, Dash, charge ou morsure d'une monture, Impulsion, Frappe sismique, tir chargé")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal solide qui se fend à chaque coup et éclate au dernier, pour de bon. Deux coups d'une même "
+                 "attaque ne comptent qu'une fois.";
+        add(t);
+    }
+    {
+        // Simulation 52: a crystal that only fire melts (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_melt";
+        t.name = "Cristal fondant";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 64};
+        t.editorColor = {240, 160, 110, 255};
+        t.props = {pInt("heat", "Tirs de feu pour le fondre", 3, 1, 9, "Le crachat d'une monture qui crache du feu (la Scorielle, la Wyverne)")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal solide qu'aucun coup n'entame : seul le feu d'une monture le fait fondre, pour de bon.";
+        add(t);
+    }
+    {
         // Simulation 50: the lava suit lying in a level (game/gameplay/entities/LavaSuitEntity.h, game/player/LavaSuit.h).
         ObjectTypeInfo t;
         t.id = "lava_suit";
@@ -1415,6 +1442,9 @@ std::vector<PaletteEntry> buildPalette() {
     add("Marée pilotée", "tide");
     add("Balance", "balance");
     add("Mur fissuré", "cracked_wall");
+    add("Cristal résistant", "crystal_block");
+    add("Gros cristal (5 coups)", "crystal_block", {{"hits", 5}}, {48, 96});
+    add("Cristal fondant", "crystal_melt");
     add("Bombe", "bomb");
     add("Zone d'obscurité", "dark_zone");
     add("Circuit logique", "circuit");

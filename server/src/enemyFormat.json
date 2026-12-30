@@ -1547,6 +1547,10 @@
     "of": "effect",
     "type": "ref"
    },
+   "fire": {
+    "default": "false",
+    "type": "bool"
+   },
    "kind": {
     "default": "bite",
     "of": "mountAttackKind",

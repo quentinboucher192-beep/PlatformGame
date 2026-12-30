@@ -123,7 +123,8 @@
         "speed": 300,
         "projectile": "goutte_fonte",
         "effect": "fire_burst",
-        "sound": "sounds/fireball.wav"
+        "sound": "sounds/fireball.wav",
+        "fire": true
       },
       {
         "name": "Coup de carapace",
