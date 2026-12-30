@@ -20,8 +20,9 @@
   menus, indices) est une texture PNG réaliste : sprite ou planche animée, ×1 dans le dépôt, ×4 à côté
   pour la proposition sur le site.
 - Une teinte appliquée à un sprite reste permise ; une forme dessinée dans le code, non. Du code qu'on
-  touche et qui dessine encore en primitives passe aux textures. Seule exception : les guides des outils
-  d'édition (cadre de sélection, grille, poignées).
+  touche et qui dessine encore en primitives passe aux textures. Exceptions validées par le joueur : les
+  guides des outils d'édition (cadre de sélection, grille, poignées), les courbes et graphiques de données,
+  les remplissages plein écran (couleur de fond unie, éclair, fondu au noir) et la vue de débogage F3.
 
 ## Livraison
 - Livrer l'installateur Windows (artefact de la CI) **à la fin de chaque étape**.
