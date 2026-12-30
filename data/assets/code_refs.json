@@ -295,6 +295,12 @@
   "animations/outremonde_projectiles_berger.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_ciel.json": {
+   "game/gameplay/Projectile.h": 1
+  },
+  "animations/outremonde_projectiles_coeur.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_projectiles_conduits.json": {
    "game/gameplay/Projectile.h": 1
   },
@@ -305,6 +311,9 @@
    "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_projectiles_nuages.json": {
+   "game/gameplay/Projectile.h": 1
+  },
+  "animations/outremonde_projectiles_nuages_boss.json": {
    "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_projectiles_racines_roles.json": {
@@ -957,6 +966,7 @@
    "game/player/Player.cpp": 1
   },
   "sounds/slime_split.wav": {
+   "game/enemies/EnemyMechanics.cpp": 1,
    "game/enemies/EnemyProjectiles.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1
   },

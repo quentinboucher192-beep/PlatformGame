@@ -135,21 +135,32 @@ std::vector<std::string> unheld(const Json& level, const std::string& name) {
             pools.push_back({&o, b});
         }
     }
-    // Simulation 48: a geyser's mouth, on the ground or in a pool.
+    // Simulation 48: a geyser's mouth, on the ground or in a pool — and out of a flat surface: a pool without waves
+    // (« swell » 0), or ground whose top is at its mouth from side to side.
     for (const auto& [o, b] : geysers) {
         const Json props = o->contains("props") ? (*o)["props"] : Json::object();
         const float w = std::clamp(num(props, "columnWidth", 2.0f), 1.0f, 16.0f) * 16.0f;
         const float cx = b.x + b.w * 0.5f, base = b.bottom();
-        std::vector<std::pair<float, float>> iv;
-        for (const Box& r : rock)
+        std::vector<std::pair<float, float>> iv, flat;
+        bool inPool = false, waves = false;
+        for (const Box& r : rock) {
             if (r.y <= base + kTol && r.bottom() > base) iv.push_back({r.x, r.right()});
-        for (const Box& r : basins)
-            if (r.y - kTol <= base && base <= r.bottom() + kTol) iv.push_back({r.x, r.right()});
-        if (const auto g = gaps(iv, cx - w * 0.5f, cx + w * 0.5f); !g.empty()) {
-            char buf[160];
-            std::snprintf(buf, sizeof buf, "%s %s geyser [%.0f,%.0f,%.0f,%.0f] :", name.c_str(), o->value("id", "?").c_str(), b.x, b.y, b.w, b.h);
-            out.push_back(std::string(buf) + " bouche dans le vide (x" + describe(g) + ")");
+            if (std::abs(r.y - base) <= kTol) flat.push_back({r.x, r.right()});
         }
+        for (const auto& [po, r] : pools)
+            if (r.y - kTol <= base && base <= r.bottom() + kTol && r.x - kTol <= cx && cx <= r.right() + kTol) {
+                iv.push_back({r.x, r.right()});
+                inPool = true;
+                if (crestOf(*po, r) > 0.0f) waves = true;
+            }
+        char buf[160];
+        std::snprintf(buf, sizeof buf, "%s %s geyser [%.0f,%.0f,%.0f,%.0f] :", name.c_str(), o->value("id", "?").c_str(), b.x, b.y, b.w, b.h);
+        if (const auto g = gaps(iv, cx - w * 0.5f, cx + w * 0.5f); !g.empty())
+            out.push_back(std::string(buf) + " bouche dans le vide (x" + describe(g) + ")");
+        else if (waves)
+            out.push_back(std::string(buf) + " bouche dans un bassin à vagues (un geyser sort d'une surface plate)");
+        else if (!inPool && !gaps(flat, cx - w * 0.5f, cx + w * 0.5f).empty())
+            out.push_back(std::string(buf) + " bouche hors d'un sol plat (un geyser sort d'une surface plate)");
     }
     for (const auto& [o, b] : pools) {
         std::string bad;
@@ -268,6 +279,12 @@ TEST_CASE("liquid containment: a pool's waves under its banks, a geyser's mouth 
               .empty());
     CHECK(unheld(level({o("j", "geyser", {500, 384, 48, 16}, jet), o("s", "solid", {400, 700, 300, 100})}), "t").size() == 1);
     CHECK(unheld(level({o("j", "geyser", {500, 684, 48, 16}, jet), o("s", "solid", {508, 700, 32, 100})}), "t").size() == 1);
+    // Out of a flat surface only: not a pool with waves, not sunk in the rock (its top above the mouth).
+    CHECK(unheld(level({o("a", "liquid", {400, 600, 200, 100}, {{"kind", "lava"}, {"swell", 1.0}}), o("g", "solid", {300, 560, 100, 240}),
+                        o("d", "solid", {600, 560, 100, 240}), o("s", "solid", {380, 700, 240, 100}), o("j", "geyser", {476, 684, 48, 16}, jet)}),
+                 "t")
+              .size() == 1);
+    CHECK(unheld(level({o("j", "geyser", {500, 684, 48, 16}, jet), o("s", "solid", {400, 690, 300, 100})}), "t").size() == 1);
     // Its mouth under a pool's surface (the geyser placed in the middle of its depth) is held by that pool.
     CHECK(unheld(level({o("a", "liquid", {400, 600, 200, 100}, {{"kind", "water"}}), o("g", "solid", {300, 600, 100, 200}),
                         o("d", "solid", {600, 600, 100, 200}), o("s", "solid", {380, 700, 240, 100}),

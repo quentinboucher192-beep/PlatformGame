@@ -1,0 +1,94 @@
+{
+  "format": "cosmic.enemy",
+  "id": "gaffeline",
+  "name": "Gaffeline",
+  "description": "Une gaffe de bord qui a pris vie, entourée d'une écharpe de brume. Elle jette son crochet et te tire vers elle, puis pique.",
+  "family": "flying",
+  "animation": "animations/gaffeline.json",
+  "size": [
+    14,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 200,
+  "attackRange": 150,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crochet_jete",
+      "name": "Crochet jeté",
+      "type": "vortex",
+      "damage": 0,
+      "range": 150,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.8,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 80,
+      "duration": 1.4,
+      "knockback": 0,
+      "sound": "sounds/lever.wav"
+    },
+    {
+      "id": "coup_de_gaffe",
+      "name": "Coup de gaffe",
+      "type": "lunge",
+      "damage": 1,
+      "range": 80,
+      "telegraph": 0.5,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 240,
+      "minRange": 0,
+      "knockback": 200
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}

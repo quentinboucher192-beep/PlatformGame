@@ -5711,6 +5711,18 @@
    ]
   },
   {
+   "fr": "Ancre jetée",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "Ancrelle",
+   "where": [
+    "data/enemies/ancrelle.json"
+   ]
+  },
+  {
    "fr": "Ancres",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -6622,6 +6634,12 @@
    "fr": "appel d'une fonction virtuelle pure (objet en cours de destruction ?)",
    "where": [
     "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "Appel de l'équipage",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -13197,6 +13215,12 @@
    ]
   },
   {
+   "fr": "Averse d'éclairs",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "Averse de mûres",
    "where": [
     "data/enemies/murelle.json"
@@ -14190,6 +14214,12 @@
    ]
   },
   {
+   "fr": "Battement",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Battement d'ailes",
    "where": [
     "data/enemies/phenix.json"
@@ -14527,6 +14557,12 @@
    "fr": "Biceps de givre",
    "where": [
     "data/raids/asterion/bras_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "bicorne",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -14949,6 +14985,18 @@
    ]
   },
   {
+   "fr": "Bobine folle",
+   "where": [
+    "data/enemies/bobinelle.json"
+   ]
+  },
+  {
+   "fr": "Bobinelle",
+   "where": [
+    "data/enemies/bobinelle.json"
+   ]
+  },
+  {
    "fr": "Bogue",
    "where": [
     "data/enemies/bogue.json"
@@ -15164,6 +15212,12 @@
    "fr": "Bord",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Bordée",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -15696,6 +15750,18 @@
    ]
   },
   {
+   "fr": "Boulet de pont",
+   "where": [
+    "data/enemies/canonnet.json"
+   ]
+  },
+  {
+   "fr": "Boulets ramés",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "bounds : 4 nombres attendus",
    "where": [
     "server/src/campaignRevisions.ts",
@@ -15742,9 +15808,16 @@
    ]
   },
   {
+   "fr": "Bourrade de brume",
+   "where": [
+    "data/enemies/brumeline.json"
+   ]
+  },
+  {
    "fr": "Bourrasque",
    "where": [
-    "data/enemies/eventaille.json"
+    "data/enemies/eventaille.json",
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -16630,6 +16703,12 @@
    ]
   },
   {
+   "fr": "Bruine",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "Brume glacée (Glacior)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -16639,6 +16718,18 @@
    "fr": "Brume toxique",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Brumeline",
+   "where": [
+    "data/enemies/brumeline.json"
+   ]
+  },
+  {
+   "fr": "Brumette",
+   "where": [
+    "data/enemies/brumette.json"
    ]
   },
   {
@@ -16696,6 +16787,13 @@
    "fr": "Bulle berceuse",
    "where": [
     "data/enemies/bercelame.json"
+   ]
+  },
+  {
+   "fr": "Bulle de brume",
+   "where": [
+    "data/enemies/brumeline.json",
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -17375,6 +17473,12 @@
    ]
   },
   {
+   "fr": "Calcaire des Lacs",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Calcul de l'arène…",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -17852,6 +17956,12 @@
    "fr": "Canon rotatif",
    "where": [
     "data/enemies/titan.json"
+   ]
+  },
+  {
+   "fr": "Canonnet",
+   "where": [
+    "data/enemies/canonnet.json"
    ]
   },
   {
@@ -19648,6 +19758,12 @@
    "fr": "CE QUE LE CLAN A ACCOMPLI",
    "where": [
     "ui/widgets/HeartSheetView.cpp"
+   ]
+  },
+  {
+   "fr": "Ce que le Cœur se rappelle de toi : un fil qui refait ton chemin, un peu derrière toi. Ne reviens pas sur tes pas.",
+   "where": [
+    "data/enemies/redite.json"
    ]
   },
   {
@@ -21777,6 +21893,12 @@
    ]
   },
   {
+   "fr": "Chapelet",
+   "where": [
+    "data/enemies/chapelet.json"
+   ]
+  },
+  {
    "fr": "Chapelet d'air",
    "where": [
     "data/enemies/souffleau.json"
@@ -23899,6 +24021,12 @@
    "fr": "Ciblée par un levier, une plaque ou un récepteur : ouvrir fait monter le liquide relié, fermer le fait redescendre.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "ciel",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -28885,6 +29013,12 @@
    ]
   },
   {
+   "fr": "Corniche de calcite",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Corniche de glace",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -28905,6 +29039,7 @@
   {
    "fr": "corps",
    "where": [
+    "data/enemies/amiral_fantome.json",
     "data/enemies/phenix.json"
    ]
   },
@@ -29783,6 +29918,12 @@
    ]
   },
   {
+   "fr": "Coup de couronne",
+   "where": [
+    "data/enemies/ancrelle.json"
+   ]
+  },
+  {
    "fr": "Coup de cymbale",
    "where": [
     "data/enemies/cymbalune.json"
@@ -29792,6 +29933,18 @@
    "fr": "Coup de cétoine",
    "where": [
     "data/enemies/cetoine.json"
+   ]
+  },
+  {
+   "fr": "Coup de faubert",
+   "where": [
+    "data/enemies/moussaillon.json"
+   ]
+  },
+  {
+   "fr": "Coup de gaffe",
+   "where": [
+    "data/enemies/gaffeline.json"
    ]
   },
   {
@@ -29818,6 +29971,12 @@
    "fr": "Coup de marteau",
    "where": [
     "data/enemies/forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "Coup de navette",
+   "where": [
+    "data/enemies/navetine.json"
    ]
   },
   {
@@ -29864,6 +30023,12 @@
    ]
   },
   {
+   "fr": "Coup de sabre",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Coup de ses règles de raid (son antre)",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -29903,6 +30068,12 @@
    "fr": "Coup de tronc",
    "where": [
     "data/enemies/pleure_seve.json"
+   ]
+  },
+  {
+   "fr": "Coup de vent",
+   "where": [
+    "data/enemies/voilure.json"
    ]
   },
   {
@@ -31072,6 +31243,12 @@
    ]
   },
   {
+   "fr": "Crochet jeté",
+   "where": [
+    "data/enemies/gaffeline.json"
+   ]
+  },
+  {
    "fr": "Crochets",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -32123,6 +32300,7 @@
   {
    "fr": "cœur",
    "where": [
+    "data/enemies/amiral_fantome.json",
     "data/enemies/asterion_coeur.json",
     "data/enemies/astrarque.json",
     "data/enemies/heartbreaker.json",
@@ -33888,7 +34066,8 @@
   {
    "fr": "Dernier battement",
    "where": [
-    "data/enemies/asterion_coeur.json"
+    "data/enemies/asterion_coeur.json",
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -36304,6 +36483,12 @@
    ]
   },
   {
+   "fr": "Double battement",
+   "where": [
+    "data/enemies/pulsine.json"
+   ]
+  },
+  {
    "fr": "Double bond",
    "where": [
     "data/enemies/titanus.json"
@@ -36313,6 +36498,12 @@
    "fr": "Double bond titanesque",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Double fil",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -36342,6 +36533,7 @@
   {
    "fr": "Double piqué",
    "where": [
+    "data/enemies/eclairaie.json",
     "data/enemies/phenix.json",
     "data/enemies/pyrrhax.json",
     "data/enemies/tricephale.json"
@@ -40204,6 +40396,12 @@
    ]
   },
   {
+   "fr": "Elle s'effiloche… frappe encore : elle va se diviser !",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "Elle se forgea un corps de mondes brisés, et se donna un nom : ASTERION.",
    "where": [
     "data/raids/asterion_film.json"
@@ -40577,6 +40775,18 @@
    "fr": "Empreinte SHA-256 incorrecte : {0}",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Empêtré : dégâts reçus",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Empêtré : dégâts reçus {0}",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {
@@ -46041,6 +46251,7 @@
    "fr": "Feu follet",
    "where": [
     "data/achievements/achievements.json",
+    "data/enemies/lanterneau.json",
     "game/companion/Companion.cpp"
    ]
   },
@@ -46996,6 +47207,18 @@
    ]
   },
   {
+   "fr": "Fil tendu",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
+   "fr": "Filaments",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "Film d'arène",
    "where": [
     "ui/screens/FilmCatalog.cpp"
@@ -47042,6 +47265,18 @@
    "fr": "Films et histoires : le pointeur de la souris est caché pendant la lecture, en mode Film ou non, et revient deux secondes quand la souris bouge.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Fils collants",
+   "where": [
+    "data/enemies/tisseline.json"
+   ]
+  },
+  {
+   "fr": "Fils tendus",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -48310,7 +48545,8 @@
    "fr": "Foudre",
    "where": [
     "data/enemies/dragon_orage.json",
-    "data/enemies/echo_dragon_orage.json"
+    "data/enemies/echo_dragon_orage.json",
+    "game/enemies/EnemyPackage.cpp"
    ]
   },
   {
@@ -49021,6 +49257,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Gaffeline",
+   "where": [
+    "data/enemies/gaffeline.json"
    ]
   },
   {
@@ -49858,6 +50100,12 @@
    "fr": "Genre",
    "where": [
     "server/site/attack-preview.js"
+   ]
+  },
+  {
+   "fr": "Gerbe de brume",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -51384,6 +51632,12 @@
    "fr": "Gouttambre",
    "where": [
     "data/enemies/gouttambre.json"
+   ]
+  },
+  {
+   "fr": "Gouttes de cœur",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -52946,6 +53200,12 @@
    "fr": "Gérer",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "habit",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -54757,6 +55017,12 @@
    "fr": "III",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Il a perdu toute sa flotte dans le ciel, et il la passe encore en revue. Son cœur brille comme le fanal de son vaisseau amiral.",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -58882,6 +59148,24 @@
    ]
   },
   {
+   "fr": "L'Amiral fantôme",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "L'Amiral fantôme appelle son équipage : la mitraille pleut sur le pont !",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "L'AMIRAL FANTÔME, MAÎTRE DU CIEL DES ÉPAVES",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "L'ancien compte",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -60471,6 +60755,12 @@
    ]
   },
   {
+   "fr": "L'orage gronde",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "L'orbite droite : son regard tire des rayons. L'œil droit attend au bout ; un passage descend vers la tempe.",
    "where": [
     "data/raids/asterion/crane/zone_3.json"
@@ -60651,6 +60941,24 @@
    "fr": "l'Échappement",
    "where": [
     "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "L'Éclairaie",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "L'Éclairaie s'électrise : elle plonge deux fois !",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "L'ÉCLAIRAIE, RAIE D'ORAGE",
+   "where": [
+    "data/enemies/eclairaie.json"
    ]
   },
   {
@@ -61197,6 +61505,12 @@
    "fr": "La boucle s'emballe : ses échos relancent leurs ondes de choc !",
    "where": [
     "data/enemies/forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "La bourrasque",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -61925,6 +62239,12 @@
    "fr": "La définition à publier est introuvable.",
    "where": [
     "game/online/EnemyPublication.cpp"
+   ]
+  },
+  {
+   "fr": "La dérive",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -62742,6 +63062,12 @@
    ]
   },
   {
+   "fr": "La marée de brume",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "La marée monte dans l'arène !",
    "where": [
     "data/enemies/kraken.json"
@@ -62873,6 +63199,12 @@
    ]
   },
   {
+   "fr": "La moitié d'une Mère-Brume. Elle te lance une bulle de brume, puis se divise encore quand on la crève.",
+   "where": [
+    "data/enemies/brumeline.json"
+   ]
+  },
+  {
    "fr": "La monnaie. Tous les 100 ramassés : +1 vie.",
    "where": [
     "data/outremonde/objets.json"
@@ -62956,6 +63288,24 @@
    "fr": "La mâchoire est à nous ! Orbite gauche en haut, orbite droite en bas.",
    "where": [
     "data/raids/asterion/crane/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La Mère-Brume",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
+   "fr": "La Mère-Brume gonfle : ses filaments s'allongent !",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
+   "fr": "LA MÈRE-BRUME, MÉDUSE DE BRUME",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -63599,6 +63949,12 @@
    ]
   },
   {
+   "fr": "La revue des épaves",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "La Roncière",
    "where": [
     "data/enemies/ronciere.json"
@@ -64168,6 +64524,18 @@
    ]
   },
   {
+   "fr": "La tempête",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "La tempête éclate : les éclairs tombent autour de toi !",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "La tentative s'arrête pour toute l'équipe",
    "where": [
     "ui/screens/CoopGameScene.cpp"
@@ -64225,6 +64593,12 @@
    "fr": "La transhumance",
    "where": [
     "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
+   "fr": "La traque",
+   "where": [
+    "data/enemies/eclairaie.json"
    ]
   },
   {
@@ -64321,6 +64695,12 @@
    "fr": "La vie la plus basse des groupes dans son antre (chacun combat le sien).",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "La vigie d'une épave, qui n'est jamais descendue de son nid. Sa longue-vue balaie le pont d'un rayon brûlant.",
+   "where": [
+    "data/enemies/vigie.json"
    ]
   },
   {
@@ -64701,6 +65081,12 @@
    "fr": "Lanterne du fondeur",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Lanterneau",
+   "where": [
+    "data/enemies/lanterneau.json"
    ]
   },
   {
@@ -65303,6 +65689,12 @@
    ]
   },
   {
+   "fr": "Le brouillard",
+   "where": [
+    "data/enemies/mere_brume.json"
+   ]
+  },
+  {
    "fr": "Le butin piégé",
    "where": [
     "data/outremonde/monde.json"
@@ -65561,6 +65953,12 @@
    "fr": "Le ciel des Confins pleut des cendres !",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Le Ciel des épaves",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -66031,6 +66429,12 @@
    ]
   },
   {
+   "fr": "Le Cœur bat une dernière fois : glisse-toi entre les gouttes !",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Le cœur cosmique",
    "where": [
     "ui/screens/RaidSheetsScene.cpp"
@@ -66187,6 +66591,12 @@
    ]
   },
   {
+   "fr": "Le Cœur de l'Outremonde",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "LE CŒUR DE L'ÉTOILE",
    "where": [
     "data/levels/noyau_02.json"
@@ -66280,6 +66690,12 @@
    ]
   },
   {
+   "fr": "Le cœur du monde caché, debout sur ses huit racines tressées, une de chaque fil que Nova a trouvé. Il bat deux fois, et tout l'Outremonde bat avec lui.",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Le Cœur effondré",
    "where": [
     "data/music/tracks.json",
@@ -66303,6 +66719,18 @@
    "fr": "Le cœur est à nu ({0}) : frappez sa lumière entre les côtes.",
    "where": [
     "game/raid/HeartbreakerRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le Cœur lui-même",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "LE CŒUR LUI-MÊME, AU FOND DE L'OUTREMONDE",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -66348,6 +66776,12 @@
    "fr": "Le Cœur s'ouvre quand les sept Gigaboss sont tombés : aucun groupe n'y est entré.",
    "where": [
     "ui/online/ContribTable.cpp"
+   ]
+  },
+  {
+   "fr": "Le Cœur tire sur ses huit fils : ses perles tournent, ton écho se lève !",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -66625,6 +67059,12 @@
    ]
   },
   {
+   "fr": "Le fantôme d'un mousse qui n'a jamais quitté son épave. Il disparaît, reparaît juste à côté de toi et frappe de son faubert : retourne-toi.",
+   "where": [
+    "data/enemies/moussaillon.json"
+   ]
+  },
+  {
    "fr": "Le feu d'une étoile mourante n'est pas fait pour un petit dragon : ses écailles devinrent du verre noir.",
    "where": [
     "data/stories/pyrrhax.json"
@@ -66758,6 +67198,12 @@
    ]
   },
   {
+   "fr": "Le fil double",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
    "fr": "le fil du minidump n'a pas répondu en 60 s",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -66767,6 +67213,24 @@
    "fr": "le fil principal n'a pas répondu au signal",
    "where": [
     "engine/core/StackTrace.cpp"
+   ]
+  },
+  {
+   "fr": "Le Fileciel",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
+   "fr": "Le Fileciel double son fil : bas, puis haut !",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
+   "fr": "LE FILECIEL, CERF-VOLANT NOIR",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -69022,6 +69486,12 @@
    ]
   },
   {
+   "fr": "Le premier battement",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Le premier envol",
    "where": [
     "data/tutorial/premier_envol.json"
@@ -70508,6 +70978,30 @@
    "fr": "Le téléchargement de l'installateur s'écrit directement sur le disque : plus de plantage faute de mémoire.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le vaisseau amiral sombre",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "Le vaisseau amiral sombre : l'Amiral frappe coup sur coup ! Tiens-toi loin du bord.",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "Le vent forcit : tiens bon sur ton nuage !",
+   "where": [
+    "data/enemies/fileciel.json"
+   ]
+  },
+  {
+   "fr": "Le vent se lève",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -72428,6 +72922,12 @@
    "fr": "Les huit aubes",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Les huit fils",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -75303,6 +75803,12 @@
    "fr": "Longue expédition sur trois étages : embuscades géantes, écluses et monte-charge à plusieurs, points de contrôle · la garde du cœur",
    "where": [
     "data/raids/asterion/coeur/branch.json"
+   ]
+  },
+  {
+   "fr": "Longue-vue ardente",
+   "where": [
+    "data/enemies/vigie.json"
    ]
   },
   {
@@ -78362,6 +78868,12 @@
    ]
   },
   {
+   "fr": "Mitraille",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Mode",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -80142,6 +80654,12 @@
    ]
   },
   {
+   "fr": "Moussaillon",
+   "where": [
+    "data/enemies/moussaillon.json"
+   ]
+  },
+  {
    "fr": "Mousse",
    "where": [
     "game/companion/Companion.cpp"
@@ -81063,6 +81581,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Navetine",
+   "where": [
+    "data/enemies/navetine.json"
    ]
   },
   {
@@ -83251,6 +83775,12 @@
    ]
   },
   {
+   "fr": "Nouette",
+   "where": [
+    "data/enemies/nouette.json"
+   ]
+  },
+  {
    "fr": "NOUVEAU",
    "where": [
     "ui/screens/AdminScene.cpp",
@@ -84436,6 +84966,12 @@
    ]
   },
   {
+   "fr": "Nœud coulant",
+   "where": [
+    "data/enemies/nouette.json"
+   ]
+  },
+  {
    "fr": "Nœud de liane",
    "where": [
     "data/enemies/jardinier_noeud.json",
@@ -84451,6 +84987,7 @@
   {
    "fr": "Nœuds",
    "where": [
+    "data/enemies/coeur_lui_meme.json",
     "data/raids/horloger_sheets.json"
    ]
   },
@@ -85392,6 +85929,12 @@
    ]
   },
   {
+   "fr": "Onde du pouls",
+   "where": [
+    "data/enemies/valvule.json"
+   ]
+  },
+  {
    "fr": "Onde en anneau",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -85843,6 +86386,12 @@
    "fr": "Or stellaire",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Orage en chaîne",
+   "where": [
+    "data/enemies/eclairaie.json"
    ]
   },
   {
@@ -86978,7 +87527,19 @@
    ]
   },
   {
+   "fr": "Outremonde › Ciel des épaves",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Conduits",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Cœur de l'Outremonde",
    "where": [
     "ui/widgets/FolderList.cpp"
    ]
@@ -89939,6 +90500,12 @@
    ]
   },
   {
+   "fr": "Pas repris",
+   "where": [
+    "data/enemies/redite.json"
+   ]
+  },
+  {
    "fr": "Pas retenu",
    "where": [
     "server/site/config.js"
@@ -92278,6 +92845,12 @@
    ]
   },
   {
+   "fr": "Pierre chair",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pierre de lune",
    "where": [
     "data/outremonde/objets.json"
@@ -92468,6 +93041,12 @@
    ]
   },
   {
+   "fr": "Piqué d'éclair",
+   "where": [
+    "data/enemies/eclairaie.json"
+   ]
+  },
+  {
    "fr": "Piqué de brume",
    "where": [
     "data/enemies/cirrelle.json"
@@ -92561,6 +93140,12 @@
    "fr": "Piqûre d'ortie",
    "where": [
     "data/enemies/ortille.json"
+   ]
+  },
+  {
+   "fr": "Piqûre de brume",
+   "where": [
+    "data/enemies/brumette.json"
    ]
   },
   {
@@ -93004,6 +93589,12 @@
    "fr": "Planches animées ×1 (×4 à proposer après le staging), fiches du bestiaire, catalogues du serveur et du site, textes anglais.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Planches d'épave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -93687,6 +94278,7 @@
    "fr": "Plongeon",
    "where": [
     "data/enemies/drake_nageur.json",
+    "data/enemies/fileciel.json",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -95859,9 +96451,21 @@
    ]
   },
   {
+   "fr": "Poudrin",
+   "where": [
+    "data/enemies/poudrin.json"
+   ]
+  },
+  {
    "fr": "Poulpe cosmique",
    "where": [
     "data/online/avatars.json"
+   ]
+  },
+  {
+   "fr": "Pouls",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -98695,6 +99299,12 @@
    "fr": "Pulsation du cœur toutes les 75 s dans les galeries basses (étages sûrs)",
    "where": [
     "data/raids/asterion/torse/branch.json"
+   ]
+  },
+  {
+   "fr": "Pulsine",
+   "where": [
+    "data/enemies/pulsine.json"
    ]
   },
   {
@@ -102497,6 +103107,12 @@
    "fr": "Redimensionner",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
+   "fr": "Redite",
+   "where": [
+    "data/enemies/redite.json"
    ]
   },
   {
@@ -106867,6 +107483,13 @@
    "fr": "Ronde des fouets",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Ronde des huit",
+   "where": [
+    "data/enemies/chapelet.json",
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {
@@ -111964,6 +112587,12 @@
    "fr": "Se met à l'abri en hauteur",
    "where": [
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Se poser",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -122547,6 +123176,12 @@
    ]
   },
   {
+   "fr": "Tisseline",
+   "where": [
+    "data/enemies/tisseline.json"
+   ]
+  },
+  {
    "fr": "Tisseuse",
    "where": [
     "data/enemies/weaver.json"
@@ -123152,6 +123787,12 @@
    "fr": "Tonnebond",
    "where": [
     "data/enemies/tonnebond.json"
+   ]
+  },
+  {
+   "fr": "Tonnelet lancé",
+   "where": [
+    "data/enemies/poudrin.json"
    ]
   },
   {
@@ -123981,6 +124622,18 @@
    ]
   },
   {
+   "fr": "Tout est noué",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "Tout est noué : le Cœur frappe coup sur coup !",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Tout est synchronisé",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -123990,6 +124643,12 @@
    "fr": "Tout l'entraînement",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Tout l'équipage sur le pont",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -124969,6 +125628,7 @@
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/cosmetics/Collection.cpp",
+    "game/enemies/BossAttackSheet.cpp",
     "game/online/Gifts.cpp",
     "server/site/events.js",
     "ui/screens/PlayerProfileScene.cpp",
@@ -125004,6 +125664,12 @@
    "fr": "Traînée {0}",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "Traînée {0} s",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {
@@ -125085,6 +125751,12 @@
    "fr": "Trente créatures du bestiaire rencontrées.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Tresse tendue",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -125192,6 +125864,12 @@
    "fr": "Trois bulbilles",
    "where": [
     "data/enemies/bulbille.json"
+   ]
+  },
+  {
+   "fr": "Trois bulles",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -127345,6 +128023,12 @@
    ]
   },
   {
+   "fr": "Un fanal de bord qui flotte sans son crochet. Par moments, il n'est plus tout à fait là : frappe-le quand il revient.",
+   "where": [
+    "data/enemies/lanterneau.json"
+   ]
+  },
+  {
    "fr": "Un feu vert monte de son cœur de magma !",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -127390,6 +128074,12 @@
    "fr": "Un fruit tombé qui roule vers toi : abattu, il laisse son noyau. Brise-le vite, sinon il germe en une Noyelle furieuse.",
    "where": [
     "data/enemies/noyelle.json"
+   ]
+  },
+  {
+   "fr": "Un fuseau qui flotte, quatre longs fils pour bras. Elle lance un éventail de fils qui collent et ralentissent.",
+   "where": [
+    "data/enemies/tisseline.json"
    ]
   },
   {
@@ -127439,6 +128129,12 @@
    "fr": "Un grand berger de brume de nuit, le masque en croissant, la cape pleine d'étoiles. Il mène ses lunes au-dessus de l'orage, et la lanterne de sa houlette ne s'éteint jamais.",
    "where": [
     "data/enemies/berger_des_lunes.json"
+   ]
+  },
+  {
+   "fr": "Un grand cerf-volant noir, sa toile de suie tendue sur des baguettes, un œil rouge peint au milieu. Son fil balaie le ciel : saute par-dessus, ou passe dessous. Frappe-le quand il se pose, ou quand son fil se prend.",
+   "where": [
+    "data/enemies/fileciel.json"
    ]
   },
   {
@@ -127998,6 +128694,12 @@
    ]
   },
   {
+   "fr": "Un petit canon de pont revenu à la vie. Il allume sa mèche, recule et lâche un boulet qui rebondit sur le pont.",
+   "where": [
+    "data/enemies/canonnet.json"
+   ]
+  },
+  {
    "fr": "Un petit de la couvée de Pyrrhax, né d'une écaille brûlante. Il crache des boules de feu.",
    "where": [
     "data/enemies/dragonnet.json"
@@ -128031,6 +128733,18 @@
    "fr": "Un petit dragon des volcans de Drakonys. Il crache des boules de feu et fond sur sa proie.",
    "where": [
     "data/enemies/dragonnet_braise.json"
+   ]
+  },
+  {
+   "fr": "Un petit lambeau de la Mère-Brume, vif comme une goutte au vent. Il vient te piquer.",
+   "where": [
+    "data/enemies/brumette.json"
+   ]
+  },
+  {
+   "fr": "Un petit nœud de trois fils autour d'un caillou de pierre chair. Il trottine vers toi et te lance une boucle.",
+   "where": [
+    "data/enemies/nouette.json"
    ]
   },
   {
@@ -128176,6 +128890,12 @@
    "fr": "Un raid de clan se rejoint sur invitation du clan qui l'organise.",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Un rat de cale qui s'est glissé dans un tonneau de poudre et n'en est jamais ressorti. Il lance un tonnelet qui se pose, compte et saute.",
+   "where": [
+    "data/enemies/poudrin.json"
    ]
   },
   {
@@ -128709,6 +129429,12 @@
    ]
   },
   {
+   "fr": "Une ancre vivante qui se dandine sur sa couronne. Autour d'elle, le pont glisse vers elle : ne t'arrête pas près du bord.",
+   "where": [
+    "data/enemies/ancrelle.json"
+   ]
+  },
+  {
    "fr": "Une armure de givre le couvre : tenez ses trois chaînes ensemble pour l'enchaîner !",
    "where": [
     "data/enemies/dreadfang.json",
@@ -128815,6 +129541,12 @@
    "fr": "Une barrière rouge ! Sautez dans l'interrupteur : le rouge s'éteint, le bleu s'allume.",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Une bobine de pierre chair, toute enroulée de tresse. Elle se jette en roulant droit devant ; défaite, sa tresse tombe en deux Nouettes.",
+   "where": [
+    "data/enemies/bobinelle.json"
    ]
   },
   {
@@ -128951,6 +129683,12 @@
    ]
   },
   {
+   "fr": "Une chambre du cœur qui marche sur deux piliers. Quand elle bat, le sol bat avec elle : saute au battement.",
+   "where": [
+    "data/enemies/pulsine.json"
+   ]
+  },
+  {
    "fr": "Une chute de lave barre la route du second radeau : passez-la sous Bouclier.",
    "where": [
     "data/levels/pyralis_02.json"
@@ -128963,7 +129701,7 @@
    ]
   },
   {
-   "fr": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant.",
+   "fr": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant. Il sort d'une surface plane : un sol plat sous toute sa bouche, ou un bassin sans vagues ; sinon son cadre passe au rouge dans l'éditeur.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -129373,6 +130111,12 @@
    ]
   },
   {
+   "fr": "Une gaffe de bord qui a pris vie, entourée d'une écharpe de brume. Elle jette son crochet et te tire vers elle, puis pique.",
+   "where": [
+    "data/enemies/gaffeline.json"
+   ]
+  },
+  {
    "fr": "Une goutte d'ambre qui vole, un fossile pour prunelle : son rayon brûle l'endroit où tu étais.",
    "where": [
     "data/enemies/gouttambre.json"
@@ -129394,6 +130138,12 @@
    "fr": "Une graine sous chaque joueur, une liane {0} s plus tard",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Une grande raie d'orage aux ailes de nuée, le ventre zébré d'éclairs. Elle plane au-dessus de toi, puis plonge : derrière elle, l'air garde sa foudre un moment.",
+   "where": [
+    "data/enemies/eclairaie.json"
    ]
   },
   {
@@ -129473,6 +130223,12 @@
    "fr": "Une image vide après celle-ci (16 au plus).",
    "where": [
     "ui/studio/StudioFrise.cpp"
+   ]
+  },
+  {
+   "fr": "Une immense méduse de brume pâle, un cœur d'aube dans sa cloche, ses filaments traînant sous elle. Crève-la : elle se divise en deux, puis en quatre, de plus en plus petites.",
+   "where": [
+    "data/enemies/mere_brume.json"
    ]
   },
   {
@@ -129660,6 +130416,12 @@
    "fr": "Une nappe de sable mouvant qui a appris à chasser : sa motte t'alourdit, puis elle se referme.",
    "where": [
     "data/enemies/enlisard.json"
+   ]
+  },
+  {
+   "fr": "Une navette de tisserand qui vole, un fil d'or derrière elle. Elle passe à travers la trame et ressort juste derrière toi.",
+   "where": [
+    "data/enemies/navetine.json"
    ]
   },
   {
@@ -130238,6 +131000,12 @@
    ]
   },
   {
+   "fr": "Une souche de pierre chair couronnée de huit perles, une de chaque fil. Il les fait tourner loin autour de lui : attends le trou.",
+   "where": [
+    "data/enemies/chapelet.json"
+   ]
+  },
+  {
    "fr": "Une startpos est déjà là",
    "where": [
     "ui/screens/TrainingSession.cpp"
@@ -130382,6 +131150,12 @@
    ]
   },
   {
+   "fr": "Une valve du Cœur sortie du sol, trois lèvres fermées sur son cœur. Elle s'ouvre au battement et son pouls part en anneau, avec une seule brèche.",
+   "where": [
+    "data/enemies/valvule.json"
+   ]
+  },
+  {
    "fr": "Une vanne de la fonderie du Titan, qui apparaît quand il cale. Tournez-les toutes (en les frappant) avant qu'il redémarre : sa chaudière explose.",
    "where": [
     "data/enemies/vanne.json"
@@ -130415,6 +131189,12 @@
    "fr": "Une vieille souche qui marche : elle se cache derrière son bras d'écorce et frappe le sol pour lancer une onde.",
    "where": [
     "data/enemies/souchard.json"
+   ]
+  },
+  {
+   "fr": "Une voile déchirée qui vole sur sa vergue. Elle se creuse, puis se gonfle et souffle : sur le pont, c'est vers le vide.",
+   "where": [
+    "data/enemies/voilure.json"
    ]
   },
   {
@@ -131969,6 +132749,12 @@
    ]
   },
   {
+   "fr": "Valvule",
+   "where": [
+    "data/enemies/valvule.json"
+   ]
+  },
+  {
    "fr": "Vanne de la boucle",
    "where": [
     "data/raids/horloger/forge/zone_1.json"
@@ -132103,6 +132889,12 @@
    ]
   },
   {
+   "fr": "Vent arrière",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Vent des aurores",
    "where": [
     "data/music/tracks.json"
@@ -132172,6 +132964,12 @@
    "fr": "Verglas de fond",
    "where": [
     "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
+   "fr": "Vergue d'épave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -133349,6 +134147,12 @@
    ]
   },
   {
+   "fr": "Vigie",
+   "where": [
+    "data/enemies/vigie.json"
+   ]
+  },
+  {
    "fr": "Vignette",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
@@ -134077,6 +134881,12 @@
    "fr": "Voilesel",
    "where": [
     "data/enemies/voilesel.json"
+   ]
+  },
+  {
+   "fr": "Voilure",
+   "where": [
+    "data/enemies/voilure.json"
    ]
   },
   {
@@ -147105,6 +147915,7 @@
    "fr": "Écho",
    "where": [
     "data/cosmetics/cosmetics.json",
+    "data/enemies/coeur_lui_meme.json",
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -149527,6 +150338,7 @@
   {
    "fr": "Étincelles",
    "where": [
+    "data/enemies/eclairaie.json",
     "data/enemies/phenix.json",
     "ui/screens/AdminCreations.cpp",
     "ui/studio/StudioCanvas.cpp"

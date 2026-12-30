@@ -183,8 +183,13 @@ TEST_CASE("Enemy shots: the rules are read, written only when set, and the attac
                                                       "lierrette", "meandrine", "bardane",   "ecussonne", "brumille"};
     // 2.236: and the Virebise of the Mer de nuages (its crescent of wind comes back, « boomerang »); 2.237: Le Berger des
     // lunes, its guardian (his moon comes back and is sent back, his round circles him, his full moon bursts).
+    // Le Ciel des épaves: the Canonnet's cannonball and the Amiral's bounce on the deck, the Poudrin's keg counts down.
+    // 2.240: the bosses of the Mer de nuages (L'Éclairaie's dives leave lightning, the Mère-Brume's bubbles seek Nova and can be burst).
+    static const std::set<std::string> ciel{"canonnet", "poudrin", "amiral_fantome"};
+    static const std::set<std::string> bossNuages{"eclairaie", "mere_brume", "brumeline"};
     for (const EnemyDefinition* d : shotContent().enemies())
-        if (!drakonys(d->id) && !quatriemeVague.contains(d->id) && d->id != "virebise" && d->id != "berger_des_lunes")
+        if (!drakonys(d->id) && !quatriemeVague.contains(d->id) && !ciel.contains(d->id) && d->id != "virebise" &&
+            d->id != "berger_des_lunes" && !bossNuages.contains(d->id))
             for (const AttackDef& a : d->attacks) CHECK(!a.shot.any());
 }
 

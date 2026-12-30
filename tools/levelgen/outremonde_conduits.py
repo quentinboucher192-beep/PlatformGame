@@ -139,6 +139,14 @@ def _preuves(R, G, buts=()):
                 G.K.preuve(R, "la traversée de %s à %s" % (p, q), p, q)
         for i in buts:
             G.K.preuve(R, "le trésor depuis %s" % p, p, i)
+        if len(noms) == 1:  # a dead end: its far floor
+            T, loin = G.T, abs(R.noms[p][0] - R.X0) > abs(R.noms[p][0] - R.x1)
+            murs = [o["rect"] for o in G.L.data["objects"] if o["type"] == "solid" and o["props"].get("collision", True)
+                    and o["rect"][1] < R.F * T and o["rect"][1] + o["rect"][3] > (R.F - 3) * T]
+            libre = lambda x: not any(r[0] < (x + 1) * T and x * T < r[0] + r[2] for r in murs)
+            xs = [x for x in (range(R.X0 + 3, R.x1 - 3) if loin else range(R.x1 - 4, R.X0 + 2, -1)) if libre(x) and libre(x + 1)]
+            fond = (xs[0] + 1, R.F)
+            G.K.preuve(R, "le fond de la salle depuis %s" % p, p, fond)
 
 
 def _tablette(R, G, power, text):
@@ -466,6 +474,9 @@ def antre(R, G):
     L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
         "text": "Le Ver des conduits se love et ne bouge plus. Le cœur de cristal qu'il gardait est à toi, et la Foreuse "
                 "aussi : change de forme dans la roue.", "duration": 5.0}}])
+    R.noms = G.K.passages(R)
+    for p in sorted(R.noms):  # as the catalogue's den is proved: the fight, then the heart
+        G.K.preuve(R, "vaincre le Ver, puis le cœur, depuis " + p, p, heart, mode="NO_DEATH")
     for i in range(12):
         L.light(R.X0 + 6 + i * 11, R.Y0 + 6 + (i % 3) * 9, VAPEUR, 120, 0.15)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "steam_puff", 0.8)

@@ -1,0 +1,79 @@
+{
+  "format": "cosmic.enemy",
+  "id": "navetine",
+  "name": "Navetine",
+  "description": "Une navette de tisserand qui vole, un fil d'or derrière elle. Elle passe à travers la trame et ressort juste derrière toi.",
+  "family": "flying",
+  "animation": "animations/navetine.json",
+  "size": [
+    22,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 70,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.6,
+  "detectionRange": 220,
+  "attackRange": 300,
+  "loseRange": 300,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 120,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_navette",
+      "name": "Coup de navette",
+      "type": "blink",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 0.85,
+      "active": 0.35,
+      "recover": 1.0,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 60,
+      "radius": 36,
+      "knockback": 200,
+      "projectile": "perle_huit",
+      "sound": "sounds/dash.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#e070ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}
