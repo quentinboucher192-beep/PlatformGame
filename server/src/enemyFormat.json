@@ -2273,6 +2273,14 @@
     "hurt",
     "idle"
    ],
+   "animations/cometon.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/coprin.json": [
     "attack",
     "death",
@@ -2311,6 +2319,13 @@
     "hurt",
     "idle",
     "summon",
+    "telegraph"
+   ],
+   "animations/craterelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
     "telegraph"
    ],
    "animations/creusard.json": [
@@ -2400,6 +2415,14 @@
     "walk"
    ],
    "animations/cymbalune.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
+   "animations/densette.json": [
     "attack",
     "death",
     "hurt",
@@ -2587,6 +2610,14 @@
     "hurt",
     "idle"
    ],
+   "animations/eclipsine.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/ecorce.json": [
     "belier",
     "bourriche",
@@ -2668,6 +2699,16 @@
     "idle",
     "move",
     "telegraph"
+   ],
+   "animations/fileuse_orbites.json": [
+    "attack",
+    "death",
+    "fil",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "telegraph_fil"
    ],
    "animations/fire_wisp.json": [
     "attack",
@@ -2839,6 +2880,14 @@
     "idle",
     "telegraph"
    ],
+   "animations/geodelune.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/girovanne.json": [
     "attack",
     "death",
@@ -3008,6 +3057,14 @@
     "idle",
     "telegraph",
     "walk"
+   ],
+   "animations/hameconne.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
    ],
    "animations/haute_voile.json": [
     "attack",
@@ -3295,6 +3352,14 @@
     "death",
     "hurt",
     "idle",
+    "telegraph"
+   ],
+   "animations/lunule.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
     "telegraph"
    ],
    "animations/magma_gloop.json": [
@@ -3718,6 +3783,16 @@
     "idle",
     "move",
     "telegraph"
+   ],
+   "animations/sautelune.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "teleport_in",
+    "teleport_out",
+    "walk"
    ],
    "animations/scorielle.json": [
     "attack",
@@ -4332,6 +4407,7 @@
    "charge_shot",
    "colonne",
    "comet",
+   "comete",
    "creuset_plein",
    "drone_bolt",
    "drupe",
@@ -4350,6 +4426,7 @@
    "goutte_fonte",
    "grapple_hook",
    "grenade",
+   "hamecon",
    "ice_shard",
    "jarre",
    "jet_sable",
@@ -4359,9 +4436,11 @@
    "ligule",
    "limaille",
    "lune_pleine",
+   "lunette",
    "magma_glob",
    "meteor",
    "mine",
+   "motte",
    "motte_lourde",
    "note_sel",
    "perle_caverne",

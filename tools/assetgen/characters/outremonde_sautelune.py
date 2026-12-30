@@ -50,6 +50,12 @@ class Sautelune(Bete):
                  F(coeur=-2, cols=dull, moves=ears(-100), tilt=-80, dy=2, keep={"*": 0.6}),
                  F(coeur=-2, cols=dull, moves=ears(-100), tilt=-90, dy=3, keep={"*": 0.3}),
                  self.vide(poussiere(PALE, [(10, 30), (17, 31), (23, 30)]) + poussiere(WHITE, [(14, 29)]))]
+        # The vanishing (the engine's « teleport »): it fades into a puff of moon dust, and comes out of another one.
+        puff = lambda a: poussiere(PALE, [(12, 30), (18, 31), (25, 30)]) + poussiere(WHITE, [(16, 28), (21, 29)])  # noqa: E731
+        out = [F(moves=ears(-30), coeur=1, dy=1), F(moves=ears(-50), keep={"*": 0.6}, add=puff(0)),
+               F(moves=ears(-60), keep={"*": 0.25}, dy=1, add=puff(0)), self.vide(puff(0))]
+        back = [self.vide(puff(0)), F(moves=ears(-60), keep={"*": 0.25}, dy=1, add=puff(0)),
+                F(moves=ears(-40), keep={"*": 0.6}, add=puff(0)), F(moves=ears(-10))]
         return [
             clip("idle", idle, fps=6),
             clip("walk", hop, fps=12, events=[(0, "footstep")]),
@@ -57,6 +63,8 @@ class Sautelune(Bete):
             clip("attack", attack, durations=[0.06, 0.1, 0.14], events=[(0, "hit")]),
             clip("hurt", hurt, fps=12),
             clip("death", death, durations=[0.1, 0.12, 0.14, 0.16, 0.3]),
+            clip("teleport_out", out, durations=[0.06, 0.08, 0.08, 0.1]),
+            clip("teleport_in", back, durations=[0.06, 0.08, 0.08, 0.1]),
         ]
 
 

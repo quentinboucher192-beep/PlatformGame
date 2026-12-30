@@ -149,16 +149,20 @@ def fileuse_orbites():
     son arène, entre des rochers et de petites lunes ; tout s'annonce, rien n'est inévitable depuis un rocher."""
     attacks = [
         # Près d'elle : ses pattes avant fauchent.
-        _atk("fauchee", "Fauchée de pattes", "melee", 2, 80, 0.7, 0.3, 0.7, 2.6, *CLASSIC, knockback=240,
+        _atk("fauchee", "Fauchée de pattes", "melee", 2, 80, 0.7, 0.3, 0.6, 2.2, *CLASSIC, knockback=240,
              sound="sounds/slash.wav"),
         # Ses trois lunes tournent autour d'elle 3 s, à 90 px : on passe entre elles.
-        _atk("couronne_de_lunes", "Couronne de lunes", "orbit", 1, 600, 0.8, 0.2, 0.5, 5.0, *CLASSIC, projectile="lunette",
+        _atk("couronne_de_lunes", "Couronne de lunes", "orbit", 1, 600, 0.8, 0.2, 0.5, 4.0, *CLASSIC, projectile="lunette",
              projectileRadius=7, count=3, radius=90, spread=120, duration=3.0, knockback=180),
         # Deux lunes lancées en cloche qui rebondissent trois fois de rocher en rocher (la Bombe plasma, retournée).
-        _atk("lunes_rebondies", "Lunes rebondies", "arc", 1, 520, 0.8, 0.3, 0.6, 3.4, *CLASSIC, projectile="lunette",
-             projectileSpeed=220, gravity=420, count=2, spread=40, lead=0, bounces=3, bounceSpeed=0.8, bounceDamping=0.3,
+        _atk("lunes_rebondies", "Lunes rebondies", "arc", 1, 520, 0.8, 0.3, 0.5, 2.6, *CLASSIC, projectile="lunette",
+             projectileSpeed=220, gravity=420, count=2, spread=40, lead=0.5, bounces=3, bounceSpeed=0.8, bounceDamping=0.3,
              projectileRadius=6, origin=[30, -30], knockback=150, hitEffect="crystal_shatter",
              sound="sounds/boomerang_throw.wav"),
+        # Une volée de petites lunes droit sur Nova, en trois rafales de deux : on saute entre les rafales.
+        _atk("volee_de_lunes", "Volée de lunes", "spread", 1, 420, 0.7, 0.7, 0.5, 2.6, *CLASSIC, projectile="lunette",
+             projectileSpeed=300, gravity=0, count=2, spread=22, bursts=3, burstInterval=0.3, lead=0.6, projectileRadius=6,
+             origin=[30, -30], knockback=140, hitEffect="crystal_shatter", sound="sounds/boomerang_throw.wav"),
         # Son fil d'argent balaie 90° devant elle.
         _atk("fil_d_argent", "Fil d'argent", "laser", 1, 420, 1.0, 1.2, 0.7, 5.0, "telegraph_fil", "fil",
              laserLength=420, sweepDegrees=90, beamTexture="frost", beamWidth=8, color=OPALE, origin=[30, -40],
@@ -172,7 +176,7 @@ def fileuse_orbites():
         _atk("ponte", "Ponte de Lunules", "summon", 0, 900, 0.9, 0.4, 0.8, 11, *CLASSIC, summonId="lunule", summonCount=2,
              maxSummoned=3, sound="sounds/boss_roar.wav"),
     ]
-    first = ["fauchee", "couronne_de_lunes", "lunes_rebondies"]
+    first = ["fauchee", "couronne_de_lunes", "lunes_rebondies", "volee_de_lunes"]
     second = first + ["fil_d_argent", "puits_des_marees"]
     third = second + ["meteores", "ponte"]
     d = enemy("fileuse_orbites", "La Fileuse d'orbites",

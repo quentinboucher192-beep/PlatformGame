@@ -614,6 +614,7 @@
   "sounds/collect_orb.wav": {
    "game/gameplay/entities/Mechanics8.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 4,
+   "game/outremonde/ObjetsMonde.cpp": 1,
    "game/outremonde/Partie.cpp": 4
   },
   "sounds/collect_relic.wav": {
