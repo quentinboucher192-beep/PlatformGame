@@ -390,9 +390,12 @@ Racines, des salles de 2 à 4 cases comprises) :
 | 0 – 52 | Racines (livrées) | 893 | `seuil`, `profondeurs` |
 | 53 – 59 | Mer de nuages (livrée) | 97 | `nuages` |
 | 60 – 76 | Sables, Forge, Conduits (livrés) | 36 / 40 / 43 | un chacun |
-| 77 – 130 | **Lacs, sur place** (livrés + 48 rangs) | ≈ 800 | `lacs`, `lacs_2` |
-| 131 – 310 | **suites** de la Mer de nuages, des Sables, de la Forge, des Conduits (≈ 45 rangs chacune) | ≈ 700 / 760 / 760 / 760 | 2 par suite |
-| 311 – 630 | Cité, Jardins, Archipel, Ciel, Cristal, Cœur (fermés, ≈ 52 rangs chacun) | ≈ 800 chacun | 2 par région |
+| 77 – 148 | **Lacs, sur place** (livrés + 66 rangs) | 863 | `lacs`, `lacs_2`, `lacs_3` |
+| ≈ 149 – 420 | **suites** de la Mer de nuages, des Sables, de la Forge, des Conduits (≈ 66 rangs chacune) | ≈ 700 / 760 / 760 / 760 | 3 par suite |
+| ≈ 421 – 850 | Cité, Jardins, Archipel, Ciel, Cristal, Cœur (fermés, ≈ 72 rangs chacun) | ≈ 800 chacun | 3 par région |
+
+(Mesuré : une bande tirée par `outremonde_grilles.py` tient **≈ 12,5 salles par rang**, pas 15 : la roche laissée entre
+les salles et les salles de deux à quatre cases. Les chiffres ci-dessus en tiennent compte.)
 
 Les suites viennent avant les régions fermées : une fois livrées, elles ne bougent plus, et les régions fermées, en
 dessous, gardent toute leur liberté. **Une région qui s'ouvre ne gêne plus aucune autre** : chacune a sa place pour
@@ -400,9 +403,9 @@ grandir encore.
 
 ### Combien de fichiers, quel poids
 
-* **Deux fichiers par bande neuve**, ≈ 400 salles l'un (la limite de 430 salles par fichier du § 3 : le pas, le
+* **Trois fichiers par bande neuve** (un par morceau de 24 rangs), ≈ 300 salles l'un (la limite de 430 salles par fichier du § 3 : le pas, le
   chargement et la mémoire mesurés au § 5), coupés à mi-hauteur par une couture ordinaire. Le monde passe de 7 à
-  **≈ 28 fichiers**.
+  **≈ 37 fichiers**.
 * **Poids des données** : ≈ 18 Ko par salle (les fichiers de 2.240) → **≈ 165 Mo de JSON** dans `data/outremonde`
   (25 Mo aujourd'hui). Le JSON du monde se comprime à 1/20 (xz : `outremonde.json` 13,3 Mo → 0,62 Mo) :
   **l'installateur grandit de ≈ 7 Mo**.
@@ -420,8 +423,8 @@ Dans le générateur (cette session, ce soir) :
    `FICHIERS` en sont tirés. Le monde livré ne change pas d'un octet (vérifié par la régénération).
 2. **Les coutures lointaines** (d'un fichier à n'importe quel autre, plusieurs par fichier) ; `pousser` accroche la
    première salle d'une suite à la bande livrée de sa région.
-3. **Un repère par fichier neuf** : ses lieux comptés depuis son propre coin, `origine` disant où il est. À 400 000 px du
-   Seuil (rang 630), un `float` ne tient plus qu'au 1/32 de pixel ; dans son repère, un fichier reste sous 35 000 px. Les
+3. **Un repère par fichier neuf** : ses lieux comptés depuis son propre coin, `origine` disant où il est. À 540 000 px du
+   Seuil (rang 850), un `float` ne tient plus qu'au 1/32 de pixel ; dans son repère, un fichier reste sous 35 000 px. Les
    fichiers livrés gardent le leur (rien ne bouge pour une sauvegarde) ; le jeu passe déjà tout lieu du monde par
    `origine` (étape 2).
 4. `outremonde_grilles.py` : la grille d'une bande neuve tirée d'une graine (salles d'une à quatre cases, quelques trous
