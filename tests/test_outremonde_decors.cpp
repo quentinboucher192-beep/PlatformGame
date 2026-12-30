@@ -43,9 +43,9 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages"};  // 2.235 : la Mer de nuages
-const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank"};
-const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "jardins"};  // 2.235 : la Mer de nuages ; les Jardins à l'envers
+const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "hanging_loam"};
+const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "garden_trellis"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.
@@ -249,7 +249,8 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
 
     LevelData l = LevelData::makeEmpty("test_decors_rows", "Rangées", "sylvanox");
     l.objects.clear();
-    l.bounds = {0.0f, 0.0f, 480.0f, 160.0f};
+    constexpr int kRowsW = 16 + 112 * static_cast<int>(std::size(kStyles));  // one wall and one bridge a region
+    l.bounds = {0.0f, 0.0f, static_cast<float>(kRowsW), 160.0f};
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
         const float x = 16.0f + 112.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles
         CHECK(TerrainRenderer::supportsMaterial(kMaterials[i]));
@@ -261,15 +262,15 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     }
     TerrainRenderer terrain;
     terrain.build(s.r(), s.res(), l);
-    const Image got = shot(s.r(), 480, 160, [&] {
+    const Image got = shot(s.r(), kRowsW, 160, [&] {
         WorldView v;
-        v.screenW = 480;
+        v.screenW = kRowsW;
         v.screenH = 160;
         s.r().setView(v);
         terrain.render(s.r(), "terrain");
     });
-    CHECK(got.w == 480 && got.h == 160);
-    if (got.w != 480 || sheet.w != 48) return;
+    CHECK(got.w == kRowsW && got.h == 160);
+    if (got.w != kRowsW || sheet.w != 48) return;
     auto same = [](const uint8_t* a, const uint8_t* b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; };
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
         const int x0 = 16 + 112 * i;
