@@ -2928,6 +2928,29 @@ for k, i in sorted(rename.items(), key=lambda e: e[1]):
     if i.startswith("fragment_") and i not in frozen and vacant.get(home(i)):
         displaced[home(i)] = displaced.get(home(i), 0) + 1
         rename[k] = vacant[home(i)].pop(0)
+# 2.240: a treasure that a passage into a region opened below has moved (a room of the Mer de nuages laid out again over
+# the Sables) keeps its released name when it is the only one of its room to have moved, and the same treasure.
+objets_vacants = {}
+for i in sorted(frozen.keys() - set(rename.values())):
+    if frozen[i] == "om_objet":
+        objets_vacants.setdefault(home(i), []).append(i)
+if objets_vacants:
+    sortes = {}  # released name -> its treasure, as the files delivered hold it
+    for _, nom in FICHIERS:
+        chemin = os.path.join(ROOT, "data", "outremonde", nom)
+        if os.path.exists(chemin):
+            with open(chemin, encoding="utf-8") as f:
+                sortes.update((o["id"], o["props"].get("objet")) for o in json.load(f)["objects"] if o["type"] == "om_objet")
+    nouveaux = {}
+    for o in d["objects"]:
+        k = rename.get(o["id"])
+        if o["type"] == "om_objet" and k not in frozen:
+            nouveaux.setdefault(home(k), []).append(o)
+    for r, vs in objets_vacants.items():
+        ns = nouveaux.get(r, [])
+        if len(vs) == 1 and len(ns) == 1 and sortes.get(vs[0]) == ns[0]["props"].get("objet"):
+            print("%s : %s déplacé, il garde son nom %s" % (r, ns[0]["props"].get("objet"), vs[0]))
+            rename[ns[0]["id"]] = vs[0]
 # Delivered so (2.239, frozen with --accept-lost): their shards already carry these names in the world played.
 DEPLACES_LIVRES = {"r-6_34", "r0_13", "r0_46", "r2_35", "r6_34", "r8_12"}
 moved = sorted(r for r in displaced if rooms[r].fiche and r not in DEPLACES_LIVRES)
