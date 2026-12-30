@@ -244,8 +244,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav"
   },
   "boss": {
     "title": "LE FONDEUR, SOUS LE JOUG DE LA FORGE NOYÉE",

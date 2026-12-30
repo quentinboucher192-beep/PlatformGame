@@ -47,8 +47,8 @@ PLAN = [
     "....MMMBNNGVVVG.MMMPFF.",
 ]
 SECRETS = {(6, 0), (13, 0), (12, 1), (7, 3), (13, 3), (10, 5)}  # the rooms (first cell, row from FORGE) whose island hides a pocket
-ENTREE = (7, 0)  # the room the pipe from Les Sables creux opens into: its chest gives the lava suit (the rooms N need it)
-LANTERNE = (10, 0)  # the lake beside it: its chest gives the ember lantern (« lanterne_braise »: under the lava, Nova sees 15 tiles, not 5)
+ENTREE = (7, 0)  # the room the pipe from Les Sables creux opens into: the lava suit lies there (the rooms N need it)
+LANTERNE = (10, 0)  # the lake beside it: the ember lantern lies there (« lanterne_braise »: under the lava, Nova sees 15 tiles, not 5)
 COEURS = {(13, 3), (10, 5)}  # ... and whose second pocket keeps a crystal heart (the others: shards)
 
 LAVE = "#ff7a3d"
@@ -727,7 +727,8 @@ def batir(R, G):
     for ou, objet in ((ENTREE, "combinaison"), (LANTERNE, "lanterne_braise")):  # on the top Nova stands on nearest the middle
         if cle == ou:
             x0, x1, y = min((p for p in S.appuis if p[1] - p[0] >= 3), key=lambda p: abs((p[0] + p[1]) / 2 - (R.X0 + R.x1) / 2))
-            G.L.obj("om_coffre", [(x0 + x1) / 2 * G.T - 16, y * G.T - 32, 32, 32], props={"sorte": "bois", "butin": [[objet, 1]]})
+            # lying there, never in a chest: a chest wants its key, and the drowned rooms want the suit
+            G.L.obj("om_objet", [(x0 + x1) / 2 * G.T - 8, y * G.T - 28, 16, 16], props={"objet": objet, "n": 1})
             S.appuis.remove((x0, x1, y))  # no perch, no creature over it
     if R.cases[1] > 1:
         _haut(S)

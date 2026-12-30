@@ -1,0 +1,16 @@
+{
+  "texture": "sprites/enemies/fileuse_orbites.png",
+  "frameWidth": 124,
+  "frameHeight": 110,
+  "pivot": [60, 105],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 8, "loop": true},
+    "move": {"row": 1, "count": 8, "fps": 10, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.14, 0.16, 0.18, 0.2], "loop": false},
+    "attack": {"row": 3, "count": 3, "durations": [0.08, 0.14, 0.2], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_fil": {"row": 4, "count": 4, "durations": [0.14, 0.16, 0.18, 0.2], "loop": false},
+    "fil": {"row": 5, "count": 3, "durations": [0.1, 0.1, 0.2], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 6, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 7, "count": 6, "durations": [0.12, 0.14, 0.18, 0.2, 0.24, 0.4], "loop": false}
+  }
+}

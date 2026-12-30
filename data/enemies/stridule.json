@@ -1,0 +1,98 @@
+{
+  "format": "cosmic.enemy",
+  "id": "stridule",
+  "name": "Stridule",
+  "description": "Un grillon des galeries aux longues antennes. Tu l'entends avant de le voir : son chant part en anneau, et il cloue sur place qui ne trouve pas l'ouverture.",
+  "family": "ground",
+  "animation": "animations/stridule.json",
+  "size": [
+    18,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 200,
+  "attackRange": 120,
+  "loseRange": 260,
+  "needsLineOfSight": false,
+  "movement": "hop",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 180,
+  "attacks": [
+    {
+      "id": "chant_en_anneau",
+      "name": "Chant en anneau",
+      "type": "ring",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.9,
+      "active": 1.1,
+      "recover": 0.8,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 95,
+      "radius": 120,
+      "spread": 80,
+      "stun": 0.7,
+      "knockback": 120,
+      "projectile": "flocon",
+      "sound": "sounds/story_sing.wav"
+    },
+    {
+      "id": "bond_du_grillon",
+      "name": "Bond du grillon",
+      "type": "leap",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.6,
+      "active": 0.6,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 40,
+      "lead": 0.4,
+      "leapTime": 0.6,
+      "knockback": 170
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#c8d0ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/story_sing.wav"
+  },
+  "outremonde": "galeries"
+}

@@ -44,11 +44,11 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "ciel", "cristal", "cite", "jardins"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; le Ciel des épaves ; les Cavernes de cristal ; la Cité ; les Jardins à l'envers
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "ciel", "cristal", "cite", "jardins", "archipel", "galeries"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; le Ciel des épaves ; les Cavernes de cristal ; la Cité ; les Jardins à l'envers
 const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "wreck_plank", "crystal_rock",
-                                  "brass_cobble", "hanging_loam"};
+                                  "brass_cobble", "hanging_loam", "moon_regolith", "packed_dust"};
 const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "wreck_spar", "crystal_ledge",
-                               "gear_catwalk", "garden_trellis"};
+                               "gear_catwalk", "garden_trellis", "moon_shard", "silk_beam"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.

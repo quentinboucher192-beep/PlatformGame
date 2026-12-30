@@ -49,7 +49,7 @@
         -20
       ],
       "knockback": 140,
-      "projectile": "pollen",
+      "projectile": "spore_morille",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav"
     },
@@ -76,7 +76,7 @@
         -20
       ],
       "knockback": 140,
-      "projectile": "pollen",
+      "projectile": "spore_morille",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
       "outremondeDes": 3

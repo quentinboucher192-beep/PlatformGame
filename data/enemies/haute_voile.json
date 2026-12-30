@@ -60,7 +60,7 @@
       "gravity": 420,
       "projectileRadius": 5,
       "knockback": 140,
-      "projectile": "samare",
+      "projectile": "pepin_voile",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav"
     },
@@ -85,7 +85,7 @@
       "gravity": 0,
       "projectileRadius": 5,
       "knockback": 140,
-      "projectile": "samare",
+      "projectile": "pepin_voile",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav"
     },

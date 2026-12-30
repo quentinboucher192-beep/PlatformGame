@@ -1,0 +1,12 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_archipel.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "lunette": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "hamecon": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "comete": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "motte": {"row": 3, "count": 4, "fps": 14, "loop": true}
+  }
+}

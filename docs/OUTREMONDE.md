@@ -291,6 +291,8 @@ bord dans une salle. Les images viennent de `tools/assetgen/environment/outremon
 | Les Conduits (`conduits`) | `conduit_iron` | `conduit_pipe` | deux bancs de vapeur (5 et 8 px/s) |
 | Les Sables creux (`sables`) | `hollow_sandstone` | `sand_shelf` | la poussière, derrière et devant (4 et 14 px/s) |
 | La Forge noyée (`forge`) | `drowned_slag` | `forge_grate` | la houle de lave (5 px/s) |
+| La Mer de nuages (`nuages`) | `cloud_bank` | `cloud_puff` | la brume, devant (10 px/s) |
+| Les Galeries de poussière (`galeries`) | `packed_dust` (poussière tassée en strates, frange de poussière dessus, fils de soie dessous ; cocons, ailes de phalène, terriers, lichen froid) | `silk_beam` (poutre de poussière liée de soie) | les grains de poussière devant (6 px/s, et 2 vers le bas) ; au fond, la bouche des tunnels et leur lueur froide, les piliers et leurs toiles, les dunes de poussière |
 | Le Cœur de l'Outremonde (`coeur`) | `heart_stone` | `braid_ledge` | des spores qui dérivent devant (6 px/s) |
 | La Cité des engrenages (`cite`) | `brass_cobble` | `gear_catwalk` | un banc de suie derrière (6 px/s), des flocons de suie devant (12 px/s) |
 
@@ -451,6 +453,12 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   `tools/assetgen/characters/outremonde_<id>.py` (pièces communes : `outremonde_common.py`) ; les quatre tirs
   (`samare`, `bulle_seve`, `aigrette`, `pousse`) de `tools/assetgen/outremonde_projectiles.py`, sur une seconde
   planche de tirs (`assets/animations/outremonde_projectiles.json`).
+* Depuis le 31 décembre, plus aucune créature des Racines ne tire ceux de la campagne : leurs tirs propres sont sur
+  `assets/animations/outremonde_projectiles_racines_tirs.json` (`tools/assetgen/outremonde_projectiles_racines_tirs.py`) :
+  `pelote_pollen` (Bourdonne), `lueur_lucelle` (Lucelle), `spore_brumille` (Brumille), `grain_pollinelle` (Pollinelle),
+  `spore_morille` (Morillon), `spore_vesse` (Vesseloup), `encre` et `goutte_encre` (Le Coprin), `motte_racine` (Le
+  Déraciné), `pepin_voile` (La Haute-Voile), `baie_gui` (Le Grand Gui), `epine_ronce` (La Roncière) et `souffle_elytre`
+  (Le Lucane). Seul le dessin change : la taille d'un tir est son `projectileRadius`, aucune règle ne bouge.
 * Le même dessin se rend 4 fois plus fin : `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER`.
   Le ×4 n'entre jamais dans le dépôt : il se propose sur le site (Textures), une fois le ×1 livré
   ([ASSET_OVERRIDES.md](ASSET_OVERRIDES.md) § 8).
@@ -1048,6 +1056,65 @@ cristal sur le palier de la porte une fois vaincu ; il ne donne rien d'autre. Es
 --ouvrir coeur` — tant que les Cavernes de cristal (rangées 113 à 118) n'existent pas, l'essai pose le Cœur juste sous la
 dernière rangée du monde pour l'y accrocher (jamais livré ainsi : `OUVERTE = True` attend les régions au-dessus de lui).
 
+### L'Archipel des lunes : le bestiaire (30 décembre)
+
+Huit créatures et une gardienne neuve pour l'Archipel des lunes (`"outremonde": "archipel"`), dans leur propre module
+(`tools/contentgen/outremonde_archipel.py`, écrit à la fin de `tools/contentgen/outremonde.py`). Dans le jeu dès maintenant
+(éditeurs : dossier « Outremonde › Archipel des lunes » ; bestiaire : ombres de « L'Archipel des lunes », « Région pas encore
+ouverte. »), mais hors du monde tant que la région n'est pas ouverte (`tools/levelgen/outremonde_archipel.py`, `OUVERTE`).
+De petites lunes dans le vide : six créatures volent, la Cratérelle tient son rocher (`stationary`) et le Sautelune saute
+d'un rocher à l'autre. Leurs règles sont dans le moteur (aucune version de la simulation ne change), mais aucune autre
+créature de l'Outremonde ne les assemble ainsi, et toutes visent le vide.
+
+| Créature | PV | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|---|
+| Lunule | 3 | vol, garde ses distances | deux petites lunes qui freinent, restent suspendues dans le vide puis éclatent en trois éclats (`accel` −150, `split` 3) : ne pas sauter à travers |
+| Hameçonne | 4 | vol, garde ses distances | un hameçon de lumière qui suit Nova 2,5 s (`homing`) ; un coup, l'Onde ou un tir le brise (`shotHp` 1) |
+| Cométon | 3 | vol, garde ses distances | une comète lente qui file de plus en plus vite (`accel` 260, jusqu'à 210 px/s) et laisse une traînée de glace qui ralentit (`trail` `ice`) |
+| Éclipsine | 4 | vol, poursuit | toutes les 5 s, 1,8 s d'éclipse totale (annoncée 0,6 s) : rien ne la touche, elle ne touche rien (`phase`) ; puis elle fond sur Nova |
+| Géodelune | 6 | vol lent, poursuit | trois plaques de 2 avant ses PV, ses cristaux de dos nus (`armorPlates`, `weakBack`) ; brisée, deux Lunules en sortent (`deathSpawn`) |
+| Densette | 6 | vol très lent | elle attire Nova dans 110 px (60 px/s, moins vite que la course) et son cœur brûle (`pullAura`, `coreRadius` 14) ; une onde de marée tout autour (`ring`) |
+| Cratérelle | 5 | immobile sur son rocher | ses mottes de poussière, lancées en cloche, se posent, s'arment en 0,8 s et attendent qu'on s'approche (`mine`, 26 px) |
+| Sautelune | 3 | sol | approché à moins de 90 px, il disparaît et reparaît plus loin (`powers.teleport`, toutes les 3 s au plus), puis revient mordre |
+
+**La Fileuse d'orbites** (`fileuse_orbites`, 80 PV, volante, barre couleur de régolithe `#ddd8c4`) : une araignée de nuit dont
+l'abdomen est une petite lune, trois lunes au bout de ses fils. Trois phases : « La couronne » (fauchée de pattes, couronne de
+lunes `orbit` : trois lunes à 90 px, 3 s ; lunes rebondies : deux lunes en cloche qui rebondissent trois fois, la leçon de la
+Bombe plasma trouvée juste avant elle), « Le fil d'argent » (+ son fil qui balaie 90°, `laser` ; le puits des marées, `well`,
+70 px/s pendant 3,5 s), « La pluie d'étoiles filantes » (+ trois météores verrouillés, `missile` ; deux Lunules pondues, trois
+au plus). Elle laisse le plan de la Lunette des marées : depuis la 2.237, le Berger des lunes garde la Mer de nuages et donne
+l'Hélicoptère (`tools/levelgen/outremonde_tablettes.py`, où l'Archipel devient une branche, `FACULTATIVES`). Pas de parties de
+coup (comme les champions des Racines) : tout son corps se frappe.
+
+* Les planches : `tools/assetgen/characters/outremonde_{lunule,hameconne,cometon,eclipsine,geodelune,densette,craterelle,sautelune,fileuse_orbites}.py`
+  (kit `om_kit_archipel` : le kit de la seconde vague des Racines, les couleurs de la région ajoutées — régolithe, nuit,
+  opale, comète, un cœur de glace de comète). Les tirs `lunette`, `hamecon`, `comete`, `motte` :
+  `tools/assetgen/outremonde_projectiles_archipel.py` (sa planche est la dernière de `kMoreProjectiles`) ; les éclats des
+  lunes qui éclatent sont `eclat_lune`, ceux du Berger.
+* Les ×4, hors du dépôt :
+  `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER lunule hameconne cometon eclipsine geodelune densette craterelle sautelune fileuse_orbites`
+  et `python3 tools/assetgen/outremonde_projectiles_archipel.py --scale 4 --out DOSSIER`.
+
+### L'Archipel des lunes : le décor et les salles (30 décembre)
+
+* **Le décor** (`tools/levelgen/outremonde_decors.py`, `"archipel"` ; dessiné par `tools/assetgen/environment/outremonde_archipel.py`) :
+  le régolithe lunaire (`moon_regolith`, roche pâle poudrée sur le dessus, cratères sur les variantes), l'éclat de lune
+  (`moon_shard`, rangée 18 de `platforms.png` : une dalle de pierre de lune, une veine d'opale dessous), et la nuit du vide en
+  cinq plans (ciel et bande de galaxie, petites lunes lointaines, la grande lune à anneau, rochers à la dérive en haut et en
+  bas, poussière d'étoiles devant). Le ×4, hors du dépôt : `python3 tools/assetgen/environment/outremonde_archipel.py --scale 4 --out DOSSIER`.
+* **Les salles** (`tools/levelgen/outremonde_archipel.py`, rangées 101 à 106, fichier `data/outremonde/archipel.json`) : 35 à 36 salles
+  (selon les régions ouvertes avec elle) et l'antre de la Fileuse (`O`, deux cases, une porte sur son côté). Le sol de chaque salle se traverse à pied et au double saut ;
+  ce que la région ajoute est au-dessus : des mini-planètes (`mini_planet`) et leur ceinture d'éclats, des ancres
+  (`grapple_point`) vers une corniche haute, des rochers, des cratères hérissés d'épines. La tablette du Grappin au début du chemin
+  (sa leçon : deux ancres à la suite au-dessus d'un cratère), celle de la Bombe plasma dans la salle d'avant l'antre (une roche
+  fissurée derrière une corniche) ; trois coffres de bois hors du chemin, leurs clés de bronze sur le chemin. Les balises et
+  les recoins des formes viennent du générateur (`poser_balise`, `outremonde_secrets.py`). Battue, la Fileuse montre le cœur de
+  cristal et le plan de la base qu'elle donne (`om_objet` « plan » caché, `hidden`, jusqu'à son `bossDefeated`).
+* **L'essayer** : `python3 tools/levelgen/outremonde.py --ouvrir archipel` (jamais avec `--freeze`). Tant que les régions
+  d'au-dessus (Cité, Jardins, Galeries) ne sont pas ouvertes, l'essai la pose juste sous la dernière rangée du monde (`ESSAI` :
+  rangées 83 à 88 sous les Lacs), avec son propre fichier ; fermée, elle n'en a pas ; à l'ouverture, elle reprend sa rangée 101.
+  Preuves (`outremonde_preuve.py tout`) : 36 salles sur 36, 295 preuves sur 295.
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
@@ -1088,6 +1155,38 @@ haut environ. Le générateur (`tools/levelgen`) le pose ; il est aussi dans les
 * **Les balises gardent leur nom** : un id de balise est sa place (`balise_<x>_<y>`) ; celles des Nuages, montées sur leur
   nuage, gardent le nom de la place où elles ont été livrées, au sol (`_place` dans le générateur), que les sauvegardes
   nomment. La réapparition se fait sur le nuage (le bas de la balise).
+
+### Les Galeries de poussière : le bestiaire
+
+Huit créatures et le gardien de la septième région (`galeries()` et `tisseur_poussiere()` dans
+`tools/contentgen/outremonde.py`). Elles portent `"outremonde": "galeries"` et restent hors du monde tant que la région
+n'est pas ouverte (le bestiaire de la pause les montre en ombres, dans la couleur du gardien) ; elles sont dans les
+éditeurs (dossier « Outremonde › Galeries de poussière »). Leurs règles sont déjà dans le moteur : aucune version de la
+simulation ne change.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Poudrille | sol, par bonds | une morsure qui ralentit (0,6 pendant 1,2 s) : ne pas la laisser approcher dans un couloir |
+| Fileuse | vol, pendue à son fil | des rideaux de soie qui enferment Nova (`cage`) : sortir avant qu'ils ne se ferment |
+| Leurrette | vol | des lueurs perdues, ses doubles (`mirror`), et un grain de lueur froide : trouver la vraie |
+| Stridule | sol, par bonds | un chant en anneau qui étourdit (`ring`, 0,7 s) puis un bond vers Nova (`leap`) |
+| Suivante | sol | disparaît et reparaît dans le dos de Nova (`blink`) : se retourner à temps |
+| Roulecendre | sol, lourd | roulée en boule, une charge (`charge`) ; les coups et les ondes la touchent deux fois moins, un piqué deux fois et demie plus |
+| Phalénuit | vol | une couronne d'écailles qui tourne autour d'elle (`orbit`), puis une pique vers Nova (`lunge`) |
+| Cocondre | sol | un crachat de poussière en cloche qui ralentit (`arc`) ; elle pond un cocon qui éclot en Fileuse au bout de 5 s s'il n'est pas brisé (`egg`) |
+
+**Le Tisseur de poussière** (gardien, 84 PV, vol, garde ses distances) : coup de patte, métier à tisser (une cage de
+fils), pluie de poussière qui ralentit, fil tendu (un rayon qui balaie), descente dans le dos, appel des Fileuses, doubles
+de poussière, et en dernier recours la dernière trame (un anneau). Trois phases : « La trame », « La chaîne » (aux deux
+tiers, il appelle des Fileuses), « Le dernier fil » (au tiers, deux attaques à la suite). Ses parties de coup
+(`assets/hitparts/tisseur_poussiere.json`) : le fuseau sous son ventre est son point faible (× 2), les pattes sont
+blindées (× 0,5).
+
+* Les planches : `tools/assetgen/characters/outremonde_{poudrille,fileuse,leurrette,stridule,suivante,roulecendre,phalenuit,cocondre,tisseur_poussiere}.py`
+  (kit `om_kit_galeries`, qui ajoute aux marques une partie de coup) ; les tirs `flocon`, `fil`, `ecaille` et `lueur` sur
+  leur propre planche (`tools/assetgen/outremonde_projectiles_galeries.py`).
+* Le ×4 se génère hors du dépôt : `outremonde_sheets.py --scale 4 --out DOSSIER <ids>` et
+  `outremonde_projectiles_galeries.py --scale 4 --out DOSSIER`.
 
 ### Les Cavernes de cristal (préparées, région pas encore ouverte)
 
@@ -1161,6 +1260,14 @@ tombent sous la voûte entre les corniches). La tablette de la Téléportation c
 dans la même salle : une alcôve à barrière, puis une alcôve entre deux lasers qui battent ; trois coffres de bois hors du
 chemin, leurs clés sur le chemin. Aucune barrière ne ferme un passage ; les recoins de l'Ombre sont des « forme_seule ».
 Le Prisme laisse un cœur de cristal : la clé du Cœur que lui prête le plan des tablettes n'existe pas encore comme objet.
+Les cristaux (simulation 52, `game/gameplay/entities/CrystalEntities.h`, `docs/LEVEL_FORMAT.md`) : le deuxième coffre est
+derrière un gros cristal résistant (`crystal_block`, 5 coups), le troisième derrière un cristal fondant (`crystal_melt`,
+3 tirs de feu) que seul le crachat d'une monture fond : une Scorielle sauvage attend sur le sol nu devant lui, à portée de
+crachat, avec un panneau (l'affaiblir, la monter, cracher). Des niches d'éclats scellées par un cristal résistant (3 à
+5 coups) dans certaines salles des genres prismes, druses et éboulis. Une barrière de Dash posée contre la roche des
+Cavernes prend l'habit d'une druse violette (même règle). Les preuves passent avec le cristal ôté (`remplace` en
+« decor ») ; que les cristaux cèdent, c'est `tests/test_crystals.cpp` qui le prouve, Scorielle montée comprise. Leur
+planche : `tools/assetgen/environment/cristaux_cavernes.py`.
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.

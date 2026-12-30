@@ -1,0 +1,302 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fileuse_orbites",
+  "name": "La Fileuse d'orbites",
+  "description": "Une araignée de la nuit entre les lunes, l'abdomen fait d'une petite lune. Elle file les orbites de l'Archipel et y tient trois lunes au bout de ses fils.",
+  "family": "miniboss",
+  "animation": "animations/fileuse_orbites.json",
+  "size": [
+    60,
+    60
+  ],
+  "scale": 1.0,
+  "hp": 80,
+  "contactDamage": 2,
+  "speed": 90,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 420,
+  "attackRange": 260,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fauchee",
+      "name": "Fauchée de pattes",
+      "type": "melee",
+      "damage": 2,
+      "range": 80,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "sound": "sounds/slash.wav"
+    },
+    {
+      "id": "couronne_de_lunes",
+      "name": "Couronne de lunes",
+      "type": "orbit",
+      "damage": 1,
+      "range": 600,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "lunette",
+      "projectileRadius": 7,
+      "count": 3,
+      "radius": 90,
+      "spread": 120,
+      "duration": 3.0,
+      "knockback": 180
+    },
+    {
+      "id": "lunes_rebondies",
+      "name": "Lunes rebondies",
+      "type": "arc",
+      "damage": 1,
+      "range": 520,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "lunette",
+      "projectileSpeed": 220,
+      "gravity": 420,
+      "count": 2,
+      "spread": 40,
+      "lead": 0.5,
+      "bounces": 3,
+      "bounceSpeed": 0.8,
+      "bounceDamping": 0.3,
+      "projectileRadius": 6,
+      "origin": [
+        30,
+        -30
+      ],
+      "knockback": 150,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/boomerang_throw.wav"
+    },
+    {
+      "id": "volee_de_lunes",
+      "name": "Volée de lunes",
+      "type": "spread",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.7,
+      "active": 0.7,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "lunette",
+      "projectileSpeed": 300,
+      "gravity": 0,
+      "count": 2,
+      "spread": 22,
+      "bursts": 3,
+      "burstInterval": 0.3,
+      "lead": 0.6,
+      "projectileRadius": 6,
+      "origin": [
+        30,
+        -30
+      ],
+      "knockback": 140,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/boomerang_throw.wav"
+    },
+    {
+      "id": "fil_d_argent",
+      "name": "Fil d'argent",
+      "type": "laser",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 1.0,
+      "active": 1.2,
+      "recover": 0.7,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_fil",
+      "attackAnim": "fil",
+      "laserLength": 420,
+      "sweepDegrees": 90,
+      "beamTexture": "frost",
+      "beamWidth": 8,
+      "color": "#86d8d2",
+      "origin": [
+        30,
+        -40
+      ],
+      "knockback": 180,
+      "sound": "sounds/supernova.wav"
+    },
+    {
+      "id": "puits_des_marees",
+      "name": "Puits des marées",
+      "type": "well",
+      "damage": 1,
+      "range": 520,
+      "telegraph": 0.9,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 9.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 70,
+      "radius": 24,
+      "duration": 3.5,
+      "knockback": 220,
+      "sound": "sounds/inhale.wav"
+    },
+    {
+      "id": "meteores",
+      "name": "Météores verrouillés",
+      "type": "missile",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 3,
+      "burstInterval": 0.9,
+      "stagger": 0.3,
+      "duration": 0.8,
+      "radius": 30,
+      "knockback": 240,
+      "sound": "sounds/golem_slam.wav"
+    },
+    {
+      "id": "ponte",
+      "name": "Ponte de Lunules",
+      "type": "summon",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 11,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "summonId": "lunule",
+      "summonCount": 2,
+      "maxSummoned": 3,
+      "sound": "sounds/boss_roar.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "explosion": 1.2,
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 7200,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fe8ff",
+    "radius": 120
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LA FILEUSE D'ORBITES, GARDIENNE DE L'ARCHIPEL",
+    "barColor": "#ddd8c4",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "La couronne",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "fauchee",
+          "couronne_de_lunes",
+          "lunes_rebondies",
+          "volee_de_lunes"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7fe8ff"
+      },
+      {
+        "name": "Le fil d'argent",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "fauchee",
+          "couronne_de_lunes",
+          "lunes_rebondies",
+          "volee_de_lunes",
+          "fil_d_argent",
+          "puits_des_marees"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Fileuse tend son fil d'argent : le vide se met à tirer !",
+        "lightColor": "#86d8d2"
+      },
+      {
+        "name": "La pluie d'étoiles filantes",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "fauchee",
+          "couronne_de_lunes",
+          "lunes_rebondies",
+          "volee_de_lunes",
+          "fil_d_argent",
+          "puits_des_marees",
+          "meteores",
+          "ponte"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.8,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Les étoiles se décrochent : la Fileuse appelle ses Lunules !",
+        "summonOnEnter": true,
+        "lightColor": "#ffd27a"
+      }
+    ]
+  },
+  "outremonde": "archipel"
+}

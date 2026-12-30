@@ -44,7 +44,7 @@
       "lead": 0.8,
       "rainHeight": 100,
       "knockback": 150,
-      "projectile": "sticky_glob",
+      "projectile": "baie_gui",
       "gravity": 0,
       "projectileRadius": 5,
       "slow": 0.5,
@@ -71,7 +71,7 @@
       "duration": 2.0,
       "projectileRadius": 5,
       "knockback": 150,
-      "projectile": "sticky_glob"
+      "projectile": "baie_gui"
     },
     {
       "id": "graine_collante",
@@ -96,7 +96,7 @@
         14
       ],
       "knockback": 140,
-      "projectile": "sticky_glob",
+      "projectile": "baie_gui",
       "projectileRadius": 5,
       "slow": 0.5,
       "slowDuration": 1.0,
@@ -155,7 +155,7 @@
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
     "death": "sounds/slime_split.wav",
-    "alert": "sounds/boss_roar.wav"
+    "alert": "sounds/roar_racines.wav"
   },
   "boss": {
     "title": "LE GRAND GUI, BOULE DES HAUTES BRANCHES",

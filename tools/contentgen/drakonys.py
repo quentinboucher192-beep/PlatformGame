@@ -130,7 +130,8 @@ def mounts():
     w["mount"] = {"kind": "flyer", "tameRatio": 0.35, "hp": 6, "stamina": 120, "staminaRegen": 30,
                   "effortCost": 25, "effortSpeed": 140, "speed": 1.25, "jump": 1.1, "seat": 0.79,
                   "attacks": [mount_attack("Crachat de braise", "breath", 2, 15, 0.6, 260, count=1, spread=0, speed=320,
-                                           projectile="ember", effect="fire_burst", sound="sounds/fireball.wav"),
+                                           projectile="ember", effect="fire_burst", sound="sounds/fireball.wav",
+                                           fire=True),  # simulation 52: it melts the melting crystals
                               mount_attack("Morsure", "bite", 2, 5, 0.4, 26, **bite)]}
     out.append(w)
     c = enemy("drake_coureur", "Drake coureur",

@@ -654,11 +654,11 @@
      "homing": 1.6,
      "projectileRadius": 5,
      "knockback": 130,
-     "projectile": "pollen",
+     "projectile": "pelote_pollen",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "trois_pelotes",
@@ -679,12 +679,12 @@
      "homing": 1.6,
      "projectileRadius": 5,
      "knockback": 130,
-     "projectile": "pollen",
+     "projectile": "pelote_pollen",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "outremondeDes": 2,
      "des": 2,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -838,7 +838,7 @@
      "cooldown": 4.6,
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
-     "projectile": "pollen",
+     "projectile": "spore_brumille",
      "projectileSpeed": 80,
      "arms": 3,
      "spread": 14,
@@ -847,7 +847,7 @@
      "projectileRadius": 4,
      "knockback": 130,
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "spirale_epaisse",
@@ -861,7 +861,7 @@
      "cooldown": 5,
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
-     "projectile": "pollen",
+     "projectile": "spore_brumille",
      "projectileSpeed": 80,
      "arms": 5,
      "spread": 14,
@@ -871,7 +871,7 @@
      "knockback": 130,
      "outremondeDes": 3,
      "des": 3,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -1320,6 +1320,94 @@
    ]
   },
   {
+   "id": "cocondre",
+   "name": "Cocondre",
+   "region": "galeries",
+   "animation": "animations/cocondre.json",
+   "size": [
+    20,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "crachat_de_poussiere",
+     "name": "Crachat de poussière",
+     "type": "arc",
+     "damage": 1,
+     "range": 150,
+     "telegraph": 0.7,
+     "active": 0.25,
+     "recover": 0.6,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 1,
+     "projectileSpeed": 150,
+     "lead": 0.2,
+     "origin": [
+      6,
+      -10
+     ],
+     "slow": 0.6,
+     "slowDuration": 1,
+     "knockback": 120,
+     "projectile": "flocon",
+     "gravity": 380,
+     "projectileRadius": 5,
+     "hitEffect": "slam_dust",
+     "sound": "sounds/story_puff.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
+    }
+   ]
+  },
+  {
+   "id": "cometon",
+   "name": "Cométon",
+   "region": "archipel",
+   "animation": "animations/cometon.json",
+   "size": [
+    18,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "crachat_de_comete",
+     "name": "Crachat de comète",
+     "type": "projectile",
+     "damage": 1,
+     "range": 260,
+     "telegraph": 0.75,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "comete",
+     "projectileSpeed": 70,
+     "gravity": 0,
+     "count": 1,
+     "spread": 0,
+     "lead": 0.3,
+     "accel": 260,
+     "maxSpeed": 210,
+     "trail": "ice",
+     "trailDuration": 2,
+     "trailSpacing": 20,
+     "projectileRadius": 5,
+     "origin": [
+      10,
+      -8
+     ],
+     "knockback": 140,
+     "hitEffect": "ice_burst",
+     "sound": "sounds/freeze.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_archipel.json"
+    }
+   ]
+  },
+  {
    "id": "cornevent",
    "name": "Cornevent",
    "region": "conduits",
@@ -1465,6 +1553,51 @@
      "maxSummoned": 4,
      "outremondeDes": 3,
      "des": 3
+    }
+   ]
+  },
+  {
+   "id": "craterelle",
+   "name": "Cratérelle",
+   "region": "archipel",
+   "animation": "animations/craterelle.json",
+   "size": [
+    24,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "motte_de_lune",
+     "name": "Motte de lune",
+     "type": "arc",
+     "damage": 1,
+     "range": 200,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.7,
+     "cooldown": 3.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "motte",
+     "projectileSpeed": 200,
+     "gravity": 460,
+     "count": 1,
+     "spread": 0,
+     "lead": 0.4,
+     "mine": true,
+     "armSeconds": 0.8,
+     "triggerRadius": 26,
+     "explosionRadius": 36,
+     "projectileRadius": 5,
+     "origin": [
+      6,
+      -22
+     ],
+     "knockback": 200,
+     "hitEffect": "slam_dust",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_archipel.json"
     }
    ]
   },
@@ -1733,6 +1866,37 @@
    ]
   },
   {
+   "id": "densette",
+   "name": "Densette",
+   "region": "archipel",
+   "animation": "animations/densette.json",
+   "size": [
+    20,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "onde_de_maree",
+     "name": "Onde de marée",
+     "type": "ring",
+     "damage": 1,
+     "range": 120,
+     "telegraph": 0.9,
+     "active": 0.4,
+     "recover": 0.8,
+     "cooldown": 4.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 1,
+     "radius": 110,
+     "duration": 0.9,
+     "knockback": 200,
+     "sound": "sounds/inhale.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "drageonne",
    "name": "Drageonne",
    "region": "racines",
@@ -1799,6 +1963,35 @@
      "attackAnim": "attack",
      "projectileSpeed": 130,
      "knockback": 230,
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "eclipsine",
+   "name": "Éclipsine",
+   "region": "archipel",
+   "animation": "animations/eclipsine.json",
+   "size": [
+    18,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "eclat_d_eclipse",
+     "name": "Éclat d'éclipse",
+     "type": "lunge",
+     "damage": 1,
+     "range": 110,
+     "telegraph": 0.6,
+     "active": 0.35,
+     "recover": 0.7,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 260,
+     "knockback": 160,
+     "sound": "sounds/dash.wav",
      "des": 0
     }
    ]
@@ -2075,6 +2268,44 @@
    ]
   },
   {
+   "id": "fileuse",
+   "name": "Fileuse",
+   "region": "galeries",
+   "animation": "animations/fileuse.json",
+   "size": [
+    16,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "rideaux_de_soie",
+     "name": "Rideaux de soie",
+     "type": "cage",
+     "damage": 1,
+     "range": 200,
+     "telegraph": 0.9,
+     "active": 1.6,
+     "recover": 0.8,
+     "cooldown": 5,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "radius": 70,
+     "height": 60,
+     "duration": 1.6,
+     "count": 3,
+     "burstInterval": 0.45,
+     "projectileSpeed": 90,
+     "knockback": 130,
+     "projectile": "fil",
+     "projectileRadius": 4,
+     "hitEffect": "slam_dust",
+     "sound": "sounds/story_thread.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
+    }
+   ]
+  },
+  {
    "id": "fuitard",
    "name": "Fuitard",
    "region": "conduits",
@@ -2197,6 +2428,35 @@
      "lungeSpeed": 240,
      "minRange": 0,
      "knockback": 200,
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "geodelune",
+   "name": "Géodelune",
+   "region": "archipel",
+   "animation": "animations/geodelune.json",
+   "size": [
+    28,
+    26
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_geode",
+     "name": "Coup de géode",
+     "type": "lunge",
+     "damage": 2,
+     "range": 90,
+     "telegraph": 0.8,
+     "active": 0.35,
+     "recover": 0.9,
+     "cooldown": 3.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 170,
+     "knockback": 240,
+     "sound": "sounds/story_stone.wav",
      "des": 0
     }
    ]
@@ -2739,6 +2999,50 @@
    ]
   },
   {
+   "id": "hameconne",
+   "name": "Hameçonne",
+   "region": "archipel",
+   "animation": "animations/hameconne.json",
+   "size": [
+    18,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "hamecon",
+     "name": "Hameçon",
+     "type": "projectile",
+     "damage": 1,
+     "range": 240,
+     "telegraph": 0.7,
+     "active": 0.2,
+     "recover": 0.7,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "hamecon",
+     "projectileSpeed": 95,
+     "gravity": 0,
+     "count": 1,
+     "spread": 0,
+     "lead": 0,
+     "homing": 2.2,
+     "homingTime": 2.5,
+     "shotHp": 1,
+     "projectileRadius": 5,
+     "origin": [
+      16,
+      -16
+     ],
+     "knockback": 130,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/lever.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_archipel.json"
+    }
+   ]
+  },
+  {
    "id": "impatiente",
    "name": "Impatiente",
    "region": "racines",
@@ -2929,6 +3233,59 @@
      "sound": "sounds/laser_fire.wav",
      "telegraphSound": "sounds/laser_charge.wav",
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "leurrette",
+   "name": "Leurrette",
+   "region": "galeries",
+   "animation": "animations/leurrette.json",
+   "size": [
+    12,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "lueurs_perdues",
+     "name": "Lueurs perdues",
+     "type": "mirror",
+     "damage": 0,
+     "range": 220,
+     "telegraph": 0.8,
+     "active": 0.4,
+     "recover": 0.6,
+     "cooldown": 7,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "duration": 6,
+     "sound": "sounds/mirror_split.wav",
+     "des": 0
+    },
+    {
+     "id": "grain_de_lueur_froide",
+     "name": "Grain de lueur froide",
+     "type": "projectile",
+     "damage": 1,
+     "range": 180,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "lueur",
+     "projectileSpeed": 110,
+     "gravity": 0,
+     "count": 1,
+     "spread": 0,
+     "lead": 0,
+     "projectileRadius": 4,
+     "knockback": 110,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/story_glow.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
     }
    ]
   },
@@ -3207,11 +3564,11 @@
      "spread": 0,
      "projectileRadius": 4,
      "knockback": 120,
-     "projectile": "pollen",
+     "projectile": "lueur_lucelle",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "trois_lueurs",
@@ -3231,12 +3588,12 @@
      "spread": 20,
      "projectileRadius": 4,
      "knockback": 120,
-     "projectile": "pollen",
+     "projectile": "lueur_lucelle",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "outremondeDes": 2,
      "des": 2,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -3306,6 +3663,51 @@
      "outremondeDes": 2,
      "des": 2,
      "projectileSheet": "animations/outremonde_projectiles.json"
+    }
+   ]
+  },
+  {
+   "id": "lunule",
+   "name": "Lunule",
+   "region": "archipel",
+   "animation": "animations/lunule.json",
+   "size": [
+    16,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "semis_de_lunes",
+     "name": "Semis de lunes",
+     "type": "spread",
+     "damage": 1,
+     "range": 200,
+     "telegraph": 0.7,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 3.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "lunette",
+     "projectileSpeed": 120,
+     "gravity": 0,
+     "count": 2,
+     "spread": 30,
+     "lead": 0,
+     "accel": -150,
+     "split": 3,
+     "splitSpeed": 90,
+     "splitProjectile": "eclat_lune",
+     "projectileRadius": 5,
+     "origin": [
+      4,
+      -14
+     ],
+     "knockback": 120,
+     "hitEffect": "crystal_shatter",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_archipel.json"
     }
    ]
   },
@@ -3476,11 +3878,11 @@
       -20
      ],
      "knockback": 140,
-     "projectile": "pollen",
+     "projectile": "spore_morille",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "nuage_du_morillon",
@@ -3505,12 +3907,12 @@
       -20
      ],
      "knockback": 140,
-     "projectile": "pollen",
+     "projectile": "spore_morille",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "outremondeDes": 3,
      "des": 3,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -4010,6 +4412,57 @@
    ]
   },
   {
+   "id": "phalenuit",
+   "name": "Phalénuit",
+   "region": "galeries",
+   "animation": "animations/phalenuit.json",
+   "size": [
+    20,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "couronne_d_ecailles",
+     "name": "Couronne d'écailles",
+     "type": "orbit",
+     "damage": 1,
+     "range": 80,
+     "telegraph": 0.8,
+     "active": 2.6,
+     "recover": 0.8,
+     "cooldown": 3.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 3,
+     "spread": 120,
+     "radius": 48,
+     "duration": 2.6,
+     "projectileRadius": 4,
+     "knockback": 140,
+     "projectile": "ecaille",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
+    },
+    {
+     "id": "pique_vers_la_lumiere",
+     "name": "Piqué vers la lumière",
+     "type": "lunge",
+     "damage": 1,
+     "range": 130,
+     "telegraph": 0.55,
+     "active": 0.35,
+     "recover": 0.7,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 240,
+     "minRange": 40,
+     "knockback": 170,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "phyllie",
    "name": "Phyllie",
    "region": "racines",
@@ -4179,9 +4632,9 @@
      "duration": 3,
      "projectileRadius": 5,
      "knockback": 150,
-     "projectile": "pollen",
+     "projectile": "grain_pollinelle",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "couronne_pleine",
@@ -4201,10 +4654,10 @@
      "duration": 3,
      "projectileRadius": 5,
      "knockback": 150,
-     "projectile": "pollen",
+     "projectile": "grain_pollinelle",
      "outremondeDes": 2,
      "des": 2,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
@@ -4232,6 +4685,36 @@
      "attackAnim": "attack",
      "knockback": 220,
      "sound": "sounds/shield_block.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "poudrille",
+   "name": "Poudrille",
+   "region": "galeries",
+   "animation": "animations/poudrille.json",
+   "size": [
+    14,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "morsure_poudreuse",
+     "name": "Morsure poudreuse",
+     "type": "melee",
+     "damage": 1,
+     "range": 22,
+     "telegraph": 0.45,
+     "active": 0.16,
+     "recover": 0.5,
+     "cooldown": 1.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 140,
+     "slow": 0.6,
+     "slowDuration": 1.2,
+     "sound": "sounds/story_puff.wav",
      "des": 0
     }
    ]
@@ -4816,6 +5299,36 @@
    ]
   },
   {
+   "id": "roulecendre",
+   "name": "Roulecendre",
+   "region": "galeries",
+   "animation": "animations/roulecendre.json",
+   "size": [
+    24,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "boule_de_cendre",
+     "name": "Boule de cendre",
+     "type": "charge",
+     "damage": 1,
+     "range": 150,
+     "telegraph": 0.75,
+     "active": 1.1,
+     "recover": 1.1,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 30,
+     "lungeSpeed": 210,
+     "knockback": 230,
+     "sound": "sounds/story_stone.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "samarelle",
    "name": "Samarelle",
    "region": "racines",
@@ -4925,6 +5438,35 @@
      "lungeSpeed": 180,
      "knockback": 200,
      "sound": "sounds/lever.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "sautelune",
+   "name": "Sautelune",
+   "region": "archipel",
+   "animation": "animations/sautelune.json",
+   "size": [
+    16,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "morsure_de_lune",
+     "name": "Morsure de lune",
+     "type": "lunge",
+     "damage": 1,
+     "range": 60,
+     "telegraph": 0.45,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 2.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 220,
+     "knockback": 150,
+     "sound": "sounds/slash.wav",
      "des": 0
     }
    ]
@@ -5104,6 +5646,58 @@
    ]
   },
   {
+   "id": "stridule",
+   "name": "Stridule",
+   "region": "galeries",
+   "animation": "animations/stridule.json",
+   "size": [
+    18,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "chant_en_anneau",
+     "name": "Chant en anneau",
+     "type": "ring",
+     "damage": 1,
+     "range": 120,
+     "telegraph": 0.9,
+     "active": 1.1,
+     "recover": 0.8,
+     "cooldown": 4.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 95,
+     "radius": 120,
+     "spread": 80,
+     "stun": 0.7,
+     "knockback": 120,
+     "projectile": "flocon",
+     "sound": "sounds/story_sing.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_galeries.json"
+    },
+    {
+     "id": "bond_du_grillon",
+     "name": "Bond du grillon",
+     "type": "leap",
+     "damage": 1,
+     "range": 110,
+     "telegraph": 0.6,
+     "active": 0.6,
+     "recover": 0.6,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 40,
+     "lead": 0.4,
+     "leapTime": 0.6,
+     "knockback": 170,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "strobile",
    "name": "Strobile",
    "region": "racines",
@@ -5163,6 +5757,35 @@
      "outremondeDes": 2,
      "des": 2,
      "projectileSheet": "animations/outremonde_projectiles_racines_roles.json"
+    }
+   ]
+  },
+  {
+   "id": "suivante",
+   "name": "Suivante",
+   "region": "galeries",
+   "animation": "animations/suivante.json",
+   "size": [
+    14,
+    26
+   ],
+   "attacks": [
+    {
+     "id": "pas_dans_le_dos",
+     "name": "Pas dans le dos",
+     "type": "blink",
+     "damage": 1,
+     "range": 240,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.9,
+     "cooldown": 3.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "radius": 40,
+     "knockback": 170,
+     "sound": "sounds/shadow_step.wav",
+     "des": 0
     }
    ]
   },
@@ -5604,9 +6227,9 @@
      "radius": 110,
      "spread": 88,
      "knockback": 160,
-     "projectile": "pollen",
+     "projectile": "spore_vesse",
      "des": 0,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
     {
      "id": "grande_bouffee",
@@ -5624,10 +6247,10 @@
      "radius": 160,
      "spread": 88,
      "knockback": 160,
-     "projectile": "pollen",
+     "projectile": "spore_vesse",
      "outremondeDes": 3,
      "des": 3,
-     "projectileSheet": "animations/projectiles.json"
+     "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
    ]
   },
