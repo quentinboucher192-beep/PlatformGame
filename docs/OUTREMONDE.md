@@ -838,6 +838,21 @@ annonce. Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
   naître) ; une Redite seulement dans une salle où Nova entre près d'elle (l'écho suit Nova partout où elle va) ; Chapelet et
   Valvule dans une salle assez large pour leur ronde (64 px) et leur anneau (130 px).
 
+**Les salles** (`tools/levelgen/outremonde_coeur.py`, rangées 119 à 123 de la grille, fichier `data/outremonde/coeur.json`) :
+35 salles et la chambre du Cœur (lettre `Z` de la grille, l'antre « chambre », par une porte sur son côté). Chaque salle
+est une tresse de deux gestes de deux régions d'avant, sur un sol où l'on marche toujours d'un passage à l'autre, ce qu'ils
+gardent en hauteur : `pouls` (dalles qui battent, `beat_platform`, deux battements par mesure, sur des tapis de chair),
+`souffle` (le vent des Conduits au sol, des corniches de scorie qui cèdent au-dessus), `fils` (plateformes qui courent le
+long d'un fil tendu entre deux tresses, piliers de pierre chair), `envol` (une colonne d'air jusqu'à une tresse haute),
+`vannes` (deux tuyaux du sol à une corniche haute, des dalles qui battent pour y monter aussi) ; deux voisines n'ont jamais
+le même. Les huit corps : chaque salle ordinaire reçoit ses recoins à forme (`outremonde_secrets.py`). Aucune tablette ;
+trois coffres hors du chemin (deux de bois, un de fer), leurs clés sur le chemin. Les créatures tournent d'une salle à
+l'autre (chacune du bestiaire est rencontrée), Chapelet et Valvule dans les salles de deux cases et plus. La chambre : Le
+Cœur lui-même endormi au fond, quatre tresses pour quitter le sol quand il bat, la musique `singularis_boss.ogg`, le cœur de
+cristal sur le palier de la porte une fois vaincu ; il ne donne rien d'autre. Essai : `python3 tools/levelgen/outremonde.py
+--ouvrir coeur` — tant que les Cavernes de cristal (rangées 113 à 118) n'existent pas, l'essai pose le Cœur juste sous la
+dernière rangée du monde pour l'y accrocher (jamais livré ainsi : `OUVERTE = True` attend les régions au-dessus de lui).
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
