@@ -233,8 +233,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav"
   },
   "boss": {
     "title": "LE PRISME, LA LUMIÈRE CAPTIVE DES CAVERNES",

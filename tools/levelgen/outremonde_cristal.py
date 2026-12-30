@@ -32,8 +32,8 @@ gardent des éclats.
 
 L'Ombre : les Cavernes la demandent (outremonde_tablettes.py), mais aucune salle du monde ne la donne encore (Les Jardins à
 l'envers ne sont pas bâtis). Le chemin n'en a donc pas besoin : seules les géodes l'attendent.
-Le Prisme laisse la clé du Cœur (outremonde_tablettes.py) : le jeu n'a pas encore cet objet (data/outremonde/objets.json),
-il laisse donc, comme les autres gardiens, un cœur de cristal ; la clé viendra avec la région du Cœur.
+Le Prisme laisse un cœur de cristal et la clé du Cœur (outremonde_tablettes.py ; « clecoeur » dans data/outremonde/objets.json),
+cachée jusqu'à sa défaite : elle ouvre la serrure de l'entrée du Cœur de l'Outremonde (om_serrure, outremonde_coeur.py).
 """
 import random
 
@@ -585,10 +585,13 @@ def antre(R, G):
     L.data["objects"][-1]["props"]["announce"] = False
     heart = L.heart(near + step * 5.5 - (0 if entry_w else 1), sol - 2.5)
     L.data["objects"][-1]["props"]["hidden"] = True  # its to give, on the door's landing: taken on the way out
+    # Its gift (outremonde_tablettes.py, « donne » : la clé du Cœur), beside the heart, hidden until it is beaten: the lock
+    # of the Cœur de l'Outremonde opens to it (om_serrure, outremonde_coeur.py).
+    cle = L.obj("om_objet", [(near + step * 4.5) * T - 8, sol * T - 28, 16, 16], props={"objet": "clecoeur", "n": 1, "hidden": True})
     L.orb("health_orb", near + step * 3, sol - 1.5)
-    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
-        "text": "Le Prisme se brise en mille éclats. La lumière qu'il gardait est libre, et le cœur de cristal est à toi.",
-        "duration": 5.0}}])
+    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "spawn", "target": cle}, {"type": "hint", "params": {
+        "text": "Le Prisme se brise en mille éclats. La lumière qu'il gardait est libre ; le cœur de cristal est à toi, et la "
+                "clé du Cœur qu'il cachait : elle ouvre le Cœur de l'Outremonde.", "duration": 5.5}}])
     for i in range(12):
         L.light(R.X0 + 6 + i * 11, R.Y0 + 6 + (i % 3) * 9, (QUARTZ, AMETHYSTE, PLASMA)[i % 3], 120, 0.15)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "star_motes", 1.2)

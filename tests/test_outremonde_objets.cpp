@@ -113,9 +113,9 @@ const LevelObject* firstOf(const LevelData& l, const char* type, const char* key
 }
 }  // namespace
 
-TEST_CASE("outremonde objets: the catalogue — the 59 objects (2.242: the lava suit, the ember lantern), their icons, what the shops sell") {
+TEST_CASE("outremonde objets: the catalogue — the 61 objects (2.242: the lava suit, the ember lantern; 2.24x: the Clé du Cœur, the plan of the teleporter), their icons, what the shops sell") {
     const Catalogue& cat = Catalogue::jeu();
-    CHECK(cat.objets().size() == 59);
+    CHECK(cat.objets().size() == 61);
     std::set<std::string> ids;
     for (const Objet& o : cat.objets()) {
         CHECK(!o.id.empty());
@@ -1151,10 +1151,13 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
         for (const std::string& a : b.articles)
             if (const Objet* o = cat.objet(a); o && o->pret) sold.insert(a);
     // (étape 4: what the workbench makes of materials that are themselves to be had)
+    // (étape 4 and the closed regions: what a guardian beaten gives — the plan of the teleporter and the key of the
+    // Cœur come from the dens of the Amiral and the Prisme)
+    const std::set<std::string> gifts = {"eclat", "recep", "statue", "plan", "plantelep", "clecoeur"};
     std::set<std::string> made;
     for (const outremonde::Recette& r : outremonde::recettes()) {
         bool open = true;
-        for (const auto& [id, n] : r.besoins) open = open && cat.objet(id) && cat.objet(id)->pret && (found.contains(id) || sold.contains(id));
+        for (const auto& [id, n] : r.besoins) open = open && cat.objet(id) && cat.objet(id)->pret && (found.contains(id) || sold.contains(id) || gifts.contains(id));
         if (open && sold.contains("etabli")) made.insert(r.produit);
     }
     // 2.240: the regions with a file of their own (data/outremonde/monde.json): what their chests and objects give is
@@ -1171,7 +1174,7 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
         }
     }
     for (const Objet& o : cat.objets()) {
-        const bool source = made.contains(o.id) || found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep" || o.id == "statue" || o.id == "plan" ||  // (étape 4: a guardian beaten gives them)
+        const bool source = made.contains(o.id) || found.contains(o.id) || sold.contains(o.id) || gifts.contains(o.id) ||
                             o.revente > 0;  // the treasures: in the chests of the rooms to come (tables of tools/levelgen/outremonde_om_objets.py), none delivered yet
         if (o.pret && !source) std::printf("  %s marche mais ne se trouve nulle part\n", o.id.c_str());
         CHECK((!o.pret || source));
