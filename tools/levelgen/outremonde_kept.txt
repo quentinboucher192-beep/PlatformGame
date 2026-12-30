@@ -331,7 +331,6 @@ coffre_-2944_28144 om_coffre
 coffre_-3024_1264 om_coffre
 coffre_-3040_28784 om_coffre
 coffre_-3216_19184 om_coffre
-coffre_-3472_42080 om_coffre
 coffre_-3552_3824 om_coffre
 coffre_-3600_17904 om_coffre
 coffre_-4016_30704 om_coffre
@@ -452,7 +451,6 @@ coffre_5536_15984 om_coffre
 coffre_5536_17264 om_coffre
 coffre_5552_3184 om_coffre
 coffre_5584_16624 om_coffre
-coffre_560_42032 om_coffre
 coffre_576_32624 om_coffre
 coffre_5888_17904 om_coffre
 coffre_592_33904 om_coffre
@@ -15528,6 +15526,7 @@ objet_-3296_37676 om_objet
 objet_-32_8300 om_objet
 objet_-3360_33260 om_objet
 objet_-3384_48540 om_objet
+objet_-3472_42076 om_objet
 objet_-3488_10860 om_objet
 objet_-3616_10220 om_objet
 objet_-3664_27500 om_objet
@@ -15687,6 +15686,7 @@ objet_5376_12780 om_objet
 objet_5392_26220 om_objet
 objet_544_16620 om_objet
 objet_5600_11500 om_objet
+objet_560_42028 om_objet
 objet_5616_21084 om_objet
 objet_576_15340 om_objet
 objet_576_17900 om_objet
