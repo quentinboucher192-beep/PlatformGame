@@ -16,6 +16,13 @@
 
 using namespace cosmic;
 
+// A check that ends the test case when it fails (what follows needs it).
+#define REQUIRE(cond)        \
+    do {                     \
+        CHECK(cond);         \
+        if (!(cond)) return; \
+    } while (0)
+
 namespace {
 constexpr float kDt = 1.0f / 120.0f;
 constexpr float kFloor = 800.0f;  // far below: the room's floor, never reached by these tests
