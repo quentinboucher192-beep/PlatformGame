@@ -71,5 +71,6 @@
     "hurt": "sounds/enemy_hurt.wav",
     "death": "sounds/enemy_death.wav",
     "alert": "sounds/enemy_alert.wav"
-  }
+  },
+  "outremonde": "nuages"
 }

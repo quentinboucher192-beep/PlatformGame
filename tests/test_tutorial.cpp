@@ -350,9 +350,6 @@ TEST_CASE("tutorial: its boss is the easiest of the game, slowed down for the tu
     double best = 1e300;
     for (const EnemyDefinition* d : content().enemies()) {
         if (!d->isBoss || !d->builtin || d->tutorial || !d->variantOf.empty() || !d->outremonde.empty()) continue;
-        // 2.240: the bosses of the Mer de nuages, guardians of L'Outremonde of no region until their arenas are laid
-        // (tools/contentgen/outremonde_nuages_boss.py, EN_JEU): this line goes once they are.
-        if (d->id == "eclairaie" || d->id == "fileciel" || d->id == "mere_brume") continue;
         const double s = bossDifficulty(*d).score;
         if (s < best) {
             best = s;
@@ -455,7 +452,7 @@ TEST_CASE("tutorial: the souvenir title is the tutorial's, local, shown once ear
 }
 
 TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule, no bubble)") {
-    CHECK(kSimulationVersion == 50);  // 50: the bosses of the Mer de nuages (a dive's trail, a tangled sweep, a boss that divides); 49: a geyser's pillar of sand; 48: geysers and waves of a pool; 47: the black hole of the Mer de nuages; 46: paralysis, a shaking floor; 45: platforms moving under a rider; 44: Nova rides a carried crate, crates float in water; 43: crates on moving platforms; 42: borrowed attacks; 41: Outremonde creatures by band of distance; 40: hidden hit blocks, colour groups and passages; 39: a thorn wall hidden at rest; 38: a boss's carapace bared by its levers; 37: the carried crate first; 36: the Outremonde's force; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
+    CHECK(kSimulationVersion == 51);  // 51: the bosses of the Mer de nuages (a dive's trail, a tangled sweep, a boss that divides); 50: crusher blocks, the lava suit, the lava mount; 49: a geyser's pillar of sand; 48: geysers and waves of a pool; 47: the black hole of the Mer de nuages; 46: paralysis, a shaking floor; 45: platforms moving under a rider; 44: Nova rides a carried crate, crates float in water; 43: crates on moving platforms; 42: borrowed attacks; 41: Outremonde creatures by band of distance; 40: hidden hit blocks, colour groups and passages; 39: a thorn wall hidden at rest; 38: a boss's carapace bared by its levers; 37: the carried crate first; 36: the Outremonde's force; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie); 22: own streams and zone clocks (no tutorial rule); 21: a power stands Nova up where there is room; 20: the slide off the walls; 2.71: the attack upwards and downwards (no tutorial rule); 2.76: parts, flight; 17: every boss by parts; 18: the guard after a dash; 19: the held start
     int levels = 0;
     for (const PlanetData* planet : content().planets())
         for (const std::string& id : planet->levels) {

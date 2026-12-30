@@ -198,7 +198,7 @@ def tous():
 # Les trois boss entrent dans la Mer de nuages (leur région, le bestiaire) avec leurs arènes : à passer à True en même temps
 # que tools/levelgen/outremonde_nuages_boss.py SALLES. D'ici là, leurs fiches sont jouables (tests, site) sans région : le
 # bestiaire ne promet que des créatures qu'on rencontre (tests/test_outremonde_bestiaire.cpp, « bestiaire 3 »).
-EN_JEU = False
+EN_JEU = True
 
 
 def en_jeu():

@@ -545,6 +545,48 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
+        // Simulation 50: a crusher block (game/gameplay/entities/CrusherEntity.h).
+        ObjectTypeInfo t;
+        t.id = "crusher";
+        t.name = "Bloc écraseur";
+        t.category = ObjCategory::Hazards;
+        t.defaultSize = {64, 64};
+        t.editorColor = {210, 110, 70, 255};
+        t.props = {pEnum("mode", "Mouvement", "slam", {"slam", "route", "watch"},
+                         {"Au rythme (repos, alerte, il frappe, il remonte)", "Trajet (aller-retour régulier)",
+                          "Au guet (frappe quand Nova passe sur son chemin)"}),
+                   pFloat("dx", "Course X (px)", 0, -4000, 4000, 16, "Jusqu'où il va, depuis sa place"),
+                   pFloat("dy", "Course Y (px)", 128, -4000, 4000, 16, "Positif : vers le bas"),
+                   pFloat("slamSpeed", "Vitesse de frappe (px/s)", 640, 16, 4000, 16, "Au bout de sa course : il accélère en frappant"),
+                   pFloat("backSpeed", "Vitesse de retour (px/s)", 70, 4, 2000, 2),
+                   pFloat("speed", "Vitesse du trajet (px/s)", 80, 4, 2000, 2, "Mouvement « Trajet » seulement"),
+                   pFloat("rest", "Repos (s)", 1.5f, 0, 60, 0.1f, "À sa place, avant de frapper (au guet : le repos minimal)"),
+                   pFloat("warn", "Alerte (s)", 0.5f, 0, 10, 0.1f, "Il tremble et rougit avant de frapper"),
+                   pFloat("hold", "Tient au bout (s)", 0.6f, 0, 60, 0.1f),
+                   pFloat("wait", "Attente à chaque bout (s)", 0.6f, 0, 60, 0.1f, "Mouvement « Trajet » seulement"),
+                   pFloat("phase", "Décalage (s)", 0, 0, 60, 0.1f, "Avance son cycle d'autant (pour décaler plusieurs blocs)"),
+                   pBool("active", "En marche au départ", true, "Sinon, l'action « Activer » d'un événement le lance"),
+                   pEnum("style", "Apparence", "forge", {"forge", "basalt", "steel"}, {"Fonte de la Forge", "Basalte", "Acier"})};
+        t.assets = {"sprites/objects/crusher.png"};
+        t.help = "Bloc solide qui va de sa place au bout de sa course et revient. Nova peut s'y tenir ; prise entre lui et un "
+                 "solide (sol, mur, plafond, autre bloc), elle est écrasée : elle perd une vie. Il marche aussi sous la lave.";
+        add(t);
+    }
+    {
+        // Simulation 50: the lava suit lying in a level (game/gameplay/entities/LavaSuitEntity.h, game/player/LavaSuit.h).
+        ObjectTypeInfo t;
+        t.id = "lava_suit";
+        t.name = "Combinaison de lave";
+        t.category = ObjCategory::Gameplay;
+        t.defaultSize = {24, 24};
+        t.resizable = false;
+        t.editorColor = {255, 150, 70, 255};
+        t.assets = {"animations/outremonde_objets.json", "ui/outremonde_objets.png"};
+        t.help = "Touchée, Nova la porte jusqu'à la fin du niveau : elle nage sous la lave comme sous l'eau, le temps de sa "
+                 "réserve (8 s, qui se remplit hors de la lave). Les jets des geysers de lave restent mortels.";
+        add(t);
+    }
+    {
         // La Mer de nuages (simulation 47, BlackHoleEntity): the black hole under a room without ground.
         ObjectTypeInfo t;
         t.id = "black_hole";
@@ -1322,6 +1364,13 @@ std::vector<PaletteEntry> buildPalette() {
     add("Geyser de lave", "geyser", {{"kind", "lava"}});
     add("Geyser d'acide", "geyser", {{"kind", "acid"}});
     add("Pilier de sable", "geyser", {{"kind", "sand"}, {"columnWidth", 3.0}, {"columnHeight", 6.0}, {"period", 5.0}, {"jetTime", 3.0}});
+    // Simulation 50: the crusher blocks (CrusherEntity.h).
+    add("Bloc écraseur", "crusher");
+    add("Pilon au guet", "crusher", {{"mode", "watch"}, {"dy", 160}, {"rest", 1.0}}, {64, 48});
+    add("Mur écraseur", "crusher", {{"mode", "route"}, {"dx", 192}, {"dy", 0}, {"speed", 60}, {"style", "basalt"}}, {48, 96});
+    // 2.242 (La Forge noyée): a chain to swing on is the Balancier, its rod gripped (Up), in the Forge's colours.
+    add("Chaîne-balançoire", "pendulum", {{"grip", true}, {"world", "forge"}, {"amplitude", 50}, {"period", 3.2}}, {16, 160});
+    add("Combinaison de lave", "lava_suit");
     add("Lave à vagues", "liquid", {{"kind", "lava"}, {"swell", 2.0}, {"swellLength", 16.0}, {"swellFrequency", 0.4}}, {256, 96});
     add("Zone de dégâts", "damage_zone");
     add("Trou noir", "black_hole", Json::object(), {320, 32});

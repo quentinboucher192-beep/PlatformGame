@@ -14,7 +14,7 @@ room_nuages (elle lit R.nuages) : outremonde.py l'appelle juste après peupler_n
 """
 import random
 
-SALLES = {}  # id de salle -> id du boss : trois nouvelles grandes salles (2 à 4 cases), choisies sur la grille agrandie
+SALLES = {"r-7_56": "eclairaie", "r4_56": "fileciel", "r-5_58": "mere_brume"}  # trois des grandes salles 2 × 2 de la 2.239
 
 # Ce qui change d'un boss à l'autre : le pas du treillis de nuages (en tuiles), sa largeur, le texte de la victoire.
 BOSS = {
@@ -26,8 +26,8 @@ BOSS = {
                    "fin": "La dernière brume se dissipe : la Mère-Brume n'est plus qu'une rosée."},
 }
 
-# Les champions : salle -> (créature, coffre). Vide tant que la grille agrandie n'est pas là.
-CHAMPIONS = {}
+# Les champions : salle -> (créature, coffre), dans les grandes salles ordinaires de la 2.239.
+CHAMPIONS = {"r-1_57": ("tonnebond", "cfer"), "r0_57": ("virebise", "cbois"), "r5_59": ("givron", "cfer")}
 FORCE_CHAMPION = 2.5  # leurs PV et leurs coups × 2,5 (EnemySpawnEntity, au plus × 4)
 
 

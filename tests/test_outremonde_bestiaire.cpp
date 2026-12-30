@@ -471,7 +471,8 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         std::vector<const Fiche*> l;
         for (const Fiche& f : neuf)
             if (f.region.id == id) l.push_back(&f);
-        const size_t n = std::string_view(id) == "lacs" ? 10 : 9;  // 2.236: the Ondoyelle, a mount of the Lacs, waits with them
+        // 2.236: the Ondoyelle, a mount of the Lacs, waits with them; 2.242: the Scorielle, the Forge's lava mount.
+        const size_t n = std::string_view(id) == "lacs" || std::string_view(id) == "forge" ? 10 : 9;
         CHECK(l.size() == n);
         if (l.size() != n) continue;
         CHECK(l[0]->region.name == nom);

@@ -630,6 +630,93 @@
    ]
   },
   {
+   "id": "brumeline",
+   "name": "Brumeline",
+   "region": "nuages",
+   "animation": "animations/brumeline.json",
+   "size": [
+    30,
+    30
+   ],
+   "attacks": [
+    {
+     "id": "bulle",
+     "name": "Bulle de brume",
+     "type": "projectile",
+     "damage": 1,
+     "range": 300,
+     "telegraph": 0.8,
+     "active": 0.25,
+     "recover": 0.7,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 70,
+     "count": 1,
+     "spread": 0,
+     "origin": [
+      0,
+      -14
+     ],
+     "knockback": 120,
+     "projectile": "bulle_brume",
+     "gravity": 0,
+     "projectileRadius": 8,
+     "shotHp": 1,
+     "homing": 1.1,
+     "homingTime": 2,
+     "hitEffect": "splash_water",
+     "sound": "sounds/inhale.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_nuages_boss.json"
+    },
+    {
+     "id": "bourrade",
+     "name": "Bourrade de brume",
+     "type": "lunge",
+     "damage": 1,
+     "range": 90,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.8,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 170,
+     "knockback": 140,
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "brumette",
+   "name": "Brumette",
+   "region": "nuages",
+   "animation": "animations/brumette.json",
+   "size": [
+    16,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "piqure",
+     "name": "Piqûre de brume",
+     "type": "lunge",
+     "damage": 1,
+     "range": 80,
+     "telegraph": 0.7,
+     "active": 0.3,
+     "recover": 0.7,
+     "cooldown": 2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 190,
+     "knockback": 110,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "brumille",
    "name": "Brumille",
    "region": "racines",
@@ -3715,6 +3802,56 @@
      "outremondeDes": 3,
      "des": 3,
      "projectileSheet": "animations/outremonde_projectiles.json"
+    }
+   ]
+  },
+  {
+   "id": "scorielle",
+   "name": "Scorielle",
+   "region": "forge",
+   "animation": "animations/scorielle.json",
+   "size": [
+    36,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "crachat_de_scorie",
+     "name": "Crachat de scorie",
+     "type": "projectile",
+     "damage": 1,
+     "range": 210,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.5,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "goutte_fonte",
+     "projectileSpeed": 170,
+     "origin": [
+      26,
+      -8
+     ],
+     "hitEffect": "fire_burst",
+     "sound": "sounds/fireball.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_forge.json"
+    },
+    {
+     "id": "coup_de_carapace",
+     "name": "Coup de carapace",
+     "type": "melee",
+     "damage": 1,
+     "range": 34,
+     "telegraph": 0.5,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 1.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 220,
+     "des": 0
     }
    ]
   },

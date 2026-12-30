@@ -222,6 +222,7 @@ function draw() {
         g.strokeStyle = rgba(col, 1);
         g.strokeRect(x + 0.5, y + 0.5, Math.max(1, ow - 1), Math.max(1, oh - 1));
         liquidJets(g, o, S, z);
+        crusherWay(g, o, S, z);
     }
     const mark = (id, color, dash) => {
         const o = id ? find(id) : null;
@@ -273,6 +274,28 @@ function draw() {
             g.restore();
         }
     }
+}
+
+/// Simulation 49 (game/gameplay/entities/CrusherEntity.h): a crusher's far end (dx, dy from its frame), as the game's
+/// editor outlines it, and the line of its way.
+function crusherWay(g, o, S, z) {
+    if (o.type !== "crusher") return;
+    const p = o.props ?? {};
+    const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-4000, Math.min(4000, v)) : d);
+    const [rx, ry, rw, rh] = o.rect;
+    const dx = num(p.dx, 0), dy = num(p.dy, 128);
+    const [ax, ay] = S(rx + rw / 2, ry + rh / 2);
+    const [bx, by] = S(rx + dx + rw / 2, ry + dy + rh / 2);
+    const [ex, ey] = S(rx + dx, ry + dy);
+    g.save();
+    g.strokeStyle = "#ffaa5a";
+    g.setLineDash([5, 4]);
+    g.beginPath();
+    g.moveTo(ax, ay);
+    g.lineTo(bx, by);
+    g.stroke();
+    g.strokeRect(ex + 0.5, ey + 0.5, rw * z, rh * z);
+    g.restore();
 }
 
 /// Simulation 48 (game/gameplay/LiquidJets.h): what the game's editor outlines too — a geyser's column at its full

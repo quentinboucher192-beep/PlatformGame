@@ -103,6 +103,15 @@ void GeyserEntity::onPlayerEnter(GameWorld& w) {
 void GeyserEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
     Player& p = w.player();
     if (hurts()) {
+        // Simulation 50: a lava jet burns a creature that floats on lava (it runs away for good) and throws her off it;
+        // the jets spare her a moment (kGeyserBurnGrace), the time to fall out of them.
+        if (kind_ == "lava" && p.ridesLava() && p.alive() && !p.respawning()) {
+            w.particles().emit("lava_burn", p.feet(), 1.0f);
+            p.loseMount(w, true);
+            p.geyserGrace = kGeyserBurnGrace;
+            return;
+        }
+        if (p.geyserGrace > 0.0f) return;
         if (p.alive() && !p.respawning()) {
             w.particles().emit(kind_ == "lava" ? "lava_burn" : "acid_dissolve", p.center(), 1.0f);
             p.kill(w);

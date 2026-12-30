@@ -52,6 +52,7 @@ Json Etat::toJson() const {
     if (admin >= 0) j["admin"] = admin;
     if (admin >= 0 && rejouer) j["rejouer"] = true;
     if (essaiFormes) j["essaiFormes"] = true;
+    if (combinaison) j["combinaison"] = true;
     return j;
 }
 
@@ -132,6 +133,7 @@ Etat Etat::fromJson(const Json& j, int shards) {
     if (const Json a = jfield(j, "admin"); a.is_number_integer() && a.get<int64_t>() >= 0 && a.get<int64_t>() < 0xFFFF) e.admin = static_cast<int>(a.get<int64_t>());
     e.rejouer = e.admin >= 0 && jfield(j, "rejouer") == true;
     e.essaiFormes = jfield(j, "essaiFormes") == true;
+    e.combinaison = jfield(j, "combinaison") == true;
     return e;
 }
 
@@ -284,6 +286,7 @@ void Partie::regleCoeurs(GameWorld& w) {
 void Partie::demarrer(GameWorld& w, int receptacles) {
     receptacles_ = std::max(0, receptacles);
     Player& p = w.player();
+    p.lavaSuit = etat.combinaison;  // simulation 50: the lava suit, once found, for every visit
     bonusAttendu_ = p.bonusHealth = coeursMax() - p.config().maxHealth;
     p.health = etat.sante > 0 ? std::min(etat.sante, p.maxHealth()) : p.maxHealth();
     eclatsVus_ = w.stats().shards;
@@ -361,6 +364,22 @@ int Partie::donner(GameWorld& w, const std::string& id, int n) {
     if (n <= 0) return 0;
     if (id == "eclat") {
         gagnerEclats(w, n);
+        return 0;
+    }
+    if (id == "combinaison") {
+        // Simulation 50: the lava suit is worn at once and kept for good (never in the bag); a second one is nothing more.
+        if (!etat.combinaison) {
+            etat.combinaison = true;
+            w.player().lavaSuit = true;
+            w.player().refillLavaReserve();
+            modifie_ = true;
+            WorldMessage m;
+            m.text = "Combinaison de lave";
+            m.subtitle = "Tu nages sous la lave comme sous l'eau, le temps de sa réserve : sa jauge se vide dans la lave et se remplit dehors.";
+            m.duration = 5.0f;
+            w.message(m);
+            w.playSound("sounds/power_unlock.wav", 0.9f);
+        }
         return 0;
     }
     const int left = etat.sac.ajouter(cat_, id, n);
@@ -738,9 +757,18 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
             return false;
         }
     }
+    if (o->id == "combinaison" && etat.combinaison) {
+        dire(w, "Tu portes déjà la combinaison de lave.");
+        return false;
+    }
     if (etat.bourse < o->prix) {
         dire(w, "Pas assez d'éclats.");
         return false;
+    }
+    if (o->id == "combinaison") {  // simulation 50: worn at once, never in the bag
+        etat.bourse -= o->prix;
+        donner(w, o->id, 1);
+        return true;
     }
     if (etat.sac.place(cat_, o->id, 1) < 1) {
         dire(w, "Le sac est plein.");

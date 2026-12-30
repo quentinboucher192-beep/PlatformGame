@@ -229,7 +229,7 @@ Un objet de `rewards.drops` :
 |---|---|---|---|---|
 | `count` | entier | `2` | 0 à 6 | combien |
 
-Un **boss** à `deathSpawn` se divise (2.240, simulation 50) : à ses premiers PV à zéro, il disparaît et laisse ses `count` enfants (qui peuvent se diviser à leur tour) ; sa barre de vie suit ce qui reste de sa descendance, et il ne meurt (« bossDefeated », récompenses) qu'avec le dernier d'entre eux.
+Un **boss** à `deathSpawn` se divise (2.240, simulation 51) : à ses premiers PV à zéro, il disparaît et laisse ses `count` enfants (qui peuvent se diviser à leur tour) ; sa barre de vie suit ce qui reste de sa descendance, et il ne meurt (« bossDefeated », récompenses) qu'avec le dernier d'entre eux.
 
 | `id` **(obligatoire)** | entité | — | une entité | entité qui apparaît (jamais elle-même) |
 
@@ -538,6 +538,7 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 | `effortCost` | nombre | `30` | 0 à 1000 | endurance par seconde de vol ou d'escalade |
 | `effortSpeed` | nombre | `170` | 20 à 600 | vitesse du vol, de l'escalade ou de la nage (px/s) |
 | `glide` | nombre | `1` | 0,5 à 2 | (2.236) × la descente d'un volant en vol plané (sous 1 : il plane plus longtemps) |
+| `lava` | booléen | `false` | | (2.242, simulation 50) elle flotte sur la lave : montée, elle vogue sur un bassin de lave à 6 px de fond, monte et descend avec ses vagues, dévale leurs pentes (elle surfe), Saut la fait bondir ; on n'en descend qu'au sol ; un geyser de lave la brûle (elle s'enfuit, Nova tombe, épargnée 1 s par les jets). Sauvage, la lave ne la tue pas. Clips en plus : `float` (à flot, immobile), `surf` (à flot, en mouvement). Exemple : la Scorielle (`tools/contentgen/outremonde.py`, planche `tools/assetgen/characters/outremonde_scorielle.py`) |
 | `hp` | nombre | `6` | 1 à 1000 | ses PV une fois domptée |
 | `jump` | nombre | `1.15` | 0,5 à 2 | saut (× celui de Nova) |
 | `kind` | liste | `runner` | `runner`, `flyer`, `climber`, `swimmer` | coureur, volant, grimpeur (s'accroche aux murs), nageur |

@@ -89,7 +89,7 @@ bool EnemyMechanics::takeOver(Enemy& e, GameWorld& w, float dt) {
     m.revealFlash = std::max(0.0f, m.revealFlash - dt);
     m.healTimer = std::max(0.0f, m.healTimer - dt);
     m.stompGuard = std::max(0.0f, m.stompGuard - dt);
-    // 2.240 (simulation 50): a boss divided, hidden and out of reach, follows its brood and falls with the last of it.
+    // 2.240 (simulation 51): a boss divided, hidden and out of reach, follows its brood and falls with the last of it.
     if (e.state_ == EnemyState::Fallen && m.divided) {
         e.vel = {};
         m.broodWait += dt;
@@ -541,11 +541,11 @@ bool EnemyMechanics::falls(Enemy& e, GameWorld& w) {
 }
 
 bool EnemyMechanics::divides(Enemy& e, GameWorld& w) {
-    // 2.240 (simulation 50, La Mère-Brume): a boss with « deathSpawn » divides instead of dying: its children (and theirs, born
+    // 2.240 (simulation 51, La Mère-Brume): a boss with « deathSpawn » divides instead of dying: its children (and theirs, born
     // of them as any splitting enemy's) are its brood, summoned by it; it waits for the last of them (takeOver).
     const EnemyDefinition& d = e.def_;
     EnemyMech& m = *e.mech_;
-    if (!d.isBoss || m.divided || e.vanishing || e.mirrorOf_ != 0 || w.simulationVersion() < 50) return false;
+    if (!d.isBoss || m.divided || e.vanishing || e.mirrorOf_ != 0 || w.simulationVersion() < 51) return false;
     if (d.deathSpawnCount <= 0 || d.deathSpawnId.empty() || d.deathSpawnId == d.id || !w.enemyDefinition(d.deathSpawnId)) return false;
     m.divided = true;
     m.broodSeen = false;

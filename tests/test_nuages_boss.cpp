@@ -148,8 +148,7 @@ TEST_CASE("nuages bosses: their fiches load, three phases each, every attack ann
         CHECK(d->isBoss);
         CHECK(d->builtin);
         CHECK(d->flying);
-        // In the Mer de nuages once their arenas are laid (outremonde_nuages_boss.EN_JEU); until then, of no region.
-        CHECK((d->outremonde == "nuages" || d->outremonde.empty()));
+        CHECK(d->outremonde == "nuages");
         CHECK(d->phases.size() == 3);
         for (const AttackDef& a : d->attacks) CHECK(a.telegraph >= 0.7f);
     }
