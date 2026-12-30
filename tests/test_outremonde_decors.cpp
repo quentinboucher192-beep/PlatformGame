@@ -316,7 +316,7 @@ TEST_CASE("outremonde decors: the generators' files and the looks are up to date
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_conduits.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_sables.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_forge.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
-    CHECK(std::system("python3 tools/assetgen/environment/outremonde_lacs.py --check > " COSMIC_DECORS_NULL " 2>    CHECK(std::system("python3 tools/assetgen/environment/outremonde_forge.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);1") == 0);
+    CHECK(std::system("python3 tools/assetgen/environment/outremonde_lacs.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/levelgen/outremonde_decors.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
 }
 
