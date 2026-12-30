@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "game/content/CreaturePlaces.h"
@@ -26,7 +28,8 @@ float fit(UIContext& ui, const std::string& t, FontFace face, float size, float 
 
 void drawBossDifficulty(UIContext& ui, const Rect& r, int stars, const std::string& hint) {
     const Color gold{255, 217, 138, 255};
-    ui.r().fillRoundedRect(r, ui.s(8), Color{16, 24, 48, 220});
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(8), Color{16, 24, 48, 220});
     const float lx = r.x + ui.s(14);
     const float lf = fz(ui, 18);
     const Vec2 ls = ui.label("Difficulté", {lx, r.center().y}, lf, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -86,6 +89,7 @@ void AttackList::stop() {
 
 float AttackList::factsBlock(const std::vector<AttackFact>& facts, float x, float y, float w, bool draw) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const float size = fz(ui, 14);
     const float lineH = ui.s(24);
     const float indent = ui.s(12);
@@ -100,7 +104,7 @@ float AttackList::factsBlock(const std::vector<AttackFact>& facts, float x, floa
         const float rowH = oneLine ? lineH : lineH + vh + ui.s(4);
         if (draw) {
             const Rect row{x, y + h, w, rowH - ui.s(2)};
-            ui.r().fillRoundedRect(row, ui.s(4), i % 2 ? Color{12, 18, 38, 150} : Color{18, 27, 52, 190});
+            art.panel(row, ui.s(4), i % 2 ? Color{12, 18, 38, 150} : Color{18, 27, 52, 190});
             const float room = w - ui.s(12);
             const float lroom = oneLine ? room - vw - ui.s(14) : room;
             const float lf = fit(ui, f.label, FontFace::Body, 14, lroom, 0.8f);
@@ -118,9 +122,9 @@ float AttackList::factsBlock(const std::vector<AttackFact>& facts, float x, floa
 }
 
 void AttackList::chevron(Vec2 c, float r, bool open, Color col) {
-    Renderer& rr = g_.ui.r();
-    if (open) rr.fillTriangle({c.x - r, c.y - r * 0.55f}, {c.x + r, c.y - r * 0.55f}, {c.x, c.y + r * 0.65f}, col);
-    else rr.fillTriangle({c.x - r * 0.55f, c.y - r}, {c.x + r * 0.65f, c.y}, {c.x - r * 0.55f, c.y + r}, col);
+    HudArt art(g_.ui.r(), g_.ui.app().resources());
+    if (open) art.spike({c.x, c.y - r * 0.55f}, {c.x, c.y + r * 0.65f}, 2.0f * r, col);
+    else art.spike({c.x - r * 0.55f, c.y}, {c.x + r * 0.65f, c.y}, 2.0f * r, col);
 }
 
 float AttackList::draw(const Rect& view, float top, float y, float w, const std::string& key, const std::vector<AttackListItem>& items, const Options& o) {
@@ -257,8 +261,9 @@ float AttackList::draw(const Rect& view, float top, float y, float w, const std:
         if (!visible(block)) continue;
         ++shown_;
         // Drawn.
-        r.fillRoundedRect(block, ui.s(8), open ? Color{16, 25, 50, 235} : Color{12, 18, 38, 190});
-        if (focus || hovered) r.drawRoundedRect(head, ui.s(8), focus ? th.accent : th.accent.withAlpha(110), std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(block, ui.s(8), open ? Color{16, 25, 50, 235} : Color{12, 18, 38, 190});
+        if (focus || hovered) art.rim(head, ui.s(8), focus ? th.accent : th.accent.withAlpha(110), std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
         chevron({head.x + ui.s(17), head.y + ui.s(18)}, ui.s(6), open, open ? th.accent : th.textDim);
         const float tx = head.x + ui.s(32), room = head.right() - ui.s(12) - tx;
         // Its name first, and where it comes at the right when there is room.
@@ -286,8 +291,8 @@ float AttackList::draw(const Rect& view, float top, float y, float w, const std:
         if (factsH > 0.0f) factsBlock(it.facts, bx, factsY, tw, true);
         // Its example.
         if (!canShow) {
-            r.fillRoundedRect(frame, ui.s(8), Color{30, 22, 30, 230});
-            r.drawRoundedRect(frame, ui.s(8), th.warm.withAlpha(120), std::max(1.0f, ui.s(1.2f)));
+            art.panel(frame, ui.s(8), Color{30, 22, 30, 230});
+            art.rim(frame, ui.s(8), th.warm.withAlpha(120), std::max(1.0f, ui.s(1.2f)));
             ui.labelWrapped(unshown, {frame.x + pad, frame.y + pad}, frame.w - 2.0f * pad, fz(ui, 15), th.warm);
             continue;
         }
@@ -296,21 +301,21 @@ float AttackList::draw(const Rect& view, float top, float y, float w, const std:
             if (frame.intersects(view)) {  // out of sight: it waits
                 if (engine) preview_.draw(ui, frame, o.alpha);
                 else {
-                    r.fillRoundedRect(frame, ui.s(8), Color{5, 8, 18, 255});
+                    art.panel(frame, ui.s(8), Color{5, 8, 18, 255});
                     r.pushClip(frame);
                     o.drawExample(frame, it, drawnT_);
                     r.popClip();
                 }
             }
         } else {
-            r.fillRoundedRect(frame, ui.s(8), Color{5, 8, 18, 255});
+            art.panel(frame, ui.s(8), Color{5, 8, 18, 255});
             const std::string wait = "Un seul exemple à la fois : cliquez ici, ou sélectionnez cette attaque, pour voir le sien.";
             const float room2 = frame.w - 2.0f * pad;
             const float hh = ui.text().measureWrapped(wait, FontFace::Body, ui.s(fz(ui, 14)), room2).y;
             if (hh <= frame.h - 2.0f * pad) ui.labelWrapped(wait, {frame.x + pad, frame.center().y - hh * 0.5f}, room2, fz(ui, 14), th.textDim);
         }
         // Its caption: the phase shown (or the state of the preparation), and what activating it does.
-        r.fillRect(cap, Color{6, 10, 22, 230});
+        art.flat(cap, 0.0f, Color{6, 10, 22, 230});
         const std::string left = !active ? std::string("Exemple en attente") : engine ? preview_.caption() : it.caption;
         std::string right;
         const bool running = engine ? preview_.status() == BossAttackPreview::Status::Running : true;
@@ -325,8 +330,7 @@ float AttackList::draw(const Rect& view, float top, float y, float w, const std:
         const float lf = fit(ui, left, FontFace::Body, 13, lroom, 0.85f);
         ui.label(ui.elide(left, FontFace::Body, lf, lroom), {cap.x + ui.s(10), cap.center().y}, lf, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
         const Rect whole{frame.x, frame.y, frame.w, ph + capH};
-        r.drawRoundedRect(whole, ui.s(8), frameFocus || frameHover ? th.accent : th.accent.withAlpha(active ? 90 : 40),
-                          std::max(1.0f, ui.s(frameFocus ? 2.0f : 1.2f)));
+        art.rim(whole, ui.s(8), frameFocus || frameHover ? th.accent : th.accent.withAlpha(active ? 90 : 40), std::max(1.0f, ui.s(frameFocus ? 2.0f : 1.2f)));
     }
     // One example at a time: the unfolded row with the focus (after a moment), else the last unfolded.
     fold.update(focused, dt_);

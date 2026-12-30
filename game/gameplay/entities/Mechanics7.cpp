@@ -8,6 +8,7 @@
 
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 
 namespace cosmic {
 
@@ -38,7 +39,8 @@ void GravityZoneEntity::render(RenderContext& ctx) {
     const Color c{190, 140, 255, 255};
     if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.6f), 1.0f);
     if (!on_) return;
-    ctx.r.fillWorldRect(box, c.withAlphaF(0.05f));
+    WorldFx fx(ctx);
+    fx.zone(box, c.withAlphaF(0.05f), BlendMode::Alpha);
     // Faint chevrons drifting up: the way things fall here.
     for (float y = box.y + 12.0f; y < box.bottom(); y += 48.0f)
         for (float x = box.x + 24.0f; x < box.right() - 8.0f; x += 72.0f) {
@@ -47,8 +49,8 @@ void GravityZoneEntity::render(RenderContext& ctx) {
             if (py < box.y + 6.0f) py += 48.0f;
             if (py > box.bottom() - 6.0f) continue;
             const float a = 0.22f + 0.18f * dmath::sin(ctx.time * 2.0f + x * 0.1f);
-            ctx.r.drawWorldLine({x - 7.0f, py + 5.0f}, {x, py}, c.withAlphaF(a), 1.5f);
-            ctx.r.drawWorldLine({x, py}, {x + 7.0f, py + 5.0f}, c.withAlphaF(a), 1.5f);
+            fx.bar({x - 7.0f, py + 5.0f}, {x, py}, 1.5f, c.withAlphaF(a), BlendMode::Additive);
+            fx.bar({x, py}, {x + 7.0f, py + 5.0f}, 1.5f, c.withAlphaF(a), BlendMode::Additive);
         }
 }
 
@@ -75,7 +77,7 @@ void MiniPlanetEntity::render(RenderContext& ctx) {
     // Its field: a thin atmosphere, brighter near the ground.
     ctx.r.drawWorldGlow(c, f, tone.withAlphaF(0.10f), BlendMode::Alpha);
     ctx.r.drawWorldGlow(c, r * 1.35f, tone.withAlphaF(0.22f));
-    ctx.r.drawWorldCircle(c, f, tone.withAlphaF(ctx.editor ? 0.6f : 0.18f), 1.0f);
+    WorldFx(ctx).sprite(WorldFx::Sheet::Objects, "frost_ring", 0, c, {2.0f * f * 32.0f / 27.0f, 2.0f * f * 32.0f / 27.0f}, tone.withAlphaF(ctx.editor ? 0.6f : 0.18f), BlendMode::Additive);
     const Rect body = Rect::fromCenter(c, {r * 2.0f, r * 2.0f});
     if (!mechart::draw(ctx, "planet", body, mechart::metal(look_, {235, 230, 240, 255}), spin_))
         ctx.r.drawWorldGlow(c, r, tone);

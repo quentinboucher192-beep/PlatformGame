@@ -108,6 +108,7 @@
       "laserLength": 420,
       "sweepDegrees": 50,
       "color": "#e6dccb",
+      "beamTexture": "frost",
       "beamWidth": 8,
       "origin": [
         0,

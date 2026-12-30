@@ -19,7 +19,9 @@
 #include "engine/animation/Animation.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
+#include "engine/rendering/HudArt.h"
 #include "game/gameplay/WorldFx.h"
+#include "ui/widgets/LineIcons.h"
 #include "tests/TestFramework.h"
 
 using namespace cosmic;
@@ -182,13 +184,9 @@ std::vector<std::pair<size_t, size_t>> rangesOf(const std::string& src, const st
 
 /// What keeps its shapes, and why (the interface, the editor's tools, the debug view, other works).
 const Part kKept[] = {
-    {"game/gameplay/Hud.cpp", nullptr, nullptr, nullptr, "le HUD : panneaux, jauges et icônes de l'interface"},
-    {"game/gameplay/BossBadge.cpp", nullptr, nullptr, nullptr, "le badge des boss dans le HUD (interface)"},
-    {"game/gameplay/HudTeam.cpp", "void Hud::drawTeamPanel(", nullptr, nullptr, "le panneau de l'équipe (interface)"},
-    // 2.131: the arrow toward a soul out of view is textured (TeamArrows); only its name's pill keeps its shapes.
-    {"game/gameplay/EnemyArrowsDraw.cpp", nullptr, nullptr, nullptr, "les flèches vers les ennemis (un autre travail)"},
-    {"game/gameplay/TeamArrows.cpp", "void draw(", nullptr, nullptr,
-     "la pastille du nom d'un coéquipier hors de l'écran (interface, travail des flèches)"},
+    // The in-game bar is drawn with the pieces of ui/hud_parts.png (engine/rendering/HudArt.h); its status chips wait
+    // for the icons of the « boss plus durs » work (poison, burn, slow, paralysis) to be converted with them.
+    {"game/gameplay/Hud.cpp", "void Hud::drawStatus(", nullptr, nullptr, "les pastilles d'état du HUD (en cours de conversion)"},
     // 2.130: the liquids (LiquidBody, the damage zones and their variants, a guardian's tide of lava) are drawn
     // with textures too: nothing of theirs is set aside any more, they are checked like the rest of game/.
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::drawDebug(", nullptr, nullptr, "la vue de débogage (F3)"},
@@ -197,31 +195,45 @@ const Part kKept[] = {
      "la couleur de fond qui remplit l'écran"},
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::render(", "// Screen flash", "BlendMode::Additive);", "l'éclair qui remplit l'écran"},
     {"game/gameplay/entities/ZoneEntities.cpp", "void drawZone(", nullptr, nullptr, "le contour d'une zone dans l'éditeur (appelé sous ctx.editor)"},
-    // shortcut: the 2.176 mechanics are drawn in shapes until their sheets exist (tools/assetgen); convert them then.
-    {"game/gameplay/entities/MechanicEntities.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
-    {"game/gameplay/entities/Mechanics3.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
-    {"game/gameplay/entities/Mechanics4.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.176, en attendant leurs planches"},
-    {"game/gameplay/entities/Mechanics5.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.177, en attendant leurs planches"},
-    {"game/gameplay/entities/Mechanics6.cpp", nullptr, nullptr, nullptr, "les mécaniques 2.179, en attendant leurs planches"},
-    {"game/gameplay/entities/Mechanics7.cpp", nullptr, nullptr, nullptr, "gravité inversée et champ des mini-planètes : chevrons et anneau de lumière"},
-    {"game/gameplay/entities/MechanicArt.cpp", "void fillMaterial(", nullptr, nullptr, "la teinte de la matière quand ses tuiles manquent"},
-    {"game/gameplay/entities/InteractiveEntities.cpp", "void LeverEntity::render(", "// 2.176: its countdown", "ctx.lights.add({bar.x",
-     "le compte à rebours du levier à chrono (une jauge)"},
-    {"ui/screens/CosmeticFx.cpp", "void drawCustomFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},
-    {"ui/screens/CosmeticFx.cpp", "void drawAvatarFrame(", nullptr, nullptr, "les cadres d'avatar (interface)"},
     {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "r.fillRoundedRect({P.x + P.w * 0.68f", "nova_.draw(",
      "la plateforme dessinée de l'illustration d'une carte (interface)"},
+    // Data drawn as it is: the hit parts' shapes (polygons read from assets/hitparts, their role's pattern) and the
+    // transparency grid behind an asset's preview (an inspection guide).
+    {"ui/widgets/HitPartsView.cpp", "void hatch(", nullptr, nullptr, "les hachures d'une partie touchable (donnée)"},
+    {"ui/widgets/HitPartsView.cpp", "void drawPartPattern(", nullptr, nullptr, "le motif d'une partie touchable (donnée)"},
+    {"ui/widgets/HitPartsView.cpp", "void drawPartOutline(", nullptr, nullptr, "le contour d'une partie touchable (donnée)"},
+    {"ui/widgets/HitPartsView.cpp", "void drawPartSwatch(", nullptr, nullptr, "l'échantillon d'un rôle dans la légende (donnée)"},
+    {"ui/widgets/HitPartsView.cpp", "void drawHitPieces(", nullptr, nullptr, "les polygones des parties touchables (donnée)"},
+    {"ui/widgets/AssetPreview.cpp", "void checkerboard(", nullptr, nullptr, "le damier de transparence de l'aperçu (guide)"},
 };
 
 /// What is checked besides every source of game/: the converted drawings of the interface's files.
 const Part kChecked[] = {
-    {"ui/screens/CosmeticFx.cpp"},  // the trails and victories (the avatar frames are kept above)
+    {"ui/screens/CosmeticFx.cpp"},  // the trails, the victories and the avatar frames (ui/hud_parts.png)
     {"ui/screens/TutorialScenes.cpp", "void drawBip("},
     {"ui/screens/TutorialScenes.cpp", "void drawSleepZ("},
     // The moving things of a card's illustration (its ground and its frame are the card's: interface).
     {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "switch (pv) {", "r.popClip();"},
     {"ui/screens/GameScene.cpp", "void GameScene::drawTutorialWorld("},
     {"ui/widgets/CompanionView.cpp"},  // 2.164: the companions, their eggs (companion_art.py)
+    // The interface's widgets and the main menu, from ui/hud_parts.png and ui/line_icons.png (HudArt).
+    {"ui/widgets/UIContext.cpp"},
+    {"ui/widgets/LineIcons.cpp"},
+    {"ui/widgets/CosmicStyle.cpp"},
+    {"ui/widgets/CosmicStyle2.cpp"},
+    {"ui/widgets/CosmicFrame.cpp"},
+    {"ui/widgets/FpsPill.cpp"},
+    {"ui/widgets/PowerLabels.cpp"},
+    {"ui/widgets/FolderList.cpp"},
+    {"ui/widgets/Glyphs.cpp"},
+    {"ui/widgets/AsterionFigure.cpp"},
+    {"ui/widgets/ExtremeFrame.cpp"},  // its flames (« flamme »), drips, embers, cracks and thorns
+    {"ui/widgets/BossSheetWidgets.cpp"},
+    {"ui/widgets/HeartSheetView.cpp"},
+    {"ui/widgets/GigabossStatsView.cpp"},
+    {"ui/widgets/CodeView.cpp"},
+    {"ui/widgets/HitPartsView.cpp"},
+    {"ui/widgets/AssetPreview.cpp"},
 };
 
 }  // namespace
@@ -323,4 +335,62 @@ TEST_CASE("world fx: the sheets hold every clip the game draws, they are their g
         return;
     }
     CHECK(std::system("python3 tools/assetgen/characters/world_fx.py --check > " COSMIC_WF_NULL " 2>&1") == 0);
+}
+
+TEST_CASE("hud art: the sheet holds every piece of the interface it draws, it is its generator's output") {
+    const auto j = FileUtil::loadJson(Paths::assetsDir() / "animations" / "hud_parts.json");
+    CHECK(j.has_value());
+    if (!j) return;
+    const auto set = AnimationSet::fromJson(*j, "hud_parts");
+    CHECK(set != nullptr);
+    if (!set) return;
+    CHECK((*j)["texture"].get<std::string>() == HudArt::texturePath());
+    CHECK(fs::exists(Paths::assetsDir() / (*j)["texture"].get<std::string>()));
+    int n = 0;
+    const char* const* clips = hudArtClips(n);
+    CHECK(n > 20);
+    for (int i = 0; i < n; ++i) {
+        // HudArt reads frame i at column i % 8, row i / 8 (the generator's order).
+        const AnimationClip* c = set->clip(clips[i]);
+        if (!c) std::printf("  hud_parts : clip « %s » absent\n", clips[i]);
+        CHECK(c != nullptr);
+        if (!c) continue;
+        const Rect r = set->frameRect(*c, 0);
+        CHECK(r.x == static_cast<float>(i % 8) * 64.0f);
+        CHECK(r.y == static_cast<float>(i / 8) * 64.0f);
+    }
+    CHECK(set->clips.size() == static_cast<size_t>(n));  // and nothing more
+    if (!fs::exists(Paths::installDir() / "tools" / "assetgen" / "hud_parts.py")) return;
+    if (std::system("python3 -c \"import numpy, PIL\" > " COSMIC_WF_NULL " 2>&1") != 0) return;
+    CHECK(std::system("python3 tools/assetgen/hud_parts.py --check > " COSMIC_WF_NULL " 2>&1") == 0);
+}
+
+TEST_CASE("line icons: the sheet holds one frame per icon, in the order of the ids, it is its generator's output") {
+    namespace fs = std::filesystem;
+    const fs::path png = Paths::assetsDir() / lineicon::sheetPath();
+    CHECK(fs::exists(png));
+    if (!fs::exists(png)) return;
+    // PNG header: the width and height are big-endian at bytes 16 and 20.
+    std::ifstream in(png, std::ios::binary);
+    unsigned char h[24] = {};
+    in.read(reinterpret_cast<char*>(h), 24);
+    auto be = [&](int o) { return (h[o] << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]; };
+    CHECK(be(16) == 64 * static_cast<int>(lineicon::ids().size()));
+    CHECK(be(20) == 64);
+    const fs::path gen = Paths::installDir() / "tools" / "assetgen" / "line_icons.py";
+    if (!fs::exists(gen)) return;
+    std::ifstream g(gen);
+    std::stringstream ss;
+    ss << g.rdbuf();
+    const std::string src = ss.str();
+    const size_t start = src.find("IDS = [");
+    CHECK(start != std::string::npos);
+    size_t at = start;
+    for (const std::string& id : lineicon::ids()) {
+        const size_t f = src.find("\"" + id + "\"", at);
+        CHECK(f != std::string::npos);
+        if (f != std::string::npos) at = f;
+    }
+    if (std::system("python3 -c \"import numpy, PIL\" > " COSMIC_WF_NULL " 2>&1") != 0) return;
+    CHECK(std::system("python3 tools/assetgen/line_icons.py --check > " COSMIC_WF_NULL " 2>&1") == 0);
 }

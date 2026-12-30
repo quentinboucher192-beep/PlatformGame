@@ -231,7 +231,8 @@
         "attacks": [
           "coup_de_secateur",
           "arrosoir_renverse",
-          "graines_minees"
+          "graines_minees",
+          "treillage"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

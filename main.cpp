@@ -147,6 +147,7 @@
 #include <string>
 #include <vector>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/SystemStats.h"
 #include "engine/core/Application.h"
 #include "engine/core/DiagState.h"
@@ -686,9 +687,10 @@ int main(int argc, char** argv) {
     GameServices game(app);
     game.loadAll();
     // 2.74 (phase 6): the generated sheets some cosmetics draw (« Supernova d'Asterion », « Cœur d'Asterion »); lot D of
-    // the textures: their soft shapes (the white frames of a « _soft » sheet) with linear filtering.
+    // the textures: their soft shapes (the white frames of a « _soft » sheet, the avatar frames' pieces of HudArt) with linear
+    // filtering.
     setCosmeticTextures([&app](const std::string& path) {
-        return app.resources().texture(path, path.find("_soft") == std::string::npos);
+        return app.resources().texture(path, path.find("_soft") == std::string::npos && path != HudArt::texturePath());
     });
     setTutorialResources(&app.resources());  // Bip and the « z » of the sleeping creatures (lot D of the textures)
     if (!cfg.headless) {

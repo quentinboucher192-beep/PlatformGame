@@ -91,6 +91,12 @@
       "count": 8,
       "fps": 6,
       "loop": true
+    },
+    "encoches": {
+      "row": 14,
+      "count": 8,
+      "fps": 6,
+      "loop": true
     }
   }
 }

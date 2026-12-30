@@ -18,6 +18,7 @@
 #include "engine/core/I18n.h"
 #include "engine/rendering/Text.h"
 #include "game/GameServices.h"
+#include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Commande.h"
 #include "game/outremonde/Monde.h"
@@ -888,6 +889,10 @@ TEST_CASE("outremonde écrans: a real press at a real chest — its key opens th
     auto at = [&](const LevelObject& chest) {
         w.startAt({chest.rect.center().x, chest.rect.bottom()});
         v.app.runFrames(30);
+        // The creatures around her felled once her zone is awake (30 December: they see further and strike sooner): what
+        // this checks is the chest's shelter, a blow from them would make her invulnerable as well.
+        for (const auto& e : w.enemies())
+            if (e->alive() && distance(e->box.center(), w.player().center()) < 900.0f) e->kill(w);
     };
     auto interact = [&] {
         v.press(SDL_SCANCODE_E, SDLK_E);
@@ -936,6 +941,8 @@ TEST_CASE("outremonde écrans: a real press at a real chest — its key opens th
     CHECK(v.app.topScene() == v.game);
     // The shelter waited with the world under the screen: it runs now that she has the hand again, kCoffreAbri seconds.
     CHECK(w.player().invulnerable());
+    for (const auto& e : w.enemies())  // its creatures, put back as it opened, felled again (see « at »)
+        if (e->alive() && distance(e->box.center(), w.player().center()) < 900.0f) e->kill(w);
     v.app.runFrames(static_cast<int>(outremonde::kCoffreAbri * 30.0f) + 15);
     CHECK(!w.player().invulnerable());
     // Open for good: a press there opens nothing again.

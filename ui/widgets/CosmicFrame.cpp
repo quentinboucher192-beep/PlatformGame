@@ -6,6 +6,7 @@
 
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
@@ -35,25 +36,24 @@ std::string key(const UIContext& ui, const std::string& kind, const std::string&
 
 /// A plate's body: glow when lit, gradient glass, edge, the accent cell, the light sweep.
 void drawPlate(UIContext& ui, const Rect& r, float hot, Color accent, Color left, Color right, float edgeBase, bool sweep) {
+    HudArt art(ui.r(), ui.app().resources());
     const float u = unit(ui);
     const float cut = std::min(14.0f * u, std::min(r.h, r.w) * 0.28f);
     Renderer& rd = ui.r();
     if (hot > 0.01f) {
-        cstyle::fillPolyH(ui, cstyle::chamfer(r.expanded(3.0f * u), cut * 1.1f), accent.withAlphaF(0.16f * hot), accent.withAlphaF(0.04f * hot));
+        cstyle::chamferFill(ui, r.expanded(3.0f * u), cut * 1.1f, accent.withAlphaF(0.16f * hot), accent.withAlphaF(0.04f * hot));
     }
-    const auto poly = cstyle::chamfer(r, cut);
-    cstyle::fillPolyH(ui, poly, left, right);
-    cstyle::strokePoly(ui, poly, Color::lerp(Color::lerp(kLine, accent, edgeBase), accent, hot), std::max(1.0f, 1.6f * u));
-    if (r.h > 2.0f * cut + 4.0f * u) rd.fillRect({r.x, r.y + cut, std::max(2.0f, 3.0f * u), r.h - 2.0f * cut}, accent.withAlphaF(0.3f + 0.7f * hot));
+    cstyle::chamferFill(ui, r, cut, left, right);
+    cstyle::chamferRim(ui, r, cut, Color::lerp(Color::lerp(kLine, accent, edgeBase), accent, hot));
+    if (r.h > 2.0f * cut + 4.0f * u) art.flat({r.x, r.y + cut, std::max(2.0f, 3.0f * u), r.h - 2.0f * cut}, 0.0f, accent.withAlphaF(0.3f + 0.7f * hot));
     if (hot > 0.01f) rd.drawGlow({r.x + 2.0f * u, r.center().y}, std::min(18.0f * u, r.h * 0.5f), accent.withAlphaF(0.3f * hot));
     if (sweep && hot > 0.5f && !gMotion.reduced) {
         const float ph = std::fmod(ui.time(), 1.6f) / 1.6f;
         if (ph < 0.6f) {
             const float cx = r.x - r.w * 0.3f + (ph / 0.6f) * r.w * 1.6f, bw = r.w * 0.12f, sk = r.h * 0.35f;
             rd.pushClip(r);
-            const Color hi = Color::white().withAlphaF(0.14f * hot), lo = Color::white().withAlpha(0);
-            cstyle::fillPolyH(ui, {{cx - bw + sk, r.y}, {cx + sk, r.y}, {cx - sk, r.bottom()}, {cx - bw - sk, r.bottom()}}, lo, hi);
-            cstyle::fillPolyH(ui, {{cx + sk, r.y}, {cx + bw + sk, r.y}, {cx + bw - sk, r.bottom()}, {cx - sk, r.bottom()}}, hi, lo);
+            const Color hi = Color::white().withAlphaF(0.14f * hot);
+            cstyle::lightSweep(ui, r, cx, bw, sk, hi);
             rd.popClip();
         }
     }
@@ -84,7 +84,7 @@ void Backdrop::render(GameServices& g, float dim) {
     gMotion = motion(g);
     const float W = ui.screenW(), H = ui.screenH();
     bg_.render(ui, {W * 0.5f, H * 0.45f}, W * 0.3f, unit(ui), gMotion);
-    if (dim > 0.0f) ui.r().fillRect({0, 0, W, H}, Color{4, 7, 18, 255}.withAlphaF(std::clamp(dim, 0.0f, 1.0f) * 0.82f));
+    if (dim > 0.0f) HudArt(ui.r(), ui.app().resources()).flat({0, 0, W, H}, 0.0f, Color{4, 7, 18, 255}.withAlphaF(std::clamp(dim, 0.0f, 1.0f) * 0.82f));
 }
 
 // --------------------------------------------------------------------- title
@@ -160,28 +160,30 @@ Vec2 title(UIContext& ui, const std::string& text, Vec2 pos, float size, Align a
 // --------------------------------------------------------------------- panel
 
 void panel(UIContext& ui, const Rect& r, bool highlight, float radius) {
+    HudArt art(ui.r(), ui.app().resources());
     const float u = unit(ui);
     ui.shadow(r, 14.0f * u, (highlight ? 22.0f : 10.0f) * u);  // 2.159: lifted from the scene, a dialog the most
     // A dark base under the glass: the content stays readable over the planets (and a dialog
     // hides what is under it).
-    ui.r().fillRoundedRect(r, 14.0f * u, Color{6, 10, 24, 255}.withAlpha(highlight ? 235 : 120));
+    art.panel(r, 14.0f * u, Color{6, 10, 24, 255}.withAlpha(highlight ? 235 : 120));
     cstyle::HoloCard card;
     card.begin(ui, r, ui.time(), u, gMotion);
     card.end(ui, ui.time());
     Renderer& rd = ui.r();
-    if (highlight) rd.drawRoundedRect(r, std::min(ui.s(radius), 14.0f * u), kCyan.withAlpha(170), std::max(1.0f, 2.0f * u));
+    if (highlight) art.rim(r, std::min(ui.s(radius), 14.0f * u), kCyan.withAlpha(170), std::max(1.0f, 2.0f * u));
     // Corner brackets: the cockpit's frame.
     const float L = std::min(22.0f * u, std::min(r.w, r.h) * 0.2f), th = std::max(1.0f, 2.0f * u);
     const Color c = kCyan.withAlpha(highlight ? 210 : 150);
-    rd.fillRect({r.x - th, r.y - th, L, th}, c);
-    rd.fillRect({r.x - th, r.y - th, th, L}, c);
-    rd.fillRect({r.right() - L + th, r.bottom(), L, th}, c);
-    rd.fillRect({r.right(), r.bottom() - L + th, th, L}, c);
+    art.flat({r.x - th, r.y - th, L, th}, 0.0f, c);
+    art.flat({r.x - th, r.y - th, th, L}, 0.0f, c);
+    art.flat({r.right() - L + th, r.bottom(), L, th}, 0.0f, c);
+    art.flat({r.right(), r.bottom() - L + th, th, L}, 0.0f, c);
 }
 
 // ---------------------------------------------------------------------- tabs
 
 bool tabs(UIContext& ui, const std::string& name, const Rect& rc, const std::vector<std::string>& labels, int& active, const std::vector<int>& badges) {
+    HudArt art(ui.r(), ui.app().resources());
     if (labels.empty()) return false;
     bool changed = false;
     {  // the bar's rules, unseen
@@ -208,7 +210,7 @@ bool tabs(UIContext& ui, const std::string& name, const Rect& rc, const std::vec
             const float bh = std::min(ui.s(20), tr.h - ui.s(8));
             const float bw = std::max(bh, ui.text().measure(s, FontFace::Bold, ui.s(13)).x + ui.s(10));
             const Rect b{tr.right() - ui.s(7) - bw, tr.center().y - bh * 0.5f, bw, bh};
-            ui.r().fillRoundedRect(b, bh * 0.5f, urgent ? Color{255, 77, 109, 255} : kCyan.withAlphaF(0.85f));
+            art.panel(b, bh * 0.5f, urgent ? Color{255, 77, 109, 255} : kCyan.withAlphaF(0.85f));
             ui.label(s, b.center(), 13, urgent ? Color::white() : Color{6, 14, 24, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
             room.w = b.x - ui.s(3) - room.x;
         }
@@ -216,7 +218,7 @@ bool tabs(UIContext& ui, const std::string& name, const Rect& rc, const std::vec
         const std::string shown = ui.elide(labels[i], FontFace::Bold, fs, room.w - ui.s(8));
         ui.label(shown, room.center(), fs, on ? Color::white() : Color::lerp(ui.theme().textDim, ui.theme().text, hot), Align::Center,
                  FontFace::Bold, VAlign::Middle);
-        if (on) ui.r().fillRect({tr.x + tr.w * 0.25f, tr.bottom() - std::max(2.0f, 3.0f * u), tr.w * 0.5f, std::max(2.0f, 3.0f * u)}, kCyan);
+        if (on) art.flat({tr.x + tr.w * 0.25f, tr.bottom() - std::max(2.0f, 3.0f * u), tr.w * 0.5f, std::max(2.0f, 3.0f * u)}, 0.0f, kCyan);
     }
     return changed;
 }

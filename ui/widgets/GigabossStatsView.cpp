@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/enemies/BossAttackSheet.h"
 #include "game/raid/RaidBranch.h"
@@ -297,6 +299,7 @@ Layout layoutStats(UIContext& ui, const raid::SheetStats& s, float x, float y, f
 }
 
 void drawStats(UIContext& ui, const Layout& L, const std::string& id, Tip& tip) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     for (size_t i = 0; i < L.items.size(); ++i) {
         const Item& it = L.items[i];
@@ -324,8 +327,8 @@ void drawStats(UIContext& ui, const Layout& L, const std::string& id, Tip& tip) 
                 break;
             }
             case Item::Kind::Row:
-                r.fillRoundedRect(it.r, ui.s(6), lit ? Color{40, 52, 104, 235} : Color{16, 24, 48, 190});
-                if (lit) r.drawRoundedRect(it.r, ui.s(6), kGold.withAlpha(200), ui.s(1.2f));
+                art.panel(it.r, ui.s(6), lit ? Color{40, 52, 104, 235} : Color{16, 24, 48, 190});
+                if (lit) art.rim(it.r, ui.s(6), kGold.withAlpha(200), ui.s(1.2f));
                 if (it.labelR.w > ui.s(8))
                     ui.label(ui.elide(it.label, FontFace::Body, it.labelSize, it.labelR.w), {it.labelR.x, it.r.center().y}, it.labelSize, kDim, Align::Left,
                              FontFace::Body, VAlign::Middle);
@@ -334,18 +337,17 @@ void drawStats(UIContext& ui, const Layout& L, const std::string& id, Tip& tip) 
                 break;
             case Item::Kind::Bar: {
                 if (lit) {
-                    r.fillRoundedRect(it.r, ui.s(6), Color{40, 52, 104, 235});
-                    r.drawRoundedRect(it.r, ui.s(6), kGold.withAlpha(200), ui.s(1.2f));
+                    art.panel(it.r, ui.s(6), Color{40, 52, 104, 235});
+                    art.rim(it.r, ui.s(6), kGold.withAlpha(200), ui.s(1.2f));
                 }
                 ui.label(ui.elide(it.label, FontFace::Body, it.labelSize, it.labelR.w), {it.labelR.x, it.r.center().y}, it.labelSize, kText, Align::Left,
                          FontFace::Body, VAlign::Middle);
                 if (it.barR.w > 0.0f) {
                     const float rad = it.barR.h * 0.5f;
-                    r.fillRoundedRect(it.barR, rad, Color{34, 44, 82, 255});
+                    art.panel(it.barR, rad, Color{34, 44, 82, 255});
                     if (it.fractionBase > it.fraction)
-                        r.fillRoundedRect({it.barR.x, it.barR.y, std::max(it.barR.h, it.barR.w * std::clamp(it.fractionBase, 0.0f, 1.0f)), it.barR.h}, rad,
-                                          Color{110, 64, 86, 255});
-                    r.fillRoundedRect({it.barR.x, it.barR.y, std::max(it.barR.h, it.barR.w * std::clamp(it.fraction, 0.0f, 1.0f)), it.barR.h}, rad, it.color);
+                        art.panel({it.barR.x, it.barR.y, std::max(it.barR.h, it.barR.w * std::clamp(it.fractionBase, 0.0f, 1.0f)), it.barR.h}, rad, Color{110, 64, 86, 255});
+                    art.panel({it.barR.x, it.barR.y, std::max(it.barR.h, it.barR.w * std::clamp(it.fraction, 0.0f, 1.0f)), it.barR.h}, rad, it.color);
                 }
                 ui.label(ui.elide(it.value, FontFace::Bold, it.valueSize, it.valueR.w), {it.valueR.x, it.r.center().y}, it.valueSize, kText, Align::Left,
                          FontFace::Bold, VAlign::Middle);
@@ -364,8 +366,8 @@ void drawStats(UIContext& ui, const Layout& L, const std::string& id, Tip& tip) 
                     const bool on = hovered || ui.focused(cname);
                     if (on && k < it.tip.size()) tip = {it.lines[k], {it.tip[k]}, c, true};
                     const Color col = kPhase[std::min<size_t>(k, 3)];
-                    r.fillRoundedRect(c, ui.s(8), on ? Color{48, 60, 116, 245} : Color{30, 40, 76, 240});
-                    r.drawRoundedRect(c, ui.s(8), col, ui.s(on ? 2.0f : 1.4f));
+                    art.panel(c, ui.s(8), on ? Color{48, 60, 116, 245} : Color{30, 40, 76, 240});
+                    art.rim(c, ui.s(8), col, ui.s(on ? 2.0f : 1.4f));
                     const float fs = ui.fitFont(it.lines[k], FontFace::Bold, it.size, c.w - ui.s(12), 0.75f);
                     ui.label(ui.elide(it.lines[k], FontFace::Bold, fs, c.w - ui.s(12)), c.center(), fs, kText, Align::Center, FontFace::Bold, VAlign::Middle);
                 }
@@ -396,13 +398,14 @@ Rect tipBox(UIContext& ui, const Tip& tip, std::vector<std::vector<std::string>>
 }
 
 void drawTip(UIContext& ui, Tip& tip) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!tip.on) return;
     std::vector<std::vector<std::string>> lines;
     const Rect box = tipBox(ui, tip, &lines);
     Renderer& r = ui.r();
-    r.fillRoundedRect(box.expanded(ui.s(1)), ui.s(11), Color{2, 4, 10, 200});
-    r.fillRoundedRect(box, ui.s(10), Color{12, 16, 38, 250});
-    r.drawRoundedRect(box, ui.s(10), kGold, std::max(1.0f, ui.s(1.4f)));
+    art.panel(box.expanded(ui.s(1)), ui.s(11), Color{2, 4, 10, 200});
+    art.panel(box, ui.s(10), Color{12, 16, 38, 250});
+    art.rim(box, ui.s(10), kGold, std::max(1.0f, ui.s(1.4f)));
     const float pad = ui.s(12), inner = box.w - 2.0f * pad;
     float y = box.y + pad;
     raidui::fit(ui, tip.title, {box.x + pad, y + ui.s(13)}, 15, inner, kGold, FontFace::Bold);
