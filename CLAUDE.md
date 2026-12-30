@@ -13,6 +13,16 @@
   textes du serveur et notes de version compris (vérifier : `--i18n-audit`, `docs/I18N.md`).
 - Pas de bouton décoratif ni de données fictives : une fonction annoncée fonctionne vraiment.
 
+## Graphismes (règle du joueur, très importante)
+- Ne jamais dessiner un élément du jeu avec des primitives à l'affichage (`SDL_RenderGeometry`,
+  `SDL_RenderFillRect`/`Rect`, lignes, cercles, polygones, dégradés calculés…). Tout ce que le joueur
+  voit (créatures, boss, tirs, effets, particules, objets, pièges, terrain, décors, icônes du HUD et des
+  menus, indices) est une texture PNG réaliste : sprite ou planche animée, ×1 dans le dépôt, ×4 à côté
+  pour la proposition sur le site.
+- Une teinte appliquée à un sprite reste permise ; une forme dessinée dans le code, non. Du code qu'on
+  touche et qui dessine encore en primitives passe aux textures. Seule exception : les guides des outils
+  d'édition (cadre de sélection, grille, poignées).
+
 ## Livraison
 - Livrer l'installateur Windows (artefact de la CI) **à la fin de chaque étape**.
 - Pousser uniquement sur la branche de développement ; pas de pull request sans demande.
