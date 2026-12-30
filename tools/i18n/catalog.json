@@ -60434,6 +60434,12 @@
    ]
   },
   {
+   "fr": "L'Outremonde : la carte de la pause ne fait plus réserver jusqu'à 3 Go au pilote graphique ; sur les PC à 8 Go, fini les minutes à 10-20 images/s après l'avoir ouverte, même dans les menus.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "L'Outremonde : la simulation coûte jusqu'à 40 % de moins quand beaucoup de créatures sont éveillées (plateformes mobiles), pour plus d'images par seconde sur les PC modestes.",
    "where": [
     "data/news/changelog.json"
@@ -62716,6 +62722,18 @@
   },
   {
    "fr": "La Mer de nuages a son gardien : le Berger des lunes, un volant, dans sa bergerie. Renvoyée d'un coup, sa lune lancée l'étourdit ; il fait tourner trois Agnelunes autour de lui avant de les lancer, en siffle d'autres à son secours et fait pleuvoir les étoiles. Battu, il donne l'Hélicoptère et son cœur de cristal.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages gagne cinq créatures du ciel : la Zébrelle et ses éclairs à travers les nuages, l'Alourdine et son cercle qui alourdit les sauts, les Jumeclairs reliés par un rayon, la Crèvenue qui marque ton nuage de grêle, et le Givron qui rend les nuages glissants au-dessus du vide.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages n'a plus aucun sol : le trou noir va d'un mur à l'autre, et les paliers des portes, les balises et le tuyau des Racines se tiennent sur des nuages.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -78244,6 +78262,12 @@
    "fr": "Mode admin",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Mode admin : la liste des salles est rangée par région, puis par sorte de salle.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -147981,6 +148005,12 @@
   },
   {
    "fr": "Éditeur : la recherche de la bibliothèque trouve aussi un élément par ce qu'il fait (« clé », « pousser », « lave »…), et la barre d'état dit à chaque instant ce que fait la souris (poser, tracer, choisir, déplacer, effacer).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éditeur : le Geyser, une colonne d'eau, de lave, d'acide ou d'eau glacée dont on règle la largeur, la hauteur, la période, la durée du jet et l'alerte ; et des vagues pour tous les bassins, avec leur hauteur, leur longueur, leur fréquence et leur sens.",
    "where": [
     "data/news/changelog.json"
    ]
