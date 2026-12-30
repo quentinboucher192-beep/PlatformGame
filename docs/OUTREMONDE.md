@@ -1740,6 +1740,37 @@ mur d'une autre forme : le secret dans le secret, un cœur au fond.
   `cosmic_tests "secrets"` : Nova atteint la bouche et rien derrière ; la forme prend tout.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_secrets_livres.txt` et posés de nouveau tels quels.
 
+### Le lot 2 des recoins et les mécanismes des régions (2.244)
+
+**Recoins, lot 2** (`outremonde_secrets.poser_plus`, appelé à la fin de `poser`, d'un monde où le premier lot est posé :
+il n'en déplace aucun) : dans chaque salle ordinaire de chaque région, celles des régions de leur propre module et de la
+Mer de nuages comprises, jusqu'à trois recoins de plus (deux dans les Nuages, un dans les Racines), **seulement des
+formes gagnées dans cette région ou avant** (Mini aux Racines, l'Hélicoptère dès les Nuages, la Boule dès les Sables,
+la Géante dès la Forge, la Foreuse dès les Conduits, le Poisson dès les Lacs) : jamais une forme qu'on ne peut pas encore
+avoir à cet endroit. Une forme peut revenir deux fois dans une salle. Dans une salle sur trois environ des régions à
+module, le premier est un secret dans le secret (des éclats au fond, pas de cœur). Le lot 2 se perche aussi jusqu'à trois
+tuiles au-dessus ou au-dessous de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres), ce
+qui donne leurs recoins au grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier
+(`"lot": 2` dans `outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+
+**Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
+dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,
+jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'éclats :
+
+| Région | Mécanismes |
+|---|---|
+| Mer de nuages | nuages éphémères en escalier (`beat_platform`), colonne de vent (`current` vers le haut) |
+| Sables creux | piliers de sable qui s'enfoncent (`moving_platform` `weighted`), dalles de grès qui s'éboulent, escalier au-dessus du sable mouvant (`slow_zone`) |
+| Forge noyée | grilles de basalte qui cèdent (`crumble_platform`), corniche sous le pilon (`crusher` au rythme) |
+| Conduits | soufflerie (courant montant d'une grille au sol), grilles rouillées qui cèdent, placard à vanne (porte et levier) |
+| Lacs du dessous | bulles porteuses qui montent (`bubble`), dalles qui cèdent |
+| Régions fermées | les mêmes, à leurs couleurs (`CATALOGUE`, `STYLES`), quand elles s'ouvrent |
+
+* Toujours jouable : une corniche que l'analyse du jeu ne suit pas (vent, éphémères, bulles) est à 8 tuiles au plus de
+  son départ (le Triple saut l'atteint aussi) ; cinq tuiles libres sous chaque marche (rien ne coupe une montée) ; rien
+  devant une porte, sous un trou, sur une balise, un recoin, un passage des formes ni là où naît une créature.
+* Livrés (`--freeze`), ils sont écrits dans `outremonde_mecaniques_livres.txt` et posés de nouveau tels quels.
+
 ### Les réglages des formes (Admin › Config › Formes de Nova)
 
 Chaque nombre qui règle une forme est un **réglage nommé** (`game/outremonde/FormesReglages.h/.cpp`, la même table
