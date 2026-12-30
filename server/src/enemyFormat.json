@@ -2256,6 +2256,16 @@
     "telegraph",
     "walk"
    ],
+   "animations/clignotin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "teleport_in",
+    "teleport_out"
+   ],
    "animations/coeur_lui_meme.json": [
     "appel",
     "battement",
@@ -2623,6 +2633,14 @@
     "hurt",
     "idle"
    ],
+   "animations/drusard.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/ecorce.json": [
     "belier",
     "bourriche",
@@ -2873,6 +2891,14 @@
     "death",
     "hurt",
     "idle",
+    "telegraph"
+   ],
+   "animations/geodine.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
     "telegraph"
    ],
    "animations/girovanne.json": [
@@ -3232,6 +3258,32 @@
     "run",
     "telegraph"
    ],
+   "animations/le_prisme.json": [
+    "couronne",
+    "death",
+    "eclats",
+    "facette",
+    "hurt",
+    "idle",
+    "pas",
+    "pluie",
+    "rayon",
+    "roar",
+    "telegraph_couronne",
+    "telegraph_eclats",
+    "telegraph_facette",
+    "telegraph_pas",
+    "telegraph_pluie",
+    "telegraph_rayon",
+    "walk"
+   ],
+   "animations/lentillard.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph"
+   ],
    "animations/leviathan_pale.json": [
     "crete",
     "death",
@@ -3582,6 +3634,14 @@
     "recover",
     "telegraph"
    ],
+   "animations/plasmide.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/pleure_seve.json": [
     "attack",
     "crue",
@@ -3628,6 +3688,14 @@
     "telegraph_slam",
     "telegraph_volley",
     "volley"
+   ],
+   "animations/prismouche.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
    ],
    "animations/pulsine.json": [
     "attack",
@@ -3709,6 +3777,14 @@
     "move",
     "telegraph"
    ],
+   "animations/refletin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/reine_sables.json": [
     "couronne",
     "death",
@@ -3732,6 +3808,14 @@
     "death",
     "hurt",
     "idle",
+    "telegraph"
+   ],
+   "animations/ricochelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
     "telegraph"
    ],
    "animations/rivetin.json": [
@@ -4422,6 +4506,7 @@
    "drone_bolt",
    "drupe",
    "eclat_lune",
+   "eclat_prisme",
    "ecrou",
    "ember",
    "embrun_pale",
