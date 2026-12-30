@@ -4720,6 +4720,35 @@
    ]
   },
   {
+   "id": "plombeline",
+   "name": "Plombeline",
+   "region": "lacs",
+   "animation": "animations/plombeline.json",
+   "size": [
+    36,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_dome",
+     "name": "Coup de dôme",
+     "type": "melee",
+     "damage": 1,
+     "range": 40,
+     "telegraph": 0.5,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 1.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 220,
+     "hitEffect": "splash_water",
+     "sound": "sounds/pound_impact.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "pollinaire",
    "name": "Pollinaire",
    "region": "jardins",

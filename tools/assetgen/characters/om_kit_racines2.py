@@ -150,6 +150,9 @@ STYLE_LACS = ("#a89ca0", "#857984", "#574c5b", "#2f2836", "#87a0a9", "#627f8c", 
 # its scale, its embers, its eye), added as the Lacs' were; the other sheets are unchanged.
 STYLE_FORGE = ("#87939d", "#5b656e", "#3b4249", "#23282e", "#121417", "#bb8272", "#955851", "#6e3a3d", "#45222a", "#24131a",
                "#ff7a3a", "#c2481c", "#5a1a0c", "#fff2d0", "#ff9a3a", "#d8b45c", "#0e0b0d", "#cfc6b0", "#857b6a")
+# 2.241, the diving mount of Les Lacs du dessous (the Plombeline): the limestone and the cave pearls of the Lacs (PAL["lacs"].tuf,
+# .nacre of outremonde_common), added as the Forge's were; the other sheets are unchanged.
+STYLE_LACS2 = ("#a49d8f", "#969085", "#77726a", "#4b4742", "#292826", "#a39fab", "#9690a2", "#837f95", "#5b586f", "#38364a")
 COEURS = {  # bright, clear, out, out at last
     "ambre": ("#ffc24a", "#fff2b0", "#8a4a1c", "#4a3228"),
     "rose": ("#ff7cc0", "#ffe0f2", "#6e1f52", "#4a3228"),
@@ -165,7 +168,7 @@ def ink(col, bare=False):
     """The flat material of one colour of the style sheet: the same colour at every scale and under any inner line (there is none here);
     `bare`: without the outline (a mote that must not thicken)."""
     col = col.lower()
-    if col not in STYLE and col not in STYLE_LACS and col not in STYLE_FORGE:
+    if col not in STYLE and col not in STYLE_LACS and col not in STYLE_FORGE and col not in STYLE_LACS2:
         fail("racines2: %s is not a colour of the style sheet (_style.md)" % col)
     key = (col, bare)
     if key not in _INKS:
@@ -623,7 +626,7 @@ class Bete:
 
 
 __all__ = [n for n in om.__all__ if n not in ("PAL",)] + [
-    "om", "raster", "PAL", "P", "LINE", "STYLE", "STYLE_LACS", "STYLE_FORGE", "WAX", "COEURS", "ink", "Mark", "Pm", "Em", "Tm", "Px", "Xm", "XEm", "lis", "picks",
+    "om", "raster", "PAL", "P", "LINE", "STYLE", "STYLE_LACS", "STYLE_FORGE", "STYLE_LACS2", "WAX", "COEURS", "ink", "Mark", "Pm", "Em", "Tm", "Px", "Xm", "XEm", "lis", "picks",
     "move", "turn", "scale", "along", "where", "toward", "chain", "mix", "tombe", "Moitie", "Toile", "dessine", "fente", "eclat", "miettes",
     "etincelles", "ombre", "annonce", "Bete"]
 
