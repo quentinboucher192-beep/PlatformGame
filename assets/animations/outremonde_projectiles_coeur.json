@@ -1,0 +1,11 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_coeur.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "fil_coeur": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "perle_huit": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "goutte_coeur": {"row": 2, "count": 4, "fps": 14, "loop": true}
+  }
+}

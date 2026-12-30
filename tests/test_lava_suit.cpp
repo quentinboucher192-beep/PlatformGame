@@ -11,6 +11,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/CrusherEntity.h"
+#include "game/levels/LevelAnalyzer.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/outremonde/Objets.h"
 #include "game/outremonde/Partie.h"
@@ -256,4 +257,27 @@ TEST_CASE("lava suit: the ember lantern of L'Outremonde — kept for good, never
     q.etat = Etat::fromJson(j, 0);
     q.demarrer(w2, 0);
     CHECK(w2.player().lanterneBraise);
+}
+
+TEST_CASE("lava suit: the level analyzer swims the lava with the suit (a pickup, or worn from the start), never without") {
+    World env;
+    // The lava pool of pool(), and a wall from the top of the level down into the lava: the only way on is under it.
+    auto cut = [](std::vector<LevelObject> more) {
+        LevelData l = pool(std::move(more));
+        l.objects.push_back(obj("wall", "solid", {600, 0, 40, 700}));
+        return l;
+    };
+    const LevelData without = cut({});
+    CHECK(!analyzeLevel(without, env.content).reachable);
+    // The suit lying on the bank before the pool: the analyzer counts it as a power.
+    CHECK(analyzeLevel(cut({obj("suit", "lava_suit", {288, 770, 24, 24})}), env.content).reachable);
+    // Worn from the start (L'Outremonde: the « combinaison » found): through extraPowers.
+    LevelAnalyzerOptions worn;
+    worn.extraPowers = {kLavaSuitPower};
+    CHECK(analyzeLevel(without, env.content, worn).reachable);
+    // A pool of acid stays deadly, suit or not.
+    LevelData acid = without;
+    for (auto& o : acid.objects)
+        if (o.id == "lava") o.props["kind"] = "acid";
+    CHECK(!analyzeLevel(acid, env.content, worn).reachable);
 }

@@ -24,6 +24,9 @@ FICHIERS = [
     ("profondeurs", "outremonde/profondeurs.json"),  # 2.208 (étape 5, la couture) : les rangées 34 et plus des Racines
     ("nuages", "outremonde/nuages.json"),  # 2.235 : la Mer de nuages, les rangées 53 et plus
 ]
+# 2.240 : chaque région ouverte a son fichier (outremonde.py, FICHIERS), dans l'ordre du monde. Une région fermée n'est pas
+# déclarée par le Seuil : son fichier d'essai resté là (--ouvrir) n'entre pas dans le monde.
+REGIONS_A_FICHIER = ["sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries", "archipel", "ciel", "cristal", "coeur"]
 BANDE = 32  # la roche que deux fichiers coupés dans une région partagent, au plus (outremonde.py, bandes ; Monde.cpp, kBande)
 
 
@@ -78,9 +81,15 @@ def liste(level, rooms):
             for r in rooms if "arrivee" in r]  # un recoin : non
 
 
+def ouverts():
+    with open(os.path.join(DATA, FICHIERS[0][1]), encoding="utf-8") as f:
+        declarees = {r["id"] for r in json.load(f)["metadata"]["outremonde"]["regions"]}
+    return FICHIERS + [(r, "outremonde/%s.json" % r) for r in REGIONS_A_FICHIER if r in declarees]
+
+
 def monde():
     fichiers, regions = [], []
-    for ident, chemin in FICHIERS:
+    for ident, chemin in ouverts():
         f, declared = fichier(ident, chemin)
         for other in fichiers:
             a, b = f["rect"], other["rect"]

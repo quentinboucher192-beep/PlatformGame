@@ -1,0 +1,89 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tisseline",
+  "name": "Tisseline",
+  "description": "Un fuseau qui flotte, quatre longs fils pour bras. Elle lance un éventail de fils qui collent et ralentissent.",
+  "family": "flying",
+  "animation": "animations/tisseline.json",
+  "size": [
+    18,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 50,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.6,
+  "detectionRange": 200,
+  "attackRange": 170,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fils_collants",
+      "name": "Fils collants",
+      "type": "spread",
+      "damage": 1,
+      "range": 170,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 170,
+      "count": 3,
+      "spread": 36,
+      "lead": 0,
+      "slow": 0.5,
+      "slowDuration": 1.2,
+      "origin": [
+        10,
+        -6
+      ],
+      "knockback": 100,
+      "projectile": "fil_coeur",
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#e070ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}
