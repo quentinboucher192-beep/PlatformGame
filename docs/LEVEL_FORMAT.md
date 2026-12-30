@@ -377,13 +377,13 @@ Deux mécaniques des liquides (`game/gameplay/LiquidJets.h`), réglables dans l'
 Une « case » vaut 16 px. Toutes deux tournent sur l'horloge de leur zone (`LevelZones`) : elles attendent, figées,
 qu'un joueur approche, puis jouent pareil quel que soit le moment où on arrive.
 
-**Geyser** (`geyser`, palette : « Geyser d'eau », « Geyser de lave », « Geyser d'acide ») : une colonne de liquide
+**Geyser** (`geyser`, palette : « Geyser d'eau », « Geyser de lave », « Geyser d'acide », « Pilier de sable ») : une colonne de liquide
 jaillit de sa **bouche**, au milieu du bas de son cadre. La bouche bouillonne (`warnTime`), le jet monte (un quart du
 jet, 0,3 s au plus), tient, retombe (0,3 du jet, 0,45 s au plus), puis repos jusqu'au cycle suivant.
 
 | Propriété | Sens (défaut) |
 |---|---|
-| `kind` | liquide : `water`, `lava`, `acid`, `icewater` (`water`) |
+| `kind` | liquide : `water`, `lava`, `acid`, `icewater`, ou `sand` : un pilier de sable (`water`) |
 | `columnWidth` | largeur de la colonne en cases (2, de 1 à 16) |
 | `columnHeight` | hauteur du jet au-dessus de la bouche en cases (8, de 1 à 60) |
 | `period` | secondes d'un jet au suivant (4) |
@@ -393,7 +393,10 @@ jet, 0,3 s au plus), tient, retombe (0,3 du jet, 0,45 s au plus), puis repos jus
 
 Lave et acide tuent comme leur bassin (Nova et les ennemis qui marchent). L'eau et l'eau glacée soulèvent Nova
 (330 px/s vers le haut) jusqu'au sommet de la colonne, qui est une plateforme traversable par-dessous : elle peut s'y
-poser, monte et descend avec elle, et retombe quand le jet rentre dans la bouche. Un geyser sort toujours d'un bassin ou
+poser, monte et descend avec elle, et retombe quand le jet rentre dans la bouche. Le sable (`sand`) est inoffensif et ne
+soulève personne : seul son sommet compte, une plateforme qui la porte en montant et en descendant. À l'écran, le pied
+de la colonne s'évase et se fond dans ce qui est dessous (le sol, ou la surface d'un bassin point par point, quelle
+que soit sa pente) ; une écume bouillonne en haut d'un jet de liquide, un dôme arrondit le pilier de sable. Un geyser sort toujours d'un bassin ou
 du sol : sous toute sa bouche, du solide, ou la bouche dans un bassin (`tests/test_liquid_containment.cpp`).
 
 **Vagues** d'un bassin (`liquid` de `forme` `bassin`, n'importe quel `kind` ; palette : « Lave à vagues ») : le haut du

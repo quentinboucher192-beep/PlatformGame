@@ -890,7 +890,7 @@
     70,
     255
    ],
-   "help": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne.",
+   "help": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant.",
    "id": "geyser",
    "layer": "gameplay",
    "name": "Geyser",
@@ -903,13 +903,15 @@
       "Eau",
       "Lave",
       "Acide de l'abîme",
-      "Eau glacée"
+      "Eau glacée",
+      "Sable"
      ],
      "options": [
       "water",
       "lava",
       "acid",
-      "icewater"
+      "icewater",
+      "sand"
      ],
      "since": "2.237.0",
      "type": "enum"

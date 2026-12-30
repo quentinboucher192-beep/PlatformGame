@@ -92120,6 +92120,12 @@
    ]
   },
   {
+   "fr": "Pilier de sable",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Pilote graphique",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -109957,6 +109963,12 @@
    "fr": "Sa voie s'ouvre avec le torse : Heartbreaker vaincu, la cage thoracique est brisée.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sable",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -128577,7 +128589,7 @@
    ]
   },
   {
-   "fr": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne.",
+   "fr": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
