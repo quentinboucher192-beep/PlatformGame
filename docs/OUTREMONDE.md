@@ -782,7 +782,12 @@ Le bestiaire de la Cité est livré avant que la région ouvre : ses créatures 
 « Outremonde › Cité des engrenages »), pas encore dans le monde. Elles portent `"outremonde": "cite"`. Ce sont des
 mécanismes de laiton, d'acier et d'émail qui battent chacun leur mesure : un temps vaut 0,4 s, et toute annonce dure
 deux temps (quatre pour Le treizième coup). Leurs salles sont écrites (`tools/levelgen/outremonde_cite.py`, 39 salles et
-l'antre) mais fermées (`OUVERTE = False`) ; `--ouvrir cite` les essaie.
+l'antre) mais fermées (`OUVERTE = False`) ; `--ouvrir cite` les essaie. Simulation 52 : son entrée (la salle sous la
+couture, où Nova sort du tuyau) est fermée par deux herses d'horloge (`power_gate` « time_slow »), du sol au plafond, de
+part et d'autre du tuyau : une herse ne se lève que pendant un Ralenti temporel lancé à 12 cases d'elle au plus, et retombe
+ensuite, jamais sur quelqu'un. Le Ralenti est au fond des Lacs du dessous : la Cité le demande vraiment.
+Son gardien (et ceux du Ciel, du Cristal et du Cœur) a son cri (`roar_cite`, `roar_ciel`, `roar_cristal`,
+`roar_coeur`, tools/assetgen/audio/sfx/outremonde.py) au lieu du rugissement de la campagne.
 
 | Créature | Déplacement | Ce qu'elle demande au joueur |
 |---|---|---|
@@ -985,8 +990,9 @@ chemin, la tablette de la Balise de rappel et sa leçon : une cabine fermée, un
 coffres hors du chemin, trois clés sur le chemin, des balises posées sur un pont, des recoins à forme. Toutes les
 traversées sont prouvées par le solveur (`outremonde_preuve.py tout … --salles` : 40 salles, 322 preuves). Pour
 l'essayer, avec la région du dessus : `python3 tools/levelgen/outremonde.py --ouvrir archipel --ouvrir ciel`.
-Le gardien donne son cœur de cristal ; le plan du téléporteur, prévu par outremonde_tablettes.py, n'existe pas encore
-comme objet.
+Le gardien donne son cœur de cristal et (simulation 52) le plan du téléporteur (`om_objet` « plantelep », caché jusqu'à son
+`bossDefeated`) : à l'établi de la base, avec 6 bois flottés, il fait le téléporteur (`telep`), qui ouvre du Seuil toutes
+les balises touchées d'une région encore fermée, pas seulement sa dernière (`Partie::teleporteur`, docs/OUTREMONDE_VOYAGE.md).
 
 ### Le Cœur de l'Outremonde (dernière région)
 
@@ -1259,7 +1265,9 @@ qu'en Ombre, par une `om_grille`), druses, éboulis (dalles qui cèdent jusqu'à
 tombent sous la voûte entre les corniches). La tablette de la Téléportation courte est au début du chemin, avec sa leçon
 dans la même salle : une alcôve à barrière, puis une alcôve entre deux lasers qui battent ; trois coffres de bois hors du
 chemin, leurs clés sur le chemin. Aucune barrière ne ferme un passage ; les recoins de l'Ombre sont des « forme_seule ».
-Le Prisme laisse un cœur de cristal : la clé du Cœur que lui prête le plan des tablettes n'existe pas encore comme objet.
+Le Prisme laisse un cœur de cristal et (simulation 52) la clé du Cœur (`om_objet` « clecoeur », cachée jusqu'à sa défaite) :
+elle ouvre la serrure de l'entrée du Cœur de l'Outremonde (`om_serrure`, deux portes de pierre chair autour du tuyau
+d'arrivée) et reste dans le sac.
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
@@ -1356,7 +1364,7 @@ marchent pas encore.
 | oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot, Niche des compagnons | la Brocante (étape 4, « La base ») |
 | oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
 | oui | Établi, Bois flotté (15 éclats pièce), Tapis | la Brocante pour l'établi et le bois ; l'établi pour le tapis (étape 4) |
-| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Téléporteur, Relique, Trophée | les nouvelles salles, le voyage |
+| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Relique, Trophée | les nouvelles salles, le voyage |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -2078,7 +2086,7 @@ trappe, les vend.
 | Niche des compagnons (2 × 1) | | Interagir (« Appeler ») : change de compagnon, donne un rôle par un collier (étape 5) ; les compagnons éclos qui ne suivent pas Nova y dorment | à la Brocante (120) ; une seule |
 | Établi (2 × 1) | | fabrication | à la Brocante |
 | Serre (3 × 2) | | graines de vie | construite et testée, éteinte tant qu'elle ne se trouve pas dans le monde |
-| Téléporteur (2 × 2) | | balises | pas encore (le voyage) |
+| Téléporteur (2 × 2) | | du Seuil, toutes les balises touchées d'une région encore fermée | à l'établi : le plan de l'Amiral fantôme et 6 bois flottés |
 
 ### Dans le code
 

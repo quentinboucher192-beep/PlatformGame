@@ -213,6 +213,7 @@ public:
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     void onPlayerRespawn(GameWorld& w) override;
     const PassageClosing* closingWait() const { return closing_.waiting ? &closing_ : nullptr; }
+    bool open() const { return broken_; }  // broken, dissolved, or (a herse d'horloge) raised
 
 private:
     void destroy(GameWorld& w);
