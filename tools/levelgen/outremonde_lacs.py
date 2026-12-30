@@ -86,14 +86,20 @@ def _plan(G):
     ch = _chemin(G)
     route = ch[:-1]  # the den aside
     ralenti = route[-2] if len(route) > 2 else route[-1] if len(route) > 1 else None  # the room by the den keeps its balise
-    hors = [r for r in _salles(G) if r not in ch and r not in G.balises and r != "gouffre"]
-    fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
+    # 800 salles par région: the rooms of the band under the region's grid (G.bande_neuve) have their own progression
+    # (G.progression_bande); the grid's plan is drawn without them, as it was delivered.
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    hors = [r for r in _salles(G) if r not in ch and r not in G.balises and r != "gouffre" and not neuve(r)]
+    fond = [r for r in hors if not [c for c in G.children.get(r, ()) if not neuve(c)]]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
     cles = [r for r in route[1:] if r != ralenti]
     cles = (cles + [r for r in hors if r not in coffres + cles])[:len(coffres)]
-    grandes = sorted((r for r in _salles(G) if r != "gouffre" and r not in (ch[:1] + [ralenti]) and r not in coffres + cles),
+    grandes = sorted((r for r in _salles(G) if r != "gouffre" and r not in (ch[:1] + [ralenti]) and r not in coffres + cles and not neuve(r)),
                      key=lambda r: (-G.rooms[r].cases[0] * G.rooms[r].cases[1], -G.rooms[r].cases[0], r))
     monture = [r for r in grandes if G.rooms[r].cases[0] >= 2][:3]
+    if hasattr(G, "progression_bande"):
+        bande = G.progression_bande(ID)
+        coffres, cles, monture = coffres + bande["coffres"], cles + bande["cles"], monture + bande["grandes"]
     _plan_cache.update({"chemin": ch, "ralenti": ralenti, "coffres": coffres, "cles": cles, "monture": monture})
     return _plan_cache
 
@@ -514,7 +520,7 @@ def batir(R, G):
     if R.id == plan["ralenti"]:
         gardes.append(_tablette(S))
     if R.id in plan["coffres"]:
-        gardes.append(_coffre(S, BOIS[plan["coffres"].index(R.id)]))
+        gardes.append(_coffre(S, BOIS[plan["coffres"].index(R.id) % len(BOIS)]))
     if R.id in plan["cles"]:
         gardes.append(_cle_bronze(S))
     if R.id == plan["chemin"][0]:
