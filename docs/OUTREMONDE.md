@@ -390,6 +390,15 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
+**Plus dangereuses (30 décembre).** Une passe du générateur, `tools/contentgen/outremonde_durcir.py`, règle toutes les
+créatures ordinaires (ni boss, ni monture) dans le même sens : des tirs ×1,5 plus rapides, davantage pour les tirs lents (un
+tir qui suit reste plus lent que Nova), des ruées 30 % plus vives, une détection ×1,5, une poursuite plus rapide et moins de
+temps mort entre deux attaques ; l'annonce de chaque attaque ne change pas. Selon la profondeur de la région, un cœur de
+plus au corps à corps dès la Forge noyée, et pour les tirs isolés et le contact dès les Cavernes de cristal (la distance au
+Seuil multiplie ensuite le tout comme avant). Quelques créatures par région ralentissent (la glu, le sable, le givre…) ou
+paralysent un instant (l'impact d'une onde au sol ou d'un bond) ; celles qui ne faisaient qu'appeler, maudire ou geler le
+sol ont reçu une vraie attaque. Seules la cupule (qui fuit) et le tuteur (le totem) ne se battent toujours pas.
+
 | Créature | Rôle dans le monde | Ce qu'elle demande au joueur |
 |---|---|---|
 | Radicelle | sol, zones faciles | elle trottine et pince : sauter par-dessus |
