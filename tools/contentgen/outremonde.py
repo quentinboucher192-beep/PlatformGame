@@ -46,6 +46,16 @@ pendu au plafond (fauchette), la coquille qui roule contre les murs (limaconne),
 graines qui prennent racine en mines (pendeloque, reprises : graines_minees), le treillage qui enferme (treillade, repris :
 treillage) et la racine qui court sous le sol (courtiliere). Ses règles sont toutes déjà dans le moteur.
 
+Septième région, « Le Ciel des épaves » (`"outremonde": "ciel"`) : huit créatures et leur gardien, L'Amiral fantôme (parties
+« regions » : son cœur-lanterne au milieu de la poitrine), leurs tirs (boulet, tonnelet, feu_follet, rafale, ancre, mitraille,
+boulet_rame) de animations/outremonde_projectiles_ciel.json. Une branche facultative des hauteurs, des épaves suspendues dans le
+vent, où Nova arrive avec l'Hélicoptère et ne trouve aucun pouvoir de combat neuf : les créatures s'y prennent avec ce qu'elle
+a déjà. Les mécaniques, toutes tournées vers le vide et le vent : la téléportation à côté de Nova (moussaillon), le boulet qui
+rebondit sur le pont (canonnet), l'aura qui attire vers elle (ancrelle, `pullAura` > 0), la rafale qui repousse (voilure, repris
+par le gardien : vent_arriere), la flamme qui passe et revient (lanterneau, `phase`, et son feu follet qui suit), le rayon qui
+balaie le pont (vigie, `laser` et `sweepDegrees`), le tonnelet à mèche (poudrin, `fuse`) et la gaffe qui tire Nova vers elle
+(gaffeline, `vortex`, puis une ruée). Elles restent hors du monde tant que la région n'a pas ses salles.
+
 Dernière région, « Le Cœur de l'Outremonde » (`"outremonde": "coeur"`) : huit créatures et leur gardien, Le Cœur lui-même
 (RIGS « coeur_lui_meme »), leurs tirs (fil_coeur, perle_huit, goutte_coeur) de animations/outremonde_projectiles_coeur.json.
 Des nœuds des huit fils autour d'un cœur qui bat : rien de neuf à apprendre, tout est noué. L'écho de Nova (`shadow`) y sert pour
@@ -70,6 +80,7 @@ SLAG, SLAG_HOT, SLAG_WHITE = "#a6ff1f", "#d4ff4a", "#f2ffd0"  # la scorie de ver
 CORAL, CORAL_PALE, CORAL_WHITE = "#ff9a8c", "#ffb3a6", "#ffcfc6"  # le cœur corail, de plus en plus pâle
 SKY = "#ffe066"  # l'éclair des Nuages
 ORCHID, ORCHID_PALE, ORCHID_WHITE = "#e070ff", "#f0b0ff", "#fbe8ff"  # le cœur orchidée du Cœur, de plus en plus clair
+FOLLET, FOLLET_PALE, FOLLET_WHITE = "#5ff0d8", "#9ff2e0", "#e4fff8"  # le feu follet des épaves, de plus en plus pâle
 J_ORCHID, J_ORCHID_HOT, J_ORCHID_WHITE = "#e07cff", "#f0a8ff", "#fbe4ff"  # le cœur orchidée des Jardins, de plus en plus clair
 DEW = "#9ff0ff"  # la rosée qui monte
 
@@ -2364,11 +2375,170 @@ def coeur_lui_meme():
     return d
 
 
+
+# ====================================================================== le ciel des épaves
+def ciel():
+    """Septième région, « Le Ciel des épaves » : huit créatures des épaves suspendues (le docstring du module)."""
+    # Un fantôme flotte : volant (« fly »), il se téléporte près de Nova (powers.teleport) et rend le coup de son faubert.
+    moussaillon = enemy(
+        "moussaillon", "Moussaillon",
+        "Le fantôme d'un mousse qui n'a jamais quitté son épave. Il disparaît, reparaît juste à côté de toi et frappe de son "
+        "faubert : retourne-toi.",
+        "flying", [12, 20], 3,
+        [_atk("coup_de_faubert", "Coup de faubert", "melee", 1, 26, 0.5, 0.2, 0.6, 1.8, *CLASSIC, knockback=170,
+              sound="sounds/slime_split.wav")],
+        flying=True, movement="fly", speed=40, chase=1.3, knockback=0.2, detect=180, attack_range=26, lose=260,
+        preferred=40, score=150, drops=[energy(0.3)], light=FOLLET, radius=26)
+    moussaillon["powers"]["teleport"] = {"enabled": True, "cooldown": 4.5, "range": 90}
+    # bounces : le boulet roule sur le pont en sautillant ; il s'arrête de lui-même au bout de deux rebonds.
+    canonnet = enemy(
+        "canonnet", "Canonnet",
+        "Un petit canon de pont revenu à la vie. Il allume sa mèche, recule et lâche un boulet qui rebondit sur le pont.",
+        "turret", [22, 16], 5,
+        [_atk("boulet_de_pont", "Boulet de pont", "arc", 1, 220, 0.8, 0.2, 0.7, 3.0, *CLASSIC, projectile="boulet",
+              projectileSpeed=210, gravity=420, count=1, spread=0, lead=0.2, bounces=2, bounceSpeed=0.75,
+              bounceDamping=0.45, projectileRadius=5, origin=[13, -16], knockback=170, hitEffect="rock_shatter",
+              sound="sounds/bomb_explode.wav")],
+        movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=230, attack_range=220, lose=280,
+        preferred=0, score=190, drops=[energy(0.35)], light=FOLLET, radius=26)
+    # Force positive : l'aura attire (elle traverse les murs) ; près d'un bord, s'éloigner en courant.
+    ancrelle = enemy(
+        "ancrelle", "Ancrelle",
+        "Une ancre vivante qui se dandine sur sa couronne. Autour d'elle, le pont glisse vers elle : ne t'arrête pas près du bord.",
+        "heavy", [26, 30], 7,
+        [_atk("coup_de_couronne", "Coup de couronne", "slam", 2, 70, 0.8, 0.3, 0.9, 2.8, *CLASSIC, projectileSpeed=150,
+              knockback=230, sound="sounds/golem_slam.wav")],
+        speed=18, chase=1.0, knockback=0.9, detect=170, attack_range=70, lose=250, preferred=60, score=230,
+        drops=[energy(0.4), health(0.1)], light=FOLLET, radius=28)
+    ancrelle["pullAura"] = {"radius": 96, "strength": 70}
+    # La rafale de l'Éventaille, plus forte : sur un pont d'épave, elle pousse vers le vide.
+    voilure = enemy(
+        "voilure", "Voilure",
+        "Une voile déchirée qui vole sur sa vergue. Elle se creuse, puis se gonfle et souffle : sur le pont, c'est vers le vide.",
+        "flying", [22, 22], 4,
+        [_atk("coup_de_vent", "Coup de vent", "gust", 1, 170, 0.9, 2.0, 0.9, 4.6, *CLASSIC, pull=120, duration=2.0,
+              burstInterval=0.6, count=1, spread=8, projectileSpeed=70, projectile="rafale", knockback=140,
+              sound="sounds/inhale.wav")],
+        flying=True, movement="fly", reaction="keepDistance", speed=40, chase=1.0, knockback=0, detect=210, attack_range=170,
+        lose=260, preferred=110, score=200, drops=[energy(0.4)], light=FOLLET, radius=30)
+    # Comme l'Affleurine : par moments elle n'est plus tout à fait là ; son feu follet, lui, suit Nova.
+    lanterneau = enemy(
+        "lanterneau", "Lanterneau",
+        "Un fanal de bord qui flotte sans son crochet. Par moments, il n'est plus tout à fait là : frappe-le quand il revient.",
+        "flying", [12, 16], 3,
+        [_atk("feu_follet", "Feu follet", "projectile", 1, 190, 0.7, 0.2, 0.6, 3.0, *CLASSIC, projectile="feu_follet",
+              projectileSpeed=55, gravity=0, count=1, spread=0, homing=2.6, homingTime=2.4, origin=[8, -10],
+              projectileRadius=5, knockback=130, hitEffect="hit_spark", sound="sounds/wisp_teleport.wav")],
+        flying=True, movement="fly", reaction="keepDistance", speed=44, chase=1.0, knockback=0.2, detect=210,
+        attack_range=190, lose=260, preferred=110, score=180, drops=[energy(0.35)], light=FOLLET, radius=34)
+    lanterneau["phase"] = {"phaseSeconds": 1.6, "cycleSeconds": 4.8, "telegraph": 0.5}
+    # Le rayon part de la longue-vue (origin) et balaie 70° : passer dessous, ou sauter par-dessus.
+    vigie = enemy(
+        "vigie", "Vigie",
+        "La vigie d'une épave, qui n'est jamais descendue de son nid. Sa longue-vue balaie le pont d'un rayon brûlant.",
+        "turret", [18, 34], 5,
+        [_atk("longue_vue_ardente", "Longue-vue ardente", "laser", 1, 160, 0.9, 0.7, 0.8, 3.4, *CLASSIC, laserLength=160,
+              sweepDegrees=70, origin=[13, -35], beamWidth=6, color=FOLLET, knockback=160, sound="sounds/supernova.wav")],
+        movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=200, attack_range=160, lose=260,
+        preferred=0, score=210, drops=[energy(0.4)], light=FOLLET, radius=30)
+    # fuse : le tonnelet se pose, compte et saute ; l'Onde ou un coup l'éloigne (il recommence son compte plus loin).
+    poudrin = enemy(
+        "poudrin", "Poudrin",
+        "Un rat de cale qui s'est glissé dans un tonneau de poudre et n'en est jamais ressorti. Il lance un tonnelet qui se "
+        "pose, compte et saute.",
+        "ground", [14, 14], 3,
+        [_atk("tonnelet_lance", "Tonnelet lancé", "arc", 2, 160, 0.7, 0.2, 0.7, 3.4, *CLASSIC, projectile="tonnelet",
+              projectileSpeed=170, gravity=420, count=1, spread=0, lead=0.3, fuse=2.0, explosionRadius=34, origin=[0, -14],
+              projectileRadius=5, knockback=220, sound="sounds/boomerang_throw.wav")],
+        reaction="keepDistance", speed=38, chase=1.2, knockback=0.3, detect=180, attack_range=160, lose=250,
+        preferred=110, score=190, drops=[energy(0.35)], light=FOLLET, radius=24)
+    # Elle jette son crochet (vortex : Nova est tirée vers elle 1,4 s), puis pique de sa pointe.
+    gaffeline = enemy(
+        "gaffeline", "Gaffeline",
+        "Une gaffe de bord qui a pris vie, entourée d'une écharpe de brume. Elle jette son crochet et te tire vers elle, puis "
+        "pique.",
+        "flying", [14, 20], 4,
+        [_atk("crochet_jete", "Crochet jeté", "vortex", 0, 150, 0.8, 0.2, 0.8, 5.0, *CLASSIC, pull=80, duration=1.4,
+              knockback=0, sound="sounds/lever.wav"),
+         _atk("coup_de_gaffe", "Coup de gaffe", "lunge", 1, 80, 0.5, 0.35, 0.7, 2.4, *CLASSIC, lungeSpeed=240, minRange=0,
+              knockback=200)],
+        flying=True, movement="fly", reaction="keepDistance", speed=46, chase=1.2, knockback=0.3, detect=200,
+        attack_range=150, lose=260, preferred=100, score=210, drops=[energy(0.4)], light=FOLLET, radius=26)
+    # Le moussaillon d'abord : le gardien l'appelle.
+    return [moussaillon, canonnet, ancrelle, voilure, lanterneau, vigie, poudrin, gaffeline]
+
+
+# ====================================================================== le gardien du ciel
+def amiral_fantome():
+    """Le gardien du Ciel des épaves : le fantôme de l'amiral qui a coulé toute la flotte dans le ciel et la passe encore en revue.
+    Il vole au-dessus des ponts ; Nova a l'Hélicoptère, mais aucun pouvoir de combat neuf : tout se gagne avec ce qu'elle a.
+
+    Sa mécanique : « le vent arrière ». Sa rafale repousse Nova vers le bord des épaves ; ses bordées et sa mitraille tombent
+    en files qui laissent toujours une place ; son ancre rebondit sur les ponts ; ses boulets ramés ondulent. Son cœur, une
+    lanterne au milieu de sa poitrine, est son point faible (× 2) ; son habit, un blindage (× 0,5)."""
+    attacks = [
+        _atk("coup_de_sabre", "Coup de sabre", "melee", 2, 84, 0.75, 0.3, 0.7, 2.6, "telegraph_sabre", "sabre",
+             knockback=260, sound="sounds/golem_slam.wav"),
+        # Trois boulets en éventail, deux fois : lead 0, ils partent là où est Nova quand il crie « Feu ! ».
+        _atk("bordee", "Bordée", "spread", 1, 520, 0.8, 0.8, 0.55, 3.0, "telegraph_bordee", "bordee", projectile="boulet",
+             projectileSpeed=200, gravity=0, count=3, spread=28, bursts=2, burstInterval=0.5, lead=0, projectileRadius=6,
+             origin=[56, -62], knockback=150, hitEffect="rock_shatter", sound="sounds/bomb_explode.wav"),
+        _atk("ancre_jetee", "Ancre jetée", "arc", 2, 520, 0.85, 0.3, 0.6, 3.6, "telegraph_bordee", "bordee", minRange=100,
+             projectile="ancre", projectileSpeed=230, gravity=520, count=1, spread=0, lead=0.4, bounces=2, bounceSpeed=0.7,
+             bounceDamping=0.4, projectileRadius=7, origin=[30, -60], knockback=220, hitEffect="rock_shatter",
+             sound="sounds/story_stone.wav"),
+        # La rafale de la Voilure, en grand : elle pousse Nova vers le bord de l'épave 2,4 s.
+        _atk("vent_arriere", "Vent arrière", "gust", 1, 520, 0.9, 2.4, 0.8, 5.5, "telegraph_vent", "vent", weight=1.5,
+             pull=140, duration=2.4, burstInterval=0.5, count=1, spread=10, projectileSpeed=80, projectile="rafale",
+             origin=[20, -80], knockback=150, sound="sounds/inhale.wav"),
+        _atk("appel_de_l_equipage", "Appel de l'équipage", "summon", 0, 900, 0.9, 0.4, 0.8, 11, "telegraph_appel", "appel",
+             summonId="moussaillon", summonCount=2, maxSummoned=3, sound="sounds/boss_roar.wav"),
+        # Six balles en file autour de Nova, l'une après l'autre (stagger), aucune sur elle : nombre pair.
+        _atk("mitraille", "Mitraille", "rain", 1, 640, 0.85, 1.3, 0.5, 3.4, "telegraph_bordee", "bordee", projectile="mitraille",
+             projectileSpeed=180, gravity=600, count=6, spread=60, stagger=0.12, rainHeight=110, lead=0.5,
+             projectileRadius=5, knockback=130, warningEffect="shockwave_dust", hitEffect="rock_shatter",
+             sound="sounds/story_tick.wav"),
+        _atk("boulets_rames", "Boulets ramés", "projectile", 2, 520, 0.9, 0.3, 0.6, 3.8, "telegraph_bordee", "bordee",
+             projectile="boulet_rame", projectileSpeed=150, gravity=0, count=1, spread=0, lead=0, wave=22, waveFrequency=1.4,
+             projectileRadius=7, origin=[56, -62], knockback=200, hitEffect="rock_shatter", sound="sounds/boomerang_throw.wav"),
+    ]
+    first = ["coup_de_sabre", "bordee", "ancre_jetee", "vent_arriere"]
+    second = ["coup_de_sabre", "bordee", "vent_arriere", "appel_de_l_equipage", "mitraille"]
+    third = first + ["appel_de_l_equipage", "mitraille", "boulets_rames"]
+    d = enemy("amiral_fantome", "L'Amiral fantôme",
+              "Il a perdu toute sa flotte dans le ciel, et il la passe encore en revue. Son cœur brille comme le fanal de "
+              "son vaisseau amiral.",
+              "miniboss", [56, 80], 96, attacks, flying=True, movement="fly", reaction="keepDistance", speed=90, chase=1.2,
+              contact=2, knockback=1, detect=420, attack_range=240, lose=2400, preferred=140,
+              mult={"charge_shot": 1.2, "wave": 1.2}, score=7000, drops=[health(1.0), energy(1.0)], light=FOLLET,
+              radius=120, sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    d["boss"] = {"title": "L'AMIRAL FANTÔME, MAÎTRE DU CIEL DES ÉPAVES", "barColor": "#3fd0c0", "enrageTime": 75, "phases": [
+        phase("La revue des épaves", 1.0, first, lightColor=FOLLET),
+        phase("Tout l'équipage sur le pont", 0.66, second, 1.1, 0.88,
+              "L'Amiral fantôme appelle son équipage : la mitraille pleut sur le pont !", summon=True, lightColor=FOLLET_PALE),
+        phase("Le vaisseau amiral sombre", 0.33, third, 1.2, 0.72,
+              "Le vaisseau amiral sombre : l'Amiral frappe coup sur coup ! Tiens-toi loin du bord.", combo=2, telegraph=1.2,
+              lightColor=FOLLET_WHITE),
+    ]}
+    # Ses parties sont des régions de son dessin au repos (136x118, pivot [66, 114]) : le cœur-lanterne au milieu de la
+    # poitrine, le bicorne, l'habit sous la ceinture ; le reste (tête, buste, bras, sabre) est son corps.
+    d["parts"] = {"profile": "regions", "regions": [
+        {"name": "cœur", "poly": [55, 43, 70, 43, 70, 59, 55, 59]},
+        {"name": "bicorne", "poly": [40, 6, 86, 6, 86, 25, 40, 25]},
+        {"name": "habit", "poly": [30, 66, 92, 66, 92, 118, 30, 118]},
+        {"name": "corps", "poly": [20, 20, 120, 20, 120, 66, 20, 66], "rest": True}],
+        "roles": {"cœur": {"role": "weak", "damage": 2}, "bicorne": {"role": "normal", "damage": 1},
+                  "habit": {"role": "armour", "damage": 0.5}, "corps": {"role": "normal", "damage": 1}}}
+    d["partsFromVersion"] = 17
+    return d
+
+
 def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()]), ("coeur", coeur() + [coeur_lui_meme()]), ("jardins", jardins() + [jardinier_renverse()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel())):
+                            ("lacs", lacs() + [leviathan_pale()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel()),
+                            ("ciel", ciel() + [amiral_fantome()]), ("jardins", jardins() + [jardinier_renverse()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

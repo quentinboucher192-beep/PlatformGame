@@ -1,0 +1,91 @@
+{
+  "format": "cosmic.enemy",
+  "id": "canonnet",
+  "name": "Canonnet",
+  "description": "Un petit canon de pont revenu à la vie. Il allume sa mèche, recule et lâche un boulet qui rebondit sur le pont.",
+  "family": "turret",
+  "animation": "animations/canonnet.json",
+  "size": [
+    22,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 230,
+  "attackRange": 220,
+  "loseRange": 280,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "boulet_de_pont",
+      "name": "Boulet de pont",
+      "type": "arc",
+      "damage": 1,
+      "range": 220,
+      "telegraph": 0.8,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "boulet",
+      "projectileSpeed": 210,
+      "gravity": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.2,
+      "bounces": 2,
+      "bounceSpeed": 0.75,
+      "bounceDamping": 0.45,
+      "projectileRadius": 5,
+      "origin": [
+        13,
+        -16
+      ],
+      "knockback": 170,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/bomb_explode.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}

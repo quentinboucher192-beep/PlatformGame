@@ -5711,6 +5711,18 @@
    ]
   },
   {
+   "fr": "Ancre jetée",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "Ancrelle",
+   "where": [
+    "data/enemies/ancrelle.json"
+   ]
+  },
+  {
    "fr": "Ancres",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -6622,6 +6634,12 @@
    "fr": "appel d'une fonction virtuelle pure (objet en cours de destruction ?)",
    "where": [
     "engine/core/CrashGuard.cpp"
+   ]
+  },
+  {
+   "fr": "Appel de l'équipage",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -14548,6 +14566,12 @@
    ]
   },
   {
+   "fr": "bicorne",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Bien",
    "where": [
     "game/online/RaidReviews.cpp"
@@ -15203,6 +15227,12 @@
    ]
   },
   {
+   "fr": "Bordée",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Bosnie-Herzégovine",
    "where": [
     "data/online/countries.json",
@@ -15729,6 +15759,18 @@
    "fr": "Boules de feu",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Boulet de pont",
+   "where": [
+    "data/enemies/canonnet.json"
+   ]
+  },
+  {
+   "fr": "Boulets ramés",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -17906,6 +17948,12 @@
    "fr": "Canon rotatif",
    "where": [
     "data/enemies/titan.json"
+   ]
+  },
+  {
+   "fr": "Canonnet",
+   "where": [
+    "data/enemies/canonnet.json"
    ]
   },
   {
@@ -23968,6 +24016,12 @@
    ]
   },
   {
+   "fr": "ciel",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "Ciel des épaves",
    "where": [
     "data/outremonde/objets.json"
@@ -28983,6 +29037,7 @@
   {
    "fr": "corps",
    "where": [
+    "data/enemies/amiral_fantome.json",
     "data/enemies/phenix.json"
    ]
   },
@@ -29861,6 +29916,12 @@
    ]
   },
   {
+   "fr": "Coup de couronne",
+   "where": [
+    "data/enemies/ancrelle.json"
+   ]
+  },
+  {
    "fr": "Coup de cymbale",
    "where": [
     "data/enemies/cymbalune.json"
@@ -29870,6 +29931,18 @@
    "fr": "Coup de cétoine",
    "where": [
     "data/enemies/cetoine.json"
+   ]
+  },
+  {
+   "fr": "Coup de faubert",
+   "where": [
+    "data/enemies/moussaillon.json"
+   ]
+  },
+  {
+   "fr": "Coup de gaffe",
+   "where": [
+    "data/enemies/gaffeline.json"
    ]
   },
   {
@@ -29948,6 +30021,12 @@
    ]
   },
   {
+   "fr": "Coup de sabre",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Coup de ses règles de raid (son antre)",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
@@ -29993,6 +30072,12 @@
    "fr": "Coup de tronc",
    "where": [
     "data/enemies/pleure_seve.json"
+   ]
+  },
+  {
+   "fr": "Coup de vent",
+   "where": [
+    "data/enemies/voilure.json"
    ]
   },
   {
@@ -31174,6 +31259,12 @@
    ]
   },
   {
+   "fr": "Crochet jeté",
+   "where": [
+    "data/enemies/gaffeline.json"
+   ]
+  },
+  {
    "fr": "Crochets",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -32225,6 +32316,7 @@
   {
    "fr": "cœur",
    "where": [
+    "data/enemies/amiral_fantome.json",
     "data/enemies/asterion_coeur.json",
     "data/enemies/astrarque.json",
     "data/enemies/heartbreaker.json",
@@ -46156,6 +46248,7 @@
    "fr": "Feu follet",
    "where": [
     "data/achievements/achievements.json",
+    "data/enemies/lanterneau.json",
     "game/companion/Companion.cpp"
    ]
   },
@@ -49148,6 +49241,12 @@
    "where": [
     "data/online/countries.json",
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Gaffeline",
+   "where": [
+    "data/enemies/gaffeline.json"
    ]
   },
   {
@@ -53094,6 +53193,12 @@
    ]
   },
   {
+   "fr": "habit",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Habitant du cosmos",
    "where": [
     "data/achievements/achievements.json"
@@ -54902,6 +55007,12 @@
    "fr": "III",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Il a perdu toute sa flotte dans le ciel, et il la passe encore en revue. Son cœur brille comme le fanal de son vaisseau amiral.",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -59030,6 +59141,24 @@
    "fr": "L'alerte et la notification de réparation s'accordent au nom du monde (« Les Ruines d'Aethra sont réparées »).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "L'Amiral fantôme",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "L'Amiral fantôme appelle son équipage : la mitraille pleut sur le pont !",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "L'AMIRAL FANTÔME, MAÎTRE DU CIEL DES ÉPAVES",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -63762,6 +63891,12 @@
    ]
   },
   {
+   "fr": "La revue des épaves",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "La Roncière",
    "where": [
     "data/enemies/ronciere.json"
@@ -64487,6 +64622,12 @@
    ]
   },
   {
+   "fr": "La vigie d'une épave, qui n'est jamais descendue de son nid. Sa longue-vue balaie le pont d'un rayon brûlant.",
+   "where": [
+    "data/enemies/vigie.json"
+   ]
+  },
+  {
    "fr": "La voile claque",
    "where": [
     "data/enemies/haute_voile.json"
@@ -64870,6 +65011,12 @@
    "fr": "Lanterne du fondeur",
    "where": [
     "data/levels/pyralis_04.json"
+   ]
+  },
+  {
+   "fr": "Lanterneau",
+   "where": [
+    "data/enemies/lanterneau.json"
    ]
   },
   {
@@ -65730,6 +65877,12 @@
    "fr": "Le ciel des Confins pleut des cendres !",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Le Ciel des épaves",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -66827,6 +66980,12 @@
    "fr": "Le Dôme est injoignable pour l'instant.",
    "where": [
     "ui/screens/HorlogerDome.cpp"
+   ]
+  },
+  {
+   "fr": "Le fantôme d'un mousse qui n'a jamais quitté son épave. Il disparaît, reparaît juste à côté de toi et frappe de son faubert : retourne-toi.",
+   "where": [
+    "data/enemies/moussaillon.json"
    ]
   },
   {
@@ -70750,6 +70909,18 @@
    "fr": "Le téléchargement de l'installateur s'écrit directement sur le disque : plus de plantage faute de mémoire.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Le vaisseau amiral sombre",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "Le vaisseau amiral sombre : l'Amiral frappe coup sur coup ! Tiens-toi loin du bord.",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -75566,6 +75737,12 @@
    ]
   },
   {
+   "fr": "Longue-vue ardente",
+   "where": [
+    "data/enemies/vigie.json"
+   ]
+  },
+  {
    "fr": "Longueur (px)",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp",
@@ -78622,6 +78799,12 @@
    ]
   },
   {
+   "fr": "Mitraille",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Mode",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp",
@@ -80399,6 +80582,12 @@
    "fr": "Moulinet de pales",
    "where": [
     "data/enemies/eperviere.json"
+   ]
+  },
+  {
+   "fr": "Moussaillon",
+   "where": [
+    "data/enemies/moussaillon.json"
    ]
   },
   {
@@ -87263,6 +87452,12 @@
    ]
   },
   {
+   "fr": "Outremonde › Ciel des épaves",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
    "fr": "Outremonde › Conduits",
    "where": [
     "ui/widgets/FolderList.cpp"
@@ -93322,6 +93517,12 @@
    ]
   },
   {
+   "fr": "Planches d'épave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Plane au-dessus de vous",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -96191,6 +96392,12 @@
    "fr": "Potentiel : {0} sections sur {1} mesurées",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Poudrin",
+   "where": [
+    "data/enemies/poudrin.json"
    ]
   },
   {
@@ -123546,6 +123753,12 @@
    ]
   },
   {
+   "fr": "Tonnelet lancé",
+   "where": [
+    "data/enemies/poudrin.json"
+   ]
+  },
+  {
    "fr": "Tonnelle d'épines",
    "where": [
     "data/enemies/jardinier.json"
@@ -124393,6 +124606,12 @@
    "fr": "Tout l'entraînement",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Tout l'équipage sur le pont",
+   "where": [
+    "data/enemies/amiral_fantome.json"
    ]
   },
   {
@@ -127778,6 +127997,12 @@
    ]
   },
   {
+   "fr": "Un fanal de bord qui flotte sans son crochet. Par moments, il n'est plus tout à fait là : frappe-le quand il revient.",
+   "where": [
+    "data/enemies/lanterneau.json"
+   ]
+  },
+  {
    "fr": "Un feu vert monte de son cœur de magma !",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -128449,6 +128674,12 @@
    ]
   },
   {
+   "fr": "Un petit canon de pont revenu à la vie. Il allume sa mèche, recule et lâche un boulet qui rebondit sur le pont.",
+   "where": [
+    "data/enemies/canonnet.json"
+   ]
+  },
+  {
    "fr": "Un petit de la couvée de Pyrrhax, né d'une écaille brûlante. Il crache des boules de feu.",
    "where": [
     "data/enemies/dragonnet.json"
@@ -128633,6 +128864,12 @@
    "fr": "Un raid de clan se rejoint sur invitation du clan qui l'organise.",
    "where": [
     "server/src/raids.ts"
+   ]
+  },
+  {
+   "fr": "Un rat de cale qui s'est glissé dans un tonneau de poudre et n'en est jamais ressorti. Il lance un tonnelet qui se pose, compte et saute.",
+   "where": [
+    "data/enemies/poudrin.json"
    ]
   },
   {
@@ -129181,6 +129418,12 @@
    "fr": "Une alcôve protégée par le plasma !",
    "where": [
     "data/levels/sylvanox_01.json"
+   ]
+  },
+  {
+   "fr": "Une ancre vivante qui se dandine sur sa couronne. Autour d'elle, le pont glisse vers elle : ne t'arrête pas près du bord.",
+   "where": [
+    "data/enemies/ancrelle.json"
    ]
   },
   {
@@ -129863,6 +130106,12 @@
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Une gaffe de bord qui a pris vie, entourée d'une écharpe de brume. Elle jette son crochet et te tire vers elle, puis pique.",
+   "where": [
+    "data/enemies/gaffeline.json"
    ]
   },
   {
@@ -130938,6 +131187,12 @@
    "fr": "Une vieille souche qui marche : elle se cache derrière son bras d'écorce et frappe le sol pour lancer une onde.",
    "where": [
     "data/enemies/souchard.json"
+   ]
+  },
+  {
+   "fr": "Une voile déchirée qui vole sur sa vergue. Elle se creuse, puis se gonfle et souffle : sur le pont, c'est vers le vide.",
+   "where": [
+    "data/enemies/voilure.json"
    ]
   },
   {
@@ -132632,6 +132887,12 @@
    ]
   },
   {
+   "fr": "Vent arrière",
+   "where": [
+    "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
    "fr": "Vent des aurores",
    "where": [
     "data/music/tracks.json"
@@ -132701,6 +132962,12 @@
    "fr": "Verglas de fond",
    "where": [
     "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
+   "fr": "Vergue d'épave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -133878,6 +134145,12 @@
    ]
   },
   {
+   "fr": "Vigie",
+   "where": [
+    "data/enemies/vigie.json"
+   ]
+  },
+  {
    "fr": "Vignette",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp"
@@ -134606,6 +134879,12 @@
    "fr": "Voilesel",
    "where": [
     "data/enemies/voilesel.json"
+   ]
+  },
+  {
+   "fr": "Voilure",
+   "where": [
+    "data/enemies/voilure.json"
    ]
   },
   {

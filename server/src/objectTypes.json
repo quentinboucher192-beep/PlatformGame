@@ -38,7 +38,7 @@
       "Banc de nuage",
       "Calcaire des Lacs",
       "Pierre chair",
-      "Terre suspendue"
+      "Planches d'épave"
      ],
      "options": [
       "ruin_stone",
@@ -59,7 +59,7 @@
       "cloud_bank",
       "pale_limestone",
       "heart_stone",
-      "hanging_loam"
+      "wreck_plank"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -136,7 +136,7 @@
       "Petit nuage",
       "Corniche de calcite",
       "Tresse tendue",
-      "Poutre de treillage"
+      "Vergue d'épave"
      ],
      "options": [
       "ruin_bridge",
@@ -152,7 +152,7 @@
       "cloud_puff",
       "calcite_ledge",
       "braid_ledge",
-      "garden_trellis"
+      "wreck_spar"
      ],
      "since": "2.172.0",
      "type": "enum"

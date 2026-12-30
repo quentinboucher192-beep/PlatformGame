@@ -164,6 +164,35 @@
    ]
   },
   {
+   "id": "ancrelle",
+   "name": "Ancrelle",
+   "region": "ciel",
+   "animation": "animations/ancrelle.json",
+   "size": [
+    26,
+    30
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_couronne",
+     "name": "Coup de couronne",
+     "type": "slam",
+     "damage": 2,
+     "range": 70,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.9,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 150,
+     "knockback": 230,
+     "sound": "sounds/golem_slam.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "aubier",
    "name": "Aubier",
    "region": "racines",
@@ -855,6 +884,50 @@
      "projectileSpeed": 110,
      "knockback": 190,
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "canonnet",
+   "name": "Canonnet",
+   "region": "ciel",
+   "animation": "animations/canonnet.json",
+   "size": [
+    22,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "boulet_de_pont",
+     "name": "Boulet de pont",
+     "type": "arc",
+     "damage": 1,
+     "range": 220,
+     "telegraph": 0.8,
+     "active": 0.2,
+     "recover": 0.7,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "boulet",
+     "projectileSpeed": 210,
+     "gravity": 420,
+     "count": 1,
+     "spread": 0,
+     "lead": 0.2,
+     "bounces": 2,
+     "bounceSpeed": 0.75,
+     "bounceDamping": 0.45,
+     "projectileRadius": 5,
+     "origin": [
+      13,
+      -16
+     ],
+     "knockback": 170,
+     "hitEffect": "rock_shatter",
+     "sound": "sounds/bomb_explode.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_ciel.json"
     }
    ]
   },
@@ -1919,6 +1992,53 @@
    ]
   },
   {
+   "id": "gaffeline",
+   "name": "Gaffeline",
+   "region": "ciel",
+   "animation": "animations/gaffeline.json",
+   "size": [
+    14,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "crochet_jete",
+     "name": "Crochet jeté",
+     "type": "vortex",
+     "damage": 0,
+     "range": 150,
+     "telegraph": 0.8,
+     "active": 0.2,
+     "recover": 0.8,
+     "cooldown": 5,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "pull": 80,
+     "duration": 1.4,
+     "knockback": 0,
+     "sound": "sounds/lever.wav",
+     "des": 0
+    },
+    {
+     "id": "coup_de_gaffe",
+     "name": "Coup de gaffe",
+     "type": "lunge",
+     "damage": 1,
+     "range": 80,
+     "telegraph": 0.5,
+     "active": 0.35,
+     "recover": 0.7,
+     "cooldown": 2.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 240,
+     "minRange": 0,
+     "knockback": 200,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "girovanne",
    "name": "Girovanne",
    "region": "conduits",
@@ -2495,6 +2615,48 @@
      "lungeSpeed": 200,
      "knockback": 140,
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "lanterneau",
+   "name": "Lanterneau",
+   "region": "ciel",
+   "animation": "animations/lanterneau.json",
+   "size": [
+    12,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "feu_follet",
+     "name": "Feu follet",
+     "type": "projectile",
+     "damage": 1,
+     "range": 190,
+     "telegraph": 0.7,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 3,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "feu_follet",
+     "projectileSpeed": 55,
+     "gravity": 0,
+     "count": 1,
+     "spread": 0,
+     "homing": 2.6,
+     "homingTime": 2.4,
+     "origin": [
+      8,
+      -10
+     ],
+     "projectileRadius": 5,
+     "knockback": 130,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/wisp_teleport.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_ciel.json"
     }
    ]
   },
@@ -3124,6 +3286,34 @@
    ]
   },
   {
+   "id": "moussaillon",
+   "name": "Moussaillon",
+   "region": "ciel",
+   "animation": "animations/moussaillon.json",
+   "size": [
+    12,
+    20
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_faubert",
+     "name": "Coup de faubert",
+     "type": "melee",
+     "damage": 1,
+     "range": 26,
+     "telegraph": 0.5,
+     "active": 0.2,
+     "recover": 0.6,
+     "cooldown": 1.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 170,
+     "sound": "sounds/slime_split.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "murelle",
    "name": "Mûrelle",
    "region": "racines",
@@ -3699,6 +3889,48 @@
      "knockback": 220,
      "sound": "sounds/shield_block.wav",
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "poudrin",
+   "name": "Poudrin",
+   "region": "ciel",
+   "animation": "animations/poudrin.json",
+   "size": [
+    14,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "tonnelet_lance",
+     "name": "Tonnelet lancé",
+     "type": "arc",
+     "damage": 2,
+     "range": 160,
+     "telegraph": 0.7,
+     "active": 0.2,
+     "recover": 0.7,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "tonnelet",
+     "projectileSpeed": 170,
+     "gravity": 420,
+     "count": 1,
+     "spread": 0,
+     "lead": 0.3,
+     "fuse": 2,
+     "explosionRadius": 34,
+     "origin": [
+      0,
+      -14
+     ],
+     "projectileRadius": 5,
+     "knockback": 220,
+     "sound": "sounds/boomerang_throw.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_ciel.json"
     }
    ]
   },
@@ -4735,6 +4967,42 @@
    ]
   },
   {
+   "id": "vigie",
+   "name": "Vigie",
+   "region": "ciel",
+   "animation": "animations/vigie.json",
+   "size": [
+    18,
+    34
+   ],
+   "attacks": [
+    {
+     "id": "longue_vue_ardente",
+     "name": "Longue-vue ardente",
+     "type": "laser",
+     "damage": 1,
+     "range": 160,
+     "telegraph": 0.9,
+     "active": 0.7,
+     "recover": 0.8,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "laserLength": 160,
+     "sweepDegrees": 70,
+     "origin": [
+      13,
+      -35
+     ],
+     "beamWidth": 6,
+     "color": "#5ff0d8",
+     "knockback": 160,
+     "sound": "sounds/supernova.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "virebise",
    "name": "Virebise",
    "region": "nuages",
@@ -4864,6 +5132,42 @@
      "knockback": 150,
      "sound": "sounds/bat_screech.wav",
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "voilure",
+   "name": "Voilure",
+   "region": "ciel",
+   "animation": "animations/voilure.json",
+   "size": [
+    22,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_vent",
+     "name": "Coup de vent",
+     "type": "gust",
+     "damage": 1,
+     "range": 170,
+     "telegraph": 0.9,
+     "active": 2,
+     "recover": 0.9,
+     "cooldown": 4.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "pull": 120,
+     "duration": 2,
+     "burstInterval": 0.6,
+     "count": 1,
+     "spread": 8,
+     "projectileSpeed": 70,
+     "projectile": "rafale",
+     "knockback": 140,
+     "sound": "sounds/inhale.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_ciel.json"
     }
    ]
   },
