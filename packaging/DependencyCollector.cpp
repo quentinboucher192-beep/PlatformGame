@@ -160,6 +160,7 @@ DependencySet DependencyCollector::collect(const LevelData& level) {
             if (pw == "dash" || pw == "impulse") animation("animations/breakable_wall.json");
             else if (pw == "teleport") animation("animations/phase_wall.json");
             else if (pw == "ground_pound") animation("animations/cracked_floor.json");
+            else if (pw == "time_slow") animation("animations/clock_portcullis.json");
             else asset("sprites/objects/laser_beam.png");
             asset("ui/icons_powers.png");
             continue;

@@ -252,6 +252,11 @@ public:
     bool regionAntre(const std::string& region) const;    // this region has a den
     bool regionOuverte(const std::string& region) const;  // a den beaten here; the Seuil's region: voyageGagne()
     bool derniereDeSaRegion(int rang) const;              // no name of the same region after it in `balises`
+    /// 2.24x: a teleporter stands on the plot of the base (made at the workbench from the Amiral's plan): from the Seuil,
+    /// every balise touched in a region still closed, not only its last one.
+    bool teleporteur() const;
+    /// A balise touched that the travel can reach (its region open, its last balise, or the base's teleporter).
+    bool joignable(int rang) const { return touchee(rang) && (regionOuverte(reseau_[static_cast<size_t>(rang)].region) || derniereDeSaRegion(rang) || teleporteur()); }
     /// Why this destination is refused whatever Nova does ("": it is not); `duSeuil`: she would leave from the Seuil.
     std::string refusDestination(int rang, bool duSeuil) const;
     /// Why the order would be refused now ("": accepted).
