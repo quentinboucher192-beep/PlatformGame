@@ -49,6 +49,11 @@ Trace g_trace;
 }
 const Trace& trace() { return g_trace; }
 
+int etatSalle(const std::string& kind, const std::string& region, bool visitee, const std::vector<std::string>& lues) {
+    if (visitee) return 2;
+    return kind != "cachee" && std::find(lues.begin(), lues.end(), region) != lues.end() ? 1 : 0;
+}
+
 int salleSous(const Trace& t, Vec2 p) {
     if (!t.plan.contains(p)) return -1;
     for (const Trace::Salle& s : t.salles)
@@ -262,7 +267,16 @@ public:
             const Color c = region ? region->color : Color{150, 160, 180, 255};
             const float rad = std::min(ui.s(6), it->r.h * 0.3f);
             if (it->visitee) ui.r().fillRoundedRect(it->r, rad, Color{static_cast<uint8_t>(c.r / 3), static_cast<uint8_t>(c.g / 3), static_cast<uint8_t>(c.b / 3), 255});
-            ui.r().drawRoundedRect(it->r, rad, it->visitee ? c : c.withAlpha(120), std::max(1.0f, ui.s(it->visitee ? 2.0f : 1.0f)));
+            // A hidden room found: its outline in gold, and a gold gem in its corner (where there is room for one).
+            const bool secrete = it->visitee && lay.rooms[i].kind == "cachee";
+            ui.r().drawRoundedRect(it->r, rad, secrete ? kOr : it->visitee ? c : c.withAlpha(120), std::max(1.0f, ui.s(it->visitee ? 2.0f : 1.0f)));
+            if (secrete) {
+                const float g = std::min({ui.s(7), it->r.w * 0.25f, it->r.h * 0.25f});
+                if (g >= ui.s(3)) {
+                    const Vec2 m{it->r.right() - g - ui.s(3), it->r.y + g + ui.s(3)};
+                    ui.r().fillConvexPolygon({{m.x, m.y - g}, {m.x + g, m.y}, {m.x, m.y + g}, {m.x - g, m.y}}, kOr);
+                }
+            }
         }
         // The signs, one place each in the upper half of the room: the balise (or the Seuil's house) at the left, Nova
         // in the middle, the right one kept for a pin. A small room shows one: Nova.
@@ -330,6 +344,11 @@ public:
         if (region && y + dh <= limite) {
             const auto [vues, total] = comptes_[regionId];
             ligne(ui, std::format("Salles visitées : {} / {}", vues, total), {x0, y + dh * 0.5f}, dfs, inner, ui.theme().text);
+            y += dh + ui.s(2);
+        }
+        if (region && y + dh <= limite) {
+            // The hidden rooms entered (how many there are is theirs to find: no total).
+            ligne(ui, std::format("Secrets trouvés : {}", secrets_[regionId]), {x0, y + dh * 0.5f}, dfs, inner, kOr);
             y += dh + ui.s(2);
         }
         if (region && y + dh <= limite) {
@@ -447,6 +466,7 @@ private:
         regions_.clear();
         regionsBox_.clear();
         comptes_.clear();
+        secrets_.clear();
         if (!p || n == 0) return;
         // A cell of the grid: the smallest room that is not a recoin (the generator's rooms are whole cells).
         celluleW_ = celluleH_ = 0.0f;
@@ -466,10 +486,11 @@ private:
             const Room& r = lay.rooms[i];
             const bool cachee = r.kind == "cachee";
             // Entered: full. Known from a region's map: its outline. A hidden room never entered: nothing, not even counted.
-            etats_[i] = save.visited.contains(r.id) ? 2 : (!cachee && std::find(lues.begin(), lues.end(), r.region) != lues.end()) ? 1 : 0;
+            etats_[i] = outremonde::carte::etatSalle(r.kind, r.region, save.visited.contains(r.id), lues);
             petite_[i] = r.rect.w < celluleW_ * 0.5f || r.rect.h < celluleH_ * 0.5f;
             auto& [vues, total] = comptes_[r.region];
             if (etats_[i] == 2) ++vues;
+            if (etats_[i] == 2 && cachee) ++secrets_[r.region];
             if (etats_[i] == 2 || !cachee) ++total;
             if (etats_[i] == 0) continue;
             toutBox_ = premier ? r.rect : unir(toutBox_, r.rect);
@@ -662,6 +683,7 @@ private:
     std::vector<Cible> cibles_;
     std::vector<std::string> regions_;  // those with a room entered, in the order of the world
     std::vector<Rect> regionsBox_;
+    std::map<std::string, int> secrets_;  // region -> hidden rooms entered (« Secrets trouvés »)
     std::map<std::string, std::pair<int, int>> comptes_;  // region -> rooms entered, rooms known to exist (the hidden ones never entered: not counted)
     Rect toutBox_;
     float celluleW_ = 1152.0f, celluleH_ = 640.0f;

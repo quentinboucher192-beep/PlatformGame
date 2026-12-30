@@ -288,6 +288,18 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
             r.fillCircle(m, u * 0.9f, Color{255, 230, 120, 255});
         }
     }
+    // L'Outremonde: a hidden room once entered (and only then: before, it is not even on the map), its gold gem at the
+    // top of what was seen of it.
+    if (const outremonde::Partie* om = world.outremonde.get(); om && om->visitees)
+        for (const auto& room : om->salles().rooms) {
+            if (room.kind != "cachee" || !om->visitees->contains(room.id) || !room.rect.intersects(win)) continue;
+            const Vec2 c{room.rect.center().x, room.rect.y + std::min(room.rect.h * 0.5f, 3.0f * seen.cell)};
+            if (!seen.seenPoint(c)) continue;
+            const Vec2 m = toMap(c);
+            const float d = u * 1.7f, o = d + 2.0f;
+            r.fillConvexPolygon({{m.x, m.y - o}, {m.x + o, m.y}, {m.x, m.y + o}, {m.x - o, m.y}}, ink);
+            r.fillConvexPolygon({{m.x, m.y - d}, {m.x + d, m.y}, {m.x, m.y + d}, {m.x - d, m.y}}, Color{255, 206, 84, 255});
+        }
     Vec2 pm = toMap(player.center());
     if (dst.contains(pm)) {
         r.drawRing(pm, u * 2.6f, 2.0f, ui.theme().accent);

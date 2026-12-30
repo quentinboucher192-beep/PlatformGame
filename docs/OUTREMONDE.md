@@ -1748,6 +1748,32 @@ mur d'une autre forme : le secret dans le secret, un cœur au fond.
   `cosmic_tests "secrets"` : Nova atteint la bouche et rien derrière ; la forme prend tout.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_secrets_livres.txt` et posés de nouveau tels quels.
 
+### Les passages cachés
+
+Un passage qu'une forme seule passe peut être **camouflé** : la prop `camoufle` (booléen, faux par défaut) sur `crevice`
+(Mini), `soft_earth` (Foreuse), `om_battant` (Boule), `cracked_wall` (Géante), `om_grille` (Ombre), `om_poussiere`
+(Hélicoptère). Le générateur (`tools/levelgen/outremonde_secrets.py`) la pose ; dans l'éditeur, c'est la case
+« Camouflé (dessiné comme la roche) » de ces objets.
+
+* **À l'œil, c'est de la roche.** `TerrainRenderer::prepare` cuit ses cases avec le terrain, dans la matière, le calque
+  et la végétation du solide le plus proche : les tuiles voisines continuent par-dessus (bords, joints, coins), rien ne
+  le distingue. L'objet ne se dessine pas tant qu'il est camouflé.
+* **Sa forme le trouve** : Mini qui y entre (à 2 px), la Foreuse qui y creuse une case, une Boule qui pousse le battant,
+  la Géante (ou une bombe) qui brise le mur, l'Ombre qui se glisse dans la grille, le rotor de l'Hélicoptère qui souffle
+  le nuage. Dès lors il se montre et s'ouvre comme avant : `GameRenderer` rend ses cases à la salle
+  (`TerrainRenderer::reveal`, les morceaux touchés cuits de nouveau). Pour la visite : à la suivante, il est de
+  nouveau caché.
+* **Le seul indice** : de temps en temps (toutes les 5 à 9 s, près de Nova seulement), un filet de poussière porté par un
+  courant d'air sort de ses côtés ouverts sur la salle (`secret_draught`, `data/effects/effects_extra.json`) ; des
+  bulles sous l'eau. Aucune icône, aucun son. La Boussole des secrets s'agite près des salles cachées (`kind: "cachee"`
+  dans `metadata.outremonde.rooms`), anciennes ou nouvelles.
+* **Rien d'autre ne change** : mêmes collisions, mêmes règles, aucune empreinte (tout est dans `update()`, l'affichage ;
+  `LevelEntity::camouflaged()` n'est dans aucun digest). `cosmic_tests "camouflage"` : mêmes empreintes pas à pas avec
+  et sans la prop.
+* **Les cartes** : une salle cachée n'est ni sur la carte de la pause ni sur la Grande carte tant que Nova n'y est pas
+  entrée, même avec la carte de sa région ; ensuite elle s'y montre avec une gemme dorée (contour doré sur la Grande
+  carte) et compte dans « Secrets trouvés » (panneau de la Grande carte, par région, sans total).
+
 ### Le lot 2 des recoins et les mécanismes des régions (2.244)
 
 **Recoins, lot 2** (`outremonde_secrets.poser_plus`, appelé à la fin de `poser`, d'un monde où le premier lot est posé :

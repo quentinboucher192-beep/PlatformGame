@@ -57,6 +57,10 @@ struct Trace {
 const Trace& trace();
 /// The room of the trace a click at `p` aims at (-1: none).
 int salleSous(const Trace& t, Vec2 p);
+/// What the plan shows of a room of kind `kind` and region `region`: 2 entered (`visitee`: full; a hidden one in gold, in
+/// « Secrets trouvés »), 1 known from a region's map read (`lues`: its outline), 0 nothing — a hidden room never entered
+/// is not drawn, not even counted, whatever map was read.
+int etatSalle(const std::string& kind, const std::string& region, bool visitee, const std::vector<std::string>& lues);
 
 }  // namespace outremonde::carte
 

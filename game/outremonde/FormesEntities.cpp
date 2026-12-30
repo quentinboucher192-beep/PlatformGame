@@ -36,6 +36,12 @@ void drawTurned(RenderContext& ctx, const std::string& name, const Rect& dst, Co
     const Rect src{it->second.x + part.x, it->second.y + part.y, std::min(part.w, it->second.w - part.x), std::min(part.h, it->second.h - part.y)};
     ctx.r.drawWorldTexture(*tex, &src, dst, tint, BlendMode::Alpha, false, angle);
 }
+/// Whether a player in `forme` is at `box` (within `reach` px of it): what shows a camouflaged passage of that form.
+bool formAt(GameWorld& w, const Rect& box, outremonde::Forme forme, float reach) {
+    bool at = false;
+    w.forEachPlayer([&](Player& p) { at = at || (p.alive() && p.forme() == forme && p.box.expanded(reach).intersects(box)); });
+    return at;
+}
 }  // namespace
 
 // ----------------------------------------------------------------------------- crack / pipe
@@ -43,9 +49,17 @@ void drawTurned(RenderContext& ctx, const std::string& name, const Rect& dst, Co
 void CreviceEntity::init(GameWorld& w) {
     w.physics().add(box, ColliderKind::Solid, ColliderTag::MiniPass, this);
     look_ = mechart::lookNear(w, box);
+    if (camouflaged()) hint_ = camo::hintFor(w, *this);
+}
+
+void CreviceEntity::update(GameWorld& w, float dt) {
+    if (!camouflaged()) return;
+    if (formAt(w, box, outremonde::Forme::Mini, 2.0f)) uncover();  // she walks in
+    else camo::tick(w, *this, hint_, dt);
 }
 
 void CreviceEntity::render(RenderContext& ctx) {
+    if (camouflaged() && !ctx.editor) return;  // the rock of the room (TerrainRenderer)
     // Its length in tiles of 16 px, each a variant; a crack keeps the tone of the rock around it, a pipe its metal.
     // The art runs left to right: turned a quarter for a passage that goes up.
     const bool up = upright(), pipe = tube();
@@ -114,6 +128,13 @@ void SoftEarthEntity::init(GameWorld& w) {
     for (int cy = 0; cy < rows_; ++cy)
         for (int cx = 0; cx < cols_; ++cx)
             cells_[static_cast<size_t>(cy * cols_ + cx)].collider = w.physics().add(cellRect(cx, cy), ColliderKind::Solid, ColliderTag::Soft, this);
+    if (camouflaged()) hint_ = camo::hintFor(w, *this);
+}
+
+void SoftEarthEntity::update(GameWorld& w, float dt) {
+    if (!camouflaged()) return;
+    if (dug_ > 0) uncover();  // the Foreuse has dug into it
+    else camo::tick(w, *this, hint_, dt);
 }
 
 void SoftEarthEntity::fixedUpdate(GameWorld& w, float dt) {
@@ -142,6 +163,7 @@ void SoftEarthEntity::fixedUpdate(GameWorld& w, float dt) {
 }
 
 void SoftEarthEntity::render(RenderContext& ctx) {
+    if (camouflaged() && !ctx.editor) return;
     const uint32_t seed = mechart::seedOf(id());
     for (int cy = 0; cy < rows_; ++cy)
         for (int cx = 0; cx < cols_; ++cx) {
@@ -358,6 +380,13 @@ void GutterEntity::render(RenderContext& ctx) {
 void FlapEntity::init(GameWorld& w) {
     collider_ = w.physics().add(box, ColliderKind::Solid, 0, this);
     look_ = mechart::lookNear(w, box);
+    if (camouflaged()) hint_ = camo::hintFor(w, *this);
+}
+
+void FlapEntity::update(GameWorld& w, float dt) {
+    if (!camouflaged()) return;
+    if (open_) uncover();  // a Boule has pushed it
+    else camo::tick(w, *this, hint_, dt);
 }
 
 bool FlapEntity::clear(GameWorld& w) const {
@@ -403,6 +432,7 @@ void FlapEntity::fixedUpdate(GameWorld& w, float dt) {
 }
 
 void FlapEntity::render(RenderContext& ctx) {
+    if (camouflaged() && !ctx.editor) return;
     // Its hinge on top, its plate hanging in tiles; pushed, the plate lifts to the side she went (turned about the hinge).
     const uint32_t seed = mechart::seedOf(id());
     const Color tint = mechart::metal(look_, {226, 226, 236, 255});
@@ -426,9 +456,17 @@ void FlapEntity::render(RenderContext& ctx) {
 void GrilleEntity::init(GameWorld& w) {
     w.physics().add(box, ColliderKind::Solid, ColliderTag::ShadowPass, this);
     look_ = mechart::lookNear(w, box);
+    if (camouflaged()) hint_ = camo::hintFor(w, *this);
+}
+
+void GrilleEntity::update(GameWorld& w, float dt) {
+    if (!camouflaged()) return;
+    if (formAt(w, box, outremonde::Forme::Ombre, 1.0f)) uncover();  // she slips into it
+    else camo::tick(w, *this, hint_, dt);
 }
 
 void GrilleEntity::render(RenderContext& ctx) {
+    if (camouflaged() && !ctx.editor) return;
     // Tiles of 16 px down from its top (the lintel first), across its width; iron in the tone of the place's metal.
     // A glint runs down one bar after another (display only).
     constexpr const char* kSheetOmbre = "sprites/objects/outremonde_ombre";
@@ -460,6 +498,13 @@ void GrilleEntity::render(RenderContext& ctx) {
 void PoussiereEntity::init(GameWorld& w) {
     collider_ = w.physics().add(box, ColliderKind::Solid, 0, this);
     look_ = mechart::lookNear(w, box);
+    if (camouflaged()) hint_ = camo::hintFor(w, *this);
+}
+
+void PoussiereEntity::update(GameWorld& w, float dt) {
+    if (!camouflaged()) return;
+    if (blow_ > 0.0f || gone_) uncover();  // the rotor works at it
+    else camo::tick(w, *this, hint_, dt);
 }
 
 void PoussiereEntity::fixedUpdate(GameWorld& w, float dt) {
@@ -478,7 +523,7 @@ void PoussiereEntity::fixedUpdate(GameWorld& w, float dt) {
 }
 
 void PoussiereEntity::render(RenderContext& ctx) {
-    if (gone_) return;
+    if (gone_ || (camouflaged() && !ctx.editor)) return;
     // Tiles of 16 px across it, each a frame further on so that it churns; thinner while the rotor works at it.
     constexpr const char* kSheetHelico = "sprites/objects/outremonde_helico";
     const Color base = mechart::metal(look_, {236, 230, 214, 255});
