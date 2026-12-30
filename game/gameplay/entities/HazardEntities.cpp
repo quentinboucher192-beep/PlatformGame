@@ -188,37 +188,20 @@ void LiquidEntity::render(RenderContext& ctx) {
         drawLiquidBubble(ctx, liquidShape(box, form_), kind_, ctx.time, obj_.prop<float>("waveHeight", 1.0f));
         return;
     }
-    if (!tex_) return;
-    if (swell_.on()) {  // simulation 48: its waves, drawn from the very surface that hurts
-        drawSwellPool(ctx, box, kind_, *tex_, swell_, swellClock_, ctx.time);
-        return;
+    // Drawn as every body of liquid in the game is (LiquidBody.h); with waves (simulation 48), under the very surface
+    // that hurts.
+    const LiquidLook look = liquidPoolLook(kind_, obj_.prop<float>("waveHeight", 1.0f));
+    LiquidMotion motion;
+    if (swell_.on()) {
+        motion.surface = [this](float x) { return surfaceAt(x); };
+        motion.reach = swell_.amp;
     }
-    float amp = obj_.prop<float>("waveHeight", 1.0f);
-    int frame = static_cast<int>(ctx.time * 8.0f) % 8;
-    BlendMode bm = BlendMode::Alpha;
-    const Rect vis = ctx.r.view().visibleWorld().expanded(32);
-    float startX = box.x + std::max(0.0f, std::floor((vis.x - box.x) / 16.0f) * 16.0f);
-    float endX = std::min(box.right(), vis.right());
-    float endY = std::min(box.bottom(), vis.bottom() + 16.0f);
-    for (float x = startX; x < endX - 0.5f; x += 16.0f) {
-        float w = std::min(16.0f, box.right() - x);
-        float bob = dmath::sin(ctx.time * 2.0f + x * 0.05f) * amp;
-        Rect src{static_cast<float>(frame) * 16.0f, 0, w, 16};
-        ctx.r.drawWorldTexture(*tex_, &src, {x, box.y + bob - 2, w, 16}, Color::white(), bm);
-        // 2.242 (the rooms drowned in lava): from the first row in view, not from a surface far above it.
-        const float y0 = box.y + 14 + bob;
-        for (float y = y0 + std::max(0.0f, std::floor((vis.y - y0) / 16.0f) * 16.0f); y < endY - 0.5f; y += 16.0f) {
-            float h = std::min(16.0f, box.bottom() - y);
-            Rect bsrc{static_cast<float>((frame + static_cast<int>(x / 16)) % 8) * 16.0f, 16, w, h};
-            ctx.r.drawWorldTexture(*tex_, &bsrc, {x, y, w, h}, Color::white(), bm);
-        }
+    drawLiquidBody(ctx, box, box.bottom(), look, ctx.time, 1.0f, motion);
+    if (ctx.editor && swell_.on()) {
+        // The editor: its highest crest (the banks must rise above it) and its deepest trough.
+        ctx.r.drawWorldLine({box.x, box.y - swell_.amp}, {box.right(), box.y - swell_.amp}, Color{255, 220, 120, 200}, 1.0f);
+        ctx.r.drawWorldLine({box.x, box.y + swell_.amp}, {box.right(), box.y + swell_.amp}, Color{255, 220, 120, 110}, 1.0f);
     }
-    Color glow = kind_ == "acid"       ? Color{157, 255, 58, 255}
-                 : kind_ == "lava"     ? Color{255, 120, 40, 255}
-                 : kind_ == "icewater" ? Color{95, 176, 255, 255}
-                                       : Color{31, 120, 140, 255};
-    for (float x = std::floor(startX / 96.0f) * 96.0f + 40.0f; x < endX + 96.0f; x += 96.0f)
-        if (x > box.x && x < box.right()) ctx.lights.add({x, box.y}, 110.0f, glow);
 }
 
 // -------------------------------------------------------------- damage zone

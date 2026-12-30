@@ -204,8 +204,7 @@
   },
   "animations/liquid_geysers.json": {
    "game/gameplay/LiquidJetsDraw.cpp": 1,
-   "game/levels/ObjectTypes.cpp": 1,
-   "packaging/DependencyCollector.cpp": 1
+   "game/levels/ObjectTypes.cpp": 1
   },
   "animations/marcotte.json": {
    "ui/screens/TutorialScenes.cpp": 1

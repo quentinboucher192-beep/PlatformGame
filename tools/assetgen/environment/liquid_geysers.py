@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Simulation 48: the textures of the geysers (objects « geyser ») and of the crests of the pools with waves (objects
-« liquid » whose « swell » is set): game/gameplay/LiquidJets.h, drawn by game/gameplay/LiquidJetsDraw.cpp.
+"""Simulation 48: the textures of the geysers (objects « geyser »: game/gameplay/LiquidJets.h, drawn by
+game/gameplay/LiquidJetsDraw.cpp).
 
 One sheet for the four liquids the objects know (acid, water, lava, icewater) and the geysers' sand, deterministic
 (fixed seeds, numpy only), frames of 64 × 64 in cells of 68 × 68 (a gutter of 2 pixels around each frame repeats it),
-four rows per liquid, 8 frames that loop. The geysers are pixel art in the pools' own flat colours, drawn pixel for
-pixel, never stretched: each picture is cut in three — a left end, a middle laid again and again across the column's
-width, a right end.
+three rows per kind, 8 frames that loop. Pixel art in flat colours — the colours of the liquids as the game draws them
+(game/gameplay/LiquidBody.cpp: liquidPoolLook) — drawn pixel for pixel, never stretched: each picture is cut in three,
+a left end, a middle laid again and again across the column's width, a right end.
 
     <kind>_column  the column (ends of 8 px; its middle tiles in x, the whole in y): streaks of the liquid sliding up
                    in the game, its sides outlined with foam and frayed; sand: grains
@@ -14,7 +14,6 @@ width, a right end.
                    welling, spray; sand: a mound
     <kind>_crown   its head at the summit (row 8; ends of 12 px, 4 beyond the column): froth boiling over, drops
                    thrown up; sand: the pillar's flat top
-    <kind>_crest   the foam of a wave's crest (tiles in x): a bright frothy line on row 32, flecks above and below
 
     sprites/objects/liquid_geysers.png + animations/liquid_geysers.json
 
@@ -23,9 +22,8 @@ width, a right end.
     python3 tools/assetgen/environment/liquid_geysers.py --x4 DIR     # the same sheet ×4, at DIR/sprites/objects/...
 
 The ×4 is the same drawing made smooth at that resolution (pixel_art), not its pixels enlarged. It never enters the
-repository: it is proposed on the site (docs/ASSET_OVERRIDES.md § 8), under DIR with the very
-paths of the game's assets (DIR/sprites/objects/liquid_geysers.png). Its colours are those of the pools of the same
-liquids (POOL, from sprites/objects/liquid_<kind>.png); its pictures are its own."""
+repository: it is proposed on the site (docs/ASSET_OVERRIDES.md § 8), under DIR with the very paths of the game's
+assets (DIR/sprites/objects/liquid_geysers.png)."""
 import argparse
 import io
 import json
@@ -40,35 +38,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from png_close import same_pixels  # noqa: E402  (a check that holds on every processor)
-from liquid_bubbles import LOOKS, noise, rgba, shifted  # noqa: E402
 
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "assets")
 F = 64            # a frame, in logical pixels (its cell: F + 2 * GUT)
 GUT = 2           # the gutter around each frame (LiquidBody.h: kLiquidGutter)
 N = 8             # frames of a loop
-CREST = 32        # the foam's row in the crest frames (LiquidJetsDraw.cpp: kCrestRow)
 KINDS = ["acid", "water", "lava", "icewater", "sand"]
-ROWS = [("column", 12), ("mouth", 10), ("crown", 12), ("crest", 8)]
+ROWS = [("column", 12), ("mouth", 10), ("crown", 12)]
 PNG = "sprites/objects/liquid_geysers.png"
 JSON = "animations/liquid_geysers.json"
 TAU = 2 * math.pi
 SEED = 4700       # added to each liquid's seed (other pictures than its bubbles')
-# The colours of the pools themselves (sprites/objects/liquid_<kind>.png: their darkest, middle and brightest), so
-# that a jet out of a pool is of its liquid, and a wave's foam of its pool; the rest (seeds, alphas) the bubbles'.
-POOL = {
-    "water": {"ramp": [(14, 56, 56), (22, 98, 86), (40, 160, 140), (150, 245, 225)], "line": (205, 255, 242),
-              "halo": (57, 240, 216)},
-    "icewater": {"ramp": [(19, 38, 74), (30, 76, 130), (72, 140, 200), (200, 236, 255)], "line": (236, 250, 255),
-                 "halo": (150, 220, 255)},
-    "acid": {"ramp": [(30, 90, 20), (60, 150, 30), (104, 205, 53), (228, 255, 176)], "line": (232, 255, 180),
-             "halo": (157, 255, 58)},
-    "lava": {"ramp": [(150, 40, 20), (217, 68, 42), (253, 140, 60), (255, 222, 140)], "line": (255, 236, 170),
-             "halo": (255, 130, 50)},
-}
-LOOKS = {k: dict(v, **POOL[k]) for k, v in LOOKS.items() if k in POOL}
-# Sand (a geyser's pillar of sand: no pool of it): warm ochre, opaque, grainy.
-LOOKS["sand"] = {"ramp": [(112, 70, 34), (176, 120, 58), (220, 170, 96), (248, 222, 160)], "alpha": (255, 255),
-                 "line": (255, 238, 190), "halo": (240, 200, 120), "seed": 9501}
+# Each kind's seed (its own pictures).
+SEEDS = {"acid": 9101, "water": 9201, "lava": 9301, "icewater": 9401, "sand": 9501}
+
 
 
 def grid(S):
@@ -76,15 +59,15 @@ def grid(S):
     return xx, yy
 
 
-# The geysers are pixel art, as the pools are (sprites/objects/liquid_<kind>.png): flat colours of the pool's own
-# palette, whole pixels, never stretched. Each picture is cut in three (LiquidJetsDraw.cpp: the same numbers): a left
+# The geysers are pixel art in flat colours — those of the liquids as the game draws them (LiquidBody.cpp:
+# liquidPoolLook; the lava's orange and gold, the water's blues, the acid's greens) —, whole pixels, never stretched. Each picture is cut in three (LiquidJetsDraw.cpp: the same numbers): a left
 # end, a middle that tiles in x, a right end; the column's also tiles in y.
 #   deep, dark, mid, light, bright, white
 PAL = {
-    "water": [(15, 59, 58), (19, 92, 80), (31, 138, 106), (31, 184, 176), (143, 255, 240), (228, 255, 250)],
-    "icewater": [(19, 38, 74), (28, 74, 128), (47, 111, 179), (95, 176, 255), (168, 228, 255), (238, 250, 255)],
-    "acid": [(30, 84, 20), (47, 122, 26), (79, 191, 38), (157, 255, 58), (228, 255, 176), (246, 255, 226)],
-    "lava": [(122, 26, 18), (217, 68, 42), (255, 138, 61), (255, 179, 71), (255, 217, 138), (255, 244, 200)],
+    "water": [(8, 30, 70), (16, 58, 110), (30, 96, 160), (60, 150, 210), (130, 225, 250), (230, 250, 255)],
+    "icewater": [(10, 28, 70), (30, 70, 140), (52, 118, 196), (110, 170, 235), (180, 225, 255), (240, 250, 255)],
+    "acid": [(18, 60, 22), (40, 110, 28), (74, 172, 40), (130, 220, 60), (200, 250, 130), (240, 255, 215)],
+    "lava": [(112, 22, 8), (200, 70, 20), (240, 120, 30), (255, 165, 50), (255, 210, 100), (255, 244, 190)],
     "sand": [(104, 64, 32), (150, 98, 46), (196, 144, 74), (226, 180, 104), (246, 216, 150), (255, 240, 196)],
 }
 DEEP, DARK, MID, LIGHT, BRIGHT, WHITE = range(6)
@@ -111,7 +94,7 @@ def paint(kind, idx):
 
 
 def rng_of(kind, salt):
-    return np.random.RandomState(LOOKS[kind]["seed"] + SEED + salt)
+    return np.random.RandomState(SEEDS[kind] + SEED + salt)
 
 
 def column(kind, k, K):
@@ -358,27 +341,8 @@ def pixel_art(fn, native=True, wrap_y=False):
     return at
 
 
-def crest(kind, k, K):
-    """The foam of a crest: a frothy bright line on row CREST, flecks scattered above and below it, drifting in x."""
-    S = F * K
-    L = LOOKS[kind]
-    seed = L["seed"] + SEED + 60
-    xx, yy = grid(S)
-    v = (yy + 0.5) / K - CREST
-    step = S // N
-    a = shifted(noise(S, 8 * K, seed), step * k, 0)
-    b = shifted(noise(S, 4 * K, seed + 1), -step * k, 0)
-    froth = 0.5 * a + 0.5 * b
-    line = np.exp(-(v / (1.4 + 1.2 * froth)) ** 2)
-    flecks = np.clip((froth - 0.62) * 5.0, 0.0, 1.0) * np.exp(-(np.abs(v + 2.0) / 4.0) ** 1.5)
-    a_ = np.clip(line * (0.55 + 0.45 * froth) + flecks * 0.8, 0.0, 1.0) * np.where(np.abs(v) > 12, 0.0, 1.0)
-    rgb = np.broadcast_to(np.array(L["line"], np.float32), (S, S, 3)).copy()
-    rgb = rgb * (1 - flecks[..., None] * 0.3) + np.array(L["halo"], np.float32) * flecks[..., None] * 0.3
-    return rgba(rgb, a_)
-
-
-MAKERS = {"column": pixel_art(column, wrap_y=True), "mouth": pixel_art(mouth), "crown": pixel_art(crown), "crest": crest}
-WRAPS = {"column": (False, True), "mouth": (False, False), "crown": (False, False), "crest": (True, False)}
+MAKERS = {"column": pixel_art(column, wrap_y=True), "mouth": pixel_art(mouth), "crown": pixel_art(crown)}
+WRAPS = {"column": (False, True), "mouth": (False, False), "crown": (False, False)}
 
 
 def gutter(img, name, K):
