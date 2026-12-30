@@ -784,6 +784,62 @@ le vide.
   des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
   3 Givrons).
 
+### Le Ciel des épaves (bestiaire)
+
+Le bestiaire de la région facultative des hauteurs est livré avant ses salles, comme ceux des Conduits, des Sables et de la
+Forge : ses créatures sont dans les éditeurs (dossier « Outremonde › Ciel des épaves ») et dans l'onglet Bestiaire de la
+pause (ombres d'une région à venir), pas encore dans le monde. Elles portent `"outremonde": "ciel"`. Ce sont les restes d'une
+flotte coulée dans le ciel : des épaves suspendues dans le vent, leur équipage de fantômes et ce qui traînait sur leurs ponts.
+Nova y arrive avec l'Hélicoptère et n'y trouve aucun pouvoir de combat neuf (`SANS_COMBAT_NEUF`) : tout s'y prend avec ce
+qu'elle a déjà, et chaque créature vise le vide ou le vent.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Moussaillon | vol bas, poursuit | il disparaît et reparaît juste à côté de Nova (`powers.teleport`, clips `teleport_out` et `teleport_in`), puis frappe de son faubert : se retourner |
+| Canonnet | canon fixe | il allume sa mèche, recule et lâche un boulet en cloche qui rebondit deux fois sur le pont (`bounces`) : sauter au-dessus du boulet qui roule |
+| Ancrelle | sol, lourde | autour d'elle, le pont glisse vers elle (`pullAura` 70, rayon 96) ; elle retombe sur sa couronne (une onde au sol) : ne pas s'arrêter près d'un bord, sauter l'onde |
+| Voilure | vol, garde ses distances | elle se creuse puis souffle une rafale qui repousse Nova 2 s (`gust`, 120) : sur un pont, c'est vers le vide ; s'abriter derrière un mât ou voler contre |
+| Lanterneau | vol, garde ses distances | par moments il n'est plus tout à fait là (`phase` : les coups le traversent) ; son feu follet suit Nova lentement : frapper quand il revient |
+| Vigie | nid de vigie fixe | sa longue-vue balaie le pont d'un rayon brûlant sur 70° (`laser`, `sweepDegrees`) : passer dessous ou sauter par-dessus |
+| Poudrin | sol, garde ses distances | il lance un tonnelet qui se pose, compte 2 s et saute (`fuse`) : s'éloigner, ou le renvoyer d'un coup |
+| Gaffeline | vol | elle jette son crochet et tire Nova vers elle 1,4 s (`vortex`), puis pique (`lunge`) : courir contre la traction, puis s'écarter de la ligne |
+| **L'Amiral fantôme** | gardien (`amiral_fantome`), vole | 96 points de vie, trois phases, sept attaques ; jamais un giga-boss |
+
+L'Amiral fantôme, le fantôme de l'amiral qui a perdu toute sa flotte dans le ciel, plane au-dessus des ponts. Ses trois
+phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **La revue des épaves** : Coup de sabre, Bordée, Ancre jetée, Vent arrière ;
+2. **Tout l'équipage sur le pont** : Coup de sabre, Bordée, Vent arrière, Appel de l'équipage (deux Moussaillons, trois au
+   plus), Mitraille ; il appelle son équipage en y entrant ;
+3. **Le vaisseau amiral sombre** : les sept attaques, par enchaînements de deux.
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Coup de sabre | il lève son sabre, puis l'abat devant lui | reculer dès l'annonce |
+| Bordée | deux salves de trois boulets en éventail, droit vers où est Nova quand il crie « Feu ! » | bouger entre les deux salves |
+| Ancre jetée | une ancre en cloche qui rebondit deux fois sur le pont | la sauter quand elle roule |
+| Vent arrière | sa rafale repousse Nova 2,4 s vers le bord de l'épave (la Voilure, en grand) | s'abriter derrière un mât, ou voler contre |
+| Appel de l'équipage | deux Moussaillons apparaissent (trois au plus) | les finir vite : ils reparaissent à côté de Nova |
+| Mitraille | six balles tombent en file autour de Nova, l'une après l'autre, aucune sur elle (nombre pair) | ne pas bouger, ou courir devant la file |
+| Boulets ramés | deux demi-boulets liés par une chaîne, qui ondulent en vol (`wave`) | lire l'onde et passer dans un creux |
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` (`ciel()`, `amiral_fantome()`), les planches
+  `tools/assetgen/characters/outremonde_{moussaillon,canonnet,ancrelle,voilure,lanterneau,vigie,poudrin,gaffeline,amiral_fantome}.py`
+  (kit `om_kit_ciel` : le bois délavé des épaves, le laiton rouillé, la toile, le fer et la lueur verte des fantômes), les sept
+  tirs sur leur propre planche (`tools/assetgen/outremonde_projectiles_ciel.py`, `assets/animations/outremonde_projectiles_ciel.json`).
+* Les signes de la région, sur chaque créature : un morceau de navire (planche, voile, cordage, ferrure), la lueur verte qui
+  vient de l'intérieur, et le cœur, un petit feu follet (#5ff0d8) dans une cage de bois ou de laiton, qui gonfle puis blanchit
+  pendant toute annonce et s'éteint à la mort.
+* L'Amiral fantôme se touche partie par partie, régions de son dessin au repos (profil « regions », `hitparts.py --only
+  amiral_fantome`) : son cœur-lanterne au milieu de la poitrine (point faible × 2), son bicorne (× 1), son habit sous la
+  ceinture (blindage × 0,5), le reste de son corps (× 1).
+* Aucune règle de simulation ne change : toutes ces mécaniques sont déjà dans le moteur.
+* À placer avec soin, le jour où la région a ses salles : `moussaillon.json` s'écrit avant `amiral_fantome.json` (qui
+  l'appelle) ; l'Ancrelle à 96 px au moins de toute cloison mince (son aura traverse les murs) et jamais au bord d'un pont
+  sans un appui derrière Nova ; la Vigie avec 34 px de plafond libre au-dessus de son nid ; le Canonnet sur un pont d'au moins
+  10 cases (ses boulets roulent) ; la Voilure jamais seule au-dessus d'un vide sans un mât ou une cloison où s'abriter ; dans
+  l'arène de l'Amiral, des mâts ou des cloisons pour tenir contre son Vent arrière.
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**
