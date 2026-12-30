@@ -41,7 +41,8 @@
       "Planches d'épave",
       "Roche des cavernes",
       "Pavés de la Cité",
-      "Terre suspendue"
+      "Terre suspendue",
+      "Régolithe lunaire"
      ],
      "options": [
       "ruin_stone",
@@ -65,7 +66,8 @@
       "wreck_plank",
       "crystal_rock",
       "brass_cobble",
-      "hanging_loam"
+      "hanging_loam",
+      "moon_regolith"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -145,7 +147,8 @@
       "Vergue d'épave",
       "Corniche de cristal",
       "Passerelle de laiton",
-      "Poutre de treillage"
+      "Poutre de treillage",
+      "Éclat de lune"
      ],
      "options": [
       "ruin_bridge",
@@ -164,7 +167,8 @@
       "wreck_spar",
       "crystal_ledge",
       "gear_catwalk",
-      "garden_trellis"
+      "garden_trellis",
+      "moon_shard"
      ],
      "since": "2.172.0",
      "type": "enum"

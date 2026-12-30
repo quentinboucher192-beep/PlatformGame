@@ -594,6 +594,19 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
             }
     }
 
+    // The backdrops of L'Outremonde's open regions: the Seuil's file declares them (metadata.outremonde.regions[].background,
+    // tools/levelgen/outremonde_decors.py), the world is not one of the levels above. A region not yet open declares none.
+    if (auto seuil = FileUtil::loadJson(dataDir / "outremonde" / "outremonde.json"); seuil && seuil->is_object()) {
+        const auto meta = seuil->find("metadata");
+        const auto om = meta != seuil->end() && meta->is_object() ? meta->find("outremonde") : meta;
+        if (meta != seuil->end() && om != meta->end() && om->is_object())
+            if (const auto regions = om->find("regions"); regions != om->end() && regions->is_array())
+                for (const Json& r : *regions)
+                    if (const auto bg = r.is_object() ? r.find("background") : r.end(); r.is_object() && bg != r.end() && bg->is_array())
+                        for (const Json& l : *bg)
+                            if (l.is_object()) uses.add(jstr(l, "texture"), AssetUseKind::Level, "outremonde", "L'Outremonde", false);
+    }
+
     // 2.83: the raid catalogue (data/raids, game/raid/RaidCatalog): each raid's icon and poster (ADMINISTRATION › Raids).
     for (const raid::CatalogEntry& e : raid::loadCatalog(dataDir / "raids"))
         for (const raid::CatalogArt* a : {&e.icon, &e.poster})
