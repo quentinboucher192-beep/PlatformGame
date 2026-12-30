@@ -2351,7 +2351,10 @@ COUTURE_TEXTE = {(1, 0): "Ce tuyau descend vers les profondeurs des Racines : Ba
                  (1, 1): "Ce tuyau remonte vers les Racines : Bas sur sa bouche pour y entrer.",
                  (2, 0): "Ce tuyau descend vers la Mer de nuages : Bas sur sa bouche pour y entrer.",
                  (2, 1): "La Mer de nuages : sous les nuages, un trou noir avale qui y tombe. Équipe le Dash et le "
-                         "Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche."}
+                         "Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
+                 # 2.242: the couture between Les Sables creux and La Forge noyée (outremonde_forge.py)
+                 (4, 0): "Ce tuyau descend vers la Forge noyée : Bas sur sa bouche pour y entrer.",
+                 (4, 1): "La Forge noyée : ne touche jamais la lave. Ce tuyau remonte vers les Sables creux : Bas sur sa bouche."}
 for k, (up, low, hx) in sorted(cousus.items()):
     for R, other, sens in (rooms[up], low, 0), (rooms[low], up, 1):
         sol = R.F - (LEVE if region(R.id) == "nuages" else 0)  # 2.238: in the Nuages, on the cloud of its threshold

@@ -1,24 +1,442 @@
-"""2.239 : La Forge noyée (rangées FORGE et plus ; antre « fonderie », Le Fondeur, qui donne la Géante).
+"""2.242 : La Forge noyée (rangées FORGE et plus ; antre « fonderie », Le Fondeur, qui donne la Géante).
 
 Appelé par outremonde.py (REGION_MODULES) pour chaque salle de la région, une fois ses passages réservés et sa balise posée :
   batir(R, G)     — la salle ordinaire (G est le générateur : G.L, G.T, G.rooms, G.ROCK, G.BRANCH, G.cells_of...) ;
   peupler(R, G, m) — ses créatures, rend leur nombre ;
   antre(R, G)     — l'arène du gardien.
 Rien n'est appelé tant que la grille (GRID) n'a pas de salle dans ces rangées.
+
+Une salle de la Forge : son sol est noyé de lave, sauf là où Nova pose les pieds en entrant (le seuil d'une porte, le pied de
+l'escalier d'un trou, la balise). Entre ces sols sûrs, la « traversée » que donne le plan de la salle (PLAN, une lettre par
+case, comme GRILLE) :
+  G  des îlots de scorie entre des fosses de lave, des geysers qui jaillissent des fosses ; une salle sur deux, un îlot creux
+     cache une poche, et la poche une autre (SECRETS) : on y entre par le flanc de l'îlot, juste au-dessus de la lave ;
+  V  un bassin de lave à vagues d'une rive à l'autre, des grilles au-dessus des crêtes, quelques-unes qui cèdent ;
+  P  une fosse de lave calme sous une file de plateformes fragiles, une grille solide de loin en loin ;
+  B  une fosse de lave sous des balanciers de forge (les chaînes-balançoires) ;
+  M  le grand lac de lave (la monture de lave) ;
+  N  la salle noyée (la combinaison, les blocs écraseurs).
+Tout bassin est tenu (tests/test_liquid_containment.cpp) : un îlot, une rive ou le sol de la salle sur ses côtés et dessous.
+Ce qui passe d'un sol sûr à l'autre ne demande que le double saut : les geysers du chemin ne montent pas plus haut qu'un saut
+au-dessus des îlots (l'analyse d'accès tient leur colonne pour mortelle), les plus hauts gardent les éclats.
+Ses propres tirages (random.Random(« forge » + salle)) : rien d'autre du monde ne bouge.
 """
+import random
+
+import outremonde_formes
 
 ID = "forge"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir forge to try it before)
-GRILLE = []  # its rows of the grid, from its first row (outremonde.py: SABLES or FORGE), 23 columns, the letters of GRID
+# Its rows of the grid, from its first row (outremonde.py: FORGE), 23 columns, the letters of GRID. 40 rooms, the den of
+# Le Fondeur (F) at the end, by a door on its side.
+GRILLE = [
+    "......RaaRbbbRccR......",
+    ".....ddR.gg.R.cchhR....",
+    ".....ddRiiiRjj.Rhh.....",
+    ".....kkRllR.mR.nnR.....",
+    "....RkkRll.Rm.Rnn..R...",
+    "....qqqRooRrrrR.sssRFF.",
+]
+# The crossing of each room, read at its first cell (the smallest column, then row): see the top of the file.
+PLAN = [
+    "......GVVPMMMGNNB......",
+    ".....VVP.MM.G.NNGG.....",
+    ".....VVBMMMPVV.GG.....",
+    ".....NNGVV.B.G.MMP.....",
+    "....GNNGVV.B.G.MM..G...",
+    "....MMMBNNGVVVG.MMMPFF.",
+]
+SECRETS = {(6, 0), (13, 0), (12, 1), (7, 3), (13, 3), (10, 5)}  # the rooms (first cell, row from FORGE) whose island hides a pocket
+COEURS = {(13, 3), (10, 5)}  # ... and whose second pocket keeps a crystal heart (the others: shards)
+
+LAVE = "#ff7a3d"
+BRAISE = "embers_rising"
+
+outremonde_formes.GARDIENS.setdefault("fonderie", "geante")  # Le Fondeur gives the Géante (the den's « forme »)
 
 
+# ------------------------------------------------------------------------------------------------------------ tools
+class _Salle:
+    """What a Forge room is drawn with: the generator, the room, its own draws, and what Nova may stand on."""
+
+    def __init__(self, R, G):
+        self.R, self.G, self.L, self.T = R, G, G.L, G.T
+        self.rng = random.Random("forge " + R.id)
+        self.appuis = []  # (x0, x1, y): the tops Nova stands on (islands, banks, grates): perches and creatures start there
+        self.iles = []  # (x0, x1, y): the islands and banks wide enough for a creature of the ground
+        self.fosses = []  # (x0, x1, y): the surface of each pool (its level at rest)
+
+    # the room's own shapes
+    def bloc(self, x0, y0, x1, y1):
+        self.L.solid(x0, y0, x1, y1, self.G.ROCK)
+        self.R.take(x0, y0, x1, y1)
+
+    def grille(self, x0, x1, y, appui=True):
+        self.L.oneway(x0, x1, y, self.G.BRANCH)
+        self.R.take(x0 - 1, y - 3, x1 + 1, y + 1)
+        if appui:
+            self.appuis.append((x0, x1, y))
+
+    def fragile(self, x0, x1, y, respawn=2.5):
+        self.L.crumble(x0, y, x1 - x0, delay=0.45, respawn=respawn, style="basalt")
+        self.R.take(x0 - 1, y - 3, x1 + 1, y + 1)
+
+    def lave(self, x0, x1, y, houle=None):
+        """A pool from its surface y down to the floor; `houle`: (swell in tiles, length, frequency, motion)."""
+        self.L.liquid(x0, x1, y, self.R.F, "lava")
+        if houle:
+            s, n, f, m = houle
+            self.L.data["objects"][-1]["props"].update({"swell": s, "swellLength": n, "swellFrequency": f, "swellMotion": m,
+                                                         "waveHeight": 1.0})
+        self.R.take(x0, y - (houle[0] if houle else 0) - 1, x1, self.R.F)
+        self.fosses.append((x0, x1, y))
+
+    def geyser(self, cx, haut, periode, phase, jet=1.4, largeur=2):
+        """A geyser of lava from the floor of a pool at column cx (its mouth in the pool: tests/test_liquid_containment.cpp)."""
+        T, F = self.T, self.R.F
+        self.L.obj("geyser", [(cx - largeur / 2) * T, (F - haut) * T, largeur * T, haut * T], "gameplay",
+                   {"kind": "lava", "columnWidth": largeur, "columnHeight": haut, "period": periode, "jetTime": jet,
+                    "warnTime": 0.8, "phase": round(phase, 2)})
+
+    def eclats(self, x0, x1, y, n):
+        self.G.shards_over(x0, x1, y, n)
+
+    def libre(self, x0, y0, x1, y1):
+        return self.R.free(x0, y0, x1, y1)
+
+
+def _sols(R):
+    """The floor kept free in the room, [a, b) from wall to wall: a door's landing, the foot of a hole's stair, a trapdoor,
+    the balise (what reserve_links and poser_balise have taken down to the floor)."""
+    out = []
+    for a, b, c, e in sorted(R.taken):
+        if e >= R.F:
+            a, c = max(R.X0, a), min(R.x1, c)
+            if out and a <= out[-1][1]:
+                out[-1] = (out[-1][0], max(out[-1][1], c))
+            elif c > a:
+                out.append((a, c))
+    return out
+
+
+def _mers(R, sols):
+    """What lies between them: the seas of lava, [a, b)."""
+    bords = [R.X0] + [v for ab in sols for v in ab] + [R.x1]
+    return [(a, b) for a, b in zip(bords[::2], bords[1::2]) if b > a]
+
+
+def _plan(R, G):
+    cx, cy = G.cells_of[R.id][0]
+    return PLAN[cy - G.FORGE][cx], (cx, cy - G.FORGE)
+
+
+# ------------------------------------------------------------------------------------------------------- the crossings
+def _iles(S, a, b, poche=False):
+    """G: islands of slag between pits of lava, geysers in some pits. Each pit is held by the islands on its sides."""
+    R, rng, F = S.R, S.rng, S.R.F
+    poche_faite = not poche or b - a < 34
+    x, h = a, 3
+    pits = []
+    while True:
+        reste = b - x
+        if not poche_faite and reste >= 34 and x - a >= 6 and rng.random() < 0.5:
+            x = _ile_creuse(S, x, h)
+            poche_faite = True
+        else:
+            w = rng.randint(4, 7)
+            if reste - w < 7:  # the last one: up to the floor beyond
+                w = reste
+            nh = max(3, min(6, h + rng.choice((-1, 0, 1, 1))))
+            S.bloc(x, F - nh, x + w, F)
+            S.appuis.append((x, x + w, F - nh))
+            if w >= 4:
+                S.iles.append((x, x + w, F - nh))
+            x, h = x + w, nh
+        if x >= b:
+            break
+        gap = min(rng.randint(3, 6), b - x - 3)
+        S.lave(x, x + gap, F - 2)
+        pits.append((x, x + gap))
+        x += gap
+    # Geysers: one pit in two, staggered; a jet never higher than a jump over the islands beside it.
+    for k, (p0, p1) in enumerate(pits):
+        if p1 - p0 >= 4 and rng.random() < 0.6:
+            S.geyser((p0 + p1) / 2, rng.choice((4, 5)), rng.uniform(2.6, 4.2), rng.uniform(0, 3), jet=rng.uniform(1.0, 1.6))
+
+
+def _ile_creuse(S, x, h):
+    """An island holding a pocket, and the pocket another (SECRETS): one walks into its flank just over the lava, at the
+    level of the pit before it (a secret wall from the floor up to its roof). 18 tiles wide, its top 8 tiles up."""
+    R, F, L, G = S.R, S.R.F, S.L, S.G
+    top = F - 8
+    S.bloc(x + 1, top, x + 18, F - 6)  # its roof
+    S.bloc(x + 16, F - 6, x + 18, F)  # its far end
+    L.fake_wall(x, top, x + 1, F, G.ROCK)  # its flank, by the pit: the way in
+    L.fake_wall(x + 10, F - 6, x + 11, F, G.ROCK)  # the wall between the two pockets
+    R.take(x, top, x + 18, F)
+    S.appuis.append((x, x + 18, top))
+    S.iles.append((x + 1, x + 17, top))
+    S.eclats(x + 2, x + 9, F - 1.5, 5)
+    cle = (x + 11, x + 16, F)
+    S.poches.append(cle)
+    S.L.light(x + 5, F - 3, LAVE, 70, 0.2)
+    return x + 18
+
+
+def _file(s0, s1, pitch, w):
+    """Evenly along [s0, s1): the left edges of pieces `w` wide, about `pitch` apart (the gaps never wider than pitch - w)."""
+    n = max(1, round((s1 - s0) / pitch) - 1)
+    step = (s1 - s0) / (n + 1)
+    return [round(s0 + step * (k + 1) - w / 2) for k in range(n)]
+
+
+def _vagues(S, a, b):
+    """V: a pool of lava with waves from one bank to the other; grates over its crests, one in four crumbling."""
+    R, rng, F = S.R, S.rng, S.R.F
+    S.bloc(a, F - 5, a + 2, F)
+    S.bloc(b - 2, F - 5, b, F)
+    S.appuis += [(a, a + 2, F - 5), (b - 2, b, F - 5)]
+    houle = (1.0, rng.choice((10, 12, 14)), rng.choice((0.4, 0.5, 0.6)), rng.choice(("right", "left", "standing")))
+    S.lave(a + 2, b - 2, F - 3, houle)
+    y = F - 8
+    for k, x in enumerate(_file(a + 2, b - 2, 9, 4)):
+        y = min(F - 8, max(F - 11, y + rng.choice((-2, -1, 0, 1, 2))))
+        if k % 4 == 2:
+            S.fragile(x, x + 4, y)
+        else:
+            S.grille(x, x + 4, y)
+
+
+def _fragiles(S, a, b):
+    """P: a calm pit of lava under a file of crumbling platforms, a solid grate one in four."""
+    R, rng, F = S.R, S.rng, S.R.F
+    S.bloc(a, F - 4, a + 1, F)
+    S.bloc(b - 1, F - 4, b, F)
+    S.appuis += [(a, a + 1, F - 4), (b - 1, b, F - 4)]
+    S.lave(a + 1, b - 1, F - 2)
+    for k, x in enumerate(_file(a + 1, b - 1, 6, 3)):
+        y = F - rng.choice((5, 6, 7))
+        if k % 4 == 3:
+            S.grille(x, x + 3, y)
+        else:
+            S.fragile(x, x + 3, y, respawn=rng.choice((2.0, 2.5, 3.0)))
+    if b - a > 24 and rng.random() < 0.7:  # a geyser at the middle of the pit, low: it chases the slow
+        S.geyser((a + b) / 2, 4, rng.uniform(3.0, 4.0), rng.uniform(0, 3))
+
+
+def _balanciers(S, a, b):
+    """B: a pit of lava cut by pillars of slag; over each stretch, the swinging weight of the forge (a pendulum), its
+    weight within a jump of the pillars at rest."""
+    R, rng, F = S.R, S.rng, S.R.F
+    S.bloc(a, F - 4, a + 1, F)
+    S.bloc(b - 1, F - 4, b, F)
+    S.appuis += [(a, a + 1, F - 4), (b - 1, b, F - 4)]
+    k = max(1, -(-(b - a - 2 + 3) // 17))  # stretches of 14 tiles at most, a pillar of 3 between two
+    large = (b - a - 2 - 3 * (k - 1)) / k
+    murs, x = [(a, a + 1)], a + 1
+    for i in range(k):
+        x0, x1 = round(x), round(x + large)
+        cx, longueur = (x0 + x1) / 2, 8
+        pivot = F - 6 - longueur
+        S.L.pendulum(cx, pivot, length_tiles=longueur, width_tiles=3, amplitude=rng.choice((30, 35, 40)),
+                     period=rng.choice((2.6, 3.0, 3.4)), phase=round(rng.random(), 2), world="forge")
+        R.take(cx - 7, pivot, cx + 7, F - 3)
+        x = x + large
+        if i < k - 1:
+            S.bloc(x1, F - 6, x1 + 3, F)
+            S.appuis.append((x1, x1 + 3, F - 6))
+            murs.append((x1, x1 + 3))
+            x += 3
+    murs.append((b - 1, b))
+    for (p0, p1), (q0, q1) in zip(murs, murs[1:]):  # the pit, one pool between two solids
+        if q0 > p1:
+            S.lave(p1, q0, F - 2)
+
+
+def _monture(S, a, b):
+    """M: the great lake of lava. Until the mount of lava is in the engine, its waves under grates (the crossing V)."""
+    _vagues(S, a, b)
+
+
+def _noyee(S, a, b, poche):
+    """N: the drowned room. Until the suit is in the engine, islands and geysers (the crossing G)."""
+    _iles(S, a, b, poche)
+
+
+# ------------------------------------------------------------------------------------------------------------ above
+def _perchoirs(S, n):
+    """Stairs of grates from what Nova stands on, 4 tiles a step, shards on the last one (the Triple saut or a pendulum
+    reaches them sooner)."""
+    R, rng = S.R, S.rng
+    depart = [p for p in S.appuis if p[1] - p[0] >= 2]
+    for x0, x1, y in rng.sample(depart, min(n, len(depart))):
+        last = None
+        for _ in range(rng.randint(2, 4)):
+            w = rng.randint(3, 5)
+            nx = min(R.x1 - w - 2, max(R.X0 + 2, x0 + rng.choice((-1, 1)) * rng.randint(2, 5)))
+            ny = y - 4
+            if ny < R.Y0 + 5 or not S.libre(nx - 1, ny - 3, nx + w + 1, ny + 1):
+                break
+            S.grille(nx, nx + w, ny, appui=False)
+            last, x0, y = (nx, nx + w, ny), nx, ny
+        if last:
+            S.eclats(last[0], last[1], last[2] - 1.5, 3)
+
+
+def _haut(S):
+    """The upper cell of a room two cells tall: a few balconies of grates, 5 tiles apart, climbing from the stairs of its
+    passages (reserve_links: the way up is theirs), shards on the highest."""
+    R, rng = S.R, S.rng
+    y, below, made = R.F - 5, [(x0, x1) for x0, x1, y in S.appuis], []
+    while y > R.Y0 + 6:
+        level = []
+        for _ in range(10):
+            if len(level) >= (2 if y > R.F - 36 else 3) or not below:
+                break
+            w = rng.randint(4, 6)
+            bx0, bx1 = rng.choice(below)
+            lo, hi = max(R.X0 + 2, bx0 - w - 4), min(R.x1 - w - 2, bx1 + 4)
+            x = rng.randint(lo, hi) if lo <= hi else None
+            if x is not None and S.libre(x - 3, y - 4, x + w + 3, y + 1):
+                S.grille(x, x + w, y, appui=False)
+                level.append((x, x + w))
+        if not level:
+            break
+        below, y = level, y - 5
+        made += [(x0, x1, y + 5) for x0, x1 in level]
+    for x0, x1, yy in sorted(made, key=lambda m: m[2])[:2]:
+        S.eclats(x0, x1, yy - 1.5, 2)
+
+
+# ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
-    raise NotImplementedError("outremonde_forge.batir : la région n'est pas encore écrite")
+    S = _Salle(R, G)
+    S.poches = []
+    lettre, cle = _plan(R, G)
+    poche = cle in SECRETS
+    for a, b in _mers(R, _sols(R)):
+        if b - a < 8:  # a few tiles of bare floor between two passages
+            continue
+        # A sea against a wall without a passage: a landing of slag there, the shards the crossing leads to.
+        if b == R.x1 and b - a >= 20:
+            S.bloc(b - 7, R.F - 5, b, R.F)
+            S.appuis.append((b - 7, b, R.F - 5))
+            S.eclats(b - 6, b - 1, R.F - 6.5, 4)
+            b -= 7
+        if a == R.X0 and b - a >= 20:
+            S.bloc(a, R.F - 5, a + 7, R.F)
+            S.appuis.append((a, a + 7, R.F - 5))
+            S.eclats(a + 1, a + 6, R.F - 6.5, 4)
+            a += 7
+        if lettre == "V":
+            _vagues(S, a, b)
+        elif lettre == "P":
+            _fragiles(S, a, b)
+        elif lettre == "B":
+            _balanciers(S, a, b)
+        elif lettre == "M":
+            _monture(S, a, b)
+        elif lettre == "N":
+            _noyee(S, a, b, poche)
+            poche = poche and not S.poches
+        else:
+            _iles(S, a, b, poche)
+            poche = poche and not S.poches
+    for x0, x1, F in S.poches:  # the pocket inside the pocket
+        if cle in COEURS:
+            G.L.heart((x0 + x1) / 2, F - 1.5)
+        else:
+            S.eclats(x0 + 0.5, x1 - 0.5, F - 1.5, 4)
+    if R.cases[1] > 1:
+        _haut(S)
+    _perchoirs(S, 2 + (R.cases[0] * R.cases[1] > 1))
+    R.forge = S  # what peupler places its creatures on
+    G.L.emitter(R.X0, R.Y0, R.x1, R.F, BRAISE, 1.2)
+    for x0, x1, y in S.rng.sample(S.fosses, min(3, len(S.fosses))):
+        G.L.light((x0 + x1) / 2, y - 1, LAVE, 120, 0.25)
+
+
+# ------------------------------------------------------------------------------------------------------- creatures
+SOL = ("lingotin", "lingotin", "tenaillon", "gueusard", "creusard", "tenaillon")
+VOL = ("coulaile", "coulaile", "croquepalan")
 
 
 def peupler(R, G, m):
-    raise NotImplementedError("outremonde_forge.peupler : la région n'est pas encore écrite")
+    """3 to 10 creatures by the size of the room, on the islands and the grates, the fliers over the lava. The Creusard
+    and the Lingotière want room around them (docs/OUTREMONDE.md « La Forge noyée »), the Roulebande a wide island far
+    from the pits."""
+    S = getattr(R, "forge", None)
+    if S is None:
+        return 0
+    L, T = G.L, G.T
+    rng = random.Random("forge peuple " + R.id)
+    veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
+    pris = []  # (x, y): one creature a spot
+
+    def loin(x, y):
+        return all(abs(x - a) >= 4 or abs(y - b) >= 3 for a, b in pris)
+
+    def pose(kind, x, y, patrol, **kw):
+        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5, **kw)
+        pris.append((x, y))
+
+    poses = 0
+    iles = [i for i in S.iles if R.X0 + 6 <= i[0] and i[1] <= R.x1 - 6]
+    sol = max(1, veut * 2 // 3)
+    for x0, x1, y in rng.sample(iles, len(iles)):
+        if poses >= sol:
+            break
+        w = x1 - x0
+        x = (x0 + x1) / 2
+        libre_haut = S.libre(x0, y - 7, x1, y)
+        if w >= 12 and libre_haut and not any(p for p in pris if abs(p[0] - x) < 8):
+            kind = rng.choice(("lingotiere", "roulebande", "creusard"))
+        else:
+            kind = rng.choice(SOL)
+            if kind == "creusard" and (w < 8 or not libre_haut):
+                kind = "lingotin"
+        if not loin(x, y):
+            continue
+        pose(kind, x, y, 0 if kind in ("lingotiere", "creusard") else max(1, (w - 2) // 2))
+        poses += 1
+    air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 4) for y in range(R.F - 22, R.F - 7, 3)
+           if S.libre(x - 1, y - 2, x + 2, y + 1)]
+    for x, y in rng.sample(air, min(len(air), veut - poses)):
+        if loin(x, y):
+            pose(rng.choice(VOL), x, y, 3)
+            poses += 1
+    return poses
 
 
+# ------------------------------------------------------------------------------------------------------------ the den
 def antre(R, G):
-    raise NotImplementedError("outremonde_forge.antre : la région n'est pas encore écrite")
+    """Le Fondeur in the whole room: a floor of slag over the drowned forge (no pool where he walks: lava would take him
+    too), perches of grates 4 and 8 tiles up (144 px at most), lava falling behind them in the walls. Nova has no Géante
+    yet: it is his to give (the room's « forme », outremonde_formes.GARDIENS)."""
+    L, T = G.L, G.T
+    G.reserve_links(R)
+    side, sol = R.doors[0]
+    entry_w = side == "w"
+    step = 1 if entry_w else -1
+    near = R.X0 if entry_w else R.x1
+    far = R.x1 if entry_w else R.X0
+    door = L.door(near - (2 if entry_w else 0), sol - G.DOOR_H, G.DOOR_H, open_=True)
+    hx = far - step * 18
+    boss = L.enemy("fondeur", hx, R.F, patrol_tiles=10, face_left=entry_w, dormant=True, boss=True)
+    R.take(hx - 6, R.F - 10, hx + 6, R.F)
+    a, b = (R.X0 + 14, R.x1 - 6) if entry_w else (R.X0 + 6, R.x1 - 14)
+    for k, y in enumerate((R.F - 4, R.F - 8)):
+        for x in range(a + (k % 2) * 7, b - 5, 14):
+            if R.free(x - 1, y - 3, x + 6, y + 1):
+                L.oneway(x, x + 5, y, G.BRANCH)
+                R.take(x - 1, y - 3, x + 6, y + 1)
+    L.combat(R.X0, R.Y0, R.x1, R.F, doors=door, waves=boss, lock=False, music="music/pyralis_boss.ogg")
+    L.data["objects"][-1]["props"]["announce"] = False
+    heart = L.heart(near + step * 5.5 - (0 if entry_w else 1), sol - 2.5)
+    L.data["objects"][-1]["props"]["hidden"] = True  # his to give, by the door: taken on the way out
+    L.orb("health_orb", near + step * 3, sol - 1.5)
+    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
+        "text": "Le Fondeur pose son joug. Le cœur de cristal qu'il gardait est à toi.", "duration": 4.0}}])
+    for i in range(12):
+        L.light(R.X0 + 6 + i * 11, R.Y0 + 6 + (i % 3) * 9, LAVE, 120, 0.25)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, BRAISE, 2.0)
