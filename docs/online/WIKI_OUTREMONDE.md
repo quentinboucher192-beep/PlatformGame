@@ -119,7 +119,43 @@ dans une salle) ; ce que le monde ne donne nulle part est dit « nulle part dans
 
 Images des fiches : `server/site/outremonde-fiches-art.js`, seconde planche écrite par le même
 `tools/site/outremonde_art.py` (toutes les créatures, tous les objets en jeu, les pouvoirs, les formes jouables, les
-boutiques ; liste : `index.art.fiches`), chargée par les fiches seulement.
+boutiques ; liste : `index.art.fiches`), chargée par les fiches seulement. Une créature, un gardien ou une forme y joue
+son clip à la place de son image fixe (« Sprites animés » ci-dessous).
+
+## Sprites animés
+
+Là où le mouvement explique quelque chose, la page joue les vrais clips du jeu au lieu d'une image fixe :
+
+| Où | Ce qui bouge |
+|---|---|
+| Créatures (onglet et fiche) | sa marche, son vol ou son repos (selon son `movement`) ; dans le tableau des attaques de la fiche, chaque attaque (son clip de préparation puis son coup) |
+| Gardiens (onglet et fiche) | sa marche, et **chaque** attaque du tableau avec son propre clip (`telegraphAnim` + `attackAnim` de `data/enemies/<id>.json`, comme `Enemy.cpp` les garde) |
+| Montures (fiche) | « En monture » : la course (Cerfrêne), l'escalade (Grimpaud), le vol (Cirrelle), la nage (Ondoyelle), la glisse sur la lave (Scorielle), le clip que `PlayerMount.cpp` joue |
+| Formes (onglet et fiche) | ce que fait la forme : la Boule roule et rebondit, l'Hélico vole et pique, le Poisson nage et bondit, la Foreuse creuse, la Mini court et glisse, la Géante marche et frappe, le Ressort se comprime et bondit, l'Ombre court et fonce (`FORM_CLIPS`) |
+| Pouvoirs (onglet et fiche) | le geste de Nova (son élan, son double saut, son geste, sa charge, sa plongée) et ce que le pouvoir lance, à la même échelle (`POWER_CLIPS`) ; l'aimant n'a pas de clip : son icône reste fixe |
+| Salles (onglet et fiche de salle) | « Mécaniques en mouvement » : geyser, bloc écraseur, plateforme fragile, champignon rebond, courant ascendant (`MECHANICS`) |
+
+Restent fixes : les objets, les coffres, les clés, les boutiques (le mouvement n'y apprend rien), et la carte. Le
+courant et la marée pilotée sont dessinés par le jeu en traits et en liquide, sans planche : ils restent en mots.
+
+**D'où viennent les images.** `tools/site/outremonde_art.py` (même commande, même ordre que les autres images) découpe
+les images dans les planches du jeu et lit leur rythme dans ses JSON d'animation (`assets/animations/`). Peu d'images
+par clip (`FRAMES` : 3 pour un déplacement, 1 de préparation et 2 de coup pour une attaque, 4 pour une forme ou un
+pouvoir) : un clip plus long est échantillonné régulièrement et chaque image gardée dure autant que celles qu'elle
+remplace, si bien que le clip garde sa durée. Trois mécaniques sont assemblées comme le jeu les dessine : le geyser
+(sa couronne sur sa colonne, `LiquidJetsDraw.cpp`), l'écraseur (son image, chaude quand il prévient, frappe et tient,
+descendue selon ses réglages par défaut, `CrusherEntity`) et la plateforme fragile (pleine, qui tremble sur ses rangées
+1 et 2, absente 3 s, `CrumblePlatformEntity`). Chaque chose a sa petite planche, en PNG à palette exacte (aucune couleur
+perdue, moins de la moitié du poids d'une grande planche RVBA). Trois fichiers, chargés par les pages qui s'en
+servent : `outremonde-anims.js` (les clips, les formes, les pouvoirs, les mécaniques), `outremonde-anims-creatures.js`,
+`outremonde-anims-gardiens.js`.
+
+**Lecture.** `server/site/outremonde-sprites.js` : un canvas par sprite, pixels entiers et nets ; **une seule** boucle
+`requestAnimationFrame` pour toute la page, qui ne tourne que tant qu'un sprite est à l'écran (`IntersectionObserver`) ;
+`prefers-reduced-motion` montre une image fixe (la première d'un déplacement, le coup d'une attaque) et aucune boucle.
+Chaque sprite a une taille fixée avant d'être dessiné (rien ne bouge autour) ; à côté d'un texte, il est dans une case
+de largeur fixe et le texte passe à la ligne à côté de lui. Si un fichier ne se charge pas, la page garde ses mots et
+ses images fixes.
 
 ## La carte
 
@@ -186,6 +222,22 @@ compte ni Internet, rien ne change dans le jeu. Route, limites et stockage : `AP
 | Planche d'images des fiches (`outremonde-fiches-art.js`, 72 images) | 147 Ko | 110 Ko |
 | Paquet du Worker entier (`wrangler deploy --dry-run`) | 4 026 Kio | 1 176 Kio |
 
+Sprites animés (mesurés à la 2.239, 170 créatures dont 24 gardiens : 466 clips, 1 407 images, 193 petites planches) :
+
+| | Taille | gzip |
+|---|---|---|
+| `outremonde-anims.js` (clips, formes, pouvoirs, mécaniques) | 155 Ko | 65 Ko |
+| `outremonde-anims-creatures.js` (146 créatures) | 242 Ko | 169 Ko |
+| `outremonde-anims-gardiens.js` (24 gardiens et leurs attaques) | 389 Ko | 293 Ko |
+| `outremonde-sprites.js` (le lecteur) | 8 Ko | 3 Ko |
+| **Total ajouté au Worker** | **794 Ko** | **530 Ko** |
+
+Une page ne charge que ce qu'elle montre (l'onglet Créatures : 398 Ko ; une fiche de gardien : 544 Ko). Les attaques des
+gardiens pèsent le plus (leurs images vont jusqu'à 176 × 128) ; chaque créature de plus ajoute 1 à 3 Ko, chaque gardien
+environ 16 Ko. `wikiOutremondeAnims.test.ts` échoue au-delà de 950 Ko : plus, ce serait moins d'images par clip
+(`FRAMES`), ou les planches servies autrement — par exemple les planches du jeu, déjà dans le paquet d'assets (R2),
+lues par le wiki sur une route publique en lecture seule limitée aux planches qu'il montre : le Worker n'emporterait plus que les clips (60 Ko) et chaque clip aurait toutes ses images.
+
 L'index ne grandit pas avec le nombre de salles (seulement les listes « où » des créatures et des objets) ; une salle
 pèse environ 520 octets. La limite d'un Worker (3 Mio compressés en offre gratuite, 10 Mio en offre payante) laisse
 de la marge au monde complet.
@@ -216,6 +268,10 @@ catalogue ; la planche a une image pour tout ce que le monde demande ; `omHash2`
 pouvoir, forme, région et salle (et aucune pour un objet pas encore en jeu) ; la boîte de pied contient chaque page de
 la sorte, une fois ; « Où tout débloquer » est recompté depuis le fichier du monde (tablettes, antres, butins, étals
 et prix, objets posés, cœurs, salles à forme) ; une image pour chaque fiche qui en montre une.
+
+`server/test/wikiOutremondeAnims.test.ts` : chaque créature a son déplacement, chaque attaque d'un gardien son clip,
+chaque monture son clip monté, chaque forme, chaque pouvoir (sauf l'aimant) et chaque mécanique annoncée le sien ;
+chaque image est dans sa planche et dans le cadre de son clip ; le poids reste sous la borne dite plus haut.
 
 `tests/test_outremonde_registre.cpp` (suite du jeu) échoue quand `outremondeRegistre.json` ne correspond plus aux
 tables du jeu.
