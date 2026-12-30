@@ -23,6 +23,7 @@
 #include "game/gameplay/InputFrame.h"
 #include "game/outremonde/Base.h"
 #include "game/outremonde/Commande.h"
+#include "game/outremonde/Monde.h"
 #include "ui/screens/OutremondeHud.h"
 #include "game/outremonde/Objets.h"
 #include "game/outremonde/ObjetsMonde.h"
@@ -1155,6 +1156,19 @@ TEST_CASE("outremonde objets: the world as built — chests, their keys, the sho
         bool open = true;
         for (const auto& [id, n] : r.besoins) open = open && cat.objet(id) && cat.objet(id)->pret && (found.contains(id) || sold.contains(id));
         if (open && sold.contains("etabli")) made.insert(r.produit);
+    }
+    // 2.240: the regions with a file of their own (data/outremonde/monde.json): what their chests and objects give is
+    // found too (the lantern of La Forge noyée is in no other place).
+    for (const outremonde::Monde::Fichier& f : outremonde::Monde::lire().fichiers) {
+        if (f.fichier == outremonde::kLevelFile) continue;
+        const auto autre = outremonde::loadLevel(nullptr, f.fichier.c_str());
+        if (!autre) continue;
+        for (const LevelObject& o : autre->objects) {
+            if (o.type == outremonde::kCoffre)
+                for (const Pile& p : outremonde::butin(o)) found.insert(p.id);
+            else if (o.type == outremonde::kObjet)
+                found.insert(o.propStr("objet"));
+        }
     }
     for (const Objet& o : cat.objets()) {
         const bool source = made.contains(o.id) || found.contains(o.id) || sold.contains(o.id) || o.id == "eclat" || o.id == "recep" || o.id == "statue" || o.id == "plan" ||  // (étape 4: a guardian beaten gives them)
