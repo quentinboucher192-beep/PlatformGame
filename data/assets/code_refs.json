@@ -1742,6 +1742,9 @@
   "ui/map/portal_ring.png": {
    "ui/screens/PlanetMapScene.cpp": 1
   },
+  "ui/map/secret_gem.png": {
+   "ui/screens/PauseMap.cpp": 1
+  },
   "ui/menu_icons.png": {
    "ui/widgets/CosmicStyle.cpp": 1
   },

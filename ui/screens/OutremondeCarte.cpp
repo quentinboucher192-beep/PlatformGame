@@ -14,6 +14,7 @@
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/TeamArrows.h"
+#include "ui/screens/PauseMap.h"
 #include "game/outremonde/Commande.h"
 #include "game/outremonde/Outremonde.h"
 #include "game/outremonde/Partie.h"
@@ -271,11 +272,8 @@ public:
             const bool secrete = it->visitee && lay.rooms[i].kind == "cachee";
             ui.r().drawRoundedRect(it->r, rad, secrete ? kOr : it->visitee ? c : c.withAlpha(120), std::max(1.0f, ui.s(it->visitee ? 2.0f : 1.0f)));
             if (secrete) {
-                const float g = std::min({ui.s(7), it->r.w * 0.25f, it->r.h * 0.25f});
-                if (g >= ui.s(3)) {
-                    const Vec2 m{it->r.right() - g - ui.s(3), it->r.y + g + ui.s(3)};
-                    ui.r().fillConvexPolygon({{m.x, m.y - g}, {m.x + g, m.y}, {m.x, m.y + g}, {m.x - g, m.y}}, kOr);
-                }
+                const float g = std::min({ui.s(18), it->r.w * 0.4f, it->r.h * 0.4f});
+                if (g >= ui.s(8)) drawSecretGem(ui.r(), g_.app.resources(), {it->r.right() - g - ui.s(3), it->r.y + ui.s(3), g, g}, t_);
             }
         }
         // The signs, one place each in the upper half of the room: the balise (or the Seuil's house) at the left, Nova
