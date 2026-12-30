@@ -9909,6 +9909,12 @@
    ]
   },
   {
+   "fr": "Au tic, elle vise ta place. Au tac, elle vise à côté. Ne te trompe pas de pied.",
+   "where": [
+    "data/enemies/syncope.json"
+   ]
+  },
+  {
    "fr": "Au tic-tac qui s'emballe, gardez vos distances : ses annonces durent moins longtemps.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -16190,6 +16196,12 @@
    "fr": "Bras de la spirale",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Bras de péage",
+   "where": [
+    "data/enemies/octrave.json"
    ]
   },
   {
@@ -22900,6 +22912,12 @@
    ]
   },
   {
+   "fr": "Chassé-croisé",
+   "where": [
+    "data/enemies/quadrille.json"
+   ]
+  },
+  {
    "fr": "Chat",
    "where": [
     "saves/RaidHudLayout.cpp",
@@ -24228,6 +24246,12 @@
    "fr": "Cisailles du Jardinier",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "cite",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -30099,6 +30123,12 @@
    ]
   },
   {
+   "fr": "Coup de pavé",
+   "where": [
+    "data/enemies/pavane.json"
+   ]
+  },
+  {
    "fr": "Coup de pince",
    "where": [
     "data/enemies/lucane.json"
@@ -35248,6 +35278,12 @@
    "fr": "deux animations : une seule est attendue",
    "where": [
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Deux bras à plat, deux bras debout. Entre quand ils sont debout.",
+   "where": [
+    "data/enemies/quadrille.json"
    ]
   },
   {
@@ -40529,9 +40565,21 @@
    ]
   },
   {
+   "fr": "Elle n'a rien contre toi. Elle le dit seulement à tout le monde.",
+   "where": [
+    "data/enemies/tocsine.json"
+   ]
+  },
+  {
    "fr": "Elle ne prend aucun coup : la toucher blesse ({0}).",
    "where": [
     "ui/widgets/GigabossStatsView.cpp"
+   ]
+  },
+  {
+   "fr": "Elle pave la rue depuis toujours. La rue est finie ; elle, non.",
+   "where": [
+    "data/enemies/pavane.json"
    ]
   },
   {
@@ -40550,6 +40598,12 @@
    "fr": "Elle reste dans l'historique mais ne sera jamais servie au jeu ; les essais en cours s'arrêtent.",
    "where": [
     "server/site/fiche.js"
+   ]
+  },
+  {
+   "fr": "Elle revient",
+   "where": [
+    "data/enemies/sarabande.json"
    ]
   },
   {
@@ -40595,9 +40649,21 @@
    ]
   },
   {
+   "fr": "Elle va",
+   "where": [
+    "data/enemies/sarabande.json"
+   ]
+  },
+  {
    "fr": "Elle va et vient sur {0} tuiles, le long du trait en pointillés.",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Elle va, elle revient. Elle n'a jamais su faire autre chose, et tu es au milieu.",
+   "where": [
+    "data/enemies/sarabande.json"
    ]
   },
   {
@@ -60159,6 +60225,24 @@
    ]
   },
   {
+   "fr": "L'heure pile",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
+   ]
+  },
+  {
+   "fr": "L'heure pleine",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
+   ]
+  },
+  {
+   "fr": "L'heure pleine ! L'Horloge sans aiguilles frappe deux fois de suite, et il y aura un treizième coup.",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
+   ]
+  },
+  {
    "fr": "L'heure {0} : quitter ses marques",
    "where": [
     "game/raid/bots/TacticSentinelle.cpp"
@@ -60233,7 +60317,20 @@
   {
    "fr": "L'Horloge sans aiguilles",
    "where": [
+    "data/enemies/horloge_sans_aiguilles.json",
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "L'HORLOGE SANS AIGUILLES, CELLE QU'ON COMPTE",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
+   ]
+  },
+  {
+   "fr": "L'horloge sonne la demie, et ses petites heures se réveillent !",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {
@@ -61671,6 +61768,12 @@
    ]
   },
   {
+   "fr": "La barrière se lève, la barrière retombe. Le péage est toujours le même : deux cœurs.",
+   "where": [
+    "data/enemies/octrave.json"
+   ]
+  },
+  {
    "fr": "La Bogue charge droit devant elle, sans regarder où elle roule.",
    "where": [
     "data/outremonde/outremonde.json"
@@ -62061,6 +62164,12 @@
    ]
   },
   {
+   "fr": "La Cité des engrenages",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
    "fr": "La clavicule du titan, porte du torse. Trois points d'apparition, une garde à disperser, puis deux chemins.",
    "where": [
     "data/raids/asterion/torse/zone_1.json"
@@ -62374,6 +62483,12 @@
    "fr": "la côte",
    "where": [
     "game/raid/bots/BossTactic.cpp"
+   ]
+  },
+  {
+   "fr": "La demie",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {
@@ -63488,6 +63603,12 @@
    "fr": "La Mer de nuages n'a plus de sol : au bas de chaque salle, un trou noir aspire qui y tombe. Nova perd un cœur et revient sur le dernier nuage sûr ; il ne reste que de petits seuils de nuage devant les passages et sous la balise.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La minute volée",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {
@@ -65029,6 +65150,12 @@
    "fr": "La vigie d'une épave, qui n'est jamais descendue de son nid. Sa longue-vue balaie le pont d'un rayon brûlant.",
    "where": [
     "data/enemies/vigie.json"
+   ]
+  },
+  {
+   "fr": "La ville a oublié l'heure qu'il est. Elle, non : elle la frappe.",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {
@@ -70065,6 +70192,12 @@
    ]
   },
   {
+   "fr": "Le quart",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
+   ]
+  },
+  {
    "fr": "Le raccord",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -71350,6 +71483,12 @@
    "fr": "le trajet sera enregistré à sa prochaine utilisation",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
+   ]
+  },
+  {
+   "fr": "Le treizième coup",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {
@@ -73928,6 +74067,12 @@
    "fr": "Les pastilles NOUVEAU reviennent sur les icônes en losange (menu principal, carte des planètes).",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les petites heures",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {
@@ -86253,6 +86398,12 @@
    ]
   },
   {
+   "fr": "Octrave",
+   "where": [
+    "data/enemies/octrave.json"
+   ]
+  },
+  {
    "fr": "Océan de nébuleuse",
    "where": [
     "data/music/tracks.json"
@@ -87305,6 +87456,12 @@
    ]
   },
   {
+   "fr": "Ostinet",
+   "where": [
+    "data/enemies/ostinet.json"
+   ]
+  },
+  {
    "fr": "ou",
    "where": [
     "server/site/fiche.js"
@@ -88090,6 +88247,12 @@
   },
   {
    "fr": "Outremonde › Ciel des épaves",
+   "where": [
+    "ui/widgets/FolderList.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Cité des engrenages",
    "where": [
     "ui/widgets/FolderList.cpp"
    ]
@@ -92017,6 +92180,12 @@
    ]
   },
   {
+   "fr": "Passerelle de laiton",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Passez derrière elle ou mettez une passerelle entre vous et l'aiguille.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -92259,9 +92428,21 @@
    ]
   },
   {
+   "fr": "Pavane",
+   "where": [
+    "data/enemies/pavane.json"
+   ]
+  },
+  {
    "fr": "Pavé tactile",
    "where": [
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Pavés de la Cité",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -92771,6 +92952,12 @@
    "fr": "Persévérance",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Petit coup têtu",
+   "where": [
+    "data/enemies/ostinet.json"
    ]
   },
   {
@@ -100277,6 +100464,12 @@
    ]
   },
   {
+   "fr": "Quadrille",
+   "where": [
+    "data/enemies/quadrille.json"
+   ]
+  },
+  {
    "fr": "Quai des cendres",
    "where": [
     "data/levels/pyralis_01.json"
@@ -100367,6 +100560,18 @@
    "fr": "Quatre cages s'ouvriront si tu prends le trésor. Là-haut, chaque levier en cale une : à toi de voir combien de ronces vaut un retour plus calme.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Quatre crans",
+   "where": [
+    "data/enemies/rigodon.json"
+   ]
+  },
+  {
+   "fr": "Quatre crans, pas un de plus. Il compte tout haut, et toi, tu as jusqu'à trois.",
+   "where": [
+    "data/enemies/rigodon.json"
    ]
   },
   {
@@ -107951,6 +108156,12 @@
    ]
   },
   {
+   "fr": "Rigodon",
+   "where": [
+    "data/enemies/rigodon.json"
+   ]
+  },
+  {
    "fr": "Rituel cosmique",
    "where": [
     "data/achievements/achievements.json"
@@ -108297,6 +108508,12 @@
    "fr": "Rouages",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Roue de compte",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {
@@ -112346,6 +112563,12 @@
    ]
   },
   {
+   "fr": "Sarabande",
+   "where": [
+    "data/enemies/sarabande.json"
+   ]
+  },
+  {
    "fr": "Saturation et valeur",
    "where": [
     "ui/studio/StudioCanvas.cpp"
@@ -112417,6 +112640,12 @@
    "fr": "Saut de gland",
    "where": [
     "data/enemies/glandin.json"
+   ]
+  },
+  {
+   "fr": "Saut de l'heure",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {
@@ -119874,6 +120103,12 @@
    ]
   },
   {
+   "fr": "Syncope",
+   "where": [
+    "data/enemies/syncope.json"
+   ]
+  },
+  {
    "fr": "Syrie",
    "where": [
     "data/online/countries.json",
@@ -121425,6 +121660,12 @@
    ]
   },
   {
+   "fr": "Temps faible",
+   "where": [
+    "data/enemies/syncope.json"
+   ]
+  },
+  {
    "fr": "Temps figé : monter sur ses pages-lames, frapper sa tête",
    "where": [
     "game/raid/bots/TacticBibliothecaire.cpp"
@@ -121434,6 +121675,12 @@
    "fr": "Temps figé : montez sur ses pages-lames et frappez sa tête (dégâts × {0})",
    "where": [
     "game/raid/BibliothecaireRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Temps fort",
+   "where": [
+    "data/enemies/syncope.json"
    ]
   },
   {
@@ -124213,6 +124460,18 @@
    ]
   },
   {
+   "fr": "Toc. Toc. Toc. Il frappe à une porte qui n'est plus là, et tu es devant.",
+   "where": [
+    "data/enemies/ostinet.json"
+   ]
+  },
+  {
+   "fr": "Tocsine",
+   "where": [
+    "data/enemies/tocsine.json"
+   ]
+  },
+  {
    "fr": "toggle",
    "where": [
     "game/gameplay/entities/InteractiveEntities.cpp",
@@ -126620,6 +126879,12 @@
    "fr": "Trois souffles",
    "where": [
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Trois tintements",
+   "where": [
+    "data/enemies/tocsine.json"
    ]
   },
   {
@@ -136143,6 +136408,12 @@
    "fr": "Volée de pages",
    "where": [
     "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
+   "fr": "Volée fêlée",
+   "where": [
+    "data/enemies/horloge_sans_aiguilles.json"
    ]
   },
   {

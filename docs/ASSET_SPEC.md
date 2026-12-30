@@ -710,12 +710,13 @@ Generator: `environment/mechanics_art.py` (`--scale 4 --out DIR` for the ×4 ver
   nearest to it; the metal (rims, gates, the boost strip) is tinted toward that material's map colour
   (game/gameplay/entities/MechanicArt.cpp). The usual standing door is drawn with the gate bars, going up as it opens.
 
-## 25. L'Outremonde: the looks of Les Conduits, Les Sables creux and La Forge noyée
+## 25. L'Outremonde: the looks of Les Conduits, Les Sables creux, La Forge noyée and La Cité des engrenages
 
-One generator per region, `environment/outremonde_conduits.py`, `outremonde_sables.py`, `outremonde_forge.py`: run alone
+One generator per region, `environment/outremonde_conduits.py`, `outremonde_sables.py`, `outremonde_forge.py`,
+`outremonde_nuages.py`, `outremonde_cite.py`: run alone
 (or as a step of `generate.py`) they write the ×1 files; `--scale 4 --out DIR` writes the same drawing four times
 finer (redrawn, not enlarged) for the management site; `--check` compares the repository to the drawing, the region's
-row of `platforms.png` included (`tests/test_outremonde_decors.cpp` runs the three).
+row of `platforms.png` included (`tests/test_outremonde_decors.cpp` runs them).
 
 | Region | Material (§7 format) | Map colour | Platform, row of `platforms.png` | Backdrop |
 |---|---|---|---|---|
@@ -725,16 +726,19 @@ row of `platforms.png` included (`tests/test_outremonde_decors.cpp` runs the thr
 | La Mer de nuages | `cloud_bank`: dense banks of cloud, white on top, violet below | `#a8a6e8` | `cloud_puff`, 11: a small flat cloud | `backgrounds/outremonde_nuages/{sky,far,mid,near,fg_brume}.png` |
 | Les Lacs du dessous | `pale_limestone`: a grey mauve limestone gnawed by the water, flutes and pores, lit from above, its belly wet (`environment/outremonde_lacs.py`) | `#7fb0c8` | `calcite_ledge`, 12: a shelf of calcite fringed with small stalactites | `backgrounds/outremonde_lacs/{sky,far,mid,near,fg_gouttes}.png` |
 | Le Cœur de l'Outremonde | `heart_stone`: plum flesh-stone, veined; its top a rose membrane stitched with the eight threads (one stitch every 2 px, the round every 16) | `#c070d8` | `braid_ledge`, 13: a taut cord over a braid of three threads, knotted at the ends | `backgrounds/outremonde_coeur/{sky,far,mid,near,fg_spores}.png` |
-| Les Galeries de poussière | `packed_dust`: dust packed in thin layers, a fringe of loose dust on top, threads of silk under it | `#c4b49a` | `silk_beam`, 16: a beam of packed dust bound in silk | `backgrounds/outremonde_galeries/{sky,far,mid,near,fg_poussiere}.png` (`outremonde_galeries.py`) |
+| La Cité des engrenages | `brass_cobble`: packed setts and street masonry, a kerb of long slabs on every top, a riveted brass plate or a crazed enamel plaque here and there; lit from the SIDE (left), warm | `#9a8a5c` | `gear_catwalk`, 16: a catwalk, polished steel deck over a brass girder open in cross braces, a knee at each end | `backgrounds/outremonde_cite/{sky,far,mid,abyss,near,fg_suie}.png` |
+| Les Galeries de poussière | `packed_dust`: dust packed in thin layers, a fringe of loose dust on top, threads of silk under it | `#c4b49a` | `silk_beam`, 17: a beam of packed dust bound in silk | `backgrounds/outremonde_galeries/{sky,far,mid,near,fg_poussiere}.png` (`outremonde_galeries.py`) |
 
-* `textures/tiles/platforms.png` is now 48x208 (13 rows): 7 `sanctum_ledge` (Aethra), then the five above, in the
-  order of the regions. A new material or style always goes LAST, in every list (`TerrainRenderer.cpp`,
+* `textures/tiles/platforms.png` is now 48x272 (17 rows): 7 `sanctum_ledge` (Aethra), then L'Outremonde's, in the
+  order the regions were drawn (11 `cloud_puff`, 12 `calcite_ledge`, 13 `braid_ledge`, 14 `wreck_spar`, 15 `crystal_ledge`, 16 `gear_catwalk`). A new material
+  or style always goes LAST, in every list (`TerrainRenderer.cpp`,
   `ObjectTypes.cpp`, `platforms.py`, `validate.py`): an unknown material is drawn as `ruin_stone` and an unknown
   style as row 0, without any error — the test above draws each and compares it to ITS row.
-* The game replaces a WHOLE sheet only: a ×4 `platforms.png` is one image of 192x832 holding the thirteen rows, proposed
-  against the sha256 of the ×1 sheet (a ×4 proposed against the 48x128 sheet is ignored since the sheet grew).
+* The game replaces a WHOLE sheet only: a ×4 `platforms.png` is one image of 192x1088 holding the seventeen rows, proposed
+  against the sha256 of the ×1 sheet (a ×4 proposed against a smaller sheet is ignored since the sheet grew). Each
+  region's `--scale 4` also writes `tiles/<style>.png`, its own row at ×4 (192x64), to assemble that sheet.
 * Backdrops: 640x360 planes, seamless in width, `sky` opaque. Their factors, offsets, drifts (`scroll`, px/s: the
-  steam of the Conduits, the dust of the Sables, the swell of lava of the Forge), background colour and ambient
+  steam of the Conduits, the dust of the Sables, the swell of lava of the Forge, the soot of the Cité), background colour and ambient
   light are in `tools/levelgen/outremonde_decors.py`; how a region declares them and what the vertical factors may be:
   docs/OUTREMONDE.md, « Le décor d'une région ».
 

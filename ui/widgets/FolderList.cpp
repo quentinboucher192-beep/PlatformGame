@@ -181,6 +181,7 @@ constexpr const char* kConduits = "Outremonde › Conduits";
 constexpr const char* kSables = "Outremonde › Sables creux";
 constexpr const char* kForge = "Outremonde › Forge noyée";
 constexpr const char* kLacs = "Outremonde › Lacs du dessous";
+constexpr const char* kCite = "Outremonde › Cité des engrenages";
 constexpr const char* kNuages = "Outremonde › Mer de nuages";
 constexpr const char* kGaleries = "Outremonde › Galeries de poussière";
 constexpr const char* kCoeur = "Outremonde › Cœur de l'Outremonde";
@@ -195,6 +196,7 @@ std::string enemyFolder(const EnemyDefinition& d) {
     if (d.outremonde == "sables") return kSables;
     if (d.outremonde == "forge") return kForge;
     if (d.outremonde == "lacs") return kLacs;
+    if (d.outremonde == "cite") return kCite;
     if (d.outremonde == "nuages") return kNuages;
     if (d.outremonde == "galeries") return kGaleries;
     if (d.outremonde == "coeur") return kCoeur;
@@ -214,6 +216,7 @@ const std::vector<std::string>& enemyFolderOrder() {
         o.push_back(kSables);
         o.push_back(kForge);
         o.push_back(kLacs);
+        o.push_back(kCite);
         o.push_back(kNuages);
         o.push_back(kGaleries);
         o.push_back(kCiel);

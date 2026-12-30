@@ -38,6 +38,14 @@ passer les coups (affleurine, reprise par le gardien), la meute étourdie quand 
 soigne (buvonde). La meute, `packId` « lacs » : perlaguet, souffleau, tirecoque et affleurine, eux seuls. Aucune bête de la
 meute n'est posée endormie dans un monde où vit une bercelame : sa mort la réveillerait (docs/OUTREMONDE.md).
 
+Sixième région, « La Cité des engrenages » (`"outremonde": "cite"`) : huit créatures et leur gardienne, L'Horloge sans
+aiguilles (RIGS « horloge_sans_aiguilles »), leurs tirs (tintement, grelot_sourd, picot_tournant, timbre_fele,
+dent_de_compte, treizieme_coup) de animations/outremonde_projectiles_cite.json. Tout bat la mesure : un temps vaut 0,4 s
+et chaque annonce dure deux temps (quatre pour le treizième coup). Les mécaniques employées : le remontage en quatre
+crans (rigodon), le heurtoir à trois temps (ostinet, appelé par la gardienne : ostinet.json s'écrit avant), la barrière
+de péage (octrave), l'onde au sol (pavane), l'aller et le retour (sarabande), le tic et le tac (syncope), l'alerte qui
+réveille la rue (tocsine), la figure à deux lignes (quadrille). Aucune règle de simulation ne change.
+
 Septième région, « Le Ciel des épaves » (`"outremonde": "ciel"`) : huit créatures et leur gardien, L'Amiral fantôme (parties
 « regions » : son cœur-lanterne au milieu de la poitrine), leurs tirs (boulet, tonnelet, feu_follet, rafale, ancre, mitraille,
 boulet_rame) de animations/outremonde_projectiles_ciel.json. Une branche facultative des hauteurs, des épaves suspendues dans le
@@ -1724,6 +1732,152 @@ def leviathan_pale():
     return d
 
 
+# ====================================================================== la cité des engrenages
+AMETHYST, AMETHYST_PALE, AMETHYST_WHITE = "#ea5cff", "#f07cff", "#f6a8ff"  # le cœur double, de plus en plus pâle
+TIMBRE = dict(projectileSpeed=400, gravity=900, lead=0, projectileRadius=6, knockback=150, hitEffect="charge_spark")
+
+
+def cite():
+    """Sixième région, « La Cité des engrenages » : huit bêtes de mobilier de rue qui battent chacune sa mesure (un temps =
+    0,4 s). Les fiches de conception : tools/assetgen/characters/atelier_outremonde/cite/fiches/<id>.md."""
+    # knockback 0 : un coup le fait chanceler et annule le remontage ; ses quatre clics sont dans la planche.
+    rigodon = enemy(
+        "rigodon", "Rigodon",
+        "Quatre crans, pas un de plus. Il compte tout haut, et toi, tu as jusqu'à trois.",
+        "ground", [20, 14], 3,
+        [_atk("quatre_crans", "Quatre crans", "lunge", 1, 90, 1.6, 0.4, 0.8, 1.2, *CLASSIC, lungeSpeed=300, lead=0,
+              knockback=160, sound="sounds/lever.wav")],
+        speed=40, chase=1.0, contact=1, knockback=0, detect=150, attack_range=90, lose=230, preferred=70, score=100,
+        drops=[energy(0.25)], light=AMETHYST, radius=20)
+    # contactDamage 0 : seul le heurtoir compte (le gardien l'appelle : il ne devait pas devenir un mur).
+    ostinet = enemy(
+        "ostinet", "Ostinet",
+        "Toc. Toc. Toc. Il frappe à une porte qui n'est plus là, et tu es devant.",
+        "ground", [14, 22], 3,
+        [_atk("petit_coup_tetu", "Petit coup têtu", "melee", 1, 32, 0.4, 0.2, 0.2, 0.6, *CLASSIC, knockback=150,
+              sound="sounds/story_tock.wav")],
+        speed=48, chase=1.0, contact=0, knockback=1.0, detect=140, attack_range=44, lose=220, preferred=30, score=110,
+        drops=[energy(0.25)], light=AMETHYST, radius=20)
+    # Il garde sa borne (guardZone) et ne se retourne pas pendant l'annonce : son dos est libre.
+    octrave = enemy(
+        "octrave", "Octrave",
+        "La barrière se lève, la barrière retombe. Le péage est toujours le même : deux cœurs.",
+        "heavy", [22, 22], 6,
+        [_atk("bras_de_peage", "Bras de péage", "melee", 2, 84, 1.2, 0.6, 0.8, 1.0, *CLASSIC, knockback=220,
+              sound="sounds/lever.wav")],
+        reaction="guardZone", speed=34, chase=1.0, contact=1, knockback=0.8, detect=170, attack_range=84, lose=250,
+        preferred=60, score=180, drops=[energy(0.4)], light=AMETHYST, radius=26)
+    # Aucune pause : le repos fait partie de la mesure (0,8 + 0,4 + 0,4).
+    pavane = enemy(
+        "pavane", "Pavane",
+        "Elle pave la rue depuis toujours. La rue est finie ; elle, non.",
+        "heavy", [20, 30], 7,
+        [_atk("coup_de_pave", "Coup de pavé", "slam", 1, 100, 0.8, 0.4, 0.4, 0.4, *CLASSIC, projectileSpeed=120,
+              knockback=170)],
+        speed=40, chase=1.0, contact=1, knockback=1.0, detect=180, attack_range=130, lose=260, preferred=60, score=190,
+        drops=[energy(0.45)], light=AMETHYST, radius=26)
+    # weight 0,01 au retour : quand les deux sont prêtes elle va d'abord ; les délais les font ensuite alterner.
+    sarabande = enemy(
+        "sarabande", "Sarabande",
+        "Elle va, elle revient. Elle n'a jamais su faire autre chose, et tu es au milieu.",
+        "heavy", [30, 24], 5,
+        [_atk("elle_va", "Elle va", "charge", 1, 130, 0.8, 0.6, 0.2, 2.2, "telegraph_va", "attack", lungeSpeed=180,
+              knockback=200, sound="sounds/lever.wav"),
+         _atk("elle_revient", "Elle revient", "charge", 1, 130, 0.4, 0.6, 1.4, 2.2, "telegraph_vient", "attack",
+              weight=0.01, lungeSpeed=180, knockback=200, sound="sounds/lever.wav")],
+        speed=30, chase=1.0, contact=1, knockback=1.0, detect=190, attack_range=130, lose=270, preferred=60, score=200,
+        drops=[energy(0.45)], light=AMETHYST, radius=26)
+    # Au tic un grelot sur ta place, au tac deux à côté : deux gestes opposés, lus sur l'annonce.
+    syncope = enemy(
+        "syncope", "Syncope",
+        "Au tic, elle vise ta place. Au tac, elle vise à côté. Ne te trompe pas de pied.",
+        "flying", [14, 18], 2,
+        [_atk("temps_fort", "Temps fort", "arc", 1, 115, 0.4, 0.4, 0.4, 1.2, "telegraph_tic", "attack",
+              projectile="grelot_sourd", count=1, spread=0, bursts=1, origin=[0, 0], sound="sounds/story_tick.wav",
+              **TIMBRE),
+         _atk("temps_faible", "Temps faible", "arc", 1, 115, 0.4, 0.4, 0.8, 1.2, "telegraph_tac", "attack",
+              projectile="grelot_sourd", count=2, spread=60, bursts=1, origin=[0, 0], sound="sounds/story_tock.wav",
+              **TIMBRE)],
+        flying=True, movement="fly", reaction="keepDistance", speed=60, chase=1.0, contact=0, knockback=0, detect=190,
+        attack_range=115, lose=270, preferred=80, score=150, drops=[energy(0.35)], light=AMETHYST, radius=22)
+    # Elle prévient tout ce qui est au repos à 130 px (renforts : l'alerte, pas un appel) ; lead 0,01 : un éventail sans
+    # aucune avance partirait toujours à l'horizontale.
+    tocsine = enemy(
+        "tocsine", "Tocsine",
+        "Elle n'a rien contre toi. Elle le dit seulement à tout le monde.",
+        "flying", [16, 18], 2,
+        [_atk("trois_tintements", "Trois tintements", "spread", 1, 130, 0.8, 0.4, 0.8, 2.4, *CLASSIC,
+              projectile="tintement", projectileSpeed=55, gravity=0, count=3, spread=40, lead=0.01, origin=[0, -2],
+              projectileRadius=5, knockback=110, hitEffect="charge_spark", sound="sounds/story_gong.wav")],
+        flying=True, movement="fly", reaction="keepDistance", speed=44, chase=1.0, contact=0, knockback=0.3, detect=130,
+        attack_range=130, lose=240, preferred=110, score=150, drops=[energy(0.35)], light=AMETHYST, radius=24,
+        sounds=sounds(alert="mech_alarm"))
+    tocsine["powers"]["reinforcements"] = {"enabled": True, "radius": 130}
+    # Une ligne couchée, une ligne debout, tous les deux temps.
+    quadrille = enemy(
+        "quadrille", "Quadrille",
+        "Deux bras à plat, deux bras debout. Entre quand ils sont debout.",
+        "turret", [20, 24], 5,
+        [_atk("chasse_croise", "Chassé-croisé", "spiral", 1, 120, 0.8, 3.0, 1.0, 1.0, *CLASSIC, duration=3.0, arms=2,
+              spread=90, burstInterval=0.8, projectile="picot_tournant", projectileSpeed=55, projectileRadius=4.5,
+              knockback=130, hitEffect="charge_spark", sound="sounds/story_tick.wav")],
+        movement="stationary", reaction="none", speed=0, chase=1.0, contact=1, knockback=1.0, detect=170,
+        attack_range=120, lose=240, preferred=0, score=170, drops=[energy(0.4)], light=AMETHYST, radius=24)
+    # L'ostinet avant le gardien : il est son appel.
+    return [rigodon, ostinet, octrave, pavane, sarabande, syncope, tocsine, quadrille]
+
+
+def horloge_sans_aiguilles():
+    # attack_range 150 fixe sa place d'arrêt (105 px) : les réponses dos au mur de la fiche en dépendent. Le range d'un
+    # slam et d'un leap est aussi la longueur de ses ondes ; count 3 et spread 70 de la volée donnent la danse.
+    attacks = [
+        _atk("l_heure_pile", "L'heure pile", "slam", 2, 180, 0.8, 0.4, 0.25, 2.0, "telegraph_pile", "pile",
+             projectileSpeed=150, knockback=250),
+        _atk("volee_felee", "Volée fêlée", "arc", 1, 240, 0.8, 1.25, 0.25, 1.8, "telegraph_volee", "volee",
+             projectile="timbre_fele", count=3, spread=70, bursts=4, burstInterval=0.4, origin=[8, -100],
+             sound="sounds/story_gong.wav", **TIMBRE),
+        # duration 1,1 et non 1,2 : à 1,2 le moteur ajoute un quatrième rang.
+        _atk("roue_de_compte", "Roue de compte", "spiral", 1, 440, 0.8, 1.1, 0.3, 2.0, "telegraph_roue", "roue",
+             duration=1.1, arms=4, spread=45, burstInterval=0.4, projectile="dent_de_compte", projectileSpeed=110,
+             projectileRadius=5, knockback=150, hitEffect="charge_spark", sound="sounds/lever.wav"),
+        _atk("petites_heures", "Les petites heures", "summon", 0, 900, 0.8, 0.4, 0.4, 9.0, "telegraph_appel", "summon",
+             summonId="ostinet", summonCount=1, maxSummoned=2, sound="sounds/story_gong.wav"),
+        _atk("saut_de_l_heure", "Saut de l'heure", "leap", 2, 320, 0.8, 0.4, 0.25, 2.8, "telegraph_saut", "saut",
+             minRange=110, projectileSpeed=160, lead=0.6, leapTime=0.8, knockback=250),
+        _atk("minute_volee", "La minute volée", "well", 1, 640, 0.8, 2.4, 0.4, 7.0, "telegraph_minute", "minute",
+             pull=80, radius=20, duration=2.4, knockback=200),
+        _atk("treizieme_coup", "Le treizième coup", "projectile", 2, 900, 1.6, 0.4, 0.4, 5.6, "telegraph_treize", "treize",
+             minRange=90, projectile="treizieme_coup", projectileSpeed=95, count=1, spread=0, gravity=0, homing=0.9,
+             homingTime=3.2, lead=0, projectileRadius=7, origin=[8, -100], knockback=230, hitEffect="projectile_burst",
+             sound="sounds/supernova.wav"),
+    ]
+    d = enemy("horloge_sans_aiguilles", "L'Horloge sans aiguilles",
+              "La ville a oublié l'heure qu'il est. Elle, non : elle la frappe.",
+              "miniboss", [80, 76], 110, attacks, movement="guard", speed=52, chase=1.25, contact=2, knockback=1,
+              detect=360, attack_range=150, lose=2000, preferred=100, mult={"charge_shot": 1.2, "impulse": 1.2},
+              score=7500, drops=[health(1.0), energy(1.0)], light=AMETHYST, radius=110,
+              sounds=sounds(death="boss_roar", alert="story_gong"), los=False)
+    # telegraphMultiplier = speedMultiplier : l'annonce garde ses deux temps d'un bout à l'autre, seul le silence raccourcit.
+    d["boss"] = {"title": "L'HORLOGE SANS AIGUILLES, CELLE QU'ON COMPTE", "barColor": AMETHYST, "enrageTime": 75,
+                 "phases": [
+        phase("Le quart", 1.0, ["l_heure_pile", "volee_felee", "roue_de_compte", "saut_de_l_heure"], lightColor=AMETHYST),
+        phase("La demie", 0.66, ["l_heure_pile", "volee_felee", "roue_de_compte", "saut_de_l_heure", "petites_heures"],
+              1.1, 0.8, "L'horloge sonne la demie, et ses petites heures se réveillent !", telegraph=1.1,
+              lightColor=AMETHYST_PALE),
+        phase("L'heure pleine", 0.33,
+              ["l_heure_pile", "volee_felee", "saut_de_l_heure", "petites_heures", "minute_volee", "treizieme_coup"],
+              1.2, 0.72, "L'heure pleine ! L'Horloge sans aiguilles frappe deux fois de suite, et il y aura un "
+              "treizième coup.", combo=2, telegraph=1.2, lightColor=AMETHYST_WHITE),
+    ]}
+    # Le cœur, dans le globe : de 48 à 56 px de son centre, en sautant. Les marteaux et les poids sont un blindage.
+    normal = {"role": "normal", "damage": 1}
+    d["parts"] = {"profile": "rig", "roles": {
+        "cœur": {"role": "weak", "damage": 2}, "verre": dict(normal), "arche": dict(normal), "socle": dict(normal),
+        "marteaux": {"role": "armour", "damage": 0.5}, "poids": {"role": "armour", "damage": 0.5}}}
+    d["partsFromVersion"] = 17
+    return d
+
+
 # ====================================================================== les cavernes de cristal
 ECLAT = dict(projectile="eclat_prisme", gravity=0, projectileRadius=4, hitEffect="crystal_shatter",
              sound="sounds/ice_shatter.wav")
@@ -2716,7 +2870,7 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
+                            ("lacs", lacs() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
                             ("ciel", ciel() + [amiral_fantome()]),
                             ("cristal", cristal() + [le_prisme()]),
                             ("galeries", galeries() + [tisseur_poussiere()])):

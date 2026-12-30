@@ -1,0 +1,76 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ostinet",
+  "name": "Ostinet",
+  "description": "Toc. Toc. Toc. Il frappe à une porte qui n'est plus là, et tu es devant.",
+  "family": "ground",
+  "animation": "animations/ostinet.json",
+  "size": [
+    14,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 0,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 140,
+  "attackRange": 44,
+  "loseRange": 220,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 30,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "petit_coup_tetu",
+      "name": "Petit coup têtu",
+      "type": "melee",
+      "damage": 1,
+      "range": 32,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.2,
+      "cooldown": 0.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "sound": "sounds/story_tock.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 110,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cite"
+}

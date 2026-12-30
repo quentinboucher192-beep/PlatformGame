@@ -1,0 +1,76 @@
+{
+  "format": "cosmic.enemy",
+  "id": "pavane",
+  "name": "Pavane",
+  "description": "Elle pave la rue depuis toujours. La rue est finie ; elle, non.",
+  "family": "heavy",
+  "animation": "animations/pavane.json",
+  "size": [
+    20,
+    30
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 180,
+  "attackRange": 130,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_pave",
+      "name": "Coup de pavé",
+      "type": "slam",
+      "damage": 1,
+      "range": 100,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 0.4,
+      "cooldown": 0.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 120,
+      "knockback": 170
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cite"
+}
