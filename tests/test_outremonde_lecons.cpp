@@ -4,6 +4,7 @@
 // rejoue un replay (stepWorld + InputFrame). La leçon est prouvée quand Nova, partie de la bouche de la galerie, entre
 // dans la zone de fin puis ramasse le trésor ; et la contre-épreuve : la même marche sans le geste n'y arrive pas.
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -70,12 +71,22 @@ Salle batir(const std::string& pouvoir, int style) {
     s.reperes = *r;
     Vec2 depart;
     std::vector<Vec2> eclats;
+    // The lesson's own stretch, from its mouth to its treasure (the landmark « le trésor… »): the room's dressing
+    // (2.240: an alcove of shards behind a power wall) lies outside it and is not the lesson.
+    float x0 = -1e9f, x1 = 1e9f;
+    for (const auto& [nom, trajet] : s.reperes.items())
+        if (nom.rfind("le trésor", 0) == 0) {
+            const float a = trajet["depart"][0].get<float>(), b = trajet["arrivee"][0].get<float>();
+            x0 = std::min(a, b) - 32.0f;
+            x1 = std::max(a, b) + 32.0f;
+        }
+    auto lecon = [&](const Rect& q) { return q.x + q.w > x0 && q.x < x1; };
     for (const auto& o : s.niveau.objects) {
         if (o.type == "trigger") s.fin = o.rect;
-        if (o.type == "power_gate") s.barrieres.push_back(o.rect);
-        if (o.type == "receptor") s.recepteurs.push_back(o.rect);
+        if (o.type == "power_gate" && lecon(o.rect)) s.barrieres.push_back(o.rect);
+        if (o.type == "receptor" && lecon(o.rect)) s.recepteurs.push_back(o.rect);
         if (o.type == "player_start") depart = o.rect.center();
-        if (o.type == "shard") eclats.push_back(o.rect.center());
+        if (o.type == "shard" && lecon(o.rect)) eclats.push_back(o.rect.center());
     }
     CHECK(s.fin.w > 0.0f);
     CHECK(!eclats.empty());
