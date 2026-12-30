@@ -61,6 +61,13 @@ Dernière région, « Le Cœur de l'Outremonde » (`"outremonde": "coeur"`) : hu
 Des nœuds des huit fils autour d'un cœur qui bat : rien de neuf à apprendre, tout est noué. L'écho de Nova (`shadow`) y sert pour
 la première fois dans le monde caché (redite, que le gardien appelle aussi) ; la bobinelle défaite donne deux nouettes.
 
+Septième région préparée, « Les Cavernes de cristal » (`"outremonde": "cristal"`) : huit créatures et leur gardien, Le Prisme
+(RIGS « le_prisme »), son tir (eclat_prisme) de animations/outremonde_projectiles_cristal.json. Les mécaniques propres à la
+région : le reflet qui refait le chemin de Nova (refletin, « shadow », jamais livré avant), la géode qui éclate au premier coup
+et fait éclater ses voisines (geodine, « fuse » au coup), la bille de quartz sur laquelle on rebondit (ricochelle), la lentille
+qui tire un rayon d'un mur à l'autre (lentillard), le rayon qui rebondit (prismouche), l'aura de plasma qui attire vers un cœur
+brûlant (plasmide), le pas de lumière qui passe derrière Nova (clignotin) et la druse que les tirs soignent (drusard).
+
 Les gardiens gardent trois phases : à huit, ce serait un giga-boss (game/content/BossStories.h).
 Run from the repository root:  python3 tools/contentgen/outremonde.py
 """
@@ -82,6 +89,7 @@ CORAL, CORAL_PALE, CORAL_WHITE = "#ff9a8c", "#ffb3a6", "#ffcfc6"  # le cœur cor
 SKY = "#ffe066"  # l'éclair des Nuages
 ORCHID, ORCHID_PALE, ORCHID_WHITE = "#e070ff", "#f0b0ff", "#fbe8ff"  # le cœur orchidée du Cœur, de plus en plus clair
 FOLLET, FOLLET_PALE, FOLLET_WHITE = "#5ff0d8", "#9ff2e0", "#e4fff8"  # le feu follet des épaves, de plus en plus pâle
+QUARTZ, QUARTZ_HOT, PLASMA = "#7ff8ff", "#e6fcff", "#f24fc8"  # le cristal des Cavernes, son éclat blanc, le plasma
 
 
 def energy(chance):
@@ -1870,6 +1878,158 @@ def horloge_sans_aiguilles():
     return d
 
 
+# ====================================================================== les cavernes de cristal
+ECLAT = dict(projectile="eclat_prisme", gravity=0, projectileRadius=4, hitEffect="crystal_shatter",
+             sound="sounds/ice_shatter.wav")
+
+
+def cristal():
+    """Septième région préparée (2.24x), « Les Cavernes de cristal » : huit créatures, chacune une règle de la région. Elles
+    restent hors du monde tant que la région n'est pas ouverte (tools/levelgen/outremonde_cristal.py, OUVERTE)."""
+    # Écho de Nova : il refait le chemin de Nova 1,3 s derrière elle ; son attaque ne sert que dans les éditeurs (l'écho ne
+    # choisit rien), son contact blesse.
+    refletin = enemy(
+        "refletin", "Reflétin",
+        "Un éclat de miroir qui a gardé ton reflet. Il refait ton chemin, une seconde derrière toi : ne reviens pas sur tes pas.",
+        "ground", [14, 22], 2,
+        [_atk("coup_de_miroir", "Coup de miroir", "melee", 1, 22, 0.5, 0.16, 0.5, 1.8, *CLASSIC, knockback=150,
+              sound="sounds/ice_shatter.wav")],
+        speed=60, chase=1.0, knockback=0, detect=160, attack_range=22, lose=240, preferred=40, score=110,
+        drops=[energy(0.25)], light=QUARTZ, radius=18)
+    refletin["shadow"] = {"delay": 1.3, "destructible": True}
+    # La mèche au premier coup, en chaîne : la frapper, c'est reculer ; une géode qui éclate fait éclater ses voisines.
+    geodine = enemy(
+        "geodine", "Géodine",
+        "Une géode qui marche sur ses pointes. Au premier coup elle se fend, et trois secondes plus tard elle éclate, avec "
+        "toutes ses sœurs autour.",
+        "ground", [22, 18], 4,
+        [_atk("ecornure", "Écornure", "melee", 1, 26, 0.6, 0.2, 0.6, 2.2, *CLASSIC, knockback=160,
+              sound="sounds/shell_shatter.wav")],
+        speed=18, chase=1.0, knockback=0.5, detect=150, attack_range=26, lose=220, preferred=40, score=150,
+        drops=[energy(0.3)], light=QUARTZ, radius=22)
+    geodine["fuse"] = {"seconds": 3, "trigger": "hit", "radius": 56, "damage": 2, "knockback": 280, "chain": True,
+                       "effect": "crystal_shatter", "sound": "sounds/ice_shatter.wav"}
+    # Une balle de quartz : Nova qui lui tombe sur la tête rebondit haut (les corniches des salles l'attendent).
+    ricochelle = enemy(
+        "ricochelle", "Ricochelle",
+        "Une bille de quartz qui ne s'arrête jamais. Sur ses flancs elle coupe ; sur sa tête, elle te renvoie très haut.",
+        "fast", [14, 14], 3,
+        [_atk("arete_vive", "Arête vive", "melee", 1, 24, 0.35, 0.2, 0.4, 2.0, *CLASSIC, knockback=170,
+              sound="sounds/ice_shatter.wav")],
+        movement="bounce", speed=96, chase=1.0, knockback=0.3, detect=160, attack_range=24, lose=240, preferred=40,
+        score=140, drops=[energy(0.25)], light=QUARTZ, radius=18)
+    ricochelle["bounce"] = {"angle": 55, "gain": 6, "maxSpeed": 160, "bouncyTop": True, "boost": 480}
+    # Le rayon part à 15 px du sol : on le saute, ou l'on s'accroupit derrière un rebord.
+    lentillard = enemy(
+        "lentillard", "Lentillard",
+        "Une lentille enchâssée dans la roche. Elle rassemble la lumière de la caverne, puis la rend d'un seul trait.",
+        "turret", [24, 26], 5,
+        [_atk("trait_de_lentille", "Trait de lentille", "laser", 1, 300, 1.0, 0.8, 0.8, 3.2, *CLASSIC, laserLength=300,
+              sweepDegrees=0, origin=[9, -15], color=QUARTZ, beamTexture="prism", beamWidth=10, knockback=170,
+              sound="sounds/laser_fire.wav", telegraphSound="sounds/laser_charge.wav")],
+        movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=300, attack_range=300, lose=340,
+        preferred=0, score=200, drops=[energy(0.35)], light=QUARTZ, radius=26)
+    # Un seul rebond : le trait part vers le sol devant Nova et remonte sur elle ; son trajet se montre avant.
+    prismouche = enemy(
+        "prismouche", "Prismouche",
+        "Une mouche dont les ailes sont deux prismes. Elle plie la lumière et la renvoie contre les murs.",
+        "flying", [18, 14], 3,
+        [_atk("rayon_plie", "Rayon plié", "prism", 1, 220, 0.9, 0.5, 0.6, 3.4, *CLASSIC, laserLength=260, bounces=1,
+              arms=0, beamTexture="prism", beamWidth=8, color="#ff9be6", origin=[5, -7], knockback=150,
+              sound="sounds/prism.wav")],
+        flying=True, movement="fly", reaction="keepDistance", speed=58, chase=1.0, knockback=0.4, detect=200,
+        attack_range=220, lose=280, preferred=110, score=180, drops=[energy(0.3)], light="#ff9be6", radius=24)
+    # L'aura attire (70 px/s, moins vite qu'on ne court) vers un cœur qui brûle (16 px) ; son onde repousse.
+    plasmide = enemy(
+        "plasmide", "Plasmide",
+        "Une bulle de plasma qui flotte entre les cristaux. Elle t'attire doucement vers son cœur : ne t'arrête pas près "
+        "d'elle.",
+        "flying", [20, 20], 4,
+        [_atk("onde_de_plasma", "Onde de plasma", "ring", 1, 100, 0.9, 1.0, 0.9, 3.8, *CLASSIC, projectileSpeed=90,
+              radius=100, spread=80, knockback=190, sound="sounds/prism.wav")],
+        flying=True, movement="fly", reaction="chase", speed=30, chase=1.0, knockback=0.6, detect=180,
+        attack_range=100, lose=260, preferred=60, score=190, drops=[energy(0.35)], light=PLASMA, radius=30)
+    plasmide["pullAura"] = {"radius": 110, "strength": 70, "coreRadius": 16, "coreDamage": 1}
+    return [
+        refletin, geodine, ricochelle, lentillard, prismouche, plasmide,
+        # Le pas de lumière l'amène à côté de Nova (radius 44) : il réapparaît, puis frappe ; se retourner à temps.
+        enemy("clignotin", "Clignotin",
+              "Un petit veilleur de cristal qui ne marche presque jamais : il s'éteint ici et se rallume à côté de toi.",
+              "ground", [16, 20], 3,
+              [_atk("pas_de_lumiere", "Pas de lumière", "blink", 1, 240, 0.8, 0.4, 1.0, 4.2, *CLASSIC, minRange=70,
+                    radius=44, knockback=200, projectile="eclat_prisme", sound="sounds/teleport_in.wav"),
+               _atk("taille_vive", "Taille vive", "melee", 1, 26, 0.45, 0.18, 0.5, 1.8, *CLASSIC, knockback=170,
+                    sound="sounds/ice_shatter.wav")],
+              speed=24, chase=1.0, knockback=0.2, detect=200, attack_range=240, lose=280, preferred=40, score=170,
+              drops=[energy(0.3)], light=QUARTZ, radius=22),
+        # Absorbeur : les tirs, l'Onde et le Tir chargé le soignent ; l'épée et le Dash le fendent.
+        enemy("drusard", "Drusard",
+              "Une druse lourde qui boit la lumière : tes tirs le soignent. L'épée, elle, le fend.",
+              "heavy", [34, 30], 8,
+              [_atk("eboulis", "Éboulis", "slam", 2, 90, 0.85, 0.3, 0.9, 3.0, *CLASSIC, projectileSpeed=130,
+                    knockback=230)],
+              speed=22, chase=1.1, contact=2, knockback=0.9, detect=170, attack_range=90, lose=250, preferred=50,
+              mult={"projectile": -1, "wave": -1, "charge_shot": -1}, score=240, drops=[energy(0.4)], light=QUARTZ,
+              radius=28),
+    ]
+
+
+# ====================================================================== le gardien des cavernes de cristal
+def le_prisme():
+    # attack_range 140 comme les deux gardiens d'avant : il s'arrête à 98 px de Nova, d'où le coup de facette se recule.
+    attacks = [
+        _atk("coup_de_facette", "Coup de facette", "melee", 2, 60, 0.85, 0.25, 0.65, 2.6, "telegraph_facette", "facette",
+             knockback=300, sound="sounds/shell_shatter.wav"),
+        _atk("rayon_brise", "Rayon brisé", "prism", 2, 520, 1.0, 0.6, 0.6, 4.0, "telegraph_rayon", "rayon",
+             laserLength=480, bounces=2, arms=0, beamTexture="prism", beamWidth=14, color=QUARTZ, origin=[0, -58],
+             knockback=220, sound="sounds/prism.wav"),
+        _atk("eclats_de_facette", "Éclats de facette", "spread", 1, 380, 0.75, 0.6, 0.55, 2.8, "telegraph_eclats",
+             "eclats", projectileSpeed=200, count=3, spread=26, bursts=2, burstInterval=0.35, lead=0, origin=[24, -62],
+             knockback=140, **ECLAT),
+        _atk("pluie_d_eclats", "Pluie d'éclats", "rain", 1, 1200, 0.85, 1.8, 0.5, 3.0, "telegraph_pluie", "pluie",
+             projectileSpeed=180, count=9, spread=48, stagger=0.15, rainHeight=110, lead=0.5, knockback=130,
+             warningEffect="eruption_warning_ice", **ECLAT),
+        _atk("pas_de_lumiere", "Pas de lumière", "blink", 2, 620, 0.85, 0.4, 1.2, 5.0, "telegraph_pas", "pas",
+             minRange=110, radius=56, knockback=240, projectile="eclat_prisme", sound="sounds/teleport_in.wav"),
+        # Balayage de 80° : il part du sol devant lui et monte ; sous le rayon, à plat, on attend qu'il passe.
+        _atk("faisceau_tournant", "Faisceau tournant", "laser", 2, 360, 1.1, 1.2, 0.8, 4.4, "telegraph_rayon", "rayon",
+             laserLength=360, sweepDegrees=80, origin=[0, -58], color="#ff9be6", beamTexture="plasma", beamWidth=12,
+             knockback=200, sound="sounds/laser_fire.wav", telegraphSound="sounds/laser_charge.wav"),
+        _atk("reflets", "Reflets", "mirror", 0, 900, 0.75, 0.3, 0.4, 12.0, "telegraph_pas", "pas", duration=6.0,
+             projectile="eclat_prisme", count=1),
+        _atk("couronne_prismatique", "Couronne prismatique", "ring", 1, 160, 1.0, 1.2, 0.8, 4.0, "telegraph_couronne",
+             "couronne", projectileSpeed=110, radius=150, spread=90, knockback=190, sound="sounds/prism.wav"),
+    ]
+    d = enemy("le_prisme", "Le Prisme",
+              "La première lumière tombée au fond du monde s'est prise dans un cristal, et le cristal s'est mis à penser. Il "
+              "la garde, et la plie contre qui s'approche.",
+              "miniboss", [56, 84], 96, attacks, movement="guard", speed=44, chase=1.25, contact=2, knockback=1,
+              detect=360, attack_range=140, lose=2000, preferred=150, mult={"charge_shot": 1.2, "impulse": 1.2},
+              score=7500, drops=[health(1.0), energy(1.0)], light=QUARTZ, radius=120,
+              sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    d["boss"] = {"title": "LE PRISME, LA LUMIÈRE CAPTIVE DES CAVERNES", "barColor": "#4fc8d8", "enrageTime": 75,
+                 "phases": [
+        phase("La lumière captive", 1.0, ["coup_de_facette", "rayon_brise", "eclats_de_facette", "pluie_d_eclats"],
+              lightColor=QUARTZ),
+        phase("Les reflets", 0.66,
+              ["coup_de_facette", "rayon_brise", "faisceau_tournant", "reflets", "pas_de_lumiere"], 1.1, 0.86,
+              "Le Prisme se dédouble : un seul des reflets est vrai, et son rayon balaie la caverne !",
+              telegraph=1.1, lightColor="#ff9be6"),
+        phase("Le cristal se fend", 0.33,
+              ["coup_de_facette", "rayon_brise", "eclats_de_facette", "pluie_d_eclats", "faisceau_tournant",
+               "pas_de_lumiere", "couronne_prismatique"], 1.2, 0.7,
+              "Le cristal se fend : le Prisme frappe coup sur coup ! Garde ta place, et lis ses rayons.",
+              combo=2, telegraph=1.2, lightColor=QUARTZ_HOT),
+    ]}
+    # Le cœur, au milieu des facettes, se prend de face ; les facettes du bas sont un blindage.
+    normal = {"role": "normal", "damage": 1}
+    d["parts"] = {"profile": "rig", "roles": {
+        "cœur": {"role": "weak", "damage": 2}, "corps": dict(normal), "couronne": dict(normal),
+        "facettes": {"role": "armour", "damage": 0.5}}}
+    d["partsFromVersion"] = 17
+    return d
+
+
 # 2.222 : plus loin du Seuil, chaque créature des Racines qui attaque gagne une attaque plus forte, la même bête qui
 # frappe plus large (mêmes poses, mêmes tirs) : « outremondeDes » est le palier de distance (20 salles chacun, 2 : à 40
 # salles, 3 : à 60) dès lequel elle s'en sert (Enemy::keepAttacks). Le site peut en choisir d'autres, palier par palier
@@ -2534,7 +2694,8 @@ def main():
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
                             ("lacs", lacs() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
-                            ("ciel", ciel() + [amiral_fantome()])):
+                            ("ciel", ciel() + [amiral_fantome()]),
+                            ("cristal", cristal() + [le_prisme()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

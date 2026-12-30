@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "geodine",
+  "name": "Géodine",
+  "description": "Une géode qui marche sur ses pointes. Au premier coup elle se fend, et trois secondes plus tard elle éclate, avec toutes ses sœurs autour.",
+  "family": "ground",
+  "animation": "animations/geodine.json",
+  "size": [
+    22,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 18,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 150,
+  "attackRange": 26,
+  "loseRange": 220,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ecornure",
+      "name": "Écornure",
+      "type": "melee",
+      "damage": 1,
+      "range": 26,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 160,
+      "sound": "sounds/shell_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "fuse": {
+    "seconds": 3,
+    "trigger": "hit",
+    "radius": 56,
+    "damage": 2,
+    "knockback": 280,
+    "chain": true,
+    "effect": "crystal_shatter",
+    "sound": "sounds/ice_shatter.wav"
+  },
+  "outremonde": "cristal"
+}

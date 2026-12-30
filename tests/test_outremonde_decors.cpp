@@ -44,9 +44,9 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "ciel", "cite"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; le Ciel des épaves ; la Cité
-const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "wreck_plank", "brass_cobble"};
-const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "wreck_spar", "gear_catwalk"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "ciel", "cristal", "cite"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; le Ciel des épaves ; les Cavernes de cristal ; la Cité
+const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "wreck_plank", "crystal_rock", "brass_cobble"};
+const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "wreck_spar", "crystal_ledge", "gear_catwalk"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.
@@ -254,7 +254,7 @@ TEST_CASE("outremonde decors: the materials and the platforms of the regions are
     l.objects.clear();
     l.bounds = {0.0f, 0.0f, static_cast<float>(shotW), 160.0f};
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
-        const float x = 16.0f + 80.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles; six walls in 480 px
+        const float x = 16.0f + 80.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles, 80 px apart
         CHECK(TerrainRenderer::supportsMaterial(kMaterials[i]));
         CHECK(offers(solid, "material", kMaterials[i]));
         CHECK(offers(oneway, "style", kStyles[i]));

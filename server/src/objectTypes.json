@@ -39,6 +39,7 @@
       "Calcaire des Lacs",
       "Pierre chair",
       "Planches d'épave",
+      "Roche des cavernes",
       "Pavés de la Cité"
      ],
      "options": [
@@ -61,6 +62,7 @@
       "pale_limestone",
       "heart_stone",
       "wreck_plank",
+      "crystal_rock",
       "brass_cobble"
      ],
      "since": "2.172.0",
@@ -139,6 +141,7 @@
       "Corniche de calcite",
       "Tresse tendue",
       "Vergue d'épave",
+      "Corniche de cristal",
       "Passerelle de laiton"
      ],
      "options": [
@@ -156,6 +159,7 @@
       "calcite_ledge",
       "braid_ledge",
       "wreck_spar",
+      "crystal_ledge",
       "gear_catwalk"
      ],
      "since": "2.172.0",

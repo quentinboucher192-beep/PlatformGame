@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "drusard",
+  "name": "Drusard",
+  "description": "Une druse lourde qui boit la lumière : tes tirs le soignent. L'épée, elle, le fend.",
+  "family": "heavy",
+  "animation": "animations/drusard.json",
+  "size": [
+    34,
+    30
+  ],
+  "scale": 1.0,
+  "hp": 8,
+  "contactDamage": 2,
+  "speed": 22,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": false,
+  "knockbackResist": 0.9,
+  "detectionRange": 170,
+  "attackRange": 90,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eboulis",
+      "name": "Éboulis",
+      "type": "slam",
+      "damage": 2,
+      "range": 90,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.9,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 130,
+      "knockback": 230
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "projectile": -1,
+    "wave": -1,
+    "charge_shot": -1
+  },
+  "rewards": {
+    "score": 240,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

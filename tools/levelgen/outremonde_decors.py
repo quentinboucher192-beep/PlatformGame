@@ -184,6 +184,21 @@ DECORS = {
              "scroll": [-12, 0], "foreground": True, "tint": "#ffffffb0"},
         ],
     },
+    "cristal": {
+        "material": "crystal_rock",
+        "platform": "crystal_ledge",
+        "backgroundColor": "#0e0c1c",
+        "ambientLight": "#c8d4f0",
+        "background": [
+            {"texture": "backgrounds/outremonde_cristal/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_cristal/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_cristal/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_cristal/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#0e0c1c", "fillBelow": "#1c1a34"},
+            {"texture": "backgrounds/outremonde_cristal/fg_eclats.png", "factor": [1.15, 1.0], "offset": [0, -40],
+             "foreground": True, "tint": "#ffffffa0"},
+        ],
+    },
 }
 
 
