@@ -93202,6 +93202,12 @@
    ]
   },
   {
+   "fr": "Planches d'épave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Plane au-dessus de vous",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -132427,6 +132433,12 @@
    "fr": "Verglas de fond",
    "where": [
     "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
+   "fr": "Vergue d'épave",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
