@@ -463,7 +463,8 @@ La **lanterne de braise** (`lanterne_braise`, 2.242, affichage seul) l'accompagn
 avec des `dark_zone` sur la lave. Un coffre la donne (`["lanterne_braise", 1]`).
 L'analyse d'accès (`LevelAnalyzer`) compte une `lava_suit` posée dans le niveau comme portée dès le départ, la lave d'un
 bassin comme de l'eau, sans suivre la réserve (généreuse) ; `tools/levelgen/outremonde_preuve.py` en pose une au départ de
-chaque salle quand le monde donne la combinaison.
+chaque salle quand le monde donne la combinaison. Une combinaison portée dès le départ peut aussi se dire par
+`kLavaSuitPower` (`"lava_suit"`) dans `LevelAnalyzerOptions::extraPowers`. L'acide et les geysers de lave tuent toujours.
 
 ## Murs secrets et reliques (2.172)
 
