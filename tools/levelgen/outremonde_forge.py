@@ -65,6 +65,7 @@ class _Salle:
         self.appuis = []  # (x0, x1, y): the tops Nova stands on (islands, banks, grates): perches and creatures start there
         self.iles = []  # (x0, x1, y): the islands and banks wide enough for a creature of the ground
         self.fosses = []  # (x0, x1, y): the surface of each pool (its level at rest)
+        self.grilles = []  # (x0, x1, y): the grates of the crossing: a small creature of the ground keeps to one
 
     # the room's own shapes
     def bloc(self, x0, y0, x1, y1):
@@ -76,6 +77,7 @@ class _Salle:
         self.R.take(x0 - 1, y - 3, x1 + 1, y + 1)
         if appui:
             self.appuis.append((x0, x1, y))
+            self.grilles.append((x0, x1, y))
 
     def fragile(self, x0, x1, y, respawn=2.5):
         self.L.crumble(x0, y, x1 - x0, delay=0.45, respawn=respawn, style="basalt")
@@ -134,16 +136,16 @@ def _plan(R, G):
 def _iles(S, a, b, poche=False):
     """G: islands of slag between pits of lava, geysers in some pits. Each pit is held by the islands on its sides."""
     R, rng, F = S.R, S.rng, S.R.F
-    poche_faite = not poche or b - a < 34
+    poche_faite = not poche or b - a < 28
     x, h = a, 3
     pits = []
     while True:
         reste = b - x
-        if not poche_faite and reste >= 34 and x - a >= 6 and rng.random() < 0.5:
-            x = _ile_creuse(S, x, h)
+        if not poche_faite and reste >= 25 and x - a >= 4:  # by the first pit, where it fits
+            x = _ile_creuse(S, x)
             poche_faite = True
         else:
-            w = rng.randint(4, 7)
+            w = rng.randint(10, 13) if reste >= 24 and rng.random() < 0.3 else rng.randint(4, 7)  # now and then a plateau
             if reste - w < 7:  # the last one: up to the floor beyond
                 w = reste
             nh = max(3, min(6, h + rng.choice((-1, 0, 1, 1))))
@@ -164,23 +166,35 @@ def _iles(S, a, b, poche=False):
             S.geyser((p0 + p1) / 2, rng.choice((4, 5)), rng.uniform(2.6, 4.2), rng.uniform(0, 3), jet=rng.uniform(1.0, 1.6))
 
 
-def _ile_creuse(S, x, h):
+def _ile_creuse(S, x, sens=1, mur=False):
     """An island holding a pocket, and the pocket another (SECRETS): one walks into its flank just over the lava, at the
-    level of the pit before it (a secret wall from the floor up to its roof). 18 tiles wide, its top 8 tiles up."""
-    R, F, L, G = S.R, S.R.F, S.L, S.G
-    top = F - 8
-    S.bloc(x + 1, top, x + 18, F - 6)  # its roof
-    S.bloc(x + 16, F - 6, x + 18, F)  # its far end
-    L.fake_wall(x, top, x + 1, F, G.ROCK)  # its flank, by the pit: the way in
-    L.fake_wall(x + 10, F - 6, x + 11, F, G.ROCK)  # the wall between the two pockets
-    R.take(x, top, x + 18, F)
-    S.appuis.append((x, x + 18, top))
-    S.iles.append((x + 1, x + 17, top))
-    S.eclats(x + 2, x + 9, F - 1.5, 5)
-    cle = (x + 11, x + 16, F)
-    S.poches.append(cle)
-    S.L.light(x + 5, F - 3, LAVE, 70, 0.2)
-    return x + 18
+    level of the pit before it (a secret wall from the floor up to its roof). `x`: that flank, the island going `sens`
+    (1: to the right); 18 tiles wide, its top 8 tiles up; against a wall (`mur`), 16, the wall closing it. Returns its far
+    edge."""
+    F, L, G = S.R.F, S.L, S.G
+    top, n = F - 8, 16 if mur else 18
+    span = lambda u, v: (x + u, x + v) if sens > 0 else (x - v, x - u)  # [u, v) tiles from the flank, inward
+    a, b = span(1, n)
+    S.bloc(a, top, b, F - 6)  # its roof
+    if not mur:
+        a, b = span(16, 18)
+        S.bloc(a, F - 6, b, F)  # its far end
+    a, b = span(0, 1)
+    L.fake_wall(a, top, b, F - 6, G.ROCK)  # its flank, by the pit: the way in, from its top down to the floor...
+    a, b = span(0, 10)
+    L.fake_wall(a, F - 6, b, F, G.ROCK)  # ... with the first pocket behind it, hidden until Nova is in it
+    a, b = span(10, 16)
+    L.fake_wall(a, F - 6, b, F, G.ROCK)  # the second, behind the first, hidden until she is in it
+    a, b = span(0, n)
+    S.R.take(a, top, b, F)
+    S.appuis.append((a, b, top))
+    S.iles.append((a + 1, b - 1, top))
+    a, b = span(2, 9)
+    S.eclats(a, b, F - 1.5, 5)
+    S.L.light((a + b) / 2, F - 3, LAVE, 70, 0.2)
+    a, b = span(11, 16)
+    S.poches.append((a, b, F))
+    return x + sens * n
 
 
 def _file(s0, s1, pitch, w):
@@ -284,28 +298,32 @@ def _perchoirs(S, n):
 
 
 def _haut(S):
-    """The upper cell of a room two cells tall: a few balconies of grates, 5 tiles apart, climbing from the stairs of its
-    passages (reserve_links: the way up is theirs), shards on the highest."""
+    """The upper cell of a room two cells tall: towers of grates zigzagging up from the islands, a step every 4 tiles
+    (the double jump), shards at the top of each; the passages up there have their own stairs (reserve_links)."""
     R, rng = S.R, S.rng
-    y, below, made = R.F - 5, [(x0, x1) for x0, x1, y in S.appuis], []
-    while y > R.Y0 + 6:
-        level = []
-        for _ in range(10):
-            if len(level) >= (2 if y > R.F - 36 else 3) or not below:
+    pieds = sorted((p for p in S.appuis if p[1] - p[0] >= 3), key=lambda p: p[0])
+    n = min(len(pieds), 1 + R.cases[0])
+    for k in range(n):
+        x0, x1, y = pieds[(2 * k + 1) * len(pieds) // (2 * n)]
+        cx, side, last = (x0 + x1) / 2, rng.choice((-1, 1)), None
+        y -= 4
+        while y > R.Y0 + 6:
+            pas = rng.randint(4, 7)
+            for dx in (side * pas, -side * pas, 0):
+                w = rng.randint(3, 5)
+                x = round(cx + dx - w / 2)
+                if R.X0 + 2 <= x and x + w <= R.x1 - 2 and S.libre(x - 1, y - 3, x + w + 1, y + 1):
+                    if last and rng.random() < 0.25:  # now and then a step that gives way
+                        S.fragile(x, x + w, y)
+                    else:
+                        S.grille(x, x + w, y, appui=False)
+                    cx, side, last = x + w / 2, -side, (x, x + w, y)
+                    break
+            else:
                 break
-            w = rng.randint(4, 6)
-            bx0, bx1 = rng.choice(below)
-            lo, hi = max(R.X0 + 2, bx0 - w - 4), min(R.x1 - w - 2, bx1 + 4)
-            x = rng.randint(lo, hi) if lo <= hi else None
-            if x is not None and S.libre(x - 3, y - 4, x + w + 3, y + 1):
-                S.grille(x, x + w, y, appui=False)
-                level.append((x, x + w))
-        if not level:
-            break
-        below, y = level, y - 5
-        made += [(x0, x1, y + 5) for x0, x1 in level]
-    for x0, x1, yy in sorted(made, key=lambda m: m[2])[:2]:
-        S.eclats(x0, x1, yy - 1.5, 2)
+            y -= 4
+        if last and last[2] < R.F - 20:
+            S.eclats(last[0], last[1], last[2] - 1.5, 3)
 
 
 # ------------------------------------------------------------------------------------------------------------- build
@@ -318,6 +336,14 @@ def batir(R, G):
         if b - a < 8:  # a few tiles of bare floor between two passages
             continue
         # A sea against a wall without a passage: a landing of slag there, the shards the crossing leads to.
+        if poche and not S.poches and b - a >= 26 and (b == R.x1 or a == R.X0):  # the pocket in the landing
+            if b == R.x1:
+                b = _ile_creuse(S, b - 16, mur=True) - 16
+                S.eclats(b + 3, b + 14, R.F - 9.5, 4)  # what the crossing leads to, seen; the rest is inside
+            else:
+                a = _ile_creuse(S, a + 16, -1, mur=True) + 16
+                S.eclats(a - 14, a - 3, R.F - 9.5, 4)
+            poche = False
         if b == R.x1 and b - a >= 20:
             S.bloc(b - 7, R.F - 5, b, R.F)
             S.appuis.append((b - 7, b, R.F - 5))
@@ -357,53 +383,60 @@ def batir(R, G):
 
 
 # ------------------------------------------------------------------------------------------------------- creatures
-SOL = ("lingotin", "lingotin", "tenaillon", "gueusard", "creusard", "tenaillon")
-VOL = ("coulaile", "coulaile", "croquepalan")
+SOL = ("lingotin", "lingotin", "tenaillon", "tenaillon", "gueusard")  # the small ones of the ground
 
 
 def peupler(R, G, m):
-    """3 to 10 creatures by the size of the room, on the islands and the grates, the fliers over the lava. The Creusard
-    and the Lingotière want room around them (docs/OUTREMONDE.md « La Forge noyée »), the Roulebande a wide island far
-    from the pits."""
+    """3 to 10 creatures by the size of the room: two in three on the ground (the islands, the grates of the crossing), the
+    rest flying over the lava. The Creusard and the Lingotière want room around them, the Roulebande a plateau far from
+    the pits (docs/OUTREMONDE.md « La Forge noyée ») ; one Croquepalan at most (it steals a power)."""
     S = getattr(R, "forge", None)
     if S is None:
         return 0
-    L, T = G.L, G.T
+    L = G.L
     rng = random.Random("forge peuple " + R.id)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
     pris = []  # (x, y): one creature a spot
 
     def loin(x, y):
-        return all(abs(x - a) >= 4 or abs(y - b) >= 3 for a, b in pris)
+        return all(abs(x - a) >= 5 or abs(y - b) >= 3 for a, b in pris)
 
-    def pose(kind, x, y, patrol, **kw):
-        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5, **kw)
+    def pose(kind, x, y, patrol):
+        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
         pris.append((x, y))
 
-    poses = 0
-    iles = [i for i in S.iles if R.X0 + 6 <= i[0] and i[1] <= R.x1 - 6]
-    sol = max(1, veut * 2 // 3)
-    for x0, x1, y in rng.sample(iles, len(iles)):
+    dedans = lambda p: R.X0 + 6 <= p[0] and p[1] <= R.x1 - 6
+    larges = [i for i in S.iles if dedans(i) and i[1] - i[0] >= 10 and S.libre(i[0], i[2] - 7, i[1], i[2])]
+    petits = [p for p in S.iles + S.grilles if dedans(p) and p[1] - p[0] >= 3 and p not in larges]
+    sol, poses = max(1, veut * 2 // 3), 0
+    gros = ["lingotiere", "creusard", "roulebande"]
+    rng.shuffle(gros)
+    for x0, x1, y in rng.sample(larges, len(larges)):
+        if poses >= sol or not gros:
+            break
+        x, kind = (x0 + x1) / 2, gros.pop()
+        if kind == "roulebande" and x1 - x0 < 12:
+            kind = "lingotin"
+        if loin(x, y):
+            pose(kind, x, y, 0 if kind in ("lingotiere", "creusard") else 2)
+            poses += 1
+    for x0, x1, y in rng.sample(petits, len(petits)):
         if poses >= sol:
             break
-        w = x1 - x0
         x = (x0 + x1) / 2
-        libre_haut = S.libre(x0, y - 7, x1, y)
-        if w >= 12 and libre_haut and not any(p for p in pris if abs(p[0] - x) < 8):
-            kind = rng.choice(("lingotiere", "roulebande", "creusard"))
-        else:
-            kind = rng.choice(SOL)
-            if kind == "creusard" and (w < 8 or not libre_haut):
-                kind = "lingotin"
-        if not loin(x, y):
-            continue
-        pose(kind, x, y, 0 if kind in ("lingotiere", "creusard") else max(1, (w - 2) // 2))
-        poses += 1
+        if loin(x, y):
+            pose(rng.choice(SOL), x, y, max(0, (x1 - x0 - 2) // 2))
+            poses += 1
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 4) for y in range(R.F - 22, R.F - 7, 3)
            if S.libre(x - 1, y - 2, x + 2, y + 1)]
-    for x, y in rng.sample(air, min(len(air), veut - poses)):
+    croque = False
+    for x, y in rng.sample(air, len(air)):
+        if poses >= veut:
+            break
         if loin(x, y):
-            pose(rng.choice(VOL), x, y, 3)
+            kind = "croquepalan" if not croque and rng.random() < 0.35 else "coulaile"
+            croque = croque or kind == "croquepalan"
+            pose(kind, x, y, 3)
             poses += 1
     return poses
 
