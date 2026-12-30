@@ -858,6 +858,18 @@ sans jamais être raccourcie par un coup plus faible ; elle passe dans la simula
 replays, la coopération et le bot de raid. Le HUD l'affiche (« Paralysée 2 s ») comme la malédiction. La « salle » de l'onde
 est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleurs, l'arène du combat ou 640 px de chaque côté.
 
+**Le poison et la brûlure** (simulation 55, « des boss plus durs », `game/gameplay/Afflictions.h`) : deux effets de plus
+qu'une attaque déclare dans sa fiche, à côté de `slow` et `stun`. Le **poison** (`poison`, 0 à 12 s) coûte un cœur toutes les
+2 s, jamais le dernier, et pendant ce temps une fiole de soin ne soigne que la moitié (`Player::vialHeal` : le demi-cœur
+passe à la fiole suivante ; la grande fiole, la moitié des cœurs qui manquent) : il punit le soin. La **brûlure** (`burn`,
+0 à 6 s) coûte un cœur toutes les 0,75 s et peut tuer ; l'eau (nager, plonger) l'éteint aussitôt, rien ne s'enflamme dans
+l'eau. Ni l'armure, ni le bouclier, ni le clignotement d'après un coup ne les arrêtent. Depuis la même version, la
+paralysie et ces deux effets passent par toutes les attaques et leurs tirs (avant : la paralysie d'un `slam` seulement).
+L'écran les montre d'un coup d'œil : une rangée d'icônes animées sous les cœurs, avec les secondes qui restent
+(`ui/afflictions.png`, `tools/assetgen/environment/ui_afflictions.py`, ×4 avec `--scale 4 --out DIR`), Nova teintée (vert,
+orange, bleu, jaune), un son (`poison_hit`, `poison_tick`, `burn_hit`, `burn_tick`, `burn_out` :
+`tools/assetgen/audio/sfx/afflictions.py`), et une ligne « Poison et brûlure » dans « Ce qui vous touche ».
+
 * Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` (`nuages()`), les planches
   `tools/assetgen/characters/outremonde_{virebise,piqueciel,tonnebond}.py`, le croissant `bise` sur sa propre planche
   (`tools/assetgen/outremonde_projectiles_nuages.py`).

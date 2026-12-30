@@ -108,6 +108,8 @@ struct AttackDef {
     float slow = 0.0f;                 // > 0: hit slows the player to this speed ratio
     float slowDuration = 0.0f;
     float stun = 0.0f;                 // 2.236: > 0, hit paralyses the player this long (her inputs are ignored)
+    float poison = 0.0f;               // simulation 55: > 0, hit poisons the player this long (game/gameplay/Afflictions.h)
+    float burn = 0.0f;                 // simulation 55: > 0, hit sets the player burning this long
     bool quake = false;                // 2.236, Leap / Slam: the landing also reaches every player on the ground of its room
     float explosionRadius = 0.0f;      // > 0: projectiles explode (bombs)
     float rainHeight = 220.0f;         // Rain: spawn height above the player

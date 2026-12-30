@@ -16847,6 +16847,30 @@
    ]
   },
   {
+   "fr": "Brûle",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "brûle · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Brûlure",
+   "where": [
+    "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
+   "fr": "Brûlure {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Build-id",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -41167,6 +41191,42 @@
    ]
   },
   {
+   "fr": "Empoisonne",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonne le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "empoisonné · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne qu'un demi-cœur (la suivante le complète).",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne que +1 cœur.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne que +{0} cœurs.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Empreinte",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -42801,6 +42861,12 @@
    "fr": "enemy.json : un objet JSON est attendu",
    "where": [
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Enflamme le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -90144,6 +90210,18 @@
    ]
   },
   {
+   "fr": "Paralyse le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Paralyse {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "paralysé · {0}",
    "where": [
     "game/gameplay/HudTeam.cpp"
@@ -97034,8 +97112,15 @@
    ]
   },
   {
+   "fr": "Poison",
+   "where": [
+    "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
    "fr": "poison",
    "where": [
+    "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/enemies/ShotRules.cpp"
    ]
@@ -97045,6 +97130,24 @@
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Poison et brûlure",
+   "where": [
+    "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Poison ou brûlure",
+   "where": [
+    "game/records/PlayStatsRecorder.cpp"
+   ]
+  },
+  {
+   "fr": "Poison {0} s",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -102919,6 +103022,12 @@
    "fr": "Ralentit les ennemis et leurs tirs pendant quelques secondes : le temps de passer entre deux attaques.",
    "where": [
     "data/powers/time_slow.json"
+   ]
+  },
+  {
+   "fr": "Ralentit {0} s",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -129415,6 +129524,18 @@
    "fr": "Un coup relance le compte",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Un coup reçu vous empoisonne : un cœur perdu toutes les 2 s, et vos fioles soignent moitié moins.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Un coup reçu vous enflamme : un cœur perdu en moins d'une seconde, sauf à plonger dans l'eau.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {

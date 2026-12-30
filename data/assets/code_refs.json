@@ -623,6 +623,15 @@
    "game/gameplay/entities/PlatformEntities.cpp": 2,
    "game/outremonde/Formes.cpp": 1
   },
+  "sounds/burn_hit.wav": {
+   "game/player/PlayerActions.cpp": 1
+  },
+  "sounds/burn_out.wav": {
+   "game/player/PlayerActions.cpp": 1
+  },
+  "sounds/burn_tick.wav": {
+   "game/player/PlayerActions.cpp": 1
+  },
   "sounds/burrow.wav": {
    "game/enemies/Enemy.cpp": 1,
    "game/enemies/GuardianAttacks.cpp": 1,
@@ -879,6 +888,12 @@
    "ui/screens/RaidGameScene.cpp": 2
   },
   "sounds/player_hurt.wav": {
+   "game/player/PlayerActions.cpp": 1
+  },
+  "sounds/poison_hit.wav": {
+   "game/player/PlayerActions.cpp": 1
+  },
+  "sounds/poison_tick.wav": {
    "game/player/PlayerActions.cpp": 1
   },
   "sounds/portal.wav": {
@@ -1591,6 +1606,10 @@
   },
   "ui/achievements/sun.png": {
    "ui/screens/AchievementsScene.cpp": 1
+  },
+  "ui/afflictions.png": {
+   "game/gameplay/Hud.cpp": 1,
+   "ui/screens/StatisticsScene.cpp": 2
   },
   "ui/ambush_arrow.png": {
    "game/gameplay/EnemyArrows.cpp": 1

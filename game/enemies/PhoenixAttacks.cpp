@@ -17,6 +17,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/Afflictions.h"
 
 namespace cosmic {
 
@@ -208,6 +209,7 @@ void Enemy::throwBlade(GameWorld& w) {
         p.light = lightColor();
         p.lightRadius = 30.0f;
         p.knockback = a.knockback;
+        afflictShot(p, a, w, false);  // simulation 55: its slow, paralysis, poison, burn (none before)
         p.hitEffect = a.hitEffect.empty() ? "fire_burst" : a.hitEffect;
         w.spawnProjectile(p);
     }

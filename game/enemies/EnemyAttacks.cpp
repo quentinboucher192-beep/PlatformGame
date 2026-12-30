@@ -12,6 +12,7 @@
 #include "game/gameplay/BeamRenderer.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Partie.h"
+#include "game/gameplay/Afflictions.h"
 #include "engine/core/DetMath.h"
 
 namespace cosmic {
@@ -388,8 +389,7 @@ void Enemy::spawnImpact(GameWorld& w, const AttackDef& a, Vec2 t) {
     p.light = hasPhoenix_ || hasLiche_ ? lightColor() : def_.lightColor;  // 2.56: the Phénix's feathers glow with its phase
     p.knockback = a.knockback;
     p.hitEffect = a.hitEffect.empty() ? "projectile_burst" : a.hitEffect;
-    p.slow = a.slow;
-    p.slowDuration = a.slowDuration;
+    afflictShot(p, a, w);  // its slow (simulation 55: its paralysis, poison, burn)
     p.explosionRadius = a.explosionRadius;
     EnemyShots::arm(a, p, *this, 0, 1);  // projectiles à comportement (EnemyProjectiles.cpp)
     w.spawnProjectile(p);
@@ -434,8 +434,7 @@ void Enemy::fireProjectiles(GameWorld& w, const AttackDef& a) {
         p.knockback = a.knockback;
         p.hitSound = "sounds/explosion.wav";
         p.hitEffect = a.hitEffect.empty() ? "projectile_burst" : a.hitEffect;
-        p.slow = a.slow;
-        p.slowDuration = a.slowDuration;
+        afflictShot(p, a, w);  // its slow (simulation 55: its paralysis, poison, burn)
         p.explosionRadius = a.explosionRadius;
         p.homing = a.homing;
         p.homingTime = a.homingTime;
@@ -464,6 +463,7 @@ void Enemy::slam(GameWorld& w, const AttackDef& a) {
         p.life = a.range / std::max(30.0f, a.projectileSpeed);
         p.light = {255, 179, 71, 255};
         p.knockback = a.knockback;
+        afflictShot(p, a, w, false);  // simulation 55: its slow, paralysis, poison, burn (none before)
         p.hitEffect = "slam_dust";
         w.spawnProjectile(p);
     }
@@ -473,7 +473,11 @@ void Enemy::slam(GameWorld& w, const AttackDef& a) {
     d.type = DamageType::Explosion;
     d.source = base;
     d.knockback = a.knockback;
-    d.stun = a.stun;
+    d.stun = a.stun;  // 2.236 (a slam's paralysis, as before)
+    if (w.simulationVersion() >= kAfflictionSimulation) {
+        d.poison = a.poison;
+        d.burn = a.burn;
+    }
     const Rect impact = Rect::fromCenter(base, {box.w + 30, 24});
     w.hurtPlayersIn(impact, d);  // 2.62: every player it reaches
     if (a.quake) {
@@ -635,8 +639,7 @@ void Enemy::performAttackActive(GameWorld& w, float dt) {
             d.type = DamageType::Contact;
             d.source = box.center();
             d.knockback = a.knockback;
-            d.slow = a.slow;
-            d.slowDuration = a.slowDuration;
+            afflictFrom(d, a, w);  // its slow (simulation 55: its paralysis, poison, burn)
             partsStruck_ = w.hurtPlayersWhere(strikes, d) || true;
         }
     }
@@ -693,8 +696,7 @@ void Enemy::performAttackActive(GameWorld& w, float dt) {
     d.type = DamageType::Contact;
     d.source = box.center();
     d.knockback = a.knockback;
-    d.slow = a.slow;
-    d.slowDuration = a.slowDuration;
+    afflictFrom(d, a, w);  // its slow (simulation 55: its paralysis, poison, burn)
     switch (a.type) {
         case AttackType::Melee: {
             vel.x = approach(vel.x, 0.0f, 900.0f * dt);

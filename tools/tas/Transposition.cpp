@@ -85,6 +85,12 @@ void mixPlayer(Mix& m, const GameWorld& w, uint32_t held) {
     for (float f : {mo.coyote, mo.jumpBuffer, mo.wallJumpLock, mo.slideTimer, mo.dropThrough, mo.attackTimer, mo.attackCooldown, mo.invuln, mo.hurtTimer, mo.phased,
                     mo.slowTimer, mo.curseTimer, mo.energyRegenTimer, mo.dashTimer, mo.dashSpeed, mo.dashDir.x, mo.dashDir.y, mo.stunTimer})
         m.f32(f);
+    if (mo.poisonTimer > 0.0f || mo.burnTimer > 0.0f) {  // simulation 55, while it lasts
+        m.f32(mo.poisonTimer);
+        m.f32(mo.burnTimer);
+        m.f32(p.poisonClock());
+        m.f32(p.burnClock());
+    }
     m.f32(p.energy);
     m.f32(p.facing);
     m.u64(held);

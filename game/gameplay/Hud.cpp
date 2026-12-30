@@ -333,10 +333,13 @@ int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
 /// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
 /// Simulation 50: the lava suit's reserve shows while it is not full (spent in the lava, filling again out of it).
 bool suitRow(const Player& p) { return p.lavaSuit && p.lavaReserve() < kLavaReserve - 1e-3f; }
-/// The rows under the energy bar: a mount's two (health, endurance), the Hélico's rotor, the lava suit's reserve.
+/// Simulation 55: what a blow left on her (poison, burn, slow, paralysis): a row of icons with their time left.
+bool afflictionRow(const Player& p) { return p.alive() && (p.poisoned() || p.burning() || p.slowed() || p.stunned()); }
+/// The rows under the energy bar: a mount's two (health, endurance), the Hélico's rotor, the lava suit's reserve, then the
+/// row of what is on her (a taller one: its icons).
 float mountRows(const Player& p, float s12, float s8) {
     const int rows = (p.mounted() ? 2 : (p.forme() == outremonde::Forme::Helico ? 1 : 0)) + (suitRow(p) ? 1 : 0);
-    return static_cast<float>(rows) * (s12 + s8);
+    return static_cast<float>(rows) * (s12 + s8) + (afflictionRow(p) ? s12 * 2.0f + s8 : 0.0f);
 }
 float heartSize(int hearts) { return hearts > 12 ? 30.0f : (hearts > 8 ? 36.0f : 44.0f); }
 /// 2.203: up to 15 hearts on one row as before; more (L'Outremonde goes to 50) wrap ten by ten.
@@ -653,6 +656,39 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         r.fillRoundedRectGradient(fl, S(4), {255, 200, 110, 255}, {230, 90, 30, 255});
         if (left < 0.25f && p.inLava) r.fillRoundedRect(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 10))});
         r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
+    }
+    if (afflictionRow(p)) {
+        // Simulation 55: what is on her, each its animated icon (ui/afflictions.png) and its seconds left, on the last row
+        // (vitalsSize counts it); measured, and all of it smaller when the row would be wider than the vitals.
+        struct Item {
+            int cell;
+            float left;
+            Color color;
+        };
+        std::vector<Item> items;
+        if (p.poisoned()) items.push_back({0, p.poisonLeft(), {150, 250, 130, 255}});
+        if (p.burning()) items.push_back({4, p.burnLeft(), {255, 190, 80, 255}});
+        if (p.slowed()) items.push_back({8, p.slowLeft(), {170, 220, 255, 255}});
+        if (p.stunned()) items.push_back({12, p.stunLeft(), {255, 235, 120, 255}});
+        const int before = (p.mounted() ? 2 : (p.forme() == outremonde::Forme::Helico ? 1 : 0)) + (suitRow(p) ? 1 : 0);
+        const float rowY = frame.bottom() + S(10) + static_cast<float>(before) * (S(12) + S(8));
+        const float room = std::max(heartsBlock(hearts, hs, S(4)).x, frame.right() - x);
+        std::vector<std::string> texts;
+        float total = 0.0f;
+        for (const Item& it : items) {
+            texts.push_back(std::to_string(static_cast<int>(std::ceil(it.left))) + " s");
+            total += S(24) + S(4) + ui.text().measure(texts.back(), FontFace::Bold, S(16)).x + S(12);
+        }
+        const float kk = total > room && total > 0.0f ? room / total : 1.0f;
+        const int frameNo = static_cast<int>(time_ * 6.0f) % 4;
+        float xx = x;
+        for (size_t i = 0; i < items.size(); ++i) {
+            const float is = S(24) * kk;
+            ui.icon("ui/afflictions.png", items[i].cell + frameNo, 16, {xx, rowY + (S(24) - is) * 0.5f, is, is});
+            xx += is + S(4) * kk;
+            ui.label(texts[i], {xx, rowY + S(12)}, 16.0f * k * kk, items[i].color, Align::Left, FontFace::Bold, VAlign::Middle);
+            xx += ui.text().measure(texts[i], FontFace::Bold, S(16) * kk).x + S(12) * kk;
+        }
     }
 }
 

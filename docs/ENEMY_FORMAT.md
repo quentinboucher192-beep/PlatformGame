@@ -657,7 +657,9 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `shotHp` | entier | `0` | 0 à 3 | Nova détruit le tir en ce nombre de coups ou de tirs (0 = jamais, § 3.2) |
 | `slow` | nombre | `0` | 0 à 1 | > 0 : ralentit Nova à cette part de sa vitesse |
 | `slowDuration` | nombre | `0` | 0 à 10 | durée du ralentissement (s) |
-| `stun` | nombre | `0` | 0 à 5 | 2.236 : > 0, un coup reçu paralyse Nova ce temps (s) : ses entrées sont ignorées ; jamais raccourci par un coup plus faible |
+| `stun` | nombre | `0` | 0 à 5 | 2.236 : > 0, un coup reçu paralyse Nova ce temps (s) : ses entrées sont ignorées ; jamais raccourci par un coup plus faible (simulation 55 : porté par toutes les attaques et leurs tirs, plus seulement `slam`) |
+| `poison` | nombre | `0` | 0 à 12 | simulation 55 : > 0, un coup reçu empoisonne Nova ce temps (s) : un cœur perdu toutes les 2 s, jamais le dernier ; pendant ce temps ses fioles de soin soignent moitié moins (le demi-cœur passe à la fiole suivante) ; ni l'armure, ni le bouclier, ni le clignotement d'après un coup ne l'arrêtent |
+| `burn` | nombre | `0` | 0 à 6 | simulation 55 : > 0, un coup reçu enflamme Nova ce temps (s) : un cœur perdu toutes les 0,75 s, jusqu'au dernier ; l'eau (nager, plonger) l'éteint aussitôt, et rien ne s'enflamme dans l'eau |
 | `quake` | booléen | `false` | | 2.236, `slam` et `leap` : à l'impact, le sol de toute la salle tremble (L'Outremonde : la salle de l'impact ; ailleurs, son arène ou 640 px de chaque côté) : chaque joueuse au sol y est touchée (dégâts, `stun`), même loin ; en l'air, épargnée |
 | `sound` | nom | `""` | `sound` ou `""` | son de l'attaque (`""` = aucun) |
 | `split` | entier | `0` | 0 à 12 | > 0 : à sa fin, le tir éclate en autant de fragments (§ 3.2) |
@@ -691,7 +693,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 
 | Types | Champs utilisés (en plus des communs) |
 |---|---|
-| tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `stun`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
+| tous | `id`, `name`, `type`, `damage`, `range`, `minRange`, `telegraph`, `active`, `recover`, `cooldown`, `weight`, `telegraphAnim`, `attackAnim`, `knockback`, `sound`, `telegraphSound`, `origin`, `slow`, `slowDuration`, `stun`, `poison`, `burn`, `lead`, `bursts`, `burstInterval`, `homing`, `homingTime` |
 | `contact`, `melee` | les communs seulement |
 | `slam` | `quake` |
 | `projectile`, `spread`, `arc`, `rain`, `eruption` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `projectileRadius`, `explosionRadius`, `hitEffect`, `stagger` ; les comportements de leurs tirs (§ 3.2) : `fuse`, `bounces`, `bounceSpeed`, `bounceDamping`, `bounceOnPlayerAttack`, `stunShooter`, `split`, `splitSpread`, `splitSpeed`, `splitProjectile`, `splitDamage`, `boomerang`, `mine`, `armSeconds`, `triggerRadius`, `wave`, `waveFrequency`, `accel`, `maxSpeed`, `trail`, `trailDuration`, `trailSpacing`, `trailDamage`, `pierce`, `pierceWalls`, `orbitFirst`, `orbitRadius`, `shotHp`, `sticky` |
