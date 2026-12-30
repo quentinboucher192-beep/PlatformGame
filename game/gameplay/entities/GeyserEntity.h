@@ -22,6 +22,8 @@ public:
     static constexpr float kLift = 330.0f;
     /// The thickness of the top of a column of water one stands on (a one-way platform).
     static constexpr float kTop = 6.0f;
+    /// A pillar of sand rising under her feet sets her on its top if they are at most this far under it (px).
+    static constexpr float kSandStep = 24.0f;
 
     void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
@@ -37,6 +39,8 @@ public:
 
     const std::string& kind() const { return kind_; }
     bool hurts() const { return liquidHurts(kind_); }
+    /// A pillar of sand: harmless, one stands on its top (carried up and down), it lifts no one.
+    bool sand() const { return kind_ == "sand"; }
     const GeyserSpec& spec() const { return spec_; }
     const GeyserState& state() const { return state_; }
     /// The column standing now (height 0: none) and the mouth it rises from.
