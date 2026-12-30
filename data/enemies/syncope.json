@@ -1,0 +1,117 @@
+{
+  "format": "cosmic.enemy",
+  "id": "syncope",
+  "name": "Syncope",
+  "description": "Au tic, elle vise ta place. Au tac, elle vise à côté. Ne te trompe pas de pied.",
+  "family": "flying",
+  "animation": "animations/syncope.json",
+  "size": [
+    14,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 0,
+  "speed": 60,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 190,
+  "attackRange": 115,
+  "loseRange": 270,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "temps_fort",
+      "name": "Temps fort",
+      "type": "arc",
+      "damage": 1,
+      "range": 115,
+      "telegraph": 0.4,
+      "active": 0.4,
+      "recover": 0.4,
+      "cooldown": 1.2,
+      "telegraphAnim": "telegraph_tic",
+      "attackAnim": "attack",
+      "projectile": "grelot_sourd",
+      "count": 1,
+      "spread": 0,
+      "bursts": 1,
+      "origin": [
+        0,
+        0
+      ],
+      "sound": "sounds/story_tick.wav",
+      "projectileSpeed": 400,
+      "gravity": 900,
+      "lead": 0,
+      "projectileRadius": 6,
+      "knockback": 150,
+      "hitEffect": "charge_spark"
+    },
+    {
+      "id": "temps_faible",
+      "name": "Temps faible",
+      "type": "arc",
+      "damage": 1,
+      "range": 115,
+      "telegraph": 0.4,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 1.2,
+      "telegraphAnim": "telegraph_tac",
+      "attackAnim": "attack",
+      "projectile": "grelot_sourd",
+      "count": 2,
+      "spread": 60,
+      "bursts": 1,
+      "origin": [
+        0,
+        0
+      ],
+      "sound": "sounds/story_tock.wav",
+      "projectileSpeed": 400,
+      "gravity": 900,
+      "lead": 0,
+      "projectileRadius": 6,
+      "knockback": 150,
+      "hitEffect": "charge_spark"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cite"
+}

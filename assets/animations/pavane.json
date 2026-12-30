@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/pavane.png",
+  "frameWidth": 56,
+  "frameHeight": 72,
+  "pivot": [27, 72],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 5, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 10, "loop": true, "events": [{"frame": 2, "name": "footstep"}, {"frame": 5, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.08, 0.32, 0.08, 0.32], "loop": false, "events": [{"frame": 0, "name": "sfx:story_tick"}, {"frame": 2, "name": "sfx:story_tick"}]},
+    "attack": {"row": 3, "count": 4, "durations": [0.05, 0.1, 0.12, 0.13], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 4, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "death": {"row": 5, "count": 7, "durations": [0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 0.12], "loop": false}
+  }
+}

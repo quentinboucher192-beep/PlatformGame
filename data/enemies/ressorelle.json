@@ -1,0 +1,84 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ressorelle",
+  "name": "Ressorelle",
+  "description": "Une fleur-ressort qui sautille. Saute-lui sur la tête : elle te relance très haut. Mieux vaut la garder en vie.",
+  "family": "ground",
+  "animation": "animations/ressorelle.json",
+  "size": [
+    18,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 180,
+  "attackRange": 120,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "hop",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 260,
+  "attacks": [
+    {
+      "id": "bond_de_ressort",
+      "name": "Bond de ressort",
+      "type": "leap",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "leapTime": 0.6,
+      "knockback": 150,
+      "sound": "sounds/bounce.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 120,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#e07cff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "bounce": {
+    "angle": 60,
+    "gain": 0,
+    "maxSpeed": 0,
+    "bouncyTop": true,
+    "boost": 640
+  },
+  "outremonde": "jardins"
+}

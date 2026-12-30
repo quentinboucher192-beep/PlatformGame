@@ -1,0 +1,92 @@
+{
+  "format": "cosmic.enemy",
+  "id": "craterelle",
+  "name": "Cratérelle",
+  "description": "Un cratère qui ne marche plus, l'œil au bout d'une tige. Ses mottes de poussière se posent et attendent qu'on marche dessus.",
+  "family": "turret",
+  "animation": "animations/craterelle.json",
+  "size": [
+    24,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 220,
+  "attackRange": 200,
+  "loseRange": 300,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "motte_de_lune",
+      "name": "Motte de lune",
+      "type": "arc",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "motte",
+      "projectileSpeed": 200,
+      "gravity": 460,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.4,
+      "mine": true,
+      "armSeconds": 0.8,
+      "triggerRadius": 26,
+      "explosionRadius": 36,
+      "projectileRadius": 5,
+      "origin": [
+        6,
+        -22
+      ],
+      "knockback": 200,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fe8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

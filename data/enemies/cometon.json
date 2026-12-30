@@ -1,0 +1,93 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cometon",
+  "name": "Cométon",
+  "description": "Une petite comète vivante. Ce qu'elle crache part lentement, puis file de plus en plus vite et laisse de la glace derrière lui.",
+  "family": "flying",
+  "animation": "animations/cometon.json",
+  "size": [
+    18,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 56,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 250,
+  "attackRange": 260,
+  "loseRange": 320,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat_de_comete",
+      "name": "Crachat de comète",
+      "type": "projectile",
+      "damage": 1,
+      "range": 260,
+      "telegraph": 0.75,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "comete",
+      "projectileSpeed": 70,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.3,
+      "accel": 260,
+      "maxSpeed": 210,
+      "trail": "ice",
+      "trailDuration": 2.0,
+      "trailSpacing": 20,
+      "projectileRadius": 5,
+      "origin": [
+        10,
+        -8
+      ],
+      "knockback": 140,
+      "hitEffect": "ice_burst",
+      "sound": "sounds/freeze.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffd27a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

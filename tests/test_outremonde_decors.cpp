@@ -1,4 +1,5 @@
-// L'Outremonde, the looks of its regions 2 to 4 (Les Conduits, Les Sables creux, La Forge noyée; docs/OUTREMONDE.md,
+// L'Outremonde, the looks of its regions (Les Conduits, Les Sables creux, La Forge noyée, La Mer de nuages, La Cité des
+// engrenages; docs/OUTREMONDE.md,
 // « Le décor d'une région »): their materials and platforms drawn from THEIR rows (an unknown name falls silently on
 // ruin_stone or on row 0), the planes that drift with the world's shown time, a backdrop, a background colour and an
 // ambient light per region with a short fade, and the same picture at every height of a tall world.
@@ -43,9 +44,11 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "ciel", "cristal"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; le Ciel des épaves ; les Cavernes de cristal
-const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "wreck_plank", "crystal_rock"};
-const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "wreck_spar", "crystal_ledge"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "ciel", "cristal", "cite", "jardins", "archipel"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; le Ciel des épaves ; les Cavernes de cristal ; la Cité ; les Jardins à l'envers
+const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "wreck_plank", "crystal_rock",
+                                  "brass_cobble", "hanging_loam", "moon_regolith"};
+const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "wreck_spar", "crystal_ledge",
+                               "gear_catwalk", "garden_trellis", "moon_shard"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.
@@ -247,10 +250,11 @@ TEST_CASE("outremonde decors: the materials and the platforms of the regions are
     const Image sheet = asset("textures/tiles/platforms.png");
     CHECK(sheet.w == 48 && sheet.h == 16 * (kFirstRow + static_cast<int>(std::size(kStyles))));
 
+    // One wall and one platform every 112 px: the picture grows with the regions (480 px held four, not five).
+    const int shotW = 16 + 112 * static_cast<int>(std::size(kStyles));
     LevelData l = LevelData::makeEmpty("test_decors_rows", "Rangées", "sylvanox");
     l.objects.clear();
-    const int wide = 16 + 112 * static_cast<int>(std::size(kStyles));  // a wall and a platform each, side by side
-    l.bounds = {0.0f, 0.0f, static_cast<float>(wide), 160.0f};
+    l.bounds = {0.0f, 0.0f, static_cast<float>(shotW), 160.0f};
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
         const float x = 16.0f + 80.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles, 80 px apart
         CHECK(TerrainRenderer::supportsMaterial(kMaterials[i]));
@@ -262,15 +266,15 @@ TEST_CASE("outremonde decors: the materials and the platforms of the regions are
     }
     TerrainRenderer terrain;
     terrain.build(s.r(), s.res(), l);
-    const Image got = shot(s.r(), wide, 160, [&] {
+    const Image got = shot(s.r(), shotW, 160, [&] {
         WorldView v;
-        v.screenW = wide;
+        v.screenW = shotW;
         v.screenH = 160;
         s.r().setView(v);
         terrain.render(s.r(), "terrain");
     });
-    CHECK(got.w == wide && got.h == 160);
-    if (got.w != wide || sheet.w != 48) return;
+    CHECK(got.w == shotW && got.h == 160);
+    if (got.w != shotW || sheet.w != 48) return;
     auto same = [](const uint8_t* a, const uint8_t* b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; };
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
         const int x0 = 16 + 80 * i;
@@ -319,6 +323,7 @@ TEST_CASE("outremonde decors: the generators' files and the looks are up to date
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_forge.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_lacs.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_coeur.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
+    CHECK(std::system("python3 tools/assetgen/environment/outremonde_cite.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/levelgen/outremonde_decors.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
 }
 

@@ -38,6 +38,22 @@ passer les coups (affleurine, reprise par le gardien), la meute étourdie quand 
 soigne (buvonde). La meute, `packId` « lacs » : perlaguet, souffleau, tirecoque et affleurine, eux seuls. Aucune bête de la
 meute n'est posée endormie dans un monde où vit une bercelame : sa mort la réveillerait (docs/OUTREMONDE.md).
 
+Huitième région, « Les Jardins à l'envers » (`"outremonde": "jardins"`) : huit créatures et leur gardien, Le Jardinier
+renversé, leurs tirs (goutte_montante, petale, graine_lourde, eclat_graine) de animations/outremonde_projectiles_jardins.json.
+Tout y tombe vers le haut : la pluie qui monte (bruinelle, reprise par le gardien : arrosoir_renverse et averse_montante,
+des gouttes à gravité négative), la fleur-ressort dont la tête relance Nova (ressorelle), la lame de pétales d'un liseron
+pendu au plafond (fauchette), la coquille qui roule contre les murs (limaconne), les réticules de pollen (pollinaire), les
+graines qui prennent racine en mines (pendeloque, reprises : graines_minees), le treillage qui enferme (treillade, repris :
+treillage) et la racine qui court sous le sol (courtiliere). Ses règles sont toutes déjà dans le moteur.
+
+Sixième région, « La Cité des engrenages » (`"outremonde": "cite"`) : huit créatures et leur gardienne, L'Horloge sans
+aiguilles (RIGS « horloge_sans_aiguilles »), leurs tirs (tintement, grelot_sourd, picot_tournant, timbre_fele,
+dent_de_compte, treizieme_coup) de animations/outremonde_projectiles_cite.json. Tout bat la mesure : un temps vaut 0,4 s
+et chaque annonce dure deux temps (quatre pour le treizième coup). Les mécaniques employées : le remontage en quatre
+crans (rigodon), le heurtoir à trois temps (ostinet, appelé par la gardienne : ostinet.json s'écrit avant), la barrière
+de péage (octrave), l'onde au sol (pavane), l'aller et le retour (sarabande), le tic et le tac (syncope), l'alerte qui
+réveille la rue (tocsine), la figure à deux lignes (quadrille). Aucune règle de simulation ne change.
+
 Septième région, « Le Ciel des épaves » (`"outremonde": "ciel"`) : huit créatures et leur gardien, L'Amiral fantôme (parties
 « regions » : son cœur-lanterne au milieu de la poitrine), leurs tirs (boulet, tonnelet, feu_follet, rafale, ancre, mitraille,
 boulet_rame) de animations/outremonde_projectiles_ciel.json. Une branche facultative des hauteurs, des épaves suspendues dans le
@@ -48,6 +64,8 @@ par le gardien : vent_arriere), la flamme qui passe et revient (lanterneau, `pha
 balaie le pont (vigie, `laser` et `sweepDegrees`), le tonnelet à mèche (poudrin, `fuse`) et la gaffe qui tire Nova vers elle
 (gaffeline, `vortex`, puis une ruée). Elles restent hors du monde tant que la région n'a pas ses salles.
 
+Neuvième région bâtie, « L'Archipel des lunes » (`"outremonde": "archipel"`) : ses huit créatures et sa gardienne, La
+Fileuse d'orbites, dans leur propre module (tools/contentgen/outremonde_archipel.py, écrit à la fin de main).
 Dernière région, « Le Cœur de l'Outremonde » (`"outremonde": "coeur"`) : huit créatures et leur gardien, Le Cœur lui-même
 (RIGS « coeur_lui_meme »), leurs tirs (fil_coeur, perle_huit, goutte_coeur) de animations/outremonde_projectiles_coeur.json.
 Des nœuds des huit fils autour d'un cœur qui bat : rien de neuf à apprendre, tout est noué. L'écho de Nova (`shadow`) y sert pour
@@ -82,6 +100,8 @@ SKY = "#ffe066"  # l'éclair des Nuages
 ORCHID, ORCHID_PALE, ORCHID_WHITE = "#e070ff", "#f0b0ff", "#fbe8ff"  # le cœur orchidée du Cœur, de plus en plus clair
 FOLLET, FOLLET_PALE, FOLLET_WHITE = "#5ff0d8", "#9ff2e0", "#e4fff8"  # le feu follet des épaves, de plus en plus pâle
 QUARTZ, QUARTZ_HOT, PLASMA = "#7ff8ff", "#e6fcff", "#f24fc8"  # le cristal des Cavernes, son éclat blanc, le plasma
+J_ORCHID, J_ORCHID_HOT, J_ORCHID_WHITE = "#e07cff", "#f0a8ff", "#fbe4ff"  # le cœur orchidée des Jardins, de plus en plus clair
+DEW = "#9ff0ff"  # la rosée qui monte
 
 
 def energy(chance):
@@ -1667,6 +1687,155 @@ def berger_des_lunes():
     return d
 
 
+
+# ====================================================================== les jardins à l'envers
+# Ceux des Jardins : la goutte qui monte (gravité négative : elle part, puis remonte), la graine qui prend racine.
+MONTE = dict(projectile="goutte_montante", projectileRadius=4, hitEffect="splash_water", sound="sounds/spore_spit.wav")
+GRAINE = dict(projectile="graine_lourde", projectileRadius=5, mine=True, armSeconds=0.6, triggerRadius=26,
+              hitEffect="spores", sound="sounds/spore_spit.wav")
+
+
+def jardins():
+    """Huitième région, « Les Jardins à l'envers » : un jardin qui a poussé du plafond, où la pluie remonte. Chaque créature
+    porte une tige au sommet (elle a poussé d'en haut), une goutte de rosée qui monte au-dessus d'elle et un cœur orchidée."""
+    # gravity négative : l'éventail part à l'horizontale puis remonte ; lead 0, il ne vise pas.
+    bruinelle = enemy(
+        "bruinelle", "Bruinelle",
+        "Une pousse qui pleure à l'envers : ses gouttes partent devant elle, puis remontent. De loin, elles passent "
+        "au-dessus de toi ; au plafond, elles viennent te chercher.",
+        "ground", [16, 20], 3,
+        [_atk("bruine_montante", "Bruine montante", "spread", 1, 150, 0.6, 0.2, 0.6, 2.4, *CLASSIC, projectileSpeed=130,
+              gravity=-320, count=3, spread=22, lead=0, origin=[6, -14], knockback=120, **MONTE)],
+        reaction="keepDistance", speed=30, chase=1.0, knockback=0.3, detect=190, attack_range=150, lose=260,
+        preferred=100, score=110, drops=[energy(0.25)], light=DEW, radius=20)
+    # bouncyTop : sa corolle est un ressort ; boost 640, assez pour gagner une corniche haute ou le plafond d'une zone renversée.
+    ressorelle = enemy(
+        "ressorelle", "Ressorelle",
+        "Une fleur-ressort qui sautille. Saute-lui sur la tête : elle te relance très haut. Mieux vaut la garder en vie.",
+        "ground", [18, 22], 4,
+        [_atk("bond_de_ressort", "Bond de ressort", "leap", 1, 120, 0.6, 0.3, 0.7, 2.6, *CLASSIC, leapTime=0.6,
+              knockback=150, sound="sounds/bounce.wav")],
+        movement="hop", hop=260, speed=40, chase=1.1, knockback=0.5, detect=180, attack_range=120, lose=260,
+        preferred=60, score=120, drops=[energy(0.3)], light=J_ORCHID, radius=20)
+    ressorelle["bounce"] = {"angle": 60, "gain": 0, "maxSpeed": 0, "bouncyTop": True, "boost": 640}
+    # Elle pend du plafond (vol immobile) ; sa lame traverse la salle, basse ou haute.
+    fauchette = enemy(
+        "fauchette", "Fauchette",
+        "Un liseron pendu par la tige. Il lance une lame de pétales à travers toute la salle : basse, saute ; haute, "
+        "reste au sol.",
+        "turret", [20, 30], 4,
+        [_atk("lame_de_petales", "Lame de pétales", "sweep", 1, 260, 0.9, 0.4, 0.6, 4.2, *CLASSIC, count=1,
+              projectile="petale", projectileSpeed=240, height=26, projectileRadius=5, burstInterval=1.1,
+              knockback=180, hitEffect="spores", sound="sounds/spore_spit.wav")],
+        flying=True, movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=260,
+        attack_range=260, lose=340, preferred=0, score=170, drops=[energy(0.3)], light=J_ORCHID, radius=24, los=False)
+    # La carapace : blindée pendant le roulement (armor 0,35), étourdie et fragile ensuite (vulnerability 1,5).
+    limaconne = enemy(
+        "limaconne", "Limaçonne",
+        "Un escargot des jardins renversés. Il rentre dans sa coquille et roule en rebondissant sur les murs : attends "
+        "qu'il s'arrête, sonné, pour frapper.",
+        "heavy", [26, 20], 6,
+        [_atk("coquille_roulante", "Coquille roulante", "shell", 2, 260, 0.8, 0.3, 0.5, 4.5, *CLASSIC, lungeSpeed=300,
+              bounces=1, duration=1.0, vulnerability=1.5, armor=0.35, knockback=240, sound="sounds/dash.wav")],
+        speed=14, chase=1.0, knockback=0.9, detect=200, attack_range=260, lose=300, preferred=80, score=210,
+        drops=[energy(0.4)], light=J_ORCHID, radius=22)
+    # Deux réticules de pollen la suivent, puis se figent : une graine tombe sur chacun. Bouger suffit.
+    pollinaire = enemy(
+        "pollinaire", "Pollinaire",
+        "Une abeille qui butine la tête en bas. Elle pose sur toi des cercles de pollen qui te suivent, puis se figent : "
+        "ne reste pas dessous.",
+        "flying", [20, 18], 3,
+        [_atk("pollen_marque", "Pollen marqué", "missile", 1, 240, 0.7, 0.3, 0.6, 4.0, *CLASSIC, count=2,
+              burstInterval=0.9, stagger=0.35, duration=0.8, radius=26, knockback=160)],
+        flying=True, movement="fly", reaction="keepDistance", speed=60, chase=1.1, knockback=0.5, detect=240,
+        attack_range=240, lose=300, preferred=130, score=180, drops=[energy(0.3)], light=J_ORCHID, radius=24)
+    # Les graines tombent et prennent racine : une mine armée en 0,6 s, qui éclate quand Nova passe dessus.
+    pendeloque = enemy(
+        "pendeloque", "Pendeloque",
+        "Un fruit pendu au plafond. Il lâche ses graines lourdes, qui prennent racine là où elles tombent : ne marche "
+        "pas sur les pousses.",
+        "turret", [18, 26], 4,
+        [_atk("graines_lourdes", "Graines lourdes", "arc", 1, 200, 0.7, 0.3, 0.6, 3.4, *CLASSIC, projectileSpeed=150,
+              gravity=520, count=2, spread=40, lead=0, origin=[0, 8], knockback=140, **GRAINE)],
+        flying=True, movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=230,
+        attack_range=200, lose=300, preferred=0, score=150, drops=[energy(0.3)], light=DEW, radius=22, los=False)
+    # La cage : deux murs de treillage autour de Nova, des pétales tombent entre eux.
+    treillade = enemy(
+        "treillade", "Treillade",
+        "Un treillage vivant. Il fait pousser deux murs autour de toi et y laisse tomber ses pétales : sors avant "
+        "qu'ils se ferment.",
+        "turret", [28, 34], 6,
+        [_atk("treillis", "Treillis", "cage", 1, 220, 1.0, 0.3, 0.8, 7.0, *CLASSIC, duration=2.6,
+              sound="sounds/spore_spit.wav")],
+        movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=230, attack_range=220,
+        lose=300, preferred=0, score=220, drops=[energy(0.4)], light=J_ORCHID, radius=26)
+    # Une bosse court sous le sol jusqu'à Nova, puis une racine jaillit : changer de place.
+    courtiliere = enemy(
+        "courtiliere", "Courtilière",
+        "Une taupe-grillon qui creuse sous les plates-bandes. Une bosse court sous tes pieds, puis une racine jaillit : "
+        "ne reste pas là où la bosse s'arrête.",
+        "ground", [22, 14], 4,
+        [_atk("racine_courante", "Racine courante", "tracker", 1, 300, 0.7, 0.2, 0.6, 3.6, *CLASSIC,
+              projectile="root_spike", projectileSpeed=150, duration=2.2, hitEffect="burrow_dirt", knockback=200,
+              sound="sounds/spore_spit.wav")],
+        speed=34, chase=1.2, knockback=0.4, detect=220, attack_range=300, lose=320, preferred=120, score=170,
+        drops=[energy(0.3)], light=DEW, radius=20)
+    # La bruinelle d'abord : le gardien l'invoque.
+    return [bruinelle, ressorelle, fauchette, limaconne, pollinaire, pendeloque, treillade, courtiliere]
+
+
+# ====================================================================== le gardien des jardins
+def jardinier_renverse():
+    """Le gardien des Jardins à l'envers : un vieux jardinier qui marche au plafond depuis si longtemps qu'il pend de ses
+    racines. Il plane (vol) et garde ses distances ; son arrosoir verse vers le haut.
+
+    Sa mécanique, « l'arène qui bascule » : à sa deuxième phase, la salle de son antre inverse sa gravité (une zone de
+    gravité inversée allumée par l'événement « bossPhase », posée par tools/levelgen/outremonde_jardins.py) ; Nova se bat
+    alors au plafond, sous la pluie qui monte. Tout s'annonce : les gouttes partent à l'horizontale et remontent, les graines
+    tombent avant de s'armer, l'anneau d'épines a toujours son ouverture."""
+    attacks = [
+        _atk("coup_de_secateur", "Coup de sécateur", "melee", 2, 70, 0.7, 0.25, 0.7, 2.6, *CLASSIC, knockback=260,
+             sound="sounds/golem_slam.wav"),
+        # Cinq gouttes en éventail, qui remontent : de près, ne pas sauter ; au plafond, s'écarter de leur montée.
+        _atk("arrosoir_renverse", "Arrosoir renversé", "spread", 1, 320, 0.8, 0.3, 0.6, 3.0, *CLASSIC, count=5,
+             spread=16, projectileSpeed=170, gravity=-300, lead=0.5, bursts=2, burstInterval=0.6, origin=[18, -10],
+             knockback=130, **MONTE),
+        # Trois graines en cloche, qui deviennent des mines : ne pas marcher sur les pousses.
+        _atk("graines_minees", "Graines minées", "arc", 1, 360, 0.8, 0.3, 0.7, 4.0, *CLASSIC, count=3, spread=50,
+             projectileSpeed=200, gravity=520, lead=0.4, origin=[0, 10], knockback=150, **GRAINE),
+        _atk("semis", "Semis", "summon", 0, 900, 0.9, 0.4, 0.8, 11, *CLASSIC, summonId="bruinelle", summonCount=2,
+             maxSummoned=3, sound="sounds/boss_roar.wav"),
+        _atk("treillage", "Treillage", "cage", 1, 420, 1.0, 0.3, 0.8, 8.0, *CLASSIC, duration=2.8,
+             sound="sounds/spore_spit.wav"),
+        _atk("couronne_d_epines", "Couronne d'épines", "ring", 1, 460, 0.9, 0.3, 0.7, 5.5, *CLASSIC, count=18,
+             projectile="petale", projectileSpeed=150, projectileRadius=5, knockback=150, hitEffect="spores"),
+        # Son dernier souffle : un grand éventail qui remonte d'un coup, à l'horizontale (lead 0).
+        _atk("averse_montante", "Averse montante", "spread", 1, 2000, 1.2, 0.5, 0.6, 6.0, *CLASSIC, count=9,
+             spread=14, projectileSpeed=150, gravity=-260, lead=0, origin=[18, -10], knockback=150, **MONTE),
+    ]
+    first = ["coup_de_secateur", "arrosoir_renverse", "graines_minees"]
+    second = ["coup_de_secateur", "arrosoir_renverse", "semis", "treillage"]
+    third = second + ["graines_minees", "couronne_d_epines"]
+    d = enemy("jardinier_renverse", "Le Jardinier renversé",
+              "Un vieux jardinier qui a tant marché au plafond qu'il en pend par les racines. Son arrosoir verse vers le "
+              "haut, et son sécateur n'a jamais rien laissé dépasser.",
+              "miniboss", [48, 72], 84, attacks, flying=True, movement="fly", reaction="keepDistance", speed=90,
+              chase=1.2, contact=2, knockback=1, detect=420, attack_range=200, lose=2400, preferred=140,
+              mult={"charge_shot": 1.2, "impulse": 1.2}, score=7000, drops=[health(1.0), energy(1.0)], light=J_ORCHID,
+              radius=120, sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    d["boss"] = {"title": "LE JARDINIER RENVERSÉ, GARDIEN DES JARDINS À L'ENVERS", "barColor": "#c46cff", "enrageTime": 75,
+                 "finalAttacks": ["averse_montante"],
+                 "finalText": "Le Jardinier renverse son dernier arrosoir : la pluie remonte de partout !",
+                 "phases": [
+        phase("Le potager suspendu", 1.0, first, lightColor=J_ORCHID),
+        phase("L'arène bascule", 0.66, second, 1.1, 0.88,
+              "Le Jardinier retourne son jardin : la salle bascule, tu tombes vers le haut !", lightColor=J_ORCHID_HOT),
+        phase("La grande taille", 0.33, third, 1.2, 0.72, "Le Jardinier taille tout ce qui dépasse !", combo=2,
+              telegraph=1.15, lightColor=J_ORCHID_WHITE),
+    ]}
+    return d
+
+
 # ====================================================================== le gardien des lacs
 def leviathan_pale():
     # stagger 0 : la file est centrée sur Nova. Cinq bulles, dont une sur elle : un pas ; quatre gouttes, aucune sur elle :
@@ -1720,6 +1889,152 @@ def leviathan_pale():
     d["parts"] = {"profile": "rig", "roles": {
         "cœur": {"role": "weak", "damage": 2}, "corps": dict(normal), "crête": dict(normal), "draperies": dict(normal),
         "pied": {"role": "armour", "damage": 0.5}}}
+    d["partsFromVersion"] = 17
+    return d
+
+
+# ====================================================================== la cité des engrenages
+AMETHYST, AMETHYST_PALE, AMETHYST_WHITE = "#ea5cff", "#f07cff", "#f6a8ff"  # le cœur double, de plus en plus pâle
+TIMBRE = dict(projectileSpeed=400, gravity=900, lead=0, projectileRadius=6, knockback=150, hitEffect="charge_spark")
+
+
+def cite():
+    """Sixième région, « La Cité des engrenages » : huit bêtes de mobilier de rue qui battent chacune sa mesure (un temps =
+    0,4 s). Les fiches de conception : tools/assetgen/characters/atelier_outremonde/cite/fiches/<id>.md."""
+    # knockback 0 : un coup le fait chanceler et annule le remontage ; ses quatre clics sont dans la planche.
+    rigodon = enemy(
+        "rigodon", "Rigodon",
+        "Quatre crans, pas un de plus. Il compte tout haut, et toi, tu as jusqu'à trois.",
+        "ground", [20, 14], 3,
+        [_atk("quatre_crans", "Quatre crans", "lunge", 1, 90, 1.6, 0.4, 0.8, 1.2, *CLASSIC, lungeSpeed=300, lead=0,
+              knockback=160, sound="sounds/lever.wav")],
+        speed=40, chase=1.0, contact=1, knockback=0, detect=150, attack_range=90, lose=230, preferred=70, score=100,
+        drops=[energy(0.25)], light=AMETHYST, radius=20)
+    # contactDamage 0 : seul le heurtoir compte (le gardien l'appelle : il ne devait pas devenir un mur).
+    ostinet = enemy(
+        "ostinet", "Ostinet",
+        "Toc. Toc. Toc. Il frappe à une porte qui n'est plus là, et tu es devant.",
+        "ground", [14, 22], 3,
+        [_atk("petit_coup_tetu", "Petit coup têtu", "melee", 1, 32, 0.4, 0.2, 0.2, 0.6, *CLASSIC, knockback=150,
+              sound="sounds/story_tock.wav")],
+        speed=48, chase=1.0, contact=0, knockback=1.0, detect=140, attack_range=44, lose=220, preferred=30, score=110,
+        drops=[energy(0.25)], light=AMETHYST, radius=20)
+    # Il garde sa borne (guardZone) et ne se retourne pas pendant l'annonce : son dos est libre.
+    octrave = enemy(
+        "octrave", "Octrave",
+        "La barrière se lève, la barrière retombe. Le péage est toujours le même : deux cœurs.",
+        "heavy", [22, 22], 6,
+        [_atk("bras_de_peage", "Bras de péage", "melee", 2, 84, 1.2, 0.6, 0.8, 1.0, *CLASSIC, knockback=220,
+              sound="sounds/lever.wav")],
+        reaction="guardZone", speed=34, chase=1.0, contact=1, knockback=0.8, detect=170, attack_range=84, lose=250,
+        preferred=60, score=180, drops=[energy(0.4)], light=AMETHYST, radius=26)
+    # Aucune pause : le repos fait partie de la mesure (0,8 + 0,4 + 0,4).
+    pavane = enemy(
+        "pavane", "Pavane",
+        "Elle pave la rue depuis toujours. La rue est finie ; elle, non.",
+        "heavy", [20, 30], 7,
+        [_atk("coup_de_pave", "Coup de pavé", "slam", 1, 100, 0.8, 0.4, 0.4, 0.4, *CLASSIC, projectileSpeed=120,
+              knockback=170)],
+        speed=40, chase=1.0, contact=1, knockback=1.0, detect=180, attack_range=130, lose=260, preferred=60, score=190,
+        drops=[energy(0.45)], light=AMETHYST, radius=26)
+    # weight 0,01 au retour : quand les deux sont prêtes elle va d'abord ; les délais les font ensuite alterner.
+    sarabande = enemy(
+        "sarabande", "Sarabande",
+        "Elle va, elle revient. Elle n'a jamais su faire autre chose, et tu es au milieu.",
+        "heavy", [30, 24], 5,
+        [_atk("elle_va", "Elle va", "charge", 1, 130, 0.8, 0.6, 0.2, 2.2, "telegraph_va", "attack", lungeSpeed=180,
+              knockback=200, sound="sounds/lever.wav"),
+         _atk("elle_revient", "Elle revient", "charge", 1, 130, 0.4, 0.6, 1.4, 2.2, "telegraph_vient", "attack",
+              weight=0.01, lungeSpeed=180, knockback=200, sound="sounds/lever.wav")],
+        speed=30, chase=1.0, contact=1, knockback=1.0, detect=190, attack_range=130, lose=270, preferred=60, score=200,
+        drops=[energy(0.45)], light=AMETHYST, radius=26)
+    # Au tic un grelot sur ta place, au tac deux à côté : deux gestes opposés, lus sur l'annonce.
+    syncope = enemy(
+        "syncope", "Syncope",
+        "Au tic, elle vise ta place. Au tac, elle vise à côté. Ne te trompe pas de pied.",
+        "flying", [14, 18], 2,
+        [_atk("temps_fort", "Temps fort", "arc", 1, 115, 0.4, 0.4, 0.4, 1.2, "telegraph_tic", "attack",
+              projectile="grelot_sourd", count=1, spread=0, bursts=1, origin=[0, 0], sound="sounds/story_tick.wav",
+              **TIMBRE),
+         _atk("temps_faible", "Temps faible", "arc", 1, 115, 0.4, 0.4, 0.8, 1.2, "telegraph_tac", "attack",
+              projectile="grelot_sourd", count=2, spread=60, bursts=1, origin=[0, 0], sound="sounds/story_tock.wav",
+              **TIMBRE)],
+        flying=True, movement="fly", reaction="keepDistance", speed=60, chase=1.0, contact=0, knockback=0, detect=190,
+        attack_range=115, lose=270, preferred=80, score=150, drops=[energy(0.35)], light=AMETHYST, radius=22)
+    # Elle prévient tout ce qui est au repos à 130 px (renforts : l'alerte, pas un appel) ; lead 0,01 : un éventail sans
+    # aucune avance partirait toujours à l'horizontale.
+    tocsine = enemy(
+        "tocsine", "Tocsine",
+        "Elle n'a rien contre toi. Elle le dit seulement à tout le monde.",
+        "flying", [16, 18], 2,
+        [_atk("trois_tintements", "Trois tintements", "spread", 1, 130, 0.8, 0.4, 0.8, 2.4, *CLASSIC,
+              projectile="tintement", projectileSpeed=55, gravity=0, count=3, spread=40, lead=0.01, origin=[0, -2],
+              projectileRadius=5, knockback=110, hitEffect="charge_spark", sound="sounds/story_gong.wav")],
+        flying=True, movement="fly", reaction="keepDistance", speed=44, chase=1.0, contact=0, knockback=0.3, detect=130,
+        attack_range=130, lose=240, preferred=110, score=150, drops=[energy(0.35)], light=AMETHYST, radius=24,
+        sounds=sounds(alert="mech_alarm"))
+    tocsine["powers"]["reinforcements"] = {"enabled": True, "radius": 130}
+    # Une ligne couchée, une ligne debout, tous les deux temps.
+    quadrille = enemy(
+        "quadrille", "Quadrille",
+        "Deux bras à plat, deux bras debout. Entre quand ils sont debout.",
+        "turret", [20, 24], 5,
+        [_atk("chasse_croise", "Chassé-croisé", "spiral", 1, 120, 0.8, 3.0, 1.0, 1.0, *CLASSIC, duration=3.0, arms=2,
+              spread=90, burstInterval=0.8, projectile="picot_tournant", projectileSpeed=55, projectileRadius=4.5,
+              knockback=130, hitEffect="charge_spark", sound="sounds/story_tick.wav")],
+        movement="stationary", reaction="none", speed=0, chase=1.0, contact=1, knockback=1.0, detect=170,
+        attack_range=120, lose=240, preferred=0, score=170, drops=[energy(0.4)], light=AMETHYST, radius=24)
+    # L'ostinet avant le gardien : il est son appel.
+    return [rigodon, ostinet, octrave, pavane, sarabande, syncope, tocsine, quadrille]
+
+
+def horloge_sans_aiguilles():
+    # attack_range 150 fixe sa place d'arrêt (105 px) : les réponses dos au mur de la fiche en dépendent. Le range d'un
+    # slam et d'un leap est aussi la longueur de ses ondes ; count 3 et spread 70 de la volée donnent la danse.
+    attacks = [
+        _atk("l_heure_pile", "L'heure pile", "slam", 2, 180, 0.8, 0.4, 0.25, 2.0, "telegraph_pile", "pile",
+             projectileSpeed=150, knockback=250),
+        _atk("volee_felee", "Volée fêlée", "arc", 1, 240, 0.8, 1.25, 0.25, 1.8, "telegraph_volee", "volee",
+             projectile="timbre_fele", count=3, spread=70, bursts=4, burstInterval=0.4, origin=[8, -100],
+             sound="sounds/story_gong.wav", **TIMBRE),
+        # duration 1,1 et non 1,2 : à 1,2 le moteur ajoute un quatrième rang.
+        _atk("roue_de_compte", "Roue de compte", "spiral", 1, 440, 0.8, 1.1, 0.3, 2.0, "telegraph_roue", "roue",
+             duration=1.1, arms=4, spread=45, burstInterval=0.4, projectile="dent_de_compte", projectileSpeed=110,
+             projectileRadius=5, knockback=150, hitEffect="charge_spark", sound="sounds/lever.wav"),
+        _atk("petites_heures", "Les petites heures", "summon", 0, 900, 0.8, 0.4, 0.4, 9.0, "telegraph_appel", "summon",
+             summonId="ostinet", summonCount=1, maxSummoned=2, sound="sounds/story_gong.wav"),
+        _atk("saut_de_l_heure", "Saut de l'heure", "leap", 2, 320, 0.8, 0.4, 0.25, 2.8, "telegraph_saut", "saut",
+             minRange=110, projectileSpeed=160, lead=0.6, leapTime=0.8, knockback=250),
+        _atk("minute_volee", "La minute volée", "well", 1, 640, 0.8, 2.4, 0.4, 7.0, "telegraph_minute", "minute",
+             pull=80, radius=20, duration=2.4, knockback=200),
+        _atk("treizieme_coup", "Le treizième coup", "projectile", 2, 900, 1.6, 0.4, 0.4, 5.6, "telegraph_treize", "treize",
+             minRange=90, projectile="treizieme_coup", projectileSpeed=95, count=1, spread=0, gravity=0, homing=0.9,
+             homingTime=3.2, lead=0, projectileRadius=7, origin=[8, -100], knockback=230, hitEffect="projectile_burst",
+             sound="sounds/supernova.wav"),
+    ]
+    d = enemy("horloge_sans_aiguilles", "L'Horloge sans aiguilles",
+              "La ville a oublié l'heure qu'il est. Elle, non : elle la frappe.",
+              "miniboss", [80, 76], 110, attacks, movement="guard", speed=52, chase=1.25, contact=2, knockback=1,
+              detect=360, attack_range=150, lose=2000, preferred=100, mult={"charge_shot": 1.2, "impulse": 1.2},
+              score=7500, drops=[health(1.0), energy(1.0)], light=AMETHYST, radius=110,
+              sounds=sounds(death="boss_roar", alert="story_gong"), los=False)
+    # telegraphMultiplier = speedMultiplier : l'annonce garde ses deux temps d'un bout à l'autre, seul le silence raccourcit.
+    d["boss"] = {"title": "L'HORLOGE SANS AIGUILLES, CELLE QU'ON COMPTE", "barColor": AMETHYST, "enrageTime": 75,
+                 "phases": [
+        phase("Le quart", 1.0, ["l_heure_pile", "volee_felee", "roue_de_compte", "saut_de_l_heure"], lightColor=AMETHYST),
+        phase("La demie", 0.66, ["l_heure_pile", "volee_felee", "roue_de_compte", "saut_de_l_heure", "petites_heures"],
+              1.1, 0.8, "L'horloge sonne la demie, et ses petites heures se réveillent !", telegraph=1.1,
+              lightColor=AMETHYST_PALE),
+        phase("L'heure pleine", 0.33,
+              ["l_heure_pile", "volee_felee", "saut_de_l_heure", "petites_heures", "minute_volee", "treizieme_coup"],
+              1.2, 0.72, "L'heure pleine ! L'Horloge sans aiguilles frappe deux fois de suite, et il y aura un "
+              "treizième coup.", combo=2, telegraph=1.2, lightColor=AMETHYST_WHITE),
+    ]}
+    # Le cœur, dans le globe : de 48 à 56 px de son centre, en sautant. Les marteaux et les poids sont un blindage.
+    normal = {"role": "normal", "damage": 1}
+    d["parts"] = {"profile": "rig", "roles": {
+        "cœur": {"role": "weak", "damage": 2}, "verre": dict(normal), "arche": dict(normal), "socle": dict(normal),
+        "marteaux": {"role": "armour", "damage": 0.5}, "poids": {"role": "armour", "damage": 0.5}}}
     d["partsFromVersion"] = 17
     return d
 
@@ -2539,9 +2854,9 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
+                            ("lacs", lacs() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
                             ("ciel", ciel() + [amiral_fantome()]),
-                            ("cristal", cristal() + [le_prisme()])):
+                            ("cristal", cristal() + [le_prisme()]), ("jardins", jardins() + [jardinier_renverse()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":
@@ -2563,6 +2878,18 @@ def main():
             json.dump(d, f, ensure_ascii=False, indent=2)
             f.write("\n")
         print(d["id"], "PV", d["hp"], "monture", d["mount"]["kind"], "région", d["outremonde"])
+    # 30 décembre : l'Archipel des lunes, son module à lui (tools/contentgen/outremonde_archipel.py).
+    ecrire_archipel()
+
+
+def ecrire_archipel():
+    import outremonde_archipel
+    for d in outremonde_archipel.toutes():
+        d["outremonde"] = "archipel"
+        with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(d["id"], "PV", d["hp"], "attaques", len(d.get("attacks", [])), "région archipel")
 
 
 if __name__ == "__main__":

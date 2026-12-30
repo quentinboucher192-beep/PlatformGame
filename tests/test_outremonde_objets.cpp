@@ -1364,6 +1364,40 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
 
 // The real game loop (headless): the HUD, the save written as it goes, a purchase ordered as the shop's screen does,
 // a life lost that starts the visit again.
+TEST_CASE("outremonde objets: an object hidden by a guardian is neither seen nor taken until her event shows it") {
+    // L'Archipel des lunes: La Fileuse d'orbites leaves a plan of the base, shown when she is beaten (bossDefeated, spawn).
+    LevelData level = world();
+    if (level.objects.empty()) return;
+    LevelObject* key = nullptr;
+    for (LevelObject& o : level.objects)
+        if (o.type == outremonde::kObjet && o.propStr("objet") == "clebronze") key = &o;
+    CHECK(key != nullptr);
+    if (!key) return;
+    key->props["objet"] = "plan";
+    key->props["hidden"] = true;
+    const std::string id = key->id;
+    const Vec2 at = feet(*key);
+    Visite v(level);
+    std::set<std::string> collected;
+    v.w->eventObserver = [&](const std::string& src, const std::string& trig) {
+        if (trig == "collected") collected.insert(src);
+    };
+    v.w->startAt(at);
+    v.step(40);
+    CHECK(!collected.contains(id));
+    CHECK(v.p->etat.sac.compte("plan") == 0);
+    LevelEntity* e = v.w->entity(id);
+    CHECK(e != nullptr);
+    if (!e) return;
+    CHECK(!e->visible);
+    CHECK(e->handleAction(*v.w, "spawn", Json::object()));
+    CHECK(e->visible);
+    v.w->startAt(at + Vec2{0.0f, -1.0f});
+    v.step(40);
+    CHECK(collected.contains(id));
+    CHECK(v.p->etat.sac.compte("plan") == 1);
+}
+
 TEST_CASE("outremonde objets: lives, purse and bag are kept from a visit to the next (headless game loop)") {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
     std::error_code ec;
