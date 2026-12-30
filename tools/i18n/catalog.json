@@ -19831,6 +19831,12 @@
    ]
   },
   {
+   "fr": "Ce que le pouvoir lance",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ce que tu as appris",
    "where": [
     "ui/screens/TutorialScenes.cpp"
@@ -20615,6 +20621,12 @@
    "fr": "Ces modifications ne sont pas publiées. Le brouillon reste sur cet ordinateur : rouvrez le niveau depuis Administration › Campagne pour le reprendre.",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Ces mécaniques des salles de la région, telles que le jeu les anime.",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -40504,6 +40516,12 @@
    ]
   },
   {
+   "fr": "Elle attaque",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Elle attend quelque part dans ce monde.",
    "where": [
     "ui/screens/OutremondePouvoirs.cpp"
@@ -40525,6 +40543,12 @@
    "fr": "Elle boit tout ce qui ondule. Quand elle est pleine, elle rend.",
    "where": [
     "data/enemies/buvonde.json"
+   ]
+  },
+  {
+   "fr": "Elle bondit",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -40558,6 +40582,18 @@
    ]
   },
   {
+   "fr": "Elle court",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Elle creuse",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "elle est archivée",
    "where": [
     "ui/screens/AdminScene.cpp"
@@ -40582,9 +40618,21 @@
    ]
   },
   {
+   "fr": "Elle fonce",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "elle frappe là où vous étiez : bougez",
    "where": [
     "game/raid/SentinelleRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Elle glisse",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -40600,9 +40648,21 @@
    ]
   },
   {
+   "fr": "Elle marche",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Elle n'a rien contre toi. Elle le dit seulement à tout le monde.",
    "where": [
     "data/enemies/tocsine.json"
+   ]
+  },
+  {
+   "fr": "Elle nage",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -40618,6 +40678,12 @@
    ]
   },
   {
+   "fr": "Elle pique vers le bas",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Elle porte les strates du désert en guise de robe, et son cœur luit dans le verre de sa taille.",
    "where": [
     "data/enemies/reine_sables.json"
@@ -40627,6 +40693,12 @@
    "fr": "Elle porte sur le dos une urne des salles ensevelies ; et l'urne n'est pas vide.",
    "where": [
     "data/enemies/portejarre.json"
+   ]
+  },
+  {
+   "fr": "Elle rebondit",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -40642,6 +40714,12 @@
    ]
   },
   {
+   "fr": "Elle roule",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Elle s'ajoute à la progression de cet ordinateur : le meilleur de chaque côté est gardé (meilleurs temps, succès, statistiques, sans double compte) et le temps de jeu s'additionne. Les sauvegardes actuelles sont d'abord copiées dans le dossier saves.",
    "where": [
     "ui/screens/OnlineMigration.cpp"
@@ -40651,6 +40729,12 @@
    "fr": "Elle s'effiloche… frappe encore : elle va se diviser !",
    "where": [
     "data/enemies/mere_brume.json"
+   ]
+  },
+  {
+   "fr": "Elle se comprime",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -40705,6 +40789,12 @@
    "fr": "Elle vise l'endroit où vous serez.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Elle vole",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -41057,6 +41147,12 @@
    "fr": "EN :",
    "where": [
     "ui/screens/AdminTasWords.cpp"
+   ]
+  },
+  {
+   "fr": "En action",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -42004,6 +42100,48 @@
    "fr": "En Mini, une seule plaque te suit ; brisée, elle ne revient qu'à la réparation.",
    "where": [
     "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
+   "fr": "En monture",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "En monture : l'escalade des murs",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "En monture : la course",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "En monture : la glisse sur la lave",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "En monture : la nage",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "En monture : le vol",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "En mouvement",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -68129,6 +68267,12 @@
    ]
   },
   {
+   "fr": "Le geste de Nova",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Le gigaboss",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -81870,6 +82014,12 @@
    "fr": "Mécaniques des ennemis : chiffres, garde, armure, rayons, aimant, mines et flaques dessinés.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mécaniques en mouvement",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
