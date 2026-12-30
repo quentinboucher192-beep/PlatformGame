@@ -8,6 +8,7 @@
 
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
+#include "game/outremonde/Base.h"
 #include "game/outremonde/Partie.h"
 
 namespace cosmic::outremonde {
@@ -143,12 +144,16 @@ std::string Partie::refusDestination(int rang, bool duSeuil) const {
     if (!touchee(rang)) return "Tu n'as pas encore touché cette balise.";
     const std::string& region = reseau_[static_cast<size_t>(rang)].region;
     if (regionOuverte(region)) return {};
-    // A region still closed: its last balise only, and from the Seuil only.
-    if (!derniereDeSaRegion(rang))
+    // A region still closed: its last balise only (every balise touched there with the base's teleporter), and from the
+    // Seuil only.
+    const bool telep = teleporteur();
+    if (!derniereDeSaRegion(rang) && !telep)
         return regionAntre(region) ? "Bats le gardien de cette région pour y voyager." : "Le gardien de cette région n'est pas encore là.";
-    if (!duSeuil) return "Vers cette balise, on ne part que du Seuil.";
+    if (!duSeuil) return telep ? "Vers cette balise, on ne part que du Seuil, par le téléporteur de ta base." : "Vers cette balise, on ne part que du Seuil.";
     return {};
 }
+
+bool Partie::teleporteur() const { return base && base->piece(Usage::Teleporteur) >= 0; }
 
 int Partie::salleDe(const GameWorld& w) const {
     const int s = salles_.roomAt(w.player().center());

@@ -438,9 +438,35 @@ def _tresors(S):
         R.take(int(m - 2), y - 3, int(m + 2) + 1, y)
 
 
+# ---------------------------------------------------------------------------------------------- the gate of the city
+HERSE = ("La Cité des engrenages : sa herse d'horloge bat trop vite pour toi. Ralentis le temps près d'elle (Ralenti "
+         "temporel) : elle se lève le temps du ralenti.")
+
+
+def _herse(S):
+    """The entry of the Cité (the room below the couture, R.couture: the pipe Nova comes out of): the pipe's landing shut
+    between two herses d'horloge (power_gate « time_slow »), from the floor to the ceiling, 2 tiles wide each, on each side
+    of it. A herse rises only while time is slowed near it, and falls again once the slow is over: the Cité asks for the
+    Ralenti temporel (outremonde_tablettes.py, « besoin »), found at the bottom of the Lacs du dessous. The ceiling of the
+    entry is the cut between the files: no hole over the landing."""
+    R, G, L = S.R, S.G, S.L
+    hx = getattr(R, "couture", None)
+    if hx is None:
+        return
+    W = G.HOLE_W
+    x0, x1 = hx - 5, hx + W + 3  # the two herses, outside what the pipe's landing keeps free (trou: hx - 3 .. hx + W + 3)
+    assert not any(x0 < h + W and h < x1 + 2 for h, way in R.holes if way == "n"), "%s : un trou au-dessus de la herse" % R.id
+    for x in (x0, x1):
+        L.gate(x, R.Y0, 2, R.F - R.Y0, "time_slow")
+        R.take(x - 1, R.Y0, x + 3, R.F)
+    L.sign(hx - 1.5, R.F, HERSE)  # inside, beside the pipe: read on arrival
+    S.reverbere(hx + W / 2, R.Y0 + 6)
+
+
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
     S = _Salle(R, G)
+    _herse(S)
     lettre, cle = _plan(R, G)
     poche = cle in SECRETS
     for a, b in _rues(R, _sols(R)):

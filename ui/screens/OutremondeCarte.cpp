@@ -496,7 +496,7 @@ private:
             if (b.salle < 0 || static_cast<size_t>(b.salle) >= n || etats_[static_cast<size_t>(b.salle)] != 2) continue;
             const bool touchee = p->touchee(rang);
             if (!touchee && !game_.explored().seenPoint(b.pieds - Vec2{0.0f, 16.0f})) continue;
-            const int etat = !touchee ? 2 : (p->regionOuverte(b.region) || p->derniereDeSaRegion(rang)) && p->voyageGagne() && !p->voyageFerme() ? 0 : 1;
+            const int etat = !touchee ? 2 : p->joignable(rang) && p->voyageGagne() && !p->voyageFerme() ? 0 : 1;
             cibles_.push_back({b.salle, rang, b.pieds, etat});
         }
     }
