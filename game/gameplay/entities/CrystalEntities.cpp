@@ -9,7 +9,6 @@
 #include "engine/core/DetMath.h"
 #include "engine/physics/PhysicsWorld.h"
 #include "game/gameplay/GameWorld.h"
-#include "game/gameplay/entities/MechanicArt.h"
 #include "game/enemies/Enemy.h"
 #include "game/player/Player.h"
 
@@ -57,6 +56,12 @@ void draw(RenderContext& ctx, const Texture& sheet, int row, const Rect& r, floa
         }
 }
 
+void drawPiece(RenderContext& ctx, const Texture& sheet, int row, const Rect& src, const Rect& dst, float phase, Color tint) {
+    const int frame = static_cast<int>(ctx.time * kFps + phase) % kFrames;
+    const Rect s{kGut + static_cast<float>(frame) * kCell + src.x, kGut + static_cast<float>(row) * kCell + src.y, src.w, src.h};
+    ctx.r.drawWorldTexture(sheet, &s, dst, tint);
+}
+
 bool inCaverns(GameWorld& w, const Rect& r) {
     const Vec2 c = r.center();
     std::string best;
@@ -93,12 +98,6 @@ std::vector<std::string> splitIds(const std::string& s) {
 int stageOf(int taken, int need) {
     if (taken <= 0) return 0;
     return std::clamp(1 + (taken - 1) * (cristaux::kStages - 1) / std::max(1, need), 1, cristaux::kStages - 1);
-}
-
-void drawFallback(RenderContext& ctx, const Rect& r, Color c) {
-    mechart::Look none;  // its sheet missing: the tint of a crystal, as every mechanic draws it then
-    none.tone = c;
-    mechart::fillMaterial(ctx, none, r, 0);
 }
 }  // namespace
 
@@ -165,10 +164,8 @@ void CrystalBlockEntity::digest(std::vector<float>& out) const {
 void CrystalBlockEntity::render(RenderContext& ctx) {
     if (broken_ && !ctx.editor) return;
     const Color tint = broken_ ? Color{255, 255, 255, 90} : Color::white();
-    if (sheet_)
-        cristaux::draw(ctx, *sheet_, cristaux::kRowBlock + stageOf(taken_, need_), box, box.x * 0.011f, tint);
-    else
-        drawFallback(ctx, box, {120, 200, 230, tint.a});
+    if (!sheet_) return;  // a texture or nothing: never a shape drawn in the code (CLAUDE.md)
+    cristaux::draw(ctx, *sheet_, cristaux::kRowBlock + stageOf(taken_, need_), box, box.x * 0.011f, tint);
     ctx.lights.add(box.center(), std::max(box.w, box.h) * (0.6f + 0.3f * flash_), Color{130, 230, 255, 255}.withAlphaF(0.3f + 0.5f * flash_));
 }
 
@@ -233,10 +230,8 @@ void CrystalMeltEntity::digest(std::vector<float>& out) const {
 void CrystalMeltEntity::render(RenderContext& ctx) {
     if (melted_ && !ctx.editor) return;
     const Color tint = melted_ ? Color{255, 255, 255, 90} : Color::white();
-    if (sheet_)
-        cristaux::draw(ctx, *sheet_, cristaux::kRowMelt + stageOf(taken_, need_), box, box.x * 0.013f, tint);
-    else
-        drawFallback(ctx, box, {240, 170, 120, tint.a});
+    if (!sheet_) return;  // a texture or nothing (CLAUDE.md)
+    cristaux::draw(ctx, *sheet_, cristaux::kRowMelt + stageOf(taken_, need_), box, box.x * 0.013f, tint);
     const float heat = static_cast<float>(taken_) / static_cast<float>(std::max(1, need_));
     ctx.lights.add(box.center(), std::max(box.w, box.h) * (0.5f + 0.4f * heat), Color{255, 150, 80, 255}.withAlphaF(0.2f + 0.4f * heat + 0.3f * glow_));
 }
@@ -313,11 +308,9 @@ void CrystalRegrowEntity::digest(std::vector<float>& out) const {
 
 void CrystalRegrowEntity::render(RenderContext& ctx) {
     const Color green{140, 255, 210, 255};
+    if (!sheet_) return;  // a texture or nothing (CLAUDE.md)
     if (!broken_ || ctx.editor) {
-        if (sheet_)
-            cristaux::draw(ctx, *sheet_, cristaux::kRowRegrow, box, box.x * 0.017f, Color::white());
-        else
-            drawFallback(ctx, box, {110, 230, 190, 255});
+        cristaux::draw(ctx, *sheet_, cristaux::kRowRegrow, box, box.x * 0.017f, Color::white());
         ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.6f, green.withAlphaF(0.35f));
         return;
     }
@@ -328,10 +321,7 @@ void CrystalRegrowEntity::render(RenderContext& ctx) {
     const float blink = warn ? (std::fmod(ctx.time * 8.0f, 1.0f) < 0.5f ? 1.0f : 0.45f) : 0.55f;
     const Rect sprout{box.x, box.bottom() - h, box.w, h};
     const Color tint{255, 255, 255, static_cast<uint8_t>(255.0f * blink)};
-    if (sheet_)
-        cristaux::draw(ctx, *sheet_, cristaux::kRowRegrow + 1, sprout, box.x * 0.017f, tint);
-    else
-        drawFallback(ctx, sprout, {110, 230, 190, tint.a});
+    cristaux::draw(ctx, *sheet_, cristaux::kRowRegrow + 1, sprout, box.x * 0.017f, tint);
     ctx.lights.add({box.center().x, sprout.y}, box.w * (0.8f + 0.6f * grown), green.withAlphaF(0.15f + (warn ? 0.4f : 0.1f)));
 }
 
@@ -411,16 +401,20 @@ void CrystalChimeEntity::digest(std::vector<float>& out) const {
 
 void CrystalChimeEntity::render(RenderContext& ctx) {
     const bool on = lit_ || solved_;
-    if (sheet_)
-        cristaux::draw(ctx, *sheet_, cristaux::kRowChime + (on ? 1 : 0), box, box.x * 0.019f, Color::white());
-    else
-        drawFallback(ctx, box, on ? Color{255, 230, 150, 255} : Color{150, 160, 240, 255});
-    // Its notches: as many little lights as its order, in a column at its foot (they say when to strike it).
-    const float d = 4.0f, gap = 2.0f;
-    const float total = static_cast<float>(order_) * (d + gap) - gap;
-    const float x0 = box.center().x - d * 0.5f, y0 = box.bottom() - 4.0f - total;
-    for (int i = 0; i < order_; ++i)
-        ctx.r.fillWorldRect({x0, y0 + static_cast<float>(i) * (d + gap), d, d}, on ? Color{255, 250, 220, 255} : Color{40, 30, 80, 230});
+    if (!sheet_) return;  // a texture or nothing (CLAUDE.md)
+    cristaux::draw(ctx, *sheet_, cristaux::kRowChime + (on ? 1 : 0), box, box.x * 0.019f, Color::white());
+    // Its notches: as many cut gems as its order, at its foot (they say when to strike it), from the sheet; in columns
+    // side by side when one column would not fit inside it (never past its frame).
+    const float d = 6.0f, gap = 1.0f, pad = 4.0f;
+    const int perColumn = std::max(1, static_cast<int>((box.h - 2.0f * pad + gap) / (d + gap)));
+    const int columns = (order_ + perColumn - 1) / perColumn;
+    const float x0 = box.center().x - (static_cast<float>(columns) * (d + gap) - gap) * 0.5f;
+    for (int i = 0; i < order_; ++i) {
+        const int col = i / perColumn, row = i % perColumn;
+        const Rect dst{x0 + static_cast<float>(col) * (d + gap), box.bottom() - pad - d - static_cast<float>(row) * (d + gap), d, d};
+        cristaux::drawPiece(ctx, *sheet_, cristaux::kRowNotches, {on ? 8.0f : 0.0f, 0.0f, 8.0f, 8.0f}, dst,
+                            box.x * 0.019f + static_cast<float>(i), Color::white());
+    }
     const Color glow = on ? Color{255, 220, 140, 255} : Color{150, 160, 255, 255};
     ctx.lights.add(box.center(), std::max(box.w, box.h) * (0.6f + 0.4f * ring_), glow.withAlphaF(0.25f + 0.5f * ring_ + (solved_ ? 0.2f : 0.0f)));
 }
