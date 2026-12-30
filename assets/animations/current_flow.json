@@ -1,0 +1,30 @@
+{
+  "texture": "sprites/objects/current_flow.png",
+  "frameWidth": 68,
+  "frameHeight": 68,
+  "pivot": [
+    0,
+    0
+  ],
+  "gutter": 2,
+  "clips": {
+    "flow_h": {
+      "row": 0,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "flow_v": {
+      "row": 1,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "bubbles": {
+      "row": 2,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    }
+  }
+}

@@ -24058,6 +24058,12 @@
    ]
   },
   {
+   "fr": "Chute de gueuse",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Chute de la voûte",
    "where": [
     "data/enemies/monolithe.json"
@@ -24114,6 +24120,12 @@
    "fr": "Chute fatale",
    "where": [
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Chute pesante",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -31290,6 +31302,12 @@
    "fr": "Crachat de comète",
    "where": [
     "data/enemies/cometon.json"
+   ]
+  },
+  {
+   "fr": "Crachat de nymphe",
+   "where": [
+    "data/enemies/couvain.json"
    ]
   },
   {
@@ -113396,6 +113414,12 @@
    ]
   },
   {
+   "fr": "Saut de rivet",
+   "where": [
+    "data/enemies/rivetin.json"
+   ]
+  },
+  {
    "fr": "Saut du ressort",
    "where": [
     "data/enemies/jardinier.json"
@@ -150577,6 +150601,12 @@
    ]
   },
   {
+   "fr": "Éclaboussure de fonte",
+   "where": [
+    "data/enemies/lingotiere.json"
+   ]
+  },
+  {
    "fr": "Éclair",
    "where": [
     "data/enemies/cryo_drone.json",
@@ -150727,6 +150757,7 @@
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
+    "data/enemies/givron.json",
     "data/enemies/howling_wyrm.json",
     "data/raids/asterion/bras_gauche/zone_8.json",
     "data/raids/asterion_sheets.json"
