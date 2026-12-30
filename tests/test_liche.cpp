@@ -246,6 +246,8 @@ TEST_CASE("liche: two spells of its own, named in French, saved only where used"
     for (const EnemyDefinition* d : content().enemies()) {
         if (d->id == "liche") continue;
         for (const BossPhase& p : d->phases) CHECK(p.phylactery.empty());
+        // 2.238: the Crevenue (her runes) and the Alourdine (her circle) of the Mer de nuages borrow her spells.
+        if (d->id == "crevenue" || d->id == "alourdine") continue;
         for (const AttackDef& x : d->attacks) {
             CHECK(!x.isLicheType());
             CHECK(!x.toJson().contains("curse"));
