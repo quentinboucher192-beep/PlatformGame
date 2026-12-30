@@ -18,7 +18,7 @@ BOX = 40
 PLANETS = ["sylvanox", "pyralis", "glacior", "aethra", "noyau", "confins", "drakonys"]
 REGIONS = {"racines": "Les Racines suspendues", "lacs": "Les Lacs du dessous", "conduits": "Les Conduits", "sables": "Les Sables creux", "forge": "La Forge noyée", "nuages": "La Mer de nuages",
            "cristal": "Les Cavernes de cristal", "cite": "La Cité des engrenages", "jardins": "Les Jardins à l'envers",
-           "archipel": "L'Archipel des lunes", "ciel": "Le Ciel des épaves", "coeur": "Le Cœur de l'Outremonde"}
+           "archipel": "L'Archipel des lunes", "ciel": "Le Ciel des épaves", "galeries": "Les Galeries de poussière", "coeur": "Le Cœur de l'Outremonde"}
 RAIDS = {"asterion": "Asterion", "horloger": "L'Horloger"}  # data/raids/<id>_sheets.json: the bosses of each raid
 
 

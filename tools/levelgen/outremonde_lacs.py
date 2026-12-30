@@ -106,15 +106,22 @@ def _plan(G):
     ch = _chemin(G)
     route = ch[:-1]  # the den aside
     ralenti = route[-2] if len(route) > 2 else route[-1] if len(route) > 1 else None  # the room by the den keeps its balise
-    hors = [r for r in _salles(G) if r not in ch and r not in G.balises and r != "gouffre" and _cle(G.rooms[r], G) not in ABYSSES]
-    fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
+    # 800 salles par région: the rooms of the band under the region's grid (G.bande_neuve) have their own progression
+    # (G.progression_bande); the grid's plan is drawn without them, as it was delivered.
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    hors = [r for r in _salles(G) if r not in ch and r not in G.balises and r != "gouffre" and not neuve(r)
+            and _cle(G.rooms[r], G) not in ABYSSES]  # 2.241: the abysses keep no chest, key nor mount
+    fond = [r for r in hors if not [c for c in G.children.get(r, ()) if not neuve(c)]]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
     cles = [r for r in route[1:] if r != ralenti]
     cles = (cles + [r for r in hors if r not in coffres + cles])[:len(coffres)]
-    grandes = sorted((r for r in _salles(G) if r != "gouffre" and r not in (ch[:1] + [ralenti]) and r not in coffres + cles
+    grandes = sorted((r for r in _salles(G) if r != "gouffre" and r not in (ch[:1] + [ralenti]) and r not in coffres + cles and not neuve(r)
                       and _cle(G.rooms[r], G) not in ABYSSES),
                      key=lambda r: (-G.rooms[r].cases[0] * G.rooms[r].cases[1], -G.rooms[r].cases[0], r))
     monture = [r for r in grandes if G.rooms[r].cases[0] >= 2][:3]
+    if hasattr(G, "progression_bande"):
+        bande = G.progression_bande(ID)
+        coffres, cles, monture = coffres + bande["coffres"], cles + bande["cles"], monture + bande["grandes"]
     _plan_cache.update({"chemin": ch, "ralenti": ralenti, "coffres": coffres, "cles": cles, "monture": monture})
     return _plan_cache
 
@@ -457,12 +464,13 @@ def _abysse(S):
         return False
     zones = [(max(a, R.X0), max(b, R.Y0), min(c, R.x1), min(d, R.F)) for a, b, c, d in R.taken]
     zones = [z for z in zones if z[2] > z[0] and z[3] > z[1]]
+    portes = [z for z in zones if z[3] >= R.F and (z[0] <= R.X0 or z[2] >= R.x1)]  # the doors in the side walls, at the floor
     fondu = True
     while fondu:  # a door above the floor and its stair down the wall: one place
         fondu = False
         for p in zones:
             for q in zones:
-                if p is not q and p[0] < q[2] and q[0] < p[2] and p[1] <= q[3] and q[1] <= p[3]:
+                if p is not q and p[0] <= q[2] and q[0] <= p[2] and p[1] <= q[3] and q[1] <= p[3]:  # touching: one place
                     zones.remove(p)
                     zones.remove(q)
                     zones.append((min(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), max(p[3], q[3])))
@@ -470,9 +478,15 @@ def _abysse(S):
                     break
             if fondu:
                 break
-    for essai in range(12):
+    for essai in range(48):
         plan = outremonde_forge._labyrinthe(S, zones, random.Random("lacs abysse %s %d" % (R.id, essai)))
         if plan:
+            g = plan[0]
+            for a, b, c, d in portes:  # no water on a door's sill (a shaft beside it pours there): the rock, a step to climb
+                for y in range(max(b, R.Y0), min(d, R.F)):
+                    for x in range(max(a, R.X0), min(c, R.x1)):
+                        if g[y - R.Y0][x - R.X0] == "l":
+                            g[y - R.Y0][x - R.X0] = "r"
             _poser_abysse(S, *plan)
             return True
     return False
@@ -798,7 +812,7 @@ def batir(R, G):
     if R.id == plan["ralenti"]:
         gardes.append(_tablette(S))
     if R.id in plan["coffres"]:
-        gardes.append(_coffre(S, BOIS[plan["coffres"].index(R.id)]))
+        gardes.append(_coffre(S, BOIS[plan["coffres"].index(R.id) % len(BOIS)]))
     if R.id in plan["cles"]:
         gardes.append(_cle_bronze(S))
     PASSAGES.pop(R.id, None)

@@ -390,9 +390,12 @@ Racines, des salles de 2 à 4 cases comprises) :
 | 0 – 52 | Racines (livrées) | 893 | `seuil`, `profondeurs` |
 | 53 – 59 | Mer de nuages (livrée) | 97 | `nuages` |
 | 60 – 76 | Sables, Forge, Conduits (livrés) | 36 / 40 / 43 | un chacun |
-| 77 – 130 | **Lacs, sur place** (livrés + 48 rangs) | ≈ 800 | `lacs`, `lacs_2` |
-| 131 – 310 | **suites** de la Mer de nuages, des Sables, de la Forge, des Conduits (≈ 45 rangs chacune) | ≈ 700 / 760 / 760 / 760 | 2 par suite |
-| 311 – 630 | Cité, Jardins, Archipel, Ciel, Cristal, Cœur (fermés, ≈ 52 rangs chacun) | ≈ 800 chacun | 2 par région |
+| 77 – 148 | **Lacs, sur place** (livrés + 66 rangs) | 863 | `lacs`, `lacs_2`, `lacs_3` |
+| ≈ 149 – 420 | **suites** de la Mer de nuages, des Sables, de la Forge, des Conduits (≈ 66 rangs chacune) | ≈ 700 / 760 / 760 / 760 | 3 par suite |
+| ≈ 421 – 850 | Cité, Jardins, Archipel, Ciel, Cristal, Cœur (fermés, ≈ 72 rangs chacun) | ≈ 800 chacun | 3 par région |
+
+(Mesuré : une bande tirée par `outremonde_grilles.py` tient **≈ 12,5 salles par rang**, pas 15 : la roche laissée entre
+les salles et les salles de deux à quatre cases. Les chiffres ci-dessus en tiennent compte.)
 
 Les suites viennent avant les régions fermées : une fois livrées, elles ne bougent plus, et les régions fermées, en
 dessous, gardent toute leur liberté. **Une région qui s'ouvre ne gêne plus aucune autre** : chacune a sa place pour
@@ -400,9 +403,9 @@ grandir encore.
 
 ### Combien de fichiers, quel poids
 
-* **Deux fichiers par bande neuve**, ≈ 400 salles l'un (la limite de 430 salles par fichier du § 3 : le pas, le
+* **Trois fichiers par bande neuve** (un par morceau de 24 rangs), ≈ 300 salles l'un (la limite de 430 salles par fichier du § 3 : le pas, le
   chargement et la mémoire mesurés au § 5), coupés à mi-hauteur par une couture ordinaire. Le monde passe de 7 à
-  **≈ 28 fichiers**.
+  **≈ 37 fichiers**.
 * **Poids des données** : ≈ 18 Ko par salle (les fichiers de 2.240) → **≈ 165 Mo de JSON** dans `data/outremonde`
   (25 Mo aujourd'hui). Le JSON du monde se comprime à 1/20 (xz : `outremonde.json` 13,3 Mo → 0,62 Mo) :
   **l'installateur grandit de ≈ 7 Mo**.
@@ -420,8 +423,8 @@ Dans le générateur (cette session, ce soir) :
    `FICHIERS` en sont tirés. Le monde livré ne change pas d'un octet (vérifié par la régénération).
 2. **Les coutures lointaines** (d'un fichier à n'importe quel autre, plusieurs par fichier) ; `pousser` accroche la
    première salle d'une suite à la bande livrée de sa région.
-3. **Un repère par fichier neuf** : ses lieux comptés depuis son propre coin, `origine` disant où il est. À 400 000 px du
-   Seuil (rang 630), un `float` ne tient plus qu'au 1/32 de pixel ; dans son repère, un fichier reste sous 35 000 px. Les
+3. **Un repère par fichier neuf** : ses lieux comptés depuis son propre coin, `origine` disant où il est. À 540 000 px du
+   Seuil (rang 850), un `float` ne tient plus qu'au 1/32 de pixel ; dans son repère, un fichier reste sous 35 000 px. Les
    fichiers livrés gardent le leur (rien ne bouge pour une sauvegarde) ; le jeu passe déjà tout lieu du monde par
    `origine` (étape 2).
 4. `outremonde_grilles.py` : la grille d'une bande neuve tirée d'une graine (salles d'une à quatre cases, quelques trous
@@ -447,5 +450,41 @@ Ordre : **ce soir** la capacité (points 1 à 5), puis la Cité (fermée) et les
 **ensuite**, une région par livraison : les suites des Sables, de la Forge, des Conduits, de la Mer de nuages, puis les
 régions fermées à leur ouverture (Jardins, Archipel, Ciel, Cristal, Cœur), chacune avec ses tests du grand monde
 (empreintes de référence, couture aller et retour, sauvegarde relue).
+
+### Construit le 30 décembre
+
+* **Les bandes** (`outremonde.py`) : `BANDES` (une région = ses bandes de rangs ; `region()`, `matiere()`, `COUPES`,
+  `FICHIERS` en sont tirés). Sans bande neuve, le monde sort **identique** (régénéré et comparé).
+* **`GRANDES`** : une région y reçoit, sous sa grille, une bande tirée par `outremonde_grilles.py` (≈ 760 salles), un
+  fichier par morceau de 24 rangs (`lacs_2`, `lacs_3`, `cite_2`…), les tuyaux entre deux morceaux avec leurs panneaux
+  (traduits). Livré : `{"cite": 760}` (fermée : rien ne change pour le joueur). Essai : `OM_GRANDES=lacs,cite`.
+* **`SUITES`** (essai seulement, `OM_SUITES=sables`) : la suite d'une région coincée, sous un rang de roche, et la
+  **couture lointaine** (`coudre_loin`) qui la relie à une salle de sa région (une halte si elle a la place) ; les régions
+  fermées, sous les suites, s'accrochent de même aux Lacs.
+* **Les noms des objets** : un objet d'une bande neuve est nommé par un compte à lui (`lacs-o12`) ; le compte du monde
+  (`o<N>`) ne glisse donc plus de milliers quand une bande grandit. Il glisse encore de quelques-uns quand une salle
+  livrée reçoit un passage vers la bande : **les empreintes de référence du monde livré** (`cosmic_tests "outremonde grand
+  monde"`) sont à refaire à chaque bande livrée, comme à chaque région ouverte.
+* **La progression des bandes** : `G.progression_bande(région)` (un coffre et sa clé pour ≈ 50 salles, la clé sur le chemin
+  du coffre, une grande salle pour ≈ 250) ; les Lacs et les Sables tirent le plan de leur grille livrée sans leur bande,
+  puis y ajoutent celui de la bande. La Cité garde le sien (une clé, puis son coffre, une salle sur quatre).
+* **L'index** (`outremonde_monde.py`) suit `<région>_2`, `_3`… ; le générateur efface un morceau périmé.
+* **Vitesse du générateur** : `pousser` sans boucle quadratique, `region()` gardée, `placed(GRID)` calculé une fois.
+
+| Monde généré | Salles | Fichiers | Génération (4 cœurs) |
+|---|---|---|---|
+| 2.240 tel quel | 1 150 | 7 | 3 min 39 s (4 min 11 s avant) |
+| + Lacs à 863 salles | 1 972 | 9 | 5 min 50 s |
+| + Lacs et Cité (819 salles) | 2 791 | 12 | 7 min 52 s |
+| + suite des Sables (36 + 779 = 815 salles, rangs 150 et au-delà) | 3 570 | 16 | 11 min 7 s |
+
+Poids : 16 Ko par salle (`lacs.json` 5,6 Mo pour 344 salles). Le jeu ouvre un fichier neuf (`lacs_2`) par sa sauvegarde
+et compte les salles du monde entier (« 1 / 1 972 salles visitées »). Avec la suite des Sables, les 36 salles livrées des
+Sables sortent identiques et aucun des 12 811 ids gardés ne se perd ; les `o<N>` non gardés glissent encore (≈ 1 400
+objets des Sables) : empreintes à refaire.
+
+**Ce qu'il reste** : le repère propre des fichiers neufs (avant les suites : au-delà du rang 220, 140 000 px) ; les
+suites livrées ; les régions fermées à leur ouverture ; `Monde::lire` gardé ; le film de l'Outremonde
+(`story_outremonde.py`, `outremonde_film.py`) redessine le monde entier et suit sa taille.
 
 [← Retour à L'Outremonde](OUTREMONDE.md)

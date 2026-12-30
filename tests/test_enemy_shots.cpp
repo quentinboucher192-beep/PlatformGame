@@ -186,13 +186,14 @@ TEST_CASE("Enemy shots: the rules are read, written only when set, and the attac
     // Le Ciel des épaves: the Canonnet's cannonball and the Amiral's bounce on the deck, the Poudrin's keg counts down.
     // 2.240: the bosses of the Mer de nuages (L'Éclairaie's dives leave lightning, the Mère-Brume's bubbles seek Nova and can be burst).
     // 30 décembre: and l'Archipel des lunes (moons that hang, hooks that follow and break, a comet that speeds up with a trail of
-    // ice, dust that waits as a mine, moons that bounce from rock to rock).
+    // ice, dust that waits as a mine, moons that bounce from rock to rock); and les Jardins à l'envers (the Pendeloque's and the
+    // Jardinier renversé's seeds lie as mines).
     static const std::set<std::string> ciel{"canonnet", "poudrin", "amiral_fantome"};
     static const std::set<std::string> bossNuages{"eclairaie", "mere_brume", "brumeline"};
     for (const EnemyDefinition* d : shotContent().enemies())
         if (!drakonys(d->id) && !quatriemeVague.contains(d->id) && !ciel.contains(d->id) && d->id != "virebise" &&
             d->id != "berger_des_lunes" && !bossNuages.contains(d->id) &&
-            d->outremonde != "archipel")
+            d->outremonde != "archipel" && d->outremonde != "jardins")
             for (const AttackDef& a : d->attacks) CHECK(!a.shot.any());
 }
 

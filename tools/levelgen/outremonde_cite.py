@@ -68,6 +68,7 @@ class _Salle:
 
     def __init__(self, R, G):
         self.R, self.G, self.L, self.T = R, G, G.L, G.T
+        self.debut = len(G.L.data["objects"])  # its objects: from there on
         self.rng = random.Random("cite " + R.id)
         self.appuis = []   # (x0, x1, y): the tops Nova stands on: perches, keys, chests and creatures start there
         self.plats = []    # (x0, x1, y): the flat pavements, wide enough for a creature of the ground
@@ -414,6 +415,15 @@ def _tresors(S):
         S.appuis.remove((x0, x1, y))
         hauts.remove((x0, x1, y))
     role = o["roles"].get(R.id)
+    if role:  # (800 salles par région: a top where nothing of the room stands already, a lever, a catwalk, a wall)
+        def nu_dessus(p):
+            m = (p[0] + p[1]) / 2 * T
+            box = (m - 16, p[2] * T - 32, 32, 32)
+            return not any(e["type"] not in ("light", "emitter", "camera_zone", "secret_area", "decor") and
+                           box[0] < e["rect"][0] + e["rect"][2] and e["rect"][0] < box[0] + box[2] and
+                           box[1] < e["rect"][1] + e["rect"][3] and e["rect"][1] < box[1] + box[3]
+                           for e in L.data["objects"][S.debut:])
+        hauts = [p for p in hauts if nu_dessus(p)]
     if role and hauts:
         x0, x1, y = S.rng.choice(hauts)
         if role == "coffre":
@@ -424,6 +434,8 @@ def _tresors(S):
         S.appuis.remove((x0, x1, y))
         if (x0, x1, y) in S.plats:
             S.plats.remove((x0, x1, y))
+        m = (x0 + x1) / 2  # its place kept: nothing laid after it (a catwalk of _perchoirs, a nook) stands on it
+        R.take(int(m - 2), y - 3, int(m + 2) + 1, y)
 
 
 # ------------------------------------------------------------------------------------------------------------- build
