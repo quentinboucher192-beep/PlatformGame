@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/enemies/octrave.png",
+  "frameWidth": 120,
+  "frameHeight": 108,
+  "pivot": [33, 108],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 4, "loop": true},
+    "walk": {"row": 1, "count": 4, "fps": 8, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 2, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 6, "durations": [0.1, 0.3, 0.1, 0.3, 0.1, 0.3], "loop": false, "events": [{"frame": 0, "name": "sfx:lever"}, {"frame": 2, "name": "sfx:lever"}, {"frame": 4, "name": "sfx:lever"}]},
+    "attack": {"row": 3, "count": 4, "durations": [0.04, 0.1, 0.2, 0.26], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 4, "count": 4, "durations": [0.2, 0.2, 0.2, 0.2], "loop": false},
+    "hurt": {"row": 5, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "death": {"row": 6, "count": 7, "durations": [0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 0.12], "loop": false}
+  }
+}

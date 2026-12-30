@@ -18,6 +18,7 @@
     "braid_ledge": 13,
     "wreck_spar": 14,
     "crystal_ledge": 15,
-    "moon_shard": 16
+    "gear_catwalk": 16,
+    "moon_shard": 17
   }
 }

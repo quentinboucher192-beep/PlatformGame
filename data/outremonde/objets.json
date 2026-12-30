@@ -80,7 +80,7 @@
   {"id": "ambre", "name": "Ambre d'orage", "categorie": "Trésors", "description": "Se revend 120 éclats.", "where": "La Mer de nuages", "pile": 10, "revente": 120, "pret": true},
   {"id": "lune", "name": "Lune de verre", "categorie": "Trésors", "description": "Se revend 250 éclats.", "where": "La Mer de nuages", "pile": 5, "revente": 250, "pret": true},
   {"id": "combinaison", "name": "Combinaison de lave", "categorie": "Améliorations", "description": "Pour toujours : nager sous la lave comme sous l'eau, le temps de sa réserve (sa jauge se vide dans la lave, se remplit dehors). Sans elle, la lave reste mortelle.", "where": "La Forge d'Ardoise", "prix": 450, "pile": 1, "pret": true},
-  {"id": "lanterne_braise", "name": "Lanterne de braise", "categorie": "Améliorations", "description": "Pour toujours : sous la lave, ta lumière porte trois fois plus loin (environ 15 cases au lieu de 5).", "where": "La Forge noyée", "pile": 1, "pret": false}
+  {"id": "lanterne_braise", "name": "Lanterne de braise", "categorie": "Améliorations", "description": "Pour toujours : sous la lave, ta lumière porte trois fois plus loin (environ 15 cases au lieu de 5).", "where": "La Forge noyée", "pile": 1, "pret": true}
  ],
  "boutiques": [
   {"id": "epicerie", "name": "L'Épicerie de Lumen", "description": "De quoi se soigner, se défendre et rentrer au Seuil.", "articles": [

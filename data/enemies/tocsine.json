@@ -1,0 +1,89 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tocsine",
+  "name": "Tocsine",
+  "description": "Elle n'a rien contre toi. Elle le dit seulement à tout le monde.",
+  "family": "flying",
+  "animation": "animations/tocsine.json",
+  "size": [
+    16,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 0,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 130,
+  "attackRange": 130,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "trois_tintements",
+      "name": "Trois tintements",
+      "type": "spread",
+      "damage": 1,
+      "range": 130,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "tintement",
+      "projectileSpeed": 55,
+      "gravity": 0,
+      "count": 3,
+      "spread": 40,
+      "lead": 0.01,
+      "origin": [
+        0,
+        -2
+      ],
+      "projectileRadius": 5,
+      "knockback": 110,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/story_gong.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": true,
+      "radius": 130
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/mech_alarm.wav"
+  },
+  "outremonde": "cite"
+}

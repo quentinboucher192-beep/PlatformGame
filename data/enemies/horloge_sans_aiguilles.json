@@ -1,0 +1,304 @@
+{
+  "format": "cosmic.enemy",
+  "id": "horloge_sans_aiguilles",
+  "name": "L'Horloge sans aiguilles",
+  "description": "La ville a oublié l'heure qu'il est. Elle, non : elle la frappe.",
+  "family": "miniboss",
+  "animation": "animations/horloge_sans_aiguilles.json",
+  "size": [
+    80,
+    76
+  ],
+  "scale": 1.0,
+  "hp": 110,
+  "contactDamage": 2,
+  "speed": 52,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 360,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "l_heure_pile",
+      "name": "L'heure pile",
+      "type": "slam",
+      "damage": 2,
+      "range": 180,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 0.25,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph_pile",
+      "attackAnim": "pile",
+      "projectileSpeed": 150,
+      "knockback": 250
+    },
+    {
+      "id": "volee_felee",
+      "name": "Volée fêlée",
+      "type": "arc",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.8,
+      "active": 1.25,
+      "recover": 0.25,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph_volee",
+      "attackAnim": "volee",
+      "projectile": "timbre_fele",
+      "count": 3,
+      "spread": 70,
+      "bursts": 4,
+      "burstInterval": 0.4,
+      "origin": [
+        8,
+        -100
+      ],
+      "sound": "sounds/story_gong.wav",
+      "projectileSpeed": 400,
+      "gravity": 900,
+      "lead": 0,
+      "projectileRadius": 6,
+      "knockback": 150,
+      "hitEffect": "charge_spark"
+    },
+    {
+      "id": "roue_de_compte",
+      "name": "Roue de compte",
+      "type": "spiral",
+      "damage": 1,
+      "range": 440,
+      "telegraph": 0.8,
+      "active": 1.1,
+      "recover": 0.3,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph_roue",
+      "attackAnim": "roue",
+      "duration": 1.1,
+      "arms": 4,
+      "spread": 45,
+      "burstInterval": 0.4,
+      "projectile": "dent_de_compte",
+      "projectileSpeed": 110,
+      "projectileRadius": 5,
+      "knockback": 150,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/lever.wav"
+    },
+    {
+      "id": "petites_heures",
+      "name": "Les petites heures",
+      "type": "summon",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 0.4,
+      "cooldown": 9.0,
+      "telegraphAnim": "telegraph_appel",
+      "attackAnim": "summon",
+      "summonId": "ostinet",
+      "summonCount": 1,
+      "maxSummoned": 2,
+      "sound": "sounds/story_gong.wav"
+    },
+    {
+      "id": "saut_de_l_heure",
+      "name": "Saut de l'heure",
+      "type": "leap",
+      "damage": 2,
+      "range": 320,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 0.25,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_saut",
+      "attackAnim": "saut",
+      "minRange": 110,
+      "projectileSpeed": 160,
+      "lead": 0.6,
+      "leapTime": 0.8,
+      "knockback": 250
+    },
+    {
+      "id": "minute_volee",
+      "name": "La minute volée",
+      "type": "well",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.8,
+      "active": 2.4,
+      "recover": 0.4,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_minute",
+      "attackAnim": "minute",
+      "pull": 80,
+      "radius": 20,
+      "duration": 2.4,
+      "knockback": 200
+    },
+    {
+      "id": "treizieme_coup",
+      "name": "Le treizième coup",
+      "type": "projectile",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 1.6,
+      "active": 0.4,
+      "recover": 0.4,
+      "cooldown": 5.6,
+      "telegraphAnim": "telegraph_treize",
+      "attackAnim": "treize",
+      "minRange": 90,
+      "projectile": "treizieme_coup",
+      "projectileSpeed": 95,
+      "count": 1,
+      "spread": 0,
+      "gravity": 0,
+      "homing": 0.9,
+      "homingTime": 3.2,
+      "lead": 0,
+      "projectileRadius": 7,
+      "origin": [
+        8,
+        -100
+      ],
+      "knockback": 230,
+      "hitEffect": "projectile_burst",
+      "sound": "sounds/supernova.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 7500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/story_gong.wav"
+  },
+  "boss": {
+    "title": "L'HORLOGE SANS AIGUILLES, CELLE QU'ON COMPTE",
+    "barColor": "#ea5cff",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "Le quart",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "l_heure_pile",
+          "volee_felee",
+          "roue_de_compte",
+          "saut_de_l_heure"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ea5cff"
+      },
+      {
+        "name": "La demie",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "l_heure_pile",
+          "volee_felee",
+          "roue_de_compte",
+          "saut_de_l_heure",
+          "petites_heures"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.8,
+        "combo": 1,
+        "telegraphMultiplier": 1.1,
+        "enterText": "L'horloge sonne la demie, et ses petites heures se réveillent !",
+        "lightColor": "#f07cff"
+      },
+      {
+        "name": "L'heure pleine",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "l_heure_pile",
+          "volee_felee",
+          "saut_de_l_heure",
+          "petites_heures",
+          "minute_volee",
+          "treizieme_coup"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.72,
+        "combo": 2,
+        "telegraphMultiplier": 1.2,
+        "enterText": "L'heure pleine ! L'Horloge sans aiguilles frappe deux fois de suite, et il y aura un treizième coup.",
+        "lightColor": "#f6a8ff"
+      }
+    ]
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "cœur": {
+        "role": "weak",
+        "damage": 2
+      },
+      "verre": {
+        "role": "normal",
+        "damage": 1
+      },
+      "arche": {
+        "role": "normal",
+        "damage": 1
+      },
+      "socle": {
+        "role": "normal",
+        "damage": 1
+      },
+      "marteaux": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "poids": {
+        "role": "armour",
+        "damage": 0.5
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "outremonde": "cite"
+}

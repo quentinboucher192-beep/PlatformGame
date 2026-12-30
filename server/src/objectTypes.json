@@ -40,6 +40,7 @@
       "Pierre chair",
       "Planches d'épave",
       "Roche des cavernes",
+      "Pavés de la Cité",
       "Régolithe lunaire"
      ],
      "options": [
@@ -63,6 +64,7 @@
       "heart_stone",
       "wreck_plank",
       "crystal_rock",
+      "brass_cobble",
       "moon_regolith"
      ],
      "since": "2.172.0",
@@ -142,6 +144,7 @@
       "Tresse tendue",
       "Vergue d'épave",
       "Corniche de cristal",
+      "Passerelle de laiton",
       "Éclat de lune"
      ],
      "options": [
@@ -160,6 +163,7 @@
       "braid_ledge",
       "wreck_spar",
       "crystal_ledge",
+      "gear_catwalk",
       "moon_shard"
      ],
      "since": "2.172.0",

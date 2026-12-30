@@ -430,7 +430,7 @@ std::vector<Fiche> bestiaire(const std::vector<const EnemyDefinition*>& tous, co
     // literals: tools/i18n/extract.py reads no composed label), their colour their guardian's; nothing there was met.
     static constexpr std::pair<const char*, const char*> kNoms[] = {
         {"racines", "Les Racines suspendues"}, {"conduits", "Les Conduits"}, {"sables", "Les Sables creux"}, {"forge", "La Forge noyée"},
-        {"lacs", "Les Lacs du dessous"}, {"nuages", "La Mer de nuages"},
+        {"lacs", "Les Lacs du dessous"}, {"cite", "La Cité des engrenages"}, {"nuages", "La Mer de nuages"},
         {"coeur", "Le Cœur de l'Outremonde"}, {"ciel", "Le Ciel des épaves"},
         {"archipel", "L'Archipel des lunes"}, {"cristal", "Les Cavernes de cristal"}};
     std::vector<std::string> aVenir;
