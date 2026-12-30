@@ -26,7 +26,7 @@ import random
 import outremonde_formes
 
 ID = "forge"
-OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir forge to try it before)
+OUVERTE = True  # True at the release that opens the region (outremonde.py --ouvrir forge to try it before)
 # Its rows of the grid, from its first row (outremonde.py: FORGE), 23 columns, the letters of GRID. 40 rooms, the den of
 # Le Fondeur (F) at the end, by a door on its side.
 GRILLE = [
@@ -95,9 +95,10 @@ class _Salle:
         self.R.take(x0, y - (houle[0] if houle else 0) - 1, x1, self.R.F)
         self.fosses.append((x0, x1, y))
 
-    def geyser(self, cx, haut, periode, phase, jet=1.4, largeur=2):
-        """A geyser of lava from the floor of a pool at column cx (its mouth in the pool: tests/test_liquid_containment.cpp)."""
-        T, F = self.T, self.R.F
+    def geyser(self, cx, haut, periode, phase, jet=1.4, largeur=2, pied=None):
+        """A geyser of lava from the floor of a calm pool at column cx, or from a solid top at row `pied` (its mouth in a pool
+        without waves or on the ground: tests/test_liquid_containment.cpp)."""
+        T, F = self.T, self.R.F if pied is None else pied
         self.L.obj("geyser", [(cx - largeur / 2) * T, (F - haut) * T, largeur * T, haut * T], "gameplay",
                    {"kind": "lava", "columnWidth": largeur, "columnHeight": haut, "period": periode, "jetTime": jet,
                     "warnTime": 0.8, "phase": round(phase, 2)})
@@ -287,7 +288,6 @@ def _monture(S, a, b):
     S.bloc(b - 2, F - 5, b, F)
     S.appuis += [(a, a + 2, F - 5), (b - 2, b, F - 5)]
     houle = (1.5, rng.choice((14, 16, 18)), rng.choice((0.35, 0.4, 0.45)), rng.choice(("right", "left")))
-    S.lave(a + 2, b - 2, F - 3, houle)
     xs, y = _file(a + 2, b - 2, 9, 4), F - 9
     for k, x in enumerate(xs):
         y = min(F - 9, max(F - 12, y + rng.choice((-2, -1, 0, 1, 2))))
@@ -295,9 +295,19 @@ def _monture(S, a, b):
             S.fragile(x, x + 4, y)
         else:
             S.grille(x, x + 4, y)
-    for k, (x, n) in enumerate(zip(xs, xs[1:])):  # in one gap of two: a tall jet, below the grates
+    # in one gap of two: a jet from a pillar of slag standing out of the crests (a geyser never rises from a pool with
+    # waves); the Scorielle leaps it between two jets. The lake: one pool between two pillars.
+    murs = [(a, a + 2)]
+    for k, (x, n) in enumerate(zip(xs, xs[1:])):
         if k % 2 == rng.randrange(2):
-            S.geyser((x + 4 + n) / 2, 7, rng.uniform(3.2, 4.4), rng.uniform(0, 3), jet=1.2)
+            gx = round((x + 4 + n) / 2)
+            S.bloc(gx - 1, F - 5, gx + 1, F)
+            S.geyser(gx, 3, rng.uniform(3.2, 4.4), rng.uniform(0, 3), jet=1.2, pied=F - 5)
+            murs.append((gx - 1, gx + 1))
+    murs.append((b - 2, b))
+    for (p0, p1), (q0, q1) in zip(murs, murs[1:]):
+        if q0 > p1:
+            S.lave(p1, q0, F - 3, houle)
     for x in _file(a + 6, b - 6, 24, 1):  # the mounts, waiting on the waves
         G.foe(R, "scorielle", x + 0.5, F - 3, 4)
 

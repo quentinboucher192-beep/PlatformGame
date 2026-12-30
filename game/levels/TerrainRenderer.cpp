@@ -17,12 +17,12 @@ namespace cosmic {
 namespace {
 // Every terrain material (same list as the `solid` object type); index + 1 is stored per tile.
 // Titan 19: Aethra's two (sanctum_stone, nebula_rock) drawn with their own tiles (before: as ruin_stone).
-// L'Outremonde's (Conduits, Sables creux, Forge noyée) last, in the order of its regions: a new one goes at the END.
+// L'Outremonde's (Conduits, Sables creux, Forge noyée, Mer de nuages, Cité des engrenages) last, in the order of its regions: a new one goes at the END.
 const char* kMaterials[] = {"ruin_stone", "ancient_metal", "crystal",     "root",      "basalt",       "obsidian",
                             "forge_metal", "glacier_ice",  "snow_rock",   "frost_metal", "sanctum_stone", "nebula_rock",
                             "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank",
                             "pale_limestone", "heart_stone",
-                            "wreck_plank", "crystal_rock"};
+                            "wreck_plank", "crystal_rock", "brass_cobble", "hanging_loam"};
 constexpr int kMaterialCount = static_cast<int>(sizeof(kMaterials) / sizeof(kMaterials[0]));
 
 struct Grid {

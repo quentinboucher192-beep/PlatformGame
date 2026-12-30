@@ -297,6 +297,9 @@
   "animations/outremonde_projectiles_ciel.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_cite.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_projectiles_coeur.json": {
    "game/gameplay/Projectile.h": 1
   },
@@ -307,6 +310,9 @@
    "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_projectiles_forge.json": {
+   "game/gameplay/Projectile.h": 1
+  },
+  "animations/outremonde_projectiles_jardins.json": {
    "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_projectiles_lacs.json": {

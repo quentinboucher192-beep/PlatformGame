@@ -39,7 +39,9 @@
       "Calcaire des Lacs",
       "Pierre chair",
       "Planches d'épave",
-      "Roche des cavernes"
+      "Roche des cavernes",
+      "Pavés de la Cité",
+      "Terre suspendue"
      ],
      "options": [
       "ruin_stone",
@@ -61,7 +63,9 @@
       "pale_limestone",
       "heart_stone",
       "wreck_plank",
-      "crystal_rock"
+      "crystal_rock",
+      "brass_cobble",
+      "hanging_loam"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -139,7 +143,9 @@
       "Corniche de calcite",
       "Tresse tendue",
       "Vergue d'épave",
-      "Corniche de cristal"
+      "Corniche de cristal",
+      "Passerelle de laiton",
+      "Poutre de treillage"
      ],
      "options": [
       "ruin_bridge",
@@ -156,7 +162,9 @@
       "calcite_ledge",
       "braid_ledge",
       "wreck_spar",
-      "crystal_ledge"
+      "crystal_ledge",
+      "gear_catwalk",
+      "garden_trellis"
      ],
      "since": "2.172.0",
      "type": "enum"

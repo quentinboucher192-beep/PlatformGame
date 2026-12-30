@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "courtiliere",
+  "name": "Courtilière",
+  "description": "Une taupe-grillon qui creuse sous les plates-bandes. Une bosse court sous tes pieds, puis une racine jaillit : ne reste pas là où la bosse s'arrête.",
+  "family": "ground",
+  "animation": "animations/courtiliere.json",
+  "size": [
+    22,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 34,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 220,
+  "attackRange": 300,
+  "loseRange": 320,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 120,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "racine_courante",
+      "name": "Racine courante",
+      "type": "tracker",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "root_spike",
+      "projectileSpeed": 150,
+      "duration": 2.2,
+      "hitEffect": "burrow_dirt",
+      "knockback": 200,
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#9ff0ff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}
