@@ -269,7 +269,8 @@ TEST_CASE("outremonde couture: the Mer de nuages has no floor; its balises stand
         // Nothing stands on the floor any more (but the trapdoors and the black hole).
         for (const LevelObject& o : nuages->objects) {
             if (o.type == "black_hole" || o.type == "camera_zone" || o.type == "emitter" || o.type == "light" || o.type == "decor" ||
-                o.type == "combat_zone" || o.type == "oneway" || o.rect.center().x < x0 || o.rect.center().x > x1 || o.rect.y < r.rect.y)
+                o.type == "combat_zone" || o.type == "dark_zone" || o.type == "updraft" || o.type == "current" || o.type == "oneway" ||
+                o.rect.center().x < x0 || o.rect.center().x > x1 || o.rect.y < r.rect.y)  // 2.239: the storm and the winds are zones
                 continue;
             const bool pose = std::abs(o.rect.bottom() - sol) < 1.0f && o.rect.x >= x0 && o.rect.right() <= x1;
             if (pose) std::printf("  %s : %s %s posé sur le sol\n", r.id.c_str(), o.type.c_str(), o.id.c_str());
@@ -335,12 +336,22 @@ TEST_CASE("outremonde couture: in the Mer de nuages, the balises and what is kep
     content.reload();
     LevelData l = *nuages;
     std::vector<std::string> monte;  // the ids of what a lifting cloud carries
+    std::vector<LevelObject> tirs;   // 2.239: a cannon's shot straight up, climbed like a ladder (outremonde_preuve.py does the same)
     for (LevelObject& o : l.objects)
         if (o.type == "moving_platform") {
             const float dy = o.prop<float>("dy", 0.0f);
             if (dy < 0.0f) monte.push_back(o.id);
             o.type = "oneway";  // where it rests
+        } else if (o.type == "beat_platform") {
+            o.type = "oneway";  // 2.239: there half of the time: there
+        } else if (o.type == "cannon" && o.propStr("dir", "up") == "up") {
+            LevelObject e = o;
+            const float range = o.prop<float>("range", 240.0f);
+            e.type = "ladder";
+            e.rect = {o.rect.center().x - 8.0f, o.rect.bottom() - range, 16.0f, range};
+            tirs.push_back(e);
         }
+    l.objects.insert(l.objects.end(), tirs.begin(), tirs.end());
     const LevelObject* start = nullptr;
     std::vector<Vec2> cibles;
     std::vector<const LevelObject*> quoi;
