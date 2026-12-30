@@ -7,8 +7,11 @@
 #include <cmath>
 
 #include "engine/core/DetMath.h"
+#include "engine/rendering/Renderer.h"
+#include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/enemies/Enemy.h"
+#include "game/gameplay/LiquidBody.h"
 #include "game/gameplay/entities/Mechanics6.h"
 #include "game/outremonde/Formes.h"
 
@@ -289,57 +292,50 @@ void CurrentEntity::render(RenderContext& ctx) {
     const Color c{150, 220, 255, 255};
     const bool live = ctx.editor || (running_ && on_);
     if (spin_) {
-        // A whirlpool: arcs turning round its middle, tighter towards it.
-        const Vec2 m = box.center();
-        const float rx = box.w * 0.5f, ry = box.h * 0.5f;
-        ctx.r.fillWorldRect(box, c.withAlphaF(live ? 0.03f : 0.01f));
-        if (!live && warn_ <= 0.0f) {
-            if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
-            return;
-        }
-        const float turn = ctx.time * (obj_.prop<float>("speed", 120.0f) / std::max(24.0f, std::min(rx, ry))) * static_cast<float>(spin_);
-        for (int ring = 1; ring <= 4; ++ring) {
-            const float f = static_cast<float>(ring) / 4.0f;
-            for (int k = 0; k < 3 + ring; ++k) {
-                const float a0 = turn * (1.4f - f * 0.6f) + static_cast<float>(k) * 6.2831853f / static_cast<float>(3 + ring);
-                Vec2 prev{m.x + std::cos(a0) * rx * f, m.y + std::sin(a0) * ry * f};
-                for (int s = 1; s <= 5; ++s) {
-                    const float a = a0 + static_cast<float>(s) * 0.12f * static_cast<float>(spin_);
-                    const float g = f * (1.0f - 0.02f * static_cast<float>(s));
-                    const Vec2 q{m.x + std::cos(a) * rx * g, m.y + std::sin(a) * ry * g};
-                    ctx.r.drawWorldLine(prev, q, c.withAlphaF((live ? 0.4f : 0.15f + 0.25f * warn_) * (0.4f + 0.6f * f)), 1.5f);
-                    prev = q;
-                }
-            }
-        }
+        // 2.241: a whirlpool, its texture (tools/assetgen/environment/whirlpools.py): a funnel of water seen from above,
+        // drawn turning clockwise (mirrored for « ccw »), wound tight when it sucks in (« pull » 0.5 and more). Its
+        // arms turn by a whole arm over the loop's frames: the frame shown follows its « speed » round its middle.
         if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+        const float alpha = live ? 0.82f : ctx.editor ? 0.4f : 0.16f + 0.55f * warn_;
+        if (!live && !ctx.editor && warn_ <= 0.0f) return;
+        auto fx = ctx.res.animation("animations/whirlpool.json");
+        const bool tight = obj_.prop<float>("pull", 0.35f) >= 0.5f;
+        const AnimationClip* clip = fx ? fx->clip(tight ? "whirl_tight" : "whirl_loose") : nullptr;
+        if (!clip || !fx->texture) return;
+        constexpr float kArmsLoose = 3.0f, kArmsTight = 4.0f;  // whirlpools.py: KINDS « arms »
+        const int n = std::max(1, clip->frameCount());
+        const float radius = std::max(24.0f, 0.6f * std::min(box.w, box.h) * 0.5f);
+        const float turns = ctx.time * obj_.prop<float>("speed", 120.0f) / radius / 6.2831853f;  // turns of its water
+        const int f = static_cast<int>(std::floor(turns * (tight ? kArmsTight : kArmsLoose) * static_cast<float>(n))) % n;
+        const Rect src = liquidFrame(*fx, *clip, std::max(0, f));
+        ctx.r.drawWorldTexture(*fx->texture, &src, box, Color::white().withAlphaF(alpha), BlendMode::Alpha, spin_ < 0);
+        if (live) ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.6f, Color{57, 240, 216, 255}.withAlphaF(0.35f));
         return;
     }
-    const Vec2 d = currentDir(obj_.propStr("dir", "right"));
-    ctx.r.fillWorldRect(box, c.withAlphaF(live ? 0.06f : 0.02f));
-    if (!live) {
-        // A jet between two beats: a few bubbles along its mouth, more as it comes.
-        if (warn_ > 0.0f)
-            for (float y = box.y + 6.0f; y < box.bottom(); y += 16.0f)
-                for (float x = box.x + 6.0f; x < box.right(); x += 32.0f) {
-                    const float j = std::sin(ctx.time * 9.0f + x * 0.3f + y * 0.7f);
-                    ctx.r.fillWorldRect({x + j * 2.0f, y, 3.0f, 3.0f}, c.withAlphaF(0.2f + 0.5f * warn_));
-                }
-        if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
-        return;
-    }
-    // Streaks running along it.
-    for (float y = box.y + 8.0f; y < box.bottom(); y += 24.0f)
-        for (float x = box.x + 8.0f; x < box.right(); x += 64.0f) {
-            const float off = std::fmod((d.x != 0.0f ? x : y) * 0.37f, 64.0f);
-            Vec2 p{x, y};
-            const float s = std::fmod(scroll_ + off, 64.0f);
-            p = p + d * s;
-            if (!box.contains(p)) continue;
-            const Vec2 tail = p - d * 14.0f;
-            ctx.r.drawWorldLine(tail, p, c.withAlphaF(0.45f), 1.5f);
-        }
+    // 2.241: a straight current, its textures (tools/assetgen/environment/current_flow.py), laid tile by tile over its
+    // frame: streaks of light and foam carried its way, as fast as its « speed » (each frame moves them 8 px); a jet
+    // between two beats: bubbles welling up, more as it comes. Nothing drawn in shapes (CLAUDE.md « Graphismes »).
     if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
+    const std::string dir = obj_.propStr("dir", "right");
+    const bool vertical = dir == "up" || dir == "down";
+    const char* row = live ? (vertical ? "flow_v" : "flow_h") : "bubbles";
+    const float alpha = live ? 1.0f : ctx.editor ? 0.35f : std::clamp(warn_, 0.0f, 1.0f);
+    if (alpha <= 0.0f) return;
+    auto fx = ctx.res.animation("animations/current_flow.json");
+    const AnimationClip* clip = fx ? fx->clip(row) : nullptr;
+    if (!clip || !fx->texture) return;
+    constexpr float kFlowTile = 64.0f, kFlowStep = 8.0f;  // current_flow.py: T, T / N
+    const int n = std::max(1, clip->frameCount());
+    const float rate = live ? obj_.prop<float>("speed", 120.0f) : 64.0f;  // bubbles rise at their own pace
+    const Rect fr = liquidFrame(*fx, *clip, static_cast<int>(std::floor(ctx.time * rate / kFlowStep)) % n);
+    const bool flipX = dir == "left", flipY = dir == "down";
+    const Color tint = Color::white().withAlphaF(alpha);
+    for (float y = box.y; y < box.bottom() - 0.5f; y += kFlowTile)
+        for (float x = box.x; x < box.right() - 0.5f; x += kFlowTile) {
+            const float w = std::min(kFlowTile, box.right() - x), h = std::min(kFlowTile, box.bottom() - y);
+            const Rect src{fr.x, fr.y, w, h};
+            ctx.r.drawWorldTexture(*fx->texture, &src, {x, y, w, h}, tint, BlendMode::Alpha, flipX, 0.0f, nullptr, flipY);
+        }
 }
 
 // ------------------------------------------------------------------ coloured keys and doors
