@@ -53,7 +53,8 @@
       "conduit_iron",
       "hollow_sandstone",
       "drowned_slag",
-      "cloud_bank"
+      "cloud_bank",
+      "pale_limestone"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -140,7 +141,8 @@
       "conduit_pipe",
       "sand_shelf",
       "forge_grate",
-      "cloud_puff"
+      "cloud_puff",
+      "calcite_ledge"
      ],
      "since": "2.172.0",
      "type": "enum"
