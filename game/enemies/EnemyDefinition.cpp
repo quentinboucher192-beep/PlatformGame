@@ -194,6 +194,13 @@ Json AttackDef::toJson() const {
         if (arms > 0) j["arms"] = arms;
         if (vulnerability > 0) j["vulnerability"] = vulnerability;
         if (!look.empty()) j["look"] = look;
+        // 2.240: a dive that leaves a trail (L'Éclairaie), written only when set.
+        if (type == AttackType::Dive && shot.trail != ShotTrail::None) {
+            j["trail"] = shotTrailId(shot.trail);
+            if (shot.trailDuration > 0.0f) j["trailDuration"] = shot.trailDuration;
+            if (shot.trailSpacing > 0.0f) j["trailSpacing"] = shot.trailSpacing;
+            if (shot.trailDamage != 1.0f) j["trailDamage"] = shot.trailDamage;
+        }
     }
     if (isGolemType()) {
         // 2.52, written only for the golem's types (the definitions of before keep their fingerprints).
@@ -227,6 +234,8 @@ Json AttackDef::toJson() const {
         if (radius > 0) j["radius"] = radius;
         if (height > 0) j["height"] = height;
         if (arms > 0) j["arms"] = arms;
+        // 2.240: a sweep after which the boss hangs tangled, exposed (Le Fileciel), written only when set.
+        if (type == AttackType::Sweep && vulnerability > 0) j["vulnerability"] = vulnerability;
     }
     if (isLicheType()) {
         // 2.57, written only for the lich's types (the definitions of before keep their fingerprints).

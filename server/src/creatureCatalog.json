@@ -689,6 +689,93 @@
    ]
   },
   {
+   "id": "brumeline",
+   "name": "Brumeline",
+   "region": "nuages",
+   "animation": "animations/brumeline.json",
+   "size": [
+    30,
+    30
+   ],
+   "attacks": [
+    {
+     "id": "bulle",
+     "name": "Bulle de brume",
+     "type": "projectile",
+     "damage": 1,
+     "range": 300,
+     "telegraph": 0.8,
+     "active": 0.25,
+     "recover": 0.7,
+     "cooldown": 3.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 70,
+     "count": 1,
+     "spread": 0,
+     "origin": [
+      0,
+      -14
+     ],
+     "knockback": 120,
+     "projectile": "bulle_brume",
+     "gravity": 0,
+     "projectileRadius": 8,
+     "shotHp": 1,
+     "homing": 1.1,
+     "homingTime": 2,
+     "hitEffect": "splash_water",
+     "sound": "sounds/inhale.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_nuages_boss.json"
+    },
+    {
+     "id": "bourrade",
+     "name": "Bourrade de brume",
+     "type": "lunge",
+     "damage": 1,
+     "range": 90,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.8,
+     "cooldown": 2.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 170,
+     "knockback": 140,
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "brumette",
+   "name": "Brumette",
+   "region": "nuages",
+   "animation": "animations/brumette.json",
+   "size": [
+    16,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "piqure",
+     "name": "Piqûre de brume",
+     "type": "lunge",
+     "damage": 1,
+     "range": 80,
+     "telegraph": 0.7,
+     "active": 0.3,
+     "recover": 0.7,
+     "cooldown": 2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 190,
+     "knockback": 110,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "brumille",
    "name": "Brumille",
    "region": "racines",

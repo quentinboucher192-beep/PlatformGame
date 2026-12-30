@@ -1,0 +1,76 @@
+{
+  "format": "cosmic.enemy",
+  "id": "brumette",
+  "name": "Brumette",
+  "description": "Un petit lambeau de la Mère-Brume, vif comme une goutte au vent. Il vient te piquer.",
+  "family": "flying",
+  "animation": "animations/brumette.json",
+  "size": [
+    16,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 58,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 600,
+  "attackRange": 80,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "piqure",
+      "name": "Piqûre de brume",
+      "type": "lunge",
+      "damage": 1,
+      "range": 80,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 190,
+      "knockback": 110
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 120,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#f0a0c0",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

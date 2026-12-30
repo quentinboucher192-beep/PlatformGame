@@ -134,7 +134,8 @@
   "trail": [
    "fire",
    "ice",
-   "poison"
+   "poison",
+   "shock"
   ]
  },
  "format": "cosmic.enemy_rules",
@@ -278,7 +279,8 @@
   "trail": {
    "fire": "Feu",
    "ice": "Glace (ralentit)",
-   "poison": "Poison (sauts alourdis)"
+   "poison": "Poison (sauts alourdis)",
+   "shock": "Foudre"
   }
  },
  "limits": {
@@ -2183,6 +2185,24 @@
     "move",
     "telegraph"
    ],
+   "animations/brumeline.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
+   "animations/brumette.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
+    "telegraph"
+   ],
    "animations/brumille.json": [
     "attack",
     "death",
@@ -2654,6 +2674,17 @@
     "hurt",
     "idle"
    ],
+   "animations/eclairaie.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "recover",
+    "telegraph",
+    "telegraph_pique"
+   ],
    "animations/ecorce.json": [
     "belier",
     "bourriche",
@@ -2735,6 +2766,21 @@
     "idle",
     "move",
     "telegraph"
+   ],
+   "animations/fileciel.json": [
+    "attack",
+    "death",
+    "fil",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "pose",
+    "recover",
+    "roar",
+    "special",
+    "telegraph",
+    "telegraph_fil"
    ],
    "animations/fire_wisp.json": [
     "attack",
@@ -3429,6 +3475,15 @@
     "hurt",
     "idle",
     "move",
+    "telegraph"
+   ],
+   "animations/mere_brume.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "recover",
     "telegraph"
    ],
    "animations/monolithe.json": [
@@ -4502,6 +4557,7 @@
    "boulet_rame",
    "bubble",
    "bulle_berceuse",
+   "bulle_brume",
    "bulle_fond",
    "bulle_seve",
    "charge_shot",
@@ -4516,14 +4572,17 @@
    "embrun_pale",
    "energy_disc",
    "etincelle_fer",
+   "etincelle_orage",
    "etoile",
    "feather",
    "feu_follet",
    "fil_coeur",
+   "fil_noir",
    "filet_sable",
    "fireball",
    "frost_orb",
    "goutte",
+   "goutte_brume",
    "goutte_coeur",
    "goutte_fonte",
    "grapple_hook",

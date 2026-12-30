@@ -872,6 +872,18 @@ phases (seuils 100, 66 et 33 % de sa vie) :
   10 cases (ses boulets roulent) ; la Voilure jamais seule au-dessus d'un vide sans un mât ou une cloison où s'abriter ; dans
   l'arène de l'Amiral, des mâts ou des cloisons pour tenir contre son Vent arrière.
 
+**Ses salles** (`tools/levelgen/outremonde_ciel.py`, `OUVERTE = False`) : 40 salles sur six rangées dès la rangée 107
+(fichier `data/outremonde/ciel.json`), sous l'Archipel, et l'antre « amiraute » (lettre M de la grille). Cinq genres
+alternent d'une salle à sa voisine : le pont (coques suspendues, une colonne d'air au-dessus du grand vide : planer),
+les rafales (courants qui poussent), les haubans (un mât, son nid de pie, une tyrolienne pour redescendre), la bordée
+(des canons qui tirent vers le haut) et le gréement (planches qui s'effritent, planches qui battent). Au milieu du
+chemin, la tablette de la Balise de rappel et sa leçon : une cabine fermée, un levier en hauteur qui l'ouvre 5 s. Trois
+coffres hors du chemin, trois clés sur le chemin, des balises posées sur un pont, des recoins à forme. Toutes les
+traversées sont prouvées par le solveur (`outremonde_preuve.py tout … --salles` : 40 salles, 322 preuves). Pour
+l'essayer, avec la région du dessus : `python3 tools/levelgen/outremonde.py --ouvrir archipel --ouvrir ciel`.
+Le gardien donne son cœur de cristal ; le plan du téléporteur, prévu par outremonde_tablettes.py, n'existe pas encore
+comme objet.
+
 ### Le Cœur de l'Outremonde (dernière région)
 
 Le bestiaire de la dernière région est livré avant ses salles, comme ceux des régions précédentes : ses créatures sont dans
