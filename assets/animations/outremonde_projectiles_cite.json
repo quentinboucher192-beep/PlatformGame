@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_cite.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "tintement": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "grelot_sourd": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "picot_tournant": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "timbre_fele": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "dent_de_compte": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "treizieme_coup": {"row": 5, "count": 4, "fps": 14, "loop": true}
+  }
+}

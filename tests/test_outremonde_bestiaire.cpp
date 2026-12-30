@@ -466,7 +466,8 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
     for (const auto& [id, nom, gardien] : {std::tuple<const char*, const char*, const char*>{"conduits", "Les Conduits", "ver_conduits"},
                                             {"sables", "Les Sables creux", "reine_sables"},
                                             {"forge", "La Forge noyée", "fondeur"},
-                                            {"lacs", "Les Lacs du dessous", "leviathan_pale"}}) {
+                                            {"lacs", "Les Lacs du dessous", "leviathan_pale"},
+                                            {"cite", "La Cité des engrenages", "horloge_sans_aiguilles"}}) {
         if (lay.region(id)) continue;  // built since: the level names it
         std::vector<const Fiche*> l;
         for (const Fiche& f : neuf)

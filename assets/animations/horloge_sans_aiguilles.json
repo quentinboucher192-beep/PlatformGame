@@ -1,0 +1,27 @@
+{
+  "texture": "sprites/enemies/horloge_sans_aiguilles.png",
+  "frameWidth": 160,
+  "frameHeight": 128,
+  "pivot": [72, 124],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 5, "loop": true},
+    "walk": {"row": 1, "count": 8, "fps": 10, "loop": true, "events": [{"frame": 1, "name": "footstep"}, {"frame": 3, "name": "footstep"}, {"frame": 5, "name": "footstep"}]},
+    "telegraph_pile": {"row": 2, "count": 6, "durations": [0.06, 0.17, 0.17, 0.06, 0.17, 0.17], "loop": false, "events": [{"frame": 0, "name": "sfx:story_tick"}, {"frame": 3, "name": "sfx:story_tick"}]},
+    "pile": {"row": 3, "count": 6, "durations": [0.05, 0.07, 0.07, 0.07, 0.07, 0.07], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_volee": {"row": 4, "count": 6, "durations": [0.06, 0.17, 0.17, 0.06, 0.17, 0.17], "loop": false, "events": [{"frame": 0, "name": "sfx:story_tick"}, {"frame": 3, "name": "sfx:story_tick"}]},
+    "volee": {"row": 5, "count": 6, "durations": [0.06, 0.14, 0.2, 0.06, 0.14, 0.2], "loop": true, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_roue": {"row": 6, "count": 6, "durations": [0.06, 0.17, 0.17, 0.06, 0.17, 0.17], "loop": false, "events": [{"frame": 0, "name": "sfx:lever"}, {"frame": 3, "name": "sfx:lever"}]},
+    "roue": {"row": 7, "count": 6, "durations": [0.06, 0.17, 0.17, 0.06, 0.17, 0.17], "loop": true, "events": [{"frame": 0, "name": "sfx:story_tick"}, {"frame": 3, "name": "sfx:story_tick"}]},
+    "telegraph_appel": {"row": 8, "count": 6, "durations": [0.06, 0.17, 0.17, 0.06, 0.17, 0.17], "loop": false, "events": [{"frame": 0, "name": "sfx:story_tick"}, {"frame": 3, "name": "sfx:story_tick"}]},
+    "summon": {"row": 9, "count": 6, "durations": [0.05, 0.07, 0.07, 0.07, 0.07, 0.07], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_saut": {"row": 10, "count": 6, "durations": [0.06, 0.17, 0.17, 0.06, 0.17, 0.17], "loop": false, "events": [{"frame": 0, "name": "sfx:lever"}, {"frame": 3, "name": "sfx:lever"}]},
+    "saut": {"row": 11, "count": 6, "durations": [0.08, 0.3, 0.34, 0.28, 0.08, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_minute": {"row": 12, "count": 6, "durations": [0.06, 0.17, 0.17, 0.06, 0.17, 0.17], "loop": false, "events": [{"frame": 0, "name": "sfx:story_tick"}, {"frame": 3, "name": "sfx:story_tick"}]},
+    "minute": {"row": 13, "count": 6, "durations": [0.07, 0.07, 0.07, 0.07, 0.07, 0.07], "loop": true},
+    "telegraph_treize": {"row": 14, "count": 6, "durations": [0.06, 0.34, 0.06, 0.34, 0.4, 0.4], "loop": false, "events": [{"frame": 0, "name": "sfx:story_tick"}, {"frame": 2, "name": "sfx:story_tick"}]},
+    "treize": {"row": 15, "count": 6, "durations": [0.05, 0.07, 0.07, 0.07, 0.07, 0.07], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "roar": {"row": 16, "count": 8, "durations": [0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 0.1, 0.2], "loop": false},
+    "hurt": {"row": 17, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "death": {"row": 18, "count": 8, "durations": [0.08, 0.08, 0.22, 0.08, 0.09, 0.09, 0.13, 0.13], "loop": false}
+  }
+}

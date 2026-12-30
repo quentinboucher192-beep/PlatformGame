@@ -144,6 +144,10 @@
  "recoinFosse": 32,
  "regions": [
   {
+   "id": "cite",
+   "name": "Cité des engrenages"
+  },
+  {
    "id": "conduits",
    "name": "Conduits"
   },

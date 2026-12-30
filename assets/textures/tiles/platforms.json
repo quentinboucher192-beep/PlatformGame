@@ -13,6 +13,7 @@
     "conduit_pipe": 8,
     "sand_shelf": 9,
     "forge_grate": 10,
-    "cloud_puff": 11
+    "cloud_puff": 11,
+    "gear_catwalk": 12
   }
 }

@@ -201,7 +201,8 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     CHECK(order.front() == "Créature terrestre" && order.at(families) == "Boss");
     CHECK(std::vector<std::string>(order.begin() + static_cast<std::ptrdiff_t>(families) + 1, order.end()) ==
           (std::vector<std::string>{"Outremonde › Racines suspendues", "Outremonde › Conduits", "Outremonde › Sables creux",
-                                    "Outremonde › Forge noyée", "Outremonde › Lacs du dessous", "Outremonde › Mer de nuages"}));
+                                    "Outremonde › Forge noyée", "Outremonde › Lacs du dessous", "Outremonde › Cité des engrenages",
+                                    "Outremonde › Mer de nuages"}));
     CHECK(show(folders::arrange({{"Outremonde › Lacs du dessous", "Souffleau", 0}, {"Outremonde › Forge noyée", "Lingotin", 1},
                                  {"Outremonde › Sables creux", "Crissel", 2}, {"Outremonde › Conduits", "Fuitard", 3},
                                  {"Outremonde › Racines suspendues", "Bogue", 4}, {"Boss", "Pyrrhax", 5}},
@@ -234,6 +235,11 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     CHECK(folders::enemyFolder(d) == "Outremonde › Lacs du dessous");
     d.isBoss = false;
     CHECK(folders::enemyFolder(d) == "Outremonde › Lacs du dessous");
+    CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
+    d.outremonde = "cite";
+    CHECK(folders::enemyFolder(d) == "Outremonde › Cité des engrenages");
+    d.isBoss = true;
+    CHECK(folders::enemyFolder(d) == "Outremonde › Cité des engrenages");
     CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
     d.outremonde = "region_sans_nom";
     CHECK(folders::enemyFolder(d) == "Outremonde");
