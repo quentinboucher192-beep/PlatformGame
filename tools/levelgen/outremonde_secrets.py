@@ -221,7 +221,7 @@ def recompense(L, G, xs, F, coeur):
         L.shard(x + 0.5, F - 0.5)
 
 
-def coffret(G, forme, x, F, porte_ouest, coeur, interieure=None):
+def coffret(G, forme, x, F, porte_ouest, coeur, interieure=None, coeur_dans=True):
     """Le coffret de `forme` à la colonne x (son mur ouest), au sol F. `interieure` : la forme du second mur (le secret dans
     le secret) — le coffret est deux fois plus long, ce mur au milieu. Rend les passages (le premier : l'extérieur)."""
     L = G.L
@@ -253,7 +253,7 @@ def coffret(G, forme, x, F, porte_ouest, coeur, interieure=None):
         porte(L, interieure, mid, F, idh, ih)
         a, b = inner[:iw], inner[iw + 1:]
         recompense(L, G, a[1:-1:2], F, False)
-        recompense(L, G, b[1::2], F, True)
+        recompense(L, G, b[1::2] if coeur_dans else b[::2], F, coeur_dans)
         L.light((min(b) + max(b) + 1) / 2, F - 1, LUMIERES[interieure], 70, 0.2)
         L.secret(min(b), F - ih, max(b) + 1, F, DANS)
         passages.append(passage(forme, bouche(xd, way), F, way, (min(a), F - ih, max(a) + 1, F), x))
@@ -342,7 +342,7 @@ def sols(G, R):
     return list(range(R.F, R.Y0 + 8, -1))
 
 
-def placer(G, R, loc, forme, rng, double=None):
+def placer(G, R, loc, forme, rng, double=None, lot=1):
     """(x, F, porte à l'ouest) pour le recoin, ou None : sur le premier sol qui en a, une place tirée au hasard parmi celles
     qui conviennent."""
     bw = mesures(forme, double)[0] + 2 if forme != "ressort" else 5
@@ -358,7 +358,39 @@ def placer(G, R, loc, forme, rng, double=None):
                     return x, F, porte_ouest, plan, None, None
     if forme in ("ressort", "poisson"):
         return None
-    return creuse(G, R, loc, forme, rng, double) or perche(G, R, loc, forme, rng, double)
+    return creuse(G, R, loc, forme, rng, double) or (perche if lot == 1 else perche_haut)(G, R, loc, forme, rng, double)
+
+
+def perche_haut(G, R, loc, forme, rng, double=None):
+    """2.244 (lot 2) : perche, the slab at the platform's height or up to three tiles over or under it (a plain jump
+    across the two tiles between them, kept clear); the high and empty part of a room (the Forge over its lava, the
+    sky) gets its nooks. (x, F, porte à l'ouest, plan, (x0, x1) de la dalle) ou None."""
+    bw = mesures(forme, double)[0] + 2
+    elan = gabarit(forme)[3]
+    appuis = [(a0, F, a1) for a0, F, a1 in loc.appuis
+              if any((b0, G2, b1) != (a0, F, a1) and b0 - 5 <= a1 and a0 - 5 <= b1 and 0 <= G2 - F <= 5 for b0, G2, b1 in loc.appuis)]
+    rng.shuffle(appuis)
+    for a0, Fa, a1 in appuis:
+        for dy in rng.sample((0, -1, -2, -3, 1, 2, 3), 7):
+            F = Fa + dy
+            for porte_ouest in (True, False):
+                x = a1 + 2 + elan if porte_ouest else a0 - 2 - elan - bw
+                x0, y0, x1, _ = emprise(forme, x, F, porte_ouest, double)
+                if not dans_salle(R, x0, y0, x1, F + 2):
+                    continue
+                if not loc.every(loc.solid, x0, y0, x1, F + 2, 0) or not loc.every(loc.busy, x0, y0, x1, F + 2, 0) \
+                        or not loc.every(loc.leger, x0, y0, x1, F + 2, 0):
+                    continue
+                if not loc.every(loc.leger, x0, F + 2, x1, F + 7, 0) or not loc.every(loc.solid, x0, F + 2, x1, F + 7, 0) \
+                        or not loc.every(loc.busy, x0, F + 2, x1, F + 7, 0):
+                    continue
+                g0, g1 = (a1, x0) if porte_ouest else (x1, a0)  # the gap Nova jumps across, clear over both heights
+                if not loc.every(loc.solid, g0, min(F, Fa) - 3, g1, max(F, Fa), 0):
+                    continue
+                plan = ecarter(loc, (x0, y0, x1, F + 2))
+                if plan is not None:
+                    return x, F, porte_ouest, plan, (x0, x1), None
+    return None
 
 
 def perche(G, R, loc, forme, rng, double=None):
@@ -522,7 +554,8 @@ def poser(G):
         mes = []
         # Delivered first, as they were: nothing may stand on them since.
         for item in salles.get(rid, []):
-            mes.append(item["forme"])
+            if not item.get("lot"):  # the 2.244 lot (poser_plus) counts apart
+                mes.append(item["forme"])
             x, F, w = item["place"]
             e = emprise(item["forme"], x + G.SEUIL[0] * G.CW, F + G.SEUIL[1] * G.CH, w, item.get("double"))
             if item.get("creux"):  # dug in the rock: dug again (the rock is the room's, not the save's)
@@ -549,7 +582,7 @@ def poser(G):
         o, rng = ordre(rid)
         veut = PAR_SALLE + (1 if rid in hidden else 0)
         essais = []  # (forme, the form of its second wall): a hidden room's secret in the secret first, then one per form
-        if rid in hidden and not any(i.get("double") for i in salles.get(rid, [])):
+        if rid in hidden and not any(i.get("double") and not i.get("lot") for i in salles.get(rid, [])):
             for forme in o:
                 inner = [f for f in o if f in formes and f != forme and f not in ("ressort", "poisson", "geante")]
                 if forme != "mini" and "mini" in inner:
@@ -594,9 +627,12 @@ def poser(G):
                             **({"props": q["props"]} if q.get("props") else {})} for q in faits],
                 "passages": [{**p, "mouth": [p["mouth"][0] - ox, p["mouth"][1] - oy],
                               "rect": [p["rect"][0] - ox, p["rect"][1] - oy] + list(p["rect"][2:])} for p in ps]})
+    plus = poser_plus(G, salles, neuf, out)
     print("secrets (2.243) : formes %s ; %d recoins livrés, %d nouveaux (%s), %d cœurs, %d secrets dans le secret"
           % (", ".join(formes) or "aucune", sum(len(v) for v in salles.values()), sum(compte.values()),
              ", ".join("%s %d" % kv for kv in sorted(compte.items())), coeurs, sum(1 for p in out if p.get("dans"))))
+    print("secrets (2.244, lot 2) : %d recoins livrés, %d nouveaux ; par région : %s"
+          % (plus["livres"], sum(plus["neufs"].values()), ", ".join("%s %d" % kv for kv in sorted(plus["neufs"].items()))))
     if "--freeze" in sys.argv and neuf:
         if "--secrets-toutes" in sys.argv:
             sys.exit("--secrets-toutes est pour essayer : pas de --freeze avec lui. Rien n'a été écrit.")
@@ -607,3 +643,140 @@ def poser(G):
                                                     for k, v in sorted(salles.items())) + "\n}}\n")
         print("secrets : écrits dans outremonde_secrets_livres.txt (livrés)")
     return out
+
+
+# ------------------------------------------------------------------------------------------------- 2.244 : lot 2
+
+# The regions in the order Nova goes through them: a form is earned in its guardian's region, and a nook of the lot 2
+# asks only for a form earned there or before (never one she cannot have yet at that place).
+REGIONS = ("racines", "nuages", "sables", "forge", "conduits", "lacs", "cite", "jardins", "archipel", "ciel", "cristal", "coeur")
+PLUS = 3             # the lot 2's nooks in an ordinary room of a region of its own module, beside those of the first lot
+PLUS_NUAGES = 2      # in the Mer de nuages
+PLUS_RACINES = 1     # in les Racines (Mini alone is earned there)
+DOUBLE_PART = 0.3    # the part of the ordinary rooms of a region of its own module where the lot 2 tries a secret in the secret
+COEUR_PLUS = 0.03    # their reward is rarely a heart: the doubles of this lot keep shards in their heart too
+
+
+def permises(G):
+    """region -> the forms a guardian gives in it or in a region before it (those offered: offertes)."""
+    import outremonde_formes
+    gagnee = {}
+    for m in G.meta_rooms:
+        f = m.get("forme") or outremonde_formes.GARDIENS.get(m["id"])
+        if f and m.get("region") in REGIONS and m["id"] in G.rooms:
+            i = REGIONS.index(m["region"])
+            gagnee[f] = min(i, gagnee.get(f, i))
+    offre = set(offertes(G))
+    return {r: [f for f in FORMES if f in offre and gagnee.get(f, 99) <= i] for i, r in enumerate(REGIONS)}
+
+
+def poser_plus(G, salles, neuf, out):
+    """The lot 2 (2.244): in every ordinary room of every region, those of the regions of their own module (Sables, Forge,
+    Conduits, Lacs…) and the Mer de nuages included, PLUS nooks more, of the forms earned there or before; in some rooms
+    of a module's region, the first of them a secret in the secret. Laid after the first lot, from a world where it is
+    laid: nothing of it moves. Its items are delivered with the first's (« lot »: 2)."""
+    L, rooms = G.L, G.rooms
+    ox, oy = G.SEUIL[0] * G.CW * T, G.SEUIL[1] * G.CH * T
+    sx, sy = G.SEUIL[0] * G.CW, G.SEUIL[1] * G.CH
+    par_region = permises(G)
+    meta = {m["id"]: m for m in G.meta_rooms}
+    hidden = set(G.hidden)
+    propres = set(getattr(G, "PROPRES", ()))
+    ordinaires = sorted(r for r, m in meta.items() if r in rooms and "type" not in m and (m["kind"] == "salle" or r in hidden)
+                        and m.get("region") in REGIONS)
+    index = {}
+    for o in L.data["objects"]:
+        a, b, c, e = tuiles(o["rect"])
+        for cx in range(a // G.CW, (c - 1) // G.CW + 1):
+            for cy in range(b // G.CH, (e - 1) // G.CH + 1):
+                index.setdefault((cx, cy), []).append(o)
+    autres = [p["rect"] for p in getattr(G, "passages", [])] + [p["rect"] for p in out]
+    livres, neufs = 0, {}
+    for rid in ordinaires:
+        reg = meta[rid]["region"]
+        formes = par_region.get(reg, [])
+        deja = [i for i in salles.get(rid, []) if i.get("lot")]
+        livres += len(deja)
+        veut = (PLUS_RACINES if reg == "racines" else PLUS_NUAGES if reg == "nuages" else PLUS) - len(deja)
+        if not formes or veut <= 0:
+            continue
+        R = rooms[rid]
+        vus, objets = set(), []
+        for cx in range(R.x0 // G.CW - 1, R.x1 // G.CW + 1):
+            for cy in range(R.y0 // G.CH - 1, R.y1 // G.CH + 1):
+                for o in index.get((cx, cy), []):
+                    if id(o) not in vus:
+                        vus.add(id(o))
+                        objets.append(o)
+        loc = Local(G, R, objets)
+        for a, b, c, e in [tuiles(r) for r in autres]:
+            loc.fill(loc.busy, a - 3, b - 2, c + 3, e + 1)
+        for r in R.calmes:
+            loc.fill(loc.busy, *tuiles(r))
+        for hx, way in R.holes:
+            loc.fill(loc.busy, hx - 3, R.Y0, hx + G.HOLE_W + 3, R.F + 1)
+        if R.balise is not None:
+            loc.fill(loc.busy, R.balise - 6, R.F - 8, R.balise + 6, R.F)
+        for item in salles.get(rid, []):  # every nook laid (both lots), its run-up and its slab kept clear
+            x, F, w = item["place"]
+            reserver(loc, item["forme"], x + sx, F + sy, w, item.get("double"))
+            if item.get("dalle"):
+                loc.fill(loc.busy, item["dalle"][0] + sx - 2, F + sy, item["dalle"][1] + sx + 2, F + sy + 3)
+        for item in neuf.get(rid, []):
+            x, F, w = item["place"]
+            reserver(loc, item["forme"], x + sx, F + sy, w, item.get("double"))
+            if item.get("dalle"):
+                loc.fill(loc.busy, item["dalle"][0] + sx - 2, F + sy, item["dalle"][1] + sx + 2, F + sy + 3)
+        rng = random.Random("outremonde secrets plus " + rid)
+        o = [f for f in FORMES if f in formes]
+        rng.shuffle(o)
+        dans_salle_deja = [i["forme"] for i in salles.get(rid, []) + neuf.get(rid, [])]
+        o.sort(key=lambda f: dans_salle_deja.count(f))  # the forms this room has not yet first, then again
+        essais = []
+        if reg in propres and not any(i.get("double") for i in deja) and rng.random() < DOUBLE_PART:
+            for forme in o:
+                inner = [f for f in o if f != forme and f not in ("ressort", "poisson", "geante")]
+                if forme != "mini" and "mini" in inner:
+                    inner = ["mini"]
+                if inner and forme not in ("ressort", "poisson", "boule"):
+                    essais.append((forme, inner[0]))
+                    break
+        essais += [(f, None) for f in o] + [(f, None) for f in o]  # a form twice in a room when there is room
+        faits_ici, fait_double = 0, False
+        for k, (forme, double) in enumerate(essais):
+            if faits_ici >= veut:
+                break
+            if double and fait_double:
+                continue
+            seed = random.Random("outremonde secrets plus %s %s %d%s" % (rid, forme, k, " " + double if double else ""))
+            at = placer(G, R, loc, forme, seed, double=double, lot=2)
+            if at is None:
+                continue
+            fait_double = fait_double or bool(double)
+            x, F, w, plan, slab, creux = at
+            coeur = not double and seed.random() < COEUR_PLUS
+            if creux:
+                carve(G.L, *creux)
+                loc.fill(loc.solid, *creux, v=0)
+            p0 = Pose(G)
+            if slab:
+                G.L.solid(slab[0], F, slab[1], F + 1, G.NUAGE[0] if reg == "nuages" else PIERRE, deco=False)
+            ps = coffret(G, forme, x, F, w, coeur, interieure=double, coeur_dans=False)
+            faits = p0.faits()
+            reserver(loc, forme, x, F, w, double)
+            if slab:
+                loc.fill(loc.busy, slab[0] - 2, F, slab[1] + 2, F + 3)
+            for p in ps:
+                loc.fill(loc.busy, *[v - 2 for v in tuiles(p["rect"])[:2]], *[v + 2 for v in tuiles(p["rect"])[2:]])
+            faits_ici += 1
+            neufs[reg] = neufs.get(reg, 0) + 1
+            out.extend(ps)
+            neuf.setdefault(rid, []).append({
+                "forme": forme, "lot": 2, "place": [x - sx, F - sy, w], **({"double": double} if double else {}),
+                **({"dalle": [slab[0] - sx, slab[1] - sx]} if slab else {}),
+                **({"creux": [creux[0] - sx, creux[1] - sy, creux[2] - sx, creux[3] - sy]} if creux else {}),
+                "objets": [{"type": q["type"], "layer": q["layer"], "rect": [q["rect"][0] - ox, q["rect"][1] - oy] + list(q["rect"][2:]),
+                            **({"props": q["props"]} if q.get("props") else {})} for q in faits],
+                "passages": [{**p, "mouth": [p["mouth"][0] - ox, p["mouth"][1] - oy],
+                              "rect": [p["rect"][0] - ox, p["rect"][1] - oy] + list(p["rect"][2:])} for p in ps]})
+    return {"livres": livres, "neufs": neufs}
