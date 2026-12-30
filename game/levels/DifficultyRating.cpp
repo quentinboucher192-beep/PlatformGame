@@ -81,7 +81,7 @@ bool isDeadly(const LevelObject& o) {
         return k == "acid" || k == "lava";
     }
     if (o.type == "geyser") return liquidHurts(o.propStr("kind", "water"));  // simulation 48: a jet of lava or acid
-    return o.type == "spikes" || o.type == "damage_zone" || o.type == "black_hole" || o.type == "crusher";  // simulation 49: it crushes
+    return o.type == "spikes" || o.type == "damage_zone" || o.type == "black_hole" || o.type == "crusher";  // simulation 50: it crushes
 }
 
 /// Not a jump: the player swims, climbs or floats there.

@@ -141,12 +141,12 @@ uint64_t simulationStateHash(const GameWorld& w) {
         f.f32(p.stolenLeft());
         f.bytes(p.stolenPower().data(), p.stolenPower().size());
     }
-    // Simulation 49: the lava suit, only hashed while she wears it (every run of before: unchanged).
+    // Simulation 50: the lava suit, only hashed while she wears it (every run of before: unchanged).
     if (p.lavaSuit) {
         f.f32(p.lavaReserve());
         f.i32(p.inLava ? 1 : 0);
     }
-    if (p.geyserGrace > 0.0f) f.f32(p.geyserGrace);  // simulation 49: her lava mount burnt by a geyser
+    if (p.geyserGrace > 0.0f) f.f32(p.geyserGrace);  // simulation 50: her lava mount burnt by a geyser
     // L'Outremonde, étape 3: only hashed for a player who owns a form (never a level of the campaign).
     if (const outremonde::FormeState& fs = p.formes(); fs.any() || fs.forme != 0) {
         f.i32(fs.forme);

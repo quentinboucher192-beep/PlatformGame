@@ -85,7 +85,7 @@ Rect LevelZones::reach(const LevelObject& o) {
         const GeyserSpec g = geyserSpecOf(o);
         r = r.united(geyserColumn(geyserMouth(o), g.width, g.height));
     } else if (o.type == "crusher") {
-        // Simulation 49: its whole way (CrusherEntity.h).
+        // Simulation 50: its whole way (CrusherEntity.h).
         r = r.united(o.rect.translated({o.prop<float>("dx", 0.0f), o.prop<float>("dy", 128.0f)}));
     } else if (o.type == "liquid") {
         const LiquidSwell s = liquidSwellOf(o);  // simulation 48: up to its crests

@@ -193,7 +193,7 @@ void ObjetEntity::onPlayerEnter(GameWorld& w) {
     }
     w.playSound("sounds/collect_relic.wav", box.center(), 0.7f, 1.3f);
     w.particles().emit("collect_shard", box.center(), 1.0f);
-    if (o->id != "combinaison")  // simulation 49: the suit is worn at once (Partie::donner says it)
+    if (o->id != "combinaison")  // simulation 50: the suit is worn at once (Partie::donner says it)
         w.hint(n > 1 ? std::format("{} × {} : dans le sac.", o->name, n) : std::format("{} : dans le sac.", o->name), 2.6f);
     w.emit(id(), "collected");
     removed = true;

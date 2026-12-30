@@ -57,7 +57,7 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     facing = faceLeft ? -1.0f : 1.0f;
     health = maxHealth();
     energy = cfg_.maxEnergy;
-    lavaReserve_ = kLavaReserve;  // simulation 49: the suit full again
+    lavaReserve_ = kLavaReserve;  // simulation 50: the suit full again
     geyserGrace = 0.0f;
     airJumpsLeft_ = airJumpCount();
     grounded_ = wasGrounded_ = false;
@@ -323,8 +323,8 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
         tick(mount_->attackPose);
         tick(mount_->hurtFlash);
     }
-    geyserGrace = std::max(0.0f, geyserGrace - dt);  // simulation 49: a lava geyser burnt her mount
-    // Simulation 49: the lava suit's reserve, spent in the lava (empty: the lava burns her), filled again out of it.
+    geyserGrace = std::max(0.0f, geyserGrace - dt);  // simulation 50: a lava geyser burnt her mount
+    // Simulation 50: the lava suit's reserve, spent in the lava (empty: the lava burns her), filled again out of it.
     if (lavaSuit && alive() && !respawning()) {
         if (inLava) {
             lavaReserve_ = std::max(0.0f, lavaReserve_ - dt);

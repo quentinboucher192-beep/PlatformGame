@@ -6,6 +6,7 @@
 #include "game/gameplay/entities/Entities.h"
 
 #include <algorithm>
+#include <functional>
 #include <cmath>
 #include <cstdio>
 
@@ -20,7 +21,7 @@ namespace cosmic {
 
 void GeyserEntity::init(GameWorld& w) {
     const std::string k = obj_.propStr("kind", "water");
-    kind_ = k == "lava" || k == "acid" || k == "icewater" ? k : std::string("water");
+    kind_ = k == "lava" || k == "acid" || k == "icewater" || k == "sand" ? k : std::string("water");
     spec_ = geyserSpecOf(obj_);
     mouth_ = geyserMouth(obj_);
     clock_ = 0.0f;
@@ -73,13 +74,13 @@ void GeyserEntity::fixedUpdate(GameWorld& w, float dt) {
     // Its sounds and its sprays (display only: the effects' own random stream).
     if (state_.jetting && !before.jetting) {
         w.playSound("sounds/lava_rise.wav", mouth_, 0.55f, hurts() ? 0.9f : 1.25f);
-        w.particles().emit(hurts() ? "splash_acid" : "splash_water", mouth_, 1.0f);
+        w.particles().emit(sand() ? "dust_land" : hurts() ? "splash_acid" : "splash_water", mouth_, 1.0f);
     }
     if (state_.warn > 0.0f && before.warn <= 0.0f) w.playSound("sounds/lava_bubble.wav", mouth_, 0.45f, hurts() ? 0.8f : 1.2f);
     fxTimer_ -= dt;
     if (fxTimer_ <= 0.0f && (state_.warn > 0.0f || state_.height > 4.0f)) {
         fxTimer_ = state_.height > 4.0f ? 0.09f : std::max(0.06f, 0.3f - 0.2f * state_.warn);
-        const char* fx = kind_ == "acid" ? "acid_bubbles" : kind_ == "lava" ? "lava_bubbles" : "bubbles";
+        const char* fx = sand() ? "dust_run" : kind_ == "acid" ? "acid_bubbles" : kind_ == "lava" ? "lava_bubbles" : "bubbles";
         const float x = w.fxRng().range(mouth_.x - spec_.width * 0.45f, mouth_.x + spec_.width * 0.45f);
         w.particles().emit(fx, {x, state_.height > 4.0f ? c.y + 2.0f : mouth_.y - 2.0f}, 1.0f);
     }
@@ -96,13 +97,13 @@ bool GeyserEntity::overlaps(const Rect& body) const {
 
 void GeyserEntity::onPlayerEnter(GameWorld& w) {
     Player& p = w.player();
-    w.particles().emit(hurts() ? "splash_acid" : "splash_water", p.center(), 1.0f);
+    w.particles().emit(sand() ? "dust_land" : hurts() ? "splash_acid" : "splash_water", p.center(), 1.0f);
 }
 
 void GeyserEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
     Player& p = w.player();
     if (hurts()) {
-        // Simulation 49: a lava jet burns a creature that floats on lava (it runs away for good) and throws her off it;
+        // Simulation 50: a lava jet burns a creature that floats on lava (it runs away for good) and throws her off it;
         // the jets spare her a moment (kGeyserBurnGrace), the time to fall out of them.
         if (kind_ == "lava" && p.ridesLava() && p.alive() && !p.respawning()) {
             w.particles().emit("lava_burn", p.feet(), 1.0f);
@@ -114,6 +115,18 @@ void GeyserEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
         if (p.alive() && !p.respawning()) {
             w.particles().emit(kind_ == "lava" ? "lava_burn" : "acid_dissolve", p.center(), 1.0f);
             p.kill(w);
+        }
+        return;
+    }
+    // Sand: a pillar one stands on (its top carries her up and down). Rising under her feet (her feet just under its
+    // top: it rose a step past them), it sets her on its top; deeper in it, she goes through it as through sand.
+    if (sand()) {
+        const Rect c = column();
+        if (topOn_ && p.alive() && p.vel.y >= -1.0f && p.box.bottom() > c.y && p.box.bottom() <= c.y + kSandStep) {
+            const float dy = c.y - p.box.bottom();
+            p.box.y += dy;
+            p.prevBox = p.prevBox.translated({0.0f, dy});
+            p.vel.y = 0.0f;
         }
         return;
     }
@@ -141,21 +154,23 @@ std::string GeyserEntity::debugInfo() const {
 }
 
 void GeyserEntity::render(RenderContext& ctx) {
-    // In the editor (its clock stands still): the jet at its full height, and its outline.
-    if (ctx.editor) {
-        GeyserState shown;
-        shown.height = spec_.height;
-        shown.jetting = true;
-        drawGeyser(ctx, kind_, mouth_, spec_.width, shown, ctx.time, 0.6f,
-                   pool_ ? std::optional<float>(pool_->surfaceAt(mouth_.x)) : std::nullopt);
-        // In the editor: the column at its full height (and where it bursts from).
-        const Rect full = geyserColumn(mouth_, spec_.width, spec_.height);
-        const Color c = hurts() ? Color{255, 140, 60, 200} : Color{110, 190, 255, 200};
-        ctx.r.drawWorldRect(full, c, 1.0f);
-        ctx.r.drawWorldLine({full.x - 6.0f, mouth_.y}, {full.right() + 6.0f, mouth_.y}, c, 2.0f);
+    // The surface of the pool its mouth is in, at each x (its foot lies on it, whatever its slope).
+    std::function<float(float)> surface;
+    if (pool_) surface = [p = pool_](float x) { return p->surfaceAt(x); };
+    if (!ctx.editor) {
+        drawGeyser(ctx, kind_, mouth_, spec_.width, state_, ctx.time, 1.0f, surface);
         return;
     }
-    drawGeyser(ctx, kind_, mouth_, spec_.width, state_, ctx.time, 1.0f, pool_ ? std::optional<float>(pool_->surfaceAt(mouth_.x)) : std::nullopt);
+    // In the editor (its clock stands still): the jet at its full height, and its outline.
+    GeyserState shown;
+    shown.height = spec_.height;
+    shown.jetting = true;
+    drawGeyser(ctx, kind_, mouth_, spec_.width, shown, ctx.time, 0.6f, surface);
+    // In the editor: the column at its full height (and where it bursts from).
+    const Rect full = geyserColumn(mouth_, spec_.width, spec_.height);
+    const Color c = hurts() ? Color{255, 140, 60, 200} : Color{110, 190, 255, 200};
+    ctx.r.drawWorldRect(full, c, 1.0f);
+    ctx.r.drawWorldLine({full.x - 6.0f, mouth_.y}, {full.right() + 6.0f, mouth_.y}, c, 2.0f);
 }
 
 }  // namespace cosmic

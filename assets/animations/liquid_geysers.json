@@ -103,6 +103,30 @@
       "count": 8,
       "fps": 8,
       "loop": true
+    },
+    "sand_column": {
+      "row": 16,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "sand_mouth": {
+      "row": 17,
+      "count": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "sand_crown": {
+      "row": 18,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "sand_crest": {
+      "row": 19,
+      "count": 8,
+      "fps": 8,
+      "loop": true
     }
   }
 }

@@ -1,4 +1,4 @@
-// Simulation 49 (La Forge noyée): the lava suit (game/player/LavaSuit.h): « lava_suit » in a level, « combinaison » in
+// Simulation 50 (La Forge noyée): the lava suit (game/player/LavaSuit.h): « lava_suit » in a level, « combinaison » in
 // L'Outremonde (data/outremonde/objets.json, Etat::combinaison).
 
 #include <cmath>

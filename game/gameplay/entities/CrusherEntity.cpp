@@ -1,4 +1,4 @@
-// Simulation 49: the crusher blocks (CrusherEntity.h). Their rules run in fixedUpdate (simulation, on their zone's
+// Simulation 50: the crusher blocks (CrusherEntity.h). Their rules run in fixedUpdate (simulation, on their zone's
 // clock); their looks (render) are display only and read the very same box.
 
 #include "game/gameplay/entities/CrusherEntity.h"

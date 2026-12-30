@@ -1,4 +1,4 @@
-// Simulation 49 (La Forge noyée): the lava mount (EnemyMount::lava, the Scorielle; game/player/LavaSuit.h,
+// Simulation 50 (La Forge noyée): the lava mount (EnemyMount::lava, the Scorielle; game/player/LavaSuit.h,
 // Player::stepMountMove): it floats on a lava pool, rides its waves, surfs; a lava geyser burns it.
 
 #include <algorithm>
@@ -93,7 +93,7 @@ TEST_CASE("lava mount: the Scorielle floats on lava (its data, written only when
     const EnemyDefinition* c = env.content.enemy("cerfrene");
     CHECK(c && c->mount && !c->mount->lava);
     if (c) CHECK(!c->toJson()["mount"].contains("lava"));  // a mount of before keeps its definition to the byte
-    CHECK(kLavaMountSimulation == 49);
+    CHECK(kLavaMountSimulation == 50);
 }
 
 TEST_CASE("lava mount: ridden on a lava pool, it floats (Nova untouched), sails, and leaps off the surface") {

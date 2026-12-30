@@ -308,7 +308,7 @@ public:
     bool lit = false;
     float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
     bool waterLeap = false;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
-    /// Simulation 49 (game/player/LavaSuit.h): she wears the lava suit (kept by the world for the whole run), and she is in a
+    /// Simulation 50 (game/player/LavaSuit.h): she wears the lava suit (kept by the world for the whole run), and she is in a
     /// pool of lava this step (set by the world, as inWater: she swims there while the reserve lasts).
     bool lavaSuit = false;
     bool inLava = false;
@@ -316,7 +316,7 @@ public:
     void refillLavaReserve() { lavaReserve_ = kLavaReserve; }
     /// The suit swims in the lava now: worn, and some reserve left.
     bool swimsInLava() const { return lavaSuit && lavaReserve_ > 0.0f; }
-    /// Simulation 49: she rides a creature that floats on lava (EnemyMount::lava); onLava: it is on a lava pool this step
+    /// Simulation 50: she rides a creature that floats on lava (EnemyMount::lava); onLava: it is on a lava pool this step
     /// (set by the world), lavaTop its surface under her, lavaSlope its slope there (dy/dx, > 0: going down to the right).
     bool ridesLava() const;
     bool onLava = false;
@@ -523,7 +523,7 @@ private:
     float slowTimer_ = 0.0f;
     float slowMultiplier_ = 1.0f;
     float stunTimer_ = 0.0f;  // 2.236
-    float lavaReserve_ = kLavaReserve;  // simulation 49: the lava suit's reserve (seconds)
+    float lavaReserve_ = kLavaReserve;  // simulation 50: the lava suit's reserve (seconds)
     float curseTimer_ = 0.0f;  // 2.57: the Liche's « Maléfice »
     std::string stolenPower_;  // 2.109: a power taken by a thief (stealPower)
     float stolenTimer_ = 0.0f;

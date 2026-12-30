@@ -1,6 +1,6 @@
 #pragma once
 
-// Simulation 49 (La Forge noyée): the lava suit lying in a level (object « lava_suit », game/player/LavaSuit.h). Touched,
+// Simulation 50 (La Forge noyée): the lava suit lying in a level (object « lava_suit », game/player/LavaSuit.h). Touched,
 // Nova wears it for the rest of the run: she swims in the pools of lava while its reserve lasts. In L'Outremonde the suit
 // is an object of the catalogue (« combinaison »: a chest, a shop, an « om_objet »), kept for good by the save.
 

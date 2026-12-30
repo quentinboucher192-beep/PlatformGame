@@ -1,4 +1,4 @@
-// Simulation 49: the lava suit lying in a level (LavaSuitEntity.h).
+// Simulation 50: the lava suit lying in a level (LavaSuitEntity.h).
 
 #include "game/gameplay/entities/LavaSuitEntity.h"
 

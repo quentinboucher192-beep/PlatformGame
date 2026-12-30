@@ -1,6 +1,6 @@
 #pragma once
 
-// Simulation 49 (La Forge noyée): the crusher blocks (object « crusher »). A solid block that goes from where it is placed
+// Simulation 50 (La Forge noyée): the crusher blocks (object « crusher »). A solid block that goes from where it is placed
 // to its far end (dx, dy) and back, on its zone's clock:
 //
 //   « slam »   (rythme)  rests, shakes (« warn »), slams to its end speeding up, holds there, goes back slowly;
@@ -20,8 +20,8 @@
 
 namespace cosmic {
 
-/// The first rules that know the crushers (game/online/LevelFingerprint.h, kSimulationVersion 49).
-constexpr int kCrusherSimulation = 49;
+/// The first rules that know the crushers (game/online/LevelFingerprint.h, kSimulationVersion 50).
+constexpr int kCrusherSimulation = 50;
 
 class CrusherEntity : public LevelEntity {
 public:

@@ -1,4 +1,4 @@
-// Simulation 49 (La Forge noyée): the crusher blocks (« crusher »): game/gameplay/entities/CrusherEntity.h,
+// Simulation 50 (La Forge noyée): the crusher blocks (« crusher »): game/gameplay/entities/CrusherEntity.h,
 // docs/LEVEL_FORMAT.md « Blocs écraseurs ».
 
 #include <cmath>
@@ -73,9 +73,9 @@ bool near(float a, float b, float eps = 0.01f) { return std::abs(a - b) <= eps; 
 CrusherEntity* crusher(GameWorld& w, const char* id) { return dynamic_cast<CrusherEntity*>(w.entity(id)); }
 }  // namespace
 
-TEST_CASE("crushers: the rules of simulation 49 (an older game refused, the rankings kept)") {
+TEST_CASE("crushers: the rules of simulation 50 (an older game refused, the rankings kept)") {
     CHECK(kSimulationVersion >= kCrusherSimulation);
-    CHECK(kCrusherSimulation == 49);
+    CHECK(kCrusherSimulation == 50);
     CHECK(kRankingGeneration == 9);  // the records of before stay comparable: nothing of an old level changes
 }
 

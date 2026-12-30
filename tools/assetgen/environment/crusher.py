@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulation 49: the texture of the crusher blocks (objects « crusher », game/gameplay/entities/CrusherEntity.h).
+"""Simulation 50: the texture of the crusher blocks (objects « crusher », game/gameplay/entities/CrusherEntity.h).
 
 One sheet, deterministic (numpy only, fixed seeds): frames of 48 × 48 in cells of 52 × 52 (a gutter of 2 pixels around
 each frame repeats its edge), 8 frames that loop, two rows per look:

@@ -306,7 +306,7 @@ void Player::stepMountMove(GameWorld& w, const PlayerInput& input, float dt) {
         return true;
     };
 
-    // Simulation 49 (game/player/LavaSuit.h): a creature that floats on lava, on a lava pool (LiquidEntity sets onLava):
+    // Simulation 50 (game/player/LavaSuit.h): a creature that floats on lava, on a lava pool (LiquidEntity sets onLava):
     // it rides kLavaFloatSink deep, held to the surface as its waves rise and fall, pushed down their slopes (it surfs);
     // Jump leaps off the surface. Out of the lava it moves as its kind does (below).
     if (m.lava && onLava) {
@@ -629,7 +629,7 @@ void Player::updateMountAnimation(float dt) {
     std::vector<const char*> wanted;  // first one its sheet has
     if (mt.attackPose > 0.0f) wanted.push_back("attack");
     if (mt.hurtFlash > 0.0f) wanted.push_back("hurt");
-    if (onLava && mt.def->mount->lava && vel.y > -150.0f) {  // simulation 49: afloat on lava
+    if (onLava && mt.def->mount->lava && vel.y > -150.0f) {  // simulation 50: afloat on lava
         wanted.push_back(speed > 8.0f ? "surf" : "float");
     } else if (inWater) {
         wanted.push_back(kind == MountKind::Swimmer ? "swim" : (moving ? "walk" : "idle"));

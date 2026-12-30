@@ -286,7 +286,7 @@ void Partie::regleCoeurs(GameWorld& w) {
 void Partie::demarrer(GameWorld& w, int receptacles) {
     receptacles_ = std::max(0, receptacles);
     Player& p = w.player();
-    p.lavaSuit = etat.combinaison;  // simulation 49: the lava suit, once found, for every visit
+    p.lavaSuit = etat.combinaison;  // simulation 50: the lava suit, once found, for every visit
     bonusAttendu_ = p.bonusHealth = coeursMax() - p.config().maxHealth;
     p.health = etat.sante > 0 ? std::min(etat.sante, p.maxHealth()) : p.maxHealth();
     eclatsVus_ = w.stats().shards;
@@ -367,7 +367,7 @@ int Partie::donner(GameWorld& w, const std::string& id, int n) {
         return 0;
     }
     if (id == "combinaison") {
-        // Simulation 49: the lava suit is worn at once and kept for good (never in the bag); a second one is nothing more.
+        // Simulation 50: the lava suit is worn at once and kept for good (never in the bag); a second one is nothing more.
         if (!etat.combinaison) {
             etat.combinaison = true;
             w.player().lavaSuit = true;
@@ -765,7 +765,7 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
         dire(w, "Pas assez d'éclats.");
         return false;
     }
-    if (o->id == "combinaison") {  // simulation 49: worn at once, never in the bag
+    if (o->id == "combinaison") {  // simulation 50: worn at once, never in the bag
         etat.bourse -= o->prix;
         donner(w, o->id, 1);
         return true;

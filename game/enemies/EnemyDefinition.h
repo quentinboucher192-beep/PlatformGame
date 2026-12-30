@@ -423,7 +423,7 @@ struct EnemyMount {
     float accel = 1.0f;
     float weight = 1.0f;
     float glide = 1.0f;
-    /// 2.242 (simulation 49, kLavaMountSimulation): it floats on lava (Player::floatOnLava): ridden, it sails a lava pool,
+    /// 2.242 (simulation 50, kLavaMountSimulation): it floats on lava (Player::floatOnLava): ridden, it sails a lava pool,
     /// rides its waves and surfs their slopes, the lava never touching her; a lava geyser burns it (it runs away, she falls).
     /// Wild, the lava never kills it either. false (the default, never written): as before.
     bool lava = false;

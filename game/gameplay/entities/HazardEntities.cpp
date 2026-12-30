@@ -124,7 +124,7 @@ void LiquidEntity::onPlayerEnter(GameWorld& w) {
 
 void LiquidEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
     Player& p = w.player();
-    // Simulation 49 (game/player/LavaSuit.h): on a creature that floats on lava, she sails it (Player::floatOnLava): the
+    // Simulation 50 (game/player/LavaSuit.h): on a creature that floats on lava, she sails it (Player::floatOnLava): the
     // lava never touches her.
     if (kind_ == "lava" && !bubble() && p.ridesLava() && p.alive() && !p.respawning()) {
         const float x = p.center().x, top = surfaceAt(x);
@@ -135,7 +135,7 @@ void LiquidEntity::onPlayerStay(GameWorld& w, float /*dt*/) {
         p.onLava = true;
         return;
     }
-    // Simulation 49 (game/player/LavaSuit.h): in the lava suit, with some reserve left, she swims in the lava as in water.
+    // Simulation 50 (game/player/LavaSuit.h): in the lava suit, with some reserve left, she swims in the lava as in water.
     const bool suited = kind_ == "lava" && p.swimsInLava() && p.alive() && !p.respawning();
     if (suited) p.inLava = true;
     if (swimmable() || suited) {
@@ -158,7 +158,7 @@ void LiquidEntity::fixedUpdate(GameWorld& w, float dt) {
     if (!swimmable()) {
         for (auto& e : w.enemies())
             if (e->alive() && !e->flies() && overlaps(e->box)) {
-                // Simulation 49: a creature that floats on lava (EnemyMount::lava) floats there, never burnt.
+                // Simulation 50: a creature that floats on lava (EnemyMount::lava) floats there, never burnt.
                 if (kind_ == "lava" && !bubble() && e->def().mount && e->def().mount->lava) {
                     const float top = surfaceAt(e->center().x) + kLavaFloatSink;
                     if (e->box.bottom() > top) {

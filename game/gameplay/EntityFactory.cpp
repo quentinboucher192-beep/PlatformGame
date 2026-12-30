@@ -42,9 +42,9 @@ std::map<std::string, EntityFactory::Creator>& EntityFactory::registry() {
         {"ladder", make<LadderEntity>()},
         {"spikes", make<SpikesEntity>()},
         {"liquid", make<LiquidEntity>()},
-        {"geyser", make<GeyserEntity>()},
-        {"crusher", make<CrusherEntity>()},      // simulation 49
-        {"lava_suit", make<LavaSuitEntity>()},  // simulation 49  // simulation 48
+        {"geyser", make<GeyserEntity>()},  // simulation 48
+        {"crusher", make<CrusherEntity>()},      // simulation 50
+        {"lava_suit", make<LavaSuitEntity>()},  // simulation 50
         {"damage_zone", make<DamageZoneEntity>()},
         {"black_hole", make<BlackHoleEntity>()},  // simulation 47: La Mer de nuages
         {"slow_zone", make<SlowZoneEntity>()},

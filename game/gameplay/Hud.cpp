@@ -331,7 +331,7 @@ void Hud::drawLavaGauge(UIContext& ui, GameWorld& w, const WorldView& view) {
 namespace {
 int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
 /// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
-/// Simulation 49: the lava suit's reserve shows while it is not full (spent in the lava, filling again out of it).
+/// Simulation 50: the lava suit's reserve shows while it is not full (spent in the lava, filling again out of it).
 bool suitRow(const Player& p) { return p.lavaSuit && p.lavaReserve() < kLavaReserve - 1e-3f; }
 /// The rows under the energy bar: a mount's two (health, endurance), the Hélico's rotor, the lava suit's reserve.
 float mountRows(const Player& p, float s12, float s8) {
@@ -641,7 +641,7 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
     }
     if (suitRow(p)) {
-        // Simulation 49: the lava suit's reserve, on the row after the others (measured: its bar after its name).
+        // Simulation 50: the lava suit's reserve, on the row after the others (measured: its bar after its name).
         const float lh = S(12), fs = S(14);
         const int before = p.mounted() ? 2 : (p.forme() == outremonde::Forme::Helico ? 1 : 0);
         const float bx = frame.x + ui.text().measure("Combinaison", FontFace::Bold, fs).x + S(10);
