@@ -248,7 +248,7 @@ def cage(L, grid, R, rng, pipe=False):
     return _passage("cage", (x - 2.5) if west else (x + 9.5), F, way, (x + 1, F - 2, x + 6, F))
 
 
-GARDIENS = {"antre": "mini", "bergerie": "helico"}  # 2.237 : le Berger des lunes donne l'Hélicoptère
+GARDIENS = {"antre": "mini", "bergerie": "helico", "palais": "boule"}  # 2.237 : le Berger des lunes donne l'Hélicoptère ; 2.241 : la Reine des sables, la Boule
 
 
 def lay(L, rooms, room_of, meta_rooms, cell, seuil, age=None):
