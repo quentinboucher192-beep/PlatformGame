@@ -200,6 +200,8 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
 
     // Rasterisation.
     std::vector<Vec2> grapplePoints;
+    bool lavaSuit = false;
+    for (const auto& o : level.objects) lavaSuit = lavaSuit || o.type == "lava_suit";
     for (const auto& o : level.objects) {
         const std::string& t = o.type;
         if (t == "solid") {
@@ -237,7 +239,9 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
         else if (t == "black_hole") g.mark(g.deadly, o.rect);  // simulation 47: a fall into it costs hearts
         else if (t == "liquid") {
             std::string kind = o.propStr("kind", "water");
-            if (kind == "acid" || kind == "lava") g.mark(g.deadly, o.rect);
+            // Simulation 50: a lava suit lying in the level is counted as worn (generous: its 8 s of reserve are not
+            // followed; the rooms keep each crossing under the lava short, tools/levelgen/outremonde_forge.py).
+            if (kind == "acid" || (kind == "lava" && !lavaSuit)) g.mark(g.deadly, o.rect);
             else g.mark(g.water, o.rect);
         } else if (t == "geyser") {
             // Simulation 47: its whole column (a jet of water carries like an updraft).

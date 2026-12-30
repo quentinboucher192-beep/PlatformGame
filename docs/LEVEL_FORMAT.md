@@ -453,7 +453,9 @@ Règle de simulation : `kSimulationVersion` 50, coopération 33 ; `kRankingGener
 sous la lave d'un bassin comme sous l'eau, le temps de sa réserve (8 s : la jauge « Combinaison » du HUD se vide dans la
 lave et se remplit, 2 s pour 1, dehors) ; la réserve vide, la lave la tue comme sans combinaison. Les geysers de lave
 tuent toujours. Dans L'Outremonde, c'est l'objet `combinaison` du catalogue (`data/outremonde/objets.json`), gardé dans
-la sauvegarde (`Etat::combinaison`) : un coffre (`["combinaison", 1]`) ou l'étal le donne pour toujours.
+la sauvegarde (`Etat::combinaison`) : un coffre (`["combinaison", 1]`) ou l'étal le donne pour toujours. L'analyse d'accès (`LevelAnalyzer`) compte
+une `lava_suit` posée dans le niveau comme portée dès le départ, la lave d'un bassin comme de l'eau, sans suivre la réserve
+(généreuse) ; `tools/levelgen/outremonde_preuve.py` en pose une au départ de chaque salle quand le monde donne la combinaison.
 
 ## Murs secrets et reliques (2.172)
 
