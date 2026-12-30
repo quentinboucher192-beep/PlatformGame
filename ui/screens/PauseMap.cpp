@@ -4,6 +4,8 @@
 #include <cmath>
 #include <string>
 
+#include "engine/rendering/Renderer.h"
+#include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/levels/ObjectTypes.h"
@@ -157,6 +159,17 @@ void drawMapChest(Renderer& r, Vec2 m, float u, Color c) {
     r.fillRect({m.x - u * 0.35f, f.y + u * 0.9f, u * 0.7f, u * 0.9f}, kInk);
 }
 
+void drawSecretGem(Renderer& r, ResourceManager& res, const Rect& dst, float time) {
+    const TexturePtr tex = res.texture("ui/map/secret_gem.png", false);
+    if (!tex) return;
+    // Its glint now and then: three frames of it, then the stone at rest a while (frame 0).
+    const int step = static_cast<int>(time * 8.0f) % 16;
+    const int f = step < 4 ? step : 0;
+    const float cell = static_cast<float>(tex->height());
+    const Rect src{cell * static_cast<float>(f), 0.0f, cell, cell};
+    r.drawTexture(*tex, &src, dst);
+}
+
 void drawMapKey(Renderer& r, Vec2 m, float u, Color c) {
     const Vec2 ring{m.x - u, m.y};
     const Rect stem{ring.x + u * 0.7f, m.y - u * 0.3f, u * 2.2f, u * 0.6f};
@@ -288,6 +301,17 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
             r.fillCircle(m, u * 0.9f, Color{255, 230, 120, 255});
         }
     }
+    // L'Outremonde: a hidden room once entered (and only then: before, it is not even on the map), its gold gem at the
+    // top of what was seen of it.
+    if (const outremonde::Partie* om = world.outremonde.get(); om && om->visitees)
+        for (const auto& room : om->salles().rooms) {
+            if (room.kind != "cachee" || !om->visitees->contains(room.id) || !room.rect.intersects(win)) continue;
+            const Vec2 c{room.rect.center().x, room.rect.y + std::min(room.rect.h * 0.5f, 3.0f * seen.cell)};
+            if (!seen.seenPoint(c)) continue;
+            const Vec2 m = toMap(c);
+            const float d = u * 2.0f + 2.0f;
+            drawSecretGem(r, world.resources(), {m.x - d, m.y - d, 2.0f * d, 2.0f * d}, ui.time());
+        }
     Vec2 pm = toMap(player.center());
     if (dst.contains(pm)) {
         r.drawRing(pm, u * 2.6f, 2.0f, ui.theme().accent);

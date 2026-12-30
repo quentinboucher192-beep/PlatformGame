@@ -51,6 +51,8 @@ public:
     /// bakeTerrain() each frame until it returns 0 (chunks left; those meeting `first` first).
     void buildProgressive(ResourceManager& res, const GameWorld& world);
     size_t bakeTerrain(Renderer& r, double budgetMs, const Rect* first = nullptr) { return terrain_.bakeSome(r, budgetMs, first); }
+    /// Les passages cachés: false (the level editor), the objects « camoufle » show as they are. Before build().
+    void setCamouflage(bool on) { terrain_.setCamouflage(on); }
     void rebuildTerrain(Renderer& r, ResourceManager& res, const GameWorld& world);
     /// The world height the planes are drawn around (ParallaxBackground::setReferenceY): the level's middle after a
     /// build; in L'Outremonde, GameScene gives the middle of the ROOM the player is in. The regions' planes follow.
@@ -139,6 +141,7 @@ private:
     void drawPlanes(Renderer& r, const WorldView& view, bool foreground) const;
 
     TerrainRenderer terrain_;
+    std::vector<std::string> camoShown_;  // (render(): the camouflaged objects found this frame)
     ParallaxBackground parallax_;
     outremonde::Layout regions_;                          // display: the rooms and regions of the level built
     std::unordered_map<std::string, RegionLook> looks_;   // display: by region id, those that declare something
