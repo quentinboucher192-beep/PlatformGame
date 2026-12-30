@@ -1814,7 +1814,7 @@ def le_prisme():
         _atk("eclats_de_facette", "Éclats de facette", "spread", 1, 380, 0.75, 0.6, 0.55, 2.8, "telegraph_eclats",
              "eclats", projectileSpeed=200, count=3, spread=26, bursts=2, burstInterval=0.35, lead=0, origin=[24, -62],
              knockback=140, **ECLAT),
-        _atk("pluie_d_eclats", "Pluie d'éclats", "rain", 1, 620, 0.85, 1.8, 0.5, 3.4, "telegraph_pluie", "pluie",
+        _atk("pluie_d_eclats", "Pluie d'éclats", "rain", 1, 1200, 0.85, 1.8, 0.5, 3.0, "telegraph_pluie", "pluie",
              projectileSpeed=180, count=9, spread=48, stagger=0.15, rainHeight=110, lead=0.5, knockback=130,
              warningEffect="eruption_warning_ice", **ECLAT),
         _atk("pas_de_lumiere", "Pas de lumière", "blink", 2, 620, 0.85, 0.4, 1.2, 5.0, "telegraph_pas", "pas",

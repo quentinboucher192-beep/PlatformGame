@@ -96,7 +96,8 @@ const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal a
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
                                                   "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse",
-                                                  "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée", "Banc de nuage"};
+                                                  "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée", "Banc de nuage",
+                                                  "Roche des cavernes"};
 const std::vector<std::string> kPowers = {"dash",         "wave",        "shield",  "impulse", "teleport",
                                           "glide",        "ground_pound", "charge_shot", "grapple", "triple_jump",
                                           "time_slow",    "magnet",      "air_dash", "plasma_bomb",
@@ -296,7 +297,7 @@ std::vector<ObjectTypeInfo> build() {
                           "crystal_ledge"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
                           "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
-                          "Grille de foyer", "Petit nuage"})};
+                          "Grille de foyer", "Petit nuage", "Corniche de cristal"})};
         t.assets = {"textures/tiles/platforms.json", "textures/tiles/platforms.png"};
         t.help = "On peut sauter au travers par dessous et descendre avec Bas + Saut.";
         add(t);

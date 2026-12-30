@@ -25749,6 +25749,14 @@
     "Lanterne de braise": "Ember lantern",
     "Pour toujours : sous la lave, ta lumière porte trois fois plus loin (environ 15 cases au lieu de 5).": "For good: under the lava, your light reaches three times as far (about 15 tiles instead of 5).",
     "Sous la lave, ta lumière porte trois fois plus loin.": "Under the lava, your light reaches three times as far.",
-    "Tu as déjà la lanterne de braise.": "You already have the ember lantern."
+    "Tu as déjà la lanterne de braise.": "You already have the ember lantern.",
+    "Ce tuyau descend vers les Cavernes de cristal : Bas sur sa bouche pour y entrer.": "This pipe goes down to the Crystal Caverns: press Down on its mouth to get in.",
+    "La Téléportation courte : vise et pars. Elle passe au travers des barrières de plasma, jamais de la roche. Traverse la première alcôve, puis celle qu'encadrent deux lasers.": "Short Teleport: aim and go. It passes through plasma barriers, never through rock. Cross into the first alcove, then the one framed by two lasers.",
+    "Le Prisme se brise en mille éclats. La lumière qu'il gardait est libre, et le cœur de cristal est à toi.": "The Prism shatters into a thousand shards. The light it kept is free, and the crystal heart is yours.",
+    "Les Cavernes de cristal : les lasers battent, le plasma barre la route. Ce tuyau remonte : Bas sur sa bouche.": "The Crystal Caverns: the lasers pulse, the plasma bars the way. This pipe goes back up: press Down on its mouth.",
+    "Une barrière de plasma : la Téléportation passe au travers. La seconde, entre deux lasers : attends qu'ils s'éteignent.": "A plasma barrier: the Teleport passes through it. The second one, between two lasers: wait for them to go out.",
+    "Une géode : seule l'Ombre se glisse par sa grille.": "A geode: only the Shadow slips through its grate.",
+    "Cavernes de cristal": "Crystal Caverns",
+    "Facettes": "Facets"
   }
 }

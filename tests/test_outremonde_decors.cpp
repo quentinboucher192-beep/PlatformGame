@@ -249,7 +249,8 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
 
     LevelData l = LevelData::makeEmpty("test_decors_rows", "Rangées", "sylvanox");
     l.objects.clear();
-    l.bounds = {0.0f, 0.0f, 480.0f, 160.0f};
+    const int W = 16 + 112 * static_cast<int>(std::size(kStyles));  // a wall and its platform for each region, side by side
+    l.bounds = {0.0f, 0.0f, static_cast<float>(W), 160.0f};
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
         const float x = 16.0f + 112.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles
         CHECK(TerrainRenderer::supportsMaterial(kMaterials[i]));
@@ -261,15 +262,15 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     }
     TerrainRenderer terrain;
     terrain.build(s.r(), s.res(), l);
-    const Image got = shot(s.r(), 480, 160, [&] {
+    const Image got = shot(s.r(), W, 160, [&] {
         WorldView v;
-        v.screenW = 480;
+        v.screenW = W;
         v.screenH = 160;
         s.r().setView(v);
         terrain.render(s.r(), "terrain");
     });
-    CHECK(got.w == 480 && got.h == 160);
-    if (got.w != 480 || sheet.w != 48) return;
+    CHECK(got.w == W && got.h == 160);
+    if (got.w != W || sheet.w != 48) return;
     auto same = [](const uint8_t* a, const uint8_t* b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; };
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
         const int x0 = 16 + 112 * i;
