@@ -144,6 +144,7 @@ LevelData outremondeLevel() {
 
 struct Passage {
     std::string kind;
+    bool dans = false;  // 2.243: a secret in the secret — its mouth is behind another form's door
     Vec2 mouth;
     int dir = 0;
     Rect rect;
@@ -155,7 +156,7 @@ std::vector<Passage> passages(const LevelData& l) {
     for (const Json& p : list) {
         const Json m = jfield(p, "mouth"), r = jfield(p, "rect");
         if (jstr(p, "forme") != "mini" || !m.is_array() || m.size() != 2 || !r.is_array() || r.size() != 4) continue;
-        out.push_back({jstr(p, "kind"), {m[0].get<float>(), m[1].get<float>()}, jget<int>(p, "dir", 0),
+        out.push_back({jstr(p, "kind"), p.contains("dans"), {m[0].get<float>(), m[1].get<float>()}, jget<int>(p, "dir", 0),
                        {r[0].get<float>(), r[1].get<float>(), r[2].get<float>(), r[3].get<float>()}});
     }
     return out;
@@ -700,8 +701,8 @@ TEST_CASE("formes: every passage of the world — Nova reaches its mouth, only M
     }
     const std::vector<float> routes = routesFrom(l, content(), {start->rect.center().x, start->rect.bottom()}, targets);
     for (size_t i = 0; i < ps.size(); ++i) {
-        if (!std::isfinite(routes[i])) std::printf("  entrée hors d'atteinte : %s (%.0f, %.0f)\n", ps[i].kind.c_str(), ps[i].mouth.x, ps[i].mouth.y);
-        CHECK(std::isfinite(routes[i]));
+        if (!std::isfinite(routes[i]) && !ps[i].dans) std::printf("  entrée hors d'atteinte : %s (%.0f, %.0f)\n", ps[i].kind.c_str(), ps[i].mouth.x, ps[i].mouth.y);
+        CHECK((std::isfinite(routes[i]) || ps[i].dans));
         CHECK(expectShards[i] + expectHearts[i] >= 1);
     }
     for (size_t k = 0; k < behind.size(); ++k) {
@@ -747,6 +748,9 @@ TEST_CASE("formes: every passage of the world — Nova reaches its mouth, only M
         for (n = 0; n < 2400 && std::abs(p.box.center().x - ps_i.mouth.x) > 12.0f; ++n) stepWorld(w, frame(-ps_i.dir, 0), kDt);
         CHECK(std::abs(p.box.center().x - ps_i.mouth.x) <= 12.0f);
         wheel(w, 0, 0);
+        if (p.forme() != Forme::Nova)
+            std::printf("  %s en (%.0f, %.0f) : pas de place pour redevenir Nova, en (%.0f, %.0f)\n", ps_i.kind.c_str(), ps_i.mouth.x, ps_i.mouth.y,
+                        p.box.center().x, p.box.bottom());
         CHECK(p.forme() == Forme::Nova);
     }
     CHECK(hearts >= 1);

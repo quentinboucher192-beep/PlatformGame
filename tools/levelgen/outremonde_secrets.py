@@ -1,10 +1,606 @@
-"""2.243 : les recoins qu'une forme seule atteint (Boule, Hélico, Mini, Foreuse, Géante, Poisson, Ressort, Ombre), dans toutes
-les salles, et des secrets dans les salles secrètes.
+"""2.243 : les recoins qu'une forme seule atteint (Mini, Foreuse, Boule, Géante, Poisson, Ressort, Ombre, Hélicoptère),
+dans toutes les salles ordinaires de toutes les régions, et un secret dans le secret dans les salles cachées.
 
-outremonde.py appelle poser(G) une fois, toutes les salles posées, avant les coffres. Seulement des ajouts, avec des ids
-nouveaux : rien de ce qu'une sauvegarde nomme ne bouge. G est le générateur (G.L, G.rooms, G.meta_rooms, G.hidden...).
+outremonde.py appelle poser(G) une fois, quand tout le reste est posé (les salles, les coffres, les passages des formes,
+les créatures, les embuscades, la passe Garnir) : ce qui est posé ici vient après tout, rien d'autre ne bouge. Seulement
+des ajouts, avec des ids nouveaux ; leurs éclats prennent le nom de leur place, comme les autres (« fragment_x_y »).
+
+Un recoin est un coffret de pierre posé sur un sol de la salle : un toit, deux murs, l'intérieur (2 ou 3 tuiles de haut)
+où attend la récompense (des éclats ; un cœur de cristal de temps en temps). Ce qui ferme l'un de ses murs, au pied, est
+ce que seule sa forme passe :
+
+* mini     — une fissure ou un tuyau d'une tuile (« crevice ») : le trou trop petit pour Nova ;
+* foreuse  — un mur de terre meuble (« soft_earth ») qu'elle creuse ;
+* boule    — un battant (« om_battant ») qu'une Boule lancée pousse : devant lui, sa rigole (« om_gouttiere », une
+             pente qui descend vers lui) et le sol plat où elle prend son élan ;
+* geante   — un mur fêlé (« cracked_wall ») que son poids brise (jamais près d'une bombe, qui le briserait aussi) ;
+* ombre    — une grille (« om_grille ») où elle se glisse ;
+* helico   — un nuage de poussière (« om_poussiere ») que son rotor souffle : le puits d'air, un coffret haut ;
+* poisson  — une cuve d'eau tenue par ses murs, un courant qui repousse qui n'est pas le Poisson hors du fond ;
+* ressort  — pas de coffret : une dalle en l'air, plus haut que ce qu'atteint Nova et loin de tout mur, que le
+             méga-rebond seul atteint.
+
+Une salle ordinaire (« salle », sans type du catalogue : les épreuves des salles typées restent ce qu'elles sont) reçoit au
+plus PAR_SALLE recoins, de formes différentes, dans l'ordre que tire son nom. Une salle cachée (G.hidden) en reçoit un de
+plus : un coffret plus long, coupé en deux par un second mur qu'une autre forme passe — le secret dans le secret, un cœur
+de cristal au fond.
+
+Seules les formes qu'un gardien du monde donne (metadata rooms[].forme, outremonde_formes.GARDIENS) reçoivent leurs
+recoins : un passage qu'aucune forme gagnable n'ouvre serait une fausse promesse. Une forme qui arrive plus tard (les
+Sables, la Forge…) reçoit les siens à sa livraison, dans les places restées libres ; ce qui est déjà posé ne bouge pas.
+`--secrets-toutes` les pose toutes (pour essayer, jamais pour livrer).
+
+Livré (`outremonde.py --freeze`), ce qui est posé est écrit dans LIVRES et posé de nouveau tel quel ensuite : un
+générateur qui changerait de place ne déplace pas un recoin qu'une sauvegarde nomme. Si quelque chose ajouté depuis se
+trouve sur un recoin livré, le générateur s'arrête.
+
+Chaque recoin est un passage de metadata.outremonde.passages : {"forme", "kind", "mouth", "dir", "rect", "secret": 1}
+(et "dans" : la forme du recoin qui le contient, pour le secret dans le secret). Les tests en partent
+(tests/test_outremonde_formes.cpp pour Mini, tests/test_outremonde_secrets.cpp pour les autres) : Nova atteint la
+bouche, rien de ce qui est derrière ; la forme prend tout.
 """
+import copy
+import json
+import math
+import os
+import random
+import sys
+
+T = 16
+FORMES = ("mini", "foreuse", "boule", "geante", "poisson", "ressort", "ombre", "helico")
+PAR_SALLE = 3        # au plus, dans une salle ordinaire (une forme chacun)
+MARGE_MUR = 5        # tuiles gardées libres le long des murs de la salle, devant ses portes
+LIVRES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_secrets_livres.txt")
+# Ce qui ne gêne pas un coffret (ni ne s'y trouve) : le décor, les zones.
+CALMES = ("decor", "light", "emitter", "camera_zone", "secret_area", "combat_zone", "music_zone", "dark_zone", "sign")
+LEGERS = ("oneway", "health_orb", "energy_orb", "crumble_platform")
+COEUR = 0.06         # la part des recoins ordinaires dont la récompense est un cœur de cristal (les autres : des éclats)
+
+MESSAGES = {
+    "mini": "Un recoin que seule Mini atteint !",
+    "foreuse": "Un recoin que seule la Foreuse atteint !",
+    "boule": "Un recoin que seule la Boule atteint !",
+    "geante": "Un recoin que seule la Géante atteint !",
+    "poisson": "Un recoin que seul le Poisson atteint !",
+    "ressort": "Un recoin que seul le Ressort atteint !",
+    "ombre": "Un recoin que seule l'Ombre atteint !",
+    "helico": "Un puits d'air que seul l'Hélicoptère atteint !",
+}
+DANS = "Un secret dans le secret !"
+LUMIERES = {"mini": "#c58cff", "foreuse": "#d9a066", "boule": "#f2c36b", "geante": "#ff8a5c", "poisson": "#59c8ff",
+            "ressort": "#9dff6b", "ombre": "#8a7cff", "helico": "#bfe8ff"}
+
+
+# -------------------------------------------------------------------------------------------------- the forms' shapes
+
+def gabarit(forme):
+    """(largeur intérieure, hauteur intérieure, hauteur de la porte, élan devant la porte, recul derrière) en tuiles."""
+    return {
+        "mini": (5, 2, 1, 3, 1),
+        "foreuse": (6, 2, 2, 3, 1),
+        "ombre": (6, 2, 2, 3, 1),
+        "helico": (5, 3, 2, 3, 1),     # le puits d'air : plus haut, la porte de poussière au pied
+        "geante": (6, 3, 3, 3, 1),     # elle mesure 44 px
+        "boule": (6, 2, 1, 14, 1),     # sa rigole et son élan devant le battant
+        "poisson": (7, 3, 3, 3, 1),
+        "ressort": (5, 1, 0, 3, 3),    # la dalle (5 tuiles), en l'air
+    }[forme]
+
+
+RESSORT_HAUT = 12  # tuiles du sol au dessous de la dalle : au-delà du triple saut de Nova, sous le méga-rebond (210 px)
+
+
+class Local:
+    """Ce qu'il y a autour d'une salle, en tuiles : le terrain (solide), ce qui y est posé (pris), où vont les créatures."""
+
+    def __init__(self, G, R, objets):
+        self.x0, self.y0 = R.x0 - 2, R.y0 - 2
+        self.W, self.H = R.x1 - R.x0 + 6, R.y1 - R.y0 + 6
+        self.solid = bytearray(self.W * self.H)
+        self.busy = bytearray(self.W * self.H)
+        self.leger = bytearray(self.W * self.H)  # what Nova passes from below or takes (a branch, an orb): off the box alone
+        self.bombes = []
+        self.appuis = []  # the platforms that do not move: (x0, top, x1)
+        self.betes = []  # the creatures (no guardian): never a box where one is born (one that walks into it turns back)
+        self.R = R
+        for o in objets:
+            p = o.get("props", {})
+            x0, y0, x1, y1 = tuiles(o["rect"])
+            if o["type"] == "solid":
+                self.fill(self.solid if p.get("collision", True) else self.busy, x0, y0, x1, y1)
+            elif o["type"] == "enemy" and not p.get("boss"):
+                self.betes.append(o)
+            elif o["type"] in LEGERS:
+                self.fill(self.leger, x0, y0, x1, y1)
+                if o["type"] == "oneway":
+                    self.appuis.append((x0, y0, x1))
+            elif o["type"] not in CALMES:
+                self.fill(self.busy, x0 - 1, y0 - 1, x1 + 1, y1 + 1)
+                if o["type"] == "bomb":
+                    self.bombes.append(((x0 + x1) / 2, (y0 + y1) / 2))
+
+    def fill(self, g, x0, y0, x1, y1, v=1):
+        x0, y0, x1, y1 = math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1)
+        for y in range(max(self.y0, y0), min(self.y0 + self.H, y1)):
+            a, b = max(self.x0, x0) - self.x0, min(self.x0 + self.W, x1) - self.x0
+            if a < b:
+                g[(y - self.y0) * self.W + a:(y - self.y0) * self.W + b] = bytes([v]) * (b - a)
+
+    def every(self, g, x0, y0, x1, y1, v):
+        if x0 < self.x0 or y0 < self.y0 or x1 > self.x0 + self.W or y1 > self.y0 + self.H or x0 >= x1 or y0 >= y1:
+            return False
+        want = bytes([v]) * (x1 - x0)
+        return all(g[(y - self.y0) * self.W + x0 - self.x0:(y - self.y0) * self.W + x1 - self.x0] == want for y in range(y0, y1))
+
+
+def tuiles(r):
+    x, y, w, h = r
+    return int(x // T), int(y // T), int(-(-(x + w) // T)), int(-(-(y + h) // T))
+
+
+def touche(a, b):
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+
+
+def mesures(forme, double=None):
+    """(largeur intérieure, hauteur intérieure) du coffret ; `double` : la forme de son second mur."""
+    iw, ih = gabarit(forme)[:2]
+    if double:
+        return 2 * iw + 1, max(ih, gabarit(double)[1])
+    return iw, ih
+
+
+def emprise(forme, x, F, porte_ouest, double=None):
+    """La place que prend le recoin dont le coffret commence à la colonne x, au sol F : (x0, y0, x1, y1) en tuiles, son élan
+    compris, et deux tuiles au-dessus de lui (Nova passe par-dessus)."""
+    elan, recul = gabarit(forme)[3:]
+    iw, ih = mesures(forme, double)
+    bw = iw + 2
+    if forme == "ressort":
+        return x - elan, F - RESSORT_HAUT - 6, x + bw + recul, F
+    a, b = (x - elan, x + bw + recul) if porte_ouest else (x - recul, x + bw + elan)
+    return a, F - ih - 1 - 2, b, F
+
+
+def libre(loc, forme, x, F, porte_ouest, double=None):
+    x0, y0, x1, y1 = emprise(forme, x, F, porte_ouest, double)
+    if not loc.every(loc.solid, x0, F, x1, F + 1, 1):          # un sol sous tout, l'élan compris
+        return False
+    if not loc.every(loc.solid, x0, y0, x1, F, 0) or not loc.every(loc.busy, x0, y0, x1, F, 0):
+        return False
+    if not loc.every(loc.leger, x0, y0 + 1, x1, F, 0):  # a branch over the box leaves a tile to walk on its roof
+        return False
+    if forme == "ressort":  # loin de tout mur : rien de solide à quatre tuiles de la dalle ni sous elle, jusqu'au sol
+        if not loc.every(loc.solid, x0 - 4, y0 - 2, x1 + 4, F, 0):
+            return False
+    if forme == "geante" and any(abs(bx - (x0 + x1) / 2) < 16 and abs(by - F) < 12 for bx, by in loc.bombes):
+        return False  # une bombe briserait le mur fêlé
+    return True
+
+
+# -------------------------------------------------------------------------------------------------------- laying
+
+class Pose:
+    """Ce qu'un recoin pose : ses objets (pour LIVRES), son passage."""
+
+    def __init__(self, G):
+        self.G, self.L = G, G.L
+        self.n0 = len(G.L.data["objects"])
+
+    def faits(self):
+        return self.L.data["objects"][self.n0:]
+
+
+def porte(L, forme, xd, F, dh, ih):
+    """Ce qui ferme le coffret à la colonne xd : la porte de la forme, au pied du mur, et le mur au-dessus."""
+    rect = [xd * T, (F - dh) * T, T, dh * T]
+    if forme == "mini":
+        L.obj("crevice", rect, "gameplay", {"style": "tuyau" if xd % 2 else "fissure"})
+    elif forme == "foreuse":
+        L.obj("soft_earth", rect, "gameplay")
+    elif forme == "ombre":
+        L.obj("om_grille", rect, "gameplay")
+    elif forme == "helico":
+        L.obj("om_poussiere", rect, "gameplay")
+    elif forme == "geante":
+        L.obj("cracked_wall", rect, "gameplay")
+    elif forme == "boule":
+        L.obj("om_battant", rect, "gameplay")
+    elif forme == "poisson":
+        dh = 0  # the tank's wall is whole: the water is reached from above
+    if dh < ih:
+        L.solid(xd, F - ih, xd + 1, F - dh, PIERRE, deco=False)
+
+
+def recompense(L, G, xs, F, coeur):
+    """Des éclats sur le sol de l'intérieur (colonnes xs), un cœur au fond."""
+    if coeur:
+        L.heart(xs[-1] + 0.5, F - 0.5)
+        xs = xs[:-1]
+    for x in xs:
+        L.shard(x + 0.5, F - 0.5)
+
+
+def coffret(G, forme, x, F, porte_ouest, coeur, interieure=None):
+    """Le coffret de `forme` à la colonne x (son mur ouest), au sol F. `interieure` : la forme du second mur (le secret dans
+    le secret) — le coffret est deux fois plus long, ce mur au milieu. Rend les passages (le premier : l'extérieur)."""
+    L = G.L
+    dh = gabarit(forme)[2]
+    iw = gabarit(forme)[0]
+    way = 1 if porte_ouest else -1
+    if forme == "ressort":
+        return [dalle(G, x, F, coeur)]
+    n, ih = mesures(forme, interieure)
+    bw = n + 2
+    xa, xb = x, x + bw - 1                  # its two walls
+    xd, xback = (xa, xb) if porte_ouest else (xb, xa)
+    if forme != "poisson":                  # the tank is open above
+        L.solid(x, F - ih - 1, x + bw, F - ih, PIERRE, deco=False)  # the roof
+    L.solid(xback, F - ih, xback + 1, F, PIERRE, deco=False)
+    porte(L, forme, xd, F, dh, ih)
+    inner = [c for c in range(xa + 1, xb)]  # the inside's columns
+    if not porte_ouest:
+        inner.reverse()                     # from the door to the back
+    passages = []
+    if forme == "poisson":
+        passages.append(cuve(G, xa, xb, F, ih, porte_ouest, coeur))
+        return passages
+    if forme == "boule":
+        rigole(G, xd, F, way)
+    if interieure:
+        mid = inner[iw]                     # the second wall
+        idh = gabarit(interieure)[2]
+        porte(L, interieure, mid, F, idh, ih)
+        a, b = inner[:iw], inner[iw + 1:]
+        recompense(L, G, a[1:-1:2], F, False)
+        recompense(L, G, b[1::2], F, True)
+        L.light((min(b) + max(b) + 1) / 2, F - 1, LUMIERES[interieure], 70, 0.2)
+        L.secret(min(b), F - ih, max(b) + 1, F, DANS)
+        passages.append(passage(forme, bouche(xd, way), F, way, (min(a), F - ih, max(a) + 1, F), x))
+        passages.append(dict(passage(interieure, bouche(mid, way), F, way, (min(b), F - ih, max(b) + 1, F), x), dans=forme))
+    else:
+        recompense(L, G, inner[1:-1:2] if forme != "helico" else inner[1::2], F, coeur)
+        passages.append(passage(forme, bouche(xd, way), F, way, (min(inner), F - ih, max(inner) + 1, F), x))
+    L.light((min(inner) + max(inner) + 1) / 2, F - ih + 0.5, LUMIERES[forme], 80, 0.2)
+    L.secret(min(inner), F - ih, max(inner) + 1, F, MESSAGES[forme])
+    return passages
+
+
+def rigole(G, xd, F, way):
+    """La rigole de la Boule, devant le battant : au bout de l'élan une marche de deux tuiles (elle y saute : 40 px), puis
+    une pente qui en descend vers lui (elle y prend de la vitesse), puis quatre tuiles de sol plat."""
+    if way > 0:
+        s0, x0, x1 = xd - 14, xd - 12, xd - 4
+    else:
+        s0, x0, x1 = xd + 13, xd + 5, xd + 13
+    G.L.solid(s0, F - 2, s0 + 2, F, PIERRE, deco=False)
+    G.L.obj("om_gouttiere", [x0 * T, (F - 2) * T, (x1 - x0) * T, 2 * T], "gameplay", {"style": "pente", "flip": way > 0})
+
+
+def cuve(G, xa, xb, F, ih, porte_ouest, coeur):
+    """Le Poisson : la cuve pleine d'eau (tenue par ses murs et le sol), ouverte en haut d'une tuile sous son toit, un
+    courant au fond qui repousse vers le haut qui n'est pas le Poisson ; la récompense au fond, côté de son mur plein."""
+    L = G.L
+    L.liquid(xa + 1, xb, F - ih + 1, F, "water")
+    inner = list(range(xa + 1, xb)) if porte_ouest else list(range(xb - 1, xa, -1))
+    L.current(min(inner), F - ih + 1, max(inner) + 1, F, "up", 360)
+    recompense(L, G, inner[2::2], F, coeur)
+    way = 1 if porte_ouest else -1
+    return passage("poisson", bouche(xa if porte_ouest else xb, way), F, way, (min(inner), F - ih + 1, max(inner) + 1, F), xa)
+
+
+def dalle(G, x, F, coeur):
+    """Le Ressort : une dalle de cinq tuiles, son dessous RESSORT_HAUT tuiles au-dessus du sol, la récompense dessus."""
+    L = G.L
+    y = F - RESSORT_HAUT
+    L.solid(x, y, x + 5, y + 1, PIERRE, deco=False)
+    recompense(L, G, [x + 1, x + 2, x + 3], y, coeur)
+    L.light(x + 2.5, y - 1, LUMIERES["ressort"], 80, 0.2)
+    L.secret(x, y - 3, x + 5, y, MESSAGES["ressort"])
+    return passage("ressort", x - 1.5, F, 1, (x, y - 3, x + 5, y), x)
+
+
+def bouche(xd, way):
+    """Where Nova stands before the wall at column xd that she goes through `way`: her middle a tile and a half off its face."""
+    return xd + 0.5 - way * 2.0
+
+
+def passage(forme, mouth_x, floor, way, rect, x):
+    x0, y0, x1, y1 = rect
+    return {"forme": forme, "kind": KINDS[forme], "mouth": [mouth_x * T, floor * T], "dir": way,
+            "rect": [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T], "secret": 1}
+
+
+KINDS = {"mini": "cage", "foreuse": "terre", "boule": "battant", "geante": "fele", "poisson": "cuve", "ressort": "dalle",
+         "ombre": "grille", "helico": "puits"}
+PIERRE = "ruin_stone"
+
+
+# ---------------------------------------------------------------------------------------------------------- choice
+
+def offertes(G):
+    """Les formes qu'un gardien du monde donne (ce qu'une partie peut gagner)."""
+    import outremonde_formes
+    f = {m.get("forme") for m in G.meta_rooms if m.get("forme")}
+    f |= {v for k, v in outremonde_formes.GARDIENS.items() if k in G.rooms}
+    if "--secrets-toutes" in sys.argv:
+        f |= set(FORMES)
+    return [x for x in FORMES if x in f]
+
+
+def ordre(rid):
+    """L'ordre des formes d'une salle, tiré de son nom seul."""
+    rng = random.Random("outremonde secrets " + rid)
+    o = list(FORMES)
+    rng.shuffle(o)
+    return o, rng
+
+
+def sols(G, R):
+    """Les rangées de sol de la salle à essayer : son sol ; une salle de la Mer de nuages (sans sol) : ses nuages, du bas
+    vers le haut."""
+    return list(range(R.F, R.Y0 + 8, -1))
+
+
+def placer(G, R, loc, forme, rng, double=None):
+    """(x, F, porte à l'ouest) pour le recoin, ou None : sur le premier sol qui en a, une place tirée au hasard parmi celles
+    qui conviennent."""
+    bw = mesures(forme, double)[0] + 2 if forme != "ressort" else 5
+    ouest = rng.random() < 0.5
+    for F in sols(G, R):
+        for porte_ouest in (ouest, not ouest):
+            xs = [x for x in range(R.X0 + MARGE_MUR, R.x1 - MARGE_MUR - bw)
+                  if libre(loc, forme, x, F, porte_ouest, double) and dans_salle(R, *emprise(forme, x, F, porte_ouest, double))]
+            rng.shuffle(xs)
+            for x in xs:
+                plan = ecarter(loc, emprise(forme, x, F, porte_ouest, double))
+                if plan is not None:
+                    return x, F, porte_ouest, plan, None, None
+    if forme in ("ressort", "poisson"):
+        return None
+    return creuse(G, R, loc, forme, rng, double) or perche(G, R, loc, forme, rng, double)
+
+
+def perche(G, R, loc, forme, rng, double=None):
+    """Le coffret en l'air, sur une dalle à lui, posée à deux tuiles d'une plateforme qui ne bouge pas (une branche, un nuage),
+    à sa hauteur (Nova y saute), la porte du côté de cette plateforme ; rien dessous à cinq tuiles (il ne coupe pas la
+    montée). La Mer de nuages, qui n'a pas de sol, n'a que ceux-là. (x, F, porte à l'ouest, plan, (x0, x1) de la dalle) ou None."""
+    bw = mesures(forme, double)[0] + 2
+    elan = gabarit(forme)[3]
+    appuis = list(loc.appuis)
+    rng.shuffle(appuis)
+    for a0, F, a1 in appuis:
+        for porte_ouest in (True, False):
+            x = a1 + 2 + elan if porte_ouest else a0 - 2 - elan - bw
+            e = emprise(forme, x, F, porte_ouest, double)
+            x0, y0, x1, _ = e
+            if not dans_salle(R, x0, y0, x1, F + 2):
+                continue
+            if not loc.every(loc.solid, x0, y0, x1, F + 2, 0) or not loc.every(loc.busy, x0, y0, x1, F + 2, 0) \
+                    or not loc.every(loc.leger, x0, y0, x1, F + 2, 0):
+                continue
+            # Nothing to jump from under it (it would cap the way up), and the room's floor far enough below.
+            if not loc.every(loc.leger, x0, F + 2, x1, F + 7, 0) or not loc.every(loc.solid, x0, F + 2, x1, F + 7, 0) \
+                    or not loc.every(loc.busy, x0, F + 2, x1, F + 7, 0):
+                continue
+            plan = ecarter(loc, (x0, y0, x1, F + 2))
+            if plan is not None:
+                return x, F, porte_ouest, plan, (x0, x1), None
+    return None
+
+
+def sous(loc, e):
+    x0, y0, x1, y1 = e
+    return [o for o in loc.betes if touche(o["rect"], [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T])]
+
+
+def creuse(G, R, loc, forme, rng, double=None):
+    """Dans la roche : un coffret creusé dans un massif de la salle (une salle cachée est une chambre dans la roche), la porte
+    au ras de son sol, contre un sol libre où Nova se tient. (x, F, porte à l'ouest, [], None, rectangle creusé) ou None."""
+    iw, ih = mesures(forme, double)
+    bw = iw + 2
+    elan = 2  # Nova's place before its door
+    if forme == "boule":
+        return None  # her run-up asks for a floor
+    ouest = rng.random() < 0.5
+    for F in sols(G, R):
+        for porte_ouest in (ouest, not ouest):
+            xs = []
+            for x in range(R.X0 + 2, R.x1 - 2 - bw):
+                r0, r1 = (x, x + bw + 1) if porte_ouest else (x - 1, x + bw)  # its rock, a column more at its back
+                a0, a1 = (x - elan, x) if porte_ouest else (x + bw, x + bw + elan)  # where Nova stands in front of it
+                if not dans_salle(R, min(r0, a0), F - ih - 2, max(r1, a1), F):
+                    continue
+                if not loc.every(loc.solid, r0, F - ih - 2, r1, F + 1, 1) or not loc.every(loc.busy, r0, F - ih - 2, r1, F, 0):
+                    continue
+                if not loc.every(loc.solid, a0, F - 3, a1, F, 0) or not loc.every(loc.solid, a0, F, a1, F + 1, 1) \
+                        or not loc.every(loc.busy, a0, F - 3, a1, F, 0) or not loc.every(loc.leger, a0, F - 3, a1, F, 0):
+                    continue
+                if sous(loc, (a0, F - 3, a1, F)):
+                    continue
+                xs.append(x)
+            if xs:
+                x = rng.choice(xs)
+                return x, F, porte_ouest, [], None, (x, F - ih - 1, x + bw, F)
+    return None
+
+
+def carve(L, x0, y0, x1, y1):
+    """Vide [x0, x1) x [y0, y1) (tuiles) du terrain : chaque solide touché est coupé en quatre morceaux au plus, le premier
+    sous son id et à sa place dans la liste (comme outremonde_formes.carve)."""
+    for o in list(L.data["objects"]):
+        if o["type"] != "solid" or not o.get("props", {}).get("collision", True):
+            continue
+        a, b, c, e = tuiles(o["rect"])
+        if x1 <= a or x0 >= c or y1 <= b or y0 >= e:
+            continue
+        pieces = []
+        if b < y0:
+            pieces.append((a, b, c, y0))
+        if y1 < e:
+            pieces.append((a, y1, c, e))
+        if a < x0:
+            pieces.append((a, max(b, y0), x0, min(e, y1)))
+        if x1 < c:
+            pieces.append((x1, max(b, y0), c, min(e, y1)))
+        if not pieces:
+            L.data["objects"].remove(o)
+            continue
+        for i, (pa, pb, pc, pe) in enumerate(pieces):
+            rect = [float(pa * T), float(pb * T), float((pc - pa) * T), float((pe - pb) * T)]
+            if i == 0:
+                o["rect"] = rect
+            else:
+                L.obj("solid", rect, o["layer"], dict(o.get("props", {})))
+
+
+def ecarter(loc, e):
+    """The creatures stay where they are born (a save's history checks them: tests/test_outremonde.cpp): [] when none is
+    born on the place `e` (tiles, with a tile around), None otherwise."""
+    return None if sous(loc, e) else []
+
+
+def dans_salle(R, x0, y0, x1, y1):
+    return R.X0 + 2 <= x0 and x1 <= R.x1 - 2 and R.Y0 + 1 <= y0 and y1 <= R.F
+
+
+def reserver(loc, forme, x, F, porte_ouest, double=None):
+    x0, y0, x1, y1 = emprise(forme, x, F, porte_ouest, double)
+    loc.fill(loc.busy, x0 - 2, y0 - 1, x1 + 2, F + 1)
+
+
+# ------------------------------------------------------------------------------------------------------ delivered
+
+def _charger():
+    if not os.path.exists(LIVRES):
+        return {}
+    with open(LIVRES, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def poser(G):
-    pass
+    """Les recoins du monde. Rend la liste des passages (metadata.outremonde.passages), à ajouter à ceux des formes."""
+    L, rooms = G.L, G.rooms
+    ox, oy = G.SEUIL[0] * G.CW * T, G.SEUIL[1] * G.CH * T
+    formes = offertes(G)
+    livres = _charger()
+    salles = livres.get("salles", {})
+    meta = {m["id"]: m for m in G.meta_rooms}
+    hidden = set(G.hidden)
+    ordinaires = sorted(r for r, m in meta.items() if r in rooms and "type" not in m and (m["kind"] == "salle" or r in hidden))
+    # What stands near each room (an index by cell): its own pieces, its neighbours' walls.
+    index = {}
+    for o in L.data["objects"]:
+        a, b, c, e = tuiles(o["rect"])
+        for cx in range(a // G.CW, (c - 1) // G.CW + 1):
+            for cy in range(b // G.CH, (e - 1) // G.CH + 1):
+                index.setdefault((cx, cy), []).append(o)
+    autres = [p["rect"] for p in getattr(G, "passages", [])]  # the forms' passages, laid before: nothing on them
+    out, compte, coeurs = [], {}, 0
+    neuf = {}
+    for rid in ordinaires:
+        R = rooms[rid]
+        vus, objets = set(), []
+        for cx in range(R.x0 // G.CW - 1, R.x1 // G.CW + 1):
+            for cy in range(R.y0 // G.CH - 1, R.y1 // G.CH + 1):
+                for o in index.get((cx, cy), []):
+                    if id(o) not in vus:
+                        vus.add(id(o))
+                        objets.append(o)
+        loc = Local(G, R, objets)
+        for a, b, c, e in [tuiles(r) for r in autres]:
+            loc.fill(loc.busy, a - 3, b - 2, c + 3, e + 1)
+        for r in R.calmes:  # what a room's own trial keeps clear (px)
+            loc.fill(loc.busy, *tuiles(r))
+        for hx, way in R.holes:  # under a hole of its ceiling, Nova drops in; on one of its floor, she drops out
+            loc.fill(loc.busy, hx - 3, R.Y0, hx + G.HOLE_W + 3, R.F + 1)
+        if R.balise is not None:
+            loc.fill(loc.busy, R.balise - 6, R.F - 8, R.balise + 6, R.F)
+        mes = []
+        # Delivered first, as they were: nothing may stand on them since.
+        for item in salles.get(rid, []):
+            mes.append(item["forme"])
+            x, F, w = item["place"]
+            e = emprise(item["forme"], x + G.SEUIL[0] * G.CW, F + G.SEUIL[1] * G.CH, w, item.get("double"))
+            if item.get("creux"):  # dug in the rock: dug again (the rock is the room's, not the save's)
+                c = item["creux"]
+                creux = (c[0] + G.SEUIL[0] * G.CW, c[1] + G.SEUIL[1] * G.CH, c[2] + G.SEUIL[0] * G.CW, c[3] + G.SEUIL[1] * G.CH)
+                carve(G.L, *creux)
+                loc.fill(loc.solid, *creux, v=0)
+            for o in item["objets"]:
+                r = [o["rect"][0] + ox, o["rect"][1] + oy] + list(o["rect"][2:])
+                if o["type"] not in CALMES and any(touche(r, q["rect"]) for q in objets if q["type"] not in CALMES and q["type"] != "enemy"):
+                    sys.exit("%s : le recoin %s livré (outremonde_secrets_livres.txt) a quelque chose sur sa place, posé depuis.\n"
+                             "Ce qui est livré ne bouge jamais : pose cet objet ailleurs. Rien n'a été écrit." % (rid, item["forme"]))
+                L.obj(o["type"], r, o["layer"], copy.deepcopy(o.get("props")))
+            for p in item["passages"]:
+                p = copy.deepcopy(p)
+                p["mouth"] = [p["mouth"][0] + ox, p["mouth"][1] + oy]
+                p["rect"] = [p["rect"][0] + ox, p["rect"][1] + oy] + list(p["rect"][2:])
+                out.append(p)
+                loc.fill(loc.busy, *[v - 2 for v in tuiles(p["rect"])[:2]], *[v + 2 for v in tuiles(p["rect"])[2:]])
+            reserver(loc, item["forme"], x + G.SEUIL[0] * G.CW, F + G.SEUIL[1] * G.CH, w, item.get("double"))
+            if item.get("dalle"):
+                loc.fill(loc.busy, item["dalle"][0] + G.SEUIL[0] * G.CW - 2, F + G.SEUIL[1] * G.CH, item["dalle"][1] + G.SEUIL[0] * G.CW + 2, F + G.SEUIL[1] * G.CH + 3)
+        # Then those its forms ask for and it has no place for yet, in its own order.
+        o, rng = ordre(rid)
+        veut = PAR_SALLE + (1 if rid in hidden else 0)
+        essais = []  # (forme, the form of its second wall): a hidden room's secret in the secret first, then one per form
+        if rid in hidden and not any(i.get("double") for i in salles.get(rid, [])):
+            for forme in o:
+                inner = [f for f in o if f in formes and f != forme and f not in ("ressort", "poisson", "geante")]
+                if forme != "mini" and "mini" in inner:
+                    inner = ["mini"]  # Mini's walk takes all of what is behind her crack: she is the inner one when she can be
+                if forme in formes and inner and forme not in ("ressort", "poisson", "boule"):
+                    essais.append((forme, inner[0]))
+        essais += [(forme, None) for forme in o]
+        fait_double = False
+        for forme, double in essais:
+            if len(mes) >= veut:
+                break
+            if forme not in formes or (forme in mes and not double) or (double and fait_double):
+                continue
+            seed = random.Random("outremonde secrets %s %s%s" % (rid, forme, " " + double if double else ""))
+            at = placer(G, R, loc, forme, seed, double=double)
+            if at is None:
+                continue
+            fait_double = fait_double or bool(double)
+            x, F, w, plan, slab, creux = at
+            coeur = not double and seed.random() < COEUR
+            if creux:
+                carve(G.L, *creux)
+                loc.fill(loc.solid, *creux, v=0)
+            p0 = Pose(G)
+            if slab:
+                G.L.solid(slab[0], F, slab[1], F + 1, G.NUAGE[0] if G.region(rid) == "nuages" else PIERRE, deco=False)
+            ps = coffret(G, forme, x, F, w, coeur, interieure=double)
+            faits = p0.faits()
+            coeurs += sum(q["type"] == "heart_container" for q in faits)
+            reserver(loc, forme, x, F, w, double)
+            if slab:
+                loc.fill(loc.busy, slab[0] - 2, F, slab[1] + 2, F + 3)
+            mes.append(forme)
+            compte[forme] = compte.get(forme, 0) + 1
+            out.extend(ps)
+            neuf.setdefault(rid, []).append({
+                "forme": forme, "place": [x - G.SEUIL[0] * G.CW, F - G.SEUIL[1] * G.CH, w], **({"double": double} if double else {}),
+                **({"dalle": [slab[0] - G.SEUIL[0] * G.CW, slab[1] - G.SEUIL[0] * G.CW]} if slab else {}),
+                **({"creux": [creux[0] - G.SEUIL[0] * G.CW, creux[1] - G.SEUIL[1] * G.CH, creux[2] - G.SEUIL[0] * G.CW,
+                              creux[3] - G.SEUIL[1] * G.CH]} if creux else {}),
+                "objets": [{"type": q["type"], "layer": q["layer"], "rect": [q["rect"][0] - ox, q["rect"][1] - oy] + list(q["rect"][2:]),
+                            **({"props": q["props"]} if q.get("props") else {})} for q in faits],
+                "passages": [{**p, "mouth": [p["mouth"][0] - ox, p["mouth"][1] - oy],
+                              "rect": [p["rect"][0] - ox, p["rect"][1] - oy] + list(p["rect"][2:])} for p in ps]})
+    print("secrets (2.243) : formes %s ; %d recoins livrés, %d nouveaux (%s), %d cœurs, %d secrets dans le secret"
+          % (", ".join(formes) or "aucune", sum(len(v) for v in salles.values()), sum(compte.values()),
+             ", ".join("%s %d" % kv for kv in sorted(compte.items())), coeurs, sum(1 for p in out if p.get("dans"))))
+    if "--freeze" in sys.argv and neuf:
+        if "--secrets-toutes" in sys.argv:
+            sys.exit("--secrets-toutes est pour essayer : pas de --freeze avec lui. Rien n'a été écrit.")
+        for rid, items in neuf.items():
+            salles.setdefault(rid, []).extend(items)
+        with open(LIVRES, "w", encoding="utf-8") as f:  # one room a line
+            f.write('{"salles": {\n' + ",\n".join(json.dumps(k, ensure_ascii=False) + ": " + json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+                                                    for k, v in sorted(salles.items())) + "\n}}\n")
+        print("secrets : écrits dans outremonde_secrets_livres.txt (livrés)")
+    return out

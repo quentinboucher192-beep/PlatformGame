@@ -1244,6 +1244,26 @@ Nova, un peu plus large : ses bras en vol) — ce que Nova passe debout, elle le
   clips de Nova en alias).
 * Elle ne change rien sans elle (même preuve que les autres formes).
 
+### Les recoins des formes dans toutes les salles (2.243)
+
+`tools/levelgen/outremonde_secrets.py` (`poser(G)`, appelé par `outremonde.py` après tout le reste : coffres, passages
+des formes, créatures, Garnir) pose dans les salles ordinaires de toutes les régions (sans type du catalogue) jusqu'à
+trois recoins, de formes différentes, dans l'ordre que tire le nom de la salle. Un recoin est un coffret de pierre (sur
+le sol, sur une dalle à deux tuiles d'une plateforme fixe, ou creusé dans un massif de roche) ; au pied d'un de ses
+murs, ce que sa forme seule passe : une fissure ou un tuyau (Mini), de la terre meuble (Foreuse), un battant précédé de
+sa rigole et de son élan (Boule), un mur fêlé loin de toute bombe (Géante), une grille (Ombre), un nuage de poussière
+(Hélicoptère : le puits d'air) ; une cuve d'eau à courant (Poisson) ; une dalle hors de portée sous le méga-rebond
+(Ressort). Dedans : des éclats, parfois un cœur de cristal. Une salle cachée en reçoit un de plus, coupé par un second
+mur d'une autre forme : le secret dans le secret, un cœur au fond.
+
+* Seules les formes qu'un gardien du monde donne reçoivent leurs recoins (aujourd'hui Mini et l'Hélicoptère) ; une forme
+  qui arrive avec sa région reçoit les siens à sa livraison, dans les places restées libres. `--secrets-toutes` les pose
+  toutes, pour essayer.
+* Jamais sur un passage, un objet, une créature (son lieu de naissance ne bouge pas), devant une porte, sous un trou.
+* Chaque recoin est un passage (`metadata.outremonde.passages`, `"secret": 1`, `"dans"` pour le secret dans le secret).
+  `cosmic_tests "secrets"` : Nova atteint la bouche et rien derrière ; la forme prend tout.
+* Livrés (`--freeze`), ils sont écrits dans `outremonde_secrets_livres.txt` et posés de nouveau tels quels.
+
 ### Les réglages des formes (Admin › Config › Formes de Nova)
 
 Chaque nombre qui règle une forme est un **réglage nommé** (`game/outremonde/FormesReglages.h/.cpp`, la même table
