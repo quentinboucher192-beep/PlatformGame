@@ -736,6 +736,36 @@ travers, mais ses attaques continuent.
     elle reste touchable tout ce temps. Ne pas faire reposer une salle à Bercelame sur la seule Affleurine ;
   * l'antre du Léviathan pâle : 56 cases sur 18, au sec, des perchoirs de 144 px de haut au plus.
 
+#### Les salles des Lacs (`tools/levelgen/outremonde_lacs.py`)
+
+* La grille tient en six rangées, de 77 à 82, sous les Conduits (71 à 76), qui s'y raccordent par leur seul bord : 40
+  salles et le gouffre du Léviathan pâle (lettre `L`). Le fichier est `data/outremonde/lacs.json` ; un tuyau de couture y
+  descend depuis les Conduits. La région ne s'ouvre qu'après les Conduits (`--ouvrir conduits --ouvrir lacs`).
+* Chaque salle tient d'un genre, jamais le même que sa voisine : `ilots` (des piliers et l'eau entre eux), `courants`
+  (des courants qui portent d'un pilier à l'autre), `poches` (des murs pendus du plafond qui plongent sous l'eau, une
+  poche d'air en cloche derrière chacun), `bulles` (des bulles d'eau en l'air, d'où l'on bondit), `vagues` (un bassin
+  qui gonfle, ses berges plus hautes que sa crête), `grotte` (au sec, des marches et une niche que seule la Géante ouvre)
+  et `ondoyelle` (les trois plus grands lacs, où attendent les Ondoyelles à apprivoiser). La salle d'entrée est une
+  grotte. Tout bassin est tenu sur ses côtés et tout son dessous (`tests/test_liquid_containment.cpp`), jamais par un
+  faux mur.
+* Le chemin obligé descend du gouffre vers l'entrée de la région : la tablette du **Ralenti temporel** (`time_slow`) est
+  posée sur ce chemin, dans l'avant-dernière salle avant le gardien, sur un socle de pierre ; à côté, si la place y est,
+  une leçon (deux lasers qui battent, un pilon d'acier) et un panneau qui l'explique. Le Ralenti ouvre la Cité des
+  engrenages.
+* Trois coffres de bois (loot de bois) au bout de culs-de-sac hors du chemin, leurs clés de bronze sur le chemin ; coffres
+  et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
+* Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
+  cœur) sont du genre `poches` d'office.
+* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le même
+  dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, un seul gros (Tufarque ou Buvonde) par salle ;
+  Tirecoque seulement sur un dessus de 30 cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une
+  vraie orbe d'énergie sur un autre dessus de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au
+  plus) seulement s'il y a déjà deux bêtes de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le
+  Léviathan pâle dans son antre, dont le sol est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de
+  sa ronde, et le cœur de cristal qu'il garde apparaît près de la porte à sa défaite.
+* Décor : roche `pale_limestone` (calcaire mauve pâle), corniches `calcite_ledge`, fonds `backgrounds/outremonde_lacs`
+  (`tools/assetgen/environment/outremonde_lacs.py`, `tools/levelgen/outremonde_decors.py`).
+
 ### La Mer de nuages (2.236)
 
 Les trois premières créatures de la sixième région, posées dans ses salles dès leur arrivée (`peupler_nuages` dans
@@ -893,6 +923,21 @@ annonce. Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
 * À placer avec soin, le jour où la région a ses salles : `nouette.json` avant `bobinelle.json` et le gardien (qui la font
   naître) ; une Redite seulement dans une salle où Nova entre près d'elle (l'écho suit Nova partout où elle va) ; Chapelet et
   Valvule dans une salle assez large pour leur ronde (64 px) et leur anneau (130 px).
+
+**Les salles** (`tools/levelgen/outremonde_coeur.py`, rangées 119 à 123 de la grille, fichier `data/outremonde/coeur.json`) :
+35 salles et la chambre du Cœur (lettre `Z` de la grille, l'antre « chambre », par une porte sur son côté). Chaque salle
+est une tresse de deux gestes de deux régions d'avant, sur un sol où l'on marche toujours d'un passage à l'autre, ce qu'ils
+gardent en hauteur : `pouls` (dalles qui battent, `beat_platform`, deux battements par mesure, sur des tapis de chair),
+`souffle` (le vent des Conduits au sol, des corniches de scorie qui cèdent au-dessus), `fils` (plateformes qui courent le
+long d'un fil tendu entre deux tresses, piliers de pierre chair), `envol` (une colonne d'air jusqu'à une tresse haute),
+`vannes` (deux tuyaux du sol à une corniche haute, des dalles qui battent pour y monter aussi) ; deux voisines n'ont jamais
+le même. Les huit corps : chaque salle ordinaire reçoit ses recoins à forme (`outremonde_secrets.py`). Aucune tablette ;
+trois coffres hors du chemin (deux de bois, un de fer), leurs clés sur le chemin. Les créatures tournent d'une salle à
+l'autre (chacune du bestiaire est rencontrée), Chapelet et Valvule dans les salles de deux cases et plus. La chambre : Le
+Cœur lui-même endormi au fond, quatre tresses pour quitter le sol quand il bat, la musique `singularis_boss.ogg`, le cœur de
+cristal sur le palier de la porte une fois vaincu ; il ne donne rien d'autre. Essai : `python3 tools/levelgen/outremonde.py
+--ouvrir coeur` — tant que les Cavernes de cristal (rangées 113 à 118) n'existent pas, l'essai pose le Cœur juste sous la
+dernière rangée du monde pour l'y accrocher (jamais livré ainsi : `OUVERTE = True` attend les régions au-dessus de lui).
 
 ### Le trou noir (simulation 47)
 
