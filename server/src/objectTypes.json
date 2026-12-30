@@ -582,7 +582,7 @@
     255,
     255
    ],
-   "help": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus.",
+   "help": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus. Ralenti temporel : herse d'horloge levée le temps d'un ralenti lancé près d'elle (12 cases), retombée ensuite.",
    "id": "power_gate",
    "layer": "gameplay",
    "name": "Obstacle à pouvoir",
@@ -597,7 +597,8 @@
       "Bouclier (rideau de plasma)",
       "Impulsion (rocher fissuré)",
       "Téléportation (barrière de phase)",
-      "Frappe sismique (sol fissuré)"
+      "Frappe sismique (sol fissuré)",
+      "Ralenti temporel (herse d'horloge)"
      ],
      "options": [
       "dash",
@@ -605,7 +606,8 @@
       "shield",
       "impulse",
       "teleport",
-      "ground_pound"
+      "ground_pound",
+      "time_slow"
      ],
      "since": "2.172.0",
      "type": "enum"
