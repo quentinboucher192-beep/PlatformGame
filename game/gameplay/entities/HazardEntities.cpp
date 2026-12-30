@@ -165,7 +165,7 @@ void LiquidEntity::render(RenderContext& ctx) {
     }
     if (!tex_) return;
     if (swell_.on()) {  // simulation 48: its waves, drawn from the very surface that hurts
-        drawSwellPool(ctx, box, kind_, *tex_, swell_, swellClock_, ctx.time, ctx.editor);
+        drawSwellPool(ctx, box, kind_, *tex_, swell_, swellClock_, ctx.time);
         return;
     }
     float amp = obj_.prop<float>("waveHeight", 1.0f);
