@@ -875,6 +875,43 @@ le vide.
   des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
   3 Givrons).
 
+### Les Jardins à l'envers (bestiaire)
+
+Le bestiaire de la huitième région est livré avant ses salles, comme ceux des Conduits et de la Forge : ses créatures sont
+dans les éditeurs (dossier « Outremonde › Jardins à l'envers »), pas encore dans le monde. Elles portent
+`"outremonde": "jardins"`. Un jardin qui a poussé du plafond, où la pluie remonte ; les créatures pendues au plafond volent
+sur place (`flying`, `stationary`). Leurs règles sont déjà toutes dans le moteur (aucune version de la simulation ne change).
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Bruinelle | sol, garde ses distances | ses trois gouttes partent à l'horizontale puis remontent (gravité négative) : de loin elles passent au-dessus de Nova ; de près, ne pas sauter ; au plafond, elles viennent la chercher |
+| Ressorelle | sol, sautille | sa corolle est un ressort (`bouncyTop`, élan 640) : lui sauter sur la tête relance Nova très haut ; mieux vaut la garder en vie |
+| Fauchette | pendue au plafond | une lame de pétales traverse la salle (`sweep`) : basse, sauter ; haute, rester au sol |
+| Limaçonne | sol, lente | elle roule dans sa coquille en rebondissant sur les murs (`shell`), blindée pendant le roulement, sonnée et fragile ensuite |
+| Pollinaire | vol, garde ses distances | deux cercles de pollen suivent Nova puis se figent ; une graine tombe sur chacun (`missile`) : bouger |
+| Pendeloque | pendue au plafond | ses graines lourdes tombent et prennent racine en mines (`mine`) : ne pas marcher sur les pousses |
+| Treillade | treillage fixe | deux murs de treillage autour de Nova, des pétales tombent entre eux (`cage`) : sortir avant qu'ils se ferment |
+| Courtilière | sol, patrouille | une bosse court sous le sol jusqu'à Nova, puis une racine jaillit (`tracker`) : changer de place |
+| **Le Jardinier renversé** | gardien (`jardinier_renverse`), vol | 84 points de vie, trois phases, sept attaques ; jamais un giga-boss |
+
+Le Jardinier renversé pend du plafond par les racines de ses bottes, tête en bas, arrosoir dans une main (il verse vers le
+haut), cisaille dans l'autre. Ses phases (seuils 100, 66 et 33 %) : **Le potager suspendu** (Coup de sécateur, Arrosoir
+renversé, Graines minées), **L'arène bascule** (Coup de sécateur, Arrosoir renversé, Semis, Treillage) et **La grande
+taille** (toutes, par deux). « L'arène bascule » : la salle de son antre pose une zone de gravité inversée que l'événement
+`bossPhase` (phase 2) allume ; Nova se bat alors au plafond, sous la pluie qui monte. À bout de vie, l'Averse montante
+(`finalAttacks`) : neuf gouttes à l'horizontale qui remontent d'un coup. Le Semis fait pousser deux Bruinelles (trois au plus).
+
+* Outils : `tools/contentgen/outremonde.py` (`jardins()`, `jardinier_renverse()`), les planches
+  `tools/assetgen/characters/outremonde_<id>.py` (kit `om_kit_jardins` : une tige au sommet de chaque créature, une goutte
+  de rosée qui monte au-dessus d'elle, un cœur orchidée), les tirs `goutte_montante`, `petale` et `graine_lourde` sur leur
+  planche (`tools/assetgen/outremonde_projectiles_jardins.py`). Pas de parties de coup pour le gardien.
+* À placer avec soin, le jour où la région a ses salles : `bruinelle.json` avant `jardinier_renverse.json` (qui l'invoque) ;
+  la Fauchette et la Pendeloque sous un plafond plein, le haut de leur boîte contre lui ; la Ressorelle là où son rebond
+  mène quelque part ; la Limaçonne entre deux murs à 200 px au moins l'un de l'autre.
+* ×4 des planches : `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER bruinelle ressorelle
+  fauchette limaconne pollinaire pendeloque treillade courtiliere jardinier_renverse` et
+  `python3 tools/assetgen/outremonde_projectiles_jardins.py --scale 4 --out DOSSIER` (hors du dépôt).
+
 ### Le Ciel des épaves (bestiaire)
 
 Le bestiaire de la région facultative des hauteurs est livré avant ses salles, comme ceux des Conduits, des Sables et de la
@@ -1054,7 +1091,7 @@ coup (comme les champions des Racines) : tout son corps se frappe.
 
 * **Le décor** (`tools/levelgen/outremonde_decors.py`, `"archipel"` ; dessiné par `tools/assetgen/environment/outremonde_archipel.py`) :
   le régolithe lunaire (`moon_regolith`, roche pâle poudrée sur le dessus, cratères sur les variantes), l'éclat de lune
-  (`moon_shard`, rangée 17 de `platforms.png` : une dalle de pierre de lune, une veine d'opale dessous), et la nuit du vide en
+  (`moon_shard`, rangée 18 de `platforms.png` : une dalle de pierre de lune, une veine d'opale dessous), et la nuit du vide en
   cinq plans (ciel et bande de galaxie, petites lunes lointaines, la grande lune à anneau, rochers à la dérive en haut et en
   bas, poussière d'étoiles devant). Le ×4, hors du dépôt : `python3 tools/assetgen/environment/outremonde_archipel.py --scale 4 --out DOSSIER`.
 * **Les salles** (`tools/levelgen/outremonde_archipel.py`, rangées 101 à 106, fichier `data/outremonde/archipel.json`) : 35 à 36 salles

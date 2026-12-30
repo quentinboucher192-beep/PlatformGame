@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <optional>
 #include <string_view>
 
@@ -49,6 +50,11 @@ struct LiquidLook {
 /// light (the tide's crests, the acid's glow).
 LiquidLook liquidLook(std::string_view look, Color accent);
 
+/// The look of a pool (an object « liquid » of `kind`: water, lava, acid, icewater), the same as every other body of
+/// liquid in the game: the lava's and the acid's own, the water's from the dark water's sheet in its own colours.
+/// `waveHeight`: its « waveHeight » (its swell's height).
+LiquidLook liquidPoolLook(std::string_view kind, float waveHeight = 1.0f);
+
 /// The liquid of a damage zone's style (its pool, its curtain): "magma" (the raids'), "plasma",
 /// "abyss" → "tide" (the dark water), "embers", "souls"; "toxic" → "acid" (its mist, or the
 /// raids' acid over the actors).
@@ -60,6 +66,10 @@ struct LiquidMotion {
     float settle = 0.0f;  // 0..1: just risen (its waves dying down)
     float recede = 0.0f;  // 0..1: draining (0: not); traces above its surface fading with it
     float peakY = 0.0f;   // with recede: the highest surface it reached (its traces from there)
+    /// A pool with waves (simulation 48): its surface at x (world y), the very one that hurts, in place of its own
+    /// swell; `reach`: how high over its level it may rise (px).
+    std::function<float(float)> surface;
+    float reach = 0.0f;
 };
 
 /// The motion of a liquid that rises in `rise` s, stands `hold` s and drains in `fall` s, at `age`
@@ -103,13 +113,6 @@ void drawLiquidZone(RenderContext& ctx, const Rect& box, std::string_view style,
 /// (`wobble`: its « waveHeight »), the light it catches; `kind`: acid, water, lava, icewater. Everything comes from
 /// the bubbles' sheet (tools/assetgen/environment/liquid_bubbles.py, animations/liquid_bubbles.json). Display only.
 void drawLiquidBubble(RenderContext& ctx, const LiquidShape& shape, std::string_view kind, float t, float wobble = 1.0f);
-
-/// Simulation 48: a pool with waves (an object « liquid » whose « swell » is set: LiquidJets.h), its surface the very
-/// one that hurts — `swell` at `clock` (its zone's clock), the pool's own 16 px tiles (`tex`) laid under it in thin
-/// slices, the foam of its crests from the geysers' sheet (tools/assetgen/environment/liquid_geysers.py). In the editor
-/// (`ctx.editor`): the lines of its highest crest and deepest trough too. Display only.
-void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, const Texture& tex, const LiquidSwell& swell,
-                   float clock, float t);
 
 /// Simulation 48: a geyser (object « geyser »): its foot welling as it warns, its column of `width` px rising from
 /// `mouth` as high as `state` says, sliding up, its head of froth — pixel art from its sheet, never stretched

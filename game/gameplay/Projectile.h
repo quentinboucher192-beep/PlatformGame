@@ -36,6 +36,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_archipel.json",  // ... l'Archipel des lunes (lunette, hamecon, comete, motte)
     "animations/outremonde_projectiles_coeur.json",     // ... le Cœur de l'Outremonde (fil_coeur, perle_huit, goutte_coeur)
     "animations/outremonde_projectiles_ciel.json",      // ... le Ciel des épaves (boulet, tonnelet, feu_follet, rafale, ancre, mitraille, boulet_rame)
+    "animations/outremonde_projectiles_jardins.json",   // ... les Jardins à l'envers (goutte_montante, petale, graine_lourde)
     "animations/outremonde_projectiles_cristal.json",   // ... les Cavernes de cristal (eclat_prisme), préparées en 2.24x
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
