@@ -390,6 +390,15 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
+**Plus dangereuses (30 décembre).** Une passe du générateur, `tools/contentgen/outremonde_durcir.py`, règle toutes les
+créatures ordinaires (ni boss, ni monture) dans le même sens : des tirs ×1,5 plus rapides, davantage pour les tirs lents (un
+tir qui suit reste plus lent que Nova), des ruées 30 % plus vives, une détection ×1,5, une poursuite plus rapide et moins de
+temps mort entre deux attaques ; l'annonce de chaque attaque ne change pas. Selon la profondeur de la région, un cœur de
+plus au corps à corps dès la Forge noyée, et pour les tirs isolés et le contact dès les Cavernes de cristal (la distance au
+Seuil multiplie ensuite le tout comme avant). Quelques créatures par région ralentissent (la glu, le sable, le givre…) ou
+paralysent un instant (l'impact d'une onde au sol ou d'un bond) ; celles qui ne faisaient qu'appeler, maudire ou geler le
+sol ont reçu une vraie attaque. Seules la cupule (qui fuit) et le tuteur (le totem) ne se battent toujours pas.
+
 | Créature | Rôle dans le monde | Ce qu'elle demande au joueur |
 |---|---|---|
 | Radicelle | sol, zones faciles | elle trottine et pince : sauter par-dessus |
@@ -765,6 +774,7 @@ travers, mais ses attaques continuent.
   et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
 * Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
   cœur) sont du genre `poches` d'office.
+* **Les abysses (2.241)** : trois salles neuves aux places libres de la grille (`ABYSSES`), entièrement sous l'eau : un dédale de puits et de galeries (celui de la Forge noyée, `outremonde_forge._labyrinthe`) tout rempli, tenu par la roche sur ses côtés et son dessous ; des courants qui portent le long des galeries, des jets qui battent dans les puits, des tourbillons aux carrefours, des pilons, des éclats au fond des culs-de-sac ; deux Plombelines au plus y attendent d'être apprivoisées. On n'y noie pas. Au-dessus d'un cul-de-sac du haut, derrière un faux mur, une grotte cachée sous les eaux (seul le Poisson y monte par le courant qui en ressort, `forme_seule`), qui garde elle-même un coffret de forme double (`outremonde_secrets.coffret`, un secret dans le secret) ; ses passages vont dans `metadata.outremonde.passages`. L'Ondoyelle a ses rôles dans les lacs : un courant de surface et un jet au milieu du lac, qu'elle passe d'un coup de queue.
 * Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le
   même dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, la Buvonde (vasque fixe) sur un dessus de 5
   cases sous 3 cases libres, un seul gros (Tufarque ou Buvonde) par salle ; Tirecoque seulement sur un dessus de 30
@@ -1219,9 +1229,8 @@ blindées (× 0,5).
 * **L'essayer** : `python3 tools/levelgen/outremonde.py --ouvrir galeries` (jamais avec `--freeze`), puis
   `python3 tools/levelgen/outremonde_monde.py` pour l'index. Tant que les Jardins ne sont pas ouverts, l'essai la pose juste
   sous la dernière rangée du monde (`ESSAI`), avec son propre fichier ; fermée, elle n'en a pas (`GALERIES_ICI`) et le monde
-  livré ne change pas. Preuves (`outremonde_preuve.py tout`, sous les Lacs) : 37 salles sur 38 d'un trait, 215 courses sur 216 ;
-  la dernière, E0 → B0 de l'entrée, refusée au coin de la trappe du sol (Nova y frôle le sol voisin), passe en deux
-  courses par la gauche de la trappe (E0 → 20,80 puis 20,80 → B0).
+  livré ne change pas. Preuves (`outremonde_preuve.py tout`, sous les Lacs, simulation 52) : 38 salles sur 38,
+  216 courses sur 216.
 
 ### Les Cavernes de cristal (préparées, région pas encore ouverte)
 
@@ -1305,7 +1314,7 @@ crachat, avec un panneau (l'affaiblir, la monter, cracher). Des niches d'éclats
 Cavernes prend l'habit d'une druse violette (même règle). Les preuves passent avec le cristal ôté (`remplace` en
 « decor ») ; que les cristaux cèdent, c'est `tests/test_crystals.cpp` qui le prouve, Scorielle montée comprise. Leur
 planche : `tools/assetgen/environment/cristaux_cavernes.py`.
-Puis (simulation 54) le cristal repoussant (`crystal_regrow` : un coup le brise, il repousse après quelques secondes) devant des niches
+Puis (simulation 55) le cristal repoussant (`crystal_regrow` : un coup le brise, il repousse après quelques secondes) devant des niches
 d'éclats, et les cristaux chantants (`crystal_chime`) : trois cristaux suspendus, frappés dans l'ordre de leurs encoches,
 ouvrent une porte d'énergie devant une niche d'éclats. L'outil des preuves les compte parmi ce qui ouvre (`CLES`).
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
@@ -2566,7 +2575,8 @@ de sa cousine** de Drakonys (de 10 à 25 %, dans le sens de la bête) :
 | **Cerfrêne** | coureur, Racines suspendues | Drake coureur | plus léger (`weight` 0,85) : part plus vite (`accel` 1,2), bondit plus haut (saut 1,55 au lieu de 1,35), mais court moins vite (1,4 au lieu de 1,6) et s'essouffle plus tôt (endurance 85 au lieu de 100, revient à 40/s au lieu de 35) ; 5 PV au lieu de 6 |
 | **Grimpaud** | grimpeur, Racines suspendues | Drake grimpeur | grimpe plus vite (180 px/s au lieu de 150) et à moindre effort (16/s au lieu de 20), saute plus haut (1,2 au lieu de 1,05), mais lent et lourd au sol (vitesse 1,0 au lieu de 1,15, `accel` 0,85, `weight` 1,15) ; endurance 125 au lieu de 110 ; 7 PV |
 | **Cirrelle** | volante, Racines suspendues (montée de la Mer de nuages) | Wyverne | plane bien plus longtemps (`glide` 0,75 : sa descente 25 % plus lente), plus vite en vol plané (1,4 au lieu de 1,25), bat des ailes à moindre coût (20 au lieu de 25), mais chaque battement la monte moins (120 au lieu de 140) ; endurance 140 au lieu de 120, plus légère (`weight` 0,85) ; 5 PV |
-| **Ondoyelle** | nageuse, Lacs du dessous | Drake nageur | nage plus vite (305 px/s au lieu de 260) et vire plus sec (`accel` 1,2), endurance 120 au lieu de 100, mais chaque coup de queue coûte plus (12 au lieu de 10), lente sur la terre (0,85 au lieu de 1,0), saute moins (0,9), plus lourde (`weight` 1,15 : elle flotte moins) |
+| **Ondoyelle** | nageuse, Lacs du dessous | Drake nageur | nage plus vite (305 px/s au lieu de 260) et vire plus sec (`accel` 1,2), endurance 120 au lieu de 100, mais chaque coup de queue coûte plus (12 au lieu de 10), lente sur la terre (0,85 au lieu de 1,0), saute moins (0,9), plus lourde (`weight` 1,15 : elle flotte moins) ; (2.241) elle surfe (`surf`) : à la surface elle chevauche la houle et dévale ses pentes, et son coup de queue la fait passer à travers un courant ou un jet ; elle ne subit que la moitié des courants (`current` 0,5) |
+| **Plombeline** (2.241) | nageuse, Lacs du dessous (les abysses) | Drake nageur | une raie lourde sous un dôme de calcaire semé de perles ; elle plonge (`dive`) : laissée à elle-même elle garde sa profondeur, Bas l'envoie au fond ; elle ne subit qu'un quart des courants (`current` 0,25) et nage contre les plus forts (230 px/s) ; lente et lourde à terre (0,6, `weight` 1,6) ; 9 PV, endurance 140 ; attaques : Coup de dôme (charge), Remous, Morsure |
 
 * **Les réglages ajoutés au moteur** (`EnemyMount` : `accel`, `weight`, `glide`, [ENEMY_FORMAT.md](ENEMY_FORMAT.md)) : des
   multiplicateurs de la façon de bouger de sa catégorie (`game/player/MountFeel.h`, `mountFeel`). À 1, leur valeur par

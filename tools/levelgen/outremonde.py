@@ -39,6 +39,7 @@ import json
 import os
 import pprint
 import random
+import subprocess
 import sys
 import zlib
 
@@ -1460,6 +1461,9 @@ def coudre(r, p, release):
     cousus[fichier_de(room_of[low])] = (room_of[up], room_of[low], hx)
 
 
+_gardes = []  # the places named by the saves (frozen), in tiles of the world
+
+
 def sol_libre(R, release):
     """The columns of a room's floor (its lowest cells) where a couture's pipe stands, the floor kept free over it."""
     bas = max(y for _, y in cells_of[R.id])
@@ -1468,6 +1472,14 @@ def sol_libre(R, release):
     xs = [x for x in tout if all(abs(x - u) >= 22 for u in used)] or tout
     if age[R.id] < release:  # a room already there: beside what it holds
         xs = [x for x in xs if not hits(R, trou(R, x, "s")[0], trou(R, x, "s")[2]) and passe(R, trou(R, x, "s"), release)]
+        # and never by what a save names (a shard, a chest of the sky on its cloud): what the pipe takes away would be lost
+        if not _gardes:
+            for k in frozen:
+                px, py = k.split("_")[-2:]
+                _gardes.append(((float(px) + ox) / T, (float(py) + oy) / T))
+        y0, y1 = bas * CH + CH - 24, bas * CH + CH  # its floor and what stands over it (a cloud floats 6 tiles up)
+        gardes = [gx for gx, gy in _gardes if y0 <= gy <= y1]
+        xs = [x for x in xs if not any(x - 8 <= g <= x + HOLE_W + 8 for g in gardes)]
     return xs
 
 
@@ -1776,7 +1788,7 @@ assert len(_e) == 6 and all(abs(a - b) >= 3 for k, a in enumerate(_e) for b in _
 
 
 def shards_over(x0, x1, y, n):
-    if n == 1:
+    if n == 1 or x1 - x0 <= 1:  # a line of no length (a narrow room of a band): one shard, not n in the same place
         L.shard((x0 + x1) / 2, y)
     else:
         L.shards_line(x0 + 0.5, y, x1 - 0.5, y, n)
@@ -2526,7 +2538,7 @@ def room_nuages(R):
         x0, x1, y = min(hauts_libres, key=lambda c: c[2]) if hauts_libres else rng.choice(libres)  # the highest stair first
         oid = "lune" if hauts_libres else "ambre" if rng.random() < 0.25 else "perle"
         L.obj("om_objet", [(x0 + x1) / 2 * T - 8, y * T - 28, 16, 16], props={"objet": oid, "n": 1})
-    role = roles_nuages().get(R.id) if neuve else None
+    role = roles_nuages(R.id).get(R.id) if neuve else None
     dessus = lambda c: [o for o in d["objects"][debut:] if outremonde_om_objets.touche(
         [c[0] * T, (c[2] - 3) * T, (c[1] - c[0]) * T, 3 * T], o["rect"]) and o["type"] not in vides]
     libres = [c for c in made if all(o["type"] == "shard" for o in dessus(c))]
@@ -2544,13 +2556,21 @@ BUTINS_CIEL = ([["perle", 2], ["eclat", 30]], [["ambre", 1], ["fiole", 2]], [["p
 _roles = {}
 
 
-def roles_nuages():
+def roles_nuages(r=None):
     """2.239: the new rooms of the Mer de nuages (not those of 2 × 2 cells, the bosses' to come), by depth: a bronze key, then a
     wooden chest it opens, then two rooms with neither."""
     if not _roles:
         neuves = sorted((r for r in rooms if r not in ARENES and region(r) == "nuages" and age[r] >= NUAGES_NEUVES
-                         and rooms[r].cases != (2, 2)), key=lambda r: (depth.get(r, 0), r))
+                         and rooms[r].cases != (2, 2) and not bande_neuve(r)), key=lambda r: (depth.get(r, 0), r))
         _roles.update({r: ("cle", "coffre", None, None)[i % 4] for i, r in enumerate(neuves)})
+    if r is not None and bande_neuve(r) and r not in _roles:
+        # 800 salles par région: its suite has a progression of its own, the rooms delivered keep their roles. Asked by
+        # its first room: the rooms delivered are built with their releases, before the suite's tree is drawn.
+        bande = progression_bande("nuages")
+        _roles.update({q: None for q in rooms if region(q) == "nuages" and bande_neuve(q)})
+        _roles.update({q: "cle" for q in bande["cles"]})
+        _roles.update({q: "coffre" for q in bande["coffres"]})
+        print("nuages, suite : %d coffres et leurs clés" % len(bande["coffres"]))
     return _roles
 
 
@@ -2889,6 +2909,7 @@ if drawn and "--freeze" in sys.argv:
              "and copy there what is printed. Nothing was written." % ", ".join(map(str, drawn)))
 # Étape 3: what only a form of Nova reaches (after everything else: no id before it changes).
 passages = outremonde_formes.lay(L, rooms, room_of, meta_rooms, (CW, CH), SEUIL)
+passages += [q for r in sorted(outremonde_lacs.PASSAGES) for q in outremonde_lacs.PASSAGES[r]]  # 2.241: the boxes of the forms in the grottoes of the drowned rooms of the Lacs
 
 # 2.193: the Onde énergétique, early on the open route (the third room after the Seuil), in a place left free, written here
 # and never edited once released: after everything else (the passages too) and without a draw, so that no released object moves nor changes id.
@@ -3351,7 +3372,12 @@ for o in d["objects"]:
         if name == "gardien":
             y, h = y + h - 64, 64  # from its feet: a creature of another height in its place keeps its name
         rename[o["id"]] = "%s_%d_%d" % (name, round(x + w / 2 - ox), round(y + h / 2 - oy))
-assert len(set(rename.values())) == len(rename), "two kept objects at the same place"
+if len(set(rename.values())) != len(rename):
+    _deux = {}
+    for _i, _n in rename.items():
+        _deux.setdefault(_n, []).append(_i)
+    sys.exit("two kept objects at the same place: " + "; ".join("%s (%s)" % (n, ", ".join(ids)) for n, ids in sorted(_deux.items())
+                                                                 if len(ids) > 1)[:2000] + ". Nothing was written.")
 vacant = {}  # room -> its shards' names no longer in place
 for i in sorted(frozen.keys() - set(rename.values())):
     if frozen[i] == "shard":
@@ -3521,6 +3547,10 @@ for _rid in ("sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries
         _nom = "%s_%d.json" % (_rid, _n)
         if _nom not in _ecrits and os.path.exists(os.path.join(ROOT, "data", "outremonde", _nom)):
             os.remove(os.path.join(ROOT, "data", "outremonde", _nom))
+            _otes = True
+if "_otes" in globals() and os.path.isfile(os.path.join(ROOT, "data", "outremonde", "monde.json")):
+    # the index named it: written again, or outremonde_preuve (the lessons' trial world) would look for it
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_monde.py")], check=True)
 if "--freeze" in sys.argv or lost:  # after the world: a save that fails leaves the list as it was
     with open(kept_file, "w", encoding="utf-8") as f:
         f.writelines("%s %s\n" % (i, t) for i, t in sorted(frozen.items()) if now.get(i) == t)

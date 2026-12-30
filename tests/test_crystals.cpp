@@ -96,7 +96,7 @@ bool solidAt(GameWorld& w, Vec2 p) {
 TEST_CASE("crystals: the mounts that spit fire say so (« fire », written only when set); the objects are in the editor") {
     World env;
     CHECK(kCrystalSimulation == 52);
-    CHECK(kChimeSimulation == 54);
+    CHECK(kChimeSimulation == 55);
     CHECK(kSimulationVersion >= kCrystalSimulation);
     for (const char* id : {"scorielle", "wyverne"}) {
         const EnemyDefinition* d = env.content.enemy(id);

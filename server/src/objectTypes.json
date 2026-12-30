@@ -2558,7 +2558,7 @@
     255,
     255
    ],
-   "help": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.",
+   "help": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. Actions : Activer, Désactiver, Basculer.",
    "id": "current",
    "layer": "gameplay",
    "name": "Courant",
@@ -2571,13 +2571,17 @@
       "Vers la droite",
       "Vers la gauche",
       "Vers le haut",
-      "Vers le bas"
+      "Vers le bas",
+      "Tourbillon (sens horaire)",
+      "Tourbillon (sens inverse)"
      ],
      "options": [
       "right",
       "left",
       "up",
-      "down"
+      "down",
+      "cw",
+      "ccw"
      ],
      "since": "2.176.0",
      "type": "enum"
@@ -2591,6 +2595,61 @@
      "min": 10.0,
      "since": "2.176.0",
      "step": 10.0,
+     "type": "float"
+    },
+    {
+     "default": 0.35,
+     "help": "0 : il fait tourner ; 1 : il tire droit vers son centre",
+     "key": "pull",
+     "label": "Tourbillon : aspiration",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "0 : le courant ne s'arrête jamais",
+     "key": "on",
+     "label": "Jet : durée du jet (s)",
+     "max": 20.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Entre deux jets",
+     "key": "off",
+     "label": "Jet : pause (s)",
+     "max": 20.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.6,
+     "help": "Des bulles l'annoncent",
+     "key": "warn",
+     "label": "Jet : bulles avant le jet (s)",
+     "max": 5.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Pour décaler plusieurs jets",
+     "key": "phase",
+     "label": "Jet : décalage (part du cycle)",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.05,
      "type": "float"
     },
     {
