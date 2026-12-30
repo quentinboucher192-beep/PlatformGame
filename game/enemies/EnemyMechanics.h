@@ -75,7 +75,7 @@ struct EnemyMech {
     // « Absorbeur d'élément » (display: the green number of its last heal)
     float healShown = 0.0f;
     float healTimer = 0.0f;
-    // 2.240 (simulation 49), a boss with « deathSpawn » divides instead of dying (La Mère-Brume): hidden and out of reach, it waits
+    // 2.240 (simulation 50), a boss with « deathSpawn » divides instead of dying (La Mère-Brume): hidden and out of reach, it waits
     // for the last of its brood (EnemyMechanics::divides); its bar shows the brood's health over `broodTotal`.
     bool divided = false;
     bool broodSeen = false;    // a child of its brood was seen alive
@@ -103,7 +103,7 @@ struct EnemyMechanics {
     static void afterHit(Enemy& e, GameWorld& w, const DamageInfo& dmg);
     /// Its health ran out: fallen (« Jumeaux liés ») instead of dead (true).
     static bool falls(Enemy& e, GameWorld& w);
-    /// 2.240: its health ran out: a boss with « deathSpawn » divides (true), from simulation 49.
+    /// 2.240: its health ran out: a boss with « deathSpawn » divides (true), from simulation 50.
     static bool divides(Enemy& e, GameWorld& w);
     /// Its real end (Enemy::kill, before the world's rewards): its blast, its pack, a power given back, its twin.
     static void onKilled(Enemy& e, GameWorld& w);

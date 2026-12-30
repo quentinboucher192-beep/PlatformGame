@@ -111,7 +111,7 @@ public:
     /// The dragon (2.50): landed by its « Atterrissage » (it takes more damage), and the line
     /// of a dive shown during its wind-up: locked once it no longer follows the target.
     bool perched() const { return perched_; }
-    /// 2.240 (simulation 49, Le Fileciel): recovering from a sweep that has a « vulnerability »: its line caught, it hangs still
+    /// 2.240 (simulation 50, Le Fileciel): recovering from a sweep that has a « vulnerability »: its line caught, it hangs still
     /// and takes that many times the damage.
     bool tangled(const GameWorld& w) const;
     bool diveLocked() const { return diveLocked_; }
@@ -551,7 +551,7 @@ private:
     Vec2 diveDir_{0.0f, 1.0f};
     float diveLength_ = 0.0f;
     float diveTravel_ = 0.0f;
-    float diveTrailGap_ = 0.0f;  // 2.240 (simulation 49): a dive with a « trail », pixels since its last patch
+    float diveTrailGap_ = 0.0f;  // 2.240 (simulation 50): a dive with a « trail », pixels since its last patch
     Vec2 lastCenter_;
     Vec2 climbSpot_;
     bool perched_ = false;       // landed: it takes more damage

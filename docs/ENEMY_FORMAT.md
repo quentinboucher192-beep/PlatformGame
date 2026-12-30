@@ -229,7 +229,7 @@ Un objet de `rewards.drops` :
 |---|---|---|---|---|
 | `count` | entier | `2` | 0 à 6 | combien |
 
-Un **boss** à `deathSpawn` se divise (2.240, simulation 49) : à ses premiers PV à zéro, il disparaît et laisse ses `count` enfants (qui peuvent se diviser à leur tour) ; sa barre de vie suit ce qui reste de sa descendance, et il ne meurt (« bossDefeated », récompenses) qu'avec le dernier d'entre eux.
+Un **boss** à `deathSpawn` se divise (2.240, simulation 50) : à ses premiers PV à zéro, il disparaît et laisse ses `count` enfants (qui peuvent se diviser à leur tour) ; sa barre de vie suit ce qui reste de sa descendance, et il ne meurt (« bossDefeated », récompenses) qu'avec le dernier d'entre eux.
 
 | `id` **(obligatoire)** | entité | — | une entité | entité qui apparaît (jamais elle-même) |
 

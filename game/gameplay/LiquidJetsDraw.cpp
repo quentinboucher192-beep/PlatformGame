@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -157,173 +158,143 @@ void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, c
 }
 
 void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float width, const GeyserState& jet, float t, float alpha,
-                std::optional<float> surface) {
+                const std::function<float(float)>& surface) {
     if (jet.height <= 0.5f && jet.warn <= 0.0f) return;
-    // In a pool: what is seen starts at its surface (the jet under it is in the liquid, hidden by it), its foot just
-    // under the surface so that the churning mound sinks into the pool.
-    const bool pooled = surface && *surface < floor.y - 1.0f;
-    const Vec2 mouth = pooled ? Vec2{floor.x, *surface + 3.0f} : floor;
-    GeyserState state = jet;
-    state.height = std::max(0.0f, jet.height - (floor.y - mouth.y));
     auto fx = ctx.res.animation(kSheet);
     if (!fx || !fx->texture) return;
-    const std::string k = kindOf(kind);
+    const std::string k = kind == "sand" ? std::string("sand") : kindOf(kind);
     const AnimationClip* column = fx->clip(k + "_column");
     const AnimationClip* mouthClip = fx->clip(k + "_mouth");
     const AnimationClip* crown = fx->clip(k + "_crown");
     if (!column || !mouthClip || !crown) return;
     const Texture& tex = *fx->texture;
     Renderer& r = ctx.r;
-    const Rect full = geyserColumn(mouth, width, std::max(state.height, 8.0f));
-    if (!r.view().visibleWorld().intersects(full.expanded(width + 48.0f))) return;
-    const Color glow = glowOf(k);
+    const Rect full = geyserColumn(floor, width, std::max(jet.height, 8.0f));
+    if (!r.view().visibleWorld().intersects(full.expanded(width * 1.5f + 48.0f))) return;
+    const Color glow = glowOf(k == "sand" ? std::string("lava") : k);
     const bool hot = k == "lava" || k == "acid";
+    const bool sand = k == "sand";
+    // What lies under its foot, at each x: a pool's moving surface (whatever its slope there), else the ground's top.
+    const bool pooled = static_cast<bool>(surface) && surface(floor.x) < floor.y - 1.0f;
+    auto baseAt = [&](float x) { return pooled ? std::min(floor.y, surface(x) + 2.0f) : floor.y; };
+    const float b0 = baseAt(floor.x);
+    const float top = floor.y - jet.height;     // its summit (the simulation's: where one stands)
+    const float H = std::max(0.0f, b0 - top);  // what shows of it, from its foot up
+    const float hw0 = width * 0.5f;
 
-    // The mouth (the column rises out of it): bubbling as it warns (stronger as the jet nears), a ring of splash while
-    // it pours. On the ground under the column; in a pool over its foot (the liquid churning around the jet).
-    auto drawMouth = [&] {
-        const float k01 = state.jetting ? 1.0f : 0.35f + 0.65f * state.warn;
-        const float mw = width * 1.9f + 24.0f, mh = std::clamp(width * 0.8f, 24.0f, 56.0f);
-        const Rect ms = liquidFrame(*fx, *mouthClip, frameAt(*mouthClip, t * (state.jetting ? 1.5f : 0.6f + state.warn)));
-        // On the ground its foot a little under the floor's top. In a pool only its top shows over the surface, fading
-        // into the liquid along it: the jet comes out of the pool, not out of a box laid on it.
-        const Rect md{mouth.x - mw * 0.5f, mouth.y - mh * (pooled ? 0.95f : 0.85f), mw, mh};
-        const float cut = pooled ? std::min(1.0f, (mouth.y + 2.0f - md.y) / mh) : 1.0f;
-        const SDL_FColor mc = fcolor(Color::white(), k01 * alpha);
-        const SDL_FColor mb = fcolor(Color::white(), k01 * alpha * (pooled ? 0.0f : 1.0f));
-        const float dy = md.y + mh * cut, sy = ms.y + ms.h * cut;
-        Mesh m(r.view(), tex);
-        m.quad(m.add(md.pos(), ms.pos(), mc), m.add({md.right(), md.y}, {ms.right(), ms.y}, mc),
-               m.add({md.right(), dy}, {ms.right(), sy}, mb), m.add({md.x, dy}, {ms.x, sy}, mb));
-        r.drawGeometry(&tex, m.v, m.idx, BlendMode::Alpha);
-        if (!state.jetting) ctx.lights.add({mouth.x, mouth.y - 6.0f}, width * (0.6f + state.warn) + 30.0f, glow.withAlphaF(k01));
-    };
-    if (!pooled || state.height <= 0.5f) drawMouth();
-    if (state.height <= 0.5f) return;
-    // The column: a strip from the mouth up, its sides wavering (thin ripples running up), a little wider as it rises,
-    // its frames sliding up (a whole frame each 0.4 s), cut where one frame of the sheet ends and the next begins.
-    const Rect c = geyserColumn(mouth, width, state.height);
-    const Rect src0 = liquidFrame(*fx, *column, frameAt(*column, t));
-    const float scroll = std::fmod(t * 160.0f, kFrame);
-    auto halfAt = [&](float y, int side) {
-        const float up = std::clamp((mouth.y - y) / std::max(1.0f, state.height), 0.0f, 1.0f);
-        const float wob = 1.6f * std::sin(y * 0.09f + t * 9.0f + side * 2.1f) + 1.0f * std::sin(y * 0.23f - t * 13.0f + side);
-        // ...and flaring out under its top (into the froth one lands on: one shape, not a cap on a pipe)
-        const float near = std::clamp(1.0f - (y - c.y) / std::min(28.0f, state.height * 0.5f + 1.0f), 0.0f, 1.0f);
-        float flare = 0.2f * near * near * (3.0f - 2.0f * near);
-        if (pooled) {  // its foot spreading into the pool's surface
-            const float foot = std::clamp(1.0f - (mouth.y - y) / 18.0f, 0.0f, 1.0f);
-            flare += 0.6f * foot * foot;
-        }
-        return width * 0.5f * (1.0f + 0.12f * up + flare) + wob * std::min(1.0f, width / 24.0f) * (1.0f - near);
-    };
-    Mesh strip(r.view(), tex);
-    const SDL_FColor col = fcolor(Color::white(), alpha);
-    auto colAt = [&](float y) {  // in a pool its foot fades into the liquid (no edge along the surface)
-        return pooled ? fcolor(Color::white(), alpha * std::clamp((mouth.y - y) / 10.0f, 0.0f, 1.0f)) : col;
-    };
-    std::vector<float> ys;  // the cuts, from the mouth up
-    // Its top: the column itself rounding off (a dome of its own liquid, its summit at c.y, where one stands).
-    const float hw0 = width * 0.5f * 1.3f;
-    const float domeH = std::clamp(hw0 * 0.6f, 3.0f, std::max(3.0f, state.height * 0.5f));
-    const float end = std::min(mouth.y, c.y + domeH);  // where the straight column gives way to its dome
-    for (float y = mouth.y; y > end + 0.01f; y -= 6.0f) ys.push_back(y);
-    ys.push_back(end);
-    for (size_t i = 0; i + 1 < ys.size(); ++i) {
-        // Heights above the mouth: da (this cut) to db (the next one up), split where a frame of the sheet ends (the
-        // frames slide up by `scroll`: at height d, a point is (d + scroll) mod 64 above its frame's bottom).
-        float da = mouth.y - ys[i];
-        const float db = mouth.y - ys[i + 1];
-        while (db - da > 0.01f) {
-            float v = kFrame - std::fmod(da + scroll, kFrame);  // the texels left above it in its frame (v = 0: its top)
-            if (v < 0.01f) v = kFrame;
-            const float dc = std::min(db, da + v);
-            const float va = v, vb = v - (dc - da);
-            const float ya = mouth.y - da, yc = mouth.y - dc;
-            const float la = halfAt(ya, 0), ra = halfAt(ya, 1), lb = halfAt(yc, 0), rb = halfAt(yc, 1);
-            const SDL_FColor ca = colAt(ya), cc = colAt(yc);
-            strip.quad(strip.add({mouth.x - lb, yc}, {src0.x, src0.y + vb}, cc), strip.add({mouth.x + rb, yc}, {src0.right(), src0.y + vb}, cc),
-                       strip.add({mouth.x + ra, ya}, {src0.right(), src0.y + va}, ca), strip.add({mouth.x - la, ya}, {src0.x, src0.y + va}, ca));
-            da = dc;
+    // The mouth (bubbling as it warns, stronger as the jet nears), fading as the column grows over it.
+    {
+        const float grow = 1.0f - std::clamp(H / 24.0f, 0.0f, 1.0f);
+        const float k01 = (jet.jetting ? 1.0f : 0.35f + 0.65f * jet.warn) * grow;
+        if (k01 > 0.01f) {
+            const float mw = width * 1.9f + 24.0f, mh = std::clamp(width * 0.8f, 24.0f, 56.0f);
+            const Rect ms = liquidFrame(*fx, *mouthClip, frameAt(*mouthClip, t * (jet.jetting ? 1.5f : 0.6f + jet.warn)));
+            const Rect md{floor.x - mw * 0.5f, b0 - mh * (pooled ? 0.95f : 0.85f), mw, mh};
+            const float cut = std::min(1.0f, (b0 + 1.0f - md.y) / mh);  // never over the ground or the pool under it
+            const SDL_FColor mc = fcolor(Color::white(), k01 * alpha), mb = fcolor(Color::white(), pooled ? 0.0f : k01 * alpha);
+            const float dy = md.y + mh * cut, sy = ms.y + ms.h * cut;
+            Mesh m(r.view(), tex);
+            m.quad(m.add(md.pos(), ms.pos(), mc), m.add({md.right(), md.y}, {ms.right(), ms.y}, mc), m.add({md.right(), dy}, {ms.right(), sy}, mb),
+                   m.add({md.x, dy}, {ms.x, sy}, mb));
+            r.drawGeometry(&tex, m.v, m.idx, BlendMode::Alpha);
+            if (!jet.jetting) ctx.lights.add({floor.x, b0 - 6.0f}, width * (0.6f + jet.warn) + 30.0f, glow.withAlphaF(k01));
         }
     }
-    std::vector<Vec2> arc;  // the dome's outline, from its left foot to its right
-    {  // the dome: a fan of the same sheet from the middle of its base, a half ellipse up to the summit
-        const float de = mouth.y - end;
-        float vBase = kFrame - std::fmod(de + scroll, kFrame);
+    if (H <= 0.5f) return;
+
+    // The column: one sheet of liquid (or sand) from its foot to its top, a grid of it (rows up, slices across) so
+    // that its foot can lie on whatever is under it. Its foot spreads wide (a skirt, twice its width at the very bottom)
+    // and melts into what it rises from: its lowest row follows that surface point by point (any slope), transparent,
+    // the slope forgotten as it rises. Its sides waver; its frames slide up (a whole frame each 0.4 s).
+    const Rect src0 = liquidFrame(*fx, *column, frameAt(*column, t));
+    const float scroll = std::fmod(t * (sand ? 110.0f : 160.0f), kFrame);
+    const float skirt = std::max(10.0f, width * 0.6f);  // how high its foot spreads
+    const float domeH = std::clamp(hw0 * 0.7f, 3.0f, std::max(3.0f, H * 0.4f));
+    const float hEnd = std::max(0.0f, H - domeH);  // where its straight part gives way to its rounded top
+    auto halfAt = [&](float h, int side) {
+        const float spread = 1.0f + 1.15f * std::exp(-h / (skirt * 0.55f));
+        const float up = std::clamp(h / std::max(1.0f, H), 0.0f, 1.0f);
+        const float settle = std::clamp((H - h) / 24.0f, 0.0f, 1.0f) * std::clamp((h - 6.0f) / 18.0f, 0.0f, 1.0f);
+        const float y = b0 - h;
+        const float wob = 1.6f * std::sin(y * 0.09f + t * 9.0f + side * 2.1f) + 1.0f * std::sin(y * 0.23f - t * 13.0f + side);
+        return hw0 * spread * (1.0f + 0.08f * up) + wob * std::min(1.0f, width / 24.0f) * settle * (sand ? 0.5f : 1.0f);
+    };
+    constexpr int kAcross = 8;
+    auto pointAt = [&](float h, float u) {  // u -1 (left side) .. 1 (right side)
+        const float x = floor.x + u * halfAt(h, u < 0.0f ? 0 : 1);
+        const float forget = std::clamp(h / (skirt * 1.2f), 0.0f, 1.0f);  // the slope under it, forgotten as it rises
+        const float under = baseAt(x) + (b0 - baseAt(x)) * forget * forget * (3.0f - 2.0f * forget);
+        return Vec2{x, under - h};
+    };
+    auto alphaAt = [&](float h, float u) {  // transparent at its foot, its spread edges the most
+        const float foot = std::clamp(h / (pooled ? 12.0f : 5.0f), 0.0f, 1.0f);
+        const float edge = 1.0f - std::abs(u) * std::abs(u) * std::exp(-h / (skirt * 0.6f)) * (pooled ? 0.9f : 0.5f);
+        return fcolor(Color::white(), alpha * foot * std::clamp(edge, 0.0f, 1.0f));
+    };
+    std::vector<float> hs;  // its rows, from its foot up, cut where a frame of the sheet ends
+    for (float h = 0.0f; h < hEnd - 0.01f;) {
+        hs.push_back(h);
+        const float toFrame = kFrame - std::fmod(h + scroll, kFrame);
+        h += std::min({h < skirt ? 3.0f : 6.0f, toFrame < 0.01f ? kFrame : toFrame, hEnd - h});
+    }
+    hs.push_back(hEnd);
+    Mesh strip(r.view(), tex);
+    for (size_t i = 0; i + 1 < hs.size(); ++i) {
+        const float ha = hs[i], hb = hs[i + 1];
+        float va = kFrame - std::fmod(ha + scroll, kFrame);
+        if (va < 0.01f) va = kFrame;
+        const float vb = va - (hb - ha);
+        for (int j = 0; j < kAcross; ++j) {
+            const float u0 = -1.0f + 2.0f * j / kAcross, u1 = -1.0f + 2.0f * (j + 1) / kAcross;
+            const float s0 = src0.x + src0.w * (u0 + 1.0f) * 0.5f, s1 = src0.x + src0.w * (u1 + 1.0f) * 0.5f;
+            strip.quad(strip.add(pointAt(hb, u0), {s0, src0.y + vb}, alphaAt(hb, u0)), strip.add(pointAt(hb, u1), {s1, src0.y + vb}, alphaAt(hb, u1)),
+                       strip.add(pointAt(ha, u1), {s1, src0.y + va}, alphaAt(ha, u1)), strip.add(pointAt(ha, u0), {s0, src0.y + va}, alphaAt(ha, u0)));
+        }
+    }
+    {  // its rounded top: a fan of the same sheet from the middle of the dome's base up to its summit
+        float vBase = kFrame - std::fmod(hEnd + scroll, kFrame);
         if (vBase < 0.01f) vBase = kFrame;
         const float vTop = std::max(0.0f, vBase - domeH);
-        const float hl = halfAt(end, 0), hr = halfAt(end, 1);
-        const SDL_FColor cb = colAt(end);
-        const int centre = strip.add({mouth.x, end}, {src0.x + src0.w * 0.5f, src0.y + vBase}, cb);
+        const Vec2 base = pointAt(hEnd, 0.0f);
+        const float hl = halfAt(hEnd, 0), hr = halfAt(hEnd, 1);
+        const SDL_FColor cb = alphaAt(std::max(hEnd, 12.0f), 0.0f);
+        const int centre = strip.add(base, {src0.x + src0.w * 0.5f, src0.y + vBase}, cb);
         constexpr int kSteps = 14;
         int prev = -1;
-        arc.clear();
         for (int i = 0; i <= kSteps; ++i) {
-            const float a = 3.14159265f * static_cast<float>(i) / kSteps;  // 0: its left foot, π: its right
+            const float a = 3.14159265f * static_cast<float>(i) / kSteps;
             const float cx = -std::cos(a), sy = std::sin(a);
-            const float hx = cx < 0.0f ? hl : hr;
-            const Vec2 p{mouth.x + cx * hx, end - sy * (end - c.y) * (1.0f + 0.04f * std::sin(t * 7.0f + cx * 3.0f))};
+            const Vec2 p{floor.x + cx * (cx < 0.0f ? hl : hr), base.y - sy * (base.y - top)};
             const int id = strip.add(p, {src0.x + src0.w * (0.5f + 0.5f * cx), src0.y + vBase - (vBase - vTop) * sy}, cb);
-            arc.push_back(p);
             if (prev >= 0) strip.idx.insert(strip.idx.end(), {centre, prev, id});
             prev = id;
         }
     }
     r.drawGeometry(&tex, strip.v, strip.idx, BlendMode::Alpha);
-    if (hot) {  // lava and acid shine from within: the same strip again, lighter
+    if (hot) {  // lava and acid shine from within: the same sheet again, lighter
         for (SDL_Vertex& v : strip.v) v.color.a *= 0.3f;
         r.drawGeometry(&tex, strip.v, strip.idx, BlendMode::Additive);
-        r.drawWorldGlow({mouth.x, c.y + c.h * 0.5f}, std::max(width, c.h * 0.5f), glow.withAlphaF(0.25f * alpha));
+        r.drawWorldGlow({floor.x, top + H * 0.5f}, std::max(width, H * 0.5f), glow.withAlphaF(0.25f * alpha));
     }
-    // The foam along the dome (the surface one lands on reads at a glance, as the crest of a wave does): the crest's
-    // bright line laid along its outline, strongest at its summit.
-    if (const AnimationClip* crestClip = fx->clip(k + "_crest"); crestClip && arc.size() > 2) {
-        const Rect fs = liquidFrame(*fx, *crestClip, frameAt(*crestClip, t));
-        Mesh foam(r.view(), tex);
-        const Vec2 mid{mouth.x, end};
-        float u = 0.0f;
-        for (size_t i = 0; i + 1 < arc.size(); ++i) {
-            const Vec2 a0 = arc[i], a1 = arc[i + 1];
-            auto out = [&](Vec2 p) {
-                const Vec2 d{p.x - mid.x, p.y - mid.y};
-                const float l = std::max(0.001f, std::sqrt(d.x * d.x + d.y * d.y));
-                return Vec2{d.x / l, d.y / l};
-            };
-            const float seg = std::hypot(a1.x - a0.x, a1.y - a0.y);
-            const float k0 = std::sin(3.14159265f * i / (arc.size() - 1)), k1 = std::sin(3.14159265f * (i + 1) / (arc.size() - 1));
-            const SDL_FColor c0 = fcolor(Color::white(), alpha * 0.85f * k0), c1 = fcolor(Color::white(), alpha * 0.85f * k1);
-            const Vec2 n0 = out(a0), n1 = out(a1);
-            const float ua = fs.x + std::fmod(u, kFrame - 8.0f), ub = ua + std::min(seg, 8.0f);
-            const float v0 = fs.y + kCrestRow - 6.0f, v1 = fs.y + kCrestRow + 6.0f;
-            foam.quad(foam.add({a0.x + n0.x * 5.0f, a0.y + n0.y * 5.0f}, {ua, v0}, c0), foam.add({a1.x + n1.x * 5.0f, a1.y + n1.y * 5.0f}, {ub, v0}, c1),
-                      foam.add({a1.x - n1.x * 5.0f, a1.y - n1.y * 5.0f}, {ub, v1}, c1), foam.add({a0.x - n0.x * 5.0f, a0.y - n0.y * 5.0f}, {ua, v1}, c0));
-            u += seg;
-        }
-        r.drawGeometry(&tex, foam.v, foam.idx, BlendMode::Additive);
-    }
-    // What spills from its top: two thin sheets falling on either side, drops (its frame's summit on row 20, the
-    // sheets leaving at 9 px either side of its middle: laid on the dome's shoulders).
-    // Each half of the frame on its own shoulder (its sheet leaves 8 frame px from the middle), never blown up past
-    // 1.5 × (beyond, its pixels would show).
-    const float sc = std::clamp(hw0 / 12.0f, 0.6f, 1.5f);
-    const float shoulder = hw0 * 0.8f;
+    // Its head: froth boiling over its top (a liquid), or the rounded crest of a sand pillar with grains sliding off
+    // (its frame's summit on row 18, its body 48 px wide: as wide as the column there, a little more), smoothly
+    // filtered like it, never blown up past 1.75 ×.
+    const float hTop = halfAt(hEnd, 0) + halfAt(hEnd, 1);
+    const float sc = std::clamp(hTop * 1.15f / 48.0f, 0.5f, 1.75f);
+    const float cw = kFrame * sc;
     const Rect cs = liquidFrame(*fx, *crown, frameAt(*crown, t));
-    const float top = c.y - 20.0f * sc;
-    const SDL_FColor spill = fcolor(Color::white(), alpha * std::clamp(state.height / 24.0f, 0.0f, 1.0f));
+    const Rect cd{floor.x - cw * 0.5f, top - 18.0f * sc, cw, cw};
+    const SDL_FColor head = fcolor(Color::white(), alpha * std::clamp(H / 16.0f, 0.0f, 1.0f));
     Mesh cap(r.view(), tex);
-    for (int side = -1; side <= 1; side += 2) {
-        // frame x (from its middle) -32..0 (left) or 0..32 (right), the shoulder (∓8) on mouth.x ∓ shoulder
-        const float f0 = side < 0 ? -32.0f : 0.0f, f1 = side < 0 ? 0.0f : 32.0f;
-        auto wx = [&](float f) { return mouth.x + side * shoulder + (f - side * 8.0f) * sc; };
-        const float u0 = cs.x + 32.0f + f0, u1 = cs.x + 32.0f + f1;
-        const float x0 = wx(f0), x1 = wx(f1), y1 = top + kFrame * sc;
-        cap.quad(cap.add({x0, top}, {u0, cs.y}, spill), cap.add({x1, top}, {u1, cs.y}, spill),
-                 cap.add({x1, y1}, {u1, cs.bottom()}, spill), cap.add({x0, y1}, {u0, cs.bottom()}, spill));
-    }
+    cap.quad(cap.add(cd.pos(), cs.pos(), head), cap.add({cd.right(), cd.y}, {cs.right(), cs.y}, head),
+             cap.add({cd.right(), cd.bottom()}, {cs.right(), cs.bottom()}, head), cap.add({cd.x, cd.bottom()}, {cs.x, cs.bottom()}, head));
     r.drawGeometry(&tex, cap.v, cap.idx, BlendMode::Alpha);
-    if (pooled) drawMouth();
-    for (float y = mouth.y - 32.0f; y > c.y - 32.0f; y -= 96.0f) ctx.lights.add({mouth.x, std::max(y, c.y)}, width + 70.0f, glow);
+    if (hot) {
+        for (SDL_Vertex& v : cap.v) v.color.a *= 0.35f;
+        r.drawGeometry(&tex, cap.v, cap.idx, BlendMode::Additive);
+    }
+    if (!sand)
+        for (float y = b0 - 32.0f; y > top - 32.0f; y -= 96.0f) ctx.lights.add({floor.x, std::max(y, top)}, width + 70.0f, glow);
 }
 
 }  // namespace cosmic

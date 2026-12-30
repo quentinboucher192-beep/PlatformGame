@@ -1038,7 +1038,7 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
 bool Enemy::tangled(const GameWorld& w) const {
     if (state_ != EnemyState::Recover || attackIndex_ < 0 || attackIndex_ >= static_cast<int>(def_.attacks.size())) return false;
     const AttackDef& a = def_.attacks[static_cast<size_t>(attackIndex_)];
-    return a.type == AttackType::Sweep && a.vulnerability > 0.0f && w.simulationVersion() >= 49;
+    return a.type == AttackType::Sweep && a.vulnerability > 0.0f && w.simulationVersion() >= 50;
 }
 
 void Enemy::wound(GameWorld& w, float amount) {

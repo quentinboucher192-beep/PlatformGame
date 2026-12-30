@@ -73,7 +73,7 @@ GeyserState geyserAt(const GeyserSpec& g, float clock);
 Vec2 geyserMouth(const LevelObject& o);
 Rect geyserColumn(Vec2 mouth, float width, float height);
 
-/// Whether a liquid's kind hurts (« lava », « acid ») or carries (« water », « icewater »).
-inline bool liquidHurts(std::string_view kind) { return kind != "water" && kind != "icewater"; }
+/// Whether a liquid's kind hurts (« lava », « acid ») or not (« water », « icewater » carry; « sand », a geyser's pillar).
+inline bool liquidHurts(std::string_view kind) { return kind != "water" && kind != "icewater" && kind != "sand"; }
 
 }  // namespace cosmic

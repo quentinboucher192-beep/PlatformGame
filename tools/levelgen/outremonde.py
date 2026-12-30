@@ -134,6 +134,10 @@ GRID = [
     "....RRRRRRaaRRRRRR.....",  # 2.235 : la Mer de nuages (NUAGES), son propre fichier
     "...RRRbbRRaaRRRccRRBB..",  # 2.237 : la bergerie (B), l'arène du Berger des lunes, au bout de la Mer de nuages
     "...RRRRRRRRRRRRccRRR...",
+    "..RRddRReeeRRRRffRRRR..",  # 2.239 : la Mer de nuages agrandie (quatre rangs, 56 salles : NUAGES_NEUVES)
+    "..RRddRRRRRgggRffRRRR..",
+    "..RRRRhhRRRRRRiiRRRjR..",
+    "..RRRRhhRRkkkkiiRRRjR..",
 ]
 # The grid of each release, in order, never edited afterwards: the saves name its rooms and what they hold.
 DELIVERED = [[
@@ -663,6 +667,67 @@ DELIVERED = [[
     "....RRRRRRaaRRRRRR.....",  # 2.235 : la Mer de nuages (NUAGES), son propre fichier
     "...RRRbbRRaaRRRccRRBB..",  # 2.237 : la bergerie (B), l'arène du Berger des lunes, au bout de la Mer de nuages
     "...RRRRRRRRRRRRccRRR...",
+], [  # 2.239.0 : 990 salles, la Mer de nuages agrandie (quatre rangs de plus), la bergerie
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
+    "..RRRRRRRRRR.RRR.RRRR..",
+    "...RRaaRRRRRRRRRRbbRR..",
+    "...RRRRRRR.RRRRRRRR....",
+    "..RRRRRRRRRRRRR.R.RRR..",
+    "...RRRccRRRR.RRRRddRR..",
+    "...RRRRRRRRRRRRRRRR....",
+    "....RRRRRRaaRRRRRR.....",
+    "...RRRbbRRaaRRRccRRBB..",
+    "...RRRRRRRRRRRRccRRR...",
+    "..RRddRReeeRRRRffRRRR..",
+    "..RRddRRRRRgggRffRRRR..",
+    "..RRRRhhRRRRRRiiRRRjR..",
+    "..RRRRhhRRkkkkiiRRRjR..",
 ]]
 SABLES, SABLE = 60, ("hollow_sandstone", "sand_shelf")  # 2.239 : la première rangée des Sables creux, sa roche et ses corniches
 FORGE, FORGEE = 65, ("drowned_slag", "forge_grate")  # 2.239 : la première rangée de la Forge noyée, sa roche et ses grilles
@@ -675,6 +740,7 @@ for mod, premiere in ((outremonde_sables, SABLES), (outremonde_forge, FORGE)):
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
 ROCK, BRANCH = RACINE = "root", "root_branch"
+NUAGES_NEUVES = 16  # 2.239 : les salles des Nuages de cette livraison et des suivantes ont les mécanismes du ciel (ciel_entre, canon, ...)
 NUAGES, NUAGE = 53, ("cloud_bank", "cloud_puff")  # 2.235 : la première rangée de la Mer de nuages, sa roche et ses plateformes
 # 2.239 : les régions bâties par leurs propres salles (room_nuages ; outremonde_sables.py, outremonde_forge.py) : ni types du
 # catalogue, ni décor, coffres de LIVRES, créatures, embuscades ou mécanismes des Racines.
@@ -928,6 +994,7 @@ class Room:
         self.holes = []   # (hx, "n"/"s")
         self.own = 0, 0   # how many of these doors and holes it was released with: those added since come after
         self.tard = []    # 2.237: the doors cut in a later release than the room's own (room_nuages keeps its sea there)
+        self.puits_tard = []  # 2.239: and the holes cut since in its floor (mer_tard opens their wells)
         self.view = (self.x0, self.y0, self.x1 + 2, self.y1 + 2)  # what the camera keeps to: the room and its walls
         self.balise = None  # its balise's column, if it has one
         # A room built by a type of the catalogue (outremonde_salles.py): its card, its end, its proofs, where no decor goes.
@@ -1102,6 +1169,8 @@ def relier(k):
         hole_cut[low] = (hx, "secret" if secret and room_of[low] == child else "open")
         lo.holes.append((hx, "n"))
         hi.holes.append((hx, "s"))
+        if age[hi.id] < born:
+            hi.puits_tard.append(hx)
         for R, way in (lo, "n"), (hi, "s"):
             if R.fiche:  # already built: the next link sees this one
                 R.take(*trou(R, hx, way))
@@ -1754,7 +1823,7 @@ def trou_noir(x0, x1, y, oid=None):
 def puits_de(R):
     """2.238: the columns of the wells through the black hole of a Nuages room: its trapdoors (the pipe of a couture stands
     on a cloud)."""
-    return sorted(hx for hx, way in R.holes if way == "s" and getattr(R, "couture", None) != hx)
+    return sorted(hx for hx, way in R.holes if way == "s" and getattr(R, "couture", None) != hx and hx not in R.puits_tard)
 
 
 def trou_noir_plein(R, puits, compte):
@@ -1804,6 +1873,22 @@ def mer_tard(R):
         if sol < R.F:
             continue  # raised: its stair hangs over the black hole (reserve_links)
         paliers(R, [(R.X0, R.X0 + 7) if side == "w" else (R.x1 - 7, R.x1)], [])
+    # 2.239: a hole cut since in its floor (passe kept its place free): its well through the black hole, a threshold's cloud
+    # on each side, as for a hole of its own. The first piece of a black hole cut keeps its id, the other one has its own.
+    for hx in R.puits_tard:
+        for o in [o for o in d["objects"] if o["type"] == "black_hole" and o["rect"][1] == (R.F - 2) * T
+                  and R.x0 * T <= o["rect"][0] < R.x1 * T and o["rect"][0] < (hx + HOLE_W) * T and hx * T < o["rect"][0] + o["rect"][2]]:
+            a, b = o["rect"][0] / T, (o["rect"][0] + o["rect"][2]) / T
+            if hx > a:
+                o["rect"][2] = (hx - a) * T
+                if b > hx + HOLE_W:
+                    trou_noir(hx + HOLE_W, b, R.F, "%s_trou_noir_%d" % (R.id, hx + HOLE_W))
+            elif b > hx + HOLE_W:
+                o["rect"][0], o["rect"][2] = (hx + HOLE_W) * T, (b - hx - HOLE_W) * T
+            else:
+                d["objects"].remove(o)
+        a, _, b, _ = trou(R, hx, "s")
+        paliers(R, [(max(R.X0, a), min(R.x1, b))], [hx])
 
 
 def room_bergerie(R):
@@ -1944,7 +2029,8 @@ def room_nuages(R):
     debut = len(d["objects"])
     puits = puits_de(R)
     surs = [(R.X0, R.X0 + 7) if side == "w" else (R.x1 - 7, R.x1) for side, sol in R.doors if (side, sol) not in R.tard]  # a door and its stair
-    surs += [(trou(R, hx, way)[0], trou(R, hx, way)[2]) for hx, way in R.holes]  # a hole, its stair, a trapdoor, a couture
+    surs += [(trou(R, hx, way)[0], trou(R, hx, way)[2]) for hx, way in R.holes  # a hole, its stair, a trapdoor, a couture
+             if not (way == "s" and hx in R.puits_tard)]  # 2.239: not one cut since (mer_tard)
     if R.balise is not None:
         surs.append((R.balise - 6, R.balise + 10))
     sol = []
@@ -1956,6 +2042,10 @@ def room_nuages(R):
     bords = [R.X0] + [v for ab in sol for v in ab] + [R.x1]
     mers = [(a, b) for a, b in zip(bords[::2], bords[1::2]) if b > a]
     made = []
+    neuve = age[R.id] >= NUAGES_NEUVES  # 2.239: the sky's mechanisms, by draws of their own (the rooms delivered stay as they were)
+    rm = random.Random("outremonde 2239 ciel " + R.id)
+    orage = neuve and rm.random() < 0.25
+    eclairs = 0
     paliers(R, sol, puits)  # 2.238: the thresholds, once the floor, now clouds over the black hole
     if not mers:
         trou_noir_plein(R, puits, False)
@@ -1983,10 +2073,19 @@ def room_nuages(R):
                 L.obj("moving_platform", [(x + g) * T, ny * T, w * T, T], "gameplay", {"dx": 0, "dy": (R.F - 1 - ny) * T,
                       "speed": 40, "back": 25, "weighted": True, "oneway": True, "style": "cloud_puff"})
                 R.take(x + g - 1, ny - 3, x + g + w + 1, R.F)
+            elif neuve and rm.random() < 0.3:  # 2.239: a cloud in time (there half of the time), or a star that crumbles
+                if rm.random() < 0.5:
+                    L.beat_platform(x + g, ny, w, period=3.0, on=1.8, offset=rm.choice((0.0, 1.5)))
+                else:
+                    L.obj("crumble_platform", [(x + g) * T, ny * T, w * T, T], "gameplay",
+                          {"delay": 0.45, "respawn": 3.0, "oneway": True, "style": "star"})
+                R.take(x + g - 1, ny - 3, x + g + w + 1, ny + 1)
             else:
                 L.oneway(x + g, x + g + w, ny, BRANCH)
                 R.take(x + g - 1, ny - 3, x + g + w + 1, ny + 1)
                 made.append((x + g, x + g + w, ny))
+            if neuve:
+                eclairs += ciel_entre(R, rm, x, y, x + g, ny, orage and eclairs < 2)
             x, y = x + g + w, ny
     for x0, x1, y in random.sample(made, min(2, len(made))):
         shards_over(x0, x1, y - 1.5, 2)
@@ -2019,6 +2118,14 @@ def room_nuages(R):
             perches.append(last)
         if last:
             shards_over(last[0], last[1], last[2] - 1.5, 3)
+    if neuve:  # 2.239
+        tyrolienne(R, rm, made, perches)
+        if rm.random() < 0.5:
+            canon(R, rm, made, perches, debut)
+        if orage:  # a stormy room: darker, its lightnings drawn by ciel_entre
+            L.dark_zone(R.X0, R.Y0, R.x1, R.F, 0.55)
+            for _ in range(3):
+                L.light(rm.uniform(R.X0 + 6, R.x1 - 6), rm.uniform(R.Y0 + 6, R.F - 8), "#9fb7ff", 140, 0.15)
     # Lot E (2.236): one or two bubbles of water floating over a wide gap between two clouds, just above their line: one
     # jumps into it, swims across and leaves it by its other side (game/gameplay/LiquidShape.h). A stream of its own:
     # the room's other draws stay as they were.
@@ -2040,7 +2147,7 @@ def room_nuages(R):
     # free (a glass moon, the dearest, the hardest to reach), else a low one (a dew pearl, sometimes a storm amber). Its own draw:
     # the rest of a room delivered in 2.235 stays as it was.
     rng = random.Random("outremonde 2236 tresor " + R.id)
-    vides = ("decor", "light", "emitter", "camera_zone", "secret_area")
+    vides = ("decor", "light", "emitter", "camera_zone", "secret_area", "dark_zone", "updraft", "current")  # 2.239: the last three, zones
     libres = [c for c in made + perches if not any(o["type"] not in vides and outremonde_om_objets.touche(
         [c[0] * T, (c[2] - 3) * T, (c[1] - c[0]) * T, 3 * T], o["rect"]) for o in d["objects"][debut:])]
     hauts_libres = [c for c in libres if c in perches]
@@ -2048,6 +2155,90 @@ def room_nuages(R):
         x0, x1, y = min(hauts_libres, key=lambda c: c[2]) if hauts_libres else rng.choice(libres)  # the highest stair first
         oid = "lune" if hauts_libres else "ambre" if rng.random() < 0.25 else "perle"
         L.obj("om_objet", [(x0 + x1) / 2 * T - 8, y * T - 28, 16, 16], props={"objet": oid, "n": 1})
+    role = roles_nuages().get(R.id) if neuve else None
+    dessus = lambda c: [o for o in d["objects"][debut:] if outremonde_om_objets.touche(
+        [c[0] * T, (c[2] - 3) * T, (c[1] - c[0]) * T, 3 * T], o["rect"]) and o["type"] not in vides]
+    libres = [c for c in made if all(o["type"] == "shard" for o in dessus(c))]
+    if role and libres:  # 2.239: a wooden chest of the sky, or the bronze key that opens it, on a cloud nothing else stands on
+        x0, x1, y = c = rm.choice(libres)
+        ote = {id(o) for o in dessus(c)}  # its shards (of this release: none is kept yet) leave it the place
+        d["objects"][debut:] = [o for o in d["objects"][debut:] if id(o) not in ote]
+        if role == "coffre":
+            L.obj("om_coffre", [(x0 + x1) / 2 * T - 16, y * T - 32, 32, 32], props={"sorte": "bois", "butin": rm.choice(BUTINS_CIEL)})
+        else:
+            L.obj("om_objet", [(x0 + x1) / 2 * T - 8, y * T - 28, 16, 16], props={"objet": "clebronze", "n": 1})
+
+
+BUTINS_CIEL = ([["perle", 2], ["eclat", 30]], [["ambre", 1], ["fiole", 2]], [["perle", 1], ["gfiole", 1]], [["eclat", 50], ["lune", 1]])
+_roles = {}
+
+
+def roles_nuages():
+    """2.239: the new rooms of the Mer de nuages (not those of 2 × 2 cells, the bosses' to come), by depth: a bronze key, then a
+    wooden chest it opens, then two rooms with neither."""
+    if not _roles:
+        neuves = sorted((r for r in rooms if r not in ARENES and region(r) == "nuages" and age[r] >= NUAGES_NEUVES
+                         and rooms[r].cases != (2, 2)), key=lambda r: (depth.get(r, 0), r))
+        _roles.update({r: ("cle", "coffre", None, None)[i % 4] for i, r in enumerate(neuves)})
+    return _roles
+
+
+def ciel_entre(R, rm, xa, ya, xb, yb, eclair):
+    """2.239, the Mer de nuages agrandie: what blows or strikes in the gap between two clouds of a new room, from (xa, ya) to
+    (xb, yb). A wide gap (10 tiles or more) often has a column of wind that holds a fall up (Player.cpp: an updraft slows
+    whoever does not glide), a gap of 6 to 8 tiles sometimes a gust across it (against her one way, with her the other), and
+    in a stormy room a lightning from the clouds above, on and off (a laser): Nova crosses between two strikes. 1: a lightning."""
+    g, haut = xb - xa, min(ya, yb)
+    cx = xa + g // 2
+    if eclair and g >= 7 and R.free(cx - 1, R.Y0 + 2, cx + 2, haut - 4):
+        L.laser(cx + 0.5, R.Y0 + 2, R.F - R.Y0 - 2, rotation=90, on=1.0, off=2.0, warn=0.7, phase=round(rm.uniform(0, 3), 1))
+        R.take(cx - 1, R.Y0 + 2, cx + 2, haut - 4)
+        return 1
+    if g >= 10 and rm.random() < 0.6:
+        L.updraft(xa + 1, xb - 1, haut - 8, R.F, strength=230, vent=False)
+    elif 6 <= g <= 8 and rm.random() < 0.25:
+        L.current(xa, haut - 7, xb, max(ya, yb) + 1, direction=rm.choice(("left", "right")), speed=70)
+    return 0
+
+
+def tyrolienne(R, rm, made, perches):
+    """2.239: in a room two cells high, a zip line from the top of a stair down to a cloud far away, across the room."""
+    if R.cases[1] < 2 or not perches:
+        return
+    hx0, hx1, hy = min(perches, key=lambda c: c[2])
+    for x0, x1, y in rm.sample(made, len(made)):
+        if y - hy < 6:
+            continue
+        if x0 - hx1 >= 12:
+            xa, xb = hx1, x0 + 1
+        elif hx0 - x1 >= 12:
+            xa, xb = hx0, x1 - 1
+        else:
+            continue
+        ya, yb, n = hy - 2, y - 2, abs(xb - xa)
+        pts = [(int(xa + (xb - xa) * k / n), int(ya + (yb - ya) * k / n)) for k in range(3, n - 2)]
+        if all(R.free(px - 1, py - 1, px + 2, py + 2) for px, py in pts):
+            L.zipline(xa, ya, xb, yb, speed=260)
+            for px, py in pts:
+                R.take(px - 1, py - 1, px + 2, py + 2)
+            return
+
+
+def canon(R, rm, made, perches, debut):
+    """2.239: a cannon on a cloud of a new room shoots Nova straight up to a cloud no jump reaches: the highest of the room,
+    where room_nuages puts its treasure (the highest stair)."""
+    for x0, x1, y in rm.sample(made, len(made)):
+        cx, rt = (x0 + x1) // 2, rm.randint(17, 21)
+        ny = y - rt + 3
+        bouche = [cx * T - 16, (y - 3) * T, 32, 3 * T]
+        if ny < R.Y0 + 5 or not R.free(cx - 4, ny - 3, cx + 4, y - 4) or any(
+                o["type"] not in ("decor", "light", "emitter") and outremonde_om_objets.touche(bouche, o["rect"]) for o in d["objects"][debut:]):
+            continue
+        L.obj("cannon", [cx * T - 16, y * T - 32, 32, 32], "gameplay", {"dir": "up", "speed": 700, "range": rt * T, "delay": 0.35})
+        L.oneway(cx - 3, cx + 3, ny, BRANCH)
+        R.take(cx - 4, ny - 3, cx + 4, y - 4)
+        perches.append((cx - 3, cx + 3, ny))
+        return
 
 
 def batir(rid):
@@ -2222,7 +2413,10 @@ COUTURE_TEXTE = {(1, 0): "Ce tuyau descend vers les profondeurs des Racines : Ba
                  (1, 1): "Ce tuyau remonte vers les Racines : Bas sur sa bouche pour y entrer.",
                  (2, 0): "Ce tuyau descend vers la Mer de nuages : Bas sur sa bouche pour y entrer.",
                  (2, 1): "La Mer de nuages : sous les nuages, un trou noir avale qui y tombe. Équipe le Dash et le "
-                         "Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche."}
+                         "Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
+                 # 2.242: the couture between Les Sables creux and La Forge noyée (outremonde_forge.py)
+                 (4, 0): "Ce tuyau descend vers la Forge noyée : Bas sur sa bouche pour y entrer.",
+                 (4, 1): "La Forge noyée : ne touche jamais la lave. Ce tuyau remonte vers les Sables creux : Bas sur sa bouche."}
 for k, (up, low, hx) in sorted(cousus.items()):
     for R, other, sens in (rooms[up], low, 0), (rooms[low], up, 1):
         sol = R.F - (LEVE if region(R.id) == "nuages" else 0)  # 2.238: in the Nuages, on the cloud of its threshold

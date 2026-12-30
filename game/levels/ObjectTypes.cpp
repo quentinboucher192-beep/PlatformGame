@@ -529,7 +529,8 @@ std::vector<ObjectTypeInfo> build() {
         t.defaultSize = {32, 16};
         t.resizable = false;  // its mouth: the column's size is in its props
         t.editorColor = {255, 150, 70, 255};
-        t.props = {pEnum("kind", "Liquide", "water", {"water", "lava", "acid", "icewater"}, {"Eau", "Lave", "Acide de l'abîme", "Eau glacée"}),
+        t.props = {pEnum("kind", "Liquide", "water", {"water", "lava", "acid", "icewater", "sand"},
+                         {"Eau", "Lave", "Acide de l'abîme", "Eau glacée", "Sable"}),
                    pFloat("columnWidth", "Largeur de la colonne (cases)", 2, 1, 16, 1),
                    pFloat("columnHeight", "Hauteur de la colonne (cases)", 8, 1, 60, 1, "Jusqu'où le jet monte au-dessus de la bouche"),
                    pFloat("period", "Période (s)", 4, 0.5f, 60, 0.1f, "Le temps d'un jet au suivant"),
@@ -539,7 +540,8 @@ std::vector<ObjectTypeInfo> build() {
                    pFloat("phase", "Décalage (s)", 0, 0, 60, 0.1f, "Avance son cycle d'autant (pour décaler plusieurs geysers)")};
         t.assets = {"animations/liquid_geysers.json"};
         t.help = "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. "
-                 "Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne.";
+                 "Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; "
+                 "le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant.";
         add(t);
     }
     {
@@ -1319,6 +1321,7 @@ std::vector<PaletteEntry> buildPalette() {
     add("Geyser d'eau", "geyser", {{"kind", "water"}});
     add("Geyser de lave", "geyser", {{"kind", "lava"}});
     add("Geyser d'acide", "geyser", {{"kind", "acid"}});
+    add("Pilier de sable", "geyser", {{"kind", "sand"}, {"columnWidth", 3.0}, {"columnHeight", 6.0}, {"period", 5.0}, {"jetTime", 3.0}});
     add("Lave à vagues", "liquid", {{"kind", "lava"}, {"swell", 2.0}, {"swellLength", 16.0}, {"swellFrequency", 0.4}}, {256, 96});
     add("Zone de dégâts", "damage_zone");
     add("Trou noir", "black_hole", Json::object(), {320, 32});

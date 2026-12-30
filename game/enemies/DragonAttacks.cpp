@@ -473,9 +473,9 @@ void Enemy::dragonActive(GameWorld& w, float dt) {
                         Color fire = lightColor();
                         w.particles().emit("dive_trail", c - diveDir_ * (box.w * 0.3f), 1.0f, {}, &fire);
                     }
-                    // 2.240 (simulation 49, L'Éclairaie): a dive with a « trail » leaves its patches along its way, in the
+                    // 2.240 (simulation 50, L'Éclairaie): a dive with a « trail » leaves its patches along its way, in the
                     // air too (BossHazards::Trail: they belong to no one and last their time).
-                    if (a.shot.trail != ShotTrail::None && w.simulationVersion() >= 49) {
+                    if (a.shot.trail != ShotTrail::None && w.simulationVersion() >= 50) {
                         diveTrailGap_ += moved;
                         const float spacing = a.shot.trailSpacing > 0.0f ? std::max(4.0f, a.shot.trailSpacing) : 18.0f;
                         if (diveTrailGap_ >= spacing) {
