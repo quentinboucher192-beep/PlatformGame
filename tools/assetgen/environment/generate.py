@@ -5,14 +5,14 @@ Run from the repository root:  python3 tools/assetgen/environment/generate.py
 Optional args: names of steps to run (tiles platforms backgrounds bg_pyralis bg_glacior decor
 decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet
 drakonys_planet stories raids raid_film decor_horloger decor_asterion outremonde_conduits outremonde_sables
-outremonde_forge outremonde_nuages outremonde_archipel),
+outremonde_forge outremonde_nuages outremonde_lacs outremonde_coeur outremonde_archipel),
 --review to also write upscaled review sheets to /tmp/claude-0/assetreview/environment/,
 --no-validate to skip the contract checker.
 
 Produces (paths relative to assets/):
   textures/tiles/{ruin_stone,ancient_metal,crystal,root}.png/.json            (tiles)
   textures/tiles/{basalt,obsidian,forge_metal,glacier_ice,snow_rock,frost_metal}.png/.json
-  textures/tiles/platforms.png/.json (11 styles; L'Outremonde's three rows are drawn by its regions' scripts)  (platforms)
+  textures/tiles/platforms.png/.json (13 styles; L'Outremonde's rows are drawn by its regions' scripts)  (platforms)
   backgrounds/sylvanox/{sky,far,mid,near,abyss,fg_vines}.png                  (backgrounds)
   backgrounds/pyralis/{sky,far,mid,near,abyss,fg_embers}.png                  (bg_pyralis)
   backgrounds/glacior/{sky,far,mid,near,abyss,fg_icicles}.png                 (bg_glacior)
@@ -36,6 +36,8 @@ Produces (paths relative to assets/):
   textures/tiles/hollow_sandstone.png/.json, backgrounds/outremonde_sables/{sky,far,mid,abyss,near,fg_dust}.png  (outremonde_sables)
   textures/tiles/drowned_slag.png/.json, backgrounds/outremonde_forge/{sky,far,mid,abyss,near}.png              (outremonde_forge)
   textures/tiles/cloud_bank.png/.json, backgrounds/outremonde_nuages/{sky,far,mid,near,fg_brume}.png           (outremonde_nuages)
+  textures/tiles/pale_limestone.png/.json, backgrounds/outremonde_lacs/{sky,far,mid,near,fg_gouttes}.png      (outremonde_lacs)
+  textures/tiles/heart_stone.png/.json, backgrounds/outremonde_coeur/{sky,far,mid,near,fg_spores}.png          (outremonde_coeur)
   textures/tiles/moon_regolith.png/.json, backgrounds/outremonde_archipel/{sky,far,mid,near,fg_poussiere}.png  (outremonde_archipel)
     (L'Outremonde's regions; each script also runs alone, with --scale 4 --out DIR and --check)
 All generators are deterministic (fixed seeds).
@@ -76,6 +78,8 @@ MODULES = {
     "outremonde_sables": ("outremonde_sables", "generate"),      # Les Sables creux
     "outremonde_forge": ("outremonde_forge", "generate"),        # La Forge noyée
     "outremonde_nuages": ("outremonde_nuages", "generate"),      # La Mer de nuages
+    "outremonde_lacs": ("outremonde_lacs", "generate"),          # Les Lacs du dessous
+    "outremonde_coeur": ("outremonde_coeur", "generate"),        # Le Cœur de l'Outremonde
     "outremonde_archipel": ("outremonde_archipel", "generate"),  # L'Archipel des lunes
 }
 
@@ -89,7 +93,8 @@ def load_step(name):
 ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor", "decor_pyralis",
          "decor_glacior", "decor_confins", "ui", "glyphs", "planets", "banners", "bg_aethra", "aethra_planet",
          "confins_planet", "drakonys_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion",
-         "outremonde_conduits", "outremonde_sables", "outremonde_forge", "outremonde_nuages", "outremonde_archipel"]
+         "outremonde_conduits", "outremonde_sables", "outremonde_forge", "outremonde_nuages", "outremonde_lacs", "outremonde_coeur",
+         "outremonde_archipel"]
 
 
 def main(argv):

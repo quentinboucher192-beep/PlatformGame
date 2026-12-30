@@ -17,7 +17,7 @@ class ContentDatabase;
 /// player's abilities in this level (start powers, powers picked up) give how high above a
 /// support it can rise (jumps, impulse, upward teleport) and how far it can travel in the air
 /// (dash, glide). Supports are floors and platforms, walls (climbable with wall jumps),
-/// ladders, updrafts, bounce pads and grapple points. Deadly liquids and the bottom of the
+/// ladders, updrafts, bounce pads and grapple points. Deadly liquids (lava swum with the lava suit) and the bottom of the
 /// level are forbidden. The model is deliberately generous: it over-estimates what a very
 /// good player can do, so a route it does not find does not exist.
 ///
@@ -52,6 +52,14 @@ struct LevelAnalysis {
     bool ok() const { return problems.empty(); }
 };
 
+/// 2.242 (La Forge noyée): the lava suit, counted as a power by the model: a « lava_suit » pickup in the level, or in
+/// LevelAnalyzerOptions::extraPowers. With it the lava pools are swum as water within its 8 s reserve (from the nearest air,
+/// no crossing under the lava longer than the reserve swims); the lava geysers still kill.
+inline constexpr const char* kLavaSuitPower = "lava_suit";
+/// 2.242: a mount that floats on lava (the Scorielle), counted as a power: an enemy whose mount floats on lava in the level,
+/// or this in extraPowers (ridden from the start). With it the top of every lava pool is a floor.
+inline constexpr const char* kLavaMountPower = "lava_mount";
+
 struct LevelAnalyzerOptions {
     /// Shortest / intended below this ratio: shortcut.
     float minRatio = 0.85f;
@@ -59,7 +67,8 @@ struct LevelAnalyzerOptions {
     float skipDistance = 192.0f;
     /// A closed door that can be walked around within this distance is useless.
     float doorDetour = 4000.0f;
-    /// Powers available besides the level's start powers and pickups (campaign context).
+    /// Powers available besides the level's start powers and pickups (campaign context). 2.242: kLavaSuitPower
+    /// (« lava_suit ») for the lava suit worn from the start (L'Outremonde: the « combinaison » found).
     std::vector<std::string> extraPowers;
 };
 

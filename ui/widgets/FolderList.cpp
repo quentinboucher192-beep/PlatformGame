@@ -183,6 +183,7 @@ constexpr const char* kForge = "Outremonde › Forge noyée";
 constexpr const char* kLacs = "Outremonde › Lacs du dessous";
 constexpr const char* kNuages = "Outremonde › Mer de nuages";
 constexpr const char* kArchipel = "Outremonde › Archipel des lunes";
+constexpr const char* kCoeur = "Outremonde › Cœur de l'Outremonde";
 }  // namespace
 
 std::string enemyFolder(const EnemyDefinition& d) {
@@ -194,6 +195,7 @@ std::string enemyFolder(const EnemyDefinition& d) {
     if (d.outremonde == "lacs") return kLacs;
     if (d.outremonde == "nuages") return kNuages;
     if (d.outremonde == "archipel") return kArchipel;
+    if (d.outremonde == "coeur") return kCoeur;
     if (!d.outremonde.empty()) return "Outremonde";  // a region not named here yet
     return d.isBoss ? std::string("Boss") : std::string(familyLabel(d.family));
 }
@@ -210,6 +212,7 @@ const std::vector<std::string>& enemyFolderOrder() {
         o.push_back(kLacs);
         o.push_back(kNuages);
         o.push_back(kArchipel);
+        o.push_back(kCoeur);  // the last region, the end of the world
         return o;
     }();
     return v;

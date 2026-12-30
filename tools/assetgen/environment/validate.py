@@ -21,12 +21,15 @@ MATERIALS = ["ruin_stone", "ancient_metal", "crystal", "root",
              "glacier_ice", "snow_rock", "frost_metal",        # Glacior
              "sanctum_stone", "nebula_rock",                   # Aethra (2.19)
              "conduit_iron", "hollow_sandstone", "drowned_slag",  # L'Outremonde: Conduits, Sables creux, Forge noyée
-             "cloud_bank",                                      # La Mer de nuages
+             "cloud_bank",                                     # La Mer de nuages
+             "pale_limestone",                                 # Les Lacs du dessous
+             "heart_stone",                                    # Le Cœur de l'Outremonde
              "moon_regolith"]                                  # L'Archipel des lunes
 FRICTION = {"glacier_ice": 0.25}          # required "friction" values (others optional, 0..1)
 PLATFORM_STYLES = {"ruin_bridge": 0, "tech_ledge": 1, "root_branch": 2, "basalt_ledge": 3,
                    "chain_grate": 4, "ice_ledge": 5, "snow_bridge": 6, "sanctum_ledge": 7,
-                   "conduit_pipe": 8, "sand_shelf": 9, "forge_grate": 10, "cloud_puff": 11, "moon_shard": 12}   # L'Outremonde, in the order of its regions
+                   "conduit_pipe": 8, "sand_shelf": 9, "forge_grate": 10, "cloud_puff": 11, "calcite_ledge": 12,
+                   "braid_ledge": 13, "moon_shard": 14}   # L'Outremonde, in the order of its regions
 BACKGROUNDS = {"sylvanox": ["sky", "far", "mid", "near", "abyss", "fg_vines"],
                "pyralis": ["sky", "far", "mid", "near", "abyss", "fg_embers"],
                "glacior": ["sky", "far", "mid", "near", "abyss", "fg_icicles"],
@@ -35,6 +38,8 @@ BACKGROUNDS = {"sylvanox": ["sky", "far", "mid", "near", "abyss", "fg_vines"],
                "outremonde_sables": ["sky", "far", "mid", "near", "abyss", "fg_dust"],
                "outremonde_forge": ["sky", "far", "mid", "near", "abyss"],
                "outremonde_nuages": ["sky", "far", "mid", "near", "fg_brume"],
+               "outremonde_lacs": ["sky", "far", "mid", "near", "fg_gouttes"],
+               "outremonde_coeur": ["sky", "far", "mid", "near", "fg_spores"],
                "outremonde_archipel": ["sky", "far", "mid", "near", "fg_poussiere"]}
 DECOR_REQUIRED = ["mushroom_small", "mushroom_tall", "mushroom_cluster", "glow_fern", "glow_flowers",
                   "crystal_cluster", "crystal_big", "ruin_pillar", "ruin_pillar_broken", "ruin_arch",

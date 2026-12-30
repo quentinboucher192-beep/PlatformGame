@@ -144,6 +144,14 @@
  "recoinFosse": 32,
  "regions": [
   {
+   "id": "archipel",
+   "name": "Archipel des lunes"
+  },
+  {
+   "id": "coeur",
+   "name": "Cœur de l'Outremonde"
+  },
+  {
    "id": "conduits",
    "name": "Conduits"
   },
