@@ -1,0 +1,94 @@
+{
+  "format": "cosmic.enemy",
+  "id": "clignotin",
+  "name": "Clignotin",
+  "description": "Un petit veilleur de cristal qui ne marche presque jamais : il s'éteint ici et se rallume à côté de toi.",
+  "family": "ground",
+  "animation": "animations/clignotin.json",
+  "size": [
+    16,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 200,
+  "attackRange": 240,
+  "loseRange": 280,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pas_de_lumiere",
+      "name": "Pas de lumière",
+      "type": "blink",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 1.0,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 70,
+      "radius": 44,
+      "knockback": 200,
+      "projectile": "eclat_prisme",
+      "sound": "sounds/teleport_in.wav"
+    },
+    {
+      "id": "taille_vive",
+      "name": "Taille vive",
+      "type": "melee",
+      "damage": 1,
+      "range": 26,
+      "telegraph": 0.45,
+      "active": 0.18,
+      "recover": 0.5,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170,
+      "sound": "sounds/ice_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

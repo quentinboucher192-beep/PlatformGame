@@ -8004,6 +8004,12 @@
    ]
   },
   {
+   "fr": "Arête vive",
+   "where": [
+    "data/enemies/ricochelle.json"
+   ]
+  },
+  {
    "fr": "Ascenseur des Anciens",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -25001,6 +25007,12 @@
    ]
   },
   {
+   "fr": "Clignotin",
+   "where": [
+    "data/enemies/clignotin.json"
+   ]
+  },
+  {
    "fr": "Climb",
    "where": [
     "game/player/Player.cpp"
@@ -29019,6 +29031,12 @@
    ]
   },
   {
+   "fr": "Corniche de cristal",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Corniche de glace",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -29936,6 +29954,12 @@
    ]
   },
   {
+   "fr": "Coup de facette",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
    "fr": "Coup de faubert",
    "where": [
     "data/enemies/moussaillon.json"
@@ -29971,6 +29995,12 @@
    "fr": "Coup de marteau",
    "where": [
     "data/enemies/forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "Coup de miroir",
+   "where": [
+    "data/enemies/refletin.json"
    ]
   },
   {
@@ -30462,6 +30492,12 @@
    "fr": "Couronne pleine",
    "where": [
     "data/enemies/pollinelle.json"
+   ]
+  },
+  {
+   "fr": "Couronne prismatique",
+   "where": [
+    "data/enemies/le_prisme.json"
    ]
   },
   {
@@ -36892,6 +36928,12 @@
    "fr": "Drones de combat",
    "where": [
     "data/enemies/titan.json"
+   ]
+  },
+  {
+   "fr": "Drusard",
+   "where": [
+    "data/enemies/drusard.json"
    ]
   },
   {
@@ -45657,6 +45699,12 @@
    ]
   },
   {
+   "fr": "Faisceau tournant",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
    "fr": "Fait",
    "where": [
     "ui/online/RaidHud.cpp"
@@ -53180,6 +53228,12 @@
    "fr": "Générique (SDL)",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Géodine",
+   "where": [
+    "data/enemies/geodine.json"
    ]
   },
   {
@@ -62960,6 +63014,12 @@
    ]
   },
   {
+   "fr": "La lumière captive",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
    "fr": "La lumière de la supernova s'éteignait. Les éclats d'Asterion filaient encore à travers la nuit.",
    "where": [
     "data/raids/asterion_balancier.json"
@@ -63774,6 +63834,12 @@
    "fr": "La première loi",
    "where": [
     "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "La première lumière tombée au fond du monde s'est prise dans un cristal, et le cristal s'est mis à penser. Il la garde, et la plie contre qui s'approche.",
+   "where": [
+    "data/enemies/le_prisme.json"
    ]
   },
   {
@@ -66359,6 +66425,18 @@
    "fr": "Le cristal rose du front de Skullmaw, à nu quand son regard l'aveugle : le briser lui arrache une large part de sa vie.",
    "where": [
     "data/enemies/skullmaw_cristal.json"
+   ]
+  },
+  {
+   "fr": "Le cristal se fend",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
+   "fr": "Le cristal se fend : le Prisme frappe coup sur coup ! Garde ta place, et lis ses rayons.",
+   "where": [
+    "data/enemies/le_prisme.json"
    ]
   },
   {
@@ -69553,6 +69631,24 @@
    ]
   },
   {
+   "fr": "Le Prisme",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
+   "fr": "Le Prisme se dédouble : un seul des reflets est vrai, et son rayon balaie la caverne !",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
+   "fr": "LE PRISME, LA LUMIÈRE CAPTIVE DES CAVERNES",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
    "fr": "Le prochain essai part d'elle.",
    "where": [
     "ui/screens/TrainingSession.cpp"
@@ -71704,6 +71800,12 @@
    ]
   },
   {
+   "fr": "Lentillard",
+   "where": [
+    "data/enemies/lentillard.json"
+   ]
+  },
+  {
    "fr": "Les .zip sont ouverts ici, dans ce navigateur.",
    "where": [
     "server/site/bulk.js"
@@ -72059,6 +72161,12 @@
    "fr": "Les Catacombes des Anciens",
    "where": [
     "data/levels/sylvanox_04.json"
+   ]
+  },
+  {
+   "fr": "Les Cavernes de cristal",
+   "where": [
+    "game/outremonde/Outremonde.cpp"
    ]
   },
   {
@@ -73768,6 +73876,12 @@
    "fr": "Les records en ligne et les records du monde ne comptent toujours que les courses complètes vérifiées.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les reflets",
+   "where": [
+    "data/enemies/le_prisme.json"
    ]
   },
   {
@@ -85905,6 +86019,12 @@
    ]
   },
   {
+   "fr": "Onde de plasma",
+   "where": [
+    "data/enemies/plasmide.json"
+   ]
+  },
+  {
    "fr": "Onde de résine",
    "where": [
     "data/enemies/pleure_seve.json"
@@ -87524,6 +87644,12 @@
    "fr": "Outremonde : à la fin du didacticiel d'entrée, devant le Seuil",
    "where": [
     "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Outremonde › Cavernes de cristal",
+   "where": [
+    "ui/widgets/FolderList.cpp"
    ]
   },
   {
@@ -89864,6 +89990,13 @@
    "fr": "Pas de lieu sûr ici : choisissez sur une ligne verte.",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pas de lumière",
+   "where": [
+    "data/enemies/clignotin.json",
+    "data/enemies/le_prisme.json"
    ]
   },
   {
@@ -94079,6 +94212,12 @@
    ]
   },
   {
+   "fr": "Plasmide",
+   "where": [
+    "data/enemies/plasmide.json"
+   ]
+  },
+  {
    "fr": "plastron",
    "where": [
     "data/enemies/heartbreaker.json"
@@ -94356,7 +94495,8 @@
   {
    "fr": "Pluie d'éclats",
    "where": [
-    "data/achievements/achievements.json"
+    "data/achievements/achievements.json",
+    "data/enemies/le_prisme.json"
    ]
   },
   {
@@ -97412,6 +97552,12 @@
    "fr": "Prismes croisés",
    "where": [
     "data/enemies/singularis.json"
+   ]
+  },
+  {
+   "fr": "Prismouche",
+   "where": [
+    "data/enemies/prismouche.json"
    ]
   },
   {
@@ -101826,6 +101972,12 @@
    ]
   },
   {
+   "fr": "Rayon brisé",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
    "fr": "Rayon d'alerte",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -102029,6 +102181,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Rayon plié",
+   "where": [
+    "data/enemies/prismouche.json"
    ]
   },
   {
@@ -103269,7 +103427,8 @@
    "fr": "Reflets",
    "where": [
     "data/enemies/aurorax.json",
-    "data/enemies/echo_aurorax.json"
+    "data/enemies/echo_aurorax.json",
+    "data/enemies/le_prisme.json"
    ]
   },
   {
@@ -103353,6 +103512,12 @@
    "fr": "Reflux d'acide à sa 3e phase (racines hautes sûres)",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
+   ]
+  },
+  {
+   "fr": "Reflétin",
+   "where": [
+    "data/enemies/refletin.json"
    ]
   },
   {
@@ -106967,6 +107132,12 @@
    ]
   },
   {
+   "fr": "Ricochelle",
+   "where": [
+    "data/enemies/ricochelle.json"
+   ]
+  },
+  {
    "fr": "Rideau de plasma (Bouclier)",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -107346,6 +107517,12 @@
   },
   {
    "fr": "Roche de nébuleuse",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Roche des cavernes",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -120010,6 +120187,12 @@
    ]
   },
   {
+   "fr": "Taille vive",
+   "where": [
+    "data/enemies/clignotin.json"
+   ]
+  },
+  {
    "fr": "Tailles acceptées pour ce fichier : {0} ; 16 Mo au plus.",
    "where": [
     "server/site/fiche.js"
@@ -125255,6 +125438,12 @@
    ]
   },
   {
+   "fr": "Trait de lentille",
+   "where": [
+    "data/enemies/lentillard.json"
+   ]
+  },
+  {
    "fr": "Trait de plume",
    "where": [
     "data/enemies/bibliothecaire.json"
@@ -128754,6 +128943,12 @@
    ]
   },
   {
+   "fr": "Un petit veilleur de cristal qui ne marche presque jamais : il s'éteint ici et se rallume à côté de toi.",
+   "where": [
+    "data/enemies/clignotin.json"
+   ]
+  },
+  {
    "fr": "Un peu (1 à 4 images)",
    "where": [
     "game/tas/TasAdvice.cpp"
@@ -129288,6 +129483,12 @@
    ]
   },
   {
+   "fr": "Un éclat de miroir qui a gardé ton reflet. Il refait ton chemin, une seconde derrière toi : ne reviens pas sur tes pas.",
+   "where": [
+    "data/enemies/refletin.json"
+   ]
+  },
+  {
    "fr": "Un éclat détaché du Noyau stellaire, qui bat comme un cœur.",
    "where": [
     "game/companion/Companion.cpp"
@@ -129544,6 +129745,12 @@
    ]
   },
   {
+   "fr": "Une bille de quartz qui ne s'arrête jamais. Sur ses flancs elle coupe ; sur sa tête, elle te renvoie très haut.",
+   "where": [
+    "data/enemies/ricochelle.json"
+   ]
+  },
+  {
    "fr": "Une bobine de pierre chair, toute enroulée de tresse. Elle se jette en roulant droit devant ; défaite, sa tresse tombe en deux Nouettes.",
    "where": [
     "data/enemies/bobinelle.json"
@@ -129601,6 +129808,12 @@
    "fr": "Une brume de spores roses qui flotte en boule : par moments elle devient intangible, et lance ses spores en spirale autour d'elle.",
    "where": [
     "data/enemies/brumille.json"
+   ]
+  },
+  {
+   "fr": "Une bulle de plasma qui flotte entre les cristaux. Elle t'attire doucement vers son cœur : ne t'arrête pas près d'elle.",
+   "where": [
+    "data/enemies/plasmide.json"
    ]
   },
   {
@@ -129987,6 +130200,12 @@
    ]
   },
   {
+   "fr": "Une druse lourde qui boit la lumière : tes tirs le soignent. L'épée, elle, le fend.",
+   "where": [
+    "data/enemies/drusard.json"
+   ]
+  },
+  {
    "fr": "Une entité a des modifications non enregistrées.",
    "where": [
     "editors/enemy_editor/EnemyEditorMenus.cpp"
@@ -130189,6 +130408,12 @@
    ]
   },
   {
+   "fr": "Une géode qui marche sur ses pointes. Au premier coup elle se fend, et trois secondes plus tard elle éclate, avec toutes ses sœurs autour.",
+   "where": [
+    "data/enemies/geodine.json"
+   ]
+  },
+  {
    "fr": "Une harpe de sel sur trois échasses : elle crisse, et ses notes flottent vers toi à hauteur de tête.",
    "where": [
     "data/enemies/crissel.json"
@@ -130253,6 +130478,12 @@
    "fr": "Une lame traverse l'arène sur {0} étages à la fois",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Une lentille enchâssée dans la roche. Elle rassemble la lumière de la caverne, puis la rend d'un seul trait.",
+   "where": [
+    "data/enemies/lentillard.json"
    ]
   },
   {
@@ -130398,6 +130629,12 @@
    "fr": "Une morille sur son pied pâle : elle garde sa place et souffle ses spores en trois arcs.",
    "where": [
     "data/enemies/morillon.json"
+   ]
+  },
+  {
+   "fr": "Une mouche dont les ailes sont deux prismes. Elle plie la lumière et la renvoie contre les murs.",
+   "where": [
+    "data/enemies/prismouche.json"
    ]
   },
   {
@@ -147448,6 +147685,12 @@
    ]
   },
   {
+   "fr": "Éboulis",
+   "where": [
+    "data/enemies/drusard.json"
+   ]
+  },
+  {
    "fr": "Ébullition",
    "where": [
     "data/enemies/crucible_heart.json",
@@ -148517,6 +148760,12 @@
    ]
   },
   {
+   "fr": "Éclats de facette",
+   "where": [
+    "data/enemies/le_prisme.json"
+   ]
+  },
+  {
    "fr": "Éclats de givre",
    "where": [
     "data/enemies/cryowyrm.json",
@@ -148698,6 +148947,12 @@
    "fr": "Écorce de ronces ({0}) : tenez ses {1} remontoirs ensemble (un chacun) : un remontoir bloqué repart au bout de quelques secondes.",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Écornure",
+   "where": [
+    "data/enemies/geodine.json"
    ]
   },
   {
