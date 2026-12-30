@@ -520,6 +520,36 @@
    ]
   },
   {
+   "id": "bobinelle",
+   "name": "Bobinelle",
+   "region": "coeur",
+   "animation": "animations/bobinelle.json",
+   "size": [
+    18,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "bobine_folle",
+     "name": "Bobine folle",
+     "type": "charge",
+     "damage": 1,
+     "range": 110,
+     "telegraph": 0.6,
+     "active": 1,
+     "recover": 0.9,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 26,
+     "lungeSpeed": 220,
+     "knockback": 200,
+     "sound": "sounds/dash.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "bogue",
    "name": "Bogue",
    "region": "racines",
@@ -916,6 +946,41 @@
      "knockback": 220,
      "outremondeDes": 2,
      "des": 2
+    }
+   ]
+  },
+  {
+   "id": "chapelet",
+   "name": "Chapelet",
+   "region": "coeur",
+   "animation": "animations/chapelet.json",
+   "size": [
+    24,
+    28
+   ],
+   "attacks": [
+    {
+     "id": "ronde_des_huit",
+     "name": "Ronde des huit",
+     "type": "orbit",
+     "damage": 1,
+     "range": 96,
+     "telegraph": 0.8,
+     "active": 3,
+     "recover": 0.9,
+     "cooldown": 3.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "count": 7,
+     "spread": 115,
+     "radius": 64,
+     "duration": 3,
+     "knockback": 160,
+     "projectile": "perle_huit",
+     "projectileRadius": 5,
+     "sound": "sounds/inhale.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
     }
    ]
   },
@@ -3124,6 +3189,38 @@
    ]
   },
   {
+   "id": "navetine",
+   "name": "Navetine",
+   "region": "coeur",
+   "animation": "animations/navetine.json",
+   "size": [
+    22,
+    10
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_navette",
+     "name": "Coup de navette",
+     "type": "blink",
+     "damage": 1,
+     "range": 300,
+     "telegraph": 0.85,
+     "active": 0.35,
+     "recover": 1,
+     "cooldown": 4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 60,
+     "radius": 36,
+     "knockback": 200,
+     "projectile": "perle_huit",
+     "sound": "sounds/dash.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    }
+   ]
+  },
+  {
    "id": "nepenthe",
    "name": "Népenthe",
    "region": "racines",
@@ -3163,6 +3260,33 @@
      "knockback": 160,
      "outremondeDes": 3,
      "des": 3
+    }
+   ]
+  },
+  {
+   "id": "nouette",
+   "name": "Nouette",
+   "region": "coeur",
+   "animation": "animations/nouette.json",
+   "size": [
+    12,
+    13
+   ],
+   "attacks": [
+    {
+     "id": "noeud_coulant",
+     "name": "Nœud coulant",
+     "type": "melee",
+     "damage": 1,
+     "range": 22,
+     "telegraph": 0.4,
+     "active": 0.15,
+     "recover": 0.45,
+     "cooldown": 1.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 150,
+     "des": 0
     }
    ]
   },
@@ -3579,6 +3703,35 @@
    ]
   },
   {
+   "id": "pulsine",
+   "name": "Pulsine",
+   "region": "coeur",
+   "animation": "animations/pulsine.json",
+   "size": [
+    24,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "double_battement",
+     "name": "Double battement",
+     "type": "slam",
+     "damage": 1,
+     "range": 90,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 1,
+     "cooldown": 3.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 150,
+     "knockback": 220,
+     "sound": "sounds/golem_slam.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "radicelle",
    "name": "Radicelle",
    "region": "racines",
@@ -3620,6 +3773,33 @@
      "slowDuration": 1.2,
      "outremondeDes": 2,
      "des": 2
+    }
+   ]
+  },
+  {
+   "id": "redite",
+   "name": "Redite",
+   "region": "coeur",
+   "animation": "animations/redite.json",
+   "size": [
+    10,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "pas_repris",
+     "name": "Pas repris",
+     "type": "melee",
+     "damage": 1,
+     "range": 18,
+     "telegraph": 0.4,
+     "active": 0.15,
+     "recover": 0.5,
+     "cooldown": 2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 150,
+     "des": 0
     }
    ]
   },
@@ -4275,6 +4455,48 @@
    ]
   },
   {
+   "id": "tisseline",
+   "name": "Tisseline",
+   "region": "coeur",
+   "animation": "animations/tisseline.json",
+   "size": [
+    18,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "fils_collants",
+     "name": "Fils collants",
+     "type": "spread",
+     "damage": 1,
+     "range": 170,
+     "telegraph": 0.7,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 2.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 170,
+     "count": 3,
+     "spread": 36,
+     "lead": 0,
+     "slow": 0.5,
+     "slowDuration": 1.2,
+     "origin": [
+      10,
+      -6
+     ],
+     "knockback": 100,
+     "projectile": "fil_coeur",
+     "projectileRadius": 4,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    }
+   ]
+  },
+  {
    "id": "tonnebond",
    "name": "Tonnebond",
    "region": "nuages",
@@ -4427,6 +4649,37 @@
     46
    ],
    "attacks": []
+  },
+  {
+   "id": "valvule",
+   "name": "Valvule",
+   "region": "coeur",
+   "animation": "animations/valvule.json",
+   "size": [
+    24,
+    26
+   ],
+   "attacks": [
+    {
+     "id": "onde_du_pouls",
+     "name": "Onde du pouls",
+     "type": "ring",
+     "damage": 1,
+     "range": 120,
+     "telegraph": 0.95,
+     "active": 1.15,
+     "recover": 0.9,
+     "cooldown": 3.8,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 95,
+     "radius": 130,
+     "spread": 80,
+     "knockback": 170,
+     "sound": "sounds/golem_slam.wav",
+     "des": 0
+    }
+   ]
   },
   {
    "id": "vesseloup",

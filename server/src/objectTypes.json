@@ -37,6 +37,7 @@
       "Briques de la Forge noyée",
       "Banc de nuage",
       "Calcaire des Lacs",
+      "Pierre chair",
       "Terre suspendue"
      ],
      "options": [
@@ -57,6 +58,7 @@
       "drowned_slag",
       "cloud_bank",
       "pale_limestone",
+      "heart_stone",
       "hanging_loam"
      ],
      "since": "2.172.0",
@@ -133,6 +135,7 @@
       "Grille de foyer",
       "Petit nuage",
       "Corniche de calcite",
+      "Tresse tendue",
       "Poutre de treillage"
      ],
      "options": [
@@ -148,6 +151,7 @@
       "forge_grate",
       "cloud_puff",
       "calcite_ledge",
+      "braid_ledge",
       "garden_trellis"
      ],
      "since": "2.172.0",

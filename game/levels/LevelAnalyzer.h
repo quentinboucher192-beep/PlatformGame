@@ -53,8 +53,12 @@ struct LevelAnalysis {
 };
 
 /// 2.242 (La Forge noyée): the lava suit, counted as a power by the model: a « lava_suit » pickup in the level, or in
-/// LevelAnalyzerOptions::extraPowers. With it the lava pools are swum as water (the lava geysers still kill).
+/// LevelAnalyzerOptions::extraPowers. With it the lava pools are swum as water within its 8 s reserve (from the nearest air,
+/// no crossing under the lava longer than the reserve swims); the lava geysers still kill.
 inline constexpr const char* kLavaSuitPower = "lava_suit";
+/// 2.242: a mount that floats on lava (the Scorielle), counted as a power: an enemy whose mount floats on lava in the level,
+/// or this in extraPowers (ridden from the start). With it the top of every lava pool is a floor.
+inline constexpr const char* kLavaMountPower = "lava_mount";
 
 struct LevelAnalyzerOptions {
     /// Shortest / intended below this ratio: shortcut.

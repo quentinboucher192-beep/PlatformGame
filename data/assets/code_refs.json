@@ -295,6 +295,9 @@
   "animations/outremonde_projectiles_berger.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_coeur.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_projectiles_conduits.json": {
    "game/gameplay/Projectile.h": 1
   },

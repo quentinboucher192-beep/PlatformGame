@@ -31,6 +31,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_racines_roles.json",  // ... les Racines, seconde vague (drupe, volute, ligule)
     "animations/outremonde_projectiles_nuages.json",    // ... la Mer de nuages (bise), 2.236
     "animations/outremonde_projectiles_berger.json",    // ... le Berger des lunes (agnelune, lune_pleine, eclat_lune, etoile), 2.237
+    "animations/outremonde_projectiles_coeur.json",     // ... le Cœur de l'Outremonde (fil_coeur, perle_huit, goutte_coeur)
     "animations/outremonde_projectiles_jardins.json",   // ... les Jardins à l'envers (goutte_montante, petale, graine_lourde)
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
