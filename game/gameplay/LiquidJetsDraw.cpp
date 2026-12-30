@@ -26,6 +26,7 @@ constexpr float kCrestRow = 32.0f;  // the foam line in the crest frames (liquid
 constexpr float kSlice = 4.0f;      // the width of a slice of a wavy pool (world px)
 // A geyser's pictures, each cut in three (liquid_geysers.py: COL_END, HEAD_*, FOOT_*).
 constexpr float kColumnEnd = 8.0f;
+constexpr float kHeadMid = 32.0f, kFootMid = 32.0f;  // their middles: they tile by halves too (the column: whole tiles)
 constexpr float kHeadEnd = 12.0f, kHeadOut = 4.0f, kHeadTop = 8.0f, kHeadRows = 28.0f;
 constexpr float kHeadBody = 6.0f;   // the column starts this far under its summit (hidden by its head)
 constexpr float kFootEnd = 16.0f, kFootOut = 8.0f, kFootBase = 48.0f, kFootTop = 30.0f;
@@ -181,17 +182,17 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
     const bool sand = k == "sand";
     // Pixel art, as the pools: whole pixels of the world, nothing stretched. Each picture in three: its left end, its
     // middle laid again and again across the column (cut at its last pixel), its right end.
-    const float W = std::max(16.0f, std::round(width));
+    const float W = std::max(16.0f, std::round(width / 16.0f) * 16.0f);  // whole tiles: the middles end on a half
     const float x0 = std::round(floor.x - W * 0.5f), x1 = x0 + W;
     const bool pooled = surface && *surface < floor.y - 1.0f;
     const float b0 = std::round(pooled ? *surface + 2.0f : floor.y);  // the flat surface it comes out of
     const float top = std::min(b0, std::round(floor.y - jet.height));  // its summit (the simulation's: where one stands)
     const float H = b0 - top;                                         // what shows of it
     const Color tint = Color::white().withAlphaF(std::clamp(alpha, 0.0f, 1.0f));
-    auto three = [&](const Rect& fr, float end, float out, float row0, float row1, float y) {
+    auto three = [&](const Rect& fr, float end, float mid, float out, float row0, float row1, float y) {
         const float h = row1 - row0;
         if (h <= 0.0f) return;
-        const float xa = x0 - out, xb = x1 + out, mid = fr.w - 2.0f * end;
+        const float xa = x0 - out, xb = x1 + out;
         const Rect l{fr.x, fr.y + row0, end, h}, rr{fr.right() - end, fr.y + row0, end, h};
         for (float x = xa + end; x < xb - end; x += mid) {
             const Rect m{fr.x + end, fr.y + row0, std::min(mid, xb - end - x), h};
@@ -209,7 +210,7 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
             if (v < 0.0f) v += kFrame;
             v = std::floor(v + 0.001f);
             const float h = std::min(kFrame - v, b0 - y);
-            three(fr, kColumnEnd, 0.0f, v, v + h, y);
+            three(fr, kColumnEnd, kFrame - 2.0f * kColumnEnd, 0.0f, v, v + h, y);
             y += h;
         }
         if (!sand) r.drawWorldGlow({floor.x, top + H * 0.5f}, std::max(W, H * 0.5f), glowOf(k).withAlphaF((k == "lava" || k == "acid" ? 0.22f : 0.08f) * alpha));
@@ -217,14 +218,14 @@ void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 floor, float wid
     // Its head: froth boiling over its summit (sand: its rounded top), never lower than the surface it comes out of.
     if (H >= 2.0f) {
         const Rect fr = liquidFrame(*fx, *head, frameAt(*head, t));
-        three(fr, kHeadEnd, kHeadOut, 0.0f, std::min(kHeadRows, H + kHeadTop + 1.0f), top - kHeadTop);
+        three(fr, kHeadEnd, kHeadMid, kHeadOut, 0.0f, std::min(kHeadRows, H + kHeadTop + 1.0f), top - kHeadTop);
     }
     // Its foot: froth welling on the surface, out of it as the mouth warns (sand: its mound).
     {
         const float up = jet.jetting || H >= 2.0f ? 1.0f : std::clamp(jet.warn, 0.0f, 1.0f);
         const float sunk = std::round((1.0f - up) * 12.0f);
         const Rect fr = liquidFrame(*fx, *foot, frameAt(*foot, t));
-        three(fr, kFootEnd, kFootOut, kFootTop, kFootBase + (pooled ? 2.0f : 0.0f) - sunk, b0 - (kFootBase - kFootTop) + sunk);
+        three(fr, kFootEnd, kFootMid, kFootOut, kFootTop, kFootBase + (pooled ? 2.0f : 0.0f) - sunk, b0 - (kFootBase - kFootTop) + sunk);
     }
     if (!sand)
         for (float y = b0 - 32.0f; y > top - 32.0f; y -= 96.0f) ctx.lights.add({floor.x, std::max(y, top)}, W + 70.0f, glowOf(k));
