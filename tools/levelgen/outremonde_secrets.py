@@ -367,7 +367,10 @@ def perche(G, R, loc, forme, rng, double=None):
     montée). La Mer de nuages, qui n'a pas de sol, n'a que ceux-là. (x, F, porte à l'ouest, plan, (x0, x1) de la dalle) ou None."""
     bw = mesures(forme, double)[0] + 2
     elan = gabarit(forme)[3]
-    appuis = list(loc.appuis)
+    # A platform Nova jumps onto from another (at most five tiles across, as high or up to five lower): one that only a
+    # mechanism of the sky reaches (a geyser, a gust) is no place for the door of a nook.
+    appuis = [(a0, F, a1) for a0, F, a1 in loc.appuis
+              if any((b0, G2, b1) != (a0, F, a1) and b0 - 5 <= a1 and a0 - 5 <= b1 and 0 <= G2 - F <= 5 for b0, G2, b1 in loc.appuis)]
     rng.shuffle(appuis)
     for a0, F, a1 in appuis:
         for porte_ouest in (True, False):
