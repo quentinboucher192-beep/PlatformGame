@@ -23,6 +23,8 @@ export const SHOWN_TYPES = [
     "dark_zone", "updraft",
     // 2.242.0, La Forge noyée: the crusher blocks (simulation 50).
     "crusher",
+    // 2.240.0, the four regions opened: the quicksand of the Sables creux and the soft earth the Foreuse digs.
+    "slow_zone", "geyser", "pendulum", "boost_pad", "bounce_slope",
 ];
 /** What a room's page counts as its mechanics: every type shown without a line of its own in outremonde-catalog.mjs. The map
  * draws those of the world of 65 rooms (spikes, bounce pads, moving platforms, doors); the others are told on the room's page. */
@@ -53,4 +55,5 @@ export function missingPictures(need, map, pages) {
 }
 
 /** Left out, on purpose: the walls and floors themselves, the scenery, the lights and what the player never sees. */
-export const HIDDEN_TYPES = ["solid", "oneway", "decor", "light", "emitter", "camera_zone", "player_start", "trigger"];
+// The earth the Foreuse digs is a wall; the flaps, gutters and dust of the nooks only a form reaches stay secret (2.240.0).
+export const HIDDEN_TYPES = ["solid", "soft_earth", "om_battant", "om_gouttiere", "om_poussiere", "oneway", "decor", "light", "emitter", "camera_zone", "player_start", "trigger"];

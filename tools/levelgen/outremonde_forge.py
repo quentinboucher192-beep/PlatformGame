@@ -26,7 +26,7 @@ import random
 import outremonde_formes
 
 ID = "forge"
-OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir forge to try it before)
+OUVERTE = True  # True at the release that opens the region (outremonde.py --ouvrir forge to try it before)
 # Its rows of the grid, from its first row (outremonde.py: FORGE), 23 columns, the letters of GRID. 40 rooms, the den of
 # Le Fondeur (F) at the end, by a door on its side.
 GRILLE = [

@@ -144,6 +144,10 @@
  "recoinFosse": 32,
  "regions": [
   {
+   "id": "ciel",
+   "name": "Ciel des épaves"
+  },
+  {
    "id": "coeur",
    "name": "Cœur de l'Outremonde"
   },

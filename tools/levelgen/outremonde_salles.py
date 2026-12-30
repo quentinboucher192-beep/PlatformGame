@@ -5095,6 +5095,7 @@ def combat_aux_conduits(K, R, batir, nom, v):
             sorte = "fuitard" if avaloirs else sorte
             avaloirs.append(sorte)
         return pose(sorte, *a, **k)
+    dessous = L.__dict__.get("enemy")  # la pose des Conduits (outremonde_conduits._conduite), quand c'est elle qui bâtit
     L.enemy = enemy
     try:
         if (nom, v) == ("salle_piege", 2):
@@ -5105,7 +5106,10 @@ def combat_aux_conduits(K, R, batir, nom, v):
         else:
             batir(K, R, v)
     finally:
-        del L.enemy  # la pose d'origine, celle de la classe
+        if dessous:
+            L.enemy = dessous
+        else:
+            del L.enemy  # la pose d'origine, celle de la classe
 
 
 def salle_piege_rivetins(K, R):
