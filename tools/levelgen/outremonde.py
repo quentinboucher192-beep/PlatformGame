@@ -2097,6 +2097,7 @@ def batir(rid):
             poser_balise(R)
         if rid in outremonde_nuages_boss.SALLES:  # 2.240: a boss of the Nuages, its arena over the black hole
             outremonde_nuages_boss.arene(R, G)
+            kind = "gardien"  # (no creature of the discovery in it: peupler takes the « salle » only)
         else:
             room_nuages(R)
         mer_tard(R)
@@ -2516,7 +2517,7 @@ peuples = [0, 0]
 for m in meta_rooms:
     R = rooms.get(m["id"])
     if m["kind"] == "salle" and m.get("type") != "halte" and m["id"] not in hidden and R.balise is None:
-        n = peupler_nuages(R) if m["region"] == "nuages" else REGION_MODULES[m["region"]].peupler(R, G, m) if m["region"] in REGION_MODULES \
+        n = peupler_nuages(R) + outremonde_nuages_boss.champions(R, G) if m["region"] == "nuages" else REGION_MODULES[m["region"]].peupler(R, G, m) if m["region"] in REGION_MODULES \
             else peupler(R, m)
         peuples[0] += n > 0
         peuples[1] += n

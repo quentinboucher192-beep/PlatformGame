@@ -615,6 +615,9 @@ public:
     void spawnProjectile(const Projectile& p);
     /// Enemy by unique id, including the ones spawned during this step (not yet in enemies()).
     Enemy* findEnemy(uint32_t uid) const;
+    /// 2.240 (simulation 49, a boss that divides): its brood still alive (those it summoned, those spawned during this step
+    /// included); `hp` (if given): their health plus what their own division would give (count x its health, down the line).
+    int broodAlive(uint32_t summoner, float* hp = nullptr) const;
     /// A pickup thrown out at `pos` (an enemy's drop), its throw drawn from `stream` (the enemy's own).
     void spawnDrop(const std::string& type, Vec2 pos, Random& stream);
 

@@ -182,9 +182,12 @@ TEST_CASE("Enemy shots: the rules are read, written only when set, and the attac
     static const std::set<std::string> quatriemeVague{"gousset",   "ortille",   "libelline", "bourdonne", "resinelle",
                                                       "lierrette", "meandrine", "bardane",   "ecussonne", "brumille"};
     // 2.236: and the Virebise of the Mer de nuages (its crescent of wind comes back, « boomerang »); 2.237: Le Berger des
-    // lunes, its guardian (his moon comes back and is sent back, his round circles him, his full moon bursts).
+    // lunes, its guardian (his moon comes back and is sent back, his round circles him, his full moon bursts). 2.240: the
+    // bosses of the Mer de nuages (L'Éclairaie's dives leave lightning, the Mère-Brume's bubbles seek Nova and can be burst).
+    static const std::set<std::string> bossNuages{"eclairaie", "mere_brume", "brumeline"};
     for (const EnemyDefinition* d : shotContent().enemies())
-        if (!drakonys(d->id) && !quatriemeVague.contains(d->id) && d->id != "virebise" && d->id != "berger_des_lunes")
+        if (!drakonys(d->id) && !quatriemeVague.contains(d->id) && d->id != "virebise" && d->id != "berger_des_lunes" &&
+            !bossNuages.contains(d->id))
             for (const AttackDef& a : d->attacks) CHECK(!a.shot.any());
 }
 

@@ -228,6 +228,9 @@ Un objet de `rewards.drops` :
 | Champ | Type | Défaut | Valeurs | Sens |
 |---|---|---|---|---|
 | `count` | entier | `2` | 0 à 6 | combien |
+
+Un **boss** à `deathSpawn` se divise (2.240, simulation 49) : à ses premiers PV à zéro, il disparaît et laisse ses `count` enfants (qui peuvent se diviser à leur tour) ; sa barre de vie suit ce qui reste de sa descendance, et il ne meurt (« bossDefeated », récompenses) qu'avec le dernier d'entre eux.
+
 | `id` **(obligatoire)** | entité | — | une entité | entité qui apparaît (jamais elle-même) |
 
 `light` :
@@ -669,13 +672,13 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `telegraph` | nombre | `0.5` | 0 à 10 | durée de l'avertissement (s) |
 | `telegraphAnim` | clip | `telegraph` | un clip de l'animation | clip joué pendant l'avertissement (doit exister) |
 | `telegraphSound` | nom | `sounds/enemy_telegraph.wav` | `sound` ou `""` | son de l'avertissement (`""` = aucun) |
-| `trail` | liste | `""` | `trail` ou `""` | le tir laisse une traînée dangereuse : `fire`, `ice`, `poison` (§ 3.2) |
+| `trail` | liste | `""` | `trail` ou `""` | le tir laisse une traînée dangereuse : `fire`, `ice`, `poison`, `shock` (§ 3.2) ; un `dive` aussi, sur tout son piqué (2.240) |
 | `trailDamage` | nombre | `1` | 0 à 50 | dégâts de la traînée toutes les 0,5 s (0 = son effet seul) |
 | `trailDuration` | nombre | `0` | 0 à 10 | durée d'une flaque de la traînée (s, 0 = 2) |
 | `trailSpacing` | nombre | `0` | 0 à 200 | une flaque tous les … pixels (0 = 18) |
 | `triggerRadius` | nombre | `32` | 8 à 200 | une mine : Nova dans ce rayon la déclenche (§ 3.2) |
 | `type` | liste | `melee` | `attackType` | type d'attaque (liste plus bas) |
-| `vulnerability` | nombre | `0` | 0 à 4 | `perch`, `shell` : dégâts reçus posé / étourdi (0 = 1,5) |
+| `vulnerability` | nombre | `0` | 0 à 4 | `perch`, `shell` : dégâts reçus posé / étourdi (0 = 1,5) ; `sweep` (2.240) : > 0, le boss reste empêtré après son balayage (le temps de `recover`), immobile, et reçoit ses dégâts × cette valeur |
 | `warningEffect` | nom | `eruption_warning_fire` | `effect` | `eruption`, `rain` : effet d'avertissement au sol |
 | `wave` | nombre | `0` | 0 à 200 | > 0 : le tir ondule de part et d'autre de sa trajectoire (px, § 3.2) |
 | `waveFrequency` | nombre | `0` | 0 à 10 | ... à cette fréquence (Hz, 0 = 2) |
@@ -699,7 +702,7 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `tracker`, `cage`, `vortex`, `mirror`, `frost_floor`, `prism`, `orbit`, `spiral`, `flood`, `well`, `blink`, `ring` | `projectile`, `projectileSpeed`, `count`, `spread`, `burstInterval`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `bounces`, `arms`, `grip`, `look` ; `prism` : + `laserLength`, `color`, `beamTexture`, `beamWidth` |
 | `dive`, `perch`, `cloud_shot`, `gust` | `projectile`, `projectileSpeed`, `count`, `spread`, `gravity`, `burstInterval`, `lungeSpeed`, `projectileRadius`, `hitEffect`, `duration`, `pull`, `radius`, `height`, `arms`, `vulnerability`, `look` |
 | `shell`, `quake`, `skyfall` | les mêmes sauf `look`, + `bounces`, `armor` |
-| `sunbeam`, `sweep` | `projectile`, `projectileSpeed`, `count`, `spread`, `burstInterval`, `projectileRadius`, `hitEffect`, `duration`, `radius`, `height`, `arms` |
+| `sunbeam`, `sweep` | `projectile`, `projectileSpeed`, `count`, `spread`, `burstInterval`, `projectileRadius`, `hitEffect`, `duration`, `radius`, `height`, `arms` ; `sweep` : + `vulnerability` |
 | `glyph`, `hex` | `count`, `spread`, `burstInterval`, `duration`, `radius`, `height`, `arms`, `curse` |
 | `press`, `missile`, `belt` | `count`, `spread`, `burstInterval`, `duration`, `pull`, `radius`, `height`, `arms` |
 
@@ -723,7 +726,7 @@ une mine qui se fragmente…). Code : `game/enemies/EnemyProjectiles.cpp` ; dans
 | Mine de proximité | `mine`, `armSeconds`, `triggerRadius` | tombe (tiré droit, il chute) et se pose sur un sol ou le dessus d'une plateforme ; il s'arme `armSeconds` après (son cercle se remplit), puis Nova dans `triggerRadius` le déclenche : un bip, un éclair rouge et il explose 0,3 s plus tard (`explosionRadius`, 0 = 36). Son cercle de détection est toujours visible. Il ne blesse jamais au contact ; personne ne s'approche : il s'éteint sans danger après 15 s (avec `fuse`, il explose à la fin de son compte à rebours). |
 | Trajectoire ondulée | `wave`, `waveFrequency` | ondule de part et d'autre de sa trajectoire, en sinusoïde : `wave` pixels de chaque côté, `waveFrequency` fois par seconde (0 = 2). Sa trajectoire droite garde sa gravité, son guidage et ses rebonds ; l'ondulation les suit. |
 | Accélération | `accel`, `maxSpeed` | sa vitesse le long de sa trajectoire change de `accel` px/s² : > 0, d'un départ lent (`projectileSpeed`) jusqu'à `maxSpeed` (0 = 3 × sa vitesse de départ) ; < 0, il freine, s'arrête et **reste suspendu** en l'air (il enfle et palpite de plus en plus vite) jusqu'à la fin de sa vie, puis éclate (avec `split` : ses fragments). |
-| Traînée dangereuse | `trail`, `trailDuration`, `trailSpacing`, `trailDamage` | laisse sur sa trajectoire (en l'air aussi) une flaque tous les `trailSpacing` pixels (0 = 18), qui dure `trailDuration` s (0 = 2) : `fire` (du feu : Nova est un peu projetée), `ice` (de la glace : elle est ralentie) ou `poison` (ses sauts sont alourdis 2 s). Dedans, Nova subit son effet et `trailDamage` dégâts toutes les 0,5 s (0 = l'effet seul). Une flaque n'appartient à aucun ennemi : elle dure son temps (192 à la fois au plus, la plus ancienne s'efface). |
+| Traînée dangereuse | `trail`, `trailDuration`, `trailSpacing`, `trailDamage` | laisse sur sa trajectoire (en l'air aussi) une flaque tous les `trailSpacing` pixels (0 = 18), qui dure `trailDuration` s (0 = 2) : `fire` (du feu : Nova est un peu projetée), `ice` (de la glace : elle est ralentie), `poison` (ses sauts sont alourdis 2 s) ou `shock` (2.240, de la foudre : elle est repoussée). Un `dive` (2.240) la laisse sur tout son piqué. Dedans, Nova subit son effet et `trailDamage` dégâts toutes les 0,5 s (0 = l'effet seul). Une flaque n'appartient à aucun ennemi : elle dure son temps (192 à la fois au plus, la plus ancienne s'efface). |
 | Traversant | `pierce`, `pierceWalls` | `pierce` : il blesse un joueur et continue, `pierce` fois (jamais deux fois le même joueur) ; `pierceWalls` : il traverse les murs, les sols et les plateformes (il vole jusqu'à la fin de sa vie). |
 | Orbitaux avant tir | `orbitFirst`, `orbitRadius` | (`projectile`, `spread`, `arc`) les tirs d'une salve tournent d'abord autour de leur tireur, répartis sur le cercle (`orbitRadius`, 0 = juste autour de lui ; environ un tour en 2 s), en le suivant, pendant `orbitFirst` s ; puis chacun part tout droit vers Nova à `projectileSpeed` (son tireur mort : tout de suite). Ils blessent déjà en tournant ; leur guidage (`homingTime`) compte à partir de leur départ. |
 | Destructible | `shotHp` | Nova l'abat : chaque coup (son attaque, sa lame boomerang, son onde) ou chacun de ses tirs qui le touche lui retire un point (un tir de Nova s'y arrête, son onde continue) ; des points au-dessus de lui montrent ceux qui restent. Au dernier il **éclate**, sans danger (ni explosion, ni nuage, ni fragments). |
@@ -1075,6 +1078,7 @@ Le jeu et le serveur n'acceptent que ces valeurs (les libellés sont ceux de l'�
 | `fire` | Feu : Nova est un peu projetée |
 | `ice` | Glace : Nova est ralentie (55 % de sa vitesse, 1,2 s) |
 | `poison` | Poison : ses sauts sont alourdis (70 % de leur hauteur, 2 s) |
+| `shock` | Foudre (2.240) : Nova est repoussée, des étincelles crépitent |
 
 ### Apparence d'un effet durable (`attacks[].look`)
 

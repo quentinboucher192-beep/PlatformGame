@@ -86,6 +86,7 @@ std::string attackSummary(const AttackDef& a) {
     // 2.50: the dragon's attacks say what they chain or leave behind.
     if (a.type == AttackType::Dive) {
         if (a.count > 1) details += "  ·  " + std::to_string(a.count) + " piqués enchaînés";
+        if (a.shot.trail != ShotTrail::None) details += "  ·  Traînée " + sheetNumber(a.shot.trailDuration > 0.0f ? a.shot.trailDuration : 2.0f, 1) + " s";
     } else if (a.type == AttackType::Gust) {
         details += "  ·  Repousse " + sheetNumber(orDefault(a.duration, 2.2f), 1) + " s";
     } else if (a.type == AttackType::Shell) {  // 2.52: the golem's attacks
@@ -102,6 +103,7 @@ std::string attackSummary(const AttackDef& a) {
         details += "  ·  " + std::to_string(columns) + (columns > 1 ? " colonnes" : " colonne") + (a.arms >= 2 ? " depuis les deux murs" : " en marche");
     } else if (a.type == AttackType::Sweep) {
         details += "  ·  " + std::to_string(a.count) + (a.count > 1 ? " lames, basse et haute" : " lame, basse ou haute");
+        if (a.vulnerability > 0.0f) details += "  ·  Empêtré : dégâts reçus " + sheetTimes(a.vulnerability);  // 2.240
     } else if (a.type == AttackType::Glyph) {  // 2.57: the lich's spells
         const int runes = a.arms >= 2 ? 2 * a.count + 1 : a.count;
         details += "  ·  " + std::to_string(runes) + (runes > 1 ? " runes" : " rune") + (a.arms >= 2 ? " autour du joueur" : " en ligne");
@@ -361,6 +363,7 @@ std::vector<AttackFact> attackFacts(const EnemyDefinition& d, const AttackDef& a
             break;
         case AttackType::Dive:
             if (a.count > 1) add("Piqués enchaînés", std::to_string(a.count));
+            if (a.shot.trail != ShotTrail::None) add("Traînée", secs(a.shot.trailDuration > 0.0f ? a.shot.trailDuration : 2.0f, 1));  // 2.240
             break;
         case AttackType::Perch:
             add("Nuage de feu", secs(orDefault(a.duration, 3.5f), 1));
@@ -388,7 +391,10 @@ std::vector<AttackFact> attackFacts(const EnemyDefinition& d, const AttackDef& a
             add("Colonnes", std::to_string(columns) + (a.arms >= 2 ? " depuis les deux murs" : " en marche"));
             break;
         }
-        case AttackType::Sweep: add("Lames", std::to_string(a.count) + (a.count > 1 ? ", basse et haute" : ", basse ou haute")); break;
+        case AttackType::Sweep:
+            add("Lames", std::to_string(a.count) + (a.count > 1 ? ", basse et haute" : ", basse ou haute"));
+            if (a.vulnerability > 0.0f) add("Empêtré : dégâts reçus", sheetTimes(a.vulnerability));  // 2.240
+            break;
         case AttackType::Glyph: {
             const int runes = a.arms >= 2 ? 2 * a.count + 1 : a.count;
             add("Runes", std::to_string(runes) + (a.arms >= 2 ? " autour du joueur" : " en ligne"));

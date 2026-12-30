@@ -379,7 +379,9 @@ void Enemy::fixedUpdate(GameWorld& w, float dt) {
                 break;
             }
             vel.x = approach(vel.x, 0.0f, 700.0f * dt);
-            if (hasPhoenix_ && def_.flying && def_.isBoss && engaged_) {
+            if (tangled(w)) {
+                vel = lerpv(vel, {}, damp(6.0f, dt));  // 2.240: its line caught, it hangs where it is
+            } else if (hasPhoenix_ && def_.flying && def_.isBoss && engaged_) {
                 phoenixGlide(w, dt, 0.8f);  // 2.56: the phoenix glides between its blows
             } else if (hasLiche_ && def_.flying && def_.isBoss && engaged_) {
                 licheHover(w, dt);  // 2.57: the lich floats over its altar
@@ -985,6 +987,7 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     }
     // 2.50: the dragon landed by its « Atterrissage » is exposed (a window to punish it).
     if (perched_ && attack_) mult *= attack_->vulnerability > 0.0f ? attack_->vulnerability : 1.5f;
+    if (tangled(w)) mult *= def_.attacks[static_cast<size_t>(attackIndex_)].vulnerability;  // 2.240: Le Fileciel caught
     // 2.52: the golem curled in its shell is armoured; dizzy after its roll it is exposed.
     if (hasGolem_ && attack_ && attack_->type == AttackType::Shell) {
         if (curled()) {
@@ -1015,6 +1018,7 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     if (hp_ <= 0.0f) {
         if (def_.isBoss && !def_.finalAttacks.empty() && mirrorOf_ == 0) beginLastStand(w);
         else if (laysEgg()) layEgg(w);  // 2.107: its first death leaves its egg (not its real end)
+        else if (EnemyMechanics::divides(*this, w)) {}  // 2.240: a boss that divides (La Mère-Brume)
         else if (EnemyMechanics::falls(*this, w)) {}  // 2.109: a twin falls, its partner may raise it
         else kill(w);
         return true;
@@ -1031,6 +1035,12 @@ bool Enemy::takeDamage(GameWorld& w, const DamageInfo& dmg) {
     return true;
 }
 
+bool Enemy::tangled(const GameWorld& w) const {
+    if (state_ != EnemyState::Recover || attackIndex_ < 0 || attackIndex_ >= static_cast<int>(def_.attacks.size())) return false;
+    const AttackDef& a = def_.attacks[static_cast<size_t>(attackIndex_)];
+    return a.type == AttackType::Sweep && a.vulnerability > 0.0f && w.simulationVersion() >= 49;
+}
+
 void Enemy::wound(GameWorld& w, float amount) {
     // 2.68: one of a raid gigaboss's weak points broken: a blow that ignores its guard.
     if (!alive() || dormant() || lastStand_ || amount <= 0.0f) return;
@@ -1042,6 +1052,7 @@ void Enemy::wound(GameWorld& w, float amount) {
     if (hp_ <= 0.0f) {
         if (def_.isBoss && !def_.finalAttacks.empty() && mirrorOf_ == 0) beginLastStand(w);
         else if (laysEgg()) layEgg(w);  // 2.107
+        else if (EnemyMechanics::divides(*this, w)) {}  // 2.240
         else if (EnemyMechanics::falls(*this, w)) {}  // 2.109
         else kill(w);
     }

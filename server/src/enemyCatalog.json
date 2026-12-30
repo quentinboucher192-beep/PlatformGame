@@ -93,6 +93,14 @@
    "name": "Bourdonne"
   },
   {
+   "id": "brumeline",
+   "name": "Brumeline"
+  },
+  {
+   "id": "brumette",
+   "name": "Brumette"
+  },
+  {
    "id": "brumille",
    "name": "Brumille"
   },
@@ -373,6 +381,10 @@
    "name": "Écho : Thornwarden"
   },
   {
+   "id": "eclairaie",
+   "name": "L'Éclairaie"
+  },
+  {
    "id": "eclat_de_roche",
    "name": "Éclat de roche"
   },
@@ -415,6 +427,10 @@
   {
    "id": "eventaille",
    "name": "Éventaille"
+  },
+  {
+   "id": "fileciel",
+   "name": "Le Fileciel"
   },
   {
    "id": "fire_wisp",
@@ -715,6 +731,10 @@
   {
    "id": "meandrine",
    "name": "Méandrine"
+  },
+  {
+   "id": "mere_brume",
+   "name": "La Mère-Brume"
   },
   {
    "id": "monolithe",

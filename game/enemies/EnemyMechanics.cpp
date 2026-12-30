@@ -89,6 +89,30 @@ bool EnemyMechanics::takeOver(Enemy& e, GameWorld& w, float dt) {
     m.revealFlash = std::max(0.0f, m.revealFlash - dt);
     m.healTimer = std::max(0.0f, m.healTimer - dt);
     m.stompGuard = std::max(0.0f, m.stompGuard - dt);
+    // 2.240 (simulation 49): a boss divided, hidden and out of reach, follows its brood and falls with the last of it.
+    if (e.state_ == EnemyState::Fallen && m.divided) {
+        e.vel = {};
+        m.broodWait += dt;
+        float hp = 0.0f;
+        const int left = w.broodAlive(e.uid(), &hp);
+        if (left > 0) {
+            if (!m.broodSeen) m.broodTotal = std::max(1.0f, hp);
+            m.broodSeen = true;
+            // Its bar: the brood's health over what it was when it divided (never 0 while one lives).
+            e.hp_ = std::max(0.01f, e.maxHp_ * std::min(1.0f, hp / m.broodTotal));
+            Vec2 sum{};
+            for (const auto& o : w.enemies())
+                if (o->summonedBy == e.uid() && o->alive()) sum += o->center();
+            if (sum.x != 0.0f || sum.y != 0.0f) {
+                int seen = 0;
+                for (const auto& o : w.enemies()) seen += o->summonedBy == e.uid() && o->alive();
+                if (seen > 0) e.box = Rect::fromCenter(sum / static_cast<float>(seen), e.box.size());
+            }
+        } else if (m.broodSeen || m.broodWait > 1.0f) {
+            e.kill(w);  // the last of its brood fell (or none came): its real end, where the last one was
+        }
+        return true;
+    }
     // « Jumeaux liés »: fallen, it waits for its partner to raise it (or for both to fall).
     if (e.state_ == EnemyState::Fallen) {
         e.vel = lerpv(e.vel, {}, damp(6.0f, dt));
@@ -516,6 +540,41 @@ bool EnemyMechanics::falls(Enemy& e, GameWorld& w) {
     return true;
 }
 
+bool EnemyMechanics::divides(Enemy& e, GameWorld& w) {
+    // 2.240 (simulation 49, La Mère-Brume): a boss with « deathSpawn » divides instead of dying: its children (and theirs, born
+    // of them as any splitting enemy's) are its brood, summoned by it; it waits for the last of them (takeOver).
+    const EnemyDefinition& d = e.def_;
+    EnemyMech& m = *e.mech_;
+    if (!d.isBoss || m.divided || e.vanishing || e.mirrorOf_ != 0 || w.simulationVersion() < 49) return false;
+    if (d.deathSpawnCount <= 0 || d.deathSpawnId.empty() || d.deathSpawnId == d.id || !w.enemyDefinition(d.deathSpawnId)) return false;
+    m.divided = true;
+    m.broodSeen = false;
+    m.broodWait = 0.0f;
+    e.state_ = EnemyState::Fallen;
+    e.hp_ = e.maxHp_;
+    e.attack_ = nullptr;
+    e.staged_.clear();
+    e.burstsLeft_ = 0;
+    e.vel = {};
+    w.particles().emit("split_splash", e.center(), 1.6f);
+    w.particles().emit("reform", e.center(), 1.2f);
+    w.playSound("sounds/slime_split.wav", e.center(), 1.0f, 0.8f);
+    w.shake(0.35f);
+    GameWorld::SpawnerScope spawning(w, &e);
+    for (int i = 0; i < d.deathSpawnCount; ++i) {
+        const float side = (i % 2 == 0) ? -1.0f : 1.0f;
+        const Vec2 feet = e.box.bottomCenter() + Vec2{side * (10.0f + 14.0f * static_cast<float>(i / 2)), 0.0f};
+        if (Enemy* child = w.spawnEnemy(d.deathSpawnId, feet, side < 0)) {
+            child->vel = {side * (90.0f + 30.0f * static_cast<float>(i / 2)), -120.0f};
+            child->countsForStats = e.countsForStats;
+            child->summonedBy = e.uid();
+            child->invuln_ = 0.5f;
+            child->alert(w);
+        }
+    }
+    return true;
+}
+
 void EnemyMechanics::onKilled(Enemy& e, GameWorld& w) {
     const EnemyDefinition& d = e.def_;
     EnemyMech& m = *e.mech_;
@@ -650,6 +709,11 @@ void EnemyMechanics::digest(const Enemy& e, std::vector<float>& out) {
     if (d.shadow) out.push_back(static_cast<float>(m.trailCount));
     if (m.stunLeft > 0.0f) out.push_back(m.stunLeft);
     if (m.fleeLeft > 0.0f) out.push_back(m.fleeLeft);
+    if (m.divided) {  // 2.240: a boss divided (written only then: the digests of before are kept)
+        out.push_back(m.broodSeen ? 1.0f : 0.0f);
+        out.push_back(m.broodTotal);
+        out.push_back(m.broodWait);
+    }
     if (d.armorPlates) {
         out.push_back(static_cast<float>(m.plates));
         out.push_back(m.plateHp);

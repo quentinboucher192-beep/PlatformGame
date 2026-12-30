@@ -224,7 +224,7 @@ void EnemyShots::leaveTrail(GameWorld& w, Projectile& p) {
     t.damage = r.trailDamage;
     t.kind = static_cast<uint8_t>(r.trail);
     w.hazards().addTrail(t);
-    const char* fx = r.trail == ShotTrail::Ice ? "frost_mist" : (r.trail == ShotTrail::Poison ? "toxic_mist" : "fire_smoke");
+    const char* fx = r.trail == ShotTrail::Ice ? "frost_mist" : r.trail == ShotTrail::Poison ? "toxic_mist" : r.trail == ShotTrail::Shock ? "laser_sparks" : "fire_smoke";
     w.particles().emit(fx, p.pos, 0.35f);
 }
 

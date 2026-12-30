@@ -247,6 +247,7 @@ void Enemy::startDash(GameWorld& w) {
     stage_ = Stage::Dash;
     stageTimer_ = 0.0f;
     diveTravel_ = 0.0f;
+    diveTrailGap_ = 0.0f;
     lastCenter_ = box.center();
     attackHit_ = false;
     dropThrough_ = true;
@@ -471,6 +472,22 @@ void Enemy::dragonActive(GameWorld& w, float dt) {
                         hopTimer_ = 0.03f;
                         Color fire = lightColor();
                         w.particles().emit("dive_trail", c - diveDir_ * (box.w * 0.3f), 1.0f, {}, &fire);
+                    }
+                    // 2.240 (simulation 49, L'Éclairaie): a dive with a « trail » leaves its patches along its way, in the
+                    // air too (BossHazards::Trail: they belong to no one and last their time).
+                    if (a.shot.trail != ShotTrail::None && w.simulationVersion() >= 49) {
+                        diveTrailGap_ += moved;
+                        const float spacing = a.shot.trailSpacing > 0.0f ? std::max(4.0f, a.shot.trailSpacing) : 18.0f;
+                        if (diveTrailGap_ >= spacing) {
+                            diveTrailGap_ = 0.0f;
+                            BossHazards::Trail t;
+                            t.at = c;
+                            t.radius = std::clamp(std::min(box.w, box.h) * 0.3f, 7.0f, 16.0f);
+                            t.time = a.shot.trailDuration > 0.0f ? a.shot.trailDuration : 2.0f;
+                            t.damage = a.shot.trailDamage;
+                            t.kind = static_cast<uint8_t>(a.shot.trail);
+                            w.hazards().addTrail(t);
+                        }
                     }
                     const bool blocked = stageTimer_ > 0.05f && moved < sp * dt * 0.3f;
                     if (diveTravel_ >= diveLength_ - 4.0f || blocked || stageTimer_ > 2.5f) {

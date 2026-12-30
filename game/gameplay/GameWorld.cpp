@@ -1105,6 +1105,33 @@ Enemy* GameWorld::findEnemy(uint32_t uid) const {
     return nullptr;
 }
 
+int GameWorld::broodAlive(uint32_t summoner, float* hp) const {
+    // 2.240: what each one's own division would still give (its children's health, theirs, four generations at most).
+    auto line = [&](const EnemyDefinition& d) {
+        float more = 0.0f, n = 1.0f;
+        const EnemyDefinition* at = &d;
+        for (int depth = 0; depth < 4 && at->deathSpawnCount > 0 && !at->deathSpawnId.empty() && at->deathSpawnId != at->id; ++depth) {
+            const EnemyDefinition* next = enemyDefinition(at->deathSpawnId);
+            if (!next) break;
+            n *= static_cast<float>(at->deathSpawnCount);
+            more += n * next->hp;
+            at = next;
+        }
+        return more;
+    };
+    int alive = 0;
+    float sum = 0.0f;
+    auto count = [&](const std::unique_ptr<Enemy>& e) {
+        if (summoner == 0 || e->summonedBy != summoner || !e->alive() || e->vanishing) return;
+        ++alive;
+        if (hp) sum += std::max(0.0f, e->hp()) + line(e->def());
+    };
+    for (const auto& e : enemies_) count(e);
+    for (const auto& e : pendingEnemies_) count(e);
+    if (hp) *hp = sum;
+    return alive;
+}
+
 void GameWorld::spawnDrop(const std::string& type, Vec2 pos, Random& stream) {
     LevelObject o;
     o.id = "drop_" + std::to_string(++dropCounter_);
@@ -1247,7 +1274,7 @@ void GameWorld::onEnemyKilled(Enemy& e) {
     for (size_t i = 0; i < enemies_.size(); ++i) vanish(*enemies_[i]);
     for (size_t i = 0; i < pendingEnemies_.size(); ++i) vanish(*pendingEnemies_[i]);
     // Splitting enemies (slimes) leave smaller ones behind (a minion's belong to its summoner).
-    if (!e.vanishing && e.def().deathSpawnCount > 0 && !e.def().deathSpawnId.empty() && e.def().deathSpawnId != e.def().id) {
+    if (!e.vanishing && !e.mech().divided && e.def().deathSpawnCount > 0 && !e.def().deathSpawnId.empty() && e.def().deathSpawnId != e.def().id) {
         if (e.def().family == EnemyFamily::Heavy) {  // an urn that breaks, not a slime (its death sound is enough)
             particles_.emit("rock_shatter", e.center(), 1.0f);
             particles_.emit("burrow_dirt", e.box.bottomCenter(), 1.0f);
