@@ -452,7 +452,8 @@ def poser(L, rooms, depth, age, plain, floor_spots):
     solids = [o["rect"] for o in L.data["objects"] if o["type"] in ("solid", "oneway") and o["props"].get("collision", True)]
     others = [o for o in L.data["objects"] if o["type"] not in (
         "om_coffre", "om_objet", "om_marchand", "decor", "light", "emitter", "camera_zone", "secret_area",
-        "combat_zone")]  # 2.226 : l'arène d'un champion couvre sa salle, son alcôve comprise ; une zone n'a pas de corps
+        "combat_zone", "dark_zone", "updraft", "current")]  # 2.226 : l'arène d'un champion couvre sa salle, son alcôve comprise ; une zone n'a pas de corps
+    # (2.239 : l'orage, le vent qui retient et le courant de la Mer de nuages, des zones aussi)
     for o in ours:
         x, y, w, h = o["rect"]
         floor = -(-(y + h) // T) * T
