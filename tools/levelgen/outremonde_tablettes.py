@@ -47,6 +47,9 @@ BANDES = {"debut": (0.0, 1 / 3), "milieu": (1 / 3, 2 / 3), "fond": (2 / 3, 1.0)}
 REGIONS = {
     "seuil":    {"nom": "Le Seuil",                  "besoin": ("rien",),                    "gardien": None,                       "donne": None},
     "racines":  {"nom": "Les Racines suspendues",    "besoin": ("rien",),                    "gardien": "L'Aïeule-Racine",          "donne": ("forme", "mini")},
+    # 2.237 : la Mer de nuages, sous les Racines (son seuil est à leur bas) ; son gardien, Le Berger des lunes, donne
+    # l'Hélicoptère (GARDIENS de tools/levelgen/outremonde_formes.py). Aucune tablette : SANS_COMBAT_NEUF.
+    "nuages":   {"nom": "La Mer de nuages",          "besoin": ("rien",),                    "gardien": "Le Berger des lunes",      "donne": ("forme", "helicoptere")},
     "conduits": {"nom": "Les Conduits",              "besoin": ("forme", "mini"),            "gardien": "Le Ver des conduits",      "donne": ("forme", "foreuse")},
     "sables":   {"nom": "Les Sables creux",          "besoin": ("forme", "foreuse"),         "gardien": "La Reine des sables",      "donne": ("forme", "boule")},
     "forge":    {"nom": "La Forge noyée",            "besoin": ("pouvoir", "ground_pound"),  "gardien": "Le Fondeur",               "donne": ("forme", "geante")},
@@ -54,7 +57,9 @@ REGIONS = {
     "cite":     {"nom": "La Cité des engrenages",    "besoin": ("pouvoir", "time_slow"),     "gardien": "L'Horloge sans aiguilles", "donne": ("forme", "ressort")},
     "jardins":  {"nom": "Les Jardins à l'envers",    "besoin": ("forme", "ressort"),         "gardien": "Le Jardinier renversé",    "donne": ("forme", "ombre")},
     "galeries": {"nom": "Les Galeries de poussière", "besoin": ("objet", "lanterne"),        "gardien": "Le Tisseur de poussière",  "donne": ("plan", "second_nid")},
-    "archipel": {"nom": "L'Archipel des lunes",      "besoin": ("pouvoir", "glide"),         "gardien": "Le Berger des lunes",      "donne": ("forme", "helicoptere")},
+    # 30 décembre : le Berger garde la Mer de nuages depuis la 2.237 ; l'Archipel a son gardien à lui, La Fileuse d'orbites,
+    # qui laisse le plan de la Lunette des marées (l'Archipel devient une branche : FACULTATIVES).
+    "archipel": {"nom": "L'Archipel des lunes",      "besoin": ("pouvoir", "glide"),         "gardien": "La Fileuse d'orbites",     "donne": ("plan", "lunette")},
     "ciel":     {"nom": "Le Ciel des épaves",        "besoin": ("forme", "helicoptere"),     "gardien": "L'Amiral fantôme",         "donne": ("plan", "teleporteur")},
     "cristal":  {"nom": "Les Cavernes de cristal",   "besoin": ("forme", "ombre"),           "gardien": "Le Prisme",                "donne": ("cle", "coeur")},
     "coeur":    {"nom": "Le Cœur de l'Outremonde",   "besoin": ("tout",),                    "gardien": "Le Cœur lui-même",         "donne": None},
@@ -71,11 +76,11 @@ DEPEND = {"air_dash": "dash"}
 
 # Les branches : les régions dont aucune autre ne dépend pour atteindre le Cœur (leur gardien laisse un plan, pas une
 # forme). Aucune tablette qui ouvre une région ne s'y trouve. « --check » recalcule cette liste.
-FACULTATIVES = ("galeries", "ciel")
+FACULTATIVES = ("galeries", "archipel", "ciel")
 
 # Les gardiens que Nova affronte sans pouvoir de combat neuf dans leur région : onze pouvoirs de combat pour onze
 # gardiens (hors Cœur), dont trois aux Racines — la plainte du joueur porte sur le premier gardien. Le Cœur : tout y est déjà.
-SANS_COMBAT_NEUF = ("ciel", "cristal", "coeur")
+SANS_COMBAT_NEUF = ("nuages", "ciel", "cristal", "coeur")
 
 # Les tablettes. Dans chaque région, l'ordre de la liste est l'ordre de rencontre sur le chemin.
 #   bande        "debut" | "milieu" | "fond" (BANDES)
@@ -92,6 +97,7 @@ def _t(pouvoir, bande, pourquoi, lecon, obligatoire=False, avant=None, livree=No
 
 TABLETTES = {
     "seuil": [],
+    "nuages": [],
     "racines": [
         _t("wave", "debut", "La première attaque, dès la troisième salle : Nova ne traverse jamais une région les mains nues.",
            "Toucher de loin : un récepteur derrière une grille, puis un ennemi sur une corniche, puis deux alignés.",

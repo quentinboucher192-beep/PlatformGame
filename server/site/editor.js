@@ -302,6 +302,22 @@ function crusherWay(g, o, S, z) {
 /// height over its mouth (the middle of the bottom of its frame), a pool's waves (their surface at rest in time, the
 /// line of its highest crest: its banks must rise above it).
 const LIQUID_COLOURS = { water: "#6ebeff", icewater: "#a8d8ff", lava: "#ff8c3c", acid: "#9dff3a", sand: "#dcaa60" };
+/// A geyser comes out of a flat surface (the game outlines it in red otherwise, as here): its mouth in a pool without
+/// waves, or on ground whose top is at the mouth from side to side.
+function geyserOnFlat(o, cx, base, w) {
+    const objects = E.doc?.objects ?? [];
+    const pool = objects.find(
+        (q) => q.type === "liquid" && (q.props?.forme ?? "bassin") === "bassin" && q.rect[0] <= cx && cx <= q.rect[0] + q.rect[2] && q.rect[1] < base - 1 && base <= q.rect[1] + q.rect[3] + 1,
+    );
+    if (pool) return !(typeof pool.props?.swell === "number" && pool.props.swell > 0);
+    const spans = objects
+        .filter((q) => (q.type === "solid" || q.type === "breakable" || q.type === "crumble_wall") && Math.abs(q.rect[1] - base) <= 1)
+        .map((q) => [q.rect[0], q.rect[0] + q.rect[2]])
+        .sort((a, b) => a[0] - b[0]);
+    let at = cx - w / 2;
+    for (const [l, r] of spans) if (l <= at + 1 && r > at) at = r;
+    return at >= cx + w / 2 - 1;
+}
 function liquidJets(g, o, S, z) {
     const p = o.props ?? {};
     const num = (v, d, lo, hi) => Math.max(lo, Math.min(hi, typeof v === "number" && Number.isFinite(v) ? v : d));
@@ -312,7 +328,7 @@ function liquidJets(g, o, S, z) {
         const cx = rx + rw / 2;
         const [x, y] = S(cx - w / 2, ry + rh - h);
         g.save();
-        g.strokeStyle = LIQUID_COLOURS[p.kind] ?? LIQUID_COLOURS.water;
+        g.strokeStyle = geyserOnFlat(o, cx, ry + rh, w) ? (LIQUID_COLOURS[p.kind] ?? LIQUID_COLOURS.water) : "#ff3246";
         g.fillStyle = g.strokeStyle;
         g.globalAlpha = 0.18;
         g.fillRect(x, y, w * z, h * z);

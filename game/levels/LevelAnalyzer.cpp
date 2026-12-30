@@ -1,6 +1,8 @@
 #include "game/levels/LevelAnalyzer.h"
 
 #include "game/gameplay/LiquidJets.h"
+#include "game/enemies/EnemyDefinition.h"
+#include "game/player/LavaSuit.h"
 
 #include "game/powers/PowerDefinition.h"
 
@@ -84,6 +86,7 @@ struct Model {
 };
 
 bool hasPower(const std::set<std::string>& powers, const char* id) { return powers.count(id) > 0; }
+size_t n0(const Grid& g) { return static_cast<size_t>(g.w) * static_cast<size_t>(g.h); }
 
 /// Free cell nearest to `p` (feet position) within `radius` cells.
 int nearestFree(const Model& m, Vec2 p, int radius) {
@@ -200,6 +203,15 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
 
     // Rasterisation.
     std::vector<Vec2> grapplePoints;
+    bool lavaSuit = hasPower(powers, kLavaSuitPower);  // worn from the start (LevelAnalyzerOptions::extraPowers)
+    for (const auto& o : level.objects) lavaSuit = lavaSuit || o.type == "lava_suit";
+    // 2.242: a mount that floats on lava (the Scorielle, EnemyMount::lava) in the level, or ridden from the start
+    // (kLavaMountPower): the top of every lava pool carries her as a floor.
+    bool lavaMount = hasPower(powers, kLavaMountPower);
+    for (const auto& o : level.objects)
+        if (o.type == "enemy")
+            if (const EnemyDefinition* d = content.enemy(o.propStr("enemy")); d && d->mount && d->mount->lava) lavaMount = true;
+    std::vector<Rect> lavaPools;  // swum with the suit, within its reserve (below)
     for (const auto& o : level.objects) {
         const std::string& t = o.type;
         if (t == "solid") {
@@ -237,8 +249,12 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
         else if (t == "black_hole") g.mark(g.deadly, o.rect);  // simulation 47: a fall into it costs hearts
         else if (t == "liquid") {
             std::string kind = o.propStr("kind", "water");
-            if (kind == "acid" || kind == "lava") g.mark(g.deadly, o.rect);
+            // Simulation 50: a lava suit lying in the level, or worn from the start (kLavaSuitPower in extraPowers), is
+            // counted as worn: the lava is swum as water within its reserve (below); acid always kills.
+            if (kind == "lava" && lavaMount) g.mark(g.platform, {o.rect.x, o.rect.y, o.rect.w, 1.0f});  // her mount floats on it
+            if (kind == "acid" || (kind == "lava" && !lavaSuit)) g.mark(g.deadly, o.rect);
             else g.mark(g.water, o.rect);
+            if (kind == "lava" && lavaSuit) lavaPools.push_back(o.rect);
         } else if (t == "geyser") {
             // Simulation 47: its whole column (a jet of water carries like an updraft).
             const GeyserSpec gs = geyserSpecOf(o);
@@ -260,6 +276,48 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
     // Free: the player's box (bw x bh cells, feet on row y) holds no solid.
     for (int y = 0; y < g.h; ++y)
         for (int x = 0; x < g.w; ++x) m.free[static_cast<size_t>(g.idx(x, y))] = g.solidIn(x, y - m.bh + 1, x + m.bw - 1, y) == 0;
+
+    // 2.242, the lava suit's reserve (kLavaReserve s at swimSpeed): a cell where her head is under the lava is swum
+    // only within half of what the reserve swims from the nearest air (through the lava), so that no crossing under it
+    // is longer than the reserve (generous: a straight crossing of exactly its length passes). Farther in, it kills.
+    if (!lavaPools.empty()) {
+        std::vector<uint8_t> under(n0(g), 0);
+        Grid lava = g;
+        std::fill(lava.water.begin(), lava.water.end(), uint8_t{0});
+        for (const Rect& r : lavaPools) lava.mark(lava.water, r);
+        auto submerged = [&](int x, int y) {
+            const int head = y - m.bh + 1;
+            return head >= 0 && lava.water[static_cast<size_t>(g.idx(x, head))] != 0;
+        };
+        const float reach = jget<float>(pc, "swimSpeed", 90.0f) * kLavaReserve * 0.5f;
+        std::vector<float> d(n0(g), kInf);
+        std::queue<int> q;
+        for (int y = 0; y < g.h; ++y)
+            for (int x = 0; x < g.w; ++x) {
+                const size_t i = static_cast<size_t>(g.idx(x, y));
+                if (!m.free[i]) continue;
+                if (submerged(x, y)) under[i] = 1;
+                else {
+                    d[i] = 0.0f;
+                    q.push(static_cast<int>(i));
+                }
+            }
+        while (!q.empty()) {
+            const int c = q.front();
+            q.pop();
+            const int cx = c % g.w, cy = c / g.w;
+            for (const auto [dx, dy] : {std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1}, std::pair{0, -1}}) {
+                const int nx = cx + dx, ny = cy + dy;
+                if (!g.in(nx, ny)) continue;
+                const size_t j = static_cast<size_t>(g.idx(nx, ny));
+                if (!m.free[j] || !under[j] || d[j] <= d[static_cast<size_t>(c)] + kCell) continue;
+                d[j] = d[static_cast<size_t>(c)] + kCell;
+                q.push(static_cast<int>(j));
+            }
+        }
+        for (size_t i = 0; i < d.size(); ++i)
+            if (under[i] && d[i] > reach) g.deadly[i] = 1;
+    }
 
     auto anyIn = [&](const std::vector<uint8_t>& layer, int x0, int y0, int x1, int y1) {
         for (int y = std::max(0, y0); y <= std::min(g.h - 1, y1); ++y)
@@ -375,6 +433,7 @@ std::set<std::string> powersFor(const LevelData& level, const LevelAnalyzerOptio
     std::set<std::string> p(level.startPowers.begin(), level.startPowers.end());
     for (const auto& o : level.objects)
         if (o.type == "power_unlock") p.insert(o.propStr("power"));
+        else if (o.type == "lava_suit") p.insert(kLavaSuitPower);  // 2.242: picked up in the level, as a power
     p.insert(opt.extraPowers.begin(), opt.extraPowers.end());
     return p;
 }

@@ -47,6 +47,8 @@ PLAN = [
     "....MMMBNNGVVVG.MMMPFF.",
 ]
 SECRETS = {(6, 0), (13, 0), (12, 1), (7, 3), (13, 3), (10, 5)}  # the rooms (first cell, row from FORGE) whose island hides a pocket
+ENTREE = (7, 0)  # the room the pipe from Les Sables creux opens into: its chest gives the lava suit (the rooms N need it)
+LANTERNE = (10, 0)  # the lake beside it: its chest gives the ember lantern (« lanterne_braise »: under the lava, Nova sees 15 tiles, not 5)
 COEURS = {(13, 3), (10, 5)}  # ... and whose second pocket keeps a crystal heart (the others: shards)
 
 LAVE = "#ff7a3d"
@@ -99,6 +101,11 @@ class _Salle:
         self.L.obj("geyser", [(cx - largeur / 2) * T, (F - haut) * T, largeur * T, haut * T], "gameplay",
                    {"kind": "lava", "columnWidth": largeur, "columnHeight": haut, "period": periode, "jetTime": jet,
                     "warnTime": 0.8, "phase": round(phase, 2)})
+
+    def ecraseur(self, x0, y0, w, h, dx=0, dy=0, **p):
+        """A crushing block (simulation 50, docs/LEVEL_FORMAT.md « Blocs écraseurs »): from its frame to dx, dy (tiles)."""
+        T = self.T
+        self.L.obj("crusher", [x0 * T, y0 * T, w * T, h * T], "gameplay", {"dx": dx * T, "dy": dy * T, "style": "forge", **p})
 
     def eclats(self, x0, x1, y, n):
         self.G.shards_over(x0, x1, y, n)
@@ -252,9 +259,13 @@ def _balanciers(S, a, b):
         x0, x1 = round(x), round(x + large)
         cx, longueur = (x0 + x1) / 2, 8
         pivot = F - 6 - longueur
-        S.L.pendulum(cx, pivot, length_tiles=longueur, width_tiles=3, amplitude=rng.choice((30, 35, 40)),
-                     period=rng.choice((2.6, 3.0, 3.4)), phase=round(rng.random(), 2), world="forge")
-        R.take(cx - 7, pivot, cx + 7, F - 3)
+        if i % 2:  # the chain to swing on (« Chaîne-balançoire »): Nova grips its rod (Up), its foot as low as the weight
+            S.L.pendulum(cx, F - 16, length_tiles=10, width_tiles=1, amplitude=50, period=3.2, phase=round(rng.random(), 2),
+                         world="forge")
+        else:
+            S.L.pendulum(cx, pivot, length_tiles=longueur, width_tiles=3, amplitude=rng.choice((30, 35, 40)),
+                         period=rng.choice((2.6, 3.0, 3.4)), phase=round(rng.random(), 2), world="forge")
+        R.take(cx - 7, F - 16, cx + 7, F - 3)
         x = x + large
         if i < k - 1:
             S.bloc(x1, F - 6, x1 + 3, F)
@@ -268,13 +279,325 @@ def _balanciers(S, a, b):
 
 
 def _monture(S, a, b):
-    """M: the great lake of lava. Until the mount of lava is in the engine, its waves under grates (the crossing V)."""
-    _vagues(S, a, b)
+    """M: the great lake of lava, its waves high. The Scorielles float on it: tamed, one carries Nova from bank to bank,
+    surfing the slopes, but a jet of the geysers between the grates burns it and throws her off. The grates over the
+    crests are the way of those who walk (one in four crumbling)."""
+    R, rng, F, G = S.R, S.rng, S.R.F, S.G
+    S.bloc(a, F - 5, a + 2, F)
+    S.bloc(b - 2, F - 5, b, F)
+    S.appuis += [(a, a + 2, F - 5), (b - 2, b, F - 5)]
+    houle = (1.5, rng.choice((14, 16, 18)), rng.choice((0.35, 0.4, 0.45)), rng.choice(("right", "left")))
+    S.lave(a + 2, b - 2, F - 3, houle)
+    xs, y = _file(a + 2, b - 2, 9, 4), F - 9
+    for k, x in enumerate(xs):
+        y = min(F - 9, max(F - 12, y + rng.choice((-2, -1, 0, 1, 2))))
+        if k % 4 == 2:
+            S.fragile(x, x + 4, y)
+        else:
+            S.grille(x, x + 4, y)
+    for k, (x, n) in enumerate(zip(xs, xs[1:])):  # in one gap of two: a tall jet, below the grates
+        if k % 2 == rng.randrange(2):
+            S.geyser((x + 4 + n) / 2, 7, rng.uniform(3.2, 4.4), rng.uniform(0, 3), jet=1.2)
+    for x in _file(a + 6, b - 6, 24, 1):  # the mounts, waiting on the waves
+        G.foe(R, "scorielle", x + 0.5, F - 3, 4)
 
 
 def _noyee(S, a, b, poche):
-    """N: the drowned room. Until the suit is in the engine, islands and geysers (the crossing G)."""
-    _iles(S, a, b, poche)
+    """N: the drowned room. Stairs of slag on each side up to the brim of a basin ten tiles deep, cut by pillars of slag
+    whose tops stand out of the lava; between two, a stretch Nova swims through with the lava suit (12 tiles at most:
+    the reserve lasts 8 s, it fills again on a pillar), a crushing block beating down to its floor, shards on the floor.
+    Too narrow, or with a pocket to hide: islands and geysers (the crossing G)."""
+    R, rng, F = S.R, S.rng, S.R.F
+    if poche or b - a < 30:
+        return _iles(S, a, b, poche)
+    for k, h in enumerate((4, 8, 12)):
+        S.bloc(a + 3 * k, F - h, a + 3 * k + 3, F)
+        S.bloc(b - 3 * k - 3, F - h, b - 3 * k, F)
+        S.appuis += [(a + 3 * k, a + 3 * k + 3, F - h), (b - 3 * k - 3, b - 3 * k, F - h)]
+    p0, p1, surface = a + 9, b - 9, F - 10
+    k = max(1, -(-(p1 - p0 + 3) // 15))
+    large, x = (p1 - p0 - 3 * (k - 1)) / k, p0
+    for i in range(k):
+        x0, x1 = round(x), round(x + large)
+        S.lave(x0, x1, surface)
+        cx = (x0 + x1) / 2
+        S.ecraseur(cx - 1.5, surface + 1, 3, 2, dy=F - 2 - (surface + 1), mode=rng.choice(("slam", "slam", "watch")),
+                   rest=round(rng.uniform(1.2, 2.0), 1), phase=round(rng.uniform(0, 2), 1))
+        S.eclats(x0 + 0.5, cx - 2.5, F - 1, 2)
+        S.eclats(cx + 2.5, x1 - 0.5, F - 1, 2)
+        x += large
+        if i < k - 1:
+            S.bloc(x1, F - 12, x1 + 3, F)
+            S.appuis.append((x1, x1 + 3, F - 12))
+            x += 3
+
+
+def _noyee_totale(S):
+    """N, the whole room under the lava (the player's mock-up, 2.242): a maze of passages in the slag, all lava. What the
+    room keeps free (a door and its stair, a hole, the balise) stays dry, walled in slag: a hole in the ceiling becomes a
+    dry shaft with a shallow pool at its foot, joined to the passages; a place on the floor gets a lock beside it, two
+    steps and a well diving into the passages. Every other cell of the maze has a dome of air with a ledge, where the
+    suit fills again; currents along the way (with Nova on the way across, against her in the blind alleys), crushing
+    blocks in the passages, shards in the blind alleys, a dome hidden behind the slag in one of them. Dark: Nova sees a
+    few tiles around her. Drawn on a grid of tiles, drained (lava held on no side or from below becomes air,
+    tests/test_liquid_containment.cpp), then checked: one body of lava reaching every lock, shaft and dome. Returns False
+    (nothing drawn) when no draw of the maze passes."""
+    R, G = S.R, S.G
+    if getattr(R, "couture", None) is not None:
+        return False
+    zones = [(max(a, R.X0), max(b, R.Y0), min(c, R.x1), min(d, R.F)) for a, b, c, d in R.taken]
+    zones = [z for z in zones if z[2] > z[0] and z[3] > z[1]]
+    fondu = True
+    while fondu:  # a door above the floor and its stair down the wall: one place
+        fondu = False
+        for p in zones:
+            for q in zones:
+                if p is not q and p[0] < q[2] and q[0] < p[2] and p[1] <= q[3] and q[1] <= p[3]:
+                    zones.remove(p)
+                    zones.remove(q)
+                    zones.append((min(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), max(p[3], q[3])))
+                    fondu = True
+                    break
+            if fondu:
+                break
+    for essai in range(10):
+        plan = _labyrinthe(S, zones, random.Random("forge noyee %s %d" % (R.id, essai)))
+        if plan:
+            _poser_noyee(S, *plan)
+            return True
+    return False
+
+
+def _labyrinthe(S, zones, rng):
+    R = S.R
+    X0, x1, Y0, F = R.X0, R.x1, R.Y0, R.F
+    w, h = x1 - X0, F - Y0
+    g = [["r"] * w for _ in range(h)]
+
+    def paint(a, b, c, d, v):
+        for y in range(max(Y0, b), min(F, d)):
+            for x in range(max(X0, a), min(x1, c)):
+                g[y - Y0][x - X0] = v
+
+    def at(x, y):
+        return g[y - Y0][x - X0] if X0 <= x < x1 and Y0 <= y < F else "r"
+
+    def tout(a, b, c, d, v):
+        return all(at(x, y) == v for y in range(b, d) for x in range(a, c))
+
+    # the dry places first: their walls, their air, the shaft's pool or the lock
+    bouches, seches, murs, airs, fonds = [], [], [], [], []
+    for a, b, c, d in zones:
+        if d < F:
+            continue
+        if b <= Y0 + 1:  # a shaft, from the ceiling to the floor
+            murs.append((a - 1, b, c + 1, F))
+            airs.append((a, b, c, F))
+            fonds.append((a - 2, F - 2, c + 2, F, "l"))
+            bouches.append((a, F - 1))
+            seches.append((a, b, c, F))
+            continue
+        cote = 1 if a <= X0 else -1 if c >= x1 else rng.choice((1, -1))
+        top = min(b, F - 12)
+        if cote > 0:
+            murs.append((a - 1, top - 1, c + 8, F))
+            airs.append((a, top, c + 7, F))
+            fonds += [(c, F - 3, c + 2, F, "r"), (c + 2, F - 6, c + 4, F, "r"), (c + 4, F - 6, c + 7, F, "l"), (c + 7, F - 5, c + 9, F, "l")]
+            bouches.append((c + 5, F - 1))
+            seches.append((a, top, c + 7, F))
+        else:
+            murs.append((a - 8, top - 1, c + 1, F))
+            airs.append((a - 7, top, c, F))
+            fonds += [(a - 2, F - 3, a, F, "r"), (a - 4, F - 6, a - 2, F, "r"), (a - 7, F - 6, a - 4, F, "l"), (a - 9, F - 5, a - 7, F, "l")]
+            bouches.append((a - 5, F - 1))
+            seches.append((a - 7, top, c, F))
+    sec = lambda a, b, c, d: any(a < m[2] and m[0] < c and b < m[3] and m[1] < d for m in murs)
+    # the maze, on the cells clear of them
+    cw, ch = 12, 10
+    nx, ny = max(1, (w - 4) // cw), max(1, (h - 2) // ch)
+    ox = X0 + (w - nx * cw) // 2
+    cx = lambda i: ox + i * cw
+    yb = lambda j: F - j * ch
+    libres = {(i, j) for i in range(nx) for j in range(1, ny) if not sec(cx(i), yb(j) - 11, cx(i) + 12, yb(j) + 1)}
+    liens, vu = set(), set()
+    for c0 in sorted(libres, key=lambda c: (c[1], c[0])):
+        if c0 in vu:
+            continue
+        vu.add(c0)
+        pile = [c0]
+        while pile:
+            i, j = pile[-1]
+            autour = [n for n in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)) if n in libres and n not in vu]
+            if not autour:
+                pile.pop()
+                continue
+            n = rng.choice(autour)
+            liens.add(frozenset(((i, j), n)))
+            vu.add(n)
+            pile.append(n)
+    for _ in range(nx // 3):
+        i, j = rng.randrange(nx - 1), rng.randrange(1, ny)
+        if (i, j) in libres and (i + 1, j) in libres:
+            liens.add(frozenset(((i, j), (i + 1, j))))
+    for i, j in libres:
+        paint(cx(i) + 1, yb(j) - 5, cx(i) + 11, yb(j), "l")
+    for lien in liens:
+        (i, j), (k, m) = sorted(lien)
+        if j == m:
+            paint(cx(i) + 1, yb(j) - 5, cx(k) + 11, yb(j), "l")
+        else:
+            paint(cx(i) + 8, yb(m) - 5, cx(i) + 11, yb(j), "l")
+    # the passage along the floor, cut by the dry places; each piece rises to the maze by a shaft
+    for x in range(X0, x1):
+        if not sec(x, F - 5, x + 1, F):
+            paint(x, F - 5, x + 1, F, "l")
+    x, morceaux = X0, []
+    while x < x1:
+        if at(x, F - 1) != "l":
+            x += 1
+            continue
+        e = x
+        while e < x1 and at(e, F - 1) == "l":
+            e += 1
+        morceaux.append((x, e))
+        x = e
+    for a, e in morceaux:
+        puits = [(i, j) for i, j in libres if a <= cx(i) + 8 and cx(i) + 11 <= e and not sec(cx(i) + 7, yb(j) - 5, cx(i) + 12, F)]
+        for i, j in sorted(puits, key=lambda c: (c[1], rng.random()))[:1 + (e - a > 50)]:
+            paint(cx(i) + 8, yb(j) - 5, cx(i) + 11, F - 5, "l")
+            liens.add(frozenset(((i, j), (i, 0))))
+    for z in murs:
+        paint(*z, "r")
+    for z in airs:
+        paint(*z, "a")
+    for z in zones:  # what the room keeps free stays free, whatever a lock beside it draws
+        if z[3] >= F:
+            paint(*z, "a")
+    for z in fonds:
+        paint(*z)
+    # the domes
+    domes = []
+    for i, j in sorted(libres):
+        if (i + j) % 2 or yb(j) - 10 < Y0:
+            continue
+        if tout(cx(i), yb(j) - 10, cx(i) + 8, yb(j) - 5, "r") and tout(cx(i) + 1, yb(j) - 5, cx(i) + 4, yb(j) - 4, "l"):
+            paint(cx(i) + 1, yb(j) - 9, cx(i) + 6, yb(j) - 5, "a")
+            paint(cx(i) + 3, yb(j) - 6, cx(i) + 6, yb(j) - 5, "r")
+            domes.append((i, j))
+            bouches.append((cx(i) + 2, yb(j) - 5))
+    change = True
+    while change:
+        change = False
+        for y in range(F - 1, Y0 - 1, -1):
+            for x in range(X0, x1):
+                if at(x, y) == "l" and "a" in (at(x - 1, y), at(x + 1, y), at(x, y + 1)):
+                    g[y - Y0][x - X0] = "a"
+                    change = True
+    # one body of lava, reaching every dry place and every dome
+    depart = next(((x, y) for x, y in bouches if at(x, y) == "l"), None)
+    if depart is None or len(seches) < 1:
+        return None
+    corps, file = {depart}, [depart]
+    for x, y in file:
+        for u, v in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if at(u, v) == "l" and (u, v) not in corps:
+                corps.add((u, v))
+                file.append((u, v))
+    if any(b not in corps for b in bouches):
+        return None
+    if len(corps) != sum(r.count("l") for r in g):  # a pocket of lava left alone: draw again
+        return None
+    return g, liens, domes, seches, (nx, ny, cx, yb), rng
+
+
+def _poser_noyee(S, g, liens, domes, seches, grille, rng):
+    R, L, G = S.R, S.L, S.G
+    X0, x1, Y0, F = R.X0, R.x1, R.Y0, R.F
+    nx, ny, cx, yb = grille
+
+    def at(x, y):
+        return g[y - Y0][x - X0] if X0 <= x < x1 and Y0 <= y < F else "r"
+
+    def tout(a, b, c, d, v):
+        return all(at(x, y) == v for y in range(b, d) for x in range(a, c))
+
+    def rects(v):
+        """The tiles of v in rectangles: runs of a row, stacked while the rows below repeat them."""
+        out, pris = [], set()
+        for y in range(Y0, F):
+            x = X0
+            while x < x1:
+                if at(x, y) != v or (x, y) in pris:
+                    x += 1
+                    continue
+                e = x
+                while e < x1 and at(e, y) == v and (e, y) not in pris:
+                    e += 1
+                b = y + 1
+                while b < F and all(at(u, b) == v and (u, b) not in pris for u in range(x, e)) and at(x - 1, b) != v and at(e, b) != v:
+                    b += 1
+                for yy in range(y, b):
+                    for u in range(x, e):
+                        pris.add((u, yy))
+                out.append((x, y, e, b))
+                x = e
+        return out
+
+    for a, b, c, d in rects("r"):
+        L.solid(a, b, c, d, G.ROCK)
+    for a, b, c, d in rects("l"):
+        L.liquid(a, c, b, d, "lava")
+    R.take(X0, Y0, x1, F)
+    voisins = {}
+    for lien in liens:
+        a, b = tuple(lien)
+        voisins.setdefault(a, []).append(b)
+        voisins.setdefault(b, []).append(a)
+    debut = min((c for c in voisins if c[1] == 0), default=min(voisins)) if voisins else (0, 0)
+    avant, file = {debut: None}, [debut]
+    for c in file:
+        for n in sorted(voisins.get(c, [])):
+            if n not in avant:
+                avant[n] = c
+                file.append(n)
+    chemin, c = [], file[-1]  # the long way: from a shaft of the floor to the farthest cell
+    while c is not None:
+        chemin.append(c)
+        c = avant.get(c)
+    sur = {frozenset(p) for p in zip(chemin, chemin[1:])}
+    rang = {c: k for k, c in enumerate(reversed(chemin))}
+    culs = [c for c in voisins if len(voisins[c]) == 1 and c[1] > 0]
+    for k, lien in enumerate(sorted(liens, key=sorted)):
+        (i, j), (m, n) = sorted(lien)
+        if j == n:
+            a, b = cx(i) + 6, cx(m) + 6  # from the middle of a cell to the middle of the next: no two overlap
+            if not tout(a, yb(j) - 5, b, yb(j), "l") or (lien not in sur and rng.random() < 0.7) or (lien in sur and k % 2):
+                continue
+            if lien in sur:
+                droite = rang[(i, j)] < rang[(m, n)]
+            else:
+                droite = len(voisins[(m, n)]) == 1
+            L.current(a, yb(j) - 5, b, yb(j), "right" if droite else "left", rng.choice((40, 50, 60)))
+            if lien in sur and k % 3 == 0 and tout(cx(i) + 10, yb(j) - 5, cx(i) + 13, yb(j), "l"):
+                S.ecraseur(cx(i) + 10, yb(j) - 5, 3, 2, dy=3, mode=rng.choice(("slam", "watch")),
+                           rest=round(rng.uniform(1.2, 1.8), 1), phase=round(rng.uniform(0, 2), 1))
+        elif lien in sur and tout(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "l"):
+            L.current(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "up" if rang[(i, j)] < rang[(m, n)] else "down", 40)
+    cachee = rng.choice([c for c in culs if c in domes] or [None])
+    for i, j in culs:
+        if (i, j) != cachee and tout(cx(i) + 2, yb(j) - 2, cx(i) + 10, yb(j), "l"):
+            S.eclats(cx(i) + 2, cx(i) + 10, yb(j) - 1, 3)
+    if cachee:
+        i, j = cachee
+        L.fake_wall(cx(i) + 1, yb(j) - 9, cx(i) + 6, yb(j) - 5, G.ROCK)
+        if _plan(R, G)[1] in COEURS:
+            L.heart(cx(i) + 4.5, yb(j) - 7.5)
+        else:
+            S.eclats(cx(i) + 3.5, cx(i) + 5.5, yb(j) - 7, 2)
+    for a, b, c, d in seches:
+        L.light((a + c) / 2, d - 4, LAVE, 90, 0.3)
+    L.dark_zone(X0, Y0, x1, F, 0.9)
+    S.noyee = True
 
 
 # ------------------------------------------------------------------------------------------------------------ above
@@ -332,6 +655,10 @@ def batir(R, G):
     S.poches = []
     lettre, cle = _plan(R, G)
     poche = cle in SECRETS
+    S.noyee = False
+    if lettre == "N" and not poche and _noyee_totale(S):
+        R.forge = S
+        return
     for a, b in _mers(R, _sols(R)):
         if b - a < 8:  # a few tiles of bare floor between two passages
             continue
@@ -373,6 +700,11 @@ def batir(R, G):
             G.L.heart((x0 + x1) / 2, F - 1.5)
         else:
             S.eclats(x0 + 0.5, x1 - 0.5, F - 1.5, 4)
+    for ou, objet in ((ENTREE, "combinaison"), (LANTERNE, "lanterne_braise")):  # on the top Nova stands on nearest the middle
+        if cle == ou:
+            x0, x1, y = min((p for p in S.appuis if p[1] - p[0] >= 3), key=lambda p: abs((p[0] + p[1]) / 2 - (R.X0 + R.x1) / 2))
+            G.L.obj("om_coffre", [(x0 + x1) / 2 * G.T - 16, y * G.T - 32, 32, 32], props={"sorte": "bois", "butin": [[objet, 1]]})
+            S.appuis.remove((x0, x1, y))  # no perch, no creature over it
     if R.cases[1] > 1:
         _haut(S)
     _perchoirs(S, 2 + (R.cases[0] * R.cases[1] > 1))
@@ -391,7 +723,7 @@ def peupler(R, G, m):
     rest flying over the lava. The Creusard and the Lingotière want room around them, the Roulebande a plateau far from
     the pits (docs/OUTREMONDE.md « La Forge noyée ») ; one Croquepalan at most (it steals a power)."""
     S = getattr(R, "forge", None)
-    if S is None:
+    if S is None or S.noyee:  # nothing lives in the lava of a drowned room
         return 0
     L = G.L
     rng = random.Random("forge peuple " + R.id)

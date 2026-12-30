@@ -1,0 +1,79 @@
+{
+  "format": "cosmic.enemy",
+  "id": "redite",
+  "name": "Redite",
+  "description": "Ce que le Cœur se rappelle de toi : un fil qui refait ton chemin, un peu derrière toi. Ne reviens pas sur tes pas.",
+  "family": "ground",
+  "animation": "animations/redite.json",
+  "size": [
+    10,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 60,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 200,
+  "attackRange": 18,
+  "loseRange": 400,
+  "needsLineOfSight": false,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 20,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pas_repris",
+      "name": "Pas repris",
+      "type": "melee",
+      "damage": 1,
+      "range": 18,
+      "telegraph": 0.4,
+      "active": 0.15,
+      "recover": 0.5,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 140,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#f0b0ff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "shadow": {
+    "delay": 1.6,
+    "destructible": true
+  },
+  "outremonde": "coeur"
+}
