@@ -557,6 +557,7 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 | `cooldown` | nombre | `0.5` | 0,05 à 30 | recharge (s) |
 | `damage` | nombre | `2` | 0 à 50 | dégâts |
 | `effect` | texte | `hit_spark` | un effet | effet à l'impact |
+| `fire` | booléen | `false` | | (simulation 52) ses tirs (souffle) sont du feu : ils font fondre les cristaux fondants (`crystal_melt`) qu'ils touchent. Écrit seulement s'il est vrai. La Scorielle, la Wyverne |
 | `kind` | liste | `bite` | `bite`, `breath`, `charge`, `stomp` | morsure (devant), souffle (tirs), charge (ruée), piétinement (autour) |
 | `name` | texte | `Morsure` | 1 à 80 car. | nom affiché (bestiaire) |
 | `projectile` | texte | `fireball` | un clip de tir | dessin du souffle |

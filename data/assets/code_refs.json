@@ -785,6 +785,7 @@
   "sounds/ice_shatter.wav": {
    "game/enemies/EnemyProjectiles.cpp": 1,
    "game/enemies/LicheAttacks.cpp": 1,
+   "game/gameplay/entities/CrystalEntities.cpp": 2,
    "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/gameplay/entities/Mechanics5.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
@@ -828,6 +829,7 @@
   "sounds/lava_bubble.wav": {
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/gameplay/GameWorld.cpp": 1,
+   "game/gameplay/entities/CrystalEntities.cpp": 2,
    "game/gameplay/entities/GeyserEntity.cpp": 1,
    "game/raid/AsterionHeartRoutine.cpp": 1
   },
@@ -951,6 +953,7 @@
    "game/enemies/EnemyPackage.cpp": 1,
    "game/enemies/EnemyProjectiles.cpp": 2,
    "game/gameplay/GameWorld.cpp": 1,
+   "game/gameplay/entities/CrystalEntities.cpp": 1,
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
    "game/player/PlayerActions.cpp": 1,
@@ -1290,6 +1293,10 @@
   },
   "sprites/objects/cracked_floor.png": {
    "game/levels/ObjectTypes.cpp": 1
+  },
+  "sprites/objects/cristaux_cavernes.png": {
+   "game/gameplay/entities/CrystalEntities.h": 1,
+   "game/levels/ObjectTypes.cpp": 2
   },
   "sprites/objects/crumble_platform.png": {
    "game/gameplay/entities/PlatformEntities.cpp": 2,

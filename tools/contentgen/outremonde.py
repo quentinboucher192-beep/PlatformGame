@@ -2733,7 +2733,7 @@ def montures():
                   "accel": 0.85, "weight": 1.2, "lava": True,
                   "attacks": [_monture_attaque("Crachat de scorie", "breath", 2, 14, 0.7, 240, speed=300,
                                                projectile="goutte_fonte", effect="fire_burst",
-                                               sound="sounds/fireball.wav"),
+                                               sound="sounds/fireball.wav", fire=True),  # simulation 52: it melts the melting crystals
                               _monture_attaque("Coup de carapace", "charge", 2, 22, 1.2, 140, speed=420,
                                                effect="dash_burst", sound="sounds/dash.wav")]}
     s["outremonde"] = "forge"
