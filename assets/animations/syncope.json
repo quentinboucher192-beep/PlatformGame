@@ -1,0 +1,16 @@
+{
+  "texture": "sprites/enemies/syncope.png",
+  "frameWidth": 56,
+  "frameHeight": 56,
+  "pivot": [29, 41],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 6, "loop": true},
+    "move": {"row": 1, "count": 6, "fps": 10, "loop": true},
+    "telegraph_tic": {"row": 2, "count": 4, "durations": [0.04, 0.16, 0.04, 0.16], "loop": false, "events": [{"frame": 0, "name": "sfx:story_tick"}]},
+    "telegraph_tac": {"row": 3, "count": 4, "durations": [0.04, 0.16, 0.04, 0.16], "loop": false, "events": [{"frame": 0, "name": "sfx:story_tock"}]},
+    "attack": {"row": 4, "count": 4, "durations": [0.05, 0.1, 0.1, 0.15], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 5, "count": 4, "fps": 10, "loop": true},
+    "hurt": {"row": 6, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "death": {"row": 7, "count": 6, "durations": [0.1, 0.1, 0.18, 0.1, 0.1, 0.12], "loop": false}
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "format": "cosmic.enemy",
+  "id": "quadrille",
+  "name": "Quadrille",
+  "description": "Deux bras à plat, deux bras debout. Entre quand ils sont debout.",
+  "family": "turret",
+  "animation": "animations/quadrille.json",
+  "size": [
+    20,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 170,
+  "attackRange": 120,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "chasse_croise",
+      "name": "Chassé-croisé",
+      "type": "spiral",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.8,
+      "active": 3.0,
+      "recover": 1.0,
+      "cooldown": 1.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "duration": 3.0,
+      "arms": 2,
+      "spread": 90,
+      "burstInterval": 0.8,
+      "projectile": "picot_tournant",
+      "projectileSpeed": 55,
+      "projectileRadius": 4.5,
+      "knockback": 130,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/story_tick.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cite"
+}

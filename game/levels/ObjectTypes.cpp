@@ -92,14 +92,14 @@ const std::vector<std::string> kMaterials = {"ruin_stone", "ancient_metal", "cry
                                              "snow_rock",  "frost_metal", "sanctum_stone", "nebula_rock",
                                              "conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank",
                                              "pale_limestone", "heart_stone",
-                                             "wreck_plank", "crystal_rock", "hanging_loam"};
+                                             "wreck_plank", "crystal_rock", "brass_cobble", "hanging_loam"};
 const std::vector<std::string> kMaterialLabels = {"Pierre des ruines", "Métal ancien", "Cristal",
                                                   "Racines",           "Basalte",      "Obsidienne",
                                                   "Métal de forge",    "Glace (glissante)", "Roche enneigée",
                                                   "Métal givré",       "Pierre du sanctuaire", "Roche de nébuleuse",
                                                   "Fer des Conduits",  "Grès creux",   "Briques de la Forge noyée", "Banc de nuage",
                                                   "Calcaire des Lacs", "Pierre chair",
-                                                  "Planches d'épave", "Roche des cavernes", "Terre suspendue"};
+                                                  "Planches d'épave", "Roche des cavernes", "Pavés de la Cité", "Terre suspendue"};
 const std::vector<std::string> kPowers = {"dash",         "wave",        "shield",  "impulse", "teleport",
                                           "glide",        "ground_pound", "charge_shot", "grapple", "triple_jump",
                                           "time_slow",    "magnet",      "air_dash", "plasma_bomb",
@@ -296,10 +296,10 @@ std::vector<ObjectTypeInfo> build() {
         t.props = {pEnum("style", "Style", "ruin_bridge",
                          {"ruin_bridge", "tech_ledge", "root_branch", "basalt_ledge", "chain_grate", "ice_ledge",
                           "snow_bridge", "conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge",
-                          "wreck_spar", "crystal_ledge", "garden_trellis"},
+                          "wreck_spar", "crystal_ledge", "gear_catwalk", "garden_trellis"},
                          {"Pont en ruine", "Corniche technologique", "Branche", "Corniche de basalte",
                           "Grille suspendue", "Corniche de glace", "Pont enneigé", "Tuyau des Conduits", "Corniche de sable",
-                          "Grille de foyer", "Petit nuage", "Corniche de calcite", "Tresse tendue", "Vergue d'épave", "Corniche de cristal",
+                          "Grille de foyer", "Petit nuage", "Corniche de calcite", "Tresse tendue", "Vergue d'épave", "Corniche de cristal", "Passerelle de laiton",
                           "Poutre de treillage"})};
         t.assets = {"textures/tiles/platforms.json", "textures/tiles/platforms.png"};
         t.help = "On peut sauter au travers par dessous et descendre avec Bas + Saut.";
@@ -1355,6 +1355,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Tresse tendue", "oneway", {{"style", "braid_ledge"}});
     add("Planches d'épave", "solid", {{"material", "wreck_plank"}});
     add("Vergue d'épave", "oneway", {{"style", "wreck_spar"}});
+    add("Pavés de la Cité", "solid", {{"material", "brass_cobble"}});
+    add("Passerelle de laiton", "oneway", {{"style", "gear_catwalk"}});
     add("Terre suspendue", "solid", {{"material", "hanging_loam"}});
     add("Poutre de treillage", "oneway", {{"style", "garden_trellis"}});
     add("Nuage qui s'enfonce", "moving_platform",

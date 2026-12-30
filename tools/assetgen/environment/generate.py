@@ -5,7 +5,7 @@ Run from the repository root:  python3 tools/assetgen/environment/generate.py
 Optional args: names of steps to run (tiles platforms backgrounds bg_pyralis bg_glacior decor
 decor_pyralis decor_glacior decor_confins ui glyphs planets banners bg_aethra aethra_planet confins_planet
 drakonys_planet stories raids raid_film decor_horloger decor_asterion outremonde_conduits outremonde_sables
-outremonde_forge outremonde_nuages outremonde_lacs outremonde_coeur outremonde_ciel outremonde_cristal outremonde_jardins),
+outremonde_forge outremonde_nuages outremonde_lacs outremonde_coeur outremonde_ciel outremonde_cristal outremonde_cite outremonde_jardins),
 --review to also write upscaled review sheets to /tmp/claude-0/assetreview/environment/,
 --no-validate to skip the contract checker.
 
@@ -40,6 +40,7 @@ Produces (paths relative to assets/):
   textures/tiles/heart_stone.png/.json, backgrounds/outremonde_coeur/{sky,far,mid,near,fg_spores}.png          (outremonde_coeur)
   textures/tiles/wreck_plank.png/.json, backgrounds/outremonde_ciel/{sky,far,mid,near,fg_vent}.png            (outremonde_ciel)
   textures/tiles/crystal_rock.png/.json, backgrounds/outremonde_cristal/{sky,far,mid,near,fg_eclats}.png         (outremonde_cristal)
+  textures/tiles/brass_cobble.png/.json, backgrounds/outremonde_cite/{sky,far,mid,abyss,near,fg_suie}.png      (outremonde_cite)
   textures/tiles/hanging_loam.png/.json, backgrounds/outremonde_jardins/{sky,far,mid,near,fg_pluie}.png       (outremonde_jardins)
     (L'Outremonde's regions; each script also runs alone, with --scale 4 --out DIR and --check)
 All generators are deterministic (fixed seeds).
@@ -84,6 +85,7 @@ MODULES = {
     "outremonde_coeur": ("outremonde_coeur", "generate"),        # Le Cœur de l'Outremonde
     "outremonde_ciel": ("outremonde_ciel", "generate"),          # Le Ciel des épaves
     "outremonde_cristal": ("outremonde_cristal", "generate"),    # Les Cavernes de cristal
+    "outremonde_cite": ("outremonde_cite", "generate"),          # La Cité des engrenages
     "outremonde_jardins": ("outremonde_jardins", "generate"),    # Les Jardins à l'envers
 }
 
@@ -99,7 +101,8 @@ ORDER = ["tiles", "platforms", "backgrounds", "bg_pyralis", "bg_glacior", "decor
          "confins_planet", "drakonys_planet", "stories", "raids", "raid_film", "decor_horloger", "decor_asterion",
          "outremonde_conduits", "outremonde_sables", "outremonde_forge", "outremonde_nuages", "outremonde_lacs", "outremonde_coeur",
          "outremonde_ciel",
-         "outremonde_cristal", "outremonde_jardins"]
+         "outremonde_cristal",
+         "outremonde_cite", "outremonde_jardins"]
 
 
 def main(argv):

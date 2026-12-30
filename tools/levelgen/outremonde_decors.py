@@ -164,6 +164,26 @@ DECORS = {
              "scroll": [-24, 0], "foreground": True, "tint": "#ffffffa0"},
         ],
     },
+    # La Cité des engrenages: a deserted city of clockmakers, steel grey, its street lamps in warm halos, the light from
+    # the side; a bank of soot drifts through the streets behind, flakes of it in front. Drawn by
+    # tools/assetgen/environment/outremonde_cite.py.
+    "cite": {
+        "material": "brass_cobble",
+        "platform": "gear_catwalk",
+        "backgroundColor": "#1b1e24",
+        "ambientLight": "#d8cfc2",
+        "background": [
+            {"texture": "backgrounds/outremonde_cite/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_cite/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_cite/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_cite/abyss.png", "factor": [0.4, 0.15], "offset": [0, 0], "scroll": [-6, 0]},
+            {"texture": "backgrounds/outremonde_cite/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#0c0e12", "fillBelow": "#121418"},
+            # In front of the world and moving with it: soot, around the middle of a room of 640 px.
+            {"texture": "backgrounds/outremonde_cite/fg_suie.png", "factor": [1.15, 1.0], "offset": [0, 0],
+             "scroll": [-12, 0], "foreground": True, "tint": "#ffffffb0"},
+        ],
+    },
     "cristal": {
         "material": "crystal_rock",
         "platform": "crystal_ledge",

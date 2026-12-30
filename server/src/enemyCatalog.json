@@ -649,6 +649,10 @@
    "name": "Plaque d'armure de Heartbreaker"
   },
   {
+   "id": "horloge_sans_aiguilles",
+   "name": "L'Horloge sans aiguilles"
+  },
+  {
    "id": "howling_wyrm",
    "name": "Wyrm Hurlante"
   },
@@ -857,12 +861,24 @@
    "name": "Nyxara"
   },
   {
+   "id": "octrave",
+   "name": "Octrave"
+  },
+  {
    "id": "ondoyelle",
    "name": "Ondoyelle"
   },
   {
    "id": "ortille",
    "name": "Ortille"
+  },
+  {
+   "id": "ostinet",
+   "name": "Ostinet"
+  },
+  {
+   "id": "pavane",
+   "name": "Pavane"
   },
   {
    "id": "pelerin",
@@ -953,6 +969,10 @@
    "name": "Pyrrhax"
   },
   {
+   "id": "quadrille",
+   "name": "Quadrille"
+  },
+  {
    "id": "radicelle",
    "name": "Radicelle"
   },
@@ -981,6 +1001,10 @@
    "name": "Ricochelle"
   },
   {
+   "id": "rigodon",
+   "name": "Rigodon"
+  },
+  {
    "id": "rivetin",
    "name": "Rivetin"
   },
@@ -1003,6 +1027,10 @@
   {
    "id": "samarelle",
    "name": "Samarelle"
+  },
+  {
+   "id": "sarabande",
+   "name": "Sarabande"
   },
   {
    "id": "scorielle",
@@ -1069,6 +1097,10 @@
    "name": "Strobile"
   },
   {
+   "id": "syncope",
+   "name": "Syncope"
+  },
+  {
    "id": "tenaillon",
    "name": "Tenaillon"
   },
@@ -1099,6 +1131,10 @@
   {
    "id": "titanus_genou",
    "name": "Rotule de Titanus"
+  },
+  {
+   "id": "tocsine",
+   "name": "Tocsine"
   },
   {
    "id": "tonnebond",

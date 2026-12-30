@@ -58,6 +58,7 @@ import outremonde_lacs  # Les Lacs du dessous, their rooms
 import outremonde_jardins  # Les Jardins à l'envers, their rooms
 import outremonde_cristal  # Les Cavernes de cristal, their rooms
 import outremonde_coeur  # Le Cœur de l'Outremonde, its rooms
+import outremonde_cite  # La Cité des engrenages, its rooms
 import outremonde_ciel  # Le Ciel des épaves, its rooms
 import outremonde_nuages_boss  # 2.240: the bosses of the Mer de nuages, their arenas (SALLES)
 import outremonde_secrets  # 2.243: the nooks a form alone reaches, in every room
@@ -72,8 +73,8 @@ if "--preuves" in options:
 ouvrir = set()  # 2.239: --ouvrir sables / forge, a region tried before its release
 while "--ouvrir" in options:
     i = options.index("--ouvrir")
-    if i + 1 == len(options) or options[i + 1] not in ("sables", "forge", "conduits", "lacs", "jardins", "ciel", "cristal", "coeur") or "--freeze" in options:
-        sys.exit("--ouvrir needs sables, forge, conduits, lacs, jardins, ciel, cristal or coeur, and never goes with --freeze. Nothing was written.")
+    if i + 1 == len(options) or options[i + 1] not in ("sables", "forge", "conduits", "lacs", "cite", "jardins", "ciel", "cristal", "coeur") or "--freeze" in options:
+        sys.exit("--ouvrir needs sables, forge, conduits, lacs, cite, jardins, ciel, cristal or coeur, and never goes with --freeze. Nothing was written.")
     ouvrir.add(options[i + 1])
     del options[i:i + 2]
 unknown = sorted(set(options) - {"--freeze", "--accept-lost"})
@@ -739,6 +740,7 @@ SABLES, SABLE = 60, ("hollow_sandstone", "sand_shelf")  # 2.239 : la première r
 FORGE, FORGEE = 65, ("drowned_slag", "forge_grate")  # 2.239 : la première rangée de la Forge noyée, sa roche et ses grilles
 CONDUITS, CONDUITE = 71, ("conduit_iron", "conduit_pipe")  # la première rangée des Conduits, leur fer et leurs tuyaux
 LACS, LAC = 77, ("pale_limestone", "calcite_ledge")  # la première rangée des Lacs du dessous, son calcaire et ses corniches
+CITE, CITEE = 83, ("brass_cobble", "gear_catwalk")  # la première rangée de la Cité des engrenages, ses pavés et ses passerelles
 JARDINS, JARDIN = 89, ("hanging_loam", "garden_trellis")  # la première rangée des Jardins à l'envers, leur terre et leurs treillages
 EPAVES, EPAVE = 107, ("wreck_plank", "wreck_spar")  # la première rangée du Ciel des épaves, ses planches et ses vergues
 CRISTAL, CRISTALE = 113, ("crystal_rock", "crystal_ledge")  # la première rangée des Cavernes de cristal, leur roche et leurs corniches
@@ -747,7 +749,7 @@ ESSAI = {}  # --ouvrir jardins / cristal / coeur before the regions above them: 
 # 2.239: a region of its own module brings its rows (GRILLE, from its first row SABLES or FORGE; the rows between are rock)
 # once it is open (OUVERTE), or with --ouvrir <id> to try it before its release (never with --freeze).
 for mod, premiere in ((outremonde_sables, SABLES), (outremonde_forge, FORGE), (outremonde_conduits, CONDUITS), (outremonde_lacs, LACS),
-                     (outremonde_jardins, JARDINS), (outremonde_ciel, EPAVES),
+                     (outremonde_cite, CITE), (outremonde_jardins, JARDINS), (outremonde_ciel, EPAVES),
                      (outremonde_cristal, CRISTAL), (outremonde_coeur, COEUR)):
     if mod.GRILLE and (mod.OUVERTE or mod.ID in ouvrir):
         if mod in (outremonde_jardins, outremonde_cristal, outremonde_coeur) and not mod.OUVERTE and len(GRID) < premiere:
@@ -769,13 +771,13 @@ NUAGES_NEUVES = 16  # 2.239 : les salles des Nuages de cette livraison et des su
 NUAGES, NUAGE = 53, ("cloud_bank", "cloud_puff")  # 2.235 : la première rangée de la Mer de nuages, sa roche et ses plateformes
 # 2.239 : les régions bâties par leurs propres salles (room_nuages ; outremonde_sables.py, outremonde_forge.py) : ni types du
 # catalogue, ni décor, coffres de LIVRES, créatures, embuscades ou mécanismes des Racines.
-PROPRES = ("nuages", "sables", "forge", "conduits", "lacs", "jardins", "ciel", "cristal", "coeur")
-ARENES = ("bergerie", "palais", "fonderie", "collecteur", "gouffre", "serre", "amiraute", "cathedrale", "chambre")  # the guardians' arenas added after the first release: a door on their side
+PROPRES = ("nuages", "sables", "forge", "conduits", "lacs", "cite", "jardins", "ciel", "cristal", "coeur")
+ARENES = ("bergerie", "palais", "fonderie", "collecteur", "gouffre", "horlogerie", "serre", "amiraute", "cathedrale", "chambre")  # the guardians' arenas added after the first release: a door on their side
 
 
 def matiere(cy):
     """The rock and the platforms of a row of the grid: its region's."""
-    return COEURE if cy >= COEUR else CRISTALE if cy >= CRISTAL else EPAVE if cy >= EPAVES else JARDIN if cy >= JARDINS else LAC if cy >= LACS else CONDUITE if cy >= CONDUITS else FORGEE if cy >= FORGE else SABLE if cy >= SABLES else NUAGE if cy >= NUAGES else RACINE
+    return COEURE if cy >= COEUR else CRISTALE if cy >= CRISTAL else EPAVE if cy >= EPAVES else JARDIN if cy >= JARDINS else CITEE if cy >= CITE else LAC if cy >= LACS else CONDUITE if cy >= CONDUITS else FORGEE if cy >= FORGE else SABLE if cy >= SABLES else NUAGE if cy >= NUAGES else RACINE
 
 
 DOOR_H, HOLE_W = 7, 6
@@ -818,12 +820,14 @@ def named(grid):
                 room_of[(cx, cy)] = "palais"  # 2.239: the den of La Reine des sables
             elif ch == "F":
                 room_of[(cx, cy)] = "fonderie"  # 2.239: the den of Le Fondeur
-            elif ch == "J":
-                room_of[(cx, cy)] = "serre"  # the den of Le Jardinier renversé (Les Jardins à l'envers)
             elif ch == "V":
                 room_of[(cx, cy)] = "collecteur"  # the den of Le Ver des conduits
             elif ch == "L":
                 room_of[(cx, cy)] = "gouffre"  # the den of Le Léviathan pâle (Les Lacs du dessous)
+            elif ch == "J":
+                room_of[(cx, cy)] = "serre"  # the den of Le Jardinier renversé (Les Jardins à l'envers)
+            elif ch == "H":
+                room_of[(cx, cy)] = "horlogerie"  # the workshop of L'Horloge sans aiguilles (La Cité des engrenages)
             elif ch == "X":
                 room_of[(cx, cy)] = "cathedrale"  # the den of Le Prisme
             elif ch == "Z":
@@ -847,7 +851,7 @@ def named(grid):
                              "touching each other take two letters). Nothing was written." % (rid, len(group), ch))
                 room_of.update(dict.fromkeys(sorted(group), rid))  # in order: the draws of its passages follow it
             elif ch != "." and (cx, cy) not in room_of:
-                sys.exit("GRID has \"%s\" (column %d, row %d): only \".\", S, A, B, Q, F, V, L, M, X, Z, J, R and the lowercase letters of the groups. Nothing was written." % (ch, cx, cy))
+                sys.exit("GRID has \"%s\" (column %d, row %d): only \".\", S, A, B, Q, F, V, L, H, J, M, X, Z, R and the lowercase letters of the groups. Nothing was written." % (ch, cx, cy))
     return seuil, room_of
 
 
@@ -876,9 +880,9 @@ for c, r in sorted(room_of.items()):
 # along rows of the grid: COUPES[i] is the first row of the file FICHIERS[i + 1]. A file keeps the world's frame (nothing
 # moves) and the wall between two files is in both (the floor of the one above, the ceiling of the one below). The only
 # way from one file to the next is a pair of pipes (coudre).
-COUPES = [34, 53, SABLES, FORGE, CONDUITS, LACS, JARDINS, EPAVES, CRISTAL, COEUR]  # 2.235 : la Mer de nuages, troisième fichier ; 2.239 : les Sables creux, la Forge noyée
+COUPES = [34, 53, SABLES, FORGE, CONDUITS, LACS, CITE, JARDINS, EPAVES, CRISTAL, COEUR]  # 2.235 : la Mer de nuages, troisième fichier ; 2.239 : les Sables creux, la Forge noyée
 FICHIERS = [("seuil", "outremonde.json"), ("profondeurs", "profondeurs.json"), ("nuages", "nuages.json"), ("sables", "sables.json"),
-            ("forge", "forge.json"), ("conduits", "conduits.json"), ("lacs", "lacs.json"), ("jardins", "jardins.json"), ("ciel", "ciel.json"),
+            ("forge", "forge.json"), ("conduits", "conduits.json"), ("lacs", "lacs.json"), ("cite", "cite.json"), ("jardins", "jardins.json"), ("ciel", "ciel.json"),
             ("cristal", "cristal.json"), ("coeur", "coeur.json")]  # (id in the index, file in data/outremonde)
 if ESSAI:  # a region tried before the regions above it (--ouvrir jardins / cristal / coeur): its file right after the world's last one
     paires = list(zip(COUPES, FICHIERS[1:]))  # (the files of the regions between are kept at the end, unused)
@@ -1981,14 +1985,13 @@ def region(r):
     if r == "seuil":
         return "seuil"
     cy = cells_of[r][0][1]
-    return "coeur" if cy >= COEUR else "cristal" if cy >= CRISTAL else "ciel" if cy >= EPAVES else "jardins" if cy >= JARDINS else "lacs" if cy >= LACS else "conduits" if cy >= CONDUITS else "forge" if cy >= FORGE else "sables" if cy >= SABLES else "nuages" if cy >= NUAGES else "racines"
+    return "coeur" if cy >= COEUR else "cristal" if cy >= CRISTAL else "ciel" if cy >= EPAVES else "jardins" if cy >= JARDINS else "cite" if cy >= CITE else "lacs" if cy >= LACS else "conduits" if cy >= CONDUITS else "forge" if cy >= FORGE else "sables" if cy >= SABLES else "nuages" if cy >= NUAGES else "racines"
 
 
 # 2.239: a region built by its own module: batir(R, G) an ordinary room (its passages and balise laid), peupler(R, G, m) its
 # creatures (their count), antre(R, G) its guardian's den. G is this generator itself (L, T, rooms, R.take, shards_over...).
 REGION_MODULES = {"sables": outremonde_sables, "forge": outremonde_forge, "conduits": outremonde_conduits, "lacs": outremonde_lacs,
-                  "jardins": outremonde_jardins,
-                  "ciel": outremonde_ciel,
+                  "cite": outremonde_cite, "jardins": outremonde_jardins, "ciel": outremonde_ciel,
                   "cristal": outremonde_cristal,
                   "coeur": outremonde_coeur}
 G = sys.modules[__name__]
@@ -2320,7 +2323,7 @@ def batir(rid):
     elif rid == "bergerie":
         room_bergerie(R)
         kind = "gardien"
-    elif rid in ("palais", "fonderie", "collecteur", "gouffre", "serre", "amiraute", "cathedrale", "chambre"):  # 2.239: the den of a region of its own module
+    elif rid in ("palais", "fonderie", "collecteur", "gouffre", "horlogerie", "serre", "amiraute", "cathedrale", "chambre"):  # 2.239: the den of a region of its own module
         REGION_MODULES[region(rid)].antre(R, G)
         kind = "gardien"
     elif rid == dash_room:
@@ -2476,6 +2479,11 @@ _k = next(i for i, (f, _) in enumerate(FICHIERS) if f == "lacs")
 COUTURE_TEXTE.update({(_k, 0): "Ce tuyau descend vers les Lacs du dessous : Bas sur sa bouche pour y entrer.",
                       (_k, 1): "Les Lacs du dessous : de l'eau partout, des poches d'air sous la roche, et le Léviathan pâle "
                                "tout au fond. Ce tuyau remonte : Bas sur sa bouche."})
+# The couture into La Cité des engrenages (outremonde_cite.py), whatever the file just above it.
+_k = next(i for i, (f, _) in enumerate(FICHIERS) if f == "cite")
+COUTURE_TEXTE.update({(_k, 0): "Ce tuyau descend vers la Cité des engrenages : Bas sur sa bouche pour y entrer.",
+                      (_k, 1): "La Cité des engrenages : chaque bête bat sa mesure, compte avant d'entrer. Ce tuyau remonte : "
+                               "Bas sur sa bouche."})
 _k = [f for f, _ in FICHIERS].index("jardins")  # the couture into Les Jardins à l'envers (outremonde_jardins.py)
 COUTURE_TEXTE[_k, 0] = "Ce tuyau descend vers les Jardins à l'envers : Bas sur sa bouche pour y entrer."
 COUTURE_TEXTE[_k, 1] = ("Les Jardins à l'envers : la terre pend du plafond, la pluie remonte, et dans les zones roses tu tombes "
@@ -2955,7 +2963,8 @@ meta["outremonde"] = {
         *({"id": i, "name": n, "color": c, **outremonde_decors.region_fields(i)}  # 2.239: once the region has rooms
           for i, n, c in (("sables", "Les Sables creux", "#e0b46a"), ("forge", "La Forge noyée", "#e0603a"),
                           ("conduits", "Les Conduits", "#5b74d8"),
-                          ("lacs", "Les Lacs du dessous", "#7fb0c8"), ("jardins", "Les Jardins à l'envers", "#c46cff"),
+                          ("lacs", "Les Lacs du dessous", "#7fb0c8"),
+                          ("cite", "La Cité des engrenages", "#c9a86a"), ("jardins", "Les Jardins à l'envers", "#c46cff"),
                           ("ciel", "Le Ciel des épaves", "#3fd0c0"),
                           ("cristal", "Les Cavernes de cristal", "#7fd8e8"),
                           ("coeur", "Le Cœur de l'Outremonde", "#c070d8"))

@@ -3757,6 +3757,34 @@
    ]
   },
   {
+   "id": "octrave",
+   "name": "Octrave",
+   "region": "cite",
+   "animation": "animations/octrave.json",
+   "size": [
+    22,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "bras_de_peage",
+     "name": "Bras de péage",
+     "type": "melee",
+     "damage": 2,
+     "range": 84,
+     "telegraph": 1.2,
+     "active": 0.6,
+     "recover": 0.8,
+     "cooldown": 1,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 220,
+     "sound": "sounds/lever.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "ondoyelle",
    "name": "Ondoyelle",
    "region": "lacs",
@@ -3850,6 +3878,62 @@
      "knockback": 150,
      "outremondeDes": 2,
      "des": 2
+    }
+   ]
+  },
+  {
+   "id": "ostinet",
+   "name": "Ostinet",
+   "region": "cite",
+   "animation": "animations/ostinet.json",
+   "size": [
+    14,
+    22
+   ],
+   "attacks": [
+    {
+     "id": "petit_coup_tetu",
+     "name": "Petit coup têtu",
+     "type": "melee",
+     "damage": 1,
+     "range": 32,
+     "telegraph": 0.4,
+     "active": 0.2,
+     "recover": 0.2,
+     "cooldown": 0.6,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 150,
+     "sound": "sounds/story_tock.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "pavane",
+   "name": "Pavane",
+   "region": "cite",
+   "animation": "animations/pavane.json",
+   "size": [
+    20,
+    30
+   ],
+   "attacks": [
+    {
+     "id": "coup_de_pave",
+     "name": "Coup de pavé",
+     "type": "slam",
+     "damage": 1,
+     "range": 100,
+     "telegraph": 0.8,
+     "active": 0.4,
+     "recover": 0.4,
+     "cooldown": 0.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 120,
+     "knockback": 170,
+     "des": 0
     }
    ]
   },
@@ -4262,6 +4346,43 @@
    ]
   },
   {
+   "id": "quadrille",
+   "name": "Quadrille",
+   "region": "cite",
+   "animation": "animations/quadrille.json",
+   "size": [
+    20,
+    24
+   ],
+   "attacks": [
+    {
+     "id": "chasse_croise",
+     "name": "Chassé-croisé",
+     "type": "spiral",
+     "damage": 1,
+     "range": 120,
+     "telegraph": 0.8,
+     "active": 3,
+     "recover": 1,
+     "cooldown": 1,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "duration": 3,
+     "arms": 2,
+     "spread": 90,
+     "burstInterval": 0.8,
+     "projectile": "picot_tournant",
+     "projectileSpeed": 55,
+     "projectileRadius": 4.5,
+     "knockback": 130,
+     "hitEffect": "charge_spark",
+     "sound": "sounds/story_tick.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_cite.json"
+    }
+   ]
+  },
+  {
    "id": "radicelle",
    "name": "Radicelle",
    "region": "racines",
@@ -4473,6 +4594,36 @@
      "attackAnim": "attack",
      "knockback": 170,
      "sound": "sounds/ice_shatter.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "rigodon",
+   "name": "Rigodon",
+   "region": "cite",
+   "animation": "animations/rigodon.json",
+   "size": [
+    20,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "quatre_crans",
+     "name": "Quatre crans",
+     "type": "lunge",
+     "damage": 1,
+     "range": 90,
+     "telegraph": 1.6,
+     "active": 0.4,
+     "recover": 0.8,
+     "cooldown": 1.2,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 300,
+     "lead": 0,
+     "knockback": 160,
+     "sound": "sounds/lever.wav",
      "des": 0
     }
    ]
@@ -4732,6 +4883,53 @@
    ]
   },
   {
+   "id": "sarabande",
+   "name": "Sarabande",
+   "region": "cite",
+   "animation": "animations/sarabande.json",
+   "size": [
+    30,
+    24
+   ],
+   "attacks": [
+    {
+     "id": "elle_va",
+     "name": "Elle va",
+     "type": "charge",
+     "damage": 1,
+     "range": 130,
+     "telegraph": 0.8,
+     "active": 0.6,
+     "recover": 0.2,
+     "cooldown": 2.2,
+     "telegraphAnim": "telegraph_va",
+     "attackAnim": "attack",
+     "lungeSpeed": 180,
+     "knockback": 200,
+     "sound": "sounds/lever.wav",
+     "des": 0
+    },
+    {
+     "id": "elle_revient",
+     "name": "Elle revient",
+     "type": "charge",
+     "damage": 1,
+     "range": 130,
+     "telegraph": 0.4,
+     "active": 0.6,
+     "recover": 1.4,
+     "cooldown": 2.2,
+     "telegraphAnim": "telegraph_vient",
+     "attackAnim": "attack",
+     "weight": 0.01,
+     "lungeSpeed": 180,
+     "knockback": 200,
+     "sound": "sounds/lever.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "scorielle",
    "name": "Scorielle",
    "region": "forge",
@@ -4969,6 +5167,78 @@
    ]
   },
   {
+   "id": "syncope",
+   "name": "Syncope",
+   "region": "cite",
+   "animation": "animations/syncope.json",
+   "size": [
+    14,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "temps_fort",
+     "name": "Temps fort",
+     "type": "arc",
+     "damage": 1,
+     "range": 115,
+     "telegraph": 0.4,
+     "active": 0.4,
+     "recover": 0.4,
+     "cooldown": 1.2,
+     "telegraphAnim": "telegraph_tic",
+     "attackAnim": "attack",
+     "projectile": "grelot_sourd",
+     "count": 1,
+     "spread": 0,
+     "bursts": 1,
+     "origin": [
+      0,
+      0
+     ],
+     "sound": "sounds/story_tick.wav",
+     "projectileSpeed": 400,
+     "gravity": 900,
+     "lead": 0,
+     "projectileRadius": 6,
+     "knockback": 150,
+     "hitEffect": "charge_spark",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_cite.json"
+    },
+    {
+     "id": "temps_faible",
+     "name": "Temps faible",
+     "type": "arc",
+     "damage": 1,
+     "range": 115,
+     "telegraph": 0.4,
+     "active": 0.4,
+     "recover": 0.8,
+     "cooldown": 1.2,
+     "telegraphAnim": "telegraph_tac",
+     "attackAnim": "attack",
+     "projectile": "grelot_sourd",
+     "count": 2,
+     "spread": 60,
+     "bursts": 1,
+     "origin": [
+      0,
+      0
+     ],
+     "sound": "sounds/story_tock.wav",
+     "projectileSpeed": 400,
+     "gravity": 900,
+     "lead": 0,
+     "projectileRadius": 6,
+     "knockback": 150,
+     "hitEffect": "charge_spark",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_cite.json"
+    }
+   ]
+  },
+  {
    "id": "tenaillon",
    "name": "Tenaillon",
    "region": "forge",
@@ -5079,6 +5349,47 @@
      "sound": "sounds/spore_spit.wav",
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    }
+   ]
+  },
+  {
+   "id": "tocsine",
+   "name": "Tocsine",
+   "region": "cite",
+   "animation": "animations/tocsine.json",
+   "size": [
+    16,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "trois_tintements",
+     "name": "Trois tintements",
+     "type": "spread",
+     "damage": 1,
+     "range": 130,
+     "telegraph": 0.8,
+     "active": 0.4,
+     "recover": 0.8,
+     "cooldown": 2.4,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "tintement",
+     "projectileSpeed": 55,
+     "gravity": 0,
+     "count": 3,
+     "spread": 40,
+     "lead": 0.01,
+     "origin": [
+      0,
+      -2
+     ],
+     "projectileRadius": 5,
+     "knockback": 110,
+     "hitEffect": "charge_spark",
+     "sound": "sounds/story_gong.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_cite.json"
     }
    ]
   },

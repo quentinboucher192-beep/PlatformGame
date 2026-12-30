@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "rigodon",
+  "name": "Rigodon",
+  "description": "Quatre crans, pas un de plus. Il compte tout haut, et toi, tu as jusqu'à trois.",
+  "family": "ground",
+  "animation": "animations/rigodon.json",
+  "size": [
+    20,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 150,
+  "attackRange": 90,
+  "loseRange": 230,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "quatre_crans",
+      "name": "Quatre crans",
+      "type": "lunge",
+      "damage": 1,
+      "range": 90,
+      "telegraph": 1.6,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 1.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 300,
+      "lead": 0,
+      "knockback": 160,
+      "sound": "sounds/lever.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 100,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cite"
+}

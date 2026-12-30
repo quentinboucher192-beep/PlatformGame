@@ -28,6 +28,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_sables.json",    // ... les Sables creux
     "animations/outremonde_projectiles_forge.json",     // ... la Forge noyée
     "animations/outremonde_projectiles_lacs.json",      // ... les Lacs du dessous
+    "animations/outremonde_projectiles_cite.json",      // ... la Cité des engrenages
     "animations/outremonde_projectiles_racines_roles.json",  // ... les Racines, seconde vague (drupe, volute, ligule)
     "animations/outremonde_projectiles_nuages.json",    // ... la Mer de nuages (bise), 2.236
     "animations/outremonde_projectiles_berger.json",    // ... le Berger des lunes (agnelune, lune_pleine, eclat_lune, etoile), 2.237
