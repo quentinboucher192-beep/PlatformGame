@@ -1,6 +1,6 @@
 #pragma once
 
-#include <functional>
+#include <optional>
 #include <string_view>
 
 #include "engine/core/Math.h"
@@ -111,14 +111,14 @@ void drawLiquidBubble(RenderContext& ctx, const LiquidShape& shape, std::string_
 void drawSwellPool(RenderContext& ctx, const Rect& box, std::string_view kind, const Texture& tex, const LiquidSwell& swell,
                    float clock, float t);
 
-/// Simulation 48: a geyser (object « geyser »): its mouth bubbling as it warns, its column of `width` px rising from
-/// `mouth` as high as `state` says, flowing up, its spray at the top — everything from its sheet
+/// Simulation 48: a geyser (object « geyser »): its foot welling as it warns, its column of `width` px rising from
+/// `mouth` as high as `state` says, sliding up, its head of froth — pixel art from its sheet, never stretched
 /// (tools/assetgen/environment/liquid_geysers.py, animations/liquid_geysers.json). `alpha` scales it. `surface`: a
-/// mouth in a pool, the pool's surface at each x — the jet is seen rising out of the liquid there, its foot spreading
-/// and melting into that surface whatever its slope, not through the pool from its floor. `kind` "sand": a pillar of
-/// sand. Display only.
+/// mouth in a pool, the pool's level at rest — the jet is seen rising out of that flat surface, not through the pool
+/// from its floor (a geyser comes out of a flat surface: the ground, a pool without waves). `kind` "sand": a pillar
+/// of sand. Display only.
 void drawGeyser(RenderContext& ctx, std::string_view kind, Vec2 mouth, float width, const GeyserState& state, float t,
-                float alpha = 1.0f, const std::function<float(float)>& surface = {});
+                float alpha = 1.0f, std::optional<float> surface = std::nullopt);
 
 /// A toxic mist hanging in a zone, drifting, rising from its floor (the acid's haze). Display only.
 void drawToxicMist(RenderContext& ctx, const Rect& box, float shown);

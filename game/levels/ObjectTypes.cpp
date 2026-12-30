@@ -541,7 +541,7 @@ std::vector<ObjectTypeInfo> build() {
         t.assets = {"animations/liquid_geysers.json"};
         t.help = "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. "
                  "Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; "
-                 "le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant.";
+                 "le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant. Il sort d'une surface plane : un sol plat sous toute sa bouche, ou un bassin sans vagues ; sinon son cadre passe au rouge dans l'éditeur.";
         add(t);
     }
     {
