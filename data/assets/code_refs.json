@@ -45,6 +45,11 @@
    "ui/screens/StatisticsScene.cpp": 1,
    "ui/screens/TutorialScenes.cpp": 1
   },
+  "animations/clock_portcullis.json": {
+   "game/gameplay/entities/PlatformEntities.cpp": 1,
+   "game/levels/ObjectTypes.cpp": 1,
+   "packaging/DependencyCollector.cpp": 1
+  },
   "animations/colosse_givre_fx.json": {
    "game/raid/InnommeRoutine.cpp": 1
   },
@@ -340,6 +345,9 @@
    "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_sac.json": {
+   "game/outremonde/ObjetsMonde.cpp": 1
+  },
+  "animations/outremonde_serrure.json": {
    "game/outremonde/ObjetsMonde.cpp": 1
   },
   "animations/pelerin_fx.json": {
@@ -674,8 +682,9 @@
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
    "game/gameplay/entities/Mechanics3.cpp": 1,
    "game/gameplay/entities/Mechanics5.cpp": 1,
-   "game/gameplay/entities/PlatformEntities.cpp": 1,
-   "game/outremonde/FormesEntities.cpp": 2
+   "game/gameplay/entities/PlatformEntities.cpp": 2,
+   "game/outremonde/FormesEntities.cpp": 2,
+   "game/outremonde/ObjetsMonde.cpp": 1
   },
   "sounds/double_jump.wav": {
    "game/player/Player.cpp": 1
@@ -844,7 +853,8 @@
    "game/enemies/TitanAttacks.cpp": 2,
    "game/gameplay/entities/ClockworkMachines.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 2,
-   "game/gameplay/entities/MechanicEntities.cpp": 1
+   "game/gameplay/entities/MechanicEntities.cpp": 1,
+   "game/gameplay/entities/PlatformEntities.cpp": 1
   },
   "sounds/mech_alarm.wav": {
    "game/enemies/TitanAttacks.cpp": 4
@@ -1280,6 +1290,9 @@
    "game/levels/ObjectTypes.cpp": 1
   },
   "sprites/objects/checkpoint.png": {
+   "game/levels/ObjectTypes.cpp": 1
+  },
+  "sprites/objects/clock_portcullis.png": {
    "game/levels/ObjectTypes.cpp": 1
   },
   "sprites/objects/clockwork/boucle_fx.png": {

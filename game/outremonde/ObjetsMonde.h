@@ -20,6 +20,9 @@ inline constexpr const char* kSacTombe = "om_sac";
 inline constexpr const char* kMarchand = "om_marchand";
 /// The crown of stars Nova wears at 99 lives: one per world, it follows her (added by appliquerObjets, never saved).
 inline constexpr const char* kCouronne = "om_couronne";
+/// 2.24x: a lock that bars the way (the gate of the Cœur de l'Outremonde): solid until a player carrying its key
+/// (« objet », the Clé du Cœur by default) comes to it; then it opens, the key kept (it opens it again at each visit).
+inline constexpr const char* kSerrure = "om_serrure";
 /// The event a keeper emits when Nova talks to it (source: its object): the scene opens the shop.
 inline constexpr const char* kOuvrirBoutique = "boutique";
 /// The event a chest emits once opened and emptied into the bag (source: its object): the scene shows its opening.
@@ -104,6 +107,24 @@ public:
 private:
     AnimatedSprite sprite_;
     int boutique_ = -1;
+};
+
+class SerrureEntity : public LevelEntity {
+public:
+    using LevelEntity::LevelEntity;
+    void init(GameWorld& w) override;
+    void fixedUpdate(GameWorld& w, float dt) override;
+    void render(RenderContext& ctx) override;
+    bool ouverte() const { return ouverte_; }
+
+private:
+    void ouvrir(GameWorld& w);
+    AnimatedSprite sprite_;
+    std::string objet_;
+    uint32_t collider_ = 0;
+    bool ouverte_ = false;
+    float fondu_ = 0.0f;  // display: 1 when just opened, fading
+    float rappel_ = 0.0f;  // seconds before it tells again what it waits for
 };
 
 class CouronneEntity : public LevelEntity {

@@ -82,7 +82,8 @@ SOUNDS_V4 = {
 }
 SOUNDS_V2.update(SOUNDS_V4)
 # 31 décembre : le cri des boss de chaque région ouverte de L'Outremonde
-SOUNDS_V5 = {f'roar_{r}': (2.4, 5.0, -12.0, -8.5) for r in ('racines', 'nuages', 'sables', 'forge', 'conduits', 'lacs')}
+SOUNDS_V5 = {f'roar_{r}': (2.4, 5.0, -12.0, -8.5) for r in ('racines', 'nuages', 'sables', 'forge', 'conduits', 'lacs',
+                                                              'cite', 'ciel', 'cristal', 'coeur')}
 SOUNDS_V2.update(SOUNDS_V5)
 
 # name: (loop?, min s, max s, LUFS low, LUFS high)

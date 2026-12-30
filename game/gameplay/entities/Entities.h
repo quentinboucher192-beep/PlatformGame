@@ -213,6 +213,7 @@ public:
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     void onPlayerRespawn(GameWorld& w) override;
     const PassageClosing* closingWait() const { return closing_.waiting ? &closing_ : nullptr; }
+    bool open() const { return broken_; }  // broken, dissolved, or (a herse d'horloge) raised
 
 private:
     void destroy(GameWorld& w);
@@ -223,6 +224,11 @@ private:
     bool broken_ = false;
     float crack_ = 0.0f;
     float hintCooldown_ = 0.0f;
+    // 2.24x « time_slow », the herse d'horloge (the gate of the Cité des engrenages): raised only while time is slowed
+    // near it, lowered again once the slow is over and nobody stands under it.
+    void clockStep(GameWorld& w, float dt);
+    bool opened_ = false;  // opened by an event: kept up
+    float lift_ = 0.0f;  // 0 down, 1 raised: how far its bars are drawn up (display, follows broken_)
     AnimatedSprite sprite_;
     TexturePtr beam_, icons_;
     TexturePtr druse_;  // simulation 52 (display only): a Dash gate of the Cavernes de cristal wears their druse
