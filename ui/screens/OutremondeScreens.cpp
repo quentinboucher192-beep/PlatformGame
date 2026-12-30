@@ -531,7 +531,8 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
         const Rect bande{area.x, area.y, area.w, bandeH};
         area.y += bandeH + bandeGap;
         area.h -= bandeH + bandeGap;
-        const float pip = 8.0f * u, padX = 7.0f * u, entre = 5.0f * u, pg = 5.0f * u;
+        const float pip = 8.0f * u;
+        float padX = 7.0f * u, entre = 5.0f * u, pg = 5.0f * u;
         std::vector<std::string> textes(zones.size());
         auto largeur = [&] {
             float w = 0.0f;
@@ -541,6 +542,11 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
         for (size_t k = 0; k < zones.size(); ++k) textes[k] = i18n::keep(i18n::tr(fiches[static_cast<size_t>(zones[k].first)].region.name));
         if (largeur() > bande.w)
             for (size_t k = 0; k < zones.size(); ++k) textes[k] = i18n::keep(std::to_string(zones[k].vues) + "/" + std::to_string(zones[k].total));
+        if (largeur() > bande.w) {  // many regions: the counts in tighter chips, before the colours alone
+            padX = 4.0f * u;
+            entre = 3.0f * u;
+            pg = 3.0f * u;
+        }
         if (largeur() > bande.w)
             for (std::string& t : textes) t.clear();
         if (largeur() <= bande.w) {

@@ -315,6 +315,9 @@
   "animations/outremonde_projectiles_forge.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_galeries.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_projectiles_jardins.json": {
    "game/gameplay/Projectile.h": 1
   },

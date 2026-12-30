@@ -1118,10 +1118,12 @@ D'autres planches, `animations/outremonde_projectiles.json` (Racines suspendues)
 `bouffee`, `petale_gypse`, `jarre`, `filet_sable`), `animations/outremonde_projectiles_forge.json` (Forge noyée :
 `goutte_fonte`, `etincelle_fer`, `larme_scorie`, `creuset_plein`, `limaille`) puis
 `animations/outremonde_projectiles_lacs.json` (Lacs du dessous : `bulle_fond`, `larme_blanche`, `bulle_berceuse`,
-`perle_caverne`, `embrun_pale`, `lait_de_lune`), les planches des régions suivantes (liste complète : `kMoreProjectiles`,
-`game/gameplay/Projectile.h`) et `animations/outremonde_projectiles_racines_tirs.json` (les tirs propres des Racines,
-31 décembre : `pelote_pollen`, `lueur`, `spore_brumille`, `grain_pollinelle`, `spore_morille`, `spore_vesse`, `encre`,
-`goutte_encre`, `motte_racine`, `pepin_voile`, `baie_gui`, `epine_ronce`, `souffle_elytre`), portent les clips ajoutés depuis (une planche existante n'est jamais
+`perle_caverne`, `embrun_pale`, `lait_de_lune`), puis
+`animations/outremonde_projectiles_galeries.json` (Galeries de poussière : `flocon`, `fil`, `ecaille`, `lueur`), les planches
+des régions suivantes (liste complète : `kMoreProjectiles`, `game/gameplay/Projectile.h`) et
+`animations/outremonde_projectiles_racines_tirs.json` (les tirs propres des Racines, 31 décembre : `pelote_pollen`,
+`lueur_lucelle`, `spore_brumille`, `grain_pollinelle`, `spore_morille`, `spore_vesse`, `encre`, `goutte_encre`,
+`motte_racine`, `pepin_voile`, `baie_gui`, `epine_ronce`, `souffle_elytre`), portent les clips ajoutés depuis (une planche existante n'est jamais
 redessinée, on en ajoute une) : un nom absent de la première est cherché dans les suivantes, dans cet ordre ; un nom
 présent dans plusieurs reste dessiné par la première qui l'a.
 

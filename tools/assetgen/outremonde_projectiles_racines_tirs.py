@@ -7,7 +7,7 @@ game turns them along their flight), drawn with the marks of characters/om_kit_r
 Nothing touches the border. A shot's size in the game is its definition's `projectileRadius`: changing the picture changes no rule.
 
   pelote_pollen    a ball of golden pollen, its bristles going round                               (La Bourdonne)
-  lueur            a grain of light: a white heart in a mint halo that breathes, a short trail      (La Lucelle)
+  lueur_lucelle    a grain of light: a white heart in a mint halo that breathes, a short trail      (La Lucelle)
   spore_brumille   a spore of the mist: a pale puff of three lobes, its mint seed, wobbling          (La Brumille)
   grain_pollinelle a star of pollen, six points, turning a twelfth each frame                       (La Pollinelle)
   spore_morille    a morel's spore, brown and pitted like its cap, tumbling                          (Le Morillon)
@@ -212,7 +212,7 @@ def souffle_elytre():
     return out
 
 
-CLIPS = [("pelote_pollen", pelote_pollen), ("lueur", lueur), ("spore_brumille", spore_brumille), ("grain_pollinelle", grain_pollinelle),
+CLIPS = [("pelote_pollen", pelote_pollen), ("lueur_lucelle", lueur), ("spore_brumille", spore_brumille), ("grain_pollinelle", grain_pollinelle),
          ("spore_morille", spore_morille), ("spore_vesse", spore_vesse), ("encre", encre), ("goutte_encre", goutte_encre),
          ("motte_racine", motte_racine), ("pepin_voile", pepin_voile), ("baie_gui", baie_gui), ("epine_ronce", epine_ronce),
          ("souffle_elytre", souffle_elytre)]

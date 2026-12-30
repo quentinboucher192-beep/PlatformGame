@@ -333,7 +333,7 @@ def racines_troisieme():
               "Une luciole des racines profondes : elle plane, vise, puis crache un grain de pollen lumineux.",
               "flying", [12, 10], 2,
               [_atk("grain_de_lueur", "Grain de lueur", "projectile", 1, 170, 0.6, 0.2, 0.6, 2.6, *CLASSIC,
-                    minRange=24, projectileSpeed=130, count=1, spread=0, projectileRadius=4, knockback=120, **dict(POLLEN, projectile="lueur"))],
+                    minRange=24, projectileSpeed=130, count=1, spread=0, projectileRadius=4, knockback=120, **dict(POLLEN, projectile="lueur_lucelle"))],
               flying=True, movement="fly", reaction="keepDistance", speed=50, chase=1.3, knockback=0, detect=200,
               attack_range=170, lose=260, preferred=96, score=160, drops=[energy(0.3)], light=AMBER, radius=34),
         enemy("cetoine", "Cétoine",
@@ -2434,6 +2434,183 @@ def racines_plus_loin(d):
     return d
 
 
+# ====================================================================== les galeries de poussière
+DUST, DUST_PALE, DUST_DARK = "#c4b49a", "#e6dccb", "#7a6c5c"  # la poussière, la soie, la poussière tassée
+LUEUR, LUEUR_PALE, LUEUR_NOIRE = "#c8d0ff", "#eef0ff", "#5a5c8c"  # la lueur froide des bêtes du noir
+FLOCON = dict(projectile="flocon", gravity=0, projectileRadius=5, hitEffect="slam_dust", sound="sounds/story_puff.wav")
+FIL_SOIE = dict(projectile="fil", projectileRadius=4, hitEffect="slam_dust", sound="sounds/story_thread.wav")
+
+
+def galeries():
+    """Septième région, « Les Galeries de poussière » (`"outremonde": "galeries"`) : huit créatures du noir, faites de
+    poussière, de soie et de lueurs, et leur gardien, Le Tisseur de poussière. Leurs tirs (flocon, fil, ecaille, lueur) :
+    animations/outremonde_projectiles_galeries.json. Chacune a sa règle, déjà dans le moteur, tournée vers le noir : la
+    poussière qui colle (poudrille, « slow »), la cage de soie (fileuse, « cage »), les lueurs perdues (leurrette,
+    « mirror » : des doubles, un seul est vrai), le chant qu'on entend avant de voir (stridule, « ring » qui paralyse), celle
+    qui te suit (suivante, « blink » : elle reparaît derrière toi), la boule qui ne craint que ce qui tombe d'en haut (roulecendre, « charge »
+    et ses multiplicateurs), la couronne
+    d'écailles (phalenuit, « orbit ») et le cocon qui éclot en fileuse s'il n'est pas brisé à temps (cocondre, « egg »).
+    Dans le noir, tout ce qui chasse Nova suit d'abord le Leurre holographique (la tablette de la région)."""
+    # La poussière colle : sa morsure ralentit un moment. Elle sautille (hop) : on la voit venir, même dans le noir.
+    poudrille = enemy(
+        "poudrille", "Poudrille",
+        "Une pelote de poussière qui sautille sur six pattes de fil. Sa morsure colle : on en repart plus lentement.",
+        "ground", [14, 12], 3,
+        [_atk("morsure_poudreuse", "Morsure poudreuse", "melee", 1, 22, 0.45, 0.16, 0.5, 1.6, *CLASSIC, knockback=140,
+              slow=0.6, slowDuration=1.2, sound="sounds/story_puff.wav")],
+        movement="hop", hop=170, speed=38, chase=1.3, knockback=0.1, detect=130, attack_range=22, lose=220, preferred=60,
+        score=90, drops=[energy(0.25)], light=LUEUR, radius=20)
+    # Deux murs de soie de part et d'autre de Nova, des fils qui tombent entre : sortir avant qu'ils montent.
+    fileuse = enemy(
+        "fileuse", "Fileuse",
+        "Une araignée de poussière pendue à son fil. Elle tend deux rideaux de soie autour de toi et laisse tomber ses "
+        "fils entre eux : sors avant qu'ils se ferment.",
+        "flying", [16, 16], 3,
+        [_atk("rideaux_de_soie", "Rideaux de soie", "cage", 1, 200, 0.9, 1.6, 0.8, 5.0, *CLASSIC, radius=70, height=60,
+              duration=1.6, count=3, burstInterval=0.45, projectileSpeed=90, knockback=130, **FIL_SOIE)],
+        flying=True, movement="fly", reaction="keepDistance", speed=36, chase=1.0, knockback=0.3, detect=200,
+        attack_range=200, lose=280, preferred=110, score=170, drops=[energy(0.3)], light=LUEUR, radius=26, los=False)
+    # Les lueurs perdues : deux doubles d'elle, qui tirent aussi (dégâts réduits) ; un coup brise un double.
+    leurrette = enemy(
+        "leurrette", "Leurrette",
+        "Un ver luisant qui flotte dans le noir. Quand tu approches, il y en a trois : une seule est vraie.",
+        "flying", [12, 12], 3,
+        [_atk("lueurs_perdues", "Lueurs perdues", "mirror", 0, 220, 0.8, 0.4, 0.6, 7.0, *CLASSIC, duration=6.0,
+              sound="sounds/mirror_split.wav"),
+         _atk("grain_de_lueur_froide", "Grain de lueur froide", "projectile", 1, 180, 0.6, 0.2, 0.6, 2.6, *CLASSIC,
+              projectile="lueur", projectileSpeed=110, gravity=0, count=1, spread=0, lead=0, projectileRadius=4,
+              knockback=110, hitEffect="hit_spark", sound="sounds/story_glow.wav")],
+        flying=True, movement="fly", reaction="keepDistance", speed=44, chase=1.1, knockback=0, detect=220,
+        attack_range=220, lose=280, preferred=110, score=170, drops=[energy(0.3), health(0.1)], light=LUEUR_PALE,
+        radius=40, los=False)
+    # On l'entend avant de la voir : son chant part en anneau, avec une ouverture ; qui y reste est paralysé un instant.
+    stridule = enemy(
+        "stridule", "Stridule",
+        "Un grillon des galeries aux longues antennes. Tu l'entends avant de le voir : son chant part en anneau, et "
+        "il cloue sur place qui ne trouve pas l'ouverture.",
+        "ground", [18, 14], 4,
+        [_atk("chant_en_anneau", "Chant en anneau", "ring", 1, 120, 0.9, 1.1, 0.8, 4.2, *CLASSIC, projectileSpeed=95,
+              radius=120, spread=80, stun=0.7, knockback=120, projectile="flocon", sound="sounds/story_sing.wav"),
+         _atk("bond_du_grillon", "Bond du grillon", "leap", 1, 110, 0.6, 0.6, 0.6, 3.0, *CLASSIC, minRange=40, lead=0.4,
+              leapTime=0.6, knockback=170)],
+        movement="hop", hop=180, speed=40, chase=1.2, knockback=0.3, detect=200, attack_range=120, lose=260,
+        preferred=80, score=200, drops=[energy(0.35)], light=LUEUR, radius=24, los=False,
+        sounds=sounds(alert="story_sing"))
+    # Celle qui te suit : une marque derrière toi, elle s'y montre et frappe autour d'elle. Se retourner à temps.
+    suivante = enemy(
+        "suivante", "Suivante",
+        "Une silhouette de poussière qui ne te quitte pas. Elle se défait dans le noir et se refait juste derrière "
+        "toi : retourne-toi à temps.",
+        "ground", [14, 26], 4,
+        [_atk("pas_dans_le_dos", "Pas dans le dos", "blink", 1, 240, 0.8, 0.3, 0.9, 3.6, *CLASSIC, radius=40,
+              knockback=170, sound="sounds/shadow_step.wav")],
+        speed=34, chase=1.2, knockback=0.4, detect=240, attack_range=240, lose=320, preferred=60, score=210,
+        drops=[energy(0.35)], light=LUEUR_NOIRE, radius=22, los=False, sounds=sounds(alert="story_soul"))
+    # Roulé en boule, il charge droit devant et reste sonné contre le mur (la charge du moteur dure alors 1,8 fois plus) ;
+    # sa carapace encaisse mal ce qui tombe d'en haut (ground_pound) et bien le reste.
+    roulecendre = enemy(
+        "roulecendre", "Roulecendre",
+        "Un cloporte de cendre tassée. Il se roule en boule et fonce droit devant ; sa carapace ne craint que ce qui "
+        "lui tombe dessus.",
+        "heavy", [24, 16], 7,
+        [_atk("boule_de_cendre", "Boule de cendre", "charge", 1, 150, 0.75, 1.1, 1.1, 2.6, *CLASSIC, minRange=30,
+              lungeSpeed=210, knockback=230, sound="sounds/story_stone.wav")],
+        speed=22, chase=1.2, knockback=0.8, detect=170, attack_range=150, lose=250, preferred=60,
+        mult={"melee": 0.5, "wave": 0.5, "ground_pound": 2.5}, score=230, drops=[energy(0.4), health(0.1)],
+        light=DUST_DARK, radius=22, sounds=sounds(death="crumble"))
+    # Une couronne de trois écailles qui tourne autour d'elle, puis un piqué : les phalènes cherchent la lumière.
+    phalenuit = enemy(
+        "phalenuit", "Phalénuit",
+        "Une grande phalène poudrée, attirée par ta lumière. Ses écailles tournent autour d'elle en couronne, puis "
+        "elle fond sur toi.",
+        "flying", [20, 14], 3,
+        [_atk("couronne_d_ecailles", "Couronne d'écailles", "orbit", 1, 80, 0.8, 2.6, 0.8, 3.8, *CLASSIC, count=3,
+              spread=120, radius=48, duration=2.6, projectileRadius=4, knockback=140, projectile="ecaille"),
+         _atk("pique_vers_la_lumiere", "Piqué vers la lumière", "lunge", 1, 130, 0.55, 0.35, 0.7, 2.8, *CLASSIC,
+              lungeSpeed=240, minRange=40, knockback=170)],
+        flying=True, movement="fly", speed=50, chase=1.4, knockback=0.1, detect=230, attack_range=130, lose=280,
+        preferred=70, score=190, drops=[energy(0.35)], light=LUEUR, radius=28, los=False,
+        sounds=sounds(alert="story_wings"))
+    # Abattue, elle laisse son cocon : brisé à temps, c'est sa fin ; sinon une Fileuse en sort.
+    cocondre = enemy(
+        "cocondre", "Cocondre",
+        "Un sac de soie bourré de poussière qui rampe sur ses fils. Abattu, il laisse un cocon : brise-le avant "
+        "qu'une Fileuse en sorte.",
+        "ground", [20, 14], 4,
+        [_atk("crachat_de_poussiere", "Crachat de poussière", "arc", 1, 150, 0.7, 0.25, 0.6, 3.0, *CLASSIC, count=1,
+              projectileSpeed=150, lead=0.2, origin=[6, -10], slow=0.6, slowDuration=1.0, knockback=120,
+              **{**FLOCON, "gravity": 380})],
+        reaction="keepDistance", speed=20, chase=1.0, knockback=0.4, detect=180, attack_range=150, lose=240,
+        preferred=100, score=200, drops=[energy(0.35)], light=LUEUR, radius=22)
+    cocondre["egg"] = {"hatchSeconds": 5, "hp": 3, "anim": "egg", "size": [14, 14], "rageId": "fileuse"}
+    return [
+        poudrille,
+        # La fileuse avant le cocondre : son cocon éclot en elle ; avant le gardien : il l'appelle.
+        fileuse, leurrette, stridule, suivante, roulecendre, phalenuit, cocondre,
+    ]
+
+
+# ====================================================================== le gardien des galeries
+def tisseur_poussiere():
+    """Le gardien des Galeries de poussière : une grande araignée de soie et de poussière pendue sous la voûte de son
+    atelier, le fuseau de son ventre plein de lueurs. Il donne le plan du Second nid.
+
+    Sa mécanique : « le métier ». Il tend ses fils (cage), fait pleuvoir la poussière qui colle (rain, slow), lance un fil
+    qui balaie la salle (laser), descend derrière Nova (blink), appelle ses fileuses ; en dernière phase, deux doubles de
+    poussière copient ses coups (mirror) : un coup brise un double. Tout s'annonce : dans le noir, son fuseau s'allume
+    avant chaque coup. Le Leurre holographique détourne ses fils (ce qu'il chasse suit d'abord la copie lumineuse)."""
+    attacks = [
+        _atk("coup_de_patte", "Coup de patte", "melee", 2, 64, 0.7, 0.25, 0.7, 2.4, "telegraph", "attack",
+             knockback=260, sound="sounds/slash.wav"),
+        _atk("metier_a_tisser", "Métier à tisser", "cage", 1, 520, 0.9, 1.8, 0.7, 5.0, "telegraph_fils", "fils",
+             radius=96, height=80, duration=1.8, count=4, burstInterval=0.4, projectileSpeed=100, knockback=140, **FIL_SOIE),
+        # La pluie colle : qui reste dessous ralentit. Six flocons en file de part et d'autre de Nova, aucun sur elle.
+        _atk("pluie_de_poussiere", "Pluie de poussière", "rain", 1, 560, 0.85, 0.3, 0.5, 3.4, "telegraph_fils", "fils",
+             count=6, spread=90, stagger=0.12, lead=0.5, rainHeight=120, projectileSpeed=90, slow=0.6, slowDuration=1.2,
+             knockback=120, warningEffect="shockwave_dust", **FLOCON),
+        _atk("fil_tendu", "Fil tendu", "laser", 1, 460, 1.0, 0.8, 0.7, 4.6, "telegraph_fuseau", "fuseau",
+             laserLength=420, sweepDegrees=50, color="#e6dccb", beamWidth=8, origin=[0, -30], knockback=180,
+             sound="sounds/laser_fire.wav"),
+        _atk("descente", "Descente", "blink", 2, 600, 0.9, 0.3, 0.9, 4.0, "telegraph_fuseau", "attack", radius=54,
+             knockback=240, sound="sounds/shadow_step.wav"),
+        _atk("appel_des_fileuses", "Appel des fileuses", "summon", 0, 900, 0.9, 0.4, 0.8, 11, "telegraph_fuseau",
+             "fuseau", summonId="fileuse", summonCount=2, maxSummoned=3, sound="sounds/summon.wav"),
+        _atk("doubles_de_poussiere", "Doubles de poussière", "mirror", 0, 700, 1.0, 0.4, 0.8, 9.0, "telegraph_fuseau",
+             "fuseau", duration=7.0, sound="sounds/mirror_split.wav"),
+        _atk("derniere_trame", "Dernière trame", "ring", 1, 2000, 1.2, 1.2, 0.8, 6.0, "telegraph_fuseau", "fuseau",
+             projectileSpeed=100, radius=200, spread=70, knockback=160, projectile="flocon",
+             sound="sounds/story_thread.wav"),
+    ]
+    first = ["coup_de_patte", "metier_a_tisser", "pluie_de_poussiere", "fil_tendu"]
+    second = first + ["descente", "appel_des_fileuses"]
+    third = second + ["doubles_de_poussiere"]
+    d = enemy("tisseur_poussiere", "Le Tisseur de poussière",
+              "Il tisse dans le noir depuis que la dernière lampe des galeries s'est éteinte. Toute la poussière qui "
+              "tombe passe par ses fils.",
+              "miniboss", [64, 56], 84, attacks, flying=True, movement="fly", reaction="keepDistance", speed=80,
+              chase=1.2, contact=2, knockback=1, detect=420, attack_range=220, lose=2400, preferred=140,
+              mult={"charge_shot": 1.2, "impulse": 1.2}, score=7000, drops=[health(1.0), energy(1.0)], light=LUEUR,
+              radius=130, sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
+    d["boss"] = {"title": "LE TISSEUR DE POUSSIÈRE, GARDIEN DES GALERIES", "barColor": DUST, "enrageTime": 75,
+                 "finalAttacks": ["derniere_trame"],
+                 "finalText": "Le Tisseur défait toute sa trame : trouve l'ouverture !",
+                 "phases": [
+        phase("La trame", 1.0, first, lightColor=LUEUR),
+        phase("La chaîne", 0.66, second, 1.1, 0.88, "Le Tisseur descend de sa voûte et appelle ses fileuses !",
+              summon=True, telegraph=1.1, lightColor=LUEUR_PALE),
+        phase("Le dernier fil", 0.33, third, 1.2, 0.75,
+              "La poussière se lève : deux doubles du Tisseur ! Un coup brise un double.", combo=2, telegraph=1.2,
+              lightColor=LUEUR_NOIRE),
+    ]}
+    # Le fuseau (son ventre plein de lueurs) est son point faible ; la tête aussi, moins ; ses pattes sont un blindage.
+    d["parts"] = {"profile": "rig", "roles": {
+        "fuseau": {"role": "weak", "damage": 2}, "tête": {"role": "normal", "damage": 1},
+        "corps": {"role": "normal", "damage": 1}, "pattes": {"role": "armour", "damage": 0.5},
+        "fils": {"role": "normal", "damage": 1}}}
+    d["partsFromVersion"] = 17
+    return d
+
+
 # ====================================================================== les montures (2.236)
 def _monture_attaque(name, kind, damage, stamina, cooldown, range, **kw):
     a = {"name": name, "kind": kind, "damage": damage, "stamina": stamina, "cooldown": cooldown, "range": range,
@@ -2870,7 +3047,8 @@ def main():
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
                             ("lacs", lacs() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
                             ("ciel", ciel() + [amiral_fantome()]),
-                            ("cristal", cristal() + [le_prisme()]), ("jardins", jardins() + [jardinier_renverse()])):
+                            ("cristal", cristal() + [le_prisme()]), ("jardins", jardins() + [jardinier_renverse()]),
+                            ("galeries", galeries() + [tisseur_poussiere()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

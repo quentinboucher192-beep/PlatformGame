@@ -291,6 +291,8 @@ bord dans une salle. Les images viennent de `tools/assetgen/environment/outremon
 | Les Conduits (`conduits`) | `conduit_iron` | `conduit_pipe` | deux bancs de vapeur (5 et 8 px/s) |
 | Les Sables creux (`sables`) | `hollow_sandstone` | `sand_shelf` | la poussière, derrière et devant (4 et 14 px/s) |
 | La Forge noyée (`forge`) | `drowned_slag` | `forge_grate` | la houle de lave (5 px/s) |
+| La Mer de nuages (`nuages`) | `cloud_bank` | `cloud_puff` | la brume, devant (10 px/s) |
+| Les Galeries de poussière (`galeries`) | `packed_dust` (poussière tassée en strates, frange de poussière dessus, fils de soie dessous ; cocons, ailes de phalène, terriers, lichen froid) | `silk_beam` (poutre de poussière liée de soie) | les grains de poussière devant (6 px/s, et 2 vers le bas) ; au fond, la bouche des tunnels et leur lueur froide, les piliers et leurs toiles, les dunes de poussière |
 | Le Cœur de l'Outremonde (`coeur`) | `heart_stone` | `braid_ledge` | des spores qui dérivent devant (6 px/s) |
 | La Cité des engrenages (`cite`) | `brass_cobble` | `gear_catwalk` | un banc de suie derrière (6 px/s), des flocons de suie devant (12 px/s) |
 
@@ -453,7 +455,7 @@ Chaque région a ses propres créatures et sa gardienne, jamais celles de la cam
   planche de tirs (`assets/animations/outremonde_projectiles.json`).
 * Depuis le 31 décembre, plus aucune créature des Racines ne tire ceux de la campagne : leurs tirs propres sont sur
   `assets/animations/outremonde_projectiles_racines_tirs.json` (`tools/assetgen/outremonde_projectiles_racines_tirs.py`) :
-  `pelote_pollen` (Bourdonne), `lueur` (Lucelle), `spore_brumille` (Brumille), `grain_pollinelle` (Pollinelle),
+  `pelote_pollen` (Bourdonne), `lueur_lucelle` (Lucelle), `spore_brumille` (Brumille), `grain_pollinelle` (Pollinelle),
   `spore_morille` (Morillon), `spore_vesse` (Vesseloup), `encre` et `goutte_encre` (Le Coprin), `motte_racine` (Le
   Déraciné), `pepin_voile` (La Haute-Voile), `baie_gui` (Le Grand Gui), `epine_ronce` (La Roncière) et `souffle_elytre`
   (Le Lucane). Seul le dessin change : la taille d'un tir est son `projectileRadius`, aucune règle ne bouge.
@@ -1153,6 +1155,38 @@ haut environ. Le générateur (`tools/levelgen`) le pose ; il est aussi dans les
 * **Les balises gardent leur nom** : un id de balise est sa place (`balise_<x>_<y>`) ; celles des Nuages, montées sur leur
   nuage, gardent le nom de la place où elles ont été livrées, au sol (`_place` dans le générateur), que les sauvegardes
   nomment. La réapparition se fait sur le nuage (le bas de la balise).
+
+### Les Galeries de poussière : le bestiaire
+
+Huit créatures et le gardien de la septième région (`galeries()` et `tisseur_poussiere()` dans
+`tools/contentgen/outremonde.py`). Elles portent `"outremonde": "galeries"` et restent hors du monde tant que la région
+n'est pas ouverte (le bestiaire de la pause les montre en ombres, dans la couleur du gardien) ; elles sont dans les
+éditeurs (dossier « Outremonde › Galeries de poussière »). Leurs règles sont déjà dans le moteur : aucune version de la
+simulation ne change.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Poudrille | sol, par bonds | une morsure qui ralentit (0,6 pendant 1,2 s) : ne pas la laisser approcher dans un couloir |
+| Fileuse | vol, pendue à son fil | des rideaux de soie qui enferment Nova (`cage`) : sortir avant qu'ils ne se ferment |
+| Leurrette | vol | des lueurs perdues, ses doubles (`mirror`), et un grain de lueur froide : trouver la vraie |
+| Stridule | sol, par bonds | un chant en anneau qui étourdit (`ring`, 0,7 s) puis un bond vers Nova (`leap`) |
+| Suivante | sol | disparaît et reparaît dans le dos de Nova (`blink`) : se retourner à temps |
+| Roulecendre | sol, lourd | roulée en boule, une charge (`charge`) ; les coups et les ondes la touchent deux fois moins, un piqué deux fois et demie plus |
+| Phalénuit | vol | une couronne d'écailles qui tourne autour d'elle (`orbit`), puis une pique vers Nova (`lunge`) |
+| Cocondre | sol | un crachat de poussière en cloche qui ralentit (`arc`) ; elle pond un cocon qui éclot en Fileuse au bout de 5 s s'il n'est pas brisé (`egg`) |
+
+**Le Tisseur de poussière** (gardien, 84 PV, vol, garde ses distances) : coup de patte, métier à tisser (une cage de
+fils), pluie de poussière qui ralentit, fil tendu (un rayon qui balaie), descente dans le dos, appel des Fileuses, doubles
+de poussière, et en dernier recours la dernière trame (un anneau). Trois phases : « La trame », « La chaîne » (aux deux
+tiers, il appelle des Fileuses), « Le dernier fil » (au tiers, deux attaques à la suite). Ses parties de coup
+(`assets/hitparts/tisseur_poussiere.json`) : le fuseau sous son ventre est son point faible (× 2), les pattes sont
+blindées (× 0,5).
+
+* Les planches : `tools/assetgen/characters/outremonde_{poudrille,fileuse,leurrette,stridule,suivante,roulecendre,phalenuit,cocondre,tisseur_poussiere}.py`
+  (kit `om_kit_galeries`, qui ajoute aux marques une partie de coup) ; les tirs `flocon`, `fil`, `ecaille` et `lueur` sur
+  leur propre planche (`tools/assetgen/outremonde_projectiles_galeries.py`).
+* Le ×4 se génère hors du dépôt : `outremonde_sheets.py --scale 4 --out DOSSIER <ids>` et
+  `outremonde_projectiles_galeries.py --scale 4 --out DOSSIER`.
 
 ### Les Cavernes de cristal (préparées, région pas encore ouverte)
 

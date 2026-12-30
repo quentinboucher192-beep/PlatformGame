@@ -169,6 +169,10 @@
    "name": "Clignotin"
   },
   {
+   "id": "cocondre",
+   "name": "Cocondre"
+  },
+  {
    "id": "coeur_lui_meme",
    "name": "Le Cœur lui-même"
   },
@@ -493,6 +497,10 @@
    "name": "Le Fileciel"
   },
   {
+   "id": "fileuse",
+   "name": "Fileuse"
+  },
+  {
    "id": "fileuse_orbites",
    "name": "La Fileuse d'orbites"
   },
@@ -769,6 +777,10 @@
    "name": "Lentillard"
   },
   {
+   "id": "leurrette",
+   "name": "Leurrette"
+  },
+  {
    "id": "leviathan_pale",
    "name": "Le Léviathan pâle"
   },
@@ -929,6 +941,10 @@
    "name": "Perlaguet"
   },
   {
+   "id": "phalenuit",
+   "name": "Phalénuit"
+  },
+  {
    "id": "phenix",
    "name": "Phénix"
   },
@@ -967,6 +983,10 @@
   {
    "id": "portejarre",
    "name": "Portejarre"
+  },
+  {
+   "id": "poudrille",
+   "name": "Poudrille"
   },
   {
    "id": "poudrin",
@@ -1057,6 +1077,10 @@
    "name": "Roulebande"
   },
   {
+   "id": "roulecendre",
+   "name": "Roulecendre"
+  },
+  {
    "id": "samarelle",
    "name": "Samarelle"
   },
@@ -1129,8 +1153,16 @@
    "name": "Traqueur"
   },
   {
+   "id": "stridule",
+   "name": "Stridule"
+  },
+  {
    "id": "strobile",
    "name": "Strobile"
+  },
+  {
+   "id": "suivante",
+   "name": "Suivante"
   },
   {
    "id": "syncope",
@@ -1151,6 +1183,10 @@
   {
    "id": "tisseline",
    "name": "Tisseline"
+  },
+  {
+   "id": "tisseur_poussiere",
+   "name": "Le Tisseur de poussière"
   },
   {
    "id": "titan",
