@@ -1,0 +1,83 @@
+{
+  "format": "cosmic.enemy",
+  "id": "voilure",
+  "name": "Voilure",
+  "description": "Une voile déchirée qui vole sur sa vergue. Elle se creuse, puis se gonfle et souffle : sur le pont, c'est vers le vide.",
+  "family": "flying",
+  "animation": "animations/voilure.json",
+  "size": [
+    22,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 210,
+  "attackRange": 170,
+  "loseRange": 260,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_vent",
+      "name": "Coup de vent",
+      "type": "gust",
+      "damage": 1,
+      "range": 170,
+      "telegraph": 0.9,
+      "active": 2.0,
+      "recover": 0.9,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 120,
+      "duration": 2.0,
+      "burstInterval": 0.6,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 70,
+      "projectile": "rafale",
+      "knockback": 140,
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}

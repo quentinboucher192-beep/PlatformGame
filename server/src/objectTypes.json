@@ -37,7 +37,8 @@
       "Briques de la Forge noyée",
       "Banc de nuage",
       "Calcaire des Lacs",
-      "Pierre chair"
+      "Pierre chair",
+      "Planches d'épave"
      ],
      "options": [
       "ruin_stone",
@@ -57,7 +58,8 @@
       "drowned_slag",
       "cloud_bank",
       "pale_limestone",
-      "heart_stone"
+      "heart_stone",
+      "wreck_plank"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -133,7 +135,8 @@
       "Grille de foyer",
       "Petit nuage",
       "Corniche de calcite",
-      "Tresse tendue"
+      "Tresse tendue",
+      "Vergue d'épave"
      ],
      "options": [
       "ruin_bridge",
@@ -148,7 +151,8 @@
       "forge_grate",
       "cloud_puff",
       "calcite_ledge",
-      "braid_ledge"
+      "braid_ledge",
+      "wreck_spar"
      ],
      "since": "2.172.0",
      "type": "enum"
