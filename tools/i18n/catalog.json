@@ -17405,6 +17405,12 @@
    ]
   },
   {
+   "fr": "Calcaire des Lacs",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Calcul de l'arène…",
    "where": [
     "ui/screens/BossTrainingScene.cpp"
@@ -28916,6 +28922,12 @@
   },
   {
    "fr": "Corniche de basalte",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Corniche de calcite",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -62243,6 +62255,7 @@
   {
    "fr": "La Forge noyée",
    "where": [
+    "data/outremonde/objets.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
    ]
@@ -64777,6 +64790,13 @@
    "where": [
     "data/outremonde/objets.json",
     "data/tutorial/premier_envol.json"
+   ]
+  },
+  {
+   "fr": "Lanterne de braise",
+   "where": [
+    "data/outremonde/objets.json",
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -96209,6 +96229,12 @@
    ]
   },
   {
+   "fr": "Pour toujours : sous la lave, ta lumière porte trois fois plus loin (environ 15 cases au lieu de 5).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Pour tous les joueurs",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -116001,6 +116027,12 @@
    ]
   },
   {
+   "fr": "Sous la lave, ta lumière porte trois fois plus loin.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Sous la loi de la Forge, ses coups reviennent là où les joueurs étaient {0} s plus tôt (toutes les {1} s, annoncés {2} s avant, {3} dégâts). Son objectif : briser le balancier de son dos, pris en tenaille, un joueur de chaque côté de lui.",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -125784,6 +125816,12 @@
    ]
   },
   {
+   "fr": "Tu as déjà la lanterne de braise.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Tu as déjà les poches qu'il te faut, dans un coffre de ta base.",
    "where": [
     "game/outremonde/Partie.cpp"
@@ -129187,7 +129225,7 @@
    ]
   },
   {
-   "fr": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant.",
+   "fr": "Une colonne de liquide jaillit de sa bouche (au milieu du bas du cadre), posée dans un bassin ou sur le sol. Lave et acide sont mortels ; l'eau soulève Nova, qui peut se poser sur le haut de la colonne ; le sable forme un pilier inoffensif sur lequel on marche, qui la porte en montant et en descendant. Il sort d'une surface plane : un sol plat sous toute sa bouche, ou un bassin sans vagues ; sinon son cadre passe au rouge dans l'éditeur.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]

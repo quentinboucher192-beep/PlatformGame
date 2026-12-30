@@ -590,6 +590,8 @@ void Player::render(RenderContext& ctx) const {
     if (state_ != PlayerState::Dead) {
         ctx.lights.add(f + Vec2{facing * 2.0f, -16.0f}, 46.0f, {57, 240, 216, 255});
         ctx.lights.add(f + Vec2{0.0f, -12.0f}, 90.0f, {90, 110, 140, 255});
+        // 2.242 (La Forge noyée): swimming in the lava, she sees about 5 tiles around her, 15 with the ember lantern.
+        if (inLava) ctx.lights.add(f + Vec2{0.0f, -12.0f}, lanterneBraise ? 480.0f : 160.0f, {255, 150, 80, 255});
     }
     if (curseTimer_ > 0.0f && state_ != PlayerState::Dead) {
         // 2.57, the Liche's « Maléfice »: a ring of violet runes turns around her, a shackle of soul

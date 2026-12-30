@@ -394,10 +394,14 @@ jet, 0,3 s au plus), tient, retombe (0,3 du jet, 0,45 s au plus), puis repos jus
 Lave et acide tuent comme leur bassin (Nova et les ennemis qui marchent). L'eau et l'eau glacée soulèvent Nova
 (330 px/s vers le haut) jusqu'au sommet de la colonne, qui est une plateforme traversable par-dessous : elle peut s'y
 poser, monte et descend avec elle, et retombe quand le jet rentre dans la bouche. Le sable (`sand`, simulation 49) est inoffensif et ne
-soulève personne : seul son sommet compte, une plateforme qui la porte en montant et en descendant. À l'écran, le pied
-de la colonne s'évase et se fond dans ce qui est dessous (le sol, ou la surface d'un bassin point par point, quelle
-que soit sa pente) ; une écume bouillonne en haut d'un jet de liquide, un dôme arrondit le pilier de sable. Un geyser sort toujours d'un bassin ou
-du sol : sous toute sa bouche, du solide, ou la bouche dans un bassin (`tests/test_liquid_containment.cpp`).
+soulève personne : seul son sommet compte, une plateforme qui la porte en montant et en descendant. Un geyser sort toujours d'une
+**surface plate** : un sol plat sous toute sa bouche (le dessus du solide à la hauteur de la bouche), ou un bassin
+**sans vagues** (`swell` à 0) où la bouche est posée. Hors de ces cas, son cadre passe au rouge dans l'éditeur du jeu
+et celui du site, et `tests/test_liquid_containment.cpp` le signale pour les niveaux livrés. À l'écran, c'est du pixel
+art aux couleurs du bassin, jamais étiré (`tools/assetgen/environment/liquid_geysers.py`) : la colonne (ses deux bords
+et un milieu répété sur sa largeur, qui défile vers le haut), une tête d'écume qui déborde de 4 px, et un pied d'écume
+posé sur la surface (8 px de chaque côté) qui sort de la surface pendant l'alerte ; pour le sable, un sommet plat et un
+monticule. Un jet dans un bassin est dessiné à partir du niveau du bassin au repos.
 
 **Vagues** d'un bassin (`liquid` de `forme` `bassin`, n'importe quel `kind` ; palette : « Lave à vagues ») : le haut du
 cadre est le niveau au repos ; les crêtes montent au-dessus, les creux descendent d'autant.
@@ -454,6 +458,13 @@ sous la lave d'un bassin comme sous l'eau, le temps de sa réserve (8 s : la jau
 lave et se remplit, 2 s pour 1, dehors) ; la réserve vide, la lave la tue comme sans combinaison. Les geysers de lave
 tuent toujours. Dans L'Outremonde, c'est l'objet `combinaison` du catalogue (`data/outremonde/objets.json`), gardé dans
 la sauvegarde (`Etat::combinaison`) : un coffre (`["combinaison", 1]`) ou l'étal le donne pour toujours.
+La **lanterne de braise** (`lanterne_braise`, 2.242, affichage seul) l'accompagne : gardée pour toujours
+(`Etat::lanterneBraise`, jamais dans le sac), elle porte la lumière de Nova sous la lave d'environ 5 à 15 cases ; à poser
+avec des `dark_zone` sur la lave. Un coffre la donne (`["lanterne_braise", 1]`).
+L'analyse d'accès (`LevelAnalyzer`) compte une `lava_suit` posée dans le niveau comme portée dès le départ, la lave d'un
+bassin comme de l'eau, sans suivre la réserve (généreuse) ; `tools/levelgen/outremonde_preuve.py` en pose une au départ de
+chaque salle quand le monde donne la combinaison. Une combinaison portée dès le départ peut aussi se dire par
+`kLavaSuitPower` (`"lava_suit"`) dans `LevelAnalyzerOptions::extraPowers`. L'acide et les geysers de lave tuent toujours.
 
 ## Murs secrets et reliques (2.172)
 

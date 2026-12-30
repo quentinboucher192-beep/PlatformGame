@@ -11,6 +11,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/InputFrame.h"
 #include "game/gameplay/entities/CrusherEntity.h"
+#include "game/levels/LevelAnalyzer.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/outremonde/Objets.h"
 #include "game/outremonde/Partie.h"
@@ -211,4 +212,72 @@ TEST_CASE("lava suit: a room drowned in lava, wall to wall and floor to ceiling 
     CHECK(w.stats().deaths == 0);
     run(w, static_cast<int>(120 * kLavaReserve));
     CHECK(w.stats().deaths == 1);
+}
+
+TEST_CASE("lava suit: the ember lantern of L'Outremonde — kept for good, never in the bag; display only") {
+    using namespace cosmic::outremonde;
+    const Catalogue& cat = Catalogue::jeu();
+    const Objet* o = cat.objet("lanterne_braise");
+    CHECK(o != nullptr);
+    if (!o) return;
+    CHECK(o->pile == 1);
+    CHECK(Partie::portee("lanterne_braise"));
+    CHECK(Partie::portee("combinaison"));
+    CHECK(!Partie::portee("lanterne"));  // the Cartographe's lantern goes in the bag, as before
+    Etat e;
+    CHECK(!e.toJson().contains("lanterneBraise"));
+    e.lanterneBraise = true;
+    const Json j = e.toJson();
+    CHECK(Etat::fromJson(j, 0).lanterneBraise);
+    World env;
+    GameWorld& w = env.make(pool());
+    Partie p(cat);
+    CHECK(p.donner(w, "lanterne_braise", 1) == 0);
+    CHECK(p.etat.lanterneBraise);
+    CHECK(w.player().lanterneBraise);
+    CHECK(p.etat.sac.compte("lanterne_braise") == 0);
+    // Display only: the same run with and without it gives the same digest at every step.
+    World a, b;
+    GameWorld& wa = a.make(pool());
+    GameWorld& wb = b.make(pool());
+    wa.player().lavaSuit = wb.player().lavaSuit = true;
+    wa.player().lanterneBraise = true;
+    wa.player().teleportTo({600, 800});
+    wb.player().teleportTo({600, 800});
+    bool same = true;
+    for (int i = 0; i < 240; ++i) {
+        wa.fixedUpdate({}, kDt);
+        wb.fixedUpdate({}, kDt);
+        same = same && simulationStateHash(wa) == simulationStateHash(wb);
+    }
+    CHECK(same);
+    World env2;
+    GameWorld& w2 = env2.make(pool());
+    Partie q(cat);
+    q.etat = Etat::fromJson(j, 0);
+    q.demarrer(w2, 0);
+    CHECK(w2.player().lanterneBraise);
+}
+
+TEST_CASE("lava suit: the level analyzer swims the lava with the suit (a pickup, or worn from the start), never without") {
+    World env;
+    // The lava pool of pool(), and a wall from the top of the level down into the lava: the only way on is under it.
+    auto cut = [](std::vector<LevelObject> more) {
+        LevelData l = pool(std::move(more));
+        l.objects.push_back(obj("wall", "solid", {600, 0, 40, 700}));
+        return l;
+    };
+    const LevelData without = cut({});
+    CHECK(!analyzeLevel(without, env.content).reachable);
+    // The suit lying on the bank before the pool: the analyzer counts it as a power.
+    CHECK(analyzeLevel(cut({obj("suit", "lava_suit", {288, 770, 24, 24})}), env.content).reachable);
+    // Worn from the start (L'Outremonde: the « combinaison » found): through extraPowers.
+    LevelAnalyzerOptions worn;
+    worn.extraPowers = {kLavaSuitPower};
+    CHECK(analyzeLevel(without, env.content, worn).reachable);
+    // A pool of acid stays deadly, suit or not.
+    LevelData acid = without;
+    for (auto& o : acid.objects)
+        if (o.id == "lava") o.props["kind"] = "acid";
+    CHECK(!analyzeLevel(acid, env.content, worn).reachable);
 }
