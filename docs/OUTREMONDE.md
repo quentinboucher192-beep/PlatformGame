@@ -756,13 +756,14 @@ travers, mais ses attaques continuent.
   et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
 * Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
   cœur) sont du genre `poches` d'office.
-* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le même
-  dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, un seul gros (Tufarque ou Buvonde) par salle ;
-  Tirecoque seulement sur un dessus de 30 cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une
-  vraie orbe d'énergie sur un autre dessus de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au
-  plus) seulement s'il y a déjà deux bêtes de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le
-  Léviathan pâle dans son antre, dont le sol est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de
-  sa ronde, et le cœur de cristal qu'il garde apparaît près de la porte à sa défaite.
+* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le
+  même dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, la Buvonde (vasque fixe) sur un dessus de 5
+  cases sous 3 cases libres, un seul gros (Tufarque ou Buvonde) par salle ; Tirecoque seulement sur un dessus de 30
+  cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une vraie orbe d'énergie sur un autre dessus
+  de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au plus) seulement s'il y a déjà deux bêtes
+  de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le Léviathan pâle dans son antre, dont le sol
+  est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de sa ronde, et le cœur de cristal qu'il
+  garde apparaît près de la porte à sa défaite.
 * Décor : roche `pale_limestone` (calcaire mauve pâle), corniches `calcite_ledge`, fonds `backgrounds/outremonde_lacs`
   (`tools/assetgen/environment/outremonde_lacs.py`, `tools/levelgen/outremonde_decors.py`).
 
