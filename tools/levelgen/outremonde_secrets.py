@@ -513,6 +513,13 @@ def _charger():
         return json.load(f)
 
 
+def eclats():
+    """Les noms des éclats des recoins livrés (comme outremonde_formes.livres) : le recoin les pose à nouveau, après les salles ;
+    une salle retracée ne les doit donc pas à son sol."""
+    return {"fragment_%d_%d" % (round(x + w / 2), round(y + h / 2)) for items in _charger().get("salles", {}).values()
+            for item in items for o in item["objets"] if o["type"] == "shard" for x, y, w, h in [o["rect"]]}
+
+
 def poser(G):
     """Les recoins du monde. Rend la liste des passages (metadata.outremonde.passages), à ajouter à ceux des formes."""
     L, rooms = G.L, G.rooms

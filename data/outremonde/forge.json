@@ -4580,23 +4580,18 @@
    }
   },
   {
-   "id": "coffre_560_42032",
-   "type": "om_coffre",
+   "id": "objet_560_42028",
+   "type": "om_objet",
    "layer": "gameplay",
    "rect": [
-    13216.0,
-    42016.0,
-    32.0,
-    32.0
+    13224.0,
+    42020.0,
+    16.0,
+    16.0
    ],
    "props": {
-    "sorte": "bois",
-    "butin": [
-     [
-      "lanterne_braise",
-      1
-     ]
-    ]
+    "objet": "lanterne_braise",
+    "n": 1
    }
   },
   {
@@ -5223,23 +5218,18 @@
    }
   },
   {
-   "id": "coffre_-3472_42080",
-   "type": "om_coffre",
+   "id": "objet_-3472_42076",
+   "type": "om_objet",
    "layer": "gameplay",
    "rect": [
-    9184.0,
-    42064.0,
-    32.0,
-    32.0
+    9192.0,
+    42068.0,
+    16.0,
+    16.0
    ],
    "props": {
-    "sorte": "bois",
-    "butin": [
-     [
-      "combinaison",
-      1
-     ]
-    ]
+    "objet": "combinaison",
+    "n": 1
    }
   },
   {
