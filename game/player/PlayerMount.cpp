@@ -589,6 +589,7 @@ void Player::mountAttack(GameWorld& w, size_t i) {
             pr.clip = a.projectile;
             pr.hitEffect = a.effect;
             pr.knockback = 160.0f;
+            pr.fire = a.fire;  // simulation 52: it melts the melting crystals it hits
             w.spawnProjectile(pr);
         }
         return;

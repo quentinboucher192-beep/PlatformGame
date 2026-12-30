@@ -1,0 +1,315 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tisseur_poussiere",
+  "name": "Le Tisseur de poussière",
+  "description": "Il tisse dans le noir depuis que la dernière lampe des galeries s'est éteinte. Toute la poussière qui tombe passe par ses fils.",
+  "family": "miniboss",
+  "animation": "animations/tisseur_poussiere.json",
+  "size": [
+    64,
+    56
+  ],
+  "scale": 1.0,
+  "hp": 84,
+  "contactDamage": 2,
+  "speed": 80,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 420,
+  "attackRange": 220,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 140,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_patte",
+      "name": "Coup de patte",
+      "type": "melee",
+      "damage": 2,
+      "range": 64,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "sound": "sounds/slash.wav"
+    },
+    {
+      "id": "metier_a_tisser",
+      "name": "Métier à tisser",
+      "type": "cage",
+      "damage": 1,
+      "range": 520,
+      "telegraph": 0.9,
+      "active": 1.8,
+      "recover": 0.7,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_fils",
+      "attackAnim": "fils",
+      "radius": 96,
+      "height": 80,
+      "duration": 1.8,
+      "count": 4,
+      "burstInterval": 0.4,
+      "projectileSpeed": 100,
+      "knockback": 140,
+      "projectile": "fil",
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_thread.wav"
+    },
+    {
+      "id": "pluie_de_poussiere",
+      "name": "Pluie de poussière",
+      "type": "rain",
+      "damage": 1,
+      "range": 560,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_fils",
+      "attackAnim": "fils",
+      "count": 6,
+      "spread": 90,
+      "stagger": 0.12,
+      "lead": 0.5,
+      "rainHeight": 120,
+      "projectileSpeed": 90,
+      "slow": 0.6,
+      "slowDuration": 1.2,
+      "knockback": 120,
+      "warningEffect": "shockwave_dust",
+      "projectile": "flocon",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_puff.wav"
+    },
+    {
+      "id": "fil_tendu",
+      "name": "Fil tendu",
+      "type": "laser",
+      "damage": 1,
+      "range": 460,
+      "telegraph": 1.0,
+      "active": 0.8,
+      "recover": 0.7,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph_fuseau",
+      "attackAnim": "fuseau",
+      "laserLength": 420,
+      "sweepDegrees": 50,
+      "color": "#e6dccb",
+      "beamWidth": 8,
+      "origin": [
+        0,
+        -30
+      ],
+      "knockback": 180,
+      "sound": "sounds/laser_fire.wav"
+    },
+    {
+      "id": "descente",
+      "name": "Descente",
+      "type": "blink",
+      "damage": 2,
+      "range": 600,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 0.9,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_fuseau",
+      "attackAnim": "attack",
+      "radius": 54,
+      "knockback": 240,
+      "sound": "sounds/shadow_step.wav"
+    },
+    {
+      "id": "appel_des_fileuses",
+      "name": "Appel des fileuses",
+      "type": "summon",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 11,
+      "telegraphAnim": "telegraph_fuseau",
+      "attackAnim": "fuseau",
+      "summonId": "fileuse",
+      "summonCount": 2,
+      "maxSummoned": 3,
+      "sound": "sounds/summon.wav"
+    },
+    {
+      "id": "doubles_de_poussiere",
+      "name": "Doubles de poussière",
+      "type": "mirror",
+      "damage": 0,
+      "range": 700,
+      "telegraph": 1.0,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 9.0,
+      "telegraphAnim": "telegraph_fuseau",
+      "attackAnim": "fuseau",
+      "duration": 7.0,
+      "sound": "sounds/mirror_split.wav"
+    },
+    {
+      "id": "derniere_trame",
+      "name": "Dernière trame",
+      "type": "ring",
+      "damage": 1,
+      "range": 2000,
+      "telegraph": 1.2,
+      "active": 1.2,
+      "recover": 0.8,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_fuseau",
+      "attackAnim": "fuseau",
+      "projectileSpeed": 100,
+      "radius": 200,
+      "spread": 70,
+      "knockback": 160,
+      "projectile": "flocon",
+      "sound": "sounds/story_thread.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2,
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 7000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#c8d0ff",
+    "radius": 130
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE TISSEUR DE POUSSIÈRE, GARDIEN DES GALERIES",
+    "barColor": "#c4b49a",
+    "enrageTime": 75,
+    "finalAttacks": [
+      "derniere_trame"
+    ],
+    "finalText": "Le Tisseur défait toute sa trame : trouve l'ouverture !",
+    "phases": [
+      {
+        "name": "La trame",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_patte",
+          "metier_a_tisser",
+          "pluie_de_poussiere",
+          "fil_tendu"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#c8d0ff"
+      },
+      {
+        "name": "La chaîne",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "coup_de_patte",
+          "metier_a_tisser",
+          "pluie_de_poussiere",
+          "fil_tendu",
+          "descente",
+          "appel_des_fileuses"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.88,
+        "combo": 1,
+        "telegraphMultiplier": 1.1,
+        "enterText": "Le Tisseur descend de sa voûte et appelle ses fileuses !",
+        "summonOnEnter": true,
+        "lightColor": "#eef0ff"
+      },
+      {
+        "name": "Le dernier fil",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "coup_de_patte",
+          "metier_a_tisser",
+          "pluie_de_poussiere",
+          "fil_tendu",
+          "descente",
+          "appel_des_fileuses",
+          "doubles_de_poussiere"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.75,
+        "combo": 2,
+        "telegraphMultiplier": 1.2,
+        "enterText": "La poussière se lève : deux doubles du Tisseur ! Un coup brise un double.",
+        "lightColor": "#5a5c8c"
+      }
+    ]
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "fuseau": {
+        "role": "weak",
+        "damage": 2
+      },
+      "tête": {
+        "role": "normal",
+        "damage": 1
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "pattes": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "fils": {
+        "role": "normal",
+        "damage": 1
+      }
+    }
+  },
+  "partsFromVersion": 17,
+  "outremonde": "galeries"
+}

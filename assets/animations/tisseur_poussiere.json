@@ -1,0 +1,18 @@
+{
+  "texture": "sprites/enemies/tisseur_poussiere.png",
+  "frameWidth": 112,
+  "frameHeight": 100,
+  "pivot": [56, 90],
+  "clips": {
+    "idle": {"row": 0, "count": 5, "fps": 5, "loop": true},
+    "move": {"row": 1, "count": 6, "fps": 8, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.16, 0.2, 0.22, 0.2], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.08, 0.12, 0.14, 0.16], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_fils": {"row": 4, "count": 4, "durations": [0.2, 0.22, 0.24, 0.2], "loop": false},
+    "fils": {"row": 5, "count": 4, "durations": [0.2, 0.25, 0.25, 0.3], "loop": true},
+    "telegraph_fuseau": {"row": 6, "count": 4, "durations": [0.2, 0.24, 0.26, 0.2], "loop": false},
+    "fuseau": {"row": 7, "count": 4, "durations": [0.15, 0.2, 0.15, 0.3], "loop": true},
+    "hurt": {"row": 8, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 9, "count": 7, "durations": [0.12, 0.14, 0.16, 0.18, 0.2, 0.24, 0.4], "loop": false}
+  }
+}

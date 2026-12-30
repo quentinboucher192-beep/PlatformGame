@@ -1,0 +1,12 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_galeries.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "flocon": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "fil": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "ecaille": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "lueur": {"row": 3, "count": 4, "fps": 14, "loop": true}
+  }
+}

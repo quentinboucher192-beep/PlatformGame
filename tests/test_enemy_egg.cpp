@@ -341,8 +341,8 @@ TEST_CASE("Enemy egg: the format's rules (never on a boss, never into itself, it
     EnemyCheck again;
     checkEnemyDefinition(refs, c.def.toJson().dump(2), again, enemyformat::kAnimationFile);
     CHECK(okOr(again));
-    for (const EnemyDefinition* d : content.enemies()) {  // 2.231: the Noyelle of the Racines alone
-        if (d->id == "noyelle") continue;
+    for (const EnemyDefinition* d : content.enemies()) {  // 2.231: the Noyelle of the Racines; the Cocondre of the Galeries
+        if (d->id == "noyelle" || d->id == "cocondre") continue;
         CHECK(!d->egg.has_value());
         CHECK(!d->toJson().contains("egg"));
     }

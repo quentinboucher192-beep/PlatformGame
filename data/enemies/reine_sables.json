@@ -251,8 +251,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_sables.wav",
+    "alert": "sounds/roar_sables.wav"
   },
   "boss": {
     "title": "LA REINE DES SABLES, SOUVERAINE SOUS LES DUNES",
