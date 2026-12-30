@@ -19,6 +19,8 @@
 
 namespace cosmic {
 
+bool GeyserEntity::onFlat() const { return pool_ ? !pool_->swell().on() : flat_; }
+
 void GeyserEntity::init(GameWorld& w) {
     const std::string k = obj_.propStr("kind", "water");
     kind_ = k == "lava" || k == "acid" || k == "icewater" || k == "sand" ? k : std::string("water");
@@ -34,6 +36,15 @@ void GeyserEntity::init(GameWorld& w) {
             pool_ = l;
             break;
         }
+    }
+    if (!pool_) {
+        // Flat ground: solid just under its mouth from side to side, nothing solid just over it.
+        flat_ = true;
+        const float half = spec_.width * 0.5f - 1.0f;
+        for (const float dx : {-half, 0.0f, half})
+            if (!w.physics().overlapsSolid({mouth_.x + dx - 0.5f, mouth_.y + 0.5f, 1.0f, 1.0f}) ||
+                w.physics().overlapsSolid({mouth_.x + dx - 0.5f, mouth_.y - 2.5f, 1.0f, 1.0f}))
+                flat_ = false;
     }
     if (!hurts()) {
         top_ = w.physics().add({mouth_.x - spec_.width * 0.5f, mouth_.y - kTop, spec_.width, kTop}, ColliderKind::OneWay, 0, this, true);
@@ -154,9 +165,8 @@ std::string GeyserEntity::debugInfo() const {
 }
 
 void GeyserEntity::render(RenderContext& ctx) {
-    // The surface of the pool its mouth is in, at each x (its foot lies on it, whatever its slope).
-    std::function<float(float)> surface;
-    if (pool_) surface = [p = pool_](float x) { return p->surfaceAt(x); };
+    // The level at rest of the pool its mouth is in: it comes out of a flat surface.
+    const std::optional<float> surface = pool_ ? std::optional<float>(pool_->box.y) : std::nullopt;
     if (!ctx.editor) {
         drawGeyser(ctx, kind_, mouth_, spec_.width, state_, ctx.time, 1.0f, surface);
         return;
@@ -168,9 +178,15 @@ void GeyserEntity::render(RenderContext& ctx) {
     drawGeyser(ctx, kind_, mouth_, spec_.width, shown, ctx.time, 0.6f, surface);
     // In the editor: the column at its full height (and where it bursts from).
     const Rect full = geyserColumn(mouth_, spec_.width, spec_.height);
-    const Color c = hurts() ? Color{255, 140, 60, 200} : Color{110, 190, 255, 200};
+    // Red: not on a flat surface (a pool with waves, a slope, the void).
+    const bool flat = onFlat();
+    const Color c = !flat ? Color{255, 50, 70, 255} : hurts() ? Color{255, 140, 60, 200} : Color{110, 190, 255, 200};
     ctx.r.drawWorldRect(full, c, 1.0f);
     ctx.r.drawWorldLine({full.x - 6.0f, mouth_.y}, {full.right() + 6.0f, mouth_.y}, c, 2.0f);
+    if (!flat) {
+        ctx.r.drawWorldLine({full.x - 6.0f, mouth_.y - 8.0f}, {full.right() + 6.0f, mouth_.y + 8.0f}, c, 2.0f);
+        ctx.r.drawWorldLine({full.x - 6.0f, mouth_.y + 8.0f}, {full.right() + 6.0f, mouth_.y - 8.0f}, c, 2.0f);
+    }
 }
 
 }  // namespace cosmic

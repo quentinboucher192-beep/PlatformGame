@@ -291,6 +291,7 @@ bord dans une salle. Les images viennent de `tools/assetgen/environment/outremon
 | Les Conduits (`conduits`) | `conduit_iron` | `conduit_pipe` | deux bancs de vapeur (5 et 8 px/s) |
 | Les Sables creux (`sables`) | `hollow_sandstone` | `sand_shelf` | la poussière, derrière et devant (4 et 14 px/s) |
 | La Forge noyée (`forge`) | `drowned_slag` | `forge_grate` | la houle de lave (5 px/s) |
+| Le Cœur de l'Outremonde (`coeur`) | `heart_stone` | `braid_ledge` | des spores qui dérivent devant (6 px/s) |
 
 Pour les salles : `"decorTop": false` sur le sol des passages d'une case (les décors du dessus n'y encombrent pas la
 vue) ; des murs d'au moins deux cases près d'un angle rentrant (les coudes intérieurs ne se posent que sur une case
@@ -839,6 +840,59 @@ phases (seuils 100, 66 et 33 % de sa vie) :
   sans un appui derrière Nova ; la Vigie avec 34 px de plafond libre au-dessus de son nid ; le Canonnet sur un pont d'au moins
   10 cases (ses boulets roulent) ; la Voilure jamais seule au-dessus d'un vide sans un mât ou une cloison où s'abriter ; dans
   l'arène de l'Amiral, des mâts ou des cloisons pour tenir contre son Vent arrière.
+
+### Le Cœur de l'Outremonde (dernière région)
+
+Le bestiaire de la dernière région est livré avant ses salles, comme ceux des régions précédentes : ses créatures sont dans
+les éditeurs (dossier « Outremonde › Cœur de l'Outremonde »), pas encore dans le monde. Elles portent `"outremonde": "coeur"`.
+Ce sont des nœuds des huit fils du monde caché (un par forme trouvée : or, bleu, turquoise, vert, corail, soleil, violet,
+blanc) autour d'un cœur qui bat. Rien de neuf à apprendre : elles reprennent ce que Nova a déjà vu, noué.
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Nouette | sol, patrouille | un petit nœud qui trottine et lance une boucle de près : sauter par-dessus, ou la frapper la première |
+| Pulsine | sol, lourde | son battement envoie une onde au sol de chaque côté : sauter au battement |
+| Redite | refait le chemin de Nova | un écho (`shadow`) qui marche 1,6 s derrière elle et blesse au contact : ne pas revenir sur ses pas ; un coup le défait |
+| Bobinelle | sol, patrouille | elle se jette en roulant droit devant ; défaite, elle tombe en deux Nouettes (`deathSpawn`) |
+| Tisseline | vol, garde ses distances | un éventail de trois fils qui collent et ralentissent 1,2 s : ne pas rester dans l'éventail |
+| Navetine | vol | elle passe dans la trame et ressort juste derrière Nova (`blink`) : se retourner à la marque |
+| Chapelet | souche fixe | sept perles sur huit tournent loin autour de lui (`orbit`) : la place vide est le passage |
+| Valvule | valve fixe | son pouls part en anneau avec une seule brèche (`ring`) : la trouver |
+| **Le Cœur lui-même** | gardien (`coeur_lui_meme`) | 120 points de vie, trois phases, huit attaques ; jamais un giga-boss |
+
+Le Cœur lui-même se tient sur huit racines tressées, une de chaque fil ; quatre aortes effilochées se dressent à chaque
+annonce. Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
+
+1. **Le premier battement** : Battement, Pouls, Fils tendus, Gouttes de cœur ;
+2. **Les huit fils** (des Nouettes à l'entrée) : Battement, Pouls, Ronde des huit, Nœuds, Écho ;
+3. **Tout est noué** : les sept attaques, par enchaînements de deux.
+
+À bout de vie, il lance sa dernière attaque, Dernier battement (`finalAttacks`).
+
+| Attaque | Ce qu'elle fait | La réponse |
+|---|---|---|
+| Battement | il bat et le sol bat avec lui : une onde de chaque côté | un saut au battement |
+| Pouls | un anneau qui s'élargit, une seule brèche | aller à la brèche |
+| Fils tendus | deux salves de trois fils qui ralentissent | sortir de l'éventail entre les deux salves |
+| Gouttes de cœur | dix gouttes tombent l'une après l'autre, de lui vers Nova et au-delà | courir devant la file ; dos au mur, entre deux marques (comme l'Égouttée du Fondeur) |
+| Ronde des huit | sept perles tournent loin autour de lui pendant 3,2 s | se tenir dans la place vide, ou hors de portée |
+| Nœuds | deux Nouettes, quatre au plus | les frapper d'abord |
+| Écho | une Redite se lève et refait le chemin de Nova | ne pas revenir sur ses pas, la défaire d'un coup |
+| Dernier battement | huit grosses gouttes lentes tombent d'un coup | se glisser entre deux marques |
+
+* Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` écrit leurs définitions,
+  `tools/assetgen/characters/outremonde_<id>.py` les planches (kit `om_kit_coeur.py`, sur celui de la seconde vague des
+  Racines). Les trois tirs (`fil_coeur`, `perle_huit`, `goutte_coeur`) sortent de `tools/assetgen/outremonde_projectiles_coeur.py`,
+  sur leur propre planche (`assets/animations/outremonde_projectiles_coeur.json`).
+* Les quatre signes de la région : la tresse (deux à quatre fils qui se croisent, toujours dans le même ordre de couleurs) ;
+  la pierre chair (prune sombre, une chair rose aux coutures) ; le cœur orchidée (#e070ff) dans une chambre, qui bat deux fois
+  au repos, gonfle et blanchit à chaque annonce et s'éteint à la mort ; l'effilochure (les bouts des fils, couchés au repos,
+  dressés à chaque annonce). À la mort, le nœud se défait : les fils tombent, la pierre se fend.
+* Le Cœur lui-même se touche partie par partie (cœur = point faible ×2, racines = blindage ×0,5 ; corps, lobes et aortes ×1) :
+  `python3 tools/assetgen/hitparts.py --only coeur_lui_meme --rig-labels` après tout changement de sa planche.
+* À placer avec soin, le jour où la région a ses salles : `nouette.json` avant `bobinelle.json` et le gardien (qui la font
+  naître) ; une Redite seulement dans une salle où Nova entre près d'elle (l'écho suit Nova partout où elle va) ; Chapelet et
+  Valvule dans une salle assez large pour leur ronde (64 px) et leur anneau (130 px).
 
 ### Le trou noir (simulation 47)
 

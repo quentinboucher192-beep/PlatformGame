@@ -89,6 +89,10 @@
    "name": "Le Bibliothécaire"
   },
   {
+   "id": "bobinelle",
+   "name": "Bobinelle"
+  },
+  {
    "id": "bogue",
    "name": "Bogue"
   },
@@ -133,6 +137,10 @@
    "name": "Cétoine"
   },
   {
+   "id": "chapelet",
+   "name": "Chapelet"
+  },
+  {
    "id": "chardonne",
    "name": "Chardonne"
   },
@@ -143,6 +151,10 @@
   {
    "id": "cirrelle",
    "name": "Cirrelle"
+  },
+  {
+   "id": "coeur_lui_meme",
+   "name": "Le Cœur lui-même"
   },
   {
    "id": "colosse_givre",
@@ -761,12 +773,20 @@
    "name": "Mycélia la Câline"
   },
   {
+   "id": "navetine",
+   "name": "Navetine"
+  },
+  {
    "id": "nepenthe",
    "name": "Népenthe"
   },
   {
    "id": "nightwing",
    "name": "Aile-de-nuit"
+  },
+  {
+   "id": "nouette",
+   "name": "Nouette"
   },
   {
    "id": "noyelle",
@@ -837,6 +857,10 @@
    "name": "Sentinelle Prime"
   },
   {
+   "id": "pulsine",
+   "name": "Pulsine"
+  },
+  {
    "id": "pyroclast",
    "name": "Pyroclast"
   },
@@ -855,6 +879,10 @@
   {
    "id": "radicelle",
    "name": "Radicelle"
+  },
+  {
+   "id": "redite",
+   "name": "Redite"
   },
   {
    "id": "reine_sables",
@@ -965,6 +993,10 @@
    "name": "Tirecoque"
   },
   {
+   "id": "tisseline",
+   "name": "Tisseline"
+  },
+  {
    "id": "titan",
    "name": "Titan Mécanique"
   },
@@ -999,6 +1031,10 @@
   {
    "id": "tuteur",
    "name": "Tuteur"
+  },
+  {
+   "id": "valvule",
+   "name": "Valvule"
   },
   {
    "id": "vanne",
