@@ -853,7 +853,7 @@ void GameWorld::updateProjectiles(float frameDt) {
             d.type = p.type;
             d.source = p.pos - p.vel.normalized() * 8.0f;
             d.knockback = p.knockback;
-            afflictFrom(d, p);  // its slow (simulation 55: its paralysis, poison, burn)
+            afflictFrom(d, p);  // its slow (simulation 56: its paralysis, poison, burn)
             {
                 HurtScope shot(*this, static_cast<HurtOrigin>(p.origin), findEnemy(p.owner), p.uid, &p.attackName);  // 2.54 (statistics)
                 damagePlayer(d);
@@ -914,7 +914,7 @@ void GameWorld::explodeProjectile(const Projectile& p, Vec2 at) {
     d.type = DamageType::Explosion;
     d.source = at;
     d.knockback = std::max(p.knockback, 220.0f);
-    afflictFrom(d, p);  // its slow (simulation 55: its paralysis, poison, burn)
+    afflictFrom(d, p);  // its slow (simulation 56: its paralysis, poison, burn)
     if (p.fromPlayer) {
         d.fromPlayer = true;
         AttackScope shot(*this, p.attackTag);  // 2.54 (statistics)

@@ -333,7 +333,7 @@ int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
 /// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
 /// Simulation 50: the lava suit's reserve shows while it is not full (spent in the lava, filling again out of it).
 bool suitRow(const Player& p) { return p.lavaSuit && p.lavaReserve() < kLavaReserve - 1e-3f; }
-/// Simulation 55: what a blow left on her (poison, burn, slow, paralysis): a row of icons with their time left.
+/// Simulation 56: what a blow left on her (poison, burn, slow, paralysis): a row of icons with their time left.
 bool afflictionRow(const Player& p) { return p.alive() && (p.poisoned() || p.burning() || p.slowed() || p.stunned()); }
 /// The rows under the energy bar: a mount's two (health, endurance), the Hélico's rotor, the lava suit's reserve, then the
 /// row of what is on her (a taller one: its icons).
@@ -658,7 +658,7 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
     }
     if (afflictionRow(p)) {
-        // Simulation 55: what is on her, each its animated icon (ui/afflictions.png) and its seconds left, on the last row
+        // Simulation 56: what is on her, each its animated icon (ui/afflictions.png) and its seconds left, on the last row
         // (vitalsSize counts it); measured, and all of it smaller when the row would be wider than the vitals.
         struct Item {
             int cell;

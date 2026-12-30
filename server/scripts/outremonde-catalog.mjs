@@ -134,7 +134,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
             attacks: (e.attacks ?? []).map((a) => ({
                 id: a.id, name: a.name ?? a.id, name_en: en(a.name ?? a.id), type: label("attackType", a.type ?? ""), type_en: en(label("attackType", a.type ?? "")), damage: a.damage ?? 0, range: a.range ?? 0,
                 telegraph: a.telegraph ?? 0, cooldown: a.cooldown ?? 0, ...(a.summonId ? { summons: a.summonId, summon_count: a.summonCount ?? 1 } : {}),
-                // Simulation 55: what a blow of it leaves on Nova (seconds; absent: none).
+                // Simulation 56: what a blow of it leaves on Nova (seconds; absent: none).
                 ...(a.slow > 0 ? { slow: a.slowDuration ?? 1.5 } : {}), ...(a.stun > 0 ? { stun: a.stun } : {}),
                 ...(a.poison > 0 ? { poison: a.poison } : {}), ...(a.burn > 0 ? { burn: a.burn } : {}),
             })),

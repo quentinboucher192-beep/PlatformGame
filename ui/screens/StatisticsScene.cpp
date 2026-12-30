@@ -1208,7 +1208,7 @@ void StatisticsScene::drawHurtIcon(int origin, const Rect& box) {
         case HurtOrigin::Contact: enemyFrame("gloop", "idle", 0); break;
         case HurtOrigin::Hazard: region("sprites/objects/spikes.png", {0, 0, 16, 16}); break;
         case HurtOrigin::Fall: region("sprites/objects/liquid_acid.png", {0, 0, 32, 32}); break;
-        case HurtOrigin::Affliction: {  // simulation 55: the poison's icon (ui/afflictions.png, frame 0)
+        case HurtOrigin::Affliction: {  // simulation 56: the poison's icon (ui/afflictions.png, frame 0)
             const float s = std::min(box.w, box.h);
             if (g_.app.resources().exists("ui/afflictions.png")) g_.ui.icon("ui/afflictions.png", 0, 16, Rect::fromCenter(box.center(), {s, s}));
             break;

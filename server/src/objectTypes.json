@@ -582,7 +582,7 @@
     255,
     255
    ],
-   "help": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus.",
+   "help": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus. Ralenti temporel : herse d'horloge levée le temps d'un ralenti lancé près d'elle (12 cases), retombée ensuite.",
    "id": "power_gate",
    "layer": "gameplay",
    "name": "Obstacle à pouvoir",
@@ -597,7 +597,8 @@
       "Bouclier (rideau de plasma)",
       "Impulsion (rocher fissuré)",
       "Téléportation (barrière de phase)",
-      "Frappe sismique (sol fissuré)"
+      "Frappe sismique (sol fissuré)",
+      "Ralenti temporel (herse d'horloge)"
      ],
      "options": [
       "dash",
@@ -605,7 +606,8 @@
       "shield",
       "impulse",
       "teleport",
-      "ground_pound"
+      "ground_pound",
+      "time_slow"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -1260,6 +1262,90 @@
    "size": [
     32.0,
     64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Terrain",
+   "color": [
+    120,
+    235,
+    190,
+    255
+   ],
+   "help": "Un cristal solide qu'un seul coup brise, mais qui repousse peu après : il faut passer avant.",
+   "id": "crystal_regrow",
+   "layer": "gameplay",
+   "name": "Cristal repoussant",
+   "props": [
+    {
+     "default": 4.0,
+     "help": "Il clignote sa dernière seconde ; jamais sur quelqu'un",
+     "key": "regrow",
+     "label": "Repousse après (s)",
+     "max": 20.0,
+     "min": 1.0,
+     "since": "2.239.0",
+     "step": 0.5,
+     "type": "float"
+    }
+   ],
+   "resizable": true,
+   "since": "2.239.0",
+   "size": [
+    32.0,
+    64.0
+   ],
+   "snap": 16.0,
+   "unique": false
+  },
+  {
+   "category": "Interactifs",
+   "color": [
+    170,
+    160,
+    250,
+    255
+   ],
+   "help": "Un cristal suspendu, qu'on traverse, qui sonne quand on le frappe (épée, Dash, Onde, boomerang…). Frappés dans l'ordre de leurs encoches, les cristaux de son groupe ouvrent leurs cibles.",
+   "id": "crystal_chime",
+   "layer": "gameplay",
+   "name": "Cristal chantant",
+   "props": [
+    {
+     "default": "a",
+     "help": "Les cristaux d'un même groupe se frappent ensemble",
+     "key": "group",
+     "label": "Groupe",
+     "since": "2.239.0",
+     "type": "string"
+    },
+    {
+     "default": 1,
+     "help": "Frappés dans l'ordre 1, 2, 3… ; un coup hors de son tour les éteint tous",
+     "key": "order",
+     "label": "Rang (encoches)",
+     "max": 9.0,
+     "min": 1.0,
+     "since": "2.239.0",
+     "step": 1.0,
+     "type": "int"
+    },
+    {
+     "default": "",
+     "help": "Ouvertes pour de bon quand tout le groupe chante",
+     "key": "targets",
+     "label": "Cibles (ids)",
+     "since": "2.239.0",
+     "type": "object"
+    }
+   ],
+   "resizable": true,
+   "since": "2.239.0",
+   "size": [
+    24.0,
+    40.0
    ],
    "snap": 16.0,
    "unique": false
@@ -2472,7 +2558,7 @@
     255,
     255
    ],
-   "help": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.",
+   "help": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. Actions : Activer, Désactiver, Basculer.",
    "id": "current",
    "layer": "gameplay",
    "name": "Courant",
@@ -2485,13 +2571,17 @@
       "Vers la droite",
       "Vers la gauche",
       "Vers le haut",
-      "Vers le bas"
+      "Vers le bas",
+      "Tourbillon (sens horaire)",
+      "Tourbillon (sens inverse)"
      ],
      "options": [
       "right",
       "left",
       "up",
-      "down"
+      "down",
+      "cw",
+      "ccw"
      ],
      "since": "2.176.0",
      "type": "enum"
@@ -2505,6 +2595,61 @@
      "min": 10.0,
      "since": "2.176.0",
      "step": 10.0,
+     "type": "float"
+    },
+    {
+     "default": 0.35,
+     "help": "0 : il fait tourner ; 1 : il tire droit vers son centre",
+     "key": "pull",
+     "label": "Tourbillon : aspiration",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.05,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "0 : le courant ne s'arrête jamais",
+     "key": "on",
+     "label": "Jet : durée du jet (s)",
+     "max": 20.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Entre deux jets",
+     "key": "off",
+     "label": "Jet : pause (s)",
+     "max": 20.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.6,
+     "help": "Des bulles l'annoncent",
+     "key": "warn",
+     "label": "Jet : bulles avant le jet (s)",
+     "max": 5.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.1,
+     "type": "float"
+    },
+    {
+     "default": 0.0,
+     "help": "Pour décaler plusieurs jets",
+     "key": "phase",
+     "label": "Jet : décalage (part du cycle)",
+     "max": 1.0,
+     "min": 0.0,
+     "since": "2.239.0",
+     "step": 0.05,
      "type": "float"
     },
     {

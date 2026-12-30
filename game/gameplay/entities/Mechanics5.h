@@ -4,6 +4,7 @@
 // the factory, the renderer (dark zones) and their own file see them.
 
 #include "game/gameplay/entities/MechanicArt.h"
+#include "game/outremonde/Camouflage.h"
 #include <cstdint>
 #include <vector>
 
@@ -55,6 +56,8 @@ public:
     void init(GameWorld& w) override;
     /// L'Outremonde: the Géante breaks it by walking into it or standing on it (Nova's other forms never do).
     void fixedUpdate(GameWorld& w, float dt) override;
+    /// Les passages cachés: camouflaged, it shows once broken (display only, game/outremonde/Camouflage.h).
+    void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
     void digest(std::vector<float>& out) const override { out.push_back(broken_ ? 1.0f : 0.0f); }
@@ -64,6 +67,7 @@ public:
 private:
     uint32_t collider_ = 0;
     bool broken_ = false;
+    camo::Hint hint_;  // display only
 };
 
 /// A bomb: touched (or « activate »), its fuse burns « fuse » s, then it blows up: players within « radius » px

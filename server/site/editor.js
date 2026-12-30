@@ -9,6 +9,8 @@
 import { ApiError, api, errorText } from "./api.js";
 import { fill, h } from "./dom.js";
 import { num, t, tn, when } from "./i18n.js";
+import { BUBBLES, FLOW_H, FLOW_V } from "./current-flow-art.js";
+import { WHIRL_LOOSE, WHIRL_TIGHT } from "./whirlpool-art.js";
 
 const TURN_URL = "/api/v1/site/editor/ai/turn";
 const UNDO_MAX = 40;
@@ -223,6 +225,7 @@ function draw() {
         g.strokeRect(x + 0.5, y + 0.5, Math.max(1, ow - 1), Math.max(1, oh - 1));
         liquidJets(g, o, S, z);
         crusherWay(g, o, S, z);
+        currentFlow(g, o, S, z);
     }
     const mark = (id, color, dash) => {
         const o = id ? find(id) : null;
@@ -274,6 +277,62 @@ function draw() {
             g.restore();
         }
     }
+}
+
+/// Simulation 54 (game/gameplay/entities/Mechanics3.h, CurrentEntity): which way a current carries, as the game draws
+/// it — a straight one by the game's streaks of water carried along « dir » (tools/assetgen/environment/current_flow.py:
+/// current-flow-art.js), a jet (« on » and « off » above 0) with its bubbles too: it blows by bursts; a
+/// whirlpool (« dir » cw / ccw) by the game's own picture of it (tools/assetgen/environment/whirlpools.py:
+/// whirlpool-art.js), wound tight when it sucks in (« pull » 0.5 and more), mirrored for « ccw ». Switched off
+/// (« active » false), it is drawn faint.
+const CURRENT_IMAGES = new Map();
+/// The image of one of the currents' textures (a data URL of whirlpool-art.js or current-flow-art.js), loaded once.
+function whirlImage(src) {
+    if (!CURRENT_IMAGES.has(src)) {
+        const img = new Image();
+        img.src = src;
+        CURRENT_IMAGES.set(src, img);
+    }
+    return CURRENT_IMAGES.get(src);
+}
+function currentFlow(g, o, S, z) {
+    if (o.type !== "current") return;
+    const p = o.props ?? {};
+    const num = (v, d, lo, hi) => Math.max(lo, Math.min(hi, typeof v === "number" && Number.isFinite(v) ? v : d));
+    const [rx, ry, rw, rh] = o.rect;
+    if (rw * z < 6 || rh * z < 6) return;
+    const dir = String(p.dir ?? "right");
+    const spin = dir === "cw" ? 1 : dir === "ccw" ? -1 : 0;
+    const jet = num(p.on, 0, 0, 60) > 0 && num(p.off, 0, 0, 60) > 0;
+    const vertical = dir === "up" || dir === "down";
+    const img = spin ? whirlImage(num(p.pull, 0.35, 0, 1) >= 0.5 ? WHIRL_TIGHT : WHIRL_LOOSE) : whirlImage(vertical ? FLOW_V : FLOW_H);
+    if (!img.complete) {
+        img.addEventListener("load", () => draw(), { once: true });
+        return;
+    }
+    const [x, y] = S(rx, ry);
+    const w = rw * z, h = rh * z;
+    g.save();
+    g.imageSmoothingEnabled = false;
+    g.globalAlpha = p.active === false ? 0.35 : spin ? 0.9 : 1;
+    // Mirrored for « ccw », « left » and « down » (drawn clockwise, to the right, up), as the game does.
+    const fx = spin < 0 || dir === "left", fy = dir === "down";
+    g.translate(x + (fx ? w : 0), y + (fy ? h : 0));
+    g.scale(fx ? -1 : 1, fy ? -1 : 1);
+    if (spin) g.drawImage(img, 0, 0, w, h);
+    else {
+        // The tiles laid over its frame at the level's scale (64 px a tile), as in the game.
+        g.beginPath();
+        g.rect(0, 0, w, h);
+        g.clip();
+        for (let ty = 0; ty < h; ty += 64 * z) for (let tx = 0; tx < w; tx += 64 * z) g.drawImage(img, tx, ty, 64 * z, 64 * z);
+        if (jet) {
+            // A jet: its bubbles too, the way it welled up between two beats.
+            const b = whirlImage(BUBBLES);
+            if (b.complete) for (let ty = 0; ty < h; ty += 64 * z) for (let tx = 0; tx < w; tx += 64 * z) g.drawImage(b, tx, ty, 64 * z, 64 * z);
+        }
+    }
+    g.restore();
 }
 
 /// Simulation 49 (game/gameplay/entities/CrusherEntity.h): a crusher's far end (dx, dy from its frame), as the game's

@@ -6,7 +6,7 @@
 import { h, fill } from "./dom.js";
 import { t, N_, num, language, when } from "./i18n.js";
 
-/** Simulation 55: what a blow of the attack leaves on Nova, after its kind (« · Poison 6 s »); nothing when none. */
+/** Simulation 56: what a blow of the attack leaves on Nova, after its kind (« · Poison 6 s »); nothing when none. */
 function afflictions(a) {
     const out = [];
     if (a.poison) out.push(t("Poison {0} s", num(a.poison, 1)));

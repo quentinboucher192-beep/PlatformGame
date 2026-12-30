@@ -539,6 +539,9 @@ pouvoirs, et le menu pause son « Guide de la monture ». Pas de boss (`boss`) d
 | `effortSpeed` | nombre | `170` | 20 à 600 | vitesse du vol, de l'escalade ou de la nage (px/s) |
 | `glide` | nombre | `1` | 0,5 à 2 | (2.236) × la descente d'un volant en vol plané (sous 1 : il plane plus longtemps) |
 | `lava` | booléen | `false` | | (2.242, simulation 50) elle flotte sur la lave : montée, elle vogue sur un bassin de lave à 6 px de fond, monte et descend avec ses vagues, dévale leurs pentes (elle surfe), Saut la fait bondir ; on n'en descend qu'au sol ; un geyser de lave la brûle (elle s'enfuit, Nova tombe, épargnée 1 s par les jets). Sauvage, la lave ne la tue pas. Clips en plus : `float` (à flot, immobile), `surf` (à flot, en mouvement). Exemple : la Scorielle (`tools/contentgen/outremonde.py`, planche `tools/assetgen/characters/outremonde_scorielle.py`) |
+| `current` | nombre | `1` | 0 – 1 | (2.241, simulation 54) la part de la poussée d'un courant qu'elle subit, montée ou sauvage (1 : comme Nova ; 0,25 : la Plombeline, qui nage contre les plus forts) |
+| `surf` | booléen | `false` | | (2.241, simulation 54, nageuse) à la surface, elle chevauche l'eau à 40 % de sa hauteur, monte et descend avec la houle et dévale ses pentes ; son coup de queue (Saut) traverse un courant ou un jet. Exemple : l'Ondoyelle |
+| `dive` | booléen | `false` | | (2.241, simulation 54, nageuse) laissée à elle-même sous l'eau, elle garde sa profondeur (elle ne remonte plus) ; Bas l'envoie au fond plus vite. Clip en plus : `dive` (elle descend, le nez en avant). Exemple : la Plombeline (`tools/contentgen/outremonde.py`, planche `tools/assetgen/characters/outremonde_plombeline.py`) |
 | `hp` | nombre | `6` | 1 à 1000 | ses PV une fois domptée |
 | `jump` | nombre | `1.15` | 0,5 à 2 | saut (× celui de Nova) |
 | `kind` | liste | `runner` | `runner`, `flyer`, `climber`, `swimmer` | coureur, volant, grimpeur (s'accroche aux murs), nageur |
@@ -657,9 +660,9 @@ chaque type n'utilise que les siens (table 3.1), les autres sont ignorés.
 | `shotHp` | entier | `0` | 0 à 3 | Nova détruit le tir en ce nombre de coups ou de tirs (0 = jamais, § 3.2) |
 | `slow` | nombre | `0` | 0 à 1 | > 0 : ralentit Nova à cette part de sa vitesse |
 | `slowDuration` | nombre | `0` | 0 à 10 | durée du ralentissement (s) |
-| `stun` | nombre | `0` | 0 à 5 | 2.236 : > 0, un coup reçu paralyse Nova ce temps (s) : ses entrées sont ignorées ; jamais raccourci par un coup plus faible (simulation 55 : porté par toutes les attaques et leurs tirs, plus seulement `slam`) |
-| `poison` | nombre | `0` | 0 à 12 | simulation 55 : > 0, un coup reçu empoisonne Nova ce temps (s) : un cœur perdu toutes les 2 s, jamais le dernier ; pendant ce temps ses fioles de soin soignent moitié moins (le demi-cœur passe à la fiole suivante) ; ni l'armure, ni le bouclier, ni le clignotement d'après un coup ne l'arrêtent |
-| `burn` | nombre | `0` | 0 à 6 | simulation 55 : > 0, un coup reçu enflamme Nova ce temps (s) : un cœur perdu toutes les 0,75 s, jusqu'au dernier ; l'eau (nager, plonger) l'éteint aussitôt, et rien ne s'enflamme dans l'eau |
+| `stun` | nombre | `0` | 0 à 5 | 2.236 : > 0, un coup reçu paralyse Nova ce temps (s) : ses entrées sont ignorées ; jamais raccourci par un coup plus faible (simulation 56 : porté par toutes les attaques et leurs tirs, plus seulement `slam`) |
+| `poison` | nombre | `0` | 0 à 12 | simulation 56 : > 0, un coup reçu empoisonne Nova ce temps (s) : un cœur perdu toutes les 2 s, jamais le dernier ; pendant ce temps ses fioles de soin soignent moitié moins (le demi-cœur passe à la fiole suivante) ; ni l'armure, ni le bouclier, ni le clignotement d'après un coup ne l'arrêtent |
+| `burn` | nombre | `0` | 0 à 6 | simulation 56 : > 0, un coup reçu enflamme Nova ce temps (s) : un cœur perdu toutes les 0,75 s, jusqu'au dernier ; l'eau (nager, plonger) l'éteint aussitôt, et rien ne s'enflamme dans l'eau |
 | `quake` | booléen | `false` | | 2.236, `slam` et `leap` : à l'impact, le sol de toute la salle tremble (L'Outremonde : la salle de l'impact ; ailleurs, son arène ou 640 px de chaque côté) : chaque joueuse au sol y est touchée (dégâts, `stun`), même loin ; en l'air, épargnée |
 | `sound` | nom | `""` | `sound` ou `""` | son de l'attaque (`""` = aucun) |
 | `split` | entier | `0` | 0 à 12 | > 0 : à sa fin, le tir éclate en autant de fragments (§ 3.2) |

@@ -1,4 +1,4 @@
-"""Simulation 55 (« des boss plus durs »): what a blow leaves on Nova, heard when it takes her and with each heart it costs
+"""Simulation 56 (« des boss plus durs »): what a blow leaves on Nova, heard when it takes her and with each heart it costs
 (game/gameplay/Afflictions.h). The slow and the paralysis keep freeze.wav."""
 from sfx.core import sound
 from sfx.kit import *  # noqa: F401,F403

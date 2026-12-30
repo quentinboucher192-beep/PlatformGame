@@ -266,7 +266,7 @@ public:
     bool stunned() const { return stunTimer_ > 0.0f; }
     float stunLeft() const { return stunTimer_; }
     float slowLeft() const { return slowTimer_; }
-    /// Simulation 55 (game/gameplay/Afflictions.h, DamageInfo::poison / burn): poisoned (a heart every kPoisonEvery s,
+    /// Simulation 56 (game/gameplay/Afflictions.h, DamageInfo::poison / burn): poisoned (a heart every kPoisonEvery s,
     /// never the last one; her healing vials heal half meanwhile) or burning (a heart every kBurnEvery s; water puts it
     /// out) this long; never shortened by a weaker blow. Simulation state, hashed while it lasts.
     void applyPoison(float seconds);
@@ -326,7 +326,12 @@ public:
     /// L'Outremonde: the core of a light holds her Ombre this step (LightEntity sets it, stepFormes reads it).
     bool lit = false;
     float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
-    bool waterLeap = false;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
+    bool waterLeap = false;
+    /// Simulation 54: the slope of that surface under her (dy/dx, > 0: going down to the right), for a mount that surfs.
+    float waterSlope = 0.0f;
+    /// Simulation 54 (CurrentEntity): the share of a current's push she takes: her mount's (EnemyMount::current), none
+    /// during the tail stroke of one that surfs (it goes through a current or a jet); 1 on foot.
+    float currentShare() const;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
     /// Simulation 50 (game/player/LavaSuit.h): she wears the lava suit (kept by the world for the whole run), and she is in a
     /// pool of lava this step (set by the world, as inWater: she swims there while the reserve lasts).
     bool lavaSuit = false;
@@ -383,7 +388,7 @@ public:
         float attackTimer = 0.0f, attackCooldown = 0.0f, invuln = 0.0f, hurtTimer = 0.0f, phased = 0.0f;
         float slowTimer = 0.0f, slowMultiplier = 1.0f, curseTimer = 0.0f, curseRatio = 1.0f, energyRegenTimer = 0.0f;
         float stunTimer = 0.0f;  // 2.236
-        float poisonTimer = 0.0f, burnTimer = 0.0f;  // simulation 55 (no effect on her movement: copied for the records)
+        float poisonTimer = 0.0f, burnTimer = 0.0f;  // simulation 56 (no effect on her movement: copied for the records)
         Vec2 dashDir;
         float dashSpeed = 0.0f, dashTimer = 0.0f;
     };
@@ -549,7 +554,7 @@ private:
     float slowTimer_ = 0.0f;
     float slowMultiplier_ = 1.0f;
     float stunTimer_ = 0.0f;  // 2.236
-    float poisonTimer_ = 0.0f, poisonClock_ = 0.0f;  // simulation 55: what is left of a poison, the time since its last heart
+    float poisonTimer_ = 0.0f, poisonClock_ = 0.0f;  // simulation 56: what is left of a poison, the time since its last heart
     float burnTimer_ = 0.0f, burnClock_ = 0.0f;      // ... of a burn
     float vialCarry_ = 0.0f;                         // the half heart a poisoned vial owes the next one
     void stepAfflictions(GameWorld& w, float dt);

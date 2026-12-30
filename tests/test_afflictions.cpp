@@ -1,4 +1,4 @@
-// Simulation 55 (« des boss plus durs », game/gameplay/Afflictions.h): what a blow leaves on Nova besides the slow and the
+// Simulation 56 (« des boss plus durs », game/gameplay/Afflictions.h): what a blow leaves on Nova besides the slow and the
 // paralysis: the poison (a heart every 2 s, never the last; a healing vial heals half meanwhile) and the burn (a heart every
 // 0.75 s, put out by water). Read from a fiche, carried by a shot, stepped in the simulation, hashed while it lasts, the
 // same twice.
@@ -79,7 +79,7 @@ struct Room {
 };
 }  // namespace
 
-TEST_CASE("afflictions: simulation 55, the fiche reads and writes poison and burn") {
+TEST_CASE("afflictions: simulation 56, the fiche reads and writes poison and burn") {
     CHECK(kSimulationVersion >= kAfflictionSimulation);
     Json j = {{"id", "x"}, {"name", "X"}, {"type", "melee"}, {"poison", 6.0}, {"burn", 40.0}, {"stun", 0.5}};
     const AttackDef a = AttackDef::fromJson(j);

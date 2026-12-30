@@ -572,9 +572,11 @@ def poser(G):
                 loc.fill(loc.solid, *creux, v=0)
             for o in item["objets"]:
                 r = [o["rect"][0] + ox, o["rect"][1] + oy] + list(o["rect"][2:])
-                if o["type"] not in CALMES and any(touche(r, q["rect"]) for q in objets if q["type"] not in CALMES and q["type"] != "enemy"):
-                    sys.exit("%s : le recoin %s livré (outremonde_secrets_livres.txt) a quelque chose sur sa place, posé depuis.\n"
-                             "Ce qui est livré ne bouge jamais : pose cet objet ailleurs. Rien n'a été écrit." % (rid, item["forme"]))
+                gene = [q for q in objets if q["type"] not in CALMES and q["type"] != "enemy" and touche(r, q["rect"])]
+                if o["type"] not in CALMES and gene:
+                    sys.exit("%s : le recoin %s livré (outremonde_secrets_livres.txt) a quelque chose sur sa place, posé depuis (%s %s sur "
+                             "%s %s).\nCe qui est livré ne bouge jamais : pose cet objet ailleurs. Rien n'a été écrit."
+                             % (rid, item["forme"], gene[0]["type"], gene[0].get("id", ""), o["type"], r))
                 L.obj(o["type"], r, o["layer"], copy.deepcopy(o.get("props")))
             for p in item["passages"]:
                 p = copy.deepcopy(p)

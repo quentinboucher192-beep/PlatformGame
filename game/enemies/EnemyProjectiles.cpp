@@ -456,7 +456,7 @@ void EnemyShots::touch(GameWorld& w, Projectile& p) {
     d.type = p.type;
     d.source = p.pos - p.vel.normalized() * 8.0f;
     d.knockback = p.knockback;
-    afflictFrom(d, p);  // its slow (simulation 55: its paralysis, poison, burn)
+    afflictFrom(d, p);  // its slow (simulation 56: its paralysis, poison, burn)
     {
         GameWorld::HurtScope shot(w, static_cast<HurtOrigin>(p.origin), w.findEnemy(p.owner), p.uid, &p.attackName);
         w.damagePlayer(d);
@@ -525,7 +525,7 @@ void EnemyShots::splitInto(GameWorld& w, const Projectile& p, Vec2 at, const Vec
         f.hitEffect = "hit_spark";
         f.slow = p.slow;
         f.slowDuration = p.slowDuration;
-        f.stun = p.stun;  // simulation 55 (0 before)
+        f.stun = p.stun;  // simulation 56 (0 before)
         f.poison = p.poison;
         f.burn = p.burn;
         w.spawnProjectile(f);

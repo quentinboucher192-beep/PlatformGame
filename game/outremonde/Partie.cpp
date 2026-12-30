@@ -591,7 +591,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
             dire(w, "Les cœurs sont déjà pleins.");
             return false;
         }
-        // Simulation 55: poisoned, a vial heals half (Player::vialHeal; the great vial: half of the hearts missing).
+        // Simulation 56: poisoned, a vial heals half (Player::vialHeal; the great vial: half of the hearts missing).
         const bool empoisonnee = p.poisoned();
         const int soigne = p.vialHeal(u == "soin" ? 1 : p.maxHealth() - p.health);
         etat.sante = p.health;  // now: a stone of return used in the same pause leaves no step to note it

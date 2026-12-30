@@ -412,7 +412,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         mount_->hurtFlash = 0.25f;
         if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) applySlow(dmg.slow, dmg.slowDuration);
         if (dmg.stun > 0.0f) applyStun(dmg.stun);
-        takeAfflictions(w, dmg);  // simulation 55: a poison, a burn reach her through her mount
+        takeAfflictions(w, dmg);  // simulation 56: a poison, a burn reach her through her mount
         w.particles().emit("player_hit", center(), 0.8f);
         w.shakeBy(*this, 0.25f);
         w.hitStop(0.05f);
@@ -443,7 +443,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         w.particles().emit("charge_spark", center(), 1.2f);
         w.playSound("sounds/freeze.wav", center(), 0.8f, 1.6f);
     }
-    takeAfflictions(w, dmg);  // simulation 55
+    takeAfflictions(w, dmg);  // simulation 56
     w.stats().damageTaken += amount;
     hurtFlash_ = 0.25f;
     // 2.142.2 (display only): the screen goes red for a blow, never for an aura's touch (DamageInfo::lasting), and in a team
@@ -626,7 +626,7 @@ void Player::render(RenderContext& ctx) const {
     if (hurtFlash_ > 0.0f) {
         tint = Color{255, 140, 160, tint.a};
     } else if (stunTimer_ > 0.0f || burnTimer_ > 0.0f || poisonTimer_ > 0.0f || slowTimer_ > 0.0f) {
-        // Simulation 55 (display only): what is on her, her colour pulsing with it: paralysed yellow, burning orange,
+        // Simulation 56 (display only): what is on her, her colour pulsing with it: paralysed yellow, burning orange,
         // poisoned green, slowed blue (the strongest first).
         const float left = stunTimer_ > 0.0f ? stunTimer_ : burnTimer_ > 0.0f ? burnTimer_ : poisonTimer_ > 0.0f ? poisonTimer_ : slowTimer_;
         const float k = 0.55f + 0.45f * std::abs(std::sin(left * 6.0f));

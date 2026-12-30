@@ -209,7 +209,7 @@ void Enemy::throwBlade(GameWorld& w) {
         p.light = lightColor();
         p.lightRadius = 30.0f;
         p.knockback = a.knockback;
-        afflictShot(p, a, w, false);  // simulation 55: its slow, paralysis, poison, burn (none before)
+        afflictShot(p, a, w, false);  // simulation 56: its slow, paralysis, poison, burn (none before)
         p.hitEffect = a.hitEffect.empty() ? "fire_burst" : a.hitEffect;
         w.spawnProjectile(p);
     }
