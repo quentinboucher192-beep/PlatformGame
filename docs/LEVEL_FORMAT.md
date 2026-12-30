@@ -457,6 +457,9 @@ la sauvegarde (`Etat::combinaison`) : un coffre (`["combinaison", 1]`) ou l'éta
 La **lanterne de braise** (`lanterne_braise`, 2.242, affichage seul) l'accompagne : gardée pour toujours
 (`Etat::lanterneBraise`, jamais dans le sac), elle porte la lumière de Nova sous la lave d'environ 5 à 15 cases ; à poser
 avec des `dark_zone` sur la lave. Un coffre la donne (`["lanterne_braise", 1]`).
+L'analyse d'accès (`LevelAnalyzer`) nage la lave comme l'eau quand la combinaison est là : un `lava_suit` posé dans le
+niveau, ou `kLavaSuitPower` (`"lava_suit"`) dans `LevelAnalyzerOptions::extraPowers` (L'Outremonde : la combinaison
+trouvée). Le modèle reste généreux : la réserve de 8 s n'y compte pas ; l'acide et les geysers de lave tuent toujours.
 
 ## Murs secrets et reliques (2.172)
 

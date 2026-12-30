@@ -237,7 +237,9 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
         else if (t == "black_hole") g.mark(g.deadly, o.rect);  // simulation 47: a fall into it costs hearts
         else if (t == "liquid") {
             std::string kind = o.propStr("kind", "water");
-            if (kind == "acid" || kind == "lava") g.mark(g.deadly, o.rect);
+            // 2.242 (La Forge noyée): with the lava suit (« lava_suit »), the lava is swum as water (the model stays
+            // generous: its 8 s reserve is not counted, as a very good player crosses at once); acid always kills.
+            if (kind == "acid" || (kind == "lava" && !hasPower(powers, kLavaSuitPower))) g.mark(g.deadly, o.rect);
             else g.mark(g.water, o.rect);
         } else if (t == "geyser") {
             // Simulation 47: its whole column (a jet of water carries like an updraft).
@@ -375,6 +377,7 @@ std::set<std::string> powersFor(const LevelData& level, const LevelAnalyzerOptio
     std::set<std::string> p(level.startPowers.begin(), level.startPowers.end());
     for (const auto& o : level.objects)
         if (o.type == "power_unlock") p.insert(o.propStr("power"));
+        else if (o.type == "lava_suit") p.insert(kLavaSuitPower);  // 2.242: picked up in the level, as a power
     p.insert(opt.extraPowers.begin(), opt.extraPowers.end());
     return p;
 }
