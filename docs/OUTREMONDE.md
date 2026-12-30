@@ -877,6 +877,43 @@ le vide.
   des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
   3 Givrons).
 
+### Les Jardins à l'envers (bestiaire)
+
+Le bestiaire de la huitième région est livré avant ses salles, comme ceux des Conduits et de la Forge : ses créatures sont
+dans les éditeurs (dossier « Outremonde › Jardins à l'envers »), pas encore dans le monde. Elles portent
+`"outremonde": "jardins"`. Un jardin qui a poussé du plafond, où la pluie remonte ; les créatures pendues au plafond volent
+sur place (`flying`, `stationary`). Leurs règles sont déjà toutes dans le moteur (aucune version de la simulation ne change).
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Bruinelle | sol, garde ses distances | ses trois gouttes partent à l'horizontale puis remontent (gravité négative) : de loin elles passent au-dessus de Nova ; de près, ne pas sauter ; au plafond, elles viennent la chercher |
+| Ressorelle | sol, sautille | sa corolle est un ressort (`bouncyTop`, élan 640) : lui sauter sur la tête relance Nova très haut ; mieux vaut la garder en vie |
+| Fauchette | pendue au plafond | une lame de pétales traverse la salle (`sweep`) : basse, sauter ; haute, rester au sol |
+| Limaçonne | sol, lente | elle roule dans sa coquille en rebondissant sur les murs (`shell`), blindée pendant le roulement, sonnée et fragile ensuite |
+| Pollinaire | vol, garde ses distances | deux cercles de pollen suivent Nova puis se figent ; une graine tombe sur chacun (`missile`) : bouger |
+| Pendeloque | pendue au plafond | ses graines lourdes tombent et prennent racine en mines (`mine`) : ne pas marcher sur les pousses |
+| Treillade | treillage fixe | deux murs de treillage autour de Nova, des pétales tombent entre eux (`cage`) : sortir avant qu'ils se ferment |
+| Courtilière | sol, patrouille | une bosse court sous le sol jusqu'à Nova, puis une racine jaillit (`tracker`) : changer de place |
+| **Le Jardinier renversé** | gardien (`jardinier_renverse`), vol | 84 points de vie, trois phases, sept attaques ; jamais un giga-boss |
+
+Le Jardinier renversé pend du plafond par les racines de ses bottes, tête en bas, arrosoir dans une main (il verse vers le
+haut), cisaille dans l'autre. Ses phases (seuils 100, 66 et 33 %) : **Le potager suspendu** (Coup de sécateur, Arrosoir
+renversé, Graines minées), **L'arène bascule** (Coup de sécateur, Arrosoir renversé, Semis, Treillage) et **La grande
+taille** (toutes, par deux). « L'arène bascule » : la salle de son antre pose une zone de gravité inversée que l'événement
+`bossPhase` (phase 2) allume ; Nova se bat alors au plafond, sous la pluie qui monte. À bout de vie, l'Averse montante
+(`finalAttacks`) : neuf gouttes à l'horizontale qui remontent d'un coup. Le Semis fait pousser deux Bruinelles (trois au plus).
+
+* Outils : `tools/contentgen/outremonde.py` (`jardins()`, `jardinier_renverse()`), les planches
+  `tools/assetgen/characters/outremonde_<id>.py` (kit `om_kit_jardins` : une tige au sommet de chaque créature, une goutte
+  de rosée qui monte au-dessus d'elle, un cœur orchidée), les tirs `goutte_montante`, `petale` et `graine_lourde` sur leur
+  planche (`tools/assetgen/outremonde_projectiles_jardins.py`). Pas de parties de coup pour le gardien.
+* À placer avec soin, le jour où la région a ses salles : `bruinelle.json` avant `jardinier_renverse.json` (qui l'invoque) ;
+  la Fauchette et la Pendeloque sous un plafond plein, le haut de leur boîte contre lui ; la Ressorelle là où son rebond
+  mène quelque part ; la Limaçonne entre deux murs à 200 px au moins l'un de l'autre.
+* ×4 des planches : `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER bruinelle ressorelle
+  fauchette limaconne pollinaire pendeloque treillade courtiliere jardinier_renverse` et
+  `python3 tools/assetgen/outremonde_projectiles_jardins.py --scale 4 --out DOSSIER` (hors du dépôt).
+
 ### Le Ciel des épaves (bestiaire)
 
 Le bestiaire de la région facultative des hauteurs est livré avant ses salles, comme ceux des Conduits, des Sables et de la
@@ -1012,6 +1049,65 @@ Cœur lui-même endormi au fond, quatre tresses pour quitter le sol quand il bat
 cristal sur le palier de la porte une fois vaincu ; il ne donne rien d'autre. Essai : `python3 tools/levelgen/outremonde.py
 --ouvrir coeur` — tant que les Cavernes de cristal (rangées 113 à 118) n'existent pas, l'essai pose le Cœur juste sous la
 dernière rangée du monde pour l'y accrocher (jamais livré ainsi : `OUVERTE = True` attend les régions au-dessus de lui).
+
+### L'Archipel des lunes : le bestiaire (30 décembre)
+
+Huit créatures et une gardienne neuve pour l'Archipel des lunes (`"outremonde": "archipel"`), dans leur propre module
+(`tools/contentgen/outremonde_archipel.py`, écrit à la fin de `tools/contentgen/outremonde.py`). Dans le jeu dès maintenant
+(éditeurs : dossier « Outremonde › Archipel des lunes » ; bestiaire : ombres de « L'Archipel des lunes », « Région pas encore
+ouverte. »), mais hors du monde tant que la région n'est pas ouverte (`tools/levelgen/outremonde_archipel.py`, `OUVERTE`).
+De petites lunes dans le vide : six créatures volent, la Cratérelle tient son rocher (`stationary`) et le Sautelune saute
+d'un rocher à l'autre. Leurs règles sont dans le moteur (aucune version de la simulation ne change), mais aucune autre
+créature de l'Outremonde ne les assemble ainsi, et toutes visent le vide.
+
+| Créature | PV | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|---|
+| Lunule | 3 | vol, garde ses distances | deux petites lunes qui freinent, restent suspendues dans le vide puis éclatent en trois éclats (`accel` −150, `split` 3) : ne pas sauter à travers |
+| Hameçonne | 4 | vol, garde ses distances | un hameçon de lumière qui suit Nova 2,5 s (`homing`) ; un coup, l'Onde ou un tir le brise (`shotHp` 1) |
+| Cométon | 3 | vol, garde ses distances | une comète lente qui file de plus en plus vite (`accel` 260, jusqu'à 210 px/s) et laisse une traînée de glace qui ralentit (`trail` `ice`) |
+| Éclipsine | 4 | vol, poursuit | toutes les 5 s, 1,8 s d'éclipse totale (annoncée 0,6 s) : rien ne la touche, elle ne touche rien (`phase`) ; puis elle fond sur Nova |
+| Géodelune | 6 | vol lent, poursuit | trois plaques de 2 avant ses PV, ses cristaux de dos nus (`armorPlates`, `weakBack`) ; brisée, deux Lunules en sortent (`deathSpawn`) |
+| Densette | 6 | vol très lent | elle attire Nova dans 110 px (60 px/s, moins vite que la course) et son cœur brûle (`pullAura`, `coreRadius` 14) ; une onde de marée tout autour (`ring`) |
+| Cratérelle | 5 | immobile sur son rocher | ses mottes de poussière, lancées en cloche, se posent, s'arment en 0,8 s et attendent qu'on s'approche (`mine`, 26 px) |
+| Sautelune | 3 | sol | approché à moins de 90 px, il disparaît et reparaît plus loin (`powers.teleport`, toutes les 3 s au plus), puis revient mordre |
+
+**La Fileuse d'orbites** (`fileuse_orbites`, 80 PV, volante, barre couleur de régolithe `#ddd8c4`) : une araignée de nuit dont
+l'abdomen est une petite lune, trois lunes au bout de ses fils. Trois phases : « La couronne » (fauchée de pattes, couronne de
+lunes `orbit` : trois lunes à 90 px, 3 s ; lunes rebondies : deux lunes en cloche qui rebondissent trois fois, la leçon de la
+Bombe plasma trouvée juste avant elle), « Le fil d'argent » (+ son fil qui balaie 90°, `laser` ; le puits des marées, `well`,
+70 px/s pendant 3,5 s), « La pluie d'étoiles filantes » (+ trois météores verrouillés, `missile` ; deux Lunules pondues, trois
+au plus). Elle laisse le plan de la Lunette des marées : depuis la 2.237, le Berger des lunes garde la Mer de nuages et donne
+l'Hélicoptère (`tools/levelgen/outremonde_tablettes.py`, où l'Archipel devient une branche, `FACULTATIVES`). Pas de parties de
+coup (comme les champions des Racines) : tout son corps se frappe.
+
+* Les planches : `tools/assetgen/characters/outremonde_{lunule,hameconne,cometon,eclipsine,geodelune,densette,craterelle,sautelune,fileuse_orbites}.py`
+  (kit `om_kit_archipel` : le kit de la seconde vague des Racines, les couleurs de la région ajoutées — régolithe, nuit,
+  opale, comète, un cœur de glace de comète). Les tirs `lunette`, `hamecon`, `comete`, `motte` :
+  `tools/assetgen/outremonde_projectiles_archipel.py` (sa planche est la dernière de `kMoreProjectiles`) ; les éclats des
+  lunes qui éclatent sont `eclat_lune`, ceux du Berger.
+* Les ×4, hors du dépôt :
+  `python3 tools/assetgen/characters/outremonde_sheets.py --scale 4 --out DOSSIER lunule hameconne cometon eclipsine geodelune densette craterelle sautelune fileuse_orbites`
+  et `python3 tools/assetgen/outremonde_projectiles_archipel.py --scale 4 --out DOSSIER`.
+
+### L'Archipel des lunes : le décor et les salles (30 décembre)
+
+* **Le décor** (`tools/levelgen/outremonde_decors.py`, `"archipel"` ; dessiné par `tools/assetgen/environment/outremonde_archipel.py`) :
+  le régolithe lunaire (`moon_regolith`, roche pâle poudrée sur le dessus, cratères sur les variantes), l'éclat de lune
+  (`moon_shard`, rangée 18 de `platforms.png` : une dalle de pierre de lune, une veine d'opale dessous), et la nuit du vide en
+  cinq plans (ciel et bande de galaxie, petites lunes lointaines, la grande lune à anneau, rochers à la dérive en haut et en
+  bas, poussière d'étoiles devant). Le ×4, hors du dépôt : `python3 tools/assetgen/environment/outremonde_archipel.py --scale 4 --out DOSSIER`.
+* **Les salles** (`tools/levelgen/outremonde_archipel.py`, rangées 101 à 106, fichier `data/outremonde/archipel.json`) : 35 à 36 salles
+  (selon les régions ouvertes avec elle) et l'antre de la Fileuse (`O`, deux cases, une porte sur son côté). Le sol de chaque salle se traverse à pied et au double saut ;
+  ce que la région ajoute est au-dessus : des mini-planètes (`mini_planet`) et leur ceinture d'éclats, des ancres
+  (`grapple_point`) vers une corniche haute, des rochers, des cratères hérissés d'épines. La tablette du Grappin au début du chemin
+  (sa leçon : deux ancres à la suite au-dessus d'un cratère), celle de la Bombe plasma dans la salle d'avant l'antre (une roche
+  fissurée derrière une corniche) ; trois coffres de bois hors du chemin, leurs clés de bronze sur le chemin. Les balises et
+  les recoins des formes viennent du générateur (`poser_balise`, `outremonde_secrets.py`). Battue, la Fileuse montre le cœur de
+  cristal et le plan de la base qu'elle donne (`om_objet` « plan » caché, `hidden`, jusqu'à son `bossDefeated`).
+* **L'essayer** : `python3 tools/levelgen/outremonde.py --ouvrir archipel` (jamais avec `--freeze`). Tant que les régions
+  d'au-dessus (Cité, Jardins, Galeries) ne sont pas ouvertes, l'essai la pose juste sous la dernière rangée du monde (`ESSAI` :
+  rangées 83 à 88 sous les Lacs), avec son propre fichier ; fermée, elle n'en a pas ; à l'ouverture, elle reprend sa rangée 101.
+  Preuves (`outremonde_preuve.py tout`) : 36 salles sur 36, 295 preuves sur 295.
 
 ### Le trou noir (simulation 47)
 

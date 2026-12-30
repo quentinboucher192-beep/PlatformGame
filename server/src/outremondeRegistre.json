@@ -144,6 +144,10 @@
  "recoinFosse": 32,
  "regions": [
   {
+   "id": "archipel",
+   "name": "Archipel des lunes"
+  },
+  {
    "id": "ciel",
    "name": "Ciel des épaves"
   },
@@ -170,6 +174,10 @@
   {
    "id": "galeries",
    "name": "Galeries de poussière"
+  },
+  {
+   "id": "jardins",
+   "name": "Jardins à l'envers"
   },
   {
    "id": "lacs",

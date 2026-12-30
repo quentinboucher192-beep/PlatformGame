@@ -105,6 +105,10 @@
    "name": "Bourdonne"
   },
   {
+   "id": "bruinelle",
+   "name": "Bruinelle"
+  },
+  {
    "id": "brumeline",
    "name": "Brumeline"
   },
@@ -185,6 +189,10 @@
    "name": "Sablier du Colosse"
   },
   {
+   "id": "cometon",
+   "name": "Cométon"
+  },
+  {
    "id": "coprin",
    "name": "Le Coprin"
   },
@@ -197,8 +205,16 @@
    "name": "Coulaile"
   },
   {
+   "id": "courtiliere",
+   "name": "Courtilière"
+  },
+  {
    "id": "couvain",
    "name": "Couvain"
+  },
+  {
+   "id": "craterelle",
+   "name": "Cratérelle"
   },
   {
    "id": "creusard",
@@ -247,6 +263,10 @@
   {
    "id": "cymbalune",
    "name": "Cymbalune"
+  },
+  {
+   "id": "densette",
+   "name": "Densette"
   },
   {
    "id": "deracine",
@@ -429,6 +449,10 @@
    "name": "Éclat stellaire"
   },
   {
+   "id": "eclipsine",
+   "name": "Éclipsine"
+  },
+  {
    "id": "ecorce",
    "name": "L'Écorcé"
   },
@@ -465,12 +489,20 @@
    "name": "Éventaille"
   },
   {
+   "id": "fauchette",
+   "name": "Fauchette"
+  },
+  {
    "id": "fileciel",
    "name": "Le Fileciel"
   },
   {
    "id": "fileuse",
    "name": "Fileuse"
+  },
+  {
+   "id": "fileuse_orbites",
+   "name": "La Fileuse d'orbites"
   },
   {
    "id": "fire_wisp",
@@ -543,6 +575,10 @@
   {
    "id": "gaffeline",
    "name": "Gaffeline"
+  },
+  {
+   "id": "geodelune",
+   "name": "Géodelune"
   },
   {
    "id": "geodine",
@@ -629,6 +665,10 @@
    "name": "Gueusard"
   },
   {
+   "id": "hameconne",
+   "name": "Hameçonne"
+  },
+  {
    "id": "haute_voile",
    "name": "Haute-Voile"
   },
@@ -697,6 +737,10 @@
    "name": "Nœud de liane"
   },
   {
+   "id": "jardinier_renverse",
+   "name": "Le Jardinier renversé"
+  },
+  {
    "id": "jardinier_ressort",
    "name": "Ressort du Jardinier"
   },
@@ -757,6 +801,10 @@
    "name": "Lierrette"
   },
   {
+   "id": "limaconne",
+   "name": "Limaçonne"
+  },
+  {
    "id": "lingotiere",
    "name": "Lingotière"
   },
@@ -775,6 +823,10 @@
   {
    "id": "lumignon",
    "name": "Lumignon"
+  },
+  {
+   "id": "lunule",
+   "name": "Lunule"
   },
   {
    "id": "magma_gloop",
@@ -881,6 +933,10 @@
    "name": "Aiguille du Pèlerin"
   },
   {
+   "id": "pendeloque",
+   "name": "Pendeloque"
+  },
+  {
    "id": "perlaguet",
    "name": "Perlaguet"
   },
@@ -915,6 +971,10 @@
   {
    "id": "pleure_seve",
    "name": "Le Pleure-Sève"
+  },
+  {
+   "id": "pollinaire",
+   "name": "Pollinaire"
   },
   {
    "id": "pollinelle",
@@ -985,6 +1045,10 @@
    "name": "Résinelle"
   },
   {
+   "id": "ressorelle",
+   "name": "Ressorelle"
+  },
+  {
    "id": "ricochelle",
    "name": "Ricochelle"
   },
@@ -1023,6 +1087,10 @@
   {
    "id": "sarabande",
    "name": "Sarabande"
+  },
+  {
+   "id": "sautelune",
+   "name": "Sautelune"
   },
   {
    "id": "scorielle",
@@ -1147,6 +1215,10 @@
   {
    "id": "tracante",
    "name": "Traçante"
+  },
+  {
+   "id": "treillade",
+   "name": "Treillade"
   },
   {
    "id": "tricephale",

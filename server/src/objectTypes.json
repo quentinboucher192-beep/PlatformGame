@@ -41,6 +41,8 @@
       "Planches d'épave",
       "Roche des cavernes",
       "Pavés de la Cité",
+      "Terre suspendue",
+      "Régolithe lunaire",
       "Poussière tassée"
      ],
      "options": [
@@ -65,6 +67,8 @@
       "wreck_plank",
       "crystal_rock",
       "brass_cobble",
+      "hanging_loam",
+      "moon_regolith",
       "packed_dust"
      ],
      "since": "2.172.0",
@@ -145,6 +149,8 @@
       "Vergue d'épave",
       "Corniche de cristal",
       "Passerelle de laiton",
+      "Poutre de treillage",
+      "Éclat de lune",
       "Poutre de soie"
      ],
      "options": [
@@ -164,6 +170,8 @@
       "wreck_spar",
       "crystal_ledge",
       "gear_catwalk",
+      "garden_trellis",
+      "moon_shard",
       "silk_beam"
      ],
      "since": "2.172.0",

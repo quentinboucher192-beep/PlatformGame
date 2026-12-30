@@ -1,0 +1,85 @@
+{
+  "format": "cosmic.enemy",
+  "id": "densette",
+  "name": "Densette",
+  "description": "Une lune si petite et si lourde qu'elle attire tout ce qui passe près d'elle. Ne te laisse pas tomber dessus : son cœur brûle.",
+  "family": "flying",
+  "animation": "animations/densette.json",
+  "size": [
+    20,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 18,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 220,
+  "attackRange": 120,
+  "loseRange": 300,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "onde_de_maree",
+      "name": "Onde de marée",
+      "type": "ring",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 1,
+      "radius": 110,
+      "duration": 0.9,
+      "knockback": 200,
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 240,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#86d8d2",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "pullAura": {
+    "radius": 110,
+    "strength": 60,
+    "coreRadius": 14,
+    "coreDamage": 1
+  },
+  "outremonde": "archipel"
+}
