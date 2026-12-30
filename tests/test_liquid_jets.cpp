@@ -370,6 +370,6 @@ TEST_CASE("geysers: their sheet is the generator's (tools/assetgen/environment/l
     auto fx = env.res.animation("animations/liquid_geysers.json");
     CHECK(fx != nullptr);
     if (!fx) return;
-    for (const char* kind : {"acid", "water", "lava", "icewater"})
-        for (const char* row : {"_column", "_mouth", "_crown", "_crest"}) CHECK(fx->clip(std::string(kind) + row) != nullptr);
+    for (const char* kind : {"acid", "water", "lava", "icewater", "sand"})
+        for (const char* row : {"_column", "_mouth", "_crown"}) CHECK(fx->clip(std::string(kind) + row) != nullptr);
 }

@@ -1,0 +1,92 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lunule",
+  "name": "Lunule",
+  "description": "Un papillon de poussière de lune. Il sème de petites lunes qui s'arrêtent dans le vide, attendent, puis éclatent : ne saute pas à travers.",
+  "family": "flying",
+  "animation": "animations/lunule.json",
+  "size": [
+    16,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 50,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 230,
+  "attackRange": 200,
+  "loseRange": 300,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "semis_de_lunes",
+      "name": "Semis de lunes",
+      "type": "spread",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "lunette",
+      "projectileSpeed": 120,
+      "gravity": 0,
+      "count": 2,
+      "spread": 30,
+      "lead": 0,
+      "accel": -150,
+      "split": 3,
+      "splitSpeed": 90,
+      "splitProjectile": "eclat_lune",
+      "projectileRadius": 5,
+      "origin": [
+        4,
+        -14
+      ],
+      "knockback": 120,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fe8ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

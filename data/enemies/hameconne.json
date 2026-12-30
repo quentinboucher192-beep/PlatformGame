@@ -1,0 +1,91 @@
+{
+  "format": "cosmic.enemy",
+  "id": "hameconne",
+  "name": "Hameçonne",
+  "description": "Un poisson de la nuit entre les lunes. Il lance un hameçon de lumière qui te suit ; un coup le brise.",
+  "family": "flying",
+  "animation": "animations/hameconne.json",
+  "size": [
+    18,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 250,
+  "attackRange": 240,
+  "loseRange": 320,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 140,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "hamecon",
+      "name": "Hameçon",
+      "type": "projectile",
+      "damage": 1,
+      "range": 240,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "hamecon",
+      "projectileSpeed": 95,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "lead": 0,
+      "homing": 2.2,
+      "homingTime": 2.5,
+      "shotHp": 1,
+      "projectileRadius": 5,
+      "origin": [
+        16,
+        -16
+      ],
+      "knockback": 130,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/lever.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffd27a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}
