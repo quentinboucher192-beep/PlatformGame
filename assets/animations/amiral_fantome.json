@@ -1,0 +1,20 @@
+{
+  "texture": "sprites/enemies/amiral_fantome.png",
+  "frameWidth": 136,
+  "frameHeight": 118,
+  "pivot": [66, 114],
+  "clips": {
+    "idle": {"row": 0, "count": 8, "fps": 8, "loop": true},
+    "move": {"row": 1, "count": 4, "fps": 8, "loop": true},
+    "telegraph_sabre": {"row": 2, "count": 4, "durations": [0.14, 0.18, 0.2, 0.24], "loop": false},
+    "sabre": {"row": 3, "count": 3, "durations": [0.08, 0.14, 0.2], "loop": false},
+    "telegraph_bordee": {"row": 4, "count": 4, "durations": [0.14, 0.18, 0.2, 0.24], "loop": false},
+    "bordee": {"row": 5, "count": 3, "durations": [0.1, 0.14, 0.2], "loop": false},
+    "telegraph_vent": {"row": 6, "count": 4, "durations": [0.16, 0.2, 0.22, 0.26], "loop": false},
+    "vent": {"row": 7, "count": 3, "durations": [0.16, 0.2, 0.2], "loop": true},
+    "telegraph_appel": {"row": 8, "count": 4, "durations": [0.14, 0.18, 0.2, 0.26], "loop": false},
+    "appel": {"row": 9, "count": 3, "durations": [0.16, 0.2, 0.24], "loop": false},
+    "hurt": {"row": 10, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 11, "count": 6, "durations": [0.12, 0.14, 0.16, 0.2, 0.24, 0.4], "loop": false}
+  }
+}

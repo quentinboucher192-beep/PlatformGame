@@ -281,3 +281,39 @@ TEST_CASE("lava suit: the level analyzer swims the lava with the suit (a pickup,
         if (o.id == "lava") o.props["kind"] = "acid";
     CHECK(!analyzeLevel(acid, env.content, worn).reachable);
 }
+
+namespace {
+/// A wide pool of lava (432..2000) between two banks; `ceiling` > 0: a rock hangs into the lava over that much of it,
+/// so that the way on is a crossing that long under the lava.
+LevelData widePool(float ceiling, std::vector<LevelObject> more = {}) {
+    LevelData l = LevelData::makeEmpty("test_lava_wide", "Test", "pyralis");
+    l.intro.steps.clear();
+    l.objects.push_back(obj("l", "solid", {400, 640, 32, 160}));
+    l.objects.push_back(obj("r", "solid", {2000, 640, 32, 160}));
+    l.objects.push_back(obj("lava", "liquid", {432, 640, 1568, 160}, {{"kind", "lava"}}));
+    if (ceiling > 0.0f) l.objects.push_back(obj("rock", "solid", {480, 0, ceiling, 700}));
+    for (auto& o : more) l.objects.push_back(std::move(o));
+    return l;
+}
+}  // namespace
+
+TEST_CASE("lava suit: the level analyzer follows its 8 s reserve, and floats on the lava with the Scorielle") {
+    World env;
+    LevelAnalyzerOptions suit;
+    suit.extraPowers = {kLavaSuitPower};
+    // Nothing but the pool: too wide to jump, deadly without the suit or the mount, as before.
+    CHECK(!analyzeLevel(widePool(0.0f), env.content).reachable);
+    // A crossing under the lava shorter than the reserve swims (90 px/s × 8 s = 720 px): it passes.
+    CHECK(analyzeLevel(widePool(480.0f), env.content, suit).reachable);
+    // Twice as long: the reserve runs out on the way, no route.
+    CHECK(!analyzeLevel(widePool(1400.0f), env.content, suit).reachable);
+    // The Scorielle on the bank: the top of the pool carries her mount; she floats over it, no suit needed.
+    CHECK(analyzeLevel(widePool(0.0f, {obj("ray", "enemy", {300, 768, 36, 32}, {{"enemy", "scorielle"}})}), env.content).reachable);
+    LevelAnalyzerOptions ridden;
+    ridden.extraPowers = {kLavaMountPower};
+    CHECK(analyzeLevel(widePool(0.0f), env.content, ridden).reachable);
+    // The mount floats, it does not dive: the long crossing under the rock stays closed to it.
+    CHECK(!analyzeLevel(widePool(1400.0f), env.content, ridden).reachable);
+    // Another creature on the bank changes nothing.
+    CHECK(!analyzeLevel(widePool(0.0f, {obj("mite", "enemy", {300, 768, 24, 24}, {{"enemy", "glowmite"}})}), env.content).reachable);
+}

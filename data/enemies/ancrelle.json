@@ -1,0 +1,85 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ancrelle",
+  "name": "Ancrelle",
+  "description": "Une ancre vivante qui se dandine sur sa couronne. Autour d'elle, le pont glisse vers elle : ne t'arrête pas près du bord.",
+  "family": "heavy",
+  "animation": "animations/ancrelle.json",
+  "size": [
+    26,
+    30
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 18,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.9,
+  "detectionRange": 170,
+  "attackRange": 70,
+  "loseRange": 250,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_couronne",
+      "name": "Coup de couronne",
+      "type": "slam",
+      "damage": 2,
+      "range": 70,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.9,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 150,
+      "knockback": 230,
+      "sound": "sounds/golem_slam.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.1
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "pullAura": {
+    "radius": 96,
+    "strength": 70
+  },
+  "outremonde": "ciel"
+}

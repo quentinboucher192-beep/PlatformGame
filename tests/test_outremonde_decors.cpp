@@ -43,9 +43,9 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "cristal"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; les Cavernes de cristal
-const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "crystal_rock"};
-const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "crystal_ledge"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur", "ciel", "cristal"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur ; le Ciel des épaves ; les Cavernes de cristal
+const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone", "wreck_plank", "crystal_rock"};
+const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge", "wreck_spar", "crystal_ledge"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.
@@ -230,7 +230,7 @@ void play(GameWorld& w, GameRenderer& gr, float seconds, const WorldView& v) {
 
 }  // namespace
 
-TEST_CASE("outremonde decors: the three materials and the three platforms are drawn from THEIR rows") {
+TEST_CASE("outremonde decors: the materials and the platforms of the regions are drawn from THEIR rows") {
     Stage& s = stage();
     // Declared everywhere the game looks them up (an unknown name is drawn as ruin_stone, or as row 0, without a word).
     const ObjectTypeInfo* solid = ObjectTypes::find("solid");
@@ -249,8 +249,8 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
 
     LevelData l = LevelData::makeEmpty("test_decors_rows", "Rangées", "sylvanox");
     l.objects.clear();
-    const int W = 32 + 80 * static_cast<int>(std::size(kStyles));  // a wall and its platform for each region, side by side
-    l.bounds = {0.0f, 0.0f, static_cast<float>(W), 160.0f};
+    const int wide = 16 + 112 * static_cast<int>(std::size(kStyles));  // a wall and a platform each, side by side
+    l.bounds = {0.0f, 0.0f, static_cast<float>(wide), 160.0f};
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
         const float x = 16.0f + 80.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles, 80 px apart
         CHECK(TerrainRenderer::supportsMaterial(kMaterials[i]));
@@ -262,15 +262,15 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     }
     TerrainRenderer terrain;
     terrain.build(s.r(), s.res(), l);
-    const Image got = shot(s.r(), W, 160, [&] {
+    const Image got = shot(s.r(), wide, 160, [&] {
         WorldView v;
-        v.screenW = W;
+        v.screenW = wide;
         v.screenH = 160;
         s.r().setView(v);
         terrain.render(s.r(), "terrain");
     });
-    CHECK(got.w == W && got.h == 160);
-    if (got.w != W || sheet.w != 48) return;
+    CHECK(got.w == wide && got.h == 160);
+    if (got.w != wide || sheet.w != 48) return;
     auto same = [](const uint8_t* a, const uint8_t* b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; };
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
         const int x0 = 16 + 80 * i;
