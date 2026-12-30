@@ -126,6 +126,18 @@ TEST_CASE("bosses: every boss attacks, changes phase and dies") {
             d.source = b->center();
             d.fromPlayer = true;
             b->takeDamage(w, d);
+            // 2.240: a boss that divides (« deathSpawn », the Mère-Brume) falls with the last of its brood: they go too.
+            if (b->def().deathSpawnCount > 0 && !b->def().deathSpawnId.empty())
+                for (int k = 0; k < 3; ++k) {
+                    for (int s = 0; s < 120; ++s) w.fixedUpdate(PlayerInput{}, kDt);
+                    for (auto& e : w.enemies())
+                        if (e->alive() && e->uid() != uid) {
+                            DamageInfo f = d;
+                            f.amount = e->maxHp();
+                            f.source = e->center();
+                            e->takeDamage(w, f);
+                        }
+                }
             for (int k = 0; k < 240; ++k) w.fixedUpdate(PlayerInput{}, kDt);
         }
         Enemy* b = find();

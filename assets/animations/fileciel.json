@@ -1,0 +1,21 @@
+{
+  "texture": "sprites/enemies/fileciel.png",
+  "frameWidth": 72,
+  "frameHeight": 112,
+  "pivot": [36, 72],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
+    "move": {"row": 1, "count": 4, "fps": 7, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.14, 0.16, 0.2, 0.2], "loop": false},
+    "attack": {"row": 3, "count": 3, "durations": [0.1, 0.14, 0.18], "loop": false},
+    "telegraph_fil": {"row": 4, "count": 4, "durations": [0.14, 0.16, 0.2, 0.2], "loop": false},
+    "fil": {"row": 5, "count": 3, "durations": [0.08, 0.12, 0.2], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 6, "count": 3, "fps": 4, "loop": true},
+    "pose": {"row": 7, "count": 3, "durations": [0.1, 0.12, 0.2], "loop": false},
+    "roar": {"row": 8, "count": 2, "durations": [0.12, 0.2], "loop": false},
+    "special": {"row": 9, "count": 3, "durations": [0.12, 0.14, 0.3], "loop": true},
+    "pique": {"row": 10, "count": 2, "fps": 10, "loop": true},
+    "hurt": {"row": 11, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 12, "count": 6, "durations": [0.1, 0.12, 0.14, 0.16, 0.18, 0.18], "loop": false}
+  }
+}
