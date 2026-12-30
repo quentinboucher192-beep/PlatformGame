@@ -223,6 +223,7 @@ function draw() {
         g.strokeRect(x + 0.5, y + 0.5, Math.max(1, ow - 1), Math.max(1, oh - 1));
         liquidJets(g, o, S, z);
         crusherWay(g, o, S, z);
+        currentFlow(g, o, S, z);
     }
     const mark = (id, color, dash) => {
         const o = id ? find(id) : null;
@@ -274,6 +275,89 @@ function draw() {
             g.restore();
         }
     }
+}
+
+/// Simulation 54 (game/gameplay/entities/Mechanics3.h, CurrentEntity): which way a current carries, as the game draws
+/// it — a straight one by arrows along « dir », a whirlpool (« dir » cw / ccw) by spirals that turn round the middle
+/// of its ellipse and close in on it as much as « pull » says (0: round, 1: straight in), a jet (« on » and « off »
+/// above 0) in dashes: it blows by bursts. Switched off (« active » false), it is drawn faint.
+function currentFlow(g, o, S, z) {
+    if (o.type !== "current") return;
+    const p = o.props ?? {};
+    const num = (v, d, lo, hi) => Math.max(lo, Math.min(hi, typeof v === "number" && Number.isFinite(v) ? v : d));
+    const [rx, ry, rw, rh] = o.rect;
+    if (rw * z < 6 || rh * z < 6) return;
+    const dir = String(p.dir ?? "right");
+    const spin = dir === "cw" ? 1 : dir === "ccw" ? -1 : 0;
+    const jet = num(p.on, 0, 0, 60) > 0 && num(p.off, 0, 0, 60) > 0;
+    const head = (x, y, ux, uy, n) => {
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x - ux * n - uy * n * 0.6, y - uy * n + ux * n * 0.6);
+        g.moveTo(x, y);
+        g.lineTo(x - ux * n + uy * n * 0.6, y - uy * n - ux * n * 0.6);
+        g.stroke();
+    };
+    g.save();
+    g.strokeStyle = "#9fe8ff";
+    g.lineWidth = 1.5;
+    g.globalAlpha = p.active === false ? 0.35 : 0.9;
+    if (jet) g.setLineDash([4, 3]);
+    const n = Math.max(4, Math.min(10, Math.min(rw, rh) * z * 0.18));
+    if (spin) {
+        const cx = rx + rw / 2, cy = ry + rh / 2, ax = rw / 2, ay = rh / 2;
+        const pull = num(p.pull, 0.35, 0, 1);
+        const [ex, ey] = S(cx, cy);
+        g.beginPath();
+        g.ellipse(ex, ey, ax * z, ay * z, 0, 0, 2 * Math.PI);
+        g.globalAlpha *= 0.5;
+        g.stroke();
+        g.globalAlpha /= 0.5;
+        // Three spirals, followed in the ellipse's own units (a circle of radius 1): the tangent (y down: (−y, x)
+        // turns clockwise) blended with the way in, as the game pushes.
+        for (let k = 0; k < 3; k++) {
+            let a = (2 * Math.PI * k) / 3, r = 0.92;
+            let ux = 0, uy = 0, px = 0, py = 0;
+            g.beginPath();
+            for (let step = 0; step <= 24 && r > 0.18; step++) {
+                const [x, y] = S(cx + Math.cos(a) * r * ax, cy + Math.sin(a) * r * ay);
+                if (step) {
+                    const d = Math.hypot(x - px, y - py) || 1;
+                    ux = (x - px) / d;
+                    uy = (y - py) / d;
+                    g.lineTo(x, y);
+                } else g.moveTo(x, y);
+                px = x;
+                py = y;
+                a += spin * 0.09 * (1 - pull) / Math.max(r, 0.3);
+                r -= 0.035 * pull + 0.004;
+            }
+            g.stroke();
+            g.setLineDash([]);
+            head(px, py, ux, uy, n * 0.7);
+            if (jet) g.setLineDash([4, 3]);
+        }
+    } else {
+        const v = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] }[dir] ?? [1, 0];
+        const along = v[0] ? rw : rh;
+        const across = v[0] ? rh : rw;
+        const rows = Math.max(1, Math.min(3, Math.floor((across * z) / 28)));
+        const len = Math.min(along * 0.7, 96 / z + along * 0.2);
+        for (let i = 0; i < rows; i++) {
+            const t = (i + 1) / (rows + 1);
+            const mx = rx + (v[0] ? rw / 2 : rw * t), my = ry + (v[0] ? rh * t : rh / 2);
+            const [x0, y0] = S(mx - (v[0] * len) / 2, my - (v[1] * len) / 2);
+            const [x1, y1] = S(mx + (v[0] * len) / 2, my + (v[1] * len) / 2);
+            g.beginPath();
+            g.moveTo(x0, y0);
+            g.lineTo(x1, y1);
+            g.stroke();
+            g.setLineDash([]);
+            head(x1, y1, v[0], v[1], n);
+            if (jet) g.setLineDash([4, 3]);
+        }
+    }
+    g.restore();
 }
 
 /// Simulation 49 (game/gameplay/entities/CrusherEntity.h): a crusher's far end (dx, dy from its frame), as the game's
