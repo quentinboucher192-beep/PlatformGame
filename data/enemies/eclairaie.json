@@ -1,0 +1,241 @@
+{
+  "format": "cosmic.enemy",
+  "id": "eclairaie",
+  "name": "L'Éclairaie",
+  "description": "Une grande raie d'orage aux ailes de nuée, le ventre zébré d'éclairs. Elle plane au-dessus de toi, puis plonge : derrière elle, l'air garde sa foudre un moment.",
+  "family": "miniboss",
+  "animation": "animations/eclairaie.json",
+  "size": [
+    72,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 70,
+  "contactDamage": 1,
+  "speed": 140,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 640,
+  "attackRange": 640,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 170,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_d_eclair",
+      "name": "Piqué d'éclair",
+      "type": "dive",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 470,
+      "radius": 150,
+      "count": 1,
+      "burstInterval": 0.6,
+      "lead": 0.8,
+      "knockback": 170,
+      "trail": "shock",
+      "trailDuration": 2.4,
+      "trailSpacing": 18,
+      "trailDamage": 1
+    },
+    {
+      "id": "etincelles",
+      "name": "Étincelles",
+      "type": "spread",
+      "damage": 1,
+      "range": 420,
+      "telegraph": 0.75,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 200,
+      "lead": 0.7,
+      "count": 3,
+      "spread": 16,
+      "origin": [
+        0,
+        -4
+      ],
+      "knockback": 120,
+      "projectile": "etincelle_orage",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/laser_fire.wav"
+    },
+    {
+      "id": "double_pique",
+      "name": "Double piqué",
+      "type": "dive",
+      "damage": 1,
+      "range": 460,
+      "telegraph": 0.95,
+      "active": 0.3,
+      "recover": 1.0,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 470,
+      "radius": 140,
+      "count": 2,
+      "burstInterval": 0.7,
+      "lead": 0.8,
+      "knockback": 170,
+      "trail": "shock",
+      "trailDuration": 2.4,
+      "trailSpacing": 18,
+      "trailDamage": 1
+    },
+    {
+      "id": "averse",
+      "name": "Averse d'éclairs",
+      "type": "rain",
+      "damage": 1,
+      "range": 640,
+      "telegraph": 0.85,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 120,
+      "count": 3,
+      "spread": 80,
+      "stagger": 0,
+      "lead": 0.6,
+      "rainHeight": 120,
+      "knockback": 130,
+      "warningEffect": "eruption_warning_spore",
+      "projectile": "etincelle_orage",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/laser_charge.wav"
+    },
+    {
+      "id": "orage_en_chaine",
+      "name": "Orage en chaîne",
+      "type": "dive",
+      "damage": 1,
+      "range": 460,
+      "telegraph": 1.0,
+      "active": 0.3,
+      "recover": 1.2,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 500,
+      "radius": 130,
+      "count": 3,
+      "burstInterval": 0.65,
+      "lead": 0.8,
+      "knockback": 170,
+      "trail": "shock",
+      "trailDuration": 2.0,
+      "trailSpacing": 18,
+      "trailDamage": 1
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 6000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe066",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "L'ÉCLAIRAIE, RAIE D'ORAGE",
+    "barColor": "#ffe066",
+    "enrageTime": 75,
+    "phases": [
+      {
+        "name": "La traque",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "pique_d_eclair",
+          "etincelles",
+          "averse"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffe066"
+      },
+      {
+        "name": "L'orage gronde",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "pique_d_eclair",
+          "etincelles",
+          "averse",
+          "double_pique"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Éclairaie s'électrise : elle plonge deux fois !",
+        "lightColor": "#fff2a0"
+      },
+      {
+        "name": "La tempête",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "pique_d_eclair",
+          "etincelles",
+          "averse",
+          "double_pique",
+          "orage_en_chaine"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.85,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La tempête éclate : les éclairs tombent autour de toi !",
+        "lightColor": "#ffffff"
+      }
+    ]
+  },
+  "outremonde": "nuages"
+}

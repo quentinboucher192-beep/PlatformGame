@@ -182,6 +182,7 @@ TEST_CASE("pyrrhax: four attack types of its own, named in French, saved only wh
     for (const EnemyDefinition* d : content().enemies())
         for (const AttackDef& x : d->attacks) {
             if (x.isDragonType() || x.isGuardianType() || x.isGolemType()) continue;  // 2.52: the golem's shell too
+            if (x.type == AttackType::Sweep && x.vulnerability > 0.0f) continue;  // 2.240: Le Fileciel, tangled after its line
             CHECK(!x.toJson().contains("vulnerability"));
         }
 }
