@@ -8,6 +8,7 @@
 
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/outremonde/Formes.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics6.h"
@@ -92,14 +93,16 @@ void BalanceEntity::render(RenderContext& ctx) {
     const Color wood{120, 88, 60, 255}, metal{150, 160, 190, 255}, dark{40, 44, 58, 255};
     const float tilt = offset_ * 0.25f;
     const Vec2 a{l.center().x, top.y + tilt}, b{r.center().x, top.y - tilt};
-    ctx.r.drawWorldLine({top.x, top.y}, {top.x, box.bottom()}, dark, 5.0f);
-    ctx.r.drawWorldLine(a, b, wood, 5.0f);
-    ctx.r.drawWorldLine(a, {l.center().x, l.y}, metal, 1.5f);
-    ctx.r.drawWorldLine(b, {r.center().x, r.y}, metal, 1.5f);
-    ctx.r.fillWorldCircle(top, 5.0f, metal);
+    // Its post and beam (the capsules of object_fx), its chains (the cord « rope »), its pivot (an orb).
+    WorldFx fx(ctx);
+    fx.bar({top.x, top.y}, {top.x, box.bottom()}, 5.0f, dark, BlendMode::Alpha);
+    fx.bar(a, b, 5.0f, wood, BlendMode::Alpha);
+    fx.tiled(WorldFx::Sheet::Objects, "rope", 0, a, {l.center().x, l.y}, 4.0f, metal, 0.0f, BlendMode::Alpha);
+    fx.tiled(WorldFx::Sheet::Objects, "rope", 0, b, {r.center().x, r.y}, 4.0f, metal, 0.0f, BlendMode::Alpha);
+    fx.dot(top, 5.0f, metal, BlendMode::Alpha);
     for (const Rect& p : {l, r}) {
         mechart::tile(ctx, "panel", 3, p, mechart::seedOf(id()) + (p.x < box.center().x ? 0U : 7U), wood);
-        ctx.r.fillWorldRect({p.x, p.y, p.w, 3.0f}, metal);
+        fx.bar({p.x, p.y + 1.5f}, {p.right(), p.y + 1.5f}, 3.0f, metal, BlendMode::Alpha);
     }
 }
 
@@ -211,7 +214,7 @@ void BombEntity::render(RenderContext& ctx) {
     mechart::draw(ctx, fuse_ >= 0.0f ? "bomb_lit" : "bomb", Rect::fromCenter(c, {s, s}), blink ? Color{255, 150, 140, 255} : Color::white());
     if (fuse_ >= 0.0f) {
         const Vec2 tip{c.x + s * 0.25f, c.y - s * 0.43f};
-        ctx.r.fillWorldCircle(tip, 1.5f + dmath::sin(t_ * 30.0f), Color{255, 230, 140, 255});
+        WorldFx(ctx).dot(tip, 1.5f + dmath::sin(t_ * 30.0f), Color{255, 230, 140, 255}, BlendMode::Additive);
         ctx.lights.add(tip, 40.0f, Color{255, 170, 70, 255});
     }
 }

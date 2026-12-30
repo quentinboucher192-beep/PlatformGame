@@ -119,7 +119,7 @@ bool drawSheetTurned(RenderContext& ctx, const char* sheet, const std::string& n
 
 void fillMaterial(RenderContext& ctx, const Look& look, const Rect& r, uint32_t seed, Color tint) {
     if (!look.valid()) {
-        ctx.r.fillWorldRect(r, look.tone);
+        tile(ctx, "panel", 3, r, seed, look.tone);  // no tiles of its own: the mechanics' panels, in its colour
         return;
     }
     const float t = static_cast<float>(look.tileSize);

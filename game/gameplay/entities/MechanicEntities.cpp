@@ -7,6 +7,7 @@
 
 #include "engine/core/DetMath.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics6.h"
 #include "game/gameplay/entities/Parcours.h"
@@ -33,7 +34,7 @@ void drawMechBlock(RenderContext& ctx, const Rect& b, Color c, bool solid, float
         mechart::tile(ctx, "panel", 3, b, seed, Color::lerp(c, Color::white(), 0.15f).withAlphaF(a));
         mechart::rim(ctx, b, mechart::metal(look).withAlphaF(a + 0.12f));
     }
-    if (flash > 0.0f) ctx.r.fillWorldRect(b, Color{255, 255, 255, static_cast<uint8_t>(160 * std::clamp(flash, 0.0f, 1.0f))}, BlendMode::Additive);
+    if (flash > 0.0f) WorldFx(ctx).zone(b, Color{255, 255, 255, static_cast<uint8_t>(160 * std::clamp(flash, 0.0f, 1.0f))}, BlendMode::Additive);
     if (solid) ctx.lights.add(b.center(), std::max(b.w, b.h) * 0.6f, c);
 }
 }  // namespace
@@ -167,7 +168,7 @@ void BeatPlatformEntity::render(RenderContext& ctx) {
     if (!solid_ && !ctx.editor) {
         // Where it comes back: its outline filling as the beat nears.
         const float k = std::clamp((ph - on) / std::max(0.1f, period - on), 0.0f, 1.0f);
-        ctx.r.fillWorldRect({box.x, box.bottom() - 2.0f, box.w * k, 2.0f}, c.withAlphaF(0.8f));
+        if (k > 0.0f) WorldFx(ctx).bar({box.x, box.bottom() - 1.0f}, {box.x + std::max(2.0f, box.w * k), box.bottom() - 1.0f}, 2.0f, c.withAlphaF(0.8f), BlendMode::Alpha);
     }
 }
 

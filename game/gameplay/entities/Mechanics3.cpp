@@ -10,6 +10,8 @@
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/entities/MechanicArt.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/LiquidBody.h"
 #include "game/gameplay/entities/Mechanics6.h"
@@ -33,11 +35,8 @@ Color keyColor(const std::string& c) {
 }
 
 void drawKey(RenderContext& ctx, Vec2 c, Color col, float s) {
-    ctx.r.fillWorldCircle({c.x - 4.0f * s, c.y}, 4.0f * s, col);
-    ctx.r.fillWorldCircle({c.x - 4.0f * s, c.y}, 1.6f * s, Color{20, 24, 36, 255});
-    ctx.r.fillWorldRect({c.x - 1.0f * s, c.y - 1.2f * s, 8.0f * s, 2.4f * s}, col);
-    ctx.r.fillWorldRect({c.x + 4.0f * s, c.y, 1.6f * s, 3.0f * s}, col);
-    ctx.r.fillWorldRect({c.x + 6.4f * s, c.y, 1.6f * s, 2.2f * s}, col);
+    // The key's glyph of the mechanics' sheet (the one on the doors' lock plates), tinted with its colour.
+    mechart::draw(ctx, "glyph_key", Rect::fromCenter(c, {16.0f * s, 16.0f * s}), col);
     ctx.lights.add(c, 24.0f * s, col);
 }
 }  // namespace
@@ -76,16 +75,18 @@ void MeltIceEntity::onPlayerRespawn(GameWorld& w) {
 
 void MeltIceEntity::render(RenderContext& ctx) {
     if (!solid_ && !ctx.editor) {
-        ctx.r.drawWorldRect(box, Color{170, 230, 255, 70}, 1.0f);  // where it freezes back
+        WorldFx(ctx).zone(box, Color{170, 230, 255, 70}, BlendMode::Alpha);  // where it freezes back
         return;
     }
     const float k = std::clamp(melt_ / std::max(0.1f, obj_.prop<float>("melt", 1.2f)), 0.0f, 1.0f);
     const float h = box.h * (1.0f - 0.35f * k);  // it sags as it melts
     const Rect b{box.x, box.bottom() - h, box.w, h};
     mechart::tile(ctx, "ice", 3, b, mechart::seedOf(id()), Color{255, 255, 255, static_cast<uint8_t>(255 - 120 * k)});
-    if (k > 0.0f)
-        for (float x = b.x + 5.0f; x < b.right(); x += 11.0f)
-            ctx.r.fillWorldRect({x, b.bottom(), 2.0f, 3.0f + 6.0f * k}, Color{170, 230, 255, static_cast<uint8_t>(200 * k)});
+    if (k > 0.0f) {
+        WorldFx fx(ctx);
+        for (float x = b.x + 5.0f; x < b.right(); x += 11.0f)  // its drips (the capsules of object_fx)
+            fx.bar({x + 1.0f, b.bottom()}, {x + 1.0f, b.bottom() + 3.0f + 6.0f * k}, 2.0f, Color{170, 230, 255, static_cast<uint8_t>(200 * k)}, BlendMode::Alpha);
+    }
     ctx.lights.add(b.center(), std::max(b.w, b.h) * 0.6f, Color{150, 215, 245, 255});
 }
 
@@ -156,7 +157,7 @@ void VanishFloorEntity::render(RenderContext& ctx) {
         const Rect r{box.x + tw * static_cast<float>(i), box.y, tw, box.h};
         const Tile t = i < tiles_.size() ? tiles_[i] : Tile{};
         if (t.gone >= 0.0f && !ctx.editor) {
-            ctx.r.drawWorldRect(r, Color{200, 160, 255, 40}, 1.0f);
+            WorldFx(ctx).zone(r, Color{200, 160, 255, 40}, BlendMode::Alpha);
             continue;
         }
         // A violet crystal (one of three); it pales and shakes once stepped on.
@@ -313,14 +314,15 @@ void CurrentEntity::render(RenderContext& ctx) {
         return;
     }
     const Vec2 d = currentDir(obj_.propStr("dir", "right"));
-    ctx.r.fillWorldRect(box, c.withAlphaF(live ? 0.06f : 0.02f));
+    WorldFx fx(ctx);
+    fx.zone(box, c.withAlphaF(live ? 0.06f : 0.02f), BlendMode::Alpha);
     if (!live) {
         // A jet between two beats: a few bubbles along its mouth, more as it comes.
         if (warn_ > 0.0f)
             for (float y = box.y + 6.0f; y < box.bottom(); y += 16.0f)
                 for (float x = box.x + 6.0f; x < box.right(); x += 32.0f) {
                     const float j = std::sin(ctx.time * 9.0f + x * 0.3f + y * 0.7f);
-                    ctx.r.fillWorldRect({x + j * 2.0f, y, 3.0f, 3.0f}, c.withAlphaF(0.2f + 0.5f * warn_));
+                    fx.dot({x + j * 2.0f + 1.5f, y + 1.5f}, 1.8f, c.withAlphaF(0.2f + 0.5f * warn_));  // a bubble
                 }
         if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
         return;
@@ -334,7 +336,7 @@ void CurrentEntity::render(RenderContext& ctx) {
             p = p + d * s;
             if (!box.contains(p)) continue;
             const Vec2 tail = p - d * 14.0f;
-            ctx.r.drawWorldLine(tail, p, c.withAlphaF(0.45f), 1.5f);
+            fx.bar(tail, p, 1.5f, c.withAlphaF(0.45f), BlendMode::Additive);
         }
     if (ctx.editor) ctx.r.drawWorldRect(box, c.withAlphaF(0.5f), 1.0f);
 }
@@ -418,7 +420,7 @@ void KeyDoorEntity::render(RenderContext& ctx) {
     mechart::gate(ctx, box, mechart::seedOf(id()), bars);
     const Vec2 m = box.center();
     const float g = std::min({14.0f, box.w, box.h});
-    ctx.r.fillWorldCircle(m, g * 0.6f, Color{30, 32, 44, a});
+    WorldFx(ctx).dot(m, g * 0.6f, Color{30, 32, 44, a}, BlendMode::Alpha);
     mechart::draw(ctx, "glyph_key", Rect::fromCenter(m, {g * 0.8f, g * 0.8f}), Color{c.r, c.g, c.b, a});
     ctx.lights.add(m, 40.0f, c);
 }
@@ -458,16 +460,14 @@ void PortalEntity::render(RenderContext& ctx) {
     const float rx = box.w * 0.5f, ry = box.h * 0.5f;
     // 2.181: a ring of the planet's stone around it, and an oval of rings turning inward.
     mechart::draw(ctx, "portal", Rect::fromCenter(m, {box.w * 1.3f, box.h * 1.3f}), mechart::metal(look_, {210, 205, 220, 255}));
+    WorldFx fx(ctx);
     for (int k = 0; k < 4; ++k) {
+        // The rings of object_fx (« frost_ring »: radius about 27 of its 32), squashed to the portal's oval.
         const float f = 1.0f - std::fmod(t_ * 0.6f + k * 0.25f, 1.0f);
-        const int seg = 24;
-        for (int s = 0; s < seg; ++s) {
-            const float a0 = 6.2831853f * s / seg, a1 = 6.2831853f * (s + 1) / seg;
-            ctx.r.drawWorldLine({m.x + std::cos(a0) * rx * f, m.y + std::sin(a0) * ry * f},
-                                {m.x + std::cos(a1) * rx * f, m.y + std::sin(a1) * ry * f}, c.withAlphaF(0.3f + 0.5f * f), 1.5f);
-        }
+        const float q = 32.0f / 27.0f;
+        fx.sprite(WorldFx::Sheet::Objects, "frost_ring", 0, m, {2.0f * rx * f * q, 2.0f * ry * f * q}, c.withAlphaF(0.3f + 0.5f * f), BlendMode::Additive);
     }
-    ctx.r.fillWorldCircle(m, std::min(rx, ry) * 0.35f, c.withAlphaF(0.5f + 0.4f * flash_));
+    fx.dot(m, std::min(rx, ry) * 0.35f, c.withAlphaF(0.5f + 0.4f * flash_));
     ctx.lights.add(m, std::max(rx, ry) * (1.4f + flash_), c);
 }
 
