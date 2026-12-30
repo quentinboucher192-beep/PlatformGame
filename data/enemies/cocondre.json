@@ -1,0 +1,99 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cocondre",
+  "name": "Cocondre",
+  "description": "Un sac de soie bourré de poussière qui rampe sur ses fils. Abattu, il laisse un cocon : brise-le avant qu'une Fileuse en sorte.",
+  "family": "ground",
+  "animation": "animations/cocondre.json",
+  "size": [
+    20,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 20,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 180,
+  "attackRange": 150,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat_de_poussiere",
+      "name": "Crachat de poussière",
+      "type": "arc",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 1,
+      "projectileSpeed": 150,
+      "lead": 0.2,
+      "origin": [
+        6,
+        -10
+      ],
+      "slow": 0.6,
+      "slowDuration": 1.0,
+      "knockback": 120,
+      "projectile": "flocon",
+      "gravity": 380,
+      "projectileRadius": 5,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_puff.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#c8d0ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "egg": {
+    "hatchSeconds": 5,
+    "hp": 3,
+    "anim": "egg",
+    "size": [
+      14,
+      14
+    ],
+    "rageId": "fileuse"
+  },
+  "outremonde": "galeries"
+}
