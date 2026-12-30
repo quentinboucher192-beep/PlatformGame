@@ -93,7 +93,7 @@
       "spread": 8,
       "projectileSpeed": 60,
       "knockback": 150,
-      "projectile": "pollen"
+      "projectile": "souffle_elytre"
     }
   ],
   "powers": {
@@ -129,8 +129,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_racines.wav",
+    "alert": "sounds/roar_racines.wav"
   },
   "boss": {
     "title": "LE LUCANE, CORNES DE CERF",

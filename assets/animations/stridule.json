@@ -1,0 +1,14 @@
+{
+  "texture": "sprites/enemies/stridule.png",
+  "frameWidth": 38,
+  "frameHeight": 32,
+  "pivot": [19, 32],
+  "clips": {
+    "idle": {"row": 0, "count": 5, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 5, "fps": 10, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.2, 0.22, 0.24, 0.24], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.2, 0.25, 0.3, 0.35], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 4, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 5, "count": 5, "durations": [0.1, 0.12, 0.14, 0.16, 0.3], "loop": false}
+  }
+}

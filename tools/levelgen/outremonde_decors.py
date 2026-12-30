@@ -184,6 +184,23 @@ DECORS = {
              "scroll": [-12, 0], "foreground": True, "tint": "#ffffffb0"},
         ],
     },
+    # Les Galeries de poussière: the dark of the galleries, the mouths of far tunnels and their cold glow, pillars of dust and
+    # their webs, the drifts below; motes of dust drift in front. Drawn by tools/assetgen/environment/outremonde_galeries.py.
+    "galeries": {
+        "material": "packed_dust",
+        "platform": "silk_beam",
+        "backgroundColor": "#0a0908",
+        "ambientLight": "#c8c0b4",
+        "background": [
+            {"texture": "backgrounds/outremonde_galeries/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_galeries/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_galeries/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_galeries/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#0a0908", "fillBelow": "#2a241e"},
+            {"texture": "backgrounds/outremonde_galeries/fg_poussiere.png", "factor": [1.15, 1.0], "offset": [0, 0],
+             "scroll": [-6, 2], "foreground": True, "tint": "#ffffff90"},
+        ],
+    },
     "cristal": {
         "material": "crystal_rock",
         "platform": "crystal_ledge",

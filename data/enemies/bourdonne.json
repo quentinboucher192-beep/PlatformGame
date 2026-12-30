@@ -45,7 +45,7 @@
       "homing": 1.6,
       "projectileRadius": 5,
       "knockback": 130,
-      "projectile": "pollen",
+      "projectile": "pelote_pollen",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav"
     },
@@ -68,7 +68,7 @@
       "homing": 1.6,
       "projectileRadius": 5,
       "knockback": 130,
-      "projectile": "pollen",
+      "projectile": "pelote_pollen",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
       "outremondeDes": 2

@@ -44,7 +44,7 @@
       "duration": 3.0,
       "projectileRadius": 5,
       "knockback": 150,
-      "projectile": "pollen"
+      "projectile": "grain_pollinelle"
     },
     {
       "id": "couronne_pleine",
@@ -64,7 +64,7 @@
       "duration": 3.0,
       "projectileRadius": 5,
       "knockback": 150,
-      "projectile": "pollen",
+      "projectile": "grain_pollinelle",
       "outremondeDes": 2
     }
   ],

@@ -33,11 +33,13 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_nuages.json",    // ... la Mer de nuages (bise), 2.236
     "animations/outremonde_projectiles_berger.json",    // ... le Berger des lunes (agnelune, lune_pleine, eclat_lune, etoile), 2.237
     "animations/outremonde_projectiles_nuages_boss.json",  // ... les boss de la Mer de nuages (fil_noir, etincelle_orage, goutte_brume, bulle_brume), 2.240
+    "animations/outremonde_projectiles_galeries.json",  // ... les Galeries de poussière (flocon, fil, ecaille, lueur)
     "animations/outremonde_projectiles_archipel.json",  // ... l'Archipel des lunes (lunette, hamecon, comete, motte)
     "animations/outremonde_projectiles_coeur.json",     // ... le Cœur de l'Outremonde (fil_coeur, perle_huit, goutte_coeur)
     "animations/outremonde_projectiles_ciel.json",      // ... le Ciel des épaves (boulet, tonnelet, feu_follet, rafale, ancre, mitraille, boulet_rame)
     "animations/outremonde_projectiles_jardins.json",   // ... les Jardins à l'envers (goutte_montante, petale, graine_lourde)
     "animations/outremonde_projectiles_cristal.json",   // ... les Cavernes de cristal (eclat_prisme), préparées en 2.24x
+    "animations/outremonde_projectiles_racines_tirs.json",  // ... les Racines : les tirs propres de ceux qui prenaient ceux de la campagne
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
 std::vector<std::shared_ptr<AnimationSet>> moreProjectileSheets(ResourceManager& res);
