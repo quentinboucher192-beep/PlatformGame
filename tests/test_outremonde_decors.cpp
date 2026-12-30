@@ -43,9 +43,9 @@ namespace {
 constexpr float kStep = 1.0f / 120.0f;
 constexpr int kW = 480, kH = 270;  // the game's own view, one screen pixel a world pixel
 
-const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs"};  // 2.235 : la Mer de nuages ; les Lacs du dessous
-const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone"};
-const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge"};
+const char* const kRegions[] = {"conduits", "sables", "forge", "nuages", "lacs", "coeur"};  // 2.235 : la Mer de nuages ; les Lacs du dessous ; le Cœur
+const char* const kMaterials[] = {"conduit_iron", "hollow_sandstone", "drowned_slag", "cloud_bank", "pale_limestone", "heart_stone"};
+const char* const kStyles[] = {"conduit_pipe", "sand_shelf", "forge_grate", "cloud_puff", "calcite_ledge", "braid_ledge"};
 constexpr int kFirstRow = 8;  // of platforms.png: after sanctum_ledge (7), in the order of the regions
 
 /// The window and the services a picture needs, once for the whole file.
@@ -251,12 +251,12 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     l.objects.clear();
     l.bounds = {0.0f, 0.0f, 480.0f, 160.0f};
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
-        const float x = 16.0f + 112.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles
+        const float x = 16.0f + 80.0f * static_cast<float>(i);  // on the 16-pixel grid of the tiles; six walls in 480 px
         CHECK(TerrainRenderer::supportsMaterial(kMaterials[i]));
         CHECK(offers(solid, "material", kMaterials[i]));
         CHECK(offers(oneway, "style", kStyles[i]));
         CHECK(rows && jget<int>((*rows)["styles"], kStyles[i], -1) == kFirstRow + i);
-        l.objects.push_back(thing("mur" + std::to_string(i), "solid", {x, 64.0f, 80.0f, 80.0f}, {{"material", kMaterials[i]}, {"decorTop", false}}));
+        l.objects.push_back(thing("mur" + std::to_string(i), "solid", {x, 64.0f, 64.0f, 80.0f}, {{"material", kMaterials[i]}, {"decorTop", false}}));
         l.objects.push_back(thing("pont" + std::to_string(i), "oneway", {x + 16.0f, 16.0f, 48.0f, 16.0f}, {{"style", kStyles[i]}}));
     }
     TerrainRenderer terrain;
@@ -272,7 +272,7 @@ TEST_CASE("outremonde decors: the three materials and the three platforms are dr
     if (got.w != 480 || sheet.w != 48) return;
     auto same = [](const uint8_t* a, const uint8_t* b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; };
     for (int i = 0; i < static_cast<int>(std::size(kStyles)); ++i) {
-        const int x0 = 16 + 112 * i;
+        const int x0 = 16 + 80 * i;
         // The tile in the middle of the wall (full on every side): one of the 16 insides of ITS sheet, never ruin_stone's.
         auto insideOf = [&](const Image& tiles) {
             for (int v = 0; v < 16; ++v) {
@@ -317,6 +317,7 @@ TEST_CASE("outremonde decors: the generators' files and the looks are up to date
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_sables.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_forge.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/assetgen/environment/outremonde_lacs.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
+    CHECK(std::system("python3 tools/assetgen/environment/outremonde_coeur.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
     CHECK(std::system("python3 tools/levelgen/outremonde_decors.py --check > " COSMIC_DECORS_NULL " 2>&1") == 0);
 }
 

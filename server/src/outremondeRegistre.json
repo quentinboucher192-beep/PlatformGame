@@ -144,6 +144,10 @@
  "recoinFosse": 32,
  "regions": [
   {
+   "id": "coeur",
+   "name": "Cœur de l'Outremonde"
+  },
+  {
    "id": "conduits",
    "name": "Conduits"
   },
