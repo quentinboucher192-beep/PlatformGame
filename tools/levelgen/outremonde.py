@@ -51,6 +51,10 @@ from sylvanox_common import flora, vines
 import outremonde_decors
 import outremonde_formes
 import outremonde_retouches
+import outremonde_sables  # 2.239: Les Sables creux, their rooms (REGION_MODULES)
+import outremonde_forge  # 2.239: La Forge noyée, its rooms
+import outremonde_nuages_boss  # 2.240: the bosses of the Mer de nuages, their arenas (SALLES)
+import outremonde_secrets  # 2.243: the nooks a form alone reaches, in every room
 
 options, proofs = sys.argv[1:], None  # proofs: where the types' declarations go
 if "--preuves" in options:
@@ -59,9 +63,16 @@ if "--preuves" in options:
         sys.exit("--preuves needs the file to write. Nothing was written.")
     proofs = options[i + 1]
     del options[i:i + 2]
+ouvrir = set()  # 2.239: --ouvrir sables / forge, a region tried before its release
+while "--ouvrir" in options:
+    i = options.index("--ouvrir")
+    if i + 1 == len(options) or options[i + 1] not in ("sables", "forge") or "--freeze" in options:
+        sys.exit("--ouvrir needs sables or forge, and never goes with --freeze. Nothing was written.")
+    ouvrir.add(options[i + 1])
+    del options[i:i + 2]
 unknown = sorted(set(options) - {"--freeze", "--accept-lost"})
 if unknown:
-    sys.exit("unknown option: %s (only --freeze, --accept-lost and --preuves <file>). Nothing was written." % " ".join(unknown))
+    sys.exit("unknown option: %s (only --freeze, --accept-lost, --preuves <file> and --ouvrir <région>). Nothing was written." % " ".join(unknown))
 
 random.seed(2191)
 
@@ -653,10 +664,29 @@ DELIVERED = [[
     "...RRRbbRRaaRRRccRRBB..",  # 2.237 : la bergerie (B), l'arène du Berger des lunes, au bout de la Mer de nuages
     "...RRRRRRRRRRRRccRRR...",
 ]]
+SABLES, SABLE = 60, ("hollow_sandstone", "sand_shelf")  # 2.239 : la première rangée des Sables creux, sa roche et ses corniches
+FORGE, FORGEE = 65, ("drowned_slag", "forge_grate")  # 2.239 : la première rangée de la Forge noyée, sa roche et ses grilles
+# 2.239: a region of its own module brings its rows (GRILLE, from its first row SABLES or FORGE; the rows between are rock)
+# once it is open (OUVERTE), or with --ouvrir <id> to try it before its release (never with --freeze).
+for mod, premiere in ((outremonde_sables, SABLES), (outremonde_forge, FORGE)):
+    if mod.GRILLE and (mod.OUVERTE or mod.ID in ouvrir):
+        assert len(GRID) <= premiere and all(len(r) == len(GRID[0]) for r in mod.GRILLE), mod.ID
+        GRID += ["." * len(GRID[0])] * (premiere - len(GRID)) + mod.GRILLE
 GY, GX = len(GRID), len(GRID[0])
 W, H = GX * CW + 2, GY * CH + 2
 ROCK, BRANCH = RACINE = "root", "root_branch"
 NUAGES, NUAGE = 53, ("cloud_bank", "cloud_puff")  # 2.235 : la première rangée de la Mer de nuages, sa roche et ses plateformes
+# 2.239 : les régions bâties par leurs propres salles (room_nuages ; outremonde_sables.py, outremonde_forge.py) : ni types du
+# catalogue, ni décor, coffres de LIVRES, créatures, embuscades ou mécanismes des Racines.
+PROPRES = ("nuages", "sables", "forge")
+ARENES = ("bergerie", "palais", "fonderie")  # the guardians' arenas added after the first release: a door on their side
+
+
+def matiere(cy):
+    """The rock and the platforms of a row of the grid: its region's."""
+    return FORGEE if cy >= FORGE else SABLE if cy >= SABLES else NUAGE if cy >= NUAGES else RACINE
+
+
 DOOR_H, HOLE_W = 7, 6
 HAUT_DEPUIS, HAUT = 3, 22  # 2.202 : entre deux salles de cette livraison ou des suivantes, une porte sur trois en haut du mur
 
@@ -693,6 +723,10 @@ def named(grid):
                 room_of[(cx, cy)] = "antre"
             elif ch == "B":
                 room_of[(cx, cy)] = "bergerie"
+            elif ch == "Q":
+                room_of[(cx, cy)] = "palais"  # 2.239: the den of La Reine des sables
+            elif ch == "F":
+                room_of[(cx, cy)] = "fonderie"  # 2.239: the den of Le Fondeur
             elif ch == "R":
                 room_of[(cx, cy)] = "r%d_%d" % (cx - seuil[0], cy - seuil[1])
             elif ch.islower() and (cx, cy) not in room_of:
@@ -710,7 +744,7 @@ def named(grid):
                              "touching each other take two letters). Nothing was written." % (rid, len(group), ch))
                 room_of.update(dict.fromkeys(sorted(group), rid))  # in order: the draws of its passages follow it
             elif ch != "." and (cx, cy) not in room_of:
-                sys.exit("GRID has \"%s\" (column %d, row %d): only \".\", S, A, B, R and the lowercase letters of the groups. Nothing was written." % (ch, cx, cy))
+                sys.exit("GRID has \"%s\" (column %d, row %d): only \".\", S, A, B, Q, F, R and the lowercase letters of the groups. Nothing was written." % (ch, cx, cy))
     return seuil, room_of
 
 
@@ -739,8 +773,9 @@ for c, r in sorted(room_of.items()):
 # along rows of the grid: COUPES[i] is the first row of the file FICHIERS[i + 1]. A file keeps the world's frame (nothing
 # moves) and the wall between two files is in both (the floor of the one above, the ceiling of the one below). The only
 # way from one file to the next is a pair of pipes (coudre).
-COUPES = [34, 53]  # 2.235 : la Mer de nuages, troisième fichier, de la rangée NUAGES au bas du monde
-FICHIERS = [("seuil", "outremonde.json"), ("profondeurs", "profondeurs.json"), ("nuages", "nuages.json")]  # (id in the index, file in data/outremonde)
+COUPES = [34, 53, SABLES, FORGE]  # 2.235 : la Mer de nuages, troisième fichier ; 2.239 : les Sables creux, la Forge noyée
+FICHIERS = [("seuil", "outremonde.json"), ("profondeurs", "profondeurs.json"), ("nuages", "nuages.json"), ("sables", "sables.json"),
+            ("forge", "forge.json")]  # (id in the index, file in data/outremonde)
 COUPES = [c for c in COUPES if c < len(GRID)]
 
 
@@ -1103,9 +1138,9 @@ def pousser(release):
     todo = sorted(r for r in cells_of if age[r] == release)
     while todo:
         for halte in True, False:  # a couture opens in a halte (a balise room: no ambush) if one is there, else anywhere
-            hosts = {r: sorted(n for n in adj.get(r, ()) if n in parent and n not in ["antre", "bergerie"] + hidden
+            hosts = {r: sorted(n for n in adj.get(r, ()) if n in parent and n not in ["antre", *ARENES] + hidden
                                  and (fichier_de(n) == fichier_de(r) or (fichier_de(r) not in cousus and (n in balises or not halte)))
-                                 and (r != "bergerie" or horizontal(n, r))  # by a door on its side: the arena's landing
+                                 and (r not in ARENES or horizontal(n, r))  # by a door on its side: the arena's landing
                                  and possibles(frozenset((n, r)), release)) for r in todo}
             r = next((r for r in todo if hosts[r]), None)
             if r:
@@ -1124,7 +1159,7 @@ def pousser(release):
         else:
             relier(frozenset((r, p)))
         todo.remove(r)
-        if r != "bergerie" and (r in (c[1] for c in cousus.values()) or not near(r, 3) & balises):
+        if r not in ARENES and (r in (c[1] for c in cousus.values()) or not near(r, 3) & balises):
             balises.add(r)  # the room below a couture is a halte: a balise on each side
 
 
@@ -1138,14 +1173,14 @@ LEVE = 3
 def seuil_porte(cy, sol):
     """Where Nova's feet are in a door of a cell of row cy standing on row sol: in the Nuages, a door at the bottom of its
     cell (a floor's level: every row a multiple of CH) has its sill LEVE tiles up; a raised door (HAUT) stays as it is."""
-    return sol - LEVE if cy >= NUAGES and sol % CH == 0 else sol
+    return sol - LEVE if NUAGES <= cy < SABLES and sol % CH == 0 else sol
 
 
 def murs():
     """Walls, ceilings, the rock of the empty cells, the world's border."""
     global ROCK, BRANCH
     for cy in range(GY):
-        ROCK, BRANCH = NUAGE if cy >= NUAGES else RACINE  # 2.235 : les bancs de nuage de la Mer de nuages
+        ROCK, BRANCH = matiere(cy)  # 2.235 : les bancs de nuage de la Mer de nuages ; 2.239 : les grès, les scories
         for cx in range(GX):
             x0, y0, x1, y1 = cell_box((cx, cy))
             r = room_of.get((cx, cy))
@@ -1180,7 +1215,7 @@ def murs():
             elif room_of.get((cx, cy - 1)) != r:
                 L.solid(x0, y0, x1, y0 + 2, ROCK)
     for k, (y0, y1) in enumerate(bandes()):  # each file its right border and the floor under its last row
-        ROCK, BRANCH = NUAGE if y0 >= NUAGES * CH else RACINE
+        ROCK, BRANCH = matiere(y0 // CH)
         L.solid(GX * CW, y0, W, y1, ROCK, deco=False)
         force[L.solid(0, y1 - 2, W, y1, ROCK)] = k  # in the band of the next file's ceiling: the file above's own floor
     ROCK, BRANCH = RACINE
@@ -1815,8 +1850,16 @@ def room_bergerie(R):
 
 
 def region(r):
-    return "seuil" if r == "seuil" else "nuages" if cells_of[r][0][1] >= NUAGES else "racines"
+    if r == "seuil":
+        return "seuil"
+    cy = cells_of[r][0][1]
+    return "forge" if cy >= FORGE else "sables" if cy >= SABLES else "nuages" if cy >= NUAGES else "racines"
 
+
+# 2.239: a region built by its own module: batir(R, G) an ordinary room (its passages and balise laid), peupler(R, G, m) its
+# creatures (their count), antre(R, G) its guardian's den. G is this generator itself (L, T, rooms, R.take, shards_over...).
+REGION_MODULES = {"sables": outremonde_sables, "forge": outremonde_forge}
+G = sys.modules[__name__]
 
 K = outremonde_salles.K(L=L, T=T, ROCK=ROCK, BRANCH=BRANCH, DOOR_H=DOOR_H, HOLE_W=HOLE_W, floor_spots=floor_spots, tiers=tiers,
                         foe=foe, enemy_kind=enemy_kind, zone=zone, shards_over=shards_over, rooms=rooms, depth=depth, age=age,
@@ -2011,7 +2054,7 @@ def batir(rid):
     """Lays a room: release by release, hearts and corniches count as before."""
     global hearts, corniches, ROCK, BRANCH
     R = rooms[rid]
-    ROCK, BRANCH = NUAGE if region(rid) == "nuages" else RACINE
+    ROCK, BRANCH = matiere(cells_of[rid][0][1])
     first = len(d["objects"])
     random.seed("outremonde 2191 " + rid)  # a room laid out again leaves the others as they were (and their saved ids)
     kind = "salle"
@@ -2039,6 +2082,9 @@ def batir(rid):
     elif rid == "bergerie":
         room_bergerie(R)
         kind = "gardien"
+    elif rid in ("palais", "fonderie"):  # 2.239: the den of a region of its own module
+        REGION_MODULES[region(rid)].antre(R, G)
+        kind = "gardien"
     elif rid == dash_room:
         room_sanctuaire(R, "dash", "Le Dash : fonce dans les murs de cristal pour les briser.")
         kind = "sanctuaire"
@@ -2049,8 +2095,16 @@ def batir(rid):
         reserve_links(R)
         if rid in balises:
             poser_balise(R)
-        room_nuages(R)
+        if rid in outremonde_nuages_boss.SALLES:  # 2.240: a boss of the Nuages, its arena over the black hole
+            outremonde_nuages_boss.arene(R, G)
+        else:
+            room_nuages(R)
         mer_tard(R)
+    elif region(rid) in REGION_MODULES:  # 2.239: tools/levelgen/outremonde_<région>.py
+        reserve_links(R)
+        if rid in balises:
+            poser_balise(R)
+        REGION_MODULES[region(rid)].batir(R, G)
     elif rid in hidden:
         p = parent[rid]
         side_door = [side for side, _ in R.doors]
@@ -2094,11 +2148,12 @@ def batir(rid):
         # shortcut: a floor laid out again may have only a dozen free places (12 shards at most in a room released, 16 in a new one), a kind of room much richer needs a second row
         for x in clear[:max(0, owed)]:  # on its floor
             L.shard(x + 1, R.F - 1.5)
-    if rid not in hidden and not R.fiche and region(rid) != "nuages":
+    if rid not in hidden and not R.fiche and region(rid) not in PROPRES:
         decorate(R)
     ROCK, BRANCH = RACINE
+    vers = sorted({region(n) for k in links if rid in k for n in k} - {region(rid)})  # 2.239: the admin mode, « → région »
     meta_rooms.append({"id": rid, "rect": rect, "region": region(rid), "kind": kind, **(R.fiche or {}),
-                       **({"reussie": R.reussie} if R.reussie else {}), "arrivee": arrivee(R)})
+                       **({"reussie": R.reussie} if R.reussie else {}), "arrivee": arrivee(R), **({"vers": vers} if vers else {})})
 
 
 blanc = 0, 0
@@ -2154,7 +2209,7 @@ for release in range(1, max(age.values()) + 1):
     pousser(release)
     reservees[release] = reserver(release)
     for rid in sorted((r for r in rooms if age[r] == release), key=lambda r: (depth[r], r)):
-        if rid not in reservees[release] and region(rid) != "nuages":  # the catalogue has no type for the Nuages yet
+        if rid not in reservees[release] and region(rid) not in PROPRES:  # the catalogue has no type for them yet
             typer(rooms[rid])
     a_blanc(release)
 murs()
@@ -2189,7 +2244,8 @@ for rid in sorted(rooms):
 
 # 2.192, étape 2 : les coffres à clés, leurs clés, l'Épicerie (dans les places restées libres : rien d'autre ne bouge).
 # Those delivered are written in LIVRES; those of a release to come are drawn, among the rooms no type has built.
-om_objets, drawn = outremonde_om_objets.poser(L, rooms, depth, age, [m["id"] for m in meta_rooms if m["kind"] == "salle" and "type" not in m and m["region"] != "nuages"], floor_spots)
+outremonde_secrets.poser(G)  # 2.243: after every room is laid; new ids only, nothing delivered moves
+om_objets, drawn = outremonde_om_objets.poser(L, rooms, depth, age, [m["id"] for m in meta_rooms if m["kind"] == "salle" and "type" not in m and m["region"] not in PROPRES], floor_spots)
 if drawn and "--freeze" in sys.argv:
     sys.exit("The chests and the keys of the release %s are not in LIVRES (outremonde_om_objets.py) yet: run without --freeze\n"
              "and copy there what is printed. Nothing was written." % ", ".join(map(str, drawn)))
@@ -2460,7 +2516,8 @@ peuples = [0, 0]
 for m in meta_rooms:
     R = rooms.get(m["id"])
     if m["kind"] == "salle" and m.get("type") != "halte" and m["id"] not in hidden and R.balise is None:
-        n = peupler_nuages(R) if m["region"] == "nuages" else peupler(R, m)
+        n = peupler_nuages(R) if m["region"] == "nuages" else REGION_MODULES[m["region"]].peupler(R, G, m) if m["region"] in REGION_MODULES \
+            else peupler(R, m)
         peuples[0] += n > 0
         peuples[1] += n
 print("créatures à la découverte : %d de plus dans %d salles" % (peuples[1], peuples[0]))
@@ -2471,7 +2528,7 @@ embuscades = 0
 for m in meta_rooms:
     R = rooms.get(m["id"])
     if m["kind"] == "salle" and "type" not in m and m["id"] not in hidden and R.balise is None and depth.get(m["id"], 0) >= EMBUSCADE_DES \
-            and m["region"] != "nuages":
+            and m["region"] not in PROPRES:
         if embuscade(R):
             m["reussie"] = R.reussie
             embuscades += 1
@@ -2571,7 +2628,7 @@ _refaits = {id(o) for R in rooms.values() if R.ombre for o in R.objets}
 _avant = indexer([o for o in d["objects"] if id(o) not in _refaits] + [o for R in rooms.values() for o in R.ombre]) if _refaits else _index
 for m in meta_rooms:
     R = rooms.get(m["id"])
-    if m["kind"] == "salle" and m["id"] not in hidden and m["region"] != "nuages":  # 2.235 : les mécanismes des Racines
+    if m["kind"] == "salle" and m["id"] not in hidden and m["region"] not in PROPRES:  # 2.235 : les mécanismes des Racines
         vus, mine = set(), []
         for cx in range(R.x0 // CW, R.x1 // CW):
             for cy in range(R.y0 // CH, R.y1 // CH):
@@ -2623,6 +2680,9 @@ meta["outremonde"] = {
         {"id": "seuil", "name": "Le Seuil", "color": "#f2c36b"},
         {"id": "racines", "name": "Les Racines suspendues", "color": "#6fd58a"},
         {"id": "nuages", "name": "La Mer de nuages", "color": "#a8a6e8", **outremonde_decors.region_fields("nuages")},
+        *({"id": i, "name": n, "color": c, **outremonde_decors.region_fields(i)}  # 2.239: once the region has rooms
+          for i, n, c in (("sables", "Les Sables creux", "#e0b46a"), ("forge", "La Forge noyée", "#e0603a"))
+          if any(region(r) == i for r in rooms)),
     ],
     "rooms": meta_rooms,
     "passages": passages,

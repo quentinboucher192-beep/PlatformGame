@@ -35,6 +35,7 @@ struct Monde {
             std::vector<std::string> boss;  // the creatures of its bosses (EnemyDefinition ids)
             std::vector<std::string> gardiens;  // 2.232: their objects' ids, in the same order (empty: not said)
             float force = 1.0f;  // 2.216: of its other creatures (« force », 1 to 4): HP and blows × it, attacks (f + 1) / 2 as often
+            std::vector<std::string> vers;  // 2.239: the other regions its passages lead to (the admin mode: « → région »)
         };
         std::vector<Salle> liste;
     };

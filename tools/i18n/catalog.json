@@ -90607,6 +90607,12 @@
    ]
   },
   {
+   "fr": "Passages entre régions",
+   "where": [
+    "ui/screens/OutremondeAdmin.cpp"
+   ]
+  },
+  {
    "fr": "Passages qu'elle seule prend",
    "where": [
     "server/site/outremonde.js"
