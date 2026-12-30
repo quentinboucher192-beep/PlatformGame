@@ -2704,7 +2704,19 @@ def batir(rid):
         reserve_links(R)
         if rid in balises:
             poser_balise(R)
-        REGION_MODULES[region(rid)].batir(R, G)
+        # 800 salles par région: a room delivered is drawn by its module with the passages it was delivered with, as it was;
+        # those added since (a band under it) come after, by their stairs only (ouvrir_tard), like a plain room's.
+        # Its neighbours too (a module draws a room unlike those beside it): those of its release or before.
+        tous, voisines = (R.doors, R.holes), way.get(rid)
+        R.doors, R.holes = R.doors[:R.own[0]], R.holes[:R.own[1]]
+        if voisines is not None:
+            way[rid] = type(voisines)(n for n in voisines if age.get(n, 0) <= age[rid])
+        try:
+            REGION_MODULES[region(rid)].batir(R, G)
+        finally:
+            R.doors, R.holes = tous
+            if voisines is not None:
+                way[rid] = voisines
     elif rid in hidden:
         p = parent[rid]
         side_door = [side for side, _ in R.doors]
