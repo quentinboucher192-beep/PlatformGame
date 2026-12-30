@@ -134,13 +134,13 @@ def _plan(R, G):
 def _iles(S, a, b, poche=False):
     """G: islands of slag between pits of lava, geysers in some pits. Each pit is held by the islands on its sides."""
     R, rng, F = S.R, S.rng, S.R.F
-    poche_faite = not poche or b - a < 34
+    poche_faite = not poche or b - a < 28
     x, h = a, 3
     pits = []
     while True:
         reste = b - x
-        if not poche_faite and reste >= 34 and x - a >= 6 and rng.random() < 0.5:
-            x = _ile_creuse(S, x, h)
+        if not poche_faite and reste >= 25 and x - a >= 4:  # by the first pit, where it fits
+            x = _ile_creuse(S, x)
             poche_faite = True
         else:
             w = rng.randint(4, 7)
@@ -164,23 +164,35 @@ def _iles(S, a, b, poche=False):
             S.geyser((p0 + p1) / 2, rng.choice((4, 5)), rng.uniform(2.6, 4.2), rng.uniform(0, 3), jet=rng.uniform(1.0, 1.6))
 
 
-def _ile_creuse(S, x, h):
+def _ile_creuse(S, x, sens=1, mur=False):
     """An island holding a pocket, and the pocket another (SECRETS): one walks into its flank just over the lava, at the
-    level of the pit before it (a secret wall from the floor up to its roof). 18 tiles wide, its top 8 tiles up."""
-    R, F, L, G = S.R, S.R.F, S.L, S.G
-    top = F - 8
-    S.bloc(x + 1, top, x + 18, F - 6)  # its roof
-    S.bloc(x + 16, F - 6, x + 18, F)  # its far end
-    L.fake_wall(x, top, x + 1, F, G.ROCK)  # its flank, by the pit: the way in
-    L.fake_wall(x + 10, F - 6, x + 11, F, G.ROCK)  # the wall between the two pockets
-    R.take(x, top, x + 18, F)
-    S.appuis.append((x, x + 18, top))
-    S.iles.append((x + 1, x + 17, top))
-    S.eclats(x + 2, x + 9, F - 1.5, 5)
-    cle = (x + 11, x + 16, F)
-    S.poches.append(cle)
-    S.L.light(x + 5, F - 3, LAVE, 70, 0.2)
-    return x + 18
+    level of the pit before it (a secret wall from the floor up to its roof). `x`: that flank, the island going `sens`
+    (1: to the right); 18 tiles wide, its top 8 tiles up; against a wall (`mur`), 16, the wall closing it. Returns its far
+    edge."""
+    F, L, G = S.R.F, S.L, S.G
+    top, n = F - 8, 16 if mur else 18
+    span = lambda u, v: (x + u, x + v) if sens > 0 else (x - v, x - u)  # [u, v) tiles from the flank, inward
+    a, b = span(1, n)
+    S.bloc(a, top, b, F - 6)  # its roof
+    if not mur:
+        a, b = span(16, 18)
+        S.bloc(a, F - 6, b, F)  # its far end
+    a, b = span(0, 1)
+    L.fake_wall(a, top, b, F - 6, G.ROCK)  # its flank, by the pit: the way in, from its top down to the floor...
+    a, b = span(0, 10)
+    L.fake_wall(a, F - 6, b, F, G.ROCK)  # ... with the first pocket behind it, hidden until Nova is in it
+    a, b = span(10, 16)
+    L.fake_wall(a, F - 6, b, F, G.ROCK)  # the second, behind the first, hidden until she is in it
+    a, b = span(0, n)
+    S.R.take(a, top, b, F)
+    S.appuis.append((a, b, top))
+    S.iles.append((a + 1, b - 1, top))
+    a, b = span(2, 9)
+    S.eclats(a, b, F - 1.5, 5)
+    S.L.light((a + b) / 2, F - 3, LAVE, 70, 0.2)
+    a, b = span(11, 16)
+    S.poches.append((a, b, F))
+    return x + sens * n
 
 
 def _file(s0, s1, pitch, w):
@@ -284,28 +296,32 @@ def _perchoirs(S, n):
 
 
 def _haut(S):
-    """The upper cell of a room two cells tall: a few balconies of grates, 5 tiles apart, climbing from the stairs of its
-    passages (reserve_links: the way up is theirs), shards on the highest."""
+    """The upper cell of a room two cells tall: towers of grates zigzagging up from the islands, a step every 4 tiles
+    (the double jump), shards at the top of each; the passages up there have their own stairs (reserve_links)."""
     R, rng = S.R, S.rng
-    y, below, made = R.F - 5, [(x0, x1) for x0, x1, y in S.appuis], []
-    while y > R.Y0 + 6:
-        level = []
-        for _ in range(10):
-            if len(level) >= (2 if y > R.F - 36 else 3) or not below:
+    pieds = sorted((p for p in S.appuis if p[1] - p[0] >= 3), key=lambda p: p[0])
+    n = min(len(pieds), 1 + R.cases[0])
+    for k in range(n):
+        x0, x1, y = pieds[(2 * k + 1) * len(pieds) // (2 * n)]
+        cx, side, last = (x0 + x1) / 2, rng.choice((-1, 1)), None
+        y -= 4
+        while y > R.Y0 + 6:
+            pas = rng.randint(4, 7)
+            for dx in (side * pas, -side * pas, 0):
+                w = rng.randint(3, 5)
+                x = round(cx + dx - w / 2)
+                if R.X0 + 2 <= x and x + w <= R.x1 - 2 and S.libre(x - 1, y - 3, x + w + 1, y + 1):
+                    if last and rng.random() < 0.25:  # now and then a step that gives way
+                        S.fragile(x, x + w, y)
+                    else:
+                        S.grille(x, x + w, y, appui=False)
+                    cx, side, last = x + w / 2, -side, (x, x + w, y)
+                    break
+            else:
                 break
-            w = rng.randint(4, 6)
-            bx0, bx1 = rng.choice(below)
-            lo, hi = max(R.X0 + 2, bx0 - w - 4), min(R.x1 - w - 2, bx1 + 4)
-            x = rng.randint(lo, hi) if lo <= hi else None
-            if x is not None and S.libre(x - 3, y - 4, x + w + 3, y + 1):
-                S.grille(x, x + w, y, appui=False)
-                level.append((x, x + w))
-        if not level:
-            break
-        below, y = level, y - 5
-        made += [(x0, x1, y + 5) for x0, x1 in level]
-    for x0, x1, yy in sorted(made, key=lambda m: m[2])[:2]:
-        S.eclats(x0, x1, yy - 1.5, 2)
+            y -= 4
+        if last and last[2] < R.F - 20:
+            S.eclats(last[0], last[1], last[2] - 1.5, 3)
 
 
 # ------------------------------------------------------------------------------------------------------------- build
@@ -318,6 +334,14 @@ def batir(R, G):
         if b - a < 8:  # a few tiles of bare floor between two passages
             continue
         # A sea against a wall without a passage: a landing of slag there, the shards the crossing leads to.
+        if poche and not S.poches and b - a >= 26 and (b == R.x1 or a == R.X0):  # the pocket in the landing
+            if b == R.x1:
+                b = _ile_creuse(S, b - 16, mur=True) - 16
+                S.eclats(b + 3, b + 14, R.F - 9.5, 4)  # what the crossing leads to, seen; the rest is inside
+            else:
+                a = _ile_creuse(S, a + 16, -1, mur=True) + 16
+                S.eclats(a - 14, a - 3, R.F - 9.5, 4)
+            poche = False
         if b == R.x1 and b - a >= 20:
             S.bloc(b - 7, R.F - 5, b, R.F)
             S.appuis.append((b - 7, b, R.F - 5))
