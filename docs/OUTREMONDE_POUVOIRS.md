@@ -77,10 +77,10 @@ Le Seuil et le Cœur n'ont pas de tablette : le Seuil est la base, et tout est t
 **Ce que le plan garantit** (`--check`) :
 - **Les portes.** La Forge noyée demande la Frappe sismique : sa tablette est au fond des Sables creux, sur le chemin obligé. La Cité
   des engrenages demande le Ralenti temporel : au fond des Lacs du dessous. L'Archipel des lunes demande le Planeur : au fond des
-  Jardins à l'envers. Ordre d'ouverture calculé : Le Seuil → Les Racines suspendues → Les Conduits → Les Sables creux → La Forge noyée → Les Lacs du dessous → La Cité des engrenages → Les Jardins à l'envers → Les Galeries de poussière → L'Archipel des lunes → Le Ciel des épaves → Les Cavernes de cristal → Le Cœur de l'Outremonde. (La Lanterne des Galeries de
+  Jardins à l'envers. Ordre d'ouverture calculé : Le Seuil → Les Racines suspendues → La Mer de nuages → Les Conduits → Les Sables creux → La Forge noyée → Les Lacs du dessous → La Cité des engrenages → Les Jardins à l'envers → Les Galeries de poussière → L'Archipel des lunes → Le Ciel des épaves → Les Cavernes de cristal → Le Cœur de l'Outremonde. (La Lanterne des Galeries de
   poussière est un objet : hors de ce plan, le générateur la pose.)
 - **Un pouvoir de combat neuf avant chaque gardien**, la toute première tablette étant une attaque. Exceptions déclarées
-  (`SANS_COMBAT_NEUF`) : le Ciel des épaves et les Cavernes de cristal. Le jeu a onze pouvoirs de combat (huit d'attaque, plus Bouclier,
+  (`SANS_COMBAT_NEUF`) : la Mer de nuages (sans tablette ; son gardien, Le Berger des lunes, donne l'Hélicoptère depuis la 2.237), le Ciel des épaves et les Cavernes de cristal. Le jeu a onze pouvoirs de combat (huit d'attaque, plus Bouclier,
   Ralenti temporel et Leurre) pour onze gardiens hors Cœur ; en donner trois aux Racines — la plainte du joueur porte sur le premier
   gardien — en laisse huit pour dix.
   Ce qui compense là-bas, sans rien déplacer pour le masquer : au Ciel des épaves, Nova arrive avec la forme Hélicoptère
@@ -89,8 +89,9 @@ Le Seuil et le Cœur n'ont pas de tablette : le Seuil est la base, et tout est t
   pouvoir de COMBAT neuf, donc : c'est une limite du plan, pas une ruse.
 - **Les dépendances et les branches.** La Ruée aérienne (« avec le Dash ») n'est jamais trouvée avant le Dash (`DEPEND`). Une
   tablette qui ouvre une région est au milieu ou au fond d'une région que tout joueur traverse, jamais dans une branche : les
-  Galeries de poussière et le Ciel des épaves sont les deux branches (`FACULTATIVES`, recalculées : les régions dont le Cœur ne
-  dépend pas). Le Cœur ne donne rien, n'a pas de tablette et ne demande aucun pouvoir : les huit formes et la clé, chacune donnée
+  Galeries de poussière, l'Archipel des lunes et le Ciel des épaves sont les trois branches (`FACULTATIVES`, recalculées : les régions dont le Cœur ne
+  dépend pas). Depuis que le Berger des lunes garde la Mer de nuages et donne l'Hélicoptère (2.237), l'Archipel a son gardien à lui,
+  **La Fileuse d'orbites**, qui laisse le plan de la Lunette des marées : le Ciel des épaves ne passe plus par l'Archipel. Le Cœur ne donne rien, n'a pas de tablette et ne demande aucun pouvoir : les huit formes et la clé, chacune donnée
   par un gardien, une fois.
 - **Les trois tablettes livrées** restent dans leurs salles d'aujourd'hui (`r2_1`, `r3_4`, `r-2_3`), lues dans `outremonde.json`.
 

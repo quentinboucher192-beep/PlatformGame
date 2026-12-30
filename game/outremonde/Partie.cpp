@@ -53,6 +53,7 @@ Json Etat::toJson() const {
     if (admin >= 0 && rejouer) j["rejouer"] = true;
     if (essaiFormes) j["essaiFormes"] = true;
     if (combinaison) j["combinaison"] = true;
+    if (lanterneBraise) j["lanterneBraise"] = true;
     return j;
 }
 
@@ -134,6 +135,7 @@ Etat Etat::fromJson(const Json& j, int shards) {
     e.rejouer = e.admin >= 0 && jfield(j, "rejouer") == true;
     e.essaiFormes = jfield(j, "essaiFormes") == true;
     e.combinaison = jfield(j, "combinaison") == true;
+    e.lanterneBraise = jfield(j, "lanterneBraise") == true;
     return e;
 }
 
@@ -287,6 +289,7 @@ void Partie::demarrer(GameWorld& w, int receptacles) {
     receptacles_ = std::max(0, receptacles);
     Player& p = w.player();
     p.lavaSuit = etat.combinaison;  // simulation 50: the lava suit, once found, for every visit
+    p.lanterneBraise = etat.lanterneBraise;  // 2.242: display only
     bonusAttendu_ = p.bonusHealth = coeursMax() - p.config().maxHealth;
     p.health = etat.sante > 0 ? std::min(etat.sante, p.maxHealth()) : p.maxHealth();
     eclatsVus_ = w.stats().shards;
@@ -376,6 +379,21 @@ int Partie::donner(GameWorld& w, const std::string& id, int n) {
             WorldMessage m;
             m.text = "Combinaison de lave";
             m.subtitle = "Tu nages sous la lave comme sous l'eau, le temps de sa réserve : sa jauge se vide dans la lave et se remplit dehors.";
+            m.duration = 5.0f;
+            w.message(m);
+            w.playSound("sounds/power_unlock.wav", 0.9f);
+        }
+        return 0;
+    }
+    if (id == "lanterne_braise") {
+        // 2.242: the ember lantern, kept for good (never in the bag): under the lava her light reaches far (display only).
+        if (!etat.lanterneBraise) {
+            etat.lanterneBraise = true;
+            w.player().lanterneBraise = true;
+            modifie_ = true;
+            WorldMessage m;
+            m.text = "Lanterne de braise";
+            m.subtitle = "Sous la lave, ta lumière porte trois fois plus loin.";
             m.duration = 5.0f;
             w.message(m);
             w.playSound("sounds/power_unlock.wav", 0.9f);
@@ -761,11 +779,15 @@ bool Partie::acheter(GameWorld& w, int boutique, int article) {
         dire(w, "Tu portes déjà la combinaison de lave.");
         return false;
     }
+    if (o->id == "lanterne_braise" && etat.lanterneBraise) {
+        dire(w, "Tu as déjà la lanterne de braise.");
+        return false;
+    }
     if (etat.bourse < o->prix) {
         dire(w, "Pas assez d'éclats.");
         return false;
     }
-    if (o->id == "combinaison") {  // simulation 50: worn at once, never in the bag
+    if (portee(o->id)) {  // the suit, the ember lantern: worn at once, never in the bag
         etat.bourse -= o->prix;
         donner(w, o->id, 1);
         return true;
