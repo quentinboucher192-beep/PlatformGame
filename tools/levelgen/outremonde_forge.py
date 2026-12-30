@@ -65,6 +65,7 @@ class _Salle:
         self.appuis = []  # (x0, x1, y): the tops Nova stands on (islands, banks, grates): perches and creatures start there
         self.iles = []  # (x0, x1, y): the islands and banks wide enough for a creature of the ground
         self.fosses = []  # (x0, x1, y): the surface of each pool (its level at rest)
+        self.grilles = []  # (x0, x1, y): the grates of the crossing: a small creature of the ground keeps to one
 
     # the room's own shapes
     def bloc(self, x0, y0, x1, y1):
@@ -76,6 +77,7 @@ class _Salle:
         self.R.take(x0 - 1, y - 3, x1 + 1, y + 1)
         if appui:
             self.appuis.append((x0, x1, y))
+            self.grilles.append((x0, x1, y))
 
     def fragile(self, x0, x1, y, respawn=2.5):
         self.L.crumble(x0, y, x1 - x0, delay=0.45, respawn=respawn, style="basalt")
@@ -143,7 +145,7 @@ def _iles(S, a, b, poche=False):
             x = _ile_creuse(S, x)
             poche_faite = True
         else:
-            w = rng.randint(4, 7)
+            w = rng.randint(10, 13) if reste >= 24 and rng.random() < 0.3 else rng.randint(4, 7)  # now and then a plateau
             if reste - w < 7:  # the last one: up to the floor beyond
                 w = reste
             nh = max(3, min(6, h + rng.choice((-1, 0, 1, 1))))
@@ -381,53 +383,60 @@ def batir(R, G):
 
 
 # ------------------------------------------------------------------------------------------------------- creatures
-SOL = ("lingotin", "lingotin", "tenaillon", "gueusard", "creusard", "tenaillon")
-VOL = ("coulaile", "coulaile", "croquepalan")
+SOL = ("lingotin", "lingotin", "tenaillon", "tenaillon", "gueusard")  # the small ones of the ground
 
 
 def peupler(R, G, m):
-    """3 to 10 creatures by the size of the room, on the islands and the grates, the fliers over the lava. The Creusard
-    and the Lingotière want room around them (docs/OUTREMONDE.md « La Forge noyée »), the Roulebande a wide island far
-    from the pits."""
+    """3 to 10 creatures by the size of the room: two in three on the ground (the islands, the grates of the crossing), the
+    rest flying over the lava. The Creusard and the Lingotière want room around them, the Roulebande a plateau far from
+    the pits (docs/OUTREMONDE.md « La Forge noyée ») ; one Croquepalan at most (it steals a power)."""
     S = getattr(R, "forge", None)
     if S is None:
         return 0
-    L, T = G.L, G.T
+    L = G.L
     rng = random.Random("forge peuple " + R.id)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
     pris = []  # (x, y): one creature a spot
 
     def loin(x, y):
-        return all(abs(x - a) >= 4 or abs(y - b) >= 3 for a, b in pris)
+        return all(abs(x - a) >= 5 or abs(y - b) >= 3 for a, b in pris)
 
-    def pose(kind, x, y, patrol, **kw):
-        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5, **kw)
+    def pose(kind, x, y, patrol):
+        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
         pris.append((x, y))
 
-    poses = 0
-    iles = [i for i in S.iles if R.X0 + 6 <= i[0] and i[1] <= R.x1 - 6]
-    sol = max(1, veut * 2 // 3)
-    for x0, x1, y in rng.sample(iles, len(iles)):
+    dedans = lambda p: R.X0 + 6 <= p[0] and p[1] <= R.x1 - 6
+    larges = [i for i in S.iles if dedans(i) and i[1] - i[0] >= 10 and S.libre(i[0], i[2] - 7, i[1], i[2])]
+    petits = [p for p in S.iles + S.grilles if dedans(p) and p[1] - p[0] >= 3 and p not in larges]
+    sol, poses = max(1, veut * 2 // 3), 0
+    gros = ["lingotiere", "creusard", "roulebande"]
+    rng.shuffle(gros)
+    for x0, x1, y in rng.sample(larges, len(larges)):
+        if poses >= sol or not gros:
+            break
+        x, kind = (x0 + x1) / 2, gros.pop()
+        if kind == "roulebande" and x1 - x0 < 12:
+            kind = "lingotin"
+        if loin(x, y):
+            pose(kind, x, y, 0 if kind in ("lingotiere", "creusard") else 2)
+            poses += 1
+    for x0, x1, y in rng.sample(petits, len(petits)):
         if poses >= sol:
             break
-        w = x1 - x0
         x = (x0 + x1) / 2
-        libre_haut = S.libre(x0, y - 7, x1, y)
-        if w >= 12 and libre_haut and not any(p for p in pris if abs(p[0] - x) < 8):
-            kind = rng.choice(("lingotiere", "roulebande", "creusard"))
-        else:
-            kind = rng.choice(SOL)
-            if kind == "creusard" and (w < 8 or not libre_haut):
-                kind = "lingotin"
-        if not loin(x, y):
-            continue
-        pose(kind, x, y, 0 if kind in ("lingotiere", "creusard") else max(1, (w - 2) // 2))
-        poses += 1
+        if loin(x, y):
+            pose(rng.choice(SOL), x, y, max(0, (x1 - x0 - 2) // 2))
+            poses += 1
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 4) for y in range(R.F - 22, R.F - 7, 3)
            if S.libre(x - 1, y - 2, x + 2, y + 1)]
-    for x, y in rng.sample(air, min(len(air), veut - poses)):
+    croque = False
+    for x, y in rng.sample(air, len(air)):
+        if poses >= veut:
+            break
         if loin(x, y):
-            pose(rng.choice(VOL), x, y, 3)
+            kind = "croquepalan" if not croque and rng.random() < 0.35 else "coulaile"
+            croque = croque or kind == "croquepalan"
+            pose(kind, x, y, 3)
             poses += 1
     return poses
 
