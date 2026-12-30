@@ -244,6 +244,24 @@ TEST_CASE("geysers: a pillar of sand is harmless, lifts her on its top as it ris
     CHECK(w2.player().box.bottom() > 760.0f);  // she fell through the sand, not carried up
 }
 
+TEST_CASE("geysers: out of a flat surface only — flat ground or a pool without waves (red in the editor otherwise)") {
+    auto flat = [](std::vector<LevelObject> objs) {
+        World env;
+        GameWorld& w = env.make(level(std::move(objs)));
+        auto* g = dynamic_cast<GeyserEntity*>(w.entity("jet"));
+        CHECK(g != nullptr);
+        return g && g->onFlat();
+    };
+    const Json lava = {{"kind", "lava"}, {"columnWidth", 3}};
+    CHECK(flat({obj("jet", "geyser", {584, 784, 32, 16}, lava)}));                                             // the floor
+    CHECK(!flat({obj("jet", "geyser", {584, 684, 32, 16}, lava)}));                                            // the void
+    CHECK(!flat({obj("jet", "geyser", {584, 684, 32, 16}, lava), obj("s", "solid", {592, 700, 16, 100})}));   // too narrow a ledge
+    CHECK(!flat({obj("jet", "geyser", {584, 784, 32, 16}, lava), obj("s", "solid", {560, 790, 80, 10})}));    // sunk in the rock
+    CHECK(flat({obj("jet", "geyser", {584, 784, 32, 16}, lava), obj("a", "liquid", {400, 740, 400, 60}, {{"kind", "lava"}})}));
+    CHECK(!flat({obj("jet", "geyser", {584, 784, 32, 16}, lava),
+                 obj("a", "liquid", {400, 740, 400, 60}, {{"kind", "lava"}, {"swell", 1.0}})}));              // waves
+}
+
 TEST_CASE("waves: the surface (running right or left, standing) and its exact highest point over a span") {
     LiquidSwell s;
     s.amp = 24.0f;

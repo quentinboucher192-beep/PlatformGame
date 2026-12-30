@@ -94,6 +94,23 @@ DECORS = {
              "fillAbove": "#0b0706", "fillBelow": "#160c0b"},
         ],
     },
+    # Les Lacs du dessous: the vault of a drowned cave lit from above, its columns, still water; drops drift in front.
+    # Drawn by tools/assetgen/environment/outremonde_lacs.py.
+    "lacs": {
+        "material": "pale_limestone",
+        "platform": "calcite_ledge",
+        "backgroundColor": "#0c1018",
+        "ambientLight": "#c8d8e0",
+        "background": [
+            {"texture": "backgrounds/outremonde_lacs/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_lacs/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_lacs/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_lacs/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#0c1018", "fillBelow": "#0e1a26"},
+            {"texture": "backgrounds/outremonde_lacs/fg_gouttes.png", "factor": [1.15, 1.0], "offset": [0, -40],
+             "scroll": [-6, 0], "foreground": True, "tint": "#ffffffc0"},
+        ],
+    },
     # La Mer de nuages (2.235): dusk under the forest, its moons; the roots of the Racines hang over it, the sea of clouds
     # fills the bottom; wisps drift in front. Drawn by tools/assetgen/environment/outremonde_nuages.py.
     "nuages": {
@@ -109,6 +126,24 @@ DECORS = {
              "fillAbove": "#120f2a", "fillBelow": "#4a3f86"},
             {"texture": "backgrounds/outremonde_nuages/fg_brume.png", "factor": [1.15, 1.0], "offset": [0, -40],
              "scroll": [-10, 0], "foreground": True, "tint": "#ffffffc0"},
+        ],
+    },
+    # Le Cœur de l'Outremonde (the last region): the dark of the chamber, far away the great heart glows; the ribs of its
+    # vault, the eight threads coming down to it with their beads; the flesh of the roof above, braided roots below;
+    # spores drift in front. Drawn by tools/assetgen/environment/outremonde_coeur.py.
+    "coeur": {
+        "material": "heart_stone",
+        "platform": "braid_ledge",
+        "backgroundColor": "#1e0e2a",
+        "ambientLight": "#ecd4f0",
+        "background": [
+            {"texture": "backgrounds/outremonde_coeur/sky.png", "factor": [0.0, 0.0], "fill": True},
+            {"texture": "backgrounds/outremonde_coeur/far.png", "factor": [0.1, 0.05], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_coeur/mid.png", "factor": [0.25, 0.12], "offset": [0, 0]},
+            {"texture": "backgrounds/outremonde_coeur/near.png", "factor": [0.5, 0.2], "offset": [0, 0],
+             "fillAbove": "#12081a", "fillBelow": "#1a0c22"},
+            {"texture": "backgrounds/outremonde_coeur/fg_spores.png", "factor": [1.15, 1.0], "offset": [0, -40],
+             "scroll": [-6, 0], "foreground": True, "tint": "#ffffffb0"},
         ],
     },
     # Les Galeries de poussière: the dark of the galleries, the mouths of far tunnels and their cold glow, pillars of dust and

@@ -46,6 +46,9 @@ public:
     /// The column standing now (height 0: none) and the mouth it rises from.
     Rect column() const { return geyserColumn(mouth_, spec_.width, state_.height); }
     Vec2 mouth() const { return mouth_; }
+    /// A geyser comes out of a flat surface: a pool without waves, or flat ground under its whole mouth (the editor
+    /// outlines it in red otherwise; tests/test_liquid_containment.cpp holds the levels to it).
+    bool onFlat() const;
 
 private:
     void place(GameWorld& w, float dt);
@@ -57,6 +60,7 @@ private:
     uint32_t top_ = 0;  // a column of water: the one-way platform of its top
     bool topOn_ = false;
     float fxTimer_ = 0.0f;
+    bool flat_ = true;  // on flat ground (its mouth in no pool)
     const LiquidEntity* pool_ = nullptr;  // the pool its mouth is in (display only: the jet seen out of its surface)
 };
 

@@ -1,0 +1,83 @@
+{
+  "format": "cosmic.enemy",
+  "id": "pulsine",
+  "name": "Pulsine",
+  "description": "Une chambre du cœur qui marche sur deux piliers. Quand elle bat, le sol bat avec elle : saute au battement.",
+  "family": "heavy",
+  "animation": "animations/pulsine.json",
+  "size": [
+    24,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 1,
+  "speed": 18,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.9,
+  "detectionRange": 160,
+  "attackRange": 90,
+  "loseRange": 240,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "double_battement",
+      "name": "Double battement",
+      "type": "slam",
+      "damage": 1,
+      "range": 90,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 1.0,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 150,
+      "knockback": 220,
+      "sound": "sounds/golem_slam.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.5
+  },
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#e070ff",
+    "radius": 34
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

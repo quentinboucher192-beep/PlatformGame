@@ -159,6 +159,9 @@ class Monde:
         self.formes += [z["rect"] for r in self.d["metadata"]["outremonde"]["rooms"] for z in r.get("forme_seule", [])]
         self.connus = {f[:-5] for f in os.listdir(os.path.join(d, "data", "powers")) if f.endswith(".json")}  # les pouvoirs du jeu
         self.pouvoirs = sorted({props(o)["power"] for o in self.d["objects"] if o["type"] == "power_unlock"})
+        # Simulation 50 : la combinaison de lave, comme les pouvoirs, Nova l'a dès que le monde la donne (coffre ou objet).
+        self.combinaison = any(o["type"] == "om_coffre" and any(b[0] == "combinaison" for b in props(o).get("butin", []))
+                               or o["type"] == "om_objet" and props(o).get("objet") == "combinaison" for o in self.d["objects"])
 
     def salle(self, s):
         if s not in self.salles:
@@ -302,6 +305,8 @@ class Monde:
         if dans:
             raise ValueError("départ « %s » dans un solide (%s)" % (depart, dans[0]))
         pose("depart_", "player_start", [x - ox - 5, y - oy - 22, 10, 22])
+        if self.combinaison:  # portée dès le départ (l'analyse compte la lave comme de l'eau, le solveur y nage)
+            pose("combinaison_", "lava_suit", [x - ox - 12, y - oy - 24, 24, 24])
         x, y = self.pieds(s, arrivee, but=True)
         l, h = (40, 64) if arrivee in self.passages(s) else (12, 16)  # petite : elle ne se touche pas à travers la paroi d'une niche
         pose("arrivee_", "exit", [x - ox - l / 2, y - oy - h, l, h])

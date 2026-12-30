@@ -202,7 +202,8 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     CHECK(std::vector<std::string>(order.begin() + static_cast<std::ptrdiff_t>(families) + 1, order.end()) ==
           (std::vector<std::string>{"Outremonde › Racines suspendues", "Outremonde › Conduits", "Outremonde › Sables creux",
                                     "Outremonde › Forge noyée", "Outremonde › Lacs du dessous", "Outremonde › Mer de nuages",
-                                    "Outremonde › Galeries de poussière"}));
+                                    "Outremonde › Galeries de poussière",
+                                    "Outremonde › Cœur de l'Outremonde"}));
     CHECK(show(folders::arrange({{"Outremonde › Lacs du dessous", "Souffleau", 0}, {"Outremonde › Forge noyée", "Lingotin", 1},
                                  {"Outremonde › Sables creux", "Crissel", 2}, {"Outremonde › Conduits", "Fuitard", 3},
                                  {"Outremonde › Racines suspendues", "Bogue", 4}, {"Boss", "Pyrrhax", 5}},
@@ -236,6 +237,12 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     d.isBoss = false;
     CHECK(folders::enemyFolder(d) == "Outremonde › Lacs du dessous");
     CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
+    d.outremonde = "coeur";
+    CHECK(folders::enemyFolder(d) == "Outremonde › Cœur de l'Outremonde");
+    d.isBoss = true;
+    CHECK(folders::enemyFolder(d) == "Outremonde › Cœur de l'Outremonde");
+    CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
+    d.isBoss = false;
     d.outremonde = "region_sans_nom";
     CHECK(folders::enemyFolder(d) == "Outremonde");
     // The decor: each atlas of the game its world, in their order; another atlas its own name.
