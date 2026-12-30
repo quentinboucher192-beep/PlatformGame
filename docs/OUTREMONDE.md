@@ -757,13 +757,14 @@ travers, mais ses attaques continuent.
   et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
 * Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
   cœur) sont du genre `poches` d'office.
-* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le même
-  dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, un seul gros (Tufarque ou Buvonde) par salle ;
-  Tirecoque seulement sur un dessus de 30 cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une
-  vraie orbe d'énergie sur un autre dessus de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au
-  plus) seulement s'il y a déjà deux bêtes de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le
-  Léviathan pâle dans son antre, dont le sol est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de
-  sa ronde, et le cœur de cristal qu'il garde apparaît près de la porte à sa défaite.
+* Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le
+  même dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, la Buvonde (vasque fixe) sur un dessus de 5
+  cases sous 3 cases libres, un seul gros (Tufarque ou Buvonde) par salle ; Tirecoque seulement sur un dessus de 30
+  cases ; Perlaguet jamais à moins de 12 cases d'une porte, toujours avec une vraie orbe d'énergie sur un autre dessus
+  de la salle ; Larmière à 5 cases de tout mur ; Bercelame (une par salle au plus) seulement s'il y a déjà deux bêtes
+  de la meute et 4 cases de vide sous elle. Aucune n'est endormie, sauf le Léviathan pâle dans son antre, dont le sol
+  est sec ; un bassin d'eau dormante est tenu contre le mur du fond, hors de sa ronde, et le cœur de cristal qu'il
+  garde apparaît près de la porte à sa défaite.
 * Décor : roche `pale_limestone` (calcaire mauve pâle), corniches `calcite_ledge`, fonds `backgrounds/outremonde_lacs`
   (`tools/assetgen/environment/outremonde_lacs.py`, `tools/levelgen/outremonde_decors.py`).
 
@@ -929,6 +930,18 @@ phases (seuils 100, 66 et 33 % de sa vie) :
   sans un appui derrière Nova ; la Vigie avec 34 px de plafond libre au-dessus de son nid ; le Canonnet sur un pont d'au moins
   10 cases (ses boulets roulent) ; la Voilure jamais seule au-dessus d'un vide sans un mât ou une cloison où s'abriter ; dans
   l'arène de l'Amiral, des mâts ou des cloisons pour tenir contre son Vent arrière.
+
+**Ses salles** (`tools/levelgen/outremonde_ciel.py`, `OUVERTE = False`) : 40 salles sur six rangées dès la rangée 107
+(fichier `data/outremonde/ciel.json`), sous l'Archipel, et l'antre « amiraute » (lettre M de la grille). Cinq genres
+alternent d'une salle à sa voisine : le pont (coques suspendues, une colonne d'air au-dessus du grand vide : planer),
+les rafales (courants qui poussent), les haubans (un mât, son nid de pie, une tyrolienne pour redescendre), la bordée
+(des canons qui tirent vers le haut) et le gréement (planches qui s'effritent, planches qui battent). Au milieu du
+chemin, la tablette de la Balise de rappel et sa leçon : une cabine fermée, un levier en hauteur qui l'ouvre 5 s. Trois
+coffres hors du chemin, trois clés sur le chemin, des balises posées sur un pont, des recoins à forme. Toutes les
+traversées sont prouvées par le solveur (`outremonde_preuve.py tout … --salles` : 40 salles, 322 preuves). Pour
+l'essayer, avec la région du dessus : `python3 tools/levelgen/outremonde.py --ouvrir archipel --ouvrir ciel`.
+Le gardien donne son cœur de cristal ; le plan du téléporteur, prévu par outremonde_tablettes.py, n'existe pas encore
+comme objet.
 
 ### Le Cœur de l'Outremonde (dernière région)
 

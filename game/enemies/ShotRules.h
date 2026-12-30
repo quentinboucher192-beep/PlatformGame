@@ -12,7 +12,7 @@
 namespace cosmic {
 
 /// The kinds of a shot's trail (`trail`).
-enum class ShotTrail : uint8_t { None, Fire, Ice, Poison };
+enum class ShotTrail : uint8_t { None, Fire, Ice, Poison, Shock };  // 2.240: Shock, the trails of lightning (L'Éclairaie)
 const char* shotTrailId(ShotTrail t);
 ShotTrail shotTrailFromId(const std::string& id);
 
