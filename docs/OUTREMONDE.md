@@ -776,7 +776,13 @@ le vide.
 
 * Les planches : `tools/assetgen/characters/outremonde_{zebrelle,alourdine,jumeclair,crevenue,givron}.py` (kit
   `om_kit_nuages`) ; aucune n'a de tir à dessiner (le jeu dessine la colonne, le cercle, le fil, les marques et le givre).
-* Le placement : `peupler_nuages` dans `tools/levelgen/outremonde.py`.
+* Le placement : `peupler_ciel` (appelé par `peupler_nuages`, `tools/levelgen/outremonde.py`), par des tirages à lui :
+  ce que les salles tenaient déjà ne bouge pas, et chaque créature a un id à elle (`<salle>_ciel_<n>`), aucun autre numéro du
+  monde ne bouge. Une à trois de plus par salle selon sa taille (les salles à balise n'en ont pas) : une salle sur trois, un
+  Givron sur un nuage resté libre ; une salle sur trois, une paire de Jumeclairs au-dessus des deux bords du vide entre deux
+  nuages voisins (6 à 12 cases), 5 cases au-dessus du plus haut ; le reste dans le ciel, Zébrelle, Alourdine ou Crèvenue, loin
+  des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
+  3 Givrons).
 
 ### Le trou noir (simulation 47)
 

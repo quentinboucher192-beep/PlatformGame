@@ -2406,8 +2406,52 @@ def peupler_nuages(R):
         tonne = False
         L.enemy(kind, (x0 + x1) / 2, y, patrol_tiles=0, face_left=rng.random() < 0.5)
         poses += 1
-    for x, y in rng.sample(air, vol):
+    piques = rng.sample(air, vol)
+    for x, y in piques:
         L.enemy("piqueciel", x, y, patrol_tiles=3)
+        poses += 1
+    return poses + peupler_ciel(R, nuages, sols, [a for a in air if all(abs(a[0] - x) > 4 or abs(a[1] - y) > 4 for x, y in piques)])
+
+
+CIEL = ("zebrelle", "alourdine", "crevenue")  # the fliers of the second wave, one by one in the sky
+
+
+def peupler_ciel(R, nuages, sols, air):
+    """La Mer de nuages, suite : 1 à 3 créatures de plus par salle selon sa taille, par des tirages à elles (ce que
+    peupler_nuages a posé ne bouge pas). Une salle sur trois, un Givron sur un nuage resté libre (il ne le quitte jamais) ; une
+    salle sur trois, une paire de Jumeclairs de part et d'autre du vide entre deux nuages voisins, leur fil d'éclair en travers
+    du saut ; le reste dans le ciel : Zébrelle, Alourdine ou Crèvenue, loin des Piqueciels."""
+    rng = random.Random("outremonde nuages ciel " + R.id)
+    veut = {1: 1, 2: 2, 3: 2}.get(R.cases[0] * R.cases[1], 3)
+    poses = 0
+    faits = []
+
+    def pose(kind, x, y, patrol, face_left=False):
+        """An id of its own (the room, its rank): no other number of the world moves."""
+        w, h = enemy_size(kind)
+        faits.append(L.obj("enemy", [x * T - w / 2, y * T - h, w, h], props={"enemy": kind, "faceLeft": face_left, "patrol": patrol * T,
+                                                                             "dormant": False, "boss": False},
+                           oid="%s_ciel_%d" % (R.id, len(faits))))
+    libres = [n for n in nuages if n not in sols and n[1] - n[0] >= 4]
+    if libres and rng.random() < 0.34:
+        x0, x1, y = rng.choice(libres)
+        pose("givron", (x0 + x1) / 2, y, 0, rng.random() < 0.5)
+        poses += 1
+    if poses < veut and rng.random() < 0.34:
+        # Two neighbouring clouds 6 to 12 tiles apart: one Jumeclair over each edge of the gap, 5 tiles above the higher one,
+        # out of the room kept over a cloud (their link reaches 220 px: 13 tiles).
+        paires = []
+        for (a0, a1, ay), (b0, b1, by) in zip(sorted(nuages), sorted(nuages)[1:]):
+            y = min(ay, by) - 5
+            if 6 <= b0 - a1 <= 12 and y - 2 > R.Y0 + 3 and R.free(a1 - 1, y - 2, a1 + 2, y + 1) and R.free(b0 - 2, y - 2, b0 + 1, y + 1):
+                paires.append((a1, b0, y))
+        if paires:
+            a, b, y = rng.choice(paires)
+            pose("jumeclair", a, y, 2)
+            pose("jumeclair", b, y, 2, True)
+            poses += 1
+    for x, y in rng.sample(air, min(len(air), veut - poses)):
+        pose(rng.choice(CIEL), x, y, 3)
         poses += 1
     return poses
 

@@ -23113,6 +23113,44 @@
    }
   },
   {
+   "id": "r-1_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    12201.0,
+    35586.0,
+    14.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "jumeclair",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-1_55_ciel_1",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    12297.0,
+    35586.0,
+    14.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "jumeclair",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o69995",
    "type": "enemy",
    "layer": "gameplay",
@@ -23162,6 +23200,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-2_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    11095.0,
+    34080.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -23227,6 +23284,25 @@
    }
   },
   {
+   "id": "r1_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    14742.0,
+    34012.0,
+    20.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "alourdine",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70001",
    "type": "enemy",
    "layer": "gameplay",
@@ -23276,6 +23352,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-2_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    11095.0,
+    34720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -23341,6 +23436,25 @@
    }
   },
   {
+   "id": "r-2_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    11133.0,
+    35742.0,
+    22.0,
+    18.0
+   ],
+   "props": {
+    "enemy": "givron",
+    "faceLeft": true,
+    "patrol": 0,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70007",
    "type": "enemy",
    "layer": "gameplay",
@@ -23390,6 +23504,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-3_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    9431.0,
+    34080.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -23455,6 +23588,25 @@
    }
   },
   {
+   "id": "r0_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    13655.0,
+    35296.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70013",
    "type": "enemy",
    "layer": "gameplay",
@@ -23504,6 +23656,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r1_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    14743.0,
+    34720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -23569,6 +23740,44 @@
    }
   },
   {
+   "id": "r2_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    15305.0,
+    34322.0,
+    14.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "jumeclair",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r2_53_ciel_1",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    15417.0,
+    34322.0,
+    14.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "jumeclair",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70019",
    "type": "enemy",
    "layer": "gameplay",
@@ -23618,6 +23827,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-3_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    9559.0,
+    34720.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -23683,6 +23911,25 @@
    }
   },
   {
+   "id": "r-4_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8215.0,
+    34144.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70025",
    "type": "enemy",
    "layer": "gameplay",
@@ -23732,6 +23979,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r1_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    14359.0,
+    35296.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -23797,6 +24063,25 @@
    }
   },
   {
+   "id": "r2_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    15766.0,
+    34908.0,
+    20.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "alourdine",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70031",
    "type": "enemy",
    "layer": "gameplay",
@@ -23846,6 +24131,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r3_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    16279.0,
+    34144.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -23949,6 +24253,63 @@
    }
   },
   {
+   "id": "r-5_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8213.0,
+    35022.0,
+    22.0,
+    18.0
+   ],
+   "props": {
+    "enemy": "givron",
+    "faceLeft": false,
+    "patrol": 0,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-5_54_ciel_1",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8841.0,
+    34914.0,
+    14.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "jumeclair",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-5_54_ciel_2",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8937.0,
+    34914.0,
+    14.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "jumeclair",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70039",
    "type": "enemy",
    "layer": "gameplay",
@@ -23998,6 +24359,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r4_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    18134.0,
+    34268.0,
+    20.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "alourdine",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -24063,6 +24443,44 @@
    }
   },
   {
+   "id": "r-4_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8377.0,
+    35602.0,
+    14.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "jumeclair",
+    "faceLeft": false,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-4_55_ciel_1",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    8473.0,
+    35602.0,
+    14.0,
+    14.0
+   ],
+   "props": {
+    "enemy": "jumeclair",
+    "faceLeft": true,
+    "patrol": 32,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70045",
    "type": "enemy",
    "layer": "gameplay",
@@ -24112,6 +24530,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-6_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6679.0,
+    34272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -24177,6 +24614,25 @@
    }
   },
   {
+   "id": "r-6_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    6486.0,
+    34652.0,
+    20.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "alourdine",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70051",
    "type": "enemy",
    "layer": "gameplay",
@@ -24226,6 +24682,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r3_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    16918.0,
+    35356.0,
+    20.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "alourdine",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -24424,6 +24899,63 @@
    }
   },
   {
+   "id": "r4_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    18518.0,
+    34716.0,
+    20.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "alourdine",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r4_54_ciel_1",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    19159.0,
+    35424.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r4_54_ciel_2",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    18711.0,
+    35040.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70064",
    "type": "enemy",
    "layer": "gameplay",
@@ -24473,6 +25005,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r5_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    19351.0,
+    34080.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -24538,6 +25089,25 @@
    }
   },
   {
+   "id": "r-5_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    7447.0,
+    35360.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70070",
    "type": "enemy",
    "layer": "gameplay",
@@ -24587,6 +25157,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-7_53_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5335.0,
+    34272.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "crevenue",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -24652,6 +25241,25 @@
    }
   },
   {
+   "id": "r-7_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5143.0,
+    34848.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70076",
    "type": "enemy",
    "layer": "gameplay",
@@ -24709,6 +25317,25 @@
    }
   },
   {
+   "id": "r-7_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    5133.0,
+    35630.0,
+    22.0,
+    18.0
+   ],
+   "props": {
+    "enemy": "givron",
+    "faceLeft": false,
+    "patrol": 0,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70079",
    "type": "enemy",
    "layer": "gameplay",
@@ -24758,6 +25385,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r-8_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    4310.0,
+    34908.0,
+    20.0,
+    20.0
+   ],
+   "props": {
+    "enemy": "alourdine",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -24823,6 +25469,25 @@
    }
   },
   {
+   "id": "r6_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    20567.0,
+    34848.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70085",
    "type": "enemy",
    "layer": "gameplay",
@@ -24872,6 +25537,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r6_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    20119.0,
+    35424.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
@@ -24937,6 +25621,25 @@
    }
   },
   {
+   "id": "r7_54_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    21015.0,
+    34912.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
    "id": "o70091",
    "type": "enemy",
    "layer": "gameplay",
@@ -24986,6 +25689,25 @@
    ],
    "props": {
     "enemy": "piqueciel",
+    "faceLeft": false,
+    "patrol": 48,
+    "dormant": false,
+    "boss": false,
+    "force": 2.0
+   }
+  },
+  {
+   "id": "r7_55_ciel_0",
+   "type": "enemy",
+   "layer": "gameplay",
+   "rect": [
+    21591.0,
+    35552.0,
+    18.0,
+    16.0
+   ],
+   "props": {
+    "enemy": "zebrelle",
     "faceLeft": false,
     "patrol": 48,
     "dormant": false,
