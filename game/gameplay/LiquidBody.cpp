@@ -206,6 +206,25 @@ LiquidLook liquidLook(std::string_view look, Color accent) {
     return l;
 }
 
+LiquidLook liquidPoolLook(std::string_view kind, float waveHeight) {
+    LiquidLook l;
+    if (kind == "lava") {
+        l = liquidLook("lava", {255, 120, 50, 255});
+    } else if (kind == "acid") {
+        l = liquidLook("acid", {157, 255, 58, 255});
+    } else if (kind == "icewater") {
+        l = liquidLook("tide", {168, 228, 255, 255});
+        l.shallow = {52, 118, 196, 196};
+        l.deep = {10, 28, 70, 236};
+    } else {
+        l = liquidLook("tide", {57, 240, 216, 255});
+        l.shallow = {26, 128, 122, 192};
+        l.deep = {6, 38, 44, 234};
+    }
+    l.waves *= std::clamp(waveHeight, 0.0f, 3.0f);
+    return l;
+}
+
 std::string_view liquidOfZone(std::string_view style) {
     if (style == "magma" || style == "plasma" || style == "embers" || style == "souls") return style;
     if (style == "abyss") return "tide";
@@ -250,13 +269,13 @@ void drawLiquidBody(RenderContext& ctx, const Rect& body, float solidBottom, con
     const float top = body.y;
     const bool receding = m.recede > 0.0f && m.recede < 1.0f && m.peakY < top - 2.0f;
     const float highest = receding ? m.peakY : top;
-    if (x1 <= x0 || highest - 96.0f > vis.bottom() || body.bottom() < vis.y) return;
+    if (x1 <= x0 || highest - 96.0f - m.reach > vis.bottom() || body.bottom() < vis.y) return;
     const float a = std::clamp(alpha, 0.0f, 1.0f);
     const float solid = std::clamp(solidBottom, top + 1.0f, body.bottom());
     const float shallowA = look.opaque ? 255.0f : static_cast<float>(look.shallow.a);
     const float deepA = look.opaque ? 255.0f : static_cast<float>(look.deep.a);
     const float surge = std::clamp(m.surge, 0.0f, 1.0f), settle = std::clamp(m.settle, 0.0f, 1.0f);
-    auto surfaceY = [&](float x) { return top - liquidSwell(x, t, body.x, body.right(), look.waves, m); };
+    auto surfaceY = [&](float x) { return m.surface ? m.surface(x) : top - liquidSwell(x, t, body.x, body.right(), look.waves, m); };
     const Sheet sh = sheetOf(ctx, look);
     const float glowStep = 96.0f;
     const float lx0 = body.x + 48.0f + std::max(0.0f, std::floor((x0 - 120.0f - body.x - 48.0f) / glowStep) * glowStep);
@@ -284,46 +303,58 @@ void drawLiquidBody(RenderContext& ctx, const Rect& body, float solidBottom, con
                   BlendMode::Additive);
     }
 
-    // The body: its own pattern moving in place (drifting slowly), fading in under the surface strip,
-    // darker deeper; under its floor it fades out into the ground.
-    const float bodyTop = top + kBodyLip;
     const float bx = body.x + look.drift * 0.45f * t;
-    if (const AnimationClip* bc = sh.clip("body"); bc && solid > bodyTop) {
-        // Two layers of it, apart, out of step and the second one mirrored (its tiles never show),
-        // each fading in under the surface strip, solid down to its floor, fading out under it.
-        const float fadeEnd = std::min(bodyTop + (look.opaque ? 8.0f : kFadeIn), solid);  // opaque: hardly faded
-        const float sink = body.bottom() - solid;
-        auto layer = [&](const Rect& src, float ox, float oy, float k, bool flip) {
-            for (int i = 0; i < kBands; ++i) {
-                const float y0 = bodyTop + (fadeEnd - bodyTop) * static_cast<float>(i) / kBands;
-                const float y1 = bodyTop + (fadeEnd - bodyTop) * static_cast<float>(i + 1) / kBands;
-                tile(ctx, tex, src, {x0, y0, x1 - x0, y1 - y0}, ox, oy, white(deepA * a * k * static_cast<float>(i + 1) / (kBands + 1)), BlendMode::Alpha, flip);
-            }
-            tile(ctx, tex, src, {x0, fadeEnd, x1 - x0, solid - fadeEnd}, ox, oy, white(deepA * a * k), BlendMode::Alpha, flip);
+    // Its body from fa to fb under a surface at ft (the whole of it at once; under the waves of a pool, slice by slice).
+    auto fill = [&](float fa, float fb, float ft) {
+        // The body: its own pattern moving in place (drifting slowly), fading in under the surface strip,
+        // darker deeper; under its floor it fades out into the ground.
+        const float bodyTop = ft + kBodyLip;
+        if (const AnimationClip* bc = sh.clip("body"); bc && solid > bodyTop) {
+            // Two layers of it, apart, out of step and the second one mirrored (its tiles never show),
+            // each fading in under the surface strip, solid down to its floor, fading out under it.
+            const float fadeEnd = std::min(bodyTop + (look.opaque ? 8.0f : kFadeIn), solid);  // opaque: hardly faded
+            const float sink = body.bottom() - solid;
+            auto layer = [&](const Rect& src, float ox, float oy, float k, bool flip) {
+                for (int i = 0; i < kBands; ++i) {
+                    const float y0 = bodyTop + (fadeEnd - bodyTop) * static_cast<float>(i) / kBands;
+                    const float y1 = bodyTop + (fadeEnd - bodyTop) * static_cast<float>(i + 1) / kBands;
+                    tile(ctx, tex, src, {fa, y0, fb - fa, y1 - y0}, ox, oy, white(deepA * a * k * static_cast<float>(i + 1) / (kBands + 1)), BlendMode::Alpha, flip);
+                }
+                tile(ctx, tex, src, {fa, fadeEnd, fb - fa, solid - fadeEnd}, ox, oy, white(deepA * a * k), BlendMode::Alpha, flip);
+                for (int i = 0; i < kBands && sink > 0.5f; ++i)
+                    tile(ctx, tex, src, {fa, solid + sink * static_cast<float>(i) / kBands, fb - fa, sink / kBands}, ox, oy,
+                         white(deepA * a * k * (1.0f - (static_cast<float>(i) + 0.5f) / kBands)), BlendMode::Alpha, flip);
+            };
+            layer(sh.frame(*bc, t, 8.0f), bx, solid, 1.0f, false);
+            layer(sh.frame(*bc, t, 8.0f, bc->frameCount() / 2), body.x + 29.0f - look.drift * 0.3f * t, solid + 41.0f, 0.55f, true);
+        }
+        if (const AnimationClip* dc = sh.clip("depth"); dc && solid > bodyTop) {
+            // Its ramp over `span` px (cut at its floor when it is shallower), then as dark as it gets.
+            const Rect src = sh.frame(*dc, 0.0f, 1.0f);
+            const float span = std::clamp((solid - bodyTop) * 0.8f, 60.0f, 170.0f);
+            const float shown = std::min(span, solid - bodyTop);
+            const Color deep = tinted(look.deep.withAlpha(255), 0.78f * a);
+            Rect part = src;
+            part.h = src.h * shown / span;
+            ctx.r.drawWorldTexture(tex, &part, {fa, bodyTop, fb - fa, shown}, deep);
+            Rect last = src;
+            last.y += std::max(0.0f, part.h - 1.0f);
+            last.h = 1.0f;
+            if (solid > bodyTop + span) ctx.r.drawWorldTexture(tex, &last, {fa, bodyTop + span, fb - fa, solid - bodyTop - span}, deep);
+            const float sink = body.bottom() - solid;
             for (int i = 0; i < kBands && sink > 0.5f; ++i)
-                tile(ctx, tex, src, {x0, solid + sink * static_cast<float>(i) / kBands, x1 - x0, sink / kBands}, ox, oy,
-                     white(deepA * a * k * (1.0f - (static_cast<float>(i) + 0.5f) / kBands)), BlendMode::Alpha, flip);
-        };
-        layer(sh.frame(*bc, t, 8.0f), bx, solid, 1.0f, false);
-        layer(sh.frame(*bc, t, 8.0f, bc->frameCount() / 2), body.x + 29.0f - look.drift * 0.3f * t, solid + 41.0f, 0.55f, true);
-    }
-    if (const AnimationClip* dc = sh.clip("depth"); dc && solid > bodyTop) {
-        // Its ramp over `span` px (cut at its floor when it is shallower), then as dark as it gets.
-        const Rect src = sh.frame(*dc, 0.0f, 1.0f);
-        const float span = std::clamp((solid - bodyTop) * 0.8f, 60.0f, 170.0f);
-        const float shown = std::min(span, solid - bodyTop);
-        const Color deep = tinted(look.deep.withAlpha(255), 0.78f * a);
-        Rect part = src;
-        part.h = src.h * shown / span;
-        ctx.r.drawWorldTexture(tex, &part, {x0, bodyTop, x1 - x0, shown}, deep);
-        Rect last = src;
-        last.y += std::max(0.0f, part.h - 1.0f);
-        last.h = 1.0f;
-        if (solid > bodyTop + span) ctx.r.drawWorldTexture(tex, &last, {x0, bodyTop + span, x1 - x0, solid - bodyTop - span}, deep);
-        const float sink = body.bottom() - solid;
-        for (int i = 0; i < kBands && sink > 0.5f; ++i)
-            ctx.r.drawWorldTexture(tex, &last, {x0, solid + sink * static_cast<float>(i) / kBands, x1 - x0, sink / kBands},
-                                   tinted(deep, 1.0f - (static_cast<float>(i) + 0.5f) / kBands));
+                ctx.r.drawWorldTexture(tex, &last, {fa, solid + sink * static_cast<float>(i) / kBands, fb - fa, sink / kBands},
+                                       tinted(deep, 1.0f - (static_cast<float>(i) + 0.5f) / kBands));
+        }
+    };
+    if (m.surface) {
+        const float ws = 6.0f;
+        for (float xa = body.x + std::floor((x0 - body.x) / ws) * ws; xa < x1; xa += ws) {
+            const float fa = std::max(xa, x0), fb = std::min(xa + ws, x1);
+            if (fb > fa) fill(fa, fb, std::min(std::max(surfaceY(fa), surfaceY(fb)), body.bottom() - 2.0f));
+        }
+    } else {
+        fill(x0, x1, top);
     }
 
     // A soft edge against each wall: its rim along it, its fringe over the wall's face (under the
@@ -352,12 +383,12 @@ void drawLiquidBody(RenderContext& ctx, const Rect& body, float solidBottom, con
                        : look.kind == LiquidKind::Plasma ? 0.25f
                        : look.kind == LiquidKind::Lava   ? 0.2f
                                                          : 0.0f;
-    if (const AnimationClip* hc = sh.clip("mist"); hc && haze > 0.0f)
+    if (const AnimationClip* hc = sh.clip("mist"); hc && haze > 0.0f && !m.surface)  // a flat band: not over waves
         tileX(ctx, tex, sh.frame(*hc, t, 6.0f), x0, x1, top - 36.0f, 40.0f, body.x - look.drift * 0.7f * t,
               white(255.0f * std::min(1.0f, haze * (1.0f + 0.5f * surge)) * a));
     if (const AnimationClip* sc = sh.clip("surface"))
         strip(ctx, tex, sh.frame(*sc, t, 10.0f), x0, x1, sx, kCrestRow, body.bottom(), surfaceY, white(shallowA * a));
-    if (const AnimationClip* gc = sh.clip("glow")) {
+    if (const AnimationClip* gc = sh.clip("glow"); gc && !m.surface) {
         const float gk = look.kind == LiquidKind::Tide ? 0.45f : look.kind == LiquidKind::Souls ? 0.5f : 0.32f;
         tile(ctx, tex, sh.frame(*gc, t, 8.0f), {x0, top + 7.0f + 3.0f * surge, x1 - x0, std::min(kFrame, solid - top - 7.0f)}, bx,
              top + 7.0f + 3.0f * surge, tinted(look.crest.withAlpha(255), gk * a), BlendMode::Additive);

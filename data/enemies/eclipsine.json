@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "eclipsine",
+  "name": "Éclipsine",
+  "description": "Une petite lune en éclipse. Quand l'éclipse est totale, rien ne la touche et elle ne touche rien : attends que la couronne revienne.",
+  "family": "flying",
+  "animation": "animations/eclipsine.json",
+  "size": [
+    18,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 230,
+  "attackRange": 110,
+  "loseRange": 300,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eclat_d_eclipse",
+      "name": "Éclat d'éclipse",
+      "type": "lunge",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.6,
+      "active": 0.35,
+      "recover": 0.7,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 260,
+      "knockback": 160,
+      "sound": "sounds/dash.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffd27a",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "phase": {
+    "cycleSeconds": 5.0,
+    "phaseSeconds": 1.8,
+    "telegraph": 0.6
+  },
+  "outremonde": "archipel"
+}
