@@ -5,6 +5,7 @@
 
 import { h, fill } from "./dom.js";
 import { t, N_, num, language, when } from "./i18n.js";
+import { omFigure, omScale, omSprite, omSpriteOf, omSpritePart, omSprites } from "./outremonde-sprites.js";
 import { CHEST_KINDS, FICHE_TYPES, MAP_MARKS, MARK_LAYER, PASSAGE_KINDS, ROOM_KINDS, SECRET_WALL, omCreatureType, omEverythingHref, omHref, omListed, omLoader, omMapHref, omMaps, omNavbox, omNumbered, omPlayable, omSearch, omUnlocks, RESULT_TYPES } from "./outremonde-data.js";
 
 const SECTIONS = [
@@ -51,6 +52,7 @@ async function pageOf(ui, rest, params) {
     const asked = maps.salle.get(params.get("salle") ?? "");
     const region = section === "fiche" ? null : open.find((g) => g.id === (asked?.region ?? rest[1])) ?? (rest[1] ? null : (open.find((g) => g.rooms > 1) ?? open[0] ?? null));
     const ctx = { ui, index, rooms, maps, params, region };
+    await spritesFor(ctx, section, rest);
     const regional = section === "salles" || section === "tout" || section === "carte";
     const body =
         regional && !region ? h("p", { class: "hint" }, rest[1] ? (index.regions.some((g) => g.id === rest[1] && !g.open) ? t("Cette région de l'Outremonde n'est pas encore ouverte.") : t("Cette région de l'Outremonde n'existe pas.")) : t("Aucune région de l'Outremonde n'est encore ouverte."))
@@ -140,6 +142,46 @@ const regionPicker = (ctx, section) =>
 
 const row = (section, id, cells) => Object.assign(cells, { rowId: `om-${section}-${id}` });
 
+// ------------------------------------------------------------------ animated sprites (outremonde-sprites.js)
+
+/** Loads the sprites a page shows; without them (a load that failed) the page keeps its words and still pictures. */
+async function spritesFor(ctx, section, rest) {
+    const creature = section === "fiche" && rest[1] === "creature" ? ctx.maps.creature.get(rest[2] ?? "") : null;
+    const parts = section === "creatures" ? ["creatures"] : section === "gardiens" ? ["gardiens"] : creature ? [omSpritePart(creature)] : [];
+    if (!parts.length && !["pouvoirs", "formes", "salles", "fiche"].includes(section)) return;
+    try {
+        await omSprites(...parts);
+    } catch {
+        // The page is made without them.
+    }
+}
+
+/** A sprite before its text, in a box of `slot` px (the texts of a column start at the same place), the text wrapping beside it. */
+const withSprite = (sprite, slot, ...text) => (sprite ? h("div", { class: "om-who" }, h("span", { class: "om-slot", style: `width:${slot}px` }, sprite), h("div", { class: "om-who-text" }, text)) : text);
+
+/** The cell of an attack: its clip (the warning, then the blow) over its name. */
+function attackCell(ctx, c, a) {
+    const key = omSpriteOf("creature/" + c.id)?.atk?.[a.id];
+    const sprite = key ? omSprite(key, { max: c.guardian ? 72 : 48 }) : null;
+    return [sprite ? h("div", { class: "om-atk" }, sprite) : null, h("b", {}, loc(a)), c.final_attacks.includes(a.id) ? [" ", h("span", { class: "hint" }, t("(sa dernière attaque, à la fin du combat)"))] : null];
+}
+
+// The clips of a form of Nova, as the page names them.
+const FORM_CLIPS = {
+    run: N_("Elle court"), attack: N_("Elle attaque"), roll: N_("Elle roule"), bounce: N_("Elle rebondit"), fly: N_("Elle vole"), dive: N_("Elle pique vers le bas"), swim: N_("Elle nage"),
+    hop: N_("Elle bondit"), dig: N_("Elle creuse"), walk: N_("Elle marche"), slide: N_("Elle glisse"), charge: N_("Elle se comprime"), dash: N_("Elle fonce"),
+};
+// A mount ridden: what its clip shows.
+const RIDE_KINDS = { runner: N_("En monture : la course"), climber: N_("En monture : l'escalade des murs"), flyer: N_("En monture : le vol"), swimmer: N_("En monture : la nage"), lava: N_("En monture : la glisse sur la lave") };
+// The mechanics of a room the wiki plays (the others are told in words).
+const MOVING_MECHANICS = ["geyser", "crusher", "crumble_platform", "bounce_pad", "updraft"];
+
+/** Figures of the moving mechanics among `mechanics` ([{type, name, n}]), or null when none moves. */
+function mechanicFigures(mechanics) {
+    const figs = mechanics.filter((m) => MOVING_MECHANICS.includes(m.type)).map((m) => omFigure(omSpriteOf("meca/" + m.type), [loc(m), times(m.n)]));
+    return figs.some(Boolean) ? h("div", { class: "om-gallery" }, figs) : null;
+}
+
 /**
  * wikiTable with columns that keep a readable width (the table scrolls sideways on a narrow screen) and an id on each
  * line made by row(): an address can show one of them.
@@ -202,10 +244,19 @@ function pageSearch(ctx, q) {
     ];
 }
 
+/** The moving mechanics of a region's rooms, each counted over the region. */
+function movingBox(ctx, rooms) {
+    const count = new Map();
+    for (const r of rooms) for (const m of r.mechanics) if (MOVING_MECHANICS.includes(m.type)) count.set(m.type, { ...m, n: (count.get(m.type)?.n ?? 0) + m.n });
+    const figs = mechanicFigures([...count.values()]);
+    return figs ? ctx.ui.box(t("Mécaniques en mouvement"), h("p", { class: "hint" }, t("Ces mécaniques des salles de la région, telles que le jeu les anime.")), figs) : null;
+}
+
 function pageRooms(ctx) {
     const rooms = ctx.rooms.filter((r) => r.region === ctx.region.id);
     return [
         regionPicker(ctx, "salles"),
+        movingBox(ctx, rooms),
         h("p", { class: "hint" }, t("Les salles n'ont pas de nom dans le jeu : le wiki les nomme d'après leur région et leur place, comptée depuis le Seuil — E ou O et le nombre de salles vers l'est ou l'ouest, puis l'étage en descendant.")),
         table(
             ctx,
@@ -253,7 +304,7 @@ function pageCreatures(ctx) {
                     [[t("Créature")], [t("Famille")], [t("Points de vie"), 1], [t("Dégâts au contact"), 1], [t("Vitesse"), 1], [t("Attaques"), "w"], [t("Placées"), 1], [t("Salles"), "w"]],
                     l.map((c) =>
                         row("creatures", c.id, [
-                            [h("b", {}, link(ctx, "creature", c.id)), h("div", { class: "hint" }, loc(c, "description"))],
+                            withSprite(omSprite(omSpriteOf("creature/" + c.id)?.move, { max: 48 }), 48, h("b", {}, link(ctx, "creature", c.id)), h("div", { class: "hint" }, loc(c, "description"))),
                             loc(c, "family"),
                             num(c.hp), num(c.damage), num(c.speed),
                             c.attacks.length ? list(c.attacks.map((a) => `${loc(a)} (${loc(a, "type")}, ${num(a.damage)})`)) : "—",
@@ -280,7 +331,7 @@ function pageGuardians(ctx) {
                 h(
                     "div",
                     { class: "in om-stack" },
-                    h("p", {}, loc(c, "description")),
+                    withSprite(omSprite(omSpriteOf("creature/" + c.id)?.move, { max: 96, label: loc(c) }), 96, h("p", { class: "om-p" }, loc(c, "description"))),
                     ui.wikiFigures([[c.hp, t("points de vie")], [c.damage, t("dégâts au contact")], [c.phases.length, t("phases")], [c.attacks.length, t("attaques")]]),
                     h(
                         "p",
@@ -295,7 +346,7 @@ function pageGuardians(ctx) {
                     ),
                     table(ctx, 
                         [[t("Attaque")], [t("Sorte")], [t("Dégâts"), 1], [t("Portée"), 1], [t("Préparation (s)"), 1], [t("Recharge (s)"), 1], [t("Appelle")]],
-                        c.attacks.map((a) => [[h("b", {}, loc(a)), c.final_attacks.includes(a.id) ? [" ", h("span", { class: "hint" }, t("(sa dernière attaque, à la fin du combat)"))] : null], loc(a, "type"), num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
+                        c.attacks.map((a) => [attackCell(ctx, c, a), loc(a, "type"), num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
                     ),
                 ),
             );
@@ -355,6 +406,13 @@ function pageShops(ctx) {
     );
 }
 
+/** What Nova does with a power, and what it throws: side by side. */
+function powerSprites(id, max) {
+    const keys = omSpriteOf("pouvoir/" + id) ?? [];
+    const sprites = keys.map((k) => omSprite(k, { max, scale: omScale(keys[0], max) })).filter(Boolean);
+    return sprites.length ? h("span", { class: "om-sprites" }, sprites) : null;
+}
+
 function pagePowers(ctx) {
     return [
         h("p", { class: "hint" }, t("Les pouvoirs que l'Outremonde donne : chacun attend sur une tablette, dans une salle.")),
@@ -363,7 +421,7 @@ function pagePowers(ctx) {
             [[t("Pouvoir")], [t("Effet")], [t("Énergie"), 1], [t("Recharge (s)"), 1], [t("Où l'obtenir")], [t("Salles qui le demandent"), "w"]],
             ctx.index.powers.map((p) =>
                 row("pouvoirs", p.id, [
-                    h("b", {}, link(ctx, "pouvoir", p.id)), loc(p, "description"), num(p.energy), num(p.cooldown, 2),
+                    withSprite(powerSprites(p.id, 32), 68, h("b", {}, link(ctx, "pouvoir", p.id))), loc(p, "description"), num(p.energy), num(p.cooldown, 2),
                     p.tablets.length ? roomLinks(ctx, p.tablets) : p.start ? t("dès l'arrivée") : "—",
                     p.gates.length ? roomLinks(ctx, p.gates) : "—",
                 ]),
@@ -383,7 +441,7 @@ function pageForms(ctx) {
                 [[t("Forme de Nova")], [t("Ce qu'elle permet")], [t("Ses limites")], [t("Qui la donne")], [t("Ce qu'elle ouvre dans le monde"), "w"], [t("État")]],
                 index.forms.map((f) =>
                     row("formes", f.id, [
-                        h("b", {}, link(ctx, "forme", f.id)), loc(f, "opens"), loc(f, "limit") || "—",
+                        withSprite(omSprite(omSpriteOf("forme/" + f.id)?.[0]?.[0], { max: 48 }), 48, h("b", {}, link(ctx, "forme", f.id))), loc(f, "opens"), loc(f, "limit") || "—",
                         f.guardian ? [link(ctx, "creature", f.guardian), f.given_in.length ? [" — ", roomLinks(ctx, f.given_in)] : [" (", t("région pas encore ouverte"), ")"]] : loc(f, "guardian_name") ? [loc(f, "guardian_name"), " (", t("pas encore dans le jeu"), ")"] : "—",
                         f.passages.length || f.rooms.length
                             ? list([...f.passages.map((p) => [label(PASSAGE_KINDS, p.kind), times(p.n)]), ...(f.rooms.length ? [[t("salles : "), roomLinks(ctx, f.rooms)]] : [])])
@@ -703,7 +761,7 @@ function ficheOf(ctx, type, id) {
         ]);
         add(t("Attaques"), rows(
             [[t("Attaque")], [t("Sorte")], [t("Dégâts"), 1], [t("Portée"), 1], [t("Préparation (s)"), 1], [t("Recharge (s)"), 1], [t("Appelle")]],
-            o.attacks.map((a) => [[h("b", {}, loc(a)), o.final_attacks.includes(a.id) ? [" ", h("span", { class: "hint" }, t("(sa dernière attaque, à la fin du combat)"))] : null], loc(a, "type"), num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
+            o.attacks.map((a) => [attackCell(ctx, o, a), loc(a, "type"), num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
         ));
         add(t("Phases du combat"), rows(
             [[t("Phase")], [t("À partir de"), 1], [t("Attaques"), "w"], [t("Ce que dit le jeu"), "w"]],
@@ -717,9 +775,11 @@ function ficheOf(ctx, type, id) {
                 lair.hearts ? h("li", {}, typeName(ctx, "heart_container"), times(lair.hearts)) : null,
                 prizes.map((x) => h("li", {}, link(ctx, "objet", x.id))),
             ));
+        const sp = omSpriteOf("creature/" + o.id);
+        if (sp?.ride) add(t("En monture"), h("div", { class: "om-gallery" }, omFigure(sp.ride, label(RIDE_KINDS, sp.rideKind), { max: 96 })));
         if (o.spawns) add(t("À sa défaite"), h("p", { class: "om-p" }, t("Vaincue, elle laisse : "), link(ctx, "creature", o.spawns.id), times(o.spawns.n)));
         return {
-            name: loc(o), kind: o.guardian ? t("Gardien") : t("Créature"), picture: "creature/" + o.id, lead: [o.title ? h("i", {}, loc(o, "title"), ". ") : null, loc(o, "description")],
+            name: loc(o), kind: o.guardian ? t("Gardien") : t("Créature"), picture: "creature/" + o.id, moving: omSpriteOf("creature/" + o.id)?.move, lead: [o.title ? h("i", {}, loc(o, "title"), ". ") : null, loc(o, "description")],
             facts: [
                 [t("Région"), link(ctx, "region", o.region)], [t("Famille"), loc(o, "family")], [t("Points de vie"), num(o.hp)], [t("Dégâts au contact"), num(o.damage)], [t("Vitesse"), num(o.speed)],
                 [t("Vole"), yesNo(o.flying)], o.size ? [t("Taille"), t("{0} × {1} pixels", num(o.size[0]), num(o.size[1]))] : null, [t("Placées dans le monde"), num(o.placed)],
@@ -753,14 +813,18 @@ function ficheOf(ctx, type, id) {
     if (type === "pouvoir") {
         add(t("Où l'obtenir"), [o.start ? h("p", { class: "om-p" }, t("Nova l'a dès son arrivée dans l'Outremonde.")) : null, o.tablets.length ? roomRows(o.tablets) : o.start ? null : h("p", { class: "om-p" }, t("Aucune tablette du monde ne le donne pour l'instant."))]);
         add(t("Utilité"), o.gates.length ? [h("p", { class: "om-p" }, t("Ces salles ont un obstacle que ce pouvoir ouvre :")), roomRows(o.gates)] : null);
+        const acts = omSpriteOf("pouvoir/" + o.id) ?? [];
+        add(t("En action"), acts.length ? h("div", { class: "om-gallery" }, acts.map((k, i) => omFigure(k, i ? t("Ce que le pouvoir lance") : t("Le geste de Nova"), { max: 96, scale: omScale(acts[0], 96) }))) : null);
         return { name: loc(o), kind: t("Pouvoir"), picture: "pouvoir/" + o.id, lead: loc(o, "description"), facts: [[t("Énergie"), num(o.energy)], [t("Recharge"), t("{0} s", num(o.cooldown, 2))], [t("Dès l'arrivée"), yesNo(o.start)]], sections };
     }
     if (type === "forme") {
         add(t("Où l'obtenir"), o.id === "nova" ? h("p", { class: "om-p" }, t("C'est Nova elle-même.")) : o.given_in.length ? [o.guardian ? h("p", { class: "om-p" }, t("Vaincs "), link(ctx, "creature", o.guardian), t(" dans son antre :")) : null, roomRows(o.given_in)] : h("p", { class: "om-p" }, t("Cette forme n'est pas encore jouable : aucun gardien du monde ne la donne.")));
         add(t("Salles où elle seule entre"), o.rooms.length ? roomRows(o.rooms) : null);
+        const clips = omSpriteOf("forme/" + o.id) ?? [];
+        add(t("En action"), clips.length ? h("div", { class: "om-gallery" }, clips.map(([k, c]) => omFigure(k, label(FORM_CLIPS, c), { max: 96 }))) : null);
         add(t("Passages qu'elle seule prend"), o.passages.length ? h("ul", { class: "om-list" }, o.passages.map((p) => h("li", {}, label(PASSAGE_KINDS, p.kind), times(p.n)))) : null);
         return {
-            name: loc(o), kind: t("Forme de Nova"), picture: "forme/" + o.id, lead: [loc(o, "opens"), loc(o, "limit") ? [" ", loc(o, "limit")] : null],
+            name: loc(o), kind: t("Forme de Nova"), picture: "forme/" + o.id, moving: omSpriteOf("forme/" + o.id)?.[0]?.[0], lead: [loc(o, "opens"), loc(o, "limit") ? [" ", loc(o, "limit")] : null],
             facts: [[t("Jouable"), yesNo(omPlayable(o))], o.guardian ? [t("Gardien"), link(ctx, "creature", o.guardian)] : o.guardian_name ? [t("Gardien"), loc(o, "guardian_name")] : null, [t("Peut sauter"), yesNo(o.jump)], [t("Peut attaquer"), yesNo(o.attack)], [t("Monte un compagnon"), yesNo(o.mount)], [t("Dégâts reçus"), `× ${num(o.hurt, 2)}`]],
             sections,
         };
@@ -782,6 +846,7 @@ function ficheOf(ctx, type, id) {
     // A room.
     const facts = roomFacts(ctx, o);
     add(t("Ce qu'elle contient"), facts.length ? h("dl", { class: "om-facts" }, facts.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])) : h("p", { class: "om-p" }, t("Rien à ramasser ni à combattre ici.")));
+    add(t("En mouvement"), mechanicFigures(o.mechanics));
     add(t("La voir"), h("p", { class: "om-p" }, h("a", { href: mapHref(o) }, t("Voir sur la carte")), " · ", h("a", { href: omEverythingHref(o) }, t("Cette salle dans « Tout afficher »"))));
     return {
         name: loc(o), kind: kindOf(o), picture: null, color: maps.region.get(o.region)?.color, lead: o.kind === "seuil" ? t("La première salle de l'Outremonde : celle où le portail te dépose la première fois.") : t("Une salle de cette région : {0}.", loc(maps.region.get(o.region))),
@@ -802,7 +867,8 @@ async function pageFiche(ctx, type, id) {
         document.getElementById(target)?.focus();
     };
     const nav = omNavbox(type, id, ctx.index, ctx.rooms);
-    const picture = f.picture ? fichePicture(art, f.picture, f.name) : null;
+    // A creature or a form plays its clip (its still picture when reduced motion is asked is the clip's first frame).
+    const picture = (f.moving && omSprite(f.moving, { max: 168, label: f.name })) || (f.picture ? fichePicture(art, f.picture, f.name) : null);
     return h(
         "article",
         { class: "om-fiche" },
