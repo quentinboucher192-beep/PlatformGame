@@ -26,106 +26,76 @@
       "fps": 12,
       "loop": true
     },
-    "acid_crest": {
-      "row": 3,
-      "count": 8,
-      "fps": 8,
-      "loop": true
-    },
     "water_column": {
-      "row": 4,
+      "row": 3,
       "count": 8,
       "fps": 12,
       "loop": true
     },
     "water_mouth": {
-      "row": 5,
+      "row": 4,
       "count": 8,
       "fps": 10,
       "loop": true
     },
     "water_crown": {
+      "row": 5,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "lava_column": {
       "row": 6,
       "count": 8,
       "fps": 12,
       "loop": true
     },
-    "water_crest": {
-      "row": 7,
-      "count": 8,
-      "fps": 8,
-      "loop": true
-    },
-    "lava_column": {
-      "row": 8,
-      "count": 8,
-      "fps": 12,
-      "loop": true
-    },
     "lava_mouth": {
-      "row": 9,
+      "row": 7,
       "count": 8,
       "fps": 10,
       "loop": true
     },
     "lava_crown": {
-      "row": 10,
+      "row": 8,
       "count": 8,
       "fps": 12,
       "loop": true
     },
-    "lava_crest": {
-      "row": 11,
-      "count": 8,
-      "fps": 8,
-      "loop": true
-    },
     "icewater_column": {
-      "row": 12,
+      "row": 9,
       "count": 8,
       "fps": 12,
       "loop": true
     },
     "icewater_mouth": {
-      "row": 13,
+      "row": 10,
       "count": 8,
       "fps": 10,
       "loop": true
     },
     "icewater_crown": {
-      "row": 14,
+      "row": 11,
       "count": 8,
       "fps": 12,
       "loop": true
     },
-    "icewater_crest": {
-      "row": 15,
-      "count": 8,
-      "fps": 8,
-      "loop": true
-    },
     "sand_column": {
-      "row": 16,
+      "row": 12,
       "count": 8,
       "fps": 12,
       "loop": true
     },
     "sand_mouth": {
-      "row": 17,
+      "row": 13,
       "count": 8,
       "fps": 10,
       "loop": true
     },
     "sand_crown": {
-      "row": 18,
+      "row": 14,
       "count": 8,
       "fps": 12,
-      "loop": true
-    },
-    "sand_crest": {
-      "row": 19,
-      "count": 8,
-      "fps": 8,
       "loop": true
     }
   }

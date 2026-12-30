@@ -40,7 +40,9 @@
       "Pierre chair",
       "Planches d'épave",
       "Roche des cavernes",
-      "Pavés de la Cité"
+      "Pavés de la Cité",
+      "Terre suspendue",
+      "Régolithe lunaire"
      ],
      "options": [
       "ruin_stone",
@@ -63,7 +65,9 @@
       "heart_stone",
       "wreck_plank",
       "crystal_rock",
-      "brass_cobble"
+      "brass_cobble",
+      "hanging_loam",
+      "moon_regolith"
      ],
      "since": "2.172.0",
      "type": "enum"
@@ -142,7 +146,9 @@
       "Tresse tendue",
       "Vergue d'épave",
       "Corniche de cristal",
-      "Passerelle de laiton"
+      "Passerelle de laiton",
+      "Poutre de treillage",
+      "Éclat de lune"
      ],
      "options": [
       "ruin_bridge",
@@ -160,7 +166,9 @@
       "braid_ledge",
       "wreck_spar",
       "crystal_ledge",
-      "gear_catwalk"
+      "gear_catwalk",
+      "garden_trellis",
+      "moon_shard"
      ],
      "since": "2.172.0",
      "type": "enum"

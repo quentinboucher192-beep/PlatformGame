@@ -68,6 +68,8 @@ public:
     void render(RenderContext& ctx) override;
     bool wantsPlayerOverlap() const override { return true; }
     void onPlayerEnter(GameWorld& w) override;
+    /// « hidden »: neither seen nor taken until an event shows it (« spawn »: what a guardian leaves when beaten).
+    bool handleAction(GameWorld& w, const std::string& action, const Json& params) override;
 
 private:
     AnimatedSprite sprite_;

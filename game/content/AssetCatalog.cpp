@@ -491,7 +491,7 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
             } else if (o.type == "liquid") {
                 add("sprites/objects/liquid_" + o.propStr("kind", "acid") + ".png");
                 if (o.propStr("forme", "bassin") != "bassin") add("animations/liquid_bubbles.json");  // lot E: a bubble
-                else if (o.prop<float>("swell", 0.0f) > 0.0f) add("animations/liquid_geysers.json");  // simulation 48: its crests
+                else add(liquidPoolLook(o.propStr("kind", "acid")).sheet);  // a pool: drawn as every body of liquid
             } else if (o.type == "damage_zone") {
                 const std::string st = o.propStr("style", "toxic");
                 add(liquidLook(liquidOfZone(st), {}).sheet);
@@ -592,6 +592,19 @@ AssetCatalog AssetCatalog::build(const fs::path& assetsDir, const fs::path& data
                         uses.add(el.source, AssetUseKind::Story, "outremonde", "L'Outremonde", false);
                 for (const StorySfx& fx : shot.stage->sounds) uses.add(fx.sound, AssetUseKind::Story, "outremonde", "L'Outremonde", false);
             }
+    }
+
+    // The backdrops of L'Outremonde's open regions: the Seuil's file declares them (metadata.outremonde.regions[].background,
+    // tools/levelgen/outremonde_decors.py), the world is not one of the levels above. A region not yet open declares none.
+    if (auto seuil = FileUtil::loadJson(dataDir / "outremonde" / "outremonde.json"); seuil && seuil->is_object()) {
+        const auto meta = seuil->find("metadata");
+        const auto om = meta != seuil->end() && meta->is_object() ? meta->find("outremonde") : meta;
+        if (meta != seuil->end() && om != meta->end() && om->is_object())
+            if (const auto regions = om->find("regions"); regions != om->end() && regions->is_array())
+                for (const Json& r : *regions)
+                    if (const auto bg = r.is_object() ? r.find("background") : r.end(); r.is_object() && bg != r.end() && bg->is_array())
+                        for (const Json& l : *bg)
+                            if (l.is_object()) uses.add(jstr(l, "texture"), AssetUseKind::Level, "outremonde", "L'Outremonde", false);
     }
 
     // 2.83: the raid catalogue (data/raids, game/raid/RaidCatalog): each raid's icon and poster (ADMINISTRATION › Raids).

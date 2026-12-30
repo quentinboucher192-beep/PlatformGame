@@ -202,7 +202,8 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     CHECK(std::vector<std::string>(order.begin() + static_cast<std::ptrdiff_t>(families) + 1, order.end()) ==
           (std::vector<std::string>{"Outremonde › Racines suspendues", "Outremonde › Conduits", "Outremonde › Sables creux",
                                     "Outremonde › Forge noyée", "Outremonde › Lacs du dessous", "Outremonde › Cité des engrenages", "Outremonde › Mer de nuages",
-                                    "Outremonde › Ciel des épaves", "Outremonde › Cœur de l'Outremonde",
+                                    "Outremonde › Jardins à l'envers",
+                                    "Outremonde › Archipel des lunes", "Outremonde › Ciel des épaves", "Outremonde › Cœur de l'Outremonde",
                                     "Outremonde › Cavernes de cristal"}));
     CHECK(show(folders::arrange({{"Outremonde › Lacs du dessous", "Souffleau", 0}, {"Outremonde › Forge noyée", "Lingotin", 1},
                                  {"Outremonde › Sables creux", "Crissel", 2}, {"Outremonde › Conduits", "Fuitard", 3},
@@ -236,6 +237,9 @@ TEST_CASE("folder list: an enemy's folder is its family or « Boss », in the ed
     CHECK(folders::enemyFolder(d) == "Outremonde › Lacs du dessous");
     d.isBoss = false;
     CHECK(folders::enemyFolder(d) == "Outremonde › Lacs du dessous");
+    CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
+    d.outremonde = "archipel";  // 30 décembre: l'Archipel des lunes, its bestiary before its rooms
+    CHECK(folders::enemyFolder(d) == "Outremonde › Archipel des lunes");
     CHECK(explorer::validFolderPath(folders::enemyFolder(d)) && explorer::parentOf(folders::enemyFolder(d)).empty());
     d.outremonde = "cite";
     CHECK(folders::enemyFolder(d) == "Outremonde › Cité des engrenages");

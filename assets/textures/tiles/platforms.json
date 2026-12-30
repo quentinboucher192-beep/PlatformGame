@@ -18,6 +18,8 @@
     "braid_ledge": 13,
     "wreck_spar": 14,
     "crystal_ledge": 15,
-    "gear_catwalk": 16
+    "gear_catwalk": 16,
+    "garden_trellis": 17,
+    "moon_shard": 18
   }
 }

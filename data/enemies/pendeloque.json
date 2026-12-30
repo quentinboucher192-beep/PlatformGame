@@ -1,0 +1,91 @@
+{
+  "format": "cosmic.enemy",
+  "id": "pendeloque",
+  "name": "Pendeloque",
+  "description": "Un fruit pendu au plafond. Il lâche ses graines lourdes, qui prennent racine là où elles tombent : ne marche pas sur les pousses.",
+  "family": "turret",
+  "animation": "animations/pendeloque.json",
+  "size": [
+    18,
+    26
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 230,
+  "attackRange": 200,
+  "loseRange": 300,
+  "needsLineOfSight": false,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "graines_lourdes",
+      "name": "Graines lourdes",
+      "type": "arc",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 150,
+      "gravity": 520,
+      "count": 2,
+      "spread": 40,
+      "lead": 0,
+      "origin": [
+        0,
+        8
+      ],
+      "knockback": 140,
+      "projectile": "graine_lourde",
+      "projectileRadius": 5,
+      "mine": true,
+      "armSeconds": 0.6,
+      "triggerRadius": 26,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#9ff0ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}
