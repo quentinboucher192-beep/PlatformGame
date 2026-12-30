@@ -2791,6 +2791,14 @@
     "telegraph",
     "telegraph_fil"
    ],
+   "animations/fileuse.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph"
+   ],
    "animations/fire_wisp.json": [
     "attack",
     "death",
