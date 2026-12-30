@@ -78,6 +78,9 @@ struct Model {
     Grid g;
     int bw = 2, bh = 3;  // player box in cells
     std::vector<uint8_t> free, support, reach;
+    /// 2.244: feet in the water of a rising current faster than she swims down (a Poisson's tank,
+    /// outremonde_secrets.py): Nova is carried up, she never goes down into it.
+    std::vector<uint8_t> lift;
     std::vector<float> riseBonus;
     std::unordered_map<int, std::vector<int>> warp;  // 2.185: linked portals (cell inside one -> out of the other)
 
@@ -131,6 +134,8 @@ float shortest(const Model& m, int from, int to, std::vector<int>* path, std::ve
             int ni = g.idx(nx, ny);
             // Rising or moving sideways needs the reachable band; falling is always possible.
             if (!m.reach[static_cast<size_t>(ni)] && ny <= cy) continue;
+            // 2.244: down into a rising current she cannot swim against, never.
+            if (ny > cy && !m.lift.empty() && m.lift[static_cast<size_t>(ni)]) continue;
             // No corner cutting through solids.
             if (dv[0] != 0 && dv[1] != 0 && (!m.isFree(cx + dv[0], cy) || !m.isFree(cx, cy + dv[1]))) continue;
             float nd = d + ((dv[0] != 0 && dv[1] != 0) ? 1.41421356f : 1.0f) * kCell;
@@ -204,7 +209,9 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
     // Rasterisation.
     std::vector<Vec2> grapplePoints;
     bool lavaSuit = hasPower(powers, kLavaSuitPower);  // worn from the start (LevelAnalyzerOptions::extraPowers)
-    for (const auto& o : level.objects) lavaSuit = lavaSuit || o.type == "lava_suit";
+    // A suit lying in the level: a pickup, or L'Outremonde's « combinaison » (an « om_objet », kept for good once taken).
+    for (const auto& o : level.objects)
+        lavaSuit = lavaSuit || o.type == "lava_suit" || (o.type == "om_objet" && o.propStr("objet") == "combinaison");
     // 2.242: a mount that floats on lava (the Scorielle, EnemyMount::lava) in the level, or ridden from the start
     // (kLavaMountPower): the top of every lava pool carries her as a floor.
     bool lavaMount = hasPower(powers, kLavaMountPower);
@@ -212,6 +219,20 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
         if (o.type == "enemy")
             if (const EnemyDefinition* d = content.enemy(o.propStr("enemy")); d && d->mount && d->mount->lava) lavaMount = true;
     std::vector<Rect> lavaPools;  // swum with the suit, within its reserve (below)
+    // 2.244: a cracked wall breaks under a bomb whose blast reaches it (BombEntity::blow, the same measure) or under the
+    // Géante of L'Outremonde (a form, not Nova herself): without a bomb in reach, a wall for her.
+    std::vector<std::pair<Vec2, float>> bombs;
+    for (const auto& o : level.objects)
+        if (o.type == "bomb") bombs.push_back({o.rect.center(), std::max(8.0f, o.prop<float>("radius", 64.0f))});
+    auto blasted = [&](const Rect& b) {
+        for (const auto& [c, r] : bombs) {
+            const float dx = std::max({b.x - c.x, 0.0f, c.x - b.right()}), dy = std::max({b.y - c.y, 0.0f, c.y - b.bottom()});
+            if (dx * dx + dy * dy <= r * r) return true;
+        }
+        return false;
+    };
+    std::vector<Rect> water, rising;  // 2.244: the water, and the rising currents faster than she swims down
+    const float swim = jget<float>(pc, "swimSpeed", 90.0f);
     for (const auto& o : level.objects) {
         const std::string& t = o.type;
         if (t == "solid") {
@@ -233,6 +254,11 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
         } else if (t == "oneway" || t == "crumble_platform" || t == "moving_platform") g.mark(g.platform, o.rect);
         else if (t == "ladder") g.mark(g.climb, o.rect);
         else if (t == "pipe") g.mark(g.solid, o.rect);  // 2.186 (its way through: a warp, below)
+        else if (t == "cracked_wall") {
+            if (!blasted(o.rect)) g.mark(g.solid, o.rect);
+        } else if (t == "current") {
+            if (o.propStr("dir", "right") == "up" && o.prop<bool>("active", true) && o.prop<float>("speed", 120.0f) > swim) rising.push_back(o.rect);
+        }
         else if (t == "crevice" || t == "soft_earth" || t == "om_battant" || t == "om_grille" || t == "om_poussiere") g.mark(g.solid, o.rect);  // Outremonde: solid for Nova herself (her forms pass)
         else if (t == "hit_block") {
             // 2.186: a brick breaks from below or by a pound from above: a platform; the others stay solid, a vine
@@ -254,6 +280,7 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
             if (kind == "lava" && lavaMount) g.mark(g.platform, {o.rect.x, o.rect.y, o.rect.w, 1.0f});  // her mount floats on it
             if (kind == "acid" || (kind == "lava" && !lavaSuit)) g.mark(g.deadly, o.rect);
             else g.mark(g.water, o.rect);
+            if (kind == "water" || kind == "icewater") water.push_back(o.rect);
             if (kind == "lava" && lavaSuit) lavaPools.push_back(o.rect);
         } else if (t == "geyser") {
             // Simulation 47: its whole column (a jet of water carries like an updraft).
@@ -276,6 +303,19 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
     // Free: the player's box (bw x bh cells, feet on row y) holds no solid.
     for (int y = 0; y < g.h; ++y)
         for (int x = 0; x < g.w; ++x) m.free[static_cast<size_t>(g.idx(x, y))] = g.solidIn(x, y - m.bh + 1, x + m.bw - 1, y) == 0;
+    // 2.244: the feet in the water of a rising current she cannot swim against.
+    for (const Rect& c : rising)
+        for (const Rect& wr : water) {
+            const float x0 = std::max(c.x, wr.x), y0 = std::max(c.y, wr.y), x1 = std::min(c.right(), wr.right()), y1 = std::min(c.bottom(), wr.bottom());
+            if (x0 >= x1 || y0 >= y1) continue;
+            if (m.lift.empty()) m.lift.assign(n, 0);
+            const int cx0 = std::max(0, static_cast<int>(std::floor((x0 - g.ox) / kCell)) - m.bw + 1);
+            const int cx1 = std::min(g.w - 1, static_cast<int>(std::ceil((x1 - g.ox) / kCell)) - 1);
+            const int cy0 = std::max(0, static_cast<int>(std::floor((y0 - g.oy) / kCell)));
+            const int cy1 = std::min(g.h - 1, static_cast<int>(std::ceil((y1 - g.oy) / kCell)) - 1);
+            for (int y = cy0; y <= cy1; ++y)
+                for (int x = cx0; x <= cx1; ++x) m.lift[static_cast<size_t>(g.idx(x, y))] = 1;
+        }
 
     // 2.242, the lava suit's reserve (kLavaReserve s at swimSpeed): a cell where her head is under the lava is swum
     // only within half of what the reserve swims from the nearest air (through the lava), so that no crossing under it
