@@ -458,6 +458,9 @@ sous la lave d'un bassin comme sous l'eau, le temps de sa réserve (8 s : la jau
 lave et se remplit, 2 s pour 1, dehors) ; la réserve vide, la lave la tue comme sans combinaison. Les geysers de lave
 tuent toujours. Dans L'Outremonde, c'est l'objet `combinaison` du catalogue (`data/outremonde/objets.json`), gardé dans
 la sauvegarde (`Etat::combinaison`) : un coffre (`["combinaison", 1]`) ou l'étal le donne pour toujours.
+La **lanterne de braise** (`lanterne_braise`, 2.242, affichage seul) l'accompagne : gardée pour toujours
+(`Etat::lanterneBraise`, jamais dans le sac), elle porte la lumière de Nova sous la lave d'environ 5 à 15 cases ; à poser
+avec des `dark_zone` sur la lave. Un coffre la donne (`["lanterne_braise", 1]`).
 
 ## Murs secrets et reliques (2.172)
 
