@@ -390,6 +390,15 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
+**Plus dangereuses (30 décembre).** Une passe du générateur, `tools/contentgen/outremonde_durcir.py`, règle toutes les
+créatures ordinaires (ni boss, ni monture) dans le même sens : des tirs ×1,5 plus rapides, davantage pour les tirs lents (un
+tir qui suit reste plus lent que Nova), des ruées 30 % plus vives, une détection ×1,5, une poursuite plus rapide et moins de
+temps mort entre deux attaques ; l'annonce de chaque attaque ne change pas. Selon la profondeur de la région, un cœur de
+plus au corps à corps dès la Forge noyée, et pour les tirs isolés et le contact dès les Cavernes de cristal (la distance au
+Seuil multiplie ensuite le tout comme avant). Quelques créatures par région ralentissent (la glu, le sable, le givre…) ou
+paralysent un instant (l'impact d'une onde au sol ou d'un bond) ; celles qui ne faisaient qu'appeler, maudire ou geler le
+sol ont reçu une vraie attaque. Seules la cupule (qui fuit) et le tuteur (le totem) ne se battent toujours pas.
+
 | Créature | Rôle dans le monde | Ce qu'elle demande au joueur |
 |---|---|---|
 | Radicelle | sol, zones faciles | elle trottine et pince : sauter par-dessus |
@@ -765,6 +774,7 @@ travers, mais ses attaques continuent.
   et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
 * Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
   cœur) sont du genre `poches` d'office.
+* **Les abysses (2.241)** : trois salles neuves aux places libres de la grille (`ABYSSES`), entièrement sous l'eau : un dédale de puits et de galeries (celui de la Forge noyée, `outremonde_forge._labyrinthe`) tout rempli, tenu par la roche sur ses côtés et son dessous ; des courants qui portent le long des galeries, des jets qui battent dans les puits, des tourbillons aux carrefours, des pilons, des éclats au fond des culs-de-sac ; deux Plombelines au plus y attendent d'être apprivoisées. On n'y noie pas. Au-dessus d'un cul-de-sac du haut, derrière un faux mur, une grotte cachée sous les eaux (seul le Poisson y monte par le courant qui en ressort, `forme_seule`), qui garde elle-même un coffret de forme double (`outremonde_secrets.coffret`, un secret dans le secret) ; ses passages vont dans `metadata.outremonde.passages`. L'Ondoyelle a ses rôles dans les lacs : un courant de surface et un jet au milieu du lac, qu'elle passe d'un coup de queue.
 * Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le
   même dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, la Buvonde (vasque fixe) sur un dessus de 5
   cases sous 3 cases libres, un seul gros (Tufarque ou Buvonde) par salle ; Tirecoque seulement sur un dessus de 30
@@ -782,7 +792,12 @@ Le bestiaire de la Cité est livré avant que la région ouvre : ses créatures 
 « Outremonde › Cité des engrenages »), pas encore dans le monde. Elles portent `"outremonde": "cite"`. Ce sont des
 mécanismes de laiton, d'acier et d'émail qui battent chacun leur mesure : un temps vaut 0,4 s, et toute annonce dure
 deux temps (quatre pour Le treizième coup). Leurs salles sont écrites (`tools/levelgen/outremonde_cite.py`, 39 salles et
-l'antre) mais fermées (`OUVERTE = False`) ; `--ouvrir cite` les essaie.
+l'antre) mais fermées (`OUVERTE = False`) ; `--ouvrir cite` les essaie. Simulation 52 : son entrée (la salle sous la
+couture, où Nova sort du tuyau) est fermée par deux herses d'horloge (`power_gate` « time_slow »), du sol au plafond, de
+part et d'autre du tuyau : une herse ne se lève que pendant un Ralenti temporel lancé à 12 cases d'elle au plus, et retombe
+ensuite, jamais sur quelqu'un. Le Ralenti est au fond des Lacs du dessous : la Cité le demande vraiment.
+Son gardien (et ceux du Ciel, du Cristal et du Cœur) a son cri (`roar_cite`, `roar_ciel`, `roar_cristal`,
+`roar_coeur`, tools/assetgen/audio/sfx/outremonde.py) au lieu du rugissement de la campagne.
 
 | Créature | Déplacement | Ce qu'elle demande au joueur |
 |---|---|---|
@@ -985,8 +1000,9 @@ chemin, la tablette de la Balise de rappel et sa leçon : une cabine fermée, un
 coffres hors du chemin, trois clés sur le chemin, des balises posées sur un pont, des recoins à forme. Toutes les
 traversées sont prouvées par le solveur (`outremonde_preuve.py tout … --salles` : 40 salles, 322 preuves). Pour
 l'essayer, avec la région du dessus : `python3 tools/levelgen/outremonde.py --ouvrir archipel --ouvrir ciel`.
-Le gardien donne son cœur de cristal ; le plan du téléporteur, prévu par outremonde_tablettes.py, n'existe pas encore
-comme objet.
+Le gardien donne son cœur de cristal et (simulation 53) le plan du téléporteur (`om_objet` « plantelep », caché jusqu'à son
+`bossDefeated`) : à l'établi de la base, avec 6 bois flottés, il fait le téléporteur (`telep`), qui ouvre du Seuil toutes
+les balises touchées d'une région encore fermée, pas seulement sa dernière (`Partie::teleporteur`, docs/OUTREMONDE_VOYAGE.md).
 
 ### Le Cœur de l'Outremonde (dernière région)
 
@@ -1188,6 +1204,34 @@ blindées (× 0,5).
 * Le ×4 se génère hors du dépôt : `outremonde_sheets.py --scale 4 --out DOSSIER <ids>` et
   `outremonde_projectiles_galeries.py --scale 4 --out DOSSIER`.
 
+### Les Galeries de poussière : les salles (30 décembre)
+
+* **Les salles** (`tools/levelgen/outremonde_galeries.py`, rangées 95 à 100, fichier `data/outremonde/galeries.json`) :
+  38 salles, dont l'antre du Tisseur (`W`, « metier », deux cases, une porte sur son côté). Chaque salle est dans le
+  noir (une `dark_zone` sur toute la salle, 0,6 ; 0,88 pour le genre « noir ») ; des lichens froids (petites lumières)
+  marquent les poutres de soie. Les genres, tirés par la salle seule, jamais deux voisines pareilles : **noir** (des tas
+  de poussière, presque rien ne se voit), **toiles** (des toiles tendues entre deux piliers au ras du sol : `slow_zone`,
+  Nova y avance lentement), **éboulis** (un escalier de corniches qui s'effritent jusqu'à une poutre haute), **terrier**
+  (une chambre sous la poussière, de la terre tendre que seule la Foreuse creuse : `forme_seule`), **piliers** (des
+  piliers de poussière tassée reliés par des poutres). Partout, des poutres de soie jusqu'en haut de la salle.
+* **Le chemin** : l'entrée (sous la couture) est une halte calme ; la tablette du **Leurre holographique** est au milieu
+  du chemin vers l'antre, dans une salle sans balise, avec sa leçon : un guetteur (Phalénuit) sur une poutre au milieu,
+  deux Leurrettes sur des poutres de part et d'autre (le leurre posé d'un côté, on passe de l'autre). Trois coffres de
+  bois hors du chemin, leurs clés de bronze sur le chemin.
+* **Le gardien** : Le Tisseur de poussière dort dans son métier (deux cases, à moitié dans l'ombre), trois rangs de
+  poutres pour esquiver sa pluie de poussière. Battu, il montre le cœur de cristal et le plan de la base qu'il donne
+  (`om_objet` « plan » caché, `hidden`, jusqu'à son `bossDefeated`), comme la Fileuse de l'Archipel. Le « second nid »
+  que nomme `outremonde_tablettes.py` n'a pas encore de meuble à lui dans la base : c'est le plan ordinaire.
+* **La Lanterne** (vendue par le Cartographe) : dans le sac, elle éclaire autour de Nova (environ 14 cases, une lumière
+  chaude ; `Player::lanterne`, réglé par `Partie::demarrer` et à chaque pas par `Partie::apresPas`). Affichage seul :
+  ni l'empreinte ni la simulation ne la lisent (`tests/test_outremonde_galeries.cpp`). Elle n'est pas « portée » : vendue,
+  prêtée à un coffre ou perdue avec le sac, la lumière s'en va.
+* **L'essayer** : `python3 tools/levelgen/outremonde.py --ouvrir galeries` (jamais avec `--freeze`), puis
+  `python3 tools/levelgen/outremonde_monde.py` pour l'index. Tant que les Jardins ne sont pas ouverts, l'essai la pose juste
+  sous la dernière rangée du monde (`ESSAI`), avec son propre fichier ; fermée, elle n'en a pas (`GALERIES_ICI`) et le monde
+  livré ne change pas. Preuves (`outremonde_preuve.py tout`, sous les Lacs, simulation 52) : 38 salles sur 38,
+  216 courses sur 216.
+
 ### Les Cavernes de cristal (préparées, région pas encore ouverte)
 
 Le bestiaire de la région où Nova arrive avec la forme Ombre, livré avant ses salles comme ceux des Conduits et des Lacs :
@@ -1259,7 +1303,17 @@ qu'en Ombre, par une `om_grille`), druses, éboulis (dalles qui cèdent jusqu'à
 tombent sous la voûte entre les corniches). La tablette de la Téléportation courte est au début du chemin, avec sa leçon
 dans la même salle : une alcôve à barrière, puis une alcôve entre deux lasers qui battent ; trois coffres de bois hors du
 chemin, leurs clés sur le chemin. Aucune barrière ne ferme un passage ; les recoins de l'Ombre sont des « forme_seule ».
-Le Prisme laisse un cœur de cristal : la clé du Cœur que lui prête le plan des tablettes n'existe pas encore comme objet.
+Le Prisme laisse un cœur de cristal et (simulation 53) la clé du Cœur (`om_objet` « clecoeur », cachée jusqu'à sa défaite) :
+elle ouvre la serrure de l'entrée du Cœur de l'Outremonde (`om_serrure`, deux portes de pierre chair autour du tuyau
+d'arrivée) et reste dans le sac.
+Les cristaux (simulation 52, `game/gameplay/entities/CrystalEntities.h`, `docs/LEVEL_FORMAT.md`) : le deuxième coffre est
+derrière un gros cristal résistant (`crystal_block`, 5 coups), le troisième derrière un cristal fondant (`crystal_melt`,
+3 tirs de feu) que seul le crachat d'une monture fond : une Scorielle sauvage attend sur le sol nu devant lui, à portée de
+crachat, avec un panneau (l'affaiblir, la monter, cracher). Des niches d'éclats scellées par un cristal résistant (3 à
+5 coups) dans certaines salles des genres prismes, druses et éboulis. Une barrière de Dash posée contre la roche des
+Cavernes prend l'habit d'une druse violette (même règle). Les preuves passent avec le cristal ôté (`remplace` en
+« decor ») ; que les cristaux cèdent, c'est `tests/test_crystals.cpp` qui le prouve, Scorielle montée comprise. Leur
+planche : `tools/assetgen/environment/cristaux_cavernes.py`.
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
@@ -1356,7 +1410,7 @@ marchent pas encore.
 | oui | Coffre en bois, Coffre en fer, Lit, Fontaine, Vitrine, Lampe, Plante en pot, Niche des compagnons | la Brocante (étape 4, « La base ») |
 | oui | Statue de gardien, Plan de la base | un gardien vaincu (étape 4) |
 | oui | Établi, Bois flotté (15 éclats pièce), Tapis | la Brocante pour l'établi et le bois ; l'établi pour le tapis (étape 4) |
-| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Téléporteur, Relique, Trophée | les nouvelles salles, le voyage |
+| pas encore | Les 4 autres matériaux, Serre et Graine de vie, Coffre en cristal, Coffre lié, Relique, Trophée | les nouvelles salles, le voyage |
 
 Pour brancher un objet : écrire son effet (`Partie::utiliser` pour un objet qu'on utilise, sinon le code de
 l'étape qui s'en sert, par `Partie::etat.sac`), passer `pret` à vrai, puis lui donner une source (un article de
@@ -1703,6 +1757,37 @@ mur d'une autre forme : le secret dans le secret, un cœur au fond.
 * Chaque recoin est un passage (`metadata.outremonde.passages`, `"secret": 1`, `"dans"` pour le secret dans le secret).
   `cosmic_tests "secrets"` : Nova atteint la bouche et rien derrière ; la forme prend tout.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_secrets_livres.txt` et posés de nouveau tels quels.
+
+### Le lot 2 des recoins et les mécanismes des régions (2.244)
+
+**Recoins, lot 2** (`outremonde_secrets.poser_plus`, appelé à la fin de `poser`, d'un monde où le premier lot est posé :
+il n'en déplace aucun) : dans chaque salle ordinaire de chaque région, celles des régions de leur propre module et de la
+Mer de nuages comprises, jusqu'à trois recoins de plus (deux dans les Nuages, un dans les Racines), **seulement des
+formes gagnées dans cette région ou avant** (Mini aux Racines, l'Hélicoptère dès les Nuages, la Boule dès les Sables,
+la Géante dès la Forge, la Foreuse dès les Conduits, le Poisson dès les Lacs) : jamais une forme qu'on ne peut pas encore
+avoir à cet endroit. Une forme peut revenir deux fois dans une salle. Dans une salle sur trois environ des régions à
+module, le premier est un secret dans le secret (des éclats au fond, pas de cœur). Le lot 2 se perche aussi jusqu'à trois
+tuiles au-dessus ou au-dessous de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres), ce
+qui donne leurs recoins au grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier
+(`"lot": 2` dans `outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+
+**Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
+dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,
+jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'éclats :
+
+| Région | Mécanismes |
+|---|---|
+| Mer de nuages | nuages éphémères en escalier (`beat_platform`), colonne de vent (`current` vers le haut) |
+| Sables creux | piliers de sable qui s'enfoncent (`moving_platform` `weighted`), dalles de grès qui s'éboulent, escalier au-dessus du sable mouvant (`slow_zone`) |
+| Forge noyée | grilles de basalte qui cèdent (`crumble_platform`), corniche sous le pilon (`crusher` au rythme) |
+| Conduits | soufflerie (courant montant d'une grille au sol), grilles rouillées qui cèdent, placard à vanne (porte et levier) |
+| Lacs du dessous | bulles porteuses qui montent (`bubble`), dalles qui cèdent |
+| Régions fermées | les mêmes, à leurs couleurs (`CATALOGUE`, `STYLES`), quand elles s'ouvrent |
+
+* Toujours jouable : une corniche que l'analyse du jeu ne suit pas (vent, éphémères, bulles) est à 8 tuiles au plus de
+  son départ (le Triple saut l'atteint aussi) ; cinq tuiles libres sous chaque marche (rien ne coupe une montée) ; rien
+  devant une porte, sous un trou, sur une balise, un recoin, un passage des formes ni là où naît une créature.
+* Livrés (`--freeze`), ils sont écrits dans `outremonde_mecaniques_livres.txt` et posés de nouveau tels quels.
 
 ### Les réglages des formes (Admin › Config › Formes de Nova)
 
@@ -2079,7 +2164,7 @@ trappe, les vend.
 | Niche des compagnons (2 × 1) | | Interagir (« Appeler ») : change de compagnon, donne un rôle par un collier (étape 5) ; les compagnons éclos qui ne suivent pas Nova y dorment | à la Brocante (120) ; une seule |
 | Établi (2 × 1) | | fabrication | à la Brocante |
 | Serre (3 × 2) | | graines de vie | construite et testée, éteinte tant qu'elle ne se trouve pas dans le monde |
-| Téléporteur (2 × 2) | | balises | pas encore (le voyage) |
+| Téléporteur (2 × 2) | | du Seuil, toutes les balises touchées d'une région encore fermée | à l'établi : le plan de l'Amiral fantôme et 6 bois flottés |
 
 ### Dans le code
 
@@ -2488,7 +2573,8 @@ de sa cousine** de Drakonys (de 10 à 25 %, dans le sens de la bête) :
 | **Cerfrêne** | coureur, Racines suspendues | Drake coureur | plus léger (`weight` 0,85) : part plus vite (`accel` 1,2), bondit plus haut (saut 1,55 au lieu de 1,35), mais court moins vite (1,4 au lieu de 1,6) et s'essouffle plus tôt (endurance 85 au lieu de 100, revient à 40/s au lieu de 35) ; 5 PV au lieu de 6 |
 | **Grimpaud** | grimpeur, Racines suspendues | Drake grimpeur | grimpe plus vite (180 px/s au lieu de 150) et à moindre effort (16/s au lieu de 20), saute plus haut (1,2 au lieu de 1,05), mais lent et lourd au sol (vitesse 1,0 au lieu de 1,15, `accel` 0,85, `weight` 1,15) ; endurance 125 au lieu de 110 ; 7 PV |
 | **Cirrelle** | volante, Racines suspendues (montée de la Mer de nuages) | Wyverne | plane bien plus longtemps (`glide` 0,75 : sa descente 25 % plus lente), plus vite en vol plané (1,4 au lieu de 1,25), bat des ailes à moindre coût (20 au lieu de 25), mais chaque battement la monte moins (120 au lieu de 140) ; endurance 140 au lieu de 120, plus légère (`weight` 0,85) ; 5 PV |
-| **Ondoyelle** | nageuse, Lacs du dessous | Drake nageur | nage plus vite (305 px/s au lieu de 260) et vire plus sec (`accel` 1,2), endurance 120 au lieu de 100, mais chaque coup de queue coûte plus (12 au lieu de 10), lente sur la terre (0,85 au lieu de 1,0), saute moins (0,9), plus lourde (`weight` 1,15 : elle flotte moins) |
+| **Ondoyelle** | nageuse, Lacs du dessous | Drake nageur | nage plus vite (305 px/s au lieu de 260) et vire plus sec (`accel` 1,2), endurance 120 au lieu de 100, mais chaque coup de queue coûte plus (12 au lieu de 10), lente sur la terre (0,85 au lieu de 1,0), saute moins (0,9), plus lourde (`weight` 1,15 : elle flotte moins) ; (2.241) elle surfe (`surf`) : à la surface elle chevauche la houle et dévale ses pentes, et son coup de queue la fait passer à travers un courant ou un jet ; elle ne subit que la moitié des courants (`current` 0,5) |
+| **Plombeline** (2.241) | nageuse, Lacs du dessous (les abysses) | Drake nageur | une raie lourde sous un dôme de calcaire semé de perles ; elle plonge (`dive`) : laissée à elle-même elle garde sa profondeur, Bas l'envoie au fond ; elle ne subit qu'un quart des courants (`current` 0,25) et nage contre les plus forts (230 px/s) ; lente et lourde à terre (0,6, `weight` 1,6) ; 9 PV, endurance 140 ; attaques : Coup de dôme (charge), Remous, Morsure |
 
 * **Les réglages ajoutés au moteur** (`EnemyMount` : `accel`, `weight`, `glide`, [ENEMY_FORMAT.md](ENEMY_FORMAT.md)) : des
   multiplicateurs de la façon de bouger de sa catégorie (`game/player/MountFeel.h`, `mountFeel`). À 1, leur valeur par

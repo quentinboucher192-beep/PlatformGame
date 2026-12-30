@@ -446,7 +446,7 @@ void EnemyShots::touch(GameWorld& w, Projectile& p) {
         w.particles().emit("shield_hit", p.pos, 1.0f);
         return;
     }
-    if (hit->reflet > 0) {  // 2.244 (simulation 52): the Facette of L'Outremonde sends it back, unharmed
+    if (hit->reflet > 0) {  // 2.244 (simulation 55): the Facette of L'Outremonde sends it back, unharmed
         parry(w, p, hit->center());
         return;
     }

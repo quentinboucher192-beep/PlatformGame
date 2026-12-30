@@ -182,6 +182,19 @@ void CarryBlockEntity::fixedUpdate(GameWorld& w, float dt) {
     }
 }
 
+void CarryBlockEntity::drift(GameWorld& w, Vec2 d) {
+    if (carrier_ >= 0) return;
+    w.physics().setEnabled(collider_, false);
+    Rect b = box;
+    w.physics().move(b, d);
+    w.physics().setEnabled(collider_, true);
+    bool blocked = false;  // never into a player
+    w.forEachPlayer([&](Player& p) { blocked = blocked || (p.alive() && p.box.intersects(b) && !p.box.intersects(box)); });
+    if (blocked) return;
+    if (d.y < 0.0f) vy_ = std::min(vy_, 0.0f);
+    place(w, b, {vx_, vy_});
+}
+
 void CarryBlockEntity::onPlayerRespawn(GameWorld& w) {
     carrier_ = -1;
     vx_ = vy_ = 0.0f;

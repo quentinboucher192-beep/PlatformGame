@@ -10,6 +10,7 @@
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/LevelZones.h"
 #include "game/gameplay/WorldFx.h"
+#include "game/gameplay/entities/CrystalEntities.h"
 #include "game/gameplay/entities/Entities.h"
 #include "game/outremonde/Partie.h"
 #include "engine/core/DetMath.h"
@@ -735,6 +736,8 @@ void PowerGateEntity::init(GameWorld& w) {
     if (power_ == "dash" || power_ == "impulse") sprite_.load(w.resources(), "animations/breakable_wall.json", "intact");
     if (power_ == "teleport") sprite_.load(w.resources(), "animations/phase_wall.json", "idle");
     if (power_ == "ground_pound") sprite_.load(w.resources(), "animations/cracked_floor.json", "intact");
+    if (power_ == "time_slow") sprite_.load(w.resources(), "animations/clock_portcullis.json", "closed");
+    if (power_ == "dash" && cristaux::inCaverns(w, box)) druse_ = w.resources().texture(cristaux::kSheet);
     beam_ = w.resources().texture("sprites/objects/laser_beam.png");
     icons_ = w.resources().texture("ui/icons_powers.png");
 }
@@ -742,6 +745,10 @@ void PowerGateEntity::init(GameWorld& w) {
 void PowerGateEntity::fixedUpdate(GameWorld& w, float dt) {
     hintCooldown_ = std::max(0.0f, hintCooldown_ - dt);
     if (closing_.waiting && closing_.ready(w)) form(w);  // 2.80: the whole team is through
+    if (power_ == "time_slow") {
+        clockStep(w, dt);
+        return;
+    }
     if (broken_) return;
     sprite_.anim.update(dt);
     // Plasma curtains hurt when crossed without the shield.
@@ -762,6 +769,43 @@ void PowerGateEntity::fixedUpdate(GameWorld& w, float dt) {
     if (power_ == "teleport" && hintCooldown_ <= 0.0f &&
         w.anyPlayerWhere([&](const Player& p) { return box.expanded(4).intersects(p.box) && !p.hasPower("teleport"); })) {
         if (w.teamNotice("gate:" + id())) w.hint("Cette barrière de phase semble traversable... par téléportation.", 3.0f);
+        hintCooldown_ = 8.0f;
+    }
+}
+
+void PowerGateEntity::clockStep(GameWorld& w, float dt) {
+    // The herse d'horloge: its bars rise while time is slowed and a player is within 12 tiles of it (the Ralenti
+    // temporel cast near it), and fall again once the slow is over, never on someone standing under it. Opened by a
+    // lever or an event (« open »), it stays up.
+    sprite_.anim.update(w.timeSlowRemaining() > 0.0f ? dt * 0.35f : dt);
+    lift_ = std::clamp(lift_ + (broken_ ? dt : -dt) * 4.0f, 0.0f, 1.0f);
+    if (opened_) return;
+    const Vec2 c = box.center();
+    const bool near = w.anyPlayerWhere([&](const Player& p) {
+        // from the nearest point of the gate (a herse may stand a whole room tall)
+        const Vec2 q = p.center();
+        const float dx = std::max({box.x - q.x, 0.0f, q.x - box.right()}), dy = std::max({box.y - q.y, 0.0f, q.y - box.bottom()});
+        return p.alive() && dx * dx + dy * dy <= 192.0f * 192.0f;
+    });
+    const bool slowed = w.timeSlowRemaining() > 0.0f && near;
+    if (slowed && !broken_) {
+        broken_ = true;
+        w.physics().setEnabled(collider_, false);
+        w.playSound("sounds/lever.wav", c, 0.8f);
+        w.particles().emit("block_sparks", {c.x, box.bottom() - 4.0f}, 0.6f);
+    } else if (!slowed && broken_ && !w.anyPlayerWhere([&](const Player& p) { return box.expanded(1).intersects(p.box); })) {
+        broken_ = false;
+        w.physics().setEnabled(collider_, true);
+        w.playSound("sounds/door_open.wav", c, 0.7f, 0.8f);
+        w.shake(0.12f);
+    }
+    hintCooldown_ = std::max(0.0f, hintCooldown_ - dt);
+    if (!broken_ && hintCooldown_ <= 0.0f && w.anyPlayerWhere([&](const Player& p) { return box.expanded(10).intersects(p.box); })) {
+        if (w.teamNotice("gate:" + id()))
+            w.hint(w.player().hasPower("time_slow")
+                       ? "Une herse d'horloge : ralentis le temps (Ralenti temporel) près d'elle, et elle se lève le temps du ralenti."
+                       : "Une herse d'horloge, réglée trop vite pour toi : il faudrait pouvoir ralentir le temps.",
+                   4.0f);
         hintCooldown_ = 8.0f;
     }
 }
@@ -813,6 +857,19 @@ void PowerGateEntity::form(GameWorld& w) {
 }
 
 bool PowerGateEntity::handleAction(GameWorld& w, const std::string& action, const Json& params) {
+    if (power_ == "time_slow" && (action == "break" || action == "open" || action == "disable")) {
+        opened_ = true;  // the herse kept up
+        closing_.waiting = false;
+        if (!broken_) {
+            broken_ = true;
+            w.physics().setEnabled(collider_, false);
+        }
+        return true;
+    }
+    if (power_ == "time_slow" && (action == "close" || action == "enable")) {
+        opened_ = false;  // back to its rule: it falls once the slow is over
+        return true;
+    }
     if (action == "break" || action == "open" || action == "disable") {
         closing_.waiting = false;
         if (!broken_) destroy(w);
@@ -827,6 +884,7 @@ bool PowerGateEntity::handleAction(GameWorld& w, const std::string& action, cons
 }
 
 void PowerGateEntity::onPlayerRespawn(GameWorld& w) {
+    if (power_ == "time_slow") return;  // it follows the slow: nothing to undo
     if (broken_ && obj_.prop<bool>("respawn", false)) {
         broken_ = false;
         w.physics().setEnabled(collider_, true);
@@ -834,9 +892,39 @@ void PowerGateEntity::onPlayerRespawn(GameWorld& w) {
 }
 
 void PowerGateEntity::render(RenderContext& ctx) {
+    if (power_ == "time_slow") {
+        // The herse d'horloge: iron bars tiled down from the top of the gate, drawn up to a fifth of it while raised, the
+        // cog of its rack at its bottom edge.
+        if (!sprite_.set || !sprite_.set->texture) return;
+        const auto* bars = sprite_.set->clip("closed");
+        const auto* cog = sprite_.set->clip("cog");
+        if (!bars) return;
+        const int frame = std::max(0, sprite_.anim.frame());
+        const Rect src = sprite_.set->frameRect(*bars, frame % std::max(1, bars->frameCount()));
+        const float shown = box.h * (1.0f - 0.8f * (ctx.editor ? 0.0f : lift_));
+        const float bottom = box.y + shown;
+        for (float y = box.y; y < bottom - 0.5f; y += src.h) {
+            const float h = std::min(src.h, bottom - y);
+            for (float x = box.x; x < box.right() - 0.5f; x += src.w) {
+                const float wd = std::min(src.w, box.right() - x);
+                const Rect s{src.x, src.y + src.h - h, wd, h};
+                ctx.r.drawWorldTexture(*sprite_.set->texture, &s, {x, y, wd, h});
+            }
+        }
+        if (cog) {
+            const Rect cs = sprite_.set->frameRect(*cog, frame % std::max(1, cog->frameCount()));
+            ctx.r.drawWorldTexture(*sprite_.set->texture, &cs, Rect::fromCenter({box.center().x, bottom - 2.0f}, {cs.w, cs.h}));
+        }
+        ctx.lights.add({box.center().x, bottom}, 46.0f, {232, 184, 120, 255});
+        return;
+    }
     if (broken_ && !ctx.editor) return;
     Color iconTint{255, 255, 255, 150};
-    if (power_ == "dash" || power_ == "impulse" || power_ == "ground_pound") {
+    if (druse_) {
+        // Simulation 52: in the Cavernes de cristal, the caverns' own druse (tools/assetgen/environment/cristaux_cavernes.py).
+        cristaux::draw(ctx, *druse_, cristaux::kRowDruse + (crack_ > 0 ? 1 : 0), box, box.x * 0.01f, Color::white());
+        ctx.lights.add(box.center(), std::max(box.w, box.h) * 0.8f, Color{120, 220, 255, 80});
+    } else if (power_ == "dash" || power_ == "impulse" || power_ == "ground_pound") {
         // Tile the crystal wall / cracked slab vertically and horizontally to the gate size.
         if (sprite_.set && sprite_.set->texture) {
             const auto* clip = sprite_.set->clip(crack_ > 0 ? "cracked" : "intact");

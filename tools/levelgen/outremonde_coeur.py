@@ -317,7 +317,29 @@ GENRE = {"pouls": _pouls, "souffle": _souffle, "fils": _fils, "envol": _envol, "
 
 
 # ------------------------------------------------------------------------------------------------------------- build
+SERRURE = ("La serrure du Cœur : la clé du Cœur l'ouvre. Le Prisme la garde, au fond des Cavernes de cristal.")
+
+
+def _serrure(R, G):
+    """The entry of the Cœur (the room below the couture, R.couture: the pipe Nova comes out of): the pipe's landing shut
+    between two locks (om_serrure « clecoeur »), from the floor to the ceiling, 2 tiles wide each, on each side of it. A
+    lock opens to a player carrying the Clé du Cœur (the Prisme's gift, outremonde_cristal.py) and stays open; the key
+    stays in the bag. The ceiling of the entry is the cut between the files: no hole over the landing."""
+    hx = getattr(R, "couture", None)
+    if hx is None:
+        return
+    L, T, W = G.L, G.T, G.HOLE_W
+    x0, x1 = hx - 5, hx + W + 3  # outside what the pipe's landing keeps free (trou: hx - 3 .. hx + W + 3)
+    assert not any(x0 < h + W and h < x1 + 2 for h, way in R.holes if way == "n"), "%s : un trou au-dessus de la serrure" % R.id
+    for x in (x0, x1):
+        L.obj("om_serrure", [x * T, R.Y0 * T, 2 * T, (R.F - R.Y0) * T], "gameplay", {"objet": "clecoeur"})
+        R.take(x - 1, R.Y0, x + 3, R.F)
+    L.sign(hx - 1.5, R.F, SERRURE)  # inside, beside the pipe: read on arrival
+    L.light(hx + W / 2, R.F - 4, ROSE, 90, 0.2)
+
+
 def batir(R, G):
+    _serrure(R, G)
     R.coeur_sols = []
     plan = _plan(G)
     rng = _rng(R)

@@ -307,9 +307,17 @@ bool EnemyEditorScene::mechanicsFields(float x, float& y, float w) {
         c |= ui.numberField("m_mo_acc", r.field("Accélération x"), m.accel, 0.05f, 0.5f, 2, "%.2f");
         c |= ui.numberField("m_mo_wt", r.field("Poids x"), m.weight, 0.05f, 0.5f, 2, "%.2f");
         if (m.kind == MountKind::Flyer) c |= ui.numberField("m_mo_gl", r.field("Vol plané : descente x"), m.glide, 0.05f, 0.5f, 2, "%.2f");
+        c |= ui.numberField("m_mo_cur", r.field("Part du courant subie"), m.current, 0.05f, 0, 1, "%.2f");  // 2.241
         // 2.242: it floats on lava (ridden, it sails a lava pool and surfs its waves; wild, the lava never kills it).
         c |= ui.toggle("m_mo_lava", {x, y, w, ui.s(42)}, "Flotte sur la lave", m.lava);
         y += ui.s(48);
+        // 2.241: its share of a current's push; a swimmer that surfs the waves or dives and keeps its depth.
+        if (m.kind == MountKind::Swimmer) {
+            c |= ui.toggle("m_mo_surf", {x, y, w, ui.s(42)}, "Surfe les vagues (à la surface)", m.surf);
+            y += ui.s(48);
+            c |= ui.toggle("m_mo_dive", {x, y, w, ui.s(42)}, "Plonge (garde sa profondeur)", m.dive);
+            y += ui.s(48);
+        }
         y += ui.labelWrapped("Ses attaques une fois domptée : Attaque, puis les touches des pouvoirs 1 à 3.", {x, y}, w, 16, ui.theme().textDim).y +
              ui.s(10);
         static const std::vector<std::string> kKinds = {"bite", "breath", "charge", "stomp"};
@@ -340,6 +348,8 @@ bool EnemyEditorScene::mechanicsFields(float x, float& y, float w) {
                 }
                 c |= ui.numberField(id + "_spr", br.field("Écart (°)"), a.spread, 1, 0, 90, "%.0f");
                 c |= ui.textField(id + "_proj", br.field("Tir (clip)"), a.projectile, "fireball", 40);
+                c |= ui.toggle(id + "_fire", {x, y, w, ui.s(42)}, "Tir de feu (fond les cristaux)", a.fire);
+                y += ui.s(50);
             }
             c |= ui.textField(id + "_fx", br.field("Effet à l'impact"), a.effect, "hit_spark", 40);
             if (ui.button(id + "_del", {x, y, w, ui.s(40)}, "Retirer cette attaque")) remove = static_cast<int>(i);

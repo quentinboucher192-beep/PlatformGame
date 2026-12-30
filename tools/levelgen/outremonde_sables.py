@@ -65,7 +65,9 @@ def _rng(R, quoi=""):
 
 
 def _salles(G):
-    return sorted((r for r in G.rooms if G.region(r) == ID), key=lambda r: (G.depth.get(r, 0), r))
+    """The rooms of its own grid (800 salles par région: those of its suite, G.bande_neuve, have their own progression)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    return sorted((r for r in G.rooms if G.region(r) == ID and not neuve(r)), key=lambda r: (G.depth.get(r, 0), r))
 
 
 def _chemin(G):
@@ -84,12 +86,16 @@ def _plan(G):
     magnet = route[max(1, min(len(route) - 2, round(len(ch) * 0.2)))]
     frappe = route[-1]
     hors = [r for r in _salles(G) if r not in ch and r not in G.balises]
-    fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    fond = [r for r in hors if not [c for c in G.children.get(r, ()) if not neuve(c)]]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
     boule = [r for r in fond if G.rooms[r].cases == (1, 1) and r not in coffres]
     # The bronze keys on the way first, then in the rooms nearest the entry (a key lies on the floor: never behind a chest).
     cles = [r for r in route[1:] if r not in (magnet, frappe)]
     cles = (cles + [r for r in hors if r not in coffres + boule + cles])[:len(coffres)]
+    if hasattr(G, "progression_bande"):  # 800 salles par région: its suite's chests and keys
+        bande = G.progression_bande(ID)
+        coffres, cles = coffres + bande["coffres"], cles + bande["cles"]
     return {"chemin": ch, "magnet": magnet, "frappe": frappe, "coffres": coffres, "cles": cles, "boule": boule}
 
 
@@ -460,7 +466,7 @@ def batir(R, G):
     # What the plan puts here first: its place is kept before the rest is drawn.
     gardes = []
     if R.id in plan["coffres"]:
-        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id)]))
+        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id) % len(BOIS)]))
     if R.id in plan["cles"]:
         gardes.append(_cle(R, G))
     if R.id == plan["magnet"]:

@@ -23,7 +23,18 @@ reliées n'ont jamais le même), tiré par elle seule (son nom) :
   grotte    une grotte presque sèche : des buttes de calcaire, des flaques entre elles, une niche fermée par un mur fêlé que
             seul le poids de la Géante brise (« forme_seule », que la preuve d'accès laisse de côté : la forme qu'il faut
             pour entrer dans les Lacs) ;
-  ondoyelle le grand lac de la monture : les Ondoyelles y flottent ; domptée, l'une porte Nova d'une rive à l'autre.
+  ondoyelle le grand lac de la monture : les Ondoyelles y flottent ; domptée, l'une porte Nova d'une rive à l'autre. Depuis
+            la 2.241 (simulation 54) elle y a de vrais rôles : elle surfe la houle, remonte le courant de surface qui
+            repousse vers la rive de départ, passe d'un coup de queue le jet qui monte au milieu du lac ;
+  abysse    (2.241, ABYSSES : des salles ajoutées dans les cases libres de la grille) la salle entièrement sous l'eau, sur le
+            principe des salles noyées de la Forge : un dédale de galeries dans le calcaire, tout d'eau (le tracé de la Forge,
+            outremonde_forge._labyrinthe), ses lieux secs (une porte et son escalier, un trou, la balise) murés ; des
+            courants le long du chemin (avec Nova), des tourbillons aux carrefours, des jets qui battent dans les puits, des
+            blocs écraseurs dans les galeries, des cloches d'air ; au bout d'un cul-de-sac, un courant fort que seuls la
+            Plombeline (la monture qui plonge) et le Poisson remontent, et derrière un faux plafond la grotte cachée — et
+            dans la grotte, un coffret qu'une forme ouvre, coupé par un second mur qu'une autre forme passe (le secret dans
+            le secret, outremonde_secrets.coffret). Les Plombelines y attendent, sauvages, au fond. Pas de noyade : le
+            moteur ne noie pas.
 Partout : des corniches de calcite vers la voûte, la lumière qui tombe d'en haut, des gouttes.
 
 Le plan, tiré de l'arbre seul (le chemin de l'entrée — la salle du bas de la couture — jusqu'à l'antre) : la tablette du
@@ -34,8 +45,11 @@ les niches à mur fêlé l'attendent.
 Ses propres tirages (random.Random(« lacs » + salle)) : rien d'autre du monde ne bouge.
 """
 import random
+import sys
 
+import outremonde_forge
 import outremonde_formes
+import outremonde_secrets
 
 ID = "lacs"
 OUVERTE = True  # True at the release that opens the region (outremonde.py --ouvrir lacs to try it before)
@@ -44,12 +58,18 @@ OUVERTE = True  # True at the release that opens the region (outremonde.py --ouv
 GRILLE = [
     "......RaaRbbRccR.......",
     ".....eeRff.R.cc.dd.....",
-    ".....eeRggRRR..RddR....",
-    "....RkkRggRhhR.RmmR....",
-    ".....kkR...hhR.RmmR....",
+    ".....eeRggRRRttRddR....",
+    "....RkkRggRhhRuRmmR....",
+    ".....kkRssshhRuRmmR....",
     "....ppR.nnRR.qqR.RLL...",
 ]
 SECRETS = {(10, 0), (13, 3), (5, 1), (16, 1)}  # rooms (first cell, row from LACS) whose last air pocket keeps a heart
+# 2.241: the rooms wholly under the water (first cell, row from LACS), added in the free cells of the grid (s, t, u).
+ABYSSES = {(8, 4), (13, 2), (14, 3)}
+PASSAGES = {}  # room -> the forms' passages of its grotto's box (laid again, replaced): outremonde.py adds them to
+#                metadata.outremonde.passages
+COURANT_FORT = 200  # px/s: the current of a grotto's blind alley (Nova swims 90; the Plombeline takes a quarter, the Poisson too)
+GROTTE = "Une grotte cachée sous les eaux !"
 
 CALCAIRE, CORNICHE = "pale_limestone", "calcite_ledge"
 PALE = "#a8d4e0"  # the light from above
@@ -86,14 +106,22 @@ def _plan(G):
     ch = _chemin(G)
     route = ch[:-1]  # the den aside
     ralenti = route[-2] if len(route) > 2 else route[-1] if len(route) > 1 else None  # the room by the den keeps its balise
-    hors = [r for r in _salles(G) if r not in ch and r not in G.balises and r != "gouffre"]
-    fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
+    # 800 salles par région: the rooms of the band under the region's grid (G.bande_neuve) have their own progression
+    # (G.progression_bande); the grid's plan is drawn without them, as it was delivered.
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    hors = [r for r in _salles(G) if r not in ch and r not in G.balises and r != "gouffre" and not neuve(r)
+            and _cle(G.rooms[r], G) not in ABYSSES]  # 2.241: the abysses keep no chest, key nor mount
+    fond = [r for r in hors if not [c for c in G.children.get(r, ()) if not neuve(c)]]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
     cles = [r for r in route[1:] if r != ralenti]
     cles = (cles + [r for r in hors if r not in coffres + cles])[:len(coffres)]
-    grandes = sorted((r for r in _salles(G) if r != "gouffre" and r not in (ch[:1] + [ralenti]) and r not in coffres + cles),
+    grandes = sorted((r for r in _salles(G) if r != "gouffre" and r not in (ch[:1] + [ralenti]) and r not in coffres + cles and not neuve(r)
+                      and _cle(G.rooms[r], G) not in ABYSSES),
                      key=lambda r: (-G.rooms[r].cases[0] * G.rooms[r].cases[1], -G.rooms[r].cases[0], r))
     monture = [r for r in grandes if G.rooms[r].cases[0] >= 2][:3]
+    if hasattr(G, "progression_bande"):
+        bande = G.progression_bande(ID)
+        coffres, cles, monture = coffres + bande["coffres"], cles + bande["cles"], monture + bande["grandes"]
     _plan_cache.update({"chemin": ch, "ralenti": ralenti, "coffres": coffres, "cles": cles, "monture": monture})
     return _plan_cache
 
@@ -109,6 +137,8 @@ class _Salle:
         self.iles = []  # (x0, x1, y): those wide enough for a creature of the ground
         self.bassins = []  # (x0, x1, y): the surface of each pool (its level at rest)
         self.lacs = []  # (x0, x1, y): the open water of a lake, where the mounts float
+        self.noyee = False  # 2.241: the whole room under the water (abysse)
+        self.fond = []  # (x0, x1): the runs of water along its floor (the Plombelines)
 
     def bloc(self, x0, y0, x1, y1, appui=True):
         self.L.solid(x0, y0, x1, y1, CALCAIRE)
@@ -143,6 +173,11 @@ class _Salle:
 
     def courant(self, x0, y0, x1, y1, sens, vitesse):
         self.L.current(x0, y0, x1, y1, direction=sens, speed=vitesse)
+
+    def ecraseur(self, x0, y0, w, h, dx=0, dy=0, **p):
+        """A crushing block (simulation 50, docs/LEVEL_FORMAT.md « Blocs écraseurs »): from its frame to dx, dy (tiles)."""
+        T = self.T
+        self.L.obj("crusher", [x0 * T, y0 * T, w * T, h * T], "gameplay", {"dx": dx * T, "dy": dy * T, "style": "basalt", **p})
 
     def eclats(self, x0, x1, y, n):
         if x1 - x0 >= 1 and n > 0:
@@ -349,6 +384,13 @@ def _ondoyelle(S, a, b):
     houle = (0.8, rng.choice((14, 16, 18)), rng.choice((0.3, 0.35, 0.4)), rng.choice(("right", "left")))
     S.eau(a + 5, b - 5, F - 5, houle=houle)
     S.lacs.append((a + 5, b - 5, F - 5))
+    # 2.241 (simulation 54): its roles. A current along the surface that drives back to one bank (the Ondoyelle surfs up
+    # it: it takes half of it), and in the middle of the lake a jet across it, on a cycle (its tail stroke goes through).
+    sens = rng.choice(("left", "right"))
+    S.courant(a + 5, F - 7, b - 5, F - 3, sens, 150)
+    m = (a + b) // 2
+    S.courant(m - 1, F - 7, m + 2, F, "left" if sens == "right" else "right", 260)
+    S.L.data["objects"][-1]["props"].update({"on": 1.5, "off": 1.5, "warn": 0.6})
     y = F - 10
     n = max(1, round((b - a - 10) / 9) - 1)
     step = (b - a - 10) / (n + 1)
@@ -410,6 +452,262 @@ def _niche_geante(S):
     S.appuis.append((x, x + w, F - h))
     S.iles.append((x, x + w, F - h))
     return True
+
+
+# ------------------------------------------------------------------------------------------------- the drowned rooms
+def _abysse(S):
+    """abysse: the whole room under the water (2.241): the Forge's maze of passages (outremonde_forge._labyrinthe), all
+    water; what the room keeps free (a door and its stair, a hole, the balise) stays dry, walled in limestone. Returns False
+    (nothing drawn) when no draw of the maze passes, or when the room holds the couture."""
+    R = S.R
+    if getattr(R, "couture", None) is not None:
+        return False
+    zones = [(max(a, R.X0), max(b, R.Y0), min(c, R.x1), min(d, R.F)) for a, b, c, d in R.taken]
+    zones = [z for z in zones if z[2] > z[0] and z[3] > z[1]]
+    portes = [z for z in zones if z[3] >= R.F and (z[0] <= R.X0 or z[2] >= R.x1)]  # the doors in the side walls, at the floor
+    fondu = True
+    while fondu:  # a door above the floor and its stair down the wall: one place
+        fondu = False
+        for p in zones:
+            for q in zones:
+                if p is not q and p[0] <= q[2] and q[0] <= p[2] and p[1] <= q[3] and q[1] <= p[3]:  # touching: one place
+                    zones.remove(p)
+                    zones.remove(q)
+                    zones.append((min(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), max(p[3], q[3])))
+                    fondu = True
+                    break
+            if fondu:
+                break
+    for essai in range(48):
+        plan = outremonde_forge._labyrinthe(S, zones, random.Random("lacs abysse %s %d" % (R.id, essai)))
+        if plan:
+            g = plan[0]
+            for a, b, c, d in portes:  # no water on a door's sill (a shaft beside it pours there): the rock, a step to climb
+                for y in range(max(b, R.Y0), min(d, R.F)):
+                    for x in range(max(a, R.X0), min(c, R.x1)):
+                        if g[y - R.Y0][x - R.X0] == "l":
+                            g[y - R.Y0][x - R.X0] = "r"
+            _poser_abysse(S, *plan)
+            return True
+    return False
+
+
+def _formes_donnees(G):
+    """The forms a guardian of the world gives (what a game can win): only they get a box."""
+    f = {v for k, v in outremonde_formes.GARDIENS.items() if k in G.rooms}
+    return [x for x in outremonde_secrets.FORMES if x in f]
+
+
+def _grotte_cachee(S, g, voisins, domes, grille, rng):
+    """The grotto hidden over a blind alley of the top row of the maze: a shaft of water from the passage up to a floor of
+    limestone, a false ceiling over its foot (it looks like the rock), the air of the grotto over the floor. Painted in
+    `g` ('r' rock, 'l' water, 'a' air); returns (i, j, its rect in tiles, the shaft's columns) or None."""
+    R = S.R
+    X0, x1, Y0, F = R.X0, R.x1, R.Y0, R.F
+    nx, ny, cx, yb = grille
+
+    def at(x, y):
+        return g[y - Y0][x - X0] if X0 <= x < x1 and Y0 <= y < F else "r"
+
+    def tout(a, b, c, d, v):
+        return all(at(x, y) == v for y in range(b, d) for x in range(a, c))
+
+    def cloches(a, b, c, d):
+        """The air bells of the maze in the way (no one drowns in the Lakes: the grotto may fill them with rock)."""
+        return [(k, m) for k, m in domes if a < cx(k) + 7 and cx(k) + 1 < c and b < yb(m) - 5 and yb(m) - 9 < d]
+
+    def roc(a, b, c, d):
+        pris = cloches(a, b, c, d)
+        return all(at(x, y) == "r" or any(cx(k) + 1 <= x < cx(k) + 7 and yb(m) - 9 <= y < yb(m) - 5 for k, m in pris)
+                   for y in range(b, d) for x in range(a, c))
+
+    culs = sorted(c for c in voisins if len(voisins[c]) == 1 and c[1] > 0)
+    rng.shuffle(culs)
+    for i, j in sorted(culs, key=lambda c: -c[1]):
+        top = Y0 + 1
+        fond = yb(j) - 9  # the grotto's floor (the shaft's water rises to it)
+        if fond - top < 4 or not tout(cx(i) + 4, yb(j) - 5, cx(i) + 8, yb(j) - 4, "l"):
+            continue
+        # the widest the rock allows (room for a double box beyond the shaft), from 30 down to 18 tiles
+        essais = [(w, d) for w in range(30, 17, -2) for d in sorted(range(-w + 9, 4), key=lambda d: (min(abs(d - 3), abs(d + w - 9)), d))]
+        for w, d in essais:
+            gx0, gx1 = cx(i) + d, cx(i) + d + w
+            if gx0 < X0 + 2 or gx1 > x1 - 2 or not gx0 + 1 <= cx(i) + 4 or not cx(i) + 8 <= gx1 - 1:
+                continue
+            if not roc(gx0 - 1, top - 1, gx1 + 1, fond + 1) or not roc(cx(i) + 3, fond, cx(i) + 9, yb(j) - 5):
+                continue
+            for k, m in cloches(gx0 - 1, top - 1, gx1 + 1, yb(j) - 5):
+                for y in range(yb(m) - 9, yb(m) - 5):
+                    for x in range(cx(k) + 1, cx(k) + 7):
+                        g[y - Y0][x - X0] = "r"
+                domes.remove((k, m))
+            for y in range(top, fond):
+                for x in range(gx0, gx1):
+                    g[y - Y0][x - X0] = "a"
+            for y in range(fond, yb(j) - 5):
+                for x in range(cx(i) + 4, cx(i) + 8):
+                    g[y - Y0][x - X0] = "l"
+            return i, j, (gx0, top, gx1, fond), (cx(i) + 4, cx(i) + 8)
+    return None
+
+
+def _poser_abysse(S, g, liens, domes, seches, grille, rng):
+    R, L, G, T = S.R, S.L, S.G, S.T
+    X0, x1, Y0, F = R.X0, R.x1, R.Y0, R.F
+    nx, ny, cx, yb = grille
+    voisins = {}
+    for lien in liens:
+        a, b = tuple(lien)
+        voisins.setdefault(a, []).append(b)
+        voisins.setdefault(b, []).append(a)
+    grotte = _grotte_cachee(S, g, voisins, domes, grille, random.Random("lacs grotte " + R.id))
+
+    def at(x, y):
+        return g[y - Y0][x - X0] if X0 <= x < x1 and Y0 <= y < F else "r"
+
+    def tout(a, b, c, d, v):
+        return all(at(x, y) == v for y in range(b, d) for x in range(a, c))
+
+    def rects(v):
+        """The tiles of v in rectangles: runs of a row, stacked while the rows below repeat them."""
+        out, pris = [], set()
+        for y in range(Y0, F):
+            x = X0
+            while x < x1:
+                if at(x, y) != v or (x, y) in pris:
+                    x += 1
+                    continue
+                e = x
+                while e < x1 and at(e, y) == v and (e, y) not in pris:
+                    e += 1
+                b = y + 1
+                while b < F and all(at(u, b) == v and (u, b) not in pris for u in range(x, e)) and at(x - 1, b) != v and at(e, b) != v:
+                    b += 1
+                for yy in range(y, b):
+                    for u in range(x, e):
+                        pris.add((u, yy))
+                out.append((x, y, e, b))
+                x = e
+        return out
+
+    for a, b, c, d in rects("r"):
+        L.solid(a, b, c, d, CALCAIRE)
+    for a, b, c, d in rects("l"):
+        L.liquid(a, c, b, d, "water")
+    R.take(X0, Y0, x1, F)
+    debut = min((c for c in voisins if c[1] == 0), default=min(voisins)) if voisins else (0, 0)
+    avant, file = {debut: None}, [debut]
+    for c in file:
+        for n in sorted(voisins.get(c, [])):
+            if n not in avant:
+                avant[n] = c
+                file.append(n)
+    chemin, c = [], file[-1]  # the long way: from a shaft of the floor to the farthest cell
+    while c is not None:
+        chemin.append(c)
+        c = avant.get(c)
+    sur = {frozenset(p) for p in zip(chemin, chemin[1:])}
+    rang = {c: k for k, c in enumerate(reversed(chemin))}
+    culs = [c for c in voisins if len(voisins[c]) == 1 and c[1] > 0]
+    cul_grotte = grotte[:2] if grotte else None
+    for k, lien in enumerate(sorted(liens, key=sorted)):
+        (i, j), (m, n) = sorted(lien)
+        vers_grotte = cul_grotte in ((i, j), (m, n))
+        if j == n:
+            a, b = cx(i) + 6, cx(m) + 6  # from the middle of a cell to the middle of the next: no two overlap
+            if not tout(a, yb(j) - 5, b, yb(j), "l"):
+                continue
+            if vers_grotte:  # the strong current of the grotto's alley: back out of it
+                L.current(a, yb(j) - 5, b, yb(j), "left" if cul_grotte == (m, n) else "right", COURANT_FORT)
+                continue
+            if (lien not in sur and rng.random() < 0.6) or (lien in sur and k % 2):
+                continue
+            droite = rang[(i, j)] < rang[(m, n)] if lien in sur else len(voisins[(m, n)]) == 1
+            L.current(a, yb(j) - 5, b, yb(j), "right" if droite else "left", rng.choice((40, 50, 60)))
+            if lien in sur and k % 3 == 0 and tout(cx(i) + 10, yb(j) - 5, cx(i) + 13, yb(j), "l"):
+                S.ecraseur(cx(i) + 10, yb(j) - 5, 3, 2, dy=3, mode=rng.choice(("slam", "watch")),
+                           rest=round(rng.uniform(1.2, 1.8), 1), phase=round(rng.uniform(0, 2), 1))
+        elif tout(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "l"):
+            if vers_grotte:
+                L.current(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "down" if cul_grotte == (m, n) else "up", COURANT_FORT)
+            elif lien in sur:  # a jet in the shaft, its way the path's: it beats, then rests
+                haut = rang[(i, j)] < rang[(m, n)]
+                L.current(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "up" if haut else "down", 140)
+                L.data["objects"][-1]["props"].update({"on": 1.4, "off": 1.6, "warn": 0.6, "phase": round(rng.random(), 2)})
+    # The whirlpools: a crossroads of three ways or more turns (it draws a little towards its middle).
+    for (i, j), ns in sorted(voisins.items()):
+        if len(ns) >= 3 and j > 0 and tout(cx(i) + 1, yb(j) - 5, cx(i) + 11, yb(j), "l") and rng.random() < 0.7:
+            L.current(cx(i) + 1, yb(j) - 5, cx(i) + 11, yb(j), rng.choice(("cw", "ccw")), rng.choice((90, 110)))
+            L.data["objects"][-1]["props"]["pull"] = 0.25
+    for i, j in culs:
+        if (i, j) != cul_grotte and tout(cx(i) + 2, yb(j) - 2, cx(i) + 10, yb(j), "l"):
+            S.eclats(cx(i) + 2, cx(i) + 10, yb(j) - 1, 3)
+    if grotte:
+        _remplir_grotte(S, *grotte)
+    print(f"lacs : abysse {R.id}" + (f", grotte cachée {grotte[2]}" if grotte else ", pas de place pour la grotte cachée")
+          + (f", coffret {'+'.join(p['forme'] for p in PASSAGES[R.id])}" if R.id in PASSAGES else ""), file=sys.stderr)
+    for a, b, c, d in seches:
+        L.light((a + c) / 2, d - 4, PALE, 90, 0.2)
+    for i, j in domes:
+        L.light(cx(i) + 3.5, yb(j) - 7, PALE, 70, 0.15)
+    L.dark_zone(X0, Y0, x1, F, 0.7)
+    S.noyee = True
+    S.fond = [(a, e) for a, e in _fonds(g, X0, x1, Y0, F)]
+
+
+def _fonds(g, X0, x1, Y0, F):
+    """The runs of water along the floor (where the Plombelines graze)."""
+    out, x = [], X0
+    while x < x1:
+        if g[F - 1 - Y0][x - X0] != "l":
+            x += 1
+            continue
+        e = x
+        while e < x1 and g[F - 1 - Y0][e - X0] == "l":
+            e += 1
+        out.append((x, e))
+        x = e
+    return out
+
+
+def _remplir_grotte(S, i, j, rect, puits):
+    """The grotto: its false ceiling over the shaft's foot, the shards on its floor, its light, its secret; a box of the
+    forms on its far side (a second wall inside it that another form passes: the secret in the secret)."""
+    R, L, G, T = S.R, S.L, S.G, S.T
+    gx0, top, gx1, fond = rect
+    p0, p1 = puits
+    L.fake_wall(p0, fond + 1, p1, fond + 4, CALCAIRE)  # seen from the passage: the rock
+    est = p0 - gx0 < gx1 - p1  # the shaft at the west end: the box at the east one
+    L.secret(gx0, top, gx1, fond, GROTTE)
+    L.light((gx0 + gx1) / 2, fond - 2, PALE, 110, 0.15)
+    R.forme_seule.append({"forme": "poisson", "rect": [gx0 * T, top * T, (gx1 - gx0) * T, (fond - top) * T]})
+    pres = (p1 + 1, p1 + 6) if est else (p0 - 6, p0 - 1)
+    S.eclats(pres[0], pres[1], fond - 1, 3)
+    formes = _formes_donnees(G)
+    o = list(formes)
+    random.Random("lacs grotte formes " + R.id).shuffle(o)
+    dehors = [f for f in o if f not in ("ressort", "poisson", "boule", "helico")]
+    for forme in dehors:
+        dedans = [f for f in o if f != forme and f not in ("ressort", "poisson", "geante")]
+        if forme != "mini" and "mini" in dedans:
+            dedans = ["mini"]
+        double = dedans[0] if dedans else None
+        iw, ih = outremonde_secrets.mesures(forme, double)
+        elan, recul = outremonde_secrets.gabarit(forme)[3:]
+        bw = iw + 2
+        if ih + 1 > fond - top:
+            continue
+        if est:
+            x = gx1 - recul - bw
+            if x - elan < p1 + 1:
+                continue
+        else:
+            x = gx0 + recul
+            if x + bw + elan > p0 - 1:
+                continue
+        PASSAGES[R.id] = outremonde_secrets.coffret(G, forme, x, fond, est, False, interieure=double)
+        return
+    L.heart((gx1 - 3) if est else (gx0 + 3), fond - 1.5)  # no form to give yet: a crystal heart at the far end
 
 
 # ------------------------------------------------------------------------------------------------------------ above
@@ -514,9 +812,15 @@ def batir(R, G):
     if R.id == plan["ralenti"]:
         gardes.append(_tablette(S))
     if R.id in plan["coffres"]:
-        gardes.append(_coffre(S, BOIS[plan["coffres"].index(R.id)]))
+        gardes.append(_coffre(S, BOIS[plan["coffres"].index(R.id) % len(BOIS)]))
     if R.id in plan["cles"]:
         gardes.append(_cle_bronze(S))
+    PASSAGES.pop(R.id, None)
+    if cle in ABYSSES and _abysse(S):  # 2.241: the whole room under the water
+        _genre[R.id] = "abysse"
+        R.lacs = S
+        G.L.emitter(R.X0, R.Y0, R.x1, R.F, EMBRUN, 0.6)
+        return
     if R.id == plan["chemin"][0]:
         genre = "grotte"  # the entry: a halte, nothing in the way
     elif R.id in plan["monture"]:
@@ -581,6 +885,14 @@ def peupler(R, G, m):
     S = getattr(R, "lacs", None)
     if S is None:
         return 0
+    if S.noyee:  # 2.241: the Plombelines graze along the floor of a drowned room, two at most, far from the balise
+        n = 0
+        for x0, x1 in sorted(S.fond, key=lambda f: f[0] - f[1])[:2]:
+            if x1 - x0 >= 14:
+                before = len(G.L.data["objects"])
+                G.foe(R, "plombeline", (x0 + x1) / 2, R.F, max(2, (x1 - x0) // 2 - 3))
+                n += len(G.L.data["objects"]) > before
+        return n
     rng = random.Random("lacs peuple " + R.id)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
     pris = []  # (x, y): one creature a spot

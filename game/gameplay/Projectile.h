@@ -93,6 +93,7 @@ struct Projectile {
     float damage = 1.0f;
     DamageType type = DamageType::Projectile;
     bool fromPlayer = false;
+    bool fire = false;           // simulation 52: a mount's fire (MountAttack::fire): it melts the melting crystals it hits
     float life = 3.0f;
     float age = 0.0f;
     float gravity = 0.0f;

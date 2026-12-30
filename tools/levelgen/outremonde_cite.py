@@ -68,6 +68,7 @@ class _Salle:
 
     def __init__(self, R, G):
         self.R, self.G, self.L, self.T = R, G, G.L, G.T
+        self.debut = len(G.L.data["objects"])  # its objects: from there on
         self.rng = random.Random("cite " + R.id)
         self.appuis = []   # (x0, x1, y): the tops Nova stands on: perches, keys, chests and creatures start there
         self.plats = []    # (x0, x1, y): the flat pavements, wide enough for a creature of the ground
@@ -414,6 +415,15 @@ def _tresors(S):
         S.appuis.remove((x0, x1, y))
         hauts.remove((x0, x1, y))
     role = o["roles"].get(R.id)
+    if role:  # (800 salles par région: a top where nothing of the room stands already, a lever, a catwalk, a wall)
+        def nu_dessus(p):
+            m = (p[0] + p[1]) / 2 * T
+            box = (m - 16, p[2] * T - 32, 32, 32)
+            return not any(e["type"] not in ("light", "emitter", "camera_zone", "secret_area", "decor") and
+                           box[0] < e["rect"][0] + e["rect"][2] and e["rect"][0] < box[0] + box[2] and
+                           box[1] < e["rect"][1] + e["rect"][3] and e["rect"][1] < box[1] + box[3]
+                           for e in L.data["objects"][S.debut:])
+        hauts = [p for p in hauts if nu_dessus(p)]
     if role and hauts:
         x0, x1, y = S.rng.choice(hauts)
         if role == "coffre":
@@ -424,11 +434,39 @@ def _tresors(S):
         S.appuis.remove((x0, x1, y))
         if (x0, x1, y) in S.plats:
             S.plats.remove((x0, x1, y))
+        m = (x0 + x1) / 2  # its place kept: nothing laid after it (a catwalk of _perchoirs, a nook) stands on it
+        R.take(int(m - 2), y - 3, int(m + 2) + 1, y)
+
+
+# ---------------------------------------------------------------------------------------------- the gate of the city
+HERSE = ("La Cité des engrenages : sa herse d'horloge bat trop vite pour toi. Ralentis le temps près d'elle (Ralenti "
+         "temporel) : elle se lève le temps du ralenti.")
+
+
+def _herse(S):
+    """The entry of the Cité (the room below the couture, R.couture: the pipe Nova comes out of): the pipe's landing shut
+    between two herses d'horloge (power_gate « time_slow »), from the floor to the ceiling, 2 tiles wide each, on each side
+    of it. A herse rises only while time is slowed near it, and falls again once the slow is over: the Cité asks for the
+    Ralenti temporel (outremonde_tablettes.py, « besoin »), found at the bottom of the Lacs du dessous. The ceiling of the
+    entry is the cut between the files: no hole over the landing."""
+    R, G, L = S.R, S.G, S.L
+    hx = getattr(R, "couture", None)
+    if hx is None:
+        return
+    W = G.HOLE_W
+    x0, x1 = hx - 5, hx + W + 3  # the two herses, outside what the pipe's landing keeps free (trou: hx - 3 .. hx + W + 3)
+    assert not any(x0 < h + W and h < x1 + 2 for h, way in R.holes if way == "n"), "%s : un trou au-dessus de la herse" % R.id
+    for x in (x0, x1):
+        L.gate(x, R.Y0, 2, R.F - R.Y0, "time_slow")
+        R.take(x - 1, R.Y0, x + 3, R.F)
+    L.sign(hx - 1.5, R.F, HERSE)  # inside, beside the pipe: read on arrival
+    S.reverbere(hx + W / 2, R.Y0 + 6)
 
 
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
     S = _Salle(R, G)
+    _herse(S)
     lettre, cle = _plan(R, G)
     poche = cle in SECRETS
     for a, b in _rues(R, _sols(R)):

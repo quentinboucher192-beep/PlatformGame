@@ -32,8 +32,8 @@ gardent des éclats.
 
 L'Ombre : les Cavernes la demandent (outremonde_tablettes.py), mais aucune salle du monde ne la donne encore (Les Jardins à
 l'envers ne sont pas bâtis). Le chemin n'en a donc pas besoin : seules les géodes l'attendent.
-Le Prisme laisse la clé du Cœur (outremonde_tablettes.py) : le jeu n'a pas encore cet objet (data/outremonde/objets.json),
-il laisse donc, comme les autres gardiens, un cœur de cristal ; la clé viendra avec la région du Cœur.
+Le Prisme laisse un cœur de cristal et la clé du Cœur (outremonde_tablettes.py ; « clecoeur » dans data/outremonde/objets.json),
+cachée jusqu'à sa défaite : elle ouvre la serrure de l'entrée du Cœur de l'Outremonde (om_serrure, outremonde_coeur.py).
 """
 import random
 
@@ -58,6 +58,8 @@ GENRES = ("prismes", "barrieres", "geode", "druses", "eboulis", "rideaux")
 BOIS = [[["eclat", 20]], [["fiole", 1], ["eclat", 10]], [["bombe", 2], ["piece", 1]]]  # the three chests, from the entry on
 TELEPORT = ("La Téléportation courte : vise et pars. Elle passe au travers des barrières de plasma, jamais de la roche. "
             "Traverse la première alcôve, puis celle qu'encadrent deux lasers.")
+FONTE = ("Un cristal fondant : aucun coup ne l'entame. Affaiblis la Scorielle, puis Interagir pour la monter : Attaque lui "
+         "fait cracher du feu, qui le fond.")
 LECON = "Une barrière de plasma : la Téléportation passe au travers. La seconde, entre deux lasers : attends qu'ils s'éteignent."
 
 _genre = {}  # room -> its kind (a neighbour is never of the same)
@@ -92,7 +94,9 @@ def _plan(G):
     # The bronze keys on the way first, then in the rooms nearest the entry (a key lies on the floor: never behind a chest).
     cles = [r for r in route[1:] if r != teleport]
     cles = (cles + [r for r in hors if r not in coffres + cles])[:len(coffres)]
-    return {"chemin": ch, "teleport": teleport, "coffres": coffres, "cles": cles}
+    # Simulation 52: the second chest behind a resistant crystal, the third behind a melting one, a Scorielle beside it.
+    return {"chemin": ch, "teleport": teleport, "coffres": coffres, "cles": cles,
+            "scelle": coffres[1] if len(coffres) > 1 else None, "fonte": coffres[2] if len(coffres) > 2 else None}
 
 
 # -------------------------------------------------------------------------------------------------------- the tools
@@ -152,11 +156,13 @@ def _niche(R, rect, forme):
     R.forme_seule.append({"forme": forme, "rect": [x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T]})
 
 
-def _preuve(R, G, nom, but, pouvoirs=()):
-    """A run the solver must find, from each passage of the room to `but` (an id or (x, y) in tiles)."""
+def _preuve(R, G, nom, but, pouvoirs=(), ouvert=None):
+    """A run the solver must find, from each passage of the room to `but` (an id or (x, y) in tiles). `ouvert`: the id of
+    a crystal in the way, gone for the run (the solver breaks none: tests/test_crystals.cpp proves they break)."""
     R.noms = G.K.passages(R)
     for p in sorted(R.noms):
-        G.K.preuve(R, "%s depuis %s" % (nom, p), p, but, pouvoirs=pouvoirs)
+        G.K.preuve(R, "%s depuis %s" % (nom, p), p, but, pouvoirs=pouvoirs,
+                   remplace=[(ouvert, {"type": "decor"})] if ouvert else ())
 
 
 def _place(R, w, h=6, marge=3, rng=None):
@@ -352,6 +358,58 @@ def _coffre(R, G, butin):
     return c
 
 
+def _cache(R, G, x, sorte, force):
+    """Simulation 52: a nook on the floor at column x, sealed by a crystal (« crystal_block »: `force` blows; « crystal_melt »:
+    `force` shots of fire): its roof, its back wall; inside, 6 columns from x + 2. Rend l'id du cristal."""
+    L, F = G.L, R.F
+    L.solid(x, F - 6, x + 9, F - 5, ROCHE)  # the roof, over the crystal too
+    L.solid(x + 8, F - 5, x + 9, F, ROCHE)  # its back wall
+    c = L.obj(sorte, [x * T, (F - 5) * T, 2 * T, 5 * T], "gameplay", {"hits" if sorte == "crystal_block" else "heat": force})
+    L.light(x + 5, F - 3, QUARTZ if sorte == "crystal_block" else "#ff9a50", 60, 0.12)
+    R.take(x - 1, F - 9, x + 10, F)
+    _sol(R, x, x + 9, F - 6)
+    return c
+
+
+def _resistante(R, G, rng):
+    """A nook of shards sealed by a resistant crystal (3 to 5 blows). Rend (le premier éclat, le cristal)."""
+    x = _place(R, 9, 10, 3, rng)
+    if x is None:
+        return None
+    c = _cache(R, G, x, "crystal_block", rng.choice((3, 4, 5)))
+    first = G.L.shard(x + 6.5, R.F - 1.5)
+    G.L.shards_line(x + 3, R.F - 1.5, x + 5, R.F - 1.5, 3)
+    return first, c
+
+
+def _coffre_scelle(R, G, butin):
+    """The second chest, behind a big resistant crystal (5 blows). Rend (le coffre, le cristal)."""
+    x = _place(R, 9, 10, 3)
+    assert x is not None, "%s : pas de place pour le coffre scellé" % R.id
+    c = _cache(R, G, x, "crystal_block", 5)
+    return G.L.obj("om_coffre", [(x + 4) * T, R.F * T - 32, 32, 32], props={"sorte": "bois", "butin": butin}), c
+
+
+def _fonderie(R, G, butin):
+    """The third chest, behind a melting crystal; 12 columns of bare floor before it, a Scorielle waiting there (tame it,
+    ride it, spit fire on the crystal: it melts after 3 shots). Rend (le coffre, le cristal, (x, y) de la Scorielle), ou
+    None si la salle n'a pas la place (le coffre est alors posé seul)."""
+    L, F = G.L, R.F
+    for x in range(R.X0 + 3, R.x1 - 25):
+        sx = x + 5  # the Scorielle, 13 columns before the crystal: in reach of its spit (15 tiles)
+        if R.free(x - 2, F - 10, x + 24, F) and (R.balise is None or abs(sx - R.balise) >= 2 + 18):
+            break
+    else:
+        return None
+    c = _cache(R, G, x + 14, "crystal_melt", 3)
+    chest = L.obj("om_coffre", [(x + 18) * T, F * T - 32, 32, 32], props={"sorte": "bois", "butin": butin})
+    L.enemy("scorielle", sx + 0.5, F, patrol_tiles=2)
+    L.sign(x + 1, F, FONTE)
+    R.take(x - 2, F - 10, x + 14, F)  # the bare floor between them: nothing in the way of its spit
+    G.K.calme(R, x - 2, F - 10, x + 14, F)
+    return chest, c, (sx + 0.5, F)
+
+
 def _cle(R, G):
     L, F = G.L, R.F
     x = _place(R, 3, 5, 2)
@@ -374,9 +432,18 @@ def batir(R, G):
     rng = _rng(R)
     _ambiance(R, G, rng)
     # What the plan puts here first: its place is kept before the rest is drawn.
-    gardes = []
+    gardes, scelles = [], []  # scelles: (what, the crystal in front of it)
+    fonte = None
     if R.id in plan["coffres"]:
-        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id)]))
+        butin = BOIS[plan["coffres"].index(R.id)]
+        if R.id == plan["fonte"]:
+            fonte = _fonderie(R, G, butin)
+        if fonte:
+            scelles.append((fonte[0], fonte[1]))
+        elif R.id == plan["scelle"]:
+            scelles.append(_coffre_scelle(R, G, butin))
+        else:
+            gardes.append(_coffre(R, G, butin))
     if R.id in plan["cles"]:
         gardes.append(_cle(R, G))
     if R.id == plan["teleport"]:
@@ -398,6 +465,10 @@ def batir(R, G):
         _genre[R.id] = genre
         if genre not in ("geode", "barrieres") and rng.random() < 0.3:  # now and then a nook of the Ombre, first
             _geode(R, G, rng, petite=True)
+        if genre in ("prismes", "druses", "eboulis") and not fonte and rng.random() < 0.45:  # simulation 52
+            cache = _resistante(R, G, rng)
+            if cache:
+                scelles.append(cache)
         if genre == "barrieres":
             alcoves = _barrieres(R, G, rng)
         elif genre != "rideaux":
@@ -414,6 +485,10 @@ def batir(R, G):
     for i in gardes:
         if i:
             _preuve(R, G, "le trésor", i)
+    for i, c in scelles:  # behind a crystal: once it is broken (or melted)
+        _preuve(R, G, "le trésor scellé", i, ouvert=c)
+    if fonte:  # the Scorielle can be reached, to tame it
+        _preuve(R, G, "la Scorielle", fonte[2])
     for i, lasers in alcoves:  # behind a barrier: with the Téléportation
         _preuve(R, G, "l'alcôve%s" % (" aux lasers" if lasers else ""), i, pouvoirs=("teleport",))
 
@@ -432,7 +507,8 @@ def peupler(R, G, m):
     box = [R.x0 * T, R.y0 * T, R.x1 * T, R.y1 * T]
     ici = [o for o in L.data["objects"] if box[0] <= o["rect"][0] + o["rect"][2] / 2 < box[2] and box[1] <= o["rect"][1] + o["rect"][3] / 2 < box[3]]
     durs = [o["rect"] for o in ici if o["type"] in ("solid", "door", "om_coffre", "om_objet", "power_unlock", "om_grille", "power_gate",
-                                                     "pipe", "sign", "checkpoint", "crumble_platform", "lever", "laser")]
+                                                     "pipe", "sign", "checkpoint", "crumble_platform", "lever", "laser",
+                                                     "crystal_block", "crystal_melt")]
     calmes = [tuple(c) for c in R.calmes]
     poses = []
 
@@ -509,10 +585,13 @@ def antre(R, G):
     L.data["objects"][-1]["props"]["announce"] = False
     heart = L.heart(near + step * 5.5 - (0 if entry_w else 1), sol - 2.5)
     L.data["objects"][-1]["props"]["hidden"] = True  # its to give, on the door's landing: taken on the way out
+    # Its gift (outremonde_tablettes.py, « donne » : la clé du Cœur), beside the heart, hidden until it is beaten: the lock
+    # of the Cœur de l'Outremonde opens to it (om_serrure, outremonde_coeur.py).
+    cle = L.obj("om_objet", [(near + step * 4.5) * T - 8, sol * T - 28, 16, 16], props={"objet": "clecoeur", "n": 1, "hidden": True})
     L.orb("health_orb", near + step * 3, sol - 1.5)
-    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "hint", "params": {
-        "text": "Le Prisme se brise en mille éclats. La lumière qu'il gardait est libre, et le cœur de cristal est à toi.",
-        "duration": 5.0}}])
+    L.event(boss, "bossDefeated", [{"type": "spawn", "target": heart}, {"type": "spawn", "target": cle}, {"type": "hint", "params": {
+        "text": "Le Prisme se brise en mille éclats. La lumière qu'il gardait est libre ; le cœur de cristal est à toi, et la "
+                "clé du Cœur qu'il cachait : elle ouvre le Cœur de l'Outremonde.", "duration": 5.5}}])
     for i in range(12):
         L.light(R.X0 + 6 + i * 11, R.Y0 + 6 + (i % 3) * 9, (QUARTZ, AMETHYSTE, PLASMA)[i % 3], 120, 0.15)
     L.emitter(R.X0, R.Y0, R.x1, R.F, "star_motes", 1.2)

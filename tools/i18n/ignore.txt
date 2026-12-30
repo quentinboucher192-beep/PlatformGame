@@ -781,6 +781,7 @@ turbo{0}
 above
 quake
 stun
+lanterne
 chaudronne
 conque
 corolle

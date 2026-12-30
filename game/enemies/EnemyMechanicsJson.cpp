@@ -204,6 +204,9 @@ void EnemyDefinition::readMechanics(const Json& j) {
         m.weight = num(o, "weight", 1.0f, 0.5f, 2.0f);
         m.glide = num(o, "glide", 1.0f, 0.5f, 2.0f);
         m.lava = jget<bool>(o, "lava", false);  // 2.242
+        m.current = num(o, "current", 1.0f, 0.0f, 1.0f);  // 2.241
+        m.surf = jget<bool>(o, "surf", false);
+        m.dive = jget<bool>(o, "dive", false);
         if (const auto it = o.find("attacks"); it != o.end() && it->is_array())
             for (const Json& a : *it) {
                 if (!a.is_object() || m.attacks.size() >= EnemyMount::kMaxAttacks) continue;
@@ -221,6 +224,7 @@ void EnemyDefinition::readMechanics(const Json& j) {
                 x.projectile = jstr(a, "projectile", x.projectile);
                 x.effect = jstr(a, "effect", x.effect);
                 x.sound = jstr(a, "sound", x.sound);
+                x.fire = jget<bool>(a, "fire", false);  // simulation 52
                 m.attacks.push_back(x);
             }
         mount = m;
@@ -260,10 +264,12 @@ void EnemyDefinition::writeMechanics(Json& j) const {
         j["pullAura"] = {{"radius", pullAura->radius}, {"strength", pullAura->strength}, {"coreRadius", pullAura->coreRadius}, {"coreDamage", pullAura->coreDamage}};
     if (mount) {
         Json attacks = Json::array();
-        for (const MountAttack& a : mount->attacks)
+        for (const MountAttack& a : mount->attacks) {
             attacks.push_back({{"name", a.name},     {"kind", a.kind},         {"damage", a.damage},   {"stamina", a.stamina},
                                {"cooldown", a.cooldown}, {"range", a.range},   {"speed", a.speed},     {"count", a.count},
                                {"spread", a.spread}, {"projectile", a.projectile}, {"effect", a.effect}, {"sound", a.sound}});
+            if (a.fire) attacks.back()["fire"] = true;  // simulation 52: written only when set (a mount of before keeps its bytes)
+        }
         j["mount"] = {{"kind", mountKindId(mount->kind)}, {"tameRatio", mount->tameRatio},     {"hp", mount->hp},
                       {"speed", mount->speed},            {"jump", mount->jump},               {"stamina", mount->stamina},
                       {"staminaRegen", mount->staminaRegen}, {"effortCost", mount->effortCost}, {"effortSpeed", mount->effortSpeed},
@@ -273,6 +279,9 @@ void EnemyDefinition::writeMechanics(Json& j) const {
         if (mount->weight != 1.0f) j["mount"]["weight"] = mount->weight;
         if (mount->glide != 1.0f) j["mount"]["glide"] = mount->glide;
         if (mount->lava) j["mount"]["lava"] = true;  // 2.242
+        if (mount->current != 1.0f) j["mount"]["current"] = mount->current;  // 2.241
+        if (mount->surf) j["mount"]["surf"] = true;
+        if (mount->dive) j["mount"]["dive"] = true;
     }
 }
 

@@ -15,6 +15,7 @@
 #include "engine/rendering/Renderer.h"
 #include "game/gameplay/Entity.h"
 #include "game/player/MountFeel.h"
+#include "game/player/WaterMounts.h"
 #include "game/player/Player.h"
 
 namespace cosmic {
@@ -479,18 +480,36 @@ void Player::stepMountMove(GameWorld& w, const PlayerInput& input, float dt) {
             const float len = std::sqrt(dx * dx + dy * dy);
             if (len > 1.0f) dx /= len, dy /= len;
             const bool moving = len > 0.15f;
-            if (mt.stroke > 0.0f) {
+            const bool v54 = w.simulationVersion() >= kStrongCurrentsSimulation;
+            // Simulation 54 (WaterMounts.h): a surfer at the surface rides it, follows its waves and surfs down their slopes.
+            const bool surfing = v54 && m.surf && sub < 0.85f && dy < 0.5f && mt.stroke <= 0.0f && vel.y > -150.0f;
+            if (surfing) {
+                const float gap = box.bottom() - (waterTop + box.h * kWaterSurfSink);  // > 0: under where it rides
+                const float t = dx * f.swim * slow;
+                vel.x = approach(vel.x, t, (std::abs(t) < 0.01f ? f.drag * 0.4f : f.swimAccel) * dt);
+                vel.x += waterSlope * kWaterSurf * dt;  // down the slope of a wave
+                const float top = f.swim * kWaterSurfTop;
+                vel.x = std::clamp(vel.x, -top, top);
+                if (std::abs(dx) > 0.1f) facing = signf(dx);
+                vel.y = std::clamp(-gap * kWaterSurfSpring, -kWaterSurfMaxRise, 240.0f);
+                if (std::abs(vel.x) > f.swim * 0.5f && w.fxRng().chance(dt * 10.0f))
+                    w.particles().emit("swim_bubbles", {box.center().x - facing * box.w * 0.4f, waterTop + 2.0f}, 0.6f);
+            } else if (mt.stroke > 0.0f) {
                 vel.x = approach(vel.x, 0.0f, f.drag * 0.3f * dt);
                 vel.y = approach(vel.y, 0.0f, f.drag * 0.3f * dt);
             } else if (moving) {
+                const float down = v54 && m.dive && dy > 0.0f ? kDiveDown : 1.0f;  // a diver goes down faster
                 vel.x = approach(vel.x, dx * f.swim * slow, f.swimAccel * dt);
-                vel.y = approach(vel.y, dy * f.swim * slow, f.swimAccel * dt);
+                vel.y = approach(vel.y, dy * f.swim * slow * down, f.swimAccel * dt);
                 if (std::abs(dx) > 0.1f) facing = signf(dx);
+            } else if (v54 && m.dive && sub >= 0.99f) {  // a diver left alone under the water keeps its depth
+                vel.x = approach(vel.x, 0.0f, f.drag * dt);
+                vel.y = approach(vel.y, 0.0f, f.drag * dt);
             } else {  // left alone, it floats up to the surface, 60 % under
                 vel.x = approach(vel.x, 0.0f, f.drag * dt);
                 vel.y = approach(vel.y, std::max(-(sub - 0.6f) * f.buoyancy * 1.6f, -f.buoyancy), f.drag * dt);
             }
-            if (sub < 0.6f && vel.y < 0.0f && mt.stroke <= 0.0f) vel.y = approach(vel.y, 0.0f, 1800.0f * dt);  // the surface holds it
+            if (!surfing && sub < 0.6f && vel.y < 0.0f && mt.stroke <= 0.0f) vel.y = approach(vel.y, 0.0f, 1800.0f * dt);  // the surface holds it
             mt.stroke = std::max(0.0f, mt.stroke - dt);
             if (jumpBufferTimer_ > 0.0f && controlEnabled && mt.strokeCooldown <= 0.0f && mt.stamina >= f.strokeCost) {
                 const float ax = moving ? dx : facing, ay = moving ? dy : 0.0f;  // a tail stroke where it is steered
@@ -589,6 +608,7 @@ void Player::mountAttack(GameWorld& w, size_t i) {
             pr.clip = a.projectile;
             pr.hitEffect = a.effect;
             pr.knockback = 160.0f;
+            pr.fire = a.fire;  // simulation 52: it melts the melting crystals it hits
             w.spawnProjectile(pr);
         }
         return;
@@ -616,6 +636,12 @@ void Player::mountAttack(GameWorld& w, size_t i) {
     w.powerHit("mount", hit, tag);
 }
 
+float Player::currentShare() const {
+    if (!mount_ || !mount_->def->mount) return 1.0f;
+    const EnemyMount& m = *mount_->def->mount;
+    return m.surf && mount_->stroke > 0.0f ? 0.0f : m.current;  // its tail stroke goes through it
+}
+
 bool Player::ridesLava() const { return mount_ && mount_->def->mount && mount_->def->mount->lava; }
 
 void Player::updateMountAnimation(float dt) {
@@ -632,6 +658,7 @@ void Player::updateMountAnimation(float dt) {
     if (onLava && mt.def->mount->lava && vel.y > -150.0f) {  // simulation 50: afloat on lava
         wanted.push_back(speed > 8.0f ? "surf" : "float");
     } else if (inWater) {
+        if (mt.def->mount->dive && vel.y > 60.0f) wanted.push_back("dive");  // 2.241: a diver going down, nose first
         wanted.push_back(kind == MountKind::Swimmer ? "swim" : (moving ? "walk" : "idle"));
         if (moving) wanted.push_back("walk");
     } else if (kind == MountKind::Climber && state_ == PlayerState::WallSlide) {

@@ -233,8 +233,8 @@
   },
   "sounds": {
     "hurt": "sounds/enemy_hurt.wav",
-    "death": "sounds/boss_roar.wav",
-    "alert": "sounds/boss_roar.wav"
+    "death": "sounds/roar_coeur.wav",
+    "alert": "sounds/roar_coeur.wav"
   },
   "boss": {
     "title": "LE CŒUR LUI-MÊME, AU FOND DE L'OUTREMONDE",

@@ -958,6 +958,18 @@
    ]
   },
   {
+   "fr": "0 : il fait tourner ; 1 : il tire droit vers son centre",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "0 : le courant ne s'arrête jamais",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "0 : posé sur le sol comme un tapis ; sinon un turbo orienté (90 : vers le haut), au sol comme en l'air",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -9963,6 +9975,12 @@
    ]
   },
   {
+   "fr": "Au Seuil, va à toute balise déjà touchée, même dans une région dont le gardien vit encore.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "au sol",
    "where": [
     "game/tas/TasMemoryFile.cpp",
@@ -10462,6 +10480,12 @@
    "fr": "Aucun conseil. Encadre une zone de la carte (ou d'une section) et écris ce que l'IA doit essayer : elle y met un cœur en priorité et te dit ce que ça a donné.",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Aucun coup n'entame ce cristal. Le feu le ferait fondre : le crachat d'une monture comme la Scorielle.",
+   "where": [
+    "game/gameplay/entities/CrystalEntities.cpp"
    ]
   },
   {
@@ -24113,6 +24137,12 @@
    ]
   },
   {
+   "fr": "Chute de gueuse",
+   "where": [
+    "data/enemies/gueusard.json"
+   ]
+  },
+  {
    "fr": "Chute de la voûte",
    "where": [
     "data/enemies/monolithe.json"
@@ -24169,6 +24199,12 @@
    "fr": "Chute fatale",
    "where": [
     "ui/studio/StudioDoc.cpp"
+   ]
+  },
+  {
+   "fr": "Chute pesante",
+   "where": [
+    "data/enemies/alourdine.json"
    ]
   },
   {
@@ -25497,6 +25533,12 @@
   },
   {
    "fr": "Clé de région",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Clé du Cœur",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -30189,6 +30231,12 @@
    ]
   },
   {
+   "fr": "Coup de dôme",
+   "where": [
+    "data/enemies/plombeline.json"
+   ]
+  },
+  {
    "fr": "Coup de facette",
    "where": [
     "data/enemies/le_prisme.json"
@@ -30482,6 +30530,12 @@
    ]
   },
   {
+   "fr": "Coups pour le briser",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Coups pour le détruire (0 = non)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -30529,6 +30583,12 @@
    "fr": "Courant des abysses",
    "where": [
     "data/enemies/kraken.json"
+   ]
+  },
+  {
+   "fr": "Courant fort",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -31319,6 +31379,12 @@
    ]
   },
   {
+   "fr": "Crachat de nymphe",
+   "where": [
+    "data/enemies/couvain.json"
+   ]
+  },
+  {
    "fr": "Crachat de pierres",
    "where": [
     "data/enemies/burrower.json",
@@ -31547,6 +31613,18 @@
    "fr": "Cristal de Skullmaw",
    "where": [
     "data/enemies/skullmaw_cristal.json"
+   ]
+  },
+  {
+   "fr": "Cristal fondant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cristal résistant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -33418,9 +33496,21 @@
    ]
   },
   {
+   "fr": "Dans la Forge : une combinaison, cachée dans un coffre, pour nager quelques secondes sous la lave, et la Scorielle, une monture qui flotte sur la lave.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Dans la Forge en Boucle, chaque coup de marteau revient.",
    "where": [
     "data/raids/entree_forgeron_fourneau.json"
+   ]
+  },
+  {
+   "fr": "Dans la Forge, une lanterne de braise : sous la lave, ta lumière porte trois fois plus loin.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -33675,7 +33765,7 @@
    ]
   },
   {
-   "fr": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus.",
+   "fr": "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. Frappe sismique : sol fissuré brisé en plongeant dessus. Ralenti temporel : herse d'horloge levée le temps d'un ralenti lancé près d'elle (12 cases), retombée ensuite.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -34956,6 +35046,12 @@
    "fr": "Des bulles de lumière remontent derrière Nova, entre quelques volutes d'encre.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des bulles l'annoncent",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -44040,6 +44136,12 @@
    ]
   },
   {
+   "fr": "Entre deux jets",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Entre deux lames (s)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -52873,6 +52975,12 @@
    ]
   },
   {
+   "fr": "Gros cristal (5 coups)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Gros flocon qui descend lentement : on s'y tient. En bas il fond, puis se reforme en haut.",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -54271,6 +54379,12 @@
    "fr": "Heartbreaker, la cage qui garde le cœur. Brisez ses plaques ensemble, sautez ses ondes, écartez ses côtes des deux côtés.",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Herse d'horloge (Ralenti temporel)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -58554,6 +58668,30 @@
    ]
   },
   {
+   "fr": "Jet : bulles avant le jet (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Jet : durée du jet (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Jet : décalage (part du cycle)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Jet : pause (s)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Jet abyssal",
    "where": [
     "data/enemies/kraken.json"
@@ -58574,7 +58712,8 @@
   {
    "fr": "Jet d'eau",
    "where": [
-    "data/enemies/ondoyelle.json"
+    "data/enemies/ondoyelle.json",
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -59858,6 +59997,12 @@
    "fr": "L'Amiral fantôme appelle son équipage : la mitraille pleut sur le pont !",
    "where": [
     "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "L'Amiral fantôme, Ciel des épaves",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -63385,6 +63530,12 @@
    ]
   },
   {
+   "fr": "La Forge noyée : vagues et geysers de lave, chaînes-balançoires, plateformes fragiles, blocs écraseurs et salles sous la lave. Le Fondeur donne la Géante.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La Forge noyée, dans un détour",
    "where": [
     "data/outremonde/objets.json"
@@ -64100,6 +64251,12 @@
    "fr": "La Mer de nuages : sous les nuages, un trou noir avale qui y tombe. Équipe le Dash et le Triple saut (onglet Pouvoirs de la pause). Ce tuyau remonte vers les Racines : Bas sur sa bouche.",
    "where": [
     "data/outremonde/nuages.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages a ses trois boss volants : l'Éclairaie, qui plonge et laisse sa foudre derrière elle, le Fileciel, qui balaie la salle de son fil, et la Mère-Brume, qui se divise quand on la crève.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -67365,6 +67522,12 @@
    "fr": "Le coude des lames, où Dreadfang aiguise ses griffes. Deux lames à briser ensemble, à 3 s près : le groupe se partage. Les griffes balaient le sol.",
    "where": [
     "data/raids/asterion/bras_gauche/zone_4.json"
+   ]
+  },
+  {
+   "fr": "Le crachat d'une monture qui crache du feu (la Scorielle, la Wyverne)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -70696,6 +70859,12 @@
    ]
   },
   {
+   "fr": "Le Prisme, Cavernes de cristal",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "LE PRISME, LA LUMIÈRE CAPTIVE DES CAVERNES",
    "where": [
     "data/enemies/le_prisme.json"
@@ -73464,6 +73633,12 @@
    ]
   },
   {
+   "fr": "Les Conduits : tuyaux, vannes et soufflerie, et le Ver des conduits, qui donne la Foreuse.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les Conduits, dans un détour",
    "where": [
     "data/outremonde/objets.json"
@@ -74381,6 +74556,12 @@
    "fr": "Les Lacs du dessous : de l'eau partout, des poches d'air sous la roche, et le Léviathan pâle tout au fond. Ce tuyau remonte : Bas sur sa bouche.",
    "where": [
     "data/outremonde/lacs.json"
+   ]
+  },
+  {
+   "fr": "Les Lacs du dessous : îlots, courants, poches d'air et bulles, et le Léviathan pâle, qui donne le Poisson.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -75338,6 +75519,12 @@
    "fr": "Les Sables creux : du grès, du sable mouvant, des salles ensevelies, et la Reine des sables tout au fond. Ce tuyau remonte vers la Mer de nuages : Bas sur sa bouche.",
    "where": [
     "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "Les Sables creux : sable mouvant, salles ensevelies, et la Reine des sables, qui donne la Boule.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -81741,6 +81928,7 @@
     "data/enemies/glowmite.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json",
+    "data/enemies/plombeline.json",
     "data/enemies/weaver.json",
     "data/enemies/wyverne.json",
     "game/enemies/EnemyDefinition.h",
@@ -89259,6 +89447,12 @@
    ]
   },
   {
+   "fr": "Ouvre la serrure du Cœur de l'Outremonde. Elle reste dans le sac.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Ouvre la voie à {0}",
    "where": [
     "ui/screens/AchievementsScene.cpp"
@@ -90676,6 +90870,12 @@
    ]
   },
   {
+   "fr": "Part du courant subie",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Part du fichier",
    "where": [
     "ui/screens/StatisticsScene.cpp"
@@ -91093,6 +91293,12 @@
    "where": [
     "data/outremonde/objets.json",
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Partout dans l'Outremonde, 625 recoins secrets que seule une forme atteint (Mini, Hélicoptère, Foreuse, Géante, Boule ou Poisson), et cinq secrets cachés dans un secret.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -93832,6 +94038,7 @@
     "game/gameplay/entities/ClockworkTime.cpp",
     "game/gameplay/entities/CrusherEntity.cpp",
     "game/gameplay/entities/HazardEntities.cpp",
+    "game/gameplay/entities/Mechanics3.cpp",
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/levels/EventSystem.cpp",
     "game/levels/ObjectTypes.cpp",
@@ -95001,12 +95208,6 @@
    ]
   },
   {
-   "fr": "Plan (Ciel des épaves)",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
    "fr": "plan :",
    "where": [
     "server/site/outremonde.js"
@@ -95104,6 +95305,12 @@
   },
   {
    "fr": "Plan de la base",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan du téléporteur",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -95903,6 +96110,18 @@
    "fr": "Plein écran sans bordure ({0})",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Plombeline",
+   "where": [
+    "data/enemies/plombeline.json"
+   ]
+  },
+  {
+   "fr": "Plonge (garde sa profondeur)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
    ]
   },
   {
@@ -98237,6 +98456,12 @@
    "where": [
     "server/src/accountMigration.ts",
     "server/src/backups.ts"
+   ]
+  },
+  {
+   "fr": "Pour décaler plusieurs jets",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -101582,6 +101807,12 @@
    ]
   },
   {
+   "fr": "Quatre régions s'ouvrent sous la Mer de nuages : les Sables creux, la Forge noyée, les Conduits et les Lacs du dessous. L'Outremonde compte maintenant 1 150 salles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Quatrième étage, est",
    "where": [
     "data/raids/horloger/archives/zone_1.json",
@@ -103201,6 +103432,12 @@
    "fr": "Ralenti temporel",
    "where": [
     "data/powers/time_slow.json",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ralenti temporel (herse d'horloge)",
+   "where": [
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -106440,7 +106677,8 @@
    "fr": "Remous",
    "where": [
     "data/enemies/dragon_abysse.json",
-    "data/enemies/echo_dragon_abysse.json"
+    "data/enemies/echo_dragon_abysse.json",
+    "data/enemies/plombeline.json"
    ]
   },
   {
@@ -113626,6 +113864,12 @@
    ]
   },
   {
+   "fr": "Saut de rivet",
+   "where": [
+    "data/enemies/rivetin.json"
+   ]
+  },
+  {
    "fr": "Saut du ressort",
    "where": [
     "data/enemies/jardinier.json"
@@ -115238,6 +115482,12 @@
    "fr": "serres",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "serrure",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -120768,6 +121018,12 @@
    ]
   },
   {
+   "fr": "Surfe les vagues (à la surface)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Suriname",
    "where": [
     "data/online/countries.json",
@@ -125006,6 +125262,12 @@
    ]
   },
   {
+   "fr": "Tir de feu (fond les cristaux)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
    "fr": "Tir en cloche",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
@@ -125070,6 +125332,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "server/site/attack-preview.js"
+   ]
+  },
+  {
+   "fr": "Tirs de feu pour le fondre",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -126141,13 +126409,38 @@
     "data/enemies/echo_dragon_abysse.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json",
-    "data/enemies/kraken.json"
+    "data/enemies/kraken.json",
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tourbillon (sens horaire)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tourbillon (sens inverse)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tourbillon : aspiration",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
    "fr": "Tourbillon : un soin",
    "where": [
     "data/levels/confins_03.json"
+   ]
+  },
+  {
+   "fr": "Tourbillon aspirant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
    ]
   },
   {
@@ -126232,6 +126525,12 @@
    "fr": "Tous les avis de l'événement, masqués compris. Un commentaire masqué garde sa note.",
    "where": [
     "ui/online/RaidReviewsPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Tous les bassins, dans la campagne comme dans l'Outremonde, ont le même dessin que la lave qui monte, et les geysers prennent la couleur de leur liquide.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -129767,6 +130066,24 @@
    ]
   },
   {
+   "fr": "Un cristal solide qu'aucun coup n'entame : seul le feu d'une monture le fait fondre, pour de bon.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Un cristal solide qui se fend à chaque coup et éclate au dernier, pour de bon. Deux coups d'une même attaque ne comptent qu'une fois.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Un cristal épais : chaque coup le fend un peu plus.",
+   "where": [
+    "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
    "fr": "Un cône de pin roulé serré : il roule au sol, s'arrête et lance ses écailles en éventail.",
    "where": [
     "data/enemies/strobile.json"
@@ -132404,6 +132721,18 @@
    ]
   },
   {
+   "fr": "Une herse d'horloge : ralentis le temps (Ralenti temporel) près d'elle, et elle se lève le temps du ralenti.",
+   "where": [
+    "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Une herse d'horloge, réglée trop vite pour toi : il faudrait pouvoir ralentir le temps.",
+   "where": [
+    "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
    "fr": "Une heure dans les étoiles",
    "where": [
     "data/achievements/achievements.json"
@@ -132948,6 +133277,12 @@
    ]
   },
   {
+   "fr": "Une raie lourde des lacs profonds, sous un dôme de calcaire semé de perles des grottes : elle coule comme du plomb là où l'Ondoyelle flotte, et broute le fond. Domptée, elle garde sa profondeur avec Nova sur le dos et nage contre les courants les plus forts.",
+   "where": [
+    "data/enemies/plombeline.json"
+   ]
+  },
+  {
    "fr": "Une raie lourde sous une carapace de scorie fendue de braises, qui pagaie sur la lave de la Forge. Domptée, elle y porte Nova : elle flotte, suit les vagues et glisse sur leurs pentes ; un geyser de lave la fait fuir.",
    "where": [
     "data/enemies/scorielle.json"
@@ -133103,6 +133438,24 @@
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Une serrure : il faut la {0} ({1}).",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Une serrure : il faut la {0}.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
+   "fr": "Une serrure : ta {0} est dans ton sac tombé. Va le reprendre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
    ]
   },
   {
@@ -133909,12 +134262,6 @@
    "fr": "va vers {0}",
    "where": [
     "game/raid/RaidBots.cpp"
-   ]
-  },
-  {
-   "fr": "Va à toute balise déjà touchée.",
-   "where": [
-    "data/outremonde/objets.json"
    ]
   },
   {
@@ -135170,7 +135517,7 @@
    ]
   },
   {
-   "fr": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.",
+   "fr": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. Actions : Activer, Désactiver, Basculer.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -135371,6 +135718,12 @@
    "fr": "Verrouillées {0} min avant le début.",
    "where": [
     "game/online/Raids.cpp"
+   ]
+  },
+  {
+   "fr": "Vers cette balise, on ne part que du Seuil, par le téléporteur de ta base.",
+   "where": [
+    "game/outremonde/Voyage.cpp"
    ]
   },
   {
@@ -146371,6 +146724,12 @@
    ]
   },
   {
+   "fr": "{0} tourne dans la serrure : le passage s'ouvre.",
+   "where": [
+    "game/outremonde/ObjetsMonde.cpp"
+   ]
+  },
+  {
    "fr": "{0} toutes les {1} s",
    "where": [
     "data/raids/asterion_sheets.json",
@@ -149153,6 +149512,12 @@
    ]
   },
   {
+   "fr": "À l'établi de ta base, avec 6 bois flottés : le téléporteur.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "À la balise portable posée (elle ne sert qu'une fois)",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -150698,6 +151063,12 @@
    ]
   },
   {
+   "fr": "Éclaboussure de fonte",
+   "where": [
+    "data/enemies/lingotiere.json"
+   ]
+  },
+  {
    "fr": "Éclair",
    "where": [
     "data/enemies/cryo_drone.json",
@@ -150848,6 +151219,7 @@
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_dragon_givre.json",
     "data/enemies/echo_howling_wyrm.json",
+    "data/enemies/givron.json",
     "data/enemies/howling_wyrm.json",
     "data/raids/asterion/bras_gauche/zone_8.json",
     "data/raids/asterion_sheets.json"
@@ -152346,6 +152718,12 @@
    ]
   },
   {
+   "fr": "Épée, Dash, charge ou morsure d'une monture, Impulsion, Frappe sismique, tir chargé",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Équateur",
    "where": [
     "data/online/countries.json",
@@ -152529,6 +152907,12 @@
   },
   {
    "fr": "Établi",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Établi, avec le plan du téléporteur (Ciel des épaves)",
    "where": [
     "data/outremonde/objets.json"
    ]

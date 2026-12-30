@@ -27,6 +27,7 @@ void declarer(std::map<std::string, EntityFactory::Creator>& registry) {
     registry[kSacTombe] = make<SacTombeEntity>();
     registry[kMarchand] = make<MarchandEntity>();
     registry[kCouronne] = make<CouronneEntity>();
+    registry[kSerrure] = make<SerrureEntity>();
     declarerBase(registry);  // étape 4: the plot of the base and its hand
 }
 
@@ -218,6 +219,75 @@ void ObjetEntity::render(RenderContext& ctx) {
     sprite_.draw(ctx, c);
     ctx.lights.add(c, 34.0f, {255, 226, 150, 255});
     ctx.r.drawWorldGlow(c, 11.0f, Color{255, 226, 150, 80});
+}
+
+// ------------------------------------------------------------------------------------------------------ a lock
+
+void SerrureEntity::init(GameWorld& w) {
+    objet_ = obj_.propStr("objet", "clecoeur");
+    collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::Gate, this);
+    sprite_.load(w.resources(), "animations/outremonde_serrure.json", "fermee");
+}
+
+void SerrureEntity::ouvrir(GameWorld& w) {
+    ouverte_ = true;
+    fondu_ = 1.0f;
+    w.physics().setEnabled(collider_, false);
+    w.playSound("sounds/door_open.wav", box.center(), 0.9f, 0.8f);
+    w.particles().emit("heal_hearts", {box.center().x, box.bottom() - 40.0f}, 1.2f);
+    w.shake(0.2f);
+    w.emit(id(), "activate");
+}
+
+void SerrureEntity::fixedUpdate(GameWorld& w, float dt) {
+    sprite_.anim.update(dt);
+    fondu_ = std::max(0.0f, fondu_ - dt * 1.5f);
+    rappel_ = std::max(0.0f, rappel_ - dt);
+    if (ouverte_) return;
+    Partie* p = w.outremonde.get();
+    if (!p || !w.anyPlayerWhere([&](const Player& pl) { return pl.alive() && box.expanded(24.0f).intersects(pl.box); })) return;
+    const Objet* o = p->catalogue().objet(objet_);
+    const std::string nom = o ? o->name : objet_;
+    if (p->etat.sac.compte(objet_) > 0) {
+        ouvrir(w);
+        w.hint(std::format("{} tourne dans la serrure : le passage s'ouvre.", nom), 3.4f);
+        return;
+    }
+    if (rappel_ > 0.0f) return;
+    rappel_ = 6.0f;
+    const bool tombee = std::any_of(p->etat.chutes.begin(), p->etat.chutes.end(), [&](const Chute& c) {
+        return std::any_of(c.piles.begin(), c.piles.end(), [&](const Pile& pi) { return !pi.vide() && pi.id == objet_; });
+    });
+    if (tombee) w.hint(std::format("Une serrure : ta {} est dans ton sac tombé. Va le reprendre.", nom), 3.6f);
+    else if (o && !o->where.empty()) w.hint(std::format("Une serrure : il faut la {} ({}).", nom, o->where), 3.6f);
+    else w.hint(std::format("Une serrure : il faut la {}.", nom), 3.6f);
+}
+
+void SerrureEntity::render(RenderContext& ctx) {
+    // A column of heart stone tiled down the lock, its keyhole near the floor (where Nova stands); once opened, it fades.
+    if (!sprite_.set || !sprite_.set->texture) return;
+    const float a = ouverte_ && !ctx.editor ? fondu_ : 1.0f;
+    if (a <= 0.0f) return;
+    const auto* pierre = sprite_.set->clip("fermee");
+    const auto* trou = sprite_.set->clip("serrure");
+    if (!pierre) return;
+    const int frame = std::max(0, sprite_.anim.frame());
+    const Rect src = sprite_.set->frameRect(*pierre, frame % std::max(1, pierre->frameCount()));
+    const Color tint = Color::white().withAlphaF(a);
+    for (float y = box.y; y < box.bottom() - 0.5f; y += src.h) {
+        const float h = std::min(src.h, box.bottom() - y);
+        for (float x = box.x; x < box.right() - 0.5f; x += src.w) {
+            const float wd = std::min(src.w, box.right() - x);
+            const Rect s{src.x, src.y, wd, h};
+            ctx.r.drawWorldTexture(*sprite_.set->texture, &s, {x, y, wd, h}, tint);
+        }
+    }
+    const Vec2 at{box.center().x, std::max(box.y + 16.0f, box.bottom() - 40.0f)};
+    if (trou) {
+        const Rect ts = sprite_.set->frameRect(*trou, frame % std::max(1, trou->frameCount()));
+        ctx.r.drawWorldTexture(*sprite_.set->texture, &ts, Rect::fromCenter(at, {ts.w, ts.h}), tint);
+    }
+    ctx.lights.add(at, 60.0f, {240, 160, 208, 255});
 }
 
 // ----------------------------------------------------------------------------------- the bag left on the ground

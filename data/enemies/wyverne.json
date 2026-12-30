@@ -118,7 +118,8 @@
         "speed": 320,
         "projectile": "ember",
         "effect": "fire_burst",
-        "sound": "sounds/fireball.wav"
+        "sound": "sounds/fireball.wav",
+        "fire": true
       },
       {
         "name": "Morsure",

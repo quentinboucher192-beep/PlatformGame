@@ -111,10 +111,11 @@ const std::vector<std::string> kPowerLabels = {"Dash",    "Onde énergétique", 
                                                "Ruée aérienne", "Bombe plasma", "Lame boomerang", "Nova de givre",
                                                "Leurre holographique", "Balise de rappel", "Boomerang chargé"};
 // Obstacles that a power opens (power_gate).
-const std::vector<std::string> kGatePowers = {"dash", "wave", "shield", "impulse", "teleport", "ground_pound"};
+const std::vector<std::string> kGatePowers = {"dash", "wave", "shield", "impulse", "teleport", "ground_pound", "time_slow"};
 const std::vector<std::string> kGatePowerLabels = {"Dash (mur de cristal)",        "Onde (barrière d'énergie)",
                                                    "Bouclier (rideau de plasma)",  "Impulsion (rocher fissuré)",
-                                                   "Téléportation (barrière de phase)", "Frappe sismique (sol fissuré)"};
+                                                   "Téléportation (barrière de phase)", "Frappe sismique (sol fissuré)",
+                                                   "Ralenti temporel (herse d'horloge)"};
 
 // ------------------------------------------------------------ Horlogerie (simulation 23)
 // The eighteen mechanisms of the Échappement (raid 2, docs/RAIDS.md §34): game/gameplay/entities/ClockworkEntities.h.
@@ -430,11 +431,13 @@ std::vector<ObjectTypeInfo> build() {
                    pBool("respawn", "Se reforme au checkpoint", false)};
         t.assets = {"animations/breakable_wall.json", "sprites/objects/breakable_wall.png", "animations/phase_wall.json",
                     "sprites/objects/phase_wall.png", "sprites/objects/laser_beam.png",
-                    "animations/cracked_floor.json", "sprites/objects/cracked_floor.png"};
+                    "animations/cracked_floor.json", "sprites/objects/cracked_floor.png",
+                    "animations/clock_portcullis.json", "sprites/objects/clock_portcullis.png"};
         t.help = "Dash : mur de cristal à briser. Téléportation : barrière de phase à traverser. "
                  "Onde / Impulsion : barrière détruite par le pouvoir (le Tir chargé dissout aussi les "
                  "barrières d'énergie). Bouclier : rideau de plasma franchissable seulement bouclier actif. "
-                 "Frappe sismique : sol fissuré brisé en plongeant dessus.";
+                 "Frappe sismique : sol fissuré brisé en plongeant dessus. Ralenti temporel : herse d'horloge levée "
+                 "le temps d'un ralenti lancé près d'elle (12 cases), retombée ensuite.";
         add(t);
     }
     {
@@ -576,6 +579,33 @@ std::vector<ObjectTypeInfo> build() {
         t.assets = {"sprites/objects/crusher.png"};
         t.help = "Bloc solide qui va de sa place au bout de sa course et revient. Nova peut s'y tenir ; prise entre lui et un "
                  "solide (sol, mur, plafond, autre bloc), elle est écrasée : elle perd une vie. Il marche aussi sous la lave.";
+        add(t);
+    }
+    {
+        // Simulation 52: a crystal that takes several blows (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_block";
+        t.name = "Cristal résistant";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 64};
+        t.editorColor = {120, 210, 235, 255};
+        t.props = {pInt("hits", "Coups pour le briser", 3, 1, 9, "Épée, Dash, charge ou morsure d'une monture, Impulsion, Frappe sismique, tir chargé")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal solide qui se fend à chaque coup et éclate au dernier, pour de bon. Deux coups d'une même "
+                 "attaque ne comptent qu'une fois.";
+        add(t);
+    }
+    {
+        // Simulation 52: a crystal that only fire melts (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_melt";
+        t.name = "Cristal fondant";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 64};
+        t.editorColor = {240, 160, 110, 255};
+        t.props = {pInt("heat", "Tirs de feu pour le fondre", 3, 1, 9, "Le crachat d'une monture qui crache du feu (la Scorielle, la Wyverne)")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal solide qu'aucun coup n'entame : seul le feu d'une monture le fait fondre, pour de bon.";
         add(t);
     }
     {
@@ -950,11 +980,20 @@ std::vector<ObjectTypeInfo> build() {
         t.category = ObjCategory::Zones;
         t.defaultSize = {256, 128};
         t.editorColor = {150, 220, 255, 255};
-        t.props = {pEnum("dir", "Sens", "right", {"right", "left", "up", "down"},
-                         {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas"}),
+        // 2.241 (simulation 54): the whirlpools (cw, ccw: round its middle, « pull » towards it) and the jets (« on », « off »).
+        t.props = {pEnum("dir", "Sens", "right", {"right", "left", "up", "down", "cw", "ccw"},
+                         {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas", "Tourbillon (sens horaire)",
+                          "Tourbillon (sens inverse)"}),
                    pFloat("speed", "Force (px/s)", 120, 10, 600, 10, "Ajoutée au mouvement de Nova : on peut lutter contre"),
+                   pFloat("pull", "Tourbillon : aspiration", 0.35f, 0, 1, 0.05f, "0 : il fait tourner ; 1 : il tire droit vers son centre"),
+                   pFloat("on", "Jet : durée du jet (s)", 0, 0, 20, 0.1f, "0 : le courant ne s'arrête jamais"),
+                   pFloat("off", "Jet : pause (s)", 0, 0, 20, 0.1f, "Entre deux jets"),
+                   pFloat("warn", "Jet : bulles avant le jet (s)", 0.6f, 0, 5, 0.1f, "Des bulles l'annoncent"),
+                   pFloat("phase", "Jet : décalage (part du cycle)", 0, 0, 1, 0.05f, "Pour décaler plusieurs jets"),
                    pBool("active", "Actif", true)};
-        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.";
+        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et "
+                 "les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. "
+                 "Actions : Activer, Désactiver, Basculer.";
         add(t);
     }
     {
@@ -1328,6 +1367,7 @@ std::vector<PaletteEntry> buildPalette() {
     add("Rocher fissuré (Impulsion)", "power_gate", {{"power", "impulse"}}, {64, 32});
     add("Rideau de plasma (Bouclier)", "power_gate", {{"power", "shield"}}, {16, 80});
     add("Sol fissuré (Frappe sismique)", "power_gate", {{"power", "ground_pound"}}, {64, 16});
+    add("Herse d'horloge (Ralenti temporel)", "power_gate", {{"power", "time_slow"}}, {32, 64});
     add("Basalte", "solid", {{"material", "basalt"}});
     add("Obsidienne", "solid", {{"material", "obsidian"}});
     add("Métal de forge", "solid", {{"material", "forge_metal"}});
@@ -1407,6 +1447,10 @@ std::vector<PaletteEntry> buildPalette() {
     add("Glace qui fond", "melt_ice");
     add("Sol qui s'efface", "vanish_floor");
     add("Courant", "current");
+    add("Courant fort", "current", {{"speed", 260}});
+    add("Tourbillon", "current", {{"dir", "cw"}, {"speed", 160}, {"pull", 0.35}});
+    add("Tourbillon aspirant", "current", {{"dir", "ccw"}, {"speed", 180}, {"pull", 0.8}});
+    add("Jet d'eau", "current", {{"dir", "up"}, {"speed", 320}, {"on", 1.2}, {"off", 1.8}, {"warn", 0.6}});
     add("Clé rouge", "color_key", {{"color", "red"}});
     add("Porte à clé rouge", "key_door", {{"color", "red"}});
     add("Portail", "portal");
@@ -1422,6 +1466,9 @@ std::vector<PaletteEntry> buildPalette() {
     add("Marée pilotée", "tide");
     add("Balance", "balance");
     add("Mur fissuré", "cracked_wall");
+    add("Cristal résistant", "crystal_block");
+    add("Gros cristal (5 coups)", "crystal_block", {{"hits", 5}}, {48, 96});
+    add("Cristal fondant", "crystal_melt");
     add("Bombe", "bomb");
     add("Zone d'obscurité", "dark_zone");
     add("Circuit logique", "circuit");

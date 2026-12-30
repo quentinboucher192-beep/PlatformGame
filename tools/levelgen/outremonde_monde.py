@@ -84,7 +84,15 @@ def liste(level, rooms):
 def ouverts():
     with open(os.path.join(DATA, FICHIERS[0][1]), encoding="utf-8") as f:
         declarees = {r["id"] for r in json.load(f)["metadata"]["outremonde"]["regions"]}
-    return FICHIERS + [(r, "outremonde/%s.json" % r) for r in REGIONS_A_FICHIER if r in declarees]
+    out = list(FICHIERS)
+    for r in REGIONS_A_FICHIER:
+        if r in declarees:
+            out.append((r, "outremonde/%s.json" % r))
+            n = 2  # 800 salles par région (docs/OUTREMONDE_GRAND_MONDE.md § 7) : les fichiers qu'une région ajoute, « lacs_2 »...
+            while os.path.isfile(os.path.join(DATA, "outremonde", "%s_%d.json" % (r, n))):
+                out.append(("%s_%d" % (r, n), "outremonde/%s_%d.json" % (r, n)))
+                n += 1
+    return out
 
 
 def monde():

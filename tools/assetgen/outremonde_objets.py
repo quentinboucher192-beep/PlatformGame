@@ -119,6 +119,7 @@ LOOKS = [
     ("perle", "pearl", "#f4f0ff", "#9fb3ff"), ("ambre", "amber", "#ffb347", "#fff3b0"), ("lune", "glassmoon", "#d8e4ff", "#7d86c0"),
     ("combinaison", "suit", "#b88a5a", "#ff8a3a"),
     ("lanterne_braise", "lantern", "#c2481c", "#ff9a3a"),
+    ("clecoeur", "key", "#f0a0d0", "#a0407a"), ("plantelep", "map", "#bff4ff", "#39a0c0"),
     # 2.244: the sand glass of the Sables creux, and the plans of the armours of the regions (their seal, its colour)
     ("verre", "ore", "#bfeee2", "#d8a868"),
     ("plan_eclaircie", "scroll", "#e6eeff", "#7a5a32"),
