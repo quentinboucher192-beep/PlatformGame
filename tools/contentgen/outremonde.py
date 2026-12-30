@@ -90,6 +90,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bosses import _atk  # noqa: E402
 from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
 import outremonde_nuages_boss  # noqa: E402  (2.240: the bosses of the Mer de nuages, their own module)
+from outremonde_durcir import durcir  # noqa: E402  (30 décembre : les créatures ordinaires, plus dangereuses)
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
@@ -3055,6 +3056,7 @@ def main():
             if region == "racines":
                 racines_plus_loin(d)
             cri_de_region(d, region)
+            durcir(d, region)
             with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False, indent=2)
                 f.write("\n")
@@ -3080,6 +3082,7 @@ def ecrire_archipel():
     import outremonde_archipel
     for d in outremonde_archipel.toutes():
         d["outremonde"] = "archipel"
+        durcir(d, "archipel")
         with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
             f.write("\n")

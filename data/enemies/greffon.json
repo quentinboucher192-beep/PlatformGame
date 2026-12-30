@@ -11,11 +11,11 @@
   ],
   "hp": 3,
   "contactDamage": 1,
-  "speed": 30,
+  "speed": 33,
   "knockbackResist": 0.1,
-  "detectionRange": 150,
+  "detectionRange": 230,
   "attackRange": 60,
-  "loseRange": 240,
+  "loseRange": 506,
   "needsLineOfSight": true,
   "movement": "patrol",
   "reaction": "chase",
@@ -29,11 +29,11 @@
       "range": 60,
       "telegraph": 0.55,
       "active": 0.4,
-      "recover": 0.8,
-      "cooldown": 2.4,
+      "recover": 0.6,
+      "cooldown": 1.56,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
-      "lungeSpeed": 170,
+      "lungeSpeed": 221,
       "knockback": 160
     },
     {
@@ -44,11 +44,11 @@
       "range": 96,
       "telegraph": 0.55,
       "active": 0.4,
-      "recover": 0.8,
-      "cooldown": 3.4,
+      "recover": 0.6,
+      "cooldown": 2.21,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
-      "lungeSpeed": 230,
+      "lungeSpeed": 299,
       "knockback": 160,
       "outremondeDes": 2
     }
@@ -81,5 +81,6 @@
     "beamColor": "#ffc24a",
     "range": 240
   },
-  "outremonde": "racines"
+  "outremonde": "racines",
+  "chaseSpeedMultiplier": 1.75
 }
