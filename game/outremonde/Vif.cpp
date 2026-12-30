@@ -525,7 +525,7 @@ void Partie::souffler(GameWorld& w) {
 }
 
 // ---------------------------------------------------------------------------------------------------------- the effects
-// 2.244 (simulation 55): the armours of the regions. A creature « ordinaire »: alive, awake, touchable, not a guardian.
+// 2.244 (simulation 56): the armours of the regions. A creature « ordinaire »: alive, awake, touchable, not a guardian.
 
 namespace {
 bool ordinaire(const Enemy& e) { return e.alive() && !e.dormant() && !e.intangible() && !e.def().isBoss; }

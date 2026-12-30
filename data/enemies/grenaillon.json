@@ -41,7 +41,7 @@
       "minRange": 24,
       "projectile": "bille",
       "projectileSpeed": 108,
-      "gravity": 420,
+      "gravity": 1456,
       "bounces": 6,
       "count": 1,
       "spread": 0,

@@ -108,6 +108,13 @@ void BalanceEntity::render(RenderContext& ctx) {
 void CrackedWallEntity::init(GameWorld& w) {
     collider_ = w.physics().add(box, ColliderKind::Solid, ColliderTag::None, this);
     look_ = mechart::lookNear(w, box);
+    if (camouflaged()) hint_ = camo::hintFor(w, *this);
+}
+
+void CrackedWallEntity::update(GameWorld& w, float dt) {
+    if (!camouflaged()) return;
+    if (broken_) uncover();  // the Géante (or a bomb) has broken it
+    else camo::tick(w, *this, hint_, dt);
 }
 
 void CrackedWallEntity::fixedUpdate(GameWorld& w, float) {
@@ -139,7 +146,7 @@ bool CrackedWallEntity::handleAction(GameWorld& w, const std::string& action, co
 }
 
 void CrackedWallEntity::render(RenderContext& ctx) {
-    if (broken_ && !ctx.editor) return;
+    if ((broken_ || camouflaged()) && !ctx.editor) return;
     // 2.181: the planet's own stone, a little paler, with cracks across it (a variant per cell): it reads as a weak spot.
     const uint8_t a = broken_ ? uint8_t(90) : uint8_t(255);
     const uint32_t seed = mechart::seedOf(id());

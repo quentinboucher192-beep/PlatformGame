@@ -1314,6 +1314,9 @@ crachat, avec un panneau (l'affaiblir, la monter, cracher). Des niches d'éclats
 Cavernes prend l'habit d'une druse violette (même règle). Les preuves passent avec le cristal ôté (`remplace` en
 « decor ») ; que les cristaux cèdent, c'est `tests/test_crystals.cpp` qui le prouve, Scorielle montée comprise. Leur
 planche : `tools/assetgen/environment/cristaux_cavernes.py`.
+Puis (simulation 55) le cristal repoussant (`crystal_regrow` : un coup le brise, il repousse après quelques secondes) devant des niches
+d'éclats, et les cristaux chantants (`crystal_chime`) : trois cristaux suspendus, frappés dans l'ordre de leurs encoches,
+ouvrent une porte d'énergie devant une niche d'éclats. L'outil des preuves les compte parmi ce qui ouvre (`CLES`).
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
@@ -1757,6 +1760,32 @@ mur d'une autre forme : le secret dans le secret, un cœur au fond.
 * Chaque recoin est un passage (`metadata.outremonde.passages`, `"secret": 1`, `"dans"` pour le secret dans le secret).
   `cosmic_tests "secrets"` : Nova atteint la bouche et rien derrière ; la forme prend tout.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_secrets_livres.txt` et posés de nouveau tels quels.
+
+### Les passages cachés
+
+Un passage qu'une forme seule passe peut être **camouflé** : la prop `camoufle` (booléen, faux par défaut) sur `crevice`
+(Mini), `soft_earth` (Foreuse), `om_battant` (Boule), `cracked_wall` (Géante), `om_grille` (Ombre), `om_poussiere`
+(Hélicoptère). Le générateur (`tools/levelgen/outremonde_secrets.py`) la pose ; dans l'éditeur, c'est la case
+« Camouflé (dessiné comme la roche) » de ces objets.
+
+* **À l'œil, c'est de la roche.** `TerrainRenderer::prepare` cuit ses cases avec le terrain, dans la matière, le calque
+  et la végétation du solide le plus proche : les tuiles voisines continuent par-dessus (bords, joints, coins), rien ne
+  le distingue. L'objet ne se dessine pas tant qu'il est camouflé.
+* **Sa forme le trouve** : Mini qui y entre (à 2 px), la Foreuse qui y creuse une case, une Boule qui pousse le battant,
+  la Géante (ou une bombe) qui brise le mur, l'Ombre qui se glisse dans la grille, le rotor de l'Hélicoptère qui souffle
+  le nuage. Dès lors il se montre et s'ouvre comme avant : `GameRenderer` rend ses cases à la salle
+  (`TerrainRenderer::reveal`, les morceaux touchés cuits de nouveau). Pour la visite : à la suivante, il est de
+  nouveau caché.
+* **Le seul indice** : de temps en temps (toutes les 5 à 9 s, près de Nova seulement), un filet de poussière porté par un
+  courant d'air sort de ses côtés ouverts sur la salle (`secret_draught`, `data/effects/effects_extra.json`) ; des
+  bulles sous l'eau. Aucune icône, aucun son. La Boussole des secrets s'agite près des salles cachées (`kind: "cachee"`
+  dans `metadata.outremonde.rooms`), anciennes ou nouvelles.
+* **Rien d'autre ne change** : mêmes collisions, mêmes règles, aucune empreinte (tout est dans `update()`, l'affichage ;
+  `LevelEntity::camouflaged()` n'est dans aucun digest). `cosmic_tests "camouflage"` : mêmes empreintes pas à pas avec
+  et sans la prop.
+* **Les cartes** : une salle cachée n'est ni sur la carte de la pause ni sur la Grande carte tant que Nova n'y est pas
+  entrée, même avec la carte de sa région ; ensuite elle s'y montre avec une gemme dorée (contour doré sur la Grande
+  carte) et compte dans « Secrets trouvés » (panneau de la Grande carte, par région, sans total).
 
 ### Le lot 2 des recoins et les mécanismes des régions (2.244)
 

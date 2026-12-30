@@ -24,7 +24,7 @@ inline constexpr int kPointsSalle = 100, kPointsEspece = 300, kUsureMax = 6;
 inline constexpr int kReposPas = 20 * 60 * 120;  // steps played between two rests of the species (20 min)
 inline constexpr int kMarquePas = 8 * 120, kGardienReposPas = 20 * 120, kGardienCoups = 8;
 inline constexpr float kSouffle = 48.0f, kPresBalise = 48.0f;  // three tiles
-// 2.244 (simulation 55), the armours of the regions: their effects, in steps of 120 a second and pixels of the world.
+// 2.244 (simulation 56), the armours of the regions: their effects, in steps of 120 a second and pixels of the world.
 inline constexpr int kPrixUnisson = 30, kLiensMax = 2;
 inline constexpr int kEclaircieTemps = 2 * 120, kCrouteTemps = 3 * 120, kTisonTemps = 4 * 120, kVoileTemps = 3 * 120;
 inline constexpr int kConqueTemps = 3 * 120, kHaloTemps = 5 * 120, kProueTemps = 4 * 120, kFacetteTemps = 4 * 120;

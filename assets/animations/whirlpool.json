@@ -1,0 +1,24 @@
+{
+  "texture": "sprites/objects/whirlpool.png",
+  "frameWidth": 164,
+  "frameHeight": 164,
+  "pivot": [
+    0,
+    0
+  ],
+  "gutter": 2,
+  "clips": {
+    "whirl_loose": {
+      "row": 0,
+      "count": 12,
+      "fps": 12,
+      "loop": true
+    },
+    "whirl_tight": {
+      "row": 1,
+      "count": 12,
+      "fps": 12,
+      "loop": true
+    }
+  }
+}

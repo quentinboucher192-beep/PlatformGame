@@ -107,6 +107,8 @@ public:
         if (s < 0) return std::nullopt;
         return salles_.rooms[static_cast<size_t>(s)].rect;
     }
+    /// The rooms of this world (the pause map: the hidden ones found shown with their gold gem).
+    const Layout& salles() const { return salles_; }
     /// What the scene has to do once the step is over (the world of a visit is made again from the save).
     enum class Suite { Aucune, Balise, Retour, Seuil };  // the last balise (a life lost), the Seuil once (a stone), the Seuil (no life left)
     using Ordonne = std::function<void(GameWorld&, Commande)>;

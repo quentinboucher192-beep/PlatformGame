@@ -17856,6 +17856,12 @@
    ]
   },
   {
+   "fr": "Camouflé (dessiné comme la roche)",
+   "where": [
+    "editors/level_editor/LevelEditorPanels.cpp"
+   ]
+  },
+  {
    "fr": "Campagne",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp",
@@ -18993,6 +18999,12 @@
    "fr": "Ce cristal est trop solide... un Dash pourrait le briser.",
    "where": [
     "game/gameplay/entities/PlatformEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Ce cristal repousse : passe avant qu'il ne se reforme.",
+   "where": [
+    "game/gameplay/entities/CrystalEntities.cpp"
    ]
   },
   {
@@ -26044,7 +26056,8 @@
     "game/gameplay/StartPos.cpp",
     "game/levels/DifficultyRating.cpp",
     "game/levels/LevelAnalyzer.cpp",
-    "game/levels/ObjectTypes.cpp"
+    "game/levels/ObjectTypes.cpp",
+    "game/outremonde/Camouflage.cpp"
    ]
   },
   {
@@ -31610,6 +31623,12 @@
    ]
   },
   {
+   "fr": "Cristal chantant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Cristal de Skullmaw",
    "where": [
     "data/enemies/skullmaw_cristal.json"
@@ -31617,6 +31636,12 @@
   },
   {
    "fr": "Cristal fondant",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cristal repoussant",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]
@@ -35070,6 +35095,12 @@
    "fr": "Des colonnes de lumière tombent de la voûte sur des marques, l'une après l'autre.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu.",
+   "where": [
+    "game/gameplay/entities/CrystalEntities.cpp"
    ]
   },
   {
@@ -49700,6 +49731,12 @@
    ]
   },
   {
+   "fr": "Frappés dans l'ordre 1, 2, 3… ; un coup hors de son tour les éteint tous",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Freinage (poussée à l'envers)",
    "where": [
     "server/site/config.js"
@@ -55828,6 +55865,12 @@
    ]
   },
   {
+   "fr": "Il clignote sa dernière seconde ; jamais sur quelqu'un",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Il crache son encre !",
    "where": [
     "data/enemies/kraken.json"
@@ -57998,6 +58041,12 @@
    "fr": "Invisible",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Invisible en jeu jusqu'à ce que sa forme le trouve ; un filet de poussière le trahit.",
+   "where": [
+    "editors/level_editor/LevelEditorPanels.cpp"
    ]
   },
   {
@@ -73767,6 +73816,12 @@
    ]
   },
   {
+   "fr": "Les cristaux d'un même groupe se frappent ensemble",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Les crochets libres crachent de l'acide à tour de rôle",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -89348,6 +89403,12 @@
    ]
   },
   {
+   "fr": "Ouvertes pour de bon quand tout le groupe chante",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Ouvertes tant que la plaque est enfoncée",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -103544,6 +103605,12 @@
    ]
   },
   {
+   "fr": "Rang (encoches)",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Rang mondial",
    "where": [
     "ui/screens/OnlineRankingScene.cpp"
@@ -114945,6 +115012,12 @@
    "fr": "Secrets des sanctuaires",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Secrets trouvés : {0}",
+   "where": [
+    "ui/screens/OutremondeCarte.cpp"
    ]
   },
   {
@@ -130072,7 +130145,19 @@
    ]
   },
   {
+   "fr": "Un cristal solide qu'un seul coup brise, mais qui repousse peu après : il faut passer avant.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
    "fr": "Un cristal solide qui se fend à chaque coup et éclate au dernier, pour de bon. Deux coups d'une même attaque ne comptent qu'une fois.",
+   "where": [
+    "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Un cristal suspendu, qu'on traverse, qui sonne quand on le frappe (épée, Dash, Onde, boomerang…). Frappés dans l'ordre de leurs encoches, les cristaux de son groupe ouvrent leurs cibles.",
    "where": [
     "game/levels/ObjectTypes.cpp"
    ]

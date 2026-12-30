@@ -448,6 +448,7 @@ void LevelEditorScene::rebuildPreview() {
     WorldServices ws{g_.app.resources(), g_.app.audio(), g_.content, nullptr, 0.0f, 1.0f};
     world_ = std::make_unique<GameWorld>(ws, WorldMode::Editor);
     world_->load(level_);
+    renderer_.setCamouflage(false);  // what is camouflaged shows as it is (its box ticked in its props)
     renderer_.build(g_.app.renderer(), g_.app.resources(), *world_);
     previewDirty_ = false;
     if (cycleOpen_) applyCyclePreview();  // Horlogerie: the preview at its moment

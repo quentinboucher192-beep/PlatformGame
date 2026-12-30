@@ -39,7 +39,7 @@
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "projectileSpeed": 195,
-      "gravity": -320,
+      "gravity": -720,
       "count": 3,
       "spread": 22,
       "lead": 0,
