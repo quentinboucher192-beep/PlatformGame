@@ -1182,6 +1182,35 @@ blindées (× 0,5).
 * Le ×4 se génère hors du dépôt : `outremonde_sheets.py --scale 4 --out DOSSIER <ids>` et
   `outremonde_projectiles_galeries.py --scale 4 --out DOSSIER`.
 
+### Les Galeries de poussière : les salles (30 décembre)
+
+* **Les salles** (`tools/levelgen/outremonde_galeries.py`, rangées 95 à 100, fichier `data/outremonde/galeries.json`) :
+  38 salles, dont l'antre du Tisseur (`W`, « metier », deux cases, une porte sur son côté). Chaque salle est dans le
+  noir (une `dark_zone` sur toute la salle, 0,6 ; 0,88 pour le genre « noir ») ; des lichens froids (petites lumières)
+  marquent les poutres de soie. Les genres, tirés par la salle seule, jamais deux voisines pareilles : **noir** (des tas
+  de poussière, presque rien ne se voit), **toiles** (des toiles tendues entre deux piliers au ras du sol : `slow_zone`,
+  Nova y avance lentement), **éboulis** (un escalier de corniches qui s'effritent jusqu'à une poutre haute), **terrier**
+  (une chambre sous la poussière, de la terre tendre que seule la Foreuse creuse : `forme_seule`), **piliers** (des
+  piliers de poussière tassée reliés par des poutres). Partout, des poutres de soie jusqu'en haut de la salle.
+* **Le chemin** : l'entrée (sous la couture) est une halte calme ; la tablette du **Leurre holographique** est au milieu
+  du chemin vers l'antre, dans une salle sans balise, avec sa leçon : un guetteur (Phalénuit) sur une poutre au milieu,
+  deux Leurrettes sur des poutres de part et d'autre (le leurre posé d'un côté, on passe de l'autre). Trois coffres de
+  bois hors du chemin, leurs clés de bronze sur le chemin.
+* **Le gardien** : Le Tisseur de poussière dort dans son métier (deux cases, à moitié dans l'ombre), trois rangs de
+  poutres pour esquiver sa pluie de poussière. Battu, il montre le cœur de cristal et le plan de la base qu'il donne
+  (`om_objet` « plan » caché, `hidden`, jusqu'à son `bossDefeated`), comme la Fileuse de l'Archipel. Le « second nid »
+  que nomme `outremonde_tablettes.py` n'a pas encore de meuble à lui dans la base : c'est le plan ordinaire.
+* **La Lanterne** (vendue par le Cartographe) : dans le sac, elle éclaire autour de Nova (environ 14 cases, une lumière
+  chaude ; `Player::lanterne`, réglé par `Partie::demarrer` et à chaque pas par `Partie::apresPas`). Affichage seul :
+  ni l'empreinte ni la simulation ne la lisent (`tests/test_outremonde_galeries.cpp`). Elle n'est pas « portée » : vendue,
+  prêtée à un coffre ou perdue avec le sac, la lumière s'en va.
+* **L'essayer** : `python3 tools/levelgen/outremonde.py --ouvrir galeries` (jamais avec `--freeze`), puis
+  `python3 tools/levelgen/outremonde_monde.py` pour l'index. Tant que les Jardins ne sont pas ouverts, l'essai la pose juste
+  sous la dernière rangée du monde (`ESSAI`), avec son propre fichier ; fermée, elle n'en a pas (`GALERIES_ICI`) et le monde
+  livré ne change pas. Preuves (`outremonde_preuve.py tout`, sous les Lacs) : 37 salles sur 38 d'un trait, 215 courses sur 216 ;
+  la dernière, E0 → B0 de l'entrée, refusée au coin de la trappe du sol (Nova y frôle le sol voisin), passe en deux
+  courses par la gauche de la trappe (E0 → 20,80 puis 20,80 → B0).
+
 ### Les Cavernes de cristal (préparées, région pas encore ouverte)
 
 Le bestiaire de la région où Nova arrive avec la forme Ombre, livré avant ses salles comme ceux des Conduits et des Lacs :
