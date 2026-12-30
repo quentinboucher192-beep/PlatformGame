@@ -15,6 +15,8 @@
 #include <vector>
 
 #include "game/GameServices.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/achievements/AchievementSuggestions.h"
 #include "game/content/CreaturePlaces.h"
 #include "ui/widgets/CosmicFrame.h"
@@ -49,24 +51,16 @@ std::string thousands(int64_t v) {
     return out;
 }
 
-/// A five-pointed star (filled, or its outline).
-void drawStar(Renderer& r, Vec2 c, float radius, Color col, bool filled) {
-    Vec2 pts[10];
-    for (int i = 0; i < 10; ++i) {
-        float a = -kPi / 2.0f + static_cast<float>(i) * kPi / 5.0f;
-        float rr = i % 2 == 0 ? radius : radius * 0.45f;
-        pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 10; ++i) {
-        if (filled) r.fillTriangle(c, pts[i], pts[(i + 1) % 10], col);
-        else r.drawLine(pts[i], pts[(i + 1) % 10], col, std::max(1.0f, radius * 0.14f));
-    }
+/// A five-pointed star (filled, or its outline): the frames « etoile » / « etoile_bord » of ui/hud_parts.png (tips at
+/// 30 px of their 64 px frame).
+void drawStar(HudArt& art, Vec2 c, float radius, Color col, bool filled) {
+    art.sprite(filled ? "etoile" : "etoile_bord", c, radius * 64.0f / 30.0f, col);
 }
 
 /// `stars` filled stars out of 5, from `left` (returns the width used).
-float drawStarRow(Renderer& r, Vec2 left, float size, int stars, Color on, Color off) {
+float drawStarRow(HudArt& art, Vec2 left, float size, int stars, Color on, Color off) {
     float step = size * 1.15f;
-    for (int i = 0; i < 5; ++i) drawStar(r, {left.x + size * 0.5f + i * step, left.y}, size * 0.5f, i < stars ? on : off, i < stars);
+    for (int i = 0; i < 5; ++i) drawStar(art, {left.x + size * 0.5f + i * step, left.y}, size * 0.5f, i < stars ? on : off, i < stars);
     return step * 4.0f + size;
 }
 
@@ -369,9 +363,10 @@ private:
     /// ones beyond the room counted in « +K ») and « Voir les nouveaux » (the next one, in turn).
     void drawFresh(const Rect& r) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const Color gold{255, 205, 110, 255};
         cframe::panel(ui, r, true, 12);
-        ui.r().drawRoundedRect(r, ui.s(12), gold.withAlphaF(0.5f + 0.25f * std::sin(t_ * 3.0f)), std::max(1.0f, ui.s(2.0f)));
+        art.rim(r, ui.s(12), gold.withAlphaF(0.5f + 0.25f * std::sin(t_ * 3.0f)), std::max(1.0f, ui.s(2.0f)));
         const FreshLayout L = layoutFresh(r);
         UIContext::ButtonStyle vs;
         vs.primary = true;
@@ -398,11 +393,12 @@ private:
 
     void drawSummary(const Rect& r) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         if (flashT_ > 0.0f) {
             // A message about « Suivre » (the limit of 5...) takes the place of the counters for
             // a few seconds: it covers nothing.
-            ui.r().fillRoundedRect(r, ui.s(10), Color{40, 26, 8, 235});
-            ui.r().drawRoundedRect(r, ui.s(10), ui.theme().warm.withAlphaF(0.8f), std::max(1.0f, ui.s(1.5f)));
+            art.panel(r, ui.s(10), Color{40, 26, 8, 235});
+            art.rim(r, ui.s(10), ui.theme().warm.withAlphaF(0.8f), std::max(1.0f, ui.s(1.5f)));
             const float room = r.w - ui.s(36);
             const float f = std::max(ui.fitFont(flash_, FontFace::Bold, 19, room, 0.7f), 11.5f / ui.s(1.0f));
             ui.label(ui.elide(flash_, FontFace::Bold, f, room), r.center(), f, ui.theme().warm, Align::Center, FontFace::Bold, VAlign::Middle);
@@ -428,11 +424,11 @@ private:
         float gap = ui.s(14), cw = (r.w - gap * 2) / 3.0f;
         for (int i = 0; i < 3; ++i) {
             Rect c{r.x + i * (cw + gap), r.y, cw, r.h};
-            ui.r().fillRoundedRect(c, ui.s(10), Color{10, 16, 34, 220});
-            ui.r().drawRoundedRect(c, ui.s(10), chips[i].c.withAlphaF(0.5f), std::max(1.0f, ui.s(1.2f)));
+            art.panel(c, ui.s(10), Color{10, 16, 34, 220});
+            art.rim(c, ui.s(10), chips[i].c.withAlphaF(0.5f), std::max(1.0f, ui.s(1.2f)));
             float x = c.x + ui.s(14);
             if (i == 0) {
-                drawStar(ui.r(), {x + ui.s(11), c.center().y}, ui.s(11), chips[i].c, true);
+                drawStar(art, {x + ui.s(11), c.center().y}, ui.s(11), chips[i].c, true);
                 x += ui.s(30);
             }
             float lw = ui.fitFont(chips[i].label, FontFace::Body, 16, cw * 0.5f);
@@ -758,9 +754,10 @@ private:
     /// down) wrapped on it and turned by `spin` about the vertical, lit from `light` (a world direction)
     /// vertex by vertex, tinted by `col`; plain `col` without a map. The far side folds onto the rim.
     void sphere(Vec2 c, float rad, Color col, V3 light, float ambient, const TexturePtr& tex = nullptr, float spin = 0.0f) {
+    HudArt art(g_.ui.r(), g_.ui.app().resources());
         Renderer& r = g_.ui.r();
         if (rad < 2.5f) {
-            r.fillCircle(c, std::max(rad, 1.0f), col);
+            art.dot(c, std::max(rad, 1.0f), col);
             return;
         }
         const V3 L{dot3(light, cam_.right), dot3(light, cam_.up), -dot3(light, cam_.fwd)};
@@ -798,6 +795,7 @@ private:
 
     /// A circle of the plane (an orbit) as the camera sees it.
     void planeCircle(V3 c, float R, Color col, float thick, int segs) {
+    HudArt art(g_.ui.r(), g_.ui.app().resources());
         Vec2 prev;
         float pd = 0.0f, sc = 0.0f;
         bool prevSeen = cam_.project(c + V3{R, 0.0f, 0.0f}, prev, sc, pd);
@@ -806,7 +804,7 @@ private:
             Vec2 s;
             float d = 0.0f;
             const bool seen = cam_.project(c + V3{std::cos(a) * R, 0.0f, std::sin(a) * R}, s, sc, d);
-            if (seen && prevSeen) g_.ui.r().drawLine(prev, s, col, thick);
+            if (seen && prevSeen) art.line(prev, s, thick, col);
             prev = s;
             prevSeen = seen;
         }
@@ -874,10 +872,11 @@ private:
     /// in a corner of the system) at the moon's upper right.
     void newDot(Vec2 c, float rad) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const float dr = std::max(ui.s(3.5f), 3.0f) * (0.9f + 0.1f * std::sin(t_ * 4.0f));
         const Vec2 p = c + Vec2{rad * 0.72f + dr * 0.5f, -rad * 0.72f - dr * 0.5f};
-        ui.r().fillCircle(p, dr, Color{255, 196, 70, 255});
-        ui.r().drawCircle(p, dr, Color{120, 60, 0, 220}, std::max(1.0f, ui.s(1.0f)));
+        art.dot(p, dr, Color{255, 196, 70, 255});
+        art.ring(p, dr, std::max(1.0f, ui.s(1.0f)), Color{120, 60, 0, 220});
     }
 
     /// A label placed next to `around` (below, above, right, left: the first free place inside
@@ -907,6 +906,7 @@ private:
 
     void drawSystem(const Rect& area) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         InputManager& in = g_.app.input();
         const AchievementCatalog& cat = g_.achievementCatalog;
@@ -974,7 +974,7 @@ private:
         const bool dragBlock = dragMoved_ > ui.s(6) && (dragging_ || in.mouseReleased(SDL_BUTTON_LEFT));
 
         r.pushClip(area);
-        r.fillRoundedRect(area, ui.s(14), Color{4, 7, 20, 170});
+        art.panel(area, ui.s(14), Color{4, 7, 20, 170});
         // Orbits, then the moons' rings where they are big enough to be seen.
         for (size_t ci = 0; ci < planets_.size(); ++ci) {
             const bool on = static_cast<int>(ci) == selCat;
@@ -997,7 +997,7 @@ private:
                 if (!shown || !moons_[i].seen || !moons_[j].seen || !area.contains(moons_[i].s) || !area.contains(moons_[j].s)) continue;
                 const bool lit = g_.achievements.unlocked(all[i].id) && g_.achievements.unlocked(req);
                 const Color col = colorOf(all[i].category);
-                r.drawLine(moons_[j].s, moons_[i].s, lit ? col.withAlpha(190) : col.withAlpha(60), lit ? ui.s(2.0f) : ui.s(1.1f));
+                art.line(moons_[j].s, moons_[i].s, lit ? ui.s(2.0f) : ui.s(1.1f), lit ? col.withAlpha(190) : col.withAlpha(60));
             }
         // The bodies, the farthest first.
         struct Item {
@@ -1023,8 +1023,8 @@ private:
                 if (sunTex_) {
                     sphere(sun.s, sun.px, Color::white(), cam_.fwd * -1.0f, 0.62f, sunTex_, t_ * 0.03f);  // darker at its rim
                 } else {
-                    r.fillCircle(sun.s, std::max(sun.px, 2.0f), Color{255, 206, 110, 255});
-                    r.fillCircle(sun.s, sun.px * 0.8f, Color{255, 232, 170, 255});
+                    art.dot(sun.s, std::max(sun.px, 2.0f), Color{255, 206, 110, 255});
+                    art.dot(sun.s, sun.px * 0.8f, Color{255, 232, 170, 255});
                 }
             } else if (it.kind == 1) {
                 const size_t ci = it.i;
@@ -1047,7 +1047,7 @@ private:
                 ringBand(b.p, r0, r1, 1, b.depth, f, ringOff, ringOn);
                 if (mode_ == Mode::Overview && ui.focused("p" + std::to_string(ci))) {
                     const float pulse = 1.0f + 0.1f * std::sin(t_ * 6.0f);
-                    r.drawCircle(b.s, (b.px * 1.5f + ui.s(6)) * pulse, Color::white(), ui.s(2));
+                    art.ring(b.s, (b.px * 1.5f + ui.s(6)) * pulse, ui.s(2), Color::white());
                 }
             } else if (it.kind == 2) {
                 const size_t i = it.i;
@@ -1068,20 +1068,20 @@ private:
                 } else if (open) {
                     sphere(b.s, rad, Color{150, 158, 185, 255}, light, 0.5f, face, spin);
                     if (rad > 3.0f) {
-                        r.drawCircle(b.s, rad, col.withAlpha(220), std::max(1.0f, ui.s(2.0f)));
+                        art.ring(b.s, rad, std::max(1.0f, ui.s(2.0f)), col.withAlpha(220));
                         const AchievementProgress p = AchievementBook::progress(a, inputs_);
                         const float pf = std::clamp(static_cast<float>(p.value) / static_cast<float>(std::max<int64_t>(1, p.target)), 0.0f, 1.0f);
-                        if (pf > 0.0f) r.drawArc(b.s, rad + ui.s(3), ui.s(2.0f), -kPi / 2.0f, -kPi / 2.0f + 2.0f * kPi * pf, col);
+                        if (pf > 0.0f) art.arc(b.s, rad + ui.s(3), ui.s(2.0f), -kPi / 2.0f, -kPi / 2.0f + 2.0f * kPi * pf, col);
                     }
                 } else {
                     sphere(b.s, rad, Color{70, 72, 92, 255}, light, 0.45f, face, spin);
-                    if (rad > 3.0f) r.drawCircle(b.s, rad, Color{120, 130, 160, 80}, std::max(1.0f, ui.s(1.0f)));
+                    if (rad > 3.0f) art.ring(b.s, rad, std::max(1.0f, ui.s(1.0f)), Color{120, 130, 160, 80});
                 }
                 if (static_cast<int>(i) == selected_ && mode_ != Mode::Overview) {
                     const float pulse = 1.0f + 0.12f * std::sin(t_ * 6.0f);
-                    r.drawCircle(b.s, (rad + ui.s(5)) * pulse, Color::white(), ui.s(2));
+                    art.ring(b.s, (rad + ui.s(5)) * pulse, ui.s(2), Color::white());
                 } else if (g_.achievements.isTracked(a.id) && rad > 3.0f) {
-                    r.drawCircle(b.s, rad + ui.s(3), ui.theme().accent, ui.s(1.6f));  // followed (2.52)
+                    art.ring(b.s, rad + ui.s(3), ui.s(1.6f), ui.theme().accent);  // followed (2.52)
                 }
                 if (rad > 3.0f && (g_.achievements.isUnseen(a.id) || ui.isNew("ach." + a.id))) newDot(b.s, rad);
             } else {
@@ -1164,8 +1164,8 @@ private:
         if (ui.isNew("menu.achievements") || !fresh_.empty()) {
             const float ph = ui.newPillHeight(true), dotR = std::max(ui.s(4.5f), 3.5f);
             const Rect legend{area.x + ui.s(10), area.bottom() - ui.s(10) - ph, dotR * 2.0f + ui.s(8) + ui.newPillWidth(true), ph};
-            r.fillCircle({legend.x + dotR, legend.center().y}, dotR, Color{255, 196, 70, 255});
-            r.drawCircle({legend.x + dotR, legend.center().y}, dotR, Color{120, 60, 0, 220}, std::max(1.0f, ui.s(1.0f)));
+            art.dot({legend.x + dotR, legend.center().y}, dotR, Color{255, 196, 70, 255});
+            art.ring({legend.x + dotR, legend.center().y}, dotR, std::max(1.0f, ui.s(1.0f)), Color{120, 60, 0, 220});
             ui.drawNewPill(legend.right(), legend.center().y, true);
             placed.push_back(legend.expanded(ui.s(4)));
         }
@@ -1180,7 +1180,7 @@ private:
             const std::string shown = ui.elide(help, FontFace::Body, fs, room);
             const Vec2 hs = ui.text().measure(shown, FontFace::Body, ui.s(fs));
             const Rect hb{area.right() - ui.s(10) - hs.x - ui.s(16), area.bottom() - ui.s(10) - hs.y - ui.s(8), hs.x + ui.s(16), hs.y + ui.s(8)};
-            r.fillRoundedRect(hb, ui.s(6), Color{6, 10, 24, 200});
+            art.panel(hb, ui.s(6), Color{6, 10, 24, 200});
             ui.label(shown, hb.center(), fs, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
             placed.push_back(hb.expanded(ui.s(4)));
         }
@@ -1210,10 +1210,10 @@ private:
             const Rect around = Rect::fromCenter(sun.s, {sun.px * 2.0f, sun.px * 2.0f});
             Rect box;
             if (placeLabel(around, sz, area, placed, box)) {
-                r.fillRoundedRect(box, ui.s(8), Color{10, 14, 34, 215});
-                r.drawRoundedRect(box, ui.s(8), Color{255, 214, 90, 150}, std::max(1.0f, ui.s(1.2f)));
+                art.panel(box, ui.s(8), Color{10, 14, 34, 215});
+                art.rim(box, ui.s(8), Color{255, 214, 90, 150}, std::max(1.0f, ui.s(1.2f)));
                 const float x = box.center().x - (a.x + ui.s(22)) * 0.5f;
-                drawStar(r, {x + ui.s(8), box.y + ui.s(4) + a.y * 0.5f}, ui.s(8), Color{255, 214, 90, 255}, true);
+                drawStar(art, {x + ui.s(8), box.y + ui.s(4) + a.y * 0.5f}, ui.s(8), Color{255, 214, 90, 255}, true);
                 ui.label(sv, {x + ui.s(22), box.y + ui.s(4) + a.y * 0.5f}, nf, Color{255, 214, 90, 255}, Align::Left, FontFace::Bold, VAlign::Middle);
                 ui.label(of, {box.center().x, box.y + ui.s(4) + a.y}, of2, ui.theme().textDim, Align::Center, FontFace::Body);
             }
@@ -1246,10 +1246,10 @@ private:
             bool pill = catNew && placeLabel(around, measureBox(true), area, placed, box);
             if (!pill && !placeLabel(around, measureBox(false), area, placed, box)) continue;
             const bool on = static_cast<int>(ci) == selCat;
-            r.fillRoundedRect(box, ui.s(6), Color{6, 10, 24, static_cast<uint8_t>(on ? 215 : 170)});
+            art.panel(box, ui.s(6), Color{6, 10, 24, static_cast<uint8_t>(on ? 215 : 170)});
             ui.label(kc.name, {box.center().x, box.y + ui.s(3)}, nf, on ? kc.color : kc.color.withAlpha(210), Align::Center, FontFace::Bold);
             const float sx = box.center().x - (sz2.x + ui.s(16)) * 0.5f;
-            drawStar(r, {sx + ui.s(6), box.y + ui.s(3) + sz.y + sz2.y * 0.5f}, ui.s(6), Color{255, 214, 90, 200}, true);
+            drawStar(art, {sx + ui.s(6), box.y + ui.s(3) + sz.y + sz2.y * 0.5f}, ui.s(6), Color{255, 214, 90, 200}, true);
             ui.label(sub, {sx + ui.s(16), box.y + ui.s(3) + sz.y}, sf, ui.theme().textDim, Align::Left);
             if (pill) ui.drawNewPill(box.center().x + ui.newPillWidth(true) * 0.5f, box.bottom() - ui.s(3) - ui.newPillHeight(true) * 0.5f, true);
         }
@@ -1285,8 +1285,8 @@ private:
             }
             if (!placeLabel(around, sz, area, placed, box)) continue;
             const bool done = g_.achievements.unlocked(a.id);
-            r.fillRoundedRect(box, ui.s(4), Color{6, 10, 24, static_cast<uint8_t>(on ? 225 : 190)});
-            if (on) r.drawRoundedRect(box, ui.s(4), Color{255, 255, 255, 120}, std::max(1.0f, ui.s(1.0f)));
+            art.panel(box, ui.s(4), Color{6, 10, 24, static_cast<uint8_t>(on ? 225 : 190)});
+            if (on) art.rim(box, ui.s(4), Color{255, 255, 255, 120}, std::max(1.0f, ui.s(1.0f)));
             ui.label(a.name, {box.x + ui.s(3), box.center().y}, fs, done ? colorOf(a.category) : on ? ui.theme().text : ui.theme().textDim, Align::Left,
                      FontFace::Body, VAlign::Middle);
             if (fresh) ui.drawNewPill(box.x + ui.s(3) + nameW + ui.s(6) + ui.newPillWidth(true), box.center().y, true);
@@ -1377,6 +1377,7 @@ private:
 
     void drawDetail(const Rect& p) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const AchievementCatalog& cat = g_.achievementCatalog;
         const AchievementDef& a = sel();
@@ -1394,7 +1395,7 @@ private:
             }
         std::string right = std::to_string(have) + " / " + std::to_string(tot) + " étoiles  ·  " + std::to_string(got) + " / " + std::to_string(n);
         float rw = ui.text().measure(right, FontFace::Body, ui.s(16)).x;
-        r().fillCircle({x + ui.s(7), y + ui.s(13)}, ui.s(7), col);
+        art.dot({x + ui.s(7), y + ui.s(13)}, ui.s(7), col);
         std::string cname = k ? k->name : a.category;
         // « NOUVEAU » after the category's name while one of its achievements is new.
         const bool catNew = ui.isNew("achievements.cat." + a.category);
@@ -1414,7 +1415,7 @@ private:
         Vec2 nsz = ui.label(a.name, {x, y}, nf, th.text, Align::Left, FontFace::Title);
         if (selNew) ui.drawNewPill(x + nsz.x + selPill, y + nsz.y * 0.5f);
         y += ui.s(44);
-        drawStarRow(ui.r(), {x, y + ui.s(10)}, ui.s(20), a.stars, Color{255, 214, 90, 255}, Color{120, 130, 160, 160});
+        drawStarRow(art, {x, y + ui.s(10)}, ui.s(20), a.stars, Color{255, 214, 90, 255}, Color{120, 130, 160, 160});
         std::string diff = a.stars == 1 ? "Facile" : a.stars == 2 ? "Moyen" : a.stars == 3 ? "Difficile" : a.stars == 4 ? "Très difficile" : "Extrême";
         ui.label(diff, {x + ui.s(132), y + ui.s(10)}, fz(ui, 16), th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
         y += ui.s(32);
@@ -1426,8 +1427,8 @@ private:
             AchievementProgress pr = AchievementBook::progress(a, inputs_);
             float f = std::clamp(static_cast<float>(pr.value) / static_cast<float>(std::max<int64_t>(1, pr.target)), 0.0f, 1.0f);
             Rect bar{x, y, w * 0.55f, ui.s(12)};
-            ui.r().fillRoundedRect(bar, ui.s(6), Color{20, 28, 52, 255});
-            if (f > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, ui.s(6), col);
+            art.panel(bar, ui.s(6), Color{20, 28, 52, 255});
+            if (f > 0.0f) art.panel({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, ui.s(6), col);
             ui.label(ui.elide(status, FontFace::Bold, fz(ui, 17), w * 0.42f), {bar.right() + ui.s(14), bar.center().y}, fz(ui, 17), sc, Align::Left, FontFace::Bold,
                      VAlign::Middle);
             y += ui.s(30);
@@ -1481,11 +1482,11 @@ private:
                 ui.setFocus("n" + std::to_string(i));
             }
             hovered = static_cast<int>(i) == selected_;
-            if (hovered) ui.r().fillRoundedRect(row, ui.s(6), col.withAlpha(36));
+            if (hovered) art.panel(row, ui.s(6), col.withAlpha(36));
             bool done = g_.achievements.unlocked(all[i].id);
             Vec2 dot{row.x + ui.s(14), row.center().y};
-            if (done) ui.r().fillCircle(dot, ui.s(6), col);
-            else ui.r().drawCircle(dot, ui.s(6), g_.achievements.available(all[i]) ? col : Color{120, 130, 160, 120}, ui.s(1.5f));
+            if (done) art.dot(dot, ui.s(6), col);
+            else art.ring(dot, ui.s(6), ui.s(1.5f), g_.achievements.available(all[i]) ? col : Color{120, 130, 160, 120});
             float starsW = ui.s(14) * 1.15f * 4.0f + ui.s(14);
             const bool fresh = ui.isNew("ach." + all[i].id) || g_.achievements.isUnseen(all[i].id);
             const float pill = fresh ? ui.s(8) + ui.newPillWidth(true) : 0.0f;
@@ -1493,7 +1494,7 @@ private:
             Vec2 nsz = ui.label(ui.elide(all[i].name, FontFace::Body, fz(ui, 16), nameRoom), {row.x + ui.s(30), row.center().y}, fz(ui, 16),
                                 done ? th.text : th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
             if (fresh) ui.drawNewPill(row.x + ui.s(30) + nsz.x + pill, row.center().y, true);
-            drawStarRow(ui.r(), {row.right() - starsW - ui.s(6), row.center().y}, ui.s(14), all[i].stars, Color{255, 214, 90, static_cast<uint8_t>(done ? 255 : 150)},
+            drawStarRow(art, {row.right() - starsW - ui.s(6), row.center().y}, ui.s(14), all[i].stars, Color{255, 214, 90, static_cast<uint8_t>(done ? 255 : 150)},
                         Color{90, 100, 130, 110});
         }
         ui.endScroll();
@@ -1530,14 +1531,15 @@ private:
     /// The box of « Suivre » (ticked: followed).
     void drawCheckBox(const Rect& b, bool on, bool hot) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const Color acc = ui.theme().accent;
-        ui.r().fillRoundedRect(b, ui.s(5), on ? acc.withAlpha(220) : Color{10, 16, 34, 230});
-        ui.r().drawRoundedRect(b, ui.s(5), on ? acc : hot ? Color{226, 236, 245, 230} : Color{140, 160, 185, 170}, std::max(1.0f, ui.s(1.6f)));
+        art.panel(b, ui.s(5), on ? acc.withAlpha(220) : Color{10, 16, 34, 230});
+        art.rim(b, ui.s(5), on ? acc : hot ? Color{226, 236, 245, 230} : Color{140, 160, 185, 170}, std::max(1.0f, ui.s(1.6f)));
         if (on) {
             const Color ink{8, 20, 30, 255};
             const float t = std::max(1.5f, ui.s(2.6f));
-            ui.r().drawLine({b.x + b.w * 0.22f, b.y + b.h * 0.52f}, {b.x + b.w * 0.42f, b.y + b.h * 0.72f}, ink, t);
-            ui.r().drawLine({b.x + b.w * 0.42f, b.y + b.h * 0.72f}, {b.x + b.w * 0.78f, b.y + b.h * 0.30f}, ink, t);
+            art.line({b.x + b.w * 0.22f, b.y + b.h * 0.52f}, {b.x + b.w * 0.42f, b.y + b.h * 0.72f}, t, ink);
+            art.line({b.x + b.w * 0.42f, b.y + b.h * 0.72f}, {b.x + b.w * 0.78f, b.y + b.h * 0.30f}, t, ink);
         }
     }
 
@@ -1561,11 +1563,12 @@ private:
     /// A progress bar and its numbers on one line from `x`, `w` wide, centred on `cy`.
     void progressLine(float x, float cy, float w, const AchievementDef& a, Color col) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const AchievementProgress p = AchievementBook::progress(a, inputs_);
         const float f = std::clamp(static_cast<float>(p.value) / static_cast<float>(std::max<int64_t>(1, p.target)), 0.0f, 1.0f);
         const Rect bar{x, cy - ui.s(5), w * 0.55f, ui.s(10)};
-        ui.r().fillRoundedRect(bar, ui.s(5), Color{20, 28, 52, 255});
-        if (f > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, ui.s(5), col);
+        art.panel(bar, ui.s(5), Color{20, 28, 52, 255});
+        if (f > 0.0f) art.panel({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, ui.s(5), col);
         const float room = x + w - bar.right() - ui.s(12);
         ui.label(ui.elide(achievementProgressText(a, p), FontFace::Bold, fz(ui, 15), room), {bar.right() + ui.s(12), cy}, fz(ui, 15), ui.theme().text,
                  Align::Left, FontFace::Bold, VAlign::Middle);
@@ -1606,14 +1609,15 @@ private:
 
     void drawSuggestionCard(const Rect& c, size_t i) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const AchievementSuggestion& s = suggestions_[i];
         const AchievementDef& a = *s.def;
         const AchievementCategory* k = g_.achievementCatalog.category(a.category);
         const Color col = k ? k->color : th.accent;
-        ui.r().fillRoundedRect(c, ui.s(10), Color{10, 16, 34, 220});
-        ui.r().drawRoundedRect(c, ui.s(10), col.withAlphaF(0.45f), std::max(1.0f, ui.s(1.2f)));
-        ui.r().fillRoundedRect({c.x, c.y, ui.s(6), c.h}, ui.s(3), col);
+        art.panel(c, ui.s(10), Color{10, 16, 34, 220});
+        art.rim(c, ui.s(10), col.withAlphaF(0.45f), std::max(1.0f, ui.s(1.2f)));
+        art.panel({c.x, c.y, ui.s(6), c.h}, ui.s(3), col);
         // « Suivre » on the right, vertically centred.
         const bool on = g_.achievements.isTracked(a.id);
         UIContext::ButtonStyle bs;
@@ -1633,7 +1637,7 @@ private:
         const float starsW = ui.s(12) * 1.15f * 4.0f + ui.s(12);
         ui.label(ui.elide(a.name, FontFace::Bold, fz(ui, 19), cw - starsW - ui.s(12)), {x0, y + l1 * 0.5f}, fz(ui, 19), th.text, Align::Left,
                  FontFace::Bold, VAlign::Middle);
-        drawStarRow(ui.r(), {x0 + cw - starsW, y + l1 * 0.5f}, ui.s(12), a.stars, Color{255, 214, 90, 255}, Color{90, 100, 130, 110});
+        drawStarRow(art, {x0 + cw - starsW, y + l1 * 0.5f}, ui.s(12), a.stars, Color{255, 214, 90, 255}, Color{90, 100, 130, 110});
         y += l1;
         if (roomy) {
             const std::string line = (k ? k->name + " · " : std::string{}) + a.description;
@@ -1648,6 +1652,7 @@ private:
 
     void drawTrackedList(const Rect& p) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         cframe::panel(ui, p, false, 14);
         const float x = p.x + ui.s(22), w = p.w - ui.s(44);
@@ -1676,8 +1681,8 @@ private:
             if (!a) continue;
             const AchievementCategory* k = g_.achievementCatalog.category(a->category);
             const Color col = k ? k->color : th.accent;
-            ui.r().fillRoundedRect(row, ui.s(10), Color{10, 16, 34, 220});
-            ui.r().fillRoundedRect({row.x, row.y, ui.s(6), row.h}, ui.s(3), col);
+            art.panel(row, ui.s(10), Color{10, 16, 34, 220});
+            art.panel({row.x, row.y, ui.s(6), row.h}, ui.s(3), col);
             UIContext::ButtonStyle bs;
             bs.small = true;
             bs.fontSize = fz(ui, 16);
@@ -1703,6 +1708,7 @@ private:
 
     void drawList(const Rect& area) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const AchievementCatalog& cat = g_.achievementCatalog;
         const auto& all = cat.achievements();
@@ -1721,7 +1727,7 @@ private:
         const float box = ui.s(22), cTrack = cStars - ui.s(22) - box;
         for (const auto& k : cat.categories()) {
             if (y + hh >= area.y && y <= area.bottom()) {
-                ui.r().fillRect({area.x, y + hh - ui.s(8), w, std::max(1.0f, ui.s(1.5f))}, k.color.withAlpha(120));
+                art.flat({area.x, y + hh - ui.s(8), w, std::max(1.0f, ui.s(1.5f))}, 0.0f, k.color.withAlpha(120));
                 int have = g_.achievements.stars(cat, k.id), tot = 0;
                 for (const auto& a : all) tot += a.category == k.id ? a.stars : 0;
                 ui.label(k.name, {area.x, y + ui.s(26)}, 22, k.color, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -1758,14 +1764,14 @@ private:
                 if (row.bottom() < area.y || row.y > area.bottom()) continue;
                 if (unseen) {  // a golden glow inside the row
                     const float pulse = 0.5f + 0.5f * std::sin(t_ * 4.0f);
-                    ui.r().fillRoundedRect(row, ui.s(6), Color{255, 196, 70, static_cast<uint8_t>(22 + 18 * pulse)});
-                    ui.r().drawRoundedRect(row, ui.s(6), Color{255, 196, 70, static_cast<uint8_t>(110 + 80 * pulse)}, std::max(1.0f, ui.s(1.5f)));
+                    art.panel(row, ui.s(6), Color{255, 196, 70, static_cast<uint8_t>(22 + 18 * pulse)});
+                    art.rim(row, ui.s(6), Color{255, 196, 70, static_cast<uint8_t>(110 + 80 * pulse)}, std::max(1.0f, ui.s(1.5f)));
                 }
-                if (focus) ui.r().fillRoundedRect(row, ui.s(6), k.color.withAlpha(36));
+                if (focus) art.panel(row, ui.s(6), k.color.withAlpha(36));
                 bool done = g_.achievements.unlocked(a.id);
                 Vec2 dot{row.x + ui.s(14), row.center().y};
-                if (done) ui.r().fillCircle(dot, ui.s(6), k.color);
-                else ui.r().drawCircle(dot, ui.s(6), g_.achievements.available(a) ? k.color : Color{120, 130, 160, 120}, ui.s(1.5f));
+                if (done) art.dot(dot, ui.s(6), k.color);
+                else art.ring(dot, ui.s(6), ui.s(1.5f), g_.achievements.available(a) ? k.color : Color{120, 130, 160, 120});
                 const float pill = fresh ? ui.s(8) + ui.newPillWidth(true) : 0.0f;
                 Vec2 nsz = ui.label(ui.elide(a.name, FontFace::Bold, fz(ui, 16), cDesc - cName - ui.s(14) - pill), {cName, row.center().y}, fz(ui, 16),
                                     done ? th.text : th.textDim, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -1783,7 +1789,7 @@ private:
                 ui.label(ui.elide(st, FontFace::Body, fz(ui, 15), cTrack - cProg - ui.s(16)), {cProg, row.center().y}, fz(ui, 15), sc, Align::Left, FontFace::Body,
                          VAlign::Middle);
                 if (!done) drawCheckBox(check, g_.achievements.isTracked(a.id), focus || ui.mouseOver(check));
-                drawStarRow(ui.r(), {cStars, row.center().y}, ui.s(14), a.stars, Color{255, 214, 90, static_cast<uint8_t>(done ? 255 : 150)}, Color{90, 100, 130, 110});
+                drawStarRow(art, {cStars, row.center().y}, ui.s(14), a.stars, Color{255, 214, 90, static_cast<uint8_t>(done ? 255 : 150)}, Color{90, 100, 130, 110});
             }
         }
         ui.endScroll();

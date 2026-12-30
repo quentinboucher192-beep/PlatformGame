@@ -868,7 +868,7 @@ sans jamais être raccourcie par un coup plus faible ; elle passe dans la simula
 replays, la coopération et le bot de raid. Le HUD l'affiche (« Paralysée 2 s ») comme la malédiction. La « salle » de l'onde
 est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleurs, l'arène du combat ou 640 px de chaque côté.
 
-**Le poison et la brûlure** (simulation 56, « des boss plus durs », `game/gameplay/Afflictions.h`) : deux effets de plus
+**Le poison et la brûlure** (simulation 57, « des boss plus durs », `game/gameplay/Afflictions.h`) : deux effets de plus
 qu'une attaque déclare dans sa fiche, à côté de `slow` et `stun`. Le **poison** (`poison`, 0 à 12 s) coûte un cœur toutes les
 2 s, jamais le dernier, et pendant ce temps une fiole de soin ne soigne que la moitié (`Player::vialHeal` : le demi-cœur
 passe à la fiole suivante ; la grande fiole, la moitié des cœurs qui manquent) : il punit le soin. La **brûlure** (`burn`,
@@ -1463,10 +1463,11 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | la base | 24 à 31 | réservés |
 | les compagnons | 32 à 47 | 32 « Emmener », 33 « Rôle », 34 « Collier » (`game/outremonde/Niche.h`) ; 35 à 47 libres |
 | Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
-| Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
+| Forger une armure | 49 | a : armure (l'ordre de `Armure`, game/outremonde/Vif.h : 1 la Ramure, 2 la Rancune, 3 à 14 celles des régions) |
 | Verser un vif | 50 | — |
 | Réparer les plaques | 51 | — |
 | Porter une armure | 52 | a : armure |
+| Lier une armure à l'Unisson | 53 | a : armure (2.244 : ajoutée, ou retirée si elle y est ; deux au plus, la plus ancienne part) |
 | le vif, la suite | 53 à 63 | libres pour ses prochaines livraisons |
 
 Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : un coffre de la base, ouvert par l'ordre 19).
@@ -1806,10 +1807,18 @@ Mer de nuages comprises, jusqu'à trois recoins de plus (deux dans les Nuages, u
 formes gagnées dans cette région ou avant** (Mini aux Racines, l'Hélicoptère dès les Nuages, la Boule dès les Sables,
 la Géante dès la Forge, la Foreuse dès les Conduits, le Poisson dès les Lacs) : jamais une forme qu'on ne peut pas encore
 avoir à cet endroit. Une forme peut revenir deux fois dans une salle. Dans une salle sur trois environ des régions à
-module, le premier est un secret dans le secret (des éclats au fond, pas de cœur). Le lot 2 se perche aussi jusqu'à trois
-tuiles au-dessus ou au-dessous de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres), ce
-qui donne leurs recoins au grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier
-(`"lot": 2` dans `outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+module, le premier est un secret dans le secret (des éclats au fond, pas de cœur ; jamais la Boule au fond : derrière la
+fente de Mini, sur deux tuiles de haut, elle ne passe pas son battant). Le lot 2 se perche aussi jusqu'à trois tuiles
+au-dessus de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres ; jamais au-dessous, où Nova
+ne descend pas, ni pour la Boule, qui saute trop bas et se perche comme au premier lot), ce qui donne leurs recoins au
+grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier (`"lot": 2` dans
+`outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+
+**L'analyseur et les recoins** (`game/levels/LevelAnalyzer.cpp`, l'analyse seule, pas la simulation) : un `cracked_wall`
+est un mur pour qui n'a pas la Géante, sauf si une bombe du niveau l'atteint (le rayon de `BombEntity::blow`) ; un
+`current` montant plus vite que la nage, dans l'eau, ne se descend pas (les cuves du Poisson) ; la « combinaison » posée
+dans la Forge (`om_objet`) compte comme une combinaison de lave du niveau. Le test « secrets: every nook » parcourt ainsi
+tous les recoins jusqu'à la marche en jeu.
 
 **Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
 dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,

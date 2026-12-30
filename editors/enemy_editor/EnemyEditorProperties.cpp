@@ -288,7 +288,7 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
         c |= ui.numberField("slow", row.field("Ralentit le joueur à (0 = non)"), a.slow, 0.05f, 0, 1, "%.2f");
         if (a.slow > 0.0f) c |= ui.numberField("slowd", row.field("Durée du ralentissement (s)"), a.slowDuration, 0.1f, 0, 10, "%.1f");
         c |= ui.numberField("stun", row.field("Paralyse le joueur (s, 0 = non)"), a.stun, 0.1f, 0, 5, "%.1f");
-        // Simulation 56: the poison (a heart every 2 s, never the last) and the burn (a heart every 0.75 s, put out by water).
+        // Simulation 57: the poison (a heart every 2 s, never the last) and the burn (a heart every 0.75 s, put out by water).
         c |= ui.numberField("poison", row.field("Empoisonne le joueur (s, 0 = non)"), a.poison, 0.5f, 0, 12, "%.1f");
         c |= ui.numberField("burn", row.field("Enflamme le joueur (s, 0 = non)"), a.burn, 0.25f, 0, 6, "%.1f");
         if (a.isProjectileType() || a.type == AttackType::Laser) {

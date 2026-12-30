@@ -7,6 +7,8 @@
 #include <cmath>
 #include <cstdio>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/Hud.h"
 #include "game/gameplay/TeamArrows.h"
@@ -77,6 +79,7 @@ float Hud::teamPanelHeight(float unit, int players, int notices) {
 }
 
 void Hud::drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& settings) {
+    HudArt art(ui.r(), ui.app().resources());
     using Presence = GameWorld::Presence;
     Renderer& r = ui.r();
     const float pad = ui.s(12);
@@ -110,7 +113,7 @@ void Hud::drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& set
                 if (p.state() == PlayerState::Dead) state = "tombe…";
                 else if (p.respawning()) state = "réapparaît";
                 else if (p.stunned()) state = "paralysé · " + seconds1(p.stunLeft());  // 2.236
-                else if (p.burning()) state = "brûle · " + seconds1(p.burnLeft());  // simulation 56
+                else if (p.burning()) state = "brûle · " + seconds1(p.burnLeft());  // simulation 57
                 else if (p.poisoned()) state = "empoisonné · " + seconds1(p.poisonLeft());
                 else if (p.cursed()) state = "maudit · " + seconds1(p.curseTime());
                 else state = "en jeu";
@@ -151,11 +154,11 @@ void Hud::drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& set
         const float bodyH = std::max(vs.y, ps.y);
         const float rowH = headH + bodyH + ui.s(8);
         const Rect row{x, y, W, rowH};
-        r.fillRoundedRect(row, ui.s(10), {7, 11, 26, 215});
-        r.drawRoundedRect(row, ui.s(10), frame.withAlpha(200), ui.s(1.5f));
+        art.panel(row, ui.s(10), {7, 11, 26, 215});
+        art.rim(row, ui.s(10), frame.withAlpha(200), ui.s(1.5f));
         // Line 1: its colour, its name (one PC: « J1 · Lyra »), its state at the right (never over the name).
         const float line1 = y + ui.s(14);
-        r.fillCircle({x0 + ui.s(6), line1}, ui.s(6), c);
+        art.dot({x0 + ui.s(6), line1}, ui.s(6), c);
         const float nameX = x0 + ui.s(18);
         const float room = right - nameX;
         Fitted st = fitText(ui, state, FontFace::Bold, 15, room * 0.55f);
@@ -185,7 +188,7 @@ void Hud::drawTeamPanel(UIContext& ui, GameWorld& w, const GameplaySettings& set
         // Two lines at most: wrapped by the UI, measured to move on.
         const Vec2 used = ui.labelWrapped(t, {x + pad, y + ui.s(6)}, room, fs, c);
         const Rect box{x, y, W, used.y + ui.s(12)};
-        r.drawRoundedRect(box, ui.s(8), c.withAlpha(120), ui.s(1.2f));
+        art.rim(box, ui.s(8), c.withAlpha(120), ui.s(1.2f));
         drawn.h = box.bottom() - drawn.y;
         y = box.bottom() + ui.s(6);
     };

@@ -8,6 +8,7 @@
 
 #include "engine/core/Application.h"
 #include "engine/core/Perf.h"
+#include "engine/rendering/HudArt.h"
 #include "game/enemies/Enemy.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/content/ContentDatabase.h"
@@ -222,10 +223,11 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
         // Time slow: violet veil on the edges, and the seconds left under the energy bar.
         float k = std::min(1.0f, slow / 0.4f);
         Color v{150, 90, 255, 255};
-        ui.r().fillGradientV({0, 0, ui.screenW(), ui.s(120)}, v.withAlpha(static_cast<uint8_t>(60 * k)), v.withAlpha(0));
-        ui.r().fillGradientV({0, ui.screenH() - ui.s(120), ui.screenW(), ui.s(120)}, v.withAlpha(0), v.withAlpha(static_cast<uint8_t>(60 * k)));
-        ui.r().fillGradientH({0, 0, ui.s(140), ui.screenH()}, v.withAlpha(static_cast<uint8_t>(50 * k)), v.withAlpha(0));
-        ui.r().fillGradientH({ui.screenW() - ui.s(140), 0, ui.s(140), ui.screenH()}, v.withAlpha(0), v.withAlpha(static_cast<uint8_t>(50 * k)));
+        HudArt art(ui.r(), ui.app().resources());
+        art.fade({0, 0, ui.screenW(), ui.s(120)}, v.withAlpha(static_cast<uint8_t>(60 * k)), HudArt::Side::Top);
+        art.fade({0, ui.screenH() - ui.s(120), ui.screenW(), ui.s(120)}, v.withAlpha(static_cast<uint8_t>(60 * k)), HudArt::Side::Bottom);
+        art.fade({0, 0, ui.s(140), ui.screenH()}, v.withAlpha(static_cast<uint8_t>(50 * k)), HudArt::Side::Left);
+        art.fade({ui.screenW() - ui.s(140), 0, ui.s(140), ui.screenH()}, v.withAlpha(static_cast<uint8_t>(50 * k)), HudArt::Side::Right);
     }
     if (!cinematic) {
         auto at = [&](HudElement e) { return place(ui, w, settings, e); };
@@ -304,6 +306,7 @@ void Hud::render(UIContext& ui, GameWorld& w, const WorldView& view, const Level
 }
 
 void Hud::drawLavaGauge(UIContext& ui, GameWorld& w, const WorldView& view) {
+    HudArt art(ui.r(), ui.app().resources());
     const DamageZoneEntity* lava = nullptr;
     for (const auto& e : w.entities())
         if (auto* d = dynamic_cast<const DamageZoneEntity*>(e.get()); d && d->rising() && d->magmaLevel() > 0.0f) lava = d;
@@ -321,8 +324,8 @@ void Hud::drawLavaGauge(UIContext& ui, GameWorld& w, const WorldView& view) {
     const Vec2 size = ui.text().measure(text, FontFace::Bold, ui.s(f));
     const Rect box{ui.screenW() * 0.5f - size.x * 0.5f - ui.s(16), ui.screenH() - size.y - ui.s(34), size.x + ui.s(32), size.y + ui.s(14)};
     const float pulse = 0.5f + 0.5f * std::sin(w.time() * (4.0f + 6.0f * near));
-    ui.r().fillRect(box, Color{40, 10, 4, static_cast<uint8_t>(190 + 40 * near)});
-    ui.r().fillRect({box.x, box.bottom() - ui.s(3), box.w, ui.s(3)}, Color{255, 110, 40, static_cast<uint8_t>(120 + 135 * near * pulse)});
+    art.flat(box, 0.0f, Color{40, 10, 4, static_cast<uint8_t>(190 + 40 * near)});
+    art.flat({box.x, box.bottom() - ui.s(3), box.w, ui.s(3)}, 0.0f, Color{255, 110, 40, static_cast<uint8_t>(120 + 135 * near * pulse)});
     ui.label(text, box.center(), f, Color{255, 200, 120, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
 }
 
@@ -333,7 +336,7 @@ int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
 /// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
 /// Simulation 50: the lava suit's reserve shows while it is not full (spent in the lava, filling again out of it).
 bool suitRow(const Player& p) { return p.lavaSuit && p.lavaReserve() < kLavaReserve - 1e-3f; }
-/// Simulation 56: what a blow left on her (poison, burn, slow, paralysis): a row of icons with their time left.
+/// Simulation 57: what a blow left on her (poison, burn, slow, paralysis): a row of icons with their time left.
 bool afflictionRow(const Player& p) { return p.alive() && (p.poisoned() || p.burning() || p.slowed() || p.stunned()); }
 /// The rows under the energy bar: a mount's two (health, endurance), the Hélico's rotor, the lava suit's reserve, then the
 /// row of what is on her (a taller one: its icons).
@@ -571,6 +574,7 @@ Vec2 Hud::powersSize(UIContext& ui, const Player& p, float k, bool keys) {
 }
 
 void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float shownEnergy, Vec2 o, float k) {
+    HudArt art(ui.r(), ui.app().resources());
     auto S = [&](float v) { return ui.s(v) * k; };
     float x = o.x, y = o.y;
     // Smaller hearts when the player has many of them (10 by default + heart containers).
@@ -598,17 +602,17 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
     ui.icon(kHudIcons, Energy, 16, {frame.x - S(2), frame.center().y - S(14), S(28), S(28)});
     frame.x += S(32);
     Renderer& r = ui.r();
-    r.fillRoundedRect(frame.expanded(S(2)), S(6), {6, 10, 22, 200});
+    art.panel(frame.expanded(S(2)), S(6), {6, 10, 22, 200});
     float fillK = std::clamp(shownEnergy / p.config().maxEnergy, 0.0f, 1.0f);
     float kReal = std::clamp(p.energy / p.config().maxEnergy, 0.0f, 1.0f);
     Rect fill{frame.x, frame.y, frame.w * fillK, frame.h};
-    r.fillRoundedRectGradient(fill, S(5), {143, 255, 240, 255}, {31, 184, 176, 255});
-    if (kReal < 0.25f) r.fillRoundedRect(fill, S(5), Color{255, 77, 109, static_cast<uint8_t>(100 + 80 * std::sin(time_ * 8))});
-    r.drawRoundedRect(frame.expanded(S(2)), S(6), {57, 240, 216, 120}, S(1.5f));
+    art.gauge(fill, S(5), {143, 255, 240, 255}, {31, 184, 176, 255});
+    if (kReal < 0.25f) art.flat(fill, S(5), Color{255, 77, 109, static_cast<uint8_t>(100 + 80 * std::sin(time_ * 8))});
+    art.rim(frame.expanded(S(2)), S(6), {57, 240, 216, 120}, S(1.5f));
     // Power cost markers
     for (const auto& pw : p.powers()) {
         float c = pw->def().energyCost / p.config().maxEnergy;
-        if (c > 0.02f && c < 1.0f) r.fillRect({frame.x + frame.w * c, frame.y, S(1.5f), frame.h}, {255, 255, 255, 60});
+        if (c > 0.02f && c < 1.0f) art.flat({frame.x + frame.w * c, frame.y, S(1.5f), frame.h}, 0.0f, {255, 255, 255, 60});
     }
     // 2.155: riding: the creature's health, then its endurance, each a bar after its name (measured: never under it).
     if (const Mount* m = p.mount()) {
@@ -621,11 +625,11 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         auto bar = [&](const char* name, float ratio, Color a, Color b, bool low) {
             ui.label(name, {frame.x, yy + lh * 0.5f}, 14.0f * k, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             const Rect fr{bx, yy, barW, lh};
-            r.fillRoundedRect(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
+            art.panel(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
             const Rect fl{fr.x, fr.y, fr.w * std::clamp(ratio, 0.0f, 1.0f), fr.h};
-            r.fillRoundedRectGradient(fl, S(4), a, b);
-            if (low) r.fillRoundedRect(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 8))});
-            r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
+            art.gauge(fl, S(4), a, b);
+            if (low) art.flat(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 8))});
+            art.rim(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
             yy += lh + S(8);
         };
         bar("Monture", m->hp / std::max(1.0f, mm.hp), {255, 150, 170, 255}, {214, 60, 96, 255}, m->hp <= mm.hp * 0.25f);
@@ -637,11 +641,11 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         const float left = 1.0f - p.formes().rotor / std::max(0.01f, p.formes().rotorMax);
         const Rect fr{bx, frame.bottom() + S(10), std::max(S(40), frame.right() - bx), lh};
         ui.label("Rotor", {frame.x, fr.center().y}, 14.0f * k, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
-        r.fillRoundedRect(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
+        art.panel(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
         const Rect fl{fr.x, fr.y, fr.w * std::clamp(left, 0.0f, 1.0f), fr.h};
-        r.fillRoundedRectGradient(fl, S(4), {200, 236, 255, 255}, {96, 150, 214, 255});
-        if (left < 0.2f) r.fillRoundedRect(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 8))});
-        r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
+        art.gauge(fl, S(4), {200, 236, 255, 255}, {96, 150, 214, 255});
+        if (left < 0.2f) art.flat(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 8))});
+        art.rim(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
     }
     if (suitRow(p)) {
         // Simulation 50: the lava suit's reserve, on the row after the others (measured: its bar after its name).
@@ -651,14 +655,14 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         const float left = std::clamp(p.lavaReserve() / kLavaReserve, 0.0f, 1.0f);
         const Rect fr{bx, frame.bottom() + S(10) + static_cast<float>(before) * (lh + S(8)), std::max(S(40), frame.right() - bx), lh};
         ui.label("Combinaison", {frame.x, fr.center().y}, 14.0f * k, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
-        r.fillRoundedRect(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
+        art.panel(fr.expanded(S(2)), S(5), {6, 10, 22, 200});
         const Rect fl{fr.x, fr.y, fr.w * left, fr.h};
-        r.fillRoundedRectGradient(fl, S(4), {255, 200, 110, 255}, {230, 90, 30, 255});
-        if (left < 0.25f && p.inLava) r.fillRoundedRect(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 10))});
-        r.drawRoundedRect(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
+        art.gauge(fl, S(4), {255, 200, 110, 255}, {230, 90, 30, 255});
+        if (left < 0.25f && p.inLava) art.flat(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 10))});
+        art.rim(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
     }
     if (afflictionRow(p)) {
-        // Simulation 56: what is on her, each its animated icon (ui/afflictions.png) and its seconds left, on the last row
+        // Simulation 57: what is on her, each its animated icon (ui/afflictions.png) and its seconds left, on the last row
         // (vitalsSize counts it); measured, and all of it smaller when the row would be wider than the vitals.
         struct Item {
             int cell;
@@ -693,6 +697,7 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
 }
 
 void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) {
+    HudArt art(ui.r(), ui.app().resources());
     drawPowersOf(ui, w.player(), o, k, true);
     // 2.174: the level's relics under the powers, a slot each (as star coins): taken in this run, found before
     // (see-through), not yet (dark). Under the keys' row (Hud::area keeps their room).
@@ -707,7 +712,7 @@ void Hud::drawPowers(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     for (const std::string& id : w.relicOrder()) {
         const bool taken = s.relicIds.count(id) > 0;
         const Color tint = taken ? Color::white() : w.relicKnown(id) ? Color{170, 200, 255, 140} : Color{60, 66, 90, 200};
-        ui.r().fillRoundedRect({x - S(3), y - S(3), S(40), S(40)}, S(9), {8, 12, 26, taken ? uint8_t(210) : uint8_t(140)});
+        art.panel({x - S(3), y - S(3), S(40), S(40)}, S(9), {8, 12, 26, taken ? uint8_t(210) : uint8_t(140)});
         if (taken) ui.r().drawGlow({x + S(17), y + S(17)}, S(30), Color{255, 217, 138, 70});
         ui.icon(kHudIcons, Relic, 16, {x, y, S(34), S(34)}, tint);
         x += S(46);
@@ -722,6 +727,7 @@ int mountAttackIcon(const std::string& kind) { return kind == "charge" ? 1 : kin
 /// 2.157: riding, in the place of the powers: its attacks (their icon by kind, cooldown, endurance cost, key), then its
 /// way of moving lit while it pays for it. Same boxes and pitch as the powers (Hud::powersSize measures both).
 void drawMountBar(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
+    HudArt art(ui.r(), ui.app().resources());
     auto S = [&](float v) { return ui.s(v) * k; };
     const Mount& mt = *p.mount();
     const EnemyMount& mm = *mt.def->mount;
@@ -745,20 +751,20 @@ void drawMountBar(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
         const Rect box{x, y, size, size};
         const float cd = a.cooldown > 0.0f ? std::clamp(mt.cooldown[i] / a.cooldown, 0.0f, 1.0f) : 0.0f;
         const bool enough = mt.stamina + 1e-4f >= a.stamina;
-        r.fillRoundedRect(box.expanded(S(4)), S(10), {8, 12, 26, 210});
+        art.panel(box.expanded(S(4)), S(10), {8, 12, 26, 210});
         ui.icon(kMountIcons, mountAttackIcon(a.kind), 32, box, enough && cd <= 0.0f ? Color::white() : Color{110, 120, 140, 255});
-        if (cd > 0.0f) r.fillRect({box.x, box.y + box.h * (1.0f - cd), box.w, box.h * cd}, {0, 0, 0, 140});
+        if (cd > 0.0f) art.flat({box.x, box.y + box.h * (1.0f - cd), box.w, box.h * cd}, 0.0f, {0, 0, 0, 140});
         if (!enough)
-            r.drawRoundedRect(box.expanded(S(4)), S(10), {255, 77, 109, 160}, S(2));
+            art.rim(box.expanded(S(4)), S(10), {255, 77, 109, 160}, S(2));
         else if (cd <= 0.0f)
-            r.drawRoundedRect(box.expanded(S(4)), S(10), {255, 210, 90, 110}, S(1.5f));
+            art.rim(box.expanded(S(4)), S(10), {255, 210, 90, 110}, S(1.5f));
         // Its endurance cost in the lower right corner, on its own dark pill (fitted to half the box).
         if (a.stamina > 0.0f) {
             const std::string c = std::to_string(static_cast<int>(std::lround(a.stamina)));
             const float fs = ui.fitFont(c, FontFace::Bold, 14.0f * k, box.w * 0.5f - S(6));
             const Vec2 m = ui.text().measure(c, FontFace::Bold, ui.s(fs));
             const Rect pill{box.right() - m.x - S(8), box.bottom() - m.y - S(2), m.x + S(8), m.y + S(2)};
-            r.fillRoundedRect(pill, S(5), {6, 10, 22, 220});
+            art.panel(pill, S(5), {6, 10, 22, 220});
             ui.text().draw(c, pill.center(), style(ui, fs, {255, 226, 120, 255}, FontFace::Bold, Align::Center, VAlign::Middle));
         }
         keysUnder({kMountAttackKeys[i]}, box);
@@ -768,13 +774,13 @@ void drawMountBar(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
     const Rect box{x, y, size, size};
     const bool tired = mt.stamina <= 0.0f;
     const int icon = mm.kind == MountKind::Flyer ? 4 : (mm.kind == MountKind::Climber ? 5 : 6);
-    r.fillRoundedRect(box.expanded(S(4)), S(10), {8, 12, 26, 210});
+    art.panel(box.expanded(S(4)), S(10), {8, 12, 26, 210});
     ui.icon(kMountIcons, icon, 32, box, tired ? Color{110, 120, 140, 255} : Color::white());
     if (mt.exerting) {
-        r.drawRoundedRect(box.expanded(S(4)), S(10), {120, 200, 255, 230}, S(3));
+        art.rim(box.expanded(S(4)), S(10), {120, 200, 255, 230}, S(3));
         r.drawGlow(box.center(), size, Color{120, 200, 255, 60});
     } else {
-        r.drawRoundedRect(box.expanded(S(4)), S(10), tired ? Color{255, 77, 109, 160} : Color{57, 240, 216, 90}, S(1.5f));
+        art.rim(box.expanded(S(4)), S(10), tired ? Color{255, 77, 109, 160} : Color{57, 240, 216, 90}, S(1.5f));
     }
     // Its keys: Jump for a flyer (its wing beats) and a swimmer (its tail stroke), Up / Down for a climber on a wall.
     keysUnder(mm.kind == MountKind::Climber ? std::vector<Action>{Action::MoveUp, Action::MoveDown} : std::vector<Action>{Action::Jump}, box);
@@ -783,6 +789,7 @@ void drawMountBar(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
 }  // namespace
 
 void Hud::drawPowersOf(UIContext& ui, const Player& p, Vec2 o, float k, bool keys) {
+    HudArt art(ui.r(), ui.app().resources());
     auto S = [&](float v) { return ui.s(v) * k; };
     if (p.mounted()) {
         drawMountBar(ui, p, o, k, keys);  // 2.157: her powers rest while she rides
@@ -802,23 +809,23 @@ void Hud::drawPowersOf(UIContext& ui, const Player& p, Vec2 o, float k, bool key
         // character) wear the dashed gold frame: the slot key does nothing for them.
         const PowerTrigger trigger = pw->trigger();
         const bool free = trigger != PowerTrigger::SlotKey;
-        r.fillRoundedRect(box.expanded(S(4)), S(10), {8, 12, 26, 210});
+        art.panel(box.expanded(S(4)), S(10), {8, 12, 26, 210});
         ui.icon("ui/icons_powers.png", pw->def().icon, 32, box, ready ? Color::white() : Color{110, 120, 140, 255});
         float cd = pw->cooldownRatio();
-        if (cd > 0.0f) r.fillRect({box.x, box.y + box.h * (1.0f - cd), box.w, box.h * cd}, {0, 0, 0, 140});
+        if (cd > 0.0f) art.flat({box.x, box.y + box.h * (1.0f - cd), box.w, box.h * cd}, 0.0f, {0, 0, 0, 140});
         Rect state = free ? box.expanded(S(1)) : box.expanded(S(4));  // inside the dashed frame
-        if (!enough) r.drawRoundedRect(state, S(10), {255, 77, 109, 160}, S(2));
+        if (!enough) art.rim(state, S(10), {255, 77, 109, 160}, S(2));
         else if (pw->active()) {
-            r.drawRoundedRect(state, S(10), pw->def().color, S(free ? 2.0f : 3.0f));
+            art.rim(state, S(10), pw->def().color, S(free ? 2.0f : 3.0f));
             r.drawGlow(box.center(), size, pw->def().color.withAlpha(60));
         } else if (ready && !free) {
-            r.drawRoundedRect(state, S(10), {57, 240, 216, 90}, S(1.5f));
+            art.rim(state, S(10), {57, 240, 216, 90}, S(1.5f));
         }
         if (free) Glyphs::drawFreePowerFrame(ui, box.expanded(S(4)), S(10), S(2));
         if (p.powerStolen(pw->id())) {
             // 2.109, « Voleur de pouvoir »: taken, greyed out, the seconds before it comes back over it (digits only).
-            r.fillRoundedRect(box, S(8), {10, 8, 18, 200});
-            r.drawRoundedRect(box.expanded(S(4)), S(10), {190, 90, 255, 220}, S(2.5f));
+            art.panel(box, S(8), {10, 8, 18, 200});
+            art.rim(box.expanded(S(4)), S(10), {190, 90, 255, 220}, S(2.5f));
             const std::string secs = std::to_string(static_cast<int>(std::ceil(p.stolenLeft())));
             const float fs = ui.fitFont(secs, FontFace::Bold, 26.0f * k, box.w - S(8));
             ui.text().draw(secs, box.center(), style(ui, fs, {230, 200, 255, 255}, FontFace::Bold, Align::Center, VAlign::Middle));
@@ -852,10 +859,9 @@ void Hud::drawPowersOf(UIContext& ui, const Player& p, Vec2 o, float k, bool key
     int carried = static_cast<int>(p.powers().size());
     for (int i = carried; i < slots; ++i) {
         Rect box{x, y, size, size};
-        r.fillRoundedRect(box.expanded(S(4)), S(10), {8, 12, 26, 120});
-        r.drawRoundedRect(box.expanded(S(4)), S(10), {140, 160, 185, 70}, S(1.5f));
-        r.fillRect({box.center().x - S(8), box.center().y - S(1), S(16), S(2)}, {140, 160, 185, 70});
-        r.fillRect({box.center().x - S(1), box.center().y - S(8), S(2), S(16)}, {140, 160, 185, 70});
+        art.panel(box.expanded(S(4)), S(10), {8, 12, 26, 120});
+        art.rim(box.expanded(S(4)), S(10), {140, 160, 185, 70}, S(1.5f));
+        art.sprite("croix", box.center(), S(16) * 64.0f / 44.0f, {140, 160, 185, 70});  // its arms 44 px of 64
         x += size + S(18);
     }
     TextStyle cs = style(ui, k * 18, carried >= slots ? ui.theme().warm : ui.theme().textDim, FontFace::Bold, Align::Left);
@@ -950,6 +956,7 @@ void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2
 }
 
 void Hud::drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k) {
+    HudArt art(ui.r(), ui.app().resources());
     auto S = [&](float v) { return ui.s(v) * k; };
     if (w.outremonde) {
         outremonde::hudDessiner(ui, w, o, k, time_, vifEvite_);  // 2.192: lives, shards toward a life, purse, quick object
@@ -966,7 +973,7 @@ void Hud::drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     TextStyle st = style(ui, k * 26, ui.theme().text, FontFace::Bold, Align::Left, VAlign::Middle);
     float total = S(250);
     float x = cx - total * 0.5f;
-    ui.r().fillRoundedRect({x - S(14), y - S(6), total + S(28), S(46)}, S(23), {6, 10, 22, 150});
+    art.panel({x - S(14), y - S(6), total + S(28), S(46)}, S(23), {6, 10, 22, 150});
     ui.icon(kHudIcons, Shard, 16, Rect::fromCenter({x + S(17), y + S(17)}, {is, is}));
     ui.text().draw(shards, {x + S(40), y + S(17)}, st);
     if (s.totalRelics > 0 && s.totalRelics <= 3) {
@@ -984,6 +991,7 @@ void Hud::drawCollectibles(UIContext& ui, GameWorld& w, Vec2 o, float k) {
 }
 
 void Hud::drawEnemies(UIContext& ui, GameWorld& w, const Place& p) {
+    HudArt art(ui.r(), ui.app().resources());
     const Rect a = area(ui, w, HudElement::Enemies, p);
     if (a.w <= 0.0f) return;  // no enemy in this level
     auto S = [&](float v) { return ui.s(v) * p.k; };
@@ -991,8 +999,8 @@ void Hud::drawEnemies(UIContext& ui, GameWorld& w, const Place& p) {
     // Every enemy of the level beaten (the rule of « Aucun survivant »: kills >= enemies).
     const bool all = enemiesCleared(s.kills, s.totalEnemies);
     const Color green{120, 230, 140, 255};
-    ui.r().fillRoundedRect(a, a.h * 0.5f, {6, 10, 22, 160});
-    ui.r().drawRoundedRect(a, a.h * 0.5f, all ? green.withAlpha(200) : Color{255, 255, 255, 40}, S(1.5f));
+    art.panel(a, a.h * 0.5f, {6, 10, 22, 160});
+    art.rim(a, a.h * 0.5f, all ? green.withAlpha(200) : Color{255, 255, 255, 40}, S(1.5f));
     const float cy = a.center().y;
     ui.icon(kHudIcons, EnemyIcon, 16, {a.x + S(14), cy - S(14), S(28), S(28)}, all ? green : Color::white());
     TextStyle st = style(ui, p.k * 20, all ? green : ui.theme().text, FontFace::Bold, Align::Left, VAlign::Middle);
@@ -1012,14 +1020,15 @@ std::string Hud::ambushText(int left, int wave, int waves) {
 }
 
 void Hud::drawAmbush(UIContext& ui, GameWorld& w, const Place& p) {
+    HudArt art(ui.r(), ui.app().resources());
     CombatZoneEntity* z = w.activeAmbush();
     if (!z && editorPreview_ && !w.ambushes().empty()) z = w.ambushes().front();
     const Rect a = area(ui, w, HudElement::Ambush, p);
     if (!z || a.w <= 0.0f) return;
     auto S = [&](float v) { return ui.s(v) * p.k; };
     const Color violet = EnemyArrows::kAmbushColor;  // the colour of the ambush's arrows
-    ui.r().fillRoundedRect(a, a.h * 0.5f, {6, 10, 22, 170});
-    ui.r().drawRoundedRect(a, a.h * 0.5f, violet.withAlpha(z->suspended() ? 110 : 200), S(1.5f));
+    art.panel(a, a.h * 0.5f, {6, 10, 22, 170});
+    art.rim(a, a.h * 0.5f, violet.withAlpha(z->suspended() ? 110 : 200), S(1.5f));
     const float cy = a.center().y;
     ui.icon(kHudIcons, Skull, 16, {a.x + S(14), cy - S(14), S(28), S(28)}, violet);
     const std::string text = ambushText(z->enemiesLeft(w), static_cast<int>(z->currentWave()) + 1, static_cast<int>(z->waveCount()));
@@ -1149,6 +1158,7 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
 }
 
 void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width) {
+    HudArt art(ui.r(), ui.app().resources());
     auto S = [&](float v) { return ui.s(v) * k; };
     if (!track_.valid()) return;
     Renderer& r = ui.r();
@@ -1212,25 +1222,23 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
         if (px > headX) continue;
         float py = rail.center().y - life * S(34);
         Color c = Color::lerp(cyan, gold, (px - rail.x) / std::max(1.0f, headX - rail.x));
-        r.fillCircle({px + std::sin(t * 3.0f + seed * 9.0f) * S(3), py}, S(1.8f) * (1.0f - life * 0.6f),
-                     c.withAlpha(static_cast<uint8_t>(230 * (1.0f - life))));
+        art.dot({px + std::sin(t * 3.0f + seed * 9.0f) * S(3), py}, S(1.8f) * (1.0f - life * 0.6f), c.withAlpha(static_cast<uint8_t>(230 * (1.0f - life))));
     }
     // Rail
-    r.fillRoundedRect(rail.expanded(S(5)), S(11), {5, 8, 20, 225});
-    r.drawRoundedRect(rail.expanded(S(5)), S(11), gold.withAlpha(150), S(2));
+    art.panel(rail.expanded(S(5)), S(11), {5, 8, 20, 225});
+    art.rim(rail.expanded(S(5)), S(11), gold.withAlpha(150), S(2));
     for (int k = 1; k < 10; ++k) {
         float x = rail.x + rail.w * static_cast<float>(k) / 10.0f;
-        if (x > headX) r.fillRect({x - S(0.75f), rail.y + S(3), S(1.5f), railH - S(6)}, violet.withAlpha(110));
+        if (x > headX) art.flat({x - S(0.75f), rail.y + S(3), S(1.5f), railH - S(6)}, 0.0f, violet.withAlpha(110));
     }
-    r.fillGradientH({headX, rail.y + S(2), std::max(0.0f, rail.right() - headX), railH - S(4)}, violet.withAlpha(30), violet.withAlpha(90));
+    art.gaugeH({headX, rail.y + S(2), std::max(0.0f, rail.right() - headX), railH - S(4)}, violet.withAlpha(30), violet.withAlpha(90));
     // Fill: cyan -> gold -> ember, rounded start, light running along it.
     if (headX > rail.x + railH * 0.5f) {
         float mid = rail.x + (headX - rail.x) * 0.6f;
-        r.fillGradientH({rail.x + railH * 0.5f, rail.y, std::max(0.0f, mid - rail.x - railH * 0.5f), railH}, cyan, gold);
-        r.fillGradientH({mid, rail.y, std::max(0.0f, headX - mid), railH}, gold, ember);
-        r.fillCircle({rail.x + railH * 0.5f, rail.center().y}, railH * 0.5f, cyan);
-        r.fillRect({rail.x + railH * 0.5f, rail.y + S(2), std::max(0.0f, headX - rail.x - railH), S(2)}, Color{255, 255, 255, 70},
-                   BlendMode::Additive);
+        art.gaugeH({rail.x + railH * 0.5f, rail.y, std::max(0.0f, mid - rail.x - railH * 0.5f), railH}, cyan, gold);
+        art.gaugeH({mid, rail.y, std::max(0.0f, headX - mid), railH}, gold, ember);
+        art.dot({rail.x + railH * 0.5f, rail.center().y}, railH * 0.5f, cyan);
+        art.flat({rail.x + railH * 0.5f, rail.y + S(2), std::max(0.0f, headX - rail.x - railH), S(2)}, 0.0f, Color{255, 255, 255, 70}, BlendMode::Additive);
         for (int i = 0; i < 2; ++i) {
             float run = std::fmod(t * 0.4f + 0.5f * static_cast<float>(i), 1.0f);
             float rx = rail.x + (headX - rail.x) * run;
@@ -1296,10 +1304,9 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
         bool on = (!racing && w.checkpointId() == m.objectId) || m.at <= reached + 0.002f;
         float s = S(8);
         if (on) r.drawGlow(c, S(22), cyan.withAlpha(140));
-        std::vector<Vec2> o = {{c.x, c.y - s - S(2)}, {c.x + s + S(2), c.y}, {c.x, c.y + s + S(2)}, {c.x - s - S(2), c.y}};
-        std::vector<Vec2> d = {{c.x, c.y - s}, {c.x + s, c.y}, {c.x, c.y + s}, {c.x - s, c.y}};
-        r.fillConvexPolygon(o, on ? cyan : Color{90, 106, 144, 255});
-        r.fillConvexPolygon(d, on ? Color{210, 255, 250, 255} : Color{10, 14, 30, 255});
+        // Its diamond (« losange »: its tips at 29 px of 64 from its centre), its edge then its heart.
+        art.sprite("losange", c, (s + S(2)) * 64.0f / 29.0f, on ? cyan : Color{90, 106, 144, 255});
+        art.sprite("losange", c, s * 64.0f / 29.0f, on ? Color{210, 255, 250, 255} : Color{10, 14, 30, 255});
     }
     for (int pass = 0; pass < 2; ++pass)
         for (size_t i = 0; i < track_.markers.size(); ++i) {
@@ -1308,7 +1315,7 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
             float x = iconX[i];
             Vec2 c{x, rail.center().y};
             if (std::abs(x - xAt(m.at)) > S(2))  // nudged: a thin tick shows the real place
-                r.fillRect({xAt(m.at) - S(1), rail.y - S(6), S(2), railH + S(12)}, Color{255, 255, 255, 110});
+                art.flat({xAt(m.at) - S(1), rail.y - S(6), S(2), railH + S(12)}, 0.0f, Color{255, 255, 255, 110});
             if (m.kind == Kind::Ambush) {
                 auto* zone = dynamic_cast<CombatZoneEntity*>(w.entity(m.objectId));
                 bool cleared = zone && zone->cleared();
@@ -1320,30 +1327,18 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
                     r.drawGlow(c, S(50) * pulse, col.withAlpha(active ? 230 : 170));
                     r.drawGlow(c, S(22), Color{255, 255, 255, 60});
                 }
-                // Skull: cranium, cheekbones, jaw with teeth, glowing eye sockets.
                 float k = S(1.45f) * (active ? 1.0f + 0.08f * std::sin(t * 9.0f) : 1.0f);
-                Vec2 hc = c - Vec2{0, 2.5f * k};
+                // The skull (ui/hud_parts.png « crane »): its rim the colour of the ambush, its bone lighter, its eyes lit.
                 Color bone = cleared ? Color{170, 178, 196, 255} : Color::lerp(col, Color::white(), 0.55f);
-                r.fillCircle(hc, 10.5f * k, col);
-                r.fillCircle(hc, 9.0f * k, bone);
-                r.fillRoundedRect({c.x - 6.5f * k, c.y + 3.0f * k, 13.0f * k, 7.5f * k}, 2.5f * k, bone);
-                Color hole{16, 6, 14, 255};
-                r.fillCircle(hc + Vec2{-3.6f * k, 0.8f * k}, 2.9f * k, hole);
-                r.fillCircle(hc + Vec2{3.6f * k, 0.8f * k}, 2.9f * k, hole);
-                if (!cleared) {
-                    Color eye = Color::lerp(col, Color::white(), 0.25f);
-                    r.fillCircle(hc + Vec2{-3.6f * k, 0.8f * k}, 1.3f * k * pulse, eye);
-                    r.fillCircle(hc + Vec2{3.6f * k, 0.8f * k}, 1.3f * k * pulse, eye);
-                }
-                r.fillTriangle({c.x, c.y + 0.4f * k}, {c.x - 1.4f * k, c.y + 3.2f * k}, {c.x + 1.4f * k, c.y + 3.2f * k}, hole);
-                for (int tooth = -1; tooth <= 1; ++tooth) r.fillRect({c.x + tooth * 2.8f * k - 0.5f * k, c.y + 5.6f * k, 1.0f * k, 4.0f * k}, hole);
+                const float side = 32.0f * k;  // the frame's skull: 42 px across of 64, as its old cranium (21 k)
+                const Vec2 sc = c;
+                art.sprite("crane", sc, side, bone);
+                if (!cleared) art.sprite("crane_yeux", sc, side, Color::lerp(col, Color::white(), 0.25f).withAlphaF(std::min(1.0f, pulse)));
                 if (cleared) {
                     // Green badge with a check mark.
                     Vec2 b = c + Vec2{9.0f * k, 7.0f * k};
                     r.drawGlow(b, S(14), green.withAlpha(150));
-                    r.fillCircle(b, 6.0f * k, green);
-                    r.drawLine(b + Vec2{-3.0f * k, 0}, b + Vec2{-0.8f * k, 2.4f * k}, {12, 30, 18, 255}, S(1.8f));
-                    r.drawLine(b + Vec2{-0.8f * k, 2.4f * k}, b + Vec2{3.2f * k, -2.6f * k}, {12, 30, 18, 255}, S(1.8f));
+                    art.sprite("coche", b, 12.8f * k, green);  // its disc: radius 30 of 64 (6 k)
                 }
                 Color lc = cleared ? green : Color::lerp(col, Color::white(), 0.35f);
                 label(cleared ? "nettoyée" : active ? "en cours !" : m.label, x, lc);
@@ -1362,8 +1357,7 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
                     for (int k = 0; k < 8; ++k) {
                         float a = t * 0.8f + static_cast<float>(k) * kPi / 4.0f;
                         Vec2 dir{std::cos(a), std::sin(a)};
-                        r.drawLine(c + dir * (rad + S(6)), c + dir * (rad + S(16 + 5 * std::sin(t * 3.0f + k))), col.withAlpha(190),
-                                   S(2.5f));
+                        art.line(c + dir * (rad + S(6)), c + dir * (rad + S(16 + 5 * std::sin(t * 3.0f + k))), S(2.5f), col.withAlpha(190));
                     }
                 }
                 if (def) BossBadge::draw(r, w.resources(), *def, c, rad, !alive, t);
@@ -1378,15 +1372,15 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
         float pulse = 1.0f + 0.12f * std::sin(t * 2.0f);
         r.drawGlow(c, S(84) * pulse, violet.withAlpha(done ? 240 : 180));
         r.drawGlow(c, S(36), cyan.withAlpha(170));
-        r.drawRing(c, S(18), S(3.5f), violet);
-        r.drawRing(c, S(22), S(1.5f), violet.withAlpha(140));
+        art.ring(c, S(18), S(3.5f), violet);
+        art.ring(c, S(22), S(1.5f), violet.withAlpha(140));
         for (int k = 0; k < 3; ++k) {
             float a0 = t * 2.4f + static_cast<float>(k) * 2.0943951f;
-            r.drawArc(c, S(13), S(3), a0, a0 + 1.3f, cyan);
+            art.arc(c, S(13), S(3), a0, a0 + 1.3f, cyan);
             float a1 = -t * 1.6f + static_cast<float>(k) * 2.0943951f;
-            r.drawArc(c, S(8), S(2), a1, a1 + 1.0f, Color{230, 200, 255, 255});
+            art.arc(c, S(8), S(2), a1, a1 + 1.0f, Color{230, 200, 255, 255});
         }
-        r.fillCircle(c, S(4), Color{240, 255, 252, 255});
+        art.dot(c, S(4), Color{240, 255, 252, 255});
         label("portail", c.x, Color{212, 166, 255, 255});
     }
 
@@ -1399,7 +1393,7 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
             bool above = i == 0;
             float bodyH = S(72);
             r.drawGlow({x, rail.center().y}, S(30), rc.color.withAlpha(200));
-            r.fillCircle({x, rail.center().y}, S(5), rc.color);
+            art.dot({x, rail.center().y}, S(5), rc.color);
             float top = above ? rail.y - S(2) - bodyH : rail.bottom() + S(2);
             if (rc.texture && rc.src.w > 0.0f && rc.src.h > 0.0f) {
                 float bw = bodyH * rc.src.w / rc.src.h;
@@ -1414,8 +1408,8 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
             }
             // The letter: above the first one's head, under the second one's feet.
             Vec2 bc{x, above ? top - S(9) : top + bodyH + S(9)};
-            r.fillCircle(bc, S(10), rc.color);
-            r.drawRing(bc, S(10), S(1.5f), Color{8, 12, 26, 230});
+            art.dot(bc, S(10), rc.color);
+            art.ring(bc, S(10), S(1.5f), Color{8, 12, 26, 230});
             TextStyle ls = style(ui, k * 13, Color{8, 12, 26, 255}, FontFace::Bold, Align::Center, VAlign::Middle);
             ui.text().draw(rc.letter, bc, ls);
         }
@@ -1429,24 +1423,24 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
             float bx = h.x - static_cast<float>(i) * S(8);
             if (bx < rail.x) break;
             float k = 1.0f - static_cast<float>(i) / 9.0f;
-            r.fillCircle({bx, h.y + std::sin(t * 7.0f + static_cast<float>(i)) * S(2)}, S(3.2f) * k,
-                         gold.withAlpha(static_cast<uint8_t>(220 * k)));
+            art.dot({bx, h.y + std::sin(t * 7.0f + static_cast<float>(i)) * S(2)}, S(3.2f) * k, gold.withAlpha(static_cast<uint8_t>(220 * k)));
         }
         float pulse = 1.0f + 0.15f * std::sin(t * 5.0f);
         r.drawGlow(h, S(72) * pulse, gold.withAlpha(190));
         r.drawGlow(h, S(28), Color{255, 255, 255, 170});
         // Lens flare: a thin horizontal streak through the head.
         float fl = S(110) * pulse;
-        r.fillGradientH({h.x - fl, h.y - S(1.5f), fl, S(3)}, Color{255, 240, 200, 0}, Color{255, 250, 235, 230}, BlendMode::Additive);
-        r.fillGradientH({h.x, h.y - S(1.5f), fl, S(3)}, Color{255, 250, 235, 230}, Color{255, 240, 200, 0}, BlendMode::Additive);
+        // (« rayon »: a gaussian across, its 3 px core in a frame row 4 times as tall)
+        art.streak({h.x - fl, h.y - S(6), fl, S(12)}, Color{255, 250, 235, 230}, HudArt::Side::Right);
+        art.streak({h.x, h.y - S(6), fl, S(12)}, Color{255, 250, 235, 230}, HudArt::Side::Left);
         float wave = std::fmod(t, 1.2f) / 1.2f;
-        r.drawRing(h, S(12) + S(22) * wave, S(2.5f), gold.withAlpha(static_cast<uint8_t>(220 * (1.0f - wave))));
+        art.ring(h, S(12) + S(22) * wave, S(2.5f), gold.withAlpha(static_cast<uint8_t>(220 * (1.0f - wave))));
         for (int k = 0; k < 4; ++k) {
             float a = t * 3.0f + static_cast<float>(k) * kPi * 0.5f;
-            r.fillCircle(h + Vec2{std::cos(a), std::sin(a) * 0.6f} * S(17), S(2.2f), Color{255, 240, 200, 230});
+            art.dot(h + Vec2{std::cos(a), std::sin(a) * 0.6f} * S(17), S(2.2f), Color{255, 240, 200, 230});
         }
-        r.fillCircle(h, S(11), gold);
-        r.fillCircle(h, S(8), Color{255, 252, 236, 255});
+        art.dot(h, S(11), gold);
+        art.dot(h, S(8), Color{255, 252, 236, 255});
     }
     if (teamMarks) {
         // 2.62: every player on the rail, a dot of its colour ringed in white (a soul: dimmed).
@@ -1455,32 +1449,34 @@ void Hud::drawProgress(UIContext& ui, GameWorld& w, Vec2 o, float k, float width
             if (m.presence == GameWorld::Presence::Gone) continue;
             const Vec2 c{xAt(teamAt_[static_cast<size_t>(i)]), rail.center().y};
             const bool inPlay = m.presence == GameWorld::Presence::Playing || m.presence == GameWorld::Presence::Aside;
-            r.fillCircle(c, S(8), Color{255, 255, 255, static_cast<uint8_t>(inPlay ? 235 : 120)});
-            r.fillCircle(c, S(6), teamColor(i).withAlpha(static_cast<uint8_t>(inPlay ? 255 : 110)));
+            art.dot(c, S(8), Color{255, 255, 255, static_cast<uint8_t>(inPlay ? 235 : 120)});
+            art.dot(c, S(6), teamColor(i).withAlpha(static_cast<uint8_t>(inPlay ? 255 : 110)));
         }
     }
 }
 
 void Hud::drawBoss(UIContext& ui, GameWorld& w, Vec2 o, float k) {
+    HudArt art(ui.r(), ui.app().resources());
     auto S = [&](float v) { return ui.s(v) * k; };
     Enemy* b = w.activeBoss();
     if (!b || !b->alive()) return;
     float bw = S(900), bh = S(22);
     Rect bar{o.x - bw * 0.5f, o.y, bw, bh};
     Renderer& r = ui.r();
-    r.fillRoundedRect(bar.expanded(S(4)), S(8), {6, 8, 18, 220});
-    r.fillRoundedRect({bar.x, bar.y, bar.w * bossBarDelayed_, bar.h}, S(6), {255, 230, 230, 200});
-    r.fillRoundedRectGradient({bar.x, bar.y, bar.w * b->hpRatio(), bar.h}, S(6), {255, 120, 140, 255}, {163, 18, 58, 255});
+    art.panel(bar.expanded(S(4)), S(8), {6, 8, 18, 220});
+    art.gauge({bar.x, bar.y, bar.w * bossBarDelayed_, bar.h}, S(6), {255, 230, 230, 200}, {255, 230, 230, 200});
+    art.gauge({bar.x, bar.y, bar.w * b->hpRatio(), bar.h}, S(6), {255, 120, 140, 255}, {163, 18, 58, 255});
     // Phase thresholds
     for (const auto& ph : b->def().phases)
-        if (ph.hpThreshold < 0.999f) r.fillRect({bar.x + bar.w * ph.hpThreshold - S(1), bar.y - S(4), S(3), bar.h + S(8)}, {255, 217, 138, 220});
-    r.drawRoundedRect(bar.expanded(S(4)), S(8), {255, 77, 109, 160}, S(2));
+        if (ph.hpThreshold < 0.999f) art.flat({bar.x + bar.w * ph.hpThreshold - S(1), bar.y - S(4), S(3), bar.h + S(8)}, 0.0f, {255, 217, 138, 220});
+    art.rim(bar.expanded(S(4)), S(8), {255, 77, 109, 160}, S(2));
     TextStyle st = style(ui, k * 26, {255, 230, 235, 255}, FontFace::Title, Align::Center, VAlign::Bottom);
     std::string title = b->def().bossTitle.empty() ? b->def().name : b->def().bossTitle;
     ui.text().draw(title, {bar.center().x, bar.y - S(10)}, st);
 }
 
 void Hud::drawInteractPrompt(UIContext& ui, GameWorld& w, const WorldView& view) {
+    HudArt art(ui.r(), ui.app().resources());
     Player& player = w.player();
     if (!player.alive()) return;
     const LevelEntity* e = w.nearestInteractable();
@@ -1517,7 +1513,7 @@ void Hud::drawInteractPrompt(UIContext& ui, GameWorld& w, const WorldView& view)
     Vec2 pos{sp.x - total * 0.5f, sp.y - h + bob};
     const Rect plate{pos.x - ui.s(10), pos.y - h * 0.5f - ui.s(6), total + ui.s(20), h + ui.s(12)};
     promptRect_ = plate.expanded(ui.s(3));  // 2.129: the floating bars keep off it (its bob included)
-    ui.r().fillRoundedRect(plate, ui.s(10), {6, 10, 22, 190});
+    art.panel(plate, ui.s(10), {6, 10, 22, 190});
     Glyphs::drawHint(ui, Action::Interact, prompt, pos, h);
 }
 
@@ -1538,6 +1534,7 @@ void Hud::drawPowerUse(UIContext& ui, const PowerDefinition& def, int slot, Vec2
 }
 
 void Hud::drawMessages(UIContext& ui, GameWorld& w) {
+    HudArt art(ui.r(), ui.app().resources());
     // The Outremonde's rooms end two tiles under their floor: there the hints go above Nova, not over her.
     float hintY = ui.screenH() - ui.s(w.activeBoss() ? 210 : exploration_.total > 0 ? 290 : 150);
     // The raids' HUD: one title at a time (the newest): several guardians of an ambush may speak at once (their phases, their
@@ -1585,8 +1582,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                             Rect bg = Rect::fromCenter({cx, hintY - (wsz.y - sz.y) * 0.5f}, {wsz.x + ui.s(60), wsz.y + ui.s(22)});
                             if (overTitle(bg)) break;  // 2.129: under the title, or not shown while it is
                             hintRects_.push_back(bg);
-                            ui.r().fillRoundedRect(bg, ui.s(18), Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
-                            ui.r().drawRoundedRect(bg, ui.s(18), ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
+                            art.panel(bg, ui.s(18), Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
+                            art.rim(bg, ui.s(18), ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
                             TextStyle wst = st;
                             wst.align = Align::Left;
                             wst.valign = VAlign::Top;
@@ -1599,8 +1596,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                 Rect bg = Rect::fromCenter({ui.screenW() * 0.5f, hintY}, {sz.x + ui.s(60), sz.y + ui.s(22)});
                 if (overTitle(bg)) break;  // 2.129: under the title, or not shown while it is
                 hintRects_.push_back(bg);
-                ui.r().fillRoundedRect(bg, bg.h * 0.5f, Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
-                ui.r().drawRoundedRect(bg, bg.h * 0.5f, ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
+                art.panel(bg, bg.h * 0.5f, Color{6, 10, 24, 200}.withAlphaF(0.8f * a));
+                art.rim(bg, bg.h * 0.5f, ui.theme().accent.withAlphaF(0.4f * a), ui.s(1.5f));
                 ui.text().draw(m.text, {ui.screenW() * 0.5f, hintY}, st);
                 hintY -= ui.s(64);
                 break;
@@ -1617,8 +1614,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                                      VAlign::Middle);
                 st.glow = ui.s(24);
                 st.glowColor = (boss ? bossGlow : ui.theme().accent).withAlphaF(0.35f * a);
-                ui.r().fillGradientH({0, y - ui.s(60), ui.screenW() * 0.5f, ui.s(150)}, {0, 0, 0, 0}, Color{4, 8, 18, 170}.withAlphaF(a));
-                ui.r().fillGradientH({ui.screenW() * 0.5f, y - ui.s(60), ui.screenW() * 0.5f, ui.s(150)}, Color{4, 8, 18, 170}.withAlphaF(a), {0, 0, 0, 0});
+                art.fade({0, y - ui.s(60), ui.screenW() * 0.5f, ui.s(150)}, Color{4, 8, 18, 170}.withAlphaF(a), HudArt::Side::Right);
+                art.fade({ui.screenW() * 0.5f, y - ui.s(60), ui.screenW() * 0.5f, ui.s(150)}, Color{4, 8, 18, 170}.withAlphaF(a), HudArt::Side::Left);
                 // The raids' HUD: the title between its panels at that height (smaller, then shortened), never under one.
                 std::string titleText = m.text;
                 float textRoom = ui.s(1100);
@@ -1658,8 +1655,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
                     float fs = ui.fitFont(m.detail, FontFace::Bold, 22, ui.s(1100));
                     float tw = ui.text().measure(m.detail, FontFace::Bold, ui.s(fs)).x;
                     Rect band{ui.screenW() * 0.5f - tw * 0.5f - ui.s(18), yy, tw + ui.s(36), ui.s(40)};
-                    ui.r().fillRoundedRect(band, ui.s(20), Color{8, 14, 30, 210}.withAlphaF(a));
-                    ui.r().drawRoundedRect(band, ui.s(20), ui.theme().warm.withAlphaF(0.6f * a), std::max(1.0f, ui.s(1.2f)));
+                    art.panel(band, ui.s(20), Color{8, 14, 30, 210}.withAlphaF(a));
+                    art.rim(band, ui.s(20), ui.theme().warm.withAlphaF(0.6f * a), std::max(1.0f, ui.s(1.2f)));
                     ui.label(m.detail, band.center(), fs, ui.theme().warm.withAlphaF(a), Align::Center, FontFace::Bold, VAlign::Middle);
                     yy += band.h + ui.s(12);
                 }
@@ -1678,8 +1675,8 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
             case WorldMessage::Style::Dialogue: {
                 float bw = ui.s(1100), bh = ui.s(150);
                 Rect box{(ui.screenW() - bw) * 0.5f, ui.screenH() - bh - ui.s(50), bw, bh};
-                ui.r().fillRoundedRect(box, ui.s(14), Color{8, 12, 28, 230}.withAlphaF(a));
-                ui.r().drawRoundedRect(box, ui.s(14), ui.theme().accent.withAlphaF(0.6f * a), ui.s(2));
+                art.panel(box, ui.s(14), Color{8, 12, 28, 230}.withAlphaF(a));
+                art.rim(box, ui.s(14), ui.theme().accent.withAlphaF(0.6f * a), ui.s(2));
                 TextStyle sp = style(ui, 24, ui.theme().accent.withAlphaF(a), FontFace::Bold);
                 ui.text().draw(m.speaker, {box.x + ui.s(28), box.y + ui.s(18)}, sp);
                 TextStyle tx = style(ui, 24, ui.theme().text.withAlphaF(a), FontFace::Body);
@@ -1691,12 +1688,13 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
 }
 
 void Hud::drawCinematic(UIContext& ui, GameWorld& w) {
+    HudArt art(ui.r(), ui.app().resources());
     const CinematicPlayer& c = w.cinematic();
     float lb = c.letterbox();
     if (lb > 0.0f) {
         float h = ui.screenH() * 0.11f * applyEase(Ease::InOutCubic, lb);
-        ui.r().fillRect({0, 0, ui.screenW(), h}, {0, 0, 0, 255});
-        ui.r().fillRect({0, ui.screenH() - h, ui.screenW(), h}, {0, 0, 0, 255});
+        art.flat({0, 0, ui.screenW(), h}, 0.0f, {0, 0, 0, 255});
+        art.flat({0, ui.screenH() - h, ui.screenW(), h}, 0.0f, {0, 0, 0, 255});
     }
     float ta = c.titleAlpha();
     if (ta > 0.0f && !c.title().empty()) {
@@ -1718,8 +1716,8 @@ void Hud::drawCinematic(UIContext& ui, GameWorld& w) {
     if (da > 0.0f && !c.dialogue().empty()) {
         float bw = ui.s(1100);
         Rect box{(ui.screenW() - bw) * 0.5f, ui.screenH() * 0.89f - ui.s(150), bw, ui.s(130)};
-        ui.r().fillRoundedRect(box, ui.s(14), Color{8, 12, 28, 220}.withAlphaF(da));
-        ui.r().drawRoundedRect(box, ui.s(14), ui.theme().accent.withAlphaF(0.5f * da), ui.s(2));
+        art.panel(box, ui.s(14), Color{8, 12, 28, 220}.withAlphaF(da));
+        art.rim(box, ui.s(14), ui.theme().accent.withAlphaF(0.5f * da), ui.s(2));
         TextStyle sp = style(ui, 24, ui.theme().accent.withAlphaF(da), FontFace::Bold);
         ui.text().draw(c.speaker(), {box.x + ui.s(28), box.y + ui.s(16)}, sp);
         TextStyle tx = style(ui, 24, ui.theme().text.withAlphaF(da), FontFace::Body);
@@ -1730,10 +1728,10 @@ void Hud::drawCinematic(UIContext& ui, GameWorld& w) {
         Vec2 pos{ui.screenW() - ui.s(330), ui.screenH() - ui.s(40)};
         Glyphs::drawHint(ui, Action::MenuConfirm, "Maintenir pour passer", pos, h);
         if (skipHold_ > 0.0f)
-            ui.r().fillRect({pos.x, pos.y + h * 0.7f, ui.s(290) * std::min(1.0f, skipHold_), ui.s(3)}, ui.theme().accent);
+            art.flat({pos.x, pos.y + h * 0.7f, ui.s(290) * std::min(1.0f, skipHold_), ui.s(3)}, 0.0f, ui.theme().accent);
     }
     if (c.fade() > 0.0f)
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 255}.withAlphaF(c.fade()));
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 10, 255}.withAlphaF(c.fade()));
 }
 
 }  // namespace cosmic

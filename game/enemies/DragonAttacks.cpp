@@ -285,7 +285,7 @@ void Enemy::land(GameWorld& w) {
         d.type = DamageType::Contact;
         d.source = box.bottomCenter();
         d.knockback = std::max(a.knockback, 260.0f);
-        afflictFrom(d, a, w, false);  // simulation 56: its slow, paralysis, poison, burn (none before)
+        afflictFrom(d, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
         w.hurtPlayersIn(stomp, d);  // 2.62: every player under it
     }
 }
@@ -344,7 +344,7 @@ void Enemy::fireClouds(GameWorld& w) {
         p.light = lightColor();
         p.lightRadius = 40.0f;
         p.knockback = a.knockback;
-        afflictShot(p, a, w, false);  // simulation 56: its slow, paralysis, poison, burn (none before)
+        afflictShot(p, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
         p.hitSound = "sounds/explosion.wav";
         p.hitEffect = a.hitEffect.empty() ? "fire_burst" : a.hitEffect;
         p.cloudRadius = orDefault(a.radius, 56.0f);
@@ -396,7 +396,7 @@ void Enemy::blowEmbers(GameWorld& w) {
         p.life = 3.5f;
         p.light = lightColor();
         p.knockback = a.knockback;
-        afflictShot(p, a, w, false);  // simulation 56: its slow, paralysis, poison, burn (none before)
+        afflictShot(p, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
         p.hitEffect = a.hitEffect.empty() ? "projectile_burst" : a.hitEffect;
         w.spawnProjectile(p);
     }
@@ -469,7 +469,7 @@ void Enemy::dragonActive(GameWorld& w, float dt) {
                         d.type = DamageType::Contact;
                         d.source = c;
                         d.knockback = a.knockback;
-                        afflictFrom(d, a, w, false);  // simulation 56: its slow, paralysis, poison, burn (none before)
+                        afflictFrom(d, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
                         attackHit_ = w.hurtPlayersIn(box.expanded(4.0f), d) || true;
                     }
                     hopTimer_ -= dt;

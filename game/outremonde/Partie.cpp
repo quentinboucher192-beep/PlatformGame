@@ -386,6 +386,26 @@ int Partie::donner(GameWorld& w, const std::string& id, int n) {
         }
         return 0;
     }
+    if (const Armure a = armureDuPlan(id); a != Armure::Count) {
+        // 2.244: an armour's plan, learned at once (never in the bag); its armour is forged at a balise, pause, « Sac ».
+        if (!vif.connait(a)) {
+            vif.plans = static_cast<uint16_t>(vif.plans | (1u << static_cast<int>(a)));
+            modifie_ = true;
+            WorldMessage m;
+            m.text = std::format("Plan appris : {}", armureInfo(a).nom);
+            const auto besoin = materiaux(a);
+            std::string mots;
+            for (const auto& [mid, n] : besoin) {
+                const Objet* o = cat_.objet(mid);
+                mots += (mots.empty() ? "" : ", ") + std::format("{} {}", n, o ? o->name : mid);
+            }
+            m.subtitle = std::format("Forge-la près d'une balise (pause, « Sac », « Armure ») : {} vifs et {}.", a == Armure::Unisson ? kPrixUnisson : kPrixArmure, mots);
+            m.duration = 5.0f;
+            w.message(m);
+            w.playSound("sounds/power_unlock.wav", 0.9f);
+        }
+        return 0;
+    }
     if (id == "lanterne_braise") {
         // 2.242: the ember lantern, kept for good (never in the bag): under the lava her light reaches far (display only).
         if (!etat.lanterneBraise) {
@@ -591,7 +611,7 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
             dire(w, "Les cœurs sont déjà pleins.");
             return false;
         }
-        // Simulation 56: poisoned, a vial heals half (Player::vialHeal; the great vial: half of the hearts missing).
+        // Simulation 57: poisoned, a vial heals half (Player::vialHeal; the great vial: half of the hearts missing).
         const bool empoisonnee = p.poisoned();
         const int soigne = p.vialHeal(u == "soin" ? 1 : p.maxHealth() - p.health);
         etat.sante = p.health;  // now: a stone of return used in the same pause leaves no step to note it
@@ -840,7 +860,8 @@ void Partie::ordre(GameWorld& w, uint32_t command) {
         case Ordre::VifForger:
         case Ordre::VifVerser:
         case Ordre::VifReparer:
-        case Ordre::VifPorter: ordreVif(w, k); return;
+        case Ordre::VifPorter:
+        case Ordre::VifLier: ordreVif(w, k); return;
         case Ordre::Voyager: ordreVoyage(w, k); return;  // before the base's handler: 22 is among its numbers
         case Ordre::Admin: ordreAdmin(w, k); return;
         default:

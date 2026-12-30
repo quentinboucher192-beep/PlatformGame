@@ -265,6 +265,7 @@ TEST_CASE("crystals: the caverns' sheet has its rows where the game reads them (
     CHECK(clips["repousse_germe"].value("row", -1) == cristaux::kRowRegrow + 1);
     CHECK(clips["chant"].value("row", -1) == cristaux::kRowChime);
     CHECK(clips["chant_allume"].value("row", -1) == cristaux::kRowChime + 1);
+    CHECK(clips["encoches"].value("row", -1) == cristaux::kRowNotches);
     CHECK((*j).value("texture", std::string()) == cristaux::kSheet);
     CHECK(std::filesystem::exists(std::filesystem::path("assets") / cristaux::kSheet));
 }

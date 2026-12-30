@@ -389,7 +389,7 @@ void Enemy::spawnImpact(GameWorld& w, const AttackDef& a, Vec2 t) {
     p.light = hasPhoenix_ || hasLiche_ ? lightColor() : def_.lightColor;  // 2.56: the Phénix's feathers glow with its phase
     p.knockback = a.knockback;
     p.hitEffect = a.hitEffect.empty() ? "projectile_burst" : a.hitEffect;
-    afflictShot(p, a, w);  // its slow (simulation 56: its paralysis, poison, burn)
+    afflictShot(p, a, w);  // its slow (simulation 57: its paralysis, poison, burn)
     p.explosionRadius = a.explosionRadius;
     EnemyShots::arm(a, p, *this, 0, 1);  // projectiles à comportement (EnemyProjectiles.cpp)
     w.spawnProjectile(p);
@@ -434,7 +434,7 @@ void Enemy::fireProjectiles(GameWorld& w, const AttackDef& a) {
         p.knockback = a.knockback;
         p.hitSound = "sounds/explosion.wav";
         p.hitEffect = a.hitEffect.empty() ? "projectile_burst" : a.hitEffect;
-        afflictShot(p, a, w);  // its slow (simulation 56: its paralysis, poison, burn)
+        afflictShot(p, a, w);  // its slow (simulation 57: its paralysis, poison, burn)
         p.explosionRadius = a.explosionRadius;
         p.homing = a.homing;
         p.homingTime = a.homingTime;
@@ -463,7 +463,7 @@ void Enemy::slam(GameWorld& w, const AttackDef& a) {
         p.life = a.range / std::max(30.0f, a.projectileSpeed);
         p.light = {255, 179, 71, 255};
         p.knockback = a.knockback;
-        afflictShot(p, a, w, false);  // simulation 56: its slow, paralysis, poison, burn (none before)
+        afflictShot(p, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
         p.hitEffect = "slam_dust";
         w.spawnProjectile(p);
     }
@@ -639,7 +639,7 @@ void Enemy::performAttackActive(GameWorld& w, float dt) {
             d.type = DamageType::Contact;
             d.source = box.center();
             d.knockback = a.knockback;
-            afflictFrom(d, a, w);  // its slow (simulation 56: its paralysis, poison, burn)
+            afflictFrom(d, a, w);  // its slow (simulation 57: its paralysis, poison, burn)
             partsStruck_ = w.hurtPlayersWhere(strikes, d) || true;
         }
     }
@@ -696,7 +696,7 @@ void Enemy::performAttackActive(GameWorld& w, float dt) {
     d.type = DamageType::Contact;
     d.source = box.center();
     d.knockback = a.knockback;
-    afflictFrom(d, a, w);  // its slow (simulation 56: its paralysis, poison, burn)
+    afflictFrom(d, a, w);  // its slow (simulation 57: its paralysis, poison, burn)
     switch (a.type) {
         case AttackType::Melee: {
             vel.x = approach(vel.x, 0.0f, 900.0f * dt);

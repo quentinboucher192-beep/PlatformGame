@@ -629,7 +629,7 @@ public:
     /// tells powerHitObserver whose it is: nothing of the game reads it.
     bool powerHit(const std::string& power, const Rect& area, uint32_t tag = 0);
     bool damagePlayer(const DamageInfo& dmg);
-    /// Simulation 56: a heart of `p` lost to her poison (or burn), counted as such by the statistics (« Ce qui vous
+    /// Simulation 57: a heart of `p` lost to her poison (or burn), counted as such by the statistics (« Ce qui vous
     /// touche »: Poison et brûlure). Player::stepAfflictions calls it.
     void afflictPlayer(Player& p, bool burn);
     /// L'Outremonde only (game/outremonde/Compagnons.h: the companion that parries): asked by Player::hurt for a blow that

@@ -694,6 +694,9 @@
    "game/outremonde/Compagnons.cpp": 1,
    "game/player/PlayerMount.cpp": 1
   },
+  "sounds/decoy_spawn.wav": {
+   "game/outremonde/Vif.cpp": 1
+  },
   "sounds/door_open.wav": {
    "game/enemies/TitanAttacks.cpp": 1,
    "game/gameplay/entities/InteractiveEntities.cpp": 1,
@@ -835,6 +838,7 @@
    "game/enemies/Enemy.cpp": 1,
    "game/gameplay/entities/HazardEntities.cpp": 1,
    "game/gameplay/entities/Mechanics8.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "game/player/Player.cpp": 1
   },
   "sounds/laser_charge.wav": {
@@ -851,6 +855,7 @@
    "game/enemies/BossHazards.cpp": 1,
    "game/enemies/EnemyAttacks.cpp": 1,
    "game/gameplay/entities/HazardEntities.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "game/raid/SkullmawRoutine.cpp": 1
   },
   "sounds/lava_bubble.wav": {
@@ -858,6 +863,7 @@
    "game/gameplay/GameWorld.cpp": 1,
    "game/gameplay/entities/CrystalEntities.cpp": 2,
    "game/gameplay/entities/GeyserEntity.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "game/raid/AsterionHeartRoutine.cpp": 1
   },
   "sounds/lava_rise.wav": {
@@ -929,7 +935,8 @@
    "game/gameplay/GameWorld.cpp": 2,
    "game/gameplay/entities/LavaSuitEntity.cpp": 1,
    "game/gameplay/entities/PickupEntities.cpp": 1,
-   "game/outremonde/Partie.cpp": 2,
+   "game/outremonde/Partie.cpp": 3,
+   "game/outremonde/Vif.cpp": 1,
    "game/player/PlayerMount.cpp": 1,
    "ui/screens/ContentManagerScene.cpp": 1,
    "ui/screens/EggRevealScene.cpp": 1,
@@ -957,7 +964,8 @@
    "game/enemies/BossHazards.cpp": 2,
    "game/enemies/GuardianAttacks.cpp": 1,
    "game/gameplay/entities/ClockworkNature.cpp": 2,
-   "game/gameplay/entities/Mechanics8.cpp": 1
+   "game/gameplay/entities/Mechanics8.cpp": 1,
+   "game/outremonde/Vif.cpp": 1
   },
   "sounds/score_tick.wav": {
    "game/outremonde/Vif.cpp": 1,
@@ -991,6 +999,7 @@
    "game/gameplay/entities/CrystalEntities.cpp": 2,
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "game/player/PlayerActions.cpp": 1,
    "game/powers/PowersCharged.cpp": 2,
    "game/powers/PowersSanctuary.cpp": 1,
@@ -1003,7 +1012,7 @@
    "game/gameplay/GameWorld.cpp": 1
   },
   "sounds/shield_up.wav": {
-   "game/outremonde/Vif.cpp": 3
+   "game/outremonde/Vif.cpp": 4
   },
   "sounds/slash.wav": {
    "game/enemies/EnemyDefinition.h": 1,
@@ -1033,6 +1042,9 @@
    "game/enemies/PhoenixAttacks.cpp": 1,
    "game/raid/SkullmawRoutine.cpp": 1
   },
+  "sounds/story_bubbles.wav": {
+   "game/outremonde/Vif.cpp": 1
+  },
   "sounds/story_chain.wav": {
    "game/gameplay/entities/CrusherEntity.cpp": 1
   },
@@ -1050,6 +1062,7 @@
   "sounds/story_glow.wav": {
    "game/gameplay/entities/ClockworkNature.cpp": 1,
    "game/outremonde/Compagnons.cpp": 1,
+   "game/outremonde/Vif.cpp": 1,
    "ui/screens/OutremondeCompagnons.cpp": 2,
    "ui/screens/OutremondeScreens.cpp": 1
   },
@@ -1081,7 +1094,8 @@
    "ui/screens/UnlockRevealScene.cpp": 1
   },
   "sounds/story_steam.wav": {
-   "game/gameplay/entities/Mechanics8.cpp": 1
+   "game/gameplay/entities/Mechanics8.cpp": 1,
+   "game/outremonde/Vif.cpp": 1
   },
   "sounds/story_stone.wav": {
    "game/gameplay/entities/ClockworkNature.cpp": 1,
@@ -1391,6 +1405,54 @@
    "game/gameplay/entities/PlatformEntities.cpp": 1,
    "game/levels/ObjectTypes.cpp": 1
   },
+  "sprites/objects/outremonde_armure_chaudronne.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_chaudronne.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_conque.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_conque.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_corolle.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_corolle.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_croute.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_croute.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_eclaircie.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_eclaircie.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_facette.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_facette.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_halo.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_halo.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_proue.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_proue.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
   "sprites/objects/outremonde_armure_ramure.json": {
    "game/outremonde/Vif.cpp": 1
   },
@@ -1401,6 +1463,30 @@
    "game/outremonde/Vif.cpp": 1
   },
   "sprites/objects/outremonde_armure_rancune.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_ressort.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_ressort.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_tison.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_tison.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_unisson.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_unisson.png": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_veilleuse.json": {
+   "game/outremonde/Vif.cpp": 1
+  },
+  "sprites/objects/outremonde_armure_veilleuse.png": {
    "game/outremonde/Vif.cpp": 1
   },
   "sprites/objects/outremonde_atelier.png": {
@@ -1727,6 +1813,9 @@
    "game/content/WorldAssets.cpp": 1,
    "ui/screens/RaidMarkArt.cpp": 1
   },
+  "ui/hud_parts.png": {
+   "engine/rendering/HudArt.cpp": 1
+  },
   "ui/icons_hud.png": {
    "game/gameplay/Hud.cpp": 1,
    "game/gameplay/HudTeam.cpp": 1,
@@ -1764,6 +1853,9 @@
    "ui/screens/StatisticsLevels.cpp": 1,
    "ui/screens/StatisticsScene.cpp": 1,
    "ui/widgets/PowerLabels.cpp": 1
+  },
+  "ui/line_icons.png": {
+   "ui/widgets/LineIcons.cpp": 1
   },
   "ui/map/portal_dust.png": {
    "ui/screens/PlanetMapScene.cpp": 1

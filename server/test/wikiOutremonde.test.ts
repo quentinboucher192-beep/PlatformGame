@@ -4,7 +4,7 @@
 // chest, a creature, a beacon, an object or a type of object the wiki does not know fails here.
 import { describe, expect, it } from "vitest";
 import cmake from "../../CMakeLists.txt?raw";
-import { outremondeWorld } from "./outremondeWorld";
+import { outremondeWorld, publicWorld } from "./outremondeWorld";
 import objetsText from "../../data/outremonde/objets.json?raw";
 import registre from "../src/outremondeRegistre.json";
 import { HIDDEN_TYPES, MECHANIC_TYPES, SHOWN_TYPES } from "../scripts/outremonde-types.mjs";
@@ -14,6 +14,11 @@ const site = Object.values(import.meta.glob("../site/outremonde-data.js", { eage
 const enemies = Object.values(import.meta.glob("../../data/enemies/*.json", { query: "?raw", import: "default", eager: true }) as Record<string, string>).map((s) => JSON.parse(s));
 const world = outremondeWorld();
 const om = world.metadata.outremonde;
+// Les passages cachés: the public wiki tells neither a nook of a form (« secret »: 1) nor what the game camouflages as
+// rock (« camoufle »); what the tests below count is the world without them.
+const allPassages: any[] = om.passages ?? [];
+const allObjects: any[] = world.objects;
+publicWorld(world);
 const objets = JSON.parse(objetsText);
 const ofType = (type: string) => world.objects.filter((o: any) => o.type === type);
 const sum = (list: any[], f: (x: any) => number) => list.reduce((s, x) => s + f(x), 0);
@@ -89,6 +94,18 @@ describe("wiki de l'Outremonde", () => {
             expect(g.name_en, g.id).toBeTruthy();
         }
         expect(index.regions.filter((g: any) => !g.open).every((g: any) => g.rooms === 0)).toBe(true);
+    });
+
+    it("never tells the nooks of the forms nor what is camouflaged (they are the player's to find)", async () => {
+        const { index, rooms } = await catalogue();
+        const secret = allPassages.filter((p: any) => p.secret);
+        expect(index.world.passages).toBe(allPassages.length - secret.length);
+        // A room that only a secret passage reaches tells no passage of that form leading into it.
+        const told = sum(rooms, (r) => sum(r.passages, (p: any) => p.n));
+        const ends = sum(om.passages, (p) => new Set([gameRoomAt(p.mouth[0], p.mouth[1] - 1), gameRoomAt(p.rect[0] + p.rect[2] / 2, p.rect[1] + p.rect[3] / 2)].filter(Boolean)).size);
+        expect(told).toBe(ends);
+        const camo = allObjects.filter((o: any) => o.props?.camoufle).map((o: any) => o.id);
+        expect(JSON.stringify(index)).not.toMatch(new RegExp(camo.length ? camo.map((id: string) => `"${id}"`).join("|") : "^$x"));
     });
 
     it("counts as many chests, creatures, beacons and everything else as the world's file", async () => {

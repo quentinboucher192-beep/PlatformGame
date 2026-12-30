@@ -1,4 +1,4 @@
-"""Simulation 56 (« des boss plus durs »): the icons of what a blow leaves on Nova, under her hearts (game/gameplay/Hud.cpp,
+"""Simulation 57 (« des boss plus durs »): the icons of what a blow leaves on Nova, under her hearts (game/gameplay/Hud.cpp,
 drawAfflictions) and in « Ce qui vous touche » (ui/screens/StatisticsScene.cpp). ui/afflictions.png, 256 x 16: four effects
 of four frames each, cell = effect * 4 + frame:
   0-3 poison (a green drop, its bubbles rising)   4-7 brûlure (a flame that flickers)

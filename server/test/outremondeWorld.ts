@@ -17,3 +17,12 @@ export function outremondeWorld(): any {
     }
     return head;
 }
+
+/** Les passages cachés: the world as the public wiki tells it — without the nooks of the forms (passages « secret »: 1)
+ *  nor what the game camouflages as rock (objects « camoufle »), as scripts/outremonde-catalog.mjs leaves them out. */
+export function publicWorld(world: any): any {
+    const om = world.metadata.outremonde;
+    om.passages = (om.passages ?? []).filter((p: any) => !p.secret);
+    world.objects = world.objects.filter((o: any) => !o.props?.camoufle);
+    return world;
+}

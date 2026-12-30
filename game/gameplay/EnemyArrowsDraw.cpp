@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_set>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/GameWorld.h"
@@ -48,6 +49,7 @@ Layout standardLayout(UIContext& ui, const Rect& screen, size_t maxCount) {
 }
 
 void draw(UIContext& ui, ResourceManager& res, Layout l, const Targets& t, std::vector<Rect>* areas) {
+    HudArt art(ui.r(), res);
     if (t.usual.empty() && t.ambush.empty()) return;
     const Look usual = look(false), fight = look(true);
     auto tex = res.texture(usual.texture);
@@ -63,8 +65,8 @@ void draw(UIContext& ui, ResourceManager& res, Layout l, const Targets& t, std::
             ui.r().drawTexture(arrow, nullptr, a.box, Color::white().withAlphaF(alpha), BlendMode::Alpha, false, false, a.angle * 57.29578f);
             if (a.count > 1) {
                 const std::string n = "×" + std::to_string(a.count);
-                ui.r().fillRoundedRect(a.badge, a.badge.h * 0.5f, Color{8, 12, 26, 220});
-                ui.r().drawRoundedRect(a.badge, a.badge.h * 0.5f, badge.withAlphaF(0.8f * alpha), std::max(1.0f, ui.s(1.5f)));
+                art.panel(a.badge, a.badge.h * 0.5f, Color{8, 12, 26, 220});
+                art.rim(a.badge, a.badge.h * 0.5f, badge.withAlphaF(0.8f * alpha), std::max(1.0f, ui.s(1.5f)));
                 ui.label(n, a.badge.center(), ui.fitFont(n, FontFace::Bold, fs, a.badge.w - ui.s(10), 0.6f), badge, Align::Center, FontFace::Bold,
                          VAlign::Middle);
             }

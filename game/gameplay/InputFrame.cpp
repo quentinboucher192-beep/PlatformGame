@@ -141,7 +141,7 @@ uint64_t simulationStateHash(const GameWorld& w) {
         f.f32(p.stolenLeft());
         f.bytes(p.stolenPower().data(), p.stolenPower().size());
     }
-    // Simulation 56: a poison, a burn, a vial's half heart owed, only hashed while there is one (every run of before: unchanged).
+    // Simulation 57: a poison, a burn, a vial's half heart owed, only hashed while there is one (every run of before: unchanged).
     if (p.poisoned() || p.burning() || p.vialCarry() > 0.0f) {
         f.f32(p.poisonLeft());
         f.f32(p.poisonClock());
@@ -266,7 +266,7 @@ uint64_t simulationStateHash(const GameWorld& w) {
                 f.f32(q.vel.y);
                 f.i32(q.health);
                 f.i32(static_cast<int32_t>(q.state()));
-                if (q.poisoned() || q.burning()) {  // simulation 56, while it lasts
+                if (q.poisoned() || q.burning()) {  // simulation 57, while it lasts
                     f.f32(q.poisonLeft());
                     f.f32(q.burnLeft());
                 }

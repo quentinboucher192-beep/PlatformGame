@@ -718,11 +718,11 @@ TEST_CASE("vif 10: the save — kept exactly, an older one is paid its rooms and
     // A later version's file: its sub-keys and its armours go back as they came, and what she paid for them stays.
     j = s.toJson();
     j["vif"]["trempes"] = Json{{"ramure", 12}};
-    j["vif"]["armures"] = Json::array({"ramure", "chaudronne"});
+    j["vif"]["armures"] = Json::array({"ramure", "lointaine"});
     Json rendu = Save::fromJson(j).toJson()["vif"];
     CHECK(rendu["trempes"] == j["vif"]["trempes"]);
     CHECK(rendu["armures"] == j["vif"]["armures"]);
-    j["vif"]["armures"] = Json::array({"chaudronne"});  // none this version knows
+    j["vif"]["armures"] = Json::array({"lointaine"});  // none this version knows
     rendu = Save::fromJson(j).toJson()["vif"];
     CHECK(rendu["armures"] == j["vif"]["armures"]);
     CHECK(rendu["verses"] == 17);
@@ -741,7 +741,7 @@ TEST_CASE("vif 10: the save — kept exactly, an older one is paid its rooms and
         v.order(Commande::vif(Ordre::VifForger, 1));  // … and forging is not her first: it takes none away
         CHECK(v.vif().possede(Armure::Ramure));
         CHECK(v.vif().entieres == 2);
-        CHECK(v.vif().inconnues.contains("chaudronne"));
+        CHECK(v.vif().inconnues.contains("lointaine"));
     }
 
     // A player who had seen everything: 64 rooms and the guardian, paid at the start of the visit, with no rest.
@@ -1005,11 +1005,11 @@ TEST_CASE("vif 12: the orders — forge, pour in, repair, wear; what is refused 
         CHECK(f.toJson() == before);
         CHECK(v.p->avisCompte() == avis);
     };
-    for (const int a : {0, 3, 255}) {
+    for (const int a : {0, static_cast<int>(Armure::Count), 255}) {
         ignore(Commande::vif(Ordre::VifForger, a));
         ignore(Commande::vif(Ordre::VifPorter, a));
     }
-    for (const int o : {48, 53, 63}) ignore(Commande::vif(static_cast<Ordre>(o), 1));
+    for (const int o : {48, 54, 63}) ignore(Commande::vif(static_cast<Ordre>(o), 1));
     v.nova().kill(*v.w);
     ignore(Commande::vif(Ordre::VifForger, 1));
 }
@@ -1804,4 +1804,242 @@ TEST_CASE("vif 26: outside the Outremonde, a raid's blow reduced to 0 still land
     CHECK(v.nova().health == health);
     CHECK(v.nova().state() == PlayerState::Hurt);
     CHECK(v.w->flashColor().a > 0);
+}
+
+// 27 ------------------------------------------------------------------------------- 2.244, the armours of the regions
+namespace {
+/// Nova in room « a » near a lit balise, every armour of the regions known, owned and worn one after the other.
+void porte(Vif& f, Armure a, int plaques = 3) {
+    armer(f, a, plaques);
+    f.plans = 0xFFFF;
+}
+}  // namespace
+
+TEST_CASE("vif 27: a plan — learned when taken (never in the bag), then the armour forged with 8 vifs and 6 of its material") {
+    Visite v(plan({balise("ba", 700.0f)}));
+    enA(v, 712.0f);
+    Vif& f = v.vif();
+    f.points = seuil(100);
+    armer(f, Armure::Ramure, 1);
+    const int avant = f.depenses;
+    // No plan: refused, nothing taken.
+    CHECK(v.p->refusVif(*v.w, Commande::vif(Ordre::VifForger, static_cast<int>(Armure::Tison))) == "Il te manque son plan : il attend dans un détour de sa région.");
+    v.order(Commande::vif(Ordre::VifForger, static_cast<int>(Armure::Tison)));
+    CHECK(!f.possede(Armure::Tison));
+    CHECK(f.depenses == avant);
+    // The plan: learned, not in the bag, said once.
+    CHECK(Partie::portee("plan_tison"));
+    CHECK(outremonde::armureDuPlan("plan_tison") == Armure::Tison);
+    CHECK(v.p->donner(*v.w, "plan_tison", 1) == 0);
+    CHECK(f.connait(Armure::Tison));
+    CHECK(v.p->etat.sac.compte("plan_tison") == 0);
+    // Materials missing: said, nothing taken.
+    v.p->etat.sac.ajouter(v.p->catalogue(), "ferraille", 4);
+    CHECK(v.p->refusVif(*v.w, Commande::vif(Ordre::VifForger, static_cast<int>(Armure::Tison))) == "Il te manque dans le sac : Ferraille : 2.");
+    v.order(Commande::vif(Ordre::VifForger, static_cast<int>(Armure::Tison)));
+    CHECK(!f.possede(Armure::Tison));
+    CHECK(v.p->etat.sac.compte("ferraille") == 4);
+    // Enough: forged, worn, 8 vifs and 6 Ferrailles gone, the rest kept.
+    v.p->etat.sac.ajouter(v.p->catalogue(), "ferraille", 3);
+    v.order(Commande::vif(Ordre::VifForger, static_cast<int>(Armure::Tison)));
+    CHECK(f.possede(Armure::Tison));
+    CHECK(f.portee == Armure::Tison);
+    CHECK(f.depenses == avant + outremonde::kPrixArmure);
+    CHECK(v.p->etat.sac.compte("ferraille") == 1);
+    CHECK(v.p->avis() == "Armure forgée et portée : Le Tison.");
+    // Kept by the save, read back.
+    const Vif lu = Vif::fromJson(f.toJson());
+    CHECK(lu == f);
+    CHECK(lu.connait(Armure::Tison));
+    CHECK(!lu.connait(Armure::Conque));
+    CHECK(lu.connait(Armure::Rancune));  // the Racines' two need none
+    // Every armour of the regions: a plan of the catalogue, a material of the catalogue, its sheet and its icon row.
+    for (int i = static_cast<int>(Armure::Eclaircie); i < static_cast<int>(Armure::Count); ++i) {
+        const auto a = static_cast<Armure>(i);
+        const auto& info = outremonde::armureInfo(a);
+        CHECK(v.p->catalogue().objet(info.plan) != nullptr);
+        CHECK(outremonde::armureDuPlan(info.plan) == a);
+        for (const auto& [id, n] : outremonde::materiaux(a)) {
+            CHECK(v.p->catalogue().objet(id) != nullptr);
+            CHECK(n > 0);
+        }
+        CHECK(info.icone == i + 2);
+        CHECK(std::string(info.region).size() > 0);
+    }
+    CHECK(outremonde::materiaux(Armure::Unisson).size() >= 6);
+}
+
+TEST_CASE("vif 28: each armour of the regions does what it says when a plate breaks") {
+    {  // La Croûte de sable: who struck is held 3 s
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), Armure::Croute);
+        Enemy* e = v.creature("souchard", {800.0f, 800.0f});
+        v.step(20);
+        v.nova().teleportTo({e->center().x - 20.0f, 800.0f});
+        CHECK(coupDe(v, *e));
+        v.step(1);
+        CHECK(e->mech().stunLeft > 2.9f);
+        CHECK(v.vif().entieres == 2);
+    }
+    {  // L'Éclaircie: 2 damage to who struck
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), Armure::Eclaircie);
+        Enemy* e = v.creature("souchard", {800.0f, 800.0f});
+        v.step(20);
+        const float hp = e->hp();
+        CHECK(coupDe(v, *e));
+        v.step(1);
+        // the bolt is an impulse: the creature's own multiplier still counts (×1.5 on the souchard)
+        CHECK_NEAR(e->hp(), hp - outremonde::kEclairDegats * e->def().multiplier(DamageType::Impulse), 0.01f);
+    }
+    {  // Le Tison: the pool at her feet burns a creature in it, once a second
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), Armure::Tison);
+        Enemy* e = v.creature("radicelle", {620.0f, 800.0f});
+        v.step(5);
+        v.nova().teleportTo({620.0f, 800.0f});
+        const float hp = e->hp();
+        CHECK(coup(v));  // at once: a step here and the radicelle may strike first (her blink would refuse this one)
+        v.step(1);
+        CHECK(v.p->durables().tison > 0);
+        CHECK(e->hp() < hp);
+    }
+    {  // La Chaudronne: hidden; Le Grand Ressort: energy; La Facette: shots go back; La Figure de proue: the decoy
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), Armure::Chaudronne);
+        CHECK(coup(v));
+        v.step(1);
+        CHECK(v.nova().voile > outremonde::kVoileTemps - 5);
+        v.step(outremonde::kVoileTemps);
+        CHECK(v.nova().voile == 0);
+
+        v.step(kSansDanger);
+        v.vif().portee = Armure::Ressort;
+        v.vif().armures |= bit(Armure::Ressort);
+        v.nova().energy = 0.0f;
+        CHECK(coup(v));
+        v.step(1);
+        CHECK(v.nova().energy >= outremonde::kRessortEnergie - 1.0f);
+
+        v.step(kSansDanger);
+        v.vif().portee = Armure::Facette;
+        v.vif().armures |= bit(Armure::Facette);
+        CHECK(coup(v));
+        v.step(1);
+        CHECK(v.nova().reflet > 0);
+
+        v.step(kSansDanger);
+        v.vif().portee = Armure::Proue;
+        v.vif().armures |= bit(Armure::Proue);
+        v.vif().entieres = v.vif().plaques();  // three blows broke three plates: whole again
+        CHECK(coup(v));
+        v.step(1);
+        CHECK(v.w->decoyActive());
+    }
+    {  // La Veilleuse: the room dazzled, the guardian-less creatures stopped 2 s
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), Armure::Veilleuse);
+        Enemy* e = v.creature("souchard", {1000.0f, 800.0f});
+        v.step(5);
+        CHECK(coup(v));
+        v.step(1);
+        CHECK(e->mech().stunLeft > 1.9f);
+    }
+    {  // La Conque: slowed within 5 tiles, not farther
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), Armure::Conque);
+        Enemy* pres = v.creature("souchard", {650.0f, 800.0f});
+        Enemy* loin = v.creature("souchard", {1000.0f, 800.0f});
+        v.step(5);
+        CHECK(coup(v));
+        v.step(1);
+        CHECK(pres->slowed());
+        CHECK(!loin->slowed());
+    }
+    {  // La Corolle: the petals reach the nearest creatures
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), Armure::Corolle);
+        Enemy* e = v.creature("souchard", {680.0f, 800.0f});
+        v.step(5);
+        const float hp = e->hp();
+        CHECK(coup(v));
+        v.step(1);
+        CHECK(v.p->durables().petales.size() == 1);
+        v.step(60);
+        CHECK(v.p->durables().petales.empty());
+        CHECK(e->hp() < hp);
+    }
+    {  // Le Halo: its shards turn 5 s and hurt what they touch
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), Armure::Halo);
+        Enemy* e = v.creature("souchard", {600.0f + outremonde::kHaloRayon, 800.0f});
+        v.step(5);
+        v.nova().teleportTo({600.0f, 800.0f});
+        const float hp = e->hp();
+        CHECK(coup(v));
+        v.step(130);
+        CHECK(v.p->durables().halo > 0);
+        CHECK((e->hp() < hp || !e->alive()));
+    }
+}
+
+TEST_CASE("vif 29: L'Unisson carries the effects of two armours owned, chosen with « Lier »; the save keeps them") {
+    Visite v(plan({balise("ba", 700.0f)}));
+    enA(v, 712.0f);
+    Vif& f = v.vif();
+    f.points = seuil(200);
+    armer(f, Armure::Ramure, 3);
+    f.armures |= bit(Armure::Ressort) | bit(Armure::Facette);
+    f.plans = bit(Armure::Unisson);
+    for (const auto& [id, n] : outremonde::materiaux(Armure::Unisson)) v.p->etat.sac.ajouter(v.p->catalogue(), id, n);
+    const int avant = f.depenses;
+    v.order(Commande::vif(Ordre::VifForger, static_cast<int>(Armure::Unisson)));
+    CHECK(f.portee == Armure::Unisson);
+    CHECK(f.depenses == avant + outremonde::kPrixUnisson);
+    CHECK(f.liens.size() == 2);  // the first two owned until she chooses
+    CHECK((f.liens == std::vector<Armure>{Armure::Ramure, Armure::Ressort}));
+    v.order(Commande::vif(Ordre::VifLier, static_cast<int>(Armure::Facette)));  // a third: the oldest leaves
+    CHECK((f.effets() == std::vector<Armure>{Armure::Ressort, Armure::Facette}));
+    // Both on one blow.
+    v.nova().energy = 0.0f;
+    CHECK(coup(v));
+    v.step(1);
+    CHECK(v.nova().reflet > 0);
+    CHECK(v.nova().energy >= outremonde::kRessortEnergie - 1.0f);
+    // Unlinked: gone from it. Read back as kept; a link to an armour not owned is dropped.
+    v.order(Commande::vif(Ordre::VifLier, static_cast<int>(Armure::Facette)));
+    CHECK((f.effets() == std::vector<Armure>{Armure::Ressort}));
+    CHECK(Vif::fromJson(f.toJson()) == f);
+    Json j = f.toJson();
+    j["liens"] = Json::array({"tison", "unisson", "ressort", "ressort", "inconnue"});
+    CHECK((Vif::fromJson(j).liens == std::vector<Armure>{Armure::Ressort}));
+    // Linking without the Unisson worn: refused.
+    v.order(Commande::vif(Ordre::VifPorter, static_cast<int>(Armure::Ramure)));
+    CHECK(v.p->refusVif(*v.w, Commande::vif(Ordre::VifLier, static_cast<int>(Armure::Ressort))) == "Porte d'abord l'Unisson.");
+}
+
+TEST_CASE("vif 30: the armours of the regions — the same inputs give the same world") {
+    const auto joue = [](Armure a) {
+        Visite v(plan());
+        enA(v);
+        porte(v.vif(), a);
+        Enemy* e = v.creature("souchard", {680.0f, 800.0f});
+        v.creature("radicelle", {560.0f, 800.0f});
+        v.step(30, marche(1));
+        coupDe(v, *e);
+        v.step(400, marche(-1));
+        return std::pair<std::string, uint64_t>{v.vif().toJson().dump(), simulationStateHash(*v.w)};
+    };
+    for (int i = static_cast<int>(Armure::Eclaircie); i < static_cast<int>(Armure::Count); ++i) {
+        const auto a = static_cast<Armure>(i);
+        CHECK(joue(a) == joue(a));
+    }
 }

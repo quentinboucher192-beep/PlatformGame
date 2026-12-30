@@ -1815,7 +1815,9 @@ def jardinier_renverse():
         _atk("averse_montante", "Averse montante", "spread", 1, 2000, 1.2, 0.5, 0.6, 6.0, *CLASSIC, count=9,
              spread=14, projectileSpeed=150, gravity=-260, lead=0, origin=[18, -10], knockback=150, **MONTE),
     ]
-    first = ["coup_de_secateur", "arrosoir_renverse", "graines_minees"]
+    # 2.240 : il garde ses distances (preferred 140), son sécateur ne part que si l'on vient à lui ; le treillage
+    # dès la première phase lui donne trois attaques à distance, comme ses voisins volants.
+    first = ["coup_de_secateur", "arrosoir_renverse", "graines_minees", "treillage"]
     second = ["coup_de_secateur", "arrosoir_renverse", "semis", "treillage"]
     third = second + ["graines_minees", "couronne_d_epines"]
     d = enemy("jardinier_renverse", "Le Jardinier renversé",

@@ -23,7 +23,7 @@ enum class HurtOrigin : uint8_t {
     Hazard,       // the level's traps and dangers (spikes, lava, crushers, turrets…)
     Fall,         // a fall into the void
     Other,        // time out, a scripted event
-    Affliction,   // simulation 56: a heart lost to a poison or a burn (HurtSource::attack: « Poison », « Brûlure »)
+    Affliction,   // simulation 57: a heart lost to a poison or a burn (HurtSource::attack: « Poison », « Brûlure »)
     Count
 };
 

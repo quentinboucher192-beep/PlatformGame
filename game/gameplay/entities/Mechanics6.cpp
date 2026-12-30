@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/WorldFx.h"
 #include "game/gameplay/entities/ClockworkCommon.h"
 #include "game/gameplay/entities/ClockworkEntities.h"
 #include "game/gameplay/entities/Entities.h"
@@ -57,8 +58,9 @@ void CircuitEntity::render(RenderContext& ctx) {
         const Vec2 c{art.x + 15.0f * k + step * float(i + 1), art.y + 10.0f * k};
         const bool lit = i < on;
         const float r = std::min(2.3f * k, step * 0.38f);
-        ctx.r.fillWorldCircle(c, r + 0.6f * k, Color{30, 32, 44, 255});  // its socket
-        ctx.r.fillWorldCircle(c, r, lit ? Color{120, 255, 170, 255} : Color{58, 62, 78, 255});
+        WorldFx fx(ctx);
+        fx.dot(c, r + 0.6f * k, Color{30, 32, 44, 255}, BlendMode::Alpha);  // its socket
+        fx.dot(c, r, lit ? Color{120, 255, 170, 255} : Color{58, 62, 78, 255}, lit ? BlendMode::Additive : BlendMode::Alpha);
         if (lit) ctx.lights.add(c, 14.0f * k, Color{120, 255, 170, 255});
     }
 }
@@ -210,7 +212,8 @@ bool CarryBlockEntity::handleAction(GameWorld& w, const std::string& action, con
 
 void CarryBlockEntity::render(RenderContext& ctx) {
     // 2.181: a light crate with a carrying strap, one of three.
-    if (carrier_ >= 0 && hooked_) ctx.r.drawLine({box.center().x, box.y - 6.0f}, {box.center().x, box.y}, Color{40, 36, 30, 255}, 1.0f);  // the hook's rope
+    if (carrier_ >= 0 && hooked_)  // the hook's rope (the cord of object_fx)
+        WorldFx(ctx).tiled(WorldFx::Sheet::Objects, "rope", 0, {box.center().x, box.y - 6.0f}, {box.center().x, box.y}, 3.0f, Color{40, 36, 30, 255}, 0.0f, BlendMode::Alpha);
     mechart::draw(ctx, mechart::variant("carry", 3, mechart::seedOf(id())), box);
 }
 
