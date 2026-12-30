@@ -1348,6 +1348,20 @@ def trou(R, x, way):
     return (x - 6, R.Y0, x + HOLE_W + 7, R.F) if way == "n" else (x - 3, R.F - 6, x + HOLE_W + 3, R.F)
 
 
+_recoins_livres = {}
+
+
+def recoins_livres(rid):
+    """The objects of the recoins delivered in a room (outremonde_secrets_livres.txt), in tiles of the world: what no passage
+    added since may take."""
+    if not _recoins_livres:
+        _recoins_livres[None] = []
+        for r, items in outremonde_secrets._charger().get("salles", {}).items():
+            _recoins_livres[r] = [((x + ox) / T, (y + oy) / T, w / T, h / T) for item in items for o in item["objets"]
+                                  for x, y, w, h in [o["rect"]]]
+    return _recoins_livres.get(rid, ())
+
+
 def passe(R, zone, born=0):
     """A passage added since may take this zone of a room already there. Built by a type: the zone is free. A plain room
     laid before (R.posees) changes by its passage only, and nothing of it goes nor moves: the zone holds only what Nova
@@ -1355,6 +1369,9 @@ def passe(R, zone, born=0):
     the release of the recoins (RECOINS_ANCIENS), never in the wall's band of a recoin delivered."""
     if born > RECOIN_DEPUIS and any(r == R.id and touche_bande(bande(R, c), zone) for r, c in RECOINS_ANCIENS or ()):
         return False
+    if born >= len(DELIVERED) and any(x < zone[2] + 1 and zone[0] - 1 < x + w and y < zone[3] + 1 and zone[1] - 1 < y + h for x, y, w, h in recoins_livres(R.id)):
+        return False  # 800 salles par région: a recoin delivered (outremonde_secrets_livres.txt) stays clear (the passages
+        # delivered with it are where they were)
     if R.fiche:
         return R.free(*zone)
     if R.posees is None:  # of this very release: laid with its passages
