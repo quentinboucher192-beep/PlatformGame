@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/achievements/AchievementSuggestions.h"
@@ -359,6 +361,7 @@ void PauseScene::drawRunTab() {
 
 void PauseScene::drawTracked() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     std::vector<const AchievementDef*> rows;
     bool note = false;
@@ -415,8 +418,8 @@ void PauseScene::drawTracked() {
         const float f = std::clamp(static_cast<float>(p.value) / static_cast<float>(std::max<int64_t>(1, p.target)), 0.0f, 1.0f);
         const Rect bar{row.x, by + 4.0f * u, row.w, barH};
         if (bar.bottom() <= row.bottom() + 0.5f) {
-            ui.r().fillRoundedRect(bar, barH * 0.5f, Color{29, 39, 66, 255});
-            if (f > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, barH * 0.5f, col);
+            art.panel(bar, barH * 0.5f, Color{29, 39, 66, 255});
+            if (f > 0.0f) art.panel({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, barH * 0.5f, col);
         }
     }
     const float lineH = 27.0f * u;
@@ -470,6 +473,7 @@ void PauseScene::drawSegmentTab() {
 
 void PauseScene::drawMapTab() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     GameWorld* world = game_.world();
     if (!world) return;
     const float u = ui.scale();
@@ -516,21 +520,20 @@ void PauseScene::drawMapTab() {
         const Vec2 m{area.x + pos[i].first + marker * 0.5f, legendTop + pos[i].second * lineH + lineH * 0.5f};
         Renderer& r = ui.r();
         const float s = marker * 0.32f;
-        if (e.shape == 4) r.drawRing(m, s * 1.6f, 2.0f, e.c);
-        else if (e.shape == 0) r.fillCircle(m, s * 1.2f, e.c);
-        else if (e.shape == 1) r.fillRect({m.x - s * 1.2f, m.y - s * 1.2f, s * 2.4f, s * 2.4f}, e.c);
+        if (e.shape == 4) art.ring(m, s * 1.6f, 2.0f, e.c);
+        else if (e.shape == 0) art.dot(m, s * 1.2f, e.c);
+        else if (e.shape == 1) art.flat({m.x - s * 1.2f, m.y - s * 1.2f, s * 2.4f, s * 2.4f}, 0.0f, e.c);
         else if (e.shape == 2) {
-            r.fillTriangle({m.x, m.y - s * 1.6f}, {m.x + s * 1.6f, m.y}, {m.x - s * 1.6f, m.y}, e.c);
-            r.fillTriangle({m.x - s * 1.6f, m.y}, {m.x + s * 1.6f, m.y}, {m.x, m.y + s * 1.6f}, e.c);
-        } else if (e.shape == 5) r.fillTriangle({m.x - s * 1.6f, m.y - s * 1.3f}, {m.x + s * 1.6f, m.y - s * 1.3f}, {m.x, m.y + s * 1.6f}, e.c);
+            art.sprite("losange_plat", m, s * 3.2f, e.c);
+        } else if (e.shape == 5) art.spike({m.x, m.y - s * 1.3f}, {m.x, m.y + s * 1.6f}, s * 3.2f, e.c);
         else if (e.shape == 8) {  // a piece of map under its veil, framed
             const Rect q{m.x - s * 1.4f, m.y - s * 1.4f, s * 2.8f, s * 2.8f};
-            r.fillRect(q, e.c);
-            r.fillRect(q, kMapKnownVeil);
-            r.drawRect(q, e.c, 1.0f);
+            art.flat(q, 0.0f, e.c);
+            art.flat(q, 0.0f, kMapKnownVeil);
+            art.rim(q, 0.0f, e.c, 1.0f);
         } else if (e.shape == 6) drawMapChest(r, m, marker * 0.22f, e.c);
         else if (e.shape == 7) drawMapKey(r, m, marker * 0.22f, e.c);
-        else r.fillRect({m.x - s, m.y - s * 1.5f, s * 2, s * 3}, e.c);
+        else art.flat({m.x - s, m.y - s * 1.5f, s * 2, s * 3}, 0.0f, e.c);
         ui.label(e.text, {area.x + pos[i].first + marker + 8.0f * u, m.y}, lfs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
     }
     {

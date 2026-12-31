@@ -4,6 +4,8 @@
 #include <set>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -243,8 +245,9 @@ void ClanRaids::draw(const Rect& body) {
 
 void ClanRaids::drawHero(const Rect& r, const raids::TabLayout& lay) {
     UIContext& ui = g_.ui;
-    ui.r().fillRoundedRectGradient(r, ui.s(18), Color{58, 21, 48, 245}, Color{18, 24, 58, 245});
-    ui.r().drawRoundedRect(r, ui.s(18), kOrange, ui.s(2));
+    HudArt art(ui.r(), ui.app().resources());
+    art.gauge(r, ui.s(18), Color{58, 21, 48, 245}, Color{18, 24, 58, 245});
+    art.rim(r, ui.s(18), kOrange, ui.s(2));
     const int64_t now = nowUtc(skew_);
     const float pad = ui.s(26);
     const bool titan = r.w > ui.s(760);
@@ -443,6 +446,7 @@ void ClanRaids::filmButton(const std::string& id, const Rect& r, const std::stri
 
 void ClanRaids::drawClanRaids(const Rect& r, const raids::TabLayout& lay) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     // 2.77.4: the events my clan takes part in (the raids are the team's events; the clan raids
     // scheduled before stay here until their end). No « Organiser un raid du clan… » any more.
     float y = section(ui, r, "ÉVÉNEMENTS DU CLAN", kSky);
@@ -465,7 +469,7 @@ void ClanRaids::drawClanRaids(const Rect& r, const raids::TabLayout& lay) {
             if (row.bottom() < list.y || row.y > list.bottom()) continue;
             bool hover = false;
             if (ui.hotspot("raid/" + e.id, row, &hover)) openEvent(e.id);
-            ui.r().fillRoundedRect(row, ui.s(10), hover ? Color{36, 45, 96, 250} : kCard);
+            art.panel(row, ui.s(10), hover ? Color{36, 45, 96, 250} : kCard);
             const raids::State st = raids::stateAt(e, now);
             const std::string sl = raids::stateLabel(st);
             const float pw = textW(ui, sl, 13, FontFace::Bold) + ui.s(22);
@@ -491,14 +495,15 @@ void ClanRaids::drawClanRaids(const Rect& r, const raids::TabLayout& lay) {
 
 void ClanRaids::drawInvitations(const Rect& r, const raids::TabLayout& lay) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float y = section(ui, r, "INVITATIONS ET RÉCOMPENSES", kSky);
     const float x = r.x + ui.s(14), w = r.w - ui.s(28);
     // 2.68: the rewards to claim, granted by the server from validated results (« Récupérer »).
     const auto rewards = raids::parseRewards(at(data_, "rewards"));
     const Rect rc{x, r.bottom() - ui.s(14) - ui.s(84), w, ui.s(84)};
-    ui.r().fillRoundedRect(rc, ui.s(10), Color{42, 36, 20, 245});
-    ui.r().drawRoundedRect(rc, ui.s(10), kGold.withAlphaF(0.6f), ui.s(1));
-    ui.r().fillCircle({rc.x + ui.s(30), rc.center().y}, ui.s(18), rewards.empty() ? Color{120, 96, 44, 255} : kGold);
+    art.panel(rc, ui.s(10), Color{42, 36, 20, 245});
+    art.rim(rc, ui.s(10), kGold.withAlphaF(0.6f), ui.s(1));
+    art.dot({rc.x + ui.s(30), rc.center().y}, ui.s(18), rewards.empty() ? Color{120, 96, 44, 255} : kGold);
     const std::string claimLabel = "Récupérer";
     const float cbw = rewards.empty() ? 0.0f : std::min(textW(ui, claimLabel, 15, FontFace::Bold) + ui.s(32), rc.w * 0.4f);
     const float tx = rc.x + ui.s(60), tw = rc.right() - ui.s(12) - (cbw > 0.0f ? cbw + ui.s(10) : 0.0f) - tx;
@@ -538,7 +543,7 @@ void ClanRaids::drawInvitations(const Rect& r, const raids::TabLayout& lay) {
         const Rect row{list.x, ry, list.w - ui.s(12), rowH};
         ry += rowH + gap;
         if (!e.valid || row.bottom() < list.y || row.y > list.bottom()) continue;
-        ui.r().fillRoundedRect(row, ui.s(10), kCard);
+        art.panel(row, ui.s(10), kCard);
         const float rx = row.x + ui.s(12), rw = row.w - ui.s(24);
         fit(ui, clans::bracket(e.organizerTag) + " invite " + clans::bracket(clanTag()) + " à un raid commun", {rx, row.y + ui.s(20)}, 15, rw, kText,
             FontFace::Bold);
@@ -563,6 +568,7 @@ void ClanRaids::drawInvitations(const Rect& r, const raids::TabLayout& lay) {
 
 void ClanRaids::drawHistory(const Rect& r, const raids::TabLayout& lay) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float y = section(ui, r, "HISTORIQUE DES RAIDS", kSky);
     const float x = r.x + ui.s(14), w = r.w - ui.s(28);
     const float footH = ui.s(44);
@@ -592,7 +598,7 @@ void ClanRaids::drawHistory(const Rect& r, const raids::TabLayout& lay) {
                 if (e.clanRegistered && !e.cancelled && !clanId().empty()) g_.app.pushScene(makeRaidRecap(g_, clanId(), e.id));
                 else openEvent(e.id);
             }
-            if (hover) ui.r().fillRoundedRect(row, ui.s(7), Color{34, 44, 92, 200});
+            if (hover) art.panel(row, ui.s(7), Color{34, 44, 92, 200});
             const std::string result = e.cancelled ? "Annulé"
                                        : e.result.valid ? raids::resultLine(e.result, e.clanRegistered ? clanTag() : std::string())
                                                         : plural(e.clanPlayers, "inscrit", "inscrits");
@@ -620,8 +626,9 @@ void ClanRaids::drawHistory(const Rect& r, const raids::TabLayout& lay) {
 
 void ClanRaids::drawNotes(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRoundedRect(r, ui.s(16), Color{16, 21, 47, 240});
-    ui.r().drawRoundedRect(r, ui.s(16), kBorder, ui.s(1.2f));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(16), Color{16, 21, 47, 240});
+    art.rim(r, ui.s(16), kBorder, ui.s(1.2f));
     const float x = r.x + ui.s(16), w = r.w - ui.s(32), right = r.right() - ui.s(16);
     const bool logged = g_.online.loggedIn();
     // « Tout marquer lu » first (measured), the title in the room left.
@@ -661,7 +668,7 @@ void ClanRaids::drawNotes(const Rect& r) {
     const auto note = wrap(ui, "Rappels dans le jeu : centre de notifications et bandeau. Pas de notification Windows pour l'instant.", FontFace::Body, 12, w, 3);
     const float blockH = ui.s(34) + static_cast<float>(rows) * ui.s(44) + static_cast<float>(note.size()) * ui.s(17) + ui.s(14);
     const float blockY = r.bottom() - blockH;
-    ui.r().drawLine({x, blockY}, {right, blockY}, kBorder, ui.s(1));
+    art.line({x, blockY}, {right, blockY}, ui.s(1), kBorder);
     fit(ui, "Mes rappels", {x, blockY + ui.s(20)}, 14, w, kText, FontFace::Bold);
     float bottom = blockY;
     const int clicked = chips(ui, "prefs", x, blockY + ui.s(36), right, labels, on, bottom, logged);
@@ -712,8 +719,8 @@ void ClanRaids::drawNotes(const Rect& r) {
         const bool unread = !jget<bool>(n, "read", false);
         bool hover = false;
         if (ui.hotspot("note/" + jstr(n, "id"), row, &hover)) openNote(n);
-        ui.r().fillRoundedRect(row, ui.s(10), hover ? Color{40, 50, 100, 250} : unread ? Color{29, 37, 80, 245} : Color{21, 27, 58, 245});
-        ui.r().fillCircle({row.x + ui.s(15), row.y + ui.s(20)}, ui.s(4), unread ? kOrange : Color{74, 84, 136, 255});
+        art.panel(row, ui.s(10), hover ? Color{40, 50, 100, 250} : unread ? Color{29, 37, 80, 245} : Color{21, 27, 58, 245});
+        art.dot({row.x + ui.s(15), row.y + ui.s(20)}, ui.s(4), unread ? kOrange : Color{74, 84, 136, 255});
         drawLines(ui, rows2[i].lines, {row.x + textX, row.y + ui.s(8)}, 14, ui.s(19), kText, FontFace::Bold);
         std::string when;
         if (auto t = raids::parseUtc(jstr(n, "created_at"))) when = raids::agoText(std::max<int64_t>(0, now - *t));

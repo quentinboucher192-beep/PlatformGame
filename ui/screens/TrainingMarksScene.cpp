@@ -5,6 +5,8 @@
 // (TrainingStrip), the StartPos pennants and the measure gates at their places.
 
 #include "game/GameServices.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/StatisticsArt.h"
 #include "ui/screens/TrainingMarksPanel.h"
@@ -29,7 +31,8 @@ public:
         UIContext& ui = g_.ui;
         const UITheme& th = ui.theme();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 255});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 255});
         const float m = ui.s(48);
         const Rect panel{m, ui.s(36), ui.screenW() - 2 * m, ui.screenH() - ui.s(72)};
         ui.panel(panel, true, 18);

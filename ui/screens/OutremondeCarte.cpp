@@ -9,6 +9,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
@@ -105,6 +106,7 @@ public:
     void render(float /*alpha*/) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Partie* p = game_.outremondePartie();
         const GameWorld* world = game_.world();
         if (!p || !world || game_.outremondeLeaving()) {
@@ -119,7 +121,7 @@ public:
         ui.pushId("omcarte");
         const Layout& lay = game_.outremondeLayout();
         const float W = ui.screenW(), H = ui.screenH();
-        ui.r().fillRect({0, 0, W, H}, Color{5, 8, 18, 255});
+        art.flat({0, 0, W, H}, 0.0f, Color{5, 8, 18, 255});
 
         // ------------------------------------------------------------------------------------------ the places, measured
         const float marge = ui.s(16), gap = ui.s(12);
@@ -140,8 +142,8 @@ public:
         tr.onglet = {tr.titre.right() + gap, marge + (teteH - ongletH) * 0.5f, ongletW, ongletH};
         {
             const Rect& o = tr.onglet;
-            ui.r().fillRoundedRect(o, ui.s(8), Color{24, 40, 74, 255});
-            ui.r().drawRoundedRect(o, ui.s(8), gagne ? kCyan : kBord, std::max(1.0f, ui.s(1.5f)));
+            art.panel(o, ui.s(8), Color{24, 40, 74, 255});
+            art.rim(o, ui.s(8), gagne ? kCyan : kBord, std::max(1.0f, ui.s(1.5f)));
             const float tx = o.x + ui.s(18) + cadenas, room = o.right() - ui.s(18) - tx;
             if (!gagne) dessinerCadenas(ui, {o.x + ui.s(18) + ui.s(7), o.y + ui.s(7) + nh * 0.5f}, ui.theme().textDim);
             ligne(ui, "Voyager", {tx, o.y + ui.s(7) + nh * 0.5f}, nfs, room, gagne ? Color::white() : ui.theme().text, FontFace::Bold);
@@ -259,7 +261,7 @@ public:
         }
 
         // ------------------------------------------------------------------------------------------ the plan
-        ui.r().fillRoundedRect(tr.plan, ui.s(10), Color{9, 14, 30, 255});
+        art.panel(tr.plan, ui.s(10), Color{9, 14, 30, 255});
         ui.r().pushClip(tr.plan);
         const int ici = game_.outremondeRoom();
         for (auto it = tr.salles.rbegin(); it != tr.salles.rend(); ++it) {
@@ -267,10 +269,10 @@ public:
             const outremonde::Region* region = lay.region(lay.rooms[i].region);
             const Color c = region ? region->color : Color{150, 160, 180, 255};
             const float rad = std::min(ui.s(6), it->r.h * 0.3f);
-            if (it->visitee) ui.r().fillRoundedRect(it->r, rad, Color{static_cast<uint8_t>(c.r / 3), static_cast<uint8_t>(c.g / 3), static_cast<uint8_t>(c.b / 3), 255});
+            if (it->visitee) art.panel(it->r, rad, Color{static_cast<uint8_t>(c.r / 3), static_cast<uint8_t>(c.g / 3), static_cast<uint8_t>(c.b / 3), 255});
             // A hidden room found: its outline in gold, and a gold gem in its corner (where there is room for one).
             const bool secrete = it->visitee && lay.rooms[i].kind == "cachee";
-            ui.r().drawRoundedRect(it->r, rad, secrete ? kOr : it->visitee ? c : c.withAlpha(120), std::max(1.0f, ui.s(it->visitee ? 2.0f : 1.0f)));
+            art.rim(it->r, rad, secrete ? kOr : it->visitee ? c : c.withAlpha(120), std::max(1.0f, ui.s(it->visitee ? 2.0f : 1.0f)));
             if (secrete) {
                 const float g = std::min({ui.s(18), it->r.w * 0.4f, it->r.h * 0.4f});
                 if (g >= ui.s(8)) drawSecretGem(ui.r(), g_.app.resources(), {it->r.right() - g - ui.s(3), it->r.y + ui.s(3), g, g}, t_);
@@ -285,7 +287,7 @@ public:
             const float sy = etroite ? s.r.center().y - shh * 0.5f : s.r.y + std::max(ui.s(2), (s.r.h * 0.5f - shh) * 0.5f);
             if (s.salle == ici) {
                 const Rect m{s.r.center().x - sw * 0.5f, etroite ? std::clamp(sy, s.r.y, std::max(s.r.y, s.r.bottom() - shh)) : sy, sw, etroite ? std::min(shh, s.r.h) : shh};
-                ui.r().drawRing(m.center(), std::min(m.w, m.h) * 0.36f, std::max(1.5f, ui.s(3)), ui.theme().accent);
+                art.ring(m.center(), std::min(m.w, m.h) * 0.36f, std::max(1.5f, ui.s(3)), ui.theme().accent);
                 tr.signes.push_back({s.salle, Trace::Nova, m});
             }
             if (etroite) continue;
@@ -302,10 +304,10 @@ public:
         for (const Trace::Salle& s : tr.salles)
             if (s.salle == viseeSalle_) {
                 const float pulse = 0.5f + 0.5f * std::sin(t_ * 5.0f);
-                ui.r().drawRoundedRect(s.r.expanded(ui.s(2)), ui.s(7), Color::white().withAlphaF(0.75f + 0.25f * pulse), std::max(2.0f, ui.s(4)));
+                art.rim(s.r.expanded(ui.s(2)), ui.s(7), Color::white().withAlphaF(0.75f + 0.25f * pulse), std::max(2.0f, ui.s(4)));
             }
         ui.r().popClip();
-        ui.r().drawRoundedRect(tr.plan, ui.s(10), kBord, std::max(1.0f, ui.s(1.5f)));
+        art.rim(tr.plan, ui.s(10), kBord, std::max(1.0f, ui.s(1.5f)));
 
         // ------------------------------------------------------------------------------------------ the panel
         ui.panel(tr.panneau, false, 12);
@@ -377,8 +379,8 @@ public:
         {
             const Rect& b = tr.bouton;
             const float rad = std::min(b.h * 0.25f, ui.s(8));
-            ui.r().fillRoundedRect(b, rad, permis ? Color{30, 70, 104, 255} : Color{14, 20, 40, 220});
-            ui.r().drawRoundedRect(b, rad, permis ? kCyan : ui.theme().textDim, std::max(1.0f, ui.s(1.5f)));
+            art.panel(b, rad, permis ? Color{30, 70, 104, 255} : Color{14, 20, 40, 220});
+            art.rim(b, rad, permis ? kCyan : ui.theme().textDim, std::max(1.0f, ui.s(1.5f)));
             ligne(ui, action, b.center(), bfs, b.w - ui.s(20), permis ? Color::white() : ui.theme().textDim, FontFace::Bold, Align::Center);
         }
         const std::string dit = cible ? refus_ : std::string(kSansBalise);
@@ -403,8 +405,8 @@ public:
         }
         bool survol = false;
         const bool fermer = ui.mouseClick("fermer", tr.fermer, &survol) && t_ > entree;
-        ui.r().fillRoundedRect(tr.fermer, std::min(tr.fermer.h * 0.25f, ui.s(8)), survol ? Color{30, 70, 104, 255} : Color{18, 28, 56, 255});
-        ui.r().drawRoundedRect(tr.fermer, std::min(tr.fermer.h * 0.25f, ui.s(8)), survol ? kCyan : kBord, std::max(1.0f, ui.s(1.5f)));
+        art.panel(tr.fermer, std::min(tr.fermer.h * 0.25f, ui.s(8)), survol ? Color{30, 70, 104, 255} : Color{18, 28, 56, 255});
+        art.rim(tr.fermer, std::min(tr.fermer.h * 0.25f, ui.s(8)), survol ? kCyan : kBord, std::max(1.0f, ui.s(1.5f)));
         ligne(ui, "Fermer", tr.fermer.center(), bfs, inner - ui.s(20), survol ? Color::white() : ui.theme().text, FontFace::Bold, Align::Center);
 
         // ------------------------------------------------------------------------------------------ the hints
@@ -632,35 +634,35 @@ private:
 
     /// A sign in its place `m` (20 × 24 u): a shape each, not a colour alone.
     void dessinerSigne(UIContext& ui, const Rect& m, Trace::Signe signe) const {
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const float e = std::max(1.5f, ui.s(2.5f));
         if (signe == Trace::Seuil) {  // a house
             const Color c = kOr;
             const float w = m.w * 0.72f, top = m.y + m.h * 0.2f, mur = m.y + m.h * 0.52f, sol = m.y + m.h * 0.88f;
-            r.fillTriangle({m.center().x, top}, {m.center().x - w * 0.62f, mur}, {m.center().x + w * 0.62f, mur}, c);
-            r.fillRect({m.center().x - w * 0.42f, mur, w * 0.84f, sol - mur}, c);
+            art.spike({m.center().x, mur}, {m.center().x, top}, w * 1.24f, c);
+            art.flat({m.center().x - w * 0.42f, mur, w * 0.84f, sol - mur}, 0.0f, c);
             return;
         }
         // A flag: full (one can travel there), hollow (touched, its region still closed), grey and barred (seen, never touched).
         const Color c = signe == Trace::BaliseOuverte ? kCyan : signe == Trace::BaliseFermee ? Color{196, 214, 240, 255} : Color{128, 136, 156, 255};
         const float mx = m.x + m.w * 0.24f, top = m.y + m.h * 0.14f, sol = m.y + m.h * 0.88f;
         const Vec2 a{mx, top}, b{m.x + m.w * 0.92f, top + m.h * 0.2f}, d{mx, top + m.h * 0.4f};
-        r.drawLine({mx, top}, {mx, sol}, c, e);
+        art.line({mx, top}, {mx, sol}, e, c);
         if (signe == Trace::BaliseOuverte) {
-            r.fillTriangle(a, b, d, c);
+            art.spike({mx, top + m.h * 0.2f}, b, m.h * 0.4f, c);
         } else {
-            r.drawLine(a, b, c, e);
-            r.drawLine(b, d, c, e);
+            art.line(a, b, e, c);
+            art.line(b, d, e, c);
         }
-        if (signe == Trace::BaliseVue) r.drawLine({m.x + m.w * 0.08f, sol}, {m.x + m.w * 0.92f, top}, c, e);
+        if (signe == Trace::BaliseVue) art.line({m.x + m.w * 0.08f, sol}, {m.x + m.w * 0.92f, top}, e, c);
     }
 
     /// A padlock, its middle at `m`.
     void dessinerCadenas(UIContext& ui, Vec2 m, Color c) const {
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const float w = ui.s(13), h = ui.s(10);
-        r.drawArc({m.x, m.y - h * 0.2f}, w * 0.3f, std::max(1.5f, ui.s(2.2f)), kPi, 2.0f * kPi, c);
-        r.fillRoundedRect({m.x - w * 0.5f, m.y - h * 0.2f, w, h}, ui.s(2), c);
+        art.arc({m.x, m.y - h * 0.2f}, w * 0.3f, std::max(1.5f, ui.s(2.2f)), kPi, 2.0f * kPi, c);
+        art.panel({m.x - w * 0.5f, m.y - h * 0.2f, w, h}, ui.s(2), c);
     }
 
     void close() {

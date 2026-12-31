@@ -25,6 +25,8 @@
 #include <vector>
 
 #include "engine/rendering/Renderer.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/AsterionBody.h"
 #include "game/online/Raids.h"
@@ -170,7 +172,7 @@ public:
     /// The titan's progress and its links between branches.
     void drawLeft(const Rect& r) {
         UIContext& ui = g_.ui;
-        Renderer& rr = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const Json t = data_.value("totals", Json::object());
         const float pad = ui.s(14), x = r.x + pad, w = r.w - pad * 2;
         // Its height first: the big count, the bar, four lines.
@@ -181,8 +183,8 @@ public:
         const float big = fit(ui, std::to_string(zc) + " / " + std::to_string(zn), {x, y + ui.s(18)}, 34, w * 0.45f, kText, FontFace::Title).x;
         fit(ui, "zones contrôlées", {x + big + ui.s(10), y + ui.s(20)}, 15, w - big - ui.s(10), kDim);
         y += ui.s(44);
-        rr.fillRoundedRect({x, y, w, ui.s(8)}, ui.s(4), Color{40, 34, 66, 255});
-        rr.fillRoundedRect({x, y, w * std::clamp(static_cast<float>(zc) / static_cast<float>(zn), 0.0f, 1.0f), ui.s(8)}, ui.s(4), kGreen);
+        art.panel({x, y, w, ui.s(8)}, ui.s(4), Color{40, 34, 66, 255});
+        art.panel({x, y, w * std::clamp(static_cast<float>(zc) / static_cast<float>(zn), 0.0f, 1.0f), ui.s(8)}, ui.s(4), kGreen);
         y += ui.s(16);
         // 2.69 (phase 4B): the lairs open (their gigaboss fought), the others still sealed.
         int open = 0;
@@ -230,6 +232,7 @@ public:
     /// The titan in the middle, the groups of each branch as badges by their part, the legend.
     std::string drawTitan(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float legendH = ui.s(26);
         std::map<std::string, asterion::State> states;
         const Json body = data_.value("body", Json::object());
@@ -257,7 +260,7 @@ public:
             }
             if (!free || box.bottom() > fig.bottom()) continue;
             placed.push_back(box);
-            ui.r().fillRoundedRect(box, ui.s(8), mine ? kGold : kSky);
+            art.panel(box, ui.s(8), mine ? kGold : kSky);
             fit(ui, t, box.center(), 12, box.w - ui.s(8), kInk, FontFace::Bold, Align::Center);
         }
         // The legend under the titan: one line, the size that fits it (the items that do not fit wait).
@@ -282,7 +285,7 @@ public:
     /// The seven branches (focus stops), the zones that ask for help, the titan's alerts.
     std::string drawRight(const Rect& r) {
         UIContext& ui = g_.ui;
-        Renderer& rr = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         std::string open;
         const Json branches = data_.value("branches", Json::array());
         const Json heart = data_.value("heart", Json());  // 2.74 (phase 6): the Cœur d'Asterion, its own row
@@ -298,10 +301,10 @@ public:
             const std::string id = "branch" + std::to_string(i++);
             if (ui.hotspot(id, row, &hovered)) open = jstr(b, "part");
             const bool focus = ui.focused(id);
-            rr.fillRoundedRect(row, ui.s(10), focus || hovered ? Color{58, 40, 96, 255} : Color{30, 26, 58, 255});
-            if (focus) rr.drawRoundedRect(row, ui.s(10), kGold, ui.s(2));
+            art.panel(row, ui.s(10), focus || hovered ? Color{58, 40, 96, 255} : Color{30, 26, 58, 255});
+            if (focus) art.rim(row, ui.s(10), kGold, ui.s(2));
             const std::string st = jstr(b, "state");
-            rr.fillRoundedRect({row.x + ui.s(6), row.y + ui.s(8), ui.s(5), row.h - ui.s(16)}, ui.s(2), stateColor(st));
+            art.panel({row.x + ui.s(6), row.y + ui.s(8), ui.s(5), row.h - ui.s(16)}, ui.s(2), stateColor(st));
             const float ix = row.x + ui.s(18), iw = row.w - ui.s(18) - pad;
             // The right column first (state, zones and groups), the name in the room left.
             const int groups = jget<int>(b, "groups", 0);
@@ -370,17 +373,17 @@ public:
     /// shared health (every group's damage, validated) and its phase; Entrée / A / a click joins it.
     void drawHeartRow(const Json& h, const Rect& row) {
         UIContext& ui = g_.ui;
-        Renderer& rr = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         bool hovered = false;
         const std::string state = jstr(h, "state");
         const bool open = state == "ouvert" || state == "combat";
         if (ui.hotspot("heart", row, &hovered) && open) joinHeart();
         const bool focus = ui.focused("heart");
-        rr.fillRoundedRect(row, ui.s(10), focus || hovered ? Color{74, 52, 30, 255} : Color{44, 32, 26, 255});
-        rr.drawRoundedRect(row, ui.s(10), focus ? kGold : Color{255, 210, 122, 120}, ui.s(focus ? 2.0f : 1.0f));
+        art.panel(row, ui.s(10), focus || hovered ? Color{74, 52, 30, 255} : Color{44, 32, 26, 255});
+        art.rim(row, ui.s(10), focus ? kGold : Color{255, 210, 122, 120}, ui.s(focus ? 2.0f : 1.0f));
         const float pad = ui.s(12), ix = row.x + ui.s(18), iw = row.w - ui.s(18) - pad;
         const Color sc = state == "tombe" ? kGreen : open ? kOrange : kFog;
-        rr.fillRoundedRect({row.x + ui.s(6), row.y + ui.s(8), ui.s(5), row.h - ui.s(16)}, ui.s(2), sc);
+        art.panel({row.x + ui.s(6), row.y + ui.s(8), ui.s(5), row.h - ui.s(16)}, ui.s(2), sc);
         const int left = std::clamp(jget<int>(h, "health", 10000), 0, 10000), done = jget<int>(h, "gigaboss_defeated", 0);
         const std::string r1 = state == "tombe" ? "tombé" : open ? std::to_string(left / 100) + "," + std::to_string((left % 100) / 10) + " %" : "scellé";
         const std::string r2 = open ? "phase " + std::to_string(std::clamp(jget<int>(h, "phase", 1), 1, 4)) + " / 4 · " + std::to_string(jget<int>(h, "groups", 0)) +
@@ -396,8 +399,8 @@ public:
         fit(ui, sub, {ix, row.y + ui.s(32)}, 12, iw - rw - ui.s(10), kPeach);
         if (open) {  // its shared health, under the row's texts
             const Rect bar{ix, row.bottom() - ui.s(7), iw, ui.s(4)};
-            rr.fillRect(bar, Color{60, 44, 40, 255});
-            rr.fillRect({bar.x, bar.y, bar.w * static_cast<float>(left) / 10000.0f, bar.h}, kGold);
+            art.flat(bar, 0.0f, Color{60, 44, 40, 255});
+            art.flat({bar.x, bar.y, bar.w * static_cast<float>(left) / 10000.0f, bar.h}, 0.0f, kGold);
         }
     }
 

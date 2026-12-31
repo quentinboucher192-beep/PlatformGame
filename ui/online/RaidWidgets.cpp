@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "game/online/OnlineSession.h"
@@ -25,10 +27,11 @@ float textW(UIContext& ui, const std::string& t, float size, FontFace face, bool
 }
 
 float pill(UIContext& ui, float x, float cy, const std::string& t, Color fill, Color text, float maxRight, float size) {
+    HudArt art(ui.r(), ui.app().resources());
     const float w = textW(ui, t, size, FontFace::Bold) + ui.s(22);
     if (t.empty() || x + w > maxRight) return 0.0f;
     const Rect r{x, cy - ui.s(14), w, ui.s(28)};
-    ui.r().fillRoundedRect(r, ui.s(8), fill);
+    art.panel(r, ui.s(8), fill);
     ui.label(t, r.center(), size, text, Align::Center, FontFace::Bold, VAlign::Middle);
     return w;
 }
@@ -90,8 +93,9 @@ float drawLines(UIContext& ui, const std::vector<std::string>& lines, Vec2 pos, 
 }
 
 float section(UIContext& ui, const Rect& r, const std::string& title, Color titleColor) {
-    ui.r().fillRoundedRect(r, ui.s(14), kPanel);
-    ui.r().drawRoundedRect(r, ui.s(14), kBorder, ui.s(1.2f));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(14), kPanel);
+    art.rim(r, ui.s(14), kBorder, ui.s(1.2f));
     fit(ui, title, {r.x + ui.s(14), r.y + ui.s(24)}, 15, r.w - ui.s(28), titleColor, FontFace::Title);
     return r.y + ui.s(46);
 }
@@ -169,6 +173,7 @@ std::vector<Rect> tabRects(UIContext& ui, float x, float y, float right, const s
 
 float dropdown(UIContext& ui, const std::string& id, const Rect& r, const std::string& caption, const std::vector<std::string>& options, int& index,
                bool& open, const std::function<void(int, const Rect&)>& icon) {
+                   HudArt art(ui.r(), ui.app().resources());
     const int n = static_cast<int>(options.size());
     index = n > 0 ? std::clamp(index, 0, n - 1) : 0;
     const std::string choice = n > 0 ? i18n::tr(options[static_cast<size_t>(index)]) : std::string("—");
@@ -188,8 +193,8 @@ float dropdown(UIContext& ui, const std::string& id, const Rect& r, const std::s
     fit(ui, shown, {textX, r.center().y}, 15, std::max(0.0f, r.right() - textX - pad * 2.0f - arrowW), kText, FontFace::Bold, Align::Left);
     const Vec2 c{r.right() - pad - arrowW * 0.5f, r.center().y};
     const float hw = arrowW * 0.5f, hh = ui.s(4);
-    if (open) ui.r().fillTriangle({c.x - hw, c.y + hh}, {c.x + hw, c.y + hh}, {c.x, c.y - hh}, kGold);
-    else ui.r().fillTriangle({c.x - hw, c.y - hh}, {c.x + hw, c.y - hh}, {c.x, c.y + hh}, kGold);
+    if (open) art.spike({c.x, c.y + hh}, {c.x, c.y - hh}, 2.0f * hw, kGold);
+    else art.spike({c.x, c.y - hh}, {c.x, c.y + hh}, 2.0f * hw, kGold);
     float y = r.bottom();
     if (!open) return y;
     const float rowH = std::max(ui.s(36), r.h - ui.s(8)), gap = ui.s(4);

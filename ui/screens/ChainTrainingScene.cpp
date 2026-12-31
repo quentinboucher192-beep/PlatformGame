@@ -21,6 +21,8 @@
 #include <cmath>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/ghost/GhostRace.h"
@@ -78,7 +80,8 @@ public:
         UIContext& ui = g_.ui;
         const UITheme& th = ui.theme();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 255});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 255});
         const float m = ui.s(40);
         const Rect panel{m, ui.s(28), ui.screenW() - 2 * m, ui.screenH() - ui.s(56)};
         ui.panel(panel, true, 18);
@@ -175,6 +178,7 @@ private:
     /// measured background and only where it holds between its neighbours.
     void drawStrip(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const float fs = fz(ui, 14);
         const bool picture = strip_.draw(g_, &art_, req_.levelId, req_.levelBounds, r);
@@ -189,13 +193,13 @@ private:
         if (picture) {
             // Out of the range: darker; the range itself: barely tinted, its edges lit.
             const Color dim{4, 6, 14, 150};
-            if (lit.x > r.x) ui.r().fillRect({r.x, r.y, lit.x - r.x, r.h}, dim);
-            if (lit.right() < r.right()) ui.r().fillRect({lit.right(), r.y, r.right() - lit.right(), r.h}, dim);
-            ui.r().fillRect(lit, th.accent.withAlpha(22));
+            if (lit.x > r.x) art.flat({r.x, r.y, lit.x - r.x, r.h}, 0.0f, dim);
+            if (lit.right() < r.right()) art.flat({lit.right(), r.y, r.right() - lit.right(), r.h}, 0.0f, dim);
+            art.flat(lit, 0.0f, th.accent.withAlpha(22));
         } else {
-            ui.r().fillRoundedRect(lit, ui.s(6), th.accent.withAlpha(60));
+            art.panel(lit, ui.s(6), th.accent.withAlpha(60));
         }
-        ui.r().drawRoundedRect(lit, ui.s(picture ? 3 : 6), th.accent, std::max(1.5f, ui.s(2.0f)));
+        art.rim(lit, ui.s(picture ? 3 : 6), th.accent, std::max(1.5f, ui.s(2.0f)));
         strip_.note(lit);
         // 2.95: the SOB path (the trace of the replays that hold the segments' bests), golden.
         if (const SobPath* path = path_.path()) {
@@ -208,7 +212,7 @@ private:
                 Vec2 prev = inStrip(s.points.front());
                 for (size_t i = step; i < s.points.size(); i += step) {
                     const Vec2 cur = inStrip(s.points[i]);
-                    ui.r().drawLine(prev, cur, Color{255, 214, 90, 190}, std::max(1.5f, ui.s(2.0f)));
+                    art.line(prev, cur, std::max(1.5f, ui.s(2.0f)), Color{255, 214, 90, 190});
                     prev = cur;
                 }
             }
@@ -217,8 +221,8 @@ private:
         const float lw = std::max(1.0f, ui.s(1.5f));
         for (int k = 1; k <= n_; ++k) {
             const Rect line{xOf(k) - lw * 0.5f, r.y, lw, r.h};
-            if (picture) ui.r().fillRect({line.x - lw, r.y, lw * 3.0f, r.h}, Color{4, 6, 14, 170});
-            ui.r().fillRect(line, th.textDim.withAlpha(picture ? 230 : 140));
+            if (picture) art.flat({line.x - lw, r.y, lw * 3.0f, r.h}, 0.0f, Color{4, 6, 14, 170});
+            art.flat(line, 0.0f, th.textDim.withAlpha(picture ? 230 : 140));
             strip_.note(line);
         }
         // A name on its background, measured: `x` its left (Left), its right (Right) or its middle.
@@ -229,8 +233,8 @@ private:
             float px = al == Align::Left ? x : al == Align::Right ? x - pw : x - pw * 0.5f;
             px = std::clamp(px, r.x + ui.s(2), std::max(r.x + ui.s(2), r.right() - ui.s(2) - pw));
             const Rect box{px, y, pw, ph};
-            ui.r().fillRoundedRect(box, ui.s(4), Color{8, 12, 26, 225});
-            ui.r().drawRoundedRect(box, ui.s(4), on ? th.accent : th.textDim.withAlpha(90), 1.0f);
+            art.panel(box, ui.s(4), Color{8, 12, 26, 225});
+            art.rim(box, ui.s(4), on ? th.accent : th.textDim.withAlpha(90), 1.0f);
             ui.label(text, box.center(), fs, color, Align::Center, face, VAlign::Middle);
             strip_.note(box);
         };
@@ -262,9 +266,10 @@ private:
 
     void drawGrid(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
-        ui.r().fillRoundedRect(area, ui.s(12), Color{10, 14, 30, 200});
-        ui.r().drawRoundedRect(area, ui.s(12), th.accent.withAlpha(50), 1.0f);
+        art.panel(area, ui.s(12), Color{10, 14, 30, 200});
+        art.rim(area, ui.s(12), th.accent.withAlpha(50), 1.0f);
         const float pad = ui.s(16);
         float y = area.y + pad;
         const std::string title = "RECORDS DE TOUTES LES COMBINAISONS (SEGMENTS QUI SE SUIVENT)";
@@ -307,7 +312,7 @@ private:
         const float ly = area.bottom() - pad - legendH;
         const float lf = fz(ui, 13), half = (area.w - pad * 2) * 0.5f;
         auto legend = [&](float lx, float yy, Color sw, const std::string& text) {
-            ui.r().fillRect({lx, yy - ui.s(6), ui.s(12), ui.s(12)}, sw);
+            art.flat({lx, yy - ui.s(6), ui.s(12), ui.s(12)}, 0.0f, sw);
             ui.label(ui.elide(text, FontFace::Body, lf, half - ui.s(24)), {lx + ui.s(18), yy}, lf, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
         };
         legend(area.x + pad, ly + ui.s(10), Color{140, 120, 60, 255}, "Diagonale : meilleur segment (sa part de la SOB)");
@@ -318,6 +323,7 @@ private:
 
     void drawCell(const Rect& cell, int i, int j, float tf, float sf) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const PersonalBests::Record* r = rec(i, j);
         const bool diagonal = j == i + 1;
@@ -328,10 +334,10 @@ private:
         const bool focused = ui.focused(cellName(i, j));
         Color fill = diagonal ? Color{48, 40, 16, 230} : Color{18, 26, 50, 230};
         if (gold) fill = Color{60, 48, 12, 240};
-        ui.r().fillRoundedRect(cell, ui.s(6), fill);
+        art.panel(cell, ui.s(6), fill);
         Color edge = diagonal || gold ? kGold.withAlpha(gold ? 230 : 120) : th.accent.withAlpha(40);
         if (chosen || focused) edge = th.accent;
-        ui.r().drawRoundedRect(cell, ui.s(6), edge, chosen || focused ? std::max(2.0f, ui.s(2.0f)) : 1.0f);
+        art.rim(cell, ui.s(6), edge, chosen || focused ? std::max(2.0f, ui.s(2.0f)) : 1.0f);
         const float pad = ui.s(8);
         const float room = cell.w - pad * 2;
         // The tag (PB, OR) at the top right, the time at the top left.
@@ -343,7 +349,7 @@ private:
             tagW = ui.text().measure(tag, FontFace::Bold, ui.s(sf)).x + ui.s(10);
             if (tagW < room * 0.45f) {
                 const Rect tr{cell.right() - pad - tagW, cell.y + pad, tagW, ui.s(sf + 6.0f)};
-                ui.r().fillRoundedRect(tr, ui.s(4), gold ? kGold : th.textDim.withAlpha(120));
+                art.panel(tr, ui.s(4), gold ? kGold : th.textDim.withAlpha(120));
                 ui.label(tag, tr.center(), sf, Color{20, 16, 4, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
             } else {
                 tagW = 0.0f;
@@ -380,9 +386,10 @@ private:
     /// The chosen range: its ends, its numbers, its segments, how an attempt starts, the buttons.
     void drawChosen(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
-        ui.r().fillRoundedRect(area, ui.s(12), Color{10, 14, 30, 200});
-        ui.r().drawRoundedRect(area, ui.s(12), th.accent.withAlpha(50), 1.0f);
+        art.panel(area, ui.s(12), Color{10, 14, 30, 200});
+        art.rim(area, ui.s(12), th.accent.withAlpha(50), 1.0f);
         const float pad = ui.s(18), x = area.x + pad, w = area.w - pad * 2;
         float y = area.y + pad;
         const int segs = to_ - from_;
@@ -442,7 +449,7 @@ private:
             ui.label(t, {x + w - srcW - ui.s(10), cy}, fz(ui, 15), kGold, Align::Right, FontFace::Bold, VAlign::Middle);
             if (!src.empty()) {
                 const Rect pill{x + w - srcW + ui.s(2), cy - ui.s(11), srcW - ui.s(2), ui.s(22)};
-                ui.r().drawRoundedRect(pill, ui.s(11), th.accent.withAlpha(160), 1.0f);
+                art.rim(pill, ui.s(11), th.accent.withAlpha(160), 1.0f);
                 ui.label(src, pill.center(), fz(ui, 13), th.accent, Align::Center, FontFace::Bold, VAlign::Middle);
             }
             y += rowH;
@@ -501,9 +508,10 @@ private:
 
     void statBox(const Rect& r, const std::string& head, const std::string& value, const std::string& sub, Color vc) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
-        ui.r().fillRoundedRect(r, ui.s(8), Color{14, 20, 40, 230});
-        ui.r().drawRoundedRect(r, ui.s(8), th.accent.withAlpha(50), 1.0f);
+        art.panel(r, ui.s(8), Color{14, 20, 40, 230});
+        art.rim(r, ui.s(8), th.accent.withAlpha(50), 1.0f);
         const float pad = ui.s(10), room = r.w - pad * 2;
         ui.label(ui.elide(head, FontFace::Bold, fz(ui, 12), room), {r.x + pad, r.y + ui.s(14)}, fz(ui, 12), th.textDim, Align::Left, FontFace::Bold,
                  VAlign::Middle);

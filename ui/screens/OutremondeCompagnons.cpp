@@ -1,5 +1,7 @@
 #include "ui/screens/OutremondeCompagnons.h"
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "game/gameplay/HudFade.h"
@@ -493,6 +495,7 @@ Rect OutremondeCompanions::placeHud(const UIContext& ui, const std::vector<Rect>
 }
 
 Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const std::vector<Rect>& taken, const Rect& nova) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!roles_.active()) return {};
     const Worker& k = roles_.workers().front();
     const outremonde::RoleInfo* info = k.role != Role::None ? outremonde::roleInfo(k.role) : nullptr;
@@ -503,8 +506,8 @@ Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const st
     hudFade_ = HudFade::step(hudFade_, HudFade::hides(box, nova), std::clamp(t_ - hudAt_, 0.0f, 0.1f));
     hudAt_ = t_;
     DrawGroup faded(ui.r(), hudFade_);
-    ui.r().fillRoundedRect(box, ui.s(10), Color{12, 10, 29, 215});
-    ui.r().drawRoundedRect(box, ui.s(10), Color{46, 40, 88, 255}, 1.0f);
+    art.panel(box, ui.s(10), Color{12, 10, 29, 215});
+    art.rim(box, ui.s(10), Color{46, 40, 88, 255}, 1.0f);
     std::shared_ptr<Texture> tex;
     Rect src;
     const std::string clip = std::string("role_") + info->id;
@@ -526,9 +529,9 @@ Rect OutremondeCompanions::drawHud(UIContext& ui, ResourceManager& res, const st
                                  box.y + pad + ui.text().measure(title, FontFace::Body, ui.s(titleSize)).y + ui.s(2) +
                                      ui.text().measure(state, FontFace::Body, ui.s(stateFont)).y * 0.5f);
     const Color role = k.ready() || !k.timed() ? Color{111, 213, 138, 255} : Color{242, 195, 107, 255};
-    ui.r().fillRoundedRect({tx, lineY - barH * 0.5f, barW, barH}, barH * 0.5f, Color{42, 36, 79, 255});
+    art.panel({tx, lineY - barH * 0.5f, barW, barH}, barH * 0.5f, Color{42, 36, 79, 255});
     const float fill = std::clamp(k.act == Worker::Act::Follow ? k.charge() : 1.0f, 0.0f, 1.0f);
-    if (fill > 0.02f) ui.r().fillRoundedRect({tx, lineY - barH * 0.5f, std::max(barH, barW * fill), barH}, barH * 0.5f, role);
+    if (fill > 0.02f) art.panel({tx, lineY - barH * 0.5f, std::max(barH, barW * fill), barH}, barH * 0.5f, role);
     ui.label(state, {box.right() - pad, lineY}, stateFont, ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle);
     return box;
 }

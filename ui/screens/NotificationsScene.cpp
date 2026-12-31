@@ -15,6 +15,8 @@
 #include <string_view>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Paths.h"
 #include "engine/core/UrlOpener.h"
 #include "game/GameServices.h"
@@ -134,6 +136,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         bg_.render(g_, 0.55f);
         float W = std::min(ui.screenW() - ui.s(120), ui.s(1240));
         float x0 = (ui.screenW() - W) * 0.5f;
@@ -237,17 +240,17 @@ public:
             if (card.bottom() < view.y || card.y > view.bottom()) continue;
             KindStyle k = styleOf(it.kind);
             cframe::panel(ui, card, !it.read, 12);
-            if (!it.read) ui.r().fillRoundedRect({card.x, card.y + ui.s(10), ui.s(4), card.h - ui.s(20)}, ui.s(2), k.color);
+            if (!it.read) art.panel({card.x, card.y + ui.s(10), ui.s(4), card.h - ui.s(20)}, ui.s(2), k.color);
             Vec2 ic{card.x + ui.s(52), card.y + ui.s(48)};
             ui.r().drawGlow(ic, ui.s(40), k.color.withAlpha(it.read ? 40 : 90));
-            ui.r().fillCircle(ic, ui.s(26), Color{8, 12, 26, 255});
-            ui.r().drawRing(ic, ui.s(26), ui.s(2.5f), k.color);
+            art.dot(ic, ui.s(26), Color{8, 12, 26, 255});
+            art.ring(ic, ui.s(26), ui.s(2.5f), k.color);
             if (k.glyph[0]) {
                 ui.label(k.glyph, ic, 24, k.color, Align::Center, FontFace::Bold, VAlign::Middle);
             } else {  // download arrow
-                ui.r().drawLine(ic + Vec2{0, -ui.s(11)}, ic + Vec2{0, ui.s(4)}, k.color, ui.s(3.5f));
-                ui.r().fillTriangle(ic + Vec2{-ui.s(9), ui.s(1)}, ic + Vec2{ui.s(9), ui.s(1)}, ic + Vec2{0, ui.s(11)}, k.color);
-                ui.r().fillRect({ic.x - ui.s(11), ic.y + ui.s(13), ui.s(22), ui.s(3)}, k.color);
+                art.line(ic + Vec2{0, -ui.s(11)}, ic + Vec2{0, ui.s(4)}, ui.s(3.5f), k.color);
+                art.spike(ic + Vec2{0, ui.s(1)}, ic + Vec2{0, ui.s(11)}, ui.s(18), k.color);
+                art.flat({ic.x - ui.s(11), ic.y + ui.s(13), ui.s(22), ui.s(3)}, 0.0f, k.color);
             }
             float tx = card.x + ui.s(100);
             float titleRoom = card.right() - tx - ui.s(320);
@@ -469,6 +472,7 @@ private:
 
     void drawOnline(float x0, float y, float W) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         if (!g_.online.loggedIn()) {
             ui.labelWrapped("Connectez-vous à Cosmic Online (menu En ligne) pour recevoir les notifications des créateurs que vous suivez, de vos "
                             "favoris et de vos commentaires. Le jeu reste entièrement jouable sans compte.",
@@ -531,14 +535,14 @@ private:
             const OnlineKind k = onlineKind(jstr(n, "kind"));
             bool unread = !jget<bool>(n, "read", false);
             cframe::panel(ui, card, unread, 12);
-            if (unread) ui.r().fillRoundedRect({card.x, card.y + ui.s(10), ui.s(4), card.h - ui.s(20)}, ui.s(2), k.color);
+            if (unread) art.panel({card.x, card.y + ui.s(10), ui.s(4), card.h - ui.s(20)}, ui.s(2), k.color);
             Vec2 ic{card.x + ui.s(50), card.y + ui.s(46)};
             if (n.contains("actor") && n["actor"].is_object()) {
                 ui_.drawAvatar(jstr(n["actor"], "avatar", "avatar_01"), jstr(n["actor"], "id"), {ic.x - ui.s(26), ic.y - ui.s(26), ui.s(52), ui.s(52)});
-                ui.r().drawRing(ic, ui.s(27), ui.s(2.0f), k.color);
+                art.ring(ic, ui.s(27), ui.s(2.0f), k.color);
             } else {
-                ui.r().fillCircle(ic, ui.s(26), Color{8, 12, 26, 255});
-                ui.r().drawRing(ic, ui.s(26), ui.s(2.5f), k.color);
+                art.dot(ic, ui.s(26), Color{8, 12, 26, 255});
+                art.ring(ic, ui.s(26), ui.s(2.5f), k.color);
                 ui.label(k.glyph, ic, 24, k.color, Align::Center, FontFace::Bold, VAlign::Middle);
             }
             float tx = card.x + ui.s(100);
@@ -614,6 +618,7 @@ private:
 
     void actions(const NewsCenter::Item& it, const Rect& card) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Rect b{card.right() - ui.s(296), card.y + ui.s(18), ui.s(276), ui.s(50)};
         UIContext::ButtonStyle st;
         st.small = true;
@@ -641,8 +646,8 @@ private:
                             : total > 0 ? std::clamp(static_cast<float>(static_cast<double>(got) / static_cast<double>(total)), 0.0f, 1.0f)
                                         : 0.0f;
             Rect bar{b.x, b.y + b.h * 0.72f, b.w, ui.s(8)};
-            ui.r().fillRoundedRect(bar, ui.s(4), Color{40, 50, 70, 255});
-            ui.r().fillRoundedRect({bar.x, bar.y, bar.w * k, bar.h}, ui.s(4), ui.theme().accent);
+            art.panel(bar, ui.s(4), Color{40, 50, 70, 255});
+            art.panel({bar.x, bar.y, bar.w * k, bar.h}, ui.s(4), ui.theme().accent);
         } else if (us == UpdateInstaller::State::Ready || us == UpdateInstaller::State::Launching) {
             // Started off the main thread (Windows asks the player's permission meanwhile): the main loop closes the
             // game once it started; the note below says what to do meanwhile, or what went wrong.

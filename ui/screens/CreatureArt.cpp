@@ -6,6 +6,8 @@
 #include <map>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 
 namespace cosmic {
@@ -53,8 +55,9 @@ Color times(Color a, Color b) {
 }  // namespace
 
 void drawPlanetBackdrop(GameServices& g, const std::string& planet, const Rect& dst, Color tint) {
+    HudArt art(g.ui.r(), g.ui.app().resources());
     Renderer& r = g.app.renderer();
-    r.fillRect(dst, Color{8, 11, 24, 255});
+    art.flat(dst, 0.0f, Color{8, 11, 24, 255});
     for (const BackdropLayer& l : backdropOf(g, planet))
         if (TexturePtr t = g.app.resources().texture(l.texture)) r.drawTexture(*t, nullptr, dst, times(tint, l.tint));
 }

@@ -13,6 +13,8 @@
 #include <set>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/ghost/GhostRace.h"
 #include "game/online/LevelFingerprint.h"
@@ -117,7 +119,8 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 252});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 252});
         const float m = ui.s(48);
         Rect panel{m, ui.s(36), ui.screenW() - 2 * m, ui.screenH() - ui.s(72)};
         ui.panel(panel, true, 18);
@@ -384,6 +387,7 @@ private:
 
     void drawList(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         ui.label("Replays de ce niveau", {area.x, area.y}, fz(ui, 20), th.text, Align::Left, FontFace::Bold);
         std::string count = std::to_string(rows_.size()) + (rows_.size() > 1 ? " replays" : " replay");
@@ -410,9 +414,8 @@ private:
             Rect bB{row.right() - ui.s(12) - bw, row.center().y - ui.s(20), bw, ui.s(40)};
             Rect bA{bB.x - ui.s(8) - bw, bB.y, bw, ui.s(40)};
             if (row.bottom() >= list.y && row.y <= list.bottom()) {
-                ui.r().fillRoundedRect(row, ui.s(8), isA || isB ? Color{24, 36, 66, 235} : Color{14, 20, 40, 200});
-                ui.r().drawRoundedRect(row, ui.s(8), isA ? kColorA.withAlpha(180) : isB ? kColorB.withAlpha(180) : ui.theme().border,
-                                       std::max(1.0f, ui.s(1.5f)));
+                art.panel(row, ui.s(8), isA || isB ? Color{24, 36, 66, 235} : Color{14, 20, 40, 200});
+                art.rim(row, ui.s(8), isA ? kColorA.withAlpha(180) : isB ? kColorB.withAlpha(180) : ui.theme().border, std::max(1.0f, ui.s(1.5f)));
             }
             UIContext::ButtonStyle sa = sb, sbb = sb;
             sa.selected = isA;
@@ -423,7 +426,7 @@ private:
             float tx = row.x + ui.s(16);
             if (isA || isB) {
                 Rect badge{tx, row.y + ui.s(12), ui.s(24), ui.s(24)};
-                ui.r().fillRoundedRect(badge, ui.s(5), isA ? kColorA : kColorB);
+                art.panel(badge, ui.s(5), isA ? kColorA : kColorB);
                 ui.label(isA ? "A" : "B", badge.center(), fz(ui, 15), Color{6, 12, 24, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
                 tx = badge.right() + ui.s(10);
             }
@@ -458,6 +461,7 @@ private:
 
     void drawSide(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         float y = area.y;
         ui.label("Replays comparés", {area.x, y}, fz(ui, 20), th.text, Align::Left, FontFace::Bold);
@@ -467,10 +471,10 @@ private:
             float roleH = ui.text().measureWrapped(role, FontFace::Body, ui.s(fz(ui, 14)), area.w - ui.s(24)).y;
             float h = ui.s(10) + ui.s(28) + ui.s(8) + roleH + ui.s(12);
             Rect box{area.x, y, area.w, h};
-            ui.r().fillRoundedRect(box, ui.s(8), Color{14, 20, 40, 220});
-            ui.r().drawRoundedRect(box, ui.s(8), c.withAlpha(slot >= 0 ? 200 : 80), std::max(1.0f, ui.s(1.5f)));
+            art.panel(box, ui.s(8), Color{14, 20, 40, 220});
+            art.rim(box, ui.s(8), c.withAlpha(slot >= 0 ? 200 : 80), std::max(1.0f, ui.s(1.5f)));
             Rect badge{box.x + ui.s(12), box.y + ui.s(10), ui.s(28), ui.s(28)};
-            ui.r().fillRoundedRect(badge, ui.s(6), c);
+            art.panel(badge, ui.s(6), c);
             ui.label(letter, badge.center(), fz(ui, 17), Color{6, 12, 24, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
             float tx = badge.right() + ui.s(12), room = box.right() - ui.s(12) - tx;
             float ly = badge.center().y;

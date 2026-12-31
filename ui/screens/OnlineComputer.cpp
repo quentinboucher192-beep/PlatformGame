@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Scene.h"
 #include "game/GameServices.h"
 #include "ui/online/OnlineWidgets.h"
@@ -48,6 +50,7 @@ void OnlineComputerTab::load() {
 
 void OnlineComputerTab::draw(const Rect& c) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.pushId("computer");
     const DeviceIdentity& dev = g_.online.device();
     const float gap = ui.s(14);
@@ -173,7 +176,7 @@ void OnlineComputerTab::draw(const Rect& c) {
                 const bool refused = jstr(e, "kind") == "refused";
                 std::string t = refused ? "Connexion refusée depuis un autre ordinateur" : "Compte lié à « " + jstr(e, "device_name", "cet ordinateur") + " »";
                 if (refused && !jstr(e, "country").empty()) t += " (" + ui_.countryName(jstr(e, "country")) + ")";
-                ui.r().fillCircle({rx + ui.s(5), ry + ui.s(10)}, ui.s(4), refused ? ui.theme().warm : ui.theme().accent);
+                art.dot({rx + ui.s(5), ry + ui.s(10)}, ui.s(4), refused ? ui.theme().warm : ui.theme().accent);
                 float h = ui.labelWrapped(t, {rx + ui.s(18), ry}, rw - ui.s(18), 15, ui.theme().text).y;
                 ry += h + ui.s(2);
                 ui.label(stamp(jstr(e, "at")), {rx + ui.s(18), ry + ui.s(9)}, 13, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -195,10 +198,11 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 200});
         Rect box{ui.screenW() * 0.5f - ui.s(430), ui.screenH() * 0.5f - ui.s(250), ui.s(860), ui.s(500)};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         float x = box.x + ui.s(40), w = box.w - ui.s(80), y = box.y + ui.s(34);
         ui.label("DE RETOUR EN LIGNE", {x, y + ui.s(14)}, 28, ui.theme().accent, Align::Left, FontFace::Title, VAlign::Middle);
         y += ui.s(48);
@@ -217,8 +221,8 @@ public:
         const float cw = (w - ui.s(36)) / 4.0f, ch = ui.s(110);
         for (int i = 0; i < 4; ++i) {
             Rect r{x + i * (cw + ui.s(12)), y, cw, ch};
-            ui.r().fillRoundedRect(r, ui.s(12), Color{8, 11, 24, 200});
-            ui.r().drawRoundedRect(r, ui.s(12), ui.theme().border, ui.s(1));
+            art.panel(r, ui.s(12), Color{8, 11, 24, 200});
+            art.rim(r, ui.s(12), ui.theme().border, ui.s(1));
             float fs = ui.fitFont(cells[i].value, FontFace::Title, 30, cw - ui.s(24));
             ui.label(cells[i].value, {r.x + ui.s(14), r.y + ui.s(30)}, fs, i == 2 ? ui.theme().warm : ui.theme().accent, Align::Left, FontFace::Title,
                      VAlign::Middle);

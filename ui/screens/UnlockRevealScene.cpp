@@ -7,6 +7,8 @@
 #include <cmath>
 
 #include "engine/core/Easing.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/screens/Navigation.h"
 
@@ -39,12 +41,13 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float W = ui.screenW(), H = ui.screenH(), u = std::min(W, H);
         const UnlockReveal& it = items_[index_];
         const Color glow = it.color.a ? it.color : Color{120, 200, 255, 255};
         const float fadeOut = std::clamp((kLength - t_) / 0.35f, 0.0f, 1.0f);
-        r.fillRect({0, 0, W, H}, Color{4, 6, 14, static_cast<uint8_t>(225.0f * std::min(1.0f, (t_ + (index_ > 0 ? 0.5f : 0.0f)) / 0.5f))});
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, static_cast<uint8_t>(225.0f * std::min(1.0f, (t_ + (index_ > 0 ? 0.5f : 0.0f)) / 0.5f))});
         const Vec2 c{W * 0.5f, H * 0.44f};
         const float size = u * (it.planet ? 0.36f : 0.3f);
         // All drawn with sprites (ui/events, ui/reveal): the comet, its star, the shockwave, the rays, the frame, the plate.
@@ -89,7 +92,7 @@ public:
                 // The level's window: its sky and layers, drifting at their own pace, in its jewelled frame.
                 const Rect win = Rect::fromCenter(c, {size * 1.6f * scale, size * 0.9f * scale});
                 if (win.w > 2.0f && win.h > 2.0f) {
-                    r.fillRect(win, Color{8, 12, 26, static_cast<uint8_t>(230 * fadeOut)});
+                    art.flat(win, 0.0f, Color{8, 12, 26, static_cast<uint8_t>(230 * fadeOut)});
                     r.pushClip(win);
                     for (size_t i = 0; i < it.textures.size(); ++i) {
                         auto tex = g_.app.resources().texture(it.textures[i], false);
@@ -107,7 +110,7 @@ public:
                     }
                 }
             }
-            if (t_ < kBurst + 0.25f) r.fillRect({0, 0, W, H}, Color::white().withAlphaF(0.8f * (1.0f - (t_ - kBurst) / 0.25f)));
+            if (t_ < kBurst + 0.25f) art.flat({0, 0, W, H}, 0.0f, Color::white().withAlphaF(0.8f * (1.0f - (t_ - kBurst) / 0.25f)));
         }
         // The words on their plate, measured to the screen's width.
         if (t_ > kBurst + 0.45f) {

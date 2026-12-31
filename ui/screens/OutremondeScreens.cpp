@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Easing.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -36,23 +38,24 @@ using namespace outremonde::outils;
 
 /// A slot of a container: its frame, the object's icon, how many.
 void dessinerCase(UIContext& ui, const Catalogue& cat, const Pile& pile, const Rect& r, bool choisi, bool tenu, bool rapide, float time) {
+    HudArt art(ui.r(), ui.app().resources());
     const float rad = r.w * 0.14f;
-    ui.r().fillRoundedRect(r, rad, tenu ? Color{52, 44, 20, 240} : kCase);
-    ui.r().drawRoundedRect(r, rad, tenu ? kOr : choisi ? kCyan : kBord, std::max(1.0f, (tenu || choisi) ? r.w * 0.045f : r.w * 0.02f));
+    art.panel(r, rad, tenu ? Color{52, 44, 20, 240} : kCase);
+    art.rim(r, rad, tenu ? kOr : choisi ? kCyan : kBord, std::max(1.0f, (tenu || choisi) ? r.w * 0.045f : r.w * 0.02f));
     const Objet* o = pile.vide() ? nullptr : cat.objet(pile.id);
     if (!o) return;
     const float pad = r.w * 0.12f;
     outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*o, choisi ? time : 0.0f), r.expanded(-pad));
     if (rapide) {
         const float d = r.w * 0.16f;  // the quick object: a gold corner
-        ui.r().fillRoundedRect({r.x + r.w * 0.07f, r.y + r.w * 0.07f, d, d}, d * 0.5f, kOr);
+        art.panel({r.x + r.w * 0.07f, r.y + r.w * 0.07f, d, d}, d * 0.5f, kOr);
     }
     if (pile.n > 1) {
         const std::string n = std::to_string(pile.n);
         const float size = r.w * 0.3f / ui.scale();
         const float w = width(ui, n, FontFace::Bold, size), h = lineHeight(ui, FontFace::Bold, size);
         const Rect tag{r.right() - w - r.w * 0.14f, r.bottom() - h - r.w * 0.04f, w + r.w * 0.1f, h};
-        ui.r().fillRoundedRect(tag, h * 0.3f, Color{6, 10, 22, 220});
+        art.panel(tag, h * 0.3f, Color{6, 10, 22, 220});
         ui.label(n, tag.center(), size, Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
     }
 }
@@ -73,6 +76,7 @@ bool outremondeBouton(UIContext& ui, const std::string& id, const Rect& r, const
 
 bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, OutremondeSacVue& v) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Partie* p = game.outremondePartie();
     GameWorld* world = game.world();
     if (!p || !world) return false;
@@ -172,8 +176,8 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
             const Objet* o = cat.objet(barre[static_cast<size_t>(i)]);
             const int left = o ? p->etat.sac.compte(o->id) : 0;
             const float rad = r.w * 0.14f;
-            ui.r().fillRoundedRect(r, rad, i == p->etat.choisie && o ? Color{52, 44, 20, 240} : kCase);
-            ui.r().drawRoundedRect(r, rad, i == barreVue ? kCyan : kOr.withAlpha(150), std::max(1.0f, i == barreVue ? r.w * 0.045f : r.w * 0.02f));
+            art.panel(r, rad, i == p->etat.choisie && o ? Color{52, 44, 20, 240} : kCase);
+            art.rim(r, rad, i == barreVue ? kCyan : kOr.withAlpha(150), std::max(1.0f, i == barreVue ? r.w * 0.045f : r.w * 0.02f));
             if (o) outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*o, i == barreVue ? ui.time() : 0.0f), r.expanded(-r.w * 0.16f),
                                      left > 0 ? Color::white() : Color{255, 255, 255, 80});
             const float size = r.w * 0.26f / ui.scale();
@@ -241,7 +245,7 @@ bool drawOutremondeSac(GameServices& g, GameScene& game, PauseMenu& menu, Outrem
         const bool epingle = !pile.vide() && std::find(barre.begin(), barre.end(), pile.id) != barre.end();
         dessinerCase(ui, cat, pile, cellRect(i), i == montre && barreVue < 0, i == v.tenu, epingle, ui.time());
         // A slot « en trop » (a bonus of slots gone): to empty, nothing goes in.
-        if (const Rect r = cellRect(i); i >= p->etat.sac.accueil() && i != v.tenu) ui.r().drawRoundedRect(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));
+        if (const Rect r = cellRect(i); i >= p->etat.sac.accueil() && i != v.tenu) art.rim(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));
     }
 
     // The slot shown: its name, what it does (two lines at most), then where the object held can go, the last notice or the
@@ -375,9 +379,10 @@ void dessinerVaincu(UIContext& ui, Vec2 at, float lineH, float size, float room)
 /// The card of a creature, in `p`: measured from the bottom up, the drawing takes the rest.
 void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Color teinte) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    ui.r().fillRoundedRect(p, 10.0f * u, kCase);
-    ui.r().drawRoundedRect(p, 10.0f * u, f.def->isBoss ? kOr : kBord, std::max(1.0f, 1.5f * u));
+    art.panel(p, 10.0f * u, kCase);
+    art.rim(p, 10.0f * u, f.def->isBoss ? kOr : kBord, std::max(1.0f, 1.5f * u));
     const Rect in = p.expanded(-12.0f * u);
     const float nfs = readable(ui, 24.0f), dfs = readable(ui, 16.5f);
     const float nameH = lineHeight(ui, FontFace::Bold, nfs) + 4.0f * u, lineH = lineHeight(ui, FontFace::Body, dfs) + 3.0f * u, gap = 6.0f * u;
@@ -387,7 +392,7 @@ void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Colo
         const bool dit = genre && in.h >= 2.0f * lineH;
         const Rect img{in.x, in.y, in.w, in.h - lineH - (dit ? lineH : 0.0f) - gap};
         if (img.h >= 30.0f * u) {
-            ui.r().fillRoundedRect(img, 8.0f * u, kOmbre);
+            art.panel(img, 8.0f * u, kOmbre);
             dessinerCreature(g, f, img.expanded(-6.0f * u), teinte);
         }
         if (dit) ligne(ui, genre, {in.center().x, in.bottom() - lineH * 1.5f}, dfs, in.w, f.def->isBoss ? kOr : th.textDim, FontFace::Body, Align::Center);
@@ -463,6 +468,7 @@ void dessinerFiche(GameServices& g, const Fiche& f, const Rect& p, float u, Colo
 
 void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiaireVue& v) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const std::vector<Fiche>& fiches = v.fiches;
     const float u = menu.layout().unit;
@@ -558,9 +564,9 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
                 const float tw = textes[k].empty() ? 0.0f : width(ui, textes[k], FontFace::Body, cfs);
                 const Rect r{x, bande.y, padX + pip + (tw > 0.0f ? entre + tw : 0.0f) + padX, bande.h};
                 const bool on = static_cast<int>(k) == ici, sur = ui.usingPointer() && ui.mouseOver(r);
-                ui.r().fillRoundedRect(r, r.h * 0.5f, on ? kCase : Color{20, 30, 58, 180});
-                ui.r().drawRoundedRect(r, r.h * 0.5f, on ? kCyan : sur ? th.text : kBord, std::max(1.0f, (on ? 1.5f : 1.0f) * u));
-                ui.r().fillRoundedRect({r.x + padX, r.center().y - pip * 0.5f, pip, pip}, pip * 0.5f, tete.region.color);
+                art.panel(r, r.h * 0.5f, on ? kCase : Color{20, 30, 58, 180});
+                art.rim(r, r.h * 0.5f, on ? kCyan : sur ? th.text : kBord, std::max(1.0f, (on ? 1.5f : 1.0f) * u));
+                art.panel({r.x + padX, r.center().y - pip * 0.5f, pip, pip}, pip * 0.5f, tete.region.color);
                 if (tw > 0.0f) ui.label(textes[k], {r.x + padX + pip + entre, r.center().y}, cfs, on ? th.text : th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
                 if (ui.mouseClick("bestreg" + std::to_string(k), r)) saut = static_cast<int>(k);
                 v.pastilles.push_back(r);
@@ -712,9 +718,9 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
             v.cases.push_back(cr);
             const bool on = i == v.choisi;
             const float rad = 8.0f * u;
-            ui.r().fillRoundedRect(cr, rad, f.vue ? kCase : kOmbre);
+            art.panel(cr, rad, f.vue ? kCase : kOmbre);
             const bool dore = f.def->isBoss;  // the band, a champion's case
-            ui.r().drawRoundedRect(cr, rad, on ? kCyan : dore ? kOr : kBord, std::max(1.0f, (on ? 2.5f : dore ? 2.0f : 1.0f) * u));
+            art.rim(cr, rad, on ? kCyan : dore ? kOr : kBord, std::max(1.0f, (on ? 2.5f : dore ? 2.0f : 1.0f) * u));
             if (!r.gardien) {
                 dessinerCreature(g, f, Rect{cr.x, cr.y, cr.w, 96.0f * u}.expanded(-6.0f * u), teinte(f));
                 // The band of the name is kept, even empty: a shadow tells no name.
@@ -723,7 +729,7 @@ void drawOutremondeBestiaire(GameServices& g, PauseMenu& menu, OutremondeBestiai
                     const float room = cr.w - 16.0f * u, afs = ui.fitFont("Aînée", FontFace::Bold, readable(ui, 13.0f), room, 0.8f);
                     const float aw = std::min(room, width(ui, i18n::keep(i18n::tr("Aînée")), FontFace::Bold, afs)), ah = lineHeight(ui, FontFace::Bold, afs) + 2.0f * u;
                     const Rect pr{cr.x + 4.0f * u, cr.y + 4.0f * u, aw + 8.0f * u, ah};
-                    ui.r().fillRoundedRect(pr, ah * 0.5f, Color{10, 16, 34, 220});
+                    art.panel(pr, ah * 0.5f, Color{10, 16, 34, 220});
                     ligne(ui, "Aînée", {pr.x + 4.0f * u, pr.center().y}, afs, aw, f.region.color, FontFace::Bold);
                 }
                 continue;
@@ -767,6 +773,7 @@ public:
     void render(float /*alpha*/) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Partie* p = game_.outremondePartie();
         const outremonde::Boutique* shop =
             p && boutique_ >= 0 && boutique_ < static_cast<int>(p->catalogue().boutiques().size()) ? &p->catalogue().boutiques()[static_cast<size_t>(boutique_)] : nullptr;
@@ -788,7 +795,7 @@ public:
         const int n = static_cast<int>(wares.size());
 
         const float k = std::min(1.0f, t_ / 0.2f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
         const float pad = ui.s(32);
         const float tfs = 30.0f, dfs = 17.0f, nfs = 21.0f, bfs = 19.0f;
         const float titleH = lineHeight(ui, FontFace::Title, tfs) + ui.s(6), descH = lineHeight(ui, FontFace::Body, dfs) + ui.s(10);
@@ -838,8 +845,8 @@ public:
             const bool pressed = ui.hotspot(id, r) && t_ > 0.15f;
             const bool on = ui.focused(id);
             const bool afford = p->etat.bourse >= w.o->prix;
-            ui.r().fillRoundedRect(r, ui.s(10), on ? Color{30, 56, 96, 255} : Color{16, 24, 50, 230});
-            ui.r().drawRoundedRect(r, ui.s(10), on ? kCyan : kBord, std::max(1.0f, ui.s(on ? 2.0f : 1.0f)));
+            art.panel(r, ui.s(10), on ? Color{30, 56, 96, 255} : Color{16, 24, 50, 230});
+            art.rim(r, ui.s(10), on ? kCyan : kBord, std::max(1.0f, ui.s(on ? 2.0f : 1.0f)));
             const float ic = rowH - ui.s(12);
             outremonde::icone(ui, outremonde::kIconSheet, Catalogue::cell(*w.o, on ? t_ : 0.0f), {r.x + ui.s(8), r.y + (rowH - ic) * 0.5f, ic, ic});
             // The right side first: the price, then « ×n » carried.

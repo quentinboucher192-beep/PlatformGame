@@ -11,6 +11,7 @@
 #include <memory>
 
 #include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
@@ -52,7 +53,8 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 252});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 252});
         const float m = ui.s(48);
         const Rect panel{m, ui.s(36), ui.screenW() - 2 * m, ui.screenH() - ui.s(72)};
         ui.panel(panel, true, 18);
@@ -100,6 +102,7 @@ private:
     /// else under the subtitle). Returns where the table starts.
     float drawHeader(float x, float y, float w) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         tasui::Pieces& P = tasui::pieces("history");
         const float tf = fz(ui, 17), th = ui.s(44), tg = ui.s(8);
         std::vector<float> tw;
@@ -149,7 +152,7 @@ private:
                 st.selected = cats_[i] == cat_;
                 st.fontSize = tf;
                 if (ui.button("cat" + std::to_string(i), r, tasui::categoryName(cats_[i]), st)) selectCategory(cats_[i]);
-                if (st.selected) ui.r().drawRoundedRect(r, ui.s(8), kTas, std::max(1.5f, ui.s(2.5f)));
+                if (st.selected) art.rim(r, ui.s(8), kTas, std::max(1.5f, ui.s(2.5f)));
                 P.add("tab" + std::to_string(i), r);
                 tx += tw[i] + tg;
             }
@@ -225,6 +228,7 @@ private:
 
     void drawRows(const std::vector<tas::Revision>& list, const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         tasui::Pieces& P = tasui::pieces("history");
         const float hf = fz(ui, 12);
@@ -304,8 +308,8 @@ private:
                 pendingNumber_ = r.number;
             }
             if (row.bottom() < view.y || row.y > view.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(8), r.current ? tasui::kTasDeep.withAlpha(150) : Color{14, 20, 40, 200});
-            if (r.current) ui.r().drawRoundedRect(row, ui.s(8), kTas, std::max(1.0f, ui.s(1.5f)));
+            art.panel(row, ui.s(8), r.current ? tasui::kTasDeep.withAlpha(150) : Color{14, 20, 40, 200});
+            if (r.current) art.rim(row, ui.s(8), kTas, std::max(1.0f, ui.s(1.5f)));
             const float cy = row.center().y;
             const bool other = r.state == tas::Revision::State::OtherLevel || r.state == tas::Revision::State::OtherSim;
             const Color base = other ? th.textDim : th.text;

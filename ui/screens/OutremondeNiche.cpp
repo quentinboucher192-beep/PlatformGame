@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Easing.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -54,6 +56,7 @@ public:
     void render(float /*alpha*/) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Partie* p = game_.outremondePartie();
         GameWorld* w = game_.world();
         if (!p || !w || game_.outremondeLeaving() || !outremonde::aLaNiche(*w)) {
@@ -83,10 +86,10 @@ public:
             return;
         }
         const float k = std::min(1.0f, t_ / 0.2f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
         const float H = fixed + rows * rowH + (rows - 1) * rg;
         const Rect panel{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f + (1.0f - applyEase(Ease::OutCubic, k)) * ui.s(24), W, H};
-        ui.r().fillRoundedRect(panel, ui.s(18), Color{9, 13, 28, 255});  // opaque: no text of the world shows through
+        art.panel(panel, ui.s(18), Color{9, 13, 28, 255});  // opaque: no text of the world shows through
         ui.panel(panel, true, 18);
         ui.pushId("omniche");
         const float x0 = panel.x + pad;
@@ -127,9 +130,9 @@ public:
                 jump_ = true;
             }
             const bool on = choix_ == i;
-            ui.r().fillRoundedRect(r, ui.s(10), (on ? Color{28, 44, 76, 255} : Color{14, 20, 40, 255}).withAlphaF(0.92f));
-            if (ui.focused(id)) ui.r().drawRoundedRect(r, ui.s(10), kCyan, std::max(1.0f, ui.s(2)));
-            else if (on) ui.r().drawRoundedRect(r, ui.s(10), kOr.withAlphaF(0.7f), std::max(1.0f, ui.s(1.5f)));
+            art.panel(r, ui.s(10), (on ? Color{28, 44, 76, 255} : Color{14, 20, 40, 255}).withAlphaF(0.92f));
+            if (ui.focused(id)) art.rim(r, ui.s(10), kCyan, std::max(1.0f, ui.s(2)));
+            else if (on) art.rim(r, ui.s(10), kOr.withAlphaF(0.7f), std::max(1.0f, ui.s(1.5f)));
             CompanionPose pose = o.pose;
             pose.mood = o.along ? CompanionMood::Happy : CompanionMood::Sleep;
             pose.moodTime = 1.0f + t_;

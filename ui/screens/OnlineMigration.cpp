@@ -8,6 +8,8 @@
 #include <functional>
 #include <string>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Scene.h"
 #include "game/GameServices.h"
 #include "game/online/AccountMigration.h"
@@ -38,12 +40,13 @@ std::string stamp(const std::string& iso) {
 
 /// The frame of the windows: a dark veil, a box centred, its title; returns the inside.
 Rect modalFrame(UIContext& ui, float w, float h, const std::string& kicker, const std::string& title, Color accent) {
+    HudArt art(ui.r(), ui.app().resources());
     ui.dim(Color{2, 4, 12, 205});
     w = std::min(w, ui.screenW() - ui.s(40));
     h = std::min(h, ui.screenH() - ui.s(40));
     Rect box{ui.screenW() * 0.5f - w * 0.5f, ui.screenH() * 0.5f - h * 0.5f, w, h};
-    ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-    ui.r().drawRoundedRect(box, ui.s(18), accent.withAlphaF(0.6f), ui.s(1.5f));
+    art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+    art.rim(box, ui.s(18), accent.withAlphaF(0.6f), ui.s(1.5f));
     float x = box.x + ui.s(36), cw = box.w - ui.s(72), y = box.y + ui.s(28);
     ui.label(ui.elide(kicker, FontFace::Bold, 14, cw), {x, y + ui.s(8)}, 14, accent, Align::Left, FontFace::Bold, VAlign::Middle);
     y += ui.s(24);
@@ -127,6 +130,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Rect in = modalFrame(ui, ui.s(820), ui.s(620), "SUR L'ANCIEN ORDINATEUR (" + g_.online.username() + ")", "PRÉPARER UNE MIGRATION",
                              ui.theme().warm);
         ui.pushId("migprep");
@@ -145,8 +149,8 @@ public:
             ui.label("Code de migration", {in.x, y + ui.s(8)}, 15, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
             y += ui.s(22);
             Rect codeBox{in.x, y, in.w, ui.s(84)};
-            ui.r().fillRoundedRect(codeBox, ui.s(12), Color{6, 9, 20, 230});
-            ui.r().drawRoundedRect(codeBox, ui.s(12), ui.theme().warm.withAlphaF(0.7f), ui.s(1.5f));
+            art.panel(codeBox, ui.s(12), Color{6, 9, 20, 230});
+            art.rim(codeBox, ui.s(12), ui.theme().warm.withAlphaF(0.7f), ui.s(1.5f));
             const float fs = ui.fitFont(code_, FontFace::Title, 44, codeBox.w - ui.s(40));
             ui.label(code_, codeBox.center(), fs, ui.theme().warm, Align::Center, FontFace::Title, VAlign::Middle);
             y += codeBox.h + ui.s(10);
@@ -317,6 +321,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Rect in = modalFrame(ui, ui.s(860), ui.s(620), "PROGRESSION MIGRÉE", "RESTAURER LA PROGRESSION TRANSFÉRÉE", ui.theme().accent);
         ui.pushId("restore");
         const float limit = textLimit(ui, in);
@@ -342,8 +347,8 @@ public:
         if (y + ch <= limit) {
             for (int i = 0; i < 4; ++i) {
                 Rect r{in.x + i * (cw + ui.s(12)), y, cw, ch};
-                ui.r().fillRoundedRect(r, ui.s(12), Color{8, 11, 24, 200});
-                ui.r().drawRoundedRect(r, ui.s(12), ui.theme().border, ui.s(1));
+                art.panel(r, ui.s(12), Color{8, 11, 24, 200});
+                art.rim(r, ui.s(12), ui.theme().border, ui.s(1));
                 const float fs = ui.fitFont(cells[i].value, FontFace::Title, 30, cw - ui.s(24));
                 ui.label(cells[i].value, {r.x + ui.s(14), r.y + ui.s(30)}, fs, ui.theme().accent, Align::Left, FontFace::Title, VAlign::Middle);
                 boundedText(ui, cells[i].label, r.x + ui.s(14), r.y + ui.s(56), cw - ui.s(28), r.bottom() - ui.s(4), 14, ui.theme().textDim);
@@ -440,19 +445,20 @@ private:
 
 /// A check box with its caption, reached like a button (keyboard, gamepad, mouse).
 bool tick(UIContext& ui, const std::string& name, const Rect& r, const std::string& caption, bool on, bool enabled = true) {
+    HudArt art(ui.r(), ui.app().resources());
     bool hovered = false;
     const bool clicked = enabled && ui.hotspot(name, r, &hovered);
     const bool focus = ui.focused(name);
-    if (enabled && (hovered || focus)) ui.r().fillRoundedRect(r, ui.s(6), Color{40, 60, 100, 160});
-    if (focus) ui.r().drawRoundedRect(r, ui.s(6), ui.theme().accent, ui.s(1.5f));
+    if (enabled && (hovered || focus)) art.panel(r, ui.s(6), Color{40, 60, 100, 160});
+    if (focus) art.rim(r, ui.s(6), ui.theme().accent, ui.s(1.5f));
     const float bs = ui.s(22);
     Rect box{r.x + ui.s(6), r.center().y - bs * 0.5f, bs, bs};
-    ui.r().fillRoundedRect(box, ui.s(5), on ? ui.theme().accent.withAlpha(220) : Color{20, 28, 50, 255});
-    ui.r().drawRoundedRect(box, ui.s(5), on ? ui.theme().accent : Color{120, 140, 170, 255}, ui.s(1.5f));
+    art.panel(box, ui.s(5), on ? ui.theme().accent.withAlpha(220) : Color{20, 28, 50, 255});
+    art.rim(box, ui.s(5), on ? ui.theme().accent : Color{120, 140, 170, 255}, ui.s(1.5f));
     if (on) {
         const Color ink{8, 20, 30, 255};
-        ui.r().drawLine({box.x + bs * 0.22f, box.y + bs * 0.52f}, {box.x + bs * 0.42f, box.y + bs * 0.72f}, ink, ui.s(3));
-        ui.r().drawLine({box.x + bs * 0.42f, box.y + bs * 0.72f}, {box.x + bs * 0.78f, box.y + bs * 0.30f}, ink, ui.s(3));
+        art.line({box.x + bs * 0.22f, box.y + bs * 0.52f}, {box.x + bs * 0.42f, box.y + bs * 0.72f}, ui.s(3), ink);
+        art.line({box.x + bs * 0.42f, box.y + bs * 0.72f}, {box.x + bs * 0.78f, box.y + bs * 0.30f}, ui.s(3), ink);
     }
     const float tx = box.right() + ui.s(10), room = r.right() - tx - ui.s(6);
     const float fs = ui.fitFont(caption, FontFace::Body, 16, room, 0.7f);

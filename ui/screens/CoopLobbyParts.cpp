@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <optional>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "ui/online/RaidWidgets.h"
@@ -100,18 +102,18 @@ RoomLineLayout layoutRoomLine(UIContext& ui, const Rect& row, const RoomLine& l)
 }
 
 bool drawRoomLine(UIContext& ui, const std::string& name, const Rect& row, const RoomLine& l) {
+    HudArt art(ui.r(), ui.app().resources());
     bool hovered = false, clicked = false;
     if (l.enabled) clicked = ui.hotspot(name, row, &hovered);
     const bool lit = l.enabled && (hovered || ui.focused(name));
-    Renderer& r = ui.r();
-    r.fillRoundedRect(row, ui.s(8), !l.enabled ? Color{18, 20, 34, 210} : lit ? Color{36, 56, 96, 240} : Color{16, 24, 46, 220});
-    if (lit) r.drawRoundedRect(row, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
+    art.panel(row, ui.s(8), !l.enabled ? Color{18, 20, 34, 210} : lit ? Color{36, 56, 96, 240} : Color{16, 24, 46, 220});
+    if (lit) art.rim(row, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
     const RoomLineLayout L = layoutRoomLine(ui, row, l);
     line(ui, l.host.empty() ? std::string("Un joueur") : l.host, {L.host.x, L.host.center().y}, L.hostSize, L.host.w, l.enabled ? ui.theme().text : ui.theme().textDim,
          FontFace::Bold, !l.host.empty());
     {
         const std::string places = roomPlaces(l);
-        r.fillRoundedRect(L.places, ui.s(8), l.started ? Color{70, 52, 20, 255} : Color{31, 60, 94, 255});
+        art.panel(L.places, ui.s(8), l.started ? Color{70, 52, 20, 255} : Color{31, 60, 94, 255});
         const float fs = ui.fitFont(places, FontFace::Bold, 14, L.places.w - ui.s(10), 0.75f);
         ui.label(ui.elide(places, FontFace::Bold, fs, L.places.w - ui.s(10)), L.places.center(), fs, Color{238, 240, 255, 255}, Align::Center, FontFace::Bold,
                  VAlign::Middle);
@@ -193,9 +195,9 @@ TestCardLayout layoutTestCard(UIContext& ui, const Rect& card, const TestCard& c
 }
 
 TestAnswer drawTestCard(UIContext& ui, const std::string& name, const Rect& card, const TestCard& c) {
-    Renderer& r = ui.r();
-    r.fillRoundedRect(card, ui.s(10), Color{22, 28, 60, 255});
-    r.drawRoundedRect(card, ui.s(10), raidui::kGold.withAlpha(160), std::max(1.0f, ui.s(1.0f)));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(card, ui.s(10), Color{22, 28, 60, 255});
+    art.rim(card, ui.s(10), raidui::kGold.withAlpha(160), std::max(1.0f, ui.s(1.0f)));
     const TestCardLayout L = layoutTestCard(ui, card, c);
     // « Test d'Asterion · <administrator> » (0305: or « Test de L'Horloger »; the name never translated), the time left at the right.
     {
@@ -251,12 +253,13 @@ FriendRow friendRow(UIContext& ui, const Rect& row, bool invited) {
 // ------------------------------------------------------------------ the level picker
 
 void drawPlanetHeading(UIContext& ui, const Rect& r, const std::string& planet) {
+    HudArt art(ui.r(), ui.app().resources());
     const float fs = ui.fitFont(planet, FontFace::Bold, 17, r.w * 0.6f, 0.75f);
     const std::string shown = ui.elide(planet, FontFace::Bold, fs, r.w * 0.6f);
     ui.label(shown, {r.x + ui.s(4), r.center().y}, fs, raidui::kSky, Align::Left, FontFace::Bold, VAlign::Middle);
     const float tw = ui.text().measure(shown, FontFace::Bold, ui.s(fs)).x;
     const float lx = r.x + ui.s(4) + tw + ui.s(12);
-    if (lx < r.right() - ui.s(10)) ui.r().fillRect({lx, r.center().y, r.right() - lx, std::max(1.0f, ui.s(1.0f))}, Color{57, 67, 122, 255});
+    if (lx < r.right() - ui.s(10)) art.flat({lx, r.center().y, r.right() - lx, std::max(1.0f, ui.s(1.0f))}, 0.0f, Color{57, 67, 122, 255});
 }
 
 Rect levelRowTag(UIContext& ui, const Rect& r, const std::string& tag) {
@@ -267,30 +270,30 @@ Rect levelRowTag(UIContext& ui, const Rect& r, const std::string& tag) {
 }
 
 bool drawLevelRow(UIContext& ui, const std::string& name, const Rect& r, const CoopPickRow& row, bool selected, bool theirs, const std::string& tag) {
+    HudArt art(ui.r(), ui.app().resources());
     bool hovered = false, clicked = false;
     if (!row.locked) clicked = ui.hotspot(name, r, &hovered);
     const bool lit = !row.locked && (hovered || ui.focused(name));
-    Renderer& rr = ui.r();
     Color bg = row.locked ? Color{14, 16, 30, 210} : selected ? Color{30, 70, 90, 235} : Color{16, 24, 46, 220};
     if (lit) bg = Color{36, 56, 96, 240};
-    rr.fillRoundedRect(r, ui.s(8), bg);
-    if (selected || lit) rr.drawRoundedRect(r, ui.s(8), ui.theme().accent.withAlphaF(selected ? 0.85f : 0.6f), std::max(1.0f, ui.s(1.5f)));
-    if (row.extreme) rr.fillRoundedRect({r.x + ui.s(4), r.y + ui.s(8), ui.s(4), r.h - ui.s(16)}, ui.s(2), Color{255, 93, 143, 255});
+    art.panel(r, ui.s(8), bg);
+    if (selected || lit) art.rim(r, ui.s(8), ui.theme().accent.withAlphaF(selected ? 0.85f : 0.6f), std::max(1.0f, ui.s(1.5f)));
+    if (row.extreme) art.panel({r.x + ui.s(4), r.y + ui.s(8), ui.s(4), r.h - ui.s(16)}, ui.s(2), Color{255, 93, 143, 255});
     float x = r.x + ui.s(18);
     // A locked level: a small padlock before its name.
     if (row.locked) {
         const float lw = ui.s(14), lh = ui.s(11);
         const Rect body{x, r.y + r.h * 0.3f - lh * 0.5f + ui.s(3), lw, lh};
-        rr.drawRoundedRect({body.x + ui.s(3), body.y - ui.s(7), lw - ui.s(6), ui.s(10)}, ui.s(4), ui.theme().textDim, std::max(1.0f, ui.s(1.5f)));
-        rr.fillRoundedRect(body, ui.s(2), ui.theme().textDim);
+        art.rim({body.x + ui.s(3), body.y - ui.s(7), lw - ui.s(6), ui.s(10)}, ui.s(4), ui.theme().textDim, std::max(1.0f, ui.s(1.5f)));
+        art.panel(body, ui.s(2), ui.theme().textDim);
         x += lw + ui.s(10);
     }
     const float room = r.right() - ui.s(12) - x;
     // 2.145: the tag at the right of the first line, the name shortened before it.
     const Rect tagRect = levelRowTag(ui, r, tag);
     if (!tagRect.empty()) {
-        rr.fillRoundedRect(tagRect, ui.s(8), ui.theme().accent.withAlpha(60));
-        rr.drawRoundedRect(tagRect, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.0f)));
+        art.panel(tagRect, ui.s(8), ui.theme().accent.withAlpha(60));
+        art.rim(tagRect, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.0f)));
         ui.label(tag, tagRect.center(), 13, ui.theme().text, Align::Center, FontFace::Bold, VAlign::Middle);
     }
     const float nameRoom = tagRect.empty() ? room : tagRect.x - ui.s(10) - x;

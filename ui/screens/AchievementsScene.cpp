@@ -754,7 +754,7 @@ private:
     /// down) wrapped on it and turned by `spin` about the vertical, lit from `light` (a world direction)
     /// vertex by vertex, tinted by `col`; plain `col` without a map. The far side folds onto the rim.
     void sphere(Vec2 c, float rad, Color col, V3 light, float ambient, const TexturePtr& tex = nullptr, float spin = 0.0f) {
-    HudArt art(g_.ui.r(), g_.ui.app().resources());
+    HudArt art(g_.app.renderer(), g_.app.resources());
         Renderer& r = g_.ui.r();
         if (rad < 2.5f) {
             art.dot(c, std::max(rad, 1.0f), col);
@@ -795,7 +795,7 @@ private:
 
     /// A circle of the plane (an orbit) as the camera sees it.
     void planeCircle(V3 c, float R, Color col, float thick, int segs) {
-    HudArt art(g_.ui.r(), g_.ui.app().resources());
+    HudArt art(g_.app.renderer(), g_.app.resources());
         Vec2 prev;
         float pd = 0.0f, sc = 0.0f;
         bool prevSeen = cam_.project(c + V3{R, 0.0f, 0.0f}, prev, sc, pd);

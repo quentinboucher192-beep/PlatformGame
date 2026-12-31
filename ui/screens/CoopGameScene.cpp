@@ -15,6 +15,8 @@
 #include <set>
 #include <thread>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/DiagState.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
@@ -966,8 +968,9 @@ public:
         Renderer& r = g_.app.renderer();
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         if (loadFailed_ || !world_) {
-            r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, {8, 10, 20, 255});
+            art.flat({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, 0.0f, {8, 10, 20, 255});
             ui.label("Impossible de charger le niveau", {ui.screenW() * 0.5f, ui.screenH() * 0.42f}, 40, ui.theme().danger, Align::Center,
                      FontFace::Title, VAlign::Middle);
             ui.label(loadError_, {ui.screenW() * 0.5f, ui.screenH() * 0.5f}, 24, ui.theme().text, Align::Center, FontFace::Body, VAlign::Middle);
@@ -1128,8 +1131,8 @@ public:
 
     void drawCatchUp() {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
-        r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{7, 11, 26, 255});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{7, 11, 26, 255});
         Rect box = centred(ui.s(720), ui.s(240));
         ui.panel(box, true, 16);
         const std::string title = "Retour dans la partie";
@@ -1141,8 +1144,8 @@ public:
         ui.label(t, {box.center().x, box.y + ui.s(100)}, ui.fitFont(t, FontFace::Body, 20, box.w - ui.s(48)), ui.theme().textDim, Align::Center,
                  FontFace::Body, VAlign::Middle);
         const Rect bar{box.x + ui.s(40), box.y + ui.s(140), box.w - ui.s(80), ui.s(16)};
-        r.fillRoundedRect(bar, ui.s(8), Color{4, 7, 18, 255});
-        r.fillRoundedRect({bar.x, bar.y, bar.w * k, bar.h}, ui.s(8), ui.theme().accent);
+        art.panel(bar, ui.s(8), Color{4, 7, 18, 255});
+        art.panel({bar.x, bar.y, bar.w * k, bar.h}, ui.s(8), ui.theme().accent);
         const std::string note = "Vous réapparaîtrez près de l'équipe dès que votre jeu sera à jour.";
         ui.label(note, {box.center().x, box.y + ui.s(196)}, ui.fitFont(note, FontFace::Body, 16, box.w - ui.s(48)), ui.theme().textDim, Align::Center,
                  FontFace::Body, VAlign::Middle);
@@ -1366,6 +1369,7 @@ public:
 
     void drawEnd() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 10, 190});
         const int n = world_->teamSize();
         // 2.131: online and on the local network, « Rejouer » asks the relay for the same level again with the same team
@@ -1415,7 +1419,7 @@ public:
         for (int i = 0; i < n; ++i) {
             const float route = trackers_.size() > static_cast<size_t>(i) ? trackers_[static_cast<size_t>(i)].progress().route : 0.0f;
             const std::string t = setup_.seats[static_cast<size_t>(i)].name + " · itinéraire " + std::to_string(static_cast<int>(std::floor(route * 100.0f))) + " %";
-            ui.r().fillCircle({box.x + ui.s(60), y}, ui.s(7), setup_.seats[static_cast<size_t>(i)].color);
+            art.dot({box.x + ui.s(60), y}, ui.s(7), setup_.seats[static_cast<size_t>(i)].color);
             float room = box.w - ui.s(140);
             if (rematch) {
                 std::string status;

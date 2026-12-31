@@ -14,7 +14,7 @@ class UIContext;
 struct LevelRatingInfo;
 
 /// A five-pointed star (the game's fonts have no star glyph): filled, or its outline.
-void drawRatingStar(Renderer& r, Vec2 center, float radius, Color color, bool filled);
+void drawRatingStar(UIContext& ui, Vec2 center, float radius, Color color, bool filled);
 
 /// "4,3 ★ · 128 notes" (or "aucune note pour l'instant") from `leftMid` (vertically centred),
 /// at font size `size` (unscaled), shrunk to fit `maxWidth`. Returns the width drawn.

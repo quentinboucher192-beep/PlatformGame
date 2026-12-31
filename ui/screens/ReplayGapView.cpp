@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
@@ -68,7 +69,8 @@ const GapSample* sampleNear(const GapCurve& c, double t) {
 }
 
 void dashedV(Renderer& r, float x, float y0, float y1, Color c, float dash, float w) {
-    for (float y = y0; y < y1; y += dash * 2.0f) r.fillRect({x - w * 0.5f, y, w, std::min(dash, y1 - y)}, c);
+    HudArt art(r);
+    for (float y = y0; y < y1; y += dash * 2.0f) art.flat({x - w * 0.5f, y, w, std::min(dash, y1 - y)}, 0.0f, c);
 }
 
 /// Triangles gathered for one draw (the curve's area and its line: thousands of them).
@@ -121,6 +123,7 @@ std::string distanceWords(float metres, bool compare) {
 }
 
 ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
+    HudArt art(ui.r(), ui.app().resources());
     ChartOut out;
     const UITheme& th = ui.theme();
     Renderer& r = ui.r();
@@ -157,7 +160,7 @@ ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
     auto xOf = [&](double t) { return plot.x + plot.w * static_cast<float>(std::clamp(t / end, 0.0, 1.0)); };
     auto yOf = [&](float v) { return zeroY - std::clamp(v / lim, -1.0f, 1.0f) * half; };
 
-    r.fillRoundedRect(plot, ui.s(6), Color{10, 16, 32, 215});
+    art.panel(plot, ui.s(6), Color{10, 16, 32, 215});
     // Axis labels (the extremes only when they have room apart from zero's).
     ui.label(zero, {plot.x - ui.s(6), zeroY}, af, th.textDim, Align::Right, FontFace::Body, VAlign::Middle);
     if (half >= lh * 1.1f) {
@@ -167,9 +170,9 @@ ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
     // Shaded windows (a measure A → B), under everything.
     for (const auto& [a, b] : s.windows) {
         const float x0 = xOf(a), x1 = xOf(b);
-        if (x1 > x0) r.fillRect({x0, plot.y, x1 - x0, curveBottom - plot.y}, kWindow.withAlpha(48));
+        if (x1 > x0) art.flat({x0, plot.y, x1 - x0, curveBottom - plot.y}, 0.0f, kWindow.withAlpha(48));
     }
-    r.fillRect({plot.x, zeroY - std::max(0.5f, ui.s(0.5f)), plot.w, std::max(1.0f, ui.s(1))}, th.textDim.withAlpha(110));
+    art.flat({plot.x, zeroY - std::max(0.5f, ui.s(0.5f)), plot.w, std::max(1.0f, ui.s(1))}, 0.0f, th.textDim.withAlpha(110));
 
     // Checkpoints: dashed lines, their names at the bottom, each in the room before the next.
     for (size_t i = 0; i < s.checkpoints.size(); ++i) {
@@ -190,8 +193,8 @@ ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
                  FontFace::Body, VAlign::Bottom);
     }
     const float tick = ui.s(6), tw = std::max(1.0f, ui.s(2));
-    for (double t : s.topTicks) r.fillRect({xOf(t) - tw * 0.5f, plot.y, tw, tick}, s.topColor);
-    for (double t : s.bottomTicks) r.fillRect({xOf(t) - tw * 0.5f, curveBottom - tick, tw, tick}, s.bottomColor);
+    for (double t : s.topTicks) art.flat({xOf(t) - tw * 0.5f, plot.y, tw, tick}, 0.0f, s.topColor);
+    for (double t : s.bottomTicks) art.flat({xOf(t) - tw * 0.5f, curveBottom - tick, tw, tick}, 0.0f, s.bottomColor);
 
     // The curve.
     if (have) {
@@ -232,10 +235,10 @@ ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
                 if (prevOk) {
                     const float len = (p - prev).length();
                     const Vec2 d = len > 0.0f ? (p - prev) / len : Vec2{};
-                    for (float a = 0.0f; a < len; a += ui.s(10)) r.drawLine(prev + d * a, prev + d * std::min(len, a + ui.s(5)), line.withAlpha(110), 1.0f);
+                    for (float a = 0.0f; a < len; a += ui.s(10)) art.line(prev + d * a, prev + d * std::min(len, a + ui.s(5)), 1.0f, line.withAlpha(110));
                 }
-                r.fillCircle(p, ui.s(4.5f), v > 0.0f ? kBehind : v < 0.0f ? kAhead : th.text);
-                r.drawCircle(p, ui.s(4.5f), line, 1.0f);
+                art.dot(p, ui.s(4.5f), v > 0.0f ? kBehind : v < 0.0f ? kAhead : th.text);
+                art.ring(p, ui.s(4.5f), 1.0f, line);
                 prev = p;
                 prevOk = true;
             }
@@ -251,12 +254,12 @@ ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
 
     // The cursor: the instant shown.
     const float cx = xOf(s.cursor);
-    r.fillRect({cx - std::max(0.75f, ui.s(0.75f)), plot.y, std::max(1.5f, ui.s(1.5f)), curveBottom - plot.y}, Color{255, 255, 255, 170});
+    art.flat({cx - std::max(0.75f, ui.s(0.75f)), plot.y, std::max(1.5f, ui.s(1.5f)), curveBottom - plot.y}, 0.0f, Color{255, 255, 255, 170});
     float cv = 0.0f;
     if (s.cursorSample && valueOf(*s.cursorSample, s.distance, cv)) {
         const Vec2 p{cx, yOf(cv)};
-        r.fillCircle(p, ui.s(6), Color{255, 255, 255, 235});
-        r.fillCircle(p, ui.s(4), cv > 0.0f ? kBehindText : cv < 0.0f ? kAheadText : th.text);
+        art.dot(p, ui.s(6), Color{255, 255, 255, 235});
+        art.dot(p, ui.s(4), cv > 0.0f ? kBehindText : cv < 0.0f ? kAheadText : th.text);
     }
     if (!have && !s.message.empty()) {
         // No curve: the message on a plate over the zero line's middle (no line crosses it).
@@ -264,8 +267,8 @@ ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
         const std::string m = ui.elide(s.message, FontFace::Body, mf, plot.w - ui.s(40));
         const Vec2 sz = ui.text().measure(m, FontFace::Body, ui.s(mf));
         const Rect plate{plot.center().x - sz.x * 0.5f - ui.s(10), zeroY - sz.y * 0.5f - ui.s(4), sz.x + ui.s(20), sz.y + ui.s(8)};
-        r.fillRoundedRect(plate, ui.s(5), Color{10, 16, 32, 255});
-        r.drawRoundedRect(plate, ui.s(5), th.border, 1.0f);
+        art.panel(plate, ui.s(5), Color{10, 16, 32, 255});
+        art.rim(plate, ui.s(5), th.border, 1.0f);
         ui.label(m, {plot.center().x, zeroY}, mf, th.textDim, Align::Center, FontFace::Body, VAlign::Middle);
     }
 
@@ -299,8 +302,8 @@ ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
         Rect box{x + ui.s(10), plot.y + ui.s(4), w, h};
         if (box.right() > plot.right() - ui.s(4)) box.x = x - ui.s(10) - w;
         if (box.x >= plot.x + ui.s(4) && box.bottom() <= curveBottom) {
-            r.fillRoundedRect(box, ui.s(6), Color{8, 12, 26, 240});
-            r.drawRoundedRect(box, ui.s(6), th.accent.withAlpha(150), std::max(1.0f, ui.s(1.2f)));
+            art.panel(box, ui.s(6), Color{8, 12, 26, 240});
+            art.rim(box, ui.s(6), th.accent.withAlpha(150), std::max(1.0f, ui.s(1.2f)));
             float ty = box.y + ui.s(5) + rowH * 0.5f;
             const float lx = box.x + ui.s(10), rx = box.right() - ui.s(10);
             ui.label(title, {lx, ty}, tf, th.text, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -340,7 +343,7 @@ ChartOut drawChart(UIContext& ui, const Rect& area, const ChartSpec& s) {
         const float x = xOf(t);
         const float left = t == 0.0 ? x : x - w * 0.5f;
         if (left < lastRight + ui.s(12) || left + w > chronoLeft - ui.s(16)) continue;
-        r.fillRect({x - 0.5f, plot.bottom(), 1.0f, ui.s(3)}, th.textDim.withAlpha(140));
+        art.flat({x - 0.5f, plot.bottom(), 1.0f, ui.s(3)}, 0.0f, th.textDim.withAlpha(140));
         ui.label(l, {left, ay}, af, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
         lastRight = left + w;
     }

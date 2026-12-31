@@ -8,6 +8,8 @@
 #include <optional>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Random.h"
 #include "engine/core/Tasks.h"
 #include "game/GameServices.h"
@@ -29,13 +31,14 @@ namespace {
 const Color kMedalColors[5] = {{120, 130, 150, 255}, {205, 127, 50, 255}, {205, 215, 230, 255}, {255, 210, 90, 255}, {150, 240, 255, 255}};
 
 void drawStars(UIContext& ui, int count, float time, float diff) {
+    HudArt art(ui.r(), ui.app().resources());
     for (int i = 0; i < count; ++i) {
         uint32_t h = hash2(i, 17, 3);
         float x = (h % 10000) / 10000.0f * ui.screenW();
         float y = ((h >> 12) % 10000) / 10000.0f * ui.screenH();
         float tw = 0.5f + 0.5f * std::sin(time * (1.0f + (h % 7) * 0.3f) + i);
         float sz = 1.0f + (h % 3) * diff;
-        ui.r().fillRect({x, y, sz, sz}, Color{200, 230, 255, static_cast<uint8_t>(80 + 120 * tw)});
+        art.flat({x, y, sz, sz}, 0.0f, Color{200, 230, 255, static_cast<uint8_t>(80 + 120 * tw)});
     }
 }
 
@@ -86,6 +89,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const cstyle::Motion mo = motion();
         const PlanetMapLayout L = PlanetMapLayout::compute(ui.screenW(), ui.screenH());
@@ -105,7 +109,7 @@ public:
             for (int q = 0; q <= seg; ++q) {
                 float a = 2 * kPi * q / seg;
                 Vec2 s = toScreen({std::cos(a) * p->orbitRadius, std::sin(a) * p->orbitRadius * 0.42f});
-                if (q > 0) r.drawLine(pts.back(), s, Color{120, 160, 220, 55}, std::max(1.0f, 1.5f * k));
+                if (q > 0) art.line(pts.back(), s, std::max(1.0f, 1.5f * k), Color{120, 160, 220, 55});
                 pts.push_back(s);
             }
         }
@@ -127,7 +131,7 @@ public:
             float size = 130 * k * p->size * depth * (i == selected_ ? 1.15f : 1.0f);
             if (i == selected_) {
                 float pulse = 0.8f + 0.2f * std::sin(t_ * 3.0f);
-                r.drawRing(sp, size * 0.62f, std::max(1.5f, 3 * k), p->color.withAlphaF(0.7f * pulse));
+                art.ring(sp, size * 0.62f, std::max(1.5f, 3 * k), p->color.withAlphaF(0.7f * pulse));
                 r.drawGlow(sp, size * 1.3f, p->atmosphere.withAlphaF(0.5f));
             }
             bool star = p->orbitRadius <= 0.0f;  // the sun itself (drawn above), opened at the end
@@ -276,6 +280,7 @@ public:
     /// done, description, medals; « Explorer » under it.
     void drawInfo(const PlanetData& p, const PlanetMapLayout& L, const cstyle::Motion& mo) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float u = L.unit;
         bool unlocked = g_.progression.planetUnlocked(p, g_.content);
         card_.begin(ui, L.card, t_, u, mo);
@@ -288,7 +293,7 @@ public:
                 if (tw / th > br.w / br.h) src.w = th * br.w / br.h, src.x = (tw - src.w) * 0.5f;
                 else src.h = tw * br.h / br.w, src.y = (th - src.h) * 0.5f;
                 r.drawTexture(*b, &src, br);
-                r.drawRect(br, p.color.withAlpha(150), std::max(1.0f, u));
+                art.rim(br, 0.0f, p.color.withAlpha(150), std::max(1.0f, u));
             }
         } else if (auto tex = g_.app.resources().texture(p.illustration, false)) {
             const float s = std::min(L.banner.w, L.banner.h) * 0.9f;
@@ -477,6 +482,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const cstyle::Motion mo = motion();
         const LevelSelectLayout L = LevelSelectLayout::compute(ui.screenW(), ui.screenH());
         const float u = L.unit;
@@ -532,8 +538,8 @@ public:
                     const float w = ui.text().measure(b, FontFace::Bold, fs).x + 12.0f * pu;
                     if (w > right - room.x) return;
                     const Rect pr{right - w, cy1 - h * 0.5f, w, h};
-                    ui.r().fillRoundedRect(pr, h * 0.5f, c.withAlpha(46));
-                    ui.r().drawRoundedRect(pr, h * 0.5f, c.withAlpha(200), std::max(1.0f, pu));
+                    art.panel(pr, h * 0.5f, c.withAlpha(46));
+                    art.rim(pr, h * 0.5f, c.withAlpha(200), std::max(1.0f, pu));
                     ui.label(b, pr.center(), fs / ui.scale(), c, Align::Center, FontFace::Bold, VAlign::Middle);
                     right = pr.x - 6.0f * pu;
                 };
@@ -600,6 +606,7 @@ public:
     /// The mouse over a portrait shows the boss's name under it.
     void drawBosses(float left, float right, float cy, float box, float gap) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const int n = static_cast<int>(cachedBosses_.size());
         {
             // Few bosses and room enough: each portrait with its name (on its left).
@@ -612,8 +619,8 @@ public:
                     Vec2 ns = ui.label(d->name, {x, cy}, nf, ui.theme().warm, Align::Left, FontFace::Bold, VAlign::Middle);
                     x += ns.x + ngap;
                     Rect b{x, cy - box * 0.5f, box, box};
-                    ui.r().fillRoundedRect(b, ui.s(8), Color{12, 16, 32, 230});
-                    ui.r().drawRoundedRect(b, ui.s(8), ui.theme().warm.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+                    art.panel(b, ui.s(8), Color{12, 16, 32, 230});
+                    art.rim(b, ui.s(8), ui.theme().warm.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
                     drawCreature(g_, *d, b.expanded(-ui.s(3)), t_, Color::white());
                     x += box + gap * 2.0f;
                 }
@@ -630,8 +637,8 @@ public:
         Rect hoverBox;
         for (int i = 0; i < shown; ++i) {
             Rect b{x, cy - box * 0.5f, box, box};
-            ui.r().fillRoundedRect(b, ui.s(8), Color{12, 16, 32, 230});
-            ui.r().drawRoundedRect(b, ui.s(8), frame, std::max(1.0f, ui.s(1.5f)));
+            art.panel(b, ui.s(8), Color{12, 16, 32, 230});
+            art.rim(b, ui.s(8), frame, std::max(1.0f, ui.s(1.5f)));
             drawCreature(g_, *cachedBosses_[static_cast<size_t>(i)], b.expanded(-ui.s(3)), t_, Color::white());
             if (b.contains(ui.input().mousePos())) {
                 hovered = cachedBosses_[static_cast<size_t>(i)];
@@ -641,8 +648,8 @@ public:
         }
         if (n > shown) {
             Rect b{x, cy - box * 0.5f, box, box};
-            ui.r().fillRoundedRect(b, ui.s(8), Color{12, 16, 32, 230});
-            ui.r().drawRoundedRect(b, ui.s(8), frame, std::max(1.0f, ui.s(1.5f)));
+            art.panel(b, ui.s(8), Color{12, 16, 32, 230});
+            art.rim(b, ui.s(8), frame, std::max(1.0f, ui.s(1.5f)));
             std::string more = "+" + std::to_string(n - shown);
             ui.label(more, b.center(), ui.fitFont(more, FontFace::Bold, 20, box - ui.s(8)), ui.theme().warm, Align::Center, FontFace::Bold, VAlign::Middle);
         }
@@ -651,8 +658,8 @@ public:
             Vec2 sz = ui.text().measure(hovered->name, FontFace::Bold, ui.s(fs));
             Rect tip{std::min(hoverBox.center().x - sz.x * 0.5f - ui.s(10), right - sz.x - ui.s(20)), hoverBox.bottom() + ui.s(6), sz.x + ui.s(20),
                      sz.y + ui.s(10)};
-            ui.r().fillRoundedRect(tip, ui.s(6), Color{8, 12, 26, 245});
-            ui.r().drawRoundedRect(tip, ui.s(6), frame, std::max(1.0f, ui.s(1.0f)));
+            art.panel(tip, ui.s(6), Color{8, 12, 26, 245});
+            art.rim(tip, ui.s(6), frame, std::max(1.0f, ui.s(1.0f)));
             ui.label(hovered->name, tip.center(), fs, ui.theme().text, Align::Center, FontFace::Bold, VAlign::Middle);
         }
     }
@@ -662,6 +669,7 @@ public:
     /// and the diamonds Fantômes… and Touches… under it.
     void drawDetails(const LevelEntry& l, const LevelSelectLayout& L, const cstyle::Motion& mo) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float u = L.unit;
         if (cachedId_ != l.id) {
             cachedId_ = l.id;
@@ -716,8 +724,8 @@ public:
             const float pfs = 15, ph = ui.s(26);
             const float pw = ui.text().measure(tag, FontFace::Bold, ui.s(pfs)).x + ui.s(18);
             const Rect pr{x, cy - ph * 0.5f, pw, ph};
-            ui.r().fillRoundedRect(pr, ph * 0.5f, c.withAlpha(46));
-            ui.r().drawRoundedRect(pr, ph * 0.5f, c.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
+            art.panel(pr, ph * 0.5f, c.withAlpha(46));
+            art.rim(pr, ph * 0.5f, c.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
             ui.label(tag, pr.center(), pfs, c, Align::Center, FontFace::Bold, VAlign::Middle);
             float mx = pr.right() + ui.s(14);
             const float end = x + inner;
@@ -733,8 +741,8 @@ public:
                     break;
                 }
                 const Rect b{mx, cy - box * 0.5f, box, box};
-                ui.r().fillRoundedRect(b, ui.s(8), Color{12, 16, 32, 230});
-                ui.r().drawRoundedRect(b, ui.s(8), c.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+                art.panel(b, ui.s(8), Color{12, 16, 32, 230});
+                art.rim(b, ui.s(8), c.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
                 drawCreature(g_, d, b.expanded(-ui.s(3)), t_, Color::white());
                 const float tx = b.right() + ui.s(8), room = std::max(0.0f, std::min(tw, end - more - tx));
                 ui.label(ui.elide(d.name, FontFace::Bold, 18, room), {tx, cy - ui.s(1)}, 18, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Bottom);
