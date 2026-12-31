@@ -501,6 +501,17 @@ cette suite.
 suites livrées ; les régions fermées à leur ouverture ; `Monde::lire` gardé ; le film de l'Outremonde
 (`story_outremonde.py`, `outremonde_film.py`) redessine le monde entier et suit sa taille.
 
+### Notes du 31 décembre
+
+* Nuages : 18 paires clé-coffre prévues dans la suite, 13 coffres posés. Les 5 autres salles n'ont aucun nuage fixe (leurs
+  passages prennent tout) : rien n'y tient un coffre sans gêner un passage. Les clés de bronze ouvrent tout coffre de bois :
+  une clé de plus se dépense ailleurs (les Nuages livrés en ont déjà 11 pour 10 coffres).
+* Repère propre aux fichiers lointains : pas encore utile. Un `float` reste au 1/64 de pixel jusqu'à 262 144 px (≈ 409 rangs) ;
+  le monde entier à 800 salles par région descend à ≈ 170 000 px.
+* Les embuscades lisent les objets de leur salle par un index (le monde livré : 2 min 51 au lieu de 3 min 40, identique) ; les
+  deux tiers du temps restant sont dans `outremonde_secrets.poser` (signalé à sa session).
+* `--ouvrir ciel` (seul, ou avec archipel, cité et jardins) va jusqu'au bout.
+
 ### Les salles cachées accrochées (pour la session des secrets, 31 décembre)
 
 `outremonde_secrets.cachees(G)`, si le module la définit, est appelée une fois, après l'arbre de la dernière livraison et
