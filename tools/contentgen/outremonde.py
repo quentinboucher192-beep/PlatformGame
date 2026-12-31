@@ -91,6 +91,7 @@ from bosses import _atk  # noqa: E402
 from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
 import outremonde_nuages_boss  # noqa: E402  (2.240: the bosses of the Mer de nuages, their own module)
 from outremonde_durcir import durcir  # noqa: E402  (30 décembre : les créatures ordinaires, plus dangereuses)
+import outremonde_boss_durs  # noqa: E402  (simulation 57 : les gardiens et champions, bien plus durs)
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
@@ -3084,6 +3085,7 @@ def main():
                 racines_plus_loin(d)
             cri_de_region(d, region)
             durcir(d, region)
+            outremonde_boss_durs.durcir(d)
             with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False, indent=2)
                 f.write("\n")
@@ -3103,6 +3105,8 @@ def main():
         print(d["id"], "PV", d["hp"], "monture", d["mount"]["kind"], "région", d["outremonde"])
     # 30 décembre : l'Archipel des lunes, son module à lui (tools/contentgen/outremonde_archipel.py).
     ecrire_archipel()
+    # Simulation 57 : les champions des Racines sans générateur, durcis depuis leur fiche gardée.
+    outremonde_boss_durs.ecrire_sans_generateur(DATA)
 
 
 def ecrire_archipel():
@@ -3110,6 +3114,7 @@ def ecrire_archipel():
     for d in outremonde_archipel.toutes():
         d["outremonde"] = "archipel"
         durcir(d, "archipel")
+        outremonde_boss_durs.durcir(d)
         with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
             f.write("\n")
