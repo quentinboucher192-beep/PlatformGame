@@ -1,6 +1,11 @@
 {
+  "2.244.0": [
+    "La Mer de nuages s'étend : 1 013 salles au lieu de 97, dans une suite sous le monde reliée à la région par un tuyau lointain, avec 18 coffres de plus, toujours sans aucun sol.",
+    "Les recoins à forme se cachent pour de bon : chaque chambre est couverte d'un faux mur de la roche de sa salle, qui ne s'efface que quand Nova passe derrière, et la rigole de la Boule n'apparaît qu'une fois qu'une Boule y a roulé.",
+    "Une salle cachée de plus aux Racines, derrière un mur que seule la forme Mini franchit."
+  ],
   "2.243.0": [
-    "Les Lacs du dessous s'étendent : 866 salles au lieu de 44, sur trois fichiers reliés par des tuyaux, avec leurs coffres, leurs clés et leurs grandes salles.",
+    "Les Lacs du dessous s'étendent : 866 salles au lieu de 44, sur trois fichiers reliés par des tuyaux.",
     "72 salles cachées s'ouvrent dans les murs des salles de cinq régions : une entrée camouflée qu'une forme seule franchit, une chambre d'éclats, puis un secret dans le secret qu'une autre forme ouvre, un cœur de cristal au fond. La poussière et la Boussole des secrets sont les seuls indices.",
     "Les boss de la campagne frappent bien plus fort : poison, brûlure, ralentissement ou paralysie selon la planète, plus de corps à corps et plus de points de vie. Chaque attaque reste annoncée, et le premier gardien de Sylvanox ne change pas.",
     "Les classements des 24 niveaux de ces boss repartent à zéro.",

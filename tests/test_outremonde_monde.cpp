@@ -2,6 +2,7 @@
 // game/outremonde/Monde.h) — it agrees with the files it names, a damaged one is refused, the game goes without it.
 
 #include <algorithm>
+#include <iterator>
 #include <string>
 
 #include "engine/core/FileUtil.h"
@@ -54,7 +55,7 @@ TEST_CASE("outremonde monde: the index names every file of the world and agrees 
     // The world of today (2.208, step 5): the Seuil and the Racines, then the Racines' depths below them, then (2.235)
     // the Mer de nuages below those, then (2.240) the Sables creux, the Forge noyée, the Conduits and the Lacs du dessous,
     // each below the one before — one frame (the same corner), the rock between two files in both.
-    CHECK(m->fichiers.size() == 9);  // 2.243: the Lacs grow by two files below their grid (lacs_2, lacs_3)
+    CHECK(m->fichiers.size() == 12);  // 2.243: the Lacs grow by two files below their grid (lacs_2, lacs_3); 2.244: the Clouds by three (nuages_2..4)
     CHECK((m->fichiers[0].origine == Vec2{-6.0f * 1152.0f, 0.0f}));  // 2.200.0: the world grew six rooms to the left
     CHECK(m->fichiers[1].origine == m->fichiers[0].origine);
     CHECK(m->fichiers[1].rect.y == m->fichiers[0].rect.bottom() - 32.0f);
@@ -62,12 +63,19 @@ TEST_CASE("outremonde monde: the index names every file of the world and agrees 
     CHECK(m->fichiers[2].origine == m->fichiers[0].origine);
     CHECK(m->fichiers[2].rect.y == m->fichiers[1].rect.bottom() - 32.0f);
     CHECK(m->fichiers[2].regions == std::vector<std::string>{"nuages"});
-    const char* const below[] = {"sables", "forge", "conduits", "lacs"};
-    for (size_t i = 3; i < m->fichiers.size() && i < 7; ++i) {
-        CHECK(m->fichiers[i].origine == m->fichiers[0].origine);
-        CHECK(m->fichiers[i].rect.y == m->fichiers[i - 1].rect.bottom() - 32.0f);
-        CHECK(m->fichiers[i].regions == std::vector<std::string>{below[i - 3]});
-        CHECK(m->fichierDe(below[i - 3]) == &m->fichiers[i]);
+    // The index lists a region's files together, not top to bottom (2.244: nuages_2..4 lie below lacs_3): the stack by id.
+    const char* const stack[] = {"nuages", "sables", "forge", "conduits", "lacs", "lacs_2", "lacs_3", "nuages_2", "nuages_3", "nuages_4"};
+    for (size_t i = 1; i < std::size(stack); ++i) {
+        const auto* f = m->fichier(stack[i]);
+        const auto* above = m->fichier(stack[i - 1]);
+        CHECK(f != nullptr && above != nullptr);
+        if (!f || !above) continue;
+        CHECK(f->origine == m->fichiers[0].origine);
+        CHECK(f->rect.y == above->rect.bottom() - 32.0f);
+        if (i <= 4) {
+            CHECK(f->regions == std::vector<std::string>{stack[i]});
+            CHECK(m->fichierDe(stack[i]) == f);
+        }
     }
     CHECK(m->regions.size() == 7);
     CHECK(m->fichierDe("nuages") == &m->fichiers[2]);

@@ -13971,6 +13971,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -20597,6 +20600,22 @@
    "fr": "Ce tuyau est bouché : rien ne passe pour l'instant.",
    "where": [
     "ui/screens/GameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Ce tuyau mène plus loin dans la Mer de nuages : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau ramène vers le reste de la Mer de nuages : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json"
    ]
   },
   {
@@ -35308,7 +35327,10 @@
   {
    "fr": "Des nuages qui ne tiennent qu'un temps !",
    "where": [
-    "data/outremonde/nuages.json"
+    "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json"
    ]
   },
   {
@@ -38504,6 +38526,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -38654,6 +38679,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -50427,6 +50455,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -61950,6 +61981,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -63730,6 +63764,9 @@
     "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/objets.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -64463,6 +64500,9 @@
     "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/objets.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -64514,6 +64554,12 @@
   },
   {
    "fr": "La Mer de nuages n'a plus de sol : au bas de chaque salle, un trou noir aspire qui y tombe. Nova perd un cœur et revient sur le dernier nuage sûr ; il ne reste que de petits seuils de nuage devant les passages et sous la balise.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages s'étend : 1 013 salles au lieu de 97, dans une suite sous le monde reliée à la région par un tuyau lointain, avec 18 coffres de plus, toujours sans aucun sol.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -70047,6 +70093,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json"
@@ -71952,6 +72001,9 @@
     "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -73890,6 +73942,9 @@
     "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -74830,6 +74885,9 @@
     "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -74856,7 +74914,7 @@
    ]
   },
   {
-   "fr": "Les Lacs du dessous s'étendent : 866 salles au lieu de 44, sur trois fichiers reliés par des tuyaux, avec leurs coffres, leurs clés et leurs grandes salles.",
+   "fr": "Les Lacs du dessous s'étendent : 866 salles au lieu de 44, sur trois fichiers reliés par des tuyaux.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75480,6 +75538,9 @@
     "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -75537,6 +75598,12 @@
   },
   {
    "fr": "Les rapports de plantage et de blocage contiennent désormais tout ce qu'il faut pour corriger : piles d'appels avec les noms des fonctions (le PDB est installé avec le jeu), pile du fil principal pendant un blocage, piles de tous les fils, type et message de l'exception, accès mémoire en cause, registres, message d'une assertion, minidump complet.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les recoins à forme se cachent pour de bon : chaque chambre est couverte d'un faux mur de la roche de sa salle, qui ne s'efface que quand Nova passe derrière, et la rigole de la Boule n'apparaît qu'une fois qu'une Boule y a roulé.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75826,6 +75893,9 @@
     "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/objets.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -124626,6 +124696,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -131650,6 +131723,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json"
@@ -131724,6 +131800,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json"
@@ -131738,6 +131817,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json"
@@ -131752,6 +131834,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json"
@@ -131766,6 +131851,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json"
@@ -131892,6 +131980,9 @@
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/sables.json"
    ]
@@ -132637,7 +132728,10 @@
   {
    "fr": "Une colonne de vent !",
    "where": [
-    "data/outremonde/nuages.json"
+    "data/outremonde/nuages.json",
+    "data/outremonde/nuages_2.json",
+    "data/outremonde/nuages_3.json",
+    "data/outremonde/nuages_4.json"
    ]
   },
   {
@@ -133829,6 +133923,12 @@
    "fr": "Une salle cachée dans les racines !",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Une salle cachée de plus aux Racines, derrière un mur que seule la forme Mini franchit.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
