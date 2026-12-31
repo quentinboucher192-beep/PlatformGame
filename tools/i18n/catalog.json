@@ -54172,8 +54172,10 @@
    "fr": "halo",
    "where": [
     "data/enemies/singularis.json",
+    "engine/rendering/HudArt.cpp",
     "game/gameplay/AttackFx.cpp",
     "game/outremonde/Vif.cpp",
+    "ui/screens/ChallengeRewardsUi.cpp",
     "ui/screens/DomeArt.cpp"
    ]
   },
@@ -70819,6 +70821,12 @@
    ]
   },
   {
+   "fr": "Le poison retire un cœur toutes les 2 secondes sans jamais prendre le dernier et réduit de moitié le soin des fioles ; la brûlure retire un cœur toutes les 0,75 seconde, et l'eau l'éteint. Des créatures ordinaires en portent aussi : les spores et le pollen des Racines, le feu de la Forge, le rayon des Nuages.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "le polissage des timings",
    "where": [
     "game/tas/TasCurve.cpp"
@@ -73288,6 +73296,12 @@
   },
   {
    "fr": "Les 16 échos du Noyau stellaire se battent comme leur original, avec les mêmes parties. Les replays d'avant rejouent avec la boîte, à l'identique, et aucun record n'est effacé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les 25 gardiens et champions de l'Outremonde sont bien plus durs : coups plus forts, plus de points de vie, plus de corps à corps (les volants poursuivent Nova), et au moins trois attaques à effet chacun : poison, brûlure, ralentissement ou paralysie.",
    "where": [
     "data/news/changelog.json"
    ]
