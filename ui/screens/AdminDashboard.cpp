@@ -4,6 +4,8 @@
 #include <chrono>
 #include <ctime>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
 #include "engine/rendering/Renderer.h"
@@ -123,6 +125,7 @@ void AdminCardText::pair(const std::string& label, const std::string& value, Col
 }
 
 void AdminCardText::entry(const std::string& stamp, const std::string& pill, Color pc, const std::string& actor, const std::string& text) {
+    HudArt art(ui_.r());
     const float h = ui_.s(30);
     if (!room(h)) return;
     const float cy = y_ + h * 0.5f;
@@ -139,8 +142,8 @@ void AdminCardText::entry(const std::string& stamp, const std::string& pill, Col
         const float pw = ui_.text().measure(pill, FontFace::Bold, ui_.s(12)).x + ui_.s(16), ph = ui_.s(22);
         if (x + pw < body_.right() - ui_.s(60)) {
             const Rect pr{x, cy - ph * 0.5f, pw, ph};
-            ui_.r().fillRoundedRect(pr, ph * 0.5f, pc.withAlphaF(0.14f));
-            ui_.r().drawRoundedRect(pr, ph * 0.5f, pc, ui_.s(1));
+            art.panel(pr, ph * 0.5f, pc.withAlphaF(0.14f));
+            art.rim(pr, ph * 0.5f, pc, ui_.s(1));
             ui_.label(pill, pr.center(), 12, pc, Align::Center, FontFace::Bold, VAlign::Middle);
             boxes_.push_back(pr);
             x = pr.right() + ui_.s(10);
@@ -407,6 +410,7 @@ std::vector<AdminCard> AdminDashboard::cards() {
 
 void AdminDashboard::draw(const Rect& in, const std::function<void(const std::string&)>& open) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     pollReports();
     ui.pushId("dash");
     layout_ = Layout{};
@@ -454,8 +458,8 @@ void AdminDashboard::draw(const Rect& in, const std::function<void(const std::st
             continue;
         }
         const float rad = ui.s(12);
-        ui.r().fillRoundedRect(r, rad, focus || hov ? Color{24, 36, 72, 240} : Color{13, 21, 44, 228});
-        ui.r().drawRoundedRect(r, rad, ui.theme().accent.withAlphaF(focus ? 0.8f : hov ? 0.5f : 0.22f), std::max(1.0f, ui.s(focus ? 2.0f : 1.0f)));
+        art.panel(r, rad, focus || hov ? Color{24, 36, 72, 240} : Color{13, 21, 44, 228});
+        art.rim(r, rad, ui.theme().accent.withAlphaF(focus ? 0.8f : hov ? 0.5f : 0.22f), std::max(1.0f, ui.s(focus ? 2.0f : 1.0f)));
         std::vector<Rect> texts;
         // The title row: its icon, its title, what the click does at the right (when there is room for both).
         const float pad = ui.s(18), rowH = ui.s(40);

@@ -6,6 +6,8 @@
 #include <algorithm>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "editors/shared/PropertyEditor.h"
 #include "game/GameServices.h"
 #include "ui/widgets/UIContext.h"

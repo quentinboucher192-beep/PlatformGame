@@ -6,6 +6,8 @@
 #include <ctime>
 #include <set>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
@@ -879,11 +881,12 @@ void AdminTas::draw(const Rect& in) {
 
 void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const TasPair pair{row.local.levelId, row.local.category};
     const Status st = statusOf(row, g_.tasTraining);
     const TasTraining::Job* job = g_.tasTraining.jobFor(pair);
-    ui.r().fillRoundedRect(r, ui.s(8), st == Status::Training ? Color{20, 44, 52, 240} : Color{18, 26, 50, 235});
+    art.panel(r, ui.s(8), st == Status::Training ? Color{20, 44, 52, 240} : Color{18, 26, 50, 235});
     const std::string id = pair.key();
     const bool online = g_.online.usable() && g_.online.loggedIn();
 
@@ -948,9 +951,9 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
         const Rect zone{r.x, r.y, std::max(0.0f, limit - r.x), r.h};
         if (ui.hotspot("row_" + id, zone, &hovered)) select(row.local.levelId, row.local.category);
         const bool sel = selected(row.local.levelId, row.local.category);
-        if (sel) ui.r().drawRoundedRect(r, ui.s(8), th.accent, std::max(1.5f, ui.s(2.0f)));
-        else if (ui.focused("row_" + id) && !ui.usingPointer()) ui.r().drawRoundedRect(r, ui.s(8), th.accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
-        else if (hovered && ui.usingPointer()) ui.r().drawRoundedRect(r, ui.s(8), th.accent.withAlpha(90), std::max(1.0f, ui.s(1.0f)));
+        if (sel) art.rim(r, ui.s(8), th.accent, std::max(1.5f, ui.s(2.0f)));
+        else if (ui.focused("row_" + id) && !ui.usingPointer()) art.rim(r, ui.s(8), th.accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+        else if (hovered && ui.usingPointer()) art.rim(r, ui.s(8), th.accent.withAlpha(90), std::max(1.0f, ui.s(1.0f)));
     }
     // Level and category; « améliorable » (2.104): a configuration its run uses was improved since.
     {
@@ -1011,17 +1014,17 @@ void AdminTas::drawRow(const Row& row, const Rect& r, float actionsW) {
             if (hi <= lo) hi = lo + 1.0f;
             auto X = [&](float t) { return sp.x + (t - steps.front().x) / std::max(1.0f, xEnd - steps.front().x) * sp.w; };
             auto Y = [&](float t) { return sp.y + (1.0f - (t - lo) / (hi - lo)) * sp.h; };
-            ui.r().fillRoundedRect(sp.expanded(ui.s(2)), ui.s(4), Color{12, 18, 36, 200});
+            art.panel(sp.expanded(ui.s(2)), ui.s(4), Color{12, 18, 36, 200});
             const float th2 = std::max(1.0f, ui.s(1.5f));
             Vec2 prev{X(steps[0].x), Y(steps[0].y)};
             for (size_t i = 1; i < steps.size(); ++i) {
                 const Vec2 at{X(steps[i].x), Y(steps[i].y)};
-                ui.r().drawLine(prev, {at.x, prev.y}, th.accent, th2);
-                ui.r().drawLine({at.x, prev.y}, at, th.accent, th2);
+                art.line(prev, {at.x, prev.y}, th2, th.accent);
+                art.line({at.x, prev.y}, at, th2, th.accent);
                 prev = at;
             }
-            ui.r().drawLine(prev, {sp.right(), prev.y}, th.accent, th2);
-            ui.r().fillCircle(prev, ui.s(2.6f), th.accent);
+            art.line(prev, {sp.right(), prev.y}, th2, th.accent);
+            art.dot(prev, ui.s(2.6f), th.accent);
             tx = sp.right() + ui.s(10);
             ++layout_.sparklines;
         }

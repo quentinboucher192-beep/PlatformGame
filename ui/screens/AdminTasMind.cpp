@@ -10,6 +10,8 @@
 #include <cstdio>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "game/tas/TasCurve.h"
@@ -64,8 +66,8 @@ std::vector<int64_t> segmentsOf(const std::vector<int64_t>& splits, int64_t time
 void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const Rect& r, bool training, int round, int focusFirst, int focusLast,
                                  const TasProgress* live) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     float y = r.y;
     const float gap = ui.s(10);
     auto heading = [&](const std::string& t) {
@@ -88,7 +90,7 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
         std::string pill = training ? (live && live->verifying ? "VÉRIFICATION" : "EN COURS") : "À L'ARRÊT";
         const float pw = ui.text().measure(pill, FontFace::Bold, ui.s(12)).x + ui.s(22);
         const Rect pr{r.x, y, std::min(pw, r.w * 0.45f), h};
-        R.fillRoundedRect(pr, h * 0.5f, training ? th.accent.withAlpha(40) : Color{40, 48, 70, 220});
+        art.panel(pr, h * 0.5f, training ? th.accent.withAlpha(40) : Color{40, 48, 70, 220});
         text(pill, {pr.x + ui.s(8), pr.y, pr.w - ui.s(12), h}, 12, training ? th.accent : th.textDim, FontFace::Bold, Align::Center);
         std::string info;
         if (training && live) {
@@ -117,7 +119,7 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
         const bool candidate = live && live->candidateMs > 0 && live->candidateMs < bestMs;
         const float ch = ui.s(candidate ? 74 : 56);
         const Rect card{r.x, y, r.w, ch};
-        R.fillRoundedRect(card, ui.s(8), kCard);
+        art.panel(card, ui.s(8), kCard);
         const float px = card.x + ui.s(12), pw = card.w - ui.s(24);
         float cy = card.y + ui.s(6);
         text("MEILLEUR TEMPS VÉRIFIÉ", {px, cy, pw, ui.s(14)}, 10.5f, th.textDim, FontFace::Bold);
@@ -140,7 +142,7 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
         const bool candidate = live && live->candidateMs > 0 && live->candidateMs < bestMs;
         const float ch = ui.s(candidate ? 122 : 104);
         const Rect card{r.x, y, r.w, ch};
-        R.fillRoundedRect(card, ui.s(8), kCard);
+        art.panel(card, ui.s(8), kCard);
         const float px = card.x + ui.s(12), pw = card.w - ui.s(24);
         float cy = card.y + ui.s(8);
         text("MEILLEUR TEMPS VÉRIFIÉ", {px, cy, pw, ui.s(16)}, 11, th.textDim, FontFace::Bold);
@@ -215,14 +217,14 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
         auto xOf = [&](int64_t ms) { return tx0 + (tx1 - tx0) * static_cast<float>(hi - ms) / static_cast<float>(hi - lo); };
         const float rowH = ui.s(16);
         const float top = y, trackY = y + rowH + ui.s(8);
-        R.fillRoundedRect({tx0, trackY - ui.s(2), tx1 - tx0, ui.s(4)}, ui.s(2), kLine);
-        if (startMs > bestMs && bestMs > 0) R.fillRoundedRect({xOf(startMs), trackY - ui.s(2), xOf(bestMs) - xOf(startMs), ui.s(4)}, ui.s(2), th.accent);
+        art.panel({tx0, trackY - ui.s(2), tx1 - tx0, ui.s(4)}, ui.s(2), kLine);
+        if (startMs > bestMs && bestMs > 0) art.panel({xOf(startMs), trackY - ui.s(2), xOf(bestMs) - xOf(startMs), ui.s(4)}, ui.s(2), th.accent);
         // Labels above (row 0) or below (row 1) the track, the first that does not cover another.
         std::vector<Rect> placed;
         for (const Mark& m : marks) {
             const float x = xOf(m.ms);
-            if (m.now) R.fillCircle({x, trackY}, ui.s(6), th.accent);
-            else R.fillRect({x - ui.s(1.5f), trackY - ui.s(7), ui.s(3), ui.s(14)}, m.c);
+            if (m.now) art.dot({x, trackY}, ui.s(6), th.accent);
+            else art.flat({x - ui.s(1.5f), trackY - ui.s(7), ui.s(3), ui.s(14)}, 0.0f, m.c);
             const std::string time = formatRunTime(m.ms);
             const std::string& word = m.verbatimName ? m.name : m.label;
             const FontFace face = m.now ? FontFace::Bold : FontFace::Body;
@@ -331,7 +333,7 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
         for (size_t k : rows) {
             const bool searched = training && focusFirst > 0 && static_cast<int>(k) + 1 >= focusFirst && static_cast<int>(k) + 1 <= focusLast;
             const Rect nameBox = cell(0, y);
-            if (searched) R.fillRoundedRect({r.x, y + ui.s(1), c0 - ui.s(4), rh - ui.s(2)}, ui.s(4), th.accent.withAlpha(30));
+            if (searched) art.panel({r.x, y + ui.s(1), c0 - ui.s(4), rh - ui.s(2)}, ui.s(4), th.accent.withAlpha(30));
             text(tasSegmentName(k, n - 1) + (searched ? " ◆" : ""), {nameBox.x + ui.s(4), nameBox.y, nameBox.w - ui.s(4), rh}, 12, searched ? th.accent : th.text,
                  searched ? FontFace::Bold : FontFace::Body);
             text(segmentTime(mine[k]), cell(1, y), 12, th.text, FontFace::Body, Align::Right);
@@ -340,10 +342,10 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
             if (ref[k] > 0) {
                 const int64_t d = mine[k] - ref[k];
                 const float half = gc.w * 0.28f, mid = gc.x + half;
-                R.fillRect({mid, y + ui.s(3), ui.s(1), rh - ui.s(6)}, kLine);
+                art.flat({mid, y + ui.s(3), ui.s(1), rh - ui.s(6)}, 0.0f, kLine);
                 const float w = half * static_cast<float>(std::min<int64_t>(std::abs(d), widest)) / static_cast<float>(widest);
-                if (d > 0) R.fillRect({mid + ui.s(1), y + rh * 0.3f, std::max(ui.s(1), w), rh * 0.4f}, th.danger);
-                else if (d < 0) R.fillRect({mid - w, y + rh * 0.3f, std::max(ui.s(1), w), rh * 0.4f}, th.success);
+                if (d > 0) art.flat({mid + ui.s(1), y + rh * 0.3f, std::max(ui.s(1), w), rh * 0.4f}, 0.0f, th.danger);
+                else if (d < 0) art.flat({mid - w, y + rh * 0.3f, std::max(ui.s(1), w), rh * 0.4f}, 0.0f, th.success);
                 text(signedSeconds(d, true), {mid + half + ui.s(4), y, std::max(0.0f, gc.right() - mid - half - ui.s(4)), rh}, 11, d > 0 ? th.danger : th.success);
             } else {
                 text("—", gc, 12, th.textDim, FontFace::Body, Align::Center);
@@ -395,7 +397,7 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
                 if (val <= 0) continue;
                 const float w = r.w * static_cast<float>(val) / static_cast<float>(total);
                 const Color c = k < stops.size() ? shades[k % 4] : th.success;
-                R.fillRect({x, y, std::max(1.0f, w - ui.s(1)), ui.s(18)}, c);
+                art.flat({x, y, std::max(1.0f, w - ui.s(1)), ui.s(18)}, 0.0f, c);
                 const std::string lbl = (k < stops.size() ? "S" + std::to_string(k + 1) : std::string("arrivée")) + " " + percentText(val, total);
                 if (ui.text().measure(lbl, FontFace::Bold, ui.s(10)).x + ui.s(6) <= w) text(lbl, {x + ui.s(2), y, w - ui.s(4), ui.s(18)}, 10, th.background, FontFace::Bold, Align::Center);
                 x += w;
@@ -421,8 +423,8 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
             const float lw = r.w * 0.3f, gw = r.w * 0.22f;
             text(tasStrategyLabel(s->id), {r.x, y, lw - ui.s(6), rh}, 12, s->id == "trajectory" ? th.violet : th.text);
             const Rect bar{r.x + lw, y + rh * 0.3f, std::max(0.0f, r.w - lw - gw - ui.s(8)), rh * 0.4f};
-            R.fillRect(bar, kLine);
-            if (time > 0) R.fillRect({bar.x, bar.y, bar.w * static_cast<float>(s->timeMs) / static_cast<float>(time), bar.h}, s->id == "trajectory" ? th.violet : th.accent);
+            art.flat(bar, 0.0f, kLine);
+            if (time > 0) art.flat({bar.x, bar.y, bar.w * static_cast<float>(s->timeMs) / static_cast<float>(time), bar.h}, 0.0f, s->id == "trajectory" ? th.violet : th.accent);
             text(s->gainMs > 0 ? signedSeconds(-s->gainMs, false) : std::string("—"), {r.right() - gw, y, gw, rh}, 12, s->gainMs > 0 ? th.success : th.textDim, FontFace::Body,
                  Align::Right);
             y += rh;
@@ -436,15 +438,15 @@ void AdminTas::drawProgressPanel(const Row& row, const TasCurveVersion* v, const
 
 void AdminTas::drawMind(const TasProgress& p, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     layout_.mind = r;
-    R.fillRoundedRect(r, ui.s(8), kCard);
+    art.panel(r, ui.s(8), kCard);
     const Rect in{r.x + ui.s(12), r.y + ui.s(8), r.w - ui.s(24), r.h - ui.s(16)};
     const float split = in.w * 0.56f;
     const Rect left{in.x, in.y, split - ui.s(10), in.h};
     const Rect right = tasadmin::valueLine(ui, p, {in.x + split + ui.s(10), in.y, in.w - split - ui.s(10), in.h}, [&](const std::string& t, const Rect& b, float s, Color c) { text(t, b, s, c); });
-    R.fillRect({in.x + split, in.y, ui.s(1), in.h}, kLine);
+    art.flat({in.x + split, in.y, ui.s(1), in.h}, 0.0f, kLine);
 
     // The thoughts, newest first: a word for what it is, the time, the thought wrapped.
     {
@@ -515,7 +517,7 @@ void AdminTas::drawMind(const TasProgress& p, const Rect& r) {
         for (int i = 0; i < shown; ++i) {
             const TasWorker& w = p.workers[static_cast<size_t>(i)];
             const Rect c{right.x + (gw + ui.s(8)) * static_cast<float>(i % cols), y + (gh + ui.s(6)) * static_cast<float>(i / cols), gw, gh};
-            R.fillRoundedRect(c, ui.s(6), Color{16, 24, 46, 240});
+            art.panel(c, ui.s(6), Color{16, 24, 46, 240});
             const float half = (c.w - ui.s(12)) * 0.5f;
             text("Essayeur " + std::to_string(i + 1), {c.x + ui.s(6), c.y + ui.s(3), half, ui.s(16)}, 11, th.text, FontFace::Bold);
             text(tasStrategyLabel(w.arm), {c.x + ui.s(6) + half, c.y + ui.s(3), half, ui.s(16)}, 11, w.arm == "trajectory" ? th.violet : th.accent, FontFace::Body, Align::Right);

@@ -8,6 +8,8 @@
 #include "CosmicVersion.h"
 #include <chrono>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "editors/enemy_editor/EnemyEditorScene.h"
 #include "engine/core/Tasks.h"
 #include "game/GameServices.h"
@@ -21,19 +23,20 @@ std::string levelRevisions(size_t n) { return std::to_string(n) + (n > 1 ? " ré
 
 /// A check box with its caption, reached like a button (keyboard, gamepad, mouse).
 bool checkBox(UIContext& ui, const std::string& name, const Rect& r, const std::string& caption, bool on) {
+    HudArt art(ui.r(), ui.app().resources());
     bool hovered = false;
     bool clicked = ui.hotspot(name, r, &hovered);
     const bool focus = ui.focused(name);
-    if (hovered || focus) ui.r().fillRoundedRect(r, ui.s(6), Color{40, 60, 100, 160});
-    if (focus) ui.r().drawRoundedRect(r, ui.s(6), ui.theme().accent, ui.s(1.5f));
+    if (hovered || focus) art.panel(r, ui.s(6), Color{40, 60, 100, 160});
+    if (focus) art.rim(r, ui.s(6), ui.theme().accent, ui.s(1.5f));
     const float bs = ui.s(24);
     Rect box{r.x + ui.s(8), r.center().y - bs * 0.5f, bs, bs};
-    ui.r().fillRoundedRect(box, ui.s(5), on ? ui.theme().accent.withAlpha(220) : Color{20, 28, 50, 255});
-    ui.r().drawRoundedRect(box, ui.s(5), on ? ui.theme().accent : Color{120, 140, 170, 255}, ui.s(1.5f));
+    art.panel(box, ui.s(5), on ? ui.theme().accent.withAlpha(220) : Color{20, 28, 50, 255});
+    art.rim(box, ui.s(5), on ? ui.theme().accent : Color{120, 140, 170, 255}, ui.s(1.5f));
     if (on) {
         const Color ink{8, 20, 30, 255};
-        ui.r().drawLine({box.x + bs * 0.22f, box.y + bs * 0.52f}, {box.x + bs * 0.42f, box.y + bs * 0.72f}, ink, ui.s(3));
-        ui.r().drawLine({box.x + bs * 0.42f, box.y + bs * 0.72f}, {box.x + bs * 0.78f, box.y + bs * 0.30f}, ink, ui.s(3));
+        art.line({box.x + bs * 0.22f, box.y + bs * 0.52f}, {box.x + bs * 0.42f, box.y + bs * 0.72f}, ui.s(3), ink);
+        art.line({box.x + bs * 0.42f, box.y + bs * 0.72f}, {box.x + bs * 0.78f, box.y + bs * 0.30f}, ui.s(3), ink);
     }
     const float tx = box.right() + ui.s(10), room = r.right() - tx - ui.s(6);
     const float fs = ui.fitFont(caption, FontFace::Body, 16, room, 0.7f);
@@ -47,7 +50,8 @@ bool checkBox(UIContext& ui, const std::string& name, const Rect& r, const std::
 
 void EnemyEditorScene::drawAdminPanel(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {12, 16, 32, 245});
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {12, 16, 32, 245});
     ui.pushId("adminpanel");
     const float x = r.x + ui.s(16), w = r.w - ui.s(32);
     float y = r.y + ui.s(18);
@@ -280,13 +284,14 @@ void EnemyEditorScene::closePublish() {
 
 void EnemyEditorScene::drawPublish() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Publish& p = *publish_;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 190});
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 12, 190});
     const float bw = std::min(ui.s(1000), ui.screenW() - ui.s(48));
     const float bhBox = std::min(ui.s(780), ui.screenH() - ui.s(48));
     Rect box{(ui.screenW() - bw) * 0.5f, (ui.screenH() - bhBox) * 0.5f, bw, bhBox};
-    ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-    ui.r().drawRoundedRect(box, ui.s(18), ui.theme().warm.withAlphaF(0.8f), ui.s(1.5f));
+    art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+    art.rim(box, ui.s(18), ui.theme().warm.withAlphaF(0.8f), ui.s(1.5f));
     ui.pushId("publish");
     const float pad = ui.s(30);
     const float x = box.x + pad, w = box.w - 2 * pad;
@@ -415,7 +420,7 @@ void EnemyEditorScene::drawPublish() {
                 const EnemyPublicationLevel& l = p.levels[i];
                 Rect row{list.x, ry, rw, rowH};
                 ry += rowH + gap;
-                ui.r().fillRoundedRect(row, ui.s(8), p.reset[i] ? Color{34, 24, 30, 235} : Color{18, 26, 50, 235});
+                art.panel(row, ui.s(8), p.reset[i] ? Color{34, 24, 30, 235} : Color{18, 26, 50, 235});
                 Rect cb{row.right() - ui.s(8) - boxW, row.center().y - ui.s(22), boxW, ui.s(44)};
                 if (checkBox(ui, "reset" + std::to_string(i), cb, boxCaption, p.reset[i] != 0)) p.reset[i] = p.reset[i] ? 0 : 1;
                 const float tx = row.x + ui.s(14), room = cb.x - ui.s(14) - tx;

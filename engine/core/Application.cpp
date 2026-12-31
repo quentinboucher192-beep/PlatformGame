@@ -21,6 +21,7 @@
 #include "engine/core/Perf.h"
 #include "engine/core/ReportExtras.h"
 #include "engine/core/SystemStats.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Tasks.h"
 
 namespace cosmic {
@@ -593,9 +594,9 @@ void Application::renderFrame(float alpha) {
         // 2.159: near full black, a light line opens across the middle (the jump to the next screen).
         if (const float k = std::max(0.0f, a - 0.55f) / 0.45f; k > 0.0f) {
             const float half = w * (0.08f + 0.42f * k), th = std::max(1.0f, h / 360.0f);
-            const Color c{120, 240, 255, static_cast<uint8_t>(150.0f * k)}, none{120, 240, 255, 0};
-            renderer_.fillGradientH({w * 0.5f - half, h * 0.5f - th * 0.5f, half, th}, none, c);
-            renderer_.fillGradientH({w * 0.5f, h * 0.5f - th * 0.5f, half, th}, c, none);
+            const Color c{120, 240, 255, static_cast<uint8_t>(150.0f * k)};
+            HudArt art(renderer_);  // the frame « bande » of ui/hud_parts.png: bright in its middle, nothing at its ends
+            art.sprite("bande", Rect{w * 0.5f - half, h * 0.5f - th * 0.5f, 2.0f * half, th}, c);
             renderer_.drawGlow({w * 0.5f, h * 0.5f}, h * 0.06f * k, c.withAlphaF(0.35f * k));
         }
     }

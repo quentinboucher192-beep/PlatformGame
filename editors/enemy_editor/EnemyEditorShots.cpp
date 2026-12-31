@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "editors/shared/PropertyEditor.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/EnemyDefinition.h"

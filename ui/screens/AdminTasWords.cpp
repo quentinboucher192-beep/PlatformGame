@@ -14,6 +14,8 @@
 #include <cstdio>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -119,7 +121,7 @@ void AdminTas::replaceAdviceWord(const std::string& typed, const std::string& wi
 
 void AdminTas::drawWords() {
     UIContext& ui = g_.ui;
-    Renderer& R = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     // The frame that opened it: the click that did it is not the window's.
     const bool fresh = wordsFresh_;
@@ -138,12 +140,12 @@ void AdminTas::drawWords() {
     ui.pushId("words");
 
     const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
-    R.fillRect(screen, kVeil);
+    art.flat(screen, 0.0f, kVeil);
     const float W = std::min(ui.screenW() - ui.s(96), ui.s(1180)), H = std::min(ui.screenH() - ui.s(80), ui.s(800));
     const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
     layout_.words = box;
-    R.fillRoundedRect(box, ui.s(12), kWindow);
-    R.drawRoundedRect(box, ui.s(12), th.accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+    art.panel(box, ui.s(12), kWindow);
+    art.rim(box, ui.s(12), th.accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
 
     // Header: the title (learning: the word) and « Fermer ».
     const float hh = ui.s(40), headY = box.y + ui.s(12), pad = ui.s(22);
@@ -168,7 +170,7 @@ void AdminTas::drawWords() {
         y += paragraph(intro, box.x + pad, y, box.w - pad * 2, 13.0f, th.textDim, 3) + ui.s(4);
         if (!wordsWhy_.empty()) y += paragraph(wordsWhy_, box.x + pad, y, box.w - pad * 2, 13.0f, th.danger, 2) + ui.s(4);
     }
-    R.drawLine({box.x + ui.s(1), y + ui.s(4)}, {box.right() - ui.s(1), y + ui.s(4)}, kLine, 1.0f);
+    art.line({box.x + ui.s(1), y + ui.s(4)}, {box.right() - ui.s(1), y + ui.s(4)}, 1.0f, kLine);
     y += ui.s(10);
     const Rect list{box.x + pad, y, box.w - pad * 2, box.bottom() - ui.s(16) - y};
     layout_.wordsList = list;
@@ -243,7 +245,7 @@ void AdminTas::drawWords() {
                 yy += i == 0 ? 0.0f : ui.s(8);
                 if (draw) {
                     text(r.name, {list.x, yy, list.w - lane, ui.s(26)}, 16, kCyan, FontFace::Bold);
-                    R.drawLine({list.x, yy + ui.s(27)}, {list.right() - lane, yy + ui.s(27)}, kLine, 1.0f);
+                    art.line({list.x, yy + ui.s(27)}, {list.right() - lane, yy + ui.s(27)}, 1.0f, kLine);
                     ++layout_.wordsCategories;
                 }
                 yy += ui.s(32);
@@ -281,8 +283,8 @@ void AdminTas::drawWords() {
                 bool hover = false, hit = false;
                 if (active) hit = ui.hotspot(id, rr, &hover);
                 const bool focusNow = active && ui.acceptsInput() && ui.focused(id) && !ui.usingPointer();
-                R.fillRoundedRect(rr, ui.s(7), i % 2 ? kRow : kRowAlt);
-                R.drawRoundedRect(rr, ui.s(7), focusNow ? th.text : hover ? th.accent : kLine, focusNow ? 2.0f : 1.0f);
+                art.panel(rr, ui.s(7), i % 2 ? kRow : kRowAlt);
+                art.rim(rr, ui.s(7), focusNow ? th.text : hover ? th.accent : kLine, focusNow ? 2.0f : 1.0f);
                 const Color nameC = r.kind == K::Orange ? kOrange : learning && r.kind == K::Notion && r.notion.empty() ? th.textDim : th.text;
                 for (size_t k = 0; k < nameLines.size(); ++k)
                     text(nameLines[k], {rr.x + ui.s(10), rr.y + ui.s(6) + ui.s(fs + 7.0f) * static_cast<float>(k), nameW - ui.s(12), ui.s(fs + 7.0f)}, fs + 1.0f, nameC,

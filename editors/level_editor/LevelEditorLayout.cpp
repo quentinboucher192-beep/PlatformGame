@@ -9,6 +9,8 @@
 #include <map>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
@@ -26,19 +28,14 @@ constexpr float kGrids[] = {8.0f, 16.0f, 32.0f};
 
 /// A small triangle (twisty / menu arrow): the fonts have no such glyph.
 void arrow(Renderer& r, Vec2 c, float s, bool down, Color col) {
-    if (down) r.fillTriangle({c.x - s, c.y - s * 0.5f}, {c.x + s, c.y - s * 0.5f}, {c.x, c.y + s * 0.6f}, col);
-    else r.fillTriangle({c.x - s * 0.5f, c.y - s}, {c.x - s * 0.5f, c.y + s}, {c.x + s * 0.6f, c.y}, col);
+    HudArt art(r);  // the frame « pointe » of ui/hud_parts.png
+    if (down) art.spike({c.x, c.y - s * 0.5f}, {c.x, c.y + s * 0.6f}, 2.0f * s, col);
+    else art.spike({c.x - s * 0.5f, c.y}, {c.x + s * 0.6f, c.y}, 2.0f * s, col);
 }
 
 /// A five-pointed star (favorites).
 void star(Renderer& r, Vec2 c, float rad, Color col) {
-    Vec2 p[10];
-    for (int i = 0; i < 10; ++i) {
-        float a = -1.5707963f + i * 0.6283185f;
-        float rr = i % 2 == 0 ? rad : rad * 0.45f;
-        p[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 10; ++i) r.fillTriangle(c, p[i], p[(i + 1) % 10], col);
+    HudArt(r).sprite("etoile", c, rad * 64.0f / 30.0f, col);  // ui/hud_parts.png: its tips at 30 px of its 64 px frame
 }
 
 }  // namespace
@@ -47,8 +44,9 @@ void star(Renderer& r, Vec2 c, float rad, Color col) {
 
 void LevelEditorScene::drawLeftPanel(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {12, 16, 32, 245});
-    ui.r().fillRect({r.right() - 1, r.y, 1, r.h}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {12, 16, 32, 245});
+    art.flat({r.right() - 1, r.y, 1, r.h}, 0.0f, ui.theme().border);
     const int warnings = static_cast<int>(issues_.size());
     int tab = static_cast<int>(leftTab_);
     ui.tabs("lefttabs", {r.x + ui.s(8), r.y + ui.s(8), r.w - ui.s(16), ui.s(40)},
@@ -81,6 +79,7 @@ std::string foldLower(const std::string& s) {
 
 void LevelEditorScene::drawExplorer(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     {
         float hw = (r.w - ui.s(6)) * 0.5f;
         UIContext::ButtonStyle st;
@@ -245,7 +244,7 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
             const LevelObject& o = level_.objects[row.index];
             const ObjectTypeInfo* t = ObjectTypes::find(o.type);
             Rect ir{rr.x + ui.s(22), rr.y, rr.w - ui.s(22), rr.h};
-            ui.r().fillRect({ir.x - ui.s(8), ir.y + ui.s(8), ui.s(4), ir.h - ui.s(16)}, t ? t->editorColor : ui.theme().border);
+            art.flat({ir.x - ui.s(8), ir.y + ui.s(8), ui.s(4), ir.h - ui.s(16)}, 0.0f, t ? t->editorColor : ui.theme().border);
             drawPicture(o.type, o.props, -1, {ir.x, ir.y + ui.s(3), ir.h - ui.s(6), ir.h - ui.s(6)});  // 2.190: what it is
             ir.x += ir.h;
             ir.w -= ir.h;
@@ -275,7 +274,8 @@ void LevelEditorScene::drawExplorer(const Rect& r) {
 
 void LevelEditorScene::drawLayerSettings(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect({r.x, r.y - ui.s(4), r.w, 1}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat({r.x, r.y - ui.s(4), r.w, 1}, 0.0f, ui.theme().border);
     LevelLayer* al = nullptr;
     for (auto& l : level_.layers)
         if (l.id == activeLayer_) al = &l;
@@ -356,6 +356,7 @@ void LevelEditorScene::drawLayerSettings(const Rect& r) {
 
 void LevelEditorScene::drawLibrary(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     // Three rows of three categories (Horlogerie: the clockwork of the Échappement, simulation 23).
     const auto& cats = libraryCategoryLabels();
     float y = r.y;
@@ -486,13 +487,13 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
     float ry = list.y - ui.scrollOffset();
     auto thumb = [&](const Rect& row, TexturePtr tex, const Rect* src, Color fallback) {
         Rect box{row.x + ui.s(6), row.y + ui.s(5), row.h - ui.s(10), row.h - ui.s(10)};
-        ui.r().fillRoundedRect(box, ui.s(4), Color{6, 9, 20, 255});
+        art.panel(box, ui.s(4), Color{6, 9, 20, 255});
         if (tex) {
             Rect s = src ? *src : Rect{0, 0, static_cast<float>(tex->width()), static_cast<float>(tex->height())};
             float k = std::min((box.w - ui.s(4)) / s.w, (box.h - ui.s(4)) / s.h);
             ui.r().drawTexture(*tex, &s, Rect::fromCenter(box.center(), {s.w * k, s.h * k}));
         } else {
-            ui.r().fillRoundedRect(box.expanded(-ui.s(8)), ui.s(3), fallback);
+            art.panel(box.expanded(-ui.s(8)), ui.s(3), fallback);
         }
     };
     for (const folders::Row& fr : rows) {
@@ -612,8 +613,9 @@ void LevelEditorScene::drawLibrary(const Rect& r) {
 
 void LevelEditorScene::drawRightPanel(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {12, 16, 32, 245});
-    ui.r().fillRect({r.x, r.y, 1, r.h}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {12, 16, 32, 245});
+    art.flat({r.x, r.y, 1, r.h}, 0.0f, ui.theme().border);
     const float hh = ui.s(40);
     auto header = [&](const char* id, const std::string& title, bool& open, float y) {
         Rect h{r.x + ui.s(8), y, r.w - ui.s(16), hh - ui.s(4)};
@@ -648,8 +650,9 @@ void LevelEditorScene::drawRightPanel(const Rect& r) {
 
 void LevelEditorScene::drawCanvasHeader(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {10, 14, 30, 250});
-    ui.r().fillRect({r.x, r.bottom() - 1, r.w, 1}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {10, 14, 30, 250});
+    art.flat({r.x, r.bottom() - 1, r.w, 1}, 0.0f, ui.theme().border);
     ui.pushId("canvas");
     const float h = r.h - ui.s(10), y = r.y + ui.s(5);
     // Right to left: overlays, zoom, grid and snapping (measured first).
@@ -714,8 +717,9 @@ void LevelEditorScene::drawCanvasHeader(const Rect& r) {
 
 void LevelEditorScene::drawSelectionTable(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {10, 14, 30, 250});
-    ui.r().fillRect({r.x, r.y, r.w, 1}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {10, 14, 30, 250});
+    art.flat({r.x, r.y, r.w, 1}, 0.0f, ui.theme().border);
     ui.pushId("seltable");
     float x = r.x + ui.s(10), w = r.w - ui.s(20), y = r.y + ui.s(6);
     // Actions.
@@ -806,6 +810,7 @@ void LevelEditorScene::drawSelectionTable(const Rect& r) {
 // ------------------------------------------------------------------ overlays
 
 void LevelEditorScene::drawLinks(const Rect& viewport) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& r = g_.ui.r();
     WorldView view = cam_.view(viewport);
     r.setView(view);
@@ -854,14 +859,14 @@ void LevelEditorScene::drawLinks(const Rect& viewport) {
                                                         : Color{214, 168, 255, 255};
                 }
                 Color c = hot ? base : base.withAlphaF(0.55f);
-                r.drawLine(a, b, c, g_.ui.s(hot ? 2.5f : 1.5f));
+                art.line(a, b, g_.ui.s(hot ? 2.5f : 1.5f), c);
                 Vec2 d = b - a;
                 float len = std::sqrt(d.x * d.x + d.y * d.y);
                 if (len > g_.ui.s(20)) {
                     Vec2 u{d.x / len, d.y / len}, n{-u.y, u.x};
                     float s = g_.ui.s(8);
                     Vec2 tip = b - u * g_.ui.s(6);
-                    r.fillTriangle(tip, tip - u * s + n * s * 0.6f, tip - u * s - n * s * 0.6f, c);
+                    HudArt(r).spike(tip - u * s, tip, s * 1.2f, c);
                 }
                 if (o.type == "hour_clock" && !hours.empty()) {
                     // The hours of this link, on its middle (measured; on a dark backing).
@@ -870,7 +875,7 @@ void LevelEditorScene::drawLinks(const Rect& viewport) {
                     const Vec2 sz = g_.ui.text().measure(label, FontFace::Bold, size);
                     const Vec2 mid = (a + b) * 0.5f;
                     const Rect bg = Rect::fromCenter(mid, {sz.x + g_.ui.s(10), sz.y + g_.ui.s(4)});
-                    r.fillRoundedRect(bg, g_.ui.s(4), {10, 8, 4, 210});
+                    art.panel(bg, g_.ui.s(4), {10, 8, 4, 210});
                     TextStyle ts;
                     ts.size = size;
                     ts.color = c;

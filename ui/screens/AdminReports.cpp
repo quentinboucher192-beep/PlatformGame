@@ -8,6 +8,8 @@
 #include <ctime>
 #include <format>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FramePacer.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
@@ -607,14 +609,15 @@ void AdminReports::block(const Rect& r) {
 
 float AdminReports::heading(const std::string& title, float x, float y, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     // A stop of the keyboard and the gamepad: the scroll follows it down the report.
     const float h = ui.s(34);
     const Rect r{x, y, w, h};
     const std::string id = "sec" + title;
     ui.hotspot(id, r);
-    if (ui.focused(id) && !ui.usingPointer()) ui.r().fillRoundedRect(r, ui.s(6), ui.theme().accent.withAlpha(40));
+    if (ui.focused(id) && !ui.usingPointer()) art.panel(r, ui.s(6), ui.theme().accent.withAlpha(40));
     text(title, {x + ui.s(4), y, w - ui.s(8), h}, 18, ui.theme().accent, Align::Left, FontFace::Bold);
-    ui.r().fillRect({x, y + h - ui.s(2), w, ui.s(1)}, ui.theme().accent.withAlpha(70));
+    art.flat({x, y + h - ui.s(2), w, ui.s(1)}, 0.0f, ui.theme().accent.withAlpha(70));
     return y + h + ui.s(8);
 }
 
@@ -775,14 +778,14 @@ void AdminReports::drawToolbar(Rect& area) {
 
 void AdminReports::drawList(const Rect& r) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
-    rr.fillRoundedRect(r, ui.s(10), Color{8, 12, 28, 150});
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(10), Color{8, 12, 28, 150});
     const float lane = ui.s(14);  // the scroll bar's lane
     const float rowH = ui.s(68), pitch = rowH + ui.s(6);
     // 2.132: the live curve, always at the top (not a file: never filtered, never scrolled away).
     drawLiveRow({r.x + ui.s(8), r.y + ui.s(8), r.w - ui.s(16) - lane, rowH});
     const Rect view{r.x + ui.s(8), r.y + ui.s(8) + pitch + ui.s(4), r.w - ui.s(16), r.h - ui.s(16) - pitch - ui.s(4)};
-    rr.fillRect({view.x, view.y - ui.s(6), view.w - lane, ui.s(1)}, ui.theme().accent.withAlpha(50));
+    art.flat({view.x, view.y - ui.s(6), view.w - lane, ui.s(1)}, 0.0f, ui.theme().accent.withAlpha(50));
     const std::vector<int> list = shown();
     layout_.listed = static_cast<int>(list.size());
     if (!loaded_) {
@@ -828,9 +831,9 @@ void AdminReports::drawList(const Rect& r) {
         if (row.bottom() < view.y || row.y > view.bottom()) continue;
         const bool sel = selected_ == e.file;
         const Color kc = kindColor(e.kind);
-        rr.fillRoundedRect(row, ui.s(8), sel ? Color{26, 50, 76, 245} : hovered || focus ? Color{24, 34, 62, 240} : Color{16, 24, 46, 225});
-        rr.fillRoundedRect({row.x, row.y, ui.s(4), row.h}, ui.s(2), kc);
-        if (sel || focus) rr.drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
+        art.panel(row, ui.s(8), sel ? Color{26, 50, 76, 245} : hovered || focus ? Color{24, 34, 62, 240} : Color{16, 24, 46, 225});
+        art.panel({row.x, row.y, ui.s(4), row.h}, ui.s(2), kc);
+        if (sel || focus) art.rim(row, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
         const float is = ui.s(36);
         ui.icon(kIcons, static_cast<int>(e.kind), 32, {row.x + ui.s(14), row.center().y - is * 0.5f, is, is});
         if (row.y >= view.y - 0.5f && row.bottom() <= view.bottom() + 0.5f) layout_.rows.push_back(row);
@@ -856,8 +859,8 @@ void AdminReports::drawPreview(const Rect& r) {
         return;
     }
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
-    rr.fillRoundedRect(r, ui.s(10), Color{8, 12, 28, 150});
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(10), Color{8, 12, 28, 150});
     const Rect in{r.x + ui.s(18), r.y + ui.s(14), r.w - ui.s(36), r.h - ui.s(28)};
     if (selected_.empty()) {
         if (loaded_ && !shown().empty()) text("Choisissez un rapport dans la liste.", {in.x, in.y, in.w, ui.s(30)}, fz(ui, 16), ui.theme().textDim);
@@ -914,7 +917,7 @@ void AdminReports::drawPreview(const Rect& r) {
         layout_.buttons.push_back(exportR);
         headH += bh + ui.s(8);
     }
-    rr.fillRect({in.x, in.y + headH - ui.s(6), in.w, ui.s(1)}, ui.theme().accent.withAlpha(60));
+    art.flat({in.x, in.y + headH - ui.s(6), in.w, ui.s(1)}, 0.0f, ui.theme().accent.withAlpha(60));
     // The body, scrolled.
     const Rect view{in.x, in.y + headH, in.w, in.bottom() - in.y - headH};
     layout_.body = view;
@@ -953,7 +956,7 @@ void AdminReports::drawPreview(const Rect& r) {
 
 void AdminReports::drawPerformance(const Preview& p, float x, float& y, float w) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     // The figures: cards in a grid, as many a row as fit (never narrower than their room needs).
     {
         const float minW = ui.s(170), gap = ui.s(10), cardH = ui.s(70);
@@ -962,7 +965,7 @@ void AdminReports::drawPerformance(const Preview& p, float x, float& y, float w)
         for (size_t i = 0; i < p.stats.size(); ++i) {
             const int c = static_cast<int>(i) % cols, row = static_cast<int>(i) / cols;
             const Rect card{x + static_cast<float>(c) * (cw + gap), y + static_cast<float>(row) * (cardH + gap), cw, cardH};
-            rr.fillRoundedRect(card, ui.s(8), Color{18, 28, 54, 230});
+            art.panel(card, ui.s(8), Color{18, 28, 54, 230});
             text(p.stats[i].label, {card.x + ui.s(12), card.y + ui.s(8), card.w - ui.s(24), ui.s(20)}, fz(ui, 13), ui.theme().textDim);
             text(p.stats[i].value, {card.x + ui.s(12), card.y + ui.s(32), card.w - ui.s(24), ui.s(30)}, 24, p.stats[i].color, Align::Left, FontFace::Bold);
         }
@@ -1047,8 +1050,8 @@ void AdminReports::drawPerformance(const Preview& p, float x, float& y, float w)
             const std::string id = "act" + std::to_string(i);
             // A stop of the keyboard and the gamepad (its tooltip: where its worst time was).
             const charts::Pointing pt = charts::pointing(ui, id, row);
-            if (pt.any()) rr.fillRoundedRect(row, ui.s(5), ui.theme().accent.withAlpha(pt.keys ? 46 : 26));
-            else if (i % 2 == 1) rr.fillRect(row, Color{255, 255, 255, 8});
+            if (pt.any()) art.panel(row, ui.s(5), ui.theme().accent.withAlpha(pt.keys ? 46 : 26));
+            else if (i % 2 == 1) art.flat(row, 0.0f, Color{255, 255, 255, 8});
             const Color wc = a.blocking > 0 ? Color{255, 96, 110, 255} : a.slow > 0 ? Color{255, 180, 80, 255} : ui.theme().text;
             text(a.name, {x + ui.s(8), y, nameW - ui.s(16), rowH}, fs, ui.theme().text);
             text(num(a.count), {cx, y, cCount - ui.s(10), rowH}, fs, ui.theme().textDim, Align::Right);
@@ -1361,7 +1364,7 @@ void AdminReports::readDebug(Preview& p, const Json& j) {
 
 void AdminReports::drawSections(const Preview& p, float x, float& y, float w) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const float headH = ui.s(34), fs = fz(ui, 13), rowH = ui.s(22);
     for (const Preview::Section& s : p.sections) {
         bool open = s.unfolded;
@@ -1375,15 +1378,15 @@ void AdminReports::drawSections(const Preview& p, float x, float& y, float w) {
         bool hovered = false;
         if (ui.hotspot(id, r, &hovered)) unfolded_[s.title] = !open;
         const bool focus = ui.focused(id) && !ui.usingPointer();
-        if (focus || hovered) rr.fillRoundedRect(r, ui.s(6), ui.theme().accent.withAlpha(focus ? 40 : 22));
+        if (focus || hovered) art.panel(r, ui.s(6), ui.theme().accent.withAlpha(focus ? 40 : 22));
         const float t = ui.s(6), cx = x + ui.s(12), cy = y + headH * 0.5f;
-        if (open) rr.fillTriangle({cx - t, cy - t * 0.5f}, {cx + t, cy - t * 0.5f}, {cx, cy + t * 0.8f}, ui.theme().accent);  // ▼
-        else rr.fillTriangle({cx - t * 0.5f, cy - t}, {cx - t * 0.5f, cy + t}, {cx + t * 0.8f, cy}, ui.theme().accent);       // ▶
+        if (open) art.spike({cx, cy - t * 0.5f}, {cx, cy + t * 0.8f}, 2.0f * t, ui.theme().accent);  // ▼
+        else art.spike({cx - t * 0.5f, cy}, {cx + t * 0.8f, cy}, 2.0f * t, ui.theme().accent);       // ▶
         const float cfs = fz(ui, 14);
         const float cw = s.count.empty() ? 0.0f : std::min(w * 0.2f, ui.text().measure(s.count, FontFace::Body, ui.s(cfs)).x + ui.s(10));
         text(s.title, {x + ui.s(28), y, w - ui.s(32) - cw, headH}, 18, ui.theme().accent, Align::Left, FontFace::Bold);
         if (!s.count.empty()) text(s.count, {x + w - cw, y, cw - ui.s(4), headH}, cfs, ui.theme().textDim, Align::Right, FontFace::Body, true);
-        rr.fillRect({x, y + headH - ui.s(2), w, ui.s(1)}, ui.theme().accent.withAlpha(70));
+        art.flat({x, y + headH - ui.s(2), w, ui.s(1)}, 0.0f, ui.theme().accent.withAlpha(70));
         y += headH + ui.s(8);
         if (!open) continue;
         const float ix = x + ui.s(8), iw = w - ui.s(8);
@@ -1445,12 +1448,13 @@ void AdminReports::exportReport() {
 void AdminReports::drawModal() {
     if (confirmDelete_.empty()) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.dim(Color{2, 4, 12, 185});
     const float w = std::min(ui.s(640), ui.screenW() - ui.s(40));
     float h = ui.s(250);
     Rect box{ui.screenW() * 0.5f - w * 0.5f, ui.screenH() * 0.5f - h * 0.5f, w, h};
     cframe::panel(ui, box, true, 18);
-    ui.r().drawRoundedRect(box, ui.s(18), ui.theme().danger.withAlphaF(0.8f), ui.s(1.5f));
+    art.rim(box, ui.s(18), ui.theme().danger.withAlphaF(0.8f), ui.s(1.5f));
     ui.pushId("confirmreport");
     const float x = box.x + ui.s(32), tw = box.w - ui.s(64);
     float y = box.y + ui.s(28);

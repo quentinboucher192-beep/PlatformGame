@@ -7,6 +7,8 @@
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/enemies/EnemyDefinition.h"
@@ -714,6 +716,7 @@ void LevelEditorScene::handleShortcuts() {
 }
 
 void LevelEditorScene::drawViewport(const Rect& vp, float alpha) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& r = g_.app.renderer();
     r.pushClip(vp);
     if (world_) {
@@ -732,8 +735,8 @@ void LevelEditorScene::drawViewport(const Rect& vp, float alpha) {
         const Vec2 c = vp.center();
         const float a = g_.ui.s(9), t = std::max(1.0f, g_.ui.s(2));
         const Color col = g_.ui.theme().accent.withAlpha(200);
-        r.fillRect({c.x - a, c.y - t * 0.5f, a * 2, t}, col);
-        r.fillRect({c.x - t * 0.5f, c.y - a, t, a * 2}, col);
+        art.flat({c.x - a, c.y - t * 0.5f, a * 2, t}, 0.0f, col);
+        art.flat({c.x - t * 0.5f, c.y - a, t, a * 2}, 0.0f, col);
     }
     drawMinimap(vp);
     drawCyclePanel(vp);  // Horlogerie: « Aperçu du cycle » (LevelEditorCycle.cpp)
@@ -743,6 +746,7 @@ void LevelEditorScene::drawViewport(const Rect& vp, float alpha) {
 
 void LevelEditorScene::drawOverlays(const Rect& vp) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     WorldView view = cam_.view(vp);
     r.setView(view);
@@ -819,37 +823,37 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             if (t && t->resizable)
                 for (int i = 0; i < 8; ++i) {
                     Vec2 hp = view.toScreen(handlePos(p->rect, i));
-                    r.fillRect(Rect::fromCenter(hp, {ui.s(10), ui.s(10)}), {8, 12, 24, 255});
-                    r.drawRect(Rect::fromCenter(hp, {ui.s(10), ui.s(10)}), {57, 240, 216, 255}, 2.0f);
+                    art.flat(Rect::fromCenter(hp, {ui.s(10), ui.s(10)}), 0.0f, {8, 12, 24, 255});
+                    art.rim(Rect::fromCenter(hp, {ui.s(10), ui.s(10)}), 0.0f, {57, 240, 216, 255}, 2.0f);
                 }
             // 2.187: its route as the props say now (live while a stop is dragged), each stop a handle to drag.
             const std::vector<Vec2> stops = draggableStops(*p);
             for (size_t k = 1; k < stops.size(); ++k) {
                 const Vec2 a = view.toScreen(p->rect.center() + stops[k - 1]), b = view.toScreen(p->rect.center() + stops[k]);
-                r.drawLine(a, b, {57, 240, 216, 200}, 2.0f);
-                r.fillRect(Rect::fromCenter(b, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
-                r.drawRect(Rect::fromCenter(b, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
+                art.line(a, b, 2.0f, {57, 240, 216, 200});
+                art.flat(Rect::fromCenter(b, {ui.s(12), ui.s(12)}), 0.0f, {8, 12, 24, 255});
+                art.rim(Rect::fromCenter(b, {ui.s(12), ui.s(12)}), 0.0f, {255, 179, 71, 255}, 2.0f);
             }
             if (stops.size() > 2 && p->prop<bool>("loop", false))
-                r.drawLine(view.toScreen(p->rect.center() + stops.back()), view.toScreen(p->rect.center()), {57, 240, 216, 200}, 2.0f);
+                art.line(view.toScreen(p->rect.center() + stops.back()), view.toScreen(p->rect.center()), 2.0f, {57, 240, 216, 200});
             // 2.188: its reach (bomb, light, bud, frozen hourglass, mini planet), the handle on its right to drag.
             if (const PropDef* d = radiusProp(*p)) {
                 const float rad = radiusOf(*p, *d);
                 r.drawWorldCircle(p->rect.center(), rad, {255, 179, 71, 220}, 1.5f);
                 const Vec2 hp = view.toScreen(p->rect.center() + Vec2{rad, 0.0f});
-                r.fillRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
-                r.drawRect(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
+                art.flat(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), 0.0f, {8, 12, 24, 255});
+                art.rim(Rect::fromCenter(hp, {ui.s(12), ui.s(12)}), 0.0f, {255, 179, 71, 255}, 2.0f);
             }
             if (hasTip(*p)) {  // 2.188: the hand at its start, a cannon's shot or a direction's arrow, its tip a handle
                 const Vec2 tp = view.toScreen(tipOf(*p)), from = view.toScreen(p->rect.center());
-                r.drawLine(from, tp, {255, 179, 71, 220}, 2.0f);
+                art.line(from, tp, 2.0f, {255, 179, 71, 220});
                 if (const PropDef* d = dirProp(*p)) {  // its arrowhead
                     const Vec2 v = dirVec(dirOf(*p, *d)), n{-v.y, v.x}, back = tp - v * ui.s(16);
-                    r.drawLine(tp, back + n * ui.s(8), {255, 179, 71, 220}, 2.0f);
-                    r.drawLine(tp, back - n * ui.s(8), {255, 179, 71, 220}, 2.0f);
+                    art.line(tp, back + n * ui.s(8), 2.0f, {255, 179, 71, 220});
+                    art.line(tp, back - n * ui.s(8), 2.0f, {255, 179, 71, 220});
                 }
-                r.fillRect(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), {8, 12, 24, 255});
-                r.drawRect(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), {255, 179, 71, 255}, 2.0f);
+                art.flat(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), 0.0f, {8, 12, 24, 255});
+                art.rim(Rect::fromCenter(tp, {ui.s(12), ui.s(12)}), 0.0f, {255, 179, 71, 255}, 2.0f);
             }
             TextStyle st;
             st.size = ui.s(16);
@@ -868,8 +872,8 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
         Rect b{at.x, at.y, w + 2.0f * pad, lh * static_cast<float>(lines.size()) + 2.0f * pad - ui.s(4)};
         if (b.right() > vp.right() - pad) b.x = std::max(vp.x + pad, at.x - b.w - ui.s(24));
         if (b.bottom() > vp.bottom() - pad) b.y = std::max(vp.y + pad, at.y - b.h - ui.s(24));
-        r.fillRoundedRect(b, ui.s(6), {8, 12, 24, 235});
-        r.drawRect(b, {57, 240, 216, 160}, 1.0f);
+        art.panel(b, ui.s(6), {8, 12, 24, 235});
+        art.rim(b, 0.0f, {57, 240, 216, 160}, 1.0f);
         TextStyle st;
         st.size = size;
         st.color = ui.theme().text;
@@ -940,7 +944,7 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
             if ((g.across ? tag.w : tag.h) + ui.s(4) > g.span) continue;
             if (std::any_of(taken.begin(), taken.end(), [&](const Rect& o) { return o.intersects(tag); })) continue;
             taken.push_back(tag);
-            r.fillRoundedRect(tag, ui.s(4), {255, 179, 71, 240});
+            art.panel(tag, ui.s(4), {255, 179, 71, 240});
             TextStyle st;
             st.face = FontFace::Bold;
             st.size = ui.s(14);
@@ -1015,9 +1019,9 @@ void LevelEditorScene::drawOverlays(const Rect& vp) {
         Rect at;
         if (placement(world, grid, entry, at) && !rubberBand(entry.type)) {
             const Rect box = view.toScreen(at);
-            r.fillRect(box, {255, 217, 138, 40});
+            art.flat(box, 0.0f, {255, 217, 138, 40});
             drawPicture(entry.type, entry.props, placeEnemy_.empty() && placeDecor_.empty() ? paletteIndex_ : -1, box, {255, 255, 255, 170});
-            r.drawRect(box, {255, 217, 138, 220}, 1.5f);
+            art.rim(box, 0.0f, {255, 217, 138, 220}, 1.5f);
         } else {
             Vec2 p = snapPoint(world, snapOn_ ? grid : 1.0f);
             r.drawWorldRect(Rect::fromCenter(p, {16, 16}), {255, 217, 138, 200}, 1.5f);

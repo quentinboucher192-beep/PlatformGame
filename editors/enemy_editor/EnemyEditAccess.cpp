@@ -1,5 +1,7 @@
 #include "editors/enemy_editor/EnemyEditAccess.h"
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/content/ContentDatabase.h"
 
 namespace cosmic {
