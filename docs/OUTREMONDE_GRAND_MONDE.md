@@ -480,13 +480,17 @@ régions fermées à leur ouverture (Jardins, Archipel, Ciel, Cristal, Cœur), c
 | 2.240 + suite des Nuages seule (97 + 916 = 1 013 salles) | 2 066 | 10 | ≈ 7 min |
 | 2.240 + suite de la Forge seule (40 + 760 = 800 salles) | 1 910 | 10 | ≈ 7 min |
 | 2.240 + suite des Conduits seule (43 + 840 = 883 salles) | 1 990 | 10 | ≈ 7 min |
+| **Tout d'un bloc** : Lacs, Cité, suites des Nuages, Sables, Forge, Conduits | **6 089** | 24 | 33 min |
 
 Poids : 16 Ko par salle (`lacs.json` 5,6 Mo pour 344 salles). Le jeu ouvre un fichier neuf (`lacs_2`) par sa sauvegarde
 et compte les salles du monde entier (« 1 / 1 972 salles visitées »). Avec la suite des Sables, les 36 salles livrées des
 Sables sortent identiques et aucun des 12 811 ids gardés ne se perd ; les `o<N>` non gardés glissent encore (≈ 1 400
 objets des Sables) : empreintes à refaire.
 
-Les quatre suites ensemble, avec les Lacs et la Cité (≈ 5 400 salles), restent à essayer d'un bloc : chacune a passé seule.
+Le monde entier d'un bloc : 105 Mo de JSON, 5,3 Mo en xz -9 (l'installateur), 57 433 objets au plus dans un fichier
+(plafond 90 000). Le jeu ouvre `nuages_4` (y ≈ 135 000 px) et compte « 2 / 6 089 salles ». Une salle livrée sous une
+bande se dessine comme livrée : son module ne voit que les passages et les voisines de sa livraison (les Lacs du bas
+se redessinaient : leur genre suit leurs voisines) ; il n'y reste que des recoins pas encore livrés.
 Corrigé en chemin : une ligne d'éclats sans longueur (une salle étroite de la Forge) posait ses éclats au même point ; les
 rôles des Nuages (clé, coffre) comptaient la suite et décalaient les coffres livrés ; le tuyau lointain ne se pose plus là
 où une sauvegarde nomme quelque chose ; l'index est réécrit quand un morceau périmé est effacé. Deux salles livrées des

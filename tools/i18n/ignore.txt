@@ -794,3 +794,11 @@ plein
 rampe
 reflet
 trait
+chaudronne
+conque
+corolle
+facette
+proue
+tison
+veilleuse
+perle

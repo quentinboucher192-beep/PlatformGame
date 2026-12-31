@@ -661,7 +661,7 @@ TEST_CASE("vif écrans 31: the line « Armure » of the tab « Sac » — a bag 
     // Only the armour of a later version: its plates are told, as in the panel, never a first armour for 4 vifs.
     v.langue("fr");
     v.p().vif = avec(0, 6);
-    v.p().vif.inconnues = {"chaudronne"};
+    v.p().vif.inconnues = {"lointaine"};
     v.p().vif.verses = 15;
     v.p().vif.entieres = 1;
     v.ouvrirSac();
@@ -680,7 +680,7 @@ TEST_CASE("vif écrans 32: the sheets — the 36 frames of each armour, inside i
     CHECK(outremonde::armureInfo(Armure::Rancune).icone == 4);
     const auto vif = readPngSize(Paths::assetsDir() / "ui" / "outremonde_vif.png");
     CHECK(vif.has_value());
-    CHECK((*vif == std::pair<int, int>{256, 160}));  // five rows of eight cells of 32
+    CHECK((*vif == std::pair<int, int>{256, 32 * (3 + static_cast<int>(Armure::Count) - 1)}));  // three rows, then one an armour, of eight cells of 32
     const std::pair<const char*, int> familles[] = {{"flotte_g", 8}, {"brise_g", 6}, {"flotte_p", 8}, {"brise_p", 6}, {"effet", 8}};
     for (const auto& [nom, effet] : {std::pair<const char*, int>{"ramure", 96}, std::pair<const char*, int>{"rancune", 32}}) {
         const std::string base = std::string("outremonde_armure_") + nom;
@@ -702,6 +702,28 @@ TEST_CASE("vif écrans 32: the sheets — the 36 frames of each armour, inside i
                 CHECK(r.is_array() && r.size() == 4);
                 const int x = r[0].get<int>(), y = r[1].get<int>(), w = r[2].get<int>(), h = r[3].get<int>();
                 CHECK(w == cotes[k] && h == cotes[k]);
+                CHECK(x >= 0 && y >= 0 && x + w <= taille->first && y + h <= taille->second);
+            }
+    }
+    // 2.244: the armours of the regions, the same frames (their effects at their own size), the icon a row each.
+    for (int a = static_cast<int>(Armure::Eclaircie); a < static_cast<int>(Armure::Count); ++a) {
+        const outremonde::ArmureInfo& info = outremonde::armureInfo(static_cast<Armure>(a));
+        CHECK(info.icone == a + 2);
+        const auto taille = readPngSize(Paths::assetsDir() / info.planche);
+        CHECK(taille.has_value());
+        std::ifstream in(Paths::assetsDir() / info.cadres, std::ios::binary);
+        const Json j = Json::parse(in, nullptr, false);
+        CHECK(j.is_object() && j.contains("frames") && j["frames"].size() == 36);
+        if (!taille || !j.is_object() || !j.contains("frames")) continue;
+        const int cotes[] = {16, 24, 8, 12, 0};
+        for (size_t k = 0; k < std::size(familles); ++k)
+            for (int i = 0; i < familles[k].second; ++i) {
+                const std::string id = familles[k].first + std::to_string(i);
+                CHECK(j["frames"].contains(id));
+                if (!j["frames"].contains(id)) continue;
+                const Json& r = j["frames"][id];
+                const int x = r[0].get<int>(), y = r[1].get<int>(), w = r[2].get<int>(), h = r[3].get<int>();
+                if (cotes[k] > 0) CHECK((w == cotes[k] && h == cotes[k]));
                 CHECK(x >= 0 && y >= 0 && x + w <= taille->first && y + h <= taille->second);
             }
     }

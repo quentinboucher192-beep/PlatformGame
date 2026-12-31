@@ -113,9 +113,9 @@ const LevelObject* firstOf(const LevelData& l, const char* type, const char* key
 }
 }  // namespace
 
-TEST_CASE("outremonde objets: the catalogue — the 61 objects (2.242: the lava suit, the ember lantern; 2.24x: the Clé du Cœur, the plan of the teleporter), their icons, what the shops sell") {
+TEST_CASE("outremonde objets: the catalogue — the 74 objects (2.242: the lava suit, the ember lantern; 2.24x: the Clé du Cœur, the plan of the teleporter; 2.244: the glass, the twelve plans of the armours), their icons, what the shops sell") {
     const Catalogue& cat = Catalogue::jeu();
-    CHECK(cat.objets().size() == 61);
+    CHECK(cat.objets().size() == 74);
     std::set<std::string> ids;
     for (const Objet& o : cat.objets()) {
         CHECK(!o.id.empty());
