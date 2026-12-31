@@ -1284,6 +1284,292 @@ DELIVERED = [[
     "..buu.RRr.R.RRRRll.Rw..",
     "..bRR.RRRRRRRR.RR.ttR..",
     "..R.R..R.RRRRRRR.RttR..",
+], [  # 2.245.0 : les Sables creux à 815 salles (une suite sous le monde, rattachée à leur région par une couture lointaine)
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
+    "..RRRRRRRRRR.RRR.RRRR..",
+    "...RRaaRRRRRRRRRRbbRR..",
+    "...RRRRRRR.RRRRRRRR....",
+    "..RRRRRRRRRRRRR.R.RRR..",
+    "...RRRccRRRR.RRRRddRR..",
+    "...RRRRRRRRRRRRRRRR....",
+    "....RRRRRRaaRRRRRR.....",
+    "...RRRbbRRaaRRRccRRBB..",
+    "...RRRRRRRRRRRRccRRR...",
+    "..RRddRReeeRRRRffRRRR..",
+    "..RRddRRRRRgggRffRRRR..",
+    "..RRRRhhRRRRRRiiRRRjR..",
+    "..RRRRhhRRkkkkiiRRRjR..",
+    ".......RssRR...........",
+    ".......RssR.RRRRvv.....",
+    "......RwRRuuRRRRRxx....",
+    "......RwR.uuRyyRRxx....",
+    ".......RRRRQQRRR.......",
+    "......RaaRbbbRccR......",
+    ".....ddR.gg.R.cchhR....",
+    ".....ddRiiiRjj.Rhh.....",
+    ".....kkRllR.mR.nnR.....",
+    "....RkkRll.Rm.Rnn..R...",
+    "....qqqRooRrrrR.sssRFF.",
+    ".....RaaRRbbRRccR......",
+    ".....dRe..RRffRgR......",
+    ".....dRe.RhhRR.gR......",
+    "......RRiiR.RjjR.......",
+    "......RkRRllRRV........",
+    "......RkR...RR.........",
+    "......RaaRbbRccR.......",
+    ".....eeRff.R.cc.dd.....",
+    ".....eeRggRRRttRddR....",
+    "....RkkRggRhhRuRmmR....",
+    ".....kkRssshhRuRmmR....",
+    "....ppR.nnRR.qqR.RLL...",
+    "..hRR.Rcc.RRRccR.RR....",
+    "..hRR.R.Rz..Raa.R.R....",
+    "..h.RRRbbz.hRR.RgRRR...",
+    "...RRRRRRRRhRbhRgvvRR..",
+    "..RR.RRRpRpRRbhRgR.RR..",
+    "..RRRRRRpRpRRbRRR.RRR..",
+    "..sRRRRRRRR..RRl.RRjj..",
+    "..sRRyy...RRR.wlRRdd...",
+    "..sxxRqll.RR.Rw.RRR....",
+    "..RddRq.RR.RRRR.gRRR...",
+    "...RRR.ssRRrrttRgRffR..",
+    "..RkkkRssRffRRR.g.RRR..",
+    "..R.RRggqmmRRRRRRRRR...",
+    "..RRRRggqgggRR.RRRRRR..",
+    "..llnnRRR.rrRRRffvbbR..",
+    "...ggRReeRwwR.RRRvR.R..",
+    "...ggR.eeRR.RuuRRvllR..",
+    "..RRR.RRRRR.RR.RRooRR..",
+    "..RRRRR.RffRccc..RzzR..",
+    "..RR.RRRRRRR.ReeRRRRR..",
+    "..bRR..xxmmRddeeRReRR..",
+    "..bRRRRRRmmzRR.RRReww..",
+    "..RffRRvvv.zRR.RRhhRR..",
+    "..RRR.R.nnRRRyyRRhhRR..",
+    "...RRRddR..Rbbddee.....",
+    "..R.R.ddRRR..RRRjjR....",
+    "..RjjRR.RRRRRlllRR.R...",
+    "..RccR.R.RRiiRRRRRRRi..",
+    "..RRRaRR.R.iiRnnvvRRi..",
+    "..zzzacc..RxRccRRkkRR..",
+    "..RR.acc.RRx.ccR.RRRR..",
+    "..RttxxRRRlR.RRRRRrRR..",
+    "..RttjjooRlooRRRRRrxx..",
+    "..uuRzzzzR.ooRR.RR.R...",
+    "..uuRRRttRR.RRRRRRRRR..",
+    "..R.RR..fRRRRR.RR.ppR..",
+    "..RRR..RfRRRR.RqqaaRR..",
+    "..RRR.RRRRR.R.RRRRzzz..",
+    "..RRRe.ffllnn.RffRRRR..",
+    "..RRReRffRRRRRRrruunn..",
+    "..R.kkddRRnnnRvvbbbRt..",
+    "..ppRRR.RR..RRvvRRRRt..",
+    "..RRRRR.RRRRR.R.RR.RR..",
+    "..nnRlj.cRRyRffRRhRR...",
+    "..R.RljRcRRyuuRRRhR....",
+    "....RuuuRRRyRRccR.RRb..",
+    "...whhhRR.R.R..zRffRb..",
+    "..RwRRRRRReeR..zRRR.R..",
+    "....xxR..RRRRRRRRkkR...",
+    "..RRRRRRRnRRkkRRRkkRR..",
+    "..RRRRRRRnRReRRkRRR....",
+    "..RooRR...RReRRk.llRR..",
+    "...R...R.R.RRaaRRRdRR..",
+    "..RRR..RRRR.RnqqqRd.n..",
+    "..Rjj.RRR.zRRnRRRRrrn..",
+    "...RRRR.RRz.R.RR.RRR...",
+    "..y.RRmmR.zR..dxRRRR...",
+    "..yR..R..RR.eRdxR.RRR..",
+    "..RRR.RRRyRReRiRRR.RR..",
+    "..R.xRR.RyRRlliRRR.RR..",
+    "..RRxRRRRRRRssiyR.d.R..",
+    "..RRRRRmmRR.ffRyRRd.R..",
+    "..RyyR.Rd.RRffRRRRRuu..",
+    "..Ryy..RdRggRww.ww.RR..",
+    "....kkqqRqqRRwwRRaaRR..",
+    ".....RRRRRR.iiiiRaaRR..",
+    ".......................",
+    ".....RRRRRRRRRzzmRRRR..",
+    "..R..RRRRqqRqmoom.RRR..",
+    "..uu.RR.Rdvvqm.RRR.RR..",
+    "..RRRRwRRdRRRzzzRmmR...",
+    "..cc.RweeeeRRRRR.ooog..",
+    "..cciR.RRR.RRR..RRRfg..",
+    "..RRi.ssRRzzR.RRRRRfR..",
+    "...RR.RoooR.RRvvRRhww..",
+    "..RR..yRRhh.R.RR.lhRR..",
+    "..RyRRy.kk..RRttRlRRR..",
+    "..RyRReekkRRRRttRReRr..",
+    "..RRqRRRRRRRRR.ooReRr..",
+    "..RRqRRR..wRwRRRRReRR..",
+    "..mmRRRRRRwRwRRRjRRRR..",
+    "..mmRRRRRR...R.RjsrRR..",
+    "..RR.RRRRRbbRR.RRsrRR..",
+    "...R..iRRRRRduuuu.rR...",
+    "..uRhRiRRRRRdRRRRRRtR..",
+    "..uRh.RRRxRRRRmmmmRtR..",
+    "..aaa.RRRxRRrRjjRRppp..",
+    "..RRR.RRRR.Rr.RRRRRR...",
+    "..RRRbbhhR.R.RR.RRR.R..",
+    "..RR.ee.RRR.R.R.RRRRR..",
+    "..RffRRcc.R.RRRRRR.RR..",
+    "..RR.RRRRRRR.RRR.RR.R..",
+    "..RkkRRRR.RR.RRRRkkdd..",
+    "...tRR..RnRttRR.Rkkdd..",
+    "..lt.RRmmn.RdR.RmmRpp..",
+    "..lR.rrRaa.RdRRRmmRR...",
+    "..lcR.RiiRzzRRss.RRkR..",
+    "..RcRRRiiRR.R.RRR.RkR..",
+    "..iR.RRRRmmqqqR.RRRk...",
+    "..iRRRttpmmRuuR.R.mmp..",
+    "...RRReepRRRhheeeRR.p..",
+    "..kkRnRRR.RuuuuRRRR.p..",
+    "..RzenR.vvR.R.RmmR.hh..",
+    "..Rze.RRvv.RttttRRRtR..",
+    "..RzeRRRRRuRRR.R.RRtv..",
+    "..RRRRRRRRuRRyR.RmmRv..",
+    "..RR..RRwwwwRyRRRRRRv..",
+    "..R.RRwrRRRRRyRR.RRRR..",
+    "...RjjwrRRRRtxR.RRR....",
+    "..RffRwR.RRhtxRzzRRRR..",
+    "..Rg..RRRxlhRRRRRRRRR..",
+    "..RgRRRRRxlR.RRRRRRoo..",
+    "..RgR.RRrrrr.RRR.RqqR..",
+    "..iiiffRRRRRyRRRRRR.R..",
+    "..ssRffR.RRRyRddRRhhR..",
+    "..RRRRkkRR..roRRRRRRc..",
+    "..RRRRkk.RRRroRRR..Rc..",
+    "..eeRRR.RRpRRccc.R.Rc..",
+    "..eexx.RR.pRRRR.RRttR..",
+    "...Rxx.RRRssRRRRlllla..",
+    "..R.RRnnnnxRllRRrrR.a..",
+    "..RRRRRRRRxR..ssrrdda..",
+    "...ssRRhRRwR..RRRRdd...",
+    "...R..RhRfwRR.kkRRRR...",
+    "..RRRR.ggfwRRjjRRbbRR..",
+    "...RRRssRRRRyy.R.R.RR..",
+    "..jj.RRRRRRnnkkqRRR.R..",
+    "..RtnzRR.R.lllRqnnRjj..",
+    "...tnz.RRRRR.hwwddRRR..",
+    "..R..RdRR.RRRhwwRRR.R..",
+    "..RRbbdRll.RRR.RRRR.R..",
+    "..RRRRdRRRRRR..R.RaRR..",
+    "..RR.xRRRR.RRRRRkkaRf..",
+    "...RRxRh.rrR.R.RRRRRf..",
+    "..R.RRRh.RR.RR.RRkRRw..",
+    "..ffRRR.rR.RRRRRRk.Rw..",
+    "..buu.RRr.R.RRRRll.Rw..",
+    "..bRR.RRRRRRRR.RR.ttR..",
+    "..R.R..R.RRRRRRR.RttR..",
+    ".......................",
+    "..ssR...RllRRRRuuuu.R..",
+    "..ssRRRuullRuuRpRRRRR..",
+    "..iiRn.RRRR.uuRplllRR..",
+    "....Rn..R.RR..RRffRfb..",
+    "..RRRRRR.RR.llRRffRfb..",
+    "..RR.RRR...R.RRR.R.fR..",
+    "..R.RRR.mmRRRRRRR.RRR..",
+    "..RwwRR...RRo.RRbb.Rn..",
+    "..RRRRppiRmmoRRRbbRRn..",
+    "..RRqRkRiRRRRRRRRR..n..",
+    "..RRqRk.R.R.RRRcc.RRR..",
+    "..RRRRR.RRR.R..RRRR.R..",
+    "...RRffRRR.vvRRrRrrrR..",
+    "...ooR..eecccRRr..vvR..",
+    "...RRRssee.fR.RpppRii..",
+    "..RllR.nnnRfjjRRdRwww..",
+    "..RRRR.RRvvccRR.dRRRR..",
+    "..RRgggRRvvRRR.adffRR..",
+    "..dRRRRzzRRRRRRa.RsRw..",
+    "..dRRRR.R.RllRRRRRsRw..",
+    "...RR.RaaaallRbttRRRw..",
+    "..RRRRRR..RRRgbRRRdRb..",
+    "....R.R.RffffgRR.bdRb..",
+    "....RsssRRiiRRRRRbRRR..",
+    "..Rnnzzzz.qqqRRuRnnRR..",
+    "..RR.RRRRRRRRR.ueRvvR..",
+    "..aR.R.ppRa.RR.ueRvvR..",
+    "..aR.zzR..aRRcxxeRRRR..",
+    "..ggRRoRve.RRc.RRoRRR..",
+    "..sseRo.veRii.R.RoR.R..",
+    "..RRe.R.RR.RRmmppppRR..",
+    "..R.e.RRRR.RRRvvccqqR..",
+    "..kddxRRjjRRRRRRR.RRR..",
+    "..kRRxRRRRR.vvvRnRppp..",
+    "..Rtt.ddRRRRRmmRn.RoR..",
+    "...pmRddaaaaRwessRRoR..",
+    "...pmrrRRReeewessRR.R..",
+    "..RR.RRRnRRRRRvRRRzRR..",
+    "..R.uu.RnzzRRRvRRRzRR..",
+    "...RR..RRRRRRRvRRRRRR..",
+    "..RRyyyRkRR.RggRccRRR..",
+    "..hhoo.Rkeecc..RccoRR..",
+    ".....RRR.eeRRRRbbboRR..",
+    "..dddR...t.RttRRRRoRR..",
+    "..R.llRRRtRRRRRRRRRR...",
+    "..bb.R.RRkkkRnnvRppRR..",
+    "..RRRRRRRRRRtR.vRppRR..",
+    "..RRR.RRkk.Rt.RrrRRR...",
+    "..RRRRR..RRRRRRRRdd....",
+    "..R.RR.vRRRR.RRR.R.R...",
+    "..RRRRRvRRRRRoooRRsR...",
+    "..RRRR.RRRpppRRRR.sRR..",
+    "..RRR..ccRRRRRRuu.sR...",
+    "..RRR.fffRRrrR.uuRRRR..",
+    "..R.RRRRRRRRRR.pcc.eR..",
+    "...RRR.ReeeRRkmpccReR..",
+    "..RRRgiiRRRRRkmRRRRtt..",
+    "..RR.gRRRggRRee.RRiii..",
+    "..RRRRRRRRRR.kRRqqRR...",
+    "..jj.RRRR.jR.kRRRRRRR..",
+    "..RRRRRRRRjR.kRRRq.RR..",
+    "...R.R.RiiRnnqqRRqRRR..",
 ]]
 SABLES, SABLE = 60, ("hollow_sandstone", "sand_shelf")  # 2.239 : la première rangée des Sables creux, sa roche et ses corniches
 FORGE, FORGEE = 65, ("drowned_slag", "forge_grate")  # 2.239 : la première rangée de la Forge noyée, sa roche et ses grilles
@@ -1310,7 +1596,7 @@ if os.environ.get("OM_GRANDES") is not None:  # essais : OM_GRANDES=lacs (ou vid
 RANGS_FICHIER = 24  # ≈ 300 rooms a file (the limit of 430 a file: § 3)
 # A region delivered between two others (its rows taken above and below) grows in a « suite »: a band of its own further
 # down the world, under a row of rock, whose first room a couture from afar links to a room of the region (coudre_loin).
-SUITES = {"nuages": 760}  # 2.244: les Nuages à 1 013 salles (une suite sous le monde)
+SUITES = {"nuages": 760, "sables": 760}  # 2.244: les Nuages à 1 013 salles (une suite sous le monde) ; 2.245: les Sables à 815
 if os.environ.get("OM_SUITES") is not None:  # essais : OM_SUITES=sables — jamais pour une livraison
     SUITES = {k: 760 for k in os.environ["OM_SUITES"].split(",") if k}
 ACCROCHES = {}  # the first row of a band reached by a couture from afar -> the region it hangs on
@@ -3966,9 +4252,76 @@ passages = passages + outremonde_secrets.poser(G)
 outremonde_mecaniques.poser(G)
 # 2.244 : le plan de l'armure de chaque région ouverte et son matériau, après tout (ids nouveaux, rien ne bouge).
 print("armures : %s" % ", ".join("%s %d" % (r, len(v)) for r, v in sorted(outremonde_armures_plans.poser(G).items())))
+
 # Chantier « plus dur » (30 décembre) : le platforming des salles ordinaires, après tout le reste (outremonde_durcir.py).
 print("durcir : %s" % "; ".join("%s %s" % (r, ", ".join("%s %d" % kv for kv in sorted(n.items())))
                                  for r, n in sorted(outremonde_durcir.poser(G, _avant_recoins).items())))
+
+
+# 800 salles par région (2.245): the chests and keys a band's tree asks for (progression_bande), when its module did not lay
+# them (the Lacs drew their plan before their band had a tree: lacs_2, lacs_3 of the 2.243 had none). Only additions, after
+# all the rest: a wooden chest or its bronze key on a floor where nothing stands (outremonde_armures_plans' rule, as wide
+# as a chest), nothing else moves; after durcir, which reshapes a room around what it holds.
+def _place_libre(R, large):
+    """[x, y] px (top-left) where a box `large` px wide and as high stands on a floor of the room with nothing on it."""
+    box = [R.x0 * T, R.y0 * T, (R.x1 - R.x0) * T, (R.y1 - R.y0) * T]
+    ici = [o for o in d["objects"] if outremonde_armures_plans.touche(o["rect"], box)]
+    durs = [o["rect"] for o in ici if o["type"] not in outremonde_armures_plans.CALMES]
+    for o in sorted((o for o in ici if o["type"] in outremonde_armures_plans.SOLS and o["props"].get("collision", True)),
+                    key=lambda o: (-o["rect"][1], o["rect"][0])):  # the lowest floors first
+        x0, top, w, _ = o["rect"]
+        for x in range(int(x0) + 8, int(x0 + w) - large - 8, T):
+            garde = [x - 8, top - large - 24, large + 16, large + 24]
+            if not (box[0] + 3 * T <= garde[0] and garde[0] + garde[2] <= box[0] + box[2] - 3 * T and box[1] + 2 * T <= garde[1]):
+                continue
+            if not any(outremonde_armures_plans.touche(garde, r) for r in durs):
+                return [x, top - large]
+    return None
+
+
+rattrapes, _pris = {}, set()
+for _reg in sorted({rg for _, _, rg in NEUVES}):
+    _pb = progression_bande(_reg)
+    _mod = REGION_MODULES.get(_reg)
+    _butins = getattr(_mod, "BOIS", None) or BUTINS_CIEL
+    _bande = [r for r in rooms if region(r) == _reg and bande_neuve(r)]
+    _boites = [rooms[r].view for r in _bande]
+    if any(o["type"] == "om_coffre" and any(x0 * T <= o["rect"][0] < x1 * T and y0 * T <= o["rect"][1] < y1 * T
+                                            for x0, y0, x1, y1 in _boites) for o in d["objects"]):
+        continue  # its module lays the chests of its band (on a plan of its own): nothing to catch up
+    for _k, (_c, _q) in enumerate(zip(_pb["coffres"], _pb["cles"])):
+        def _a(rid, quoi):
+            dedans = [o for o in d["objects"] if rooms[rid].x0 * T <= o["rect"][0] < rooms[rid].x1 * T
+                      and rooms[rid].y0 * T <= o["rect"][1] < rooms[rid].y1 * T]
+            return any(o["type"] == "om_coffre" for o in dedans) if quoi == "coffre" else \
+                any(o["type"] == "om_objet" and o["props"].get("objet") == "clebronze" for o in dedans)
+        if _a(_c, "coffre") or _a(_q, "cle"):
+            continue  # its module laid them
+        # The chest: in its room, else a step or three up the way (still in the band, never the key's room); the key only
+        # with its chest.
+        _ou, _r = None, _c
+        for _ in range(4):
+            if not _r or not bande_neuve(_r) or _r == _q or _r in _pris:
+                break
+            _p = _place_libre(rooms[_r], 32) if _r not in hidden else None
+            if _p is not None:
+                _ou = (_r, _p)
+                break
+            _r = parent.get(_r)
+        _pc = _place_libre(rooms[_q], 16)
+        if _ou is None or _pc is None:
+            print("  rattrapage : pas de place pour le coffre de %s ou sa clé (%s)" % (_c, _q))
+            continue
+        _r, _p = _ou
+        _pris.update((_r, _q))
+        L.obj("om_coffre", [_p[0], _p[1], 32, 32], props={"sorte": "bois", "butin": _butins[_k % len(_butins)]},
+              oid="%s_rattrape_coffre" % _r)  # (an id of its own: no number after it shifts)
+        L.obj("om_objet", [_pc[0], _pc[1] - 12, 16, 16], props={"objet": "clebronze", "n": 1},
+              oid="%s_rattrape_cle" % _q)  # (12 px over the floor, as the others)
+        rattrapes.setdefault(_reg, []).extend(("coffre", "cle"))
+if rattrapes:
+    print("rattrapage des bandes : %s" % ", ".join("%s %d coffres, %d clés" % (r, v.count("coffre"), v.count("cle")) for r, v in sorted(rattrapes.items())))
+
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the
@@ -4135,6 +4488,8 @@ if lost and "--accept-lost" not in sys.argv:
              "Players' saves name them: what was taken there would be there again, a balise would be lost. Nothing was written.\n"
              "A loss that is meant (a room laid out again)? Run again with --accept-lost: they leave the list."
              % (len(lost), os.path.relpath(kept_file, ROOT), ", ".join(lost[:8]), ", ..." if len(lost) > 8 else ""))
+if os.environ.get("OM_GRILLE"):  # essais : écrit la grille tirée, pour DELIVERED
+    open(os.environ["OM_GRILLE"], "w").write(json.dumps(GRID))
 if "--freeze" in sys.argv:
     assert GRID == DELIVERED[-1], "--freeze is for a release: add its grid to DELIVERED first"
     frozen = now
