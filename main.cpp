@@ -693,6 +693,7 @@ int main(int argc, char** argv) {
         return app.resources().texture(path, path.find("_soft") == std::string::npos && path != HudArt::texturePath());
     });
     setTutorialResources(&app.resources());  // Bip and the « z » of the sleeping creatures (lot D of the textures)
+    HudArt::setShared(app.resources().texture(HudArt::texturePath(), false));  // for the drawings that have the renderer alone
     if (!cfg.headless) {
         // The window as it really is (--fullscreen / --windowed, or the saved setting): the
         // settings follow it, and a toggle by F11 / Alt+Entrée is saved too.
