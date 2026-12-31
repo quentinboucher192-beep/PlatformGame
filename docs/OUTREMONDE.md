@@ -1778,6 +1778,22 @@ jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'écl
   devant une porte, sous un trou, sur une balise, un recoin, un passage des formes ni là où naît une créature.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_mecaniques_livres.txt` et posés de nouveau tels quels.
 
+**Un platforming plus dur** (`tools/levelgen/outremonde_durcir.py`, `poser(G, premier)`, appelé par `outremonde.py` en
+tout dernier, après les mécanismes) : dans chaque salle ordinaire de toutes les régions (ni typée, ni cachée), avec son
+propre hasard, les branches rapetissent (des sauts plus justes et plus longs), certaines s'effritent, suivent un rythme
+ou glissent d'un bord à l'autre de leur ancienne place, et des bandes de pointes coupent le sol libre sous les sauts
+(un appui sûr entre deux, une bande jamais plus large que ce qu'un saut franchit). Le dosage (`NIVEAU`) monte avec la
+région et la profondeur : les Racines restent abordables (branches un peu plus courtes, bandes de 3), le fond devient
+exigeant (branches de 2 tuiles, bandes de 5 à 6 qui ôtent 2 PV, une branche sur deux qui cède, rythme ou glisse).
+
+* Rien n'est ajouté qui porterait Nova plus haut ou plus loin qu'avant : une plateforme reste dans sa place d'avant.
+  Les recoins des formes, les mécanismes, les objets gardés, les portes, les trous, les balises, les places livrées et ce
+  qui se tient sur une branche ne bougent pas : aucun id livré ne change.
+* Chaque salle durcie passe l'accès (`outremonde_preuve.py tout --salles … --acces-seul`) ; une salle qu'une preuve
+  refuse va dans `EPARGNEES` et revient à sa version d'avant.
+* `python3 tools/levelgen/outremonde_durcir.py mesure data/outremonde` : par région, l'écart moyen des sauts, la largeur
+  moyenne des plateformes, les pièges et les tuiles de pointes.
+
 ### Les réglages des formes (Admin › Config › Formes de Nova)
 
 Chaque nombre qui règle une forme est un **réglage nommé** (`game/outremonde/FormesReglages.h/.cpp`, la même table
