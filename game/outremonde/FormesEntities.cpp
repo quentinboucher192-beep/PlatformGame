@@ -328,7 +328,15 @@ void GutterEntity::fixedUpdate(GameWorld& w, float dt) {
     });
 }
 
+void GutterEntity::update(GameWorld& w, float) {
+    if (!camouflaged()) return;
+    bool ridden = false;
+    w.forEachPlayer([&](Player& p) { ridden = ridden || p.formes().rail == this; });
+    if (ridden) uncover();
+}
+
 void GutterEntity::render(RenderContext& ctx) {
+    if (camouflaged() && !ctx.editor) return;  // nothing of it shows: no line, no strut, no light
     // Its channel under her line (7 px under her centre, turned along it), a length every 12 px; a slope stands on
     // struts down to the bottom of its rectangle. To Nova and the other forms: a faint line of the backdrop, nothing
     // to walk on; to the Boule: metal, and a light that runs along it.

@@ -657,7 +657,7 @@ def poser(G):
                               "rect": [p["rect"][0] - ox, p["rect"][1] - oy] + list(p["rect"][2:])} for p in ps]})
     plus = poser_plus(G, salles, neuf, out)
     salles_cachees = amenager(G, out, autres)
-    camoufles = camoufler(G, avant)
+    camoufles = camoufler(G, avant, out)
     print("secrets (2.243) : formes %s ; %d recoins livrés, %d nouveaux (%s), %d cœurs, %d secrets dans le secret"
           % (", ".join(formes) or "aucune", sum(len(v) for v in salles.values()), sum(compte.values()),
              ", ".join("%s %d" % kv for kv in sorted(compte.items())), coeurs, sum(1 for p in out if p.get("dans"))))
@@ -685,7 +685,7 @@ def poser(G):
 BARRIERES = ("crevice", "soft_earth", "om_battant", "cracked_wall", "om_grille", "om_poussiere")
 
 
-def camoufler(G, avant):
+def camoufler(G, avant, passages=()):
     objs = G.L.data["objects"]
     cell = 256
     roche = {}
@@ -766,9 +766,11 @@ def camoufler(G, avant):
             r = next((q for q in (proche(o["rect"]) for o in barr) if q is not None), None)
         if r is None:
             r = next((q for q in (proche(o["rect"]) for o in g) if q is not None), None)
-        if r is not None:
-            for o in g:
-                matiere[id(o)] = r["props"]["material"]
+        if r is None:  # no rock near (the middle of a great room): the rock of its row, its region's
+            x, y = g[0]["rect"][:2]
+            r = {"props": {"material": G.matiere(int(y // T) // G.CH)[0]}}
+        for o in g:
+            matiere[id(o)] = r["props"]
 
     lumieres = set(LUMIERES.values())
     garde, n = [], [0, 0, 0]
@@ -783,11 +785,31 @@ def camoufler(G, avant):
         if o["type"] in BARRIERES:
             props["camoufle"] = True
             n[0] += 1
+        elif o["type"] == "om_gouttiere":  # the Boule's run-up: not drawn until a Boule has rolled on it (2.243, Camouflage)
+            o.setdefault("props", {})["camoufle"] = True
         elif o["type"] == "solid" and props.get("material") == PIERRE and id(o) in matiere:
-            props["material"] = matiere[id(o)]
+            props["material"] = matiere[id(o)]["material"]
+            if "decorTop" in matiere[id(o)]:  # and its decor: the crust, the moss of the room's own rock
+                props["decorTop"] = matiere[id(o)]["decorTop"]
+            else:
+                props.pop("decorTop", None)
             n[1] += 1
         garde.append(o)
     objs[:] = garde
+    # Its inside, seen from the side, hidden too: a secret wall (2.174: drawn as the rock, see-through while Nova is
+    # behind it, no collision) over each chamber, of the box's own rock. The Ressort's slab is open to the sky: not it.
+    pierres = [o for o in neufs if o["type"] == "solid"]
+    for p in passages:
+        if p.get("kind") == "dalle":
+            continue
+        x, y, w, h = p["rect"]
+        mat = next((o["props"]["material"] for o in pierres if touche([x - T, y - T, w + 2 * T, h + 2 * T], o["rect"])), None)
+        if mat is None:
+            q = proche(p["rect"])
+            mat = q["props"]["material"] if q else G.matiere(int(y // T) // G.CH)[0]
+        # An id by its place: the count of the world (« o<N> ») never shifts for it.
+        G.L.obj("solid", [x, y, w, h], "terrain", {"material": mat, "decorTop": False, "collision": False, "secret": True},
+                oid="facade_%d_%d" % (x, y))
     return tuple(n)
 
 
