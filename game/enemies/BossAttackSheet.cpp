@@ -187,6 +187,8 @@ std::string attackDescription(const AttackDef& a) {
     if (a.explosionRadius > 0.0f) out += " Ses projectiles explosent à l'impact.";
     if (a.slow > 0.0f && a.slowDuration > 0.0f) out += " Un coup reçu vous ralentit.";
     if (a.stun > 0.0f) out += " Un coup reçu vous paralyse un instant.";
+    if (a.poison > 0.0f) out += " Un coup reçu vous empoisonne : un cœur perdu toutes les 2 s, et vos fioles soignent moitié moins.";
+    if (a.burn > 0.0f) out += " Un coup reçu vous enflamme : un cœur perdu en moins d'une seconde, sauf à plonger dans l'eau.";
     if (a.quake) out += " À l'atterrissage, le sol de toute la salle tremble : restez en l'air.";
     if (a.bursts > 1) out += " Elle tire plusieurs salves de suite.";
     if (a.type == AttackType::Prism && a.arms >= 2) out += " Deux rayons partent de chaque côté et se croisent.";
@@ -419,6 +421,8 @@ std::vector<AttackFact> attackFacts(const EnemyDefinition& d, const AttackDef& a
     }
     if (a.slow > 0.0f && a.slowDuration > 0.0f) add("Ralentit", "à " + percent(a.slow) + " de votre vitesse pendant " + secs(a.slowDuration));
     if (a.stun > 0.0f) add("Paralyse", secs(a.stun, 1));
+    if (a.poison > 0.0f) add("Empoisonne", secs(a.poison, 1));
+    if (a.burn > 0.0f) add("Brûle", secs(a.burn, 1));
     if (a.lead > 0.0f && a.type != AttackType::Dive) add("Visée anticipée", percent(std::min(1.0f, a.lead)));
     return f;
 }

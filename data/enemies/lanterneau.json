@@ -53,8 +53,7 @@
       "knockback": 130,
       "hitEffect": "hit_spark",
       "sound": "sounds/wisp_teleport.wav",
-      "slow": 0.55,
-      "slowDuration": 1.4
+      "burn": 1.2
     }
   ],
   "powers": {

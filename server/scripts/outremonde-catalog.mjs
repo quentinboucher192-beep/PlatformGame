@@ -136,6 +136,9 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
             attacks: (e.attacks ?? []).map((a) => ({
                 id: a.id, name: a.name ?? a.id, name_en: en(a.name ?? a.id), type: label("attackType", a.type ?? ""), type_en: en(label("attackType", a.type ?? "")), damage: a.damage ?? 0, range: a.range ?? 0,
                 telegraph: a.telegraph ?? 0, cooldown: a.cooldown ?? 0, ...(a.summonId ? { summons: a.summonId, summon_count: a.summonCount ?? 1 } : {}),
+                // Simulation 57: what a blow of it leaves on Nova (seconds; absent: none).
+                ...(a.slow > 0 ? { slow: a.slowDuration ?? 1.5 } : {}), ...(a.stun > 0 ? { stun: a.stun } : {}),
+                ...(a.poison > 0 ? { poison: a.poison } : {}), ...(a.burn > 0 ? { burn: a.burn } : {}),
             })),
             phases: (e.boss?.phases ?? []).map((p) => ({
                 name: p.name ?? "", name_en: en(p.name ?? ""), threshold: p.hpThreshold ?? 1, text: p.enterText ?? "", text_en: en(p.enterText ?? ""),
@@ -381,7 +384,12 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
     for (const id of registre.gardienRecompense ?? []) if (objects.has(id)) objects.get(id).guardians = lairs;
     // A form the world gives is given by the guardian the game names: an unknown one is an error, not a blank.
     const formProblems = forms.filter((f) => f.given_in.length && (!f.guardian || f.given_in.some((id) => rooms.get(id).guardian !== f.guardian))).map((f) => f.id);
-    const armours = (registre.armures ?? []).map((a) => ({ id: a.id, name: a.name, name_en: en(a.name), effect: a.effect, effect_en: en(a.effect) }));
+    // 2.244: its region, the plan found there (an object, its rooms computed from the world) and what the forge takes.
+    const armours = (registre.armures ?? []).map((a) => ({
+        id: a.id, name: a.name, name_en: en(a.name), effect: a.effect, effect_en: en(a.effect), region: a.region ?? "",
+        plan: a.plan && objects.has(a.plan) ? a.plan : null,
+        materials: (a.materials ?? []).filter((m) => objects.has(m.id)).map((m) => ({ id: m.id, n: m.n })),
+    }));
     const companions = (registre.roles ?? []).map((r) => ({
         species: r.species, companion: r.companion, kind: r.kind, kind_en: en(r.kind), role: r.id, name: r.name, name_en: en(r.name), text: r.text, text_en: en(r.text), in_service: !!r.inService,
     }));

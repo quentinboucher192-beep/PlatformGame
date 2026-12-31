@@ -159,7 +159,8 @@ public:
     void gagnerEclats(GameWorld& w, int n);
     /// An object found: into the bag (shards into the purse). Returns what did not fit.
     /// 2.242: the upgrades worn at once and kept for good, never in the bag (the lava suit, the ember lantern).
-    static bool portee(const std::string& id) { return id == "combinaison" || id == "lanterne_braise"; }
+    /// 2.244: an armour's plan too, learned at once (Vif::plans).
+    static bool portee(const std::string& id) { return id == "combinaison" || id == "lanterne_braise" || armureDuPlan(id) != Armure::Count; }
     int donner(GameWorld& w, const std::string& id, int n);
     /// The bag holds a key for a chest of this kind (« bois », « fer », « cristal »): it is used. False: none.
     bool ouvrir(GameWorld& w, const std::string& sorte);
@@ -355,6 +356,36 @@ private:
     std::string baliseVue_;
     bool souffle_ = false;      // the Ramure's gust waits for the end of the step
     Vec2 souffleOu_{};          // where the plate broke: the Plume may have raised her elsewhere since
+    // 2.244, the armours of the regions (Vif.cpp « the effects »): what waits for the end of the step, then what lasts.
+    std::vector<Armure> attente_;  // the effects of the blow of this step (the Ramure's gust apart)
+    uint32_t frappeur_ = 0;        // the creature that struck (0: none known)
+    void effet(GameWorld& w, Armure a);
+    void durer(GameWorld& w);
+    void blesser(GameWorld& w, Enemy& e, Vec2 from);
+public:
+    struct Petale {
+        Vec2 pos;
+        uint32_t cible = 0;
+    };
+    struct Durables {           // the steps left of each, 0: over
+        int tison = 0, conque = 0, halo = 0, croute = 0, eclair = 0;
+        Vec2 eclairOu{};
+        uint32_t enlisee = 0;   // the creature the Croûte holds (display)
+        Rect flaque{};          // the Tison's pool
+        Vec2 conqueOu{};
+        std::vector<Petale> petales;
+        std::map<uint32_t, int> touches;  // the Halo and the Tison: a creature's last hit (step count), once a second each
+        int pas = 0;                       // steps since the visit began (the clock of `touches`)
+    };
+    const Durables& durables() const { return durables_; }
+    /// Where the Halo's shards are now.
+    Vec2 halo(const GameWorld& w) const;
+    /// 2.244: this armour is shown in the panel: the Racines' two, those of a region of this world, one owned or learned.
+    bool armureMontree(Armure a) const;
+    /// The name of a region of this world by its id (the id itself when it has none).
+    std::string nomRegion(const std::string& id) const;
+private:
+    Durables durables_;
     uint32_t marque_ = 0;       // uid of the creature marked by the Rancune (0: none)
     int marqueReste_ = 0, coups_ = 0, gardienRepos_ = 0;  // steps left, blows on a guardian, steps before one can be marked again
     std::array<uint32_t, kGardienCoups> gestes_{};        // the gestures counted during the mark; 0: free

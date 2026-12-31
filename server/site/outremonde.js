@@ -5,6 +5,16 @@
 
 import { h, fill } from "./dom.js";
 import { t, N_, num, language, when } from "./i18n.js";
+
+/** Simulation 57: what a blow of the attack leaves on Nova, after its kind (« · Poison 6 s »); nothing when none. */
+function afflictions(a) {
+    const out = [];
+    if (a.poison) out.push(t("Poison {0} s", num(a.poison, 1)));
+    if (a.burn) out.push(t("Brûlure {0} s", num(a.burn, 1)));
+    if (a.slow) out.push(t("Ralentit {0} s", num(a.slow, 1)));
+    if (a.stun) out.push(t("Paralyse {0} s", num(a.stun, 1)));
+    return out.length ? " · " + out.join(" · ") : "";
+}
 import { omFigure, omScale, omSprite, omSpriteOf, omSpritePart, omSprites } from "./outremonde-sprites.js";
 import { CHEST_KINDS, FICHE_TYPES, MAP_MARKS, MARK_LAYER, PASSAGE_KINDS, ROOM_KINDS, SECRET_WALL, omCreatureType, omEverythingHref, omHref, omListed, omLoader, omMapHref, omMaps, omNavbox, omNumbered, omPlayable, omSearch, omUnlocks, RESULT_TYPES } from "./outremonde-data.js";
 
@@ -346,7 +356,7 @@ function pageGuardians(ctx) {
                     ),
                     table(ctx, 
                         [[t("Attaque")], [t("Sorte")], [t("Dégâts"), 1], [t("Portée"), 1], [t("Préparation (s)"), 1], [t("Recharge (s)"), 1], [t("Appelle")]],
-                        c.attacks.map((a) => [attackCell(ctx, c, a), loc(a, "type"), num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
+                        c.attacks.map((a) => [attackCell(ctx, c, a), [loc(a, "type"), afflictions(a)], num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
                     ),
                 ),
             );
@@ -430,6 +440,17 @@ function pagePowers(ctx) {
     ];
 }
 
+/** 2.244: where an armour belongs, the plan that teaches it and what its forge takes from the bag. */
+function armourRecipe(ctx, a) {
+    const g = a.region ? ctx.maps.region.get(a.region) : null;
+    const where = !a.region ? t("dès le départ") : g ? (g.open ? link(ctx, "region", a.region) : [loc(g), " (", t("région pas encore ouverte"), ")"]) : a.region;
+    return [
+        where,
+        a.plan ? [" — ", t("plan :"), " ", link(ctx, "objet", a.plan)] : "",
+        a.materials?.length ? [" — ", list(a.materials.map((m) => [link(ctx, "objet", m.id), times(m.n)]))] : "",
+    ];
+}
+
 function pageForms(ctx) {
     const { index, ui } = ctx;
     const v = index.vif;
@@ -454,7 +475,8 @@ function pageForms(ctx) {
         ui.box(
             t("Armures"),
             h("p", { class: "hint" }, t("Les armures se forgent avec des vifs, gagnés en explorant et en battant des créatures : {0} points pour entrer dans une salle nouvelle, {1} pour une espèce battue la première fois ; le premier vif vient à {2} points. La première armure coûte {3} vifs, une autre {4} ; la deuxième plaque {5} vifs, la troisième {6} ; réparer une plaque, {7}.", num(v.pointsSalle), num(v.pointsEspece), num(v.premierVif), num(v.premiereArmure), num(v.armure), num(v.plaque2), num(v.plaque3), num(v.reparer))),
-            table(ctx, [[t("Armure")], [t("Effet")]], index.armours.map((a) => row("formes", "armure-" + a.id, [h("b", {}, loc(a)), loc(a, "effect")]))),
+            h("p", { class: "hint" }, t("Une armure d'une région se forge près d'une balise, une fois son plan trouvé dans un détour de sa région, avec ses matériaux dans le sac.")),
+            table(ctx, [[t("Armure")], [t("Effet")], [t("Pour la forger")]], index.armours.map((a) => row("formes", "armure-" + a.id, [h("b", {}, loc(a)), loc(a, "effect"), armourRecipe(ctx, a)]))),
         ),
         ui.box(
             t("Compagnons"),
@@ -761,7 +783,7 @@ function ficheOf(ctx, type, id) {
         ]);
         add(t("Attaques"), rows(
             [[t("Attaque")], [t("Sorte")], [t("Dégâts"), 1], [t("Portée"), 1], [t("Préparation (s)"), 1], [t("Recharge (s)"), 1], [t("Appelle")]],
-            o.attacks.map((a) => [attackCell(ctx, o, a), loc(a, "type"), num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
+            o.attacks.map((a) => [attackCell(ctx, o, a), [loc(a, "type"), afflictions(a)], num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
         ));
         add(t("Phases du combat"), rows(
             [[t("Phase")], [t("À partir de"), 1], [t("Attaques"), "w"], [t("Ce que dit le jeu"), "w"]],

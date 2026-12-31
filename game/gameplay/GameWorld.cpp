@@ -21,6 +21,7 @@
 #include "game/gameplay/entities/Entities.h"
 #include "game/gameplay/entities/Mechanics6.h"
 #include "game/outremonde/Partie.h"
+#include "game/gameplay/Afflictions.h"
 
 namespace cosmic {
 
@@ -852,8 +853,7 @@ void GameWorld::updateProjectiles(float frameDt) {
             d.type = p.type;
             d.source = p.pos - p.vel.normalized() * 8.0f;
             d.knockback = p.knockback;
-            d.slow = p.slow;
-            d.slowDuration = p.slowDuration;
+            afflictFrom(d, p);  // its slow (simulation 57: its paralysis, poison, burn)
             {
                 HurtScope shot(*this, static_cast<HurtOrigin>(p.origin), findEnemy(p.owner), p.uid, &p.attackName);  // 2.54 (statistics)
                 damagePlayer(d);
@@ -914,8 +914,7 @@ void GameWorld::explodeProjectile(const Projectile& p, Vec2 at) {
     d.type = DamageType::Explosion;
     d.source = at;
     d.knockback = std::max(p.knockback, 220.0f);
-    d.slow = p.slow;
-    d.slowDuration = p.slowDuration;
+    afflictFrom(d, p);  // its slow (simulation 57: its paralysis, poison, burn)
     if (p.fromPlayer) {
         d.fromPlayer = true;
         AttackScope shot(*this, p.attackTag);  // 2.54 (statistics)
@@ -1190,6 +1189,22 @@ bool GameWorld::damagePlayer(const DamageInfo& dmg) {
     if (hurt && hurtEnemy_ && hurtEnemy_->def().stealPower) EnemyMechanics::stealFrom(*this, *hurtEnemy_, player());
     if (hurt && listener) listener->playerHurt(*this, dmg, hurtSource(&dmg));
     return hurt;
+}
+
+void GameWorld::afflictPlayer(Player& p, bool burn) {
+    static const std::string kPoison = "Poison", kBurn = "Brûlure";
+    HurtScope bite(*this, HurtOrigin::Affliction, nullptr, 0, burn ? &kBurn : &kPoison);
+    DamageInfo d;
+    d.amount = 1.0f;
+    d.type = DamageType::Hazard;
+    d.source = p.center();
+    d.knockback = 0.0f;
+    d.lasting = true;
+    ++inDamage_;  // a death by it: counted here, once
+    const int before = p.health;
+    p.afflictionBite(*this, burn);
+    --inDamage_;
+    if (p.health < before && listener && &p == &player()) listener->playerHurt(*this, d, hurtSource(&d));
 }
 
 uint32_t GameWorld::hurtEnemyUid() const { return hurtEnemy_ ? hurtEnemy_->uid() : 0; }

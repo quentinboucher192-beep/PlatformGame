@@ -782,3 +782,23 @@ above
 quake
 stun
 lanterne
+# 2.241 : noms des clips de la planche du HUD (assets/animations/hud_parts.json : HudArt::sprite, nineSlice), jamais montrés
+coche
+croix
+disque
+flamme
+gemme
+losange
+plaque
+plein
+rampe
+reflet
+trait
+chaudronne
+conque
+corolle
+facette
+proue
+tison
+veilleuse
+perle

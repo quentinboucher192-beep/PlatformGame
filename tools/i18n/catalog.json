@@ -1340,6 +1340,12 @@
    ]
   },
   {
+   "fr": "163 petites épreuves à côté du chemin : nuages éphémères et colonnes de vent, piliers de sable et éboulis, grilles de basalte et pilon, soufflerie et grilles rouillées, bulles porteuses.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "19 nouvelles particules dessinées : pétales, feuilles, flocons, gouttes, bulles, éclats, plumes, flammes, éclairs, runes, cœurs, engrenages, étoiles à quatre branches, bouffées, ondes de choc, traînées, débris, feux follets et confettis.",
    "where": [
     "data/news/changelog.json"
@@ -1537,6 +1543,12 @@
    "fr": "24 heures",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "263 recoins secrets de plus dans les régions ouvertes, que seule une forme déjà gagnée là peut atteindre.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -3771,6 +3783,7 @@
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/ghost/StartPosStore.cpp",
     "game/levels/DifficultyRating.cpp",
+    "game/levels/LevelAnalyzer.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
@@ -6845,6 +6858,78 @@
    ]
   },
   {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : L'Unisson se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : L'Éclaircie se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : La Chaudronne se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : La Conque se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : La Corolle se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : La Croûte de sable se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : La Facette se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : La Figure de proue se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : La Veilleuse se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : Le Grand Ressort se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : Le Halo se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Appris dès qu'on le prend, jamais dans le sac : Le Tison se forge ensuite près d'une balise (pause, « Sac », « Armure »).",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "apprise le {0} à {1}",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -7101,7 +7186,8 @@
   {
    "fr": "archipel",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -7427,6 +7513,18 @@
    "fr": "Armures",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "armure|Lier",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
+   "fr": "armure|Liée",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
    ]
   },
   {
@@ -16859,6 +16957,30 @@
    ]
   },
   {
+   "fr": "Brûle",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "brûle · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Brûlure",
+   "where": [
+    "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
+   "fr": "Brûlure {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Build-id",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -24210,17 +24332,12 @@
   {
    "fr": "ciel",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
    "fr": "Ciel des épaves",
-   "where": [
-    "data/outremonde/objets.json"
-   ]
-  },
-  {
-   "fr": "Ciel des épaves, Forge",
    "where": [
     "data/outremonde/objets.json"
    ]
@@ -24241,6 +24358,12 @@
    "fr": "Cinq dragons, puis trois têtes. Une seule vie.",
    "where": [
     "data/levels/drakonys_06.json"
+   ]
+  },
+  {
+   "fr": "Cinq nouvelles armures à forger, une par région ouverte : L'Éclaircie, la Croûte de sable, le Tison, la Chaudronne et la Conque. Leur plan est caché dans la région ; il faut aussi six de ses matériaux et une forge près d'une balise. Chacune agit quand une de ses plaques se brise.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -24347,7 +24470,8 @@
   {
    "fr": "cite",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -34999,6 +35123,12 @@
    ]
   },
   {
+   "fr": "Des bulles qui montent !",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "Des cendres grises tombent derrière Nova, quelques braises encore allumées.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -35020,6 +35150,19 @@
    "fr": "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu.",
    "where": [
     "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Des dalles de grès qui s'éboulent !",
+   "where": [
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "Des dalles qui cèdent !",
+   "where": [
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -35062,6 +35205,12 @@
    "fr": "Des gerbes de couleurs à l'arrivée.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des grilles rouillées qui cèdent !",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -35131,6 +35280,12 @@
    ]
   },
   {
+   "fr": "Des nuages qui ne tiennent qu'un temps !",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "Des objets dépassent : déplacez-les d'abord",
    "where": [
     "editors/level_editor/LevelEditorWorlds.cpp"
@@ -35170,6 +35325,12 @@
    "fr": "Des pierres tournent autour de lui ; leur sens s'inverse toutes les {0} s",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Des piliers de sable qui s'enfoncent !",
+   "where": [
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -37393,6 +37554,12 @@
    ]
   },
   {
+   "fr": "Du sable fondu par la chaleur des Sables creux : pour forger la Croûte de sable.",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Du site",
    "where": [
     "ui/screens/OnlineLevelsScene.cpp"
@@ -37878,6 +38045,12 @@
    "fr": "Dès le départ",
    "where": [
     "ui/screens/CollectionScene.cpp"
+   ]
+  },
+  {
+   "fr": "dès le départ",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -41246,6 +41419,42 @@
    ]
   },
   {
+   "fr": "Empoisonne",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonne le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "empoisonné · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne qu'un demi-cœur (la suivante le complète).",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne que +1 cœur.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne que +{0} cœurs.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Empreinte",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -42880,6 +43089,12 @@
    "fr": "enemy.json : un objet JSON est attendu",
    "where": [
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Enflamme le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -48766,6 +48981,12 @@
    ]
   },
   {
+   "fr": "Forge d'abord deux autres armures.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Forge d'abord une armure.",
    "where": [
     "game/outremonde/Vif.cpp"
@@ -48814,6 +49035,12 @@
    ]
   },
   {
+   "fr": "Forge noyée, Conduits, Ciel des épaves",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Forge oubliée",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
@@ -48831,6 +49058,12 @@
     "data/enemies/astrarque.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
+   ]
+  },
+  {
+   "fr": "Forge-la près d'une balise (pause, « Sac », « Armure ») : {0} vifs et {1}.",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -53940,6 +54173,7 @@
    "where": [
     "data/enemies/singularis.json",
     "game/gameplay/AttackFx.cpp",
+    "game/outremonde/Vif.cpp",
     "ui/screens/DomeArt.cpp"
    ]
   },
@@ -56156,6 +56390,12 @@
    ]
   },
   {
+   "fr": "Il te manque dans le sac : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Il te manque des matériaux.",
    "where": [
     "game/outremonde/BaseAtelier.cpp"
@@ -56165,6 +56405,12 @@
    "fr": "Il te manque des éclats.",
    "where": [
     "game/outremonde/BaseAtelier.cpp"
+   ]
+  },
+  {
+   "fr": "Il te manque son plan : il attend dans un détour de sa région.",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -58527,7 +58773,8 @@
   {
    "fr": "jardins",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -60063,6 +60310,12 @@
    "fr": "L'Archipel des lunes",
    "where": [
     "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
+   "fr": "L'Archipel des lunes, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -61746,6 +61999,24 @@
    ]
   },
   {
+   "fr": "L'Unisson",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "L'Unisson ne porte plus : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "L'Unisson porte aussi : {0}.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "L'usure",
    "where": [
     "data/enemies/pelerin.json",
@@ -61788,6 +62059,12 @@
    "fr": "L'ÉCLAIRAIE, RAIE D'ORAGE",
    "where": [
     "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "L'Éclaircie",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -62598,6 +62875,12 @@
    ]
   },
   {
+   "fr": "La Chaudronne",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "La chaîne",
    "where": [
     "data/enemies/tisseur_poussiere.json"
@@ -62661,6 +62944,12 @@
    "fr": "La Cité des engrenages",
    "where": [
     "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
+   "fr": "La Cité des engrenages, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -62755,6 +63044,12 @@
    ]
   },
   {
+   "fr": "La Conque",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "La constellation",
    "where": [
     "data/outremonde/monde.json"
@@ -62806,6 +63101,12 @@
    "fr": "La corbeille est vide",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
+   ]
+  },
+  {
+   "fr": "La Corolle",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -62940,6 +63241,12 @@
    "fr": "La croissance : les lianes de la Serre d'Avant ont grimpé jusqu'ici. Elles poussent et fanent ; les bourgeons s'ouvrent sous vos pieds.",
    "where": [
     "data/raids/horloger/montee/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La Croûte de sable",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -63119,6 +63426,12 @@
    ]
   },
   {
+   "fr": "La Facette",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "La fenêtre de l'Horloger",
    "where": [
     "data/raids/essais/innomme/zone_1.json",
@@ -63183,6 +63496,12 @@
    "fr": "La fiche pour une IA d'images existe pour les images PNG seulement.",
    "where": [
     "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "La Figure de proue",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -63385,6 +63704,12 @@
    "fr": "La Forge noyée : vagues et geysers de lave, chaînes-balançoires, plateformes fragiles, blocs écraseurs et salles sous la lave. Le Fondeur donne la Géante.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Forge noyée, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -63739,6 +64064,12 @@
    "where": [
     "data/stories/kraken.json",
     "data/trailer/trailer.json"
+   ]
+  },
+  {
+   "fr": "La Lanterne du Cartographe éclaire maintenant autour de Nova.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -64139,6 +64470,12 @@
    "fr": "La Mer de nuages n'a plus de sol : au bas de chaque salle, un trou noir aspire qui y tombe. Nova perd un cœur et revient sur le dernier nuage sûr ; il ne reste que de petits seuils de nuage devant les passages et sous la balise.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Mer de nuages, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -65659,6 +65996,12 @@
    ]
   },
   {
+   "fr": "La Veilleuse",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "La veine déborde : quand la lave monte, grimpez sur les terrasses hautes.",
    "where": [
     "data/raids/asterion/bras_droit/zone_3.json"
@@ -66965,6 +67308,12 @@
    ]
   },
   {
+   "fr": "Le Ciel des épaves, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Le ciel se couvre de spores !",
    "where": [
     "data/enemies/echo_spore_queen.json",
@@ -67615,6 +67964,12 @@
    "fr": "Le Cœur de l'Outremonde",
    "where": [
     "game/outremonde/Outremonde.cpp"
+   ]
+  },
+  {
+   "fr": "Le Cœur de l'Outremonde, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -68832,6 +69187,12 @@
    ]
   },
   {
+   "fr": "Le Grand Ressort",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "le graphe des routes (un itinéraire de la vraie physique, réalisé image par image)",
    "where": [
     "game/tas/TasCurve.cpp"
@@ -68901,6 +69262,12 @@
    "fr": "le générateur",
    "where": [
     "game/raid/bots/TacticGraviton.cpp"
+   ]
+  },
+  {
+   "fr": "Le Halo",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -71950,6 +72317,12 @@
    ]
   },
   {
+   "fr": "Le Tison",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Le Tisseur de poussière",
    "where": [
     "data/enemies/tisseur_poussiere.json"
@@ -72378,6 +72751,12 @@
    "fr": "Le vrai maître, hors du temps : le dernier combat, partagé par tous les groupes.",
    "where": [
     "data/raids/horloger_body.json"
+   ]
+  },
+  {
+   "fr": "Le wiki ne dévoile plus les passages réservés aux formes ni les salles cachées que tu n'as pas encore visitées.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -73260,6 +73639,12 @@
    ]
   },
   {
+   "fr": "Les Cavernes de cristal, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Les champignons rebondissants",
    "where": [
     "game/tutorial/Tutorial.cpp"
@@ -73437,6 +73822,12 @@
    ]
   },
   {
+   "fr": "Les Conduits, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Les Confins",
    "where": [
     "data/levels/confins_01.json",
@@ -73586,6 +73977,12 @@
    "fr": "Les créatures de l'Outremonde changent avec une version du jeu : une révision publiée ici ne serait pas jouée dans leur monde.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "Les créatures de l'Outremonde deviennent dangereuses : tirs une fois et demie plus rapides, ruées plus vives, elles te repèrent de plus loin et frappent plus fort à partir de la Forge ; certaines ralentissent ou paralysent, et celles qui n'attaquaient pas ont maintenant une vraie attaque.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -74031,6 +74428,12 @@
    ]
   },
   {
+   "fr": "Les Galeries de poussière, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Les Gardiens de l'Aube",
    "where": [
     "ui/screens/ClanScene.cpp"
@@ -74270,6 +74673,12 @@
    ]
   },
   {
+   "fr": "Les Jardins à l'envers, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Les jeux les téléchargent au démarrage ; les révisions d'avant restent jouables avec leur définition (records archivés, replays, défis déjà commencés). La publication est inscrite au Journal.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
@@ -74351,6 +74760,18 @@
    ]
   },
   {
+   "fr": "Les Lacs du dessous en profondeur : des courants forts qui emportent Nova, les créatures, les caisses et les montures, des tourbillons qui aspirent et des jets d'eau qui battent en rythme.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Lacs du dessous, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
    "fr": "Les lames de Dreadfang sont brisées : les spectres en renfort du Crâne se dissipent",
    "where": [
     "data/raids/asterion/titan.json"
@@ -74426,6 +74847,12 @@
    ]
   },
   {
+   "fr": "Les menus, les fenêtres, les cadres d'avatar et la barre de vie sont maintenant dessinés avec de vraies textures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "les messages alternent, de l'administrateur d'abord",
    "where": [
     "server/src/aiDraw.ts"
@@ -74475,6 +74902,12 @@
   },
   {
    "fr": "Les montures de l'Outremonde : le Cerfrêne (un coureur) et le Grimpaud (un grimpeur) vivent dans les Racines, la Cirrelle (une volante) plus profond, à la place de quelques créatures. Affaiblis, ils se laissent monter ; la monture reste avec la partie, en selle ou debout à côté.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les montures nageuses surfent sur les vagues, et la Plombeline plonge et garde sa profondeur.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75287,6 +75720,7 @@
     "data/outremonde/lacs.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
+    "data/outremonde/objets.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
@@ -75304,6 +75738,12 @@
    "fr": "Les Sables creux : sable mouvant, salles ensevelies, et la Reine des sables, qui donne la Boule.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Sables creux, dans un détour",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {
@@ -86080,7 +86520,8 @@
   {
    "fr": "nuages",
    "where": [
-    "game/outremonde/Outremonde.cpp"
+    "game/outremonde/Outremonde.cpp",
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -90285,6 +90726,18 @@
    ]
   },
   {
+   "fr": "Paralyse le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Paralyse {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "paralysé · {0}",
    "where": [
     "game/gameplay/HudTeam.cpp"
@@ -93023,7 +93476,9 @@
   {
    "fr": "pause",
    "where": [
-    "engine/input/InputTypes.cpp"
+    "engine/input/InputTypes.cpp",
+    "ui/widgets/HitPartsView.cpp",
+    "ui/widgets/LineIcons.cpp"
    ]
   },
   {
@@ -94983,6 +95438,102 @@
    "fr": "Plaines de givre",
    "where": [
     "data/music/tracks.json"
+   ]
+  },
+  {
+   "fr": "plan :",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Plan : dans un détour de {0}",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
+   "fr": "Plan : L'Unisson",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : L'Éclaircie",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : La Chaudronne",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : La Conque",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : La Corolle",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : La Croûte de sable",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : La Facette",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : La Figure de proue",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : La Veilleuse",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : Le Grand Ressort",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : Le Halo",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan : Le Tison",
+   "where": [
+    "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Plan appris",
+   "where": [
+    "ui/screens/OutremondeArmure.cpp"
+   ]
+  },
+  {
+   "fr": "Plan appris : {0}",
+   "where": [
+    "game/outremonde/Partie.cpp"
    ]
   },
   {
@@ -97000,7 +97551,8 @@
   {
    "fr": "pointe",
    "where": [
-    "data/enemies/heartbreaker.json"
+    "data/enemies/heartbreaker.json",
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -97194,8 +97746,15 @@
    ]
   },
   {
+   "fr": "Poison",
+   "where": [
+    "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
    "fr": "poison",
    "where": [
+    "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/enemies/ShotRules.cpp"
    ]
@@ -97205,6 +97764,24 @@
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Poison et brûlure",
+   "where": [
+    "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Poison ou brûlure",
+   "where": [
+    "game/records/PlayStatsRecorder.cpp"
+   ]
+  },
+  {
+   "fr": "Poison {0} s",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -97475,6 +98052,12 @@
    ]
   },
   {
+   "fr": "Porte d'abord l'Unisson.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Porte d'énergie",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -97538,6 +98121,12 @@
    "fr": "Porte à clé rouge",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Porte à la fois l'effet de deux autres armures que tu possèdes : quand tu la portes, choisis-les ici avec « Lier ».",
+   "where": [
+    "game/outremonde/Vif.cpp"
    ]
   },
   {
@@ -98159,9 +98748,15 @@
    ]
   },
   {
-   "fr": "Pour l'établi et le téléporteur.",
+   "fr": "Pour l'établi, le téléporteur, et les armures de la Forge noyée, des Conduits et du Ciel des épaves.",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Pour la forger",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -101327,13 +101922,79 @@
    ]
   },
   {
+   "fr": "Quand une plaque se brise, 3 pétales filent vers les créatures les plus proches, à 8 tuiles au plus : 1 dégât chacun.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Quand une plaque se brise, la créature qui a frappé est marquée 8 s (une seule à la fois, la dernière) : bats-la, et la plaque revient. Gardien : 8 coups pendant ces 8 s, une fois toutes les 20 s. Jamais une créature appelée.",
    "where": [
     "game/outremonde/Vif.cpp"
    ]
   },
   {
+   "fr": "Quand une plaque se brise, la créature qui t'a frappée s'enlise 3 s : elle ne bouge plus et n'attaque plus. Sans effet sur les gardiens, ni sur un coup sans auteur.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, pendant 4 s, les tirs des créatures qui te touchent repartent vers leur tireur sans te blesser.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, ses éclats tournent 5 s autour de toi : 1 dégât à chaque créature touchée, une fois par seconde.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, tu reprends 75 d'énergie d'un coup.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, un chant d'eau ralentit de moitié pendant 3 s les créatures à 5 tuiles, et les tirs en vol autour de toi. Un gardien ne ralentit pas, ses tirs si.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, un nuage de vapeur te cache 3 s : les créatures te perdent de vue. Les gardiens te voient toujours.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, un reflet de toi reste sur place 4 s : les créatures s'en prennent à lui.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Quand une plaque se brise, un souffle repousse les créatures à 3 tuiles et les arrête un court instant. Sans effet sur les gardiens ni les créatures fixes.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, un éclair frappe la créature qui t'a touchée : 2 dégâts, même à un gardien. Sans effet sur un coup sans auteur.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, une flaque de métal brûlant reste 4 s à tes pieds : 1 dégât par seconde à chaque créature qui s'y tient.",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Quand une plaque se brise, une lumière blanche emplit la salle : les créatures qui s'y trouvent restent éblouies 2 s. Sans effet sur les gardiens.",
    "where": [
     "game/outremonde/Vif.cpp"
    ]
@@ -103085,6 +103746,12 @@
    "fr": "Ralentit les ennemis et leurs tirs pendant quelques secondes : le temps de passer entre deux attaques.",
    "where": [
     "data/powers/time_slow.json"
+   ]
+  },
+  {
+   "fr": "Ralentit {0} s",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -127733,6 +128400,12 @@
    ]
   },
   {
+   "fr": "Trois abysses sous les Lacs, avec des grottes cachées derrière un faux mur que seul le Poisson traverse, et leurs coffrets doubles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Trois bardeaux d'écorce devant, le bois tendre derrière. Il te fait toujours face, sauf quand il frappe.",
    "where": [
     "data/enemies/aubier.json"
@@ -129634,6 +130307,18 @@
    ]
   },
   {
+   "fr": "Un coup reçu vous empoisonne : un cœur perdu toutes les 2 s, et vos fioles soignent moitié moins.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Un coup reçu vous enflamme : un cœur perdu en moins d'une seconde, sauf à plonger dans l'eau.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
    "fr": "Un coup reçu vous paralyse un instant.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -131077,7 +131762,12 @@
   {
    "fr": "Un secret dans le secret !",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -131529,6 +132219,12 @@
    ]
   },
   {
+   "fr": "Une armure d'une région se forge près d'une balise, une fois son plan trouvé dans un détour de sa région, avec ses matériaux dans le sac.",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Une armure de givre le couvre : tenez ses trois chaînes ensemble pour l'enchaîner !",
    "where": [
     "data/enemies/dreadfang.json",
@@ -131813,6 +132509,12 @@
    ]
   },
   {
+   "fr": "Une colonne de vent !",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "Une colonne se relève sous des joueurs, puis sert de plateforme {0} s",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -131904,6 +132606,12 @@
    "fr": "Une copie, ouverte comme nouveau brouillon (jamais envoyée tant que vous ne l'envoyez pas).",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Une corniche sous le pilon !",
+   "where": [
+    "data/outremonde/forge.json"
    ]
   },
   {
@@ -132235,6 +132943,12 @@
    ]
   },
   {
+   "fr": "Une gemme dorée marque sur les cartes chaque salle cachée que tu as trouvée, et la Grande carte compte les secrets trouvés dans chaque région.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Une goutte d'ambre qui vole, un fossile pour prunelle : son rayon brûle l'endroit où tu étais.",
    "where": [
     "data/enemies/gouttambre.json"
@@ -132286,6 +133000,12 @@
    "fr": "Une grille barre la forge verticale. Le levier l'ouvre quelques secondes : foncez !",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Une grotte cachée sous les eaux !",
+   "where": [
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -133235,6 +133955,12 @@
    "fr": "Une souche de pierre chair couronnée de huit perles, une de chaque fil. Il les fait tourner loin autour de lui : attends le trou.",
    "where": [
     "data/enemies/chapelet.json"
+   ]
+  },
+  {
+   "fr": "Une soufflerie !",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -135208,6 +135934,18 @@
    "fr": "Verr.",
    "where": [
     "editors/level_editor/LevelEditorLayout.cpp"
+   ]
+  },
+  {
+   "fr": "verre",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Verre des sables",
+   "where": [
+    "data/outremonde/objets.json"
    ]
   },
   {

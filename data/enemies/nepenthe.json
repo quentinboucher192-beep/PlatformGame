@@ -38,7 +38,8 @@
       "cooldown": 1.56,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
-      "knockback": 160
+      "knockback": 160,
+      "poison": 4.5
     },
     {
       "id": "grande_levre",
@@ -53,7 +54,8 @@
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "knockback": 160,
-      "outremondeDes": 3
+      "outremondeDes": 3,
+      "poison": 4.5
     }
   ],
   "powers": {

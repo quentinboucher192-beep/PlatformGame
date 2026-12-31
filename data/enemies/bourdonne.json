@@ -47,7 +47,8 @@
       "knockback": 130,
       "projectile": "pelote_pollen",
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "poison": 3.0
     },
     {
       "id": "trois_pelotes",
@@ -71,7 +72,8 @@
       "projectile": "pelote_pollen",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "poison": 3.0
     }
   ],
   "powers": {

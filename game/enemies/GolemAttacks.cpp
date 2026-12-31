@@ -32,6 +32,7 @@
 #include "game/enemies/Enemy.h"
 #include "game/gameplay/AttackFx.h"
 #include "game/gameplay/GameWorld.h"
+#include "game/gameplay/Afflictions.h"
 
 namespace cosmic {
 
@@ -387,6 +388,7 @@ void Enemy::shockwaves(GameWorld& w, int ring) {
         p.light = lightColor();
         p.lightRadius = 44.0f;
         p.knockback = a.knockback;
+        afflictShot(p, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
         p.hitEffect = "slam_dust";
         w.spawnProjectile(p);
     }
@@ -421,6 +423,7 @@ void Enemy::landSkyfall(GameWorld& w) {
         d.type = DamageType::Contact;
         d.source = box.bottomCenter();
         d.knockback = std::max(a.knockback, 280.0f);
+        afflictFrom(d, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
         w.damagePlayer(d);
     });
     shockwaves(w, 0);
@@ -536,6 +539,7 @@ void Enemy::golemActive(GameWorld& w, float dt) {
                     d.type = DamageType::Contact;
                     d.source = {box.center().x - signf(vel.x) * 8.0f, box.center().y + 6.0f};
                     d.knockback = a.knockback;
+                    afflictFrom(d, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
                     if (w.hurtPlayersIn(box.expanded(1.0f), d)) laserHitTimer_ = 0.6f;
                 }
                 hopTimer_ -= dt;
@@ -599,6 +603,7 @@ void Enemy::golemActive(GameWorld& w, float dt) {
                         d.type = DamageType::Contact;
                         d.source = {box.center().x, box.y};
                         d.knockback = std::max(a.knockback, 280.0f);
+                        afflictFrom(d, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
                         attackHit_ = w.hurtPlayersIn(box, d) || true;
                     }
                     break;

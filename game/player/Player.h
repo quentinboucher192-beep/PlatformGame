@@ -265,6 +265,25 @@ public:
     void applyStun(float seconds);
     bool stunned() const { return stunTimer_ > 0.0f; }
     float stunLeft() const { return stunTimer_; }
+    float slowLeft() const { return slowTimer_; }
+    /// Simulation 57 (game/gameplay/Afflictions.h, DamageInfo::poison / burn): poisoned (a heart every kPoisonEvery s,
+    /// never the last one; her healing vials heal half meanwhile) or burning (a heart every kBurnEvery s; water puts it
+    /// out) this long; never shortened by a weaker blow. Simulation state, hashed while it lasts.
+    void applyPoison(float seconds);
+    void applyBurn(float seconds);
+    bool poisoned() const { return poisonTimer_ > 0.0f; }
+    bool burning() const { return burnTimer_ > 0.0f; }
+    float poisonLeft() const { return poisonTimer_; }
+    float burnLeft() const { return burnTimer_; }
+    float poisonClock() const { return poisonClock_; }
+    float burnClock() const { return burnClock_; }
+    /// A healing vial of `hearts` (L'Outremonde's « soin »): poisoned, half of them, the half heart carried to the next
+    /// vial taken while poisoned (vialCarry). The hearts healed.
+    int vialHeal(int hearts);
+    float vialCarry() const { return vialCarry_; }
+    /// One heart lost to a poison or a burn (GameWorld::afflictPlayer calls it inside its statistics' scope): her hearts
+    /// only (never a plate of armour, never the mount she rides). True when it killed her.
+    bool afflictionBite(GameWorld& w, bool burn);
     /// 2.57, the Liche's « Maléfice »: for `seconds`, her jumps (from the ground, in the air, off a
     /// wall) reach only `heightRatio` of their height; the stronger curse and the longer time hold.
     void applyCurse(float heightRatio, float seconds);
@@ -323,6 +342,10 @@ public:
     /// 2.242 (L'Outremonde, « lanterne_braise »): under the lava her light reaches about 15 tiles instead of 5. Display only
     /// (never hashed, never read by the simulation).
     bool lanterneBraise = false;
+    /// 2.244 (simulation 56, L'Outremonde's armours: set and counted down by outremonde::Partie, steps of 1/120 s): the
+    /// Chaudronne's steam hides her (no creature but a guardian sees her: Enemy::sense), and while the Facette shines a
+    /// creature's shot that touches her goes back at its shooter (EnemyShots::touch).
+    int voile = 0, reflet = 0;
     /// L'Outremonde, « lanterne » (the Cartographe's, in the bag): her light reaches about 14 tiles all around, the dark
     /// of the Galeries de poussière pushed back. Display only (never hashed, never read by the simulation).
     bool lanterne = false;
@@ -369,6 +392,7 @@ public:
         float attackTimer = 0.0f, attackCooldown = 0.0f, invuln = 0.0f, hurtTimer = 0.0f, phased = 0.0f;
         float slowTimer = 0.0f, slowMultiplier = 1.0f, curseTimer = 0.0f, curseRatio = 1.0f, energyRegenTimer = 0.0f;
         float stunTimer = 0.0f;  // 2.236
+        float poisonTimer = 0.0f, burnTimer = 0.0f;  // simulation 57 (no effect on her movement: copied for the records)
         Vec2 dashDir;
         float dashSpeed = 0.0f, dashTimer = 0.0f;
     };
@@ -534,6 +558,11 @@ private:
     float slowTimer_ = 0.0f;
     float slowMultiplier_ = 1.0f;
     float stunTimer_ = 0.0f;  // 2.236
+    float poisonTimer_ = 0.0f, poisonClock_ = 0.0f;  // simulation 57: what is left of a poison, the time since its last heart
+    float burnTimer_ = 0.0f, burnClock_ = 0.0f;      // ... of a burn
+    float vialCarry_ = 0.0f;                         // the half heart a poisoned vial owes the next one
+    void stepAfflictions(GameWorld& w, float dt);
+    void takeAfflictions(GameWorld& w, const DamageInfo& dmg);
     float lavaReserve_ = kLavaReserve;  // simulation 50: the lava suit's reserve (seconds)
     float curseTimer_ = 0.0f;  // 2.57: the Liche's « Maléfice »
     std::string stolenPower_;  // 2.109: a power taken by a thief (stealPower)

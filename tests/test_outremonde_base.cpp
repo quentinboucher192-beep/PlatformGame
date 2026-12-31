@@ -612,7 +612,8 @@ TEST_CASE("outremonde base: the world as built — the plot on solid ground at t
         const outremonde::Objet* o = cat.objet(m.id);
         CHECK(o != nullptr);
         if (!o) continue;
-        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine || m.usage == Usage::Vitrine || m.usage == Usage::Niche || m.usage == Usage::Statue || m.usage == Usage::Etabli || m.usage == Usage::Serre;
+        const bool done = m.usage == Usage::Decor || m.usage == Usage::Coffre || m.usage == Usage::CoffreLie || m.usage == Usage::Lit || m.usage == Usage::Fontaine || m.usage == Usage::Vitrine || m.usage == Usage::Niche || m.usage == Usage::Statue || m.usage == Usage::Etabli || m.usage == Usage::Serre ||
+                          m.usage == Usage::Teleporteur;  // 2.241: the balises of the closed regions (tests/test_outremonde_voyage.cpp)
         if (o->pret && !done) std::printf("  %s est en vente sans rien faire encore\n", m.id);
         CHECK((!o->pret || done));
     }
@@ -715,8 +716,11 @@ TEST_CASE("outremonde base: the game as delivered — driftwood bought one by on
     for (const auto& [id, n] : chest.besoins) cost += n * cat.objet(id)->prix;
     CHECK(cost == 110);
     CHECK(cost > cat.objet("cbois")->prix);
-    // Only the open recipes: the rug and the wooden chest.
-    for (size_t i = 0; i < outremonde::recettes().size(); ++i) CHECK(b.recetteOuverte(outremonde::recettes()[i]) == (i < 2));
+    // Only the open recipes: the rug and the wooden chest, and (2.241) the teleporter, from the Amiral fantôme's plan.
+    for (size_t i = 0; i < outremonde::recettes().size(); ++i) {
+        const std::string made = outremonde::recettes()[i].produit;
+        CHECK(b.recetteOuverte(outremonde::recettes()[i]) == (made == "tapis" || made == "cbois" || made == "telep"));
+    }
     const LevelObject* stall = nullptr;
     for (const LevelObject& o : v.w->level().objects)
         if (o.type == outremonde::kMarchand && o.propStr("boutique") == "brocante") stall = &o;
