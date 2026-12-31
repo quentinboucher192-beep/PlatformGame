@@ -13,6 +13,8 @@
 #include <algorithm>
 #include "CosmicVersion.h"
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -83,9 +85,10 @@ AdminEnemies::Tooltip AdminEnemies::tooltipLayout(UIContext& ui, const Rect& anc
 void AdminEnemies::drawTooltip() {
     if (tooltip_.empty()) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const Tooltip t = tooltipLayout(ui, tooltipAt_, tooltip_);
-    ui.r().fillRoundedRect(t.box, ui.s(8), Color{8, 12, 28, 250});
-    ui.r().drawRoundedRect(t.box, ui.s(8), ui.theme().warm, ui.s(1.5f));
+    art.panel(t.box, ui.s(8), Color{8, 12, 28, 250});
+    art.rim(t.box, ui.s(8), ui.theme().warm, ui.s(1.5f));
     ui.labelWrapped(tooltip_, {t.text.x, t.text.y}, t.text.w, t.size, ui.theme().text);
 }
 
@@ -294,6 +297,7 @@ void AdminEnemies::sendDelete() {
 
 void AdminEnemies::drawDelete() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Deletion& del = *delete_;
     ui.dim(Color{0, 0, 0, 150});
     const std::string title = "Supprimer « " + del.name + " » ?";
@@ -312,7 +316,7 @@ void AdminEnemies::drawDelete() {
     ui.labelWrapped(kDeleteIntro, {L.intro.x, L.intro.y}, L.intro.w, 15, ui.theme().textDim);
     ui.pushId("enemiesdelete");
     // Where it is used: a row per level, grouped (community, campaign, this computer's editor).
-    ui.r().fillRoundedRect(L.list, ui.s(6), Color{10, 14, 30, 240});
+    art.panel(L.list, ui.s(6), Color{10, 14, 30, 240});
     const float rowH = ui.s(L.rowH);
     if (del.step == 0) {
         ui.label("…", {L.list.x + ui.s(10), L.list.y + rowH * 0.5f}, 15, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);

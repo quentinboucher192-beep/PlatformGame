@@ -15,6 +15,8 @@
 #include <format>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Perf.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
@@ -84,15 +86,15 @@ float valueOf(const perf::Bucket& b, bool fps) { return fps ? b.avgFps() : b.avg
 
 void AdminReports::drawLiveRow(const Rect& row) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     bool hovered = false;
     if (ui.hotspot("rowlive", row, &hovered)) select(kLive);
     const bool focus = ui.focused("rowlive");
     if (focus && !ui.usingPointer() && selected_ != kLive) select(kLive);
     const bool sel = selected_ == kLive;
-    rr.fillRoundedRect(row, ui.s(8), sel ? Color{26, 50, 76, 245} : hovered || focus ? Color{24, 34, 62, 240} : Color{16, 24, 46, 225});
-    rr.fillRoundedRect({row.x, row.y, ui.s(4), row.h}, ui.s(2), kCurve);
-    if (sel || focus) rr.drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
+    art.panel(row, ui.s(8), sel ? Color{26, 50, 76, 245} : hovered || focus ? Color{24, 34, 62, 240} : Color{16, 24, 46, 225});
+    art.panel({row.x, row.y, ui.s(4), row.h}, ui.s(2), kCurve);
+    if (sel || focus) art.rim(row, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
     layout_.liveRow = row;
     layout_.rows.push_back(row);
     const float is = ui.s(36);
@@ -104,7 +106,7 @@ void AdminReports::drawLiveRow(const Rect& row) {
     const float tagW = std::min(room * 0.4f, ui.text().measure(tag, FontFace::Bold, ui.s(fsSub)).x);
     const float line1 = row.y + row.h * 0.3f;
     const float dot = ui.s(4) + ui.s(2) * (0.5f + 0.5f * std::sin(ui.time() * 6.0f));
-    rr.fillCircle({row.right() - ui.s(10) - tagW - ui.s(12), line1}, dot, ui.theme().danger);
+    art.dot({row.right() - ui.s(10) - tagW - ui.s(12), line1}, dot, ui.theme().danger);
     text(tag, {row.right() - ui.s(10) - tagW, line1 - ui.s(10), tagW, ui.s(20)}, fsSub, ui.theme().danger, Align::Right, FontFace::Bold);
     text("Courbe en direct", {tx, line1 - ui.s(11), room - tagW - ui.s(32), ui.s(22)}, 17.0f, kCurve, Align::Left, FontFace::Bold);
     perf::FrameHistory& h = perf::monitor().history();
@@ -118,8 +120,8 @@ void AdminReports::drawLiveRow(const Rect& row) {
 
 void AdminReports::drawLive(const Rect& r) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
-    rr.fillRoundedRect(r, ui.s(10), Color{8, 12, 28, 150});
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(10), Color{8, 12, 28, 150});
     const Rect in{r.x + ui.s(18), r.y + ui.s(14), r.w - ui.s(36), r.h - ui.s(28)};
     layout_.previewShown = true;
     perf::FrameHistory& h = perf::monitor().history();
@@ -133,7 +135,7 @@ void AdminReports::drawLive(const Rect& r) {
     text(i18n::keep(i18n::tr("Depuis le lancement : " + durationText(now)) + " · " + i18n::tr(num(static_cast<double>(h.frames())) + " images")),
          {tx, in.y + ui.s(26), troom, ui.s(20)}, fz(ui, 14), ui.theme().textDim);
     const float headH = std::max(is, ui.s(48)) + ui.s(12);
-    rr.fillRect({in.x, in.y + headH - ui.s(6), in.w, ui.s(1)}, ui.theme().accent.withAlpha(60));
+    art.flat({in.x, in.y + headH - ui.s(6), in.w, ui.s(1)}, 0.0f, ui.theme().accent.withAlpha(60));
     // The body, scrolled when the screen is short.
     const Rect view{in.x, in.y + headH, in.w, in.bottom() - in.y - headH};
     layout_.body = view;
@@ -171,7 +173,7 @@ void AdminReports::drawLive(const Rect& r) {
         for (size_t i = 0; i < cards.size(); ++i) {
             const int c = static_cast<int>(i) % cols, row = static_cast<int>(i) / cols;
             const Rect card{x + static_cast<float>(c) * (cw + gap), y + static_cast<float>(row) * (cardH + gap), cw, cardH};
-            rr.fillRoundedRect(card, ui.s(8), Color{18, 28, 54, 230});
+            art.panel(card, ui.s(8), Color{18, 28, 54, 230});
             text(cards[i].label, {card.x + ui.s(12), card.y + ui.s(8), card.w - ui.s(24), ui.s(20)}, fz(ui, 13), ui.theme().textDim);
             text(cards[i].value, {card.x + ui.s(12), card.y + ui.s(32), card.w - ui.s(24), ui.s(30)}, 24, cards[i].color, Align::Left, FontFace::Bold);
         }
@@ -242,6 +244,7 @@ void AdminReports::drawLive(const Rect& r) {
 
 void AdminReports::drawLiveCurve(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
     InputManager& input = ui.input();
     perf::FrameHistory& h = perf::monitor().history();
@@ -255,7 +258,7 @@ void AdminReports::drawLiveCurve(const Rect& r) {
     const float lw = ui.text().measure(widest, FontFace::Body, ui.s(af)).x + ui.s(4);
     const Rect plot{r.x + lw + ui.s(10), r.y + ui.s(10), std::max(ui.s(60), r.w - lw - ui.s(18)), std::max(ui.s(60), r.h - ui.s(10) - lh - ui.s(12))};
     layout_.livePlot = plot;
-    rr.fillRect(plot, Color{10, 16, 34, 200});
+    art.flat(plot, 0.0f, Color{10, 16, 34, 200});
     block(plot);
 
     // ---- input: the mouse (wheel, drag), the keyboard and the gamepad (focused).
@@ -320,7 +323,7 @@ void AdminReports::drawLiveCurve(const Rect& r) {
     // The grid and the values of the y axis.
     for (float v : charts::niceTicks(0.0f, top, std::clamp(static_cast<int>(plot.h / (lh * 2.4f)), 2, 6))) {
         const float yy = Y(v);
-        rr.drawLine({plot.x, yy}, {plot.right(), yy}, kGrid, 1.0f);
+        art.line({plot.x, yy}, {plot.right(), yy}, 1.0f, kGrid);
         std::string l;
         if (liveFps_) {
             i18n::Verbatim raw;
@@ -330,7 +333,7 @@ void AdminReports::drawLiveCurve(const Rect& r) {
         }
         text(l, {r.x, yy - lh * 0.5f, lw, lh}, af, ui.theme().textDim, Align::Right, FontFace::Body, liveFps_);
     }
-    rr.drawLine({plot.x, plot.bottom()}, {plot.right(), plot.bottom()}, kAxis, 1.0f);
+    art.line({plot.x, plot.bottom()}, {plot.right(), plot.bottom()}, 1.0f, kAxis);
     // The times since the launch under it: a round step whose labels fit (measured), never one over another.
     {
         const int decimals = span < 20.0 ? 1 : 0;
@@ -353,7 +356,7 @@ void AdminReports::drawLiveCurve(const Rect& r) {
             // Right of the values of the y axis (the « 0 » of the curve sits just above them).
             const float left = std::clamp(X(t) - lwid * 0.5f, plot.x, std::max(plot.x, r.right() - lwid));
             if (left < lastRight + ui.s(12)) continue;
-            rr.drawLine({X(t), plot.bottom()}, {X(t), plot.bottom() + ui.s(4)}, kAxis, 1.0f);
+            art.line({X(t), plot.bottom()}, {X(t), plot.bottom() + ui.s(4)}, 1.0f, kAxis);
             text(l, {left, plot.bottom() + ui.s(6), lwid, lh}, af, ui.theme().textDim, Align::Left, FontFace::Body, true);
             lastRight = left + lwid;
         }
@@ -373,18 +376,18 @@ void AdminReports::drawLiveCurve(const Rect& r) {
         if (c.b.frames > 1) {
             const float a = liveFps_ ? (c.b.maxMs > 0.0f ? 1000.0f / c.b.maxMs : 0.0f) : c.b.minMs;
             const float b = liveFps_ ? (c.b.minMs > 0.0f ? 1000.0f / c.b.minMs : top) : c.b.maxMs;
-            rr.drawLine({cx, Y(a)}, {cx, Y(b)}, kCurve.withAlpha(60), std::max(1.0f, cw));
+            art.line({cx, Y(a)}, {cx, Y(b)}, std::max(1.0f, cw), kCurve.withAlpha(60));
         }
         pts.push_back({cx, Y(valueOf(c.b, liveFps_))});
         if (c.b.hitches > 0) {
             const Color mc = c.b.stalls > 0 ? ui.theme().danger : ui.theme().warm;
             const float s = ui.s(5);
-            rr.fillConvexPolygon({{cx - s, plot.y}, {cx + s, plot.y}, {cx, plot.y + s * 1.6f}}, mc);
+            art.spike({cx, plot.y}, {cx, plot.y + s * 1.6f}, 2.0f * s, mc);
             ++layout_.liveMarks;
         }
     }
-    for (size_t i = 1; i < pts.size(); ++i) rr.drawLine(pts[i - 1], pts[i], kCurve, std::max(1.5f, ui.s(2.0f)));
-    if (pts.size() == 1) rr.fillCircle(pts[0], ui.s(3), kCurve);
+    for (size_t i = 1; i < pts.size(); ++i) art.line(pts[i - 1], pts[i], std::max(1.5f, ui.s(2.0f)), kCurve);
+    if (pts.size() == 1) art.dot(pts[0], ui.s(3), kCurve);
     // ---- the cursor (the mouse's column, else the keyboard's) and its tooltip.
     int cur = -1;
     if (pt.mouse && plot.contains(input.mousePos()) && !liveDrag_) cur = std::clamp(static_cast<int>((input.mousePos().x - plot.x) / cw), 0, n - 1);
@@ -398,7 +401,7 @@ void AdminReports::drawLiveCurve(const Rect& r) {
             if (d > n / 20 + 2) break;
         }
         const float cx = plot.x + (static_cast<float>(cur) + 0.5f) * cw;
-        rr.drawLine({cx, plot.y}, {cx, plot.bottom()}, ui.theme().accent.withAlpha(140), 1.0f);
+        art.line({cx, plot.y}, {cx, plot.bottom()}, 1.0f, ui.theme().accent.withAlpha(140));
         if (best >= 0) {
             const perf::Column& c = liveCols_[static_cast<size_t>(best)];
             charts::Tip t;
@@ -426,11 +429,12 @@ void AdminReports::drawLiveCurve(const Rect& r) {
         }
     }
     rr.popClip();
-    if (pt.keys) rr.drawRoundedRect(r.expanded(ui.s(2)), ui.s(6), ui.theme().accent.withAlpha(120), ui.s(1.5f));
+    if (pt.keys) art.rim(r.expanded(ui.s(2)), ui.s(6), ui.theme().accent.withAlpha(120), ui.s(1.5f));
 }
 
 void AdminReports::drawLiveOverview(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
     InputManager& input = ui.input();
     perf::FrameHistory& h = perf::monitor().history();
@@ -438,7 +442,7 @@ void AdminReports::drawLiveOverview(const Rect& r) {
     const double whole = std::max(now, perf::TimeWindow::kMinSpan);
     const charts::Pointing pt = charts::pointing(ui, "liveoverview", r);
     layout_.liveOverview = r;
-    rr.fillRoundedRect(r, ui.s(6), Color{10, 16, 34, 200});
+    art.panel(r, ui.s(6), Color{10, 16, 34, 200});
     block(r);
     // A click or a drag moves the window there (its middle at that time).
     if (ui.acceptsInput()) {
@@ -473,16 +477,16 @@ void AdminReports::drawLiveOverview(const Rect& r) {
         if (!c.b.frames) continue;
         const float v = std::clamp(valueOf(c.b, liveFps_) / top, 0.0f, 1.0f);
         const float bh = std::max(ui.s(1), v * (r.h - ui.s(8)));
-        rr.fillRect({r.x + i * cw, r.bottom() - ui.s(4) - bh, std::max(1.0f, cw - 1.0f), bh}, kCurve.withAlpha(110));
-        if (c.b.hitches > 0) rr.fillRect({r.x + i * cw, r.y + ui.s(2), std::max(1.0f, cw), ui.s(4)}, c.b.stalls > 0 ? ui.theme().danger : ui.theme().warm);
+        art.flat({r.x + i * cw, r.bottom() - ui.s(4) - bh, std::max(1.0f, cw - 1.0f), bh}, 0.0f, kCurve.withAlpha(110));
+        if (c.b.hitches > 0) art.flat({r.x + i * cw, r.y + ui.s(2), std::max(1.0f, cw), ui.s(4)}, 0.0f, c.b.stalls > 0 ? ui.theme().danger : ui.theme().warm);
     }
     // The part shown by the curve, framed.
     const float a = r.x + static_cast<float>(live_.start(now) / whole) * r.w, b = r.x + static_cast<float>(live_.end / whole) * r.w;
     const Rect win{a, r.y, std::max(ui.s(4), b - a), r.h};
-    rr.fillRect(win, ui.theme().accent.withAlpha(40));
-    rr.drawRoundedRect(win, ui.s(4), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
+    art.flat(win, 0.0f, ui.theme().accent.withAlpha(40));
+    art.rim(win, ui.s(4), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
     rr.popClip();
-    if (pt.keys) rr.drawRoundedRect(r.expanded(ui.s(2)), ui.s(6), ui.theme().accent.withAlpha(120), ui.s(1.5f));
+    if (pt.keys) art.rim(r.expanded(ui.s(2)), ui.s(6), ui.theme().accent.withAlpha(120), ui.s(1.5f));
 }
 
 }  // namespace cosmic
