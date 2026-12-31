@@ -156,16 +156,25 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
     if (camouflage_)
         for (const auto& o : level.objects) {
             if (o.type == "solid" || !o.prop<bool>("camoufle", false)) continue;
+            // The solid it shares the longest edge with (the wall it is cut in, not the floor of another region it stands
+            // on: its tiles then run on with that wall's); none touching it: the nearest one.
             const Vec2 c = o.rect.center();
+            const Rect& a = o.rect;
             const LevelObject* best = nullptr;
-            float bestD = 1e30f;
+            float bestD = 1e30f, bestEdge = 0.0f;
             for (const auto& q : level.objects) {
                 if (q.type != "solid" || q.prop<bool>("secret", false)) continue;
                 const LevelLayer* l = level.findLayer(q.layer);
                 if (l && !l->visible) continue;
                 const Rect& b = q.rect;
+                const float ox = std::min(a.right(), b.right()) - std::max(a.x, b.x), oy = std::min(a.bottom(), b.bottom()) - std::max(a.y, b.y);
+                const bool side = std::abs(a.right() - b.x) < 0.5f || std::abs(b.right() - a.x) < 0.5f;
+                const bool above = std::abs(b.bottom() - a.y) < 0.5f, below = std::abs(a.bottom() - b.y) < 0.5f;
+                // A floor under it counts half: at the foot of a wall, the wall it is cut in wins over the ground.
+                const float edge = std::max({side && oy > 0.0f ? oy : 0.0f, above && ox > 0.0f ? ox : 0.0f, below && ox > 0.0f ? ox * 0.5f : 0.0f});
                 const float dx = std::max({b.x - c.x, 0.0f, c.x - b.right()}), dy = std::max({b.y - c.y, 0.0f, c.y - b.bottom()});
-                if (dx * dx + dy * dy < bestD) bestD = dx * dx + dy * dy, best = &q;
+                const float d = dx * dx + dy * dy;
+                if (edge > bestEdge + 0.01f || (std::abs(edge - bestEdge) <= 0.01f && d < bestD)) bestEdge = edge, bestD = d, best = &q;
             }
             CamoRect cr;
             cr.rect = o.rect;
