@@ -96,7 +96,7 @@ TEST_CASE("camouflage: the prop « camoufle » is read and written; without it, 
     const LevelObject back = LevelObject::fromJson(Json::parse(o.toJson().dump()));
     CHECK(back.prop<bool>("camoufle", false));
     CHECK(!LevelObject::fromJson(Json::parse(obj("d", "crevice", {0, 0, 16, 16}).toJson().dump())).prop<bool>("camoufle", false));
-    for (const char* type : {"crevice", "soft_earth", "om_battant", "cracked_wall", "om_grille", "om_poussiere"}) {
+    for (const char* type : {"crevice", "soft_earth", "om_battant", "cracked_wall", "om_grille", "om_poussiere", "om_gouttiere"}) {
         World a, b;
         GameWorld& wa = a.make(level(type, true));
         GameWorld& wb = b.make(level(type, false));
@@ -115,7 +115,8 @@ TEST_CASE("camouflage: a camouflaged passage keeps its colliders and its rules �
     };
     for (const Case& c : {Case{"crevice", Forme::Nova, false}, Case{"crevice", Forme::Mini, true}, Case{"soft_earth", Forme::Nova, false},
                           Case{"soft_earth", Forme::Foreuse, true}, Case{"cracked_wall", Forme::Geante, true},
-                          Case{"om_grille", Forme::Nova, false}, Case{"om_poussiere", Forme::Nova, false}, Case{"om_battant", Forme::Nova, false}}) {
+                          Case{"om_grille", Forme::Nova, false}, Case{"om_poussiere", Forme::Nova, false}, Case{"om_battant", Forme::Nova, false},
+                          Case{"om_gouttiere", Forme::Boule, true}}) {  // she rolls onto it: shown
         bool shown = false;
         const auto hidden = walk(c.type, true, c.forme, &shown);
         const auto plain = walk(c.type, false, c.forme);
@@ -143,6 +144,10 @@ TEST_CASE("camouflage: the terrain lays its cells as the rock next to it, and gi
     e.setCamouflage(false);
     e.prepare(env.res, l);
     CHECK(e.camouflage().empty());
+    // The Boule's gutter is no wall: camouflaged, it is not drawn — never baked as rock.
+    TerrainRenderer g;
+    g.prepare(env.res, level("om_gouttiere", true));
+    CHECK(g.camouflage().empty());
     // Without the prop: nothing laid.
     TerrainRenderer plain;
     plain.prepare(env.res, level("crevice", false));
