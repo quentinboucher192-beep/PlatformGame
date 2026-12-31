@@ -1211,7 +1211,13 @@ Access accessOf(const LevelData& level, const std::vector<Vec2>& places = {}) {
 /// The rooms Nova walks: without the recoins, a form's (test_outremonde_formes.cpp).
 Layout novaRooms(const LevelData& level) {
     Layout lay = Layout::of(level);
-    std::erase_if(lay.rooms, [](const outremonde::Room& r) { return r.id.starts_with("recoin_"); });
+    // 2.245: a hidden room hung on (outremonde_secrets.amenager) is reached by a form's passage alone (its « salle »), never
+    // by an opening: like the recoins, not a room Nova walks into.
+    std::set<std::string> parForme;
+    if (const Json ps = jfield(jfield(level.metadata, "outremonde"), "passages"); ps.is_array())
+        for (const Json& p : ps)
+            if (const std::string s = jstr(p, "salle"); !s.empty()) parForme.insert(s);
+    std::erase_if(lay.rooms, [&](const outremonde::Room& r) { return r.id.starts_with("recoin_") || parForme.contains(r.id); });
     return lay;
 }
 

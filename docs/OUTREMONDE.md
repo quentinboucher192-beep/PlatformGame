@@ -1882,6 +1882,18 @@ recoins livrés sont posés tels quels, puis camouflés comme les nouveaux. Seul
 ses côtés ouverts et la Boussole des secrets. Encore visibles : la rigole de la Boule, l'entrée des cuves du Poisson, la
 dalle du Ressort.
 
+**Salles cachées accrochées (2.245)** (`outremonde_secrets.cachees` et `amenager`) : avant les murs, `cachees(G)` demande
+à `G.accrocher_cachee(salle, côté)` (session Grand monde) des cases de roche contre le mur ouest ou est des salles de
+chaque région, deux par salle voulue (environ une sur deux n'a pas d'entrée). Après les recoins, `amenager` en meuble au
+plus 30 par région : la case est remplie de la roche de son rang, et un coffret double y est creusé, sa porte au bord de
+la roche de l'hôte qui court jusqu'au mur commun (au plus 16 tuiles), Nova au sol devant. Il contient la barrière d'une
+forme gagnée dans la région ou avant (camouflée), une chambre d'éclats, la barrière d'une seconde forme (le secret dans le
+secret, Mini quand elle peut l'être) et un cœur au fond. Les Racines n'ont que Mini : un seul mur. Une case sans entrée
+redevient de la roche, sans fiche : la Boussole ne la montre jamais. Tout ce qui est posé dans la case porte un id à elle
+(`G.dans_cachee`) : aucun id du monde ne glisse. Leurs passages portent `"salle"` et leur fiche `"arrivee"` est dans la
+chambre la plus profonde. Livrées dans `outremonde_cachees_livres.txt` (`--freeze`) : hôte, côté, id, forme(s), sol et
+colonne de la porte ; une salle livrée qui ne retrouve pas sa case ou son entrée arrête le générateur.
+
 **Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
 dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,
 jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'éclats :
