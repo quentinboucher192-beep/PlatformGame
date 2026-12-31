@@ -7,6 +7,8 @@
 #include <cmath>
 
 #include "game/GameServices.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/ghost/GhostRace.h"
 #include "game/ghost/WorldRecordSplits.h"
 #include "ui/screens/Navigation.h"
@@ -32,7 +34,8 @@ public:
         UIContext& ui = g_.ui;
         const UITheme& th = ui.theme();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 252});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 252});
         const float m = ui.s(48);
         Rect panel{m, ui.s(36), ui.screenW() - 2 * m, ui.screenH() - ui.s(72)};
         ui.panel(panel, true, 18);
@@ -161,6 +164,7 @@ private:
 
     void drawTable(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const SegmentSummary& s = *s_;
         size_t n = s.splits.size() + 1;  // + the exit
@@ -184,7 +188,7 @@ private:
         head(2, "Mon record", "durée de ce segment", th.text);
         for (size_t gi = 0; gi < ghosts; ++gi) head(3 + static_cast<int>(gi), extra[gi].name, extra[gi].sub, extra[gi].color);
         y += ui.s(46);
-        ui.r().fillRect({area.x, y - ui.s(6), area.w, std::max(1.0f, ui.s(1))}, th.accent.withAlpha(60));
+        art.flat({area.x, y - ui.s(6), area.w, std::max(1.0f, ui.s(1))}, 0.0f, th.accent.withAlpha(60));
         float rh = ui.s(50);
         ui.beginScroll("table", {area.x, y, area.w, area.bottom() - y}, static_cast<float>(n + 1) * rh);
         float ry = y - ui.scrollOffset();
@@ -197,7 +201,7 @@ private:
             float rec = seg(s.pbSplits, s.pbTime, i);
             if (best > 0.0f) sumBest += best;
             else sumOk = false;
-            if (i % 2 == 0) ui.r().fillRect({area.x, ry, area.w - ui.s(14), rh}, Color{255, 255, 255, 8});
+            if (i % 2 == 0) art.flat({area.x, ry, area.w - ui.s(14), rh}, 0.0f, Color{255, 255, 255, 8});
             ui.label(ui.elide(name, FontFace::Body, fs, nameW - ui.s(10)), {area.x + ui.s(8), ry + rh * 0.5f}, fs, th.text, Align::Left, FontFace::Body,
                      VAlign::Middle);
             auto cell = [&](int c, const std::string& top, Color tc, const std::string& bottom, Color bc) {

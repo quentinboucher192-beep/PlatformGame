@@ -10,6 +10,8 @@
 #include <cmath>
 #include <cstdio>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "editors/level_editor/LevelEditorScene.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Tasks.h"

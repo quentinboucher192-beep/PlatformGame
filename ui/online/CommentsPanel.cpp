@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "ui/online/OnlineWidgets.h"
@@ -203,6 +205,7 @@ void CommentsPanel::pin(const std::string& id, bool on) {
 
 float CommentsPanel::item(const Json& c, float x, float y, float w, bool reply, bool draw) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const float pad = ui.s(12), top = y;
     const std::string id = jstr(c, "id");
     const bool deleted = jget<bool>(c, "deleted", false);
@@ -215,8 +218,8 @@ float CommentsPanel::item(const Json& c, float x, float y, float w, bool reply, 
     const float total = draw ? item(c, x, y, w, reply, false) : 0.0f;
     if (draw) {
         Rect bg{x, y, w, total};
-        ui.r().fillRoundedRect(bg, ui.s(10), reply ? Color{12, 19, 40, 215} : Color{14, 22, 46, 230});
-        ui.r().drawRoundedRect(bg, ui.s(10), pinned ? ui.theme().success.withAlphaF(0.7f) : ui.theme().border.withAlphaF(0.6f), ui.s(1.2f));
+        art.panel(bg, ui.s(10), reply ? Color{12, 19, 40, 215} : Color{14, 22, 46, 230});
+        art.rim(bg, ui.s(10), pinned ? ui.theme().success.withAlphaF(0.7f) : ui.theme().border.withAlphaF(0.6f), ui.s(1.2f));
     }
     y += pad;
     // Header: avatar, pseudonym (opens the profile), badges, date.
@@ -227,7 +230,7 @@ float CommentsPanel::item(const Json& c, float x, float y, float w, bool reply, 
         ui.label(when, {x + w - pad, y + av * 0.5f}, 13, ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle);
         float right = x + w - pad - dw - ui.s(14);
         if (deleted || !c.contains("author") || !c["author"].is_object()) {
-            ui.r().fillRoundedRect({x + pad, y, av, av}, av * 0.5f, Color{30, 36, 60, 255});
+            art.panel({x + pad, y, av, av}, av * 0.5f, Color{30, 36, 60, 255});
             ui.label("Commentaire supprimé par son auteur", {tx, y + av * 0.5f}, 15, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
         } else {
             const Json& a = c["author"];
@@ -258,8 +261,8 @@ float CommentsPanel::item(const Json& c, float x, float y, float w, bool reply, 
                 float cw = ui.text().measure(ch.text, FontFace::Bold, ui.s(12)).x + ui.s(16);
                 if (cx + cw > right) break;
                 Rect cr{cx, y + av * 0.5f - ui.s(11), cw, ui.s(22)};
-                ui.r().fillRoundedRect(cr, ui.s(11), ch.color.withAlphaF(0.22f));
-                ui.r().drawRoundedRect(cr, ui.s(11), ch.color.withAlphaF(0.8f), ui.s(1));
+                art.panel(cr, ui.s(11), ch.color.withAlphaF(0.22f));
+                art.rim(cr, ui.s(11), ch.color.withAlphaF(0.8f), ui.s(1));
                 ui.label(ch.text, cr.center(), 12, ch.color, Align::Center, FontFace::Bold, VAlign::Middle);
                 cx += cw + ui.s(8);
             }
@@ -470,10 +473,11 @@ bool CommentsPanel::draw(const Rect& area) {
 
 void CommentsPanel::drawModal() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.dim(Color{2, 4, 12, 170});
     Rect box{ui.screenW() * 0.5f - ui.s(320), ui.screenH() * 0.5f - ui.s(150), ui.s(640), ui.s(300)};
-    ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-    ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+    art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+    art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
     ui.pushId("comments/confirm");
     UIContext::ButtonStyle d;
     d.danger = true;

@@ -5,6 +5,8 @@
 
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/resources/ResourceManager.h"
 #include "ui/widgets/UIContext.h"
 
@@ -27,6 +29,11 @@ constexpr const char* kDayImage = "online/earth_day.png";
 constexpr const char* kNightImage = "online/earth_night.png";
 }  // namespace
 
+namespace {
+/// The sheet of the shockwaves (renderShockwave is static): the one init() loaded.
+TexturePtr gShockParts;
+}  // namespace
+
 void GlobeRenderer::decodeImages(ResourceManager& res) {
     res.texture(kDayImage, false);
     res.texture(kNightImage, false);
@@ -35,6 +42,8 @@ void GlobeRenderer::decodeImages(ResourceManager& res) {
 void GlobeRenderer::init(ResourceManager& res) {
     day_ = res.texture(kDayImage, false);
     night_ = res.texture(kNightImage, false);
+    parts_ = res.texture(HudArt::texturePath(), false);
+    gShockParts = parts_;
     if (day_ && day_->width() <= 64) day_.reset();  // the "missing texture" placeholder
     cols_ = kCols;
     rows_ = kRows;
@@ -56,7 +65,7 @@ void GlobeRenderer::renderEarth(Renderer& r, const GlobeView& view, const GlobeC
     float R = view.radius(cam);
     if (!day_) {
         // Without the textures (corrupt installation) a plain ocean sphere still works.
-        r.fillCircle(view.center, R, Color{18, 50, 110, 255});
+        HudArt(r, parts_).disc(view.center, R, Color{18, 50, 110, 255});
         return;
     }
     Vec3d sunDir = geoToUnit(sun);
@@ -110,32 +119,20 @@ void GlobeRenderer::renderEarth(Renderer& r, const GlobeView& view, const GlobeC
 
 void GlobeRenderer::renderAtmosphere(Renderer& r, const GlobeView& view, const GlobeCamera& cam, GeoPoint sun, float) const {
     float R = view.radius(cam);
-    // Rim of light: a ring mesh fading outwards, brighter on the sunlit side.
+    // Rim of light: the frame « atmosphere » (a globe of radius 28 in its 64 px), brighter on the sunlit side (a second
+    // copy pushed a little toward the sun).
     Vec3d sv = cam.toView(geoToUnit(sun));
     Vec2 sun2{static_cast<float>(sv.x), static_cast<float>(-sv.y)};
-    float sunLen = std::sqrt(sun2.x * sun2.x + sun2.y * sun2.y);
-    const int seg = 128;
-    std::vector<SDL_Vertex> v;
-    std::vector<int> idx;
-    v.reserve(seg * 3);
-    for (int i = 0; i < seg; ++i) {
-        float a = static_cast<float>(i) / seg * 6.2831853f;
-        Vec2 dir{std::cos(a), std::sin(a)};
-        float lit = sunLen > 1e-4f ? (dir.x * sun2.x + dir.y * sun2.y) / sunLen : 0.0f;
-        float boost = 0.55f + 0.45f * std::clamp(lit * 0.5f + 0.5f + static_cast<float>(sv.z) * 0.3f, 0.0f, 1.0f);
-        Vec2 in = view.center + dir * (R * 0.94f);
-        Vec2 mid = view.center + dir * (R * 1.005f);
-        Vec2 out = view.center + dir * (R * 1.075f);
-        v.push_back({{in.x, in.y}, fcol(0.25f, 0.75f, 1.0f, 0.0f), {0, 0}});
-        v.push_back({{mid.x, mid.y}, fcol(0.35f, 0.85f, 1.0f, 0.55f * boost), {0, 0}});
-        v.push_back({{out.x, out.y}, fcol(0.2f, 0.45f, 1.0f, 0.0f), {0, 0}});
+    const float sunLen = std::sqrt(sun2.x * sun2.x + sun2.y * sun2.y);
+    HudArt art(r, parts_);
+    const float side = R * 64.0f / 28.0f;
+    const Color glow{89, 217, 255, 255};
+    art.sprite("atmosphere", view.center, side, glow.withAlphaF(0.55f * 0.55f), BlendMode::Additive);
+    if (sunLen > 1e-4f) {
+        const float lit = std::clamp(0.5f + static_cast<float>(sv.z) * 0.3f, 0.0f, 1.0f);
+        const Vec2 toward = sun2 * (R * 0.02f / sunLen);
+        art.sprite("atmosphere", view.center + toward, side, glow.withAlphaF(0.55f * 0.45f * lit), BlendMode::Additive);
     }
-    for (int i = 0; i < seg; ++i) {
-        int j = (i + 1) % seg;
-        int a = i * 3, b = j * 3;
-        idx.insert(idx.end(), {a, b, a + 1, b, b + 1, a + 1, a + 1, b + 1, a + 2, b + 1, b + 2, a + 2});
-    }
-    r.drawGeometry(nullptr, v, idx, BlendMode::Additive);
 }
 
 Color GlobeRenderer::tierColor(MarkerTier t) {
@@ -149,6 +146,7 @@ Color GlobeRenderer::tierColor(MarkerTier t) {
 }
 
 float GlobeRenderer::renderMarker(Renderer& r, Vec2 pos, Color c, float scale, float pulse, bool selected, bool me, float fade) const {
+    HudArt art(r, parts_);
     if (fade <= 0.0f) return 0.0f;
     // Towards the limb a marker is seen at a grazing angle: a little smaller, then gone.
     float s = scale * (0.75f + 0.25f * fade);
@@ -159,19 +157,20 @@ float GlobeRenderer::renderMarker(Renderer& r, Vec2 pos, Color c, float scale, f
     r.drawGlow(pos, halo, c.withAlphaF((selected ? 0.85f : 0.6f) * fade));
     r.drawGlow(pos, dot * 2.3f, c.withAlphaF(0.75f * fade));
     // Dark outline: the colour stays readable on deserts, ice and city lights alike.
-    r.fillCircle(pos, dot + 1.7f * s, Color{4, 8, 20, a8(0.82f)});
-    r.fillCircle(pos, dot, c.withAlphaF(fade));
-    r.fillCircle(pos, dot * 0.45f, Color{255, 255, 255, a8(0.95f)});
-    if (me) r.drawRing(pos, dot + 4.0f * s, 1.8f * s, Color{176, 76, 255, a8(0.95f)});
+    art.dot(pos, dot + 1.7f * s, Color{4, 8, 20, a8(0.82f)});
+    art.dot(pos, dot, c.withAlphaF(fade));
+    art.dot(pos, dot * 0.45f, Color{255, 255, 255, a8(0.95f)});
+    if (me) art.ring(pos, dot + 4.0f * s, 1.8f * s, Color{176, 76, 255, a8(0.95f)});
     if (selected) {
-        r.drawRing(pos, dot + (6.0f + 4.0f * pulse) * s, 2.0f * s, Color{255, 255, 255, a8(0.9f)});
-        r.drawLine(pos + Vec2{0, -dot - 8 * s}, pos + Vec2{0, -dot - 26 * s}, c.withAlphaF(0.8f * fade), 2.0f);
+        art.ring(pos, dot + (6.0f + 4.0f * pulse) * s, 2.0f * s, Color{255, 255, 255, a8(0.9f)});
+        art.line(pos + Vec2{0, -dot - 8 * s}, pos + Vec2{0, -dot - 26 * s}, 2.0f, c.withAlphaF(0.8f * fade));
     }
     return dot;
 }
 
 Rect GlobeRenderer::renderCount(UIContext& ui, Vec2 pos, float dotRadius, int count, Color accent, float fade, const Rect& clip,
                                 std::vector<Rect>* taken) {
+                                    HudArt art(ui.r(), ui.app().resources());
     if (count <= 1 || fade <= 0.05f) return {};
     std::string t = count > 999 ? "999+" : std::to_string(count);
     // Readable down to 1280 x 720 (about 11 px of text in a 16 px pill).
@@ -192,16 +191,17 @@ Rect GlobeRenderer::renderCount(UIContext& ui, Vec2 pos, float dotRadius, int co
     Rect b = fits(right) ? right : fits(left) ? left : Rect{};
     if (b.w <= 0.0f) return {};  // no free room: the count stays in the tooltip / info card
     if (taken) taken->push_back(b);
-    ui.r().fillRoundedRect(b, h * 0.5f, Color{8, 12, 26, static_cast<uint8_t>(230 * fade)});
-    ui.r().drawRoundedRect(b, h * 0.5f, accent.withAlphaF(0.9f * fade), ui.s(1.3f));
+    art.panel(b, h * 0.5f, Color{8, 12, 26, static_cast<uint8_t>(230 * fade)});
+    art.rim(b, h * 0.5f, accent.withAlphaF(0.9f * fade), ui.s(1.3f));
     ui.label(t, b.center(), fs, Color{255, 255, 255, static_cast<uint8_t>(245 * fade)}, Align::Center, FontFace::Bold, VAlign::Middle);
     return b;
 }
 
 void GlobeRenderer::renderShockwave(Renderer& r, Vec2 pos, float t, Color c) {
+    HudArt art(r, gShockParts);
     if (t < 0.0f || t > 1.0f) return;
     float rad = 12.0f + 90.0f * t;
-    r.drawRing(pos, rad, 3.0f * (1.0f - t) + 1.0f, c.withAlphaF(1.0f - t));
+    art.ring(pos, rad, 3.0f * (1.0f - t) + 1.0f, c.withAlphaF(1.0f - t));
     r.drawGlow(pos, rad * 0.8f, c.withAlphaF(0.5f * (1.0f - t)));
 }
 

@@ -53,7 +53,8 @@
       ],
       "knockback": 120,
       "hitEffect": "hit_spark",
-      "sound": "sounds/story_tick.wav"
+      "sound": "sounds/story_tick.wav",
+      "burn": 1.2
     }
   ],
   "powers": {

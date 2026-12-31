@@ -4,6 +4,7 @@
 #include <cmath>
 #include <optional>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "engine/resources/ResourceManager.h"
@@ -142,6 +143,7 @@ void PauseMenu::open(UIContext& ui, float t) {
 }
 
 void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t, float dt, const cstyle::Motion& m) {
+    HudArt art(ui.r(), ui.app().resources());
     ui_ = &ui;
     in_ = &in;
     gDrawnLast = this;
@@ -184,17 +186,17 @@ void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t
     const float W = ui.screenW(), H = ui.screenH();
     if (spec.online) {
         const Color dark{4, 6, 14, 255};
-        ui.r().fillGradientH({0, 0, W * 0.7f, H}, dark.withAlphaF(0.78f * k), dark.withAlphaF(0.45f * k));
-        ui.r().fillGradientH({W * 0.7f, 0, W * 0.3f, H}, dark.withAlphaF(0.45f * k), dark.withAlphaF(0.25f * k));
+        art.gradientH({0, 0, W * 0.7f, H}, dark.withAlphaF(0.78f * k), dark.withAlphaF(0.45f * k));
+        art.gradientH({W * 0.7f, 0, W * 0.3f, H}, dark.withAlphaF(0.45f * k), dark.withAlphaF(0.25f * k));
     } else {
-        ui.r().fillRect({0, 0, W, H}, Color{4, 6, 14, 255}.withAlphaF(0.70f * k));
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, 255}.withAlphaF(0.70f * k));
     }
     if (spec.online && !L_.banner.empty()) {
         // « La partie continue pendant la pause : vous pouvez encore être touché »: in red, impossible to miss.
         const Rect b = L_.banner;
         const float u = L_.unit;
-        ui.r().fillRoundedRect(b, 9.0f * u, Color{60, 12, 20, 245});
-        ui.r().drawRoundedRect(b, 9.0f * u, kRed, std::max(1.0f, 1.5f * u));
+        art.panel(b, 9.0f * u, Color{60, 12, 20, 245});
+        art.rim(b, 9.0f * u, kRed, std::max(1.0f, 1.5f * u));
         const float is = std::min(b.h * 0.62f, 27.0f * u);
         const float fs = ui.fitFont(spec.banner, FontFace::Bold, readable(ui, 21.0f), b.w - is - 60.0f * u, 0.8f);
         const std::string shown = ui.elide(spec.banner, FontFace::Bold, fs, b.w - is - 60.0f * u);
@@ -207,7 +209,7 @@ void PauseMenu::begin(UIContext& ui, InputManager& in, const Spec& spec, float t
     const float cu = cstyle::CosmicLayout::of(W, H).unit;
     // Under the holographic glass, a dark backing: nothing of the HUD shows through the menu's texts (online too; the
     // veil around it stays light).
-    ui.r().fillRoundedRect(L_.panel, 14.0f * cu, Color{6, 10, 24, 255}.withAlphaF(0.85f * k));
+    art.panel(L_.panel, 14.0f * cu, Color{6, 10, 24, 255}.withAlphaF(0.85f * k));
     card_.begin(ui, L_.panel, t, cu, m);
     drawHeader(spec);
     drawTabs(spec);
@@ -297,10 +299,11 @@ void PauseMenu::navigate(const Spec& spec) {
 
 void PauseMenu::drawHeader(const Spec& spec) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const Header& hd = spec.header;
     const Rect h = L_.header;
     const float u = L_.unit, pad = L_.pad, cy = h.center().y;
-    ui.r().fillRect({h.x + pad, h.bottom() - std::max(1.0f, u), h.w - 2.0f * pad, std::max(1.0f, u)}, kLine);
+    art.flat({h.x + pad, h.bottom() - std::max(1.0f, u), h.w - 2.0f * pad, std::max(1.0f, u)}, 0.0f, kLine);
     float x = h.x + pad;
     const float right = h.right() - pad;
     // At the right: the run's clock, the gap before it; the level's name above them.
@@ -326,8 +329,8 @@ void PauseMenu::drawHeader(const Spec& spec) {
         const Rect c{x, cy - ch * 0.5f, cw, ch};
         const float pulse = hd.pulse && !m_.reduced ? 0.5f + 0.5f * std::sin(t_ * 3.9f) : 0.0f;
         if (pulse > 0.0f) ui.r().drawGlow(c.center(), c.w * 0.62f, hd.chipColor.withAlphaF(0.30f * pulse));
-        ui.r().fillRoundedRect(c, 6.0f * u, hd.chipColor.withAlphaF(0.12f + 0.10f * pulse));
-        ui.r().drawRoundedRect(c, 6.0f * u, hd.chipColor, std::max(1.0f, 1.5f * u));
+        art.panel(c, 6.0f * u, hd.chipColor.withAlphaF(0.12f + 0.10f * pulse));
+        art.rim(c, 6.0f * u, hd.chipColor, std::max(1.0f, 1.5f * u));
         ui.label(shown, c.center(), cf, hd.chipColor, Align::Center, FontFace::Bold, VAlign::Middle);
         chipBox_ = c;
         x = c.right() + 24.0f * u;
@@ -345,7 +348,7 @@ void PauseMenu::drawHeader(const Spec& spec) {
             const Color c = ahead ? kGreen : kRed;
             const float dh = lineHeight(ui, FontFace::Bold, dfs) + 6.0f * u;
             const Rect d{right - clockW - 15.0f * u - deltaW, clockY - dh * 0.5f, deltaW, dh};
-            ui.r().fillRoundedRect(d, 4.5f * u, c.withAlphaF(0.14f));
+            art.panel(d, 4.5f * u, c.withAlphaF(0.14f));
             ui.label(delta, d.center(), dfs, c, Align::Center, FontFace::Bold, VAlign::Middle);
         }
     }
@@ -360,9 +363,10 @@ void PauseMenu::drawHeader(const Spec& spec) {
 
 void PauseMenu::drawTabs(const Spec& spec) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const Rect r = L_.tabs;
     const float u = L_.unit;
-    ui.r().fillRect({r.x, r.bottom() - std::max(1.0f, u), r.w, std::max(1.0f, u)}, kLine);
+    art.flat({r.x, r.bottom() - std::max(1.0f, u), r.w, std::max(1.0f, u)}, 0.0f, kLine);
     if (spec.tabs.empty()) return;
     const bool several = spec.tabs.size() > 1;
     const float gh = std::min(r.h * 0.5f, 30.0f * u);
@@ -401,7 +405,7 @@ void PauseMenu::drawTabs(const Spec& spec) {
         const bool sel = static_cast<int>(i) == tab_;
         const float hot = anims_.step("tab" + std::to_string(i), sel || hovered, dt_, 12.0f);
         ui.label(shown, tr.center(), fs, Color::lerp(kDim, kInk, sel ? 1.0f : hot * 0.6f), Align::Center, FontFace::Bold, VAlign::Middle);
-        if (sel) ui.r().fillRect({tr.x + 6.0f * u, r.bottom() - 3.0f * u, tr.w - 12.0f * u, 3.0f * u}, kCyan);
+        if (sel) art.flat({tr.x + 6.0f * u, r.bottom() - 3.0f * u, tr.w - 12.0f * u, 3.0f * u}, 0.0f, kCyan);
         tabBoxes_.push_back(tr);
         x += w;
     }
@@ -422,10 +426,11 @@ void PauseMenu::drawTabs(const Spec& spec) {
 
 bool PauseMenu::end() {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const float u = L_.unit;
     // The hints at the bottom, as many as fit; with QUITTER armed, what confirms and what cancels.
     const Rect f = L_.footer;
-    ui.r().fillRect({f.x + L_.pad, f.y, f.w - 2.0f * L_.pad, std::max(1.0f, u)}, kLine);
+    art.flat({f.x + L_.pad, f.y, f.w - 2.0f * L_.pad, std::max(1.0f, u)}, 0.0f, kLine);
     const float gh = std::min(f.h * 0.5f, 30.0f * u);
     struct Item {
         Action a;
@@ -592,6 +597,7 @@ bool PauseMenu::resume(const std::string& help) {
 
 bool PauseMenu::restart(const std::string& help, const std::vector<std::string>& choices, int& choice) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const bool hasChoice = choices.size() > 1;
     note("restart", true, hasChoice);
     if (hasChoice) {
@@ -633,8 +639,8 @@ bool PauseMenu::restart(const std::string& help, const std::vector<std::string>&
                 }
                 const Rect pr{x, line.center().y - pillH * 0.5f, w, pillH};
                 const bool sel = static_cast<int>(i) == choice;
-                if (sel) ui.r().fillRoundedRect(pr, 4.0f * u, kCyan);
-                else ui.r().drawRoundedRect(pr, 4.0f * u, Color{58, 74, 114, 255}, std::max(1.0f, 1.5f * u));
+                if (sel) art.panel(pr, 4.0f * u, kCyan);
+                else art.rim(pr, 4.0f * u, Color{58, 74, 114, 255}, std::max(1.0f, 1.5f * u));
                 ui.label(t, pr.center(), cfs, sel ? Color{7, 16, 24, 255} : kDim, Align::Center, FontFace::Bold, VAlign::Middle);
                 if (ui.mouseClick("restart_choice" + std::to_string(i), pr)) {
                     choice = static_cast<int>(i);
@@ -653,6 +659,7 @@ bool PauseMenu::restart(const std::string& help, const std::vector<std::string>&
 
 bool PauseMenu::quit(const std::string& label, const std::string& armedLabel, const std::string& consequence) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     note("quit", true);
     PlateSpec s;
     s.label = armed_ && !armedLabel.empty() ? armedLabel : label;
@@ -667,7 +674,7 @@ bool PauseMenu::quit(const std::string& label, const std::string& armedLabel, co
     const Rect r{L_.actions.x, std::max(actionsY_ + L_.gap, L_.actions.bottom() - h), plateWidth(), h};
     // Apart from the others: a line over it.
     const float u = L_.unit;
-    ui.r().fillRect({r.x, r.y - L_.gap, L_.actions.w - 24.0f * u, std::max(1.0f, u)}, kLine);
+    art.flat({r.x, r.y - L_.gap, L_.actions.w - 24.0f * u, std::max(1.0f, u)}, 0.0f, kLine);
     quitTop_ = r.y - L_.gap;
     const bool act = plate("quit", s, r);
     if (!act) return false;
@@ -737,6 +744,7 @@ int PauseMenu::chipLines(const std::vector<Chip>& list) const {
 
 void PauseMenu::chips(const std::vector<Chip>& list) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     if (list.empty()) return;
     const float u = L_.unit;
     const float vfs = readable(ui, 24.0f), lfs = readable(ui, 18.0f);
@@ -779,8 +787,8 @@ void PauseMenu::chips(const std::vector<Chip>& list) {
     for (size_t i = 0; i < placed.size(); ++i) {
         const Chip& c = list[i];
         const Rect r = placed[i].r.translated({area.x, area.y});
-        ui.r().fillRoundedRect(r, 9.0f * u, Color{20, 30, 58, 180});
-        ui.r().drawRoundedRect(r, 9.0f * u, Color{255, 255, 255, 16}, std::max(1.0f, u));
+        art.panel(r, 9.0f * u, Color{20, 30, 58, 180});
+        art.rim(r, 9.0f * u, Color{255, 255, 255, 16}, std::max(1.0f, u));
         float cx = r.x + padX;
         ui.icon(kHudIcons, c.icon, 16, {cx, r.center().y - is * 0.5f, is, is}, c.iconColor);
         cx += is + gapIn;
@@ -795,6 +803,7 @@ void PauseMenu::chips(const std::vector<Chip>& list) {
 
 void PauseMenu::route(const Route& r) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const float u = L_.unit;
     const float hfs = readable(ui, 18.0f), nfs = readable(ui, 16.5f);
     const float headH = lineHeight(ui, FontFace::Bold, hfs) + 6.0f * u;
@@ -820,14 +829,14 @@ void PauseMenu::route(const Route& r) {
     const float ly = area.y + headH + railH * 0.36f;
     const float lt = 4.5f * u;
     auto X = [&](float f) { return x0 + (x1 - x0) * std::clamp(f, 0.0f, 1.0f); };
-    ui.r().fillRoundedRect({x0, ly - lt * 0.5f, x1 - x0, lt}, lt * 0.5f, Color{36, 48, 78, 255});
-    ui.r().fillRoundedRect({x0, ly - lt * 0.5f, std::max(lt, X(r.at) - x0), lt}, lt * 0.5f, kCyan);
+    art.panel({x0, ly - lt * 0.5f, x1 - x0, lt}, lt * 0.5f, Color{36, 48, 78, 255});
+    art.panel({x0, ly - lt * 0.5f, std::max(lt, X(r.at) - x0), lt}, lt * 0.5f, kCyan);
     float lastRight = -1e9f;
     const float numY = ly + railH * 0.42f;
     for (int i = 0; i < m; ++i) {
         const float cx = X(r.checkpoints[static_cast<size_t>(i)]);
         const bool ok = i < r.passed;
-        ui.r().fillRect({cx - 1.5f * u, ly - 13.5f * u, 3.0f * u, 27.0f * u}, ok ? kGreen : Color{70, 85, 124, 255});
+        art.flat({cx - 1.5f * u, ly - 13.5f * u, 3.0f * u, 27.0f * u}, 0.0f, ok ? kGreen : Color{70, 85, 124, 255});
         const std::string num = std::to_string(i + 1);
         const float nw = width(ui, num, FontFace::Body, nfs);
         if (cx - nw * 0.5f > lastRight + 6.0f * u && cx + nw * 0.5f <= area.right() && cx - nw * 0.5f >= area.x) {
@@ -836,8 +845,8 @@ void PauseMenu::route(const Route& r) {
         }
     }
     const Vec2 you{X(r.at), ly};
-    ui.r().fillCircle(you, 13.5f * u, kCyan);
-    ui.r().fillCircle(you, 9.0f * u, Color{6, 18, 28, 255});
+    art.dot(you, 13.5f * u, kCyan);
+    art.dot(you, 9.0f * u, Color{6, 18, 28, 255});
     if (!m_.reduced) ui.r().drawGlow(you, 24.0f * u, kCyan.withAlpha(90));
 }
 
@@ -848,6 +857,7 @@ float PauseMenu::sectionHeight() {
 
 bool PauseMenu::section(const std::string& title, const std::string& right, const std::string& id, const std::string& button, const std::string& feature) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const float u = L_.unit;
     const float hfs = readable(ui, 18.0f);
     const float bfs = readable(ui, 16.5f);
@@ -864,8 +874,8 @@ bool PauseMenu::section(const std::string& title, const std::string& right, cons
         const Rect br{area.right() - bw, area.y + 3.0f * u, bw, h - 6.0f * u};
         pressed = ui.hotspot(id, br);
         const float k = anims_.step("sec/" + id, ui.focused(id), dt_, 12.0f);
-        ui.r().fillRoundedRect(br, 6.0f * u, Color::lerp(Color{18, 28, 56, 255}, Color{30, 70, 104, 255}, k));
-        ui.r().drawRoundedRect(br, 6.0f * u, Color::lerp(Color{58, 74, 114, 255}, kCyan, k), std::max(1.0f, 1.5f * u));
+        art.panel(br, 6.0f * u, Color::lerp(Color{18, 28, 56, 255}, Color{30, 70, 104, 255}, k));
+        art.rim(br, 6.0f * u, Color::lerp(Color{58, 74, 114, 255}, kCyan, k), std::max(1.0f, 1.5f * u));
         ui.label(i18n::keep(ui.elide(b, FontFace::Bold, bfs, bw - 20.0f * u)), br.center(), bfs, Color::lerp(kInk, Color::white(), k), Align::Center,
                  FontFace::Bold, VAlign::Middle);
         roomRight = br.x - 12.0f * u;
@@ -926,11 +936,12 @@ float PauseMenu::switchWidth(bool unranked) {
 void PauseMenu::drawSwitch(const Rect& r, bool on, bool unranked, Color c) {
     // The state's word (« NON CLASSÉ » under « ACTIVÉ ») against the switch, at the right of `r`.
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const float u = L_.unit, sfs = readable(ui, 16.5f);
     auto word = [](const char* french) { return i18n::keep(cstyle::upper(i18n::tr(french))); };
     const Rect track{r.right() - 57.0f * u, r.center().y - 15.0f * u, 57.0f * u, 30.0f * u};
-    ui.r().fillRoundedRect(track, track.h * 0.5f, on ? c.withAlpha(215) : Color{40, 50, 74, 255});
-    ui.r().fillCircle({on ? track.right() - track.h * 0.5f : track.x + track.h * 0.5f, track.center().y}, track.h * 0.36f, Color::white());
+    art.panel(track, track.h * 0.5f, on ? c.withAlpha(215) : Color{40, 50, 74, 255});
+    art.dot({on ? track.right() - track.h * 0.5f : track.x + track.h * 0.5f, track.center().y}, track.h * 0.36f, Color::white());
     const float tx = track.x - 12.0f * u;
     const float lh = lineHeight(ui, FontFace::Bold, sfs) * 0.95f;
     if (on && unranked && 2.0f * lh <= r.h) {
@@ -944,12 +955,13 @@ void PauseMenu::drawSwitch(const Rect& r, bool on, bool unranked, Color c) {
 
 bool PauseMenu::rowFrame(const Row& r, const Rect& rect, float rightW, float& k, Rect& text) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const float u = L_.unit;
     const bool act = ui.hotspot(r.id, rect);
     k = anims_.step("row/" + r.id, ui.focused(r.id), dt_, 12.0f);
     if (k > 0.01f) {
-        ui.r().fillRoundedRect(rect, 9.0f * u, kCyan.withAlphaF(0.10f * k));
-        ui.r().drawRoundedRect(rect, 9.0f * u, kCyan.withAlphaF(0.45f * k), std::max(1.0f, 1.5f * u));
+        art.panel(rect, 9.0f * u, kCyan.withAlphaF(0.10f * k));
+        art.rim(rect, 9.0f * u, kCyan.withAlphaF(0.45f * k), std::max(1.0f, 1.5f * u));
     }
     const float is = std::min(30.0f * u, rect.h * 0.6f);
     cstyle::menuIcon(ui, r.icon, {rect.x + 18.0f * u, rect.center().y - is * 0.5f, is, is}, 0.0f, r.accent);
@@ -991,6 +1003,7 @@ bool PauseMenu::row(const Row& r) {
 
 bool PauseMenu::switchRow(const Row& r, bool on, bool unranked, bool* arrow) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     const Rect rect = rowRect();
     if (rect.empty()) return false;
     note(r.id, false, false, arrow != nullptr);
@@ -1013,8 +1026,8 @@ bool PauseMenu::switchRow(const Row& r, bool on, bool unranked, bool* arrow) {
         }
         if (arrowFor_ == r.id) *arrow = true;
         const float hot = std::max(over ? 1.0f : 0.0f, k);
-        ui.r().fillRoundedRect(ab, 6.0f * u, Color::lerp(Color{22, 36, 74, 235}, Color{30, 70, 104, 245}, hot));
-        ui.r().drawRoundedRect(ab, 6.0f * u, Color::lerp(Color{44, 58, 104, 255}, kCyan, hot), std::max(1.0f, 1.5f * u));
+        art.panel(ab, 6.0f * u, Color::lerp(Color{22, 36, 74, 235}, Color{30, 70, 104, 245}, hot));
+        art.rim(ab, 6.0f * u, Color::lerp(Color{44, 58, 104, 255}, kCyan, hot), std::max(1.0f, 1.5f * u));
         ui.label("›", ab.center(), readable(ui, 27.0f), Color::lerp(Color{140, 152, 186, 255}, Color::white(), hot), Align::Center, FontFace::Bold,
                  VAlign::Middle);
     }
@@ -1023,6 +1036,7 @@ bool PauseMenu::switchRow(const Row& r, bool on, bool unranked, bool* arrow) {
 
 void PauseMenu::members(const std::vector<Member>& list) {
     UIContext& ui = *ui_;
+    HudArt art(ui.r(), ui.app().resources());
     if (list.empty()) return;
     const float u = L_.unit;
     const float nfs = readable(ui, 21.0f), wfs = readable(ui, 16.5f), tfs = readable(ui, 15.0f);
@@ -1041,10 +1055,10 @@ void PauseMenu::members(const std::vector<Member>& list) {
         const Member& m = list[static_cast<size_t>(i)];
         const Rect r{area.x, y, area.w, lineH};
         y += lineH + gap;
-        ui.r().fillRoundedRect(r, 9.0f * u, Color{20, 30, 58, 160});
+        art.panel(r, 9.0f * u, Color{20, 30, 58, 160});
         const float av = std::min(39.0f * u, lineH - 12.0f * u);
         const Vec2 c{r.x + 15.0f * u + av * 0.5f, r.center().y};
-        ui.r().fillCircle(c, av * 0.5f, m.color);
+        art.dot(c, av * 0.5f, m.color);
         {
             // The name's first letter in the disc (a player's words).
             i18n::Verbatim v;
@@ -1061,7 +1075,7 @@ void PauseMenu::members(const std::vector<Member>& list) {
             const float tw = width(ui, t, FontFace::Bold, tfs) + 15.0f * u;
             const float th = lineHeight(ui, FontFace::Bold, tfs) + 6.0f * u;
             const Rect tag{right - tw, r.center().y - th * 0.5f, tw, th};
-            ui.r().fillRoundedRect(tag, 4.5f * u, kRed);
+            art.panel(tag, 4.5f * u, kRed);
             ui.label(t, tag.center(), tfs, Color{28, 6, 6, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
             tail = tw;
         } else if (m.hearts >= 0 && m.maxHearts > 0) {

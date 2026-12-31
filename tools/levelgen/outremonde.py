@@ -1063,7 +1063,31 @@ d = L.data
 _obj_monde, _neufs = L.obj, {}
 
 
+_cachee_murs = []  # the hidden room being drawn (its walls, by murs; its furniture, in dans_cachee): ids of its own
+
+
+class dans_cachee:
+    """`with G.dans_cachee(rid):` — what is laid inside is named « <rid>-o1 »... (a count of its own): the ids of the world
+    never shift for a hidden room hung on (accrocher_cachee). Its place says nothing: a light of the room beside may stand
+    in its rock."""
+
+    def __init__(self, rid):
+        self.rid = rid
+
+    def __enter__(self):
+        _cachee_murs[:] = [self.rid]
+        return rooms.get(self.rid)
+
+    def __exit__(self, *exc):
+        del _cachee_murs[:]
+        return False
+
+
 def _obj_bande(type_, rect, layer="gameplay", props=None, rotation=0, flip=False, z=0, oid=None):
+    if oid is None and _cachee_murs:
+        rid = _cachee_murs[0]
+        _neufs[rid] = _neufs.get(rid, 0) + 1
+        oid = "%s-o%d" % (rid, _neufs[rid])
     if oid is None:
         for a, b, rid in NEUVES:
             if a * CH * T <= rect[1] < b * CH * T:
@@ -1688,10 +1712,14 @@ def murs():
         ROCK, BRANCH = matiere(cy)  # 2.235 : les bancs de nuage de la Mer de nuages ; 2.239 : les grès, les scories
         for cx in range(GX):
             x0, y0, x1, y1 = cell_box((cx, cy))
-            r = room_of.get((cx, cy))
+            del _cachee_murs[:]
+            r = room_of.get((cx, cy)) or _CACHEE_DE.get((cx, cy))
             if not r:
                 L.solid(x0, y0, x1, y1, ROCK, deco=False)
                 continue
+            if r in CACHEES:  # the rock it took had this number: the next objects keep theirs; its walls, ids of its own
+                L._next += 1
+                _cachee_murs.append(r)
             if room_of.get((cx - 1, cy)) != r:
                 cut, sol = door_cut.get((cx, cy), (None, y1))
                 if cut:
@@ -1719,6 +1747,7 @@ def murs():
                     L.oneway(hx, hx + HOLE_W, y0, BRANCH)
             elif room_of.get((cx, cy - 1)) != r:
                 L.solid(x0, y0, x1, y0 + 2, ROCK)
+    del _cachee_murs[:]
     for k, (y0, y1) in enumerate(bandes()):  # each file its right border and the floor under its last row
         ROCK, BRANCH = matiere(y0 // CH)
         L.solid(GX * CW, y0, W, y1, ROCK, deco=False)
@@ -2387,6 +2416,48 @@ def _region(r):
     return region_du_rang(cells_of[r][0][1])
 
 
+# Les salles cachées accrochées (la session Secrets, outremonde_secrets.cachees) : une case de roche contre une salle, sans
+# passage (le module perce l'entrée et la meuble). Ses objets ont des ids à elle (« <salle>-o1 »...), et la roche qu'elle
+# remplace garde son numéro : aucun id du monde ne glisse. rid -> (salle hôte, côté).
+CACHEES = {}
+_CACHEE_DE = {}  # cell -> its hidden room: not in room_of (the forms' passages read it) nor in rooms until all is built
+_CACHEES_SALLES = {}  # rid -> Room: joins rooms once the rooms are built (a module's plan never counts it)
+_COTES = {"o": (-1, 0), "w": (-1, 0), "e": (1, 0), "n": (0, -1), "s": (0, 1)}
+
+
+def accrocher_cachee(salle, cote, w=None, h=None):
+    """Accroche une salle cachée d'une case contre le côté `cote` (« o »/« w », « e », « n », « s ») de `salle` : la première
+    case de roche libre le long de ce côté, dans le même fichier et la même région, hors des rangs de roche entre deux bandes.
+    Rend son id (« r<x>_<y> » depuis le Seuil, comme les autres) ou None s'il n'y a pas de place. Pas de passage, pas de
+    porte : c'est la salle d'un module. `w`, `h` (tuiles) : ce qu'il veut y meubler, au plus une case (CW - 2, CH - 2).
+    Appelée par outremonde_secrets.cachees(G), après l'arbre de la dernière livraison et avant les murs ; une salle cachée
+    livrée doit retrouver sa case : à None, le module s'arrête (Rien n'a été écrit)."""
+    if salle not in cells_of or cote not in _COTES or (w or 0) > CW - 2 or (h or 0) > CH - 2:
+        return None
+    dx, dy = _COTES[cote]
+    for cx, cy in sorted(cells_of[salle], key=lambda c: (c[1] * dy, c[0] * dx, c)):
+        n = (cx + dx, cy + dy)
+        if not (0 <= n[0] < GX and 0 <= n[1] < GY) or n in room_of or n in _CACHEE_DE or not GRID[n[1]].strip("."):
+            continue
+        k = sum(n[1] >= c for c in COUPES)
+        if k != fichier_de(salle) or region_du_rang(n[1]) != region(salle):
+            continue
+        rid = "r%d_%d" % (n[0] - SEUIL[0], n[1] - SEUIL[1])
+        if rid in rooms or rid in _CACHEES_SALLES:
+            continue
+        a, b, c, e = cell_box(n)
+        if any(x < c and a < x + w and y < e and b < y + h for x, y, w, h in recoins_livres(salle)):
+            continue  # a recoin delivered digs into this rock: it stays rock
+        _CACHEE_DE[n] = rid
+        cells_of[rid] = [n]
+        age[rid] = max(age.values())  # (never a release of its own: what counts the releases stays as it was)
+        parent[rid], depth[rid] = salle, depth.get(salle, 0) + 1  # (pas dans children : l'hôte reste un bout de chemin)
+        _CACHEES_SALLES[rid] = Room(rid)
+        CACHEES[rid] = (salle, cote)
+        return rid
+    return None
+
+
 def bande_neuve(r):
     """800 salles par région: a room of a band of GRANDES (its region's own grid, delivered or not, aside)."""
     return r in cells_of and any(a <= cells_of[r][0][1] < b for a, b, _ in NEUVES)
@@ -2911,9 +2982,16 @@ for release in range(1, max(age.values()) + 1):
         if rid not in reservees[release] and region(rid) not in PROPRES:  # the catalogue has no type for them yet
             typer(rooms[rid])
     a_blanc(release)
+if hasattr(outremonde_secrets, "cachees"):  # the hidden rooms hung on the world (accrocher_cachee), before the walls
+    outremonde_secrets.cachees(G)
 murs()
 for rid in sorted(rooms, key=lambda r: (age[r], depth.get(r, 0), r)):
     batir(rid)
+# The hidden rooms hung on (accrocher_cachee), now that the others are built: empty, their module furnishes them.
+for rid, R in sorted(_CACHEES_SALLES.items()):
+    rooms[rid] = R
+    meta_rooms.append({"id": rid, "rect": [R.x0 * T, R.y0 * T, (R.x1 - R.x0) * T, (R.y1 - R.y0) * T], "region": region(rid),
+                       "kind": "cachee", "hote": CACHEES[rid][0], "arrivee": arrivee(R)})
 
 # The coutures (étape 5): their two pipes, each in its file, standing where the floor was kept free (coudre).
 COUTURE_TEXTE = {(1, 0): "Ce tuyau descend vers les profondeurs des Racines : Bas sur sa bouche pour y entrer.",
@@ -3013,8 +3091,12 @@ for k, (up, low, hxs) in sorted(cousus.items()):
 for rid in sorted(rooms):
     if rooms[rid].view:
         x0, y0, x1, y1 = rooms[rid].view
-        cases = rooms[rid].cases[0] * rooms[rid].cases[1] if rid not in hidden else 0
-        L.camzone(x0, y0, x1, y1, "clamp", 0.75 if cases == 1 else 0.6 if cases > 1 else 0.0)
+        cases = rooms[rid].cases[0] * rooms[rid].cases[1] if rid not in hidden and rid not in CACHEES else 0
+        if rid in CACHEES:  # (its own id: the zones after it keep their numbers)
+            with dans_cachee(rid):
+                L.camzone(x0, y0, x1, y1, "clamp", 0.0)
+        else:
+            L.camzone(x0, y0, x1, y1, "clamp", 0.75 if cases == 1 else 0.6 if cases > 1 else 0.0)
 
 # 2.192, étape 2 : les coffres à clés, leurs clés, l'Épicerie (dans les places restées libres : rien d'autre ne bouge).
 # Those delivered are written in LIVRES; those of a release to come are drawn, among the rooms no type has built.
@@ -3102,7 +3184,9 @@ def embuscade_troupe(dp):
     return [(n - vol, vol)] * vagues
 
 
-def embuscade(R):
+def embuscade(R, objs=None):
+    """(`objs`: what may touch the room, a superset in any order; all of the world when left out.)"""
+    objs = d["objects"] if objs is None else objs
     rng = random.Random("outremonde embuscade " + R.id)
     dp = depth[R.id]
     portes = []
@@ -3114,17 +3198,17 @@ def embuscade(R):
         if hole_cut.get((hx // CW, y // CH), (0, None))[1] == "open":
             portes.append(L.obj("door", [hx * T, (y + 1) * T, HOLE_W * T, T], props={"open": True}, rotation=90))
     # jamais sur une créature déjà éveillée dans la salle : trois cases autour d'elle (pied, en tuiles)
-    vifs = [((o["rect"][0] + o["rect"][2] / 2) / T, (o["rect"][1] + o["rect"][3]) / T) for o in d["objects"] if o["type"] == "enemy"
+    vifs = [((o["rect"][0] + o["rect"][2] / 2) / T, (o["rect"][1] + o["rect"][3]) / T) for o in objs if o["type"] == "enemy"
             and not o["props"].get("dormant") and R.x0 * T <= o["rect"][0] < R.x1 * T and R.y0 * T <= o["rect"][1] < R.y1 * T]
     seul = lambda x, y: all(abs(x - a) >= 3 or abs(y - b) >= 3 for a, b in vifs)
     sol = [x for x in floor_spots(R, 3) if R.X0 + 8 <= x <= R.x1 - 11 and seul(x + 1.5, R.F)] or list(range(R.X0 + 8, R.x1 - 11, 3))
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 3) for y in (R.F - 7, R.F - 10, R.F - 13) if R.free(x - 1, y - 2, x + 2, y + 1) and seul(x, y)] \
         or [(x, R.F - 8) for x in range(R.X0 + 8, R.x1 - 8, 4)]
     sortes = GROUND_EASY if dp <= 7 else GROUND_HARD + ["aubier"]
-    murs = [o["rect"] for o in d["objects"] if o["type"] in ("solid", "door", *TRESORS) and o.get("props", {}).get("collision", True)
+    murs = [o["rect"] for o in objs if o["type"] in ("solid", "door", *TRESORS) and o.get("props", {}).get("collision", True)
             and o["rect"][0] < R.x1 * T and R.x0 * T < o["rect"][0] + o["rect"][2] and o["rect"][1] < R.y1 * T and R.y0 * T < o["rect"][1] + o["rect"][3]]
 
-    eveilles = [o["rect"] for o in d["objects"] if o["type"] == "enemy" and not o["props"].get("dormant")
+    eveilles = [o["rect"] for o in objs if o["type"] == "enemy" and not o["props"].get("dormant")
                 and R.x0 * T <= o["rect"][0] < R.x1 * T and R.y0 * T <= o["rect"][1] < R.y1 * T]  # « seul » a pu manquer de place
 
     def creature(kind, x, y):  # une créature, si elle ne touche ni la roche, ni une porte, ni une créature éveillée
@@ -3298,12 +3382,34 @@ print("créatures à la découverte : %d de plus dans %d salles" % (peuples[1], 
 
 # The embuscades after the creatures of the discovery: their sleepers keep three tiles away from every creature awake
 # (« seul »), so none wakes inside another.
+def indexer(objets):
+    index = {}
+    for o in objets:
+        x, y, w, h = o["rect"]
+        for cx in range(int(x // T) // CW, int((x + w) // T) // CW + 1):
+            for cy in range(int(y // T) // CH, int((y + h) // T) // CH + 1):
+                index.setdefault((cx, cy), []).append(o)
+    return index
+
+
 embuscades = 0
+_emb, _emb_n = None, 0  # the grand monde: the objects by cell (indexer), each room reading only its own (the same, in its time)
 for m in meta_rooms:
     R = rooms.get(m["id"])
     if m["kind"] == "salle" and "type" not in m and m["id"] not in hidden and R.balise is None and depth.get(m["id"], 0) >= EMBUSCADE_DES \
             and m["region"] not in PROPRES:
-        if embuscade(R):
+        if _emb is None:
+            _emb, _emb_n = indexer(d["objects"]), len(d["objects"])
+        elif len(d["objects"]) > _emb_n:
+            for _c, _os in indexer(d["objects"][_emb_n:]).items():
+                _emb.setdefault(_c, []).extend(_os)
+            _emb_n = len(d["objects"])
+        _vus = {}
+        for _cx in range(R.x0 // CW, R.x1 // CW):
+            for _cy in range(R.y0 // CH, R.y1 // CH):
+                for _o in _emb.get((_cx, _cy), ()):
+                    _vus[id(_o)] = _o
+        if embuscade(R, list(_vus.values())):
             m["reussie"] = R.reussie
             embuscades += 1
 print("embuscades : %d salles ordinaires" % embuscades)
@@ -3384,16 +3490,6 @@ def garnir_salle(R, mine):
 
 GARNIES = {}
 _avant_garnir = len(d["objects"])
-
-
-def indexer(objets):
-    index = {}
-    for o in objets:
-        x, y, w, h = o["rect"]
-        for cx in range(int(x // T) // CW, int((x + w) // T) // CW + 1):
-            for cy in range(int(y // T) // CH, int((y + h) // T) // CH + 1):
-                index.setdefault((cx, cy), []).append(o)
-    return index
 
 
 _index = indexer(d["objects"])

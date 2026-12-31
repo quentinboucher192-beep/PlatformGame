@@ -26,6 +26,8 @@
 #include <optional>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/WorkerResult.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
@@ -195,7 +197,8 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 252});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 252});
         const float m = ui.s(48);
         Rect panel{m, ui.s(36), ui.screenW() - 2 * m, ui.screenH() - ui.s(72)};
         ui.panel(panel, true, 18);
@@ -539,6 +542,7 @@ private:
 
     void drawList(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         ui.label("Fantômes disponibles", {area.x, area.y}, 20, th.text, Align::Left, FontFace::Bold);
         std::string count = std::to_string(selectedCount()) + " / " + std::to_string(g_.settings.ghosts.maxGhosts) + " choisis";
@@ -567,9 +571,9 @@ private:
             }
             // Check box, colour, then the text.
             Rect box{row.x + ui.s(14), row.center().y - ui.s(12), ui.s(24), ui.s(24)};
-            ui.r().drawRoundedRect(box, ui.s(5), r.selected ? th.accent : th.textDim, ui.s(2));
-            if (r.selected) ui.r().fillRoundedRect(box.expanded(-ui.s(5)), ui.s(3), th.accent);
-            ui.r().fillCircle({box.right() + ui.s(18), row.center().y}, ui.s(7), kindColor(r.entry.meta));
+            art.rim(box, ui.s(5), r.selected ? th.accent : th.textDim, ui.s(2));
+            if (r.selected) art.panel(box.expanded(-ui.s(5)), ui.s(3), th.accent);
+            art.dot({box.right() + ui.s(18), row.center().y}, ui.s(7), kindColor(r.entry.meta));
             float tx = box.right() + ui.s(36);
             std::string time = r.entry.meta.timeMs > 0 ? formatGhostTime(static_cast<float>(r.entry.meta.timeMs) / 1000.0f) : "";
             float timeW = ui.text().measure(time, FontFace::Bold, ui.s(20)).x;
@@ -617,15 +621,16 @@ private:
     /// what it is said plainly.
     void drawTasRow(const Row& r, const Rect& row, const Rect& list) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         tasui::Pieces& P = tasui::pieces("setup");
-        ui.r().fillGradientH({row.x + ui.s(2), row.y + ui.s(2), row.w * 0.5f, row.h - ui.s(4)}, tasui::kTasDeep.withAlpha(150), tasui::kTasDeep.withAlpha(0));
-        ui.r().drawRoundedRect(row, ui.s(8), tasui::kTasLine, std::max(1.0f, ui.s(1.5f)));
-        ui.r().fillRoundedRect({row.x, row.y + ui.s(8), ui.s(4), row.h - ui.s(16)}, ui.s(2), tasui::kTas);
+        art.gradientH({row.x + ui.s(2), row.y + ui.s(2), row.w * 0.5f, row.h - ui.s(4)}, tasui::kTasDeep.withAlpha(150), tasui::kTasDeep.withAlpha(0));
+        art.rim(row, ui.s(8), tasui::kTasLine, std::max(1.0f, ui.s(1.5f)));
+        art.panel({row.x, row.y + ui.s(8), ui.s(4), row.h - ui.s(16)}, ui.s(2), tasui::kTas);
         const Rect box{row.x + ui.s(14), row.center().y - ui.s(12), ui.s(24), ui.s(24)};
-        ui.r().drawRoundedRect(box, ui.s(5), r.selected ? th.accent : th.textDim, ui.s(2));
-        if (r.selected) ui.r().fillRoundedRect(box.expanded(-ui.s(5)), ui.s(3), th.accent);
-        tasui::diamond(ui.r(), {box.right() + ui.s(18), row.center().y}, ui.s(17), std::max(1.5f, ui.s(2.5f)));
+        art.rim(box, ui.s(5), r.selected ? th.accent : th.textDim, ui.s(2));
+        if (r.selected) art.panel(box.expanded(-ui.s(5)), ui.s(3), th.accent);
+        tasui::diamond(ui, {box.right() + ui.s(18), row.center().y}, ui.s(17), std::max(1.5f, ui.s(2.5f)));
         const float tx = box.right() + ui.s(36);
         // A revision of the history (« TAS n°3 »): its own category; the row « TAS »: the category chosen.
         RunCategory rc = tasCat_;
@@ -671,6 +676,7 @@ private:
     /// (`draw` false: only measures).
     float drawTasBlock(float x, float y0, float w, bool compact, bool draw) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         tasui::Pieces& P = tasui::pieces("setup");
         float y = y0;
@@ -740,8 +746,8 @@ private:
             st.selected = c == tasCat_;
             if (ui.button("tascat" + std::to_string(i), row, "", st)) setTasCategory(c);
             if (c == tasCat_) {
-                ui.r().fillRoundedRect(row, ui.s(8), tasui::kTasDeep.withAlpha(140));
-                ui.r().drawRoundedRect(row, ui.s(8), tasui::kTas, std::max(1.5f, ui.s(2.5f)));
+                art.panel(row, ui.s(8), tasui::kTasDeep.withAlpha(140));
+                art.rim(row, ui.s(8), tasui::kTas, std::max(1.5f, ui.s(2.5f)));
             }
             const float cy = row.center().y;
             const std::string id = "block/row" + std::to_string(i) + "/";
@@ -796,11 +802,11 @@ private:
             const Rect b2{bx, y, x + w - bx, bh};
             st.primary = true;
             const bool watch = ui.button("taswatch", b0, l0, st);
-            ui.r().drawRoundedRect(b0, ui.s(8), tasui::kTas, std::max(1.0f, ui.s(1.5f)));
+            art.rim(b0, ui.s(8), tasui::kTas, std::max(1.0f, ui.s(1.5f)));
             st.primary = false;
             st.selected = racing;
             const bool race = ui.button("tasrace", b1, l1, st);
-            if (racing) ui.r().drawRoundedRect(b1, ui.s(8), tasui::kTas, std::max(1.0f, ui.s(1.5f)));
+            if (racing) art.rim(b1, ui.s(8), tasui::kTas, std::max(1.0f, ui.s(1.5f)));
             st.selected = false;
             const bool sheet = ui.button("tassheet", b2, l2, st);
             P.add("block/watch", b0);
@@ -1478,9 +1484,10 @@ private:
 
     void drawPreview(const Rect& box) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const UITheme& th = ui.theme();
-        r.fillRoundedRect(box, ui.s(8), Color{5, 8, 18, 255});
+        art.panel(box, ui.s(8), Color{5, 8, 18, 255});
         const float cf = fz(ui, 14);
         const float capH = ui.s(cf + 16);
         if (previewState_ == 0) previewState_ = 1;  // loaded by the next update, once this line is seen
@@ -1517,17 +1524,17 @@ private:
             const Color pathColor = ghostPaletteColor(g_.settings.ghosts.colorMine);
             const float lw = std::max(2.0f, ui.s(3.0f));
             for (const auto& line : seg_.path)
-                for (size_t i = 1; i < line.size(); ++i) r.drawLine(toMap(line[i - 1]), toMap(line[i]), ink, lw + 3.0f);
+                for (size_t i = 1; i < line.size(); ++i) art.line(toMap(line[i - 1]), toMap(line[i]), lw + 3.0f, ink);
             for (const auto& line : seg_.path)
-                for (size_t i = 1; i < line.size(); ++i) r.drawLine(toMap(line[i - 1]), toMap(line[i]), pathColor, lw);
+                for (size_t i = 1; i < line.size(); ++i) art.line(toMap(line[i - 1]), toMap(line[i]), lw, pathColor);
             // The two ends, then their names (inside the frame, never over each other).
             const float u = std::max(ui.s(7), 5.0f);
             const Color startColor = th.success, endColor{255, 206, 84, 255};
             Vec2 a = toMap(seg_.startFeet + Vec2{0.0f, -20.0f}), b = toMap(seg_.endFeet + Vec2{0.0f, -20.0f});
-            r.fillCircle(a, u + 2.5f, ink);
-            r.fillCircle(a, u, startColor);
-            r.fillRect({b.x - u - 2.5f, b.y - u * 1.3f - 2.5f, u * 2 + 5.0f, u * 2.6f + 5.0f}, ink);
-            r.fillRect({b.x - u, b.y - u * 1.3f, u * 2, u * 2.6f}, endColor);
+            art.dot(a, u + 2.5f, ink);
+            art.dot(a, u, startColor);
+            art.flat({b.x - u - 2.5f, b.y - u * 1.3f - 2.5f, u * 2 + 5.0f, u * 2.6f + 5.0f}, 0.0f, ink);
+            art.flat({b.x - u, b.y - u * 1.3f, u * 2, u * 2.6f}, 0.0f, endColor);
             const float lf = fz(ui, 14);
             auto pill = [&](const std::string& text, Vec2 at, bool above) {
                 std::string t = ui.elide(text, FontFace::Bold, lf, frame.w * 0.45f);
@@ -1543,29 +1550,29 @@ private:
             if (sp.intersects(ep)) ep = pill(pointName(seg_.segment + 1), b, false).second;
             if (sp.intersects(ep)) ep.y = sp.bottom() + ui.s(4);  // the same place: one under the other
             for (auto [t, p, c] : {std::make_tuple(st, sp, startColor), std::make_tuple(et, ep, endColor)}) {
-                r.fillRoundedRect(p, p.h * 0.5f, Color{6, 10, 22, 225});
-                r.drawRoundedRect(p, p.h * 0.5f, c, std::max(1.0f, ui.s(1.5f)));
+                art.panel(p, p.h * 0.5f, Color{6, 10, 22, 225});
+                art.rim(p, p.h * 0.5f, c, std::max(1.0f, ui.s(1.5f)));
                 ui.label(t, p.center(), lf, c, Align::Center, FontFace::Bold, VAlign::Middle);
             }
             r.popClip();
             // Under the drawing: whose path it is.
             Rect cap{box.x + ui.s(1), box.bottom() - capH, box.w - ui.s(2), capH - ui.s(1)};
-            r.fillRect(cap, Color{6, 10, 22, 235});
+            art.flat(cap, 0.0f, Color{6, 10, 22, 235});
             std::string caption;
             if (!seg_.pathLabel.empty()) caption = seg_.pathLabel + " · " + formatGhostTime(seg_.pathTime);
             else if (seg_.pathLoading) caption = "Lecture du trajet…";
             else caption = "Aucune course de cette version : pas de trajet à montrer";
             float cx = cap.x + ui.s(12);
             if (!seg_.pathLabel.empty()) {
-                r.drawLine({cx, cap.center().y}, {cx + ui.s(26), cap.center().y}, ink, lw + 3.0f);
-                r.drawLine({cx, cap.center().y}, {cx + ui.s(26), cap.center().y}, pathColor, lw);
+                art.line({cx, cap.center().y}, {cx + ui.s(26), cap.center().y}, lw + 3.0f, ink);
+                art.line({cx, cap.center().y}, {cx + ui.s(26), cap.center().y}, lw, pathColor);
                 cx += ui.s(36);
             }
             float room = cap.right() - ui.s(12) - cx;
             float f = ui.fitFont(caption, FontFace::Body, cf, room, 0.8f);
             ui.label(ui.elide(caption, FontFace::Body, f, room), {cx, cap.center().y}, f, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
         }
-        r.drawRoundedRect(box, ui.s(8), th.border, std::max(1.0f, ui.s(1.0f)));
+        art.rim(box, ui.s(8), th.border, std::max(1.0f, ui.s(1.0f)));
         // « NOUVEAU » (2.30.2) on the preview: seen with the segment's arrows (focus) or a click.
         if (ui.newBadge("prev", box, "ghosts.training.section", false)) ui.newBadge("next", box, "ghosts.training.section");
     }

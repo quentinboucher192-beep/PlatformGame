@@ -4,6 +4,8 @@
 #include <ctime>
 #include <set>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
 #include "game/GameServices.h"
@@ -265,8 +267,8 @@ void DownloadedReplaysPanel::draw(const Rect& area) {
 
 void DownloadedReplaysPanel::drawRow(const DownloadedReplay& e, const Rect& row, float bw, float fs, bool visible) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
-    if (visible) r.fillRoundedRect(row, ui.s(10), Color{14, 20, 42, 220});
+    HudArt art(ui.r(), ui.app().resources());
+    if (visible) art.panel(row, ui.s(10), Color{14, 20, 42, 220});
     // What the level installed here says of this replay.
     auto v = versions_.find(e.levelId);
     const bool known = v != versions_.end();

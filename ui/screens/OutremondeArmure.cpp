@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/Application.h"
 #include "engine/core/Easing.h"
@@ -57,6 +58,7 @@ public:
     void render(float /*alpha*/) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Partie* p = game_.outremondePartie();
         const GameWorld* world = game_.world();
         if (!p || !world || game_.outremondeLeaving()) {
@@ -103,7 +105,7 @@ public:
         naviguer(ui, arrets.size() + 1, [&](size_t i) { return i < arrets.size() ? arrets[i].id : std::string("close"); });
 
         const float k = std::min(1.0f, t_ / 0.2f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
         const float pad = ui.s(28), gap = ui.s(10);
         const float W = std::min(ui.s(1100), ui.screenW() - ui.s(40));
         const float tfs = 30.0f, vfs = readable(ui, 24.0f), nfs = readable(ui, 21.0f), dfs = readable(ui, 17.0f), bfs = readable(ui, 19.0f);
@@ -174,8 +176,8 @@ public:
             const float bh = ui.s(12);
             const Rect bar{x0 + mw + ui.s(18), y + (nextH - bh) * 0.5f, inner - mw - ui.s(18), bh};
             const float part = pleine ? 1.0f : std::clamp(static_cast<float>(acquis) / static_cast<float>(prix), 0.0f, 1.0f);
-            ui.r().fillRoundedRect(bar, bh * 0.5f, Color{42, 36, 79, 255});
-            if (part > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(bh, bar.w * part), bh}, bh * 0.5f, pleine ? kOr : kRose);
+            art.panel(bar, bh * 0.5f, Color{42, 36, 79, 255});
+            if (part > 0.0f) art.panel({bar.x, bar.y, std::max(bh, bar.w * part), bh}, bh * 0.5f, pleine ? kOr : kRose);
         }
         y += nextH;
         ui.separator({x0, y}, inner);
@@ -195,8 +197,8 @@ public:
 
         // Nova and her plates, how many are whole under her.
         const Rect cadre{x0, y, gaucheW, corpsH - nextH - miniH};
-        ui.r().fillRoundedRect(cadre, ui.s(10), kCase);
-        ui.r().drawRoundedRect(cadre, ui.s(10), kBord, std::max(1.0f, ui.s(1.0f)));
+        art.panel(cadre, ui.s(10), kCase);
+        art.rim(cadre, ui.s(10), kBord, std::max(1.0f, ui.s(1.0f)));
         portrait(ui, *p, *world, cadre.expanded(-ui.s(8)));
         ligne(ui,
               v.plaques() > 0 ? "Plaques : " + std::to_string(v.entieres) + " / " + std::to_string(v.plaques()) : std::string("Pas encore d'armure"),
@@ -231,8 +233,8 @@ public:
             if (!visible) continue;
             const bool on = ui.focused(a.id), portee = v.portee == armure;
             const bool lie = std::find(v.liens.begin(), v.liens.end(), armure) != v.liens.end();
-            ui.r().fillRoundedRect(rangee, ui.s(10), on ? Color{30, 56, 96, 255} : Color{16, 24, 50, 230});
-            ui.r().drawRoundedRect(rangee, ui.s(10), on ? kCyan : portee || (unisson && lie) ? kOr : kBord, std::max(1.0f, ui.s(on ? 2.0f : 1.0f)));
+            art.panel(rangee, ui.s(10), on ? Color{30, 56, 96, 255} : Color{16, 24, 50, 230});
+            art.rim(rangee, ui.s(10), on ? kCyan : portee || (unisson && lie) ? kOr : kBord, std::max(1.0f, ui.s(on ? 2.0f : 1.0f)));
             outremonde::icone(ui, outremonde::kVifSheet, cellule(info.icone, on ? t_ : 0.0f), {rangee.x + ui.s(10), rangee.center().y - ic * 0.5f, ic, ic});
             const float right = (lierDe[r] >= 0 ? lierR.x - ui.s(10) : rangee.right()) - ui.s(16);
             if (v.possede(armure)) {

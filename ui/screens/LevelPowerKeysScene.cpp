@@ -13,6 +13,8 @@
 #include <future>
 #include <memory>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
 #include "game/GameServices.h"
@@ -87,11 +89,12 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         InputManager& in = g_.app.input();
         handleCapture();
         const bool capturing = in.capturing();
         ui.inputEnabled = !capturing;
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 235});
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{3, 5, 12, 235});
         const UITheme& th = ui.theme();
 
         // Sizes first: the panel is as tall as what it holds (the rows scroll beyond).
@@ -268,17 +271,18 @@ private:
 
     void drawRow(const ResolvedPowerKey& r, const Rect& row, const Cols& c) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const PowerDefinition* def = g_.content.power(r.power);
         const bool mine = myKeys().has(level_.id, r.power);
-        ui.r().fillRoundedRect(row, ui.s(10), Color{14, 20, 40, 200});
-        if ((showKey() && r.keyConflict()) || (showPad() && r.padConflict())) ui.r().drawRoundedRect(row, ui.s(10), th.warm.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+        art.panel(row, ui.s(10), Color{14, 20, 40, 200});
+        if ((showKey() && r.keyConflict()) || (showPad() && r.padConflict())) art.rim(row, ui.s(10), th.warm.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
         // Icon and name; under the name, whose keys these are.
         const float isz = compact_ ? ui.s(40) : ui.s(48);
         Rect icon{c.nameX, row.y + (compact_ ? ui.s(11) : ui.s(16)), isz, isz};
-        ui.r().fillRoundedRect(icon, ui.s(8), {7, 11, 24, 255});
+        art.panel(icon, ui.s(8), {7, 11, 24, 255});
         if (def) {
-            ui.r().drawRoundedRect(icon, ui.s(8), def->color, std::max(1.0f, ui.s(1.5f)));
+            art.rim(icon, ui.s(8), def->color, std::max(1.0f, ui.s(1.5f)));
             ui.icon("ui/icons_powers.png", def->icon, 32, icon.expanded(-ui.s(6)));
         }
         const float tx = icon.right() + ui.s(12), troom = c.nameX + c.nameW - tx;
@@ -368,16 +372,17 @@ private:
     /// slots: a shared gamepad button may have been moved to a free one).
     void drawHandRow(int slot, const ResolvedPowerKey& r, const Rect& row, const Cols& c) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const PowerDefinition* def = g_.content.power(r.power);
         const InputBindings& b = g_.app.input().bindings();
         const size_t a = static_cast<size_t>(powerSlotAction(slot));
         const SDL_Scancode key = b.keys[a][0];
         const PadBinding pad = b.pad[a][0];
-        ui.r().fillRoundedRect(row, ui.s(10), Color{20, 34, 60, 220});
-        ui.r().drawRoundedRect(row, ui.s(10), th.accent.withAlpha(90), std::max(1.0f, ui.s(1.0f)));
+        art.panel(row, ui.s(10), Color{20, 34, 60, 220});
+        art.rim(row, ui.s(10), th.accent.withAlpha(90), std::max(1.0f, ui.s(1.0f)));
         Rect slotR{c.nameX, row.center().y - ui.s(14), ui.s(28), ui.s(28)};
-        ui.r().fillRoundedRect(slotR, ui.s(6), th.accent.withAlpha(60));
+        art.panel(slotR, ui.s(6), th.accent.withAlpha(60));
         ui.label(std::to_string(slot + 1), slotR.center(), fz(ui, 16), th.text, Align::Center, FontFace::Bold, VAlign::Middle);
         Rect icon{slotR.right() + ui.s(8), row.center().y - ui.s(17), ui.s(34), ui.s(34)};
         if (def) ui.icon("ui/icons_powers.png", def->icon, 32, icon);
@@ -697,6 +702,7 @@ private:
 
     void drawCaptureModal() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{0, 0, 0, 150});
         Rect m = Rect::fromCenter({ui.screenW() * 0.5f, ui.screenH() * 0.5f}, {std::min(ui.s(760), ui.screenW() - ui.s(40)), ui.s(240)});
         ui.panel(m, true, 16);
@@ -709,7 +715,7 @@ private:
         ui.labelWrapped(ask, {m.x + ui.s(30), m.y + ui.s(84)}, room, std::max(ui.fitFont(ask, FontFace::Body, 22, room * 2.0f, 0.75f), fz(ui, 11.5f)),
                         ui.theme().textDim);
         float k = std::max(0.0f, captureTimer_ / 6.0f);
-        ui.r().fillRect({m.x + ui.s(40), m.bottom() - ui.s(50), (m.w - ui.s(80)) * k, ui.s(6)}, ui.theme().accent);
+        art.flat({m.x + ui.s(40), m.bottom() - ui.s(50), (m.w - ui.s(80)) * k, ui.s(6)}, 0.0f, ui.theme().accent);
     }
 
     GameServices& g_;

@@ -18,6 +18,10 @@ public:
     HudArt(Renderer& r, ResourceManager& res);
     /// The same with the sheet's texture already found (`sheet`: texturePath(), drawn with linear filtering).
     HudArt(Renderer& r, TexturePtr sheet);
+    /// The same for a drawing that has the renderer alone: the sheet the last HudArt made from the resources found
+    /// (the interface makes one every frame; main() also hands it at start, setShared). Display only.
+    explicit HudArt(Renderer& r);
+    static void setShared(TexturePtr sheet);
     /// The sheet's texture (ui/hud_parts.png).
     static const char* texturePath();
 
@@ -40,12 +44,19 @@ public:
     void dot(Vec2 c, float radius, Color col, BlendMode blend = BlendMode::Alpha);
     /// A flat disc of radius `radius`.
     void disc(Vec2 c, float radius, Color col, BlendMode blend = BlendMode::Alpha);
+    /// A flat ellipse (the disc stretched), and an elliptic ring about `thickness` px thick (the rings stretched).
+    void ellipse(Vec2 c, float rx, float ry, Color col, BlendMode blend = BlendMode::Alpha);
+    void ellipseRing(Vec2 c, float rx, float ry, float thickness, Color col, BlendMode blend = BlendMode::Alpha);
     /// A ring at `radius`, about `thickness` px thick.
     void ring(Vec2 c, float radius, float thickness, Color col, BlendMode blend = BlendMode::Alpha);
     /// An arc at `radius` from `startRad` to `endRad` (y down: clockwise on screen), round ends.
     void arc(Vec2 c, float radius, float thickness, float startRad, float endRad, Color col, BlendMode blend = BlendMode::Alpha);
     /// A line from `a` to `b`, `thickness` px across.
     void line(Vec2 a, Vec2 b, float thickness, Color col, BlendMode blend = BlendMode::Alpha);
+    /// The same in the world: `a`, `b` (and `c`, `radius`) in world pixels, through the renderer's view; the thickness
+    /// stays in screen pixels.
+    void worldLine(Vec2 a, Vec2 b, float thickness, Color col, BlendMode blend = BlendMode::Alpha);
+    void worldRing(Vec2 c, float radius, float thickness, Color col, BlendMode blend = BlendMode::Alpha);
     /// Where a fade is opaque.
     enum class Side : uint8_t { Left, Right, Top, Bottom };
     /// A fade filling `box`: `c` at its side `opaque`, nothing at the other.
@@ -58,6 +69,8 @@ public:
     void gradientH(const Rect& box, Color left, Color right, BlendMode blend = BlendMode::Alpha);
     /// A spike (« pointe ») from the middle of its base `base` to its tip `tip`, `width` across its base.
     void spike(Vec2 base, Vec2 tip, float width, Color c, BlendMode blend = BlendMode::Alpha);
+    /// A ray of light from `from` (bright, narrow) to `to` (faded out, `width` across there): the frame « rai ».
+    void ray(Vec2 from, Vec2 to, float width, Color c, BlendMode blend = BlendMode::Additive);
     /// A tongue of fire from `base` (its width there) to `tip` (the frame « flamme »).
     void flame(Vec2 base, Vec2 tip, float width, Color c, BlendMode blend = BlendMode::Alpha);
     /// A cut gem (« gemme ») from its back `back` to its tip `tip`, `width` across: its upper facets `c`, its lower darker.

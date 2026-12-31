@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "ui/widgets/Glyphs.h"
@@ -17,16 +19,8 @@ float fz(const UIContext& ui, float size) { return std::max(size, 11.5f / ui.s(1
 const Color kGold{255, 214, 90, 255};
 constexpr float kBadgePi = 3.14159265f;
 
-/// A filled five-pointed star.
-void star(Renderer& r, Vec2 c, float radius, Color col) {
-    Vec2 pts[10];
-    for (int i = 0; i < 10; ++i) {
-        float a = -kBadgePi / 2.0f + static_cast<float>(i) * kBadgePi / 5.0f;
-        float rr = i % 2 == 0 ? radius : radius * 0.45f;
-        pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 10; ++i) r.fillTriangle(c, pts[i], pts[(i + 1) % 10], col);
-}
+/// A filled five-pointed star: the frame « etoile » of ui/hud_parts.png (tips at 30 px of its 64 px frame).
+void star(HudArt& art, Vec2 c, float radius, Color col) { art.sprite("etoile", c, radius * 64.0f / 30.0f, col); }
 
 Color scaled(Color c, float f, uint8_t a) {
     auto ch = [f](uint8_t v) { return static_cast<uint8_t>(std::clamp(static_cast<float>(v) * f, 0.0f, 255.0f)); };
@@ -52,6 +46,7 @@ int horlogerBadgeFrame(const AchievementDef& a) {
 }  // namespace
 
 void drawBadgeEmblem(GameServices& g, const AchievementDef& a, Vec2 c, float radius, float alpha) {
+    HudArt art(g.ui.r(), g.ui.app().resources());
     Renderer& r = g.ui.r();
     const AchievementCategory* k = g.achievementCatalog.category(a.category);
     const Color col = k ? k->color : g.ui.theme().accent;
@@ -70,20 +65,20 @@ void drawBadgeEmblem(GameServices& g, const AchievementDef& a, Vec2 c, float rad
             for (int i = 0; i < n; ++i) {
                 const float ang = kBadgePi * 0.5f + (static_cast<float>(i) - static_cast<float>(n - 1) * 0.5f) * 0.34f;
                 const Vec2 p{c.x + std::cos(ang) * radius * 0.8f, c.y + std::sin(ang) * radius * 0.8f};
-                star(r, p, radius * 0.14f, Color{40, 28, 10, alphaOf(alpha)});
-                star(r, p, radius * 0.11f, gold);
+                star(art, p, radius * 0.14f, Color{40, 28, 10, alphaOf(alpha)});
+                star(art, p, radius * 0.11f, gold);
             }
             return;
         }
-    r.fillCircle(c, radius, Color{6, 10, 22, alphaOf(alpha)});
-    r.fillCircle(c, radius * 0.9f, col.withAlpha(alphaOf(alpha)));
-    r.fillCircle(c, radius * 0.68f, scaled(col, 0.22f, alphaOf(alpha)));
-    r.drawCircle(c, radius * 0.68f, scaled(col, 0.6f, alphaOf(alpha)), std::max(1.0f, radius * 0.06f));
-    r.drawArc(c, radius * 0.79f, std::max(1.0f, radius * 0.08f), kBadgePi * 1.08f, kBadgePi * 1.42f, Color{255, 255, 255, alphaOf(alpha, 120.0f)});
+    art.dot(c, radius, Color{6, 10, 22, alphaOf(alpha)});
+    art.dot(c, radius * 0.9f, col.withAlpha(alphaOf(alpha)));
+    art.dot(c, radius * 0.68f, scaled(col, 0.22f, alphaOf(alpha)));
+    art.ring(c, radius * 0.68f, std::max(1.0f, radius * 0.06f), scaled(col, 0.6f, alphaOf(alpha)));
+    art.arc(c, radius * 0.79f, std::max(1.0f, radius * 0.08f), kBadgePi * 1.08f, kBadgePi * 1.42f, Color{255, 255, 255, alphaOf(alpha, 120.0f)});
     const int n = std::clamp(a.stars, 1, 5);
     const Color gold = kGold.withAlpha(alphaOf(alpha));
     if (n == 1) {
-        star(r, c, radius * 0.4f, gold);
+        star(art, c, radius * 0.4f, gold);
         return;
     }
     // Two side by side; three and more on a small circle, the first at the top.
@@ -92,23 +87,23 @@ void drawBadgeEmblem(GameServices& g, const AchievementDef& a, Vec2 c, float rad
     for (int i = 0; i < n; ++i) {
         float ang = n == 2 ? (i == 0 ? kBadgePi : 0.0f) : -kBadgePi / 2.0f + 2.0f * kBadgePi * static_cast<float>(i) / static_cast<float>(n);
         if (n == 4) ang += kBadgePi / 4.0f;
-        star(r, {c.x + std::cos(ang) * ring, c.y + std::sin(ang) * ring}, sr, gold);
+        star(art, {c.x + std::cos(ang) * ring, c.y + std::sin(ang) * ring}, sr, gold);
     }
 }
 
 void drawBadgeSlot(UIContext& ui, Vec2 c, float radius, bool focused) {
-    Renderer& r = ui.r();
-    r.fillCircle(c, radius, Color{10, 16, 34, 230});
+    HudArt art(ui.r(), ui.app().resources());
+    art.dot(c, radius, Color{10, 16, 34, 230});
     // A ring of dashes: a place left free.
     const int dashes = 14;
     const Color col = focused ? ui.theme().accent : Color{120, 140, 180, 150};
     for (int i = 0; i < dashes; ++i) {
         float a0 = 2.0f * kBadgePi * static_cast<float>(i) / dashes, a1 = a0 + kBadgePi / dashes;
-        r.drawArc(c, radius * 0.92f, std::max(1.0f, ui.s(1.6f)), a0, a1, col);
+        art.arc(c, radius * 0.92f, std::max(1.0f, ui.s(1.6f)), a0, a1, col);
     }
     const float arm = radius * 0.32f, th = std::max(1.5f, radius * 0.1f);
-    r.drawLine({c.x - arm, c.y}, {c.x + arm, c.y}, col, th);
-    r.drawLine({c.x, c.y - arm}, {c.x, c.y + arm}, col, th);
+    art.line({c.x - arm, c.y}, {c.x + arm, c.y}, th, col);
+    art.line({c.x, c.y - arm}, {c.x, c.y + arm}, th, col);
 }
 
 float BadgeRow::width(size_t n, float size, float gap) {
@@ -118,6 +113,7 @@ float BadgeRow::width(size_t n, float size, float gap) {
 int BadgeRow::draw(GameServices& g, const std::string& prefix, const std::vector<const AchievementDef*>& defs, float x, float cy, float size,
                    float gap) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     tip_ = nullptr;
     focused_ = -1;
     int activated = -1;
@@ -131,7 +127,7 @@ int BadgeRow::draw(GameServices& g, const std::string& prefix, const std::vector
         if (focused) focused_ = static_cast<int>(i);
         drawBadgeEmblem(g, *defs[i], box.center(), size * 0.5f);
         if ((focused && !ui.usingPointer()) || hovered)
-            ui.r().drawCircle(box.center(), size * 0.5f + ui.s(3), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
+            art.ring(box.center(), size * 0.5f + ui.s(3), std::max(1.0f, ui.s(2.0f)), ui.theme().accent);
         if ((ui.usingPointer() && hovered) || (!ui.usingPointer() && focused)) {
             tip_ = defs[i];
             tipRect_ = box;
@@ -143,7 +139,7 @@ int BadgeRow::draw(GameServices& g, const std::string& prefix, const std::vector
 void BadgeRow::drawTooltip(GameServices& g, const std::string& hint) {
     if (!tip_) return;
     UIContext& ui = g.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const AchievementDef& a = *tip_;
     const AchievementCategory* k = g.achievementCatalog.category(a.category);
     const Color col = k ? k->color : ui.theme().accent;
@@ -161,9 +157,9 @@ void BadgeRow::drawTooltip(GameServices& g, const std::string& hint) {
     if (box.bottom() > H - ui.s(8)) box.y = tipRect_.y - ui.s(10) - h;
     box.y = std::clamp(box.y, ui.s(8), std::max(ui.s(8), H - h - ui.s(8)));
     box.x = std::clamp(box.x, ui.s(8), std::max(ui.s(8), W - w - ui.s(8)));
-    r.fillRoundedRect(box.expanded(ui.s(1)), ui.s(13), Color{2, 4, 10, 200});
-    r.fillRoundedRect(box, ui.s(12), Color{10, 15, 32, 250});
-    r.drawRoundedRect(box, ui.s(12), col.withAlphaF(0.9f), std::max(1.0f, ui.s(1.6f)));
+    art.panel(box.expanded(ui.s(1)), ui.s(13), Color{2, 4, 10, 200});
+    art.panel(box, ui.s(12), Color{10, 15, 32, 250});
+    art.rim(box, ui.s(12), col.withAlphaF(0.9f), std::max(1.0f, ui.s(1.6f)));
     float x = box.x + pad, y = box.y + pad;
     ui.labelWrapped(a.name, {x, y}, inner, fsName, ui.theme().text);
     y += nameH + ui.s(4);
@@ -173,7 +169,7 @@ void BadgeRow::drawTooltip(GameServices& g, const std::string& hint) {
     float sx = x + cs.x + ui.s(12);
     const float sr = ui.s(6.5f);
     const int n = std::clamp(a.stars, 1, 5);
-    for (int i = 0; i < n; ++i) star(r, {sx + sr + static_cast<float>(i) * sr * 2.3f, y + subH * 0.5f}, sr, kGold);
+    for (int i = 0; i < n; ++i) star(art, {sx + sr + static_cast<float>(i) * sr * 2.3f, y + subH * 0.5f}, sr, kGold);
     // « 3 étoiles » after them when it fits (the stars alone say it otherwise).
     const std::string sw = starsWord(n);
     const float wx = sx + static_cast<float>(n) * sr * 2.3f + ui.s(6);
@@ -184,7 +180,7 @@ void BadgeRow::drawTooltip(GameServices& g, const std::string& hint) {
     y += descH;
     if (!hint.empty()) {
         y += ui.s(12);
-        r.fillRect({x, y - ui.s(6), inner, std::max(1.0f, ui.s(1))}, Color{60, 76, 110, 160});
+        art.flat({x, y - ui.s(6), inner, std::max(1.0f, ui.s(1))}, 0.0f, Color{60, 76, 110, 160});
         const float gh = ui.s(22);
         float gw = Glyphs::drawAction(ui, Action::MenuConfirm, {x, y + ui.s(13)}, gh);
         ui.label(ui.elide(hint, FontFace::Body, fsHint, inner - gw - ui.s(8)), {x + gw + ui.s(8), y + ui.s(13)}, fsHint, ui.theme().textDim, Align::Left,

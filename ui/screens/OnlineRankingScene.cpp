@@ -9,6 +9,8 @@
 #include <set>
 
 #include "engine/core/Easing.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
@@ -29,6 +31,7 @@
 #include "ui/screens/TasUi.h"
 #include "ui/screens/Thumbnail.h"
 #include "ui/widgets/Glyphs.h"
+#include "ui/widgets/LineIcons.h"
 
 namespace cosmic {
 
@@ -502,6 +505,7 @@ private:
 
     void drawGlobeOverlay() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         infoRect_ = {};
         // Hovered marker: name and time.
         if (hoverCluster_ >= 0 && hoverCluster_ < static_cast<int>(clusters_.size()) && selected_ < 0) {
@@ -520,8 +524,8 @@ private:
             if (tip.right() > zoneB_.right() - ui.s(6)) tip.x = c.screen.x - off - tip.w;
             tip.x = std::clamp(tip.x, zoneB_.x + ui.s(6), std::max(zoneB_.x + ui.s(6), zoneB_.right() - ui.s(6) - tip.w));
             tip.y = std::clamp(tip.y, zoneB_.y + ui.s(6), zoneB_.bottom() - ui.s(6) - tip.h);
-            ui.r().fillRoundedRect(tip, ui.s(6), Color{8, 12, 26, 235});
-            ui.r().drawRoundedRect(tip, ui.s(6), ui.theme().border, ui.s(1));
+            art.panel(tip, ui.s(6), Color{8, 12, 26, 235});
+            art.rim(tip, ui.s(6), ui.theme().border, ui.s(1));
             ui.label(t, {tip.x + ui.s(9), tip.center().y}, fs, ui.theme().text, Align::Left, FontFace::Body, VAlign::Middle);
         }
         // Information window of the selected marker.
@@ -539,9 +543,9 @@ private:
             box.y += (1.0f - a) * ui.s(12);
             infoRect_ = box;
             Color tier = GlobeRenderer::tierColor(markerTier(m.rank));
-            ui.r().fillRoundedRect(box, ui.s(12), Color{8, 13, 30, static_cast<uint8_t>(235 * a)});
-            ui.r().drawRoundedRect(box, ui.s(12), tier.withAlphaF(0.8f * a), ui.s(1.5f));
-            if (shown) ui.r().drawLine(anchor, {box.x, box.bottom() - ui.s(20)}, tier.withAlphaF(0.6f * a), ui.s(1.5f));
+            art.panel(box, ui.s(12), Color{8, 13, 30, static_cast<uint8_t>(235 * a)});
+            art.rim(box, ui.s(12), tier.withAlphaF(0.8f * a), ui.s(1.5f));
+            if (shown) art.line(anchor, {box.x, box.bottom() - ui.s(20)}, ui.s(1.5f), tier.withAlphaF(0.6f * a));
             ui_.drawAvatar(m.avatar, m.playerId, {box.x + ui.s(14), box.y + ui.s(14), ui.s(56), ui.s(56)});
             ui.label(ui_.displayName(m.playerName, m.rank, m.isMe), {box.x + ui.s(82), box.y + ui.s(30)}, 22, ui.theme().text,
                      Align::Left, FontFace::Bold, VAlign::Middle);
@@ -594,8 +598,8 @@ private:
         {
             // "Recentre" icon: a small target.
             Vec2 c{globeButtons_.x + bw * 0.5f, y + bw * 0.5f};
-            ui.r().drawRing(c, ui.s(9), ui.s(2), ui.theme().text);
-            ui.r().fillCircle(c, ui.s(3), ui.theme().text);
+            art.ring(c, ui.s(9), ui.s(2), ui.theme().text);
+            art.dot(c, ui.s(3), ui.theme().text);
         }
         ui.popId();
         // State of the data shown on the globe.
@@ -622,7 +626,8 @@ private:
     // --------------------------------------------------------------- header
     void drawHeader() {
         UIContext& ui = g_.ui;
-        ui.r().fillGradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
+        HudArt art(ui.r(), ui.app().resources());
+        art.gradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
         Vec2 tsz = drawOnlineTitle(g_, {ui.s(32), header_.center().y});
         ui.label("Classements mondiaux", {ui.s(32) + tsz.x + ui.s(18), header_.center().y + ui.s(3)}, 19, ui.theme().textDim, Align::Left,
                  FontFace::Body, VAlign::Middle);
@@ -649,9 +654,10 @@ private:
 
     void drawPlayerCard() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Rect card{zoneA_.x, zoneA_.bottom() - ui.s(196), zoneA_.w, ui.s(196)};
-        ui.r().fillRoundedRect(card, ui.s(14), Color{10, 16, 34, 215});
-        ui.r().drawRoundedRect(card, ui.s(14), ui.theme().border, ui.s(1.2f));
+        art.panel(card, ui.s(14), Color{10, 16, 34, 215});
+        art.rim(card, ui.s(14), ui.theme().border, ui.s(1.2f));
         ui.pushId("online/card");
         if (!g_.online.loggedIn()) {
             ui_.drawAvatar("avatar_01", "", {card.x + ui.s(14), card.y + ui.s(14), ui.s(56), ui.s(56)});
@@ -1134,8 +1140,7 @@ private:
         if (raceFetching_ == runId)
             ui.label("…", c, 16, ui.theme().accent, Align::Center, FontFace::Bold, VAlign::Middle);
         else
-            ui.r().fillTriangle({c.x - ui.s(5), c.y - ui.s(7)}, {c.x - ui.s(5), c.y + ui.s(7)}, {c.x + ui.s(7), c.y},
-                                vst.enabled ? ui.theme().accent : ui.theme().textDim);
+            lineicon::draw(ui, "play", Rect::fromCenter(c, {ui.s(28), ui.s(28)}), vst.enabled ? ui.theme().accent : ui.theme().textDim);
         return vb.x - ui.s(8);
     }
 
@@ -1145,6 +1150,7 @@ private:
     /// the rest of the row must stop.
     float raceCommentButton(const Json& e, const Rect& row, int index, float right, float left) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const auto it = e.find("comment_count");
         if (jstr(e, "run_id").empty() || it == e.end() || !it->is_number_integer()) return right;
         const std::string count = std::to_string(it->get<int>());
@@ -1160,9 +1166,8 @@ private:
         }
         // A speech bubble, then the count (as on the records' rows).
         const Rect bubble{cb.x + ui.s(9), cb.center().y - ui.s(7), ui.s(16), ui.s(11)};
-        ui.r().drawRoundedRect(bubble, ui.s(3), ui.theme().textDim, ui.s(1.5f));
-        ui.r().fillTriangle({bubble.x + ui.s(4), bubble.bottom()}, {bubble.x + ui.s(9), bubble.bottom()}, {bubble.x + ui.s(3), bubble.bottom() + ui.s(5)},
-                            ui.theme().textDim);
+        art.rim(bubble, ui.s(3), ui.theme().textDim, ui.s(1.5f));
+        art.spike({bubble.x + ui.s(6.5f), bubble.bottom()}, {bubble.x + ui.s(3), bubble.bottom() + ui.s(5)}, ui.s(5), ui.theme().textDim);
         ui.label(count, {bubble.right() + ui.s(6), cb.center().y}, 14, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
         return cb.x - ui.s(8);
     }
@@ -1206,12 +1211,13 @@ private:
     /// incomplete team, its time and its date; its best progression at the right.
     void drawTeamEntry(const Json& e, const Rect& row, int index) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const int rank = jget<int>(e, "rank", 0);
         const bool me = jget<bool>(e, "me", false), finished = jget<bool>(e, "finished", false);
         // The row is drawn here: its players' names are its buttons.
         const Color accent = rank >= 1 && rank <= 3 ? GlobeRenderer::tierColor(markerTier(rank)) : (me ? ui.theme().violet : Color{0, 0, 0, 0});
-        ui.r().fillRoundedRect(row, ui.s(6), me ? Color{18, 48, 74, 230} : Color{14, 22, 44, 200});
-        if (accent.a > 0) ui.r().fillRoundedRect({row.x, row.y + ui.s(4), ui.s(4), row.h - ui.s(8)}, ui.s(2), accent);
+        art.panel(row, ui.s(6), me ? Color{18, 48, 74, 230} : Color{14, 22, 44, 200});
+        if (accent.a > 0) art.panel({row.x, row.y + ui.s(4), ui.s(4), row.h - ui.s(8)}, ui.s(2), accent);
         drawRankBadge(rank, row);
         const bool byTime = showTeamTime();  // 2.121: a team's time (a level that is not EXTRÊME)
         const std::string value = byTime ? formatRunTime(jget<int64_t>(e, "time_ms", 0)) : progressText(e);
@@ -1276,7 +1282,7 @@ private:
                 selectedRow_ = index;
                 openProfile(n.id);
             }
-            if (hovered || ui.focused(key)) ui.r().fillRect({hit.x, hit.bottom() - ui.s(2), hit.w, ui.s(2)}, ui.theme().accent);
+            if (hovered || ui.focused(key)) art.flat({hit.x, hit.bottom() - ui.s(2), hit.w, ui.s(2)}, 0.0f, ui.theme().accent);
             ui.label(n.shown, {x, nameY}, size, n.mine ? ui.theme().accent : ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             x += n.w;
             if (k + 1 < names.size()) {
@@ -1368,6 +1374,7 @@ private:
 
     void drawEntry(const Json& e, const Rect& row, int index, bool pinned) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         int rank = jget<int>(e, "rank", 0);
         bool me = jget<bool>(e, "is_me", false);
         const Json& p = e.contains("player") ? e["player"] : Json::object();
@@ -1403,9 +1410,8 @@ private:
             if (ui.button((pinned ? std::string("pinnedcom") : "com" + std::to_string(index)), cb, "", cst)) openRunComments(e);
             // A speech bubble, then the count.
             Rect bubble{cb.x + ui.s(9), cb.center().y - ui.s(7), ui.s(16), ui.s(11)};
-            ui.r().drawRoundedRect(bubble, ui.s(3), ui.theme().textDim, ui.s(1.5f));
-            ui.r().fillTriangle({bubble.x + ui.s(4), bubble.bottom()}, {bubble.x + ui.s(9), bubble.bottom()}, {bubble.x + ui.s(3), bubble.bottom() + ui.s(5)},
-                                ui.theme().textDim);
+            art.rim(bubble, ui.s(3), ui.theme().textDim, ui.s(1.5f));
+            art.spike({bubble.x + ui.s(6.5f), bubble.bottom()}, {bubble.x + ui.s(3), bubble.bottom() + ui.s(5)}, ui.s(5), ui.theme().textDim);
             ui.label(count, {bubble.right() + ui.s(6), cb.center().y}, 14, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             right = cb.x - ui.s(8);
         }
@@ -1417,7 +1423,7 @@ private:
             if (ui.button((pinned ? std::string("pinnedrep") : "rep" + std::to_string(index)), vb, "", vst))
                 g_.app.pushScene(makeReplayViewer(g_, jstr(e, "record_id")));
             Vec2 c = vb.center();
-            ui.r().fillTriangle({c.x - ui.s(5), c.y - ui.s(7)}, {c.x - ui.s(5), c.y + ui.s(7)}, {c.x + ui.s(7), c.y}, ui.theme().accent);
+            lineicon::draw(ui, "play", Rect::fromCenter(c, {ui.s(28), ui.s(28)}), ui.theme().accent);
             right = vb.x - ui.s(8);
             // 2.45: keep it on this computer, to watch it without a connection.
             if (right - nx > ui.s(120)) {
@@ -1454,11 +1460,12 @@ private:
 
     void drawRankBadge(int rank, const Rect& row) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Vec2 badge{row.x + ui.s(26), row.center().y};
         if (rank >= 1 && rank <= 3) {
             Color c = GlobeRenderer::tierColor(markerTier(rank));
             ui.r().drawGlow(badge, ui.s(18), c.withAlphaF(0.35f));
-            ui.r().fillCircle(badge, ui.s(13), c.withAlphaF(0.9f));
+            art.dot(badge, ui.s(13), c.withAlphaF(0.9f));
             ui.label(std::to_string(rank), badge, 16, Color{20, 20, 30, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
         } else {
             ui.label(std::to_string(rank), badge, 16, ui.theme().text, Align::Center, FontFace::Bold, VAlign::Middle);
@@ -1492,10 +1499,11 @@ private:
     /// Rows pulsing while a ranking loads.
     void drawSkeleton(const Rect& list) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float rowH = ui.s(46), gap = ui.s(5);
         float a = 0.5f + 0.5f * std::sin(t_ * 5.0f);
         for (int i = 0; i < 6; ++i)
-            ui.r().fillRoundedRect({list.x, list.y + i * (rowH + gap), list.w, rowH}, ui.s(6), Color{20, 30, 56, static_cast<uint8_t>(80 + 60 * a)});
+            art.panel({list.x, list.y + i * (rowH + gap), list.w, rowH}, ui.s(6), Color{20, 30, 56, static_cast<uint8_t>(80 + 60 * a)});
     }
 
     /// The machine's run of the level in the category chosen: NIVEAU tab only (never GLOBAL, AMIS,
@@ -1528,11 +1536,12 @@ private:
     /// ▶ to watch it; a click (or T / Y) opens its sheet.
     void drawTasEntry(const tas::TasRun& t, const Rect& row) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         tasui::Pieces& P = tasui::pieces("ranking");
         if (ui.listItem("tasrow", row, "", false, "", tasui::kTas)) tasui::openSheet(g_, t.levelId, t.category);
-        ui.r().fillGradientH({row.x + ui.s(2), row.y + ui.s(2), row.w * 0.6f, row.h - ui.s(4)}, tasui::kTasDeep.withAlpha(170), tasui::kTasDeep.withAlpha(0));
-        ui.r().drawRoundedRect(row, ui.s(6), tasui::kTasLine, std::max(1.0f, ui.s(1.2f)));
-        tasui::diamond(ui.r(), {row.x + ui.s(26), row.center().y}, ui.s(19), std::max(1.5f, ui.s(2.5f)));
+        art.gradientH({row.x + ui.s(2), row.y + ui.s(2), row.w * 0.6f, row.h - ui.s(4)}, tasui::kTasDeep.withAlpha(170), tasui::kTasDeep.withAlpha(0));
+        art.rim(row, ui.s(6), tasui::kTasLine, std::max(1.0f, ui.s(1.2f)));
+        tasui::diamond(ui, {row.x + ui.s(26), row.center().y}, ui.s(19), std::max(1.5f, ui.s(2.5f)));
         const float nx = row.x + ui.s(50);
         const std::string value = formatRunTime(t.timeMs);
         const float rx = row.right() - ui.s(10);
@@ -1547,7 +1556,7 @@ private:
             vst.small = true;
             if (ui.button("taswatch", vb, "", vst)) tasui::watch(g_, t);
             const Vec2 c = vb.center();
-            ui.r().fillTriangle({c.x - ui.s(5), c.y - ui.s(7)}, {c.x - ui.s(5), c.y + ui.s(7)}, {c.x + ui.s(7), c.y}, tasui::kTas);
+            lineicon::draw(ui, "play", Rect::fromCenter(c, {ui.s(28), ui.s(28)}), tasui::kTas);
             P.add("tas/watch", vb);
             right = vb.x - ui.s(10);
         }
@@ -1695,6 +1704,7 @@ private:
 
     void drawLevelZone() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const RankedLevel* l = level();
         // An EXTRÊME level's card gets the frame that warns (2.32.3).
         if (l && isExtreme(*l)) drawExtremeFrame(ui, zoneD_, 14, 1.7f, 22.0f);
@@ -1705,14 +1715,14 @@ private:
         if (TexturePtr t = thumbnail(*l)) {
             ui.r().drawTexture(*t, nullptr, th);
         } else {
-            ui.r().fillRect(th, Color{20, 30, 56, 255});
+            art.flat(th, 0.0f, Color{20, 30, 56, 255});
             // 2.143: nothing written while the preview comes (a few frames); a level without one says so.
             const bool coming = l->entry && thumbs_.state(l->id) != LevelThumbnails::State::Missing;
             if (!coming)
                 ui.label(l->entry ? "Aperçu indisponible" : "Niveau non installé", th.center(), 16, ui.theme().textDim, Align::Center,
                          FontFace::Body, VAlign::Middle);
         }
-        ui.r().drawRect(th, ui.theme().border, ui.s(1));
+        art.rim(th, 0.0f, ui.theme().border, ui.s(1));
         UIContext::ButtonStyle arrow;
         arrow.small = true;
         int n = static_cast<int>(levels_.size());
@@ -1866,7 +1876,7 @@ private:
             st.primary = false;
             st.enabled = true;
             if (ui.button("tassheet", {bx, actionY(5), bw, ah}, "Fiche du TAS…", st)) tasui::openSheet(g_, l->id, category());
-            ui.r().drawRoundedRect({bx, actionY(5), bw, ah}, ui.s(6), tasui::kTasLine, std::max(1.0f, ui.s(1.2f)));
+            art.rim({bx, actionY(5), bw, ah}, ui.s(6), tasui::kTasLine, std::max(1.0f, ui.s(1.2f)));
             lastAction = 5;
         }
         if (unsent > 0)
@@ -1988,10 +1998,11 @@ private:
     void drawRankAnimation() {
         if (!rankAnim_ || rankAnimT_ > 6.0f) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float a = std::clamp(std::min(rankAnimT_ / 0.4f, (6.0f - rankAnimT_) / 0.6f), 0.0f, 1.0f);
         Rect box{zoneB_.center().x - ui.s(250), zoneB_.y + ui.s(24), ui.s(500), ui.s(130)};
-        ui.r().fillRoundedRect(box, ui.s(14), Color{12, 18, 40, static_cast<uint8_t>(235 * a)});
-        ui.r().drawRoundedRect(box, ui.s(14), GlobeRenderer::tierColor(MarkerTier::Gold).withAlphaF(a), ui.s(2));
+        art.panel(box, ui.s(14), Color{12, 18, 40, static_cast<uint8_t>(235 * a)});
+        art.rim(box, ui.s(14), GlobeRenderer::tierColor(MarkerTier::Gold).withAlphaF(a), ui.s(2));
         ui.label("NOUVEAU RECORD PERSONNEL", {box.center().x, box.y + ui.s(26)}, 22, GlobeRenderer::tierColor(MarkerTier::Gold).withAlphaF(a),
                  Align::Center, FontFace::Title, VAlign::Middle);
         ui.label(formatRunTime(rankAnim_->timeMs) + " · " + categoryLabel(rankAnim_->category), {box.center().x, box.y + ui.s(58)}, 20,

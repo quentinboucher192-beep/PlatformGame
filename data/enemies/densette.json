@@ -42,7 +42,8 @@
       "radius": 110,
       "duration": 0.9,
       "knockback": 200,
-      "sound": "sounds/inhale.wav"
+      "sound": "sounds/inhale.wav",
+      "stun": 0.3
     }
   ],
   "powers": {

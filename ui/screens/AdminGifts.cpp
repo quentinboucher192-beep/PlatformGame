@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminGifts.h"
 
 #include <algorithm>
@@ -51,12 +53,13 @@ float title(UIContext& ui, const Rect& col, const std::string& t) {
 
 /// The check of a chosen cell or player: a gold square with its tick drawn (no glyph needed).
 void tick(Renderer& r, const Rect& box, bool on, float s) {
-    r.fillRoundedRect(box, box.h * 0.2f, on ? kGold : Color{0, 0, 0, 0});
-    r.drawRoundedRect(box, box.h * 0.2f, on ? kGold : kMuted, std::max(1.0f, s * 2.0f));
+    HudArt art(r);
+    art.panel(box, box.h * 0.2f, on ? kGold : Color{0, 0, 0, 0});
+    art.rim(box, box.h * 0.2f, on ? kGold : kMuted, std::max(1.0f, s * 2.0f));
     if (!on) return;
     const Vec2 a{box.x + box.w * 0.24f, box.y + box.h * 0.54f}, b{box.x + box.w * 0.43f, box.y + box.h * 0.72f}, c{box.x + box.w * 0.78f, box.y + box.h * 0.3f};
-    r.drawLine(a, b, Color{42, 26, 0, 255}, std::max(1.5f, box.h * 0.14f));
-    r.drawLine(b, c, Color{42, 26, 0, 255}, std::max(1.5f, box.h * 0.14f));
+    art.line(a, b, std::max(1.5f, box.h * 0.14f), Color{42, 26, 0, 255});
+    art.line(b, c, std::max(1.5f, box.h * 0.14f), Color{42, 26, 0, 255});
 }
 
 std::string plural(int n, const char* one, const char* many) { return std::to_string(n) + " " + (n > 1 ? many : one); }
@@ -305,6 +308,7 @@ void AdminGifts::draw(const Rect& inner) {
 
 void AdminGifts::drawRewards(const Rect& col) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const giftsui::AdminLayout& L = L_;
     float y = title(ui, col, "1 · Les récompenses");
@@ -349,8 +353,8 @@ void AdminGifts::drawRewards(const Rect& col) {
             confirm_ = false;
         }
         if (cell.bottom() < grid.y || cell.y > grid.bottom()) continue;
-        r.fillRoundedRect(cell, ui.s(10), chosen ? Color{42, 36, 64, 255} : hover || focused ? Color{24, 36, 72, 255} : kCell);
-        r.drawRoundedRect(cell, ui.s(10), chosen ? kGold : focused ? ui.theme().accent : kLine, ui.s(chosen || focused ? 2.0f : 1.0f));
+        art.panel(cell, ui.s(10), chosen ? Color{42, 36, 64, 255} : hover || focused ? Color{24, 36, 72, 255} : kCell);
+        art.rim(cell, ui.s(10), chosen ? kGold : focused ? ui.theme().accent : kLine, ui.s(chosen || focused ? 2.0f : 1.0f));
         const Rect art{cell.x + ui.s(6), cell.y + ui.s(6), cell.w - ui.s(12), cell.h - ui.s(36)};
         r.pushClip(art);
         const float size = it.kind == "title" ? art.w / 3.4f : std::min(art.h * 1.05f, art.w * 0.8f);
@@ -373,8 +377,8 @@ void AdminGifts::drawRewards(const Rect& col) {
             confirm_ = false;
         }
         const bool on = wrap_ == id, focused = ui.focused("wrap/" + id);
-        r.fillRoundedRect(cell, ui.s(8), hover || focused ? Color{24, 36, 72, 255} : kCell);
-        r.drawRoundedRect(cell, ui.s(8), on ? kGold : focused ? ui.theme().accent : kLine, ui.s(on || focused ? 2.0f : 1.0f));
+        art.panel(cell, ui.s(8), hover || focused ? Color{24, 36, 72, 255} : kCell);
+        art.rim(cell, ui.s(8), on ? kGold : focused ? ui.theme().accent : kLine, ui.s(on || focused ? 2.0f : 1.0f));
         const float icon = std::min(cell.h - ui.s(26), cell.w - ui.s(8));
         r.pushClip(cell);
         giftart::drawWrapIcon(g_, id, {cell.center().x - icon * 0.5f, cell.y + ui.s(2), icon, icon}, t, static_cast<float>(i));
@@ -386,6 +390,7 @@ void AdminGifts::drawRewards(const Rect& col) {
 
 void AdminGifts::drawPlayers(const Rect& col) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const giftsui::AdminLayout& L = L_;
     float y = title(ui, col, "2 · Les joueurs");
@@ -441,11 +446,11 @@ void AdminGifts::drawPlayers(const Rect& col) {
             if (ui.hotspot("p/" + id, row, &hover)) toggle(p);
             if (row.bottom() < list.y || row.y > list.bottom()) continue;
             const bool chosen = isChosen(id), focused = ui.focused("p/" + id);
-            r.fillRoundedRect(row, ui.s(8), hover || focused ? Color{24, 36, 72, 255} : kCell);
-            r.drawRoundedRect(row, ui.s(8), focused ? ui.theme().accent : chosen ? kGold.withAlpha(150) : kLine, ui.s(focused ? 2.0f : 1.0f));
+            art.panel(row, ui.s(8), hover || focused ? Color{24, 36, 72, 255} : kCell);
+            art.rim(row, ui.s(8), focused ? ui.theme().accent : chosen ? kGold.withAlpha(150) : kLine, ui.s(focused ? 2.0f : 1.0f));
             tick(r, {row.x + ui.s(10), row.center().y - ui.s(11), ui.s(22), ui.s(22)}, chosen, ui.scale());
             const bool online = jget<bool>(p, "online", false);
-            r.fillCircle({row.x + ui.s(46), row.center().y}, ui.s(5), online ? ui.theme().success : Color{90, 100, 136, 255});
+            art.dot({row.x + ui.s(46), row.center().y}, ui.s(5), online ? ui.theme().success : Color{90, 100, 136, 255});
             // The tag at the right: what the player already owns (skipped) or has waiting in a gift.
             const auto owned = ownedOf(id, false), pending = ownedOf(id, true);
             std::string tagText;
@@ -459,7 +464,7 @@ void AdminGifts::drawPlayers(const Rect& col) {
                 const std::string t = ui.elide(tagText, FontFace::Bold, f, room - ui.s(14));
                 const float tw = ui.text().measure(t, FontFace::Bold, ui.s(f)).x + ui.s(14);
                 const Rect pill{right - tw, row.center().y - ui.s(12), tw, ui.s(24)};
-                r.drawRoundedRect(pill, ui.s(5), kLine, ui.s(1));
+                art.rim(pill, ui.s(5), kLine, ui.s(1));
                 ui.label(t, pill.center(), f, kMuted, Align::Center, FontFace::Bold, VAlign::Middle);
                 right = pill.x - ui.s(8);
             }
@@ -478,7 +483,7 @@ void AdminGifts::drawPlayers(const Rect& col) {
 
 void AdminGifts::drawSend(const Rect& col) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const giftsui::AdminLayout& L = L_;
     float y = title(ui, col, "3 · Message et envoi");
     const std::string before = message_;
@@ -568,8 +573,8 @@ void AdminGifts::drawSend(const Rect& col) {
     const auto subLines = sub.empty() ? std::vector<std::string>{} : raidui::wrap(ui, sub, FontFace::Body, 14, sw, 3);
     const float lh = ui.s(21);
     const Rect box{col.x, y, col.w, static_cast<float>(lines.size() + subLines.size()) * lh + ui.s(20)};
-    r.fillRoundedRect(box, ui.s(8), kCell);
-    r.drawRoundedRect(box, ui.s(8), kLine, ui.s(1));
+    art.panel(box, ui.s(8), kCell);
+    art.rim(box, ui.s(8), kLine, ui.s(1));
     float ty = box.y + ui.s(10);
     ty += raidui::drawLines(ui, lines, {box.x + ui.s(12), ty}, 15, lh, ui.theme().text);
     raidui::drawLines(ui, subLines, {box.x + ui.s(12), ty}, 14, lh, kMuted);
@@ -643,8 +648,8 @@ void AdminGifts::drawSend(const Rect& col) {
         const int total2 = jget<int>(s, "total", 0) - cancelled;
         const bool visible = !(row.bottom() < list.y || row.y > list.bottom());
         if (visible) {
-            r.fillRoundedRect(row, ui.s(8), kCell);
-            r.drawRoundedRect(row, ui.s(8), kLine, ui.s(1));
+            art.panel(row, ui.s(8), kCell);
+            art.rim(row, ui.s(8), kLine, ui.s(1));
         }
         float right = row.right() - ui.s(10);
         if (waiting > 0) {

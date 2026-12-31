@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 
 namespace cosmic {
@@ -48,6 +50,7 @@ void MenuBackground::update(float dt) {
 }
 
 void MenuBackground::render(GameServices& g, float dim) {
+    HudArt art(g.ui.r(), g.ui.app().resources());
     if (!ready_) init(g);
     Renderer& r = g.app.renderer();
     float w = static_cast<float>(r.width()), h = static_cast<float>(r.height());
@@ -58,19 +61,19 @@ void MenuBackground::render(GameServices& g, float dim) {
     float camX = time_ * 14.0f;
     float camY = std::sin(time_ * 0.07f) * 10.0f;
     v.topLeft = {camX - w / v.scale * 0.5f, camY - h / v.scale * 0.5f};
-    r.fillRect({0, 0, w, h}, {11, 15, 30, 255});
+    art.flat({0, 0, w, h}, 0.0f, {11, 15, 30, 255});
     parallax_.render(r, v, false);
     for (const auto& m : motes_) {
         float tw = 0.6f + 0.4f * std::sin(time_ * 2.2f + m.phase);
         Vec2 p{m.pos.x * w, m.pos.y * h};
         r.drawGlow(p, m.size * 4.0f * (h / 1080.0f), m.color.withAlphaF(0.35f * tw));
-        r.fillCircle(p, m.size * 0.45f * (h / 1080.0f) + 1.0f, m.color.withAlphaF(0.9f * tw), BlendMode::Additive);
+        art.dot(p, m.size * 0.45f * (h / 1080.0f) + 1.0f, m.color.withAlphaF(0.9f * tw), BlendMode::Additive);
     }
     parallax_.render(r, v, true);
     // Vignette
-    r.fillGradientV({0, 0, w, h * 0.35f}, {4, 6, 14, 170}, {4, 6, 14, 0});
-    r.fillGradientV({0, h * 0.6f, w, h * 0.4f}, {4, 6, 14, 0}, {4, 6, 14, 200});
-    if (dim > 0.0f) r.fillRect({0, 0, w, h}, Color{4, 6, 14, 255}.withAlphaF(dim));
+    art.gradientV({0, 0, w, h * 0.35f}, {4, 6, 14, 170}, {4, 6, 14, 0});
+    art.gradientV({0, h * 0.6f, w, h * 0.4f}, {4, 6, 14, 0}, {4, 6, 14, 200});
+    if (dim > 0.0f) art.flat({0, 0, w, h}, 0.0f, Color{4, 6, 14, 255}.withAlphaF(dim));
 }
 
 void drawGameTitle(GameServices& g, Vec2 center, float size, float alpha) {

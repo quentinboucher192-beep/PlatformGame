@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <optional>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Easing.h"
 #include "game/GameServices.h"
 #include "ui/online/RaidWidgets.h"
@@ -99,6 +101,7 @@ void OnlineToasts::render(GameServices& g) {
     if (toasts_.empty() && banners_.empty()) return;
     UIContext& ui = g.ui;
     ui.begin(g.app, g.app.frameTime() / 1000.0f);
+    HudArt art(ui.r(), ui.app().resources());
     float w = ui.s(420);
     float y = ui.s(78);
     for (const auto& t : toasts_) {
@@ -111,9 +114,9 @@ void OnlineToasts::render(GameServices& g) {
         float a = std::min(in, out);
         Rect r{ui.screenW() - ui.s(20) - w + (1.0f - in) * ui.s(60), y, w, h};
         Color c = kindColor(ui.theme(), t.n.kind);
-        ui.r().fillRoundedRect(r, ui.s(10), Color{10, 15, 34, static_cast<uint8_t>(252 * a)});
-        ui.r().fillRoundedRect({r.x, r.y, ui.s(5), r.h}, ui.s(2), c.withAlphaF(a));
-        ui.r().drawRoundedRect(r, ui.s(10), c.withAlphaF(0.5f * a), ui.s(1.2f));
+        art.panel(r, ui.s(10), Color{10, 15, 34, static_cast<uint8_t>(252 * a)});
+        art.panel({r.x, r.y, ui.s(5), r.h}, ui.s(2), c.withAlphaF(a));
+        art.rim(r, ui.s(10), c.withAlphaF(0.5f * a), ui.s(1.2f));
         // The title on its line: smaller when long (a reward's name), never past the toast.
         float tf = ui.fitFont(t.n.title, FontFace::Bold, 18, textW, 0.7f);
         ui.label(ui.elide(t.n.title, FontFace::Bold, tf, textW), {r.x + ui.s(18), r.y + ui.s(22)}, tf, c.withAlphaF(a), Align::Left, FontFace::Bold,
@@ -138,9 +141,9 @@ void OnlineToasts::render(GameServices& g) {
     const float a = std::min(std::clamp(b.t / 0.3f, 0.0f, 1.0f), std::clamp((kBannerLife - b.t) / 0.5f, 0.0f, 1.0f));
     const float k = std::max(a, b.t <= 0.0f ? 0.0f : 0.15f);
     const Color c = kindColor(ui.theme(), b.n.kind);
-    ui.r().fillRoundedRect(r, ui.s(10), Color{10, 15, 34, static_cast<uint8_t>(240 * k)});
-    ui.r().fillRoundedRect({r.x, r.y, ui.s(5), r.h}, ui.s(2), c.withAlphaF(k));
-    ui.r().drawRoundedRect(r, ui.s(10), c.withAlphaF(0.6f * k), ui.s(1.2f));
+    art.panel(r, ui.s(10), Color{10, 15, 34, static_cast<uint8_t>(240 * k)});
+    art.panel({r.x, r.y, ui.s(5), r.h}, ui.s(2), c.withAlphaF(k));
+    art.rim(r, ui.s(10), c.withAlphaF(0.6f * k), ui.s(1.2f));
     const float in = ui.s(14), x = r.x + in + ui.s(6), textW = r.w - in * 2.0f - ui.s(6);
     float ty = r.y + in;
     const float titleH = ui.text().measure(b.n.title, FontFace::Bold, ui.s(L.titleSize)).y;

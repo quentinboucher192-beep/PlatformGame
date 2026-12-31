@@ -1,4 +1,5 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminAssets.h"
 
 #include <SDL3/SDL.h>
@@ -13,6 +14,7 @@
 #include "ui/screens/BossStoryScene.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/UIContext.h"
+#include "ui/widgets/LineIcons.h"
 
 namespace cosmic {
 
@@ -57,17 +59,9 @@ float chips(UIContext& ui, const std::string& id, float x, float y, float h, con
 }
 
 /// A speaker (sound) or a note (music) centred on `c`, `size` high.
-void audioSymbol(Renderer& r, Vec2 c, float size, bool music, Color col) {
-    if (music) {
-        r.fillCircle({c.x - size * 0.18f, c.y + size * 0.28f}, size * 0.17f, col);
-        r.fillRect({c.x - size * 0.18f + size * 0.12f, c.y - size * 0.4f, size * 0.06f, size * 0.68f}, col);
-        r.fillRect({c.x - size * 0.18f + size * 0.12f, c.y - size * 0.4f, size * 0.32f, size * 0.07f}, col);
-        return;
-    }
-    r.fillRect({c.x - size * 0.38f, c.y - size * 0.12f, size * 0.18f, size * 0.24f}, col);
-    r.fillTriangle({c.x - size * 0.22f, c.y - size * 0.12f}, {c.x + size * 0.02f, c.y - size * 0.34f}, {c.x + size * 0.02f, c.y + size * 0.34f}, col);
-    r.fillTriangle({c.x - size * 0.22f, c.y - size * 0.12f}, {c.x + size * 0.02f, c.y + size * 0.34f}, {c.x - size * 0.22f, c.y + size * 0.12f}, col);
-    r.drawArc({c.x + size * 0.02f, c.y}, size * 0.26f, std::max(1.0f, size * 0.05f), -0.7f, 0.7f, col);
+/// A music or sound file's mark: the icons « music » / « sound » of ui/line_icons.png in a square of `size`.
+void audioSymbol(UIContext& ui, Vec2 c, float size, bool music, Color col) {
+    lineicon::draw(ui, music ? "music" : "sound", Rect::fromCenter(c, {size, size}), col);
 }
 
 /// A label drawn as given (a path, a file name, an id): never translated.
@@ -165,6 +159,7 @@ void AdminAssets::select(int index, bool reveal) {
 
 void AdminAssets::draw(const Rect& in) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (std::optional<bool> opened = folderOpener_.poll())
         say_(*opened ? "Dossier de l'asset ouvert." : "Le dossier ne s'ouvre pas sur cet ordinateur.", !*opened);
     preview_.images().pump(g_.app.renderer());
@@ -176,7 +171,7 @@ void AdminAssets::draw(const Rect& in) {
         // Read on a worker thread: a turning arc meanwhile.
         const Vec2 c{in.center().x, in.center().y - ui.s(20)};
         const float a = ui.time() * 4.0f;
-        ui.r().drawArc(c, ui.s(22), ui.s(4), a, a + 4.2f, ui.theme().accent);
+        art.arc(c, ui.s(22), ui.s(4), a, a + 4.2f, ui.theme().accent);
         const std::string t = "Lecture des assets installés…";
         const float fs = ui.fitFont(t, FontFace::Body, 18, in.w);
         ui.label(t, {c.x, c.y + ui.s(48)}, fs, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
@@ -280,7 +275,7 @@ void AdminAssets::drawTypes(const Rect& r) {
 
 void AdminAssets::drawTree(const Rect& r) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     cframe::panel(ui, r, false, 12);
     const Rect in{r.x + ui.s(10), r.y + ui.s(10), r.w - ui.s(20), r.h - ui.s(20)};
     const std::string head = "Rangement";
@@ -324,15 +319,15 @@ void AdminAssets::drawTree(const Rect& r) {
         const bool sel = folder_ == f;
         const bool focus = ui.focused("f" + d.key);
         if (sel || hovered || focus)
-            rr.fillRoundedRect(row, ui.s(6), sel ? Color{30, 70, 90, 235} : Color{28, 40, 70, 200});
-        if (focus) rr.drawRoundedRect(row, ui.s(6), ui.theme().accent.withAlphaF(0.8f), ui.s(1.5f));
+            art.panel(row, ui.s(6), sel ? Color{30, 70, 90, 235} : Color{28, 40, 70, 200});
+        if (focus) art.rim(row, ui.s(6), ui.theme().accent.withAlphaF(0.8f), ui.s(1.5f));
         const float indent = static_cast<float>(std::max(0, d.depth - 1)) * ui.s(14) + (f == 0 ? 0.0f : ui.s(10));
         float x = row.x + ui.s(8) + indent;
         if (!d.children.empty() && f != 0) {
             const float a = ui.s(5);
             const Vec2 c{x + a, row.center().y};
-            if (open) rr.fillTriangle({c.x - a, c.y - a * 0.6f}, {c.x + a, c.y - a * 0.6f}, {c.x, c.y + a * 0.8f}, ui.theme().textDim);
-            else rr.fillTriangle({c.x - a * 0.6f, c.y - a}, {c.x - a * 0.6f, c.y + a}, {c.x + a * 0.8f, c.y}, ui.theme().textDim);
+            if (open) art.spike({c.x, c.y - a * 0.6f}, {c.x, c.y + a * 0.8f}, 2.0f * a, ui.theme().textDim);
+            else art.spike({c.x - a * 0.6f, c.y}, {c.x + a * 0.8f, c.y}, 2.0f * a, ui.theme().textDim);
         }
         x += ui.s(18);
         // The count and the weight first (their own place at the right), the « NOUVEAU » pill
@@ -362,7 +357,7 @@ void AdminAssets::drawTree(const Rect& r) {
 
 void AdminAssets::drawResults(const Rect& r) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     cframe::panel(ui, r, false, 12);
     const Rect in{r.x + ui.s(12), r.y + ui.s(10), r.w - ui.s(24), r.h - ui.s(20)};
     // Where we are: the folder's trail (each name translated, joined), then the user filter.
@@ -395,8 +390,8 @@ void AdminAssets::drawResults(const Rect& r) {
         const float room = in.right() - bw - ui.s(12) - in.x;
         const float fs = ui.fitFont(all, FontFace::Body, 16, room, 0.75f);
         const Rect pill{in.x, y, std::min(room, ui.text().measure(all, FontFace::Body, ui.s(fs)).x + ui.s(20)), bh};
-        rr.fillRoundedRect(pill, ui.s(8), ui.theme().accent.withAlphaF(0.12f));
-        rr.drawRoundedRect(pill, ui.s(8), ui.theme().accent.withAlphaF(0.6f), ui.s(1));
+        art.panel(pill, ui.s(8), ui.theme().accent.withAlphaF(0.12f));
+        art.rim(pill, ui.s(8), ui.theme().accent.withAlphaF(0.6f), ui.s(1));
         rawLabel(ui, all, {pill.x + ui.s(10), pill.center().y}, fs, ui.theme().text, Align::Left, FontFace::Body, pill.w - ui.s(20));
         y += bh + ui.s(10);
     }
@@ -414,8 +409,9 @@ void AdminAssets::drawResults(const Rect& r) {
 
 void AdminAssets::drawThumb(const AssetEntry& e, const Rect& box) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
-    rr.fillRoundedRect(box, ui.s(6), Color{6, 10, 22, 255});
+    art.panel(box, ui.s(6), Color{6, 10, 22, 255});
     const Rect inner{box.x + ui.s(4), box.y + ui.s(4), box.w - ui.s(8), box.h - ui.s(8)};
     switch (e.type) {
         case AssetType::Image:
@@ -424,13 +420,13 @@ void AdminAssets::drawThumb(const AssetEntry& e, const Rect& box) {
                 rr.drawTexture(*t, nullptr, fitIn(static_cast<float>(t->width()), static_cast<float>(t->height()), inner));
             } else if (!preview_.images().failed(e.type == AssetType::Animation ? e.sheet : e.path)) {
                 const float p = 0.5f + 0.5f * std::sin(ui.time() * 5.0f);
-                rr.fillRoundedRect(inner.expanded(-inner.w * 0.3f), ui.s(4), Color{40, 52, 80, static_cast<uint8_t>(90 + 80 * p)});
+                art.panel(inner.expanded(-inner.w * 0.3f), ui.s(4), Color{40, 52, 80, static_cast<uint8_t>(90 + 80 * p)});
             }
             return;
         }
         case AssetType::Sound:
         case AssetType::Music:
-            audioSymbol(rr, inner.center(), std::min(inner.w, inner.h) * 0.7f, e.type == AssetType::Music, ui.theme().textDim);
+            audioSymbol(ui, inner.center(), std::min(inner.w, inner.h) * 0.7f, e.type == AssetType::Music, ui.theme().textDim);
             return;
         case AssetType::Font: {
             const int px = std::max(10, static_cast<int>(inner.h * 0.42f));
@@ -463,7 +459,7 @@ std::string AdminAssets::assetLine(const AssetEntry& e) const {
 
 void AdminAssets::drawGrid(const Rect& view) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const float gap = ui.s(10), lane = ui.s(14);
     const float wanted = ui.s(128);
     const int cols = std::max(1, static_cast<int>((view.w - lane + gap) / (wanted + gap)));
@@ -509,8 +505,8 @@ void AdminAssets::drawGrid(const Rect& view) {
             if (cell.bottom() < view.y || cell.y > view.bottom()) continue;
             ++drawnItems_;
             const bool sel = selected_ == e.path;
-            rr.fillRoundedRect(cell, ui.s(8), sel ? Color{26, 50, 76, 245} : hovered || focus ? Color{24, 34, 62, 240} : Color{16, 24, 46, 225});
-            if (sel || focus) rr.drawRoundedRect(cell, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
+            art.panel(cell, ui.s(8), sel ? Color{26, 50, 76, 245} : hovered || focus ? Color{24, 34, 62, 240} : Color{16, 24, 46, 225});
+            if (sel || focus) art.rim(cell, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
             drawThumb(e, {cell.center().x - thumb * 0.5f, cell.y + ui.s(8), thumb, thumb});
             const float ty = cell.y + ui.s(8) + thumb + ui.s(10);
             const float room = cell.w - ui.s(12);
@@ -527,7 +523,7 @@ void AdminAssets::drawGrid(const Rect& view) {
 
 void AdminAssets::drawList(const Rect& view) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const float rowH = ui.s(58), gap = ui.s(6), pitch = rowH + gap, lane = ui.s(14);
     const int n = static_cast<int>(results_.size());
     if (scrollToSelected_) {
@@ -571,8 +567,8 @@ void AdminAssets::drawList(const Rect& view) {
         if (row.bottom() < view.y || row.y > view.bottom()) continue;
         ++drawnItems_;
         const bool sel = selected_ == e.path;
-        rr.fillRoundedRect(row, ui.s(8), sel ? Color{26, 50, 76, 245} : hovered || focus ? Color{24, 34, 62, 240} : Color{16, 24, 46, 225});
-        if (sel || focus) rr.drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
+        art.panel(row, ui.s(8), sel ? Color{26, 50, 76, 245} : hovered || focus ? Color{24, 34, 62, 240} : Color{16, 24, 46, 225});
+        if (sel || focus) art.rim(row, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
         drawThumb(e, {row.x + ui.s(10), row.y + ui.s(6), thumb, thumb});
         const float tx = row.x + leftW;
         const float room = row.right() - rightW - ui.s(10) - tx;
@@ -709,7 +705,7 @@ void AdminAssets::drawDetail(const Rect& r) {
 
 void AdminAssets::drawUses(const AssetEntry& e, const Rect& r) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const std::string head = "Utilisé par";
     const float hs = ui.fitFont(head, FontFace::Bold, 17, r.w * 0.6f);
     ui.label(head, {r.x, r.y + ui.s(14)}, hs, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -763,8 +759,8 @@ void AdminAssets::drawUses(const AssetEntry& e, const Rect& r) {
         if (sheet && cframe::button(ui, id + "s", sb, sheetT, bs)) openSheet(u);
         if (row.bottom() < view.y || row.y > view.bottom()) continue;
         const bool focus = ui.focused(id);
-        rr.fillRoundedRect(area, ui.s(6), hovered || focus ? Color{28, 40, 70, 220} : Color{18, 26, 50, 210});
-        if (focus) rr.drawRoundedRect(area, ui.s(6), ui.theme().accent.withAlphaF(0.8f), ui.s(1.5f));
+        art.panel(area, ui.s(6), hovered || focus ? Color{28, 40, 70, 220} : Color{18, 26, 50, 210});
+        if (focus) art.rim(area, ui.s(6), ui.theme().accent.withAlphaF(0.8f), ui.s(1.5f));
         const float tx = area.x + ui.s(10);
         // « ×N » at the right of the area, the kind above the name.
         const std::string times = "×" + std::to_string(u.count);

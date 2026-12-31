@@ -300,7 +300,6 @@ Layout layoutStats(UIContext& ui, const raid::SheetStats& s, float x, float y, f
 
 void drawStats(UIContext& ui, const Layout& L, const std::string& id, Tip& tip) {
     HudArt art(ui.r(), ui.app().resources());
-    Renderer& r = ui.r();
     for (size_t i = 0; i < L.items.size(); ++i) {
         const Item& it = L.items[i];
         const std::string name = id + std::to_string(i);
@@ -402,7 +401,6 @@ void drawTip(UIContext& ui, Tip& tip) {
     if (!tip.on) return;
     std::vector<std::vector<std::string>> lines;
     const Rect box = tipBox(ui, tip, &lines);
-    Renderer& r = ui.r();
     art.panel(box.expanded(ui.s(1)), ui.s(11), Color{2, 4, 10, 200});
     art.panel(box, ui.s(10), Color{12, 16, 38, 250});
     art.rim(box, ui.s(10), kGold, std::max(1.0f, ui.s(1.4f)));

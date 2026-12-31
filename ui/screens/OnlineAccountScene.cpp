@@ -6,6 +6,8 @@
 #include <cmath>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/Navigation.h"
@@ -92,6 +94,7 @@ public:
 
     void drawUsernameStatus(const Rect& field, float captionY) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         std::string text;
         Color c = ui.theme().textDim;
         switch (nameState_) {
@@ -106,7 +109,7 @@ public:
         float tw = ui.text().measure(text, FontFace::Bold, ui.s(15)).x;
         Vec2 at{field.right() - ui.s(14), field.center().y};
         ui.label(text, at, 15, c, Align::Right, FontFace::Bold, VAlign::Middle);
-        ui.r().fillCircle({at.x - tw - ui.s(10), at.y}, ui.s(4.5f), c);
+        art.dot({at.x - tw - ui.s(10), at.y}, ui.s(4.5f), c);
         // Details (reserved, taken, rules) replace the caption above the field.
         if (nameState_ == NameState::Taken || nameState_ == NameState::Invalid || nameState_ == NameState::Unknown)
             ui.label(nameMessage_, {field.x, captionY}, 15, c, Align::Left, FontFace::Body, VAlign::Middle);
@@ -115,11 +118,12 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         float a = std::clamp(t_ / 0.25f, 0.0f, 1.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, static_cast<uint8_t>(190 * a)});
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 12, static_cast<uint8_t>(190 * a)});
         box_ = {ui.screenW() * 0.5f - ui.s(470), ui.screenH() * 0.5f - ui.s(345), ui.s(940), ui.s(690)};
-        ui.r().fillRoundedRect(box_, ui.s(18), Color{9, 14, 32, 248});
-        ui.r().drawRoundedRect(box_, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box_, ui.s(18), Color{9, 14, 32, 248});
+        art.rim(box_, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         switch (page_) {
             case Page::Welcome: welcome(); break;
             case Page::Register: registerPage(); break;
@@ -160,11 +164,12 @@ private:
 
     void welcome() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         title("Bienvenue dans Cosmic Online", "Classements mondiaux, records vérifiés et globe interactif");
         float x = box_.x + ui.s(40), w = box_.w - ui.s(80);
         float y = box_.y + ui.s(118);
         auto point = [&](const std::string& head, const std::string& text) {
-            ui.r().fillCircle({x + ui.s(6), y + ui.s(12)}, ui.s(4), ui.theme().accent);
+            art.dot({x + ui.s(6), y + ui.s(12)}, ui.s(4), ui.theme().accent);
             ui.label(head, {x + ui.s(22), y + ui.s(12)}, 19, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             Vec2 sz = ui.labelWrapped(text, {x + ui.s(22), y + ui.s(30)}, w - ui.s(22), 16, ui.theme().textDim);
             y += ui.s(40) + sz.y;
@@ -308,6 +313,7 @@ private:
 
     void loginPage() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         title("Se connecter", "Retrouvez vos records sur cet ordinateur");
         float x = box_.x + ui.s(36), w = ui.s(460), y = box_.y + ui.s(140);
         ui.pushId("account/login");
@@ -316,8 +322,8 @@ private:
             // 2.47: the only account this computer accepts.
             username_ = boundUsername();
             Rect f{x, y + ui.s(14), w, ui.s(44)};
-            ui.r().fillRoundedRect(f, ui.s(8), Color{8, 11, 24, 150});
-            ui.r().drawRoundedRect(f, ui.s(8), ui.theme().border, ui.s(1));
+            art.panel(f, ui.s(8), Color{8, 11, 24, 150});
+            art.rim(f, ui.s(8), ui.theme().border, ui.s(1));
             ui.label(username_, {f.x + ui.s(14), f.y + f.h * 0.5f}, 18, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
         } else {
             ui.textField("user", {x, y + ui.s(14), w, ui.s(44)}, username_, "NovaRider", 20);

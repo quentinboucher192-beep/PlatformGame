@@ -5,6 +5,7 @@
 #include <format>
 #include <string>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
@@ -90,13 +91,14 @@ Rect hudZone(UIContext& ui, const GameWorld& w, Vec2 o, float k, const std::vect
 }
 
 void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time, const std::vector<Rect>& evite) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!w.outremonde) return;
     const Partie& p = *w.outremonde;
     auto S = [&](float v) { return ui.s(v) * k; };
     const Mise m = mesurer(ui, p, k);
     float x = centre(ui, o.x, m.total, k) - m.total * 0.5f;
     const float cy = o.y + S(17);
-    ui.r().fillRoundedRect({x - S(14), o.y - S(6), m.total + S(28), S(46)}, S(23), {6, 10, 22, 150});
+    art.panel({x - S(14), o.y - S(6), m.total + S(28), S(46)}, S(23), {6, 10, 22, 150});
     auto icon = [&](HudIcon i, float at) { outremonde::icone(ui, outremonde::kHudSheet, hudCell(i, time), {at, cy - S(kIcon) * 0.5f, S(kIcon), S(kIcon)}); };
     auto text = [&](const std::string& t, float at, Color c) { ui.label(t, {at, cy}, kFont * k, c, Align::Left, FontFace::Bold, VAlign::Middle); };
     // The lives.
@@ -106,9 +108,9 @@ void hudDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time,
     // The shards toward the next life: a bar, then « 37/100 ».
     icon(IconEclats, x);
     const Rect bar{x + S(kIcon) + S(4), cy - S(5), S(kBar), S(10)};
-    ui.r().fillRoundedRect(bar, S(5), {42, 36, 79, 255});
+    art.panel(bar, S(5), {42, 36, 79, 255});
     const float fill = p.etat.vies >= kViesMax ? 1.0f : static_cast<float>(p.versVie()) / static_cast<float>(kEclatsParVie);
-    if (fill > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(S(10), bar.w * fill), bar.h}, S(5), p.etat.vies >= kViesMax ? Color{242, 195, 107, 255} : Color{57, 240, 216, 255});
+    if (fill > 0.0f) art.panel({bar.x, bar.y, std::max(S(10), bar.w * fill), bar.h}, S(5), p.etat.vies >= kViesMax ? Color{242, 195, 107, 255} : Color{57, 240, 216, 255});
     text(std::to_string(p.versVie()) + "/" + std::to_string(kEclatsParVie), bar.right() + S(8), ui.theme().textDim);
     x += m.eclats + S(kGap);
     // The purse.
@@ -138,6 +140,7 @@ constexpr float kCase = 48.0f, kEcart = 8.0f, kTexte = 190.0f;  // a slot, betwe
 Vec2 barreTaille(UIContext& ui, float k) { return {ui.s(kBarre * kCase + (kBarre - 1) * kEcart + 12.0f + kTexte) * k, ui.s(kCase) * k}; }
 
 void barreDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float time) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!w.outremonde) return;
     const Partie& p = *w.outremonde;
     auto S = [&](float v) { return ui.s(v) * k; };
@@ -148,8 +151,8 @@ void barreDessiner(UIContext& ui, const GameWorld& w, Vec2 o, float k, float tim
         const Objet* ob = p.catalogue().objet(p.etat.barre[static_cast<size_t>(i)]);
         const int n = ob ? p.etat.sac.compte(ob->id) : 0;
         const bool on = i == p.etat.choisie && ob;
-        ui.r().fillRoundedRect(r, S(9), on ? Color{58, 48, 20, 225} : Color{8, 12, 26, 200});
-        ui.r().drawRoundedRect(r, S(9), on ? kOr : Color{110, 120, 160, 140}, on ? S(3) : S(1.5f));
+        art.panel(r, S(9), on ? Color{58, 48, 20, 225} : Color{8, 12, 26, 200});
+        art.rim(r, S(9), on ? kOr : Color{110, 120, 160, 140}, on ? S(3) : S(1.5f));
         // Kept while none are left: greyed, until one is picked up again.
         if (ob) icone(ui, kIconSheet, Catalogue::cell(*ob, on ? time : 0.0f), r.expanded(-S(8)), n > 0 ? Color::white() : Color{255, 255, 255, 80});
         ui.label(std::to_string(i + 1), {r.x + S(5), r.y + S(10)}, 13.0f * k, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);

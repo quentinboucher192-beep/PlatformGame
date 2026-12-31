@@ -43,7 +43,8 @@
       "duration": 2.2,
       "hitEffect": "burrow_dirt",
       "knockback": 200,
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "poison": 3.0
     }
   ],
   "powers": {

@@ -601,7 +601,6 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
     Rect frame{x + S(4), y + heartsBlock(hearts, hs, S(4)).y + S(12), bw, bh};
     ui.icon(kHudIcons, Energy, 16, {frame.x - S(2), frame.center().y - S(14), S(28), S(28)});
     frame.x += S(32);
-    Renderer& r = ui.r();
     art.panel(frame.expanded(S(2)), S(6), {6, 10, 22, 200});
     float fillK = std::clamp(shownEnergy / p.config().maxEnergy, 0.0f, 1.0f);
     float kReal = std::clamp(p.energy / p.config().maxEnergy, 0.0f, 1.0f);
@@ -1041,6 +1040,7 @@ void Hud::drawAmbush(UIContext& ui, GameWorld& w, const Place& p) {
 }
 
 void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settings) {
+    HudArt art(ui.r(), ui.app().resources());
     struct Chip {
         std::string text;
         Color color;
@@ -1129,10 +1129,10 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
     const float pulse = 0.5f + 0.5f * std::sin(time_ * 5.0f);
     for (size_t i = 0; i < chips.size(); ++i) {
         const Rect r{at.x, at.y, widths[i], h};
-        ui.r().fillRoundedRect(r, h * 0.5f, Color{14, 8, 26, 215});
-        ui.r().drawRoundedRect(r, h * 0.5f, chips[i].color.withAlpha(static_cast<uint8_t>(120 + 100 * pulse)), ui.s(1.5f));
+        art.panel(r, h * 0.5f, Color{14, 8, 26, 215});
+        art.rim(r, h * 0.5f, chips[i].color.withAlpha(static_cast<uint8_t>(120 + 100 * pulse)), ui.s(1.5f));
         ui.r().drawGlow({r.x + pad + dot * 0.5f, r.center().y}, dot * 1.6f, chips[i].color.withAlpha(static_cast<uint8_t>(90 + 80 * pulse)));
-        ui.r().fillCircle({r.x + pad + dot * 0.5f, r.center().y}, dot * 0.5f, chips[i].color);
+        art.dot({r.x + pad + dot * 0.5f, r.center().y}, dot * 0.5f, chips[i].color);
         const float bar = chips[i].gauge >= 0.0f ? barW + pad : 0.0f;
         const float room = r.w - pad * 3.0f - dot - bar;
         TextStyle st = style(ui, sizes[i], chips[i].color, FontFace::Bold, Align::Left, VAlign::Middle);
@@ -1141,7 +1141,7 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
             // The gauge, at the right end of the chip: ten segments, amber to red; nearly full, it pulses.
             const float g = std::clamp(chips[i].gauge, 0.0f, 1.0f);
             const Rect gr{r.right() - pad - barW, r.center().y - ui.s(7), barW, ui.s(14)};
-            ui.r().fillRoundedRect(gr, ui.s(3), Color{40, 30, 26, 230});
+            art.panel(gr, ui.s(3), Color{40, 30, 26, 230});
             const int seg = 10;
             const float sw = (gr.w - ui.s(2) * (seg + 1)) / seg;
             for (int k = 0; k < seg; ++k) {
@@ -1150,7 +1150,7 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
                 Color c{255, static_cast<uint8_t>(210 - 150 * u), static_cast<uint8_t>(70 - 40 * u), 255};
                 if (!lit) c = Color{58, 44, 36, 255};
                 else if (g > 0.75f) c = c.withAlpha(static_cast<uint8_t>(170 + 85 * pulse));
-                ui.r().fillRect({gr.x + ui.s(2) + (sw + ui.s(2)) * k, gr.y + ui.s(2), sw, gr.h - ui.s(4)}, c);
+                art.flat({gr.x + ui.s(2) + (sw + ui.s(2)) * k, gr.y + ui.s(2), sw, gr.h - ui.s(4)}, 0.0f, c);
             }
         }
         at.y += h + ui.s(8);
@@ -1462,7 +1462,6 @@ void Hud::drawBoss(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     if (!b || !b->alive()) return;
     float bw = S(900), bh = S(22);
     Rect bar{o.x - bw * 0.5f, o.y, bw, bh};
-    Renderer& r = ui.r();
     art.panel(bar.expanded(S(4)), S(8), {6, 8, 18, 220});
     art.gauge({bar.x, bar.y, bar.w * bossBarDelayed_, bar.h}, S(6), {255, 230, 230, 200}, {255, 230, 230, 200});
     art.gauge({bar.x, bar.y, bar.w * b->hpRatio(), bar.h}, S(6), {255, 120, 140, 255}, {163, 18, 58, 255});

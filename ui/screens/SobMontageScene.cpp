@@ -27,6 +27,8 @@
 #include <memory>
 
 #include "engine/core/DiagState.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -228,7 +230,8 @@ public:
         UIContext& ui = g_.ui;
         Renderer& r = g_.app.renderer();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{6, 9, 20, 255});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{6, 9, 20, 255});
         if (!opened_) {
             // 2.126: the loading screen until the first segment is shown (its bar, its step, « Annuler »).
             if (drawLoadingScreen(ui, loadingView(), "montage/loading")) {
@@ -247,7 +250,7 @@ public:
             WorldView view = playback_->world().camera().view(r.width(), r.height(), alpha);
             renderer_->render(r, g_.app.resources(), playback_->world(), view, alpha, opt);
             r.setView(WorldView{});
-            if (preparing) r.fillRect({0, 0, ui.screenW(), stripRect_.y}, Color{4, 6, 14, 200});
+            if (preparing) art.flat({0, 0, ui.screenW(), stripRect_.y}, 0.0f, Color{4, 6, 14, 200});
             else drawGameHud(view);
         }
         drawChrono();
@@ -540,6 +543,7 @@ private:
     /// Top right: the Sum of Best's chronometer, the record and what is left to gain.
     void drawChrono() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const float m = ui.s(16), pad = ui.s(16);
         const float maxW = std::min(ui.s(420), ui.screenW() * 0.42f);
@@ -559,8 +563,8 @@ private:
         const float cfit = ui.fitFont(clock, FontFace::Title, cf, inner, 0.6f);
         const float h = pad + ui.s(tf) * 1.4f + ui.s(cfit) * 1.25f + ui.s(lf) * 1.45f + (line2.empty() ? 0.0f : ui.s(lf) * 1.45f) + pad * 0.6f;
         chronoRect_ = {ui.screenW() - m - w, m, w, h};
-        ui.r().fillRoundedRect(chronoRect_, ui.s(12), Color{6, 10, 22, 225});
-        ui.r().drawRoundedRect(chronoRect_, ui.s(12), titleColor.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+        art.panel(chronoRect_, ui.s(12), Color{6, 10, 22, 225});
+        art.rim(chronoRect_, ui.s(12), titleColor.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
         float x = chronoRect_.x + pad, y = chronoRect_.y + pad;
         ui.label(ui.elide(title, FontFace::Bold, tf, inner), {x, y}, tf, titleColor, Align::Left, FontFace::Bold);
         y += ui.s(tf) * 1.4f;
@@ -588,6 +592,7 @@ private:
     Rect drawBox(const std::vector<Line>& lines, float y, float alpha, Color border, float wrapW = 0.0f, const std::string& wrapped = {},
                  float wrapSize = 0.0f, Color wrapColor = {}) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float pad = ui.s(18);
         const float maxW = std::min(ui.screenW() - 2 * ui.s(24), ui.s(860));
         float w = 0.0f, h = 0.0f;
@@ -607,8 +612,8 @@ private:
         // Never under the controls: moved up when the window is short.
         if (box.bottom() > stripRect_.y - ui.s(8)) box.y = std::max(ui.s(8), stripRect_.y - ui.s(8) - box.h);
         auto a = [&](Color c) { return c.withAlpha(static_cast<uint8_t>(static_cast<float>(c.a) * alpha)); };
-        ui.r().fillRoundedRect(box, ui.s(12), a(Color{6, 10, 22, 230}));
-        ui.r().drawRoundedRect(box, ui.s(12), a(border), std::max(1.0f, ui.s(1.5f)));
+        art.panel(box, ui.s(12), a(Color{6, 10, 22, 230}));
+        art.rim(box, ui.s(12), a(border), std::max(1.0f, ui.s(1.5f)));
         float ly = box.y + pad;
         for (const Line& l : lines) {
             float f = ui.fitFont(l.text, l.face, l.size, inner, 0.75f);
@@ -676,11 +681,11 @@ private:
     /// Bottom: what is shown, where in the montage, and the controls.
     void drawStrip() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
-        Renderer& r = ui.r();
         const Rect& s = stripRect_;
-        r.fillGradientV({s.x, s.y - ui.s(24), s.w, ui.s(24)}, Color{4, 8, 18, 0}, Color{4, 8, 18, 235});
-        r.fillRect(s, Color{4, 8, 18, 235});
+        art.gradientV({s.x, s.y - ui.s(24), s.w, ui.s(24)}, Color{4, 8, 18, 0}, Color{4, 8, 18, 235});
+        art.flat(s, 0.0f, Color{4, 8, 18, 235});
         const float x0 = s.x + ui.s(24), x1 = s.right() - ui.s(24), w = x1 - x0;
         float y = s.y + ui.s(14);
         // Title, and whether the replay plays exactly.
@@ -717,10 +722,10 @@ private:
                 if (sw <= 0.0f) continue;
                 Color c = !sg.hasReplay() ? Color{60, 66, 84, 255} : i < cur_ ? kGold.withAlpha(200) : i == cur_ ? kGold : Color{40, 50, 80, 255};
                 Rect piece{bx, bar.y, std::max(1.0f, sw - gap), bar.h};
-                r.fillRoundedRect(piece, ui.s(3), c);
+                art.panel(piece, ui.s(3), c);
                 if (i == cur_ && phase_ == Phase::Playing && sg.duration > 0.0f) {
                     float k = std::clamp((playback_->runTime() - sg.start) / sg.duration, 0.0f, 1.0f);
-                    r.fillRect({piece.x + piece.w * k - ui.s(1), bar.y - ui.s(3), std::max(1.0f, ui.s(2)), bar.h + ui.s(6)}, Color::white());
+                    art.flat({piece.x + piece.w * k - ui.s(1), bar.y - ui.s(3), std::max(1.0f, ui.s(2)), bar.h + ui.s(6)}, 0.0f, Color::white());
                 }
                 bx += sw;
             }

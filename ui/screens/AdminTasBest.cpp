@@ -19,6 +19,8 @@
 #include <optional>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
 #include "engine/input/InputManager.h"
@@ -239,6 +241,7 @@ bool inFrame(const TasAdvice& a, Vec2 p) { return a.x1 > a.x0 && p.x >= a.x0 && 
 
 void AdminTas::drawBestTab(const Row& row, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     Renderer& R = ui.r();
     InputManager& input = ui.input();
@@ -372,8 +375,8 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             const Rect pr{r.right() - pw, y2, pw, h2};
             layout_.bestPotential = pr;
             const charts::Pointing pp = charts::pointing(ui, "best_potential", pr);
-            R.fillRoundedRect(pr, ui.s(6), kCard);
-            R.drawRoundedRect(pr, ui.s(6), pp.any() ? th.accent : kCardLine, 1.0f);
+            art.panel(pr, ui.s(6), kCard);
+            art.rim(pr, ui.s(6), pp.any() ? th.accent : kCardLine, 1.0f);
             text(pot, {pr.x + ui.s(9), pr.y, pr.w - ui.s(18), pr.h}, 12.5f, kGold, FontFace::Bold);
             if (pp.any() && charts::showTip(ui, rowTip_, {pr.center().x, pr.bottom()}, pr)) {
                 rowTip_.title = known == sections ? "Potentiel : " + formatRunTime(sum) : std::string("Potentiel : incomplet");
@@ -423,7 +426,7 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
     const float timelineH = std::clamp(left.h * 0.26f, ui.s(96), ui.s(170));
     const Rect view{left.x, left.y, left.w, std::max(ui.s(80), left.h - controlsH - timelineH - ui.s(16))};
     layout_.bestReplay = view;
-    R.fillRoundedRect(view, ui.s(6), kInk);
+    art.panel(view, ui.s(6), kInk);
     if (pb && B.renderer) {
         if (!B.mount.empty()) res.pushMount(Paths::fromUtf8(B.mount));
         float wdt = 0.0f;
@@ -474,10 +477,10 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
         }
         const float nw = std::min(view.w - ui.s(20), ui.text().measure(now, FontFace::Bold, ui.s(13)).x + ui.s(16));
         const Rect nr{view.x + ui.s(10), view.y + ui.s(10), nw, ui.s(22)};
-        R.fillRoundedRect(nr, ui.s(6), Color{8, 12, 28, 210});
+        art.panel(nr, ui.s(6), Color{8, 12, 28, 210});
         text(now, {nr.x + ui.s(8), nr.y, nr.w - ui.s(16), nr.h}, 13, kGold, FontFace::Bold);
         if (pb->seeking()) {
-            R.fillRect(view, Color{4, 6, 14, 170});
+            art.flat(view, 0.0f, Color{4, 6, 14, 170});
             char b[64];
             std::snprintf(b, sizeof b, "Recherche de l'instant… %d %%", static_cast<int>(std::lround(pb->seekProgress() * 100.0f)));
             text(b, {view.x + ui.s(10), view.center().y - ui.s(12), view.w - ui.s(20), ui.s(24)}, 15, th.text, FontFace::Bold, Align::Center);
@@ -486,7 +489,7 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
         const std::string msg = !B.loaded ? std::string("Chargement…") : D.why.empty() ? std::string("Replay non disponible.") : D.why;
         paragraph(msg, view.x + ui.s(16), view.center().y - ui.s(20), view.w - ui.s(32), 14, th.textDim, 3);
     }
-    R.drawRoundedRect(view, ui.s(6), kCardLine, 1.0f);
+    art.rim(view, ui.s(6), kCardLine, 1.0f);
 
     // ---------------------------------------------------------------- its controls
     {
@@ -528,8 +531,8 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
     {
         const Rect tl{left.x, view.bottom() + controlsH + ui.s(16), left.w, std::max(0.0f, left.bottom() - (view.bottom() + controlsH + ui.s(16)))};
         layout_.bestTimeline = tl;
-        R.fillRoundedRect(tl, ui.s(6), kCard);
-        R.drawRoundedRect(tl, ui.s(6), kCardLine, 1.0f);
+        art.panel(tl, ui.s(6), kCard);
+        art.rim(tl, ui.s(6), kCardLine, 1.0f);
         const float bandH = ui.s(16);
         const Rect plot{tl.x + ui.s(10), tl.y + bandH + ui.s(8), tl.w - ui.s(20), std::max(ui.s(30), tl.h - bandH - ui.s(30))};
         if (duration > 0.0) {
@@ -540,9 +543,9 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             // The sections (their borders), the zero line.
             for (const TasSplit& s : D.bestSplits) {
                 const float xx = X(static_cast<double>(s.timeMs) / 1000.0);
-                R.drawLine({xx, plot.y}, {xx, plot.bottom()}, kCardLine, 1.0f);
+                art.line({xx, plot.y}, {xx, plot.bottom()}, 1.0f, kCardLine);
             }
-            R.drawLine({plot.x, plot.center().y}, {plot.right(), plot.center().y}, th.textDim.withAlpha(120), 1.0f);
+            art.line({plot.x, plot.center().y}, {plot.right(), plot.center().y}, 1.0f, th.textDim.withAlpha(120));
             // The advice: where the best run goes through each frame (a band, its number when it fits).
             float bandRight = -1.0e9f;
             if (!D.best->frames.empty())
@@ -558,8 +561,8 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
                     }
                     if (t0 < 0.0) continue;
                     const Rect band{X(t0), tl.y + ui.s(5), std::max(ui.s(3), X(t1) - X(t0)), bandH - ui.s(2)};
-                    R.fillRoundedRect(band, ui.s(3), kCyan.withAlpha(60));
-                    R.drawRoundedRect(band, ui.s(3), kCyan, 1.0f);
+                    art.panel(band, ui.s(3), kCyan.withAlpha(60));
+                    art.rim(band, ui.s(3), kCyan, 1.0f);
                     const std::string lab = "conseil n°" + std::to_string(a.id);
                     const float lw = ui.text().measure(lab, FontFace::Bold, ui.s(10.5f)).x + ui.s(6);
                     if (band.x >= bandRight + ui.s(4) && band.x + lw <= tl.right()) {
@@ -572,7 +575,7 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
                 }
             // The gap curve.
             for (size_t i = 1; i < D.gap.size(); ++i)
-                R.drawLine({X(D.gap[i - 1].first), Y(D.gap[i - 1].second)}, {X(D.gap[i].first), Y(D.gap[i].second)}, kGold.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
+                art.line({X(D.gap[i - 1].first), Y(D.gap[i - 1].second)}, {X(D.gap[i].first), Y(D.gap[i].second)}, std::max(1.0f, ui.s(1.5f)), kGold.withAlpha(200));
             // The circles (green: it gains there; red: it loses), their deltas where they fit (the others in their tooltip).
             const charts::Pointing tp = charts::pointing(ui, "best_timeline", tl);
             if (tp.keys && !marks.empty()) {
@@ -593,9 +596,9 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
                 const Vec2 cc{c.x, plot.center().y};
                 const float rad = ui.s(m.advice > 0 ? 8.0f : 6.5f);
                 const Color col = m.deltaMs < 0 ? kGreen : kRed;
-                R.drawRing(cc, rad, std::max(1.5f, ui.s(2.0f)), col);
-                if (m.advice > 0) R.drawRing(cc, rad + ui.s(3), 1.0f, kCyan);
-                if (static_cast<int>(i) == B.cursor && tp.keys) R.drawRing(cc, rad + ui.s(6), std::max(1.0f, ui.s(1.5f)), th.text);
+                art.ring(cc, rad, std::max(1.5f, ui.s(2.0f)), col);
+                if (m.advice > 0) art.ring(cc, rad + ui.s(3), 1.0f, kCyan);
+                if (static_cast<int>(i) == B.cursor && tp.keys) art.ring(cc, rad + ui.s(6), std::max(1.0f, ui.s(1.5f)), th.text);
                 const std::string lab = markLabel(m);
                 const float lw = ui.text().measure(lab, FontFace::Bold, ui.s(10.5f)).x + ui.s(4);
                 const float lx = std::clamp(cc.x - lw * 0.5f, plot.x, plot.right() - lw);
@@ -620,7 +623,7 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             // The playhead; a click elsewhere on the timeline goes there.
             if (pb) {
                 const float px = X(static_cast<double>(pb->tick()) / 120.0);
-                R.drawLine({px, plot.y - ui.s(4)}, {px, plot.bottom() + ui.s(4)}, th.text, std::max(1.0f, ui.s(1.5f)));
+                art.line({px, plot.y - ui.s(4)}, {px, plot.bottom() + ui.s(4)}, std::max(1.0f, ui.s(1.5f)), th.text);
             }
             if (!clickedMark && tp.mouse && input.mousePressed(SDL_BUTTON_LEFT) && plot.expanded(ui.s(4)).contains(input.mousePos()))
                 seekTo((input.mousePos().x - plot.x) / std::max(1.0f, plot.w) * duration);
@@ -639,7 +642,7 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
     const Rect mapR{right.x, right.y, right.w, mapH};
     layout_.bestMap = mapR;
     {
-        R.fillRoundedRect(mapR, ui.s(6), kInk);
+        art.panel(mapR, ui.s(6), kInk);
         LevelView* L = levelFor(row.local.levelId);
         if (L && D.best && !D.best->frames.empty()) {
             if (!B.map.set) {
@@ -683,33 +686,33 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             // The best run (gold), Nova now, the advice's frames, the circles.
             const auto& fr = D.best->frames;
             for (size_t i = 1; i < fr.size(); ++i)
-                R.drawLine(toScreen(B.map, mapR, fr[i - 1].x, fr[i - 1].y), toScreen(B.map, mapR, fr[i].x, fr[i].y), kGold.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
+                art.line(toScreen(B.map, mapR, fr[i - 1].x, fr[i - 1].y), toScreen(B.map, mapR, fr[i].x, fr[i].y), std::max(1.0f, ui.s(1.5f)), kGold.withAlpha(200));
             if (pb) {
                 const Vec2 f = pb->world().player().feet();
                 const Vec2 s = toScreen(B.map, mapR, f.x, f.y);
-                R.fillCircle(s, ui.s(4), th.text);
+                art.dot(s, ui.s(4), th.text);
             }
             for (const TasAdvice& a : sent) {
                 if (a.x1 <= a.x0) continue;
                 const Vec2 a0 = toScreen(B.map, mapR, a.x0, a.y0), a1 = toScreen(B.map, mapR, a.x1, a.y1);
                 const Rect frr{a0.x, a0.y, a1.x - a0.x, a1.y - a0.y};
                 if (!frr.intersects(mapR)) continue;
-                R.drawRoundedRect(frr, ui.s(2), kCyan.withAlpha(180), std::max(1.0f, ui.s(1.5f)));
+                art.rim(frr, ui.s(2), kCyan.withAlpha(180), std::max(1.0f, ui.s(1.5f)));
             }
             std::vector<Rect> placed;
             for (const GapMark& m : marks) {
                 const Vec2 c = toScreen(B.map, mapR, m.at.x, m.at.y);
                 if (!mapR.contains(c)) continue;
                 const Color col = m.deltaMs < 0 ? kGreen : kRed;
-                R.drawRing(c, ui.s(9), std::max(1.5f, ui.s(2.0f)), col);
-                if (m.advice > 0) R.drawRing(c, ui.s(12), 1.0f, kCyan);
+                art.ring(c, ui.s(9), std::max(1.5f, ui.s(2.0f)), col);
+                if (m.advice > 0) art.ring(c, ui.s(12), 1.0f, kCyan);
                 const std::string lab = markLabel(m);
                 const float lw = ui.text().measure(lab, FontFace::Bold, ui.s(11)).x + ui.s(10);
                 Rect lr{c.x + ui.s(12), c.y - ui.s(20), lw, ui.s(16)};
                 bool clash = !mapR.containsRect(lr);
                 for (const Rect& o : placed) clash = clash || o.intersects(lr);
                 if (!clash) {
-                    R.fillRoundedRect(lr, ui.s(4), Color{8, 12, 28, 215});
+                    art.panel(lr, ui.s(4), Color{8, 12, 28, 215});
                     text(lab, {lr.x + ui.s(5), lr.y, lr.w - ui.s(10), lr.h}, 11, col, FontFace::Bold);
                     placed.push_back(lr);
                 }
@@ -725,15 +728,15 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             text(!D.best ? std::string("—") : L ? std::string("Pas de trajectoire dans ce replay.") : std::string("Chargement de la carte…"),
                  {mapR.x + ui.s(8), mapR.center().y - ui.s(9), mapR.w - ui.s(16), ui.s(18)}, 12, th.textDim, FontFace::Body, Align::Center);
         }
-        R.drawRoundedRect(mapR, ui.s(6), kCardLine, 1.0f);
+        art.rim(mapR, ui.s(6), kCardLine, 1.0f);
     }
 
     // ---------------------------------------------------------------- per section, then the advice opened
     {
         const Rect sec{right.x, mapR.bottom() + ui.s(10), right.w, std::max(0.0f, right.bottom() - mapR.bottom() - ui.s(10))};
         layout_.bestSections = sec;
-        R.fillRoundedRect(sec, ui.s(6), kCard);
-        R.drawRoundedRect(sec, ui.s(6), kCardLine, 1.0f);
+        art.panel(sec, ui.s(6), kCard);
+        art.rim(sec, ui.s(6), kCardLine, 1.0f);
         const Rect in{sec.x + ui.s(10), sec.y + ui.s(8), sec.w - ui.s(20), sec.h - ui.s(16)};
         float y = in.y;
         // The advice opened (from a circle, a band): its words and where it stands.
@@ -753,7 +756,7 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
             int tone = 0;
             y += paragraph(adviceLive(*open, st, adviceUnread(row, open->id, st), &tone), in.x, y, in.w, 12, tone > 0 ? th.success : tone < 0 ? th.warm : kCyan, 2);
             y += ui.s(6);
-            R.fillRect({in.x, y, in.w, 1.0f}, kCardLine);
+            art.flat({in.x, y, in.w, 1.0f}, 0.0f, kCardLine);
             y += ui.s(6);
         }
         text(D.cand.seq > 0 ? "PAR SECTION · CANDIDATE / TAS ACTUEL" : "PAR SECTION · MEILLEURE COURSE / TAS ACTUEL", {in.x, y, in.w, ui.s(17)}, 11.5f, th.textDim,
@@ -779,12 +782,12 @@ void AdminTas::drawBestTab(const Row& row, const Rect& r) {
                 for (int j = 0; j < k && static_cast<size_t>(j) < D.bestSplits.size(); ++j) at = D.bestSplits[static_cast<size_t>(j)].timeMs;
                 seekTo(static_cast<double>(at) / 1000.0);
             }
-            if (hover || (ui.focused("best_sec" + std::to_string(k)) && !ui.usingPointer())) R.drawRoundedRect(rowR, ui.s(4), th.accent.withAlpha(140), 1.0f);
+            if (hover || (ui.focused("best_sec" + std::to_string(k)) && !ui.usingPointer())) art.rim(rowR, ui.s(4), th.accent.withAlpha(140), 1.0f);
             text(name, {in.x, y, std::max(0.0f, in.w - vw - dw - ui.s(12)), rh}, 12, th.text);
             text(val, {in.right() - dw - ui.s(6) - vw, y, vw, rh}, 12, th.textDim, FontFace::Body, Align::Right);
             if (hb && hr && d != 0) {
                 const Rect dr{in.right() - dw, y + ui.s(2), dw, rh - ui.s(4)};
-                R.drawRoundedRect(dr, ui.s(8), d < 0 ? th.success : th.danger, 1.0f);  // (circled: a gain or a loss there)
+                art.rim(dr, ui.s(8), d < 0 ? th.success : th.danger, 1.0f);  // (circled: a gain or a loss there)
             }
             text(ds, {in.right() - dw, y, dw, rh}, 12, d < 0 ? th.success : d > 0 ? th.danger : th.textDim, FontFace::Bold, Align::Center);
             y += rh;

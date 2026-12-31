@@ -8,6 +8,8 @@
 #include <string>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/companion/Companion.h"
 #include "ui/screens/MenuBackground.h"
@@ -166,6 +168,7 @@ private:
     }
 
     void drawCreature(UIContext& ui, Companion& c, const Rect& r) {
+        HudArt art(ui.r(), ui.app().resources());
         ui.panel(r, celebrate_ > 0.0f, 14.0f);
         const float pad = ui.s(22), x = r.x + pad, w = r.w - pad * 2.0f;
         // Below the creature: its name, its stage and level, its lumen, the buttons.
@@ -186,7 +189,7 @@ private:
         drawCompanion(ui.r(), centre, size, p, t_);
         // The hatching's flash: the panel goes white, then the companion is there.
         if (c.hatched && hatchT_ >= kHatchTime && hatchT_ < kHatchTime + 0.6f)
-            ui.r().fillRoundedRect(r, ui.s(14), Color::white().withAlphaF(1.0f - (hatchT_ - kHatchTime) / 0.6f));
+            art.panel(r, ui.s(14), Color::white().withAlphaF(1.0f - (hatchT_ - kHatchTime) / 0.6f));
         if (c.hatched && ui.mouseClick("creature", Rect::fromCenter(centre, {size * 1.6f, size * 1.6f}))) pet();
 
         float y = stage.bottom() + ui.s(6);
@@ -222,11 +225,11 @@ private:
         y += ui.s(28);
         const Rect bar{x, y, w, barH};
         const float k = std::clamp(static_cast<float>(c.xp - from) / static_cast<float>(std::max(1, to - from)), 0.0f, 1.0f);
-        ui.r().fillRoundedRect(bar, barH * 0.5f, Color{30, 40, 64, 255});
+        art.panel(bar, barH * 0.5f, Color{30, 40, 64, 255});
         if (k > 0.0f) {
             const Rect fill{bar.x, bar.y, std::max(barH, bar.w * k), bar.h};
-            ui.r().fillRoundedRect(fill, barH * 0.5f, Color::lerp(ui.theme().accent, Color{20, 60, 80, 255}, 0.4f));
-            ui.r().fillGradientH({fill.x + barH * 0.5f, fill.y, std::max(0.0f, fill.w - barH), fill.h}, ui.theme().accent.withAlpha(0), ui.theme().accent);
+            art.panel(fill, barH * 0.5f, Color::lerp(ui.theme().accent, Color{20, 60, 80, 255}, 0.4f));
+            art.gradientH({fill.x + barH * 0.5f, fill.y, std::max(0.0f, fill.w - barH), fill.h}, ui.theme().accent.withAlpha(0), ui.theme().accent);
             const float shine = std::fmod(t_ * 0.35f, 1.0f);  // a light running along it
             ui.r().drawGlow({fill.x + fill.w * shine, fill.center().y}, barH * 1.4f, Color::white().withAlphaF(0.25f));
         }
@@ -249,6 +252,7 @@ private:
     /// 2.162: the companions in a row: the one that follows Nova framed, the others to choose (their level, their egg),
     /// the ones still locked with the planet to finish (2.168: an event's, with the event that gives it).
     void drawSpecies(UIContext& ui, Companion& c, const Rect& r) {
+        HudArt art(ui.r(), ui.app().resources());
         const auto& all = Companion::allSpecies();
         const float gap = ui.s(10), cell = (r.w - gap * static_cast<float>(all.size() - 1)) / static_cast<float>(all.size());
         for (size_t i = 0; i < all.size(); ++i) {
@@ -278,11 +282,10 @@ private:
                 }
             }
             const bool focus = ui.focused(id);
-            ui.r().fillRoundedRect(cr, ui.s(10), active ? Color{24, 52, 72, 235} : Color{14, 20, 40, 215});
-            if (hovered || focus) ui.r().fillRoundedRect(cr, ui.s(10), Color{40, 70, 110, 110});
-            ui.r().drawRoundedRect(cr, ui.s(10), active ? ui.theme().accent : (focus ? ui.theme().text.withAlpha(140) : ui.theme().border),
-                                   std::max(1.0f, ui.s(active ? 2.5f : 1.5f)));
-            if (taken_ == sp.id) ui.r().fillCircle({cr.right() - ui.s(12), cr.y + ui.s(12)}, ui.s(5), ui.theme().success);  // 2.166: taken along
+            art.panel(cr, ui.s(10), active ? Color{24, 52, 72, 235} : Color{14, 20, 40, 215});
+            if (hovered || focus) art.panel(cr, ui.s(10), Color{40, 70, 110, 110});
+            art.rim(cr, ui.s(10), active ? ui.theme().accent : (focus ? ui.theme().text.withAlpha(140) : ui.theme().border), std::max(1.0f, ui.s(active ? 2.5f : 1.5f)));
+            if (taken_ == sp.id) art.dot({cr.right() - ui.s(12), cr.y + ui.s(12)}, ui.s(5), ui.theme().success);  // 2.166: taken along
             // Its portrait: itself once hatched, its egg before, a dim egg while locked.
             const float size = std::min(cr.h * 0.42f, cell * 0.22f);
             const Vec2 pc{cr.x + ui.s(10) + size, cr.center().y};
@@ -370,6 +373,7 @@ private:
     }
 
     void drawStreak(UIContext& ui, Companion& c, const Rect& r) {
+        HudArt art(ui.r(), ui.app().resources());
         ui.panel(r, false, 12.0f);
         const float pad = ui.s(20), w = r.w - pad * 2.0f;
         heading(ui, "Série et bonus du jour", r, pad);
@@ -384,7 +388,7 @@ private:
             const Vec2 d{r.x + pad + dotR + i * dotR * 3.0f, dotY};
             const bool on = i < std::min(alive, 7);
             if (on) ui.r().drawGlow(d, dotR * 2.4f, ui.theme().warm.withAlphaF(0.45f));
-            ui.r().fillCircle(d, dotR, on ? ui.theme().warm : Color{40, 50, 72, 255});
+            art.dot(d, dotR, on ? ui.theme().warm : Color{40, 50, 72, 255});
         }
         const float tx = r.x + pad + dotR * 21.0f + ui.s(10);
         const std::string s = alive > 1 ? std::to_string(alive) + " jours d'affilée" : alive == 1 ? std::string("1 jour d'affilée") : std::string("Pas de série en cours");
@@ -405,6 +409,7 @@ private:
     }
 
     void drawStages(UIContext& ui, Companion& c, const Rect& r) {
+        HudArt art(ui.r(), ui.app().resources());
         ui.panel(r, false, 12.0f);
         const float pad = ui.s(20), w = r.w - pad * 2.0f;
         heading(ui, "Évolution", r, pad);
@@ -415,8 +420,7 @@ private:
             const Vec2 ctr{r.x + pad + cell * (static_cast<float>(i) - 0.5f), cy};
             if (i < 5) {
                 const Vec2 nx{ctr.x + cell, cy};
-                ui.r().drawLine({ctr.x + size * 0.8f, cy}, {nx.x - size * 0.8f, cy}, i < stage ? ui.theme().accent : Color{50, 60, 84, 255},
-                                std::max(1.0f, ui.s(2)));
+                art.line({ctr.x + size * 0.8f, cy}, {nx.x - size * 0.8f, cy}, std::max(1.0f, ui.s(2)), i < stage ? ui.theme().accent : Color{50, 60, 84, 255});
             }
             CompanionPose p = companionPose(c);
             p.stage = i;
@@ -432,6 +436,7 @@ private:
     }
 
     void drawColours(UIContext& ui, Companion& c, const Rect& r) {
+        HudArt art(ui.r(), ui.app().resources());
         ui.panel(r, false, 12.0f);
         const float pad = ui.s(20), w = r.w - pad * 2.0f;
         heading(ui, "Couleurs", r, pad);
@@ -450,16 +455,16 @@ private:
                 pet();
             }
             const bool focus = ui.focused(std::string("colour#") + col.id);
-            if (hovered || focus) ui.r().fillRoundedRect(cr, ui.s(8), Color{40, 70, 110, 120});
+            if (hovered || focus) art.panel(cr, ui.s(8), Color{40, 70, 110, 120});
             const Vec2 dot{cr.center().x, cr.y + rad + ui.s(4)};
             if (unlocked) {
                 ui.r().drawGlow(dot, rad * 2.0f, col.glow.withAlphaF(0.4f));
-                ui.r().fillCircle(dot, rad, col.glow);
-                ui.r().fillCircle({dot.x - rad * 0.1f, dot.y - rad * 0.1f}, rad * 0.78f, col.core);
+                art.dot(dot, rad, col.glow);
+                art.dot({dot.x - rad * 0.1f, dot.y - rad * 0.1f}, rad * 0.78f, col.core);
             } else {
-                ui.r().fillCircle(dot, rad, Color{36, 44, 64, 255});
+                art.dot(dot, rad, Color{36, 44, 64, 255});
             }
-            if (chosen) ui.r().drawRing(dot, rad + ui.s(4), std::max(1.0f, ui.s(2.5f)), Color::white());
+            if (chosen) art.ring(dot, rad + ui.s(4), std::max(1.0f, ui.s(2.5f)), Color::white());
             const float ty = dot.y + rad + ui.s(8);
             if (unlocked) fitted(ui, col.name, {cr.center().x, ty}, 14, cr.w, chosen ? Color::white() : ui.theme().textDim, Align::Center);
             else fitted(ui, "Niv. " + std::to_string(col.level), {cr.center().x, ty}, 14, cr.w, ui.theme().textDim, Align::Center);

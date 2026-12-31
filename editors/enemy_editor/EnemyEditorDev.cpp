@@ -22,6 +22,8 @@
 #include <cmath>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
@@ -379,6 +381,7 @@ EnemyEditorScene::DevLayout EnemyEditorScene::devLayout(UIContext& ui, const Rec
 
 void EnemyEditorScene::drawDev(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Dev& d = dev();
     const EnemyEditAccess acc = access();
     const bool retouch = acc.animation && !d.px.empty();
@@ -420,7 +423,7 @@ void EnemyEditorScene::drawDev(const Rect& r) {
         // Its problems: each row goes to its line.
         const std::vector<EnemyProblem> mine = devProblems(f);
         if (L.problems.h > 0) {
-            ui.r().fillRoundedRect(L.problems, ui.s(6), ui.theme().danger.withAlpha(30));
+            art.panel(L.problems, ui.s(6), ui.theme().danger.withAlpha(30));
             const float rowH = ui.s(30);
             ui.beginScroll("problems", L.problems, rowH * static_cast<float>(mine.size()));
             float y = L.problems.y - ui.scrollOffset();
@@ -432,7 +435,7 @@ void EnemyEditorScene::drawDev(const Rect& r) {
                     d.view[f].scrollTo = mine[i].line;
                     d.view[f].markLine = mine[i].line;
                 }
-                if (hovered || ui.focused("problem" + std::to_string(i))) ui.r().fillRoundedRect(row, ui.s(4), ui.theme().danger.withAlpha(50));
+                if (hovered || ui.focused("problem" + std::to_string(i))) art.panel(row, ui.s(4), ui.theme().danger.withAlpha(50));
                 const bool old = d.baseline.count(key(mine[i])) > 0;
                 const std::string t = (mine[i].line > 0 ? "Ligne " + std::to_string(mine[i].line) + " : " : std::string()) + mine[i].text +
                                       (old ? std::string(" (déjà présent)") : std::string());
@@ -508,8 +511,8 @@ void EnemyEditorScene::drawDev(const Rect& r) {
         for (int i = 0; i < 5; ++i) {
             const Rect& c = L.tools[static_cast<size_t>(i)];
             if (i == 3) {  // the colour: picked with the picker
-                ui.r().fillRoundedRect(c.expanded(-ui.s(6)), ui.s(4), Color{d.color.r, d.color.g, d.color.b, 255});
-                ui.r().drawRoundedRect(c.expanded(-ui.s(6)), ui.s(4), ui.theme().border, ui.s(1.5f));
+                art.panel(c.expanded(-ui.s(6)), ui.s(4), Color{d.color.r, d.color.g, d.color.b, 255});
+                art.rim(c.expanded(-ui.s(6)), ui.s(4), ui.theme().border, ui.s(1.5f));
                 continue;
             }
             UIContext::ButtonStyle ts;
@@ -526,7 +529,7 @@ void EnemyEditorScene::drawDev(const Rect& r) {
         }
     }
     // The sheet: nearest pixels, its frame grid, the clip of each row.
-    ui.r().fillRoundedRect(L.sheet, ui.s(6), Color{6, 9, 20, 255});
+    art.panel(L.sheet, ui.s(6), Color{6, 9, 20, 255});
     if (d.texDirty) {
         d.tex = textureOf(g_.app.renderer(), d.px);
         d.texDirty = false;
@@ -548,9 +551,9 @@ void EnemyEditorScene::drawDev(const Rect& r) {
             const float fw = anim_->frameWidth * zoom, fh = anim_->frameHeight * zoom;
             const Color grid = ui.theme().accent.withAlpha(90);
             if (fw >= 3)
-                for (float x = origin.x; x <= origin.x + sw + 0.5f; x += fw) ui.r().drawLine({x, origin.y}, {x, origin.y + sh}, grid, 1.0f);
+                for (float x = origin.x; x <= origin.x + sw + 0.5f; x += fw) art.line({x, origin.y}, {x, origin.y + sh}, 1.0f, grid);
             if (fh >= 3)
-                for (float y = origin.y; y <= origin.y + sh + 0.5f; y += fh) ui.r().drawLine({origin.x, y}, {origin.x + sw, y}, grid, 1.0f);
+                for (float y = origin.y; y <= origin.y + sh + 0.5f; y += fh) art.line({origin.x, y}, {origin.x + sw, y}, 1.0f, grid);
             // The clip of each row, at its left (when the row is tall enough to read it).
             if (fh >= ui.s(16)) {
                 i18n::Verbatim clipNamesAsThey;
@@ -558,7 +561,7 @@ void EnemyEditorScene::drawDev(const Rect& r) {
                     const float ly = origin.y + c.row * fh;
                     const float fs = std::min(13.0f, fh / ui.scale() * 0.7f);
                     const float tw = ui.text().measure(n, FontFace::Bold, ui.s(fs)).x;
-                    ui.r().fillRect({origin.x + ui.s(2), ly + ui.s(2), tw + ui.s(8), ui.s(fs) + ui.s(4)}, Color{0, 0, 0, 170});
+                    art.flat({origin.x + ui.s(2), ly + ui.s(2), tw + ui.s(8), ui.s(fs) + ui.s(4)}, 0.0f, Color{0, 0, 0, 170});
                     ui.label(n, {origin.x + ui.s(6), ly + ui.s(4)}, fs, ui.theme().warm, Align::Left, FontFace::Bold);
                 }
             }

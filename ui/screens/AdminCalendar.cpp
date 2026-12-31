@@ -12,6 +12,8 @@
 // « Enregistrer » (the challenge, then its rewards). Keyboard, gamepad and mouse throughout.
 
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminCalendar.h"
 
 #include <algorithm>
@@ -88,10 +90,11 @@ std::string folded(const std::string& s) {
 
 /// A small padlock centred on `c`, `h` high.
 void padlock(UIContext& ui, Vec2 c, float h, Color col) {
+    HudArt art(ui.r(), ui.app().resources());
     float bw = h * 0.7f, bh = h * 0.52f;
     Rect body{c.x - bw * 0.5f, c.y - h * 0.5f + h * 0.46f, bw, bh};
-    ui.r().drawArc({c.x, body.y}, bw * 0.3f, std::max(1.2f, h * 0.13f), kPi, 2.0f * kPi, col);
-    ui.r().fillRoundedRect(body, std::max(1.0f, h * 0.08f), col);
+    art.arc({c.x, body.y}, bw * 0.3f, std::max(1.2f, h * 0.13f), kPi, 2.0f * kPi, col);
+    art.panel(body, std::max(1.0f, h * 0.08f), col);
 }
 
 /// The French label of a field of the server's validation (its errors name them).
@@ -558,6 +561,7 @@ void AdminCalendar::draw(const Rect& body) {
 
 void AdminCalendar::drawCalendar(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     cframe::panel(ui, r, false, 14);
     const float x = r.x + ui.s(18), w = r.w - ui.s(36);
     float y = r.y + ui.s(16);
@@ -627,7 +631,7 @@ void AdminCalendar::drawCalendar(const Rect& r) {
             const int64_t day = weekStart + d;
             Rect cell{x + (dayW + gap) * static_cast<float>(d), ry, dayW, rowH};
             if (day < firstDay || day >= firstDay + days) {
-                ui.r().fillRoundedRect(cell, ui.s(8), Color{10, 14, 26, 90});
+                art.panel(cell, ui.s(8), Color{10, 14, 26, 90});
                 continue;
             }
             const std::string date = challenge_period::dateOfDay(day);
@@ -636,23 +640,23 @@ void AdminCalendar::drawCalendar(const Rect& r) {
         const std::string week = challenge_period::ofDay(ChallengeKind::Weekly, weekStart);
         Rect wcell{x + 7 * (dayW + gap), ry, weekW, rowH};
         drawCell("cweekly-" + week, wcell, find("weekly-" + week), "Sem. " + std::to_string(std::atoi(week.substr(6).c_str())), false);
-        ui.r().drawRoundedRect(wcell, ui.s(8), ui.theme().violet.withAlpha(70), std::max(1.0f, ui.s(1.0f)));
+        art.rim(wcell, ui.s(8), ui.theme().violet.withAlpha(70), std::max(1.0f, ui.s(1.0f)));
     }
     drawLegend(x, r.bottom() - ui.s(14) - footH * 0.5f, w);
 }
 
 void AdminCalendar::drawMonthBand(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const Period* p = find("monthly-" + month_);
     const DailyChallenge* c = p && p->parsed ? &*p->parsed : nullptr;
     bool hovered = false;
     const std::string name = "cmonthly-" + month_;
     if (p && ui.hotspot(name, r, &hovered)) select(p->id);
     const bool focused = ui.focused(name), sel = p && p->id == selected_;
-    ui.r().fillRoundedRect(r, ui.s(10), hovered || focused ? Color{26, 44, 76, 240} : Color{14, 22, 46, 225});
+    art.panel(r, ui.s(10), hovered || focused ? Color{26, 44, 76, 240} : Color{14, 22, 46, 225});
     if (c) art_.drawCellImage(r, *c, hovered || focused || sel);
-    ui.r().drawRoundedRect(r, ui.s(10), sel ? ui.theme().accent : ui.theme().violet.withAlpha(focused ? 230 : 130),
-                           std::max(1.0f, ui.s(sel ? 2.5f : focused ? 2.0f : 1.2f)));
+    art.rim(r, ui.s(10), sel ? ui.theme().accent : ui.theme().violet.withAlpha(focused ? 230 : 130), std::max(1.0f, ui.s(sel ? 2.5f : focused ? 2.0f : 1.2f)));
     float x = r.x + ui.s(14), right = r.right() - ui.s(14), cy = r.center().y, h = std::min(ui.s(28), r.h * 0.56f);
     x += chip(ui, "Défi du mois", x, cy, h, ui.theme().violet, r.w * 0.3f, true) + ui.s(14);
     // The pill at the right (measured first, as drawPill measures it), the title in what is left.
@@ -695,6 +699,7 @@ float AdminCalendar::pillWidth(const Period& p, float h, float room, std::string
 
 void AdminCalendar::drawPill(const Period* p, float x, float cy, float h, float room) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (!p) return;
     const DailyChallenge* c = p->parsed ? &*p->parsed : nullptr;
     // 2.60: locked once over, or begun with a result on it; a running one nobody has played yet is not.
@@ -711,8 +716,8 @@ void AdminCalendar::drawPill(const Period* p, float x, float cy, float h, float 
     float fs = std::max(h / ui.s(1.0f) * 0.5f, 11.5f / ui.s(1.0f));
     if (w < h * 1.4f) return;
     Rect pr{x, cy - h * 0.5f, w, h};
-    ui.r().fillRoundedRect(pr, h * 0.5f, filled ? col : col.withAlphaF(text == "+ choisir" ? 0.06f : 0.16f));
-    ui.r().drawRoundedRect(pr, h * 0.5f, col.withAlphaF(0.85f), std::max(1.0f, ui.s(1.1f)));
+    art.panel(pr, h * 0.5f, filled ? col : col.withAlphaF(text == "+ choisir" ? 0.06f : 0.16f));
+    art.rim(pr, h * 0.5f, col.withAlphaF(0.85f), std::max(1.0f, ui.s(1.1f)));
     float tx = pr.x + pad;
     if (locked) {
         padlock(ui, {tx + h * 0.22f, cy}, h * 0.5f, col);
@@ -723,21 +728,22 @@ void AdminCalendar::drawPill(const Period* p, float x, float cy, float h, float 
 
 void AdminCalendar::drawCell(const std::string& name, const Rect& r, const Period* p, const std::string& head, bool today) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const DailyChallenge* c = p && p->parsed ? &*p->parsed : nullptr;
     bool hovered = false;
     if (p && ui.hotspot(name, r, &hovered)) select(p->id);
     const bool focused = ui.focused(name), sel = p && p->id == selected_;
     Color bg = c ? Color{12, 18, 38, 215} : Color{10, 14, 26, 160};
     if (hovered || focused) bg = Color{26, 44, 76, 240};
-    ui.r().fillRoundedRect(r, ui.s(8), bg);
+    art.panel(r, ui.s(8), bg);
     if (c) {
         art_.drawCellImage(r, *c, hovered || focused || sel);
         Color kc = c->kind == ChallengeKind::Weekly ? ui.theme().violet : c->kind == ChallengeKind::Monthly ? ui.theme().warm : ui.theme().accent;
-        ui.r().fillRoundedRect({r.x + ui.s(8), r.y, r.w - ui.s(16), std::max(2.0f, ui.s(3))}, ui.s(1.5f), kc.withAlpha(220));
+        art.panel({r.x + ui.s(8), r.y, r.w - ui.s(16), std::max(2.0f, ui.s(3))}, ui.s(1.5f), kc.withAlpha(220));
     }
-    if (sel) ui.r().drawRoundedRect(r, ui.s(8), ui.theme().accent, std::max(1.5f, ui.s(2.5f)));
-    else if (focused) ui.r().drawRoundedRect(r, ui.s(8), ui.theme().accent.withAlpha(190), std::max(1.0f, ui.s(1.5f)));
-    else if (today) ui.r().drawRoundedRect(r, ui.s(8), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+    if (sel) art.rim(r, ui.s(8), ui.theme().accent, std::max(1.5f, ui.s(2.5f)));
+    else if (focused) art.rim(r, ui.s(8), ui.theme().accent.withAlpha(190), std::max(1.0f, ui.s(1.5f)));
+    else if (today) art.rim(r, ui.s(8), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
     const float px = r.x + ui.s(8), room = r.w - ui.s(14);
     const float l1 = r.y + r.h * 0.2f, l2 = r.y + r.h * 0.46f, l3 = r.y + r.h * 0.76f;
     fitLabel(ui, head, {px, l1}, 17, room, today ? ui.theme().accent : ui.theme().text, Align::Left, FontFace::Bold);
@@ -1049,6 +1055,7 @@ void AdminCalendar::drawLevelTab(const Period& p, const Rect& r, bool editable) 
 
 void AdminCalendar::drawLevelList(const Rect& r, bool editable) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const bool community = levelSource_ == 1;
     // Read-only, or a level of the other kind than the list: the chosen level on top.
     std::vector<const Json*> rows;
@@ -1103,11 +1110,11 @@ void AdminCalendar::drawLevelList(const Rect& r, bool editable) {
             else pickCampaign(l);
         }
         const bool focused = ui.focused(name);
-        ui.r().fillRoundedRect(card, ui.s(8), chosen ? Color{20, 52, 66, 235} : hovered || focused ? Color{26, 44, 76, 240} : Color{18, 26, 50, 235});
-        if (chosen || focused) ui.r().drawRoundedRect(card, ui.s(8), ui.theme().accent.withAlpha(chosen ? 220 : 160), std::max(1.0f, ui.s(chosen ? 1.8f : 1.2f)));
+        art.panel(card, ui.s(8), chosen ? Color{20, 52, 66, 235} : hovered || focused ? Color{26, 44, 76, 240} : Color{18, 26, 50, 235});
+        if (chosen || focused) art.rim(card, ui.s(8), ui.theme().accent.withAlpha(chosen ? 220 : 160), std::max(1.0f, ui.s(chosen ? 1.8f : 1.2f)));
         // The level's preview (a campaign level: as installed).
         Rect img{card.x + ui.s(6), card.y + ui.s(6), (cardH - ui.s(12)) * 16.0f / 9.0f, cardH - ui.s(12)};
-        ui.r().fillRoundedRect(img, ui.s(6), Color{11, 18, 38, 255});
+        art.panel(img, ui.s(6), Color{11, 18, 38, 255});
         if (!community)
             if (TexturePtr t = art_.levelThumb(id, std::to_string(jget<int>(l, "version", 0)))) ui.r().drawTexture(*t, nullptr, img, Color{255, 255, 255, available ? uint8_t(255) : uint8_t(110)});
         float tx = img.right() + ui.s(12), right = card.right() - ui.s(10);
@@ -1168,10 +1175,11 @@ void AdminCalendar::drawLevelList(const Rect& r, bool editable) {
 
 void AdminCalendar::drawRules(float x, float y, float w, bool editable) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     fitLabel(ui, "Règles", {x, y + ui.s(13)}, 20, w, ui.theme().accent, Align::Left, FontFace::Bold);
     y += ui.s(32);
     const float rowH = ui.s(40), bh = ui.s(32);
-    auto line = [&](float yy) { ui.r().fillRect({x, yy, w, std::max(1.0f, ui.s(1))}, Color{40, 52, 82, 160}); };
+    auto line = [&](float yy) { art.flat({x, yy, w, std::max(1.0f, ui.s(1))}, 0.0f, Color{40, 52, 82, 160}); };
     // Cœurs, Emplacements de pouvoirs.
     {
         float cy = y + rowH * 0.5f;
@@ -1243,11 +1251,11 @@ void AdminCalendar::drawRules(float x, float y, float w, bool editable) {
             editorMsg_.clear();
         }
         const bool focused = ui.focused(id);
-        if (focused || hovered) ui.r().fillRoundedRect(row, ui.s(6), Color{26, 44, 76, focused ? uint8_t(200) : uint8_t(120)});
+        if (focused || hovered) art.panel(row, ui.s(6), Color{26, 44, 76, focused ? uint8_t(200) : uint8_t(120)});
         rowLabel(label, x + ui.s(4), row.center().y, w - ui.s(80));
         Rect track{row.right() - ui.s(52), row.center().y - ui.s(12), ui.s(46), ui.s(24)};
-        ui.r().fillRoundedRect(track, ui.s(12), v ? ui.theme().accent.withAlpha(editable ? 220 : 120) : Color{40, 50, 70, 255});
-        ui.r().fillCircle({v ? track.right() - ui.s(12) : track.x + ui.s(12), track.center().y}, ui.s(9), editable ? Color::white() : Color{170, 180, 196, 255});
+        art.panel(track, ui.s(12), v ? ui.theme().accent.withAlpha(editable ? 220 : 120) : Color{40, 50, 70, 255});
+        art.dot({v ? track.right() - ui.s(12) : track.x + ui.s(12), track.center().y}, ui.s(9), editable ? Color::white() : Color{170, 180, 196, 255});
         y += rowH;
     };
     sw("stations", "Stations de pouvoirs", draft_.stations);
@@ -1257,6 +1265,7 @@ void AdminCalendar::drawRules(float x, float y, float w, bool editable) {
 
 void AdminCalendar::drawObjectiveTab(const Period& p, const Rect& r, bool editable) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     (void)p;
     const float x = r.x, w = r.w;
     float y = r.y;
@@ -1290,13 +1299,13 @@ void AdminCalendar::drawObjectiveTab(const Period& p, const Rect& r, bool editab
             editorMsg_.clear();
         }
         const bool focused = ui.focused(id);
-        ui.r().fillRoundedRect(card, ui.s(10), on ? Color{20, 52, 66, 235} : hovered || focused ? Color{26, 44, 76, 240} : Color{18, 26, 50, 235});
-        ui.r().drawRoundedRect(card, ui.s(10), on || focused ? ui.theme().accent : Color{57, 70, 100, 200}, std::max(1.0f, ui.s(on ? 1.8f : 1.1f)));
+        art.panel(card, ui.s(10), on ? Color{20, 52, 66, 235} : hovered || focused ? Color{26, 44, 76, 240} : Color{18, 26, 50, 235});
+        art.rim(card, ui.s(10), on || focused ? ui.theme().accent : Color{57, 70, 100, 200}, std::max(1.0f, ui.s(on ? 1.8f : 1.1f)));
         // The radio mark.
         Vec2 rc{card.x + ui.s(24), card.y + ui.s(22)};
         Color mc = c.enabled ? ui.theme().text : ui.theme().textDim;
-        ui.r().drawCircle(rc, ui.s(9), mc, std::max(1.0f, ui.s(1.6f)));
-        if (on) ui.r().fillCircle(rc, ui.s(5), ui.theme().accent);
+        art.ring(rc, ui.s(9), std::max(1.0f, ui.s(1.6f)), mc);
+        if (on) art.dot(rc, ui.s(5), ui.theme().accent);
         fitLabel(ui, c.title, {card.x + ui.s(46), rc.y}, 18, card.w - ui.s(60), c.enabled ? ui.theme().text : ui.theme().textDim, Align::Left, FontFace::Bold);
         ui.labelWrapped(c.text, {card.x + ui.s(46), card.y + ui.s(38)}, tw, fz(ui, 15), c.enabled ? ui.theme().textDim : ui.theme().warm);
         y += card.h + ui.s(10);
@@ -1305,7 +1314,7 @@ void AdminCalendar::drawObjectiveTab(const Period& p, const Rect& r, bool editab
     fitLabel(ui, "Paliers", {x, y + ui.s(13)}, 20, w, ui.theme().accent, Align::Left, FontFace::Bold);
     y += ui.s(32);
     const float rowH = ui.s(42), bh = ui.s(32);
-    auto line = [&](float yy) { ui.r().fillRect({x, yy, w, std::max(1.0f, ui.s(1))}, Color{40, 52, 82, 160}); };
+    auto line = [&](float yy) { art.flat({x, yy, w, std::max(1.0f, ui.s(1))}, 0.0f, Color{40, 52, 82, 160}); };
     auto tierName = [&](ChallengeTier t, float cy) {
         fitLabel(ui, challengeTierLabel(t), {x, cy}, 18, w * 0.25f, tierColor(t), Align::Left, FontFace::Bold);
     };
@@ -1321,11 +1330,11 @@ void AdminCalendar::drawObjectiveTab(const Period& p, const Rect& r, bool editab
             dirty_ = true;
             editorMsg_.clear();
         }
-        if (ui.focused(id) || hovered) ui.r().fillRoundedRect(hit, ui.s(6), Color{26, 44, 76, 200});
+        if (ui.focused(id) || hovered) art.panel(hit, ui.s(6), Color{26, 44, 76, 200});
         ui.label("sans dégât", {track.x - ui.s(10), cy}, fz(ui, 15), ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle);
         bool v = draft_.goldNoDamage;
-        ui.r().fillRoundedRect(track, ui.s(12), v ? ui.theme().accent.withAlpha(editable ? 220 : 120) : Color{40, 50, 70, 255});
-        ui.r().fillCircle({v ? track.right() - ui.s(12) : track.x + ui.s(12), track.center().y}, ui.s(9), editable ? Color::white() : Color{170, 180, 196, 255});
+        art.panel(track, ui.s(12), v ? ui.theme().accent.withAlpha(editable ? 220 : 120) : Color{40, 50, 70, 255});
+        art.dot({v ? track.right() - ui.s(12) : track.x + ui.s(12), track.center().y}, ui.s(9), editable ? Color::white() : Color{170, 180, 196, 255});
         return hit.w;
     };
     if (draft_.finish) {
@@ -1385,7 +1394,7 @@ void AdminCalendar::drawObjectiveTab(const Period& p, const Rect& r, bool editab
     float th = ui.text().measureWrapped(text, FontFace::Body, ui.s(fz(ui, 15)), tw).y;
     Rect box{x, y, w, std::max(ui.s(48), th + ui.s(20))};
     if (box.bottom() > r.bottom()) return;
-    ui.r().fillRoundedRect(box, ui.s(10), Color{18, 26, 50, 235});
+    art.panel(box, ui.s(10), Color{18, 26, 50, 235});
     chip(ui, pill, box.x + ui.s(12), box.center().y, ph, ui.theme().success);
     ui.labelWrapped(text, {box.x + pw + ui.s(26), box.center().y - th * 0.5f}, tw, fz(ui, 15), ui.theme().textDim);
 }
@@ -1422,14 +1431,9 @@ int nextTop(int v, int dir) {
     return std::max(1, v - (v <= 10 ? 1 : v <= 50 ? 5 : 10));
 }
 
-/// A four-pointed star centred on `c` (a title's icon in the list).
-void titleStar(Renderer& r, Vec2 c, float radius, Color col) {
-    const float k = radius * 0.28f;
-    r.fillTriangle({c.x, c.y - radius}, {c.x - k, c.y}, {c.x + k, c.y}, col);
-    r.fillTriangle({c.x, c.y + radius}, {c.x - k, c.y}, {c.x + k, c.y}, col);
-    r.fillTriangle({c.x - radius, c.y}, {c.x, c.y - k}, {c.x, c.y + k}, col);
-    r.fillTriangle({c.x + radius, c.y}, {c.x, c.y - k}, {c.x, c.y + k}, col);
-}
+/// A four-pointed star centred on `c` (a title's icon in the list): the frame « etoile4 » of ui/hud_parts.png, its tips
+/// at 30 px of its 64 px frame, turned a quarter of a point (hollows at 0.38).
+void titleStar(HudArt& art, Vec2 c, float radius, Color col) { art.sprite("etoile4", c, radius * 64.0f / 30.0f, col); }
 
 }  // namespace
 
@@ -1626,10 +1630,10 @@ float AdminCalendar::prizeFormHeight(float w) {
 
 void AdminCalendar::drawPrizeForm(const Rect& box) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const Color warm = ui.theme().warm;
-    r.fillRoundedRect(box, ui.s(12), Color{22, 20, 30, 240});
-    r.drawRoundedRect(box, ui.s(12), warm.withAlphaF(0.85f), std::max(1.0f, ui.s(1.4f)));
+    art.panel(box, ui.s(12), Color{22, 20, 30, 240});
+    art.rim(box, ui.s(12), warm.withAlphaF(0.85f), std::max(1.0f, ui.s(1.4f)));
     const float x = box.x + ui.s(16), w = box.w - ui.s(32);
     float y = box.y + ui.s(14);
     const float labelW = std::min(w * 0.3f, ui.text().measure("Condition", FontFace::Body, ui.s(17)).x + ui.s(18));
@@ -1668,7 +1672,7 @@ void AdminCalendar::drawPrizeForm(const Rect& box) {
             Rect br{cx, y + ui.s(2), bw, ui.s(34)};
             if (cframe::button(ui, "tcol" + std::to_string(i), br, name, st)) titleColor_ = i;
             // Its colour, a dot at the left of the label (the label stays centred, clear of it).
-            r.fillCircle({br.x + ui.s(14), br.center().y}, ui.s(5), titleColor(kTitleColors[i]));
+            art.dot({br.x + ui.s(14), br.center().y}, ui.s(5), titleColor(kTitleColors[i]));
             cx += bw + ui.s(8);
         }
         y += ui.s(46);
@@ -1703,9 +1707,9 @@ void AdminCalendar::drawPrizeForm(const Rect& box) {
 
 bool AdminCalendar::drawPrizeRow(const Period& per, size_t i, const Rect& row, bool editable) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const ChallengePrize& p = prizes_[i];
-    r.fillRoundedRect(row, ui.s(10), Color{18, 26, 50, 235});
+    art.panel(row, ui.s(10), Color{18, 26, 50, 235});
     // The icon: the item's own preview; a title, a star of its colour.
     const float ih = row.h - ui.s(16);
     Rect icon{row.x + ui.s(10), row.center().y - ih * 0.5f, ih, ih};
@@ -1721,9 +1725,9 @@ bool AdminCalendar::drawPrizeRow(const Period& per, size_t i, const Rect& row, b
         if (ExclusiveTip::wanted(ui, hovered, ui.focused(tipId)))
             tip_.offer(icon, look->name, exclusiveOriginText(per.kind, per.period, per.date, p.condition, p.value));
     }
-    r.fillRoundedRect(icon, ui.s(8), Color{11, 18, 38, 255});
-    r.drawRoundedRect(icon, ui.s(8), Color{57, 70, 100, 200}, std::max(1.0f, ui.s(1.0f)));
-    if (p.title()) titleStar(r, icon.center(), ih * 0.3f, titleColor(p.color));
+    art.panel(icon, ui.s(8), Color{11, 18, 38, 255});
+    art.rim(icon, ui.s(8), Color{57, 70, 100, 200}, std::max(1.0f, ui.s(1.0f)));
+    if (p.title()) titleStar(art, icon.center(), ih * 0.3f, titleColor(p.color));
     else if (look) drawCosmeticPreview(g_, *look, icon.expanded(-ui.s(3)), ui.time(), true);
     else ui.label("?", icon.center(), 20, ui.theme().textDim, Align::Center, FontFace::Bold, VAlign::Middle);
     // At the right: × (editable), the condition (a button when editable).
@@ -1887,9 +1891,9 @@ void AdminCalendar::drawRewardsTab(const Period& p, const Rect& r, bool editable
 
 void AdminCalendar::drawItemPicker() {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     tip_.clear();  // only the picker's own tooltips while it is open
-    r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 185});
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 12, 185});
     const auto& cats = g_.cosmetics.categories();
     if (cats.empty()) {
         itemPicker_ = false;
@@ -2008,8 +2012,8 @@ void AdminCalendar::drawItemPicker() {
         const std::string name = "t" + it.id;
         if (ui.hotspot(name, t, &hovered) && !taken) pickRef_ = it.id;
         const bool on = pickRef_ == it.id, focused = ui.focused(name);
-        r.fillRoundedRect(t, ui.s(10), on ? ui.theme().accent.withAlpha(40) : Color{14, 20, 40, 235});
-        r.drawRoundedRect(t, ui.s(10), on || focused || hovered ? ui.theme().accent : Color{57, 70, 100, 160}, std::max(1.0f, ui.s(on || focused ? 2.0f : 1.2f)));
+        art.panel(t, ui.s(10), on ? ui.theme().accent.withAlpha(40) : Color{14, 20, 40, 235});
+        art.rim(t, ui.s(10), on || focused || hovered ? ui.theme().accent : Color{57, 70, 100, 160}, std::max(1.0f, ui.s(on || focused ? 2.0f : 1.2f)));
         const Rect pv{t.x + ui.s(8), t.y + ui.s(8), t.w - ui.s(16), ui.s(76)};
         // 2.60: an exclusive item: its aura around the preview (inside the tile, above its name)
         // and where it stands: the reserve never given, the first challenge that gives it, or the

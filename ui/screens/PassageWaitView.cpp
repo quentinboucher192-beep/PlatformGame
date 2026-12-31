@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/entities/Entities.h"
@@ -71,10 +73,10 @@ Layout placed(UIContext& ui, const std::vector<std::string>& lines, const std::v
 }
 
 void draw(UIContext& ui, const Layout& l) {
+    HudArt art(ui.r(), ui.app().resources());
     if (l.panel.empty()) return;
-    Renderer& r = ui.r();
-    r.fillRoundedRect(l.panel, ui.s(10), kFill);
-    r.drawRoundedRect(l.panel, ui.s(10), kEdge, ui.s(1.5f));
+    art.panel(l.panel, ui.s(10), kFill);
+    art.rim(l.panel, ui.s(10), kEdge, ui.s(1.5f));
     i18n::Verbatim shown(true);
     for (size_t i = 0; i < l.shown.size(); ++i)
         ui.label(l.shown[i], l.lineBoxes[i].center(), l.sizes[i], kText, Align::Center, FontFace::Bold, VAlign::Middle);

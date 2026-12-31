@@ -525,6 +525,7 @@ def eclats():
 def poser(G):
     """Les recoins du monde. Rend la liste des passages (metadata.outremonde.passages), à ajouter à ceux des formes."""
     L, rooms = G.L, G.rooms
+    avant = {id(o) for o in L.data["objects"]}  # what the world had before its nooks (2.245: they are camouflaged into it)
     ox, oy = G.SEUIL[0] * G.CW * T, G.SEUIL[1] * G.CH * T
     formes = offertes(G)
     livres = _charger()
@@ -639,6 +640,7 @@ def poser(G):
                 "passages": [{**p, "mouth": [p["mouth"][0] - ox, p["mouth"][1] - oy],
                               "rect": [p["rect"][0] - ox, p["rect"][1] - oy] + list(p["rect"][2:])} for p in ps]})
     plus = poser_plus(G, salles, neuf, out)
+    camoufles = camoufler(G, avant)
     print("secrets (2.243) : formes %s ; %d recoins livrés, %d nouveaux (%s), %d cœurs, %d secrets dans le secret"
           % (", ".join(formes) or "aucune", sum(len(v) for v in salles.values()), sum(compte.values()),
              ", ".join("%s %d" % kv for kv in sorted(compte.items())), coeurs, sum(1 for p in out if p.get("dans"))))
@@ -653,7 +655,67 @@ def poser(G):
             f.write('{"salles": {\n' + ",\n".join(json.dumps(k, ensure_ascii=False) + ": " + json.dumps(v, ensure_ascii=False, separators=(",", ":"))
                                                     for k, v in sorted(salles.items())) + "\n}}\n")
         print("secrets : écrits dans outremonde_secrets_livres.txt (livrés)")
+    print("secrets (2.245) : %d barrières camouflées, %d pierres fondues dans la roche, %d lumières ôtées" % camoufles)
     return out
+
+
+# 2.245 : every nook hidden. The player sees none with the naked eye: its barrier is drawn as the rock of the room
+# (« camoufle », docs/LEVEL_FORMAT.md), its box of stone takes the rock of the room, and the light of its form goes; the
+# dust (or the bubbles) from its open sides and the Boussole des secrets are the only hints. Place, ids and collisions:
+# unchanged (the delivered nooks are laid as delivered, then camouflaged here, as the new ones).
+BARRIERES = ("crevice", "soft_earth", "om_battant", "cracked_wall", "om_grille", "om_poussiere")
+
+
+def camoufler(G, avant):
+    objs = G.L.data["objects"]
+    cell = 256
+    roche = {}
+    for o in objs:
+        if id(o) in avant and o["type"] == "solid" and o.get("layer") == "terrain" and o.get("props", {}).get("material", PIERRE) != PIERRE:
+            x, y, w, h = o["rect"]
+            for cx in range(int(x // cell), int((x + w - 1) // cell) + 1):
+                for cy in range(int(y // cell), int((y + h - 1) // cell) + 1):
+                    roche.setdefault((cx, cy), []).append(o)
+
+    def proche(r):
+        x, y, w, h = r
+        cx, cy = int((x + w / 2) // cell), int((y + h / 2) // cell)
+        best, bd = None, None
+        for k in range(0, 4):  # rings of cells, nearest first
+            for i in range(cx - k, cx + k + 1):
+                for j in range(cy - k, cy + k + 1):
+                    if max(abs(i - cx), abs(j - cy)) != k:
+                        continue
+                    for o in roche.get((i, j), []):
+                        a, b, c, e = o["rect"]
+                        d = max(a - (x + w), x - (a + c), 0) ** 2 + max(b - (y + h), y - (b + e), 0) ** 2
+                        if bd is None or d < bd:
+                            best, bd = o, d
+            if best is not None:
+                return best
+        return None
+
+    lumieres = set(LUMIERES.values())
+    garde, n = [], [0, 0, 0]
+    for o in objs:
+        if id(o) in avant:
+            garde.append(o)
+            continue
+        props = o.setdefault("props", {}) if o["type"] in BARRIERES or o["type"] == "solid" else o.get("props", {})
+        if o["type"] == "light" and props.get("color") in lumieres:
+            n[2] += 1
+            continue
+        if o["type"] in BARRIERES:
+            props["camoufle"] = True
+            n[0] += 1
+        elif o["type"] == "solid" and props.get("material") == PIERRE:
+            r = proche(o["rect"])
+            if r is not None:
+                props["material"] = r["props"]["material"]
+                n[1] += 1
+        garde.append(o)
+    objs[:] = garde
+    return tuple(n)
 
 
 # ------------------------------------------------------------------------------------------------- 2.244 : lot 2

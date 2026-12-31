@@ -11,6 +11,8 @@
 #include <future>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Tasks.h"
 #include "game/GameServices.h"
 #include "game/online/LevelFingerprint.h"
@@ -48,10 +50,11 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 200});
         Rect box{ui.screenW() * 0.5f - ui.s(520), ui.screenH() * 0.5f - ui.s(380), ui.s(1040), ui.s(760)};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         ui.pushId("publish");
         ui.label(communityId_.empty() ? "PUBLIER EN LIGNE" : "PUBLIER UNE NOUVELLE VERSION", {box.x + ui.s(36), box.y + ui.s(44)}, 28,
                  ui.theme().accent, Align::Left, FontFace::Title, VAlign::Middle);
@@ -64,7 +67,7 @@ public:
             // Checks
             auto check = [&](bool ok, const std::string& text, const std::string& hint = {}) {
                 Rect dot{x + ui.s(2), y + ui.s(4), ui.s(16), ui.s(16)};
-                ui.r().fillRoundedRect(dot, ui.s(8), ok ? ui.theme().success : ui.theme().danger);
+                art.panel(dot, ui.s(8), ok ? ui.theme().success : ui.theme().danger);
                 float room = w - ui.s(30);
                 float fs = ui.fitFont(text, FontFace::Bold, 18, room, 0.75f);
                 ui.label(ui.elide(text, FontFace::Bold, fs, room), {x + ui.s(30), y + ui.s(12)}, fs, ui.theme().text, Align::Left, FontFace::Bold,

@@ -27,6 +27,8 @@
 #include <vector>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
 #include "game/online/Clans.h"
@@ -119,8 +121,9 @@ float textW(UIContext& ui, const std::string& t, float size, FontFace face = Fon
 }
 
 void panel(UIContext& ui, const Rect& r, Color border) {
-    ui.r().fillRoundedRect(r, ui.s(14), kPanel);
-    ui.r().drawRoundedRect(r, ui.s(14), border, ui.s(1.2f));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(14), kPanel);
+    art.rim(r, ui.s(14), border, ui.s(1.2f));
 }
 
 /// A section's title in small capitals at the top of `r` (and `right`, a value at its right
@@ -136,10 +139,11 @@ float sectionTitle(UIContext& ui, const Rect& r, const std::string& t, const std
 /// A small pill (text in a rounded frame) whose left edge is `x`; returns its width (0 when it
 /// does not fit before `maxRight`).
 float pill(UIContext& ui, float x, float cy, const std::string& t, Color border, Color text, float maxRight) {
+    HudArt art(ui.r(), ui.app().resources());
     const float w = textW(ui, t, 13) + ui.s(20);
     if (x + w > maxRight) return 0.0f;
     Rect r{x, cy - ui.s(13), w, ui.s(26)};
-    ui.r().drawRoundedRect(r, ui.s(10), border, ui.s(1.2f));
+    art.rim(r, ui.s(10), border, ui.s(1.2f));
     ui.label(t, r.center(), 13, text, Align::Center, FontFace::Body, VAlign::Middle);
     return w;
 }
@@ -489,7 +493,8 @@ private:
 
     void drawHeader() {
         UIContext& ui = g_.ui;
-        ui.r().fillGradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
+        HudArt art(ui.r(), ui.app().resources());
+        art.gradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
         Vec2 tsz = drawOnlineTitle(g_, {ui.s(32), header_.center().y});
         Vec2 ssz = ui.label("Clans", {ui.s(32) + tsz.x + ui.s(18), header_.center().y + ui.s(3)}, 19, ui.theme().textDim, Align::Left, FontFace::Body,
                             VAlign::Middle);
@@ -506,11 +511,12 @@ private:
     /// the room left; nothing when it does not fit.
     void drawInfoCard(float navH) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float top = zoneA_.y + navH + ui.s(16), room = zoneA_.bottom() - top, h = ui.s(92);
         if (h > room || !g_.online.loggedIn() || !mineLoaded_) return;
         Rect card{zoneA_.x, top, zoneA_.w, h};
-        ui.r().fillRoundedRect(card, ui.s(14), Color{10, 16, 34, 215});
-        ui.r().drawRoundedRect(card, ui.s(14), ui.theme().border, ui.s(1.2f));
+        art.panel(card, ui.s(14), Color{10, 16, 34, 215});
+        art.rim(card, ui.s(14), ui.theme().border, ui.s(1.2f));
         const Json& c = at(mine_, "clan");
         const float x = card.x + ui.s(14);
         if (c.is_object()) {
@@ -649,6 +655,7 @@ private:
     /// The invitations received (accept, decline, look) and the applications sent (withdraw).
     void drawRequestsOfMine(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         panel(ui, r, ui.theme().border);
         const Json& inv = at(mine_, "invitations");
         const Json& app = at(mine_, "applications");
@@ -668,7 +675,7 @@ private:
             const std::string id = jstr(c, "id");
             Rect rr{view.x, ry, view.w - ui.s(12), rowH};
             ry += rowH + ui.s(8);
-            ui.r().fillRoundedRect(rr, ui.s(8), kRow);
+            art.panel(rr, ui.s(8), kRow);
             drawClanEmblem(ui, {rr.x + ui.s(8), rr.y + ui.s(8), ui.s(48), ui.s(48)}, clans::emblemFromJson(at(c, "emblem")));
             // The buttons first (right to left), then the texts in the room they leave.
             UIContext::ButtonStyle st;
@@ -785,6 +792,7 @@ private:
 
     void drawRanking(const Rect& body) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         static const char* kRule =
             "Points d'un clan : la somme, sur chaque niveau EXTRÊME, du meilleur résultat vérifié par le serveur de ses membres, en Solo, "
             "en Duo ou en Trio (une équipe dont tous les joueurs sont du clan).";
@@ -816,7 +824,7 @@ private:
             const int rank = jget<int>(e, "rank", 0);
             const Color rc = rank == 1 ? kGold : rank == 2 ? Color{217, 226, 242, 255} : rank == 3 ? Color{224, 160, 112, 255} : ui.theme().textDim;
             Rect rr{view.x, ry, view.w - ui.s(14), rowH};
-            if (jstr(c, "id") == mine) ui.r().fillRoundedRect(rr, ui.s(10), Color{18, 48, 74, 200});
+            if (jstr(c, "id") == mine) art.panel(rr, ui.s(10), Color{18, 48, 74, 200});
             if (clanRow("r" + jstr(c, "id"), c, rr, std::to_string(rank), rc)) openPage(jstr(c, "id"), true);
             ry += rowH + ui.s(8);
         }
@@ -855,8 +863,9 @@ private:
     /// player's role at its right (placed first: the texts take the room they leave).
     void drawBand(const Rect& band, const Json& c) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRectGradient(band, ui.s(16), Color{28, 20, 54, 240}, Color{15, 23, 48, 240});
-        ui.r().drawRoundedRect(band, ui.s(16), kViolet, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.gauge(band, ui.s(16), Color{28, 20, 54, 240}, Color{15, 23, 48, 240});
+        art.rim(band, ui.s(16), kViolet, ui.s(1.2f));
         const float em = band.h - ui.s(36);
         drawClanEmblem(ui, {band.x + ui.s(20), band.y + ui.s(18), em, em}, clans::emblemFromJson(at(c, "emblem")));
         // Buttons, right to left.
@@ -1199,6 +1208,7 @@ private:
     /// invitations sent (who, by whom, when; « Annuler »).
     void drawPending(const Rect& box, bool applications) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const auto list = clans::pendingRequests(at(page_, "requests"), applications ? "apply" : "invite");
         const std::string id = pageId_, me = g_.online.playerId();
         panel(ui, box, applications && !list.empty() ? ui.theme().warm : ui.theme().border);
@@ -1222,7 +1232,7 @@ private:
         for (const clans::PendingRequest& q : list) {
             const Rect rr{view.x, ry, view.w - ui.s(12), rowH};
             ry += rowH + ui.s(6);
-            ui.r().fillRoundedRect(rr, ui.s(8), kRow);
+            art.panel(rr, ui.s(8), kRow);
             // The avatar opens the player's profile (mouse), like everywhere.
             ui_.drawAvatar(q.avatar, q.playerId, {rr.x + ui.s(8), rr.y + ui.s(10), ui.s(40), ui.s(40)});
             const float tx = rr.x + ui.s(58), xr = rr.right() - ui.s(10);
@@ -1270,6 +1280,7 @@ private:
     /// (name an officer, hand over the chief's role, exclude), « Profil » their profile.
     void drawManageMembers(const Rect& r, const Json& c, const std::string& role) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         panel(ui, r, ui.theme().border);
         const Json& members = at(page_, "members");
         float y = sectionTitle(ui, r, "MEMBRES ET RÔLES", std::to_string(members.size()) + " / " + std::to_string(jget<int>(c, "max_members", clans::kMaxMembers)),
@@ -1288,7 +1299,7 @@ private:
             const std::string pid = jstr(p, "id"), mrole = jstr(m, "role");
             const Rect rr{view.x, ry, view.w - ui.s(12), rowH};
             ry += rowH + ui.s(6);
-            ui.r().fillRoundedRect(rr, ui.s(8), kRow);
+            art.panel(rr, ui.s(8), kRow);
             // The button first (right), then the texts in the room it leaves.
             const bool self = pid == me;
             const bool manageable = !self && ((role == "leader" && mrole != "leader") || clans::canExclude(role, mrole));
@@ -1488,12 +1499,13 @@ private:
     /// A centred box `w` × `h` on the dimmed screen.
     Rect modalBox(float w, float h) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 175});
         w = std::min(w, ui.screenW() - ui.s(40));
         h = std::min(h, ui.screenH() - ui.s(40));
         Rect box{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f, w, h};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         return box;
     }
 
@@ -1566,6 +1578,7 @@ private:
 
     void drawForm() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.pushId("form");
         const float rowH = ui.s(80), w = ui.s(900);
         const float h = ui.s(84) + 7 * rowH + ui.s(36) + ui.s(76);
@@ -1594,11 +1607,11 @@ private:
         ui.cycle("shape", {x, y + ui.s(26), fw, ui.s(44)}, "", fShape_, shapes);
         y += rowH;
         caption("Couleur de la forme");
-        ui.r().fillRoundedRect({x, y + ui.s(32), ui.s(32), ui.s(32)}, ui.s(6), clans::palette()[static_cast<size_t>(fPrimary_)].color);
+        art.panel({x, y + ui.s(32), ui.s(32), ui.s(32)}, ui.s(6), clans::palette()[static_cast<size_t>(fPrimary_)].color);
         ui.cycle("primary", {x + ui.s(44), y + ui.s(26), fw - ui.s(44), ui.s(44)}, "", fPrimary_, colors);
         y += rowH;
         caption("Couleur du cadre et du fond");
-        ui.r().fillRoundedRect({x, y + ui.s(32), ui.s(32), ui.s(32)}, ui.s(6), clans::palette()[static_cast<size_t>(fSecondary_)].color);
+        art.panel({x, y + ui.s(32), ui.s(32), ui.s(32)}, ui.s(6), clans::palette()[static_cast<size_t>(fSecondary_)].color);
         ui.cycle("secondary", {x + ui.s(44), y + ui.s(26), fw - ui.s(44), ui.s(44)}, "", fSecondary_, colors);
         y += rowH;
         std::vector<std::string> policies;

@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Easing.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -79,10 +81,11 @@ protected:
     /// The veil and the panel of `h` pixels, sliding in; returns the panel.
     /// `opaque`: over another screen (the shop's), whose texts must not show through.
     Rect cadre(UIContext& ui, float w, float h, bool opaque = false) {
+        HudArt art(ui.r(), ui.app().resources());
         const float k = std::min(1.0f, t_ / 0.2f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
         const Rect panel{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f + (1.0f - applyEase(Ease::OutCubic, k)) * ui.s(24), w, h};
-        if (opaque) ui.r().fillRoundedRect(panel, ui.s(18), Color{9, 13, 28, 255});
+        if (opaque) art.panel(panel, ui.s(18), Color{9, 13, 28, 255});
         ui.panel(panel, true, 18);
         return panel;
     }
@@ -106,6 +109,7 @@ public:
     void render(float /*alpha*/) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Partie* p = partie();
         Base* b = base();
         GameWorld* world = game_.world();
@@ -177,8 +181,8 @@ public:
         // The grid: the plot as it is, each cell a stop.
         const float gw = cols * cell, gh = rows * cell;
         const float gx = std::floor(panel.x + (W - gw) * 0.5f), gy = std::floor(y);
-        ui.r().fillRoundedRect({gx - ui.s(6), gy - ui.s(6), gw + ui.s(12), gh + ui.s(12)}, ui.s(8), Color{20, 16, 48, 245});
-        ui.r().fillRect({gx, gy + gh - std::max(2.0f, cell * 0.08f), gw, std::max(2.0f, cell * 0.08f)}, kOr.withAlphaF(0.55f));
+        art.panel({gx - ui.s(6), gy - ui.s(6), gw + ui.s(12), gh + ui.s(12)}, ui.s(8), Color{20, 16, 48, 245});
+        art.flat({gx, gy + gh - std::max(2.0f, cell * 0.08f), gw, std::max(2.0f, cell * 0.08f)}, 0.0f, kOr.withAlphaF(0.55f));
         auto cellRect = [&](int cx, int row) { return Rect{gx + cx * cell, gy + (rows - 1 - row) * cell, cell, cell}; };
         int sur = -1, surRow = -1;  // the cell the keys or the mouse are on
         int pressX = -1, pressRow = -1;
@@ -188,7 +192,7 @@ public:
                 const Rect r = cellRect(cx, row);
                 const bool act = ui.hotspot(id, r) && ouvert();
                 const bool here = ui.usingPointer() ? ui.mouseOver(r) : ui.focused(id);
-                ui.r().drawRect(r, here ? kCyan : kBord.withAlphaF(0.45f), here ? std::max(1.0f, ui.s(2)) : 1.0f);
+                art.rim(r, 0.0f, here ? kCyan : kBord.withAlphaF(0.45f), here ? std::max(1.0f, ui.s(2)) : 1.0f);
                 if (here) {
                     sur = cx;
                     surRow = row;
@@ -207,7 +211,7 @@ public:
             for (const outremonde::ImagePiece& im : outremonde::imagesPiece(*b, i, t_, r))
                 if (auto tex = ui.app().resources().texture(im.atelier ? outremonde::kAtelierSheet : outremonde::kMeublesSheet))
                     ui.r().drawTexture(*tex, &im.src, im.dst, held ? Color{255, 240, 200, 255} : Color::white());
-            if (held) ui.r().drawRoundedRect(r, ui.s(4), kOr, std::max(1.0f, ui.s(2.5f)));
+            if (held) art.rim(r, ui.s(4), kOr, std::max(1.0f, ui.s(2.5f)));
         }
         // Where the piece chosen would come to rest from the cell pointed at.
         const Meuble* enMain = tenu_ >= 0 ? outremonde::meuble(b->etat.meubles[static_cast<size_t>(tenu_)].id) : choix_.empty() ? nullptr : outremonde::meuble(choix_);
@@ -219,9 +223,9 @@ public:
             if (at >= 0) {
                 const Rect r{gx + sur * cell, gy + (rows - at - enMain->h) * cell, enMain->w * cell, enMain->h * cell};
                 meubleImage(ui, enMain->id, enMain->w, enMain->h, r, t_, Color{255, 255, 255, 120});
-                ui.r().drawRoundedRect(r, ui.s(4), ui.theme().success, std::max(1.0f, ui.s(2)));
+                art.rim(r, ui.s(4), ui.theme().success, std::max(1.0f, ui.s(2)));
             } else {
-                ui.r().drawRoundedRect(cellRect(sur, surRow), ui.s(4), ui.theme().danger, std::max(1.0f, ui.s(2.5f)));
+                art.rim(cellRect(sur, surRow), ui.s(4), ui.theme().danger, std::max(1.0f, ui.s(2.5f)));
             }
         }
         y = gy + gh + gap;
@@ -358,6 +362,7 @@ public:
     void render(float /*alpha*/) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Partie* p = partie();
         Base* b = base();
         if (!p || !b || !p->coffreOuvert || b->coffreOuvert() < 0 || game_.outremondeLeaving()) {
@@ -422,7 +427,7 @@ public:
                 outremondeCase(ui, cat, pile, r, here, tenu_ == i && tenuDans_ == which, which == 1 && !pile.vide() && std::find(p->etat.barre.begin(), p->etat.barre.end(), pile.id) != p->etat.barre.end(), t_);
                 // A slot « en trop » (a bonus of slots gone): to empty, nothing goes in — drawn as the pause's bag draws it.
                 const bool trop = i >= c.accueil();
-                if (trop && !(tenu_ == i && tenuDans_ == which)) ui.r().drawRoundedRect(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));
+                if (trop && !(tenu_ == i && tenuDans_ == which)) art.rim(r, r.w * 0.14f, ui.theme().warm, std::max(1.0f, r.w * 0.03f));
                 if (here) montre = &pile, montreTrop = trop;
                 if (act) {
                     pressDans = which;
@@ -610,6 +615,7 @@ public:
     void render(float /*alpha*/) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Partie* p = partie();
         Base* b = base();
         GameWorld* world = game_.world();
@@ -665,8 +671,8 @@ public:
             if (ui.focused(id) || pressed) choix_ = i;
             chosenNow = chosenNow || pressed;
             const bool here = choix_ == i;
-            ui.r().fillRoundedRect(row, ui.s(10), (here ? Color{30, 44, 78, 255} : Color{16, 22, 44, 255}).withAlphaF(0.9f));
-            if (ui.focused(id)) ui.r().drawRoundedRect(row, ui.s(10), kOr, std::max(1.0f, ui.s(2.5f)));
+            art.panel(row, ui.s(10), (here ? Color{30, 44, 78, 255} : Color{16, 22, 44, 255}).withAlphaF(0.9f));
+            if (ui.focused(id)) art.rim(row, ui.s(10), kOr, std::max(1.0f, ui.s(2.5f)));
             const bool open = b->recetteOuverte(r);
             const float ic = rowH - ui.s(8);
             outremondeCase(ui, cat, Pile{r.produit, 1}, {row.x + ui.s(4), row.y + ui.s(4), ic, ic}, false, false, false, t_);

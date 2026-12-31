@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/FilmCatalog.h"
 
 #include <algorithm>
@@ -296,6 +298,7 @@ std::vector<FilmEntry> FilmList::shown() const {
 
 void FilmList::draw(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
     t_ += g_.app.frameTime() / 1000.0f;
     ui.pushId(forPlayer_ ? "films_player" : "films");
@@ -342,11 +345,11 @@ void FilmList::draw(const Rect& r) {
         const FilmRowLayout L = layoutFilmRow(ui, row, e, forPlayer_);
         const bool visible = !(row.bottom() < list.y || row.y > list.bottom());
         if (visible) {
-            rr.fillRoundedRect(row, ui.s(10), Color{18, 26, 50, 235});
+            art.panel(row, ui.s(10), Color{18, 26, 50, 235});
             // The thumbnail, covering its frame (its own aspect kept, cropped).
-            rr.fillRoundedRect(L.thumb, ui.s(6), Color{6, 8, 18, 255});
+            art.panel(L.thumb, ui.s(6), Color{6, 8, 18, 255});
             if (e.thumb.empty()) {
-                rr.fillRoundedRect(L.thumb, ui.s(6), Color{255, 247, 232, 255});  // the tutorial's cream world, Bip
+                art.panel(L.thumb, ui.s(6), Color{255, 247, 232, 255});  // the tutorial's cream world, Bip
                 drawBip(rr, L.thumb.center(), L.thumb.h * 0.55f, t_);
             } else if (TexturePtr tex = g_.app.resources().exists(e.thumb) ? g_.app.resources().texture(e.thumb, true) : nullptr;
                        tex && tex->width() > 0 && tex->height() > 0) {
@@ -357,7 +360,7 @@ void FilmList::draw(const Rect& r) {
                 else src = {0, (tht - tw / want) * 0.5f, tw, tw / want};
                 rr.drawTexture(*tex, &src, L.thumb, (!forPlayer_ || e.unlocked) ? Color::white() : Color{90, 90, 110, 255});
             }
-            rr.drawRoundedRect(L.thumb, ui.s(6), ui.theme().border, ui.s(1));
+            art.rim(L.thumb, ui.s(6), ui.theme().border, ui.s(1));
             {
                 i18n::Verbatim asShown;  // measured and shortened as translated by the layout
                 ui.label(L.titleShown, {L.title.x, L.title.center().y}, L.titlePx / ui.s(1.0f), ui.theme().text, Align::Left, FontFace::Bold,
@@ -370,7 +373,7 @@ void FilmList::draw(const Rect& r) {
         }
         if (forPlayer_ && !e.unlocked) {  // locked: a mark, not a button (its row says why)
             if (visible) {
-                rr.drawRoundedRect(L.button, ui.s(8), ui.theme().textDim, ui.s(1));
+                art.rim(L.button, ui.s(8), ui.theme().textDim, ui.s(1));
                 ui.label(L.buttonText, L.button.center(), 16, ui.theme().textDim, Align::Center, FontFace::Bold, VAlign::Middle);
             }
             continue;

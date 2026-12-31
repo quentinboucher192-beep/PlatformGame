@@ -4,6 +4,7 @@
 #include <cmath>
 #include <map>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/physics/PhysicsWorld.h"
 #include "engine/resources/ResourceManager.h"
@@ -315,8 +316,9 @@ void drawLairPassage(UIContext& ui, const Rect& r, float k, const LairPassage& p
 }
 
 void hudBox(UIContext& ui, const Rect& r) {
-    ui.r().fillRoundedRect(r, ui.s(12), kHudFill);
-    ui.r().drawRoundedRect(r, ui.s(12), Color{255, 255, 255, 50}, ui.s(1));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(12), kHudFill);
+    art.rim(r, ui.s(12), Color{255, 255, 255, 50}, ui.s(1));
 }
 
 // ------------------------------------------------------------------------------------ panels
@@ -352,6 +354,7 @@ ZoneColumns zoneColumns(const ZoneTable& t, float width) {
 }
 
 void drawZoneTable(UIContext& ui, const Rect& r, float k, const ZoneTable& t) {
+    HudArt art(ui.r(), ui.app().resources());
     const float pad = ui.s(14) * k, iw = r.w - pad * 2, x = r.x + pad;
     float y = r.y + pad;
     fit(ui, t.title, {x, y + ui.s(11) * k}, 18 * k, iw, kGold, FontFace::Bold);  // 2.75.5: « · » is not in the titles' font
@@ -381,15 +384,15 @@ void drawZoneTable(UIContext& ui, const Rect& r, float k, const ZoneTable& t) {
         }
         const ZoneRow& row = t.rows[i];
         const Rect rr{x, y, iw, rowH - ui.s(3) * k};
-        ui.r().fillRoundedRect(rr, ui.s(6) * k, row.me ? Color{42, 42, 90, 240} : Color{22, 29, 66, 230});
+        art.panel(rr, ui.s(6) * k, row.me ? Color{42, 42, 90, 240} : Color{22, 29, 66, 230});
         const float cy = rr.center().y;
         fit(ui, row.name, {x + c.x[0] + ui.s(6) * k, cy}, 14 * k, c.w[0] - gap - ui.s(6) * k, row.me ? kGold : row.color, FontFace::Bold, Align::Left, true);
         // The share: a bar and its percentage (measured first, at the bar's right).
         const std::string pct = std::to_string(static_cast<int>(std::lround(share[i] * 100.0f))) + " %";
         const float pw = std::min(textW(ui, "100 %", 13 * k, FontFace::Bold), c.w[1] * 0.45f);
         const float bw = std::max(0.0f, c.w[1] - gap - pw - ui.s(6) * k), bh = ui.s(8) * k;
-        ui.r().fillRoundedRect({x + c.x[1], cy - bh * 0.5f, bw, bh}, bh * 0.5f, Color{58, 42, 58, 255});
-        if (share[i] > 0.0f) ui.r().fillRoundedRect({x + c.x[1], cy - bh * 0.5f, bw * std::clamp(share[i], 0.0f, 1.0f), bh}, bh * 0.5f, kOrange);
+        art.panel({x + c.x[1], cy - bh * 0.5f, bw, bh}, bh * 0.5f, Color{58, 42, 58, 255});
+        if (share[i] > 0.0f) art.panel({x + c.x[1], cy - bh * 0.5f, bw * std::clamp(share[i], 0.0f, 1.0f), bh}, bh * 0.5f, kOrange);
         fit(ui, pct, {x + c.x[1] + c.w[1] - gap, cy}, 13 * k, pw, kText, FontFace::Bold, Align::Right, true);
         const int values[4] = {row.damage, row.support, row.mechanisms, row.objectives};
         for (int v = 0; v < 4; ++v)
@@ -409,7 +412,7 @@ float zoneTableHeight(UIContext& ui, const ZoneTable& t, float width, float k) {
 }
 
 void drawGroup(UIContext& ui, const Rect& r, float k, const Group& g) {
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     hudBox(ui, r);
     const float pad = ui.s(10) * k, iw = r.w - pad * 2, x = r.x + pad;
     fit(ui, g.title, {x, r.y + pad + ui.s(9) * k}, 14 * k, iw, kText, FontFace::Bold, Align::Left, true);
@@ -438,8 +441,8 @@ void drawGroup(UIContext& ui, const Rect& r, float k, const Group& g) {
         }
         const Color hc = hp > 0.6f ? kGreen : hp > 0.3f ? kGold : kOrange;
         const float bh = std::min(ui.s(8) * k, rowH * 0.4f);
-        rr.fillRoundedRect({barX, cy - bh * 0.5f, barW, bh}, bh * 0.5f, Color{58, 42, 58, 255});
-        if (row.playing && hp > 0.0f) rr.fillRoundedRect({barX, cy - bh * 0.5f, barW * hp, bh}, bh * 0.5f, hc);
+        art.panel({barX, cy - bh * 0.5f, barW, bh}, bh * 0.5f, Color{58, 42, 58, 255});
+        if (row.playing && hp > 0.0f) art.panel({barX, cy - bh * 0.5f, barW * hp, bh}, bh * 0.5f, hc);
         fit(ui, row.state, {r.right() - pad, cy}, fs * 0.94f, stateW, row.stateColor, FontFace::Body, Align::Right);
         y += rowH;
     }
@@ -447,6 +450,7 @@ void drawGroup(UIContext& ui, const Rect& r, float k, const Group& g) {
 }
 
 Rect drawPassagePrompt(UIContext& ui, const Rect& over, const std::string& text, const std::vector<Rect>& avoid) {
+    HudArt art(ui.r(), ui.app().resources());
     const float margin = ui.s(16), pad = ui.s(10), gap = ui.s(8);
     const float room = std::max(ui.s(60), ui.screenW() - margin * 2.0f);
     // drawHint's parts: the key, a gap, its text (Body, 0.62 of the key's height), measured before anything is drawn.
@@ -465,8 +469,8 @@ Rect drawPassagePrompt(UIContext& ui, const Rect& over, const std::string& text,
     for (const float want : {over.y - bh - gap, over.bottom() + gap}) {
         const Rect box{x, std::clamp(want, margin, std::max(margin, ui.screenH() - margin - bh)), w, bh};
         if (std::any_of(avoid.begin(), avoid.end(), [&](const Rect& a) { return a.intersects(box); })) continue;
-        ui.r().fillRoundedRect(box, ui.s(10), Color{6, 10, 22, 200});
-        ui.r().drawRoundedRect(box, ui.s(10), kGold.withAlpha(160), ui.s(1.5f));
+        art.panel(box, ui.s(10), Color{6, 10, 22, 200});
+        art.rim(box, ui.s(10), kGold.withAlpha(160), ui.s(1.5f));
         Glyphs::drawHint(ui, Action::Interact, text, {box.x + pad, box.center().y}, h);
         return box;
     }
@@ -507,6 +511,7 @@ void drawObjectives(UIContext& ui, const Rect& r, float k, const std::string& ti
 }
 
 std::vector<Rect> drawAlerts(UIContext& ui, const Rect& r, float k, const std::vector<Line>& alerts) {
+    HudArt art(ui.r(), ui.app().resources());
     std::vector<Rect> out;
     float y = r.y;
     const float pad = ui.s(10) * k, fs = 13.0f * k, lineH = ui.s(18) * k;
@@ -514,8 +519,8 @@ std::vector<Rect> drawAlerts(UIContext& ui, const Rect& r, float k, const std::v
         const auto lines = wrap(ui, a.text, FontFace::Body, fs, r.w - pad * 2 - ui.s(4) * k, 2);
         const float h = static_cast<float>(lines.size()) * lineH + pad;
         if (y + h > r.bottom()) break;  // never past its box
-        ui.r().fillRoundedRect({r.x, y, r.w, h}, ui.s(8) * k, Color{20, 14, 18, 220});
-        ui.r().fillRect({r.x, y, ui.s(4) * k, h}, a.color);
+        art.panel({r.x, y, r.w, h}, ui.s(8) * k, Color{20, 14, 18, 220});
+        art.flat({r.x, y, ui.s(4) * k, h}, 0.0f, a.color);
         drawLines(ui, lines, {r.x + pad + ui.s(4) * k, y + pad * 0.5f}, fs, lineH, kText);
         out.push_back({r.x, y, r.w, h});
         y += h + ui.s(6) * k;
@@ -524,11 +529,12 @@ std::vector<Rect> drawAlerts(UIContext& ui, const Rect& r, float k, const std::v
 }
 
 void drawDanger(UIContext& ui, const Rect& r, float k, const std::string& text) {
+    HudArt art(ui.r(), ui.app().resources());
     // The band takes the width its text needs, centred in its area (never wider).
     const float tw = std::min(textW(ui, text, 20 * k, FontFace::Bold) + ui.s(40) * k, r.w);
     const Rect band{r.center().x - tw * 0.5f, r.y, tw, r.h};
-    ui.r().fillRoundedRect(band, ui.s(8) * k, Color{120, 20, 20, 210});
-    ui.r().drawRoundedRect(band, ui.s(8) * k, kDanger, ui.s(2) * k);
+    art.panel(band, ui.s(8) * k, Color{120, 20, 20, 210});
+    art.rim(band, ui.s(8) * k, kDanger, ui.s(2) * k);
     fit(ui, text, band.center(), 20 * k, band.w - ui.s(24) * k, Color{255, 200, 200, 255}, FontFace::Bold, Align::Center);
 }
 
@@ -545,13 +551,14 @@ Color clockColor(const RaidClock& c, Color normal, float time) {
 }
 
 void drawTimer(UIContext& ui, const Rect& r, float k, const RaidClock& raid, float zoneSeconds) {
+    HudArt art(ui.r(), ui.app().resources());
     hudBox(ui, r);
     const float pad = ui.s(10) * k, iconS = ui.s(28) * k;
     const float bigH = ui.s(34) * k, smallH = ui.s(16) * k;
     const float top = r.y + pad, rowY = top + bigH * 0.5f;
     // The clock of the levels' timer, then the time in its font (fitted to what is left).
     const Color col = clockColor(raid, ui.theme().text, ui.time());
-    if (raid.urgent()) ui.r().drawRoundedRect(r, ui.s(10) * k, col.withAlpha(200), ui.s(2) * k);  // its last minute
+    if (raid.urgent()) art.rim(r, ui.s(10) * k, col.withAlpha(200), ui.s(2) * k);  // its last minute
     ui.icon("ui/icons_hud.png", 6, 16, {r.x + pad, rowY - iconS * 0.5f, iconS, iconS}, Color{255, 255, 255, 200});
     const float tx = r.x + pad + iconS + ui.s(8) * k, room = r.right() - pad - tx;
     const std::string big = LevelTimer::format(raid.deadline ? raid.left() : std::max(0.0f, raid.now), false);
@@ -576,17 +583,18 @@ void drawTimer(UIContext& ui, const Rect& r, float k, const RaidClock& raid, flo
 }
 
 void drawLineBox(UIContext& ui, const Rect& r, float k, const std::string& text, Color textColor, bool test) {
+    HudArt art(ui.r(), ui.app().resources());
     const float w = std::min(textW(ui, text, 13 * k, test ? FontFace::Bold : FontFace::Body) + ui.s(24) * k, r.w);
     // Anchored on the side of the screen it is nearest to.
     const bool right = r.center().x > ui.screenW() * 0.5f;
     const Rect box{right ? r.right() - w : r.x, r.y, w, r.h};
-    ui.r().fillRoundedRect(box, ui.s(10) * k, test ? Color{120, 20, 40, 230} : kHudFill);
-    if (test) ui.r().drawRoundedRect(box, ui.s(10) * k, kGold, ui.s(1.5f) * k);
+    art.panel(box, ui.s(10) * k, test ? Color{120, 20, 40, 230} : kHudFill);
+    if (test) art.rim(box, ui.s(10) * k, kGold, ui.s(1.5f) * k);
     fit(ui, text, {box.x + ui.s(12) * k, box.center().y}, 13 * k, box.w - ui.s(24) * k, textColor, test ? FontFace::Bold : FontFace::Body);
 }
 
 void drawHeartBar(UIContext& ui, const Rect& r, float k, const HeartBar& h) {
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     hudBox(ui, r);
     const float pad = ui.s(10) * k, x = r.x + pad, w = r.w - pad * 2;
     // The top row: its phase at the right (measured first), the title in what is left.
@@ -597,16 +605,16 @@ void drawHeartBar(UIContext& ui, const Rect& r, float k, const HeartBar& h) {
     // The bar: what is left (gold), this group's part (green) and the others' (violet) at its right.
     const Rect bar{x, r.y + pad + ui.s(14) * k, w, ui.s(9) * k};
     const float rad = bar.h * 0.5f;
-    rr.fillRoundedRect(bar, rad, Color{50, 36, 60, 255});
+    art.panel(bar, rad, Color{50, 36, 60, 255});
     const float left = std::clamp(h.left, 0.0f, 1.0f);
-    if (left > 0.0f) rr.fillRoundedRect({bar.x, bar.y, bar.w * left, bar.h}, rad, kGold);
+    if (left > 0.0f) art.panel({bar.x, bar.y, bar.w * left, bar.h}, rad, kGold);
     const float ox = bar.x + bar.w * left;
     const float ow = std::clamp(bar.w * h.own, 0.0f, std::max(0.0f, bar.right() - ox));
-    if (ow > 0.0f) rr.fillRect({ox, bar.y, ow, bar.h}, Color{124, 240, 168, 200});
+    if (ow > 0.0f) art.flat({ox, bar.y, ow, bar.h}, 0.0f, Color{124, 240, 168, 200});
     const float vw = std::clamp(bar.w * h.others, 0.0f, std::max(0.0f, bar.right() - ox - ow));
-    if (vw > 0.0f) rr.fillRect({ox + ow, bar.y, vw, bar.h}, Color{180, 108, 255, 170});
+    if (vw > 0.0f) art.flat({ox + ow, bar.y, vw, bar.h}, 0.0f, Color{180, 108, 255, 170});
     for (float t : {0.25f, 0.5f, 0.75f})
-        rr.fillRect({bar.x + bar.w * t - ui.s(1) * k, bar.y - ui.s(2) * k, ui.s(2) * k, bar.h + ui.s(4) * k}, Color{255, 255, 255, 90});
+        art.flat({bar.x + bar.w * t - ui.s(1) * k, bar.y - ui.s(2) * k, ui.s(2) * k, bar.h + ui.s(4) * k}, 0.0f, Color{255, 255, 255, 90});
     // The line under it, in the room left at the bottom of the box.
     const float lineY = (bar.bottom() + r.bottom()) * 0.5f;
     fit(ui, h.sub, {x, lineY}, 12 * k, w, kDim);
@@ -807,6 +815,7 @@ bool Minimap::ensure(UIContext& ui, ResourceManager& res, const GameWorld& w) {
 }
 
 void Minimap::drawTerrain(UIContext& ui, const GameWorld& w, const Rect& dst, const Rect& win, const std::vector<MagmaArea>& magma) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const Rect src{(win.x - bounds_.x) / kTexel, (win.y - bounds_.y) / kTexel, win.w / kTexel, win.h / kTexel};
     r.drawTexture(*terrain_, &src, dst);
@@ -817,7 +826,7 @@ void Minimap::drawTerrain(UIContext& ui, const GameWorld& w, const Rect& dst, co
     for (const Collider& c : w.physics().colliders())
         if (c.dynamic && (c.tags & ColliderTag::Moving) && c.enabled) {
             const Rect m = at(c.box);
-            r.fillRect({m.x, m.y, std::max(2.0f, m.w), std::max(2.0f, std::min(m.h, ui.s(3)))}, Color{230, 200, 150, 255});
+            art.flat({m.x, m.y, std::max(2.0f, m.w), std::max(2.0f, std::min(m.h, ui.s(3)))}, 0.0f, Color{230, 200, 150, 255});
         }
     // The magma's area: hatched faintly, pulsing before it rises, bright while it is up.
     for (const MagmaArea& m : magma) {
@@ -833,13 +842,14 @@ void Minimap::drawTerrain(UIContext& ui, const GameWorld& w, const Rect& dst, co
                     r.drawTexture(*atlas_, &src, {x, y, ww, hh}, Color{255, 255, 255, alpha});
                 }
         } else {
-            r.fillRect(d, Color{255, 74, 42, alpha});
+            art.flat(d, 0.0f, Color{255, 74, 42, alpha});
         }
     }
     r.popClip();
 }
 
 void Minimap::drawMarks(UIContext& ui, const Rect& dst, const Rect& win, const std::vector<Mark>& marks, float size) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const float sx = dst.w / win.w, sy = dst.h / win.h;
     r.pushClip(dst);
@@ -862,13 +872,12 @@ void Minimap::drawMarks(UIContext& ui, const Rect& dst, const Rect& win, const s
                 const Vec2 c = p.rect.center();
                 if (p.edge) {
                     // Out of the window: its mark at the map's edge, an arrow beyond it toward the ally (outlined dark).
-                    const Vec2 n{-p.dir.y, p.dir.x};
                     const Vec2 base = c + p.dir * (s * 0.5f);
                     const float o = ui.s(1.5f);
-                    r.fillTriangle(base + p.dir * (s * 0.5f + o), base + n * (s * 0.32f + o), base - n * (s * 0.32f + o), Color{10, 8, 18, 230});
-                    r.fillTriangle(base + p.dir * (s * 0.5f - o), base + n * (s * 0.32f - o), base - n * (s * 0.32f - o), m.tint);
+                    art.spike(base, base + p.dir * (s * 0.5f + o), 2.0f * (s * 0.32f + o), Color{10, 8, 18, 230});
+                    art.spike(base, base + p.dir * (s * 0.5f - o), 2.0f * (s * 0.32f - o), m.tint);
                 } else {
-                    r.drawRing(c, s * (0.55f + 0.35f * (1.0f - blink)), ui.s(2.0f), m.tint.withAlphaF(0.3f + 0.5f * blink));
+                    art.ring(c, s * (0.55f + 0.35f * (1.0f - blink)), ui.s(2.0f), m.tint.withAlphaF(0.3f + 0.5f * blink));
                 }
                 r.drawTexture(*atlas_, cell, p.rect, m.tint.withAlphaF(0.45f + 0.55f * blink));
                 continue;
@@ -890,6 +899,7 @@ void Minimap::drawLegend(UIContext& ui, const std::vector<LegendItem>& items, fl
 
 void Minimap::drawSmall(UIContext& ui, ResourceManager& res, const GameWorld& w, const Rect& r, float k, const std::string& title,
                         const std::vector<Mark>& marks, const std::vector<MagmaArea>& magma, Vec2 focus) {
+                            HudArt art(ui.r(), ui.app().resources());
     const bool ready = ensure(ui, res, w);  // before any clip: it draws into its own texture
     hudBox(ui, r);
     const float pad = ui.s(10) * k, rowY = r.y + ui.s(13) * k;
@@ -905,7 +915,7 @@ void Minimap::drawSmall(UIContext& ui, ResourceManager& res, const GameWorld& w,
     }
     fit(ui, title, {top.title.x, rowY}, 12 * k, top.title.w, Color{200, 192, 208, 255});
     const Rect strip{r.x + pad, r.y + ui.s(26) * k, r.w - pad * 2, r.bottom() - pad * 0.8f - (r.y + ui.s(26) * k)};
-    ui.r().fillRoundedRect(strip, ui.s(6) * k, Color{20, 12, 18, 255});
+    art.panel(strip, ui.s(6) * k, Color{20, 12, 18, 255});
     if (!ready || strip.w <= 0.0f || strip.h <= 0.0f) return;
     // The whole zone when it fits the strip's height, else a window around the player.
     const Rect b = bounds_;
@@ -925,18 +935,18 @@ void Minimap::drawSmall(UIContext& ui, ResourceManager& res, const GameWorld& w,
     // When it shows a part of the zone: where that part is along it (a thin bar under the strip).
     if (win.w < b.w - 1.0f) {
         const float bx = strip.x, bw = strip.w, by = strip.bottom() - ui.s(3) * k;
-        ui.r().fillRect({bx, by, bw, ui.s(3) * k}, Color{60, 50, 70, 200});
-        ui.r().fillRect({bx + (win.x - b.x) / b.w * bw, by, std::max(ui.s(6), win.w / b.w * bw), ui.s(3) * k}, kGold);
+        art.flat({bx, by, bw, ui.s(3) * k}, 0.0f, Color{60, 50, 70, 200});
+        art.flat({bx + (win.x - b.x) / b.w * bw, by, std::max(ui.s(6), win.w / b.w * bw), ui.s(3) * k}, 0.0f, kGold);
     }
 }
 
 void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w, const Rect& r, const std::string& title, const std::string& header,
                         Color headerColor, const std::vector<Mark>& marks, const std::vector<MagmaArea>& magma, Vec2 focus, float pan,
                         const std::vector<ZoneChip>& zones, const std::string& closeHint, bool framed) {
+                            HudArt art(ui.r(), ui.app().resources());
     const bool ready = ensure(ui, res, w);
-    Renderer& rr = ui.r();
     if (framed) {
-        rr.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 150});
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 10, 150});
         ui.panel(r, true, 16);
     }
     const float pad = framed ? ui.s(24) : 0.0f, x = r.x + pad, iw = r.w - pad * 2;
@@ -983,8 +993,8 @@ void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w,
         bottom -= h;
         for (auto& [c, z] : chips) {
             const Rect cr{c.x, bottom + c.y, c.w, c.h};
-            rr.fillRoundedRect(cr, ui.s(10), z->here ? Color{60, 44, 20, 240} : Color{26, 33, 72, 245});
-            rr.drawRoundedRect(cr, ui.s(10), z->here ? kGold : z->color.withAlpha(140), ui.s(z->here ? 2.0f : 1.0f));
+            art.panel(cr, ui.s(10), z->here ? Color{60, 44, 20, 240} : Color{26, 33, 72, 245});
+            art.rim(cr, ui.s(10), z->here ? kGold : z->color.withAlpha(140), ui.s(z->here ? 2.0f : 1.0f));
             if (twoLines) {
                 fit(ui, i18n::keep(i18n::tr(z->name) + " · " + i18n::tr(z->state)), {cr.center().x, cr.y + ui.s(16)}, 14, cr.w - ui.s(16), z->here ? kGold : z->color, FontFace::Bold,
                     Align::Center);
@@ -1012,20 +1022,20 @@ void Minimap::drawLarge(UIContext& ui, ResourceManager& res, const GameWorld& w,
     Rect win{b.x, b.y, std::min(b.w, mapArea.w / scale), b.h};
     if (win.w < b.w) win.x = std::clamp(focus.x - win.w * 0.5f + pan, b.x, b.right() - win.w);
     const Rect dst{mapArea.center().x - win.w * scale * 0.5f, mapArea.center().y - b.h * scale * 0.5f, win.w * scale, b.h * scale};
-    rr.fillRect(dst.expanded(ui.s(2)), Color{40, 30, 40, 255});
+    art.flat(dst.expanded(ui.s(2)), 0.0f, Color{40, 30, 40, 255});
     drawTerrain(ui, w, dst, win, magma);
     drawMarks(ui, dst, win, marks, ui.s(24));
     if (windowed) {
         const float ok = std::min(area.w / b.w, overviewH / b.h);
         const Rect ov{area.center().x - b.w * ok * 0.5f, area.bottom() - overviewH, b.w * ok, b.h * ok};
         drawTerrain(ui, w, ov, b, magma);
-        rr.drawRect({ov.x + (win.x - b.x) * ok, ov.y, win.w * ok, ov.h}, kGold, ui.s(2));
+        art.rim({ov.x + (win.x - b.x) * ok, ov.y, win.w * ok, ov.h}, 0.0f, kGold, ui.s(2));
         const float blink = 0.5f + 0.5f * std::sin(ui.time() * 7.0f);
         for (const Mark& m : marks) {
             const Vec2 at{ov.x + (m.at.x - b.x) * ok, ov.y + (m.at.y - b.y) * ok};
-            if (m.icon == Icon::Me) rr.fillCircle(at, ui.s(3), kGold);
+            if (m.icon == Icon::Me) art.dot(at, ui.s(3), kGold);
             // Allies down (docs/RAIDS.md): the allies down on the overview too (wherever the window is), blinking in their colour.
-            if (m.icon == Icon::AllyDown) rr.fillCircle(at, ui.s(3), m.tint.withAlphaF(0.45f + 0.55f * blink));
+            if (m.icon == Icon::AllyDown) art.dot(at, ui.s(3), m.tint.withAlphaF(0.45f + 0.55f * blink));
         }
     }
 }

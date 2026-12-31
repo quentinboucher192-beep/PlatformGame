@@ -12,6 +12,8 @@
 #include <tuple>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
 #include "game/GameServices.h"
@@ -247,6 +249,7 @@ void LevelEditorScene::restoreFromServer(const LiveSession::Rejection& r) {
 
 void LevelEditorScene::drawPresence(const Rect& area) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (!live_ || !liveUi_) return;
     ui.pushId("presence");
     // Sync state first (right), the avatars on its left.
@@ -273,15 +276,15 @@ void LevelEditorScene::drawPresence(const Rect& area) {
         x -= av;
         Rect r{x, area.center().y - av * 0.5f, av, av};
         liveUi_->drawAvatar(it->avatar, it->id, r);
-        ui.r().drawRing(r.center(), av * 0.5f + ui.s(1), ui.s(2.5f), it->color);
-        if (followId_ == it->id) ui.r().drawRing(r.center(), av * 0.5f + ui.s(5), ui.s(1.5f), Color::white());
+        art.ring(r.center(), av * 0.5f + ui.s(1), ui.s(2.5f), it->color);
+        if (followId_ == it->id) art.ring(r.center(), av * 0.5f + ui.s(5), ui.s(1.5f), Color::white());
         // Click: follow this member's view (again: stop).
         if (!it->me && ui.mouseClicked(r)) followId_ = followId_ == it->id ? std::string{} : it->id;
         if (ui.mouseOver(r)) {
             std::string tip = it->name + (it->me ? " (vous)" : followId_ == it->id ? " · suivi (clic : arrêter)" : " · clic : suivre sa vue");
             float tw = ui.text().measure(tip, FontFace::Body, ui.s(14)).x + ui.s(16);
             Rect tr{std::min(r.x, ui.screenW() - tw - ui.s(8)), r.bottom() + ui.s(6), tw, ui.s(26)};
-            ui.r().fillRoundedRect(tr, ui.s(6), Color{6, 10, 24, 240});
+            art.panel(tr, ui.s(6), Color{6, 10, 24, 240});
             ui.label(tip, tr.center(), 14, ui.theme().text, Align::Center, FontFace::Body, VAlign::Middle);
         }
         x -= ui.s(6);
@@ -293,6 +296,7 @@ void LevelEditorScene::drawLiveOverlay(const Rect& vp) {
     liveFeedRect_ = {};
     if (!live_) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     WorldView view = cam_.view(vp);
     r.setView(view);
@@ -314,11 +318,11 @@ void LevelEditorScene::drawLiveOverlay(const Rect& vp) {
             Vec2 c = view.toScreen(*p.cursor);
             if (!vp.contains(c)) continue;
             float s = ui.s(14);
-            r.fillTriangle(c, c + Vec2{0, s * 1.3f}, c + Vec2{s * 0.9f, s * 0.9f}, p.color);
+            HudArt(r).spike(c + Vec2{s * 0.45f, s * 1.1f}, c, s * 0.98f, p.color);  // their pointer
             std::string tag = p.name + (p.activity.empty() ? "" : " · " + p.activity);
             float tw = ui.text().measure(tag, FontFace::Body, ui.s(13)).x + ui.s(12);
             Rect tr{c.x + s, c.y + s, tw, ui.s(22)};
-            r.fillRoundedRect(tr, ui.s(6), p.color.withAlphaF(0.85f));
+            art.panel(tr, ui.s(6), p.color.withAlphaF(0.85f));
             ui.label(tag, tr.center(), 13, Color{8, 10, 20, 255}, Align::Center, FontFace::Body, VAlign::Middle);
         }
     }
@@ -351,8 +355,8 @@ void LevelEditorScene::drawLiveOverlay(const Rect& vp) {
         float lw = std::min({vp.w * 0.5f, maxW, ui.text().measure(line, FontFace::Body, ui.s(14)).x + ui.s(24)});
         Rect lr{vp.x + ui.s(12), y - ui.s(26), lw, ui.s(24)};
         liveFeedRect_ = liveFeedRect_.w > 0.0f ? liveFeedRect_.united(lr) : lr;
-        r.fillRoundedRect(lr, ui.s(6), Color{6, 10, 24, static_cast<uint8_t>(225 * alpha)});
-        r.fillRect({lr.x, lr.y + ui.s(4), ui.s(3), lr.h - ui.s(8)}, color.withAlphaF(alpha));
+        art.panel(lr, ui.s(6), Color{6, 10, 24, static_cast<uint8_t>(225 * alpha)});
+        art.flat({lr.x, lr.y + ui.s(4), ui.s(3), lr.h - ui.s(8)}, 0.0f, color.withAlphaF(alpha));
         ui.label(line, {lr.x + ui.s(10), lr.center().y}, ui.fitFont(line, FontFace::Body, 14, lw - ui.s(18)), ui.theme().text.withAlphaF(alpha), Align::Left,
                  FontFace::Body, VAlign::Middle);
         y -= ui.s(30);
@@ -362,11 +366,12 @@ void LevelEditorScene::drawLiveOverlay(const Rect& vp) {
 void LevelEditorScene::drawConflicts() {
     if (conflicts_.empty()) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const LiveSession::Rejection& c = conflicts_.front();
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 160});
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 12, 160});
     Rect box{ui.screenW() * 0.5f - ui.s(360), ui.screenH() * 0.5f - ui.s(150), ui.s(720), ui.s(300)};
-    ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-    ui.r().drawRoundedRect(box, ui.s(18), ui.theme().warm.withAlphaF(0.7f), ui.s(1.5f));
+    art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+    art.rim(box, ui.s(18), ui.theme().warm.withAlphaF(0.7f), ui.s(1.5f));
     ui.pushId("conflict");
     std::string what = LiveOps::touched(c.op);
     std::string target = "les réglages « " + what.substr(2) + " » du niveau";

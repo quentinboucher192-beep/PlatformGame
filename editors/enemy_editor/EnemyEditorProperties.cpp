@@ -3,6 +3,8 @@
 #include <format>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "editors/enemy_editor/EnemyEditorShots.h"
 #include "game/gameplay/BeamRenderer.h"
 #include "editors/shared/PropertyEditor.h"
@@ -45,8 +47,9 @@ bool stringCycle(UIContext& ui, const std::string& id, const Rect& r, const std:
 
 void EnemyEditorScene::drawProperties(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {12, 16, 32, 245});
-    ui.r().fillRect({r.x, r.y, 1, r.h}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {12, 16, 32, 245});
+    art.flat({r.x, r.y, 1, r.h}, 0.0f, ui.theme().border);
     ui.pushId("props");
     std::vector<std::string> tabs = {"Général", "IA", "Attaques", "Pouvoirs", "Résist.", "Butin", "Boss", "<dev>"};
     ui.tabs("tabs", {r.x + ui.s(8), r.y + ui.s(8), r.w - ui.s(16), ui.s(44)}, tabs, tab_);
@@ -73,7 +76,7 @@ void EnemyEditorScene::drawProperties(const Rect& r) {
         const float headH = ui.text().measure(head, FontFace::Bold, ui.s(hs)).y;
         const float hintH = ui.text().measureWrapped(hint, FontFace::Body, ui.s(16), tw).y;
         Rect banner{r.x + ui.s(10), area.y, bw, ui.s(10) + headH + ui.s(8) + hintH + ui.s(10)};
-        ui.r().fillRoundedRect(banner, ui.s(8), col.withAlpha(40));
+        art.panel(banner, ui.s(8), col.withAlpha(40));
         ui.label(head, {banner.x + ui.s(12), banner.y + ui.s(10)}, hs, col, Align::Left, FontFace::Bold);
         ui.labelWrapped(hint, {banner.x + ui.s(12), banner.y + ui.s(10) + headH + ui.s(8)}, tw, 16, ui.theme().textDim);
         area.y += banner.h + ui.s(8);
@@ -200,6 +203,7 @@ void EnemyEditorScene::tabBehaviour(float x, float& y, float w) {
 
 void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     bool c = false;
     for (size_t i = 0; i < work_.attacks.size(); ++i) {
         if (ui.listItem("a" + std::to_string(i), {x, y, w, ui.s(50)}, work_.attacks[i].name, selectedAttack_ == static_cast<int>(i),
@@ -353,7 +357,7 @@ void EnemyEditorScene::tabAttacks(float x, float& y, float w) {
             if (!a.beamTexture.empty()) {
                 c |= ui.numberField("lwid", row.field("Épaisseur du rayon (px)"), a.beamWidth, 1, 4, 48, "%.0f");
                 Rect pv{x, y, w, ui.s(44)};
-                ui.r().fillRoundedRect(pv, ui.s(8), {6, 9, 20, 255});
+                art.panel(pv, ui.s(8), {6, 9, 20, 255});
                 WorldView saved = ui.r().view();
                 ui.r().setView(WorldView{});
                 ui.r().pushClip(pv);
@@ -857,6 +861,7 @@ bool EnemyEditorScene::eggFields(float x, float& y, float w) {
 
 void EnemyEditorScene::tabBoss(float x, float& y, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (hasHitParts()) {
         // 2.76.2: its phases and settings, or its hit parts (EnemyEditorParts.cpp). Choosing what is shown is
         // never read-only.
@@ -900,7 +905,7 @@ void EnemyEditorScene::tabBoss(float x, float& y, float w) {
             c = true;
         }
         Rect pv{x + w - preview, y - ui.s(6), preview, preview};
-        ui.r().fillRoundedRect(pv, ui.s(10), {6, 9, 20, 255});
+        art.panel(pv, ui.s(10), {6, 9, 20, 255});
         BossBadge::draw(ui.r(), g_.app.resources(), work_, pv.center(), ui.s(20), false, ui.time());
         y += ui.s(66);
         c |= PropertyEditor::colorPicker(ui, "barcolor", x, y, w - preview - ui.s(12), (w - preview) * 0.4f, "Couleur", work_.barColor);

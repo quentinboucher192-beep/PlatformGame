@@ -5,6 +5,7 @@
 #include <map>
 #include <optional>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -230,9 +231,9 @@ Color lifeColor(const Entry& e) {
 
 /// A life bar: its health (green to red), fallen empty, a phase alone grey.
 void lifeBar(UIContext& ui, const Rect& b, const Entry& e) {
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const float rad = std::min(b.h * 0.5f, ui.s(4));
-    r.fillRoundedRect(b, rad, Color{8, 11, 26, 255});
+    art.panel(b, rad, Color{8, 11, 26, 255});
     if (e.kind == Entry::Kind::Dome) {
         int known = 0, sum = 0;
         for (const World& w : e.worlds)
@@ -240,7 +241,7 @@ void lifeBar(UIContext& ui, const Rect& b, const Entry& e) {
                 ++known;
                 sum += w.repair;
             }
-        if (known > 0) r.fillRoundedRect({b.x, b.y, b.w * static_cast<float>(sum) / (100.0f * static_cast<float>(e.worlds.size())), b.h}, rad, kGold.withAlpha(200));
+        if (known > 0) art.panel({b.x, b.y, b.w * static_cast<float>(sum) / (100.0f * static_cast<float>(e.worlds.size())), b.h}, rad, kGold.withAlpha(200));
     } else if (e.life == Life::Fighting && e.health >= 0.0f) {
         const float h = std::clamp(e.health, 0.0f, 1.0f);
         auto mix = [](Color a, Color c, float k) {
@@ -248,16 +249,17 @@ void lifeBar(UIContext& ui, const Rect& b, const Entry& e) {
         };
         const Color red{214, 52, 60, 255}, amber{232, 170, 48, 255}, green{58, 196, 104, 255};
         const Color col = h >= 0.5f ? mix(amber, green, (h - 0.5f) * 2.0f) : mix(red, amber, h * 2.0f);
-        if (b.w * h >= 1.0f) r.fillRoundedRect({b.x, b.y, b.w * h, b.h}, rad, col);
+        if (b.w * h >= 1.0f) art.panel({b.x, b.y, b.w * h, b.h}, rad, col);
     } else if (e.life == Life::Fighting) {
-        r.fillRoundedRect(b, rad, Color{70, 80, 104, 255});  // a phase alone: no length invented
+        art.panel(b, rad, Color{70, 80, 104, 255});  // a phase alone: no length invented
     }
-    r.drawRoundedRect(b, rad, kFrame, std::max(1.0f, ui.s(1)));
+    art.rim(b, rad, kFrame, std::max(1.0f, ui.s(1)));
 }
 
 /// A choice (« GROUPE ‹ Raid entier › »): ← → on it, a click on an arrow, A / Entrée the next one.
 void choice(UIContext& ui, const Nav& nav, const char* id, const Rect& r, const std::string& title, const std::string& value, bool verbatim, int& index,
             int count) {
+                HudArt art(ui.r(), ui.app().resources());
     nav.stop(id, true);
     bool hov = false;
     const bool act = ui.hotspot(id, r, &hov);
@@ -275,8 +277,8 @@ void choice(UIContext& ui, const Nav& nav, const char* id, const Rect& r, const 
     }
     if (step != 0 && count > 0) index = (index + step + count) % count;
     const bool focus = ui.focused(id);
-    ui.r().fillRoundedRect(r, ui.s(6), focus ? Color{30, 70, 104, 255} : Color{18, 28, 56, 255});
-    ui.r().drawRoundedRect(r, ui.s(6), focus || hov ? kCyan : kFrame, std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
+    art.panel(r, ui.s(6), focus ? Color{30, 70, 104, 255} : Color{18, 28, 56, 255});
+    art.rim(r, ui.s(6), focus || hov ? kCyan : kFrame, std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
     const float afs = readable(ui, 20.0f), tfs = readable(ui, 13.5f), vfs = readable(ui, 16.5f);
     label(ui, "‹", left.center(), afs, focus ? kCyan : kDim, Align::Center, FontFace::Bold);
     label(ui, "›", right.center(), afs, focus ? kCyan : kDim, Align::Center, FontFace::Bold);
@@ -833,6 +835,7 @@ const std::vector<Rect>& drawnTexts() { return gTexts; }
 
 void draw(GameServices& g, const Rect& area, const Model& m, View& v, const Nav& nav, float t) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     gTexts.clear();
     if (m.entries.empty() || area.w < ui.s(200) || area.h < ui.s(200)) return;
@@ -884,8 +887,8 @@ void draw(GameServices& g, const Rect& area, const Model& m, View& v, const Nav&
                 ui.setFocus(kStripId);
             }
             const bool sel = i == v.entry;
-            r.fillRoundedRect(tile, ui.s(7), sel ? e.color.withAlphaF(0.16f) : Color{12, 18, 40, 255});
-            r.drawRoundedRect(tile, ui.s(7), sel ? (focus ? Color::white() : e.color) : kFrame, std::max(1.0f, ui.s(sel ? 2.0f : 1.0f)));
+            art.panel(tile, ui.s(7), sel ? e.color.withAlphaF(0.16f) : Color{12, 18, 40, 255});
+            art.rim(tile, ui.s(7), sel ? (focus ? Color::white() : e.color) : kFrame, std::max(1.0f, ui.s(sel ? 2.0f : 1.0f)));
             const float textBottom = tile.bottom() - pad;
             const Rect status{tile.x + pad, textBottom - statusH, tile.w - 2.0f * pad, statusH};
             const Rect bar{tile.x + pad * 1.5f, status.y - ui.s(3) - barH, tile.w - 3.0f * pad, barH};
@@ -940,9 +943,9 @@ void draw(GameServices& g, const Rect& area, const Model& m, View& v, const Nav&
             for (int i = 0; i < k; ++i) {
                 const World& w = e.worlds[static_cast<size_t>(i)];
                 const Rect b{area.x + static_cast<float>(i) * (ww + ui.s(6)), y, ww, barH};
-                r.fillRoundedRect(b, ui.s(4), Color{8, 11, 26, 255});
-                if (w.repair > 0) r.fillRoundedRect({b.x, b.y, b.w * static_cast<float>(w.repair) / 100.0f, b.h}, ui.s(4), w.color.withAlpha(120));
-                r.drawRoundedRect(b, ui.s(4), w.color.withAlpha(200), std::max(1.0f, ui.s(1)));
+                art.panel(b, ui.s(4), Color{8, 11, 26, 255});
+                if (w.repair > 0) art.panel({b.x, b.y, b.w * static_cast<float>(w.repair) / 100.0f, b.h}, ui.s(4), w.color.withAlpha(120));
+                art.rim(b, ui.s(4), w.color.withAlpha(200), std::max(1.0f, ui.s(1)));
                 const std::string pct = w.repair >= 0 ? std::to_string(w.repair) + " %" : std::string("?");
                 const float pw = width(ui, pct, FontFace::Bold, wfs);
                 label(ui, pct, {b.right() - ui.s(5), b.center().y}, wfs, Color::white(), Align::Right, FontFace::Bold);
@@ -1000,14 +1003,14 @@ void draw(GameServices& g, const Rect& area, const Model& m, View& v, const Nav&
         return Rect{x + static_cast<float>(c) * colW, line.y, colW, line.h};
     };
     // Its headers (a click sorts by it).
-    r.fillRect({head.x, head.bottom() - std::max(1.0f, ui.s(1)), head.w - lane, std::max(1.0f, ui.s(1))}, kCyan.withAlpha(44));
+    art.flat({head.x, head.bottom() - std::max(1.0f, ui.s(1)), head.w - lane, std::max(1.0f, ui.s(1))}, 0.0f, kCyan.withAlpha(44));
     fitted(ui, "Joueur", {head.x + ui.s(6), head.center().y}, hfs, nameW - ui.s(12), kDim, Align::Left, FontFace::Bold);
     for (int c = 0; c < nc; ++c) {
         const Rect cr = colRect(c, head);
         if (ui.mouseClick("contrib/col" + std::to_string(c), cr)) v.sort = c;
         const bool sorted = c == v.sort;
         fitted(ui, cols[static_cast<size_t>(c)], {cr.right() - ui.s(6), cr.center().y}, hfs, cr.w - ui.s(10), sorted ? kCyan : kDim, Align::Right, FontFace::Bold);
-        if (sorted) r.fillRect({cr.x + ui.s(4), head.bottom() - ui.s(3), cr.w - ui.s(8), std::max(1.0f, ui.s(2))}, kCyan);
+        if (sorted) art.flat({cr.x + ui.s(4), head.bottom() - ui.s(3), cr.w - ui.s(8), std::max(1.0f, ui.s(2))}, 0.0f, kCyan);
     }
     const std::vector<Line> lines = shown(m, e, v);
     int64_t bossSum = 0;
@@ -1035,13 +1038,13 @@ void draw(GameServices& g, const Rect& area, const Model& m, View& v, const Nav&
             const bool rf = ui.focused(id);
             if (rf || (rh && detail < 0)) detail = static_cast<int>(i);
             if (!rows.intersects(rr)) continue;
-            if (l.me) r.fillRoundedRect(rr, ui.s(5), kMe.withAlphaF(0.10f));
+            if (l.me) art.panel(rr, ui.s(5), kMe.withAlphaF(0.10f));
             if (rf || rh) {
-                r.fillRoundedRect(rr, ui.s(5), kCyan.withAlphaF(rf ? 0.14f : 0.07f));
-                r.drawRoundedRect(rr, ui.s(5), kCyan.withAlphaF(rf ? 0.6f : 0.3f), std::max(1.0f, ui.s(1.5f)));
+                art.panel(rr, ui.s(5), kCyan.withAlphaF(rf ? 0.14f : 0.07f));
+                art.rim(rr, ui.s(5), kCyan.withAlphaF(rf ? 0.6f : 0.3f), std::max(1.0f, ui.s(1.5f)));
             }
             const float dot = ui.s(8);
-            r.fillRoundedRect({rr.x + ui.s(6), rr.center().y - dot * 0.5f, dot, dot}, dot * 0.3f, l.color);
+            art.panel({rr.x + ui.s(6), rr.center().y - dot * 0.5f, dot, dot}, dot * 0.3f, l.color);
             // Its name, its group's under « Raid entier » (dim, at its right when it fits).
             const float nx = rr.x + ui.s(6) + dot + ui.s(6);
             const float nroom = nameW - (nx - rr.x) - ui.s(6);

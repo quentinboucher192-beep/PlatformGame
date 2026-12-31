@@ -5,6 +5,8 @@
 #include <format>
 #include <map>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/player/Player.h"
 #include "ui/widgets/Glyphs.h"
@@ -285,6 +287,7 @@ FormesHud::Layout FormesHud::layout(UIContext& ui, Forme shown, bool owned, cons
 }
 
 void FormesHud::drawForme(UIContext& ui, Forme f, Vec2 c, float radius, bool owned, bool lit, float alpha) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const auto a8 = [&](float v) { return static_cast<uint8_t>(std::clamp(v * alpha, 0.0f, 255.0f)); };
     const AnimationSetPtr& set = sheets_[static_cast<size_t>(f)];
@@ -293,10 +296,10 @@ void FormesHud::drawForme(UIContext& ui, Forme f, Vec2 c, float radius, bool own
         // A medallion inked on the papyrus (its disc: 12.6 texels of its 32); a form still to win: a seal of wax.
         const float size = radius * 2.0f * 32.0f / 25.2f;
         piece(r, sc, clip ? (lit ? "sceau_lit" : "sceau") : "sceau_clos", c, size, Color{255, 255, 255, a8(255)});
-        if (!clip && lit) r.drawCircle(c, radius + ui.s(2), kTeal.withAlpha(a8(230)), ui.s(2.0f));
+        if (!clip && lit) art.ring(c, radius + ui.s(2), ui.s(2.0f), kTeal.withAlpha(a8(230)));
     } else {  // the scroll's file missing: plain discs
-        r.fillCircle(c, radius, Color{16, 14, 40, a8(lit ? 250.0f : 225.0f)});
-        r.drawCircle(c, radius, lit ? kTeal.withAlpha(a8(255)) : Color{90, 86, 120, a8(200)}, ui.s(lit ? 2.6f : 1.4f));
+        art.dot(c, radius, Color{16, 14, 40, a8(lit ? 250.0f : 225.0f)});
+        art.ring(c, radius, ui.s(lit ? 2.6f : 1.4f), lit ? kTeal.withAlpha(a8(255)) : Color{90, 86, 120, a8(200)});
     }
     if (!clip) return;
     // Its own sheet, standing, alive: the frame of its rest clip that the wheel's time gives.
@@ -316,6 +319,7 @@ void FormesHud::drawForme(UIContext& ui, Forme f, Vec2 c, float radius, bool own
 }
 
 void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& taken, bool allowed, bool badgeShown) {
+    HudArt art(ui.r(), ui.app().resources());
     time_ += ui.dt();
     scroll().tex = scrollTex_.get();  // this HUD's parchment, for what it draws below
     badge_ = {};
@@ -385,8 +389,8 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
                 }
                 ui.r().drawTexture(*sc.tex, &sc.at("etiq_d"), {drawn.right() - end, drawn.y, end, drawn.h}, tint);
             } else {
-                ui.r().fillRoundedRect(drawn, ui.s(8), Color{196, 180, 164, 240});
-                ui.r().drawRoundedRect(drawn, ui.s(8), fs.refused > 0.0f ? Color{255, 93, 115, 255} : kInk, ui.s(1.4f));
+                art.panel(drawn, ui.s(8), Color{196, 180, 164, 240});
+                art.rim(drawn, ui.s(8), fs.refused > 0.0f ? Color{255, 93, 115, 255} : kInk, ui.s(1.4f));
             }
             drawForme(ui, cur, {drawn.x + pad + disc, drawn.center().y}, disc, true, false, 1.0f);
             const float tx = drawn.x + pad + disc * 2.0f + gap;
@@ -420,7 +424,7 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
     hover_ = hoveredForme;
     panel_ = l.panel;
     const bool shownOwned = fs.owns(shown);
-    ui.r().fillRect({0, 0, W, H}, Color{6, 6, 18, 120});
+    art.flat({0, 0, W, H}, 0.0f, Color{6, 6, 18, 120});
     const Scroll& sc = scroll();
     if (sc.ok()) {
         // The papyrus unrolled between its two rollers, the rose of the forms inked on it.
@@ -430,7 +434,7 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
         tiled(r, *sc.tex, sc.at("bord_g"), {l.sheet.x, l.sheet.y, edge, l.sheet.h}, z);
         tiled(r, *sc.tex, sc.at("bord_d"), {l.sheet.right() - edge, l.sheet.y, edge, l.sheet.h}, z);
         for (const float y : {l.panel.y, l.panel.bottom() - roll}) {
-            r.fillRect({l.sheet.x + edge * 0.5f, y == l.panel.y ? y + roll : y - 3.0f * z, l.sheet.w - edge, 3.0f * z}, Color{20, 12, 34, 70});  // its shadow on the sheet
+            art.flat({l.sheet.x + edge * 0.5f, y == l.panel.y ? y + roll : y - 3.0f * z, l.sheet.w - edge, 3.0f * z}, 0.0f, Color{20, 12, 34, 70});  // its shadow on the sheet
             tiled(r, *sc.tex, sc.at("rouleau_m"), {l.panel.x + cap, y, l.panel.w - cap * 2.0f, roll}, z);
             r.drawTexture(*sc.tex, &sc.at("rouleau_g"), {l.panel.x, y, cap, roll});
             r.drawTexture(*sc.tex, &sc.at("rouleau_d"), {l.panel.right() - cap, y, cap, roll});
@@ -438,8 +442,8 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
         const float ring = distance(l.at[1], l.centre);
         piece(r, sc, "rose", l.centre, ring * 2.0f * 112.0f / 80.0f);  // its medallions: 40 texels from its centre
     } else {
-        ui.r().fillRoundedRect(l.panel, ui.s(12), Color{196, 180, 164, 245});
-        ui.r().drawRoundedRect(l.panel, ui.s(12), kInk, ui.s(1.4f));
+        art.panel(l.panel, ui.s(12), Color{196, 180, 164, 245});
+        art.rim(l.panel, ui.s(12), kInk, ui.s(1.4f));
     }
     ui.text().draw("FORMES DE NOVA", {l.title.center().x, l.title.y}, style(ui, l.titleFont, kInk, FontFace::Bold, Align::Center));
     for (int i = 0; i < kFormes; ++i) {
@@ -448,7 +452,7 @@ void FormesHud::draw(UIContext& ui, const Player& p, const std::vector<Rect>& ta
         drawForme(ui, f, l.at[static_cast<size_t>(i)], l.cell, fs.owns(f), lit, 1.0f);
         if (f != cur) continue;  // the form she is in: its mark of gold leaf (17.2 texels of its 40 around the disc's 12.6)
         if (sc.ok()) piece(ui.r(), sc, "sceau_ici", l.at[static_cast<size_t>(i)], (l.cell + ui.s(5)) * 2.0f * 40.0f / 34.4f);
-        else ui.r().drawCircle(l.at[static_cast<size_t>(i)], l.cell + ui.s(4), kGold, ui.s(1.6f));
+        else art.ring(l.at[static_cast<size_t>(i)], l.cell + ui.s(4), ui.s(1.6f), kGold);
     }
     ui.text().draw(nameOf(shown, shownOwned), {l.name.center().x, l.name.y}, style(ui, l.nameFont, kInk, FontFace::Bold, Align::Center));
     ui.labelWrapped(opensOf(shown, shownOwned), l.opens.pos(), l.opens.w, courant(ui), shownOwned ? kInkGreen : kInkSoft);
