@@ -6,7 +6,9 @@ animated (loops), with no randomness. The game reads it by its rows (ArmureInfo:
 * 1 goutte: a drop of the living metal, breathing (the bar, the prices);
 * 2 anneau: the ring turning around the drop when a vif is won: drawn over the drop, at the same place and size
   (what passes behind the drop is already cut out);
-* 3 ramure, 4 rancune: the icons of the two armours, their plates in large.
+* 3 ramure, 4 rancune: the icons of the two armours, their plates in large;
+* 5..16 (2.244): the icons of the armours of the regions, in the order of game/outremonde/Vif.h (their plates are drawn
+  by outremonde_armures_regions.py).
 
 The manner, the reduction to true pixels and the command line are those of outremonde_armures.py.
 
@@ -17,6 +19,7 @@ import sys
 
 from PIL import Image, ImageChops
 
+import outremonde_armures_regions  # registers the plates of the regions' armours (2.244)
 from outremonde_armures import TAU, WHITE, Art, curve, deliver, options, plate, reduced
 
 CELL, FRAMES = 32, 8
@@ -162,7 +165,7 @@ def icon(kind):
     return lambda t, scale: plate(kind, CELL, 12.4, t, scale, fine=True, yaw_max=0.55, bob=1.2)
 
 
-ROWS = (grains, goutte, anneau, icon("ramure"), icon("rancune"))
+ROWS = (grains, goutte, anneau, icon("ramure"), icon("rancune")) + tuple(icon(k) for k in outremonde_armures_regions.KINDS)
 
 
 def build(scale=1):

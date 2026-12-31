@@ -1815,7 +1815,9 @@ def jardinier_renverse():
         _atk("averse_montante", "Averse montante", "spread", 1, 2000, 1.2, 0.5, 0.6, 6.0, *CLASSIC, count=9,
              spread=14, projectileSpeed=150, gravity=-260, lead=0, origin=[18, -10], knockback=150, **MONTE),
     ]
-    first = ["coup_de_secateur", "arrosoir_renverse", "graines_minees"]
+    # 2.240 : il garde ses distances (preferred 140), son sécateur ne part que si l'on vient à lui ; le treillage
+    # dès la première phase lui donne trois attaques à distance, comme ses voisins volants.
+    first = ["coup_de_secateur", "arrosoir_renverse", "graines_minees", "treillage"]
     second = ["coup_de_secateur", "arrosoir_renverse", "semis", "treillage"]
     third = second + ["graines_minees", "couronne_d_epines"]
     d = enemy("jardinier_renverse", "Le Jardinier renversé",
@@ -2571,7 +2573,7 @@ def tisseur_poussiere():
              count=6, spread=90, stagger=0.12, lead=0.5, rainHeight=120, projectileSpeed=90, slow=0.6, slowDuration=1.2,
              knockback=120, warningEffect="shockwave_dust", **FLOCON),
         _atk("fil_tendu", "Fil tendu", "laser", 1, 460, 1.0, 0.8, 0.7, 4.6, "telegraph_fuseau", "fuseau",
-             laserLength=420, sweepDegrees=50, color="#e6dccb", beamWidth=8, origin=[0, -30], knockback=180,
+             laserLength=420, sweepDegrees=50, color="#e6dccb", beamTexture="frost", beamWidth=8, origin=[0, -30], knockback=180,
              sound="sounds/laser_fire.wav"),
         _atk("descente", "Descente", "blink", 2, 600, 0.9, 0.3, 0.9, 4.0, "telegraph_fuseau", "attack", radius=54,
              knockback=240, sound="sounds/shadow_step.wav"),

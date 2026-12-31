@@ -67,7 +67,9 @@ import outremonde_archipel  # L'Archipel des lunes, its rooms
 import outremonde_nuages_boss  # 2.240: the bosses of the Mer de nuages, their arenas (SALLES)
 import outremonde_secrets  # 2.243: the nooks a form alone reaches, in every room
 import outremonde_mecaniques  # 2.244: the mechanisms of the regions of their own module, beside their rooms' own
+import outremonde_durcir  # chantier « plus dur » : le platforming des salles ordinaires, plus exigeant
 import outremonde_grilles  # grand monde, 800 rooms a region: the grids of the new bands
+import outremonde_armures_plans  # 2.244: the plans of the regions' armours and their materials
 
 options, proofs = sys.argv[1:], None  # proofs: where the types' declarations go
 if "--preuves" in options:
@@ -3355,10 +3357,16 @@ del _salle_de
 print("force selon la profondeur : %s" % ", ".join("× %g : %d" % (f, n) for f, n in sorted(forces.items())))
 # 2.243 : les recoins qu'une forme seule atteint, après tout le reste (les coffres, les passages des formes, les créatures,
 # Garnir) : ils ne déplacent rien de ce qui est posé avant eux ; ids nouveaux, livrés dans outremonde_secrets_livres.txt.
+_avant_recoins = len(d["objects"])  # chantier « plus dur » : ce qui suit n'est jamais durci
 passages = passages + outremonde_secrets.poser(G)
 # 2.244 : les mécanismes des régions de leur propre module, après les recoins (ils n'en déplacent aucun) ; livrés dans
 # outremonde_mecaniques_livres.txt.
 outremonde_mecaniques.poser(G)
+# 2.244 : le plan de l'armure de chaque région ouverte et son matériau, après tout (ids nouveaux, rien ne bouge).
+print("armures : %s" % ", ".join("%s %d" % (r, len(v)) for r, v in sorted(outremonde_armures_plans.poser(G).items())))
+# Chantier « plus dur » (30 décembre) : le platforming des salles ordinaires, après tout le reste (outremonde_durcir.py).
+print("durcir : %s" % "; ".join("%s %s" % (r, ", ".join("%s %d" % kv for kv in sorted(n.items())))
+                                 for r, n in sorted(outremonde_durcir.poser(G, _avant_recoins).items())))
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the
@@ -3459,7 +3467,8 @@ for o in d["objects"]:
     o["id"] = rename.get(o["id"], o["id"])
     for key in ("doors", "waves", "targets"):  # targets (2.218): the levers of the den aim at its guardian
         if o.get("props", {}).get(key):
-            o["props"][key] = ",".join(rename.get(i, i) for i in o["props"][key].split(","))
+            v = o["props"][key]  # the game reads a string (propStr): a list (outremonde_mecaniques) is written as one
+            o["props"][key] = ",".join(rename.get(i, i) for i in (v if isinstance(v, list) else v.split(",")))
 for e in d["events"]:
     e["source"] = rename.get(e["source"], e["source"])
     for a in e["actions"]:
@@ -3571,7 +3580,7 @@ L.data = d
 # 800 salles par région: a piece of a band (« lacs_3.json ») left by an earlier run of a larger band is taken away, so that the
 # index (outremonde_monde.py, which follows « <région>_2 », « _3 »... while they are there) never takes it in.
 _ecrits = {nom for (_, nom), _f in zip(FICHIERS, mondes)}
-for _rid in ("sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries", "archipel", "ciel", "cristal", "coeur"):
+for _rid in ("nuages", "sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries", "archipel", "ciel", "cristal", "coeur"):
     for _n in range(2, 100):
         _nom = "%s_%d.json" % (_rid, _n)
         if _nom not in _ecrits and os.path.exists(os.path.join(ROOT, "data", "outremonde", _nom)):

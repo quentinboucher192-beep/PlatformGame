@@ -64,6 +64,19 @@
     "combinaison": {"row": 57, "count": 8, "fps": 8, "loop": true},
     "lanterne_braise": {"row": 58, "count": 8, "fps": 8, "loop": true},
     "clecoeur": {"row": 59, "count": 8, "fps": 8, "loop": true},
-    "plantelep": {"row": 60, "count": 8, "fps": 8, "loop": true}
+    "plantelep": {"row": 60, "count": 8, "fps": 8, "loop": true},
+    "verre": {"row": 61, "count": 8, "fps": 8, "loop": true},
+    "plan_eclaircie": {"row": 62, "count": 8, "fps": 8, "loop": true},
+    "plan_croute": {"row": 63, "count": 8, "fps": 8, "loop": true},
+    "plan_tison": {"row": 64, "count": 8, "fps": 8, "loop": true},
+    "plan_chaudronne": {"row": 65, "count": 8, "fps": 8, "loop": true},
+    "plan_conque": {"row": 66, "count": 8, "fps": 8, "loop": true},
+    "plan_ressort": {"row": 67, "count": 8, "fps": 8, "loop": true},
+    "plan_corolle": {"row": 68, "count": 8, "fps": 8, "loop": true},
+    "plan_halo": {"row": 69, "count": 8, "fps": 8, "loop": true},
+    "plan_proue": {"row": 70, "count": 8, "fps": 8, "loop": true},
+    "plan_facette": {"row": 71, "count": 8, "fps": 8, "loop": true},
+    "plan_unisson": {"row": 72, "count": 8, "fps": 8, "loop": true},
+    "plan_veilleuse": {"row": 73, "count": 8, "fps": 8, "loop": true}
   }
 }
