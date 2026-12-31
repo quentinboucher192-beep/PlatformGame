@@ -3099,7 +3099,9 @@ def embuscade_troupe(dp):
     return [(n - vol, vol)] * vagues
 
 
-def embuscade(R):
+def embuscade(R, objs=None):
+    """(`objs`: what may touch the room, a superset in any order; all of the world when left out.)"""
+    objs = d["objects"] if objs is None else objs
     rng = random.Random("outremonde embuscade " + R.id)
     dp = depth[R.id]
     portes = []
@@ -3111,17 +3113,17 @@ def embuscade(R):
         if hole_cut.get((hx // CW, y // CH), (0, None))[1] == "open":
             portes.append(L.obj("door", [hx * T, (y + 1) * T, HOLE_W * T, T], props={"open": True}, rotation=90))
     # jamais sur une créature déjà éveillée dans la salle : trois cases autour d'elle (pied, en tuiles)
-    vifs = [((o["rect"][0] + o["rect"][2] / 2) / T, (o["rect"][1] + o["rect"][3]) / T) for o in d["objects"] if o["type"] == "enemy"
+    vifs = [((o["rect"][0] + o["rect"][2] / 2) / T, (o["rect"][1] + o["rect"][3]) / T) for o in objs if o["type"] == "enemy"
             and not o["props"].get("dormant") and R.x0 * T <= o["rect"][0] < R.x1 * T and R.y0 * T <= o["rect"][1] < R.y1 * T]
     seul = lambda x, y: all(abs(x - a) >= 3 or abs(y - b) >= 3 for a, b in vifs)
     sol = [x for x in floor_spots(R, 3) if R.X0 + 8 <= x <= R.x1 - 11 and seul(x + 1.5, R.F)] or list(range(R.X0 + 8, R.x1 - 11, 3))
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 3) for y in (R.F - 7, R.F - 10, R.F - 13) if R.free(x - 1, y - 2, x + 2, y + 1) and seul(x, y)] \
         or [(x, R.F - 8) for x in range(R.X0 + 8, R.x1 - 8, 4)]
     sortes = GROUND_EASY if dp <= 7 else GROUND_HARD + ["aubier"]
-    murs = [o["rect"] for o in d["objects"] if o["type"] in ("solid", "door", *TRESORS) and o.get("props", {}).get("collision", True)
+    murs = [o["rect"] for o in objs if o["type"] in ("solid", "door", *TRESORS) and o.get("props", {}).get("collision", True)
             and o["rect"][0] < R.x1 * T and R.x0 * T < o["rect"][0] + o["rect"][2] and o["rect"][1] < R.y1 * T and R.y0 * T < o["rect"][1] + o["rect"][3]]
 
-    eveilles = [o["rect"] for o in d["objects"] if o["type"] == "enemy" and not o["props"].get("dormant")
+    eveilles = [o["rect"] for o in objs if o["type"] == "enemy" and not o["props"].get("dormant")
                 and R.x0 * T <= o["rect"][0] < R.x1 * T and R.y0 * T <= o["rect"][1] < R.y1 * T]  # « seul » a pu manquer de place
 
     def creature(kind, x, y):  # une créature, si elle ne touche ni la roche, ni une porte, ni une créature éveillée
@@ -3295,12 +3297,34 @@ print("créatures à la découverte : %d de plus dans %d salles" % (peuples[1], 
 
 # The embuscades after the creatures of the discovery: their sleepers keep three tiles away from every creature awake
 # (« seul »), so none wakes inside another.
+def indexer(objets):
+    index = {}
+    for o in objets:
+        x, y, w, h = o["rect"]
+        for cx in range(int(x // T) // CW, int((x + w) // T) // CW + 1):
+            for cy in range(int(y // T) // CH, int((y + h) // T) // CH + 1):
+                index.setdefault((cx, cy), []).append(o)
+    return index
+
+
 embuscades = 0
+_emb, _emb_n = None, 0  # the grand monde: the objects by cell (indexer), each room reading only its own (the same, in its time)
 for m in meta_rooms:
     R = rooms.get(m["id"])
     if m["kind"] == "salle" and "type" not in m and m["id"] not in hidden and R.balise is None and depth.get(m["id"], 0) >= EMBUSCADE_DES \
             and m["region"] not in PROPRES:
-        if embuscade(R):
+        if _emb is None:
+            _emb, _emb_n = indexer(d["objects"]), len(d["objects"])
+        elif len(d["objects"]) > _emb_n:
+            for _c, _os in indexer(d["objects"][_emb_n:]).items():
+                _emb.setdefault(_c, []).extend(_os)
+            _emb_n = len(d["objects"])
+        _vus = {}
+        for _cx in range(R.x0 // CW, R.x1 // CW):
+            for _cy in range(R.y0 // CH, R.y1 // CH):
+                for _o in _emb.get((_cx, _cy), ()):
+                    _vus[id(_o)] = _o
+        if embuscade(R, list(_vus.values())):
             m["reussie"] = R.reussie
             embuscades += 1
 print("embuscades : %d salles ordinaires" % embuscades)
@@ -3381,16 +3405,6 @@ def garnir_salle(R, mine):
 
 GARNIES = {}
 _avant_garnir = len(d["objects"])
-
-
-def indexer(objets):
-    index = {}
-    for o in objets:
-        x, y, w, h = o["rect"]
-        for cx in range(int(x // T) // CW, int((x + w) // T) // CW + 1):
-            for cy in range(int(y // T) // CH, int((y + h) // T) // CH + 1):
-                index.setdefault((cx, cy), []).append(o)
-    return index
 
 
 _index = indexer(d["objects"])
