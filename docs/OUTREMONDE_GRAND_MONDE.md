@@ -501,4 +501,16 @@ cette suite.
 suites livrées ; les régions fermées à leur ouverture ; `Monde::lire` gardé ; le film de l'Outremonde
 (`story_outremonde.py`, `outremonde_film.py`) redessine le monde entier et suit sa taille.
 
+### Les salles cachées accrochées (pour la session des secrets, 31 décembre)
+
+`outremonde_secrets.cachees(G)`, si le module la définit, est appelée une fois, après l'arbre de la dernière livraison et
+avant les murs. Elle accroche ses salles par `G.accrocher_cachee(salle, côté)` (« o »/« w », « e », « n », « s ») : la
+première case de roche libre le long de ce côté, dans le même fichier et la même région, jamais un rang de roche entre deux
+bandes ni une case qu'un recoin livré de la salle creuse ; l'id est sa place (`r<x>_<y>`), None s'il n'y a pas de place.
+Elle n'a ni passage ni porte (le module perce l'entrée et meuble) ; elle entre dans `G.rooms` et les fiches (kind
+« cachee », « hote », « arrivee ») une fois les autres salles bâties : le plan d'un module ne la compte jamais. Ce que le
+module y pose passe par `with G.dans_cachee(rid):` (ids « <rid>-o1 »..., un compte à elle) ; ses murs et sa zone de caméra
+aussi, et la roche qu'elle remplace garde son numéro. Essai de 30 salles : 30 roches ôtées, aucun autre objet changé, 90
+objets neufs. À la livraison, la liste des demandes se gèle comme les recoins livrés.
+
 [← Retour à L'Outremonde](OUTREMONDE.md)
