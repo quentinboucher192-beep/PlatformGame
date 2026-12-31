@@ -86,7 +86,7 @@ def world():
                           c1=((x + w - 1) // CELL[0], (y + h - 1) // CELL[1])))
     ox, oy = min(r["c0"][0] for r in rooms), min(r["c0"][1] for r in rooms)
     nx, ny = max(r["c1"][0] for r in rooms) - ox + 1, max(r["c1"][1] for r in rooms) - oy + 1
-    # shortcut: at least a pixel per cell, so a world taller than GRID (2.245: 285 rows) overflows into the margin; past CH rows, scale instead.
+    # shortcut: at least a pixel per cell, so a world taller than GRID (2.245: 285 rows, 2.246: 346) overflows into the margin; past CH (360) rows, the Conduits suite, scale instead.
     cw, ch = max(1, min(50, GRID[0] // nx)), max(1, min(36, GRID[1] // ny))
     gx, gy = (CW - nx * cw) // 2, (CH - ny * ch) // 2
     owner = {}
@@ -331,7 +331,7 @@ def coupe(wd=None):
         strands.append((wobbly(rng, (x, y0), (x + float(rng.uniform(-7, 7)), y0 + float(rng.uniform(10, 36))), 2.0, 5.0), 0.7, 0.5))
     for k in range(16):  # and from the ceiling
         x = float(rng.uniform(6, CW - 6))
-        strands.append((wobbly(rng, (x, 0.0), (x + float(rng.uniform(-10, 10)), float(rng.uniform(10, by0 - 6))), 2.4, 5.0), 1.1, 0.5))
+        strands.append((wobbly(rng, (x, 0.0), (x + float(rng.uniform(-10, 10)), float(rng.uniform(10, max(11.0, by0 - 6.0)))), 2.4, 5.0), 1.1, 0.5))  # 2.246: the world reaches the top
 
     def taper(pts, r0, r1, col, grow=0.0, shift=(0.0, 0.0)):
         n_ = max(1, len(pts) - 1)
