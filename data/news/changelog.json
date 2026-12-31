@@ -1,4 +1,11 @@
 {
+  "2.242.0": [
+    "Le platforming de toutes les salles ordinaires de l'Outremonde devient plus dur, et de plus en plus en profondeur : branches plus courtes, dalles qui s'effritent, plateformes qui suivent un rythme ou glissent, bandes de pointes sous les sauts.",
+    "Les passages réservés aux formes se cachent : leurs barrières prennent la roche du mur où elles sont taillées, leur coffret celle de la salle, et la lueur colorée qui les trahissait a disparu. Seuls un souffle de poussière (des bulles sous l'eau) et la Boussole des secrets les signalent encore.",
+    "Vingt salles reçoivent une seconde petite épreuve à côté du chemin.",
+    "La carte de la pause, les pastilles d'état, les écrans d'administration, le studio et les éditeurs sont maintenant dessinés avec de vraies textures.",
+    "Mode admin : l'arrivée dans une salle ne tombe plus jamais dans un mur."
+  ],
   "2.241.0": [
     "Les Lacs du dessous en profondeur : des courants forts qui emportent Nova, les créatures, les caisses et les montures, des tourbillons qui aspirent et des jets d'eau qui battent en rythme.",
     "Trois abysses sous les Lacs, avec des grottes cachées derrière un faux mur que seul le Poisson traverse, et leurs coffrets doubles.",
