@@ -94,6 +94,8 @@ public:
     using LevelEntity::LevelEntity;
     void init(GameWorld& w) override;
     void fixedUpdate(GameWorld& w, float dt) override;
+    /// Les passages cachés: camouflaged, it is not drawn until a Boule rides it (display only).
+    void update(GameWorld& w, float dt) override;
     void render(RenderContext& ctx) override;
     bool loop() const { return loop_; }
     bool quarter() const { return quarter_; }
