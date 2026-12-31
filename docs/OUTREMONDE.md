@@ -1807,6 +1807,14 @@ est un mur pour qui n'a pas la Géante, sauf si une bombe du niveau l'atteint (l
 dans la Forge (`om_objet`) compte comme une combinaison de lave du niveau. Le test « secrets: every nook » parcourt ainsi
 tous les recoins jusqu'à la marche en jeu.
 
+**Recoins camouflés (2.245)** (`outremonde_secrets.camoufler`, à la fin de `poser`) : aucun recoin ne se voit à l'œil nu.
+Sa barrière (crevice, soft_earth, om_battant, cracked_wall, om_grille, om_poussiere) porte `camoufle: true` (dessinée
+comme la roche de la salle, `game/outremonde/Camouflage.h`) ; les pierres de son coffret prennent la matière de la roche
+la plus proche de la salle ; la lumière colorée de sa forme est ôtée. Place, ids et collisions ne changent pas : les
+recoins livrés sont posés tels quels, puis camouflés comme les nouveaux. Seuls indices : la poussière (ou les bulles) de
+ses côtés ouverts et la Boussole des secrets. Encore visibles : la rigole de la Boule, l'entrée des cuves du Poisson, la
+dalle du Ressort.
+
 **Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
 dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,
 jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'éclats :
