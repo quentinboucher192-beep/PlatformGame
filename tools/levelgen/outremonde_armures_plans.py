@@ -85,7 +85,9 @@ def poser(G):
     hidden = set(G.hidden)
     pris = {}
     for region, (armure, materiau) in ARMURES.items():
-        salles = sorted(r for r, m in meta.items() if r in G.rooms and m.get("region") == region and "type" not in m)
+        # 800 salles par région: the rooms its bands add (G.bande_neuve) are not drawn from, or what is delivered would move
+        neuve = getattr(G, "bande_neuve", lambda r: False)
+        salles = sorted(r for r, m in meta.items() if r in G.rooms and m.get("region") == region and "type" not in m and not neuve(r))
         if not salles:
             continue  # not in the world yet
         cachees = [r for r in salles if r in hidden]
