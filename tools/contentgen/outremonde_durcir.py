@@ -93,8 +93,9 @@ AFFLICTIONS = {
     # Les Racines : l'ortie, les spores, la vesse, la pelote de pollen, la bouche qui digère.
     "ortille": (POISON, {"melee"}), "morillon": (POISON, {"arc"}), "brumille": (POISON, {"spiral"}),
     "vesseloup": (POISON, {"ring"}), "bourdonne": (POISON, {"projectile"}), "nepenthe": (POISON_FORT, {"melee"}),
-    # Les Jardins : le pollen qui marque, la racine qui court.
-    "pollinaire": (POISON, {"missile"}), "courtiliere": (POISON, {"tracker"}),
+    # Les Jardins : les graines qui prennent racine, la racine qui court (le pollen marqué de la pollinaire, un « missile »,
+    # ne porte aucun effet : un danger de boss).
+    "pendeloque": (POISON, {"arc"}), "courtiliere": (POISON, {"tracker"}),
     # La Forge : les étincelles, la fonte, la scorie.
     "tenaillon": (BRULURE, {"spread"}), "lingotiere": (BRULURE, {"arc"}), "coulaile": (BRULURE, {"perch"}),
     # Le Ciel : le feu follet, le tonnelet qui éclate. Les Cavernes : le plasma. Les Nuages : le rayon de soleil.

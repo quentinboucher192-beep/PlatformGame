@@ -4537,6 +4537,7 @@
      "sound": "sounds/spore_spit.wav",
      "slow": 0.55,
      "slowDuration": 1.4,
+     "poison": 3,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_jardins.json"
     }
@@ -4789,7 +4790,6 @@
      "duration": 0.8,
      "radius": 26,
      "knockback": 160,
-     "poison": 3,
      "des": 0
     }
    ]

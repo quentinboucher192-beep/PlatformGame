@@ -43,8 +43,7 @@
       "stagger": 0.35,
       "duration": 0.8,
       "radius": 26,
-      "knockback": 160,
-      "poison": 3.0
+      "knockback": 160
     }
   ],
   "powers": {
