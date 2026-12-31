@@ -43,8 +43,7 @@
       "spread": 80,
       "knockback": 190,
       "sound": "sounds/prism.wav",
-      "slow": 0.55,
-      "slowDuration": 1.4
+      "burn": 1.2
     }
   ],
   "powers": {
