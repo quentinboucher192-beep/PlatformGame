@@ -86,7 +86,8 @@ def world():
                           c1=((x + w - 1) // CELL[0], (y + h - 1) // CELL[1])))
     ox, oy = min(r["c0"][0] for r in rooms), min(r["c0"][1] for r in rooms)
     nx, ny = max(r["c1"][0] for r in rooms) - ox + 1, max(r["c1"][1] for r in rooms) - oy + 1
-    cw, ch = min(50, GRID[0] // nx), min(36, GRID[1] // ny)
+    # shortcut: at least a pixel per cell, so a world taller than GRID (2.245: 285 rows) overflows into the margin; past CH rows, scale instead.
+    cw, ch = max(1, min(50, GRID[0] // nx)), max(1, min(36, GRID[1] // ny))
     gx, gy = (CW - nx * cw) // 2, (CH - ny * ch) // 2
     owner = {}
     for r in rooms:
