@@ -14,6 +14,8 @@
 #include <map>
 
 #include "engine/audio/AudioSystem.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
@@ -82,11 +84,12 @@ std::string fightTime(float s) {
 
 /// The notice, in a warm pill sized to its text (`room` at most); returns its height.
 float drawNotice(UIContext& ui, Vec2 leftMid, float room) {
+    HudArt art(ui.r(), ui.app().resources());
     float fs = fit(ui, kNotice, FontFace::Bold, 17, room - ui.s(36), 0.7f);
     float tw = ui.text().measure(kNotice, FontFace::Bold, ui.s(fs)).x;
     Rect pill{leftMid.x, leftMid.y - ui.s(fs + 18) * 0.5f, std::min(room, tw + ui.s(36)), ui.s(fs + 18)};
-    ui.r().fillRoundedRect(pill, pill.h * 0.5f, ui.theme().warm.withAlpha(30));
-    ui.r().drawRoundedRect(pill, pill.h * 0.5f, ui.theme().warm.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+    art.panel(pill, pill.h * 0.5f, ui.theme().warm.withAlpha(30));
+    art.rim(pill, pill.h * 0.5f, ui.theme().warm.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
     ui.label(ui.elide(kNotice, FontFace::Bold, fs, pill.w - ui.s(36)), {pill.x + ui.s(18), pill.center().y}, fs, ui.theme().warm, Align::Left,
              FontFace::Bold, VAlign::Middle);
     return pill.h;
@@ -143,9 +146,10 @@ public:
     /// shadow) in a red frame; the usual start (grey) when it is in view; `hover` (a translucent
     /// body) and `chosen` (the player's body, facing the boss; -1: the usual start is chosen).
     Map draw(UIContext& ui, const Rect& frame, int chosen, int hover, bool dots, const EnemyDefinition* def, bool known, float t) {
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const UITheme& th = ui.theme();
-        r.fillRoundedRect(frame, ui.s(8), Color{5, 8, 18, 255});
+        art.panel(frame, ui.s(8), Color{5, 8, 18, 255});
         if (!arena_ || !world_) {
             const char* msg = done_ ? "Aucune arène trouvée pour ce boss." : "Calcul de l'arène…";
             float f = fit(ui, msg, FontFace::Body, 16, frame.w - ui.s(20), 0.75f);
@@ -176,40 +180,40 @@ public:
         // Outside the arena: dimmed; the arena framed.
         const Vec2 z0 = m.toScreen(a.zone.pos()), z1 = m.toScreen({a.zone.right(), a.zone.bottom()});
         const Color dim{4, 6, 14, 150};
-        r.fillRect({m.dst.x, m.dst.y, m.dst.w, z0.y - m.dst.y}, dim);
-        r.fillRect({m.dst.x, z1.y, m.dst.w, m.dst.bottom() - z1.y}, dim);
-        r.fillRect({m.dst.x, z0.y, z0.x - m.dst.x, z1.y - z0.y}, dim);
-        r.fillRect({z1.x, z0.y, m.dst.right() - z1.x, z1.y - z0.y}, dim);
-        r.drawRect({z0.x, z0.y, z1.x - z0.x, z1.y - z0.y}, th.accent.withAlpha(110), std::max(1.0f, ui.s(1.5f)));
+        art.flat({m.dst.x, m.dst.y, m.dst.w, z0.y - m.dst.y}, 0.0f, dim);
+        art.flat({m.dst.x, z1.y, m.dst.w, m.dst.bottom() - z1.y}, 0.0f, dim);
+        art.flat({m.dst.x, z0.y, z0.x - m.dst.x, z1.y - z0.y}, 0.0f, dim);
+        art.flat({z1.x, z0.y, m.dst.right() - z1.x, z1.y - z0.y}, 0.0f, dim);
+        art.rim({z0.x, z0.y, z1.x - z0.x, z1.y - z0.y}, 0.0f, th.accent.withAlpha(110), std::max(1.0f, ui.s(1.5f)));
         const Color ink{6, 8, 16, 230};
         // The safe ground: a line under each run of places, a dot per place.
         const float lw = std::max(2.0f, ui.s(3.0f));
         const Color safe = th.success.withAlpha(225);
         for (const auto& [y, xs] : runs_) {
             Vec2 p0 = m.toScreen({xs.first - TrainingArena::kStep * 0.5f + 1.0f, y}), p1 = m.toScreen({xs.second + TrainingArena::kStep * 0.5f - 1.0f, y});
-            r.drawLine(p0 + Vec2{0.0f, lw * 0.5f}, p1 + Vec2{0.0f, lw * 0.5f}, ink, lw + 3.0f);
-            r.drawLine(p0 + Vec2{0.0f, lw * 0.5f}, p1 + Vec2{0.0f, lw * 0.5f}, safe, lw);
+            art.line(p0 + Vec2{0.0f, lw * 0.5f}, p1 + Vec2{0.0f, lw * 0.5f}, lw + 3.0f, ink);
+            art.line(p0 + Vec2{0.0f, lw * 0.5f}, p1 + Vec2{0.0f, lw * 0.5f}, lw, safe);
         }
         if (dots && TrainingArena::kStep * m.k >= ui.s(7))
-            for (const TrainingSpot& s : a.spots) r.fillCircle(m.toScreen(s.feet) - Vec2{0.0f, lw * 0.5f + std::max(2.0f, ui.s(3))}, std::max(1.5f, ui.s(2.2f)), safe);
+            for (const TrainingSpot& s : a.spots) art.dot(m.toScreen(s.feet) - Vec2{0.0f, lw * 0.5f + std::max(2.0f, ui.s(3))}, std::max(1.5f, ui.s(2.2f)), safe);
         // The boss: its body framed in red (kept clear), its look over it.
         const Vec2 b0 = m.toScreen(a.boss.pos());
         const Rect bb{b0.x, b0.y, a.boss.w * m.k, a.boss.h * m.k};
         if (def) drawCreature(g_, *def, Rect::fromCenter(bb.center(), Vec2{1.0f, 1.0f} * std::max(bb.w, bb.h) * 2.2f), t, known ? Color::white() : Color{0, 0, 0, 150});
-        r.drawRoundedRect(bb.expanded(ui.s(3)), ui.s(4), th.danger.withAlpha(220), std::max(1.5f, ui.s(2)));
+        art.rim(bb.expanded(ui.s(3)), ui.s(4), th.danger.withAlpha(220), std::max(1.5f, ui.s(2)));
         // A body at `feet`, facing the boss (a notch on its side).
         const Vec2 bs = bodySize(ui, m.k);
         auto body = [&](Vec2 feet, Color fill, bool facing) {
             const Vec2 f = m.toScreen(feet);
             const Rect b{f.x - bs.x * 0.5f, f.y - bs.y, bs.x, bs.y};
-            r.fillRoundedRect(b.expanded(2.0f), bs.x * 0.3f + 2.0f, ink);
-            r.fillRoundedRect(b, bs.x * 0.3f, fill);
+            art.panel(b.expanded(2.0f), bs.x * 0.3f + 2.0f, ink);
+            art.panel(b, bs.x * 0.3f, fill);
             if (facing) {
                 const float dir = a.boss.center().x < feet.x ? -1.0f : 1.0f;
                 const float tip = b.center().x + dir * (bs.x * 0.5f + bs.x * 0.8f), base = b.center().x + dir * (bs.x * 0.5f + 1.0f);
                 const float cy = b.y + bs.y * 0.3f, hh = bs.x * 0.45f;
-                r.fillTriangle({base, cy - hh - 1.5f}, {tip + dir * 1.5f, cy}, {base, cy + hh + 1.5f}, ink);
-                r.fillTriangle({base, cy - hh}, {tip, cy}, {base, cy + hh}, fill);
+                art.spike({base, cy}, {tip + dir * 1.5f, cy}, 2.0f * hh + 3.0f, ink);
+                art.spike({base, cy}, {tip, cy}, 2.0f * hh, fill);
             }
             return b;
         };
@@ -218,12 +222,12 @@ public:
         const bool usualShown = m.dst.contains(us - Vec2{0.0f, 2.0f});
         if (usualShown) {
             Rect ub = body(a.usualStart, Color{150, 160, 180, 235}, false);
-            if (chosen < 0) r.drawRing(ub.center(), std::max(bs.y * 0.9f, ui.s(16)) + std::sin(t * 5.0f) * ui.s(2), std::max(1.5f, ui.s(2.5f)), Color::white());
+            if (chosen < 0) art.ring(ub.center(), std::max(bs.y * 0.9f, ui.s(16)) + std::sin(t * 5.0f) * ui.s(2), std::max(1.5f, ui.s(2.5f)), Color::white());
         }
         if (hover >= 0 && hover < static_cast<int>(a.spots.size()) && hover != chosen) body(a.spots[static_cast<size_t>(hover)].feet, th.accent.withAlpha(120), true);
         if (chosen >= 0 && chosen < static_cast<int>(a.spots.size())) {
             Rect cb = body(a.spots[static_cast<size_t>(chosen)].feet, th.accent, true);
-            r.drawRing(cb.center(), std::max(bs.y * 0.9f, ui.s(16)) + std::sin(t * 5.0f) * ui.s(2), std::max(1.5f, ui.s(2.5f)), th.accent);
+            art.ring(cb.center(), std::max(bs.y * 0.9f, ui.s(16)) + std::sin(t * 5.0f) * ui.s(2), std::max(1.5f, ui.s(2.5f)), th.accent);
         }
         r.popClip();
         return m;
@@ -383,9 +387,10 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const float W = ui.screenW(), H = ui.screenH();
-        ui.r().fillRect({0, 0, W, H}, Color{3, 5, 12, 225});
+        art.flat({0, 0, W, H}, 0.0f, Color{3, 5, 12, 225});
         ui.pushId("bspawn");
         const float margin = std::min(ui.s(48), W * 0.04f);
         const Rect p{margin, std::min(ui.s(30), H * 0.04f), W - 2 * margin, H - 2 * std::min(ui.s(30), H * 0.04f)};
@@ -423,7 +428,7 @@ public:
         req_.arena->draw(ui, frame, a ? chosen_ : -1, hover, true, req_.def, req_.known, t_);
         shown_ = true;
         const bool mapFocus = ui.focused("map");
-        ui.r().drawRoundedRect(frame, ui.s(8), mapFocus ? th.accent : th.border, std::max(1.0f, ui.s(mapFocus ? 2.5f : 1.5f)));
+        art.rim(frame, ui.s(8), mapFocus ? th.accent : th.border, std::max(1.0f, ui.s(mapFocus ? 2.5f : 1.5f)));
         bool validate = false;
         if (a && ui.acceptsInput()) {
             InputManager& in = ui.input();
@@ -513,8 +518,8 @@ private:
 
     /// What the marks of the map are, on one line (shortened together when the room lacks).
     void drawLegend(UIContext& ui, float x, float cy, float w, float h, float size, bool none) {
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
-        Renderer& r = ui.r();
         if (none) {
             const char* t = "Aucun lieu sûr dans l'arène à cette phase : seul le point habituel est possible.";
             float f = fit(ui, t, FontFace::Body, size, w, 0.75f);
@@ -542,17 +547,17 @@ private:
             const Rect ic{cx, cy - icon * 0.5f, icon, icon};
             switch (it.kind) {
                 case 0:
-                    r.drawLine({ic.x, ic.center().y + ui.s(3)}, {ic.right(), ic.center().y + ui.s(3)}, th.success, std::max(2.0f, ui.s(3)));
-                    r.fillCircle({ic.center().x, ic.center().y - ui.s(2)}, std::max(1.5f, ui.s(2.2f)), th.success);
+                    art.line({ic.x, ic.center().y + ui.s(3)}, {ic.right(), ic.center().y + ui.s(3)}, std::max(2.0f, ui.s(3)), th.success);
+                    art.dot({ic.center().x, ic.center().y - ui.s(2)}, std::max(1.5f, ui.s(2.2f)), th.success);
                     break;
                 case 1:
-                    r.fillRoundedRect({ic.center().x - icon * 0.2f, ic.y + icon * 0.05f, icon * 0.4f, icon * 0.9f}, icon * 0.12f, th.accent);
+                    art.panel({ic.center().x - icon * 0.2f, ic.y + icon * 0.05f, icon * 0.4f, icon * 0.9f}, icon * 0.12f, th.accent);
                     break;
                 case 2:
-                    r.drawRoundedRect(ic.expanded(-icon * 0.08f), ui.s(3), th.danger, std::max(1.5f, ui.s(2)));
+                    art.rim(ic.expanded(-icon * 0.08f), ui.s(3), th.danger, std::max(1.5f, ui.s(2)));
                     break;
                 default:
-                    r.fillRoundedRect({ic.center().x - icon * 0.2f, ic.y + icon * 0.05f, icon * 0.4f, icon * 0.9f}, icon * 0.12f, Color{150, 160, 180, 235});
+                    art.panel({ic.center().x - icon * 0.2f, ic.y + icon * 0.05f, icon * 0.4f, icon * 0.9f}, icon * 0.12f, Color{150, 160, 180, 235});
                     break;
             }
             ui.label(it.text, {ic.right() + igap, cy}, f, th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -847,12 +852,13 @@ private:
 
     void drawBoss(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         ui.panel(area, false, 16);
         if (!def_) return;
         float x = area.x + ui.s(20), w = area.w - ui.s(40), y = area.y + ui.s(20);
         Rect box{x, y, w, std::min(ui.s(300), area.h * 0.42f)};
-        r.fillRoundedRect(box, ui.s(12), Color{11, 18, 38, 255});
+        art.panel(box, ui.s(12), Color{11, 18, 38, 255});
         // As in the statistics and the gallery: its colours and its clips once beaten.
         const BossRecord* rec = g_.bossStats.find(bossId_);
         bool known = rec && rec->kills > 0;
@@ -922,12 +928,13 @@ private:
             bool over = false;
             if (ui.mouseClick("minimap", mm, &over)) openPicker();
             spawnArena_->draw(ui, mm, k, -1, false, def_, known, t_);
-            ui.r().drawRoundedRect(mm, ui.s(8), over ? ui.theme().accent : ui.theme().border, std::max(1.0f, ui.s(over ? 2.0f : 1.5f)));
+            art.rim(mm, ui.s(8), over ? ui.theme().accent : ui.theme().border, std::max(1.0f, ui.s(over ? 2.0f : 1.5f)));
         }
     }
 
     void drawSettings(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.panel(area, false, 16);
         float x = area.x + ui.s(24), w = area.w - ui.s(48), y = area.y + ui.s(22);
         if (!place_) {
@@ -1023,7 +1030,7 @@ private:
             if (on) {
                 // Its slot.
                 Vec2 bc{c.right() - ui.s(24), c.center().y};
-                ui.r().fillCircle(bc, ui.s(12), ui.theme().accent);
+                art.dot(bc, ui.s(12), ui.theme().accent);
                 ui.label(std::to_string(it - chosen_.begin() + 1), bc, fz(ui, 15), Color{8, 12, 26, 255}, Align::Center, FontFace::Bold,
                          VAlign::Middle);
             }
@@ -1150,8 +1157,9 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
-        ui.r().fillRect({0, 0, W, H}, Color{4, 6, 14, 170});
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, 170});
         ui.pushId("btend");
         // Title, subtitle, three rows, the notice, the buttons: the panel is as high as that.
         float pw = std::min(ui.s(860), W - ui.s(80)), ph = std::min(ui.s(30 + 66 + 40 + 3 * 60 + 6 + 36 + 34 + 60 + 30), H - ui.s(80));
@@ -1173,7 +1181,7 @@ public:
         // The training's result.
         auto row = [&](const std::string& k, const std::string& v, Color c) {
             Rect rr{x, y, w, ui.s(52)};
-            ui.r().fillRoundedRect(rr, ui.s(8), Color{12, 18, 38, 220});
+            art.panel(rr, ui.s(8), Color{12, 18, 38, 220});
             float vf = fit(ui, v, FontFace::Bold, 22, w * 0.45f, 0.7f);
             float vw = ui.text().measure(v, FontFace::Bold, ui.s(vf)).x;
             float kroom = w - ui.s(36) - vw - ui.s(16);

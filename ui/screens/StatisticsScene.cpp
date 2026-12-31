@@ -27,6 +27,8 @@
 #include <cstdio>
 #include <set>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
@@ -388,14 +390,15 @@ Rect StatisticsScene::drawFooter() {
 
 void StatisticsScene::cardFrame(const Rect& r, Color top, bool selected) {
     UIContext& ui = g_.ui;
-    ui.r().fillRoundedRect(r, ui.s(12), kCard);
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(12), kCard);
     if (selected) {
-        ui.r().drawRoundedRect(r.expanded(ui.s(2)), ui.s(14), ui.theme().accent.withAlpha(70), std::max(1.0f, ui.s(3.0f)));
-        ui.r().drawRoundedRect(r, ui.s(12), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
+        art.rim(r.expanded(ui.s(2)), ui.s(14), ui.theme().accent.withAlpha(70), std::max(1.0f, ui.s(3.0f)));
+        art.rim(r, ui.s(12), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
     } else {
-        ui.r().drawRoundedRect(r, ui.s(12), kCardLine, std::max(1.0f, ui.s(1.0f)));
+        art.rim(r, ui.s(12), kCardLine, std::max(1.0f, ui.s(1.0f)));
     }
-    if (top.a) ui.r().fillRoundedRect({r.x + ui.s(12), r.y, r.w - ui.s(24), ui.s(3)}, ui.s(1.5f), top);
+    if (top.a) art.panel({r.x + ui.s(12), r.y, r.w - ui.s(24), ui.s(3)}, ui.s(1.5f), top);
 }
 
 float StatisticsScene::tableSwitch(const std::string& id, float right, float y, bool draw, const std::string& on, const std::string& off) {
@@ -475,6 +478,7 @@ float StatisticsScene::legendWidth(const std::vector<LegendItem>& items) {
 
 float StatisticsScene::legend(float x, float y, float w, const std::vector<LegendItem>& items, bool draw) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const float f = fz(13), h = lineHeight(ui, FontFace::Body, ui.s(f));
     float cx = x, cy = y;
     for (const auto& it : items) {
@@ -488,14 +492,14 @@ float StatisticsScene::legend(float x, float y, float w, const std::vector<Legen
         }
         if (draw) {
             const float mid = cy + h * 0.5f;
-            if (it.kind == 1) ui.r().fillCircle({cx + sw * 0.5f, mid}, ui.s(4), it.color);
-            else if (it.kind == 2) ui.r().fillRoundedRect({cx, mid - ui.s(5), sw, ui.s(10)}, ui.s(2), it.color);
+            if (it.kind == 1) art.dot({cx + sw * 0.5f, mid}, ui.s(4), it.color);
+            else if (it.kind == 2) art.panel({cx, mid - ui.s(5), sw, ui.s(10)}, ui.s(2), it.color);
             else if (it.kind == 5) {
-                ui.r().fillRect({cx, mid - ui.s(5), sw, ui.s(10)}, it.color.withAlpha(static_cast<uint8_t>(it.color.a / 5)));
+                art.flat({cx, mid - ui.s(5), sw, ui.s(10)}, 0.0f, it.color.withAlpha(static_cast<uint8_t>(it.color.a / 5)));
                 charts::hatch(ui, {cx, mid - ui.s(5), sw, ui.s(10)}, it.color, ui.s(4));
             }
             else if (it.kind == 3 && it.icon) it.icon({cx, mid - sw * 0.5f, sw, sw});
-            else if (it.kind == 0) ui.r().fillRoundedRect({cx, mid - ui.s(1.5f), sw, ui.s(3)}, ui.s(1.5f), it.color);
+            else if (it.kind == 0) art.panel({cx, mid - ui.s(1.5f), sw, ui.s(3)}, ui.s(1.5f), it.color);
             ui.label(ui.elide(it.text, FontFace::Body, f, x + w - (cx + sw + sg)), {cx + sw + sg, cy}, f, it.kind == 4 ? ui.theme().textDim : kText2);
         }
         cx += iw + ui.s(16);
@@ -505,10 +509,11 @@ float StatisticsScene::legend(float x, float y, float w, const std::vector<Legen
 
 float StatisticsScene::note(float x, float y, float w, const std::string& text) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const float f = fz(14);
     const float tw = w - ui.s(14);
     Vec2 size = ui.text().measureWrapped(text, FontFace::Body, ui.s(f), tw);
-    ui.r().fillRect({x, y, ui.s(2), size.y + ui.s(8)}, Color{29, 111, 102, 255});
+    art.flat({x, y, ui.s(2), size.y + ui.s(8)}, 0.0f, Color{29, 111, 102, 255});
     ui.labelWrapped(text, {x + ui.s(14), y + ui.s(4)}, tw, f, kText2);
     return size.y + ui.s(8);
 }
@@ -664,13 +669,14 @@ float StatisticsScene::miniTileHeight(bool value, bool detail) {
 void StatisticsScene::miniTile(const Rect& r, const std::string& key, const std::string& value, const std::string& detail, Color detailColor,
                                Color keySwatch) {
     UIContext& ui = g_.ui;
-    ui.r().fillRoundedRect(r, ui.s(10), Color{10, 16, 34, 230});
-    ui.r().drawRoundedRect(r, ui.s(10), kCardLine, std::max(1.0f, ui.s(1.0f)));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(10), Color{10, 16, 34, 230});
+    art.rim(r, ui.s(10), kCardLine, std::max(1.0f, ui.s(1.0f)));
     const float pad = ui.s(12), room = r.w - 2 * pad;
     float y = r.y + ui.s(9);
     float kx = r.x + pad;
     if (keySwatch.a) {
-        ui.r().fillRoundedRect({kx, y + ui.s(2), ui.s(11), ui.s(11)}, ui.s(2), keySwatch);
+        art.panel({kx, y + ui.s(2), ui.s(11), ui.s(11)}, ui.s(2), keySwatch);
         kx += ui.s(17);
     }
     kicker(key, {kx, y}, ui.theme().textDim, 12, r.x + r.w - pad - kx);
@@ -699,12 +705,13 @@ StatisticsScene::Delta StatisticsScene::deltaText(const Comparison& c, bool perc
 
 float StatisticsScene::pill(const std::string& t, Vec2 pos, int mood, float size, float room) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const float f = ui.fitFont(t, FontFace::Bold, fz(size), room - ui.s(18), 0.8f);
     const std::string shown = ui.elide(t, FontFace::Bold, f, room - ui.s(18));
     const Vec2 sz = ui.text().measure(shown, FontFace::Bold, ui.s(f));
     const Rect r{pos.x, pos.y, sz.x + ui.s(18), sz.y + ui.s(6)};
     const Color fg = mood > 0 ? ui.theme().success : mood < 0 ? ui.theme().warm : ui.theme().textDim;
-    ui.r().fillRoundedRect(r, r.h * 0.5f, fg.withAlpha(30));
+    art.panel(r, r.h * 0.5f, fg.withAlpha(30));
     ui.label(shown, r.center(), f, fg, Align::Center, FontFace::Bold, VAlign::Middle);
     return r.w;
 }
@@ -722,15 +729,16 @@ void StatisticsScene::emptyIn(const std::string& id, const Rect& r, const std::s
 
 void StatisticsScene::picturePending(const Rect& r, bool failed) {
     UIContext& ui = g_.ui;
-    ui.r().fillRoundedRect(r, ui.s(6), Color{11, 16, 32, 255});
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(6), Color{11, 16, 32, 255});
     // A light sweeping the frame while the picture is being made; nothing once it cannot be.
     if (!failed) {
         const float k = std::fmod(anim_ * 0.8f, 1.0f);
         const float bw = r.w * 0.3f;
         const float x0 = r.x - bw + (r.w + bw) * k;
         ui.r().pushClip(r);
-        ui.r().fillGradientH({x0, r.y, bw * 0.5f, r.h}, Color{57, 240, 216, 0}, Color{57, 240, 216, 22});
-        ui.r().fillGradientH({x0 + bw * 0.5f, r.y, bw * 0.5f, r.h}, Color{57, 240, 216, 22}, Color{57, 240, 216, 0});
+        art.gradientH({x0, r.y, bw * 0.5f, r.h}, Color{57, 240, 216, 0}, Color{57, 240, 216, 22});
+        art.gradientH({x0 + bw * 0.5f, r.y, bw * 0.5f, r.h}, Color{57, 240, 216, 22}, Color{57, 240, 216, 0});
         ui.r().popClip();
     }
 }
@@ -809,8 +817,9 @@ void StatisticsScene::fillRateCard(LineSpec& spec, std::vector<std::vector<std::
 
 void StatisticsScene::heroCard(const Rect& r, const PeriodTotals& cur) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     cardFrame(r);
-    ui.r().fillRoundedRectGradient(r.expanded(-ui.s(1)), ui.s(11), Color{57, 240, 216, 26}, Color{14, 20, 40, 0});
+    art.sheen(r.expanded(-ui.s(1)), ui.s(11), Color{57, 240, 216, 26}, Color{14, 20, 40, 0});
     const float pad = ui.s(18);
     // Nova running at the top right; the texts at the left of her.
     const float novaW = std::min(ui.s(110), r.w * 0.3f);
@@ -860,14 +869,14 @@ void StatisticsScene::heroCard(const Rect& r, const PeriodTotals& cur) {
         const Rect c{calR.x + (cell + gap) * static_cast<float>(i % cols), calR.y + (cell + gap) * static_cast<float>(i / cols), cell, cell};
         const double s = secs[static_cast<size_t>(i)];
         const Color col = s >= 1.0 ? ui.theme().accent.withAlphaF(0.2f + 0.8f * static_cast<float>(s / most)) : Color{22, 32, 60, 255};
-        ui.r().fillRoundedRect(c, std::min(ui.s(4), cell * 0.25f), col);
+        art.panel(c, std::min(ui.s(4), cell * 0.25f), col);
         if (pt.mouse && c.contains(ui.input().mousePos())) at = i, cursor = i;
     }
     if (at < 0 && pt.keys) at = cursor;
-    if (pt.any()) ui.r().drawRoundedRect(calR.expanded(ui.s(4)), ui.s(6), ui.theme().accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+    if (pt.any()) art.rim(calR.expanded(ui.s(4)), ui.s(6), ui.theme().accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
     if (at >= 0 && at < n) {
         const Rect c{calR.x + (cell + gap) * static_cast<float>(at % cols), calR.y + (cell + gap) * static_cast<float>(at / cols), cell, cell};
-        ui.r().drawRoundedRect(c.expanded(ui.s(1.5f)), ui.s(4), ui.theme().text, std::max(1.0f, ui.s(1.5f)));
+        art.rim(c.expanded(ui.s(1.5f)), ui.s(4), ui.theme().text, std::max(1.0f, ui.s(1.5f)));
         if (charts::showTip(ui, tip_, {c.center().x, c.y}, c.expanded(ui.s(1.5f)))) {
             tip_.title = dayNamed(from + at);
             const double s = secs[static_cast<size_t>(at)];
@@ -1043,6 +1052,7 @@ float StatisticsScene::recapsRow(float x, float y0, float w) {
 
 float StatisticsScene::recentRow(float x, float y0, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const auto recent = playstats::recentlyPlayed(data(), 4);
     if (recent.empty()) return 0.0f;
     float y = y0 + ui.s(4);
@@ -1061,7 +1071,7 @@ float StatisticsScene::recentRow(float x, float y0, float w) {
         const bool open = ui.hotspot(wid, r, &hovered);
         const bool lit = hovered || ui.focused(wid);
         // The planet's banner (the level's, or where the boss is fought), darkened at the left for the texts.
-        ui.r().fillRoundedRect(r, ui.s(12), Color{11, 16, 32, 255});
+        art.panel(r, ui.s(12), Color{11, 16, 32, 255});
         std::string planet, kick;
         const std::string when = dayAgo(it.day, today_);
         if (it.kind == playstats::RecentPlay::Kind::Level) {
@@ -1075,9 +1085,9 @@ float StatisticsScene::recentRow(float x, float y0, float w) {
         if (!when.empty()) kick += " · " + when;
         ui.r().pushClip(r.expanded(-ui.s(1)));
         statsart::drawPlanetBanner(g_, planet, r, Color{255, 255, 255, 140});
-        ui.r().fillGradientH({r.x, r.y, r.w * 0.75f, r.h}, Color{5, 7, 15, 238}, Color{5, 7, 15, 40});
+        art.gradientH({r.x, r.y, r.w * 0.75f, r.h}, Color{5, 7, 15, 238}, Color{5, 7, 15, 40});
         ui.r().popClip();
-        ui.r().drawRoundedRect(r, ui.s(12), lit ? ui.theme().accent : kCardLine, std::max(1.0f, ui.s(lit ? 1.5f : 1.0f)));
+        art.rim(r, ui.s(12), lit ? ui.theme().accent : kCardLine, std::max(1.0f, ui.s(lit ? 1.5f : 1.0f)));
         const float pad = ui.s(16);
         float portraitW = 0.0f;
         if (it.kind == playstats::RecentPlay::Kind::Boss) {
@@ -1339,6 +1349,7 @@ float StatisticsScene::drawCombat(float x, float y0, float w) {
 
 float StatisticsScene::drawData(float x, float y0, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float y = y0;
     const std::string path = Paths::toUtf8(g_.playStats.file());
     if (!breakdown_ && !breakdownJob_ && !breakdownFailed_) {
@@ -1411,8 +1422,8 @@ float StatisticsScene::drawData(float x, float y0, float w) {
             const float rowH = std::max(ui.s(38), th);
             if (draw) {
                 const Rect ib{r.x + pad, yy + (rowH - ui.s(36)) * 0.5f, iw, ui.s(36)};
-                ui.r().fillRoundedRect(ib, ui.s(7), Color{5, 8, 18, 180});
-                ui.r().drawRoundedRect(ib, ui.s(7), Color{38, 53, 90, 255}, std::max(1.0f, ui.s(1.0f)));
+                art.panel(ib, ui.s(7), Color{5, 8, 18, 180});
+                art.rim(ib, ui.s(7), Color{38, 53, 90, 255}, std::max(1.0f, ui.s(1.0f)));
                 ui.r().pushClip(ib);
                 it.icon(ib.expanded(-ui.s(4)));
                 ui.r().popClip();
@@ -1451,12 +1462,12 @@ float StatisticsScene::drawData(float x, float y0, float w) {
             }
             ui.label(sz, {r.right() - pad - (capRoom > ui.s(60) ? capRoom + ui.s(10) : 0.0f), yy}, lf, ui.theme().text, Align::Right, FontFace::Bold);
             const Rect gauge{r.x + pad, yy + lh + ui.s(8), tw, ui.s(12)};
-            ui.r().fillRoundedRect(gauge, ui.s(6), kTrack);
+            art.panel(gauge, ui.s(6), kTrack);
             const float k = ec ? 0.0f : std::clamp(static_cast<float>(fileBytes) / static_cast<float>(playstats::kMaxFileBytes), 0.0f, 1.0f);
             if (k > 0.0f) {
                 const Rect fill{gauge.x, gauge.y, std::max(ui.s(8), gauge.w * k), gauge.h};
-                ui.r().fillRoundedRect(fill, ui.s(6), ui.theme().accent);
-                ui.r().fillGradientH({fill.x + fill.w * 0.5f, fill.y + ui.s(2), fill.w * 0.5f - ui.s(4), fill.h - ui.s(4)}, ui.theme().accent, kSeries[0]);
+                art.panel(fill, ui.s(6), ui.theme().accent);
+                art.gradientH({fill.x + fill.w * 0.5f, fill.y + ui.s(2), fill.w * 0.5f - ui.s(4), fill.h - ui.s(4)}, ui.theme().accent, kSeries[0]);
             }
         }
         yy += lh + ui.s(8) + ui.s(12) + ui.s(16);

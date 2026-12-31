@@ -14,6 +14,8 @@
 #include <cstdio>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/ghost/GhostStore.h"
 #include "game/ghost/PersonalBests.h"
@@ -90,6 +92,7 @@ void StatisticsScene::levelPicture(const std::string& levelId, float a, float b,
 float StatisticsScene::chooseLevel(float x, float y, float w, const std::string& id, std::string& want, const std::function<int(const std::string&)>& lastDay,
                                    const std::string& info) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const auto groups = statisticsLevelGroups(g_, [&](const std::string& l) { return lastDay(l) >= 0; });
     if (groups.empty()) return 0.0f;
     // Every level in the order of the campaign: ‹ › go from one to the next, planets crossed.
@@ -153,8 +156,8 @@ float StatisticsScene::chooseLevel(float x, float y, float w, const std::string&
     const std::string& lid = idOf(static_cast<size_t>(at));
     float lx = x + nb + ui.s(10);
     const Rect thumb{lx, y, ui.s(72), bh};
-    ui.r().fillRoundedRect(thumb, ui.s(6), Color{11, 16, 32, 255});
-    if (statsart::drawPlanetBanner(g_, g_.content.campaignPlanetOf(lid), thumb)) ui.r().drawRoundedRect(thumb, ui.s(6), kCardLine, 1.0f);
+    art.panel(thumb, ui.s(6), Color{11, 16, 32, 255});
+    if (statsart::drawPlanetBanner(g_, g_.content.campaignPlanetOf(lid), thumb)) art.rim(thumb, ui.s(6), kCardLine, 1.0f);
     lx += thumb.w + ui.s(10);
     const std::string name = levelShort(lid) + " · " + levelName(lid);
     const float infoW = info.empty() ? 0.0f : ui.text().measure(info, FontFace::Body, ui.s(fz(14))).x;
@@ -180,6 +183,7 @@ float StatisticsScene::chooseLevel(float x, float y, float w, const std::string&
 
 void StatisticsScene::segmentChips(const statsart::LevelInfo* li, float a, float b, float x, float y, float w, float h) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (!li) return;
     const auto groups = li->between(a, b);
     const float f = fz(13), gap = ui.s(8);
@@ -197,8 +201,8 @@ void StatisticsScene::segmentChips(const statsart::LevelInfo* li, float a, float
         const float chipW = ui.s(6) + iw + ui.s(4) + tw + ui.s(8);
         if (cx + chipW > x + w) break;  // what fits; the rest is in the level
         const Rect c{cx, y, chipW, h};
-        ui.r().fillRoundedRect(c, ui.s(7), g.kind == K::Boss ? Color{52, 16, 30, 230} : Color{5, 8, 18, 200});
-        ui.r().drawRoundedRect(c, ui.s(7), g.kind == K::Boss ? ui.theme().danger.withAlpha(170) : Color{38, 53, 90, 255}, std::max(1.0f, ui.s(1.0f)));
+        art.panel(c, ui.s(7), g.kind == K::Boss ? Color{52, 16, 30, 230} : Color{5, 8, 18, 200});
+        art.rim(c, ui.s(7), g.kind == K::Boss ? ui.theme().danger.withAlpha(170) : Color{38, 53, 90, 255}, std::max(1.0f, ui.s(1.0f)));
         const Rect ib{c.x + ui.s(4), c.y + ui.s(3), iw, h - ui.s(6)};
         ui.r().pushClip(c);
         if (g.kind == K::Enemy || g.kind == K::Boss) statsart::drawEnemy(g_, g.id, ib, 0.0f, "idle", true);
@@ -221,6 +225,7 @@ void StatisticsScene::segmentChips(const statsart::LevelInfo* li, float a, float
 
 float StatisticsScene::drawLevels(float x, float y0, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float y = y0;
     auto lastDay = [this](const std::string& id) {
         auto it = data().runs.find(id);
@@ -279,12 +284,12 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
         // The banner.
         {
             const Rect b{x, y, bannerW, hh};
-            ui.r().fillRoundedRect(b, ui.s(12), Color{11, 16, 32, 255});
+            art.panel(b, ui.s(12), Color{11, 16, 32, 255});
             ui.r().pushClip(b.expanded(-ui.s(1)));
             statsart::drawPlanetBanner(g_, g_.content.campaignPlanetOf(levelId), b);
-            ui.r().fillGradientV({b.x, b.y + b.h * 0.4f, b.w, b.h * 0.6f}, Color{5, 7, 15, 0}, Color{5, 7, 15, 235});
+            art.gradientV({b.x, b.y + b.h * 0.4f, b.w, b.h * 0.6f}, Color{5, 7, 15, 0}, Color{5, 7, 15, 235});
             ui.r().popClip();
-            ui.r().drawRoundedRect(b, ui.s(12), kCardLine, std::max(1.0f, ui.s(1.0f)));
+            art.rim(b, ui.s(12), kCardLine, std::max(1.0f, ui.s(1.0f)));
             const float pad = ui.s(18), room = b.w - 2 * pad;
             const float nf = 24.0f, nh = lineHeight(ui, FontFace::Title, ui.s(nf));
             const std::string cap = levelShort(levelId) + " · " + std::to_string(r.attempts) + (r.attempts > 1 ? " tentatives" : " tentative");
@@ -297,8 +302,8 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
         // The Sum of Best: one, every source together; the share of each segment and where it was made.
         {
             const Rect c{x + bannerW + gap, y, sobW, hh};
-            ui.r().fillRoundedRect(c, ui.s(12), Color{30, 26, 14, 235});
-            ui.r().drawRoundedRect(c, ui.s(12), kGold.withAlpha(110), std::max(1.0f, ui.s(1.2f)));
+            art.panel(c, ui.s(12), Color{30, 26, 14, 235});
+            art.rim(c, ui.s(12), kGold.withAlpha(110), std::max(1.0f, ui.s(1.2f)));
             const float pad = ui.s(20), room = c.w - 2 * pad;
             float yy = c.y + ui.s(16);
             kicker("SOMME DES MEILLEURS (SOB) · UNE SEULE, TOUTES SOURCES", {c.x + pad, yy}, Color{243, 230, 189, 255}, 14, room);
@@ -359,8 +364,8 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
                     }
             const float tg = ui.s(12), tw = (area.w - tg) / 2.0f, th = (area.h - tg) / 2.0f;
             auto tile = [&](const Rect& rr, const std::string& k, const std::string& v, const std::string& d, Color accent) {
-                ui.r().fillRoundedRect(rr, ui.s(12), kCard);
-                ui.r().drawRoundedRect(rr, ui.s(12), accent.a ? accent.withAlpha(120) : kCardLine, std::max(1.0f, ui.s(1.0f)));
+                art.panel(rr, ui.s(12), kCard);
+                art.rim(rr, ui.s(12), accent.a ? accent.withAlpha(120) : kCardLine, std::max(1.0f, ui.s(1.0f)));
                 const float pad = ui.s(16), room = rr.w - 2 * pad;
                 float yy = rr.y + ui.s(12);
                 kicker(k, {rr.x + pad, yy}, accent.a ? accent : ui.theme().textDim, 13, room);
@@ -421,9 +426,9 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
         const float rowH = std::max(ui.s(74), ui.s(12) + kh + bodyH + ui.s(10));
         const float h = oneRow ? rowH : rowH + ui.s(52);
         const Rect strip{x, y, w, h};
-        ui.r().fillGradientH(strip, tasui::kTasCard, Color{14, 20, 40, 235});
-        ui.r().drawRoundedRect(strip, ui.s(12), tasui::kTasLine, std::max(1.0f, ui.s(1.2f)));
-        tasui::diamond(ui.r(), {x + ui.s(31), y + rowH * 0.5f}, ui.s(24), std::max(1.5f, ui.s(2.5f)));
+        art.gradientH(strip, tasui::kTasCard, Color{14, 20, 40, 235});
+        art.rim(strip, ui.s(12), tasui::kTasLine, std::max(1.0f, ui.s(1.2f)));
+        tasui::diamond(ui, {x + ui.s(31), y + rowH * 0.5f}, ui.s(24), std::max(1.5f, ui.s(2.5f)));
         float cx = x + lead;
         const float ky = y + ui.s(12), vy = y + ui.s(12) + lineHeight(ui, FontFace::Bold, ui.s(kf)) + ui.s(2);
         kicker(k1, {cx, ky}, tasui::kTas, 12, aW);
@@ -451,7 +456,7 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
         st.primary = true;
         const Rect rw{bx, by, ww, ui.s(38)}, rs{bx + ww + ui.s(12), by, sw, ui.s(38)};
         if (cframe::button(ui, "tas/watch", rw, bWatch, st)) tasui::watch(g_, *machine);
-        ui.r().drawRoundedRect(rw, ui.s(8), tasui::kTas, std::max(1.0f, ui.s(1.5f)));
+        art.rim(rw, ui.s(8), tasui::kTas, std::max(1.0f, ui.s(1.5f)));
         st.primary = false;
         if (cframe::button(ui, "tas/sheet", rs, bSheet, st)) tasui::openSheet(g_, levelId, RunCategory::AnyPercent);
         P.add("strip/watch", rw);
@@ -493,8 +498,8 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
             const Rect row{x, y, w, rowH};
             const std::string wid = "seg" + std::to_string(i);
             const bool lit = ui.focused(wid + "/watch") || ui.focused(wid + "/train") || ui.focused(wid + "/tas") || ui.mouseOver(row);
-            ui.r().fillRoundedRect(row, ui.s(12), kCard);
-            ui.r().drawRoundedRect(row, ui.s(12), lit ? ui.theme().accent : kCardLine, std::max(1.0f, ui.s(lit ? 1.5f : 1.0f)));
+            art.panel(row, ui.s(12), kCard);
+            art.rim(row, ui.s(12), lit ? ui.theme().accent : kCardLine, std::max(1.0f, ui.s(lit ? 1.5f : 1.0f)));
             const float a = atOf(p.from, false), b = atOf(p.to, true);
             // The picture: the level drawn between the two checkpoints, its number.
             const Rect pic{colX[0] + ui.s(2), row.y + ui.s(2), colX[1] - colX[0] - ui.s(4), rowH - ui.s(4)};
@@ -504,7 +509,7 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
             {
                 const std::string no = std::to_string(p.index + 1);
                 const Rect badge{pic.x + ui.s(8), pic.y + ui.s(8), ui.s(28), ui.s(28)};
-                ui.r().fillRoundedRect(badge, ui.s(6), Color{5, 7, 15, 220});
+                art.panel(badge, ui.s(6), Color{5, 7, 15, 220});
                 ui.label(no, badge.center(), fz(16), ui.theme().text, Align::Center, FontFace::Title, VAlign::Middle);
             }
             const float cy = row.y + ui.s(16);
@@ -525,8 +530,8 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
                     const float sf = fz(13);
                     const float sw = ui.text().measure(look.pill, FontFace::Bold, ui.s(sf)).x + ui.s(18);
                     const Rect pr{bx, cy + lineHeight(ui, FontFace::Title, ui.s(26)) + ui.s(8), std::min(sw, room), lineHeight(ui, FontFace::Bold, ui.s(sf)) + ui.s(6)};
-                    ui.r().fillRoundedRect(pr, pr.h * 0.5f, look.color.withAlpha(60));
-                    ui.r().drawRoundedRect(pr, pr.h * 0.5f, look.color, std::max(1.0f, ui.s(1.0f)));
+                    art.panel(pr, pr.h * 0.5f, look.color.withAlpha(60));
+                    art.rim(pr, pr.h * 0.5f, look.color, std::max(1.0f, ui.s(1.0f)));
                     ui.label(ui.elide(look.pill, FontFace::Bold, sf, pr.w - ui.s(12)), pr.center(), sf, ui.theme().text, Align::Center, FontFace::Bold, VAlign::Middle);
                     std::string when = p.rec && dayOfDate(p.rec->date) > 0 ? dayShort(dayOfDate(p.rec->date)) : std::string();
                     if (look.detail[0]) when += (when.empty() ? "" : " · ") + std::string(look.detail);
@@ -552,7 +557,7 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
                     const Rect br{tx, cy + vb, std::min(room, ui.s(120)), std::min(ui.s(34), row.bottom() - ui.s(8) - (cy + vb))};
                     if (cframe::button(ui, wid + "/tas", br, ui.elide("▶ Voir", FontFace::Bold, fz(15), br.w - ui.s(12)), st))
                         tasui::watchSegment(g_, *machine, p.from, p.to, nm);
-                    ui.r().drawRoundedRect(br, ui.s(6), tasui::kTasLine, std::max(1.0f, ui.s(1.0f)));
+                    art.rim(br, ui.s(6), tasui::kTasLine, std::max(1.0f, ui.s(1.0f)));
                 } else {
                     // The machine's route does not cross these two checkpoints in this order.
                     ui.label("—", {tx, row.center().y}, fz(18), ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -566,9 +571,9 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
                     const bool worst = lost > 0.0f && lost >= worstLost - 1e-4f;
                     ui.label("+" + frNum(lost, 3) + " s", {lx, cy}, fz(18), worst ? ui.theme().danger : ui.theme().text, Align::Left, FontFace::Bold);
                     const Rect tr{lx, cy + lineHeight(ui, FontFace::Bold, ui.s(fz(18))) + ui.s(8), room, ui.s(8)};
-                    ui.r().fillRoundedRect(tr, ui.s(4), kTrack);
+                    art.panel(tr, ui.s(4), kTrack);
                     const float k = worstLost > 0.0f ? std::clamp(lost / worstLost, 0.0f, 1.0f) : 0.0f;
-                    if (lost > 0.0f) ui.r().fillRoundedRect({tr.x, tr.y, std::max(ui.s(6), tr.w * k), tr.h}, ui.s(4), worst ? ui.theme().danger : ui.theme().warm);
+                    if (lost > 0.0f) art.panel({tr.x, tr.y, std::max(ui.s(6), tr.w * k), tr.h}, ui.s(4), worst ? ui.theme().danger : ui.theme().warm);
                     const float mf = fz(12);
                     const float capY = tr.bottom() + ui.s(6), capH = lineHeight(ui, FontFace::Body, ui.s(mf));
                     const float vsY = capY + capH + ui.s(2), vsF = fz(14), vsH = lineHeight(ui, FontFace::Bold, ui.s(vsF));
@@ -899,6 +904,7 @@ float StatisticsScene::drawLevels(float x, float y0, float w) {
 
 void StatisticsScene::hardCard(const Rect& r, const HardPassage& h, int rank) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const bool boss = h.kind == HardPassage::Kind::BossPhase;
     const std::string wid = "hard" + std::to_string(rank);
     const bool lit = ui.focused(wid) || ui.mouseOver(r);
@@ -907,7 +913,7 @@ void StatisticsScene::hardCard(const Rect& r, const HardPassage& h, int rank) {
     // Its picture: the boss on its planet, or the level where the passage is.
     const Rect im{r.x + ui.s(1), r.y + ui.s(1), r.w - ui.s(2), ui.s(150)};
     ui.r().pushClip(im);
-    ui.r().fillRect(im, Color{11, 16, 32, 255});
+    art.flat(im, 0.0f, Color{11, 16, 32, 255});
     if (boss) {
         statsart::drawPlanetBanner(g_, statsart::bossPlace(g_, atlas_.get(), h.id).planetId, im, Color{255, 255, 255, 115});
         bossPortrait(h.id, {im.x + im.w * 0.15f, im.y + ui.s(8), im.w * 0.7f, im.h - ui.s(12)}, anim_ + static_cast<float>(rank) * 0.3f);
@@ -917,7 +923,7 @@ void StatisticsScene::hardCard(const Rect& r, const HardPassage& h, int rank) {
     ui.r().popClip();
     {
         const Rect badge{im.x + ui.s(10), im.y + ui.s(10), ui.s(34), ui.s(34)};
-        ui.r().fillRoundedRect(badge, ui.s(8), Color{5, 7, 15, 220});
+        art.panel(badge, ui.s(8), Color{5, 7, 15, 220});
         ui.label(std::to_string(rank + 1), badge.center(), 20, ui.theme().text, Align::Center, FontFace::Title, VAlign::Middle);
     }
     const float pad = ui.s(14), room = r.w - 2 * pad;
@@ -962,10 +968,10 @@ void StatisticsScene::hardCard(const Rect& r, const HardPassage& h, int rank) {
     ui.label(pct(h.difficulty), {r.right() - pad, y}, fz(14), ui.theme().text, Align::Right, FontFace::Bold);
     y += lineHeight(ui, FontFace::Body, ui.s(fz(14))) + ui.s(8);
     const Rect gauge{r.x + pad, y, room, ui.s(10)};
-    ui.r().fillRoundedRect(gauge, ui.s(5), kTrack);
+    art.panel(gauge, ui.s(5), kTrack);
     const float gw = std::max(ui.s(8), gauge.w * std::clamp(h.difficulty, 0.0f, 1.0f));
-    ui.r().fillRoundedRect({gauge.x, gauge.y, gw, gauge.h}, ui.s(5), ui.theme().warm);
-    ui.r().fillGradientH({gauge.x + ui.s(4), gauge.y + ui.s(2), gw - ui.s(8), gauge.h - ui.s(4)}, ui.theme().warm, ui.theme().danger);
+    art.panel({gauge.x, gauge.y, gw, gauge.h}, ui.s(5), ui.theme().warm);
+    art.gradientH({gauge.x + ui.s(4), gauge.y + ui.s(2), gw - ui.s(8), gauge.h - ui.s(4)}, ui.theme().warm, ui.theme().danger);
     // Its training.
     const std::string bt = boss ? "S'entraîner sur cette phase" : "S'entraîner sur ce segment";
     UIContext::ButtonStyle st;
@@ -983,6 +989,7 @@ void StatisticsScene::hardCard(const Rect& r, const HardPassage& h, int rank) {
 
 float StatisticsScene::drawHard(float x, float y0, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float y = y0;
     auto lastDay = [this](const std::string& id) {
         auto it = data().levels.find(id);
@@ -1055,7 +1062,7 @@ float StatisticsScene::drawHard(float x, float y0, float w) {
                 if (ui.input().menuPressed(Action::MenuRight)) cursor = std::min(kSlices - 1, cursor + 1);
                 ui.consumeNavigation(true, false);
             }
-            ui.r().fillRoundedRect(strip, ui.s(8), Color{11, 16, 32, 255});
+            art.panel(strip, ui.s(8), Color{11, 16, 32, 255});
             const int cellPx = std::max(8, static_cast<int>(std::lround(cw)));
             const int stripPx = std::max(16, static_cast<int>(std::lround(strip.h / 8.0f)) * 8);
             if (const Texture* t = art_.sliceStrip(wantSlices_, cellPx, stripPx)) {
@@ -1070,17 +1077,17 @@ float StatisticsScene::drawHard(float x, float y0, float w) {
                     for (size_t i = 0; i < li->relief.size(); ++i)
                         pts.push_back({strip.x + strip.w * static_cast<float>(i) / static_cast<float>(li->relief.size() - 1),
                                        strip.bottom() - std::clamp(li->relief[i], 0.0f, 1.0f) * strip.h * 0.85f});
-                    for (size_t i = 1; i < pts.size(); ++i) ui.r().drawLine(pts[i - 1], pts[i], Color{75, 90, 128, 255}, std::max(1.0f, ui.s(1.5f)));
+                    for (size_t i = 1; i < pts.size(); ++i) art.line(pts[i - 1], pts[i], std::max(1.0f, ui.s(1.5f)), Color{75, 90, 128, 255});
                 }
             }
             for (int i = 0; i < kSlices; ++i) {
                 const float v = ds[static_cast<size_t>(i)];
                 if (v < 0.0f) continue;
                 const Color c = charts::heatOver(v / mx);
-                ui.r().fillRect({strip.x + cw * static_cast<float>(i), strip.y, cw - 1.0f, strip.h}, c.withAlpha(static_cast<uint8_t>(c.a * 0.55f)));
-                ui.r().fillRect({strip.x + cw * static_cast<float>(i), strip.y, cw - 1.0f, strip.h}, c, BlendMode::Additive);
+                art.flat({strip.x + cw * static_cast<float>(i), strip.y, cw - 1.0f, strip.h}, 0.0f, c.withAlpha(static_cast<uint8_t>(c.a * 0.55f)));
+                art.flat({strip.x + cw * static_cast<float>(i), strip.y, cw - 1.0f, strip.h}, 0.0f, c, BlendMode::Additive);
             }
-            ui.r().drawRoundedRect(strip, ui.s(8), Color{38, 53, 90, 255}, std::max(1.0f, ui.s(1.0f)));
+            art.rim(strip, ui.s(8), Color{38, 53, 90, 255}, std::max(1.0f, ui.s(1.0f)));
             // The checkpoints: a tick and its name (measured: a name that would touch the previous one is left out).
             {
                 std::vector<std::pair<float, std::string>> marks = {{0.0f, "Départ"}};
@@ -1091,7 +1098,7 @@ float StatisticsScene::drawHard(float x, float y0, float w) {
                 const float ty = strip.bottom() + ui.s(2);
                 for (size_t k = 0; k < marks.size(); ++k) {
                     const float mxp = strip.x + strip.w * std::clamp(marks[k].first, 0.0f, 1.0f);
-                    ui.r().fillRect({mxp - ui.s(1), ty, ui.s(2), ui.s(10)}, ui.theme().textDim);
+                    art.flat({mxp - ui.s(1), ty, ui.s(2), ui.s(10)}, 0.0f, ui.theme().textDim);
                     const float tw = ui.text().measure(marks[k].second, FontFace::Body, ui.s(af)).x;
                     float left = k == 0 ? mxp : k + 1 == marks.size() ? mxp - tw : mxp - tw * 0.5f;
                     left = std::clamp(left, strip.x, strip.right() - tw);
@@ -1111,17 +1118,17 @@ float StatisticsScene::drawHard(float x, float y0, float w) {
                 const size_t k = static_cast<size_t>(i);
                 const float bx = bars.x + cw * static_cast<float>(i) + ui.s(3), bw = std::max(1.0f, cw - ui.s(6));
                 if (ds[k] < 0.0f) {
-                    ui.r().fillRect({bx, bars.bottom() - ui.s(2), bw, ui.s(2)}, Color{38, 53, 90, 255});
+                    art.flat({bx, bars.bottom() - ui.s(2), bw, ui.s(2)}, 0.0f, Color{38, 53, 90, 255});
                     continue;
                 }
                 const float bh = std::max(ui.s(3), bars.h * std::clamp(ds[k] / mx, 0.0f, 1.0f));
-                ui.r().fillRoundedRect({bx, bars.bottom() - bh, bw, bh}, std::min(ui.s(3), bh * 0.5f), charts::heatSolid(ds[k] / mx));
+                art.panel({bx, bars.bottom() - bh, bw, bh}, std::min(ui.s(3), bh * 0.5f), charts::heatSolid(ds[k] / mx));
             }
-            if (pt.any()) ui.r().drawRoundedRect(hit.expanded(ui.s(4)), ui.s(8), ui.theme().accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+            if (pt.any()) art.rim(hit.expanded(ui.s(4)), ui.s(8), ui.theme().accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
             if (at >= 0) {
                 const Rect c{strip.x + cw * static_cast<float>(at), strip.y, cw, strip.h};
-                ui.r().drawRect(c, Color::white(), std::max(1.0f, ui.s(2.0f)));
-                ui.r().drawRect({bars.x + cw * static_cast<float>(at), bars.y, cw, bars.h}, kText2.withAlpha(90), 1.0f);
+                art.rim(c, 0.0f, Color::white(), std::max(1.0f, ui.s(2.0f)));
+                art.rim({bars.x + cw * static_cast<float>(at), bars.y, cw, bars.h}, 0.0f, kText2.withAlpha(90), 1.0f);
                 // The slice lit, from the picture to its bar: the box keeps clear of it.
                 if (!charts::showTip(ui, tip_, {c.center().x, c.y}, {c.x, c.y, c.w, bars.bottom() - c.y})) at = -1;
             }

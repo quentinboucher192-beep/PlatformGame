@@ -7,6 +7,8 @@
 #include <limits>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
@@ -363,6 +365,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float in = startAt_ >= 0 || atSeconds_ >= 0.0f ? 1.0f : clamp01(sinceEnter_ / story::kFade);
         const float out = closing_ ? 1.0f - clamp01(closeT_ / fadeOut()) : 1.0f;
@@ -384,7 +387,7 @@ public:
             r.setTarget(nullptr);
             // 2.68: a film rises from black (the screen below shows only as it fades out at its end).
             // Titan 20 / Horloger 4: an arena's entry film rises over the arena itself (shown by its transition just before).
-            if (film_ && !closing_ && !play_.clock) r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{0, 0, 0, 255});
+            if (film_ && !closing_ && !play_.clock) art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{0, 0, 0, 255});
             r.drawTexture(*target_, nullptr, {0, 0, ui.screenW(), ui.screenH()}, Color::white().withAlphaF(alpha));
         }
     }
@@ -485,11 +488,11 @@ private:
     /// and the notice shown when it is turned on.
     void drawFilmModeControls(bool on) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const FilmModeLayout L = layoutFilmMode(ui, on);
         if (on && noticeT_ > 0.0f && L.notice.w > 0.0f) {
             const float a = std::min(1.0f, noticeT_ / 0.6f);
-            r.fillRoundedRect(L.notice, L.notice.h * 0.3f, Color{0, 0, 0, static_cast<uint8_t>(150 * a)});
+            art.panel(L.notice, L.notice.h * 0.3f, Color{0, 0, 0, static_cast<uint8_t>(150 * a)});
             TextStyle st;
             st.face = FontFace::Body;
             st.size = L.noticePx;
@@ -503,8 +506,8 @@ private:
         filmModeRect_ = (shown > 0.05f && !attract_) ? L.button : Rect{};
         if (filmModeRect_.w <= 0.0f) return;
         const bool hover = L.button.contains(g_.app.input().mousePos());
-        r.fillRoundedRect(L.button, L.button.h * 0.3f, Color{255, 255, 255, static_cast<uint8_t>((hover ? 46 : 22) * shown)});
-        r.drawRoundedRect(L.button, L.button.h * 0.3f, story_.color.withAlpha(static_cast<uint8_t>((hover ? 220 : 120) * shown)), std::max(1.0f, ui.s(1.5f)));
+        art.panel(L.button, L.button.h * 0.3f, Color{255, 255, 255, static_cast<uint8_t>((hover ? 46 : 22) * shown)});
+        art.rim(L.button, L.button.h * 0.3f, story_.color.withAlpha(static_cast<uint8_t>((hover ? 220 : 120) * shown)), std::max(1.0f, ui.s(1.5f)));
         float x = L.button.x + ui.s(12);
         const float cy = L.button.center().y;
         x += drawKeyAndPad(ui, filmModeKey(ui), filmModePad(ui), {x, cy}, L.keyH, true) + ui.s(10);
@@ -519,9 +522,10 @@ private:
 
     void drawStory() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float W = ui.screenW(), H = ui.screenH();
-        r.fillRect({0, 0, W, H}, Color{0, 0, 0, 255});
+        art.flat({0, 0, W, H}, 0.0f, Color{0, 0, 0, 255});
         const bool mode = filmMode() && !attract_;  // 2.82: only the picture (and its own captions)
         const float band = std::round(H * 0.13f);
         const Rect img = mode ? Rect{0, 0, W, H} : Rect{0, band, W, H - 2.0f * band};
@@ -554,20 +558,20 @@ private:
         if (film_) drawFilmRoster(currentShot(), img);  // 2.81: the clans of the fall
         if (attract_) {  // between two passes: through black
             const float through = std::min(clamp01(t_ / story::kFade), clamp01((total_ - t_) / story::kFade));
-            if (passes_ > 0 || t_ > story::kFade) r.fillRect(img, Color{0, 0, 0, 255}.withAlphaF(1.0f - through));
+            if (passes_ > 0 || t_ > story::kFade) art.flat(img, 0.0f, Color{0, 0, 0, 255}.withAlphaF(1.0f - through));
         }
         // Soft edges against the bands (in Film mode: a shade under the captions only).
         const float soft = std::round(img.h * 0.08f);
         if (!mode) {
-            r.fillGradientV({img.x, img.y, img.w, soft}, Color{0, 0, 0, 170}, Color{0, 0, 0, 0});
-            r.fillGradientV({img.x, img.bottom() - soft, img.w, soft}, Color{0, 0, 0, 0}, Color{0, 0, 0, 170});
+            art.gradientV({img.x, img.y, img.w, soft}, Color{0, 0, 0, 170}, Color{0, 0, 0, 0});
+            art.gradientV({img.x, img.bottom() - soft, img.w, soft}, Color{0, 0, 0, 0}, Color{0, 0, 0, 170});
         } else {
-            r.fillGradientV({img.x, img.bottom() - band * 1.4f, img.w, band * 1.4f}, Color{0, 0, 0, 0}, Color{0, 0, 0, 160});
+            art.gradientV({img.x, img.bottom() - band * 1.4f, img.w, band * 1.4f}, Color{0, 0, 0, 0}, Color{0, 0, 0, 160});
         }
         r.popClip();
         if (!mode) {
-            r.fillRect({img.x, img.y - std::max(1.0f, ui.s(1.5f)), img.w, std::max(1.0f, ui.s(1.5f))}, story_.color.withAlpha(60));
-            r.fillRect({img.x, img.bottom(), img.w, std::max(1.0f, ui.s(1.5f))}, story_.color.withAlpha(60));
+            art.flat({img.x, img.y - std::max(1.0f, ui.s(1.5f)), img.w, std::max(1.0f, ui.s(1.5f))}, 0.0f, story_.color.withAlpha(60));
+            art.flat({img.x, img.bottom(), img.w, std::max(1.0f, ui.s(1.5f))}, 0.0f, story_.color.withAlpha(60));
         }
 
         if (trailer_) {  // the trailer: its titles are in the picture; below, how to leave it
@@ -606,8 +610,9 @@ private:
     /// 2.81: the countdown of a film played with others: its title, « Le film commence dans 0:07 », with whom.
     void drawCountdown(const Rect& img) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
-        r.fillGradientV(img, Color{8, 8, 18, 255}, Color{3, 3, 8, 255});
+        art.gradientV(img, Color{8, 8, 18, 255}, Color{3, 3, 8, 255});
         r.drawGlow(img.center(), img.h * 0.45f, story_.color.withAlphaF(0.12f));
         drawParticles("stars", Color::lerp(story_.color, Color::white(), 0.5f), img, sinceEnter_, 1.0f, 313U);
         const int secs = std::max(0, static_cast<int>(std::ceil(-t_)));
@@ -651,13 +656,13 @@ private:
     /// 2.81: the top band of a film played with others (« EN DIRECT », « Depuis le début »), measured.
     void drawLiveBand() {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const FilmLiveLayout L = layoutFilmLive(ui, t_ < 0.0f, restartOffered(), layoutFilmMode(ui, false).button.w + ui.s(16));
         restartRect_ = L.showButton ? L.button : Rect{};
         if (synced_ && L.label.w > 0.0f) {
             const float dot = L.labelPx * 0.32f;
             const float pulse = 0.6f + 0.4f * std::sin(sinceEnter_ * 4.0f);
-            r.fillCircle({L.label.x + dot, L.label.center().y}, dot, Color{255, 90, 90, 255}.withAlphaF(pulse));
+            art.dot({L.label.x + dot, L.label.center().y}, dot, Color{255, 90, 90, 255}.withAlphaF(pulse));
             TextStyle st;
             st.face = FontFace::Bold;
             st.size = L.labelPx;
@@ -668,8 +673,8 @@ private:
         }
         if (!L.showButton) return;
         const bool hover = L.button.contains(g_.app.input().mousePos());
-        r.fillRoundedRect(L.button, L.button.h * 0.3f, Color{255, 255, 255, static_cast<uint8_t>(hover ? 46 : 22)});
-        r.drawRoundedRect(L.button, L.button.h * 0.3f, story_.color.withAlpha(hover ? 220 : 120), std::max(1.0f, ui.s(1.5f)));
+        art.panel(L.button, L.button.h * 0.3f, Color{255, 255, 255, static_cast<uint8_t>(hover ? 46 : 22)});
+        art.rim(L.button, L.button.h * 0.3f, story_.color.withAlpha(hover ? 220 : 120), std::max(1.0f, ui.s(1.5f)));
         float x = L.button.x + ui.s(12);
         const float cy = L.button.center().y;
         x += drawKeyAndPad(ui, filmRestartKey(ui), filmRestartPad(ui), {x, cy}, L.keyH, true) + ui.s(10);
@@ -717,6 +722,7 @@ private:
         const float a = smooth((tau - ro.t) / 0.5f) * clamp01((ro.to - tau) / 0.4f) * clamp01((s.start + s.dur - t_) / 0.2f);
         if (a <= 0.003f) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const FilmRosterLayout L = layoutFilmRoster(ui, img, ro, play_.names, play_.own, filmTitleBottom(i, img));
         i18n::Verbatim asShown;  // names as their clans wrote them; the other texts already translated
@@ -735,8 +741,8 @@ private:
             st.shadow = true;
             st.shadowColor = Color{0, 0, 0, static_cast<uint8_t>(200.0f * ak)};
             if (!L.generic) {
-                r.fillRoundedRect(p, p.h * 0.35f, (own ? c.scaled(0.35f) : Color{10, 10, 24, 255}).withAlphaF(0.78f * ak));
-                r.drawRoundedRect(p, p.h * 0.35f, c.withAlphaF((own ? 1.0f : 0.55f) * ak), std::max(1.0f, ui.s(own ? 2.5f : 1.2f)));
+                art.panel(p, p.h * 0.35f, (own ? c.scaled(0.35f) : Color{10, 10, 24, 255}).withAlphaF(0.78f * ak));
+                art.rim(p, p.h * 0.35f, c.withAlphaF((own ? 1.0f : 0.55f) * ak), std::max(1.0f, ui.s(own ? 2.5f : 1.2f)));
                 if (own) r.drawGlow(p.center(), p.w * 0.6f, c.withAlphaF(0.25f * ak));
                 st.color = (own ? Color::white() : Color::lerp(c, Color::white(), 0.55f)).withAlphaF(ak);
             } else {
@@ -750,6 +756,7 @@ private:
 
     /// The painting of shot `i` covering `img`, zooming slowly towards its focus, its particles over it.
     void drawShot(int i, const Rect& img, float alpha) {
+        HudArt art(g_.app.renderer(), g_.app.resources());
         if (i < 0 || i >= static_cast<int>(shots_.size()) || alpha <= 0.0f) return;
         Renderer& r = g_.ui.r();
         const Shot& s = shots_[static_cast<size_t>(i)];
@@ -791,7 +798,7 @@ private:
             r.drawTexture(*s.tex, nullptr, {tl.x, tl.y, size.x, size.y}, Color::white().withAlphaF(alpha));
         } else {
             // Without its painting: the shot's colours.
-            r.fillGradientV(img, s.data->glow.scaled(0.25f).withAlphaF(alpha), Color{4, 4, 10, 255}.withAlphaF(alpha));
+            art.gradientV(img, s.data->glow.scaled(0.25f).withAlphaF(alpha), Color{4, 4, 10, 255}.withAlphaF(alpha));
             r.drawGlow(img.center(), img.h * 0.4f, s.data->glow.withAlphaF(0.5f * alpha));
         }
         drawParticles(s.data->particles, s.data->glow, img, t_, alpha, static_cast<uint32_t>(i) * 7919U + 17U);
@@ -801,6 +808,7 @@ private:
     /// zoom of every shot, `p` of the way), each element in its order at its depth, the shakes, the
     /// flashes.
     void drawStage(int i, const Rect& img, float alpha, float local, float p) {
+        HudArt art(g_.app.renderer(), g_.app.resources());
         Renderer& r = g_.ui.r();
         const Shot& s = shots_[static_cast<size_t>(i)];
         const StoryStage& st = *s.data->stage;
@@ -811,7 +819,7 @@ private:
         cam = st.clampCamera(cam, {img.w / (base * zoom), img.h / (base * zoom)});
         const Vec2 shake = st.shakeAt(tau) * base;
         const Vec2 c0 = st.size * 0.5f;
-        r.fillRect(img, st.backdrop.withAlphaF(alpha));
+        art.flat(img, 0.0f, st.backdrop.withAlphaF(alpha));
         for (size_t k = 0; k < st.elements.size(); ++k) {
             const StoryElement& e = st.elements[k];
             const float te = e.localTime(tau);  // 2.82: its own time (frozen by a hold)
@@ -881,13 +889,14 @@ private:
             }
         }
         Color fc = Color::white();
-        if (const float f = st.flashAt(tau, &fc) * alpha; f > 0.003f) r.fillRect(img, fc.withAlphaF(f), BlendMode::Additive);
+        if (const float f = st.flashAt(tau, &fc) * alpha; f > 0.003f) art.flat(img, 0.0f, fc.withAlphaF(f), BlendMode::Additive);
     }
 
     /// A few live particles over a painting (display only).
     void drawParticles(const std::string& kind, Color c, const Rect& area, float t, float alpha, uint32_t seed) {
         if (kind == "none" || alpha <= 0.0f) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float u = std::max(0.5f, ui.s(1.0f));
         const int n = kind == "stars" ? 46 : kind == "dust" ? 34 : kind == "sparks" ? 26 : kind == "ember_rain" ? 40 : kind == "ash" ? 44 : 32;
@@ -904,9 +913,9 @@ private:
                 const float len = u * (14.0f + 22.0f * d);
                 const float op = alpha * (0.5f + 0.5f * std::sin(t * (7.0f + 4.0f * d) + a * 30.0f)) * 0.8f + alpha * 0.2f;
                 if (op <= 0.01f || head.x < area.x - len || head.x > area.right() + len) continue;
-                r.drawLine(head - dir * len, head, c.withAlphaF(0.5f * op), std::max(1.0f, u * 1.5f), BlendMode::Additive);
+                art.line(head - dir * len, head, std::max(1.0f, u * 1.5f), c.withAlphaF(0.5f * op), BlendMode::Additive);
                 r.drawGlow(head, u * (6.0f + 6.0f * d), c.withAlphaF(0.5f * op));
-                r.fillCircle(head, u * (1.2f + 1.2f * d), Color::lerp(c, Color::white(), 0.6f).withAlphaF(op), BlendMode::Additive);
+                art.dot(head, u * (1.2f + 1.2f * d), Color::lerp(c, Color::white(), 0.6f).withAlphaF(op), BlendMode::Additive);
             }
             return;
         }
@@ -971,7 +980,7 @@ private:
             op *= alpha;
             if (op <= 0.01f) continue;
             if (glow > 0.0f) r.drawGlow(p, glow, pc.withAlphaF(0.45f * op));
-            r.fillCircle(p, size, Color::lerp(pc, Color::white(), kind == "ash" ? 0.15f : 0.55f).withAlphaF(op), BlendMode::Additive);
+            art.dot(p, size, Color::lerp(pc, Color::white(), kind == "ash" ? 0.15f : 0.55f).withAlphaF(op), BlendMode::Additive);
         }
     }
 
@@ -1139,10 +1148,11 @@ private:
     /// 2.63, the trailer's last card: the game's name, its line under it, stars and embers.
     void drawTrailerCard(const Rect& img, float alpha) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float u = t_ - titleStart_;
         const Color c = story_.color;
-        r.fillGradientV(img, Color::lerp(Color{6, 6, 14, 255}, c, 0.18f).withAlphaF(alpha), Color{3, 3, 8, 255}.withAlphaF(alpha));
+        art.gradientV(img, Color::lerp(Color{6, 6, 14, 255}, c, 0.18f).withAlphaF(alpha), Color{3, 3, 8, 255}.withAlphaF(alpha));
         r.drawGlow(img.center(), img.h * 0.55f, c.withAlphaF(0.25f * alpha));
         drawParticles("stars", Color::lerp(c, Color::white(), 0.5f), img, t_, alpha, 991U);
         drawParticles("embers", story_.accent, img, t_, alpha * 0.7f, 4441U);
@@ -1191,10 +1201,11 @@ private:
     /// subtitle and its difficulty.
     void drawTitle(const Rect& img, float alpha) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float u = t_ - titleStart_;
         const Color c = story_.color, acc = story_.accent;
-        r.fillGradientV(img, Color::lerp(Color{6, 6, 14, 255}, c, 0.16f).withAlphaF(alpha), Color{3, 3, 8, 255}.withAlphaF(alpha));
+        art.gradientV(img, Color::lerp(Color{6, 6, 14, 255}, c, 0.16f).withAlphaF(alpha), Color{3, 3, 8, 255}.withAlphaF(alpha));
         const bool sprite = def_ != nullptr;
         Rect sbox{img.x + img.w * 0.05f, img.y + img.h * 0.08f, img.w * 0.42f, img.h * 0.84f};
         if (sprite) {
@@ -1255,7 +1266,7 @@ private:
             const float on = smooth((u - 0.9f - 0.07f * static_cast<float>(k)) / 0.2f);
             const bool lit = k < stars && on > 0.0f;
             Color col = lit ? Color::lerp(Color{90, 104, 130, 255}, gold, on) : Color{90, 104, 130, 255};
-            drawRatingStar(r, {sx + starStep * (static_cast<float>(k) + 0.5f), y + starR}, starR * (lit ? 0.85f + 0.15f * on : 0.85f),
+            drawRatingStar(ui, {sx + starStep * (static_cast<float>(k) + 0.5f), y + starR}, starR * (lit ? 0.85f + 0.15f * on : 0.85f),
                            col.withAlphaF(alpha * std::max(sa, 0.0f)), lit);
         }
     }
@@ -1264,6 +1275,7 @@ private:
     void drawNarration(int i, const StoryNarrationLayout& lay, const Rect& img) {
         if (i < 0 || i >= static_cast<int>(shots_.size()) || lay.lines.empty()) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         TextRenderer& tr = ui.text();
         const Shot& s = shots_[static_cast<size_t>(i)];
         const float local = t_ - s.start;
@@ -1272,7 +1284,7 @@ private:
         if (typed <= 0.0f || fadeOut <= 0.0f) return;
         i18n::Verbatim asShown;  // the line is already translated (its prefix is drawn as it is)
         if (lay.top < lay.area.y)  // a very small window: the block rises over the painting, on a dark veil
-            ui.r().fillRect({0, lay.top - ui.s(6), ui.screenW(), img.bottom() - lay.top + ui.s(6)}, Color{0, 0, 0, 170});
+            art.flat({0, lay.top - ui.s(6), ui.screenW(), img.bottom() - lay.top + ui.s(6)}, 0.0f, Color{0, 0, 0, 170});
         size_t total = 0;
         for (const auto& l : lay.lines) total += story::characters(l);
         size_t shown = static_cast<size_t>(std::ceil(typed * static_cast<float>(total)));
@@ -1293,7 +1305,7 @@ private:
 
     /// The story's progress: one segment per shot, one for the title card.
     void drawProgress(const Rect& bar) {
-        Renderer& r = g_.ui.r();
+        HudArt art(g_.app.renderer(), g_.app.resources());
         const int n = static_cast<int>(shots_.size()) + (film_ ? 0 : 1);  // a film has no title card
         if (n <= 0) return;
         const float gap = std::max(3.0f, g_.ui.s(6));
@@ -1302,9 +1314,9 @@ private:
             const float start = k < static_cast<int>(shots_.size()) ? shots_[static_cast<size_t>(k)].start : titleStart_;
             const float dur = k < static_cast<int>(shots_.size()) ? shots_[static_cast<size_t>(k)].dur : story::kTitleCard;
             const Rect seg{bar.x + static_cast<float>(k) * (w + gap), bar.y, w, bar.h};
-            r.fillRoundedRect(seg, bar.h * 0.5f, Color{255, 255, 255, 40});
+            art.panel(seg, bar.h * 0.5f, Color{255, 255, 255, 40});
             const float f = clamp01((t_ - start) / dur);
-            if (f > 0.0f) r.fillRoundedRect({seg.x, seg.y, std::max(bar.h, seg.w * f), seg.h}, bar.h * 0.5f, story_.color.withAlpha(230));
+            if (f > 0.0f) art.panel({seg.x, seg.y, std::max(bar.h, seg.w * f), seg.h}, bar.h * 0.5f, story_.color.withAlpha(230));
         }
     }
 
@@ -1312,6 +1324,7 @@ private:
     /// `rightMid.y` (the room of « Quitter » is kept: a click on it leaves the story).
     void drawSkipHint(Vec2 rightMid) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const SkipHintMetrics m = skipHintMetrics(ui);
         float x = rightMid.x - m.total;
         auto group = [&](SDL_Scancode key, SDL_GamepadButton pad, float keyW, const char* label, Color c) {
@@ -1335,7 +1348,7 @@ private:
         x += m.txtW + m.gap;
         quitRect_ = {x - m.space, rightMid.y - m.h * 0.7f, m.quitW + 2.0f * m.space, m.h * 1.4f};
         const bool hover = quitRect_.contains(g_.app.input().mousePos());
-        if (hover) ui.r().fillRoundedRect(quitRect_, m.h * 0.3f, Color{255, 255, 255, 28});
+        if (hover) art.panel(quitRect_, m.h * 0.3f, Color{255, 255, 255, 28});
         group(SDL_SCANCODE_ESCAPE, SDL_GAMEPAD_BUTTON_EAST, m.quitKeyW, "Quitter", hover ? Color{255, 255, 255, 255} : Color{200, 208, 224, 255});
     }
 

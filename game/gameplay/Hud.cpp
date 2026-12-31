@@ -598,7 +598,6 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
     Rect frame{x + S(4), y + heartsBlock(hearts, hs, S(4)).y + S(12), bw, bh};
     ui.icon(kHudIcons, Energy, 16, {frame.x - S(2), frame.center().y - S(14), S(28), S(28)});
     frame.x += S(32);
-    Renderer& r = ui.r();
     art.panel(frame.expanded(S(2)), S(6), {6, 10, 22, 200});
     float fillK = std::clamp(shownEnergy / p.config().maxEnergy, 0.0f, 1.0f);
     float kReal = std::clamp(p.energy / p.config().maxEnergy, 0.0f, 1.0f);
@@ -1426,7 +1425,6 @@ void Hud::drawBoss(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     if (!b || !b->alive()) return;
     float bw = S(900), bh = S(22);
     Rect bar{o.x - bw * 0.5f, o.y, bw, bh};
-    Renderer& r = ui.r();
     art.panel(bar.expanded(S(4)), S(8), {6, 8, 18, 220});
     art.gauge({bar.x, bar.y, bar.w * bossBarDelayed_, bar.h}, S(6), {255, 230, 230, 200}, {255, 230, 230, 200});
     art.gauge({bar.x, bar.y, bar.w * b->hpRatio(), bar.h}, S(6), {255, 120, 140, 255}, {163, 18, 58, 255});

@@ -17,6 +17,8 @@
 #include <map>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/online/AdminView.h"
 #include "game/online/Clans.h"
 #include "game/GameServices.h"
@@ -86,11 +88,12 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 10, 200});
         float W = std::min(ui.screenW() - ui.s(60), ui.s(1500)), H = std::min(ui.screenH() - ui.s(60), ui.s(980));
         box_ = {(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
-        ui.r().fillRoundedRect(box_, ui.s(18), Color{9, 14, 32, 248});
-        ui.r().drawRoundedRect(box_, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box_, ui.s(18), Color{9, 14, 32, 248});
+        art.rim(box_, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         ui.pushId("profile");
         ui.inputEnabled = !confirmBlock_;
         UIContext::ButtonStyle cs;
@@ -303,6 +306,7 @@ private:
     // ------------------------------------------------------------- drawing
     void drawProfile(const Rect& close) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Json& p = data_["player"];
         const Json& creator = data_.value("creator", Json::object());
         const Json& fstate = data_.value("follow", Json::object());
@@ -404,7 +408,7 @@ private:
                 bool hovered = false;
                 const Rect tr{afterName + ui.s(14), y + ui.s(26) - ts.y * 0.5f, ts.x, ts.y};
                 if (ui.mouseClick("clantag", tr, &hovered)) g_.app.pushScene(makeClans(g_, jstr(clanJ, "id"), true));
-                if (hovered) ui.r().fillRect({tr.x, tr.bottom() - ui.s(2), tr.w, std::max(1.0f, ui.s(1.5f))}, Color{255, 210, 122, 255});
+                if (hovered) art.flat({tr.x, tr.bottom() - ui.s(2), tr.w, std::max(1.0f, ui.s(1.5f))}, 0.0f, Color{255, 210, 122, 255});
                 afterName += ui.s(14) + ts.x;
             }
         }
@@ -412,8 +416,8 @@ private:
             float cw = ui.text().measure("CRÉATEUR", FontFace::Bold, ui.s(14)).x + ui.s(22);
             Rect chip{afterName + ui.s(14), y + ui.s(24) - ui.s(14), cw, ui.s(28)};
             if (chip.right() <= nx + nameRoom) {
-                ui.r().fillRoundedRect(chip, ui.s(14), ui.theme().warm.withAlphaF(0.22f));
-                ui.r().drawRoundedRect(chip, ui.s(14), ui.theme().warm, ui.s(1.2f));
+                art.panel(chip, ui.s(14), ui.theme().warm.withAlphaF(0.22f));
+                art.rim(chip, ui.s(14), ui.theme().warm, ui.s(1.2f));
                 ui.label("CRÉATEUR", chip.center(), 14, ui.theme().warm, Align::Center, FontFace::Bold, VAlign::Middle);
             }
         }
@@ -433,8 +437,8 @@ private:
             const Json& wt = worn.value("title", Json::object());
             const std::string tcol = wt.is_object() ? jstr(wt, "color") : std::string();
             Color gold = tcol.empty() ? Color{255, 214, 90, 255} : titleColor(tcol);
-            ui.r().fillRoundedRect(chip, chip.h * 0.5f, gold.withAlpha(28));
-            ui.r().drawRoundedRect(chip, chip.h * 0.5f, gold.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
+            art.panel(chip, chip.h * 0.5f, gold.withAlpha(28));
+            art.rim(chip, chip.h * 0.5f, gold.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
             ui.label(ui.elide(title, FontFace::Bold, tf, tw - ui.s(24)), chip.center(), tf, gold, Align::Center, FontFace::Bold, VAlign::Middle);
             if (!badges.empty() && chip.right() + ui.s(16) + badgesW <= nx + nameRoom) {
                 badgesX = chip.right() + ui.s(16);
@@ -529,16 +533,12 @@ private:
         // Achievements' stars: unlocked in the player's game, declared to the server (not verified).
         if (const Json& ach = data_.value("achievements", Json()); !hidden && ach.is_object()) {
             Rect band{x, y, w, ui.s(46)};
-            ui.r().fillRoundedRect(band, ui.s(10), Color{30, 26, 12, 220});
-            ui.r().drawRoundedRect(band, ui.s(10), Color{255, 214, 90, 120}, ui.s(1.2f));
+            art.panel(band, ui.s(10), Color{30, 26, 12, 220});
+            art.rim(band, ui.s(10), Color{255, 214, 90, 120}, ui.s(1.2f));
             Vec2 sc{band.x + ui.s(26), band.center().y};
             Color gold{255, 214, 90, 255};
-            // A five-pointed star.
-            for (int i = 0; i < 10; ++i) {
-                float a0 = -1.5708f + i * 0.6283f, a1 = -1.5708f + (i + 1) * 0.6283f;
-                float r0 = i % 2 == 0 ? ui.s(12) : ui.s(5.4f), r1 = i % 2 == 0 ? ui.s(5.4f) : ui.s(12);
-                ui.r().fillTriangle(sc, {sc.x + std::cos(a0) * r0, sc.y + std::sin(a0) * r0}, {sc.x + std::cos(a1) * r1, sc.y + std::sin(a1) * r1}, gold);
-            }
+            // A five-pointed star (the frame « etoile »: tips at 30 px of its 64 px frame).
+            art.sprite("etoile", sc, ui.s(12) * 64.0f / 30.0f, gold);
             std::string v = std::to_string(jget<int>(ach, "stars", 0)) + " / " + std::to_string(jget<int>(ach, "total_stars", 0)) + " étoiles  ·  " +
                             std::to_string(jget<int>(ach, "count", 0)) + " / " + std::to_string(jget<int>(ach, "total_count", 0)) + " succès";
             float vx = band.x + ui.s(50);
@@ -675,16 +675,18 @@ private:
     /// A small pill whose left edge is `x`; its width (0 when it does not fit before `maxRight`).
     float clanPill(float x, float cy, const std::string& t, Color border, Color text, float maxRight) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float w = textWidth(t, 13) + ui.s(20);
         if (x + w > maxRight) return 0.0f;
         const Rect r{x, cy - ui.s(13), w, ui.s(26)};
-        ui.r().drawRoundedRect(r, ui.s(10), border, ui.s(1.2f));
+        art.rim(r, ui.s(10), border, ui.s(1.2f));
         ui.label(t, r.center(), 13, text, Align::Center, FontFace::Body, VAlign::Middle);
         return w;
     }
 
     void drawClanTab(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Color gold{255, 210, 122, 255}, violet{166, 107, 255, 255}, panelC{15, 23, 48, 235};
         const Json clanJ = jfield(data_, "clan", Json());
         float y = area.y;
@@ -737,8 +739,8 @@ private:
         // The sheet's head: emblem, name and [TAG], motto and foundation, pills; « Voir la fiche du
         // clan » at its right (placed first), how to join under it.
         const Rect card{area.x, y, area.w, ui.s(128)};
-        ui.r().fillRoundedRectGradient(card, ui.s(14), Color{28, 20, 54, 240}, Color{15, 23, 48, 240});
-        ui.r().drawRoundedRect(card, ui.s(14), violet, ui.s(1.2f));
+        art.gauge(card, ui.s(14), Color{28, 20, 54, 240}, Color{15, 23, 48, 240});
+        art.rim(card, ui.s(14), violet, ui.s(1.2f));
         const float em = card.h - ui.s(32);
         drawClanEmblem(ui, {card.x + ui.s(16), card.y + ui.s(16), em, em}, clans::emblemFromJson(jfield(c, "emblem", Json())));
         const float tx = card.x + ui.s(16) + em + ui.s(18);
@@ -794,8 +796,8 @@ private:
         const Rect mr{cols.x, cols.y, mw, cols.h};
         const Rect br{mr.right() + ui.s(14), cols.y, cols.right() - mr.right() - ui.s(14), cols.h};
         auto panelTitle = [&](const Rect& r, const std::string& t, const std::string& right, Color rc) {
-            ui.r().fillRoundedRect(r, ui.s(12), panelC);
-            ui.r().drawRoundedRect(r, ui.s(12), ui.theme().border, ui.s(1.2f));
+            art.panel(r, ui.s(12), panelC);
+            art.rim(r, ui.s(12), ui.theme().border, ui.s(1.2f));
             const float cy = r.y + ui.s(22), xl = r.x + ui.s(14), xr = r.right() - ui.s(14);
             const float rw = right.empty() ? 0.0f : std::min(textWidth(right, 14, FontFace::Bold) + ui.s(4), (xr - xl) * 0.45f);
             if (rw > 0.0f) fitText(right, {xr, cy}, 14, rw, rc, FontFace::Bold, Align::Right);
@@ -912,9 +914,10 @@ private:
 
     float drawOutfit(const Json& worn, float x, float y, float w) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Rect band{x, y, w, ui.s(70)};
-        ui.r().fillRoundedRect(band, ui.s(10), Color{18, 28, 54, 230});
-        ui.r().drawRoundedRect(band, ui.s(10), ui.theme().accent.withAlpha(70), ui.s(1.2f));
+        art.panel(band, ui.s(10), Color{18, 28, 54, 230});
+        art.rim(band, ui.s(10), ui.theme().accent.withAlpha(70), ui.s(1.2f));
         // Nova in the player's suit (the same sheet recoloured), idle.
         float ns = band.h - ui.s(4);
         Rect nova = Rect::fromCenter({band.x + ui.s(14) + ns * 0.5f, band.center().y}, {ns, ns});
@@ -948,7 +951,7 @@ private:
         float cw = (band.right() - ui.s(14) - cx) / 4.0f;
         for (int i = 0; i < 4; ++i) {
             float px = cx + i * cw;
-            if (i > 0) ui.r().fillRect({px - ui.s(10), band.y + ui.s(14), std::max(1.0f, ui.s(1)), band.h - ui.s(28)}, ui.theme().accent.withAlpha(50));
+            if (i > 0) art.flat({px - ui.s(10), band.y + ui.s(14), std::max(1.0f, ui.s(1)), band.h - ui.s(28)}, 0.0f, ui.theme().accent.withAlpha(50));
             float room = cw - ui.s(20);
             float kf = fz(ui, 13);
             ui.label(ui.elide(cells[i].key, FontFace::Body, kf, room), {px, band.center().y - ui.s(12)}, kf, ui.theme().textDim, Align::Left,
@@ -964,11 +967,12 @@ private:
     template <typename T>
     float drawTiles(const std::vector<T>& tiles, float x, float y, float w) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float gap = ui.s(10), h = ui.s(74);
         float tw = (w - gap * (tiles.size() - 1)) / static_cast<float>(tiles.size());
         for (size_t i = 0; i < tiles.size(); ++i) {
             Rect c{x + i * (tw + gap), y, tw, h};
-            ui.r().fillRoundedRect(c, ui.s(10), Color{18, 28, 54, 230});
+            art.panel(c, ui.s(10), Color{18, 28, 54, 230});
             ui.label(tiles[i].value, {c.center().x, c.y + ui.s(28)}, ui.fitFont(tiles[i].value, FontFace::Title, 24, tw - ui.s(16)), ui.theme().accent,
                      Align::Center, FontFace::Title, VAlign::Middle);
             ui.label(tiles[i].key, {c.center().x, c.y + ui.s(56)}, ui.fitFont(tiles[i].key, FontFace::Body, 13, tw - ui.s(12)), ui.theme().textDim,
@@ -996,6 +1000,7 @@ private:
 
     void drawCreations(Rect area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float sw = std::min(ui.s(420), area.w * 0.5f);
         int sort = creationSort_;
         ui.tabs("csort", {area.right() - sw, area.y, sw, ui.s(36)}, {"Populaires", "Récents", "Mieux notés"}, sort);
@@ -1022,7 +1027,7 @@ private:
             st.enabled = published;
             if (ui.button("lvl/" + id, row, "", st)) g_.app.switchScene(makeOnlineLevels(g_, id));
             Rect th{row.x + ui.s(8), row.y + ui.s(8), (rh - ui.s(16)) * 16.0f / 9.0f, rh - ui.s(16)};
-            ui.r().fillRoundedRect(th, ui.s(6), Color{6, 9, 20, 255});
+            art.panel(th, ui.s(6), Color{6, 9, 20, 255});
             if (TexturePtr t = thumbnail(id)) ui.r().drawTexture(*t, nullptr, th);
             float tx = th.right() + ui.s(14), room = row.right() - tx - ui.s(14);
             std::string title = jstr(l, "title");
@@ -1143,6 +1148,7 @@ private:
     /// « Meilleures progressions » (2.32.2): the best verified attempt on every EXTRÊME level.
     void drawRaces(Rect area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Json races = tabData_.is_object() ? tabData_.value("races", Json::array()) : Json::array();
         // 2.75.3: an administrator also gets the attempts not verified (pending, refused), after the
         // ranked ones, each with its status: never ranked, never counted as verified.
@@ -1167,7 +1173,7 @@ private:
             Rect row{area.x, cy, area.w - ui.s(14), rh};
             cy += rh + gap;
             if (row.bottom() < area.y || row.y > area.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(10), Color{14, 20, 42, 220});
+            art.panel(row, ui.s(10), Color{14, 20, 42, 220});
             // Right to left: « Voir », the rank, the bar with its score; the title in what is left.
             const std::string runId = jstr(r, "run_id");
             Rect vb{row.right() - ui.s(10) - viewW, row.y + (rh - ui.s(42)) * 0.5f, viewW, ui.s(42)};
@@ -1195,9 +1201,8 @@ private:
             double score = jget<double>(r, "score", 0.0);
             bool fin = jget<bool>(r, "finished", false);
             Rect bar{bx, row.center().y + ui.s(4), barW, ui.s(10)};
-            ui.r().fillRoundedRect(bar, ui.s(5), Color{30, 40, 70, 255});
-            ui.r().fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(score / 100.0, 0.0, 1.0)), bar.h}, ui.s(5),
-                                   fin ? ui.theme().success : ui.theme().warm);
+            art.panel(bar, ui.s(5), Color{30, 40, 70, 255});
+            art.panel({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(score / 100.0, 0.0, 1.0)), bar.h}, ui.s(5), fin ? ui.theme().success : ui.theme().warm);
             std::string sc = decimal(score) + " %" + (fin ? "  ·  terminé" : "");
             ui.label(sc, {bx, row.center().y - ui.s(12)}, ui.fitFont(sc, FontFace::Bold, 16, barW), fin ? ui.theme().success : ui.theme().text, Align::Left,
                      FontFace::Bold, VAlign::Middle);
@@ -1262,6 +1267,7 @@ private:
 
     void drawPlayers(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Json list = filtered(tabData_.is_object() ? tabData_.value("players", Json::array()) : Json::array(), "username");
         if (tabEmptyOrBusy(area, list, !query_.empty() ? "Aucun joueur ne correspond à la recherche."
                                        : tab_ == 4 ? "Personne ne suit encore ce joueur." : "Ce joueur ne suit aucun créateur."))
@@ -1286,7 +1292,7 @@ private:
             if (jget<bool>(pl, "creator", false)) {
                 float cw = ui.text().measure("CRÉATEUR", FontFace::Bold, ui.s(12)).x + ui.s(16);
                 Rect chip{row.x + ui.s(76) + ns.x, row.center().y - ui.s(11), cw, ui.s(22)};
-                ui.r().fillRoundedRect(chip, ui.s(11), ui.theme().warm.withAlphaF(0.22f));
+                art.panel(chip, ui.s(11), ui.theme().warm.withAlphaF(0.22f));
                 ui.label("CRÉATEUR", chip.center(), 12, ui.theme().warm, Align::Center, FontFace::Bold, VAlign::Middle);
             }
             ui.label(info, {row.right() - ui.s(14), row.center().y}, ui.fitFont(info, FontFace::Body, 14, iw), ui.theme().textDim, Align::Right,
@@ -1304,6 +1310,7 @@ private:
     /// after the other, in a scroll.
     void drawAdminTab(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Json& av = adminView();
         if (!av.is_object()) return;
         const Json privacy = jfield(av, "privacy", Json::object());
@@ -1426,7 +1433,7 @@ private:
         for (const Json& rec : records) {
             const Rect row{x, y, inner, recH - ui.s(6)};
             y += recH;
-            ui.r().fillRoundedRect(row, ui.s(8), Color{14, 20, 42, 220});
+            art.panel(row, ui.s(8), Color{14, 20, 42, 220});
             const std::string rid = jstr(rec, "id"), st = jstr(rec, "verification_status");
             const Json adm = jfield(rec, "admin_view", Json());
             // Right to left: « Regarder » (or why not), the date; the level, its time and its status in what is left.
@@ -1463,10 +1470,11 @@ private:
 
     void drawConfirmBlock() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 170});
         Rect box{ui.screenW() * 0.5f - ui.s(330), ui.screenH() * 0.5f - ui.s(130), ui.s(660), ui.s(260)};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().danger.withAlphaF(0.6f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().danger.withAlphaF(0.6f), ui.s(1.5f));
         ui.pushId("block");
         std::string name = jstr(data_["player"], "username");
         ui.labelWrapped("Bloquer " + name + " ? Il ne pourra plus vous écrire, vous suivre, ni voir vos commentaires ; ses commentaires vous seront "

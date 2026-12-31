@@ -294,7 +294,6 @@ void UIContext::end() {
 
 void UIContext::shadow(const Rect& rc, float radius, float depth) {
     HudArt art(r(), app_->resources());
-    Renderer& rr = r();
     for (int i = 3; i >= 1; --i) {  // three soft layers, lower than the piece: it floats above the scene
         const float g = depth * static_cast<float>(i) / 3.0f;
         art.flat({rc.x - g * 0.4f, rc.y + g * 0.45f, rc.w + g * 0.8f, rc.h + g * 0.55f}, radius + g * 0.5f, Color{0, 2, 8, 26});
@@ -306,7 +305,6 @@ void UIContext::dim(Color c) {
     if (dimFrame_ != frame_ && dimFrame_ + 1 != frame_) dimStart_ = time_;  // a dialog that just opened
     dimFrame_ = frame_;
     const float k = std::clamp((time_ - dimStart_) / 0.16f, 0.0f, 1.0f), e = 1.0f - (1.0f - k) * (1.0f - k);
-    Renderer& rr = r();
     const float w = screenW(), h = screenH(), v = std::min(w, h) * 0.22f;
     art.flat({0, 0, w, h}, 0.0f, c.withAlphaF(c.a / 255.0f * e));
     // The edges darker: the eye goes to the dialog in the middle.
@@ -319,7 +317,6 @@ void UIContext::dim(Color c) {
 
 void UIContext::panel(const Rect& rc, bool highlight, float radius) {
     HudArt art(r(), app_->resources());
-    Renderer& rr = r();
     float rad = s(radius);
     shadow(rc, rad, s(highlight ? 18.0f : 10.0f));
     art.panelGradient(rc, rad, theme_.panelLight, theme_.panel);
@@ -965,7 +962,6 @@ bool UIContext::numberField(const std::string& name, const Rect& rc, float& valu
     }
     if (changedNow) changed_ = true;
     if (clippedOut(rc)) return changedNow;
-    Renderer& rr = r();
     art.panel(rc, s(6), Color::lerp(Color{14, 20, 38, 235}, Color{24, 36, 64, 245}, hot));
     art.rim(rc, s(6), Color::lerp(theme_.border, theme_.accent, hot), std::max(1.0f, s(1.5f)));
     if (!readOnly) {  // no steps on a value that cannot change
@@ -987,7 +983,6 @@ bool UIContext::listItem(const std::string& name, const Rect& rc, const std::str
     if (clippedOut(rc)) return clicked;
     bool isFocus = focus_ == wid;
     float hot = anim(wid, hovered || isFocus);
-    Renderer& rr = r();
     Color bg = selected ? Color{30, 70, 90, 235} : Color{16, 24, 46, 200};
     art.panel(rc, s(6), Color::lerp(bg, Color{36, 56, 96, 240}, hot * 0.6f));
     // 2.159: glass, a lit bar at the left under the pointer or the focus (when the row has no colour of its
@@ -1044,7 +1039,6 @@ bool UIContext::tabs(const std::string& name, const Rect& rc, const std::vector<
             changedNow = true;
         }
         float hot = anim(wid, hovered || i == active);
-        Renderer& rr = r();
         art.panel(tr, s(6), Color::lerp(Color{16, 22, 42, 220}, Color{28, 64, 84, 240}, i == active ? 1.0f : hot * 0.4f));
         art.sheen({tr.x + s(1), tr.y + s(1), tr.w - s(2), tr.h * 0.5f}, s(6), Color{200, 235, 255, static_cast<uint8_t>(i == active ? 26 : 8.0f + 14.0f * hot)}, Color{200, 235, 255, 0});
         // The counter first (its own place at the right), then the label in what is left.
@@ -1071,7 +1065,6 @@ bool UIContext::tabs(const std::string& name, const Rect& rc, const std::vector<
     if (std::fabs(at - static_cast<float>(active)) < 0.002f) at = static_cast<float>(active);
     const Rect under{rc.x + at * w + s(10), rc.bottom() - s(3), w - s(20), s(3)};
     if (under.w > 0.0f) {
-        Renderer& rr = r();
         art.gradientV({under.x, under.y - s(7), under.w, s(7)}, theme_.accent.withAlpha(0), theme_.accent.withAlpha(46));
         art.panel(under, s(1.5f), theme_.accent);
     }

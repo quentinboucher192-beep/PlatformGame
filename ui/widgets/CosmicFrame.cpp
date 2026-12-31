@@ -169,7 +169,6 @@ void panel(UIContext& ui, const Rect& r, bool highlight, float radius) {
     cstyle::HoloCard card;
     card.begin(ui, r, ui.time(), u, gMotion);
     card.end(ui, ui.time());
-    Renderer& rd = ui.r();
     if (highlight) art.rim(r, std::min(ui.s(radius), 14.0f * u), kCyan.withAlpha(170), std::max(1.0f, 2.0f * u));
     // Corner brackets: the cockpit's frame.
     const float L = std::min(22.0f * u, std::min(r.w, r.h) * 0.2f), th = std::max(1.0f, 2.0f * u);
