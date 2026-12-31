@@ -41,7 +41,7 @@
       "lungeSpeed": 416,
       "count": 1,
       "radius": 50,
-      "lead": 0,
+      "lead": 0.5,
       "knockback": 170
     },
     {
@@ -59,7 +59,7 @@
       "lungeSpeed": 520,
       "count": 1,
       "radius": 50,
-      "lead": 0,
+      "lead": 0.5,
       "knockback": 170,
       "outremondeDes": 2
     }

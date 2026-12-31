@@ -1029,6 +1029,47 @@ et ses coups de près paralysent.
 | Écho : Sentinelle Prime | écho | poison / poison | 29,4 → 35,1 | 18 → 25 | 20 → 27 |
 | Écho : Wyrm Hurlante | écho | ralentissement / paralysie | 39,4 → 49,6 | 23 → 28 | 46 → 56 |
 
+### Des créatures plus vives (les régions ouvertes)
+
+Le joueur : « beaucoup d'entités sont nulles et leurs projectiles ne vont pas assez vite ». Nova court à 150 px/s : un tir
+plus lent, ou qui vise où elle était, s'évite en marchant ; un mordeur à 25-80 px/s, elle le sème au pas.
+`tools/contentgen/outremonde_creatures_vives.py` reprend, après la passe de `outremonde_durcir.py`, les créatures
+ordinaires des régions dont le bestiaire est posé dans le monde (les Racines, les Conduits, les Sables, la Forge, les Lacs,
+la Mer de nuages : 75 fiches changent). Fiches seulement : `lead` et `bursts` existent déjà, aucune règle ni version de
+simulation ne change.
+
+* Des tirs plus rapides : les tirs droits (projectile, éventail, spirale) et les lobs jamais sous 240 px/s (× 1,35 et
+  × 1,25 sinon), les pluies et les éruptions × 1,2, les ondes au sol jamais sous 200 ; un tir qui suit Nova passe à
+  140 px/s (95 à 125 avant) : toujours plus lent qu'elle à la course, mais plus en marchant.
+* Ils visent où elle sera : les tirs droits 0,85, les lobs 1 (le moteur prédit le temps d'un tir droit, distance ÷ vitesse,
+  à peu près le vol d'un lob à 240 px/s) ; les pluies et les éruptions gardent leur visée (leurs impacts se répandent
+  autour d'elle).
+* Une cadence plus vive : les attaques de loin reviennent plus vite (× 0,8, jamais sous 0,9 s) ; un tir seul part en deux
+  salves visées (`bursts` 2, 0,35 s).
+* Les mordeurs qui ne faisaient que mordre gagnent un « Bond » qui retombe où elle sera, avec ses deux ondes, rare (4 s,
+  poids 0,5) : la morsure reste leur coup. Pas pour une morsure qui empoisonne (l'ortille : c'est sa menace), ni pour les
+  pièges, les plantes immobiles, la virevolte, la cupule et le tuteur.
+* Chaque attaque reste annoncée : `telegraph` ne change pas.
+
+Les tirs (droits et lobs, 42) : vitesse médiane 187 → 243 px/s, le plus lent 74 → 140, sous la course de Nova 14 → 6 (les
+six tirs qui la suivent, exprès), visés en avant 0 → 34.
+
+Mesuré par `tests/test_creature_bench.cpp` (`COSMIC_CREATURE_BENCH=1 cosmic_tests "creature bench"`) : Nova ne fait que
+courir, sans jamais frapper, dans l'arène nue, en trois styles de 40 s (aller-retour à pleine course entre 120 et 380 px de
+la créature, entre 140 et 600 px, à la marche entre 100 et 300 px), un saut toutes les 1,5 s ; on compte les coups reçus
+et les cœurs perdus. « Inoffensives » : aucune ne lui a pris un cœur. Les créatures de courte portée (les étincelles du
+tenaillon, la vapeur du lichevent) restent sans prise sur qui reste à distance : c'est leur rôle.
+
+| Région | Créatures | Coups reçus avant → après | Cœurs perdus | Inoffensives |
+|---|---|---|---|---|
+| Les Racines | 50 | 775 → 872 | 781 → 877 | 9 → 8 |
+| Les Conduits | 8 | 68 → 82 | 68 → 82 | 1 → 1 |
+| Les Sables | 8 | 72 → 100 | 76 → 115 | 1 → 0 |
+| La Forge | 8 | 81 → 112 | 104 → 189 | 2 → 1 |
+| Les Lacs | 8 | 105 → 125 | 128 → 149 | 2 → 2 |
+| La Mer de nuages | 11 | 170 → 178 | 205 → 224 | 1 → 1 |
+| **Toutes** | 93 | 1271 → 1469 | 1362 → 1636 | 16 → 13 |
+
 ### La Mer de nuages, suite : cinq créatures du ciel
 
 Cinq créatures de plus pour la sixième région (`nuages_ciel()` dans `tools/contentgen/outremonde.py`), toutes à la règle

@@ -114,11 +114,13 @@ TEST_CASE("outremonde force (2.222): health and blows set apart; the attacks ope
 // 2.223: the thorns of the Racines, since 2.225 the twelve of the third wave, since 2.227 the ten of the fourth, since 2.231 the ten of the fifth. Each one fights in the world, and its
 // attack from further away opens at its band (the Épinette's hedge at band 2, the Ronceau's ground brambles at band 3...).
 TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack from further away at their band") {
-    struct Plus { std::string attaque; int bande; size_t base; int monde; };  // base: the attacks it has from the start
+    // base: the attacks it has from the start (des créatures plus vives, tools/contentgen/outremonde_creatures_vives.py: a
+    // biter that only bit has its « Bond » from the start too: the crosselle, the impatiente, the cuscute, the drageonne).
+    struct Plus { std::string attaque; int bande; size_t base; int monde; };
     const std::map<std::string, Plus> second = {
         {"ronceau", {"ronces_du_sol", 3, 1, 100}},         {"epinette", {"haie_d_epines", 2, 1, 100}},
         {"murelle", {"averse_de_mures", 3, 1, 100}},        {"glandin", {"grand_saut_de_gland", 2, 1, 100}},
-        {"strobile", {"pluie_d_ecailles", 2, 1, 100}},      {"crosselle", {"crosse_deployee", 2, 1, 100}},
+        {"strobile", {"pluie_d_ecailles", 2, 1, 100}},      {"crosselle", {"crosse_deployee", 2, 2, 100}},
         {"chardonne", {"eventail_d_epines", 2, 1, 100}},    {"morillon", {"nuage_du_morillon", 3, 1, 100}},
         {"tracante", {"racine_affamee", 2, 1, 100}},        {"vesseloup", {"grande_bouffee", 3, 1, 20}},
         {"rossolis", {"glu_tenace", 3, 2, 10}},             {"lucelle", {"trois_lueurs", 2, 1, 100}},
@@ -128,11 +130,11 @@ TEST_CASE("outremonde force (2.223): the thorns fight, and open their attack fro
         {"bourdonne", {"trois_pelotes", 2, 1, 100}},        {"resinelle", {"jet_balaye", 3, 1, 10}},
         {"lierrette", {"grappe_de_glu", 2, 1, 80}},         {"meandrine", {"double_meandre", 2, 1, 100}},
         {"bardane", {"capitules_en_grappe", 2, 1, 30}},     {"ecussonne", {"charge_d_ecusson", 2, 1, 100}},
-        {"brumille", {"spirale_epaisse", 3, 1, 80}},        {"impatiente", {"cosse_tendue", 2, 1, 60}},
+        {"brumille", {"spirale_epaisse", 3, 1, 80}},        {"impatiente", {"cosse_tendue", 2, 2, 60}},
         {"belladone", {"bond_de_belladone", 2, 1, 40}},     {"virevolte", {"epines_folles", 2, 1, 30}},
         {"bulbille", {"trois_bulbilles", 2, 1, 60}},        {"nepenthe", {"grande_levre", 3, 1, 60}},
         {"guepine", {"pique_furieux", 2, 1, 80}},           {"noyelle", {"roulade_de_noyau", 2, 1, 60}},
-        {"cuscute", {"fouet_tendu", 2, 1, 30}},             {"drageonne", {"rejet_soudain", 3, 1, 80}},
+        {"cuscute", {"fouet_tendu", 2, 2, 30}},             {"drageonne", {"rejet_soudain", 3, 2, 80}},
         {"grillonne", {"grand_coup_de_patte", 2, 1, 30}}};
     std::vector<std::pair<std::string, Json>> objects;
     for (const auto& [id, plus] : second)

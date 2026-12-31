@@ -35,11 +35,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.45,
-      "cooldown": 1.82,
+      "cooldown": 1.46,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 165,
+      "projectileSpeed": 240,
       "count": 1,
       "spread": 0,
       "wave": 14,
@@ -49,7 +49,10 @@
       "gravity": 0,
       "projectileRadius": 5,
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
     },
     {
       "id": "double_meandre",
@@ -60,11 +63,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.45,
-      "cooldown": 2.21,
+      "cooldown": 1.77,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 165,
+      "projectileSpeed": 240,
       "count": 2,
       "spread": 16,
       "wave": 20,
@@ -75,7 +78,8 @@
       "projectileRadius": 5,
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 0.85
     }
   ],
   "powers": {

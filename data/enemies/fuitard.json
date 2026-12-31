@@ -35,7 +35,7 @@
       "telegraph": 0.65,
       "active": 0.55,
       "recover": 0.56,
-      "cooldown": 1.43,
+      "cooldown": 1.14,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "laserLength": 64,

@@ -41,6 +41,25 @@
       "knockback": 260
     },
     {
+      "id": "bond_vise",
+      "name": "Bond",
+      "type": "leap",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.6,
+      "active": 0.6,
+      "recover": 0.5,
+      "cooldown": 4.0,
+      "weight": 0.5,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "leapTime": 0.6,
+      "lead": 0.6,
+      "minRange": 40,
+      "projectileSpeed": 220
+    },
+    {
       "id": "crosse_deployee",
       "name": "Crosse déployée",
       "type": "melee",

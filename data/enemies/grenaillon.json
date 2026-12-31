@@ -35,13 +35,13 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.45,
-      "cooldown": 1.82,
+      "cooldown": 1.46,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
       "projectile": "bille",
-      "projectileSpeed": 108,
-      "gravity": 1456,
+      "projectileSpeed": 155,
+      "gravity": 2999,
       "bounces": 6,
       "count": 1,
       "spread": 0,
@@ -52,7 +52,10 @@
       ],
       "knockback": 160,
       "hitEffect": "block_sparks",
-      "sound": "sounds/enemy_shoot.wav"
+      "sound": "sounds/enemy_shoot.wav",
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
     },
     {
       "id": "ruade",

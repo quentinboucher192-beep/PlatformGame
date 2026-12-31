@@ -35,10 +35,10 @@
       "telegraph": 0.8,
       "active": 0.25,
       "recover": 0.52,
-      "cooldown": 2.21,
+      "cooldown": 1.77,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
-      "projectileSpeed": 120,
+      "projectileSpeed": 140.0,
       "count": 1,
       "spread": 0,
       "origin": [
@@ -68,7 +68,8 @@
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "lungeSpeed": 221,
-      "knockback": 140
+      "knockback": 140,
+      "lead": 0.5
     }
   ],
   "powers": {

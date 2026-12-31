@@ -39,7 +39,8 @@
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "lungeSpeed": 260,
-      "knockback": 140
+      "knockback": 140,
+      "lead": 0.5
     }
   ],
   "powers": {

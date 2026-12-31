@@ -40,7 +40,8 @@
       "attackAnim": "attack",
       "lungeSpeed": 286,
       "minRange": 0,
-      "knockback": 220
+      "knockback": 220,
+      "lead": 0.5
     },
     {
       "id": "charge_d_ecusson",
@@ -57,7 +58,8 @@
       "lungeSpeed": 390,
       "minRange": 0,
       "knockback": 220,
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 0.5
     }
   ],
   "powers": {

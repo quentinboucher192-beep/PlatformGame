@@ -40,7 +40,8 @@
       "attackAnim": "attack",
       "minRange": 30,
       "lungeSpeed": 325,
-      "knockback": 170
+      "knockback": 170,
+      "lead": 0.5
     },
     {
       "id": "pique_tournoyant",
@@ -57,7 +58,8 @@
       "minRange": 30,
       "lungeSpeed": 390,
       "knockback": 170,
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 0.5
     }
   ],
   "powers": {

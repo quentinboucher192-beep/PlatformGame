@@ -41,7 +41,7 @@
       "lungeSpeed": 520,
       "count": 1,
       "radius": 60,
-      "lead": 0,
+      "lead": 0.5,
       "knockback": 180,
       "sound": "sounds/lever.wav"
     }

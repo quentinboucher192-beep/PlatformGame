@@ -64,19 +64,20 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.45,
-      "cooldown": 1.69,
+      "cooldown": 1.35,
       "telegraphAnim": "telegraph",
       "attackAnim": "summon",
       "knockback": 150,
       "projectile": "samare",
-      "projectileSpeed": 225,
+      "projectileSpeed": 304,
       "count": 3,
       "spread": 24,
       "origin": [
         0,
         -18
       ],
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "lead": 0.85
     }
   ],
   "damageMultipliers": {

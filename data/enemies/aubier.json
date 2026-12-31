@@ -51,7 +51,8 @@
       "knockback": 200,
       "minRange": 24,
       "lungeSpeed": 195,
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 0.5
     }
   ],
   "damageMultipliers": {

@@ -41,7 +41,7 @@
       "lungeSpeed": 559,
       "count": 3,
       "radius": 70,
-      "lead": 0,
+      "lead": 0.5,
       "burstInterval": 0.45,
       "knockback": 170
     }

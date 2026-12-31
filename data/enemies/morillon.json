@@ -35,11 +35,11 @@
       "telegraph": 0.8,
       "active": 0.3,
       "recover": 0.52,
-      "cooldown": 2.08,
+      "cooldown": 1.66,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 225,
+      "projectileSpeed": 281,
       "count": 3,
       "spread": 20,
       "gravity": 380,
@@ -52,7 +52,8 @@
       "projectile": "spore_morille",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
-      "poison": 3.0
+      "poison": 3.0,
+      "lead": 1.0
     },
     {
       "id": "nuage_du_morillon",
@@ -63,11 +64,11 @@
       "telegraph": 0.8,
       "active": 0.3,
       "recover": 0.52,
-      "cooldown": 2.6,
+      "cooldown": 2.08,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 225,
+      "projectileSpeed": 281,
       "count": 5,
       "spread": 30,
       "gravity": 380,
@@ -81,7 +82,8 @@
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
       "outremondeDes": 3,
-      "poison": 3.0
+      "poison": 3.0,
+      "lead": 1.0
     }
   ],
   "powers": {

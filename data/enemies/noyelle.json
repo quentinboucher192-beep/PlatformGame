@@ -40,7 +40,8 @@
       "attackAnim": "attack",
       "lungeSpeed": 286,
       "minRange": 0,
-      "knockback": 180
+      "knockback": 180,
+      "lead": 0.5
     },
     {
       "id": "roulade_de_noyau",
@@ -57,7 +58,8 @@
       "lungeSpeed": 364,
       "minRange": 0,
       "knockback": 180,
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 0.5
     }
   ],
   "powers": {

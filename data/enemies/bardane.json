@@ -35,11 +35,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 2.08,
+      "cooldown": 1.66,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 225,
+      "projectileSpeed": 281,
       "count": 1,
       "spread": 0,
       "gravity": 420,
@@ -54,7 +54,8 @@
       "projectile": "drupe",
       "projectileRadius": 4,
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "lead": 1.0
     },
     {
       "id": "capitules_en_grappe",
@@ -65,11 +66,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 2.47,
+      "cooldown": 1.98,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 225,
+      "projectileSpeed": 281,
       "count": 3,
       "spread": 20,
       "gravity": 420,
@@ -85,7 +86,8 @@
       "projectileRadius": 4,
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 1.0
     }
   ],
   "powers": {
