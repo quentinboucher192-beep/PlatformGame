@@ -5383,7 +5383,8 @@
   {
    "fr": "Allume la première bombe et recule : chacune allume la suivante. Suis les murs qui tombent sans les devancer, puis cours, la porte du fond ne reste pas ouverte.",
    "where": [
-    "data/outremonde/conduits.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -13966,6 +13967,9 @@
    "fr": "Balise",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -19440,6 +19444,12 @@
    ]
   },
   {
+   "fr": "Ce levier ferme la salle. Trois grilles gardent l'alcôve : elles s'ouvrent l'une après l'autre, la plus proche de toi en dernier.",
+   "where": [
+    "data/outremonde/conduits_2.json"
+   ]
+  },
+  {
    "fr": "Ce levier ouvre trois grilles. Celle d'or retombe la première, puis celle d'argent, puis celle de bronze. Dans chaque loge, un levier te rouvre la sortie.",
    "where": [
     "data/outremonde/outremonde.json"
@@ -20636,6 +20646,14 @@
    ]
   },
   {
+   "fr": "Ce tuyau mène plus loin dans les Conduits : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json"
+   ]
+  },
+  {
    "fr": "Ce tuyau mène plus loin dans les Sables creux : Bas sur sa bouche pour y entrer.",
    "where": [
     "data/outremonde/sables.json",
@@ -20657,6 +20675,14 @@
     "data/outremonde/nuages_2.json",
     "data/outremonde/nuages_3.json",
     "data/outremonde/nuages_4.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau ramène vers le reste des Conduits : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json"
    ]
   },
   {
@@ -22711,7 +22737,8 @@
   {
    "fr": "Chaque tuyau est dessiné sur le mur du fond. Suis le bon des yeux avant d'entrer : un seul mène au trésor.",
    "where": [
-    "data/outremonde/conduits.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -35310,7 +35337,10 @@
   {
    "fr": "Des grilles rouillées qui cèdent !",
    "where": [
-    "data/outremonde/conduits.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json"
    ]
   },
   {
@@ -35561,6 +35591,12 @@
    ]
   },
   {
+   "fr": "Des tuyaux tous pareils, et rien d'écrit. Entre, regarde où tu sors, retiens-le : le tuyau d'où tu sors te ramène toujours.",
+   "where": [
+    "data/outremonde/conduits_2.json"
+   ]
+  },
+  {
    "fr": "des éclats d'étoile arrivent",
    "where": [
     "game/raid/BibliothecaireRoutine.cpp"
@@ -35797,7 +35833,8 @@
   {
    "fr": "Deux conduits mènent à l'accélérateur, chacun sur un tapis : regarde leur sens, l'un te porte, l'autre te ramène. Puis cours sur l'accélérateur et saute au bout de la piste.",
    "where": [
-    "data/outremonde/conduits.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -38579,6 +38616,9 @@
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -38738,6 +38778,9 @@
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -50529,6 +50572,9 @@
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -56199,7 +56245,14 @@
   {
    "fr": "Il fait noir là-dedans. Chaque levier allume les prochaines marches : monte de lueur en lueur, le trésor est tout en haut.",
    "where": [
-    "data/outremonde/conduits.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json"
+   ]
+  },
+  {
+   "fr": "Il fait noir là-dedans. Là-haut, un rayon s'allume un instant, puis s'éteint longtemps : regarde les branches pendant l'éclair, monte pendant le noir.",
+   "where": [
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -62061,6 +62114,9 @@
    "fr": "L'Outremonde",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -63849,6 +63905,9 @@
    "fr": "La Forge noyée",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -64597,6 +64656,9 @@
    "fr": "La Mer de nuages",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -70203,6 +70265,9 @@
    "fr": "Le monde caché derrière le portail : des salles à perte de vue, des salles cachées, des gardiens. Le but : visiter le plus de choses possible.",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -72116,6 +72181,9 @@
    "where": [
     "data/levels/noyau_02.json",
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -74012,6 +74080,12 @@
    ]
   },
   {
+   "fr": "Les coffres de la Forge noyée et des Lacs du dessous restent à leur place d'une version à l'autre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les colonnes avancent en marche.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -74063,6 +74137,9 @@
    "fr": "Les Conduits",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -74093,6 +74170,12 @@
   },
   {
    "fr": "Les Conduits : tuyaux, vannes et soufflerie, et le Ver des conduits, qui donne la Foreuse.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Conduits s'étendent à 907 salles : une suite sous le monde, avec ses 16 coffres. L'Outremonde compte maintenant 5 393 salles.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75012,6 +75095,9 @@
    "fr": "Les Lacs du dessous",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -75683,6 +75769,9 @@
    "fr": "Les Racines suspendues",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -76044,6 +76133,9 @@
    "fr": "Les Sables creux",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -76443,7 +76535,8 @@
   {
    "fr": "Les tuyaux à la lueur violette font basculer la grille du trésor à chaque passage. Compte tes passages, ou trouve un chemin qui les évite.",
    "where": [
-    "data/outremonde/conduits.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -92810,6 +92903,12 @@
    ]
   },
   {
+   "fr": "Pas un bruit",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Pas un fichier PNG : sa signature manque.",
    "where": [
     "server/site/fiche.js",
@@ -98684,6 +98783,12 @@
    "fr": "Pose de {0} : un clic sur la bande du niveau, ou son curseur avec les flèches (la croix) puis Entrée (A). Échap (B) : annuler.",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "Pose le pied où les fleurs ont poussé : là, plus rien ne sonne. Une dalle enfoncée ferme la grille et lâche la garde.",
+   "where": [
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -123902,6 +124007,12 @@
    ]
   },
   {
+   "fr": "Tenir bon",
+   "where": [
+    "data/outremonde/monde.json"
+   ]
+  },
+  {
    "fr": "Tenir ensemble",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -124860,6 +124971,9 @@
     "data/levels/sylvanox_04.json",
     "data/outremonde/antichambre.json",
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -125802,6 +125916,18 @@
    "where": [
     "data/raids/asterion_balancier.json",
     "data/raids/asterion_tour.json"
+   ]
+  },
+  {
+   "fr": "Tiens bon seize secondes : les rayons s'allument l'un après l'autre.",
+   "where": [
+    "data/outremonde/conduits_2.json"
+   ]
+  },
+  {
+   "fr": "Tiens bon vingt secondes : le sol va brûler, et les dalles tombent une à une, en partant du levier.",
+   "where": [
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -127628,6 +127754,12 @@
    ]
   },
   {
+   "fr": "Tout le sol sonne. Passe par les branches, sans poser le pied en bas.",
+   "where": [
+    "data/outremonde/conduits_2.json"
+   ]
+  },
+  {
    "fr": "Tout marquer comme lu",
    "where": [
     "server/site/communaute.js",
@@ -128792,6 +128924,18 @@
    ]
   },
   {
+   "fr": "Trois corniches en face. Cours sur l'accélérateur et saute au bout : plus tu gardes de vitesse, plus haut tu arrives. En l'air, lâche la direction : la tenir te freine.",
+   "where": [
+    "data/outremonde/conduits_2.json"
+   ]
+  },
+  {
+   "fr": "Trois dalles gardent le trésor du bas. Celui du haut ne s'ouvre qu'à qui a vaincu la garde : à toi de choisir.",
+   "where": [
+    "data/outremonde/conduits_2.json"
+   ]
+  },
+  {
    "fr": "Trois fichiers…",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -128800,7 +128944,8 @@
   {
    "fr": "Trois fissures, trois bombes : touche une bombe et écarte-toi. Une seule chambre garde quelque chose : regarde bien avant d'allumer.",
    "where": [
-    "data/outremonde/conduits.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -129268,6 +129413,12 @@
    "fr": "Tu as déjà {0} vies.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Tu as fait du bruit : la grille tombe, la garde descend !",
+   "where": [
+    "data/outremonde/conduits_2.json"
    ]
   },
   {
@@ -131793,6 +131944,13 @@
    ]
   },
   {
+   "fr": "Un placard à vanne !",
+   "where": [
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json"
+   ]
+  },
+  {
    "fr": "Un plafond d'images ne monopolise plus un cœur du processeur.",
    "where": [
     "data/news/changelog.json"
@@ -131899,6 +132057,9 @@
    "fr": "Un puits d'air que seul l'Hélicoptère atteint !",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -131982,6 +132143,9 @@
    "fr": "Un recoin que seule la Boule atteint !",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -132005,6 +132169,9 @@
    "fr": "Un recoin que seule la Foreuse atteint !",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -132028,6 +132195,9 @@
    "fr": "Un recoin que seule la Géante atteint !",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -132051,6 +132221,9 @@
    "fr": "Un recoin que seule Mini atteint !",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -132186,6 +132359,9 @@
    "fr": "Un secret dans le secret !",
    "where": [
     "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/forge.json",
     "data/outremonde/forge_2.json",
     "data/outremonde/forge_3.json",
@@ -133443,6 +133619,12 @@
    ]
   },
   {
+   "fr": "Une grille barre le tuyau du trésor. Son levier est dans un autre compartiment : trouve par où l'on y va.",
+   "where": [
+    "data/outremonde/conduits_2.json"
+   ]
+  },
+  {
    "fr": "Une grotte cachée sous les eaux !",
    "where": [
     "data/outremonde/lacs.json"
@@ -134411,7 +134593,10 @@
   {
    "fr": "Une soufflerie !",
    "where": [
-    "data/outremonde/conduits.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json"
    ]
   },
   {
