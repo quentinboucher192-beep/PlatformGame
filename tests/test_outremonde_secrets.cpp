@@ -112,10 +112,12 @@ void enter(GameWorld& w, const Secret& s, int frames) {
         run(w, 70, frame(0, 0, kJump, kJump));
         run(w, 240);
     }
-    if (s.forme == "boule") {  // her run-up: back along the flat floor in front of the flap, then at it
-        for (int n = 0; n < 600 && std::abs(p.box.center().x - (s.mouth.x - static_cast<float>(d) * 140.0f)) > 8.0f; ++n)
-            stepWorld(w, frame(-d), kDt);
-        run(w, 120);
+    if (s.forme == "boule") {  // her run-up as the player takes it: from the step at the top of her gutter (11.5 tiles back from
+        // the mouth, two tiles high), down its slope, then at the flap. Backing up along the slope is not enough: rolled
+        // from its middle she can stay just under kFlapSpeed and bounce (nuages_2, 8840, 107072).
+        w.startAt({s.mouth.x - static_cast<float>(d) * 184.0f, s.mouth.y - 32.0f});
+        p.setFormes(w, formeBit(Forme::Boule), Forme::Boule);
+        run(w, 40);
     }
     for (int n = 0; n < frames; ++n) stepWorld(w, frame(d), kDt);
 }
