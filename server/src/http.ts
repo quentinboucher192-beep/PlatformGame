@@ -81,6 +81,14 @@ export function json(
     });
 }
 
+/** json() for data already serialized (a generated JSON text): the same envelope and headers, without parsing megabytes. */
+export function jsonText(ctx: Pick<Ctx, "requestId">, dataText: string, init: { headers?: Record<string, string> } = {}): Response {
+    return new Response(`{"ok":true,"data":${dataText},"request_id":${JSON.stringify(ctx.requestId)}}`, {
+        status: 200,
+        headers: { ...BASE_HEADERS, "cache-control": "no-store", ...init.headers },
+    });
+}
+
 export function errorResponse(requestId: string, err: ApiError): Response {
     const error: Record<string, unknown> = { code: err.code, message: err.message };
     if (err.details !== undefined) error.details = err.details;

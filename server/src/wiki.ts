@@ -5,9 +5,8 @@
 
 import catalog from "./wikiCatalog.generated.json";
 import objectTypes from "./objectTypes.json";
-import outremonde from "./wikiOutremonde.generated.json";
-import cartes from "./wikiOutremondeCartes.generated.json";
-import { Errors, json, type Ctx } from "./http";
+import outremonde, { cartes } from "./wikiOutremonde.generated";
+import { Errors, json, jsonText, type Ctx } from "./http";
 
 type LevelStats = { level_id: string; players: number; best_ms: number; best_by: string; average_ms: number };
 
@@ -84,5 +83,5 @@ export async function wikiOutremondeRegion(ctx: Ctx): Promise<Response> {
 export async function wikiOutremondeCarte(ctx: Ctx): Promise<Response> {
     const id = ctx.params.id ?? "";
     if (!Object.hasOwn(cartes, id)) throw Errors.notFound("WIKI_REGION_NOT_FOUND", "Cette région de l'Outremonde n'existe pas.");
-    return json(ctx, (cartes as Record<string, unknown>)[id], STATIC);
+    return jsonText(ctx, cartes[id]!.join(""), STATIC);
 }

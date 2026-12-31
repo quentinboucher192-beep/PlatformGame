@@ -436,12 +436,14 @@ describe("ADMINISTRATION › Calendrier des défis: a running challenge nobody h
         const before = (await api("GET", `${V}/challenges/${id}`)).body.data;
         expect(before.updated_at).toBeTruthy();
 
-        const res = await put(nova, id, { level: { source: "campaign", id: "pyralis_04" }, hearts: 2, silver_ms: 120000, gold_ms: 90000 });
+        // Other hearts than the day's draw, so the rules (and their hash) do change whatever the date (31 December 2026 drew 2).
+        const hearts = before.rules.hearts === 2 ? 3 : 2;
+        const res = await put(nova, id, { level: { source: "campaign", id: "pyralis_04" }, hearts, silver_ms: 120000, gold_ms: 90000 });
         expect(res.status, JSON.stringify(res.body)).toBe(200);
-        expect(res.body.data.challenge).toMatchObject({ id, source: "admin", replaced_title: before.level.title, rules: { hearts: 2 } });
+        expect(res.body.data.challenge).toMatchObject({ id, source: "admin", replaced_title: before.level.title, rules: { hearts } });
         // The players read the new version at once: its level, its rules and their hash, a newer updated_at.
         const after = (await api("GET", `${V}/challenges/${id}`)).body.data;
-        expect(after).toMatchObject({ source: "admin", level: { level_id: "pyralis_04", level_hash: CAMPAIGN.pyralis_04 }, rules: { hearts: 2 } });
+        expect(after).toMatchObject({ source: "admin", level: { level_id: "pyralis_04", level_hash: CAMPAIGN.pyralis_04 }, rules: { hearts } });
         expect(after.rules_hash).not.toBe(before.rules_hash);
         expect(after.rules_hash).toBe(await rulesHash(id, after.rules));
         expect(after.updated_at > before.updated_at).toBe(true);

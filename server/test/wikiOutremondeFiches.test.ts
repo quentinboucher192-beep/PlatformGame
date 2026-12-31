@@ -126,7 +126,10 @@ describe("fiches du wiki de l'Outremonde", () => {
             expect(hearts.find((u: any) => u.id === roomOf(o)).ways[0], o.id).toMatchObject(boss ? { how: "gardien", creature: boss.props.enemy } : { how: "pose" });
         }
         // Rooms only a form enters: each with its form.
-        expect(all.filter((u: any) => u.group === "salles").map((u: any) => `${u.id} ${u.ways[0].form}`).sort()).toEqual(om.rooms.filter((r: any) => r.acces).map((r: any) => `${r.id} ${r.acces}`).sort());
+        // A hidden room the world leaves without « acces » (2.243) is entered by its nook: the form of the one whose mouth is outside it.
+        const inside = ([x, y, w, h]: number[], [px, py]: number[]) => px! >= x! && px! < x! + w! && py! >= y! && py! < y! + h!;
+        const access = (r: any) => r.acces ?? (r.kind === "cachee" ? om.passages.find((p: any) => p.secret && p.salle === r.id && !inside(r.rect, p.mouth))?.forme : null);
+        expect(all.filter((u: any) => u.group === "salles").map((u: any) => `${u.id} ${u.ways[0].form}`).sort()).toEqual(om.rooms.filter(access).map((r: any) => `${r.id} ${access(r)}`).sort());
     });
 
     it("has a picture for every page that shows one, and for every object lying on the map", async () => {
