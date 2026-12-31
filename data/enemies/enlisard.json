@@ -35,16 +35,16 @@
       "telegraph": 0.65,
       "active": 0.25,
       "recover": 0.79,
-      "cooldown": 2.99,
+      "cooldown": 2.39,
       "telegraphAnim": "telegraph_motte",
       "attackAnim": "motte",
       "minRange": 40,
       "weight": 2.0,
-      "projectileSpeed": 195,
+      "projectileSpeed": 244,
       "gravity": 480,
       "count": 1,
       "spread": 0,
-      "lead": 0,
+      "lead": 1.0,
       "origin": [
         3,
         -15
@@ -71,7 +71,8 @@
       "attackAnim": "bond",
       "lungeSpeed": 299,
       "knockback": 220,
-      "sound": "sounds/inhale.wav"
+      "sound": "sounds/inhale.wav",
+      "lead": 0.5
     }
   ],
   "powers": {

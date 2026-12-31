@@ -34,7 +34,8 @@
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "lungeSpeed": 221,
-      "knockback": 160
+      "knockback": 160,
+      "lead": 0.5
     },
     {
       "id": "grand_bond_greffe",
@@ -50,7 +51,8 @@
       "attackAnim": "attack",
       "lungeSpeed": 299,
       "knockback": 160,
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 0.5
     }
   ],
   "rewards": {

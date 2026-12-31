@@ -57,7 +57,8 @@
       "attackAnim": "attack",
       "lungeSpeed": 247,
       "knockback": 150,
-      "sound": "sounds/bat_screech.wav"
+      "sound": "sounds/bat_screech.wav",
+      "lead": 0.5
     }
   ],
   "powers": {

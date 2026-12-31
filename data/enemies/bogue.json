@@ -40,7 +40,8 @@
       "attackAnim": "attack",
       "minRange": 26,
       "lungeSpeed": 234,
-      "knockback": 200
+      "knockback": 200,
+      "lead": 0.5
     },
     {
       "id": "roulade_furieuse",
@@ -57,7 +58,8 @@
       "minRange": 26,
       "lungeSpeed": 312,
       "knockback": 200,
-      "outremondeDes": 3
+      "outremondeDes": 3,
+      "lead": 0.5
     }
   ],
   "powers": {

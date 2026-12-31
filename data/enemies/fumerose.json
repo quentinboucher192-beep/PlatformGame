@@ -35,7 +35,7 @@
       "telegraph": 0.65,
       "active": 0.25,
       "recover": 0.52,
-      "cooldown": 2.08,
+      "cooldown": 1.66,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "projectile": "bouffee",

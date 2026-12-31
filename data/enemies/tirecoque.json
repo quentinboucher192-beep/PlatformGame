@@ -40,7 +40,8 @@
       "attackAnim": "attack",
       "lungeSpeed": 286,
       "knockback": 230,
-      "sound": "sounds/story_stone.wav"
+      "sound": "sounds/story_stone.wav",
+      "lead": 0.5
     }
   ],
   "powers": {

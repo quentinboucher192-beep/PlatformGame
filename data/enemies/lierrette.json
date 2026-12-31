@@ -35,11 +35,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 1.95,
+      "cooldown": 1.56,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 210,
+      "projectileSpeed": 284,
       "count": 1,
       "spread": 0,
       "sticky": 2.5,
@@ -52,7 +52,10 @@
       "hitEffect": "splash_water",
       "sound": "sounds/spore_spit.wav",
       "slow": 0.55,
-      "slowDuration": 1.4
+      "slowDuration": 1.4,
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
     },
     {
       "id": "grappe_de_glu",
@@ -63,11 +66,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 2.47,
+      "cooldown": 1.98,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 210,
+      "projectileSpeed": 284,
       "count": 3,
       "spread": 18,
       "sticky": 2.5,
@@ -81,7 +84,8 @@
       "sound": "sounds/spore_spit.wav",
       "outremondeDes": 2,
       "slow": 0.55,
-      "slowDuration": 1.4
+      "slowDuration": 1.4,
+      "lead": 0.85
     }
   ],
   "powers": {

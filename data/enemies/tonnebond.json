@@ -43,7 +43,8 @@
       "knockback": 180,
       "quake": true,
       "stun": 1.5,
-      "sound": "sounds/golem_slam.wav"
+      "sound": "sounds/golem_slam.wav",
+      "lead": 0.5
     }
   ],
   "powers": {

@@ -23,6 +23,8 @@ toutes régions comprises) et la rend nettement plus dure, sans rien toucher aux
 Les chiffres d'avant et d'après (le robot à l'épée simple de tests/test_boss_bench.cpp) sont dans docs/OUTREMONDE.md,
 « Des boss plus durs »."""
 
+import outremonde_creatures_vives  # noqa: E402  (des créatures plus vives : les créatures ordinaires des régions ouvertes)
+
 # L'ordre des antres (le plafond des cœurs monte de 5 à chacun) : la marche de la difficulté.
 ORDRE = ["racines", "nuages", "sables", "forge", "conduits", "lacs", "cite", "ciel", "cristal", "coeur", "jardins",
          "archipel", "galeries"]
@@ -125,9 +127,14 @@ def durcir_fiche(d, rang, pres_effet, loin_effet, *, pv, plancher=0.55, coups_pr
 
 
 def durcir(d):
-    """La fiche `d` d'un boss de L'Outremonde (sa région dans d["outremonde"]), durcie ; toute autre fiche, intacte."""
+    """La fiche `d` d'un boss de L'Outremonde (sa région dans d["outremonde"]), durcie ; une créature ordinaire d'une région
+    ouverte, plus vive (outremonde_creatures_vives.py) ; toute autre fiche, intacte."""
     region = d.get("outremonde")
-    if not d.get("boss") or region not in EFFETS:
+    if not d.get("boss"):
+        # Des créatures plus vives : les créatures ordinaires des régions ouvertes passent par ici aussi (le générateur
+        # appelle durcir pour chaque fiche écrite), après outremonde_durcir.py.
+        return outremonde_creatures_vives.vivifier(d)
+    if region not in EFFETS:
         return d
     rang = ORDRE.index(region)
     pres_effet, loin_effet = EFFETS[region]

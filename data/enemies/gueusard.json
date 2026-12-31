@@ -56,7 +56,7 @@
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "knockback": 150,
-      "projectileSpeed": 270,
+      "projectileSpeed": 324,
       "sound": "sounds/story_stone.wav",
       "stun": 0.4
     }

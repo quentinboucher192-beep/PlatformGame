@@ -35,12 +35,12 @@
       "telegraph": 0.75,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 2.34,
+      "cooldown": 1.87,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 30,
       "projectile": "note_sel",
-      "projectileSpeed": 108,
+      "projectileSpeed": 240,
       "gravity": 0,
       "count": 1,
       "spread": 0,
@@ -54,7 +54,8 @@
       "knockback": 140,
       "hitEffect": "rock_shatter",
       "sound": "sounds/spore_spit.wav",
-      "stun": 0.3
+      "stun": 0.3,
+      "lead": 0.85
     }
   ],
   "powers": {
