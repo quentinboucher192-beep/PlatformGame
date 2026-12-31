@@ -67,6 +67,7 @@ import outremonde_archipel  # L'Archipel des lunes, its rooms
 import outremonde_nuages_boss  # 2.240: the bosses of the Mer de nuages, their arenas (SALLES)
 import outremonde_secrets  # 2.243: the nooks a form alone reaches, in every room
 import outremonde_mecaniques  # 2.244: the mechanisms of the regions of their own module, beside their rooms' own
+import outremonde_durcir  # chantier « plus dur » : le platforming des salles ordinaires, plus exigeant
 import outremonde_grilles  # grand monde, 800 rooms a region: the grids of the new bands
 import outremonde_armures_plans  # 2.244: the plans of the regions' armours and their materials
 
@@ -825,6 +826,90 @@ DELIVERED = [[
     ".....eeRggRRR..RddR....",
     "....RkkRggRhhR.RmmR....",
     ".....kkR...hhR.RmmR....",
+    "....ppR.nnRR.qqR.RLL...",
+], [  # 2.241.0 : 1 153 salles, trois abysses sous les Lacs du dessous (r-3_81, r2_79, r3_80)
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
+    "..RRRRRRRRRR.RRR.RRRR..",
+    "...RRaaRRRRRRRRRRbbRR..",
+    "...RRRRRRR.RRRRRRRR....",
+    "..RRRRRRRRRRRRR.R.RRR..",
+    "...RRRccRRRR.RRRRddRR..",
+    "...RRRRRRRRRRRRRRRR....",
+    "....RRRRRRaaRRRRRR.....",
+    "...RRRbbRRaaRRRccRRBB..",
+    "...RRRRRRRRRRRRccRRR...",
+    "..RRddRReeeRRRRffRRRR..",
+    "..RRddRRRRRgggRffRRRR..",
+    "..RRRRhhRRRRRRiiRRRjR..",
+    "..RRRRhhRRkkkkiiRRRjR..",
+    ".......RssRR...........",
+    ".......RssR.RRRRvv.....",
+    "......RwRRuuRRRRRxx....",
+    "......RwR.uuRyyRRxx....",
+    ".......RRRRQQRRR.......",
+    "......RaaRbbbRccR......",
+    ".....ddR.gg.R.cchhR....",
+    ".....ddRiiiRjj.Rhh.....",
+    ".....kkRllR.mR.nnR.....",
+    "....RkkRll.Rm.Rnn..R...",
+    "....qqqRooRrrrR.sssRFF.",
+    ".....RaaRRbbRRccR......",
+    ".....dRe..RRffRgR......",
+    ".....dRe.RhhRR.gR......",
+    "......RRiiR.RjjR.......",
+    "......RkRRllRRV........",
+    "......RkR...RR.........",
+    "......RaaRbbRccR.......",
+    ".....eeRff.R.cc.dd.....",
+    ".....eeRggRRRttRddR....",
+    "....RkkRggRhhRuRmmR....",
+    ".....kkRssshhRuRmmR....",
     "....ppR.nnRR.qqR.RLL...",
 ]]
 SABLES, SABLE = 60, ("hollow_sandstone", "sand_shelf")  # 2.239 : la première rangée des Sables creux, sa roche et ses corniches
@@ -3356,12 +3441,16 @@ del _salle_de
 print("force selon la profondeur : %s" % ", ".join("× %g : %d" % (f, n) for f, n in sorted(forces.items())))
 # 2.243 : les recoins qu'une forme seule atteint, après tout le reste (les coffres, les passages des formes, les créatures,
 # Garnir) : ils ne déplacent rien de ce qui est posé avant eux ; ids nouveaux, livrés dans outremonde_secrets_livres.txt.
+_avant_recoins = len(d["objects"])  # chantier « plus dur » : ce qui suit n'est jamais durci
 passages = passages + outremonde_secrets.poser(G)
 # 2.244 : les mécanismes des régions de leur propre module, après les recoins (ils n'en déplacent aucun) ; livrés dans
 # outremonde_mecaniques_livres.txt.
 outremonde_mecaniques.poser(G)
 # 2.244 : le plan de l'armure de chaque région ouverte et son matériau, après tout (ids nouveaux, rien ne bouge).
 print("armures : %s" % ", ".join("%s %d" % (r, len(v)) for r, v in sorted(outremonde_armures_plans.poser(G).items())))
+# Chantier « plus dur » (30 décembre) : le platforming des salles ordinaires, après tout le reste (outremonde_durcir.py).
+print("durcir : %s" % "; ".join("%s %s" % (r, ", ".join("%s %d" % kv for kv in sorted(n.items())))
+                                 for r, n in sorted(outremonde_durcir.poser(G, _avant_recoins).items())))
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the

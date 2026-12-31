@@ -1340,6 +1340,12 @@
    ]
   },
   {
+   "fr": "163 petites épreuves à côté du chemin : nuages éphémères et colonnes de vent, piliers de sable et éboulis, grilles de basalte et pilon, soufflerie et grilles rouillées, bulles porteuses.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "19 nouvelles particules dessinées : pétales, feuilles, flocons, gouttes, bulles, éclats, plumes, flammes, éclairs, runes, cœurs, engrenages, étoiles à quatre branches, bouffées, ondes de choc, traînées, débris, feux follets et confettis.",
    "where": [
     "data/news/changelog.json"
@@ -1537,6 +1543,12 @@
    "fr": "24 heures",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "263 recoins secrets de plus dans les régions ouvertes, que seule une forme déjà gagnée là peut atteindre.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -24349,6 +24361,12 @@
    ]
   },
   {
+   "fr": "Cinq nouvelles armures à forger, une par région ouverte : L'Éclaircie, la Croûte de sable, le Tison, la Chaudronne et la Conque. Leur plan est caché dans la région ; il faut aussi six de ses matériaux et une forge près d'une balise. Chacune agit quand une de ses plaques se brise.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Cinq étoiles ouvrent la grille. La salle en compte huit : prends celles qui te coûtent le moins.",
    "where": [
     "data/outremonde/outremonde.json"
@@ -25676,13 +25694,6 @@
    "fr": "Clés de bronze et coffres en bois cachés sur les nuages des nouvelles salles.",
    "where": [
     "data/news/changelog.json"
-   ]
-  },
-  {
-   "fr": "coche",
-   "where": [
-    "engine/rendering/HudArt.cpp",
-    "game/gameplay/Hud.cpp"
    ]
   },
   {
@@ -31747,13 +31758,6 @@
    ]
   },
   {
-   "fr": "croix",
-   "where": [
-    "engine/rendering/HudArt.cpp",
-    "game/gameplay/Hud.cpp"
-   ]
-  },
-  {
    "fr": "Croix bas",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -35119,6 +35123,12 @@
    ]
   },
   {
+   "fr": "Des bulles qui montent !",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "Des cendres grises tombent derrière Nova, quelques braises encore allumées.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -35140,6 +35150,19 @@
    "fr": "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu.",
    "where": [
     "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Des dalles de grès qui s'éboulent !",
+   "where": [
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "Des dalles qui cèdent !",
+   "where": [
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -35182,6 +35205,12 @@
    "fr": "Des gerbes de couleurs à l'arrivée.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des grilles rouillées qui cèdent !",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -35251,6 +35280,12 @@
    ]
   },
   {
+   "fr": "Des nuages qui ne tiennent qu'un temps !",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "Des objets dépassent : déplacez-les d'abord",
    "where": [
     "editors/level_editor/LevelEditorWorlds.cpp"
@@ -35290,6 +35325,12 @@
    "fr": "Des pierres tournent autour de lui ; leur sens s'inverse toutes les {0} s",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Des piliers de sable qui s'enfoncent !",
+   "where": [
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -36339,13 +36380,6 @@
    "fr": "Disposition par défaut rétablie.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
-   ]
-  },
-  {
-   "fr": "disque",
-   "where": [
-    "engine/rendering/HudArt.cpp",
-    "ui/widgets/CosmicStyle.cpp"
    ]
   },
   {
@@ -48463,12 +48497,6 @@
    ]
   },
   {
-   "fr": "flamme",
-   "where": [
-    "engine/rendering/HudArt.cpp"
-   ]
-  },
-  {
    "fr": "Flamme bleue",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -50918,12 +50946,6 @@
    "fr": "Gelé",
    "where": [
     "data/raids/horloger_sheets.json"
-   ]
-  },
-  {
-   "fr": "gemme",
-   "where": [
-    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -64045,6 +64067,12 @@
    ]
   },
   {
+   "fr": "La Lanterne du Cartographe éclaire maintenant autour de Nova.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La Lanterne les recueillit une à une. Il grandit, grandit encore, et ses huit bras s'allumèrent.",
    "where": [
     "data/stories/kraken.json"
@@ -72726,6 +72754,12 @@
    ]
   },
   {
+   "fr": "Le wiki ne dévoile plus les passages réservés aux formes ni les salles cachées que tu n'as pas encore visitées.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le wiki vient d'être mis à jour et la page mélange deux versions : recharge-la dans une minute.",
    "where": [
     "server/site/outremonde.js"
@@ -73946,6 +73980,12 @@
    ]
   },
   {
+   "fr": "Les créatures de l'Outremonde deviennent dangereuses : tirs une fois et demie plus rapides, ruées plus vives, elles te repèrent de plus loin et frappent plus fort à partir de la Forge ; certaines ralentissent ou paralysent, et celles qui n'attaquaient pas ont maintenant une vraie attaque.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "les créatures du tutoriel et des raids ne s'importent pas",
    "where": [
     "game/enemies/EnemyPackage.cpp",
@@ -74720,6 +74760,12 @@
    ]
   },
   {
+   "fr": "Les Lacs du dessous en profondeur : des courants forts qui emportent Nova, les créatures, les caisses et les montures, des tourbillons qui aspirent et des jets d'eau qui battent en rythme.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les Lacs du dessous, dans un détour",
    "where": [
     "data/outremonde/objets.json"
@@ -74801,6 +74847,12 @@
    ]
   },
   {
+   "fr": "Les menus, les fenêtres, les cadres d'avatar et la barre de vie sont maintenant dessinés avec de vraies textures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "les messages alternent, de l'administrateur d'abord",
    "where": [
     "server/src/aiDraw.ts"
@@ -74850,6 +74902,12 @@
   },
   {
    "fr": "Les montures de l'Outremonde : le Cerfrêne (un coureur) et le Grimpaud (un grimpeur) vivent dans les Racines, la Cirrelle (une volante) plus profond, à la place de quelques créatures. Affaiblis, ils se laissent monter ; la monture reste avec la partie, en selle ou debout à côté.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les montures nageuses surfent sur les vagues, et la Plombeline plonge et garde sa profondeur.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -77545,13 +77603,6 @@
    "fr": "Losange",
    "where": [
     "game/online/Clans.cpp"
-   ]
-  },
-  {
-   "fr": "losange",
-   "where": [
-    "engine/rendering/HudArt.cpp",
-    "game/gameplay/Hud.cpp"
    ]
   },
   {
@@ -95908,12 +95959,6 @@
    ]
   },
   {
-   "fr": "plaque",
-   "where": [
-    "engine/rendering/HudArt.cpp"
-   ]
-  },
-  {
    "fr": "Plaque basse",
    "where": [
     "game/raid/bots/TacticHeartbreaker.cpp"
@@ -96280,12 +96325,6 @@
    "fr": "PlayStation",
    "where": [
     "ui/screens/SettingsScene.cpp"
-   ]
-  },
-  {
-   "fr": "plein",
-   "where": [
-    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -103758,12 +103797,6 @@
    ]
   },
   {
-   "fr": "rampe",
-   "where": [
-    "engine/rendering/HudArt.cpp"
-   ]
-  },
-  {
    "fr": "Ramène au Seuil, avec tout ce que tu portes.",
    "where": [
     "data/outremonde/objets.json"
@@ -105424,12 +105457,6 @@
    "fr": "Refaisable depuis la pause",
    "where": [
     "ui/screens/PauseScene.cpp"
-   ]
-  },
-  {
-   "fr": "reflet",
-   "where": [
-    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -127743,12 +127770,6 @@
    ]
   },
   {
-   "fr": "trait",
-   "where": [
-    "engine/rendering/HudArt.cpp"
-   ]
-  },
-  {
    "fr": "Trait d'ambre",
    "where": [
     "data/enemies/gouttambre.json"
@@ -128376,6 +128397,12 @@
     "data/powers/triple_jump.json",
     "game/levels/ObjectTypes.cpp",
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Trois abysses sous les Lacs, avec des grottes cachées derrière un faux mur que seul le Poisson traverse, et leurs coffrets doubles.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -131735,7 +131762,12 @@
   {
    "fr": "Un secret dans le secret !",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -132477,6 +132509,12 @@
    ]
   },
   {
+   "fr": "Une colonne de vent !",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "Une colonne se relève sous des joueurs, puis sert de plateforme {0} s",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -132568,6 +132606,12 @@
    "fr": "Une copie, ouverte comme nouveau brouillon (jamais envoyée tant que vous ne l'envoyez pas).",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Une corniche sous le pilon !",
+   "where": [
+    "data/outremonde/forge.json"
    ]
   },
   {
@@ -132899,6 +132943,12 @@
    ]
   },
   {
+   "fr": "Une gemme dorée marque sur les cartes chaque salle cachée que tu as trouvée, et la Grande carte compte les secrets trouvés dans chaque région.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Une goutte d'ambre qui vole, un fossile pour prunelle : son rayon brûle l'endroit où tu étais.",
    "where": [
     "data/enemies/gouttambre.json"
@@ -132950,6 +133000,12 @@
    "fr": "Une grille barre la forge verticale. Le levier l'ouvre quelques secondes : foncez !",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Une grotte cachée sous les eaux !",
+   "where": [
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -133899,6 +133955,12 @@
    "fr": "Une souche de pierre chair couronnée de huit perles, une de chaque fil. Il les fait tourner loin autour de lui : attends le trou.",
    "where": [
     "data/enemies/chapelet.json"
+   ]
+  },
+  {
+   "fr": "Une soufflerie !",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {

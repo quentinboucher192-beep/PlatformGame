@@ -43,7 +43,8 @@
       "burstInterval": 0.7,
       "radius": 14,
       "duration": 0.3,
-      "knockback": 130
+      "knockback": 130,
+      "burn": 1.2
     }
   ],
   "powers": {
