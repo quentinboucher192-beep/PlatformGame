@@ -1063,12 +1063,12 @@ tenaillon, la vapeur du lichevent) restent sans prise sur qui reste à distance 
 | Région | Créatures | Coups reçus avant → après | Cœurs perdus | Inoffensives |
 |---|---|---|---|---|
 | Les Racines | 50 | 775 → 872 | 781 → 877 | 9 → 8 |
-| Les Conduits | 8 | 68 → 82 | 68 → 82 | 1 → 1 |
+| Les Conduits | 8 | 68 → 83 | 68 → 83 | 1 → 1 |
 | Les Sables | 8 | 72 → 100 | 76 → 115 | 1 → 0 |
 | La Forge | 8 | 81 → 112 | 104 → 189 | 2 → 1 |
 | Les Lacs | 8 | 105 → 125 | 128 → 149 | 2 → 2 |
 | La Mer de nuages | 11 | 170 → 178 | 205 → 224 | 1 → 1 |
-| **Toutes** | 93 | 1271 → 1469 | 1362 → 1636 | 16 → 13 |
+| **Toutes** | 93 | 1271 → 1470 | 1362 → 1637 | 16 → 13 |
 
 ### La Mer de nuages, suite : cinq créatures du ciel
 
