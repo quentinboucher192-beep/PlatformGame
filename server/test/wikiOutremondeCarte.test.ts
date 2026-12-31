@@ -30,7 +30,10 @@ function gameRoomAt(x: number, y: number): any {
 const facing = ([x, y, w, h]: number[]) => {
     const ids = (w! > h! ? [[x! + w! / 2, y! - 2], [x! + w! / 2, y! + h! + 2]] : [[x! - 2, y! + h! / 2], [x! + w! + 2, y! + h! / 2]]).map(([px, py]) => gameRoomAt(px!, py!)?.id);
     // A wall at the edge of the world (2.202: a niche in the floor of the last row) has no room behind it: it faces its own room.
-    return ids.map((id) => id ?? ids.find(Boolean)).sort();
+    const faces = ids.map((id) => id ?? ids.find(Boolean)).sort();
+    // A wall across the edge of two rooms (2.244: the façade of a nook that leads into a hidden room) parts the rooms at its ends.
+    const ends = [...new Set((w! > h! ? [[x! + 1, y! + h! / 2], [x! + w! - 1, y! + h! / 2]] : [[x! + w! / 2, y! + 1], [x! + w! / 2, y! + h! - 1]]).map(([px, py]) => gameRoomAt(px!, py!)?.id))];
+    return faces[0] === faces[1] && ends.length === 2 && ends.every(Boolean) ? ends.sort() : faces;
 };
 /** The picture of a piece of decor: its tint, when it has one, is baked in it. */
 const picture = (o: any) => o.props.sprite + (o.props.tint === "#ffffff" ? "" : "@" + o.props.tint.slice(1));

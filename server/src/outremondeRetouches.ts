@@ -9,7 +9,7 @@
 // (tools/release/pull_retouches.sh). The site lists them with where each one is (Admin › Config › Retouches des salles):
 // in the world when the world bundled here or the world published since (R2 `outremonde/actuel.json`) names it.
 
-import outremonde from "./wikiOutremonde.generated.json";
+import outremonde from "./wikiOutremonde.generated";
 import { requireAdminRole } from "./adminRoles";
 import { byteHeaders } from "./assetPack";
 import { audit } from "./auth";

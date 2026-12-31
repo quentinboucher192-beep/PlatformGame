@@ -48,6 +48,9 @@ export function readWorld(dataDir) {
         // Les passages cachés: a nook of a form (« secret »: 1) is the player's to find — never in the public catalogue,
         // nor what is camouflaged as rock (« camoufle »: the game draws it as the rock of its room until its form finds it).
         passages: all((f) => f.metadata?.outremonde?.passages).filter((p) => !p.secret),
+        // ... yet the form that takes a player into a hidden room by such a nook (its mouth outside the room) is told on the
+        // room's page, as every hidden room's is (2.243: the world leaves « acces » out of the rooms its nooks open).
+        entrances: all((f) => f.metadata?.outremonde?.passages).filter((p) => p.secret && p.salle),
         objects: all((f) => f.objects).filter((o) => !o.props?.camoufle),
         events: all((f) => f.events),
         // 2.228: the rooms touched up in the game's editor, room -> number of the touch-up (tools/levelgen/retouches)
@@ -87,6 +90,8 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         const k = cellOf(r).join(",");
         byCell.set(k, [...(byCell.get(k) ?? []), r].sort((a, b) => area(b) - area(a) || a.id.localeCompare(b.id)));
     }
+    const inside = ([x, y, w, h], [px, py]) => px >= x && px < x + w && py >= y && py < y + h;
+    const entrance = (r) => world.entrances.find((p) => p.salle === r.id && !inside(r.rect, p.mouth))?.forme;
     const rooms = new Map();
     for (const r of world.rooms) {
         const region = regionOf.get(r.region) ?? { id: r.region, name: r.region };
@@ -98,7 +103,7 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         const name_en = r.kind === "seuil" ? en(region.name) : `${en(region.name).replace(ARTICLE_EN, "")} ${colLabel(col, "E", "W")}·${row}${suffix("nook")}`;
         rooms.set(r.id, {
             id: r.id, name, name_en, region: r.region, kind: r.kind, rect: r.rect, col, row,
-            access: r.acces ?? null, // the form it takes to get in
+            access: r.acces ?? (r.kind === "cachee" ? entrance(r) : null) ?? null, // the form it takes to get in
             reward: r.forme ?? null, // the form its guardian gives
             creatures: [], chests: [], items: [], shops: [], beacon: null, tablets: [], gates: [], passages: [], secret_walls: [],
             shards: 0, hearts: 0, orbs: 0, guardian: null, arena: false, base: false, secrets: [], signs: [], mechanics: [],
@@ -115,9 +120,14 @@ export function outremondeCatalog(dataDir, strings, registre, objectTypes, enemy
         }
         return best ? rooms.get(best.id) : null;
     };
-    const overlaps = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
     /** The rooms a wall stands between: those it touches on its two faces (a standing wall: its sides; a lying one: above and under). */
-    const between = ([x, y, w, h]) => world.rooms.filter((r) => overlaps(r.rect, w > h ? [x, y - 1, w, h + 2] : [x - 1, y, w + 2, h])).map((r) => r.id);
+    // A wall across the edge of two rooms (2.244: the façade of a nook that leads into a hidden room) parts the rooms at its ends.
+    const between = ([x, y, w, h]) => {
+        const at = (points) => [...new Set(points.map(([px, py]) => roomAt(px, py)?.id).filter(Boolean))];
+        const faces = at(w > h ? [[x + w / 2, y - 2], [x + w / 2, y + h + 2]] : [[x - 2, y + h / 2], [x + w + 2, y + h / 2]]);
+        const ends = at(w > h ? [[x + 1, y + h / 2], [x + w - 1, y + h / 2]] : [[x + w / 2, y + 1], [x + w / 2, y + h - 1]]);
+        return faces.length === 1 && ends.length === 2 ? ends : faces;
+    };
     /** … told on the map's thing when they are several: each of these rooms offers to show it. */
     const shared = (ids) => (new Set(ids).size > 1 ? { rooms: [...new Set(ids)] } : {});
 

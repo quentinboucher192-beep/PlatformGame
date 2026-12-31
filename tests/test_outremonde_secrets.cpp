@@ -3,6 +3,7 @@
 // behind it (the way finder, every power of the world); in the game, Nova walking in takes nothing, the form takes all.
 // Mini's are walked by tests/test_outremonde_formes.cpp as well (the first file).
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <memory>
@@ -204,4 +205,82 @@ TEST_CASE("secrets: every nook of a form — Nova reaches its mouth, never what 
         }
     }
     std::printf("  recoins des formes : %d, %d parcourus\n", total, walked);
+}
+
+TEST_CASE("secrets: every nook hidden — a secret wall of the room's own rock over each chamber, the Boule's run-up not drawn") {
+    int facades = 0, rigoles = 0, pleines = 0;
+    for (const std::string& file : fichiers()) {
+        std::string err;
+        auto lv = outremonde::loadLevel(&err, file.c_str());
+        if (!lv) continue;
+        const LevelData& l = *lv;
+        const std::vector<Secret> ss = secrets(l);
+        for (const Secret& s : ss) {
+            if (s.kind == "dalle") continue;  // the Ressort's slab: open to the sky, no inside to hide
+            char id[64];
+            std::snprintf(id, sizeof id, "facade_%d_%d", static_cast<int>(s.rect.x), static_cast<int>(s.rect.y));
+            const LevelObject* f = nullptr;
+            for (const LevelObject& o : l.objects)
+                if (o.id == id) f = &o;
+            if (!f) std::printf("  %s : %s (%s) en (%.0f, %.0f) sans façade\n", file.c_str(), s.forme.c_str(), s.kind.c_str(), s.rect.x, s.rect.y);
+            CHECK(f != nullptr);
+            if (!f) continue;
+            ++facades;
+            // A secret wall (2.174): no collision, see-through while Nova is behind it, over the whole chamber.
+            CHECK(f->type == "solid");
+            CHECK(f->rect == s.rect);
+            CHECK(!f->prop<bool>("collision", true));
+            CHECK(f->prop<bool>("secret", false));
+            // Of the rock around it: never the box's stone, and the material of a real wall close by.
+            const std::string mat = f->propStr("material");
+            CHECK(!mat.empty() && mat != "ruin_stone");
+            bool rock = false;
+            for (const LevelObject& o : l.objects)
+                rock = rock || (&o != f && o.type == "solid" && o.prop<bool>("collision", true) && o.propStr("material") == mat &&
+                                o.rect.intersects(s.rect.expanded(64.0f)));
+            if (!rock) std::printf("  %s : façade %s en %s, aucune roche de cette matière autour\n", file.c_str(), id, mat.c_str());
+            CHECK(rock);
+        }
+        // The Boule's run-up in front of a nook is not drawn before a Boule has rolled on it.
+        for (const LevelObject& o : l.objects) {
+            if (o.type != "om_gouttiere") continue;
+            bool devant = false;
+            for (const Secret& s : ss) devant = devant || (s.forme == "boule" && o.rect.intersects(s.rect.expanded(192.0f)));
+            if (!devant) continue;
+            ++rigoles;
+            CHECK(o.prop<bool>("camoufle", false));
+        }
+        // A chamber filled with a barrier, its treasure inside (the buried rooms of the Sables, the burrows of the
+        // galeries): the barrier camouflaged, a façade over it. And no lamp under a façade: it would shine through the rock.
+        std::vector<const LevelObject*> faces;
+        for (const LevelObject& o : l.objects)
+            if (o.id.rfind("facade_", 0) == 0) faces.push_back(&o);
+        std::vector<Vec2> tresors;
+        for (const LevelObject& o : l.objects)
+            if (o.type == "shard" || o.type == "heart_container") tresors.push_back(o.rect.center());
+        static const char* const kBarrieres[] = {"crevice", "soft_earth", "om_battant", "cracked_wall", "om_grille", "om_poussiere"};
+        for (const LevelObject& b : l.objects) {
+            if (std::find_if(std::begin(kBarrieres), std::end(kBarrieres), [&](const char* t) { return b.type == t; }) == std::end(kBarrieres))
+                continue;
+            bool garnie = false;
+            for (const Vec2& c : tresors) garnie = garnie || b.rect.contains(c);
+            if (!garnie) continue;
+            ++pleines;
+            bool face = false;
+            for (const LevelObject* f : faces) face = face || f->rect == b.rect;
+            if (!face || !b.prop<bool>("camoufle", false))
+                std::printf("  %s : %s %s plein d'éclats, %s\n", file.c_str(), b.type.c_str(), b.id.c_str(), face ? "pas camouflé" : "sans façade");
+            CHECK(face);
+            CHECK(b.prop<bool>("camoufle", false));
+        }
+        for (const LevelObject& o : l.objects) {
+            if (o.type != "light") continue;
+            bool sous = false;
+            for (const LevelObject* f : faces) sous = sous || f->rect.contains(o.rect.center());
+            if (sous) std::printf("  %s : lampe %s sous une façade\n", file.c_str(), o.id.c_str());
+            CHECK(!sous);
+        }
+    }
+    std::printf("  façades : %d, rigoles camouflées : %d, chambres pleines : %d\n", facades, rigoles, pleines);
+    CHECK(facades > 0);
 }

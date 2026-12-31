@@ -35,6 +35,7 @@ export default defineConfig(async () => {
                 },
             }),
         ],
-        test: { setupFiles: ["./test/setup.ts"] },
+        // The wiki's tests walk the whole world of L'Outremonde (about 5 000 rooms in 2.244): far past the default 5 s.
+        test: { setupFiles: ["./test/setup.ts"], testTimeout: 120_000 },
     };
 });

@@ -3,7 +3,7 @@
 // only, never shown to anyone else, never a record. The server trusts none of it: it keeps only the rooms of its own
 // catalogue (src/wikiOutremonde.generated.json, the world of its delivery), so a room of another version of the world
 // is left out, and reads the list again against that catalogue on every reading.
-import outremonde from "./wikiOutremonde.generated.json";
+import outremonde from "./wikiOutremonde.generated";
 import { requireAuth } from "./auth";
 import { json, nowIso, readJsonObject, type Ctx } from "./http";
 import { rateLimit, RULES } from "./ratelimit";
