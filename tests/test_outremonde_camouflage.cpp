@@ -116,7 +116,7 @@ TEST_CASE("camouflage: a camouflaged passage keeps its colliders and its rules â
     for (const Case& c : {Case{"crevice", Forme::Nova, false}, Case{"crevice", Forme::Mini, true}, Case{"soft_earth", Forme::Nova, false},
                           Case{"soft_earth", Forme::Foreuse, true}, Case{"cracked_wall", Forme::Geante, true},
                           Case{"om_grille", Forme::Nova, false}, Case{"om_poussiere", Forme::Nova, false}, Case{"om_battant", Forme::Nova, false},
-                          Case{"om_gouttiere", Forme::Boule, false}}) {
+                          Case{"om_gouttiere", Forme::Boule, true}}) {  // she rolls onto it: shown
         bool shown = false;
         const auto hidden = walk(c.type, true, c.forme, &shown);
         const auto plain = walk(c.type, false, c.forme);
