@@ -25697,13 +25697,6 @@
    ]
   },
   {
-   "fr": "coche",
-   "where": [
-    "engine/rendering/HudArt.cpp",
-    "game/gameplay/Hud.cpp"
-   ]
-  },
-  {
    "fr": "Coche au moins un droit.",
    "where": [
     "server/site/keys.js"
@@ -31765,13 +31758,6 @@
    ]
   },
   {
-   "fr": "croix",
-   "where": [
-    "engine/rendering/HudArt.cpp",
-    "game/gameplay/Hud.cpp"
-   ]
-  },
-  {
    "fr": "Croix bas",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -36394,13 +36380,6 @@
    "fr": "Disposition par défaut rétablie.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
-   ]
-  },
-  {
-   "fr": "disque",
-   "where": [
-    "engine/rendering/HudArt.cpp",
-    "ui/widgets/CosmicStyle.cpp"
    ]
   },
   {
@@ -48518,12 +48497,6 @@
    ]
   },
   {
-   "fr": "flamme",
-   "where": [
-    "engine/rendering/HudArt.cpp"
-   ]
-  },
-  {
    "fr": "Flamme bleue",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -50973,12 +50946,6 @@
    "fr": "Gelé",
    "where": [
     "data/raids/horloger_sheets.json"
-   ]
-  },
-  {
-   "fr": "gemme",
-   "where": [
-    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -77639,13 +77606,6 @@
    ]
   },
   {
-   "fr": "losange",
-   "where": [
-    "engine/rendering/HudArt.cpp",
-    "game/gameplay/Hud.cpp"
-   ]
-  },
-  {
    "fr": "low, medium ou high",
    "where": [
     "server/src/aiDraw.ts"
@@ -95999,12 +95959,6 @@
    ]
   },
   {
-   "fr": "plaque",
-   "where": [
-    "engine/rendering/HudArt.cpp"
-   ]
-  },
-  {
    "fr": "Plaque basse",
    "where": [
     "game/raid/bots/TacticHeartbreaker.cpp"
@@ -96371,12 +96325,6 @@
    "fr": "PlayStation",
    "where": [
     "ui/screens/SettingsScene.cpp"
-   ]
-  },
-  {
-   "fr": "plein",
-   "where": [
-    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -103849,12 +103797,6 @@
    ]
   },
   {
-   "fr": "rampe",
-   "where": [
-    "engine/rendering/HudArt.cpp"
-   ]
-  },
-  {
    "fr": "Ramène au Seuil, avec tout ce que tu portes.",
    "where": [
     "data/outremonde/objets.json"
@@ -105515,12 +105457,6 @@
    "fr": "Refaisable depuis la pause",
    "where": [
     "ui/screens/PauseScene.cpp"
-   ]
-  },
-  {
-   "fr": "reflet",
-   "where": [
-    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -127831,12 +127767,6 @@
    "fr": "Tracés",
    "where": [
     "ui/screens/ReplayScene.cpp"
-   ]
-  },
-  {
-   "fr": "trait",
-   "where": [
-    "engine/rendering/HudArt.cpp"
    ]
   },
   {
