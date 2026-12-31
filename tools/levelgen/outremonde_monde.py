@@ -84,7 +84,13 @@ def liste(level, rooms):
 def ouverts():
     with open(os.path.join(DATA, FICHIERS[0][1]), encoding="utf-8") as f:
         declarees = {r["id"] for r in json.load(f)["metadata"]["outremonde"]["regions"]}
-    out = list(FICHIERS)
+    out = []
+    for ident, chemin in FICHIERS:  # la Mer de nuages aussi : sa suite, « nuages_2 »... (800 salles par région)
+        out.append((ident, chemin))
+        n = 2
+        while ident == "nuages" and os.path.isfile(os.path.join(DATA, "outremonde", "%s_%d.json" % (ident, n))):
+            out.append(("%s_%d" % (ident, n), "outremonde/%s_%d.json" % (ident, n)))
+            n += 1
     for r in REGIONS_A_FICHIER:
         if r in declarees:
             out.append((r, "outremonde/%s.json" % r))

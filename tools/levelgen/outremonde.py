@@ -3462,7 +3462,8 @@ for o in d["objects"]:
     o["id"] = rename.get(o["id"], o["id"])
     for key in ("doors", "waves", "targets"):  # targets (2.218): the levers of the den aim at its guardian
         if o.get("props", {}).get(key):
-            o["props"][key] = ",".join(rename.get(i, i) for i in o["props"][key].split(","))
+            v = o["props"][key]  # the game reads a string (propStr): a list (outremonde_mecaniques) is written as one
+            o["props"][key] = ",".join(rename.get(i, i) for i in (v if isinstance(v, list) else v.split(",")))
 for e in d["events"]:
     e["source"] = rename.get(e["source"], e["source"])
     for a in e["actions"]:
@@ -3574,7 +3575,7 @@ L.data = d
 # 800 salles par région: a piece of a band (« lacs_3.json ») left by an earlier run of a larger band is taken away, so that the
 # index (outremonde_monde.py, which follows « <région>_2 », « _3 »... while they are there) never takes it in.
 _ecrits = {nom for (_, nom), _f in zip(FICHIERS, mondes)}
-for _rid in ("sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries", "archipel", "ciel", "cristal", "coeur"):
+for _rid in ("nuages", "sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries", "archipel", "ciel", "cristal", "coeur"):
     for _n in range(2, 100):
         _nom = "%s_%d.json" % (_rid, _n)
         if _nom not in _ecrits and os.path.exists(os.path.join(ROOT, "data", "outremonde", _nom)):
