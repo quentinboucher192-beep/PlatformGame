@@ -677,7 +677,13 @@ TEST_CASE("formes: every passage of the world — Nova reaches its mouth, only M
     for (const LevelObject& o : l.objects) objects[0] += o.type == "crevice", objects[1] += o.type == "wire", objects[2] += o.type == "soft_earth";
     CHECK(objects[0] == static_cast<int>(ps.size()));
     CHECK(objects[1] == wires);
-    CHECK(objects[2] == 0);  // the Foreuse's earth waits for its guardian
+    // 2.240: the Foreuse's earth of the nooks (outremonde_secrets.py) is laid once its guardian is in the world (the
+    // Conduits' collecteur): each soft_earth closes a Foreuse nook, and the Foreuse is offered.
+    int earthNooks = 0;
+    for (const Json& q : jfield(jfield(l.metadata, "outremonde"), "passages"))
+        earthNooks += jstr(q, "forme") == "foreuse";
+    CHECK(objects[2] == earthNooks);
+    if (objects[2] > 0) CHECK((outremonde::formesOffered(l) & formeBit(Forme::Foreuse)) != 0);
 
     // The way finder (Nova, every power of the world): each mouth is reached, nothing behind is.
     const LevelObject* start = nullptr;
@@ -1568,11 +1574,15 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
         }
         Save s = Save::load();
         CHECK(s.formes == FormesSave{});
-        // A save edited by hand to own the Foreuse, which no room of this world gives: not believed. The world gives
-        // Mini (the antre) and, from nuages.json, the Hélico of the bergerie (2.237).
-        CHECK(outremonde::formesOffered(built) == (formeBit(Forme::Mini) | formeBit(Forme::Helico)));
-        s.formes.owned = formeBit(Forme::Foreuse);
-        s.formes.current = Forme::Foreuse;
+        // A save edited by hand to own the Ressort, which no room of this world gives (its guardian, the Horloge sans
+        // aiguilles, waits in the Cité): not believed. The world gives Mini (the antre) and, from the other files
+        // (metadata ailleurs.formes), the Hélico of the bergerie (2.237), the Boule of the palais (Sables), the Géante of
+        // the fonderie (Forge), the Foreuse of the collecteur (Conduits) and the Poisson of the gouffre (Lacs) (2.241).
+        CHECK(outremonde::formesOffered(built) == (formeBit(Forme::Mini) | formeBit(Forme::Helico) | formeBit(Forme::Boule) |
+                                                   formeBit(Forme::Geante) | formeBit(Forme::Foreuse) | formeBit(Forme::Poisson)));
+        CHECK(!(outremonde::formesOffered(built) & formeBit(Forme::Ressort)));
+        s.formes.owned = formeBit(Forme::Ressort);
+        s.formes.current = Forme::Ressort;
         CHECK(s.write());
         {
             std::unique_ptr<Scene> scene = makeOutremonde(g);
@@ -1630,7 +1640,8 @@ TEST_CASE("formes: in the game — won with the guardian, shown (badge, wheel), 
             }
             Player& p = w->player();
             CHECK(p.formes().owns(Forme::Mini));
-            CHECK(!p.formes().owns(Forme::Foreuse));
+            CHECK(!p.formes().owns(Forme::Foreuse));  // won in the Conduits only
+            CHECK(!p.formes().owns(Forme::Ressort));
             // The badge: drawn, inside the screen, off everything the HUD draws.
             const Rect badge = game->formesHud().badge();
             CHECK(badge.w > 0.0f);
