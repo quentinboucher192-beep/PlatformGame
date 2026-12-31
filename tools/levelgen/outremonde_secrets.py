@@ -120,6 +120,7 @@ class Local:
                     self.bombes.append(((x0 + x1) / 2, (y0 + y1) / 2))
 
     def fill(self, g, x0, y0, x1, y1, v=1):
+        self.__dict__.get("_sommes", {}).pop(id(g), None)  # its table of sums is computed again at the next every
         x0, y0, x1, y1 = math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1)
         for y in range(max(self.y0, y0), min(self.y0 + self.H, y1)):
             a, b = max(self.x0, x0) - self.x0, min(self.x0 + self.W, x1) - self.x0
@@ -129,8 +130,23 @@ class Local:
     def every(self, g, x0, y0, x1, y1, v):
         if x0 < self.x0 or y0 < self.y0 or x1 > self.x0 + self.W or y1 > self.y0 + self.H or x0 >= x1 or y0 >= y1:
             return False
-        want = bytes([v]) * (x1 - x0)
-        return all(g[(y - self.y0) * self.W + x0 - self.x0:(y - self.y0) * self.W + x1 - self.x0] == want for y in range(y0, y1))
+        # A table of sums by grid (its cells hold 0 or 1): « every cell v » is a test of the sum over the box, in O(1).
+        # The same answer as a walk over its rows (the grids change only by fill, which drops the table).
+        sommes = self.__dict__.setdefault("_sommes", {})
+        t = sommes.get(id(g))
+        if t is None:
+            W1 = self.W + 1
+            t = [0] * (W1 * (self.H + 1))
+            for y in range(self.H):
+                run, row, prev = 0, (y + 1) * W1, y * W1
+                for x in range(self.W):
+                    run += g[y * self.W + x]
+                    t[row + x + 1] = t[prev + x + 1] + run
+            sommes[id(g)] = t
+        W1 = self.W + 1
+        a, b, c, d = x0 - self.x0, y0 - self.y0, x1 - self.x0, y1 - self.y0
+        n = t[d * W1 + c] - t[b * W1 + c] - t[d * W1 + a] + t[b * W1 + a]
+        return n == 0 if v == 0 else n == (c - a) * (d - b)
 
 
 def tuiles(r):
@@ -695,6 +711,62 @@ def camoufler(G, avant):
                 return best
         return None
 
+    # A box and its barriers, touching one another, take one rock: the one nearest its barrier (the wall that touches it),
+    # else the nearest to any of its stones. No seam of two materials around it, at the border of two regions either.
+    neufs = [o for o in objs if id(o) not in avant
+             and (o["type"] in BARRIERES or (o["type"] == "solid" and o.get("props", {}).get("material") == PIERRE))]
+    chef = list(range(len(neufs)))
+
+    def racine(i):
+        while chef[i] != i:
+            chef[i] = chef[chef[i]]
+            i = chef[i]
+        return i
+
+    par_case = {}
+    for i, o in enumerate(neufs):
+        x, y, w, h = o["rect"]
+        for cx in range(int((x - 1) // cell), int((x + w + 1) // cell) + 1):
+            for cy in range(int((y - 1) // cell), int((y + h + 1) // cell) + 1):
+                for j in par_case.get((cx, cy), []):
+                    q = neufs[j]["rect"]
+                    if x <= q[0] + q[2] and q[0] <= x + w and y <= q[1] + q[3] and q[1] <= y + h:
+                        chef[racine(i)] = racine(j)
+                par_case.setdefault((cx, cy), []).append(i)
+    groupes = {}
+    for i in range(len(neufs)):
+        groupes.setdefault(racine(i), []).append(neufs[i])
+    # The rock that touches a barrier (the floor it stands on, a perch's slab, a wall): what the box takes first.
+    touchent = {}
+    for o in objs:
+        if o["type"] == "solid" and o.get("layer") == "terrain" and o.get("props", {}).get("material", PIERRE) != PIERRE:
+            x, y, w, h = o["rect"]
+            for cx in range(int(x // cell), int((x + w - 1) // cell) + 1):
+                for cy in range(int(y // cell), int((y + h - 1) // cell) + 1):
+                    touchent.setdefault((cx, cy), []).append(o)
+
+    def contre(r):
+        x, y, w, h = r
+        for cx in range(int((x - 1) // cell), int((x + w + 1) // cell) + 1):
+            for cy in range(int((y - 1) // cell), int((y + h + 1) // cell) + 1):
+                for q in touchent.get((cx, cy), []):
+                    a, b, c, e = q["rect"]
+                    if a <= x + w and x <= a + c and b <= y + h and y <= b + e:
+                        return q
+        return None
+
+    matiere = {}
+    for g in groupes.values():
+        barr = [o for o in g if o["type"] in BARRIERES]
+        r = next((q for q in (contre(o["rect"]) for o in barr) if q is not None), None)
+        if r is None:
+            r = next((q for q in (proche(o["rect"]) for o in barr) if q is not None), None)
+        if r is None:
+            r = next((q for q in (proche(o["rect"]) for o in g) if q is not None), None)
+        if r is not None:
+            for o in g:
+                matiere[id(o)] = r["props"]["material"]
+
     lumieres = set(LUMIERES.values())
     garde, n = [], [0, 0, 0]
     for o in objs:
@@ -708,11 +780,9 @@ def camoufler(G, avant):
         if o["type"] in BARRIERES:
             props["camoufle"] = True
             n[0] += 1
-        elif o["type"] == "solid" and props.get("material") == PIERRE:
-            r = proche(o["rect"])
-            if r is not None:
-                props["material"] = r["props"]["material"]
-                n[1] += 1
+        elif o["type"] == "solid" and props.get("material") == PIERRE and id(o) in matiere:
+            props["material"] = matiere[id(o)]
+            n[1] += 1
         garde.append(o)
     objs[:] = garde
     return tuple(n)

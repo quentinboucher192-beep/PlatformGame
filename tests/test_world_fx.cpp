@@ -184,9 +184,6 @@ std::vector<std::pair<size_t, size_t>> rangesOf(const std::string& src, const st
 
 /// What keeps its shapes, and why (the interface, the editor's tools, the debug view, other works).
 const Part kKept[] = {
-    // The in-game bar is drawn with the pieces of ui/hud_parts.png (engine/rendering/HudArt.h); its status chips wait
-    // for the icons of the « boss plus durs » work (poison, burn, slow, paralysis) to be converted with them.
-    {"game/gameplay/Hud.cpp", "void Hud::drawStatus(", nullptr, nullptr, "les pastilles d'état du HUD (en cours de conversion)"},
     // 2.130: the liquids (LiquidBody, the damage zones and their variants, a guardian's tide of lava) are drawn
     // with textures too: nothing of theirs is set aside any more, they are checked like the rest of game/.
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::drawDebug(", nullptr, nullptr, "la vue de débogage (F3)"},
@@ -195,8 +192,6 @@ const Part kKept[] = {
      "la couleur de fond qui remplit l'écran"},
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::render(", "// Screen flash", "BlendMode::Additive);", "l'éclair qui remplit l'écran"},
     {"game/gameplay/entities/ZoneEntities.cpp", "void drawZone(", nullptr, nullptr, "le contour d'une zone dans l'éditeur (appelé sous ctx.editor)"},
-    {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "r.fillRoundedRect({P.x + P.w * 0.68f", "nova_.draw(",
-     "la plateforme dessinée de l'illustration d'une carte (interface)"},
     // Data drawn as it is: the hit parts' shapes (polygons read from assets/hitparts, their role's pattern) and the
     // transparency grid behind an asset's preview (an inspection guide).
     {"ui/widgets/HitPartsView.cpp", "void hatch(", nullptr, nullptr, "les hachures d'une partie touchable (donnée)"},
@@ -219,10 +214,7 @@ const Part kKept[] = {
 /// What is checked besides every source of game/: the converted drawings of the interface's files.
 const Part kChecked[] = {
     {"ui/screens/CosmeticFx.cpp"},  // the trails, the victories and the avatar frames (ui/hud_parts.png)
-    {"ui/screens/TutorialScenes.cpp", "void drawBip("},
-    {"ui/screens/TutorialScenes.cpp", "void drawSleepZ("},
-    // The moving things of a card's illustration (its ground and its frame are the card's: interface).
-    {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "switch (pv) {", "r.popClip();"},
+    {"ui/screens/TutorialScenes.cpp"},  // the cards, their illustrations, Bip and the « z » of the sleeping creatures
     {"ui/screens/GameScene.cpp", "void GameScene::drawTutorialWorld("},
     {"ui/widgets/CompanionView.cpp"},  // 2.164: the companions, their eggs (companion_art.py)
     // The interface's widgets and the main menu, from ui/hud_parts.png and ui/line_icons.png (HudArt).
@@ -435,6 +427,7 @@ const Part kChecked[] = {
     {"editors/shared/EditorExplorer.cpp"},
     {"editors/shared/EditorShell.cpp"},
     {"editors/shared/PropertyEditor.cpp"},
+    {"ui/screens/PauseMap.cpp"},  // the pause map: its marks, its fog and its frame (the secret gem is a sheet already)
 };
 
 }  // namespace

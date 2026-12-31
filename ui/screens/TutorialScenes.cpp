@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/Easing.h"
 #include "engine/core/Log.h"
@@ -36,16 +38,16 @@ float px(UIContext& ui, float base, float least = 12.0f) { return std::max(ui.s(
 /// gamepad through UIContext::hotspot. `ready` false: shown, not yet answering.
 bool softButton(UIContext& ui, const std::string& name, const Rect& r, const std::string& text, float textPx, bool primary, bool ready = true,
                 bool danger = false, Action glyph = Action::Count, float glyphH = 0.0f) {
+    HudArt art(ui.r(), ui.app().resources());
     bool hovered = false;
     const bool hit = ui.hotspot(name, r, &hovered) && ready;
     const bool focus = ui.focused(name);
-    Renderer& rr = ui.r();
     const float rad = std::min(r.h * 0.3f, ui.s(18));
-    if (focus) rr.fillRoundedRect(r.expanded(ui.s(5)), rad + ui.s(5), kPink.withAlphaF(0.85f));
+    if (focus) art.panel(r.expanded(ui.s(5)), rad + ui.s(5), kPink.withAlphaF(0.85f));
     Color fill = danger ? Color{255, 208, 216, 255} : primary ? kMint : kLilac;
     if (!ready) fill = fill.withAlphaF(0.55f);
-    rr.fillRoundedRect(r, rad, fill);
-    rr.drawRoundedRect(r, rad, kInk, std::max(1.5f, ui.s(focus || hovered ? 4.0f : 3.0f)));
+    art.panel(r, rad, fill);
+    art.rim(r, rad, kInk, std::max(1.5f, ui.s(focus || hovered ? 4.0f : 3.0f)));
     const float gw = glyph != Action::Count ? Glyphs::measureAction(ui, glyph, glyphH) : 0.0f;
     const float gap = gw > 0.0f ? ui.s(14) : 0.0f;
     const float room = r.w - ui.s(28) - gw - gap;
@@ -323,16 +325,17 @@ private:
 
 void TutorialCardScene::drawPreview(const Rect& P) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const float rad = ui.s(18);
-    r.fillRoundedRectGradient(P, rad, Color{74, 58, 138, 255}, Color{122, 90, 176, 255});
+    art.gauge(P, rad, Color{74, 58, 138, 255}, Color{122, 90, 176, 255});
     r.pushClip(P);
     const float groundH = P.h * 0.18f, gy = P.bottom() - groundH;
     const auto pv = card_->preview;
-    if (pv == tutorial::Preview::Bubble) r.fillRect({P.x, gy + groundH * 0.3f, P.w, groundH}, Color{154, 215, 255, 255});
+    if (pv == tutorial::Preview::Bubble) art.flat({P.x, gy + groundH * 0.3f, P.w, groundH}, 0.0f, Color{154, 215, 255, 255});
     else if (pv != tutorial::Preview::Sac) {  // the bag is no place
-        r.fillRect({P.x, gy, P.w, groundH}, kGrass);
-        r.fillRect({P.x, gy, P.w, std::max(2.0f, groundH * 0.18f)}, Color{168, 240, 168, 255});
+        art.flat({P.x, gy, P.w, groundH}, 0.0f, kGrass);
+        art.flat({P.x, gy, P.w, std::max(2.0f, groundH * 0.18f)}, 0.0f, Color{168, 240, 168, 255});
     }
     const float k = P.h / 72.0f;  // Nova about 40 % of the picture's height
     const float t = t_;
@@ -351,7 +354,7 @@ void TutorialCardScene::drawPreview(const Rect& P) {
             const float ph = std::fmod(cyc, 1.2f) / 0.75f;
             const float h = ph < 1.0f ? std::sin(ph * kPi) * P.h * (big ? 0.5f : 0.22f) : 0.0f;
             nova_.play(ph >= 1.0f ? "idle" : ph < 0.5f ? "jump" : "fall");
-            r.fillRoundedRect({P.x + P.w * 0.68f, gy - P.h * 0.36f, P.w * 0.2f, P.h * 0.36f}, ui.s(6), Color{168, 240, 168, 255});
+            art.panel({P.x + P.w * 0.68f, gy - P.h * 0.36f, P.w * 0.2f, P.h * 0.36f}, ui.s(6), Color{168, 240, 168, 255});
             nova_.draw(r, {P.x + P.w * 0.42f, gy - h}, k);
             break;
         }
@@ -552,19 +555,20 @@ void TutorialCardScene::drawPreview(const Rect& P) {
         }
     }
     r.popClip();
-    r.drawRoundedRect(P, rad, kInk, std::max(1.5f, ui.s(3)));
+    art.rim(P, rad, kInk, std::max(1.5f, ui.s(3)));
 }
 
 void TutorialCardScene::render(float) {
     UIContext& ui = g_.ui;
     ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+    HudArt art(ui.r(), ui.app().resources());
     if (!card_) {
         close();
         ui.end();
         return;
     }
     const float k = std::min(1.0f, t_ / 0.25f);
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{10, 8, 30, 255}.withAlphaF(0.6f * k));
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{10, 8, 30, 255}.withAlphaF(0.6f * k));
     auto [rank, total] = game_.tutorialCardRank(id_);
     const std::string kicker = total > 0 && rank > 0 ? "BIP T'EXPLIQUE · " + std::to_string(rank) + " / " + std::to_string(total) : "BIP T'EXPLIQUE";
     TutorialCardLayout L = layoutTutorialCard(ui, *card_, kicker, &game_.powerKeys());
@@ -572,8 +576,8 @@ void TutorialCardScene::render(float) {
     auto up = [&](Rect r) { return Rect{r.x, r.y + lift, r.w, r.h}; };
     Renderer& r = ui.r();
     const Rect panel = up(L.panel);
-    r.fillRoundedRect(panel.expanded(ui.s(4)), ui.s(30), kPink);
-    r.fillRoundedRect(panel, ui.s(26), kCream);
+    art.panel(panel.expanded(ui.s(4)), ui.s(30), kPink);
+    art.panel(panel, ui.s(26), kCream);
     drawBip(r, up(L.bip).center(), L.bip.w * 0.7f, t_);
     ui.label(kicker, up(L.kicker).pos(), L.kickerPx / ui.scale(), kInkDim, Align::Left, FontFace::Bold);
     ui.label(card_->title, up(L.title).pos(), L.titlePx / ui.scale(), kInk, Align::Left, FontFace::Title);
@@ -587,7 +591,7 @@ void TutorialCardScene::render(float) {
     }
     for (size_t i = 0; i < L.keys.size() && i < card_->keys.size(); ++i) {
         const Rect kr = up(L.keys[i]);
-        r.fillRoundedRect(kr.expanded(ui.s(8)), ui.s(12), kLilac);
+        art.panel(kr.expanded(ui.s(8)), ui.s(12), kLilac);
         tutorialKeyRowWidth(ui, card_->keys[i], &game_.powerKeys(), L.keyPx, L.glyphH, true, {kr.x, kr.center().y});
     }
     {
@@ -773,13 +777,14 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const float k = std::min(1.0f, t_ / 0.4f);
         Renderer& r = ui.r();
-        r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{27, 35, 80, 255}.withAlphaF(0.85f * k));
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{27, 35, 80, 255}.withAlphaF(0.85f * k));
         r.drawGlow({ui.screenW() * 0.5f, ui.screenH() * 0.3f}, ui.screenH() * 0.7f, Color{90, 74, 176, 255}.withAlphaF(0.5f * k));
         const TutorialEndLayout L = layoutTutorialEnd(ui, replay_);
-        r.fillRoundedRect(L.panel.expanded(ui.s(4)), ui.s(34), kGold);
-        r.fillRoundedRect(L.panel, ui.s(30), kCream);
+        art.panel(L.panel.expanded(ui.s(4)), ui.s(34), kGold);
+        art.panel(L.panel, ui.s(30), kCream);
         drawBip(r, L.bip.center(), L.bip.w * 0.72f, t_);
         ui.label("Bravo, Nova !", L.title.pos(), L.titlePx / ui.scale(), kInk, Align::Left, FontFace::Title);
         TextStyle st;
@@ -790,23 +795,23 @@ public:
         const auto& items = tutorial::learnt();
         for (size_t i = 0; i < items.size() && i < L.learnt.size(); ++i) {
             const Rect& c = L.learnt[i];
-            r.fillRoundedRect(c, ui.s(14), kLilac);
+            art.panel(c, ui.s(14), kLilac);
             const float d = std::min(c.h * 0.5f, ui.s(26));
             const Vec2 mc{c.x + ui.s(14) + d * 0.5f, c.center().y};
-            r.fillCircle(mc, d * 0.5f, Color{47, 168, 79, 255});
-            r.drawLine({mc.x - d * 0.22f, mc.y}, {mc.x - d * 0.04f, mc.y + d * 0.2f}, Color::white(), std::max(1.5f, ui.s(3)));
-            r.drawLine({mc.x - d * 0.04f, mc.y + d * 0.2f}, {mc.x + d * 0.26f, mc.y - d * 0.2f}, Color::white(), std::max(1.5f, ui.s(3)));
+            art.dot(mc, d * 0.5f, Color{47, 168, 79, 255});
+            art.line({mc.x - d * 0.22f, mc.y}, {mc.x - d * 0.04f, mc.y + d * 0.2f}, std::max(1.5f, ui.s(3)), Color::white());
+            art.line({mc.x - d * 0.04f, mc.y + d * 0.2f}, {mc.x + d * 0.26f, mc.y - d * 0.2f}, std::max(1.5f, ui.s(3)), Color::white());
             const float tx = mc.x + d * 0.5f + ui.s(12), room = c.right() - ui.s(12) - tx;
             const float fs = ui.fitFont(items[i], FontFace::Body, L.itemPx / ui.scale(), room, 0.7f);
             ui.label(ui.elide(items[i], FontFace::Body, fs, room), {tx, c.center().y}, fs, kInk, Align::Left, FontFace::Body, VAlign::Middle);
         }
         if (!replay_) {  // 2.81: an administrator's replay gives no souvenir
-            r.fillRoundedRect(L.souvenirBox, ui.s(16), Color{255, 241, 201, 255});
-            r.drawRoundedRect(L.souvenirBox, ui.s(16), kGold, std::max(1.0f, ui.s(2)));
+            art.panel(L.souvenirBox, ui.s(16), Color{255, 241, 201, 255});
+            art.rim(L.souvenirBox, ui.s(16), kGold, std::max(1.0f, ui.s(2)));
             ui.label("Souvenir", L.souvenirLabel.pos(), L.souvenirPx / ui.scale(), kInk, Align::Left, FontFace::Bold);
             r.drawGlow(L.souvenirPill.center(), L.souvenirPill.w * 0.6f, Color{255, 180, 84, 90});
-            r.fillRoundedRect(L.souvenirPill, ui.s(12), Color::white());
-            r.drawRoundedRect(L.souvenirPill, ui.s(12), Color{255, 180, 84, 255}, std::max(1.0f, ui.s(2)));
+            art.panel(L.souvenirPill, ui.s(12), Color::white());
+            art.rim(L.souvenirPill, ui.s(12), Color{255, 180, 84, 255}, std::max(1.0f, ui.s(2)));
             ui.label("Titre « Premier envol »", L.souvenirPill.center(), L.souvenirPx / ui.scale(), kInk, Align::Center, FontFace::Bold, VAlign::Middle);
             if (L.souvenirWhere.w > ui.s(40)) {
                 const std::string where = "dans le Vestiaire de la Collection";
@@ -870,11 +875,12 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         bg_.render(g_, 0.45f);
         Renderer& r = ui.r();
         const TutorialWelcomeLayout L = layoutTutorialWelcome(ui, confirm_, accueil_);
-        r.fillRoundedRect(L.panel.expanded(ui.s(4)), ui.s(34), confirm_ ? kGold : kPink);
-        r.fillRoundedRect(L.panel, ui.s(30), kCream);
+        art.panel(L.panel.expanded(ui.s(4)), ui.s(34), confirm_ ? kGold : kPink);
+        art.panel(L.panel, ui.s(30), kCream);
         drawBip(r, L.bip.center(), L.bip.w * 0.72f, t_);
         ui.label(L.title, L.titleRect.pos(), L.titlePx / ui.scale(), kInk, Align::Left, FontFace::Title);
         TextStyle st;
