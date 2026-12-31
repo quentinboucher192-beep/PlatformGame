@@ -3673,6 +3673,39 @@ if retouchees:
     if liens_perdus:
         print("retouches, liens d'autres salles vers un objet qui n'y est plus : %s" % ", ".join(liens_perdus))
 
+# 2.242: the admin mode's arrival, now that all is laid (the coutures' pipes, a step of the room): never in a solid. Nova
+# (10 × 22 px, feet at the bottom centre) slides along the floor, to the nearest place free inside the room.
+_dur = [o["rect"] for o in d["objects"] if (o["type"] == "solid" and o.get("props", {}).get("collision", True))
+        or o["type"] == "pipe" or (o["type"] == "door" and not o.get("props", {}).get("open"))]
+_dur_index = {}
+for _r in _dur:
+    for _cx in range(int(_r[0] // T) // CW, int((_r[0] + _r[2]) // T) // CW + 1):
+        for _cy in range(int(_r[1] // T) // CH, int((_r[1] + _r[3]) // T) // CH + 1):
+            _dur_index.setdefault((_cx, _cy), []).append(_r)
+
+
+def _arrivee_libre(x, y):
+    a, b, c, e = x - 5, y - 22, x + 5, y
+    near = {id(r): r for cx in range(int(a // T) // CW, int(c // T) // CW + 1) for cy in range(int(b // T) // CH, int(e // T) // CH + 1)
+            for r in _dur_index.get((cx, cy), ())}
+    return not any(a < r[0] + r[2] and r[0] < c and b < r[1] + r[3] and r[1] < e for r in near.values())
+
+
+arrivees_deplacees = []
+for m in meta_rooms:
+    if not m.get("arrivee") or _arrivee_libre(*m["arrivee"]):
+        continue
+    x, y = m["arrivee"]
+    rx, ry, rw, rh = m["rect"]
+    for k in range(1, 4 * CW):
+        libre = [xx for xx in (x + k * 4, x - k * 4) if rx + 3 * T <= xx <= rx + rw - 3 * T and _arrivee_libre(xx, y)]
+        if libre:
+            m["arrivee"] = [libre[0], y]
+            arrivees_deplacees.append(m["id"])
+            break
+if arrivees_deplacees:
+    print("arrivées du mode admin déplacées hors d'un solide : %s" % ", ".join(arrivees_deplacees))
+
 # The world is not written while an id released is gone.
 lost = sorted(i for i, t in frozen.items() if now.get(i) != t)
 if lost and "--accept-lost" not in sys.argv:
