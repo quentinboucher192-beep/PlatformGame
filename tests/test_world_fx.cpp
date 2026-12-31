@@ -184,9 +184,6 @@ std::vector<std::pair<size_t, size_t>> rangesOf(const std::string& src, const st
 
 /// What keeps its shapes, and why (the interface, the editor's tools, the debug view, other works).
 const Part kKept[] = {
-    // The in-game bar is drawn with the pieces of ui/hud_parts.png (engine/rendering/HudArt.h); its status chips wait
-    // for the icons of the « boss plus durs » work (poison, burn, slow, paralysis) to be converted with them.
-    {"game/gameplay/Hud.cpp", "void Hud::drawStatus(", nullptr, nullptr, "les pastilles d'état du HUD (en cours de conversion)"},
     // 2.130: the liquids (LiquidBody, the damage zones and their variants, a guardian's tide of lava) are drawn
     // with textures too: nothing of theirs is set aside any more, they are checked like the rest of game/.
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::drawDebug(", nullptr, nullptr, "la vue de débogage (F3)"},
@@ -430,6 +427,7 @@ const Part kChecked[] = {
     {"editors/shared/EditorExplorer.cpp"},
     {"editors/shared/EditorShell.cpp"},
     {"editors/shared/PropertyEditor.cpp"},
+    {"ui/screens/PauseMap.cpp"},  // the pause map: its marks, its fog and its frame (the secret gem is a sheet already)
 };
 
 }  // namespace

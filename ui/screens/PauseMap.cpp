@@ -4,6 +4,8 @@
 #include <cmath>
 #include <string>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
@@ -151,12 +153,13 @@ constexpr Color kInk{6, 8, 16, 255};
 }
 
 void drawMapChest(Renderer& r, Vec2 m, float u, Color c) {
+    HudArt art(r);
     const Rect f{m.x - u * 1.7f, m.y - u * 1.35f, u * 3.4f, u * 2.7f};
-    r.fillRect(f.expanded(1.5f), kInk);
-    r.fillRect(f, c);
+    art.flat(f.expanded(1.5f), 0.0f, kInk);
+    art.flat(f, 0.0f, c);
     // Its lid, and its lock hanging from it.
-    r.fillRect({f.x, f.y + u * 0.9f, f.w, std::max(1.0f, u * 0.35f)}, kInk);
-    r.fillRect({m.x - u * 0.35f, f.y + u * 0.9f, u * 0.7f, u * 0.9f}, kInk);
+    art.flat({f.x, f.y + u * 0.9f, f.w, std::max(1.0f, u * 0.35f)}, 0.0f, kInk);
+    art.flat({m.x - u * 0.35f, f.y + u * 0.9f, u * 0.7f, u * 0.9f}, 0.0f, kInk);
 }
 
 void drawSecretGem(Renderer& r, ResourceManager& res, const Rect& dst, float time) {
@@ -171,19 +174,21 @@ void drawSecretGem(Renderer& r, ResourceManager& res, const Rect& dst, float tim
 }
 
 void drawMapKey(Renderer& r, Vec2 m, float u, Color c) {
+    HudArt art(r);
     const Vec2 ring{m.x - u, m.y};
     const Rect stem{ring.x + u * 0.7f, m.y - u * 0.3f, u * 2.2f, u * 0.6f};
     const Rect bit{stem.right() - u * 0.6f, stem.y, u * 0.6f, u * 1.3f};
-    r.fillCircle(ring, u + 1.5f, kInk);
-    r.fillRect(stem.expanded(1.5f), kInk);
-    r.fillRect(bit.expanded(1.5f), kInk);
-    r.drawRing(ring, u * 0.7f, u * 0.6f, c);
-    r.fillRect(stem, c);
-    r.fillRect(bit, c);
+    art.dot(ring, u + 1.5f, kInk);
+    art.flat(stem.expanded(1.5f), 0.0f, kInk);
+    art.flat(bit.expanded(1.5f), 0.0f, kInk);
+    art.ring(ring, u * 0.7f, u * 0.6f, c);
+    art.flat(stem, 0.0f, c);
+    art.flat(bit, 0.0f, c);
 }
 
 PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& seen, const Rect& area,
                           const std::function<void(const Rect& dst, const Rect& win, const Rect& box, float scale)>& drawLevel, float pan) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     PauseMapView out;
     if (seen.cols == 0 || seen.empty()) {
@@ -238,8 +243,8 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
                 Rect cells{seen.bounds.x + start * seen.cell, seen.bounds.y + row * seen.cell, (c - start) * seen.cell, seen.cell};
                 Rect m = rectToMap(cells);
                 if (m.w <= 0.0f) continue;
-                if (pass == 0) r.fillRect(m.expanded(feather), fog.withAlphaF(0.45f));  // the soft edge
-                else r.fillRect(m.expanded(0.5f), fog);
+                if (pass == 0) art.flat(m.expanded(feather), 0.0f, fog.withAlphaF(0.45f));  // the soft edge
+                else art.flat(m.expanded(0.5f), 0.0f, fog);
             }
         }
     // Known from a region's map only (L'Outremonde): shown, under a dark veil — darker than where she has been.
@@ -253,16 +258,16 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
             const int start = c;
             while (c <= c1 && seen.knownOnly(c, row)) ++c;
             const Rect m = rectToMap({seen.bounds.x + start * seen.cell, seen.bounds.y + row * seen.cell, (c - start) * seen.cell, seen.cell});
-            if (m.w > 0.0f) r.fillRect(m, kMapKnownVeil);
+            if (m.w > 0.0f) art.flat(m, 0.0f, kMapKnownVeil);
         }
     }
     // Outside the level itself: hidden too.
     Rect lv = rectToMap(seen.bounds);
     if (lv.w > 0.0f) {
-        if (lv.x > dst.x) r.fillRect({dst.x, dst.y, lv.x - dst.x, dst.h}, fog);
-        if (lv.right() < dst.right()) r.fillRect({lv.right(), dst.y, dst.right() - lv.right(), dst.h}, fog);
-        if (lv.y > dst.y) r.fillRect({dst.x, dst.y, dst.w, lv.y - dst.y}, fog);
-        if (lv.bottom() < dst.bottom()) r.fillRect({dst.x, lv.bottom(), dst.w, dst.bottom() - lv.bottom()}, fog);
+        if (lv.x > dst.x) art.flat({dst.x, dst.y, lv.x - dst.x, dst.h}, 0.0f, fog);
+        if (lv.right() < dst.right()) art.flat({lv.right(), dst.y, dst.right() - lv.right(), dst.h}, 0.0f, fog);
+        if (lv.y > dst.y) art.flat({dst.x, dst.y, dst.w, lv.y - dst.y}, 0.0f, fog);
+        if (lv.bottom() < dst.bottom()) art.flat({dst.x, lv.bottom(), dst.w, dst.bottom() - lv.bottom()}, 0.0f, fog);
     }
     // Markers over the drawing, only where the player has been (outlined, to read on any art).
     const float u = std::max(ui.s(4), 3.0f);
@@ -274,31 +279,29 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
         Vec2 m = toMap(p);
         if (auto* cp = dynamic_cast<const CheckpointEntity*>(e.get())) {
             Rect f{m.x - u, m.y - u * 1.5f, u * 2, u * 3};
-            r.fillRect(f.expanded(1.5f), ink);
-            r.fillRect(f, cp->activated() ? ui.theme().success : Color{150, 160, 180, 255});
+            art.flat(f.expanded(1.5f), 0.0f, ink);
+            art.flat(f, 0.0f, cp->activated() ? ui.theme().success : Color{150, 160, 180, 255});
         } else if (dynamic_cast<const ExitEntity*>(e.get())) {
             Rect f{m.x - u * 1.4f, m.y - u * 1.8f, u * 2.8f, u * 3.6f};
-            r.fillRect(f.expanded(1.5f), ink);
-            r.fillRect(f, Color{255, 206, 84, 255});
+            art.flat(f.expanded(1.5f), 0.0f, ink);
+            art.flat(f, 0.0f, Color{255, 206, 84, 255});
         } else if (auto* pu = dynamic_cast<const PowerUnlockEntity*>(e.get())) {
             if (pu->power().empty() || player.hasPower(pu->power())) continue;
             float d = u * 1.9f, o = d + 2.0f;
-            r.fillTriangle({m.x, m.y - o}, {m.x + o, m.y}, {m.x - o, m.y}, ink);
-            r.fillTriangle({m.x - o, m.y}, {m.x + o, m.y}, {m.x, m.y + o}, ink);
             Color c{190, 110, 255, 255};
-            r.fillTriangle({m.x, m.y - d}, {m.x + d, m.y}, {m.x - d, m.y}, c);
-            r.fillTriangle({m.x - d, m.y}, {m.x + d, m.y}, {m.x, m.y + d}, c);
+            art.sprite("losange_plat", m, 2.0f * o, ink);  // ui/hud_parts.png: the diamond reaches its frame's edges
+            art.sprite("losange_plat", m, 2.0f * d, c);
         } else if (dynamic_cast<const outremonde::SacTombeEntity*>(e.get())) {  // 2.192: the bag left where the last life was lost
             const float d = u * 2.0f, o = d + 3.0f;
-            r.fillTriangle({m.x - o, m.y - o * 0.8f}, {m.x + o, m.y - o * 0.8f}, {m.x, m.y + o}, ink);
-            r.fillTriangle({m.x - d, m.y - d * 0.8f}, {m.x + d, m.y - d * 0.8f}, {m.x, m.y + d}, Color{255, 112, 92, 255});
+            art.spike({m.x, m.y - o * 0.8f}, {m.x, m.y + o}, 2.0f * o, ink);
+            art.spike({m.x, m.y - d * 0.8f}, {m.x, m.y + d}, 2.0f * d, Color{255, 112, 92, 255});
         } else if (auto* chest = dynamic_cast<const outremonde::CoffreEntity*>(e.get())) {  // 2.193: with the key it asks for, one colour
             if (!chest->ouvert()) drawMapChest(r, m, u, mapChestColor(chest->object().propStr("sorte", "bois")));
         } else if (dynamic_cast<const outremonde::ObjetEntity*>(e.get())) {
             if (const Color c = mapKeyColor(e->object().propStr("objet")); c.a > 0) drawMapKey(r, m, u, c);
         } else if (dynamic_cast<const CollectibleEntity*>(e.get()) && e->visible) {
-            r.fillCircle(m, u * 0.9f + 1.5f, ink);
-            r.fillCircle(m, u * 0.9f, Color{255, 230, 120, 255});
+            art.dot(m, u * 0.9f + 1.5f, ink);
+            art.dot(m, u * 0.9f, Color{255, 230, 120, 255});
         }
     }
     // L'Outremonde: a hidden room once entered (and only then: before, it is not even on the map), its gold gem at the
@@ -314,11 +317,11 @@ PauseMapView drawPauseMap(UIContext& ui, GameWorld& world, const ExploredMap& se
         }
     Vec2 pm = toMap(player.center());
     if (dst.contains(pm)) {
-        r.drawRing(pm, u * 2.6f, 2.0f, ui.theme().accent);
-        r.drawRing(pm, u * 2.6f + 2.0f, 1.0f, ink);
+        art.ring(pm, u * 2.6f, 2.0f, ui.theme().accent);
+        art.ring(pm, u * 2.6f + 2.0f, 1.0f, ink);
     }
     r.popClip();
-    r.drawRect(dst, ui.theme().border, 1.0f);
+    art.rim(dst, 0.0f, ui.theme().border, 1.0f);
     return out;
 }
 
