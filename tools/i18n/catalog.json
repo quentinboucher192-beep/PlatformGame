@@ -13967,6 +13967,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -20617,6 +20620,14 @@
    ]
   },
   {
+   "fr": "Ce tuyau mène plus loin dans la Forge noyée : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json"
+   ]
+  },
+  {
    "fr": "Ce tuyau mène plus loin dans la Mer de nuages : Bas sur sa bouche pour y entrer.",
    "where": [
     "data/outremonde/nuages.json",
@@ -20630,6 +20641,14 @@
     "data/outremonde/sables.json",
     "data/outremonde/sables_2.json",
     "data/outremonde/sables_3.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau ramène vers le reste de la Forge noyée : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json"
    ]
   },
   {
@@ -35238,6 +35257,9 @@
    "fr": "Des dalles qui cèdent !",
    "where": [
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json"
@@ -38558,6 +38580,9 @@
     "data/outremonde/antichambre.json",
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -38714,6 +38739,9 @@
     "data/outremonde/antichambre.json",
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -49138,6 +49166,12 @@
    ]
   },
   {
+   "fr": "Forge noyée : une salle que la lave recouvrait par erreur est réparée, et des bassins de magma sont maintenant bordés de roche à leurs deux bouts.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Forge noyée, Conduits, Ciel des épaves",
    "where": [
     "data/outremonde/objets.json"
@@ -50496,6 +50530,9 @@
     "data/outremonde/antichambre.json",
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -62025,6 +62062,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -63810,6 +63850,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -63837,6 +63880,12 @@
   },
   {
    "fr": "La Forge noyée : vagues et geysers de lave, chaînes-balançoires, plateformes fragiles, blocs écraseurs et salles sous la lave. Le Fondeur donne la Géante.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "La Forge noyée s'étend : 806 salles au lieu de 42, dans une suite sous le monde, avec 14 coffres en bois et leurs clés de bronze.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -64549,6 +64598,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -70152,6 +70204,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -72062,6 +72117,9 @@
     "data/levels/noyau_02.json",
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -74006,6 +74064,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -74952,6 +75013,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -75359,6 +75423,12 @@
    ]
   },
   {
+   "fr": "Les passages à forme sont mieux cachés : grottes des Lacs, salles ensevelies des Sables et terriers se fondent dans la roche de leur salle, et plus aucune lampe ne trahit une chambre secrète.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les pastilles du raid 2 ne passent plus sous la zone des notifications vide.",
    "where": [
     "data/news/changelog.json"
@@ -75614,6 +75684,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -75972,6 +76045,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -124785,6 +124861,9 @@
     "data/outremonde/antichambre.json",
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -131821,6 +131900,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -131901,6 +131983,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -131921,6 +132006,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -131941,6 +132029,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -131961,6 +132052,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -132093,6 +132187,9 @@
    "where": [
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/lacs.json",
     "data/outremonde/lacs_2.json",
     "data/outremonde/lacs_3.json",
@@ -132951,7 +133048,10 @@
   {
    "fr": "Une corniche sous le pilon !",
    "where": [
-    "data/outremonde/forge.json"
+    "data/outremonde/forge.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json"
    ]
   },
   {

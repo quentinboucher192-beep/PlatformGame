@@ -46,5 +46,6 @@ elseif(UNIX AND NOT APPLE)
     target_link_options(cosmic_tests PRIVATE -rdynamic)
 endif()
 cosmic_set_warnings(cosmic_tests)
-add_test(NAME cosmic_tests COMMAND cosmic_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+# Over the CI runners' 4 cores (tests/main.cpp, --jobs): in one process the suite outgrew the 6 hours of a job (2.245).
+add_test(NAME cosmic_tests COMMAND cosmic_tests --jobs 4 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 set_tests_properties(cosmic_tests PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=offscreen;SDL_AUDIODRIVER=dummy")

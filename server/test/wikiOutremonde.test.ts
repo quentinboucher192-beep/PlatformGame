@@ -34,7 +34,12 @@ function gameRoomAt(x: number, y: number): string | null {
 }
 // The wiki's one addition (2.210): a thing in the thickness of a floor with no room below (the sap of « La montée »,
 // which the game reaches by its id) is the room's above.
-const roomOf = (o: any) => gameRoomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2) ?? gameRoomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] - 32);
+// Each object's room worked out once: the tests ask again for 130 000 objects of 4 500 rooms (2.246: cut at 120 s on the CI).
+const roomCache = new Map<any, string | null>();
+const roomOf = (o: any): string | null => {
+    if (!roomCache.has(o)) roomCache.set(o, gameRoomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] + o.rect[3] / 2) ?? gameRoomAt(o.rect[0] + o.rect[2] / 2, o.rect[1] - 32));
+    return roomCache.get(o)!;
+};
 // The room of each object, worked out once (a grown world has hundreds of rooms and thousands of objects).
 const byRoom = new Map<string, any[]>();
 for (const o of world.objects) {
