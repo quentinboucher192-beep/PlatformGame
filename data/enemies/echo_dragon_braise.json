@@ -10,10 +10,10 @@
     75
   ],
   "scale": 1.25,
-  "hp": 140,
+  "hp": 168,
   "contactDamage": 2,
-  "speed": 44,
-  "chaseSpeedMultiplier": 1.25,
+  "speed": 53,
+  "chaseSpeedMultiplier": 1.5,
   "flying": false,
   "knockbackResist": 1,
   "detectionRange": 420,
@@ -23,7 +23,7 @@
   "movement": "guard",
   "reaction": "chase",
   "fleeHealthRatio": 0,
-  "preferredDistance": 150,
+  "preferredDistance": 70,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -32,7 +32,7 @@
       "type": "spread",
       "damage": 1,
       "range": 460,
-      "telegraph": 0.7,
+      "telegraph": 0.63,
       "active": 0.25,
       "recover": 0.6,
       "cooldown": 2.6,
@@ -55,15 +55,17 @@
       "type": "charge",
       "damage": 2,
       "range": 440,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 1.8,
       "recover": 1.0,
-      "cooldown": 4.0,
+      "cooldown": 2.6,
       "telegraphAnim": "telegraph",
       "attackAnim": "move",
       "lungeSpeed": 280,
       "minRange": 70,
-      "knockback": 280
+      "knockback": 280,
+      "weight": 2.0,
+      "burn": 2.6
     },
     {
       "id": "souffle",
@@ -71,7 +73,7 @@
       "type": "laser",
       "damage": 2,
       "range": 380,
-      "telegraph": 1.0,
+      "telegraph": 0.9,
       "active": 1.5,
       "recover": 1.0,
       "cooldown": 5.5,
@@ -85,7 +87,8 @@
       ],
       "color": "#ff8a3d",
       "beamTexture": "flame",
-      "beamWidth": 20
+      "beamWidth": 20,
+      "burn": 2.0
     },
     {
       "id": "geysers",
@@ -93,7 +96,7 @@
       "type": "eruption",
       "damage": 2,
       "range": 480,
-      "telegraph": 1.0,
+      "telegraph": 0.9,
       "active": 0.3,
       "recover": 0.9,
       "cooldown": 4.5,
@@ -106,7 +109,8 @@
       "gravity": 700,
       "warningEffect": "eruption_warning_fire",
       "eruptionEffect": "eruption_fire",
-      "hitEffect": "fire_burst"
+      "hitEffect": "fire_burst",
+      "burn": 2.0
     },
     {
       "id": "scories",
@@ -114,7 +118,7 @@
       "type": "rain",
       "damage": 1,
       "range": 520,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.3,
       "recover": 0.8,
       "cooldown": 4.2,
@@ -134,7 +138,7 @@
       "type": "summon",
       "damage": 0,
       "range": 600,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 12,
@@ -221,9 +225,9 @@
           "geysers",
           "crachat"
         ],
-        "speedMultiplier": 1.2,
-        "cooldownMultiplier": 0.8,
-        "combo": 2,
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.68,
+        "combo": 3,
         "telegraphMultiplier": 0.85,
         "enterText": "La crinière de Braisard s'embrase !"
       }

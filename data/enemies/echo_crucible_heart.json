@@ -10,10 +10,10 @@
     75
   ],
   "scale": 1.25,
-  "hp": 120,
+  "hp": 144,
   "contactDamage": 2,
-  "speed": 38,
-  "chaseSpeedMultiplier": 1.2,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.5,
   "flying": false,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -23,7 +23,7 @@
   "movement": "guard",
   "reaction": "chase",
   "fleeHealthRatio": 0,
-  "preferredDistance": 150,
+  "preferredDistance": 70,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -32,14 +32,16 @@
       "type": "slam",
       "damage": 2,
       "range": 180,
-      "telegraph": 0.59,
+      "telegraph": 0.55,
       "active": 0.35,
       "recover": 0.6,
-      "cooldown": 1.8,
+      "cooldown": 1.17,
       "telegraphAnim": "telegraph_slam",
       "attackAnim": "slam",
       "projectileSpeed": 220,
-      "knockback": 260
+      "knockback": 260,
+      "weight": 2.0,
+      "burn": 2.6
     },
     {
       "id": "charge",
@@ -47,15 +49,17 @@
       "type": "charge",
       "damage": 2,
       "range": 420,
-      "telegraph": 0.56,
+      "telegraph": 0.55,
       "active": 2.2,
       "recover": 0.66,
-      "cooldown": 2.4,
+      "cooldown": 1.56,
       "telegraphAnim": "telegraph_charge",
       "attackAnim": "charge",
       "minRange": 70,
       "lungeSpeed": 260,
-      "knockback": 270
+      "knockback": 270,
+      "weight": 2.0,
+      "burn": 2.6
     },
     {
       "id": "barrage",
@@ -63,7 +67,7 @@
       "type": "arc",
       "damage": 1,
       "range": 420,
-      "telegraph": 0.56,
+      "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.48,
       "cooldown": 1.92,
@@ -87,7 +91,7 @@
       "type": "eruption",
       "damage": 2,
       "range": 460,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.54,
       "cooldown": 2.7,
@@ -101,7 +105,8 @@
       "warningEffect": "eruption_warning_fire",
       "eruptionEffect": "eruption_fire",
       "hitEffect": "fire_burst",
-      "lead": 0.7
+      "lead": 0.7,
+      "burn": 2.0
     },
     {
       "id": "breath",
@@ -109,7 +114,7 @@
       "type": "laser",
       "damage": 2,
       "range": 360,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 1.4,
       "recover": 0.66,
       "cooldown": 3.6,
@@ -131,7 +136,7 @@
       "type": "summon",
       "damage": 0,
       "range": 500,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 8.8,
@@ -150,14 +155,16 @@
       "telegraph": 0.55,
       "active": 1.6,
       "recover": 0.5,
-      "cooldown": 4.2,
+      "cooldown": 2.73,
       "telegraphAnim": "telegraph_slam",
       "attackAnim": "slam",
       "projectileSpeed": 220,
       "knockback": 260,
       "minRange": 120,
       "leapTime": 0.8,
-      "lead": 0.9
+      "lead": 0.9,
+      "weight": 2.0,
+      "burn": 2.6
     },
     {
       "id": "v3_line",
@@ -243,7 +250,7 @@
       "type": "rain",
       "damage": 1,
       "range": 520,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.48,
       "cooldown": 2.4,
@@ -372,8 +379,8 @@
           "x_embers",
           "x_volley"
         ],
-        "speedMultiplier": 1.2,
-        "cooldownMultiplier": 0.68,
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.578,
         "enterText": "Magmaroth crache le feu de la forge !",
         "combo": 3,
         "telegraphMultiplier": 0.7

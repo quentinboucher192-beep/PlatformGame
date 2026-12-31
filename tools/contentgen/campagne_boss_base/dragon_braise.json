@@ -1,0 +1,274 @@
+{
+  "format": "cosmic.enemy",
+  "id": "dragon_braise",
+  "name": "Braisard",
+  "description": "Un dragon de feu dressé et fier, à la crinière de flammes vivantes. Ses écailles sombres se fendent de lave ; il fonce sur sa proie et crache le feu de la forge.",
+  "family": "miniboss",
+  "animation": "animations/dragon_braise.json",
+  "size": [
+    75,
+    75
+  ],
+  "scale": 1.25,
+  "hp": 140,
+  "contactDamage": 2,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 420,
+  "attackRange": 420,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat",
+      "name": "Crachat de braises",
+      "type": "spread",
+      "damage": 1,
+      "range": 460,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "fireball",
+      "projectileSpeed": 210,
+      "count": 3,
+      "spread": 14,
+      "origin": [
+        63,
+        -68
+      ],
+      "sound": "sounds/fireball.wav",
+      "hitEffect": "fire_burst"
+    },
+    {
+      "id": "ruee",
+      "name": "Ruée de lave",
+      "type": "charge",
+      "damage": 2,
+      "range": 440,
+      "telegraph": 0.8,
+      "active": 1.8,
+      "recover": 1.0,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "move",
+      "lungeSpeed": 280,
+      "minRange": 70,
+      "knockback": 280
+    },
+    {
+      "id": "souffle",
+      "name": "Souffle de forge",
+      "type": "laser",
+      "damage": 2,
+      "range": 380,
+      "telegraph": 1.0,
+      "active": 1.5,
+      "recover": 1.0,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "special",
+      "laserLength": 360,
+      "sweepDegrees": 70,
+      "origin": [
+        59,
+        -69
+      ],
+      "color": "#ff8a3d",
+      "beamTexture": "flame",
+      "beamWidth": 20
+    },
+    {
+      "id": "geysers",
+      "name": "Geysers de lave",
+      "type": "eruption",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 1.0,
+      "active": 0.3,
+      "recover": 0.9,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "projectile": "fireball",
+      "projectileSpeed": 420,
+      "count": 5,
+      "spread": 58,
+      "gravity": 700,
+      "warningEffect": "eruption_warning_fire",
+      "eruptionEffect": "eruption_fire",
+      "hitEffect": "fire_burst"
+    },
+    {
+      "id": "scories",
+      "name": "Pluie de scories",
+      "type": "rain",
+      "damage": 1,
+      "range": 520,
+      "telegraph": 0.9,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_special",
+      "attackAnim": "summon",
+      "projectile": "magma_glob",
+      "projectileSpeed": 180,
+      "count": 6,
+      "spread": 50,
+      "gravity": 260,
+      "rainHeight": 260,
+      "hitEffect": "fire_burst"
+    },
+    {
+      "id": "appel",
+      "name": "Couvée de braise",
+      "type": "summon",
+      "damage": 0,
+      "range": 600,
+      "telegraph": 0.9,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 12,
+      "telegraphAnim": "summon",
+      "attackAnim": "summon",
+      "summonId": "dragonnet_braise",
+      "summonCount": 2,
+      "maxSummoned": 3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.2,
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 7000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff8a3d",
+    "radius": 120
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar_fire.wav",
+    "alert": "sounds/boss_roar_fire.wav"
+  },
+  "boss": {
+    "title": "BRAISARD, LE DRAGON DE LA FORGE",
+    "phases": [
+      {
+        "name": "Braises",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "crachat",
+          "ruee",
+          "souffle",
+          "geysers"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 0.85,
+        "combo": 1,
+        "telegraphMultiplier": 1.0
+      },
+      {
+        "name": "Coulée",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "crachat",
+          "ruee",
+          "geysers",
+          "appel"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Braisard appelle sa couvée !",
+        "summonOnEnter": true
+      },
+      {
+        "name": "Brasier",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "scories",
+          "souffle",
+          "ruee",
+          "geysers",
+          "crachat"
+        ],
+        "speedMultiplier": 1.2,
+        "cooldownMultiplier": 0.8,
+        "combo": 2,
+        "telegraphMultiplier": 0.85,
+        "enterText": "La crinière de Braisard s'embrase !"
+      }
+    ],
+    "barIcon": "flame",
+    "enrageTime": 75
+  },
+  "parts": {
+    "profile": "rig",
+    "roles": {
+      "tête": {
+        "role": "weak",
+        "damage": 2,
+        "hurtDuring": [
+          "ruee"
+        ]
+      },
+      "cou": {
+        "role": "normal",
+        "damage": 1
+      },
+      "corps": {
+        "role": "normal",
+        "damage": 1
+      },
+      "pattes": {
+        "role": "normal",
+        "damage": 1
+      },
+      "ailes": {
+        "role": "normal",
+        "damage": 1
+      },
+      "queue": {
+        "role": "armour",
+        "damage": 0.5
+      },
+      "flammes": {
+        "role": "hurt"
+      }
+    }
+  },
+  "partsFromVersion": 17
+}

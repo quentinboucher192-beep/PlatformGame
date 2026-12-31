@@ -10,7 +10,7 @@ toutes régions comprises) et la rend nettement plus dure, sans rien toucher aux
   attaques au corps à corps (coup, onde au sol, bond, ruée, piqué, balayage, pas de lumière), l'effet « de loin » sur son
   tir le plus fort (ses deux plus forts quand il frappe peu de près) ; toujours deux attaques au moins. Le poison (un cœur toutes les 2 s, jamais le dernier, les
   fioles soignent moitié moins) punit le soin : c'est la réponse aux grosses réserves de fioles.
-* Plus de corps à corps : plus rapide, il poursuit Nova de plus près ; ses attaques de près reviennent plus vite et plus
+* Plus de corps à corps : plus rapide (sauf le Fileciel, qui pend pris dans son fil), il poursuit Nova de plus près ; ses attaques de près reviennent plus vite et plus
   souvent (poids doublé) ; les volants qui frappent de près la poursuivent au lieu de garder leurs distances, le Fileciel
   et la Mère Brume planent au-dessus d'elle pour piquer droit dessus (`above`), les autres gardent leurs distances de plus
   près (120 px au plus).
@@ -52,6 +52,8 @@ LOIN = {"projectile", "spread", "arc", "rain", "eruption", "cloud_shot", "tracke
 # Les volants qui frappent de près : ils poursuivent Nova (ceux des nuages planent au-dessus d'elle pour piquer).
 POURSUIVENT = {"amiral_fantome", "eperviere", "fileuse_orbites", "tisseur_poussiere", "berger_des_lunes"}
 AU_DESSUS = {"fileciel", "mere_brume"}
+# Le Fileciel pris dans son fil pend là où il est (tests/test_nuages_boss.cpp) : plus vite, il glisserait hors de sa fenêtre.
+SA_VITESSE = {"fileciel"}
 
 
 def _effet(a, effet, pres):
@@ -67,24 +69,30 @@ def _effet(a, effet, pres):
         a["stun"] = max(a.get("stun", 0.0), 0.7 if pres else 0.5)
 
 
-def durcir(d):
-    """La fiche `d` d'un boss de L'Outremonde (sa région dans d["outremonde"]), durcie ; toute autre fiche, intacte."""
-    region = d.get("outremonde")
-    if not d.get("boss") or region not in EFFETS:
-        return d
-    rang = ORDRE.index(region)
-    pres_effet, loin_effet = EFFETS[region]
-    plancher = 0.7 if region == "nuages" else 0.55
-    d["hp"] = int(round(d["hp"] * (1.45 + 0.0375 * rang)))
-    d["contactDamage"] = d.get("contactDamage", 1) + 1
-    d["speed"] = int(round(d.get("speed", 40) * 1.35))
-    d["chaseSpeedMultiplier"] = max(d.get("chaseSpeedMultiplier", 1.2), 1.5)
-    if not d.get("flying"):
+def durcir_fiche(d, rang, pres_effet, loin_effet, *, pv, plancher=0.55, coups_pres_bonus=False, vitesse=1.35,
+                 coups=1, rage=60, distances=True, au_dessus=(), poursuivent=(), plafond=None, annonce=0.9, pres_plus=True, choregraphie=True):
+    """La passe, en place sur la fiche de boss `d` (aussi pour la campagne : tools/contentgen/campagne_boss_durs.py).
+
+    `pv` : le facteur des points de vie ; `coups` : ce qu'ajoute chaque attaque qui blesse (et le contact), +1 encore de
+    près si `coups_pres_bonus` ; `plafond` : jamais plus que ces cœurs par coup ; `rage` : la rage au plus tard (None :
+    rien ne change, celle d'une phase reste la sienne) ; `distances` : il serre Nova de plus près ; `annonce` : le facteur de
+    ses annonces (jamais sous `plancher`) ; `pres_plus` : ses attaques de près reviennent plus vite et plus souvent ;
+    `choregraphie` : il poursuit plus vite et sa dernière phase s'accélère (False : les siennes, réglées au pas près)."""
+    d["hp"] = int(round(d["hp"] * pv))
+    borne = (lambda n: min(n, plafond)) if plafond else (lambda n: n)
+    if coups:
+        d["contactDamage"] = borne(d.get("contactDamage", 1) + coups)
+    d["speed"] = int(round(d.get("speed", 40) * vitesse))
+    if choregraphie:
+        d["chaseSpeedMultiplier"] = max(d.get("chaseSpeedMultiplier", 1.2), 1.5)
+    if not distances:
+        pass
+    elif not d.get("flying"):
         d["preferredDistance"] = min(d.get("preferredDistance", 150), 70)
-    elif d["id"] in AU_DESSUS:
+    elif d["id"] in au_dessus:
         d["reaction"] = "above"
         d["preferredDistance"] = 110
-    elif d["id"] in POURSUIVENT:
+    elif d["id"] in poursuivent:
         d["reaction"] = "chase"
         d["preferredDistance"] = min(d.get("preferredDistance", 150), 80)
     else:  # les autres volants gardent leurs distances, mais de plus près (l'Éclairaie : planer au-dessus lui faisait manquer ses piqués)
@@ -92,10 +100,11 @@ def durcir(d):
     pres, loin = [], []
     for a in d.get("attacks", []):
         if a.get("damage", 0) >= 1:
-            a["damage"] = a["damage"] + 1 + (1 if rang >= ORDRE.index("cite") and a["type"] in PRES else 0)
+            if coups:
+                a["damage"] = borne(a["damage"] + coups + (1 if coups_pres_bonus and a["type"] in PRES else 0))
             (pres if a["type"] in PRES else loin if a["type"] in LOIN else []).append(a)
-        a["telegraph"] = round(max(min(a["telegraph"], plancher), a["telegraph"] * 0.9), 3)
-        if a["type"] in PRES:
+        a["telegraph"] = round(max(min(a["telegraph"], plancher), a["telegraph"] * annonce), 3)
+        if pres_plus and a["type"] in PRES:
             a["cooldown"] = round(a["cooldown"] * 0.65, 2)
             a["weight"] = a.get("weight", 1.0) * 2.0
     for a in pres:
@@ -105,13 +114,26 @@ def durcir(d):
     for a in loin[:1 if len(pres) >= 2 else 2]:
         _effet(a, loin_effet, False)
     boss = d["boss"]
-    boss["enrageTime"] = min(boss.get("enrageTime", 75), 60)
-    if boss.get("phases"):
+    if rage is not None:
+        boss["enrageTime"] = min(boss.get("enrageTime", 75), rage)
+    if choregraphie and boss.get("phases"):
         p = boss["phases"][-1]
         p["speedMultiplier"] = round(p.get("speedMultiplier", 1.0) + 0.15, 2)
         p["cooldownMultiplier"] = round(p.get("cooldownMultiplier", 1.0) * 0.85, 3)
         p["combo"] = min(3, p.get("combo", 1) + 1)
     return d
+
+
+def durcir(d):
+    """La fiche `d` d'un boss de L'Outremonde (sa région dans d["outremonde"]), durcie ; toute autre fiche, intacte."""
+    region = d.get("outremonde")
+    if not d.get("boss") or region not in EFFETS:
+        return d
+    rang = ORDRE.index(region)
+    pres_effet, loin_effet = EFFETS[region]
+    return durcir_fiche(d, rang, pres_effet, loin_effet, pv=1.45 + 0.0375 * rang,
+                        plancher=0.7 if region == "nuages" else 0.55, coups_pres_bonus=rang >= ORDRE.index("cite"),
+                        au_dessus=AU_DESSUS, poursuivent=POURSUIVENT, vitesse=1.0 if d["id"] in SA_VITESSE else 1.35)
 
 
 # Les champions des Racines écrits à la main, sans générateur : leur fiche d'avant est gardée ici (outremonde_boss_base/), et

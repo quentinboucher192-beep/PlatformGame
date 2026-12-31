@@ -10,10 +10,10 @@
     52
   ],
   "scale": 1.0,
-  "hp": 140,
+  "hp": 168,
   "contactDamage": 2,
-  "speed": 48,
-  "chaseSpeedMultiplier": 1.2,
+  "speed": 58,
+  "chaseSpeedMultiplier": 1.5,
   "flying": true,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -23,7 +23,7 @@
   "movement": "fly",
   "reaction": "keepDistance",
   "fleeHealthRatio": 0,
-  "preferredDistance": 180,
+  "preferredDistance": 120,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -32,14 +32,16 @@
       "type": "blink",
       "damage": 2,
       "range": 660,
-      "telegraph": 0.6,
+      "telegraph": 0.55,
       "active": 0.35,
       "recover": 0.6,
-      "cooldown": 3.2,
+      "cooldown": 2.08,
       "telegraphAnim": "teleport_out",
       "attackAnim": "attack",
       "radius": 46,
-      "knockback": 260
+      "knockback": 260,
+      "weight": 2.0,
+      "stun": 0.7
     },
     {
       "id": "seekers",
@@ -47,7 +49,7 @@
       "type": "projectile",
       "damage": 1,
       "range": 620,
-      "telegraph": 0.6,
+      "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.5,
       "cooldown": 3.2,
@@ -59,7 +61,9 @@
       "spread": 30,
       "homing": 2.2,
       "homingTime": 1.6,
-      "hitEffect": "projectile_burst"
+      "hitEffect": "projectile_burst",
+      "slow": 0.5,
+      "slowDuration": 1.8
     },
     {
       "id": "star_fall",
@@ -67,7 +71,7 @@
       "type": "rain",
       "damage": 1,
       "range": 620,
-      "telegraph": 0.7,
+      "telegraph": 0.63,
       "active": 0.3,
       "recover": 0.5,
       "cooldown": 3.4,
@@ -88,7 +92,7 @@
       "type": "well",
       "damage": 2,
       "range": 540,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.2,
       "recover": 0.7,
       "cooldown": 9.0,
@@ -105,7 +109,7 @@
       "type": "ring",
       "damage": 2,
       "range": 660,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 0.2,
       "recover": 0.6,
       "cooldown": 5.5,
@@ -114,7 +118,9 @@
       "projectileSpeed": 165,
       "radius": 600,
       "spread": 52,
-      "knockback": 240
+      "knockback": 240,
+      "slow": 0.5,
+      "slowDuration": 1.8
     },
     {
       "id": "void_call",
@@ -122,7 +128,7 @@
       "type": "summon",
       "damage": 0,
       "range": 640,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 12,
@@ -210,8 +216,8 @@
           "eclipse",
           "void_call"
         ],
-        "speedMultiplier": 1.2,
-        "cooldownMultiplier": 0.8,
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.68,
         "combo": 3,
         "telegraphMultiplier": 0.85,
         "enterText": "Nyxara avale la lumière !"
