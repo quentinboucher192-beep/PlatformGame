@@ -4532,7 +4532,11 @@ def tenir_bon_chagrin(K, R):
     L = K.L
     E = tenir_bon_salle(K, R, 30, 9, 20.0)
     A = E.A
-    magma = L.obj("damage_zone", [E.ar[0] * T, (A - 1) * T, (E.ar[1] - E.ar[0]) * T, T], "gameplay",
+    # Une tuile de roche à chaque bout, au pied des grilles : le magma est tenu de ses deux côtés (aucun liquide ne vole :
+    # une porte n'est pas un bord, tests/test_liquid_containment.cpp).
+    L.solid(E.ar[0], A - 1, E.ar[0] + 1, A, K.ROCK)
+    L.solid(E.ar[1] - 1, A - 1, E.ar[1], A, K.ROCK)
+    magma = L.obj("damage_zone", [(E.ar[0] + 1) * T, (A - 1) * T, (E.ar[1] - E.ar[0] - 2) * T, T], "gameplay",
                   {"style": "magma", "damage": 1, "interval": 0.8, "active": False, "rise": 1.0, "fall": 0.6, "bounce": True})
     dalles = [L.obj("crumble_platform", [min(E.u(3 + 4 * i, 6 + 4 * i)) * T, (A - 3 - i % 2) * T, 3 * T, T], "gameplay",
                     {"delay": 1.0, "respawn": 0.0, "onEvent": True}) for i in range(5)]

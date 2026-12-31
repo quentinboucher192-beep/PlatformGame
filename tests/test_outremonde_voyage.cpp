@@ -1757,7 +1757,7 @@ std::optional<Vec2> arriveeDe(const LevelData& level, const std::string& id) {
 
 TEST_CASE("mode admin 1 : chaque salle du monde, ses boss, un point d'arrivée où Nova tient debout") {
     const outremonde::Monde m = outremonde::Monde::lire();
-    CHECK(m.fichiers.size() == 15);  // seuil, profondeurs, nuages (2.235), sables, forge, conduits, lacs (2.240), lacs_2 et lacs_3 (2.243), nuages_2 à nuages_4 (2.244), sables_2 à sables_4 (2.245)
+    CHECK(m.fichiers.size() == 18);  // seuil, profondeurs, nuages (2.235), sables, forge, conduits, lacs (2.240), lacs_2 et lacs_3 (2.243), nuages_2 à nuages_4 (2.244), sables_2 à sables_4 (2.245), forge_2 à forge_4 (2.246)
     std::set<std::string> boss;
     size_t total = 0, recoins = 0;
     int murs = 0;
