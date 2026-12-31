@@ -3,12 +3,198 @@
   {
    "effect": "Quand une plaque se brise, un souffle repousse les créatures à 3 tuiles et les arrête un court instant. Sans effet sur les gardiens ni les créatures fixes.",
    "id": "ramure",
-   "name": "La Ramure"
+   "materials": [],
+   "name": "La Ramure",
+   "plan": "",
+   "region": ""
   },
   {
    "effect": "Quand une plaque se brise, la créature qui a frappé est marquée 8 s (une seule à la fois, la dernière) : bats-la, et la plaque revient. Gardien : 8 coups pendant ces 8 s, une fois toutes les 20 s. Jamais une créature appelée.",
    "id": "rancune",
-   "name": "La Rancune"
+   "materials": [],
+   "name": "La Rancune",
+   "plan": "",
+   "region": ""
+  },
+  {
+   "effect": "Quand une plaque se brise, un éclair frappe la créature qui t'a touchée : 2 dégâts, même à un gardien. Sans effet sur un coup sans auteur.",
+   "id": "eclaircie",
+   "materials": [
+    {
+     "id": "perle",
+     "n": 6
+    }
+   ],
+   "name": "L'Éclaircie",
+   "plan": "plan_eclaircie",
+   "region": "nuages"
+  },
+  {
+   "effect": "Quand une plaque se brise, la créature qui t'a frappée s'enlise 3 s : elle ne bouge plus et n'attaque plus. Sans effet sur les gardiens, ni sur un coup sans auteur.",
+   "id": "croute",
+   "materials": [
+    {
+     "id": "verre",
+     "n": 6
+    }
+   ],
+   "name": "La Croûte de sable",
+   "plan": "plan_croute",
+   "region": "sables"
+  },
+  {
+   "effect": "Quand une plaque se brise, une flaque de métal brûlant reste 4 s à tes pieds : 1 dégât par seconde à chaque créature qui s'y tient.",
+   "id": "tison",
+   "materials": [
+    {
+     "id": "ferraille",
+     "n": 6
+    }
+   ],
+   "name": "Le Tison",
+   "plan": "plan_tison",
+   "region": "forge"
+  },
+  {
+   "effect": "Quand une plaque se brise, un nuage de vapeur te cache 3 s : les créatures te perdent de vue. Les gardiens te voient toujours.",
+   "id": "chaudronne",
+   "materials": [
+    {
+     "id": "ferraille",
+     "n": 6
+    }
+   ],
+   "name": "La Chaudronne",
+   "plan": "plan_chaudronne",
+   "region": "conduits"
+  },
+  {
+   "effect": "Quand une plaque se brise, un chant d'eau ralentit de moitié pendant 3 s les créatures à 5 tuiles, et les tirs en vol autour de toi. Un gardien ne ralentit pas, ses tirs si.",
+   "id": "conque",
+   "materials": [
+    {
+     "id": "bois",
+     "n": 6
+    }
+   ],
+   "name": "La Conque",
+   "plan": "plan_conque",
+   "region": "lacs"
+  },
+  {
+   "effect": "Quand une plaque se brise, tu reprends 75 d'énergie d'un coup.",
+   "id": "ressort",
+   "materials": [
+    {
+     "id": "cristal",
+     "n": 6
+    }
+   ],
+   "name": "Le Grand Ressort",
+   "plan": "plan_ressort",
+   "region": "cite"
+  },
+  {
+   "effect": "Quand une plaque se brise, 3 pétales filent vers les créatures les plus proches, à 8 tuiles au plus : 1 dégât chacun.",
+   "id": "corolle",
+   "materials": [
+    {
+     "id": "soie",
+     "n": 6
+    }
+   ],
+   "name": "La Corolle",
+   "plan": "plan_corolle",
+   "region": "jardins"
+  },
+  {
+   "effect": "Quand une plaque se brise, ses éclats tournent 5 s autour de toi : 1 dégât à chaque créature touchée, une fois par seconde.",
+   "id": "halo",
+   "materials": [
+    {
+     "id": "pierre",
+     "n": 6
+    }
+   ],
+   "name": "Le Halo",
+   "plan": "plan_halo",
+   "region": "archipel"
+  },
+  {
+   "effect": "Quand une plaque se brise, un reflet de toi reste sur place 4 s : les créatures s'en prennent à lui.",
+   "id": "proue",
+   "materials": [
+    {
+     "id": "ferraille",
+     "n": 6
+    }
+   ],
+   "name": "La Figure de proue",
+   "plan": "plan_proue",
+   "region": "ciel"
+  },
+  {
+   "effect": "Quand une plaque se brise, pendant 4 s, les tirs des créatures qui te touchent repartent vers leur tireur sans te blesser.",
+   "id": "facette",
+   "materials": [
+    {
+     "id": "cristal",
+     "n": 6
+    }
+   ],
+   "name": "La Facette",
+   "plan": "plan_facette",
+   "region": "cristal"
+  },
+  {
+   "effect": "Porte à la fois l'effet de deux autres armures que tu possèdes : quand tu la portes, choisis-les ici avec « Lier ».",
+   "id": "unisson",
+   "materials": [
+    {
+     "id": "perle",
+     "n": 2
+    },
+    {
+     "id": "verre",
+     "n": 2
+    },
+    {
+     "id": "ferraille",
+     "n": 2
+    },
+    {
+     "id": "bois",
+     "n": 2
+    },
+    {
+     "id": "cristal",
+     "n": 2
+    },
+    {
+     "id": "soie",
+     "n": 2
+    },
+    {
+     "id": "pierre",
+     "n": 2
+    }
+   ],
+   "name": "L'Unisson",
+   "plan": "plan_unisson",
+   "region": "coeur"
+  },
+  {
+   "effect": "Quand une plaque se brise, une lumière blanche emplit la salle : les créatures qui s'y trouvent restent éblouies 2 s. Sans effet sur les gardiens.",
+   "id": "veilleuse",
+   "materials": [
+    {
+     "id": "soie",
+     "n": 6
+    }
+   ],
+   "name": "La Veilleuse",
+   "plan": "plan_veilleuse",
+   "region": "galeries"
   }
  ],
  "coffres": [

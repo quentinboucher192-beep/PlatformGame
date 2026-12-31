@@ -68,6 +68,7 @@ import outremonde_nuages_boss  # 2.240: the bosses of the Mer de nuages, their a
 import outremonde_secrets  # 2.243: the nooks a form alone reaches, in every room
 import outremonde_mecaniques  # 2.244: the mechanisms of the regions of their own module, beside their rooms' own
 import outremonde_grilles  # grand monde, 800 rooms a region: the grids of the new bands
+import outremonde_armures_plans  # 2.244: the plans of the regions' armours and their materials
 
 options, proofs = sys.argv[1:], None  # proofs: where the types' declarations go
 if "--preuves" in options:
@@ -3359,6 +3360,8 @@ passages = passages + outremonde_secrets.poser(G)
 # 2.244 : les mécanismes des régions de leur propre module, après les recoins (ils n'en déplacent aucun) ; livrés dans
 # outremonde_mecaniques_livres.txt.
 outremonde_mecaniques.poser(G)
+# 2.244 : le plan de l'armure de chaque région ouverte et son matériau, après tout (ids nouveaux, rien ne bouge).
+print("armures : %s" % ", ".join("%s %d" % (r, len(v)) for r, v in sorted(outremonde_armures_plans.poser(G).items())))
 
 meta = d["metadata"]
 # Grand monde, step 2: the world's frame is the frame of the file delivered in 2.191, where the Seuil's first cell was the

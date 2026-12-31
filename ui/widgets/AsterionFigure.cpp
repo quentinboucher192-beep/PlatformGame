@@ -6,6 +6,8 @@
 
 #include "engine/core/FileUtil.h"
 #include "engine/core/Paths.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "ui/online/RaidWidgets.h"
@@ -175,9 +177,10 @@ void AsterionFigure::drawTooltip(GameServices& g) {
     Color fill, text;
     pillColors(tipState_, fill, text);
     const Color border = tipState_ == asterion::State::Attacked ? kOrange : tipState_ == asterion::State::Intact ? kGold : Color{120, 110, 170, 255};
-    rr.fillRoundedRect(box.expanded(ui.s(1)), ui.s(13), Color{2, 4, 10, 200});
-    rr.fillRoundedRect(box, ui.s(12), Color{12, 16, 38, 250});
-    rr.drawRoundedRect(box, ui.s(12), border, std::max(1.0f, ui.s(1.6f)));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(box.expanded(ui.s(1)), ui.s(13), Color{2, 4, 10, 200});
+    art.panel(box, ui.s(12), Color{12, 16, 38, 250});
+    art.rim(box, ui.s(12), border, std::max(1.0f, ui.s(1.6f)));
     const float tx = box.x + pad;
     float ty = box.y + pad;
     fit(ui, tt.title, {tx, ty + titleH * 0.5f}, 20, inner, kText, FontFace::Title);
@@ -191,7 +194,7 @@ void AsterionFigure::drawTooltip(GameServices& g) {
     if (!effect.empty()) drawLines(ui, effect, {tx, ty + ui.s(4)}, 15, lineH, kDim);
     ty += effectH;
     if (tipOpens_) {
-        rr.fillRect({tx, ty + ui.s(8), inner, std::max(1.0f, ui.s(1))}, Color{60, 76, 110, 160});
+        art.flat({tx, ty + ui.s(8), inner, std::max(1.0f, ui.s(1))}, 0.0f, Color{60, 76, 110, 160});
         fit(ui, openHint_, {tx, ty + ui.s(22)}, 14, inner, kSky, FontFace::Bold);
     }
 }

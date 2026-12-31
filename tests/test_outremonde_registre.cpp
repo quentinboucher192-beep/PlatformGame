@@ -43,7 +43,10 @@ Json exportRegistre() {
     Json armures = Json::array();
     for (int i = 1; i < static_cast<int>(Armure::Count); ++i) {
         const ArmureInfo& a = armureInfo(static_cast<Armure>(i));
-        armures.push_back({{"id", a.id}, {"name", a.nom}, {"effect", a.effet}});
+        // 2.244: where it belongs, the plan that teaches it, what its forge takes from the bag (the vifs aside)
+        Json mats = Json::array();
+        for (const auto& [id, n] : materiaux(static_cast<Armure>(i))) mats.push_back({{"id", id}, {"n", n}});
+        armures.push_back({{"id", a.id}, {"name", a.nom}, {"effect", a.effet}, {"region", a.region}, {"plan", a.plan}, {"materials", mats}});
     }
     Json roles = Json::array();
     for (const RoleInfo& r : outremonde::roles()) {

@@ -82,6 +82,8 @@ public:
     void freeze(float seconds);
     bool frozen() const { return frozenTimer_ > 0.0f; }
     bool slowed() const { return slowTimer_ > 0.0f; }
+    /// 2.244 (simulation 52, L'Outremonde's Conque): a creature that is not a boss goes at half its speed for `seconds`.
+    void slowDown(float seconds);
 
     /// A double of a guardian (« Reflets », 2.19): it never chooses an attack, it copies
     /// those of `original`; it lives `life` seconds (0 = until a hit breaks it).

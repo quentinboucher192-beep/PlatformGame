@@ -188,8 +188,22 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
         return true;
     }
 
+    // Les passages cachés: a hidden room (« cachee ») is the player's to find — drawn only on « Ma progression », once
+    // entered; before, neither it nor anything in it (a secret wall into it included) is on the map.
+    let unseenKey = null, unseenIds = new Set();
+    const unseen = () => {
+        const key = loaded.size + ":" + (progress ? progress.visited.size : -1);
+        if (key !== unseenKey) {
+            unseenKey = key;
+            unseenIds = new Set(allRooms().filter((r) => r.kind === "cachee" && !progress?.visited.has(r.id)).map((r) => r.id));
+        }
+        return unseenIds;
+    };
+    const secretOf = (o) => (o.room && unseen().has(o.room)) || (o.rooms ?? []).some((id) => unseen().has(id));
+    const shownRooms = () => allRooms().filter((r) => !unseen().has(r.id));
     const shownThing = (o) =>
-        o.t === "enemy" ? show.creatures
+        secretOf(o) ? false
+        : o.t === "enemy" ? show.creatures
         : o.t === "shard" || o.t === "health_orb" ? show.eclats
         : o.t === "om_coffre" || o.t === "om_objet" || o.t === "heart_container" ? show.tresors
         : true;
@@ -317,7 +331,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
         // The rooms' own air, a shade lighter than the rock's night: the plan reads at any zoom.
         for (const d of here)
             for (const room of d.rooms) {
-                if (!touches(room.rect, vr)) continue;
+                if (!touches(room.rect, vr) || unseen().has(room.id)) continue;
                 g.globalAlpha = detail ? 0.1 : 0.2;
                 g.fillStyle = colorOf.get(room.region);
                 g.fillRect(...room.rect);
@@ -419,7 +433,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
         const taken = [hover && plate(label(hover), hb[0], hb[1] - 26 < 4 ? hb[1] + hb[3] + 6 : hb[1] - 26, "", true), loading && plate(t("Chargement de la carte…"), 8, size[1] - 28, "", true)].filter(Boolean);
         for (const d of here)
             for (const room of d.rooms) {
-                if (!touches(room.rect, vr)) continue;
+                if (!touches(room.rect, vr) || unseen().has(room.id)) continue;
                 const b = box(room.rect);
                 const done = progress?.done.has(room.id);
                 if (progress && !progress.visited.has(room.id)) {
@@ -552,7 +566,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
         const [x, y] = toWorld(px, py);
         start = null;
         const thing = omThingAt(reachable(), x, y, 7 / view.scale);
-        const room = (thing?.room && allRooms().find((r) => r.id === thing.room)) || omRoomAt(allRooms(), x, y);
+        const room = (thing?.room && allRooms().find((r) => r.id === thing.room)) || omRoomAt(shownRooms(), x, y);
         selected = thing;
         selectedRoom = room;
         invalidate();
@@ -674,6 +688,7 @@ export function createMap({ index, art, load, label, loc, onPick, onError = () =
         /** « Ma progression »: the rooms entered and done, and where Nova is (null: the plain map). */
         setProgress(p) {
             progress = p && { visited: new Set(p.visited), done: new Set(p.done), room: p.room, at: p.at };
+            unseenKey = null; // the hidden rooms entered: shown from now on
             invalidate();
         },
         /** The things of a room, once its region is loaded: a wall or a passage between two rooms is in both. */

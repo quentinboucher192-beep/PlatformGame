@@ -67,6 +67,36 @@
       "count": 8,
       "fps": 6,
       "loop": true
+    },
+    "repousse": {
+      "row": 10,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "repousse_germe": {
+      "row": 11,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "chant": {
+      "row": 12,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "chant_allume": {
+      "row": 13,
+      "count": 8,
+      "fps": 6,
+      "loop": true
+    },
+    "encoches": {
+      "row": 14,
+      "count": 8,
+      "fps": 6,
+      "loop": true
     }
   }
 }

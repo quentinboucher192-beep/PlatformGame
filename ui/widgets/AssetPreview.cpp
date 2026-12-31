@@ -23,8 +23,11 @@
 #include "engine/core/Log.h"
 #include "engine/resources/ResourceManager.h"
 #include "engine/core/Tasks.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
+#include "ui/widgets/LineIcons.h"
 #include "ui/widgets/UIContext.h"
 
 namespace cosmic {
@@ -519,8 +522,9 @@ void AssetPreview::draw(const Rect& r, float dt) {
 void AssetPreview::drawStage(const Rect& r) {
     UIContext& ui = g_.ui;
     Renderer& rr = ui.r();
-    rr.fillRoundedRect(r, ui.s(10), Color{8, 12, 26, 240});
-    rr.drawRoundedRect(r, ui.s(10), ui.theme().border, ui.s(1));
+    HudArt art(rr, ui.app().resources());
+    art.panel(r, ui.s(10), Color{8, 12, 26, 240});
+    art.rim(r, ui.s(10), ui.theme().border, ui.s(1));
     const Rect in{r.x + ui.s(10), r.y + ui.s(10), r.w - ui.s(20), r.h - ui.s(20)};
     if (!entry_ || !cat_ || in.w <= 0.0f || in.h <= 0.0f) return;
     auto waiting = [&](const std::string& t) {
@@ -568,24 +572,14 @@ void AssetPreview::drawStage(const Rect& r) {
             const float size = std::min(in.w, in.h) * 0.32f;
             const Vec2 c{in.center().x, in.y + in.h * 0.42f};
             const Color col = audioStarted_ ? ui.theme().accent : ui.theme().textDim;
-            if (e.type == AssetType::Music) {
-                rr.fillCircle({c.x - size * 0.22f, c.y + size * 0.32f}, size * 0.18f, col);
-                rr.fillRect({c.x - size * 0.22f + size * 0.14f, c.y - size * 0.42f, size * 0.06f, size * 0.74f}, col);
-                rr.fillRect({c.x - size * 0.22f + size * 0.14f, c.y - size * 0.42f, size * 0.36f, size * 0.07f}, col);
-            } else {
-                rr.fillRect({c.x - size * 0.42f, c.y - size * 0.14f, size * 0.2f, size * 0.28f}, col);
-                rr.fillTriangle({c.x - size * 0.24f, c.y - size * 0.14f}, {c.x + size * 0.02f, c.y - size * 0.38f}, {c.x + size * 0.02f, c.y + size * 0.38f}, col);
-                rr.fillTriangle({c.x - size * 0.24f, c.y - size * 0.14f}, {c.x + size * 0.02f, c.y + size * 0.38f}, {c.x - size * 0.24f, c.y + size * 0.14f}, col);
-                for (int k = 1; k <= 2; ++k)
-                    rr.drawArc({c.x + size * 0.02f, c.y}, size * (0.18f + 0.16f * static_cast<float>(k)), ui.s(3), -0.7f, 0.7f, col);
-            }
+            lineicon::draw(ui, e.type == AssetType::Music ? "music" : "sound", Rect::fromCenter(c, {size, size}), col);
             const int64_t total = audioStarted_ ? std::max<int64_t>(audio.previewDurationMs(), e.durationMs) : e.durationMs;
             const int64_t at = audioStarted_ ? audio.previewPositionMs() : 0;
             const float barY = in.y + in.h * 0.78f;
             const Rect bar{in.x + in.w * 0.1f, barY, in.w * 0.8f, ui.s(6)};
-            rr.fillRoundedRect(bar, ui.s(3), Color{40, 50, 70, 255});
+            art.panel(bar, ui.s(3), Color{40, 50, 70, 255});
             if (total > 0 && audioStarted_)
-                rr.fillRoundedRect({bar.x, bar.y, bar.w * std::clamp(static_cast<float>(at) / static_cast<float>(total), 0.0f, 1.0f), bar.h}, ui.s(3), ui.theme().accent);
+                art.panel({bar.x, bar.y, bar.w * std::clamp(static_cast<float>(at) / static_cast<float>(total), 0.0f, 1.0f), bar.h}, ui.s(3), ui.theme().accent);
             // While it plays: « 0:03 / 0:12 » (a clock), else its length.
             auto clock = [](int64_t ms) {
                 char b[24];

@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
@@ -154,6 +156,7 @@ CodeViewLayout codeViewLayout(UIContext& ui, const Rect& r, const std::string& t
 }
 
 bool codeView(UIContext& ui, const std::string& name, const Rect& r, std::string& text, CodeViewState& st, bool editable, float fontSize) {
+    HudArt art(ui.r(), ui.app().resources());
     InputManager& in = ui.input();
     const CodeViewLayout L = codeViewLayout(ui, r, text, fontSize);
     auto cps = codePoints(text);
@@ -368,9 +371,9 @@ bool codeView(UIContext& ui, const std::string& name, const Rect& r, std::string
     // ---------------------------------------------------------------- drawing
     Renderer& rr = ui.r();
     const UITheme& th = ui.theme();
-    rr.fillRoundedRect(r, ui.s(8), st.editing ? Color{8, 12, 26, 250} : Color{10, 14, 30, 240});
-    rr.drawRoundedRect(r, ui.s(8), st.editing ? th.accent : focus ? th.accent.withAlpha(170) : th.border, std::max(1.0f, ui.s(st.editing ? 2.0f : 1.0f)));
-    rr.fillRect({L.gutter.x - ui.s(4), r.y + ui.s(2), L.gutter.w + ui.s(6), r.h - ui.s(4)}, Color{16, 22, 44, 200});
+    art.panel(r, ui.s(8), st.editing ? Color{8, 12, 26, 250} : Color{10, 14, 30, 240});
+    art.rim(r, ui.s(8), st.editing ? th.accent : focus ? th.accent.withAlpha(170) : th.border, std::max(1.0f, ui.s(st.editing ? 2.0f : 1.0f)));
+    art.flat({L.gutter.x - ui.s(4), r.y + ui.s(2), L.gutter.w + ui.s(6), r.h - ui.s(4)}, 0.0f, Color{16, 22, 44, 200});
     rr.pushClip({r.x + ui.s(2), L.text.y, r.w - ui.s(4), L.text.h});
     const size_t first = static_cast<size_t>(std::max(0.0f, std::floor(st.scroll / L.lineH)));
     const size_t selA = cpIndexOf(cps, std::min(st.caret, st.anchor)), selB = cpIndexOf(cps, std::max(st.caret, st.anchor));
@@ -382,14 +385,14 @@ bool codeView(UIContext& ui, const std::string& name, const Rect& r, std::string
         const float y = L.text.y + static_cast<float>(i) * L.lineH - st.scroll;
         if (y > L.text.bottom()) break;
         const Row& row = rows[i];
-        if (st.markLine > 0 && row.line == st.markLine - 1) rr.fillRect({L.text.x - ui.s(4), y, L.text.w + ui.s(4), L.lineH}, th.danger.withAlpha(60));
+        if (st.markLine > 0 && row.line == st.markLine - 1) art.flat({L.text.x - ui.s(4), y, L.text.w + ui.s(4), L.lineH}, 0.0f, th.danger.withAlpha(60));
         if (row.first)
             ui.label(std::to_string(row.line + 1), {L.gutter.right(), y + L.lineH * 0.5f}, fontSize * 0.9f,
                      st.markLine == row.line + 1 ? th.danger : th.textDim.withAlpha(150), Align::Right, FontFace::Body, VAlign::Middle);
         // The selection behind the text (a selected line break: one more cell).
         const size_t a = std::max(selA, row.cpStart), b = std::min(selB, row.cpEnd + (row.cpEnd < cps.size() - 1 ? 1 : 0));
         if (selA != selB && a < b)
-            rr.fillRect({L.text.x + static_cast<float>(a - row.cpStart) * L.cell, y, static_cast<float>(b - a) * L.cell, L.lineH}, th.accent.withAlpha(80));
+            art.flat({L.text.x + static_cast<float>(a - row.cpStart) * L.cell, y, static_cast<float>(b - a) * L.cell, L.lineH}, 0.0f, th.accent.withAlpha(80));
         colourLine(text, cps, row.cpStart, row.cpEnd, toks);
         for (size_t c = row.cpStart; c < row.cpEnd; ++c) {
             const size_t from = cps[c], to = cps[c + 1];
@@ -407,15 +410,15 @@ bool codeView(UIContext& ui, const std::string& name, const Rect& r, std::string
                            ts);
         }
         if (st.editing && std::fmod(ui.time(), 1.0f) < 0.6f && caretRow == i)
-            rr.fillRect({L.text.x + static_cast<float>(caretCp - row.cpStart) * L.cell - ui.s(1), y + ui.s(2), ui.s(2), L.lineH - ui.s(4)}, th.accent);
+            art.flat({L.text.x + static_cast<float>(caretCp - row.cpStart) * L.cell - ui.s(1), y + ui.s(2), ui.s(2), L.lineH - ui.s(4)}, 0.0f, th.accent);
     }
     rr.popClip();
     if (L.bar.w > 0.0f) {
         const float thumbH = std::max(ui.s(24), L.bar.h * L.text.h / std::max(L.contentH, 1.0f));
         const float maxScroll = std::max(1.0f, L.contentH - L.text.h);
         const float thumbY = L.bar.y + (L.bar.h - thumbH) * (st.scroll / maxScroll);
-        rr.fillRoundedRect(L.bar, L.bar.w * 0.5f, Color{20, 28, 52, 220});
-        rr.fillRoundedRect({L.bar.x, thumbY, L.bar.w, thumbH}, L.bar.w * 0.5f, (st.scrollDrag || ui.mouseOver(L.bar)) ? th.accent : th.accent.withAlpha(140));
+        art.panel(L.bar, L.bar.w * 0.5f, Color{20, 28, 52, 220});
+        art.panel({L.bar.x, thumbY, L.bar.w, thumbH}, L.bar.w * 0.5f, (st.scrollDrag || ui.mouseOver(L.bar)) ? th.accent : th.accent.withAlpha(140));
     }
     (void)hovered;
     return changed;

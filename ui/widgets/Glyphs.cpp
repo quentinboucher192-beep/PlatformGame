@@ -1,6 +1,7 @@
 #include "ui/widgets/Glyphs.h"
 
 #include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/powers/Power.h"
 #include "game/powers/PowerKeys.h"
 #include "ui/widgets/UIContext.h"
@@ -41,9 +42,10 @@ float drawKeycap(UIContext& ui, const std::string& label, Vec2 pos, float height
     float w = std::max(height, sz.x + height * 0.6f);
     Rect r{pos.x, pos.y - height * 0.5f, w, height};
     Renderer& rr = ui.r();
-    rr.fillRoundedRectGradient(r, height * 0.2f, {70, 84, 110, 255}, {38, 46, 66, 255});
-    rr.fillRoundedRect({r.x + 1, r.bottom() - height * 0.14f, r.w - 2, height * 0.12f}, height * 0.1f, {20, 24, 36, 255});
-    rr.drawRoundedRect(r, height * 0.2f, {150, 170, 200, 200}, std::max(1.0f, height * 0.05f));
+    HudArt art(rr, ui.app().resources());
+    art.gauge(r, height * 0.2f, {70, 84, 110, 255}, {38, 46, 66, 255});
+    art.panel({r.x + 1, r.bottom() - height * 0.14f, r.w - 2, height * 0.12f}, height * 0.1f, {20, 24, 36, 255});
+    art.rim(r, height * 0.2f, {150, 170, 200, 200}, std::max(1.0f, height * 0.05f));
     TextStyle st;
     st.face = FontFace::Bold;
     st.size = fs;
@@ -138,15 +140,16 @@ Color freePowerColor() { return {255, 196, 92, 255}; }
 
 void drawFreePowerFrame(UIContext& ui, const Rect& r, float radius, float thickness, float alpha) {
     Renderer& rr = ui.r();
+    HudArt art(rr, ui.app().resources());
     Color c = freePowerColor().withAlphaF(alpha);
     radius = std::min(radius, std::min(r.w, r.h) * 0.5f);
     // Corners: quarter arcs; straight edges: dashes, spread evenly between the corners.
     const float pi = 3.14159265f;
     float half = thickness * 0.5f;
-    rr.drawArc({r.right() - radius, r.y + radius}, radius - half, thickness, -pi * 0.5f, 0.0f, c);
-    rr.drawArc({r.right() - radius, r.bottom() - radius}, radius - half, thickness, 0.0f, pi * 0.5f, c);
-    rr.drawArc({r.x + radius, r.bottom() - radius}, radius - half, thickness, pi * 0.5f, pi, c);
-    rr.drawArc({r.x + radius, r.y + radius}, radius - half, thickness, pi, pi * 1.5f, c);
+    art.arc({r.right() - radius, r.y + radius}, radius - half, thickness, -pi * 0.5f, 0.0f, c);
+    art.arc({r.right() - radius, r.bottom() - radius}, radius - half, thickness, 0.0f, pi * 0.5f, c);
+    art.arc({r.x + radius, r.bottom() - radius}, radius - half, thickness, pi * 0.5f, pi, c);
+    art.arc({r.x + radius, r.y + radius}, radius - half, thickness, pi, pi * 1.5f, c);
     auto dashes = [&](Vec2 a, Vec2 b, bool horizontal) {
         float len = horizontal ? b.x - a.x : b.y - a.y;
         if (len <= 0.0f) return;
@@ -157,7 +160,7 @@ void drawFreePowerFrame(UIContext& ui, const Rect& r, float radius, float thickn
         for (int k = 0; k < n; ++k) {
             float o = k * step;
             Rect seg = horizontal ? Rect{a.x + o, a.y - half, d, thickness} : Rect{a.x - half, a.y + o, thickness, d};
-            rr.fillRect(seg, c);
+            art.flat(seg, 0.0f, c);
         }
     };
     float gap = std::max(2.0f, thickness * 1.5f);  // between an arc and the first dash
@@ -175,7 +178,8 @@ float drawFreePowerUse(UIContext& ui, const std::vector<Action>& keys, const std
     float w = pad * 2.0f + keysW + textW;
     if (!draw) return w;
     Rect badge{pos.x, pos.y - height * 0.7f, w, height * 1.4f};
-    ui.r().fillRoundedRect(badge, height * 0.3f, Color{8, 14, 30, 210}.withAlphaF(alpha));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(badge, height * 0.3f, Color{8, 14, 30, 210}.withAlphaF(alpha));
     drawFreePowerFrame(ui, badge, height * 0.3f, std::max(1.5f, height * 0.05f), alpha);
     float x = badge.x + pad;
     if (!keys.empty()) x += drawKeys(ui, keys, {x, pos.y}, height) + (text.empty() ? 0.0f : height * 0.3f);

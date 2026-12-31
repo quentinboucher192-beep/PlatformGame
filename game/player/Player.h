@@ -323,6 +323,10 @@ public:
     /// 2.242 (L'Outremonde, « lanterne_braise »): under the lava her light reaches about 15 tiles instead of 5. Display only
     /// (never hashed, never read by the simulation).
     bool lanterneBraise = false;
+    /// 2.244 (simulation 56, L'Outremonde's armours: set and counted down by outremonde::Partie, steps of 1/120 s): the
+    /// Chaudronne's steam hides her (no creature but a guardian sees her: Enemy::sense), and while the Facette shines a
+    /// creature's shot that touches her goes back at its shooter (EnemyShots::touch).
+    int voile = 0, reflet = 0;
     /// L'Outremonde, « lanterne » (the Cartographe's, in the bag): her light reaches about 14 tiles all around, the dark
     /// of the Galeries de poussière pushed back. Display only (never hashed, never read by the simulation).
     bool lanterne = false;

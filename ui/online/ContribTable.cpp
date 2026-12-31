@@ -846,9 +846,8 @@ void drawHealthBar(UIContext& ui, const Callout& o, const Part& p) {
     if (o.bar.empty()) return;
     const Rect& b = o.bar;
     const float cut = std::min(ui.s(5), b.h * 0.4f);
-    const std::vector<Vec2> track = cstyle::chamfer(b, cut);
     const bool known = !p.fallen && p.health >= 0.0f;
-    cstyle::fillPolyH(ui, track, Color{8, 11, 26, 255}, Color{14, 18, 40, 255});
+    cstyle::chamferFill(ui, b, cut, Color{8, 11, 26, 255}, Color{14, 18, 40, 255});
     if (known) {
         const float h = std::clamp(p.health, 0.0f, 1.0f);
         // Green (full) to amber (half) to red (nearly gone).
@@ -861,7 +860,7 @@ void drawHealthBar(UIContext& ui, const Callout& o, const Part& p) {
         const Rect fill{b.x, b.y, b.w * h, b.h};
         if (fill.w >= 1.0f) {
             ui.r().pushClip(fill);
-            cstyle::fillPolyH(ui, track, deep, col);
+            cstyle::chamferFill(ui, b, cut, deep, col);
             // The shine: a soft band running along the filled part, a highlight on its top edge.
             const float t = ui.time();
             const float period = 2.6f, k = std::fmod(t, period) / period;
@@ -874,7 +873,7 @@ void drawHealthBar(UIContext& ui, const Callout& o, const Part& p) {
         }
     }
     const Color edge = p.fallen ? kFallen : known ? Color{120, 132, 190, 200} : Color{70, 80, 120, 200};
-    cstyle::strokePoly(ui, track, edge, std::max(1.0f, ui.s(1)));
+    cstyle::chamferRim(ui, b, cut, edge);
     if (o.barText.empty()) return;
     const Color tc = p.fallen ? Color{255, 150, 150, 255} : known ? kText : kMuted;
     const Vec2 at = b.center();

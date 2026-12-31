@@ -782,3 +782,11 @@ above
 quake
 stun
 lanterne
+chaudronne
+conque
+corolle
+facette
+proue
+tison
+veilleuse
+perle
