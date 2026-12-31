@@ -3771,6 +3771,7 @@
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/ghost/StartPosStore.cpp",
     "game/levels/DifficultyRating.cpp",
+    "game/levels/LevelAnalyzer.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
@@ -93023,7 +93024,9 @@
   {
    "fr": "pause",
    "where": [
-    "engine/input/InputTypes.cpp"
+    "engine/input/InputTypes.cpp",
+    "ui/widgets/HitPartsView.cpp",
+    "ui/widgets/LineIcons.cpp"
    ]
   },
   {
@@ -97000,7 +97003,8 @@
   {
    "fr": "pointe",
    "where": [
-    "data/enemies/heartbreaker.json"
+    "data/enemies/heartbreaker.json",
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
