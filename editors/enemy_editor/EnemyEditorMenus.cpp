@@ -7,6 +7,7 @@
 #include <format>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -184,8 +185,9 @@ std::vector<shell::PaletteEntry> EnemyEditorScene::paletteEntries() {
 
 void EnemyEditorScene::drawTopBar(const Rect& r, const std::vector<shell::Menu>& menus, bool back) {
     UIContext& ui = g_.ui;
-    ui.r().fillGradientV(r, {18, 26, 50, 255}, {12, 16, 32, 255});
-    ui.r().fillRect({r.x, r.bottom() - 1, r.w, 1}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.gradientV(r, {18, 26, 50, 255}, {12, 16, 32, 255});
+    art.flat({r.x, r.bottom() - 1, r.w, 1}, 0.0f, ui.theme().border);
     ui.pushId("ee");
     const float y = r.y + ui.s(7), h = r.h - ui.s(14);
     float x = r.x + ui.s(14);
@@ -277,8 +279,9 @@ void EnemyEditorScene::drawTopBar(const Rect& r, const std::vector<shell::Menu>&
 
 void EnemyEditorScene::drawDocTabs(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {10, 14, 30, 255});
-    ui.r().fillRect({r.x, r.bottom() - 1, r.w, 1}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {10, 14, 30, 255});
+    art.flat({r.x, r.bottom() - 1, r.w, 1}, 0.0f, ui.theme().border);
     if (docs_.empty()) return;
     std::vector<shell::DocTab> tabs;
     for (int k = 0; k < docCount(); ++k) {
@@ -295,8 +298,9 @@ void EnemyEditorScene::drawDocTabs(const Rect& r) {
 
 void EnemyEditorScene::drawStatus(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {6, 9, 20, 255});
-    ui.r().fillRect({r.x, r.y, r.w, 1}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {6, 9, 20, 255});
+    art.flat({r.x, r.y, r.w, 1}, 0.0f, ui.theme().border);
     std::vector<shell::StatusItem> left, right;
     if (!hasDoc()) {
         left.push_back({"Aucune entité ouverte"});
@@ -376,10 +380,11 @@ void EnemyEditorScene::drawStatus(const Rect& r) {
 
 void EnemyEditorScene::drawEmpty(const Rect& c, const Rect& props) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     arenaRect_ = {};
     if (props.w > 0.0f) {
-        ui.r().fillRect(props, {12, 16, 32, 245});
-        ui.r().fillRect({props.x, props.y, 1, props.h}, ui.theme().border);
+        art.flat(props, 0.0f, {12, 16, 32, 245});
+        art.flat({props.x, props.y, 1, props.h}, 0.0f, ui.theme().border);
         const std::string t = "Les propriétés de l'entité ouverte s'affichent ici.";
         const float w = props.w - ui.s(40);
         const float th = ui.text().measureWrapped(t, FontFace::Body, ui.s(16), w).y;

@@ -8,6 +8,7 @@
 #include <map>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -155,6 +156,7 @@ void LevelEditorScene::drawCyclePanel(const Rect& vp) {
     cycleRect_ = {};
     if (!levelHasClockwork() || chatRect_.w > 0.0f) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const Rect avoid = minimapOn_ && minimapRect_.w > 0.0f ? Rect{minimapRect_.x, minimapRect_.y - ui.s(20), minimapRect_.w, minimapRect_.h + ui.s(20)} : Rect{};
     const CyclePanelLayout L = cyclePanelLayout(ui, vp, avoid, cycleOpen_, cyclePlay_);
     cycleRect_ = L.panel;
@@ -167,8 +169,8 @@ void LevelEditorScene::drawCyclePanel(const Rect& vp) {
         ui.popId();
         return;
     }
-    ui.r().fillRoundedRect(L.panel, ui.s(10), {8, 12, 26, 235});
-    ui.r().drawRoundedRect(L.panel, ui.s(10), {226, 178, 74, 200}, 1.5f);
+    art.panel(L.panel, ui.s(10), {8, 12, 26, 235});
+    art.rim(L.panel, ui.s(10), {226, 178, 74, 200}, 1.5f);
     ui.label("Aperçu du cycle", {L.title.x, L.title.center().y}, L.titleSize, {251, 224, 138, 255}, Align::Left, FontFace::Bold, VAlign::Middle);
     char tl[48];
     std::snprintf(tl, sizeof tl, "%.1f s / %.0f s", cycleTime_, cycleSpan_);

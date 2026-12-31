@@ -9,6 +9,7 @@
 #include <cmath>
 #include <set>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -100,32 +101,36 @@ std::string pathShown(const std::string& p) {
 std::string quoted(const std::string& n) { return i18n::language() == Language::French ? "« " + n + " »" : "\"" + n + "\""; }
 
 void crossMark(UIContext& ui, Vec2 c, float s, Color col) {
+    HudArt art(ui.r(), ui.app().resources());
     const float h = s * 0.5f, t = std::max(1.2f, ui.s(1.8f));
-    ui.r().drawLine({c.x - h, c.y - h}, {c.x + h, c.y + h}, col, t);
-    ui.r().drawLine({c.x - h, c.y + h}, {c.x + h, c.y - h}, col, t);
+    art.line({c.x - h, c.y - h}, {c.x + h, c.y + h}, t, col);
+    art.line({c.x - h, c.y + h}, {c.x + h, c.y - h}, t, col);
 }
 
 /// ▾ open, ▸ closed (the fonts have no such glyph).
 void openChevron(UIContext& ui, Vec2 c, float s, bool open, Color col) {
-    if (open) ui.r().fillTriangle({c.x - s, c.y - s * 0.5f}, {c.x + s, c.y - s * 0.5f}, {c.x, c.y + s * 0.6f}, col);
-    else ui.r().fillTriangle({c.x - s * 0.5f, c.y - s}, {c.x - s * 0.5f, c.y + s}, {c.x + s * 0.6f, c.y}, col);
+    HudArt art(ui.r(), ui.app().resources());  // the frame « pointe » of ui/hud_parts.png
+    if (open) art.spike({c.x, c.y - s * 0.5f}, {c.x, c.y + s * 0.6f}, 2.0f * s, col);
+    else art.spike({c.x - s * 0.5f, c.y}, {c.x + s * 0.6f, c.y}, 2.0f * s, col);
 }
 
 /// A small folder pictogram in `b`.
 void folderGlyph(UIContext& ui, const Rect& b, Color col) {
+    HudArt art(ui.r(), ui.app().resources());
     const float tab = b.h * 0.28f;
-    ui.r().fillRoundedRect({b.x, b.y, b.w * 0.45f, tab + ui.s(2)}, ui.s(1.5f), col.withAlphaF(0.85f));
-    ui.r().fillRoundedRect({b.x, b.y + tab, b.w, b.h - tab}, ui.s(2), col);
+    art.panel({b.x, b.y, b.w * 0.45f, tab + ui.s(2)}, ui.s(1.5f), col.withAlphaF(0.85f));
+    art.panel({b.x, b.y + tab, b.w, b.h - tab}, ui.s(2), col);
 }
 
 /// An item without a picture: a small framed scene (two platforms) in its colour.
 void itemGlyph(UIContext& ui, const Rect& b, Color col) {
-    ui.r().fillRoundedRect(b, ui.s(4), Color{10, 16, 34, 255});
-    ui.r().drawRoundedRect(b, ui.s(4), col.withAlphaF(0.7f), std::max(1.0f, ui.s(1.2f)));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(b, ui.s(4), Color{10, 16, 34, 255});
+    art.rim(b, ui.s(4), col.withAlphaF(0.7f), std::max(1.0f, ui.s(1.2f)));
     const float t = std::max(2.0f, b.h * 0.12f);
-    ui.r().fillRect({b.x + b.w * 0.14f, b.y + b.h * 0.66f, b.w * 0.34f, t}, col.withAlphaF(0.9f));
-    ui.r().fillRect({b.x + b.w * 0.56f, b.y + b.h * 0.42f, b.w * 0.30f, t}, col.withAlphaF(0.9f));
-    ui.r().fillCircle({b.x + b.w * 0.30f, b.y + b.h * 0.50f}, std::max(1.5f, b.h * 0.09f), col);
+    art.flat({b.x + b.w * 0.14f, b.y + b.h * 0.66f, b.w * 0.34f, t}, 0.0f, col.withAlphaF(0.9f));
+    art.flat({b.x + b.w * 0.56f, b.y + b.h * 0.42f, b.w * 0.30f, t}, 0.0f, col.withAlphaF(0.9f));
+    art.dot({b.x + b.w * 0.30f, b.y + b.h * 0.50f}, std::max(1.5f, b.h * 0.09f), col);
 }
 
 }  // namespace
@@ -693,6 +698,7 @@ void View::openMenu(EditorShell& shell, const Row& row, const Item* item, Vec2 a
 
 void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vector<Section>& sections, const std::vector<Item>& items,
                 const Callbacks& cb) {
+    HudArt art(ui.r(), ui.app().resources());
     ui_ = &ui;
     notify_ = cb.notify;
     InputManager& in = ui.input();
@@ -725,8 +731,8 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
         bool hovered = false;
         if (ui.hotspot("clear", clear, &hovered)) filter.clear();
         const bool lit = hovered || ui.focused("clear");
-        ui.r().fillRoundedRect(clear, ui.s(6), lit ? Color{36, 56, 96, 245} : Color{14, 20, 38, 235});
-        ui.r().drawRoundedRect(clear, ui.s(6), ui.theme().accent.withAlphaF(lit ? 0.7f : 0.3f), std::max(1.0f, ui.s(1)));
+        art.panel(clear, ui.s(6), lit ? Color{36, 56, 96, 245} : Color{14, 20, 38, 235});
+        art.rim(clear, ui.s(6), ui.theme().accent.withAlphaF(lit ? 0.7f : 0.3f), std::max(1.0f, ui.s(1)));
         crossMark(ui, clear.center(), ui.s(11), lit ? Color::white() : ui.theme().textDim);
     }
     const bool searching = !words(filter).empty();
@@ -899,10 +905,10 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
             Color bg = row.kind == Row::Kind::Section ? Color{17, 25, 50, 240} : Color{0, 0, 0, 0};
             if (selected) bg = Color{28, 46, 88, 245};
             else if (lit) bg = Color{30, 42, 76, 235};
-            if (bg.a) ui.r().fillRoundedRect(rr, ui.s(5), bg);
-            if (selected) ui.r().fillRoundedRect({rr.x + ui.s(1), rr.y + ui.s(6), ui.s(3), rr.h - ui.s(12)}, ui.s(1.5f), ui.theme().accent);
-            if (focus && !ui.usingPointer()) ui.r().drawRoundedRect(rr, ui.s(5), ui.theme().accent.withAlphaF(0.8f), std::max(1.0f, ui.s(1.5f)));
-            if (dropHere) ui.r().drawRoundedRect(rr, ui.s(5), ui.theme().warm, std::max(1.5f, ui.s(2)));
+            if (bg.a) art.panel(rr, ui.s(5), bg);
+            if (selected) art.panel({rr.x + ui.s(1), rr.y + ui.s(6), ui.s(3), rr.h - ui.s(12)}, ui.s(1.5f), ui.theme().accent);
+            if (focus && !ui.usingPointer()) art.rim(rr, ui.s(5), ui.theme().accent.withAlphaF(0.8f), std::max(1.0f, ui.s(1.5f)));
+            if (dropHere) art.rim(rr, ui.s(5), ui.theme().warm, std::max(1.5f, ui.s(2)));
             const float right = rr.right() - ui.s(8);
             float x = rr.x + indent;
             if (row.kind != Row::Kind::Item) {
@@ -941,19 +947,19 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
                 const bool sub = tex && part.w > 0.0f && part.h > 0.0f;
                 if (!tex && visible && cb.thumbnail) tex = cb.thumbnail(*item);
                 if (tex && tex->width() > 0 && tex->height() > 0) {
-                    ui.r().fillRoundedRect(thumb, ui.s(4), Color{6, 10, 22, 255});
+                    art.panel(thumb, ui.s(4), Color{6, 10, 22, 255});
                     const float tw = sub ? part.w : static_cast<float>(tex->width()), th = sub ? part.h : static_cast<float>(tex->height());
                     const float k = std::min(thumb.w / tw, thumb.h / th);
                     const float w = tw * k, h = th * k;
                     ui.r().drawTexture(*tex, sub ? &part : nullptr, {thumb.center().x - w * 0.5f, thumb.center().y - h * 0.5f, w, h});
-                    ui.r().drawRoundedRect(thumb, ui.s(4), ui.theme().border, std::max(1.0f, ui.s(1)));
+                    art.rim(thumb, ui.s(4), ui.theme().border, std::max(1.0f, ui.s(1)));
                 } else {
                     itemGlyph(ui, thumb, item->accent.a ? item->accent : ui.theme().accent);
                 }
                 x = thumb.right() + ui.s(10);
                 const float markW = item->marked ? ui.s(16) : 0.0f;
                 const float room = std::max(0.0f, right - markW - x);
-                if (item->marked) ui.r().fillCircle({right - ui.s(5), rr.center().y}, ui.s(4), ui.theme().accent);
+                if (item->marked) art.dot({right - ui.s(5), rr.center().y}, ui.s(4), ui.theme().accent);
                 if (renaming) {
                     renameSeen = true;
                     if (renameStart_) {
@@ -1051,8 +1057,8 @@ void View::draw(UIContext& ui, EditorShell& shell, const Rect& r, const std::vec
                 const std::string n = ui.elide(it.name, FontFace::Bold, 15.0f, ui.s(260));
                 const float w = ui.text().measure(n, FontFace::Bold, ui.s(15)).x + ui.s(20);
                 const Rect ghost{mouse.x + ui.s(14), mouse.y + ui.s(8), w, ui.s(30)};
-                ui.r().fillRoundedRect(ghost, ui.s(6), Color{20, 30, 60, 235});
-                ui.r().drawRoundedRect(ghost, ui.s(6), dropValid_ ? ui.theme().warm : ui.theme().border, std::max(1.0f, ui.s(1.2f)));
+                art.panel(ghost, ui.s(6), Color{20, 30, 60, 235});
+                art.rim(ghost, ui.s(6), dropValid_ ? ui.theme().warm : ui.theme().border, std::max(1.0f, ui.s(1.2f)));
                 ui.label(n, {ghost.x + ui.s(10), ghost.center().y}, 15.0f, Color::white(), Align::Left, FontFace::Bold, VAlign::Middle);
             }
     }

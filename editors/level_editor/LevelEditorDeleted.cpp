@@ -6,6 +6,8 @@
 #include <cmath>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/widgets/UIContext.h"
 
