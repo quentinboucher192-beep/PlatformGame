@@ -164,7 +164,10 @@ describe("wiki de l'Outremonde", () => {
             const bosses = foes.filter((o: any) => o.props.boss).map((o: any) => o.props.enemy);
             expect(r.guardian, `${r.id} guardian`).toBe(bosses[0] ?? null);
             const metaRoom = om.rooms.find((x: any) => x.id === r.id);
-            expect([r.reward, r.access], r.id).toEqual([metaRoom.forme ?? null, metaRoom.acces ?? null]);
+            // A hidden room the world leaves without « acces » (2.243) is entered by its nook: the form of the one whose mouth is outside it.
+            const [rx, ry, rw, rh] = metaRoom.rect;
+            const nook = allPassages.find((p) => p.secret && p.salle === r.id && !(p.mouth[0] >= rx && p.mouth[0] < rx + rw && p.mouth[1] >= ry && p.mouth[1] < ry + rh));
+            expect([r.reward, r.access], r.id).toEqual([metaRoom.forme ?? null, metaRoom.acces ?? (metaRoom.kind === "cachee" ? nook?.forme : null) ?? null]);
             if (r.reward && r.guardian) expect(index.forms.find((f: any) => f.id === r.reward).guardian, r.id).toBe(r.guardian);
         }
         // The beacon keeps its label; a nook is named after the room it is reached from.

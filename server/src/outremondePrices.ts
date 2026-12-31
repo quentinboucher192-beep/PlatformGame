@@ -6,7 +6,7 @@ import { audit } from "./auth";
 import { Errors, json, nowIso, readJsonObject, type Ctx } from "./http";
 import { RULES, rateLimit } from "./ratelimit";
 import type { SiteAuth } from "./site";
-import outremonde from "./wikiOutremonde.generated.json";
+import outremonde from "./wikiOutremonde.generated";
 
 type Row = { item_id: string; price: number; updated_by_username: string; updated_at: string };
 type Shop = { id: string; name: string; articles: { id: string; price: number }[] };

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import outremonde from "../src/wikiOutremonde.generated.json";
+import outremonde from "../src/wikiOutremonde.generated";
 import { api, registerPlayer, seedAll } from "./helpers";
 
 beforeEach(seedAll);

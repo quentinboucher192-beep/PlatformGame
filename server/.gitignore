@@ -13,3 +13,5 @@ src/siteFiles.generated.ts
 src/wikiCatalog.generated.json
 src/wikiOutremonde.generated.json
 src/wikiOutremondeCartes.generated.json
+src/wikiOutremonde.generated.ts
+src/wikiOutremonde.parts/
