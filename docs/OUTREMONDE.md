@@ -390,6 +390,15 @@ partir (« Retour à la carte » pendant la chute) part. La simulation n'est pas
 
 Chaque région a ses propres créatures et sa gardienne, jamais celles de la campagne.
 
+**Plus dangereuses (30 décembre).** Une passe du générateur, `tools/contentgen/outremonde_durcir.py`, règle toutes les
+créatures ordinaires (ni boss, ni monture) dans le même sens : des tirs ×1,5 plus rapides, davantage pour les tirs lents (un
+tir qui suit reste plus lent que Nova), des ruées 30 % plus vives, une détection ×1,5, une poursuite plus rapide et moins de
+temps mort entre deux attaques ; l'annonce de chaque attaque ne change pas. Selon la profondeur de la région, un cœur de
+plus au corps à corps dès la Forge noyée, et pour les tirs isolés et le contact dès les Cavernes de cristal (la distance au
+Seuil multiplie ensuite le tout comme avant). Quelques créatures par région ralentissent (la glu, le sable, le givre…) ou
+paralysent un instant (l'impact d'une onde au sol ou d'un bond) ; celles qui ne faisaient qu'appeler, maudire ou geler le
+sol ont reçu une vraie attaque. Seules la cupule (qui fuit) et le tuteur (le totem) ne se battent toujours pas.
+
 | Créature | Rôle dans le monde | Ce qu'elle demande au joueur |
 |---|---|---|
 | Radicelle | sol, zones faciles | elle trottine et pince : sauter par-dessus |
@@ -765,6 +774,7 @@ travers, mais ses attaques continuent.
   et clés sont posés sur un sol sec réservé avant que l'eau ne remplisse la salle. Les balises restent au sec.
 * Les recoins des formes (2.243) s'y posent comme ailleurs ; quatre salles (dont la dernière poche d'air, qui garde un
   cœur) sont du genre `poches` d'office.
+* **Les abysses (2.241)** : trois salles neuves aux places libres de la grille (`ABYSSES`), entièrement sous l'eau : un dédale de puits et de galeries (celui de la Forge noyée, `outremonde_forge._labyrinthe`) tout rempli, tenu par la roche sur ses côtés et son dessous ; des courants qui portent le long des galeries, des jets qui battent dans les puits, des tourbillons aux carrefours, des pilons, des éclats au fond des culs-de-sac ; deux Plombelines au plus y attendent d'être apprivoisées. On n'y noie pas. Au-dessus d'un cul-de-sac du haut, derrière un faux mur, une grotte cachée sous les eaux (seul le Poisson y monte par le courant qui en ressort, `forme_seule`), qui garde elle-même un coffret de forme double (`outremonde_secrets.coffret`, un secret dans le secret) ; ses passages vont dans `metadata.outremonde.passages`. L'Ondoyelle a ses rôles dans les lacs : un courant de surface et un jet au milieu du lac, qu'elle passe d'un coup de queue.
 * Les créatures suivent les règles ci-dessus : Tufarque tourné à droite (son Souffleau naît 84 px derrière, sur le
   même dessus) sur un dessus de 11 cases avec 7 cases de plafond libre, la Buvonde (vasque fixe) sur un dessus de 5
   cases sous 3 cases libres, un seul gros (Tufarque ou Buvonde) par salle ; Tirecoque seulement sur un dessus de 30
@@ -1304,6 +1314,9 @@ crachat, avec un panneau (l'affaiblir, la monter, cracher). Des niches d'éclats
 Cavernes prend l'habit d'une druse violette (même règle). Les preuves passent avec le cristal ôté (`remplace` en
 « decor ») ; que les cristaux cèdent, c'est `tests/test_crystals.cpp` qui le prouve, Scorielle montée comprise. Leur
 planche : `tools/assetgen/environment/cristaux_cavernes.py`.
+Puis (simulation 55) le cristal repoussant (`crystal_regrow` : un coup le brise, il repousse après quelques secondes) devant des niches
+d'éclats, et les cristaux chantants (`crystal_chime`) : trois cristaux suspendus, frappés dans l'ordre de leurs encoches,
+ouvrent une porte d'énergie devant une niche d'éclats. L'outil des preuves les compte parmi ce qui ouvre (`CLES`).
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
@@ -1438,10 +1451,11 @@ dans l'entrée de son pas de simulation, comme le choix d'un pouvoir (`InputFram
 | la base | 24 à 31 | réservés |
 | les compagnons | 32 à 47 | 32 « Emmener », 33 « Rôle », 34 « Collier » (`game/outremonde/Niche.h`) ; 35 à 47 libres |
 | Équiper / retirer un pouvoir | 48 | a : rang du pouvoir dans `Partie::trouves`, b : 1 porté, 0 retiré |
-| Forger une armure | 49 | a : armure (1 la Ramure, 2 la Rancune) |
+| Forger une armure | 49 | a : armure (l'ordre de `Armure`, game/outremonde/Vif.h : 1 la Ramure, 2 la Rancune, 3 à 14 celles des régions) |
 | Verser un vif | 50 | — |
 | Réparer les plaques | 51 | — |
 | Porter une armure | 52 | a : armure |
+| Lier une armure à l'Unisson | 53 | a : armure (2.244 : ajoutée, ou retirée si elle y est ; deux au plus, la plus ancienne part) |
 | le vif, la suite | 53 à 63 | libres pour ses prochaines livraisons |
 
 Conteneurs : 0 le sac, 1 le coffre ouvert devant Nova (`Partie::coffreOuvert` : un coffre de la base, ouvert par l'ordre 19).
@@ -1747,6 +1761,32 @@ mur d'une autre forme : le secret dans le secret, un cœur au fond.
   `cosmic_tests "secrets"` : Nova atteint la bouche et rien derrière ; la forme prend tout.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_secrets_livres.txt` et posés de nouveau tels quels.
 
+### Les passages cachés
+
+Un passage qu'une forme seule passe peut être **camouflé** : la prop `camoufle` (booléen, faux par défaut) sur `crevice`
+(Mini), `soft_earth` (Foreuse), `om_battant` (Boule), `cracked_wall` (Géante), `om_grille` (Ombre), `om_poussiere`
+(Hélicoptère). Le générateur (`tools/levelgen/outremonde_secrets.py`) la pose ; dans l'éditeur, c'est la case
+« Camouflé (dessiné comme la roche) » de ces objets.
+
+* **À l'œil, c'est de la roche.** `TerrainRenderer::prepare` cuit ses cases avec le terrain, dans la matière, le calque
+  et la végétation du solide le plus proche : les tuiles voisines continuent par-dessus (bords, joints, coins), rien ne
+  le distingue. L'objet ne se dessine pas tant qu'il est camouflé.
+* **Sa forme le trouve** : Mini qui y entre (à 2 px), la Foreuse qui y creuse une case, une Boule qui pousse le battant,
+  la Géante (ou une bombe) qui brise le mur, l'Ombre qui se glisse dans la grille, le rotor de l'Hélicoptère qui souffle
+  le nuage. Dès lors il se montre et s'ouvre comme avant : `GameRenderer` rend ses cases à la salle
+  (`TerrainRenderer::reveal`, les morceaux touchés cuits de nouveau). Pour la visite : à la suivante, il est de
+  nouveau caché.
+* **Le seul indice** : de temps en temps (toutes les 5 à 9 s, près de Nova seulement), un filet de poussière porté par un
+  courant d'air sort de ses côtés ouverts sur la salle (`secret_draught`, `data/effects/effects_extra.json`) ; des
+  bulles sous l'eau. Aucune icône, aucun son. La Boussole des secrets s'agite près des salles cachées (`kind: "cachee"`
+  dans `metadata.outremonde.rooms`), anciennes ou nouvelles.
+* **Rien d'autre ne change** : mêmes collisions, mêmes règles, aucune empreinte (tout est dans `update()`, l'affichage ;
+  `LevelEntity::camouflaged()` n'est dans aucun digest). `cosmic_tests "camouflage"` : mêmes empreintes pas à pas avec
+  et sans la prop.
+* **Les cartes** : une salle cachée n'est ni sur la carte de la pause ni sur la Grande carte tant que Nova n'y est pas
+  entrée, même avec la carte de sa région ; ensuite elle s'y montre avec une gemme dorée (contour doré sur la Grande
+  carte) et compte dans « Secrets trouvés » (panneau de la Grande carte, par région, sans total).
+
 ### Le lot 2 des recoins et les mécanismes des régions (2.244)
 
 **Recoins, lot 2** (`outremonde_secrets.poser_plus`, appelé à la fin de `poser`, d'un monde où le premier lot est posé :
@@ -1755,10 +1795,18 @@ Mer de nuages comprises, jusqu'à trois recoins de plus (deux dans les Nuages, u
 formes gagnées dans cette région ou avant** (Mini aux Racines, l'Hélicoptère dès les Nuages, la Boule dès les Sables,
 la Géante dès la Forge, la Foreuse dès les Conduits, le Poisson dès les Lacs) : jamais une forme qu'on ne peut pas encore
 avoir à cet endroit. Une forme peut revenir deux fois dans une salle. Dans une salle sur trois environ des régions à
-module, le premier est un secret dans le secret (des éclats au fond, pas de cœur). Le lot 2 se perche aussi jusqu'à trois
-tuiles au-dessus ou au-dessous de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres), ce
-qui donne leurs recoins au grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier
-(`"lot": 2` dans `outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+module, le premier est un secret dans le secret (des éclats au fond, pas de cœur ; jamais la Boule au fond : derrière la
+fente de Mini, sur deux tuiles de haut, elle ne passe pas son battant). Le lot 2 se perche aussi jusqu'à trois tuiles
+au-dessus de sa plateforme (`perche_haut` : un simple saut par-dessus les deux tuiles libres ; jamais au-dessous, où Nova
+ne descend pas, ni pour la Boule, qui saute trop bas et se perche comme au premier lot), ce qui donne leurs recoins au
+grand vide du haut des salles (la Forge au-dessus de sa lave, le ciel). Livré avec le premier (`"lot": 2` dans
+`outremonde_secrets_livres.txt`) ; il ne compte pas dans les trois du premier lot.
+
+**L'analyseur et les recoins** (`game/levels/LevelAnalyzer.cpp`, l'analyse seule, pas la simulation) : un `cracked_wall`
+est un mur pour qui n'a pas la Géante, sauf si une bombe du niveau l'atteint (le rayon de `BombEntity::blow`) ; un
+`current` montant plus vite que la nage, dans l'eau, ne se descend pas (les cuves du Poisson) ; la « combinaison » posée
+dans la Forge (`om_objet`) compte comme une combinaison de lave du niveau. Le test « secrets: every nook » parcourt ainsi
+tous les recoins jusqu'à la marche en jeu.
 
 **Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
 dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,
@@ -2578,7 +2626,8 @@ de sa cousine** de Drakonys (de 10 à 25 %, dans le sens de la bête) :
 | **Cerfrêne** | coureur, Racines suspendues | Drake coureur | plus léger (`weight` 0,85) : part plus vite (`accel` 1,2), bondit plus haut (saut 1,55 au lieu de 1,35), mais court moins vite (1,4 au lieu de 1,6) et s'essouffle plus tôt (endurance 85 au lieu de 100, revient à 40/s au lieu de 35) ; 5 PV au lieu de 6 |
 | **Grimpaud** | grimpeur, Racines suspendues | Drake grimpeur | grimpe plus vite (180 px/s au lieu de 150) et à moindre effort (16/s au lieu de 20), saute plus haut (1,2 au lieu de 1,05), mais lent et lourd au sol (vitesse 1,0 au lieu de 1,15, `accel` 0,85, `weight` 1,15) ; endurance 125 au lieu de 110 ; 7 PV |
 | **Cirrelle** | volante, Racines suspendues (montée de la Mer de nuages) | Wyverne | plane bien plus longtemps (`glide` 0,75 : sa descente 25 % plus lente), plus vite en vol plané (1,4 au lieu de 1,25), bat des ailes à moindre coût (20 au lieu de 25), mais chaque battement la monte moins (120 au lieu de 140) ; endurance 140 au lieu de 120, plus légère (`weight` 0,85) ; 5 PV |
-| **Ondoyelle** | nageuse, Lacs du dessous | Drake nageur | nage plus vite (305 px/s au lieu de 260) et vire plus sec (`accel` 1,2), endurance 120 au lieu de 100, mais chaque coup de queue coûte plus (12 au lieu de 10), lente sur la terre (0,85 au lieu de 1,0), saute moins (0,9), plus lourde (`weight` 1,15 : elle flotte moins) |
+| **Ondoyelle** | nageuse, Lacs du dessous | Drake nageur | nage plus vite (305 px/s au lieu de 260) et vire plus sec (`accel` 1,2), endurance 120 au lieu de 100, mais chaque coup de queue coûte plus (12 au lieu de 10), lente sur la terre (0,85 au lieu de 1,0), saute moins (0,9), plus lourde (`weight` 1,15 : elle flotte moins) ; (2.241) elle surfe (`surf`) : à la surface elle chevauche la houle et dévale ses pentes, et son coup de queue la fait passer à travers un courant ou un jet ; elle ne subit que la moitié des courants (`current` 0,5) |
+| **Plombeline** (2.241) | nageuse, Lacs du dessous (les abysses) | Drake nageur | une raie lourde sous un dôme de calcaire semé de perles ; elle plonge (`dive`) : laissée à elle-même elle garde sa profondeur, Bas l'envoie au fond ; elle ne subit qu'un quart des courants (`current` 0,25) et nage contre les plus forts (230 px/s) ; lente et lourde à terre (0,6, `weight` 1,6) ; 9 PV, endurance 140 ; attaques : Coup de dôme (charge), Remous, Morsure |
 
 * **Les réglages ajoutés au moteur** (`EnemyMount` : `accel`, `weight`, `glide`, [ENEMY_FORMAT.md](ENEMY_FORMAT.md)) : des
   multiplicateurs de la façon de bouger de sa catégorie (`game/player/MountFeel.h`, `mountFeel`). À 1, leur valeur par

@@ -29,7 +29,7 @@ struct RenderContext {
 /// (platforms, hazards, pickups, doors, zones, decor...).
 class LevelEntity {
 public:
-    explicit LevelEntity(const LevelObject& obj) : box(obj.rect), obj_(obj) {}
+    explicit LevelEntity(const LevelObject& obj) : box(obj.rect), obj_(obj), camo_(obj.prop<bool>("camoufle", false)) {}
     virtual ~LevelEntity() = default;
 
     const std::string& id() const { return obj_.id; }
@@ -73,6 +73,14 @@ public:
     /// 2.72: drawn over the players and the enemies (the raids' rising magma: nothing shows through it).
     virtual bool drawnOverActors() const { return false; }
 
+    /// Le camouflage (« camoufle », docs/OUTREMONDE.md « Les passages cachés »): a passage that only a form passes,
+    /// drawn as the rock of its room (TerrainRenderer bakes its cells with the solid around it) until its form opens or
+    /// goes through it; then it shows as it always did. Display only: its colliders and rules never change, it is in
+    /// no digest. uncover() is called by the object itself when its form acts on it (GameRenderer then gives its
+    /// cells back to the terrain).
+    bool camouflaged() const { return camo_; }
+    void uncover() { camo_ = false; }
+
     // ------------------------------------------- Horlogerie (simulation 23, game/gameplay/Clockwork.h)
     /// What of its state is not in its box (a clock, a spring, a phase): appended to the run's digest
     /// (simulationStateHash) only when not empty, so that every object of before keeps its digests.
@@ -104,6 +112,9 @@ public:
 
 protected:
     LevelObject obj_;
+
+private:
+    bool camo_ = false;  // display only (camouflaged())
 };
 
 }  // namespace cosmic

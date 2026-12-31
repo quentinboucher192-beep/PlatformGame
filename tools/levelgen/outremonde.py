@@ -69,6 +69,7 @@ import outremonde_secrets  # 2.243: the nooks a form alone reaches, in every roo
 import outremonde_mecaniques  # 2.244: the mechanisms of the regions of their own module, beside their rooms' own
 import outremonde_durcir  # chantier « plus dur » : le platforming des salles ordinaires, plus exigeant
 import outremonde_grilles  # grand monde, 800 rooms a region: the grids of the new bands
+import outremonde_armures_plans  # 2.244: the plans of the regions' armours and their materials
 
 options, proofs = sys.argv[1:], None  # proofs: where the types' declarations go
 if "--preuves" in options:
@@ -1349,6 +1350,20 @@ def trou(R, x, way):
     return (x - 6, R.Y0, x + HOLE_W + 7, R.F) if way == "n" else (x - 3, R.F - 6, x + HOLE_W + 3, R.F)
 
 
+_recoins_livres = {}
+
+
+def recoins_livres(rid):
+    """The objects of the recoins delivered in a room (outremonde_secrets_livres.txt), in tiles of the world: what no passage
+    added since may take."""
+    if not _recoins_livres:
+        _recoins_livres[None] = []
+        for r, items in outremonde_secrets._charger().get("salles", {}).items():
+            _recoins_livres[r] = [((x + ox) / T, (y + oy) / T, w / T, h / T) for item in items for o in item["objets"]
+                                  for x, y, w, h in [o["rect"]]]
+    return _recoins_livres.get(rid, ())
+
+
 def passe(R, zone, born=0):
     """A passage added since may take this zone of a room already there. Built by a type: the zone is free. A plain room
     laid before (R.posees) changes by its passage only, and nothing of it goes nor moves: the zone holds only what Nova
@@ -1356,6 +1371,9 @@ def passe(R, zone, born=0):
     the release of the recoins (RECOINS_ANCIENS), never in the wall's band of a recoin delivered."""
     if born > RECOIN_DEPUIS and any(r == R.id and touche_bande(bande(R, c), zone) for r, c in RECOINS_ANCIENS or ()):
         return False
+    if born >= len(DELIVERED) and any(x < zone[2] + 1 and zone[0] - 1 < x + w and y < zone[3] + 1 and zone[1] - 1 < y + h for x, y, w, h in recoins_livres(R.id)):
+        return False  # 800 salles par région: a recoin delivered (outremonde_secrets_livres.txt) stays clear (the passages
+        # delivered with it are where they were)
     if R.fiche:
         return R.free(*zone)
     if R.posees is None:  # of this very release: laid with its passages
@@ -2688,7 +2706,19 @@ def batir(rid):
         reserve_links(R)
         if rid in balises:
             poser_balise(R)
-        REGION_MODULES[region(rid)].batir(R, G)
+        # 800 salles par région: a room delivered is drawn by its module with the passages it was delivered with, as it was;
+        # those added since (a band under it) come after, by their stairs only (ouvrir_tard), like a plain room's.
+        # Its neighbours too (a module draws a room unlike those beside it): those of its release or before.
+        tous, voisines = (R.doors, R.holes), way.get(rid)
+        R.doors, R.holes = R.doors[:R.own[0]], R.holes[:R.own[1]]
+        if voisines is not None:
+            way[rid] = type(voisines)(n for n in voisines if age.get(n, 0) <= age[rid])
+        try:
+            REGION_MODULES[region(rid)].batir(R, G)
+        finally:
+            R.doors, R.holes = tous
+            if voisines is not None:
+                way[rid] = voisines
     elif rid in hidden:
         p = parent[rid]
         side_door = [side for side, _ in R.doors]
@@ -2910,6 +2940,7 @@ if drawn and "--freeze" in sys.argv:
              "and copy there what is printed. Nothing was written." % ", ".join(map(str, drawn)))
 # Étape 3: what only a form of Nova reaches (after everything else: no id before it changes).
 passages = outremonde_formes.lay(L, rooms, room_of, meta_rooms, (CW, CH), SEUIL)
+passages += [q for r in sorted(outremonde_lacs.PASSAGES) for q in outremonde_lacs.PASSAGES[r]]  # 2.241: the boxes of the forms in the grottoes of the drowned rooms of the Lacs
 
 # 2.193: the Onde énergétique, early on the open route (the third room after the Seuil), in a place left free, written here
 # and never edited once released: after everything else (the passages too) and without a draw, so that no released object moves nor changes id.
@@ -3331,6 +3362,8 @@ passages = passages + outremonde_secrets.poser(G)
 # 2.244 : les mécanismes des régions de leur propre module, après les recoins (ils n'en déplacent aucun) ; livrés dans
 # outremonde_mecaniques_livres.txt.
 outremonde_mecaniques.poser(G)
+# 2.244 : le plan de l'armure de chaque région ouverte et son matériau, après tout (ids nouveaux, rien ne bouge).
+print("armures : %s" % ", ".join("%s %d" % (r, len(v)) for r, v in sorted(outremonde_armures_plans.poser(G).items())))
 # Chantier « plus dur » (30 décembre) : le platforming des salles ordinaires, après tout le reste (outremonde_durcir.py).
 print("durcir : %s" % "; ".join("%s %s" % (r, ", ".join("%s %d" % kv for kv in sorted(n.items())))
                                  for r, n in sorted(outremonde_durcir.poser(G, _avant_recoins).items())))
@@ -3434,7 +3467,8 @@ for o in d["objects"]:
     o["id"] = rename.get(o["id"], o["id"])
     for key in ("doors", "waves", "targets"):  # targets (2.218): the levers of the den aim at its guardian
         if o.get("props", {}).get(key):
-            o["props"][key] = ",".join(rename.get(i, i) for i in o["props"][key].split(","))
+            v = o["props"][key]  # the game reads a string (propStr): a list (outremonde_mecaniques) is written as one
+            o["props"][key] = ",".join(rename.get(i, i) for i in (v if isinstance(v, list) else v.split(",")))
 for e in d["events"]:
     e["source"] = rename.get(e["source"], e["source"])
     for a in e["actions"]:
@@ -3546,7 +3580,7 @@ L.data = d
 # 800 salles par région: a piece of a band (« lacs_3.json ») left by an earlier run of a larger band is taken away, so that the
 # index (outremonde_monde.py, which follows « <région>_2 », « _3 »... while they are there) never takes it in.
 _ecrits = {nom for (_, nom), _f in zip(FICHIERS, mondes)}
-for _rid in ("sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries", "archipel", "ciel", "cristal", "coeur"):
+for _rid in ("nuages", "sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries", "archipel", "ciel", "cristal", "coeur"):
     for _n in range(2, 100):
         _nom = "%s_%d.json" % (_rid, _n)
         if _nom not in _ecrits and os.path.exists(os.path.join(ROOT, "data", "outremonde", _nom)):

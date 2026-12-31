@@ -113,9 +113,9 @@ const LevelObject* firstOf(const LevelData& l, const char* type, const char* key
 }
 }  // namespace
 
-TEST_CASE("outremonde objets: the catalogue — the 61 objects (2.242: the lava suit, the ember lantern; 2.24x: the Clé du Cœur, the plan of the teleporter), their icons, what the shops sell") {
+TEST_CASE("outremonde objets: the catalogue — the 74 objects (2.242: the lava suit, the ember lantern; 2.24x: the Clé du Cœur, the plan of the teleporter; 2.244: the glass, the twelve plans of the armours), their icons, what the shops sell") {
     const Catalogue& cat = Catalogue::jeu();
-    CHECK(cat.objets().size() == 61);
+    CHECK(cat.objets().size() == 74);
     std::set<std::string> ids;
     for (const Objet& o : cat.objets()) {
         CHECK(!o.id.empty());
@@ -1198,8 +1198,15 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
     v.w->eventObserver = [&](const std::string& src, const std::string& trig) {
         if (trig == "collected") collected.insert(src);
     };
+    // The creatures around her felled once her zone is awake (30 December: they see further and strike sooner): what this
+    // checks is the chest's shelter, a blow from them would make her invulnerable as well.
+    auto calme = [&] {
+        for (const auto& e : v.w->enemies())
+            if (e->alive() && distance(e->box.center(), v.w->player().center()) < 900.0f) e->kill(*v.w);
+    };
     // No key: it stays shut.
     v.settle(feet(*chest));
+    calme();
     const int purse = p.etat.bourse;
     v.step(1, Visite::press(Action::Interact));
     v.step(30);
@@ -1213,6 +1220,7 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
     CHECK(collected.contains(key->id));
     CHECK(p.etat.sac.compte("clebronze") == 1);
     v.settle(feet(*chest));
+    calme();
     v.step(360);
     CHECK(!v.w->player().invulnerable());
     v.step(1, Visite::press(Action::Interact));
@@ -1224,6 +1232,7 @@ TEST_CASE("outremonde objets: a chest opens with its key, stays open; an object 
     v.step(30);
     CHECK(collected.contains(chest->id));
     CHECK(p.etat.sac.compte("clebronze") == 0);
+    calme();  // its creatures put back as it opened
     v.step(static_cast<int>(outremonde::kCoffreAbri * 120.0f) - 60);
     CHECK(v.w->player().invulnerable());
     v.step(120);

@@ -12,6 +12,7 @@ namespace cosmic {
 
 class GameWorld;
 class Renderer;
+class ResourceManager;
 class UIContext;
 
 /// What the player has seen of the level (cells of the camera's view since the level began).
@@ -89,6 +90,9 @@ Color mapChestColor(const std::string& kind);
 /// The markers of a closed chest and of a key, outlined, centred on `m`, about 4 × `u` wide (the map and its legend).
 void drawMapChest(Renderer& r, Vec2 m, float u, Color c);
 void drawMapKey(Renderer& r, Vec2 m, float u, Color c);
+/// Les passages cachés: the gold gem of a hidden room found (ui/map/secret_gem.png, four frames of a glint), in `dst`
+/// (square), at `time` s. Nothing when the picture is missing.
+void drawSecretGem(Renderer& r, ResourceManager& res, const Rect& dst, float time);
 
 /// The map of the pause menu in `area`: only what was explored, with the checkpoints, the
 /// exit, the power tablets holding a power the player does not carry (a power left there in

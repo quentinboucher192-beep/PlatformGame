@@ -46,6 +46,7 @@ enum class Ordre : uint8_t {
     VifVerser = 50,   // one vif toward the next plate
     VifReparer = 51,  // every plate whole again
     VifPorter = 52,   // a: Armure
+    VifLier = 53,     // 2.244, a: Armure — the Unisson worn: this armour's effect joins it, or leaves it when it is already there
 };
 
 /// What an order on the bar of objects does (Ordre::Barre, its byte a).

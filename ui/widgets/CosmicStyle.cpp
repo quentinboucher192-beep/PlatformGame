@@ -13,6 +13,7 @@
 #include "engine/core/I18n.h"
 #include "engine/core/Json.h"
 #include "engine/core/Tasks.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/content/ContentDatabase.h"
@@ -48,10 +49,9 @@ void drawNova(UIContext& ui, const std::string& clip, float fps, float t, Vec2 c
     ui.r().drawTexture(*sheet, &src, Rect::fromCenter(c, {size, size}), tint, BlendMode::Alpha, flip);
 }
 
+/// A flat ellipse (a shadow): the disc of ui/hud_parts.png (radius 30 of its 64 px frame), stretched.
 void fillEllipse(UIContext& ui, Vec2 c, float rx, float ry, Color col) {
-    std::vector<Vec2> pts;
-    for (int i = 0; i < 20; ++i) pts.push_back({c.x + std::cos(i * kPi / 10) * rx, c.y + std::sin(i * kPi / 10) * ry});
-    ui.r().fillConvexPolygon(pts, col);
+    HudArt(ui.r(), ui.app().resources()).sprite("disque", Rect::fromCenter(c, {rx * 64.0f / 30.0f, ry * 64.0f / 30.0f}), col);
 }
 
 }  // namespace
@@ -112,27 +112,34 @@ void menuIcon(UIContext& ui, const std::string& id, const Rect& dst, float angle
     ui.r().drawTexture(*tex, &src, dst, tint, BlendMode::Alpha, false, false, angleDeg);
 }
 
-std::vector<Vec2> chamfer(const Rect& r, float cut) {
-    return {{r.x + cut, r.y}, {r.right(), r.y}, {r.right(), r.bottom() - cut}, {r.right() - cut, r.bottom()}, {r.x, r.bottom()}, {r.x, r.y + cut}};
+void chamferFill(UIContext& ui, const Rect& r, float cut, Color left, Color right) {
+    if (r.w <= 0.0f || r.h <= 0.0f) return;
+    HudArt art(ui.r(), ui.app().resources());
+    art.nineSlice("chanfrein", r, cut, right);
+    if (!(left == right)) art.nineSlice("chanfrein_rampe", r, cut, left);  // the left colour, fading out to the right
 }
 
-void fillPolyH(UIContext& ui, const std::vector<Vec2>& pts, Color left, Color right) {
-    if (pts.size() < 3) return;
-    float x0 = pts[0].x, x1 = pts[0].x;
-    for (const Vec2& p : pts) x0 = std::min(x0, p.x), x1 = std::max(x1, p.x);
-    const float op = ui.r().opacity();
-    std::vector<SDL_Vertex> v;
-    for (const Vec2& p : pts) {
-        Color c = Color::lerp(left, right, x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.0f);
-        v.push_back({{p.x, p.y}, {c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f * op}, {0, 0}});
-    }
-    std::vector<int> idx;
-    for (int i = 1; i + 1 < static_cast<int>(pts.size()); ++i) idx.insert(idx.end(), {0, i, i + 1});
-    ui.r().drawGeometry(nullptr, v, idx);
+void chamferRim(UIContext& ui, const Rect& r, float cut, Color c) {
+    if (r.w <= 0.0f || r.h <= 0.0f) return;
+    HudArt(ui.r(), ui.app().resources()).nineSlice("chanfrein_bord", r, cut, c);
 }
 
-void strokePoly(UIContext& ui, const std::vector<Vec2>& pts, Color c, float thickness) {
-    for (size_t i = 0; i < pts.size(); ++i) ui.r().drawLine(pts[i], pts[(i + 1) % pts.size()], c, thickness);
+void lightSweep(UIContext& ui, const Rect& r, float cx, float bw, float sk, Color c) {
+    if (r.h <= 0.0f || bw <= 0.0f) return;
+    // The band of the frame « bande », turned so that its top meets x cx + sk and its bottom x cx - sk.
+    const float angle = std::atan2(2.0f * sk, r.h);
+    const float len = std::hypot(r.h, 2.0f * sk) + 2.0f * bw;
+    const float w = 2.0f * bw * std::cos(angle);
+    HudArt(ui.r(), ui.app().resources())
+        .sprite("bande", Rect::fromCenter({cx, r.center().y}, {w, len}), c, BlendMode::Alpha, angle * 180.0f / kPi);
+}
+
+void diamond(UIContext& ui, Vec2 c, float half, Color fill, Color edge) {
+    if (half <= 0.5f) return;
+    HudArt art(ui.r(), ui.app().resources());
+    const Rect box = Rect::fromCenter(c, {half * 2.0f, half * 2.0f});
+    art.sprite("losange_plat", box, fill);
+    art.sprite("losange_bord", box, edge);
 }
 
 void badgePill(UIContext& ui, Vec2 c, int count, float h, Color fill) {
@@ -140,7 +147,7 @@ void badgePill(UIContext& ui, Vec2 c, int count, float h, Color fill) {
     const std::string t = count > 99 ? "99+" : std::to_string(count);
     const float px = h * 0.62f;
     const float w = std::max(h, ui.text().measure(t, FontFace::Bold, px).x + h * 0.6f);
-    ui.r().fillRoundedRect({c.x - w * 0.5f, c.y - h * 0.5f, w, h}, h * 0.5f, fill);
+    HudArt(ui.r(), ui.app().resources()).flat({c.x - w * 0.5f, c.y - h * 0.5f, w, h}, h * 0.5f, fill);
     ui.label(t, c, px / ui.scale(), Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
 }
 
@@ -157,15 +164,15 @@ bool plateButton(UIContext& ui, Anims& anims, const std::string& id, const Rect&
     rd.setOpacity(op * clamp01(appear * 1.5f));
     const Rect rr = r.translated({k * 16.0f * u + (1.0f - ea) * -120.0f * u, 0});
     const float cut = 16.0f * u;
-    const auto poly = chamfer(rr, cut);
+    HudArt art(rd, ui.app().resources());
     if (k > 0.01f) {  // glow of the focused plate
-        fillPolyH(ui, chamfer(rr.expanded(7.0f * u), cut * 1.2f), p.accent.withAlphaF(0.10f * k), p.accent.withAlphaF(0.02f * k));
-        fillPolyH(ui, chamfer(rr.expanded(3.5f * u), cut * 1.1f), p.accent.withAlphaF(0.16f * k), p.accent.withAlphaF(0.04f * k));
+        chamferFill(ui, rr.expanded(7.0f * u), cut * 1.2f, p.accent.withAlphaF(0.10f * k), p.accent.withAlphaF(0.02f * k));
+        chamferFill(ui, rr.expanded(3.5f * u), cut * 1.1f, p.accent.withAlphaF(0.16f * k), p.accent.withAlphaF(0.04f * k));
     }
-    fillPolyH(ui, poly, Color{16, 28, 62, 230}, Color{10, 18, 42, 190});
-    strokePoly(ui, poly, Color::lerp(kLine, p.accent, k), 2.0f * u);
+    chamferFill(ui, rr, cut, Color{16, 28, 62, 230}, Color{10, 18, 42, 190});
+    chamferRim(ui, rr, cut, Color::lerp(kLine, p.accent, k));
     // Accent cell at the left edge.
-    rd.fillRect({rr.x, rr.y + cut, 4.0f * u, rr.h - 2 * cut}, p.accent.withAlphaF(0.35f + 0.65f * k));
+    art.flat({rr.x, rr.y + cut, 4.0f * u, rr.h - 2 * cut}, 0.0f, p.accent.withAlphaF(0.35f + 0.65f * k));
     if (k > 0.01f) rd.drawGlow({rr.x + 2.0f * u, rr.center().y}, 18.0f * u, p.accent.withAlphaF(0.35f * k));
     // Sweep of light over the focused plate.
     if (k > 0.5f && !m.reduced) {
@@ -173,9 +180,7 @@ bool plateButton(UIContext& ui, Anims& anims, const std::string& id, const Rect&
         if (ph < 0.6f) {
             const float cx = rr.x - rr.w * 0.3f + (ph / 0.6f) * rr.w * 1.6f, bw = rr.w * 0.15f, sk = rr.h * 0.35f;
             rd.pushClip(rr);
-            const Color hi = Color::white().withAlphaF(0.16f * k), lo = Color::white().withAlpha(0);
-            fillPolyH(ui, {{cx - bw + sk, rr.y}, {cx + sk, rr.y}, {cx - sk, rr.bottom()}, {cx - bw - sk, rr.bottom()}}, lo, hi);
-            fillPolyH(ui, {{cx + sk, rr.y}, {cx + bw + sk, rr.y}, {cx + bw - sk, rr.bottom()}, {cx - sk, rr.bottom()}}, hi, lo);
+            lightSweep(ui, rr, cx, bw, sk, Color::white().withAlphaF(0.16f * k));
             rd.popClip();
         }
     }
@@ -191,7 +196,7 @@ bool plateButton(UIContext& ui, Anims& anims, const std::string& id, const Rect&
         if (tw / thh > th.w / th.h) src.w = thh * th.w / th.h, src.x = (tw - src.w) * 0.5f;
         else src.h = tw * th.h / th.w, src.y = (thh - src.h) * 0.5f;
         rd.drawTexture(*p.thumb, &src, th);
-        rd.drawRect(th, Color::white().withAlphaF(0.15f + 0.25f * k), std::max(1.0f, u));
+        art.rim(th, 0.0f, Color::white().withAlphaF(0.15f + 0.25f * k), std::max(1.0f, u));
         right = th.x - 12.0f * u;
     } else {
         ui.label("›", {right - (1.0f - k) * 8.0f * u, rr.center().y}, fsz(ui, 22, u), p.accent.withAlphaF(k), Align::Right, FontFace::Bold,
@@ -219,10 +224,10 @@ bool plateButton(UIContext& ui, Anims& anims, const std::string& id, const Rect&
     }
     if (p.big && p.progress >= 0.0f) {
         const Rect bar{x0, rr.y + 72.0f * u, std::min(200.0f * u, room), 5.0f * u};
-        rd.fillRoundedRect(bar, bar.h * 0.5f, Color{255, 255, 255, 30});
+        art.flat(bar, bar.h * 0.5f, Color{255, 255, 255, 30});
         if (p.progress > 0.0f) {
             Rect fill{bar.x, bar.y, std::max(bar.h, bar.w * clamp01(p.progress)), bar.h};
-            rd.fillGradientH(fill, kGold, Color{255, 154, 64, 255});
+            art.gradientH(fill, kGold, Color{255, 154, 64, 255});
         }
     }
     if (!p.feature.empty()) ui.newBadge(id, rr, p.feature, true, true);
@@ -246,11 +251,9 @@ bool diamondButton(UIContext& ui, Anims& anims, const std::string& id, Vec2 c, f
     Renderer& rd = ui.r();
     const float hd = half * (0.86f + 0.14f * k) * pop;
     const Color acc = d.danger ? kRed : kGold;
-    const std::vector<Vec2> pts{{c.x, c.y - hd}, {c.x + hd, c.y}, {c.x, c.y + hd}, {c.x - hd, c.y}};
     if (k > 0.01f) rd.drawGlow(c, hd * 1.9f, acc.withAlphaF(0.30f * k));
     const Color fill = Color::lerp(Color{12, 20, 46, 205}, d.danger ? Color{70, 20, 28, 230} : Color{60, 48, 20, 218}, k);
-    rd.fillConvexPolygon(pts, fill);
-    strokePoly(ui, pts, Color::lerp(kLine, acc, k), 2.0f * u);
+    diamond(ui, c, hd, fill, Color::lerp(kLine, acc, k));
     const float is = 34.0f * u * (1.0f + 0.1f * k) * pop;
     menuIcon(ui, d.icon, Rect::fromCenter(c, {is, is}));
     bool fresh = !d.feature.empty() && ui.newBadge(id, hit, d.feature, false);
@@ -268,10 +271,11 @@ void HoloCard::begin(UIContext& ui, const Rect& r, float t, float u, const Motio
     r_ = r;
     reduced_ = m.reduced;
     Renderer& rd = ui.r();
-    rd.drawRoundedRect(r.expanded(3.0f * u), 17.0f * u, Color{94, 224, 255, 26}, 6.0f * u);
-    rd.fillRoundedRect(r, 14.0f * u, Color{10, 18, 42, 190});
+    HudArt art(rd, ui.app().resources());
+    art.rim(r.expanded(3.0f * u), 17.0f * u, Color{94, 224, 255, 26}, 6.0f * u);
+    art.panel(r, 14.0f * u, Color{10, 18, 42, 190});
     rd.drawGlow(r.center(), r.w * 0.45f, Color{94, 224, 255, 18});
-    rd.drawRoundedRect(r, 14.0f * u, Color{94, 224, 255, 115}, std::max(1.0f, u));
+    art.rim(r, 14.0f * u, Color{94, 224, 255, 115}, std::max(1.0f, u));
     const float p = clamp01((t - t0_) / 0.45f);
     float sy = 1.0f;
     if (!m.reduced && p < 1.0f) sy = p < 0.4f ? 0.02f + (1.04f - 0.02f) * applyEase(Ease::OutCubic, p / 0.4f) : 1.04f - 0.04f * ((p - 0.4f) / 0.6f);
@@ -281,10 +285,11 @@ void HoloCard::begin(UIContext& ui, const Rect& r, float t, float u, const Motio
 
 void HoloCard::end(UIContext& ui, float t) {
     Renderer& rd = ui.r();
+    HudArt art(rd, ui.app().resources());
     const float step = std::max(3.0f, r_.h / 80.0f);
-    for (float y = r_.y + 2.0f; y < r_.bottom() - 2.0f; y += step) rd.fillRect({r_.x + 2.0f, y, r_.w - 4.0f, 1.0f}, Color{255, 255, 255, 9});
+    for (float y = r_.y + 2.0f; y < r_.bottom() - 2.0f; y += step) art.flat({r_.x + 2.0f, y, r_.w - 4.0f, 1.0f}, 0.0f, Color{255, 255, 255, 9});
     const float p = clamp01((t - t0_) / 0.45f);
-    if (!reduced_ && p < 1.0f) rd.fillRect(r_, Color::white().withAlphaF((1.0f - p) * 0.35f), BlendMode::Additive);
+    if (!reduced_ && p < 1.0f) art.flat(r_, 0.0f, Color::white().withAlphaF((1.0f - p) * 0.35f), BlendMode::Additive);
     rd.popClip();
 }
 
@@ -338,6 +343,7 @@ Orbit orbitOf(float cx, float top, float u) { return {cx, top + 110.0f * u, 330.
 }  // namespace
 
 void TitleLogo::drawOrbit(UIContext& ui, float cx, float top, float u, float t, const Motion& m, bool back) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rd = ui.r();
     const Orbit o = orbitOf(cx, top, u);
     const int dots = m.particles <= 0 ? 60 : 120;
@@ -348,7 +354,7 @@ void TitleLogo::drawOrbit(UIContext& ui, float cx, float top, float u, float t, 
         if (b != back) continue;
         const float tw = 0.35f + 0.35f * std::sin(t * 3.0f + i * 0.7f);
         const float s = (back ? 2.0f : 3.0f) * u;
-        rd.fillRect({p.x - s * 0.5f, p.y - s * 0.5f, s, s}, back ? Color{120, 170, 255, 255}.withAlphaF(tw * 0.5f) : Color{170, 235, 255, 255}.withAlphaF(tw));
+        art.dot(p, s * 0.6f, back ? Color{120, 170, 255, 255}.withAlphaF(tw * 0.5f) : Color{170, 235, 255, 255}.withAlphaF(tw));
     }
     const float speed = 0.55f;
     const int trail = m.particles <= 0 ? 0 : m.particles == 1 ? 16 : 34;
@@ -358,11 +364,11 @@ void TitleLogo::drawOrbit(UIContext& ui, float cx, float top, float u, float t, 
         const Vec2 p = o.at(tk * speed, &b);
         if (b != back) continue;
         if (back) {
-            rd.fillRect({p.x - u, p.y - u, 2.0f * u, 2.0f * u}, Color{180, 220, 255, 255}.withAlphaF(fade * 0.35f));
+            art.dot(p, 1.2f * u, Color{180, 220, 255, 255}.withAlphaF(fade * 0.35f));
         } else {
             const float s = (3.0f * fade + 1.0f) * u;
             const Vec2 j{std::sin(tk * 40.0f) * 3.0f * u, std::cos(tk * 33.0f) * 3.0f * u};
-            rd.fillRect({p.x + j.x - s * 0.5f, p.y + j.y - s * 0.5f, s, s}, Color{255, 230, 160, 255}.withAlphaF(fade * 0.9f));
+            art.dot(p + j, s * 0.6f, Color{255, 230, 160, 255}.withAlphaF(fade * 0.9f));
         }
     }
     bool b = false;
@@ -375,6 +381,7 @@ void TitleLogo::drawOrbit(UIContext& ui, float cx, float top, float u, float t, 
 }
 
 void TitleLogo::draw(UIContext& ui, float cx, float top, float u, float t, const Motion& m) {
+    HudArt art(ui.r(), ui.app().resources());
     i18n::Verbatim name;  // the game's name, never translated (single letters either)
     Renderer& rd = ui.r();
     TextRenderer& tr = ui.text();
@@ -421,14 +428,13 @@ void TitleLogo::draw(UIContext& ui, float cx, float top, float u, float t, const
         letters({0, 0});
         // Chrome: white at the top, a dark blue band at the middle, light below (multiplied).
         const float y0 = midY - S * 0.40f, y1 = midY + S * 0.40f, mid = y0 + (y1 - y0) * 0.48f;
-        rd.fillGradientV({0, y0, box.w, mid - y0}, Color{255, 255, 255, 255}, Color{200, 239, 255, 255}, BlendMode::Multiply);
-        rd.fillGradientV({0, mid, box.w, (y1 - mid) * 0.5f}, Color{44, 92, 168, 255}, Color{94, 200, 255, 255}, BlendMode::Multiply);
-        rd.fillGradientV({0, mid + (y1 - mid) * 0.5f, box.w, (y1 - mid) * 0.5f + S * 0.2f}, Color{94, 200, 255, 255}, Color{232, 251, 255, 255},
-                         BlendMode::Multiply);
+        art.gradientV({0, y0, box.w, mid - y0}, Color{255, 255, 255, 255}, Color{200, 239, 255, 255}, BlendMode::Multiply);
+        art.gradientV({0, mid, box.w, (y1 - mid) * 0.5f}, Color{44, 92, 168, 255}, Color{94, 200, 255, 255}, BlendMode::Multiply);
+        art.gradientV({0, mid + (y1 - mid) * 0.5f, box.w, (y1 - mid) * 0.5f + S * 0.2f}, Color{94, 200, 255, 255}, Color{232, 251, 255, 255}, BlendMode::Multiply);
         if (!m.reduced) {  // a light sweeping the word
             const float sx = (std::fmod(t * 0.45f, 1.6f) - 0.3f) * box.w;
-            rd.fillGradientH({sx - 60.0f * u, 0, 60.0f * u, box.h}, Color{255, 255, 255, 0}, Color{255, 255, 255, 215}, BlendMode::Additive);
-            rd.fillGradientH({sx, 0, 60.0f * u, box.h}, Color{255, 255, 255, 215}, Color{255, 255, 255, 0}, BlendMode::Additive);
+            art.gradientH({sx - 60.0f * u, 0, 60.0f * u, box.h}, Color{255, 255, 255, 0}, Color{255, 255, 255, 215}, BlendMode::Additive);
+            art.gradientH({sx, 0, 60.0f * u, box.h}, Color{255, 255, 255, 215}, Color{255, 255, 255, 0}, BlendMode::Additive);
         }
         rd.setOpacity(op);
         rd.setTargetRaw(prev);
@@ -583,9 +589,10 @@ void PlanetBackdrop::update(UIContext& ui, float dt, const Motion& m) {
 }
 
 void PlanetBackdrop::render(UIContext& ui, Vec2 warpCenter, float veilRight, float u, const Motion& m) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rd = ui.r();
     const float W = ui.screenW(), H = ui.screenH();
-    rd.fillRect({0, 0, W, H}, Color{5, 8, 20, 255});
+    art.flat({0, 0, W, H}, 0.0f, Color{5, 8, 20, 255});
     if (!planets_.empty()) {
         const Planet& p = planets_[std::clamp(current_, 0, static_cast<int>(planets_.size()) - 1)];
         ResourceManager& res = ui.app().resources();
@@ -597,15 +604,15 @@ void PlanetBackdrop::render(UIContext& ui, Vec2 warpCenter, float veilRight, flo
             for (float x = -off; x < W; x += w) rd.drawTexture(*tex, nullptr, {std::floor(x), 0, std::ceil(w) + 1.0f, h}, p.layers[i].second);
         }
     }
-    rd.fillGradientV({0, 0, W, H * 0.3f}, Color{4, 6, 14, 150}, Color{4, 6, 14, 0});
-    rd.fillGradientV({0, H * 0.65f, W, H * 0.35f}, Color{4, 6, 14, 0}, Color{4, 6, 14, 190});
-    rd.fillGradientH({0, 0, std::max(1.0f, veilRight), H}, Color{4, 8, 20, 200}, Color{4, 8, 20, 0});
+    art.gradientV({0, 0, W, H * 0.3f}, Color{4, 6, 14, 150}, Color{4, 6, 14, 0});
+    art.gradientV({0, H * 0.65f, W, H * 0.35f}, Color{4, 6, 14, 0}, Color{4, 6, 14, 190});
+    art.gradientH({0, 0, std::max(1.0f, veilRight), H}, Color{4, 8, 20, 200}, Color{4, 8, 20, 0});
     // Motes twinkling (stretched into streaks during the jump).
     for (const auto& mo : motes_) {
         const Color c = Color{200, 240, 255, 255}.withAlphaF(0.25f + 0.35f * std::sin(clock_ * 2.0f + mo.p));
         const float x = mo.x * W / 1280.0f, y = mo.y * H / 720.0f;
-        if (speed_ > 2.0f && !m.reduced) rd.fillRect({x, y, mo.s * speed_ * 2.0f * u, 1.2f * u}, c);
-        else rd.fillRect({x, y, mo.s * u, mo.s * u}, c);
+        if (speed_ > 2.0f && !m.reduced) art.line({x, y + 0.6f * u}, {x + mo.s * speed_ * 2.0f * u, y + 0.6f * u}, 1.2f * u, c);
+        else art.dot({x + mo.s * u * 0.5f, y + mo.s * u * 0.5f}, mo.s * u * 0.6f, c);
     }
     if (warpT_ >= 0.0f) {
         const float wu = (clock_ - warpT_) / kWarp, a = std::sin(std::min(1.0f, wu) * kPi);
@@ -615,17 +622,17 @@ void PlanetBackdrop::render(UIContext& ui, Vec2 warpCenter, float veilRight, flo
             for (int i = 0; i < n; ++i) {
                 const float ang = i * 2.399f, r0 = (60.0f + std::fmod(i * 53.0f + clock_ * 1400.0f, 700.0f)) * u, len = (40.0f + a * 260.0f) * u;
                 const Vec2 d{std::cos(ang), std::sin(ang)};
-                rd.drawLine(warpCenter + d * r0, warpCenter + d * (r0 + len), Color{190, 230, 255, 255}.withAlphaF(a * 0.6f), 1.5f * u,
-                            BlendMode::Additive);
+                art.line(warpCenter + d * r0, warpCenter + d * (r0 + len), 1.5f * u, Color{190, 230, 255, 255}.withAlphaF(a * 0.6f), BlendMode::Additive);
             }
-            if (fl > 0.0f) rd.fillRect({0, 0, W, H}, Color::white().withAlphaF(fl * 0.85f));
+            if (fl > 0.0f) art.flat({0, 0, W, H}, 0.0f, Color::white().withAlphaF(fl * 0.85f));
         } else if (fl > 0.0f) {
-            rd.fillRect({0, 0, W, H}, Color{4, 6, 14, 255}.withAlphaF(fl * 0.9f));  // a fade, no flash
+            art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, 255}.withAlphaF(fl * 0.9f));  // a fade, no flash
         }
     }
 }
 
 void PlanetBackdrop::drawNames(UIContext& ui, Vec2 c, float maxW, float fontRef, float u) {
+    HudArt art(ui.r(), ui.app().resources());
     if (planets_.empty()) return;
     TextRenderer& tr = ui.text();
     const std::string sep = "  ·  ";
@@ -652,7 +659,7 @@ void PlanetBackdrop::drawNames(UIContext& ui, Vec2 c, float maxW, float fontRef,
         st.color = on ? p.color : Color{200, 210, 235, 190};
         if (on) st.glow = 12.0f * u, st.glowColor = p.color.withAlpha(90);
         tr.draw(p.name, {x, c.y}, st);
-        if (on) ui.r().fillRect({x, c.y + px * 0.75f, w * cycle, 2.0f * u}, p.color);
+        if (on) art.flat({x, c.y + px * 0.75f, w * cycle, 2.0f * u}, 0.0f, p.color);
         x += w;
         if (i + 1 < planets_.size()) {
             st.glow = 0.0f;
@@ -666,14 +673,15 @@ void PlanetBackdrop::drawNames(UIContext& ui, Vec2 c, float maxW, float fontRef,
 // ------------------------------------------------------------------- runner
 
 void Runner::draw(UIContext& ui, float x0, float x1, float novaX, float groundY, float u, float t, const Motion& m) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rd = ui.r();
     const float w = x1 - x0;
-    rd.fillGradientH({x0, groundY, w * 0.3f, 2.0f * u}, Color{94, 224, 255, 0}, Color{94, 224, 255, 178});
-    rd.fillGradientH({x0 + w * 0.3f, groundY, w * 0.7f, 2.0f * u}, Color{94, 224, 255, 178}, Color{94, 224, 255, 50});
+    art.gradientH({x0, groundY, w * 0.3f, 2.0f * u}, Color{94, 224, 255, 0}, Color{94, 224, 255, 178});
+    art.gradientH({x0 + w * 0.3f, groundY, w * 0.7f, 2.0f * u}, Color{94, 224, 255, 178}, Color{94, 224, 255, 50});
     if (!m.reduced)
         for (int i = 0; i < 14; ++i) {
             const float dx = std::fmod(std::fmod(i * w / 12.0f - t * 260.0f * u, w) + w, w);
-            if (dx > 26.0f * u && dx < w - 26.0f * u) rd.fillRect({x0 + dx, groundY + 6.0f * u, 26.0f * u, 2.0f * u}, Color{94, 224, 255, 115});
+            if (dx > 26.0f * u && dx < w - 26.0f * u) art.flat({x0 + dx, groundY + 6.0f * u, 26.0f * u, 2.0f * u}, 0.0f, Color{94, 224, 255, 115});
         }
     float lift = 0.0f;
     std::string clip = "run";
@@ -694,8 +702,7 @@ void Runner::draw(UIContext& ui, float x0, float x1, float novaX, float groundY,
     const float lp = (t - landT_) / 0.5f;
     if (lp >= 0.0f && lp < 1.0f && m.particles > 0)
         for (float d : {-1.0f, 1.0f})
-            rd.fillCircle({novaX + d * (20.0f + lp * 40.0f) * u, groundY - 4.0f * u - lp * 10.0f * u}, (6.0f + lp * 8.0f) * u,
-                          Color{200, 230, 255, 255}.withAlphaF((1.0f - lp) * 0.5f));
+            art.dot({novaX + d * (20.0f + lp * 40.0f) * u, groundY - 4.0f * u - lp * 10.0f * u}, (6.0f + lp * 8.0f) * u, Color{200, 230, 255, 255}.withAlphaF((1.0f - lp) * 0.5f));
 }
 
 }  // namespace cosmic::cstyle

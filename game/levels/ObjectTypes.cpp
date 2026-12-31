@@ -609,6 +609,35 @@ std::vector<ObjectTypeInfo> build() {
         add(t);
     }
     {
+        // Simulation 55: a crystal that grows back (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_regrow";
+        t.name = "Cristal repoussant";
+        t.category = ObjCategory::Terrain;
+        t.defaultSize = {32, 64};
+        t.editorColor = {120, 235, 190, 255};
+        t.props = {pFloat("regrow", "Repousse après (s)", 4, 1, 20, 0.5f, "Il clignote sa dernière seconde ; jamais sur quelqu'un")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal solide qu'un seul coup brise, mais qui repousse peu après : il faut passer avant.";
+        add(t);
+    }
+    {
+        // Simulation 55: the chiming crystals struck in order (game/gameplay/entities/CrystalEntities.h).
+        ObjectTypeInfo t;
+        t.id = "crystal_chime";
+        t.name = "Cristal chantant";
+        t.category = ObjCategory::Interactive;
+        t.defaultSize = {24, 40};
+        t.editorColor = {170, 160, 250, 255};
+        t.props = {pStr("group", "Groupe", "a", PropType::String, "Les cristaux d'un même groupe se frappent ensemble"),
+                   pInt("order", "Rang (encoches)", 1, 1, 9, "Frappés dans l'ordre 1, 2, 3… ; un coup hors de son tour les éteint tous"),
+                   pStr("targets", "Cibles (ids)", "", PropType::ObjectRef, "Ouvertes pour de bon quand tout le groupe chante")};
+        t.assets = {"sprites/objects/cristaux_cavernes.png"};
+        t.help = "Un cristal suspendu, qu'on traverse, qui sonne quand on le frappe (épée, Dash, Onde, boomerang…). Frappés "
+                 "dans l'ordre de leurs encoches, les cristaux de son groupe ouvrent leurs cibles.";
+        add(t);
+    }
+    {
         // Simulation 50: the lava suit lying in a level (game/gameplay/entities/LavaSuitEntity.h, game/player/LavaSuit.h).
         ObjectTypeInfo t;
         t.id = "lava_suit";
@@ -980,11 +1009,22 @@ std::vector<ObjectTypeInfo> build() {
         t.category = ObjCategory::Zones;
         t.defaultSize = {256, 128};
         t.editorColor = {150, 220, 255, 255};
-        t.props = {pEnum("dir", "Sens", "right", {"right", "left", "up", "down"},
-                         {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas"}),
+        // 2.241 (simulation 54): the whirlpools (cw, ccw: round its middle, « pull » towards it) and the jets (« on », « off »).
+        t.props = {pEnum("dir", "Sens", "right", {"right", "left", "up", "down", "cw", "ccw"},
+                         {"Vers la droite", "Vers la gauche", "Vers le haut", "Vers le bas", "Tourbillon (sens horaire)",
+                          "Tourbillon (sens inverse)"}),
                    pFloat("speed", "Force (px/s)", 120, 10, 600, 10, "Ajoutée au mouvement de Nova : on peut lutter contre"),
+                   pFloat("pull", "Tourbillon : aspiration", 0.35f, 0, 1, 0.05f, "0 : il fait tourner ; 1 : il tire droit vers son centre"),
+                   pFloat("on", "Jet : durée du jet (s)", 0, 0, 20, 0.1f, "0 : le courant ne s'arrête jamais"),
+                   pFloat("off", "Jet : pause (s)", 0, 0, 20, 0.1f, "Entre deux jets"),
+                   pFloat("warn", "Jet : bulles avant le jet (s)", 0.6f, 0, 5, 0.1f, "Des bulles l'annoncent"),
+                   pFloat("phase", "Jet : décalage (part du cycle)", 0, 0, 1, 0.05f, "Pour décaler plusieurs jets"),
                    pBool("active", "Actif", true)};
-        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans.";
+        // 2.241: its textures (tools/assetgen/environment/whirlpools.py, current_flow.py).
+        t.assets = {"animations/whirlpool.json", "animations/current_flow.json"};
+        t.help = "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et "
+                 "les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. "
+                 "Actions : Activer, Désactiver, Basculer.";
         add(t);
     }
     {
@@ -1438,6 +1478,10 @@ std::vector<PaletteEntry> buildPalette() {
     add("Glace qui fond", "melt_ice");
     add("Sol qui s'efface", "vanish_floor");
     add("Courant", "current");
+    add("Courant fort", "current", {{"speed", 260}});
+    add("Tourbillon", "current", {{"dir", "cw"}, {"speed", 160}, {"pull", 0.35}});
+    add("Tourbillon aspirant", "current", {{"dir", "ccw"}, {"speed", 180}, {"pull", 0.8}});
+    add("Jet d'eau", "current", {{"dir", "up"}, {"speed", 320}, {"on", 1.2}, {"off", 1.8}, {"warn", 0.6}});
     add("Clé rouge", "color_key", {{"color", "red"}});
     add("Porte à clé rouge", "key_door", {{"color", "red"}});
     add("Portail", "portal");
@@ -1456,6 +1500,8 @@ std::vector<PaletteEntry> buildPalette() {
     add("Cristal résistant", "crystal_block");
     add("Gros cristal (5 coups)", "crystal_block", {{"hits", 5}}, {48, 96});
     add("Cristal fondant", "crystal_melt");
+    add("Cristal repoussant", "crystal_regrow");
+    add("Cristal chantant", "crystal_chime");
     add("Bombe", "bomb");
     add("Zone d'obscurité", "dark_zone");
     add("Circuit logique", "circuit");

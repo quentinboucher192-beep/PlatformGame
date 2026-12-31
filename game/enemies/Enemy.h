@@ -82,6 +82,8 @@ public:
     void freeze(float seconds);
     bool frozen() const { return frozenTimer_ > 0.0f; }
     bool slowed() const { return slowTimer_ > 0.0f; }
+    /// 2.244 (simulation 52, L'Outremonde's Conque): a creature that is not a boss goes at half its speed for `seconds`.
+    void slowDown(float seconds);
 
     /// A double of a guardian (« Reflets », 2.19): it never chooses an attack, it copies
     /// those of `original`; it lives `life` seconds (0 = until a hit breaks it).
@@ -275,6 +277,10 @@ public:
     float eggProgress() const { return inEgg() && eggTotal_ > 0.0f ? 1.0f - eggTimer_ / eggTotal_ : 0.0f; }
     /// It flies now: its definition says so, but its egg falls and lies on the floor (deadly liquids reach it).
     bool flies() const { return def_.flying && state_ != EnemyState::Egg; }
+
+    /// Simulation 54 (CurrentEntity): carried `d` px by a current, through what it collides with as it moves; a rising one
+    /// holds its fall.
+    void drift(GameWorld& w, Vec2 d);
 
     bool alive() const { return state_ != EnemyState::Dead; }
     bool dormant() const { return state_ == EnemyState::Dormant; }

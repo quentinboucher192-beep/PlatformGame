@@ -178,7 +178,7 @@ void Enemy::sense(GameWorld& w) {
         Vec2 eye = box.center() + Vec2{0, -box.h * 0.25f};
         los = w.physics().lineOfSight(eye, playerPos_);
     }
-    playerVisible_ = p.alive() && !p.respawning() && inRange && los && (def_.isBoss || !p.unseen(w.formesReglages()));
+    playerVisible_ = p.alive() && !p.respawning() && inRange && los && (def_.isBoss || (!p.unseen(w.formesReglages()) && p.voile <= 0));
     // Player motion, for the bosses' predictions (smoothed, per fixed step).
     if (havePlayerPos_) {
         Vec2 v = (playerPos_ - lastPlayerPos_) * 120.0f;
@@ -798,6 +798,15 @@ void Enemy::enterPhase(GameWorld& w, int next) {
     w.emit(objectId_, "bossPhase", {{"phase", phase_ + 1}});
 }
 
+void Enemy::drift(GameWorld& w, Vec2 d) {
+    if (skyborne() || state_ == EnemyState::Egg) return;
+    MoveOptions opt;
+    opt.isEnemy = true;
+    opt.dropThrough = dropThrough_;
+    w.physics().move(box, d, opt);
+    if (d.y < 0.0f) vel.y = std::min(vel.y, 0.0f);
+}
+
 void Enemy::applyPhysics(GameWorld& w, float dt) {
     MoveOptions opt;
     opt.isEnemy = true;
@@ -1129,6 +1138,11 @@ void Enemy::freeze(float seconds) {
     if (state_ == EnemyState::Dead || state_ == EnemyState::Dormant || state_ == EnemyState::Egg) return;  // 2.107: an egg
     if (def_.isBoss) slowTimer_ = std::max(slowTimer_, seconds);
     else frozenTimer_ = std::max(frozenTimer_, seconds);
+}
+
+void Enemy::slowDown(float seconds) {
+    if (def_.isBoss || state_ == EnemyState::Dead || state_ == EnemyState::Dormant || state_ == EnemyState::Egg) return;
+    slowTimer_ = std::max(slowTimer_, seconds);
 }
 
 void Enemy::update(GameWorld& w, float dt) {

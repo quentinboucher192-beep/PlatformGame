@@ -307,7 +307,12 @@ public:
     /// L'Outremonde: the core of a light holds her Ombre this step (LightEntity sets it, stepFormes reads it).
     bool lit = false;
     float waterTop = 0.0f;  // 2.168: the surface of the water she is in (inWater), for a swimming creature
-    bool waterLeap = false;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
+    bool waterLeap = false;
+    /// Simulation 54: the slope of that surface under her (dy/dx, > 0: going down to the right), for a mount that surfs.
+    float waterSlope = 0.0f;
+    /// Simulation 54 (CurrentEntity): the share of a current's push she takes: her mount's (EnemyMount::current), none
+    /// during the tail stroke of one that surfs (it goes through a current or a jet); 1 on foot.
+    float currentShare() const;  // lot E (2.236): that surface is the top of a bubble (no bank there): Jump at it leaps out
     /// Simulation 50 (game/player/LavaSuit.h): she wears the lava suit (kept by the world for the whole run), and she is in a
     /// pool of lava this step (set by the world, as inWater: she swims there while the reserve lasts).
     bool lavaSuit = false;
@@ -318,6 +323,10 @@ public:
     /// 2.242 (L'Outremonde, « lanterne_braise »): under the lava her light reaches about 15 tiles instead of 5. Display only
     /// (never hashed, never read by the simulation).
     bool lanterneBraise = false;
+    /// 2.244 (simulation 56, L'Outremonde's armours: set and counted down by outremonde::Partie, steps of 1/120 s): the
+    /// Chaudronne's steam hides her (no creature but a guardian sees her: Enemy::sense), and while the Facette shines a
+    /// creature's shot that touches her goes back at its shooter (EnemyShots::touch).
+    int voile = 0, reflet = 0;
     /// L'Outremonde, « lanterne » (the Cartographe's, in the bag): her light reaches about 14 tiles all around, the dark
     /// of the Galeries de poussière pushed back. Display only (never hashed, never read by the simulation).
     bool lanterne = false;

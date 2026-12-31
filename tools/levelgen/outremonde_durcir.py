@@ -1,8 +1,8 @@
 """Un platforming plus dur dans les salles ordinaires de L'Outremonde (le chantier « plus dur », 30 décembre).
 
 outremonde.py appelle poser(G, premier) une fois, quand tout le reste est posé (les salles, Garnir, les recoins des formes,
-les mécanismes des régions) : ce qui est fait ici vient après tout. `premier` : le premier objet des recoins et des
-mécanismes, qui ne sont jamais touchés (ils sont livrés tels quels, et ce qui les entoure ne s'en approche pas).
+les mécanismes des régions, les plans des armures) : ce qui est fait ici vient après tout. `premier` : le premier objet
+des recoins ; ni eux ni rien de posé après eux n'est touché (ils sont livrés tels quels, et rien d'ici ne s'en approche).
 
 Dans chaque salle ordinaire (« salle », sans type du catalogue, ni cachée), avec son propre hasard (« durcir » + la salle) :
   * les branches (oneway) rapetissent : un saut plus juste, des sauts plus longs entre elles ;

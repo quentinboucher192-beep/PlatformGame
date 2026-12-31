@@ -109,6 +109,8 @@
     "seat": 0.52,
     "accel": 1.2,
     "weight": 1.15,
+    "current": 0.5,
+    "surf": true,
     "attacks": [
       {
         "name": "Jet d'eau",
