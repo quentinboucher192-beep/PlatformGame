@@ -611,12 +611,19 @@ bool Partie::utiliser(GameWorld& w, uint8_t lequel, int slot) {
             dire(w, "Les cœurs sont déjà pleins.");
             return false;
         }
-        p.heal(u == "soin" ? 1 : p.maxHealth());
+        // Simulation 57: poisoned, a vial heals half (Player::vialHeal; the great vial: half of the hearts missing).
+        const bool empoisonnee = p.poisoned();
+        const int soigne = p.vialHeal(u == "soin" ? 1 : p.maxHealth() - p.health);
         etat.sante = p.health;  // now: a stone of return used in the same pause leaves no step to note it
         w.playSound("sounds/collect_orb.wav", p.center(), 0.8f, 0.9f);
         w.particles().emit("heal", p.center(), 1.0f);
-        w.particles().emit("heal_hearts", p.center(), 1.0f);
-        dire(w, u == "soin" ? "Fiole de soin : +1 cœur." : "Grande fiole : tous les cœurs.");
+        if (soigne > 0) w.particles().emit("heal_hearts", p.center(), 1.0f);
+        if (empoisonnee)
+            dire(w, soigne > 1    ? std::format("Empoisonnée : la fiole ne soigne que +{} cœurs.", soigne)
+                    : soigne == 1 ? std::string("Empoisonnée : la fiole ne soigne que +1 cœur.")
+                                  : std::string("Empoisonnée : la fiole ne soigne qu'un demi-cœur (la suivante le complète)."));
+        else
+            dire(w, u == "soin" ? "Fiole de soin : +1 cœur." : "Grande fiole : tous les cœurs.");
     } else if (u == "vie") {
         if (etat.vies >= kViesMax) {
             dire(w, std::format("Tu as déjà {} vies.", kViesMax));

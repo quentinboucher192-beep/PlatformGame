@@ -16,6 +16,7 @@
 #include "game/gameplay/BeamRenderer.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/gameplay/LiquidBody.h"
+#include "game/gameplay/Afflictions.h"
 
 namespace cosmic {
 
@@ -432,6 +433,7 @@ void Enemy::fireSpiral(GameWorld& w, const AttackDef& a) {
         p.life = 4.0f;
         p.light = hasLiche_ ? lightColor() : def_.lightColor;  // 2.57: the Liche's souls burn with its phase
         p.knockback = a.knockback;
+        afflictShot(p, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
         p.hitEffect = a.hitEffect.empty() ? "projectile_burst" : a.hitEffect;
         w.spawnProjectile(p);
     }
@@ -451,8 +453,7 @@ void Enemy::guardianActive(GameWorld& w, float dt) {
     d.type = DamageType::Projectile;
     d.source = box.center();
     d.knockback = a.knockback;
-    d.slow = a.slow;
-    d.slowDuration = a.slowDuration;
+    afflictFrom(d, a, w);  // its slow (simulation 57: its paralysis, poison, burn)
     const float t = attackClock_;
     switch (a.type) {
         case AttackType::Tracker: {
@@ -501,6 +502,7 @@ void Enemy::guardianActive(GameWorld& w, float dt) {
                 s.life = 3.5f;
                 s.light = {200, 255, 150, 255};
                 s.knockback = 120.0f;
+                afflictShot(s, a, w, false);  // simulation 57: its slow, paralysis, poison, burn (none before)
                 s.hitEffect = "acid_burst";
                 w.spawnProjectile(s);
             }

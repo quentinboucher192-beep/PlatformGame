@@ -382,6 +382,12 @@
     "min": 0.0,
     "type": "int"
    },
+   "burn": {
+    "default": "0",
+    "max": 6.0,
+    "min": 0.0,
+    "type": "number"
+   },
    "burstInterval": {
     "default": "0.3",
     "max": 3.0,
@@ -584,6 +590,12 @@
    "pierceWalls": {
     "default": "false",
     "type": "bool"
+   },
+   "poison": {
+    "default": "0",
+    "max": 12.0,
+    "min": 0.0,
+    "type": "number"
    },
    "projectile": {
     "default": "drone_bolt",
@@ -4804,6 +4816,8 @@
    "bubbles",
    "bubbles_deep",
    "bubbles_rising",
+   "burn_embers",
+   "burn_steam",
    "burrow_dirt",
    "cave_drips",
    "charge_hit",
@@ -4898,6 +4912,7 @@
    "phase_shatter",
    "player_death",
    "player_hit",
+   "poison_bubbles",
    "poison_puff",
    "pollen_drift",
    "portal_burst",
@@ -5100,6 +5115,9 @@
    "sounds/boss_roar_fire.wav",
    "sounds/boss_roar_ice.wav",
    "sounds/bounce.wav",
+   "sounds/burn_hit.wav",
+   "sounds/burn_out.wav",
+   "sounds/burn_tick.wav",
    "sounds/burrow.wav",
    "sounds/charge_loop.wav",
    "sounds/charge_ready.wav",
@@ -5151,6 +5169,8 @@
    "sounds/orbit_flames.wav",
    "sounds/player_death.wav",
    "sounds/player_hurt.wav",
+   "sounds/poison_hit.wav",
+   "sounds/poison_tick.wav",
    "sounds/portal.wav",
    "sounds/pound_dive.wav",
    "sounds/pound_impact.wav",

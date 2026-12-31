@@ -868,6 +868,18 @@ sans jamais être raccourcie par un coup plus faible ; elle passe dans la simula
 replays, la coopération et le bot de raid. Le HUD l'affiche (« Paralysée 2 s ») comme la malédiction. La « salle » de l'onde
 est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleurs, l'arène du combat ou 640 px de chaque côté.
 
+**Le poison et la brûlure** (simulation 57, « des boss plus durs », `game/gameplay/Afflictions.h`) : deux effets de plus
+qu'une attaque déclare dans sa fiche, à côté de `slow` et `stun`. Le **poison** (`poison`, 0 à 12 s) coûte un cœur toutes les
+2 s, jamais le dernier, et pendant ce temps une fiole de soin ne soigne que la moitié (`Player::vialHeal` : le demi-cœur
+passe à la fiole suivante ; la grande fiole, la moitié des cœurs qui manquent) : il punit le soin. La **brûlure** (`burn`,
+0 à 6 s) coûte un cœur toutes les 0,75 s et peut tuer ; l'eau (nager, plonger) l'éteint aussitôt, rien ne s'enflamme dans
+l'eau. Ni l'armure, ni le bouclier, ni le clignotement d'après un coup ne les arrêtent. Depuis la même version, la
+paralysie et ces deux effets passent par toutes les attaques et leurs tirs (avant : la paralysie d'un `slam` seulement).
+L'écran les montre d'un coup d'œil : une rangée d'icônes animées sous les cœurs, avec les secondes qui restent
+(`ui/afflictions.png`, `tools/assetgen/environment/ui_afflictions.py`, ×4 avec `--scale 4 --out DIR`), Nova teintée (vert,
+orange, bleu, jaune), un son (`poison_hit`, `poison_tick`, `burn_hit`, `burn_tick`, `burn_out` :
+`tools/assetgen/audio/sfx/afflictions.py`), et une ligne « Poison et brûlure » dans « Ce qui vous touche ».
+
 * Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` (`nuages()`), les planches
   `tools/assetgen/characters/outremonde_{virebise,piqueciel,tonnebond}.py`, le croissant `bise` sur sa propre planche
   (`tools/assetgen/outremonde_projectiles_nuages.py`).
@@ -1825,6 +1837,22 @@ jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'écl
   son départ (le Triple saut l'atteint aussi) ; cinq tuiles libres sous chaque marche (rien ne coupe une montée) ; rien
   devant une porte, sous un trou, sur une balise, un recoin, un passage des formes ni là où naît une créature.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_mecaniques_livres.txt` et posés de nouveau tels quels.
+
+**Un platforming plus dur** (`tools/levelgen/outremonde_durcir.py`, `poser(G, premier)`, appelé par `outremonde.py` en
+tout dernier, après les mécanismes) : dans chaque salle ordinaire de toutes les régions (ni typée, ni cachée), avec son
+propre hasard, les branches rapetissent (des sauts plus justes et plus longs), certaines s'effritent, suivent un rythme
+ou glissent d'un bord à l'autre de leur ancienne place, et des bandes de pointes coupent le sol libre sous les sauts
+(un appui sûr entre deux, une bande jamais plus large que ce qu'un saut franchit). Le dosage (`NIVEAU`) monte avec la
+région et la profondeur : les Racines restent abordables (branches un peu plus courtes, bandes de 3), le fond devient
+exigeant (branches de 2 tuiles, bandes de 5 à 6 qui ôtent 2 PV, une branche sur deux qui cède, rythme ou glisse).
+
+* Rien n'est ajouté qui porterait Nova plus haut ou plus loin qu'avant : une plateforme reste dans sa place d'avant.
+  Les recoins des formes, les mécanismes, les objets gardés, les portes, les trous, les balises, les places livrées et ce
+  qui se tient sur une branche ne bougent pas : aucun id livré ne change.
+* Chaque salle durcie passe l'accès (`outremonde_preuve.py tout --salles … --acces-seul`) ; une salle qu'une preuve
+  refuse va dans `EPARGNEES` et revient à sa version d'avant.
+* `python3 tools/levelgen/outremonde_durcir.py mesure data/outremonde` : par région, l'écart moyen des sauts, la largeur
+  moyenne des plateformes, les pièges et les tuiles de pointes.
 
 ### Les réglages des formes (Admin › Config › Formes de Nova)
 

@@ -782,7 +782,7 @@ above
 quake
 stun
 lanterne
-# 2.241 : noms des morceaux de la planche du HUD (engine/rendering/HudArt.cpp, ui/hud_parts.png), jamais montrés
+# 2.241 : noms des clips de la planche du HUD (assets/animations/hud_parts.json : HudArt::sprite, nineSlice), jamais montrés
 coche
 croix
 disque

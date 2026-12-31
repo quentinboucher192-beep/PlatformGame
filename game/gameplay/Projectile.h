@@ -111,6 +111,9 @@ struct Projectile {
     float knockback = 140.0f;
     float slow = 0.0f;             // see DamageInfo::slow
     float slowDuration = 0.0f;
+    float stun = 0.0f;             // simulation 57: see DamageInfo::stun, poison, burn (an enemy's shot)
+    float poison = 0.0f;
+    float burn = 0.0f;
     float explosionRadius = 0.0f;  // > 0: explodes on impact (bombs)
     int bounces = 0;               // > 0: bounces off the scenery instead of exploding (plasma bomb)
     bool spin = false;             // drawn spinning instead of aligned with the velocity
