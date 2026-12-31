@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <memory>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Scene.h"
@@ -47,15 +48,15 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         ui.inputEnabled = g_.app.topScene() == this && !leaving_;
         const float W = ui.screenW(), H = ui.screenH();
-        Renderer& r = ui.r();
-        r.fillRect({0, 0, W, H}, Color{4, 6, 14, 255});
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, 255});
         ui.pushId("contribscene");
         const float pad = ui.s(24);
         const Rect panel{pad, pad, W - 2.0f * pad, H - 2.0f * pad};
-        r.fillRoundedRect(panel, ui.s(14), Color{10, 16, 34, 255});
-        r.drawRoundedRect(panel, ui.s(14), Color{94, 224, 255, 60}, std::max(1.0f, ui.s(1.5f)));
+        art.panel(panel, ui.s(14), Color{10, 16, 34, 255});
+        art.rim(panel, ui.s(14), Color{94, 224, 255, 60}, std::max(1.0f, ui.s(1.5f)));
         const float ip = ui.s(20);
         const float titleH = ui.s(36), bh = ui.s(44);
         const Rect title{panel.x + ip, panel.y + ip * 0.6f, panel.w - 2.0f * ip, titleH};

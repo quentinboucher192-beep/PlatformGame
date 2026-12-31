@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <exception>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
@@ -172,7 +174,7 @@ std::string loadingMoment(double seconds) {
 }
 
 bool drawLoadingScreen(UIContext& ui, const LoadingView& v, const std::string& id) {
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const uint64_t frames = gPieces.frames + 1;
     gPieces = LoadingPieces{};
@@ -180,7 +182,7 @@ bool drawLoadingScreen(UIContext& ui, const LoadingView& v, const std::string& i
     gPieces.fraction = std::clamp(v.fraction, 0.0f, 1.0f);
     gPieces.step = v.step;
     gPieces.error = v.error;
-    r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{6, 9, 20, 255});
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{6, 9, 20, 255});
 
     const float margin = std::max(16.0f, ui.s(28));
     const float panelW = std::max(ui.s(200), std::min(ui.screenW() - 2.0f * margin, ui.s(760)));
@@ -254,10 +256,10 @@ bool drawLoadingScreen(UIContext& ui, const LoadingView& v, const std::string& i
     } else {
         // The bar: what is done of the whole loading (the steps and the steps simulated).
         const Rect bar{x, y, inner, barH};
-        r.fillRoundedRect(bar, barH * 0.5f, Color{4, 7, 18, 255});
-        r.drawRoundedRect(bar, barH * 0.5f, th.border, std::max(1.0f, ui.s(1.2f)));
+        art.panel(bar, barH * 0.5f, Color{4, 7, 18, 255});
+        art.rim(bar, barH * 0.5f, th.border, std::max(1.0f, ui.s(1.2f)));
         const float k = std::clamp(v.fraction, 0.0f, 1.0f);
-        if (k > 0.0f) r.fillRoundedRect({bar.x, bar.y, std::max(barH, bar.w * k), bar.h}, barH * 0.5f, th.accent);
+        if (k > 0.0f) art.panel({bar.x, bar.y, std::max(barH, bar.w * k), bar.h}, barH * 0.5f, th.accent);
         gPieces.items.push_back({"bar", bar});
         y += barH + ui.s(12);
         // Under it: the step under way on the left, the percentage on the right.

@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/screens/CosmeticFx.h"
 #include "ui/widgets/Glyphs.h"
@@ -43,13 +45,14 @@ void drawNova(GameServices& g, const std::string& suitLook, float t, const Rect&
 
 /// The title's chip centred in `box`, gold (2.43: a server title in its colour; its font smaller when the text is long).
 void drawTitleChip(UIContext& ui, const Rect& box, const std::string& text, bool on, Color gold = kGold) {
+    HudArt art(ui.r(), ui.app().resources());
     float fs = fz(ui, std::min(14.0f, box.h / ui.s(1.0f) * 0.42f));
     fs = std::max(ui.fitFont(text, FontFace::Bold, fs, box.w - ui.s(18), 0.8f), 11.5f / ui.s(1.0f));
     float w = std::min(box.w - ui.s(4), ui.text().measure(text, FontFace::Bold, ui.s(fs)).x + ui.s(16));
     Rect r = Rect::fromCenter(box.center(), {w, ui.s(fs) + ui.s(10)});
     Color col = on ? gold : ui.theme().textDim;
-    ui.r().fillRoundedRect(r, r.h * 0.5f, col.withAlpha(28));
-    ui.r().drawRoundedRect(r, r.h * 0.5f, col.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
+    art.panel(r, r.h * 0.5f, col.withAlpha(28));
+    art.rim(r, r.h * 0.5f, col.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
     ui.label(ui.elide(text, FontFace::Bold, fs, r.w - ui.s(10)), r.center(), fs, col, Align::Center, FontFace::Bold, VAlign::Middle);
 }
 
@@ -64,24 +67,25 @@ Color prizeColor(const ChallengePrize& p) {
 
 /// « Top N » in a small gold badge at the top right corner of `tile` (2.43).
 void drawTopMark(UIContext& ui, const Rect& tile, int n) {
+    HudArt art(ui.r(), ui.app().resources());
     const std::string t = "Top " + std::to_string(n);
     const float fs = fz(ui, 11.5f);
     const float w = ui.text().measure(t, FontFace::Bold, ui.s(fs)).x + ui.s(10), h = ui.s(fs) + ui.s(6);
     Rect b{tile.right() - w - ui.s(3), tile.y + ui.s(3), w, h};
-    ui.r().fillRoundedRect(b.expanded(std::max(1.0f, ui.s(1.5f))), h * 0.5f, Color{8, 12, 26, 255});
-    ui.r().fillRoundedRect(b, h * 0.5f, kGold);
+    art.panel(b.expanded(std::max(1.0f, ui.s(1.5f))), h * 0.5f, Color{8, 12, 26, 255});
+    art.panel(b, h * 0.5f, kGold);
     ui.label(t, b.center(), fs, Color{60, 40, 0, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
 }
 
 /// A finish flag in a disc (« avoir fini le niveau »), centred on `c`.
 void drawFinishMark(UIContext& ui, Vec2 c, float radius) {
-    Renderer& r = ui.r();
-    r.fillCircle(c, radius + std::max(1.0f, ui.s(1.5f)), Color{8, 12, 26, 255});
-    r.fillCircle(c, radius, kCyan);
+    HudArt art(ui.r(), ui.app().resources());
+    art.dot(c, radius + std::max(1.0f, ui.s(1.5f)), Color{8, 12, 26, 255});
+    art.dot(c, radius, kCyan);
     const float k = radius / 7.0f;
     Color ink{8, 40, 56, 255};
-    r.drawLine({c.x - 2.6f * k, c.y - 4.0f * k}, {c.x - 2.6f * k, c.y + 4.2f * k}, ink, std::max(1.2f, 1.4f * k));
-    r.fillTriangle({c.x - 2.0f * k, c.y - 4.0f * k}, {c.x + 4.0f * k, c.y - 1.9f * k}, {c.x - 2.0f * k, c.y + 0.4f * k}, ink);
+    art.line({c.x - 2.6f * k, c.y - 4.0f * k}, {c.x - 2.6f * k, c.y + 4.2f * k}, std::max(1.2f, 1.4f * k), ink);
+    art.spike({c.x - 2.0f * k, c.y - 1.8f * k}, {c.x + 4.0f * k, c.y - 1.9f * k}, 4.4f * k, ink);  // the flag
 }
 
 /// The size of a title's chip text in a tile `h` high.
@@ -89,30 +93,24 @@ float titleFont(const UIContext& ui, float h) { return fz(ui, std::min(14.0f, h 
 
 /// A medal of the tier's colour (the mark of a tile), centred on `c`.
 void drawTierMark(UIContext& ui, Vec2 c, float radius, int tier) {
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     Color col = challengeTierColor(tier);
-    r.fillCircle(c, radius + std::max(1.0f, ui.s(1.5f)), Color{8, 12, 26, 255});
-    r.fillCircle(c, radius, col);
+    art.dot(c, radius + std::max(1.0f, ui.s(1.5f)), Color{8, 12, 26, 255});
+    art.dot(c, radius, col);
     // A medal: a star struck in it, a darker shade of the tier's colour.
     Color ink{static_cast<uint8_t>(col.r * 0.55f), static_cast<uint8_t>(col.g * 0.55f), static_cast<uint8_t>(col.b * 0.55f), 255};
-    Vec2 pts[10];
-    for (int i = 0; i < 10; ++i) {
-        float a = -1.5707963f + static_cast<float>(i) * 0.6283185f;
-        float rr = (i % 2 == 0 ? 0.68f : 0.3f) * radius;
-        pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 10; ++i) r.fillTriangle(c, pts[i], pts[(i + 1) % 10], ink);
+    art.sprite("etoile", c, 0.68f * radius * 64.0f / 30.0f, ink);  // tips at 30 px of the frame
 }
 
 /// A green tick in a dark disc (« obtenu »), centred on `c`.
 void drawObtainedMark(UIContext& ui, Vec2 c, float radius) {
-    Renderer& r = ui.r();
-    r.fillCircle(c, radius + std::max(1.0f, ui.s(1.5f)), Color{8, 12, 26, 255});
-    r.fillCircle(c, radius, kGreen);
+    HudArt art(ui.r(), ui.app().resources());
+    art.dot(c, radius + std::max(1.0f, ui.s(1.5f)), Color{8, 12, 26, 255});
+    art.dot(c, radius, kGreen);
     float k = radius / 7.0f;
     Color ink{10, 40, 18, 255};
-    r.drawLine({c.x - 3.6f * k, c.y + 0.2f * k}, {c.x - 1.0f * k, c.y + 2.8f * k}, ink, std::max(1.5f, 1.9f * k));
-    r.drawLine({c.x - 1.0f * k, c.y + 2.8f * k}, {c.x + 3.8f * k, c.y - 2.6f * k}, ink, std::max(1.5f, 1.9f * k));
+    art.line({c.x - 3.6f * k, c.y + 0.2f * k}, {c.x - 1.0f * k, c.y + 2.8f * k}, std::max(1.5f, 1.9f * k), ink);
+    art.line({c.x - 1.0f * k, c.y + 2.8f * k}, {c.x + 3.8f * k, c.y - 2.6f * k}, std::max(1.5f, 1.9f * k), ink);
 }
 
 }  // namespace
@@ -264,6 +262,7 @@ Color challengeTierColor(int tier) {
 
 void drawCosmeticPreview(GameServices& g, const CosmeticItem& it, const Rect& box, float time, bool unlocked) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     Color tint = unlocked ? Color::white() : Color{255, 255, 255, 110};
     // 2.59: a creation of the server carries its look (else found by its reference).
@@ -282,15 +281,15 @@ void drawCosmeticPreview(GameServices& g, const CosmeticItem& it, const Rect& bo
         float scale = box.h / 80.0f;
         float rad = std::max(ui.s(5), box.h * 0.5f - kAvatarFrameMargin * scale - ui.s(1));
         Vec2 c{box.center().x, box.center().y + kAvatarFrameMargin * scale * 0.25f};
-        r.fillCircle(c, rad, Color{24, 34, 60, 255});
+        art.dot(c, rad, Color{24, 34, 60, 255});
         drawAvatarFrame(r, c, rad, it.look, scale, time, made);
-        if (!unlocked) r.fillRect(box, Color{11, 18, 38, 100});
+        if (!unlocked) art.flat(box, 0.0f, Color{11, 18, 38, 100});
     } else if (it.category == "title") {
         drawTitleChip(ui, box, it.isDefault ? std::string("Sans titre") : it.look, unlocked, it.color.empty() ? kGold : titleColor(it.color));
     } else if (it.category == "victory") {
         r.pushClip(box);
         drawVictoryFx(r, it.look, {box.center().x, box.bottom() - box.h * 0.04f}, std::fmod(time, 1.6f) + 0.3f, false, box.h / 105.0f, made);
-        if (!unlocked) r.fillRect(box, Color{11, 18, 38, 100});
+        if (!unlocked) art.flat(box, 0.0f, Color{11, 18, 38, 100});
         r.popClip();
     }
 }
@@ -302,50 +301,19 @@ bool exclusiveItem(const CosmeticItem& it) { return it.serverMade() || it.challe
 Color exclusiveColor() { return {255, 204, 112, 255}; }
 
 void drawExclusiveAura(UIContext& ui, const Rect& box, float radius, float spread) {
+    HudArt art(ui.r(), ui.app().resources());
     if (spread < 1.0f || box.w <= 1.0f || box.h <= 1.0f) return;
     const float t = ui.time();
-    // A slow breath (about 2.7 s), and a brighter part that goes round the thumbnail.
+    // A slow breath (about 2.7 s).
     const float pulse = 0.62f + 0.38f * std::sin(t * 2.3f);
     const Color c = exclusiveColor();
     radius = std::clamp(radius, 0.0f, std::min(box.w, box.h) * 0.5f);
-    constexpr int kSeg = 6;
-    const Vec2 centers[4] = {{box.right() - radius, box.y + radius},
-                             {box.right() - radius, box.bottom() - radius},
-                             {box.x + radius, box.bottom() - radius},
-                             {box.x + radius, box.y + radius}};
-    const float starts[4] = {-kPi / 2, 0, kPi / 2, kPi};
-    // Kept from a call to the next (the interface draws on one thread): no allocation per frame.
-    static std::vector<SDL_Vertex> v;
-    static std::vector<int> idx;
-    v.clear();
-    idx.clear();
-    auto vtx = [](Vec2 p, Color col) {
-        SDL_Vertex x{};
-        x.position = {p.x, p.y};
-        x.color = {col.r / 255.0f, col.g / 255.0f, col.b / 255.0f, col.a / 255.0f};
-        return x;
-    };
-    const float total = 4.0f * (kSeg + 1);
-    for (int k = 0; k < 4; ++k)
-        for (int i = 0; i <= kSeg; ++i) {
-            const float a = starts[k] + (kPi / 2) * static_cast<float>(i) / kSeg;
-            const Vec2 dir{std::cos(a), std::sin(a)};
-            const float u = static_cast<float>(k * (kSeg + 1) + i) / total;
-            const float shimmer = 0.7f + 0.3f * std::sin((u - t * 0.18f) * 2.0f * kPi);
-            const float alpha = std::clamp(150.0f * pulse * shimmer, 0.0f, 255.0f);
-            // The glow fades from the thumbnail's edge to `spread` beyond it (never further).
-            v.push_back(vtx(centers[k] + dir * radius, c.withAlpha(static_cast<uint8_t>(alpha))));
-            v.push_back(vtx(centers[k] + dir * (radius + spread), c.withAlpha(0)));
-        }
-    const int n = static_cast<int>(v.size() / 2);
-    for (int i = 0; i < n; ++i) {
-        const int a = i * 2, b = ((i + 1) % n) * 2;
-        idx.insert(idx.end(), {a, b, b + 1, a, b + 1, a + 1});
-    }
-    ui.r().drawGeometry(nullptr, v, idx);
+    // The glow fades from the thumbnail's edge to `spread` beyond it (never further): the frame « halo » of
+    // ui/hud_parts.png, a 9-slice whose border is the spread.
+    art.nineSlice("halo", box.expanded(spread), spread, c.withAlpha(static_cast<uint8_t>(std::clamp(150.0f * pulse, 0.0f, 255.0f))));
     // Its edge, crisp, on the thumbnail's border.
     const float line = std::max(1.0f, ui.s(1.2f));
-    ui.r().drawRoundedRect(box.expanded(std::min(spread, line)), radius + std::min(spread, line), c.withAlphaF(0.32f + 0.4f * pulse), line);
+    art.rim(box.expanded(std::min(spread, line)), radius + std::min(spread, line), c.withAlphaF(0.32f + 0.4f * pulse), line);
 }
 
 std::string challengeOriginText(const std::string& kind, const std::string& period, const std::string& date) {
@@ -420,7 +388,7 @@ void ExclusiveTip::offer(const Rect& tile, std::string name, std::string text, b
 void ExclusiveTip::draw(GameServices& g) {
     if (text_.empty()) return;
     UIContext& ui = g.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const float W = ui.screenW(), H = ui.screenH();
     const float pad = ui.s(14);
     const float fsName = 17, fsText = fz(ui, 15);
@@ -438,9 +406,9 @@ void ExclusiveTip::draw(GameServices& g) {
     box.y = std::clamp(box.y, ui.s(8), std::max(ui.s(8), H - h - ui.s(8)));
     box.x = std::clamp(box.x, ui.s(8), std::max(ui.s(8), W - w - ui.s(8)));
     const Color c = reserve_ ? ui.theme().textDim : exclusiveColor();
-    r.fillRoundedRect(box.expanded(ui.s(1)), ui.s(12), Color{2, 4, 10, 200});
-    r.fillRoundedRect(box, ui.s(11), Color{10, 15, 32, 250});
-    r.drawRoundedRect(box, ui.s(11), c.withAlphaF(0.9f), std::max(1.0f, ui.s(1.6f)));
+    art.panel(box.expanded(ui.s(1)), ui.s(12), Color{2, 4, 10, 200});
+    art.panel(box, ui.s(11), Color{10, 15, 32, 250});
+    art.rim(box, ui.s(11), c.withAlphaF(0.9f), std::max(1.0f, ui.s(1.6f)));
     float y = box.y + pad;
     if (!name_.empty()) {
         const float nf = std::max(ui.fitFont(name_, FontFace::Bold, fsName, inner, 0.75f), 11.5f / ui.s(1.0f));
@@ -484,7 +452,7 @@ float ChallengeRewardRow::width(GameServices& g, const std::vector<const Cosmeti
 const CosmeticItem* ChallengeRewardRow::draw(GameServices& g, const std::string& idPrefix, const std::vector<const CosmeticItem*>& items, float x,
                                              float y, float h, float maxW, const std::string& feature) {
     UIContext& ui = g.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     tip_ = nullptr;
     tipPrize_ = -1;
     newDue_ = false;
@@ -512,12 +480,12 @@ const CosmeticItem* ChallengeRewardRow::draw(GameServices& g, const std::string&
         if (ui.newBadge(name, tile, "challenges.prizes", false, true)) newDue_ = true;
         const bool focused = ui.focused(name);
         const Color tc = prizeColor(pz.prize);
-        r.fillRoundedRect(tile, ui.s(9), pz.won ? Color{14, 34, 30, 245} : Color{11, 18, 38, 245});
+        art.panel(tile, ui.s(9), pz.won ? Color{14, 34, 30, 245} : Color{11, 18, 38, 245});
         // 2.60: an exclusive item's aura, between its preview and the tile's border (inside the tile).
         if (pz.exclusive) drawExclusiveAura(ui, tile.expanded(-ui.s(5)), ui.s(6), ui.s(4));
         drawCosmeticPreview(g, pz.item, tile.expanded(-ui.s(5)), ui.time(), pz.won || pz.prize.serverMade());
         Color border = focused || hovered ? ui.theme().accent : pz.won ? kGreen.withAlpha(210) : tc.withAlphaF(0.75f);
-        r.drawRoundedRect(tile, ui.s(9), border, std::max(1.0f, ui.s(focused || hovered ? 2.2f : 1.4f)));
+        art.rim(tile, ui.s(9), border, std::max(1.0f, ui.s(focused || hovered ? 2.2f : 1.4f)));
         // The mark of its condition on the top right corner, « obtenu » on the bottom right one.
         const float mr = std::max(ui.s(5.5f), h * 0.11f);
         if (pz.prize.condition == "tier") drawTierMark(ui, {tile.right() - mr * 0.55f, tile.y + mr * 0.55f}, mr, pz.prize.value);
@@ -542,7 +510,7 @@ const CosmeticItem* ChallengeRewardRow::draw(GameServices& g, const std::string&
         const bool got = cosmeticUnlocked(*it, p);
         const int tier = challengeRewardTier(*it);
         const Color tc = challengeTierColor(tier);
-        r.fillRoundedRect(tile, ui.s(9), got ? Color{14, 34, 30, 245} : Color{11, 18, 38, 245});
+        art.panel(tile, ui.s(9), got ? Color{14, 34, 30, 245} : Color{11, 18, 38, 245});
         // 2.60: a reward of the challenges is exclusive: its aura, inside the tile.
         if (exclusiveItem(*it)) drawExclusiveAura(ui, tile.expanded(-ui.s(5)), ui.s(6), ui.s(4));
         drawCosmeticPreview(g, *it, tile.expanded(-ui.s(5)), ui.time(), got);
@@ -551,12 +519,12 @@ const CosmeticItem* ChallengeRewardRow::draw(GameServices& g, const std::string&
             auto [have, need] = cosmeticChallengeProgress(*it, p);
             if (have > 0 && need > 0) {
                 Rect bar{tile.x + ui.s(7), tile.bottom() - ui.s(7), tile.w - ui.s(14), std::max(2.0f, ui.s(3))};
-                r.fillRoundedRect(bar, bar.h * 0.5f, Color{40, 52, 80, 255});
-                r.fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(have) / static_cast<float>(need), bar.h}, bar.h * 0.5f, tc);
+                art.panel(bar, bar.h * 0.5f, Color{40, 52, 80, 255});
+                art.panel({bar.x, bar.y, bar.w * static_cast<float>(have) / static_cast<float>(need), bar.h}, bar.h * 0.5f, tc);
             }
         }
         Color border = focused || hovered ? ui.theme().accent : got ? kGreen.withAlpha(210) : tc.withAlphaF(0.55f);
-        r.drawRoundedRect(tile, ui.s(9), border, std::max(1.0f, ui.s(focused || hovered ? 2.2f : 1.4f)));
+        art.rim(tile, ui.s(9), border, std::max(1.0f, ui.s(focused || hovered ? 2.2f : 1.4f)));
         // The tier's medal on the top right corner, « obtenu » on the bottom right one.
         const float mr = std::max(ui.s(5.5f), h * 0.11f);
         drawTierMark(ui, {tile.right() - mr * 0.55f, tile.y + mr * 0.55f}, mr, tier);
@@ -574,7 +542,7 @@ void ChallengeRewardRow::drawTooltip(GameServices& g) {
     if (tipPrize_ >= 0 && tipPrize_ < static_cast<int>(prizes_.size())) return drawPrizeTooltip(g, prizes_[static_cast<size_t>(tipPrize_)]);
     if (!tip_) return;
     UIContext& ui = g.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const CosmeticItem& it = *tip_;
     const CosmeticProgress p = g.cosmeticProgress();
     const bool got = cosmeticUnlocked(it, p);
@@ -618,9 +586,9 @@ void ChallengeRewardRow::drawTooltip(GameServices& g) {
     if (box.y < ui.s(8)) box.y = tipTile_.bottom() + ui.s(12);
     box.y = std::clamp(box.y, ui.s(8), std::max(ui.s(8), H - h - ui.s(8)));
     box.x = std::clamp(box.x, ui.s(8), std::max(ui.s(8), W - w - ui.s(8)));
-    r.fillRoundedRect(box.expanded(ui.s(1)), ui.s(13), Color{2, 4, 10, 200});
-    r.fillRoundedRect(box, ui.s(12), Color{10, 15, 32, 250});
-    r.drawRoundedRect(box, ui.s(12), tc.withAlphaF(0.9f), std::max(1.0f, ui.s(1.6f)));
+    art.panel(box.expanded(ui.s(1)), ui.s(13), Color{2, 4, 10, 200});
+    art.panel(box, ui.s(12), Color{10, 15, 32, 250});
+    art.rim(box, ui.s(12), tc.withAlphaF(0.9f), std::max(1.0f, ui.s(1.6f)));
     float x = box.x + pad, y = box.y + pad;
     // Name (with the tier's medal at the right), category.
     const float mr = ui.s(8);
@@ -642,13 +610,13 @@ void ChallengeRewardRow::drawTooltip(GameServices& g) {
     if (bar) {
         auto [have, need] = cosmeticChallengeProgress(it, p);
         Rect b{x, y + ui.s(6), inner, ui.s(8)};
-        r.fillRoundedRect(b, b.h * 0.5f, Color{30, 40, 66, 255});
-        if (need > 0 && have > 0) r.fillRoundedRect({b.x, b.y, b.w * static_cast<float>(have) / static_cast<float>(need), b.h}, b.h * 0.5f, tc);
+        art.panel(b, b.h * 0.5f, Color{30, 40, 66, 255});
+        if (need > 0 && have > 0) art.panel({b.x, b.y, b.w * static_cast<float>(have) / static_cast<float>(need), b.h}, b.h * 0.5f, tc);
         y += ui.s(14);
     }
     y += ui.s(12);
     // How to open it: the confirm key of the device in use (a click with the mouse).
-    r.fillRect({x, y - ui.s(6), inner, std::max(1.0f, ui.s(1))}, Color{60, 76, 110, 160});
+    art.flat({x, y - ui.s(6), inner, std::max(1.0f, ui.s(1))}, 0.0f, Color{60, 76, 110, 160});
     const float gh = ui.s(22);
     float gw = Glyphs::drawAction(ui, Action::MenuConfirm, {x, y + hintH * 0.5f}, gh);
     ui.label(ui.elide(hint, FontFace::Body, fsHint, inner - gw - ui.s(8)), {x + gw + ui.s(8), y + hintH * 0.5f}, fsHint, ui.theme().textDim, Align::Left,
@@ -661,7 +629,7 @@ namespace cosmic {
 
 void ChallengeRewardRow::drawPrizeTooltip(GameServices& g, const Prize& pz) {
     UIContext& ui = g.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const CosmeticItem& it = pz.item;
     const Color tc = prizeColor(pz.prize);
     const float W = ui.screenW(), H = ui.screenH();
@@ -711,9 +679,9 @@ void ChallengeRewardRow::drawPrizeTooltip(GameServices& g, const Prize& pz) {
     if (box.y < ui.s(8)) box.y = tipTile_.bottom() + ui.s(12);
     box.y = std::clamp(box.y, ui.s(8), std::max(ui.s(8), H - h - ui.s(8)));
     box.x = std::clamp(box.x, ui.s(8), std::max(ui.s(8), W - w - ui.s(8)));
-    r.fillRoundedRect(box.expanded(ui.s(1)), ui.s(13), Color{2, 4, 10, 200});
-    r.fillRoundedRect(box, ui.s(12), Color{10, 15, 32, 250});
-    r.drawRoundedRect(box, ui.s(12), tc.withAlphaF(0.9f), std::max(1.0f, ui.s(1.6f)));
+    art.panel(box.expanded(ui.s(1)), ui.s(13), Color{2, 4, 10, 200});
+    art.panel(box, ui.s(12), Color{10, 15, 32, 250});
+    art.rim(box, ui.s(12), tc.withAlphaF(0.9f), std::max(1.0f, ui.s(1.6f)));
     float x = box.x + pad, y = box.y + pad;
     // Name (a title in its colour), then what it is.
     const Color nameC = it.category == "title" && !it.color.empty() ? titleColor(it.color) : ui.theme().text;
@@ -736,7 +704,7 @@ void ChallengeRewardRow::drawPrizeTooltip(GameServices& g, const Prize& pz) {
     y += stateH;
     if (!opens) return;
     y += ui.s(12);
-    r.fillRect({x, y - ui.s(6), inner, std::max(1.0f, ui.s(1))}, Color{60, 76, 110, 160});
+    art.flat({x, y - ui.s(6), inner, std::max(1.0f, ui.s(1))}, 0.0f, Color{60, 76, 110, 160});
     const float gh = ui.s(22);
     float gw = Glyphs::drawAction(ui, Action::MenuConfirm, {x, y + hintH * 0.5f}, gh);
     ui.label(ui.elide(hint, FontFace::Body, fsHint, inner - gw - ui.s(8)), {x + gw + ui.s(8), y + hintH * 0.5f}, fsHint, ui.theme().textDim, Align::Left,

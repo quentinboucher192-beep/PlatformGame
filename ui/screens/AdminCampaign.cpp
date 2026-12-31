@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminCampaign.h"
 
 #include <algorithm>
@@ -201,6 +203,7 @@ constexpr size_t kRecentLevels = 5;  // 2.184: « Récemment modifiés »
 
 void AdminCampaign::drawLevels(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float headH = ui.s(36), rowH = ui.s(76), gap = ui.s(6);
     // 2.184: « Récemment modifiés » first (the last changed levels, the newest first), then each planet.
     struct Group {
@@ -255,8 +258,8 @@ void AdminCampaign::drawLevels(const Rect& r) {
             const std::string id = jstr(l, "level_id");
             const Json& cur = jfield(l, "current", Json());
             const bool sel = id == selected_;
-            ui.r().fillRoundedRect(row, ui.s(8), sel ? Color{26, 38, 72, 240} : Color{18, 26, 50, 235});
-            if (sel) ui.r().drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(0.7f), ui.s(1));
+            art.panel(row, ui.s(8), sel ? Color{26, 38, 72, 240} : Color{18, 26, 50, 235});
+            if (sel) art.rim(row, ui.s(8), ui.theme().accent.withAlphaF(0.7f), ui.s(1));
             // The buttons on the right, then the texts in the room left.
             float bh = ui.s(40), by = row.center().y - bh * 0.5f;
             Rect hb{row.right() - ui.s(10) - histW, by, histW, bh};
@@ -274,9 +277,9 @@ void AdminCampaign::drawLevels(const Rect& r) {
             if (cframe::button(ui, "hist" + id, hb, "Historique", hs)) loadHistory(id);
             // 2.189: its preview (16:9) before its name: which level it is at a glance (LevelThumbnails: none while it comes).
             const Rect th{row.x + ui.s(10), row.y + ui.s(10), (row.h - ui.s(20)) * 16.0f / 9.0f, row.h - ui.s(20)};
-            ui.r().fillRect(th, Color{8, 12, 26, 255});
+            art.flat(th, 0.0f, Color{8, 12, 26, 255});
             if (TexturePtr t = thumbs_.get(id)) ui.r().drawTexture(*t, nullptr, th);
-            ui.r().drawRect(th, ui.theme().border, ui.s(1));
+            art.rim(th, 0.0f, ui.theme().border, ui.s(1));
             float tx = th.right() + ui.s(12), room = eb.x - ui.s(14) - tx;
             // Name (the game's, translated) and the revision pill.
             std::string name = jstr(l, "name");
@@ -292,8 +295,8 @@ void AdminCampaign::drawLevels(const Rect& r) {
             if (nw + ui.s(10) + pw <= room) {
                 Rect pr{tx + nw + ui.s(10), ly - ui.s(11), pw, ui.s(22)};
                 Color pc = jstr(cur, "source") == "admin" ? ui.theme().warm : Color{150, 170, 200, 255};
-                ui.r().fillRoundedRect(pr, ui.s(11), pc.withAlphaF(0.15f));
-                ui.r().drawRoundedRect(pr, ui.s(11), pc, ui.s(1));
+                art.panel(pr, ui.s(11), pc.withAlphaF(0.15f));
+                art.rim(pr, ui.s(11), pc, ui.s(1));
                 ui.label(pill, pr.center(), 13, pc, Align::Center, FontFace::Bold, VAlign::Middle);
             }
             std::string src = sourceLine(cur, jfield(cur, "change", Json()));
@@ -307,6 +310,7 @@ void AdminCampaign::drawLevels(const Rect& r) {
 
 void AdminCampaign::drawHistory(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     cframe::panel(ui, r, false, 12);
     Rect in{r.x + ui.s(16), r.y + ui.s(14), r.w - ui.s(32), r.h - ui.s(28)};
     const Json* l = selected_.empty() ? nullptr : levelById(selected_);
@@ -340,7 +344,7 @@ void AdminCampaign::drawHistory(const Rect& r) {
         if (row.bottom() < list.y || row.y > list.bottom()) continue;
         const bool current = jget<bool>(rev, "is_current", false);
         const int v = jget<int>(rev, "version", 0);
-        ui.r().fillRoundedRect(row, ui.s(8), current ? Color{30, 26, 22, 235} : Color{18, 26, 50, 235});
+        art.panel(row, ui.s(8), current ? Color{30, 26, 22, 235} : Color{18, 26, 50, 235});
         float tx = row.x + ui.s(12);
         float room = row.w - ui.s(24);
         if (!current) {
@@ -364,8 +368,8 @@ void AdminCampaign::drawHistory(const Rect& r) {
         if (hw + ui.s(10) + pw <= room) {
             Color pc = current ? ui.theme().success : Color{150, 170, 200, 255};
             Rect pr{tx + hw + ui.s(10), row.y + ui.s(9), pw, ui.s(22)};
-            ui.r().fillRoundedRect(pr, ui.s(11), pc.withAlphaF(0.15f));
-            ui.r().drawRoundedRect(pr, ui.s(11), pc, ui.s(1));
+            art.panel(pr, ui.s(11), pc.withAlphaF(0.15f));
+            art.rim(pr, ui.s(11), pc, ui.s(1));
             ui.label(pill, pr.center(), 13, pc, Align::Center, FontFace::Bold, VAlign::Middle);
         }
         std::string src = sourceLine(rev, Json());
@@ -382,6 +386,7 @@ void AdminCampaign::drawHistory(const Rect& r) {
 
 void AdminCampaign::drawModal() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const Json* l = levelById(selected_);
     if (!l) {
         revertVersion_ = 0;
@@ -417,7 +422,7 @@ void AdminCampaign::drawModal() {
     h = std::min(h, ui.screenH() - ui.s(32));
     Rect box{(ui.screenW() - bw) * 0.5f, (ui.screenH() - h) * 0.5f, bw, h};
     cframe::panel(ui, box, true, 18);
-    ui.r().drawRoundedRect(box, ui.s(18), ui.theme().warm.withAlphaF(0.8f), ui.s(1.5f));
+    art.rim(box, ui.s(18), ui.theme().warm.withAlphaF(0.8f), ui.s(1.5f));
     ui.pushId("revert");
     float x = box.x + pad, y = box.y + pad;
     float ts = ui.fitFont(title, FontFace::Title, 26, w);

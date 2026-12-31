@@ -10,10 +10,10 @@
     48
   ],
   "scale": 1.0,
-  "hp": 34,
-  "contactDamage": 2,
-  "speed": 30,
-  "chaseSpeedMultiplier": 1.1,
+  "hp": 49,
+  "contactDamage": 3,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.5,
   "flying": false,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -23,16 +23,16 @@
   "movement": "guard",
   "reaction": "keepDistance",
   "fleeHealthRatio": 0,
-  "preferredDistance": 120,
+  "preferredDistance": 70,
   "hopVelocity": 0,
   "attacks": [
     {
       "id": "nuage_d_encre",
       "name": "Nuage d'encre",
       "type": "cloud_shot",
-      "damage": 1,
+      "damage": 2,
       "range": 560,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.25,
       "recover": 0.7,
       "cooldown": 2.0,
@@ -54,15 +54,16 @@
       ],
       "knockback": 150,
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "poison": 5.0
     },
     {
       "id": "spirale_d_encre",
       "name": "Spirale d'encre",
       "type": "spiral",
-      "damage": 1,
+      "damage": 2,
       "range": 160,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 0.2,
       "recover": 0.6,
       "cooldown": 2.8,
@@ -75,25 +76,28 @@
       "burstInterval": 0.3,
       "duration": 1.8,
       "projectileRadius": 4,
-      "knockback": 130
+      "knockback": 130,
+      "poison": 5.0
     },
     {
       "id": "fonte_d_encre",
       "name": "Fonte d'encre",
       "type": "blink",
-      "damage": 2,
+      "damage": 3,
       "range": 620,
-      "telegraph": 0.85,
+      "telegraph": 0.765,
       "active": 0.4,
       "recover": 1.2,
-      "cooldown": 4.0,
+      "cooldown": 2.6,
       "telegraphAnim": "telegraph_fonte",
       "attackAnim": "fonte",
       "minRange": 100,
       "radius": 50,
       "knockback": 240,
       "projectile": "goutte_encre",
-      "sound": "sounds/burrow.wav"
+      "sound": "sounds/burrow.wav",
+      "weight": 2.0,
+      "poison": 6.0
     },
     {
       "id": "coprins_jumeaux",
@@ -101,7 +105,7 @@
       "type": "mirror",
       "damage": 0,
       "range": 900,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 0.3,
       "recover": 0.4,
       "cooldown": 12.0,
@@ -152,7 +156,7 @@
   "boss": {
     "title": "LE COPRIN, CHAPEAU D'ENCRE",
     "barColor": "#b9a8ff",
-    "enrageTime": 70,
+    "enrageTime": 60,
     "phases": [
       {
         "name": "Chapeau clos",
@@ -177,9 +181,9 @@
           "fonte_d_encre",
           "coprins_jumeaux"
         ],
-        "speedMultiplier": 1.1,
-        "cooldownMultiplier": 0.9,
-        "combo": 1,
+        "speedMultiplier": 1.25,
+        "cooldownMultiplier": 0.765,
+        "combo": 2,
         "telegraphMultiplier": 1.0,
         "enterText": "Le Coprin se dédouble : lequel est le vrai ?",
         "lightColor": "#ff7cc0"

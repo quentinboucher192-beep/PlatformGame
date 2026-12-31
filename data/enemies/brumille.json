@@ -45,7 +45,8 @@
       "burstInterval": 0.3,
       "duration": 1.5,
       "projectileRadius": 4,
-      "knockback": 130
+      "knockback": 130,
+      "poison": 3.0
     },
     {
       "id": "spirale_epaisse",
@@ -67,7 +68,8 @@
       "duration": 2.0,
       "projectileRadius": 4,
       "knockback": 130,
-      "outremondeDes": 3
+      "outremondeDes": 3,
+      "poison": 3.0
     }
   ],
   "powers": {

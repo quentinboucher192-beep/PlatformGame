@@ -4,6 +4,8 @@
 #include <cmath>
 #include <map>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/widgets/UIContext.h"
 
@@ -22,6 +24,7 @@ bool TrainingStrip::draw(GameServices& g, statsart::LevelArt* art, const std::st
     UIContext& ui = g.ui;
     rect_ = r;
     bounds_ = levelBounds.w > 1.0f && levelBounds.h > 1.0f ? levelBounds : Rect{0.0f, 0.0f, 3200.0f, 1200.0f};
+    HudArt hud(g.ui.r(), g.app.resources());
     info_ = art && !levelId.empty() ? art->info(levelId) : nullptr;
     mapped_ = info_ && info_->ok && info_->bounds.w > 1.0f;
     // Asked at the size it is shown (whole pixels, rounded to 8: a few sizes only; at most the
@@ -40,14 +43,14 @@ bool TrainingStrip::draw(GameServices& g, statsart::LevelArt* art, const std::st
     rep.strip = r;
     rep.area = area.w > 0.0f && area.h > 0.0f ? area : r;
     if (t) {
-        ui.r().fillRect(r, Color{8, 11, 24, 255});
+        hud.flat(r, 0.0f, Color{8, 11, 24, 255});
         // A little darker: what is drawn over it stays easy to read.
         g.app.renderer().drawTexture(*t, nullptr, r, Color{222, 222, 222, 255});
         rep.picture = true;
     } else {
-        ui.r().fillRoundedRect(r, ui.s(8), Color{20, 28, 54, 230});  // the schematic bar
+        hud.panel(r, ui.s(8), Color{20, 28, 54, 230});  // the schematic bar
     }
-    ui.r().drawRoundedRect(r, ui.s(t ? 3 : 8), ui.theme().accent.withAlpha(t ? 90 : 60), std::max(1.0f, ui.s(1.0f)));
+    hud.rim(r, ui.s(t ? 3 : 8), ui.theme().accent.withAlpha(t ? 90 : 60), std::max(1.0f, ui.s(1.0f)));
     return t != nullptr;
 }
 

@@ -1,4 +1,6 @@
 #include "ui/screens/ResultsScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/widgets/CompanionView.h"
 
 #include "ui/online/OnlineWidgets.h"
@@ -78,6 +80,7 @@ void ResultsScene::update(float dt) {
 void ResultsScene::drawOnlineStatus(const Rect& area) {
     if (!d_.online || t_ < 1.0f) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     // Live status from the queue (it changes while the server verifies the run).
     const OnlineAttempt* a = g_.online.attempts().find(d_.online->attemptId);
     const OnlineAttempt& at = a ? *a : *d_.online;
@@ -93,8 +96,8 @@ void ResultsScene::drawOnlineStatus(const Rect& area) {
         if (x + w > area.right()) break;  // no room left: the rest of the pills are not drawn over the hint
         Color c = OnlineUi::statusColor(sub.status);
         Rect r{x, y - h * 0.5f, w, h};
-        ui.r().fillRoundedRect(r, h * 0.5f, c.withAlphaF(0.16f));
-        ui.r().drawRoundedRect(r, h * 0.5f, c.withAlphaF(0.85f), std::max(1.0f, ui.s(1.2f)));
+        art.panel(r, h * 0.5f, c.withAlphaF(0.16f));
+        art.rim(r, h * 0.5f, c.withAlphaF(0.85f), std::max(1.0f, ui.s(1.2f)));
         ui.label(text, r.center(), h * 0.6f / ui.scale(), c, Align::Center, FontFace::Bold, VAlign::Middle);
         x += w + ui.s(10);
     }
@@ -162,6 +165,7 @@ void ResultsScene::drawBosses(const Rect& area) {
 void ResultsScene::render(float /*alpha*/) {
     UIContext& ui = g_.ui;
     ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+    HudArt art(ui.r(), ui.app().resources());
     const RunResult& run = d_.run;
     const cstyle::Motion mo = cstyle::Motion::from(g_.settings.graphics.particleQuality, g_.settings.graphics.screenShake);
     const ResultsLayout L = ResultsLayout::compute(ui.screenW(), ui.screenH());
@@ -169,7 +173,7 @@ void ResultsScene::render(float /*alpha*/) {
     auto fz = [&](float ref) { return ref * u / ui.scale(); };  // a label size from reference pixels
     float k = std::min(1.0f, t_ / 0.5f);
     // 2.84: the level dimmed, then its own planet's layers over it (Cosmic kit).
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.78f * k));
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{3, 5, 12, 255}.withAlphaF(0.78f * k));
     scenery_.render(ui, 0.0f, u, mo, 0.88f * k);
 
     // ---------------------------------------------------------------- title
@@ -243,7 +247,7 @@ void ResultsScene::render(float /*alpha*/) {
             const float lf = ui.fitFont(label, FontFace::Body, fz(16), room, 0.7f);
             ui.label(ui.elide(label, FontFace::Body, lf, room), {rr.x + (1 - appear) * 14.0f * u, cy}, lf, ui.theme().textDim.withAlphaF(appear),
                      Align::Left, FontFace::Body, VAlign::Middle);
-            ui.r().fillRect({rr.x, y + rowH - 1.0f, rr.w, 1.0f}, Color{255, 255, 255, static_cast<uint8_t>(22 * appear)});
+            art.flat({rr.x, y + rowH - 1.0f, rr.w, 1.0f}, 0.0f, Color{255, 255, 255, static_cast<uint8_t>(22 * appear)});
         };
         std::string best = d_.previous.bestTime > 0 ? LevelTimer::format(d_.previous.bestTime) : "—";
         row(0, "Record personnel", best, run.completed && d_.previous.bestTime > 0 && run.time < d_.previous.bestTime ? ui.theme().success : Color{});

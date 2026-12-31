@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminCreations.h"
 
 #include <algorithm>
@@ -259,11 +261,12 @@ ButtonRow fitButtons(UIContext& ui, const std::vector<std::string>& labels, floa
 
 /// A small rounded pill (« archivée »…) whose left edge is at `x`, centred on `cy`; returns its width.
 float pill(UIContext& ui, const std::string& t, float x, float cy, Color c) {
+    HudArt art(ui.r(), ui.app().resources());
     const float fs = fz(ui, 12.5f);
     const float w = ui.text().measure(t, FontFace::Bold, ui.s(fs)).x + ui.s(16), h = ui.s(fs) + ui.s(8);
     Rect r{x, cy - h * 0.5f, w, h};
-    ui.r().fillRoundedRect(r, h * 0.5f, c.withAlphaF(0.15f));
-    ui.r().drawRoundedRect(r, h * 0.5f, c, std::max(1.0f, ui.s(1.0f)));
+    art.panel(r, h * 0.5f, c.withAlphaF(0.15f));
+    art.rim(r, h * 0.5f, c, std::max(1.0f, ui.s(1.0f)));
     ui.label(t, r.center(), fs, c, Align::Center, FontFace::Bold, VAlign::Middle);
     return w;
 }
@@ -590,13 +593,13 @@ float AdminCreations::drawModeSwitchWidth(UIContext& ui) {
 
 void AdminCreations::drawModeSwitch(const Rect& r) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     ui.pushId("mode");
     const std::string labels[2] = {"Bibliothèque", "Studio"};
     const float pill = ui.newPillWidth(true) + ui.s(8);
     const float w0 = ui.text().measure(labels[0], FontFace::Bold, ui.s(fz(ui, 15))).x + ui.s(36);
     const Rect seg[2] = {{r.x, r.y, w0, r.h}, {r.x + w0, r.y, r.w - w0, r.h}};
-    rr.fillRoundedRect(r, ui.s(8), Color{15, 23, 48, 255});
+    art.panel(r, ui.s(8), Color{15, 23, 48, 255});
     for (int i = 0; i < 2; ++i) {
         const bool on = (i == 1) == studioMode_;
         bool hovered = false;
@@ -604,14 +607,14 @@ void AdminCreations::drawModeSwitch(const Rect& r) {
             if (i == 1 && ui.featureSeen && ui.isNew("admin.creations.studio")) ui.featureSeen("admin.creations.studio");
             studioMode_ = i == 1;
         }
-        if (on) rr.fillRoundedRect(seg[i], ui.s(8), Color{29, 74, 94, 255});
-        else if (hovered || ui.focused(i == 0 ? "lib" : "studio")) rr.fillRoundedRect(seg[i], ui.s(8), Color{18, 48, 74, 160});
+        if (on) art.panel(seg[i], ui.s(8), Color{29, 74, 94, 255});
+        else if (hovered || ui.focused(i == 0 ? "lib" : "studio")) art.panel(seg[i], ui.s(8), Color{18, 48, 74, 160});
         const float room = seg[i].w - ui.s(16) - (i == 1 ? pill : 0.0f);
         const float tx = i == 1 ? seg[i].x + ui.s(16) : seg[i].center().x;
         fitLabel(ui, labels[i], {tx, seg[i].center().y}, 15, room, on ? Color::white() : Color{201, 211, 238, 255}, i == 1 ? Align::Left : Align::Center,
                  on ? FontFace::Bold : FontFace::Body);
     }
-    rr.drawRoundedRect(r, ui.s(8), Color{34, 48, 90, 255}, std::max(1.0f, ui.s(1)));
+    art.rim(r, ui.s(8), Color{34, 48, 90, 255}, std::max(1.0f, ui.s(1)));
     // « NOUVEAU » inside the Studio's half, at its right (not on its word).
     if (ui.newBadge("studio", seg[1], "admin.creations.studio", false, true)) ui.drawNewPill(seg[1].right() - ui.s(6), seg[1].center().y, true);
     ui.popId();
@@ -759,6 +762,7 @@ void AdminCreations::drawList(const Rect& r) {
 
 void AdminCreations::drawRowPreview(const Json& c, const Rect& pv, bool selected, bool archived) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const float ps = pv.h;
     const float t = ui.time();
@@ -784,14 +788,14 @@ void AdminCreations::drawRowPreview(const Json& c, const Rect& pv, bool selected
             drawNova(nullptr, "victory", t, Rect{at.x - ns * 0.5f, at.y - ns, ns, ns});
             drawVictoryFx(r, "", at, std::fmod(t, 2.4f) + 0.15f, false, ps / 190.0f, &*look);
         }
-        if (archived) r.fillRect(pv, Color{11, 18, 38, 110});
+        if (archived) art.flat(pv, 0.0f, Color{11, 18, 38, 110});
     }
     r.popClip();
 }
 
 void AdminCreations::drawRow(const Json& c, const Rect& row) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const bool fem = kKinds[kind_].feminine;
     const int id = jget<int>(c, "id", 0);
     const bool archived = jget<bool>(c, "archived", false);
@@ -801,9 +805,8 @@ void AdminCreations::drawRow(const Json& c, const Rect& row) {
     if (ui.hotspot(name, row, &hovered)) choose(id);
     const bool focused = ui.focused(name);
     const std::string status = statusOf(c);
-    r.fillRoundedRect(row, ui.s(10), selected ? Color{26, 38, 72, 240} : archived ? Color{22, 22, 32, 235} : Color{18, 26, 50, 235});
-    r.drawRoundedRect(row, ui.s(10), selected || focused || hovered ? ui.theme().accent : Color{57, 70, 100, 140},
-                      std::max(1.0f, ui.s(selected || focused ? 1.8f : 1.0f)));
+    art.panel(row, ui.s(10), selected ? Color{26, 38, 72, 240} : archived ? Color{22, 22, 32, 235} : Color{18, 26, 50, 235});
+    art.rim(row, ui.s(10), selected || focused || hovered ? ui.theme().accent : Color{57, 70, 100, 140}, std::max(1.0f, ui.s(selected || focused ? 1.8f : 1.0f)));
     // Its preview (as every game draws it).
     const float ps = row.h - ui.s(14);
     Rect pv{row.x + ui.s(8), row.y + ui.s(7), ps, ps};
@@ -815,7 +818,7 @@ void AdminCreations::drawRow(const Json& c, const Rect& row) {
         std::string tip = adminCreationTip(c, &reserveTip);
         tip_.offer(row, jstr(c, "name"), std::move(tip), reserveTip);
     }
-    r.fillRoundedRect(pv, ui.s(8), Color{11, 18, 38, 255});
+    art.panel(pv, ui.s(8), Color{11, 18, 38, 255});
     drawRowPreview(c, pv, selected, archived);
     // Its colours at the top right (as the server has them).
     std::vector<Rgb8> swatches;
@@ -829,8 +832,8 @@ void AdminCreations::drawRow(const Json& c, const Rect& row) {
     const float swX = row.right() - ui.s(12) - static_cast<float>(swatches.size()) * sw - static_cast<float>(std::max<size_t>(1, swatches.size()) - 1) * sg;
     for (size_t k = 0; k < swatches.size(); ++k) {
         Rect s{swX + static_cast<float>(k) * (sw + sg), row.y + ui.s(14), sw, sw};
-        r.fillRoundedRect(s, ui.s(3), colorOf(swatches[k]));
-        r.drawRoundedRect(s, ui.s(3), Color{8, 12, 26, 255}, std::max(1.0f, ui.s(1.0f)));
+        art.panel(s, ui.s(3), colorOf(swatches[k]));
+        art.rim(s, ui.s(3), Color{8, 12, 26, 255}, std::max(1.0f, ui.s(1.0f)));
     }
     const float tx = pv.right() + ui.s(12), room = row.right() - ui.s(12) - tx;
     // Its name (in the room left of the colours), its style and what it is used for, who made it.
@@ -1065,7 +1068,7 @@ float AdminCreations::drawStyles(float x, float y, float w, bool measure) {
 
 float AdminCreations::drawColorCards(float x, float y, float w) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const int n = colorCount();
     const float gap = ui.s(10), h = ui.s(58);
     const float cw = (w - static_cast<float>(n - 1) * gap) / static_cast<float>(n);
@@ -1075,13 +1078,12 @@ float AdminCreations::drawColorCards(float x, float y, float w) {
         bool hovered = false;
         if (ui.hotspot(name, card, &hovered)) colorTab_ = i;
         const bool on = colorTab_ == i, focused = ui.focused(name);
-        r.fillRoundedRect(card, ui.s(10), on ? ui.theme().accent.withAlpha(36) : Color{18, 26, 50, 235});
-        r.drawRoundedRect(card, ui.s(10), on || focused || hovered ? ui.theme().accent : Color{57, 70, 100, 160},
-                          std::max(1.0f, ui.s(on || focused ? 2.0f : 1.0f)));
+        art.panel(card, ui.s(10), on ? ui.theme().accent.withAlpha(36) : Color{18, 26, 50, 235});
+        art.rim(card, ui.s(10), on || focused || hovered ? ui.theme().accent : Color{57, 70, 100, 160}, std::max(1.0f, ui.s(on || focused ? 2.0f : 1.0f)));
         const float sw = h - ui.s(20);
         Rect sq{card.x + ui.s(10), card.y + ui.s(10), sw, sw};
-        r.fillRoundedRect(sq, ui.s(6), colorOf(colorAt(i)));
-        r.drawRoundedRect(sq, ui.s(6), Color{230, 236, 245, 200}, std::max(1.0f, ui.s(1.0f)));
+        art.panel(sq, ui.s(6), colorOf(colorAt(i)));
+        art.rim(sq, ui.s(6), Color{230, 236, 245, 200}, std::max(1.0f, ui.s(1.0f)));
         const float tx = sq.right() + ui.s(10), room = card.right() - ui.s(8) - tx;
         fitLabel(ui, kKinds[kind_].colorNames[i], {tx, card.y + ui.s(19)}, 15, room, on ? Color::white() : ui.theme().text, Align::Left, FontFace::Bold,
                  VAlign::Middle, 0.6f);
@@ -1110,7 +1112,7 @@ float AdminCreations::drawChannels(float x, float y, float w) {
 
 bool AdminCreations::channelBar(int channel, const Rect& rc) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     InputManager& in = ui.input();
     const std::string name = "ch" + std::to_string(channel);
     bool hovered = false;
@@ -1135,28 +1137,27 @@ bool AdminCreations::channelBar(int channel, const Rect& rc) {
     const bool changed = value != v;
     v = static_cast<uint8_t>(value);
     // The bar: the gradient of this channel, the other two as they are.
-    r.fillRoundedRect(rc, ui.s(8), focused ? Color{28, 40, 74, 245} : Color{18, 26, 50, 235});
-    r.drawRoundedRect(rc, ui.s(8), focused || hovered || dragBar_ == channel ? ui.theme().accent : Color{57, 70, 100, 160},
-                      std::max(1.0f, ui.s(focused ? 2.0f : 1.0f)));
+    art.panel(rc, ui.s(8), focused ? Color{28, 40, 74, 245} : Color{18, 26, 50, 235});
+    art.rim(rc, ui.s(8), focused || hovered || dragBar_ == channel ? ui.theme().accent : Color{57, 70, 100, 160}, std::max(1.0f, ui.s(focused ? 2.0f : 1.0f)));
     constexpr int kSteps = 32;
     for (int i = 0; i < kSteps; ++i) {
         Rgb8 s = c;
         const uint8_t k = static_cast<uint8_t>(std::lround(255.0 * (i + 0.5) / kSteps));
         (channel == 0 ? s.r : channel == 1 ? s.g : s.b) = k;
         const float x0 = track.x + track.w * static_cast<float>(i) / kSteps, x1 = track.x + track.w * static_cast<float>(i + 1) / kSteps;
-        r.fillRect({x0, track.y, x1 - x0 + 0.5f, track.h}, colorOf(s));
+        art.flat({x0, track.y, x1 - x0 + 0.5f, track.h}, 0.0f, colorOf(s));
     }
-    r.drawRect(track, Color{8, 12, 26, 255}, std::max(1.0f, ui.s(1.0f)));
+    art.rim(track, 0.0f, Color{8, 12, 26, 255}, std::max(1.0f, ui.s(1.0f)));
     const Vec2 knob{track.x + track.w * static_cast<float>(value) / 255.0f, track.center().y};
-    r.fillCircle(knob, ui.s(9), Color{8, 12, 26, 255});
-    r.fillCircle(knob, ui.s(7), Color::white());
-    r.fillCircle(knob, ui.s(5), colorOf(c));
+    art.dot(knob, ui.s(9), Color{8, 12, 26, 255});
+    art.dot(knob, ui.s(7), Color::white());
+    art.dot(knob, ui.s(5), colorOf(c));
     return changed;
 }
 
 float AdminCreations::drawPalette(float x, float y, float w) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const PaletteLayout l = paletteLayout(ui, w);
     const float sz = l.size, gap = l.gap, lw = l.labelW;
     const int perRow = l.perRow;
@@ -1168,9 +1169,8 @@ float AdminCreations::drawPalette(float x, float y, float w) {
         bool hovered = false;
         if (ui.hotspot(name, s, &hovered)) cur = kPalette[i];
         const bool focused = ui.focused(name), same = cur == kPalette[i];
-        r.fillRoundedRect(s, ui.s(6), colorOf(kPalette[i]));
-        r.drawRoundedRect(s, ui.s(6), focused || hovered ? ui.theme().accent : same ? Color::white() : Color{8, 12, 26, 255},
-                          std::max(1.0f, ui.s(focused || hovered || same ? 2.4f : 1.0f)));
+        art.panel(s, ui.s(6), colorOf(kPalette[i]));
+        art.rim(s, ui.s(6), focused || hovered ? ui.theme().accent : same ? Color::white() : Color{8, 12, 26, 255}, std::max(1.0f, ui.s(focused || hovered || same ? 2.4f : 1.0f)));
     }
     return l.height;
 }
@@ -1206,7 +1206,7 @@ float AdminCreations::drawTrailSettings(float x, float y, float w, bool measure)
 
 bool AdminCreations::valueBar(const std::string& name, int bar, const Rect& rc, int& value, int minV, int maxV, int step, int fine) {
     UIContext& ui = g_.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     InputManager& in = ui.input();
     bool hovered = false;
     ui.hotspot(name, rc, &hovered);
@@ -1230,15 +1230,14 @@ bool AdminCreations::valueBar(const std::string& name, int bar, const Rect& rc, 
     v = std::clamp(v, minV, maxV);
     const bool changed = v != value;
     value = v;
-    r.fillRoundedRect(rc, ui.s(8), focused ? Color{28, 40, 74, 245} : Color{18, 26, 50, 235});
-    r.drawRoundedRect(rc, ui.s(8), focused || hovered || dragBar_ == bar ? ui.theme().accent : Color{57, 70, 100, 160},
-                      std::max(1.0f, ui.s(focused ? 2.0f : 1.0f)));
+    art.panel(rc, ui.s(8), focused ? Color{28, 40, 74, 245} : Color{18, 26, 50, 235});
+    art.rim(rc, ui.s(8), focused || hovered || dragBar_ == bar ? ui.theme().accent : Color{57, 70, 100, 160}, std::max(1.0f, ui.s(focused ? 2.0f : 1.0f)));
     const float k = static_cast<float>(v - minV) / static_cast<float>(std::max(1, maxV - minV));
-    r.fillRoundedRect(track, track.h * 0.5f, Color{40, 50, 70, 255});
-    r.fillRoundedRect({track.x, track.y, track.w * k, track.h}, track.h * 0.5f, ui.theme().accent);
+    art.panel(track, track.h * 0.5f, Color{40, 50, 70, 255});
+    art.panel({track.x, track.y, track.w * k, track.h}, track.h * 0.5f, ui.theme().accent);
     const Vec2 knob{track.x + track.w * k, track.center().y};
-    r.fillCircle(knob, ui.s(9), Color{8, 12, 26, 255});
-    r.fillCircle(knob, ui.s(7), Color::white());
+    art.dot(knob, ui.s(9), Color{8, 12, 26, 255});
+    art.dot(knob, ui.s(7), Color::white());
     return changed;
 }
 
@@ -1267,9 +1266,9 @@ void AdminCreations::drawNova(const SuitColors* c, const std::string& clip, floa
 
 void AdminCreations::drawPreview(const Rect& r) {
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
-    rr.fillRoundedRectGradient(r, ui.s(14), Color{17, 26, 54, 255}, Color{10, 15, 32, 255});
-    rr.drawRoundedRect(r, ui.s(14), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(1.5f)));
+    HudArt art(ui.r(), ui.app().resources());
+    art.gauge(r, ui.s(14), Color{17, 26, 54, 255}, Color{10, 15, 32, 255});
+    art.rim(r, ui.s(14), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(1.5f)));
     const float pad = ui.s(14);
     // Its name at the top (the draft's); what is shown below, then its caption at the bottom.
     const std::string name = cleaned(draft_.name).empty() ? std::string("Sans nom") : cleaned(draft_.name);
@@ -1285,6 +1284,7 @@ void AdminCreations::drawPreview(const Rect& r) {
 
 void AdminCreations::drawSuitPreview(const Rect& r, float top, float bottom) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
     const float pad = ui.s(14);
     // Nova, large, on a ground, in pose after pose.
@@ -1293,7 +1293,7 @@ void AdminCreations::drawSuitPreview(const Rect& r, float top, float bottom) {
     const Pose& pose = kPoses[static_cast<int>(t / kPoseSeconds) % poses];
     fitLabel(ui, std::string("Aperçu : ") + pose.name, {r.center().x, r.bottom() - pad - ui.s(12)}, 15, r.w - 2 * pad, ui.theme().textDim, Align::Center);
     const float ground = bottom - (bottom - top) * 0.12f;
-    rr.fillRect({r.x + ui.s(2), ground, r.w - ui.s(4), ui.s(2)}, ui.theme().accent.withAlpha(90));
+    art.flat({r.x + ui.s(2), ground, r.w - ui.s(4), ui.s(2)}, 0.0f, ui.theme().accent.withAlpha(90));
     const float size = std::max(ui.s(32), std::min(r.w - 2 * pad, (ground - top) * 1.05f));
     rr.pushClip({r.x + ui.s(2), top, r.w - ui.s(4), bottom - top});
     // The sheet's frames stand on their bottom edge (pivot at the feet): Nova stands on the ground.
@@ -1303,6 +1303,7 @@ void AdminCreations::drawSuitPreview(const Rect& r, float top, float bottom) {
 
 void AdminCreations::drawTrailPreview(const Rect& r, float top, float bottom) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
     const float pad = ui.s(14);
     // Nova runs across, again and again (coming in on the left, going out on the right),
@@ -1328,7 +1329,7 @@ void AdminCreations::drawTrailPreview(const Rect& r, float top, float bottom) {
     previewTrail_.update(center, dt, true);
     fitLabel(ui, dash ? "Aperçu : ruée" : "Aperçu : course", {r.center().x, r.bottom() - pad - ui.s(12)}, 15, r.w - 2 * pad, ui.theme().textDim,
              Align::Center);
-    rr.fillRect({r.x + ui.s(2), ground, r.w - ui.s(4), ui.s(2)}, ui.theme().accent.withAlpha(90));
+    art.flat({r.x + ui.s(2), ground, r.w - ui.s(4), ui.s(2)}, 0.0f, ui.theme().accent.withAlpha(90));
     rr.pushClip({r.x + ui.s(2), top, r.w - ui.s(4), bottom - top});
     previewTrail_.draw(rr, "", false, size / 40.0f, 1.0f, &draft_.look);
     drawNova(nullptr, dash ? "dash" : "run", t, Rect{cx - size * 0.5f, ground - size, size, size});
@@ -1337,6 +1338,7 @@ void AdminCreations::drawTrailPreview(const Rect& r, float top, float bottom) {
 
 void AdminCreations::drawFramePreview(const Rect& r, float top, float bottom) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
     const float pad = ui.s(14);
     const float t = ui.time();
@@ -1359,8 +1361,8 @@ void AdminCreations::drawFramePreview(const Rect& r, float top, float bottom) {
     drawAvatarFrame(rr, c, rad, "", scale, t, &draft_.look);
     fitLabel(ui, "Profil", {c.x, c.y + rad + kAvatarFrameMargin * scale + ui.s(14)}, 14, r.w - 2 * pad, ui.theme().textDim, Align::Center);
     fitLabel(ui, "Classements", {r.center().x, capY}, capFs, r.w - 2 * pad, ui.theme().textDim, Align::Center);
-    rr.fillRoundedRect(row, ui.s(10), Color{18, 26, 50, 235});
-    rr.drawRoundedRect(row, ui.s(10), Color{57, 70, 100, 140}, std::max(1.0f, ui.s(1.0f)));
+    art.panel(row, ui.s(10), Color{18, 26, 50, 235});
+    art.rim(row, ui.s(10), Color{57, 70, 100, 140}, std::max(1.0f, ui.s(1.0f)));
     const float avs = row.h - ui.s(14);
     const Vec2 avc{row.x + ui.s(12) + kAvatarFrameMargin * ui.s(0.5f) + avs * 0.5f, row.center().y};
     online_.drawAvatar(avatar, pid, Rect::fromCenter(avc, {avs, avs}));
@@ -1372,6 +1374,7 @@ void AdminCreations::drawFramePreview(const Rect& r, float top, float bottom) {
 
 void AdminCreations::drawVictoryPreview(const Rect& r, float top, float bottom) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
     const float pad = ui.s(14);
     // Nova at the exit of a level, the effect played around her, again and again (the game's
@@ -1382,7 +1385,7 @@ void AdminCreations::drawVictoryPreview(const Rect& r, float top, float bottom) 
     fitLabel(ui, "Aperçu : sortie du niveau", {r.center().x, r.bottom() - pad - ui.s(12)}, 15, r.w - 2 * pad, ui.theme().textDim, Align::Center);
     const float scale = std::max(0.2f, std::min((r.w - 2 * pad) / 230.0f, (bottom - top) / 240.0f));
     const float ground = std::min(bottom - ui.s(8), (top + bottom) * 0.5f + 60.0f * scale);
-    rr.fillRect({r.x + ui.s(2), ground, r.w - ui.s(4), ui.s(2)}, ui.theme().accent.withAlpha(90));
+    art.flat({r.x + ui.s(2), ground, r.w - ui.s(4), ui.s(2)}, 0.0f, ui.theme().accent.withAlpha(90));
     const float size = 52.0f * scale;
     const Vec2 at{r.center().x, ground};
     rr.pushClip({r.x + ui.s(2), top, r.w - ui.s(4), bottom - top});

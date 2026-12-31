@@ -66,6 +66,7 @@ public:
 private:
     TexturePtr day_;
     TexturePtr night_;
+    TexturePtr parts_;  // ui/hud_parts.png (HudArt): the markers, the atmosphere, the shockwaves
     std::vector<SDL_Vertex> verts_;
     std::vector<SDL_Vertex> nightVerts_;
     std::vector<int> idx_;

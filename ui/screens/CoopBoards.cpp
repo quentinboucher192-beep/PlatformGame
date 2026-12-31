@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <optional>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/coop/CoopLink.h"
@@ -15,6 +17,7 @@
 #include "game/online/AdminView.h"
 #include "game/online/Replay.h"
 #include "ui/screens/Navigation.h"
+#include "ui/widgets/LineIcons.h"
 
 namespace cosmic {
 
@@ -130,13 +133,14 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const bool top = g_.app.topScene() == this;
         ui.inputEnabled = top;
         ui.dim(Color{2, 4, 10, 205});
         const float W = std::min(ui.screenW() - ui.s(40), ui.s(1100)), H = std::min(ui.screenH() - ui.s(40), ui.s(860));
         const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 248});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.5f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 248});
+        art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.5f), ui.s(1.5f));
         ui.pushId("cooptime");
         const float in = ui.s(28);
         // The header: the title, « Fermer » at the right; then the level and the Duo / Trio tabs.
@@ -237,8 +241,9 @@ private:
     /// A team: its rank, its players (never translated), its date; its time and its replay at the right.
     void drawRow(const Json& e, const Rect& row, int index) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const bool me = jget<bool>(e, "me", false);
-        ui.r().fillRoundedRect(row, ui.s(6), me ? Color{18, 48, 74, 230} : Color{14, 22, 44, 200});
+        art.panel(row, ui.s(6), me ? Color{18, 48, 74, 230} : Color{14, 22, 44, 200});
         const int rank = jget<int>(e, "rank", index + 1);
         const std::string rk = "n° " + std::to_string(rank);
         const float rw = ui.s(70);
@@ -266,7 +271,7 @@ private:
             }
             const Vec2 c = vb.center();
             if (fetching_ == runId) ui.label("…", c, 16, ui.theme().accent, Align::Center, FontFace::Bold, VAlign::Middle);
-            else ui.r().fillTriangle({c.x - ui.s(5), c.y - ui.s(7)}, {c.x - ui.s(5), c.y + ui.s(7)}, {c.x + ui.s(7), c.y}, vst.enabled ? ui.theme().accent : ui.theme().textDim);
+            else lineicon::draw(ui, "play", Rect::fromCenter(c, {ui.s(28), ui.s(28)}), vst.enabled ? ui.theme().accent : ui.theme().textDim);
             right = vb.x - ui.s(10);
         }
         const float room = std::max(ui.s(40), right - nx);

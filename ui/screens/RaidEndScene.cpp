@@ -13,6 +13,8 @@
 #include <vector>
 
 #include "engine/rendering/Renderer.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/Raids.h"
 #include "ui/online/RaidWidgets.h"
@@ -51,6 +53,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         bg_.render(g_, 0.6f);
         ui.dim(Color{8, 10, 26, 170});
         ui.inputEnabled = g_.app.topScene() == this && !done_;
@@ -71,8 +74,8 @@ public:
         const float bh = ui.s(54), gap = ui.s(12);
         const float ph = std::min(H - ui.s(32), pad + ui.s(48) + ui.s(36) + ui.s(10) + linesH + ui.s(34) + ui.s(14) + bh + pad);
         const Rect panel{(W - pw) * 0.5f, (H - ph) * 0.5f, pw, ph};
-        ui.r().fillRoundedRect(panel, ui.s(18), Color{16, 22, 46, 250});
-        ui.r().drawRoundedRect(panel, ui.s(18), accent.withAlpha(180), std::max(1.0f, ui.s(1.6f)));
+        art.panel(panel, ui.s(18), Color{16, 22, 46, 250});
+        art.rim(panel, ui.s(18), accent.withAlpha(180), std::max(1.0f, ui.s(1.6f)));
         float y = panel.y + pad;
         fit(ui, title, {panel.center().x, y + ui.s(22)}, 32, iw, accent, FontFace::Bold, Align::Center);
         y += ui.s(48);

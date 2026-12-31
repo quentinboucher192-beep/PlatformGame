@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -61,6 +62,7 @@ void HorlogerFigure::ask(GameServices& g, const std::string& eventId) {
 
 bool HorlogerFigure::draw(GameServices& g, const std::string& id, const Rect& r, const std::string& eventId, raids::State st, bool openable) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     bounds_ = {};
     const raid::Horloger* h = raid::Horloger::builtin();
     if (r.w < ui.s(40) || r.h < ui.s(40)) return false;
@@ -91,11 +93,11 @@ bool HorlogerFigure::draw(GameServices& g, const std::string& id, const Rect& r,
     if (openable) {
         const bool focus = ui.focused(id);
         if (focus || hovered) {
-            ui.r().drawRoundedRect(l.stage, ui.s(10), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
+            art.rim(l.stage, ui.s(10), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
             // What activating it does, in a strip at its bottom (measured into it).
             const float capH = std::min(ui.s(30), l.stage.h * 0.25f);
             const Rect cap{l.stage.x + ui.s(2), l.stage.bottom() - ui.s(2) - capH, l.stage.w - ui.s(4), capH};
-            ui.r().fillRect(cap, Color{6, 10, 22, 210});
+            art.flat(cap, 0.0f, Color{6, 10, 22, 210});
             raidui::fit(ui, "Clic ou validation : le Dôme", cap.center(), 14, cap.w - ui.s(12), ui.theme().text, FontFace::Bold, Align::Center);
         }
     }

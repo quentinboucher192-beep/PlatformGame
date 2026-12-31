@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/Navigation.h"
@@ -26,6 +28,7 @@ Vec2 drawOnlineTitle(GameServices& g, Vec2 leftMid, float maxW) {
 
 float drawOnlineNav(GameServices& g, const Rect& area, OnlineSection current) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     // 2.84: cockpit plates (Cosmic kit), the same places as before. One set of focus animations
     // for every screen of ONLINE (each item keeps its own).
     static cstyle::Anims anims;
@@ -35,7 +38,7 @@ float drawOnlineNav(GameServices& g, const Rect& area, OnlineSection current) {
     const bool gifts = g.online.hasGifts() || current == OnlineSection::Gifts;
     const int kItems = gifts ? 8 : 7;
     Rect nav{area.x, area.y, area.w, ui.s(static_cast<float>(kItems * 58 + 20))};
-    ui.r().fillRoundedRect(nav, ui.s(14), Color{6, 10, 22, 150});
+    art.panel(nav, ui.s(14), Color{6, 10, 22, 150});
     ui.pushId("online/nav");
     float y = nav.y + ui.s(10), h = ui.s(50);
     // `messages`: unread messages (red pill); `requests`: friend requests (amber pill).

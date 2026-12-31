@@ -23,6 +23,8 @@
 #include <vector>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Tasks.h"
 #include "engine/core/WorkerResult.h"
 #include "game/GameServices.h"
@@ -113,6 +115,7 @@ public:
         UIContext& ui = g_.ui;
         Renderer& r = g_.app.renderer();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         float W = ui.screenW(), H = ui.screenH();
         renderPreviewTarget(alpha);
         bg_.render(g_, 0.6f);
@@ -134,9 +137,9 @@ public:
         Rect P{margin, ui.s(104), W * 0.6f, W * 0.6f * H / W};
         previewScale_ = P.w / W;
         preview_ = P;
-        r.fillRect(P.expanded(ui.s(3)), {6, 10, 22, 255});
+        art.flat(P.expanded(ui.s(3)), 0.0f, {6, 10, 22, 255});
         if (target_tex_) r.drawTexture(*target_tex_, nullptr, P);
-        r.drawRoundedRect(P.expanded(ui.s(3)), ui.s(6), ui.theme().border, ui.s(2));
+        art.rim(P.expanded(ui.s(3)), ui.s(6), ui.theme().border, ui.s(2));
         drawOutlines(P);
         handlePointer(P);
 
@@ -147,7 +150,7 @@ public:
             const std::string ex = "EXEMPLE · raid à 8 joueurs";
             const float ew = ui.text().measure(ex, FontFace::Bold, ui.s(15)).x + ui.s(20);
             const Rect pill{P.x + ui.s(8), P.y + ui.s(8), std::min(ew, P.w - ui.s(16)), ui.s(28)};
-            ui.r().fillRoundedRect(pill, ui.s(8), Color{120, 20, 40, 235});
+            art.panel(pill, ui.s(8), Color{120, 20, 40, 235});
             ui.label(ui.elide(ex, FontFace::Bold, 15, pill.w - ui.s(16)), pill.center(), 15, Color{255, 210, 122, 255}, Align::Center, FontFace::Bold,
                      VAlign::Middle);
         }
@@ -434,6 +437,7 @@ private:
 
     void drawOutlines(const Rect& P) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         if (mode_ == 2) {
             drawRaidOutlines(P);
@@ -450,8 +454,8 @@ private:
             bool clash = std::any_of(bad.begin(), bad.end(), [&](const auto& p) { return p.first == i || p.second == i; });
             Color c = clash ? ui.theme().danger : sel ? ui.theme().accent : Color{200, 214, 232, 120};
             if (!clash && !sel && !hudVisible(work_, e)) c = Color{200, 214, 232, 45};  // hidden in this mode
-            if (sel) r.fillRect(pr, ui.theme().accent.withAlpha(28));
-            r.drawRect(pr, c, sel ? ui.s(2.5f) : ui.s(1.0f));
+            if (sel) art.flat(pr, 0.0f, ui.theme().accent.withAlpha(28));
+            art.rim(pr, 0.0f, c, sel ? ui.s(2.5f) : ui.s(1.0f));
         }
         r.popClip();
     }
@@ -726,6 +730,7 @@ private:
 
     void drawRaidOutlines(const Rect& P) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         r.pushClip(P);
         const auto bad = raidConflicts();
@@ -736,8 +741,8 @@ private:
             const bool sel = i == selected_;
             const bool clash = std::any_of(bad.begin(), bad.end(), [&](const auto& p) { return p.first == i || p.second == i; });
             const Color c = clash ? ui.theme().danger : sel ? ui.theme().accent : Color{200, 214, 232, 120};
-            if (sel) r.fillRect(pr, ui.theme().accent.withAlpha(28));
-            r.drawRect(pr, c, sel ? ui.s(2.5f) : ui.s(1.0f));
+            if (sel) art.flat(pr, 0.0f, ui.theme().accent.withAlpha(28));
+            art.rim(pr, 0.0f, c, sel ? ui.s(2.5f) : ui.s(1.0f));
         }
         r.popClip();
     }

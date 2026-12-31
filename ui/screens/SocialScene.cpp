@@ -12,6 +12,8 @@
 #include <map>
 
 #include "engine/input/InputManager.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/online/Clans.h"
@@ -438,7 +440,8 @@ private:
 
     void drawHeader() {
         UIContext& ui = g_.ui;
-        ui.r().fillGradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
+        HudArt art(ui.r(), ui.app().resources());
+        art.gradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
         Vec2 tsz = drawOnlineTitle(g_, {ui.s(32), header_.center().y});
         ui.label("Social", {ui.s(32) + tsz.x + ui.s(18), header_.center().y + ui.s(3)}, 19, ui.theme().textDim, Align::Left, FontFace::Body,
                  VAlign::Middle);
@@ -449,6 +452,7 @@ private:
     /// left: the explanation is left out rather than drawn over or past anything.
     void drawInfoCard(float navH) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float top = zoneA_.y + navH + ui.s(16), room = zoneA_.bottom() - top;
         float w = zoneA_.w - ui.s(32);
         int unread = g_.online.unreadMessages(), req = g_.online.pendingFriendRequests();
@@ -462,8 +466,8 @@ private:
         if (!note) h = linesH + ui.s(4);
         if (h > room) return;  // not even the summary fits: the column stays free
         Rect card{zoneA_.x, top, zoneA_.w, h};
-        ui.r().fillRoundedRect(card, ui.s(14), Color{10, 16, 34, 215});
-        ui.r().drawRoundedRect(card, ui.s(14), ui.theme().border, ui.s(1.2f));
+        art.panel(card, ui.s(14), Color{10, 16, 34, 215});
+        art.rim(card, ui.s(14), ui.theme().border, ui.s(1.2f));
         float x = card.x + ui.s(16);
         std::string name = g_.online.loggedIn() ? g_.online.username() : "Non connecté";
         ui.label(name, {x, card.y + ui.s(22)}, ui.fitFont(name, FontFace::Bold, 20, w), ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -480,8 +484,9 @@ private:
     // ------------------------------------------------------------ list zone
     void drawListZone() {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(zoneL_, ui.s(14), Color{8, 13, 30, 220});
-        ui.r().drawRoundedRect(zoneL_, ui.s(14), ui.theme().border, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(zoneL_, ui.s(14), Color{8, 13, 30, 220});
+        art.rim(zoneL_, ui.s(14), ui.theme().border, ui.s(1.2f));
         ui.pushId("social/list");
         int nFriends = static_cast<int>(friends_.value("friends", Json::array()).size());
         bool in = g_.online.loggedIn();
@@ -529,6 +534,7 @@ private:
 
     void drawConversations(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         UIContext::ButtonStyle p;
         p.primary = true;
         p.small = true;
@@ -564,7 +570,7 @@ private:
             int unread = sel ? 0 : jget<int>(c, "unread", 0);
             // Unread: an accent bar at the left of the row and the counter at its right edge,
             // placed first so that the time and the preview keep the room left of it.
-            if (unread > 0) ui.r().fillRoundedRect({row.x + ui.s(2), row.y + ui.s(10), ui.s(4), row.h - ui.s(20)}, ui.s(2), ui.theme().accent);
+            if (unread > 0) art.panel({row.x + ui.s(2), row.y + ui.s(10), ui.s(4), row.h - ui.s(20)}, ui.s(2), ui.theme().accent);
             float pillLeft = row.right() - ui.s(12);
             if (unread > 0)
                 pillLeft = OnlineUi::countPill(ui, pillLeft, row.y + ui.s(46), unread, ui.theme().danger, Color::white(), 22, 13) - ui.s(8);
@@ -625,6 +631,7 @@ private:
 
     void drawConversationAvatar(const Json& c, const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         if (jstr(c, "kind") == "direct") {
             for (const auto& m : c.value("members", Json::array()))
                 if (jstr(m, "id") != g_.online.playerId()) {
@@ -632,7 +639,7 @@ private:
                     drawPresencePill(presenceOfPlayer(jstr(m, "id")), r);
                     return;
                 }
-            ui.r().fillRoundedRect(r, r.w * 0.5f, Color{40, 46, 66, 255});
+            art.panel(r, r.w * 0.5f, Color{40, 46, 66, 255});
             return;
         }
         // Group: initials on a coloured disc (colour from the name).
@@ -640,7 +647,7 @@ private:
         uint32_t h = 2166136261u;
         for (unsigned char ch : name) h = (h ^ ch) * 16777619u;
         Color col{static_cast<uint8_t>(60 + h % 120), static_cast<uint8_t>(70 + (h >> 8) % 120), static_cast<uint8_t>(110 + (h >> 16) % 120), 255};
-        ui.r().fillRoundedRect(r, r.w * 0.5f, col);
+        art.panel(r, r.w * 0.5f, col);
         std::string initial = name.substr(0, 1);
         if (!name.empty() && (static_cast<unsigned char>(name[0]) & 0x80)) {
             size_t n = 1;
@@ -648,7 +655,7 @@ private:
             initial = name.substr(0, n);
         }
         ui.label(initial, r.center(), 22, Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
-        ui.r().fillRoundedRect({r.right() - ui.s(16), r.bottom() - ui.s(16), ui.s(18), ui.s(18)}, ui.s(9), Color{10, 16, 34, 255});
+        art.panel({r.right() - ui.s(16), r.bottom() - ui.s(16), ui.s(18), ui.s(18)}, ui.s(9), Color{10, 16, 34, 255});
         ui.label(std::to_string(c.value("members", Json::array()).size()), {r.right() - ui.s(7), r.bottom() - ui.s(7)}, 11, ui.theme().accent,
                  Align::Center, FontFace::Bold, VAlign::Middle);
     }
@@ -658,6 +665,7 @@ private:
 
     void drawFriends(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.textField("add", {area.x, area.y, area.w - ui.s(150), ui.s(40)}, addName_, "Pseudonyme", 20);
         UIContext::ButtonStyle p;
         p.primary = true;
@@ -741,7 +749,7 @@ private:
                 bool open = pid == expanded_;
                 const bool isPlaying = playing(s, f);
                 Rect row{view.x, y, view.w - ui.s(12), rowH - ui.s(6) + (isPlaying ? playH : 0.0f) + (open ? extra : 0.0f)};
-                ui.r().fillRoundedRect(row, ui.s(6), Color{16, 24, 46, 200});
+                art.panel(row, ui.s(6), Color{16, 24, 46, 200});
                 ui_.drawAvatar(jstr(pl, "avatar", "avatar_01"), pid, {row.x + ui.s(5), row.y + ui.s(4), ui.s(38), ui.s(38)});
                 // Presence (2.32.3): a pill on the avatar's corner, its word after the name.
                 std::string presence = s.kind == std::string("friend") ? jstr(f, "presence") : std::string();
@@ -858,6 +866,7 @@ private:
 
     void drawBlocked(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.labelWrapped("Un joueur bloqué ne peut plus vous écrire ni vous envoyer de demande d'ami, et ses messages vous sont masqués dans "
                         "les groupes. Il n'est pas prévenu.",
                         {area.x, area.y}, area.w, 15, ui.theme().textDim);
@@ -873,7 +882,7 @@ private:
             const Json& pl = b["player"];
             std::string pid = jstr(pl, "id");
             Rect row{view.x, y, view.w - ui.s(12), rowH - ui.s(6)};
-            ui.r().fillRoundedRect(row, ui.s(6), Color{16, 24, 46, 200});
+            art.panel(row, ui.s(6), Color{16, 24, 46, 200});
             ui_.drawAvatar(jstr(pl, "avatar", "avatar_01"), pid, {row.x + ui.s(5), row.y + ui.s(4), ui.s(38), ui.s(38)});
             ui.label(jstr(pl, "username"), {row.x + ui.s(52), row.center().y}, 17, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             UIContext::ButtonStyle st;
@@ -898,8 +907,9 @@ private:
 
     void drawChatZone() {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(zoneC_, ui.s(14), Color{8, 13, 30, 220});
-        ui.r().drawRoundedRect(zoneC_, ui.s(14), ui.theme().border, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(zoneC_, ui.s(14), Color{8, 13, 30, 220});
+        art.rim(zoneC_, ui.s(14), ui.theme().border, ui.s(1.2f));
         ui.pushId("social/chat");
         if (convId_.empty()) {
             // Without an open conversation: the globe of the players of Cosmic Online.
@@ -1208,6 +1218,7 @@ private:
 
     void drawGlobeButtons() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         UIContext::ButtonStyle st;
         st.small = true;
         const float bw = globeButtons_.w, gap = ui.s(6);
@@ -1241,8 +1252,8 @@ private:
         }
         // « Recentrer » icon: a small target.
         Vec2 c{globeButtons_.x + bw * 0.5f, y + bw * 0.5f};
-        ui.r().drawRing(c, ui.s(9), ui.s(2), ui.theme().text);
-        ui.r().fillCircle(c, ui.s(3), ui.theme().text);
+        art.ring(c, ui.s(9), ui.s(2), ui.theme().text);
+        art.dot(c, ui.s(3), ui.theme().text);
         ui.popId();
     }
 
@@ -1250,9 +1261,10 @@ private:
     /// (and, when the player is not counted, how to appear: their own choice).
     void drawGlobeCard(const std::string& mine) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Rect& b = globeInfo_;
-        ui.r().fillRoundedRect(b, ui.s(10), Color{10, 16, 34, 225});
-        ui.r().drawRoundedRect(b, ui.s(10), ui.theme().border, ui.s(1.2f));
+        art.panel(b, ui.s(10), Color{10, 16, 34, 225});
+        art.rim(b, ui.s(10), ui.theme().border, ui.s(1.2f));
         const bool in = g_.online.loggedIn();
         const std::string code = !globeHover_.empty() ? globeHover_ : globeFocus_;
         float x = b.x + ui.s(14);
@@ -1304,6 +1316,7 @@ private:
 
     void drawMessages(const Rect& view, bool group) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         if (!messagesLoaded_) {
             ui.label("Chargement…", view.center(), 17, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
             return;
@@ -1377,8 +1390,8 @@ private:
             Rect r{bx, by, b.w, b.h};
             bool sel = id == selectedMsg_;
             Color fill = deleted ? Color{20, 26, 44, 200} : b.mine ? Color{22, 92, 98, 235} : Color{30, 40, 70, 235};
-            ui.r().fillRoundedRect(r, ui.s(12), fill);
-            if (sel) ui.r().drawRoundedRect(r, ui.s(12), ui.theme().accent, ui.s(1.5f));
+            art.panel(r, ui.s(12), fill);
+            if (sel) art.rim(r, ui.s(12), ui.theme().accent, ui.s(1.5f));
             if (!deleted && ui.inputEnabled && ui.mouseClicked(r)) selectedMsg_ = sel ? std::string{} : id;
             const float pad = ui.s(12);
             {
@@ -1431,9 +1444,10 @@ private:
 
     Rect modalBox(float w, float h) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Rect box{ui.screenW() * 0.5f - ui.s(w) * 0.5f, ui.screenH() * 0.5f - ui.s(h) * 0.5f, ui.s(w), ui.s(h)};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         return box;
     }
 
@@ -1491,6 +1505,7 @@ private:
 
     void drawMembers() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Rect box = modalBox(680, 680);
         ui.pushId("social/members");
         const std::string me = g_.online.playerId();
@@ -1521,7 +1536,7 @@ private:
         for (const auto& m : members) {
             std::string pid = jstr(m, "id");
             Rect row{view.x, y, view.w - ui.s(14), ui.s(44)};
-            ui.r().fillRoundedRect(row, ui.s(6), Color{16, 24, 46, 200});
+            art.panel(row, ui.s(6), Color{16, 24, 46, 200});
             ui_.drawAvatar(jstr(m, "avatar", "avatar_01"), pid, {row.x + ui.s(5), row.y + ui.s(4), ui.s(36), ui.s(36)});
             std::string name = jstr(m, "username") + (pid == me ? " (vous)" : "");
             ui.label(name, {row.x + ui.s(50), row.center().y}, 17, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);

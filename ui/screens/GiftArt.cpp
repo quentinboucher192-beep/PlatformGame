@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/Application.h"
 #include "engine/resources/ResourceManager.h"
@@ -50,7 +51,7 @@ void drawSuit(GameServices& g, const std::string& look, const std::string& clip,
 /// A title as a gold plaque (the mockup's): dark gold, a gold edge, the text in pale gold, a star turning at each side.
 void drawPlaque(GameServices& g, const std::string& text, Vec2 c, float size, float t) {
     UIContext& ui = g.ui;
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const float sc = std::max(0.01f, ui.scale());
     const float fsPx = std::max(9.0f, size * 0.17f);
     float fs = fsPx / sc;
@@ -59,23 +60,18 @@ void drawPlaque(GameServices& g, const std::string& text, Vec2 c, float size, fl
     const float tw = ui.text().measure(shown, FontFace::Bold, ui.s(fs)).x;
     const float pw = tw + fsPx * 2.2f, ph = fsPx * 2.1f;
     const Rect plate{c.x - pw * 0.5f, c.y - ph * 0.5f, pw, ph};
-    r.fillRoundedRectGradient(plate, ph * 0.3f, Color{58, 42, 16, 255}, Color{28, 20, 8, 255});
-    r.drawRoundedRect(plate, ph * 0.3f, Color{255, 205, 110, 255}, std::max(1.5f, size * 0.03f));
+    art.gauge(plate, ph * 0.3f, Color{58, 42, 16, 255}, Color{28, 20, 8, 255});
+    art.rim(plate, ph * 0.3f, Color{255, 205, 110, 255}, std::max(1.5f, size * 0.03f));
     ui.label(shown, {c.x, c.y + 1.0f}, fs, Color{255, 230, 168, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
-    star(r, {plate.x - fsPx * 0.6f, c.y}, fsPx * 0.45f, t, Color{255, 205, 110, 255});
-    star(r, {plate.right() + fsPx * 0.6f, c.y}, fsPx * 0.45f, -t, Color{255, 205, 110, 255});
+    star(art, {plate.x - fsPx * 0.6f, c.y}, fsPx * 0.45f, t, Color{255, 205, 110, 255});
+    star(art, {plate.right() + fsPx * 0.6f, c.y}, fsPx * 0.45f, -t, Color{255, 205, 110, 255});
 }
 
 }  // namespace
 
-void star(Renderer& r, Vec2 c, float radius, float rot, Color col, BlendMode blend) {
-    Vec2 pts[8];
-    for (int i = 0; i < 8; ++i) {
-        const float rr = i % 2 ? radius * 0.38f : radius;
-        const float a = rot + static_cast<float>(i) * kPi / 4.0f;
-        pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 8; ++i) r.fillTriangle(c, pts[i], pts[(i + 1) % 8], col, blend);
+void star(HudArt& art, Vec2 c, float radius, float rot, Color col, BlendMode blend) {
+    // The frame « etoile4 » of ui/hud_parts.png: its tips at 30 px of its 64 px frame, on the axes.
+    art.sprite("etoile4", c, radius * 64.0f / 30.0f, col, blend, rot * 57.29578f);
 }
 
 void drawBox(GameServices& g, const std::string& wrap, Vec2 base, float px, const BoxPose& p) {
@@ -119,10 +115,11 @@ std::string rewardName(GameServices& g, const gifts::Reward& r) {
 }
 
 void drawReward(GameServices& g, OnlineUi* online, const gifts::Reward& rw, Vec2 c, float size, float t, bool reveal) {
+    HudArt art(g.ui.r(), g.ui.app().resources());
     Renderer& r = g.app.renderer();
     if (rw.kind == "badge") {
         if (const AchievementDef* a = g.achievementCatalog.find(rw.id)) drawBadgeEmblem(g, *a, c, size * 0.36f);
-        else star(r, c, size * 0.3f, t, Color{255, 214, 90, 255});
+        else star(art, c, size * 0.3f, t, Color{255, 214, 90, 255});
         return;
     }
     const CosmeticItem* it = g.cosmetics.find(rw.id);
@@ -137,7 +134,7 @@ void drawReward(GameServices& g, OnlineUi* online, const gifts::Reward& rw, Vec2
             const std::string avatar = g.online.loggedIn() ? jstr(g.online.profile(), "avatar", "avatar_01") : std::string("avatar_01");
             online->drawAvatar(avatar, g.online.loggedIn() ? g.online.playerId() : std::string(), Rect::fromCenter(c, {rad * 2, rad * 2}));
         } else {
-            r.fillCircle(c, rad, Color{12, 20, 50, 255});
+            art.dot(c, rad, Color{12, 20, 50, 255});
         }
         drawAvatarFrame(r, c, rad, look.empty() ? "simple" : look, rad / 40.0f, t);
     } else if (rw.kind == "trail") {

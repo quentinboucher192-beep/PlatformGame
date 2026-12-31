@@ -16,6 +16,7 @@
 #include <set>
 
 #include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
 #include "engine/input/InputManager.h"
@@ -96,7 +97,8 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 252});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 252});
         const float m = ui.s(48);
         const Rect panel{m, ui.s(36), ui.screenW() - 2 * m, ui.screenH() - ui.s(72)};
         ui.panel(panel, true, 18);
@@ -379,6 +381,7 @@ private:
     /// not fit beside). Returns where the content starts.
     float drawHeader(const tas::TasRun& t, float x, float y, float w) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         tasui::Pieces& P = tasui::pieces("sheet");
         // The categories: measured buttons.
         const float tf = fz(ui, 17), th = ui.s(44), tg = ui.s(8);
@@ -423,7 +426,7 @@ private:
             st.selected = cats_[i] == req_.category;
             st.fontSize = tf;
             if (ui.button("cat" + std::to_string(i), r, tasui::categoryName(cats_[i]), st) && cats_[i] != req_.category) selectCategory(cats_[i]);
-            if (st.selected) ui.r().drawRoundedRect(r, ui.s(8), kTas, std::max(1.5f, ui.s(2.5f)));
+            if (st.selected) art.rim(r, ui.s(8), kTas, std::max(1.5f, ui.s(2.5f)));
             P.add("tab" + std::to_string(i), r);
             tx += tw[i] + tg;
         }
@@ -448,6 +451,7 @@ private:
 
     void drawLeft(const tas::TasRun& t, const Rect& a) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         tasui::Pieces& P = tasui::pieces("sheet");
         const UITheme& th = ui.theme();
         float y = a.y;
@@ -467,8 +471,8 @@ private:
             const float textH = ui.text().measureWrapped(text, FontFace::Body, ui.s(xf), room).y;
             const float kh = ui.s(kf) * 1.5f, vh = ui.s(vf) * 1.27f;
             const Rect card{a.x, y, a.w, ui.s(16) + kh + vh + ui.s(10) + textH + ui.s(18)};
-            ui.r().fillRoundedRectGradient(card, ui.s(12), tasui::kTasCard, Color{14, 20, 40, 235});
-            ui.r().drawRoundedRect(card, ui.s(12), tasui::kTasLine, std::max(1.0f, ui.s(1.2f)));
+            art.gauge(card, ui.s(12), tasui::kTasCard, Color{14, 20, 40, 235});
+            art.rim(card, ui.s(12), tasui::kTasLine, std::max(1.0f, ui.s(1.2f)));
             float yy = card.y + ui.s(16);
             ui.label(ui.elide(kick, FontFace::Bold, kf, room), {card.x + pad, yy}, kf, kTas, Align::Left, FontFace::Bold);
             P.add("hero/kicker", {card.x + pad, yy, std::min(room, ui.text().measure(kick, FontFace::Bold, ui.s(kf)).x), ui.s(kf) * 1.3f});
@@ -507,7 +511,7 @@ private:
             const float vw = ui.text().measure(v, FontFace::Bold, ui.s(vf)).x;
             ui.label(v, {a.right(), cy}, vf, f.color, Align::Right, FontFace::Bold, VAlign::Middle);
             P.add("fact/value" + std::to_string(i), {a.right() - vw, cy - ui.s(vf) * 0.6f, vw, ui.s(vf) * 1.2f});
-            ui.r().fillRect({a.x, y + rh - 1.0f, a.w, 1.0f}, ui.theme().accent.withAlpha(26));
+            art.flat({a.x, y + rh - 1.0f, a.w, 1.0f}, 0.0f, ui.theme().accent.withAlpha(26));
             y += rh;
         }
         y += ui.s(12);
@@ -523,14 +527,15 @@ private:
 
     void drawRight(const tas::TasRun& t, const Rect& a) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         tasui::Pieces& P = tasui::pieces("sheet");
         const UITheme& th = ui.theme();
         // The route over the level.
         const float lf = fz(ui, 14);
         const float cardH = std::min(ui.s(264), a.h * 0.42f);
         const Rect card{a.x, a.y, a.w, cardH};
-        ui.r().fillRoundedRect(card, ui.s(12), Color{14, 20, 40, 235});
-        ui.r().drawRoundedRect(card, ui.s(12), th.border, std::max(1.0f, ui.s(1.0f)));
+        art.panel(card, ui.s(12), Color{14, 20, 40, 235});
+        art.rim(card, ui.s(12), th.border, std::max(1.0f, ui.s(1.0f)));
         const float pad = ui.s(18);
         const float headH = ui.s(46);
         {
@@ -572,12 +577,12 @@ private:
             const float ly = pic.bottom() + legendH * 0.5f;
             auto item = [&](int kind, const std::string& text) {
                 const float sw = ui.s(28);
-                if (kind == 0) ui.r().fillRect({lx, ly - ui.s(1.5f), sw, ui.s(3)}, kTas);
+                if (kind == 0) art.flat({lx, ly - ui.s(1.5f), sw, ui.s(3)}, 0.0f, kTas);
                 else if (kind == 1)
-                    for (float d = 0; d < sw; d += ui.s(9)) ui.r().fillRect({lx + d, ly - ui.s(1.2f), std::min(ui.s(5), sw - d), ui.s(2.5f)}, kMine);
+                    for (float d = 0; d < sw; d += ui.s(9)) art.flat({lx + d, ly - ui.s(1.2f), std::min(ui.s(5), sw - d), ui.s(2.5f)}, 0.0f, kMine);
                 else {
-                    ui.r().fillCircle({lx + ui.s(8), ly}, ui.s(8), Color{11, 16, 32, 255});
-                    ui.r().drawCircle({lx + ui.s(8), ly}, ui.s(8), Color::white(), std::max(1.0f, ui.s(1.5f)));
+                    art.dot({lx + ui.s(8), ly}, ui.s(8), Color{11, 16, 32, 255});
+                    art.ring({lx + ui.s(8), ly}, ui.s(8), std::max(1.0f, ui.s(1.5f)), Color::white());
                     ui.label("1", {lx + ui.s(8), ly}, fz(ui, 10), Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
                 }
                 const float ix = lx + (kind == 2 ? ui.s(22) : sw + ui.s(8));
@@ -613,8 +618,9 @@ private:
     /// The level drawn small (the statistics' picture of it), the TAS's route over it, mine dashed.
     void drawRoute(const tas::TasRun& t, const Rect& box) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
-        r.fillRoundedRect(box, ui.s(8), Color{20, 9, 11, 255});
+        art.panel(box, ui.s(8), Color{20, 9, 11, 255});
         const statsart::LevelInfo* li = art_.info(req_.levelId);
         const int pw = std::max(8, static_cast<int>(std::lround(box.w / 8.0f)) * 8), ph = std::max(8, static_cast<int>(std::lround(box.h / 8.0f)) * 8);
         const Texture* tex = art_.stretch(req_.levelId, 0.0f, 1.0f, pw, ph);
@@ -631,15 +637,15 @@ private:
         if (showMine_)
             for (const auto& line : mineRoute_)
                 for (size_t i = 1; i < line.size(); ++i)
-                    if (i % 2 == 0) r.drawLine(toBox(line[i - 1] + Vec2{0.0f, -6.0f}), toBox(line[i] + Vec2{0.0f, -6.0f}), kMine.withAlpha(230), std::max(1.0f, ui.s(2.0f)));
+                    if (i % 2 == 0) art.line(toBox(line[i - 1] + Vec2{0.0f, -6.0f}), toBox(line[i] + Vec2{0.0f, -6.0f}), std::max(1.0f, ui.s(2.0f)), kMine.withAlpha(230));
         std::vector<std::vector<Vec2>> tasRoute;
         if (!t.route.empty()) tasRoute.push_back(t.route);
         else if (tasTrack_) tasRoute = sampleRoute(*tasTrack_);
         if (showTas_) {
             for (const auto& line : tasRoute)
-                for (size_t i = 1; i < line.size(); ++i) r.drawLine(toBox(line[i - 1]), toBox(line[i]), kTas.withAlpha(70), lw + ui.s(4));
+                for (size_t i = 1; i < line.size(); ++i) art.line(toBox(line[i - 1]), toBox(line[i]), lw + ui.s(4), kTas.withAlpha(70));
             for (const auto& line : tasRoute)
-                for (size_t i = 1; i < line.size(); ++i) r.drawLine(toBox(line[i - 1]), toBox(line[i]), kTas, lw);
+                for (size_t i = 1; i < line.size(); ++i) art.line(toBox(line[i - 1]), toBox(line[i]), lw, kTas);
         }
         // The checkpoints of the TAS, numbered as the table's segments end there; its finish.
         const float rad = std::max(ui.s(9), 7.0f);
@@ -647,15 +653,15 @@ private:
             Vec2 at;
             if (!checkpointAt(t.splits[k].checkpoint, at)) continue;
             const Vec2 c = toBox(at + Vec2{0.0f, -20.0f});
-            r.fillCircle(c, rad, Color{11, 16, 32, 255});
-            r.drawCircle(c, rad, Color::white(), std::max(1.0f, ui.s(1.5f)));
+            art.dot(c, rad, Color{11, 16, 32, 255});
+            art.ring(c, rad, std::max(1.0f, ui.s(1.5f)), Color::white());
             ui.label(std::to_string(k + 1), c, fz(ui, 11), Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
         }
         if (!tasRoute.empty() && !tasRoute.back().empty()) {
             const Vec2 c = toBox(tasRoute.back().back());
-            r.fillCircle(c, rad, Color{11, 16, 32, 255});
-            r.drawCircle(c, rad, kTas, std::max(1.0f, ui.s(1.5f)));
-            r.fillTriangle({c.x - rad * 0.35f, c.y - rad * 0.5f}, {c.x - rad * 0.35f, c.y + rad * 0.5f}, {c.x + rad * 0.5f, c.y}, kTas);
+            art.dot(c, rad, Color{11, 16, 32, 255});
+            art.ring(c, rad, std::max(1.0f, ui.s(1.5f)), kTas);
+            art.spike({c.x - rad * 0.35f, c.y}, {c.x + rad * 0.5f, c.y}, rad, kTas);
         }
         // A click on the route: the viewer opens at that instant (the TAS's nearest moment).
         bool hovered = false;
@@ -670,24 +676,25 @@ private:
             if (p.visible && (toBox(p.feet + Vec2{0.0f, -14.0f}) - mp).length() < ui.s(40)) {
                 near = true;
                 const Vec2 c = toBox(p.feet + Vec2{0.0f, -14.0f});
-                r.fillCircle(c, ui.s(6), Color::white());
-                r.fillCircle(c, ui.s(4), kTas);
+                art.dot(c, ui.s(6), Color::white());
+                art.dot(c, ui.s(4), kTas);
                 const std::string tt = formatGhostTime(at);
                 const Vec2 ts = ui.text().measure(tt, FontFace::Bold, ui.s(fz(ui, 13)));
                 Rect tip{c.x + ui.s(10), c.y - ts.y - ui.s(14), ts.x + ui.s(14), ts.y + ui.s(6)};
                 tip.x = std::clamp(tip.x, box.x + ui.s(2), box.right() - ui.s(2) - tip.w);
                 tip.y = std::clamp(tip.y, box.y + ui.s(2), box.bottom() - ui.s(2) - tip.h);
-                r.fillRoundedRect(tip, ui.s(5), Color{8, 12, 26, 235});
+                art.panel(tip, ui.s(5), Color{8, 12, 26, 235});
                 ui.label(tt, tip.center(), fz(ui, 13), kTas, Align::Center, FontFace::Bold, VAlign::Middle);
             }
         }
         r.popClip();
-        if (ui.focused("route")) r.drawRoundedRect(box, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
+        if (ui.focused("route")) art.rim(box, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
         if (clicked) tasui::watch(g_, t, near ? static_cast<double>(at) : 0.0);
     }
 
     void drawSplits(const tas::TasRun& t, const Rect& a) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         tasui::Pieces& P = tasui::pieces("sheet");
         const UITheme& th = ui.theme();
         const float fs = fz(ui, 16), hf = fz(ui, 12);
@@ -757,7 +764,7 @@ private:
             // The alternate rows' band under the button, never over it (it greyed the button of
             // rows 1, 3, 5…: each segment's « ▶ TAS » looks as enabled as it is).
             const bool inView = !(row.bottom() < list.y || row.y > list.bottom());
-            if (inView && i % 2 == 0) ui.r().fillRoundedRect(row, ui.s(6), Color{18, 26, 50, 140});
+            if (inView && i % 2 == 0) art.panel(row, ui.s(6), Color{18, 26, 50, 140});
             const bool go = ui.button("seg" + std::to_string(i), wb, watchText, st);
             if (!inView) continue;
             const float cy = row.center().y;
@@ -788,8 +795,8 @@ private:
         ui.endScroll();
         // The total: the TAS, my Sum of Best on the same segments (when each is known), the gap.
         const Rect tot{a.x, list.bottom() + ui.s(4), a.w - ui.s(12), rh};
-        ui.r().fillRoundedRect(tot, ui.s(6), Color{46, 60, 14, 130});
-        ui.r().drawRoundedRect(tot, ui.s(6), tasui::kTasLine, std::max(1.0f, ui.s(1.0f)));
+        art.panel(tot, ui.s(6), Color{46, 60, 14, 130});
+        art.rim(tot, ui.s(6), tasui::kTasLine, std::max(1.0f, ui.s(1.0f)));
         const float cy = tot.center().y;
         auto tcell = [&](const std::string& s, float x, Align al, Color c, const std::string& id) {
             ui.label(s, {x, cy}, fs, c, al, FontFace::Bold, VAlign::Middle);
@@ -818,6 +825,7 @@ private:
     /// The hints at the left, the actions at the right (measured: the hints go when they do not fit).
     bool drawBottom(const tas::TasRun& t, const Rect& bar) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         tasui::Pieces& P = tasui::pieces("sheet");
         const float bf = fz(ui, 20);
         struct Btn {
@@ -861,7 +869,7 @@ private:
             st.fontSize = f;
             const Rect r{x, bar.y, w[i], bar.h};
             const bool hit = ui.button(bs[i].id, r, bs[i].text, st);
-            if (bs[i].id == "watch") ui.r().drawRoundedRect(r, ui.s(8), kTas, std::max(1.0f, ui.s(1.5f)));
+            if (bs[i].id == "watch") art.rim(r, ui.s(8), kTas, std::max(1.0f, ui.s(1.5f)));
             P.add("button/" + bs[i].id, r);
             x += w[i] + ui.s(12);
             if (!hit || !st.enabled) continue;

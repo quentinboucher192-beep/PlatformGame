@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminBackups.h"
 
 #include <algorithm>
@@ -330,6 +332,7 @@ void AdminBackups::pollDialogs() {
 void AdminBackups::draw(const Rect& in) {
     pollDialogs();
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.pushId("backups");
     float y = in.y, bh = ui.s(46);
     UIContext::ButtonStyle st;
@@ -373,7 +376,7 @@ void AdminBackups::draw(const Rect& in) {
             double p = running ? std::clamp(jget<double>(*running, "progress", 0.0), 0.0, 1.0) : 0.0;
             std::string step = running ? jstr(*running, "step") : std::string();
             Rect box{in.x, y, in.w, ui.s(58)};
-            ui.r().fillRoundedRect(box, ui.s(8), Color{18, 30, 56, 240});
+            art.panel(box, ui.s(8), Color{18, 30, 56, 240});
             std::string head = "Copie en cours : " + std::to_string(static_cast<int>(p * 100.0 + 0.5)) + " %";
             if (!step.empty()) head += " · " + step;
             float room = box.w - ui.s(24);
@@ -381,14 +384,14 @@ void AdminBackups::draw(const Rect& in) {
             ui.label(ui.elide(head, FontFace::Bold, fs2, room), {box.x + ui.s(12), box.y + ui.s(17)}, fs2, ui.theme().text, Align::Left, FontFace::Bold,
                      VAlign::Middle);
             Rect bar{box.x + ui.s(12), box.y + ui.s(34), box.w - ui.s(24), ui.s(12)};
-            ui.r().fillRoundedRect(bar, ui.s(6), Color{36, 48, 77, 255});
-            if (p > 0.0) ui.r().fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(p), bar.h}, ui.s(6), ui.theme().accent);
+            art.panel(bar, ui.s(6), Color{36, 48, 77, 255});
+            if (p > 0.0) art.panel({bar.x, bar.y, bar.w * static_cast<float>(p), bar.h}, ui.s(6), ui.theme().accent);
             y += box.h + ui.s(10);
         }
     }
     if (maintenance_.is_object()) {
         Rect m{in.x, y, in.w, ui.s(36)};
-        ui.r().fillRoundedRect(m, ui.s(8), ui.theme().warm.withAlphaF(0.15f));
+        art.panel(m, ui.s(8), ui.theme().warm.withAlphaF(0.15f));
         std::string t = "Maintenance en cours : les joueurs ne peuvent rien modifier pendant l'import.";
         ui.label(ui.elide(t, FontFace::Bold, 16, m.w - ui.s(24)), {m.x + ui.s(12), m.center().y}, 16, ui.theme().warm, Align::Left, FontFace::Bold, VAlign::Middle);
         y += m.h + ui.s(10);
@@ -401,7 +404,7 @@ void AdminBackups::draw(const Rect& in) {
         std::string id = jstr(im, "id", jstr(im, "import_id"));
         if (id.empty() || id == importId_) continue;
         Rect row{area.x, area.y, area.w, ui.s(40)};
-        ui.r().fillRoundedRect(row, ui.s(8), Color{30, 26, 22, 235});
+        art.panel(row, ui.s(8), Color{30, 26, 22, 235});
         std::string t = "Import laissé en attente sur le serveur (" + jstr(im, "status", "?") + ", " + stamp(jstr(im, "created_at")) + ")";
         float bw = ui.s(150);
         ui.label(ui.elide(t, FontFace::Body, 15, row.w - bw - ui.s(36)), {row.x + ui.s(12), row.center().y}, 15, ui.theme().text, Align::Left, FontFace::Body,
@@ -432,7 +435,7 @@ void AdminBackups::draw(const Rect& in) {
     for (int i = 0; i < n; ++i) {
         const Json& b = list_[i];
         Rect row{listR.x, listR.y + i * (rowH + gap) - ui.scrollOffset(), listR.w - ui.s(16), rowH};
-        ui.r().fillRoundedRect(row, ui.s(8), Color{18, 26, 50, 235});
+        art.panel(row, ui.s(8), Color{18, 26, 50, 235});
         auto cell = [&](int c, const std::string& t, Color col) {
             float room = cx[c + 1] - cx[c] - ui.s(16);
             ui.label(ui.elide(t, FontFace::Body, 16, room), {cx[c] + ui.s(12), row.center().y}, 16, col, Align::Left, FontFace::Body, VAlign::Middle);
@@ -465,10 +468,11 @@ void AdminBackups::draw(const Rect& in) {
 
 void AdminBackups::drawImport(Rect& area) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float h = ui.s(importStep_ >= 4 ? 236 : 110);
     Rect box{area.x, area.y, area.w, h};
-    ui.r().fillRoundedRect(box, ui.s(10), Color{24, 20, 40, 240});
-    ui.r().drawRoundedRect(box, ui.s(10), ui.theme().warm.withAlphaF(0.7f), ui.s(1.2f));
+    art.panel(box, ui.s(10), Color{24, 20, 40, 240});
+    art.rim(box, ui.s(10), ui.theme().warm.withAlphaF(0.7f), ui.s(1.2f));
     float x = box.x + ui.s(18), w = box.w - ui.s(36), y = box.y + ui.s(14);
     std::string title = "Import : " + (importName_.empty() ? std::string("choix du fichier…") : importName_);
     ui.label(ui.elide(title, FontFace::Bold, 18, w), {x, y + ui.s(10)}, 18, ui.theme().warm, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -476,8 +480,8 @@ void AdminBackups::drawImport(Rect& area) {
     // Progress (sending, then applying).
     if (importStep_ == 3 || importStep_ == 6 || importStep_ == 7) {
         Rect bar{x, y, w, ui.s(10)};
-        ui.r().fillRoundedRect(bar, ui.s(5), Color{36, 48, 77, 255});
-        ui.r().fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(progress_, 0.0, 1.0)), bar.h}, ui.s(5), ui.theme().accent);
+        art.panel(bar, ui.s(5), Color{36, 48, 77, 255});
+        art.panel({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(progress_, 0.0, 1.0)), bar.h}, ui.s(5), ui.theme().accent);
         y += ui.s(18);
     }
     float fs = ui.fitFont(stepText_, FontFace::Body, 16, w);

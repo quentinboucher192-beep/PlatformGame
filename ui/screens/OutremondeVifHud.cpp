@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/gameplay/GameWorld.h"
@@ -81,6 +82,7 @@ VifPlace vifPlace(UIContext& ui, const GameWorld& w, const Rect& bloc, float k, 
 }
 
 void vifDessiner(UIContext& ui, const GameWorld& w, const VifPlace& p, float time) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!w.outremonde || p.zone.w <= 0.0f) return;
     const Vif& vif = w.outremonde->vif;
     const VifVue& vue = w.outremonde->vue();
@@ -90,7 +92,7 @@ void vifDessiner(UIContext& ui, const GameWorld& w, const VifPlace& p, float tim
     const bool pleine = reserve >= kReserveMax;
     const float cy = p.zone.center().y;
     float x = p.zone.x + S(kMarge);
-    ui.r().fillRoundedRect(p.zone, p.zone.h * 0.5f, {6, 10, 22, 150});
+    art.panel(p.zone, p.zone.h * 0.5f, {6, 10, 22, 150});
 
     // The drop and the reserve; a vif just won: a ring turns around the drop.
     auto cellule = [](int rang, float t) { return rang * kIconFrames + static_cast<int>(std::max(0.0f, t) * kIconFps) % kIconFrames; };
@@ -110,8 +112,7 @@ void vifDessiner(UIContext& ui, const GameWorld& w, const VifPlace& p, float tim
         const int allumes = pleine ? kTraits : static_cast<int>(static_cast<int64_t>(kTraits) * (vif.points - de) / std::max<int64_t>(1, a - de));
         for (int i = 0; i < kTraits; ++i) {
             const float h = S(kTraitHauts[i]);
-            ui.r().fillRect({x + S(kTraitPas) * static_cast<float>(i), cy - h * 0.5f, std::max(1.0f, S(kTraitLarge)), h},
-                            i < allumes ? (pleine ? kOr : kRose) : Color{42, 36, 79, 255});
+            art.flat({x + S(kTraitPas) * static_cast<float>(i), cy - h * 0.5f, std::max(1.0f, S(kTraitLarge)), h}, 0.0f, i < allumes ? (pleine ? kOr : kRose) : Color{42, 36, 79, 255});
         }
         x += S(kTraitPas) * static_cast<float>(kTraits) + S(kGap);
     }

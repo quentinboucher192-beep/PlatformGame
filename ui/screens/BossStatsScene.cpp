@@ -26,6 +26,8 @@
 #include <map>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/content/CreaturePlaces.h"
 #include "game/enemies/BossAttackSheet.h"
@@ -273,6 +275,7 @@ private:
 
     void drawSummary(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         int met = 0, beatenCount = 0, kills = 0, noHit = 0, phases = 0;
         for (int i = 0; i < firstRaid_; ++i)  // the bosses of the game (the raid's have their own category)
             if (const BossRecord* rec = g_.bossStats.find(bosses_[static_cast<size_t>(i)]->id)) {
@@ -299,8 +302,8 @@ private:
         float cw = (r.w - gap * (chips.size() - 1)) / static_cast<float>(chips.size());
         for (size_t i = 0; i < chips.size(); ++i) {
             Rect c{r.x + i * (cw + gap), r.y, cw, r.h};
-            ui.r().fillRoundedRect(c, ui.s(10), Color{10, 16, 34, 220});
-            ui.r().drawRoundedRect(c, ui.s(10), chips[i].c.withAlphaF(0.5f), std::max(1.0f, ui.s(1.2f)));
+            art.panel(c, ui.s(10), Color{10, 16, 34, 220});
+            art.rim(c, ui.s(10), chips[i].c.withAlphaF(0.5f), std::max(1.0f, ui.s(1.2f)));
             // The value first (it must stay whole), the label in the room left of it.
             float vf = ui.fitFont(chips[i].value, FontFace::Bold, 24, cw * 0.35f);
             float vw = ui.text().measure(chips[i].value, FontFace::Bold, ui.s(vf)).x;
@@ -363,6 +366,7 @@ private:
 
     void drawDetail(const Rect& p, const EnemyDefinition& d, float alpha) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.panel(p, true, 16);
         const BossRecord* rec = g_.bossStats.find(d.id);
         BossRecord empty;
@@ -415,8 +419,8 @@ private:
         float cw = (rw - gap * (cols - 1)) / cols;
         for (size_t i = 0; i < cells.size(); ++i) {
             Rect c{rx + (i % cols) * (cw + gap), cy + (i / cols) * (ch + gap), cw, ch};
-            ui.r().fillRoundedRect(c, ui.s(10), Color{8, 13, 28, 230});
-            ui.r().drawRoundedRect(c, ui.s(10), cells[i].c.withAlphaF(0.35f), std::max(1.0f, ui.s(1.0f)));
+            art.panel(c, ui.s(10), Color{8, 13, 28, 230});
+            art.rim(c, ui.s(10), cells[i].c.withAlphaF(0.35f), std::max(1.0f, ui.s(1.0f)));
             float room = c.w - ui.s(32);
             float lf = fit(ui, cells[i].label, FontFace::Body, 16, room, 0.75f);
             ui.label(ui.elide(cells[i].label, FontFace::Body, lf, room), {c.x + ui.s(16), c.y + ch * 0.3f}, lf, ui.theme().textDim, Align::Left,
@@ -521,6 +525,7 @@ private:
     /// What the boss is: one line per fact, the value at the right (read from its definition).
     void drawSheetFacts(const Rect& area, const EnemyDefinition& d) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.label("Caractéristiques", {area.x, area.y + ui.s(14)}, 22, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
         struct Fact {
             std::string label, value;
@@ -566,7 +571,7 @@ private:
             Rect row{view.x, y, view.w - ui.s(14), rowH - ui.s(4)};
             y += rowH;
             if (row.bottom() < view.y || row.y > view.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(6), i % 2 ? Color{12, 18, 38, 160} : Color{16, 24, 48, 200});
+            art.panel(row, ui.s(6), i % 2 ? Color{12, 18, 38, 160} : Color{16, 24, 48, 200});
             // The value first (as whole as it can be: all the room the label leaves), the label
             // in the room left.
             float lw0 = ui.text().measure(facts[i].label, FontFace::Body, ui.s(fz(ui, 16))).x;
@@ -588,6 +593,7 @@ private:
     /// content's height is the one measured on the previous frame.
     void drawSheetPhases(const Rect& area, const EnemyDefinition& d, float alpha) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.label("Phases et attaques", {area.x, area.y + ui.s(14)}, 22, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
         Rect view{area.x, area.y + ui.s(40), area.w, area.bottom() - area.y - ui.s(40)};
         if (sheetOf_ != d.id) {
@@ -621,8 +627,8 @@ private:
             float h = pad + ui.s(24) + (rhythm.empty() ? 0.0f : ui.s(22)) + (ah > 0.0f ? ah + ui.s(6) : 0.0f) + pad;
             Rect b{view.x, y, w, h};
             if (b.bottom() >= view.y && b.y <= view.bottom()) {
-                ui.r().fillRoundedRect(b, ui.s(8), Color{12, 18, 38, 220});
-                ui.r().fillRect({b.x, b.y + ui.s(6), ui.s(3), b.h - ui.s(12)}, accent);
+                art.panel(b, ui.s(8), Color{12, 18, 38, 220});
+                art.flat({b.x, b.y + ui.s(6), ui.s(3), b.h - ui.s(12)}, 0.0f, accent);
                 float ly = b.y + pad + ui.s(12);
                 float rw = 0.0f;
                 if (!right.empty()) {
@@ -704,6 +710,7 @@ private:
     /// silhouette before, as in the gallery.
     void drawAnimation(const Rect& box, const EnemyDefinition& d) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         bool known = beaten(d);
         bool hovered = false;
@@ -713,8 +720,8 @@ private:
         bool next = activated && known && clips_.size() > 1;
         if (activated && !known) g_.uiSound("ui_error");
         bool focus = ui.focused("anim");
-        r.fillRoundedRect(box, ui.s(12), Color{11, 18, 38, 255});
-        r.drawRoundedRect(box, ui.s(12), focus || hovered ? ui.theme().accent : ui.theme().accent.withAlpha(50), std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
+        art.panel(box, ui.s(12), Color{11, 18, 38, 255});
+        art.rim(box, ui.s(12), focus || hovered ? ui.theme().accent : ui.theme().accent.withAlpha(50), std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
         if (next) {
             clip_ = (clip_ + 1) % static_cast<int>(clips_.size());
             clipT_ = 0.0f;
@@ -736,7 +743,7 @@ private:
         r.popClip();
         if (!known) ui.label("?", stage.center(), 48, Color{90, 106, 130, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
         Rect cap{box.x + ui.s(1), box.bottom() - captionH, box.w - ui.s(2), captionH - ui.s(1)};
-        r.fillRect(cap, Color{6, 10, 22, 200});
+        art.flat(cap, 0.0f, Color{6, 10, 22, 200});
         std::string text = !known ? "Battez-le pour le voir en entier"
                                   : creatureClipLabel(d, clip) + "  ·  " + std::to_string(clip_ + 1) + " / " + std::to_string(clips_.size());
         float room = cap.w - ui.s(24);
@@ -749,6 +756,7 @@ private:
 
     void drawPhases(const Rect& area, const EnemyDefinition& d, const BossRecord& r, bool met) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Vec2 hs = ui.label("Phases", {area.x, area.y + ui.s(14)}, 22, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
         const std::string hint = "battues · dont sans dégât";
         float hroom = area.w - hs.x - ui.s(20);
@@ -769,7 +777,7 @@ private:
             int clears = i < r.phaseClears.size() ? r.phaseClears[i] : 0;
             int perfect = i < r.phaseNoHit.size() ? r.phaseNoHit[i] : 0;
             Rect row{area.x, y, rw, rowH - ui.s(8)};
-            ui.r().fillRoundedRect(row, ui.s(8), Color{12, 18, 38, 220});
+            art.panel(row, ui.s(8), Color{12, 18, 38, 220});
             float ly = row.y + row.h * 0.36f;
             std::string counts = std::to_string(clears) + "  ·  " + std::to_string(perfect) + " sans dégât";
             float cf = fit(ui, counts, FontFace::Bold, 16, row.w * 0.5f, 0.7f);
@@ -782,10 +790,10 @@ private:
             ui.label(ui.elide(label, FontFace::Bold, lf, room), {row.x + ui.s(14), ly}, lf, ui.theme().text, Align::Left, FontFace::Bold,
                      VAlign::Middle);
             Rect bar{row.x + ui.s(14), row.y + row.h * 0.74f - ui.s(5), row.w - ui.s(28), ui.s(10)};
-            ui.r().fillRoundedRect(bar, ui.s(5), Color{26, 34, 60, 255});
+            art.panel(bar, ui.s(5), Color{26, 34, 60, 255});
             if (clears > 0) {
                 float f = std::clamp(static_cast<float>(perfect) / static_cast<float>(clears), 0.0f, 1.0f);
-                if (f > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, ui.s(5), ui.theme().success);
+                if (f > 0.0f) art.panel({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, ui.s(5), ui.theme().success);
             }
             y += rowH;
         }
@@ -845,6 +853,7 @@ private:
     /// Every place of the game's levels where it can be fought; each opens its level's page.
     void drawPlaces(const Rect& area, const EnemyDefinition& d) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Vec2 hs = ui.label("Où l'affronter", {area.x, area.y + ui.s(14)}, 22, ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
         // « NOUVEAU » (2.27) after the title; seen once a place gets the focus or a click.
         if (ui.isNew("stats.locations"))
@@ -853,7 +862,7 @@ private:
         if (!atlas_) {
             // Reading the levels (worker thread): a turning arc while it lasts.
             Vec2 c{view.x + ui.s(14), view.y + ui.s(20)};
-            ui.r().drawArc(c, ui.s(10), std::max(1.5f, ui.s(3)), t_ * 5.0f, t_ * 5.0f + 4.2f, ui.theme().accent);
+            art.arc(c, ui.s(10), std::max(1.5f, ui.s(3)), t_ * 5.0f, t_ * 5.0f + 4.2f, ui.theme().accent);
             float room = view.w - ui.s(40);
             float f = fit(ui, "Recherche dans les niveaux du jeu…", FontFace::Body, 16, room, 0.75f);
             ui.label("Recherche dans les niveaux du jeu…", {c.x + ui.s(22), c.y}, f, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -885,6 +894,7 @@ private:
 
     void drawPlace(const Rect& row, size_t index, const CreaturePlace& p, const EnemyDefinition& d) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const LevelEntry* level = g_.content.level(p.levelId);
         const PlanetData* planet = g_.content.planet(p.planetId);
@@ -901,15 +911,15 @@ private:
         }
         if (row.bottom() < 0.0f || row.y > ui.screenH()) return;
         bool focus = ui.focused(id);
-        r.fillRoundedRect(row, ui.s(10), focus || hovered ? Color{20, 32, 60, 240} : Color{12, 18, 38, 225});
-        r.drawRoundedRect(row, ui.s(10), focus ? ui.theme().accent : ui.theme().accent.withAlpha(hovered ? 120 : 36), std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
+        art.panel(row, ui.s(10), focus || hovered ? Color{20, 32, 60, 240} : Color{12, 18, 38, 225});
+        art.rim(row, ui.s(10), focus ? ui.theme().accent : ui.theme().accent.withAlpha(hovered ? 120 : 36), std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
         // The planet, as seen in the levels.
         Rect th{row.x + ui.s(12), row.y + ui.s(12), ui.s(132), row.h - ui.s(24)};
         r.pushClip(th);
         if (planet) drawPlanetBackdrop(g_, planet->id, th, open ? Color::white() : Color{70, 74, 96, 255});
-        else r.fillRect(th, Color{8, 11, 24, 255});
+        else art.flat(th, 0.0f, Color{8, 11, 24, 255});
         r.popClip();
-        r.drawRect(th, (planet ? planet->color : ui.theme().border).withAlpha(140), std::max(1.0f, ui.s(1.0f)));
+        art.rim(th, 0.0f, (planet ? planet->color : ui.theme().border).withAlpha(140), std::max(1.0f, ui.s(1.0f)));
         float tx = th.right() + ui.s(16), room = row.right() - tx - ui.s(14);
         auto line = [&](const std::string& text, float yy, float size, Color c, FontFace face) {
             float f = fit(ui, text, face, size, room);

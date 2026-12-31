@@ -26,6 +26,7 @@
 #include <SDL3/SDL.h>
 
 #include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
 #include "game/GameServices.h"
@@ -175,13 +176,15 @@ private:
 
     void panel(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(14), Color{8, 13, 30, 222});
-        ui.r().drawRoundedRect(r, ui.s(14), ui.theme().border, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(14), Color{8, 13, 30, 222});
+        art.rim(r, ui.s(14), ui.theme().border, ui.s(1.2f));
     }
 
     void drawHeader() {
         UIContext& ui = g_.ui;
-        ui.r().fillGradientV(L_.header, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
+        HudArt art(ui.r(), ui.app().resources());
+        art.gradientV(L_.header, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
         Vec2 tsz = drawOnlineTitle(g_, {ui.s(32), L_.header.center().y});
         ui.label("Cadeaux", {ui.s(32) + tsz.x + ui.s(18), L_.header.center().y + ui.s(3)}, 19, ui.theme().textDim, Align::Left, FontFace::Body,
                  VAlign::Middle);
@@ -256,9 +259,10 @@ private:
 
     void drawRow(const gifts::Gift& x, const Rect& row, bool on, bool hot) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
-        r.fillRoundedRect(row, ui.s(10), on ? Color{22, 41, 79, 255} : hot ? Color{20, 32, 64, 255} : Color{18, 26, 60, 255});
-        r.drawRoundedRect(row, ui.s(10), on ? ui.theme().accent : Color{44, 58, 104, 255}, ui.s(on ? 2.0f : 1.0f));
+        art.panel(row, ui.s(10), on ? Color{22, 41, 79, 255} : hot ? Color{20, 32, 64, 255} : Color{18, 26, 60, 255});
+        art.rim(row, ui.s(10), on ? ui.theme().accent : Color{44, 58, 104, 255}, ui.s(on ? 2.0f : 1.0f));
         // A parcel: « Colis de X », never how many it holds; once opened, its contents are in the detail.
         const std::string kind = x.reward ? gifts::kindName(x.reward->kind) : std::string();
         const std::string date = gifts::dateText(x.createdAt);
@@ -276,14 +280,15 @@ private:
         r.popClip();
         ui.label(R.title.shown, {R.title.box.x, R.title.box.center().y}, R.title.size, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
         ui.label(R.sub.shown, {R.sub.box.x, R.sub.box.center().y}, R.sub.size, kMuted, Align::Left, FontFace::Body, VAlign::Middle);
-        if (x.opened) r.drawRoundedRect(R.status, ui.s(6), ui.theme().success.withAlpha(150), ui.s(1.2f));
-        else r.fillRoundedRect(R.status, ui.s(6), kGold);
+        if (x.opened) art.rim(R.status, ui.s(6), ui.theme().success.withAlpha(150), ui.s(1.2f));
+        else art.panel(R.status, ui.s(6), kGold);
         ui.label(R.statusText.shown, R.status.center(), R.statusText.size, x.opened ? ui.theme().success : Color{42, 26, 0, 255}, Align::Center,
                  FontFace::Bold, VAlign::Middle);
     }
 
     void drawDetail() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         panel(L_.detail);
         const gifts::Gift* x = g_.online.loggedIn() ? selected() : nullptr;
@@ -337,8 +342,8 @@ private:
                      VAlign::Middle);
         }
         ui.label(D.from.shown, D.from.box.center(), D.from.size, kMuted, Align::Center, FontFace::Body, VAlign::Middle);
-        r.fillRoundedRect(D.message, ui.s(8), Color{18, 26, 60, 255});
-        r.fillRect({D.message.x, D.message.y + ui.s(4), ui.s(4), D.message.h - ui.s(8)}, kGold);
+        art.panel(D.message, ui.s(8), Color{18, 26, 60, 255});
+        art.flat({D.message.x, D.message.y + ui.s(4), ui.s(4), D.message.h - ui.s(8)}, 0.0f, kGold);
         if (D.messageLines.empty()) {
             ui.label("Pas de message.", {D.message.x + ui.s(18), D.message.center().y}, 17, kMuted, Align::Left, FontFace::Body, VAlign::Middle);
         } else {
@@ -379,10 +384,10 @@ private:
         } else {
             const Vec2 c{art.center().x, art.y + art.h * 0.6f};
             r.drawGlow(c, art.h * 0.55f, light.withAlphaF(0.4f));
+            HudArt hud(r, g_.ui.app().resources());
             for (int i = 0; i < 10; ++i) {
                 const float a = t * 0.2f + static_cast<float>(i) * kPi / 5.0f, L = art.h * 0.75f;
-                const Vec2 p1{c.x + std::cos(a - 0.11f) * L, c.y + std::sin(a - 0.11f) * L}, p2{c.x + std::cos(a + 0.11f) * L, c.y + std::sin(a + 0.11f) * L};
-                r.fillTriangle(c, p1, p2, light.withAlphaF(0.08f), BlendMode::Additive);
+                hud.ray(c, {c.x + std::cos(a) * L, c.y + std::sin(a) * L}, 2.0f * L * std::sin(0.11f), light.withAlphaF(0.16f));
             }
             const float px = std::min(art.h / 58.0f, art.w / 52.0f);
             giftart::BoxPose pose;
@@ -396,6 +401,7 @@ private:
     /// « Équiper » (a scrolled list in the art's room).
     void drawContents(const std::vector<gifts::Reward>& held, const Rect& area, Color light) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float rowH = ui.s(giftsui::kContentRowH), gap = ui.s(giftsui::kContentRowGap);
         ui.beginScroll("contents", area, static_cast<float>(held.size()) * (rowH + gap));
@@ -415,8 +421,8 @@ private:
             st.enabled = es == EquipState::Can;
             const bool visible = !(row.bottom() < area.y || row.y > area.bottom());
             if (visible) {
-                r.fillRoundedRect(row, ui.s(10), Color{18, 26, 60, 255});
-                r.drawRoundedRect(row, ui.s(10), Color{44, 58, 104, 255}, ui.s(1.0f));
+                art.panel(row, ui.s(10), Color{18, 26, 60, 255});
+                art.rim(row, ui.s(10), Color{44, 58, 104, 255}, ui.s(1.0f));
             }
             if (ui.button("equip/" + std::to_string(i), C.equip, label, st)) equipReward(g_, w);
             if (!visible) continue;
@@ -595,48 +601,26 @@ private:
     // ---------------------------------------------------------------- drawing (the mockup's 1280 x 720 frame)
     Vec2 P(float x, float y) const { return {o_x + x * k_, o_y + y * k_}; }
 
-    void ellipse(Vec2 c, float rx, float ry, Color col) {
-        std::vector<Vec2> pts;
-        for (int i = 0; i < 32; ++i) pts.push_back({c.x + std::cos(i * kPi / 16.0f) * rx, c.y + std::sin(i * kPi / 16.0f) * ry});
-        g_.ui.r().fillConvexPolygon(pts, col);
-    }
+    void ellipse(Vec2 c, float rx, float ry, Color col) { HudArt(g_.ui.r(), g_.ui.app().resources()).ellipse(c, rx, ry, col); }
 
     void ellipseRing(Vec2 c, float rx, float ry, float thick, Color col) {
-        std::vector<SDL_Vertex> v;
-        std::vector<int> idx;
-        const SDL_FColor fc{col.r / 255.0f, col.g / 255.0f, col.b / 255.0f, col.a / 255.0f};
-        constexpr int n = 64;
-        for (int i = 0; i <= n; ++i) {
-            const float a = static_cast<float>(i) * 2.0f * kPi / n, ca = std::cos(a), sa = std::sin(a);
-            v.push_back({{c.x + ca * (rx - thick * 0.5f), c.y + sa * (ry - thick * 0.5f)}, fc, {0, 0}});
-            v.push_back({{c.x + ca * (rx + thick * 0.5f), c.y + sa * (ry + thick * 0.5f)}, fc, {0, 0}});
-            if (i > 0) {
-                const int b = (i - 1) * 2;
-                idx.insert(idx.end(), {b, b + 1, b + 2, b + 1, b + 3, b + 2});
-            }
-        }
-        g_.ui.r().drawGeometry(nullptr, v, idx, BlendMode::Additive);
+        HudArt(g_.ui.r(), g_.ui.app().resources()).ellipseRing(c, rx, ry, thick, col, BlendMode::Additive);
     }
 
+    /// 16 rays turning about `c` (the frame « rai » of ui/hud_parts.png), wide and narrow in turn.
     void rays(Vec2 c, float t, float alpha, Color light) {
         if (alpha <= 0.0f) return;
-        std::vector<SDL_Vertex> v;
-        std::vector<int> idx;
-        const SDL_FColor in{light.r / 255.0f, light.g / 255.0f, light.b / 255.0f, alpha}, out{light.r / 255.0f, light.g / 255.0f, light.b / 255.0f, 0.0f};
+        HudArt hud(g_.app.renderer(), g_.app.resources());
         const float L = 900.0f * k_;
         for (int i = 0; i < 16; ++i) {
-            const float a = t * 0.25f + static_cast<float>(i + 1) * 2.0f * kPi / 16.0f, wd = std::atan(i % 2 ? 0.05f : 0.09f);
-            const int b = static_cast<int>(v.size());
-            v.push_back({{c.x, c.y}, in, {0, 0}});
-            v.push_back({{c.x + std::cos(a - wd) * L, c.y + std::sin(a - wd) * L}, out, {0, 0}});
-            v.push_back({{c.x + std::cos(a + wd) * L, c.y + std::sin(a + wd) * L}, out, {0, 0}});
-            idx.insert(idx.end(), {b, b + 1, b + 2});
+            const float a = t * 0.25f + static_cast<float>(i + 1) * 2.0f * kPi / 16.0f, wd = i % 2 ? 0.05f : 0.09f;
+            hud.ray(c, {c.x + std::cos(a) * L, c.y + std::sin(a) * L}, 2.0f * L * wd, light.withAlphaF(std::min(1.0f, alpha)));
         }
-        g_.ui.r().drawGeometry(nullptr, v, idx, BlendMode::Additive);
     }
 
     void drawScene() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float W = ui.screenW(), H = ui.screenH();
         k_ = std::min(W / 1280.0f, H / 720.0f);
@@ -649,7 +633,7 @@ private:
         const bool parcel = o_.gift.parcel;
         const float top = giftart::mouthHeight(parcel), half = parcel ? 20.0f : 16.0f;  // the box's top edge, half its width
         // The scene darkens, the wrap's light fills it.
-        r.fillRect({0, 0, W, H}, Color{4, 6, 18, 255}.withAlphaF(std::min(0.88f, 0.35f + t * 0.5f)));
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 18, 255}.withAlphaF(std::min(0.88f, 0.35f + t * 0.5f)));
         r.drawGlow(P(640.0f, 330.0f), 700.0f * k_, light.withAlphaF(std::min(0.22f, t * 0.08f) + (t > kBoom ? 0.12f : 0.0f)));
         // Rays turning slowly, brighter once open.
         float rayA = t < kBoom ? std::max(0.0f, (t - 0.3f) / kBoom) * 0.18f : std::min(0.55f, 0.18f + (t - kBoom) * 1.2f);
@@ -673,20 +657,19 @@ private:
             giftart::drawBox(g_, o_.gift.wrap, b, S, pose);
             const float sy = b.y - top * S, la = std::max(0.0f, k - 0.25f) / 0.75f;
             if (la > 0.0f) {
-                r.fillGradientV({b.x - half * S, sy - 40.0f * k_ * la, 2.0f * half * S, 40.0f * k_ * la + 4.0f * k_}, Color{255, 255, 255, 0},
-                                light.withAlphaF(0.9f * la), BlendMode::Additive);
-                r.fillRect({b.x - (half - 1.0f) * S, sy - 1.0f * k_, 2.0f * (half - 1.0f) * S, 3.0f * k_}, Color::white().withAlphaF(la), BlendMode::Additive);
+                art.gradientV({b.x - half * S, sy - 40.0f * k_ * la, 2.0f * half * S, 40.0f * k_ * la + 4.0f * k_}, Color{255, 255, 255, 0}, light.withAlphaF(0.9f * la), BlendMode::Additive);
+                art.flat({b.x - (half - 1.0f) * S, sy - 1.0f * k_, 2.0f * (half - 1.0f) * S, 3.0f * k_}, 0.0f, Color::white().withAlphaF(la), BlendMode::Additive);
                 for (int i = 0; i < 5; ++i) {
                     const float bx = b.x + (i - 2) * 5.5f * S;
                     const float h = (60.0f + static_cast<float>((i * 17) % 40)) * la * (1.0f + 0.3f * std::sin(t * 9.0f + i)) * k_;
-                    r.fillGradientV({bx - 3.0f * k_, sy - h, 6.0f * k_, h}, Color{255, 255, 255, 0}, Color::white().withAlphaF(0.7f * la), BlendMode::Additive);
+                    art.gradientV({bx - 3.0f * k_, sy - h, 6.0f * k_, h}, Color{255, 255, 255, 0}, Color::white().withAlphaF(0.7f * la), BlendMode::Additive);
                 }
             }
             for (int i = 0; i < 14; ++i) {  // sparks rising
                 const float p = std::fmod(t * 0.6f + i * 0.137f, 1.0f);
                 if (p * kBoom > t) continue;
                 const Vec2 c = P(640.0f + std::sin(i * 7.3f + t) * 120.0f * p + (i - 7) * 12.0f, 452.0f - 30.0f - p * 260.0f);
-                giftart::star(r, {c.x, c.y + hop}, (3.0f + i % 3) * k_, t * 3.0f + i, light.withAlphaF((1.0f - p) * la), BlendMode::Additive);
+                giftart::star(art, {c.x, c.y + hop}, (3.0f + i % 3) * k_, t * 3.0f + i, light.withAlphaF((1.0f - p) * la), BlendMode::Additive);
             }
             return;
         }
@@ -719,25 +702,25 @@ private:
             const Vec2 ic = P(640.0f, iy);
             r.drawGlow(ic, 190.0f * sc * pulse * k_, light.withAlphaF(0.55f));
             r.drawGlow(ic, 80.0f * sc * pulse * k_, Color{255, 255, 255, 200});
-            r.drawRing(ic, 135.0f * sc * k_, std::max(1.0f, 2.0f * k_), light.withAlphaF(0.7f), BlendMode::Additive);
+            art.ring(ic, 135.0f * sc * k_, std::max(1.0f, 2.0f * k_), light.withAlphaF(0.7f), BlendMode::Additive);
             for (int i = 0; i < 12; ++i) {
                 const float a = t * 0.9f + i * kPi / 6.0f;
-                giftart::star(r, {ic.x + std::cos(a) * 135.0f * sc * k_, ic.y + std::sin(a) * 135.0f * sc * k_}, (i % 3 ? 3.0f : 6.0f) * sc * k_, t * 2.0f + i,
+                giftart::star(art, {ic.x + std::cos(a) * 135.0f * sc * k_, ic.y + std::sin(a) * 135.0f * sc * k_}, (i % 3 ? 3.0f : 6.0f) * sc * k_, t * 2.0f + i,
                               Color::white(), BlendMode::Additive);
             }
             giftart::drawReward(g_, &online_, *rw, ic, (rw->kind == "title" ? 120.0f : 190.0f) * sc * k_, t, true);
         }
-        if (u < 0.45f && !rise_ && !u_.empty) r.fillRect({0, 0, W, H}, Color::white().withAlphaF((1.0f - u / 0.45f) * (0.5f + 0.4f * shake)));
+        if (u < 0.45f && !rise_ && !u_.empty) art.flat({0, 0, W, H}, 0.0f, Color::white().withAlphaF((1.0f - u / 0.45f) * (0.5f + 0.4f * shake)));
         for (const Part& p : parts_) {  // the shards
             if (p.age > p.life) continue;
             const Color c = p.c.withAlphaF(std::max(0.0f, 1.0f - p.age / p.life));
             const Vec2 at = P(p.x, p.y);
-            if (p.star) giftart::star(r, at, p.s * k_, p.rot, c, BlendMode::Additive);
-            else r.fillRect({at.x - p.s * k_ / 3.0f, at.y - p.s * k_ / 3.0f, p.s * k_ * 0.66f, p.s * k_ * 0.66f}, c, BlendMode::Additive);
+            if (p.star) giftart::star(art, at, p.s * k_, p.rot, c, BlendMode::Additive);
+            else art.flat({at.x - p.s * k_ / 3.0f, at.y - p.s * k_ / 3.0f, p.s * k_ * 0.66f, p.s * k_ * 0.66f}, 0.0f, c, BlendMode::Additive);
         }
         for (int i = 0; i < 26; ++i) {  // dust of light rising
             const float p = std::fmod(t * 0.18f + i * 0.0731f, 1.0f);
-            giftart::star(r, P(640.0f + std::sin(i * 12.9f) * 520.0f + std::sin(t + i) * 20.0f, 720.0f - p * 720.0f), (2.0f + i % 3) * k_, t + i,
+            giftart::star(art, P(640.0f + std::sin(i * 12.9f) * 520.0f + std::sin(t + i) * 20.0f, 720.0f - p * 720.0f), (2.0f + i % 3) * k_, t + i,
                           light.withAlphaF(std::sin(p * kPi) * 0.8f), BlendMode::Additive);
         }
     }
@@ -759,10 +742,11 @@ private:
 
     void drawError() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH(), w = std::min(W - ui.s(80), ui.s(820));
         const Rect box{(W - w) * 0.5f, H * 0.62f, w, ui.s(170)};
-        ui.r().fillRoundedRect(box, ui.s(14), Color{14, 20, 44, 240});
-        ui.r().drawRoundedRect(box, ui.s(14), ui.theme().danger, ui.s(1.5f));
+        art.panel(box, ui.s(14), Color{14, 20, 44, 240});
+        art.rim(box, ui.s(14), ui.theme().danger, ui.s(1.5f));
         const auto lines = raidui::wrap(ui, error_, FontFace::Body, 19, w - ui.s(48), 2);
         raidui::drawLines(ui, lines, {box.x + ui.s(24), box.y + ui.s(22)}, 19, ui.s(26), ui.theme().text);
         UIContext::ButtonStyle st;
@@ -799,6 +783,7 @@ private:
 
     void drawReveal() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const gifts::Gift& x = o_.gift;
         const gifts::Reward* rw = u_.current();
         if (!rw && !(x.parcel && u_.empty)) return;
@@ -811,7 +796,7 @@ private:
         const float a = std::clamp((t_ - kReveal) / 0.5f, 0.0f, 1.0f), dy = (1.0f - a) * ui.s(16);
         // A dark veil behind the texts, so that they read over the light.
         const Rect veil{0, R.kind.box.y - ui.s(20), ui.screenW(), ui.screenH() - R.kind.box.y + ui.s(20)};
-        ui.r().fillGradientV(veil, Color{4, 6, 18, 0}, Color{4, 6, 18, static_cast<uint8_t>(200 * a)});
+        art.gradientV(veil, Color{4, 6, 18, 0}, Color{4, 6, 18, static_cast<uint8_t>(200 * a)});
         ui.label(R.kind.shown, {R.kind.box.center().x, R.kind.box.center().y + dy}, R.kind.size, light.withAlphaF(a), Align::Center, FontFace::Bold,
                  VAlign::Middle);
         ui.r().drawGlow({R.name.box.center().x, R.name.box.center().y + dy}, R.name.box.h * 1.6f, light.withAlphaF(0.18f * a));

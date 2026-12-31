@@ -7,6 +7,8 @@
 #include <cmath>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -76,9 +78,10 @@ void rgbToHsv(Px c, float& h, float& s, float& v) {
 
 /// The icon of a tool, drawn in a box of 20 × 20 units.
 void toolIcon(Renderer& r, Tool t, const Rect& box, Color c, float th) {
+    HudArt art(r);
     const float k = box.w / 20.0f;
     auto P = [&](float x, float y) { return Vec2{box.x + x * k, box.y + y * k}; };
-    auto L = [&](float x0, float y0, float x1, float y1) { r.drawLine(P(x0, y0), P(x1, y1), c, th); };
+    auto L = [&](float x0, float y0, float x1, float y1) { art.line(P(x0, y0), P(x1, y1), th, c); };
     switch (t) {
     case Tool::Pencil:
         L(3, 17, 4, 14), L(4, 14, 13, 5), L(13, 5, 15, 7), L(15, 7, 6, 16), L(6, 16, 3, 17), L(12, 4, 14, 2), L(14, 2, 18, 6), L(18, 6, 16, 8);
@@ -133,6 +136,7 @@ std::string zoomText(float z) { return "Zoom " + std::to_string(static_cast<int>
 // ------------------------------------------------------------------ the rail
 
 void Studio::drawRail(const Rect& r) {
+    HudArt art(ui_.r(), ui_.app().resources());
     Renderer& rr = ui_.r();
     drawSection(r);
     ui_.pushId("rail");
@@ -155,9 +159,8 @@ void Studio::drawRail(const Rect& r) {
             }
         }
         const bool on = t.tool == Tool::Mirror ? mirrorMenu_ : tool_ == t.tool;
-        rr.fillRoundedRect(b, ui_.s(8), on ? kSelRow : kField);
-        rr.drawRoundedRect(b, ui_.s(8), on ? kAccent : (hovered || ui_.focused(id)) ? kAccent.withAlpha(170) : kBorder,
-                           std::max(1.0f, ui_.s(on ? 2.0f : 1.0f)));
+        art.panel(b, ui_.s(8), on ? kSelRow : kField);
+        art.rim(b, ui_.s(8), on ? kAccent : (hovered || ui_.focused(id)) ? kAccent.withAlpha(170) : kBorder, std::max(1.0f, ui_.s(on ? 2.0f : 1.0f)));
         const float ib = btn * 0.56f;
         toolIcon(rr, t.tool, {b.center().x - ib * 0.5f, b.center().y - ib * 0.5f, ib, ib}, on ? Color::white() : kSub, std::max(1.2f, ui_.s(1.6f)));
         const InputBindings& keys = ui_.input().bindings();
@@ -206,10 +209,10 @@ void Studio::setColor(int which, Px c) {
 // ------------------------------------------------------------------ the canvas panel
 
 void Studio::drawCanvasPanel(const Rect& r) {
+    HudArt art(ui_.r(), ui_.app().resources());
     OpenDoc* dp = active();
     if (!dp) return;
     OpenDoc& d = *dp;
-    Renderer& rr = ui_.r();
     // A particle has its emitter beside it (as the mock-up's third screen).
     Rect panel = r;
     if (particleKind(d.doc.kind)) {
@@ -222,8 +225,8 @@ void Studio::drawCanvasPanel(const Rect& r) {
     const float headH = ui_.s(36), footH = ui_.s(30);
     const Rect head{panel.x, panel.y, panel.w, headH};
     const Rect foot{panel.x, panel.bottom() - footH, panel.w, footH};
-    rr.fillRect({panel.x + ui_.s(1), head.bottom(), panel.w - ui_.s(2), std::max(1.0f, ui_.s(1))}, kBorder);
-    rr.fillRect({panel.x + ui_.s(1), foot.y, panel.w - ui_.s(2), std::max(1.0f, ui_.s(1))}, kBorder);
+    art.flat({panel.x + ui_.s(1), head.bottom(), panel.w - ui_.s(2), std::max(1.0f, ui_.s(1))}, 0.0f, kBorder);
+    art.flat({panel.x + ui_.s(1), foot.y, panel.w - ui_.s(2), std::max(1.0f, ui_.s(1))}, 0.0f, kBorder);
     const Rect view{panel.x + ui_.s(1), head.bottom() + ui_.s(1), panel.w - ui_.s(2), foot.y - head.bottom() - ui_.s(1)};
     canvasView_ = view;
     drawCanvas(view);
@@ -318,8 +321,8 @@ void Studio::drawCanvasPanel(const Rect& r) {
         const float mw = ui_.s(270), rowH = ui_.s(32), mp = ui_.s(8);
         const Rect m{panel.x + ui_.s(4), std::min(mirrorButton_.y, panel.bottom() - (3 * rowH + 2 * mp + ui_.s(28))), mw, 3 * rowH + 2 * mp + ui_.s(28)};
         mirrorMenuRect_ = m;
-        rr.fillRoundedRect(m, ui_.s(10), kTip);
-        rr.drawRoundedRect(m, ui_.s(10), kAccent, std::max(1.0f, ui_.s(1)));
+        art.panel(m, ui_.s(10), kTip);
+        art.rim(m, ui_.s(10), kAccent, std::max(1.0f, ui_.s(1)));
         float my = m.y + mp;
         if (smallButton("mirh", {m.x + mp, my, mw - 2 * mp, rowH}, "Retourner à l'horizontale · H")) mirror(d, false);
         my += rowH + ui_.s(4);
@@ -338,6 +341,7 @@ void Studio::drawCanvasPanel(const Rect& r) {
 }
 
 void Studio::drawCanvas(const Rect& view) {
+    HudArt art(ui_.r(), ui_.app().resources());
     OpenDoc& d = *active();
     Renderer& rr = ui_.r();
     if (d.texDirty || !d.texRect.empty()) uploadTexture(d);
@@ -347,7 +351,7 @@ void Studio::drawCanvas(const Rect& view) {
     const float z = d.zoom > 0 ? d.zoom : autoZ;
     const Rect fs{std::round(view.center().x - f.w * z * 0.5f + d.pan.x), std::round(view.center().y - f.h * z * 0.5f + d.pan.y), f.w * z, f.h * z};
     rr.pushClip(view);
-    rr.fillRect(fs, Color{12, 18, 38, 120});
+    art.flat(fs, 0.0f, Color{12, 18, 38, 120});
     const DocAnim* a = currentAnim(d);
     if (d.tex && a) {
         auto drawFrame = [&](int index, Color tint) {
@@ -365,14 +369,14 @@ void Studio::drawCanvas(const Rect& view) {
     // A frame of an avatar: where the avatar is (the ring goes around it).
     if (d.doc.kind == DocKind::Frame) {
         const float rad = f.w * z * 0.5f / (1.0f + kAvatarFrameMargin / 40.0f);
-        rr.drawCircle(fs.center(), rad, kWarm.withAlpha(150), std::max(1.0f, ui_.s(1.5f)));
+        art.ring(fs.center(), rad, std::max(1.0f, ui_.s(1.5f)), kWarm.withAlpha(150));
     }
     if (d.grid && z >= 4.0f) {
         const Color gc{143, 155, 189, 46};
-        for (int i = 1; i < f.w; ++i) rr.fillRect({fs.x + i * z, fs.y, 1, fs.h}, gc);
-        for (int i = 1; i < f.h; ++i) rr.fillRect({fs.x, fs.y + i * z, fs.w, 1}, gc);
+        for (int i = 1; i < f.w; ++i) art.flat({fs.x + i * z, fs.y, 1, fs.h}, 0.0f, gc);
+        for (int i = 1; i < f.h; ++i) art.flat({fs.x, fs.y + i * z, fs.w, 1}, 0.0f, gc);
     }
-    rr.drawRect(fs.expanded(1), kAccent.withAlpha(150), 1.0f);
+    art.rim(fs.expanded(1), 0.0f, kAccent.withAlpha(150), 1.0f);
     // The selection (dashes), the cursor of the keyboard / gamepad, the pixel under the mouse.
     auto screenOf = [&](const IRect& ir) { return Rect{fs.x + (ir.x - f.x) * z, fs.y + (ir.y - f.y) * z, ir.w * z, ir.h * z}; };
     if (d.hasSel || d.lifted) {
@@ -383,25 +387,25 @@ void Studio::drawCanvas(const Rect& view) {
         for (float t = -phase; t < sr.w; t += dash * 2) {
             const float a0 = std::max(0.0f, t), a1 = std::min(sr.w, t + dash);
             if (a1 > a0) {
-                rr.fillRect({sr.x + a0, sr.y, a1 - a0, 1.5f}, kWarm);
-                rr.fillRect({sr.x + a0, sr.bottom() - 1.5f, a1 - a0, 1.5f}, kWarm);
+                art.flat({sr.x + a0, sr.y, a1 - a0, 1.5f}, 0.0f, kWarm);
+                art.flat({sr.x + a0, sr.bottom() - 1.5f, a1 - a0, 1.5f}, 0.0f, kWarm);
             }
         }
         for (float t = -phase; t < sr.h; t += dash * 2) {
             const float a0 = std::max(0.0f, t), a1 = std::min(sr.h, t + dash);
             if (a1 > a0) {
-                rr.fillRect({sr.x, sr.y + a0, 1.5f, a1 - a0}, kWarm);
-                rr.fillRect({sr.right() - 1.5f, sr.y + a0, 1.5f, a1 - a0}, kWarm);
+                art.flat({sr.x, sr.y + a0, 1.5f, a1 - a0}, 0.0f, kWarm);
+                art.flat({sr.right() - 1.5f, sr.y + a0, 1.5f, a1 - a0}, 0.0f, kWarm);
             }
         }
     }
     rr.popClip();
     handleCanvasInput(d, view, fs, z);
     rr.pushClip(view);
-    if (hoverX_ >= 0) rr.drawRect(screenOf({hoverX_, hoverY_, 1, 1}).expanded(1), kWarm, std::max(1.5f, ui_.s(2)));
+    if (hoverX_ >= 0) art.rim(screenOf({hoverX_, hoverY_, 1, 1}).expanded(1), 0.0f, kWarm, std::max(1.5f, ui_.s(2)));
     if (!ui_.usingPointer() && ui_.focused("canvas")) {
         const Rect c = screenOf({f.x + cursorX_, f.y + cursorY_, 1, 1});
-        rr.drawRect(c.expanded(2), Color::white(), std::max(2.0f, ui_.s(2.5f)));
+        art.rim(c.expanded(2), 0.0f, Color::white(), std::max(2.0f, ui_.s(2.5f)));
     }
     if (d.loadingImage) fitLabel(ui_, "Téléchargement de son image…", {view.center().x, view.y + ui_.s(16)}, 14, view.w - ui_.s(20), kWarm, Align::Center);
     rr.popClip();
@@ -626,7 +630,7 @@ void Studio::drawRight(const Rect& r) {
 }
 
 float Studio::drawPalette(const Rect& r, bool measure) {
-    Renderer& rr = ui_.r();
+    HudArt art(ui_.r(), ui_.app().resources());
     const float pad = ui_.s(12), gap = ui_.s(6);
     const float w = r.w - 2 * pad, x = r.x + pad;
     OpenDoc* d = active();
@@ -667,7 +671,7 @@ float Studio::drawPalette(const Rect& r, bool measure) {
                      Align::Right);
         }
         const Vec2 c{src.right() - ui_.s(5), src.center().y};
-        rr.fillTriangle({c.x - ui_.s(4), c.y - ui_.s(2)}, {c.x + ui_.s(4), c.y - ui_.s(2)}, {c.x, c.y + ui_.s(3)}, kSub);
+        art.spike({c.x, c.y - ui_.s(2)}, {c.x, c.y + ui_.s(3)}, ui_.s(8), kSub);
         tip("source", src, "Palette : " + sourceName,
             "Clic : la palette suivante (Maj : la précédente) · celle de la création, de Nova, des planètes, couleurs de base.");
         y += ui_.s(24);
@@ -695,10 +699,10 @@ float Studio::drawPalette(const Rect& r, bool measure) {
             tip(id, s, hexOf(c), own ? "Clic : couleur 1 · clic droit : couleur 2 · Maj+clic : la retirer" : "Clic : couleur 1 · clic droit : couleur 2");
         } else {
             // « + »: colour 1 into the creation's palette.
-            rr.drawRoundedRect(s, ui_.s(5), hovered || ui_.focused(id) ? kAccent : kDim, std::max(1.0f, ui_.s(1)));
+            art.rim(s, ui_.s(5), hovered || ui_.focused(id) ? kAccent : kDim, std::max(1.0f, ui_.s(1)));
             const Vec2 c = s.center();
-            rr.drawLine({c.x - ui_.s(5), c.y}, {c.x + ui_.s(5), c.y}, kDim, std::max(1.2f, ui_.s(1.5f)));
-            rr.drawLine({c.x, c.y - ui_.s(5)}, {c.x, c.y + ui_.s(5)}, kDim, std::max(1.2f, ui_.s(1.5f)));
+            art.line({c.x - ui_.s(5), c.y}, {c.x + ui_.s(5), c.y}, std::max(1.2f, ui_.s(1.5f)), kDim);
+            art.line({c.x, c.y - ui_.s(5)}, {c.x, c.y + ui_.s(5)}, std::max(1.2f, ui_.s(1.5f)), kDim);
             if (clicked && d && d->doc.palette.size() < 31 && std::find(d->doc.palette.begin(), d->doc.palette.end(), color1_) == d->doc.palette.end()) {
                 const Json before = d->doc.metaJson();
                 d->doc.palette.push_back(color1_);
@@ -718,8 +722,8 @@ float Studio::drawPalette(const Rect& r, bool measure) {
         recolorTo_ = color1_;
         recolorSuit_ = d->doc.colors;
     }
-    rr.fillRoundedRect(rec, ui_.s(8), kVioletBg);
-    rr.drawRoundedRect(rec, ui_.s(8), hovered || ui_.focused("recolor") ? Color::white() : kViolet, std::max(1.0f, ui_.s(hovered ? 2.0f : 1.0f)));
+    art.panel(rec, ui_.s(8), kVioletBg);
+    art.rim(rec, ui_.s(8), hovered || ui_.focused("recolor") ? Color::white() : kViolet, std::max(1.0f, ui_.s(hovered ? 2.0f : 1.0f)));
     fitLabel(ui_, "Recolorer toutes les images…", rec.center(), 14, rec.w - ui_.s(16), d ? kText : kDim, Align::Center);
     tip("recolor", rec, "Recolorer toutes les images…", "Une couleur remplacée par une autre dans toutes les images d'un coup (ou une animation, ou une image).");
     ui_.newBadge("recolor", rec, "admin.creations.studio.recolor", true, true);
@@ -728,7 +732,7 @@ float Studio::drawPalette(const Rect& r, bool measure) {
 }
 
 void Studio::drawPicker(const Rect& r) {
-    Renderer& rr = ui_.r();
+    HudArt art(ui_.r(), ui_.app().resources());
     InputManager& in = ui_.input();
     ui_.pushId("picker");
     const float sq = std::min(r.w * 0.5f, ui_.s(150)), hueW = ui_.s(16), gap = ui_.s(10);
@@ -741,14 +745,14 @@ void Studio::drawPicker(const Rect& r) {
         for (int j = 0; j < steps; ++j) {
             uint8_t cr, cg, cb;
             hsvToRgb(hue_, (i + 0.5f) / steps, 1.0f - (j + 0.5f) / steps, cr, cg, cb);
-            rr.fillRect({svR.x + i * svR.w / steps, svR.y + j * svR.h / steps, svR.w / steps + 1, svR.h / steps + 1}, Color{cr, cg, cb, 255});
+            art.flat({svR.x + i * svR.w / steps, svR.y + j * svR.h / steps, svR.w / steps + 1, svR.h / steps + 1}, 0.0f, Color{cr, cg, cb, 255});
         }
     for (int j = 0; j < 24; ++j) {
         uint8_t cr, cg, cb;
         hsvToRgb(j * 15.0f, 1, 1, cr, cg, cb);
         uint8_t dr, dg, db;
         hsvToRgb((j + 1) * 15.0f, 1, 1, dr, dg, db);
-        rr.fillGradientV({hueR.x, hueR.y + j * hueR.h / 24, hueR.w, hueR.h / 24 + 1}, Color{cr, cg, cb, 255}, Color{dr, dg, db, 255});
+        art.gradientV({hueR.x, hueR.y + j * hueR.h / 24, hueR.w, hueR.h / 24 + 1}, Color{cr, cg, cb, 255}, Color{dr, dg, db, 255});
     }
     bool hovSv = false, hovHue = false;
     ui_.hotspot("sv", svR, &hovSv);
@@ -791,11 +795,11 @@ void Studio::drawPicker(const Rect& r) {
         c.a = 255;
         (editColor_ == 0 ? color1_ : color2_) = c;
     }
-    rr.drawRect(svR, ui_.focused("sv") ? kAccent : kBorder, std::max(1.0f, ui_.s(1)));
-    rr.drawRect(hueR, ui_.focused("hue") ? kAccent : kBorder, std::max(1.0f, ui_.s(1)));
+    art.rim(svR, 0.0f, ui_.focused("sv") ? kAccent : kBorder, std::max(1.0f, ui_.s(1)));
+    art.rim(hueR, 0.0f, ui_.focused("hue") ? kAccent : kBorder, std::max(1.0f, ui_.s(1)));
     const Vec2 knob{svR.x + sat_ * svR.w, svR.y + (1.0f - val_) * svR.h};
-    rr.drawCircle(knob, ui_.s(5), Color::white(), std::max(1.5f, ui_.s(2)));
-    rr.fillRect({hueR.x - ui_.s(2), hueR.y + hue_ / 360.0f * hueR.h - ui_.s(1.5f), hueR.w + ui_.s(4), ui_.s(3)}, Color::white());
+    art.ring(knob, ui_.s(5), std::max(1.5f, ui_.s(2)), Color::white());
+    art.flat({hueR.x - ui_.s(2), hueR.y + hue_ / 360.0f * hueR.h - ui_.s(1.5f), hueR.w + ui_.s(4), ui_.s(3)}, 0.0f, Color::white());
     tip("sv", svR, "Saturation et valeur", "Glisser · flèches : de 4 % en 4 % (Maj : 1 %)");
     tip("hue", hueR, "Teinte", "Glisser · ↑ ↓ : de 6° en 6° (Maj : 1°)");
     // The two colours (a click: the one the picker edits), the code, the values.
@@ -839,6 +843,7 @@ void Studio::drawPicker(const Rect& r) {
 // ------------------------------------------------------------------ the emitter
 
 void Studio::drawEmitter(const Rect& r) {
+    HudArt art(ui_.r(), ui_.app().resources());
     OpenDoc* dp = active();
     if (!dp) return;
     OpenDoc& d = *dp;
@@ -901,8 +906,8 @@ void Studio::drawEmitter(const Rect& r) {
         tip(i == 0 ? "ca" : "cb", s, i == 0 ? "Couleur au début de la vie d'une particule" : "Couleur à la fin de sa vie",
             "Clic : prendre la couleur 1 (" + hexOf(color1_) + ") · les images de la particule sont teintées de l'une à l'autre.");
     }
-    ui_.r().drawLine({a.right() + ui_.s(6), a.center().y}, {b.x - ui_.s(6), a.center().y}, kDim, std::max(1.0f, ui_.s(1.5f)));
-    ui_.r().fillTriangle({b.x - ui_.s(6), a.center().y}, {b.x - ui_.s(11), a.center().y - ui_.s(4)}, {b.x - ui_.s(11), a.center().y + ui_.s(4)}, kDim);
+    art.line({a.right() + ui_.s(6), a.center().y}, {b.x - ui_.s(6), a.center().y}, std::max(1.0f, ui_.s(1.5f)), kDim);
+    art.spike({b.x - ui_.s(11), a.center().y}, {b.x - ui_.s(6), a.center().y}, ui_.s(8), kDim);
     const float sx = b.right() + ui_.s(10);
     if (sx + ui_.s(90) <= x + w) changed |= check("sparkles", {sx, cy - ui_.s(2), x + w - sx, ui_.s(26)}, "Étincelles", e.sparkles);
     tip("sparkles", {sx, cy - ui_.s(2), x + w - sx, ui_.s(26)}, "Étincelles", "De petites étoiles aux couleurs de la particule, ici et là.");

@@ -6,6 +6,7 @@
 #include <cmath>
 #include <map>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
@@ -748,8 +749,9 @@ private:
     }
     void panel(const Rect& r, Color fill = kPanel, Color edge = kLine) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(14), fill);
-        ui.r().drawRoundedRect(r, ui.s(14), edge, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(14), fill);
+        art.rim(r, ui.s(14), edge, ui.s(1.2f));
     }
     const EnemyDefinition* bossOf(const std::string& part) const {
         if (part == "coeur") return g_.content.enemy("asterion_coeur");
@@ -760,6 +762,7 @@ private:
     // ------------------------------------------------------------------ the left column
     void drawList(const RaidRecapLayout& L) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float content = static_cast<float>(L.rows.size()) * (L.rowH + L.rowGap);
         ui.beginScroll("list", L.list, content);
@@ -774,16 +777,16 @@ private:
             const std::string rid = "row" + std::to_string(i);
             if (ui.button(rid, row, "", st)) select(e.id);
             if (row.bottom() < L.list.y || row.y > L.list.bottom()) continue;
-            if (e.id == eventId_) r.drawRoundedRect(row, ui.s(12), kCyan, ui.s(2));
+            if (e.id == eventId_) art.rim(row, ui.s(12), kCyan, ui.s(2));
             // The mark: Asterion's heart burst (won), a dim heart (it stood).
             const Vec2 c{row0.mark.center().x, row0.mark.center().y - off};
             if (e.heartFallen) {
                 r.drawGlow(c, row0.mark.w * 0.7f, Color{255, 200, 120, 150});
-                r.fillCircle(c, row0.mark.w * 0.22f, Color{255, 236, 200, 255});
-                r.drawRing(c, row0.mark.w * 0.42f, std::max(1.0f, ui.s(2)), kGold.withAlpha(200));
+                art.dot(c, row0.mark.w * 0.22f, Color{255, 236, 200, 255});
+                art.ring(c, row0.mark.w * 0.42f, std::max(1.0f, ui.s(2)), kGold.withAlpha(200));
             } else {
-                r.fillCircle(c, row0.mark.w * 0.26f, Color{120, 60, 80, 255});
-                r.drawRing(c, row0.mark.w * 0.42f, std::max(1.0f, ui.s(1.5f)), kMuted.withAlpha(160));
+                art.dot(c, row0.mark.w * 0.26f, Color{120, 60, 80, 255});
+                art.ring(c, row0.mark.w * 0.42f, std::max(1.0f, ui.s(1.5f)), kMuted.withAlpha(160));
             }
             RecapText t = row0.title, l = row0.line;
             t.r.y -= off;
@@ -816,9 +819,10 @@ private:
     // ------------------------------------------------------------------ the header
     void drawHeader(const RaidRecapLayout& L) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const Rect& h = L.header;
-        r.fillRoundedRect(h, ui.s(14), kPanel2);
+        art.panel(h, ui.s(14), kPanel2);
         // The backdrop: the stars of Asterion's fall (the victory film's art), dimmed under the texts.
         r.pushClip(h);
         auto tex = [&](const char* path) { return g_.app.resources().texture(path); };
@@ -846,9 +850,9 @@ private:
                 r.drawTexture(*nova, nullptr, Rect::fromCenter(c, {s, s}), Color{255, 255, 255, 220}, BlendMode::Additive);
             }
         }
-        r.fillGradientH({h.x, h.y, h.w * 0.75f, h.h}, Color{12, 16, 40, 225}, Color{12, 16, 40, 90});
+        art.gradientH({h.x, h.y, h.w * 0.75f, h.h}, Color{12, 16, 40, 225}, Color{12, 16, 40, 90});
         r.popClip();
-        r.drawRoundedRect(h, ui.s(14), recap_.heartFallen ? kGold.withAlpha(150) : kLine, ui.s(1.2f));
+        art.rim(h, ui.s(14), recap_.heartFallen ? kGold.withAlpha(150) : kLine, ui.s(1.2f));
         clans::Emblem em = clans::emblemFromJson(Json{{"shape", recap_.emblemShape}, {"primary", recap_.emblemPrimary}, {"secondary", recap_.emblemSecondary}});
         drawClanEmblem(ui, L.emblem, em);
         text(L.title, recap_.heartFallen ? kGold : kText);
@@ -864,8 +868,7 @@ private:
         }
         if (L.ratingStars.w > 0.0f) left = std::min(left, L.ratingStars.x);
         if (bottom > L.aside.y)
-            r.fillRoundedRect({left - ui.s(10), L.aside.y - ui.s(4), L.aside.right() - left + ui.s(16), bottom - L.aside.y + ui.s(8)}, ui.s(8),
-                              Color{10, 14, 34, 200});
+            art.panel({left - ui.s(10), L.aside.y - ui.s(4), L.aside.right() - left + ui.s(16), bottom - L.aside.y + ui.s(8)}, ui.s(8), Color{10, 14, 34, 200});
         text(L.pending, kGold);
         text(L.ratingCaption, kDim);
         if (L.ratingStars.w > 0.0f)
@@ -875,23 +878,24 @@ private:
 
     void drawCards(const RaidRecapLayout& L) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         for (const RaidRecapLayout::Card& c : L.cards) {
             const Color tc = toneColor(c.tone);
-            r.fillRoundedRect(c.r, ui.s(12), kPanel);
-            r.drawRoundedRect(c.r, ui.s(12), tc.withAlpha(c.tone == 4 ? 140 : 200), ui.s(2));
+            art.panel(c.r, ui.s(12), kPanel);
+            art.rim(c.r, ui.s(12), tc.withAlpha(c.tone == 4 ? 140 : 200), ui.s(2));
             if (c.icon.w > 0.0f) {
                 const Vec2 ic = c.icon.center();
                 if (c.id == "relics") relic_.draw(r, c.icon);
                 else if (c.id == "heart") {
                     const float beat = 0.5f + 0.5f * std::sin(t_ * 3.2f);
                     r.drawGlow(ic, c.icon.w * (0.55f + 0.1f * beat), Color{255, 90, 120, static_cast<uint8_t>(110 + 80 * beat)});
-                    r.fillCircle(ic, c.icon.w * 0.22f, recap_.heartFallen ? Color{255, 220, 200, 255} : Color{200, 60, 90, 255});
+                    art.dot(ic, c.icon.w * 0.22f, recap_.heartFallen ? Color{255, 220, 200, 255} : Color{200, 60, 90, 255});
                 } else if (c.id == "revives") {
                     const float a = c.icon.w * 0.16f, b = c.icon.w * 0.42f;
                     r.drawGlow(ic, c.icon.w * 0.5f, Color{124, 240, 168, 90});
-                    r.fillRect({ic.x - a, ic.y - b, 2 * a, 2 * b}, kGreen);
-                    r.fillRect({ic.x - b, ic.y - a, 2 * b, 2 * a}, kGreen);
+                    art.flat({ic.x - a, ic.y - b, 2 * a, 2 * b}, 0.0f, kGreen);
+                    art.flat({ic.x - b, ic.y - a, 2 * b, 2 * a}, 0.0f, kGreen);
                 }
             }
             text(c.value, c.tone == 4 ? kText : tc);
@@ -903,17 +907,17 @@ private:
     // ------------------------------------------------------------------ « LES SEPT PARTIES ET LE CŒUR »
     void drawTimeline(const RaidRecapLayout& L) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         panel(L.timeline);
         text(L.timelineTitle, kGold);
         text(L.timelineSub, kMuted);
-        for (float x : L.tickX) r.fillRect({x - ui.s(0.5f), L.trows.empty() ? L.axis.y : L.trows.front().r.y, std::max(1.0f, ui.s(1)), L.axis.y - L.trows.front().r.y},
-                                          Color{60, 74, 124, 90});
+        for (float x : L.tickX) art.flat({x - ui.s(0.5f), L.trows.empty() ? L.axis.y : L.trows.front().r.y, std::max(1.0f, ui.s(1)), L.axis.y - L.trows.front().r.y}, 0.0f, Color{60, 74, 124, 90});
         for (size_t i = 0; i < L.trows.size(); ++i) {
             const RaidRecapLayout::TRow& row = L.trows[i];
             const raids::RecapPart& p = row.heart ? static_cast<const raids::RecapPart&>(recap_.heart) : recap_.parts[i];
             // Its gigaboss, animated (its sprite of the combat), dimmed while it stands.
-            r.fillRoundedRect(row.portrait, ui.s(6), Color{10, 14, 32, 255});
+            art.panel(row.portrait, ui.s(6), Color{10, 14, 32, 255});
             if (const EnemyDefinition* def = bossOf(row.part)) {
                 r.pushClip(row.portrait);
                 drawCreature(g_, *def, row.portrait.expanded(-ui.s(2)), t_ + static_cast<float>(i) * 0.37f, p.fallen ? Color::white() : Color{170, 170, 190, 255},
@@ -921,47 +925,46 @@ private:
                 r.popClip();
                 ++view_.portraits;
             }
-            if (p.fallen) r.drawRoundedRect(row.portrait, ui.s(6), row.heart ? kHeart : kGreen.withAlpha(180), std::max(1.0f, ui.s(1.5f)));
+            if (p.fallen) art.rim(row.portrait, ui.s(6), row.heart ? kHeart : kGreen.withAlpha(180), std::max(1.0f, ui.s(1.5f)));
             text(row.name, row.heart ? kHeart : kText);
             text(row.boss, kMuted);
             // The relic of its branch: the relic's own sprite, a dim outline when it was not carried back.
             if (row.relic.w > 0.0f) {
                 if (p.relic) relic_.draw(r, row.relic);
-                else r.drawCircle(row.relic.center(), row.relic.w * 0.32f, Color{80, 92, 140, 160}, std::max(1.0f, ui.s(1.2f)));
+                else art.ring(row.relic.center(), row.relic.w * 0.32f, std::max(1.0f, ui.s(1.2f)), Color{80, 92, 140, 160});
             }
             // The track: from the start to its fall (or to the end, dim, while it stood).
             const Color track = row.heart ? Color{70, 30, 48, 255} : Color{28, 52, 70, 255};
-            r.fillRoundedRect(row.track, row.track.h * 0.5f, Color{20, 28, 56, 255});
+            art.panel(row.track, row.track.h * 0.5f, Color{20, 28, 56, 255});
             if (row.mark >= 0.0f) {
-                r.fillRoundedRect({row.track.x, row.track.y, std::max(row.track.h, row.mark - row.track.x), row.track.h}, row.track.h * 0.5f,
-                                  row.heart ? Color{150, 48, 78, 255} : Color{40, 110, 110, 255});
+                art.panel({row.track.x, row.track.y, std::max(row.track.h, row.mark - row.track.x), row.track.h}, row.track.h * 0.5f, row.heart ? Color{150, 48, 78, 255} : Color{40, 110, 110, 255});
                 const Vec2 c{row.mark, row.track.center().y};
                 const float rad = ui.s(9);
-                r.fillCircle(c, rad, row.heart ? kHeart : kGreen);
+                art.dot(c, rad, row.heart ? kHeart : kGreen);
                 const Color ink{14, 30, 26, 255};
-                r.drawLine({c.x - rad * 0.45f, c.y}, {c.x - rad * 0.1f, c.y + rad * 0.38f}, ink, std::max(1.0f, ui.s(2)));
-                r.drawLine({c.x - rad * 0.1f, c.y + rad * 0.38f}, {c.x + rad * 0.5f, c.y - rad * 0.4f}, ink, std::max(1.0f, ui.s(2)));
+                art.line({c.x - rad * 0.45f, c.y}, {c.x - rad * 0.1f, c.y + rad * 0.38f}, std::max(1.0f, ui.s(2)), ink);
+                art.line({c.x - rad * 0.1f, c.y + rad * 0.38f}, {c.x + rad * 0.5f, c.y - rad * 0.4f}, std::max(1.0f, ui.s(2)), ink);
             } else if (p.phase > 0) {
-                r.fillRoundedRect(row.track, row.track.h * 0.5f, track);
+                art.panel(row.track, row.track.h * 0.5f, track);
             }
             text(row.label, p.fallen ? (row.heart ? kHeart : kGreen) : kMuted);
             text(row.label2, p.fallen ? (p.by.me ? kGold : kText) : kMuted);
         }
         view_.timelineRows = static_cast<int>(L.trows.size());
-        if (L.axis.w > 0.0f) r.fillRect(L.axis, Color{60, 74, 124, 200});
+        if (L.axis.w > 0.0f) art.flat(L.axis, 0.0f, Color{60, 74, 124, 200});
         for (const RecapText& t : L.ticks) text(t, kMuted);
     }
 
     // ------------------------------------------------------------------ « LES MEILLEURS DU RAID »
     void drawBest(const RaidRecapLayout& L) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         panel(L.best);
         text(L.bestTitle, kGold);
         text(L.bestPending, kGold);
         for (const RaidRecapLayout::BRow& row : L.brows) {
-            r.fillRoundedRect(row.r, ui.s(8), Color{24, 34, 70, 230});
-            r.fillRect(row.bar, toneColor(row.tone));
+            art.panel(row.r, ui.s(8), Color{24, 34, 70, 230});
+            art.flat(row.bar, 0.0f, toneColor(row.tone));
             text(row.label, kDim);
             for (const raids::RecapBest& b : recap_.best)
                 if (b.category == row.category && b.has && row.avatar.w > 0.0f) net_.drawAvatar(b.avatar, b.playerId, row.avatar);
@@ -974,7 +977,7 @@ private:
     // ------------------------------------------------------------------ « RÉCOMPENSES OBTENUES PAR LE CLAN »
     void drawRewards(const RaidRecapLayout& L) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         panel(L.rewards);
         text(L.rewardsTitle, kGold);
         if (L.rewardPages > 1) {
@@ -987,10 +990,10 @@ private:
             text(L.rewardsPage, kDim);
         }
         for (const RaidRecapLayout::Tile& t : L.tiles) {
-            r.fillRoundedRect(t.r, ui.s(10), Color{24, 34, 70, 235});
+            art.panel(t.r, ui.s(10), Color{24, 34, 70, 235});
             const raids::RecapReward* w = t.index >= 0 ? &recap_.rewards[static_cast<size_t>(t.index)] : nullptr;
             Color edge = w ? (w->kind == "badge" ? Color{190, 150, 255, 255} : kGold) : kGreen;
-            r.drawRoundedRect(t.r, ui.s(10), edge.withAlpha(190), std::max(1.0f, ui.s(1.5f)));
+            art.rim(t.r, ui.s(10), edge.withAlpha(190), std::max(1.0f, ui.s(1.5f)));
             if (drawReward(w, t.preview)) ++view_.previews;
             text(t.kind, kMuted);
             text(t.name, kText);
@@ -1039,9 +1042,9 @@ private:
     // ------------------------------------------------------------------ « VOTRE RAID »
     void drawMe(const RaidRecapLayout& L) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
-        r.fillRoundedRect(L.me, ui.s(14), kPanel);
-        r.drawRoundedRect(L.me, ui.s(14), kCyan.withAlpha(200), ui.s(2));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(L.me, ui.s(14), kPanel);
+        art.rim(L.me, ui.s(14), kCyan.withAlpha(200), ui.s(2));
         text(L.meTitle, kCyan);
         text(L.mePending, kGold);
         for (const RaidRecapLayout::MLine& l : L.mlines) {

@@ -21,6 +21,8 @@
 #include <vector>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "game/online/Raids.h"
@@ -238,14 +240,15 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const bool top = g_.app.topScene() == this;
         ui.inputEnabled = top;
         const float W = ui.screenW(), H = ui.screenH();
-        ui.r().fillRect({0, 0, W, H}, Color{2, 4, 12, 200});
+        art.flat({0, 0, W, H}, 0.0f, Color{2, 4, 12, 200});
         const float w = std::min(ui.s(940), W - ui.s(32)), h = std::min(ui.s(640), H - ui.s(32));
         const Rect box{(W - w) * 0.5f, (H - h) * 0.5f, w, h};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), kGold, ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), kGold, ui.s(1.5f));
         ui.pushId("raidtestinvite");
         const float p = ui.s(24), x = box.x + p, iw = w - p * 2;
         fit(ui, title(), {x, box.y + ui.s(40)}, 26, iw, kGold, FontFace::Title);
@@ -275,7 +278,7 @@ public:
                 const Item& it = cards[i];
                 const Rect card{list.x, cy, list.w - ui.s(14), it.h};
                 if (card.bottom() < list.y || card.y > list.bottom()) continue;
-                ui.r().fillRoundedRect(card, ui.s(12), Color{22, 28, 60, 255});
+                art.panel(card, ui.s(12), Color{22, 28, 60, 255});
                 const bool focus = focusFirst_ && i == 0;
                 if (focus) focusFirst_ = false;
                 // Each card's widgets under its id (a test's, a room's, a notification's: distinct UUIDs).

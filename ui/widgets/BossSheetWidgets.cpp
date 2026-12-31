@@ -41,7 +41,7 @@ void drawBossDifficulty(UIContext& ui, const Rect& r, int stars, const std::stri
     const float avail = r.right() - ui.s(14) - vw - ui.s(16) - sx;
     const float step = std::clamp(avail / 10.0f, ui.s(10), ui.s(26));
     for (int i = 0; i < 10; ++i)
-        drawRatingStar(ui.r(), {sx + step * (static_cast<float>(i) + 0.5f), r.center().y}, step * 0.42f, i < stars ? gold : Color{90, 104, 130, 255},
+        drawRatingStar(ui, {sx + step * (static_cast<float>(i) + 0.5f), r.center().y}, step * 0.42f, i < stars ? gold : Color{90, 104, 130, 255},
                        i < stars);
     // Where it comes from, between the stars and the number, when there is room.
     const float hx = sx + step * 10.0f + ui.s(16);
@@ -122,7 +122,7 @@ float AttackList::factsBlock(const std::vector<AttackFact>& facts, float x, floa
 }
 
 void AttackList::chevron(Vec2 c, float r, bool open, Color col) {
-    HudArt art(g_.ui.r(), g_.ui.app().resources());
+    HudArt art(g_.app.renderer(), g_.app.resources());
     if (open) art.spike({c.x, c.y - r * 0.55f}, {c.x, c.y + r * 0.65f}, 2.0f * r, col);
     else art.spike({c.x - r * 0.55f, c.y}, {c.x + r * 0.65f, c.y}, 2.0f * r, col);
 }

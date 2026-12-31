@@ -6,6 +6,8 @@
 #include <cmath>
 
 #include "game/GameServices.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/companion/Companion.h"
 #include "ui/screens/Navigation.h"
 #include "ui/widgets/CompanionView.h"
@@ -45,10 +47,11 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();  // set by begin()
         ui.pushId("egg");
         const float W = ui.screenW(), H = ui.screenH(), u = std::min(W, H);
-        r.fillRect({0, 0, W, H}, Color{4, 6, 14, static_cast<uint8_t>(235.0f * std::min(1.0f, t_ / 0.5f))});
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, static_cast<uint8_t>(235.0f * std::min(1.0f, t_ / 0.5f))});
         const Vec2 c{W * 0.5f, H * 0.42f};
         const float size = u * 0.2f;
         // The fall (0.3 → 1.1 s, a small bounce), the shaking in its light (1.1 → 3.4 s), the burst (3.4 s).
@@ -66,14 +69,14 @@ public:
             for (int i = 0; i < 12; ++i) {
                 const float a = t_ * 0.35f + static_cast<float>(i) * 3.14159f / 6.0f;
                 const Vec2 d{std::cos(a), std::sin(a)};
-                r.drawLine(c + d * (size * 0.7f), c + d * (size * (1.4f + 0.8f * k)), pose_.glow.withAlphaF(0.35f * k), ui.s(6.0f));
+                art.line(c + d * (size * 0.7f), c + d * (size * (1.4f + 0.8f * k)), ui.s(6.0f), pose_.glow.withAlphaF(0.35f * k));
             }
         }
         r.drawGlow({c.x, y}, size * (1.8f + 1.6f * light), pose_.glow.withAlphaF(0.12f + 0.3f * light));
         CompanionPose p = pose_;
         p.hatch = 0.25f * light;  // cracks of light; it hatches later, in Compagnon
         drawCompanion(r, {c.x + shake, y}, size, p, t_);
-        if (t_ > 3.4f && t_ < 3.9f) r.fillRect({0, 0, W, H}, Color::white().withAlphaF(0.85f * (1.0f - (t_ - 3.4f) / 0.5f)));
+        if (t_ > 3.4f && t_ < 3.9f) art.flat({0, 0, W, H}, 0.0f, Color::white().withAlphaF(0.85f * (1.0f - (t_ - 3.4f) / 0.5f)));
         // The words, measured to fit the screen.
         if (t_ > 3.5f) {
             const float a = std::min(1.0f, (t_ - 3.5f) / 0.4f), room = W - ui.s(60);

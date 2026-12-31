@@ -51,7 +51,8 @@
       "knockback": 140,
       "projectile": "spore_morille",
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "poison": 3.0
     },
     {
       "id": "nuage_du_morillon",
@@ -79,7 +80,8 @@
       "projectile": "spore_morille",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
-      "outremondeDes": 3
+      "outremondeDes": 3,
+      "poison": 3.0
     }
   ],
   "powers": {

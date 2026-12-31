@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <map>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
@@ -14,17 +15,13 @@
 
 namespace cosmic::tasui {
 
-void diamond(Renderer& r, Vec2 c, float size, float line, float alpha) {
-    const float h = size * 0.5f;
-    const Vec2 top{c.x, c.y - h}, right{c.x + h, c.y}, bottom{c.x, c.y + h}, left{c.x - h, c.y};
+void diamond(UIContext& ui, Vec2 c, float size, float line, float alpha) {
+    // The frames « losange_plat » and « losange_bord » of ui/hud_parts.png (the rim 2.3 px of its 64 px frame).
+    (void)line;
     const auto a = [&](uint8_t v) { return static_cast<uint8_t>(std::clamp(static_cast<float>(v) * alpha, 0.0f, 255.0f)); };
-    r.fillTriangle(top, right, bottom, kTas.withAlpha(a(56)));
-    r.fillTriangle(top, bottom, left, kTas.withAlpha(a(56)));
-    const Color c2 = kTas.withAlpha(a(255));
-    r.drawLine(top, right, c2, line);
-    r.drawLine(right, bottom, c2, line);
-    r.drawLine(bottom, left, c2, line);
-    r.drawLine(left, top, c2, line);
+    HudArt art(ui.r(), ui.app().resources());
+    art.sprite("losange_plat", c, size, kTas.withAlpha(a(56)));
+    art.sprite("losange_bord", c, size, kTas.withAlpha(a(255)));
 }
 
 void drawGhost(Renderer& r, const Texture& tex, const Rect& src, const Rect& dst, bool flip, float alpha, float viewScale, float time) {
@@ -54,12 +51,13 @@ void drawGhost(Renderer& r, const Texture& tex, const Rect& src, const Rect& dst
 }
 
 float pill(UIContext& ui, const std::string& text, Vec2 leftMid, float size, bool draw) {
+    HudArt art(ui.r(), ui.app().resources());
     const Vec2 ts = ui.text().measure(text, FontFace::Bold, ui.s(size));
     const float padX = ui.s(size * 0.75f);
     const Rect p{leftMid.x, leftMid.y - (ts.y + ui.s(size * 0.5f)) * 0.5f, ts.x + 2 * padX, ts.y + ui.s(size * 0.5f)};
     if (draw) {
-        ui.r().fillRoundedRect(p, p.h * 0.5f, kTasDeep);
-        ui.r().drawRoundedRect(p, p.h * 0.5f, kTasLine, std::max(1.0f, ui.s(1.2f)));
+        art.panel(p, p.h * 0.5f, kTasDeep);
+        art.rim(p, p.h * 0.5f, kTasLine, std::max(1.0f, ui.s(1.2f)));
         ui.label(text, {p.x + padX, leftMid.y}, size, kTas, Align::Left, FontFace::Bold, VAlign::Middle);
     }
     return p.w;
