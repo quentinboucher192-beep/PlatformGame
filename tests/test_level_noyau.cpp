@@ -184,7 +184,7 @@ TEST_CASE("stellar core: the Astrarque") {
     if (!a) return;
     CHECK(a->isBoss);
     CHECK(a->phases.size() == 3);
-    CHECK_NEAR(a->enrageTime, 90.0f, 0.01f);
+    CHECK_NEAR(a->enrageTime, 60.0f, 0.01f);  // des boss plus durs (tools/contentgen/campagne_boss_durs.py): 90 s before
     CHECK(a->tint != Color::white());
     CHECK(a->barIcon == "star");
     for (const auto& d : a->drops) CHECK(d.type != "health_orb");

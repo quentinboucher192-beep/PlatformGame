@@ -523,15 +523,16 @@ TEST_CASE("2.80 the same inputs give the same digests on two computers; rules 3 
     // 2.92 (simulation 19): the level waits for the clock at its start (the team's materialisation after the
     // skipped intro, GameWorld::startHeld): its own digests; with the rules of 18 (the replays of before)
     // the digests of 2.80. 2.112 (simulation 22): each enemy's own stream, the zones waiting for the first
-    // player: their own digests; with the rules of 19 (to 21) those of 2.92 to 2.110.
+    // player: their own digests; with the rules of 19 (to 21) those of 2.92 to 2.110. Des boss plus durs: the echoes of
+    // the arena (tools/contentgen/campagne_boss_durs.py) remade, the digests of every rules again.
     struct Golden {
         int players, rules;
         const char* digest;
         int sim;
     };
-    const Golden golden[] = {{2, 3, "e8a3a534b94445b3", 18}, {2, 4, "cbe132da7d60e543", 18}, {3, 3, "7b1cab268fc62ade", 18},
-                             {3, 4, "2887c97997d446e2", 18}, {2, 3, "2a598c9b7ad17ee9", 19}, {2, 4, "2c248682b6c53c96", 19},
-                             {3, 3, "cb00600dc7e6242c", 19}, {3, 4, "7c2b0c59e67efc39", 19},
+    const Golden golden[] = {{2, 3, "ff493c4a652ef7d9", 18}, {2, 4, "4f1a9aadb16ff829", 18}, {3, 3, "8827259db567a81c", 18},
+                             {3, 4, "32eeccb6a5c66acc", 18}, {2, 3, "1739fb0e20e3609f", 19}, {2, 4, "28f7851249229260", 19},
+                             {3, 3, "eafab2d3b51f0fba", 19}, {3, 4, "628979e301baec9f", 19},
                              {2, 3, "47a43fc369280976", 22},        {2, 4, "d2ee50233b06e93d", 22},
                              {3, 3, "10b4c51feb1a40e1", 22},        {3, 4, "c60489fee416c158", 22}};
     CHECK(kSimulationVersion == 57);  // 57: the poison and the burn, the paralysis carried by every attack; 56: the armours of the regions of L'Outremonde; 55: regrowing crystals, chimes struck in order; 54: the strong currents, whirlpools and jets, the mounts of the water; 53: the herse d'horloge, the lock of the Cœur, the base's teleporter; 52: crystals of several blows, crystals a mount's fire melts; 51: the bosses of the Mer de nuages (a dive's trail, a tangled sweep, a boss that divides); 50: crusher blocks, the lava suit, the lava mount; 49: a geyser's pillar of sand; 48: geysers and waves of a pool; 47: the black hole of the Mer de nuages; 46: paralysis, a shaking floor; 45: platforms moving under a rider; 44: Nova rides a carried crate, crates float in water; 43: crates on moving platforms, throws never undone mid-air; 42: borrowed attacks; 41: Outremonde creatures by band of distance; 40: hidden hit blocks, colour groups and passages; 39: a thorn wall hidden at rest; 38: a boss's carapace bared by its levers; 37: the carried crate first; 36: the Outremonde's force; 35: routes of several stops and circuits; 34: pipes and hit blocks; 33: worlds; 32: walls without grip; 30: the circuit and the carried crate; 29: the mechanics of the editor; 28: the rising lava's catch-up; 27: the rising lava of a tower; 26: each mount moves its own way; 25: the steered flyer; 24: the mounts; 23: the clockwork objects (Horlogerie)

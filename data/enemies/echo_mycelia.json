@@ -10,10 +10,10 @@
     64
   ],
   "scale": 1.0,
-  "hp": 95,
+  "hp": 114,
   "contactDamage": 2,
-  "speed": 40,
-  "chaseSpeedMultiplier": 1.2,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.5,
   "flying": false,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -23,7 +23,7 @@
   "movement": "guard",
   "reaction": "chase",
   "fleeHealthRatio": 0,
-  "preferredDistance": 150,
+  "preferredDistance": 70,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -32,7 +32,7 @@
       "type": "tracker",
       "damage": 2,
       "range": 620,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 0.2,
       "recover": 0.5,
       "cooldown": 3.0,
@@ -44,7 +44,9 @@
       "radius": 16,
       "height": 44,
       "hitEffect": "eruption_spore",
-      "knockback": 240
+      "knockback": 240,
+      "slow": 0.5,
+      "slowDuration": 1.8
     },
     {
       "id": "cage",
@@ -52,7 +54,7 @@
       "type": "cage",
       "damage": 1,
       "range": 540,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.2,
       "recover": 0.8,
       "cooldown": 7.5,
@@ -72,7 +74,7 @@
       "type": "vortex",
       "damage": 2,
       "range": 480,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.2,
       "recover": 0.9,
       "cooldown": 7.0,
@@ -88,7 +90,7 @@
       "type": "rain",
       "damage": 1,
       "range": 540,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 0.3,
       "recover": 0.6,
       "cooldown": 3.6,
@@ -101,7 +103,9 @@
       "gravity": 180,
       "rainHeight": 240,
       "hitEffect": "acid_burst",
-      "lead": 0.8
+      "lead": 0.8,
+      "slow": 0.5,
+      "slowDuration": 1.8
     },
     {
       "id": "spore_volley",
@@ -109,7 +113,7 @@
       "type": "arc",
       "damage": 1,
       "range": 520,
-      "telegraph": 0.6,
+      "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.5,
       "cooldown": 2.6,
@@ -130,7 +134,7 @@
       "type": "summon",
       "damage": 0,
       "range": 600,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 11,
@@ -220,9 +224,9 @@
           "buds",
           "inhale"
         ],
-        "speedMultiplier": 1.2,
-        "cooldownMultiplier": 0.8,
-        "combo": 2,
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.68,
+        "combo": 3,
         "telegraphMultiplier": 0.9,
         "enterText": "Mycélia aspire l'air du bosquet !"
       }

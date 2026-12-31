@@ -656,6 +656,7 @@ def poser(G):
                 "passages": [{**p, "mouth": [p["mouth"][0] - ox, p["mouth"][1] - oy],
                               "rect": [p["rect"][0] - ox, p["rect"][1] - oy] + list(p["rect"][2:])} for p in ps]})
     plus = poser_plus(G, salles, neuf, out)
+    salles_cachees = amenager(G, out, autres)
     camoufles = camoufler(G, avant)
     print("secrets (2.243) : formes %s ; %d recoins livrés, %d nouveaux (%s), %d cœurs, %d secrets dans le secret"
           % (", ".join(formes) or "aucune", sum(len(v) for v in salles.values()), sum(compte.values()),
@@ -671,6 +672,8 @@ def poser(G):
             f.write('{"salles": {\n' + ",\n".join(json.dumps(k, ensure_ascii=False) + ": " + json.dumps(v, ensure_ascii=False, separators=(",", ":"))
                                                     for k, v in sorted(salles.items())) + "\n}}\n")
         print("secrets : écrits dans outremonde_secrets_livres.txt (livrés)")
+    print("salles cachées (2.245) : %d ; par région : %s" % (sum(salles_cachees.values()), ", ".join(
+        "%s %d" % kv for kv in sorted(salles_cachees.items()))))
     print("secrets (2.245) : %d barrières camouflées, %d pierres fondues dans la roche, %d lumières ôtées" % camoufles)
     return out
 
@@ -924,3 +927,232 @@ def poser_plus(G, salles, neuf, out):
                 "passages": [{**p, "mouth": [p["mouth"][0] - ox, p["mouth"][1] - oy],
                               "rect": [p["rect"][0] - ox, p["rect"][1] - oy] + list(p["rect"][2:])} for p in ps]})
     return {"livres": livres, "neufs": neufs}
+
+
+# ------------------------------------------------------------------------------------------- 2.245 : salles cachées
+
+# Hidden rooms hung on the rooms of the world (G.accrocher_cachee, the session Grand monde): a cell of rock against the
+# west or east wall of an ordinary room, filled with the rock of its row, a double box dug in it whose door is the shared
+# wall itself: the first form's barrier (camouflaged), a chamber of shards, the second form's barrier, a heart at the back.
+# The Boussole des secrets knows them (metadata rooms[], « kind » « cachee »). Delivered in outremonde_cachees_livres.txt
+# (host, side, id, then its floor and its forms): what is delivered never moves.
+CACHEES_LIVRES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_cachees_livres.txt")
+CACHEES_PAR_REGION = 30
+CACHEES_DEMANDES = 2  # cells asked for by region, per hidden room wanted: about one in two finds no way in (given back to rock)
+CACHEES_DEHORS = ("seuil", "antre")  # never against these
+
+
+def _cachees_livrees():
+    if not os.path.exists(CACHEES_LIVRES):
+        return []
+    with open(CACHEES_LIVRES, encoding="utf-8") as f:
+        return json.load(f).get("cachees", [])
+
+
+def cachees(G):
+    """Called by outremonde.py once, after the tree of the last release, before the walls: asks for the hidden rooms."""
+    import outremonde_formes
+    livrees = _cachees_livrees()
+    G._cachees_livrees = {c["id"]: c for c in livrees}
+    compte = {}
+    for c in livrees:
+        rid = G.accrocher_cachee(c["hote"], c["cote"])
+        if rid != c["id"]:
+            sys.exit("La salle cachée %s livrée (outremonde_cachees_livres.txt) ne retrouve pas sa case contre %s (côté %s) : %s.\n"
+                     "Ce qui est livré ne bouge jamais. Rien n'a été écrit." % (c["id"], c["hote"], c["cote"], rid))
+        compte[G.region(c["hote"])] = compte.get(G.region(c["hote"]), 0) + 1
+    dehors = set(CACHEES_DEHORS) | set(G.hidden) | set(G.ARENES) | set(getattr(G, "balises", ())) | set(outremonde_formes.GARDIENS)
+    hotes = {}
+    for r in sorted(G.rooms):
+        if r in dehors or r in G.CACHEES or not G.cells_of.get(r) or G.region(r) not in REGIONS:
+            continue
+        hotes.setdefault(G.region(r), []).append(r)
+    for reg in REGIONS:
+        rs = hotes.get(reg, [])
+        rng = random.Random("outremonde cachees " + reg)
+        rng.shuffle(rs)
+        for r in rs:
+            if compte.get(reg, 0) >= CACHEES_DEMANDES * CACHEES_PAR_REGION:
+                break
+            cotes = ["o", "e"]
+            rng.shuffle(cotes)
+            for cote in cotes:  # one on each side when there is rock there
+                if compte.get(reg, 0) < CACHEES_DEMANDES * CACHEES_PAR_REGION and G.accrocher_cachee(r, cote):
+                    compte[reg] = compte.get(reg, 0) + 1
+    G._cachees_compte = compte
+
+
+ENTREE_PROFONDE = 16  # how far into the host's rock (tiles from the shared wall) the door of a hidden room may stand
+
+
+def _entree(loc, H, cote, forme, double, F):
+    """The door's column of a hidden room at floor F (tiles): at the face of the host's rock that runs to the shared wall,
+    Nova on the ground before it, the box reaching through the wall into the hidden cell. None when there is none."""
+    n, ih = mesures(forme, double)
+    bw = n + 2
+    elan = gabarit(forme)[3]
+    haut = max(4, gabarit(forme)[2] + 1)
+    for k in range(ENTREE_PROFONDE):
+        if cote == "e":
+            xd = H.x1 - k
+            a0, a1 = xd - elan, xd
+            r0, r1 = xd, H.x1 + 2  # the rock from the door through the wall
+            if xd + bw - 1 < H.x1 + 2:  # the box must reach into the cell
+                return None
+        else:
+            xd = H.x0 + 1 + k
+            a0, a1 = xd + 1, xd + 1 + elan
+            r0, r1 = H.x0, xd + 1
+            if xd - bw + 1 >= H.x0:
+                return None
+        if a0 < H.X0 or a1 > H.x1:
+            return None
+        if not loc.every(loc.solid, r0, F - ih - 1, r1, F + 1, 1):
+            continue
+        b0, b1 = max(r0, H.X0), min(r1, H.x1)  # the host's rock it digs (none when the door is the wall itself)
+        if b0 < b1 and not loc.every(loc.busy, b0, F - ih - 1, b1, F, 0):
+            continue
+        if not loc.every(loc.solid, a0, F - haut, a1, F, 0) or not loc.every(loc.solid, a0, F, a1, F + 1, 1):
+            continue
+        if not loc.every(loc.busy, a0, F - haut, a1, F, 0) or not loc.every(loc.leger, a0, F - haut, a1, F, 0) or sous(loc, (a0, F - haut, a1, F)):
+            continue
+        return xd
+    return None
+
+
+def amenager(G, out, autres):
+    """Furnishes the hidden rooms hung on (cachees): returns their number by region; their passages go to `out`."""
+    L = G.L
+    cachees_ = sorted(getattr(G, "CACHEES", {}).items())
+    if not cachees_:
+        return {}
+    livrees = getattr(G, "_cachees_livrees", {})
+    formes_ici = permises(G)
+    cell = 64
+    index = {}
+    for o in L.data["objects"]:
+        a, b, c, e = tuiles(o["rect"])
+        for cx in range(a // cell, (c - 1) // cell + 1):
+            for cy in range(b // cell, (e - 1) // cell + 1):
+                index.setdefault((cx, cy), []).append(o)
+    gele, compte, rendues = [], {}, []
+    for rid, (hote, cote) in cachees_:
+        R, H = G.rooms[rid], G.rooms[hote]
+        reg = G.region(hote)
+        vus, objets = set(), []
+        for cx in range((H.x0 - 4) // cell, (H.x1 + 6) // cell + 1):
+            for cy in range((H.y0 - 4) // cell, (H.y1 + 6) // cell + 1):
+                for o in index.get((cx, cy), []):
+                    if id(o) not in vus:
+                        vus.add(id(o))
+                        objets.append(o)
+        loc = Local(G, H, objets)
+        for r in autres:  # the forms' passages (rects), then the nooks' (their mouths too)
+            a, b, c, e = tuiles(r)
+            loc.fill(loc.busy, a - 3, b - 2, c + 3, e + 1)
+        for p in out:
+            a, b, c, e = tuiles(p["rect"])
+            loc.fill(loc.busy, a - 3, b - 2, c + 3, e + 1)
+            mx, my = p["mouth"][0] / T, p["mouth"][1] / T
+            loc.fill(loc.busy, mx - 3, my - 4, mx + 3, my)
+        rng = random.Random("outremonde cachee " + rid)
+        c = livrees.get(rid)
+        if c:
+            essais = [(c["forme"], c.get("double"), c["sol"])]
+        else:
+            dispo = [f for f in formes_ici.get(reg, []) if f not in ("boule", "poisson", "ressort")]
+            rng.shuffle(dispo)
+            essais = []
+            for forme in dispo:
+                inner = [f for f in formes_ici.get(reg, []) if f != forme and f not in ("ressort", "poisson", "geante", "boule")]
+                if forme != "mini" and "mini" in inner:
+                    inner = ["mini"]
+                double = inner[0] if inner else None
+                ih = mesures(forme, double)[1]
+                sols = list(range(R.Y0 + ih + 2, min(R.F, H.F) + 1))
+                rng.shuffle(sols)
+                essais += [(forme, double, F) for F in sols]
+        fait = None
+        if not c and compte.get(reg, 0) >= CACHEES_PAR_REGION:
+            essais = []  # the region has its own: this cell goes back to rock
+        boite = [R.x0 * T, R.y0 * T, (R.x1 - R.x0) * T, (R.y1 - R.y0) * T]
+        if any(m["id"] != rid and touche([v + 1 for v in boite[:2]] + [v - 2 for v in boite[2:]], m["rect"]) for m in G.meta_rooms):
+            essais = []  # a room of the forms' passages (a recoin) dug in this rock: it stays rock
+        for forme, double, F in essais:
+            ih = mesures(forme, double)[1]
+            if F - ih - 1 < R.Y0 or F > R.F or F > H.F or F - ih - 1 < H.Y0:
+                continue
+            xd = _entree(loc, H, cote, forme, double, F)
+            if xd is None or (c and xd != c.get("porte", xd)):
+                continue
+            fait = forme, double, F, xd
+            break
+        if fait is None:
+            if c:
+                sys.exit("La salle cachée %s livrée (outremonde_cachees_livres.txt) n'a plus sa place d'entrée dans %s (sol %d).\n"
+                         "Ce qui est livré ne bouge jamais. Rien n'a été écrit." % (rid, hote, c["sol"]))
+            # No way in: the cell goes back to rock, off the list of the hidden rooms (the Boussole never points at it).
+            # (a recoin of the forms dug in this rock stays as it is: the rock is laid around it, nothing is carved)
+            creux = [tuiles(m["rect"]) for m in G.meta_rooms
+                     if m["id"] != rid and touche([v + 1 for v in boite[:2]] + [v - 2 for v in boite[2:]], m["rect"])]
+            with G.dans_cachee(rid):
+                for a, b, c, e in sauf((R.X0, R.Y0, R.x1, R.F), creux):
+                    L.solid(a, b, c, e, G.matiere(R.y0 // G.CH)[0], deco=False)
+            G.meta_rooms[:] = [m for m in G.meta_rooms if m["id"] != rid]
+            L.data["objects"][:] = [o for o in L.data["objects"] if not (o["type"] == "camera_zone" and str(o.get("id", "")).startswith(rid + "-"))]
+            rendues.append(rid)
+            continue
+        forme, double, F, xd = fait
+        n = mesures(forme, double)[0]
+        bw = n + 2
+        porte_ouest = cote == "e"
+        x = xd if porte_ouest else xd - bw + 1
+        roche = G.matiere(R.y0 // G.CH)[0]
+        with G.dans_cachee(rid):
+            L.solid(R.X0, R.Y0, R.x1, R.F, roche, deco=False)  # the cell, rock
+            carve(L, x, F - ih_of(forme, double) - 1, x + bw, F)
+            ps = coffret(G, forme, x, F, porte_ouest, False, interieure=double, coeur_dans=True)
+        for p in ps:
+            p["salle"] = rid
+        out.extend(ps)
+        for m in G.meta_rooms:  # where Nova arrives in it (the admin mode, a return): on the floor of its first chamber
+            if m["id"] == rid:
+                for q in reversed(ps):  # the deepest chamber that stands in the cell (the game takes only a point in it)
+                    xa = q["rect"][0] + q["rect"][2] / 2
+                    if R.x0 * T <= xa < R.x1 * T:
+                        m["arrivee"] = [xa, F * T]
+                        break
+        compte[reg] = compte.get(reg, 0) + 1
+        gele.append({"id": rid, "hote": hote, "cote": cote, "forme": forme, **({"double": double} if double else {}), "sol": F, "porte": xd})
+    if "--freeze" in sys.argv and gele:
+        with open(CACHEES_LIVRES, "w", encoding="utf-8") as f:
+            f.write('{"cachees": [\n' + ",\n".join(json.dumps(g, ensure_ascii=False, separators=(",", ":")) for g in gele) + "\n]}\n")
+        print("salles cachées : écrites dans outremonde_cachees_livres.txt (livrées)")
+    if rendues:
+        print("salles cachées sans entrée, rendues à la roche : %d (%s)" % (len(rendues), " ".join(rendues)))
+    return compte
+
+
+def sauf(r, trous):
+    """The rectangle r (tiles) less the rectangles `trous`: the pieces that are left."""
+    pieces = [r]
+    for t0, u0, t1, u1 in trous:
+        reste = []
+        for a, b, c, e in pieces:
+            if t1 <= a or t0 >= c or u1 <= b or u0 >= e:
+                reste.append((a, b, c, e))
+                continue
+            if b < u0:
+                reste.append((a, b, c, u0))
+            if u1 < e:
+                reste.append((a, u1, c, e))
+            if a < t0:
+                reste.append((a, max(b, u0), t0, min(e, u1)))
+            if t1 < c:
+                reste.append((t1, max(b, u0), c, min(e, u1)))
+        pieces = reste
+    return pieces
+
+
+def ih_of(forme, double):
+    return mesures(forme, double)[1]

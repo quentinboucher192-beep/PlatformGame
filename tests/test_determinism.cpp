@@ -166,10 +166,10 @@ TEST_CASE("determinism: golden digests are identical on every platform") {
     };
     const Golden golden[] = {
         {"sylvanox_01", "7cb6e985398f32d1", "4bac8c5d09c3a2c5", "8e32280ea70718c9"},
-        {"glacior_01", "7da6dba2689d210d", "08114fad55452dd5", "e8caf57775a65837"},
+        {"glacior_01", "f7f4d923d158d367", "80d81d425222b7bb", "44901be6019724c5"},
         // Lot E (2.236): the vent rock of its hidden world raised level with the lava beside it (the run never goes
         // there; the level's content changed): new digests.
-        {"pyralis_01", "1b6b10f444d5388d", "de5623aa5018a4b9", "4db7af2348c8c214"},
+        {"pyralis_01", "b067c7bac920d079", "3668b417f1f6231d", "c77b5c0e1a241bc8"},
     };
     int mismatches = 0;
     for (const auto& g : golden) {
@@ -312,10 +312,10 @@ TEST_CASE("determinism: the giga boss's fight has its golden digest on every pla
     const std::string parts = bossFight("noyau_03", "singularis", 4, 18.0f, 14.0f, 11, 17);
     const std::string before = bossFight("noyau_03", "singularis", 4, 18.0f, 14.0f, 11, 16);
     const std::string older = bossFight("noyau_03", "singularis", 4, 18.0f, 14.0f, 11, 15);
-    const char* golden16 = "c0427c183726bd99";  // 2.50: the tablets of every power before it (the arena moved); its box
-    const char* golden17 = "3c5458241fe87e97";  // 2.76.2: by its parts, its whole body hurting on contact
-    const char* golden18 = "d159c5fb4d07f380";  // 2.90: the blows miss Nova 0.31 s after a dash (0.21 s before)
-    const char* golden22 = "67a0e5468bb81b8f";      // 2.112: its own stream (simulation 22)
+    const char* golden16 = "061ead23c0260019";  // 2.50: the tablets of every power before it (the arena moved); its box
+    const char* golden17 = "927ebb9bc4395761";  // 2.76.2: by its parts, its whole body hurting on contact
+    const char* golden18 = "43112a55672c83db";  // 2.90: the blows miss Nova 0.31 s after a dash (0.21 s before)
+    const char* golden22 = "59fc9eb16baf07d0";      // 2.112: its own stream (simulation 22)
     if (before != golden16) std::printf("  noyau_03 (Singularis, phase 5, règles 16) : %s (attendu %s)\n", before.c_str(), golden16);
     if (older != golden16) std::printf("  noyau_03 (Singularis, phase 5, règles 15) : %s (attendu %s)\n", older.c_str(), golden16);
     if (parts != golden17) std::printf("  noyau_03 (Singularis, phase 5, règles 17) : %s (attendu %s)\n", parts.c_str(), golden17);
@@ -346,12 +346,12 @@ TEST_CASE("determinism: the gigaboss of the campaign by their parts (17), their 
         const char* golden22;  // 2.112: its own stream (simulation 22)
     };
     const Fight fights[] = {
-        {"confins_02", "monolithe", 4, 48.0f, 4.0f, "66a2ada7252fd977", "66a2ada7252fd977", "1a6b428772feb38a", "1a6b428772feb38a", "8bab06a857827d38"},
-        {"confins_03", "kraken", 4, 48.0f, 4.0f, "e41d5b24ab6b7d3b", "e41d5b24ab6b7d3b", "68b1f2cd5ef494f5", "68b1f2cd5ef494f5", "d474c26b79ee6e87"},
-        {"confins_04", "phenix", 4, 48.0f, 4.0f, "e0495e20050dd515", "e0495e20050dd515", "0fbeadbfe7f8a3c0", "5a8ce0eb3ede7ae1", "42d88061904c150f"},
-        {"confins_05", "liche", 4, 48.0f, 4.0f, "5515067d3790e32d", "5515067d3790e32d", "5515067d3790e32d", "5515067d3790e32d", "55555d21eb776f81"},
-        {"confins_06", "titan", 4, 48.0f, 4.0f, "cd6ccc37de707d71", "cd6ccc37de707d71", "cd6ccc37de707d71", "cd6ccc37de707d71", "d0a5f6079510adb7"},
-        {"noyau_02", "astrarque", 1, 20.0f, 0.0f, "73b4c8a06267869e", "73b4c8a06267869e", "2f13127804c3345b", "6bbf54d9be0f7afa", "a3619174cfce73ab"},  // 17: the rig of forge_core (2.76.2, step e)
+        {"confins_02", "monolithe", 4, 48.0f, 4.0f, "ebd35ace9ed17836", "ebd35ace9ed17836", "816d04f2c63f9ac1", "816d04f2c63f9ac1", "81006064c6f4438f"},
+        {"confins_03", "kraken", 4, 48.0f, 4.0f, "898377533bd357e6", "898377533bd357e6", "659bf7560fc0782a", "659bf7560fc0782a", "0b7cb24bc61d8d2d"},
+        {"confins_04", "phenix", 4, 48.0f, 4.0f, "d46bff60ae75c1b1", "d46bff60ae75c1b1", "f751c175505e44ca", "f751c175505e44ca", "cd131825ce8a6785"},
+        {"confins_05", "liche", 4, 48.0f, 4.0f, "b6a66fdb59875886", "b6a66fdb59875886", "b6a66fdb59875886", "b6a66fdb59875886", "4ff6aab73e8e06bb"},
+        {"confins_06", "titan", 4, 48.0f, 4.0f, "8b4bc8e6d1f0d5e1", "8b4bc8e6d1f0d5e1", "e8322ae2f4875f0b", "e8322ae2f4875f0b", "da94960995056ee7"},
+        {"noyau_02", "astrarque", 1, 20.0f, 0.0f, "661376f2f814182c", "661376f2f814182c", "1685d3a87b0ce62a", "1685d3a87b0ce62a", "c6a3a1ee0ba04c68"},  // 17: the rig of forge_core (2.76.2, step e)
     };
     int mismatches = 0;
     for (const Fight& f : fights) {
@@ -501,11 +501,11 @@ TEST_CASE("determinism: Pyrrhax's fight by parts has its golden digest, and its 
         return checks.empty() ? std::string() : hex(checks.back());
     };
     const std::string before = play(15), now = play(16), latest = play(21), own = play(kSimulationVersion);
-    const char* golden15 = "caa4f5d8eb400f80";  // the 2.75.2 build (its box)
-    const char* golden16 = "05bd89cd21e2ba13";  // 2.76.0: by its parts
+    const char* golden15 = "ec1c52ba0b559f66";  // the 2.75.2 build (its box)
+    const char* golden16 = "cbb7f0e86242c008";  // 2.76.0: by its parts
     // 2.76.2 (17): its whole body hurts on contact, its red parts strike during their attacks, it dives wings folded.
-    const char* golden17 = "f9f4abe06c390a14";
-    const char* golden22 = "e8350c6d25a11155";  // 2.112: its own stream (simulation 22)
+    const char* golden17 = "fa03d67a69820719";
+    const char* golden22 = "faab921bc25dd22c";  // 2.112: its own stream (simulation 22)
     if (before != golden15) std::printf("  confins_01 (Pyrrhax, règles 15) : %s (attendu %s)\n", before.c_str(), golden15);
     if (now != golden16) std::printf("  confins_01 (Pyrrhax, règles 16) : %s (attendu %s)\n", now.c_str(), golden16);
     if (latest != golden17) std::printf("  confins_01 (Pyrrhax, règles 21) : %s (attendu %s)\n", latest.c_str(), golden17);
@@ -552,8 +552,8 @@ TEST_CASE("determinism: the classic bosses' fights by parts have their golden di
     };
     const Golden golden[] = {
         // Lot E (2.236): « pyralis_01 » changed (its hidden world's vent rock, far from the fight): new digests.
-        {"pyralis_01", "magmaroth", "f5bc2e590709b8db", "f5bc2e590709b8db", "645c6dc1393eb023", "996da0803dbdcf90", "d7727bfef848445c"},
-        {"glacior_01", "cryowyrm", "bd21806928573282", "bd21806928573282", "06a3daf11f42195c", "06a3daf11f42195c", "2a69c8d4c7d158ad"},
+        {"pyralis_01", "magmaroth", "1c465d427140ff39", "1c465d427140ff39", "5461455b7a8a3cd2", "5461455b7a8a3cd2", "b2d901866c8086c1"},
+        {"glacior_01", "cryowyrm", "df807b5a0a15621b", "df807b5a0a15621b", "0040dc9eb3707e20", "0040dc9eb3707e20", "4049db8e008043be"},
     };
     int mismatches = 0;
     for (const Golden& g : golden) {
@@ -585,12 +585,12 @@ TEST_CASE("determinism: the bosses of the shared levels (boss rush, Noyau) by th
         const char* rules22;  // 2.112: its own stream, its zone (simulation 22)
     };
     const Golden golden[] = {
-        {"noyau_01", "echo_thornwarden", "8818b3de79f5a31f", "8818b3de79f5a31f", "2d7091e29e203815", "2d7091e29e203815", "b7306e0f6fef6cde"},
-        {"noyau_01", "echo_forge_core", "99c250f530593919", "99c250f530593919", "8590b81395287d79", "8590b81395287d79", "aaffdb9b93bc47fc"},
-        {"noyau_01", "echo_crucible_heart", "beea4c255f52e187", "beea4c255f52e187", "27c05c7a0de326ee", "27c05c7a0de326ee", "f69a4d914031f6ec"},
-        {"noyau_02", "echo_prime_sentinel", "1a653aeab1c3a54e", "1a653aeab1c3a54e", "1a653aeab1c3a54e", "604fccf04bfd50ee", "3a7d90a77086fdce"},
-        {"noyau_02", "echo_frost_hydra", "a29ab3f462870bc0", "a29ab3f462870bc0", "63dc88a0ce8c51bf", "63dc88a0ce8c51bf", "f7a052ae412259d2"},
-        {"noyau_02", "echo_forge_core", "dde7ed1231a31956", "dde7ed1231a31956", "cd81785f9fdf7bb8", "cd81785f9fdf7bb8", "db3db91187c9fd3f"},
+        {"noyau_01", "echo_thornwarden", "4aa70be7953865d6", "4aa70be7953865d6", "22ab173d727b8e2e", "22ab173d727b8e2e", "d366dddad4654acd"},
+        {"noyau_01", "echo_forge_core", "79c0810397c23742", "79c0810397c23742", "fdf0801f1b41cc2e", "fdf0801f1b41cc2e", "1ad41ae23a962f62"},
+        {"noyau_01", "echo_crucible_heart", "de5f9036229cd474", "de5f9036229cd474", "982ffa52087c67bd", "982ffa52087c67bd", "5ba1e5c8b6459920"},
+        {"noyau_02", "echo_prime_sentinel", "72234da32c4625fa", "72234da32c4625fa", "2951340294d22063", "173a6ba768b24204", "78ef2a0369a0bc30"},
+        {"noyau_02", "echo_frost_hydra", "897802eec199b8e1", "897802eec199b8e1", "d441ab34f70a9d18", "d441ab34f70a9d18", "88f9762e70c9c460"},
+        {"noyau_02", "echo_forge_core", "c6c4f0f008b149b8", "c6c4f0f008b149b8", "00d0078b953a1cad", "00d0078b953a1cad", "9f020f856a3c3cf8"},
     };
     int mismatches = 0;
     for (const Golden& g : golden) {

@@ -8,6 +8,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <vector>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -346,18 +347,18 @@ TEST_CASE("tutorial: its boss is the easiest of the game, slowed down for the tu
     // The easiest boss by the rating of the bosses (game/enemies/BossDifficulty.h), among the
     // game's own (echoes and the tutorial's aside; 2.193: L'Outremonde's guardians too, which live in their hidden
     // world and are weaker on purpose — one fights them with two or three powers).
-    const EnemyDefinition* easiest = nullptr;
-    double best = 1e300;
+    // « Des boss plus durs » (tools/contentgen/campagne_boss_durs.py): the first guardian (thornwarden) was left as it was,
+    // so the tutorial's original is one of the two easiest now.
+    std::vector<std::pair<double, const EnemyDefinition*>> ranked;
     for (const EnemyDefinition* d : content().enemies()) {
         if (!d->isBoss || !d->builtin || d->tutorial || !d->variantOf.empty() || !d->outremonde.empty()) continue;
-        const double s = bossDifficulty(*d).score;
-        if (s < best) {
-            best = s;
-            easiest = d;
-        }
+        ranked.push_back({bossDifficulty(*d).score, d});
     }
-    CHECK(easiest != nullptr);
-    if (!easiest) return;
+    std::sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    CHECK(ranked.size() >= 2);
+    if (ranked.size() < 2) return;
+    const EnemyDefinition* easiest = ranked[0].second->id == tb->variantOf ? ranked[0].second : ranked[1].second;
+    const double best = ranked[0].first;
     CHECK(tb->variantOf == easiest->id);
     CHECK(tb->animation == easiest->animation);
     CHECK(bossDifficulty(*tb).score < best * 0.25);
@@ -486,33 +487,36 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
     // Lot E (2.236): no liquid flies (tests/test_liquid_containment.cpp): pyralis_01 (the vent rock of its hidden world),
     // pyralis_03 (the press's wall down into the lava) and sylvanox_03 (the coolant pit's floor) revised: their new
     // fingerprints, their rankings start again.
+    // Des boss plus durs (tools/contentgen/campagne_boss_durs.py): every level of a boss made harder has a new fingerprint
+    // (its rankings start again, the old ones kept under their own); sylvanox_01 (its guardian left as it was) keeps its.
     static const std::map<std::string, std::string> ranked = {
-        {"aethra_01", "6017c6b447e6b052ccde871a5d7f8141192e1e218d716f08b0b231a360095605"},
-        {"aethra_02", "dc187e3b09ae12d6bc59fefa5f21c570e566c16c0a06a974254b99100838b523"},
-        {"aethra_03", "a7b96aa5a4f6327583529246ff1dad7192bb985518c2491be8590010c65d34dc"},
-        {"aethra_04", "537baf1e5d687a14b7c19472a3efe73f7a83810cabfadbe1f5e7fcd8f4392dc2"},
-        {"confins_01", "43e71c9fe9320cfb1a41534469b7ea9948156881e53dbd062ac63095599388be"},
-        {"confins_02", "2fdf8c18d254295c1a2297e5e74f355ab86871e9323dd68021abc728a0bfe754"},
-        {"confins_03", "e664d5d06ef2383bb127a2e7675ccd8a97ed07955876bc97cf2aed1ea0d113dd"},
-        {"confins_04", "ea1cfe635c96279ae751f05a9b3dacc9ae2d97cec503aa9a976891cd0b576f3b"},
-        {"confins_05", "55fb981af5f5dbf77452e22d6e5880b80291578e7cc8fa7846197ddfa86955c5"},
-        {"confins_06", "8bd958c98f48b04677300b0d8ace733cbaf9f8d2d3b867f0c9fc3b43d9bd3d32"},
-        {"glacior_01", "e3749c27609d5084263ca500dfb8c186606e1eaa6a4e18cc7518ca59bb0d5b19"},
-        {"glacior_02", "08a219fe7897326bd57a6d82ebce384bb4573db0b238e58c67cf2d0e7b56aa62"},
-        {"glacior_03", "0112126fd95ef1961b6b083c5afff5dfcf993b6f06bad1987afb442fb769846e"},
-        {"glacior_04", "beb78a4e9ee30e17c323fd12a7967ae96a97efc48a78fc824ad4ad3ca2b258e0"},
-        {"noyau_01", "c85ef3463967d9352b0ede01517f0f85eddd3e90773718adbfae95d384b63f59"},
-        {"noyau_02", "eb3bbbc867e52027244f6db1a209db8127aee104d4a2b5110cd573134bb7e15a"},
-        {"noyau_03", "df470b5c4decc1c6d08298c71a62ec1ee474ae9cf7efd9745dd8b7c346e0a9dc"},
-        {"pyralis_01", "f0c967eb34ceb04daad9cd338768e62065611f541ed87050e6784dc8c3593136"},
-        {"pyralis_02", "f0f930dae633824ca4bc1822b24b33ac31fd7d3b475d94fd718abf1f78452f91"},
-        {"pyralis_03", "baa5277897994f5553af7a7e2ae0f97fe50165e9469a15d995561d5210b25787"},
-        {"pyralis_04", "ade51931abf0341ca95c68e9c01781f8cc34b17938ab4dedda5e924d5681d55a"},
+        {"aethra_01", "de1410c9a60ac0a835c73b299084dd95cfb87680a0c9603de6efe755cd032753"},
+        {"aethra_02", "398cff2c1643921c35ec5e1f7e5dfd5468877748ab29aa9ef57dc2e27538ad59"},
+        {"aethra_03", "ec2d2b6db681a4a5790a7185bb0cadf4ee7430ed1fccff418a45ee2a32dc7e31"},
+        {"aethra_04", "271a606a687093ce52068daff36c87d3d4a3b936e766e547419438015765c901"},
+        {"confins_01", "abb1632d04ef97714029301aea0b5d889e23603a7123a620c00f0b17c1151c91"},
+        {"confins_02", "6915c40352cae3f47d5c03dd800b896e8a1d6be56c79a9160362b89ceea20c78"},
+        {"confins_03", "7b8963cb2cc0cda636de186c7032649e32e28288867719c1e9667014a55a921b"},
+        {"confins_04", "afb6ff1528c3c3c55dee39ccd8585ec489faa68f5d3e3ff174513d317163dca8"},
+        {"confins_05", "48a5eda764b2f4c5a0e4fd027213ddff56f2e604ea3d31c20fce5222ba26d520"},
+        {"confins_06", "39e54c9f00b0b63510a3f776aa73bbb7dd1e8087ceba37d29ba536d7c8d8fb5f"},
+        {"glacior_01", "b14476881772d49609c18d4d03c29d8f1d452c959374733a23c285f64dd27223"},
+        {"glacior_02", "28824828bcc7e2e60b56c9ff01249aa7c4faf6ac9c356a3a097cd8a784ccd44c"},
+        {"glacior_03", "d3881c54753af66ec3882b933572c9deaffdd6d86349d1ff76339342839eea22"},
+        {"glacior_04", "337c63721fc47a2c73dfdb41419632b505045d5bbc81f768758c712a948bec4f"},
+        {"noyau_01", "edd5eff544f047f6f74030f10af17dbddcf827e8a52700ece6592f50039089ab"},
+        {"noyau_02", "edbfdae5eebe6172a4d5f750b1ba49d47849914905e0fc4588a01711586c9c06"},
+        {"noyau_03", "a7615db9f725a5f76ef54e2f84fa805828f5cac8cedbeaf5b4b079d60b224098"},
+        {"pyralis_01", "057f90161c9bccaf85173d59d92baa9d9822f7a53d1e75d176afed108d9556dd"},
+        {"pyralis_02", "02c8c00cc5cd9cea7b726c356d023a7d80d71a436701b634a734e4a0db7ed0d8"},
+        {"pyralis_03", "e07b9c4caf361ddb080cd011a193b20cdfa51b025699098517d101c5398338c7"},
+        {"pyralis_04", "e7938f7ccc9733e5792fbb38c9f002e7b7787bc20a5cbddc0cd42d107f99871f"},
         {"sylvanox_01", "009457c9be13209b7c5c34a5c3a35795a6ac3e28fb1c9c7e2f5fd1becfe49fba"},
-        {"sylvanox_02", "7c6b4202cf27c605a1c464b9ccb6ce7e5d09c3eedb784c0769f3a619485c6586"},
-        {"sylvanox_03", "09ad63a21d057742c53573a3e0c1d8a7184cf919003aff6328ce2c5c0d17ad97"},
-        {"sylvanox_04", "f1ed4c8ece125af9ade6ad7c58b0ff8904909fa7405633a0221ac581a99dacc5"},
+        {"sylvanox_02", "20367ceade13f2f3706cd25a5fc6017da4eae0af6e154b212e358ed2ace2782f"},
+        {"sylvanox_03", "c71f454c0a5c5dd1e36a652a37c2e387865739694de9aefbe68ac38a5d3a5968"},
+        {"sylvanox_04", "c51731a4448cf9d2bb945b54e61afa585060ea1eb2c49e8f0854b80dbd41e69b"},
     };
+    int changed = 0;
     for (const auto& [id, hash] : ranked) {
         const LevelEntry* e = content().level(id);
         CHECK(e != nullptr);
@@ -521,9 +525,12 @@ TEST_CASE("tutorial: the levels of the campaign are untouched (no tutorial rule,
         CHECK(text.has_value());
         if (!text) continue;
         auto fp = fingerprintRankedLevel(content(), Json::parse(*text));
-        if (!fp || fp->hash != hash) std::printf("  empreinte changée : %s\n", id.c_str());
-        CHECK(fp && fp->hash == hash);
+        if (!fp || fp->hash != hash) {
+            std::printf("  empreinte changée : {\"%s\", \"%s\"},\n", id.c_str(), fp ? fp->hash.c_str() : "");
+            ++changed;  // every level said before the check (a CHECK ends the case)
+        }
     }
+    CHECK(changed == 0);
 }
 
 // The cards over the run in the real game loop (headless): the run waits while a card is open —

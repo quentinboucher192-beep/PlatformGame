@@ -10,10 +10,10 @@
     64
   ],
   "scale": 1.0,
-  "hp": 75,
+  "hp": 90,
   "contactDamage": 1,
   "speed": 0,
-  "chaseSpeedMultiplier": 1.2,
+  "chaseSpeedMultiplier": 1.5,
   "flying": false,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -23,7 +23,7 @@
   "movement": "stationary",
   "reaction": "chase",
   "fleeHealthRatio": 0,
-  "preferredDistance": 150,
+  "preferredDistance": 70,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -35,10 +35,12 @@
       "telegraph": 0.52,
       "active": 0.3,
       "recover": 0.36,
-      "cooldown": 1.44,
+      "cooldown": 0.94,
       "telegraphAnim": "telegraph_bite",
       "attackAnim": "bite",
-      "knockback": 260
+      "knockback": 260,
+      "weight": 2.0,
+      "poison": 6.0
     },
     {
       "id": "spores",
@@ -46,7 +48,7 @@
       "type": "arc",
       "damage": 1,
       "range": 420,
-      "telegraph": 0.56,
+      "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.42,
       "cooldown": 1.8,
@@ -71,7 +73,7 @@
       "type": "eruption",
       "damage": 2,
       "range": 420,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.48,
       "cooldown": 2.52,
@@ -84,7 +86,8 @@
       "gravity": 700,
       "warningEffect": "eruption_warning_spore",
       "eruptionEffect": "eruption_spore",
-      "lead": 0.7
+      "lead": 0.7,
+      "poison": 5.0
     },
     {
       "id": "spore_rain",
@@ -92,7 +95,7 @@
       "type": "rain",
       "damage": 1,
       "range": 500,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.48,
       "cooldown": 2.4,
@@ -112,7 +115,7 @@
       "type": "summon",
       "damage": 0,
       "range": 500,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 8.8,
@@ -165,7 +168,8 @@
       "eruptionEffect": "eruption_spore",
       "lead": 0.8,
       "minRange": 0,
-      "stagger": 0.08
+      "stagger": 0.08,
+      "poison": 5.0
     },
     {
       "id": "v3_seekers",
@@ -307,8 +311,8 @@
           "v3_seekers",
           "v3_volley"
         ],
-        "speedMultiplier": 1.2,
-        "cooldownMultiplier": 0.75,
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.637,
         "enterText": "Le ciel se couvre de spores !",
         "combo": 3,
         "telegraphMultiplier": 0.8

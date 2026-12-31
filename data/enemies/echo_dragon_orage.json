@@ -10,10 +10,10 @@
     52
   ],
   "scale": 1.25,
-  "hp": 140,
+  "hp": 168,
   "contactDamage": 2,
-  "speed": 62,
-  "chaseSpeedMultiplier": 1.25,
+  "speed": 74,
+  "chaseSpeedMultiplier": 1.5,
   "flying": true,
   "knockbackResist": 1,
   "detectionRange": 420,
@@ -23,7 +23,7 @@
   "movement": "fly",
   "reaction": "keepDistance",
   "fleeHealthRatio": 0,
-  "preferredDistance": 170,
+  "preferredDistance": 120,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -32,7 +32,7 @@
       "type": "spread",
       "damage": 1,
       "range": 460,
-      "telegraph": 0.6,
+      "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.6,
       "cooldown": 2.4,
@@ -55,10 +55,10 @@
       "type": "dive",
       "damage": 2,
       "range": 900,
-      "telegraph": 0.7,
+      "telegraph": 0.63,
       "active": 0.2,
       "recover": 0.6,
-      "cooldown": 3.4,
+      "cooldown": 2.21,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "lungeSpeed": 700,
@@ -66,7 +66,9 @@
       "radius": 220,
       "burstInterval": 0.6,
       "lead": 0.6,
-      "knockback": 320
+      "knockback": 320,
+      "weight": 2.0,
+      "stun": 0.7
     },
     {
       "id": "rayon",
@@ -74,7 +76,7 @@
       "type": "laser",
       "damage": 2,
       "range": 420,
-      "telegraph": 1.0,
+      "telegraph": 0.9,
       "active": 1.4,
       "recover": 1.0,
       "cooldown": 5.5,
@@ -88,7 +90,8 @@
       ],
       "color": "#fff27a",
       "beamTexture": "plasma",
-      "beamWidth": 16
+      "beamWidth": 16,
+      "stun": 0.5
     },
     {
       "id": "foudre",
@@ -96,7 +99,7 @@
       "type": "rain",
       "damage": 1,
       "range": 540,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.3,
       "recover": 0.8,
       "cooldown": 4.0,
@@ -118,7 +121,7 @@
       "type": "ring",
       "damage": 2,
       "range": 700,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 0.2,
       "recover": 0.7,
       "cooldown": 5.0,
@@ -127,7 +130,8 @@
       "projectileSpeed": 190,
       "spread": 54,
       "radius": 600,
-      "knockback": 220
+      "knockback": 220,
+      "stun": 0.5
     },
     {
       "id": "boules",
@@ -135,7 +139,7 @@
       "type": "projectile",
       "damage": 1,
       "range": 600,
-      "telegraph": 0.6,
+      "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.5,
       "cooldown": 3.4,
@@ -159,7 +163,7 @@
       "type": "summon",
       "damage": 0,
       "range": 600,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 12,
@@ -244,9 +248,9 @@
           "pique",
           "onde"
         ],
-        "speedMultiplier": 1.2,
-        "cooldownMultiplier": 0.8,
-        "combo": 2,
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.68,
+        "combo": 3,
         "telegraphMultiplier": 0.85,
         "enterText": "Fulgor déchaîne la tempête !"
       }

@@ -935,8 +935,99 @@ n'esquive pas, ses cœurs remplis à chaque pas, on compte les coups et les cœu
 | Le Tisseur de poussière | 56,5 → 103,0 | 34 → 61 | 67 → 179 |
 | Le Ver des conduits | 43,4 → 67,6 | 26 → 50 | 49 → 124 |
 
-Les boss de la campagne (Sylvanox, Pyralis…) ne sont pas touchés : il leur faudrait la même passe dans
-`tools/contentgen/bosses.py` (et les fiches gardées), un effet par planète, et de nouvelles mesures sur leurs niveaux.
+Depuis, le Fileciel garde sa vitesse (× 1) : plus rapide, pris dans son fil, il glissait hors de sa fenêtre d'exposition
+(`tests/test_nuages_boss.cpp`) ; ses chiffres ci-dessus sont ceux d'avant ce réglage.
+
+#### Des boss plus durs : la campagne
+
+Les gardiens des sept planètes, les dragons de Drakonys, l'Astrarque, les giga-boss (les Confins, Singularis, le
+Tricéphale) et les échos des deux Arènes des Échos (Noyau stellaire, Drakonys) : 49 fiches, reprises par
+`tools/contentgen/campagne_boss_durs.py` depuis leur fiche d'avant, gardée dans `tools/contentgen/campagne_boss_base/`
+(`--garder ID` la rafraîchit après un changement de son générateur ; le script se relance sans rien changer). Les raids
+(Astérion, l'Horloger) ne sont pas touchés, sauf que les zones de l'Horloger reprennent ces gardiens et ces échos
+endormis : ils y frappent plus fort aussi (les tests des raids passent).
+
+* Un effet par planète (`BOSS`) : le poison à Sylvanox, le ralentissement et la paralysie à Glacior, la brûlure à
+  Pyralis, la paralysie et le ralentissement à Aethra ; un par dragon à Drakonys (braise, givre, orage, ronce, abysse) ;
+  au Noyau et aux Confins, celui de chaque boss. L'effet « de près » sur ses attaques au corps à corps, celui « de loin »
+  sur son tir le plus fort, comme dans L'Outremonde.
+* Trois sortes (`PROFILS`) :
+  * gardiens, dragons, Astrarque : PV × 1,35 à × 1,5 selon la planète, +1 cœur par coup (3 au plus), plus vite (× 1,35),
+    plus près de Nova, attaques de près plus fréquentes, rage à 60 s au plus tard ;
+  * giga-boss : PV × 1,25, +1 cœur par coup (3 au plus) ; leur vitesse, leur rage et leur chorégraphie (distances,
+    annonces, rythme) restent les leurs, réglées au pas près (les presses du Titan, ses phases) ;
+  * échos : une seule vie et aucun soin d'un écho à l'autre, donc PV × 1,2, un peu plus vite (× 1,2), plus de corps à
+    corps et les effets de leur planète, sans coup plus fort ; jamais plus d'étoiles que leur original.
+* Chaque attaque reste annoncée (× 0,9, jamais sous 0,55 s ; inchangée pour les giga-boss).
+* Le premier gardien du jeu (Thornwarden, sylvanox_01) et son écho restent tels quels : son TAS de référence et les
+  replays des tests le jouent ; c'est aussi la première rencontre.
+
+Les empreintes des niveaux comprennent leurs boss (`fingerprintRankedLevel`) : les 24 niveaux de ces boss ont une
+nouvelle empreinte, leurs classements repartent (les anciens gardés sous la leur), comme pour les arènes de 2.135 ;
+les replays d'avant de ces niveaux ne se rejouent plus à l'identique. Aucune règle ne change : ni `kSimulationVersion`,
+ni `kRankingGeneration`. Les notes des niveaux (`data/levels/ratings.json`, `--rate-levels`) montent avec leurs boss.
+
+Mesuré au même banc (`COSMIC_BOSS_BENCH=campagne cosmic_tests "boss bench"`, l'arène nue, 420 s au plus) :
+
+* gardiens, dragons et Astrarque (21) : cœurs perdus 1 445 → 3 334 (× 2,31), coups 808 → 1 227 ;
+* giga-boss (8) : cœurs perdus 2 993 → 4 884 (× 1,63), coups 1 530 → 1 696 ;
+* échos (20) : cœurs perdus 1 343 → 1 601 (× 1,19), coups 761 → 919.
+
+« NON » : le robot à l'épée simple ne l'a pas vaincu en 420 s. Cinq giga-boss ne l'étaient déjà pas avant (leurs
+mécaniques demandent plus que l'épée simple) ; Mycélia, qui lui prenait 273 s, ne l'est plus : le robot n'esquive pas
+et ses coups de près paralysent.
+
+| Boss | Sorte | Effets (de près / de loin) | Durée avant → après (s) | Coups | Cœurs perdus |
+|---|---|---|---|---|---|
+| Abyssale | gardien | ralentissement / poison | 86,6 → 128,4 | 51 → 77 | 102 → 227 |
+| Archonte des Catacombes | gardien | poison / poison | 51,4 → 69,6 | 30 → 44 | 60 → 126 |
+| Astrarque | gardien | brûlure / paralysie | 110,1 → 162,9 | 64 → 104 | 128 → 294 |
+| Aurorax | gardien | paralysie / ralentissement | 68,1 → 99,1 | 31 → 47 | 61 → 137 |
+| Braisard | gardien | brûlure / brûlure | 83,6 → 124,4 | 49 → 78 | 98 → 220 |
+| Cryowyrm | gardien | ralentissement / paralysie | 28,1 → 39,3 | 17 → 23 | 19 → 49 |
+| Cœur du Creuset | gardien | brûlure / brûlure | 63,1 → 90,1 | 37 → 61 | 74 → 165 |
+| Forgeron Primordial | gardien | brûlure / brûlure | 30,1 → 41,8 | 18 → 34 | 21 → 64 |
+| Fulgor | gardien | paralysie / paralysie | 53,8 → 79,6 | 32 → 47 | 64 → 141 |
+| Givrelle | gardien | ralentissement / ralentissement | 85,3 → 127,8 | 23 → 38 | 33 → 94 |
+| Glaciarque | gardien | ralentissement / paralysie | 51,6 → 73,6 | 29 → 42 | 36 → 92 |
+| Hydre de Givre | gardien | ralentissement / paralysie | 52,6 → 66,3 | 31 → 39 | 31 → 78 |
+| Ignivore | gardien | brûlure / brûlure | 25,6 → 37,6 | 15 → 29 | 18 → 55 |
+| Kraken | giga-boss | ralentissement / poison | 271,1 → 334,2 | 159 → 198 | 318 → 589 |
+| Liche | giga-boss | poison / ralentissement | 420,0 (NON) → 420,0 (NON) | 226 → 224 | 432 → 650 |
+| Magmaroth | gardien | brûlure / brûlure | 41,8 → 54,4 | 25 → 32 | 26 → 65 |
+| Monolithe | giga-boss | paralysie / ralentissement | 420,0 (NON) → 420,0 (NON) | 244 → 236 | 488 → 708 |
+| Mycélia | gardien | paralysie / ralentissement | 272,9 → 420,0 (NON) | 172 → 265 | 344 → 795 |
+| Nyxara | gardien | paralysie / ralentissement | 51,9 → 73,9 | 31 → 43 | 62 → 129 |
+| Phénix | giga-boss | brûlure / brûlure | 420,0 (NON) → 420,0 (NON) | 96 → 161 | 145 → 306 |
+| Pyrogyre | gardien | paralysie / ralentissement | 62,9 → 85,8 | 37 → 50 | 73 → 150 |
+| Pyrrhax | giga-boss | brûlure / brûlure | 420,0 (NON) → 420,0 (NON) | 245 → 245 | 490 → 735 |
+| Reine Sporale | gardien | poison / poison | 38,8 → 52,1 | 23 → 31 | 23 → 62 |
+| Ronceroi | gardien | poison / poison | 89,3 → 132,4 | 52 → 77 | 104 → 231 |
+| Sentinelle Prime | gardien | poison / poison | 29,1 → 39,1 | 17 → 33 | 20 → 61 |
+| Singularis | giga-boss | ralentissement / paralysie | 264,4 → 324,4 | 155 → 190 | 310 → 570 |
+| Titan Mécanique | giga-boss | paralysie / paralysie | 420,0 (NON) → 420,0 (NON) | 245 → 244 | 490 → 732 |
+| Tricéphale | giga-boss | brûlure / poison | 273,1 → 338,7 | 160 → 198 | 320 → 594 |
+| Wyrm Hurlante | gardien | ralentissement / paralysie | 40,8 → 56,8 | 24 → 33 | 48 → 99 |
+| Écho : Abyssale | écho | ralentissement / poison | 86,6 → 103,1 | 51 → 62 | 102 → 122 |
+| Écho : Archonte des Catacombes | écho | poison / poison | 52,6 → 62,1 | 31 → 45 | 62 → 81 |
+| Écho : Aurorax | écho | paralysie / ralentissement | 68,1 → 81,3 | 32 → 37 | 63 → 73 |
+| Écho : Braisard | écho | brûlure / brûlure | 83,6 → 99,9 | 49 → 58 | 98 → 116 |
+| Écho : Cryowyrm | écho | ralentissement / paralysie | 27,4 → 36,8 | 16 → 22 | 17 → 27 |
+| Écho : Cœur du Creuset | écho | brûlure / brûlure | 65,6 → 75,3 | 38 → 53 | 76 → 97 |
+| Écho : Forgeron Primordial | écho | brûlure / brûlure | 30,1 → 35,3 | 18 → 27 | 19 → 30 |
+| Écho : Fulgor | écho | paralysie / paralysie | 53,6 → 62,8 | 32 → 37 | 64 → 74 |
+| Écho : Givrelle | écho | ralentissement / ralentissement | 85,3 → 101,4 | 24 → 30 | 36 → 47 |
+| Écho : Glaciarque | écho | ralentissement / paralysie | 53,3 → 60,6 | 31 → 35 | 35 → 41 |
+| Écho : Hydre de Givre | écho | ralentissement / paralysie | 52,1 → 59,9 | 31 → 35 | 31 → 35 |
+| Écho : Ignivore | écho | brûlure / brûlure | 26,3 → 31,4 | 16 → 26 | 18 → 30 |
+| Écho : Magmaroth | écho | brûlure / brûlure | 38,4 → 45,9 | 23 → 27 | 25 → 27 |
+| Écho : Mycélia | écho | paralysie / ralentissement | 296,4 → 330,3 | 187 → 208 | 374 → 416 |
+| Écho : Nyxara | écho | paralysie / ralentissement | 50,8 → 61,4 | 30 → 36 | 60 → 72 |
+| Écho : Pyrogyre | écho | paralysie / ralentissement | 57,8 → 68,1 | 34 → 40 | 68 → 80 |
+| Écho : Reine Sporale | écho | poison / poison | 41,6 → 43,9 | 25 → 26 | 25 → 26 |
+| Écho : Ronceroi | écho | poison / poison | 89,3 → 106,4 | 52 → 62 | 104 → 124 |
+| Écho : Sentinelle Prime | écho | poison / poison | 29,4 → 35,1 | 18 → 25 | 20 → 27 |
+| Écho : Wyrm Hurlante | écho | ralentissement / paralysie | 39,4 → 49,6 | 23 → 28 | 46 → 56 |
 
 ### La Mer de nuages, suite : cinq créatures du ciel
 
@@ -1881,6 +1972,18 @@ la plus proche de la salle ; la lumière colorée de sa forme est ôtée. Place,
 recoins livrés sont posés tels quels, puis camouflés comme les nouveaux. Seuls indices : la poussière (ou les bulles) de
 ses côtés ouverts et la Boussole des secrets. Encore visibles : la rigole de la Boule, l'entrée des cuves du Poisson, la
 dalle du Ressort.
+
+**Salles cachées accrochées (2.245)** (`outremonde_secrets.cachees` et `amenager`) : avant les murs, `cachees(G)` demande
+à `G.accrocher_cachee(salle, côté)` (session Grand monde) des cases de roche contre le mur ouest ou est des salles de
+chaque région, deux par salle voulue (environ une sur deux n'a pas d'entrée). Après les recoins, `amenager` en meuble au
+plus 30 par région : la case est remplie de la roche de son rang, et un coffret double y est creusé, sa porte au bord de
+la roche de l'hôte qui court jusqu'au mur commun (au plus 16 tuiles), Nova au sol devant. Il contient la barrière d'une
+forme gagnée dans la région ou avant (camouflée), une chambre d'éclats, la barrière d'une seconde forme (le secret dans le
+secret, Mini quand elle peut l'être) et un cœur au fond. Les Racines n'ont que Mini : un seul mur. Une case sans entrée
+redevient de la roche, sans fiche : la Boussole ne la montre jamais. Tout ce qui est posé dans la case porte un id à elle
+(`G.dans_cachee`) : aucun id du monde ne glisse. Leurs passages portent `"salle"` et leur fiche `"arrivee"` est dans la
+chambre la plus profonde. Livrées dans `outremonde_cachees_livres.txt` (`--freeze`) : hôte, côté, id, forme(s), sol et
+colonne de la porte ; une salle livrée qui ne retrouve pas sa case ou son entrée arrête le générateur.
 
 **Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
 dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,

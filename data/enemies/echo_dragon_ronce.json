@@ -10,10 +10,10 @@
     60
   ],
   "scale": 1.25,
-  "hp": 150,
+  "hp": 180,
   "contactDamage": 2,
-  "speed": 34,
-  "chaseSpeedMultiplier": 1.25,
+  "speed": 41,
+  "chaseSpeedMultiplier": 1.5,
   "flying": false,
   "knockbackResist": 1,
   "detectionRange": 420,
@@ -23,7 +23,7 @@
   "movement": "guard",
   "reaction": "chase",
   "fleeHealthRatio": 0,
-  "preferredDistance": 150,
+  "preferredDistance": 70,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -32,7 +32,7 @@
       "type": "arc",
       "damage": 1,
       "range": 440,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 0.25,
       "recover": 0.7,
       "cooldown": 3.0,
@@ -58,7 +58,7 @@
       "type": "eruption",
       "damage": 2,
       "range": 460,
-      "telegraph": 1.0,
+      "telegraph": 0.9,
       "active": 0.3,
       "recover": 0.8,
       "cooldown": 4.2,
@@ -70,7 +70,8 @@
       "spread": 64,
       "gravity": 700,
       "warningEffect": "eruption_warning_spore",
-      "eruptionEffect": "eruption_spore"
+      "eruptionEffect": "eruption_spore",
+      "poison": 5.0
     },
     {
       "id": "racine",
@@ -78,7 +79,7 @@
       "type": "tracker",
       "damage": 2,
       "range": 520,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 0.2,
       "recover": 0.6,
       "cooldown": 4.5,
@@ -88,7 +89,8 @@
       "projectileSpeed": 140,
       "duration": 2.6,
       "hitEffect": "acid_burst",
-      "knockback": 240
+      "knockback": 240,
+      "poison": 5.0
     },
     {
       "id": "cage",
@@ -96,7 +98,7 @@
       "type": "cage",
       "damage": 1,
       "range": 420,
-      "telegraph": 1.0,
+      "telegraph": 0.9,
       "active": 0.3,
       "recover": 0.8,
       "cooldown": 9.0,
@@ -110,7 +112,7 @@
       "type": "laser",
       "damage": 2,
       "range": 400,
-      "telegraph": 1.0,
+      "telegraph": 0.9,
       "active": 1.4,
       "recover": 1.0,
       "cooldown": 5.5,
@@ -132,7 +134,7 @@
       "type": "rain",
       "damage": 1,
       "range": 520,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.3,
       "recover": 0.8,
       "cooldown": 4.0,
@@ -152,7 +154,7 @@
       "type": "summon",
       "damage": 0,
       "range": 600,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 12,
@@ -238,9 +240,9 @@
           "cage",
           "souffle"
         ],
-        "speedMultiplier": 1.2,
-        "cooldownMultiplier": 0.8,
-        "combo": 2,
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.68,
+        "combo": 3,
         "telegraphMultiplier": 0.85,
         "enterText": "La jungle de Ronceroi se referme !"
       }
