@@ -4,6 +4,8 @@
 #include <chrono>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/LevelRatings.h"
 #include "ui/online/OnlineWidgets.h"
@@ -15,17 +17,9 @@ const Color kStarColor{255, 206, 84, 255};
 const Color kStarOff{110, 124, 150, 255};
 }  // namespace
 
-void drawRatingStar(Renderer& r, Vec2 c, float radius, Color col, bool filled) {
-    Vec2 pts[10];
-    for (int i = 0; i < 10; ++i) {
-        float a = -kPi / 2.0f + static_cast<float>(i) * kPi / 5.0f;
-        float rr = i % 2 == 0 ? radius : radius * 0.45f;
-        pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 10; ++i) {
-        if (filled) r.fillTriangle(c, pts[i], pts[(i + 1) % 10], col);
-        else r.drawLine(pts[i], pts[(i + 1) % 10], col, std::max(1.0f, radius * 0.16f));
-    }
+void drawRatingStar(UIContext& ui, Vec2 c, float radius, Color col, bool filled) {
+    // The frames « etoile » / « etoile_bord » of ui/hud_parts.png: tips at 30 px of their 64 px frame.
+    HudArt(ui.r(), ui.app().resources()).sprite(filled ? "etoile" : "etoile_bord", c, radius * 64.0f / 30.0f, col);
 }
 
 float measureRatingSummary(UIContext& ui, double average, int count, float size) {
@@ -45,7 +39,7 @@ float drawRatingSummary(UIContext& ui, Vec2 leftMid, double average, int count, 
     float px = ui.s(size);
     Vec2 a = ui.label(LevelRatingCache::averageText(average), leftMid, size, text, Align::Left, FontFace::Bold, VAlign::Middle);
     float x = leftMid.x + a.x + px * 0.18f;
-    drawRatingStar(ui.r(), {x + px * 0.42f, leftMid.y}, px * 0.46f, kStarColor, true);
+    drawRatingStar(ui, {x + px * 0.42f, leftMid.y}, px * 0.46f, kStarColor, true);
     x += px * 1.07f;
     Vec2 b = ui.label("· " + LevelRatingCache::countText(count), {x, leftMid.y}, size, text, Align::Left, FontFace::Body, VAlign::Middle);
     return x + b.x - leftMid.x;
@@ -177,7 +171,7 @@ int LevelRatingPanel::starRow(const std::string& id, float x, float y, float siz
         if (ui.focused(id + std::to_string(s)) && enabled) hover = std::max(hover, s);
         int lit = hover > 0 ? hover : mine;
         bool on = s <= lit;
-        drawRatingStar(ui.r(), b.center(), size * 0.33f, on ? (enabled ? kStarColor : kStarColor.withAlphaF(0.5f)) : kStarOff, on);
+        drawRatingStar(ui, b.center(), size * 0.33f, on ? (enabled ? kStarColor : kStarColor.withAlphaF(0.5f)) : kStarOff, on);
     }
     return clicked;
 }

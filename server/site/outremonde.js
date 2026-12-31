@@ -5,6 +5,16 @@
 
 import { h, fill } from "./dom.js";
 import { t, N_, num, language, when } from "./i18n.js";
+
+/** Simulation 57: what a blow of the attack leaves on Nova, after its kind (« · Poison 6 s »); nothing when none. */
+function afflictions(a) {
+    const out = [];
+    if (a.poison) out.push(t("Poison {0} s", num(a.poison, 1)));
+    if (a.burn) out.push(t("Brûlure {0} s", num(a.burn, 1)));
+    if (a.slow) out.push(t("Ralentit {0} s", num(a.slow, 1)));
+    if (a.stun) out.push(t("Paralyse {0} s", num(a.stun, 1)));
+    return out.length ? " · " + out.join(" · ") : "";
+}
 import { omFigure, omScale, omSprite, omSpriteOf, omSpritePart, omSprites } from "./outremonde-sprites.js";
 import { CHEST_KINDS, FICHE_TYPES, MAP_MARKS, MARK_LAYER, PASSAGE_KINDS, ROOM_KINDS, SECRET_WALL, omCreatureType, omEverythingHref, omHref, omListed, omLoader, omMapHref, omMaps, omNavbox, omNumbered, omPlayable, omSearch, omUnlocks, RESULT_TYPES } from "./outremonde-data.js";
 
@@ -346,7 +356,7 @@ function pageGuardians(ctx) {
                     ),
                     table(ctx, 
                         [[t("Attaque")], [t("Sorte")], [t("Dégâts"), 1], [t("Portée"), 1], [t("Préparation (s)"), 1], [t("Recharge (s)"), 1], [t("Appelle")]],
-                        c.attacks.map((a) => [attackCell(ctx, c, a), loc(a, "type"), num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
+                        c.attacks.map((a) => [attackCell(ctx, c, a), [loc(a, "type"), afflictions(a)], num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
                     ),
                 ),
             );
@@ -773,7 +783,7 @@ function ficheOf(ctx, type, id) {
         ]);
         add(t("Attaques"), rows(
             [[t("Attaque")], [t("Sorte")], [t("Dégâts"), 1], [t("Portée"), 1], [t("Préparation (s)"), 1], [t("Recharge (s)"), 1], [t("Appelle")]],
-            o.attacks.map((a) => [attackCell(ctx, o, a), loc(a, "type"), num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
+            o.attacks.map((a) => [attackCell(ctx, o, a), [loc(a, "type"), afflictions(a)], num(a.damage), num(a.range), num(a.telegraph, 2), num(a.cooldown, 1), a.summons ? [link(ctx, "creature", a.summons), times(a.summon_count)] : "—"]),
         ));
         add(t("Phases du combat"), rows(
             [[t("Phase")], [t("À partir de"), 1], [t("Attaques"), "w"], [t("Ce que dit le jeu"), "w"]],

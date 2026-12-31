@@ -67,6 +67,8 @@
 #include <thread>
 
 #include "engine/core/DiagState.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/Perf.h"
@@ -804,6 +806,7 @@ public:
     /// state; read only.
     void drawRoster(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Json list = jfield(lobbyView_, "invitations", Json::array());
         if (!list.is_array() || list.empty()) {
             const auto lines = wrap(ui, lobbyView_.is_object() ? "Personne d'autre n'est invité pour l'instant." : "Chargement de la liste…", FontFace::Body, 15,
@@ -818,7 +821,7 @@ public:
             const Rect row{area.x, y, area.w - ui.s(14), rowH};
             y += rowH + gap;
             if (row.bottom() < area.y || row.y > area.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(8), Color{22, 28, 60, 255});
+            art.panel(row, ui.s(8), Color{22, 28, 60, 255});
             const float pad = ui.s(10), in = row.w - pad * 2;
             const std::string state = rosterState(inv);
             const std::string group = rosterGroup(jget<int>(inv, "group", 0));
@@ -833,7 +836,7 @@ public:
             }
             if (!group.empty()) fit(ui, group, {gr.x, gr.center().y}, 14, gr.w, kDim);
             const bool good = state == "prêt" || state == "en jeu";
-            ui.r().fillRoundedRect(pill, ui.s(8), good ? Color{30, 92, 64, 255} : Color{70, 60, 30, 255});
+            art.panel(pill, ui.s(8), good ? Color{30, 92, 64, 255} : Color{70, 60, 30, 255});
             fit(ui, state, pill.center(), 13, pill.w - ui.s(14), good ? kGreen : kGold, FontFace::Bold, Align::Center);
         }
         ui.endScroll();
@@ -899,10 +902,11 @@ public:
     /// 2.144: « Joueurs du test » (an invited player's pause): the same list, read only, over the test (which goes on).
     void drawPlayersWindow() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
         const float bw = std::min(ui.s(700), W - ui.s(32)), bhh = std::min(ui.s(520), H - ui.s(32));
         const Rect box{(W - bw) * 0.5f, (H - bhh) * 0.5f, bw, bhh};
-        ui.r().fillRect({0, 0, W, H}, Color{2, 4, 12, 160});
+        art.flat({0, 0, W, H}, 0.0f, Color{2, 4, 12, 160});
         ui.panel(box, true, 16);
         const float pad = ui.s(26), x = box.x + pad, w = box.w - pad * 2;
         const std::string close = "Fermer";
@@ -2142,17 +2146,18 @@ public:
     void render(float alpha) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);  // first: it gives ui.r() (2.70: also as the first screen)
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         ui.pushId("raidgame");
         bannerOk_ = false;  // 0305: set again at the end of a frame of play
         if (handedOver_) {  // 2.144: rebuilt: the new screen comes (its fade)
-            r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{11, 10, 28, 255});
+            art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{11, 10, 28, 255});
             ui.popId();
             ui.end();
             return;
         }
         if (!run_ || catching_ || (relay_.on && !relay_.started)) {  // 2.80: a relayed test before its first step
-            r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{11, 10, 28, 255});
+            art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{11, 10, 28, 255});
             drawWaiting();
         } else {
             GameWorld& w = run_->world();
@@ -2724,16 +2729,17 @@ public:
     /// status line.
     void drawSimPanel() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
         ui.consumeNavigation(simKeys_.waitingH(), simKeys_.waitingV());  // titan 13: no focus moved by a direction held since it opened
-        ui.r().fillRect({0, 0, W, H}, Color{2, 4, 10, 170});
+        art.flat({0, 0, W, H}, 0.0f, Color{2, 4, 10, 170});
         const float bottom = statusRect_.w > 0.0f && statusRect_.y > H * 0.5f ? statusRect_.y - ui.s(10) : H - ui.s(24);
         // 2.79: the contributions (the titan and the table) on the whole width; opaque: nothing of the game under its texts.
         // 2.81.2: every tab the same panel (the width of « Contributions »): it no longer resizes at each tab.
         const float pw = W - ui.s(32);
         const Rect box{(W - pw) * 0.5f, ui.s(24), pw, std::max(ui.s(200), bottom - ui.s(24))};
-        ui.r().fillRoundedRect(box, ui.s(16), kSimPanelFill);
-        ui.r().drawRoundedRect(box, ui.s(16), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+        art.panel(box, ui.s(16), kSimPanelFill);
+        art.rim(box, ui.s(16), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
         ui.pushId("simpanel");
         const float pad = ui.s(20), x = box.x + pad, w = box.w - pad * 2;
         const float closeW = ui.s(150), bh = ui.s(44);
@@ -2802,6 +2808,7 @@ public:
 
     void drawSimGroups(const Rect& body) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const std::string outcome = simOutcome();
         const std::string cost = std::to_string(static_cast<int>(sim_->avgStepMs() * 100.0 + 0.5) / 100) + "," +
                                  std::to_string(static_cast<int>(sim_->avgStepMs() * 100.0 + 0.5) % 100 / 10) + " ms";
@@ -2822,7 +2829,7 @@ public:
             const raid::RaidSimulation::Group& g = *groups[i];
             const bool here = static_cast<int>(i) == shownGroup();
             const Rect row{list.x, y, list.w - ui.s(14), rowH};
-            ui.r().fillRoundedRect(row, ui.s(8), here ? Color{40, 34, 72, 255} : Color{22, 28, 60, 255});
+            art.panel(row, ui.s(8), here ? Color{40, 34, 72, 255} : Color{22, 28, 60, 255});
             const float textW = row.w - bw * 2 - bgap * 3;
             int inPlay = 0, seats = 0;
             const raid::RaidRun& gr = g.session->run();
@@ -3712,6 +3719,7 @@ public:
     /// Before the game: connecting, the instance's lobby (« Lancer »), the catch-up.
     void drawWaiting() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         if (relay_.on && !relay_.admin && !relay_.started && !catching_ && !simBuilt_) return drawTestLobby();  // 2.144
         const float W = ui.screenW(), H = ui.screenH();
         const Rect box{W * 0.5f - std::min(ui.s(330), W * 0.45f), H * 0.5f - ui.s(170), std::min(ui.s(660), W * 0.9f), ui.s(340)};
@@ -3776,8 +3784,8 @@ public:
         if (lobby && ui.button("start", {x, by, bw, bh}, "Lancer le raid", bs)) link_->startGame(raid::kMaxInstancePlayers);
         if (catching_ && link_) {
             const float p = static_cast<float>(progress_) / static_cast<float>(std::max<uint32_t>(1, link_->available()));
-            ui.r().fillRoundedRect({x, by - ui.s(26), w, ui.s(10)}, ui.s(5), Color{40, 30, 50, 255});
-            ui.r().fillRoundedRect({x, by - ui.s(26), w * std::clamp(p, 0.0f, 1.0f), ui.s(10)}, ui.s(5), kOrange);
+            art.panel({x, by - ui.s(26), w, ui.s(10)}, ui.s(5), Color{40, 30, 50, 255});
+            art.panel({x, by - ui.s(26), w * std::clamp(p, 0.0f, 1.0f), ui.s(10)}, ui.s(5), kOrange);
         }
         if ((!catching_ || relay_.on) && (ui.button("leave", {lobby ? x + bw + gap : x, by, bw, bh}, test_ ? "Quitter le test" : "Retour à la carte") || ui.backPressed()))
             leave();
@@ -4632,6 +4640,7 @@ public:
     void drawArenaIntro() {
         if (!arenaCam_.intro() || !run_->gigaboss().present()) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
         const float bw = std::min(ui.s(640), W * 0.5f), bh = ui.s(96);
         // 2.129: never over the gigaboss's title waking at the same time (its name and its description, measured by the HUD
@@ -4644,7 +4653,7 @@ public:
         const Rect box = *at;
         const float t = arenaCam_.introProgress();
         const float alpha = std::clamp(std::min(t * 4.0f, (1.0f - t) * 4.0f), 0.0f, 1.0f);
-        ui.r().fillRoundedRect(box, ui.s(14), Color{20, 8, 6, static_cast<uint8_t>(200 * alpha)});
+        art.panel(box, ui.s(14), Color{20, 8, 6, static_cast<uint8_t>(200 * alpha)});
         const std::string name = run_->gigaboss().rules()->name;
         fit(ui, name, {box.center().x, box.y + ui.s(36)}, 34, box.w - ui.s(40), kGold.withAlphaF(alpha), FontFace::Title, Align::Center, true);
         fit(ui, "Gigaboss · l'arène entière, puis votre vue de combat", {box.center().x, box.y + ui.s(74)}, 15, box.w - ui.s(40),
@@ -4699,6 +4708,7 @@ public:
     /// the solo levels draw them (EnemyArrowsDraw). Kept off the HUD; the raid layout's toggle.
     void drawArrows(GameWorld& w, const WorldView& view) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
         const Rect screen{0.0f, 0.0f, W, H};
         // Who is on screen is noted whatever the setting (turned on again, the arrows know them).
@@ -4728,7 +4738,7 @@ public:
                 ui.r().drawTexture(arrow, nullptr, a.box, tint, BlendMode::Alpha, false, false, a.angle * 57.29578f);
                 if (a.count > 1) {
                     const std::string n = "×" + std::to_string(a.count);
-                    ui.r().fillRoundedRect(a.badge, a.badge.h * 0.5f, Color{8, 12, 26, 220});
+                    art.panel(a.badge, a.badge.h * 0.5f, Color{8, 12, 26, 220});
                     ui.label(n, a.badge.center(), ui.fitFont(n, FontFace::Bold, fs, a.badge.w - ui.s(10), 0.6f), tint, Align::Center, FontFace::Bold,
                              VAlign::Middle);
                 }
@@ -5904,6 +5914,7 @@ public:
     /// screen connects again by itself; the player may go back to the map at any time.
     void drawReconnect() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Rect box = centred(ui.s(620), ui.s(250));
         ui.panel(box, true, 16);
         fit(ui, "LIAISON PERDUE", {box.center().x, box.y + ui.s(40)}, 30, box.w - ui.s(48), kGold, FontFace::Title, Align::Center);
@@ -5911,8 +5922,8 @@ public:
         drawLines(ui, lines, {box.x + ui.s(28), box.y + ui.s(74)}, 16, ui.s(22), kText);
         const float p = reconnect_.remaining(clock_) / raid::Reconnect::kWindow;
         const Rect bar{box.x + ui.s(28), box.bottom() - ui.s(98), box.w - ui.s(56), ui.s(8)};
-        ui.r().fillRoundedRect(bar, ui.s(4), Color{40, 30, 50, 255});
-        ui.r().fillRoundedRect({bar.x, bar.y, bar.w * std::clamp(p, 0.0f, 1.0f), bar.h}, ui.s(4), kOrange);
+        art.panel(bar, ui.s(4), Color{40, 30, 50, 255});
+        art.panel({bar.x, bar.y, bar.w * std::clamp(p, 0.0f, 1.0f), bar.h}, ui.s(4), kOrange);
         ui.pushId("reconnect");
         const std::string back = test_ ? "Quitter le test" : "Retour à la carte de la branche";
         UIContext::ButtonStyle bs;

@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/gameplay/GameWorld.h"
 #include "ui/online/RaidWidgets.h"
@@ -229,9 +231,9 @@ Rect below(const Rect& area, const Rect& banner, float gap, const std::vector<Re
 // ---------------------------------------------------------------------------------- the drawing
 
 int draw(UIContext& ui, const Banner& b, const Layout& l, const std::string& id) {
-    Renderer& r = ui.r();
-    r.fillRoundedRect(l.panel, ui.s(12), kFill);
-    r.drawRoundedRect(l.panel, ui.s(12), b.color.withAlpha(200), ui.s(1.6f));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(l.panel, ui.s(12), kFill);
+    art.rim(l.panel, ui.s(12), b.color.withAlpha(200), ui.s(1.6f));
     raidui::fit(ui, b.title, l.title.center(), kTitleSize, l.title.w, b.color, FontFace::Bold, Align::Center);
     for (size_t i = 0; i < l.lines.size(); ++i) {
         const Rect& box = l.lineBoxes[i];
@@ -245,9 +247,9 @@ int draw(UIContext& ui, const Banner& b, const Layout& l, const std::string& id)
     }
     if (l.gauge.w > 0.0f) {
         raidui::fit(ui, b.reviveText, l.reviveLabel.center(), kReviveSize, l.reviveLabel.w, kGold, FontFace::Bold, Align::Center);
-        r.fillRoundedRect(l.gauge, l.gauge.h * 0.5f, Color{40, 34, 58, 255});
+        art.panel(l.gauge, l.gauge.h * 0.5f, Color{40, 34, 58, 255});
         const float k = std::clamp(b.revive, 0.0f, 1.0f);
-        if (k > 0.0f) r.fillRoundedRect({l.gauge.x, l.gauge.y, std::max(l.gauge.h, l.gauge.w * k), l.gauge.h}, l.gauge.h * 0.5f, kGold);
+        if (k > 0.0f) art.panel({l.gauge.x, l.gauge.y, std::max(l.gauge.h, l.gauge.w * k), l.gauge.h}, l.gauge.h * 0.5f, kGold);
     }
     int clicked = -1;
     for (size_t k = 0; k < l.buttons.size() && k < b.commands.size(); ++k) {
@@ -256,8 +258,8 @@ int draw(UIContext& ui, const Banner& b, const Layout& l, const std::string& id)
         bool hovered = false;
         if (ui.mouseClick(id + std::to_string(k), br, &hovered) && c.enabled) clicked = static_cast<int>(k);
         const bool hot = hovered && c.enabled;
-        r.fillRoundedRect(br, ui.s(8), !c.enabled ? Color{18, 22, 42, 200} : hot ? Color{48, 60, 116, 245} : Color{26, 33, 72, 240});
-        r.drawRoundedRect(br, ui.s(8), c.enabled ? b.color.withAlpha(hot ? 230 : 140) : Color{70, 76, 110, 140}, ui.s(1.2f));
+        art.panel(br, ui.s(8), !c.enabled ? Color{18, 22, 42, 200} : hot ? Color{48, 60, 116, 245} : Color{26, 33, 72, 240});
+        art.rim(br, ui.s(8), c.enabled ? b.color.withAlpha(hot ? 230 : 140) : Color{70, 76, 110, 140}, ui.s(1.2f));
         // Its key (the device in use) then its label, centred together; the label fitted, then shortened.
         const float pad = ui.s(8), gap = ui.s(6), keyH = ui.s(kKeyH);
         const bool key = c.key != Action::Count;
@@ -277,15 +279,16 @@ int draw(UIContext& ui, const Banner& b, const Layout& l, const std::string& id)
 }
 
 void drawFilter(Renderer& r, float w, float h) {
+    HudArt art(r);
     // A soft vignette from the borders (a fifth of the smaller side), the colours a little washed: the
     // world stays as readable, the HUD is drawn over it.
     const float d = std::min(w, h) * 0.2f;
     const Color edge{6, 8, 20, 110}, clear{6, 8, 20, 0};
-    r.fillGradientV({0.0f, 0.0f, w, d}, edge, clear);
-    r.fillGradientV({0.0f, h - d, w, d}, clear, edge);
-    r.fillGradientH({0.0f, 0.0f, d, h}, edge, clear);
-    r.fillGradientH({w - d, 0.0f, d, h}, clear, edge);
-    r.fillRect({0.0f, 0.0f, w, h}, Color{74, 80, 100, 40});
+    art.gradientV({0.0f, 0.0f, w, d}, edge, clear);
+    art.gradientV({0.0f, h - d, w, d}, clear, edge);
+    art.gradientH({0.0f, 0.0f, d, h}, edge, clear);
+    art.gradientH({w - d, 0.0f, d, h}, clear, edge);
+    art.flat({0.0f, 0.0f, w, h}, 0.0f, Color{74, 80, 100, 40});
 }
 
 }  // namespace cosmic::downed

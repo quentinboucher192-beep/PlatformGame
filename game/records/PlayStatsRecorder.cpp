@@ -213,7 +213,7 @@ void PlayStatsRecorder::trackThreats(const GameWorld& w) {
 
 void PlayStatsRecorder::blow(const HurtSource& src, bool fall) {
     if (!active_ || finished_ || ended_ || kind_ != Kind::Counted) return;
-    run_.hurt[static_cast<size_t>(std::min(src.origin, HurtOrigin::Other))]++;
+    run_.hurt[static_cast<size_t>(src.origin < HurtOrigin::Count ? src.origin : HurtOrigin::Other)]++;
     const uint32_t enemy = src.enemy ? src.enemy->uid() : 0;
     if (src.shot != 0) {
         ShotWatch& s = shots_[src.shot];
@@ -301,6 +301,7 @@ std::string PlayStatsRecorder::fatalName(const Fight& f) const {
         case HurtOrigin::EnemyShot:
         case HurtOrigin::EnemyAttack: return "Ennemis de l'arène";
         case HurtOrigin::BossAttack: return lastBlow_.attack.empty() ? std::string("Attaque du boss") : lastBlow_.attack;
+        case HurtOrigin::Affliction: return lastBlow_.attack.empty() ? std::string("Poison ou brûlure") : lastBlow_.attack;
         default: return "Autre";
     }
 }

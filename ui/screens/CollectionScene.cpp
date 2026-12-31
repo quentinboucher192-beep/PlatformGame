@@ -15,6 +15,8 @@
 #include <set>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
@@ -44,16 +46,8 @@ const Color kGreen{120, 230, 140, 255};
 
 std::string starsText(int n) { return std::to_string(n) + (n > 1 ? " étoiles" : " étoile"); }
 
-/// A filled five-pointed star.
-void drawStar(Renderer& r, Vec2 c, float radius, Color col) {
-    Vec2 pts[10];
-    for (int i = 0; i < 10; ++i) {
-        float a = -1.5707963f + static_cast<float>(i) * 0.6283185f;
-        float rr = i % 2 == 0 ? radius : radius * 0.45f;
-        pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 10; ++i) r.fillTriangle(c, pts[i], pts[(i + 1) % 10], col);
-}
+/// A filled five-pointed star: the frame « etoile » of ui/hud_parts.png (tips at 30 px of its 64 px frame).
+void drawStar(HudArt& art, Vec2 c, float radius, Color col) { art.sprite("etoile", c, radius * 64.0f / 30.0f, col); }
 
 // ------------------------------------------------------------------ shared drawing
 
@@ -84,6 +78,7 @@ void drawNova(GameServices& g, const std::string& suitLook, const std::string& c
 /// A title as a gold chip (2.43: a server title in its colour) centred on `c` (its size grows
 /// with the text; a smaller font when it would be wider than `maxWidth`, 0: no limit).
 void drawTitleChip(UIContext& ui, Vec2 c, const std::string& text, float size, bool on = true, float maxWidth = 0.0f, Color gold = kGold) {
+    HudArt art(ui.r(), ui.app().resources());
     if (text.empty()) return;
     float fs = fz(ui, size);
     if (maxWidth > ui.s(22)) fs = fz(ui, ui.fitFont(text, FontFace::Bold, fs, maxWidth - ui.s(22)));
@@ -91,8 +86,8 @@ void drawTitleChip(UIContext& ui, Vec2 c, const std::string& text, float size, b
     if (maxWidth > ui.s(22)) w = std::min(w, maxWidth);
     Rect r = Rect::fromCenter(c, {w, ui.s(fs) + ui.s(10)});
     Color col = on ? gold : ui.theme().textDim;
-    ui.r().fillRoundedRect(r, r.h * 0.5f, col.withAlpha(28));
-    ui.r().drawRoundedRect(r, r.h * 0.5f, col.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
+    art.panel(r, r.h * 0.5f, col.withAlpha(28));
+    art.rim(r, r.h * 0.5f, col.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
     ui.label(ui.elide(text, FontFace::Bold, fs, w - ui.s(14)), c, fs, col, Align::Center, FontFace::Bold, VAlign::Middle);
 }
 
@@ -182,7 +177,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         bg_.render(g_, 0.7f);
         ui.pushId("col");
         const float m = ui.s(40);
@@ -220,7 +215,7 @@ public:
             cstyle::chamferFill(ui, chip, ui.s(10), Color{30, 26, 18, 230}, Color{10, 16, 34, 210});
             cstyle::chamferRim(ui, chip, ui.s(10), kGold.withAlpha(160));
             Vec2 c{chip.x + ui.s(22), chip.center().y};
-            drawStar(r, c, ui.s(10), kGold);
+            drawStar(art, c, ui.s(10), kGold);
             float tx = c.x + ui.s(16);
             Vec2 sz = ui.label(st, {tx, c.y}, 20, kGold, Align::Left, FontFace::Bold, VAlign::Middle);
             ui.label("étoiles", {tx + sz.x + ui.s(8), c.y}, 15, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -252,6 +247,7 @@ private:
     // ================================================================= Vestiaire
     void drawWardrobe(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const auto& cats = g_.cosmetics.categories();
         if (cats.empty()) return;
@@ -316,11 +312,11 @@ private:
             if (sel && sel->category == c) return sel->look;
             return g_.collection.look(g_.cosmetics, c, progress_);
         };
-        r.fillRoundedRectGradient(prev, ui.s(16), Color{17, 26, 54, 255}, Color{10, 15, 32, 255});
-        r.drawRoundedRect(prev, ui.s(16), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(1.5f)));
+        art.gauge(prev, ui.s(16), Color{17, 26, 54, 255}, Color{10, 15, 32, 255});
+        art.rim(prev, ui.s(16), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(1.5f)));
         float ground = prev.bottom() - prev.h * 0.2f;
-        r.fillRect({prev.x + ui.s(2), ground, prev.w - ui.s(4), ui.s(2)}, ui.theme().accent.withAlpha(90));
-        r.fillRect({prev.x + ui.s(2), ground + ui.s(2), prev.w - ui.s(4), prev.bottom() - ground - ui.s(4)}, Color{16, 24, 44, 255});
+        art.flat({prev.x + ui.s(2), ground, prev.w - ui.s(4), ui.s(2)}, 0.0f, ui.theme().accent.withAlpha(90));
+        art.flat({prev.x + ui.s(2), ground + ui.s(2), prev.w - ui.s(4), prev.bottom() - ground - ui.s(4)}, 0.0f, Color{16, 24, 44, 255});
         float novaS = std::min(prev.h * 0.5f, prev.w * 0.45f);
         Rect nova = Rect::fromCenter({prev.center().x - prev.w * 0.08f, ground - novaS * 0.5f}, {novaS, novaS});
         r.pushClip(prev.expanded(-ui.s(2)));
@@ -393,7 +389,7 @@ private:
                 std::string lock = lockText(*sel);
                 float lw2 = ui.text().measure(lock, FontFace::Bold, ui.s(17)).x + ui.s(36);
                 Rect lr{dx, by, lw2, ui.s(48)};
-                r.fillRoundedRect(lr, ui.s(10), kGold.withAlpha(26));
+                art.panel(lr, ui.s(10), kGold.withAlpha(26));
                 ui.label(lock, lr.center(), 17, kGold, Align::Center, FontFace::Bold, VAlign::Middle);
                 ui.label(ui.elide(req, FontFace::Body, fz(ui, 15), det.right() - lr.right() - ui.s(36)), {lr.right() + ui.s(16), by + ui.s(24)},
                          fz(ui, 15), ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -429,8 +425,8 @@ private:
             if (ui.hotspot("item" + std::to_string(i), c, &hovered)) selItem_ = it.id;
             // « NOUVEAU » (a reward added by an update): seen on focus (mouse over it too) or a click.
             const bool fresh = ui.newBadge("item" + std::to_string(i), c, "cos." + it.id, false, true);
-            r.fillRoundedRect(c, ui.s(12), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 235});
-            r.drawRoundedRect(c, ui.s(12), on ? ui.theme().accent : ui.theme().accent.withAlpha(40), std::max(1.0f, ui.s(1.5f)));
+            art.panel(c, ui.s(12), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 235});
+            art.rim(c, ui.s(12), on ? ui.theme().accent : ui.theme().accent.withAlpha(40), std::max(1.0f, ui.s(1.5f)));
             Rect thumb{c.x + ui.s(10), c.y + ui.s(10), c.w - ui.s(20), ui.s(84)};
             // 2.60: an exclusive item (only a reward of the challenges): its aura in the card's margin
             // around the thumbnail (5 of the 8 pixels above the name), and its tooltip.
@@ -449,7 +445,7 @@ private:
                 std::string e = "Équipé";
                 float ew = ui.text().measure(e, FontFace::Bold, ui.s(fz(ui, 12))).x + ui.s(14);
                 Rect er{c.right() - ew - ui.s(8), c.y + ui.s(8), ew, ui.s(20)};
-                r.fillRoundedRect(er, er.h * 0.5f, ui.theme().accent);
+                art.panel(er, er.h * 0.5f, ui.theme().accent);
                 ui.label(e, er.center(), fz(ui, 12), Color{6, 32, 28, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
                 pillRight = er.x - ui.s(6);
             }
@@ -462,8 +458,9 @@ private:
 
     void drawThumb(const CosmeticItem& it, const Rect& box, bool unlocked) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
-        r.fillRoundedRect(box, ui.s(8), Color{11, 18, 38, 255});
+        art.panel(box, ui.s(8), Color{11, 18, 38, 255});
         Color tint = unlocked ? Color::white() : Color{255, 255, 255, 90};
         // 2.59: a trail, a frame or a victory effect created on Cosmic Online carries its look.
         const CreationLook* made = it.creationLook ? &*it.creationLook : nullptr;
@@ -474,7 +471,7 @@ private:
             float rad = box.h * 0.32f;
             online_.drawAvatar("avatar_01", "", Rect::fromCenter(box.center(), {rad * 2, rad * 2}));
             drawAvatarFrame(r, box.center(), rad, it.look, ui.s(0.8f), t_, made);
-            if (!unlocked) r.fillRoundedRect(box, ui.s(8), Color{11, 18, 38, 150});
+            if (!unlocked) art.panel(box, ui.s(8), Color{11, 18, 38, 150});
         } else if (it.category == "title") {
             drawTitleChip(ui, box.center(), it.isDefault ? "Sans titre" : it.look, 13, unlocked && !it.isDefault, box.w - ui.s(8), chipColor(&it));
         } else if (it.category == "trail") {
@@ -487,7 +484,7 @@ private:
             r.pushClip(box);
             if (it.look == "classic") r.drawGlow(box.center(), box.h * 0.4f, ui.theme().accent.withAlpha(unlocked ? 110 : 40));
             else drawVictoryFx(r, it.look, {box.center().x, box.bottom() - ui.s(6)}, std::fmod(t_, 2.4f) + 0.15f, false, box.h / 220.0f, made);
-            if (!unlocked) r.fillRect(box, Color{11, 18, 38, 160});
+            if (!unlocked) art.flat(box, 0.0f, Color{11, 18, 38, 160});
             r.popClip();
         }
     }
@@ -584,6 +581,7 @@ private:
     /// Below the first step: no slot, the steps and how far the stars are from them.
     void drawBadges(const Rect& area, float lw) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const AchievementCatalog& cat = g_.achievementCatalog;
         const int stars = progress_.stars;
@@ -607,8 +605,8 @@ private:
         const float px = prev.x + ui.s(22), pwIn = prev.w - ui.s(44);
 
         // ---- Preview: the header of the online profile (frame, name, title, badges).
-        r.fillRoundedRectGradient(prev, ui.s(16), Color{17, 26, 54, 255}, Color{10, 15, 32, 255});
-        r.drawRoundedRect(prev, ui.s(16), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(1.5f)));
+        art.gauge(prev, ui.s(16), Color{17, 26, 54, 255}, Color{10, 15, 32, 255});
+        art.rim(prev, ui.s(16), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(1.5f)));
         float y = prev.y + ui.s(18);
         Vec2 hs = ui.label(ui.elide("Aperçu de votre profil", FontFace::Bold, 20, pwIn), {px, y}, 20, ui.theme().text, Align::Left, FontFace::Bold);
         y += hs.y + ui.s(16);
@@ -631,8 +629,8 @@ private:
             float tf = fz(ui, 15), tw = std::min(ui.text().measure(title, FontFace::Bold, ui.s(tf)).x + ui.s(24), room);
             Rect chip{nx, ny - ui.s(13), tw, ui.s(26)};
             const Color tc = chipColor(g_.collection.equipped(g_.cosmetics, "title", progress_));
-            r.fillRoundedRect(chip, chip.h * 0.5f, tc.withAlpha(28));
-            r.drawRoundedRect(chip, chip.h * 0.5f, tc.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
+            art.panel(chip, chip.h * 0.5f, tc.withAlpha(28));
+            art.rim(chip, chip.h * 0.5f, tc.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
             ui.label(ui.elide(title, FontFace::Bold, tf, tw - ui.s(24)), chip.center(), tf, tc, Align::Center, FontFace::Bold, VAlign::Middle);
             ny += ui.s(26);
         }
@@ -687,9 +685,9 @@ private:
         if (next && y + ui.s(10) <= prev.bottom() - ui.s(12)) {
             // The stars toward the next step.
             Rect bar{px, y, pwIn, ui.s(10)};
-            r.fillRoundedRect(bar, bar.h * 0.5f, Color{20, 28, 52, 255});
+            art.panel(bar, bar.h * 0.5f, Color{20, 28, 52, 255});
             float f = std::clamp(static_cast<float>(stars) / static_cast<float>(std::max(1, next->stars)), 0.0f, 1.0f);
-            if (f > 0.0f) r.fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, bar.h * 0.5f, kGold);
+            if (f > 0.0f) art.panel({bar.x, bar.y, std::max(bar.h, bar.w * f), bar.h}, bar.h * 0.5f, kGold);
             y += bar.h + ui.s(14);
         }
         // Published or not: without an account or offline, the choice stays here.
@@ -733,7 +731,7 @@ private:
                 std::string lock = "Encore " + std::to_string(missing) + (missing > 1 ? " étoiles" : " étoile");
                 float lw2 = ui.text().measure(lock, FontFace::Bold, ui.s(17)).x + ui.s(36);
                 Rect lr{dx, by, lw2, ui.s(48)};
-                r.fillRoundedRect(lr, ui.s(10), kGold.withAlpha(26));
+                art.panel(lr, ui.s(10), kGold.withAlpha(26));
                 ui.label(lock, lr.center(), 17, kGold, Align::Center, FontFace::Bold, VAlign::Middle);
                 sideText("Les étoiles viennent des succès (menu principal → Succès).", lr.right() + ui.s(16), by + ui.s(24),
                          det.right() - ui.s(20) - (lr.right() + ui.s(16)), ui.theme().textDim);
@@ -751,7 +749,7 @@ private:
             ui.label(ui.elide(sel->name, FontFace::Bold, nf, troom), {tx, ec.y - ui.s(12)}, nf, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             Vec2 cs = ui.label(ui.elide(k ? k->name : sel->category, FontFace::Bold, fz(ui, 15), troom * 0.5f), {tx, ec.y + ui.s(16)}, fz(ui, 15),
                                k ? k->color : ui.theme().accent, Align::Left, FontFace::Bold, VAlign::Middle);
-            for (int i = 0; i < sel->stars; ++i) drawStar(r, {tx + cs.x + ui.s(18) + ui.s(16) * static_cast<float>(i), ec.y + ui.s(16)}, ui.s(7), kGold);
+            for (int i = 0; i < sel->stars; ++i) drawStar(art, {tx + cs.x + ui.s(18) + ui.s(16) * static_cast<float>(i), ec.y + ui.s(16)}, ui.s(7), kGold);
             // The description, smaller when it would reach the button.
             wrappedFitting(sel->description, {dx, ec.y + er + ui.s(14)}, dwIn, {16.0f, 14.0f, 12.5f}, by - ui.s(8), Color{185, 200, 218, 255});
             const int at = shownIndex(sel->id);
@@ -788,14 +786,14 @@ private:
             for (const auto& st : cat.badgeSlotSteps()) {
                 Rect c{gridA.x, gy, gridA.w, ui.s(78)};
                 const bool reached = stars >= st.stars;
-                r.fillRoundedRect(c, ui.s(12), Color{14, 20, 40, 235});
-                r.drawRoundedRect(c, ui.s(12), reached ? kGreen.withAlpha(120) : kGold.withAlpha(110), std::max(1.0f, ui.s(1.5f)));
+                art.panel(c, ui.s(12), Color{14, 20, 40, 235});
+                art.rim(c, ui.s(12), reached ? kGreen.withAlpha(120) : kGold.withAlpha(110), std::max(1.0f, ui.s(1.5f)));
                 // A medal with the number of badges the step opens.
                 const float mr = ui.s(24);
                 const Vec2 mc{c.x + ui.s(18) + mr, c.center().y};
                 const Color mcol = reached ? kGreen : kGold;
-                r.fillCircle(mc, mr, Color{10, 16, 34, 255});
-                r.drawCircle(mc, mr - ui.s(1), mcol.withAlpha(200), std::max(1.0f, ui.s(2.0f)));
+                art.dot(mc, mr, Color{10, 16, 34, 255});
+                art.ring(mc, mr - ui.s(1), std::max(1.0f, ui.s(2.0f)), mcol.withAlpha(200));
                 const std::string num = std::to_string(st.slots);
                 ui.label(num, mc, ui.fitFont(num, FontFace::Title, 24, mr * 1.4f), mcol, Align::Center, FontFace::Title, VAlign::Middle);
                 const float tx = mc.x + mr + ui.s(18);
@@ -842,9 +840,8 @@ private:
             if (c.bottom() < gy || c.y > gridA.bottom()) continue;
             const bool on = sel == &a, focus = ui.focused(name);
             const int at = shownIndex(a.id);
-            r.fillRoundedRect(c, ui.s(10), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 235});
-            r.drawRoundedRect(c, ui.s(10), on || focus ? ui.theme().accent : at >= 0 ? kGreen.withAlpha(150) : ui.theme().accent.withAlpha(40),
-                              std::max(1.0f, ui.s(on || focus ? 2.0f : 1.4f)));
+            art.panel(c, ui.s(10), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 235});
+            art.rim(c, ui.s(10), on || focus ? ui.theme().accent : at >= 0 ? kGreen.withAlpha(150) : ui.theme().accent.withAlpha(40), std::max(1.0f, ui.s(on || focus ? 2.0f : 1.4f)));
             const float er = ui.s(22);
             drawBadgeEmblem(g_, a, {c.x + ui.s(10) + er, c.center().y}, er);
             const float tx = c.x + ui.s(10) + er * 2 + ui.s(12);
@@ -854,7 +851,7 @@ private:
                 const std::string p = "Badge " + std::to_string(at + 1);
                 const float pw2 = ui.text().measure(p, FontFace::Bold, ui.s(fz(ui, 12))).x + ui.s(14);
                 Rect pr{c.right() - pw2 - ui.s(8), c.y + ui.s(10), pw2, ui.s(20)};
-                r.fillRoundedRect(pr, pr.h * 0.5f, kGreen);
+                art.panel(pr, pr.h * 0.5f, kGreen);
                 ui.label(p, pr.center(), fz(ui, 12), Color{8, 36, 18, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
                 pillW = pw2 + ui.s(12);
             }
@@ -868,7 +865,7 @@ private:
             for (int s2 = 0; s2 < a.stars; ++s2) {
                 const float sx = tx + ks.x + ui.s(14) + ui.s(13) * static_cast<float>(s2);
                 if (sx + ui.s(6) > c.right() - ui.s(8)) break;
-                drawStar(r, {sx, c.y + ui.s(48)}, ui.s(5.5f), kGold);
+                drawStar(art, {sx, c.y + ui.s(48)}, ui.s(5.5f), kGold);
             }
         }
         ui.endScroll();
@@ -897,7 +894,7 @@ private:
 
     void drawRoute(const Rect& area) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         auto ms = g_.cosmetics.milestones(progress_.totalStars);
         const int total = std::max(1, progress_.totalStars);
         const CosmeticCatalog::Milestone* next = nullptr;
@@ -929,12 +926,12 @@ private:
                  VAlign::Middle);
         ui.label(nx, {bx + bw, band.y + ui.s(30)}, nxSize, Color{143, 255, 240, 255}, Align::Right, FontFace::Body, VAlign::Middle);
         Rect bar{bx, band.y + ui.s(56), bw, ui.s(12)};
-        r.fillRoundedRect(bar, bar.h * 0.5f, Color{20, 28, 52, 255});
+        art.panel(bar, bar.h * 0.5f, Color{20, 28, 52, 255});
         float fill = std::clamp(progress_.stars / static_cast<float>(total), 0.0f, 1.0f);
-        if (fill > 0.0f) r.fillRoundedRect({bar.x, bar.y, bar.w * fill, bar.h}, bar.h * 0.5f, kGold);
+        if (fill > 0.0f) art.panel({bar.x, bar.y, bar.w * fill, bar.h}, bar.h * 0.5f, kGold);
         for (const auto& m : ms) {
             float tx = bar.x + bar.w * std::clamp(m.stars / static_cast<float>(total), 0.0f, 1.0f);
-            r.fillRect({tx - ui.s(1), bar.y - ui.s(4), ui.s(2), bar.h + ui.s(8)}, progress_.stars >= m.stars ? kGold : Color{140, 160, 185, 150});
+            art.flat({tx - ui.s(1), bar.y - ui.s(4), ui.s(2), bar.h + ui.s(8)}, 0.0f, progress_.stars >= m.stars ? kGold : Color{140, 160, 185, 150});
         }
         for (int v : {0, total / 4, total / 2, total * 3 / 4, total}) {
             float tx = bar.x + bar.w * v / static_cast<float>(total);
@@ -1005,7 +1002,7 @@ private:
             Rect c{view.x + (cw + gap) * static_cast<float>(i % static_cast<size_t>(cols)), y + (ch + rowGap) * static_cast<float>(i / static_cast<size_t>(cols)), cw, ch};
             if (i == ms.size()) {
                 if (!visible(c)) continue;
-                r.drawRoundedRect(c, ui.s(12), kGold.withAlpha(110), std::max(1.0f, ui.s(1.5f)));
+                art.rim(c, ui.s(12), kGold.withAlpha(110), std::max(1.0f, ui.s(1.5f)));
                 ui.label("Paliers atteints", {c.x + ui.s(12), c.y + ui.s(14)}, fz(ui, 13), ui.theme().textDim);
                 ui.label(std::to_string(reached) + " / " + std::to_string(ms.size()), {c.x + ui.s(12), c.y + ui.s(36)}, 28, kGold, Align::Left, FontFace::Bold);
                 ui.labelWrapped("Les étoiles déjà gagnées comptent aussi.", {c.x + ui.s(12), c.y + ui.s(80)}, c.w - ui.s(24), fz(ui, 13), ui.theme().textDim);
@@ -1030,14 +1027,13 @@ private:
                 }
             }
             if (!visible(c)) continue;
-            r.fillRoundedRect(c, ui.s(12), isNext ? ui.theme().accent.withAlpha(30) : Color{14, 20, 40, 235});
-            r.drawRoundedRect(c, ui.s(12), got ? kGreen.withAlpha(120) : isNext ? ui.theme().accent : ui.theme().accent.withAlpha(36),
-                              std::max(1.0f, ui.s(1.5f)));
+            art.panel(c, ui.s(12), isNext ? ui.theme().accent.withAlpha(30) : Color{14, 20, 40, 235});
+            art.rim(c, ui.s(12), got ? kGreen.withAlpha(120) : isNext ? ui.theme().accent : ui.theme().accent.withAlpha(36), std::max(1.0f, ui.s(1.5f)));
             std::string badge = starsText(m.stars);
             float bwid = ui.text().measure(badge, FontFace::Bold, ui.s(fz(ui, 13))).x + ui.s(16);
             Rect br{c.x + ui.s(10), c.y + ui.s(10), bwid, ui.s(22)};
-            if (got) r.fillRoundedRect(br, br.h * 0.5f, kGold);
-            else r.drawRoundedRect(br, br.h * 0.5f, kGold.withAlpha(150), std::max(1.0f, ui.s(1.2f)));
+            if (got) art.panel(br, br.h * 0.5f, kGold);
+            else art.rim(br, br.h * 0.5f, kGold.withAlpha(150), std::max(1.0f, ui.s(1.2f)));
             ui.label(badge, br.center(), fz(ui, 13), got ? Color{42, 32, 6, 255} : kGold, Align::Center, FontFace::Bold, VAlign::Middle);
             std::string state = got ? "obtenu" : isNext ? "encore " + std::to_string(m.stars - progress_.stars) : "";
             float room = c.right() - br.right() - ui.s(18);
@@ -1047,8 +1043,8 @@ private:
             } else if (got) {
                 // No room for the word: a green tick.
                 Vec2 k{c.right() - ui.s(18), br.center().y};
-                r.drawLine({k.x - ui.s(6), k.y}, {k.x - ui.s(2), k.y + ui.s(4)}, kGreen, ui.s(2.5f));
-                r.drawLine({k.x - ui.s(2), k.y + ui.s(4)}, {k.x + ui.s(6), k.y - ui.s(5)}, kGreen, ui.s(2.5f));
+                art.line({k.x - ui.s(6), k.y}, {k.x - ui.s(2), k.y + ui.s(4)}, ui.s(2.5f), kGreen);
+                art.line({k.x - ui.s(2), k.y + ui.s(4)}, {k.x + ui.s(6), k.y - ui.s(5)}, ui.s(2.5f), kGreen);
             } else if (isNext) {
                 std::string plus = "+" + std::to_string(m.stars - progress_.stars);
                 if (ui.text().measure(plus, FontFace::Bold, ui.s(fz(ui, 12))).x <= room)
@@ -1056,10 +1052,10 @@ private:
             }
             for (size_t k = 0; k < m.items.size(); ++k) {
                 drawThumb(*m.items[k], thumbs[k], got || isNext);
-                if (ui.focused("ms" + m.items[k]->id)) r.drawRoundedRect(thumbs[k], ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
+                if (ui.focused("ms" + m.items[k]->id)) art.rim(thumbs[k], ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(2.0f)));
                 // Which of several rewards is the new one: its thumbnail outlined in the pill's gold.
                 if (m.items.size() > 1 && std::find(fresh.begin(), fresh.end(), k) != fresh.end())
-                    r.drawRoundedRect(thumbs[k].expanded(-ui.s(2)), ui.s(7), Color{255, 196, 70, 220}, std::max(1.0f, ui.s(1.5f)));
+                    art.rim(thumbs[k].expanded(-ui.s(2)), ui.s(7), Color{255, 196, 70, 220}, std::max(1.0f, ui.s(1.5f)));
             }
             ui.labelWrapped(namesOf(m), {c.x + ui.s(10), c.y + namesTop}, c.w - ui.s(20), fz(ui, 14), got || isNext ? ui.theme().text : ui.theme().textDim);
             // « NOUVEAU » on the card's top edge, at the right (over its frame, never over its text).
@@ -1092,8 +1088,8 @@ private:
                 }
                 if (!visible(c)) continue;
                 bool on = ui.focused(prefix + it.id);
-                r.fillRoundedRect(c, ui.s(12), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 235});
-                r.drawRoundedRect(c, ui.s(12), on ? ui.theme().accent : got ? kGreen.withAlpha(120) : ui.theme().accent.withAlpha(36), std::max(1.0f, ui.s(1.5f)));
+                art.panel(c, ui.s(12), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 235});
+                art.rim(c, ui.s(12), on ? ui.theme().accent : got ? kGreen.withAlpha(120) : ui.theme().accent.withAlpha(36), std::max(1.0f, ui.s(1.5f)));
                 drawThumb(it, {c.x + ui.s(8), c.y + ui.s(8), c.w - ui.s(16), ui.s(46)}, got);
                 std::string nm = it.category == "suit"    ? "Combinaison " + it.name
                                  : it.category == "trail"  ? "Traînée " + it.name
@@ -1107,8 +1103,8 @@ private:
                 if (it.challengeReward()) {
                     // The tier's medal, then how far my verified results go (« 3 / 10 »).
                     Vec2 mc{c.x + ui.s(16), c.bottom() - ui.s(16)};
-                    r.fillCircle(mc, ui.s(7.5f), Color{8, 12, 26, 255});
-                    r.fillCircle(mc, ui.s(6), challengeTierColor(challengeRewardTier(it)));
+                    art.dot(mc, ui.s(7.5f), Color{8, 12, 26, 255});
+                    art.dot(mc, ui.s(6), challengeTierColor(challengeRewardTier(it)));
                     auto [have, need] = cosmeticChallengeProgress(it, progress_);
                     std::string pr = std::to_string(have) + " / " + std::to_string(need);
                     float room = c.w - ui.s(20) - ui.s(18) - stateW - ui.s(12);
@@ -1118,7 +1114,7 @@ private:
                 } else {
                     const AchievementDef* a = g_.achievementCatalog.find(it.achievement);
                     int st = a ? a->stars : 0;
-                    for (int s = 0; s < st; ++s) drawStar(r, {c.x + ui.s(16) + ui.s(14) * s, c.bottom() - ui.s(16)}, ui.s(6), got ? kGold : kGold.withAlpha(110));
+                    for (int s = 0; s < st; ++s) drawStar(art, {c.x + ui.s(16) + ui.s(14) * s, c.bottom() - ui.s(16)}, ui.s(6), got ? kGold : kGold.withAlpha(110));
                 }
                 ui.label(state, {c.right() - ui.s(10), c.bottom() - ui.s(16)}, fz(ui, 12), got ? kGreen : ui.theme().textDim, Align::Right, FontFace::Bold,
                          VAlign::Middle);
@@ -1184,6 +1180,7 @@ private:
 
     void drawMusic(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         AudioSystem& au = g_.app.audio();
         int open = 0;
@@ -1241,8 +1238,8 @@ private:
             if (known && ui.hotspot("trk" + std::to_string(n), row)) play(t);
             // « NOUVEAU » (2.49): a track added by an update (data/news/new_features.json).
             ui.newBadge("trk" + std::to_string(n), row, "track." + fs::path(t.file).stem().string(), true, true);
-            r.fillRoundedRect(row, ui.s(8), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 150});
-            if (on) r.drawRoundedRect(row, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
+            art.panel(row, ui.s(8), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 150});
+            if (on) art.rim(row, ui.s(8), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
             char num[8];
             std::snprintf(num, sizeof num, "%02d", n);
             float cy = row.center().y;
@@ -1278,26 +1275,26 @@ private:
         }
         bool isPlaying = playing_ && au.currentMusic() == g_.app.resources().soundPath(cur->file);
         if (isPlaying) durations_[cur->file] = au.musicDurationMs();
-        Rect art{player.x + ui.s(18), player.y + ui.s(18), player.w - ui.s(36), std::min(ui.s(240), player.h * 0.34f)};
-        r.pushClip(art);
-        drawPlanetBackdrop(g_, cur->planet, art);
+        Rect artBox{player.x + ui.s(18), player.y + ui.s(18), player.w - ui.s(36), std::min(ui.s(240), player.h * 0.34f)};
+        r.pushClip(artBox);
+        drawPlanetBackdrop(g_, cur->planet, artBox);
         r.popClip();
         std::string state = !isPlaying ? "À l'arrêt" : au.musicPaused() ? "En pause" : "En lecture";
         float sw = ui.text().measure(state, FontFace::Body, ui.s(fz(ui, 13))).x + ui.s(20);
-        Rect sr{art.x + ui.s(10), art.bottom() - ui.s(30), sw, ui.s(22)};
-        r.fillRoundedRect(sr, sr.h * 0.5f, Color{8, 11, 24, 210});
+        Rect sr{artBox.x + ui.s(10), artBox.bottom() - ui.s(30), sw, ui.s(22)};
+        art.panel(sr, sr.h * 0.5f, Color{8, 11, 24, 210});
         ui.label(state, sr.center(), fz(ui, 13), Color{143, 255, 240, 255}, Align::Center, FontFace::Body, VAlign::Middle);
-        float y = art.bottom() + ui.s(18);
-        ui.label(ui.elide(cur->title, FontFace::Bold, 24, art.w), {art.x, y}, 24, ui.theme().text, Align::Left, FontFace::Bold);
+        float y = artBox.bottom() + ui.s(18);
+        ui.label(ui.elide(cur->title, FontFace::Bold, 24, artBox.w), {artBox.x, y}, 24, ui.theme().text, Align::Left, FontFace::Bold);
         y += ui.s(34);
-        ui.label(ui.elide(cur->where, FontFace::Body, fz(ui, 14), art.w), {art.x, y}, fz(ui, 14), ui.theme().textDim);
+        ui.label(ui.elide(cur->where, FontFace::Body, fz(ui, 14), artBox.w), {artBox.x, y}, fz(ui, 14), ui.theme().textDim);
         y += ui.s(30);
         // Position (click to jump).
         int64_t dur = isPlaying ? au.musicDurationMs() : 0, pos = isPlaying ? au.musicPositionMs() : 0;
         if (dur > 0) pos %= dur;
-        Rect bar{art.x, y, art.w, ui.s(8)};
-        r.fillRoundedRect(bar, bar.h * 0.5f, Color{26, 36, 64, 255});
-        if (dur > 0) r.fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(pos) / static_cast<float>(dur), bar.h}, bar.h * 0.5f, ui.theme().accent);
+        Rect bar{artBox.x, y, artBox.w, ui.s(8)};
+        art.panel(bar, bar.h * 0.5f, Color{26, 36, 64, 255});
+        if (dur > 0) art.panel({bar.x, bar.y, bar.w * static_cast<float>(pos) / static_cast<float>(dur), bar.h}, bar.h * 0.5f, ui.theme().accent);
         if (isPlaying && dur > 0 && ui.mouseClicked(bar.expanded(ui.s(6)))) {
             float k = std::clamp((g_.app.input().mousePos().x - bar.x) / bar.w, 0.0f, 1.0f);
             au.seekMusicMs(static_cast<int64_t>(k * static_cast<float>(dur)));
@@ -1307,7 +1304,7 @@ private:
         y += ui.s(40);
         // Controls.
         float bsz = ui.s(50), big = ui.s(64);
-        float cx = art.center().x;
+        float cx = artBox.center().x;
         UIContext::ButtonStyle st;
         st.small = true;
         Rect prevR = Rect::fromCenter({cx - big * 0.5f - ui.s(14) - bsz * 0.5f, y + big * 0.5f}, {bsz, bsz});
@@ -1326,32 +1323,30 @@ private:
         {
             // Transport icons drawn (the game font has no such symbols).
             Color ic = ui.theme().text;
-            auto tri = [&](Vec2 c, float s, float dir) {
-                r.fillTriangle({c.x - s * 0.5f * dir, c.y - s * 0.6f}, {c.x - s * 0.5f * dir, c.y + s * 0.6f}, {c.x + s * 0.6f * dir, c.y}, ic);
-            };
+            auto tri = [&](Vec2 c, float s, float dir) { art.spike({c.x - s * 0.5f * dir, c.y}, {c.x + s * 0.6f * dir, c.y}, s * 1.2f, ic); };
             float s1 = ui.s(10);
             tri({prevR.center().x + s1 * 0.2f, prevR.center().y}, s1, -1.0f);
-            r.fillRect({prevR.center().x - s1 * 1.1f, prevR.center().y - s1 * 0.6f, ui.s(3), s1 * 1.2f}, ic);
+            art.flat({prevR.center().x - s1 * 1.1f, prevR.center().y - s1 * 0.6f, ui.s(3), s1 * 1.2f}, 0.0f, ic);
             tri({nextR.center().x - s1 * 0.2f, nextR.center().y}, s1, 1.0f);
-            r.fillRect({nextR.center().x + s1 * 0.9f, nextR.center().y - s1 * 0.6f, ui.s(3), s1 * 1.2f}, ic);
+            art.flat({nextR.center().x + s1 * 0.9f, nextR.center().y - s1 * 0.6f, ui.s(3), s1 * 1.2f}, 0.0f, ic);
             float s2 = ui.s(15);
             if (showPause) {
-                r.fillRect({playR.center().x - s2 * 0.55f, playR.center().y - s2 * 0.6f, s2 * 0.38f, s2 * 1.2f}, Color::white());
-                r.fillRect({playR.center().x + s2 * 0.17f, playR.center().y - s2 * 0.6f, s2 * 0.38f, s2 * 1.2f}, Color::white());
+                art.flat({playR.center().x - s2 * 0.55f, playR.center().y - s2 * 0.6f, s2 * 0.38f, s2 * 1.2f}, 0.0f, Color::white());
+                art.flat({playR.center().x + s2 * 0.17f, playR.center().y - s2 * 0.6f, s2 * 0.38f, s2 * 1.2f}, 0.0f, Color::white());
             } else {
                 tri({playR.center().x + s2 * 0.12f, playR.center().y}, s2, 1.0f);
             }
         }
         y += big + ui.s(18);
-        float hw = (art.w - ui.s(10)) * 0.5f;
-        if (ui.toggle("loop", {art.x, y, hw, ui.s(40)}, "Répéter", loop_) && isPlaying) play(*cur);
-        ui.toggle("shuffle", {art.x + hw + ui.s(10), y, hw, ui.s(40)}, "Aléatoire", shuffle_);
+        float hw = (artBox.w - ui.s(10)) * 0.5f;
+        if (ui.toggle("loop", {artBox.x, y, hw, ui.s(40)}, "Répéter", loop_) && isPlaying) play(*cur);
+        ui.toggle("shuffle", {artBox.x + hw + ui.s(10), y, hw, ui.s(40)}, "Aléatoire", shuffle_);
         // Menu music.
         bool isMenu = g_.menuMusic() == cur->file;
         UIContext::ButtonStyle mst;
         mst.primary = !isMenu;
         mst.selected = isMenu;
-        Rect mb{art.x, player.bottom() - ui.s(96), art.w, ui.s(46)};
+        Rect mb{artBox.x, player.bottom() - ui.s(96), artBox.w, ui.s(46)};
         std::string ml = isMenu ? "Musique du menu principal (choisie)" : "Jouer ce morceau au menu principal";
         mst.fontSize = ui.fitFont(ml, FontFace::Bold, 17, mb.w - ui.s(24));
         if (cframe::button(ui, "menu", mb, ml, mst) && !isMenu) {
@@ -1363,7 +1358,7 @@ private:
             progress_ = g_.cosmeticProgress();
             g_.uiSound("ui_confirm", 0.6f);
         }
-        ui.label("Volume : celui de la musique (Paramètres → Audio).", {art.center().x, player.bottom() - ui.s(28)}, fz(ui, 13), ui.theme().textDim,
+        ui.label("Volume : celui de la musique (Paramètres → Audio).", {artBox.center().x, player.bottom() - ui.s(28)}, fz(ui, 13), ui.theme().textDim,
                  Align::Center, FontFace::Body, VAlign::Middle);
     }
 
@@ -1493,6 +1488,7 @@ private:
 
     void drawGallery(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         exportedTimer_ = std::max(0.0f, exportedTimer_ - g_.app.frameTime() / 1000.0f);
         float dw = std::min(ui.s(470), area.w * 0.32f);
@@ -1581,10 +1577,10 @@ private:
             // « NOUVEAU » (2.49): a planet, a guardian or a creature added by an update.
             static const char* const kGalKinds[3] = {"gallery.planet.", "gallery.boss.", "gallery.creature."};
             ui.newBadge("g" + std::to_string(i), c, kGalKinds[galTab_] + it.id, true, true);
-            r.fillRoundedRect(c, ui.s(10), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 235});
-            r.drawRoundedRect(c, ui.s(10), on ? ui.theme().accent : ui.theme().accent.withAlpha(30), std::max(1.0f, ui.s(1.5f)));
+            art.panel(c, ui.s(10), on ? ui.theme().accent.withAlpha(36) : Color{14, 20, 40, 235});
+            art.rim(c, ui.s(10), on ? ui.theme().accent : ui.theme().accent.withAlpha(30), std::max(1.0f, ui.s(1.5f)));
             Rect th{c.x + ui.s(6), c.y + ui.s(6), c.w - ui.s(12), thumbH};
-            r.fillRoundedRect(th, ui.s(8), Color{11, 18, 38, 255});
+            art.panel(th, ui.s(8), Color{11, 18, 38, 255});
             r.pushClip(th);
             if (it.planet) drawPlanetBackdrop(g_, it.planet->id, th, it.known ? Color::white() : Color{40, 40, 50, 255});
             else if (it.def) drawCreature(g_, *it.def, th.expanded(-ui.s(4)), t_, it.known ? Color::white() : Color{0, 0, 0, 110});
@@ -1601,7 +1597,7 @@ private:
         cframe::panel(ui, det, false, 16);
         if (!sel) return;
         Rect big{det.x + ui.s(18), det.y + ui.s(18), det.w - ui.s(36), std::min(ui.s(270), det.h * 0.4f)};
-        r.fillRoundedRect(big, ui.s(12), Color{11, 18, 38, 255});
+        art.panel(big, ui.s(12), Color{11, 18, 38, 255});
         r.pushClip(big);
         std::vector<std::string> clips;
         if (sel->planet) {

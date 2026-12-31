@@ -2,6 +2,8 @@
 
 #include <cstdio>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/tas/TasProgress.h"
 #include "ui/screens/AdminTas.h"
 #include "ui/widgets/UIContext.h"

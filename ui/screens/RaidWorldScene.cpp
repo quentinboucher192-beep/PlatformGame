@@ -18,6 +18,8 @@
 #include <vector>
 
 #include "engine/rendering/Renderer.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/Raids.h"
 #include "ui/online/RaidWidgets.h"
@@ -156,9 +158,10 @@ private:
     /// The final result (or the progress so far) and my clan's place, in a banner. Returns its bottom.
     float drawOutcome(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const bool fell = w_.outcome == "vaincu";
-        ui.r().fillRoundedRectGradient(r, ui.s(14), fell ? Color{70, 52, 20, 245} : Color{58, 21, 48, 245}, Color{18, 24, 58, 245});
-        ui.r().drawRoundedRect(r, ui.s(14), fell ? kGold : kOrange, ui.s(1.5f));
+        art.gauge(r, ui.s(14), fell ? Color{70, 52, 20, 245} : Color{58, 21, 48, 245}, Color{18, 24, 58, 245});
+        art.rim(r, ui.s(14), fell ? kGold : kOrange, ui.s(1.5f));
         const float x = r.x + ui.s(18);
         // My clan at the right (measured first), the result in the room left.
         std::string mine;
@@ -183,6 +186,7 @@ private:
     /// Five figures: progress, gigaboss, zones, participants, my rank. Returns the bottom.
     float drawFigures(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float gap = ui.s(10), cw = (r.w - 4 * gap) / 5.0f;
         struct Fig {
             std::string caption, value;
@@ -197,7 +201,7 @@ private:
         };
         for (int i = 0; i < 5; ++i) {
             const Rect c{r.x + static_cast<float>(i) * (cw + gap), r.y, cw, r.h};
-            ui.r().fillRoundedRect(c, ui.s(12), kCard);
+            art.panel(c, ui.s(12), kCard);
             fit(ui, figs[i].caption, {c.x + ui.s(12), c.y + ui.s(20)}, 13, c.w - ui.s(24), kDim);
             fit(ui, figs[i].value, {c.x + ui.s(12), c.y + ui.s(48)}, 20, c.w - ui.s(24), figs[i].c, FontFace::Title);
         }
@@ -206,7 +210,8 @@ private:
 
     void drawRankings(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(14), kPanel);
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(14), kPanel);
         const float x = r.x + ui.s(14), w = r.w - ui.s(28);
         float y = r.y + ui.s(12);
         // The tabs (chips that wrap), then the categories of the individual ranking.
@@ -240,7 +245,7 @@ private:
         if (const std::string p = raids::pendingText(w_); !p.empty()) {
             const auto lines = wrap(ui, p, FontFace::Bold, 14, w - ui.s(20), 2);
             const float h = static_cast<float>(lines.size()) * ui.s(20) + ui.s(12);
-            ui.r().fillRoundedRect({x, y, w, h}, ui.s(8), Color{70, 50, 14, 235});
+            art.panel({x, y, w, h}, ui.s(8), Color{70, 50, 14, 235});
             drawLines(ui, lines, {x + ui.s(10), y + ui.s(6)}, 14, ui.s(20), kPending, FontFace::Bold);
             y += h + ui.s(8);
         }
@@ -311,6 +316,7 @@ private:
     /// A ranking: its header, its rows in their columns (each text fitted to its column), its pages.
     void drawTable(const Rect& r, const std::vector<Column>& cols, const std::vector<Row>& rows, const std::string& empty) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         if (r.h < ui.s(60)) return;
         float total = 0.0f;
         for (const Column& c : cols) total += c.weight;
@@ -337,7 +343,7 @@ private:
         for (int k = page_ * fitRows; k < std::min(static_cast<int>(rows.size()), (page_ + 1) * fitRows); ++k) {
             const Row& row = rows[static_cast<size_t>(k)];
             const Rect band{r.x, ry, r.w, rowH};
-            ui.r().fillRoundedRect(band, ui.s(8), row.mine ? kMine : kRow);
+            art.panel(band, ui.s(8), row.mine ? kMine : kRow);
             for (size_t i = 0; i < cols.size() && i < row.cells.size(); ++i) {
                 const bool name = i == 1;
                 const Color c = i == 0 ? (k < 3 ? kGold : kText) : row.mine && name ? kGold : kText;
@@ -363,8 +369,9 @@ private:
 
     void drawRewards(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(14), Color{42, 36, 20, 245});
-        ui.r().drawRoundedRect(r, ui.s(14), kGold.withAlphaF(0.6f), ui.s(1));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(14), Color{42, 36, 20, 245});
+        art.rim(r, ui.s(14), kGold.withAlphaF(0.6f), ui.s(1));
         const float x = r.x + ui.s(16);
         const std::string label = w_.rewards.size() > 1 ? "Tout récupérer" : "Récupérer";
         const float bw = w_.rewards.empty() ? 0.0f : std::min(textW(ui, label, 16, FontFace::Bold) + ui.s(44), r.w * 0.3f);

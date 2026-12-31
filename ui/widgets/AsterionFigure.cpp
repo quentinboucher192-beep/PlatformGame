@@ -157,7 +157,6 @@ void AsterionFigure::drawTooltip(GameServices& g) {
     const asterion::Part* p = part.empty() ? nullptr : partOf(data(g), part);
     if (!p) return;
     UIContext& ui = g.ui;
-    Renderer& rr = ui.r();
     const asterion::Tooltip tt = asterion::tooltipOf(*p, tipState_);
     const float W = ui.screenW(), H = ui.screenH(), margin = ui.s(8);
     const float w = std::min(ui.s(360), W - 2 * margin);

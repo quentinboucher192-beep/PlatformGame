@@ -395,8 +395,10 @@ créatures ordinaires (ni boss, ni monture) dans le même sens : des tirs ×1,5 
 tir qui suit reste plus lent que Nova), des ruées 30 % plus vives, une détection ×1,5, une poursuite plus rapide et moins de
 temps mort entre deux attaques ; l'annonce de chaque attaque ne change pas. Selon la profondeur de la région, un cœur de
 plus au corps à corps dès la Forge noyée, et pour les tirs isolés et le contact dès les Cavernes de cristal (la distance au
-Seuil multiplie ensuite le tout comme avant). Quelques créatures par région ralentissent (la glu, le sable, le givre…) ou
-paralysent un instant (l'impact d'une onde au sol ou d'un bond) ; celles qui ne faisaient qu'appeler, maudire ou geler le
+Seuil multiplie ensuite le tout comme avant). Quelques créatures par région ralentissent (la glu, le sable, le givre…),
+paralysent un instant (une onde au sol, un bond, la note de sel, l'onde de marée), empoisonnent (les spores et le pollen des
+Racines et des Jardins) ou brûlent (les étincelles et la fonte de la Forge, le feu follet du Ciel, le plasma des Cavernes, le
+soleil des Nuages) ; celles qui ne faisaient qu'appeler, maudire ou geler le
 sol ont reçu une vraie attaque. Seules la cupule (qui fuit) et le tuteur (le totem) ne se battent toujours pas.
 
 | Créature | Rôle dans le monde | Ce qu'elle demande au joueur |
@@ -868,9 +870,73 @@ sans jamais être raccourcie par un coup plus faible ; elle passe dans la simula
 replays, la coopération et le bot de raid. Le HUD l'affiche (« Paralysée 2 s ») comme la malédiction. La « salle » de l'onde
 est celle de l'impact dans le monde de l'Outremonde (`Partie::salleOu`) ; ailleurs, l'arène du combat ou 640 px de chaque côté.
 
+**Le poison et la brûlure** (simulation 57, « des boss plus durs », `game/gameplay/Afflictions.h`) : deux effets de plus
+qu'une attaque déclare dans sa fiche, à côté de `slow` et `stun`. Le **poison** (`poison`, 0 à 12 s) coûte un cœur toutes les
+2 s, jamais le dernier, et pendant ce temps une fiole de soin ne soigne que la moitié (`Player::vialHeal` : le demi-cœur
+passe à la fiole suivante ; la grande fiole, la moitié des cœurs qui manquent) : il punit le soin. La **brûlure** (`burn`,
+0 à 6 s) coûte un cœur toutes les 0,75 s et peut tuer ; l'eau (nager, plonger) l'éteint aussitôt, rien ne s'enflamme dans
+l'eau. Ni l'armure, ni le bouclier, ni le clignotement d'après un coup ne les arrêtent. Depuis la même version, la
+paralysie et ces deux effets passent par toutes les attaques et leurs tirs (avant : la paralysie d'un `slam` seulement).
+L'écran les montre d'un coup d'œil : une rangée d'icônes animées sous les cœurs, avec les secondes qui restent
+(`ui/afflictions.png`, `tools/assetgen/environment/ui_afflictions.py`, ×4 avec `--scale 4 --out DIR`), Nova teintée (vert,
+orange, bleu, jaune), un son (`poison_hit`, `poison_tick`, `burn_hit`, `burn_tick`, `burn_out` :
+`tools/assetgen/audio/sfx/afflictions.py`), et une ligne « Poison et brûlure » dans « Ce qui vous touche ».
+
 * Mêmes outils que pour les autres régions : `tools/contentgen/outremonde.py` (`nuages()`), les planches
   `tools/assetgen/characters/outremonde_{virebise,piqueciel,tonnebond}.py`, le croissant `bise` sur sa propre planche
   (`tools/assetgen/outremonde_projectiles_nuages.py`).
+
+### Des boss plus durs (simulation 57)
+
+Les gardiens et les champions de L'Outremonde (tous ceux de `boss` avec une région, 25) se battaient à l'épée simple,
+de près, en buvant des fioles. `tools/contentgen/outremonde_boss_durs.py` reprend chaque fiche juste avant son écriture
+(`durcir(d)`, appelé par `tools/contentgen/outremonde.py` ; les trois champions des Racines sans générateur, `deracine`,
+`eperviere`, `haute_voile`, depuis leur fiche gardée dans `tools/contentgen/outremonde_boss_base/`) :
+
+* des coups plus forts : +1 cœur à chaque attaque et au contact, +1 encore de près à partir de la Cité ;
+* des effets néfastes par région (`EFFETS`) : celui « de près » sur toutes ses attaques au corps à corps, celui « de loin »
+  sur son tir le plus fort ; au moins trois attaques à effet chez chacun. Le poison des Racines, du Cœur, des Jardins et
+  des Galeries punit les fioles (elles soignent moitié moins) ;
+* plus de corps à corps : plus rapide (× 1,35), il poursuit Nova de plus près, ses attaques de près reviennent plus vite
+  (recharge × 0,65) et plus souvent (poids × 2) ; les volants planent au-dessus d'elle pour piquer, ou la poursuivent ;
+* les réserves de fioles comptées : plus de points de vie (× 1,45 aux Racines, × 1,9 aux Galeries), une dernière phase
+  plus rapide, la rage à 60 s ;
+* chaque attaque reste annoncée (× 0,9, jamais sous 0,55 s, 0,7 s pour la Mer de nuages).
+
+Mesuré par le robot à l'épée simple de `tests/test_boss_bench.cpp` (`COSMIC_BOSS_BENCH=1 cosmic_tests "boss bench"` : il
+n'esquive pas, ses cœurs remplis à chaque pas, on compte les coups et les cœurs perdus) : il gagne toujours, mais perd
+2,8 fois plus de cœurs (530 → 1 467), prend 1,9 fois plus de coups (334 → 642) et se bat 1,55 fois plus longtemps.
+
+| Boss | Durée avant → après (s) | Coups | Cœurs perdus |
+|---|---|---|---|
+| Haute-Voile | 20,6 → 30,1 | 5 → 16 | 5 → 24 |
+| L'Amiral fantôme | 68,6 → 99,1 | 35 → 52 | 69 → 154 |
+| L'Aïeule-Racine | 20,1 → 28,4 | 12 → 17 | 24 → 51 |
+| L'Horloge sans aiguilles | 34,1 → 53,8 | 11 → 18 | 14 → 44 |
+| L'Éclairaie | 40,8 → 67,3 | 11 → 20 | 11 → 40 |
+| L'Écorcé | 11,8 → 16,8 | 2 → 7 | 2 → 10 |
+| L'Épervière | 20,9 → 28,9 | 5 → 12 | 5 → 18 |
+| La Fileuse d'orbites | 48,4 → 92,4 | 18 → 36 | 24 → 88 |
+| La Mère-Brume | 70,3 → 90,6 | 13 → 13 | 13 → 20 |
+| La Reine des sables | 49,3 → 76,1 | 24 → 38 | 39 → 96 |
+| La Roncière | 20,8 → 29,4 | 4 → 18 | 5 → 27 |
+| Le Berger des lunes | 57,1 → 66,3 | 28 → 32 | 46 → 77 |
+| Le Coprin | 21,3 → 31,1 | 9 → 23 | 9 → 36 |
+| Le Cœur lui-même | 65,7 → 116,7 | 10 → 15 | 10 → 30 |
+| Le Déraciné | 21,4 → 29,9 | 7 → 22 | 14 → 42 |
+| Le Fileciel | 40,8 → 66,9 | 6 → 9 | 6 → 16 |
+| Le Fondeur | 34,1 → 48,2 | 10 → 14 | 14 → 34 |
+| Le Grand Gui | 21,4 → 28,8 | 4 → 12 | 4 → 16 |
+| Le Jardinier renversé | 63,7 → 104,6 | 17 → 66 | 25 → 120 |
+| Le Lucane | 22,1 → 32,6 | 6 → 27 | 11 → 50 |
+| Le Léviathan pâle | 33,8 → 57,6 | 11 → 17 | 18 → 46 |
+| Le Pleure-Sève | 17,8 → 25,1 | 5 → 11 | 5 → 18 |
+| Le Prisme | 37,1 → 64,6 | 21 → 36 | 41 → 107 |
+| Le Tisseur de poussière | 56,5 → 103,0 | 34 → 61 | 67 → 179 |
+| Le Ver des conduits | 43,4 → 67,6 | 26 → 50 | 49 → 124 |
+
+Les boss de la campagne (Sylvanox, Pyralis…) ne sont pas touchés : il leur faudrait la même passe dans
+`tools/contentgen/bosses.py` (et les fiches gardées), un effet par planète, et de nouvelles mesures sur leurs niveaux.
 
 ### La Mer de nuages, suite : cinq créatures du ciel
 
@@ -1808,6 +1874,14 @@ est un mur pour qui n'a pas la Géante, sauf si une bombe du niveau l'atteint (l
 dans la Forge (`om_objet`) compte comme une combinaison de lave du niveau. Le test « secrets: every nook » parcourt ainsi
 tous les recoins jusqu'à la marche en jeu.
 
+**Recoins camouflés (2.245)** (`outremonde_secrets.camoufler`, à la fin de `poser`) : aucun recoin ne se voit à l'œil nu.
+Sa barrière (crevice, soft_earth, om_battant, cracked_wall, om_grille, om_poussiere) porte `camoufle: true` (dessinée
+comme la roche de la salle, `game/outremonde/Camouflage.h`) ; les pierres de son coffret prennent la matière de la roche
+la plus proche de la salle ; la lumière colorée de sa forme est ôtée. Place, ids et collisions ne changent pas : les
+recoins livrés sont posés tels quels, puis camouflés comme les nouveaux. Seuls indices : la poussière (ou les bulles) de
+ses côtés ouverts et la Boussole des secrets. Encore visibles : la rigole de la Boule, l'entrée des cuves du Poisson, la
+dalle du Ressort.
+
 **Mécanismes** (`tools/levelgen/outremonde_mecaniques.py`, `poser(G)`, appelé par `outremonde.py` après les recoins) :
 dans chaque salle ordinaire d'une région de son propre module, jusqu'à deux petites épreuves posées à côté du chemin,
 jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'éclats :
@@ -1825,6 +1899,22 @@ jamais dessus, qui montent d'une plateforme (ou du sol) vers une corniche d'écl
   son départ (le Triple saut l'atteint aussi) ; cinq tuiles libres sous chaque marche (rien ne coupe une montée) ; rien
   devant une porte, sous un trou, sur une balise, un recoin, un passage des formes ni là où naît une créature.
 * Livrés (`--freeze`), ils sont écrits dans `outremonde_mecaniques_livres.txt` et posés de nouveau tels quels.
+
+**Un platforming plus dur** (`tools/levelgen/outremonde_durcir.py`, `poser(G, premier)`, appelé par `outremonde.py` en
+tout dernier, après les mécanismes) : dans chaque salle ordinaire de toutes les régions (ni typée, ni cachée), avec son
+propre hasard, les branches rapetissent (des sauts plus justes et plus longs), certaines s'effritent, suivent un rythme
+ou glissent d'un bord à l'autre de leur ancienne place, et des bandes de pointes coupent le sol libre sous les sauts
+(un appui sûr entre deux, une bande jamais plus large que ce qu'un saut franchit). Le dosage (`NIVEAU`) monte avec la
+région et la profondeur : les Racines restent abordables (branches un peu plus courtes, bandes de 3), le fond devient
+exigeant (branches de 2 tuiles, bandes de 5 à 6 qui ôtent 2 PV, une branche sur deux qui cède, rythme ou glisse).
+
+* Rien n'est ajouté qui porterait Nova plus haut ou plus loin qu'avant : une plateforme reste dans sa place d'avant.
+  Les recoins des formes, les mécanismes, les objets gardés, les portes, les trous, les balises, les places livrées et ce
+  qui se tient sur une branche ne bougent pas : aucun id livré ne change.
+* Chaque salle durcie passe l'accès (`outremonde_preuve.py tout --salles … --acces-seul`) ; une salle qu'une preuve
+  refuse va dans `EPARGNEES` et revient à sa version d'avant.
+* `python3 tools/levelgen/outremonde_durcir.py mesure data/outremonde` : par région, l'écart moyen des sauts, la largeur
+  moyenne des plateformes, les pièges et les tuiles de pointes.
 
 ### Les réglages des formes (Admin › Config › Formes de Nova)
 

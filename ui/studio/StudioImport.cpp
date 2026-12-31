@@ -12,6 +12,8 @@
 #include <map>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
@@ -193,12 +195,13 @@ void Studio::newFromModel(const LibraryModel& m, DocKind kind) {
 }
 
 void Studio::drawLibrary() {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& rr = ui_.r();
     const float W = std::min(ui_.screenW() - ui_.s(120), ui_.s(1100)), H = std::min(ui_.screenH() - ui_.s(100), ui_.s(700));
     const Rect box{(ui_.screenW() - W) * 0.5f, (ui_.screenH() - H) * 0.5f, W, H};
-    rr.fillRect({0, 0, ui_.screenW(), ui_.screenH()}, Color{2, 4, 12, 170});
-    rr.fillRoundedRect(box, ui_.s(16), kPanel);
-    rr.drawRoundedRect(box, ui_.s(16), kAccent, std::max(1.5f, ui_.s(2)));
+    art.flat({0, 0, ui_.screenW(), ui_.screenH()}, 0.0f, Color{2, 4, 12, 170});
+    art.panel(box, ui_.s(16), kPanel);
+    art.rim(box, ui_.s(16), kAccent, std::max(1.5f, ui_.s(2)));
     ui_.pushId("library");
     const float pad = ui_.s(22);
     float y = box.y + pad;
@@ -232,8 +235,8 @@ void Studio::drawLibrary() {
                 ui_.hotspot("m" + std::to_string(i), card);
                 continue;
             }
-            rr.fillRoundedRect(card, ui_.s(10), kField);
-            rr.drawRoundedRect(card, ui_.s(10), ui_.focused("m" + std::to_string(i)) ? kAccent : kBorder, std::max(1.0f, ui_.s(1)));
+            art.panel(card, ui_.s(10), kField);
+            art.rim(card, ui_.s(10), ui_.focused("m" + std::to_string(i)) ? kAccent : kBorder, std::max(1.0f, ui_.s(1)));
             const Rect thumb{card.x + ui_.s(10), card.y + ui_.s(10), ui_.s(84), ui_.s(84)};
             drawChecker(thumb, ui_.s(8));
             if (!m.thumb) {
@@ -274,7 +277,7 @@ void Studio::drawLibrary() {
         for (size_t i = 0; i < palettes_.size(); ++i) {
             const LibraryPalette& p = palettes_[i];
             const Rect row{list.x, list.y - so + i * (rowH + gap), list.w - ui_.s(14), rowH};
-            rr.fillRoundedRect(row, ui_.s(10), kField);
+            art.panel(row, ui_.s(10), kField);
             fitLabel(ui_, p.name, {row.x + ui_.s(12), row.center().y}, 15, ui_.s(150), kText, Align::Left, FontFace::Bold);
             const float bw = ui_.s(200), bw2 = ui_.s(150);
             const float sx = row.x + ui_.s(170), sw = std::clamp((row.w - ui_.s(190) - bw - bw2 - ui_.s(20)) / 16.0f - ui_.s(3), ui_.s(6), ui_.s(26));
@@ -305,7 +308,7 @@ void Studio::drawLibrary() {
         for (size_t i = 0; i < importFiles_.size(); ++i) {
             const ImportFile& f = importFiles_[i];
             const Rect row{list.x, list.y - so + i * (rowH + gap), list.w - ui_.s(14), rowH};
-            rr.fillRoundedRect(row, ui_.s(10), f.problem.empty() ? kField : kDangerBg);
+            art.panel(row, ui_.s(10), f.problem.empty() ? kField : kDangerBg);
             const Rect th{row.x + ui_.s(8), row.y + ui_.s(8), ui_.s(70), rowH - ui_.s(16)};
             drawChecker(th, ui_.s(6));
             if (f.thumb) {
@@ -606,6 +609,7 @@ void Studio::doImport() {
 }
 
 void Studio::drawImport() {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& rr = ui_.r();
     InputManager& in = ui_.input();
     // The file dialog's answer (SDL3, asynchronous).
@@ -614,11 +618,11 @@ void Studio::drawImport() {
             dialog_ = -1;
             if (!res->empty()) openImport(Paths::fromUtf8(*res));
         }
-    rr.fillRect({0, 0, ui_.screenW(), ui_.screenH()}, Color{2, 4, 12, 190});
+    art.flat({0, 0, ui_.screenW(), ui_.screenH()}, 0.0f, Color{2, 4, 12, 190});
     const float mx = std::min(ui_.s(60), ui_.screenW() * 0.03f), my = std::min(ui_.s(40), ui_.screenH() * 0.04f);
     const Rect box{mx, my, ui_.screenW() - 2 * mx, ui_.screenH() - 2 * my};
-    rr.fillRoundedRect(box, ui_.s(16), kPanel);
-    rr.drawRoundedRect(box, ui_.s(16), kAccent, std::max(1.5f, ui_.s(2)));
+    art.panel(box, ui_.s(16), kPanel);
+    art.rim(box, ui_.s(16), kAccent, std::max(1.5f, ui_.s(2)));
     ui_.pushId("import");
     const float pad = ui_.s(24);
     const float x = box.x + pad, w = box.w - 2 * pad;
@@ -653,7 +657,7 @@ void Studio::drawImport() {
             i18n::Verbatim name;
             fitLabel(ui_, into, {ir.x + ui_.s(4), ir.center().y}, 15, ir.w - ui_.s(22), hovered || ui_.focused("into") ? kAccent : kDim);
         }
-        rr.fillTriangle({ir.right() - ui_.s(12), ir.center().y - ui_.s(2)}, {ir.right() - ui_.s(4), ir.center().y - ui_.s(2)}, {ir.right() - ui_.s(8), ir.center().y + ui_.s(3)}, kDim);
+        art.spike({ir.right() - ui_.s(8), ir.center().y - ui_.s(2)}, {ir.right() - ui_.s(8), ir.center().y + ui_.s(3)}, ui_.s(8), kDim);
         tip("into", ir, "Où vont les images", "Clic : une autre création ouverte, ou une nouvelle (combinaison, traînée, cadre, effet de victoire).");
     }
     y += ui_.s(44);
@@ -689,9 +693,8 @@ void Studio::drawImport() {
             if (ui_.hotspot(id, row, &hovered)) selectImportFile(i);
             const bool sel = i == importSel_;
             const bool bad = !f.problem.empty();
-            rr.fillRoundedRect(row, ui_.s(10), bad ? kDangerBg : sel ? kSel : Color{10, 17, 36, 0});
-            rr.drawRoundedRect(row, ui_.s(10), bad ? kDangerEdge : sel ? kAccent : (hovered || ui_.focused(id)) ? kAccent.withAlpha(150) : kBorder,
-                               std::max(1.0f, ui_.s(sel ? 2.0f : 1.0f)));
+            art.panel(row, ui_.s(10), bad ? kDangerBg : sel ? kSel : Color{10, 17, 36, 0});
+            art.rim(row, ui_.s(10), bad ? kDangerEdge : sel ? kAccent : (hovered || ui_.focused(id)) ? kAccent.withAlpha(150) : kBorder, std::max(1.0f, ui_.s(sel ? 2.0f : 1.0f)));
             const Rect th{row.x + ui_.s(8), row.y + ui_.s(8), ui_.s(64), rowH - ui_.s(16)};
             drawChecker(th, ui_.s(8));
             if (f.thumb) {
@@ -882,7 +885,7 @@ void Studio::drawImport() {
             const Rect row{list.x, yy, list.w - (scrolls ? ui_.s(14) : 0.0f), ui_.s(38) + wh};
             yy += row.h + ui_.s(8);
             const Color rc = kRowColors[i % 6];
-            rr.drawRoundedRect(row, ui_.s(8), warns[i].empty() ? (static_cast<int>(i) == previewRow_ ? rc : kBorder) : kWarm, std::max(1.0f, ui_.s(static_cast<int>(i) == previewRow_ ? 2.0f : 1.0f)));
+            art.rim(row, ui_.s(8), warns[i].empty() ? (static_cast<int>(i) == previewRow_ ? rc : kBorder) : kWarm, std::max(1.0f, ui_.s(static_cast<int>(i) == previewRow_ ? 2.0f : 1.0f)));
             const std::string label = "Rangée " + std::to_string(i + 1) + " · " + std::to_string(rows_[i].size()) + " images";
             const std::string id = "row" + std::to_string(i);
             const Rect head{row.x, row.y, row.w, ui_.s(38)};
@@ -901,12 +904,11 @@ void Studio::drawImport() {
                 previewRow_ = static_cast<int>(i);
                 importPreviewDirty_ = true;
             }
-            if (hovered || ui_.focused(id)) rr.fillRoundedRect(tr, ui_.s(6), kSel);
+            if (hovered || ui_.focused(id)) art.panel(tr, ui_.s(6), kSel);
             fitLabel(ui_, target, {tr.right() - ui_.s(16), tr.center().y}, 14, tr.w - ui_.s(22), rowTarget_[i] < 0 ? kDim : kAccent, Align::Right, FontFace::Bold);
-            rr.fillTriangle({tr.right() - ui_.s(12), tr.center().y - ui_.s(2)}, {tr.right() - ui_.s(4), tr.center().y - ui_.s(2)}, {tr.right() - ui_.s(8), tr.center().y + ui_.s(3)},
-                            kAccent);
+            art.spike({tr.right() - ui_.s(8), tr.center().y - ui_.s(2)}, {tr.right() - ui_.s(8), tr.center().y + ui_.s(3)}, ui_.s(8), kAccent);
             tip(id, tr, "Animation de la rangée " + std::to_string(i + 1), "Clic : la suivante (Maj : la précédente) · « Ignorée » : pas importée.");
-            rr.fillCircle({row.x + ui_.s(4), head.center().y}, ui_.s(3), rc);
+            art.dot({row.x + ui_.s(4), head.center().y}, ui_.s(3), rc);
             if (!warns[i].empty()) ui_.labelWrapped(warns[i], {row.x + ui_.s(10), head.bottom() - ui_.s(4)}, warnW, fz(ui_, 12.5f), kWarm);
         }
         ui_.endScroll();
@@ -914,7 +916,7 @@ void Studio::drawImport() {
         ry += sectionTitle("APERÇU AVANT D'IMPORTER", right.x, ry, right.w);
         const float capH = ui_.s(20);
         const Rect pv{right.x, ry, right.w, right.bottom() - capH - ui_.s(8) - ry};
-        rr.fillRoundedRectGradient(pv, ui_.s(10), Color{26, 18, 64, 255}, Color{16, 22, 46, 255});
+        art.gauge(pv, ui_.s(10), Color{26, 18, 64, 255}, Color{16, 22, 46, 255});
         std::string caption;
         if (!rows_.empty() && pv.h > ui_.s(40)) {
             const int row = std::clamp(previewRow_, 0, static_cast<int>(rows_.size()) - 1);
@@ -947,7 +949,7 @@ void Studio::drawImport() {
                 const float k = std::max(1.0f, std::floor(std::min((pv.w - ui_.s(20)) / fw, (pv.h - ui_.s(20)) / fw)));
                 const Rect src{static_cast<float>(f * fw), 0, static_cast<float>(fw), static_cast<float>(fw)};
                 const Rect dst{pv.center().x - fw * k * 0.5f, pv.bottom() - ui_.s(14) - fw * k, fw * k, fw * k};
-                rr.fillRect({pv.x, dst.bottom(), pv.w, std::max(1.0f, ui_.s(2))}, kAccent.withAlpha(90));
+                art.flat({pv.x, dst.bottom(), pv.w, std::max(1.0f, ui_.s(2))}, 0.0f, kAccent.withAlpha(90));
                 rr.drawTexture(*importPreviewTex_, &src, dst);
             }
             caption = "Rangée " + std::to_string(row + 1) + " → " + (t < 0 ? std::string("ignorée") : options[static_cast<size_t>(t)]) + " · " +
@@ -976,10 +978,11 @@ void Studio::drawImport() {
 }
 
 void Studio::drawImportView(const Rect& view) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& rr = ui_.r();
     InputManager& in = ui_.input();
     drawChecker(view, ui_.s(12));
-    rr.drawRoundedRect(view, ui_.s(10), kBorder, std::max(1.0f, ui_.s(1)));
+    art.rim(view, ui_.s(10), kBorder, std::max(1.0f, ui_.s(1)));
     if (importImg_.empty()) {
         const std::string t = importProblem_.empty() ? std::string("Aucune image choisie.") : importProblem_;
         const float tw = std::min(view.w - ui_.s(40), ui_.s(520));
@@ -1005,7 +1008,7 @@ void Studio::drawImportView(const Rect& view) {
         const Color c = kRowColors[r % 6];
         for (size_t i = 0; i < rows_[r].size(); ++i) {
             const Rect zr = toScreen(rows_[r][i]);
-            rr.drawRect(zr, rowTarget_[r] < 0 ? c.withAlpha(90) : c, std::max(1.5f, ui_.s(2)));
+            art.rim(zr, 0.0f, rowTarget_[r] < 0 ? c.withAlpha(90) : c, std::max(1.5f, ui_.s(2)));
             const std::string num = std::to_string(i + 1);
             if (zr.w >= ui_.s(12) && zr.h >= ui_.s(12)) ui_.label(num, {zr.x + ui_.s(3), zr.y + ui_.s(1)}, fz(ui_, 11.5f), c, Align::Left, FontFace::Bold);
         }
@@ -1013,13 +1016,13 @@ void Studio::drawImportView(const Rect& view) {
     // Excluded zones (automatic): dashed.
     for (const IRect& e : excluded_) {
         const Rect zr = toScreen(e);
-        for (float t = 0; t < zr.w; t += ui_.s(8)) rr.fillRect({zr.x + t, zr.y, std::min(ui_.s(4), zr.w - t), 1.5f}, kDim);
-        for (float t = 0; t < zr.w; t += ui_.s(8)) rr.fillRect({zr.x + t, zr.bottom() - 1.5f, std::min(ui_.s(4), zr.w - t), 1.5f}, kDim);
+        for (float t = 0; t < zr.w; t += ui_.s(8)) art.flat({zr.x + t, zr.y, std::min(ui_.s(4), zr.w - t), 1.5f}, 0.0f, kDim);
+        for (float t = 0; t < zr.w; t += ui_.s(8)) art.flat({zr.x + t, zr.bottom() - 1.5f, std::min(ui_.s(4), zr.w - t), 1.5f}, 0.0f, kDim);
     }
     // Drawing a zone by hand.
     if (dragZone_) {
         const int x0 = static_cast<int>(std::floor((dragFrom_.x - img.x) / z)), y0 = static_cast<int>(std::floor((dragFrom_.y - img.y) / z));
-        rr.drawRect(toScreen(IRect::between(x0, y0, mx, my).intersect(importImg_.bounds())), Color::white(), std::max(1.5f, ui_.s(2)));
+        art.rim(toScreen(IRect::between(x0, y0, mx, my).intersect(importImg_.bounds())), 0.0f, Color::white(), std::max(1.5f, ui_.s(2)));
     }
     rr.popClip();
     auto zoneAt = [&](int x, int y) -> std::optional<IRect> {
@@ -1052,8 +1055,8 @@ void Studio::drawImportView(const Rect& view) {
         zoneCursorY_ = std::clamp(zoneCursorY_, 0, importImg_.h() - 1);
         rr.pushClip(view);
         if (padCorner_)
-            rr.drawRect(toScreen(IRect::between(cornerX_, cornerY_, zoneCursorX_, zoneCursorY_)), Color::white(), std::max(1.5f, ui_.s(2)));
-        rr.drawRect(toScreen({zoneCursorX_, zoneCursorY_, 1, 1}).expanded(std::max(2.0f, z * 0.5f)), kWarm, std::max(2.0f, ui_.s(2.5f)));
+            art.rim(toScreen(IRect::between(cornerX_, cornerY_, zoneCursorX_, zoneCursorY_)), 0.0f, Color::white(), std::max(1.5f, ui_.s(2)));
+        art.rim(toScreen({zoneCursorX_, zoneCursorY_, 1, 1}).expanded(std::max(2.0f, z * 0.5f)), 0.0f, kWarm, std::max(2.0f, ui_.s(2.5f)));
         rr.popClip();
         if (confirmPad) {
             auto hit = zoneAt(zoneCursorX_, zoneCursorY_);
@@ -1117,18 +1120,18 @@ void Studio::drawImportView(const Rect& view) {
 // ------------------------------------------------------------------ recolour, closing
 
 void Studio::drawRecolor() {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     OpenDoc* dp = active();
     if (!dp) {
         recolorOpen_ = false;
         return;
     }
     OpenDoc& d = *dp;
-    Renderer& rr = ui_.r();
-    rr.fillRect({0, 0, ui_.screenW(), ui_.screenH()}, Color{2, 4, 12, 170});
+    art.flat({0, 0, ui_.screenW(), ui_.screenH()}, 0.0f, Color{2, 4, 12, 170});
     const float W = std::min(ui_.screenW() - ui_.s(80), ui_.s(640)), H = std::min(ui_.screenH() - ui_.s(80), ui_.s(470));
     const Rect box{(ui_.screenW() - W) * 0.5f, (ui_.screenH() - H) * 0.5f, W, H};
-    rr.fillRoundedRect(box, ui_.s(16), kPanel);
-    rr.drawRoundedRect(box, ui_.s(16), kViolet, std::max(1.5f, ui_.s(2)));
+    art.panel(box, ui_.s(16), kPanel);
+    art.rim(box, ui_.s(16), kViolet, std::max(1.5f, ui_.s(2)));
     ui_.pushId("recolor");
     const float pad = ui_.s(22), x = box.x + pad, w = box.w - 2 * pad;
     float y = box.y + pad;
@@ -1203,8 +1206,8 @@ void Studio::drawRecolor() {
             const std::string id = std::string("suit_") + std::to_string(i);
             bool hovered = false;
             if (ui_.hotspot(id, s, &hovered)) *cols[i] = {color1_.r, color1_.g, color1_.b};
-            rr.fillRoundedRect(s, ui_.s(8), kField);
-            rr.drawRoundedRect(s, ui_.s(8), hovered || ui_.focused(id) ? kAccent : kBorder, std::max(1.0f, ui_.s(1)));
+            art.panel(s, ui_.s(8), kField);
+            art.rim(s, ui_.s(8), hovered || ui_.focused(id) ? kAccent : kBorder, std::max(1.0f, ui_.s(1)));
             drawSwatch({s.x + ui_.s(8), s.y + ui_.s(8), ui_.s(40), s.h - ui_.s(16)}, Px::rgb(cols[i]->r, cols[i]->g, cols[i]->b));
             fitLabel(ui_, names[i], {s.x + ui_.s(56), s.y + ui_.s(18)}, 13.5f, s.w - ui_.s(60), kText, Align::Left, FontFace::Bold);
             fitLabel(ui_, hexOf(Px::rgb(cols[i]->r, cols[i]->g, cols[i]->b)), {s.x + ui_.s(56), s.y + ui_.s(38)}, 12.5f, s.w - ui_.s(60), kDim);
@@ -1237,21 +1240,21 @@ void Studio::drawRecolor() {
 }
 
 void Studio::drawConfirmClose() {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     if (confirmClose_ < 0 || confirmClose_ >= static_cast<int>(docs_.size())) {
         confirmClose_ = -1;
         return;
     }
     OpenDoc& d = *docs_[static_cast<size_t>(confirmClose_)];
-    Renderer& rr = ui_.r();
-    rr.fillRect({0, 0, ui_.screenW(), ui_.screenH()}, Color{2, 4, 12, 170});
+    art.flat({0, 0, ui_.screenW(), ui_.screenH()}, 0.0f, Color{2, 4, 12, 170});
     const float W = std::min(ui_.screenW() - ui_.s(80), ui_.s(620));
     const std::string text = "Ses modifications ne sont pas enregistrées. « Enregistrer et fermer » garde le brouillon sur ce PC ; « Fermer sans enregistrer » les perd.";
     const float pad = ui_.s(24);
     const float th = ui_.text().measureWrapped(text, FontFace::Body, ui_.s(fz(ui_, 15)), W - 2 * pad).y;
     const float H = pad + ui_.s(34) + th + ui_.s(20) + ui_.s(44) + pad;
     const Rect box{(ui_.screenW() - W) * 0.5f, (ui_.screenH() - H) * 0.5f, W, H};
-    rr.fillRoundedRect(box, ui_.s(16), kPanel);
-    rr.drawRoundedRect(box, ui_.s(16), kWarm, std::max(1.5f, ui_.s(2)));
+    art.panel(box, ui_.s(16), kPanel);
+    art.rim(box, ui_.s(16), kWarm, std::max(1.5f, ui_.s(2)));
     ui_.pushId("confirm");
     {
         i18n::Verbatim name;

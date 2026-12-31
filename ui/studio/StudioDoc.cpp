@@ -6,6 +6,8 @@
 #include <ctime>
 #include <random>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 
 namespace cosmic::studio {

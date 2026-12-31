@@ -29,7 +29,7 @@
   {"id": "recep", "name": "Réceptacle de cœur", "categorie": "Soins et vies", "description": "+1 cœur au maximum, pour toujours (10 au plus).", "where": "Gardiens, salles cachées", "pret": true},
   {"id": "frecep", "name": "Fragment de réceptacle", "categorie": "Soins et vies", "description": "4 fragments font un réceptacle.", "where": "Coffres en cristal, énigmes", "pile": 4, "pret": true},
   {"id": "graine", "name": "Graine de vie", "categorie": "Soins et vies", "description": "À planter dans la serre de la base : une fiole de soin toutes les 20 minutes de jeu.", "where": "Brocante, Racines suspendues", "prix": 80, "pile": 20},
-  {"id": "lanterne", "name": "Lanterne", "categorie": "Exploration", "description": "Éclaire autour de Nova. Obligatoire dans les Galeries de poussière.", "where": "Cartographe", "prix": 250, "pile": 1},
+  {"id": "lanterne", "name": "Lanterne", "categorie": "Exploration", "description": "Éclaire autour de Nova. Obligatoire dans les Galeries de poussière.", "where": "Cartographe", "prix": 250, "pile": 1, "pret": true},
   {"id": "corde", "name": "Corde", "categorie": "Exploration", "description": "Se fixe au bord d'un puits : une descente sûre, qui reste pour les retours.", "where": "Épicerie", "prix": 40, "pile": 10},
   {"id": "balise", "name": "Balise portable", "categorie": "Exploration", "description": "Pose un point de réapparition où tu veux (une fois).", "where": "Forge d'Ardoise", "prix": 150, "pile": 3, "usage": "balise", "pret": true},
   {"id": "boussole", "name": "Boussole des secrets", "categorie": "Exploration", "description": "Vibre près d'une salle cachée pendant 10 minutes de jeu.", "where": "Cartographe, coffres", "prix": 80, "pile": 5, "usage": "boussole", "pret": true},

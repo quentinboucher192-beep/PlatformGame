@@ -8,6 +8,8 @@
 #include <cctype>
 #include <cstdio>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "game/GameServices.h"
 #include "ui/screens/Thumbnail.h"
@@ -37,12 +39,13 @@ Color tierColor(ChallengeTier t) {
 }
 
 float chip(UIContext& ui, const std::string& text, float x, float cy, float h, Color c, float maxW, bool filled) {
+    HudArt art(ui.r(), ui.app().resources());
     float fs = std::max(h / ui.s(1.0f) * 0.5f, 11.5f / ui.s(1.0f));
     float tw = ui.text().measure(text, FontFace::Bold, ui.s(fs)).x;
     float w = std::min(maxW, tw + h);
     Rect r{x, cy - h * 0.5f, w, h};
-    ui.r().fillRoundedRect(r, h * 0.5f, filled ? c.withAlphaF(0.9f) : c.withAlphaF(0.16f));
-    ui.r().drawRoundedRect(r, h * 0.5f, c.withAlphaF(0.85f), std::max(1.0f, ui.s(1.2f)));
+    art.panel(r, h * 0.5f, filled ? c.withAlphaF(0.9f) : c.withAlphaF(0.16f));
+    art.rim(r, h * 0.5f, c.withAlphaF(0.85f), std::max(1.0f, ui.s(1.2f)));
     ui.label(ui.elide(text, FontFace::Bold, fs, w - h * 0.6f), r.center(), fs, filled ? Color{10, 14, 28, 255} : c, Align::Center, FontFace::Bold,
              VAlign::Middle);
     return w;
@@ -90,6 +93,7 @@ std::array<float, 3> medalNumberWidths(UIContext& ui, const ChallengeTierCounts&
 }
 
 void drawMedals(UIContext& ui, const MedalPlan& plan, const ChallengeTierCounts& t, float x, float cy, float h, ChallengeTier mine) {
+    HudArt art(ui.r(), ui.app().resources());
     if (plan.fit == MedalFit::None) return;
     static const ChallengeTier kTiers[3] = {ChallengeTier::Bronze, ChallengeTier::Silver, ChallengeTier::Gold};
     const float fs = medalFont(ui, h);
@@ -100,16 +104,16 @@ void drawMedals(UIContext& ui, const MedalPlan& plan, const ChallengeTierCounts&
         const bool me = mine == kTiers[i];
         const std::string n = std::to_string(t.of(kTiers[i]));
         if (plan.fit == MedalFit::Pills) {
-            ui.r().fillRoundedRect(r, h * 0.5f, c.withAlphaF(me ? 0.30f : 0.14f));
+            art.panel(r, h * 0.5f, c.withAlphaF(me ? 0.30f : 0.14f));
             // Mine: a bright outline, thicker; the others a thin one of their colour.
-            ui.r().drawRoundedRect(r, h * 0.5f, me ? Color::white() : c.withAlphaF(0.7f), std::max(1.0f, ui.s(me ? 2.0f : 1.0f)));
+            art.rim(r, h * 0.5f, me ? Color::white() : c.withAlphaF(0.7f), std::max(1.0f, ui.s(me ? 2.0f : 1.0f)));
             const float d = MedalPlan::disk(h);
             const Vec2 dc{r.x + MedalPlan::pad(h) + d * 0.5f, cy};
-            ui.r().fillCircle(dc, d * 0.5f, c);
-            ui.r().drawCircle(dc, d * 0.5f, Color{40, 30, 10, 200}, std::max(1.0f, ui.s(0.8f)));
+            art.dot(dc, d * 0.5f, c);
+            art.ring(dc, d * 0.5f, std::max(1.0f, ui.s(0.8f)), Color{40, 30, 10, 200});
             ui.label(n, {dc.x + d * 0.5f + MedalPlan::inner(h), cy}, fs, c, Align::Left, FontFace::Bold, VAlign::Middle);
         } else {
-            if (me) ui.r().drawRoundedRect(r, h * 0.3f, Color::white(), std::max(1.0f, ui.s(1.5f)));
+            if (me) art.rim(r, h * 0.3f, Color::white(), std::max(1.0f, ui.s(1.5f)));
             ui.label(n, r.center(), fs, c, Align::Center, FontFace::Bold, VAlign::Middle);
         }
     }
@@ -261,6 +265,7 @@ TexturePtr CalendarArt::levelThumb(const std::string& localId, const std::string
 
 void CalendarArt::drawCellImage(const Rect& r, const DailyChallenge& c, bool lit) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     TexturePtr t = cellThumb(c);
     if (!t || t->width() <= 0 || t->height() <= 0) return;
     Rect in = r.expanded(-std::max(1.0f, ui.s(1)));
@@ -270,7 +275,7 @@ void CalendarArt::drawCellImage(const Rect& r, const DailyChallenge& c, bool lit
     Rect src{(tw - sw) * 0.5f, (th - sh) * 0.5f, sw, sh};
     ui.r().pushClip(in);
     ui.r().drawTexture(*t, &src, in, Color{255, 255, 255, static_cast<uint8_t>(lit ? 255 : 225)});
-    ui.r().fillGradientV(in, Color{8, 12, 26, lit ? uint8_t(70) : uint8_t(100)}, Color{8, 12, 26, 215});
+    art.gradientV(in, Color{8, 12, 26, lit ? uint8_t(70) : uint8_t(100)}, Color{8, 12, 26, 215});
     ui.r().popClip();
 }
 

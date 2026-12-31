@@ -28,6 +28,8 @@
 #include <set>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
@@ -399,12 +401,12 @@ int AdminTas::clipFrame() const { return clip_ && clip_->playback ? static_cast<
 
 bool AdminTas::segment(const std::string& id, const Rect& r, const std::string& label, bool on, float size) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     bool hover = false;
     const bool hit = ui.hotspot(id, r, &hover);
-    R.fillRoundedRect(r, ui.s(6), on ? Color{28, 52, 96, 245} : hover ? Color{22, 34, 64, 235} : Color{16, 22, 44, 225});
-    R.drawRoundedRect(r, ui.s(6), ui.focused(id) && !ui.usingPointer() ? th.text : on ? Color{70, 130, 190, 255} : kCardLine, 1.0f);
+    art.panel(r, ui.s(6), on ? Color{28, 52, 96, 245} : hover ? Color{22, 34, 64, 235} : Color{16, 22, 44, 225});
+    art.rim(r, ui.s(6), ui.focused(id) && !ui.usingPointer() ? th.text : on ? Color{70, 130, 190, 255} : kCardLine, 1.0f);
     const float room = std::max(0.0f, r.w - ui.s(12));
     const float f = ui.fitFont(label, FontFace::Bold, size, room, 0.75f);
     ui.label(ui.elide(label, FontFace::Bold, f, room), r.center(), f, on ? th.text : th.textDim, Align::Center, FontFace::Bold, VAlign::Middle);
@@ -414,15 +416,15 @@ bool AdminTas::segment(const std::string& id, const Rect& r, const std::string& 
 
 float AdminTas::improvablePill(const std::string& id, float x, float cy, float maxW, const std::vector<Improvable>& list) {
     UIContext& ui = g_.ui;
-    Renderer& R = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     if (list.empty()) return 0.0f;
     const std::string label = "améliorable";
     const float fs = 11.0f;
     const float w = ui.text().measure(label, FontFace::Bold, ui.s(fs)).x + ui.s(14), h = ui.s(fs + 6.0f);
     if (w > maxW) return 0.0f;
     const Rect r{x, cy - h * 0.5f, w, h};
-    R.fillRoundedRect(r, h * 0.5f, kAlarm.withAlpha(40));
-    R.drawRoundedRect(r, h * 0.5f, kAlarm.withAlpha(200), 1.0f);
+    art.panel(r, h * 0.5f, kAlarm.withAlpha(40));
+    art.rim(r, h * 0.5f, kAlarm.withAlpha(200), 1.0f);
     ui.label(label, r.center(), fs, kAlarm, Align::Center, FontFace::Bold, VAlign::Middle);
     if ((textClip_.empty() || textClip_.expanded(0.5f).containsRect(r)) && (!inList_ || layout_.list.expanded(0.5f).containsRect(r)))
         layout_.texts.push_back({r, label, fs, FontFace::Bold, false});
@@ -448,8 +450,8 @@ float AdminTas::improvablePill(const std::string& id, float x, float cy, float m
 void AdminTas::drawConfigThumb(const TasMemoryRecord& e, const Rect& r, Color c) {
     // A drawing of the situation: the ground (its gap, its step), Nova's start, the way the maneuver goes.
     UIContext& ui = g_.ui;
-    Renderer& R = ui.r();
-    R.fillRoundedRect(r, ui.s(5), kInk);
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(5), kInk);
     ++layout_.thumbs;
     const Rect in{r.x + ui.s(4), r.y + ui.s(4), r.w - ui.s(8), r.h - ui.s(8)};
     if (in.w < ui.s(20) || in.h < ui.s(12)) return;
@@ -461,12 +463,12 @@ void AdminTas::drawConfigThumb(const TasMemoryRecord& e, const Rect& r, Color c)
     const float riseH = e.rise > 0 ? std::clamp(static_cast<float>(e.rise) / 160.0f * in.h * 0.5f, ui.s(2), in.h * 0.45f) : 0.0f;
     const float riseX = e.rise > 0 ? std::clamp(in.x + in.w * 0.3f + static_cast<float>(e.riseAt) / 400.0f * in.w * 0.5f, in.x + in.w * 0.35f, in.right() - in.w * 0.12f) : in.right();
     if (gapW > 0.0f) {
-        R.fillRect({in.x, base, gapX - in.x, groundH}, block);
+        art.flat({in.x, base, gapX - in.x, groundH}, 0.0f, block);
         const float rx = gapX + gapW;
-        R.fillRect({rx, base - (e.rise > 0 && riseX <= rx ? riseH : 0.0f), in.right() - rx, groundH + (e.rise > 0 && riseX <= rx ? riseH : 0.0f)}, block);
+        art.flat({rx, base - (e.rise > 0 && riseX <= rx ? riseH : 0.0f), in.right() - rx, groundH + (e.rise > 0 && riseX <= rx ? riseH : 0.0f)}, 0.0f, block);
     } else {
-        R.fillRect({in.x, base, riseX - in.x, groundH}, block);
-        if (riseX < in.right()) R.fillRect({riseX, base - riseH, in.right() - riseX, groundH + riseH}, block);
+        art.flat({in.x, base, riseX - in.x, groundH}, 0.0f, block);
+        if (riseX < in.right()) art.flat({riseX, base - riseH, in.right() - riseX, groundH + riseH}, 0.0f, block);
     }
     // The way: a run, a slide (low), one or two jumps (their arcs), a power (a dash).
     const TasManeuver& m = e.maneuver;
@@ -478,13 +480,13 @@ void AdminTas::drawConfigThumb(const TasMemoryRecord& e, const Rect& r, Color c)
         for (int i = 1; i <= 12; ++i) {
             const float t = static_cast<float>(i) / 12.0f;
             const Vec2 q{x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - hgt * 4.0f * t * (1.0f - t)};
-            R.drawLine(prev, q, c, th);
+            art.line(prev, q, th, c);
             prev = q;
         }
     };
     if (m.slideAt >= 0) {
         const float x1 = x + in.w * 0.18f;
-        R.drawLine({x, base - ui.s(2)}, {x1, base - ui.s(2)}, c, th);
+        art.line({x, base - ui.s(2)}, {x1, base - ui.s(2)}, th, c);
         x = x1, y = base - ui.s(2);
     }
     const bool jump = m.pressAt >= 0, second = jump && m.gap >= 0;
@@ -495,9 +497,9 @@ void AdminTas::drawConfigThumb(const TasMemoryRecord& e, const Rect& r, Color c)
     } else if (jump) {
         arc(x, y, in.right() - in.w * 0.08f, landY, in.h * 0.42f);
     } else if (!m.power.empty()) {
-        R.drawLine({x, y - in.h * 0.2f}, {in.right() - in.w * 0.08f, y - in.h * 0.2f}, kPink, th);
+        art.line({x, y - in.h * 0.2f}, {in.right() - in.w * 0.08f, y - in.h * 0.2f}, th, kPink);
     } else {
-        R.drawLine({x, y}, {in.right() - in.w * 0.08f, landY}, c, th);
+        art.line({x, y}, {in.right() - in.w * 0.08f, landY}, th, c);
     }
 }
 
@@ -550,6 +552,7 @@ void AdminTas::drawMindTab(const Row& row, const Rect& r, const TasProgress* min
 
 void AdminTas::drawMemoryTab(const Row& row, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     Renderer& R = ui.r();
     const auto& mem = memoryEntries();
@@ -572,8 +575,8 @@ void AdminTas::drawMemoryTab(const Row& row, const Rect& r) {
     layout_.memList = listR;
     layout_.memDetail = detR;
     for (const Rect& p : {listR, detR}) {
-        R.fillRoundedRect(p, ui.s(10), kCard);
-        R.drawRoundedRect(p, ui.s(10), kCardLine, 1.0f);
+        art.panel(p, ui.s(10), kCard);
+        art.rim(p, ui.s(10), kCardLine, 1.0f);
     }
     const float pad = ui.s(12);
     const Rect in{listR.x + pad, listR.y + pad, listR.w - 2 * pad, listR.h - 2 * pad};
@@ -671,17 +674,17 @@ void AdminTas::drawMemoryTab(const Row& row, const Rect& r) {
             memSel_ = e->key, forgetAsk_ = 0;
         }
         const bool on = sel == e;
-        if (on || (hover && ui.usingPointer())) R.fillRoundedRect(rr, ui.s(8), on ? Color{26, 38, 76, 245} : Color{22, 31, 60, 235});
-        if (on) R.drawRoundedRect(rr, ui.s(8), th.accent.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
-        else if (ui.focused(id) && !ui.usingPointer()) R.drawRoundedRect(rr, ui.s(8), th.accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
-        else R.drawLine({rr.x + ui.s(8), rr.bottom() + rowGap * 0.5f}, {rr.right() - ui.s(8), rr.bottom() + rowGap * 0.5f}, kCardLine, 1.0f);
+        if (on || (hover && ui.usingPointer())) art.panel(rr, ui.s(8), on ? Color{26, 38, 76, 245} : Color{22, 31, 60, 235});
+        if (on) art.rim(rr, ui.s(8), th.accent.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
+        else if (ui.focused(id) && !ui.usingPointer()) art.rim(rr, ui.s(8), th.accent.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+        else art.line({rr.x + ui.s(8), rr.bottom() + rowGap * 0.5f}, {rr.right() - ui.s(8), rr.bottom() + rowGap * 0.5f}, 1.0f, kCardLine);
         {
             // 2.106: the real map around its place (its way on it), else the drawing of the situation.
             const Rect thumb{rr.x + ui.s(8), rr.y + ui.s(8), ui.s(72), rowH - ui.s(16)};
             R.pushClip(thumb);
             const bool real = drawConfigMap(*e, thumb, nullptr, id + "_map");
             R.popClip();
-            if (real) R.drawRoundedRect(thumb, ui.s(5), kCardLine, 1.0f);
+            if (real) art.rim(thumb, ui.s(5), kCardLine, 1.0f);
             else drawConfigThumb(*e, thumb, kViolet);
         }
         const float tx = rr.x + ui.s(90), right = rr.right() - ui.s(10);
@@ -711,15 +714,15 @@ void AdminTas::drawMemoryTab(const Row& row, const Rect& r) {
         const float cy = rr.y + ui.s(19), bh = ui.s(17);
         if (faster && bx + fasterW <= tx + nameRoom) {
             const Rect pr{bx, cy - bh * 0.5f, fasterW, bh};
-            R.fillRoundedRect(pr, bh * 0.5f, kWarn.withAlpha(40));
-            R.drawRoundedRect(pr, bh * 0.5f, kWarn.withAlpha(200), 1.0f);
+            art.panel(pr, bh * 0.5f, kWarn.withAlpha(40));
+            art.rim(pr, bh * 0.5f, kWarn.withAlpha(200), 1.0f);
             text(fasterLabel, pr, 11, kWarn, FontFace::Bold, Align::Center);
             bx += fasterW + ui.s(6);
         }
         if (imp != improvableByKey.end()) improvablePill(id + "_imp", bx, cy, std::max(0.0f, tx + nameRoom - bx), imp->second);
         else if (gaveUp && bx + impW <= tx + nameRoom) {
             const Rect pr{bx, cy - bh * 0.5f, impW, bh};
-            R.drawRoundedRect(pr, bh * 0.5f, th.textDim.withAlpha(140), 1.0f);
+            art.rim(pr, bh * 0.5f, th.textDim.withAlpha(140), 1.0f);
             text(gaveUpLabel, pr, 11, th.textDim, FontFace::Body, Align::Center);
             ++layout_.givenUpMarks;
         }
@@ -740,6 +743,7 @@ void AdminTas::drawMemoryTab(const Row& row, const Rect& r) {
 
 void AdminTas::drawMemoryDetail(const Row& row, const TasMemoryRecord& e, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const float pad = ui.s(16);
     const Rect in{r.x + pad, r.y + ui.s(12), r.w - 2 * pad, r.h - ui.s(24)};
@@ -849,12 +853,12 @@ void AdminTas::drawMemoryDetail(const Row& row, const TasMemoryRecord& e, const 
             R.popClip();
             if (!real) {
                 // No place known (learned before 2.104): the drawing of the situation, and why.
-                R.fillRoundedRect(clipR, ui.s(6), kInk);
+                art.panel(clipR, ui.s(6), kInk);
                 drawConfigThumb(e, {clipR.x + clipR.w * 0.25f, clipR.y + clipR.h * 0.1f, clipR.w * 0.5f, clipR.h * 0.5f}, kViolet);
                 paragraph("Carte non disponible : cette configuration a été apprise avant que le TAS ne note son endroit ; il sera noté à sa prochaine utilisation.",
                           clipR.x + ui.s(16), clipR.y + clipR.h * 0.66f, clipR.w - ui.s(32), 13.5f, th.textDim, 3);
             }
-            R.drawRoundedRect(clipR, ui.s(6), kCardLine, 1.0f);
+            art.rim(clipR, ui.s(6), kCardLine, 1.0f);
             // Its controls: back to its place, zoom.
             const std::string recenter = "Recentrer", minus = "−", plus = "+";
             const float wr = ui.text().measure(recenter, FontFace::Bold, ui.s(14)).x + ui.s(26), wz = ui.s(40);
@@ -971,11 +975,12 @@ void AdminTas::drawMemoryDetail(const Row& row, const TasMemoryRecord& e, const 
 
 void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     Renderer& R = ui.r();
     ResourceManager& res = g_.app.resources();
     layout_.clip = r;
-    R.fillRoundedRect(r, ui.s(6), kInk);
+    art.panel(r, ui.s(6), kInk);
     // The replays left while their file was still read: dropped once read (their thread never waited for here).
     clipsLeft_.erase(std::remove_if(clipsLeft_.begin(), clipsLeft_.end(),
                                     [](const std::shared_ptr<ClipView>& c) { return !c->reading.valid() || c->reading.wait_for(std::chrono::seconds(0)) == std::future_status::ready; }),
@@ -1093,17 +1098,17 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
         layout_.clipShown = true;
         const uint32_t t = p.tick();
         if (p.seeking()) {
-            R.fillRect(r, Color{4, 6, 14, 170});
+            art.flat(r, 0.0f, Color{4, 6, 14, 170});
             char b[64];
             std::snprintf(b, sizeof b, "Recherche de l'instant… %d %%", static_cast<int>(std::lround(p.seekProgress() * 100.0f)));
             text(b, {r.x + ui.s(10), r.center().y - ui.s(12), r.w - ui.s(20), ui.s(24)}, 15, th.text, FontFace::Bold, Align::Center);
         } else if (t >= c.spot && t < c.join) {
             // The maneuver of the configuration being played.
-            R.drawRoundedRect(r, ui.s(6), kViolet, std::max(1.5f, ui.s(2.5f)));
+            art.rim(r, ui.s(6), kViolet, std::max(1.5f, ui.s(2.5f)));
             const std::string tag = "manœuvre de la configuration";
             const float tw = std::min(r.w - ui.s(20), ui.text().measure(tag, FontFace::Bold, ui.s(12)).x + ui.s(14));
             const Rect tr{r.x + ui.s(10), r.y + ui.s(10), tw, ui.s(20)};
-            R.fillRoundedRect(tr, ui.s(5), Color{12, 10, 30, 220});
+            art.panel(tr, ui.s(5), Color{12, 10, 30, 220});
             text(tag, {tr.x + ui.s(7), tr.y, tr.w - ui.s(14), tr.h}, 12, kViolet, FontFace::Bold);
         }
     } else if (c.state == 1) {
@@ -1114,7 +1119,7 @@ void AdminTas::drawClip(const TasMemoryRecord& e, const Rect& r) {
         const float lines = std::floor((r.bottom() - ui.s(8) - (r.y + r.h * 0.66f)) / ui.s(17.5f));
         if (lines >= 1.0f) paragraph(c.why, r.x + ui.s(16), r.y + r.h * 0.66f, r.w - ui.s(32), 13.5f, th.textDim, static_cast<int>(std::min(3.0f, lines)));
     }
-    R.drawRoundedRect(r, ui.s(6), kCardLine, 1.0f);
+    art.rim(r, ui.s(6), kCardLine, 1.0f);
 }
 
 float AdminTas::drawClipControls(const Rect& r) {
@@ -1162,8 +1167,8 @@ float AdminTas::drawClipControls(const Rect& r) {
 
 void AdminTas::drawInputs(const TasMemoryRecord& e, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     InputManager& input = ui.input();
     layout_.inputs = r;
     if (r.h < ui.s(60)) return;
@@ -1182,7 +1187,7 @@ void AdminTas::drawInputs(const TasMemoryRecord& e, const Rect& r) {
         if (!status.empty()) text(status, {r.right() - sw, r.y, sw, ui.s(20)}, 12.5f, th.textDim, FontFace::Body, Align::Right);
     }
     const Rect panel{r.x, r.y + ui.s(24), r.w, r.h - ui.s(24)};
-    R.fillRoundedRect(panel, ui.s(6), kInk);
+    art.panel(panel, ui.s(6), kInk);
     // The frames: the clip's (the run, the maneuver in it), else the maneuver's own.
     std::vector<InputFrame> own;
     const std::vector<InputFrame>* src = nullptr;
@@ -1217,13 +1222,13 @@ void AdminTas::drawInputs(const TasMemoryRecord& e, const Rect& r) {
     const float fx = (x1 - x0) / static_cast<float>(b - a);
     auto X = [&](int f) { return x0 + static_cast<float>(f - a) * fx; };
     const float top = panel.y + ui.s(4);
-    if (mj > ms) R.fillRect({X(std::max(a, ms)), top, X(std::min(b, mj)) - X(std::max(a, ms)), rowH * 4.0f}, kViolet.withAlpha(30));
+    if (mj > ms) art.flat({X(std::max(a, ms)), top, X(std::min(b, mj)) - X(std::max(a, ms)), rowH * 4.0f}, 0.0f, kViolet.withAlpha(30));
     for (int i = 0; i < 4; ++i) {
         const Lane& l = lanes[i];
         const float y = top + rowH * static_cast<float>(i);
         text(l.label, {panel.x + ui.s(10), y, lw - ui.s(14), rowH}, 12.5f, th.textDim);
         const Rect lane{x0, y + rowH * 0.2f, x1 - x0, rowH * 0.6f};
-        R.fillRect(lane, Color{22, 30, 58, 255});
+        art.flat(lane, 0.0f, Color{22, 30, 58, 255});
         for (int f = a; f < b;) {
             if (((*src)[static_cast<size_t>(f)].held & l.mask) == 0) {
                 ++f;
@@ -1232,7 +1237,7 @@ void AdminTas::drawInputs(const TasMemoryRecord& e, const Rect& r) {
             int g = f;
             while (g < b && ((*src)[static_cast<size_t>(g)].held & l.mask) != 0) ++g;
             const Rect bar{X(f), lane.y, std::max(1.0f, X(g) - X(f)), lane.h};
-            R.fillRect(bar, l.c);
+            art.flat(bar, 0.0f, l.c);
             if (l.count && g - f < b - a) {
                 char nb[24];
                 std::snprintf(nb, sizeof nb, "%d im.", g - f);
@@ -1245,7 +1250,7 @@ void AdminTas::drawInputs(const TasMemoryRecord& e, const Rect& r) {
     }
     if (cur >= a && cur <= b) {
         const float px = X(std::min(cur, b));
-        R.drawLine({px, panel.y + ui.s(2)}, {px, top + rowH * 4.0f}, th.text, std::max(1.0f, ui.s(1.5f)));
+        art.line({px, panel.y + ui.s(2)}, {px, top + rowH * 4.0f}, std::max(1.0f, ui.s(1.5f)), th.text);
     }
     // A click on the lanes: that frame.
     const Rect lanesR{x0, top, x1 - x0, rowH * 4.0f};
@@ -1260,8 +1265,8 @@ void AdminTas::drawInputs(const TasMemoryRecord& e, const Rect& r) {
 
 float AdminTas::drawMemoryComments(const Row& row, const TasMemoryRecord& e, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     layout_.comments = r;
     if (r.h < ui.s(100) || r.w < ui.s(160)) return 0.0f;
     std::vector<TasMemoryComment>* mine = nullptr;
@@ -1361,8 +1366,8 @@ float AdminTas::drawMemoryComments(const Row& row, const TasMemoryRecord& e, con
         const int64_t tried = st ? st->tried : 0, total = st ? std::max(st->total, st->tried) : 0;
         if (cy + ui.s(26) <= r.bottom()) {
             const Rect bar{in.x, cy + ui.s(3), in.w, ui.s(5)};
-            R.fillRoundedRect(bar, ui.s(2.5f), Color{34, 44, 85, 255});
-            if (total > 0) R.fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(tried) / static_cast<float>(total), bar.h}, ui.s(2.5f), kCyan);
+            art.panel(bar, ui.s(2.5f), Color{34, 44, 85, 255});
+            if (total > 0) art.panel({bar.x, bar.y, bar.w * static_cast<float>(tried) / static_cast<float>(total), bar.h}, ui.s(2.5f), kCyan);
             cy += ui.s(11);
             int tone = 0;
             const std::string result = adviceResult(*adv, st, &tone);
@@ -1373,7 +1378,7 @@ float AdminTas::drawMemoryComments(const Row& row, const TasMemoryRecord& e, con
             cy += ui.s(17);
         }
         const Rect card{r.x, top, r.w, cy + ui.s(6) - top};
-        R.drawRoundedRect(card, ui.s(8), Color{44, 61, 110, 255}, 1.0f);
+        art.rim(card, ui.s(8), Color{44, 61, 110, 255}, 1.0f);
         y = card.bottom() + ui.s(8);
         ++layout_.adviceDrawn;
     }
@@ -1390,7 +1395,7 @@ float AdminTas::drawMemoryComments(const Row& row, const TasMemoryRecord& e, con
             const int lines = std::clamp(static_cast<int>((r.bottom() - (y + ui.s(24))) / lineH), 1, 3);
             const float h = paragraph(it->text, r.x + ui.s(10), y + ui.s(23), r.w - ui.s(20), 12.5f, th.text, lines, FontFace::Body, true);
             const Rect card{r.x, top, r.w, ui.s(23) + h + ui.s(5)};
-            R.drawRoundedRect(card, ui.s(8), kCardLine, 1.0f);
+            art.rim(card, ui.s(8), kCardLine, 1.0f);
             y = card.bottom() + ui.s(6);
             ++layout_.commentsDrawn;
         }

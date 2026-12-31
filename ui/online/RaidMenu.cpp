@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "game/levels/LevelTimer.h"
@@ -131,14 +133,15 @@ NoticeLayout layoutNotices(UIContext& ui, const Rect& area, float k, const std::
 
 void drawNotices(UIContext& ui, const Rect& area, float k, const std::vector<const Notice*>& list, const std::vector<float>& alpha, bool sim,
                  size_t* drawnCount) {
+                     HudArt art(ui.r(), ui.app().resources());
     const NoticeLayout L = layoutNotices(ui, area, k, list);
     const float pad = ui.s(8) * k, bar = ui.s(4) * k;
     for (size_t i = 0; i < L.boxes.size(); ++i) {
         const Notice& n = *list[i];
         const float a = i < alpha.size() ? std::clamp(alpha[i], 0.0f, 1.0f) : 1.0f;
         const Rect& r = L.boxes[i].rect;
-        ui.r().fillRoundedRect(r, ui.s(8) * k, kNoticeFill.withAlphaF(a));
-        ui.r().fillRect({r.x, r.y, bar, r.h}, n.color.withAlphaF(a));
+        art.panel(r, ui.s(8) * k, kNoticeFill.withAlphaF(a));
+        art.flat({r.x, r.y, bar, r.h}, 0.0f, n.color.withAlphaF(a));
         const float x = r.x + bar + pad, innerW = r.w - bar - pad * 2, rowY = r.y + pad + ui.s(9) * k;
         // The reminder (« Pause › Tableau ») measured first at the right, the title in what is left.
         const std::string rem = reminder(n, sim);
@@ -245,17 +248,18 @@ void member(Pen& p, const Member& m) {
     const float h = p.ui.s(34);
     if (p.draw) {
         UIContext& ui = p.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Rect row{p.x, p.y, p.w, h - ui.s(4)};
-        ui.r().fillRoundedRect(row, ui.s(6), m.me ? Color{42, 42, 90, 240} : Color{22, 29, 66, 230});
+        art.panel(row, ui.s(6), m.me ? Color{42, 42, 90, 240} : Color{22, 29, 66, 230});
         const float cy = row.center().y, pad = ui.s(10);
         const float nameW = p.w * 0.32f, barW = p.w * 0.24f, heartsW = p.w * 0.12f;
         const float stateX = row.right() - pad, stateW = p.w - nameW - barW - heartsW - pad * 4;
         fit(ui, m.vacant ? "—" : m.name, {row.x + pad, cy}, 15, nameW - pad, m.vacant ? kDim : m.color, FontFace::Bold, Align::Left, true);
         const float bx = row.x + pad + nameW, bh = ui.s(8);
-        ui.r().fillRoundedRect({bx, cy - bh * 0.5f, barW, bh}, bh * 0.5f, Color{58, 42, 58, 255});
+        art.panel({bx, cy - bh * 0.5f, barW, bh}, bh * 0.5f, Color{58, 42, 58, 255});
         const float hp = std::clamp(m.health, 0.0f, 1.0f);
         if (!m.vacant && hp > 0.0f)
-            ui.r().fillRoundedRect({bx, cy - bh * 0.5f, barW * hp, bh}, bh * 0.5f, hp > 0.6f ? kGreen : hp > 0.3f ? kGold : kOrange);
+            art.panel({bx, cy - bh * 0.5f, barW * hp, bh}, bh * 0.5f, hp > 0.6f ? kGreen : hp > 0.3f ? kGold : kOrange);
         fit(ui, m.hearts, {bx + barW + pad, cy}, 13, heartsW, kDim, FontFace::Body, Align::Left, true);
         fit(ui, m.state, {stateX, cy}, 14, std::max(0.0f, stateW), m.stateColor, FontFace::Body, Align::Right);
     }
@@ -408,6 +412,7 @@ float sectionHeight(UIContext& ui, const MenuData& d, Section s, float width) {
 }
 
 MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d) {
+    HudArt art(ui.r(), ui.app().resources());
     MenuAction act;
     ui.pushId("raidmenu");
     // Its keys move in the menu only: the focus never travels to its buttons (mouse only).
@@ -415,8 +420,8 @@ MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d) {
     const MenuLayout L = layoutMenu(ui);
     ui.dim(Color{2, 4, 10, 110});
     // 2.79: opaque (the game goes on under it: nothing of it shows under its texts).
-    ui.r().fillRoundedRect(L.panel, ui.s(16), Color{16, 22, 46, 255});
-    ui.r().drawRoundedRect(L.panel, ui.s(16), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+    art.panel(L.panel, ui.s(16), Color{16, 22, 46, 255});
+    art.rim(L.panel, ui.s(16), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
     // The body faces (« · » is not in the titles' font).
     // Titan 13: the raid's countdown at the right of the title (measured first; the title in what is left).
     float titleW = L.title.w;
@@ -439,8 +444,8 @@ MenuAction drawMenu(UIContext& ui, Menu& m, const MenuData& d) {
         const bool on = static_cast<int>(m.section()) == i;
         bool hover = false;
         if (ui.mouseClick("tab" + std::to_string(i), tr, &hover)) m.select(static_cast<Section>(i));
-        ui.r().fillRoundedRect(tr, ui.s(6), on ? Color{28, 64, 84, 240} : hover ? Color{24, 40, 64, 230} : Color{16, 22, 42, 220});
-        if (on) ui.r().fillRect({tr.x + ui.s(8), tr.bottom() - ui.s(3), tr.w - ui.s(16), ui.s(3)}, ui.theme().accent);
+        art.panel(tr, ui.s(6), on ? Color{28, 64, 84, 240} : hover ? Color{24, 40, 64, 230} : Color{16, 22, 42, 220});
+        if (on) art.flat({tr.x + ui.s(8), tr.bottom() - ui.s(3), tr.w - ui.s(16), ui.s(3)}, 0.0f, ui.theme().accent);
         fit(ui, sectionLabel(static_cast<Section>(i)), tr.center(), L.tabFont, tr.w - ui.s(12), on ? Color::white() : kDim, FontFace::Bold, Align::Center);
     }
     // The section, scrolled (keys: the offset asked, the wheel and the bar: the scroll region's own).

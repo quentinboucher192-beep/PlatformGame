@@ -59,7 +59,7 @@ describe("outremonde creatures", () => {
         const akene = list.creatures.find((c: any) => c.id === "akene");
         expect(akene).toMatchObject({ animation: "animations/akene.json", size: [12, 44] });
         expect(list.types).toMatchObject({ projectile: "Projectile visé", melee: "Corps à corps" });
-        expect(akene.attacks[0]).toMatchObject({ id: "aigrette", type: "projectile", damage: 1, range: 190, projectile: "aigrette", projectileSheet: "animations/outremonde_projectiles.json" });
+        expect(akene.attacks[0]).toMatchObject({ id: "aigrette", type: "projectile", damage: 1, range: 238, projectile: "aigrette", projectileSheet: "animations/outremonde_projectiles.json" });
         const put = (body: unknown) => site("PUT", "/config/creatures", cookie, { body });
         for (const bad of [["akene:nope"], ["nobody:aigrette"], ["souchard:coup_de_souche"], ["aieule_racine:" + "x"], ["akene:aigrette", "akene:aigrette"]])
             expect((await put({ enemy: "souchard", bands: { "2": { attaques: bad } } })).status).toBe(400);

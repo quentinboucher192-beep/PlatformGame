@@ -11,6 +11,7 @@
 #include <ctime>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -439,9 +440,10 @@ void EnemyEditorScene::focusExplorer() {
 
 void EnemyEditorScene::drawLeftColumn(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (r.w <= 0.0f) return;
-    ui.r().fillRect(r, {12, 16, 32, 245});
-    ui.r().fillRect({r.right() - 1, r.y, 1, r.h}, ui.theme().border);
+    art.flat(r, 0.0f, {12, 16, 32, 245});
+    art.flat({r.right() - 1, r.y, 1, r.h}, 0.0f, ui.theme().border);
     const Rect inner{r.x + ui.s(10), r.y + ui.s(8), r.w - ui.s(20), r.h - ui.s(10)};
     // The explorer above, the card of the entity selected under it, a handle between them (its height kept).
     const float total = inner.h / ui.scale(), minEx = 200.0f, minInfo = 150.0f, band = 12.0f;
@@ -504,9 +506,10 @@ void EnemyEditorScene::drawExplorer(const Rect& r) {
 
 void EnemyEditorScene::drawInfo(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     shellLayout_.info = r;
-    ui.r().fillRoundedRect(r, ui.s(8), Color{16, 24, 48, 240});
-    ui.r().drawRoundedRect(r, ui.s(8), ui.theme().border, std::max(1.0f, ui.s(1)));
+    art.panel(r, ui.s(8), Color{16, 24, 48, 240});
+    art.rim(r, ui.s(8), ui.theme().border, std::max(1.0f, ui.s(1)));
     const std::string id = !infoId_.empty() && g_.content.enemy(infoId_) ? infoId_ : selectedId_;
     // The working definition when it is open (its changes shown), else the saved one.
     const EnemyDefinition* d = docDefinition(id);
@@ -527,16 +530,16 @@ void EnemyEditorScene::drawInfo(const Rect& r) {
     if (side >= ui.s(48)) {
         const Rect pic{r.x + pad, r.y + pad, side, side};
         shellLayout_.infoLines.push_back(pic);
-        ui.r().fillRoundedRect(pic, ui.s(6), Color{6, 10, 22, 255});
+        art.panel(pic, ui.s(6), Color{6, 10, 22, 255});
         Rect src{};
         if (TexturePtr tex = firstFrame(*d, src); tex && src.w > 0.0f && src.h > 0.0f) {
             const float k = std::min((pic.w - ui.s(8)) / src.w, (pic.h - ui.s(8)) / src.h);
             const float w = src.w * k, h = src.h * k;
             ui.r().drawTexture(*tex, &src, {pic.center().x - w * 0.5f, pic.center().y - h * 0.5f, w, h}, d->tint);
         } else {
-            ui.r().fillRoundedRect(pic.expanded(-ui.s(10)), ui.s(4), (d->isBoss ? ui.theme().danger : ui.theme().accent).withAlphaF(0.18f));
+            art.panel(pic.expanded(-ui.s(10)), ui.s(4), (d->isBoss ? ui.theme().danger : ui.theme().accent).withAlphaF(0.18f));
         }
-        ui.r().drawRoundedRect(pic, ui.s(6), ui.theme().border, std::max(1.0f, ui.s(1)));
+        art.rim(pic, ui.s(6), ui.theme().border, std::max(1.0f, ui.s(1)));
         x = pic.right() + ui.s(10);
     }
     const float room = r.right() - pad - x;

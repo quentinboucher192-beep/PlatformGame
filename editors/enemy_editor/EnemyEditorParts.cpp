@@ -13,6 +13,8 @@
 #include <cmath>
 
 #include "editors/enemy_editor/EnemyEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "editors/shared/PropertyEditor.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
@@ -76,6 +78,7 @@ void EnemyEditorScene::saveParts() {
 
 void EnemyEditorScene::tabParts(float x, float& y, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     PartsLayout& L = partsLayout_;
     L = PartsLayout{};
@@ -229,7 +232,7 @@ void EnemyEditorScene::tabParts(float x, float& y, float w) {
     if (pieces) partsStage_.parts(ui, *hp, *pieces, toScreen);
     partsChosen_ = partsStage_.chosen();
     if (click && !partsStage_.shownPart().empty()) partsChosen_ = partsStage_.shownPart();
-    r.fillRoundedRect(stage, ui.s(10), Color{11, 18, 38, 255});
+    art.panel(stage, ui.s(10), Color{11, 18, 38, 255});
     r.pushClip(stage);
     if (set->texture && clip && frames > 0) {
         const Rect src = set->frameRect(*clip, frame);
@@ -238,8 +241,8 @@ void EnemyEditorScene::tabParts(float x, float& y, float w) {
     if (pieces) drawHitPieces(r, std::max(1.5f, ui.s(2.0f)), *hp, *pieces, partsWork_, toScreen, 80, partsChosen_);
     const Vec2 f0 = partsStage_.toScreen(Vec2{0.0f, 0.0f});
     const float arm = ui.s(8), th = std::max(1.5f, ui.s(2.0f));
-    r.drawLine({f0.x - arm, f0.y}, {f0.x + arm, f0.y}, Color{255, 255, 255, 220}, th);
-    r.drawLine({f0.x, f0.y - arm}, {f0.x, f0.y + arm}, Color{255, 255, 255, 220}, th);
+    art.line({f0.x - arm, f0.y}, {f0.x + arm, f0.y}, th, Color{255, 255, 255, 220});
+    art.line({f0.x, f0.y - arm}, {f0.x, f0.y + arm}, th, Color{255, 255, 255, 220});
     r.popClip();
     partsStage_.drawFocus(ui);
     if (!partsStage_.shownPart().empty()) partsStage_.setTip(partTip(partFacts(partsStage_.shownPart(), partsWork_, work_)));

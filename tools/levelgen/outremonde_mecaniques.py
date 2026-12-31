@@ -257,7 +257,7 @@ def poser_pieces(G, reg, nom, pieces, rng):
             L.secret(x0 + 1, y0, x1 - 1, y1, MESSAGES["vanne"])
             poser_pieces._door = door
         elif kind == "levier":
-            L.lever(x0 + 0.5, y1, [poser_pieces._door])
+            L.lever(x0 + 0.5, y1, poser_pieces._door)  # the game reads a string (« a,b »)
     if nom == "sable_mouvant":
         x0, y0, x1, y1 = boite(pieces)
         L.obj("slow_zone", rect(x0, y1 - 2, x1, y1), "gameplay", {"factor": 0.5, "style": "ash", "visible": True})
@@ -310,7 +310,7 @@ def poser(G):
                 noms_ids[o.get("id")] = L.obj(o["type"], r, o["layer"], copy.deepcopy(o.get("props")))
             for q in L.data["objects"][n0:]:  # a lever aims at its closet's door: the door's id of today
                 if q.get("props", {}).get("targets"):
-                    q["props"]["targets"] = [noms_ids.get(t, t) for t in q["props"]["targets"]]
+                    q["props"]["targets"] = ",".join(noms_ids.get(t, t) for t in q["props"]["targets"].split(","))
             objets = objets + L.data["objects"][n0:]
         loc = S.Local(G, R, objets)
         for a, b, c, e in [S.tuiles(r) for r in autres]:

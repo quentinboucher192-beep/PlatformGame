@@ -23,6 +23,8 @@
 #include <cmath>
 
 #include "engine/core/DiagState.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Log.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameRenderer.h"
@@ -99,6 +101,7 @@ public:
         UIContext& ui = g_.ui;
         Renderer& r = g_.app.renderer();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
         barH_ = std::max(ui.s(64), ui.s(fz(ui, 20)) * 2.6f);
         if (world_) {
@@ -111,7 +114,7 @@ public:
             r.setView(WorldView{});
             drawGameHud(view);
         } else {
-            r.fillRect({0, 0, W, H}, Color{6, 9, 20, 255});
+            art.flat({0, 0, W, H}, 0.0f, Color{6, 9, 20, 255});
         }
         if (loading() && !problemShown() && !lost()) {
             // 2.126: the loading screen while the level is read and built (its bar, its step, « Annuler »).
@@ -468,11 +471,12 @@ private:
     /// every piece measured and placed after the previous one.
     void drawBar() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
         const Rect bar{0, H - barH_, W, barH_};
-        ui.r().fillGradientV({bar.x, bar.y - ui.s(24), bar.w, ui.s(24)}, Color{4, 7, 18, 0}, Color{4, 7, 18, 200});
-        ui.r().fillRect(bar, Color{4, 7, 18, 228});
-        ui.r().fillRect({bar.x, bar.y, bar.w, std::max(1.0f, ui.s(1.5f))}, ui.theme().border);
+        art.gradientV({bar.x, bar.y - ui.s(24), bar.w, ui.s(24)}, Color{4, 7, 18, 0}, Color{4, 7, 18, 200});
+        art.flat(bar, 0.0f, Color{4, 7, 18, 228});
+        art.flat({bar.x, bar.y, bar.w, std::max(1.0f, ui.s(1.5f))}, 0.0f, ui.theme().border);
         const float m = ui.s(20), gap = ui.s(14), cy = bar.center().y;
         // « Retour » at the right.
         const float bf = fz(ui, 18);
@@ -513,10 +517,10 @@ private:
             const float ch = std::max(ui.s(28), ui.s(cf) * 1.7f);
             if (cw < right - x) {
                 Rect c{x, cy - ch * 0.5f, cw, ch};
-                ui.r().fillRoundedRect(c, ch * 0.5f, chipColor.withAlpha(56));
-                ui.r().drawRoundedRect(c, ch * 0.5f, chipColor, ui.s(1.5f));
+                art.panel(c, ch * 0.5f, chipColor.withAlpha(56));
+                art.rim(c, ch * 0.5f, chipColor, ui.s(1.5f));
                 const bool blink = chip != "EN DIRECT" || std::fmod(ui.time(), 1.2f) < 0.8f;
-                if (blink) ui.r().fillCircle({c.x + ui.s(12) + dot, c.center().y}, dot, chipColor);
+                if (blink) art.dot({c.x + ui.s(12) + dot, c.center().y}, dot, chipColor);
                 ui.label(chip, {c.x + ui.s(18) + dot * 2, c.center().y}, cf, Color::white(), Align::Left, FontFace::Bold, VAlign::Middle);
                 x = c.right() + gap;
             }
@@ -570,6 +574,7 @@ private:
     /// sized to its measured text, with its buttons under it.
     void drawOverlay() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         std::string title, text;
         Color tc = ui.theme().text;
         bool levelButton = false;
@@ -611,8 +616,8 @@ private:
         const float btnH = std::max(ui.s(44), ui.s(fz(ui, 18)) * 2.1f);
         const float h = pad + tsz.y + (text.empty() ? 0.0f : ui.s(12) + bsz.y) + (levelButton ? ui.s(20) + btnH : 0.0f) + pad;
         Rect box{(W - w) * 0.5f, std::max(ui.s(20), (H - h) * 0.5f), w, h};
-        ui.r().fillRoundedRect(box, ui.s(16), Color{8, 13, 30, 236});
-        ui.r().drawRoundedRect(box, ui.s(16), ui.theme().border, ui.s(1.4f));
+        art.panel(box, ui.s(16), Color{8, 13, 30, 236});
+        art.rim(box, ui.s(16), ui.theme().border, ui.s(1.4f));
         float y = box.y + pad;
         ui.labelWrapped(title, {box.x + pad, y}, inner, tf, tc);
         y += tsz.y;

@@ -9,6 +9,8 @@
 #include <cstdio>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/AdminView.h"
 #include "game/online/Replay.h"
@@ -62,11 +64,12 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 10, 205});
         float W = std::min(ui.screenW() - ui.s(60), ui.s(1500)), H = std::min(ui.screenH() - ui.s(60), ui.s(980));
         box_ = {(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
-        ui.r().fillRoundedRect(box_, ui.s(18), Color{9, 14, 32, 248});
-        ui.r().drawRoundedRect(box_, ui.s(18), kBossColor.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box_, ui.s(18), Color{9, 14, 32, 248});
+        art.rim(box_, ui.s(18), kBossColor.withAlphaF(0.55f), ui.s(1.5f));
         ui.pushId("race");
         UIContext::ButtonStyle cs;
         cs.small = true;
@@ -196,9 +199,10 @@ private:
 
     void drawTeamRow(const Json& e, const Rect& row, float cRank, float cTeam, float cScore, float cBar, float barW, float cDate) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const bool me = jget<bool>(e, "me", false);
-        ui.r().fillRoundedRect(row, ui.s(10), me ? Color{18, 48, 74, 255} : Color{10, 17, 36, 255});
-        ui.r().drawRoundedRect(row, ui.s(10), me ? ui.theme().accent : Color{22, 32, 63, 255}, std::max(1.0f, ui.s(1.0f)));
+        art.panel(row, ui.s(10), me ? Color{18, 48, 74, 255} : Color{10, 17, 36, 255});
+        art.rim(row, ui.s(10), me ? ui.theme().accent : Color{22, 32, 63, 255}, std::max(1.0f, ui.s(1.0f)));
         const float cy = row.center().y;
         const int rank = jget<int>(e, "rank", 0);
         const Color rc = rank == 1 ? Color{255, 210, 90, 255} : rank == 2 ? Color{205, 215, 230, 255} : rank == 3 ? Color{205, 127, 50, 255} : ui.theme().textDim;
@@ -222,8 +226,8 @@ private:
         const double score = jget<double>(e, "score", 0.0);
         ui.label(decimal(score) + " %", {cScore, cy}, 20, ui.theme().text, Align::Right, FontFace::Bold, VAlign::Middle);
         const Rect bar{cBar, cy - ui.s(4), barW, ui.s(8)};
-        ui.r().fillRoundedRect(bar, ui.s(4), Color{4, 7, 18, 255});
-        ui.r().fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(score / 100.0, 0.0, 1.0)), bar.h}, ui.s(4), kRouteColor);
+        art.panel(bar, ui.s(4), Color{4, 7, 18, 255});
+        art.panel({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(score / 100.0, 0.0, 1.0)), bar.h}, ui.s(4), kRouteColor);
         ui.label(dateFr(jstr(e, "at")).substr(0, 10), {cDate, cy}, 15, ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle);
     }
 
@@ -261,6 +265,7 @@ private:
             return;
         }
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Json& race = data_["race"];
         float x = box_.x + ui.s(36), w = box_.w - ui.s(72);
         float y = box_.y + ui.s(118);
@@ -270,8 +275,8 @@ private:
         const Json& ver = data_.value("verifier", Json());
         bool verified = ver.is_object();
         Color bc = verified ? ui.theme().warm : kBossColor;
-        ui.r().fillRoundedRect(band, ui.s(12), bc.withAlphaF(0.12f));
-        ui.r().drawRoundedRect(band, ui.s(12), bc.withAlphaF(0.6f), std::max(1.0f, ui.s(1.2f)));
+        art.panel(band, ui.s(12), bc.withAlphaF(0.12f));
+        art.rim(band, ui.s(12), bc.withAlphaF(0.6f), std::max(1.0f, ui.s(1.2f)));
         if (verified) {
             const Json& p = ver.value("player", Json());
             std::string name = p.is_object() ? jstr(p, "username") : "Compte supprimé";
@@ -307,7 +312,7 @@ private:
             lx -= tw;
             ui.label(t, {lx, y + ui.s(12)}, 15, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
             lx -= ui.s(22);
-            ui.r().fillRoundedRect({lx, y + ui.s(5), ui.s(14), ui.s(14)}, ui.s(3), c);
+            art.panel({lx, y + ui.s(5), ui.s(14), ui.s(14)}, ui.s(3), c);
             lx -= ui.s(22);
         };
         if (na > 0) legend("Embuscades (vagues battues)", kAmbushColor);
@@ -376,6 +381,7 @@ private:
 
     void drawRow(const Json& e, const Rect& row, float cRank, float cPlayer, float cScore, float cBar, float barW, std::string& chosen) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Json& p = e.value("player", Json::object());
         std::string pid = jstr(p, "id");
         bool me = jget<bool>(e, "me", false);
@@ -408,7 +414,7 @@ private:
         if (!chip.empty()) {
             Color cc = isVerifier ? ui.theme().warm : ui.theme().success;
             Rect cr{nx + ns.x + ui.s(10), cy - ui.s(22), chipW, ui.s(22)};
-            ui.r().fillRoundedRect(cr, ui.s(11), cc.withAlphaF(0.22f));
+            art.panel(cr, ui.s(11), cc.withAlphaF(0.22f));
             ui.label(chip, cr.center(), 12, cc, Align::Center, FontFace::Bold, VAlign::Middle);
         }
         std::string sub = "temps " + runTime(jget<int64_t>(e, "time_ms", 0));
@@ -444,15 +450,15 @@ private:
             pRoute = 100.0 * route;
         }
         Rect bar{cBar, cy - ui.s(15), barW, ui.s(12)};
-        ui.r().fillRoundedRect(bar, ui.s(6), Color{24, 32, 58, 255});
+        art.panel(bar, ui.s(6), Color{24, 32, 58, 255});
         if (finished) {
-            ui.r().fillRoundedRect(bar, ui.s(6), ui.theme().success);
+            art.panel(bar, ui.s(6), ui.theme().success);
         } else {
             float bx = bar.x;
             auto seg = [&](double pts, Color c) {
                 float sw = static_cast<float>(std::clamp(pts, 0.0, 100.0) / 100.0) * bar.w;
                 if (sw < 0.5f) return;
-                ui.r().fillRect({bx, bar.y, std::min(sw, bar.right() - bx), bar.h}, c);
+                art.flat({bx, bar.y, std::min(sw, bar.right() - bx), bar.h}, 0.0f, c);
                 bx += sw;
             };
             seg(pRoute, kRouteColor);

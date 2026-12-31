@@ -5,6 +5,8 @@
 #include <format>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/OnlineService.h"
 #include "packaging/PackageExporter.h"
@@ -408,6 +410,7 @@ private:
     // ================================================================ import
     void importTab(const Rect& c) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float lw = ui.s(560);
         ui.label("Fichier .cplanet", {c.x, c.y}, 22, ui.theme().textDim, Align::Left, FontFace::Bold);
         ui.textField("path", {c.x, c.y + ui.s(34), lw - ui.s(200), ui.s(48)}, importPath_, "Chemin du fichier…");
@@ -447,7 +450,7 @@ private:
             float tw = std::min(w * 0.5f, ui.s(480));
             Rect tr{x + w - tw, y2, tw, tw * 9.0f / 16.0f};
             ui.r().drawTexture(*thumb_, nullptr, tr);
-            ui.r().drawRoundedRect(tr, ui.s(4), ui.theme().border, ui.s(1.5f));
+            art.rim(tr, ui.s(4), ui.theme().border, ui.s(1.5f));
         }
         ui.label(p.name.empty() ? Paths::toUtf8(p.file.filename()) : p.name, {x, y2}, 32, ui.theme().text, Align::Left, FontFace::Title);
         y2 += ui.s(48);

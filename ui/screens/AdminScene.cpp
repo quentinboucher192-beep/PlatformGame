@@ -32,6 +32,8 @@
 #include <vector>
 
 #include "engine/core/BackgroundWrites.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/levels/LevelTimer.h"
 #include "game/GameServices.h"
@@ -479,12 +481,12 @@ private:
     /// groups and their sections, « Réduire le panneau ». ↑ ↓ go from one to the next (round), → into the section.
     void drawNav(const Rect& area, bool rail, bool forced, bool drawer) {
         UIContext& ui = g_.ui;
-        Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
         InputManager& in = ui.input();
         if (drawer) {
             // Over the body: a veil, the panel, everything else waits; a click outside, Échap or B folds it (not in the
             // frame it opens in).
-            rr.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 150});
+            art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 12, 150});
             const bool outside = in.mousePressed(SDL_BUTTON_LEFT) && !area.contains(in.mousePos());
             if (!drawerFirst_ && ui.acceptsInput() && (outside || ui.backPressed())) {
                 drawer_ = false;
@@ -499,8 +501,8 @@ private:
             else if (ui.isNew(sections_[i].feature)) badgeW[i] = rail ? 1.0f : ui.newPillWidth(true);
         }
         const adminnav::PanelLayout P = adminnav::panelLayout(ui, area, sections_, rail, badgeW);
-        rr.fillRoundedRect(area, ui.s(14), drawer ? Color{10, 16, 34, 250} : Color{8, 13, 30, 215});
-        rr.drawRoundedRect(area, ui.s(14), ui.theme().accent.withAlphaF(drawer ? 0.5f : 0.16f), std::max(1.0f, ui.s(1.0f)));
+        art.panel(area, ui.s(14), drawer ? Color{10, 16, 34, 250} : Color{8, 13, 30, 215});
+        art.rim(area, ui.s(14), ui.theme().accent.withAlphaF(drawer ? 0.5f : 0.16f), std::max(1.0f, ui.s(1.0f)));
         ui.pushId(drawer ? "drawer" : "nav");
         // ↑ ↓ among the panel's stops, round (the focus set before they are drawn: seen this frame).
         std::vector<std::string> stops{"goto"};
@@ -515,8 +517,8 @@ private:
             if (ui.hotspot("goto", P.search, &hov)) openGoto(!in.padPressed(Action::MenuConfirm));
             const bool foc = ui.focused("goto");
             const Rect b = P.search.expanded(-ui.s(4));
-            rr.fillRoundedRect(b, ui.s(10), foc || hov ? Color{26, 40, 78, 255} : Color{15, 23, 48, 255});
-            rr.drawRoundedRect(b, ui.s(10), ui.theme().accent.withAlphaF(foc ? 0.9f : hov ? 0.5f : 0.25f), std::max(1.0f, ui.s(foc ? 1.5f : 1.0f)));
+            art.panel(b, ui.s(10), foc || hov ? Color{26, 40, 78, 255} : Color{15, 23, 48, 255});
+            art.rim(b, ui.s(10), ui.theme().accent.withAlphaF(foc ? 0.9f : hov ? 0.5f : 0.25f), std::max(1.0f, ui.s(foc ? 1.5f : 1.0f)));
             lineicon::draw(ui, "search", P.searchIcon, ui.theme().accent);
             if (!rail) {
                 ui.label(P.searchShown, {P.searchText.x, P.search.center().y}, P.searchSize, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -535,7 +537,7 @@ private:
             Rect r = row.r;
             r.y -= off;
             if (row.header) {
-                if (rail) rr.fillRect({r.x + ui.s(16), r.center().y, r.w - ui.s(32), std::max(1.0f, ui.s(1.0f))}, ui.theme().accent.withAlphaF(0.18f));
+                if (rail) art.flat({r.x + ui.s(16), r.center().y, r.w - ui.s(32), std::max(1.0f, ui.s(1.0f))}, 0.0f, ui.theme().accent.withAlphaF(0.18f));
                 else ui.label(row.labelShown, {row.label.x, r.center().y}, row.labelSize, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
                 continue;
             }
@@ -549,12 +551,12 @@ private:
             const bool foc = ui.focused(s.id), cur = static_cast<int>(i) == section_;
             const Rect hl{r.x + ui.s(6), r.y + ui.s(1), r.w - ui.s(12), r.h - ui.s(2)};
             if (cur) {
-                rr.fillRoundedRect(hl, ui.s(8), ui.theme().accent.withAlphaF(0.16f));
-                rr.fillRoundedRect({hl.x, hl.y + ui.s(7), ui.s(3), hl.h - ui.s(14)}, ui.s(1.5f), ui.theme().accent);
+                art.panel(hl, ui.s(8), ui.theme().accent.withAlphaF(0.16f));
+                art.panel({hl.x, hl.y + ui.s(7), ui.s(3), hl.h - ui.s(14)}, ui.s(1.5f), ui.theme().accent);
             } else if (foc || hov) {
-                rr.fillRoundedRect(hl, ui.s(8), Color{255, 255, 255, 16});
+                art.panel(hl, ui.s(8), Color{255, 255, 255, 16});
             }
-            if (foc) rr.drawRoundedRect(hl, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
+            if (foc) art.rim(hl, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
             Rect icon = row.icon;
             icon.y -= off;
             lineicon::draw(ui, s.glyph, icon, cur ? ui.theme().accent : foc || hov ? ui.theme().text : ui.theme().textDim);
@@ -567,7 +569,7 @@ private:
             badge.y -= off;
             if (badge.w > 0.0f) {
                 if (counts[i] > 0) drawCount(badge, counts[i], rail);
-                else if (fresh && rail) rr.fillCircle(badge.center(), badge.w * 0.4f, Color{255, 196, 70, 255});
+                else if (fresh && rail) art.dot(badge.center(), badge.w * 0.4f, Color{255, 196, 70, 255});
                 else if (fresh) ui.drawNewPill(badge.right(), r.center().y, true);
             }
             if (rail && (foc || hov)) {
@@ -601,8 +603,8 @@ private:
             }
             const bool foc = ui.focused("toggle");
             const Rect b = P.toggle.expanded(-ui.s(4));
-            if (foc || hov) rr.fillRoundedRect(b, ui.s(8), Color{255, 255, 255, 16});
-            if (foc) rr.drawRoundedRect(b, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
+            if (foc || hov) art.panel(b, ui.s(8), Color{255, 255, 255, 16});
+            if (foc) art.rim(b, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
             const Color c = foc || hov ? ui.theme().text : ui.theme().textDim;
             lineicon::draw(ui, rail ? "chevron_right" : "chevron_left", P.toggleIcon, c);
             if (!rail)
@@ -622,14 +624,15 @@ private:
     /// What waits in a section: a red pill with its count (a dot when the panel shows its icons only).
     void drawCount(const Rect& badge, int n, bool rail) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const Color red = ui.theme().danger;
         if (rail) {
-            ui.r().fillCircle(badge.center(), badge.w * 0.45f, red);
+            art.dot(badge.center(), badge.w * 0.45f, red);
             return;
         }
         const float h = ui.s(22);
         const Rect p{badge.right() - countWidth(n), badge.center().y - h * 0.5f, countWidth(n), h};
-        ui.r().fillRoundedRect(p, h * 0.5f, red);
+        art.panel(p, h * 0.5f, red);
         i18n::Verbatim number;
         ui.label(std::to_string(n), p.center(), 13, Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
     }
@@ -654,13 +657,14 @@ private:
     /// The name of a reduced panel's entry (pointed at or focused), beside it, over everything.
     void drawNavTip() {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const float fs = 16.0f, padX = ui.s(12);
         const float room = ui.screenW() - navTip_.at.right() - ui.s(20) - 2.0f * padX;
         const std::string t = ui.elide(navTip_.text, FontFace::Bold, fs, room);
         const float w = std::min(room, ui.text().measure(t, FontFace::Bold, ui.s(fs)).x) + 2.0f * padX, h = ui.s(34);
         const Rect box{navTip_.at.right() + ui.s(10), navTip_.at.center().y - h * 0.5f, w, h};
-        ui.r().fillRoundedRect(box, ui.s(8), Color{14, 22, 46, 250});
-        ui.r().drawRoundedRect(box, ui.s(8), ui.theme().accent.withAlphaF(0.6f), std::max(1.0f, ui.s(1.0f)));
+        art.panel(box, ui.s(8), Color{14, 22, 46, 250});
+        art.rim(box, ui.s(8), ui.theme().accent.withAlphaF(0.6f), std::max(1.0f, ui.s(1.0f)));
         ui.label(t, {box.x + padX, box.center().y}, fs, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
     }
 
@@ -687,6 +691,7 @@ private:
     /// A opens, Échap, B or a click outside closes.
     void drawGoto() {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         InputManager& in = ui.input();
         const std::vector<adminnav::GotoResult> res = adminnav::gotoSearch(sections_, gotoQ_);
         const int n = static_cast<int>(res.size());
@@ -742,8 +747,8 @@ private:
             const bool sel = i == gotoSel_;
             if (r.bottom() < L.list.y || r.y > L.list.bottom()) continue;
             if (sel) {
-                ui.r().fillRoundedRect(r, ui.s(8), ui.theme().accent.withAlphaF(0.16f));
-                ui.r().drawRoundedRect(r, ui.s(8), ui.theme().accent.withAlphaF(0.7f), std::max(1.0f, ui.s(1.0f)));
+                art.panel(r, ui.s(8), ui.theme().accent.withAlphaF(0.16f));
+                art.rim(r, ui.s(8), ui.theme().accent.withAlphaF(0.7f), std::max(1.0f, ui.s(1.0f)));
             }
             const adminnav::GotoResult& g = res[static_cast<size_t>(i)];
             const float is = ui.s(24), cy = r.center().y;
@@ -1091,6 +1096,7 @@ private:
     /// or « ancienne » against the latest published installer (the date is in « Ordinateur »).
     void drawVersionCell(const Columns& c, int col, const Rect& row, const Json& p) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         const std::string v = jstr(p, "client_version");
         const std::string latest = jstr(players_, "latest_client_version");
         if (v.empty()) {
@@ -1108,7 +1114,7 @@ private:
             const float tw = ui.text().measure(tag, FontFace::Bold, ui.s(12)).x + ui.s(12);
             Rect pr{x + vw + ui.s(6), row.y + row.h * 0.5f - ui.s(10), tw, ui.s(20)};
             if (pr.right() <= c.x[col + 1] - ui.s(4)) {
-                ui.r().fillRoundedRect(pr, ui.s(10), tagColor.withAlphaF(0.16f));
+                art.panel(pr, ui.s(10), tagColor.withAlphaF(0.16f));
                 ui.label(tag, {pr.center().x, pr.center().y}, 12, tagColor, Align::Center, FontFace::Bold, VAlign::Middle);
             }
         }
@@ -1128,7 +1134,7 @@ private:
     /// its profile (mouse).
     void drawPlayerRow(const Json& p, const Rect& row, const std::string& prefix) {
         UIContext& ui = g_.ui;
-        Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
         std::string id = jstr(p, "id");
         bool me = id == g_.online.playerId();
         bool admin = jstr(p, "role") == "admin";
@@ -1137,12 +1143,12 @@ private:
         const bool foc = ui.focused("row" + prefix + id), sel = id == selectedId_;
         Color bgc = admin ? Color{30, 26, 22, 235} : Color{18, 26, 50, 235};
         if (rowHov || foc) bgc = admin ? Color{42, 36, 28, 245} : Color{26, 38, 72, 245};
-        rr.fillRoundedRect(row, ui.s(8), bgc);
+        art.panel(row, ui.s(8), bgc);
         if (sel) {
-            rr.fillRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(0.12f));
-            rr.fillRoundedRect({row.x, row.y + ui.s(8), ui.s(3), row.h - ui.s(16)}, ui.s(1.5f), ui.theme().accent);
+            art.panel(row, ui.s(8), ui.theme().accent.withAlphaF(0.12f));
+            art.panel({row.x, row.y + ui.s(8), ui.s(3), row.h - ui.s(16)}, ui.s(1.5f), ui.theme().accent);
         }
-        if (foc) rr.drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
+        if (foc) art.rim(row, ui.s(8), ui.theme().accent.withAlphaF(0.85f), std::max(1.0f, ui.s(1.5f)));
         Columns c = columns(row);
         // Player: avatar, name (opens the profile), « vous ».
         float av = row.h - ui.s(14);
@@ -1177,8 +1183,8 @@ private:
         if (pillW > 0.0f) {
             const Color tc = me ? ui.theme().warm : ui.theme().textDim;
             Rect pr{nx + nw + ui.s(8), row.y + row.h * 0.5f - ui.s(11), pillW, ui.s(22)};
-            rr.fillRoundedRect(pr, ui.s(11), tc.withAlphaF(0.16f));
-            rr.drawRoundedRect(pr, ui.s(11), tc, ui.s(1));
+            art.panel(pr, ui.s(11), tc.withAlphaF(0.16f));
+            art.rim(pr, ui.s(11), tc, ui.s(1));
             ui.label(tag, {pr.center().x, pr.center().y}, 13, tc, Align::Center, FontFace::Bold, VAlign::Middle);
         }
         std::string country = jstr(p, "country_code");
@@ -1229,9 +1235,9 @@ private:
     /// then what can be done (its profile, its levels played, its role, its computer, its data moved, a gift).
     void drawSheet(const Rect& r) {
         UIContext& ui = g_.ui;
-        Renderer& rr = ui.r();
-        rr.fillRoundedRect(r, ui.s(12), Color{12, 19, 40, 235});
-        rr.drawRoundedRect(r, ui.s(12), ui.theme().accent.withAlphaF(0.22f), std::max(1.0f, ui.s(1.0f)));
+    HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(12), Color{12, 19, 40, 235});
+        art.rim(r, ui.s(12), ui.theme().accent.withAlphaF(0.22f), std::max(1.0f, ui.s(1.0f)));
         const float pad = ui.s(18);
         const Rect in{r.x + pad, r.y + pad, r.w - 2.0f * pad, r.h - 2.0f * pad};
         if (!selected_.is_object()) {
@@ -1414,8 +1420,9 @@ private:
     /// the best attempt and the attempts sent, its replay): « Regarder » when it can be watched.
     void drawLevels(const Json& p, const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(8), Color{12, 18, 38, 240});
-        ui.r().drawRoundedRect(r, ui.s(8), ui.theme().accent.withAlpha(90), ui.s(1));
+    HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(8), Color{12, 18, 38, 240});
+        art.rim(r, ui.s(8), ui.theme().accent.withAlpha(90), ui.s(1));
         const float x = r.x + ui.s(14), w = r.w - ui.s(28);
         float y = r.y + ui.s(8);
         const int total = jget<int>(levelsData_, "total", 0);
@@ -1608,13 +1615,14 @@ private:
 
     void drawConfirm() {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         bool grant = jstr(confirmPlayer_, "role") != "admin";
         std::string name = jstr(confirmPlayer_, "username");
         ui.dim(Color{2, 4, 12, 185});
         Rect box{ui.screenW() * 0.5f - ui.s(340), ui.screenH() * 0.5f - ui.s(190), ui.s(680), ui.s(380)};
         Color edge = grant ? ui.theme().warm : ui.theme().danger;
         cframe::panel(ui, box, true, 18);
-        ui.r().drawRoundedRect(box, ui.s(18), edge.withAlphaF(0.8f), ui.s(1.5f));
+        art.rim(box, ui.s(18), edge.withAlphaF(0.8f), ui.s(1.5f));
         ui.pushId("confirm");
         float x = box.x + ui.s(32), w = box.w - ui.s(64), y = box.y + ui.s(30);
         std::string title = grant ? "Donner le rôle admin ?" : "Retirer le rôle admin ?";
@@ -2170,6 +2178,7 @@ private:
 
     void drawLog(const Rect& in) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         ui.pushId("log");
         float y = in.y, fh = ui.s(46);
         int kind = kind_;
@@ -2229,7 +2238,7 @@ private:
             Rect row{list.x, ry, list.w - ui.s(16), heights[static_cast<size_t>(i)]};
             ry += row.h + gap;
             if (row.bottom() < list.y || row.y > list.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(8), Color{18, 26, 50, 235});
+            art.panel(row, ui.s(8), Color{18, 26, 50, 235});
             // The time and the admin on the first line (centred on a one-line row).
             float cy = row.y + ui.s(25);
             ui.label(ui.elide(stampText(jstr(e, "at")), FontFace::Body, 16, c2 - c1 - ui.s(10)), {c1, cy}, 16, ui.theme().text, Align::Left, FontFace::Body,
@@ -2243,7 +2252,7 @@ private:
                 ui.label(ui.elide(jstr(who2, "username", "compte supprimé"), FontFace::Bold, 16, c3 - ar.right() - ui.s(24)), {ar.right() + ui.s(10), cy}, 16,
                          ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
             } else {
-                ui.r().fillCircle({c2 + av * 0.5f, cy}, av * 0.5f, Color{86, 100, 126, 255});
+                art.dot({c2 + av * 0.5f, cy}, av * 0.5f, Color{86, 100, 126, 255});
                 ui.label("Système", {c2 + av + ui.s(10), cy}, 16, ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
             }
             drawAction(lines[static_cast<size_t>(i)], {c3, row.y, row.right() - c3 - ui.s(12), row.h});
@@ -2259,10 +2268,11 @@ private:
 
     void drawAction(const LogLine& l, const Rect& r) {
         UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
         float ph = ui.s(24), pw = ui.text().measure(l.pill, FontFace::Bold, ui.s(13)).x + ui.s(20);
         Rect pr{r.x, r.y + ui.s(25) - ph * 0.5f, pw, ph};
-        ui.r().fillRoundedRect(pr, ph * 0.5f, l.color.withAlphaF(0.14f));
-        ui.r().drawRoundedRect(pr, ph * 0.5f, l.color, ui.s(1));
+        art.panel(pr, ph * 0.5f, l.color.withAlphaF(0.14f));
+        art.rim(pr, ph * 0.5f, l.color, ui.s(1));
         ui.label(l.pill, pr.center(), 13, l.color, Align::Center, FontFace::Bold, VAlign::Middle);
         float tx = pr.right() + ui.s(12), room = r.right() - tx;
         float th = ui.text().measureWrapped(l.text, FontFace::Body, ui.s(16), room).y;

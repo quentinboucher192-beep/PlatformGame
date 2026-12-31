@@ -7,6 +7,8 @@
 #include <map>
 
 #include "game/GameServices.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/ChallengeRewardsUi.h"
 #include "ui/screens/CosmeticFx.h"
 #include "ui/screens/Navigation.h"
@@ -46,7 +48,8 @@ public:
         UIContext& ui = g_.ui;
         Renderer& r = ui.r();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
-        r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 215});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 215});
         if (items_.empty()) {
             ui.end();
             g_.app.popScene();
@@ -56,8 +59,8 @@ public:
         float cw = std::min(ui.s(1160), ui.screenW() - ui.s(60));
         float chh = std::min(ui.s(620), ui.screenH() - ui.s(90));
         Rect card = Rect::fromCenter({ui.screenW() * 0.5f, ui.screenH() * 0.5f - ui.s(16)}, {cw, chh});
-        r.fillRoundedRect(card, ui.s(20), Color{10, 15, 32, 248});
-        r.drawRoundedRect(card, ui.s(20), kGold.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+        art.panel(card, ui.s(20), Color{10, 15, 32, 248});
+        art.rim(card, ui.s(20), kGold.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
         float x = card.x + ui.s(30), y = card.y + ui.s(26), w = card.w - ui.s(60);
         // Title.
         ui.label("NOUVELLES RÉCOMPENSES", {x, y + ui.s(20)}, 28, kGold, Align::Left, FontFace::Title, VAlign::Middle);
@@ -76,10 +79,10 @@ public:
                 if (picked_[i] && items_[i]->category == cat) return items_[i]->look;
             return g_.cosmeticLook(cat);
         };
-        r.fillRoundedRectGradient(prev, ui.s(16), Color{17, 26, 54, 255}, Color{10, 15, 32, 255});
-        r.drawRoundedRect(prev, ui.s(16), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(1.5f)));
+        art.gauge(prev, ui.s(16), Color{17, 26, 54, 255}, Color{10, 15, 32, 255});
+        art.rim(prev, ui.s(16), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(1.5f)));
         float ground = prev.bottom() - prev.h * 0.18f;
-        r.fillRect({prev.x + ui.s(2), ground, prev.w - ui.s(4), ui.s(2)}, ui.theme().accent.withAlpha(90));
+        art.flat({prev.x + ui.s(2), ground, prev.w - ui.s(4), ui.s(2)}, 0.0f, ui.theme().accent.withAlpha(90));
         float ns = std::min(prev.w * 0.6f, prev.h * 0.45f);
         Rect nova = Rect::fromCenter({prev.center().x, ground - ns * 0.5f}, {ns, ns});
         trailCenter_ = {nova.center().x, nova.center().y + ns * 0.12f};
@@ -95,7 +98,7 @@ public:
             float fs = fz(ui, 14);
             float cw2 = ui.text().measure(title, FontFace::Bold, ui.s(fs)).x + ui.s(22);
             Rect tr = Rect::fromCenter({prev.center().x, prev.y + ui.s(58)}, {std::min(cw2, prev.w - ui.s(16)), ui.s(fs) + ui.s(10)});
-            r.drawRoundedRect(tr, tr.h * 0.5f, kGold.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
+            art.rim(tr, tr.h * 0.5f, kGold.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
             ui.label(ui.elide(title, FontFace::Bold, fs, tr.w - ui.s(14)), tr.center(), fs, kGold, Align::Center, FontFace::Bold, VAlign::Middle);
         }
         // Stars and rewards (right).
@@ -118,9 +121,9 @@ public:
                                                  : "tous les paliers sont atteints";
         ui.label(nextT, {band.right() - ui.s(18), band.y + ui.s(26)}, fz(ui, 15), Color{143, 255, 240, 255}, Align::Right, FontFace::Body, VAlign::Middle);
         Rect bar{band.x + ui.s(18), band.y + ui.s(52), band.w - ui.s(36), ui.s(12)};
-        r.fillRoundedRect(bar, bar.h * 0.5f, Color{20, 28, 52, 255});
+        art.panel(bar, bar.h * 0.5f, Color{20, 28, 52, 255});
         float k = hi > lo ? std::clamp((progress_.stars - lo) / static_cast<float>(hi - lo), 0.0f, 1.0f) : 1.0f;
-        if (k > 0.0f) r.fillRoundedRect({bar.x, bar.y, bar.w * k, bar.h}, bar.h * 0.5f, kGold);
+        if (k > 0.0f) art.panel({bar.x, bar.y, bar.w * k, bar.h}, bar.h * 0.5f, kGold);
         ui.label(std::to_string(lo), {bar.x, bar.bottom() + ui.s(14)}, fz(ui, 13), ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
         ui.label(std::to_string(hi), {bar.right(), bar.bottom() + ui.s(14)}, fz(ui, 13), ui.theme().textDim, Align::Right, FontFace::Body, VAlign::Middle);
         ry = band.bottom() + ui.s(18);
@@ -153,8 +156,8 @@ public:
                     for (size_t j = 0; j < items_.size(); ++j)
                         if (j != i && items_[j]->category == it.category) picked_[j] = false;
             }
-            r.fillRoundedRect(c, ui.s(12), on ? ui.theme().accent.withAlpha(30) : Color{14, 20, 40, 235});
-            r.drawRoundedRect(c, ui.s(12), on ? ui.theme().accent : ui.theme().accent.withAlpha(40), std::max(1.0f, ui.s(1.5f)));
+            art.panel(c, ui.s(12), on ? ui.theme().accent.withAlpha(30) : Color{14, 20, 40, 235});
+            art.rim(c, ui.s(12), on ? ui.theme().accent : ui.theme().accent.withAlpha(40), std::max(1.0f, ui.s(1.5f)));
             Rect thumb{c.x + ui.s(10), c.y + ui.s(10), c.w - ui.s(20), ui.s(84)};
             // 2.60: an exclusive item (a reward of the challenges): its aura in the tile's margin
             // around the thumbnail (4 of the 6 pixels above the name), and its tooltip.
@@ -162,7 +165,7 @@ public:
                 drawExclusiveAura(ui, thumb, ui.s(8), ui.s(4));
                 if (ExclusiveTip::wanted(ui, hovered, ui.focused("tile" + std::to_string(i)))) tip_.offer(c, it.name, exclusiveText(g_, it));
             }
-            r.fillRoundedRect(thumb, ui.s(8), Color{11, 18, 38, 255});
+            art.panel(thumb, ui.s(8), Color{11, 18, 38, 255});
             drawThumb(it, thumb);
             const CosmeticCategory* cat = g_.cosmetics.category(it.category);
             std::string kind = cat ? cat->name : it.category;
@@ -173,11 +176,11 @@ public:
                                                           : "Palier de " + std::to_string(cosmeticThreshold(it, progress_.totalStars)) + " étoiles";
             ui.label(ui.elide(origin, FontFace::Body, fz(ui, 13), c.w - ui.s(20)), {c.x + ui.s(10), c.y + ui.s(124)}, fz(ui, 13), ui.theme().textDim);
             Rect box{c.x + ui.s(10), c.y + ui.s(146), ui.s(20), ui.s(20)};
-            if (on) r.fillRoundedRect(box, ui.s(5), ui.theme().accent);
-            else r.drawRoundedRect(box, ui.s(5), Color{90, 106, 130, 255}, std::max(1.0f, ui.s(1.5f)));
+            if (on) art.panel(box, ui.s(5), ui.theme().accent);
+            else art.rim(box, ui.s(5), Color{90, 106, 130, 255}, std::max(1.0f, ui.s(1.5f)));
             if (on) {
-                r.drawLine({box.x + ui.s(4), box.center().y}, {box.x + ui.s(8), box.bottom() - ui.s(5)}, Color{6, 32, 28, 255}, ui.s(2.5f));
-                r.drawLine({box.x + ui.s(8), box.bottom() - ui.s(5)}, {box.right() - ui.s(4), box.y + ui.s(5)}, Color{6, 32, 28, 255}, ui.s(2.5f));
+                art.line({box.x + ui.s(4), box.center().y}, {box.x + ui.s(8), box.bottom() - ui.s(5)}, ui.s(2.5f), Color{6, 32, 28, 255});
+                art.line({box.x + ui.s(8), box.bottom() - ui.s(5)}, {box.right() - ui.s(4), box.y + ui.s(5)}, ui.s(2.5f), Color{6, 32, 28, 255});
             }
             ui.label(on ? "À équiper" : "Garder pour plus tard", {box.right() + ui.s(8), box.center().y}, fz(ui, 14),
                      on ? Color{143, 255, 240, 255} : ui.theme().textDim, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -240,6 +243,7 @@ private:
     }
     void drawThumb(const CosmeticItem& it, const Rect& box) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         if (it.category == "suit") {
             float s = std::min(box.w, box.h);
@@ -248,7 +252,7 @@ private:
             float fs = fz(ui, 14);
             float cw = ui.text().measure(it.look, FontFace::Bold, ui.s(fs)).x + ui.s(22);
             Rect tr = Rect::fromCenter(box.center(), {std::min(cw, box.w - ui.s(8)), ui.s(fs) + ui.s(10)});
-            r.drawRoundedRect(tr, tr.h * 0.5f, kGold.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
+            art.rim(tr, tr.h * 0.5f, kGold.withAlpha(160), std::max(1.0f, ui.s(1.2f)));
             ui.label(ui.elide(it.look, FontFace::Bold, fs, tr.w - ui.s(12)), tr.center(), fs, kGold, Align::Center, FontFace::Bold, VAlign::Middle);
         } else if (it.category == "trail") {
             // The trail as the game draws it (2.24: one look per trail, the new ones too).
@@ -264,7 +268,7 @@ private:
             // The frame itself around an empty avatar (as on the profile and the leaderboards).
             float scale = ui.s(0.7f);
             float rad = std::max(ui.s(8), box.h * 0.5f - kAvatarFrameMargin * scale - ui.s(2));
-            r.fillCircle(box.center(), rad, Color{24, 34, 60, 255});
+            art.dot(box.center(), rad, Color{24, 34, 60, 255});
             drawAvatarFrame(r, box.center(), rad, it.look, scale, t_, it.creationLook ? &*it.creationLook : nullptr);
         }
     }

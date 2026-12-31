@@ -16,6 +16,8 @@
 #include <SDL3/SDL_clipboard.h>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/levels/ObjectTypes.h"
 #include "game/online/OnlineSession.h"
@@ -535,13 +537,15 @@ private:
 
     void panel(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(14), Color{8, 13, 30, 222});
-        ui.r().drawRoundedRect(r, ui.s(14), ui.theme().border, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(14), Color{8, 13, 30, 222});
+        art.rim(r, ui.s(14), ui.theme().border, ui.s(1.2f));
     }
 
     void drawHeader() {
         UIContext& ui = g_.ui;
-        ui.r().fillGradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
+        HudArt art(ui.r(), ui.app().resources());
+        art.gradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
         Vec2 tsz = drawOnlineTitle(g_, {ui.s(32), header_.center().y});
         ui.label("Projets collaboratifs", {ui.s(32) + tsz.x + ui.s(18), header_.center().y + ui.s(3)}, 19, ui.theme().textDim, Align::Left, FontFace::Body,
                  VAlign::Middle);
@@ -550,10 +554,11 @@ private:
 
     void chip(const std::string& t, Vec2 left, Color c, float size = 12) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float w = ui.text().measure(t, FontFace::Bold, ui.s(size)).x + ui.s(16);
         Rect r{left.x, left.y - ui.s(11), w, ui.s(22)};
-        ui.r().fillRoundedRect(r, ui.s(11), c.withAlphaF(0.2f));
-        ui.r().drawRoundedRect(r, ui.s(11), c.withAlphaF(0.8f), ui.s(1));
+        art.panel(r, ui.s(11), c.withAlphaF(0.2f));
+        art.rim(r, ui.s(11), c.withAlphaF(0.8f), ui.s(1));
         ui.label(t, r.center(), size, c, Align::Center, FontFace::Bold, VAlign::Middle);
     }
     float chipWidth(const std::string& t, float size = 12) { return g_.ui.text().measure(t, FontFace::Bold, g_.ui.s(size)).x + g_.ui.s(16); }
@@ -659,8 +664,9 @@ private:
 
     void drawInvitation(const Json& inv, const Rect& row) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(row, ui.s(8), Color{14, 22, 46, 230});
-        ui.r().drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(0.5f), ui.s(1));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(row, ui.s(8), Color{14, 22, 46, 230});
+        art.rim(row, ui.s(8), ui.theme().accent.withAlphaF(0.5f), ui.s(1));
         const Json& p = inv.value("project", Json::object());
         const Json& by = inv.value("invited_by", Json::object());
         float x = row.x + ui.s(14), room = row.w - ui.s(28);
@@ -921,6 +927,7 @@ private:
 
     void drawMembers(const Rect& a) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Json list = tabData_.is_object() ? tabData_.value("members", Json::array()) : Json::array();
         if (list.empty()) {
             ui.label("Chargement…", {a.x, a.y + ui.s(14)}, 16, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -934,7 +941,7 @@ private:
             Rect row{a.x, cy, a.w - ui.s(14), rh};
             cy += rh + gap;
             if (row.bottom() < a.y || row.y > a.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(8), Color{14, 22, 46, 220});
+            art.panel(row, ui.s(8), Color{14, 22, 46, 220});
             const Json& pl = m.value("player", Json::object());
             std::string pid = jstr(pl, "id"), r = jstr(m, "role");
             ui_.drawAvatar(jstr(pl, "avatar", "avatar_01"), pid, {row.x + ui.s(10), row.y + ui.s(10), ui.s(40), ui.s(40)});
@@ -1019,6 +1026,7 @@ private:
 
     void drawInvites(Rect a) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float x = a.x, w = a.w, y = a.y;
         // A new key.
         float cw = (w - ui.s(20)) / 3.0f;
@@ -1044,8 +1052,8 @@ private:
         y += ui.s(52);
         if (!createdKey_.empty()) {
             Rect box{x, y, w, ui.s(96)};
-            ui.r().fillRoundedRect(box, ui.s(10), ui.theme().accent.withAlphaF(0.12f));
-            ui.r().drawRoundedRect(box, ui.s(10), ui.theme().accent, ui.s(1.2f));
+            art.panel(box, ui.s(10), ui.theme().accent.withAlphaF(0.12f));
+            art.rim(box, ui.s(10), ui.theme().accent, ui.s(1.2f));
             ui.label(createdKey_, {box.x + ui.s(14), box.y + ui.s(24)}, ui.fitFont(createdKey_, FontFace::Bold, 20, box.w - ui.s(28)), ui.theme().accent, Align::Left,
                      FontFace::Bold, VAlign::Middle);
             UIContext::ButtonStyle s;
@@ -1084,7 +1092,7 @@ private:
             Rect row{view.x, cy, view.w - ui.s(14), rh};
             cy += rh + gap;
             if (row.bottom() < view.y || row.y > view.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(8), Color{14, 22, 46, 220});
+            art.panel(row, ui.s(8), Color{14, 22, 46, 220});
             std::string st = jstr(i, "status");
             std::string who = i.contains("target") && i["target"].is_object() ? "pour " + jstr(i["target"], "username") : "clé …" + jstr(i, "key_hint");
             std::string uses = i["max_uses"].is_number() ? std::to_string(jget<int>(i, "uses", 0)) + "/" + std::to_string(jget<int>(i, "max_uses", 0))
@@ -1138,6 +1146,7 @@ private:
 
     void drawRequests(const Rect& a) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Json list = tabData_.is_object() ? tabData_.value("requests", Json::array()) : Json::array();
         if (list.empty()) {
             ui.labelWrapped(jstr(detail_, "visibility") == "request" ? "Aucune demande en attente."
@@ -1152,7 +1161,7 @@ private:
             Rect row{a.x, cy, a.w - ui.s(14), rh};
             cy += rh + gap;
             if (row.bottom() < a.y || row.y > a.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(8), Color{14, 22, 46, 220});
+            art.panel(row, ui.s(8), Color{14, 22, 46, 220});
             const Json& pl = q.value("player", Json::object());
             std::string pid = jstr(pl, "id");
             ui_.drawAvatar(jstr(pl, "avatar", "avatar_01"), pid, {row.x + ui.s(10), row.y + ui.s(10), ui.s(40), ui.s(40)});
@@ -1265,7 +1274,8 @@ private:
     /// The comparison in `r`: the counts, then each change.
     void drawCompare(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(8), Color{16, 24, 50, 235});
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(8), Color{16, 24, 50, 235});
         float x = r.x + ui.s(12), w = r.w - ui.s(24);
         if (!compare_.is_object()) {
             std::string t = compareLabel_.empty() ? "Choisissez une révision à comparer, puis « Comparer »." : compareLabel_ + " : comparaison…";
@@ -1305,6 +1315,7 @@ private:
 
     void drawRevisions(const Rect& a) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float x = a.x, w = a.w, y = a.y;
         // Filters: author, words of the message.
         std::vector<std::string> authors = {"Tous les auteurs"};
@@ -1369,8 +1380,8 @@ private:
         if (!hasSel) return;
         // What can be done with the selected revision.
         Rect pr{x, a.bottom() - panelH, w, panelH};
-        ui.r().fillRoundedRect(pr, ui.s(10), Color{10, 16, 36, 245});
-        ui.r().drawRoundedRect(pr, ui.s(10), ui.theme().accent.withAlphaF(0.45f), ui.s(1));
+        art.panel(pr, ui.s(10), Color{10, 16, 36, 245});
+        art.rim(pr, ui.s(10), ui.theme().accent.withAlphaF(0.45f), ui.s(1));
         float px = pr.x + ui.s(12), pw = pr.w - ui.s(24), py = pr.y + ui.s(10);
         int last = std::max(1, jget<int>(detail_, "revision", 1));
         std::vector<std::string> others;
@@ -1403,6 +1414,7 @@ private:
 
     void drawVersions(const Rect& a) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Json list = tabData_.is_object() ? tabData_.value("versions", Json::array()) : Json::array();
         Vec2 hs = ui.labelWrapped("Une version nomme une révision pour toujours : elle ne se modifie pas, et son empreinte SHA-256 est vérifiée à chaque "
                                   "téléchargement. Pour en créer une : onglet « Révisions », puis « Nommer une version… ».",
@@ -1424,8 +1436,8 @@ private:
             Rect row{view.x, cy, view.w - ui.s(14), rh};
             cy += rh + gap;
             if (row.bottom() < view.y || row.y > view.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(8), Color{14, 22, 46, 230});
-            ui.r().drawRoundedRect(row, ui.s(8), ui.theme().border, ui.s(1));
+            art.panel(row, ui.s(8), Color{14, 22, 46, 230});
+            art.rim(row, ui.s(8), ui.theme().border, ui.s(1));
             int rev = jget<int>(v, "revision", 0);
             std::string name = jstr(v, "name"), vid = jstr(v, "id"), hash = jstr(v, "content_hash");
             float rx = row.x + ui.s(12), rw = row.w - ui.s(24);
@@ -1464,10 +1476,11 @@ private:
 
     void drawNaming() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 170});
         Rect box{ui.screenW() * 0.5f - ui.s(340), ui.screenH() * 0.5f - ui.s(180), ui.s(680), ui.s(360)};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         ui.pushId("projects/name");
         float x = box.x + ui.s(30), w = box.w - ui.s(60), y = box.y + ui.s(24);
         std::string title = "Nommer la révision " + std::to_string(selectedRev_);
@@ -1537,10 +1550,11 @@ private:
 
     void drawCreate() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 170});
         Rect box{ui.screenW() * 0.5f - ui.s(360), ui.screenH() * 0.5f - ui.s(260), ui.s(720), ui.s(520)};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         ui.pushId("projects/new");
         float x = box.x + ui.s(30), w = box.w - ui.s(60), y = box.y + ui.s(26);
         ui.label("Nouveau projet", {x, y + ui.s(14)}, 26, ui.theme().text, Align::Left, FontFace::Title, VAlign::Middle);
@@ -1591,10 +1605,11 @@ private:
 
     void drawConfirm() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 170});
         Rect box{ui.screenW() * 0.5f - ui.s(330), ui.screenH() * 0.5f - ui.s(130), ui.s(660), ui.s(260)};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().danger.withAlphaF(0.6f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().danger.withAlphaF(0.6f), ui.s(1.5f));
         ui.pushId("projects/confirm");
         std::string name = jstr(detail_, "name");
         std::string text = confirm_ == "delete"   ? "Supprimer définitivement « " + name + " » et toutes ses révisions ? Les copies locales des membres restent sur leurs ordinateurs."

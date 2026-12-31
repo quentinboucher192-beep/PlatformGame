@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstdio>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "game/online/Clans.h"
@@ -48,11 +50,12 @@ void OnlineUi::drawAvatar(const std::string& avatar, const std::string& playerId
     drawAvatarImage(avatar, playerId, dst);
     if (!avatarsOpenProfile || playerId.empty()) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     bool hovered = false;
     char key[96];
     std::snprintf(key, sizeof key, "avatar/%s/%d/%d", playerId.c_str(), static_cast<int>(dst.x), static_cast<int>(dst.y));
     if (ui.mouseClick(key, dst, &hovered)) g_.app.pushScene(makePlayerProfile(g_, playerId));
-    if (hovered) ui.r().drawRoundedRect(dst.expanded(ui.s(2)), dst.w * 0.5f, ui.theme().accent, std::max(1.0f, ui.s(2)));
+    if (hovered) art.rim(dst.expanded(ui.s(2)), dst.w * 0.5f, ui.theme().accent, std::max(1.0f, ui.s(2)));
 }
 
 void OnlineUi::drawAvatarImage(const std::string& avatar, const std::string& playerId, const Rect& dst) {
@@ -96,12 +99,13 @@ float OnlineUi::statusChipWidth(RecordStatus s, float height) const {
 
 void OnlineUi::drawStatusChip(RecordStatus s, Vec2 pos, float height) const {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     std::string text = recordStatusLabel(s);
     float w = statusChipWidth(s, height);
     Rect r{pos.x, pos.y, w, height};
     Color c = statusColor(s);
-    ui.r().fillRoundedRect(r, height * 0.5f, c.withAlphaF(0.18f));
-    ui.r().drawRoundedRect(r, height * 0.5f, c.withAlphaF(0.85f), std::max(1.0f, ui.s(1.2f)));
+    art.panel(r, height * 0.5f, c.withAlphaF(0.18f));
+    art.rim(r, height * 0.5f, c.withAlphaF(0.85f), std::max(1.0f, ui.s(1.2f)));
     ui.label(text, r.center(), height * 0.62f / ui.scale(), c, Align::Center, FontFace::Bold, VAlign::Middle);
 }
 
@@ -117,6 +121,7 @@ float OnlineUi::defaultConnectionTextRoom(UIContext& ui) { return ui.s(240) - ui
 
 void OnlineUi::drawConnection(Vec2 pos, float room) const {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     OnlineState st = g_.online.state();
     Color c = st == OnlineState::Online ? Color{120, 230, 140, 255}
               : st == OnlineState::Connecting ? Color{255, 179, 71, 255}
@@ -124,7 +129,7 @@ void OnlineUi::drawConnection(Vec2 pos, float room) const {
                                            : Color{140, 160, 185, 255};
     float pulse = st == OnlineState::Connecting ? 0.5f + 0.5f * std::sin(ui.time() * 6.0f) : 1.0f;
     ui.r().drawGlow(pos, ui.s(12), c.withAlphaF(0.5f * pulse));
-    ui.r().fillCircle(pos, ui.s(5), c.withAlphaF(pulse));
+    art.dot(pos, ui.s(5), c.withAlphaF(pulse));
     // 2.72: « En ligne - 25ms » once a round trip was measured (never a guess), else unchanged.
     std::string label = connectionLabel(st, g_.online.latencyMs());
     if (st == OnlineState::Online && g_.online.syncing()) label += " · synchronisation…";
@@ -149,6 +154,7 @@ void OnlineUi::clanTagLink(const std::string& key, const Json& player, const std
     const std::string bracket = clans::bracket(tag);
     if (shown.compare(0, bracket.size(), bracket) != 0) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float w;
     {
         i18n::Verbatim words;  // a tag is never translated
@@ -159,7 +165,7 @@ void OnlineUi::clanTagLink(const std::string& key, const Json& player, const std
     const Rect r{left.x, left.y - h * 0.5f, w, h};
     bool hovered = false;
     if (ui.mouseClick("clantag/" + key, r, &hovered)) g_.app.pushScene(makeClanByTag(g_, tag));
-    if (hovered) ui.r().fillRect({r.x, left.y + ui.s(size) * 0.55f, r.w, std::max(1.0f, ui.s(1.5f))}, Color{255, 210, 122, 255});
+    if (hovered) art.flat({r.x, left.y + ui.s(size) * 0.55f, r.w, std::max(1.0f, ui.s(1.5f))}, 0.0f, Color{255, 210, 122, 255});
 }
 
 bool OnlineUi::countryPicker(const std::string& id, const Rect& area, std::string& filter, std::string& code) {
@@ -229,10 +235,11 @@ float OnlineUi::countPillWidth(UIContext& ui, int count, float height, float fon
 }
 
 float OnlineUi::countPill(UIContext& ui, float right, float cy, int count, Color fill, Color text, float height, float fontSize) {
+    HudArt art(ui.r(), ui.app().resources());
     std::string t = count > 99 ? "99+" : std::to_string(std::max(0, count));
     float w = countPillWidth(ui, count, height, fontSize);
     Rect b{right - w, cy - ui.s(height) * 0.5f, w, ui.s(height)};
-    ui.r().fillRoundedRect(b, b.h * 0.5f, fill);
+    art.panel(b, b.h * 0.5f, fill);
     ui.label(t, b.center(), fontSize, text, Align::Center, FontFace::Bold, VAlign::Middle);
     return b.x;
 }
@@ -266,17 +273,18 @@ std::string presenceLabel(const std::string& presence, bool capital) {
 }
 
 void drawPresenceDot(UIContext& ui, Vec2 centre, float radius, const std::string& presence, float ring) {
-    ui.r().fillCircle(centre, radius + ring, Color{10, 14, 30, 255});
+    HudArt art(ui.r(), ui.app().resources());
+    art.dot(centre, radius + ring, Color{10, 14, 30, 255});
     if (presence != "hidden") {
-        ui.r().fillCircle(centre, radius, presenceDotColor(presence));
+        art.dot(centre, radius, presenceDotColor(presence));
         return;
     }
     // A grey disc crossed out: the player chose not to show whether they are there.
-    ui.r().fillCircle(centre, radius, Color{70, 78, 100, 255});
+    art.dot(centre, radius, Color{70, 78, 100, 255});
     const float a = radius * 0.5f, th = std::max(1.5f, radius * 0.34f);
     const Color cross{226, 230, 242, 255};
-    ui.r().drawLine({centre.x - a, centre.y - a}, {centre.x + a, centre.y + a}, cross, th);
-    ui.r().drawLine({centre.x - a, centre.y + a}, {centre.x + a, centre.y - a}, cross, th);
+    art.line({centre.x - a, centre.y - a}, {centre.x + a, centre.y + a}, th, cross);
+    art.line({centre.x - a, centre.y + a}, {centre.x + a, centre.y - a}, th, cross);
 }
 
 }  // namespace cosmic

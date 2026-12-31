@@ -344,7 +344,6 @@ Orbit orbitOf(float cx, float top, float u) { return {cx, top + 110.0f * u, 330.
 
 void TitleLogo::drawOrbit(UIContext& ui, float cx, float top, float u, float t, const Motion& m, bool back) {
     HudArt art(ui.r(), ui.app().resources());
-    Renderer& rd = ui.r();
     const Orbit o = orbitOf(cx, top, u);
     const int dots = m.particles <= 0 ? 60 : 120;
     for (int i = 0; i < dots; ++i) {
@@ -674,7 +673,6 @@ void PlanetBackdrop::drawNames(UIContext& ui, Vec2 c, float maxW, float fontRef,
 
 void Runner::draw(UIContext& ui, float x0, float x1, float novaX, float groundY, float u, float t, const Motion& m) {
     HudArt art(ui.r(), ui.app().resources());
-    Renderer& rd = ui.r();
     const float w = x1 - x0;
     art.gradientH({x0, groundY, w * 0.3f, 2.0f * u}, Color{94, 224, 255, 0}, Color{94, 224, 255, 178});
     art.gradientH({x0 + w * 0.3f, groundY, w * 0.7f, 2.0f * u}, Color{94, 224, 255, 178}, Color{94, 224, 255, 50});

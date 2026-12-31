@@ -19,6 +19,8 @@
 #include <vector>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "game/raid/RaidBranch.h"
@@ -44,6 +46,7 @@ struct NodeLook {
 
 /// A dashed rectangle (locked zones, the secret one): short segments along its sides.
 void dashedRect(Renderer& r, const Rect& b, Color c, float t, float dash) {
+    HudArt art(r);
     auto line = [&](Vec2 a, Vec2 z) {
         const Vec2 d = z - a;
         const float len = std::sqrt(d.x * d.x + d.y * d.y);
@@ -51,7 +54,7 @@ void dashedRect(Renderer& r, const Rect& b, Color c, float t, float dash) {
         const Vec2 u{d.x / len, d.y / len};
         for (float s = 0.0f; s < len; s += dash * 2.0f) {
             const float e = std::min(len, s + dash);
-            r.drawLine({a.x + u.x * s, a.y + u.y * s}, {a.x + u.x * e, a.y + u.y * e}, c, t);
+            art.line({a.x + u.x * s, a.y + u.y * s}, {a.x + u.x * e, a.y + u.y * e}, t, c);
         }
     };
     line({b.x, b.y}, {b.right(), b.y});
@@ -208,9 +211,10 @@ public:
 
     void drawMap(const Rect& panel) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
-        r.fillRoundedRect(panel, ui.s(18), Color{26, 12, 18, 235});
-        r.drawRoundedRect(panel, ui.s(18), Color{90, 42, 34, 255}, ui.s(1));
+        art.panel(panel, ui.s(18), Color{26, 12, 18, 235});
+        art.rim(panel, ui.s(18), Color{90, 42, 34, 255}, ui.s(1));
         // The maquette's coordinates (nodes 170 × 92 around x 110..1000, y 160..620): scaled to fit.
         const float k = std::min(panel.w / 1130.0f, panel.h / 760.0f);
         const Vec2 o{panel.x + (panel.w - 1130.0f * k) * 0.5f + 10.0f * k, panel.y + (panel.h - 760.0f * k) * 0.5f - 60.0f * k};
@@ -229,13 +233,13 @@ public:
             else if (open && (!groupsIn(jget<int>(a, "id", 0)).empty() || !groupsIn(jget<int>(b, "id", 0)).empty())) c = kOrange;
             const Vec2 pa = pos(a), pb = pos(b);
             if (open) {
-                r.drawLine(pa, pb, c, ui.s(4));
+                art.line(pa, pb, ui.s(4), c);
             } else {
                 const Vec2 d = pb - pa;
                 const float len = std::sqrt(d.x * d.x + d.y * d.y);
                 for (float s = 0.0f; s < len; s += ui.s(16)) {
                     const float e2 = std::min(len, s + ui.s(8));
-                    r.drawLine({pa.x + d.x * s / len, pa.y + d.y * s / len}, {pa.x + d.x * e2 / len, pa.y + d.y * e2 / len}, c, ui.s(4));
+                    art.line({pa.x + d.x * s / len, pa.y + d.y * s / len}, {pa.x + d.x * e2 / len, pa.y + d.y * e2 / len}, ui.s(4), c);
                 }
             }
         }
@@ -249,10 +253,10 @@ public:
             bool hovered = false;
             if (ui.hotspot("zone" + std::to_string(id), box, &hovered)) selected_ = id;
             if (ui.focused("zone" + std::to_string(id))) selected_ = id;
-            r.fillRoundedRect(box.expanded(ui.s(4)), ui.s(18), l.edge.withAlpha(selected_ == id ? 90 : 40));
-            r.fillRoundedRect(box, ui.s(14), l.fill);
+            art.panel(box.expanded(ui.s(4)), ui.s(18), l.edge.withAlpha(selected_ == id ? 90 : 40));
+            art.panel(box, ui.s(14), l.fill);
             if (l.dashed) dashedRect(r, box, l.edge, ui.s(2.5f), ui.s(7));
-            else r.drawRoundedRect(box, ui.s(14), l.edge, ui.s(selected_ == id || hovered ? 3.5f : 2.5f));
+            else art.rim(box, ui.s(14), l.edge, ui.s(selected_ == id || hovered ? 3.5f : 2.5f));
             const float pad = ui.s(9), iw = box.w - pad * 2;
             const float size = std::max(10.0f, 15.0f * std::min(1.0f, k / ui.s(1.0f)));
             const float nwid = fit(ui, std::to_string(id), {box.right() - pad, box.y + pad + ui.s(8)}, size * 0.8f, iw * 0.2f, kGold, FontFace::Bold, Align::Right).x;
@@ -300,9 +304,9 @@ public:
 
     void drawAside(const Rect& r) {
         UIContext& ui = g_.ui;
-        Renderer& rr = ui.r();
-        rr.fillRoundedRect(r, ui.s(16), Color{22, 14, 24, 245});
-        rr.drawRoundedRect(r, ui.s(16), Color{90, 42, 34, 255}, ui.s(1));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(16), Color{22, 14, 24, 245});
+        art.rim(r, ui.s(16), Color{90, 42, 34, 255}, ui.s(1));
         const Json& z = zoneJson(selected_);
         if (!z.is_object()) return;
         const float pad = ui.s(16), x = r.x + pad, w = r.w - pad * 2;
@@ -391,7 +395,7 @@ public:
             }
             h = std::min(h, bottom - y);
             const Rect box{x, y, w, h};
-            rr.fillRoundedRect(box, ui.s(12), Color{36, 20, 26, 255});
+            art.panel(box, ui.s(12), Color{36, 20, 26, 255});
             fit(ui, title, {x + ui.s(12), y + ui.s(12) + ui.s(9)}, 14, w - ui.s(24), kGold, FontFace::Bold);
             float ry = y + ui.s(12) + ui.s(24);
             for (size_t i = 0; i < rows.size(); ++i) {

@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <optional>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Easing.h"
 #include "game/GameServices.h"
 #include "game/gameplay/InputFrame.h"
@@ -56,6 +58,7 @@ void PowerChoiceScene::answer(uint8_t choice) {
 void PowerChoiceScene::render(float /*alpha*/) {
     UIContext& ui = g_.ui;
     ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+    HudArt art(ui.r(), ui.app().resources());
     GameWorld* w = game_.world();
     const GameWorld::PowerOffer* offer = offerOf(w, game_.offerSeat());
     const PowerDefinition* def = offer ? g_.content.power(offer->powerId) : nullptr;
@@ -69,7 +72,7 @@ void PowerChoiceScene::render(float /*alpha*/) {
         return;
     }
     float k = std::min(1.0f, t_ / 0.22f);
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{3, 5, 12, 255}.withAlphaF(0.72f * k));
     const auto& powers = w->playerAt(offer->player).powers();  // 2.75: the player it was offered to (a raid: any seat)
     int n = static_cast<int>(powers.size());
     // One PC with several players: only the pad of the player offered drives the window (the keyboard, the mouse
@@ -112,15 +115,15 @@ void PowerChoiceScene::render(float /*alpha*/) {
     h0 = std::min(h0, ui.screenH() - ui.s(20));
     Rect panel{(ui.screenW() - w0) * 0.5f, (ui.screenH() - h0) * 0.5f + (1.0f - applyEase(Ease::OutCubic, k)) * ui.s(30), w0, h0};
     ui.panel(panel, true, 18);
-    ui.r().drawRoundedRect(panel, ui.s(18), def->color.withAlpha(170), ui.s(2));
+    art.rim(panel, ui.s(18), def->color.withAlpha(170), ui.s(2));
 
     // The new power, and how it is used: its own key in this level (2.31: whatever the slot it
     // takes), or (dashed gold frame) its move / « passif ».
     float x = panel.x + ui.s(40), y = panel.y + ui.s(34);
     Rect icon{x, y, ui.s(84), ui.s(84)};
-    ui.r().fillRoundedRect(icon, ui.s(14), {7, 11, 24, 255});
+    art.panel(icon, ui.s(14), {7, 11, 24, 255});
     if (newFree) Glyphs::drawFreePowerFrame(ui, icon, ui.s(14), ui.s(2.5f));
-    else ui.r().drawRoundedRect(icon, ui.s(14), def->color, ui.s(2));
+    else art.rim(icon, ui.s(14), def->color, ui.s(2));
     ui.icon("ui/icons_powers.png", def->icon, 32, icon.expanded(-ui.s(10)));
     const float tx = panel.x + textX0;
     const std::string title = "NOUVEAU POUVOIR : " + def->name;
@@ -165,9 +168,9 @@ void PowerChoiceScene::render(float /*alpha*/) {
         Rect ic{card.center().x - ui.s(30), card.y + ui.s(22), ui.s(60), ui.s(60)};
         const PowerTriggerInfo use = powerTriggerInfo(pw);
         const bool free = use.kind != PowerTrigger::SlotKey;
-        ui.r().fillRoundedRect(ic, ui.s(10), {7, 11, 24, 255});
+        art.panel(ic, ui.s(10), {7, 11, 24, 255});
         if (free) Glyphs::drawFreePowerFrame(ui, ic, ui.s(10), ui.s(2), st.enabled ? 1.0f : 0.4f);
-        else ui.r().drawRoundedRect(ic, ui.s(10), pd.color.withAlpha(st.enabled ? 255 : 90), ui.s(2));
+        else art.rim(ic, ui.s(10), pd.color.withAlpha(st.enabled ? 255 : 90), ui.s(2));
         ui.icon("ui/icons_powers.png", pd.icon, 32, ic.expanded(-ui.s(8)), st.enabled ? Color::white() : Color{110, 120, 140, 255});
         float fs = ui.fitFont(pd.name, FontFace::Bold, 21, cardW - ui.s(20));
         ui.label(pd.name, {card.center().x, ic.bottom() + ui.s(12)}, fs, st.enabled ? ui.theme().text : ui.theme().textDim, Align::Center,

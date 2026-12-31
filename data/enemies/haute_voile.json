@@ -10,10 +10,10 @@
     34
   ],
   "scale": 1.0,
-  "contactDamage": 1,
-  "hp": 36,
-  "speed": 70,
-  "chaseSpeedMultiplier": 1.2,
+  "contactDamage": 2,
+  "hp": 52,
+  "speed": 94,
+  "chaseSpeedMultiplier": 1.5,
   "flying": true,
   "knockbackResist": 1,
   "detectionRange": 340,
@@ -30,24 +30,26 @@
       "id": "grande_traversee",
       "name": "Grande traversée",
       "type": "charge",
-      "damage": 1,
+      "damage": 2,
       "range": 320,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 2.0,
       "recover": 0.5,
-      "cooldown": 3.0,
+      "cooldown": 1.95,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "lungeSpeed": 130,
-      "knockback": 200
+      "knockback": 200,
+      "weight": 2.0,
+      "poison": 6.0
     },
     {
       "id": "lacher_de_pepins",
       "name": "Lâcher de pépins",
       "type": "arc",
-      "damage": 1,
+      "damage": 2,
       "range": 360,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 0.55,
       "recover": 0.45,
       "cooldown": 2.8,
@@ -62,15 +64,16 @@
       "knockback": 140,
       "projectile": "pepin_voile",
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "poison": 5.0
     },
     {
       "id": "volees_de_lames",
       "name": "Volées de lames",
       "type": "projectile",
-      "damage": 1,
+      "damage": 2,
       "range": 340,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 0.6,
       "recover": 0.5,
       "cooldown": 3.4,
@@ -93,16 +96,18 @@
       "id": "claquement_de_voile",
       "name": "Claquement de voile",
       "type": "slam",
-      "damage": 1,
+      "damage": 2,
       "range": 70,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 0.45,
       "recover": 0.6,
-      "cooldown": 2.8,
+      "cooldown": 1.82,
       "telegraphAnim": "telegraph_claquement",
       "attackAnim": "claquement",
       "projectileSpeed": 120,
-      "knockback": 220
+      "knockback": 220,
+      "weight": 2.0,
+      "poison": 6.0
     }
   ],
   "powers": {
@@ -145,7 +150,7 @@
   "boss": {
     "title": "HAUTE-VOILE, CELLE QUI NE SE POSE JAMAIS",
     "barColor": "#ff7cc0",
-    "enrageTime": 70,
+    "enrageTime": 60,
     "phases": [
       {
         "name": "Au long cours",
@@ -170,9 +175,9 @@
           "volees_de_lames",
           "claquement_de_voile"
         ],
-        "speedMultiplier": 1.1,
-        "cooldownMultiplier": 0.9,
-        "combo": 1,
+        "speedMultiplier": 1.25,
+        "cooldownMultiplier": 0.765,
+        "combo": 2,
         "telegraphMultiplier": 1.1,
         "lightColor": "#ffe0f2",
         "enterText": "La voile de Haute-Voile se tend : gare à qui saute dessous !"

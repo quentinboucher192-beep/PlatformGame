@@ -5,6 +5,8 @@
 #include <cmath>
 #include <map>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -65,14 +67,9 @@ std::string dateOf(const Review& r) {
 namespace raidreviewsui {
 
 void drawStar(UIContext& ui, Vec2 c, float r, float fill, Color on, Color off) {
-    std::array<Vec2, 10> p;
-    for (int k = 0; k < 10; ++k) {
-        const float a = -kPi * 0.5f + static_cast<float>(k) * kPi / 5.0f;
-        const float rr = k % 2 == 0 ? r : r * 0.45f;
-        p[static_cast<size_t>(k)] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
+    HudArt art(ui.r(), ui.app().resources());
     auto shape = [&](Color col) {
-        for (size_t k = 0; k < 10; ++k) ui.r().fillTriangle(c, p[k], p[(k + 1) % 10], col);
+        art.sprite("etoile", c, r * 64.0f / 30.0f, col);  // tips at 30 px of its 64 px frame
     };
     fill = std::clamp(fill, 0.0f, 1.0f);
     if (fill < 1.0f) shape(off);
@@ -388,9 +385,10 @@ float RaidReviewsPanel::itemsHeight(float w, bool loggedIn) {
 
 void RaidReviewsPanel::drawItem(const Review& r, const raidreviewsui::ItemLayout& L) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const bool mine = r.mine && mode_ == Mode::Player;
-    ui.r().fillRoundedRect(L.card, ui.s(10), mine ? kMineCard : kCard);
-    if (mine) ui.r().drawRoundedRect(L.card, ui.s(10), kGold.withAlphaF(0.7f), ui.s(1.2f));
+    art.panel(L.card, ui.s(10), mine ? kMineCard : kCard);
+    if (mine) art.rim(L.card, ui.s(10), kGold.withAlphaF(0.7f), ui.s(1.2f));
     raidreviewsui::drawStars(ui, L.stars.x, L.stars.center().y, 16, r.stars, kStarOn, kStarOff);
     fit(ui, L.nameText, {L.name.x, L.name.center().y}, 15, L.name.w, mine ? kGold : kText, FontFace::Bold, Align::Left, !mine);
     if (!L.body.empty()) drawLines(ui, L.body, {L.card.x + ui.s(12), L.bodyY}, 15, L.bodyLineH, kText);
@@ -418,9 +416,10 @@ void RaidReviewsPanel::drawItem(const Review& r, const raidreviewsui::ItemLayout
 
 void RaidReviewsPanel::draw(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.pushId("reviews");
-    ui.r().fillRoundedRect(r, ui.s(14), kPanel);
-    ui.r().drawRoundedRect(r, ui.s(14), kBorder, ui.s(1.2f));
+    art.panel(r, ui.s(14), kPanel);
+    art.rim(r, ui.s(14), kBorder, ui.s(1.2f));
     const float x = r.x + ui.s(14), w = r.w - ui.s(28);
     const bool admin = mode_ == Mode::Admin;
     const bool logged = g_.online.loggedIn();
@@ -486,6 +485,7 @@ void RaidReviewsPanel::draw(const Rect& r) {
 void RaidReviewsPanel::drawModal() {
     if (modal_ == Modal::None) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.dim(Color{2, 4, 12, 175});
     ui.pushId("reviews/editor");
     bool close = false;
@@ -496,8 +496,8 @@ void RaidReviewsPanel::drawModal() {
             ui.setFocus("star/" + std::to_string(std::max(0, stars_ - 1)));
             focusStars_ = false;
         }
-        ui.r().fillRoundedRect(L.box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(L.box, ui.s(18), kOrange.withAlphaF(0.7f), ui.s(1.5f));
+        art.panel(L.box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(L.box, ui.s(18), kOrange.withAlphaF(0.7f), ui.s(1.5f));
         fit(ui, L.titleText, {L.title.x, L.title.center().y}, 26, L.title.w, kText, FontFace::Title);
         drawLines(ui, L.intro, {L.title.x, L.introY}, 16, L.introLineH, ui.theme().textDim);
         fit(ui, "Votre note · ← → ou stick pour choisir, Entrée ou A", {L.caption.x, L.caption.center().y}, 15, L.caption.w, ui.theme().textDim);
@@ -516,7 +516,7 @@ void RaidReviewsPanel::drawModal() {
         const int shown = hoverStar >= 0 ? hoverStar + 1 : stars_;
         for (int i = 0; i < raidreviews::kMaxStars; ++i) {
             const Rect& sr = L.stars[static_cast<size_t>(i)];
-            if (focusedStar == i && !ui.usingPointer()) ui.r().drawRoundedRect(sr.expanded(ui.s(2)), ui.s(10), ui.theme().accent, ui.s(2));
+            if (focusedStar == i && !ui.usingPointer()) art.rim(sr.expanded(ui.s(2)), ui.s(10), ui.theme().accent, ui.s(2));
             raidreviewsui::drawStar(ui, sr.center(), sr.w * 0.42f, i < shown ? 1.0f : 0.0f, kStarOn, kStarOff);
         }
         const std::string word = shown > 0 ? std::to_string(shown) + " / 5 · " + raidreviews::starsWord(shown) : std::string("Choisissez une note");
@@ -527,7 +527,7 @@ void RaidReviewsPanel::drawModal() {
             Align::Right);
         // Room for the longest comment in bytes (4 per character at most); the counter says when it is too long.
         ui.textField("text", L.field, text_, "Votre commentaire (facultatif)", static_cast<size_t>(raidreviews::kMaxText) * 4);
-        ui.r().fillRoundedRect(L.preview, ui.s(10), Color{18, 24, 54, 235});
+        art.panel(L.preview, ui.s(10), Color{18, 24, 54, 235});
         if (!L.previewLines.empty())
             drawLines(ui, L.previewLines, {L.preview.x + ui.s(12), L.preview.y + ui.s(8)}, 15, L.previewLineH, kText);
         else
@@ -565,8 +565,8 @@ void RaidReviewsPanel::drawModal() {
         const float textH = static_cast<float>(lines.size()) * ui.s(24);
         const float h = ui.s(30) + textH + ui.s(16) + (del ? 0.0f : ui.s(42) + ui.s(14)) + ui.s(24) + ui.s(10) + ui.s(46) + ui.s(26);
         const Rect box{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f, w, h};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().danger.withAlphaF(0.7f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().danger.withAlphaF(0.7f), ui.s(1.5f));
         const float x = box.x + ui.s(30);
         float y = box.y + ui.s(30);
         y += drawLines(ui, lines, {x, y}, 17, ui.s(24), kText) + ui.s(16);

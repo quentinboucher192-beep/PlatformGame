@@ -65,7 +65,8 @@
         0,
         -20
       ],
-      "sound": "sounds/fireball.wav"
+      "sound": "sounds/fireball.wav",
+      "burn": 1.2
     }
   ],
   "powers": {

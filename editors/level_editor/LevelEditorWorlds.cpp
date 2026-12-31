@@ -7,6 +7,7 @@
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
@@ -200,15 +201,15 @@ void LevelEditorScene::modalWorld(const Rect& c) {
 }
 
 void LevelEditorScene::drawWorldVeil(const WorldView& view, const Rect& vp) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     const int a = activeWorld();
     if (a < 0) return;
-    Renderer& r = g_.ui.r();
     const Rect w = level_.worldRect(static_cast<size_t>(a));
     const Vec2 tl = view.toScreen({w.x, w.y}), br = view.toScreen({w.right(), w.bottom()});
     const Color veil{6, 8, 18, 200};
-    if (tl.x > vp.x) r.fillRect({vp.x, vp.y, std::min(tl.x, vp.right()) - vp.x, vp.h}, veil);
-    if (br.x < vp.right()) r.fillRect({std::max(br.x, vp.x), vp.y, vp.right() - std::max(br.x, vp.x), vp.h}, veil);
-    r.drawRect({tl.x, tl.y, br.x - tl.x, br.y - tl.y}, Color{94, 224, 255, 140}, 2.0f);
+    if (tl.x > vp.x) art.flat({vp.x, vp.y, std::min(tl.x, vp.right()) - vp.x, vp.h}, 0.0f, veil);
+    if (br.x < vp.right()) art.flat({std::max(br.x, vp.x), vp.y, vp.right() - std::max(br.x, vp.x), vp.h}, 0.0f, veil);
+    art.rim({tl.x, tl.y, br.x - tl.x, br.y - tl.y}, 0.0f, Color{94, 224, 255, 140}, 2.0f);
 }
 
 }  // namespace cosmic

@@ -9,6 +9,8 @@
 #include <map>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/online/CommentsPanel.h"
 #include "ui/online/OnlineWidgets.h"
@@ -60,11 +62,12 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 10, 205});
         float W = std::min(ui.screenW() - ui.s(60), ui.s(1500)), H = std::min(ui.screenH() - ui.s(60), ui.s(980));
         box_ = {(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
-        ui.r().fillRoundedRect(box_, ui.s(18), Color{9, 14, 32, 248});
-        ui.r().drawRoundedRect(box_, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box_, ui.s(18), Color{9, 14, 32, 248});
+        art.rim(box_, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         const bool modal = comments_.modal();
         ui.inputEnabled = !modal;
         ui.pushId("thread");
@@ -83,8 +86,8 @@ public:
         if (race_) drawAttempt(left);
         else if (run_) drawRun(left);
         else drawLevel(left);
-        ui.r().fillRoundedRect(right, ui.s(14), Color{8, 13, 30, 220});
-        ui.r().drawRoundedRect(right, ui.s(14), ui.theme().border, ui.s(1.2f));
+        art.panel(right, ui.s(14), Color{8, 13, 30, 220});
+        art.rim(right, ui.s(14), ui.theme().border, ui.s(1.2f));
         comments_.draw(right);
         ui.popId();
         ui.inputEnabled = true;
@@ -149,15 +152,16 @@ private:
 
     void drawLevel(const Rect& col) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float x = col.x, y = col.y, w = col.w;
         Rect th{x, y, w, w * 9.0f / 16.0f};
         if (TexturePtr t = thumbnail()) {
             ui.r().drawTexture(*t, nullptr, th);
         } else {
-            ui.r().fillRect(th, Color{20, 30, 56, 255});
+            art.flat(th, 0.0f, Color{20, 30, 56, 255});
             ui.label("Niveau non installé", th.center(), 16, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
         }
-        ui.r().drawRect(th, ui.theme().border, ui.s(1));
+        art.rim(th, 0.0f, ui.theme().border, ui.s(1));
         y = th.bottom() + ui.s(12);
         y = drawLevelHeader(x, y, w);
         ui.separator({x, y + ui.s(4)}, w);
@@ -241,6 +245,7 @@ private:
     /// its replay. Every line fitted to the column.
     void drawAttempt(const Rect& col) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float x = col.x, y = col.y, w = col.w;
         const Json& a = comments_.subject();
         if (a.is_object())
@@ -271,7 +276,7 @@ private:
             name = ui.elide(name, FontFace::Bold, ns.fontSize, w - ui.s(28));
             const float bw = std::min(w, ui.text().measure(name, FontFace::Bold, ui.s(ns.fontSize)).x + ui.s(28));
             if (ui.button("player" + std::to_string(k++), {x, y, bw, ui.s(34)}, name, ns)) g_.app.pushScene(makePlayerProfile(g_, pid));
-            if (!myId.empty() && pid == myId) ui.r().fillRect({x + ui.s(6), y + ui.s(31), bw - ui.s(12), ui.s(2)}, ui.theme().accent);
+            if (!myId.empty() && pid == myId) art.flat({x + ui.s(6), y + ui.s(31), bw - ui.s(12), ui.s(2)}, 0.0f, ui.theme().accent);
             y += ui.s(40);
         }
         y += ui.s(4);

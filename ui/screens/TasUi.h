@@ -37,7 +37,7 @@ inline constexpr Color kTasCard{46, 60, 14, 235};   // its cards (a gradient to 
 inline constexpr Color kBehind{255, 176, 138, 255};
 
 /// The machine's diamond: a square on its point, centred on `c`, `size` wide, filled faintly.
-void diamond(Renderer& r, Vec2 c, float size, float line, float alpha = 1.0f);
+void diamond(UIContext& ui, Vec2 c, float size, float line, float alpha = 1.0f);
 /// The machine's ghost (world space, the view set): its own look — a luminous lime outline, scan lines
 /// that run down it, barely filled — never one of the players' tinted silhouettes (shape and tag, not the
 /// colour alone). `src` / `dst`: its animation frame; `viewScale`: the view's (the outline's width).

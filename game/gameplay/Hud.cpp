@@ -336,10 +336,13 @@ int heartsOf(const GameWorld& w) { return w.player().maxHealth(); }
 /// 2.155: riding, the creature's health and endurance under the energy bar: their height (0 on foot).
 /// Simulation 50: the lava suit's reserve shows while it is not full (spent in the lava, filling again out of it).
 bool suitRow(const Player& p) { return p.lavaSuit && p.lavaReserve() < kLavaReserve - 1e-3f; }
-/// The rows under the energy bar: a mount's two (health, endurance), the Hélico's rotor, the lava suit's reserve.
+/// Simulation 57: what a blow left on her (poison, burn, slow, paralysis): a row of icons with their time left.
+bool afflictionRow(const Player& p) { return p.alive() && (p.poisoned() || p.burning() || p.slowed() || p.stunned()); }
+/// The rows under the energy bar: a mount's two (health, endurance), the Hélico's rotor, the lava suit's reserve, then the
+/// row of what is on her (a taller one: its icons).
 float mountRows(const Player& p, float s12, float s8) {
     const int rows = (p.mounted() ? 2 : (p.forme() == outremonde::Forme::Helico ? 1 : 0)) + (suitRow(p) ? 1 : 0);
-    return static_cast<float>(rows) * (s12 + s8);
+    return static_cast<float>(rows) * (s12 + s8) + (afflictionRow(p) ? s12 * 2.0f + s8 : 0.0f);
 }
 float heartSize(int hearts) { return hearts > 12 ? 30.0f : (hearts > 8 ? 36.0f : 44.0f); }
 /// 2.203: up to 15 hearts on one row as before; more (L'Outremonde goes to 50) wrap ten by ten.
@@ -598,7 +601,6 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
     Rect frame{x + S(4), y + heartsBlock(hearts, hs, S(4)).y + S(12), bw, bh};
     ui.icon(kHudIcons, Energy, 16, {frame.x - S(2), frame.center().y - S(14), S(28), S(28)});
     frame.x += S(32);
-    Renderer& r = ui.r();
     art.panel(frame.expanded(S(2)), S(6), {6, 10, 22, 200});
     float fillK = std::clamp(shownEnergy / p.config().maxEnergy, 0.0f, 1.0f);
     float kReal = std::clamp(p.energy / p.config().maxEnergy, 0.0f, 1.0f);
@@ -657,6 +659,39 @@ void Hud::drawVitalsOf(UIContext& ui, const Player& p, float shownHealth, float 
         art.gauge(fl, S(4), {255, 200, 110, 255}, {230, 90, 30, 255});
         if (left < 0.25f && p.inLava) art.flat(fl, S(4), Color{255, 77, 109, static_cast<uint8_t>(90 + 70 * std::sin(time_ * 10))});
         art.rim(fr.expanded(S(2)), S(5), {255, 255, 255, 70}, S(1.2f));
+    }
+    if (afflictionRow(p)) {
+        // Simulation 57: what is on her, each its animated icon (ui/afflictions.png) and its seconds left, on the last row
+        // (vitalsSize counts it); measured, and all of it smaller when the row would be wider than the vitals.
+        struct Item {
+            int cell;
+            float left;
+            Color color;
+        };
+        std::vector<Item> items;
+        if (p.poisoned()) items.push_back({0, p.poisonLeft(), {150, 250, 130, 255}});
+        if (p.burning()) items.push_back({4, p.burnLeft(), {255, 190, 80, 255}});
+        if (p.slowed()) items.push_back({8, p.slowLeft(), {170, 220, 255, 255}});
+        if (p.stunned()) items.push_back({12, p.stunLeft(), {255, 235, 120, 255}});
+        const int before = (p.mounted() ? 2 : (p.forme() == outremonde::Forme::Helico ? 1 : 0)) + (suitRow(p) ? 1 : 0);
+        const float rowY = frame.bottom() + S(10) + static_cast<float>(before) * (S(12) + S(8));
+        const float room = std::max(heartsBlock(hearts, hs, S(4)).x, frame.right() - x);
+        std::vector<std::string> texts;
+        float total = 0.0f;
+        for (const Item& it : items) {
+            texts.push_back(std::to_string(static_cast<int>(std::ceil(it.left))) + " s");
+            total += S(24) + S(4) + ui.text().measure(texts.back(), FontFace::Bold, S(16)).x + S(12);
+        }
+        const float kk = total > room && total > 0.0f ? room / total : 1.0f;
+        const int frameNo = static_cast<int>(time_ * 6.0f) % 4;
+        float xx = x;
+        for (size_t i = 0; i < items.size(); ++i) {
+            const float is = S(24) * kk;
+            ui.icon("ui/afflictions.png", items[i].cell + frameNo, 16, {xx, rowY + (S(24) - is) * 0.5f, is, is});
+            xx += is + S(4) * kk;
+            ui.label(texts[i], {xx, rowY + S(12)}, 16.0f * k * kk, items[i].color, Align::Left, FontFace::Bold, VAlign::Middle);
+            xx += ui.text().measure(texts[i], FontFace::Bold, S(16) * kk).x + S(12) * kk;
+        }
     }
 }
 
@@ -1005,6 +1040,7 @@ void Hud::drawAmbush(UIContext& ui, GameWorld& w, const Place& p) {
 }
 
 void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settings) {
+    HudArt art(ui.r(), ui.app().resources());
     struct Chip {
         std::string text;
         Color color;
@@ -1093,10 +1129,10 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
     const float pulse = 0.5f + 0.5f * std::sin(time_ * 5.0f);
     for (size_t i = 0; i < chips.size(); ++i) {
         const Rect r{at.x, at.y, widths[i], h};
-        ui.r().fillRoundedRect(r, h * 0.5f, Color{14, 8, 26, 215});
-        ui.r().drawRoundedRect(r, h * 0.5f, chips[i].color.withAlpha(static_cast<uint8_t>(120 + 100 * pulse)), ui.s(1.5f));
+        art.panel(r, h * 0.5f, Color{14, 8, 26, 215});
+        art.rim(r, h * 0.5f, chips[i].color.withAlpha(static_cast<uint8_t>(120 + 100 * pulse)), ui.s(1.5f));
         ui.r().drawGlow({r.x + pad + dot * 0.5f, r.center().y}, dot * 1.6f, chips[i].color.withAlpha(static_cast<uint8_t>(90 + 80 * pulse)));
-        ui.r().fillCircle({r.x + pad + dot * 0.5f, r.center().y}, dot * 0.5f, chips[i].color);
+        art.dot({r.x + pad + dot * 0.5f, r.center().y}, dot * 0.5f, chips[i].color);
         const float bar = chips[i].gauge >= 0.0f ? barW + pad : 0.0f;
         const float room = r.w - pad * 3.0f - dot - bar;
         TextStyle st = style(ui, sizes[i], chips[i].color, FontFace::Bold, Align::Left, VAlign::Middle);
@@ -1105,7 +1141,7 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
             // The gauge, at the right end of the chip: ten segments, amber to red; nearly full, it pulses.
             const float g = std::clamp(chips[i].gauge, 0.0f, 1.0f);
             const Rect gr{r.right() - pad - barW, r.center().y - ui.s(7), barW, ui.s(14)};
-            ui.r().fillRoundedRect(gr, ui.s(3), Color{40, 30, 26, 230});
+            art.panel(gr, ui.s(3), Color{40, 30, 26, 230});
             const int seg = 10;
             const float sw = (gr.w - ui.s(2) * (seg + 1)) / seg;
             for (int k = 0; k < seg; ++k) {
@@ -1114,7 +1150,7 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
                 Color c{255, static_cast<uint8_t>(210 - 150 * u), static_cast<uint8_t>(70 - 40 * u), 255};
                 if (!lit) c = Color{58, 44, 36, 255};
                 else if (g > 0.75f) c = c.withAlpha(static_cast<uint8_t>(170 + 85 * pulse));
-                ui.r().fillRect({gr.x + ui.s(2) + (sw + ui.s(2)) * k, gr.y + ui.s(2), sw, gr.h - ui.s(4)}, c);
+                art.flat({gr.x + ui.s(2) + (sw + ui.s(2)) * k, gr.y + ui.s(2), sw, gr.h - ui.s(4)}, 0.0f, c);
             }
         }
         at.y += h + ui.s(8);
@@ -1426,7 +1462,6 @@ void Hud::drawBoss(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     if (!b || !b->alive()) return;
     float bw = S(900), bh = S(22);
     Rect bar{o.x - bw * 0.5f, o.y, bw, bh};
-    Renderer& r = ui.r();
     art.panel(bar.expanded(S(4)), S(8), {6, 8, 18, 220});
     art.gauge({bar.x, bar.y, bar.w * bossBarDelayed_, bar.h}, S(6), {255, 230, 230, 200}, {255, 230, 230, 200});
     art.gauge({bar.x, bar.y, bar.w * b->hpRatio(), bar.h}, S(6), {255, 120, 140, 255}, {163, 18, 58, 255});

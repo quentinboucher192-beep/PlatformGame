@@ -11,6 +11,7 @@
 #include <chrono>
 #include <ctime>
 
+#include "engine/rendering/HudArt.h"
 #include "editors/level_editor/LevelEditorScene.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
@@ -894,8 +895,9 @@ void LevelEditorScene::drawFileExplorer(const Rect& r) {
 
 void LevelEditorScene::drawFilePreview(const Rect& r, const explorer::Item& item) {
     UIContext& ui = g_.ui;
-    ui.r().fillRoundedRect(r, ui.s(8), Color{16, 24, 48, 240});
-    ui.r().drawRoundedRect(r, ui.s(8), ui.theme().border, std::max(1.0f, ui.s(1)));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(r, ui.s(8), Color{16, 24, 48, 240});
+    art.rim(r, ui.s(8), ui.theme().border, std::max(1.0f, ui.s(1)));
     const float pad = ui.s(8);
     // Its picture (or its colour), as wide as 16:10 of the card's height allows.
     const float th = r.h - 2.0f * pad, tw = std::min(th * 1.6f, r.w * 0.42f);
@@ -904,19 +906,19 @@ void LevelEditorScene::drawFilePreview(const Rect& r, const explorer::Item& item
     fs::path file = item.section == "trash" ? trashDir() / item.ref : (e ? e->path : fs::path{});
     TexturePtr tex = nullptr;
     if (item.section == "trash" || (e && e->source == ContentSource::User)) tex = thumbnailOf(thumbOf(file));
-    ui.r().fillRoundedRect(pic, ui.s(6), Color{6, 10, 22, 255});
+    art.panel(pic, ui.s(6), Color{6, 10, 22, 255});
     if (tex && tex->width() > 0 && tex->height() > 0) {
         const float k = std::min(pic.w / static_cast<float>(tex->width()), pic.h / static_cast<float>(tex->height()));
         const float w = static_cast<float>(tex->width()) * k, h = static_cast<float>(tex->height()) * k;
         ui.r().drawTexture(*tex, nullptr, {pic.center().x - w * 0.5f, pic.center().y - h * 0.5f, w, h});
     } else {
         const Color c = item.accent.a ? item.accent : ui.theme().accent;
-        ui.r().fillRoundedRect(pic.expanded(-ui.s(10)), ui.s(4), c.withAlphaF(0.18f));
+        art.panel(pic.expanded(-ui.s(10)), ui.s(4), c.withAlphaF(0.18f));
         const std::string none = "Pas de vignette";
         const float fs = ui.fitFont(none, FontFace::Body, 13, pic.w - ui.s(12), 0.6f);
         ui.label(ui.elide(none, FontFace::Body, fs, pic.w - ui.s(12)), pic.center(), fs, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
     }
-    ui.r().drawRoundedRect(pic, ui.s(6), ui.theme().border, std::max(1.0f, ui.s(1)));
+    art.rim(pic, ui.s(6), ui.theme().border, std::max(1.0f, ui.s(1)));
     // Its facts, one line each, measured to the room at the right of the picture.
     const float x = pic.right() + ui.s(10), room = r.right() - pad - x;
     if (room < ui.s(40)) return;
@@ -973,8 +975,9 @@ void LevelEditorScene::drawFilePreview(const Rect& r, const explorer::Item& item
 
 void LevelEditorScene::drawDocTabs(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {9, 13, 28, 255});
-    ui.r().fillRect({r.x, r.bottom() - 1, r.w, 1}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {9, 13, 28, 255});
+    art.flat({r.x, r.bottom() - 1, r.w, 1}, 0.0f, ui.theme().border);
     if (!multiDoc()) {
         // One document here (a live project, a campaign revision): its name and its state.
         const std::string state = campaignMode_ ? (dirty_ ? "révision en cours" : "révision en ligne")
@@ -1011,10 +1014,11 @@ void LevelEditorScene::drawDocTabs(const Rect& r) {
 
 void LevelEditorScene::drawLeftColumn(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (r.w <= 0.0f) return;
     const bool ex = multiDoc() && layout_.shown("panel.explorer", true), st = layout_.shown("panel.structure", true);
-    ui.r().fillRect(r, {12, 16, 32, 245});
-    ui.r().fillRect({r.right() - 1, r.y, 1, r.h}, ui.theme().border);
+    art.flat(r, 0.0f, {12, 16, 32, 245});
+    art.flat({r.right() - 1, r.y, 1, r.h}, 0.0f, ui.theme().border);
     const Rect inner{r.x + ui.s(10), r.y + ui.s(8), r.w - ui.s(20), r.h - ui.s(10)};
     if (ex && st) {
         // The explorer above, the structure under it, a handle between them (its height kept).

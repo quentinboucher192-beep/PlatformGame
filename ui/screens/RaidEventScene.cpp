@@ -30,6 +30,8 @@
 #include <vector>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
 #include "game/online/Clans.h"
@@ -214,6 +216,7 @@ private:
     // ---------------------------------------------------------------- left
     void drawLeft(const Rect& left, float pillsX) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const raids::Event e = raids::parseEvent(at(data_, "event"));
         const int64_t now = nowUtc(skew_);
         const raids::State st = raids::stateAt(e, now);
@@ -266,7 +269,7 @@ private:
             // phase 3: its gigaboss Pyroclast, and the results of the raid (validated).
             const bool running = st == raids::State::Running;
             const Rect band{left.x, y, left.w, ui.s(54)};
-            ui.r().fillRoundedRect(band, ui.s(10), running ? Color{122, 26, 26, 235} : Color{36, 46, 96, 235});
+            art.panel(band, ui.s(10), running ? Color{122, 26, 26, 235} : Color{36, 46, 96, 235});
             // Where the raid is played: Asterion's titan map, L'Horloger's Dôme.
             const std::string label = horloger() ? "Le Dôme" : "Carte du titan", resultsLabel = running ? "Résultats" : "Résultats du raid";
             // 2.69 (phase 5): the world rankings of a world event (every clan, the groups, the players).
@@ -346,7 +349,7 @@ private:
             };
             for (int i = 0; i < 4; ++i) {
                 const Rect c{left.x + static_cast<float>(i) * (cw + gap), y, cw, ch};
-                ui.r().fillRoundedRect(c, ui.s(12), Color{22, 29, 66, 240});
+                art.panel(c, ui.s(12), Color{22, 29, 66, 240});
                 const float tx = c.x + ui.s(12), tw = c.w - ui.s(24);
                 fit(ui, cards[i].caption, {tx, c.y + ui.s(20)}, 13, tw, Color{154, 160, 200, 255});
                 fit(ui, cards[i].value, {tx, c.y + ui.s(50)}, cards[i].gold ? 20 : 18, tw, cards[i].gold ? kGold : kText,
@@ -402,8 +405,9 @@ private:
     // ---------------------------------------------------------------- aside
     void drawAside(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(16), Color{16, 21, 47, 240});
-        ui.r().drawRoundedRect(r, ui.s(16), kBorder, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(16), Color{16, 21, 47, 240});
+        art.rim(r, ui.s(16), kBorder, ui.s(1.2f));
         const raids::Event e = raids::parseEvent(at(data_, "event"));
         const int64_t now = nowUtc(skew_);
         const raids::State st = raids::stateAt(e, now);
@@ -461,7 +465,7 @@ private:
                 cx += cw + ui.s(8);
             }
             blockY = r.bottom() - ui.s(14) - ui.s(30) - static_cast<float>(rows) * ui.s(44);
-            ui.r().drawLine({x, blockY}, {right, blockY}, kBorder, ui.s(1));
+            art.line({x, blockY}, {right, blockY}, ui.s(1), kBorder);
             fit(ui, "Rappels", {x, blockY + ui.s(18)}, 14, w, kText, FontFace::Bold);
             float bottom = blockY;
             const int clicked = chips(ui, "prefs", x, blockY + ui.s(34), right, labels, on, bottom);
@@ -493,6 +497,7 @@ private:
     /// The middle of the aside from the top of `view` (scrolled when `draw`); its height.
     float middle(const Rect& view, const raids::Event& e, raids::State st, bool draw) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float x = view.x, w = view.w - ui.s(14);
         const float top = draw ? view.y - ui.scrollOffset() : view.y;
         float y = top;
@@ -544,7 +549,7 @@ private:
             const float h = ui.s(44) + 2 * (cellH + cellGap) + ui.s(6);
             if (visible(y, h)) {
                 const Rect card{x, y, w, h};
-                ui.r().fillRoundedRect(card, ui.s(12), Color{22, 29, 66, 240});
+                art.panel(card, ui.s(12), Color{22, 29, 66, 240});
                 // §41: « Groupe 3 · BRAS DROIT · chef Lyra » (its branch: group k plays branch k). L'Horloger: « Groupe 2 · 5 / 8 »
                 // (no branch: the group chooses its world in the Dôme; no group leader).
                 const std::string where = g.branchName.empty() ? std::string() : " · " + g.branchName;
@@ -558,7 +563,7 @@ private:
                                  cw, cellH};
                     const bool filled = i < static_cast<int>(g.members.size());
                     const bool lead = filled && g.members[static_cast<size_t>(i)].id == g.leader.id;
-                    ui.r().fillRoundedRect(c, ui.s(8), lead ? Color{58, 42, 106, 255} : filled ? Color{35, 48, 94, 255} : Color{21, 27, 58, 255});
+                    art.panel(c, ui.s(8), lead ? Color{58, 42, 106, 255} : filled ? Color{35, 48, 94, 255} : Color{21, 27, 58, 255});
                     // The pill at the left of the cell, the name centred in the room it leaves.
                     auto pr = filled ? presence.find(g.members[static_cast<size_t>(i)].id) : presence.end();
                     Rect room{c.x + ui.s(4), c.y, c.w - ui.s(8), c.h};
@@ -703,6 +708,7 @@ private:
 
     void drawModal() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 175});
         const float w = std::min(ui.screenW() - ui.s(40), ui.s(700)), tw = w - ui.s(60);
         std::string title, intro, okLabel;
@@ -740,8 +746,8 @@ private:
         const float introH = static_cast<float>(lines.size()) * ui.s(22);
         const float h = ui.s(74) + introH + ui.s(14) + fieldsH + ui.s(34) + ui.s(76);
         const Rect box{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f, w, h};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), danger ? ui.theme().danger : kOrange.withAlphaF(0.7f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), danger ? ui.theme().danger : kOrange.withAlphaF(0.7f), ui.s(1.5f));
         ui.pushId("raid/modal");
         const float x = box.x + ui.s(30);
         fit(ui, title, {x, box.y + ui.s(40)}, 26, tw, kText, FontFace::Title);

@@ -9,6 +9,8 @@
 #include <cmath>
 
 #include "game/GameServices.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/content/CreaturePlaces.h"
 #include "game/enemies/EnemyDefinition.h"
 #include "game/planets/PlanetData.h"
@@ -36,25 +38,26 @@ void StatisticsScene::bossPortrait(const std::string& id, const Rect& box, float
 
 void StatisticsScene::bossBanner(const Rect& r, const std::string& id, Color stripe, bool selected, int index) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const std::string wid = "boss" + std::to_string(index);
     bool hovered = false;
     if (ui.hotspot(wid, r, &hovered)) selBoss_ = id;
     const bool lit = selected || hovered || ui.focused(wid);
-    ui.r().fillRoundedRect(r, ui.s(12), kCard);
+    art.panel(r, ui.s(12), kCard);
     // The planet where it is fought, behind it; its colour (the curve's) at the left.
     const statsart::BossPlace place = statsart::bossPlace(g_, atlas_.get(), id);
     ui.r().pushClip(r.expanded(-ui.s(1)));
     statsart::drawPlanetBanner(g_, place.planetId, r, Color{255, 255, 255, 95});
-    ui.r().fillGradientH({r.x + r.w * 0.35f, r.y, r.w * 0.65f, r.h}, Color{8, 11, 24, 40}, Color{8, 11, 24, 200});
+    art.gradientH({r.x + r.w * 0.35f, r.y, r.w * 0.65f, r.h}, Color{8, 11, 24, 40}, Color{8, 11, 24, 200});
     const float portraitW = std::min(r.w * 0.42f, ui.s(260));
     bossPortrait(id, {r.x + ui.s(18), r.y + ui.s(12), portraitW, r.h - ui.s(20)}, anim_ + static_cast<float>(index) * 0.41f);
     ui.r().popClip();
-    if (stripe.a) ui.r().fillRoundedRect({r.x, r.y + ui.s(8), ui.s(6), r.h - ui.s(16)}, ui.s(3), stripe);
+    if (stripe.a) art.panel({r.x, r.y + ui.s(8), ui.s(6), r.h - ui.s(16)}, ui.s(3), stripe);
     if (selected) {
-        ui.r().drawRoundedRect(r.expanded(ui.s(2)), ui.s(14), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(3.0f)));
-        ui.r().drawRoundedRect(r, ui.s(12), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
+        art.rim(r.expanded(ui.s(2)), ui.s(14), ui.theme().accent.withAlpha(80), std::max(1.0f, ui.s(3.0f)));
+        art.rim(r, ui.s(12), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
     } else {
-        ui.r().drawRoundedRect(r, ui.s(12), lit ? ui.theme().accent.withAlpha(150) : kCardLine, std::max(1.0f, ui.s(1.0f)));
+        art.rim(r, ui.s(12), lit ? ui.theme().accent.withAlpha(150) : kCardLine, std::max(1.0f, ui.s(1.0f)));
     }
     // Its name, its title and planet, four numbers.
     const float ix = r.x + ui.s(18) + portraitW + ui.s(12), room = r.right() - ui.s(16) - ix;
@@ -108,13 +111,14 @@ void StatisticsScene::bossBanner(const Rect& r, const std::string& id, Color str
 
 void StatisticsScene::bossSheet(const Rect& r, const std::string& id, Color swatch) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     cardFrame(r);
     const float pad = ui.s(18);
     float y = r.y + ui.s(16);
     // Its name, then its eight lines in two columns.
     float x = r.x + pad;
     if (swatch.a) {
-        ui.r().fillRoundedRect({x, y + ui.s(2), ui.s(14), ui.s(14)}, ui.s(3), swatch);
+        art.panel({x, y + ui.s(2), ui.s(14), ui.s(14)}, ui.s(3), swatch);
         x += ui.s(24);
     }
     const float nw = kicker(bossName(id), {x, y}, ui.theme().text, 15, r.right() - pad - x - ui.s(60), true);
@@ -163,7 +167,7 @@ void StatisticsScene::bossSheet(const Rect& r, const std::string& id, Color swat
         const float vf = ui.fitFont(v, FontFace::Bold, f, room, 0.75f);
         ui.label(ui.elide(v, FontFace::Bold, vf, room), {cx + cw, cy + rowH * 0.5f}, vf, i == 2 && won ? kGold : ui.theme().text, Align::Right,
                  FontFace::Bold, VAlign::Middle);
-        ui.r().fillRect({cx, cy + rowH - 1.0f, cw, 1.0f}, kCardLine.withAlpha(30));
+        art.flat({cx, cy + rowH - 1.0f, cw, 1.0f}, 0.0f, kCardLine.withAlpha(30));
     }
     y += rowH * 4.0f + ui.s(18);
     // Where its fights stop: defeats per phase, against the attempts that reached it.

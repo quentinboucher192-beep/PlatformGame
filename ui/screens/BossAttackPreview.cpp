@@ -4,6 +4,8 @@
 #include <chrono>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
@@ -255,9 +257,10 @@ std::string BossAttackPreview::caption() const {
 }
 
 void BossAttackPreview::draw(UIContext& ui, const Rect& frame, float alpha) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const UITheme& th = ui.theme();
-    r.fillRoundedRect(frame, ui.s(8), Color{5, 8, 18, 255});
+    art.panel(frame, ui.s(8), Color{5, 8, 18, 255});
     if (frame.w < 4.0f || frame.h < 4.0f) return;
     aspect_ = frame.w / frame.h;
     unseen_ = 0;  // drawn: on screen (the caller draws it only then)
@@ -277,8 +280,9 @@ void BossAttackPreview::draw(UIContext& ui, const Rect& frame, float alpha) {
         const Rect nb = demo_->world()->player().box;
         const Vec2 tip = v.toScreen({nb.center().x, nb.y - 5.0f});
         const float k = std::max(ui.s(5), 3.0f);
-        r.fillTriangle({tip.x - k - 1.5f, tip.y - k * 1.6f - 1.5f}, {tip.x + k + 1.5f, tip.y - k * 1.6f - 1.5f}, {tip.x, tip.y + 1.5f}, Color{6, 8, 16, 220});
-        r.fillTriangle({tip.x - k, tip.y - k * 1.6f}, {tip.x + k, tip.y - k * 1.6f}, {tip.x, tip.y}, th.accent);
+        HudArt mark(r, g_.app.resources());
+        mark.spike({tip.x, tip.y - k * 1.6f - 1.5f}, {tip.x, tip.y + 1.5f}, 2.0f * k + 3.0f, Color{6, 8, 16, 220});
+        mark.spike({tip.x, tip.y - k * 1.6f}, tip, 2.0f * k, th.accent);
         r.popClip();
         return;
     }
@@ -301,7 +305,7 @@ void BossAttackPreview::draw(UIContext& ui, const Rect& frame, float alpha) {
     r.pushClip(frame);
     if (waiting) {
         const Vec2 c{frame.center().x, top + ui.s(12)};
-        r.drawArc(c, ui.s(10), std::max(1.5f, ui.s(3)), spinner_ * 5.0f, spinner_ * 5.0f + 4.2f, th.accent);
+        art.arc(c, ui.s(10), std::max(1.5f, ui.s(3)), spinner_ * 5.0f, spinner_ * 5.0f + 4.2f, th.accent);
     }
     // Centred line by line: each line measured on its own.
     ui.labelWrapped(text, {frame.center().x - sz.x * 0.5f, top + spin}, room, size, waiting ? th.textDim : th.warm);

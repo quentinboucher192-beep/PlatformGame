@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Text.h"
 #include "ui/widgets/UIContext.h"
@@ -130,20 +132,20 @@ std::vector<Bubble> layoutThoughts(UIContext& ui, const std::vector<ThoughtView>
 }
 
 void drawThoughts(UIContext& ui, const std::vector<Bubble>& bubbles) {
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const float padX = ui.s(7), padY = ui.s(4), gap = ui.s(3), dot = ui.s(7);
     for (const Bubble& b : bubbles) {
         if (b.dot) {
-            r.fillCircle(b.box.center(), b.box.w * 0.5f, Color{7, 11, 26, 222});
-            r.fillCircle(b.box.center(), b.box.w * 0.5f - ui.s(2), b.order ? kOrderGold : b.color);
+            art.dot(b.box.center(), b.box.w * 0.5f, Color{7, 11, 26, 222});
+            art.dot(b.box.center(), b.box.w * 0.5f - ui.s(2), b.order ? kOrderGold : b.color);
             continue;
         }
-        r.fillRoundedRect(b.box, ui.s(6), Color{7, 11, 26, 222});
-        r.drawRoundedRect(b.box, ui.s(6), (b.order ? kOrderGold : b.color).withAlpha(210), ui.s(b.order ? 1.6f : 1.1f));
+        art.panel(b.box, ui.s(6), Color{7, 11, 26, 222});
+        art.rim(b.box, ui.s(6), (b.order ? kOrderGold : b.color).withAlpha(210), ui.s(b.order ? 1.6f : 1.1f));
         const float h1 = ui.text().measure(b.role, FontFace::Bold, ui.s(b.size1)).y;
         const float cy = b.box.y + padY + h1 * 0.5f;
         float x = b.box.x + padX;
-        r.fillRoundedRect({x, cy - dot * 0.5f, dot, dot}, dot * 0.5f, b.color);  // its colour: whose bubble
+        art.panel({x, cy - dot * 0.5f, dot, dot}, dot * 0.5f, b.color);  // its colour: whose bubble
         x += dot + ui.s(4);
         x += ui.text().draw(b.role, {x, cy}, style(ui, b.size1, b.order ? kOrderGold : b.color, FontFace::Bold)).x;
         x += ui.text().draw(kArrow, {x, cy}, style(ui, b.size1, ui.theme().textDim, FontFace::Body)).x;
@@ -334,32 +336,32 @@ WheelResult handleWheel(UIContext& ui, const InputManager& in, OrderWheel& w, bo
 }
 
 void drawWheel(UIContext& ui, const OrderWheel& w, bool thoughtsShown, const WorldView& view, const std::string& keysText) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!w.open) return;
-    Renderer& r = ui.r();
     if (w.marking) {
         // The cursor of the place being marked, and how to place it.
         const Vec2 p = view.toScreen(w.cursor);
         const float s = ui.s(16);
-        r.drawLine({p.x - s, p.y}, {p.x + s, p.y}, kOrderGold, ui.s(2));
-        r.drawLine({p.x, p.y - s}, {p.x, p.y + s}, kOrderGold, ui.s(2));
-        r.drawRoundedRect({p.x - s * 0.6f, p.y - s * 0.6f, s * 1.2f, s * 1.2f}, s * 0.6f, kOrderGold, ui.s(1.5f));
+        art.line({p.x - s, p.y}, {p.x + s, p.y}, ui.s(2), kOrderGold);
+        art.line({p.x, p.y - s}, {p.x, p.y + s}, ui.s(2), kOrderGold);
+        art.rim({p.x - s * 0.6f, p.y - s * 0.6f, s * 1.2f, s * 1.2f}, s * 0.6f, kOrderGold, ui.s(1.5f));
         const std::string t = "Placez le signal : stick, flèches ou souris · Valider / clic : le poser · Retour : la roue";
         const float size = ui.fitFont(t, FontFace::Bold, 16.0f, ui.screenW() - ui.s(40));
         const Vec2 m = ui.text().measure(t, FontFace::Bold, ui.s(size));
         const Rect box{(ui.screenW() - m.x) * 0.5f - ui.s(10), ui.screenH() - m.y - ui.s(60), m.x + ui.s(20), m.y + ui.s(12)};
-        r.fillRoundedRect(box, ui.s(6), Color{7, 11, 26, 225});
+        art.panel(box, ui.s(6), Color{7, 11, 26, 225});
         ui.text().draw(t, box.center(), style(ui, size, kOrderGold, FontFace::Bold, Align::Center));
         return;
     }
     const WheelLayout l = layoutWheel(ui, thoughtsShown, w.selected, keysText);
-    r.fillRoundedRect(l.panel, ui.s(14), Color{7, 11, 26, 215});
-    r.drawRoundedRect(l.panel, ui.s(14), ui.theme().border, ui.s(1.2f));
+    art.panel(l.panel, ui.s(14), Color{7, 11, 26, 215});
+    art.rim(l.panel, ui.s(14), ui.theme().border, ui.s(1.2f));
     ui.text().draw("ORDRES AUX JOUEURS SIMULÉS", {l.title.center().x, l.title.y}, style(ui, l.titleFont, kOrderGold, FontFace::Bold, Align::Center, VAlign::Top));
     for (int k = 0; k < kWheelItems; ++k) {
         const Rect& it = l.items[static_cast<size_t>(k)];
         const bool sel = k == w.selected;
-        r.fillRoundedRect(it, ui.s(8), sel ? Color{40, 60, 96, 240} : Color{20, 28, 52, 230});
-        r.drawRoundedRect(it, ui.s(8), sel ? ui.theme().accent : ui.theme().border, ui.s(sel ? 2.0f : 1.0f));
+        art.panel(it, ui.s(8), sel ? Color{40, 60, 96, 240} : Color{20, 28, 52, 230});
+        art.rim(it, ui.s(8), sel ? ui.theme().accent : ui.theme().border, ui.s(sel ? 2.0f : 1.0f));
         ui.text().draw(wheelLabel(static_cast<WheelItem>(k), thoughtsShown), it.center(),
                        style(ui, l.itemFont, sel ? ui.theme().text : ui.theme().textDim, FontFace::Bold, Align::Center));
     }

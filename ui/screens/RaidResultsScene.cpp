@@ -20,6 +20,8 @@
 #include <vector>
 
 #include "engine/rendering/Renderer.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/Raids.h"
 #include "game/raid/RaidBranch.h"
@@ -193,6 +195,7 @@ public:
     /// Four figures: the gigaboss, the clans, the participants, my rank. Returns the bottom.
     float drawSummary(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float gap = ui.s(10), cw = (r.w - 3 * gap) / 4.0f;
         struct Fig {
             std::string caption, value;
@@ -211,7 +214,7 @@ public:
         };
         for (int i = 0; i < 4; ++i) {
             const Rect c{r.x + i * (cw + gap), r.y, cw, r.h};
-            ui.r().fillRoundedRect(c, ui.s(12), kCard);
+            art.panel(c, ui.s(12), kCard);
             fit(ui, figs[i].caption, {c.x + ui.s(14), c.y + ui.s(20)}, 13, c.w - ui.s(28), kDim);
             fit(ui, figs[i].value, {c.x + ui.s(14), c.y + ui.s(50)}, 22, c.w - ui.s(28), figs[i].c, FontFace::Title);
         }
@@ -220,7 +223,8 @@ public:
 
     void drawClans(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(14), kPanel);
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(14), kPanel);
         float y = section(ui, r, "CLASSEMENT DES CLANS", kSky);
         const float x = r.x + ui.s(14), w = r.w - ui.s(28);
         const auto note = wrap(ui, "Points de contribution calculés par le serveur (objectifs, gigaboss, soutien, dégâts), pas seulement les dégâts.", FontFace::Body,
@@ -239,7 +243,7 @@ public:
         for (const raids::ResultClan& c : res_.clans) {
             if (y + rowH > listBottom) break;
             const Rect row{x, y, w, rowH};
-            ui.r().fillRoundedRect(row, ui.s(8), kRow);
+            art.panel(row, ui.s(8), kRow);
             const std::string pts = raids::groupDigits(c.points) + " pts";
             const float pw = std::min(textW(ui, pts, 15, FontFace::Bold), w * 0.4f);
             fit(ui, std::to_string(c.rank), {row.x + ui.s(12), row.center().y}, 16, ui.s(30), kGold, FontFace::Title);
@@ -261,7 +265,8 @@ public:
 
     void drawPlayers(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(14), kPanel);
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(14), kPanel);
         float y = section(ui, r, "CLASSEMENT INDIVIDUEL", kSky);
         const float x = r.x + ui.s(14), w = r.w - ui.s(28);
         // The categories (chips that wrap): never only the damage.
@@ -292,7 +297,7 @@ public:
                                   " rapport(s) reçu(s)) : il compte dès que la majorité de votre instance l'a confirmé.";
             const auto lines = wrap(ui, t, FontFace::Bold, 14, w - ui.s(20), 2);
             const float h = static_cast<float>(lines.size()) * ui.s(20) + ui.s(12);
-            ui.r().fillRoundedRect({x, y, w, h}, ui.s(8), Color{70, 50, 14, 235});
+            art.panel({x, y, w, h}, ui.s(8), Color{70, 50, 14, 235});
             drawLines(ui, lines, {x + ui.s(10), y + ui.s(6)}, 14, ui.s(20), kPending, FontFace::Bold);
             y += h + ui.s(8);
         }
@@ -320,7 +325,7 @@ public:
         for (int i = page_ * fitRows; i < std::min(static_cast<int>(ranked.size()), (page_ + 1) * fitRows); ++i) {
             const raids::ResultPlayer& p = ranked[static_cast<size_t>(i)];
             const Rect row{x, ry, w, rowH};
-            ui.r().fillRoundedRect(row, ui.s(8), p.me ? kMine : kRow);
+            art.panel(row, ui.s(8), p.me ? kMine : kRow);
             fit(ui, std::to_string(p.rank), {row.x + ui.s(8), row.center().y}, 15, rankW - ui.s(10), p.rank <= 3 ? kGold : kText, FontFace::Bold);
             const std::string name = p.username + (p.clanTag.empty() ? "" : " [" + p.clanTag + "]");
             fit(ui, name, {row.x + rankW, row.center().y}, 15, nameW, p.me ? kGold : kText, p.me ? FontFace::Bold : FontFace::Body, Align::Left, true);
@@ -416,8 +421,9 @@ public:
 
     void drawRewards(const Rect& r) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(r, ui.s(14), Color{42, 36, 20, 245});
-        ui.r().drawRoundedRect(r, ui.s(14), kGold.withAlphaF(0.6f), ui.s(1));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(r, ui.s(14), Color{42, 36, 20, 245});
+        art.rim(r, ui.s(14), kGold.withAlphaF(0.6f), ui.s(1));
         const float x = r.x + ui.s(16);
         // The button at the right (its width first), the rewards and the note in the room left.
         const std::string label = res_.rewards.size() > 1 ? "Tout récupérer" : "Récupérer";

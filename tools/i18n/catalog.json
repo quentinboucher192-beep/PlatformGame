@@ -1340,6 +1340,12 @@
    ]
   },
   {
+   "fr": "163 petites épreuves à côté du chemin : nuages éphémères et colonnes de vent, piliers de sable et éboulis, grilles de basalte et pilon, soufflerie et grilles rouillées, bulles porteuses.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "19 nouvelles particules dessinées : pétales, feuilles, flocons, gouttes, bulles, éclats, plumes, flammes, éclairs, runes, cœurs, engrenages, étoiles à quatre branches, bouffées, ondes de choc, traînées, débris, feux follets et confettis.",
    "where": [
     "data/news/changelog.json"
@@ -1537,6 +1543,12 @@
    "fr": "24 heures",
    "where": [
     "ui/screens/ProjectsScene.cpp"
+   ]
+  },
+  {
+   "fr": "263 recoins secrets de plus dans les régions ouvertes, que seule une forme déjà gagnée là peut atteindre.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -3771,6 +3783,7 @@
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/ghost/StartPosStore.cpp",
     "game/levels/DifficultyRating.cpp",
+    "game/levels/LevelAnalyzer.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
@@ -16944,6 +16957,30 @@
    ]
   },
   {
+   "fr": "Brûle",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "brûle · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Brûlure",
+   "where": [
+    "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
+   "fr": "Brûlure {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Build-id",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -24321,6 +24358,12 @@
    "fr": "Cinq dragons, puis trois têtes. Une seule vie.",
    "where": [
     "data/levels/drakonys_06.json"
+   ]
+  },
+  {
+   "fr": "Cinq nouvelles armures à forger, une par région ouverte : L'Éclaircie, la Croûte de sable, le Tison, la Chaudronne et la Conque. Leur plan est caché dans la région ; il faut aussi six de ses matériaux et une forge près d'une balise. Chacune agit quand une de ses plaques se brise.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -35080,6 +35123,12 @@
    ]
   },
   {
+   "fr": "Des bulles qui montent !",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "Des cendres grises tombent derrière Nova, quelques braises encore allumées.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -35101,6 +35150,19 @@
    "fr": "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu.",
    "where": [
     "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Des dalles de grès qui s'éboulent !",
+   "where": [
+    "data/outremonde/sables.json"
+   ]
+  },
+  {
+   "fr": "Des dalles qui cèdent !",
+   "where": [
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -35143,6 +35205,12 @@
    "fr": "Des gerbes de couleurs à l'arrivée.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Des grilles rouillées qui cèdent !",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {
@@ -35212,6 +35280,12 @@
    ]
   },
   {
+   "fr": "Des nuages qui ne tiennent qu'un temps !",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "Des objets dépassent : déplacez-les d'abord",
    "where": [
     "editors/level_editor/LevelEditorWorlds.cpp"
@@ -35251,6 +35325,12 @@
    "fr": "Des pierres tournent autour de lui ; leur sens s'inverse toutes les {0} s",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Des piliers de sable qui s'enfoncent !",
+   "where": [
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -41339,6 +41419,42 @@
    ]
   },
   {
+   "fr": "Empoisonne",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonne le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "empoisonné · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne qu'un demi-cœur (la suivante le complète).",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne que +1 cœur.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne que +{0} cœurs.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Empreinte",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -42973,6 +43089,12 @@
    "fr": "enemy.json : un objet JSON est attendu",
    "where": [
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Enflamme le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -54050,8 +54172,10 @@
    "fr": "halo",
    "where": [
     "data/enemies/singularis.json",
+    "engine/rendering/HudArt.cpp",
     "game/gameplay/AttackFx.cpp",
     "game/outremonde/Vif.cpp",
+    "ui/screens/ChallengeRewardsUi.cpp",
     "ui/screens/DomeArt.cpp"
    ]
   },
@@ -63945,6 +64069,12 @@
    ]
   },
   {
+   "fr": "La Lanterne du Cartographe éclaire maintenant autour de Nova.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "La Lanterne les recueillit une à une. Il grandit, grandit encore, et ses huit bras s'allumèrent.",
    "where": [
     "data/stories/kraken.json"
@@ -70691,6 +70821,12 @@
    ]
   },
   {
+   "fr": "Le poison retire un cœur toutes les 2 secondes sans jamais prendre le dernier et réduit de moitié le soin des fioles ; la brûlure retire un cœur toutes les 0,75 seconde, et l'eau l'éteint. Des créatures ordinaires en portent aussi : les spores et le pollen des Racines, le feu de la Forge, le rayon des Nuages.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "le polissage des timings",
    "where": [
     "game/tas/TasCurve.cpp"
@@ -72626,6 +72762,12 @@
    ]
   },
   {
+   "fr": "Le wiki ne dévoile plus les passages réservés aux formes ni les salles cachées que tu n'as pas encore visitées.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Le wiki vient d'être mis à jour et la page mélange deux versions : recharge-la dans une minute.",
    "where": [
     "server/site/outremonde.js"
@@ -73154,6 +73296,12 @@
   },
   {
    "fr": "Les 16 échos du Noyau stellaire se battent comme leur original, avec les mêmes parties. Les replays d'avant rejouent avec la boîte, à l'identique, et aucun record n'est effacé.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les 25 gardiens et champions de l'Outremonde sont bien plus durs : coups plus forts, plus de points de vie, plus de corps à corps (les volants poursuivent Nova), et au moins trois attaques à effet chacun : poison, brûlure, ralentissement ou paralysie.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -73843,6 +73991,12 @@
    "fr": "Les créatures de l'Outremonde changent avec une version du jeu : une révision publiée ici ne serait pas jouée dans leur monde.",
    "where": [
     "editors/enemy_editor/EnemyEditorPublish.cpp"
+   ]
+  },
+  {
+   "fr": "Les créatures de l'Outremonde deviennent dangereuses : tirs une fois et demie plus rapides, ruées plus vives, elles te repèrent de plus loin et frappent plus fort à partir de la Forge ; certaines ralentissent ou paralysent, et celles qui n'attaquaient pas ont maintenant une vraie attaque.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -74620,6 +74774,12 @@
    ]
   },
   {
+   "fr": "Les Lacs du dessous en profondeur : des courants forts qui emportent Nova, les créatures, les caisses et les montures, des tourbillons qui aspirent et des jets d'eau qui battent en rythme.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les Lacs du dessous, dans un détour",
    "where": [
     "data/outremonde/objets.json"
@@ -74701,6 +74861,12 @@
    ]
   },
   {
+   "fr": "Les menus, les fenêtres, les cadres d'avatar et la barre de vie sont maintenant dessinés avec de vraies textures.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "les messages alternent, de l'administrateur d'abord",
    "where": [
     "server/src/aiDraw.ts"
@@ -74750,6 +74916,12 @@
   },
   {
    "fr": "Les montures de l'Outremonde : le Cerfrêne (un coureur) et le Grimpaud (un grimpeur) vivent dans les Racines, la Cirrelle (une volante) plus profond, à la place de quelques créatures. Affaiblis, ils se laissent monter ; la monture reste avec la partie, en selle ou debout à côté.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les montures nageuses surfent sur les vagues, et la Plombeline plonge et garde sa profondeur.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -90568,6 +90740,18 @@
    ]
   },
   {
+   "fr": "Paralyse le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Paralyse {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "paralysé · {0}",
    "where": [
     "game/gameplay/HudTeam.cpp"
@@ -93306,7 +93490,9 @@
   {
    "fr": "pause",
    "where": [
-    "engine/input/InputTypes.cpp"
+    "engine/input/InputTypes.cpp",
+    "ui/widgets/HitPartsView.cpp",
+    "ui/widgets/LineIcons.cpp"
    ]
   },
   {
@@ -97379,7 +97565,8 @@
   {
    "fr": "pointe",
    "where": [
-    "data/enemies/heartbreaker.json"
+    "data/enemies/heartbreaker.json",
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -97573,8 +97760,15 @@
    ]
   },
   {
+   "fr": "Poison",
+   "where": [
+    "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
    "fr": "poison",
    "where": [
+    "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/enemies/ShotRules.cpp"
    ]
@@ -97584,6 +97778,24 @@
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Poison et brûlure",
+   "where": [
+    "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Poison ou brûlure",
+   "where": [
+    "game/records/PlayStatsRecorder.cpp"
+   ]
+  },
+  {
+   "fr": "Poison {0} s",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -103548,6 +103760,12 @@
    "fr": "Ralentit les ennemis et leurs tirs pendant quelques secondes : le temps de passer entre deux attaques.",
    "where": [
     "data/powers/time_slow.json"
+   ]
+  },
+  {
+   "fr": "Ralentit {0} s",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -128196,6 +128414,12 @@
    ]
   },
   {
+   "fr": "Trois abysses sous les Lacs, avec des grottes cachées derrière un faux mur que seul le Poisson traverse, et leurs coffrets doubles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Trois bardeaux d'écorce devant, le bois tendre derrière. Il te fait toujours face, sauf quand il frappe.",
    "where": [
     "data/enemies/aubier.json"
@@ -130097,6 +130321,18 @@
    ]
   },
   {
+   "fr": "Un coup reçu vous empoisonne : un cœur perdu toutes les 2 s, et vos fioles soignent moitié moins.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Un coup reçu vous enflamme : un cœur perdu en moins d'une seconde, sauf à plonger dans l'eau.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
    "fr": "Un coup reçu vous paralyse un instant.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
@@ -131540,7 +131776,12 @@
   {
    "fr": "Un secret dans le secret !",
    "where": [
-    "data/outremonde/outremonde.json"
+    "data/outremonde/conduits.json",
+    "data/outremonde/forge.json",
+    "data/outremonde/lacs.json",
+    "data/outremonde/nuages.json",
+    "data/outremonde/outremonde.json",
+    "data/outremonde/sables.json"
    ]
   },
   {
@@ -132282,6 +132523,12 @@
    ]
   },
   {
+   "fr": "Une colonne de vent !",
+   "where": [
+    "data/outremonde/nuages.json"
+   ]
+  },
+  {
    "fr": "Une colonne se relève sous des joueurs, puis sert de plateforme {0} s",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -132373,6 +132620,12 @@
    "fr": "Une copie, ouverte comme nouveau brouillon (jamais envoyée tant que vous ne l'envoyez pas).",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Une corniche sous le pilon !",
+   "where": [
+    "data/outremonde/forge.json"
    ]
   },
   {
@@ -132704,6 +132957,12 @@
    ]
   },
   {
+   "fr": "Une gemme dorée marque sur les cartes chaque salle cachée que tu as trouvée, et la Grande carte compte les secrets trouvés dans chaque région.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Une goutte d'ambre qui vole, un fossile pour prunelle : son rayon brûle l'endroit où tu étais.",
    "where": [
     "data/enemies/gouttambre.json"
@@ -132755,6 +133014,12 @@
    "fr": "Une grille barre la forge verticale. Le levier l'ouvre quelques secondes : foncez !",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Une grotte cachée sous les eaux !",
+   "where": [
+    "data/outremonde/lacs.json"
    ]
   },
   {
@@ -133704,6 +133969,12 @@
    "fr": "Une souche de pierre chair couronnée de huit perles, une de chaque fil. Il les fait tourner loin autour de lui : attends le trou.",
    "where": [
     "data/enemies/chapelet.json"
+   ]
+  },
+  {
+   "fr": "Une soufflerie !",
+   "where": [
+    "data/outremonde/conduits.json"
    ]
   },
   {

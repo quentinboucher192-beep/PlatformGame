@@ -141,6 +141,14 @@ uint64_t simulationStateHash(const GameWorld& w) {
         f.f32(p.stolenLeft());
         f.bytes(p.stolenPower().data(), p.stolenPower().size());
     }
+    // Simulation 57: a poison, a burn, a vial's half heart owed, only hashed while there is one (every run of before: unchanged).
+    if (p.poisoned() || p.burning() || p.vialCarry() > 0.0f) {
+        f.f32(p.poisonLeft());
+        f.f32(p.poisonClock());
+        f.f32(p.burnLeft());
+        f.f32(p.burnClock());
+        f.f32(p.vialCarry());
+    }
     // Simulation 50: the lava suit, only hashed while she wears it (every run of before: unchanged).
     if (p.lavaSuit) {
         f.f32(p.lavaReserve());
@@ -258,6 +266,10 @@ uint64_t simulationStateHash(const GameWorld& w) {
                 f.f32(q.vel.y);
                 f.i32(q.health);
                 f.i32(static_cast<int32_t>(q.state()));
+                if (q.poisoned() || q.burning()) {  // simulation 57, while it lasts
+                    f.f32(q.poisonLeft());
+                    f.f32(q.burnLeft());
+                }
                 f.i32(static_cast<int32_t>(q.powers().size()));
                 for (const auto& pw : q.powers()) f.bytes(pw->id().data(), pw->id().size());
             }

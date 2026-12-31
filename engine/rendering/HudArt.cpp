@@ -23,7 +23,7 @@ const char* const kClips[] = {
     "sym_snowflake", "sym_eye", "sym_star", "gemme", "pointe", "arc1_10", "arc1_20", "arc1_30",
     "arc1_45", "arc1_60", "arc1_75", "arc1_90", "arc2_10", "arc2_20", "arc2_30", "arc2_45",
     "arc2_60", "arc2_75", "arc2_90", "arc3_10", "arc3_20", "arc3_30", "arc3_45", "arc3_60",
-    "arc3_75", "arc3_90", "chanfrein", "chanfrein_rampe", "chanfrein_bord", "losange_plat", "losange_bord", "bande", "etoile", "etoile_bord", "flamme",
+    "arc3_75", "arc3_90", "chanfrein", "chanfrein_rampe", "chanfrein_bord", "losange_plat", "losange_bord", "bande", "etoile", "etoile_bord", "flamme", "halo", "rai", "blason_shield", "blason_diamond", "blason_hexagon", "atmosphere", "etoile4",
 };
 constexpr int kColumns = 8;
 constexpr const char* kTexture = "ui/hud_parts.png";
@@ -43,7 +43,17 @@ const char* const* hudArtClips(int& count) {
     return kClips;
 }
 
-HudArt::HudArt(Renderer& r, ResourceManager& res) : r_(r), tex_(res.texture(kTexture, false)) {}  // linear: soft at any size
+namespace {
+TexturePtr gShared;  // the sheet for the drawings that have the renderer alone
+}  // namespace
+
+HudArt::HudArt(Renderer& r, ResourceManager& res) : r_(r), tex_(res.texture(kTexture, false)) {  // linear: soft at any size
+    if (tex_ && gShared != tex_) gShared = tex_;
+}
+
+HudArt::HudArt(Renderer& r) : r_(r), tex_(gShared) {}
+
+void HudArt::setShared(TexturePtr sheet) { gShared = std::move(sheet); }
 
 HudArt::HudArt(Renderer& r, TexturePtr sheet) : r_(r), tex_(std::move(sheet)) {}
 
@@ -162,6 +172,19 @@ void HudArt::ring(Vec2 c, float radius, float thickness, Color col, BlendMode bl
     sprite(kRings[nearest(kThick, 4, thickness * 28.0f / radius)], Rect{c.x - side * 0.5f, c.y - side * 0.5f, side, side}, col, blend);
 }
 
+void HudArt::ellipse(Vec2 c, float rx, float ry, Color col, BlendMode blend) {
+    if (rx <= 0.0f || ry <= 0.0f) return;
+    sprite("disque", Rect::fromCenter(c, {rx * kFrame / 30.0f, ry * kFrame / 30.0f}), col, blend);
+}
+
+void HudArt::ellipseRing(Vec2 c, float rx, float ry, float thickness, Color col, BlendMode blend) {
+    if (rx <= 0.0f || ry <= 0.0f) return;
+    static const float kThick[] = {1.2f, 2.5f, 4.5f, 7.0f};  // at radius 28 of the frame
+    static const char* const kRings[] = {"anneau_0", "anneau_1", "anneau_2", "anneau_3"};
+    sprite(kRings[nearest(kThick, 4, thickness * 28.0f / std::min(rx, ry))], Rect::fromCenter(c, {rx * kFrame / 28.0f, ry * kFrame / 28.0f}), col,
+           blend);
+}
+
 void HudArt::arc(Vec2 c, float radius, float thickness, float startRad, float endRad, Color col, BlendMode blend) {
     if (radius <= 0.0f) return;
     float a0 = startRad, span = endRad - startRad;
@@ -184,6 +207,16 @@ void HudArt::arc(Vec2 c, float radius, float thickness, float startRad, float en
         deg += kSpan[k];
         left -= kSpan[k];
     }
+}
+
+void HudArt::worldLine(Vec2 a, Vec2 b, float thickness, Color col, BlendMode blend) {
+    const WorldView& v = r_.view();
+    line(v.toScreen(a), v.toScreen(b), thickness, col, blend);
+}
+
+void HudArt::worldRing(Vec2 c, float radius, float thickness, Color col, BlendMode blend) {
+    const WorldView& v = r_.view();
+    ring(v.toScreen(c), radius * v.scale, thickness, col, blend);
 }
 
 void HudArt::line(Vec2 a, Vec2 b, float thickness, Color col, BlendMode blend) {
@@ -252,6 +285,13 @@ void HudArt::flame(Vec2 base, Vec2 tip, float width, Color c, BlendMode blend) {
     float deg = 0.0f;
     along(base, tip, width, 56.0f, 40.0f, dst, deg);  // its tip at y 4, its base 40 px wide at y 60
     sprite("flamme", dst, c, blend, deg);
+}
+
+void HudArt::ray(Vec2 from, Vec2 to, float width, Color c, BlendMode blend) {
+    Rect dst;
+    float deg = 0.0f;
+    along(from, to, width, 56.0f, 64.0f, dst, deg);  // its end at y 4 (64 px wide), its source at y 60
+    sprite("rai", dst, c, blend, deg);
 }
 
 void HudArt::streak(const Rect& box, Color c, Side bright, BlendMode blend) {

@@ -4,6 +4,8 @@
 #include <format>
 
 #include "engine/core/Diagnostics.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/resources/ResourceManager.h"
 #include "engine/core/Easing.h"
 #include "game/GameServices.h"
@@ -63,8 +65,9 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         if (overlay_)
-            ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, {4, 6, 14, 220});
+            art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, {4, 6, 14, 220});
         else
             bg_.render(g_, 0.55f);
         InputManager& in = g_.app.input();
@@ -558,23 +561,24 @@ private:
 
     void drawPadVisual(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         InputManager& in = g_.app.input();
         Renderer& rr = ui.r();
-        rr.fillRoundedRect(r, ui.s(40), {14, 20, 40, 230});
-        rr.drawRoundedRect(r, ui.s(40), ui.theme().border, ui.s(1.5f));
+        art.panel(r, ui.s(40), {14, 20, 40, 230});
+        art.rim(r, ui.s(40), ui.theme().border, ui.s(1.5f));
         auto stick = [&](Vec2 c, Vec2 v) {
             float rad = ui.s(34);
-            rr.drawRing(c, rad, ui.s(2), {120, 150, 190, 200});
+            art.ring(c, rad, ui.s(2), {120, 150, 190, 200});
             float dz = cur().gamepad.stickDeadzone * rad;
-            rr.drawRing(c, dz, ui.s(1), {255, 120, 120, 120});
-            rr.fillCircle(c + v * rad, ui.s(12), ui.theme().accent);
+            art.ring(c, dz, ui.s(1), {255, 120, 120, 120});
+            art.dot(c + v * rad, ui.s(12), ui.theme().accent);
         };
         stick({r.x + r.w * 0.22f, r.center().y + ui.s(10)}, in.leftStick());
         stick({r.x + r.w * 0.62f, r.center().y + ui.s(30)}, in.rightStick());
         auto trig = [&](float x, float v, const char* lbl) {
             Rect tr{x, r.y + ui.s(14), ui.s(70), ui.s(14)};
-            rr.fillRoundedRect(tr, ui.s(6), {40, 50, 70, 255});
-            rr.fillRoundedRect({tr.x, tr.y, tr.w * v, tr.h}, ui.s(6), ui.theme().warm);
+            art.panel(tr, ui.s(6), {40, 50, 70, 255});
+            art.panel({tr.x, tr.y, tr.w * v, tr.h}, ui.s(6), ui.theme().warm);
             ui.label(lbl, {tr.center().x, tr.bottom() + ui.s(4)}, 14, ui.theme().textDim, Align::Center);
         };
         bool ps = in.gamepadStyle() == GamepadStyle::PlayStation;
@@ -718,6 +722,7 @@ private:
 
     void drawCaptureModal() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{0, 0, 0, 150});
         Rect m = Rect::fromCenter({ui.screenW() * 0.5f, ui.screenH() * 0.5f}, {ui.s(760), ui.s(240)});
         cframe::panel(ui, m, true, 16);
@@ -732,7 +737,7 @@ private:
         const float askW = m.w - ui.s(60);
         ui.labelWrapped(ask, {m.x + ui.s(30), m.y + ui.s(84)}, askW, ui.fitFont(ask, FontFace::Body, 22, askW * 2.0f, 0.75f), ui.theme().textDim);
         float k = std::max(0.0f, captureTimer_ / 6.0f);
-        ui.r().fillRect({m.x + ui.s(40), m.bottom() - ui.s(50), (m.w - ui.s(80)) * k, ui.s(6)}, ui.theme().accent);
+        art.flat({m.x + ui.s(40), m.bottom() - ui.s(50), (m.w - ui.s(80)) * k, ui.s(6)}, 0.0f, ui.theme().accent);
     }
 
     void flash(const std::string& msg) {
