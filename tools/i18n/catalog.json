@@ -13977,6 +13977,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "server/site/outremonde.js",
     "ui/screens/OutremondeCarte.cpp"
    ]
@@ -15259,7 +15262,18 @@
   {
    "fr": "Bond",
    "where": [
+    "data/enemies/affleurine.json",
+    "data/enemies/bechon.json",
+    "data/enemies/creusard.json",
+    "data/enemies/crosselle.json",
+    "data/enemies/cuscute.json",
+    "data/enemies/drageonne.json",
+    "data/enemies/impatiente.json",
     "data/enemies/lava_stalker.json",
+    "data/enemies/lingotin.json",
+    "data/enemies/portejarre.json",
+    "data/enemies/radicelle.json",
+    "data/enemies/roulebande.json",
     "data/enemies/snow_stalker.json",
     "data/enemies/stalker.json",
     "game/enemies/EnemyDefinition.cpp"
@@ -20611,11 +20625,27 @@
    ]
   },
   {
+   "fr": "Ce tuyau mène plus loin dans les Sables creux : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json"
+   ]
+  },
+  {
    "fr": "Ce tuyau ramène vers le reste de la Mer de nuages : Bas sur sa bouche.",
    "where": [
     "data/outremonde/nuages_2.json",
     "data/outremonde/nuages_3.json",
     "data/outremonde/nuages_4.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau ramène vers le reste des Sables creux : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -35198,7 +35228,10 @@
   {
    "fr": "Des dalles de grès qui s'éboulent !",
    "where": [
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -35378,7 +35411,10 @@
   {
    "fr": "Des piliers de sable qui s'enfoncent !",
    "where": [
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -38532,6 +38568,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -38685,6 +38724,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -41854,7 +41896,10 @@
   {
    "fr": "En Boule, roule vers le battant : les turbos te lancent dans l'anneau, le second pousse le battant. Dedans, un levier ouvre la porte du fond.",
    "where": [
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -50461,6 +50506,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -61987,6 +62035,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "game/content/AssetCatalog.cpp"
    ]
   },
@@ -63771,6 +63822,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
    ]
@@ -64507,6 +64561,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "game/outremonde/Outremonde.cpp"
    ]
   },
@@ -65860,6 +65917,12 @@
    "fr": "la startpos",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "La suite de la Mer de nuages gagne de nouveaux mécanismes : vents et plateformes éphémères.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -70098,7 +70161,10 @@
     "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -72007,6 +72073,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "ui/screens/OutremondeAdmin.cpp",
     "ui/screens/OutremondeCarte.cpp"
    ]
@@ -73948,6 +74017,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
    ]
@@ -74891,6 +74963,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
    ]
@@ -74909,6 +74984,12 @@
   },
   {
    "fr": "Les Lacs du dessous en profondeur : des courants forts qui emportent Nova, les créatures, les caisses et les montures, des tourbillons qui aspirent et des jets d'eau qui battent en rythme.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Lacs du dessous reçoivent les coffres qui manquaient à leur suite : 15 coffres en bois et leurs clés de bronze.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75544,6 +75625,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
    ]
@@ -75900,6 +75984,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "game/outremonde/Outremonde.cpp",
     "server/site/config.js"
    ]
@@ -75912,6 +75999,12 @@
   },
   {
    "fr": "Les Sables creux : sable mouvant, salles ensevelies, et la Reine des sables, qui donne la Boule.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Sables creux s'étendent : 847 salles au lieu de 44, dans une suite sous le monde, avec 15 coffres en bois et leurs clés.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -124702,6 +124795,9 @@
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
     "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json",
     "data/raids/asterion/abdomen/armory.json",
     "data/raids/asterion/abdomen/armory_lair.json",
     "data/raids/asterion/abdomen/zone_1.json",
@@ -130815,6 +130911,12 @@
    ]
   },
   {
+   "fr": "Un escalier au-dessus du sable mouvant !",
+   "where": [
+    "data/outremonde/sables_4.json"
+   ]
+  },
+  {
    "fr": "Un escargot des jardins renversés. Il rentre dans sa coquille et roule en rebondissant sur les murs : attends qu'il s'arrête, sonné, pour frapper.",
    "where": [
     "data/enemies/limaconne.json"
@@ -131728,7 +131830,10 @@
     "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -131805,7 +131910,10 @@
     "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -131822,7 +131930,10 @@
     "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -131839,7 +131950,10 @@
     "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -131856,7 +131970,10 @@
     "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -131984,7 +132101,10 @@
     "data/outremonde/nuages_3.json",
     "data/outremonde/nuages_4.json",
     "data/outremonde/outremonde.json",
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {
@@ -133958,7 +134078,10 @@
   {
    "fr": "Une salle ensevelie : seule la Foreuse creuse la terre tendre.",
    "where": [
-    "data/outremonde/sables.json"
+    "data/outremonde/sables.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json",
+    "data/outremonde/sables_4.json"
    ]
   },
   {

@@ -1035,7 +1035,7 @@ TEST_CASE("grande carte 4 : toute cible s'atteint aux flèches") {
     const std::vector<Vec2> trois{{0, 0}, {300, 0}, {40, 200}};
     CHECK(cibleSuivante(trois, 0, Direction::Droite) == 1);
     CHECK(cibleSuivante(trois, 0, Direction::Bas) == 2);
-    // The world delivered: its balises and the Seuil, then its 582 rooms.
+    // The world delivered: its balises and the Seuil, then its 601 rooms (2.245.0; 582 until 2.243.0).
     const std::optional<LevelData> level = outremonde::loadLevel();
     CHECK(level.has_value());
     if (level) {
@@ -1048,7 +1048,7 @@ TEST_CASE("grande carte 4 : toute cible s'atteint aux flèches") {
             salles.push_back(r.rect.center());
             if (r.kind == "seuil") balises.push_back(r.rect.center());
         }
-        CHECK(balises.size() == 121 && salles.size() == 582);
+        CHECK(balises.size() == 121 && salles.size() == 601);
         CHECK(toutAtteint(balises));
         CHECK(toutAtteint(salles));
     }
@@ -1587,7 +1587,7 @@ TEST_CASE("grande carte 3 : placement") {
                 CHECK(montres.count("Large map") == 1 && montres.count("Travel") >= 1 && montres.count("Close") == 1);
             }
         }
-    // The world as delivered at 960 x 540, its 582 rooms entered: each one is aimed at by a click, the recoins too.
+    // The world as delivered at 960 x 540, its 601 rooms entered: each one is aimed at by a click, the recoins too.
     {
         const std::optional<LevelData> level = outremonde::loadLevel();
         CHECK(level.has_value());
@@ -1614,7 +1614,7 @@ TEST_CASE("grande carte 3 : placement") {
         verifierCarte(jeu, "monde livré");
         std::set<int> faites;
         const int n = static_cast<int>(lay.rooms.size());
-        CHECK(n == 582);
+        CHECK(n == 601);
         // The view follows the aim: from room to room, each one comes into the frame; Tab changes the region.
         for (int tour = 0; tour < 4 * n && static_cast<int>(faites.size()) < n; ++tour) {
             int choisie = -1;
@@ -1757,7 +1757,7 @@ std::optional<Vec2> arriveeDe(const LevelData& level, const std::string& id) {
 
 TEST_CASE("mode admin 1 : chaque salle du monde, ses boss, un point d'arrivée où Nova tient debout") {
     const outremonde::Monde m = outremonde::Monde::lire();
-    CHECK(m.fichiers.size() == 12);  // seuil, profondeurs, nuages (2.235), sables, forge, conduits, lacs (2.240), lacs_2 et lacs_3 (2.243), nuages_2 à nuages_4 (2.244)
+    CHECK(m.fichiers.size() == 15);  // seuil, profondeurs, nuages (2.235), sables, forge, conduits, lacs (2.240), lacs_2 et lacs_3 (2.243), nuages_2 à nuages_4 (2.244), sables_2 à sables_4 (2.245)
     std::set<std::string> boss;
     size_t total = 0, recoins = 0;
     int murs = 0;
