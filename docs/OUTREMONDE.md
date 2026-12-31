@@ -1879,8 +1879,11 @@ Sa barrière (crevice, soft_earth, om_battant, cracked_wall, om_grille, om_pouss
 comme la roche de la salle, `game/outremonde/Camouflage.h`) ; les pierres de son coffret prennent la matière de la roche
 la plus proche de la salle ; la lumière colorée de sa forme est ôtée. Place, ids et collisions ne changent pas : les
 recoins livrés sont posés tels quels, puis camouflés comme les nouveaux. Seuls indices : la poussière (ou les bulles) de
-ses côtés ouverts et la Boussole des secrets. Encore visibles : la rigole de la Boule, l'entrée des cuves du Poisson, la
-dalle du Ressort.
+ses côtés ouverts et la Boussole des secrets. Les pierres prennent aussi le décor (`decorTop`) de la roche choisie, et la
+matière de la région quand aucune roche n'est proche. L'intérieur, qui se verrait de côté, est caché par une façade : un mur
+secret (2.174 : un `solid` `collision: false`, `secret: true`, dessiné comme la roche et transparent quand Nova est
+derrière) sur chaque chambre, de la roche du coffret, id `facade_<x>_<y>` (aucun `o<N>` ne glisse). Encore visibles : la
+rigole de la Boule, la dalle du Ressort (ouverte au ciel, sans façade).
 
 **Salles cachées accrochées (2.245)** (`outremonde_secrets.cachees` et `amenager`) : avant les murs, `cachees(G)` demande
 à `G.accrocher_cachee(salle, côté)` (session Grand monde) des cases de roche contre le mur ouest ou est des salles de
