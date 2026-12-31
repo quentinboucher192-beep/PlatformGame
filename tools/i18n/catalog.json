@@ -3771,6 +3771,7 @@
     "game/gameplay/entities/PlatformEntities.cpp",
     "game/ghost/StartPosStore.cpp",
     "game/levels/DifficultyRating.cpp",
+    "game/levels/LevelAnalyzer.cpp",
     "game/levels/ObjectTypes.cpp",
     "ui/screens/AdminScene.cpp",
     "ui/screens/PlayerProfileScene.cpp",
@@ -16944,6 +16945,30 @@
    ]
   },
   {
+   "fr": "Brûle",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "brûle · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Brûlure",
+   "where": [
+    "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
+   "fr": "Brûlure {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Build-id",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -25654,6 +25679,13 @@
    ]
   },
   {
+   "fr": "coche",
+   "where": [
+    "engine/rendering/HudArt.cpp",
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
    "fr": "Coche au moins un droit.",
    "where": [
     "server/site/keys.js"
@@ -31715,6 +31747,13 @@
    ]
   },
   {
+   "fr": "croix",
+   "where": [
+    "engine/rendering/HudArt.cpp",
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
    "fr": "Croix bas",
    "where": [
     "engine/input/InputTypes.cpp"
@@ -36300,6 +36339,13 @@
    "fr": "Disposition par défaut rétablie.",
    "where": [
     "ui/screens/HudEditorScene.cpp"
+   ]
+  },
+  {
+   "fr": "disque",
+   "where": [
+    "engine/rendering/HudArt.cpp",
+    "ui/widgets/CosmicStyle.cpp"
    ]
   },
   {
@@ -41339,6 +41385,42 @@
    ]
   },
   {
+   "fr": "Empoisonne",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonne le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "empoisonné · {0}",
+   "where": [
+    "game/gameplay/HudTeam.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne qu'un demi-cœur (la suivante le complète).",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne que +1 cœur.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Empoisonnée : la fiole ne soigne que +{0} cœurs.",
+   "where": [
+    "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
    "fr": "Empreinte",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -42973,6 +43055,12 @@
    "fr": "enemy.json : un objet JSON est attendu",
    "where": [
     "server/src/enemyFormat.ts"
+   ]
+  },
+  {
+   "fr": "Enflamme le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
   {
@@ -48375,6 +48463,12 @@
    ]
   },
   {
+   "fr": "flamme",
+   "where": [
+    "engine/rendering/HudArt.cpp"
+   ]
+  },
+  {
    "fr": "Flamme bleue",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -50824,6 +50918,12 @@
    "fr": "Gelé",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "gemme",
+   "where": [
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -77448,6 +77548,13 @@
    ]
   },
   {
+   "fr": "losange",
+   "where": [
+    "engine/rendering/HudArt.cpp",
+    "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
    "fr": "low, medium ou high",
    "where": [
     "server/src/aiDraw.ts"
@@ -90568,6 +90675,18 @@
    ]
   },
   {
+   "fr": "Paralyse le joueur (s, 0 = non)",
+   "where": [
+    "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Paralyse {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "paralysé · {0}",
    "where": [
     "game/gameplay/HudTeam.cpp"
@@ -93306,7 +93425,9 @@
   {
    "fr": "pause",
    "where": [
-    "engine/input/InputTypes.cpp"
+    "engine/input/InputTypes.cpp",
+    "ui/widgets/HitPartsView.cpp",
+    "ui/widgets/LineIcons.cpp"
    ]
   },
   {
@@ -95787,6 +95908,12 @@
    ]
   },
   {
+   "fr": "plaque",
+   "where": [
+    "engine/rendering/HudArt.cpp"
+   ]
+  },
+  {
    "fr": "Plaque basse",
    "where": [
     "game/raid/bots/TacticHeartbreaker.cpp"
@@ -96153,6 +96280,12 @@
    "fr": "PlayStation",
    "where": [
     "ui/screens/SettingsScene.cpp"
+   ]
+  },
+  {
+   "fr": "plein",
+   "where": [
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -97379,7 +97512,8 @@
   {
    "fr": "pointe",
    "where": [
-    "data/enemies/heartbreaker.json"
+    "data/enemies/heartbreaker.json",
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -97573,8 +97707,15 @@
    ]
   },
   {
+   "fr": "Poison",
+   "where": [
+    "game/gameplay/GameWorld.cpp"
+   ]
+  },
+  {
    "fr": "poison",
    "where": [
+    "game/enemies/EnemyDefinition.cpp",
     "game/enemies/EnemyPackage.cpp",
     "game/enemies/ShotRules.cpp"
    ]
@@ -97584,6 +97725,24 @@
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp",
     "game/enemies/EnemyPackage.cpp"
+   ]
+  },
+  {
+   "fr": "Poison et brûlure",
+   "where": [
+    "ui/screens/StatisticsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Poison ou brûlure",
+   "where": [
+    "game/records/PlayStatsRecorder.cpp"
+   ]
+  },
+  {
+   "fr": "Poison {0} s",
+   "where": [
+    "server/site/outremonde.js"
    ]
   },
   {
@@ -103551,6 +103710,12 @@
    ]
   },
   {
+   "fr": "Ralentit {0} s",
+   "where": [
+    "server/site/outremonde.js"
+   ]
+  },
+  {
    "fr": "Ramasser 10 000 éclats.",
    "where": [
     "data/achievements/achievements.json"
@@ -103590,6 +103755,12 @@
    "fr": "Rame du passeur",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "rampe",
+   "where": [
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -105253,6 +105424,12 @@
    "fr": "Refaisable depuis la pause",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "reflet",
+   "where": [
+    "engine/rendering/HudArt.cpp"
    ]
   },
   {
@@ -127566,6 +127743,12 @@
    ]
   },
   {
+   "fr": "trait",
+   "where": [
+    "engine/rendering/HudArt.cpp"
+   ]
+  },
+  {
    "fr": "Trait d'ambre",
    "where": [
     "data/enemies/gouttambre.json"
@@ -130094,6 +130277,18 @@
    "fr": "Un coup relance le compte",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
+   ]
+  },
+  {
+   "fr": "Un coup reçu vous empoisonne : un cœur perdu toutes les 2 s, et vos fioles soignent moitié moins.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Un coup reçu vous enflamme : un cœur perdu en moins d'une seconde, sauf à plonger dans l'eau.",
+   "where": [
+    "game/enemies/BossAttackSheet.cpp"
    ]
   },
   {

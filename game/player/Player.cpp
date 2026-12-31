@@ -64,6 +64,7 @@ void Player::spawn(GameWorld& w, Vec2 feet, bool faceLeft, bool materialize) {
     invulnTimer_ = blowGuardTimer_ = hurtTimer_ = attackTimer_ = castTimer_ = 0.0f;
     curseTimer_ = 0.0f;  // 2.57: a curse never outlives a death
     stunTimer_ = 0.0f;   // 2.236: nor a paralysis
+    poisonTimer_ = poisonClock_ = burnTimer_ = burnClock_ = vialCarry_ = 0.0f;  // simulation 57: nor a poison, nor a burn
     returnStolenPower();  // 2.109: nor a stolen power
     mount_.reset();       // 2.155: nor the creature she rode (it ran away)
     gdir_ = 1.0f;         // 2.181: nor an upside-down gravity, nor a planet's pull
@@ -154,6 +155,8 @@ Player::Motion Player::motion() const {
     m.slowTimer = slowTimer_;
     m.slowMultiplier = slowMultiplier_;
     m.stunTimer = stunTimer_;
+    m.poisonTimer = poisonTimer_;
+    m.burnTimer = burnTimer_;
     m.curseTimer = curseTimer_;
     m.curseRatio = curseRatio_;
     m.energyRegenTimer = energyRegenTimer_;
@@ -318,6 +321,7 @@ void Player::fixedUpdate(GameWorld& w, const PlayerInput& inRaw, float dt) {
     tick(slowTimer_);
     tick(stunTimer_);
     tick(curseTimer_);
+    stepAfflictions(w, dt);  // simulation 57: a poison, a burn (nothing to do without one)
     if (mount_) {  // 2.155
         for (float& c : mount_->cooldown) tick(c);
         tick(mount_->attackPose);

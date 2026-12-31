@@ -26357,6 +26357,26 @@
     "Pour la forger": "To forge it",
     "dès le départ": "from the start",
     "plan :": "plan:",
-    "Une armure d'une région se forge près d'une balise, une fois son plan trouvé dans un détour de sa région, avec ses matériaux dans le sac.": "An armour of a region is forged near a beacon, once its plan is found in a detour of its region, with its materials in the bag."
+    "Une armure d'une région se forge près d'une balise, une fois son plan trouvé dans un détour de sa région, avec ses matériaux dans le sac.": "An armour of a region is forged near a beacon, once its plan is found in a detour of its region, with its materials in the bag.",
+    "Brûle": "Burns",
+    "Brûlure": "Burn",
+    "Brûlure {0} s": "Burn {0} s",
+    "Empoisonne": "Poisons",
+    "Empoisonne le joueur (s, 0 = non)": "Poisons the player (s, 0 = no)",
+    "Empoisonnée : la fiole ne soigne qu'un demi-cœur (la suivante le complète).": "Poisoned: the vial heals only half a heart (the next one completes it).",
+    "Empoisonnée : la fiole ne soigne que +1 cœur.": "Poisoned: the vial heals only +1 heart.",
+    "Empoisonnée : la fiole ne soigne que +{0} cœurs.": "Poisoned: the vial heals only +{0} hearts.",
+    "Enflamme le joueur (s, 0 = non)": "Sets the player alight (s, 0 = no)",
+    "Paralyse le joueur (s, 0 = non)": "Paralyses the player (s, 0 = no)",
+    "Paralyse {0} s": "Paralyses {0} s",
+    "Poison": "Poison",
+    "Poison et brûlure": "Poison and burns",
+    "Poison ou brûlure": "Poison or burn",
+    "Poison {0} s": "Poison {0} s",
+    "Ralentit {0} s": "Slows {0} s",
+    "Un coup reçu vous empoisonne : un cœur perdu toutes les 2 s, et vos fioles soignent moitié moins.": "A hit poisons you: a heart lost every 2 s, and your vials heal half as much.",
+    "Un coup reçu vous enflamme : un cœur perdu en moins d'une seconde, sauf à plonger dans l'eau.": "A hit sets you alight: a heart lost in under a second, unless you dive into water.",
+    "brûle · {0}": "burning · {0}",
+    "empoisonné · {0}": "poisoned · {0}"
   }
 }

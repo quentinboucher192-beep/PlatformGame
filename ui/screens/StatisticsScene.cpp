@@ -131,6 +131,7 @@ const char* originLabel(HurtOrigin o) {
         case HurtOrigin::Contact: return "Contact avec un ennemi";
         case HurtOrigin::Hazard: return "Pièges et dangers";
         case HurtOrigin::Fall: return "Chutes dans le vide";
+        case HurtOrigin::Affliction: return "Poison et brûlure";
         default: return "Autres (temps écoulé…)";
     }
 }
@@ -1207,6 +1208,11 @@ void StatisticsScene::drawHurtIcon(int origin, const Rect& box) {
         case HurtOrigin::Contact: enemyFrame("gloop", "idle", 0); break;
         case HurtOrigin::Hazard: region("sprites/objects/spikes.png", {0, 0, 16, 16}); break;
         case HurtOrigin::Fall: region("sprites/objects/liquid_acid.png", {0, 0, 32, 32}); break;
+        case HurtOrigin::Affliction: {  // simulation 57: the poison's icon (ui/afflictions.png, frame 0)
+            const float s = std::min(box.w, box.h);
+            if (g_.app.resources().exists("ui/afflictions.png")) g_.ui.icon("ui/afflictions.png", 0, 16, Rect::fromCenter(box.center(), {s, s}));
+            break;
+        }
         default: {
             const float s = std::min(box.w, box.h);
             g_.ui.icon("ui/icons_hud.png", 6, 16, Rect::fromCenter(box.center(), {s, s}));

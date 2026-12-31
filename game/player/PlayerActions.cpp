@@ -14,6 +14,7 @@
 #include "game/outremonde/Partie.h"
 #include "game/player/Player.h"
 #include "game/powers/Powers.h"
+#include "game/gameplay/Afflictions.h"
 
 namespace cosmic {
 
@@ -117,6 +118,88 @@ void Player::applySlow(float multiplier, float seconds) {
 }
 
 void Player::applyStun(float seconds) { stunTimer_ = std::max(stunTimer_, std::clamp(seconds, 0.0f, 5.0f)); }
+
+void Player::applyPoison(float seconds) {
+    if (poisonTimer_ <= 0.0f) poisonClock_ = 0.0f;  // a new poison: its first heart a whole beat later
+    poisonTimer_ = std::max(poisonTimer_, std::clamp(seconds, 0.0f, kPoisonMax));
+}
+
+void Player::applyBurn(float seconds) {
+    if (burnTimer_ <= 0.0f) burnClock_ = 0.0f;
+    burnTimer_ = std::max(burnTimer_, std::clamp(seconds, 0.0f, kBurnMax));
+}
+
+int Player::vialHeal(int hearts) {
+    if (hearts <= 0) return 0;
+    int n = hearts;
+    if (poisonTimer_ > 0.0f) {
+        // Poisoned: half, the half heart owed to the next vial (two small vials: one heart; one: none, then one).
+        const float half = static_cast<float>(hearts) * 0.5f + vialCarry_;
+        n = static_cast<int>(std::floor(half + 1e-4f));
+        vialCarry_ = std::max(0.0f, half - static_cast<float>(n));
+    }
+    const int before = health;
+    heal(n);
+    return health - before;
+}
+
+void Player::takeAfflictions(GameWorld& w, const DamageInfo& dmg) {
+    if (dmg.poison > 0.0f) {
+        applyPoison(dmg.poison);
+        w.particles().emit("poison_bubbles", center(), 1.0f);
+        w.playSound("sounds/poison_hit.wav", center(), 0.85f);
+    }
+    if (dmg.burn > 0.0f && !inWater) {  // in water, nothing catches fire
+        applyBurn(dmg.burn);
+        w.particles().emit("burn_embers", center(), 1.2f);
+        w.playSound("sounds/burn_hit.wav", center(), 0.85f);
+    }
+}
+
+void Player::stepAfflictions(GameWorld& w, float dt) {
+    if (poisonTimer_ <= 0.0f && burnTimer_ <= 0.0f) {
+        if (vialCarry_ > 0.0f) vialCarry_ = 0.0f;  // the poison over, a vial heals whole again
+        return;
+    }
+    if (!alive() || state_ == PlayerState::Respawn || state_ == PlayerState::Victory || state_ == PlayerState::Dead) {
+        poisonTimer_ = poisonClock_ = burnTimer_ = burnClock_ = vialCarry_ = 0.0f;
+        return;
+    }
+    if (burnTimer_ > 0.0f && inWater) {
+        // Water (swimming, a dive) puts the burn out at once.
+        burnTimer_ = burnClock_ = 0.0f;
+        w.particles().emit("burn_steam", center(), 1.0f);
+        w.playSound("sounds/burn_out.wav", center(), 0.8f);
+    }
+    auto beat = [&](float& timer, float& clock, float every, bool burn) {
+        if (timer <= 0.0f) return;
+        const float spent = std::min(dt, timer);
+        timer = std::max(0.0f, timer - dt);
+        clock += spent;
+        const bool bites = clock + 1e-4f >= every;
+        if (bites) clock -= every;
+        if (timer <= 0.0f) clock = 0.0f;
+        if (!bites) return;
+        if (!burn && health <= 1) return;  // the poison never takes her last heart
+        w.afflictPlayer(*this, burn);
+    };
+    beat(poisonTimer_, poisonClock_, kPoisonEvery, false);
+    if (alive()) beat(burnTimer_, burnClock_, kBurnEvery, true);
+}
+
+bool Player::afflictionBite(GameWorld& w, bool burn) {
+    if (w.invinciblePlayer() || (w.coop() && w.setAside(*this))) return false;
+    health -= 1;
+    hurtFlash_ = std::max(hurtFlash_, 0.16f);
+    w.stats().damageTaken += 1;
+    w.particles().emit(burn ? "burn_embers" : "poison_bubbles", center(), 0.8f);
+    w.playSound(burn ? "sounds/burn_tick.wav" : "sounds/poison_tick.wav", center(), 0.75f);
+    w.rumble(0.3f, 0.4f, 90);
+    if (health > 0) return false;
+    health = 0;
+    kill(w);
+    return true;
+}
 
 void Player::applyCurse(float heightRatio, float seconds) {
     if (seconds <= 0.0f) return;
@@ -329,6 +412,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         mount_->hurtFlash = 0.25f;
         if (dmg.slow > 0.0f && dmg.slowDuration > 0.0f) applySlow(dmg.slow, dmg.slowDuration);
         if (dmg.stun > 0.0f) applyStun(dmg.stun);
+        takeAfflictions(w, dmg);  // simulation 57: a poison, a burn reach her through her mount
         w.particles().emit("player_hit", center(), 0.8f);
         w.shakeBy(*this, 0.25f);
         w.hitStop(0.05f);
@@ -359,6 +443,7 @@ bool Player::hurt(GameWorld& w, const DamageInfo& dmg) {
         w.particles().emit("charge_spark", center(), 1.2f);
         w.playSound("sounds/freeze.wav", center(), 0.8f, 1.6f);
     }
+    takeAfflictions(w, dmg);  // simulation 57
     w.stats().damageTaken += amount;
     hurtFlash_ = 0.25f;
     // 2.142.2 (display only): the screen goes red for a blow, never for an aura's touch (DamageInfo::lasting), and in a team
@@ -538,7 +623,18 @@ void Player::render(RenderContext& ctx) const {
     if (invulnTimer_ > 0.0f && state_ != PlayerState::Hurt) {
         if (static_cast<int>(invulnTimer_ * 14.0f) % 2 == 0) tint.a = 90;
     }
-    if (hurtFlash_ > 0.0f) tint = Color{255, 140, 160, tint.a};
+    if (hurtFlash_ > 0.0f) {
+        tint = Color{255, 140, 160, tint.a};
+    } else if (stunTimer_ > 0.0f || burnTimer_ > 0.0f || poisonTimer_ > 0.0f || slowTimer_ > 0.0f) {
+        // Simulation 57 (display only): what is on her, her colour pulsing with it: paralysed yellow, burning orange,
+        // poisoned green, slowed blue (the strongest first).
+        const float left = stunTimer_ > 0.0f ? stunTimer_ : burnTimer_ > 0.0f ? burnTimer_ : poisonTimer_ > 0.0f ? poisonTimer_ : slowTimer_;
+        const float k = 0.55f + 0.45f * std::abs(std::sin(left * 6.0f));
+        const Color c = stunTimer_ > 0.0f ? Color{255, 236, 110, 255} : burnTimer_ > 0.0f ? Color{255, 150, 70, 255}
+                      : poisonTimer_ > 0.0f ? Color{130, 255, 120, 255} : Color{140, 190, 255, 255};
+        tint = Color{static_cast<uint8_t>(255 - (255 - c.r) * k), static_cast<uint8_t>(255 - (255 - c.g) * k),
+                     static_cast<uint8_t>(255 - (255 - c.b) * k), tint.a};
+    }
     if (phasedTimer_ > 0.0f) tint = Color{176, 120, 255, 120};
     Rect src = anim.sourceRect();
     Rect dst = anim.destRect(f, flip);
