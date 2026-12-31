@@ -86,7 +86,12 @@ def world():
                           c1=((x + w - 1) // CELL[0], (y + h - 1) // CELL[1])))
     ox, oy = min(r["c0"][0] for r in rooms), min(r["c0"][1] for r in rooms)
     nx, ny = max(r["c1"][0] for r in rooms) - ox + 1, max(r["c1"][1] for r in rooms) - oy + 1
-    # shortcut: at least a pixel per cell, so a world taller than GRID (2.245: 285 rows, 2.246: 346) overflows into the margin; past CH (360) rows, the Conduits suite, scale instead.
+    k = -(-ny // GRID[1]) if ny > CH else 1  # past CH rows of cells (the Conduits' suite, 2.247): k rows in one row of pixels
+    if k > 1:
+        for r in rooms:
+            r["c0"], r["c1"] = (r["c0"][0], oy + (r["c0"][1] - oy) // k), (r["c1"][0], oy + (r["c1"][1] - oy) // k)
+        ny = -(-ny // k)
+    # shortcut: at least a pixel per cell, so a world taller than GRID (2.245: 285 rows, 2.246: 346) overflows into the margin; past CH rows, rows are merged above.
     cw, ch = max(1, min(50, GRID[0] // nx)), max(1, min(36, GRID[1] // ny))
     gx, gy = (CW - nx * cw) // 2, (CH - ny * ch) // 2
     owner = {}
