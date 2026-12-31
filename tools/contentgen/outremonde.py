@@ -2573,7 +2573,7 @@ def tisseur_poussiere():
              count=6, spread=90, stagger=0.12, lead=0.5, rainHeight=120, projectileSpeed=90, slow=0.6, slowDuration=1.2,
              knockback=120, warningEffect="shockwave_dust", **FLOCON),
         _atk("fil_tendu", "Fil tendu", "laser", 1, 460, 1.0, 0.8, 0.7, 4.6, "telegraph_fuseau", "fuseau",
-             laserLength=420, sweepDegrees=50, color="#e6dccb", beamWidth=8, origin=[0, -30], knockback=180,
+             laserLength=420, sweepDegrees=50, color="#e6dccb", beamTexture="frost", beamWidth=8, origin=[0, -30], knockback=180,
              sound="sounds/laser_fire.wav"),
         _atk("descente", "Descente", "blink", 2, 600, 0.9, 0.3, 0.9, 4.0, "telegraph_fuseau", "attack", radius=54,
              knockback=240, sound="sounds/shadow_step.wav"),
