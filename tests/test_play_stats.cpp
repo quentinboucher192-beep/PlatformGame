@@ -934,10 +934,10 @@ TEST_CASE("play stats: a boss fight followed, its digest unchanged; Invincible a
     rec->finish();
     // The golden digest of tests/test_determinism.cpp, with the recorder listening (2.76.2: Singularis by
     // its parts, kSimulationVersion 17; 2.90: the guard after a dash, 18; 2.112: its own stream, 22; 2.135: its arena
-    // under its own vault, the level 14 tiles taller).
+    // under its own vault, the level 14 tiles taller; des boss plus durs: Singularis × 1.25).
     char hex[17];
     std::snprintf(hex, sizeof hex, "%016llx", static_cast<unsigned long long>(got.empty() ? 0 : got.back()));
-    CHECK(std::string(hex) == "67a0e5468bb81b8f");
+    CHECK(std::string(hex) == "59fc9eb16baf07d0");
     CHECK(store.data().bosses.count("singularis") == 1);
     const BossHistory& b = store.data().bosses.at("singularis");
     CHECK(b.attempts >= 1);

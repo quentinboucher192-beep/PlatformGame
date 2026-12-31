@@ -54,7 +54,7 @@ TEST_CASE("outremonde monde: the index names every file of the world and agrees 
     // The world of today (2.208, step 5): the Seuil and the Racines, then the Racines' depths below them, then (2.235)
     // the Mer de nuages below those, then (2.240) the Sables creux, the Forge noyée, the Conduits and the Lacs du dessous,
     // each below the one before — one frame (the same corner), the rock between two files in both.
-    CHECK(m->fichiers.size() == 7);
+    CHECK(m->fichiers.size() == 9);  // 2.243: the Lacs grow by two files below their grid (lacs_2, lacs_3)
     CHECK((m->fichiers[0].origine == Vec2{-6.0f * 1152.0f, 0.0f}));  // 2.200.0: the world grew six rooms to the left
     CHECK(m->fichiers[1].origine == m->fichiers[0].origine);
     CHECK(m->fichiers[1].rect.y == m->fichiers[0].rect.bottom() - 32.0f);

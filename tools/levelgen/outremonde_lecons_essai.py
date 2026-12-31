@@ -12,7 +12,7 @@ le pouvoir de la leçon seul. À côté du niveau, <niveau.json>.reperes.json do
 pixels du niveau : {nom de la preuve: {"depart": [x, y], "arrivee": [x, y]}} (les pieds de Nova).
 C'est le niveau que joue tests/test_outremonde_lecons.cpp. Code de sortie 1 si la salle n'a pas pu être bâtie.
 """
-import atexit, json, os, shutil, subprocess, sys, tempfile
+import atexit, json, os, re, shutil, subprocess, sys, tempfile
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 WT = os.path.dirname(os.path.dirname(ICI))
@@ -46,6 +46,18 @@ def bac():
     assert s.count(AJOUT[0], i, s.index("DELIVERED = [")) == 1, "la grille du monde a changé : revoir AJOUT"
     with open(p, "w", encoding="utf-8") as f:
         f.write(s[:i] + s[i:].replace(AJOUT[0], AJOUT[1], 1))
+    # 2.243 : une salle cachée livrée est accrochée dans une case qu'AJOUT remplit (r-2_11) : la copie ne garde pas celles-là.
+    grille = re.findall(r'"([^"]*)"', s[i:s.index("]", i)])
+    y0 = next(y for y in range(len(grille)) if grille[y:y + len(_AVANT)] == _AVANT)
+    sx, sy = min((x, y) for y, l in enumerate(grille) for x, ch in enumerate(l) if ch == "S")
+    remplies = {"r%d_%d" % (x - sx, y0 + k - sy) for k, (a, b) in enumerate(zip(_AVANT, _APRES)) for x in range(len(a)) if a[x] != b[x]}
+    q = d + "/tools/levelgen/outremonde_cachees_livres.txt"
+    if os.path.exists(q):
+        with open(q, encoding="utf-8") as f:
+            livre = json.load(f)
+        livre["cachees"] = [c for c in livre.get("cachees", []) if c["id"] not in remplies]
+        with open(q, "w", encoding="utf-8") as f:
+            json.dump(livre, f, ensure_ascii=False)
     return d
 
 

@@ -10,10 +10,10 @@
     48
   ],
   "scale": 1.0,
-  "hp": 80,
+  "hp": 96,
   "contactDamage": 1,
-  "speed": 46,
-  "chaseSpeedMultiplier": 1.2,
+  "speed": 55,
+  "chaseSpeedMultiplier": 1.5,
   "flying": true,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -23,7 +23,7 @@
   "movement": "fly",
   "reaction": "keepDistance",
   "fleeHealthRatio": 0,
-  "preferredDistance": 160,
+  "preferredDistance": 120,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -55,7 +55,7 @@
       "type": "laser",
       "damage": 2,
       "range": 460,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 1.5,
       "recover": 0.6,
       "cooldown": 3.3,
@@ -68,7 +68,8 @@
         -26
       ],
       "color": "#ffb347",
-      "beamTexture": "plasma"
+      "beamTexture": "plasma",
+      "poison": 5.0
     },
     {
       "id": "slam",
@@ -76,16 +77,18 @@
       "type": "lunge",
       "damage": 2,
       "range": 300,
-      "telegraph": 0.56,
+      "telegraph": 0.55,
       "active": 0.6,
       "recover": 0.54,
-      "cooldown": 2.4,
+      "cooldown": 1.56,
       "telegraphAnim": "telegraph_slam",
       "attackAnim": "slam",
       "lungeSpeed": 300,
       "minRange": 40,
       "knockback": 280,
-      "lead": 0.7
+      "lead": 0.7,
+      "weight": 2.0,
+      "poison": 6.0
     },
     {
       "id": "debris",
@@ -93,7 +96,7 @@
       "type": "rain",
       "damage": 1,
       "range": 520,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.48,
       "cooldown": 2.7,
@@ -114,7 +117,7 @@
       "type": "summon",
       "damage": 0,
       "range": 500,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 9.6,
@@ -133,13 +136,15 @@
       "telegraph": 0.45,
       "active": 0.7,
       "recover": 0.45,
-      "cooldown": 2.8,
+      "cooldown": 1.82,
       "telegraphAnim": "telegraph_slam",
       "attackAnim": "slam",
       "lungeSpeed": 390.0,
       "minRange": 0,
       "knockback": 280,
-      "lead": 1.0
+      "lead": 1.0,
+      "weight": 2.0,
+      "poison": 6.0
     },
     {
       "id": "v3_line",
@@ -304,8 +309,8 @@
           "v3_seekers",
           "v3_volley"
         ],
-        "speedMultiplier": 1.25,
-        "cooldownMultiplier": 0.75,
+        "speedMultiplier": 1.4,
+        "cooldownMultiplier": 0.637,
         "enterText": "Le plafond s'effondre !",
         "combo": 3,
         "telegraphMultiplier": 0.8

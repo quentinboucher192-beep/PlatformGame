@@ -3,7 +3,7 @@
   "levels": {
     "aethra_01": {
       "components": {
-        "boss": 2.46,
+        "boss": 6.9,
         "checkpoints": 0.83,
         "enemies": 2.57,
         "hazards": 2.74,
@@ -20,14 +20,14 @@
         "longest_checkpoint_gap": 124.95,
         "precise_jumps": 9
       },
-      "raw": 13.93,
+      "raw": 18.37,
       "route_tiles": 485.91,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "aethra_02": {
       "components": {
-        "boss": 3.51,
+        "boss": 9.81,
         "checkpoints": 0.95,
         "enemies": 2.37,
         "hazards": 1.13,
@@ -44,14 +44,14 @@
         "longest_checkpoint_gap": 158.41,
         "precise_jumps": 9
       },
-      "raw": 13.59,
+      "raw": 19.9,
       "route_tiles": 520.05,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "aethra_03": {
       "components": {
-        "boss": 2.72,
+        "boss": 7.21,
         "checkpoints": 0.74,
         "enemies": 3.3,
         "hazards": 2.55,
@@ -68,14 +68,14 @@
         "longest_checkpoint_gap": 104.49,
         "precise_jumps": 4
       },
-      "raw": 12.68,
+      "raw": 17.18,
       "route_tiles": 448.11,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "aethra_04": {
       "components": {
-        "boss": 4.43,
+        "boss": 14.45,
         "checkpoints": 0.81,
         "enemies": 2.06,
         "hazards": 3.54,
@@ -92,14 +92,14 @@
         "longest_checkpoint_gap": 117.13,
         "precise_jumps": 8
       },
-      "raw": 15.13,
+      "raw": 25.15,
       "route_tiles": 578.91,
-      "score": 3.5,
+      "score": 4.5,
       "version": 2
     },
     "confins_01": {
       "components": {
-        "boss": 29.93,
+        "boss": 59.55,
         "checkpoints": 1.59,
         "enemies": 0.0,
         "hazards": 8.23,
@@ -116,14 +116,14 @@
         "longest_checkpoint_gap": 182.0,
         "precise_jumps": 0
       },
-      "raw": 39.51,
+      "raw": 69.13,
       "route_tiles": 182.0,
       "score": 5.0,
       "version": 2
     },
     "confins_02": {
       "components": {
-        "boss": 36.07,
+        "boss": 70.98,
         "checkpoints": 1.59,
         "enemies": 0.0,
         "hazards": 4.9,
@@ -140,14 +140,14 @@
         "longest_checkpoint_gap": 182.0,
         "precise_jumps": 0
       },
-      "raw": 42.31,
+      "raw": 77.21,
       "route_tiles": 182.0,
       "score": 5.0,
       "version": 2
     },
     "confins_03": {
       "components": {
-        "boss": 28.64,
+        "boss": 56.36,
         "checkpoints": 1.59,
         "enemies": 0.0,
         "hazards": 9.05,
@@ -164,14 +164,14 @@
         "longest_checkpoint_gap": 182.0,
         "precise_jumps": 0
       },
-      "raw": 39.03,
+      "raw": 66.75,
       "route_tiles": 182.0,
       "score": 5.0,
       "version": 2
     },
     "confins_04": {
       "components": {
-        "boss": 29.71,
+        "boss": 59.53,
         "checkpoints": 1.59,
         "enemies": 0.0,
         "hazards": 5.93,
@@ -188,14 +188,14 @@
         "longest_checkpoint_gap": 182.0,
         "precise_jumps": 0
       },
-      "raw": 36.98,
+      "raw": 66.8,
       "route_tiles": 182.0,
       "score": 5.0,
       "version": 2
     },
     "confins_05": {
       "components": {
-        "boss": 29.13,
+        "boss": 60.98,
         "checkpoints": 1.59,
         "enemies": 0.0,
         "hazards": 5.93,
@@ -212,14 +212,14 @@
         "longest_checkpoint_gap": 182.0,
         "precise_jumps": 0
       },
-      "raw": 36.4,
+      "raw": 68.25,
       "route_tiles": 182.0,
       "score": 5.0,
       "version": 2
     },
     "confins_06": {
       "components": {
-        "boss": 37.08,
+        "boss": 69.5,
         "checkpoints": 1.59,
         "enemies": 0.0,
         "hazards": 4.9,
@@ -236,14 +236,14 @@
         "longest_checkpoint_gap": 182.0,
         "precise_jumps": 0
       },
-      "raw": 43.31,
+      "raw": 75.73,
       "route_tiles": 182.0,
       "score": 5.0,
       "version": 2
     },
     "drakonys_01": {
       "components": {
-        "boss": 2.86,
+        "boss": 8.08,
         "checkpoints": 0.95,
         "enemies": 1.61,
         "hazards": 2.89,
@@ -260,14 +260,14 @@
         "longest_checkpoint_gap": 138.08,
         "precise_jumps": 8
       },
-      "raw": 14.01,
+      "raw": 19.23,
       "route_tiles": 549.08,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "drakonys_02": {
       "components": {
-        "boss": 3.14,
+        "boss": 8.58,
         "checkpoints": 0.85,
         "enemies": 2.09,
         "hazards": 1.03,
@@ -284,14 +284,14 @@
         "longest_checkpoint_gap": 132.41,
         "precise_jumps": 10
       },
-      "raw": 13.18,
+      "raw": 18.63,
       "route_tiles": 590.17,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "drakonys_03": {
       "components": {
-        "boss": 4.03,
+        "boss": 12.77,
         "checkpoints": 0.92,
         "enemies": 1.58,
         "hazards": 3.33,
@@ -308,14 +308,14 @@
         "longest_checkpoint_gap": 146.06,
         "precise_jumps": 7
       },
-      "raw": 15.05,
+      "raw": 23.79,
       "route_tiles": 518.71,
-      "score": 3.5,
+      "score": 4.5,
       "version": 2
     },
     "drakonys_04": {
       "components": {
-        "boss": 2.64,
+        "boss": 6.93,
         "checkpoints": 0.78,
         "enemies": 1.09,
         "hazards": 3.53,
@@ -332,14 +332,14 @@
         "longest_checkpoint_gap": 129.45,
         "precise_jumps": 9
       },
-      "raw": 14.08,
+      "raw": 18.36,
       "route_tiles": 537.44,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "drakonys_05": {
       "components": {
-        "boss": 3.77,
+        "boss": 11.87,
         "checkpoints": 0.77,
         "enemies": 1.69,
         "hazards": 3.14,
@@ -356,14 +356,14 @@
         "longest_checkpoint_gap": 135.45,
         "precise_jumps": 8
       },
-      "raw": 15.01,
+      "raw": 23.12,
       "route_tiles": 430.97,
-      "score": 3.5,
+      "score": 4.5,
       "version": 2
     },
     "drakonys_06": {
       "components": {
-        "boss": 50.54,
+        "boss": 93.32,
         "checkpoints": 4.44,
         "enemies": 0.0,
         "hazards": 3.4,
@@ -380,14 +380,14 @@
         "longest_checkpoint_gap": 441.0,
         "precise_jumps": 0
       },
-      "raw": 58.71,
+      "raw": 101.5,
       "route_tiles": 441.0,
       "score": 5.0,
       "version": 2
     },
     "glacior_01": {
       "components": {
-        "boss": 4.44,
+        "boss": 11.77,
         "checkpoints": 0.52,
         "enemies": 3.32,
         "hazards": 1.3,
@@ -404,14 +404,14 @@
         "longest_checkpoint_gap": 87.95,
         "precise_jumps": 11
       },
-      "raw": 14.74,
+      "raw": 22.06,
       "route_tiles": 560.26,
-      "score": 3.5,
+      "score": 4.5,
       "version": 2
     },
     "glacior_02": {
       "components": {
-        "boss": 5.25,
+        "boss": 14.23,
         "checkpoints": 0.71,
         "enemies": 3.52,
         "hazards": 1.29,
@@ -428,14 +428,14 @@
         "longest_checkpoint_gap": 128.68,
         "precise_jumps": 8
       },
-      "raw": 13.91,
+      "raw": 22.89,
       "route_tiles": 556.2,
-      "score": 3.0,
+      "score": 4.5,
       "version": 2
     },
     "glacior_03": {
       "components": {
-        "boss": 5.23,
+        "boss": 13.06,
         "checkpoints": 0.54,
         "enemies": 3.25,
         "hazards": 1.37,
@@ -452,14 +452,14 @@
         "longest_checkpoint_gap": 100.59,
         "precise_jumps": 5
       },
-      "raw": 13.1,
+      "raw": 20.93,
       "route_tiles": 553.66,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "glacior_04": {
       "components": {
-        "boss": 7.47,
+        "boss": 19.73,
         "checkpoints": 0.83,
         "enemies": 2.59,
         "hazards": 1.24,
@@ -476,14 +476,14 @@
         "longest_checkpoint_gap": 132.41,
         "precise_jumps": 6
       },
-      "raw": 17.06,
+      "raw": 29.31,
       "route_tiles": 473.57,
-      "score": 3.5,
+      "score": 4.5,
       "version": 2
     },
     "noyau_01": {
       "components": {
-        "boss": 73.41,
+        "boss": 102.66,
         "checkpoints": 11.17,
         "enemies": 0.0,
         "hazards": 0.0,
@@ -500,14 +500,14 @@
         "longest_checkpoint_gap": 975.0,
         "precise_jumps": 0
       },
-      "raw": 85.59,
+      "raw": 114.83,
       "route_tiles": 975.0,
       "score": 5.0,
       "version": 2
     },
     "noyau_02": {
       "components": {
-        "boss": 26.1,
+        "boss": 53.66,
         "checkpoints": 1.32,
         "enemies": 3.53,
         "hazards": 3.05,
@@ -524,14 +524,14 @@
         "longest_checkpoint_gap": 251.9,
         "precise_jumps": 13
       },
-      "raw": 37.51,
+      "raw": 65.07,
       "route_tiles": 1159.88,
       "score": 5.0,
       "version": 2
     },
     "noyau_03": {
       "components": {
-        "boss": 30.09,
+        "boss": 61.31,
         "checkpoints": 1.59,
         "enemies": 0.0,
         "hazards": 8.23,
@@ -548,14 +548,14 @@
         "longest_checkpoint_gap": 182.0,
         "precise_jumps": 0
       },
-      "raw": 39.4,
+      "raw": 70.62,
       "route_tiles": 182.0,
       "score": 5.0,
       "version": 2
     },
     "pyralis_01": {
       "components": {
-        "boss": 4.11,
+        "boss": 10.43,
         "checkpoints": 0.55,
         "enemies": 2.33,
         "hazards": 0.91,
@@ -572,14 +572,14 @@
         "longest_checkpoint_gap": 87.37,
         "precise_jumps": 10
       },
-      "raw": 12.23,
+      "raw": 18.55,
       "route_tiles": 537.79,
-      "score": 2.5,
+      "score": 4.0,
       "version": 2
     },
     "pyralis_02": {
       "components": {
-        "boss": 4.11,
+        "boss": 11.14,
         "checkpoints": 0.45,
         "enemies": 3.38,
         "hazards": 3.99,
@@ -596,14 +596,14 @@
         "longest_checkpoint_gap": 81.83,
         "precise_jumps": 9
       },
-      "raw": 17.13,
+      "raw": 24.16,
       "route_tiles": 547.08,
-      "score": 4.0,
+      "score": 4.5,
       "version": 2
     },
     "pyralis_03": {
       "components": {
-        "boss": 5.12,
+        "boss": 13.86,
         "checkpoints": 0.71,
         "enemies": 2.85,
         "hazards": 2.5,
@@ -620,14 +620,14 @@
         "longest_checkpoint_gap": 148.93,
         "precise_jumps": 15
       },
-      "raw": 16.47,
+      "raw": 25.21,
       "route_tiles": 659.69,
-      "score": 3.5,
+      "score": 4.5,
       "version": 2
     },
     "pyralis_04": {
       "components": {
-        "boss": 7.17,
+        "boss": 18.27,
         "checkpoints": 0.55,
         "enemies": 0.53,
         "hazards": 1.56,
@@ -644,9 +644,9 @@
         "longest_checkpoint_gap": 77.73,
         "precise_jumps": 28
       },
-      "raw": 15.64,
+      "raw": 26.75,
       "route_tiles": 559.62,
-      "score": 3.5,
+      "score": 4.5,
       "version": 2
     },
     "sylvanox_01": {
@@ -675,7 +675,7 @@
     },
     "sylvanox_02": {
       "components": {
-        "boss": 4.5,
+        "boss": 11.76,
         "checkpoints": 0.59,
         "enemies": 3.59,
         "hazards": 0.5,
@@ -692,14 +692,14 @@
         "longest_checkpoint_gap": 112.44,
         "precise_jumps": 14
       },
-      "raw": 13.91,
+      "raw": 21.16,
       "route_tiles": 593.41,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "sylvanox_03": {
       "components": {
-        "boss": 4.5,
+        "boss": 11.53,
         "checkpoints": 0.79,
         "enemies": 2.9,
         "hazards": 1.32,
@@ -716,14 +716,14 @@
         "longest_checkpoint_gap": 163.63,
         "precise_jumps": 9
       },
-      "raw": 13.48,
+      "raw": 20.51,
       "route_tiles": 558.82,
-      "score": 3.0,
+      "score": 4.0,
       "version": 2
     },
     "sylvanox_04": {
       "components": {
-        "boss": 5.26,
+        "boss": 12.7,
         "checkpoints": 0.76,
         "enemies": 2.71,
         "hazards": 6.54,
@@ -740,9 +740,9 @@
         "longest_checkpoint_gap": 120.45,
         "precise_jumps": 9
       },
-      "raw": 19.93,
+      "raw": 27.37,
       "route_tiles": 529.91,
-      "score": 4.0,
+      "score": 4.5,
       "version": 2
     }
   },

@@ -1753,6 +1753,12 @@
    ]
   },
   {
+   "fr": "72 salles cachées s'ouvrent dans les murs des salles de cinq régions : une entrée camouflée qu'une forme seule franchit, une chambre d'éclats, puis un secret dans le secret qu'une autre forme ouvre, un cœur de cristal au fond. La poussière et la Boussole des secrets sont les seuls indices.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "8 valeurs, 1 pour un siège qui a pris part à la mission",
    "where": [
     "server/src/raidZones.ts"
@@ -13962,6 +13968,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -20543,6 +20551,13 @@
    ]
   },
   {
+   "fr": "Ce tuyau descend plus loin dans les Lacs du dessous : Bas sur sa bouche pour y entrer.",
+   "where": [
+    "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json"
+   ]
+  },
+  {
    "fr": "Ce tuyau descend sous la Mer de nuages, vers les Sables creux : Bas sur sa bouche pour y entrer.",
    "where": [
     "data/outremonde/nuages.json"
@@ -20588,6 +20603,13 @@
    "fr": "Ce tuyau remonte vers les Racines : Bas sur sa bouche pour y entrer.",
    "where": [
     "data/outremonde/profondeurs.json"
+   ]
+  },
+  {
+   "fr": "Ce tuyau remonte, toujours dans les Lacs du dessous : Bas sur sa bouche.",
+   "where": [
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json"
    ]
   },
   {
@@ -35125,7 +35147,9 @@
   {
    "fr": "Des bulles qui montent !",
    "where": [
-    "data/outremonde/lacs.json"
+    "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json"
    ]
   },
   {
@@ -35162,7 +35186,9 @@
    "fr": "Des dalles qui cèdent !",
    "where": [
     "data/outremonde/forge.json",
-    "data/outremonde/lacs.json"
+    "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json"
    ]
   },
   {
@@ -38475,6 +38501,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -38623,6 +38651,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -50394,6 +50424,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -61915,6 +61947,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -63692,6 +63726,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/objets.json",
@@ -64423,6 +64459,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/objets.json",
@@ -68636,6 +68674,12 @@
    ]
   },
   {
+   "fr": "Le Fileciel reprend sa vitesse d'avant la 2.241 : trop rapide, il glissait hors de sa fenêtre d'exposition une fois pris dans son propre fil.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "LE FILECIEL, CERF-VOLANT NOIR",
    "where": [
     "data/enemies/fileciel.json"
@@ -70000,6 +70044,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -71902,6 +71948,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
@@ -73593,6 +73641,12 @@
    ]
   },
   {
+   "fr": "Les boss de la campagne frappent bien plus fort : poison, brûlure, ralentissement ou paralysie selon la planète, plus de corps à corps et plus de points de vie. Chaque attaque reste annoncée, et le premier gardien de Sylvanox ne change pas.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les boss gardent leurs blessures quand vous mourez dans leur arène : plus besoin de tout recommencer.",
    "where": [
     "data/news/changelog.json"
@@ -73761,6 +73815,12 @@
    ]
   },
   {
+   "fr": "Les classements des 24 niveaux de ces boss repartent à zéro.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Les clips de cette animation n'ont pas pu être lus.",
    "where": [
     "server/site/fiche.js"
@@ -73826,6 +73886,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
@@ -74764,6 +74826,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
@@ -74787,6 +74851,12 @@
   },
   {
    "fr": "Les Lacs du dessous en profondeur : des courants forts qui emportent Nova, les créatures, les caisses et les montures, des tourbillons qui aspirent et des jets d'eau qui battent en rythme.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les Lacs du dessous s'étendent : 866 salles au lieu de 44, sur trois fichiers reliés par des tuyaux, avec leurs coffres, leurs clés et leurs grandes salles.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -75406,6 +75476,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
@@ -75750,6 +75822,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/monde.json",
     "data/outremonde/nuages.json",
     "data/outremonde/objets.json",
@@ -124549,6 +124623,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -131571,6 +131647,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -131643,6 +131721,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -131655,6 +131735,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -131667,6 +131749,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -131679,6 +131763,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json",
@@ -131803,6 +131889,8 @@
     "data/outremonde/conduits.json",
     "data/outremonde/forge.json",
     "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json",
     "data/outremonde/nuages.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/sables.json"
@@ -133370,7 +133458,9 @@
   {
    "fr": "Une niche sous le calcaire : seul le poids de la Géante brise le mur fêlé.",
    "where": [
-    "data/outremonde/lacs.json"
+    "data/outremonde/lacs.json",
+    "data/outremonde/lacs_2.json",
+    "data/outremonde/lacs_3.json"
    ]
   },
   {

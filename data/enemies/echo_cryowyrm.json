@@ -10,10 +10,10 @@
     40
   ],
   "scale": 1.0,
-  "hp": 80,
+  "hp": 96,
   "contactDamage": 1,
-  "speed": 60,
-  "chaseSpeedMultiplier": 1.2,
+  "speed": 72,
+  "chaseSpeedMultiplier": 1.5,
   "flying": true,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -23,7 +23,7 @@
   "movement": "fly",
   "reaction": "keepDistance",
   "fleeHealthRatio": 0,
-  "preferredDistance": 150,
+  "preferredDistance": 120,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -57,18 +57,19 @@
       "type": "lunge",
       "damage": 2,
       "range": 320,
-      "telegraph": 0.59,
+      "telegraph": 0.55,
       "active": 0.7,
       "recover": 0.6,
-      "cooldown": 2.16,
+      "cooldown": 1.4,
       "telegraphAnim": "telegraph_dive",
       "attackAnim": "dive",
       "lungeSpeed": 320,
       "minRange": 40,
       "knockback": 280,
       "slow": 0.5,
-      "slowDuration": 1.4,
-      "lead": 0.7
+      "slowDuration": 2.2,
+      "lead": 0.7,
+      "weight": 2.0
     },
     {
       "id": "breath",
@@ -76,7 +77,7 @@
       "type": "laser",
       "damage": 2,
       "range": 380,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 1.5,
       "recover": 0.66,
       "cooldown": 3.3,
@@ -92,7 +93,8 @@
       "slow": 0.5,
       "slowDuration": 1.6,
       "beamTexture": "frost",
-      "beamWidth": 16
+      "beamWidth": 16,
+      "stun": 0.5
     },
     {
       "id": "meteor",
@@ -100,7 +102,7 @@
       "type": "rain",
       "damage": 1,
       "range": 520,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.48,
       "cooldown": 2.52,
@@ -123,7 +125,7 @@
       "type": "summon",
       "damage": 0,
       "range": 500,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 9.6,
@@ -142,15 +144,16 @@
       "telegraph": 0.45,
       "active": 0.7,
       "recover": 0.45,
-      "cooldown": 2.8,
+      "cooldown": 1.82,
       "telegraphAnim": "telegraph_dive",
       "attackAnim": "dive",
       "lungeSpeed": 416.0,
       "minRange": 0,
       "knockback": 280,
       "slow": 0.5,
-      "slowDuration": 1.4,
-      "lead": 1.0
+      "slowDuration": 2.2,
+      "lead": 1.0,
+      "weight": 2.0
     },
     {
       "id": "v3_line",
@@ -321,8 +324,8 @@
           "v3_seekers",
           "v3_volley"
         ],
-        "speedMultiplier": 1.25,
-        "cooldownMultiplier": 0.75,
+        "speedMultiplier": 1.4,
+        "cooldownMultiplier": 0.637,
         "enterText": "Cryowyrm déchaîne le blizzard !",
         "combo": 3,
         "telegraphMultiplier": 0.8

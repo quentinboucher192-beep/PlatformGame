@@ -11,6 +11,7 @@
 #include "engine/core/Log.h"
 #include "engine/core/Random.h"
 #include "engine/resources/ResourceManager.h"
+#include "game/outremonde/Camouflage.h"
 
 namespace cosmic {
 
@@ -155,7 +156,7 @@ void TerrainRenderer::prepare(ResourceManager& res, const LevelData& level) {
     camo_.clear();
     if (camouflage_)
         for (const auto& o : level.objects) {
-            if (o.type == "solid" || !o.prop<bool>("camoufle", false)) continue;
+            if (!camo::bakedAsRock(o.type) || !o.prop<bool>("camoufle", false)) continue;
             // The solid it shares the longest edge with (the wall it is cut in, not the floor of another region it stands
             // on: its tiles then run on with that wall's); none touching it: the nearest one.
             const Vec2 c = o.rect.center();

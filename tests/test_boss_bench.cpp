@@ -2,8 +2,10 @@
 // The robot of tests/test_nuages_boss.cpp (kept beside the boss, a blow every 20 steps), but NOT invulnerable: every heart
 // it loses is counted (its hearts filled again at once, so that it lasts the fight), with the blows that took them and the
 // time of the fight. The table is printed with COSMIC_BOSS_BENCH=1 (it takes a few minutes); without it, three bosses only
-// are fought and checked to fall.
+// are fought and checked to fall. COSMIC_BOSS_BENCH=campagne: the bosses of the campaign instead (its planets, the Arène
+// des Échos, Drakonys and the Confins; neither the raids nor the tutorial's), in the same bare arena.
 //   COSMIC_BOSS_BENCH=1 build/bin/cosmic_tests "boss bench"
+//   COSMIC_BOSS_BENCH=campagne build/bin/cosmic_tests "boss bench"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -76,6 +78,16 @@ std::vector<std::string> outremondeBosses() {
     return ids;
 }
 
+/// The bosses of the campaign (tools/contentgen/campagne_boss_durs.py): every built-in boss outside L'Outremonde, the
+/// raids and the tutorial.
+std::vector<std::string> campaignBosses() {
+    std::vector<std::string> ids;
+    for (const EnemyDefinition* d : content().enemies())
+        if (d && d->isBoss && d->builtin && !d->tutorial && d->raid.empty() && d->outremonde.empty()) ids.push_back(d->id);
+    std::sort(ids.begin(), ids.end());
+    return ids;
+}
+
 Result fight(const std::string& id, float limit) {
     Arena r;
     Result out;
@@ -130,7 +142,9 @@ Result fight(const std::string& id, float limit) {
 }  // namespace
 
 TEST_CASE("boss bench: the guardians and champions of L'Outremonde, against the plain blade") {
-    const bool all = std::getenv("COSMIC_BOSS_BENCH") != nullptr;
+    const char* bench = std::getenv("COSMIC_BOSS_BENCH");
+    if (bench && std::string(bench) == "campagne") return;  // the next case
+    const bool all = bench != nullptr;
     std::vector<std::string> ids = all ? outremondeBosses() : std::vector<std::string>{"aieule_racine", "fondeur", "leviathan_pale"};
     CHECK(ids.size() >= 3);
     if (all) std::printf("\n%-24s %-6s %8s %6s %7s\n", "boss", "gagné", "durée", "coups", "cœurs");
@@ -138,5 +152,19 @@ TEST_CASE("boss bench: the guardians and champions of L'Outremonde, against the 
         const Result res = fight(id, 420.0f);
         if (all) std::printf("%-24s %-6s %7.1fs %6d %7d\n", id.c_str(), res.won ? "oui" : "NON", res.seconds, res.blows, res.hearts);
         CHECK(res.won);
+    }
+}
+
+TEST_CASE("boss bench: the bosses of the campaign, against the plain blade") {
+    const char* bench = std::getenv("COSMIC_BOSS_BENCH");
+    const bool all = bench && std::string(bench) == "campagne";
+    if (bench && !all) return;  // the table of L'Outremonde only
+    std::vector<std::string> ids = all ? campaignBosses() : std::vector<std::string>{"magmaroth", "dragon_braise"};
+    CHECK(ids.size() >= 2);
+    if (all) std::printf("\n%-24s %-6s %8s %6s %7s\n", "boss", "gagné", "durée", "coups", "cœurs");
+    for (const std::string& id : ids) {
+        const Result res = fight(id, 420.0f);
+        if (all) std::printf("%-24s %-6s %7.1fs %6d %7d\n", id.c_str(), res.won ? "oui" : "NON", res.seconds, res.blows, res.hearts);
+        if (!all) CHECK(res.won);  // the whole table: a boss its bare arena does not let fall is shown, not failed
     }
 }

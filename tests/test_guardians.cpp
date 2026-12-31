@@ -189,7 +189,7 @@ TEST_CASE("guardians: the four guardians of Aethra and their echoes") {
         CHECK(d != nullptr);
         if (!d) continue;
         CHECK(d->isBoss && d->builtin);
-        CHECK(d->hp >= 90.0f && d->hp <= 160.0f);
+        CHECK(d->hp >= 90.0f && d->hp <= 220.0f);  // des boss plus durs (tools/contentgen/campagne_boss_durs.py): × 1.47
         CHECK(d->phases.size() == 3);
         CHECK_NEAR(d->phases[1].hpThreshold, 0.66, 1e-4);
         CHECK_NEAR(d->phases[2].hpThreshold, 0.33, 1e-4);
@@ -385,15 +385,17 @@ TEST_CASE("guardians: the lava tide rises to the ledges and goes back down") {
         Enemy* e = r.spawn("pyrogyre", "tide", bossFeet("pyrogyre", 1500.0f));
         e->forceAttack(*r.w, "tide");
         int hp = r.p().health;
+        int lowest = hp;  // des boss plus durs: on the floor she may fall to it and come back whole, so the lowest is read
         float highest = 0.0f;
         for (int i = 0; i < 120 * 9; ++i) {
             r.step();
+            lowest = std::min(lowest, r.p().health);
             for (const auto& f : r.w->hazards().floods()) highest = std::max(highest, f.level());
         }
         CHECK_NEAR(highest, 64.0, 0.5);
         CHECK(r.w->hazards().floods().empty());
-        if (onLedge) CHECK(r.p().health == hp);
-        else CHECK(r.p().health < hp);
+        if (onLedge) CHECK(lowest == hp);
+        else CHECK(lowest < hp);
     }
 }
 

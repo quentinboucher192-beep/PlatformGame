@@ -911,6 +911,156 @@ DELIVERED = [[
     "....RkkRggRhhRuRmmR....",
     ".....kkRssshhRuRmmR....",
     "....ppR.nnRR.qqR.RLL...",
+], [  # 2.243.0 : les Lacs du dessous à 866 salles (une bande sous leur grille, deux fichiers de plus : lacs_2, lacs_3)
+    "aRRRRRRRRRRSSRR.RRRRRRa",
+    "aRRRRRR.RRRRRRRRRRRRRRa",
+    "aRRRRR.RRRRRRRRRR.RRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRaRRRRRRRRRRRRRRaaRRa",
+    "RRRaRRRRRRRRRRRRR.aaRRa",
+    "RRRRRRRRRRRRAAR.RRRRRRa",
+    "RRRRaaRRRRRRRRRRRRRRRRR",
+    "RRRRaaR..RRRRRbb..RRRRR",
+    "RRRRRRR..aRRRRbb..RRRRR",
+    ".RRRRRR..aRRRaaa..RRRR.",
+    ".RRRRR....RRRRR...RRRR.",
+    "..RRRR....RRRR.....aa..",
+    ".RRRRRRRRRRccRRRRRRRRR.",
+    "..RddRRR.RRccRR.RRReeR.",
+    "..RRRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRRRRR.RRR...",
+    "...RRRRRRRRffRRRRRRRR..",
+    "....RRRR.RRffRRRR.RR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRgRRRRR.RRRRRRRRRR..",
+    "..RRgRRR..RRRR..RRRR...",
+    "..RRRRRRR.RRRRRRRRRRR..",
+    "...RRRiRR.RRRRR.RRRRR..",
+    "....RRiRRRRRRRRRRRRR...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "...RRRRR.RRRhhRRR.RRR..",
+    "....RRRRRRRRhhRRRRR....",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRjRRRR.RRRRRRRRRR..",
+    "..RRRjRRRRRRRR.RRRRR...",
+    "...RRRRRRR.RRRkkRRRRR..",
+    "....RRRRRRRRRRkkRR.R...",
+    "...RRRRRRRRRRRRRRRRRR..",
+    "..RRRllRRRR.RRRRRmmRR..",
+    "...RRRRRRRRRRnnRRRRRR..",
+    "..RRRRoRRRR.RRRRRRppR..",
+    "...RRRoRRRRRRRRRRRRR...",
+    "..RRRRRRRR.RRRRRRRRRR..",
+    "...RRqqRRRRRRRRtRRRRR..",
+    "..RRRRRRRRR.RRRtRRRR...",
+    "...RRRRuRRRRRRRRRvvRR..",
+    "..RRRRRuRRRR.RRRRRRRR..",
+    "...RRRRRRRwwRRRRRR.RR..",
+    "..RRxRRRRRwwRRRRRyyRR..",
+    "...RxRRRRRRRRRRRRRRR...",
+    "...RRRRRRRRzzRRRRRRR...",
+    "..RRRRRRRRRR.RRR.RRRR..",
+    "...RRaaRRRRRRRRRRbbRR..",
+    "...RRRRRRR.RRRRRRRR....",
+    "..RRRRRRRRRRRRR.R.RRR..",
+    "...RRRccRRRR.RRRRddRR..",
+    "...RRRRRRRRRRRRRRRR....",
+    "....RRRRRRaaRRRRRR.....",
+    "...RRRbbRRaaRRRccRRBB..",
+    "...RRRRRRRRRRRRccRRR...",
+    "..RRddRReeeRRRRffRRRR..",
+    "..RRddRRRRRgggRffRRRR..",
+    "..RRRRhhRRRRRRiiRRRjR..",
+    "..RRRRhhRRkkkkiiRRRjR..",
+    ".......RssRR...........",
+    ".......RssR.RRRRvv.....",
+    "......RwRRuuRRRRRxx....",
+    "......RwR.uuRyyRRxx....",
+    ".......RRRRQQRRR.......",
+    "......RaaRbbbRccR......",
+    ".....ddR.gg.R.cchhR....",
+    ".....ddRiiiRjj.Rhh.....",
+    ".....kkRllR.mR.nnR.....",
+    "....RkkRll.Rm.Rnn..R...",
+    "....qqqRooRrrrR.sssRFF.",
+    ".....RaaRRbbRRccR......",
+    ".....dRe..RRffRgR......",
+    ".....dRe.RhhRR.gR......",
+    "......RRiiR.RjjR.......",
+    "......RkRRllRRV........",
+    "......RkR...RR.........",
+    "......RaaRbbRccR.......",
+    ".....eeRff.R.cc.dd.....",
+    ".....eeRggRRRttRddR....",
+    "....RkkRggRhhRuRmmR....",
+    ".....kkRssshhRuRmmR....",
+    "....ppR.nnRR.qqR.RLL...",
+    "..hRR.Rcc.RRRccR.RR....",
+    "..hRR.R.Rz..Raa.R.R....",
+    "..h.RRRbbz.hRR.RgRRR...",
+    "...RRRRRRRRhRbhRgvvRR..",
+    "..RR.RRRpRpRRbhRgR.RR..",
+    "..RRRRRRpRpRRbRRR.RRR..",
+    "..sRRRRRRRR..RRl.RRjj..",
+    "..sRRyy...RRR.wlRRdd...",
+    "..sxxRqll.RR.Rw.RRR....",
+    "..RddRq.RR.RRRR.gRRR...",
+    "...RRR.ssRRrrttRgRffR..",
+    "..RkkkRssRffRRR.g.RRR..",
+    "..R.RRggqmmRRRRRRRRR...",
+    "..RRRRggqgggRR.RRRRRR..",
+    "..llnnRRR.rrRRRffvbbR..",
+    "...ggRReeRwwR.RRRvR.R..",
+    "...ggR.eeRR.RuuRRvllR..",
+    "..RRR.RRRRR.RR.RRooRR..",
+    "..RRRRR.RffRccc..RzzR..",
+    "..RR.RRRRRRR.ReeRRRRR..",
+    "..bRR..xxmmRddeeRReRR..",
+    "..bRRRRRRmmzRR.RRReww..",
+    "..RffRRvvv.zRR.RRhhRR..",
+    "..RRR.R.nnRRRyyRRhhRR..",
+    "...RRRddR..Rbbddee.....",
+    "..R.R.ddRRR..RRRjjR....",
+    "..RjjRR.RRRRRlllRR.R...",
+    "..RccR.R.RRiiRRRRRRRi..",
+    "..RRRaRR.R.iiRnnvvRRi..",
+    "..zzzacc..RxRccRRkkRR..",
+    "..RR.acc.RRx.ccR.RRRR..",
+    "..RttxxRRRlR.RRRRRrRR..",
+    "..RttjjooRlooRRRRRrxx..",
+    "..uuRzzzzR.ooRR.RR.R...",
+    "..uuRRRttRR.RRRRRRRRR..",
+    "..R.RR..fRRRRR.RR.ppR..",
+    "..RRR..RfRRRR.RqqaaRR..",
+    "..RRR.RRRRR.R.RRRRzzz..",
+    "..RRRe.ffllnn.RffRRRR..",
+    "..RRReRffRRRRRRrruunn..",
+    "..R.kkddRRnnnRvvbbbRt..",
+    "..ppRRR.RR..RRvvRRRRt..",
+    "..RRRRR.RRRRR.R.RR.RR..",
+    "..nnRlj.cRRyRffRRhRR...",
+    "..R.RljRcRRyuuRRRhR....",
+    "....RuuuRRRyRRccR.RRb..",
+    "...whhhRR.R.R..zRffRb..",
+    "..RwRRRRRReeR..zRRR.R..",
+    "....xxR..RRRRRRRRkkR...",
+    "..RRRRRRRnRRkkRRRkkRR..",
+    "..RRRRRRRnRReRRkRRR....",
+    "..RooRR...RReRRk.llRR..",
+    "...R...R.R.RRaaRRRdRR..",
+    "..RRR..RRRR.RnqqqRd.n..",
+    "..Rjj.RRR.zRRnRRRRrrn..",
+    "...RRRR.RRz.R.RR.RRR...",
+    "..y.RRmmR.zR..dxRRRR...",
+    "..yR..R..RR.eRdxR.RRR..",
+    "..RRR.RRRyRReRiRRR.RR..",
+    "..R.xRR.RyRRlliRRR.RR..",
+    "..RRxRRRRRRRssiyR.d.R..",
+    "..RRRRRmmRR.ffRyRRd.R..",
+    "..RyyR.Rd.RRffRRRRRuu..",
+    "..Ryy..RdRggRww.ww.RR..",
+    "....kkqqRqqRRwwRRaaRR..",
+    ".....RRRRRR.iiiiRaaRR..",
 ]]
 SABLES, SABLE = 60, ("hollow_sandstone", "sand_shelf")  # 2.239 : la première rangée des Sables creux, sa roche et ses corniches
 FORGE, FORGEE = 65, ("drowned_slag", "forge_grate")  # 2.239 : la première rangée de la Forge noyée, sa roche et ses grilles
@@ -931,7 +1081,7 @@ COEUR, COEURE = 119, ("heart_stone", "braid_ledge")  # la première rangée du C
 # of GRANDES gets a band of new rows under its own grid (outremonde_grilles.py: about that many rooms, a file of the world
 # for each piece of RANGS_FICHIER rows), the same for all its creatures, mechanisms and progression (its module builds
 # them as any of its rooms).
-GRANDES = {"cite": 760}  # (« lacs »: 760 once its tests pass on the whole world; OM_GRANDES=lacs,cite to try it)
+GRANDES = {"cite": 760, "lacs": 760}  # 2.243: les Lacs à 866 salles (bande sous leur grille, lacs_2 et lacs_3)
 if os.environ.get("OM_GRANDES") is not None:  # essais : OM_GRANDES=lacs (ou vide : aucune) — jamais pour une livraison
     GRANDES = {k: GRANDES.get(k, 760) for k in os.environ["OM_GRANDES"].split(",") if k}
 RANGS_FICHIER = 24  # ≈ 300 rooms a file (the limit of 430 a file: § 3)
@@ -1459,6 +1609,20 @@ def trou(R, x, way):
 
 
 _recoins_livres = {}
+_formes_livrees = []
+
+
+def formes_livrees():
+    """The objects and the boxes of the passages of the forms delivered (outremonde_formes_livres.txt), in tiles of the world
+    (x, y, w, h): no hidden room hung on (accrocher_cachee) draws its walls over them."""
+    if not _formes_livrees and os.path.exists(outremonde_formes.LIVRES):
+        with open(outremonde_formes.LIVRES, encoding="utf-8") as f:
+            livre = json.load(f)
+        ox, oy = SEUIL[0] * CW * T, SEUIL[1] * CH * T
+        _formes_livrees.extend(((x + ox) / T, (y + oy) / T, w / T, h / T) for x, y, w, h in
+                               [o["rect"] for o in livre.get("objects", ())] + [q["rect"] for q in livre.get("passages", ())])
+        _formes_livrees.append((0, 0, 0, 0))  # read once, even with nothing in it
+    return _formes_livrees
 
 
 def recoins_livres(rid):
@@ -2448,6 +2612,8 @@ def accrocher_cachee(salle, cote, w=None, h=None):
         a, b, c, e = cell_box(n)
         if any(x < c and a < x + w and y < e and b < y + h for x, y, w, h in recoins_livres(salle)):
             continue  # a recoin delivered digs into this rock: it stays rock
+        if any(x < c and a < x + w and y < e and b < y + h for x, y, w, h in formes_livrees()):
+            continue  # so does a passage of the forms delivered (its cage, its nook: recoin_288_34 in r4_0)
         _CACHEE_DE[n] = rid
         cells_of[rid] = [n]
         age[rid] = max(age.values())  # (never a release of its own: what counts the releases stays as it was)

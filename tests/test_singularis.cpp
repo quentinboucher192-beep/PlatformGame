@@ -140,11 +140,12 @@ struct Arena {
 TEST_CASE("singularis: a giga boss of eight phases, one every 12.5 % of its health") {
     const EnemyDefinition& d = giga();
     CHECK(d.isBoss && d.builtin && d.flying);
-    // About six guardians' health (the guardians of Aethra: 95 to 140), contact 2.
+    // About five or six guardians' health (the guardians of Aethra: 140 to 206 since « des boss plus durs », which gave the
+    // guardians × 1.47 and the giga bosses × 1.25), contact 2 (3 since).
     float guardians = 0.0f;
     for (const char* id : {"mycelia", "aurorax", "pyrogyre", "nyxara"}) guardians += content().enemy(id)->hp / 4.0f;
-    CHECK(d.hp >= 5.5f * guardians && d.hp <= 7.0f * guardians);
-    CHECK(d.contactDamage == 2.0f);
+    CHECK(d.hp >= 4.5f * guardians && d.hp <= 7.0f * guardians);
+    CHECK(d.contactDamage == 3.0f);
     REQUIRE(d.phases.size() == 8);
     std::set<std::string> sheets;
     for (size_t i = 0; i < 8; ++i) {

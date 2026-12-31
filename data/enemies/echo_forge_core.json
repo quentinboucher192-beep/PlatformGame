@@ -10,10 +10,10 @@
     48
   ],
   "scale": 1.0,
-  "hp": 90,
+  "hp": 108,
   "contactDamage": 1,
-  "speed": 44,
-  "chaseSpeedMultiplier": 1.2,
+  "speed": 53,
+  "chaseSpeedMultiplier": 1.5,
   "flying": true,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -23,7 +23,7 @@
   "movement": "fly",
   "reaction": "keepDistance",
   "fleeHealthRatio": 0,
-  "preferredDistance": 170,
+  "preferredDistance": 120,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -56,7 +56,7 @@
       "type": "laser",
       "damage": 2,
       "range": 460,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 1.6,
       "recover": 0.6,
       "cooldown": 3.3,
@@ -70,7 +70,8 @@
       ],
       "color": "#ff8a3d",
       "beamTexture": "flame",
-      "beamWidth": 16
+      "beamWidth": 16,
+      "burn": 2.0
     },
     {
       "id": "slam",
@@ -78,16 +79,18 @@
       "type": "lunge",
       "damage": 2,
       "range": 300,
-      "telegraph": 0.56,
+      "telegraph": 0.55,
       "active": 0.6,
       "recover": 0.54,
-      "cooldown": 2.4,
+      "cooldown": 1.56,
       "telegraphAnim": "telegraph_slam",
       "attackAnim": "slam",
       "lungeSpeed": 310,
       "minRange": 40,
       "knockback": 280,
-      "lead": 0.7
+      "lead": 0.7,
+      "weight": 2.0,
+      "burn": 2.6
     },
     {
       "id": "eruption",
@@ -95,7 +98,7 @@
       "type": "eruption",
       "damage": 2,
       "range": 480,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.54,
       "cooldown": 2.7,
@@ -117,7 +120,7 @@
       "type": "rain",
       "damage": 1,
       "range": 520,
-      "telegraph": 0.65,
+      "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.48,
       "cooldown": 2.4,
@@ -138,7 +141,7 @@
       "type": "summon",
       "damage": 0,
       "range": 500,
-      "telegraph": 0.9,
+      "telegraph": 0.81,
       "active": 0.4,
       "recover": 0.8,
       "cooldown": 9.6,
@@ -157,13 +160,15 @@
       "telegraph": 0.45,
       "active": 0.7,
       "recover": 0.45,
-      "cooldown": 2.8,
+      "cooldown": 1.82,
       "telegraphAnim": "telegraph_slam",
       "attackAnim": "slam",
       "lungeSpeed": 403.0,
       "minRange": 0,
       "knockback": 280,
-      "lead": 1.0
+      "lead": 1.0,
+      "weight": 2.0,
+      "burn": 2.6
     },
     {
       "id": "v3_line",
@@ -329,8 +334,8 @@
           "v3_seekers",
           "v3_volley"
         ],
-        "speedMultiplier": 1.25,
-        "cooldownMultiplier": 0.75,
+        "speedMultiplier": 1.4,
+        "cooldownMultiplier": 0.637,
         "enterText": "La fonderie entière s'embrase !",
         "combo": 3,
         "telegraphMultiplier": 0.8
