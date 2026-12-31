@@ -35,15 +35,15 @@
       "telegraph": 0.6,
       "active": 0.2,
       "recover": 0.45,
-      "cooldown": 1.56,
+      "cooldown": 1.25,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 20,
-      "projectileSpeed": 180,
+      "projectileSpeed": 240,
       "gravity": 520,
       "count": 2,
       "spread": 38,
-      "lead": 0,
+      "lead": 1.0,
       "origin": [
         2,
         -11
@@ -69,7 +69,7 @@
       "knockback": 150,
       "projectileSpeed": 160,
       "leapTime": 0.51,
-      "lead": 0.4,
+      "lead": 0.5,
       "minRange": 40,
       "stun": 0.35
     }

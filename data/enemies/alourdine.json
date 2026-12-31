@@ -59,7 +59,8 @@
       "lungeSpeed": 312,
       "minRange": 0,
       "slow": 0.45,
-      "slowDuration": 1.6
+      "slowDuration": 1.6,
+      "lead": 0.5
     }
   ],
   "powers": {

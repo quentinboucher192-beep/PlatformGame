@@ -35,18 +35,21 @@
       "telegraph": 0.6,
       "active": 0.2,
       "recover": 0.45,
-      "cooldown": 1.69,
+      "cooldown": 1.35,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 195,
+      "projectileSpeed": 263,
       "count": 1,
       "spread": 0,
       "projectileRadius": 4,
       "knockback": 120,
       "projectile": "lueur_lucelle",
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
     },
     {
       "id": "trois_lueurs",
@@ -57,11 +60,11 @@
       "telegraph": 0.6,
       "active": 0.2,
       "recover": 0.45,
-      "cooldown": 2.08,
+      "cooldown": 1.66,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 195,
+      "projectileSpeed": 263,
       "count": 3,
       "spread": 20,
       "projectileRadius": 4,
@@ -69,7 +72,8 @@
       "projectile": "lueur_lucelle",
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 0.85
     }
   ],
   "powers": {

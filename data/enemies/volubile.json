@@ -32,12 +32,12 @@
       "telegraph": 0.75,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 1.82,
+      "cooldown": 1.46,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
       "projectile": "volute",
-      "projectileSpeed": 106,
+      "projectileSpeed": 240,
       "gravity": 0,
       "count": 1,
       "spread": 0,
@@ -50,7 +50,8 @@
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
       "slow": 0.55,
-      "slowDuration": 1.4
+      "slowDuration": 1.4,
+      "lead": 0.85
     },
     {
       "id": "volutes_en_eventail",
@@ -61,12 +62,12 @@
       "telegraph": 0.75,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 2.47,
+      "cooldown": 1.98,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
       "projectile": "volute",
-      "projectileSpeed": 106,
+      "projectileSpeed": 240,
       "gravity": 0,
       "count": 3,
       "spread": 30,
@@ -80,7 +81,8 @@
       "sound": "sounds/spore_spit.wav",
       "outremondeDes": 2,
       "slow": 0.55,
-      "slowDuration": 1.4
+      "slowDuration": 1.4,
+      "lead": 0.85
     }
   ],
   "rewards": {

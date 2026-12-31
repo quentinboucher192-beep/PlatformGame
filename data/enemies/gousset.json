@@ -35,11 +35,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 2.08,
+      "cooldown": 1.66,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 225,
+      "projectileSpeed": 281,
       "count": 1,
       "spread": 0,
       "gravity": 380,
@@ -55,7 +55,8 @@
       "projectile": "drupe",
       "projectileRadius": 4,
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "lead": 1.0
     },
     {
       "id": "gousse_pleine",
@@ -66,11 +67,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.52,
-      "cooldown": 2.34,
+      "cooldown": 1.87,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 24,
-      "projectileSpeed": 225,
+      "projectileSpeed": 281,
       "count": 1,
       "spread": 0,
       "gravity": 380,
@@ -87,7 +88,8 @@
       "projectileRadius": 4,
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 1.0
     }
   ],
   "powers": {

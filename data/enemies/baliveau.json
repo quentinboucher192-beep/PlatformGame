@@ -32,11 +32,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.6,
-      "cooldown": 1.95,
+      "cooldown": 1.56,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 48,
-      "projectileSpeed": 180,
+      "projectileSpeed": 240,
       "gravity": 500,
       "origin": [
         17,
@@ -46,7 +46,8 @@
       "projectile": "drupe",
       "projectileRadius": 4,
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "lead": 1.0
     },
     {
       "id": "grappe_de_drupes",
@@ -57,11 +58,11 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.6,
-      "cooldown": 2.73,
+      "cooldown": 2.18,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "minRange": 48,
-      "projectileSpeed": 180,
+      "projectileSpeed": 240,
       "gravity": 500,
       "origin": [
         17,
@@ -74,7 +75,8 @@
       "sound": "sounds/spore_spit.wav",
       "count": 3,
       "spread": 18,
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "lead": 1.0
     }
   ],
   "damageMultipliers": {

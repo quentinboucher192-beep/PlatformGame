@@ -50,12 +50,12 @@
       "telegraph": 0.7,
       "active": 0.2,
       "recover": 0.45,
-      "cooldown": 1.95,
+      "cooldown": 1.56,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "knockback": 150,
       "projectile": "ice_shard",
-      "projectileSpeed": 300,
+      "projectileSpeed": 405,
       "count": 3,
       "spread": 16,
       "origin": [
@@ -64,7 +64,8 @@
       ],
       "sound": "sounds/freeze.wav",
       "slow": 0.55,
-      "slowDuration": 1.4
+      "slowDuration": 1.4,
+      "lead": 0.85
     }
   ],
   "powers": {
