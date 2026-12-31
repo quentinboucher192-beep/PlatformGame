@@ -18,8 +18,11 @@ class LevelEntity;
 namespace camo {
 
 /// The objects that may be camouflaged (the passages of the forms: crevice, soft_earth, om_battant, cracked_wall,
-/// om_grille, om_poussiere): the level editor shows their « camoufle » box.
+/// om_grille, om_poussiere, and the Boule's gutter om_gouttiere): the level editor shows their « camoufle » box.
 bool camouflable(const std::string& type);
+/// Those of them drawn as rock (TerrainRenderer): the walls — not the gutter, a line nobody stands on, which is simply
+/// not drawn until a Boule rides it (rock there would tell of a wall that is not).
+bool bakedAsRock(const std::string& type);
 
 /// Where the clue of a camouflaged passage comes from: up to four sides of its box that open on the room.
 struct Hint {

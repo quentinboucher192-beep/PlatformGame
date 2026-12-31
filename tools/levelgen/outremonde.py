@@ -1609,6 +1609,20 @@ def trou(R, x, way):
 
 
 _recoins_livres = {}
+_formes_livrees = []
+
+
+def formes_livrees():
+    """The objects and the boxes of the passages of the forms delivered (outremonde_formes_livres.txt), in tiles of the world
+    (x, y, w, h): no hidden room hung on (accrocher_cachee) draws its walls over them."""
+    if not _formes_livrees and os.path.exists(outremonde_formes.LIVRES):
+        with open(outremonde_formes.LIVRES, encoding="utf-8") as f:
+            livre = json.load(f)
+        ox, oy = SEUIL[0] * CW * T, SEUIL[1] * CH * T
+        _formes_livrees.extend(((x + ox) / T, (y + oy) / T, w / T, h / T) for x, y, w, h in
+                               [o["rect"] for o in livre.get("objects", ())] + [q["rect"] for q in livre.get("passages", ())])
+        _formes_livrees.append((0, 0, 0, 0))  # read once, even with nothing in it
+    return _formes_livrees
 
 
 def recoins_livres(rid):
@@ -2598,6 +2612,8 @@ def accrocher_cachee(salle, cote, w=None, h=None):
         a, b, c, e = cell_box(n)
         if any(x < c and a < x + w and y < e and b < y + h for x, y, w, h in recoins_livres(salle)):
             continue  # a recoin delivered digs into this rock: it stays rock
+        if any(x < c and a < x + w and y < e and b < y + h for x, y, w, h in formes_livrees()):
+            continue  # so does a passage of the forms delivered (its cage, its nook: recoin_288_34 in r4_0)
         _CACHEE_DE[n] = rid
         cells_of[rid] = [n]
         age[rid] = max(age.values())  # (never a release of its own: what counts the releases stays as it was)

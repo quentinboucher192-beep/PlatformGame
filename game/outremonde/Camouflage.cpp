@@ -16,11 +16,13 @@ namespace {
 constexpr float kNear = 360.0f;  // px: farther than this from every player, nothing is shown
 }
 
-bool camouflable(const std::string& type) {
+bool bakedAsRock(const std::string& type) {
     for (const char* t : {"crevice", "soft_earth", "om_battant", "cracked_wall", "om_grille", "om_poussiere"})
         if (type == t) return true;
     return false;
 }
+
+bool camouflable(const std::string& type) { return bakedAsRock(type) || type == "om_gouttiere"; }
 
 Hint hintFor(GameWorld& w, const LevelEntity& e) {
     Hint h;

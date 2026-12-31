@@ -1922,12 +1922,14 @@ mur d'une autre forme : le secret dans le secret, un cœur au fond.
 
 Un passage qu'une forme seule passe peut être **camouflé** : la prop `camoufle` (booléen, faux par défaut) sur `crevice`
 (Mini), `soft_earth` (Foreuse), `om_battant` (Boule), `cracked_wall` (Géante), `om_grille` (Ombre), `om_poussiere`
-(Hélicoptère). Le générateur (`tools/levelgen/outremonde_secrets.py`) la pose ; dans l'éditeur, c'est la case
+(Hélicoptère), et sur la rigole de la Boule (`om_gouttiere`). Le générateur (`tools/levelgen/outremonde_secrets.py`) la pose ; dans l'éditeur, c'est la case
 « Camouflé (dessiné comme la roche) » de ces objets.
 
 * **À l'œil, c'est de la roche.** `TerrainRenderer::prepare` cuit ses cases avec le terrain, dans la matière, le calque
   et la végétation du solide le plus proche : les tuiles voisines continuent par-dessus (bords, joints, coins), rien ne
   le distingue. L'objet ne se dessine pas tant qu'il est camouflé.
+* **La rigole de la Boule** n'est pas un mur : camouflée, elle n'est pas peinte en roche (ce serait mentir sur ce qu'on
+  traverse) mais simplement pas dessinée (ni ligne, ni étais, ni lumières) jusqu'à ce qu'une Boule la prenne.
 * **Sa forme le trouve** : Mini qui y entre (à 2 px), la Foreuse qui y creuse une case, une Boule qui pousse le battant,
   la Géante (ou une bombe) qui brise le mur, l'Ombre qui se glisse dans la grille, le rotor de l'Hélicoptère qui souffle
   le nuage. Dès lors il se montre et s'ouvre comme avant : `GameRenderer` rend ses cases à la salle
