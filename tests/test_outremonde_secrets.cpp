@@ -247,7 +247,12 @@ TEST_CASE("secrets: every nook hidden — a secret wall of the room's own rock o
         for (const LevelObject& o : l.objects) {
             if (o.type != "om_gouttiere") continue;
             bool devant = false;
-            for (const Secret& s : ss) devant = devant || (s.forme == "boule" && o.rect.intersects(s.rect.expanded(192.0f)));
+            // The nook's own gutter (outremonde_secrets.rigole): a « pente » 8 tiles long and 2 high, on the floor of the mouth,
+            // within 13 tiles of it. The Boule's courses of the regions (loopings, great slopes) stay drawn: they are no secret.
+            const bool rigole = o.propStr("style", "pente") == "pente" && o.rect.w == 128.0f && o.rect.h == 32.0f;
+            for (const Secret& s : ss)
+                devant = devant || (rigole && s.forme == "boule" && o.rect.bottom() == s.mouth.y &&
+                                    std::abs(o.rect.center().x - s.mouth.x) <= 13.0f * 16.0f);
             if (!devant) continue;
             ++rigoles;
             CHECK(o.prop<bool>("camoufle", false));
