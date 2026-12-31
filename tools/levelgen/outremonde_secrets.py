@@ -1092,8 +1092,12 @@ def amenager(G, out, autres):
                 sys.exit("La salle cachée %s livrée (outremonde_cachees_livres.txt) n'a plus sa place d'entrée dans %s (sol %d).\n"
                          "Ce qui est livré ne bouge jamais. Rien n'a été écrit." % (rid, hote, c["sol"]))
             # No way in: the cell goes back to rock, off the list of the hidden rooms (the Boussole never points at it).
+            # (a recoin of the forms dug in this rock stays as it is: the rock is laid around it, nothing is carved)
+            creux = [tuiles(m["rect"]) for m in G.meta_rooms
+                     if m["id"] != rid and touche([v + 1 for v in boite[:2]] + [v - 2 for v in boite[2:]], m["rect"])]
             with G.dans_cachee(rid):
-                L.solid(R.X0, R.Y0, R.x1, R.F, G.matiere(R.y0 // G.CH)[0], deco=False)
+                for a, b, c, e in sauf((R.X0, R.Y0, R.x1, R.F), creux):
+                    L.solid(a, b, c, e, G.matiere(R.y0 // G.CH)[0], deco=False)
             G.meta_rooms[:] = [m for m in G.meta_rooms if m["id"] != rid]
             L.data["objects"][:] = [o for o in L.data["objects"] if not (o["type"] == "camera_zone" and str(o.get("id", "")).startswith(rid + "-"))]
             rendues.append(rid)
@@ -1127,6 +1131,27 @@ def amenager(G, out, autres):
     if rendues:
         print("salles cachées sans entrée, rendues à la roche : %d (%s)" % (len(rendues), " ".join(rendues)))
     return compte
+
+
+def sauf(r, trous):
+    """The rectangle r (tiles) less the rectangles `trous`: the pieces that are left."""
+    pieces = [r]
+    for t0, u0, t1, u1 in trous:
+        reste = []
+        for a, b, c, e in pieces:
+            if t1 <= a or t0 >= c or u1 <= b or u0 >= e:
+                reste.append((a, b, c, e))
+                continue
+            if b < u0:
+                reste.append((a, b, c, u0))
+            if u1 < e:
+                reste.append((a, u1, c, e))
+            if a < t0:
+                reste.append((a, max(b, u0), t0, min(e, u1)))
+            if t1 < c:
+                reste.append((t1, max(b, u0), c, min(e, u1)))
+        pieces = reste
+    return pieces
 
 
 def ih_of(forme, double):
