@@ -19,6 +19,7 @@ La difficulté monte avec la profondeur : NIVEAU (la région) et, dans une régi
 Les Racines restent abordables. EPARGNEES : les salles qu'une preuve a refusées, revenues à leur version d'avant.
 
     python3 tools/levelgen/outremonde_durcir.py mesure <dossier data/outremonde>   — les mesures d'un monde, par région
+    OM_SANS_DURCIR=1 python3 tools/levelgen/outremonde.py                         — le monde sans cette passe (comparer)
 """
 import json
 import math
@@ -61,7 +62,9 @@ def niveau(G, rid, profondeurs):
 
 
 def poser(G, premier):
-    """Durcit les salles ordinaires. Rend {région: {ce qui a changé: combien}}."""
+    """Durcit les salles ordinaires. Rend {région: {ce qui a changé: combien}}. OM_SANS_DURCIR=1 : rien (la référence)."""
+    if os.environ.get("OM_SANS_DURCIR") == "1":
+        return {}
     L, d = G.L, G.L.data
     objets = d["objects"]
     meta = {m["id"]: m for m in G.meta_rooms}
