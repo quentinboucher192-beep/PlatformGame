@@ -2903,6 +2903,13 @@ def batir(rid):
         # Its neighbours too (a module draws a room unlike those beside it): those of its release or before.
         tous, voisines = (R.doors, R.holes), way.get(rid)
         R.doors, R.holes = R.doors[:R.own[0]], R.holes[:R.own[1]]
+        if region(rid) == "forge" and bande_neuve(rid):
+            # 800 salles par région: the letters of a suite are drawn before its passages. The drowned room (N) floods its
+            # floor from wall to wall and is drawn for one cell: with a hole in its floor or two cells, islands (G).
+            cx, cy = cells_of[rid][0]
+            ligne = outremonde_forge.PLAN[cy - FORGE]
+            if ligne[cx] == "N" and (R.cases != (1, 1) or any(w == "s" for _, w in R.holes)):
+                outremonde_forge.PLAN[cy - FORGE] = ligne[:cx] + "G" + ligne[cx + 1:]
         if voisines is not None:
             way[rid] = type(voisines)(n for n in voisines if age.get(n, 0) <= age[rid])
         try:
