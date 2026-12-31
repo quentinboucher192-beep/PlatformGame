@@ -2716,6 +2716,27 @@ def room_nuages(R):
     dessus = lambda c: [o for o in d["objects"][debut:] if outremonde_om_objets.touche(
         [c[0] * T, (c[2] - 3) * T, (c[1] - c[0]) * T, 3 * T], o["rect"]) and o["type"] not in vides]
     libres = [c for c in made if all(o["type"] == "shard" for o in dessus(c))]
+    if role and not libres and bande_neuve(R.id):
+        # 800 salles par région: a room of its suite with no fixed cloud free (its passages take all) still holds its chest
+        # or its key: a cloud of its own at the height of a threshold's cloud, one easy jump (three to six tiles) beside it.
+        y, w = R.F - LEVE, 5
+        for a, b in sol:
+            nx = next((nx for g in range(3, 7) for nx in (b + g, a - g - w) if R.X0 + 2 <= nx and nx + w <= R.x1 - 2
+                       and R.free(nx - 1, y - 3, nx + w + 1, y + 1) and not dessus((nx - 1, nx + w + 1, y))), None)
+            if nx is not None:
+                L.oneway(nx, nx + w, y, BRANCH)
+                R.take(nx - 1, y - 3, nx + w + 1, y + 1)
+                libres = [(nx, nx + w, y)]
+                break
+        else:  # no room for it either (every cloud moves, crumbles or beats): the widest that crumbles or beats, on her way,
+            # stands still (in its place, its id kept: no draw changes)
+            pas = [o for o in d["objects"][debut:] if o["type"] in ("crumble_platform", "beat_platform") and not dessus(
+                (o["rect"][0] / T, (o["rect"][0] + o["rect"][2]) / T, o["rect"][1] / T))]
+            if pas:
+                o = max(pas, key=lambda o: (o["rect"][2], -o["rect"][0]))
+                o.update({"type": "oneway", "layer": "terrain", "props": {"style": BRANCH}})
+                o["rect"][3] = T
+                libres = [(o["rect"][0] / T, (o["rect"][0] + o["rect"][2]) / T, o["rect"][1] / T)]
     if role and libres:  # 2.239: a wooden chest of the sky, or the bronze key that opens it, on a cloud nothing else stands on
         x0, x1, y = c = rm.choice(libres)
         ote = {id(o) for o in dessus(c)}  # its shards (of this release: none is kept yet) leave it the place
@@ -2909,11 +2930,16 @@ def batir(rid):
         fondre(first)
     if R.own != (len(R.doors), len(R.holes)) and not R.fiche:
         # Those of the forms' cages are laid after (outremonde_formes.lay): not lost, not owed.
-        owed = sum(t == "shard" and i not in FORM_SHARDS and i not in SECRET_SHARDS and i not in GARNIS and home(i) == rid and not du_recoin(i, R, rid) for i, t in frozen.items()) - sum(
-            o["type"] == "shard" for o in d["objects"][first:])
+        # 2.243: only the floor's line (where they are laid again, their id says so): a kept shard elsewhere in the room is
+        # laid by its own pass, later (an abyss of the Lacs, a recoin), and is not owed to the floor (2.242 laid 11 twice).
+        ligne = round((R.F - 1.5) * T) - oy
+        au_sol = lambda i: int(i.rsplit("_", 1)[1]) == ligne
+        owed = sum(t == "shard" and au_sol(i) and i not in FORM_SHARDS and i not in SECRET_SHARDS and i not in GARNIS and home(i) == rid and not du_recoin(i, R, rid) for i, t in frozen.items()) - sum(
+            o["type"] == "shard" and round(o["rect"][1] + o["rect"][3] / 2) == ligne + oy for o in d["objects"][first:])
         rects = [[v / T for v in o["rect"]] for o in d["objects"][first:] if o["type"] not in ("decor", "light", "emitter")]
         clear = [x for x in range(R.X0 + 2, R.x1 - 3, 2) if all(
-            x + 2 <= rx or rx + rw <= x or ry + rh <= R.F - 2 or R.F <= ry for rx, ry, rw, rh in rects) and not hits(R, x, x + 2)]
+            x + 2 <= rx or rx + rw <= x or ry + rh <= R.F - 2 or R.F <= ry for rx, ry, rw, rh in rects + list(recoins_livres(rid))) and not hits(R, x, x + 2)]
+        # (2.242: nor on a recoin delivered, laid after the rooms: its place is kept)
         # shortcut: a floor laid out again may have only a dozen free places (12 shards at most in a room released, 16 in a new one), a kind of room much richer needs a second row
         for x in clear[:max(0, owed)]:  # on its floor
             L.shard(x + 1, R.F - 1.5)

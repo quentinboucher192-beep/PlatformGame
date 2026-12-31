@@ -106,7 +106,8 @@ TEST_CASE("nuages ciel: five natives of the Mer de nuages, four of them fly, the
         CHECK(d->outremonde == "nuages");
         CHECK(!d->isBoss && d->bossKind.empty());
         CHECK(d->flying == x.flying);
-        CHECK(d->attacks.size() == 1 && d->attacks[0].type == x.type);
+        // 2.241 (créatures plus dangereuses): the Alourdine and the Givron got a second blow; the first stays theirs.
+        CHECK(!d->attacks.empty() && d->attacks.size() <= 2 && d->attacks[0].type == x.type);
     }
     const EnemyDefinition* g = content().enemy("givron");
     const EnemyDefinition* j = content().enemy("jumeclair");
