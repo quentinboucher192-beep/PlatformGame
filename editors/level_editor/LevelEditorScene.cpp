@@ -2,6 +2,8 @@
 // explorer over the structure on the left, the view, the library and the entity on the right, the status bar).
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "CosmicVersion.h"
 
 #include <algorithm>
@@ -455,6 +457,7 @@ void LevelEditorScene::rebuildPreview() {
 }
 
 void LevelEditorScene::buildLibraryIcons() {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     const auto& pal = ObjectTypes::palette();
     for (int n = 0; n < 2 && !libIconsWanted_.empty(); ++n) {  // two a frame: the list fills in a moment, never a pause
         const int i = *libIconsWanted_.begin();
@@ -504,8 +507,8 @@ void LevelEditorScene::buildLibraryIcons() {
                 if (area) {
                     view.scale = static_cast<float>(side) / (std::max(size.x, size.y) * 1.15f + 8.0f);
                     view.topLeft = o.rect.center() - Vec2{side * 0.5f, side * 0.5f} / view.scale;
-                    r.fillRect(view.toScreen(o.rect), t->editorColor.withAlpha(55));
-                    r.drawRect(view.toScreen(o.rect), t->editorColor.withAlpha(240), 3.0f);
+                    art.flat(view.toScreen(o.rect), 0.0f, t->editorColor.withAlpha(55));
+                    art.rim(view.toScreen(o.rect), 0.0f, t->editorColor.withAlpha(240), 3.0f);
                 }
                 gr.render(r, res, world, view, 1.0f, opt);
                 const bool zone = t->category == ObjCategory::Zones || t->category == ObjCategory::Hazards || t->id == "tide" ||
@@ -892,10 +895,10 @@ void LevelEditorScene::update(float dt) {
 void LevelEditorScene::render(float alpha) {
     UIContext& ui = g_.ui;
     ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+    HudArt art(ui.r(), ui.app().resources());
     ui.padLeavesText();  // A or B of a gamepad ends a text field here (UIContext::begin, the next frame)
-    Renderer& r = ui.r();
     float W = ui.screenW(), H = ui.screenH();
-    r.fillRect({0, 0, W, H}, {8, 10, 20, 255});
+    art.flat({0, 0, W, H}, 0.0f, {8, 10, 20, 255});
     bool modal = modal_ != Modal::None || !conflicts_.empty();
     // The shell (docs/EDITORS.md « Interface »): the menus, built from the editor's state; F10 / Alt, the context-menu
     // keys and the palette are read first, so that what they open takes this frame's input.
@@ -988,7 +991,7 @@ void LevelEditorScene::render(float alpha) {
             // Stepping aside from the map may have brought it onto a dialog: in the band below the dialog then.
             if (modal && bg.intersects(modalRect_)) bg = Rect::fromCenter({W * 0.5f, (modalRect_.bottom() + H) * 0.5f}, bg.size());
         }
-        r.fillRoundedRect(bg, ui.s(10), {6, 10, 24, 225});
+        art.panel(bg, ui.s(10), {6, 10, 24, 225});
         ui.text().draw(shown, bg.center(), st);
     }
     // Last, over everything (the messages included): the open menu, the context menu, the palette, a question.

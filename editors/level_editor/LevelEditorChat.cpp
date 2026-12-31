@@ -8,6 +8,8 @@
 #include <SDL3/SDL_scancode.h>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/online/OnlineService.h"
 #include "game/GameServices.h"
@@ -113,6 +115,7 @@ void LevelEditorScene::sendChat() {
 
 void LevelEditorScene::drawChatToggle(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     UIContext::ButtonStyle st;
     st.small = true;
     st.selected = chatOpen_;
@@ -131,7 +134,7 @@ void LevelEditorScene::drawChatToggle(const Rect& r) {
     ui.label(ui.elide(label, FontFace::Bold, fs, room), {r.x + ui.s(10), r.center().y}, fs, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
     if (unread > 0) {
         Rect b{r.right() - ui.s(8) - bw, r.center().y - ui.s(11), bw, ui.s(22)};
-        ui.r().fillRoundedRect(b, ui.s(11), ui.theme().danger);
+        art.panel(b, ui.s(11), ui.theme().danger);
         ui.label(n, b.center(), 13, Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
     }
 }
@@ -139,10 +142,10 @@ void LevelEditorScene::drawChatToggle(const Rect& r) {
 void LevelEditorScene::drawChat() {
     if (!live_ || !chatOpen_ || chatRect_.w <= 0.0f) return;
     UIContext& ui = g_.ui;
-    Renderer& rr = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const Rect R = chatRect_;
-    rr.fillRoundedRect(R, ui.s(12), Color{8, 12, 28, 245});
-    rr.drawRoundedRect(R, ui.s(12), ui.theme().accent.withAlphaF(0.5f), ui.s(1.2f));
+    art.panel(R, ui.s(12), Color{8, 12, 28, 245});
+    art.rim(R, ui.s(12), ui.theme().accent.withAlphaF(0.5f), ui.s(1.2f));
     ui.pushId("chat");
     const float pad = ui.s(12), x = R.x + pad, w = R.w - 2 * pad;
     // Header.
@@ -217,8 +220,8 @@ void LevelEditorScene::drawChat() {
             bool mine = jstr(a, "id") == me;
             Color tone = ui.theme().accent;
             if (const LiveSession::Participant* p = live_->participant(jstr(a, "id"))) tone = p->color;
-            rr.fillRoundedRect(box, ui.s(8), mine ? Color{18, 36, 56, 230} : Color{16, 22, 42, 230});
-            rr.fillRect({box.x, box.y + ui.s(6), ui.s(3), box.h - ui.s(12)}, tone);
+            art.panel(box, ui.s(8), mine ? Color{18, 36, 56, 230} : Color{16, 22, 42, 230});
+            art.flat({box.x, box.y + ui.s(6), ui.s(3), box.h - ui.s(12)}, 0.0f, tone);
             float bx = box.x + ui.s(10), bw = box.w - ui.s(16), by = box.y + ui.s(8);
             // Author, time, and « Répondre » in its own place on the right.
             const float replyW = ui.s(86);
@@ -253,7 +256,7 @@ void LevelEditorScene::drawChat() {
     }
     // The answered message.
     if (replyBar.w > 0.0f) {
-        rr.fillRoundedRect(replyBar, ui.s(6), Color{20, 40, 64, 230});
+        art.panel(replyBar, ui.s(6), Color{20, 40, 64, 230});
         const float cancelW = ui.s(84);
         std::string t = "Réponse à " + jstr(chatReplyTo_.value("author", Json::object()), "username") + " : « " + oneLine(jstr(chatReplyTo_, "body")) + " »";
         float room = replyBar.w - cancelW - ui.s(20);

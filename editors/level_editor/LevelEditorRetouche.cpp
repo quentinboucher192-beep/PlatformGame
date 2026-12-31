@@ -4,6 +4,8 @@
 // (outremondeRetouches.ts); the generator puts it back in the world (tools/levelgen/outremonde.py).
 
 #include "CosmicVersion.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "editors/level_editor/LevelEditorScene.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"

@@ -5,6 +5,8 @@
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
 #include "game/gameplay/BossBadge.h"
@@ -16,8 +18,9 @@ namespace cosmic {
 
 void LevelEditorScene::drawProperties(const Rect& r) {
     UIContext& ui = g_.ui;
-    ui.r().fillRect(r, {12, 16, 32, 245});
-    ui.r().fillRect({r.x, r.y, 1, r.h}, ui.theme().border);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(r, 0.0f, {12, 16, 32, 245});
+    art.flat({r.x, r.y, 1, r.h}, 0.0f, ui.theme().border);
     float x = r.x + ui.s(14), w = r.w - ui.s(28);
     float y = r.y + ui.s(12);
     ui.pushId("props");
@@ -241,7 +244,7 @@ void LevelEditorScene::drawProperties(const Rect& r) {
                 if (d->isBoss) {
                     // Its badge on the progress bar (Aspect, chosen in the enemy editor).
                     Rect pv{x, sy, ui.s(56), ui.s(56)};
-                    ui.r().fillRoundedRect(pv, ui.s(10), {6, 9, 20, 255});
+                    art.panel(pv, ui.s(10), {6, 9, 20, 255});
                     BossBadge::draw(ui.r(), g_.app.resources(), *d, pv.center(), ui.s(18), false, ui.time());
                     ui.labelWrapped("Icône de ce boss sur la barre de progression (Aspect : éditeur d'ennemis, onglet Boss).",
                                     {pv.right() + ui.s(12), sy + ui.s(4)}, w - pv.w - ui.s(22), 15, ui.theme().textDim);

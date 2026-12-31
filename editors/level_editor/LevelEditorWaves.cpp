@@ -7,6 +7,7 @@
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
@@ -74,6 +75,7 @@ std::vector<std::string> LevelEditorScene::arenaEnemiesLeft(const LevelObject& z
 
 bool LevelEditorScene::drawArenaWaves(LevelObject& zone, float x, float& y, float w) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const float top = y;
     Waves waves = parseArenaWaves(zone.propStr("waves"));
     bool changed = false;
@@ -101,7 +103,7 @@ bool LevelEditorScene::drawArenaWaves(LevelObject& zone, float x, float& y, floa
         const bool here = picking && pickWave_ == static_cast<int>(k);
         const Color col = waveColor(static_cast<int>(k));
         const float rowH = ui.s(34), del = ui.s(34), pickW = ui.s(104);
-        ui.r().fillRoundedRect({x, y + ui.s(6), ui.s(5), rowH - ui.s(12)}, ui.s(2), col);
+        art.panel({x, y + ui.s(6), ui.s(5), rowH - ui.s(12)}, ui.s(2), col);
         const int n = pending ? 0 : static_cast<int>(waves[k].size());
         const std::string head = pending ? std::format("Vague {} : cliquez ses ennemis", k + 1)
                          : n > 1 ? std::format("Vague {} · {} ennemis", k + 1, n)
@@ -146,7 +148,7 @@ bool LevelEditorScene::drawArenaWaves(LevelObject& zone, float x, float& y, floa
                 const Rect cr{cx, y, tw, chipH};
                 if (ui.button("e" + id, cr, text, chip)) out = id;
                 if (ui.mouseOver(cr)) hoverWaveEnemy_ = id;
-                if (!e) ui.r().drawRoundedRect(cr, ui.s(6), Color{255, 90, 90, 220}, ui.s(1.5f));  // an id no longer in the level
+                if (!e) art.rim(cr, ui.s(6), Color{255, 90, 90, 220}, ui.s(1.5f));  // an id no longer in the level
                 cx += tw + gap;
             }
             if (!waves[k].empty()) y += chipH + ui.s(10);
@@ -233,6 +235,7 @@ void LevelEditorScene::drawArenaWaveTags(const WorldView& view) {
     const LevelObject* zone = selection_.size() == 1 ? level_.findObject(*selection_.begin()) : nullptr;
     if (!zone || zone->type != "combat_zone") return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const Waves waves = parseArenaWaves(zone->propStr("waves"));
     TextStyle st;
@@ -249,7 +252,7 @@ void LevelEditorScene::drawArenaWaveTags(const WorldView& view) {
             const Vec2 size = ui.text().measure(tag, FontFace::Bold, st.size);
             const Vec2 c = view.toScreen({e->rect.center().x, e->rect.y});
             const Rect pill{c.x - size.x * 0.5f - ui.s(6), c.y - size.y - ui.s(10), size.x + ui.s(12), size.y + ui.s(4)};
-            r.fillRoundedRect(pill, pill.h * 0.5f, col);
+            art.panel(pill, pill.h * 0.5f, col);
             ui.text().draw(tag, {pill.x + ui.s(6), pill.y + ui.s(2)}, st);
         }
 }

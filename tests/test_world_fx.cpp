@@ -206,6 +206,13 @@ const Part kKept[] = {
     {"ui/widgets/HitPartsView.cpp", "void drawHitPieces(", nullptr, nullptr, "les polygones des parties touchables (donnée)"},
     {"ui/widgets/AssetPreview.cpp", "void checkerboard(", nullptr, nullptr, "le damier de transparence de l'aperçu (guide)"},
     {"ui/screens/ReplayGapView.cpp", "ChartOut drawChart(", nullptr, nullptr, "la courbe des écarts d'un replay (graphique de données)"},
+    // The editors' guides in the world (validated by the player): the grid, the selection's frames, the measures, the
+    // links between objects, the bounds of the level, the ranges of an enemy.
+    {"editors/enemy_editor/EnemyEditorScene.cpp", "void EnemyEditorScene::drawArena(", nullptr, nullptr, "les portées et la boîte d'un ennemi (guides d'édition)"},
+    {"editors/level_editor/LevelEditorLayout.cpp", "void LevelEditorScene::drawLinks(", nullptr, nullptr, "les cadres des objets liés (guides d'édition)"},
+    {"editors/level_editor/LevelEditorLive.cpp", "void LevelEditorScene::drawLiveOverlay(", nullptr, nullptr, "la sélection d'un autre éditeur (guide d'édition)"},
+    {"editors/level_editor/LevelEditorViewport.cpp", "void LevelEditorScene::drawOverlays(", nullptr, nullptr, "la grille, les sélections, les mesures et les limites (guides d'édition)"},
+    {"editors/level_editor/LevelEditorWaves.cpp", "void LevelEditorScene::drawArenaWaveTags(", nullptr, nullptr, "le cadre des ennemis d'une vague (guide d'édition)"},
     {"ui/screens/EventAmbiance.cpp", "void EventAmbiance::render(", "if (veil_ > 0.0f)", ";", "le voile de l'éclipse qui remplit l'écran"},
 };
 
@@ -395,6 +402,39 @@ const Part kChecked[] = {
     {"ui/studio/StudioFrise.cpp"},
     {"ui/studio/StudioImport.cpp"},
     {"ui/studio/StudioSlicer.cpp"},
+    // The editors' panels, menus and windows (their guides in the world are kept above).
+    {"editors/enemy_editor/EnemyEditAccess.cpp"},
+    {"editors/enemy_editor/EnemyEditorDev.cpp"},
+    {"editors/enemy_editor/EnemyEditorFiles.cpp"},
+    {"editors/enemy_editor/EnemyEditorMechanics.cpp"},
+    {"editors/enemy_editor/EnemyEditorMenus.cpp"},
+    {"editors/enemy_editor/EnemyEditorParts.cpp"},
+    {"editors/enemy_editor/EnemyEditorProperties.cpp"},
+    {"editors/enemy_editor/EnemyEditorPublish.cpp"},
+    {"editors/enemy_editor/EnemyEditorScene.cpp"},
+    {"editors/enemy_editor/EnemyEditorShots.cpp"},
+    {"editors/level_editor/LevelEditorCampaign.cpp"},
+    {"editors/level_editor/LevelEditorChat.cpp"},
+    {"editors/level_editor/LevelEditorCycle.cpp"},
+    {"editors/level_editor/LevelEditorDeleted.cpp"},
+    {"editors/level_editor/LevelEditorDialogs.cpp"},
+    {"editors/level_editor/LevelEditorFiles.cpp"},
+    {"editors/level_editor/LevelEditorLayout.cpp"},
+    {"editors/level_editor/LevelEditorLibInfo.cpp"},
+    {"editors/level_editor/LevelEditorLive.cpp"},
+    {"editors/level_editor/LevelEditorMenus.cpp"},
+    {"editors/level_editor/LevelEditorObjectMenu.cpp"},
+    {"editors/level_editor/LevelEditorPanels.cpp"},
+    {"editors/level_editor/LevelEditorPowerKeys.cpp"},
+    {"editors/level_editor/LevelEditorRetouche.cpp"},
+    {"editors/level_editor/LevelEditorScene.cpp"},
+    {"editors/level_editor/LevelEditorTools.cpp"},
+    {"editors/level_editor/LevelEditorViewport.cpp"},
+    {"editors/level_editor/LevelEditorWaves.cpp"},
+    {"editors/level_editor/LevelEditorWorlds.cpp"},
+    {"editors/shared/EditorExplorer.cpp"},
+    {"editors/shared/EditorShell.cpp"},
+    {"editors/shared/PropertyEditor.cpp"},
 };
 
 }  // namespace

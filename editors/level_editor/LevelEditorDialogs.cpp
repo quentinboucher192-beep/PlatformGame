@@ -4,6 +4,7 @@
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/input/InputManager.h"
@@ -57,7 +58,8 @@ const std::vector<std::pair<std::string, std::string>>& stepTypes() {
 
 void LevelEditorScene::drawModal() {
     UIContext& ui = g_.ui;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, {0, 0, 0, 160});
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, {0, 0, 0, 160});
     // Large dialogs leave a band at the bottom of the screen for the editor's messages.
     float w = std::min(ui.screenW() - ui.s(120), ui.s(1300)), h = std::min(ui.screenH() - ui.s(170), ui.s(900));
     float y = (ui.screenH() - h) * 0.5f - ui.s(30);
@@ -246,6 +248,7 @@ void LevelEditorScene::modalNew(const Rect& c) {
 
 void LevelEditorScene::modalSettings(const Rect& c) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.label("Paramètres du niveau", {c.x, c.y}, 30, ui.theme().text, Align::Left, FontFace::Bold);
     bool changed = false;
     float colW = (c.w - ui.s(40)) * 0.5f;
@@ -273,7 +276,7 @@ void LevelEditorScene::modalSettings(const Rect& c) {
         // The difficulty is computed from the level (jumps, hazards, enemies, boss,
         // checkpoints, healing), never typed in.
         Rect row{left.x, left.y, colW, ui.s(46)};
-        ui.r().fillRoundedRect(row, ui.s(6), Color{14, 20, 38, 235});
+        art.panel(row, ui.s(6), Color{14, 20, 38, 235});
         const auto& dr = g_.ratings.draft();
         std::string t = g_.ratings.draftPending() ? "Difficulté : calcul…" : dr ? "Difficulté calculée : " + dr->label() : "Difficulté : —";
         ui.label(t, {row.x + ui.s(12), row.center().y}, 18, ui.theme().warm, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -358,7 +361,7 @@ void LevelEditorScene::modalSettings(const Rect& c) {
                 changed = true;
             }
             Rect r = right.field("Vies");
-            ui.r().fillRoundedRect(r, ui.s(6), Color{14, 20, 38, 235});
+            art.panel(r, ui.s(6), Color{14, 20, 38, 235});
             const std::string t = "1, imposée par le mode EXTRÊME";
             ui.label(t, {r.x + ui.s(12), r.center().y}, ui.fitFont(t, FontFace::Bold, 17, r.w - ui.s(24)), ui.theme().warm, Align::Left, FontFace::Bold,
                      VAlign::Middle);
