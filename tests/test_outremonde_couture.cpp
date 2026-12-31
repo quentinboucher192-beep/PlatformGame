@@ -63,16 +63,34 @@ TEST_CASE("outremonde couture: each file is reached from the one before by one p
     CHECK(f.ok());
     if (!f.ok()) return;
     const std::vector<outremonde::Monde::Fichier>& fs = f.monde->fichiers;
+    // 800 salles par région: the file before is the one it is reached from, not always the one before it in the index (a
+    // suite under the whole world is reached from its region's file, the coudre_loin of the generator). From the Seuil's
+    // file, every pair of files that share pipes is one way down: each file reached once, by one pair, and no other pipe.
+    std::vector<int> avant(f.tous.size(), -1);
+    std::vector<size_t> ordre{0};
+    for (size_t q = 0; q < ordre.size(); ++q)
+        for (size_t j = 0; j < f.tous.size(); ++j)
+            if (j != ordre[q] && j != 0 && avant[j] < 0 && !coutures(f.tous[ordre[q]], fs[j].id).empty()) {
+                avant[j] = static_cast<int>(ordre[q]);
+                ordre.push_back(j);
+            }
+    CHECK(ordre.size() == f.tous.size());  // every file is reached
     size_t salles = 0;
     for (size_t k = 0; k < f.tous.size(); ++k) {
-        const LevelData &haut = f.tous[k], *bas = k + 1 < f.tous.size() ? &f.tous[k + 1] : nullptr;
-        CHECK(coutures(haut).size() == (k > 0) + (bas != nullptr));  // up to the file before, down to the next: nothing else
+        const LevelData& haut = f.tous[k];
+        const size_t enfants = static_cast<size_t>(std::count(avant.begin(), avant.end(), static_cast<int>(k)));
+        CHECK(coutures(haut).size() == (k > 0) + enfants);  // up to the file before, down to the next ones: nothing else
         const outremonde::Layout lh = outremonde::Layout::of(haut);
         salles += lh.rooms.size();
         CHECK(static_cast<int>(lh.salles()) == f.monde->salles());  // the counts the player reads are the world's
         CHECK(lh.ailleurs.size() + lh.rooms.size() == static_cast<size_t>(f.monde->salles()));
-        if (!bas) continue;
-        const auto ca = coutures(haut, fs[k + 1].id), cb = coutures(*bas, fs[k].id);
+    }
+    for (size_t j = 1; j < f.tous.size(); ++j) {
+        if (avant[j] < 0) continue;
+        const size_t k = static_cast<size_t>(avant[j]);
+        const LevelData &haut = f.tous[k], *bas = &f.tous[j];
+        const outremonde::Layout lh = outremonde::Layout::of(haut);
+        const auto ca = coutures(haut, fs[j].id), cb = coutures(*bas, fs[k].id);
         CHECK(ca.size() == 1);
         CHECK(cb.size() == 1);
         if (ca.size() != 1 || cb.size() != 1) continue;

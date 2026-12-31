@@ -1,6 +1,7 @@
 // L'Outremonde, grand monde, step 4 (docs/OUTREMONDE_GRAND_MONDE.md): the index of the world (data/outremonde/monde.json,
 // game/outremonde/Monde.h) — it agrees with the files it names, a damaged one is refused, the game goes without it.
 
+#include <algorithm>
 #include <string>
 
 #include "engine/core/FileUtil.h"
@@ -141,7 +142,9 @@ TEST_CASE("outremonde monde: a damaged or hostile index is refused whole, and th
         other["id"] = "fond";
         other["fichier"] = "outremonde/fond.json";
         other["regions"] = {"racines"};
-        other["rect"][1] = j["fichiers"].back()["rect"][1].get<int>() + j["fichiers"].back()["rect"][3].get<int>() - shared;
+        int fond = 0;  // the lowest file of the world (800 salles par région: a suite is not the last one listed)
+        for (const Json& g : j["fichiers"]) fond = std::max(fond, g["rect"][1].get<int>() + g["rect"][3].get<int>());
+        other["rect"][1] = fond - shared;
         j["fichiers"].push_back(other);
         return outremonde::Monde::fromJson(j).has_value();
     };
