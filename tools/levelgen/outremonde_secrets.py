@@ -657,7 +657,14 @@ def poser(G):
                               "rect": [p["rect"][0] - ox, p["rect"][1] - oy] + list(p["rect"][2:])} for p in ps]})
     plus = poser_plus(G, salles, neuf, out)
     salles_cachees = amenager(G, out, autres)
-    camoufles = camoufler(G, avant, out)
+    # The boxes the region modules laid before (the grottoes of the Lacs, outremonde_lacs.coffret): camouflaged as the
+    # nooks are, their stones and barriers taken as new, a façade over each of their chambers.
+    modules = [q for q in getattr(G, "passages", []) if q.get("secret")]
+    for o in L.data["objects"]:
+        if id(o) in avant and (o["type"] in BARRIERES or (o["type"] == "solid" and o.get("props", {}).get("material") == PIERRE)) \
+                and any(touche([q["rect"][0] - T, q["rect"][1] - T, q["rect"][2] + 2 * T, q["rect"][3] + 2 * T], o["rect"]) for q in modules):
+            avant.discard(id(o))
+    camoufles = camoufler(G, avant, out + modules)
     print("secrets (2.243) : formes %s ; %d recoins livrés, %d nouveaux (%s), %d cœurs, %d secrets dans le secret"
           % (", ".join(formes) or "aucune", sum(len(v) for v in salles.values()), sum(compte.values()),
              ", ".join("%s %d" % kv for kv in sorted(compte.items())), coeurs, sum(1 for p in out if p.get("dans"))))
@@ -810,6 +817,57 @@ def camoufler(G, avant, passages=()):
         # An id by its place: the count of the world (« o<N> ») never shifts for it.
         G.L.obj("solid", [x, y, w, h], "terrain", {"material": mat, "decorTop": False, "collision": False, "secret": True},
                 oid="facade_%d_%d" % (x, y))
+    # 2.245: a chamber filled with a barrier, its treasure inside it (the buried rooms of the Sables, the burrows of the
+    # galeries: soft earth over the shards), laid by a region before: hidden as well. The barrier and its plug (the
+    # barrier touching it) camouflaged, a façade of the shell's rock over it, until the form opens it.
+    tresors = {}
+    for o in objs:
+        if o["type"] in ("shard", "heart_container"):
+            x, y, w, h = o["rect"]
+            tresors.setdefault((int((x + w / 2) // cell), int((y + h / 2) // cell)), []).append((x + w / 2, y + h / 2))
+
+    def garnie(r):
+        x, y, w, h = r
+        return any(x <= a < x + w and y <= b < y + h
+                   for cx in range(int(x // cell), int((x + w) // cell) + 1) for cy in range(int(y // cell), int((y + h) // cell) + 1)
+                   for a, b in tresors.get((cx, cy), []))
+
+    ids = {o.get("id") for o in objs}
+    barrieres = [o for o in objs if o["type"] in BARRIERES]
+    for o in barrieres:
+        if not garnie(o["rect"]):
+            continue
+        x, y, w, h = o["rect"]
+        for q in barrieres:
+            if touche([x - 1, y - 1, w + 2, h + 2], q["rect"]) and not q.setdefault("props", {}).get("camoufle"):
+                q["props"]["camoufle"] = True
+                n[0] += 1
+        oid = "facade_%d_%d" % (x, y)
+        if oid in ids:
+            continue
+        q = contre(o["rect"]) or proche(o["rect"])
+        mat = q["props"]["material"] if q else G.matiere(int(y // T) // G.CH)[0]
+        G.L.obj("solid", [x, y, w, h], "terrain", {"material": mat, "decorTop": False, "collision": False, "secret": True}, oid=oid)
+        ids.add(oid)
+    # No lamp in a chamber under a façade: its light would shine through the rock and give the chamber away.
+    facades = [o["rect"] for o in objs if str(o.get("id", "")).startswith("facade_")]
+    par = {}
+    for r in facades:
+        x, y, w, h = r
+        for cx in range(int(x // cell), int((x + w) // cell) + 1):
+            for cy in range(int(y // cell), int((y + h) // cell) + 1):
+                par.setdefault((cx, cy), []).append(r)
+
+    def cachee(o):
+        x, y, w, h = o["rect"]
+        a, b = x + w / 2, y + h / 2
+        return any(r[0] - T <= a <= r[0] + r[2] + T and r[1] - T <= b <= r[1] + r[3] + T
+                   for cx in range(int((a - T) // cell), int((a + T) // cell) + 1) for cy in range(int((b - T) // cell), int((b + T) // cell) + 1)
+                   for r in par.get((cx, cy), []))
+
+    avant_lampes = len(objs)
+    objs[:] = [o for o in objs if not (o["type"] == "light" and cachee(o))]
+    n[2] += avant_lampes - len(objs)
     return tuple(n)
 
 
