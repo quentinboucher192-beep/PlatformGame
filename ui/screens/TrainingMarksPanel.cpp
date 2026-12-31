@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
@@ -50,25 +51,24 @@ bool shoulderHeld(InputManager& in) {
     return in.rawPadButton(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) || in.rawPadButton(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
 }
 
-/// A StartPos pennant: its pole from `foot` up `h` pixels, its flag at the top.
-void pennant(Renderer& r, Vec2 foot, float h, Color c, float thick) {
+/// A StartPos pennant: its pole from `foot` up `h` pixels, its flag at the top (textures of ui/hud_parts.png).
+void pennant(HudArt& art, Vec2 foot, float h, Color c, float thick) {
     const Vec2 tip = foot - Vec2{0.0f, h};
     const float f = h * 0.35f;
-    r.drawLine(foot, tip, c, thick);
-    r.fillTriangle(tip, tip + Vec2{f, f * 0.32f}, tip + Vec2{0.0f, f * 0.64f}, c);
+    art.line(foot, tip, thick, c);
+    art.spike(tip + Vec2{0.0f, f * 0.32f}, tip + Vec2{f, f * 0.32f}, f * 0.64f, c);
 }
 
 /// A measure gate: a dashed vertical line.
-void dashed(Renderer& r, float x, float y0, float y1, float dash, Color c, float thick) {
-    for (float y = y0; y < y1; y += dash * 2.0f) r.drawLine({x, y}, {x, std::min(y1, y + dash)}, c, thick);
+void dashed(HudArt& art, float x, float y0, float y1, float dash, Color c, float thick) {
+    for (float y = y0; y < y1; y += dash * 2.0f) art.line({x, y}, {x, std::min(y1, y + dash)}, thick, c);
 }
 
 /// An arrow (a triangle) pointing `d` in the middle of `box`.
-void arrow(Renderer& r, const Rect& box, Vec2 d, Color c) {
+void arrow(HudArt& art, const Rect& box, Vec2 d, Color c) {
     const Vec2 m = box.center();
     const float k = std::min(box.w, box.h) * 0.22f;
-    const Vec2 side{-d.y, d.x};
-    r.fillTriangle(m + d * k, m - d * k + side * k, m - d * k - side * k, c);
+    art.spike(m - d * k, m + d * k, 2.0f * k, c);
 }
 
 }  // namespace
@@ -253,6 +253,7 @@ void TrainingMarksPanel::moveTo(GameServices& g, const Context& c, Vec2 to) {
 
 void TrainingMarksPanel::drawStrip(GameServices& g, const Rect& r, const Context& c) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     InputManager& in = ui.input();
     const float fs = fz(ui, 12);
@@ -306,7 +307,7 @@ void TrainingMarksPanel::drawStrip(GameServices& g, const Rect& r, const Context
     // The checkpoints: thin lines.
     for (const auto& [x, name] : c.checkpoints) {
         const Rect t{strip_.xOf(x) - 1.0f, pic.y + ui.s(3), 2.0f, pic.h - ui.s(6)};
-        ui.r().fillRect(t, th.textDim.withAlpha(picture ? 170 : 110));
+        art.flat(t, 0.0f, th.textDim.withAlpha(picture ? 170 : 110));
         strip_.note(t);
     }
     // 2.95: the SOB path (where a StartPos lies), a golden line kept inside the strip.
@@ -322,7 +323,7 @@ void TrainingMarksPanel::drawStrip(GameServices& g, const Rect& r, const Context
             Rect box{prev.x, prev.y, 0.0f, 0.0f};
             for (size_t i = step; i < s.points.size(); i += step) {
                 const Vec2 cur = inStrip(s.points[i]);
-                ui.r().drawLine(prev, cur, Color{255, 214, 90, 200}, pt);
+                art.line(prev, cur, pt, Color{255, 214, 90, 200});
                 box = box.united({cur.x, cur.y, 0.0f, 0.0f});
                 prev = cur;
             }
@@ -339,8 +340,8 @@ void TrainingMarksPanel::drawStrip(GameServices& g, const Rect& r, const Context
             const float x = std::clamp(strip_.xOf(gt.at.x), pic.x + t, pic.right() - t);
             float y0 = std::clamp(strip_.toScreen({gt.at.x, gt.top()}).y, pic.y + ui.s(2), pic.bottom() - ui.s(12));
             float y1 = std::clamp(strip_.toScreen({gt.at.x, gt.bottom()}).y, y0 + ui.s(10), pic.bottom() - ui.s(2));
-            if (picture) ui.r().fillRect({x - t, y0, t * 2.0f, y1 - y0}, Color{4, 6, 14, 150});
-            dashed(ui.r(), x, y0, y1, ui.s(4), kGate, t);
+            if (picture) art.flat({x - t, y0, t * 2.0f, y1 - y0}, 0.0f, Color{4, 6, 14, 150});
+            dashed(art, x, y0, y1, ui.s(4), kGate, t);
             strip_.note({x - t, y0, t * 2.0f, y1 - y0});
         };
         gate(p.a, false);
@@ -354,15 +355,15 @@ void TrainingMarksPanel::drawStrip(GameServices& g, const Rect& r, const Context
         Vec2 f = strip_.toScreen(e.state.feet);
         f.x = std::clamp(f.x, pic.x + t, pic.right() - poleH * 0.35f - t);
         f.y = std::clamp(f.y, pic.y + poleH + ui.s(2), pic.bottom() - ui.s(2));
-        if (picture) pennant(ui.r(), f + Vec2{1.0f, 1.0f}, poleH, Color{4, 6, 14, 190}, t + 1.0f);
-        pennant(ui.r(), f, poleH, on ? Color::white() : th.accent, t);
+        if (picture) pennant(art, f + Vec2{1.0f, 1.0f}, poleH, Color{4, 6, 14, 190}, t + 1.0f);
+        pennant(art, f, poleH, on ? Color::white() : th.accent, t);
         strip_.note({f.x - t, f.y - poleH, poleH * 0.35f + t * 2.0f, poleH});
     }
     // The cursor of a placement.
     if (edit && placing_ != Place::None) {
         const float x = pic.x + pic.w * cursor_;
         const Rect line{x - thin * 0.5f, pic.y, thin, pic.h};
-        ui.r().fillRect(line, Color::white());
+        art.flat(line, 0.0f, Color::white());
         strip_.note(line);
     }
     // Their names under the strip, never one over another: a name that would cover the previous
@@ -388,8 +389,8 @@ void TrainingMarksPanel::drawStrip(GameServices& g, const Rect& r, const Context
         const int row = rowEnd[0] <= left ? 0 : rowEnd[1] <= left ? 1 : -1;
         if (row < 0) continue;
         const Rect pill{left, pic.bottom() + ui.s(4) + static_cast<float>(row) * rowH, w, rowH - ui.s(1)};
-        ui.r().fillRoundedRect(pill, ui.s(4), t.on ? t.color : Color{8, 12, 26, 235});
-        ui.r().drawRoundedRect(pill, ui.s(4), t.color.withAlpha(200), 1.0f);
+        art.panel(pill, ui.s(4), t.on ? t.color : Color{8, 12, 26, 235});
+        art.rim(pill, ui.s(4), t.color.withAlpha(200), 1.0f);
         ui.label(t.text, pill.center(), fs, t.on ? Color{8, 12, 26, 255} : t.color, Align::Center, FontFace::Bold, VAlign::Middle);
         strip_.note(pill);
         rowEnd[row] = pill.right() + ui.s(4);
@@ -400,6 +401,7 @@ void TrainingMarksPanel::drawStrip(GameServices& g, const Rect& r, const Context
 
 void TrainingMarksPanel::drawPreview(GameServices& g, const Rect& pr, const Context& c, Vec2 at) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     Renderer& r = ui.r();
     // What is shown: the level around it, `zoom_` design pixels per world pixel, the place a
@@ -415,7 +417,7 @@ void TrainingMarksPanel::drawPreview(GameServices& g, const Rect& pr, const Cont
     const Vec2 c0{std::round(at.x / grid) * grid, std::round(at.y / grid) * grid};
     const Rect pw = windowAt(c0.x, c0.y);
     const Texture* t = c.art && !c.levelId.empty() ? c.art->view(c.levelId, pw) : nullptr;
-    r.fillRect(pr, Color{8, 11, 24, 255});
+    art.flat(pr, 0.0f, Color{8, 11, 24, 255});
     // Until it is made: what the last one shown has of it (a long move between two pictures).
     const Texture* last = !t && c.art && lastView_.w > 0.0f && lastView_.intersects(vw) ? c.art->view(c.levelId, lastView_) : nullptr;
     if (t) {
@@ -446,7 +448,7 @@ void TrainingMarksPanel::drawPreview(GameServices& g, const Rect& pr, const Cont
         for (const SobPathSegment& s : path->segments)
             for (size_t i = 1; i < s.points.size(); ++i)
                 if (near.contains(s.points[i - 1]) || near.contains(s.points[i]))
-                    r.drawLine(v.toScreen(s.points[i - 1]), v.toScreen(s.points[i]), Color{255, 214, 90, 170}, std::max(1.5f, z * 0.75f));
+                    art.line(v.toScreen(s.points[i - 1]), v.toScreen(s.points[i]), std::max(1.5f, z * 0.75f), Color{255, 214, 90, 170});
     }
     const Vec2 foot = v.toScreen(at);
     if (pick_ == Pick::StartPos) {
@@ -465,26 +467,27 @@ void TrainingMarksPanel::drawPreview(GameServices& g, const Rect& pr, const Cont
             r.setView(WorldView{});
         }
         const Rect body = v.toScreen(Rect::fromBottomCenter(at, bodySize(g)));
-        r.drawRect(body, col, std::max(1.0f, ui.s(1.5f)));
-        pennant(r, foot, 46.0f * z, col, std::max(2.0f, z));
+        art.rim(body, 0.0f, col, std::max(1.0f, ui.s(1.5f)));
+        pennant(art, foot, 46.0f * z, col, std::max(2.0f, z));
     } else {
         const float x = foot.x;
         const float y0 = v.toScreen({at.x, at.y - MeasureGate::kAbove}).y, y1 = v.toScreen({at.x, at.y + MeasureGate::kBelow}).y;
-        dashed(r, x, y0, y1, 6.0f * z, kGate, std::max(2.0f, z));
+        dashed(art, x, y0, y1, 6.0f * z, kGate, std::max(2.0f, z));
     }
     // The exact pixel: a small cross.
     const float cr = std::max(ui.s(6), z * 3.0f);
-    r.drawLine(foot - Vec2{cr, 0.0f}, foot + Vec2{cr, 0.0f}, Color::white(), std::max(1.0f, ui.s(1.0f)));
-    r.drawLine(foot - Vec2{0.0f, cr}, foot + Vec2{0.0f, cr}, Color::white(), std::max(1.0f, ui.s(1.0f)));
+    art.line(foot - Vec2{cr, 0.0f}, foot + Vec2{cr, 0.0f}, std::max(1.0f, ui.s(1.0f)), Color::white());
+    art.line(foot - Vec2{0.0f, cr}, foot + Vec2{0.0f, cr}, std::max(1.0f, ui.s(1.0f)), Color::white());
     r.popClip();
 }
 
 void TrainingMarksPanel::drawEditor(GameServices& g, const Rect& R, const Context& c) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     InputManager& in = ui.input();
-    ui.r().fillRoundedRect(R, ui.s(12), Color{10, 14, 30, 200});
-    ui.r().drawRoundedRect(R, ui.s(12), th.accent.withAlpha(50), 1.0f);
+    art.panel(R, ui.s(12), Color{10, 14, 30, 200});
+    art.rim(R, ui.s(12), th.accent.withAlpha(50), 1.0f);
     const float pad = ui.s(14), bh = ui.s(44);
     const float pw = std::min((R.w - pad * 2.0f) * 0.46f, ui.s(640));
     const Rect pr{R.x + pad, R.y + pad, pw, R.h - pad * 2.0f - bh - ui.s(10)};
@@ -498,14 +501,14 @@ void TrainingMarksPanel::drawEditor(GameServices& g, const Rect& R, const Contex
     if (at) {
         drawPreview(g, pr, c, *at);
     } else {
-        ui.r().fillRect(pr, Color{8, 11, 24, 255});
+        art.flat(pr, 0.0f, Color{8, 11, 24, 255});
         const std::string none = placing_ != Place::None ? "Choisissez l'endroit sur la bande du niveau, au-dessus."
                                                          : "Rien de choisi : une startpos ou une paire de mesure des listes, ou une nouvelle.";
         const float f = fz(ui, 13);
         const Vec2 sz = ui.text().measureWrapped(none, FontFace::Body, ui.s(f), pr.w - ui.s(30));
         if (sz.y <= pr.h - ui.s(10)) ui.labelWrapped(none, {pr.x + ui.s(15), pr.center().y - sz.y * 0.5f}, pr.w - ui.s(30), f, th.textDim);
     }
-    ui.r().drawRoundedRect(pr, ui.s(4), previewFocused_ ? th.accent : th.accent.withAlpha(70), previewFocused_ ? std::max(1.5f, ui.s(2.0f)) : 1.0f);
+    art.rim(pr, ui.s(4), previewFocused_ ? th.accent : th.accent.withAlpha(70), previewFocused_ ? std::max(1.5f, ui.s(2.0f)) : 1.0f);
     if (at && hit && hovered && in.mouseReleased(SDL_BUTTON_LEFT)) {
         const float z = static_cast<float>(zoom_) * ui.s(1.0f);
         const Vec2 m = in.mousePos();
@@ -550,7 +553,7 @@ void TrainingMarksPanel::drawEditor(GameServices& g, const Rect& R, const Contex
             if (pick_ == Pick::StartPos) stepAlong(g, c, (d.x + d.y > 0.0f ? 1 : -1) * static_cast<int>(step));  // 2.95: along the path
             else moveTo(g, c, *at + d * step);
         }
-        arrow(ui.r(), b, d, at ? th.text : th.textDim.withAlpha(120));
+        arrow(art, b, d, at ? th.text : th.textDim.withAlpha(120));
         nudgeFocus_ = nudgeFocus_ || ui.focused(name);
         bx += aw + gap;
     }
@@ -674,6 +677,7 @@ void TrainingMarksPanel::drawEditor(GameServices& g, const Rect& R, const Contex
 
 void TrainingMarksPanel::drawStartPos(GameServices& g, const Rect& r, const Context& c) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const bool edit = c.edit;
     const std::vector<StartPosEntry> list = g.startPositions.list(c.levelKey);
@@ -741,7 +745,7 @@ void TrainingMarksPanel::drawStartPos(GameServices& g, const Rect& r, const Cont
         const std::string tag = "SP " + std::to_string(i + 1);
         const float tw = ui.text().measure(tag, FontFace::Bold, ui.s(f)).x + ui.s(14);
         const Rect tr{row.x + ui.s(10), row.center().y - ui.s(14), tw, ui.s(28)};
-        ui.r().fillRoundedRect(tr, ui.s(5), e.id == active ? th.accent : th.accent.withAlpha(60));
+        art.panel(tr, ui.s(5), e.id == active ? th.accent : th.accent.withAlpha(60));
         ui.label(tag, tr.center(), f, e.id == active ? Color{8, 12, 26, 255} : th.accent, Align::Center, FontFace::Bold, VAlign::Middle);
         // 2.95: on the SOB path (it can start an attempt) or « à replacer ».
         const bool ok = usable(g, c.levelKey, e);
@@ -834,6 +838,7 @@ void TrainingMarksPanel::drawStartPos(GameServices& g, const Rect& r, const Cont
 
 void TrainingMarksPanel::drawMeasures(GameServices& g, const Rect& r, const Context& c) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const bool edit = c.edit;
     const std::vector<MeasurePair> list = g.measures.list(c.levelKey);
@@ -917,7 +922,7 @@ void TrainingMarksPanel::drawMeasures(GameServices& g, const Rect& r, const Cont
         const std::string tag = p.complete() ? "A" + n + "→B" + n : "A" + n + "…";
         const float tw = ui.text().measure(tag, FontFace::Bold, ui.s(f)).x + ui.s(14);
         const Rect tr{row.x + ui.s(10), row.center().y - ui.s(14), tw, ui.s(28)};
-        ui.r().fillRoundedRect(tr, ui.s(5), kGate.withAlpha(p.complete() ? 230 : 90));
+        art.panel(tr, ui.s(5), kGate.withAlpha(p.complete() ? 230 : 90));
         ui.label(tag, tr.center(), f, Color{40, 28, 8, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
         const std::string best = p.best > 0.0f ? formatGhostSeconds(p.best) : std::string("—");
         const float bestW = ui.text().measure(best, FontFace::Bold, ui.s(f)).x;
@@ -948,8 +953,7 @@ void TrainingMarksPanel::drawMeasures(GameServices& g, const Rect& r, const Cont
                 const float v = p.last[p.last.size() - count + k];
                 const float h = bh * (hi > lo ? 0.35f + 0.65f * (v - lo) / (hi - lo) : 0.6f);
                 const bool isBest = p.best > 0.0f && std::llround(v * 1000.0f) == std::llround(p.best * 1000.0f);
-                ui.r().fillRect({row.right() - ui.s(12) - barsW + slot * static_cast<float>(k), row.bottom() - ui.s(11) - h, slot * 0.7f, h},
-                                isBest ? Color{255, 214, 90, 255} : th.textDim.withAlpha(150));
+                art.flat({row.right() - ui.s(12) - barsW + slot * static_cast<float>(k), row.bottom() - ui.s(11) - h, slot * 0.7f, h}, 0.0f, isBest ? Color{255, 214, 90, 255} : th.textDim.withAlpha(150));
             }
         }
     }

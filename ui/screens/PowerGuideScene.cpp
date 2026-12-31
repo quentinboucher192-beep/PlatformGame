@@ -10,6 +10,8 @@
 #include <memory>
 
 #include "engine/audio/AudioSystem.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameRenderer.h"
 #include "game/gameplay/GameWorld.h"
@@ -87,6 +89,7 @@ public:
         UIContext& ui = g_.ui;
         Renderer& r = g_.app.renderer();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         bg_.render(g_, 0.6f);
         float margin = ui.s(48);
         ui.label("GUIDE DES POUVOIRS", {margin, ui.s(34)}, 40, ui.theme().text, Align::Left, FontFace::Title);
@@ -150,10 +153,10 @@ public:
                 opt.lighting = false;
                 d.renderer.render(r, g_.app.resources(), *d.world, view, alpha, opt);
                 r.setView(WorldView{});
-                if (d.world->timeSlowRemaining() > 0.0f) r.fillRect(vp, Color{150, 90, 255, 40});
+                if (d.world->timeSlowRemaining() > 0.0f) art.flat(vp, 0.0f, Color{150, 90, 255, 40});
                 r.popClip();
                 if (def && powerTriggerInfo(*def).kind != PowerTrigger::SlotKey) Glyphs::drawFreePowerFrame(ui, vp, ui.s(6), ui.s(2));
-                else r.drawRoundedRect(vp, ui.s(6), def ? def->color.withAlpha(120) : ui.theme().border, ui.s(1.5f));
+                else art.rim(vp, ui.s(6), def ? def->color.withAlpha(120) : ui.theme().border, ui.s(1.5f));
             }
             if (!def) continue;
             // Name row: icon, name, and on the right its suggested key (2.31: each level may
@@ -246,18 +249,20 @@ private:
     /// "⚡ 20" pill (or "gratuit"), coloured by the cost against the charged shot's 20.
     float drawEnergyPill(const PowerDefinition& def, Vec2 topLeft, float h) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         std::string t = def.energyCost > 0.0f ? powerStats(def).front().value + " énergie" : "Sans énergie";
         float w = ui.text().measure(t, FontFace::Bold, h * 0.58f).x + h * 0.9f;
         Rect r{topLeft.x, topLeft.y, w, h};
         Color c = def.energyCost <= 0.0f ? ui.theme().success : def.energyCost <= 12.0f ? ui.theme().accent : def.energyCost <= 25.0f ? ui.theme().warm
                                                                                                                                   : ui.theme().danger;
-        ui.r().fillRoundedRect(r, h * 0.5f, c.withAlphaF(0.18f));
-        ui.r().drawRoundedRect(r, h * 0.5f, c.withAlphaF(0.8f), std::max(1.0f, ui.s(1.2f)));
+        art.panel(r, h * 0.5f, c.withAlphaF(0.18f));
+        art.rim(r, h * 0.5f, c.withAlphaF(0.8f), std::max(1.0f, ui.s(1.2f)));
         ui.label(t, r.center(), h * 0.58f / ui.scale(), c, Align::Center, FontFace::Bold, VAlign::Middle);
         return w;
     }
 
     void drawDemo(Demo& d, const PowerDefinition* def, const Rect& vp, float alpha) {
+        HudArt art(g_.app.renderer(), g_.app.resources());
         Renderer& r = g_.app.renderer();
         if (!d.world || vp.h <= 10.0f) return;
         r.pushClip(vp);
@@ -271,16 +276,17 @@ private:
         opt.lighting = false;
         d.renderer.render(r, g_.app.resources(), *d.world, view, alpha, opt);
         r.setView(WorldView{});
-        if (d.world->timeSlowRemaining() > 0.0f) r.fillRect(vp, Color{150, 90, 255, 40});
+        if (d.world->timeSlowRemaining() > 0.0f) art.flat(vp, 0.0f, Color{150, 90, 255, 40});
         r.popClip();
         if (def && powerTriggerInfo(*def).kind != PowerTrigger::SlotKey) Glyphs::drawFreePowerFrame(g_.ui, vp, g_.ui.s(6), g_.ui.s(2));
-        else r.drawRoundedRect(vp, g_.ui.s(6), def ? def->color.withAlpha(140) : g_.ui.theme().border, g_.ui.s(1.5f));
+        else art.rim(vp, g_.ui.s(6), def ? def->color.withAlpha(140) : g_.ui.theme().border, g_.ui.s(1.5f));
     }
 
     /// The power's sheet: a large example, its button, cost against the energy gauge, and
     /// every characteristic of its definition.
     void drawSheet(Demo& d, float alpha) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const PowerDefinition* def = g_.content.power(d.def.power);
         if (!def) {
             sheet_ = -1;
@@ -289,17 +295,17 @@ private:
         ui.dim(Color{2, 4, 12, 215});
         float W = std::min(ui.screenW() - ui.s(80), ui.s(1500)), H = std::min(ui.screenH() - ui.s(80), ui.s(740));
         Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), def->color.withAlphaF(0.7f), ui.s(1.6f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), def->color.withAlphaF(0.7f), ui.s(1.6f));
         ui.pushId("sheet");
         // Header: icon, name, its button.
         float x = box.x + ui.s(32), y = box.y + ui.s(28);
         const PowerTriggerInfo use = powerTriggerInfo(*def);
         const bool free = use.kind != PowerTrigger::SlotKey;
         Rect icon{x, y, ui.s(64), ui.s(64)};
-        ui.r().fillRoundedRect(icon, ui.s(12), {7, 11, 24, 255});
+        art.panel(icon, ui.s(12), {7, 11, 24, 255});
         if (free) Glyphs::drawFreePowerFrame(ui, icon, ui.s(12), ui.s(2.5f));
-        else ui.r().drawRoundedRect(icon, ui.s(12), def->color, ui.s(2));
+        else art.rim(icon, ui.s(12), def->color, ui.s(2));
         ui.icon("ui/icons_powers.png", def->icon, 32, icon.expanded(-ui.s(8)));
         UIContext::ButtonStyle cs;
         cs.small = true;
@@ -345,9 +351,9 @@ private:
         ui.label(cost, {rx + rw, ry + ui.s(10)}, 18, ui.theme().warm, Align::Right, FontFace::Bold, VAlign::Middle);
         ry += ui.s(26);
         Rect gauge{rx, ry, rw, ui.s(14)};
-        ui.r().fillRoundedRect(gauge, ui.s(7), Color{24, 32, 58, 255});
+        art.panel(gauge, ui.s(7), Color{24, 32, 58, 255});
         float f = std::clamp(def->energyCost / energyMax_, 0.0f, 1.0f);
-        if (f > 0.0f) ui.r().fillRoundedRect({gauge.x, gauge.y, std::max(gauge.h, gauge.w * f), gauge.h}, ui.s(7), ui.theme().warm);
+        if (f > 0.0f) art.panel({gauge.x, gauge.y, std::max(gauge.h, gauge.w * f), gauge.h}, ui.s(7), ui.theme().warm);
         ry += gauge.h + ui.s(8);
         const std::string ref = "Référence : le tir chargé coûte 20 ; une attaque moins forte coûte moins.";
         ui.label(ref, {rx, ry + ui.s(8)}, ui.fitFont(ref, FontFace::Body, 14, rw), ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -359,7 +365,7 @@ private:
         float rowH = std::min(ui.s(34), (box.bottom() - ui.s(28) - ry) / std::max<float>(1.0f, static_cast<float>(stats.size())));
         for (size_t i = 0; i < stats.size(); ++i) {
             Rect row{rx, ry, rw, rowH - ui.s(3)};
-            if (i % 2 == 0) ui.r().fillRoundedRect(row, ui.s(6), Color{14, 20, 40, 220});
+            if (i % 2 == 0) art.panel(row, ui.s(6), Color{14, 20, 40, 220});
             float lf = std::min(17.0f, rowH / ui.scale() * 0.55f);
             ui.label(stats[i].label, {row.x + ui.s(12), row.center().y}, ui.fitFont(stats[i].label, FontFace::Body, lf, rw * 0.6f), ui.theme().textDim,
                      Align::Left, FontFace::Body, VAlign::Middle);

@@ -56,7 +56,8 @@
       "hitEffect": "spores",
       "sound": "sounds/spore_spit.wav",
       "slow": 0.55,
-      "slowDuration": 1.4
+      "slowDuration": 1.4,
+      "poison": 3.0
     }
   ],
   "powers": {

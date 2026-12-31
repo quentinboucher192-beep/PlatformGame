@@ -6,6 +6,7 @@
 #include <cmath>
 #include <map>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
@@ -320,6 +321,7 @@ private:
     // ------------------------------------------------------------------ the list
     void drawList(const RaidSheetsLayout& L) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float gap = ui.s(8);
         ui.beginScroll("list", L.list, static_cast<float>(L.rows.size()) * (L.rowH + gap));
@@ -340,12 +342,12 @@ private:
             if (row.bottom() < L.list.y || row.y > L.list.bottom()) continue;
             // Its portrait: the gigaboss (its first look), the titan's heart for Asterion.
             const Rect p = moved(row0.portrait);
-            r.fillRoundedRect(p, ui.s(8), Color{10, 14, 32, 255});
+            art.panel(p, ui.s(8), Color{10, 14, 32, 255});
             if (ids_[i] == kTitan) {
                 const float beat = 0.5f + 0.5f * std::sin(t_ * 3.2f);
                 r.drawGlow(p.center(), p.w * (0.42f + 0.08f * beat), Color{255, 140, 60, static_cast<uint8_t>(120 + 80 * beat)});
-                r.fillCircle(p.center(), p.w * 0.16f, Color{255, 190, 120, 255});
-                r.drawRing(p.center(), p.w * 0.34f, std::max(1.0f, ui.s(2)), kOrange.withAlpha(180));
+                art.dot(p.center(), p.w * 0.16f, Color{255, 190, 120, 255});
+                art.ring(p.center(), p.w * 0.34f, std::max(1.0f, ui.s(2)), kOrange.withAlpha(180));
             } else if (const raid::GigabossSheet* g = sheets_.find(ids_[i]); g && g->def) {
                 r.pushClip(p);
                 drawCreature(g_, *g->def, p.expanded(-ui.s(4)), t_, Color::white(), "idle");
@@ -393,7 +395,7 @@ private:
     /// button was activated.
     float card(const Rect& view, float y, float w, const Card& c, bool* pressed = nullptr) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const float pad = ui.s(12), inner = w - 2.0f * pad - ui.s(4);
         const float lineSize = fz(ui, 15), factSize = fz(ui, 14);
         const float titleH = c.title.empty() ? 0.0f : ui.s(32);
@@ -424,8 +426,8 @@ private:
         }
         if (b.bottom() < view.y || b.y > view.bottom()) return h;
         ++view_.blocks;
-        r.fillRoundedRect(b, ui.s(8), Color{12, 18, 38, 225});
-        r.fillRect({b.x, b.y + ui.s(6), ui.s(3), b.h - ui.s(12)}, c.accent);
+        art.panel(b, ui.s(8), Color{12, 18, 38, 225});
+        art.flat({b.x, b.y + ui.s(6), ui.s(3), b.h - ui.s(12)}, 0.0f, c.accent);
         const float x = b.x + pad + ui.s(4);
         float cy = b.y + pad;
         if (!c.title.empty()) {
@@ -447,7 +449,7 @@ private:
         }
         for (size_t i = 0; i < c.facts.size(); ++i) {
             const Rect row{x, cy, inner, factH[i]};
-            r.fillRoundedRect(row, ui.s(4), i % 2 ? Color{14, 20, 42, 160} : Color{20, 29, 56, 200});
+            art.panel(row, ui.s(4), i % 2 ? Color{14, 20, 42, 160} : Color{20, 29, 56, 200});
             const float lf = std::max(ui.fitFont(c.facts[i].label, FontFace::Body, factSize, labelW - ui.s(8), 0.8f), 11.5f / ui.s(1.0f));
             ui.label(ui.elide(c.facts[i].label, FontFace::Body, lf, labelW - ui.s(8)), {row.x + ui.s(6), row.y + ui.s(13)}, lf, ui.theme().textDim, Align::Left,
                      FontFace::Body, VAlign::Middle);
@@ -482,13 +484,14 @@ private:
     // ------------------------------------------------------------------ Asterion
     void drawTitan(const RaidSheetsLayout& L) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const raid::AsterionSheet& a = sheets_.asterion;
         // The titan: a part activated opens its gigaboss's sheet.
         std::vector<std::string> openable;
         for (const raid::AsterionPart& p : a.parts)
             if (!p.sheet.empty()) openable.push_back(p.id);
         if (!a.heartSheet.empty()) openable.push_back(a.heart.id);
-        ui.r().fillRoundedRect(L.box, ui.s(12), Color{10, 12, 30, 230});
+        art.panel(L.box, ui.s(12), Color{10, 12, 30, 230});
         const std::string part = titan_.draw(g_, "asterion", L.box.expanded(-ui.s(10)), {}, openable);
         ui.label(L.caption.text, {L.caption.r.x, L.caption.r.center().y}, L.caption.size, kDim, Align::Left, FontFace::Body, VAlign::Middle);
         if (!part.empty()) {
@@ -574,8 +577,9 @@ private:
 
     void drawChips(const RaidSheetsLayout& L) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         for (const RaidSheetText& c : L.chips) {
-            ui.r().fillRoundedRect(c.r, c.r.h * 0.5f, Color{36, 44, 92, 255});
+            art.panel(c.r, c.r.h * 0.5f, Color{36, 44, 92, 255});
             ui.label(c.text, c.r.center(), c.size, kText, Align::Center, FontFace::Bold, VAlign::Middle);
         }
     }
@@ -597,6 +601,7 @@ private:
 
     void drawSprite(const RaidSheetsLayout& L, const raid::GigabossSheet& g) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const int phases = std::max(1, static_cast<int>(g.phases.size()));
         bool hovered = false;
@@ -611,8 +616,8 @@ private:
             phaseShown_ = (phaseShown_ + 1) % phases;
         }
         const bool focus = ui.focused("sprite");
-        r.fillRoundedRect(L.box, ui.s(12), Color{11, 18, 38, 255});
-        r.drawRoundedRect(L.box, ui.s(12), focus || hovered ? ui.theme().accent : ui.theme().accent.withAlpha(50), std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
+        art.panel(L.box, ui.s(12), Color{11, 18, 38, 255});
+        art.rim(L.box, ui.s(12), focus || hovered ? ui.theme().accent : ui.theme().accent.withAlpha(50), std::max(1.0f, ui.s(focus ? 2.0f : 1.2f)));
         const Rect stage{L.box.x + ui.s(10), L.box.y + ui.s(10), L.box.w - ui.s(20), L.box.h - ui.s(52)};
         if (g.def) {
             r.pushClip(L.box);
@@ -620,7 +625,7 @@ private:
             r.popClip();
         }
         const Rect cap{L.box.x + ui.s(1), L.box.bottom() - ui.s(40), L.box.w - ui.s(2), ui.s(39)};
-        r.fillRect(cap, Color{6, 10, 22, 200});
+        art.flat(cap, 0.0f, Color{6, 10, 22, 200});
         std::string text = "Phase " + std::to_string(phaseShown_ + 1) + " / " + std::to_string(phases);
         if (phaseShown_ < static_cast<int>(g.phases.size())) text += " · " + g.phases[static_cast<size_t>(phaseShown_)].name;
         const float room = cap.w - ui.s(20);
@@ -671,6 +676,7 @@ private:
 
     void drawGigaboss(const RaidSheetsLayout& L, const raid::GigabossSheet& g, float alpha) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         drawSprite(L, g);
         ui.label(L.name.text, {L.name.r.x, L.name.r.center().y}, L.name.size, ui.theme().text, Align::Left, FontFace::Title, VAlign::Middle);
         ui.label(L.subtitle.text, {L.subtitle.r.x, L.subtitle.r.center().y}, L.subtitle.size, kPeach, Align::Left, FontFace::Body, VAlign::Middle);
@@ -705,8 +711,8 @@ private:
                 const float pad = ui.s(14);
                 const gbstats::Layout S = gbstats::layoutStats(ui, g.stats, view.x + pad, y + pad, w - 2.0f * pad);
                 const Rect box{view.x, y, w, S.height + 2.0f * pad};
-                ui.r().fillRoundedRect(box, ui.s(12), Color{18, 26, 54, 235});
-                ui.r().drawRoundedRect(box, ui.s(12), kGold.withAlpha(150), ui.s(1.2f));
+                art.panel(box, ui.s(12), Color{18, 26, 54, 235});
+                art.rim(box, ui.s(12), kGold.withAlpha(150), ui.s(1.2f));
                 gbstats::drawStats(ui, S, "stats/" + g.id + "/", statsTip_);
                 y = box.bottom() + ui.s(10);
             }
@@ -895,6 +901,7 @@ private:
     /// Returns the height used.
     float drawHitboxes(const Rect& view, float y0, float w, const raid::GigabossSheet& g) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const raid::BossHitboxes& hb = g.hitboxes;
         if (hb.views.empty() || !g.def) return 0.0f;
@@ -1032,7 +1039,7 @@ private:
         const float sc = look->scale;
         auto pieceToScreen = [&](Vec2 p) { return hitStage_.toScreen(Vec2{(p.x - pv.x) * sc, (p.y - pv.y) * sc}); };
         if (pieces) hitStage_.parts(ui, *hp, *pieces, pieceToScreen);
-        r.fillRoundedRect(stage, ui.s(10), Color{11, 18, 38, 255});
+        art.panel(stage, ui.s(10), Color{11, 18, 38, 255});
         r.pushClip(stage);
         if (set && set->texture && c && c->frameCount() > 0) {
             const Rect src = set->frameRect(*c, f);
@@ -1068,8 +1075,8 @@ private:
                 if (partsFight && partsShown && isBody(p)) continue;
                 const Rect sr = toScreen(p.rect);
                 const Color hc = hitColor(p.kind);
-                if (!hurt) r.fillRect(sr, hc.withAlpha(p.kind == raid::HitPart::Kind::Armour ? 120 : 80));
-                r.drawRect(sr, hc, std::max(1.5f, ui.s(hurt ? 2.5f : 2.0f)));
+                if (!hurt) art.flat(sr, 0.0f, hc.withAlpha(p.kind == raid::HitPart::Kind::Armour ? 120 : 80));
+                art.rim(sr, 0.0f, hc, std::max(1.5f, ui.s(hurt ? 2.5f : 2.0f)));
                 if (p.kind == raid::HitPart::Kind::Weak) rolesDrawn[static_cast<int>(PartRole::Weak)] = true;
                 if (p.kind == raid::HitPart::Kind::Armour) rolesDrawn[static_cast<int>(PartRole::Armour)] = true;
                 if (hurt) rolesDrawn[static_cast<int>(PartRole::Hurt)] = true;
@@ -1084,19 +1091,19 @@ private:
                 switch (sh.kind) {
                     case raid::HitShape::Kind::Area: {
                         const Rect sr = toScreen(sh.rect);
-                        r.fillRect(sr, sc2.withAlpha(60));
-                        r.drawRect(sr, sc2, th);
+                        art.flat(sr, 0.0f, sc2.withAlpha(60));
+                        art.rim(sr, 0.0f, sc2, th);
                         break;
                     }
                     case raid::HitShape::Kind::Origin:
-                        r.fillCircle(at(sh.at), std::max(4.0f, ui.s(8)), Color::white());
-                        r.fillCircle(at(sh.at), std::max(3.0f, ui.s(6)), sc2);
+                        art.dot(at(sh.at), std::max(4.0f, ui.s(8)), Color::white());
+                        art.dot(at(sh.at), std::max(3.0f, ui.s(6)), sc2);
                         break;
-                    case raid::HitShape::Kind::Ring: r.drawRing(at(sh.at), sh.radius * k, th, sc2.withAlpha(230)); break;
-                    case raid::HitShape::Kind::Beam: r.drawLine(at(sh.at), at(sh.to), sc2.withAlpha(230), std::max(3.0f, ui.s(5.0f))); break;
+                    case raid::HitShape::Kind::Ring: art.ring(at(sh.at), sh.radius * k, th, sc2.withAlpha(230)); break;
+                    case raid::HitShape::Kind::Beam: art.line(at(sh.at), at(sh.to), std::max(3.0f, ui.s(5.0f)), sc2.withAlpha(230)); break;
                     case raid::HitShape::Kind::Wave:
-                        r.drawLine(at(sh.at), at(sh.to), sc2, th);
-                        r.fillCircle(at(sh.to), std::max(3.0f, ui.s(6)), sc2);
+                        art.line(at(sh.at), at(sh.to), th, sc2);
+                        art.dot(at(sh.to), std::max(3.0f, ui.s(6)), sc2);
                         break;
                 }
             }
@@ -1185,17 +1192,17 @@ private:
         // The arena: its plates (gold) and where it stands (red), on a strip measured to the box.
         if (!v.plates.empty() && hb.arena.w > 0.0f && hb.arena.h > 0.0f) {
             const Rect strip{x + pad, y, w - 2 * pad, ui.s(90)};
-            r.fillRoundedRect(strip, ui.s(10), Color{14, 20, 44, 255});
+            art.panel(strip, ui.s(10), Color{14, 20, 44, 255});
             const std::string cap = "Dans l'arène : " + std::to_string(v.plates.size()) + " " + hb.mechanism + " (en or) à tenir ensemble · le gigaboss en rouge";
             fit(ui, cap, {strip.x + ui.s(12), strip.y + ui.s(14)}, fz(ui, 13), strip.w - ui.s(24), kDim, FontFace::Body);
             const Rect area{strip.x + ui.s(12), strip.y + ui.s(28), strip.w - ui.s(24), strip.h - ui.s(36)};
             const float ka = std::min(area.w / hb.arena.w, area.h / hb.arena.h);
             const Vec2 ao{area.center().x - hb.arena.center().x * ka, area.center().y - hb.arena.center().y * ka};
             auto arena = [&](const Rect& wr) { return Rect{ao.x + wr.x * ka, ao.y + wr.y * ka, std::max(ui.s(4), wr.w * ka), std::max(ui.s(4), wr.h * ka)}; };
-            r.drawRect(arena(hb.arena), Color{80, 90, 140, 255}, 1.0f);
-            for (const raid::HitPart& p : v.plates) r.fillRect(arena(p.rect), hitColor(raid::HitPart::Kind::Mechanism));
+            art.rim(arena(hb.arena), 0.0f, Color{80, 90, 140, 255}, 1.0f);
+            for (const raid::HitPart& p : v.plates) art.flat(arena(p.rect), 0.0f, hitColor(raid::HitPart::Kind::Mechanism));
             const Rect bossAt = arena(Rect::fromBottomCenter(hb.feet, hb.body.size()));
-            r.drawRect(bossAt, hitColor(raid::HitPart::Kind::Hurt), std::max(1.5f, ui.s(2)));
+            art.rim(bossAt, 0.0f, hitColor(raid::HitPart::Kind::Hurt), std::max(1.5f, ui.s(2)));
             y += strip.h + ui.s(10);
         }
         // « Frappez ici quand… »

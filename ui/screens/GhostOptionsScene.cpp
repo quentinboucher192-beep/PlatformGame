@@ -5,6 +5,8 @@
 #include <cstdio>
 
 #include "engine/core/Easing.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
@@ -24,8 +26,9 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         float k = std::min(1.0f, t_ / 0.2f);
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{4, 6, 14, 255}.withAlphaF(0.6f * k));
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{4, 6, 14, 255}.withAlphaF(0.6f * k));
         GhostSettings& s = g_.settings.ghosts;
         const float rowH = ui.s(52), gap = ui.s(10);
         const int rows = 10;
@@ -99,8 +102,8 @@ public:
                 changed = true;
             }
             Vec2 c{r.right() - ui.s(30), r.center().y};
-            ui.r().fillCircle(c, ui.s(13), ghostPaletteColor(*kd.value));
-            ui.r().drawCircle(c, ui.s(13), Color::white().withAlphaF(0.7f), ui.s(1.5f));
+            art.dot(c, ui.s(13), ghostPaletteColor(*kd.value));
+            art.ring(c, ui.s(13), ui.s(1.5f), Color::white().withAlphaF(0.7f));
         }
         ui.endScroll();
         UIContext::ButtonStyle primary;

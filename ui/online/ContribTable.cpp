@@ -4,6 +4,8 @@
 #include <cmath>
 #include <map>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Json.h"
@@ -131,7 +133,9 @@ const char* tabName(const Model& m, const View& v, int i) {
     return part->id == "coeur" ? "Tout le Cœur" : "Toute la branche";
 }
 
-void triangleDown(UIContext& ui, Vec2 c, float s, Color col) { ui.r().fillTriangle({c.x - s, c.y - s * 0.55f}, {c.x + s, c.y - s * 0.55f}, {c.x, c.y + s * 0.65f}, col); }
+void triangleDown(UIContext& ui, Vec2 c, float s, Color col) {
+    HudArt(ui.r(), ui.app().resources()).spike({c.x, c.y - s * 0.55f}, {c.x, c.y + s * 0.65f}, 2.0f * s, col);
+}
 
 std::string keysLine(const Model& m, bool zones, bool parts) {
     if (parts) {  // 2.79: with the titan, each piece translated on its own (the keys' names change), the whole kept as is
@@ -843,6 +847,7 @@ namespace {
 /// 2.86: the bar of a part's gigaboss (the heart) on its callout: its real health, green to red, a shine running
 /// along it; fallen: empty, « Vaincu »; a phase alone: greyed, « — · phase N ».
 void drawHealthBar(UIContext& ui, const Callout& o, const Part& p) {
+    HudArt art(ui.r(), ui.app().resources());
     if (o.bar.empty()) return;
     const Rect& b = o.bar;
     const float cut = std::min(ui.s(5), b.h * 0.4f);
@@ -866,9 +871,9 @@ void drawHealthBar(UIContext& ui, const Callout& o, const Part& p) {
             const float period = 2.6f, k = std::fmod(t, period) / period;
             const float bw = std::max(ui.s(10), b.w * 0.18f);
             const float sx = b.x - bw + (b.w + bw * 2.0f) * k;
-            ui.r().fillRect({sx, b.y, bw * 0.5f, b.h}, Color{255, 255, 255, 34});
-            ui.r().fillRect({sx + bw * 0.5f, b.y, bw * 0.5f, b.h}, Color{255, 255, 255, 18});
-            ui.r().fillRect({b.x, b.y + std::max(1.0f, ui.s(1)), b.w, std::max(1.0f, ui.s(2))}, Color{255, 255, 255, 46});
+            art.flat({sx, b.y, bw * 0.5f, b.h}, 0.0f, Color{255, 255, 255, 34});
+            art.flat({sx + bw * 0.5f, b.y, bw * 0.5f, b.h}, 0.0f, Color{255, 255, 255, 18});
+            art.flat({b.x, b.y + std::max(1.0f, ui.s(1)), b.w, std::max(1.0f, ui.s(2))}, 0.0f, Color{255, 255, 255, 46});
             ui.r().popClip();
         }
     }
@@ -885,18 +890,19 @@ void drawHealthBar(UIContext& ui, const Callout& o, const Part& p) {
 /// A part's callout: its gigaboss's portrait (the heart's light), its name, its groups, its state, its relic,
 /// 2.86: its gigaboss's health bar. Every box measured by calloutLayout.
 void drawCallout(UIContext& ui, GameServices* g, const Rect& c, const Part& p, bool on, bool hover) {
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& rr = ui.r();
-    rr.fillRoundedRect(c, ui.s(10), on ? kOn : hover ? kHover : kHeadFill);
-    rr.drawRoundedRect(c, ui.s(10), on ? kMeEdge : hover ? kGold : kBorder, ui.s(2));
+    art.panel(c, ui.s(10), on ? kOn : hover ? kHover : kHeadFill);
+    art.rim(c, ui.s(10), on ? kMeEdge : hover ? kGold : kBorder, ui.s(2));
     const Callout o = calloutLayout(ui, c, p);
     const Rect& por = o.portrait;
-    rr.fillRoundedRect(por, ui.s(6), Color{10, 14, 32, 255});
+    art.panel(por, ui.s(6), Color{10, 14, 32, 255});
     const float t = ui.time();
     if (p.enemy.empty()) {  // the heart: its light, beating
         const float beat = 0.5f + 0.5f * std::sin(t * 3.2f);
         rr.drawGlow(por.center(), por.w * (0.42f + 0.08f * beat), Color{255, 140, 60, static_cast<uint8_t>(120 + 80 * beat)});
-        rr.fillCircle(por.center(), por.w * 0.16f, Color{255, 190, 120, 255});
-        rr.drawRing(por.center(), por.w * 0.34f, std::max(1.0f, ui.s(2)), kOrange.withAlpha(180));
+        art.dot(por.center(), por.w * 0.16f, Color{255, 190, 120, 255});
+        art.ring(por.center(), por.w * 0.34f, std::max(1.0f, ui.s(2)), kOrange.withAlpha(180));
     } else if (g) {
         if (const EnemyDefinition* def = g->content.enemy(p.enemy)) {
             rr.pushClip(por);
@@ -905,7 +911,7 @@ void drawCallout(UIContext& ui, GameServices* g, const Rect& c, const Part& p, b
         }
     }
     if (p.fallen) {  // a red line across the portrait: fallen
-        rr.drawLine({por.x + ui.s(4), por.bottom() - ui.s(4)}, {por.right() - ui.s(4), por.y + ui.s(4)}, kFallen.withAlpha(230), ui.s(3));
+        art.line({por.x + ui.s(4), por.bottom() - ui.s(4)}, {por.right() - ui.s(4), por.y + ui.s(4)}, ui.s(3), kFallen.withAlpha(230));
     }
     const Color nameC = p.open ? kText : kMuted;
     if (o.twoRows) {
@@ -914,7 +920,7 @@ void drawCallout(UIContext& ui, GameServices* g, const Rect& c, const Part& p, b
         // The state's pill, the relic after it.
         const std::string word = stateWord(p);
         if (textW(ui, word, o.pillFont, FontFace::Bold) + ui.s(22) <= o.pill.w + 0.5f) {
-            rr.fillRoundedRect(o.pill, std::min(ui.s(8), o.pill.h * 0.4f), stateFill(p));
+            art.panel(o.pill, std::min(ui.s(8), o.pill.h * 0.4f), stateFill(p));
             ui.label(word, o.pill.center(), o.pillFont, kText, Align::Center, FontFace::Bold, VAlign::Middle);
         } else {
             fit(ui, word, {o.pill.x, o.pill.center().y}, o.pillFont, o.pill.w, kText, FontFace::Bold);
@@ -934,14 +940,14 @@ constexpr int kNoPick = -1000;
 /// 2.81.2: a part clicked (a callout, the drawing, « Raid entier ») goes to `pick`, never to `v` while the image is drawn:
 /// the rest of the image was laid out for the part shown (choosing a part without tabs read past its tabs: the crash).
 void drawTitan(UIContext& ui, GameServices* g, AsterionFigure* fig, const Layout& L, const Model& m, const View& v, int& pick) {
+    HudArt art(ui.r(), ui.app().resources());
     if (L.titan.empty()) return;
-    Renderer& rr = ui.r();
     {
         bool hov = false;
         const bool on = v.part < 0;
         if (ui.mouseClick("overview", L.overview, &hov)) pick = -1;
-        rr.fillRoundedRect(L.overview, ui.s(10), on ? kOn : hov ? kHover : kHeadFill);
-        rr.drawRoundedRect(L.overview, ui.s(10), on ? kMeEdge : hov ? kGold : kBorder, ui.s(2));
+        art.panel(L.overview, ui.s(10), on ? kOn : hov ? kHover : kHeadFill);
+        art.rim(L.overview, ui.s(10), on ? kMeEdge : hov ? kGold : kBorder, ui.s(2));
         fit(ui, "Raid entier : tous les groupes", L.overview.center(), 17, L.overview.w - ui.s(24), on ? kText : kMuted, FontFace::Bold, Align::Center);
     }
     int hoverCard = -1;
@@ -972,8 +978,8 @@ void drawTitan(UIContext& ui, GameServices* g, AsterionFigure* fig, const Layout
             const Vec2 from{leftSide ? c.right() : c.x, c.center().y};
             const bool lit = static_cast<int>(i) == hoverCard || m.parts[i].id == figHover;
             const Color lc = static_cast<int>(i) == v.part ? kSky : lit ? kGold : Color{96, 108, 160, 170};
-            rr.drawLine(from, L.anchors[i], lc, std::max(1.0f, ui.s(static_cast<int>(i) == v.part || lit ? 2.0f : 1.2f)));
-            rr.fillCircle(L.anchors[i], ui.s(4), lc);
+            art.line(from, L.anchors[i], std::max(1.0f, ui.s(static_cast<int>(i) == v.part || lit ? 2.0f : 1.2f)), lc);
+            art.dot(L.anchors[i], ui.s(4), lc);
         }
     }
     for (size_t i = 0; i < m.parts.size() && i < L.callouts.size(); ++i)
@@ -982,6 +988,7 @@ void drawTitan(UIContext& ui, GameServices* g, AsterionFigure* fig, const Layout
 }
 
 bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r, const Model& m, View& v) {
+    HudArt art(ui.r(), ui.app().resources());
     bool closed = false;
     ui.pushId("contribtable");
     ui.consumeNavigation(true, true);  // its keys sort and choose rows: the focus never travels to its buttons
@@ -991,15 +998,15 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
     const Prepared p = prepare(t, v.sort);
     Renderer& rr = ui.r();
     if (!m.embedded) {
-        rr.fillRect({0.0f, 0.0f, ui.screenW(), ui.screenH()}, Color{2, 4, 12, 150});
-        rr.fillRoundedRect(r, ui.s(18), kPanelFill);
-        rr.drawRoundedRect(r, ui.s(18), kBorder, ui.s(2));
+        art.flat({0.0f, 0.0f, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 12, 150});
+        art.panel(r, ui.s(18), kPanelFill);
+        art.rim(r, ui.s(18), kBorder, ui.s(2));
         fit(ui, m.heading, {L.heading.x, L.heading.center().y}, 32, L.heading.w, kGold, FontFace::Title);
         UIContext::ButtonStyle cs;
         cs.small = true;
         if (ui.button("close", L.close, "Fermer", cs)) closed = true;
     } else {
-        rr.fillRect(r, kPanelFill);  // opaque inside its panel too
+        art.flat(r, 0.0f, kPanelFill);  // opaque inside its panel too
     }
     const std::string sub = t.title.empty() ? t.sub : t.sub.empty() ? t.title : t.title + " · " + t.sub;
     fit(ui, sub.empty() ? std::string("Aucune zone terminée pour l'instant") : sub, {L.sub.x, L.sub.center().y}, 20, L.sub.w, kMuted);
@@ -1014,17 +1021,17 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
         const bool on = v.tab == static_cast<int>(i);
         bool hover = false;
         if (ui.mouseClick("ztab" + std::to_string(i), tr, &hover) && usable) pickTab = static_cast<int>(i);
-        rr.fillRoundedRect(tr, ui.s(9), on ? kOn : hover && usable ? kHover : kHeadFill);
-        rr.drawRoundedRect(tr, ui.s(9), on ? kMeEdge : kBorder, ui.s(2));
+        art.panel(tr, ui.s(9), on ? kOn : hover && usable ? kHover : kHeadFill);
+        art.rim(tr, ui.s(9), on ? kMeEdge : kBorder, ui.s(2));
         const std::string name = i == 0 ? std::string(tabName(m, v, 1)) : part->tabs[i - 1].name;
         const float barW = i == 0 ? 0.0f : ui.s(34);
         const Vec2 end = fit(ui, name, {tr.x + ui.s(13), tr.center().y}, 14, tr.w - ui.s(26) - (barW > 0.0f ? barW + ui.s(10) : 0.0f),
                              usable ? (on ? kText : kMuted) : Color{86, 96, 130, 255}, FontFace::Bold);
         if (barW > 0.0f) {
             const float bx = tr.x + ui.s(13) + end.x + ui.s(10), bh = ui.s(6);
-            rr.fillRoundedRect({bx, tr.center().y - bh * 0.5f, barW, bh}, bh * 0.5f, kTrack);
+            art.panel({bx, tr.center().y - bh * 0.5f, barW, bh}, bh * 0.5f, kTrack);
             const float pr = std::clamp(part->tabs[i - 1].progress, 0.0f, 1.0f);
-            if (pr > 0.0f) rr.fillRoundedRect({bx, tr.center().y - bh * 0.5f, std::max(bh, barW * pr), bh}, bh * 0.5f, colColor(Col::Support));
+            if (pr > 0.0f) art.panel({bx, tr.center().y - bh * 0.5f, std::max(bh, barW * pr), bh}, bh * 0.5f, colColor(Col::Support));
         }
     }
     // 2.79: « Raid entier »: each group's card (its gigaboss, its state, its zones, its numbers); a click opens its part.
@@ -1038,18 +1045,18 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
         if (L.cardsView.contains(ui.input().mousePos()) && ui.mouseClick("card" + std::to_string(i), c, &hover) && gc.part >= 0 &&
             gc.part < static_cast<int>(m.parts.size()))
             pick = gc.part;
-        rr.fillRoundedRect(c, ui.s(10), hover ? kHover : kHeadFill);
-        rr.drawRoundedRect(c, ui.s(10), hover ? kGold : kBorder, ui.s(2));
+        art.panel(c, ui.s(10), hover ? kHover : kHeadFill);
+        art.rim(c, ui.s(10), hover ? kGold : kBorder, ui.s(2));
         const float pad = ui.s(10), ps = std::min(ui.s(44), c.h * 0.4f);
         const Rect por{c.x + pad, c.y + pad, ps, ps};
-        rr.fillRoundedRect(por, ui.s(6), Color{10, 14, 32, 255});
+        art.panel(por, ui.s(6), Color{10, 14, 32, 255});
         if (g && !gc.enemy.empty())
             if (const EnemyDefinition* def = g->content.enemy(gc.enemy)) {
                 rr.pushClip(por);
                 drawCreature(*g, *def, por.expanded(-ui.s(2)), ui.time(), gc.fallen ? Color{120, 120, 140, 255} : Color::white(), "idle");
                 rr.popClip();
             }
-        if (gc.enemy.empty()) rr.fillCircle(por.center(), por.w * 0.18f, Color{255, 190, 120, 255});
+        if (gc.enemy.empty()) art.dot(por.center(), por.w * 0.18f, Color{255, 190, 120, 255});
         const float tx = por.right() + ui.s(8), room = c.right() - pad - tx;
         fit(ui, gc.name, {tx, por.y + ps * 0.28f}, 15, room, kText, FontFace::Bold);
         fit(ui, gc.state, {tx, por.y + ps * 0.78f}, 12, room, gc.wiped ? Color{255, 120, 120, 255} : gc.fallen ? colColor(Col::Support) : kSky);
@@ -1057,8 +1064,7 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
         if (!gc.dots.empty()) {  // its zones: finished, where it is, not reached
             const float dw = std::min(ui.s(26), (c.w - pad * 2) / static_cast<float>(gc.dots.size()) - ui.s(4)), dh = ui.s(5);
             for (size_t d = 0; d < gc.dots.size(); ++d)
-                rr.fillRoundedRect({c.x + pad + static_cast<float>(d) * (dw + ui.s(4)), y2, dw, dh}, dh * 0.5f,
-                                   gc.dots[d] == 2 ? colColor(Col::Support) : gc.dots[d] == 1 ? kSky : kTrack);
+                art.panel({c.x + pad + static_cast<float>(d) * (dw + ui.s(4)), y2, dw, dh}, dh * 0.5f, gc.dots[d] == 2 ? colColor(Col::Support) : gc.dots[d] == 1 ? kSky : kTrack);
             y2 += dh + ui.s(8);
         }
         const std::string nums = std::to_string(gc.deaths) + " morts · " + std::to_string(gc.revives) + " réa. · " + std::to_string(gc.objectives) + " objectifs";
@@ -1073,7 +1079,7 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
     if (!part && !L.cards.empty()) ui.endScroll();
     // 2.79: a closed part: why (no rows).
     if (!L.message.empty() && part) {
-        rr.fillRoundedRect(L.message, ui.s(12), kHeadFill);
+        art.panel(L.message, ui.s(12), kHeadFill);
         const auto lines = wrap(ui, !part->open && part->closed.empty() ? std::string("Rien de compté pour cette partie sur ce jeu.") : emptyText(*part), FontFace::Body, 18,
                                 L.message.w - ui.s(60), 6);
         drawLines(ui, lines, {L.message.x + ui.s(30), L.message.y + ui.s(30)}, 18, ui.s(26), kText);
@@ -1087,8 +1093,8 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
             v.tab = i;
             v.selected = -1;
         }
-        rr.fillRoundedRect(tr, ui.s(10), on ? kOn : hover ? kHover : kHeadFill);
-        rr.drawRoundedRect(tr, ui.s(10), on ? kMeEdge : kBorder, ui.s(2));
+        art.panel(tr, ui.s(10), on ? kOn : hover ? kHover : kHeadFill);
+        art.rim(tr, ui.s(10), on ? kMeEdge : kBorder, ui.s(2));
         fit(ui, tabName(m, v, i), tr.center(), 18, tr.w - ui.s(16), on ? kText : kMuted, FontFace::Bold, Align::Center);
     }
     if (!L.prevZone.empty()) {
@@ -1105,7 +1111,7 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
             {L.sortLine.x, L.sortLine.center().y}, 16, L.sortLine.w, kMuted);
     }
     // The header: an icon and its name per column, ▼ on the sorted one; a click sorts by it.
-    if (!L.header.empty()) rr.fillRoundedRect(L.header, ui.s(10), kHeadFill);
+    if (!L.header.empty()) art.panel(L.header, ui.s(10), kHeadFill);
     const float iconS = ui.s(22);
     for (int c = 0; !L.header.empty() && c < kCols; ++c) {
         const Rect& cr = L.cols[static_cast<size_t>(c)];
@@ -1132,7 +1138,7 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
             }
         }
         if (on) {
-            rr.fillRect({lx, cr.bottom() - ui.s(5), std::min(cr.right() - lx, std::max(ui.s(20), lastW)), ui.s(3)}, kGold);
+            art.flat({lx, cr.bottom() - ui.s(5), std::min(cr.right() - lx, std::max(ui.s(20), lastW)), ui.s(3)}, 0.0f, kGold);
             if (lx + lastW + ui.s(16) <= cr.right())
                 triangleDown(ui, {lx + lastW + ui.s(10), top + lh * (static_cast<float>(lines.size()) - 0.5f)}, ui.s(5), kText);
         }
@@ -1178,8 +1184,8 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
         const Rect sr{L.sections[k].x, L.sections[k].y - off, L.sections[k].w, L.sections[k].h};
         if (sr.bottom() < L.list.y || sr.y > L.list.bottom()) continue;
         const int s = L.sectionOf[k];
-        rr.fillRoundedRect(sr, ui.s(8), kSection);
-        rr.fillRect({sr.x, sr.y + ui.s(6), ui.s(4), sr.h - ui.s(12)}, kGold);
+        art.panel(sr, ui.s(8), kSection);
+        art.flat({sr.x, sr.y + ui.s(6), ui.s(4), sr.h - ui.s(12)}, 0.0f, kGold);
         // Its share measured first, at the right; the group's name in what is left.
         std::string share;
         if (secPlayers[static_cast<size_t>(s)] == 0) share = "rien de compté pour l'instant";
@@ -1192,8 +1198,8 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
         const float barW = std::min(ui.s(220), sr.w * 0.18f), barX = sr.right() - ui.s(28) - shareW - barW;
         if (allDamage > 0 && secPlayers[static_cast<size_t>(s)] > 0) {
             const float bh = ui.s(10), share01 = static_cast<float>(static_cast<double>(secDamage[static_cast<size_t>(s)]) / static_cast<double>(allDamage));
-            rr.fillRoundedRect({barX, sr.center().y - bh * 0.5f, barW, bh}, bh * 0.5f, kTrack);
-            if (share01 > 0.0f) rr.fillRoundedRect({barX, sr.center().y - bh * 0.5f, std::max(bh, barW * share01), bh}, bh * 0.5f, colColor(Col::Boss));
+            art.panel({barX, sr.center().y - bh * 0.5f, barW, bh}, bh * 0.5f, kTrack);
+            if (share01 > 0.0f) art.panel({barX, sr.center().y - bh * 0.5f, std::max(bh, barW * share01), bh}, bh * 0.5f, colColor(Col::Boss));
         }
         fit(ui, t.sections[static_cast<size_t>(s)], {sr.x + ui.s(16), sr.center().y}, 16, barX - ui.s(16) - sr.x - ui.s(16), kGold, FontFace::Bold);
     }
@@ -1202,9 +1208,9 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
         const Row& row = t.rows[static_cast<size_t>(ri)];
         const Rect rect{L.rows[k].x, L.rows[k].y - off, L.rows[k].w, L.rows[k].h};
         if (rect.bottom() < L.list.y || rect.y > L.list.bottom()) continue;
-        rr.fillRoundedRect(rect, ui.s(10), k % 2 == 0 ? kRowA : kRowB);
-        if (row.me) rr.drawRoundedRect(rect, ui.s(10), kMeEdge, ui.s(2));
-        if (static_cast<int>(k) == v.selected) rr.drawRoundedRect(rect, ui.s(10), kGold, ui.s(2));
+        art.panel(rect, ui.s(10), k % 2 == 0 ? kRowA : kRowB);
+        if (row.me) art.rim(rect, ui.s(10), kMeEdge, ui.s(2));
+        if (static_cast<int>(k) == v.selected) art.rim(rect, ui.s(10), kGold, ui.s(2));
         const float cy = rect.center().y;
         // Rank (in its group), colour, name.
         const Rect& pc = L.cols[0];
@@ -1213,7 +1219,7 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
         const float rankW = textW(ui, "88", f, FontFace::Bold);
         fit(ui, std::to_string(rank), {pc.x + rankW * 0.5f, cy}, f, rankW, kMuted, FontFace::Bold, Align::Center, true);
         const float dot = std::min(rect.h * 0.4f, ui.s(L.titan.empty() ? 30.0f : 22.0f));
-        rr.fillCircle({pc.x + rankW + ui.s(8) + dot * 0.5f, cy}, dot * 0.5f, row.color);
+        art.dot({pc.x + rankW + ui.s(8) + dot * 0.5f, cy}, dot * 0.5f, row.color);
         const float nx = pc.x + rankW + ui.s(16) + dot;
         // Its group's tag after its name (measured first: the name takes what is left).
         const float tagF = std::max(11.0f, f * 0.66f);
@@ -1222,7 +1228,7 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
                                  Align::Left, !row.me);
         if (tagW > 0.0f) {
             const Rect tg{nx + nameEnd.x + ui.s(6), cy - ui.s(10), tagW, ui.s(20)};
-            rr.drawRoundedRect(tg, ui.s(5), Color{90, 100, 150, 255}, std::max(1.0f, ui.s(1.2f)));
+            art.rim(tg, ui.s(5), Color{90, 100, 150, 255}, std::max(1.0f, ui.s(1.2f)));
             fit(ui, row.tag, tg.center(), tagF, tagW, kMuted, FontFace::Bold, Align::Center, true);
         }
         // A click opens the row (its damage zone by zone), or closes it.
@@ -1244,8 +1250,8 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
                 const float pctW = textW(ui, "100 %", f * 0.92f, FontFace::Bold);
                 const float bw = std::max(ui.s(20), cr.w - pctW - crown - ui.s(18));
                 const float bh = std::min(ui.s(24), rect.h * 0.4f);
-                rr.fillRoundedRect({cr.x, cy - bh * 0.5f, bw, bh}, bh * 0.4f, kTrack);
-                if (cell.bar > 0.0f) rr.fillRoundedRect({cr.x, cy - bh * 0.5f, std::max(bh, bw * cell.bar), bh}, bh * 0.4f, colColor(col));
+                art.panel({cr.x, cy - bh * 0.5f, bw, bh}, bh * 0.4f, kTrack);
+                if (cell.bar > 0.0f) art.panel({cr.x, cy - bh * 0.5f, std::max(bh, bw * cell.bar), bh}, bh * 0.4f, colColor(col));
                 const Vec2 end = fit(ui, cell.text, {cr.x + bw + ui.s(8), cy}, f * 0.92f, pctW, kText, FontFace::Bold, Align::Left, true);
                 if (cell.best) {
                     const float tw = end.x > 0.0f ? end.x : textW(ui, cell.text, f * 0.92f, FontFace::Bold);
@@ -1265,7 +1271,7 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
     if (!L.expand.empty() && v.expanded >= 0 && v.expanded < static_cast<int>(t.rows.size())) {
         const Row& row = t.rows[static_cast<size_t>(v.expanded)];
         const Rect ex{L.expand.x, L.expand.y - off, L.expand.w, L.expand.h};
-        rr.fillRoundedRect(ex, ui.s(8), kSection);
+        art.panel(ex, ui.s(8), kSection);
         int64_t most = 0;
         for (const auto& z : row.zoneDamage) most = std::max(most, z.second);
         const float lineZ = ui.s(26), nameW = ex.w * 0.34f, valW = ui.s(110), barW = ex.w - nameW - valW - ui.s(60);
@@ -1278,16 +1284,15 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
             const auto& z = row.zoneDamage[i];
             fit(ui, z.first, {ex.x + ui.s(16), ly}, 14, nameW - ui.s(20), kText);
             const float bx = ex.x + ui.s(16) + nameW, bh = ui.s(10);
-            rr.fillRoundedRect({bx, ly - bh * 0.5f, barW, bh}, bh * 0.5f, kTrack);
+            art.panel({bx, ly - bh * 0.5f, barW, bh}, bh * 0.5f, kTrack);
             if (most > 0 && z.second > 0)
-                rr.fillRoundedRect({bx, ly - bh * 0.5f, std::max(bh, barW * static_cast<float>(static_cast<double>(z.second) / static_cast<double>(most))), bh}, bh * 0.5f,
-                                   colColor(Col::Boss));
+                art.panel({bx, ly - bh * 0.5f, std::max(bh, barW * static_cast<float>(static_cast<double>(z.second) / static_cast<double>(most))), bh}, bh * 0.5f, colColor(Col::Boss));
             fit(ui, hearts(z.second) + " PV", {ex.right() - ui.s(16), ly}, 14, valW, kText, FontFace::Bold, Align::Right, true);
         }
     }
     ui.endScroll();
     // The best of the zone (or of the raid), each with its icon, one after the other.
-    rr.fillRoundedRect(L.best, ui.s(12), kHeadFill);
+    art.panel(L.best, ui.s(12), kHeadFill);
     {
         const float bx = L.best.x + ui.s(22);
         float by = L.best.y + ui.s(20);
@@ -1337,8 +1342,8 @@ bool drawImpl(UIContext& ui, GameServices* g, AsterionFigure* fig, const Rect& r
     }
     if (tipRow >= 0 && tipCol != Col::Count) {
         const Tooltip tt = tooltip(ui, m, v, p, tipRow, tipCol, tipAt);
-        rr.fillRoundedRect(tt.box, ui.s(12), Color{12, 18, 40, 255});
-        rr.drawRoundedRect(tt.box, ui.s(12), colColor(tipCol), ui.s(2));
+        art.panel(tt.box, ui.s(12), Color{12, 18, 40, 255});
+        art.rim(tt.box, ui.s(12), colColor(tipCol), ui.s(2));
         float ty = tt.box.y + ui.s(28);
         float tx = tt.box.x + ui.s(18);
         if (iconOf(tipCol) >= 0) {

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "engine/animation/Animation.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/rendering/Renderer.h"
 #include "engine/resources/ResourceManager.h"
 #include "game/GameServices.h"
@@ -33,6 +34,7 @@ struct Ctx {
     const EnemyDefinition* boss;
     Color tint;
     float t;
+    mutable HudArt art;  // the pieces of ui/hud_parts.png the sketches are drawn with
     float floorY() const { return f.y + f.h * 0.84f; }
     float unit() const { return f.h / 180.0f; }  // the drawing's pixel (a frame 180 high)
 };
@@ -40,8 +42,8 @@ struct Ctx {
 void ally(const Ctx& c, Vec2 feet, int k, float alpha = 1.0f) {
     const float u = c.unit();
     const Color col = kAllies[k % 4].withAlphaF(alpha);
-    c.r.fillRoundedRect({feet.x - 5.0f * u, feet.y - 16.0f * u, 10.0f * u, 13.0f * u}, 3.0f * u, col);
-    c.r.fillCircle({feet.x, feet.y - 20.0f * u}, 4.5f * u, col);
+    c.art.panel({feet.x - 5.0f * u, feet.y - 16.0f * u, 10.0f * u, 13.0f * u}, 3.0f * u, col);
+    c.art.dot({feet.x, feet.y - 20.0f * u}, 4.5f * u, col);
 }
 
 /// A clip of the gigaboss's effects sheet in `dst` (its frames at `fps`).
@@ -63,9 +65,9 @@ void bossAt(const Ctx& c, const Rect& box, Color mul = Color::white()) {
 }
 
 void ground(const Ctx& c) {
-    c.r.fillGradientV({c.f.x, c.f.y, c.f.w, c.f.h}, Color{14, 18, 40, 255}, Color{6, 8, 18, 255});
-    c.r.fillRect({c.f.x, c.floorY(), c.f.w, c.f.bottom() - c.floorY()}, Color{30, 26, 40, 255});
-    c.r.fillRect({c.f.x, c.floorY(), c.f.w, std::max(1.0f, 2.0f * c.unit())}, c.tint.withAlpha(150));
+    c.art.gradientV({c.f.x, c.f.y, c.f.w, c.f.h}, Color{14, 18, 40, 255}, Color{6, 8, 18, 255});
+    c.art.flat({c.f.x, c.floorY(), c.f.w, c.f.bottom() - c.floorY()}, 0.0f, Color{30, 26, 40, 255});
+    c.art.flat({c.f.x, c.floorY(), c.f.w, std::max(1.0f, 2.0f * c.unit())}, 0.0f, c.tint.withAlpha(150));
 }
 
 /// Marks under every player, then the blow (falling from above, or out of the ground).
@@ -84,8 +86,8 @@ void marks(const Ctx& c, const raid::SheetSketch& k) {
         const float dir = i % 2 ? 1.0f : -1.0f;
         if (lt < warn + 0.6f) {
             const float p = std::clamp(lt / warn, 0.0f, 1.0f);
-            c.r.drawRing(mark, markW * 0.5f, 2.0f * u, Color{255, 90, 40, static_cast<uint8_t>(120 + 120 * p)});
-            c.r.drawArc(mark, markW * 0.35f, 3.0f * u, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * p, Color{255, 200, 120, 230});
+            c.art.ring(mark, markW * 0.5f, 2.0f * u, Color{255, 90, 40, static_cast<uint8_t>(120 + 120 * p)});
+            c.art.arc(mark, markW * 0.35f, 3.0f * u, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * p, Color{255, 200, 120, 230});
         }
         ally(c, {x0 + dir * markW * 1.1f * out, c.floorY()}, i);
         if (lt >= warn && lt < warn + 0.6f) {  // the blow
@@ -95,8 +97,8 @@ void marks(const Ctx& c, const raid::SheetSketch& k) {
             if (!k.rise) dst.y -= 60.0f * u * fall;
             if (!clip(c, k.clip, dst, 10.0f)) {  // no clip: a rock falling on the mark
                 const float y = mark.y - 10.0f * u - 80.0f * u * fall;
-                c.r.fillCircle({mark.x, y}, 10.0f * u, Color{120, 104, 96, 255});
-                c.r.drawCircle({mark.x, y}, 10.0f * u, Color{60, 50, 48, 255}, 2.0f * u);
+                c.art.dot({mark.x, y}, 10.0f * u, Color{120, 104, 96, 255});
+                c.art.ring({mark.x, y}, 10.0f * u, 2.0f * u, Color{60, 50, 48, 255});
             }
         }
     }
@@ -124,11 +126,11 @@ void beams(const Ctx& c, const raid::SheetSketch& k) {
         const Vec2 d{aim.x - eye.x, aim.y - eye.y};
         const float len = std::max(1.0f, std::sqrt(d.x * d.x + d.y * d.y));
         const Vec2 end{eye.x + d.x / len * c.f.h * 1.6f, eye.y + d.y / len * c.f.h * 1.6f};
-        if (lt < track) c.r.drawLine(eye, end, c.tint.withAlpha(90), 1.5f * u);
-        else if (lt < track + lock) c.r.drawLine(eye, end, c.tint.withAlpha(200), 2.5f * u);
+        if (lt < track) c.art.line(eye, end, 1.5f * u, c.tint.withAlpha(90));
+        else if (lt < track + lock) c.art.line(eye, end, 2.5f * u, c.tint.withAlpha(200));
         else {
-            c.r.drawLine(eye, end, c.tint.withAlpha(140), 9.0f * u, BlendMode::Additive);
-            c.r.drawLine(eye, end, Color{255, 255, 255, 230}, 3.0f * u);
+            c.art.line(eye, end, 9.0f * u, c.tint.withAlpha(140), BlendMode::Additive);
+            c.art.line(eye, end, 3.0f * u, Color{255, 255, 255, 230});
         }
     }
 }
@@ -143,7 +145,7 @@ void waves(const Ctx& c, const raid::SheetSketch& k) {
     for (int s = 1; s < storeys; ++s) {
         const float y = c.floorY() - static_cast<float>(s) * 46.0f * u;
         floors.push_back(y);
-        c.r.fillRect({c.f.x + 8.0f * u, y, c.f.w - 16.0f * u, 3.0f * u}, Color{90, 96, 130, 255});
+        c.art.flat({c.f.x + 8.0f * u, y, c.f.w - 16.0f * u, 3.0f * u}, 0.0f, Color{90, 96, 130, 255});
     }
     const float h = 46.0f * u;
     if (!k.wall) bossAt(c, {c.f.center().x - c.f.w * 0.12f, c.f.y + 4.0f * u, c.f.w * 0.24f, c.floorY() - c.f.y - 4.0f * u});
@@ -162,7 +164,7 @@ void waves(const Ctx& c, const raid::SheetSketch& k) {
             const float dist = std::abs(x - px) / (40.0f * u);
             if (dist < 1.0f) lift = std::max(lift, std::cos(dist * kPi * 0.5f) * 30.0f * u);
             if (!clip(c, k.clip, clipBox({x, fy}, h), 12.0f, Color::white(), flip))
-                c.r.fillTriangle({x - 8.0f * u, fy}, {x + 8.0f * u, fy}, {x, fy - 16.0f * u}, c.tint);
+                c.art.spike({x, fy}, {x, fy - 16.0f * u}, 16.0f * u, c.tint);
         }
         ally(c, {px, fy - lift}, static_cast<int>(s));
     }
@@ -183,7 +185,7 @@ void plates(const Ctx& c, const raid::SheetSketch& k) {
         const float x = c.f.x + c.f.w * (static_cast<float>(i) + 0.5f) / static_cast<float>(n);
         const bool high = n > 2 && i % 2 == 1;  // some on ledges: the group splits
         const float y = high ? c.floorY() - 52.0f * u : c.floorY();
-        if (high) c.r.fillRect({x - 22.0f * u, y, 44.0f * u, 3.0f * u}, Color{90, 96, 130, 255});
+        if (high) c.art.flat({x - 22.0f * u, y, 44.0f * u, 3.0f * u}, 0.0f, Color{90, 96, 130, 255});
         const float arrive = walk * static_cast<float>(i + 1);
         const bool on = lt >= arrive;
         const float held = std::clamp((lt - walk * static_cast<float>(n)) / hold, 0.0f, 1.0f);
@@ -192,23 +194,23 @@ void plates(const Ctx& c, const raid::SheetSketch& k) {
             const float rad = 11.0f * u;
             const Vec2 tc{x, y - 40.0f * u};
             if (!done) {
-                c.r.fillCircle(tc, rad, Color{150, 140, 170, 255});
-                c.r.drawCircle(tc, rad, c.tint, 2.0f * u);
-                if (on) c.r.drawLine({tc.x - rad * 0.6f, tc.y - rad * 0.4f}, {tc.x + rad * 0.5f * held, tc.y + rad * 0.5f}, Color{40, 30, 40, 255}, 2.0f * u);
+                c.art.dot(tc, rad, Color{150, 140, 170, 255});
+                c.art.ring(tc, rad, 2.0f * u, c.tint);
+                if (on) c.art.line({tc.x - rad * 0.6f, tc.y - rad * 0.4f}, {tc.x + rad * 0.5f * held, tc.y + rad * 0.5f}, 2.0f * u, Color{40, 30, 40, 255});
             } else {
                 for (int s = 0; s < 6; ++s) {
                     const float a = static_cast<float>(s) * kPi / 3.0f;
                     const float dd = (lt - doneAt) * 40.0f * u;
-                    c.r.fillCircle({tc.x + std::cos(a) * dd, tc.y + std::sin(a) * dd}, 3.0f * u, Color{150, 140, 170, 200});
+                    c.art.dot({tc.x + std::cos(a) * dd, tc.y + std::sin(a) * dd}, 3.0f * u, Color{150, 140, 170, 200});
                 }
             }
         } else {
             const std::string name = done && !k.clipDone.empty() ? k.clipDone : on && !k.clipHeld.empty() ? k.clipHeld : k.clip;
-            if (!clip(c, name, clipBox({x, y}, 64.0f * u), 7.0f)) c.r.fillRect({x - 12.0f * u, y - 5.0f * u, 24.0f * u, 5.0f * u}, on ? c.tint : Color{120, 120, 140, 255});
+            if (!clip(c, name, clipBox({x, y}, 64.0f * u), 7.0f)) c.art.flat({x - 12.0f * u, y - 5.0f * u, 24.0f * u, 5.0f * u}, 0.0f, on ? c.tint : Color{120, 120, 140, 255});
             if (on && !done) {
                 const Vec2 rc{x, y - 52.0f * u};
-                c.r.drawRing(rc, 9.0f * u, 2.5f * u, Color{40, 30, 30, 200});
-                c.r.drawArc(rc, 9.0f * u, 2.5f * u, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * held, Color{255, 210, 122, 255});
+                c.art.ring(rc, 9.0f * u, 2.5f * u, Color{40, 30, 30, 200});
+                c.art.arc(rc, 9.0f * u, 2.5f * u, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * held, Color{255, 210, 122, 255});
             }
         }
         // The player walks to it from the middle.
@@ -229,22 +231,22 @@ void sectors(const Ctx& c, const raid::SheetSketch& k) {
     const int idx = static_cast<int>(std::floor(c.t / cycle)) % n;
     const float lt = std::fmod(c.t, cycle);
     const float sw = c.f.w / static_cast<float>(n);
-    c.r.fillRect({c.f.x, c.f.y, c.f.w, 4.0f * u}, Color{180, 120, 255, 180});  // the vault's field
+    c.art.flat({c.f.x, c.f.y, c.f.w, 4.0f * u}, 0.0f, Color{180, 120, 255, 180});  // the vault's field
     for (int i = 0; i < n; ++i) {
         const Rect band{c.f.x + sw * static_cast<float>(i), c.f.y, sw, c.floorY() - c.f.y};
-        if (i > 0) c.r.fillRect({band.x, band.y, std::max(1.0f, u), band.h}, Color{80, 80, 120, 120});
+        if (i > 0) c.art.flat({band.x, band.y, std::max(1.0f, u), band.h}, 0.0f, Color{80, 80, 120, 120});
         // A slab under which a player shelters.
         const Rect slab{band.center().x - 14.0f * u, c.f.y + 30.0f * u, 28.0f * u, 4.0f * u};
-        c.r.fillRect(slab, Color{110, 110, 150, 255});
+        c.art.flat(slab, 0.0f, Color{110, 110, 150, 255});
         if (i == idx && lt < warn + on) {
             const bool flipped = lt >= warn;
             const Color col = flipped ? Color{170, 110, 255, 70} : Color{255, 170, 60, static_cast<uint8_t>(30 + 40 * std::sin(c.t * 10.0f) * std::sin(c.t * 10.0f))};
-            c.r.fillRect(band, col);
-            c.r.drawRect(band, flipped ? Color{190, 140, 255, 230} : Color{255, 190, 90, 230}, 2.0f * u);
+            c.art.flat(band, 0.0f, col);
+            c.art.rim(band, 0.0f, flipped ? Color{190, 140, 255, 230} : Color{255, 190, 90, 230}, 2.0f * u);
             for (int a = 0; a < 2; ++a) {
                 const float ax = band.x + band.w * (0.3f + 0.4f * static_cast<float>(a));
                 const float ay = band.y + band.h * 0.55f - std::fmod(c.t * 30.0f * u, 20.0f * u);
-                c.r.fillTriangle({ax - 6.0f * u, ay}, {ax + 6.0f * u, ay}, {ax, ay - 9.0f * u}, Color{255, 230, 180, 220});
+                c.art.spike({ax, ay}, {ax, ay - 9.0f * u}, 12.0f * u, Color{255, 230, 180, 220});
             }
         }
         // Its player: the one in the turned sector falls to the vault, under the slab it is safe.
@@ -261,18 +263,18 @@ void tide(const Ctx& c, const raid::SheetSketch& k) {
     const float warn = shown(k.warn, 3.0f), hold = shown(k.time, 6.0f, 2.5f), cycle = warn + 1.0f + hold + 1.0f + 0.6f;
     const float lt = std::fmod(c.t, cycle);
     const float high = c.floorY() - 70.0f * u;
-    for (float x : {0.22f, 0.5f, 0.78f}) c.r.fillRect({c.f.x + c.f.w * x - 26.0f * u, high, 52.0f * u, 4.0f * u}, Color{100, 130, 90, 255});
+    for (float x : {0.22f, 0.5f, 0.78f}) c.art.flat({c.f.x + c.f.w * x - 26.0f * u, high, 52.0f * u, 4.0f * u}, 0.0f, Color{100, 130, 90, 255});
     float level = 0.0f;  // 0..1 of the tide's height
     if (lt >= warn && lt < warn + 1.0f) level = (lt - warn) / 1.0f;
     else if (lt >= warn + 1.0f && lt < warn + 1.0f + hold) level = 1.0f;
     else if (lt >= warn + 1.0f + hold && lt < warn + 2.0f + hold) level = 1.0f - (lt - warn - 1.0f - hold);
     const float top = c.floorY() - level * 52.0f * u;
     if (level > 0.0f) {
-        c.r.fillRect({c.f.x, top, c.f.w, c.floorY() - top + 2.0f}, Color{90, 220, 80, 150});
-        c.r.fillRect({c.f.x, top, c.f.w, 2.0f * u}, Color{190, 255, 150, 220});
+        c.art.flat({c.f.x, top, c.f.w, c.floorY() - top + 2.0f}, 0.0f, Color{90, 220, 80, 150});
+        c.art.flat({c.f.x, top, c.f.w, 2.0f * u}, 0.0f, Color{190, 255, 150, 220});
     } else if (lt < warn) {
         const uint8_t a = static_cast<uint8_t>(60 + 60 * std::sin(c.t * 9.0f) * std::sin(c.t * 9.0f));
-        c.r.fillRect({c.f.x, c.floorY() - 52.0f * u, c.f.w, 52.0f * u}, Color{120, 255, 100, static_cast<uint8_t>(a / 3)});
+        c.art.flat({c.f.x, c.floorY() - 52.0f * u, c.f.w, 52.0f * u}, 0.0f, Color{120, 255, 100, static_cast<uint8_t>(a / 3)});
     }
     for (int i = 0; i < 3; ++i) {
         const float x = c.f.x + c.f.w * (0.22f + 0.28f * static_cast<float>(i));
@@ -286,7 +288,7 @@ void tide(const Ctx& c, const raid::SheetSketch& k) {
 /// Darkness: the eye-light sweeps the arena and shows the platforms it touches.
 void cone(const Ctx& c, const raid::SheetSketch& k) {
     const float u = c.unit();
-    c.r.fillRect(c.f, Color{3, 3, 8, 255});
+    c.art.flat(c.f, 0.0f, Color{3, 3, 8, 255});
     const Vec2 eye{c.f.center().x, c.f.y + 26.0f * u};
     bossAt(c, {eye.x - c.f.w * 0.1f, c.f.y - 10.0f * u, c.f.w * 0.2f, c.f.h * 0.34f}, Color{120, 110, 140, 255});
     const float period = std::clamp(k.period > 0.0f ? k.period : 7.0f, 2.0f, 8.0f);
@@ -294,14 +296,14 @@ void cone(const Ctx& c, const raid::SheetSketch& k) {
     const float reach = c.f.h * 1.4f;
     const Vec2 a{eye.x + std::cos(angle - spread) * reach, eye.y + std::sin(angle - spread) * reach};
     const Vec2 b{eye.x + std::cos(angle + spread) * reach, eye.y + std::sin(angle + spread) * reach};
-    c.r.fillTriangle(eye, a, b, Color{255, 240, 255, 45}, BlendMode::Additive);
+    c.art.ray(eye, (a + b) * 0.5f, (b - a).length(), Color{255, 240, 255, 90});  // the eye-light, a fading wedge
     const float ys[] = {0.84f, 0.62f, 0.72f, 0.5f, 0.66f};
     for (int i = 0; i < 5; ++i) {
         const float x = c.f.x + c.f.w * (0.1f + 0.2f * static_cast<float>(i));
         const float y = c.f.y + c.f.h * ys[i];
         const float pa = std::atan2(y - eye.y, x - eye.x);
         const bool lit = std::abs(pa - angle) < spread;
-        c.r.fillRect({x - 26.0f * u, y, 52.0f * u, 4.0f * u}, lit ? Color{230, 220, 255, 255} : Color{24, 22, 34, 255});
+        c.art.flat({x - 26.0f * u, y, 52.0f * u, 4.0f * u}, 0.0f, lit ? Color{230, 220, 255, 255} : Color{24, 22, 34, 255});
         if (i == 2) ally(c, {x, y}, 0, lit ? 1.0f : 0.35f);
     }
 }
@@ -315,7 +317,7 @@ void summon(const Ctx& c, const raid::SheetSketch& k) {
     bossAt(c, {c.f.center().x - c.f.w * 0.12f, c.f.y + 2.0f * u, c.f.w * 0.24f, c.f.h * 0.46f}, Color{255, 255, 255, 190});
     for (int i = 0; i < holes; ++i) {
         const float x = c.f.x + c.f.w * (static_cast<float>(i) + 0.5f) / static_cast<float>(holes);
-        c.r.fillRect({x - 18.0f * u, c.floorY() - 2.0f * u, 36.0f * u, 6.0f * u}, Color{8, 4, 12, 255});
+        c.art.flat({x - 18.0f * u, c.floorY() - 2.0f * u, 36.0f * u, 6.0f * u}, 0.0f, Color{8, 4, 12, 255});
         if (k.enemies.empty()) continue;
         const EnemyDefinition* e = c.g.content.enemy(k.enemies[static_cast<size_t>(i) % k.enemies.size()]);
         if (!e) continue;
@@ -343,7 +345,7 @@ void wedge(const Ctx& c, const raid::SheetSketch& k) {
     bossAt(c, bb);
     const Vec2 hinge{bb.right() - bb.w * 0.2f, bb.y + bb.h * 0.42f};
     const float shelf = c.floorY() - 60.0f * u;
-    c.r.fillRect({c.f.x + c.f.w * 0.62f, shelf, c.f.w * 0.3f, 4.0f * u}, Color{90, 70, 48, 255});
+    c.art.flat({c.f.x + c.f.w * 0.62f, shelf, c.f.w * 0.3f, 4.0f * u}, 0.0f, Color{90, 70, 48, 255});
     const Vec2 target{c.f.x + c.f.w * 0.76f, c.floorY() - 12.0f * u};
     const float aim = std::atan2(target.y - hinge.y, target.x - hinge.x), half = std::clamp(k.period > 0.0f ? k.period : 0.32f, 0.1f, 0.8f);
     const float reach = c.f.w * 0.92f;
@@ -352,13 +354,13 @@ void wedge(const Ctx& c, const raid::SheetSketch& k) {
     const uint8_t fill = static_cast<uint8_t>(lt < warn ? 20 + 60 * (lt / warn) : 110);
     for (int s = 0; s < 8; ++s) {
         const float a0 = aim - off + 2.0f * off * static_cast<float>(s) / 8.0f, a1 = aim - off + 2.0f * off * static_cast<float>(s + 1) / 8.0f;
-        c.r.fillTriangle(hinge, hinge + Vec2{std::cos(a0), std::sin(a0)} * reach, hinge + Vec2{std::cos(a1), std::sin(a1)} * reach,
-                         Color{255, 120, 100, fill}, BlendMode::Additive);
+        const float am = (a0 + a1) * 0.5f;
+        c.art.ray(hinge, hinge + Vec2{std::cos(am), std::sin(am)} * reach, 2.0f * reach * std::sin((a1 - a0) * 0.5f),
+                  Color{255, 120, 100, static_cast<uint8_t>(std::min(255, fill * 2))});
     }
     for (float side : {-1.0f, 1.0f}) {
         const float a = aim + side * off;
-        c.r.drawLine(hinge, hinge + Vec2{std::cos(a), std::sin(a)} * reach, lt < warn ? Color{255, 140, 120, 200} : Color{255, 246, 236, 255},
-                     (lt < warn ? 2.0f : 4.0f) * u);
+        c.art.line(hinge, hinge + Vec2{std::cos(a), std::sin(a)} * reach, (lt < warn ? 2.0f : 4.0f) * u, lt < warn ? Color{255, 140, 120, 200} : Color{255, 246, 236, 255});
     }
     // One player climbs out of the wedge during the announce; another stays out of it.
     const float climb = std::clamp((lt - warn * 0.35f) / (warn * 0.4f), 0.0f, 1.0f);
@@ -381,8 +383,8 @@ void vines(const Ctx& c, const raid::SheetSketch& k) {
         const float out = stays ? 0.0f : std::clamp((lt - grow * 0.4f) / (grow * 0.3f), 0.0f, 1.0f);
         if (lt < grow) {
             const float p = std::clamp(lt / grow, 0.0f, 1.0f);
-            c.r.drawRing(seed, 16.0f * u, 2.0f * u, Color{143, 232, 160, static_cast<uint8_t>(120 + 120 * p)});
-            c.r.drawArc(seed, 11.0f * u, 3.0f * u, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * p, Color{200, 255, 210, 230});
+            c.art.ring(seed, 16.0f * u, 2.0f * u, Color{143, 232, 160, static_cast<uint8_t>(120 + 120 * p)});
+            c.art.arc(seed, 11.0f * u, 3.0f * u, -kPi * 0.5f, -kPi * 0.5f + 2.0f * kPi * p, Color{200, 255, 210, 230});
             clip(c, "seed", clipBox(seed, h * 0.5f), 4.0f);
         } else {
             clip(c, lt < grow + 0.3f ? "vine_grow" : "vine", clipBox(seed, h), 10.0f);
@@ -392,7 +394,7 @@ void vines(const Ctx& c, const raid::SheetSketch& k) {
         if (stays && lt >= grow) {
             // Seized: its knot (a ring of vines), broken by an ally a moment later.
             const bool broken = lt > grow + 1.6f;
-            if (!broken) c.r.drawRing({x, c.floorY() - 12.0f * u}, 12.0f * u, 3.0f * u, Color{143, 232, 160, 255});
+            if (!broken) c.art.ring({x, c.floorY() - 12.0f * u}, 12.0f * u, 3.0f * u, Color{143, 232, 160, 255});
         }
     }
     // An ally on a vine's top (its platform).
@@ -432,15 +434,15 @@ void tempo(const Ctx& c, const raid::SheetSketch& k) {
     bossAt(c, {c.f.x + c.f.w * 0.04f, c.f.y + 8.0f * u, c.f.w * 0.24f, c.floorY() - c.f.y - 8.0f * u});
     const Vec2 dial{c.f.center().x + c.f.w * 0.12f, c.f.y + c.f.h * 0.26f};
     const float rad = c.f.h * 0.18f;
-    c.r.fillRect(c.f, Color{143, 255, 240, static_cast<uint8_t>(surge ? 26 : 12)}, BlendMode::Additive);
-    c.r.fillCircle(dial, rad, Color{14, 30, 34, 230});
-    c.r.drawRing(dial, rad, 2.0f * u, Color{255, 210, 122, 255});
+    c.art.flat(c.f, 0.0f, Color{143, 255, 240, static_cast<uint8_t>(surge ? 26 : 12)}, BlendMode::Additive);
+    c.art.dot(dial, rad, Color{14, 30, 34, 230});
+    c.art.ring(dial, rad, 2.0f * u, Color{255, 210, 122, 255});
     const float minute = c.t * 2.4f * speed * (lt > 1.6f && lt <= 2.2f ? 2.0f : 1.0f);
-    c.r.drawLine(dial, dial + Vec2{std::sin(minute), -std::cos(minute)} * rad * 0.75f, Color{143, 255, 240, 255}, 2.0f * u);
-    c.r.drawLine(dial, dial + Vec2{std::sin(minute / 12.0f), -std::cos(minute / 12.0f)} * rad * 0.45f, Color{255, 210, 122, 255}, 3.0f * u);
+    c.art.line(dial, dial + Vec2{std::sin(minute), -std::cos(minute)} * rad * 0.75f, 2.0f * u, Color{143, 255, 240, 255});
+    c.art.line(dial, dial + Vec2{std::sin(minute / 12.0f), -std::cos(minute / 12.0f)} * rad * 0.45f, 3.0f * u, Color{255, 210, 122, 255});
     for (int i = 0; i < 3; ++i) {  // its shots, faster at its tempo
         const float x = std::fmod(c.t * 70.0f * u * speed + static_cast<float>(i) * c.f.w * 0.3f, c.f.w * 0.7f);
-        c.r.fillCircle({c.f.x + c.f.w * 0.28f + x, c.floorY() - (24.0f + 18.0f * static_cast<float>(i)) * u}, 3.5f * u, Color{255, 220, 140, 255});
+        c.art.dot({c.f.x + c.f.w * 0.28f + x, c.floorY() - (24.0f + 18.0f * static_cast<float>(i)) * u}, 3.5f * u, Color{255, 220, 140, 255});
     }
     ally(c, {c.f.x + c.f.w * 0.5f + std::sin(c.t * 1.5f) * 30.0f * u, c.floorY()}, 0);  // the player, at their own pace
 }
@@ -575,7 +577,7 @@ void loop(const Ctx& c, const raid::SheetSketch& k) {
 void drawRaidSketch(GameServices& g, const Rect& frame, const raid::SheetSketch& k, const std::string& fx, const EnemyDefinition* boss, Color tint,
                     float t) {
     Renderer& r = g.app.renderer();
-    Ctx c{g, r, frame, fx.empty() ? AnimationSetPtr{} : g.app.resources().animation(fx), boss, tint, t};
+    Ctx c{g, r, frame, fx.empty() ? AnimationSetPtr{} : g.app.resources().animation(fx), boss, tint, t, HudArt(r, g.app.resources())};
     if (k.kind == "mark") marks(c, k);
     else if (k.kind == "beam") beams(c, k);
     else if (k.kind == "wave") waves(c, k);

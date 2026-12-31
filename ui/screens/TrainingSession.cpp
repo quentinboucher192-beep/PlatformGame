@@ -4,6 +4,8 @@
 #include <chrono>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/Tasks.h"
 #include "engine/core/WorkerResult.h"
@@ -492,6 +494,7 @@ std::string TrainingSession::keysLine(InputManager& in) const {
 // ------------------------------------------------------------------ drawing
 
 void TrainingSession::drawWorld(Renderer& r, const WorldView& view, const AnimationSetPtr& set) {
+    HudArt art(r);
     if (!g_ || !s_.training || s_.levelKey.empty()) return;
     const std::string& key = s_.levelKey;
     // The measure gates: dashed lines, A and B named at their top.
@@ -502,10 +505,10 @@ void TrainingSession::drawWorld(Renderer& r, const WorldView& view, const Animat
                 if (top.x < -40.0f || top.x > static_cast<float>(view.screenW) + 40.0f) return;
                 const float dash = std::max(4.0f, 8.0f * view.scale);
                 const float th = std::max(1.5f, 2.0f * view.scale);
-                for (float y = top.y; y < bottom.y; y += dash * 2.0f) r.drawLine({top.x, y}, {top.x, std::min(bottom.y, y + dash)}, kGate.withAlpha(210), th);
+                for (float y = top.y; y < bottom.y; y += dash * 2.0f) art.line({top.x, y}, {top.x, std::min(bottom.y, y + dash)}, th, kGate.withAlpha(210));
                 const float h = std::max(14.0f, 16.0f * view.scale);
                 const Rect tag{top.x - h * 0.75f, top.y - h * 1.1f, h * 1.5f, h};
-                r.fillRoundedRect(tag, h * 0.25f, kGate.withAlpha(230));  // its name over it (drawHud)
+                art.panel(tag, h * 0.25f, kGate.withAlpha(230));  // its name over it (drawHud)
             };
             gate(p.a);
             if (p.b) gate(*p.b);
@@ -523,7 +526,7 @@ void TrainingSession::drawWorld(Renderer& r, const WorldView& view, const Animat
             const float th = std::max(1.5f, 2.0f * view.scale);
             for (const SobPathSegment& s : path->segments)
                 for (size_t i = 2; i < s.points.size(); i += 2)
-                    if (seen(s.points[i - 2]) || seen(s.points[i])) r.drawLine(view.toScreen(s.points[i - 2]), view.toScreen(s.points[i]), kGold.withAlpha(90), th);
+                    if (seen(s.points[i - 2]) || seen(s.points[i])) art.line(view.toScreen(s.points[i - 2]), view.toScreen(s.points[i]), th, kGold.withAlpha(90));
         }
     // The StartPos: a pennant and Nova's translucent silhouette (the one in use brighter).
     if (g_->startPositions.show && set && set->texture) {
@@ -543,9 +546,9 @@ void TrainingSession::drawWorld(Renderer& r, const WorldView& view, const Animat
             r.drawWorldTexture(*set->texture, &src, dst, Color{170, 240, 255, static_cast<uint8_t>(on ? 120 : 70)}, BlendMode::Alpha, e.state.faceLeft);
             const Vec2 foot = e.state.feet, tip = foot + Vec2{0.0f, -46.0f};
             const Color pole = on ? Color{57, 240, 216, 230} : Color{57, 240, 216, 130};
-            r.drawWorldLine(foot, tip, pole, 2.0f);
-            r.drawWorldLine(tip, tip + Vec2{16.0f, 5.0f}, pole, 2.0f);
-            r.drawWorldLine(tip + Vec2{16.0f, 5.0f}, tip + Vec2{0.0f, 10.0f}, pole, 2.0f);
+            art.worldLine(foot, tip, 2.0f, pole);
+            art.worldLine(tip, tip + Vec2{16.0f, 5.0f}, 2.0f, pole);
+            art.worldLine(tip + Vec2{16.0f, 5.0f}, tip + Vec2{0.0f, 10.0f}, 2.0f, pole);
         }
         r.setView(WorldView{});
     }
@@ -613,6 +616,7 @@ void TrainingSession::drawHud(UIContext& ui, const GameWorld& w, const WorldView
 }
 
 void TrainingSession::drawStartPosPanel(UIContext& ui, std::vector<Rect>& keep) {
+    HudArt art(ui.r(), ui.app().resources());
     const std::string& key = s_.levelKey;
     const std::vector<StartPosEntry> list = g_->startPositions.list(key);
     if (list.empty()) return;
@@ -630,8 +634,8 @@ void TrainingSession::drawStartPosPanel(UIContext& ui, std::vector<Rect>& keep) 
                                keep, ui.s(6));
     keep.push_back(at);
     drawn_.push_back(at);
-    ui.r().fillRoundedRect(at, ui.s(10), Color{8, 12, 26, 215});
-    ui.r().drawRoundedRect(at, ui.s(10), th.accent.withAlpha(120), std::max(1.0f, ui.s(1.5f)));
+    art.panel(at, ui.s(10), Color{8, 12, 26, 215});
+    art.rim(at, ui.s(10), th.accent.withAlpha(120), std::max(1.0f, ui.s(1.5f)));
     const float x = at.x + pad, room = at.w - pad * 2;
     float y = at.y + pad + lineH * 0.5f;
     // « STARTPOS 3 / 4 » and « active ».
@@ -640,7 +644,7 @@ void TrainingSession::drawStartPosPanel(UIContext& ui, std::vector<Rect>& keep) 
     const float pw = ui.text().measure(pill, FontFace::Bold, ui.s(small)).x + ui.s(16);
     ui.label(ui.elide(head, FontFace::Bold, fs, room - pw - ui.s(10)), {x, y}, fs, th.accent, Align::Left, FontFace::Bold, VAlign::Middle);
     const Rect pr{at.right() - pad - pw, y - ui.s(small + 8.0f) * 0.5f, pw, ui.s(small + 8.0f)};
-    ui.r().drawRoundedRect(pr, pr.h * 0.5f, (rank >= 0 ? th.accent : th.textDim).withAlpha(170), std::max(1.0f, ui.s(1.0f)));
+    art.rim(pr, pr.h * 0.5f, (rank >= 0 ? th.accent : th.textDim).withAlpha(170), std::max(1.0f, ui.s(1.0f)));
     ui.label(pill, pr.center(), small, rank >= 0 ? th.accent : th.textDim, Align::Center, FontFace::Bold, VAlign::Middle);
     y += lineH;
     // Where it lies.
@@ -668,6 +672,7 @@ void TrainingSession::drawStartPosPanel(UIContext& ui, std::vector<Rect>& keep) 
 }
 
 void TrainingSession::drawMeasurePanel(UIContext& ui, std::vector<Rect>& keep) {
+    HudArt art(ui.r(), ui.app().resources());
     const std::string& key = s_.levelKey;
     const MeasurePair* p = shownPair_ > 0 ? g_->measures.find(key, shownPair_) : nullptr;
     if (!p) {
@@ -689,8 +694,8 @@ void TrainingSession::drawMeasurePanel(UIContext& ui, std::vector<Rect>& keep) {
                                keep, ui.s(6));
     keep.push_back(at);
     drawn_.push_back(at);
-    ui.r().fillRoundedRect(at, ui.s(10), Color{8, 12, 26, 220});
-    ui.r().drawRoundedRect(at, ui.s(10), kGate.withAlpha(140), std::max(1.0f, ui.s(1.5f)));
+    art.panel(at, ui.s(10), Color{8, 12, 26, 220});
+    art.rim(at, ui.s(10), kGate.withAlpha(140), std::max(1.0f, ui.s(1.5f)));
     auto timer = timers_.find(p->id);
     const bool running = timer != timers_.end() && timer->second.running();
     const std::string n = std::to_string(p->id);
@@ -734,12 +739,13 @@ void TrainingSession::drawMeasurePanel(UIContext& ui, std::vector<Rect>& keep) {
             const float f = hi > lo ? 0.35f + 0.65f * (v - lo) / (hi - lo) : 0.6f;
             const float h = (bottom - top) * f;
             const bool isBest = p->best > 0.0f && msOf(v) == msOf(p->best);
-            ui.r().fillRect({rx + slot * static_cast<float>(k), bottom - h, bwid, h}, isBest ? kGold : th.textDim.withAlpha(150));
+            art.flat({rx + slot * static_cast<float>(k), bottom - h, bwid, h}, 0.0f, isBest ? kGold : th.textDim.withAlpha(150));
         }
     }
 }
 
 void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vector<Rect>& keep) {
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const int n = static_cast<int>(route_.size());
     auto pos = [&](const std::string& id, bool from) -> int {
@@ -820,8 +826,8 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
                                keep, ui.s(6));
     keep.push_back(at);
     drawn_.push_back(at);
-    ui.r().fillRoundedRect(at, ui.s(10), Color{8, 12, 26, 220});
-    ui.r().drawRoundedRect(at, ui.s(10), th.accent.withAlpha(120), std::max(1.0f, ui.s(1.5f)));
+    art.panel(at, ui.s(10), Color{8, 12, 26, 220});
+    art.rim(at, ui.s(10), th.accent.withAlpha(120), std::max(1.0f, ui.s(1.5f)));
     const float x = at.x + pad, right = at.right() - pad, room = at.w - pad * 2;
     float y = at.y + pad + lineH * 0.5f;
     const std::string head = "TEMPS DE PASSAGE · ESSAI " + std::to_string(std::max(1, s_.attempt));
@@ -837,7 +843,7 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
     const float timeW = ui.text().measure("0:00,00", FontFace::Bold, ui.s(fs)).x + ui.s(14);
     const float nameRoom = room - gapW - timeW;
     for (const Row& r : rows) {
-        if (r.current) ui.r().fillRect({at.x + ui.s(4), y - lineH * 0.5f, at.w - ui.s(8), lineH}, Color{255, 255, 255, 14});
+        if (r.current) art.flat({at.x + ui.s(4), y - lineH * 0.5f, at.w - ui.s(8), lineH}, 0.0f, Color{255, 255, 255, 14});
         const std::string name = std::to_string(r.index) + " · " + pointName(r.from, true) + " → " + pointName(r.to, false);
         ui.label(ui.elide(name, FontFace::Body, fs, nameRoom), {x, y}, fs, r.first ? th.textDim : th.text, Align::Left, FontFace::Body, VAlign::Middle);
         if (r.time >= 0.0f)
@@ -878,6 +884,7 @@ void TrainingSession::drawChainPanel(UIContext& ui, const GameWorld& w, std::vec
 }
 
 void TrainingSession::drawToast(UIContext& ui, std::vector<Rect>& keep) {
+    HudArt art(ui.r(), ui.app().resources());
     if (toasts_.empty()) return;
     const UITheme& th = ui.theme();
     const Toast& t = toasts_.back();
@@ -892,8 +899,8 @@ void TrainingSession::drawToast(UIContext& ui, std::vector<Rect>& keep) {
     drawn_.push_back(at);
     const float alpha = std::clamp((3.2f - t.t) / 0.4f, 0.0f, 1.0f);
     const Color edge = t.gold ? kGold : th.accent;
-    ui.r().fillRoundedRect(at, ui.s(10), Color{24, 18, 4, static_cast<uint8_t>((t.gold ? 230 : 200) * alpha)});
-    ui.r().drawRoundedRect(at, ui.s(10), edge.withAlpha(static_cast<uint8_t>(220 * alpha)), std::max(1.0f, ui.s(2.0f)));
+    art.panel(at, ui.s(10), Color{24, 18, 4, static_cast<uint8_t>((t.gold ? 230 : 200) * alpha)});
+    art.rim(at, ui.s(10), edge.withAlpha(static_cast<uint8_t>(220 * alpha)), std::max(1.0f, ui.s(2.0f)));
     ui.label(ui.elide(t.title, FontFace::Title, tf, bw - pad * 2), {at.x + pad, at.y + pad + ui.s(tf) * 0.55f}, tf,
              (t.gold ? kGold : th.text).withAlpha(static_cast<uint8_t>(255 * alpha)), Align::Left, FontFace::Title, VAlign::Middle);
     if (!t.line.empty())

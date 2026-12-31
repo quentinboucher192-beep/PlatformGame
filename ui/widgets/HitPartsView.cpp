@@ -850,7 +850,6 @@ float HitStage::controlsHeight(UIContext& ui, float w) const {
 }
 
 float HitStage::controls(UIContext& ui, const std::string& id, float x, float y, float w) {
-    Renderer& r = ui.r();
     float h = 0.0f;
     const std::vector<BarItem> items = barItems(ui, frames_, x, y, w, h);
     const float px = ui.s(fz(ui, 13));

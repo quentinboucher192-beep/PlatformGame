@@ -12,6 +12,8 @@
 #include <set>
 #include <unordered_map>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -547,22 +549,23 @@ void wrapped(UIContext& ui, const std::string& t, const Rect& box, float size, C
 }
 
 void drawArrow(UIContext& ui, const Rect& a, Color c) {
+    HudArt art(ui.r(), ui.app().resources());
     const Vec2 m = a.center();
     const float w = a.w * 0.6f, h = a.h * 0.5f;
     const float bar = std::max(1.0f, ui.s(4) * std::min(1.0f, a.h / ui.s(24)));
-    ui.r().fillRect({m.x - w * 0.5f, m.y - bar * 0.5f, w * 0.6f, bar}, c);
-    ui.r().fillTriangle({m.x + w * 0.1f, m.y - h * 0.5f}, {m.x + w * 0.5f, m.y}, {m.x + w * 0.1f, m.y + h * 0.5f}, c);
+    art.flat({m.x - w * 0.5f, m.y - bar * 0.5f, w * 0.6f, bar}, 0.0f, c);
+    art.spike({m.x + w * 0.1f, m.y}, {m.x + w * 0.5f, m.y}, h, c);
 }
 
 /// Installed: a check mark in a round plate (the font has no « ✓ »).
 void drawTick(UIContext& ui, const Rect& b, Color c) {
-    Renderer& r = ui.r();
-    r.fillRoundedRect(b, b.h * 0.5f, c.withAlpha(45));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(b, b.h * 0.5f, c.withAlpha(45));
     const float u = b.w / 20.0f;
     const Vec2 o = b.center();
     const float th = std::max(1.5f, 2.4f * u);
-    r.drawLine({o.x - 5.0f * u, o.y + 0.5f * u}, {o.x - 1.5f * u, o.y + 4.0f * u}, c, th);
-    r.drawLine({o.x - 1.5f * u, o.y + 4.0f * u}, {o.x + 5.5f * u, o.y - 4.5f * u}, c, th);
+    art.line({o.x - 5.0f * u, o.y + 0.5f * u}, {o.x - 1.5f * u, o.y + 4.0f * u}, th, c);
+    art.line({o.x - 1.5f * u, o.y + 4.0f * u}, {o.x + 5.5f * u, o.y - 4.5f * u}, th, c);
 }
 
 class AssetUpdateScene : public Scene {
@@ -594,6 +597,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         pictures_.pump(g_.app.renderer());
         const Status st = status();
         if (!st.ent) body_ = Body::Textures;
@@ -619,8 +623,7 @@ public:
         const assetupdate::Layout L = assetupdate::layout(ui, t, firstRow);
         firstRow = L.firstRow;
 
-        Renderer& r = ui.r();
-        r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{6, 8, 20, 215});
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{6, 8, 20, 215});
         cframe::panel(ui, L.panel, true, 14);
         drawIcon(ui, L.icon);
         ui.label(t.title, {L.title.x, L.title.center().y}, L.titleSize, ui.theme().text, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -638,8 +641,8 @@ public:
         }
 
         // The card: the entity or the file chosen.
-        r.fillRoundedRect(L.card, ui.s(10), Color{10, 16, 34, 220});
-        r.drawRoundedRect(L.card, ui.s(10), ui.theme().border, ui.s(1));
+        art.panel(L.card, ui.s(10), Color{10, 16, 34, 220});
+        art.rim(L.card, ui.s(10), ui.theme().border, ui.s(1));
         if (t.body == Body::Entities) drawEntityCard(ui, t, L);
         else drawTexturesCard(ui, t, L);
 
@@ -653,8 +656,8 @@ public:
             const bool focused = ui.focused(id);
             if (focused && R.index != selected) selected = R.index;
             const bool sel = R.index == selected;
-            r.fillRoundedRect(R.box, ui.s(8), sel ? Color{57, 240, 216, 34} : (hovered ? Color{255, 255, 255, 14} : Color{255, 255, 255, 6}));
-            if (sel || focused) r.drawRoundedRect(R.box, ui.s(8), ui.theme().accent.withAlpha(focused ? 230 : 140), ui.s(focused ? 2.0f : 1.0f));
+            art.panel(R.box, ui.s(8), sel ? Color{57, 240, 216, 34} : (hovered ? Color{255, 255, 255, 14} : Color{255, 255, 255, 6}));
+            if (sel || focused) art.rim(R.box, ui.s(8), ui.theme().accent.withAlpha(focused ? 230 : 140), ui.s(focused ? 2.0f : 1.0f));
             if (R.thumb.w > 0 && t.body == Body::Textures) {
                 const Item& it = g_.assetOverrides.items()[static_cast<size_t>(R.index)];
                 const fs::path& thumbFile = it.after.empty() ? it.before : it.after;
@@ -699,14 +702,14 @@ public:
                  FontFace::Body, VAlign::Middle);
         if (L.amount.w > 0)
             ui.label(t.amount, {L.amount.right(), L.amount.center().y}, L.amountSize, ui.theme().accent, Align::Right, FontFace::Bold, VAlign::Middle);
-        r.fillRoundedRect(L.bar, L.bar.h * 0.5f, Color{18, 26, 50, 255});
+        art.panel(L.bar, L.bar.h * 0.5f, Color{18, 26, 50, 255});
         const float f = std::clamp(t.fraction, 0.0f, 1.0f);
         if (f > 0.0f) {
             Rect fill = L.bar;
             fill.w = std::max(L.bar.h, L.bar.w * f);
-            r.fillRoundedRect(fill, L.bar.h * 0.5f, (t.stepDanger ? ui.theme().danger : ui.theme().accent).withAlpha(220));
+            art.panel(fill, L.bar.h * 0.5f, (t.stepDanger ? ui.theme().danger : ui.theme().accent).withAlpha(220));
         }
-        r.drawRoundedRect(L.bar, L.bar.h * 0.5f, ui.theme().accent.withAlpha(150), ui.s(1.5f));
+        art.rim(L.bar, L.bar.h * 0.5f, ui.theme().accent.withAlpha(150), ui.s(1.5f));
 
         // Footer: « Continuer », or « Réessayer » and « Jouer avec l'ancienne version ».
         wrapped(ui, t.footer, L.footer, L.footerSize, ui.theme().textDim);
@@ -1005,7 +1008,7 @@ private:
     }
 
     void drawEntityCard(UIContext& ui, const assetupdate::Texts& t, const assetupdate::Layout& L) {
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const assetupdate::EntityCard& e = t.entity;
         const Color text = ui.theme().text, dim = ui.theme().textDim, accent = ui.theme().accent;
         {
@@ -1026,8 +1029,7 @@ private:
             const assetupdate::Stat& st = e.stats[static_cast<size_t>(S.index)];
             const float cy = S.label.center().y;
             if (st.changed)
-                r.fillRoundedRect({S.label.x - ui.s(6), S.label.y + ui.s(1), S.after.right() - S.label.x + ui.s(10), S.label.h - ui.s(2)}, ui.s(6),
-                                  Color{57, 240, 216, 24});
+                art.panel({S.label.x - ui.s(6), S.label.y + ui.s(1), S.after.right() - S.label.x + ui.s(10), S.label.h - ui.s(2)}, ui.s(6), Color{57, 240, 216, 24});
             // A changed value lit, an unchanged one dim (a new entity: every value as it comes, nothing to compare).
             const Color main = st.changed || !e.comparable ? text : dim;
             ui.label(S.labelShown, {S.label.x, cy}, L.statSize, main, Align::Left, FontFace::Body, VAlign::Middle);
@@ -1039,7 +1041,7 @@ private:
         wrapped(ui, e.other, L.other, L.otherSize, dim);
         if (L.recordsHead.h > 0) {
             const float lineY = L.recordsHead.y - ui.s(5);
-            r.fillRect({L.card.x + ui.s(16), lineY, L.card.w - ui.s(32), std::max(1.0f, ui.s(1))}, ui.theme().border);
+            art.flat({L.card.x + ui.s(16), lineY, L.card.w - ui.s(32), std::max(1.0f, ui.s(1))}, 0.0f, ui.theme().border);
             ui.label(L.recordsHeadShown, {L.recordsHead.x, L.recordsHead.center().y}, L.recordsSize, text, Align::Left, FontFace::Body, VAlign::Middle);
             ui.label(L.recordsValueShown, {L.recordsValue.x, L.recordsValue.center().y}, L.recordsSize, e.recordsReset ? ui.theme().warm : ui.theme().success,
                      Align::Left, FontFace::Bold, VAlign::Middle);
@@ -1233,13 +1235,13 @@ private:
     /// A picture fitted in `box` over a checkerboard (pixel art enlarged by whole steps); `waiting` written in its place
     /// while there is none.
     static void drawPicture(UIContext& ui, const Rect& box, const Texture* tex, const std::string& waiting, bool lit, bool small = false) {
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const float cell = ui.s(small ? 6.0f : 12.0f);
         r.pushClip(box);
         for (float yy = box.y, ry = 0; yy < box.bottom(); yy += cell, ++ry)
             for (float xx = box.x, rx = 0; xx < box.right(); xx += cell, ++rx)
-                r.fillRect({xx, yy, std::min(cell, box.right() - xx), std::min(cell, box.bottom() - yy)},
-                           (static_cast<int>(rx + ry) % 2 == 0) ? Color{20, 28, 54, 255} : Color{29, 39, 71, 255});
+                art.flat({xx, yy, std::min(cell, box.right() - xx), std::min(cell, box.bottom() - yy)}, 0.0f, (static_cast<int>(rx + ry) % 2 == 0) ? Color{20, 28, 54, 255} : Color{29, 39, 71, 255});
         if (tex && tex->width() > 0 && tex->height() > 0) {
             const float m = ui.s(small ? 2.0f : 8.0f);
             const float k = std::min((box.w - 2 * m) / static_cast<float>(tex->width()), (box.h - 2 * m) / static_cast<float>(tex->height()));
@@ -1252,19 +1254,18 @@ private:
                      VAlign::Middle);
         }
         r.popClip();
-        r.drawRoundedRect(box, ui.s(small ? 4.0f : 6.0f), lit ? ui.theme().accent.withAlpha(200) : ui.theme().border, ui.s(lit ? 2.0f : 1.0f));
+        art.rim(box, ui.s(small ? 4.0f : 6.0f), lit ? ui.theme().accent.withAlpha(200) : ui.theme().border, ui.s(lit ? 2.0f : 1.0f));
     }
 
     /// The header's mark: a picture (a hill and a sun) in a rounded frame.
     static void drawIcon(UIContext& ui, const Rect& b) {
-        Renderer& r = ui.r();
-        r.fillRoundedRect(b, ui.s(10), Color{57, 240, 216, 30});
-        r.drawRoundedRect(b, ui.s(10), ui.theme().accent.withAlpha(200), ui.s(1.5f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(b, ui.s(10), Color{57, 240, 216, 30});
+        art.rim(b, ui.s(10), ui.theme().accent.withAlpha(200), ui.s(1.5f));
         const Rect in{b.x + b.w * 0.22f, b.y + b.h * 0.26f, b.w * 0.56f, b.h * 0.48f};
-        r.drawRoundedRect(in, ui.s(3), ui.theme().accent, ui.s(1.5f));
-        r.fillTriangle({in.x + in.w * 0.08f, in.bottom() - ui.s(3)}, {in.x + in.w * 0.42f, in.y + in.h * 0.38f}, {in.x + in.w * 0.76f, in.bottom() - ui.s(3)},
-                       ui.theme().accent);
-        r.fillRect({in.x + in.w * 0.68f, in.y + in.h * 0.18f, in.w * 0.16f, in.w * 0.16f}, ui.theme().warm);
+        art.rim(in, ui.s(3), ui.theme().accent, ui.s(1.5f));
+        art.spike({in.x + in.w * 0.42f, in.bottom() - ui.s(3)}, {in.x + in.w * 0.42f, in.y + in.h * 0.38f}, in.w * 0.68f, ui.theme().accent);
+        art.flat({in.x + in.w * 0.68f, in.y + in.h * 0.18f, in.w * 0.16f, in.w * 0.16f}, 0.0f, ui.theme().warm);
     }
 
     GameServices& g_;

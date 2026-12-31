@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/screens/Navigation.h"
 
@@ -69,28 +71,28 @@ void button(GameServices& g, const std::string& name, const Rect& r, const Repla
 
 void icon(GameServices& g, const std::string& name, const Rect& r, const ReplayDownloadRequest& req, bool enabled) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const ReplayDownloads::State s = g.replayDownloads.state(req.meta.id);
     UIContext::ButtonStyle st;
     st.small = true;
     st.enabled = enabled && !req.meta.id.empty();
     st.selected = s == ReplayDownloads::State::Done;
     if (ui.button(name, r, "", st)) activate(g, s, req);
-    Renderer& rd = ui.r();
     const Vec2 c = r.center();
     const float u = std::min(r.w, r.h) / 28.0f;  // the glyph follows the button's size
     const Color col = !st.enabled ? ui.theme().textDim : s == ReplayDownloads::State::Done ? ui.theme().success : ui.theme().accent;
     if (s == ReplayDownloads::State::Busy) {
         // Three dots, one lit after the other.
         int lit = static_cast<int>(std::fmod(ui.time() * 3.0f, 3.0f));
-        for (int i = 0; i < 3; ++i) rd.fillCircle({c.x + (static_cast<float>(i) - 1.0f) * 6.0f * u, c.y}, 2.2f * u, col.withAlphaF(i == lit ? 1.0f : 0.35f));
+        for (int i = 0; i < 3; ++i) art.dot({c.x + (static_cast<float>(i) - 1.0f) * 6.0f * u, c.y}, 2.2f * u, col.withAlphaF(i == lit ? 1.0f : 0.35f));
     } else if (s == ReplayDownloads::State::Done) {
-        rd.drawLine({c.x - 6.5f * u, c.y + 0.5f * u}, {c.x - 2.0f * u, c.y + 5.0f * u}, col, std::max(1.5f, 2.4f * u));
-        rd.drawLine({c.x - 2.0f * u, c.y + 5.0f * u}, {c.x + 7.0f * u, c.y - 5.5f * u}, col, std::max(1.5f, 2.4f * u));
+        art.line({c.x - 6.5f * u, c.y + 0.5f * u}, {c.x - 2.0f * u, c.y + 5.0f * u}, std::max(1.5f, 2.4f * u), col);
+        art.line({c.x - 2.0f * u, c.y + 5.0f * u}, {c.x + 7.0f * u, c.y - 5.5f * u}, std::max(1.5f, 2.4f * u), col);
     } else {
         // An arrow down onto a tray.
-        rd.fillRect({c.x - 1.3f * u, c.y - 8.0f * u, 2.6f * u, 7.5f * u}, col);
-        rd.fillTriangle({c.x - 5.5f * u, c.y - 1.0f * u}, {c.x + 5.5f * u, c.y - 1.0f * u}, {c.x, c.y + 4.5f * u}, col);
-        rd.fillRect({c.x - 7.0f * u, c.y + 6.5f * u, 14.0f * u, 2.0f * u}, col);
+        art.flat({c.x - 1.3f * u, c.y - 8.0f * u, 2.6f * u, 7.5f * u}, 0.0f, col);
+        art.spike({c.x, c.y - 1.0f * u}, {c.x, c.y + 4.5f * u}, 11.0f * u, col);
+        art.flat({c.x - 7.0f * u, c.y + 6.5f * u, 14.0f * u, 2.0f * u}, 0.0f, col);
     }
     if (ui.mouseOver(r) || ui.focused(name)) {
         Tip& t = tip();
@@ -104,6 +106,7 @@ void icon(GameServices& g, const std::string& name, const Rect& r, const ReplayD
 
 void drawTip(GameServices& g) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Tip& t = tip();
     if (t.stamp != ui.time() || t.text.empty()) return;
     t.stamp = -1.0f;
@@ -118,8 +121,8 @@ void drawTip(GameServices& g) {
     if (box.bottom() > H - ui.s(8)) box.y = t.anchor.y - ui.s(8) - h;
     box.y = std::clamp(box.y, ui.s(8), std::max(ui.s(8), H - h - ui.s(8)));
     box.x = std::clamp(box.x, ui.s(8), std::max(ui.s(8), W - w - ui.s(8)));
-    ui.r().fillRoundedRect(box, ui.s(10), Color{10, 15, 32, 250});
-    ui.r().drawRoundedRect(box, ui.s(10), ui.theme().accent.withAlphaF(0.8f), std::max(1.0f, ui.s(1.4f)));
+    art.panel(box, ui.s(10), Color{10, 15, 32, 250});
+    art.rim(box, ui.s(10), ui.theme().accent.withAlphaF(0.8f), std::max(1.0f, ui.s(1.4f)));
     ui.labelWrapped(t.text, {box.x + pad, box.y + pad}, inner, fs, ui.theme().text);
 }
 

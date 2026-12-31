@@ -51,6 +51,11 @@ cleared one, the diamond of a checkpoint) is drawn with these frames. Display on
                      2.4 px rim (the rating stars)
   The frame of the extreme difficulty (ui/widgets/ExtremeFrame.cpp):
     flamme           a tongue of fire pointing up (its tip at y 4, its base 40 px wide at y 60), brighter on its axis
+  halo               a glow around a box (9-slice of border 16): clear in its middle, fading from the box's edge out
+  rai                a ray of light, a wedge from its source (y 60) to the frame's top (64 px wide), fading out
+  blason_shield, blason_diamond, blason_hexagon: a clan's emblem shapes (Clans.cpp shapeOutline at radius 30), shaded
+  etoile4            a four-pointed star (tips at radius 30 on the axes, hollows at 0.38), shaded (the gifts)
+  atmosphere         the rim of light of the online globe (radius 28): clear at 0.94 R, brightest at 1.005 R, clear at 1.075 R
 
 Deterministic (fixed seeds, no clock). Run from the repository root:
     python3 tools/assetgen/hud_parts.py                    # writes assets/ui/hud_parts.png and its animation set
@@ -81,7 +86,7 @@ ORDER = [
     "croix", "losange", "etincelle", "badge_hex", "badge_fond", "sym_crown", "sym_skull", "sym_flame",
     "sym_flame_coeur", "sym_snowflake", "sym_eye", "sym_star", "gemme", "pointe",
 ] + ["arc%d_%d" % (t, span) for t in (1, 2, 3) for span in (10, 20, 30, 45, 60, 75, 90)] + [
-    "chanfrein", "chanfrein_rampe", "chanfrein_bord", "losange_plat", "losange_bord", "bande", "etoile", "etoile_bord", "flamme",
+    "chanfrein", "chanfrein_rampe", "chanfrein_bord", "losange_plat", "losange_bord", "bande", "etoile", "etoile_bord", "flamme", "halo", "rai", "blason_shield", "blason_diamond", "blason_hexagon", "atmosphere", "etoile4",
 ]
 
 
@@ -565,6 +570,61 @@ def flamme(fr):
     return np.clip(lum, 0, 1), a
 
 
+def halo(fr):
+    """A glow around a box: a 9-slice of border 16 whose middle is clear; from the box's edge (the middle cell's
+    border) it fades out to the frame's edge."""
+    qx = np.maximum(np.abs(fr.x - 32.0) - 16.0, 0.0)
+    qy = np.maximum(np.abs(fr.y - 32.0) - 16.0, 0.0)
+    d = np.hypot(qx, qy)
+    inside_box = (np.abs(fr.x - 32.0) < 16.0) & (np.abs(fr.y - 32.0) < 16.0)
+    a = np.where(inside_box, 0.0, np.clip(1.0 - d / 16.0, 0.0, 1.0) ** 1.6)
+    return np.ones_like(a), a
+
+
+def rai(fr):
+    """A ray of light: a wedge from its source (y 60, narrow) widening to the frame's top (64 px wide), opaque at its
+    source and fading out to its end, its sides soft."""
+    s = np.clip((60.0 - fr.y) / 56.0, 0.0, 1.0)          # 0 at the source, 1 at the end
+    hw = 1.0 + 31.0 * s
+    side = 1.0 - sstep(0.55, 1.0, np.abs(fr.x - 32.0) / hw)
+    a = side * (1.0 - s) ** 1.3 * (fr.y <= 61.0)
+    return np.ones_like(a), a
+
+
+def blason(points):
+    """A clan's emblem shape (game/online/Clans.cpp shapeOutline at radius 30 about the frame's centre), shaded."""
+    pts = [(32 + x * 30, 32 + y * 30) for x, y in points]
+
+    def make(fr):
+        d = polygon(fr, pts)
+        lum = 1.0 - 0.22 * sstep(4, 60, fr.y) - 0.1 * sstep(-3.0, 0.0, d)
+        return np.clip(lum, 0, 1), inside(d)
+    return make
+
+
+BLASON_SHIELD = [(-0.8, -0.85), (0.8, -0.85), (0.8, 0.1), (0.0, 0.95), (-0.8, 0.1)]
+BLASON_DIAMOND = [(0.0, -1.0), (0.72, 0.0), (0.0, 1.0), (-0.72, 0.0)]
+BLASON_HEXAGON = [(math.cos(-math.pi / 2 + i * math.pi / 3), math.sin(-math.pi / 2 + i * math.pi / 3)) for i in range(6)]
+
+
+def atmosphere(fr):
+    """The rim of light of a globe of radius 28 (the frame's 64 px for 2.29 radii): clear at 0.94 of its radius,
+    brightest at 1.005, clear again at 1.075."""
+    rr = np.hypot(fr.x - 32.0, fr.y - 32.0) / 28.0
+    up = np.clip((rr - 0.94) / (1.005 - 0.94), 0.0, 1.0)
+    down = np.clip((1.075 - rr) / (1.075 - 1.005), 0.0, 1.0)
+    a = np.where(rr < 1.005, up, down)
+    return np.ones_like(a), a
+
+
+def etoile4(fr):
+    """A four-pointed star (tips at radius 30 on the axes, its hollows at 0.38 of it), shaded."""
+    pts = [(32 + math.cos(i * math.pi / 4) * (30 if i % 2 == 0 else 30 * 0.38),
+            32 + math.sin(i * math.pi / 4) * (30 if i % 2 == 0 else 30 * 0.38)) for i in range(8)]
+    lum = 1.0 - 0.2 * sstep(6, 58, fr.y)
+    return lum, inside(polygon(fr, pts))
+
+
 MAKERS = {
     "plaque": plaque, "reflet": reflet, "bord_1": bord(1.5), "bord_2": bord(2.5), "bord_3": bord(4.0), "bord_4": bord(6.0),
     "jauge": jauge, "jauge_haut": jauge_haut, "plein": plein, "rampe_plein": rampe_plein, "rampe": rampe,
@@ -580,7 +640,9 @@ for _t, _th in ((1, 1.5), (2, 3.0), (3, 6.0)):
         MAKERS["arc%d_%d" % (_t, _span)] = arc(_span, _th)
 MAKERS.update({"chanfrein": chanfrein, "chanfrein_rampe": chanfrein_rampe, "chanfrein_bord": chanfrein_bord,
                "losange_plat": losange_plat, "losange_bord": losange_bord, "bande": bande, "etoile": etoile,
-               "etoile_bord": etoile_bord, "flamme": flamme})
+               "etoile_bord": etoile_bord, "flamme": flamme, "halo": halo, "rai": rai, "blason_shield": blason(BLASON_SHIELD),
+               "blason_diamond": blason(BLASON_DIAMOND), "blason_hexagon": blason(BLASON_HEXAGON),
+               "atmosphere": atmosphere, "etoile4": etoile4})
 assert list(MAKERS) == ORDER
 
 

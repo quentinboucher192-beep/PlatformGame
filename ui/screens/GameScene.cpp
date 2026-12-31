@@ -1,4 +1,6 @@
 #include "game/outremonde/FormesMonde.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/GameScene.h"
 #include "CosmicVersion.h"
 
@@ -988,9 +990,10 @@ void GameScene::prepareSpare() {
 
 void GameScene::drawPreroll() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const float W = ui.screenW(), H = ui.screenH();
-    ui.r().fillRect({0, 0, W, H}, Color{6, 9, 20, 255});
+    art.flat({0, 0, W, H}, 0.0f, Color{6, 9, 20, 255});
     const float room = std::min(W - ui.s(80), ui.s(900)), x = W * 0.5f - room * 0.5f;
     // 2.117: a launched start is prepared the same way, up to 1 s before the checkpoint.
     const bool launch = launchReplay_ != nullptr && opt_.trainingLaunchFrom.has_value();
@@ -1010,9 +1013,9 @@ void GameScene::drawPreroll() {
     ui.labelWrapped(sub, {x, y}, room, sf, th.textDim);
     y += sz.y + ui.s(20);
     const Rect bar{x, y, room, ui.s(10)};
-    ui.r().fillRoundedRect(bar, bar.h * 0.5f, th.textDim.withAlpha(60));
+    art.panel(bar, bar.h * 0.5f, th.textDim.withAlpha(60));
     const float p = preroll_ ? preroll_->progress() : 1.0f;
-    if (p > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * p), bar.h}, bar.h * 0.5f, th.accent);
+    if (p > 0.0f) art.panel({bar.x, bar.y, std::max(bar.h, bar.w * p), bar.h}, bar.h * 0.5f, th.accent);
     Glyphs::drawHint(ui, Action::MenuBack, "Retour", {x, y + ui.s(48)}, ui.s(28));
 }
 
@@ -2427,11 +2430,12 @@ std::vector<outremonde::Fiche> GameScene::outremondeBestiaire() const {
 }
 
 void GameScene::render(float alpha) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& r = g_.app.renderer();
     g_.ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
     bannerOk_ = false;  // set again at the end of a frame of play
     if (loadFailed_ || !world_) {
-        r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, {8, 10, 20, 255});
+        art.flat({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, 0.0f, {8, 10, 20, 255});
         g_.ui.label("Impossible de charger le niveau", {g_.ui.screenW() * 0.5f, g_.ui.screenH() * 0.42f}, 40,
                     g_.ui.theme().danger, Align::Center, FontFace::Title, VAlign::Middle);
         g_.ui.label(loadError_, {g_.ui.screenW() * 0.5f, g_.ui.screenH() * 0.5f}, 24, g_.ui.theme().text, Align::Center,
@@ -2444,7 +2448,7 @@ void GameScene::render(float alpha) {
     }
     if (ended_ && opt_.outremondeEssai && world_->state() == WorldState::Completed) {
         // L'Antichambre finished: black under its film while it closes (an outro skipped has no black of its own).
-        r.fillRect({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, {0, 0, 0, 255});
+        art.flat({0, 0, static_cast<float>(r.width()), static_cast<float>(r.height())}, 0.0f, {0, 0, 0, 255});
         return;
     }
     // A world that waits (a card, a story, a choice) is shown where it stopped: no interpolation
@@ -2655,6 +2659,7 @@ void GameScene::drawTutorialWorld(const WorldView& view, float /*alpha*/) {
 
 void GameScene::drawTrainingBanner() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const float W = ui.screenW();
     const bool practice = !opt_.bossTraining && !opt_.training && world_ && world_->practiceRespawn();
     if (opt_.bossTraining || practice) {
@@ -2675,8 +2680,8 @@ void GameScene::drawTrainingBanner() {
             kw = ui.text().measure(keys, FontFace::Body, ui.s(fs)).x;
         }
         Rect pill{ui.s(16), ui.screenH() - ui.s(16) - ui.s(fs + 18), std::min(room, tw + kw + ui.s(52)), ui.s(fs + 18)};
-        ui.r().fillRoundedRect(pill, pill.h * 0.5f, Color{8, 12, 26, 215});
-        ui.r().drawRoundedRect(pill, pill.h * 0.5f, ui.theme().warm.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
+        art.panel(pill, pill.h * 0.5f, Color{8, 12, 26, 215});
+        art.rim(pill, pill.h * 0.5f, ui.theme().warm.withAlpha(170), std::max(1.0f, ui.s(1.5f)));
         Vec2 ts = ui.label(ui.elide(tag, FontFace::Bold, fs, pill.w - ui.s(28)), {pill.x + ui.s(14), pill.center().y}, fs, ui.theme().warm,
                            Align::Left, FontFace::Bold, VAlign::Middle);
         float kx = pill.x + ui.s(14) + ts.x + ui.s(24);
@@ -2773,8 +2778,8 @@ void GameScene::drawTrainingBanner() {
         if (bannerShown()) drawLaunchBanner(b);
         return;
     }
-    ui.r().fillRoundedRect(b, ui.s(14), Color{8, 12, 26, 225});
-    ui.r().drawRoundedRect(b, ui.s(14), ui.theme().accent.withAlpha(140), ui.s(2));
+    art.panel(b, ui.s(14), Color{8, 12, 26, 225});
+    art.rim(b, ui.s(14), ui.theme().accent.withAlpha(140), ui.s(2));
     const float room = b.w - ui.s(40);
     if (segmentTime_ < 0.0f) {
         std::string miss = entryMissed_ ? "Entrée du segment non vue : essai non compté" : "Essai manqué : on recommence";
@@ -2817,6 +2822,7 @@ void GameScene::drawLaunchBanner(const Rect& place) {
     // the attempt's banner (kept clear by the other panels), each text measured to its room.
     if (!launch_ || !world_) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const bool before = launch_->launching();
     const float fade = before ? 1.0f : std::clamp((kHandedShown - handedFor_) / 0.3f, 0.0f, 1.0f);
@@ -2845,17 +2851,17 @@ void GameScene::drawLaunchBanner(const Rect& place) {
     const Rect r = Rect::fromCenter({place.center().x, place.center().y}, {w, std::min(height(), place.h)});
     trainingBannerRect_ = r;  // the others keep clear of it
     const Color edge = before ? th.warm : th.success;
-    ui.r().fillRoundedRect(r, ui.s(14), Color{8, 12, 26, static_cast<uint8_t>(225 * fade)});
-    ui.r().drawRoundedRect(r, ui.s(14), edge.withAlpha(static_cast<uint8_t>(200 * fade)), ui.s(2));
+    art.panel(r, ui.s(14), Color{8, 12, 26, static_cast<uint8_t>(225 * fade)});
+    art.rim(r, ui.s(14), edge.withAlpha(static_cast<uint8_t>(200 * fade)), ui.s(2));
     float y = r.y + pad + titleH * 0.5f;
     ui.label(title, {r.center().x, y}, tf, edge.withAlpha(static_cast<uint8_t>(255 * fade)), Align::Center, FontFace::Title, VAlign::Middle);
     y += titleH * 0.5f + gap;
     if (before) {
         // The second left: a bar that empties as the checkpoint comes.
         const Rect bar{r.x + pad, y, room, barH};
-        ui.r().fillRoundedRect(bar, barH * 0.5f, th.textDim.withAlpha(60));
+        art.panel(bar, barH * 0.5f, th.textDim.withAlpha(60));
         const float left = launch_->remaining(*world_) / kLaunchSeconds;
-        if (left > 0.0f) ui.r().fillRoundedRect({bar.x, bar.y, std::max(barH, bar.w * left), barH}, barH * 0.5f, th.warm);
+        if (left > 0.0f) art.panel({bar.x, bar.y, std::max(barH, bar.w * left), barH}, barH * 0.5f, th.warm);
         y += barH + gap;
     }
     ui.label(ui.elide(line, FontFace::Body, lf, room), {r.center().x, y + lineH * 0.5f}, lf, th.text.withAlpha(static_cast<uint8_t>(235 * fade)),
@@ -2867,6 +2873,7 @@ void GameScene::drawTrainingRefs(const Rect& tagRect, const Rect& banner) {
     // in full runs, its duration in my record, my best training time. Placed where no HUD
     // element is (the HUD layout can be moved), never under the attempt's banner.
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const float W = ui.screenW(), H = ui.screenH();
     const float fs = std::max(15.0f, 11.5f / ui.s(1.0f));
@@ -2932,8 +2939,8 @@ void GameScene::drawTrainingRefs(const Rect& tagRect, const Rect& banner) {
         if (overlap <= 0.0f) break;
     }
     trainingRefsRect_ = at;
-    ui.r().fillRoundedRect(at, ui.s(10), Color{8, 12, 26, 200});
-    ui.r().drawRoundedRect(at, ui.s(10), th.warm.withAlpha(110), std::max(1.0f, ui.s(1.5f)));
+    art.panel(at, ui.s(10), Color{8, 12, 26, 200});
+    art.rim(at, ui.s(10), th.warm.withAlpha(110), std::max(1.0f, ui.s(1.5f)));
     float y = at.y + pad + lineH * 0.5f;
     const float labelRoom = at.w - pad * 2 - gap - vw;
     for (size_t i = 0; i < 4; ++i) {
@@ -2980,6 +2987,7 @@ void GameScene::endBossTraining(bool won) {
 void GameScene::renderDebug() {
     if (!world_) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const Player& p = world_->player();
     int alive = 0;
     for (const auto& e : world_->enemies()) alive += e->alive() ? 1 : 0;
@@ -2998,7 +3006,7 @@ void GameScene::renderDebug() {
     for (const auto& e : world_->enemies())
         if (e->alive() && distance(e->center(), p.center()) < 300.0f) lines.push_back("  " + e->debugInfo());
     float y = ui.screenH() * 0.30f;
-    ui.r().fillRect({ui.s(10), y - ui.s(8), ui.s(720), ui.s(26) * lines.size() + ui.s(16)}, {0, 0, 0, 170});
+    art.flat({ui.s(10), y - ui.s(8), ui.s(720), ui.s(26) * lines.size() + ui.s(16)}, 0.0f, {0, 0, 0, 170});
     for (const auto& l : lines) {
         ui.label(l, {ui.s(20), y}, 19, {180, 255, 220, 255});
         y += ui.s(26);

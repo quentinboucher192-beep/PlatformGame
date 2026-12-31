@@ -4,6 +4,7 @@
 #include <cmath>
 #include <tuple>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
@@ -257,11 +258,11 @@ Keys handleKeys(UIContext& ui, const InputManager& in, raidchat::Chat& c, View& 
 
 Sent draw(UIContext& ui, raidchat::Chat& c, View& v, const Rect& area, float k, const RaidChatSettings& st, const Look& look, float clock,
           bool chatShown, bool interactive) {
+              HudArt art(ui.r(), ui.app().resources());
     Sent sent;
     v.pill = {};
     v.drawn = {};
     if (area.w <= ui.s(60) || area.h <= ui.s(40)) return sent;
-    Renderer& r = ui.r();
     ui.pushId("chat");
     const Layout L = layout(ui, area, k, c.open, look, c.channel);
     if (!c.open) {
@@ -293,8 +294,7 @@ Sent draw(UIContext& ui, raidchat::Chat& c, View& v, const Rect& area, float k, 
                 float right = 0.0f;
                 for (const Piece& p : vis[j]) right = std::max(right, p.x + p.w);
                 const float a = alphas[m];
-                r.fillRect({L.lines.x, y, std::min(L.lines.w, right + ui.s(12) * k), L.lineH},
-                           Color{6, 8, 20, 255}.withAlphaF(std::clamp(st.opacity, 0.0f, 1.0f) * a));
+                art.flat({L.lines.x, y, std::min(L.lines.w, right + ui.s(12) * k), L.lineH}, 0.0f, Color{6, 8, 20, 255}.withAlphaF(std::clamp(st.opacity, 0.0f, 1.0f) * a));
                 for (const Piece& p : vis[j])
                     ui.label(p.text, {L.lines.x + ui.s(6) * k + p.x, y + L.lineH * 0.5f}, L.font, p.color.withAlphaF(a * p.color.a / 255.0f), Align::Left,
                              p.face, VAlign::Middle);
@@ -307,8 +307,8 @@ Sent draw(UIContext& ui, raidchat::Chat& c, View& v, const Rect& area, float k, 
             v.focusPending = View::Focus::Field;
             v.follow = true;
         }
-        r.fillRoundedRect(L.pill, ui.s(6) * k, Color{11, 10, 20, static_cast<uint8_t>(hover ? 235 : 170)});
-        r.drawRoundedRect(L.pill, ui.s(6) * k, channelColor(c.channel).withAlpha(hover ? 200 : 90), std::max(1.0f, ui.s(1)));
+        art.panel(L.pill, ui.s(6) * k, Color{11, 10, 20, static_cast<uint8_t>(hover ? 235 : 170)});
+        art.rim(L.pill, ui.s(6) * k, channelColor(c.channel).withAlpha(hover ? 200 : 90), std::max(1.0f, ui.s(1)));
         {
             const std::string t = look.openKey.empty() ? std::string("Chat") : "Chat · " + look.openKey;
             fit(ui, t, {L.pill.x + ui.s(10) * k, L.pill.center().y}, 14.0f * k, L.pill.w - ui.s(20) * k, hover ? kText : kDim, FontFace::Bold);
@@ -319,8 +319,8 @@ Sent draw(UIContext& ui, raidchat::Chat& c, View& v, const Rect& area, float k, 
     }
     v.drawn = area;
     // Open: its panel (the game goes on under it: nothing of it shows through its texts).
-    r.fillRoundedRect(area, ui.s(8) * k, kPanelFill.withAlphaF(std::max(0.88f, st.opacity)));
-    r.drawRoundedRect(area, ui.s(8) * k, channelColor(c.channel).withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+    art.panel(area, ui.s(8) * k, kPanelFill.withAlphaF(std::max(0.88f, st.opacity)));
+    art.rim(area, ui.s(8) * k, channelColor(c.channel).withAlpha(150), std::max(1.0f, ui.s(1.5f)));
     // The row first: a click elsewhere ends the edit of the field before the other buttons read it.
     InputManager& in = ui.input();
     if (v.focusPending == View::Focus::Field) ui.editText("field");
@@ -334,7 +334,7 @@ Sent draw(UIContext& ui, raidchat::Chat& c, View& v, const Rect& area, float k, 
         const std::string chan = raidchat::channelLabel(c.channel);
         bs.fontSize = ui.fitFont(chan, FontFace::Bold, 14.0f * k, L.pill.w - ui.s(12));
         if (ui.button("channel", L.pill, chan, bs)) c.channel = raidchat::otherChannel(c.channel);
-        r.fillRect({L.pill.x + ui.s(6), L.pill.bottom() - ui.s(3), L.pill.w - ui.s(12), ui.s(3)}, channelColor(c.channel));
+        art.flat({L.pill.x + ui.s(6), L.pill.bottom() - ui.s(3), L.pill.w - ui.s(12), ui.s(3)}, 0.0f, channelColor(c.channel));
     }
     ui.textField("field", L.field, c.draft, placeholder(c.channel), raidchat::kMaxChars * 4);
     if (raidchat::codePoints(c.draft) > raidchat::kMaxChars) {
@@ -447,10 +447,10 @@ Sent draw(UIContext& ui, raidchat::Chat& c, View& v, const Rect& area, float k, 
             sent.text = i18n::tr(qm[static_cast<size_t>(v.quick)]);  // sent in the language shown
         }
         const bool lit = hover || focused;
-        r.fillRoundedRect(L.quickText, ui.s(6) * k, lit ? Color{30, 52, 84, 245} : Color{18, 24, 48, 235});
-        if (lit) r.drawRoundedRect(L.quickText, ui.s(6) * k, ui.theme().accent.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
+        art.panel(L.quickText, ui.s(6) * k, lit ? Color{30, 52, 84, 245} : Color{18, 24, 48, 235});
+        if (lit) art.rim(L.quickText, ui.s(6) * k, ui.theme().accent.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
         for (const auto& [rc, t, h] : {std::tuple{L.quickPrev, "◀", prevHover}, std::tuple{L.quickNext, "▶", nextHover}}) {
-            r.fillRoundedRect(rc, ui.s(6) * k, h ? Color{30, 52, 84, 245} : Color{18, 24, 48, 235});
+            art.panel(rc, ui.s(6) * k, h ? Color{30, 52, 84, 245} : Color{18, 24, 48, 235});
             ui.label(t, rc.center(), 13.0f * k, h ? kText : kDim, Align::Center, FontFace::Body, VAlign::Middle);
         }
         const std::string q = std::string(qm[static_cast<size_t>(v.quick)]);

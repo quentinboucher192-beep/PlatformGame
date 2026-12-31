@@ -19,6 +19,8 @@
 #include <vector>
 
 #include "engine/core/Easing.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Paths.h"
 #include "engine/core/Tasks.h"
@@ -79,13 +81,9 @@ float hash01(uint32_t n) {
     return static_cast<float>(n & 0xFFFFu) / 65535.0f;
 }
 
-void star(Renderer& r, Vec2 c, float radius, float turn, Color col) {
-    Vec2 p[10];
-    for (int i = 0; i < 10; ++i) {
-        const float rr = i % 2 ? radius * 0.45f : radius, a = -1.5708f + turn + i * 0.6283f;
-        p[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-    }
-    for (int i = 0; i < 10; ++i) r.fillTriangle(c, p[i], p[(i + 1) % 10], col);
+/// A star turned by `turn` radians: the frame « etoile » of ui/hud_parts.png (tips at 30 px of its 64 px frame).
+void star(HudArt& art, Vec2 c, float radius, float turn, Color col) {
+    art.sprite("etoile", c, radius * 64.0f / 30.0f, col, BlendMode::Alpha, turn * 57.29578f);
 }
 
 class YearReviewScene : public Scene {
@@ -364,16 +362,17 @@ private:
     }
 
     void drawSky(float W, float H, Color accent, bool still) {
+        HudArt art(g_.app.renderer(), g_.app.resources());
         Renderer& r = g_.ui.r();
         const float t = still ? 0.0f : t_;
-        r.fillGradientV({0.0f, 0.0f, W, H}, Color{4, 6, 18, 255}, Color{14, 10, 36, 255});
+        art.gradientV({0.0f, 0.0f, W, H}, Color{4, 6, 18, 255}, Color{14, 10, 36, 255});
         r.drawGlow({W * (0.22f + 0.04f * std::sin(t * 0.13f)), H * 0.32f}, H * 0.75f, accent.withAlpha(30));
         r.drawGlow({W * (0.82f + 0.03f * std::cos(t * 0.11f)), H * 0.78f}, H * 0.6f, Color{190, 150, 255, 24});
         for (const Star& s : stars_) {
             const float x = std::fmod(s.x + t * 0.005f * s.z, 1.0f) * W, y = s.y * H;
             const float tw = still ? 0.8f : 0.55f + 0.45f * std::sin(t * (0.7f + 1.8f * s.z) + s.phase);
             const float size = std::max(1.0f, g_.ui.s(1.0f + 2.4f * s.z));
-            r.fillRect({x - size * 0.5f, y - size * 0.5f, size, size}, Color{226, 236, 255, 255}.withAlphaF((0.2f + 0.8f * s.z) * tw));
+            art.flat({x - size * 0.5f, y - size * 0.5f, size, size}, 0.0f, Color{226, 236, 255, 255}.withAlphaF((0.2f + 0.8f * s.z) * tw));
             if (s.z > 0.8f) r.drawGlow({x, y}, size * 5.0f, Color{150, 200, 255, 255}.withAlphaF(0.3f * tw));
         }
         if (still) return;
@@ -382,7 +381,7 @@ private:
         if (k < 1.0f) {
             const uint32_t n = static_cast<uint32_t>(t_ / period);
             const Vec2 a{W * (0.1f + 0.6f * hash01(n)) + k * W * 0.22f, H * (0.06f + 0.3f * hash01(n * 7u + 3u)) + k * H * 0.1f};
-            r.drawLine({a.x - W * 0.07f, a.y - H * 0.032f}, a, Color{230, 244, 255, 255}.withAlphaF(0.85f * (1.0f - k)), std::max(1.0f, g_.ui.s(2.0f)));
+            art.line({a.x - W * 0.07f, a.y - H * 0.032f}, a, std::max(1.0f, g_.ui.s(2.0f)), Color{230, 244, 255, 255}.withAlphaF(0.85f * (1.0f - k)));
             r.drawGlow(a, g_.ui.s(14), Color{200, 230, 255, 255}.withAlphaF(0.6f * (1.0f - k)));
         }
     }
@@ -390,6 +389,7 @@ private:
     /// One segment per card at the top, the current one filling; the close cross at the right (the mouse's).
     void drawProgress(float W) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const Rect close{W - ui.s(40) - ui.s(52), ui.s(14), ui.s(52), ui.s(52)};
         const int n = static_cast<int>(cards_.size());
         const float x0 = ui.s(60), gap = ui.s(8), h = std::max(2.0f, ui.s(5));
@@ -397,17 +397,17 @@ private:
         const Color accent = accentOf(cards_[static_cast<size_t>(at_)]);
         for (int i = 0; i < n; ++i) {
             const Rect seg{x0 + static_cast<float>(i) * (w + gap), close.center().y - h * 0.5f, w, h};
-            ui.r().fillRoundedRect(seg, h * 0.5f, Color{255, 255, 255, 40});
+            art.panel(seg, h * 0.5f, Color{255, 255, 255, 40});
             const float fill = i < at_ ? 1.0f : i > at_ ? 0.0f : (calm_ ? 1.0f : ease(cardT_ / 0.6f));
-            if (fill > 0.0f) ui.r().fillRoundedRect({seg.x, seg.y, seg.w * fill, seg.h}, h * 0.5f, i == at_ ? accent : Color{226, 236, 245, 200});
+            if (fill > 0.0f) art.panel({seg.x, seg.y, seg.w * fill, seg.h}, h * 0.5f, i == at_ ? accent : Color{226, 236, 245, 200});
         }
         bool over = false;
         if (ui.mouseClick("close", close, &over)) leave();
         const Color c = over ? accent : Color{226, 236, 245, 200};
-        ui.r().drawRing(close.center(), close.w * 0.5f, std::max(1.0f, ui.s(2)), c.withAlphaF(over ? 1.0f : 0.5f));
+        art.ring(close.center(), close.w * 0.5f, std::max(1.0f, ui.s(2)), c.withAlphaF(over ? 1.0f : 0.5f));
         const float d = close.w * 0.18f;
-        ui.r().drawLine({close.center().x - d, close.center().y - d}, {close.center().x + d, close.center().y + d}, c, std::max(1.0f, ui.s(3)));
-        ui.r().drawLine({close.center().x - d, close.center().y + d}, {close.center().x + d, close.center().y - d}, c, std::max(1.0f, ui.s(3)));
+        art.line({close.center().x - d, close.center().y - d}, {close.center().x + d, close.center().y + d}, std::max(1.0f, ui.s(3)), c);
+        art.line({close.center().x - d, close.center().y + d}, {close.center().x + d, close.center().y - d}, std::max(1.0f, ui.s(3)), c);
     }
 
     /// The hints at the bottom (each one only when it fits after the others): returns their band.
@@ -552,6 +552,7 @@ private:
     /// Up to three numbers side by side in `r` (its width): their height.
     float facts(const std::vector<Fact>& fs, const Rect& r, Color accent, bool draw) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float gap = ui.s(18), pad = ui.s(16);
         const float n = static_cast<float>(fs.size()), w = (r.w - gap * (n - 1.0f)) / n, room = w - 2.0f * pad - ui.s(4);
         bool detail = false;
@@ -562,8 +563,8 @@ private:
         if (!draw) return h;
         for (size_t i = 0; i < fs.size(); ++i) {
             const Rect t{r.x + static_cast<float>(i) * (w + gap), r.y, w, h};
-            ui.r().fillRoundedRect(t, ui.s(12), Color{20, 28, 56, 200});
-            ui.r().fillRoundedRect({t.x, t.y + ui.s(12), ui.s(4), t.h - ui.s(24)}, ui.s(2), accent);
+            art.panel(t, ui.s(12), Color{20, 28, 56, 200});
+            art.panel({t.x, t.y + ui.s(12), ui.s(4), t.h - ui.s(24)}, ui.s(2), accent);
             const float x = t.x + pad + ui.s(4);
             float y = t.y + pad;
             y += line(fs[i].key, {x, y}, 19, room, ui.theme().textDim, FontFace::Bold) + ui.s(4);
@@ -576,6 +577,7 @@ private:
     /// The year's days, one square each (a column per week), lighter for more time played; its caption under it.
     void calendar(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const int first = rv_.from, last = daysFromCivil(rv_.year, 12, 31);
         const int lead = ((first % 7) + 7 + 3) % 7;  // Monday first (1970-01-01 was a Thursday)
         const int cols = (lead + last - first) / 7 + 1;
@@ -595,7 +597,7 @@ private:
             const StatsDay* s = day <= rv_.to ? d.find(day) : nullptr;
             const Color col0 = day > rv_.to ? Color{18, 24, 44, 160} : Color{26, 36, 66, 255};
             const Color fill = s && s->c.played() ? accent.withAlphaF(0.25f + 0.75f * static_cast<float>(s->c.playSec / most)) : col0;
-            ui.r().fillRoundedRect(c, std::min(ui.s(3), cell * 0.3f), fill);
+            art.panel(c, std::min(ui.s(3), cell * 0.3f), fill);
         }
         const float y = r.y + 7.0f * cell + 6.0f * gap + ui.s(8);
         line("un carré par jour · plus clair = plus de temps de jeu", {r.x, y}, cf, r.w, ui.theme().textDim, FontFace::Body);
@@ -605,6 +607,7 @@ private:
     /// played (the days after today dimmed); fitted in the card's picture square.
     void monthCalendar(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const int first = rv_.from, last = rv_.last, lead = ((first % 7) + 7 + 3) % 7;  // 1970-01-01 was a Thursday
         const int rows = (lead + last - first) / 7 + 1;
         const float gap = std::max(1.0f, ui.s(6)), cell = std::min((r.w - gap * 6.0f) / 7.0f, (r.h - gap * 5.0f) / 6.0f);
@@ -622,7 +625,7 @@ private:
             const bool played = s && s->c.played();
             const Color fill = played ? accent.withAlphaF(0.25f + 0.75f * static_cast<float>(s->c.playSec / most))
                                       : day > rv_.to ? Color{18, 24, 44, 160} : Color{26, 36, 66, 255};
-            ui.r().fillRoundedRect(c, std::min(ui.s(6), cell * 0.2f), fill);
+            art.panel(c, std::min(ui.s(6), cell * 0.2f), fill);
             i18n::Verbatim number;  // a day's number, centred in its square
             const float size = std::max(8.0f, cell * 0.36f / ui.scale());
             line(std::to_string(day - first + 1), {c.center().x, c.y + (cell - lineHeight(ui, FontFace::Bold, ui.s(size))) * 0.5f}, size, cell * 0.9f,
@@ -638,7 +641,7 @@ private:
                 g_.ui.r().drawTexture(*tex, nullptr, Rect::fromCenter(r.center(), {r.w * 0.8f, r.w * 0.8f}));
                 return;
             }
-        g_.ui.r().fillCircle(r.center(), r.w * 0.34f, p.color);
+        HudArt(g_.ui.r(), res).disc(r.center(), r.w * 0.34f, p.color);
     }
 
     /// The best medal of each level this year: a medal per tier with its count under it.
@@ -660,15 +663,16 @@ private:
     }
 
     void drawStars(const Rect& r) {
+        HudArt art(g_.app.renderer(), g_.app.resources());
         Renderer& rd = g_.ui.r();
         const Vec2 c = r.center();
         const float spin = calm_ ? 0.0f : t_ * 0.4f;
         rd.drawGlow(c, r.w * 0.5f, Color{255, 205, 110, 60});
-        star(rd, c, r.w * 0.22f, calm_ ? 0.0f : std::sin(t_) * 0.15f, Color{255, 205, 110, 255});
+        star(art, c, r.w * 0.22f, calm_ ? 0.0f : std::sin(t_) * 0.15f, Color{255, 205, 110, 255});
         const int n = std::min(rv_.stars, 30);  // one per star earned (the number itself is beside it)
         for (int i = 0; i < n; ++i) {
             const float a = spin + static_cast<float>(i) * 6.2832f / static_cast<float>(n);
-            star(rd, {c.x + std::cos(a) * r.w * 0.4f, c.y + std::sin(a) * r.w * 0.4f}, r.w * 0.035f, spin * 3.0f, Color{255, 205, 110, 170});
+            star(art, {c.x + std::cos(a) * r.w * 0.4f, c.y + std::sin(a) * r.w * 0.4f}, r.w * 0.035f, spin * 3.0f, Color{255, 205, 110, 170});
         }
     }
 
@@ -699,6 +703,7 @@ private:
     /// signature of the picture): where the tiles end.
     float drawSummary(const Rect& area, float below, bool image) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float cx = area.center().x;
         const std::string title = rv_.month > 0 ? "Ton mois · " + period() : "Ton année " + year();
         const float titleH = lineHeight(ui, FontFace::Title, ui.s(ui.fitFont(title, FontFace::Title, 64, area.w, 0.6f)));
@@ -731,9 +736,9 @@ private:
             const float rowX = area.x + (area.w - (w * static_cast<float>(inRow) + gap * static_cast<float>(inRow - 1))) * 0.5f;
             const Rect t{rowX + static_cast<float>(i % cols) * (w + gap), y + static_cast<float>(row) * (h + gap), w, h};
             const Color accent = accentOf(tiles[i].card);
-            ui.r().fillRoundedRect(t, ui.s(14), Color{16, 22, 48, 225});
-            ui.r().drawRoundedRect(t, ui.s(14), accent.withAlpha(90), std::max(1.0f, ui.s(1.5f)));
-            ui.r().fillRoundedRect({t.x + ui.s(14), t.y, t.w - ui.s(28), ui.s(3)}, ui.s(1.5f), accent);
+            art.panel(t, ui.s(14), Color{16, 22, 48, 225});
+            art.rim(t, ui.s(14), accent.withAlpha(90), std::max(1.0f, ui.s(1.5f)));
+            art.panel({t.x + ui.s(14), t.y, t.w - ui.s(28), ui.s(3)}, ui.s(1.5f), accent);
             const float vh = lineHeight(ui, FontFace::Title, ui.s(ui.fitFont(tiles[i].value, FontFace::Title, vf, room, 0.4f)));
             const float ty = t.y + (t.h - kh - ui.s(6) - vh) * 0.5f;
             line(tiles[i].key, {t.center().x, ty}, 18, room, ui.theme().textDim, FontFace::Bold, Align::Center);

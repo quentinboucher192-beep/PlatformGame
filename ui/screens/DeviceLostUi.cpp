@@ -6,6 +6,8 @@
 
 #include <algorithm>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/screens/GameScene.h"
 #include "ui/screens/Navigation.h"
@@ -21,10 +23,10 @@ float keycapWidth(UIContext& ui, const std::string& label, float h) { return std
 }  // namespace
 
 DeviceLostChoice drawDeviceLost(UIContext& ui, const DeviceLostView& v) {
-    Renderer& r = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const Color orange{255, 138, 76, 255}, gold{255, 210, 122, 255}, dim{154, 160, 200, 255}, body{228, 230, 250, 255};
-    r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{8, 10, 26, 175});
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{8, 10, 26, 175});
     const float W = std::min(ui.s(780), ui.screenW() - ui.s(40));
     const float pad = ui.s(30), innerW = W - pad * 2.0f, gap = ui.s(16);
     DeviceLostChoice choice = DeviceLostChoice::None;
@@ -40,8 +42,8 @@ DeviceLostChoice drawDeviceLost(UIContext& ui, const DeviceLostView& v) {
         const float sh = ui.text().measure(sub, FontFace::Body, ui.s(sf)).y;
         const float H = pad + th1 + gap + digitH + gap + sh + pad;
         const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
-        r.fillRoundedRect(box, ui.s(22), Color{18, 24, 54, 245});
-        r.drawRoundedRect(box, ui.s(22), th.success, ui.s(3));
+        art.panel(box, ui.s(22), Color{18, 24, 54, 245});
+        art.rim(box, ui.s(22), th.success, ui.s(3));
         float y = box.y + pad;
         ui.label(title, {box.center().x, y}, tf, th.text, Align::Center, FontFace::Title);
         y += th1 + gap;
@@ -97,16 +99,16 @@ DeviceLostChoice drawDeviceLost(UIContext& ui, const DeviceLostView& v) {
     const Rect box{(ui.screenW() - W) * 0.5f, top, W, H};
 
     // ---- drawing, one block under the other
-    r.fillRoundedRect(box, ui.s(22), Color{18, 24, 54, 248});
-    r.drawRoundedRect(box, ui.s(22), orange, ui.s(3));
+    art.panel(box, ui.s(22), Color{18, 24, 54, 248});
+    art.rim(box, ui.s(22), orange, ui.s(3));
     const float x = box.x + pad;
     float y = box.y + pad;
     const Rect icon{x, y, iconSz, iconSz};
-    r.fillRoundedRect(icon, ui.s(20), Color{29, 37, 80, 255});
-    r.fillCircle(icon.center(), iconSz * 0.28f, v.color);
-    r.fillCircle(icon.center(), iconSz * 0.12f, Color{29, 37, 80, 255});
+    art.panel(icon, ui.s(20), Color{29, 37, 80, 255});
+    art.dot(icon.center(), iconSz * 0.28f, v.color);
+    art.dot(icon.center(), iconSz * 0.12f, Color{29, 37, 80, 255});
     const Vec2 bang{icon.right() - ui.s(16), icon.bottom() - ui.s(16)};
-    r.fillCircle(bang, ui.s(14), Color{255, 90, 90, 255});
+    art.dot(bang, ui.s(14), Color{255, 90, 90, 255});
     ui.label("!", bang, 18, Color::white(), Align::Center, FontFace::Bold, VAlign::Middle);
     const float hx = icon.right() + ui.s(18);
     const float t1 = ui.text().measure(title, FontFace::Title, ui.s(tf)).y;
@@ -119,7 +121,7 @@ DeviceLostChoice drawDeviceLost(UIContext& ui, const DeviceLostView& v) {
     ui.labelWrapped(intro, {x, y}, innerW, 18, body);
     y += introH + gap;
     const Rect orBox{x, y, innerW, orBoxH};
-    r.fillRoundedRect(orBox, ui.s(14), Color{13, 20, 48, 255});
+    art.panel(orBox, ui.s(14), Color{13, 20, 48, 255});
     float oy = y + boxIn;
     ui.label(orTitle, {x + boxIn, oy}, 15, gold, Align::Left, FontFace::Bold);
     oy += orH + ui.s(8);

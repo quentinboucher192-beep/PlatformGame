@@ -5,6 +5,8 @@
 #include <cmath>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "ui/online/OnlineWidgets.h"
 #include "ui/screens/Navigation.h"
@@ -36,10 +38,11 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 200});
         box_ = {ui.screenW() * 0.5f - ui.s(500), ui.screenH() * 0.5f - ui.s(360), ui.s(1000), ui.s(720)};
-        ui.r().fillRoundedRect(box_, ui.s(18), Color{9, 14, 32, 248});
-        ui.r().drawRoundedRect(box_, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box_, ui.s(18), Color{9, 14, 32, 248});
+        art.rim(box_, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         ui.label("PARAMÈTRES EN LIGNE", {box_.x + ui.s(36), box_.y + ui.s(42)}, 30, ui.theme().accent, Align::Left, FontFace::Title, VAlign::Middle);
         ui.pushId("osettings");
         UIContext::ButtonStyle st;
@@ -306,6 +309,7 @@ private:
 
     void friends() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         if (!g_.online.loggedIn()) {
             ui.labelWrapped("Connectez-vous pour ajouter des amis et comparer vos temps.", {content_.x, content_.y}, content_.w, 18, ui.theme().textDim);
             return;
@@ -348,7 +352,7 @@ private:
                 const Json& pl = f["player"];
                 std::string pid = jstr(pl, "id");
                 Rect row{x, y, w - ui.s(12), ui.s(46)};
-                ui.r().fillRoundedRect(row, ui.s(6), Color{16, 24, 46, 200});
+                art.panel(row, ui.s(6), Color{16, 24, 46, 200});
                 ui_.drawAvatar(jstr(pl, "avatar", "avatar_01"), pid, {row.x + ui.s(6), row.y + ui.s(4), ui.s(38), ui.s(38)});
                 std::string cc = jstr(pl, "country_code");
                 float nx = row.x + ui.s(54);

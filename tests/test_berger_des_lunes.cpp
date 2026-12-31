@@ -130,8 +130,8 @@ TEST_CASE("berger des lunes: his fiche loads, with his flock, his three phases a
     CHECK(b->outremonde == "nuages" && a->outremonde == "nuages");
     CHECK(b->flying);
     CHECK(b->bossTitle == "LE BERGER DES LUNES, GARDIEN DES NUAGES");
-    CHECK(b->hp >= 60.0f && b->hp <= 80.0f);
-    CHECK(std::abs(b->enrageTime - 75.0f) < 1e-4f);
+    CHECK(b->hp >= 100.0f && b->hp <= 115.0f);  // simulation 57 (des boss plus durs, tools/contentgen/outremonde_boss_durs.py): 72 × 1.49
+    CHECK(std::abs(b->enrageTime - 60.0f) < 1e-4f);  // simulation 57: the rage sooner (75 s before)
     for (const char* id : {"houlette", "lune_lancee", "ronde_du_troupeau", "sifflet", "pluie_d_etoiles", "lune_pleine"})
         CHECK(attackOf(*b, id) != nullptr);
     // Every attack is announced.

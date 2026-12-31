@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Perf.h"
 #include "engine/core/Tasks.h"
 #include "game/content/ContentDatabase.h"
@@ -189,6 +191,7 @@ void GhostRun::update(const GameWorld& w, float dt) {
 }
 
 void GhostRun::drawWorld(Renderer& r, const WorldView& view, const AnimationSetPtr& set, float bodyAlpha) {
+    HudArt art(r);  // the sheet of ui/hud_parts.png (its lines and rings, in the world)
     if (!visible_ || race_.empty() || !set || !set->texture) return;
     r.setView(view);
     const float alpha = ghostOpacity(settings_.opacity);
@@ -248,7 +251,7 @@ void GhostRun::drawWorld(Renderer& r, const WorldView& view, const AnimationSetP
         Color body = Color::lerp(Color{255, 255, 255, 255}, c, 0.55f);
         r.drawWorldTexture(tex, &src, dst, body.withAlpha(static_cast<uint8_t>(255 * al)), BlendMode::Alpha, flip);
         if (g.pose.flags & ReplayFrame::Shield)
-            r.drawWorldCircle({feet.x, feet.y - 14.0f}, 24.0f, c.withAlpha(static_cast<uint8_t>(200 * al)), 2.0f);
+            art.worldRing({feet.x, feet.y - 14.0f}, 24.0f, 2.0f, c.withAlpha(static_cast<uint8_t>(200 * al)));
     }
     r.setView(WorldView{});
 }
@@ -268,6 +271,7 @@ void GhostRun::drawHud(UIContext& ui, const WorldView& view, const Rect& area, f
 }
 
 void GhostRun::drawBox(UIContext& ui, const Rect& area, float k, bool boxShown) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!boxShown || (!settings_.showDelta && !settings_.showPanel) || race_.empty()) {
         if (boxShown && race_.empty()) drawStatus(ui, area, k);  // otherwise nothing in the box: only the names
         return;
@@ -354,8 +358,8 @@ void GhostRun::drawBox(UIContext& ui, const Rect& area, float k, bool boxShown) 
     while (heightFor(settings_.showPanel ? nRows : 0, others) > area.h && others > 0) --others;
     Rect box{left, y, width, std::min(area.h, heightFor(settings_.showPanel ? nRows : 0, others))};
     hudRect_ = box;
-    ui.r().fillRoundedRect(box, S(8), Color{8, 12, 26, 170});
-    ui.r().drawRoundedRect(box, S(8), ref.color.withAlpha(90), S(1.5f));
+    art.panel(box, S(8), Color{8, 12, 26, 170});
+    art.rim(box, S(8), ref.color.withAlpha(90), S(1.5f));
     ui.r().pushClip(box);
     float x = left + pad, cy = y + pad;
     // The machine's pill after the title, when both fit.
@@ -393,7 +397,7 @@ void GhostRun::drawBox(UIContext& ui, const Rect& area, float k, bool boxShown) 
         // Every ghost's gap (the reference one first).
         int i = (race_.reference() + kk) % race_.size();
         const GhostRace::Racer& g = race_.racer(i);
-        ui.r().fillCircle({x + S(6), cy + S(10)}, S(5), g.color);
+        art.dot({x + S(6), cy + S(10)}, S(5), g.color);
         std::string d = g.hasLiveDelta ? formatGhostDelta(g.liveDelta) : "…";
         float dw = ui.text().measure(d, FontFace::Bold, ui.s(smallFs)).x;
         ui.label(ui.elide(displayName(g.meta), FontFace::Body, smallFs, inner - dw - S(30)), {x + S(18), cy}, smallFs, th.text);
@@ -403,7 +407,7 @@ void GhostRun::drawBox(UIContext& ui, const Rect& area, float k, bool boxShown) 
     }
     if (settings_.showPanel) {
         cy += S(4);
-        ui.r().fillRect({x, cy, inner, std::max(1.0f, S(1))}, ref.color.withAlpha(60));
+        art.flat({x, cy, inner, std::max(1.0f, S(1))}, 0.0f, ref.color.withAlpha(60));
         cy += S(4);
         // Columns, measured: name | duration | segment gap | time | gap.
         const float numW = std::max(ui.text().measure("+1:15,500", FontFace::Body, ui.s(rowFs)).x,
@@ -418,7 +422,7 @@ void GhostRun::drawBox(UIContext& ui, const Rect& area, float k, bool boxShown) 
         cy += lineRow;
         for (int i = 0; i < nRows; ++i) {
             const Row& row = rows[i];
-            if (row.fresh) ui.r().fillRoundedRect({x - S(4), cy - S(2), inner + S(8), lineRow}, S(4), ref.color.withAlpha(40));
+            if (row.fresh) art.panel({x - S(4), cy - S(2), inner + S(8), lineRow}, S(4), ref.color.withAlpha(40));
             Color base = row.done ? th.text : th.textDim;
             ui.label(ui.elide(row.name, FontFace::Body, rowFs, nameRoom), {x, cy}, rowFs, base);
             if (row.seg >= 0.0f) ui.label(formatGhostTime(row.seg), {cSeg, cy}, rowFs, row.gold ? th.warm : base, Align::Right);
@@ -485,10 +489,11 @@ void GhostRun::drawStatus(UIContext& ui, const Rect& area, float k) {
 }
 
 void GhostRun::drawPreview(UIContext& ui, const Rect& area, float k) {
+    HudArt art(ui.r(), ui.app().resources());
     // HUD editor: where the comparison box goes and how big it can be (no times shown).
     const UITheme& th = ui.theme();
-    ui.r().fillRoundedRect(area, ui.s(8) * k, Color{8, 12, 26, 170});
-    ui.r().drawRoundedRect(area, ui.s(8) * k, ghostPaletteColor(0).withAlpha(110), ui.s(1.5f) * k);
+    art.panel(area, ui.s(8) * k, Color{8, 12, 26, 170});
+    art.rim(area, ui.s(8) * k, ghostPaletteColor(0).withAlpha(110), ui.s(1.5f) * k);
     float pad = ui.s(10) * k, inner = area.w - 2 * pad;
     std::string t = "FANTÔMES : ÉCART ET SEGMENTS";
     float f = ui.fitFont(t, FontFace::Bold, 14 * k, inner, 0.6f);
@@ -512,6 +517,7 @@ std::string GhostRun::checkpointName(Vec2 feet, int fallbackIndex) const {
 }
 
 void GhostRun::drawNames(UIContext& ui, const WorldView& view, const Rect* keepOut, int keepOutCount) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!settings_.showNames || race_.empty()) return;
     // Each name above its ghost, inside the screen, never on another name nor on the HUD
     // (moved up, then under the ghost; left out if there is no room).
@@ -553,8 +559,8 @@ void GhostRun::drawNames(UIContext& ui, const WorldView& view, const Rect* keepO
         if (!ok) continue;
         placed[n++] = box;
         float fade = std::clamp(1.0f - (t - g.track.duration() - 1.5f) / 0.6f, 0.0f, 1.0f);
-        ui.r().fillRoundedRect(box, ui.s(5), Color{8, 12, 26, static_cast<uint8_t>(150 * fade)});
-        if (isTas(g.meta)) ui.r().drawRoundedRect(box, ui.s(5), tasui::kTas.withAlpha(static_cast<uint8_t>(220 * fade)), std::max(1.0f, ui.s(1.5f)));
+        art.panel(box, ui.s(5), Color{8, 12, 26, static_cast<uint8_t>(150 * fade)});
+        if (isTas(g.meta)) art.rim(box, ui.s(5), tasui::kTas.withAlpha(static_cast<uint8_t>(220 * fade)), std::max(1.0f, ui.s(1.5f)));
         ui.label(label, {box.center().x, box.center().y}, fs, g.color.withAlpha(static_cast<uint8_t>(235 * fade)), Align::Center,
                  FontFace::Bold, VAlign::Middle);
     }

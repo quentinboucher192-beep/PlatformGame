@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <regex>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -66,8 +68,9 @@ std::string shortName(const std::string& name, size_t n) {
 
 /// A pill of `t` filling `r` (its text fitted, never past it).
 void pillIn(UIContext& ui, const Rect& r, const std::string& t, Color fill, Color text) {
+    HudArt art(ui.r(), ui.app().resources());
     if (r.w <= 0.0f || t.empty()) return;
-    ui.r().fillRoundedRect(r, ui.s(8), fill);
+    art.panel(r, ui.s(8), fill);
     fit(ui, t, r.center(), 13, r.w - ui.s(14), text, FontFace::Bold, Align::Center);
 }
 
@@ -650,12 +653,13 @@ RaidTestGuests::PickRowLayout RaidTestGuests::pickRowLayout(UIContext& ui, const
 void RaidTestGuests::draw() {
     if (!open_) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const bool attached = !testId_.empty();
     const Layout L = layout(ui, attached);
     const int64_t now = nowUtc(skew_);
     ui.dim(Color{2, 4, 12, 180});
-    ui.r().fillRoundedRect(L.box, ui.s(18), Color{9, 14, 32, 250});
-    ui.r().drawRoundedRect(L.box, ui.s(18), kGold, ui.s(1.5f));
+    art.panel(L.box, ui.s(18), Color{9, 14, 32, 250});
+    art.rim(L.box, ui.s(18), kGold, ui.s(1.5f));
     ui.pushId("raidtestguests");
     if (focusSearch_) {
         focusSearch_ = false;
@@ -690,7 +694,7 @@ void RaidTestGuests::draw() {
             const std::string action = actionText(x);
             const RowLayout R = rowLayout(ui, row, !zone, role, state, action, groups_);
             if (row.bottom() < view.y || row.y > view.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(10), Color{22, 28, 60, 255});
+            art.panel(row, ui.s(10), Color{22, 28, 60, 255});
             fit(ui, x.name, {R.name.x, R.name.center().y}, 16, R.name.w, kText, FontFace::Bold, Align::Left, true);
             pillIn(ui, R.role, role, x.admin ? Color{90, 60, 140, 255} : Color{40, 52, 96, 255}, kText);
             const bool live = x.status == "accepted" || (x.status == "pending" && x.expires > now);
@@ -756,7 +760,7 @@ void RaidTestGuests::draw() {
             const std::string role = c.admin ? "ADMIN" : "JOUEUR";
             const PickRowLayout R = pickRowLayout(ui, row, role);
             if (row.bottom() < L.pickList.y || row.y > L.pickList.bottom()) continue;
-            ui.r().fillRoundedRect(row, ui.s(10), Color{22, 28, 60, 255});
+            art.panel(row, ui.s(10), Color{22, 28, 60, 255});
             fit(ui, c.name, {R.name.x, R.name.center().y}, 16, R.name.w, kText, FontFace::Bold, Align::Left, true);
             pillIn(ui, R.role, role, c.admin ? Color{90, 60, 140, 255} : Color{40, 52, 96, 255}, kText);
             UIContext::ButtonStyle bs;

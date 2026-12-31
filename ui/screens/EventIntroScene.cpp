@@ -11,6 +11,8 @@
 #include <ctime>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/companion/Companion.h"
 #include "game/content/ContentDatabase.h"
@@ -53,10 +55,11 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();  // set by begin()
         ui.pushId("event_intro");
         const float W = ui.screenW(), H = ui.screenH(), u = std::min(W, H);
-        r.fillRect({0, 0, W, H}, Color{4, 6, 14, static_cast<uint8_t>(245.0f * std::min(1.0f, t_ / 0.4f))});
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, static_cast<uint8_t>(245.0f * std::min(1.0f, t_ / 0.4f))});
         const float size = u * 0.12f;
         const Vec2 c{W * 0.5f, std::max(size * 1.3f, H * 0.27f)};
         drawEmblem(r, c, size);

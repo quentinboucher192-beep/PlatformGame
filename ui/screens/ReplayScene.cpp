@@ -43,6 +43,8 @@
 #include <map>
 
 #include "engine/core/DiagState.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/WorkerResult.h"
 #include "engine/core/I18n.h"
@@ -1520,23 +1522,25 @@ private:
     }
 
     void drawPaths(Renderer& r, const WorldView& view) {
+        HudArt art(r);  // the sheet of ui/hud_parts.png (its lines and rings, in the world)
         Rect vis = view.visibleWorld().expanded(200.0f);
         drawPath(r, *a_.replay, std::min(clock(), aEnd()), kColorA, vis);
         if (comparing_) drawPath(r, *b_.replay, std::clamp(cmp_.bTime(clock()), 0.0, static_cast<double>(cmp_.b().duration())), kColorB, vis);
         // Checkpoints passed: A's and B's splits where they were.
         for (int64_t ms : splitsA_) {
             Vec2 p = trackA_.poseAt(static_cast<float>(ms) / 1000.0f).feet;
-            r.drawWorldCircle(p + Vec2{0, -12}, 7.0f, kColorA.withAlpha(200), 2.0f);
+            art.worldRing(p + Vec2{0, -12}, 7.0f, 2.0f, kColorA.withAlpha(200));
         }
         if (comparing_)
             for (int64_t ms : cmp_.b().splitsMs) {
                 Vec2 p = cmp_.b().track.poseAt(static_cast<float>(ms) / 1000.0f).feet;
-                r.drawWorldCircle(p + Vec2{0, -12}, 10.0f, kColorB.withAlpha(200), 2.0f);
+                art.worldRing(p + Vec2{0, -12}, 10.0f, 2.0f, kColorB.withAlpha(200));
             }
     }
 
     /// The whole trajectory faint, the last two seconds bright (`now`: the run's own time).
     static void drawPath(Renderer& r, const ReplayData& rep, double now, Color c, const Rect& vis) {
+        HudArt art(r);  // the sheet of ui/hud_parts.png (its lines and rings, in the world)
         const auto& fr = rep.frames;
         if (fr.size() < 2) return;
         int hz = std::max<int>(1, rep.sampleHz);
@@ -1547,7 +1551,7 @@ private:
             const ReplayFrame& b = fr[static_cast<size_t>(i)];
             if (std::hypot(b.x - a.x, b.y - a.y) > 120.0f * static_cast<float>(step)) continue;
             if (!vis.contains({a.x, a.y}) && !vis.contains({b.x, b.y})) continue;
-            r.drawWorldLine({a.x, a.y - 11}, {b.x, b.y - 11}, c.withAlpha(60), 2.0f);
+            art.worldLine({a.x, a.y - 11}, {b.x, b.y - 11}, 2.0f, c.withAlpha(60));
         }
         int cur = std::clamp(static_cast<int>(now * hz), 0, n - 1);
         for (int i = std::max(1, cur - hz * 2); i <= cur; ++i) {
@@ -1555,7 +1559,7 @@ private:
             const ReplayFrame& b = fr[static_cast<size_t>(i)];
             if (std::hypot(b.x - a.x, b.y - a.y) > 120.0f) continue;
             float k = 1.0f - static_cast<float>(cur - i) / (hz * 2.0f);
-            r.drawWorldLine({a.x, a.y - 11}, {b.x, b.y - 11}, c.withAlpha(static_cast<uint8_t>(190 * k)), 2.5f, BlendMode::Additive);
+            art.worldLine({a.x, a.y - 11}, {b.x, b.y - 11}, 2.5f, c.withAlpha(static_cast<uint8_t>(190 * k)), BlendMode::Additive);
         }
         for (const auto& e : rep.events) {
             if (e.frame > static_cast<uint32_t>(cur) || e.frame >= fr.size()) continue;
@@ -1563,8 +1567,8 @@ private:
             Vec2 p{f.x, f.y - 12.0f};
             if (!vis.contains(p)) continue;
             if (e.type == ReplayEventType::Death) {
-                r.drawWorldLine(p + Vec2{-6, -6}, p + Vec2{6, 6}, Color{255, 77, 109, 230}, 2.5f);
-                r.drawWorldLine(p + Vec2{-6, 6}, p + Vec2{6, -6}, Color{255, 77, 109, 230}, 2.5f);
+                art.worldLine(p + Vec2{-6, -6}, p + Vec2{6, 6}, 2.5f, Color{255, 77, 109, 230});
+                art.worldLine(p + Vec2{-6, 6}, p + Vec2{6, -6}, 2.5f, Color{255, 77, 109, 230});
             }
         }
     }
@@ -1577,6 +1581,7 @@ private:
     }
 
     void drawGhost(Renderer& r, const WorldView& view, Animator& anim, const GhostTrack::Pose& p, Color c, float alpha) {
+        HudArt art(r);  // the sheet of ui/hud_parts.png (its lines and rings, in the world)
         if (!p.visible || static_cast<PlayerState>(p.state) == PlayerState::Hidden || !anim.set() || !anim.set()->texture) return;
         bool flip = (p.flags & ReplayFrame::FacingLeft) != 0;
         Rect src = anim.sourceRect();
@@ -1593,7 +1598,7 @@ private:
         }
         Color body = Color::lerp(Color{255, 255, 255, 255}, c, 0.5f);
         r.drawWorldTexture(*anim.set()->texture, &src, dst, body.withAlpha(static_cast<uint8_t>(235 * alpha)), BlendMode::Alpha, flip);
-        if (p.flags & ReplayFrame::Shield) r.drawWorldCircle({p.feet.x, p.feet.y - 14.0f}, 24.0f, c.withAlpha(static_cast<uint8_t>(200 * alpha)), 2.0f);
+        if (p.flags & ReplayFrame::Shield) art.worldRing({p.feet.x, p.feet.y - 14.0f}, 24.0f, 2.0f, c.withAlpha(static_cast<uint8_t>(200 * alpha)));
     }
 
     /// The game's HUD for A (exact replays), placed clear of the panels: no timer (the exact
@@ -1725,6 +1730,7 @@ private:
     /// (« Record (PB) · 22/11 », 2.91).
     void drawTags(const WorldView& view, const GhostTrack::Pose* refPose = nullptr) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Rect placed[2];
         int n = 0;
         const float fs = fz(ui, 15);
@@ -1746,7 +1752,7 @@ private:
             if (!ok(box)) box.y = foot.y + ui.s(2);
             if (!ok(box)) return;
             placed[n++] = box;
-            ui.r().fillRoundedRect(box, ui.s(5), Color{8, 12, 26, 170});
+            art.panel(box, ui.s(5), Color{8, 12, 26, 170});
             ui.label(text, box.center(), fs, c, Align::Center, FontFace::Bold, VAlign::Middle);
         };
         if (liveRect_.w > 0.0f) hudRects_.push_back(liveRect_.expanded(ui.s(4)));
@@ -1766,11 +1772,12 @@ private:
     void drawAdminNote() {
         if (adminNote_.empty()) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float fs = 0.0f;
         std::string t;
         const Rect box = adminNoteBox(&fs, &t);
-        ui.r().fillRoundedRect(box, ui.s(8), Color{60, 40, 10, 225});
-        ui.r().drawRoundedRect(box, ui.s(8), ui.theme().warm, ui.s(1.5f));
+        art.panel(box, ui.s(8), Color{60, 40, 10, 225});
+        art.rim(box, ui.s(8), ui.theme().warm, ui.s(1.5f));
         ui.label(t, box.center(), fs, ui.theme().warm, Align::Center, FontFace::Bold, VAlign::Middle);
     }
 
@@ -1949,13 +1956,14 @@ private:
     void drawLive() {
         if (liveRect_.w <= 0.0f) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const LiveText& L = liveText_;
         const Rect& b = liveRect_;
         const float pad = ui.s(18), inner = b.w - 2 * pad;
-        ui.r().fillRoundedRect(b, ui.s(10), Color{8, 12, 26, 228});
+        art.panel(b, ui.s(10), Color{8, 12, 26, 228});
         const Color edge = L.sign > 0 ? replaygap::kBehind.withAlpha(170) : L.sign < 0 ? replaygap::kAhead.withAlpha(170) : th.border;
-        ui.r().drawRoundedRect(b, ui.s(10), edge, std::max(1.0f, ui.s(1.5f)));
+        art.rim(b, ui.s(10), edge, std::max(1.0f, ui.s(1.5f)));
         float y = b.y + L.padY;
         const float cx = b.center().x;
         ui.label(ui.elide(L.kicker, FontFace::Bold, L.kf, inner), {cx, y}, L.kf, th.textDim, Align::Center, FontFace::Bold);
@@ -1992,13 +2000,14 @@ private:
     void drawSeekOverlay() {
         if (!playback_ || !playback_->seeking()) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         std::string t = "Recherche de l'instant… " + std::to_string(static_cast<int>(playback_->seekProgress() * 100.0f)) + " %";
         float fs = fz(ui, 18);
         Vec2 sz = ui.text().measure(t, FontFace::Bold, ui.s(fs));
         Rect box{layout_.worldArea.center().x - sz.x * 0.5f - ui.s(18), layout_.worldArea.center().y - sz.y * 0.5f - ui.s(12), sz.x + ui.s(36),
                  sz.y + ui.s(24)};
-        ui.r().fillRoundedRect(box, ui.s(10), Color{8, 12, 26, 220});
-        ui.r().drawRoundedRect(box, ui.s(10), ui.theme().accent.withAlpha(120), ui.s(1.5f));
+        art.panel(box, ui.s(10), Color{8, 12, 26, 220});
+        art.rim(box, ui.s(10), ui.theme().accent.withAlpha(120), ui.s(1.5f));
         ui.label(t, box.center(), fs, ui.theme().text, Align::Center, FontFace::Bold, VAlign::Middle);
     }
 
@@ -2024,13 +2033,15 @@ private:
 
     void panelBack(const Rect& area) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(area, ui.s(10), Color{8, 12, 26, 228});
-        ui.r().drawRoundedRect(area, ui.s(10), ui.theme().border, std::max(1.0f, ui.s(1.5f)));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(area, ui.s(10), Color{8, 12, 26, 228});
+        art.rim(area, ui.s(10), ui.theme().border, std::max(1.0f, ui.s(1.5f)));
     }
 
     // ---------------------------------------------------- splits (alone)
     void drawSplitsPanel(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         panelBack(area);
         ui.pushId("splits");
@@ -2060,7 +2071,7 @@ private:
             }
             y += bh + ui.s(8);
         }
-        ui.r().fillRect({x, y, inner, std::max(1.0f, ui.s(1))}, th.accent.withAlpha(60));
+        art.flat({x, y, inner, std::max(1.0f, ui.s(1))}, 0.0f, th.accent.withAlpha(60));
         y += ui.s(8);
         // 2.91: the gap to the reference at each checkpoint passed (exact), in its own column.
         std::string head = "TEMPS DE PASSAGE";
@@ -2111,8 +2122,8 @@ private:
             if (ui.hotspot("r" + std::to_string(i), row, &hovered)) seekTo(static_cast<double>(at) / 1000.0);
             if (row.bottom() < list.y || row.y > list.bottom()) continue;
             if (current || hovered || ui.focused("r" + std::to_string(i)))
-                ui.r().fillRoundedRect(row, ui.s(5), current ? kColorA.withAlpha(40) : Color{255, 255, 255, 18});
-            if (ui.focused("r" + std::to_string(i))) ui.r().drawRoundedRect(row, ui.s(5), th.accent.withAlpha(160), ui.s(1.5f));
+                art.panel(row, ui.s(5), current ? kColorA.withAlpha(40) : Color{255, 255, 255, 18});
+            if (ui.focused("r" + std::to_string(i))) art.rim(row, ui.s(5), th.accent.withAlpha(160), ui.s(1.5f));
             Color c = passed ? th.text : th.textDim;
             float cy = row.center().y;
             ui.label(ui.elide(name, FontFace::Body, fs, nameRoom), {x, cy}, fs, c, Align::Left, FontFace::Body, VAlign::Middle);
@@ -2159,10 +2170,11 @@ private:
     }
     void drawTasBox(const tas::TasRun& t, const Rect& box) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         bool hovered = false;
         const bool open = ui.hotspot("tasbox", box, &hovered);
-        ui.r().fillRoundedRect(box, ui.s(10), tasui::kTasCard.withAlpha(150));
-        ui.r().drawRoundedRect(box, ui.s(10), hovered || ui.focused("tasbox") ? tasui::kTas : tasui::kTasLine, std::max(1.0f, ui.s(1.5f)));
+        art.panel(box, ui.s(10), tasui::kTasCard.withAlpha(150));
+        art.rim(box, ui.s(10), hovered || ui.focused("tasbox") ? tasui::kTas : tasui::kTasLine, std::max(1.0f, ui.s(1.5f)));
         const float pad = ui.s(14), inner = box.w - 2 * pad;
         float y = box.y + ui.s(12);
         const auto lines = tasBoxLines(t);
@@ -2180,6 +2192,7 @@ private:
     // -------------------------------------------------------- comparison
     void drawComparePanel(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         panelBack(area);
         ui.pushId("cmp");
@@ -2207,7 +2220,7 @@ private:
         auto side = [&](const char* letter, const ReplayChoice& c, const CompareRun& run, Color col, const std::string& how) {
             float bs = lineH(16);
             Rect badge{x, y, bs, bs};
-            ui.r().fillRoundedRect(badge, ui.s(5), col);
+            art.panel(badge, ui.s(5), col);
             ui.label(letter, badge.center(), fz(ui, 15), Color{6, 12, 24, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
             std::string time = formatRunMs(run.durationMs);
             float tw = ui.text().measure(time, FontFace::Bold, px(16)).x;
@@ -2235,7 +2248,7 @@ private:
         if (msgTimer_ <= 0.0f && cmp_.alignedRow() >= 0) offLine += " · recalé sur " + rowName(cmp_.alignedRow());
         ui.label(ui.elide(offLine, FontFace::Body, fz(ui, 14), inner), {x, y}, fz(ui, 14), msgTimer_ > 0.0f ? th.warm : th.textDim);
         y += lineH(14) + ui.s(4);
-        ui.r().fillRect({x, y, inner, std::max(1.0f, ui.s(1))}, th.accent.withAlpha(60));
+        art.flat({x, y, inner, std::max(1.0f, ui.s(1))}, 0.0f, th.accent.withAlpha(60));
         y += ui.s(8);
 
         // B's offset: fine and coarse steps, typed value, zero, alignment on a checkpoint.
@@ -2304,7 +2317,7 @@ private:
             if (ui.button("paths", {x + 3 * (bw + gap), y, bw, bh}, "Tracés", s6)) showPaths_ = !showPaths_;
             y += bh + ui.s(8);
         }
-        ui.r().fillRect({x, y, inner, std::max(1.0f, ui.s(1))}, th.accent.withAlpha(60));
+        art.flat({x, y, inner, std::max(1.0f, ui.s(1))}, 0.0f, th.accent.withAlpha(60));
         y += ui.s(6);
         float mh = measureBoxH();  // 2.91: the measure A → B under the table (when it keeps three rows)
         if (area.bottom() - y - ui.s(6) - mh - ui.s(8) < lineH(13) + 4.0f * std::max(ui.s(26), lineH(14) + ui.s(4))) mh = 0.0f;
@@ -2337,6 +2350,7 @@ private:
     /// checkpoint (offset included); the faster duration in gold.
     void drawCompareTable(const Rect& area, float pad) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const float x = area.x + pad, inner = area.w - 2 * pad;
         const float fs = fz(ui, 14), hs = fz(ui, 13);
@@ -2368,9 +2382,9 @@ private:
             if (row.bottom() < list.y || row.y > list.bottom()) continue;
             bool focus = ui.focused(id);
             if (static_cast<int>(i) == cur || hovered || focus)
-                ui.r().fillRoundedRect(row, ui.s(4), static_cast<int>(i) == cur ? kColorA.withAlpha(36) : Color{255, 255, 255, 16});
-            if (focus) ui.r().drawRoundedRect(row, ui.s(4), th.accent.withAlpha(160), ui.s(1.5f));
-            if (static_cast<int>(i) == cmp_.alignedRow()) ui.r().fillRect({row.x, row.y + ui.s(3), ui.s(3), row.h - ui.s(6)}, kColorB);
+                art.panel(row, ui.s(4), static_cast<int>(i) == cur ? kColorA.withAlpha(36) : Color{255, 255, 255, 16});
+            if (focus) art.rim(row, ui.s(4), th.accent.withAlpha(160), ui.s(1.5f));
+            if (static_cast<int>(i) == cmp_.alignedRow()) art.flat({row.x, row.y + ui.s(3), ui.s(3), row.h - ui.s(6)}, 0.0f, kColorB);
             float cy = row.center().y;
             ui.label(ui.elide(rowName(static_cast<int>(i)), FontFace::Body, fs, nameRoom), {x, cy}, fs, th.text, Align::Left, FontFace::Body, VAlign::Middle);
             ui.label(formatRunMs(r.aSegMs), {cA, cy}, fs, r.faster == 1 ? kGold : th.text, Align::Right, r.faster == 1 ? FontFace::Bold : FontFace::Body,
@@ -2385,7 +2399,7 @@ private:
         // Whole runs: their times and the gap at the exit (offset included).
         const auto& t = cmp_.totals();
         float fy = list.bottom() + ui.s(4);
-        ui.r().fillRect({x, fy, inner, std::max(1.0f, ui.s(1))}, th.accent.withAlpha(50));
+        art.flat({x, fy, inner, std::max(1.0f, ui.s(1))}, 0.0f, th.accent.withAlpha(50));
         float cy = fy + footH * 0.5f;
         ui.label("Total", {x, cy}, fs, th.text, Align::Left, FontFace::Bold, VAlign::Middle);
         ui.label(formatRunMs(t.aMs), {cA, cy}, fs, t.faster == 1 ? kGold : th.text, Align::Right, FontFace::Bold, VAlign::Middle);
@@ -2419,6 +2433,7 @@ private:
         const MeasurePair* p = measurePair();
         if (!p) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         const std::string n = std::to_string(p->id);
         std::string head = p->complete() ? "MESURE A" + n + " → B" + n : "MESURE A" + n + " → …";
@@ -2447,8 +2462,8 @@ private:
                      FontFace::Bold, VAlign::Middle);
         }
         const Rect box{area.x, area.y + hh + ui.s(4), area.w, area.bottom() - (area.y + hh + ui.s(4))};
-        ui.r().fillRoundedRect(box, ui.s(8), Color{40, 32, 10, 150});
-        ui.r().drawRoundedRect(box, ui.s(8), kGold.withAlpha(120), std::max(1.0f, ui.s(1.2f)));
+        art.panel(box, ui.s(8), Color{40, 32, 10, 150});
+        art.rim(box, ui.s(8), kGold.withAlpha(120), std::max(1.0f, ui.s(1.2f)));
         const float fs = fz(ui, 14), rx = box.right() - ui.s(10), lx = box.x + ui.s(10);
         float y = box.y + ui.s(7);
         auto row = [&](const std::string& label, const std::string& value, Color vc, bool strong) {
@@ -2498,13 +2513,14 @@ private:
 
     /// The gates in the level: dashed lines where they were placed (the pair shown brighter).
     void drawGates(Renderer& r) {
+        HudArt art(r);  // the sheet of ui/hud_parts.png (its lines and rings, in the world)
         if (!measuring() || !g_.measures.showGates) return;
         const MeasurePair* sel = measurePair();
         for (const MeasurePair& p : measurePairs_) {
             const bool on = sel && sel->id == p.id;
             auto gate = [&](const MeasureGate& g) {
                 const Color c = kGold.withAlpha(on ? 220 : 110);
-                for (float y = g.top(); y < g.bottom(); y += 16.0f) r.drawWorldLine({g.at.x, y}, {g.at.x, std::min(g.bottom(), y + 9.0f)}, c, on ? 3.0f : 2.0f);
+                for (float y = g.top(); y < g.bottom(); y += 16.0f) art.worldLine({g.at.x, y}, {g.at.x, std::min(g.bottom(), y + 9.0f)}, on ? 3.0f : 2.0f, c);
             };
             gate(p.a);
             if (p.b) gate(*p.b);
@@ -2516,6 +2532,7 @@ private:
     void drawGateLabels(const WorldView& view) {
         if (!measuring() || !g_.measures.showGates) return;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float fs = fz(ui, 15);
         const Rect area = layout_.worldArea.expanded(-ui.s(6));
         std::vector<Rect> placed;
@@ -2539,7 +2556,7 @@ private:
                 if (!free(box)) box.y = foot.y + ui.s(4);
                 if (!free(box)) continue;
                 placed.push_back(box);
-                ui.r().fillRoundedRect(box, ui.s(6), on ? kGold : kGold.withAlpha(150));
+                art.panel(box, ui.s(6), on ? kGold : kGold.withAlpha(150));
                 ui.label(t, box.center(), fs, Color{30, 22, 4, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
             }
         }
@@ -2549,11 +2566,11 @@ private:
     // ------------------------------------------------------------ controls
     void drawStrip(const Rect& s) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
-        Renderer& r = ui.r();
         InputManager& in = g_.app.input();
-        r.fillGradientV({s.x, s.y - ui.s(24), s.w, ui.s(24)}, Color{4, 8, 18, 0}, Color{4, 8, 18, 235});
-        r.fillRect(s, Color{4, 8, 18, 235});
+        art.gradientV({s.x, s.y - ui.s(24), s.w, ui.s(24)}, Color{4, 8, 18, 0}, Color{4, 8, 18, 235});
+        art.flat(s, 0.0f, Color{4, 8, 18, 235});
         const float x0 = s.x + ui.s(24), x1 = s.right() - ui.s(24), w = x1 - x0;
         float y = s.y + ui.s(10);
 
@@ -2704,6 +2721,7 @@ private:
     /// shrunk first, then the legend and the note left out when there is no room.
     void drawGapHeader(const Rect& row) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const UITheme& th = ui.theme();
         struct Seg {
             const char* id;
@@ -2755,7 +2773,7 @@ private:
                 st.selected = s.on;
                 if (ui.button(s.id, {x, row.y, bw, row.h}, s.label, st)) pressed = s.id;
                 if (std::string(s.id) == "tas")
-                    ui.r().drawRoundedRect({x, row.y, bw, row.h}, ui.s(6), s.on ? tasui::kTas : tasui::kTasLine, std::max(1.0f, ui.s(s.on ? 2.0f : 1.2f)));
+                    art.rim({x, row.y, bw, row.h}, ui.s(6), s.on ? tasui::kTas : tasui::kTasLine, std::max(1.0f, ui.s(s.on ? 2.0f : 1.2f)));
                 x += bw + segGap;
             }
             x += groupGap - segGap;
@@ -2776,7 +2794,7 @@ private:
         if (right - x >= legendW + ui.s(140)) {
             float lx = right - legendW + ui.s(14);
             for (const Leg& l : legend) {
-                ui.r().fillRoundedRect({lx, cy - sw * 0.35f, sw, sw * 0.7f}, ui.s(2), l.c.withAlpha(170));
+                art.panel({lx, cy - sw * 0.35f, sw, sw * 0.7f}, ui.s(2), l.c.withAlpha(170));
                 lx += sw + ui.s(6);
                 lx += ui.label(l.text, {lx, cy}, lf, th.textDim, Align::Left, FontFace::Body, VAlign::Middle).x + ui.s(14);
             }
@@ -2804,6 +2822,7 @@ private:
 
     void drawButtons(float x0, float y, float w) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         struct Btn {
             const char* id;
             std::string label;
@@ -2851,7 +2870,7 @@ private:
             float bw = natural(*it);
             rx -= bw;
             if (ui.button(it->id, {rx, y, bw, h}, it->label, st)) pressed = it->id;
-            if (std::string(it->id) == "comparetas") ui.r().drawRoundedRect({rx, y, bw, h}, ui.s(8), tasui::kTas, std::max(1.0f, ui.s(1.5f)));
+            if (std::string(it->id) == "comparetas") art.rim({rx, y, bw, h}, ui.s(8), tasui::kTas, std::max(1.0f, ui.s(1.5f)));
             if (std::string(it->id) == "info") ui.newBadge(it->id, {rx, y, bw, h}, "replay.info_toggle");  // « NOUVEAU » (2.30.1)
             rx -= gap;
         }
@@ -2875,6 +2894,7 @@ private:
     /// Inputs of the current step, like a speedrun input display. Returns the width used.
     float drawInputs(const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const InputFrame* in = playback_ ? playback_->currentInput() : nullptr;
         float fs = fz(ui, 13);
         if (!playback_) {
@@ -2909,7 +2929,7 @@ private:
             float kw = std::max(h, ui.text().measure(k.label, FontFace::Bold, ui.s(fs)).x + ui.s(12));
             if (x + kw > area.right()) break;
             Rect b{x, area.y, kw, h};
-            ui.r().fillRoundedRect(b, ui.s(5), on ? ui.theme().accent.withAlpha(220) : Color{20, 30, 56, 200});
+            art.panel(b, ui.s(5), on ? ui.theme().accent.withAlpha(220) : Color{20, 30, 56, 200});
             ui.label(k.label, b.center(), fs, on ? Color{6, 12, 24, 255} : ui.theme().textDim, Align::Center, FontFace::Bold, VAlign::Middle);
             x += kw + ui.s(4);
         }

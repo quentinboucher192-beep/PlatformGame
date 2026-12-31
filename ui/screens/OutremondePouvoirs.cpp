@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/gameplay/GameWorld.h"
 #include "game/outremonde/Commande.h"
@@ -34,6 +36,7 @@ bool contient(const std::vector<std::string>& l, const std::string& id) { return
 
 void drawOutremondePouvoirs(GameServices& g, GameScene& game, PauseMenu& menu, OutremondePouvoirsVue& v) {
     UIContext& ui = g.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Partie* p = game.outremondePartie();
     GameWorld* world = game.world();
     if (!p || !world) return;
@@ -122,8 +125,8 @@ void drawOutremondePouvoirs(GameServices& g, GameScene& game, PauseMenu& menu, O
         const Rect r = cellRect(i);
         const bool porte = c.rang >= 0 && contient(p->equipes, c.def->id);
         const float rad = r.w * 0.14f;
-        ui.r().fillRoundedRect(r, rad, kCase);
-        ui.r().drawRoundedRect(r, rad, i == v.choisi ? kCyan : kBord, std::max(1.0f, i == v.choisi ? r.w * 0.045f : r.w * 0.02f));
+        art.panel(r, rad, kCase);
+        art.rim(r, rad, i == v.choisi ? kCyan : kBord, std::max(1.0f, i == v.choisi ? r.w * 0.045f : r.w * 0.02f));
         const Color tint = porte ? Color::white() : c.rang >= 0 ? Color{165, 172, 195, 255} : Color{58, 68, 100, 255};
         outremonde::icone(ui, kOutremondeTablettesSheet, c.def->icon * outremonde::kIconFrames + (c.rang >= 0 ? frame : 0), r.expanded(-r.w * 0.12f), tint);
         if (porte) outremonde::icone(ui, kOutremondePouvoirsSheet, frame, r.expanded(r.w * 0.1f));

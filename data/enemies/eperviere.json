@@ -10,10 +10,10 @@
     44,
     44
   ],
-  "hp": 36,
-  "contactDamage": 1,
-  "speed": 80,
-  "chaseSpeedMultiplier": 1.2,
+  "hp": 52,
+  "contactDamage": 2,
+  "speed": 108,
+  "chaseSpeedMultiplier": 1.5,
   "flying": true,
   "knockbackResist": 1,
   "detectionRange": 360,
@@ -21,33 +21,35 @@
   "loseRange": 2000,
   "needsLineOfSight": false,
   "movement": "fly",
-  "reaction": "keepDistance",
-  "preferredDistance": 95,
+  "reaction": "chase",
+  "preferredDistance": 80,
   "hopVelocity": 0,
   "attacks": [
     {
       "id": "fauche_d_eperviere",
       "name": "Fauche d'épervière",
       "type": "lunge",
-      "damage": 2,
+      "damage": 3,
       "range": 200,
-      "telegraph": 0.8,
+      "telegraph": 0.72,
       "active": 0.6,
       "recover": 1.5,
-      "cooldown": 3.4,
+      "cooldown": 2.21,
       "telegraphAnim": "telegraph_fauche",
       "attackAnim": "fauche",
       "minRange": 30,
       "lungeSpeed": 300,
-      "knockback": 220
+      "knockback": 220,
+      "weight": 2.0,
+      "poison": 6.0
     },
     {
       "id": "effeuillage",
       "name": "Effeuillage",
       "type": "rain",
-      "damage": 1,
+      "damage": 2,
       "range": 640,
-      "telegraph": 0.85,
+      "telegraph": 0.765,
       "active": 0.3,
       "recover": 0.7,
       "cooldown": 3.6,
@@ -64,15 +66,16 @@
       "gravity": 0,
       "projectileRadius": 5,
       "hitEffect": "spores",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "poison": 5.0
     },
     {
       "id": "rafale_de_ligules",
       "name": "Rafale de ligules",
       "type": "projectile",
-      "damage": 1,
+      "damage": 2,
       "range": 480,
-      "telegraph": 0.75,
+      "telegraph": 0.675,
       "active": 0.7,
       "recover": 0.8,
       "cooldown": 2.8,
@@ -97,15 +100,17 @@
       "id": "moulinet_de_pales",
       "name": "Moulinet de pales",
       "type": "melee",
-      "damage": 1,
+      "damage": 2,
       "range": 50,
-      "telegraph": 0.7,
+      "telegraph": 0.63,
       "active": 0.25,
       "recover": 0.8,
-      "cooldown": 3.0,
+      "cooldown": 1.95,
       "telegraphAnim": "telegraph_moulinet",
       "attackAnim": "moulinet",
-      "knockback": 220
+      "knockback": 220,
+      "weight": 2.0,
+      "poison": 6.0
     }
   ],
   "damageMultipliers": {
@@ -136,7 +141,7 @@
   "boss": {
     "title": "L'ÉPERVIÈRE, FAUCHEUSE DES CIMES",
     "barColor": "#7cf0a8",
-    "enrageTime": 75,
+    "enrageTime": 60,
     "phases": [
       {
         "name": "Vol de maraude",
@@ -161,9 +166,9 @@
           "rafale_de_ligules",
           "moulinet_de_pales"
         ],
-        "speedMultiplier": 1.15,
-        "cooldownMultiplier": 0.85,
-        "combo": 1,
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
         "telegraphMultiplier": 1.15,
         "enterText": "L'Épervière prend le vent : ses pales s'ouvrent !",
         "lightColor": "#ffc24a"

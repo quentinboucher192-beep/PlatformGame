@@ -31,6 +31,8 @@
 #include <utility>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Tasks.h"
 #include "engine/input/LocalPad.h"
@@ -1207,8 +1209,9 @@ public:
     /// planet's picture while it comes, the EXTRÊME badge.
     void drawPreview(const Rect& pic, const CoopLevel* l, const std::string& planetId) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
-        r.fillRect(pic, Color{20, 30, 56, 255});
+        art.flat(pic, 0.0f, Color{20, 30, 56, 255});
         TexturePtr thumb = l ? thumbs_.get(l->id) : nullptr;
         if (thumb) {
             r.drawTexture(*thumb, nullptr, pic);
@@ -1227,7 +1230,7 @@ public:
                          VAlign::Middle);
             }
         }
-        r.drawRect(pic, ui.theme().border, ui.s(1));
+        art.rim(pic, 0.0f, ui.theme().border, ui.s(1));
         if (l && l->extreme) ui.extremeBadge({pic.x + ui.s(10), pic.y + ui.s(20)}, ui.s(24));  // 2.121: EXTRÊME levels only
     }
 
@@ -1336,7 +1339,7 @@ public:
     /// The room's level not (yet) here: how it comes (with its progress), or why not.
     void drawRoomLevelState(float x, float& y, float w, float bottom) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         std::string what;
         Color c = Color{201, 211, 238, 255};
         float progress = -1.0f;
@@ -1367,13 +1370,13 @@ public:
         if ((room_ == Room::Fetching || room_ == Room::Installing) && y + ui.s(12) <= bottom) {
             // The bar: what came of the package (a moving part while its size is unknown).
             const Rect bar{x, y, w, ui.s(12)};
-            r.fillRoundedRect(bar, ui.s(6), Color{26, 36, 70, 255});
+            art.panel(bar, ui.s(6), Color{26, 36, 70, 255});
             if (room_ == Room::Installing) progress = 1.0f;
             if (progress >= 0.0f) {
-                r.fillRoundedRect({bar.x, bar.y, std::max(bar.h, bar.w * progress), bar.h}, ui.s(6), ui.theme().accent);
+                art.panel({bar.x, bar.y, std::max(bar.h, bar.w * progress), bar.h}, ui.s(6), ui.theme().accent);
             } else {
                 const float k = std::fmod(t_ * 0.6f, 1.0f);
-                r.fillRoundedRect({bar.x + (bar.w - bar.w * 0.25f) * k, bar.y, bar.w * 0.25f, bar.h}, ui.s(6), ui.theme().accent);
+                art.panel({bar.x + (bar.w - bar.w * 0.25f) * k, bar.y, bar.w * 0.25f, bar.h}, ui.s(6), ui.theme().accent);
             }
             y = bar.bottom() + ui.s(6);
         }
@@ -1492,12 +1495,12 @@ public:
 
     void drawSeat(int i, const Rect& c) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const bool filled = i < team_.count();
         const Color color = coopColor(i);
         const Color dim{154, 160, 200, 255}, soft{201, 205, 240, 255};
-        r.fillRoundedRect(c, ui.s(16), filled ? Color{22, 29, 66, 255} : Color{17, 22, 47, 255});
-        r.drawRoundedRect(c, ui.s(16), filled ? color : Color{90, 74, 154, 255}, ui.s(2));
+        art.panel(c, ui.s(16), filled ? Color{22, 29, 66, 255} : Color{17, 22, 47, 255});
+        art.rim(c, ui.s(16), filled ? color : Color{90, 74, 154, 255}, ui.s(2));
         const float in = ui.s(14), x = c.x + in, w = c.w - in * 2.0f;
         float y = c.y + in;
         const LocalDevice dev = filled ? team_.device(i) : LocalDevice::none();
@@ -1507,14 +1510,14 @@ public:
         // Header: « J1 » in the player's colour, the name, the state at the right.
         const float badge = ui.s(36);
         const std::string jn = "J" + std::to_string(i + 1);
-        r.fillRoundedRect({x, y, badge, badge}, ui.s(10), filled ? color : color.withAlpha(110));
+        art.panel({x, y, badge, badge}, ui.s(10), filled ? color : color.withAlpha(110));
         ui.label(jn, {x + badge * 0.5f, y + badge * 0.5f}, ui.fitFont(jn, FontFace::Title, 16, badge - ui.s(6)), Color{11, 16, 40, 255}, Align::Center,
                  FontFace::Title, VAlign::Middle);
         const std::string state = !filled ? "En attente" : here ? "Prêt" : "Sans périphérique";
         const float pf = ui.fitFont(state, FontFace::Bold, 13, w * 0.4f, 0.8f);
         const float pillW = ui.text().measure(state, FontFace::Bold, ui.s(pf)).x + ui.s(18);
         const Rect pill{x + w - pillW, y + (badge - ui.s(26)) * 0.5f, pillW, ui.s(26)};
-        r.fillRoundedRect(pill, ui.s(8), !filled ? Color{42, 47, 90, 255} : here ? Color{31, 94, 58, 255} : Color{110, 40, 40, 255});
+        art.panel(pill, ui.s(8), !filled ? Color{42, 47, 90, 255} : here ? Color{31, 94, 58, 255} : Color{110, 40, 40, 255});
         ui.label(state, pill.center(), pf, Color{238, 240, 255, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
         {
             const std::string name = filled ? seatName(i) : "Place libre";
@@ -1553,21 +1556,20 @@ public:
         const float h2 = std::min(ui.text().measureWrapped(line2, FontFace::Body, ui.s(13), textRoom).y, ui.s(40));
         const float boxH = std::max(ui.s(76), h1 + ui.s(4) + h2 + ui.s(20));
         const Rect devBox{x, y, w, boxH};
-        r.fillRoundedRect(devBox, ui.s(14), Color{13, 20, 48, 255});
+        art.panel(devBox, ui.s(14), Color{13, 20, 48, 255});
         const Vec2 ic{x + ui.s(12) + iconW * 0.5f, devBox.center().y};
         if (!filled) {
             ui.label("+", ic, 40, color, Align::Center, FontFace::Title, VAlign::Middle);
         } else if (dev.isKeyboard()) {
             // A small keyboard: its frame and three rows of keys.
             const Rect kb{ic.x - iconW * 0.5f, ic.y - ui.s(16), iconW, ui.s(32)};
-            r.drawRoundedRect(kb, ui.s(5), color, ui.s(2));
+            art.rim(kb, ui.s(5), color, ui.s(2));
             for (int row = 0; row < 3; ++row)
                 for (int k = 0; k < 5; ++k)
-                    r.fillRect({kb.x + ui.s(6) + static_cast<float>(k) * ui.s(8.4f), kb.y + ui.s(6) + static_cast<float>(row) * ui.s(7.5f), ui.s(5), ui.s(4.5f)},
-                               color.withAlpha(200));
+                    art.flat({kb.x + ui.s(6) + static_cast<float>(k) * ui.s(8.4f), kb.y + ui.s(6) + static_cast<float>(row) * ui.s(7.5f), ui.s(5), ui.s(4.5f)}, 0.0f, color.withAlpha(200));
         } else {
-            r.fillCircle(ic, ui.s(20), here ? color : color.withAlpha(90));
-            r.fillCircle(ic, ui.s(8), Color{13, 20, 48, 255});
+            art.dot(ic, ui.s(20), here ? color : color.withAlpha(90));
+            art.dot(ic, ui.s(8), Color{13, 20, 48, 255});
         }
         float ty = devBox.center().y - (h1 + ui.s(4) + h2) * 0.5f;
         ui.label(ui.elide(line1, FontFace::Bold, f1, textRoom), {textX, ty}, f1, ui.theme().text, Align::Left, FontFace::Bold);
@@ -1610,8 +1612,8 @@ public:
                 }
                 if (cy + chipH > limit) break;
                 const Rect chip{cx, cy, std::min(cwid, w), chipH};
-                r.fillRoundedRect(chip, ui.s(7), on ? Color{62, 230, 214, 255} : Color{26, 33, 72, 255});
-                if (!on) r.drawRoundedRect(chip, ui.s(7), Color{57, 67, 122, 255}, ui.s(1));
+                art.panel(chip, ui.s(7), on ? Color{62, 230, 214, 255} : Color{26, 33, 72, 255});
+                if (!on) art.rim(chip, ui.s(7), Color{57, 67, 122, 255}, ui.s(1));
                 ui.label(ui.elide(text, FontFace::Bold, 13, chip.w - ui.s(8)), chip.center(), 13, on ? Color{11, 16, 40, 255} : soft, Align::Center,
                          FontFace::Bold, VAlign::Middle);
                 cx += chip.w + chipGap;
@@ -1634,7 +1636,7 @@ public:
     /// is pressed (to tell which is which).
     void drawDevices(const Rect& box, const std::vector<PadEntry>& pads, float lineH) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         cframe::panel(ui, box, true, 16);
         const float in = ui.s(14), x = box.x + in, w = box.w - in * 2.0f;
         const std::string title = "PÉRIPHÉRIQUES BRANCHÉS";
@@ -1658,8 +1660,8 @@ public:
         const uint64_t now = SDL_GetTicks();
         auto line = [&](const std::string& name, int owner, bool connected, bool lit, const std::string& state) {
             const Rect row{x, y, w - ui.s(10), lineH};
-            r.fillRoundedRect(row, ui.s(8), lit ? Color{30, 52, 96, 255} : connected ? Color{22, 29, 66, 255} : Color{30, 20, 36, 255});
-            r.fillCircle({row.x + ui.s(16), row.center().y}, ui.s(6), connected ? Color{124, 240, 168, 255} : Color{255, 138, 138, 255});
+            art.panel(row, ui.s(8), lit ? Color{30, 52, 96, 255} : connected ? Color{22, 29, 66, 255} : Color{30, 20, 36, 255});
+            art.dot({row.x + ui.s(16), row.center().y}, ui.s(6), connected ? Color{124, 240, 168, 255} : Color{255, 138, 138, 255});
             const float stateW = row.w * 0.26f, ownerW = row.w * 0.26f;
             const float nameX = row.x + ui.s(32), nameW = row.right() - stateW - ownerW - ui.s(16) - nameX;
             const float nf = ui.fitFont(name, FontFace::Body, 15, nameW, 0.75f);
@@ -1990,10 +1992,11 @@ public:
 
     void drawNetSeat(int i, const Rect& c, const Json* seat, bool host, const std::string& pending = {}) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& r = ui.r();
         const Color color = coopColor(i);
         cframe::panel(ui, c, false, 14);
-        if (seat) r.drawRoundedRect(c, ui.s(14), color, ui.s(2));
+        if (seat) art.rim(c, ui.s(14), color, ui.s(2));
         const float in = ui.s(14), w = c.w - in * 2.0f;
         float y = c.y + in;
         ui.label("JOUEUR " + std::to_string(i + 1), {c.x + in, y}, 13, Color{143, 155, 189, 255}, Align::Left, FontFace::Bold);
@@ -2057,7 +2060,7 @@ public:
         const float sw = std::min(w, ui.text().measure(state, FontFace::Bold, ui.s(15)).x + ui.s(24));
         const Rect pill{c.center().x - sw * 0.5f, y, sw, ui.s(28)};
         if (pill.bottom() < c.bottom() - in) {
-            r.drawRoundedRect(pill, ui.s(14), isReady ? color : Color{143, 155, 189, 255}, ui.s(1.2f));
+            art.rim(pill, ui.s(14), isReady ? color : Color{143, 155, 189, 255}, ui.s(1.2f));
             ui.label(state, pill.center(), 15, isReady ? color : Color{143, 155, 189, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
         }
         y = pill.bottom() + ui.s(10);
@@ -2071,8 +2074,8 @@ public:
         const LobbyNova& n = novas_[static_cast<size_t>(i)];
         const float platH = ui.s(10);
         const Rect plat{stage.x + ui.s(8), stage.bottom() - platH, stage.w - ui.s(16), platH};
-        r.fillRoundedRect(plat, platH * 0.5f, color.withAlpha(70));
-        r.drawRoundedRect(plat, platH * 0.5f, color, ui.s(1.5f));
+        art.panel(plat, platH * 0.5f, color.withAlpha(70));
+        art.rim(plat, platH * 0.5f, color, ui.s(1.5f));
         const float spriteH = std::min(ui.s(130), (stage.h - platH) / 1.6f);
         ceilings_[static_cast<size_t>(i)] = spriteH > 0.0f ? (stage.h - platH - spriteH) / spriteH : 0.0f;
         r.pushClip(stage);
@@ -2096,8 +2099,7 @@ public:
                     for (int j = 0; j < 14; ++j) {
                         const float ang = static_cast<float>(j) * 0.4488f + static_cast<float>(i);
                         const float d = ui.s(30) + b * ui.s(150) * (0.7f + 0.3f * static_cast<float>(j % 3) / 2.0f);
-                        r.fillCircle({o.x + std::cos(ang) * d, o.y + std::sin(ang) * d * 0.8f}, ui.s(3.5f) * (1.0f - b * 0.6f),
-                                     color.withAlphaF(1.0f - b / 0.9f));
+                        art.dot({o.x + std::cos(ang) * d, o.y + std::sin(ang) * d * 0.8f}, ui.s(3.5f) * (1.0f - b * 0.6f), color.withAlphaF(1.0f - b / 0.9f));
                     }
                 }
             }
@@ -2164,7 +2166,7 @@ public:
 
     void drawRules(const Rect& box) {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         cframe::panel(ui, box, false, 14);
         const float in = ui.s(16), x = box.x + in, w = box.w - in * 2.0f;
         const float top = heading("RÈGLES DE L'ÉQUIPE", x, box.y + in);
@@ -2179,7 +2181,7 @@ public:
             const float th = ui.text().measureWrapped(rule.title, FontFace::Body, ui.s(15), w - ui.s(20)).y;
             const float bh = ui.text().measureWrapped(rule.text, FontFace::Body, ui.s(13), w - ui.s(20)).y;
             const Rect rb{x, y, w, th + bh + ui.s(22)};
-            r.fillRoundedRect(rb, ui.s(8), Color{10, 17, 36, 255});
+            art.panel(rb, ui.s(8), Color{10, 17, 36, 255});
             ui.labelWrapped(rule.title, {x + ui.s(10), y + ui.s(8)}, w - ui.s(20), 15, rule.color);
             ui.labelWrapped(rule.text, {x + ui.s(10), y + ui.s(12) + th}, w - ui.s(20), 13, Color{201, 211, 238, 255});
             y = rb.bottom() + ui.s(8);
@@ -2195,8 +2197,8 @@ public:
     /// never moves the focus to another level).
     void drawPicker() {
         UIContext& ui = g_.ui;
-        Renderer& r = ui.r();
-        r.fillRect({0, 0, ui.screenW(), ui.screenH()}, Color{2, 4, 10, 215});
+        HudArt art(ui.r(), ui.app().resources());
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, Color{2, 4, 10, 215});
         const float W = std::min(ui.s(1360), ui.screenW() - ui.s(48));
         const float H = std::min(ui.s(920), ui.screenH() - ui.s(48));
         const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};

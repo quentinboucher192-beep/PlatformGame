@@ -9,6 +9,8 @@
 #include <map>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
 #include "game/online/Replay.h"
@@ -26,6 +28,7 @@
 #include "ui/screens/OnlineNav.h"
 #include "ui/screens/ReplayDownloadUi.h"
 #include "ui/screens/Thumbnail.h"
+#include "ui/widgets/LineIcons.h"
 
 namespace cosmic {
 
@@ -122,6 +125,7 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         layout();
         bg_.render(g_, 0.5f);
         bool modal = confirmReport_ || comments_.modal();
@@ -131,8 +135,8 @@ public:
         drawHeader();
         drawOnlineNav(g_, zoneA_, OnlineSection::Levels);
         if (comments_.isOpen()) {
-            ui.r().fillRoundedRect(zoneL_, ui.s(14), Color{8, 13, 30, 220});
-            ui.r().drawRoundedRect(zoneL_, ui.s(14), ui.theme().border, ui.s(1.2f));
+            art.panel(zoneL_, ui.s(14), Color{8, 13, 30, 220});
+            art.rim(zoneL_, ui.s(14), ui.theme().border, ui.s(1.2f));
             if (!comments_.draw(zoneL_)) comments_.close();
         } else {
             drawList();
@@ -443,7 +447,8 @@ private:
 
     void drawHeader() {
         UIContext& ui = g_.ui;
-        ui.r().fillGradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
+        HudArt art(ui.r(), ui.app().resources());
+        art.gradientV(header_, Color{6, 10, 24, 230}, Color{6, 10, 24, 0});
         Vec2 tsz = drawOnlineTitle(g_, {ui.s(32), header_.center().y});
         ui.label("Niveaux de la communauté", {ui.s(32) + tsz.x + ui.s(18), header_.center().y + ui.s(3)}, 19, ui.theme().textDim, Align::Left,
                  FontFace::Body, VAlign::Middle);
@@ -455,8 +460,9 @@ private:
 
     void drawList() {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(zoneL_, ui.s(14), Color{8, 13, 30, 220});
-        ui.r().drawRoundedRect(zoneL_, ui.s(14), ui.theme().border, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(zoneL_, ui.s(14), Color{8, 13, 30, 220});
+        art.rim(zoneL_, ui.s(14), ui.theme().border, ui.s(1.2f));
         ui.pushId("levels/list");
         int tab = tab_;
         ui.tabs("tabs", {zoneL_.x + ui.s(12), zoneL_.y + ui.s(12), zoneL_.w - ui.s(24), ui.s(40)},
@@ -535,7 +541,7 @@ private:
                 st.selected = id == selected_;
                 if (ui.button("c" + id, row, "", st)) openLevel(id);
                 Rect th{row.x + ui.s(8), row.y + ui.s(8), (rh - ui.s(16)) * 16.0f / 9.0f, rh - ui.s(16)};
-                ui.r().fillRoundedRect(th, ui.s(6), Color{6, 9, 20, 255});
+                art.panel(th, ui.s(6), Color{6, 9, 20, 255});
                 if (TexturePtr t = thumbnail(id)) ui.r().drawTexture(*t, nullptr, th);
                 float tx = th.right() + ui.s(14);
                 float room = row.right() - tx - ui.s(12);
@@ -623,11 +629,12 @@ private:
     /// title and author it had, and can be removed from the favorites.
     void drawUnavailableFavorite(const Json& l, const std::string& id, const Rect& row) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(row, ui.s(8), Color{14, 18, 32, 200});
-        ui.r().drawRoundedRect(row, ui.s(8), ui.theme().border.withAlphaF(0.5f), ui.s(1));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(row, ui.s(8), Color{14, 18, 32, 200});
+        art.rim(row, ui.s(8), ui.theme().border.withAlphaF(0.5f), ui.s(1));
         float rh = row.h;
         Rect th{row.x + ui.s(8), row.y + ui.s(8), (rh - ui.s(16)) * 16.0f / 9.0f, rh - ui.s(16)};
-        ui.r().fillRoundedRect(th, ui.s(6), Color{10, 12, 22, 255});
+        art.panel(th, ui.s(6), Color{10, 12, 22, 255});
         ui.label("indisponible", th.center(), 13, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
         float tx = th.right() + ui.s(14);
         float bw = ui.s(200);
@@ -649,6 +656,7 @@ private:
 
     void drawCreator(const Json& c, const std::string& id, const Rect& row) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         if (ui.button("cr" + id, row, "")) g_.app.pushScene(makePlayerProfile(g_, id));
         float av = row.h - ui.s(24);
         ui_.drawAvatar(jstr(c, "avatar", "avatar_01"), id, {row.x + ui.s(12), row.y + ui.s(12), av, av});
@@ -658,7 +666,7 @@ private:
                            VAlign::Middle);
         float cw = ui.text().measure("CRÉATEUR", FontFace::Bold, ui.s(12)).x + ui.s(16);
         Rect chip{tx + ns.x + ui.s(12), row.y + ui.s(28) - ui.s(11), cw, ui.s(22)};
-        ui.r().fillRoundedRect(chip, ui.s(11), ui.theme().warm.withAlphaF(0.22f));
+        art.panel(chip, ui.s(11), ui.theme().warm.withAlphaF(0.22f));
         ui.label("CRÉATEUR", chip.center(), 12, ui.theme().warm, Align::Center, FontFace::Bold, VAlign::Middle);
         if (jget<bool>(c, "following", false))
             ui.label("SUIVI", {row.right() - ui.s(16), row.y + ui.s(28)}, 15, ui.theme().success, Align::Right, FontFace::Bold, VAlign::Middle);
@@ -678,8 +686,9 @@ private:
 
     void drawDetail() {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(zoneD_, ui.s(14), Color{8, 13, 30, 225});
-        ui.r().drawRoundedRect(zoneD_, ui.s(14), ui.theme().border, ui.s(1.2f));
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(zoneD_, ui.s(14), Color{8, 13, 30, 225});
+        art.rim(zoneD_, ui.s(14), ui.theme().border, ui.s(1.2f));
         ui.pushId("levels/detail");
         float x = zoneD_.x + ui.s(20), w = zoneD_.w - ui.s(40), y = zoneD_.y + ui.s(18);
         if (selected_.empty() || !detail_.contains("level")) {
@@ -695,7 +704,7 @@ private:
         const Json& l = detail_["level"];
         std::string id = jstr(l, "id");
         Rect th{x, y, w, w * 9.0f / 16.0f};
-        ui.r().fillRoundedRect(th, ui.s(8), Color{6, 9, 20, 255});
+        art.panel(th, ui.s(8), Color{6, 9, 20, 255});
         if (TexturePtr t = thumbnail(id)) ui.r().drawTexture(*t, nullptr, th);
         y = th.bottom() + ui.s(12);
         std::string title = jstr(l, "title");
@@ -962,7 +971,7 @@ private:
                     if (ui.button("rep/" + rid, vb, "", vst)) watchCommunityReplay(rid, who);
                     Vec2 c = vb.center();
                     Color tc = vst.enabled ? ui.theme().accent : ui.theme().textDim;
-                    ui.r().fillTriangle({c.x - ui.s(4), c.y - ui.s(6)}, {c.x - ui.s(4), c.y + ui.s(6)}, {c.x + ui.s(6), c.y}, tc);
+                    lineicon::draw(ui, "play", Rect::fromCenter(c, {ui.s(24), ui.s(24)}), tc);
                     Rect db{vb.x - ui.s(6) - ui.s(36), vb.y, ui.s(36), ui.s(24)};
                     ReplayDownloadUi::icon(g_, "dl/" + rid, db,
                                            ReplayDownloadUi::request("community", rid, "/api/v1/community/records/" + rid + "/replay", who, who, local, title,
@@ -1018,10 +1027,11 @@ private:
 
     void drawReport() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ui.dim(Color{2, 4, 12, 170});
         Rect box{ui.screenW() * 0.5f - ui.s(320), ui.screenH() * 0.5f - ui.s(150), ui.s(640), ui.s(300)};
-        ui.r().fillRoundedRect(box, ui.s(18), Color{9, 14, 32, 250});
-        ui.r().drawRoundedRect(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
+        art.panel(box, ui.s(18), Color{9, 14, 32, 250});
+        art.rim(box, ui.s(18), ui.theme().accent.withAlphaF(0.55f), ui.s(1.5f));
         ui.pushId("levels/report");
         ui.labelWrapped("Signaler ce niveau aux modérateurs ? Après plusieurs signalements, il est masqué en attendant leur décision.",
                         {box.x + ui.s(30), box.y + ui.s(30)}, box.w - ui.s(60), 17, ui.theme().text);

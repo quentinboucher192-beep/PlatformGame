@@ -20,6 +20,8 @@
 #include <cmath>
 
 #include "engine/core/DiagState.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "game/GameServices.h"
@@ -114,6 +116,7 @@ public:
         UIContext& ui = g_.ui;
         Renderer& r = g_.app.renderer();
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         if (free_ && watching()) ui.consumeNavigation(true, true);  // the arrows and the stick move the camera, never the focus
         const float W = ui.screenW(), H = ui.screenH();
         barH_ = std::max(ui.s(76), ui.s(fz(ui, 18)) * 4.2f);
@@ -127,7 +130,7 @@ public:
             r.setView(WorldView{});
             drawGameHud(*w, view);
         } else {
-            r.fillRect({0, 0, W, H}, Color{6, 9, 20, 255});
+            art.flat({0, 0, W, H}, 0.0f, Color{6, 9, 20, 255});
         }
         {
             // 2.132: the FPS, off the bar at the bottom and the HUD; under the messages of the overlay.
@@ -604,11 +607,12 @@ private:
     /// lines), then ◀ ▶, « Caméra libre » and « Quitter » at the right; every piece measured, placed after the previous one.
     void drawBar() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
         const Rect bar{0, H - barH_, W, barH_};
-        ui.r().fillGradientV({bar.x, bar.y - ui.s(24), bar.w, ui.s(24)}, Color{4, 7, 18, 0}, Color{4, 7, 18, 200});
-        ui.r().fillRect(bar, Color{4, 7, 18, 228});
-        ui.r().fillRect({bar.x, bar.y, bar.w, std::max(1.0f, ui.s(1.5f))}, ui.theme().border);
+        art.gradientV({bar.x, bar.y - ui.s(24), bar.w, ui.s(24)}, Color{4, 7, 18, 0}, Color{4, 7, 18, 200});
+        art.flat(bar, 0.0f, Color{4, 7, 18, 228});
+        art.flat({bar.x, bar.y, bar.w, std::max(1.0f, ui.s(1.5f))}, 0.0f, ui.theme().border);
         const float m = ui.s(16), gap = ui.s(10), cy = bar.center().y;
         const float bf = fz(ui, 17);
         const float bh = std::min(barH_ - ui.s(16), std::max(ui.s(42), ui.s(bf) * 2.1f));
@@ -662,9 +666,9 @@ private:
             const float ch = std::max(ui.s(28), ui.s(cf) * 1.7f);
             if (cw < (right - x) * 0.4f) {
                 Rect c{x, cy - ch * 0.5f, cw, ch};
-                ui.r().fillRoundedRect(c, ch * 0.5f, chipColor.withAlpha(56));
-                ui.r().drawRoundedRect(c, ch * 0.5f, chipColor, ui.s(1.5f));
-                if (chip != "EN DIRECT" || std::fmod(ui.time(), 1.2f) < 0.8f) ui.r().fillCircle({c.x + ui.s(12) + dot, c.center().y}, dot, chipColor);
+                art.panel(c, ch * 0.5f, chipColor.withAlpha(56));
+                art.rim(c, ch * 0.5f, chipColor, ui.s(1.5f));
+                if (chip != "EN DIRECT" || std::fmod(ui.time(), 1.2f) < 0.8f) art.dot({c.x + ui.s(12) + dot, c.center().y}, dot, chipColor);
                 ui.label(chip, {c.x + ui.s(18) + dot * 2, c.center().y}, cf, Color::white(), Align::Left, FontFace::Bold, VAlign::Middle);
                 x = c.right() + gap;
             }
@@ -727,6 +731,7 @@ private:
     /// measured text, with its button under it when there is one.
     void drawOverlay() {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         std::string title, text;
         Color tc = ui.theme().text;
         bool levelButton = false;
@@ -771,8 +776,8 @@ private:
         const float btnH = std::max(ui.s(44), ui.s(fz(ui, 18)) * 2.1f);
         const float h = pad + tsz.y + (text.empty() ? 0.0f : ui.s(12) + bsz.y) + (levelButton ? ui.s(20) + btnH : 0.0f) + pad;
         Rect box{(W - w) * 0.5f, std::max(ui.s(20), (H - h) * 0.5f), w, h};
-        ui.r().fillRoundedRect(box, ui.s(16), Color{8, 13, 30, 236});
-        ui.r().drawRoundedRect(box, ui.s(16), ui.theme().border, ui.s(1.4f));
+        art.panel(box, ui.s(16), Color{8, 13, 30, 236});
+        art.rim(box, ui.s(16), ui.theme().border, ui.s(1.4f));
         float y = box.y + pad;
         {
             i18n::Verbatim v(false);

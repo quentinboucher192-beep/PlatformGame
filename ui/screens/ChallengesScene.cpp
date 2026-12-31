@@ -15,6 +15,8 @@
 #include <map>
 
 #include "engine/core/FileUtil.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/I18n.h"
 #include "engine/core/Log.h"
 #include "game/online/Clans.h"
@@ -136,6 +138,7 @@ std::vector<std::pair<std::string, std::string>> ruleExplanations(GameServices& 
 
 /// The three tiers (Bronze, Argent, Or) side by side in `area`, `got` the best one obtained.
 void drawTierCards(UIContext& ui, const DailyChallenge& c, const Rect& area, ChallengeTier got, bool showObtained) {
+    HudArt art(ui.r(), ui.app().resources());
     const float gap = ui.s(12);
     const float w = (area.w - 2 * gap) / 3.0f;
     const ChallengeTier tiers[3] = {ChallengeTier::Bronze, ChallengeTier::Silver, ChallengeTier::Gold};
@@ -144,8 +147,8 @@ void drawTierCards(UIContext& ui, const DailyChallenge& c, const Rect& area, Cha
         Rect r{area.x + (w + gap) * static_cast<float>(i), area.y, w, area.h};
         bool obtained = showObtained && got >= t;
         Color col = tierColor(t);
-        ui.r().fillRoundedRect(r, ui.s(10), obtained ? col.withAlphaF(0.16f) : Color{12, 18, 38, 230});
-        ui.r().drawRoundedRect(r, ui.s(10), col.withAlphaF(obtained ? 0.95f : 0.45f), std::max(1.0f, ui.s(obtained ? 2.0f : 1.2f)));
+        art.panel(r, ui.s(10), obtained ? col.withAlphaF(0.16f) : Color{12, 18, 38, 230});
+        art.rim(r, ui.s(10), col.withAlphaF(obtained ? 0.95f : 0.45f), std::max(1.0f, ui.s(obtained ? 2.0f : 1.2f)));
         float x = r.x + ui.s(14), tw = r.w - ui.s(28);
         std::string cond = tierCondition(c, t);
         // Name, condition and state one under the other, sized to the card's height.
@@ -411,6 +414,7 @@ private:
 
     void drawConnection(Vec2 leftMid, float room) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         if (room < ui.s(140)) return;
         OnlineState st = g_.online.state();
         Color c = st == OnlineState::Online ? ui.theme().success : st == OnlineState::Offline ? ui.theme().danger : ui.theme().textDim;
@@ -418,7 +422,7 @@ private:
         if (!g_.online.usable()) text = std::string("Cosmic Online : ") + onlineStateLabel(st);
         else if (!g_.online.loggedIn()) text = std::string(onlineStateLabel(st)) + " · sans compte";
         else text = std::string(onlineStateLabel(st)) + " · ";
-        ui.r().fillCircle({leftMid.x + ui.s(6), leftMid.y}, ui.s(5), c);
+        art.dot({leftMid.x + ui.s(6), leftMid.y}, ui.s(5), c);
         float tx = leftMid.x + ui.s(20), troom = room - ui.s(20);
         Vec2 s = fitLabel(ui, text, {tx, leftMid.y}, 16, troom, ui.theme().textDim);
         if (g_.online.loggedIn() && s.x < troom - ui.s(20)) {
@@ -489,16 +493,17 @@ private:
     /// (community), its preview at the right, `blockH` high at most. Returns the height used.
     float drawLevelHeader(const DailyChallenge& c, const LevelPlace& place, float x, float y, float w, float blockH) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float prevW = std::min(blockH * 16.0f / 9.0f, w * 0.5f);
         float prevH = prevW * 9.0f / 16.0f;
         bool preview = blockH >= ui.s(110) && prevW >= ui.s(180);
         float tw = preview ? w - prevW - ui.s(22) : w;
         if (preview) {
             Rect pr{x + w - prevW, y, prevW, prevH};
-            ui.r().fillRoundedRect(pr, ui.s(10), Color{11, 18, 38, 255});
+            art.panel(pr, ui.s(10), Color{11, 18, 38, 255});
             if (TexturePtr t = thumbnail(c, place)) ui.r().drawTexture(*t, nullptr, pr.expanded(-ui.s(3)), Color::white());
             else fitLabel(ui, place.localId.empty() ? "Niveau à télécharger" : "Aperçu indisponible", pr.center(), 15, pr.w - ui.s(16), ui.theme().textDim, Align::Center);
-            ui.r().drawRoundedRect(pr, ui.s(10), ui.theme().accent.withAlpha(90), std::max(1.0f, ui.s(1.5f)));
+            art.rim(pr, ui.s(10), ui.theme().accent.withAlpha(90), std::max(1.0f, ui.s(1.5f)));
         }
         float ty = y;
         {
@@ -657,7 +662,8 @@ private:
 
     void drawMyBest(const DailyChallenge& c, const ChallengeResult* res, const Rect& box) {
         UIContext& ui = g_.ui;
-        ui.r().fillRoundedRect(box, ui.s(10), Color{12, 18, 38, 220});
+        HudArt art(ui.r(), ui.app().resources());
+        art.panel(box, ui.s(10), Color{12, 18, 38, 220});
         float x = box.x + ui.s(18), w = box.w - ui.s(36);
         float top = box.y + box.h * 0.30f, bottom = box.y + box.h * 0.70f;
         // Top line: the caption at the left, the streak of this kind at the right.
@@ -839,6 +845,7 @@ private:
 
     void drawBoard(const DailyChallenge& c, const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         cframe::panel(ui, area, false, 16);
         float x = area.x + ui.s(24), w = area.w - ui.s(48), y = area.y + ui.s(22);
         fitLabel(ui, boardTitle(c.kind), {x, y + ui.s(16)}, 24, w, ui.theme().text, Align::Left, FontFace::Bold);
@@ -976,7 +983,7 @@ private:
         }
         if (hasMe) {
             Rect row{x, area.bottom() - ui.s(20) - ui.s(54), w, ui.s(50)};
-            ui.r().fillRoundedRect(row, ui.s(8), ui.theme().accent.withAlpha(30));
+            art.panel(row, ui.s(8), ui.theme().accent.withAlpha(30));
             Json mine = me;
             mine["is_me"] = true;
             drawBoardRow(mine, row, true, progress);
@@ -988,8 +995,9 @@ private:
     /// how far, « Fini » for a finished run).
     void drawBoardRow(const Json& e, const Rect& row, bool me, bool progress) {
         UIContext& ui = g_.ui;
-        if (me) ui.r().drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.2f)));
-        else ui.r().fillRoundedRect(row, ui.s(8), Color{12, 18, 38, 200});
+        HudArt art(ui.r(), ui.app().resources());
+        if (me) art.rim(row, ui.s(8), ui.theme().accent.withAlpha(150), std::max(1.0f, ui.s(1.2f)));
+        else art.panel(row, ui.s(8), Color{12, 18, 38, 200});
         float cy = row.center().y, x = row.x + ui.s(12);
         int rank = jget<int>(e, "rank", 0);
         std::string rk = rank > 0 ? std::to_string(rank) : std::string("—");
@@ -1130,6 +1138,7 @@ private:
     /// level and my tier and state; a hotspot (click, Entrée, A: its card) when there is one.
     void drawCell(const std::string& name, const Rect& r, const DailyChallenge* c, const std::string& head, bool future, bool today, std::string& info) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         Color bg = future ? Color{10, 14, 26, 140} : Color{12, 18, 38, 215};
         bool hovered = false, focused = false;
         if (c && !future) {
@@ -1140,16 +1149,16 @@ private:
                 info = challengeTitle(*c, true);
             }
         }
-        ui.r().fillRoundedRect(r, ui.s(8), bg);
+        art.panel(r, ui.s(8), bg);
         // 2.38: the challenge's level in the background (its preview, darkened under the text),
         // and a ribbon of its kind at the top (day: cyan, week: violet).
         if (c && !future) {
             art_.drawCellImage(r, *c, hovered || focused);
             Color kc = c->kind == ChallengeKind::Weekly ? ui.theme().violet : c->kind == ChallengeKind::Monthly ? ui.theme().warm : ui.theme().accent;
-            ui.r().fillRoundedRect({r.x + ui.s(8), r.y, r.w - ui.s(16), std::max(2.0f, ui.s(3))}, ui.s(1.5f), kc.withAlpha(220));
+            art.panel({r.x + ui.s(8), r.y, r.w - ui.s(16), std::max(2.0f, ui.s(3))}, ui.s(1.5f), kc.withAlpha(220));
         }
-        if (today) ui.r().drawRoundedRect(r, ui.s(8), ui.theme().accent, std::max(1.5f, ui.s(2.5f)));
-        else if (focused) ui.r().drawRoundedRect(r, ui.s(8), ui.theme().accent.withAlpha(190), std::max(1.0f, ui.s(1.5f)));
+        if (today) art.rim(r, ui.s(8), ui.theme().accent, std::max(1.5f, ui.s(2.5f)));
+        else if (focused) art.rim(r, ui.s(8), ui.theme().accent.withAlpha(190), std::max(1.0f, ui.s(1.5f)));
         const float px = r.x + ui.s(10), room = r.w - ui.s(20);
         const float l1 = r.y + r.h * 0.22f, l2 = r.y + r.h * 0.52f, l3 = r.y + r.h * 0.80f;
         // Line 1: the day (or the week), my tier at the right.
@@ -1217,15 +1226,16 @@ private:
     /// The month's challenge, at the head of the calendar.
     void drawMonthBand(const Rect& r, const DailyChallenge* c, std::string& info) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         bool hovered = false, focused = false;
         if (c) {
             if (ui.hotspot("month", r, &hovered)) openDetail(c->id, "month");
             focused = ui.focused("month");
             if (hovered || focused) info = challengeTitle(*c, true);
         }
-        ui.r().fillRoundedRect(r, ui.s(10), hovered || focused ? Color{26, 44, 76, 240} : Color{14, 22, 46, 225});
+        art.panel(r, ui.s(10), hovered || focused ? Color{26, 44, 76, 240} : Color{14, 22, 46, 225});
         if (c) art_.drawCellImage(r, *c, hovered || focused);  // 2.38: its level behind
-        ui.r().drawRoundedRect(r, ui.s(10), ui.theme().violet.withAlpha(focused ? 230 : 120), std::max(1.0f, ui.s(focused ? 2.0f : 1.2f)));
+        art.rim(r, ui.s(10), ui.theme().violet.withAlpha(focused ? 230 : 120), std::max(1.0f, ui.s(focused ? 2.0f : 1.2f)));
         float x = r.x + ui.s(16), right = r.right() - ui.s(16), cy = r.center().y, h = std::min(ui.s(30), r.h * 0.6f);
         x += chip(ui, "Défi du mois", x, cy, h, ui.theme().violet, r.w * 0.3f, true) + ui.s(16);
         if (!c) {
@@ -1269,6 +1279,7 @@ private:
 
     void drawCalendar(const Rect& body) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         ChallengeService& cs = g_.challenges;
         art_.beginFrame();  // one level preview rendered per frame at most (CalendarArt::cellThumb)
         medalTip_.show = false;  // 2.60: the medals' tooltip of the cell hovered or focused
@@ -1343,7 +1354,7 @@ private:
                 Rect cell{x + (dayW + gap) * static_cast<float>(d), ry, dayW, rowH};
                 if (day < firstDay || day >= firstDay + days) {
                     // Another month's day: left empty (its challenges are in its own month).
-                    ui.r().fillRoundedRect(cell, ui.s(8), Color{10, 14, 26, 90});
+                    art.panel(cell, ui.s(8), Color{10, 14, 26, 90});
                     continue;
                 }
                 const std::string date = challenge_period::dateOfDay(day);
@@ -1358,7 +1369,7 @@ private:
             Rect wcell{x + 7 * (dayW + gap), ry, weekW, rowH};
             int wn = std::atoi(week.substr(6).c_str());
             drawCell("w" + week, wcell, wc, "Semaine " + std::to_string(wn), weekStart > today, false, info);
-            if (wcell.w > 0) ui.r().drawRoundedRect(wcell, ui.s(8), ui.theme().violet.withAlpha(70), std::max(1.0f, ui.s(1.0f)));
+            if (wcell.w > 0) art.rim(wcell, ui.s(8), ui.theme().violet.withAlpha(70), std::max(1.0f, ui.s(1.0f)));
         }
         // Footer: what the calendar shows (the server's answer, or what is kept here), and the
         // challenge under the pointer or the focus.
@@ -1475,8 +1486,9 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
-        ui.r().fillRect({0, 0, W, H}, Color{4, 6, 14, 236});
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, 236});
         const float m = ui.s(44);
         Rect panel{m, ui.s(32), W - 2 * m, H - ui.s(64)};
         cframe::panel(ui, panel, true, 18);
@@ -1575,15 +1587,16 @@ private:
 
     void drawLeft(const DailyChallenge& c, const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float x = area.x, w = area.w, y = area.y;
         // The level's preview (16:9), as high as the room allows.
         float ph = std::min(w * 9.0f / 16.0f, area.h * 0.5f);
         Rect prev{x, y, ph * 16.0f / 9.0f, ph};
-        ui.r().fillRoundedRect(prev, ui.s(12), Color{11, 18, 38, 255});
+        art.panel(prev, ui.s(12), Color{11, 18, 38, 255});
         if (thumb_) ui.r().drawTexture(*thumb_, nullptr, prev.expanded(-ui.s(3)), Color::white());
         else fitLabel(ui, place_.localId.empty() ? "Niveau à télécharger" : "Aperçu indisponible", prev.center(), 17, prev.w - ui.s(20),
                       ui.theme().textDim, Align::Center);
-        ui.r().drawRoundedRect(prev, ui.s(12), ui.theme().accent.withAlpha(90), std::max(1.0f, ui.s(1.5f)));
+        art.rim(prev, ui.s(12), ui.theme().accent.withAlpha(90), std::max(1.0f, ui.s(1.5f)));
         y = prev.bottom() + ui.s(22);
         fitLabel(ui, "Paliers", {x, y + ui.s(11)}, 19, w, ui.theme().accent, Align::Left, FontFace::Bold);
         y += ui.s(32);
@@ -1615,8 +1628,8 @@ private:
             Rect r{x, y, w, rowH};
             bool got = have >= t;
             Color col = tierColor(t);
-            ui.r().fillRoundedRect(r, ui.s(8), got ? col.withAlphaF(0.16f) : Color{12, 18, 38, 220});
-            ui.r().drawRoundedRect(r, ui.s(8), col.withAlphaF(got ? 0.95f : 0.45f), std::max(1.0f, ui.s(1.2f)));
+            art.panel(r, ui.s(8), got ? col.withAlphaF(0.16f) : Color{12, 18, 38, 220});
+            art.rim(r, ui.s(8), col.withAlphaF(got ? 0.95f : 0.45f), std::max(1.0f, ui.s(1.2f)));
             std::string cond = tierCondition(c, t);
             if (got) cond += " · obtenu";
             float nameW = std::min(ui.s(110), r.w * 0.3f);
@@ -1633,6 +1646,7 @@ private:
 
     void drawRight(const DailyChallenge& c, const Rect& area) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float x = area.x, w = area.w, y = area.y;
         fitLabel(ui, "Ce qui change dans ce défi", {x, y + ui.s(12)}, 22, w, ui.theme().text, Align::Left, FontFace::Bold);
         y += ui.s(40);
@@ -1652,7 +1666,7 @@ private:
                 if (y + h > rulesBottom) break;
             }
             Rect row{x, y - ui.s(6), w, h + ui.s(12)};
-            ui.r().fillRoundedRect(row, ui.s(8), Color{12, 18, 38, 200});
+            art.panel(row, ui.s(8), Color{12, 18, 38, 200});
             fitLabel(ui, name, {x + ui.s(12), y + ui.s(10)}, 16, tagW - ui.s(16), ui.theme().accent, Align::Left, FontFace::Bold);
             ui.labelWrapped(text, {x + tagW, y}, textW, fs, ui.theme().text);
             y += h + ui.s(20);
@@ -1668,7 +1682,7 @@ private:
             cy += ui.s(32);
             OnlineState st = g_.online.state();
             Color dot = practice_ ? ui.theme().warm : !g_.online.loggedIn() ? ui.theme().textDim : st == OnlineState::Online ? ui.theme().success : ui.theme().danger;
-            ui.r().fillCircle({x + ui.s(7), cy + ui.s(11)}, ui.s(5), dot);
+            art.dot({x + ui.s(7), cy + ui.s(11)}, ui.s(5), dot);
             ui.labelWrapped(conn, {x + ui.s(24), cy}, w - ui.s(24), fz(ui, 17), ui.theme().text);
         }
         std::vector<std::pair<int, std::string>> opts = {{0, "Aucun"}};
@@ -1794,8 +1808,9 @@ public:
     void render(float) override {
         UIContext& ui = g_.ui;
         ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+        HudArt art(ui.r(), ui.app().resources());
         const float W = ui.screenW(), H = ui.screenH();
-        ui.r().fillRect({0, 0, W, H}, Color{4, 6, 14, 180});
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 14, 180});
         ui.pushId("cend");
         // 2.60: the challenge changed (an administrator, nobody had a result on it) while it was
         // played, or since: this run was on its former version and counts for nothing. Said
@@ -1855,7 +1870,7 @@ public:
         y += ui.s(30);
         auto row = [&](const std::string& k, const std::string& v, Color c, const std::string& extra = {}, Color extraC = {}) {
             Rect rr{x, y, w, ui.s(54)};
-            ui.r().fillRoundedRect(rr, ui.s(8), Color{12, 18, 38, 220});
+            art.panel(rr, ui.s(8), Color{12, 18, 38, 220});
             float vf = fit(ui, v, FontFace::Bold, 22, w * 0.42f, 0.7f);
             float vw = ui.text().measure(v, FontFace::Bold, ui.s(vf)).x;
             float ew = 0.0f;

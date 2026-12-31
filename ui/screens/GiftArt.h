@@ -14,12 +14,13 @@
 namespace cosmic {
 
 class GameServices;
+class HudArt;
 class OnlineUi;
 
 namespace giftart {
 
 /// The star of the sparks: eight points, four long and four short, turned by `rot` (radians).
-void star(Renderer& r, Vec2 c, float radius, float rot, Color col, BlendMode blend = BlendMode::Alpha);
+void star(HudArt& art, Vec2 c, float radius, float rot, Color col, BlendMode blend = BlendMode::Alpha);
 
 /// How the box stands: turned (radians, around the middle of its bottom edge), squashed, its lid raised by
 /// `lidDy` sheet pixels (negative: up), or open (no lid).

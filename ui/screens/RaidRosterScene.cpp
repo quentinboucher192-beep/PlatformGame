@@ -14,6 +14,8 @@
 #include <vector>
 
 #include "engine/rendering/Renderer.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/Raids.h"
 #include "ui/online/RaidWidgets.h"
@@ -117,6 +119,7 @@ public:
     /// §41: the clan's seven groups: their branch now, placed out of 8, in play, the zone; waiting, eliminated.
     void drawGroups(const Rect& r) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         float y = section(ui, r, "GROUPES DU CLAN", kGold);
         const Json groups = data_.value("groups", Json::array());
         const float rowH = ui.s(48), x = r.x + ui.s(14), w = r.w - ui.s(28);
@@ -143,8 +146,8 @@ public:
                 if (!jstr(inst, "zone_name").empty()) sub += " · zone : " + jstr(inst, "zone_name");
                 if (waiting) sub += " · en attente";
             }
-            ui.r().fillRoundedRect({x - ui.s(4), y, w + ui.s(8), rowH - ui.s(6)}, ui.s(8), Color{30, 26, 58, 255});
-            ui.r().fillRoundedRect({x - ui.s(4), y, ui.s(5), rowH - ui.s(6)}, ui.s(2), out ? kDim : pl >= 8 || pl <= 2 ? kOrange : kGreen);
+            art.panel({x - ui.s(4), y, w + ui.s(8), rowH - ui.s(6)}, ui.s(8), Color{30, 26, 58, 255});
+            art.panel({x - ui.s(4), y, ui.s(5), rowH - ui.s(6)}, ui.s(2), out ? kDim : pl >= 8 || pl <= 2 ? kOrange : kGreen);
             fit(ui, head, {x + ui.s(8), y + ui.s(13)}, 14, w - ui.s(12), out ? kDim : kText, FontFace::Bold);
             fit(ui, sub, {x + ui.s(8), y + ui.s(30)}, 12, w - ui.s(12), out ? Color{255, 140, 140, 255} : kDim);
             y += rowH;
@@ -165,7 +168,7 @@ public:
     /// The members (a scrolling list), then the tools of the raid leader for the one selected.
     void drawMembers(const Rect& r) {
         UIContext& ui = g_.ui;
-        Renderer& rr = ui.r();
+        HudArt art(ui.r(), ui.app().resources());
         const bool manage = jget<bool>(data_, "can_manage", false);
         const std::vector<Json> live = liveGroups();  // §41: the groups in play (one per branch)
         const int n = static_cast<int>(live.size());
@@ -191,8 +194,8 @@ public:
             if (focus && !ui.usingPointer()) selected_ = jstr(mb, "id");
             if (row.bottom() < view.y || row.y > view.bottom()) continue;
             const bool sel = selected_ == jstr(mb, "id");
-            rr.fillRoundedRect(row, ui.s(8), sel ? Color{58, 40, 96, 255} : hovered || focus ? Color{40, 32, 74, 255} : Color{28, 24, 54, 255});
-            if (sel || focus) rr.drawRoundedRect(row, ui.s(8), kGold.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
+            art.panel(row, ui.s(8), sel ? Color{58, 40, 96, 255} : hovered || focus ? Color{40, 32, 74, 255} : Color{28, 24, 54, 255});
+            if (sel || focus) art.rim(row, ui.s(8), kGold.withAlphaF(sel ? 0.9f : 0.6f), ui.s(focus ? 2.0f : 1.0f));
             const std::string part = jstr(mb, "branch");
             const bool playing = jget<bool>(mb, "playing", false);
             const int rank = jget<int>(mb, "waiting_rank", 0);  // §41: beyond the 56 in play

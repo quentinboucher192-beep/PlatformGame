@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/animation/Animation.h"
 #include "engine/core/Easing.h"
 #include "engine/core/I18n.h"
@@ -470,6 +472,7 @@ private:
 
     /// The animated preview of the chosen entry (only what the game knows).
     void drawPreview(UIContext& ui, const Rect& pv, float u) {
+        HudArt art(ui.r(), ui.app().resources());
         Renderer& rd = ui.r();
         ResourceManager& res = g_.app.resources();
         const Vec2 c = pv.center();
@@ -496,25 +499,25 @@ private:
                     const float bw = frame.h * z * b->width() / std::max(1, b->height()), bh = frame.h * z;
                     rd.drawTexture(*b, nullptr, Rect::fromCenter(frame.center(), {std::max(bw, frame.w * z), bh}));
                     rd.popClip();
-                    rd.drawRoundedRect(frame, 10.0f * u, Color{255, 255, 255, 50}, u);
+                    art.rim(frame, 10.0f * u, Color{255, 255, 255, 50}, u);
                 }
             nova("run", 12.0f, {pv.x + (60.0f + std::fmod(since * 60.0f, 180.0f)) * u, pv.y + 178.0f * u}, 1.6f, false);
         } else if (id == "campaign") {
             rd.drawGlow(c, 40.0f * u, Color{255, 217, 138, 150});
-            rd.fillCircle(c, 12.0f * u, Color{255, 217, 138, 255});
+            art.dot(c, 12.0f * u, Color{255, 217, 138, 255});
             int i = 0;
             for (const auto& p : backdrop_.planets()) {
                 const PlanetData* pd = g_.content.planet(p.id);
                 const float r = (34.0f + i * 16.0f) * u, a = t * (0.7f - i * 0.08f) + i * 1.3f;
                 for (int k = 0; k < 40; ++k) {
                     const float b = k * 0.157f;
-                    rd.fillRect({c.x + std::cos(b) * r * 1.15f, c.y + std::sin(b) * r * 0.6f, u, u}, Color{140, 180, 255, 70});
+                    art.flat({c.x + std::cos(b) * r * 1.15f, c.y + std::sin(b) * r * 0.6f, u, u}, 0.0f, Color{140, 180, 255, 70});
                 }
                 const Vec2 at{c.x + std::cos(a) * r * 1.15f, c.y + std::sin(a) * r * 0.6f};
                 if (pd && !pd->illustration.empty() && res.exists(pd->illustration)) {
                     if (TexturePtr tex = res.texture(pd->illustration, false)) rd.drawTexture(*tex, nullptr, Rect::fromCenter(at, {22.0f * u, 22.0f * u}));
                 } else {
-                    rd.fillCircle(at, 8.0f * u, p.color);
+                    art.dot(at, 8.0f * u, p.color);
                 }
                 ++i;
             }
@@ -528,30 +531,30 @@ private:
             if (const DailyChallenge* d = g_.challenges.current(); d && d->endsAtMs > d->startsAtMs) {
                 const float k = std::clamp(static_cast<float>(g_.challenges.nowMs() - d->startsAtMs) / static_cast<float>(d->endsAtMs - d->startsAtMs), 0.0f, 1.0f);
                 const Vec2 at{c.x, c.y + 60.0f * u};
-                rd.drawRing(at, 26.0f * u, 4.0f * u, Color{255, 112, 136, 50});
-                rd.drawArc(at, 26.0f * u, 4.0f * u, -1.5708f, -1.5708f + 6.2832f * k, Color{255, 112, 136, 255});
+                art.ring(at, 26.0f * u, 4.0f * u, Color{255, 112, 136, 50});
+                art.arc(at, 26.0f * u, 4.0f * u, -1.5708f, -1.5708f + 6.2832f * k, Color{255, 112, 136, 255});
             }
         } else if (id == "coop") {
             const TexturePtr sheets[3] = {nullptr, suit("sprites/player/suits/nova_nebuleuse.png"), suit("sprites/player/suits/nova_givre.png")};
             for (int i = 0; i < 3; ++i) nova("run", 13.0f, {pv.x + (90.0f + i * 60.0f) * u, c.y + (20.0f + std::sin(t * 6.0f + i) * 3.0f) * u}, 2.2f, false, sheets[i]);
-            rd.fillRect({pv.x + 40.0f * u, c.y + 58.0f * u, 220.0f * u, 3.0f * u}, Color{190, 150, 255, 255});
+            art.flat({pv.x + 40.0f * u, c.y + 58.0f * u, 220.0f * u, 3.0f * u}, 0.0f, Color{190, 150, 255, 255});
         } else if (id == "online") {
             const float R = 80.0f * u;
-            rd.fillCircle(c, R, Color{12, 42, 74, 255});
+            art.dot(c, R, Color{12, 42, 74, 255});
             for (int la = -80; la <= 80; la += 10)
                 for (int lo = 0; lo < 360; lo += 8) {
                     const float L = (lo + t * 20.0f) * 0.01745f, P = la * 0.01745f, z = std::cos(P) * std::cos(L);
                     if (z < 0.0f) continue;
                     const bool land = std::sin(lo * 0.09f + la * 0.05f) + std::cos(lo * 0.05f - la * 0.08f) > 0.6f;
                     const Color col = land ? Color{110, 225, 150, 255}.withAlphaF(0.4f + z * 0.6f) : Color{94, 224, 255, 255}.withAlphaF(0.15f * z);
-                    rd.fillRect({c.x + std::cos(P) * std::sin(L) * R - u, c.y - std::sin(P) * R - u, 2.0f * u, 2.0f * u}, col);
+                    art.flat({c.x + std::cos(P) * std::sin(L) * R - u, c.y - std::sin(P) * R - u, 2.0f * u, 2.0f * u}, 0.0f, col);
                 }
-            rd.drawRing(c, R, std::max(1.0f, u), Color{94, 224, 255, 150});
+            art.ring(c, R, std::max(1.0f, u), Color{94, 224, 255, 150});
             const float pings[4][2] = {{0.3f, 0.2f}, {-0.4f, -0.3f}, {0.1f, -0.5f}, {-0.2f, 0.45f}};
             const int shown = g_.online.loggedIn() ? std::min(4, g_.online.friendCount()) : 0;  // one ping per friend, up to four
             for (int i = 0; i < shown; ++i) {
                 const float p = std::fmod(t * 0.8f + i * 0.25f, 1.0f);
-                rd.drawRing({c.x + pings[i][0] * R, c.y + pings[i][1] * R}, (3.0f + p * 14.0f) * u, std::max(1.0f, u), Color{110, 225, 150, 255}.withAlphaF(1.0f - p));
+                art.ring({c.x + pings[i][0] * R, c.y + pings[i][1] * R}, (3.0f + p * 14.0f) * u, std::max(1.0f, u), Color{110, 225, 150, 255}.withAlphaF(1.0f - p));
             }
         } else if (id == "news") {
             const float sw = std::sin(t * 5.0f) * 14.0f * std::max(0.0f, 1.0f - std::fmod(t, 3.0f) / 1.2f);
@@ -561,12 +564,12 @@ private:
         } else if (id == "achievements") {
             const int all = std::max(1, g_.achievementCatalog.totalStars());
             const float k = std::clamp(static_cast<float>(g_.achievements.stars(g_.achievementCatalog)) / all, 0.0f, 1.0f) * std::min(1.0f, since / 1.2f);
-            rd.drawRing(c, 74.0f * u, 12.0f * u, Color{255, 205, 110, 38});
-            if (k > 0.0f) rd.drawArc(c, 74.0f * u, 12.0f * u, -1.5708f, -1.5708f + 6.2832f * k, Color{255, 205, 110, 255});
-            star(rd, c, 32.0f * u, std::sin(t) * 0.2f, Color{255, 205, 110, 255});
+            art.ring(c, 74.0f * u, 12.0f * u, Color{255, 205, 110, 38});
+            if (k > 0.0f) art.arc(c, 74.0f * u, 12.0f * u, -1.5708f, -1.5708f + 6.2832f * k, Color{255, 205, 110, 255});
+            star(art, c, 32.0f * u, std::sin(t) * 0.2f, Color{255, 205, 110, 255});
             for (int i = 0; i < 8; ++i) {
                 const float a = t + i * 0.785f;
-                star(rd, {c.x + std::cos(a) * 100.0f * u, c.y + std::sin(a) * 100.0f * u}, 4.0f * u, t * 3.0f, Color{255, 205, 110, 150});
+                star(art, {c.x + std::cos(a) * 100.0f * u, c.y + std::sin(a) * 100.0f * u}, 4.0f * u, t * 3.0f, Color{255, 205, 110, 150});
             }
         } else if (id == "collection") {
             const TexturePtr sheets[3] = {nullptr, suit("sprites/player/suits/nova_nebuleuse.png"), suit("sprites/player/suits/nova_givre.png")};
@@ -593,9 +596,9 @@ private:
                 float x = c.x - (kills.size() * (bw + gap) - gap) * 0.5f;
                 for (size_t i = 0; i < kills.size(); ++i, x += bw + gap) {
                     const float h = 130.0f * u * kills[i] / kills.front() * grow;
-                    rd.fillRoundedRect({x, pv.y + 190.0f * u - h, bw, h}, std::min(4.0f * u, h * 0.5f), cols[i]);
+                    art.panel({x, pv.y + 190.0f * u - h, bw, h}, std::min(4.0f * u, h * 0.5f), cols[i]);
                 }
-                rd.fillRect({pv.x + 40.0f * u, pv.y + 191.0f * u, 224.0f * u, std::max(1.0f, u)}, Color{255, 255, 255, 50});
+                art.flat({pv.x + 40.0f * u, pv.y + 191.0f * u, 224.0f * u, std::max(1.0f, u)}, 0.0f, Color{255, 255, 255, 50});
             }
         } else if (id == "settings") {
             cstyle::menuIcon(ui, "settings", Rect::fromCenter({c.x - 20.0f * u, c.y}, {96.0f * u, 96.0f * u}), t * 46.0f);
@@ -605,23 +608,20 @@ private:
             cstyle::menuIcon(ui, "admin", Rect::fromCenter(c, {s, s}));
         } else if (id == "quit") {
             nova("idle", 6.0f, {c.x, c.y + 10.0f * u}, 3.0f, true);
-            rd.fillRect(pv, Color{255, 106, 106, 255}.withAlphaF(confirmQuit_ ? 0.25f : 0.08f));
+            art.flat(pv, 0.0f, Color{255, 106, 106, 255}.withAlphaF(confirmQuit_ ? 0.25f : 0.08f));
         }
     }
 
-    static void star(Renderer& rd, Vec2 c, float r, float rot, Color col) {
-        Vec2 pts[10];
-        for (int i = 0; i < 10; ++i) {
-            const float rr = i % 2 ? r * 0.45f : r, a = -1.5708f + rot + i * 0.6283f;
-            pts[i] = {c.x + std::cos(a) * rr, c.y + std::sin(a) * rr};
-        }
-        for (int i = 0; i < 10; ++i) rd.fillTriangle(c, pts[i], pts[(i + 1) % 10], col);
+    /// A star turned by `rot` radians: the frame « etoile » of ui/hud_parts.png (tips at 30 px of its 64 px frame).
+    static void star(HudArt& art, Vec2 c, float r, float rot, Color col) {
+        art.sprite("etoile", c, r * 64.0f / 30.0f, col, BlendMode::Alpha, rot * 57.29578f);
     }
 
     // ------------------------------------------------------------ top, bottom
 
     void drawChips(const MainMenuLayout& L) {
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const float u = L.unit, h = L.chips.h, f = 13.0f * u / ui.scale(), px = 13.0f * u;
         float right = L.chips.right();
         auto chip = [&](const std::string& text, bool dot, bool verbatim) {
@@ -631,12 +631,12 @@ private:
             const std::string e = ui.elide(text, FontFace::Bold, f, room);
             const float w = ui.text().measure(e, FontFace::Bold, px).x + 24.0f * u + (dot ? 15.0f * u : 0.0f);
             const Rect r{right - w, L.chips.y, w, h};
-            ui.r().fillRoundedRect(r, h * 0.5f, Color{10, 18, 42, 190});
-            ui.r().drawRoundedRect(r, h * 0.5f, Color{44, 58, 104, 255}, std::max(1.0f, u));
+            art.panel(r, h * 0.5f, Color{10, 18, 42, 190});
+            art.rim(r, h * 0.5f, Color{44, 58, 104, 255}, std::max(1.0f, u));
             float x = r.x + 12.0f * u;
             if (dot) {
                 ui.r().drawGlow({x + 4.0f * u, r.center().y}, 10.0f * u, Color{110, 225, 150, 120});
-                ui.r().fillCircle({x + 4.0f * u, r.center().y}, 4.0f * u, Color{110, 225, 150, 255});
+                art.dot({x + 4.0f * u, r.center().y}, 4.0f * u, Color{110, 225, 150, 255});
                 x += 15.0f * u;
             }
             ui.label(e, {x, r.center().y}, f, Color{230, 236, 250, 255}, Align::Left, FontFace::Bold, VAlign::Middle);
@@ -707,6 +707,7 @@ private:
         const NewsCenter::Item* it = g_.updates.offer();
         if (!it) return false;
         UIContext& ui = g_.ui;
+        HudArt art(ui.r(), ui.app().resources());
         const std::string version = it->target;
         UpdateInstaller::State st = g_.updates.state(version);
         bool usable = g_.online.usable();
@@ -742,7 +743,7 @@ private:
         float pulse = 0.75f + 0.25f * std::sin(t_ * 3.0f);
         const float mr = std::min(ui.s(15), r.h * 0.26f);
         Vec2 mark{r.x + mr + ui.s(12), r.center().y};
-        ui.r().fillCircle(mark, mr, ui.theme().warm.withAlphaF(pulse));
+        art.dot(mark, mr, ui.theme().warm.withAlphaF(pulse));
         ui.label("!", mark, std::min(22.0f, mr * 1.4f / ui.scale()), Color{20, 14, 4, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
         float tx = mark.x + mr + ui.s(14), room = r.right() - ui.s(14) - tx;
         const std::string head = "Nouvelle version " + version + " disponible";
@@ -756,8 +757,8 @@ private:
             if (total > 0) {  // a thin bar along the bottom of the alert, inside its frame
                 const float k = std::clamp(static_cast<float>(static_cast<double>(got) / static_cast<double>(total)), 0.0f, 1.0f);
                 Rect bar{tx, r.bottom() - ui.s(7), room, ui.s(3)};
-                ui.r().fillRoundedRect(bar, ui.s(2), Color{40, 50, 70, 255});
-                ui.r().fillRoundedRect({bar.x, bar.y, bar.w * k, bar.h}, ui.s(2), ui.theme().accent);
+                art.panel(bar, ui.s(2), Color{40, 50, 70, 255});
+                art.panel({bar.x, bar.y, bar.w * k, bar.h}, ui.s(2), ui.theme().accent);
             }
         }
         if (clicked) {

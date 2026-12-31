@@ -8,6 +8,8 @@
 
 #include <SDL3/SDL.h>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Easing.h"
 #include "game/GameServices.h"
 #include "game/outremonde/Objets.h"
@@ -111,20 +113,14 @@ private:
         g_.app.popScene();
     }
 
+    /// 16 rays turning about `c` (the frame « rai » of ui/hud_parts.png), wide and narrow in turn.
     void rays(Renderer& r, Vec2 c, float alpha, float len, Color light) {
         if (alpha <= 0.0f) return;
-        std::vector<SDL_Vertex> v;
-        std::vector<int> idx;
-        const SDL_FColor in{light.r / 255.0f, light.g / 255.0f, light.b / 255.0f, alpha}, out{light.r / 255.0f, light.g / 255.0f, light.b / 255.0f, 0.0f};
+        HudArt hud(r, g_.app.resources());
         for (int i = 0; i < 16; ++i) {
-            const float a = t_ * 0.25f + static_cast<float>(i + 1) * 2.0f * kPi / 16.0f, wd = std::atan(i % 2 ? 0.05f : 0.09f);
-            const int b = static_cast<int>(v.size());
-            v.push_back({{c.x, c.y}, in, {0, 0}});
-            v.push_back({{c.x + std::cos(a - wd) * len, c.y + std::sin(a - wd) * len}, out, {0, 0}});
-            v.push_back({{c.x + std::cos(a + wd) * len, c.y + std::sin(a + wd) * len}, out, {0, 0}});
-            idx.insert(idx.end(), {b, b + 1, b + 2});
+            const float a = t_ * 0.25f + static_cast<float>(i + 1) * 2.0f * kPi / 16.0f, wd = i % 2 ? 0.05f : 0.09f;
+            hud.ray(c, {c.x + std::cos(a) * len, c.y + std::sin(a) * len}, 2.0f * len * wd, light.withAlphaF(std::min(1.0f, alpha)));
         }
-        r.drawGeometry(nullptr, v, idx, BlendMode::Additive);
     }
 
     /// The chest: `row` 0 closed, 1 opening, 2 open; standing on `base`, turned around the middle of its bottom edge.
@@ -138,6 +134,7 @@ private:
     }
 
     void drawScene(UIContext& ui, const outremondecoffre::Layout& L) {
+        HudArt art(ui.r(), ui.app().resources());
         using namespace outremondecoffre;
         Renderer& r = ui.r();
         const float W = ui.screenW(), H = ui.screenH(), t = t_;
@@ -146,7 +143,7 @@ private:
         const float px = L.px, k = px / 6.0f;  // k: the scene's size against the gifts' (6 pixels a pixel of the sheet)
         const Vec2 base = L.base;
         const Vec2 heart{base.x, base.y - kCell * px * 0.5f};
-        r.fillRect({0, 0, W, H}, Color{4, 6, 18, 255}.withAlphaF(std::min(0.97f, 0.4f + t * 0.9f)));
+        art.flat({0, 0, W, H}, 0.0f, Color{4, 6, 18, 255}.withAlphaF(std::min(0.97f, 0.4f + t * 0.9f)));
         r.drawGlow(heart, 520.0f * k, light.withAlphaF(std::min(0.2f, t * 0.12f) + (t > kBoom ? 0.12f : 0.0f)));
         float rayA = t < kBoom ? std::max(0.0f, (t - 0.2f) / kBoom) * 0.18f : std::min(0.5f, 0.18f + (t - kBoom) * 1.2f);
         if (t > kBoom + 1.2f) rayA *= 0.75f + 0.25f * std::sin(t * 2.0f);
@@ -162,12 +159,11 @@ private:
             const float la = std::max(0.0f, a - 0.25f) / 0.75f;
             if (la > 0.0f) {
                 const float seam = b.y - kLid * px;
-                r.fillGradientV({b.x - 11.0f * px, seam - 5.0f * px * la, 22.0f * px, 5.0f * px * la + px * 0.5f}, Color{255, 255, 255, 0}, light.withAlphaF(0.85f * la),
-                                BlendMode::Additive);
+                art.gradientV({b.x - 11.0f * px, seam - 5.0f * px * la, 22.0f * px, 5.0f * px * la + px * 0.5f}, Color{255, 255, 255, 0}, light.withAlphaF(0.85f * la), BlendMode::Additive);
                 for (int i = 0; i < 12; ++i) {  // sparks rising
                     const float p = std::fmod(t * 0.9f + static_cast<float>(i) * 0.137f, 1.0f);
                     const Vec2 c{b.x + std::sin(static_cast<float>(i) * 7.3f + t) * 16.0f * px * p + static_cast<float>(i - 6) * 1.6f * px, seam - p * 30.0f * px};
-                    giftart::star(r, c, (0.5f + 0.2f * static_cast<float>(i % 3)) * px, t * 3.0f + static_cast<float>(i), light.withAlphaF((1.0f - p) * la),
+                    giftart::star(art, c, (0.5f + 0.2f * static_cast<float>(i % 3)) * px, t * 3.0f + static_cast<float>(i), light.withAlphaF((1.0f - p) * la),
                                   BlendMode::Additive);
                 }
             }
@@ -186,7 +182,7 @@ private:
             const float ang = -kPi * (0.12f + 0.76f * frac(i, 78.233f)), sp = (28.0f + 46.0f * frac(i, 37.719f)) * px;
             const Vec2 c{mouth.x + std::cos(ang) * sp * u, mouth.y + std::sin(ang) * sp * u + 42.0f * px * u * u};
             const Color col = i % 3 == 0 ? Color::white() : light;
-            giftart::star(r, c, (0.5f + 0.6f * frac(i, 4.123f)) * px, u * 5.0f + static_cast<float>(i), col.withAlphaF(1.0f - u / life), BlendMode::Additive);
+            giftart::star(art, c, (0.5f + 0.6f * frac(i, 4.123f)) * px, u * 5.0f + static_cast<float>(i), col.withAlphaF(1.0f - u / life), BlendMode::Additive);
         }
         // What it held, rising from the mouth to its place, one after the other.
         outremonde::Partie* p = game_.outremondePartie();
