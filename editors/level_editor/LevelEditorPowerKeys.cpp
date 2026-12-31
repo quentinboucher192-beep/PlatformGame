@@ -7,6 +7,8 @@
 #include <algorithm>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/powers/PowerKeys.h"
 #include "ui/widgets/Glyphs.h"
@@ -19,6 +21,7 @@ float fz(const UIContext& ui, float size) { return std::max(size, 11.5f / ui.s(1
 
 void LevelEditorScene::modalPowerKeys(const Rect& c) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     InputManager& in = ui.input();
     const UITheme& th = ui.theme();
     const InputBindings defaults = InputBindings::defaults();
@@ -120,13 +123,13 @@ void LevelEditorScene::modalPowerKeys(const Rect& c) {
         const ResolvedPowerKey& r = keys.powers[i];
         const auto fl = flags(r);
         Rect row{c.x, ry, rowW, heights[i]};
-        ui.r().fillRoundedRect(row, ui.s(10), Color{14, 20, 40, 220});
-        if (!fl.empty()) ui.r().drawRoundedRect(row, ui.s(10), th.warm.withAlpha(160), std::max(1.0f, ui.s(1.5f)));
+        art.panel(row, ui.s(10), Color{14, 20, 40, 220});
+        if (!fl.empty()) art.rim(row, ui.s(10), th.warm.withAlpha(160), std::max(1.0f, ui.s(1.5f)));
         const PowerDefinition* def = g_.content.power(r.power);
         Rect icon{c.x + ui.s(12), ry + ui.s(14), ui.s(46), ui.s(46)};
-        ui.r().fillRoundedRect(icon, ui.s(8), {7, 11, 24, 255});
+        art.panel(icon, ui.s(8), {7, 11, 24, 255});
         if (def) {
-            ui.r().drawRoundedRect(icon, ui.s(8), def->color, std::max(1.0f, ui.s(1.5f)));
+            art.rim(icon, ui.s(8), def->color, std::max(1.0f, ui.s(1.5f)));
             ui.icon("ui/icons_powers.png", def->icon, 32, icon.expanded(-ui.s(6)));
         }
         const float tx = icon.right() + ui.s(12), troom = c.x + nameW - tx;
@@ -199,7 +202,7 @@ void LevelEditorScene::modalPowerKeys(const Rect& c) {
 
     if (capturing) {
         // Waiting for the key: over the dialog.
-        ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, {0, 0, 0, 150});
+        art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, {0, 0, 0, 150});
         Rect m = Rect::fromCenter({ui.screenW() * 0.5f, ui.screenH() * 0.5f}, {std::min(ui.s(760), ui.screenW() - ui.s(40)), ui.s(240)});
         ui.panel(m, true, 16);
         const std::string title = (powerKeyCapturePad_ ? "Bouton de manette : " : "Touche : ") + powerName(powerKeyCapture_);
@@ -211,7 +214,7 @@ void LevelEditorScene::modalPowerKeys(const Rect& c) {
         ui.labelWrapped(ask, {m.x + ui.s(30), m.y + ui.s(84)}, room, std::max(ui.fitFont(ask, FontFace::Body, 22, room * 2.0f, 0.75f), fz(ui, 11.5f)),
                         th.textDim);
         float k = std::max(0.0f, powerKeyCaptureTimer_ / 6.0f);
-        ui.r().fillRect({m.x + ui.s(40), m.bottom() - ui.s(50), (m.w - ui.s(80)) * k, ui.s(6)}, th.accent);
+        art.flat({m.x + ui.s(40), m.bottom() - ui.s(50), (m.w - ui.s(80)) * k, ui.s(6)}, 0.0f, th.accent);
     }
 }
 

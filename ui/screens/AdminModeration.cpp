@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminModeration.h"
 
 #include <algorithm>
@@ -946,18 +948,19 @@ void AdminModeration::drawComments(const Rect& list) {
 
 void AdminModeration::drawComment(const Json& c, const CommentLayout& L, Vec2 o) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const std::string id = jstr(c, "id");
     const bool hidden = jget<bool>(c, "hidden", false);
     const Rect card = L.card.translated(o);
-    ui.r().fillRoundedRect(card, ui.s(8), hidden ? kCardHidden : kCard);
-    if (hidden) ui.r().drawRoundedRect(card, ui.s(8), ui.theme().danger.withAlphaF(0.55f), ui.s(1.2f));
+    art.panel(card, ui.s(8), hidden ? kCardHidden : kCard);
+    if (hidden) art.rim(card, ui.s(8), ui.theme().danger.withAlphaF(0.55f), ui.s(1.2f));
     drawText(ui, L.author, o, ui.theme().text, FontFace::Bold);
     drawText(ui, L.date, o, ui.theme().textDim, FontFace::Body);
     for (size_t i = 0; i < L.where.size(); ++i) drawText(ui, L.where[i], o, L.where[i].shown == "·" ? ui.theme().textDim : ui.theme().accent, FontFace::Body);
     if (L.hiddenPill.w > 0.0f) {
         const Rect p = L.hiddenPill.translated(o);
-        ui.r().fillRoundedRect(p, p.h * 0.5f, ui.theme().danger.withAlphaF(0.18f));
-        ui.r().drawRoundedRect(p, p.h * 0.5f, ui.theme().danger, ui.s(1));
+        art.panel(p, p.h * 0.5f, ui.theme().danger.withAlphaF(0.18f));
+        art.rim(p, p.h * 0.5f, ui.theme().danger, ui.s(1));
         drawText(ui, L.hiddenText, o, ui.theme().danger, FontFace::Bold);
     }
     drawText(ui, L.reports, o, ui.theme().warm, FontFace::Body);
@@ -1010,9 +1013,10 @@ void AdminModeration::drawRecords(const Rect& list) {
 
 void AdminModeration::drawRecord(const Json& r, const RecordLayout& L, Vec2 o) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const std::string id = jstr(r, "id");
     const Rect card = L.card.translated(o);
-    ui.r().fillRoundedRect(card, ui.s(8), kCard);
+    art.panel(card, ui.s(8), kCard);
     drawText(ui, L.player, o, ui.theme().text, FontFace::Bold);
     drawText(ui, L.level, o, ui.theme().accent, FontFace::Body);
     drawText(ui, L.category, o, ui.theme().warm, FontFace::Bold);
@@ -1058,6 +1062,7 @@ void AdminModeration::drawRecord(const Json& r, const RecordLayout& L, Vec2 o) {
 void AdminModeration::drawModal() {
     if (dialog_ == Dialog::None) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.dim(Color{2, 4, 12, 175});
     const bool remove = dialog_ == Dialog::RemoveComment;
     DialogTexts t;
@@ -1080,7 +1085,7 @@ void AdminModeration::drawModal() {
     t.cancel = "Annuler";
     const DialogLayout L = dialogLayout(ui, t);
     cframe::panel(ui, L.box, true, 18);
-    ui.r().drawRoundedRect(L.box, ui.s(18), ui.theme().danger, ui.s(1.5f));
+    art.rim(L.box, ui.s(18), ui.theme().danger, ui.s(1.5f));
     ui.pushId("admin/moderation/modal");
     if (focusDialog_) {
         ui.setFocus(remove ? "cancel" : "reason");
@@ -1089,8 +1094,8 @@ void AdminModeration::drawModal() {
     drawText(ui, L.title, {}, ui.theme().text, FontFace::Title);
     drawLines(ui, L.intro, {L.box.x + ui.s(30), L.introY}, L.introSize, L.introLineH, ui.theme().textDim, false);
     if (L.excerptBox.w > 0.0f) {
-        ui.r().fillRoundedRect(L.excerptBox, ui.s(8), Color{10, 16, 36, 235});
-        ui.r().drawRoundedRect(L.excerptBox, ui.s(8), ui.theme().border, ui.s(1));
+        art.panel(L.excerptBox, ui.s(8), Color{10, 16, 36, 235});
+        art.rim(L.excerptBox, ui.s(8), ui.theme().border, ui.s(1));
         drawLines(ui, L.excerpt, {L.excerptBox.x + ui.s(12), L.excerptBox.y + ui.s(8)}, L.excerptSize, L.excerptLineH, ui.theme().text, true);
     }
     if (!remove) {
@@ -1129,9 +1134,10 @@ void AdminModeration::drawModal() {
 void AdminModeration::drawTooltip() {
     if (tooltip_.empty() || dialog_ != Dialog::None) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const TooltipLayout t = tooltipLayout(ui, tooltipAt_, tooltip_);
-    ui.r().fillRoundedRect(t.box, ui.s(8), Color{8, 12, 28, 250});
-    ui.r().drawRoundedRect(t.box, ui.s(8), ui.theme().warm, ui.s(1.5f));
+    art.panel(t.box, ui.s(8), Color{8, 12, 28, 250});
+    art.rim(t.box, ui.s(8), ui.theme().warm, ui.s(1.5f));
     ui.labelWrapped(tooltip_, {t.text.x, t.text.y}, t.text.w, t.size, ui.theme().text);
 }
 

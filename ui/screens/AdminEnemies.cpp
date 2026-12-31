@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminEnemies.h"
 
 #include <SDL3/SDL.h>
@@ -48,10 +50,11 @@ std::string who(const Json& by) { return by.is_object() ? jstr(by, "username", "
 
 /// A pill (its text measured) at `x`, centred on `cy`; returns its rect.
 Rect pill(UIContext& ui, float x, float cy, const std::string& text, Color c, float size = 13) {
+    HudArt art(ui.r(), ui.app().resources());
     const float pw = ui.text().measure(text, FontFace::Bold, ui.s(size)).x + ui.s(18);
     Rect pr{x, cy - ui.s(11), pw, ui.s(22)};
-    ui.r().fillRoundedRect(pr, ui.s(11), c.withAlphaF(0.15f));
-    ui.r().drawRoundedRect(pr, ui.s(11), c, ui.s(1));
+    art.panel(pr, ui.s(11), c.withAlphaF(0.15f));
+    art.rim(pr, ui.s(11), c, ui.s(1));
     ui.label(text, pr.center(), size, c, Align::Center, FontFace::Bold, VAlign::Middle);
     return pr;
 }
@@ -395,6 +398,7 @@ void AdminEnemies::drawTop(const Rect& in) {
 
 void AdminEnemies::drawList(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const std::vector<std::string> ids = listed();
     if (ids.empty()) {
         ui.label("Aucune entité dans ce jeu.", {r.center().x, r.y + ui.s(40)}, 18, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
@@ -460,8 +464,8 @@ void AdminEnemies::drawList(const Rect& r) {
         }
         if (visible) {
             const bool focus = ui.focused("row" + id);
-            ui.r().fillRoundedRect(row, ui.s(8), sel ? Color{26, 38, 72, 240} : hovered || focus ? Color{22, 32, 60, 240} : Color{18, 26, 50, 235});
-            if (sel || focus) ui.r().drawRoundedRect(row, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.7f : 0.45f), ui.s(1));
+            art.panel(row, ui.s(8), sel ? Color{26, 38, 72, 240} : hovered || focus ? Color{22, 32, 60, 240} : Color{18, 26, 50, 235});
+            if (sel || focus) art.rim(row, ui.s(8), ui.theme().accent.withAlphaF(sel ? 0.7f : 0.45f), ui.s(1));
         }
         UIContext::ButtonStyle es;
         es.small = true;
@@ -481,7 +485,7 @@ void AdminEnemies::drawList(const Rect& r) {
         if (!visible) continue;
         // 2.189: its picture before its name (the first image of its idle): which creature it is at a glance.
         const Rect ib{row.x + ui.s(10), row.y + ui.s(10), row.h - ui.s(20), row.h - ui.s(20)};
-        ui.r().fillRoundedRect(ib, ui.s(6), Color{8, 12, 26, 255});
+        art.panel(ib, ui.s(6), Color{8, 12, 26, 255});
         if (d) BossBadge::drawPortrait(ui.r(), g_.app.resources(), *d, {ib.x + ui.s(4), ib.y + ui.s(4), ib.w - ui.s(8), ib.h - ui.s(8)});
         const float tx = ib.right() + ui.s(12), room = eb.x - ui.s(14) - tx;
         const Json& cur = srv ? jfield(*srv, "current", Json()) : Json();
@@ -528,6 +532,7 @@ void AdminEnemies::drawSide(const Rect& r) {
 
 void AdminEnemies::drawHistory(const Rect& in) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     float y = in.y;
     const bool fresh = history_.is_object() && jstr(history_, "enemy_id") == selected_;
     if (!fresh) {
@@ -550,7 +555,7 @@ void AdminEnemies::drawHistory(const Rect& in) {
         yy += rowH + gap;
         if (row.bottom() < list.y || row.y > list.bottom()) continue;
         const bool current = jget<bool>(rev, "is_current", false);
-        ui.r().fillRoundedRect(row, ui.s(8), current ? Color{30, 26, 22, 235} : Color{18, 26, 50, 235});
+        art.panel(row, ui.s(8), current ? Color{30, 26, 22, 235} : Color{18, 26, 50, 235});
         const float tx = row.x + ui.s(12), room = row.w - ui.s(24);
         std::string head = "Révision " + std::to_string(jget<int>(rev, "revision", 0));
         float hw = ui.text().measure(head, FontFace::Bold, ui.s(18)).x;
@@ -651,6 +656,7 @@ void AdminEnemies::applyCode() {
 
 void AdminEnemies::drawCode(const Rect& in) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     readCode();
     const EnemyDefinition* d = g_.content.enemy(selected_);
     const bool created = g_.content.isCreatedEnemy(selected_);
@@ -735,7 +741,7 @@ void AdminEnemies::drawCode(const Rect& in) {
     }
     ui.label(P.noteShown, {P.note.x, P.note.center().y}, P.noteSize, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
     if (!P.problemLines.empty()) {
-        ui.r().fillRoundedRect(P.problems, ui.s(6), ui.theme().danger.withAlpha(30));
+        art.panel(P.problems, ui.s(6), ui.theme().danger.withAlpha(30));
         for (size_t i = 0; i < P.problemLines.size(); ++i)
             ui.label(P.problemLines[i], {P.problems.x + ui.s(8), P.problems.y + ui.s(15) + ui.s(20) * static_cast<float>(i)}, P.problemSize, ui.theme().danger,
                      Align::Left, FontFace::Body, VAlign::Middle);

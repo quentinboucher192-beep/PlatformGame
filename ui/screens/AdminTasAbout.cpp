@@ -14,6 +14,8 @@
 #include <cstdio>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -49,7 +51,7 @@ void AdminTas::openAbout(int topic) {
 
 void AdminTas::drawAbout() {
     UIContext& ui = g_.ui;
-    Renderer& R = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     InputManager& input = ui.input();
     // The frame that opened it: the click that did it is not the window's.
@@ -65,12 +67,12 @@ void AdminTas::drawAbout() {
     layout_.aboutShapes = 0;
 
     const Rect screen{0.0f, 0.0f, ui.screenW(), ui.screenH()};
-    R.fillRect(screen, kVeil);
+    art.flat(screen, 0.0f, kVeil);
     const float W = std::min(ui.screenW() - ui.s(96), ui.s(1320)), H = std::min(ui.screenH() - ui.s(80), ui.s(800));
     const Rect box{(ui.screenW() - W) * 0.5f, (ui.screenH() - H) * 0.5f, W, H};
     layout_.about = box;
-    R.fillRoundedRect(box, ui.s(12), kWindow);
-    R.drawRoundedRect(box, ui.s(12), th.accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+    art.panel(box, ui.s(12), kWindow);
+    art.rim(box, ui.s(12), th.accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
 
     // Header: the title and « Fermer ».
     const float hh = ui.s(40), headY = box.y + ui.s(12);
@@ -81,7 +83,7 @@ void AdminTas::drawAbout() {
     text("À propos de l'IA du TAS", {box.x + ui.s(24), headY, std::max(0.0f, closeR.x - box.x - ui.s(48)), hh}, 22, th.text, FontFace::Bold);
     const bool closeClicked = button("about_close", closeR, closeLabel, true);
     const float sepY = headY + hh + ui.s(12);
-    R.drawLine({box.x + ui.s(1), sepY}, {box.right() - ui.s(1), sepY}, kLine, 1.0f);
+    art.line({box.x + ui.s(1), sepY}, {box.right() - ui.s(1), sepY}, 1.0f, kLine);
 
     // The topics.
     static const char* const kNames[kAboutTopics] = {"Le principe",      "Le front des essayeurs", "Juger à l'arrivée", "La mémoire",
@@ -89,8 +91,8 @@ void AdminTas::drawAbout() {
     const float navW = std::clamp(box.w * 0.24f, ui.s(220), ui.s(310));
     const Rect nav{box.x, sepY, navW, box.bottom() - sepY};
     layout_.aboutNav = nav;
-    R.fillRect({nav.x + ui.s(1), nav.y + ui.s(1), nav.w, nav.h - ui.s(1.5f)}, kNavBg);
-    R.drawLine({nav.right(), nav.y}, {nav.right(), nav.bottom()}, kLine, 1.0f);
+    art.flat({nav.x + ui.s(1), nav.y + ui.s(1), nav.w, nav.h - ui.s(1.5f)}, 0.0f, kNavBg);
+    art.line({nav.right(), nav.y}, {nav.right(), nav.bottom()}, 1.0f, kLine);
     if (ui.acceptsInput()) {
         int t = aboutTopic_;
         if (input.menuPressed(Action::MenuTabPrev)) t = (t + kAboutTopics - 1) % kAboutTopics;
@@ -114,9 +116,9 @@ void AdminTas::drawAbout() {
         const bool focusNow = ui.acceptsInput() && ui.focused(id) && !ui.usingPointer();
         if (hit || focusNow) aboutTopic_ = i;
         const bool on = i == aboutTopic_;
-        R.fillRoundedRect(ir, ui.s(7), on ? Color{28, 52, 96, 250} : hover ? Color{22, 34, 64, 240} : Color{16, 22, 44, 235});
-        R.drawRoundedRect(ir, ui.s(7), focusNow ? th.text : on ? Color{70, 130, 190, 255} : kLine, focusNow ? 2.0f : 1.0f);
-        if (on) R.fillRect({ir.x + ui.s(1), ir.y + ui.s(8), ui.s(3), ir.h - ui.s(16)}, kCyan);
+        art.panel(ir, ui.s(7), on ? Color{28, 52, 96, 250} : hover ? Color{22, 34, 64, 240} : Color{16, 22, 44, 235});
+        art.rim(ir, ui.s(7), focusNow ? th.text : on ? Color{70, 130, 190, 255} : kLine, focusNow ? 2.0f : 1.0f);
+        if (on) art.flat({ir.x + ui.s(1), ir.y + ui.s(8), ui.s(3), ir.h - ui.s(16)}, 0.0f, kCyan);
         text(std::to_string(i + 1), {ir.x + ui.s(10), ir.y, ui.s(22), ir.h}, 15, on ? kCyan : th.textDim, FontFace::Bold, Align::Center);
         text(kNames[i], {ir.x + ui.s(38), ir.y, std::max(0.0f, ir.w - ui.s(46)), ir.h}, 15, on ? th.text : th.textDim, FontFace::Bold);
         layout_.buttons.push_back(ir);
@@ -151,7 +153,7 @@ void AdminTas::drawAbout() {
 // height used from the top of `r` (the topic fits when it is no more than r.h).
 float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
     UIContext& ui = g_.ui;
-    Renderer& R = ui.r();
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     const Color ink = th.text, dim = th.textDim;
     const float g = ui.s(8);
@@ -173,17 +175,17 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
     auto shape = [&] { ++layout_.aboutShapes; };
     auto fillBox = [&](const Rect& b, Color c, float rad = 7.0f) {
         if (!draw) return;
-        R.fillRoundedRect(b, ui.s(rad), c);
+        art.panel(b, ui.s(rad), c);
         shape();
     };
     auto edge = [&](const Rect& b, Color c, float w = 1.0f, float rad = 7.0f) {
         if (!draw) return;
-        R.drawRoundedRect(b, ui.s(rad), c, std::max(1.0f, ui.s(w)));
+        art.rim(b, ui.s(rad), c, std::max(1.0f, ui.s(w)));
         shape();
     };
     auto line = [&](Vec2 a, Vec2 b, Color c, float w = 1.5f) {
         if (!draw) return;
-        R.drawLine(a, b, c, std::max(1.0f, ui.s(w)));
+        art.line(a, b, std::max(1.0f, ui.s(w)), c);
         shape();
     };
     auto arrow = [&](Vec2 a, Vec2 b, Color c) {
@@ -191,13 +193,13 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
         const float len = std::max(1.0f, std::hypot(b.x - a.x, b.y - a.y));
         const Vec2 d{(b.x - a.x) / len, (b.y - a.y) / len}, p{-d.y, d.x};
         const float hs = ui.s(9);
-        R.drawLine(a, {b.x - d.x * hs * 0.6f, b.y - d.y * hs * 0.6f}, c, std::max(1.0f, ui.s(2.0f)));
-        R.fillTriangle(b, {b.x - d.x * hs + p.x * hs * 0.55f, b.y - d.y * hs + p.y * hs * 0.55f}, {b.x - d.x * hs - p.x * hs * 0.55f, b.y - d.y * hs - p.y * hs * 0.55f}, c);
+        art.line(a, {b.x - d.x * hs * 0.6f, b.y - d.y * hs * 0.6f}, std::max(1.0f, ui.s(2.0f)), c);
+        art.spike({b.x - d.x * hs, b.y - d.y * hs}, b, hs * 1.1f, c);
         shape();
     };
     auto dot = [&](Vec2 c, float rad, Color col) {
         if (!draw) return;
-        R.fillCircle(c, ui.s(rad), col);
+        art.dot(c, ui.s(rad), col);
         shape();
     };
     // Title of the topic.
@@ -262,7 +264,7 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             const Rect mark{std::clamp(fx - mw * 0.5f, r.x, r.right() - mw), y, mw, markH - ui.s(6)};
             T("front : tous les essayeurs ici", mark, fs - 1.0f, kCyan, FontFace::Bold);
             if (draw) {
-                R.fillTriangle({fx - ui.s(7), y + markH - ui.s(4)}, {fx + ui.s(7), y + markH - ui.s(4)}, {fx, y + markH + ui.s(4)}, kCyan);
+                art.spike({fx, y + markH - ui.s(4)}, {fx, y + markH + ui.s(4)}, ui.s(14), kCyan);
                 shape();
             }
             y += markH + ui.s(6);
@@ -340,7 +342,7 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             // The platform: where the lead is lost, waiting.
             const float p0 = X(3.3f), p1 = X(3.7f);
             if (draw) {
-                R.fillRect({p0, plot.y, p1 - p0, plot.h}, kWarn.withAlpha(40));
+                art.flat({p0, plot.y, p1 - p0, plot.h}, 0.0f, kWarn.withAlpha(40));
                 shape();
             }
             T("plateforme", {(p0 + p1) * 0.5f - ui.s(70), c.y + ui.s(3), ui.s(140), ui.s(20)}, fs - 1.5f, kWarn, FontFace::Bold);
@@ -400,11 +402,11 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
             // The ground, a ledge and the maneuver: a jump held, then a double jump onto the ledge.
             const Rect pr{card.x + pad, cy, inW, pic};
             if (draw) {
-                R.fillRoundedRect(pr, ui.s(6), Color{12, 18, 38, 255});
+                art.panel(pr, ui.s(6), Color{12, 18, 38, 255});
                 shape();
                 const float gy = pr.bottom() - ui.s(16);
-                R.fillRect({pr.x, gy, pr.w * 0.6f, pr.bottom() - gy}, Color{56, 72, 120, 255});
-                R.fillRect({pr.x + pr.w * 0.66f, gy - pr.h * 0.34f, pr.w * 0.34f, pr.bottom() - gy + pr.h * 0.34f}, Color{56, 72, 120, 255});
+                art.flat({pr.x, gy, pr.w * 0.6f, pr.bottom() - gy}, 0.0f, Color{56, 72, 120, 255});
+                art.flat({pr.x + pr.w * 0.66f, gy - pr.h * 0.34f, pr.w * 0.34f, pr.bottom() - gy + pr.h * 0.34f}, 0.0f, Color{56, 72, 120, 255});
                 shape();
                 shape();
                 auto up = [&](float fx, float h) { return Vec2{pr.x + pr.w * fx, gy - h * pr.h}; };
@@ -413,16 +415,16 @@ float AdminTas::drawAboutTopic(int topic, const Rect& r, float fs, bool draw) {
                     for (int i = 1; i <= 24; ++i) {
                         const float t = static_cast<float>(i) / 24.0f;
                         const Vec2 q = up(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + 4.0f * apex * t * (1.0f - t));
-                        R.drawLine(prev, q, col, std::max(1.0f, ui.s(2.5f)));
+                        art.line(prev, q, std::max(1.0f, ui.s(2.5f)), col);
                         prev = q;
                     }
                     shape();
                 };
                 arc(0.10f, 0.0f, 0.42f, 0.26f, 0.42f, kCyan);
                 arc(0.42f, 0.26f, 0.74f, 0.34f, 0.48f, kWarn);
-                R.fillCircle(up(0.10f, 0.0f), ui.s(4.5f), kCyan);
-                R.fillCircle(up(0.42f, 0.26f), ui.s(4.5f), kWarn);
-                R.fillCircle(up(0.74f, 0.34f), ui.s(4.5f), kGood);
+                art.dot(up(0.10f, 0.0f), ui.s(4.5f), kCyan);
+                art.dot(up(0.42f, 0.26f), ui.s(4.5f), kWarn);
+                art.dot(up(0.74f, 0.34f), ui.s(4.5f), kGood);
                 shape();
             }
             cy += pic + pg;

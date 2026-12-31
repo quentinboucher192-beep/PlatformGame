@@ -8,6 +8,7 @@
 #include <set>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -134,6 +135,7 @@ void LevelEditorScene::drawPicture(const std::string& type, const Json& props, i
 
 void LevelEditorScene::modalLibInfo(const Rect& c) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const auto& pal = ObjectTypes::palette();
     const PaletteEntry* entry = libInfoPalette_ >= 0 && libInfoPalette_ < static_cast<int>(pal.size()) ? &pal[static_cast<size_t>(libInfoPalette_)] : nullptr;
     const EnemyDefinition* enemy = libInfoEnemy_.empty() ? nullptr : g_.content.enemy(libInfoEnemy_);
@@ -154,7 +156,7 @@ void LevelEditorScene::modalLibInfo(const Rect& c) {
     // ---- head: the picture, the name, the kind
     const float pic = ui.s(84);
     const Rect box{c.x, c.y, pic, pic};
-    ui.r().fillRoundedRect(box, ui.s(8), Color{6, 9, 20, 255});
+    art.panel(box, ui.s(8), Color{6, 9, 20, 255});
     TexturePtr tex;
     Rect src;
     if (enemy) {
@@ -172,7 +174,7 @@ void LevelEditorScene::modalLibInfo(const Rect& c) {
         const float k = std::min((box.w - ui.s(10)) / src.w, (box.h - ui.s(10)) / src.h);
         ui.r().drawTexture(*tex, &src, Rect::fromCenter(box.center(), {src.w * k, src.h * k}));
     } else {
-        ui.r().fillRoundedRect(box.expanded(-ui.s(18)), ui.s(5), t ? t->editorColor : Color{255, 77, 109, 255});
+        art.panel(box.expanded(-ui.s(18)), ui.s(5), t ? t->editorColor : Color{255, 77, 109, 255});
     }
     const float tx = box.right() + ui.s(16), tw = c.right() - tx;
     const std::string name = enemy ? enemy->name : entry->label;

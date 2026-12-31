@@ -12,6 +12,8 @@
 #include <fstream>
 #include <set>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -270,6 +272,7 @@ AdminEnemies::CreateLayout AdminEnemies::createLayout(UIContext& ui, const std::
 
 void AdminEnemies::drawCreate() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Created& c = *create_;
     ui.dim(Color{0, 0, 0, 150});
     const std::string message = !c.error.empty() ? c.error
@@ -315,7 +318,7 @@ void AdminEnemies::drawCreate() {
     }
     ui.endScroll();
     // Its preview: the animation chosen, idle.
-    ui.r().fillRoundedRect(L.preview, ui.s(10), Color{10, 14, 30, 240});
+    art.panel(L.preview, ui.s(10), Color{10, 14, 30, 240});
     if (!c.choices.empty()) {
         const std::string& path = c.choices[static_cast<size_t>(c.choice)].animation;
         if (c.setFor != path) {
@@ -440,6 +443,7 @@ AdminEnemies::ExportLayout AdminEnemies::exportLayout(UIContext& ui, const std::
 
 void AdminEnemies::drawExport() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Export& e = *export_;
     ui.dim(Color{0, 0, 0, 150});
     std::vector<std::string> paths;
@@ -462,7 +466,7 @@ void AdminEnemies::drawExport() {
         ui.label(isFolder ? "Dossier" : "Paquet", {L.pathKind[i].x, L.pathKind[i].center().y}, L.kindSize, ui.theme().textDim, Align::Left, FontFace::Bold,
                  VAlign::Middle);
         const Rect& box = L.pathBox[i];
-        ui.r().fillRoundedRect(box, ui.s(6), Color{10, 14, 30, 240});
+        art.panel(box, ui.s(6), Color{10, 14, 30, 240});
         {
             i18n::Verbatim file;  // a path, as it is
             const float fs = ui.fitFont(paths[i], FontFace::Body, 15, box.w - ui.s(20), 0.7f);
@@ -814,6 +818,7 @@ AdminEnemies::ImportLayout AdminEnemies::importLayout(UIContext& ui, int step, c
 
 void AdminEnemies::drawImport() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     pollImport();  // a file window answered (it may replace the window's state: read after)
     Import& im = *import_;
     ui.dim(Color{0, 0, 0, 150});
@@ -827,8 +832,8 @@ void AdminEnemies::drawImport() {
         // The drop zone: lit while files are dragged over the window.
         {
             const Color edge = dragging_ ? ui.theme().accent : ui.theme().textDim.withAlpha(140);
-            ui.r().fillRoundedRect(L.drop, ui.s(10), dragging_ ? ui.theme().accentSoft : Color{10, 14, 30, 200});
-            ui.r().drawRoundedRect(L.drop, ui.s(10), edge, ui.s(dragging_ ? 3.0f : 1.5f));
+            art.panel(L.drop, ui.s(10), dragging_ ? ui.theme().accentSoft : Color{10, 14, 30, 200});
+            art.rim(L.drop, ui.s(10), edge, ui.s(dragging_ ? 3.0f : 1.5f));
             ui.label(kDropLine, {L.dropLine.center().x, L.dropLine.center().y}, L.dropSize, dragging_ ? ui.theme().accent : ui.theme().text, Align::Center,
                      FontFace::Bold, VAlign::Middle);
             ui.label(kDropSub, {L.dropSub.center().x, L.dropSub.center().y}, L.dropSubSize, ui.theme().textDim, Align::Center, FontFace::Body, VAlign::Middle);
@@ -838,8 +843,8 @@ void AdminEnemies::drawImport() {
             const EnemySlots::Slot& sl = im.slots.slot[i];
             const Rect& card = L.slots[static_cast<size_t>(i)];
             const Color edge = sl.filled() ? ui.theme().success : !sl.error.empty() ? ui.theme().danger : ui.theme().border;
-            ui.r().fillRoundedRect(card, ui.s(8), Color{12, 18, 36, 235});
-            ui.r().drawRoundedRect(card, ui.s(8), edge, ui.s(1.5f));
+            art.panel(card, ui.s(8), Color{12, 18, 36, 235});
+            art.rim(card, ui.s(8), edge, ui.s(1.5f));
             const Rect& t = L.slotTitle[static_cast<size_t>(i)];
             const std::string file = enemySlotFile(i);
             float roleX = t.x;
@@ -863,8 +868,8 @@ void AdminEnemies::drawImport() {
                 if (sl.filled()) {
                     const float u = ui.s(14) / 24.0f;
                     const Vec2 o{n.x + ui.s(7), n.center().y};
-                    ui.r().drawLine({o.x - 6.0f * u, o.y}, {o.x - 2.0f * u, o.y + 5.0f * u}, ui.theme().success, std::max(1.5f, 2.6f * u));
-                    ui.r().drawLine({o.x - 2.0f * u, o.y + 5.0f * u}, {o.x + 6.5f * u, o.y - 5.0f * u}, ui.theme().success, std::max(1.5f, 2.6f * u));
+                    art.line({o.x - 6.0f * u, o.y}, {o.x - 2.0f * u, o.y + 5.0f * u}, std::max(1.5f, 2.6f * u), ui.theme().success);
+                    art.line({o.x - 2.0f * u, o.y + 5.0f * u}, {o.x + 6.5f * u, o.y - 5.0f * u}, std::max(1.5f, 2.6f * u), ui.theme().success);
                     x += ui.s(20);
                 }
                 {
@@ -946,7 +951,7 @@ void AdminEnemies::drawImport() {
         const float fs = ui.fitFont(src, FontFace::Body, 15, L.source.w, 0.75f);
         ui.label(ui.elide(src, FontFace::Body, fs, L.source.w), {L.source.x, L.source.center().y}, fs, ui.theme().textDim, Align::Left, FontFace::Body, VAlign::Middle);
     }
-    ui.r().fillRoundedRect(L.preview, ui.s(10), Color{10, 14, 30, 240});
+    art.panel(L.preview, ui.s(10), Color{10, 14, 30, 240});
     if (im.set && !im.clips.empty()) {
         // Each clip in turn (twice its length, at least a second), or the one chosen.
         im.anim.update(ui.dt());
@@ -1050,7 +1055,7 @@ void AdminEnemies::drawImport() {
         ui.endScroll();
     }
     if (L.problems.h > 0) {
-        ui.r().fillRoundedRect(L.problems, ui.s(6), ui.theme().danger.withAlpha(30));
+        art.panel(L.problems, ui.s(6), ui.theme().danger.withAlpha(30));
         for (size_t i = 0; i < L.problemLines.size(); ++i)
             ui.label(L.problemLines[i], {L.problems.x + ui.s(8), L.problems.y + ui.s(16) + ui.s(20) * static_cast<float>(i)}, L.problemSize, ui.theme().danger,
                      Align::Left, FontFace::Body, VAlign::Middle);

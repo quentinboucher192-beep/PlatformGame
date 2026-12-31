@@ -1,4 +1,6 @@
 #include "ui/studio/StudioSlicer.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 
 #include <algorithm>
 #include <cmath>

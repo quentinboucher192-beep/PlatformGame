@@ -7,6 +7,7 @@
 #include <format>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"

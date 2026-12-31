@@ -26,6 +26,8 @@
 #include <optional>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Log.h"
 #include "engine/core/Tasks.h"
 #include "engine/input/InputManager.h"
@@ -186,6 +188,7 @@ namespace {
 
 /// A polyline of world points (x, y pairs), plain or dashed.
 void polyline(Renderer& R, const AdminTas::MapView& v, const Rect& dst, const TasPath& pts, Color c, float th, float dash = 0.0f) {
+    HudArt art(R);
     if (pts.size() < 4) return;
     const Rect vis = visibleWorld(v, dst).expanded(200.0f);
     float carry = 0.0f;
@@ -195,7 +198,7 @@ void polyline(Renderer& R, const AdminTas::MapView& v, const Rect& dst, const Ta
         if (!vis.contains(a) && !vis.contains(b)) continue;
         const Vec2 sa = toScreen(v, dst, a.x, a.y), sb = toScreen(v, dst, b.x, b.y);
         if (dash <= 0.0f) {
-            R.drawLine(sa, sb, c, th);
+            art.line(sa, sb, th, c);
             continue;
         }
         // Dashed: the pattern carried along the line.
@@ -205,7 +208,7 @@ void polyline(Renderer& R, const AdminTas::MapView& v, const Rect& dst, const Ta
             const float step = std::min(len - t, dash - carry);
             if (on) {
                 const float u0 = t / std::max(len, 1.0e-4f), u1 = (t + step) / std::max(len, 1.0e-4f);
-                R.drawLine({sa.x + (sb.x - sa.x) * u0, sa.y + (sb.y - sa.y) * u0}, {sa.x + (sb.x - sa.x) * u1, sa.y + (sb.y - sa.y) * u1}, c, th);
+                art.line({sa.x + (sb.x - sa.x) * u0, sa.y + (sb.y - sa.y) * u0}, {sa.x + (sb.x - sa.x) * u1, sa.y + (sb.y - sa.y) * u1}, th, c);
             }
             t += step;
             carry += step;
@@ -215,11 +218,12 @@ void polyline(Renderer& R, const AdminTas::MapView& v, const Rect& dst, const Ta
 }
 
 void dashedRect(Renderer& R, const Rect& r, Color c, float th, float dash) {
+    HudArt art(R);
     auto seg = [&](Vec2 a, Vec2 b) {
         const float len = std::hypot(b.x - a.x, b.y - a.y);
         for (float t = 0.0f; t < len; t += dash * 2.0f) {
             const float u0 = t / std::max(len, 1.0f), u1 = std::min(len, t + dash) / std::max(len, 1.0f);
-            R.drawLine({a.x + (b.x - a.x) * u0, a.y + (b.y - a.y) * u0}, {a.x + (b.x - a.x) * u1, a.y + (b.y - a.y) * u1}, c, th);
+            art.line({a.x + (b.x - a.x) * u0, a.y + (b.y - a.y) * u0}, {a.x + (b.x - a.x) * u1, a.y + (b.y - a.y) * u1}, th, c);
         }
     };
     seg({r.x, r.y}, {r.right(), r.y});
@@ -502,8 +506,8 @@ bool AdminTas::fullPageTab(const Row& row) const {
 
 float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInfo>& tabs) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     InputManager& input = ui.input();
     const TasProgress* p = mapProgress(row);
     const TasCurveVersion* v = currentVersion(g_, row);
@@ -605,10 +609,10 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
             seen[static_cast<size_t>(tabs[i].section)] = rt.best[static_cast<size_t>(tabs[i].section)];
         const bool hover = ui.acceptsInput() && ui.usingPointer() && tr.contains(input.mousePos()) && !capturesKeys();
         if (hover && input.mousePressed(SDL_BUTTON_LEFT)) cpTab_ = static_cast<int>(i), tip_ = charts::Tip{};
-        R.fillRoundedRect(tr, ui.s(7), on ? Color{28, 44, 84, 245} : hover ? Color{22, 36, 64, 235} : Color{16, 22, 44, 225});
-        R.drawRoundedRect(tr, ui.s(7), on ? Color{58, 74, 133, 255} : kCardLine, 1.0f);
-        if (on) R.fillRect({tr.x + ui.s(6), tr.y + ui.s(1), std::max(0.0f, tr.w - ui.s(12)), ui.s(2.5f)}, kCyan);
-        if (on && tp.keys) R.drawRoundedRect(tr.expanded(ui.s(2)), ui.s(8), th.text.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
+        art.panel(tr, ui.s(7), on ? Color{28, 44, 84, 245} : hover ? Color{22, 36, 64, 235} : Color{16, 22, 44, 225});
+        art.rim(tr, ui.s(7), on ? Color{58, 74, 133, 255} : kCardLine, 1.0f);
+        if (on) art.flat({tr.x + ui.s(6), tr.y + ui.s(1), std::max(0.0f, tr.w - ui.s(12)), ui.s(2.5f)}, 0.0f, kCyan);
+        if (on && tp.keys) art.rim(tr.expanded(ui.s(2)), ui.s(8), th.text.withAlpha(200), std::max(1.0f, ui.s(1.5f)));
         Rect inner{tr.x + ui.s(5), tr.y + ui.s(3), std::max(0.0f, tr.w - ui.s(10)), tr.h - ui.s(6)};
         // 2.106: a section's badges — the essayeurs trying there now (a count, pulsing), at the top right (the title
         // kept off it, centred in what is left); a gain not seen yet (green, « −0,12 s »), on the line under it.
@@ -626,8 +630,8 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
             if (inner.w > d * 2.0f + ui.s(30)) {
                 const float pulse = 0.5f + 0.5f * std::sin(pulse_ * 5.0f);
                 const Rect br{tr.right() - ui.s(3) - d, tr.y + ui.s(3), d, ui.s(15)};
-                R.fillRoundedRect(br.expanded(ui.s(1.5f) * pulse), ui.s(8), kCyan.withAlpha(static_cast<uint8_t>(60 + 80 * pulse)));
-                R.fillRoundedRect(br, ui.s(7.5f), kCyan);
+                art.panel(br.expanded(ui.s(1.5f) * pulse), ui.s(8), kCyan.withAlpha(static_cast<uint8_t>(60 + 80 * pulse)));
+                art.panel(br, ui.s(7.5f), kCyan);
                 text(c, br, 10.5f, Color{8, 14, 30, 255}, FontFace::Bold, Align::Center);
                 inner.x += d + ui.s(2), inner.w -= 2.0f * (d + ui.s(2));  // (both sides: the title stays centred)
                 ++layout_.tabBadges;
@@ -647,8 +651,8 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
                     const float total = both ? subW + ui.s(4) + gw : gw;
                     const float x0 = subR.center().x - total * 0.5f;
                     const Rect gr{x0 + (both ? subW + ui.s(4) : 0.0f), subR.center().y - ui.s(7), gw, ui.s(14)};
-                    R.fillRoundedRect(gr, ui.s(7), th.success.withAlpha(45));
-                    R.drawRoundedRect(gr, ui.s(7), th.success, 1.0f);
+                    art.panel(gr, ui.s(7), th.success.withAlpha(45));
+                    art.rim(gr, ui.s(7), th.success, 1.0f);
                     text(gainLabel, gr, 10, th.success, FontFace::Bold, Align::Center);
                     ++layout_.gainBadges;
                     if (both) text(ts[i].sub, {x0, subR.y, subW, subR.h}, fS, ts[i].subColor, FontFace::Body, Align::Center);
@@ -665,8 +669,8 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
             const int64_t now = k < rt.best.size() ? rt.best[k] : 0;
             const Rect bar{tr.x + ui.s(10), tr.bottom() - ui.s(4), std::max(0.0f, tr.w - ui.s(20)), ui.s(2)};
             if (bar.w > ui.s(12) && now > 0 && sec.theoreticalMs > 0) {
-                R.fillRect(bar, kGold.withAlpha(120));
-                R.fillRect({bar.x, bar.y, bar.w * std::clamp(static_cast<float>(sec.theoreticalMs) / static_cast<float>(now), 0.0f, 1.0f), bar.h}, kViolet);
+                art.flat(bar, 0.0f, kGold.withAlpha(120));
+                art.flat({bar.x, bar.y, bar.w * std::clamp(static_cast<float>(sec.theoreticalMs) / static_cast<float>(now), 0.0f, 1.0f), bar.h}, 0.0f, kViolet);
             }
             if (!sec.diag.kind.empty() && bar.w > ui.s(12)) {
                 const Color cc = sec.diag.kind == kTasDiagOptimal    ? th.success
@@ -674,7 +678,7 @@ float AdminTas::drawTabs(const Row& row, const Rect& r, const std::vector<TabInf
                                  : sec.diag.kind == kTasDiagAbsorbed ? Color{232, 160, 64, 255}
                                  : sec.diag.kind == kTasDiagExploring ? kCyan
                                                                       : th.textDim;
-                R.fillRect({bar.x, bar.y - ui.s(1), ui.s(10), bar.h + ui.s(2)}, cc);
+                art.flat({bar.x, bar.y - ui.s(1), ui.s(10), bar.h + ui.s(2)}, 0.0f, cc);
             }
         }
         layout_.tabs.push_back(tr);
@@ -749,8 +753,8 @@ AdminTas::LevelView* AdminTas::levelFor(const std::string& levelId) {
 
 bool AdminTas::drawLevel(const std::string& levelId, const Rect& dst, const MapView& v) {
     UIContext& ui = g_.ui;
-    Renderer& R = ui.r();
-    R.fillRect(dst, kMapBg);
+    HudArt art(ui.r(), ui.app().resources());
+    art.flat(dst, 0.0f, kMapBg);
     if (!levelView_ || levelView_->levelId != levelId) {
         // The level of the map changes: the one before kept among the others (drawn again without a new load).
         if (levelView_) {
@@ -808,11 +812,12 @@ bool AdminTas::drawConfigMap(const TasMemoryRecord& e, const Rect& r, MapView* v
     // 2.106 (docs/TAS.md « Configurations mémorisées »): the configuration on the real level — the game's own
     // drawing, as the map's — around its place, the way its maneuver goes (recorded by the tool) on it.
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     Renderer& R = ui.r();
     InputManager& in = ui.input();
     if (!e.placed || e.level.empty() || r.w < ui.s(24) || r.h < ui.s(16)) return false;
-    R.fillRect(r, kMapBg);
+    art.flat(r, 0.0f, kMapBg);
     // The box to show: the way (and the place), with a margin.
     Rect box{e.x - 120.0f, e.y - 110.0f, 240.0f, 150.0f};
     for (const Vec2& q : e.path) {
@@ -882,12 +887,12 @@ bool AdminTas::drawConfigMap(const TasMemoryRecord& e, const Rect& r, MapView* v
     // The way of the maneuver (Nova's feet every 4 frames, as the tool played it), its start and its end.
     const float lt = std::max(1.5f, ui.s(view ? 2.5f : 2.0f));
     for (size_t i = 1; i < e.path.size(); ++i)
-        R.drawLine(toScreen(v, r, e.path[i - 1].x, e.path[i - 1].y), toScreen(v, r, e.path[i].x, e.path[i].y), kViolet, lt);
+        art.line(toScreen(v, r, e.path[i - 1].x, e.path[i - 1].y), toScreen(v, r, e.path[i].x, e.path[i].y), lt, kViolet);
     const Vec2 spot = toScreen(v, r, e.x, e.y);
-    R.drawRing(spot, ui.s(view ? 7.0f : 4.5f), std::max(1.5f, ui.s(2.0f)), kGreen);
+    art.ring(spot, ui.s(view ? 7.0f : 4.5f), std::max(1.5f, ui.s(2.0f)), kGreen);
     if (!e.path.empty()) {
         const Vec2 end = toScreen(v, r, e.path.back().x, e.path.back().y);
-        R.fillRoundedRect({end.x - ui.s(3), end.y - ui.s(3), ui.s(6), ui.s(6)}, ui.s(3), kViolet);
+        art.panel({end.x - ui.s(3), end.y - ui.s(3), ui.s(6), ui.s(6)}, ui.s(3), kViolet);
     }
     R.popClip();
     ++layout_.configMaps;
@@ -1081,6 +1086,7 @@ void AdminTas::openAdvice(const Rect& world, const std::string& t) {
 
 void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, int section) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     Renderer& R = ui.r();
     InputManager& in = ui.input();
@@ -1107,7 +1113,7 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
         for (const Rect& o : placed)
             if (o.intersects(r)) return;
         placed.push_back(r);
-        R.fillRoundedRect(r, ui.s(6), kInk);
+        art.panel(r, ui.s(6), kInk);
         text(t, {r.x + ui.s(6), r.y, r.w - ui.s(12), r.h}, fs, c, FontFace::Bold);
         ++layout_.mapLabels;
     };
@@ -1134,7 +1140,7 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
             if (s.section != section || s.searched) continue;
             const Vec2 c = toScreen(v, dst, static_cast<float>(s.x), static_cast<float>(s.y));
             if (!dst.contains(c)) continue;
-            R.drawRing(c, ui.s(4.5f), std::max(1.0f, ui.s(1.4f)), th.text.withAlpha(160));
+            art.ring(c, ui.s(4.5f), std::max(1.0f, ui.s(1.4f)), th.text.withAlpha(160));
             ++layout_.spotsDrawn;
         }
     const TasAnchor* hovered = nullptr;
@@ -1144,8 +1150,8 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
             const Vec2 c = toScreen(v, dst, static_cast<float>(a->x), static_cast<float>(a->y));
             if (!dst.expanded(ui.s(6)).contains(c)) continue;
             const float r = a->lead >= 36 || a->gainMs > 0 ? ui.s(6.0f) : ui.s(4.2f);
-            R.fillCircle(c, r + ui.s(1.5f), kInk);
-            R.fillCircle(c, r, anchorColor(*a));
+            art.dot(c, r + ui.s(1.5f), kInk);
+            art.dot(c, r, anchorColor(*a));
             ++layout_.anchorsDrawn;
             if (ui.usingPointer() && ui.acceptsInput() && !advice_.open) {
                 const Vec2 m = in.mousePos();
@@ -1171,7 +1177,7 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
             const size_t n = w.path.size() / 2;
             const size_t k = static_cast<size_t>(pulse_ * 12.0f + static_cast<float>(i) * 5.0f) % n;
             const Vec2 dot = toScreen(v, dst, static_cast<float>(w.path[k * 2]), static_cast<float>(w.path[k * 2 + 1]));
-            R.fillCircle(dot, ui.s(5), c);
+            art.dot(dot, ui.s(5), c);
             liveStarts.push_back({toScreen(v, dst, static_cast<float>(w.path[0]), static_cast<float>(w.path[1])), i});
             ++layout_.livePaths;
         }
@@ -1182,7 +1188,7 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
             if (!e.placed || e.level != row.local.levelId) continue;
             const Vec2 c = toScreen(v, dst, static_cast<float>(e.x), static_cast<float>(e.y));
             if (!dst.contains(c)) continue;
-            R.drawRing(c, ui.s(10), std::max(1.5f, ui.s(2.0f)), kViolet);
+            art.ring(c, ui.s(10), std::max(1.5f, ui.s(2.0f)), kViolet);
             memoryAt.push_back({c, &e});
             ++layout_.memoryMarks;
         }
@@ -1195,7 +1201,7 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
             const Vec2 a0 = toScreen(v, dst, a.x0, a.y0), a1 = toScreen(v, dst, a.x1, a.y1);
             const Rect fr{a0.x, a0.y, a1.x - a0.x, a1.y - a0.y};
             if (!fr.intersects(dst)) continue;
-            R.fillRect(fr, kCyan.withAlpha(20));
+            art.flat(fr, 0.0f, kCyan.withAlpha(20));
             dashedRect(R, fr, kCyan, std::max(1.5f, ui.s(2.0f)), ui.s(6));
             const TasAdviceState* st = nullptr;
             if (p)
@@ -1211,14 +1217,14 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
             const Vec2 a0 = toScreen(v, dst, frameWorld_.x, frameWorld_.y), a1 = toScreen(v, dst, frameWorld_.right(), frameWorld_.bottom());
             const Rect fr{a0.x, a0.y, a1.x - a0.x, a1.y - a0.y};
             if (framing_ == Framing::Drawing || !ui.usingPointer()) {
-                R.fillRect(fr, kCyan.withAlpha(24));
+                art.flat(fr, 0.0f, kCyan.withAlpha(24));
                 dashedRect(R, fr, kCyan, std::max(1.5f, ui.s(2.0f)), ui.s(6));
             }
         }
         if (advice_.open && advice_.section == !map) {
             const Vec2 a0 = toScreen(v, dst, advice_.world.x, advice_.world.y), a1 = toScreen(v, dst, advice_.world.right(), advice_.world.bottom());
             const Rect fr{a0.x, a0.y, a1.x - a0.x, a1.y - a0.y};
-            R.fillRect(fr, kCyan.withAlpha(24));
+            art.flat(fr, 0.0f, kCyan.withAlpha(24));
             dashedRect(R, fr, kCyan, std::max(1.5f, ui.s(2.0f)), ui.s(6));
         }
     }
@@ -1231,11 +1237,11 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
             const Vec2 c = toScreen(v, dst, q.x, q.y);
             if (c.x < dst.x || c.x > dst.right()) continue;
             if (map) {
-                R.drawLine({c.x, dst.y}, {c.x, dst.bottom()}, kCyan.withAlpha(60), 1.0f);
+                art.line({c.x, dst.y}, {c.x, dst.bottom()}, 1.0f, kCyan.withAlpha(60));
                 borders.push_back({{c.x + ui.s(4), dst.y + ui.s(14)}, "CP" + std::to_string(k + 1)});
             } else if (k + 1 == section || k == section) {
-                R.drawLine({c.x, c.y - ui.s(26)}, {c.x, c.y}, kCyan, std::max(1.5f, ui.s(2.0f)));
-                R.fillTriangle({c.x, c.y - ui.s(26)}, {c.x + ui.s(10), c.y - ui.s(22)}, {c.x, c.y - ui.s(18)}, kCyan);
+                art.line({c.x, c.y - ui.s(26)}, {c.x, c.y}, std::max(1.5f, ui.s(2.0f)), kCyan);
+                art.spike({c.x, c.y - ui.s(22)}, {c.x + ui.s(10), c.y - ui.s(22)}, ui.s(8), kCyan);
                 borders.push_back({{c.x - ui.s(14), c.y - ui.s(38)}, "CP" + std::to_string(k + 1)});
             }
             ++layout_.sectionBorders;
@@ -1274,7 +1280,7 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
     if (hovered && showAnchors) {
         const TasAnchor& a = *hovered;
         const Vec2 c = toScreen(v, dst, static_cast<float>(a.x), static_cast<float>(a.y));
-        R.drawRing(c, ui.s(9), std::max(1.2f, ui.s(1.6f)), th.text);
+        art.ring(c, ui.s(9), std::max(1.2f, ui.s(1.6f)), th.text);
         if (charts::showTip(ui, tip_, c, Rect::fromCenter(c, {ui.s(12), ui.s(12)}))) {
             tip_.bounds = layout_.detail;
             tip_.title = "Point d'accroche · " + seconds(a.clockMs, false);
@@ -1295,6 +1301,7 @@ void AdminTas::drawOverlays(const Row& row, const Rect& dst, const MapView& v, i
 
 void AdminTas::drawOverview(const Row& row, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
     Renderer& R = ui.r();
     InputManager& in = ui.input();
@@ -1317,7 +1324,7 @@ void AdminTas::drawOverview(const Row& row, const Rect& r) {
     ov.cy = std::clamp(ymid, lb.y + std::min(lb.h, bandH) * 0.5f, lb.bottom() - std::min(lb.h, bandH) * 0.5f);
     ov.set = true;
     drawLevel(row.local.levelId, r, ov);
-    R.fillRect(r, Color{6, 10, 24, 90});
+    art.flat(r, 0.0f, Color{6, 10, 24, 90});
     R.pushClip(r);
     if (runs && !runs->best.empty()) polyline(R, ov, r, runs->best.pts, kGold.withAlpha(220), std::max(1.0f, ui.s(1.4f)));
     // Activity: a tick per anchor point (green: it re-joined earlier), the essayeurs' dots.
@@ -1325,14 +1332,14 @@ void AdminTas::drawOverview(const Row& row, const Rect& r) {
         for (const TasAnchor& a : p->anchors) {
             if (usefulOnly_ && (!a.current || a.lead <= 0)) continue;
             const float x = toScreen(ov, r, static_cast<float>(a.x), 0.0f).x;
-            R.fillRect({x - 1.0f, r.y + ui.s(3), std::max(1.5f, ui.s(2.0f)), ui.s(9)}, a.lead > 0 ? kGreen : kGrey.withAlpha(160));
+            art.flat({x - 1.0f, r.y + ui.s(3), std::max(1.5f, ui.s(2.0f)), ui.s(9)}, 0.0f, a.lead > 0 ? kGreen : kGrey.withAlpha(160));
             ++layout_.overviewTicks;
         }
         for (size_t i = 0; i < p->workers.size(); ++i) {
             const TasWorker& w = p->workers[i];
             if (!w.live) continue;
             const float x = toScreen(ov, r, static_cast<float>(w.x), 0.0f).x;
-            R.fillCircle({x, r.bottom() - ui.s(9)}, ui.s(4), workerColor(i));
+            art.dot({x, r.bottom() - ui.s(9)}, ui.s(4), workerColor(i));
         }
     }
     // The sections: their borders, their numbers.
@@ -1341,7 +1348,7 @@ void AdminTas::drawOverview(const Row& row, const Rect& r) {
         for (size_t k = 0; k + 1 < runs->best.ends.size(); ++k) xs.push_back(toScreen(ov, r, runs->best.at(runs->best.ends[k]).x, 0.0f).x);
     xs.push_back(r.right());
     R.popClip();
-    for (size_t k = 1; k + 1 < xs.size(); ++k) R.drawLine({xs[k], r.y}, {xs[k], r.bottom()}, kCyan.withAlpha(110), 1.0f);
+    for (size_t k = 1; k + 1 < xs.size(); ++k) art.line({xs[k], r.y}, {xs[k], r.bottom()}, 1.0f, kCyan.withAlpha(110));
     if (xs.size() > 2)
         for (size_t k = 0; k + 1 < xs.size(); ++k) {
             const std::string n = std::to_string(k + 1);
@@ -1353,9 +1360,9 @@ void AdminTas::drawOverview(const Row& row, const Rect& r) {
     const Rect vis = visibleWorld(mapView_, layout_.map);
     const Vec2 a = toScreen(ov, r, vis.x, vis.y), b = toScreen(ov, r, vis.right(), vis.bottom());
     const Rect vr = Rect{a.x, a.y, b.x - a.x, b.y - a.y}.intersection(r);
-    if (!vr.empty()) R.drawRect(vr, th.text, std::max(1.0f, ui.s(1.5f)));
+    if (!vr.empty()) art.rim(vr, 0.0f, th.text, std::max(1.0f, ui.s(1.5f)));
     const charts::Pointing pp = charts::pointing(ui, "overview", r);
-    if (pp.any()) R.drawRoundedRect(r.expanded(ui.s(3)), ui.s(5), th.accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
+    if (pp.any()) art.rim(r.expanded(ui.s(3)), ui.s(5), th.accent.withAlpha(150), std::max(1.0f, ui.s(1.5f)));
     if (pp.mouse && in.mouseDown(SDL_BUTTON_LEFT) && !advice_.open && framing_ == Framing::None && mapDrag_ == MapDrag::None) {
         const Vec2 w = toWorld(ov, r, in.mousePos());
         mapView_.cx = w.x;
@@ -1373,8 +1380,8 @@ void AdminTas::drawOverview(const Row& row, const Rect& r) {
 
 float AdminTas::layerChip(const std::string& id, float x, float y, float h, const std::string& label, Color swatch, bool& on, float maxRight) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     const float fs = 12.5f;
     const float sw = ui.s(14);
     const float tw = ui.text().measure(label, FontFace::Body, ui.s(fs)).x;
@@ -1384,9 +1391,9 @@ float AdminTas::layerChip(const std::string& id, float x, float y, float h, cons
     const Rect r{x, y, w, h};
     bool hover = false;
     if (ui.hotspot(id, r, &hover) && !advice_.open) on = !on;
-    R.fillRoundedRect(r, ui.s(6), on ? Color{20, 30, 60, 240} : Color{14, 20, 42, 200});
-    R.drawRoundedRect(r, ui.s(6), ui.focused(id) && !ui.usingPointer() ? th.text : hover ? th.accent.withAlpha(160) : kCardLine, 1.0f);
-    R.fillRoundedRect({r.x + ui.s(9), r.center().y - ui.s(2), sw, ui.s(4)}, ui.s(2), on ? swatch : swatch.withAlpha(80));
+    art.panel(r, ui.s(6), on ? Color{20, 30, 60, 240} : Color{14, 20, 42, 200});
+    art.rim(r, ui.s(6), ui.focused(id) && !ui.usingPointer() ? th.text : hover ? th.accent.withAlpha(160) : kCardLine, 1.0f);
+    art.panel({r.x + ui.s(9), r.center().y - ui.s(2), sw, ui.s(4)}, ui.s(2), on ? swatch : swatch.withAlpha(80));
     const float lx = r.x + ui.s(9) + sw + ui.s(6), lwid = std::max(0.0f, r.right() - ui.s(8) - lx);
     const float f = ui.fitFont(label, FontFace::Body, fs, lwid, 0.75f);
     ui.label(ui.elide(label, FontFace::Body, f, lwid), {lx, r.center().y}, f, on ? th.text : th.textDim, Align::Left, FontFace::Body, VAlign::Middle);
@@ -1410,15 +1417,15 @@ float AdminTas::paragraph(const std::string& t, float x, float y, float w, float
 
 void AdminTas::drawMapTab(const Row& row, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     pulse_ += std::clamp(ui.dt(), 0.0f, 0.1f);
     const float gap = ui.s(10);
     const float sideW = std::clamp(r.w * 0.24f, ui.s(250), ui.s(420));
     const Rect card{r.x, r.y, r.w - sideW - gap, r.h};
     const Rect side{card.right() + gap, r.y, sideW, r.h};
-    R.fillRoundedRect(card, ui.s(10), kCard);
-    R.drawRoundedRect(card, ui.s(10), kCardLine, 1.0f);
+    art.panel(card, ui.s(10), kCard);
+    art.rim(card, ui.s(10), kCardLine, 1.0f);
     const float pad = ui.s(8);
     const Rect in{card.x + pad, card.y + pad, card.w - 2 * pad, card.h - 2 * pad};
     // The toolbar: zoom, the whole level, the essayeurs, the frame of an advice; « Tests utiles seulement ».
@@ -1474,13 +1481,13 @@ void AdminTas::drawMapTab(const Row& row, const Rect& r) {
         const Rect ur{in.right() - usefulW, in.y, usefulW, bh};
         bool hover = false;
         if (ui.hotspot("useful", ur, &hover) && !advice_.open) usefulOnly_ = !usefulOnly_;
-        R.fillRoundedRect(ur, ui.s(6), Color{14, 20, 42, 220});
-        R.drawRoundedRect(ur, ui.s(6), ui.focused("useful") && !ui.usingPointer() ? th.text : hover ? th.accent.withAlpha(160) : kCardLine, 1.0f);
+        art.panel(ur, ui.s(6), Color{14, 20, 42, 220});
+        art.rim(ur, ui.s(6), ui.focused("useful") && !ui.usingPointer() ? th.text : hover ? th.accent.withAlpha(160) : kCardLine, 1.0f);
         const Rect box{ur.x + ui.s(9), ur.center().y - ui.s(7), ui.s(14), ui.s(14)};
-        R.fillRoundedRect(box, ui.s(3), usefulOnly_ ? Color{40, 110, 220, 255} : Color{30, 38, 64, 255});
+        art.panel(box, ui.s(3), usefulOnly_ ? Color{40, 110, 220, 255} : Color{30, 38, 64, 255});
         if (usefulOnly_) {
-            R.drawLine({box.x + ui.s(3), box.center().y}, {box.x + ui.s(6), box.bottom() - ui.s(3)}, th.text, std::max(1.5f, ui.s(2.0f)));
-            R.drawLine({box.x + ui.s(6), box.bottom() - ui.s(3)}, {box.right() - ui.s(3), box.y + ui.s(3)}, th.text, std::max(1.5f, ui.s(2.0f)));
+            art.line({box.x + ui.s(3), box.center().y}, {box.x + ui.s(6), box.bottom() - ui.s(3)}, std::max(1.5f, ui.s(2.0f)), th.text);
+            art.line({box.x + ui.s(6), box.bottom() - ui.s(3)}, {box.right() - ui.s(3), box.y + ui.s(3)}, std::max(1.5f, ui.s(2.0f)), th.text);
         }
         const float lx = box.right() + ui.s(8), lwid = std::max(0.0f, ur.right() - ui.s(6) - lx);
         const float f = ui.fitFont(useful, FontFace::Body, 13, lwid, 0.75f);
@@ -1531,7 +1538,7 @@ void AdminTas::drawMapTab(const Row& row, const Rect& r) {
     drawOverlays(row, mapR, mapView_, -1);
     {
         const charts::Pointing pp{ui.usingPointer() && ui.mouseOver(mapR), !ui.usingPointer() && ui.focused("map")};
-        if (pp.keys) R.drawRoundedRect(mapR.expanded(ui.s(3)), ui.s(6), th.accent.withAlpha(160), std::max(1.0f, ui.s(1.5f)));
+        if (pp.keys) art.rim(mapR.expanded(ui.s(3)), ui.s(6), th.accent.withAlpha(160), std::max(1.0f, ui.s(1.5f)));
     }
     if (!p) {
         // No training to show: said in the map, over the level.
@@ -1540,7 +1547,7 @@ void AdminTas::drawMapTab(const Row& row, const Rect& r) {
         const auto lines = raidui::wrap(ui, none, FontFace::Body, 14, w - ui.s(24), 3);
         const float h = ui.s(18) * static_cast<float>(lines.size()) + ui.s(16);
         const Rect box{mapR.center().x - w * 0.5f, mapR.y + ui.s(16), w, h};
-        R.fillRoundedRect(box, ui.s(8), kInk);
+        art.panel(box, ui.s(8), kInk);
         float ly = box.y + ui.s(8);
         for (const std::string& l : lines) {
             text(l, {box.x + ui.s(12), ly, box.w - ui.s(24), ui.s(18)}, 14, th.textDim, FontFace::Body, Align::Center, true);
@@ -1572,11 +1579,11 @@ void AdminTas::drawMapTab(const Row& row, const Rect& r) {
 
 void AdminTas::drawMapSide(const Row& row, const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     layout_.side = r;
-    R.fillRoundedRect(r, ui.s(10), kCard);
-    R.drawRoundedRect(r, ui.s(10), kCardLine, 1.0f);
+    art.panel(r, ui.s(10), kCard);
+    art.rim(r, ui.s(10), kCardLine, 1.0f);
     const Rect in{r.x + ui.s(12), r.y + ui.s(10), r.w - ui.s(24), r.h - ui.s(20)};
     const TasProgress* p = mapProgress(row);
     float y = in.y;
@@ -1587,7 +1594,7 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
         text(t, {in.x, y, in.w - rw - (rw > 0 ? ui.s(6) : 0.0f), lh}, 12, th.textDim, FontFace::Bold);
         if (rw > 0) text(right, {in.right() - rw, y, rw, lh}, 12, rc, FontFace::Bold, Align::Right);
         y += lh + ui.s(2);
-        R.fillRect({in.x, y, in.w, 1.0f}, kCardLine);
+        art.flat({in.x, y, in.w, 1.0f}, 0.0f, kCardLine);
         y += ui.s(4);
         return true;
     };
@@ -1636,7 +1643,7 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
         for (int i = 0; i < n && i < maxRows; ++i) {
             const TasWorker& w = p->workers[static_cast<size_t>(i)];
             if (y + ui.s(34) > in.bottom()) break;
-            R.fillRoundedRect({in.x, y + ui.s(4), ui.s(10), ui.s(10)}, ui.s(3), workerColor(static_cast<size_t>(i)));
+            art.panel({in.x, y + ui.s(4), ui.s(10), ui.s(10)}, ui.s(3), workerColor(static_cast<size_t>(i)));
             const std::string count = countText(w.attempts) + (w.attempts > 1 ? " essais" : " essai");
             const float cw = std::min(in.w * 0.42f, ui.text().measure(count, FontFace::Body, ui.s(12.5f)).x + ui.s(4));
             const std::string who = "Essayeur " + std::to_string(i + 1) + " · " + (w.advice > 0 ? "conseil " + std::to_string(w.advice) : tasStrategyLabel(w.arm));
@@ -1677,8 +1684,8 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
             text(who, {in.x + nw + ui.s(4), y, ww, ui.s(16)}, 12, a.trainers > 0 ? kCyan : th.textDim, FontFace::Body, Align::Right);
             text(pct, {in.right() - pw, y, pw, ui.s(16)}, 12, th.text, FontFace::Bold, Align::Right);
             const Rect bar{in.x, y + ui.s(17), in.w, ui.s(3)};
-            R.fillRect(bar, Color{34, 44, 85, 255});
-            R.fillRect({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(a.share, 0.0, 1.0)), bar.h}, kCyan);
+            art.flat(bar, 0.0f, Color{34, 44, 85, 255});
+            art.flat({bar.x, bar.y, bar.w * static_cast<float>(std::clamp(a.share, 0.0, 1.0)), bar.h}, 0.0f, kCyan);
             y += ui.s(24);
             ++shown;
         }
@@ -1707,7 +1714,7 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
         int shown = 0;
         for (const TasMemoryEntry& e : p->memoryHere) {
             if (shown >= 2 || y + ui.s(32) > in.bottom() - ui.s(70)) break;
-            R.fillCircle({in.x + ui.s(4), y + ui.s(8)}, ui.s(3.5f), kViolet);
+            art.dot({in.x + ui.s(4), y + ui.s(8)}, ui.s(3.5f), kViolet);
             y += paragraph(tasMemoryText(e), in.x + ui.s(12), y, in.w - ui.s(12), 12, th.text, 2);
             y += paragraph(tasManeuverText(e.maneuver) + " · avance " + seconds(static_cast<int64_t>(e.leadFrames) * 1000 / 120, false), in.x + ui.s(12), y, in.w - ui.s(12),
                            11.5f, th.success, 2) +
@@ -1762,8 +1769,8 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
             const int64_t tried = st ? st->tried : 0, total = st ? std::max(st->total, st->tried) : 0;
             if ((a.kind == TasAdvice::Kind::Trajectory || a.kind == TasAdvice::Kind::Config) && cy + ui.s(10) < in.bottom()) {
                 const Rect bar{inner.x, cy + ui.s(3), inner.w, ui.s(5)};
-                R.fillRoundedRect(bar, ui.s(2.5f), Color{34, 44, 85, 255});
-                if (total > 0) R.fillRoundedRect({bar.x, bar.y, bar.w * static_cast<float>(tried) / static_cast<float>(total), bar.h}, ui.s(2.5f), kCyan);
+                art.panel(bar, ui.s(2.5f), Color{34, 44, 85, 255});
+                if (total > 0) art.panel({bar.x, bar.y, bar.w * static_cast<float>(tried) / static_cast<float>(total), bar.h}, ui.s(2.5f), kCyan);
                 cy += ui.s(11);
             }
             if ((a.kind == TasAdvice::Kind::Trajectory || a.kind == TasAdvice::Kind::Config) && cy + ui.s(16) <= in.bottom()) {
@@ -1779,7 +1786,7 @@ void AdminTas::drawMapSide(const Row& row, const Rect& r) {
                 ++layout_.adviceStatus;
             }
             const Rect cardR{in.x, cardTop, in.w, cy + ui.s(6) - cardTop};
-            R.drawRoundedRect(cardR, ui.s(8), Color{44, 61, 110, 255}, 1.0f);
+            art.rim(cardR, ui.s(8), Color{44, 61, 110, 255}, 1.0f);
             y = cardR.bottom() + ui.s(8);
             ++layout_.adviceDrawn;
         }
@@ -1927,13 +1934,13 @@ std::string orderEnglish(const TasAdvice& a, const std::vector<TasAdvicePower>& 
 
 void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     const Rect box = adviceRect(bounds);
     layout_.popover = box;
-    R.fillRoundedRect(box.expanded(ui.s(4)), ui.s(14), Color{0, 0, 0, 90});
-    R.fillRoundedRect(box, ui.s(12), Color{16, 24, 51, 252});
-    R.drawRoundedRect(box, ui.s(12), kCyan, std::max(1.0f, ui.s(1.5f)));
+    art.panel(box.expanded(ui.s(4)), ui.s(14), Color{0, 0, 0, 90});
+    art.panel(box, ui.s(12), Color{16, 24, 51, 252});
+    art.rim(box, ui.s(12), kCyan, std::max(1.0f, ui.s(1.5f)));
     ui.pushId("advice");
     const float pad = ui.s(14);
     const Rect in{box.x + pad, box.y + pad, box.w - 2 * pad, box.h - 2 * pad};
@@ -2057,8 +2064,8 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
             bool hover = false;
             const bool hit = ui.hotspot("chip" + std::to_string(i), r, &hover);
             const Color border = c.warn ? Color{122, 90, 47, 255} : c.kind == TasAdviceChip::Kind::Fix ? Color{70, 110, 80, 255} : Color{47, 93, 122, 255};
-            R.fillRoundedRect(r, ch * 0.5f, c.warn ? Color{51, 38, 15, 255} : c.kind == TasAdviceChip::Kind::Fix ? Color{18, 48, 34, 255} : Color{15, 42, 61, 255});
-            R.drawRoundedRect(r, ch * 0.5f, ui.focused("chip" + std::to_string(i)) && !ui.usingPointer() ? th.text : hover && c.editable ? th.accent : border, 1.0f);
+            art.panel(r, ch * 0.5f, c.warn ? Color{51, 38, 15, 255} : c.kind == TasAdviceChip::Kind::Fix ? Color{18, 48, 34, 255} : Color{15, 42, 61, 255});
+            art.rim(r, ch * 0.5f, ui.focused("chip" + std::to_string(i)) && !ui.usingPointer() ? th.text : hover && c.editable ? th.accent : border, 1.0f);
             const float f = ui.fitFont(c.label, FontFace::Body, fs, w - ui.s(18), 0.75f);
             ui.label(ui.elide(c.label, FontFace::Body, f, w - ui.s(18)), r.center(), f,
                      c.warn ? Color{255, 217, 154, 255} : c.kind == TasAdviceChip::Kind::Fix ? Color{190, 245, 200, 255} : Color{191, 239, 255, 255}, Align::Center,
@@ -2110,8 +2117,8 @@ void AdminTas::drawAdvicePopover(const Row& row, const Rect& bounds) {
                 bool hover = false;
                 const std::string id = "sug" + std::to_string(k) + "_" + std::to_string(s);
                 const bool hit = ui.hotspot(id, r, &hover);
-                R.fillRoundedRect(r, sh * 0.5f, Color{15, 42, 61, 255});
-                R.drawRoundedRect(r, sh * 0.5f, ui.focused(id) && !ui.usingPointer() ? th.text : hover ? th.accent : Color{47, 93, 122, 255}, 1.0f);
+                art.panel(r, sh * 0.5f, Color{15, 42, 61, 255});
+                art.rim(r, sh * 0.5f, ui.focused(id) && !ui.usingPointer() ? th.text : hover ? th.accent : Color{47, 93, 122, 255}, 1.0f);
                 ui.label(sug[s], r.center(), ui.fitFont(sug[s], FontFace::Body, fs, w - ui.s(12), 0.75f), Color{191, 239, 255, 255}, Align::Center, FontFace::Body,
                          VAlign::Middle);
                 layout_.buttons.push_back(r);
@@ -2237,8 +2244,8 @@ float AdminTas::drawAssemblyBand(const TasProgress& p, int64_t bestMs, int64_t b
 
 void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const UITheme& th = ui.theme();
-    Renderer& R = ui.r();
     pulse_ += std::clamp(ui.dt(), 0.0f, 0.1f);
     const TasProgress* p = mapProgress(row);
     const TasCurveVersion* v = currentVersion(g_, row);
@@ -2269,8 +2276,8 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         for (int c = 0; c < 4; ++c) {
             const Rect cr{x, y, ws[c], cardsH};
             x += ws[c] + g;
-            R.fillRoundedRect(cr, ui.s(10), kCard);
-            R.drawRoundedRect(cr, ui.s(10), kCardLine, 1.0f);
+            art.panel(cr, ui.s(10), kCard);
+            art.rim(cr, ui.s(10), kCardLine, 1.0f);
             ++layout_.statCards;
             const Rect in{cr.x + ui.s(14), cr.y + ui.s(8), cr.w - ui.s(28), cr.h - ui.s(16)};
             const float l1 = in.h * 0.26f, l2 = in.h * 0.44f, l3 = in.h - l1 - l2;
@@ -2297,9 +2304,9 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
                 const float rr = std::min(in.h * 0.42f, ui.s(28));
                 const Vec2 c0{in.x + rr + ui.s(2), in.center().y};
                 const int pct = s.found > 0 ? static_cast<int>(std::lround(100.0 * s.searched / s.found)) : 0;
-                R.drawRing(c0, rr, ui.s(6), Color{34, 44, 85, 255});
+                art.ring(c0, rr, ui.s(6), Color{34, 44, 85, 255});
                 if (s.found > 0 && s.searched > 0)
-                    R.drawArc(c0, rr, ui.s(6), -1.5707963f, -1.5707963f + 6.2831853f * static_cast<float>(s.searched) / static_cast<float>(s.found), kCyan);
+                    art.arc(c0, rr, ui.s(6), -1.5707963f, -1.5707963f + 6.2831853f * static_cast<float>(s.searched) / static_cast<float>(s.found), kCyan);
                 const std::string ps = p && s.found > 0 ? std::to_string(pct) + " %" : std::string("—");
                 text(ps, {c0.x - rr + ui.s(5), c0.y - ui.s(10), 2 * rr - ui.s(10), ui.s(20)}, 14, th.text, FontFace::Bold, Align::Center);
                 const float tx = c0.x + rr + ui.s(14), tw = std::max(0.0f, in.right() - tx);
@@ -2336,8 +2343,8 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         const float stripH = ui.s(52);
         const Rect sr{r.x, y, r.w, stripH};
         layout_.sectionTheory = sr;
-        R.fillRoundedRect(sr, ui.s(10), kCard);
-        R.drawRoundedRect(sr, ui.s(10), kCardLine, 1.0f);
+        art.panel(sr, ui.s(10), kCard);
+        art.rim(sr, ui.s(10), kCardLine, 1.0f);
         const Rect in{sr.x + ui.s(14), sr.y + ui.s(7), sr.w - ui.s(28), sr.h - ui.s(14)};
         const float leftW = std::floor(in.w * 0.52f), gapW = ui.s(16);
         const std::string a = theo > 0 ? seconds(theo, false) : std::string("—"), b = seen > 0 ? seconds(seen, false) : std::string("—"),
@@ -2355,11 +2362,11 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         // The bar: from 0 to the largest of the three; the floor (violet), the best seen (green), now (gold).
         const int64_t top = std::max({theo, seen, now, int64_t(1)});
         const Rect bar{in.x, in.y + in.h * 0.66f, leftW, std::max(ui.s(6), in.h * 0.22f)};
-        R.fillRoundedRect(bar, bar.h * 0.5f, Color{34, 44, 85, 255});
+        art.panel(bar, bar.h * 0.5f, Color{34, 44, 85, 255});
         auto at = [&](int64_t ms) { return bar.x + bar.w * static_cast<float>(ms) / static_cast<float>(top); };
-        if (now > 0) R.fillRoundedRect({bar.x, bar.y, at(now) - bar.x, bar.h}, bar.h * 0.5f, kGold.withAlpha(150));
-        if (seen > 0) R.fillRoundedRect({bar.x, bar.y, at(seen) - bar.x, bar.h}, bar.h * 0.5f, th.success.withAlpha(200));
-        if (theo > 0) R.fillRoundedRect({bar.x, bar.y, at(theo) - bar.x, bar.h}, bar.h * 0.5f, kViolet);
+        if (now > 0) art.panel({bar.x, bar.y, at(now) - bar.x, bar.h}, bar.h * 0.5f, kGold.withAlpha(150));
+        if (seen > 0) art.panel({bar.x, bar.y, at(seen) - bar.x, bar.h}, bar.h * 0.5f, th.success.withAlpha(200));
+        if (theo > 0) art.panel({bar.x, bar.y, at(theo) - bar.x, bar.h}, bar.h * 0.5f, kViolet);
         // The diagnostic: its chip, then its words in what is left.
         const std::string label = tasSectionDiagLabel(sec.diag.kind);
         float x = in.x + leftW + gapW;
@@ -2371,8 +2378,8 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
                                                                   : th.textDim;
             const float cw = std::min(in.right() - x, ui.text().measure(label, FontFace::Bold, ui.s(12)).x + ui.s(16));
             const Rect chip{x, in.center().y - ui.s(11), cw, ui.s(22)};
-            R.fillRoundedRect(chip, ui.s(11), cc.withAlpha(60));
-            R.drawRoundedRect(chip, ui.s(11), cc, 1.0f);
+            art.panel(chip, ui.s(11), cc.withAlpha(60));
+            art.rim(chip, ui.s(11), cc, 1.0f);
             text(label, chip, 12, cc, FontFace::Bold, Align::Center);
             x += cw + ui.s(10);
             const std::string words = tasSectionDiagText(sec.diag);
@@ -2385,8 +2392,8 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
     const float sideW = std::clamp(r.w * 0.24f, ui.s(250), ui.s(420));
     const Rect card{r.x, y, r.w - sideW - gap, r.bottom() - y};
     const Rect side{card.right() + gap, y, sideW, r.bottom() - y};
-    R.fillRoundedRect(card, ui.s(10), kCard);
-    R.drawRoundedRect(card, ui.s(10), kCardLine, 1.0f);
+    art.panel(card, ui.s(10), kCard);
+    art.rim(card, ui.s(10), kCardLine, 1.0f);
     const float pad = ui.s(8);
     const Rect in{card.x + pad, card.y + pad, card.w - 2 * pad, card.h - 2 * pad};
     const float bh = ui.s(30);
@@ -2444,7 +2451,7 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
     layout_.levelDrawn = drawLevel(row.local.levelId, mapR, secView_) || layout_.levelDrawn;
     if (!layout_.levelDrawn) text("Chargement de la carte…", {mapR.x, mapR.center().y - ui.s(12), mapR.w, ui.s(24)}, 15, th.textDim, FontFace::Body, Align::Center);
     drawOverlays(row, mapR, secView_, k);
-    if (!ui.usingPointer() && ui.focused("secmap")) R.drawRoundedRect(mapR.expanded(ui.s(3)), ui.s(6), th.accent.withAlpha(160), std::max(1.0f, ui.s(1.5f)));
+    if (!ui.usingPointer() && ui.focused("secmap")) art.rim(mapR.expanded(ui.s(3)), ui.s(6), th.accent.withAlpha(160), std::max(1.0f, ui.s(1.5f)));
     // The anchor points of the section along its time: the height, the variations; the colour, the result; a ring, not searched yet.
     {
         const Rect tl{in.x, mapR.bottom() + ui.s(8), in.w, in.bottom() - mapR.bottom() - ui.s(8)};
@@ -2453,18 +2460,18 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         text("hauteur : variations essayées · vert : rejoint la course plus tôt · gris : sans gain · cercle : pas encore cherché",
              {tl.x + ui.s(4), tl.y + ui.s(18), tl.w - ui.s(8), ui.s(16)}, 11.5f, th.textDim);
         const Rect plot{tl.x + ui.s(30), tl.y + ui.s(38), tl.w - ui.s(50), std::max(ui.s(20), tl.h - ui.s(38) - ui.s(20))};
-        R.fillRect({tl.x, plot.y - ui.s(2), tl.w, plot.h + ui.s(20)}, Color{13, 20, 48, 200});
+        art.flat({tl.x, plot.y - ui.s(2), tl.w, plot.h + ui.s(20)}, 0.0f, Color{13, 20, 48, 200});
         const int64_t t0 = rt.splitAt(rt.bestSplits, k), t1 = hasBest ? t0 + rt.best[ks] : 0;
         if (p && t1 > t0) {
             auto X = [&](int64_t t) { return plot.x + plot.w * static_cast<float>(std::clamp<int64_t>(t - t0, 0, t1 - t0)) / static_cast<float>(t1 - t0); };
-            R.drawLine({plot.x, plot.bottom()}, {plot.right(), plot.bottom()}, kCardLine, 1.0f);
+            art.line({plot.x, plot.bottom()}, {plot.right(), plot.bottom()}, 1.0f, kCardLine);
             // The seconds of the clock (as many as their labels allow).
             const float lw = ui.text().measure("00 s", FontFace::Body, ui.s(11)).x + ui.s(14);
             int64_t step = 1000;
             while (static_cast<float>((t1 - t0) / step) * lw > plot.w && step < 600000) step *= step == 1000 ? 2 : step == 2000 ? 5 : 2;
             for (int64_t t = (t0 + step - 1) / step * step; t <= t1; t += step) {
                 const float xx = X(t);
-                R.drawLine({xx, plot.bottom()}, {xx, plot.bottom() + ui.s(4)}, kCardLine, 1.0f);
+                art.line({xx, plot.bottom()}, {xx, plot.bottom() + ui.s(4)}, 1.0f, kCardLine);
                 const std::string l = std::to_string(t / 1000) + " s";
                 const float w = ui.text().measure(l, FontFace::Body, ui.s(11)).x + ui.s(4);
                 const float left = std::clamp(xx - w * 0.5f, tl.x, tl.right() - w);
@@ -2477,11 +2484,11 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
                 if (s.section != k) continue;
                 const float xx = X(s.clockMs);
                 if (!s.searched) {
-                    R.drawRing({xx, plot.bottom() - ui.s(8)}, ui.s(3), std::max(1.0f, ui.s(1.2f)), th.text.withAlpha(150));
+                    art.ring({xx, plot.bottom() - ui.s(8)}, ui.s(3), std::max(1.0f, ui.s(1.2f)), th.text.withAlpha(150));
                 } else {
                     const float h = ui.s(8) + (plot.h - ui.s(10)) * std::sqrt(static_cast<float>(s.tried) / static_cast<float>(maxTried));
                     const Color c = s.lead >= 36 ? kGreen : s.lead > 0 ? kPale.withAlpha(190) : kGrey.withAlpha(150);
-                    R.fillRect({xx - ui.s(2), plot.bottom() - ui.s(2) - h, ui.s(4), h}, c);
+                    art.flat({xx - ui.s(2), plot.bottom() - ui.s(2) - h, ui.s(4), h}, 0.0f, c);
                 }
                 ++layout_.timelineBars;
             }
@@ -2491,15 +2498,15 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         }
     }
     // The list: the best tries of the section (a click centres the map), a « Piste », the essayeurs here.
-    R.fillRoundedRect(side, ui.s(10), kCard);
-    R.drawRoundedRect(side, ui.s(10), kCardLine, 1.0f);
+    art.panel(side, ui.s(10), kCard);
+    art.rim(side, ui.s(10), kCardLine, 1.0f);
     layout_.side = side;
     const Rect sin{side.x + ui.s(12), side.y + ui.s(10), side.w - ui.s(24), side.h - ui.s(20)};
     float sy = sin.y;
     auto title = [&](const std::string& t) {
         text(t, {sin.x, sy, sin.w, ui.s(17)}, 12, th.textDim, FontFace::Bold);
         sy += ui.s(19);
-        R.fillRect({sin.x, sy, sin.w, 1.0f}, kCardLine);
+        art.flat({sin.x, sy, sin.w, 1.0f}, 0.0f, kCardLine);
         sy += ui.s(4);
     };
     title("MEILLEURS ESSAIS DE LA SECTION");
@@ -2526,7 +2533,7 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         const float pw = std::min(sin.w * 0.62f, ui.text().measure(state, FontFace::Body, ui.s(11)).x + ui.s(16));
         text(tried, {sin.x, sy + ui.s(2), sin.w - pw - ui.s(6), ui.s(17)}, 12, th.textDim);
         const Rect pill{sin.right() - pw, sy + ui.s(1), pw, ui.s(18)};
-        R.drawRoundedRect(pill, ui.s(9), a.gainMs > 0 ? th.success.withAlpha(180) : kCardLine, 1.0f);
+        art.rim(pill, ui.s(9), a.gainMs > 0 ? th.success.withAlpha(180) : kCardLine, 1.0f);
         text(state, {pill.x + ui.s(8), pill.y, pill.w - ui.s(16), pill.h}, 11, a.gainMs > 0 ? th.success : kCyan, FontFace::Body, Align::Center);
         sy += ui.s(22);
         // A click (Entrée / A when focused): the map of the section centred on it.
@@ -2537,7 +2544,7 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
             secView_.cx = static_cast<float>(a.x);
             secView_.cy = static_cast<float>(a.y);
         }
-        if (hover || (ui.focused("try" + std::to_string(i)) && !ui.usingPointer())) R.drawRoundedRect(item, ui.s(6), th.accent.withAlpha(140), 1.0f);
+        if (hover || (ui.focused("try" + std::to_string(i)) && !ui.usingPointer())) art.rim(item, ui.s(6), th.accent.withAlpha(140), 1.0f);
         sy += ui.s(6);
         ++layout_.bestTries;
     }
@@ -2570,7 +2577,7 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
         }
         py += ui.s(32);
         const Rect boxR{sin.x, top, sin.w, py + ui.s(10) - top};
-        R.drawRoundedRect(boxR, ui.s(8), Color{44, 61, 110, 255}, 1.0f);
+        art.rim(boxR, ui.s(8), Color{44, 61, 110, 255}, 1.0f);
         sy = boxR.bottom() + ui.s(10);
     }
     // 2.106: « Concentrer les essayeurs ici » (an advice: the next round's window starts at this section), and the
@@ -2629,7 +2636,7 @@ void AdminTas::drawSectionTab(const Row& row, const Rect& r, int k) {
                 const TasWorker& w = p->workers[i];
                 if (!workerIn(*p, w, k)) continue;  // (2.113: where it is now, as the badge counts)
                 if (sy + ui.s(22) > sin.bottom() - ui.s(20)) break;
-                R.fillRoundedRect({sin.x, sy + ui.s(5), ui.s(10), ui.s(10)}, ui.s(3), workerColor(i));
+                art.panel({sin.x, sy + ui.s(5), ui.s(10), ui.s(10)}, ui.s(3), workerColor(i));
                 const std::string count = countText(w.attempts) + (w.attempts > 1 ? " essais" : " essai");
                 const float cw = std::min(sin.w * 0.45f, ui.text().measure(count, FontFace::Body, ui.s(12.5f)).x + ui.s(4));
                 text("Essayeur " + std::to_string(i + 1), {sin.x + ui.s(16), sy, sin.w - ui.s(16) - cw - ui.s(6), ui.s(20)}, 13, th.text, FontFace::Bold);

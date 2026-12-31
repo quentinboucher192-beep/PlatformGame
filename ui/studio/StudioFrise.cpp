@@ -7,6 +7,8 @@
 #include <cmath>
 
 #include "engine/core/I18n.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/input/InputManager.h"
 #include "engine/rendering/Renderer.h"
 #include "game/GameServices.h"
@@ -26,6 +28,7 @@ using namespace style;
 // ------------------------------------------------------------------ the frise
 
 void Studio::drawFrise(const Rect& r) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     OpenDoc* dp = active();
     if (!dp) return;
     OpenDoc& d = *dp;
@@ -141,7 +144,7 @@ void Studio::drawFrise(const Rect& r) {
             d.frame = i;
             d.playing = false;
         }
-        rr.fillRoundedRect(cell, ui_.s(8), kField);
+        art.panel(cell, ui_.s(8), kField);
         const IRect fr = d.doc.frameRect(cur, i);
         const float k = std::min((cell.w - ui_.s(6)) / fr.w, (cell.h - ui_.s(6)) / fr.h);
         const Rect img = Rect::fromCenter(cell.center(), {fr.w * k, fr.h * k});
@@ -151,8 +154,7 @@ void Studio::drawFrise(const Rect& r) {
             rr.drawTexture(*d.tex, &src, img);
         }
         const bool sel = i == d.frame;
-        rr.drawRoundedRect(cell, ui_.s(8), sel ? kAccent : i == playing ? kViolet : (hovered || ui_.focused(id)) ? kAccent.withAlpha(150) : kBorder,
-                           std::max(1.0f, ui_.s(sel || i == playing ? 2.0f : 1.0f)));
+        art.rim(cell, ui_.s(8), sel ? kAccent : i == playing ? kViolet : (hovered || ui_.focused(id)) ? kAccent.withAlpha(150) : kBorder, std::max(1.0f, ui_.s(sel || i == playing ? 2.0f : 1.0f)));
         if (d.doc.image.transparent(fr)) fitLabel(ui_, "vide", {cell.center().x, cell.bottom() - ui_.s(9)}, 11.5f, cell.w - ui_.s(4), kWarm, Align::Center);
         tip(id, cell, "Image " + std::to_string(i + 1) + " / " + std::to_string(cur.count), "« , » et « . » : image précédente, suivante · gâchettes à la manette");
     }
@@ -226,6 +228,7 @@ void Studio::drawFrise(const Rect& r) {
 // ------------------------------------------------------------------ the live preview
 
 void Studio::drawPreview(const Rect& r) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& rr = ui_.r();
     drawSection(r);
     ui_.pushId("preview");
@@ -276,11 +279,11 @@ void Studio::drawPreview(const Rect& r) {
     // The little scene: a sky, a floor of tiles (as the mock-up).
     const float ground = scene.y + scene.h * 0.62f;
     auto drawScene = [&]() {
-        rr.fillRoundedRectGradient({scene.x, scene.y, scene.w, ground - scene.y + ui_.s(10)}, ui_.s(10), Color{26, 18, 64, 255}, Color{42, 22, 80, 255});
-        rr.fillRect({scene.x, ground, scene.w, scene.bottom() - ground}, Color{16, 22, 46, 255});
+        art.gauge({scene.x, scene.y, scene.w, ground - scene.y + ui_.s(10)}, ui_.s(10), Color{26, 18, 64, 255}, Color{42, 22, 80, 255});
+        art.flat({scene.x, ground, scene.w, scene.bottom() - ground}, 0.0f, Color{16, 22, 46, 255});
         const float tile = ui_.s(24);
-        for (float tx = scene.x; tx < scene.right(); tx += tile * 2) rr.fillRect({tx, ground, std::min(tile, scene.right() - tx), scene.bottom() - ground}, Color{30, 42, 82, 255});
-        rr.fillRect({scene.x, ground, scene.w, std::max(1.0f, ui_.s(2))}, kAccent.withAlpha(90));
+        for (float tx = scene.x; tx < scene.right(); tx += tile * 2) art.flat({tx, ground, std::min(tile, scene.right() - tx), scene.bottom() - ground}, 0.0f, Color{30, 42, 82, 255});
+        art.flat({scene.x, ground, scene.w, std::max(1.0f, ui_.s(2))}, 0.0f, kAccent.withAlpha(90));
     };
     const AnimationSetPtr nova = g_.app.resources().animation("animations/nova.json");
     auto clipOf = [&](const std::string& id) -> const DocAnim* {
@@ -295,7 +298,7 @@ void Studio::drawPreview(const Rect& r) {
     if (d.doc.kind == DocKind::Suit || d.doc.kind == DocKind::Trail) {
         if (mode == "Profil") {
             // As on a profile: the avatar and its frame, Nova in the suit beside it.
-            rr.fillRoundedRect(scene, ui_.s(10), Color{14, 20, 40, 255});
+            art.panel(scene, ui_.s(10), Color{14, 20, 40, 255});
             const float size = std::min(scene.h * 0.8f, scene.w * 0.5f);
             const DocAnim* idle = clipOf("idle");
             if (sheet && idle) drawNovaFrame(*sheet, *idle, frameAt(*idle, t), {scene.x + scene.w * 0.62f - size * 0.5f, scene.center().y - size * 0.5f, size, size});
@@ -338,7 +341,7 @@ void Studio::drawPreview(const Rect& r) {
         }
     } else if (d.doc.kind == DocKind::Frame) {
         ImageSprite s{d.tex.get(), d.doc.frameW, d.doc.frameH, d.doc.stripFrames(), d.doc.fps};
-        rr.fillRoundedRect(scene, ui_.s(10), Color{14, 20, 40, 255});
+        art.panel(scene, ui_.s(10), Color{14, 20, 40, 255});
         const bool logged = g_.online.loggedIn();
         const std::string avatar = logged ? jstr(g_.online.profile(), "avatar", "avatar_01") : std::string("avatar_01");
         const std::string pid = logged ? g_.online.playerId() : std::string();
@@ -353,8 +356,8 @@ void Studio::drawPreview(const Rect& r) {
             // A row as the boards draw it.
             const float rowH = std::min(ui_.s(56), scene.h * 0.4f);
             const Rect row{scene.x + ui_.s(6), scene.center().y - rowH * 0.5f, scene.w - ui_.s(12), rowH};
-            rr.fillRoundedRect(row, ui_.s(10), Color{18, 26, 50, 235});
-            rr.drawRoundedRect(row, ui_.s(10), kAccent, std::max(1.0f, ui_.s(1.5f)));
+            art.panel(row, ui_.s(10), Color{18, 26, 50, 235});
+            art.rim(row, ui_.s(10), kAccent, std::max(1.0f, ui_.s(1.5f)));
             const float avs = row.h - ui_.s(16);
             const Vec2 avc{row.x + ui_.s(40) + avs * 0.5f, row.center().y};
             fitLabel(ui_, "14", {row.x + ui_.s(16), row.center().y}, 15, ui_.s(24), kDim, Align::Center, FontFace::Bold);
@@ -384,7 +387,7 @@ void Studio::drawPreview(const Rect& r) {
         caption = "Sortie du niveau · " + std::to_string(tenths / 10) + "," + std::to_string(tenths % 10) + " s";
     }
     rr.popClip();
-    rr.drawRoundedRect(scene, ui_.s(10), kBorder, std::max(1.0f, ui_.s(1)));
+    art.rim(scene, ui_.s(10), kBorder, std::max(1.0f, ui_.s(1)));
     fitLabel(ui_, caption, {x, r.bottom() - pad - capH * 0.5f}, 13, w, kDim);
     ui_.popId();
 }

@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminRaids.h"
 
 #include <algorithm>
@@ -258,36 +260,38 @@ bool AdminRaids::drawArt(const std::string& image, const Rect& crop, const Rect&
 
 void AdminRaids::drawIcon(const raid::CatalogEntry* e, const Rect& dst) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (dst.w < 2.0f || dst.h < 2.0f) return;
-    ui.r().fillRoundedRect(dst, ui.s(4), Color{10, 12, 30, 255});
+    art.panel(dst, ui.s(4), Color{10, 12, 30, 255});
     if (e) drawArt(e->icon.image, e->icon.crop, {dst.x + ui.s(1.5f), dst.y + ui.s(1.5f), dst.w - ui.s(3), dst.h - ui.s(3)});
-    ui.r().drawRoundedRect(dst, ui.s(4), kSky, ui.s(1));
+    art.rim(dst, ui.s(4), kSky, ui.s(1));
 }
 
 void AdminRaids::drawPoster(const RaidPosterLayout& L, const raid::CatalogEntry& e) {
     UIContext& ui = g_.ui;
-    ui.r().fillRoundedRect(L.card, ui.s(10), Color{14, 18, 42, 250});
-    ui.r().drawRoundedRect(L.card, ui.s(10), kBorder, ui.s(1));
-    ui.r().fillRoundedRect(L.accent, ui.s(2), kOrange);
-    ui.r().fillRoundedRect(L.art, ui.s(6), Color{6, 8, 18, 255});
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(L.card, ui.s(10), Color{14, 18, 42, 250});
+    art.rim(L.card, ui.s(10), kBorder, ui.s(1));
+    art.panel(L.accent, ui.s(2), kOrange);
+    art.panel(L.art, ui.s(6), Color{6, 8, 18, 255});
     drawArt(e.poster.image, e.poster.crop, L.art);
-    ui.r().drawRoundedRect(L.art, ui.s(6), kBorder, ui.s(1));
+    art.rim(L.art, ui.s(6), kBorder, ui.s(1));
     auto draw = [&](const RaidPosterText& t, Color c, Align a = Align::Left) {
         if (t.text.empty() || t.r.w <= 0.0f) return;
         i18n::Verbatim v(t.verbatim);
         ui.label(t.text, {a == Align::Center ? t.r.center().x : t.r.x, t.r.center().y}, t.size, c, a, t.face, VAlign::Middle);
     };
     if (L.tag.r.w > 0.0f) {
-        ui.r().fillRoundedRect(L.tag.r, ui.s(4), Color{58, 16, 26, 235});
-        ui.r().drawRoundedRect(L.tag.r, ui.s(4), kOrange, ui.s(1));
+        art.panel(L.tag.r, ui.s(4), Color{58, 16, 26, 235});
+        art.rim(L.tag.r, ui.s(4), kOrange, ui.s(1));
         draw(L.tag, kPeach, Align::Center);
     }
     for (const RaidPosterText& t : L.name) draw(t, kText);
     for (const RaidPosterText& t : L.subtitle) draw(t, kOrange);
     for (const RaidPosterText& t : L.pitch) draw(t, kDim);
     for (size_t i = 0; i < L.chips.size() && i < L.chipBoxes.size(); ++i) {
-        ui.r().fillRoundedRect(L.chipBoxes[i], ui.s(8), Color{30, 40, 84, 255});
-        ui.r().drawRoundedRect(L.chipBoxes[i], ui.s(8), kBorder, ui.s(1));
+        art.panel(L.chipBoxes[i], ui.s(8), Color{30, 40, 84, 255});
+        art.rim(L.chipBoxes[i], ui.s(8), kBorder, ui.s(1));
         draw(L.chips[i], kText);
     }
     if (L.link.r.w > 0.0f) {
@@ -296,7 +300,7 @@ void AdminRaids::drawPoster(const RaidPosterLayout& L, const raid::CatalogEntry&
         if (ui.hotspot("sheet", L.link.r, &hover) && !e.sheet.empty()) g_.app.pushScene(makeRaidSheets(g_, e.sheet, 0, true));  // the administrators: every raid's
         const bool lit = hover || ui.focused("sheet");
         draw(L.link, lit ? kGold : kSky);
-        ui.r().fillRect({L.link.r.x, L.link.r.bottom() - ui.s(3), L.link.r.w, ui.s(lit ? 2.0f : 1.0f)}, lit ? kGold : kSky);
+        art.flat({L.link.r.x, L.link.r.bottom() - ui.s(3), L.link.r.w, ui.s(lit ? 2.0f : 1.0f)}, 0.0f, lit ? kGold : kSky);
     }
 }
 
@@ -596,6 +600,7 @@ void AdminRaids::action(const std::string& path, const Json& body, const std::st
 void AdminRaids::drawLive(const Rect& r) {
     // 2.69 (maquette « Administration », EN DIRECT): real figures only, read again every 10 s.
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.pushId("live");
     raids::Event e;
     for (const Json& j : events_)
@@ -688,7 +693,7 @@ void AdminRaids::drawLive(const Rect& r) {
         };
         for (int i = 0; i < 5; ++i) {
             const Rect t{x + static_cast<float>(i) * (tw + gap), y, tw, th};
-            ui.r().fillRoundedRect(t, ui.s(10), Color{13, 18, 38, 255});
+            art.panel(t, ui.s(10), Color{13, 18, 38, 255});
             fit(ui, figs[i].caption, {t.x + ui.s(10), t.y + ui.s(18)}, 12, t.w - ui.s(20), kDim);
             fit(ui, figs[i].value, {t.x + ui.s(10), t.y + ui.s(44)}, 19, t.w - ui.s(20), figs[i].c, FontFace::Title);
         }
@@ -727,8 +732,8 @@ void AdminRaids::drawLive(const Rect& r) {
         ui.popId();
         return;
     }
-    ui.r().fillRoundedRect(li, ui.s(10), Color{13, 18, 38, 255});
-    ui.r().fillRoundedRect(lj, ui.s(10), Color{13, 18, 38, 255});
+    art.panel(li, ui.s(10), Color{13, 18, 38, 255});
+    art.panel(lj, ui.s(10), Color{13, 18, 38, 255});
     fit(ui, "INSTANCES", {li.x + ui.s(10), li.y + ui.s(16)}, 13, li.w - ui.s(20), kSky, FontFace::Bold);
     fit(ui, "JOURNAL (ACTIONS ADMIN ET ANOMALIES)", {lj.x + ui.s(10), lj.y + ui.s(16)}, 13, lj.w - ui.s(20), kSky, FontFace::Bold);
     {
@@ -1199,6 +1204,7 @@ float AdminRaids::difficultyRow(const Rect& row) {
 
 void AdminRaids::drawForm(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     raids::Event cur;
     for (const Json& e : events_)
         if (jstr(e, "id") == selected_) cur = raids::parseEvent(e);
@@ -1367,8 +1373,8 @@ void AdminRaids::drawForm(const Rect& r) {
     const float py = fields.bottom() + ui.s(8);
     const Rect prev{x, py, w, previewH - ui.s(14)};
     layout_.preview = prev;
-    ui.r().fillRoundedRect(prev, ui.s(10), Color{13, 18, 38, 255});
-    ui.r().drawRoundedRect(prev, ui.s(10), kBorder, ui.s(1));
+    art.panel(prev, ui.s(10), Color{13, 18, 38, 255});
+    art.rim(prev, ui.s(10), kBorder, ui.s(1));
     std::string text;
     if (!problem.empty()) text = problem;
     else {
@@ -1441,6 +1447,7 @@ void AdminRaids::drawForm(const Rect& r) {
 
 void AdminRaids::drawList(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     const float top = section(ui, r, "ÉVÉNEMENTS MONDIAUX", kSky);
     const Rect list{r.x + ui.s(14), top, r.w - ui.s(20), r.bottom() - ui.s(12) - top};
     if (events_.empty()) {
@@ -1459,8 +1466,8 @@ void AdminRaids::drawList(const Rect& r) {
         bool hover = false;
         if (ui.hotspot("ev/" + e.id, row, &hover)) select(j);
         const bool sel = e.id == selected_;
-        ui.r().fillRoundedRect(row, ui.s(9), sel ? Color{58, 28, 34, 245} : hover ? Color{34, 44, 92, 245} : kCard);
-        if (sel) ui.r().drawRoundedRect(row, ui.s(9), kOrange, ui.s(1.5f));
+        art.panel(row, ui.s(9), sel ? Color{58, 28, 34, 245} : hover ? Color{34, 44, 92, 245} : kCard);
+        if (sel) art.rim(row, ui.s(9), kOrange, ui.s(1.5f));
         const raids::State st = raids::stateAt(e, now);
         const std::string sl = raids::stateLabel(st);
         const float pw = textW(ui, sl, 13, FontFace::Bold) + ui.s(22);
@@ -1481,6 +1488,7 @@ void AdminRaids::drawList(const Rect& r) {
 
 void AdminRaids::drawDetail(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     raids::Event e = raids::parseEvent(at(detail_, "event"));
     const std::string title = e.valid && e.id == selected_ ? "INSCRIPTIONS · " + whenShort(e.startsAt) : "INSCRIPTIONS";
     const float top = section(ui, r, title, kSky);
@@ -1499,7 +1507,7 @@ void AdminRaids::drawDetail(const Rect& r) {
     const char* caps[3] = {"Clans inscrits", "Joueurs inscrits", "Places"};
     for (int i = 0; i < 3; ++i) {
         const Rect t{x + static_cast<float>(i) * (tw + ui.s(10)), top, tw, th};
-        ui.r().fillRoundedRect(t, ui.s(10), Color{13, 18, 38, 255});
+        art.panel(t, ui.s(10), Color{13, 18, 38, 255});
         fit(ui, caps[i], {t.x + ui.s(10), t.y + ui.s(18)}, 12, t.w - ui.s(20), kDim);
         fit(ui, vals[i], {t.x + ui.s(10), t.y + ui.s(46)}, 20, t.w - ui.s(20), kText, FontFace::Title);
     }
@@ -1531,6 +1539,7 @@ void AdminRaids::drawModal() {
     // (2.69), or open a catch-up session after it (2.69). Each one goes to the Journal; the server checks the role.
     // 2.80: or the window of the players invited to the next test.
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (guests_->isOpen()) {
         guests_->update(g_.app.frameTime() / 1000.0f);
         guests_->draw();
@@ -1596,7 +1605,7 @@ void AdminRaids::drawModal() {
     const float h = ui.s(80) + introH + ui.s(8) + ui.s(76) + ui.s(44) + ui.s(76);
     const Rect box{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f, w, h};
     cframe::panel(ui, box, true, 18);
-    ui.r().drawRoundedRect(box, ui.s(18), confirmKind_ == Confirm::Catchup ? kSky : ui.theme().danger, ui.s(1.5f));
+    art.rim(box, ui.s(18), confirmKind_ == Confirm::Catchup ? kSky : ui.theme().danger, ui.s(1.5f));
     layout_.modal = box;
     layout_.modalTexts.clear();
     layout_.modalBoxes.clear();
@@ -1611,8 +1620,8 @@ void AdminRaids::drawModal() {
         float lx = x, ly = y;
         if (bl.quote) {
             const Rect q{x, y, tw, bh + 2.0f * quotePad};
-            ui.r().fillRoundedRect(q, ui.s(10), Color{13, 18, 38, 255});
-            ui.r().drawRoundedRect(q, ui.s(10), ui.theme().danger, ui.s(1));
+            art.panel(q, ui.s(10), Color{13, 18, 38, 255});
+            art.rim(q, ui.s(10), ui.theme().danger, ui.s(1));
             layout_.modalBoxes.push_back(q);
             lx += ui.s(12);
             ly += quotePad;

@@ -8,6 +8,8 @@
 #include <set>
 
 #include "editors/level_editor/LevelEditorScene.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/levels/ObjectTypes.h"
 
@@ -37,6 +39,7 @@ void LevelEditorScene::drawMinimap(const Rect& vp) {
     if (!minimapOn_ || level_.bounds.w <= 0 || level_.bounds.h <= 0) return;
     if (chatRect_.w > 0.0f) return;  // the chat panel takes that side of the view meanwhile
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Renderer& r = ui.r();
     const Rect& b = level_.bounds;
     float w = std::min(ui.s(360), vp.w * 0.35f);
@@ -47,8 +50,8 @@ void LevelEditorScene::drawMinimap(const Rect& vp) {
     h = b.h * k;
     Rect m{vp.right() - w - ui.s(14), vp.bottom() - h - ui.s(14), w, h};
     minimapRect_ = m.expanded(ui.s(4));
-    r.fillRoundedRect(minimapRect_, ui.s(6), Color{6, 9, 20, 225});
-    r.drawRoundedRect(minimapRect_, ui.s(6), ui.theme().border, ui.s(1.2f));
+    art.panel(minimapRect_, ui.s(6), Color{6, 9, 20, 225});
+    art.rim(minimapRect_, ui.s(6), ui.theme().border, ui.s(1.2f));
     auto toMap = [&](const Rect& wr) {
         return Rect{m.x + (wr.x - b.x) * k, m.y + (wr.y - b.y) * k, std::max(1.0f, wr.w * k), std::max(1.0f, wr.h * k)};
     };
@@ -64,9 +67,9 @@ void LevelEditorScene::drawMinimap(const Rect& vp) {
         else continue;
         Rect mr = toMap(o.rect);
         if (std::abs(o.rotation) > 45.0f && std::abs(o.rotation) < 135.0f) mr = Rect::fromCenter(mr.center(), {mr.h, mr.w});
-        r.fillRect(mr, c);
+        art.flat(mr, 0.0f, c);
     }
-    auto dot = [&](Vec2 p, Color c, float s) { r.fillRect(Rect::fromCenter({m.x + (p.x - b.x) * k, m.y + (p.y - b.y) * k}, {s, s}), c); };
+    auto dot = [&](Vec2 p, Color c, float s) { art.flat(Rect::fromCenter({m.x + (p.x - b.x) * k, m.y + (p.y - b.y) * k}, {s, s}), 0.0f, c); };
     for (const auto& o : level_.objects) {
         if (o.type == "enemy") dot(o.rect.center(), o.prop<bool>("boss", false) ? Color{255, 60, 200, 255} : Color{255, 90, 90, 255},
                                    ui.s(o.prop<bool>("boss", false) ? 6 : 3));
@@ -75,13 +78,13 @@ void LevelEditorScene::drawMinimap(const Rect& vp) {
         else if (o.type == "exit") dot(o.rect.center(), {255, 217, 138, 255}, ui.s(6));
     }
     for (const auto& id : selection_)
-        if (const LevelObject* o = level_.findObject(id)) r.drawRect(toMap(o->rect).expanded(1.5f), ui.theme().accent, 1.0f);
+        if (const LevelObject* o = level_.findObject(id)) art.rim(toMap(o->rect).expanded(1.5f), 0.0f, ui.theme().accent, 1.0f);
     // The part of the level the viewport shows.
     WorldView view = cam_.view(vp);
     Vec2 tl = view.toWorld({vp.x, vp.y}), br = view.toWorld({vp.right(), vp.bottom()});
     Rect seen = toMap({tl.x, tl.y, br.x - tl.x, br.y - tl.y});
     r.pushClip(m);
-    r.drawRect(seen, Color{255, 255, 255, 220}, 1.5f);
+    art.rim(seen, 0.0f, Color{255, 255, 255, 220}, 1.5f);
     r.popClip();
     // Click or drag: centre the view there.
     InputManager& in = g_.app.input();
@@ -99,11 +102,12 @@ void LevelEditorScene::drawReadOnlyBanner(const Rect& vp) {
     bannerRect_ = {};
     if (!readOnly_) return;
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     Rect bar{vp.x + ui.s(16), vp.y + ui.s(14), std::min(vp.w - ui.s(32), ui.s(900)), ui.s(58)};
     bar.x = vp.center().x - bar.w * 0.5f;
     bannerRect_ = bar;
-    ui.r().fillRoundedRect(bar, ui.s(10), Color{40, 26, 10, 235});
-    ui.r().drawRoundedRect(bar, ui.s(10), ui.theme().warm, ui.s(1.5f));
+    art.panel(bar, ui.s(10), Color{40, 26, 10, 235});
+    art.rim(bar, ui.s(10), ui.theme().warm, ui.s(1.5f));
     if (live_) {
         // Live editing of a project, as a reader or a tester: watching only.
         std::string role = liveRole_ == "tester" ? "testeur" : "lecteur";
@@ -129,6 +133,7 @@ void LevelEditorScene::drawReadOnlyBanner(const Rect& vp) {
 
 void LevelEditorScene::drawHistory(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     // The explanation takes the height it needs; the steps start below it.
     Vec2 hs = ui.labelWrapped("Cliquez sur une étape pour y revenir. Ctrl+Z / Ctrl+Y : un pas en arrière / en avant.", {r.x, r.y}, r.w, 16,
                               ui.theme().textDim);
@@ -153,7 +158,7 @@ void LevelEditorScene::drawHistory(const Rect& r) {
         float nw = std::max(ui.s(30), ui.text().measure(num, FontFace::Bold, ui.s(15)).x + ui.s(14));
         Rect badge{row.x + ui.s(8), row.center().y - ui.s(13), nw, ui.s(26)};
         Color tone = cur ? ui.theme().accent : undone ? ui.theme().textDim : ui.theme().text;
-        ui.r().fillRoundedRect(badge, ui.s(13), tone.withAlphaF(cur ? 0.25f : 0.12f));
+        art.panel(badge, ui.s(13), tone.withAlphaF(cur ? 0.25f : 0.12f));
         ui.label(num, badge.center(), 15, tone, Align::Center, FontFace::Bold, VAlign::Middle);
         std::string tag = cur ? "actuelle" : undone ? "annulée" : "";
         float tw = tag.empty() ? 0.0f : ui.text().measure(tag, FontFace::Body, ui.s(14)).x + ui.s(10);
@@ -219,6 +224,7 @@ void LevelEditorScene::runChecks() {
 
 void LevelEditorScene::drawValidation(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     if (checksDirty_) runChecks();
     UIContext::ButtonStyle st;
     st.small = true;
@@ -251,8 +257,8 @@ void LevelEditorScene::drawValidation(const Rect& r) {
         const Issue& is = all[i];
         Rect row{list.x, iy, list.w - ui.s(12), rh};
         if (iy > list.y - rh && iy < list.bottom()) {
-            ui.r().fillRoundedRect(row, ui.s(6), Color{16, 24, 46, 200});
-            ui.r().fillRect({row.x, row.y, ui.s(4), row.h}, is.error ? ui.theme().danger : ui.theme().warm);
+            art.panel(row, ui.s(6), Color{16, 24, 46, 200});
+            art.flat({row.x, row.y, ui.s(4), row.h}, 0.0f, is.error ? ui.theme().danger : ui.theme().warm);
             ui.r().pushClip(row);
             ui.labelWrapped(is.text, {row.x + ui.s(12), row.y + ui.s(6)}, row.w - ui.s(20), 14, ui.theme().text);
             ui.r().popClip();

@@ -184,9 +184,6 @@ std::vector<std::pair<size_t, size_t>> rangesOf(const std::string& src, const st
 
 /// What keeps its shapes, and why (the interface, the editor's tools, the debug view, other works).
 const Part kKept[] = {
-    // The in-game bar is drawn with the pieces of ui/hud_parts.png (engine/rendering/HudArt.h); its status chips wait
-    // for the icons of the « boss plus durs » work (poison, burn, slow, paralysis) to be converted with them.
-    {"game/gameplay/Hud.cpp", "void Hud::drawStatus(", nullptr, nullptr, "les pastilles d'état du HUD (en cours de conversion)"},
     // 2.130: the liquids (LiquidBody, the damage zones and their variants, a guardian's tide of lava) are drawn
     // with textures too: nothing of theirs is set aside any more, they are checked like the rest of game/.
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::drawDebug(", nullptr, nullptr, "la vue de débogage (F3)"},
@@ -195,8 +192,6 @@ const Part kKept[] = {
      "la couleur de fond qui remplit l'écran"},
     {"game/gameplay/GameRenderer.cpp", "void GameRenderer::render(", "// Screen flash", "BlendMode::Additive);", "l'éclair qui remplit l'écran"},
     {"game/gameplay/entities/ZoneEntities.cpp", "void drawZone(", nullptr, nullptr, "le contour d'une zone dans l'éditeur (appelé sous ctx.editor)"},
-    {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "r.fillRoundedRect({P.x + P.w * 0.68f", "nova_.draw(",
-     "la plateforme dessinée de l'illustration d'une carte (interface)"},
     // Data drawn as it is: the hit parts' shapes (polygons read from assets/hitparts, their role's pattern) and the
     // transparency grid behind an asset's preview (an inspection guide).
     {"ui/widgets/HitPartsView.cpp", "void hatch(", nullptr, nullptr, "les hachures d'une partie touchable (donnée)"},
@@ -206,16 +201,20 @@ const Part kKept[] = {
     {"ui/widgets/HitPartsView.cpp", "void drawHitPieces(", nullptr, nullptr, "les polygones des parties touchables (donnée)"},
     {"ui/widgets/AssetPreview.cpp", "void checkerboard(", nullptr, nullptr, "le damier de transparence de l'aperçu (guide)"},
     {"ui/screens/ReplayGapView.cpp", "ChartOut drawChart(", nullptr, nullptr, "la courbe des écarts d'un replay (graphique de données)"},
+    // The editors' guides in the world (validated by the player): the grid, the selection's frames, the measures, the
+    // links between objects, the bounds of the level, the ranges of an enemy.
+    {"editors/enemy_editor/EnemyEditorScene.cpp", "void EnemyEditorScene::drawArena(", nullptr, nullptr, "les portées et la boîte d'un ennemi (guides d'édition)"},
+    {"editors/level_editor/LevelEditorLayout.cpp", "void LevelEditorScene::drawLinks(", nullptr, nullptr, "les cadres des objets liés (guides d'édition)"},
+    {"editors/level_editor/LevelEditorLive.cpp", "void LevelEditorScene::drawLiveOverlay(", nullptr, nullptr, "la sélection d'un autre éditeur (guide d'édition)"},
+    {"editors/level_editor/LevelEditorViewport.cpp", "void LevelEditorScene::drawOverlays(", nullptr, nullptr, "la grille, les sélections, les mesures et les limites (guides d'édition)"},
+    {"editors/level_editor/LevelEditorWaves.cpp", "void LevelEditorScene::drawArenaWaveTags(", nullptr, nullptr, "le cadre des ennemis d'une vague (guide d'édition)"},
     {"ui/screens/EventAmbiance.cpp", "void EventAmbiance::render(", "if (veil_ > 0.0f)", ";", "le voile de l'éclipse qui remplit l'écran"},
 };
 
 /// What is checked besides every source of game/: the converted drawings of the interface's files.
 const Part kChecked[] = {
     {"ui/screens/CosmeticFx.cpp"},  // the trails, the victories and the avatar frames (ui/hud_parts.png)
-    {"ui/screens/TutorialScenes.cpp", "void drawBip("},
-    {"ui/screens/TutorialScenes.cpp", "void drawSleepZ("},
-    // The moving things of a card's illustration (its ground and its frame are the card's: interface).
-    {"ui/screens/TutorialScenes.cpp", "void TutorialCardScene::drawPreview(", "switch (pv) {", "r.popClip();"},
+    {"ui/screens/TutorialScenes.cpp"},  // the cards, their illustrations, Bip and the « z » of the sleeping creatures
     {"ui/screens/GameScene.cpp", "void GameScene::drawTutorialWorld("},
     {"ui/widgets/CompanionView.cpp"},  // 2.164: the companions, their eggs (companion_art.py)
     // The interface's widgets and the main menu, from ui/hud_parts.png and ui/line_icons.png (HudArt).
@@ -361,6 +360,74 @@ const Part kChecked[] = {
     {"ui/screens/TrainingStrip.cpp"},
     {"ui/screens/UnlockRevealScene.cpp"},
     {"ui/screens/YearReviewScene.cpp"},
+    // The administration's screens (but its TAS curves: data) and the studio's (its drawing of an image's pixels,
+    // StudioImage, is not the screen's).
+    {"ui/screens/AdminAssets.cpp"},
+    {"ui/screens/AdminBackups.cpp"},
+    {"ui/screens/AdminCalendar.cpp"},
+    {"ui/screens/AdminCampaign.cpp"},
+    {"ui/screens/AdminClans.cpp"},
+    {"ui/screens/AdminCreations.cpp"},
+    {"ui/screens/AdminDashboard.cpp"},
+    {"ui/screens/AdminEnemies.cpp"},
+    {"ui/screens/AdminEnemiesDelete.cpp"},
+    {"ui/screens/AdminEnemiesDialogs.cpp"},
+    {"ui/screens/AdminGifts.cpp"},
+    {"ui/screens/AdminModeration.cpp"},
+    {"ui/screens/AdminNav.cpp"},
+    {"ui/screens/AdminRaids.cpp"},
+    {"ui/screens/AdminReports.cpp"},
+    {"ui/screens/AdminReportsLive.cpp"},
+    {"ui/screens/AdminScene.cpp"},
+    {"ui/screens/AdminSiteLink.cpp"},
+    {"ui/screens/AdminTas.cpp"},
+    {"ui/screens/AdminTasAbout.cpp"},
+    {"ui/screens/AdminTasBest.cpp"},
+    {"ui/screens/AdminTasMap.cpp"},
+    {"ui/screens/AdminTasMemory.cpp"},
+    {"ui/screens/AdminTasMind.cpp"},
+    {"ui/screens/AdminTasValue.cpp"},
+    {"ui/screens/AdminTasWords.cpp"},
+    {"ui/studio/Studio.cpp"},
+    {"ui/studio/StudioCanvas.cpp"},
+    {"ui/studio/StudioDoc.cpp"},
+    {"ui/studio/StudioFrise.cpp"},
+    {"ui/studio/StudioImport.cpp"},
+    {"ui/studio/StudioSlicer.cpp"},
+    // The editors' panels, menus and windows (their guides in the world are kept above).
+    {"editors/enemy_editor/EnemyEditAccess.cpp"},
+    {"editors/enemy_editor/EnemyEditorDev.cpp"},
+    {"editors/enemy_editor/EnemyEditorFiles.cpp"},
+    {"editors/enemy_editor/EnemyEditorMechanics.cpp"},
+    {"editors/enemy_editor/EnemyEditorMenus.cpp"},
+    {"editors/enemy_editor/EnemyEditorParts.cpp"},
+    {"editors/enemy_editor/EnemyEditorProperties.cpp"},
+    {"editors/enemy_editor/EnemyEditorPublish.cpp"},
+    {"editors/enemy_editor/EnemyEditorScene.cpp"},
+    {"editors/enemy_editor/EnemyEditorShots.cpp"},
+    {"editors/level_editor/LevelEditorCampaign.cpp"},
+    {"editors/level_editor/LevelEditorChat.cpp"},
+    {"editors/level_editor/LevelEditorCycle.cpp"},
+    {"editors/level_editor/LevelEditorDeleted.cpp"},
+    {"editors/level_editor/LevelEditorDialogs.cpp"},
+    {"editors/level_editor/LevelEditorFiles.cpp"},
+    {"editors/level_editor/LevelEditorLayout.cpp"},
+    {"editors/level_editor/LevelEditorLibInfo.cpp"},
+    {"editors/level_editor/LevelEditorLive.cpp"},
+    {"editors/level_editor/LevelEditorMenus.cpp"},
+    {"editors/level_editor/LevelEditorObjectMenu.cpp"},
+    {"editors/level_editor/LevelEditorPanels.cpp"},
+    {"editors/level_editor/LevelEditorPowerKeys.cpp"},
+    {"editors/level_editor/LevelEditorRetouche.cpp"},
+    {"editors/level_editor/LevelEditorScene.cpp"},
+    {"editors/level_editor/LevelEditorTools.cpp"},
+    {"editors/level_editor/LevelEditorViewport.cpp"},
+    {"editors/level_editor/LevelEditorWaves.cpp"},
+    {"editors/level_editor/LevelEditorWorlds.cpp"},
+    {"editors/shared/EditorExplorer.cpp"},
+    {"editors/shared/EditorShell.cpp"},
+    {"editors/shared/PropertyEditor.cpp"},
+    {"ui/screens/PauseMap.cpp"},  // the pause map: its marks, its fog and its frame (the secret gem is a sheet already)
 };
 
 }  // namespace

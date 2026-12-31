@@ -8,6 +8,8 @@
 #include <cmath>
 #include <format>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "game/GameServices.h"
@@ -468,8 +470,9 @@ std::vector<Rect> EnemyEditorScene::arenaBarLayout(UIContext& ui, float x, float
 void EnemyEditorScene::render(float alpha) {
     UIContext& ui = g_.ui;
     ui.begin(g_.app, g_.app.frameTime() / 1000.0f);
+    HudArt art(ui.r(), ui.app().resources());
     const float W = ui.screenW(), H = ui.screenH();
-    ui.r().fillRect({0, 0, W, H}, {8, 10, 20, 255});
+    art.flat({0, 0, W, H}, 0.0f, {8, 10, 20, 255});
     shellLayout_ = ShellLayout{};
     const bool modal = publish_ != nullptr;  // the publication dialog takes the input
     // The shell (docs/EDITORS.md): the menus built from the editor's state; F10 / Alt, the context-menu keys and the
@@ -527,8 +530,8 @@ void EnemyEditorScene::render(float alpha) {
             Rect bn{0, y, std::min(center.w - ui.s(32), ui.s(900)), ui.s(58)};
             bn.x = center.x + center.w * 0.5f - bn.w * 0.5f;
             shellLayout_.banner = bn;
-            ui.r().fillRoundedRect(bn, ui.s(10), Color{40, 26, 10, 235});
-            ui.r().drawRoundedRect(bn, ui.s(10), ui.theme().warm, ui.s(1.5f));
+            art.panel(bn, ui.s(10), Color{40, 26, 10, 235});
+            art.rim(bn, ui.s(10), ui.theme().warm, ui.s(1.5f));
             const std::string dup = "Dupliquer pour modifier";
             const float bw = std::min(bn.w * 0.4f, ui.text().measure(dup, FontFace::Bold, ui.s(18)).x + ui.s(48));
             const float room = bn.w - bw - ui.s(50);
@@ -598,14 +601,15 @@ void EnemyEditorScene::render(float alpha) {
 
 void EnemyEditorScene::drawToast(const Rect& over) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     // A message over the bottom of the arena (or of the middle), on its own plate, measured to its room.
     const float room = std::max(ui.s(80), over.w - ui.s(40));
     const float fs = ui.fitFont(message_, FontFace::Body, 20, room - ui.s(28), 0.7f);
     const std::string shown = ui.elide(message_, FontFace::Body, fs, room - ui.s(28));
     const float tw = ui.text().measure(shown, FontFace::Body, ui.s(fs)).x;
     const Rect plate = Rect::fromCenter({over.center().x, over.bottom() - ui.s(34)}, {tw + ui.s(28), ui.s(40)});
-    ui.r().fillRoundedRect(plate, ui.s(10), {6, 10, 24, 232});
-    ui.r().drawRoundedRect(plate, ui.s(10), messageError_ ? ui.theme().danger.withAlphaF(0.7f) : ui.theme().border, std::max(1.0f, ui.s(1)));
+    art.panel(plate, ui.s(10), {6, 10, 24, 232});
+    art.rim(plate, ui.s(10), messageError_ ? ui.theme().danger.withAlphaF(0.7f) : ui.theme().border, std::max(1.0f, ui.s(1)));
     ui.label(shown, plate.center(), fs, messageError_ ? ui.theme().danger : ui.theme().text, Align::Center, FontFace::Body, VAlign::Middle);
 }
 
@@ -630,13 +634,14 @@ float EnemyEditorScene::previewFps() const {
 
 void EnemyEditorScene::drawPreview(const Rect& r) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.panel(r, false, 12);
     ui.pushId("preview");
     shellLayout_.preview = r;
     auto clips = clipNames();
     Rect stage{r.x + ui.s(10), r.y + ui.s(10), r.w * 0.55f, r.h - ui.s(20)};
     shellLayout_.previewStage = stage;
-    ui.r().fillGradientV(stage, {20, 30, 56, 255}, {10, 14, 28, 255});
+    art.gradientV(stage, {20, 30, 56, 255}, {10, 14, 28, 255});
     if (anim_ && anim_->texture && !clips.empty()) {
         float scale = std::min((stage.h - ui.s(40)) / anim_->frameHeight, (stage.w - ui.s(40)) / anim_->frameWidth);
         scale = std::max(1.0f, std::floor(scale));
@@ -644,12 +649,12 @@ void EnemyEditorScene::drawPreview(const Rect& r) {
         Rect src = previewAnim_.sourceRect();
         Rect dst{feet.x - anim_->pivot.x * scale, feet.y - anim_->pivot.y * scale, anim_->frameWidth * scale, anim_->frameHeight * scale};
         ui.r().pushClip(stage);
-        ui.r().fillRect({stage.x, feet.y, stage.w, ui.s(2)}, {57, 240, 216, 80});
+        art.flat({stage.x, feet.y, stage.w, ui.s(2)}, 0.0f, {57, 240, 216, 80});
         ui.r().drawTexture(*anim_->texture, &src, dst, work_.tint);
         if (showRanges_) {
             Rect hb = Rect::fromBottomCenter(feet, work_.size * scale * work_.scale);
-            ui.r().drawRect(hb, {255, 77, 109, 220}, 2.0f);
-            ui.r().drawRect(dst, {255, 255, 255, 40}, 1.0f);
+            art.rim(hb, 0.0f, {255, 77, 109, 220}, 2.0f);
+            art.rim(dst, 0.0f, {255, 255, 255, 40}, 1.0f);
         }
         ui.r().popClip();
         const std::string info = std::format("{}  ·  image {}/{}", previewAnim_.current(), previewAnim_.frame() + 1,
@@ -715,6 +720,7 @@ void EnemyEditorScene::testAttack() {
 
 void EnemyEditorScene::drawArena(const Rect& barR, const Rect& r, float alpha) {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.pushId("arena");
     shellLayout_.arenaBar = barR;
     shellLayout_.arena = r;
@@ -787,7 +793,7 @@ void EnemyEditorScene::drawArena(const Rect& barR, const Rect& r, float alpha) {
         }
     }
     rr.popClip();
-    rr.drawRect(r, controlPlayer_ ? ui.theme().accent : ui.theme().border, controlPlayer_ ? 3.0f : 1.5f);
+    art.rim(r, 0.0f, controlPlayer_ ? ui.theme().accent : ui.theme().border, controlPlayer_ ? 3.0f : 1.5f);
     // The hint, unless a message is shown over the same place.
     if (!controlPlayer_ && messageTimer_ <= 0.0f) {
         const std::string hint = "Cliquez dans l'arène pour piloter Nova et tester l'ennemi";

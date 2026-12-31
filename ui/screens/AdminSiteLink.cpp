@@ -7,6 +7,8 @@
 #include <chrono>
 #include <optional>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "game/GameServices.h"
 #include "game/online/OnlineService.h"
 #include "ui/widgets/CosmicFrame.h"

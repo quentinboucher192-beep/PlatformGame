@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "engine/rendering/HudArt.h"
 #include "engine/core/Application.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
@@ -46,33 +47,38 @@ void label(UIContext& ui, const std::string& t, Vec2 p, float size, Color c, Ali
 
 /// A check mark (the fonts have no such glyph): two strokes in a square of side `s` centred on `c`.
 void checkMark(UIContext& ui, Vec2 c, float s, Color col) {
+    HudArt art(ui.r(), ui.app().resources());
     const float t = std::max(1.5f, ui.s(2.2f));
-    ui.r().drawLine({c.x - s * 0.45f, c.y + s * 0.02f}, {c.x - s * 0.12f, c.y + s * 0.35f}, col, t);
-    ui.r().drawLine({c.x - s * 0.12f, c.y + s * 0.35f}, {c.x + s * 0.48f, c.y - s * 0.38f}, col, t);
+    art.line({c.x - s * 0.45f, c.y + s * 0.02f}, {c.x - s * 0.12f, c.y + s * 0.35f}, t, col);
+    art.line({c.x - s * 0.12f, c.y + s * 0.35f}, {c.x + s * 0.48f, c.y - s * 0.38f}, t, col);
 }
 
 /// « × »: two strokes in a square of side `s` centred on `c`.
 void cross(UIContext& ui, Vec2 c, float s, Color col) {
+    HudArt art(ui.r(), ui.app().resources());
     const float h = s * 0.5f, t = std::max(1.2f, ui.s(1.8f));
-    ui.r().drawLine({c.x - h, c.y - h}, {c.x + h, c.y + h}, col, t);
-    ui.r().drawLine({c.x - h, c.y + h}, {c.x + h, c.y - h}, col, t);
+    art.line({c.x - h, c.y - h}, {c.x + h, c.y + h}, t, col);
+    art.line({c.x - h, c.y + h}, {c.x + h, c.y - h}, t, col);
 }
 
 /// « ‹ » / « › »: a small triangle pointing left or right.
 void chevron(UIContext& ui, Vec2 c, float s, bool right, Color col) {
-    if (right) ui.r().fillTriangle({c.x - s * 0.5f, c.y - s}, {c.x - s * 0.5f, c.y + s}, {c.x + s * 0.6f, c.y}, col);
-    else ui.r().fillTriangle({c.x + s * 0.5f, c.y - s}, {c.x + s * 0.5f, c.y + s}, {c.x - s * 0.6f, c.y}, col);
+    HudArt art(ui.r(), ui.app().resources());  // the frame « pointe » of ui/hud_parts.png
+    if (right) art.spike({c.x - s * 0.5f, c.y}, {c.x + s * 0.6f, c.y}, 2.0f * s, col);
+    else art.spike({c.x + s * 0.5f, c.y}, {c.x - s * 0.6f, c.y}, 2.0f * s, col);
 }
 
 void dropPanel(UIContext& ui, const Rect& box) {
-    ui.r().fillRoundedRect(box.translated({ui.s(3), ui.s(4)}), ui.s(8), kShadow);
-    ui.r().fillRoundedRect(box, ui.s(8), kPanel);
-    ui.r().drawRoundedRect(box, ui.s(8), ui.theme().accent.withAlphaF(0.5f), std::max(1.0f, ui.s(1.2f)));
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(box.translated({ui.s(3), ui.s(4)}), ui.s(8), kShadow);
+    art.panel(box, ui.s(8), kPanel);
+    art.rim(box, ui.s(8), ui.theme().accent.withAlphaF(0.5f), std::max(1.0f, ui.s(1.2f)));
 }
 
 /// The items of a drop-down (menu or context menu), drawn and handled. Returns the index of the item chosen, or -1.
 /// `focusFirst`: the first enabled item takes the focus (opened from the keyboard or the gamepad).
 int dropItems(UIContext& ui, const std::string& scope, const std::vector<MenuItem>& items, const MenuGeometry& g, bool& focusFirst) {
+    HudArt art(ui.r(), ui.app().resources());
     dropPanel(ui, g.box);
     int chosen = -1;
     ui.pushId(scope);
@@ -80,7 +86,7 @@ int dropItems(UIContext& ui, const std::string& scope, const std::vector<MenuIte
         const MenuItem& it = items[i];
         const Rect& row = g.rows[i];
         if (it.separator) {
-            ui.r().fillRect({row.x + ui.s(8), row.center().y, row.w - ui.s(16), std::max(1.0f, ui.s(1))}, ui.theme().border);
+            art.flat({row.x + ui.s(8), row.center().y, row.w - ui.s(16), std::max(1.0f, ui.s(1))}, 0.0f, ui.theme().border);
             continue;
         }
         const std::string name = "i" + std::to_string(i) + "." + it.id;
@@ -94,8 +100,8 @@ int dropItems(UIContext& ui, const std::string& scope, const std::vector<MenuIte
         }
         const bool focus = it.enabled && ui.focused(name);
         if (hovered || focus) {
-            ui.r().fillRoundedRect(row, ui.s(5), kHover);
-            ui.r().fillRoundedRect({row.x + ui.s(2), row.y + ui.s(6), ui.s(3), row.h - ui.s(12)}, ui.s(1.5f), ui.theme().accent);
+            art.panel(row, ui.s(5), kHover);
+            art.panel({row.x + ui.s(2), row.y + ui.s(6), ui.s(3), row.h - ui.s(12)}, ui.s(1.5f), ui.theme().accent);
         }
         const Color tc = !it.enabled ? ui.theme().textDim.withAlphaF(0.6f) : it.danger ? ui.theme().danger : (hovered || focus) ? Color::white() : ui.theme().text;
         if (it.checkable && it.checked) checkMark(ui, g.check(i).center(), ui.s(12), it.enabled ? ui.theme().accent : ui.theme().textDim);
@@ -227,6 +233,7 @@ MenuBarGeometry menuBarGeometry(UIContext& ui, const Rect& r, float x, const std
 // ------------------------------------------------------------------ menu bar
 
 float MenuBar::draw(UIContext& ui, const Rect& r, float x, const std::vector<Menu>& menus, float room) {
+    HudArt art(ui.r(), ui.app().resources());
     bar_ = r;
     const MenuBarGeometry g = menuBarGeometry(ui, r, x, menus, room);
     titles_ = g.titles;
@@ -239,8 +246,8 @@ float MenuBar::draw(UIContext& ui, const Rect& r, float x, const std::vector<Men
         if (ui.hotspot(menus[i].id, t, &hovered)) clicked = static_cast<int>(i);
         const bool focus = ui.focused(menus[i].id);
         const bool open = open_ == static_cast<int>(i);
-        if (open || hovered || focus) ui.r().fillRoundedRect(t, ui.s(6), open ? Color{30, 70, 90, 245} : kHover);
-        if (focus && !ui.usingPointer()) ui.r().drawRoundedRect(t, ui.s(6), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
+        if (open || hovered || focus) art.panel(t, ui.s(6), open ? Color{30, 70, 90, 245} : kHover);
+        if (focus && !ui.usingPointer()) art.rim(t, ui.s(6), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
         label(ui, g.shown[i], t.center(), g.size, open || hovered || focus ? Color::white() : ui.theme().text, Align::Center, FontFace::Bold);
     }
     ui.popId();
@@ -425,8 +432,9 @@ void ConfirmBox::open(std::string title, std::string text, std::vector<ConfirmBu
 }
 
 void ConfirmBox::draw(UIContext& ui) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!open_) return;
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, {0, 0, 0, 150});
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, {0, 0, 0, 150});
     const ConfirmGeometry g = confirmGeometry(ui, title_, text_, buttons_, verbatim_);
     ui.panel(g.box, true, 14);
     {
@@ -531,6 +539,7 @@ TabsGeometry tabsGeometry(UIContext& ui, const Rect& r, const std::vector<DocTab
 }
 
 DocTabs::Result DocTabs::draw(UIContext& ui, const Rect& r, const std::vector<DocTab>& tabs, int active) {
+    HudArt art(ui.r(), ui.app().resources());
     Result res;
     if (tabs.empty()) return res;
     TabsGeometry g = tabsGeometry(ui, r, tabs, first_);
@@ -554,15 +563,15 @@ DocTabs::Result DocTabs::draw(UIContext& ui, const Rect& r, const std::vector<Do
         }
         if (ui.acceptsInput() && ui.mouseOver(t) && in.mousePressed(SDL_BUTTON_MIDDLE)) res.close = i;
         const bool on = i == active, focus = ui.focused(name), closeFocus = ui.focused("x" + std::to_string(i));
-        ui.r().fillRoundedRect(t, ui.s(6), on ? Color{28, 44, 78, 250} : (hovered || focus) ? Color{22, 32, 60, 240} : Color{14, 20, 40, 230});
-        if (on) ui.r().fillRect({t.x + ui.s(6), t.bottom() - ui.s(3), t.w - ui.s(12), ui.s(3)}, ui.theme().accent);
-        if (focus && !ui.usingPointer()) ui.r().drawRoundedRect(t, ui.s(6), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
-        if (tabs[k].dirty) ui.r().fillCircle(g.dots[k].center(), ui.s(4), ui.theme().warm);
+        art.panel(t, ui.s(6), on ? Color{28, 44, 78, 250} : (hovered || focus) ? Color{22, 32, 60, 240} : Color{14, 20, 40, 230});
+        if (on) art.flat({t.x + ui.s(6), t.bottom() - ui.s(3), t.w - ui.s(12), ui.s(3)}, 0.0f, ui.theme().accent);
+        if (focus && !ui.usingPointer()) art.rim(t, ui.s(6), ui.theme().accent, std::max(1.0f, ui.s(1.5f)));
+        if (tabs[k].dirty) art.dot(g.dots[k].center(), ui.s(4), ui.theme().warm);
         const Color tc = on ? Color::white() : tabs[k].readOnly ? ui.theme().textDim.withAlphaF(0.85f) : ui.theme().textDim;
         label(ui, g.shown[k], {g.nameBoxes[k].x, t.center().y}, g.size, tc, Align::Left, FontFace::Bold, tabs[k].verbatim);
         const Rect& c = g.closes[k];
-        if (closeHover || closeFocus) ui.r().fillRoundedRect(c, ui.s(4), Color{70, 30, 46, 230});
-        if (closeFocus && !ui.usingPointer()) ui.r().drawRoundedRect(c, ui.s(4), ui.theme().accent, std::max(1.0f, ui.s(1.2f)));
+        if (closeHover || closeFocus) art.panel(c, ui.s(4), Color{70, 30, 46, 230});
+        if (closeFocus && !ui.usingPointer()) art.rim(c, ui.s(4), ui.theme().accent, std::max(1.0f, ui.s(1.2f)));
         cross(ui, c.center(), ui.s(9), closeHover || closeFocus ? Color::white() : ui.theme().textDim);
     }
     if (g.overflow) {
@@ -574,7 +583,7 @@ DocTabs::Result DocTabs::draw(UIContext& ui, const Rect& r, const std::vector<Do
             const Rect& a = k == 0 ? g.prev : g.next;
             const bool lit = k == 0 ? (hp || ui.focused("prev")) : (hn || ui.focused("next"));
             const bool can = k == 0 ? canPrev : canNext;
-            ui.r().fillRoundedRect(a, ui.s(5), lit && can ? kHover : Color{14, 20, 40, 230});
+            art.panel(a, ui.s(5), lit && can ? kHover : Color{14, 20, 40, 230});
             chevron(ui, a.center(), ui.s(5), k == 1, can ? ui.theme().accent : ui.theme().textDim.withAlphaF(0.4f));
         }
         if (ui.acceptsInput() && ui.mouseOver(r) && in.wheel() != 0.0f) first_ = std::clamp(first_ + (in.wheel() > 0 ? -1 : 1), 0, static_cast<int>(tabs.size()) - 1);
@@ -632,6 +641,7 @@ void CommandPalette::open(UIContext& ui, bool typing) {
 }
 
 void CommandPalette::draw(UIContext& ui, const std::vector<Menu>& menus, const std::vector<PaletteEntry>& extra) {
+    HudArt art(ui.r(), ui.app().resources());
     if (!open_) return;
     // Every command of the menus (enabled ones), then the editor's own entries.
     std::vector<PaletteEntry> all;
@@ -658,7 +668,7 @@ void CommandPalette::draw(UIContext& ui, const std::vector<Menu>& menus, const s
     const std::vector<int> found = match(texts, query_);
     selected_ = found.empty() ? 0 : std::clamp(selected_, 0, static_cast<int>(found.size()) - 1);
 
-    ui.r().fillRect({0, 0, ui.screenW(), ui.screenH()}, {0, 0, 0, 120});
+    art.flat({0, 0, ui.screenW(), ui.screenH()}, 0.0f, {0, 0, 0, 120});
     const float w = std::min(ui.s(780), ui.screenW() - ui.s(48));
     const float rowH = ui.s(42), fieldH = ui.s(46), pad = ui.s(14);
     const int visible = std::max(1, std::min(10, static_cast<int>((ui.screenH() * 0.62f - fieldH - 3 * pad) / rowH)));
@@ -705,7 +715,7 @@ void CommandPalette::draw(UIContext& ui, const std::vector<Menu>& menus, const s
         if (ui.hotspot(name, row, &hovered)) run = found[k];
         if (row.bottom() < list.y || row.y > list.bottom()) continue;
         const bool lit = hovered || ui.focused(name) || (typing && static_cast<int>(k) == selected_);
-        if (lit) ui.r().fillRoundedRect(row, ui.s(5), kHover);
+        if (lit) art.panel(row, ui.s(5), kHover);
         // The shortcut and the place at the right (measured), the label in what is left.
         float right = row.right() - ui.s(10);
         if (!e.shortcut.empty()) {
@@ -877,8 +887,9 @@ StatusGeometry statusGeometry(UIContext& ui, const Rect& r, const std::vector<St
 }
 
 void statusBar(UIContext& ui, const Rect& r, const std::vector<StatusItem>& left, const std::vector<StatusItem>& right, float size) {
+    HudArt art(ui.r(), ui.app().resources());
     const StatusGeometry g = statusGeometry(ui, r, left, right, size);
-    for (const Rect& d : g.dividers) ui.r().fillRect(d, ui.theme().border);
+    for (const Rect& d : g.dividers) art.flat(d, 0.0f, ui.theme().border);
     ui.pushId("shell.status");
     auto drawItem = [&](const StatusItem& it, const Rect& box, const std::string& shown, const std::string& name) {
         if (shown.empty()) return;
@@ -943,6 +954,7 @@ void EditorShell::drawOverlays(UIContext& ui, const std::vector<shell::Menu>& me
 }
 
 bool EditorShell::splitter(UIContext& ui, const std::string& name, const Rect& r, bool vertical, float& value, float minV, float maxV, float sign) {
+    HudArt art(ui.r(), ui.app().resources());
     InputManager& in = ui.input();
     const float old = value;
     bool hovered = false;
@@ -976,12 +988,12 @@ bool EditorShell::splitter(UIContext& ui, const std::string& name, const Rect& r
     const bool lit = hovered || focus || dragging_ == name;
     const float t = lit ? std::max(2.0f, ui.s(3)) : std::max(1.0f, ui.s(1));
     const Rect line = vertical ? Rect{r.center().x - t * 0.5f, r.y, t, r.h} : Rect{r.x, r.center().y - t * 0.5f, r.w, t};
-    ui.r().fillRect(line, lit ? ui.theme().accent.withAlphaF(dragging_ == name ? 0.9f : 0.6f) : ui.theme().border);
+    art.flat(line, 0.0f, lit ? ui.theme().accent.withAlphaF(dragging_ == name ? 0.9f : 0.6f) : ui.theme().border);
     // A grip in its middle: three dots.
     const Vec2 c = r.center();
     for (int k = -1; k <= 1; ++k) {
         const Vec2 p = vertical ? Vec2{c.x, c.y + k * ui.s(7)} : Vec2{c.x + k * ui.s(7), c.y};
-        ui.r().fillCircle(p, ui.s(lit ? 2.2f : 1.6f), lit ? ui.theme().accent : ui.theme().textDim.withAlphaF(0.6f));
+        art.dot(p, ui.s(lit ? 2.2f : 1.6f), lit ? ui.theme().accent : ui.theme().textDim.withAlphaF(0.6f));
     }
     return value != old;
 }

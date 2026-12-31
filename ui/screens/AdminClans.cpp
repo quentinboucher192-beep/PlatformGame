@@ -1,4 +1,6 @@
 #include "ui/widgets/CosmicFrame.h"
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "ui/screens/AdminClans.h"
 
 #include <algorithm>
@@ -128,7 +130,8 @@ void AdminClans::draw(const Rect& in) {
 
 void AdminClans::drawRow(const Json& c, const Rect& row) {
     UIContext& ui = g_.ui;
-    ui.r().fillRoundedRect(row, ui.s(8), Color{18, 26, 50, 235});
+    HudArt art(ui.r(), ui.app().resources());
+    art.panel(row, ui.s(8), Color{18, 26, 50, 235});
     const std::string id = jstr(c, "id");
     // The actions at the right first; the columns stop before them.
     UIContext::ButtonStyle st;
@@ -176,6 +179,7 @@ void AdminClans::drawRow(const Json& c, const Rect& row) {
 
 void AdminClans::drawModal() {
     UIContext& ui = g_.ui;
+    HudArt art(ui.r(), ui.app().resources());
     ui.dim(Color{2, 4, 12, 175});
     const bool rename = mode_ == Mode::Rename;
     const std::string who = clans::tagged(jstr(target_, "name"), jstr(target_, "tag"));
@@ -188,7 +192,7 @@ void AdminClans::drawModal() {
     const float h = ui.s(80) + th + ui.s(16) + fieldsH + ui.s(34) + ui.s(76);
     Rect box{(ui.screenW() - w) * 0.5f, (ui.screenH() - h) * 0.5f, w, h};
     cframe::panel(ui, box, true, 18);
-    ui.r().drawRoundedRect(box, ui.s(18), rename ? ui.theme().accent.withAlphaF(0.55f) : ui.theme().danger, ui.s(1.5f));
+    art.rim(box, ui.s(18), rename ? ui.theme().accent.withAlphaF(0.55f) : ui.theme().danger, ui.s(1.5f));
     ui.pushId("admin/clans/modal");
     const float x = box.x + ui.s(30);
     cell(ui, rename ? "Renommer un clan" : "Dissoudre un clan", {x, box.y + ui.s(40)}, 26, tw, ui.theme().text, FontFace::Title);

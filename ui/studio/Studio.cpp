@@ -12,6 +12,8 @@
 #include <cstring>
 #include <ctime>
 
+#include "engine/core/Application.h"
+#include "engine/rendering/HudArt.h"
 #include "engine/core/FileUtil.h"
 #include "engine/core/I18n.h"
 #include "engine/input/InputManager.h"
@@ -718,14 +720,13 @@ void Studio::sendImage(const std::string& uid, const std::vector<uint8_t>& png) 
 // ------------------------------------------------------------------ small widgets
 
 bool Studio::chip(const std::string& name, const Rect& r, const std::string& text, bool selected, bool enabled, Color accent) {
-    Renderer& rr = ui_.r();
+    HudArt art(g_.app.renderer(), g_.app.resources());
     bool hovered = false;
     const bool clicked = ui_.hotspot(name, r, &hovered) && enabled;
     const bool focused = ui_.focused(name);
     const Color acc = accent.a ? accent : kAccent;
-    rr.fillRoundedRect(r, r.h * 0.5f, selected ? kSel : Color{10, 17, 36, 160});
-    rr.drawRoundedRect(r, r.h * 0.5f, selected ? acc : (hovered || focused) ? acc.withAlpha(200) : (accent.a ? accent : kBorder),
-                       std::max(1.0f, ui_.s(selected || focused ? 2.0f : 1.0f)));
+    art.panel(r, r.h * 0.5f, selected ? kSel : Color{10, 17, 36, 160});
+    art.rim(r, r.h * 0.5f, selected ? acc : (hovered || focused) ? acc.withAlpha(200) : (accent.a ? accent : kBorder), std::max(1.0f, ui_.s(selected || focused ? 2.0f : 1.0f)));
     const float fs = ui_.fitFont(text, selected ? FontFace::Bold : FontFace::Body, fz(ui_, 13.0f), r.w - ui_.s(12), 0.6f);
     ui_.label(text, r.center(), fs, !enabled ? kDim : selected ? Color::white() : (accent.a ? accent : kSub), Align::Center,
               selected ? FontFace::Bold : FontFace::Body, VAlign::Middle);
@@ -744,7 +745,7 @@ bool Studio::smallButton(const std::string& name, const Rect& r, const std::stri
 }
 
 bool Studio::check(const std::string& name, const Rect& r, const std::string& text, bool& value) {
-    Renderer& rr = ui_.r();
+    HudArt art(g_.app.renderer(), g_.app.resources());
     bool hovered = false;
     const bool clicked = ui_.hotspot(name, r, &hovered);
     if (clicked) {
@@ -752,13 +753,13 @@ bool Studio::check(const std::string& name, const Rect& r, const std::string& te
         g_.uiSound("ui_move", 0.4f);
     }
     const bool focused = ui_.focused(name);
-    if (focused || hovered) rr.fillRoundedRect(r, ui_.s(6), kSel.withAlpha(140));
+    if (focused || hovered) art.panel(r, ui_.s(6), kSel.withAlpha(140));
     const float box = std::min(r.h - ui_.s(8), ui_.s(14));
     const Rect b{r.x + ui_.s(4), r.center().y - box * 0.5f, box, box};
-    rr.drawRoundedRect(b, ui_.s(3), value ? kAccent : kDim, std::max(1.0f, ui_.s(1.5f)));
+    art.rim(b, ui_.s(3), value ? kAccent : kDim, std::max(1.0f, ui_.s(1.5f)));
     if (value) {
-        rr.drawLine({b.x + box * 0.2f, b.y + box * 0.55f}, {b.x + box * 0.42f, b.y + box * 0.78f}, kAccent, std::max(1.5f, ui_.s(2)));
-        rr.drawLine({b.x + box * 0.42f, b.y + box * 0.78f}, {b.x + box * 0.82f, b.y + box * 0.25f}, kAccent, std::max(1.5f, ui_.s(2)));
+        art.line({b.x + box * 0.2f, b.y + box * 0.55f}, {b.x + box * 0.42f, b.y + box * 0.78f}, std::max(1.5f, ui_.s(2)), kAccent);
+        art.line({b.x + box * 0.42f, b.y + box * 0.78f}, {b.x + box * 0.82f, b.y + box * 0.25f}, std::max(1.5f, ui_.s(2)), kAccent);
     }
     fitLabel(ui_, text, {b.right() + ui_.s(6), r.center().y}, 13, r.right() - b.right() - ui_.s(8), value ? kAccent : kSub);
     return clicked;
@@ -766,7 +767,7 @@ bool Studio::check(const std::string& name, const Rect& r, const std::string& te
 
 bool Studio::slider(const std::string& name, const Rect& r, const std::string& label, int& value, int minV, int maxV, int step,
                     const std::string& valueText) {
-    Renderer& rr = ui_.r();
+    HudArt art(g_.app.renderer(), g_.app.resources());
     InputManager& in = ui_.input();
     bool hovered = false;
     ui_.hotspot(name, r, &hovered);
@@ -797,9 +798,9 @@ bool Studio::slider(const std::string& name, const Rect& r, const std::string& l
     const bool changed = v != value;
     value = v;
     const float k = static_cast<float>(v - minV) / static_cast<float>(std::max(1, maxV - minV));
-    rr.fillRoundedRect(track, track.h * 0.5f, kField);
-    rr.fillRoundedRect({track.x, track.y, std::max(track.h, track.w * k), track.h}, track.h * 0.5f, kAccent);
-    if (focused || hovered || dragSlider_ == id) rr.drawRoundedRect(track.expanded(ui_.s(3)), track.h, kAccent.withAlpha(150), std::max(1.0f, ui_.s(1)));
+    art.panel(track, track.h * 0.5f, kField);
+    art.panel({track.x, track.y, std::max(track.h, track.w * k), track.h}, track.h * 0.5f, kAccent);
+    if (focused || hovered || dragSlider_ == id) art.rim(track.expanded(ui_.s(3)), track.h, kAccent.withAlpha(150), std::max(1.0f, ui_.s(1)));
     return changed;
 }
 
@@ -821,9 +822,9 @@ void Studio::tip(const std::string& name, const Rect& r, const std::string& titl
 }
 
 void Studio::drawTip() {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     if (!tipSeen_) tipHover_.clear();
     if (tipKey_.empty()) return;
-    Renderer& rr = ui_.r();
     const float pad = ui_.s(10), maxW = ui_.s(300);
     const float tfs = fz(ui_, 13.5f), dfs = fz(ui_, 13.0f);
     const float titleW = std::min(maxW, ui_.text().measure(tipTitle_, FontFace::Bold, ui_.s(tfs)).x);
@@ -841,15 +842,16 @@ void Studio::drawTip() {
     }
     y = std::clamp(y, ui_.s(8), ui_.screenH() - h - ui_.s(8));
     const Rect box{x, y, w, h};
-    rr.fillRoundedRect(box, ui_.s(8), kTip);
-    rr.drawRoundedRect(box, ui_.s(8), kAccent, std::max(1.0f, ui_.s(1)));
+    art.panel(box, ui_.s(8), kTip);
+    art.rim(box, ui_.s(8), kAccent, std::max(1.0f, ui_.s(1)));
     fitLabel(ui_, tipTitle_, {x + pad, y + pad + th * 0.4f}, 13.5f, w - 2 * pad, kText, Align::Left, FontFace::Bold);
     if (!tipDetail_.empty()) ui_.labelWrapped(tipDetail_, {x + pad, y + pad + th - ui_.s(2)}, w - 2 * pad, dfs, kDim);
 }
 
 void Studio::drawSection(const Rect& r) {
-    ui_.r().fillRoundedRect(r, ui_.s(12), kPanel);
-    ui_.r().drawRoundedRect(r, ui_.s(12), kBorder, std::max(1.0f, ui_.s(1)));
+    HudArt art(g_.app.renderer(), g_.app.resources());
+    art.panel(r, ui_.s(12), kPanel);
+    art.rim(r, ui_.s(12), kBorder, std::max(1.0f, ui_.s(1)));
 }
 
 float Studio::sectionTitle(const std::string& t, float x, float y, float w) {
@@ -858,24 +860,25 @@ float Studio::sectionTitle(const std::string& t, float x, float y, float w) {
 }
 
 void Studio::drawChecker(const Rect& r, float cell) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& rr = ui_.r();
-    rr.fillRect(r, kCheckB);
+    art.flat(r, 0.0f, kCheckB);
     cell = std::max(4.0f, cell);
     rr.pushClip(r);
     int row = 0;
     for (float y = r.y; y < r.bottom(); y += cell, ++row) {
         int col = row & 1;
         for (float x = r.x; x < r.right(); x += cell, ++col)
-            if (col & 1) rr.fillRect({x, y, cell, cell}, kCheckA);
+            if (col & 1) art.flat({x, y, cell, cell}, 0.0f, kCheckA);
     }
     rr.popClip();
 }
 
 void Studio::drawSwatch(const Rect& r, Px c, bool selected) {
-    Renderer& rr = ui_.r();
+    HudArt art(g_.app.renderer(), g_.app.resources());
     if (c.a < 255) drawChecker(r, r.h * 0.5f);
-    rr.fillRoundedRect(r, ui_.s(5), Color{c.r, c.g, c.b, c.a});
-    if (selected) rr.drawRoundedRect(r.expanded(ui_.s(2)), ui_.s(6), Color::white(), std::max(1.5f, ui_.s(2)));
+    art.panel(r, ui_.s(5), Color{c.r, c.g, c.b, c.a});
+    if (selected) art.rim(r.expanded(ui_.s(2)), ui_.s(6), Color::white(), std::max(1.5f, ui_.s(2)));
 }
 
 // ------------------------------------------------------------------ drawing
@@ -1017,7 +1020,7 @@ void Studio::drawTopBar(const Rect& r) {
 // ------------------------------------------------------------------ explorer
 
 void Studio::drawExplorer(const Rect& r) {
-    Renderer& rr = ui_.r();
+    HudArt art(g_.app.renderer(), g_.app.resources());
     drawSection(r);
     ui_.pushId("explorer");
     const float pad = ui_.s(12);
@@ -1133,12 +1136,12 @@ void Studio::drawExplorer(const Rect& r) {
             collapsed_[k] = !collapsed_[k];
             if (k < kDocKinds) selKind_ = k;
         }
-        if (hovered || ui_.focused("g" + std::to_string(k))) rr.fillRoundedRect(row, ui_.s(6), kSel.withAlpha(120));
+        if (hovered || ui_.focused("g" + std::to_string(k))) art.panel(row, ui_.s(6), kSel.withAlpha(120));
         const bool open = !collapsed_[k] || (!q.empty() && k < kDocKinds);
         const Vec2 c{row.x + ui_.s(10), row.center().y};
         const float s = ui_.s(4.5f);
-        if (open) rr.fillTriangle({c.x - s, c.y - s * 0.6f}, {c.x + s, c.y - s * 0.6f}, {c.x, c.y + s * 0.8f}, kText);
-        else rr.fillTriangle({c.x - s * 0.6f, c.y - s}, {c.x - s * 0.6f, c.y + s}, {c.x + s * 0.8f, c.y}, kText);
+        if (open) art.spike({c.x, c.y - s * 0.6f}, {c.x, c.y + s * 0.8f}, 2.0f * s, kText);
+        else art.spike({c.x - s * 0.6f, c.y}, {c.x + s * 0.8f, c.y}, 2.0f * s, kText);
         const std::string n = count >= 0 ? std::to_string(count) : std::string();
         const float nw = n.empty() ? 0.0f : ui_.text().measure(n, FontFace::Body, ui_.s(fz(ui_, 14))).x + ui_.s(8);
         fitLabel(ui_, title, {row.x + ui_.s(22), row.center().y}, 14.5f, row.w - ui_.s(26) - nw, k == selKind_ ? kAccent : kText, Align::Left, FontFace::Bold);
@@ -1167,15 +1170,15 @@ void Studio::drawExplorer(const Rect& r) {
             if (active()) selKey_ = "o:" + active()->doc.uid;
         }
         const bool isActive = active() && e.key == "o:" + active()->doc.uid;
-        if (isActive || selected) rr.fillRoundedRect(row, ui_.s(6), kSelRow);
-        else if (hovered || ui_.focused(e.key)) rr.fillRoundedRect(row, ui_.s(6), kSel.withAlpha(120));
+        if (isActive || selected) art.panel(row, ui_.s(6), kSelRow);
+        else if (hovered || ui_.focused(e.key)) art.panel(row, ui_.s(6), kSel.withAlpha(120));
         const float sw = ui_.s(10);
         drawSwatch({row.x + ui_.s(8), row.center().y - sw * 0.5f, sw, sw}, e.a);
         drawSwatch({row.x + ui_.s(8) + sw + ui_.s(4), row.center().y - sw * 0.5f, sw, sw}, e.b);
         float nx = row.x + ui_.s(8) + 2 * sw + ui_.s(10);
         float right = row.right() - ui_.s(6);
         if (e.dirty) {
-            rr.fillCircle({right - ui_.s(4), row.center().y}, ui_.s(3.5f), kWarm);
+            art.dot({right - ui_.s(4), row.center().y}, ui_.s(3.5f), kWarm);
             right -= ui_.s(14);
         }
         const std::string tag = e.archived ? "archivée" : e.draft ? "brouillon" : e.image ? "image" : "";
@@ -1202,7 +1205,7 @@ void Studio::drawExplorer(const Rect& r) {
             const Rect row{tree.x + ui_.s(10), ty, tw - ui_.s(10), rowH};
             bool hovered = false;
             if (ui_.hotspot("res" + std::to_string(k), row, &hovered)) showReserve_[k] = !showReserve_[k];
-            if (hovered || ui_.focused("res" + std::to_string(k))) rr.fillRoundedRect(row, ui_.s(6), kSel.withAlpha(120));
+            if (hovered || ui_.focused("res" + std::to_string(k))) art.panel(row, ui_.s(6), kSel.withAlpha(120));
             fitLabel(ui_, showReserve_[k] ? "Réserve du jeu (masquer)" : "+ " + std::to_string(nres) + " autres · réserve du jeu", {row.x + ui_.s(8), row.center().y}, 13,
                      row.w - ui_.s(12), kDim);
             ty += rowH;
@@ -1217,13 +1220,13 @@ void Studio::drawExplorer(const Rect& r) {
             ty += rowH;
             bool hovered = false;
             const bool clicked = ui_.hotspot(id, row, &hovered);
-            if (hovered || ui_.focused(id)) rr.fillRoundedRect(row, ui_.s(6), kSel.withAlpha(120));
+            if (hovered || ui_.focused(id)) art.panel(row, ui_.s(6), kSel.withAlpha(120));
             float right = row.right() - ui_.s(4);
             if (badge > 0) {
                 const std::string b = std::to_string(badge) + (badge > 1 ? " nouvelles" : " nouvelle");
                 const float bw = ui_.text().measure(b, FontFace::Bold, ui_.s(fz(ui_, 11.5f))).x + ui_.s(12);
                 const Rect pill{right - bw, row.center().y - ui_.s(9), bw, ui_.s(18)};
-                rr.fillRoundedRect(pill, pill.h * 0.5f, kWarm);
+                art.panel(pill, pill.h * 0.5f, kWarm);
                 ui_.label(b, pill.center(), fz(ui_, 11.5f), Color{26, 18, 0, 255}, Align::Center, FontFace::Bold, VAlign::Middle);
                 right = pill.x - ui_.s(6);
             }
@@ -1304,6 +1307,7 @@ void Studio::drawExplorer(const Rect& r) {
 // ------------------------------------------------------------------ tabs
 
 void Studio::drawTabs(const Rect& r) {
+    HudArt art(g_.app.renderer(), g_.app.resources());
     Renderer& rr = ui_.r();
     ui_.pushId("tabs");
     const float plusW = ui_.s(32), gap = ui_.s(4);
@@ -1339,11 +1343,11 @@ void Studio::drawTabs(const Rect& r) {
             closeTab(i, false);
             break;
         }
-        rr.fillRoundedRect(tab, ui_.s(8), act ? Color{19, 29, 58, 255} : Color{12, 19, 40, 255});
-        rr.drawRoundedRect(tab, ui_.s(8), act ? kAccent : (hovered || ui_.focused(id)) ? kAccent.withAlpha(150) : kBorder, std::max(1.0f, ui_.s(act ? 1.5f : 1.0f)));
+        art.panel(tab, ui_.s(8), act ? Color{19, 29, 58, 255} : Color{12, 19, 40, 255});
+        art.rim(tab, ui_.s(8), act ? kAccent : (hovered || ui_.focused(id)) ? kAccent.withAlpha(150) : kBorder, std::max(1.0f, ui_.s(act ? 1.5f : 1.0f)));
         float right = cross.x;
         if (d.dirty) {
-            rr.fillCircle({right - ui_.s(5), tab.center().y}, ui_.s(3.5f), kWarm);
+            art.dot({right - ui_.s(5), tab.center().y}, ui_.s(3.5f), kWarm);
             right -= ui_.s(14);
         }
         {
@@ -1354,8 +1358,8 @@ void Studio::drawTabs(const Rect& r) {
         const Vec2 c = cross.center();
         const float s = ui_.s(4);
         const Color cc = ui_.mouseOver(cross) ? kText : kDim;
-        rr.drawLine({c.x - s, c.y - s}, {c.x + s, c.y + s}, cc, std::max(1.2f, ui_.s(1.6f)));
-        rr.drawLine({c.x - s, c.y + s}, {c.x + s, c.y - s}, cc, std::max(1.2f, ui_.s(1.6f)));
+        art.line({c.x - s, c.y - s}, {c.x + s, c.y + s}, std::max(1.2f, ui_.s(1.6f)), cc);
+        art.line({c.x - s, c.y + s}, {c.x + s, c.y - s}, std::max(1.2f, ui_.s(1.6f)), cc);
         tip(id, tab, d.doc.name, std::string(kindName(d.doc.kind)) + (d.dirty ? " · non enregistrée (•)" : "") + " · Ctrl+W ferme l'onglet");
     }
     rr.popClip();
@@ -1365,8 +1369,8 @@ void Studio::drawTabs(const Rect& r) {
     const Vec2 c = plus.center();
     const float s = ui_.s(6);
     const Color pc = hovered || ui_.focused("plus") ? kAccent : kDim;
-    rr.drawLine({c.x - s, c.y}, {c.x + s, c.y}, pc, std::max(1.5f, ui_.s(2)));
-    rr.drawLine({c.x, c.y - s}, {c.x, c.y + s}, pc, std::max(1.5f, ui_.s(2)));
+    art.line({c.x - s, c.y}, {c.x + s, c.y}, std::max(1.5f, ui_.s(2)), pc);
+    art.line({c.x, c.y - s}, {c.x, c.y + s}, std::max(1.5f, ui_.s(2)), pc);
     tip("plus", plus, std::string(kNewNames[std::clamp(selKind_, 0, kDocKinds - 1)]) + " · Ctrl+N");
     ui_.popId();
 }
