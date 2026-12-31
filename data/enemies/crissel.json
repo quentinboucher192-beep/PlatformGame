@@ -53,7 +53,8 @@
       ],
       "knockback": 140,
       "hitEffect": "rock_shatter",
-      "sound": "sounds/spore_spit.wav"
+      "sound": "sounds/spore_spit.wav",
+      "stun": 0.3
     }
   ],
   "powers": {

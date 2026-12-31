@@ -677,6 +677,7 @@
      "projectile": "pelote_pollen",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
+     "poison": 3,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
@@ -703,6 +704,7 @@
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "outremondeDes": 2,
+     "poison": 3,
      "des": 2,
      "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
@@ -868,6 +870,7 @@
      "duration": 1.5,
      "projectileRadius": 4,
      "knockback": 130,
+     "poison": 3,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
@@ -892,6 +895,7 @@
      "projectileRadius": 4,
      "knockback": 130,
      "outremondeDes": 3,
+     "poison": 3,
      "des": 3,
      "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
@@ -1496,6 +1500,7 @@
      "duration": 2.2,
      "knockback": 160,
      "sound": "sounds/lava_rise.wav",
+     "burn": 1.2,
      "des": 0
     }
    ]
@@ -1528,6 +1533,7 @@
      "hitEffect": "burrow_dirt",
      "knockback": 200,
      "sound": "sounds/spore_spit.wav",
+     "poison": 3,
      "des": 0
     }
    ]
@@ -1749,6 +1755,7 @@
      "knockback": 140,
      "hitEffect": "rock_shatter",
      "sound": "sounds/spore_spit.wav",
+     "stun": 0.3,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_sables.json"
     }
@@ -1942,6 +1949,7 @@
      "duration": 0.9,
      "knockback": 200,
      "sound": "sounds/inhale.wav",
+     "stun": 0.3,
      "des": 0
     }
    ]
@@ -3254,8 +3262,7 @@
      "knockback": 130,
      "hitEffect": "hit_spark",
      "sound": "sounds/wisp_teleport.wav",
-     "slow": 0.55,
-     "slowDuration": 1.4,
+     "burn": 1.2,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_ciel.json"
     }
@@ -3645,6 +3652,7 @@
       -20
      ],
      "sound": "sounds/fireball.wav",
+     "burn": 1.2,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_forge.json"
     }
@@ -4023,6 +4031,7 @@
      "projectile": "spore_morille",
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
+     "poison": 3,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
@@ -4053,6 +4062,7 @@
      "hitEffect": "spores",
      "sound": "sounds/spore_spit.wav",
      "outremondeDes": 3,
+     "poison": 3,
      "des": 3,
      "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
@@ -4206,6 +4216,7 @@
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
      "knockback": 160,
+     "poison": 4.5,
      "des": 0
     },
     {
@@ -4222,6 +4233,7 @@
      "attackAnim": "attack",
      "knockback": 160,
      "outremondeDes": 3,
+     "poison": 4.5,
      "des": 3
     }
    ]
@@ -4403,6 +4415,7 @@
      "slow": 0.55,
      "slowDuration": 1.5,
      "knockback": 150,
+     "poison": 3,
      "des": 0
     },
     {
@@ -4421,6 +4434,7 @@
      "slowDuration": 2.2,
      "knockback": 150,
      "outremondeDes": 2,
+     "poison": 3,
      "des": 2
     }
    ]
@@ -4713,8 +4727,7 @@
      "spread": 80,
      "knockback": 190,
      "sound": "sounds/prism.wav",
-     "slow": 0.55,
-     "slowDuration": 1.4,
+     "burn": 1.2,
      "des": 0
     }
    ]
@@ -4776,6 +4789,7 @@
      "duration": 0.8,
      "radius": 26,
      "knockback": 160,
+     "poison": 3,
      "des": 0
     }
    ]
@@ -4932,6 +4946,7 @@
      "projectileRadius": 5,
      "knockback": 220,
      "sound": "sounds/boomerang_throw.wav",
+     "burn": 1.2,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_ciel.json"
     }
@@ -6104,6 +6119,7 @@
      "knockback": 120,
      "hitEffect": "hit_spark",
      "sound": "sounds/story_tick.wav",
+     "burn": 1.2,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_forge.json"
     }
@@ -6437,6 +6453,7 @@
      "spread": 88,
      "knockback": 160,
      "projectile": "spore_vesse",
+     "poison": 3,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     },
@@ -6458,6 +6475,7 @@
      "knockback": 160,
      "projectile": "spore_vesse",
      "outremondeDes": 3,
+     "poison": 3,
      "des": 3,
      "projectileSheet": "animations/outremonde_projectiles_racines_tirs.json"
     }
@@ -6773,6 +6791,7 @@
      "radius": 14,
      "duration": 0.3,
      "knockback": 130,
+     "burn": 1.2,
      "des": 0
     }
    ]

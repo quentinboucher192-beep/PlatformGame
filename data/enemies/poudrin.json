@@ -52,7 +52,8 @@
       ],
       "projectileRadius": 5,
       "knockback": 220,
-      "sound": "sounds/boomerang_throw.wav"
+      "sound": "sounds/boomerang_throw.wav",
+      "burn": 1.2
     }
   ],
   "powers": {

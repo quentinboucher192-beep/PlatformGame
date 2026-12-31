@@ -395,8 +395,10 @@ créatures ordinaires (ni boss, ni monture) dans le même sens : des tirs ×1,5 
 tir qui suit reste plus lent que Nova), des ruées 30 % plus vives, une détection ×1,5, une poursuite plus rapide et moins de
 temps mort entre deux attaques ; l'annonce de chaque attaque ne change pas. Selon la profondeur de la région, un cœur de
 plus au corps à corps dès la Forge noyée, et pour les tirs isolés et le contact dès les Cavernes de cristal (la distance au
-Seuil multiplie ensuite le tout comme avant). Quelques créatures par région ralentissent (la glu, le sable, le givre…) ou
-paralysent un instant (l'impact d'une onde au sol ou d'un bond) ; celles qui ne faisaient qu'appeler, maudire ou geler le
+Seuil multiplie ensuite le tout comme avant). Quelques créatures par région ralentissent (la glu, le sable, le givre…),
+paralysent un instant (une onde au sol, un bond, la note de sel, l'onde de marée), empoisonnent (les spores et le pollen des
+Racines et des Jardins) ou brûlent (les étincelles et la fonte de la Forge, le feu follet du Ciel, le plasma des Cavernes, le
+soleil des Nuages) ; celles qui ne faisaient qu'appeler, maudire ou geler le
 sol ont reçu une vraie attaque. Seules la cupule (qui fuit) et le tuteur (le totem) ne se battent toujours pas.
 
 | Créature | Rôle dans le monde | Ce qu'elle demande au joueur |

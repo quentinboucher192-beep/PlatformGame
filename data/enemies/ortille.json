@@ -40,7 +40,8 @@
       "attackAnim": "attack",
       "slow": 0.55,
       "slowDuration": 1.5,
-      "knockback": 150
+      "knockback": 150,
+      "poison": 3.0
     },
     {
       "id": "ortie_brulante",
@@ -57,7 +58,8 @@
       "slow": 0.4,
       "slowDuration": 2.2,
       "knockback": 150,
-      "outremondeDes": 2
+      "outremondeDes": 2,
+      "poison": 3.0
     }
   ],
   "powers": {

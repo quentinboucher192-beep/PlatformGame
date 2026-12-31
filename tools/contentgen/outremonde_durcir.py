@@ -14,8 +14,9 @@ chaque région restent la base ; cette passe les règle tous dans le même sens 
 * plus de dégâts dans les régions profondes (`PROFONDEUR`, l'ordre du monde) : à partir de la Forge, les coups au corps à
   corps (mêlée, ruée, charge, piqué, bond, onde au sol…) font un cœur de plus ; à partir des Cavernes de cristal, les tirs
   isolés aussi, et le contact ; la distance au Seuil multiplie ensuite le tout comme avant (outremondeForces, × 1 à × 2) ;
-* des effets selon la région (`EFFETS`) : le ralentissement passe par les tirs, la mêlée, les ruées et les rayons ; la
-  paralysie, par l'impact d'une onde au sol ou d'un bond (Enemy::slam), le seul coup du moteur qui la porte aujourd'hui ;
+* des effets selon la région (`EFFETS`, `AFFLICTIONS`) : le ralentissement et la paralysie ; depuis la simulation 57, le
+  poison (les Racines, les Jardins) et la brûlure (la Forge, le feu follet du Ciel, le plasma des Cavernes, le soleil des
+  Nuages), que portent les tirs comme les coups ;
 * une vraie attaque pour celles qui ne faisaient qu'appeler, maudire ou geler le sol (`AJOUTS`), avec leurs propres images.
 
 La Cité des engrenages bat la mesure (un temps vaut 0,4 s) : ses attentes restent sur la demi-mesure (0,2 s).
@@ -50,7 +51,7 @@ def stun(s):
     return dict(stun=s)
 
 
-# Par créature : l'effet, et les types d'attaque qui le portent (les variantes plus loin du Seuil comprises).
+# Par créature : l'effet (de quoi se dégager à temps : ralentir, paralyser), et les types d'attaque qui le portent (les variantes plus loin du Seuil comprises).
 EFFETS = {
     # Les Racines : la glu, la liane, la feuille qui colle ; l'onde de souche et le bond du gland qui sonnent.
     "lierrette": (SLOW, {"projectile"}), "volubile": (SLOW, {"spread"}), "rossolis": (SLOW_FORT, {"melee"}),
@@ -71,15 +72,38 @@ EFFETS = {
     "stridule": (stun(0.4), {"leap"}),
     # Le Cœur : le battement qui sonne, la valve qui serre.
     "pulsine": (stun(0.4), {"slam"}), "valvule": (SLOW, {"ring"}),
-    # Le Ciel des épaves : l'ancre qui tombe, le feu follet qui glace.
-    "ancrelle": (stun(0.45), {"slam"}), "lanterneau": (SLOW, {"projectile"}),
-    # Les Cavernes : la druse qui retombe, la lentille qui éblouit, le plasma qui retient.
-    "drusard": (stun(0.4), {"slam"}), "lentillard": (SLOW, {"laser"}), "plasmide": (SLOW, {"ring"}),
+    # Le Ciel des épaves : l'ancre qui tombe (le feu follet brûle : AFFLICTIONS).
+    "ancrelle": (stun(0.45), {"slam"}),
+    # Les Cavernes : la druse qui retombe, la lentille qui éblouit (le plasma brûle : AFFLICTIONS).
+    "drusard": (stun(0.4), {"slam"}), "lentillard": (SLOW, {"laser"}),
     # Les Jardins : la fleur-ressort qui retombe, la pluie qui monte, les graines qui collent.
     "ressorelle": (stun(0.35), {"leap"}), "bruinelle": (SLOW, {"spread"}), "pendeloque": (SLOW, {"arc"}),
     # L'Archipel : la lune qui pèse, l'hameçon qui retient.
     "geodelune": (SLOW_FORT, {"lunge"}), "hameconne": (SLOW, {"projectile"}),
 }
+
+
+# Simulation 57 (le moteur des boss plus durs, game/gameplay/Afflictions.h) : le poison (un cœur toutes les 2 s, jamais le
+# dernier) et la brûlure (un cœur toutes les 0,75 s, l'eau l'éteint) ; la paralysie passe désormais aussi par les tirs et les
+# coups au contact. Une créature d'ici en remplace l'effet d'avant (le feu follet brûle au lieu de glacer).
+POISON = dict(poison=3.0)
+POISON_FORT = dict(poison=4.5)
+BRULURE = dict(burn=1.2)
+AFFLICTIONS = {
+    # Les Racines : l'ortie, les spores, la vesse, la pelote de pollen, la bouche qui digère.
+    "ortille": (POISON, {"melee"}), "morillon": (POISON, {"arc"}), "brumille": (POISON, {"spiral"}),
+    "vesseloup": (POISON, {"ring"}), "bourdonne": (POISON, {"projectile"}), "nepenthe": (POISON_FORT, {"melee"}),
+    # Les Jardins : le pollen qui marque, la racine qui court.
+    "pollinaire": (POISON, {"missile"}), "courtiliere": (POISON, {"tracker"}),
+    # La Forge : les étincelles, la fonte, la scorie.
+    "tenaillon": (BRULURE, {"spread"}), "lingotiere": (BRULURE, {"arc"}), "coulaile": (BRULURE, {"perch"}),
+    # Le Ciel : le feu follet, le tonnelet qui éclate. Les Cavernes : le plasma. Les Nuages : le rayon de soleil.
+    "lanterneau": (BRULURE, {"projectile"}), "poudrin": (BRULURE, {"arc"}), "plasmide": (BRULURE, {"ring"}),
+    "zebrelle": (BRULURE, {"sunbeam"}),
+    # Une paralysie portée par un tir, là où la région n'en avait aucune : la note de sel, l'onde de marée.
+    "crissel": (stun(0.3), {"spread"}), "densette": (stun(0.3), {"ring"}),
+}
+_EFFETS_REMPLACES = ("slow", "slowDuration")
 
 
 def _attaque(id, name, type, damage, range, telegraph, active, recover, cooldown, tele, anim, **kw):
@@ -135,6 +159,7 @@ def durcir(d, region):
     cite = region == "cite"
     d["attacks"] = list(d.get("attacks", [])) + [dict(a) for a in AJOUTS.get(d["id"], [])]
     effet, porteurs = EFFETS.get(d["id"], (None, ()))
+    mal, malades = AFFLICTIONS.get(d["id"], (None, ()))
     for a in d["attacks"]:
         t = a["type"]
         if t in TIRS and "projectileSpeed" in a:
@@ -159,6 +184,11 @@ def durcir(d, region):
                 a["damage"] = min(3, a["damage"] + 1)
         if effet and t in porteurs:
             a.update(effet)
+        if mal and t in malades:
+            if "burn" in mal:
+                for k in _EFFETS_REMPLACES:
+                    a.pop(k, None)
+            a.update(mal)
     if d["id"] not in PIEGES:
         det = d["detectionRange"]
         d["detectionRange"] = round(min(max(det * 1.5, det + 80), max(det, 640)))
