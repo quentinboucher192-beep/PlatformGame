@@ -538,6 +538,22 @@ def eclats():
             for item in items for o in item["objets"] if o["type"] == "shard" for x, y, w, h in [o["rect"]]}
 
 
+_mecaniques = {}
+
+
+def mecaniques_livrees(G, rid):
+    """The objects of the mechanisms delivered in a room (outremonde_mecaniques_livres.txt), in tiles of the world. The
+    mechanisms are laid after the nooks (outremonde_mecaniques.poser): a nook laid since on their place stops the run
+    (« le mécanisme … livré a quelque chose sur sa place »), so no nook is laid there."""
+    if not _mecaniques:
+        import outremonde_mecaniques
+        _mecaniques.update(outremonde_mecaniques._charger().get("salles", {}))
+        _mecaniques.setdefault("", [])  # read once, even with nothing in it
+    ox, oy = G.SEUIL[0] * G.CW * T, G.SEUIL[1] * G.CH * T
+    return [tuiles([o["rect"][0] + ox, o["rect"][1] + oy] + list(o["rect"][2:]))
+            for item in _mecaniques.get(rid, []) for o in item["objets"] if o["type"] not in CALMES]
+
+
 def poser(G):
     """Les recoins du monde. Rend la liste des passages (metadata.outremonde.passages), à ajouter à ceux des formes."""
     L, rooms = G.L, G.rooms
@@ -577,6 +593,8 @@ def poser(G):
             loc.fill(loc.busy, hx - 3, R.Y0, hx + G.HOLE_W + 3, R.F + 1)
         if R.balise is not None:
             loc.fill(loc.busy, R.balise - 6, R.F - 8, R.balise + 6, R.F)
+        for x0, y0, x1, y1 in mecaniques_livrees(G, rid):  # a mechanism delivered is laid after the nooks: its place kept
+            loc.fill(loc.busy, x0, y0, x1, y1)
         mes = []
         # Delivered first, as they were: nothing may stand on them since.
         for item in salles.get(rid, []):
@@ -943,6 +961,8 @@ def poser_plus(G, salles, neuf, out):
             loc.fill(loc.busy, hx - 3, R.Y0, hx + G.HOLE_W + 3, R.F + 1)
         if R.balise is not None:
             loc.fill(loc.busy, R.balise - 6, R.F - 8, R.balise + 6, R.F)
+        for x0, y0, x1, y1 in mecaniques_livrees(G, rid):  # a mechanism delivered is laid after the nooks: its place kept
+            loc.fill(loc.busy, x0, y0, x1, y1)
         for item in salles.get(rid, []):  # every nook laid (both lots), its run-up and its slab kept clear
             x, F, w = item["place"]
             reserver(loc, item["forme"], x + sx, F + sy, w, item.get("double"))
