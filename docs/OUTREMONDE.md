@@ -1882,8 +1882,9 @@ recoins livrés sont posés tels quels, puis camouflés comme les nouveaux. Seul
 ses côtés ouverts et la Boussole des secrets. Les pierres prennent aussi le décor (`decorTop`) de la roche choisie, et la
 matière de la région quand aucune roche n'est proche. L'intérieur, qui se verrait de côté, est caché par une façade : un mur
 secret (2.174 : un `solid` `collision: false`, `secret: true`, dessiné comme la roche et transparent quand Nova est
-derrière) sur chaque chambre, de la roche du coffret, id `facade_<x>_<y>` (aucun `o<N>` ne glisse). Encore visibles : la
-rigole de la Boule, la dalle du Ressort (ouverte au ciel, sans façade).
+derrière) sur chaque chambre, de la roche du coffret, id `facade_<x>_<y>` (aucun `o<N>` ne glisse). La rigole de la Boule
+(`om_gouttiere`) porte aussi `camoufle` : elle n'est pas dessinée tant qu'aucune Boule n'y a roulé. Encore visible : la dalle
+du Ressort (ouverte au ciel, sans façade), une plateforme de la roche de la salle.
 
 **Salles cachées accrochées (2.245)** (`outremonde_secrets.cachees` et `amenager`) : avant les murs, `cachees(G)` demande
 à `G.accrocher_cachee(salle, côté)` (session Grand monde) des cases de roche contre le mur ouest ou est des salles de

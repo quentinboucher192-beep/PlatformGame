@@ -785,6 +785,8 @@ def camoufler(G, avant, passages=()):
         if o["type"] in BARRIERES:
             props["camoufle"] = True
             n[0] += 1
+        elif o["type"] == "om_gouttiere":  # the Boule's run-up: not drawn until a Boule has rolled on it (2.243, Camouflage)
+            o.setdefault("props", {})["camoufle"] = True
         elif o["type"] == "solid" and props.get("material") == PIERRE and id(o) in matiere:
             props["material"] = matiere[id(o)]["material"]
             if "decorTop" in matiere[id(o)]:  # and its decor: the crust, the moss of the room's own rock
