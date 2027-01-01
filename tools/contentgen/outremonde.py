@@ -107,6 +107,8 @@ import outremonde_sables_boss  # noqa: E402  (1er janvier : les neuf autres boss
 import outremonde_ciel_boss  # noqa: E402  (1er janvier : les neuf autres boss du Ciel des épaves)
 import outremonde_ciel_faune  # noqa: E402  (ses douze créatures de la seconde vague ; ses créatures plus vives)
 import outremonde_sables_creatures  # noqa: E402  (1er janvier : douze créatures de plus aux Sables creux)
+import outremonde_galeries_boss  # noqa: E402  (1er janvier : les neuf autres boss des Galeries de poussière)
+import outremonde_galeries_faune  # noqa: E402  (1er janvier : douze créatures de plus aux Galeries de poussière)
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
@@ -3094,7 +3096,7 @@ def main():
                             ("ciel", ciel() + outremonde_ciel_faune.tous() + [amiral_fantome()] + outremonde_ciel_boss.tous()),
                             ("cristal", cristal() + [le_prisme()] + outremonde_cristal_creatures.tous() + outremonde_cristal_boss.tous()),
                             ("jardins", jardins() + [jardinier_renverse()]),
-                            ("galeries", galeries() + [tisseur_poussiere()])):
+                            ("galeries", galeries() + outremonde_galeries_faune.toutes() + [tisseur_poussiere()] + outremonde_galeries_boss.tous())):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":
