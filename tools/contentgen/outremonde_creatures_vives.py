@@ -30,6 +30,7 @@ vives »."""
 OUVERTES = {"racines", "conduits", "sables", "forge", "lacs", "nuages"}
 OUVERTES |= {"jardins"}  # 1er janvier : le bestiaire définitif des Jardins à l'envers (prêts à ouvrir)
 OUVERTES |= {"cristal"}  # 1er janvier : les Cavernes de cristal, prêtes à ouvrir (leurs vingt créatures)
+OUVERTES |= {"coeur"}  # 1er janvier : le Cœur, prêt à ouvrir (ses vingt créatures)
 SANS_BOND = {"cupule", "tuteur", "perlaguet", "belladone", "virevolte"}
 SANS_BOND |= {"refletin"}  # 1er janvier : l'écho de Nova refait son chemin, il ne choisit aucune attaque
 # 1er janvier : les tirs qui montent des Jardins à l'envers (la bruine, la bave, l'arrosoir) gardent leur visée : partis à

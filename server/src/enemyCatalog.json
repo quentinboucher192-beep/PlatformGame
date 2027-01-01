@@ -73,6 +73,10 @@
    "name": "Arrosette"
   },
   {
+   "id": "artere_vive",
+   "name": "L'Artère vive"
+  },
+  {
    "id": "ash_wing",
    "name": "Aile de cendre"
   },
@@ -115,6 +119,14 @@
   {
    "id": "bardane",
    "name": "Bardane"
+  },
+  {
+   "id": "batteline",
+   "name": "Batteline"
+  },
+  {
+   "id": "battoir",
+   "name": "Battoir"
   },
   {
    "id": "bavelle",
@@ -167,6 +179,10 @@
   {
    "id": "bouc_meteore",
    "name": "Le Bouc-Météore"
+  },
+  {
+   "id": "bouclette",
+   "name": "Bouclette"
   },
   {
    "id": "bouillonne",
@@ -257,6 +273,10 @@
    "name": "Le Cabestan"
   },
   {
+   "id": "caillot",
+   "name": "Le Caillot"
+  },
+  {
    "id": "canonnet",
    "name": "Canonnet"
   },
@@ -279,6 +299,10 @@
   {
    "id": "cetoine",
    "name": "Cétoine"
+  },
+  {
+   "id": "chambre_close",
+   "name": "La Chambre close"
   },
   {
    "id": "chandelier",
@@ -391,6 +415,10 @@
   {
    "id": "cordelier",
    "name": "Cordelier"
+  },
+  {
+   "id": "cordelle",
+   "name": "Cordelle"
   },
   {
    "id": "cornebrume",
@@ -721,6 +749,10 @@
    "name": "Écussonne"
   },
   {
+   "id": "effilure",
+   "name": "Effilure"
+  },
+  {
    "id": "ember_mite",
    "name": "Braisite"
   },
@@ -889,6 +921,10 @@
    "name": "Fumerose"
   },
   {
+   "id": "fuselle",
+   "name": "Fuselle"
+  },
+  {
    "id": "fusetoile",
    "name": "Fusétoile"
   },
@@ -903,6 +939,10 @@
   {
    "id": "gaffeline",
    "name": "Gaffeline"
+  },
+  {
+   "id": "ganglion",
+   "name": "Ganglion"
   },
   {
    "id": "geode_mere",
@@ -939,6 +979,10 @@
   {
    "id": "glandin",
    "name": "Glandin"
+  },
+  {
+   "id": "globuline",
+   "name": "Globuline"
   },
   {
    "id": "gloop",
@@ -997,12 +1041,20 @@
    "name": "Le Grand Gui"
   },
   {
+   "id": "grand_noeud",
+   "name": "Le Grand Nœud"
+  },
+  {
    "id": "grand_piston",
    "name": "Le Grand Piston"
   },
   {
    "id": "grande_phalene",
    "name": "La Grande Phalène"
+  },
+  {
+   "id": "grande_valve",
+   "name": "La Grande Valve"
   },
   {
    "id": "gravilune",
@@ -1051,6 +1103,10 @@
   {
    "id": "grue_noyee",
    "name": "La Grue noyée"
+  },
+  {
+   "id": "grumelle",
+   "name": "Grumelle"
   },
   {
    "id": "guepine",
@@ -1441,6 +1497,10 @@
    "name": "Navetine"
   },
   {
+   "id": "navette_or",
+   "name": "La Navette d'or"
+  },
+  {
    "id": "nebulin",
    "name": "Nébulin"
   },
@@ -1569,6 +1629,10 @@
    "name": "Piqueciel"
   },
   {
+   "id": "plaquette",
+   "name": "Plaquette"
+  },
+  {
    "id": "plasmeduse",
    "name": "Plasméduse"
   },
@@ -1665,6 +1729,10 @@
    "name": "Redite"
   },
   {
+   "id": "redite_mere",
+   "name": "La Redite-Mère"
+  },
+  {
    "id": "refletin",
    "name": "Reflétin"
   },
@@ -1739,6 +1807,10 @@
   {
    "id": "sabordeur",
    "name": "Sabordeur"
+  },
+  {
+   "id": "saignee",
+   "name": "Saignée"
   },
   {
    "id": "sainte_barbe",
@@ -1993,6 +2065,14 @@
    "name": "Treillade"
   },
   {
+   "id": "tresseuse",
+   "name": "La Tresseuse"
+  },
+  {
+   "id": "tressin",
+   "name": "Tressin"
+  },
+  {
    "id": "tricephale",
    "name": "Tricéphale"
   },
@@ -2035,6 +2115,10 @@
   {
    "id": "veilleur_eclipse",
    "name": "Le Veilleur d'éclipse"
+  },
+  {
+   "id": "ventricule",
+   "name": "Le Ventricule"
   },
   {
    "id": "ver_conduits",

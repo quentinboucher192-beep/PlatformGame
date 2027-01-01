@@ -1,0 +1,102 @@
+{
+  "format": "cosmic.enemy",
+  "id": "battoir",
+  "name": "Battoir",
+  "description": "Un petit cœur de pierre chair sur deux pattes courtes : il frappe le sol à chaque battement (le choc paralyse), et son pouls part en anneau.",
+  "family": "heavy",
+  "animation": "animations/battoir.json",
+  "size": [
+    18,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 2,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 255,
+  "attackRange": 130,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pouls_du_battoir",
+      "name": "Pouls",
+      "type": "ring",
+      "damage": 1,
+      "range": 140,
+      "telegraph": 0.8,
+      "active": 1.0,
+      "recover": 0.6,
+      "cooldown": 1.66,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 270,
+      "radius": 130,
+      "spread": 80,
+      "knockback": 170,
+      "sound": "sounds/golem_slam.wav"
+    },
+    {
+      "id": "coup_de_battoir",
+      "name": "Coup de battoir",
+      "type": "slam",
+      "damage": 2,
+      "range": 80,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_frappe",
+      "attackAnim": "frappe",
+      "projectileSpeed": 324,
+      "knockback": 220,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.4
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.5
+  },
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 0.3
+      },
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#e070ff",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

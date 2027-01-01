@@ -1,0 +1,20 @@
+{
+  "texture": "sprites/enemies/redite_mere.png",
+  "frameWidth": 88,
+  "frameHeight": 100,
+  "pivot": [44, 100],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "durations": [0.25, 0.12, 0.18, 0.25, 0.18, 0.3], "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 8, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.12, 0.14, 0.14, 0.14], "loop": false},
+    "attack": {"row": 3, "count": 5, "durations": [0.04, 0.06, 0.08, 0.1, 0.1], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_fondu": {"row": 4, "count": 4, "durations": [0.14, 0.16, 0.18, 0.18], "loop": false},
+    "fondu": {"row": 5, "count": 5, "durations": [0.1, 0.12, 0.1, 0.1, 0.1], "loop": false},
+    "telegraph_souvenir": {"row": 6, "count": 4, "durations": [0.14, 0.16, 0.18, 0.18], "loop": false},
+    "souvenir": {"row": 7, "count": 4, "fps": 10, "loop": true, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 8, "count": 3, "durations": [0.18, 0.22, 0.24], "loop": false},
+    "roar": {"row": 9, "count": 6, "fps": 8, "loop": false},
+    "hurt": {"row": 10, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 11, "count": 6, "durations": [0.12, 0.14, 0.16, 0.2, 0.24, 0.4], "loop": false}
+  }
+}

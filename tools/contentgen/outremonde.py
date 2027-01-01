@@ -2868,7 +2868,14 @@ def coeur():
                     radius=130, spread=80, knockback=170, sound="sounds/golem_slam.wav")],
               movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=180, attack_range=120,
               lose=250, preferred=0, score=220, drops=[energy(0.4)], light=ORCHID, radius=32),
-    ]
+    ] + _coeur_plus()
+
+
+def _coeur_plus():
+    """1er janvier : les douze créatures de plus et les neuf boss de plus du Cœur (leurs modules)."""
+    import outremonde_coeur_boss
+    import outremonde_coeur_faune
+    return outremonde_coeur_faune.faune() + outremonde_coeur_boss.tous()
 
 
 # ====================================================================== le gardien du cœur
@@ -2901,14 +2908,21 @@ def coeur_lui_meme():
              "gouttes", projectile="goutte_coeur", projectileSpeed=60, gravity=260, count=8, spread=60, stagger=0,
              rainHeight=110, lead=0, projectileRadius=6, knockback=160, warningEffect="eruption_warning_spore",
              hitEffect="spores", sound="sounds/boss_roar.wav"),
+        # 1er janvier : le boss le plus dur de l'Outremonde vient au corps à corps : ses huit racines serrent (le poison de
+        # outremonde_boss_durs), et il fonce sur Nova d'un bout à l'autre de sa chambre.
+        _atk("etreinte_des_racines", "Étreinte des huit racines", "melee", 2, 96, 0.6, 0.3, 0.7, 2.0, "telegraph_battement",
+             "battement", knockback=290, sound="sounds/golem_slam.wav"),
+        _atk("ruee_du_coeur", "Ruée du Cœur", "charge", 2, 460, 0.7, 0.8, 1.0, 3.6, "telegraph_battement", "battement",
+             minRange=100, lungeSpeed=320, knockback=290, sound="sounds/dash.wav"),
     ]
-    first = ["battement", "pouls", "fils_tendus", "gouttes_de_coeur"]
-    second = ["battement", "pouls", "ronde_des_huit_grande", "noeuds", "echo"]
-    third = ["battement", "pouls", "fils_tendus", "gouttes_de_coeur", "ronde_des_huit_grande", "noeuds", "echo"]
+    first = ["battement", "pouls", "fils_tendus", "gouttes_de_coeur", "etreinte_des_racines"]
+    second = ["battement", "pouls", "ronde_des_huit_grande", "noeuds", "echo", "etreinte_des_racines", "ruee_du_coeur"]
+    third = ["battement", "pouls", "fils_tendus", "gouttes_de_coeur", "ronde_des_huit_grande", "noeuds", "echo",
+             "etreinte_des_racines", "ruee_du_coeur"]
     d = enemy("coeur_lui_meme", "Le Cœur lui-même",
               "Le cœur du monde caché, debout sur ses huit racines tressées, une de chaque fil que Nova a trouvé. Il bat "
               "deux fois, et tout l'Outremonde bat avec lui.",
-              "miniboss", [72, 84], 120, attacks, movement="guard", speed=44, chase=1.25, contact=2, knockback=1,
+              "miniboss", [72, 84], 140, attacks, movement="guard", speed=44, chase=1.25, contact=2, knockback=1,
               detect=360, attack_range=140, lose=2000, preferred=150, mult={"charge_shot": 1.2, "impulse": 1.2},
               score=9000, drops=[health(1.0), energy(1.0)], light=ORCHID, radius=120,
               sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
