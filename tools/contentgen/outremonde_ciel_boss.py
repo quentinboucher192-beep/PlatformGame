@@ -83,17 +83,17 @@ def _deux(nom1, nom2, texte, attaques, light1, light2):
 
 # ------------------------------------------------------------------------------------------------------- les champions
 def figure_proue():
-    atk = [
+    atk = [  # (the fall of spars among the first three: no ledge is safe from it)
         _atk("eperonnage", "Éperonnage", "lunge", 2, 200, 0.6, 0.3, 0.6, 1.8, *CLASSIC, lungeSpeed=400, lead=0.6,
              knockback=300, sound="sounds/story_stone.wav"),
-        _atk("echardes", "Échardes", "spread", 1, 440, 0.6, 0.25, 0.5, 2.4, "telegraph_echardes", "echardes",
-             count=5, spread=50, projectileSpeed=360, lead=0.5, origin=[18, -40], knockback=140, **CLOU),
         _atk("plongeon_de_proue", "Plongeon de proue", "leap", 2, 560, 0.6, 1.4, 0.6, 3.6, "telegraph_plongeon", "plongeon",
              minRange=70, projectileSpeed=280, lead=0.9, leapTime=0.7, knockback=280, sound="sounds/golem_slam.wav",
              **POUDRE),
         _atk("chute_de_vergues", "Chute de vergues", "skyfall", 2, 1800, 0.6, 0.6, 0.5, 4.2, "telegraph_vergues", "vergues",
              count=2, duration=0.9, radius=30, projectileSpeed=340, projectileRadius=10, burstInterval=0.4,
              knockback=300, sound="sounds/story_stone.wav"),
+        _atk("echardes", "Échardes", "spread", 1, 440, 0.6, 0.25, 0.5, 2.4, "telegraph_echardes", "echardes",
+             count=5, spread=50, projectileSpeed=360, lead=0.5, origin=[18, -40], knockback=140, **CLOU),
     ]
     return _bete("figure_proue", "La Figure de proue", "LA FIGURE DE PROUE, SIRÈNE DE L'AMIRAL",
                  "La sirène de bois sculptée sous le beaupré du vaisseau amiral, arrachée à sa proue quand il a sombré : elle "
@@ -128,11 +128,12 @@ def voile_spectre():
 
 def cabestan():
     atk = [
-        _atk("coup_de_barre", "Coup de barre", "lunge", 2, 180, 0.6, 0.25, 0.7, 1.8, *CLASSIC, lungeSpeed=380, lead=0.6,
+        _atk("coup_de_barre", "Coup de barre", "lunge", 2, 260, 0.6, 0.25, 0.7, 1.5, *CLASSIC, lungeSpeed=440, lead=0.6,
              knockback=300, sound="sounds/story_tock.wav"),
-        _atk("chaine_balayee", "Chaîne balayée", "sweep", 2, 640, 0.7, 0.4, 0.9, 2.8, "telegraph_chaine", "chaine",
-             count=1, projectileSpeed=360, height=30, burstInterval=1.0, knockback=180, **RAME),
-        _atk("tour_de_cabestan", "Tour de cabestan", "shell", 2, 1600, 0.75, 0.3, 0.5, 6.0, "telegraph_tour", "tour",
+        # (its chain is swung high and comes down on a ledge as well as on the deck)
+        _atk("chaine_balayee", "Chaîne balayée", "arc", 2, 1400, 0.7, 0.3, 0.6, 1.9, "telegraph_chaine", "chaine",
+             count=2, spread=18, projectileSpeed=480, gravity=520, lead=0.8, origin=[0, -30], knockback=180, **RAME),
+        _atk("tour_de_cabestan", "Tour de cabestan", "shell", 2, 1600, 0.75, 0.3, 0.5, 4.6, "telegraph_tour", "tour",
              lungeSpeed=440, bounces=1, duration=1.3, vulnerability=1.5, armor=0.35, knockback=320, weight=0.6,
              sound="sounds/story_stone.wav"),
         _atk("virer_au_cabestan", "Virer au cabestan", "vortex", 1, 640, 0.7, 0.2, 0.7, 6.0, "telegraph_virer", "virer",
@@ -143,7 +144,7 @@ def cabestan():
                  "comme une meule, et sa chaîne vire et te ramène à lui.", [48, 40], 52, atk,
                  _deux("Chaîne tendue", "Chaîne folle", "Le Cabestan s'emballe : sa chaîne te tire vers lui !",
                        [a["id"] for a in atk], LAITON, FOLLET),
-                 LAITON, movement="guard", speed=40, chase=1.4, attack_range=200, preferred=60,
+                 LAITON, movement="guard", speed=60, chase=1.5, attack_range=260, preferred=60,
                  mult={"charge_shot": 1.3})
 
 
@@ -243,10 +244,11 @@ def lanterne_mere():
              knockback=280, sound="sounds/shield_block.wav"),
         _atk("essaim_de_follets", "Essaim de follets", "tracker", 1, 640, 0.7, 0.2, 0.6, 3.6, "telegraph_essaim", "essaim",
              projectileSpeed=300, duration=2.4, radius=12, height=40, knockback=200, **FOLLETS),
+        # (its glass among the first three: it bursts as far as a ledge across the deck)
+        _atk("eclats_de_verre", "Éclats de verre", "spread", 1, 1200, 0.6, 0.25, 0.5, 2.4, "telegraph_eclats", "eclats",
+             projectileSpeed=420, count=5, spread=56, lead=0.5, origin=[0, -44], knockback=140, **FANAL),
         _atk("trait_de_fanal", "Trait de fanal", "laser", 2, 420, 0.8, 1.2, 0.7, 4.2, "telegraph_trait", "trait",
              laserLength=380, sweepDegrees=60, beamWidth=14, color=PALE, origin=[0, -44], sound="sounds/supernova.wav"),
-        _atk("eclats_de_verre", "Éclats de verre", "spread", 1, 440, 0.6, 0.25, 0.5, 2.6, "telegraph_eclats", "eclats",
-             projectileSpeed=380, count=5, spread=56, lead=0.5, origin=[0, -44], knockback=140, **FANAL),
         _atk("couronne_de_follets", "Couronne de follets", "orbit", 1, 110, 0.7, 3.0, 0.8, 4.5, "telegraph_couronne",
              "couronne", count=6, spread=130, radius=62, duration=3.0, knockback=160, **FOLLETS),
     ]
@@ -261,7 +263,8 @@ def lanterne_mere():
 
 def brise_mats():
     atk = [
-        _atk("coup_de_mat", "Coup de mât", "lunge", 2, 200, 0.6, 0.25, 0.7, 1.8, *CLASSIC, lungeSpeed=380, lead=0.6,
+        # (his reach is a whole mast: from 320 px he throws himself at a player who runs, he does not wait for one to come)
+        _atk("coup_de_mat", "Coup de mât", "lunge", 2, 320, 0.6, 0.3, 0.7, 1.8, *CLASSIC, lungeSpeed=480, lead=0.8,
              knockback=320, sound="sounds/golem_slam.wav"),
         _atk("onde_de_pont", "Onde de pont", "ring", 1, 900, 0.6, 0.2, 0.5, 2.6, "telegraph_onde", "onde",
              projectileSpeed=340, radius=420, spread=44, knockback=220, sound="sounds/story_stone.wav", **POUDRE),
@@ -279,7 +282,7 @@ def brise_mats():
                  "charge comme un grain, et les mâts tombent du ciel sur son passage.", [52, 60], 56, atk,
                  _deux("Grain", "Tempête", "Le Brise-Mâts hurle : les mâts tombent, les clous pleuvent !",
                        [a["id"] for a in atk], SUIE, BLANC),
-                 SUIE, movement="guard", speed=40, chase=1.5, attack_range=200, preferred=60,
+                 SUIE, movement="guard", speed=70, chase=1.6, attack_range=320, preferred=60,
                  mult={"impulse": 1.2})
 
 

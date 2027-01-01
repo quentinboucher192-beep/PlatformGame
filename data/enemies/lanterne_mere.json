@@ -71,6 +71,33 @@
       "slowDuration": 1.8
     },
     {
+      "id": "eclats_de_verre",
+      "name": "Éclats de verre",
+      "type": "spread",
+      "damage": 2,
+      "range": 1200,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_eclats",
+      "attackAnim": "eclats",
+      "projectileSpeed": 420,
+      "count": 5,
+      "spread": 56,
+      "lead": 0.5,
+      "origin": [
+        0,
+        -44
+      ],
+      "knockback": 140,
+      "projectile": "eclat_fanal",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shell_shatter.wav"
+    },
+    {
       "id": "trait_de_fanal",
       "name": "Trait de fanal",
       "type": "laser",
@@ -93,33 +120,6 @@
       "sound": "sounds/supernova.wav",
       "slow": 0.5,
       "slowDuration": 1.8
-    },
-    {
-      "id": "eclats_de_verre",
-      "name": "Éclats de verre",
-      "type": "spread",
-      "damage": 2,
-      "range": 440,
-      "telegraph": 0.55,
-      "active": 0.25,
-      "recover": 0.5,
-      "cooldown": 2.6,
-      "telegraphAnim": "telegraph_eclats",
-      "attackAnim": "eclats",
-      "projectileSpeed": 380,
-      "count": 5,
-      "spread": 56,
-      "lead": 0.5,
-      "origin": [
-        0,
-        -44
-      ],
-      "knockback": 140,
-      "projectile": "eclat_fanal",
-      "gravity": 0,
-      "projectileRadius": 4,
-      "hitEffect": "hit_spark",
-      "sound": "sounds/shell_shatter.wav"
     },
     {
       "id": "couronne_de_follets",
@@ -192,7 +192,7 @@
         "attacks": [
           "coup_de_fanal",
           "essaim_de_follets",
-          "trait_de_fanal"
+          "eclats_de_verre"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -206,8 +206,8 @@
         "attacks": [
           "coup_de_fanal",
           "essaim_de_follets",
-          "trait_de_fanal",
           "eclats_de_verre",
+          "trait_de_fanal",
           "couronne_de_follets"
         ],
         "speedMultiplier": 1.35,
