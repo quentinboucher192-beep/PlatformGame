@@ -90,6 +90,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bosses import _atk  # noqa: E402
 from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
 import outremonde_nuages_boss  # noqa: E402  (2.240: the bosses of the Mer de nuages, their own module)
+import outremonde_nuages_seigneurs  # noqa: E402  (1er janvier : six seigneurs du ciel de plus aux Nuages)
+import outremonde_nuages_faune  # noqa: E402  (1er janvier : douze créatures de plus aux Nuages)
 from outremonde_durcir import durcir  # noqa: E402  (30 décembre : les créatures ordinaires, plus dangereuses)
 import outremonde_boss_durs  # noqa: E402  (simulation 57 : les gardiens et champions, bien plus durs)
 
@@ -3075,7 +3077,7 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
                             ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
-                            ("lacs", lacs() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
+                            ("lacs", lacs() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_faune.tous() + outremonde_nuages_boss.en_jeu() + outremonde_nuages_seigneurs.tous()),
                             ("ciel", ciel() + [amiral_fantome()]),
                             ("cristal", cristal() + [le_prisme()]), ("jardins", jardins() + [jardinier_renverse()]),
                             ("galeries", galeries() + [tisseur_poussiere()])):

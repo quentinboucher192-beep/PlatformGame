@@ -1,0 +1,81 @@
+{
+  "format": "cosmic.enemy",
+  "id": "arcelet",
+  "name": "Arcelet",
+  "description": "Une petite anguille aux couleurs de l'arc-en-ciel. Elle se tend, puis son rayon balaie le ciel devant elle et brûle.",
+  "family": "flying",
+  "animation": "animations/arcelet.json",
+  "size": [
+    26,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 55,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 390,
+  "attackRange": 250,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 102,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "rayon_d_arcelet",
+      "name": "Rayon d'arcelet",
+      "type": "laser",
+      "damage": 1,
+      "range": 250,
+      "telegraph": 0.8,
+      "active": 0.8,
+      "recover": 0.52,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 190,
+      "sweepDegrees": 50,
+      "color": "#ff9ad0",
+      "beamTexture": "prism",
+      "beamWidth": 8,
+      "knockback": 150,
+      "burn": 1.6
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

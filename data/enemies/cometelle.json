@@ -1,0 +1,84 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cometelle",
+  "name": "Comételle",
+  "description": "Une hirondelle à la queue de comète. Elle pique deux fois sur toi, et derrière elle l'air brûle un moment.",
+  "family": "flying",
+  "animation": "animations/cometelle.json",
+  "size": [
+    20,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 79,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 390,
+  "attackRange": 240,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "above",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 150,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "double_comete",
+      "name": "Double comète",
+      "type": "dive",
+      "damage": 2,
+      "range": 240,
+      "telegraph": 0.65,
+      "active": 0.2,
+      "recover": 0.52,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 546,
+      "count": 2,
+      "radius": 70,
+      "lead": 0.5,
+      "burstInterval": 0.5,
+      "knockback": 160,
+      "trail": "fire",
+      "trailDuration": 1.4,
+      "trailSpacing": 18,
+      "trailDamage": 1
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 240,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc870",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

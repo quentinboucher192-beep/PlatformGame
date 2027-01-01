@@ -1,0 +1,227 @@
+{
+  "format": "cosmic.enemy",
+  "id": "greleur",
+  "name": "Le Grêleur",
+  "description": "Un gros nuage noir de grêle, deux poings de glace pendus sous lui. Il cogne, il grêle, et son haleine gèle les nuages : on y glisse jusqu'au vide.",
+  "family": "miniboss",
+  "animation": "animations/greleur.json",
+  "size": [
+    60,
+    46
+  ],
+  "scale": 1.0,
+  "hp": 110,
+  "contactDamage": 3,
+  "speed": 108,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 560,
+  "attackRange": 460,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "poing_de_grele",
+      "name": "Poing de grêle",
+      "type": "melee",
+      "damage": 3,
+      "range": 80,
+      "telegraph": 0.72,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 1.23,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "knockback": 240,
+      "stun": 0.8,
+      "weight": 2.0
+    },
+    {
+      "id": "averse_de_grele",
+      "name": "Averse de grêle",
+      "type": "rain",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.72,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 320,
+      "count": 6,
+      "spread": 60,
+      "stagger": 0.1,
+      "lead": 0.6,
+      "rainHeight": 140,
+      "knockback": 130,
+      "warningEffect": "eruption_warning_spore",
+      "slow": 0.5,
+      "slowDuration": 2.0,
+      "projectile": "ice_shard",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/freeze.wav"
+    },
+    {
+      "id": "grelons",
+      "name": "Grêlons",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.72,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 300,
+      "lead": 0.85,
+      "count": 3,
+      "spread": 12,
+      "knockback": 140,
+      "projectile": "frost_orb",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/freeze.wav"
+    },
+    {
+      "id": "haleine_givrante",
+      "name": "Haleine givrante",
+      "type": "frost_floor",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.81,
+      "active": 0.4,
+      "recover": 0.6,
+      "cooldown": 11.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "grip": 0.15,
+      "duration": 5.0
+    },
+    {
+      "id": "chute_de_glace",
+      "name": "Chute de glace",
+      "type": "dive",
+      "damage": 3,
+      "range": 480,
+      "telegraph": 0.81,
+      "active": 0.3,
+      "recover": 0.9,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 480,
+      "radius": 120,
+      "count": 1,
+      "burstInterval": 0.6,
+      "lead": 0.8,
+      "knockback": 240,
+      "trail": "ice",
+      "trailDuration": 2.0,
+      "trailSpacing": 18,
+      "trailDamage": 1,
+      "weight": 2.0,
+      "stun": 0.7
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 4000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#a8d8ff",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_nuages.wav",
+    "alert": "sounds/roar_nuages.wav"
+  },
+  "boss": {
+    "title": "LE GRÊLEUR, NUAGE DE GRÊLE",
+    "barColor": "#a8d8ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Le ciel se charge",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "poing_de_grele",
+          "averse_de_grele",
+          "grelons"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#a8d8ff"
+      },
+      {
+        "name": "Le gel",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "poing_de_grele",
+          "averse_de_grele",
+          "grelons",
+          "haleine_givrante"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Grêleur souffle : les nuages gèlent sous tes pieds !",
+        "lightColor": "#eef8ff"
+      },
+      {
+        "name": "La grêle noire",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "poing_de_grele",
+          "averse_de_grele",
+          "grelons",
+          "haleine_givrante",
+          "chute_de_glace"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Grêleur tombe sur toi comme un bloc de glace !",
+        "lightColor": "#ffffff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "nuages"
+}
