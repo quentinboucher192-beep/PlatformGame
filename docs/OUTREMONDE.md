@@ -1350,6 +1350,28 @@ cristal sur le palier de la porte une fois vaincu ; il ne donne rien d'autre. Es
 --ouvrir coeur` — tant que les Cavernes de cristal (rangées 113 à 118) n'existent pas, l'essai pose le Cœur juste sous la
 dernière rangée du monde pour l'y accrocher (jamais livré ainsi : `OUVERTE = True` attend les régions au-dessus de lui).
 
+#### Le Cœur, 1er janvier : dix boss, vingt créatures, 800 salles
+
+Neuf boss de plus (`tools/contentgen/outremonde_coeur_boss.py`), chacun seul dans son arène sous une carapace que trois
+leviers à minuterie mettent à nu (`arene_de_bete`) : les champions Le Grand Nœud (il serre, roule, fouette de ses tresses
+qui collent), L'Artère vive (volante : morsure qui empoisonne, jet de sang qui brûle), La Chambre close (claque de valve,
+bond, cage de fils) et La Navette d'or (volante : elle passe dans la trame et ressort derrière Nova) ; les seigneurs des
+lieux La Grande Valve (sa crue de sang remplit le bas de la salle), Le Caillot (volant : aspiration, nuage qui empoisonne),
+Le Ventricule (double frappe, double onde), La Redite-Mère (ses doubles, ses âmes qui suivent) et La Tresseuse (perles,
+fil d'or qui balaie, cocon). Ils passent par la passe des boss durs (le poison de près, la paralysie de loin). Le Cœur
+lui-même vient désormais au corps à corps (Étreinte des huit racines, Ruée du Cœur) : 250 PV, le plus dur de l'Outremonde.
+
+Douze créatures de plus (`tools/contentgen/outremonde_coeur_faune.py`), vingt en tout, chacune une attaque de près et une
+de loin : au sol le Tressin, la Grumelle, le Battoir, le Ganglion, la Fuselle, la Cordelle ; fixe la Saignée ; dans les
+airs la Plaquette, la Globuline, l'Effilure, la Batteline, la Bouclette. Le Cœur est compté parmi les régions « vives »
+(`outremonde_creatures_vives.py`). Planches : kit `om_kit_coeur` (et `om_kit_coeur_petites`, `om_kit_coeur_sol`,
+`om_kit_coeur_vol`).
+
+Les salles : `GRANDE = 760` (une bande sous la grille, `coeur_2`, `coeur_3`…). Les neuf arènes sont tirées du plan
+(`BOSS`, `_boss_candidates` : les salles d'une case libres, en neuf tranches de l'entrée au fond ; la première où l'arène
+tient la prend), rien n'est réglé pour une salle d'une place absolue. La bande reçoit ses coffres et leurs clés
+(`G.progression_bande`, `BUTINS`) et un étal de Lumen pour environ 110 salles (`etal` 1 du catalogue).
+
 ### L'Archipel des lunes : le bestiaire (30 décembre)
 
 Huit créatures et une gardienne neuve pour l'Archipel des lunes (`"outremonde": "archipel"`), dans leur propre module
