@@ -57,7 +57,7 @@ def orbitelle():
               "Un petit satellite vivant : trois éclats de lune lui tournent autour, puis il les lâche en éventail sur toi.",
               "flying", [20, 20], 4,
               [_atk("tour_d_eclats", "Tour d'éclats", "orbit", 1, 90, 0.7, 2.2, 0.6, 3.0, *CLASSIC, count=3, spread=120,
-                    radius=34, duration=2.2, knockback=150, **ECLATS, **CHOC),
+                    radius=46, duration=2.2, knockback=150, **ECLATS, **CHOC),
                _atk("eventail_d_eclats", "Éventail d'éclats", "spread", 1, 260, 0.55, 0.2, 0.5, 2.4, "telegraph_tir", "tir",
                     projectileSpeed=320, count=3, spread=24, origin=[8, -6], **ECLATS)],
               **_vol(reaction="keepDistance", speed=62, attack_range=240, preferred=100, score=170))

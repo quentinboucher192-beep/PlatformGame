@@ -200,7 +200,7 @@ class K:
         impose = nom == "halte"  # elle vient avec sa balise, on ne la tire pas : ni part, ni distance de variante
         # 2.248 : une bête par variante et par région (champion, seigneur) ; les arènes des Conduits ne répètent pas celles
         # des Racines : ni signature ni part ne les comptent (outremonde_conduits.SALLES_BOSS)
-        arene = nom in ("champion", "seigneur") and self.region(r) == "conduits"
+        arene = nom in ("champion", "seigneur") and self.region(r) in ARENES_PROPRES
         dans = {n for n in self.rooms if self.region(n) == self.region(r) and self.age[n] <= self.age[r]}
         nouvelles = sum(self.age[n] >= 1 for n in dans)
         if any(fiches[n]["type"] == nom for n in self.proches(r, 2) if n in fiches):
@@ -5039,11 +5039,16 @@ SEIGNEURS["sables"] = {1: ("trombe", 30, 18, "cle", True), 2: ("fourmilion", 28,
 # 1er janvier : l'Archipel des lunes à dix boss (tools/contentgen/outremonde_archipel_boss.py) ; leurs arènes sont posées par le
 # module de la région (outremonde_archipel.BOSS), dans les salles qu'il choisit.
 CHAMPION["archipel"] = "bouc_meteore"
-CHAMPIONS["archipel"] = {2: ("mante_eclipse", 30, 18, "coeur", True, True), 3: ("carapace_lune", 28, 15, "cle", False, False),
+CHAMPIONS["archipel"] = {2: ("mante_eclipse", 30, 18, "coeur", True, True), 3: ("carapace_lune", 28, 15, "coeur", False, False),
                          4: ("albatros_orbite", 30, 18, "coeur", True, False)}
 SEIGNEURS["archipel"] = {1: ("mere_marees", 30, 18, "coeur", False), 2: ("veilleur_eclipse", 30, 18, "cle", True),
                          3: ("grand_cometaire", 30, 16, "coeur", False), 4: ("avaleur_astres", 28, 16, "cle", False),
                          5: ("roi_selenite", 28, 18, "coeur", False)}
+# 1er janvier: the regions whose arenas are chosen by their own module's plan (one beast per variant and per region): the
+# rules of the draw that count over the whole world (signature, share: rules 3 and 4) do not judge them. A region of its
+# own module adds itself here (the Archipel des lunes: from the Sables on, the signatures of the catalogue's arenas are
+# all taken twice, and the final pass of the world would refuse every one of its nine arenas).
+ARENES_PROPRES = {"conduits", "archipel"}
 # 1er janvier : le Ciel des épaves à dix boss (tools/contentgen/outremonde_ciel_boss.py) ; leurs arènes sont posées par le module de
 # la région (outremonde_ciel.BOSS), dans les salles qu'il choisit. La Voile-Spectre et l'Albatros volent.
 CHAMPION["ciel"] = "figure_proue"
