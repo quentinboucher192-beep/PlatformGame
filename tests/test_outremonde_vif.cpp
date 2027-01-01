@@ -282,8 +282,13 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"impatiente", 170}, {"belladone", 190}, {"virevolte", 190}, {"bulbille", 210}, {"nepenthe", 220}, {"guepine", 210},
         {"noyelle", 200},   {"cuscute", 210},   {"drageonne", 200}, {"grillonne", 190},
         // the five lords of the Racines (2.232), champions too
-        {"ronciere", 2500}, {"grand_gui", 2500}, {"pleure_seve", 2500}, {"coprin", 2500}, {"lucane", 2500}};
-    CHECK(valeurs.size() == 69);
+        {"ronciere", 2500}, {"grand_gui", 2500}, {"pleure_seve", 2500}, {"coprin", 2500}, {"lucane", 2500},
+        // the new creatures of the Sables creux, and their four champions and five lords
+        {"grainier", 110},  {"scarabelle", 200}, {"mirageole", 170}, {"cliquette", 150},   {"entonnelle", 190},   {"lezardune", 180},
+        {"scorpillon", 160}, {"charognette", 170}, {"chapardune", 190}, {"ecaillon", 230},  {"vitrelle", 190},     {"miroitine", 200},
+        {"bousier", 2500},  {"scolopendre", 2500}, {"charognard", 2500}, {"ceraste", 2500}, {"trombe", 2500},    {"fourmilion", 2500},
+        {"obelisque", 2500}, {"fulgurine", 2500}, {"scorpion_ambre", 2500}};
+    CHECK(valeurs.size() == 90);
     // 2.236: the mounts of L'Outremonde, 200 each (tamed, one pays nothing: vif 7), once their world is there.
     for (const char* id : {"cerfrene", "grimpaud", "cirrelle", "ondoyelle"})
         if (const EnemyDefinition* d = content().enemy(id)) CHECK(d->scoreValue == 200);

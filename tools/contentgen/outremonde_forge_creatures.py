@@ -6,7 +6,7 @@ appliquent comme à toute créature de la Forge : la brûlure (outremonde_durcir
 tirs encore plus vifs (outremonde_creatures_vives.py). Leurs tirs partent déjà vite (260 à 340 px/s) : le joueur trouvait
 ceux des créatures trop lents.
 
-Trois vivent dans la lave, là où rien ne vivait : la Bouillonne, la Nagefonte et le Braisillon volent, et le moteur ne
+Trois vivent dans la lave, là où rien ne vivait : la Bullefonte, la Nagefonte et le Braisillon volent, et le moteur ne
 brûle que ce qui marche (game/gameplay/entities/HazardEntities.cpp) ; tools/levelgen/outremonde_forge.py les pose dans les
 salles noyées, sous la surface, que Nova traverse en combinaison.
 Leurs planches : tools/assetgen/characters/outremonde_<id>.py (kit om_kit_forge2)."""
@@ -21,7 +21,7 @@ FONTE = dict(projectile="goutte_fonte", projectileRadius=5, hitEffect="fire_burs
 BRAISE = dict(projectile="ember", gravity=0, projectileRadius=4, hitEffect="fire_burst", sound="sounds/fireball.wav")
 
 # Dans l'ordre où la Forge les montre : les trois de la lave d'abord (outremonde_forge.py, LAVE_VIVE), puis celles des îles.
-LAVE_VIVE = ["bouillonne", "nagefonte", "braisillon"]
+LAVE_VIVE = ["bullefonte", "nagefonte", "braisillon"]
 ILES = ["fondelle", "machelot", "enclumot", "rivelame", "coquefer", "tuyaulin"]
 AIRS = ["cendreuse", "crochetier"]
 
@@ -30,8 +30,8 @@ def _c(id, name, desc, family, size, hp, attacks, light=SLAG, **kw):
     return enemy(id, name, desc, family, size, hp, attacks, light=light, radius=24, drops=list(ENERGIE), **kw)
 
 
-def bouillonne():
-    return _c("bouillonne", "Bouillonne",
+def bullefonte():
+    return _c("bullefonte", "Bullefonte",
               "Une bulle de lave qui ne crève jamais : elle monte du fond, gonfle, éclate en gouttes tout autour d'elle et "
               "se reforme aussitôt. Sous la surface, elle te suit.",
               "flying", [22, 22], 4,
@@ -180,5 +180,5 @@ def crochetier():
 
 
 def tous():
-    return [f() for f in (bouillonne, nagefonte, braisillon, fondelle, machelot, enclumot, rivelame, coquefer, tuyaulin,
+    return [f() for f in (bullefonte, nagefonte, braisillon, fondelle, machelot, enclumot, rivelame, coquefer, tuyaulin,
                           cendreuse, crochetier)]

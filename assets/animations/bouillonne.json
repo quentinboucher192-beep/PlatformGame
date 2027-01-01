@@ -1,18 +1,13 @@
 {
   "texture": "sprites/enemies/bouillonne.png",
-  "frameWidth": 56,
-  "frameHeight": 52,
-  "pivot": [28, 40],
+  "frameWidth": 40,
+  "frameHeight": 36,
+  "pivot": [20, 36],
   "clips": {
-    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
-    "walk": {"row": 1, "count": 6, "fps": 9, "loop": true},
-    "telegraph": {"row": 2, "count": 4, "durations": [0.14, 0.16, 0.16, 0.16], "loop": false},
-    "attack": {"row": 3, "count": 5, "durations": [0.05, 0.07, 0.09, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
-    "telegraph_crachat": {"row": 4, "count": 4, "durations": [0.14, 0.16, 0.16, 0.16], "loop": false},
-    "crachat": {"row": 5, "count": 5, "durations": [0.05, 0.07, 0.09, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
-    "recover": {"row": 6, "count": 3, "durations": [0.18, 0.22, 0.24], "loop": false},
-    "roar": {"row": 7, "count": 6, "fps": 8, "loop": false},
-    "hurt": {"row": 8, "count": 2, "fps": 12, "loop": false},
-    "death": {"row": 9, "count": 7, "durations": [0.1, 0.12, 0.12, 0.14, 0.14, 0.2, 0.3], "loop": false}
+    "idle": {"row": 0, "count": 5, "fps": 6, "loop": true},
+    "telegraph": {"row": 1, "count": 4, "durations": [0.14, 0.14, 0.15, 0.17], "loop": false},
+    "attack": {"row": 2, "count": 3, "durations": [0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "hurt": {"row": 3, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 4, "count": 6, "durations": [0.08, 0.1, 0.12, 0.14, 0.2, 0.3], "loop": false}
   }
 }

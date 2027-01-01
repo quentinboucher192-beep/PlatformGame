@@ -1,0 +1,217 @@
+{
+  "format": "cosmic.enemy",
+  "id": "nocturle",
+  "name": "La Nocturle",
+  "description": "Une chouette d'ombre aux yeux de lune pâle. Elle s'efface dans le noir et reparaît sur toi, serres en avant : ses griffes empoisonnent.",
+  "family": "miniboss",
+  "animation": "animations/nocturle.json",
+  "size": [
+    46,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 95,
+  "contactDamage": 3,
+  "speed": 176,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 560,
+  "attackRange": 460,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "serres_d_ombre",
+      "name": "Serres d'ombre",
+      "type": "melee",
+      "damage": 3,
+      "range": 80,
+      "telegraph": 0.72,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "knockback": 220,
+      "poison": 6.0,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "pas_d_eclipse",
+      "name": "Pas d'éclipse",
+      "type": "blink",
+      "damage": 3,
+      "range": 560,
+      "telegraph": 0.72,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "minRange": 80,
+      "radius": 50,
+      "knockback": 240,
+      "poison": 6.0,
+      "projectile": "eclat_lune",
+      "sound": "sounds/teleport_in.wav",
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "plumes_d_ombre",
+      "name": "Plumes d'ombre",
+      "type": "projectile",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.72,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 280,
+      "count": 3,
+      "spread": 24,
+      "homing": 2.0,
+      "homingTime": 1.6,
+      "knockback": 130,
+      "poison": 5.0,
+      "projectile": "feather",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/enemy_shoot.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "doubles_d_eclipse",
+      "name": "Doubles d'éclipse",
+      "type": "mirror",
+      "damage": 0,
+      "range": 800,
+      "telegraph": 0.765,
+      "active": 0.4,
+      "recover": 0.6,
+      "cooldown": 12.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "duration": 7.0,
+      "sound": "sounds/mirror_split.wav"
+    },
+    {
+      "id": "cercle_d_eclipse",
+      "name": "Cercle d'éclipse",
+      "type": "hex",
+      "damage": 0,
+      "range": 420,
+      "telegraph": 0.72,
+      "active": 1.2,
+      "recover": 0.5,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "radius": 64,
+      "curse": 0.7,
+      "duration": 4,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 4000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#b48cff",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_nuages.wav",
+    "alert": "sounds/roar_nuages.wav"
+  },
+  "boss": {
+    "title": "LA NOCTURLE, CHOUETTE D'ÉCLIPSE",
+    "barColor": "#b48cff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "La lune se voile",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "serres_d_ombre",
+          "pas_d_eclipse",
+          "plumes_d_ombre"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#b48cff"
+      },
+      {
+        "name": "L'éclipse",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "serres_d_ombre",
+          "pas_d_eclipse",
+          "plumes_d_ombre",
+          "cercle_d_eclipse"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Nocturle trace un cercle : tes sauts s'alourdissent !",
+        "lightColor": "#e6d8ff"
+      },
+      {
+        "name": "La nuit totale",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "serres_d_ombre",
+          "pas_d_eclipse",
+          "plumes_d_ombre",
+          "cercle_d_eclipse",
+          "doubles_d_eclipse"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Nocturle se dédouble : laquelle est la vraie ?",
+        "lightColor": "#ffffff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "nuages"
+}

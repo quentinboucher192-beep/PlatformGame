@@ -333,6 +333,9 @@
   "animations/outremonde_projectiles_lacs.json": {
    "game/gameplay/Projectile.h": 1
   },
+  "animations/outremonde_projectiles_lacs_boss.json": {
+   "game/gameplay/Projectile.h": 1
+  },
   "animations/outremonde_projectiles_nuages.json": {
    "game/gameplay/Projectile.h": 1
   },
@@ -346,6 +349,9 @@
    "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_projectiles_sables.json": {
+   "game/gameplay/Projectile.h": 1
+  },
+  "animations/outremonde_projectiles_sables_boss.json": {
    "game/gameplay/Projectile.h": 1
   },
   "animations/outremonde_sac.json": {

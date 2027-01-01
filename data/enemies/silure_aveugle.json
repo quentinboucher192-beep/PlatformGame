@@ -1,0 +1,185 @@
+{
+  "format": "cosmic.enemy",
+  "id": "silure_aveugle",
+  "name": "Le Silure aveugle",
+  "description": "Un silure énorme, sans yeux, qui sent chacun de tes pas dans la vase : sa gueule empoisonne, ses barbillons fouettent, et il saute hors de l'eau pour retomber sur toi.",
+  "family": "miniboss",
+  "animation": "animations/silure_aveugle.json",
+  "size": [
+    76,
+    30
+  ],
+  "scale": 1.0,
+  "hp": 85,
+  "contactDamage": 3,
+  "speed": 65,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "gueule_beante",
+      "name": "Gueule béante",
+      "type": "melee",
+      "damage": 3,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "poison": 6.0,
+      "weight": 4.0,
+      "sound": "sounds/shell_shatter.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "coup_de_barbillons",
+      "name": "Coup de barbillons",
+      "type": "lunge",
+      "damage": 3,
+      "range": 200,
+      "telegraph": 0.5,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_barbillons",
+      "attackAnim": "barbillons",
+      "lungeSpeed": 460,
+      "minRange": 0,
+      "knockback": 230,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "saut_hors_de_l_eau",
+      "name": "Saut hors de l'eau",
+      "type": "leap",
+      "damage": 3,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 1.4,
+      "recover": 0.6,
+      "cooldown": 2.73,
+      "telegraphAnim": "telegraph_saut",
+      "attackAnim": "saut",
+      "minRange": 60,
+      "projectileSpeed": 260,
+      "lead": 0.9,
+      "leapTime": 0.75,
+      "knockback": 260,
+      "poison": 4.0,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "vague_de_boue",
+      "name": "Vague de boue",
+      "type": "slam",
+      "damage": 3,
+      "range": 200,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 2.21,
+      "telegraphAnim": "telegraph_vague",
+      "attackAnim": "vague",
+      "projectileSpeed": 300,
+      "knockback": 250,
+      "poison": 4.0,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.25
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#a49d8f",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
+  },
+  "boss": {
+    "title": "LE SILURE AVEUGLE, CELUI QUI SENT TOUT",
+    "barColor": "#a49d8f",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Le fond remue",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "gueule_beante",
+          "coup_de_barbillons",
+          "saut_hors_de_l_eau"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#a49d8f"
+      },
+      {
+        "name": "La vase se lève",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "gueule_beante",
+          "coup_de_barbillons",
+          "saut_hors_de_l_eau",
+          "vague_de_boue"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Silure aveugle fouette la vase : elle déferle sur toi !",
+        "lightColor": "#b8e05a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "lacs"
+}

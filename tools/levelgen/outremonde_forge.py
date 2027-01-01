@@ -858,7 +858,7 @@ def peupler(R, G, m):
 # wave more often. Drawn after the first with their own draw: no creature placed before moves.
 VAGUE_SOL = ("fondelle", "fondelle", "machelot", "machelot", "enclumot", "rivelame", "rivelame", "coquefer", "tuyaulin")
 VAGUE_AIR = ("cendreuse", "crochetier", "braisillon")
-VAGUE_LAVE = ("bouillonne", "nagefonte", "nagefonte", "braisillon")
+VAGUE_LAVE = ("bullefonte", "nagefonte", "nagefonte", "braisillon")
 GROS = ("lingotiere", "creusard", "roulebande")
 
 
@@ -904,7 +904,7 @@ def _seconde_vague(R, G, S, pris, larges, petits, air):
 
 
 def _peupler_noyee(R, G, S):
-    """The drowned room: 2 to 4 creatures that swim (the Bouillonne, the Nagefonte, the Braisillon), in the widest
+    """The drowned room: 2 to 4 creatures that swim (the Bullefonte, the Nagefonte, the Braisillon), in the widest
     passages of lava, far from one another; none in a dome of air (where the suit fills again)."""
     rng = random.Random("forge peuple noyee " + R.id)
     veut = min(4, 2 + (R.cases[0] * R.cases[1] > 1) + (rng.random() < 0.5))
