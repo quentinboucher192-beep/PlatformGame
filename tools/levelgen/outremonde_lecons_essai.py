@@ -11,8 +11,8 @@ découpée comme le fait la preuve (outremonde_preuve.Monde.niveau) : passages b
 le pouvoir de la leçon seul. À côté du niveau, <niveau.json>.reperes.json donne les lieux des preuves de la salle, en
 pixels du niveau : {nom de la preuve: {"depart": [x, y], "arrivee": [x, y]}} (les pieds de Nova).
 C'est le niveau que joue tests/test_outremonde_lecons.cpp. Code de sortie 1 si la salle n'a pas pu être bâtie.
-Plusieurs leçons d'un coup (2.249) : un seul monde d'essai, ses salles nouvelles prennent les leçons à tour de rôle
-(OM_LECON="a,b,c") ; le monde entier se génère en une vingtaine de minutes, une fois au lieu d'une par leçon.
+Plusieurs leçons d'un coup (2.249) : un monde d'essai par leçon, générés en même temps (une vingtaine de minutes en tout
+au lieu d'une par leçon). Pas un seul monde pour toutes : les règles 1 et 2 du tirage n'y posent qu'une ou deux épreuves.
 """
 import atexit, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -63,15 +63,12 @@ def bac():
     return d
 
 
-def batir(lecons):
-    """`lecons` : [(pouvoir, style, niveau.json)], bâties dans le même monde d'essai."""
+def batir(pouvoir, style, sortie):
     import outremonde_preuve as preuve
     d = bac()
-    pouvoirs = list(dict.fromkeys(p for p, _, _ in lecons))
     # La première salle d'un type est sa variante la plus simple (règle 9 du tirage) : un autre style se tire avec le style 1.
     # Le monde d'essai, jamais livré, a douze salles de plus que le livré : le plafond d'objets d'un fichier ne le concerne pas.
-    styles = sorted({1} | {v for _, v, _ in lecons})
-    env = {**os.environ, "OM_FORCE": "epreuve_du_pouvoir:" + ",".join(map(str, styles)), "OM_LECON": ",".join(pouvoirs),
+    env = {**os.environ, "OM_FORCE": "epreuve_du_pouvoir:" + ",".join(map(str, sorted({1, style}))), "OM_LECON": pouvoir,
            "COSMIC_OM_BANC_SANS_LIMITE": "1", "PYTHONIOENCODING": "utf-8"}  # Windows : « → » n'existe pas en cp1252 (2.209)
     # 2.217 : ses salles ajoutées refont leurs voisines (r-2_9), qui perdent des éclats gardés : dans la copie seulement.
     r = subprocess.run([sys.executable, d + "/tools/levelgen/outremonde.py", "--preuves", d + "/preuves.json", "--accept-lost"], cwd=d, env=env,
@@ -81,15 +78,11 @@ def batir(lecons):
     with open(WT + "/data/outremonde/outremonde.json", encoding="utf-8") as f:
         livrees = {r["id"] for r in json.load(f)["metadata"]["outremonde"]["rooms"]}  # elles gardent leur leçon (2.200.0)
     with open(d + "/preuves.json", encoding="utf-8") as f:
-        toutes = json.load(f)["salles"]
-    monde = preuve.Monde(d)
-    for pouvoir, style, sortie in lecons:
-        # Une seule leçon : toutes les salles nouvelles l'enseignent ; plusieurs : chaque salle dit la sienne (« lecon »).
-        salles = {k: v for k, v in toutes.items() if v.get("type") == "epreuve_du_pouvoir" and v.get("variante") == style
-                  and k not in livrees and (len(pouvoirs) == 1 or v.get("lecon") == pouvoir)}
-        if not salles:
-            sys.exit("aucune salle n'a reçu la leçon « %s », style %d :\n%s" % (pouvoir, style, r.stdout[-1500:]))
-        decouper(preuve, monde, pouvoir, style, sortie, *sorted(salles.items())[0])
+        salles = {k: v for k, v in json.load(f)["salles"].items()
+                  if v.get("type") == "epreuve_du_pouvoir" and v.get("variante") == style and k not in livrees}
+    if not salles:
+        sys.exit("aucune salle n'a reçu la leçon « %s », style %d :\n%s" % (pouvoir, style, r.stdout[-1500:]))
+    decouper(preuve, preuve.Monde(d), pouvoir, style, sortie, *sorted(salles.items())[0])
 
 
 def decouper(preuve, monde, pouvoir, style, sortie, s, fiche):
@@ -116,7 +109,14 @@ def main():
     a = sys.argv[1:]
     if not a or len(a) % 3 or any(not a[i + 1].isdigit() or (a[i], int(a[i + 1])) not in salles.LECONS for i in range(0, len(a), 3)):
         sys.exit(__doc__)
-    batir([(a[i], int(a[i + 1]), os.path.abspath(a[i + 2])) for i in range(0, len(a), 3)])
+    if len(a) == 3:
+        return batir(a[0], int(a[1]), os.path.abspath(a[2]))
+    enfants = [subprocess.Popen([sys.executable, os.path.abspath(__file__), *a[i:i + 3]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                encoding="utf-8", errors="replace") for i in range(0, len(a), 3)]
+    sorties = [e.communicate()[0] for e in enfants]
+    for e, out in zip(enfants, sorties):
+        print(out, end="")
+    sys.exit(max(e.returncode for e in enfants))
 
 
 if __name__ == "__main__":

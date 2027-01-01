@@ -222,7 +222,9 @@ TEST_CASE("phenix: two attack types of its own, named in French, saved only wher
         if (d->id == "fileciel") continue;  // 2.240: and Le Fileciel its blades (« Fil tendu », a sweep)
         if (d->id == "fauchette") continue;  // 2.240: and the Fauchette of the Jardins à l'envers its blade of petals (a sweep)
         // 2.248, the definitive bestiaries: sunbeams (Tonnant, Obélisque) and sweeps (Grue noyée, Voletine, Serpentarc, Scolopendre).
-        static const std::set<std::string> bestiaires{"tonnant", "obelisque", "grue_noyee", "voletine", "serpentarc", "scolopendre"};
+        // 1er janvier, the bosses of the closed regions: sweeps (Bombyx, Scutigère, Cabestan, Nœud coulant, Métronome).
+        static const std::set<std::string> bestiaires{"tonnant", "obelisque", "grue_noyee", "voletine", "serpentarc", "scolopendre",
+                                                      "bombyx", "scutigere", "cabestan", "noeud_coulant", "metronome"};
         if (bestiaires.contains(d->id)) continue;
         for (const AttackDef& x : d->attacks) CHECK(!x.isPhoenixType());
     }

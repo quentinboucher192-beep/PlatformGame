@@ -2332,7 +2332,6 @@ TRACES_PROUVES = {
     # qu'un récepteur soit atteint à pied, et celui-ci ne se touche que de loin (« HORS D'ATTEINTE » pour le trésor).
 }
 LECONS = {}
-_LECON_TOUR = [0]  # OM_LECON="a,b,c": the rooms of the trial world take the lessons in turn
 
 
 def lecon(pouvoir, style):
@@ -2347,11 +2346,6 @@ def epreuve_du_pouvoir_lecon(K, R, v):
     force = os.environ.get("OM_LECON", "")
     if force and K.age[R.id] < max(K.age.values()):
         force = ""  # a room delivered keeps its lesson (2.200.0): the tree of essai teaches in its own new rooms only
-    if "," in force:  # 2.249, tests: several lessons in one trial world (one generation for all), each new room the next one
-        choix = force.split(",")
-        force = choix[_LECON_TOUR[0] % len(choix)]
-        _LECON_TOUR[0] += 1
-        R.lecon = force  # in the proofs file (outremonde.py --preuves): which lesson the room got
     pouvoir = force or (K.lecon(R) if hasattr(K, "lecon") else None)
     if not pouvoir or (pouvoir == "dash" and v <= 3):
         if v > 3:

@@ -43,8 +43,8 @@ struct Salle {
     float sens = 1.0f;          // de la bouche vers le fond
 };
 
-/// Les leçons de `lecons` (pouvoir, style), bâties par le générateur dans un seul monde d'essai : il se génère en entier, une
-/// vingtaine de minutes, une fois pour toutes (2.249 : une fois par leçon, trois fois, pesait sur le temps de la CI).
+/// Les leçons de `lecons` (pouvoir, style), bâties par le générateur en un appel : un monde d'essai par leçon, générés en même
+/// temps, une vingtaine de minutes en tout (2.249 : l'un après l'autre, trois fois, pesait sur le temps de la CI).
 /// Rend le dossier des niveaux, vide sans python3 (le test est alors sauté, et le dit).
 std::filesystem::path batirTout(const std::vector<std::pair<std::string, int>>& lecons) {
     if (std::system("python3 -c \"import json\" > " COSMIC_OML_NULL " 2>&1") != 0) {
@@ -334,7 +334,7 @@ void leconDuTirCharge(const Salle& s) {
 }
 }  // namespace
 
-TEST_CASE("outremonde lecons: the Shield's, the Wave's and the Charge shot's lessons, built by the room type in one trial world — each gesture played wins the treasure, nothing opens without it") {
+TEST_CASE("outremonde lecons: the Shield's, the Wave's and the Charge shot's lessons, built by the room type in their trial worlds — each gesture played wins the treasure, nothing opens without it") {
     const auto dossier = batirTout({{"shield", 1}, {"wave", 1}, {"charge_shot", 1}});
     leconDuBouclier(batir(dossier, "shield", 1));
     leconDeLOnde(batir(dossier, "wave", 1));
