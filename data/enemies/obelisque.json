@@ -1,0 +1,213 @@
+{
+  "format": "cosmic.enemy",
+  "id": "obelisque",
+  "name": "L'Obélisque",
+  "description": "Une pierre levée couverte de runes qui s'est mise à marcher : ses runes appellent des colonnes de soleil, et elle bascule sur toi de tout son poids.",
+  "family": "miniboss",
+  "animation": "animations/obelisque.json",
+  "size": [
+    40,
+    84
+  ],
+  "scale": 1.0,
+  "hp": 88,
+  "contactDamage": 3,
+  "speed": 49,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 180,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bascule",
+      "name": "Bascule",
+      "type": "slam",
+      "damage": 4,
+      "range": 160,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_bascule",
+      "attackAnim": "bascule",
+      "projectileSpeed": 300,
+      "knockback": 300,
+      "stun": 0.5,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "coup_de_socle",
+      "name": "Coup de socle",
+      "type": "melee",
+      "damage": 3,
+      "range": 54,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "colonnes_de_soleil",
+      "name": "Colonnes de soleil",
+      "type": "sunbeam",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.63,
+      "active": 0.5,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_soleil",
+      "attackAnim": "soleil",
+      "count": 3,
+      "lead": 0.5,
+      "burstInterval": 0.4,
+      "radius": 16,
+      "duration": 0.35,
+      "knockback": 160,
+      "burn": 2.4
+    },
+    {
+      "id": "runes_eclatees",
+      "name": "Runes éclatées",
+      "type": "glyph",
+      "damage": 3,
+      "range": 420,
+      "telegraph": 0.585,
+      "active": 0.4,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_soleil",
+      "attackAnim": "soleil",
+      "count": 4,
+      "spread": 40,
+      "radius": 16,
+      "height": 44,
+      "burstInterval": 0.4,
+      "stagger": 0.1,
+      "duration": 2.2,
+      "knockback": 170,
+      "burn": 2.0
+    },
+    {
+      "id": "rayon_zenithal",
+      "name": "Rayon zénithal",
+      "type": "laser",
+      "damage": 3,
+      "range": 360,
+      "telegraph": 0.675,
+      "active": 0.7,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_soleil",
+      "attackAnim": "soleil",
+      "laserLength": 340,
+      "sweepDegrees": 80,
+      "origin": [
+        6,
+        -76
+      ],
+      "beamWidth": 10,
+      "color": "#ffe08a",
+      "beamTexture": "star",
+      "knockback": 170,
+      "burn": 2.4,
+      "sound": "sounds/laser_fire.wav",
+      "poison": 5.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe08a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_sables.wav",
+    "alert": "sounds/roar_sables.wav"
+  },
+  "boss": {
+    "title": "L'OBÉLISQUE, PIERRE QUI MARCHE",
+    "barColor": "#ffe08a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Pierre levée",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "bascule",
+          "coup_de_socle",
+          "colonnes_de_soleil",
+          "runes_eclatees"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffe08a"
+      },
+      {
+        "name": "Midi",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "bascule",
+          "coup_de_socle",
+          "colonnes_de_soleil",
+          "runes_eclatees",
+          "rayon_zenithal"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Obélisque s'embrase : le soleil de midi tombe de ses runes !",
+        "lightColor": "#ff9a5a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "sables"
+}

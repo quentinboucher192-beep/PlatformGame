@@ -1,0 +1,205 @@
+{
+  "format": "cosmic.enemy",
+  "id": "charognard",
+  "name": "Le Charognard des dunes",
+  "description": "Un vautour d'os blanchi et de plumes sèches qui tourne au-dessus des dunes : il pique en deux temps, lâche ses plumes comme des lames, et soulève le sable d'un battement.",
+  "family": "miniboss",
+  "animation": "animations/charognard.json",
+  "size": [
+    60,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 67,
+  "contactDamage": 3,
+  "speed": 78,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 220,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "serres",
+      "name": "Serres",
+      "type": "melee",
+      "damage": 3,
+      "range": 54,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.1,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "poison": 5.0,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "double_pique",
+      "name": "Double piqué",
+      "type": "dive",
+      "damage": 3,
+      "range": 320,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 560,
+      "count": 2,
+      "radius": 72,
+      "lead": 0.5,
+      "burstInterval": 0.5,
+      "knockback": 240,
+      "sound": "sounds/bat_screech.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "plumes_lames",
+      "name": "Plumes-lames",
+      "type": "spread",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 70,
+      "projectileSpeed": 410,
+      "count": 3,
+      "spread": 22,
+      "bursts": 2,
+      "burstInterval": 0.35,
+      "lead": 0.5,
+      "origin": [
+        10,
+        8
+      ],
+      "knockback": 150,
+      "projectile": "plume_os",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/bat_screech.wav",
+      "poison": 5.0
+    },
+    {
+      "id": "rafale_de_sable",
+      "name": "Rafale de sable",
+      "type": "gust",
+      "damage": 2,
+      "range": 240,
+      "telegraph": 0.675,
+      "active": 2.0,
+      "recover": 0.7,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_rafale",
+      "attackAnim": "rafale",
+      "pull": 150,
+      "duration": 2.0,
+      "burstInterval": 0.5,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 90,
+      "knockback": 160,
+      "projectile": "tourbillon",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/spiral.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#efe4c8",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_sables.wav",
+    "alert": "sounds/roar_sables.wav"
+  },
+  "boss": {
+    "title": "LE CHAROGNARD DES DUNES, AILES D'OS",
+    "barColor": "#efe4c8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Ronde haute",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "serres",
+          "double_pique",
+          "plumes_lames"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#efe4c8"
+      },
+      {
+        "name": "Faim des dunes",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "serres",
+          "double_pique",
+          "plumes_lames",
+          "rafale_de_sable"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Charognard des dunes a faim : il soulève le désert !",
+        "lightColor": "#ffb347"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "sables"
+}
