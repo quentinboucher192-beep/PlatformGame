@@ -1,0 +1,192 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tisonnier",
+  "name": "Le Tisonnier",
+  "description": "Un tisonnier chauffé à blanc qui tient debout tout seul : il passe d'une braise à l'autre sans traverser la salle, et frappe là où tu ne l'attends pas.",
+  "family": "miniboss",
+  "animation": "animations/tisonnier.json",
+  "size": [
+    28,
+    56
+  ],
+  "scale": 1.0,
+  "hp": 69,
+  "contactDamage": 3,
+  "speed": 65,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_tisonnier",
+      "name": "Coup de tisonnier",
+      "type": "melee",
+      "damage": 3,
+      "range": 78,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "sound": "sounds/shield_block.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "pas_de_braise",
+      "name": "Pas de braise",
+      "type": "blink",
+      "damage": 3,
+      "range": 620,
+      "telegraph": 0.63,
+      "active": 0.4,
+      "recover": 1.0,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_pas",
+      "attackAnim": "pas",
+      "minRange": 100,
+      "radius": 52,
+      "knockback": 240,
+      "projectile": "ember",
+      "sound": "sounds/fireball.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "braise_tracante",
+      "name": "Braise traçante",
+      "type": "tracker",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_traque",
+      "attackAnim": "traque",
+      "projectile": "ember",
+      "projectileSpeed": 170,
+      "duration": 2.4,
+      "radius": 12,
+      "height": 40,
+      "hitEffect": "fire_burst",
+      "knockback": 200,
+      "sound": "sounds/fireball.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "spirale_d_etincelles",
+      "name": "Spirale d'étincelles",
+      "type": "spiral",
+      "damage": 2,
+      "range": 300,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph_spirale",
+      "attackAnim": "spirale",
+      "projectileSpeed": 220,
+      "arms": 4,
+      "spread": 14,
+      "burstInterval": 0.22,
+      "duration": 1.8,
+      "origin": [
+        0,
+        -30
+      ],
+      "knockback": 130,
+      "projectile": "etincelle_fer",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shield_block.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE TISONNIER, GARDIEN DES BRAISES",
+    "barColor": "#ff7a3a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Braises",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_tisonnier",
+          "pas_de_braise",
+          "braise_tracante"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ff7a3a"
+      },
+      {
+        "name": "Chauffé à blanc",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_tisonnier",
+          "pas_de_braise",
+          "braise_tracante",
+          "spirale_d_etincelles"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Tisonnier blanchit : ses étincelles tournent en spirale !",
+        "lightColor": "#fff2d0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "forge"
+}

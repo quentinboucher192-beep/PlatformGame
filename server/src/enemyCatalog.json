@@ -169,6 +169,10 @@
    "name": "Clignotin"
   },
   {
+   "id": "cloche_noyee",
+   "name": "La Cloche noyée"
+  },
+  {
    "id": "cocondre",
    "name": "Cocondre"
   },
@@ -205,6 +209,10 @@
    "name": "Coulaile"
   },
   {
+   "id": "coulee_mere",
+   "name": "La Coulée-Mère"
+  },
+  {
    "id": "courtiliere",
    "name": "Courtilière"
   },
@@ -213,12 +221,20 @@
    "name": "Couvain"
   },
   {
+   "id": "crassiere",
+   "name": "La Crassière"
+  },
+  {
    "id": "craterelle",
    "name": "Cratérelle"
   },
   {
    "id": "creusard",
    "name": "Creusard"
+  },
+  {
+   "id": "creuset_roi",
+   "name": "Le Creuset-Roi"
   },
   {
    "id": "crevenue",
@@ -657,6 +673,10 @@
    "name": "Grimpaud"
   },
   {
+   "id": "grue_noyee",
+   "name": "La Grue noyée"
+  },
+  {
    "id": "guepine",
    "name": "Guêpine"
   },
@@ -753,6 +773,10 @@
    "name": "Kraken"
   },
   {
+   "id": "laminoir",
+   "name": "Le Laminoir"
+  },
+  {
    "id": "lanterneau",
    "name": "Lanterneau"
   },
@@ -847,6 +871,10 @@
   {
    "id": "marcotte",
    "name": "Marcotte"
+  },
+  {
+   "id": "marteleur",
+   "name": "Le Marteleur"
   },
   {
    "id": "meandrine",
@@ -1141,6 +1169,10 @@
    "name": "Souffleau"
   },
   {
+   "id": "soufflerie",
+   "name": "La Soufflerie"
+  },
+  {
    "id": "spectre",
    "name": "Spectre de la Liche"
   },
@@ -1183,6 +1215,10 @@
   {
    "id": "tirecoque",
    "name": "Tirecoque"
+  },
+  {
+   "id": "tisonnier",
+   "name": "Le Tisonnier"
   },
   {
    "id": "tisseline",

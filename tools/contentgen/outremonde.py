@@ -92,6 +92,7 @@ from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
 import outremonde_nuages_boss  # noqa: E402  (2.240: the bosses of the Mer de nuages, their own module)
 from outremonde_durcir import durcir  # noqa: E402  (30 décembre : les créatures ordinaires, plus dangereuses)
 import outremonde_boss_durs  # noqa: E402  (simulation 57 : les gardiens et champions, bien plus durs)
+import outremonde_forge_boss  # noqa: E402  (les quatre champions et les cinq seigneurs de la Forge noyée)
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
@@ -3074,7 +3075,7 @@ def amiral_fantome():
 def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + [ver_conduits()]),
-                            ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()]),
+                            ("sables", sables() + [reine_sables()]), ("forge", forge() + [fondeur()] + outremonde_forge_boss.tous()),
                             ("lacs", lacs() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_boss.en_jeu()),
                             ("ciel", ciel() + [amiral_fantome()]),
                             ("cristal", cristal() + [le_prisme()]), ("jardins", jardins() + [jardinier_renverse()]),
