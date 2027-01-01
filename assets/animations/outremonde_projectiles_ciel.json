@@ -10,6 +10,10 @@
     "rafale": {"row": 3, "count": 4, "fps": 14, "loop": true},
     "ancre": {"row": 4, "count": 4, "fps": 14, "loop": true},
     "mitraille": {"row": 5, "count": 4, "fps": 14, "loop": true},
-    "boulet_rame": {"row": 6, "count": 4, "fps": 14, "loop": true}
+    "boulet_rame": {"row": 6, "count": 4, "fps": 14, "loop": true},
+    "plume_suie": {"row": 7, "count": 4, "fps": 14, "loop": true},
+    "goutte_goudron": {"row": 8, "count": 4, "fps": 14, "loop": true},
+    "clou_rouille": {"row": 9, "count": 4, "fps": 14, "loop": true},
+    "eclat_fanal": {"row": 10, "count": 4, "fps": 14, "loop": true}
   }
 }

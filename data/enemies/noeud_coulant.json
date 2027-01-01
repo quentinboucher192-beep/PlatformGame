@@ -1,0 +1,189 @@
+{
+  "format": "cosmic.enemy",
+  "id": "noeud_coulant",
+  "name": "Le Nœud-Coulant",
+  "description": "Un nœud de haubans goudronnés qui a pris vie dans la mâture d'une épave : il fouette, te ramène à lui, et son filet de cordages t'enferme avec lui.",
+  "family": "miniboss",
+  "animation": "animations/noeud_coulant.json",
+  "size": [
+    48,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 86,
+  "contactDamage": 3,
+  "speed": 57,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_fouet",
+      "name": "Coup de fouet",
+      "type": "lunge",
+      "damage": 4,
+      "range": 200,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 400,
+      "lead": 0.6,
+      "knockback": 280,
+      "sound": "sounds/story_chain.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "cordage_balaye",
+      "name": "Cordage balayé",
+      "type": "sweep",
+      "damage": 4,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.4,
+      "recover": 0.9,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_cordage",
+      "attackAnim": "cordage",
+      "count": 1,
+      "projectileSpeed": 360,
+      "height": 30,
+      "burstInterval": 1.0,
+      "knockback": 180,
+      "projectile": "goutte_goudron",
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "poison": 5.0,
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "noeud_serre",
+      "name": "Nœud serré",
+      "type": "vortex",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_noeud",
+      "attackAnim": "noeud",
+      "pull": 130,
+      "duration": 2.4,
+      "knockback": 240,
+      "sound": "sounds/story_chain.wav"
+    },
+    {
+      "id": "filet_de_haubans",
+      "name": "Filet de haubans",
+      "type": "cage",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 7.5,
+      "telegraphAnim": "telegraph_filet",
+      "attackAnim": "filet",
+      "duration": 3.4,
+      "radius": 110,
+      "height": 120,
+      "knockback": 200,
+      "projectileSpeed": 260,
+      "burstInterval": 0.45,
+      "projectile": "goutte_goudron",
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 96
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_ciel.wav",
+    "alert": "sounds/roar_ciel.wav"
+  },
+  "boss": {
+    "title": "LE NŒUD-COULANT, GRÉEMENT DES PENDUS DU CIEL",
+    "barColor": "#5ff0d8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Cordage lâche",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_fouet",
+          "cordage_balaye",
+          "noeud_serre"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e8c060"
+      },
+      {
+        "name": "Cordage tendu",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_fouet",
+          "cordage_balaye",
+          "noeud_serre",
+          "filet_de_haubans"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Nœud-Coulant se resserre : son filet t'enferme !",
+        "lightColor": "#5ff0d8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "ciel"
+}

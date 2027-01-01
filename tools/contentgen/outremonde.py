@@ -104,6 +104,7 @@ import outremonde_forge_creatures  # noqa: E402  (ses onze créatures ordinaires
 import outremonde_cristal_boss  # noqa: E402  (1er janvier : les quatre champions et les cinq seigneurs des Cavernes de cristal)
 import outremonde_cristal_creatures  # noqa: E402  (1er janvier : ses douze créatures ordinaires de la seconde vague)
 import outremonde_sables_boss  # noqa: E402  (1er janvier : les neuf autres boss des Sables creux)
+import outremonde_ciel_boss  # noqa: E402  (1er janvier : les neuf autres boss du Ciel des épaves)
 import outremonde_sables_creatures  # noqa: E402  (1er janvier : douze créatures de plus aux Sables creux)
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
@@ -3089,8 +3090,9 @@ def main():
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + outremonde_conduits_faune.faune() + [ver_conduits()] + outremonde_conduits_boss.boss()),
                             ("sables", sables() + outremonde_sables_creatures.toutes() + [reine_sables()] + outremonde_sables_boss.tous()), ("forge", forge() + outremonde_forge_creatures.tous() + [fondeur()] + outremonde_forge_boss.tous()),
                             ("lacs", lacs() + outremonde_lacs_faune.creatures() + outremonde_lacs_boss.en_jeu() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_faune.tous() + outremonde_nuages_boss.en_jeu() + outremonde_nuages_seigneurs.tous()),
-                            ("ciel", ciel() + [amiral_fantome()]),
-                            ("cristal", cristal() + [le_prisme()] + outremonde_cristal_creatures.tous() + outremonde_cristal_boss.tous()), ("jardins", jardins() + [jardinier_renverse()]),
+                            ("ciel", ciel() + [amiral_fantome()] + outremonde_ciel_boss.tous()),
+                            ("cristal", cristal() + [le_prisme()] + outremonde_cristal_creatures.tous() + outremonde_cristal_boss.tous()),
+                            ("jardins", jardins() + [jardinier_renverse()]),
                             ("galeries", galeries() + [tisseur_poussiere()])):
         for d in natives:
             d["outremonde"] = region

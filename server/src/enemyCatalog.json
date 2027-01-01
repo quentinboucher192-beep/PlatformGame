@@ -21,6 +21,10 @@
    "name": "Akène"
   },
   {
+   "id": "albatros",
+   "name": "L'Albatros de suie"
+  },
+  {
    "id": "alevine",
    "name": "Alevine"
   },
@@ -153,6 +157,10 @@
    "name": "Brisaile"
   },
   {
+   "id": "brise_mats",
+   "name": "Le Brise-Mâts"
+  },
+  {
    "id": "brochet_lame",
    "name": "Le Brochet-Lame"
   },
@@ -199,6 +207,10 @@
   {
    "id": "buvonde",
    "name": "Buvonde"
+  },
+  {
+   "id": "cabestan",
+   "name": "Le Cabestan"
   },
   {
    "id": "canonnet",
@@ -681,6 +693,10 @@
    "name": "Fauchette"
   },
   {
+   "id": "figure_proue",
+   "name": "La Figure de proue"
+  },
+  {
    "id": "fileciel",
    "name": "Le Fileciel"
   },
@@ -1025,6 +1041,10 @@
    "name": "Lampriole"
   },
   {
+   "id": "lanterne_mere",
+   "name": "La Lanterne-Mère"
+  },
+  {
    "id": "lanterneau",
    "name": "Lanterneau"
   },
@@ -1251,6 +1271,10 @@
   {
    "id": "nocturle",
    "name": "La Nocturle"
+  },
+  {
+   "id": "noeud_coulant",
+   "name": "Le Nœud-Coulant"
   },
   {
    "id": "nouette",
@@ -1493,6 +1517,10 @@
    "name": "Roulecendre"
   },
   {
+   "id": "sainte_barbe",
+   "name": "La Sainte-Barbe"
+  },
+  {
    "id": "samarelle",
    "name": "Samarelle"
   },
@@ -1649,6 +1677,10 @@
    "name": "Thornwarden"
   },
   {
+   "id": "timonier",
+   "name": "Le Timonier"
+  },
+  {
    "id": "tirecoque",
    "name": "Tirecoque"
   },
@@ -1791,6 +1823,10 @@
   {
    "id": "voidworm_poche",
    "name": "Poche de Voidworm"
+  },
+  {
+   "id": "voile_spectre",
+   "name": "La Voile-Spectre"
   },
   {
    "id": "voilesel",
