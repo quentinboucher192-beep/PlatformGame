@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "regolard",
+  "name": "Régolard",
+  "description": "Un tas de régolithe qui s'est mis à marcher : il frappe le sol à s'en fendre et lance ses mottes de poussière, qui empoisonnent.",
+  "family": "ground",
+  "animation": "animations/regolard.json",
+  "size": [
+    28,
+    26
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 2,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.7,
+  "detectionRange": 330,
+  "attackRange": 300,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_regolithe",
+      "name": "Coup de régolithe",
+      "type": "slam",
+      "damage": 3,
+      "range": 80,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 420,
+      "knockback": 240,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.45
+    },
+    {
+      "id": "mottes_lancees",
+      "name": "Mottes lancées",
+      "type": "arc",
+      "damage": 2,
+      "range": 350,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "minRange": 0,
+      "projectileSpeed": 420,
+      "gravity": 640,
+      "count": 2,
+      "spread": 20,
+      "lead": 1.0,
+      "origin": [
+        10,
+        -16
+      ],
+      "knockback": 140,
+      "projectile": "motte",
+      "projectileRadius": 5,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav",
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ddd8c4",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

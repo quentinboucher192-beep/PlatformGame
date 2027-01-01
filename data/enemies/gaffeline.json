@@ -57,7 +57,8 @@
       "attackAnim": "attack",
       "lungeSpeed": 312,
       "minRange": 0,
-      "knockback": 200
+      "knockback": 200,
+      "lead": 0.5
     }
   ],
   "powers": {

@@ -1,0 +1,109 @@
+{
+  "format": "cosmic.enemy",
+  "id": "astroche",
+  "name": "Astroche",
+  "description": "Un scarabée dont la carapace est un petit cratère : il charge tête baissée et crache la poussière de son dos.",
+  "family": "ground",
+  "animation": "animations/astroche.json",
+  "size": [
+    26,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 2,
+  "speed": 59,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 330,
+  "attackRange": 275,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "charge_d_astroche",
+      "name": "Charge d'astroche",
+      "type": "charge",
+      "damage": 2,
+      "range": 200,
+      "telegraph": 0.55,
+      "active": 0.7,
+      "recover": 0.45,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 40,
+      "lungeSpeed": 429,
+      "knockback": 240,
+      "sound": "sounds/dash.wav",
+      "stun": 0.45,
+      "lead": 0.5
+    },
+    {
+      "id": "poussiere_de_cratere",
+      "name": "Poussière de cratère",
+      "type": "arc",
+      "damage": 1,
+      "range": 325,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "minRange": 0,
+      "projectileSpeed": 420,
+      "gravity": 700,
+      "count": 3,
+      "spread": 26,
+      "lead": 1.0,
+      "origin": [
+        8,
+        -12
+      ],
+      "knockback": 130,
+      "projectile": "motte",
+      "projectileRadius": 5,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav",
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ddd8c4",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

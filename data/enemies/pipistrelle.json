@@ -1,0 +1,102 @@
+{
+  "format": "cosmic.enemy",
+  "id": "pipistrelle",
+  "name": "Pipistrelle",
+  "description": "Une petite chauve-souris des galeries, qui voit avec ses oreilles : elle pique sur toi, et son cri part en anneau qui te cloue sur place.",
+  "family": "flying",
+  "animation": "animations/pipistrelle.json",
+  "size": [
+    18,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 64,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 300,
+  "attackRange": 190,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_de_pipistrelle",
+      "name": "Piqué",
+      "type": "dive",
+      "damage": 2,
+      "range": 220,
+      "telegraph": 0.45,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 559,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.5,
+      "knockback": 170,
+      "poison": 3.0
+    },
+    {
+      "id": "cri_aigu",
+      "name": "Cri aigu",
+      "type": "ring",
+      "damage": 1,
+      "range": 120,
+      "telegraph": 0.6,
+      "active": 1.0,
+      "recover": 0.45,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 300,
+      "radius": 130,
+      "spread": 70,
+      "stun": 0.5,
+      "knockback": 130,
+      "projectile": "flocon",
+      "sound": "sounds/bat_screech.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.5
+  },
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#5a5c8c",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/bat_screech.wav"
+  },
+  "outremonde": "galeries"
+}

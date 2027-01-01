@@ -1,0 +1,104 @@
+{
+  "format": "cosmic.enemy",
+  "id": "quartzelle",
+  "name": "Quartzelle",
+  "description": "Un scarabée dont les élytres sont deux lames de quartz. Il mord en courant, puis ouvre ses élytres et en lâche les éclats en éventail.",
+  "family": "ground",
+  "animation": "animations/quartzelle.json",
+  "size": [
+    24,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 51,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 270,
+  "attackRange": 275,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_de_quartz",
+      "name": "Morsure de quartz",
+      "type": "melee",
+      "damage": 2,
+      "range": 28,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170,
+      "sound": "sounds/ice_shatter.wav",
+      "slow": 0.55,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "elytres",
+      "name": "Élytres",
+      "type": "spread",
+      "damage": 1,
+      "range": 325,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "count": 3,
+      "spread": 24,
+      "origin": [
+        6,
+        -10
+      ],
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 140,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

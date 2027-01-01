@@ -1,0 +1,111 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bavelle",
+  "name": "Bavelle",
+  "description": "Une limace de rosée, translucide et lente : sa bave colle aux pieds (tu ralentis) et ses crachats tombent vers le haut.",
+  "family": "ground",
+  "animation": "animations/bavelle.json",
+  "size": [
+    20,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 2,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 270,
+  "attackRange": 182,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 68,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat_montant",
+      "name": "Crachat montant",
+      "type": "spread",
+      "damage": 1,
+      "range": 188,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 20,
+      "projectileSpeed": 344,
+      "count": 3,
+      "spread": 16,
+      "origin": [
+        14,
+        -5
+      ],
+      "gravity": -1065,
+      "knockback": 140,
+      "projectile": "goutte_montante",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/slime_split.wav",
+      "slow": 0.55,
+      "slowDuration": 1.4,
+      "lead": 0.85
+    },
+    {
+      "id": "bave_collante",
+      "name": "Bave collante",
+      "type": "melee",
+      "damage": 2,
+      "range": 24,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph_bave",
+      "attackAnim": "bave",
+      "knockback": 160,
+      "slow": 0.55,
+      "slowDuration": 1.4
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#9ff0ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/slime_split.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

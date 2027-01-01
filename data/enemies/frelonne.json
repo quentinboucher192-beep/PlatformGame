@@ -1,0 +1,110 @@
+{
+  "format": "cosmic.enemy",
+  "id": "frelonne",
+  "name": "Frelonne",
+  "description": "Une guêpe des serres, rayée d'ambre et de nuit : elle pique en plongeant (la piqûre paralyse) et tire son dard de loin.",
+  "family": "flying",
+  "animation": "animations/frelonne.json",
+  "size": [
+    16,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 57,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 300,
+  "attackRange": 208,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "dard_tire",
+      "name": "Dard tiré",
+      "type": "projectile",
+      "damage": 2,
+      "range": 212,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 405,
+      "count": 1,
+      "spread": 0,
+      "origin": [
+        8,
+        4
+      ],
+      "knockback": 140,
+      "projectile": "epine_vive",
+      "projectileRadius": 4,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/enemy_shoot.wav",
+      "poison": 4.0,
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
+    },
+    {
+      "id": "pique_de_frelonne",
+      "name": "Piqué de frelonne",
+      "type": "dive",
+      "damage": 2,
+      "range": 150,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 390,
+      "count": 1,
+      "radius": 40,
+      "lead": 0.5,
+      "knockback": 180,
+      "stun": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/bat_screech.wav"
+  },
+  "outremonde": "jardins"
+}

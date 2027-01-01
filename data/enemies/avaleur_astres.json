@@ -1,0 +1,227 @@
+{
+  "format": "cosmic.enemy",
+  "id": "avaleur_astres",
+  "name": "L'Avaleur d'astres",
+  "description": "Un ver des cratères, une gueule ronde bordée de dents de régolithe : il avale le vide et tout ce qui y flotte, et recrache une poussière de lune qui empoisonne.",
+  "family": "miniboss",
+  "animation": "animations/avaleur_astres.json",
+  "size": [
+    56,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 101,
+  "contactDamage": 3,
+  "speed": 51,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 180,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_ronde",
+      "name": "Morsure ronde",
+      "type": "melee",
+      "damage": 5,
+      "range": 66,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 280,
+      "sound": "sounds/slash.wav",
+      "poison": 5.0,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "avaler_le_vide",
+      "name": "Avaler le vide",
+      "type": "vortex",
+      "damage": 2,
+      "range": 660,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_avaler",
+      "attackAnim": "avaler",
+      "pull": 130,
+      "duration": 2.4,
+      "knockback": 240,
+      "sound": "sounds/inhale.wav",
+      "slow": 0.5,
+      "slowDuration": 2.0
+    },
+    {
+      "id": "nuee_de_poussiere",
+      "name": "Nuée de poussière",
+      "type": "cloud_shot",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.63,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_nuee",
+      "attackAnim": "nuee",
+      "projectile": "motte",
+      "projectileSpeed": 320,
+      "gravity": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.7,
+      "radius": 44,
+      "duration": 3.0,
+      "look": "ash",
+      "projectileRadius": 7,
+      "origin": [
+        24,
+        -20
+      ],
+      "knockback": 160,
+      "sound": "sounds/slime_split.wav",
+      "poison": 5.0,
+      "stun": 0.5
+    },
+    {
+      "id": "surgir",
+      "name": "Surgir",
+      "type": "leap",
+      "damage": 4,
+      "range": 560,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_avaler",
+      "attackAnim": "avaler",
+      "minRange": 70,
+      "leapTime": 0.7,
+      "projectileSpeed": 220,
+      "knockback": 260,
+      "quake": true,
+      "lead": 0.6,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.6,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "crachat_d_astres",
+      "name": "Crachat d'astres",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph_nuee",
+      "attackAnim": "nuee",
+      "projectileSpeed": 380,
+      "count": 4,
+      "spread": 30,
+      "lead": 0.6,
+      "origin": [
+        24,
+        -20
+      ],
+      "knockback": 130,
+      "projectile": "lunette",
+      "gravity": 0,
+      "projectileRadius": 6,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/boomerang_throw.wav",
+      "poison": 5.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ddd8c4",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "L'AVALEUR D'ASTRES, GUEULE DES CRATÈRES",
+    "barColor": "#ddd8c4",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Faim lente",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_ronde",
+          "avaler_le_vide",
+          "nuee_de_poussiere"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ddd8c4"
+      },
+      {
+        "name": "Faim d'astres",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_ronde",
+          "avaler_le_vide",
+          "nuee_de_poussiere",
+          "surgir",
+          "crachat_d_astres"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Avaleur d'astres ouvre grand : il avale tout le vide !",
+        "lightColor": "#86d8d2"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "archipel"
+}

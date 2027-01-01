@@ -1,0 +1,224 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lanterne_mere",
+  "name": "La Lanterne-Mère",
+  "description": "Le grand fanal de poupe du vaisseau amiral, qui brûle encore d'un feu follet : son trait de lumière balaie le pont, ses follets te suivent et son verre éclate en tous sens.",
+  "family": "miniboss",
+  "animation": "animations/lanterne_mere.json",
+  "size": [
+    40,
+    56
+  ],
+  "scale": 1.0,
+  "hp": 82,
+  "contactDamage": 3,
+  "speed": 49,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_fanal",
+      "name": "Coup de fanal",
+      "type": "lunge",
+      "damage": 4,
+      "range": 180,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 380,
+      "lead": 0.6,
+      "knockback": 280,
+      "sound": "sounds/shield_block.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "essaim_de_follets",
+      "name": "Essaim de follets",
+      "type": "tracker",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_essaim",
+      "attackAnim": "essaim",
+      "projectileSpeed": 300,
+      "duration": 2.4,
+      "radius": 12,
+      "height": 40,
+      "knockback": 200,
+      "projectile": "feu_follet",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/wisp_teleport.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "trait_de_fanal",
+      "name": "Trait de fanal",
+      "type": "laser",
+      "damage": 3,
+      "range": 420,
+      "telegraph": 0.72,
+      "active": 1.2,
+      "recover": 0.7,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_trait",
+      "attackAnim": "trait",
+      "laserLength": 380,
+      "sweepDegrees": 60,
+      "beamWidth": 14,
+      "color": "#9ff2e0",
+      "origin": [
+        0,
+        -44
+      ],
+      "sound": "sounds/supernova.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "eclats_de_verre",
+      "name": "Éclats de verre",
+      "type": "spread",
+      "damage": 2,
+      "range": 440,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_eclats",
+      "attackAnim": "eclats",
+      "projectileSpeed": 380,
+      "count": 5,
+      "spread": 56,
+      "lead": 0.5,
+      "origin": [
+        0,
+        -44
+      ],
+      "knockback": 140,
+      "projectile": "eclat_fanal",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shell_shatter.wav"
+    },
+    {
+      "id": "couronne_de_follets",
+      "name": "Couronne de follets",
+      "type": "orbit",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.63,
+      "active": 3.0,
+      "recover": 0.8,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_couronne",
+      "attackAnim": "couronne",
+      "count": 6,
+      "spread": 130,
+      "radius": 62,
+      "duration": 3.0,
+      "knockback": 160,
+      "projectile": "feu_follet",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/wisp_teleport.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 96
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_ciel.wav",
+    "alert": "sounds/roar_ciel.wav"
+  },
+  "boss": {
+    "title": "LA LANTERNE-MÈRE, FANAL DE POUPE",
+    "barColor": "#5ff0d8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Feu veilleur",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_fanal",
+          "essaim_de_follets",
+          "trait_de_fanal"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#9ff2e0"
+      },
+      {
+        "name": "Feu d'alarme",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_fanal",
+          "essaim_de_follets",
+          "trait_de_fanal",
+          "eclats_de_verre",
+          "couronne_de_follets"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Lanterne-Mère s'embrase : sa couronne de follets tourne !",
+        "lightColor": "#e4fff8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "ciel"
+}

@@ -41,6 +41,7 @@ from levelkit import T, enemy_size
 
 ID = "cristal"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir cristal to try it before)
+GRANDE = 760  # 800 salles par région: its band under its grid (outremonde.py, GRANDES; outremonde_grilles.bande)
 # Its rows of the grid, from its first row (outremonde.py: CRISTAL), 23 columns, the letters of GRID. 38 rooms, the den of
 # Le Prisme (X) at the end, by a door on its side.
 GRILLE = [
