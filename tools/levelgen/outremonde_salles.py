@@ -4740,7 +4740,9 @@ MEUTE_CHEF = {"racines": "baliveau", "conduits": "avaloir"}  # le chef de meute 
 CHAMPION = {"racines": "ecorce", "conduits": "avaloir"}  # un champion par région (Conduits : un remplaçant)
 # 2.211 : cinq boss aux Racines (le gardien et quatre champions) : les variantes 2 à 4 sont trois autres bêtes, chacune sa récompense.
 # (bête, largeur et hauteur de l'arène, récompense : un pouvoir ou "coeur", le réceptacle avec une clé d'argent)
-CHAMPIONS = {2: ("eperviere", 28, 18, "charge_shot"), 3: ("deracine", 26, 15, "shield"), 4: ("haute_voile", 30, 18, "coeur")}
+# 2.248 : par région (bête, largeur, hauteur, récompense, vole-t-elle, branche haute au milieu) ; une région sans entrée n'en a pas.
+CHAMPIONS = {"racines": {2: ("eperviere", 28, 18, "charge_shot", True, False), 3: ("deracine", 26, 15, "shield", False, False),
+                         4: ("haute_voile", 30, 18, "coeur", True, True)}}
 TABLETTE = {"charge_shot": "Le Tir chargé : maintiens Attaque, puis relâche pour un tir qui perce.",
             "shield": "Le Bouclier : tiens-le face aux tirs, il les arrête et les renvoie."}
 CHAMPION_AVANT = {"racines": "aubier"}  # 2.201 : rencontré avant lui (sa fiche) : il apprend le dos faible que le champion reprend
@@ -4904,13 +4906,13 @@ def champion(K, R, v):
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
     region = K.region(R.id)
-    if v > 1 and region != "racines":
+    if v > 1 and v not in CHAMPIONS.get(region, {}):
         raise K.Impossible("ces bêtes sont celles des Racines")
     if any(f["type"] == "champion" and f["variante"] == v and K.region(n) == region for n, f in K.fiches(sauf=R.id).items() if n != "antre"):
         raise K.Impossible("une bête par région : elle a déjà son arène")  # 2.201 : une par région ; 2.211 : une par variante
-    nom, large, haut, gain = (CHAMPION[region], 26, 15, "cle") if v == 1 else CHAMPIONS[v]
+    nom, large, haut, gain, vol, haute = (CHAMPION[region], 26, 15, "cle", False, False) if v == 1 else CHAMPIONS[region][v]
     arene_de_bete(K, R, nom, large, haut, ["coeur" if gain == "coeur" else "tablette" if v > 1 else "cle"], gain,
-                  vol=v in (2, 4), basses=v in (1, 3), haute=v == 4, avant=v == 1)
+                  vol=vol, basses=v == 1 or not vol, haute=haute, avant=v == 1)
 
 
 def arene_de_bete(K, R, nom, large, haut, fiche, gain, vol, basses, haute, avant=False):
@@ -4999,8 +5001,8 @@ def arene_de_bete(K, R, nom, large, haut, fiche, gain, vol, basses, haute, avant
 # 2.232 : cinq boss de plus aux Racines (dix avec le gardien et les quatre champions) : les seigneurs des lieux, chacun dans
 # son arène, celle du champion (bête, largeur et hauteur de l'arène, récompense, vole-t-elle). Ils jouent de la cage, du
 # puits, de la crue (on attend sur les branches qu'elle redescende), des doubles et du bond.
-SEIGNEURS = {1: ("ronciere", 28, 16, "coeur", False), 2: ("grand_gui", 30, 18, "cle", True), 3: ("pleure_seve", 30, 18, "coeur", False),
-             4: ("coprin", 28, 16, "cle", False), 5: ("lucane", 30, 16, "coeur", False)}
+SEIGNEURS = {"racines": {1: ("ronciere", 28, 16, "coeur", False), 2: ("grand_gui", 30, 18, "cle", True), 3: ("pleure_seve", 30, 18, "coeur", False),
+                         4: ("coprin", 28, 16, "cle", False), 5: ("lucane", 30, 16, "coeur", False)}}  # 2.248 : par région
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)
@@ -5013,11 +5015,11 @@ def seigneur(K, R, v):
     if R.cases != (1, 1):
         raise K.Impossible("pensée pour une case")
     region = K.region(R.id)
-    if region != "racines":
+    if v not in SEIGNEURS.get(region, {}):
         raise K.Impossible("ces bêtes sont celles des Racines")
     if any(f["type"] == "seigneur" and f["variante"] == v and K.region(n) == region for n, f in K.fiches(sauf=R.id).items()):
         raise K.Impossible("une bête par variante et par région : elle a déjà son arène")
-    nom, large, haut, gain, vol = SEIGNEURS[v]
+    nom, large, haut, gain, vol = SEIGNEURS[region][v]
     arene_de_bete(K, R, nom, large, haut, [gain], gain, vol=vol, basses=not vol, haute=vol)
 
 
