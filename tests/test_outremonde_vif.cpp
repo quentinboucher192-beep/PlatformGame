@@ -285,8 +285,11 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"ronciere", 2500}, {"grand_gui", 2500}, {"pleure_seve", 2500}, {"coprin", 2500}, {"lucane", 2500},
         // the four champions and five lords of the Conduits (2.248)
         {"vanne_mere", 2500}, {"chaudronnier", 2500}, {"murene_cuivre", 2500}, {"etouffoir", 2500}, {"siphon", 2500},
-        {"grand_piston", 2500}, {"manometre", 2500}, {"rongefer", 2500}, {"broyeuse", 2500}};
-    CHECK(valeurs.size() == 78);
+        {"grand_piston", 2500}, {"manometre", 2500}, {"rongefer", 2500}, {"broyeuse", 2500},
+        // the twelve creatures more of the Conduits (2.249)
+        {"clapette", 150},  {"soudeuse", 180},  {"boulonne", 200},  {"tartrier", 190},      {"rouillard", 170},    {"jointier", 320},
+        {"purgeoir", 200},  {"vaporine", 200},  {"fusiblette", 170}, {"suintelle", 180},    {"ailette", 210},      {"manchonne", 190}};
+    CHECK(valeurs.size() == 90);
     // 2.236: the mounts of L'Outremonde, 200 each (tamed, one pays nothing: vif 7), once their world is there.
     for (const char* id : {"cerfrene", "grimpaud", "cirrelle", "ondoyelle"})
         if (const EnemyDefinition* d = content().enemy(id)) CHECK(d->scoreValue == 200);

@@ -1,0 +1,108 @@
+{
+  "format": "cosmic.enemy",
+  "id": "clapette",
+  "name": "Clapette",
+  "description": "Un clapet de laiton devenu grenouille : elle saute de bride en bride, retombe en claquant (le choc paralyse) et crache une boule de boue.",
+  "family": "ground",
+  "animation": "animations/clapette.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 255,
+  "attackRange": 145,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "hop",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 220,
+  "attacks": [
+    {
+      "id": "crachat_de_boue",
+      "name": "Crachat de boue",
+      "type": "arc",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 281,
+      "gravity": 520,
+      "count": 1,
+      "spread": 0,
+      "lead": 1.0,
+      "origin": [
+        10,
+        -9
+      ],
+      "knockback": 150,
+      "projectile": "acid_glob",
+      "projectileRadius": 5,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav",
+      "poison": 4.0
+    },
+    {
+      "id": "claque_du_clapet",
+      "name": "Claque du clapet",
+      "type": "leap",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.5,
+      "active": 0.6,
+      "recover": 0.38,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_clapet",
+      "attackAnim": "clapet",
+      "minRange": 20,
+      "lead": 0.5,
+      "leapTime": 0.51,
+      "knockback": 200,
+      "stun": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

@@ -178,8 +178,13 @@ class Petite(Conduite):
     def corps(self, ph=0.0, ouvre=0.0, chaud=0):
         raise NotImplementedError
 
+    DEUX = None  # the name of a second attack (its clips telegraph_<DEUX> and <DEUX>, its blow `trait2()`)
+
     def trait(self):
         return []
+
+    def trait2(self):
+        return self.trait()
 
     def rangees(self):
         F = self.f
@@ -195,11 +200,17 @@ class Petite(Conduite):
         death = [fr(0.0, dx=-1, coeur="h"), fr(0.0, 0.5, coeur=-1, cols=self.SOMBRE, tilt=self.CHUTE * 0.5, dy=2 if vol else 0),
                  fr(0.0, 0.5, coeur=-2, cols=self.SOMBRE, tilt=self.CHUTE, dy=4 if vol else 0, add=bouffee((cx, cy - r), r)),
                  fr(0.0, 0.5, coeur=-2, cols=self.SOMBRE, tilt=self.CHUTE, dy=4 if vol else 0, keep={"*": 0.5})]
+        deux = []
+        if self.DEUX:
+            deux = [clip("telegraph_" + self.DEUX, [fr(0.0, 0.5, 1, dx=-2), fr(0.0, 0.9, 2, dx=-2, coeur=2)], durations=[0.12, 0.14]),
+                    clip(self.DEUX, [fr(0.0, 1.0, 2, dx=3, coeur=2, add=self.trait2()), fr(0.0, 0.6, 1, dx=1), fr(0.0)],
+                         durations=[0.06, 0.1, 0.12], events=[(0, "hit")])]
         return [
             clip("idle", idle, fps=6),
             clip("move" if vol else "walk", walk, fps=10, events=[] if vol else [(0, "footstep"), (3, "footstep")]),
             clip("telegraph", tele, durations=[0.12, 0.14, 0.16]),
             clip("attack", attack, durations=[0.06, 0.1, 0.12], events=[(0, "fire")]),
+        ] + deux + [
             clip("hurt", hurt, fps=12, loop=False),
             clip("death", death, durations=[0.1, 0.12, 0.16, 0.24], loop=False),
         ]

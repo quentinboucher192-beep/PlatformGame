@@ -1,0 +1,109 @@
+{
+  "format": "cosmic.enemy",
+  "id": "manchonne",
+  "name": "Manchonne",
+  "description": "Un ver volant fait de manchons de tuyau emboîtés : il ondule dans l'air, crache un rivet et s'enroule sur toi (ses anneaux ralentissent).",
+  "family": "flying",
+  "animation": "animations/manchonne.json",
+  "size": [
+    20,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 64,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 300,
+  "attackRange": 200,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "rivet_crache",
+      "name": "Rivet craché",
+      "type": "projectile",
+      "damage": 1,
+      "range": 212,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 420,
+      "count": 1,
+      "spread": 0,
+      "origin": [
+        16,
+        -5
+      ],
+      "knockback": 150,
+      "projectile": "rivet",
+      "projectileRadius": 4,
+      "hitEffect": "block_sparks",
+      "sound": "sounds/enemy_shoot.wav",
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
+    },
+    {
+      "id": "enroulement",
+      "name": "Enroulement",
+      "type": "lunge",
+      "damage": 1,
+      "range": 100,
+      "telegraph": 0.45,
+      "active": 0.35,
+      "recover": 0.45,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_enroulement",
+      "attackAnim": "enroulement",
+      "minRange": 0,
+      "lungeSpeed": 390,
+      "knockback": 170,
+      "slow": 0.55,
+      "slowDuration": 1.4,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

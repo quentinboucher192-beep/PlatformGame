@@ -1,0 +1,100 @@
+{
+  "format": "cosmic.enemy",
+  "id": "jointier",
+  "name": "Jointier",
+  "description": "Un crabe lourd dont la carapace est un joint de caoutchouc serré entre deux brides : il pince, et frappe le sol de ses brides (le choc paralyse).",
+  "family": "heavy",
+  "animation": "animations/jointier.json",
+  "size": [
+    22,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 10,
+  "contactDamage": 1,
+  "speed": 26,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.85,
+  "detectionRange": 255,
+  "attackRange": 80,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_brides",
+      "name": "Coup de brides",
+      "type": "slam",
+      "damage": 2,
+      "range": 90,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 360,
+      "knockback": 220,
+      "stun": 0.45
+    },
+    {
+      "id": "serrage",
+      "name": "Serrage",
+      "type": "melee",
+      "damage": 2,
+      "range": 30,
+      "telegraph": 0.45,
+      "active": 0.15,
+      "recover": 0.52,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph_serrage",
+      "attackAnim": "serrage",
+      "knockback": 230,
+      "slow": 0.55,
+      "slowDuration": 1.4
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.5,
+    "wave": 0.5
+  },
+  "rewards": {
+    "score": 320,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 0.5
+      },
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 36
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

@@ -13,6 +13,10 @@
    "name": "L'Aïeule-Racine"
   },
   {
+   "id": "ailette",
+   "name": "Ailette"
+  },
+  {
    "id": "akene",
    "name": "Akène"
   },
@@ -101,6 +105,10 @@
    "name": "Bombardier"
   },
   {
+   "id": "boulonne",
+   "name": "Boulonne"
+  },
+  {
    "id": "bourdonne",
    "name": "Bourdonne"
   },
@@ -171,6 +179,10 @@
   {
    "id": "cirrelle",
    "name": "Cirrelle"
+  },
+  {
+   "id": "clapette",
+   "name": "Clapette"
   },
   {
    "id": "clignotin",
@@ -585,6 +597,10 @@
    "name": "Fumerose"
   },
   {
+   "id": "fusiblette",
+   "name": "Fusiblette"
+  },
+  {
    "id": "gaffeline",
    "name": "Gaffeline"
   },
@@ -761,6 +777,10 @@
    "name": "Ressort du Jardinier"
   },
   {
+   "id": "jointier",
+   "name": "Jointier"
+  },
+  {
    "id": "jumeclair",
    "name": "Jumeclair"
   },
@@ -859,6 +879,10 @@
   {
    "id": "magmaroth",
    "name": "Magmaroth"
+  },
+  {
+   "id": "manchonne",
+   "name": "Manchonne"
   },
   {
    "id": "manometre",
@@ -1033,6 +1057,10 @@
    "name": "Pulsine"
   },
   {
+   "id": "purgeoir",
+   "name": "Purgeoir"
+  },
+  {
    "id": "pyroclast",
    "name": "Pyroclast"
   },
@@ -1105,6 +1133,10 @@
    "name": "Rossolis"
   },
   {
+   "id": "rouillard",
+   "name": "Rouillard"
+  },
+  {
    "id": "roulebande",
    "name": "Roulebande"
   },
@@ -1169,6 +1201,10 @@
    "name": "Souchard"
   },
   {
+   "id": "soudeuse",
+   "name": "Soudeuse"
+  },
+  {
    "id": "souffleau",
    "name": "Souffleau"
   },
@@ -1197,12 +1233,20 @@
    "name": "Strobile"
   },
   {
+   "id": "suintelle",
+   "name": "Suintelle"
+  },
+  {
    "id": "suivante",
    "name": "Suivante"
   },
   {
    "id": "syncope",
    "name": "Syncope"
+  },
+  {
+   "id": "tartrier",
+   "name": "Tartrier"
   },
   {
    "id": "tenaillon",
@@ -1279,6 +1323,10 @@
   {
    "id": "vanne_mere",
    "name": "La Vanne-Mère"
+  },
+  {
+   "id": "vaporine",
+   "name": "Vaporine"
   },
   {
    "id": "ver_conduits",
