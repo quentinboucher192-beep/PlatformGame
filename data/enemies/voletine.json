@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "voletine",
+  "name": "Volétine",
+  "description": "Un petit cerf-volant de papier qui vole tout seul. Son fil balaie le ciel à ta hauteur : saute par-dessus.",
+  "family": "flying",
+  "animation": "animations/voletine.json",
+  "size": [
+    18,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 53,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 390,
+  "attackRange": 260,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 119,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fil_de_papier",
+      "name": "Fil de papier",
+      "type": "sweep",
+      "damage": 2,
+      "range": 260,
+      "telegraph": 0.8,
+      "active": 0.4,
+      "recover": 0.6,
+      "cooldown": 2.34,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 1,
+      "projectile": "fil_noir",
+      "projectileSpeed": 220,
+      "height": 26,
+      "projectileRadius": 5,
+      "burstInterval": 1.1,
+      "knockback": 150,
+      "hitEffect": "hit_spark"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7c6a",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

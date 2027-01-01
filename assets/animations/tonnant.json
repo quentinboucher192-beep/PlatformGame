@@ -1,0 +1,17 @@
+{
+  "texture": "sprites/enemies/tonnant.png",
+  "frameWidth": 110,
+  "frameHeight": 84,
+  "pivot": [61, 62],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 7, "loop": true},
+    "move": {"row": 1, "count": 5, "fps": 8, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.14, 0.16, 0.2, 0.2], "loop": false},
+    "attack": {"row": 3, "count": 3, "durations": [0.08, 0.12, 0.16], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_pique": {"row": 4, "count": 4, "durations": [0.1, 0.12, 0.14, 0.16], "loop": false},
+    "pique": {"row": 5, "count": 3, "fps": 12, "loop": true},
+    "recover": {"row": 6, "count": 2, "durations": [0.25, 0.35], "loop": false},
+    "hurt": {"row": 7, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 8, "count": 6, "durations": [0.1, 0.12, 0.14, 0.16, 0.18, 0.18], "loop": false}
+  }
+}

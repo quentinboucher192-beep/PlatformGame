@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "nimbule",
+  "name": "Nimbule",
+  "description": "Un mouton de nuage qui flotte, la laine pleine d'orage. Quand il bêle, le tonnerre roule en cercle autour de lui.",
+  "family": "flying",
+  "animation": "animations/nimbule.json",
+  "size": [
+    24,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 37,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": true,
+  "knockbackResist": 0.6,
+  "detectionRange": 390,
+  "attackRange": 180,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 76,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "belement_d_orage",
+      "name": "Bêlement d'orage",
+      "type": "ring",
+      "damage": 1,
+      "range": 180,
+      "telegraph": 0.85,
+      "active": 1.0,
+      "recover": 0.6,
+      "cooldown": 2.18,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 270,
+      "radius": 170,
+      "spread": 70,
+      "knockback": 160,
+      "stun": 0.5,
+      "sound": "sounds/golem_slam.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe066",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

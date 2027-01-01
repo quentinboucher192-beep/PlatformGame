@@ -1,0 +1,224 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cyclonelle",
+  "name": "La Cyclonelle",
+  "description": "Un martinet grand comme une voile, les ailes en faux, qui file dans sa propre tornade. Elle t'aspire vers elle pour te trancher au bec, et ses lames de vent coupent le ciel.",
+  "family": "miniboss",
+  "animation": "animations/cyclonelle.json",
+  "size": [
+    56,
+    30
+  ],
+  "scale": 1.0,
+  "hp": 98,
+  "contactDamage": 3,
+  "speed": 202,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 560,
+  "attackRange": 460,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bec_tranchant",
+      "name": "Bec tranchant",
+      "type": "lunge",
+      "damage": 3,
+      "range": 120,
+      "telegraph": 0.72,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 360,
+      "lead": 0.5,
+      "knockback": 200,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "lames_de_vent",
+      "name": "Lames de vent",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.72,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 320,
+      "lead": 0.85,
+      "count": 5,
+      "spread": 14,
+      "knockback": 140,
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "projectile": "rafale",
+      "gravity": 0,
+      "projectileRadius": 6,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/boomerang_throw.wav"
+    },
+    {
+      "id": "tourbillon",
+      "name": "Tourbillon",
+      "type": "vortex",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.765,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 6.5,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 92,
+      "duration": 2.2,
+      "minRange": 40,
+      "knockback": 240
+    },
+    {
+      "id": "double_pique",
+      "name": "Double piqué",
+      "type": "dive",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.765,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 2.34,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 520,
+      "radius": 130,
+      "count": 2,
+      "burstInterval": 0.6,
+      "lead": 0.8,
+      "knockback": 200,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "spirale_de_vent",
+      "name": "Spirale de vent",
+      "type": "spiral",
+      "damage": 2,
+      "range": 400,
+      "telegraph": 0.765,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 300,
+      "arms": 4,
+      "spread": 12,
+      "burstInterval": 0.18,
+      "duration": 2.0,
+      "projectile": "rafale",
+      "gravity": 0,
+      "projectileRadius": 6,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/boomerang_throw.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 4000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#9fe8e0",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_nuages.wav",
+    "alert": "sounds/roar_nuages.wav"
+  },
+  "boss": {
+    "title": "LA CYCLONELLE, MARTINET DES TORNADES",
+    "barColor": "#9fe8e0",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Le vent tourne",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "bec_tranchant",
+          "lames_de_vent",
+          "tourbillon"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#9fe8e0"
+      },
+      {
+        "name": "La trombe",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "bec_tranchant",
+          "lames_de_vent",
+          "tourbillon",
+          "double_pique"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Cyclonelle plonge deux fois : garde tes sauts !",
+        "lightColor": "#e0fff8"
+      },
+      {
+        "name": "L'œil du cyclone",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "bec_tranchant",
+          "lames_de_vent",
+          "tourbillon",
+          "double_pique",
+          "spirale_de_vent"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La tornade se resserre : ses lames tournent autour d'elle !",
+        "lightColor": "#ffffff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "nuages"
+}

@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tournevent",
+  "name": "Tournevent",
+  "description": "Une petite trombe de vent qui tourne sur elle-même. Elle t'aspire vers son cœur, et son cœur cogne.",
+  "family": "flying",
+  "animation": "animations/tournevent.json",
+  "size": [
+    18,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.6,
+  "detectionRange": 390,
+  "attackRange": 160,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "aspiration",
+      "name": "Aspiration",
+      "type": "vortex",
+      "damage": 1,
+      "range": 160,
+      "telegraph": 0.8,
+      "active": 1.6,
+      "recover": 0.52,
+      "cooldown": 2.73,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 70,
+      "duration": 1.6,
+      "minRange": 30,
+      "knockback": 180
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#9fe8e0",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

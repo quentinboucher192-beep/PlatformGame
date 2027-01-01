@@ -1,0 +1,87 @@
+{
+  "format": "cosmic.enemy",
+  "id": "plumeau",
+  "name": "Plumeau",
+  "description": "Un oiseau tout en duvet, qui lance ses plumes : elles te suivent un moment, et celle qui touche alourdit tes pas.",
+  "family": "flying",
+  "animation": "animations/plumeau.json",
+  "size": [
+    18,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 55,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 390,
+  "attackRange": 325,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "plumes_chercheuses",
+      "name": "Plumes chercheuses",
+      "type": "projectile",
+      "damage": 1,
+      "range": 325,
+      "telegraph": 0.7,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "feather",
+      "projectileSpeed": 240,
+      "count": 2,
+      "spread": 20,
+      "homing": 1.8,
+      "homingTime": 1.8,
+      "gravity": 0,
+      "projectileRadius": 4,
+      "knockback": 110,
+      "slow": 0.5,
+      "slowDuration": 1.6,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/enemy_shoot.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#f4f2ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}
