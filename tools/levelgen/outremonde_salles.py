@@ -4737,7 +4737,8 @@ def pas_un_bruit_alarme(K, R):
 # sortie ne dépend que de lui. Le champion : seul dans son arène, deux branches pour lui passer dans le dos ; sans
 # `boss` (une créature « boss » est aujourd'hui le gardien d'une région : son nom gardé, le test des antres).
 MEUTE_CHEF = {"racines": "baliveau", "conduits": "avaloir"}  # le chef de meute de chaque région (Conduits : un remplaçant)
-CHAMPION = {"racines": "ecorce", "conduits": "vanne_mere"}  # un champion par région (2.248 : La Vanne-Mère aux Conduits)
+CHAMPION = {"racines": "ecorce", "conduits": "vanne_mere",  # un champion par région (2.248 : La Vanne-Mère aux Conduits)
+            "lacs": "torpille_noire"}  # 2.248 : les Lacs (leur arène : outremonde_lacs_boss.py)
 # 2.211 : cinq boss aux Racines (le gardien et quatre champions) : les variantes 2 à 4 sont trois autres bêtes, chacune sa récompense.
 # (bête, largeur et hauteur de l'arène, récompense : un pouvoir ou "coeur", le réceptacle avec une clé d'argent)
 # 2.248 : par région (bête, largeur, hauteur, récompense, vole-t-elle, branche haute au milieu) ; une région sans entrée n'en a pas.
@@ -4745,7 +4746,10 @@ CHAMPIONS = {"racines": {2: ("eperviere", 28, 18, "charge_shot", True, False), 3
                          4: ("haute_voile", 30, 18, "coeur", True, True)},
              # 2.248 : Le Chaudronnier, La Murène de cuivre (elle vole), L'Étouffoir (il vole) ; un cœur et une clé d'argent chacun
              "conduits": {2: ("chaudronnier", 26, 18, "coeur", False, False), 3: ("murene_cuivre", 30, 18, "coeur", True, False),
-                          4: ("etouffoir", 30, 18, "coeur", True, True)}}
+                          4: ("etouffoir", 30, 18, "coeur", True, True)},
+             # 2.248 : les trois autres champions des Lacs, chacun dans son arène des Lacs (outremonde_lacs_boss.SALLES)
+             "lacs": {2: ("crabe_meule", 28, 16, "coeur", False, False), 3: ("meduse_cloche", 30, 18, "cle", True, True),
+                      4: ("brochet_lame", 30, 16, "coeur", True, False)}}
 TABLETTE = {"charge_shot": "Le Tir chargé : maintiens Attaque, puis relâche pour un tir qui perce.",
             "shield": "Le Bouclier : tiens-le face aux tirs, il les arrête et les renvoie."}
 CHAMPION_AVANT = {"racines": "aubier"}  # 2.201 : rencontré avant lui (sa fiche) : il apprend le dos faible que le champion reprend
@@ -5009,7 +5013,19 @@ SEIGNEURS = {"racines": {1: ("ronciere", 28, 16, "coeur", False), 2: ("grand_gui
              # 2.248 : les cinq des Conduits : l'égout en crue, la presse, la jauge qui passe d'un tuyau à l'autre, la rouille, les meules
              "conduits": {1: ("siphon", 30, 18, "coeur", False), 2: ("grand_piston", 28, 18, "cle", False),
                           3: ("manometre", 28, 16, "coeur", False), 4: ("rongefer", 30, 16, "cle", False),
-                          5: ("broyeuse", 30, 16, "coeur", False)}}
+                          5: ("broyeuse", 30, 16, "coeur", False)},
+             # 2.248 : les cinq seigneurs des Lacs (leurs arènes : outremonde_lacs_boss.SALLES)
+             "lacs": {1: ("mere_vase", 28, 16, "coeur", False), 2: ("tourbillonneur", 30, 18, "cle", True),
+                      3: ("ammonite_reine", 30, 18, "coeur", False), 4: ("geysire", 28, 16, "cle", False),
+                      5: ("silure_aveugle", 30, 16, "coeur", False)}}
+# La Forge noyée : ses quatre champions et ses cinq seigneurs des lieux (tools/contentgen/outremonde_forge_boss.py). La région
+# a son module (outremonde_forge.py, ARENES) : il bâtit leurs arènes avec arene_de_bete, dans ses salles à lui.
+CHAMPION["forge"] = "marteleur"
+CHAMPIONS["forge"] = {2: ("soufflerie", 30, 18, "coeur", True, True), 3: ("laminoir", 30, 15, "cle", False, False),
+                      4: ("crassiere", 30, 16, "coeur", False, False)}
+SEIGNEURS["forge"] = {1: ("coulee_mere", 30, 18, "coeur", False), 2: ("tisonnier", 28, 16, "cle", False),
+                      3: ("cloche_noyee", 28, 18, "coeur", False), 4: ("creuset_roi", 28, 16, "cle", False),
+                      5: ("grue_noyee", 30, 16, "coeur", False)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)

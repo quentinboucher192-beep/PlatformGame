@@ -1,0 +1,202 @@
+{
+  "format": "cosmic.enemy",
+  "id": "torpille_noire",
+  "name": "La Torpille noire",
+  "description": "Une raie noire large comme une porte, qui nage dans l'eau de son arène : sa décharge te fige sur place, et derrière sa ruée l'eau garde sa foudre un moment.",
+  "family": "miniboss",
+  "animation": "animations/torpille_noire.json",
+  "size": [
+    60,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 75,
+  "contactDamage": 3,
+  "speed": 94,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 90,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "decharge",
+      "name": "Décharge",
+      "type": "melee",
+      "damage": 3,
+      "range": 110,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "stun": 0.9,
+      "weight": 4.0,
+      "sound": "sounds/laser_fire.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "ruee_electrique",
+      "name": "Ruée électrique",
+      "type": "dive",
+      "damage": 3,
+      "range": 560,
+      "telegraph": 0.63,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "lungeSpeed": 480,
+      "radius": 150,
+      "count": 1,
+      "burstInterval": 0.6,
+      "lead": 0.7,
+      "knockback": 200,
+      "trail": "shock",
+      "trailDuration": 1.6,
+      "trailSpacing": 18,
+      "trailDamage": 1,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "arcs_electriques",
+      "name": "Arcs électriques",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph_arcs",
+      "attackAnim": "arcs",
+      "weight": 3.0,
+      "projectileSpeed": 340,
+      "count": 3,
+      "spread": 18,
+      "lead": 0.6,
+      "origin": [
+        20,
+        -12
+      ],
+      "knockback": 140,
+      "stun": 0.4,
+      "projectile": "etincelle_anguille",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/laser_fire.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "onde_electrique",
+      "name": "Onde électrique",
+      "type": "ring",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.72,
+      "active": 1.0,
+      "recover": 0.8,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_onde",
+      "attackAnim": "onde",
+      "weight": 3.0,
+      "projectileSpeed": 240,
+      "radius": 170,
+      "spread": 90,
+      "knockback": 180,
+      "stun": 0.5,
+      "projectile": "etincelle_anguille"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.25
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#fff27a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
+  },
+  "boss": {
+    "title": "LA TORPILLE NOIRE, RAIE DES EAUX MORTES",
+    "barColor": "#fff27a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "L'eau morte",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "decharge",
+          "ruee_electrique",
+          "arcs_electriques",
+          "onde_electrique"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7fe8ff"
+      },
+      {
+        "name": "L'orage des fonds",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "decharge",
+          "ruee_electrique",
+          "arcs_electriques",
+          "onde_electrique"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Torpille noire s'électrise : l'eau tout autour crépite !",
+        "lightColor": "#fff27a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "lacs"
+}

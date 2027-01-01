@@ -1,0 +1,116 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tuyaulin",
+  "name": "Tuyaulin",
+  "description": "Un tuyau de soufflerie qui a pris racine dans la scorie. Il crache sa braise en rafales et fait jaillir la fonte sous tes pieds.",
+  "family": "turret",
+  "animation": "animations/tuyaulin.json",
+  "size": [
+    24,
+    34
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 345,
+  "attackRange": 350,
+  "loseRange": 759,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "jet_de_braise",
+      "name": "Jet de braise",
+      "type": "spread",
+      "damage": 1,
+      "range": 375,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 420,
+      "count": 2,
+      "spread": 12,
+      "bursts": 2,
+      "burstInterval": 0.3,
+      "origin": [
+        8,
+        -30
+      ],
+      "projectile": "ember",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/fireball.wav",
+      "lead": 0.85
+    },
+    {
+      "id": "jaillissement",
+      "name": "Jaillissement",
+      "type": "eruption",
+      "damage": 1,
+      "range": 275,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph_jaillissement",
+      "attackAnim": "jaillissement",
+      "minRange": 24,
+      "projectileSpeed": 420,
+      "gravity": 260,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.3,
+      "projectileRadius": 5,
+      "knockback": 180,
+      "projectile": "magma_glob",
+      "warningEffect": "eruption_warning_fire",
+      "eruptionEffect": "eruption_fire",
+      "hitEffect": "fire_burst",
+      "burn": 1.2,
+      "sound": "sounds/lava_rise.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}

@@ -1,0 +1,113 @@
+{
+  "format": "cosmic.enemy",
+  "id": "entonnelle",
+  "name": "Entonnelle",
+  "description": "Un petit entonnoir de sable qui tourne sur lui-même : il t'attire vers son fond et crache des geysers.",
+  "family": "turret",
+  "animation": "animations/entonnelle.json",
+  "size": [
+    24,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 255,
+  "attackRange": 188,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "geysers_d_entonnoir",
+      "name": "Geysers d'entonnoir",
+      "type": "eruption",
+      "damage": 1,
+      "range": 188,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 1.46,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 396,
+      "gravity": 560,
+      "count": 3,
+      "spread": 26,
+      "stagger": 0.12,
+      "lead": 0.4,
+      "knockback": 170,
+      "projectile": "jet_sable",
+      "projectileRadius": 6,
+      "warningEffect": "shockwave_dust",
+      "eruptionEffect": "burrow_dirt",
+      "hitEffect": "burrow_dirt"
+    },
+    {
+      "id": "happe",
+      "name": "Happe",
+      "type": "melee",
+      "damage": 2,
+      "range": 20,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 200,
+      "slow": 0.5,
+      "slowDuration": 1.8
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 30
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "pullAura": {
+    "radius": 100,
+    "strength": 55,
+    "coreRadius": 14,
+    "coreDamage": 1
+  },
+  "outremonde": "sables"
+}

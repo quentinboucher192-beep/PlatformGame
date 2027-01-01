@@ -1,0 +1,193 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grue_noyee",
+  "name": "La Grue noyée",
+  "description": "La vieille grue de coulée, restée debout quand la forge s'est noyée : son crochet te ramène à elle, sa chaîne balaie la salle à hauteur d'homme, et son lest tombe plein de fonte.",
+  "family": "miniboss",
+  "animation": "animations/grue_noyee.json",
+  "size": [
+    40,
+    60
+  ],
+  "scale": 1.0,
+  "hp": 78,
+  "contactDamage": 3,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_crochet",
+      "name": "Coup de crochet",
+      "type": "melee",
+      "damage": 3,
+      "range": 84,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 280,
+      "sound": "sounds/story_chain.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "chaine_tendue",
+      "name": "Chaîne tendue",
+      "type": "sweep",
+      "damage": 3,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.4,
+      "recover": 0.9,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_chaine",
+      "attackAnim": "chaine",
+      "count": 1,
+      "projectileSpeed": 340,
+      "height": 30,
+      "burstInterval": 1.0,
+      "knockback": 180,
+      "projectile": "limaille",
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/story_chain.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "treuil",
+      "name": "Treuil",
+      "type": "vortex",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 6.5,
+      "telegraphAnim": "telegraph_treuil",
+      "attackAnim": "treuil",
+      "pull": 120,
+      "duration": 2.4,
+      "knockback": 240,
+      "sound": "sounds/story_chain.wav"
+    },
+    {
+      "id": "lest_de_fonte",
+      "name": "Lest de fonte",
+      "type": "cloud_shot",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.63,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_lest",
+      "attackAnim": "lest",
+      "projectile": "creuset_plein",
+      "projectileSpeed": 290,
+      "gravity": 600,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.6,
+      "radius": 30,
+      "duration": 2.6,
+      "projectileRadius": 7,
+      "origin": [
+        24,
+        -50
+      ],
+      "knockback": 160,
+      "sound": "sounds/lava_rise.wav",
+      "hitEffect": "fire_burst",
+      "burn": 2.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA GRUE NOYÉE, BRAS DE LA FORGE",
+    "barColor": "#ffc24a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Bras levé",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_crochet",
+          "chaine_tendue",
+          "treuil"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Treuil fou",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_crochet",
+          "chaine_tendue",
+          "treuil",
+          "lest_de_fonte"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Grue noyée lâche son lest : son treuil te tire vers elle !",
+        "lightColor": "#ff7a3a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "forge"
+}

@@ -1,0 +1,193 @@
+{
+  "format": "cosmic.enemy",
+  "id": "crassiere",
+  "name": "La Crassière",
+  "description": "Un tas de crasse de fonte qui s'est levé : elle pellette à grands coups, fait jaillir la lave sous tes pieds et son laitier roule en ondes.",
+  "family": "miniboss",
+  "animation": "animations/crassiere.json",
+  "size": [
+    56,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 81,
+  "contactDamage": 3,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pelletee",
+      "name": "Pelletée",
+      "type": "slam",
+      "damage": 3,
+      "range": 140,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 240,
+      "knockback": 260,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "eruption_de_crasse",
+      "name": "Éruption de crasse",
+      "type": "eruption",
+      "damage": 2,
+      "range": 620,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_eruption",
+      "attackAnim": "eruption",
+      "projectile": "magma_glob",
+      "projectileSpeed": 260,
+      "gravity": 300,
+      "count": 5,
+      "spread": 36,
+      "lead": 0.7,
+      "projectileRadius": 6,
+      "knockback": 200,
+      "warningEffect": "eruption_warning_fire",
+      "eruptionEffect": "eruption_fire",
+      "hitEffect": "fire_burst",
+      "sound": "sounds/lava_rise.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "pluie_de_scories",
+      "name": "Pluie de scories",
+      "type": "rain",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_pluie",
+      "attackAnim": "pluie",
+      "projectile": "larme_scorie",
+      "projectileSpeed": 280,
+      "gravity": 900,
+      "count": 7,
+      "spread": 46,
+      "lead": 0.7,
+      "rainHeight": 110,
+      "projectileRadius": 5,
+      "knockback": 140,
+      "warningEffect": "eruption_warning_fire",
+      "hitEffect": "fire_burst",
+      "sound": "sounds/slime_split.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "onde_de_laitier",
+      "name": "Onde de laitier",
+      "type": "ring",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_onde",
+      "attackAnim": "onde",
+      "projectileSpeed": 240,
+      "radius": 700,
+      "spread": 40,
+      "knockback": 220,
+      "sound": "sounds/lava_bubble.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA CRASSIÈRE, MÈRE DES SCORIES",
+    "barColor": "#ff7a3a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Crasse froide",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "pelletee",
+          "eruption_de_crasse",
+          "pluie_de_scories"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Crasse vive",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "pelletee",
+          "eruption_de_crasse",
+          "pluie_de_scories",
+          "onde_de_laitier"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Crassière se fend : son laitier roule en ondes !",
+        "lightColor": "#ff7a3a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "forge"
+}

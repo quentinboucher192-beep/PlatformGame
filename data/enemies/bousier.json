@@ -1,0 +1,224 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bousier",
+  "name": "Le Bousier d'ocre",
+  "description": "Un scarabée d'ocre qui roule devant lui une boule de grès plus grosse que lui : il la lance sur toi, la reprend, et sa corne te soulève.",
+  "family": "miniboss",
+  "animation": "animations/bousier.json",
+  "size": [
+    52,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 73,
+  "contactDamage": 3,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 180,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_corne",
+      "name": "Coup de corne",
+      "type": "melee",
+      "damage": 3,
+      "range": 58,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.23,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 280,
+      "stun": 0.5,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "boule_roulante",
+      "name": "Boule roulante",
+      "type": "shell",
+      "damage": 3,
+      "range": 440,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_boule",
+      "attackAnim": "boule",
+      "lungeSpeed": 360,
+      "bounces": 2,
+      "duration": 1.5,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 260,
+      "stun": 0.4,
+      "sound": "sounds/dash.wav"
+    },
+    {
+      "id": "grenaille_d_ocre",
+      "name": "Grenaille d'ocre",
+      "type": "arc",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_jet",
+      "attackAnim": "jet",
+      "minRange": 90,
+      "projectileSpeed": 340,
+      "gravity": 760,
+      "count": 3,
+      "spread": 26,
+      "lead": 0.8,
+      "origin": [
+        20,
+        -30
+      ],
+      "knockback": 150,
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "projectile": "boule_ocre",
+      "projectileRadius": 6,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav",
+      "poison": 5.0
+    },
+    {
+      "id": "grand_roule",
+      "name": "Grand roulé",
+      "type": "charge",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 1.0,
+      "cooldown": 2.34,
+      "telegraphAnim": "telegraph_boule",
+      "attackAnim": "boule",
+      "minRange": 80,
+      "lungeSpeed": 380,
+      "knockback": 300,
+      "stun": 0.6,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "eboulement",
+      "name": "Éboulement",
+      "type": "quake",
+      "damage": 3,
+      "range": 1400,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_jet",
+      "attackAnim": "jet",
+      "duration": 2.6,
+      "burstInterval": 0.7,
+      "projectile": "boule_ocre",
+      "count": 3,
+      "spread": 150,
+      "radius": 20,
+      "height": 40,
+      "stagger": 0.6,
+      "arms": 2,
+      "projectileRadius": 9,
+      "gravity": 900,
+      "projectileSpeed": 0,
+      "knockback": 240
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#e0a050",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_sables.wav",
+    "alert": "sounds/roar_sables.wav"
+  },
+  "boss": {
+    "title": "LE BOUSIER D'OCRE, ROULEUR DE DUNES",
+    "barColor": "#e0a050",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Boule au pied",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_corne",
+          "boule_roulante",
+          "grenaille_d_ocre"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e0a050"
+      },
+      {
+        "name": "Dune en marche",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_corne",
+          "boule_roulante",
+          "grenaille_d_ocre",
+          "grand_roule",
+          "eboulement"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Bousier d'ocre s'emballe : toute la dune roule avec lui !",
+        "lightColor": "#ffb347"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "sables"
+}

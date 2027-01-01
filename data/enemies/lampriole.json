@@ -1,0 +1,81 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lampriole",
+  "name": "Lampriole",
+  "description": "Une lamproie qui nage vers toi la bouche ouverte : sa ventouse te prend un pouvoir quelques secondes. Abats-la, il te revient.",
+  "family": "flying",
+  "animation": "animations/lampriole.json",
+  "size": [
+    22,
+    8
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 66,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 315,
+  "attackRange": 100,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ventouse",
+      "name": "Ventouse",
+      "type": "lunge",
+      "damage": 2,
+      "range": 100,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 442,
+      "minRange": 0,
+      "knockback": 150,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "stealPower": {
+    "seconds": 6
+  },
+  "outremonde": "lacs"
+}

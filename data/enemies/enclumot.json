@@ -1,0 +1,93 @@
+{
+  "format": "cosmic.enemy",
+  "id": "enclumot",
+  "name": "Enclumot",
+  "description": "Une petite enclume à pattes, lourde comme un homme. Elle frappe le sol de tout son poids et l'onde file jusqu'à toi.",
+  "family": "heavy",
+  "animation": "animations/enclumot.json",
+  "size": [
+    30,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 8,
+  "contactDamage": 2,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": false,
+  "knockbackResist": 0.9,
+  "detectionRange": 255,
+  "attackRange": 110,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_d_enclume",
+      "name": "Coup d'enclume",
+      "type": "melee",
+      "damage": 3,
+      "range": 34,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "sound": "sounds/golem_slam.wav"
+    },
+    {
+      "id": "onde_d_enclume",
+      "name": "Onde d'enclume",
+      "type": "slam",
+      "damage": 3,
+      "range": 110,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.52,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_onde",
+      "attackAnim": "onde",
+      "projectileSpeed": 420,
+      "knockback": 230,
+      "stun": 0.4,
+      "sound": "sounds/golem_slam.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}

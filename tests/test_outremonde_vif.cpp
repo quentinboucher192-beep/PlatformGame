@@ -288,8 +288,13 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"grand_piston", 2500}, {"manometre", 2500}, {"rongefer", 2500}, {"broyeuse", 2500},
         // the twelve creatures more of the Conduits (2.249)
         {"clapette", 150},  {"soudeuse", 180},  {"boulonne", 200},  {"tartrier", 190},      {"rouillard", 170},    {"jointier", 320},
-        {"purgeoir", 200},  {"vaporine", 200},  {"fusiblette", 170}, {"suintelle", 180},    {"ailette", 210},      {"manchonne", 190}};
-    CHECK(valeurs.size() == 90);
+        {"purgeoir", 200},  {"vaporine", 200},  {"fusiblette", 170}, {"suintelle", 180},    {"ailette", 210},      {"manchonne", 190},
+        // the new creatures of the Sables creux, and their four champions and five lords
+        {"grainier", 110},  {"scarabelle", 200}, {"mirageole", 170}, {"cliquette", 150},   {"entonnelle", 190},   {"lezardune", 180},
+        {"scorpillon", 160}, {"charognette", 170}, {"chapardune", 190}, {"ecaillon", 230},  {"vitrelle", 190},     {"miroitine", 200},
+        {"bousier", 2500},  {"scolopendre", 2500}, {"charognard", 2500}, {"ceraste", 2500}, {"trombe", 2500},    {"fourmilion", 2500},
+        {"obelisque", 2500}, {"fulgurine", 2500}, {"scorpion_ambre", 2500}};
+    CHECK(valeurs.size() == 111);
     // 2.236: the mounts of L'Outremonde, 200 each (tamed, one pays nothing: vif 7), once their world is there.
     for (const char* id : {"cerfrene", "grimpaud", "cirrelle", "ondoyelle"})
         if (const EnemyDefinition* d = content().enemy(id)) CHECK(d->scoreValue == 200);

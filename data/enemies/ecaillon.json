@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ecaillon",
+  "name": "Écaillon",
+  "description": "Une bête cuirassée de plaques de grès : brise ses plaques une à une, ou frappe-la dans le dos, où elle n'en a pas. Elle se roule en boule et te fonce dessus.",
+  "family": "heavy",
+  "animation": "animations/ecaillon.json",
+  "size": [
+    26,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 33,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 255,
+  "attackRange": 200,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "boule_d_ecailles",
+      "name": "Boule d'écailles",
+      "type": "shell",
+      "damage": 2,
+      "range": 260,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.34,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_roulade",
+      "attackAnim": "roulade",
+      "lungeSpeed": 300,
+      "bounces": 1,
+      "duration": 1.1,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 240,
+      "stun": 0.4,
+      "sound": "sounds/dash.wav"
+    },
+    {
+      "id": "coup_de_plaque",
+      "name": "Coup de plaque",
+      "type": "melee",
+      "damage": 1,
+      "range": 22,
+      "telegraph": 0.45,
+      "active": 0.15,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 190
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.5
+  },
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.25
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "armorPlates": {
+    "plates": 3,
+    "plateHp": 2,
+    "weakBack": true
+  },
+  "outremonde": "sables"
+}

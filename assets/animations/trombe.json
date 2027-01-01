@@ -1,0 +1,18 @@
+{
+  "texture": "sprites/enemies/trombe.png",
+  "frameWidth": 88,
+  "frameHeight": 96,
+  "pivot": [44, 86],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 10, "loop": true},
+    "move": {"row": 1, "count": 6, "fps": 12, "loop": true},
+    "telegraph_cinglee": {"row": 2, "count": 4, "durations": [0.12, 0.14, 0.14, 0.15], "loop": false},
+    "cinglee": {"row": 3, "count": 4, "durations": [0.04, 0.05, 0.06, 0.05], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_oeil": {"row": 4, "count": 4, "durations": [0.15, 0.17, 0.17, 0.185], "loop": false},
+    "oeil": {"row": 5, "count": 4, "fps": 14, "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 6, "count": 3, "durations": [0.18, 0.2, 0.22], "loop": false},
+    "roar": {"row": 7, "count": 6, "fps": 8, "loop": false},
+    "hurt": {"row": 8, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 9, "count": 7, "durations": [0.1, 0.12, 0.12, 0.14, 0.16, 0.2, 0.3], "loop": false}
+  }
+}

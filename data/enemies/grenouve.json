@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grenouve",
+  "name": "Grenouve",
+  "description": "Une grenouille sans yeux, blanche comme la craie : elle bondit de rive en rive et lance sa langue, qui colle.",
+  "family": "ground",
+  "animation": "animations/grenouve.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 66,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 300,
+  "attackRange": 110,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "hop",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 300,
+  "attacks": [
+    {
+      "id": "langue_collante",
+      "name": "Langue collante",
+      "type": "lunge",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.45,
+      "active": 0.25,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 442,
+      "minRange": 0,
+      "knockback": 170,
+      "slow": 0.5,
+      "slowDuration": 1.5,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "lacs"
+}

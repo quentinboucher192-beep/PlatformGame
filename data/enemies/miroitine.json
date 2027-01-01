@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "miroitine",
+  "name": "Miroitine",
+  "description": "La chaleur qui danse au-dessus du sable, devenue bête : un moment, tout passe au travers d'elle ; puis son onde brûlante part en anneau.",
+  "family": "flying",
+  "animation": "animations/miroitine.json",
+  "size": [
+    16,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 53,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 270,
+  "attackRange": 110,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "onde_de_chaleur",
+      "name": "Onde de chaleur",
+      "type": "ring",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.65,
+      "active": 1.0,
+      "recover": 0.45,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 360,
+      "radius": 140,
+      "spread": 60,
+      "knockback": 150,
+      "projectile": "tourbillon",
+      "burn": 1.6
+    },
+    {
+      "id": "effleurement",
+      "name": "Effleurement",
+      "type": "lunge",
+      "damage": 1,
+      "range": 80,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 364,
+      "knockback": 160,
+      "burn": 1.6,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe08a",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "phase": {
+    "cycleSeconds": 5.0,
+    "phaseSeconds": 1.8,
+    "telegraph": 0.6
+  },
+  "outremonde": "sables"
+}

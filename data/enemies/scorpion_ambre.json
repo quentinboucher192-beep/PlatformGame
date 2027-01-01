@@ -1,0 +1,225 @@
+{
+  "format": "cosmic.enemy",
+  "id": "scorpion_ambre",
+  "name": "Le Scorpion d'ambre",
+  "description": "Un scorpion grand comme une charrette, taillé dans l'ambre : ses pinces broient, son dard t'empoisonne de loin, et sa cage d'ambre t'enferme avec lui.",
+  "family": "miniboss",
+  "animation": "animations/scorpion_ambre.json",
+  "size": [
+    64,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 85,
+  "contactDamage": 3,
+  "speed": 62,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pinces",
+      "name": "Pinces",
+      "type": "melee",
+      "damage": 4,
+      "range": 60,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.23,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 270,
+      "stun": 0.4,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "dard_d_ambre",
+      "name": "Dard d'ambre",
+      "type": "projectile",
+      "damage": 3,
+      "range": 480,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 2.0,
+      "telegraphAnim": "telegraph_dard",
+      "attackAnim": "dard",
+      "minRange": 70,
+      "projectileSpeed": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.8,
+      "origin": [
+        6,
+        -40
+      ],
+      "knockback": 160,
+      "poison": 5.0,
+      "projectile": "dard_ambre",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/enemy_shoot.wav"
+    },
+    {
+      "id": "salve_de_dards",
+      "name": "Salve de dards",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_dard",
+      "attackAnim": "dard",
+      "minRange": 70,
+      "projectileSpeed": 380,
+      "count": 5,
+      "spread": 36,
+      "lead": 0.6,
+      "origin": [
+        6,
+        -40
+      ],
+      "knockback": 150,
+      "poison": 4.0,
+      "projectile": "dard_ambre",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/enemy_shoot.wav"
+    },
+    {
+      "id": "cage_d_ambre",
+      "name": "Cage d'ambre",
+      "type": "cage",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_cage",
+      "attackAnim": "cage",
+      "duration": 3.4,
+      "radius": 110,
+      "height": 120,
+      "knockback": 200,
+      "projectile": "dard_ambre",
+      "projectileSpeed": 160,
+      "burstInterval": 0.4
+    },
+    {
+      "id": "charge_des_pinces",
+      "name": "Charge des pinces",
+      "type": "charge",
+      "damage": 3,
+      "range": 480,
+      "telegraph": 0.585,
+      "active": 0.7,
+      "recover": 0.9,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_charge",
+      "attackAnim": "charge",
+      "minRange": 80,
+      "lungeSpeed": 380,
+      "knockback": 280,
+      "stun": 0.5,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffb347",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_sables.wav",
+    "alert": "sounds/roar_sables.wav"
+  },
+  "boss": {
+    "title": "LE SCORPION D'AMBRE, DARD DU DÉSERT",
+    "barColor": "#ffb347",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Queue levée",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "pinces",
+          "dard_d_ambre",
+          "salve_de_dards",
+          "cage_d_ambre"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffb347"
+      },
+      {
+        "name": "Ambre vive",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "pinces",
+          "dard_d_ambre",
+          "salve_de_dards",
+          "cage_d_ambre",
+          "charge_des_pinces"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Scorpion d'ambre fonce, pinces ouvertes !",
+        "lightColor": "#9cff5a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "sables"
+}

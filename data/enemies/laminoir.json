@@ -1,0 +1,179 @@
+{
+  "format": "cosmic.enemy",
+  "id": "laminoir",
+  "name": "Le Laminoir",
+  "description": "Deux cylindres rougis qui roulent encore l'un contre l'autre : il écrase, fonce, se roule en boule brûlante, et le sol de sa salle se met à défiler.",
+  "family": "miniboss",
+  "animation": "animations/laminoir.json",
+  "size": [
+    56,
+    36
+  ],
+  "scale": 1.0,
+  "hp": 78,
+  "contactDamage": 3,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ecrasement",
+      "name": "Écrasement",
+      "type": "melee",
+      "damage": 3,
+      "range": 62,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 300,
+      "sound": "sounds/story_stone.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "ruee_des_cylindres",
+      "name": "Ruée des cylindres",
+      "type": "charge",
+      "damage": 3,
+      "range": 440,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 0.8,
+      "cooldown": 2.21,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 80,
+      "lungeSpeed": 320,
+      "knockback": 300,
+      "sound": "sounds/story_tock.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "roulade_brulante",
+      "name": "Roulade brûlante",
+      "type": "shell",
+      "damage": 3,
+      "range": 1600,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_roulade",
+      "attackAnim": "roulade",
+      "lungeSpeed": 430,
+      "bounces": 1,
+      "duration": 1.3,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 320,
+      "weight": 0.6,
+      "sound": "sounds/story_stone.wav"
+    },
+    {
+      "id": "tapis_de_fonte",
+      "name": "Tapis de fonte",
+      "type": "belt",
+      "damage": 0,
+      "range": 1600,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 8.5,
+      "telegraphAnim": "telegraph_tapis",
+      "attackAnim": "tapis",
+      "pull": 110,
+      "burstInterval": 0.8,
+      "duration": 4.5,
+      "sound": "sounds/story_tock.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE LAMINOIR, CYLINDRES DE LA FORGE NOYÉE",
+    "barColor": "#ff7a3a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Laminage",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "ecrasement",
+          "ruee_des_cylindres",
+          "roulade_brulante"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Cylindres rouges",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "ecrasement",
+          "ruee_des_cylindres",
+          "roulade_brulante",
+          "tapis_de_fonte"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Laminoir s'emballe : tout le sol défile vers lui !",
+        "lightColor": "#ff7a3a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "forge"
+}
