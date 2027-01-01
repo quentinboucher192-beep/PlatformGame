@@ -200,7 +200,7 @@ class K:
         impose = nom == "halte"  # elle vient avec sa balise, on ne la tire pas : ni part, ni distance de variante
         # 2.248 : une bête par variante et par région (champion, seigneur) ; les arènes des Conduits ne répètent pas celles
         # des Racines : ni signature ni part ne les comptent (outremonde_conduits.SALLES_BOSS)
-        arene = nom in ("champion", "seigneur") and self.region(r) == "conduits"
+        arene = nom in ("champion", "seigneur") and (self.region(r) == "conduits" or self.region(r) in ARENES_DU_PLAN)
         dans = {n for n in self.rooms if self.region(n) == self.region(r) and self.age[n] <= self.age[r]}
         nouvelles = sum(self.age[n] >= 1 for n in dans)
         if any(fiches[n]["type"] == nom for n in self.proches(r, 2) if n in fiches):
@@ -5047,7 +5047,7 @@ SEIGNEURS["archipel"] = {1: ("mere_marees", 30, 18, "coeur", False), 2: ("veille
 # 1er janvier : le Ciel des épaves à dix boss (tools/contentgen/outremonde_ciel_boss.py) ; leurs arènes sont posées par le module de
 # la région (outremonde_ciel.BOSS), dans les salles qu'il choisit. La Voile-Spectre et l'Albatros volent.
 CHAMPION["ciel"] = "figure_proue"
-CHAMPIONS["ciel"] = {2: ("voile_spectre", 30, 18, "coeur", True, True), 3: ("cabestan", 28, 15, "cle", False, False),
+CHAMPIONS["ciel"] = {2: ("voile_spectre", 30, 18, "coeur", True, True), 3: ("cabestan", 28, 15, "coeur", False, False),
                      4: ("sainte_barbe", 30, 16, "coeur", False, False)}
 SEIGNEURS["ciel"] = {1: ("timonier", 28, 16, "coeur", False), 2: ("albatros", 30, 18, "cle", True),
                      3: ("noeud_coulant", 28, 16, "coeur", False), 4: ("lanterne_mere", 28, 18, "cle", False),
@@ -5068,6 +5068,10 @@ CHAMPIONS["galeries"] = {2: ("grande_phalene", 30, 18, "coeur", True, True), 3: 
 SEIGNEURS["galeries"] = {1: ("cloporte_roi", 30, 16, "coeur", False), 2: ("lampyre_mere", 30, 18, "cle", True),
                          3: ("bombyx", 30, 16, "coeur", False), 4: ("taupe_ombre", 28, 16, "cle", False),
                          5: ("mangelampe", 30, 16, "coeur", False)}
+# 1er janvier: the regions whose module chooses its arenas itself (BOSS, from the tree): as for the Conduits, rule 3 (a
+# signature taken twice) and the shares do not judge them, the arenas of the regions before having taken the signatures.
+ARENES_DU_PLAN = set()
+ARENES_DU_PLAN.add("ciel")
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)

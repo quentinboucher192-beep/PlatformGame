@@ -476,7 +476,10 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         for (const Fiche& f : neuf)
             if (f.region.id == id) l.push_back(&f);
         // 2.236: the Ondoyelle, a mount of the Lacs, waits with them; 2.242: the Scorielle, the Forge's lava mount.
-        const size_t n = std::string_view(id) == "lacs" || std::string_view(id) == "forge" ? 10 : 9;
+        // 1er janvier: the Ciel des épaves waits with its twenty creatures, its nine bosses and the Amiral.
+        const size_t n = std::string_view(id) == "ciel"                                          ? 30
+                         : std::string_view(id) == "lacs" || std::string_view(id) == "forge" ? 10
+                                                                                              : 9;
         CHECK(l.size() == n);
         if (l.size() != n) continue;
         CHECK(l[0]->region.name == nom);
