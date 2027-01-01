@@ -30,6 +30,23 @@ BOSS = {
 CHAMPIONS = {"r-1_57": ("tonnebond", "cfer"), "r0_57": ("virebise", "cbois"), "r5_59": ("givron", "cfer")}
 FORCE_CHAMPION = 2.5  # leurs PV et leurs coups × 2,5 (EnemySpawnEntity, au plus × 4)
 
+# 1er janvier : six seigneurs du ciel (tools/contentgen/outremonde_nuages_seigneurs.py), dix boss avec le Berger des lunes et
+# les trois de la 2.240. Chacun dans une grande salle ordinaire (2 × 2) de la région, de la première vague à la fin de la suite,
+# du plus doux au plus dur : salle -> (boss, texte de la victoire). La salle ne change pas (ses nuages, ses éclats, ses
+# passages restent où ils étaient) : seigneur() y pose le boss endormi dans le ciel, loin de l'entrée, une zone de combat sur
+# toute la salle (aucune porte ne se ferme : on peut ressortir) et un cœur de cristal caché sur un nuage, qu'il montre en
+# tombant. Ses créatures ordinaires n'y sont pas posées.
+SEIGNEURS = {
+    "r4_54": ("cyclonelle", "La Cyclonelle se défait en un dernier tourbillon. Le cœur de cristal qu'elle gardait est à toi."),
+    "r-3_159": ("greleur", "Le Grêleur fond en pluie froide. Le cœur de cristal qu'il gardait est à toi."),
+    "r6_175": ("embrasee", "L'Embrasée s'éteint comme un soir. Le cœur de cristal qu'elle gardait est à toi."),
+    "r-5_198": ("tonnant", "Le Tonnant s'effondre dans un dernier roulement. Le cœur de cristal qu'il gardait est à toi."),
+    "r3_211": ("nocturle", "La Nocturle s'efface dans l'aube. Le cœur de cristal qu'elle gardait est à toi."),
+    "r7_220": ("serpentarc", "Le Serpentarc se disperse en couleurs. Le cœur de cristal qu'il gardait est à toi."),
+}
+LUMIERE = {"cyclonelle": "#9fe8e0", "greleur": "#a8d8ff", "embrasee": "#ff8a3c", "tonnant": "#ffe066", "nocturle": "#b48cff",
+           "serpentarc": "#ff7cc0"}
+
 
 def arene(R, G):
     """Le boss dans toute la salle, comme le Berger des lunes (room_bergerie) : le trou noir de mur à mur (seul le puits d'une
@@ -121,4 +138,51 @@ def champions(R, G):
                  "forcePv": FORCE_CHAMPION, "forceCoups": FORCE_CHAMPION}, oid="%s_champion" % R.id)
     ox = (x0 + 1) if gauche else (x1 - 1)  # le coffre au bout du nuage, derrière lui
     L.obj("om_objet", [ox * T - 8, y * T - 28, 16, 16], props={"objet": coffre, "n": 1}, oid="%s_champion_coffre" % R.id)
+    return 1
+
+
+def seigneur(R, G):
+    """Le seigneur du ciel d'une salle de SEIGNEURS (rend 1, sinon 0 : la salle reçoit alors ses créatures ordinaires). Sans
+    tirage : rien d'autre ne bouge. Le boss attend endormi dans le ciel, au plus loin de la première porte de la salle ; la
+    zone de combat couvre toute la salle, sans porte (lock=False : la caméra suit Nova de nuage en nuage) ; le cœur de cristal,
+    caché, est sur un nuage qui ne bouge pas (R.nuages), loin des passages : le boss tombé le montre (« spawn », que le jeu
+    rejoue au chargement pour un gardien déjà battu : Outremonde.cpp)."""
+    if R.id not in SEIGNEURS:
+        return 0
+    L, T = G.L, G.T
+    boss_id, fin = SEIGNEURS[R.id]
+    if R.doors:
+        entree = R.X0 if R.doors[0][0] == "w" else R.x1
+    elif R.holes:
+        entree = R.holes[0][0] + G.HOLE_W / 2
+    else:
+        entree = R.X0
+    loin = (R.x1 - 14) if entree < (R.X0 + R.x1) / 2 else (R.X0 + 14)
+    # Dans le ciel : six tuiles de large, huit de haut libres autour de lui, au plus loin de l'entrée, haut dans la salle.
+    lieux = [(x, y) for y in range(R.Y0 + 12, R.F - 8, 2) for x in range(R.X0 + 10, R.x1 - 10, 2) if R.free(x - 3, y - 6, x + 3, y + 2)]
+    if not lieux:
+        raise SystemExit("%s : pas de ciel libre pour %s" % (R.id, boss_id))
+    hx, hy = min(lieux, key=lambda p: (abs(p[0] - loin) + abs(p[1] - (R.Y0 + R.F) / 2) * 0.5, p))
+    boss = L.enemy(boss_id, hx, hy, patrol_tiles=10, face_left=hx > entree, dormant=True, boss=True)
+    R.take(hx - 3, hy - 6, hx + 3, hy + 2)
+    zone = L.combat(R.X0, R.Y0, R.x1, R.F, doors="", waves=boss, lock=False, music="music/nyxara_boss.ogg")
+    L.data["objects"][-1]["props"]["announce"] = False  # « Éliminez tous les ennemis » mentirait : un seul compte
+    # Le cœur : sur le nuage immobile le plus proche du boss, assez large, loin des passages et de tout trésor.
+    murs = [o["rect"] for o in L.data["objects"] if o["type"] in ("door", "solid", "om_objet", "om_coffre", "heart_container", "shard")]
+    def libre(x0, x1, y):
+        return not any(x0 * T < x + w and x < x1 * T and (y - 3) * T < yy + h and yy < y * T for x, yy, w, h in murs)
+    nuages = [(x0, x1, y) for x0, x1, y in getattr(R, "nuages", []) if x1 - x0 >= 4 and R.X0 + 6 <= x0 and x1 <= R.x1 - 6 and libre(x0, x1, y)]
+    milieu = True
+    if not nuages:  # tous portent déjà un éclat ou un trésor : le cœur au bord d'un nuage sans porte ni coffre, à côté d'eux
+        murs = [o["rect"] for o in L.data["objects"] if o["type"] in ("door", "solid", "om_coffre", "heart_container")]
+        nuages = [(x0, x1, y) for x0, x1, y in getattr(R, "nuages", []) if x1 - x0 >= 4 and R.X0 + 6 <= x0 and x1 <= R.x1 - 6 and libre(x0, x1, y)]
+        milieu = False
+    if not nuages:
+        raise SystemExit("%s : pas de nuage libre pour le cœur de %s" % (R.id, boss_id))
+    x0, x1, y = min(nuages, key=lambda n: (abs((n[0] + n[1]) / 2 - hx) + abs(n[2] - hy), n))
+    coeur = L.heart((x0 + x1) / 2 if milieu else x0 + 1, y - 1.5)
+    L.data["objects"][-1]["props"]["hidden"] = True  # le sien, à donner
+    L.event(boss, "bossDefeated", [{"type": "spawn", "target": coeur}, {"type": "hint", "params": {"text": fin, "duration": 4.0}}])
+    L.light(hx, hy - 3, LUMIERE[boss_id], 110, 0.15)
+    L.light((x0 + x1) / 2, y - 2, "#cfe8ff", 60, 0.1)
     return 1

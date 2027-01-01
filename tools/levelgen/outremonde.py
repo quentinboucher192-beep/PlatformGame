@@ -65,6 +65,8 @@ import outremonde_ciel  # Le Ciel des épaves, its rooms
 import outremonde_galeries  # Les Galeries de poussière, their rooms
 import outremonde_archipel  # L'Archipel des lunes, its rooms
 import outremonde_nuages_boss  # 2.240: the bosses of the Mer de nuages, their arenas (SALLES)
+import outremonde_nuages_faune  # 1er janvier : la faune du ciel de la Mer de nuages (douze créatures, les rares plus présentes)
+import outremonde_nuages_astres  # 1er janvier : mini-planètes, ancres de grappin et ponts renversés de la Mer de nuages
 import outremonde_secrets  # 2.243: the nooks a form alone reaches, in every room
 import outremonde_mecaniques  # 2.244: the mechanisms of the regions of their own module, beside their rooms' own
 import outremonde_durcir  # chantier « plus dur » : le platforming des salles ordinaires, plus exigeant
@@ -4772,7 +4774,9 @@ def peupler_nuages(R):
     Sur les nuages qui ne bougent pas, loin des passages, une par nuage : le Virebise et son croissant de bise qui revient, et
     une salle sur deux un seul Tonnebond, dont l'atterrissage fait trembler toute la salle. Dans le ciel, au-dessus des
     nuages, les Piqueciels qui se placent au-dessus de Nova et piquent sur elle."""
+    outremonde_nuages_astres.poser(R, G)  # 1er janvier : une mini-planète, des ancres de grappin ou un pont renversé, à côté du chemin
     rng = random.Random("outremonde nuages peuple " + R.id)
+    debut = len(d["objects"])
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
     box = [R.x0 * T, R.y0 * T, R.x1 * T, R.y1 * T]
     ici = [o for o in d["objects"] if box[0] <= o["rect"][0] + o["rect"][2] / 2 < box[2] and box[1] <= o["rect"][1] + o["rect"][3] / 2 < box[3]]
@@ -4795,7 +4799,8 @@ def peupler_nuages(R):
     for x, y in piques:
         L.enemy("piqueciel", x, y, patrol_tiles=3)
         poses += 1
-    return poses + peupler_ciel(R, nuages, sols, [a for a in air if all(abs(a[0] - x) > 4 or abs(a[1] - y) > 4 for x, y in piques)])
+    poses += peupler_ciel(R, nuages, sols, [a for a in air if all(abs(a[0] - x) > 4 or abs(a[1] - y) > 4 for x, y in piques)])
+    return poses + outremonde_nuages_faune.peupler(R, G, nuages, sols, air, ici, debut)  # 1er janvier : la faune du ciel, ses tirages à elle
 
 
 CIEL = ("zebrelle", "alourdine", "crevenue")  # the fliers of the second wave, one by one in the sky
@@ -4845,7 +4850,7 @@ peuples = [0, 0]
 for m in meta_rooms:
     R = rooms.get(m["id"])
     if m["kind"] == "salle" and m.get("type") != "halte" and m["id"] not in hidden and R.balise is None:
-        n = peupler_nuages(R) + outremonde_nuages_boss.champions(R, G) if m["region"] == "nuages" else REGION_MODULES[m["region"]].peupler(R, G, m) if m["region"] in REGION_MODULES \
+        n = (outremonde_nuages_boss.seigneur(R, G) or peupler_nuages(R) + outremonde_nuages_boss.champions(R, G)) if m["region"] == "nuages" else REGION_MODULES[m["region"]].peupler(R, G, m) if m["region"] in REGION_MODULES \
             else peupler(R, m)
         peuples[0] += n > 0
         peuples[1] += n

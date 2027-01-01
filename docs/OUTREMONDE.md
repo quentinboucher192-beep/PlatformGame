@@ -1096,6 +1096,35 @@ le vide.
   des Piqueciels. À la première génération : 38 créatures (11 Zébrelles, 9 Crèvenues, 7 Alourdines, 4 paires de Jumeclairs,
   3 Givrons).
 
+### La Mer de nuages, 1er janvier : six seigneurs du ciel, douze créatures, trois astres
+
+Toutes volent : les salles des Nuages n'ont pas de sol, sous les nuages le trou noir.
+
+* **Six seigneurs du ciel** (`tools/contentgen/outremonde_nuages_seigneurs.py`), des champions à trois phases, durcis comme
+  les autres (`outremonde_boss_durs`) : La Cyclonelle (martinet des tornades : bec, lames de vent, tourbillon qui aspire, double
+  piqué), Le Grêleur (nuage de grêle : poings qui paralysent, averse, grêlons, haleine qui gèle les nuages, chute de glace),
+  L'Embrasée (grue du couchant : serres et piqué qui brûlent, plumes de feu, couronne de flammes, boules de couchant), Le Tonnant
+  (taureau d'orage : cornes qui paralysent, ruée, onde de tonnerre, colonnes d'éclairs), La Nocturle (chouette d'éclipse :
+  serres et pas d'éclipse qui empoisonnent, plumes chercheuses, doubles, cercle qui alourdit les sauts), Le Serpentarc (serpent
+  d'arc-en-ciel : morsure qui empoisonne, rayon qui brûle, prisme, coup de queue). Chacun vient souvent au corps à corps (3 de
+  dégâts et un effet), et ses tirs vont de 280 à 340 px/s.
+* **Leurs salles** (`SEIGNEURS`, `seigneur()` dans `tools/levelgen/outremonde_nuages_boss.py`) : six salles ordinaires de deux
+  cases sur deux, sans point de passage (r4_54, r-3_159, r6_175, r-5_198, r3_211, r7_220), rien d'autre n'y change. Le seigneur
+  dort dans le ciel au plus loin de l'entrée ; la zone de combat couvre la salle, sans porte (la caméra suit Nova de nuage en
+  nuage) ; tombé, il montre un cœur de cristal caché sur un nuage immobile (« spawn », rejoué au chargement pour un seigneur
+  déjà battu), et un message.
+* **Douze créatures** (`tools/contentgen/outremonde_nuages_faune.py`) : Brisaile, Grêlinette, Orageon, Flammèche, Volétine,
+  Ombrelune, Bulleciel, Arcelet, Tournevent, Plumeau, Nimbule, Comételle ; chacune à partir de sa distance à l'entrée de la
+  région (`FAUNE_DES`, `tools/levelgen/outremonde_nuages_faune.py`), une à trois par salle ordinaire, par des tirages à elles.
+  Les deux rares d'avant sont plus présentes : sept salles sur dix un Givron de plus, trois sur cinq une paire de Jumeclairs.
+* **Trois astres** (`tools/levelgen/outremonde_nuages_astres.py`), au plus un par salle, à côté du chemin : une mini-planète au-dessus
+  d'un nuage (le bas de son champ à 4 à 6 cases, sa ceinture d'éclats), deux ancres de grappin au-dessus du vide entre deux
+  nuages (des éclats sous elles), ou un pont renversé (une dalle de banc de nuage à 8 à 10 cases au-dessus d'un nuage, une zone de
+  gravité inversée sous elle, son bas à 4 cases du nuage ; des éclats sous la dalle). Rien n'est posé sur un passage ni sur un
+  objet, ni sur la place d'un recoin ou d'un mécanisme livré.
+* Planches : `tools/assetgen/characters/outremonde_<id>.py` (kit `om_kit_nuages_vol`, sur `om_kit_nuages`) ; `--scale 4 --out
+  DOSSIER` fait la version ×4. Tests : `tests/test_nuages_seigneurs.cpp`, `tests/test_nuages_astres.cpp`.
+
 ### Les Jardins à l'envers (bestiaire)
 
 Le bestiaire de la huitième région est livré avant ses salles, comme ceux des Conduits et de la Forge : ses créatures sont

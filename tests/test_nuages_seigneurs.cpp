@@ -197,9 +197,11 @@ TEST_CASE("nuages fauna: twelve flying creatures of the Mer de nuages, no slow s
 TEST_CASE("nuages lords: their blows up close afflict Nova") {
     for (const std::string& id : kLords) {
         Sky r;
-        Enemy* e = r.spawn(id.c_str(), {760, kFloor - 40});
+        Enemy* e = r.spawn(id.c_str(), {900, kFloor});
         CHECK(e != nullptr);
         if (!e) continue;
+        e->box.x = r.p().center().x + 24.0f;  // just in front of Nova, at her height
+        e->box.y = kFloor - e->box.h;
         const AttackDef* a = nullptr;
         for (const AttackDef& x : e->def().attacks)
             if (close(x) && !a) a = &x;
