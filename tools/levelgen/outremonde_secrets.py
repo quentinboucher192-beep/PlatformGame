@@ -1039,6 +1039,8 @@ def poser_plus(G, salles, neuf, out):
 CACHEES_LIVRES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_cachees_livres.txt")
 CACHEES_PAR_REGION = 60  # 2.249: 30 before (about 800 rooms a region now)
 CACHEES_DEMANDES = 2  # cells asked for by region, per hidden room wanted: about one in two finds no way in (given back to rock)
+# 2.250: the Forge noyée found a way into ten of its 120 cells (lava against its walls): it asks for more of them
+CACHEES_DEMANDES_REGION = {"forge": 8}
 CACHEES_DEHORS = ("seuil", "antre")  # never against these
 
 
@@ -1071,13 +1073,14 @@ def cachees(G):
         rs = hotes.get(reg, [])
         rng = random.Random("outremonde cachees " + reg)
         rng.shuffle(rs)
+        demandes = CACHEES_DEMANDES_REGION.get(reg, CACHEES_DEMANDES) * CACHEES_PAR_REGION
         for r in rs:
-            if compte.get(reg, 0) >= CACHEES_DEMANDES * CACHEES_PAR_REGION:
+            if compte.get(reg, 0) >= demandes:
                 break
             cotes = ["o", "e"]
             rng.shuffle(cotes)
             for cote in cotes:  # one on each side when there is rock there
-                if compte.get(reg, 0) < CACHEES_DEMANDES * CACHEES_PAR_REGION and G.accrocher_cachee(r, cote):
+                if compte.get(reg, 0) < demandes and G.accrocher_cachee(r, cote):
                     compte[reg] = compte.get(reg, 0) + 1
     G._cachees_compte = compte
 

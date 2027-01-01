@@ -166,10 +166,10 @@ def mere_marees():
     atk = [
         _atk("filaments", "Filaments", "melee", 2, 72, 0.55, 0.3, 0.6, 1.8, *CLASSIC, knockback=240,
              sound="sounds/slime_split.wav", **CHOC),
-        _atk("maree_d_opale", "Marée d'opale", "flood", 2, 2000, 1.0, 0.5, 0.6, 7.0, "telegraph_maree", "maree",
-             duration=3.5, height=56, sound="sounds/lava_rise.wav", **LOURD),
+        _atk("maree_d_opale", "Marée d'opale", "flood", 1, 2000, 1.0, 0.5, 0.6, 9.0, "telegraph_maree", "maree",
+             duration=3.0, height=40, sound="sounds/lava_rise.wav", **LOURD),
         _atk("onde_de_maree", "Onde de marée", "ring", 1, 900, 0.6, 0.2, 0.5, 2.6, "telegraph_onde", "onde",
-             projectileSpeed=340, radius=420, spread=44, knockback=220, sound="sounds/story_tock.wav", **LOURD),
+             projectileSpeed=340, radius=240, spread=44, knockback=220, sound="sounds/story_tock.wav", **LOURD),
         _atk("etreinte_de_lune", "Étreinte de lune", "lunge", 2, 170, 0.6, 0.25, 0.7, 2.0, "telegraph_onde", "onde",
              lungeSpeed=380, lead=0.6, knockback=280, sound="sounds/slime_split.wav", **CHOC),
         _atk("perles_de_maree", "Perles de marée", "orbit", 1, 110, 0.7, 3.0, 0.8, 4.5, "telegraph_maree", "maree",

@@ -1,4 +1,8 @@
 {
+  "2.250.0": [
+    "Forge noyée : plus de salles cachées, 22 au lieu de 10, derrière des passages que seule une forme ouvre.",
+    "Le nom d'un boss, au-dessus de sa barre de vie, est posé sur un bandeau et ne dépasse plus la barre : le boss qui se tient dessous ne se voit plus au travers des lettres."
+  ],
   "2.249.0": [
     "Recoins du Ressort cachés eux aussi : leur dalle en l'air est couverte d'une façade de roche, sa récompense ne se voit plus de loin ; Nova traverse le dessus du bloc et se pose sur la dalle.",
     "Deux fois plus de salles cachées : jusqu'à 60 par région (30 avant), derrière des passages que seule une forme ouvre.",

@@ -1504,6 +1504,19 @@ Prête à ouvrir, laissée fermée (`OUVERTE = False`) : la session qui livre l'
   s'effacent sous les pieds). La progression de la bande (`G.progression_bande`) : un coffre et sa clé pour ≈ 50 salles ; une
   boutique de Lumen (`om_marchand` « epicerie ») pour ≈ 100 salles, à côté d'une balise. Les recoins et les salles cachées des
   formes, les mécanismes et le platforming durci viennent des passes communes.
+* **Les arènes d'un module au passage final** : `ARENES_PROPRES` (`outremonde_salles.py`) nomme les régions dont un module pose
+  lui-même les arènes (les Conduits, l'Archipel ; les Jardins ont leur ligne à côté) : les règles 3 et 4 du tirage, comptées sur
+  le monde entier, ne les jugent pas. Sans cela, le monde se bâtit deux fois (à blanc, puis pour de bon) et au second passage
+  les signatures des arènes du catalogue étaient déjà prises deux fois : les neuf boss disparaissaient sans bruit
+  (`OM_ARCHIPEL_BOSS=1` dit chaque refus). Un champion au-delà du premier garde un cœur (une autre récompense annonce une tablette).
+* **Preuves** (`--ouvrir archipel`, monde d'essai, 1er janvier) : 913 salles (dont 30 cachées), dix boss posés, huit boutiques.
+  L'accès (`outremonde_preuve.py tout --acces-seul`) sur les 913 : les 30 salles cachées n'ont pas de passage (une forme y
+  mène) ; 24 « BOUCHÉ » sont des chambres de recoin sous une façade (`facade_…`, sans collision) que `mures` ne connaît pas ;
+  les 10 fragments « hors d'atteinte » tournent autour d'une mini-planète (l'accès ne connaît pas la gravité) : le solveur les
+  prend tous (6 à 241 s). Les neuf arènes au solveur (boss battu, alcôve, leviers, ressortir, les « sans ») : 93 preuves sur
+  96, sept arènes entières. Pas trouvées en 12 à 15 minutes : la Mère des marées battue (r-5_431, depuis E0 et B0 ; son onde
+  ramenée de 420 à 240 px, sa marée à 40 px de haut, 1 de dégâts toutes les 9 s, sans changer le verdict) et, chez le
+  Roi-Sélénite (r7_472), la traversée E0 → H0 (H0 → E0 et le boss battu passent). « Pas trouvé » ne prouve pas l'impossible.
 
 ### Le trou noir (simulation 47)
 
@@ -2237,7 +2250,8 @@ Nova traverse son dessus et se pose sur la dalle.
 
 **Salles cachées accrochées (2.245)** (`outremonde_secrets.cachees` et `amenager`) : avant les murs, `cachees(G)` demande
 à `G.accrocher_cachee(salle, côté)` (session Grand monde) des cases de roche contre le mur ouest ou est des salles de
-chaque région, deux par salle voulue (environ une sur deux n'a pas d'entrée). Après les recoins, `amenager` en meuble au
+chaque région, deux par salle voulue (environ une sur deux n'a pas d'entrée) ; huit à la Forge noyée depuis la 2.250
+(`CACHEES_DEMANDES_REGION` : la lave contre ses murs n'en laissait entrer que 10 sur 120, 22 depuis). Après les recoins, `amenager` en meuble au
 plus 60 par région (30 avant la 2.249) : la case est remplie de la roche de son rang, et un coffret double y est creusé, sa porte au bord de
 la roche de l'hôte qui court jusqu'au mur commun (au plus 16 tuiles), Nova au sol devant. Il contient la barrière d'une
 forme gagnée dans la région ou avant (camouflée), une chambre d'éclats, la barrière d'une seconde forme (le secret dans le
