@@ -103,7 +103,7 @@
       "name": "Fuites du sol",
       "type": "eruption",
       "damage": 3,
-      "range": 600,
+      "range": 1100,
       "telegraph": 0.675,
       "active": 0.3,
       "recover": 0.5,
@@ -171,7 +171,8 @@
         "attacks": [
           "tour_de_cle",
           "volant_lache",
-          "appel_d_air"
+          "appel_d_air",
+          "fuites_du_sol"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

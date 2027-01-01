@@ -23,7 +23,7 @@
   "movement": "fly",
   "reaction": "chase",
   "fleeHealthRatio": 0,
-  "preferredDistance": 80,
+  "preferredDistance": 70,
   "hopVelocity": 0,
   "attacks": [
     {
@@ -31,7 +31,7 @@
       "name": "Coup de cornes",
       "type": "melee",
       "damage": 3,
-      "range": 90,
+      "range": 120,
       "telegraph": 0.72,
       "active": 0.3,
       "recover": 0.6,
@@ -55,7 +55,7 @@
       "telegraphAnim": "telegraph_pique",
       "attackAnim": "pique",
       "lungeSpeed": 420,
-      "lead": 0.5,
+      "lead": 0.85,
       "minRange": 60,
       "knockback": 260,
       "stun": 0.7,
@@ -173,7 +173,7 @@
         "attacks": [
           "coup_de_cornes",
           "ruee_d_orage",
-          "eclairs_fourchus"
+          "colonnes_d_eclairs"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -187,14 +187,14 @@
         "attacks": [
           "coup_de_cornes",
           "ruee_d_orage",
-          "eclairs_fourchus",
-          "onde_de_tonnerre"
+          "colonnes_d_eclairs",
+          "eclairs_fourchus"
         ],
         "speedMultiplier": 1.1,
         "cooldownMultiplier": 0.9,
         "combo": 1,
         "telegraphMultiplier": 1.0,
-        "enterText": "Le Tonnant mugit : son tonnerre roule en cercle !",
+        "enterText": "La foudre tombe en colonnes : ne reste pas sous lui !",
         "lightColor": "#fffbe0"
       },
       {
@@ -203,15 +203,15 @@
         "attacks": [
           "coup_de_cornes",
           "ruee_d_orage",
+          "colonnes_d_eclairs",
           "eclairs_fourchus",
-          "onde_de_tonnerre",
-          "colonnes_d_eclairs"
+          "onde_de_tonnerre"
         ],
         "speedMultiplier": 1.35,
         "cooldownMultiplier": 0.722,
         "combo": 2,
         "telegraphMultiplier": 1.0,
-        "enterText": "La foudre tombe en colonnes : ne reste pas sous lui !",
+        "enterText": "Le Tonnant mugit : son tonnerre roule en cercle !",
         "lightColor": "#ffffff"
       }
     ]

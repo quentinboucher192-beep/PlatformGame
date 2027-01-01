@@ -19,7 +19,7 @@
   "detectionRange": 390,
   "attackRange": 160,
   "loseRange": 858,
-  "needsLineOfSight": false,
+  "needsLineOfSight": true,
   "movement": "fly",
   "reaction": "keepDistance",
   "fleeHealthRatio": 0,

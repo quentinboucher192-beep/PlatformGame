@@ -179,17 +179,19 @@ void BlackHoleEntity::swallowStep(GameWorld& w, Player& p, Track& tr, float dt) 
 void BlackHoleEntity::engulf(GameWorld& w) {
     // The creatures that fall into it (a boss and a flyer fly over it), the shots, the crates (back to their place).
     for (auto& e : w.enemies()) {
-        if (!e->alive() || e->def().isBoss || e->def().flying || !box.intersects(e->box)) continue;
+        if (!box.intersects(e->box) || !e->alive() || e->def().isBoss || e->def().flying) continue;
         w.particles().emit("teleport_out_enemy", e->center(), 0.7f);
         e->despawn();
     }
     for (Projectile& pr : w.projectiles())
         if (pr.alive && box.contains(pr.pos)) pr.alive = false;
-    for (const auto& e : w.entities()) {
-        if (e.get() == this || e->removed || !box.intersects(e->box)) continue;
-        auto* carry = dynamic_cast<CarryBlockEntity*>(e.get());
+    // 2.248: only the crates (GameWorld::weights, in the entities' order), no longer every entity of the file for each of its
+    // ~470 black holes at every step (most of a step of a file of the Mer de nuages). A copy: a reset may change the lists.
+    const std::vector<LevelEntity*> crates = w.weights();
+    for (LevelEntity* e : crates) {
+        if (e->removed || !box.intersects(e->box)) continue;
+        auto* carry = dynamic_cast<CarryBlockEntity*>(e);
         if (carry && carry->carried()) continue;
-        if (!carry && !dynamic_cast<PushBlockEntity*>(e.get())) continue;
         w.particles().emit("teleport_out_enemy", e->box.center(), 0.6f);
         e->handleAction(w, "reset", Json::object());
     }

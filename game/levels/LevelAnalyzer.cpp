@@ -251,7 +251,8 @@ Model buildModel(const LevelData& level, const ContentDatabase& content, const s
                 bool open = powers.count(need) || (need == "impulse" && powers.count("plasma_bomb"));  // the bomb breaks rock too
                 if (!open) g.mark(g.solid, o.rect);
             }
-        } else if (t == "oneway" || t == "crumble_platform" || t == "moving_platform") g.mark(g.platform, o.rect);
+        } else if (t == "oneway" || t == "crumble_platform" || t == "moving_platform" || t == "beat_platform")
+            g.mark(g.platform, o.rect);  // 1er janvier: a beat platform too (« plus dur » turns branches into them, in their place)
         else if (t == "ladder") g.mark(g.climb, o.rect);
         else if (t == "pipe") g.mark(g.solid, o.rect);  // 2.186 (its way through: a warp, below)
         else if (t == "cracked_wall") {

@@ -155850,6 +155850,12 @@
    ]
   },
   {
+   "fr": "Éclats de laminage",
+   "where": [
+    "data/enemies/laminoir.json"
+   ]
+  },
+  {
    "fr": "Éclats de mondes",
    "where": [
     "data/enemies/innomme.json"

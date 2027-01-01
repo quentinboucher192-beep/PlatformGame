@@ -126,6 +126,8 @@ void enter(GameWorld& w, const Secret& s, int frames) {
 TEST_SLICED("secrets: every nook of a form — Nova reaches its mouth, never what is behind; the form takes all of it") {
     int total = 0, walked = 0;
     size_t fileAt = 0, nookAt = 0;  // the shares of --jobs: each file's ways for one process, each nook's walk for one
+    std::vector<std::string> suited;  // the regions whose first file holds the lava suit (« combinaison »)
+    const auto region = [](const std::string& f) { return f.substr(0, f.find_first_of("_.", f.rfind('/') + 1)); };
     for (const std::string& file : fichiers()) {
         std::string err;
         auto lv = outremonde::loadLevel(&err, file.c_str());
@@ -134,6 +136,11 @@ TEST_SLICED("secrets: every nook of a form — Nova reaches its mouth, never wha
             continue;
         }
         LevelData& l = *lv;
+        // 2.248: the next files of the Forge noyée (its rooms under the lava) are walked with the suit found in its first one.
+        for (const LevelObject& o : l.objects)
+            if (o.type == "om_objet" && o.propStr("objet") == "combinaison") suited.push_back(region(file));
+        LevelAnalyzerOptions opt;
+        if (std::find(suited.begin(), suited.end(), region(file)) != suited.end()) opt.extraPowers = {kLavaSuitPower};
         const std::vector<Secret> ss = secrets(l);
         total += static_cast<int>(ss.size());
         if (ss.empty()) continue;
@@ -155,7 +162,14 @@ TEST_SLICED("secrets: every nook of a form — Nova reaches its mouth, never wha
                     targets.push_back(o.rect.center());
                 }
         if (start && ways) {
-            const std::vector<float> routes = routesFrom(l, content(), {start->rect.center().x, start->rect.bottom()}, targets);
+            // With the suit, and without it: the analyzer swims the lava she wears it in, no longer riding her mount on top of it
+            // (forge_2, a helico well at 3256, 189024): a way found either way is hers.
+            const Vec2 feet{start->rect.center().x, start->rect.bottom()};
+            std::vector<float> routes = routesFrom(l, content(), feet, targets);
+            if (!opt.extraPowers.empty()) {
+                const std::vector<float> suit = routesFrom(l, content(), feet, targets, opt);
+                for (size_t i = 0; i < routes.size(); ++i) routes[i] = std::min(routes[i], suit[i]);
+            }
             for (size_t i = 0; i < ss.size(); ++i) {
                 if (!ss[i].dans.empty()) continue;  // inside another nook: its mouth is behind that one's door
                 if (!std::isfinite(routes[i]))

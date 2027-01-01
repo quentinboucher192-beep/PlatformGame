@@ -64,11 +64,11 @@ def marteleur():
 
 def soufflerie():
     atk = [
-        _atk("bouffee_de_braises", "Bouffée de braises", "spread", 1, 440, 0.6, 0.25, 0.5, 2.4, *CLASSIC,
+        _atk("bouffee_de_braises", "Bouffée de braises", "spread", 1, 440, 0.6, 0.25, 0.5, 2.0, *CLASSIC,
              projectile="ember", projectileSpeed=330, count=5, spread=40, lead=0.6, projectileRadius=5,
              origin=[22, -4], knockback=130, sound="sounds/fireball.wav", **FEU),
         _atk("pique_de_tuyere", "Piqué de tuyère", "dive", 2, 700, 0.6, 0.2, 0.6, 3.0, "telegraph_pique", "pique",
-             lungeSpeed=560, count=1, radius=200, lead=0.6, knockback=300, sound="sounds/fireball.wav"),
+             lungeSpeed=560, count=1, radius=200, lead=0.8, knockback=300, sound="sounds/fireball.wav"),
         _atk("coup_de_soufflet", "Coup de soufflet", "gust", 1, 480, 0.8, 2.2, 0.8, 5.5, "telegraph_souffle", "souffle",
              pull=160, duration=2.2, burstInterval=0.45, count=1, spread=10, projectileSpeed=260, projectile="ember",
              origin=[22, -4], knockback=150, sound="sounds/story_steam.wav"),
@@ -81,16 +81,21 @@ def soufflerie():
                  "Un soufflet de forge qui respire encore tout seul : il crache des braises, fond sur toi par sa "
                  "tuyère et son souffle te pousse vers la lave.", [44, 36], 44, atk,
                  _deux("Braise", "Grand soufflet", "La Soufflerie gonfle ses cuirs : sa cendre retombe en nuées !",
-                       [a["id"] for a in atk], EMBER, GOLD),
+                       [a["id"] for a in (atk[0], atk[1], atk[3], atk[2])], EMBER, GOLD),  # la cendre dès la phase 1
                  EMBER, flying=True, movement="fly", reaction="chase", speed=60, chase=1.3, attack_range=260,
                  preferred=90, mult={"wave": 1.3})
 
 
 def laminoir():
     atk = [
-        _atk("ecrasement", "Écrasement", "melee", 2, 62, 0.6, 0.25, 0.7, 2.2, *CLASSIC, knockback=300,
-             sound="sounds/story_stone.wav"),
-        _atk("ruee_des_cylindres", "Ruée des cylindres", "charge", 2, 440, 0.7, 0.8, 0.8, 3.4, "telegraph_ruee",
+        _atk("ecrasement", "Écrasement", "lunge", 2, 160, 0.6, 0.25, 0.7, 1.8, *CLASSIC, lungeSpeed=380, lead=0.6,
+             knockback=300, sound="sounds/story_stone.wav"),
+        # the splinters fly up and fall back where the player is: nowhere to perch out of reach
+        _atk("eclats_de_laminage", "Éclats de laminage", "rain", 1, 900, 0.6, 0.25, 0.5, 2.4, *CLASSIC,
+             projectile="etincelle_fer", projectileSpeed=300, gravity=900, count=5, spread=40, lead=0.7,
+             rainHeight=110, projectileRadius=5, knockback=140, warningEffect="eruption_warning_fire",
+             hitEffect="hit_spark", sound="sounds/shield_block.wav"),
+        _atk("ruee_des_cylindres", "Ruée des cylindres", "charge", 2, 440, 0.7, 0.8, 0.8, 3.0, "telegraph_ruee",
              "ruee", minRange=80, lungeSpeed=320, knockback=300, sound="sounds/story_tock.wav"),
         _atk("roulade_brulante", "Roulade brûlante", "shell", 2, 1600, 0.75, 0.3, 0.5, 7.0, "telegraph_roulade",
              "roulade", lungeSpeed=430, bounces=1, duration=1.3, vulnerability=1.5, armor=0.35, knockback=320,
@@ -133,12 +138,12 @@ def crassiere():
 
 def coulee_mere():
     atk = [
-        _atk("gifle_de_lave", "Gifle de lave", "melee", 2, 70, 0.6, 0.25, 0.7, 2.2, *CLASSIC, knockback=280,
-             sound="sounds/lava_bubble.wav"),
-        _atk("jets_de_fonte", "Jets de fonte", "arc", 1, 640, 0.65, 0.8, 0.5, 3.0, "telegraph_jets", "jets",
-             minRange=90, projectileSpeed=300, gravity=620, count=3, spread=60, bursts=2, burstInterval=0.6, lead=0.4,
+        _atk("gifle_de_lave", "Gifle de lave", "lunge", 2, 170, 0.6, 0.25, 0.7, 1.8, *CLASSIC, lungeSpeed=380,
+             lead=0.6, knockback=280, sound="sounds/lava_bubble.wav"),
+        _atk("jets_de_fonte", "Jets de fonte", "arc", 1, 640, 0.65, 0.8, 0.5, 2.6, "telegraph_jets", "jets",
+             minRange=40, projectileSpeed=300, gravity=620, count=3, spread=60, bursts=2, burstInterval=0.6, lead=0.4,
              origin=[10, -46], knockback=140, **FONTE),
-        _atk("maree_de_lave", "Marée de lave", "flood", 2, 2000, 1.0, 0.5, 0.6, 10.0, "telegraph_maree", "maree",
+        _atk("maree_de_lave", "Marée de lave", "flood", 2, 2000, 1.0, 0.5, 0.6, 7.0, "telegraph_maree", "maree",
              duration=3.5, height=56, sound="sounds/lava_rise.wav"),
         _atk("couronne_de_fonte", "Couronne de fonte", "orbit", 1, 110, 0.7, 3.0, 0.8, 4.5, "telegraph_couronne",
              "couronne", projectile="magma_glob", count=5, spread=120, radius=62, duration=3.0, projectileRadius=7,
@@ -155,12 +160,12 @@ def coulee_mere():
 
 def tisonnier():
     atk = [
-        _atk("coup_de_tisonnier", "Coup de tisonnier", "melee", 2, 78, 0.55, 0.25, 0.6, 2.0, *CLASSIC, knockback=260,
-             sound="sounds/shield_block.wav"),
+        _atk("coup_de_tisonnier", "Coup de tisonnier", "lunge", 2, 170, 0.55, 0.25, 0.6, 1.8, *CLASSIC, lungeSpeed=400,
+             lead=0.7, knockback=260, sound="sounds/shield_block.wav"),
         _atk("pas_de_braise", "Pas de braise", "blink", 2, 620, 0.7, 0.4, 1.0, 3.2, "telegraph_pas", "pas",
              minRange=100, radius=52, knockback=240, projectile="ember", sound="sounds/fireball.wav"),
         _atk("braise_tracante", "Braise traçante", "tracker", 1, 640, 0.7, 0.2, 0.6, 4.0, "telegraph_traque", "traque",
-             projectile="ember", projectileSpeed=170, duration=2.4, radius=12, height=40, hitEffect="fire_burst",
+             projectile="ember", projectileSpeed=260, duration=2.4, radius=12, height=40, hitEffect="fire_burst",
              knockback=200, sound="sounds/fireball.wav"),
         _atk("spirale_d_etincelles", "Spirale d'étincelles", "spiral", 1, 300, 0.7, 0.2, 0.5, 4.6,
              "telegraph_spirale", "spirale", projectileSpeed=220, arms=4, spread=14, burstInterval=0.22, duration=1.8,
@@ -177,11 +182,11 @@ def tisonnier():
 
 def cloche_noyee():
     atk = [
-        _atk("coup_de_battant", "Coup de battant", "melee", 2, 64, 0.6, 0.25, 0.7, 2.2, *CLASSIC, knockback=300,
-             sound="sounds/story_tock.wav"),
-        _atk("glas", "Glas", "ring", 1, 900, 0.7, 0.2, 0.6, 3.8, "telegraph_glas", "glas", projectileSpeed=250,
-             radius=700, spread=44, knockback=220, sound="sounds/story_tock.wav"),
-        _atk("chute_de_cloche", "Chute de cloche", "skyfall", 2, 1800, 0.65, 0.6, 0.6, 5.5, "telegraph_chute", "chute",
+        _atk("coup_de_battant", "Coup de battant", "lunge", 2, 220, 0.6, 0.25, 0.7, 1.8, *CLASSIC, lungeSpeed=380,
+             lead=0.6, knockback=300, sound="sounds/story_tock.wav"),
+        _atk("glas", "Glas", "ring", 1, 900, 0.6, 0.2, 0.5, 2.4, "telegraph_glas", "glas", projectileSpeed=340,
+             radius=420, spread=44, knockback=220, sound="sounds/story_tock.wav"),
+        _atk("chute_de_cloche", "Chute de cloche", "skyfall", 2, 1800, 0.6, 0.6, 0.5, 3.2, "telegraph_chute", "chute",
              count=1, duration=0.9, radius=30, projectileSpeed=320, projectileRadius=10, burstInterval=0.4,
              knockback=300, sound="sounds/golem_slam.wav"),
         _atk("cage_de_chaines", "Cage de chaînes", "cage", 1, 900, 0.8, 0.2, 0.7, 7.5, "telegraph_cage", "cage",
@@ -193,7 +198,7 @@ def cloche_noyee():
                  "qui roule sur le sol, saute et retombe de tout son poids.", [48, 52], 52, atk,
                  _deux("Bronze", "Glas", "La Cloche noyée sonne le glas : ses chaînes t'enferment !",
                        [a["id"] for a in atk], GOLD, EMBER),
-                 GOLD, movement="guard", speed=32, chase=1.4, attack_range=150, preferred=70,
+                 GOLD, movement="guard", speed=44, chase=1.5, attack_range=200, preferred=60,
                  mult={"impulse": 1.2})
 
 
@@ -222,8 +227,8 @@ def creuset_roi():
 
 def grue_noyee():
     atk = [
-        _atk("coup_de_crochet", "Coup de crochet", "melee", 2, 84, 0.6, 0.25, 0.7, 2.2, *CLASSIC, knockback=280,
-             sound="sounds/story_chain.wav"),
+        _atk("coup_de_crochet", "Coup de crochet", "lunge", 2, 170, 0.6, 0.25, 0.7, 1.8, *CLASSIC, lungeSpeed=380,
+             lead=0.6, knockback=280, sound="sounds/story_chain.wav"),
         _atk("chaine_tendue", "Chaîne tendue", "sweep", 2, 640, 0.7, 0.4, 0.9, 2.8, "telegraph_chaine", "chaine",
              count=1, projectileSpeed=340, height=30, burstInterval=1.0, knockback=180, projectile="limaille",
              projectileRadius=5, hitEffect="hit_spark", sound="sounds/story_chain.wav"),
@@ -237,7 +242,7 @@ def grue_noyee():
                  "La vieille grue de coulée, restée debout quand la forge s'est noyée : son crochet te ramène à elle, "
                  "sa chaîne balaie la salle à hauteur d'homme, et son lest tombe plein de fonte.", [40, 60], 50, atk,
                  _deux("Bras levé", "Treuil fou", "La Grue noyée lâche son lest : son treuil te tire vers elle !",
-                       [a["id"] for a in atk], GOLD, EMBER),
+                       [a["id"] for a in (atk[0], atk[1], atk[3], atk[2])], GOLD, EMBER),  # le lest dès la phase 1
                  GOLD, movement="guard", speed=30, chase=1.4, attack_range=150, preferred=70,
                  mult={"wave": 1.2})
 
