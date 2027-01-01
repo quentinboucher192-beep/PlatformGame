@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_sables_boss.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "boule_ocre": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "eclat_verre": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "plume_os": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "venin": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "tourbillon": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "dard_ambre": {"row": 5, "count": 4, "fps": 14, "loop": true},
+    "etincelle_verre": {"row": 6, "count": 4, "fps": 14, "loop": true}
+  }
+}
