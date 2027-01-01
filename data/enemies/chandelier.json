@@ -1,0 +1,199 @@
+{
+  "format": "cosmic.enemy",
+  "id": "chandelier",
+  "name": "Le Chandelier de quartz",
+  "description": "Un lustre de pendeloques de quartz pendu à rien : il tourne au-dessus de toi, lâche ses pendeloques, balaie la caverne d'un faisceau et tombe d'un coup.",
+  "family": "miniboss",
+  "animation": "animations/chandelier.json",
+  "size": [
+    48,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 80,
+  "contactDamage": 3,
+  "speed": 78,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 260,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "chute_du_lustre",
+      "name": "Chute du lustre",
+      "type": "dive",
+      "damage": 4,
+      "range": 700,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 200,
+      "lead": 0.8,
+      "knockback": 300,
+      "sound": "sounds/shell_shatter.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "pendeloques",
+      "name": "Pendeloques",
+      "type": "rain",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_pluie",
+      "attackAnim": "pluie",
+      "projectileSpeed": 320,
+      "gravity": 900,
+      "count": 7,
+      "spread": 46,
+      "lead": 0.7,
+      "rainHeight": 110,
+      "knockback": 140,
+      "warningEffect": "eruption_warning_ice",
+      "projectile": "eclat_prisme",
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "faisceau_du_lustre",
+      "name": "Faisceau du lustre",
+      "type": "laser",
+      "damage": 3,
+      "range": 420,
+      "telegraph": 0.72,
+      "active": 1.2,
+      "recover": 0.7,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_faisceau",
+      "attackAnim": "faisceau",
+      "laserLength": 420,
+      "sweepDegrees": 90,
+      "beamTexture": "prism",
+      "beamWidth": 12,
+      "color": "#7ff8ff",
+      "origin": [
+        0,
+        18
+      ],
+      "sound": "sounds/laser_fire.wav",
+      "telegraphSound": "sounds/laser_charge.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "couronne_de_pendeloques",
+      "name": "Couronne de pendeloques",
+      "type": "orbit",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.63,
+      "active": 3.0,
+      "recover": 0.8,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_couronne",
+      "attackAnim": "couronne",
+      "projectile": "eclat_prisme",
+      "count": 6,
+      "spread": 130,
+      "radius": 60,
+      "duration": 3.0,
+      "projectileRadius": 5,
+      "knockback": 160,
+      "sound": "sounds/prism.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE CHANDELIER DE QUARTZ, LUSTRE DES CAVERNES",
+    "barColor": "#7ff8ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Lustre éteint",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "chute_du_lustre",
+          "pendeloques",
+          "faisceau_du_lustre"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7ff8ff"
+      },
+      {
+        "name": "Lustre allumé",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "chute_du_lustre",
+          "pendeloques",
+          "faisceau_du_lustre",
+          "couronne_de_pendeloques"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Chandelier s'allume : ses pendeloques tournent autour de lui !",
+        "lightColor": "#e6fcff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cristal"
+}

@@ -1,0 +1,108 @@
+{
+  "format": "cosmic.enemy",
+  "id": "facettin",
+  "name": "Facettin",
+  "description": "Une chauve-souris aux ailes taillées en facettes. Elle fond sur toi ailes fermées, puis remonte et crache deux éclats.",
+  "family": "flying",
+  "animation": "animations/facettin.json",
+  "size": [
+    30,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 95,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 330,
+  "attackRange": 325,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_de_facettes",
+      "name": "Piqué de facettes",
+      "type": "dive",
+      "damage": 3,
+      "range": 120,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.6,
+      "knockback": 180,
+      "sound": "sounds/dash.wav",
+      "slow": 0.55,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "deux_eclats",
+      "name": "Deux éclats",
+      "type": "projectile",
+      "damage": 2,
+      "range": 350,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "count": 2,
+      "spread": 12,
+      "origin": [
+        6,
+        2
+      ],
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

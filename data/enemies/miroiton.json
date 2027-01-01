@@ -1,0 +1,103 @@
+{
+  "format": "cosmic.enemy",
+  "id": "miroiton",
+  "name": "Miroiton",
+  "description": "Une tortue qui porte un miroir en guise de carapace. Elle pince de près ; de loin, son miroir rend la lumière en un trait droit, à hauteur de tes genoux.",
+  "family": "heavy",
+  "animation": "animations/miroiton.json",
+  "size": [
+    32,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 8,
+  "contactDamage": 3,
+  "speed": 20,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": false,
+  "knockbackResist": 0.9,
+  "detectionRange": 270,
+  "attackRange": 300,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pince_de_verre",
+      "name": "Pince de verre",
+      "type": "melee",
+      "damage": 3,
+      "range": 30,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.52,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220,
+      "sound": "sounds/shell_shatter.wav"
+    },
+    {
+      "id": "trait_de_miroir",
+      "name": "Trait de miroir",
+      "type": "laser",
+      "damage": 2,
+      "range": 350,
+      "telegraph": 0.9,
+      "active": 0.6,
+      "recover": 0.52,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "laserLength": 280,
+      "sweepDegrees": 0,
+      "origin": [
+        12,
+        -10
+      ],
+      "color": "#7ff8ff",
+      "beamTexture": "prism",
+      "beamWidth": 8,
+      "knockback": 170,
+      "sound": "sounds/laser_fire.wav",
+      "telegraphSound": "sounds/laser_charge.wav",
+      "slow": 0.55,
+      "slowDuration": 1.4
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

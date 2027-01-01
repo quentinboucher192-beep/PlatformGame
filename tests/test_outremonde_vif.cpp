@@ -293,8 +293,11 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"grainier", 110},  {"scarabelle", 200}, {"mirageole", 170}, {"cliquette", 150},   {"entonnelle", 190},   {"lezardune", 180},
         {"scorpillon", 160}, {"charognette", 170}, {"chapardune", 190}, {"ecaillon", 230},  {"vitrelle", 190},     {"miroitine", 200},
         {"bousier", 2500},  {"scolopendre", 2500}, {"charognard", 2500}, {"ceraste", 2500}, {"trombe", 2500},    {"fourmilion", 2500},
-        {"obelisque", 2500}, {"fulgurine", 2500}, {"scorpion_ambre", 2500}};
-    CHECK(valeurs.size() == 111);
+        {"obelisque", 2500}, {"fulgurine", 2500}, {"scorpion_ambre", 2500},
+        // the four champions and five lords of the Jardins à l'envers (1er janvier)
+        {"mante_orchidee", 2500}, {"bourdon_pendu", 2500}, {"herisson_ronces", 2500}, {"chauve_fleur", 2500},
+        {"vigne_serpent", 2500}, {"saule_envers", 2500}, {"dionee", 2500}, {"epouvantail", 2500}, {"mere_chenille", 2500}};
+    CHECK(valeurs.size() == 120);
     // 2.236: the mounts of L'Outremonde, 200 each (tamed, one pays nothing: vif 7), once their world is there.
     for (const char* id : {"cerfrene", "grimpaud", "cirrelle", "ondoyelle"})
         if (const EnemyDefinition* d = content().enemy(id)) CHECK(d->scoreValue == 200);
